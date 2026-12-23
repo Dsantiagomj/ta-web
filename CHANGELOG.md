@@ -1,0 +1,551 @@
+# Cambios
+
+Los cambios técnicos de ta-web, por versión. Las fechas son las de cada release, en hora de Colombia. Los releases y su lista completa de PR están en [GitHub](https://github.com/Dsantiagomj/ta-web/releases).
+
+Este archivo se pone al día al preparar un release, con `pnpm changelog <versión>`. Un PR normal no lo toca.
+
+## Sin publicar
+
+### Nuevo
+
+- **Tablero de anuncios (servidor, apagado por defecto con `BOARD_ENABLED`):** cinco tablas de miembros que cuelgan de la cuenta, sus reglas, la exportación y el borrado ([#585](https://github.com/Dsantiagomj/ta-web/pull/585)); los destinos y las rutas de lectura ([#589](https://github.com/Dsantiagomj/ta-web/pull/589)); publicar, responder, renovar y borrar ([#591](https://github.com/Dsantiagomj/ta-web/pull/591)); reportar y bloquear ([#593](https://github.com/Dsantiagomj/ta-web/pull/593)). Con el tablero apagado las rutas responden 404 y no se ve nada.
+- **Personajes por servidor:** las tarjetas de «Personaje» van agrupadas, primero el servidor del personaje activo. Un personaje con clase ya no se guarda sin servidor (400 `missing_server`), y uno antiguo sin él sale el primero y lo pide ([#592](https://github.com/Dsantiagomj/ta-web/pull/592)).
+
+### Arreglos
+
+- Un reinicio ya no devuelve páginas viejas: el servidor de producción vacía al arrancar las páginas y los datos que Next guarda en el disco del contenedor ([#594](https://github.com/Dsantiagomj/ta-web/pull/594)).
+- Los scripts que escriben contenido público avisan de que hace falta un redeploy para que se vea ([#590](https://github.com/Dsantiagomj/ta-web/pull/590)).
+- La ventana «Encima del juego» no vuelve a pedir un paso que ya cambió, y el plazo del monitor de copias cubre una corrida lenta ([#588](https://github.com/Dsantiagomj/ta-web/pull/588)).
+
+### Interno
+
+- La migración de los textos legales dice en el registro qué pieza falta y de cuándo es la página ([#584](https://github.com/Dsantiagomj/ta-web/pull/584)), y `docs/legal/` recoge que los textos ya están publicados ([#587](https://github.com/Dsantiagomj/ta-web/pull/587)).
+
+## v1.26.0 (2026-12-23)
+
+### Nuevo
+
+- **Metalogros por personaje (Premium):** `/metalogros` enseña qué logros completó cada personaje, con el selector de personaje y la cuenta total ([#550](https://github.com/Dsantiagomj/ta-web/pull/550)). Un logro sin todos sus objetivos del juego nunca sale «Completo», y las filas que piden varias misiones las piden todas ([#562](https://github.com/Dsantiagomj/ta-web/pull/562)).
+- **Almas del Ocre en la checklist del 1 al 200:** cada paso con una mazmorra que cuenta para el Ocre lista sus jefes, la piedra de alma y una casilla que es la misma de la checklist del Ocre ([#540](https://github.com/Dsantiagomj/ta-web/pull/540)).
+- **El planificador va con la cuenta:** los Dofus elegidos, las mazmorras hechas y los objetos que ya se tienen se guardan por personaje en el servidor; lo que había en el navegador sube solo ([#573](https://github.com/Dsantiagomj/ta-web/pull/573)).
+- **Personajes:** Premium llega hasta 99 ([#556](https://github.com/Dsantiagomj/ta-web/pull/556)). El menú de la cuenta enseña solo el activo y la lista entra en el mismo panel, con buscador desde el quinto ([#548](https://github.com/Dsantiagomj/ta-web/pull/548)).
+- **Notas de la cuenta:** la nota de un paso ya no depende del personaje activo ([#549](https://github.com/Dsantiagomj/ta-web/pull/549)).
+- **404 útil:** la página no encontrada ofrece el buscador y los índices, y llega completa sin JavaScript ([#555](https://github.com/Dsantiagomj/ta-web/pull/555)).
+- **Pasos con página propia:** `/<slug>/paso/<n>` para quien navega sin JavaScript, con `noindex` y canónica en la checklist, y `GET /api/pasos/<slug>/<stepId>` para pedir un paso suelto ([#534](https://github.com/Dsantiagomj/ta-web/pull/534)).
+- Los textos legales aprobados se publican con el release, por una migración que cambia las dos páginas o ninguna ([#579](https://github.com/Dsantiagomj/ta-web/pull/579)).
+
+### Mejoras
+
+- **Checklists más ligeras:** la página lleva solo la lista y el primer paso; los demás llegan al abrirlos, con el siguiente pedido por adelantado ([#536](https://github.com/Dsantiagomj/ta-web/pull/536)). La pestaña Objetos también llega al abrirla ([#538](https://github.com/Dsantiagomj/ta-web/pull/538)).
+- **Menos peticiones por visita:** una sola consulta de sesión por página, y ninguna para quien nunca entró ([#535](https://github.com/Dsantiagomj/ta-web/pull/535)); el hilo público de comentarios se guarda un minuto en la CDN ([#532](https://github.com/Dsantiagomj/ta-web/pull/532)); el proxy resuelve las direcciones con una copia en memoria, sin llamarse a sí mismo ([#543](https://github.com/Dsantiagomj/ta-web/pull/543)).
+- El refresco de los datos del juego lee cada colección por páginas al buscar qué imágenes faltan ([#533](https://github.com/Dsantiagomj/ta-web/pull/533)).
+- Título propio en cada pestaña de la cuenta, metadatos de `/premium` y ajustes de `robots.txt` ([#551](https://github.com/Dsantiagomj/ta-web/pull/551)).
+
+### Arreglos
+
+- **Checklists:** un paso con todas sus misiones hechas sale siempre marcado, también si se terminaron en otra página u otro dispositivo ([#539](https://github.com/Dsantiagomj/ta-web/pull/539), [#542](https://github.com/Dsantiagomj/ta-web/pull/542)). Si faltan los detalles de los pasos, la página se pinta igual ([#575](https://github.com/Dsantiagomj/ta-web/pull/575)).
+- **Comentarios y notas:** publicar, editar o guardar justo antes de cerrar la pestaña ya no pierde el cambio, porque la petición va con `keepalive` ([#544](https://github.com/Dsantiagomj/ta-web/pull/544), [#546](https://github.com/Dsantiagomj/ta-web/pull/546)). Si `/api/me` no contesta, los comentarios se leen igual ([#541](https://github.com/Dsantiagomj/ta-web/pull/541)).
+- **Planificador:** lo marcado antes de conocer al personaje se guarda en él ([#537](https://github.com/Dsantiagomj/ta-web/pull/537)), y «Copiar lo que falta» lo espera ([#547](https://github.com/Dsantiagomj/ta-web/pull/547)).
+- **Cuatro fallos visibles:** comentarios sin respuesta, vista sin conexión, título del directo e iconos vacíos ([#567](https://github.com/Dsantiagomj/ta-web/pull/567)).
+- **Registro:** crear una cuenta con correo la guarda entera o no guarda nada ([#565](https://github.com/Dsantiagomj/ta-web/pull/565)). El límite por navegador cuenta igual con correo, Google y Discord, también con registros simultáneos ([#574](https://github.com/Dsantiagomj/ta-web/pull/574), [#578](https://github.com/Dsantiagomj/ta-web/pull/578)), y su aviso habla de registros ([#577](https://github.com/Dsantiagomj/ta-web/pull/577)). El cupo diario se reparte mejor entre redes ([#559](https://github.com/Dsantiagomj/ta-web/pull/559)).
+- **Peticiones a la vez:** crear el personaje y guardar progreso ya no choca ([#557](https://github.com/Dsantiagomj/ta-web/pull/557)); eliminar la cuenta termina siempre ([#569](https://github.com/Dsantiagomj/ta-web/pull/569)), y una petición de una cuenta borrada responde 401 en vez de 500 ([#566](https://github.com/Dsantiagomj/ta-web/pull/566)).
+- **Código por correo:** el código que llega siempre vale, y el anterior sigue valiendo si el correo nuevo no sale ([#527](https://github.com/Dsantiagomj/ta-web/pull/527), [#580](https://github.com/Dsantiagomj/ta-web/pull/580)).
+- **Salir de la cuenta:** no deja sus datos en el navegador ([#561](https://github.com/Dsantiagomj/ta-web/pull/561)). Las importaciones vencidas se borran para todas las cuentas ([#563](https://github.com/Dsantiagomj/ta-web/pull/563)).
+- **Caché:** cada arranque vacía la CDN ([#529](https://github.com/Dsantiagomj/ta-web/pull/529)), un error del servidor nunca se queda guardado ([#572](https://github.com/Dsantiagomj/ta-web/pull/572)), y un cambio en las almas del Ocre caduca las demás checklists ([#581](https://github.com/Dsantiagomj/ta-web/pull/581)).
+- **Pantallas:** el menú de la cuenta cabe en una pantalla baja ([#583](https://github.com/Dsantiagomj/ta-web/pull/583)), las páginas de error salen con el tema de quien las ve ([#576](https://github.com/Dsantiagomj/ta-web/pull/576)) y el foco llega a su sitio en equipos lentos ([#570](https://github.com/Dsantiagomj/ta-web/pull/570)).
+
+### Interno
+
+- **Copias de la base:** la del volumen va primero y una subida fallida se repite al día siguiente ([#553](https://github.com/Dsantiagomj/ta-web/pull/553)); la tarea avisa al empezar y no repite una subida rechazada ([#582](https://github.com/Dsantiagomj/ta-web/pull/582)).
+- Los fallos del refresco semanal llegan a Sentry ([#560](https://github.com/Dsantiagomj/ta-web/pull/560)), y leer el original de una imagen tiene tope de tiempo ([#531](https://github.com/Dsantiagomj/ta-web/pull/531)).
+- Los contadores de uso guardan el fin de su ventana ([#528](https://github.com/Dsantiagomj/ta-web/pull/528)). Los textos de `/premium` salen de su módulo y valen con cualquier límite de dispositivos ([#564](https://github.com/Dsantiagomj/ta-web/pull/564)).
+- Dependencias: `@lhci/cli` 0.16.1 y `semver` ([#554](https://github.com/Dsantiagomj/ta-web/pull/554)), `@sentry/nextjs` 11.11.0 con `glob` 14 ([#568](https://github.com/Dsantiagomj/ta-web/pull/568)).
+- Pruebas sin carreras en la ventana compacta, el acceso, las imágenes y el panel ([#545](https://github.com/Dsantiagomj/ta-web/pull/545), [#552](https://github.com/Dsantiagomj/ta-web/pull/552), [#571](https://github.com/Dsantiagomj/ta-web/pull/571)).
+- Textos legales: almacenamiento del navegador, datos de la cuenta y copias ([#558](https://github.com/Dsantiagomj/ta-web/pull/558)).
+
+## v1.25.1 (2026-12-22)
+
+### Mejoras
+
+- El sitemap, `/buscar` y el índice de búsqueda se guardan un rato en la CDN ([#526](https://github.com/Dsantiagomj/ta-web/pull/526)).
+
+### Arreglos
+
+- «Cerrar sesión» vuelve a cerrar la sesión en el servidor ([#530](https://github.com/Dsantiagomj/ta-web/pull/530)).
+
+## v1.25.0 (2026-12-22)
+
+### Nuevo
+
+- **Esqueletos de carga:** primitivo `Skeleton` que entra a los 150 ms, y la checklist ya no salta mientras carga ([#523](https://github.com/Dsantiagomj/ta-web/pull/523)).
+- **Página de error global en español** y vista de error accesible que también funciona sin conexión ([#525](https://github.com/Dsantiagomj/ta-web/pull/525)).
+
+### Arreglos
+
+- **Seguridad:** exportar y borrar la cuenta piden un código que llega al correo ([#520](https://github.com/Dsantiagomj/ta-web/pull/520)). Más límites en la API pública y en la del panel ([#521](https://github.com/Dsantiagomj/ta-web/pull/521), [#524](https://github.com/Dsantiagomj/ta-web/pull/524)).
+
+### Interno
+
+- La copia diaria de la base se guarda también fuera de Railway y avisa en Sentry si falla ([#519](https://github.com/Dsantiagomj/ta-web/pull/519)).
+- `.railway/railway.ts` describe la producción real y su plan sale sin cambios ([#522](https://github.com/Dsantiagomj/ta-web/pull/522)).
+
+## v1.24.2 (2026-12-22)
+
+### Arreglos
+
+- La ventana de la captura se ajusta al reutilizarla y se cierra al salir de la página ([#518](https://github.com/Dsantiagomj/ta-web/pull/518)).
+
+## v1.24.1 (2026-12-22)
+
+### Arreglos
+
+- **«Encima del juego»:** la captura grande se abre en su propia ventana. Chrome no deja devolver el tamaño a una ventana Picture-in-Picture al pulsar Escape, y la del juego quedaba agrandada o movida ([#517](https://github.com/Dsantiagomj/ta-web/pull/517)).
+
+### Interno
+
+- Orden en la documentación del backlog ([#516](https://github.com/Dsantiagomj/ta-web/pull/516)).
+
+## v1.24.0 (2026-12-22)
+
+### Nuevo
+
+- **«Encima del juego»:** abrir una captura agranda la ventana hasta su proporción, y los consejos de Torre caben ([#512](https://github.com/Dsantiagomj/ta-web/pull/512)).
+
+### Arreglos
+
+- El buscador de una checklist encuentra un paso por el nombre de sus misiones, el de Torre y el del juego ([#434](https://github.com/Dsantiagomj/ta-web/pull/434)).
+- Cerrar la captura con Escape intenta devolver su tamaño a la ventana ([#514](https://github.com/Dsantiagomj/ta-web/pull/514)).
+
+### Interno
+
+- La prueba del anuncio y el Ko-fi espera a la hidratación ([#513](https://github.com/Dsantiagomj/ta-web/pull/513)). Backlog de rendimiento y experiencia de uso ([#506](https://github.com/Dsantiagomj/ta-web/pull/506), [#515](https://github.com/Dsantiagomj/ta-web/pull/515)).
+
+## v1.23.0 (2026-12-21)
+
+### Nuevo
+
+- **«Encima del juego» en las checklists (Premium):** una misión a la vez, con el paso plegado arriba y un punto por misión ([#510](https://github.com/Dsantiagomj/ta-web/pull/510)).
+
+### Arreglos
+
+- La tarjeta de Torre del pie dice si está en directo, con `GET /api/directo` y la misma caché de un minuto de la portada ([#508](https://github.com/Dsantiagomj/ta-web/pull/508)).
+- En el panel, una fila nueva de «Necesitarás» empieza en Recursos y no acaba en «Otros» ([#509](https://github.com/Dsantiagomj/ta-web/pull/509)).
+
+## v1.22.0 (2026-12-20)
+
+### Nuevo
+
+- **Importar progreso con vuelta atrás:** cada importación es un lote que se puede deshacer durante 30 días ([#492](https://github.com/Dsantiagomj/ta-web/pull/492)); el diálogo pregunta en qué personaje guardarla y se deshace desde `/cuenta/personaje` ([#499](https://github.com/Dsantiagomj/ta-web/pull/499)). Se ofrece una vez por cuenta, no en cada aparato ([#484](https://github.com/Dsantiagomj/ta-web/pull/484)).
+- El planificador lleva el mismo selector de personaje que las checklists ([#496](https://github.com/Dsantiagomj/ta-web/pull/496)).
+
+### Mejoras
+
+- Montserrat deja de precargarse y el texto de las guías pinta antes ([#505](https://github.com/Dsantiagomj/ta-web/pull/505)).
+
+### Arreglos
+
+- **Checklists:** reiniciar una deja marcados los pasos terminados en otra ([#480](https://github.com/Dsantiagomj/ta-web/pull/480)), y el buscador del móvil dice «Buscar paso» entero ([#493](https://github.com/Dsantiagomj/ta-web/pull/493)).
+- **Nombres largos:** ya no rompen «Personaje» ([#481](https://github.com/Dsantiagomj/ta-web/pull/481)), la tarjeta final de la misión ([#482](https://github.com/Dsantiagomj/ta-web/pull/482)), los comentarios ([#483](https://github.com/Dsantiagomj/ta-web/pull/483)), el grupo de una checklist ([#485](https://github.com/Dsantiagomj/ta-web/pull/485)), el menú y el selector ([#488](https://github.com/Dsantiagomj/ta-web/pull/488)) ni la tarjeta de la cuenta ([#495](https://github.com/Dsantiagomj/ta-web/pull/495)).
+- **Móvil:** la hoja del grupo se ve entera ([#486](https://github.com/Dsantiagomj/ta-web/pull/486)), los botones de acceso de Perfil bajan bajo el texto ([#489](https://github.com/Dsantiagomj/ta-web/pull/489)), las pestañas de la cuenta enseñan que hay más ([#491](https://github.com/Dsantiagomj/ta-web/pull/491)) y el Ko-fi flotante no sale en las páginas de herramienta ([#490](https://github.com/Dsantiagomj/ta-web/pull/490)).
+- Sin Premium, el candado del planificador va antes de las tarjetas ([#494](https://github.com/Dsantiagomj/ta-web/pull/494)). El diálogo de importar nombra cada checklist como el menú ([#498](https://github.com/Dsantiagomj/ta-web/pull/498)).
+- **Progreso:** «Importarlo y salir» no borra lo que no pudo guardar ([#502](https://github.com/Dsantiagomj/ta-web/pull/502)), lo apartado del navegador no se vuelve a guardar ([#503](https://github.com/Dsantiagomj/ta-web/pull/503)), y otros arreglos de la revisión del release ([#501](https://github.com/Dsantiagomj/ta-web/pull/501), [#504](https://github.com/Dsantiagomj/ta-web/pull/504)).
+
+### Interno
+
+- Prueba de que nada fijo queda bajo el anuncio de abajo en el móvil ([#497](https://github.com/Dsantiagomj/ta-web/pull/497)). Investigación del LCP de las guías ([#487](https://github.com/Dsantiagomj/ta-web/pull/487)) y cierre del backlog de la auditoría de interfaz ([#500](https://github.com/Dsantiagomj/ta-web/pull/500)).
+
+## v1.21.0 (2026-12-19)
+
+### Nuevo
+
+- **Checklists en grupo (Premium):** un miembro Premium invita con un enlace hasta a 7 cuentas, también gratis; cada uno marca lo suyo y ve el avance del resto ([#476](https://github.com/Dsantiagomj/ta-web/pull/476)).
+- **Lista de compras del planificador (Premium):** suma los objetos de «Necesitarás» de la ruta y lleva la cuenta de lo que ya se tiene ([#477](https://github.com/Dsantiagomj/ta-web/pull/477)).
+- El planificador pone en una primera parada las mazmorras que piden las guías de los Dofus elegidos ([#478](https://github.com/Dsantiagomj/ta-web/pull/478)).
+- **Guía de misión:** la tarjeta «¿Terminaste la misión?» va al final, y «Guardar» y «Encima del juego», arriba con la fecha ([#475](https://github.com/Dsantiagomj/ta-web/pull/475)).
+
+## v1.20.1 (2026-12-18)
+
+### Arreglos
+
+- En la cabecera, «Ver todas las guías de Dofus» queda separado del botón «Planificador» ([#474](https://github.com/Dsantiagomj/ta-web/pull/474)).
+
+## v1.20.0 (2026-12-18)
+
+### Nuevo
+
+- **Premium:** página `/premium` con la tabla Gratis y Premium, candados y avisos ([#456](https://github.com/Dsantiagomj/ta-web/pull/456), [#457](https://github.com/Dsantiagomj/ta-web/pull/457)). Los permisos se comprueban en el servidor.
+- **Varios personajes (Premium):** crear más de uno ([#455](https://github.com/Dsantiagomj/ta-web/pull/455)) y elegir de quién es el progreso ([#460](https://github.com/Dsantiagomj/ta-web/pull/460)). Si Premium vence no se borra nada: solo se edita el primero.
+- **Misiones hechas en toda la web (Premium):** lo marcado en una guía, un logro, un Dofus o una checklist sale marcado en los demás ([#465](https://github.com/Dsantiagomj/ta-web/pull/465)).
+- **Planificador de Dofus (Premium):** `/planificador` arma la ruta con lo que le falta al personaje, en el orden de los requisitos y con las mazmorras juntas ([#471](https://github.com/Dsantiagomj/ta-web/pull/471)).
+- **Leer jugando (Premium):** modo compacto en `/compacto/<slug>` ([#459](https://github.com/Dsantiagomj/ta-web/pull/459)) y la guía encima del juego, con Document Picture-in-Picture en Chrome y Edge ([#462](https://github.com/Dsantiagomj/ta-web/pull/462)).
+- **Guías guardadas (Premium):** lista en la cuenta y copia sin conexión en cada dispositivo ([#464](https://github.com/Dsantiagomj/ta-web/pull/464)), con aviso cuando Torre las actualiza ([#467](https://github.com/Dsantiagomj/ta-web/pull/467)). Las imágenes se guardan con CORS para no llenar la cuota del navegador ([#470](https://github.com/Dsantiagomj/ta-web/pull/470)).
+- **Más de Premium:** notas en los pasos ([#463](https://github.com/Dsantiagomj/ta-web/pull/463)), contador de almas del Ocre ([#466](https://github.com/Dsantiagomj/ta-web/pull/466)), «Seguir donde ibas» en el menú de la cuenta ([#468](https://github.com/Dsantiagomj/ta-web/pull/468)) y «Mi equipo», con lo que hizo cada personaje ([#469](https://github.com/Dsantiagomj/ta-web/pull/469)).
+- Bonta, Brâkmar y Ocre pasan a ser temas de Premium; Amakna y Arcano siguen gratis ([#461](https://github.com/Dsantiagomj/ta-web/pull/461)).
+- Una cuenta gratis conserva abiertas solo sus sesiones más nuevas ([#453](https://github.com/Dsantiagomj/ta-web/pull/453)), y `/entrar` explica por qué se cerró la otra ([#458](https://github.com/Dsantiagomj/ta-web/pull/458)).
+
+### Arreglos
+
+- El progreso de un personaje no se mezcla con el de otro, y el límite de guías guardadas aguanta peticiones simultáneas ([#473](https://github.com/Dsantiagomj/ta-web/pull/473)).
+
+### Interno
+
+- El smoke acepta la política de scripts de los anuncios ([#451](https://github.com/Dsantiagomj/ta-web/pull/451)). CI en verde con `vite` 8.3.8 y la prueba del menú sobre el Ko-fi ([#454](https://github.com/Dsantiagomj/ta-web/pull/454)).
+
+## v1.19.0 (2026-12-14)
+
+### Mejoras
+
+- **Lo que Torre publica sale en menos de un minuto:** guardar en el panel vacía el HTML de la CDN, y las páginas pueden durar un día guardadas ([#449](https://github.com/Dsantiagomj/ta-web/pull/449)).
+
+### Arreglos
+
+- **Seguridad:** el panel vive en su propio dominio, separado del sitio público ([#450](https://github.com/Dsantiagomj/ta-web/pull/450)). Enlaces, comparaciones de tokens y subidas de imágenes más estrictos ([#446](https://github.com/Dsantiagomj/ta-web/pull/446)). Cambiar el correo pide confirmarlo, y hay más topes en el registro y el progreso ([#448](https://github.com/Dsantiagomj/ta-web/pull/448)).
+
+### Interno
+
+- `dompurify` 3.5.1, `minimatch` 11.0.13 y las acciones de GitHub fijadas por SHA ([#447](https://github.com/Dsantiagomj/ta-web/pull/447)).
+- Las políticas de privacidad y de cookies cuentan la publicidad ([#445](https://github.com/Dsantiagomj/ta-web/pull/445)).
+
+## v1.18.0 (2026-12-14)
+
+### Nuevo
+
+- **Publicidad:** AdSense y flower-ads en la web pública, nunca para miembros Premium ([#442](https://github.com/Dsantiagomj/ta-web/pull/442)). Las redes se gestionan desde el panel, en «Publicidad», sin desplegar ([#443](https://github.com/Dsantiagomj/ta-web/pull/443)).
+
+### Arreglos
+
+- Las redes que necesitan consentimiento esperan a que esté resuelto, y ninguna carga en la vista previa ([#444](https://github.com/Dsantiagomj/ta-web/pull/444)).
+
+## v1.17.0 (2026-12-14)
+
+### Nuevo
+
+- **Límite de cuentas:** tope diario de registros con correo ([#438](https://github.com/Dsantiagomj/ta-web/pull/438)), límite de cuentas por navegador ([#439](https://github.com/Dsantiagomj/ta-web/pull/439)), e informe y bloqueo de cuentas en el panel ([#440](https://github.com/Dsantiagomj/ta-web/pull/440)).
+
+### Mejoras
+
+- **Checklists:** lo que cierra un paso va en una línea, y las coordenadas y el nivel de cada misión, en columnas fijas ([#435](https://github.com/Dsantiagomj/ta-web/pull/435)).
+- Las notas de «Necesitarás» se leen de arriba abajo, en dos columnas como mucho ([#436](https://github.com/Dsantiagomj/ta-web/pull/436)).
+- La fila «Modo» solo dice «Oscuro» o «Claro» ([#437](https://github.com/Dsantiagomj/ta-web/pull/437)).
+
+### Arreglos
+
+- **Seguridad:** el registro responde lo mismo en todos los casos ([#441](https://github.com/Dsantiagomj/ta-web/pull/441)).
+
+## v1.16.0 (2026-12-13)
+
+### Nuevo
+
+- El menú de la cuenta recupera el interruptor de modo claro y oscuro ([#433](https://github.com/Dsantiagomj/ta-web/pull/433)).
+- El diálogo de importar progreso enseña el huevo de cada checklist ([#431](https://github.com/Dsantiagomj/ta-web/pull/431)).
+
+### Arreglos
+
+- El menú de la cabecera ve el personaje recién creado sin recargar ([#432](https://github.com/Dsantiagomj/ta-web/pull/432)).
+
+## v1.15.1 (2026-12-13)
+
+### Arreglos
+
+- **Seguridad:** la Content-Security-Policy bloquea en vez de solo avisar ([#429](https://github.com/Dsantiagomj/ta-web/pull/429)).
+
+## v1.15.0 (2026-12-13)
+
+### Nuevo
+
+- **Cuentas de miembros:** base de las pantallas ([#401](https://github.com/Dsantiagomj/ta-web/pull/401)); entrar y registrarse con correo, Google o Discord ([#404](https://github.com/Dsantiagomj/ta-web/pull/404)); Perfil ([#405](https://github.com/Dsantiagomj/ta-web/pull/405)); Personaje ([#406](https://github.com/Dsantiagomj/ta-web/pull/406)) con la cabeza de su clase ([#409](https://github.com/Dsantiagomj/ta-web/pull/409)); Privacidad, para descargar los datos o borrar la cuenta ([#407](https://github.com/Dsantiagomj/ta-web/pull/407)). Las tres pestañas y la bienvenida se rediseñan después ([#413](https://github.com/Dsantiagomj/ta-web/pull/413)).
+- **Menú de la cuenta** con el personaje y su servidor ([#414](https://github.com/Dsantiagomj/ta-web/pull/414)); la apariencia completa se queda en «Mi cuenta» y el pie enlaza los términos ([#420](https://github.com/Dsantiagomj/ta-web/pull/420)). `/entrar` recuerda el último método usado ([#411](https://github.com/Dsantiagomj/ta-web/pull/411)).
+- **Comentarios en las guías de misión:** tablas, reglas y API ([#422](https://github.com/Dsantiagomj/ta-web/pull/422)), la sección en la guía ([#425](https://github.com/Dsantiagomj/ta-web/pull/425)) y la moderación en el panel ([#424](https://github.com/Dsantiagomj/ta-web/pull/424)), donde se desbloquea y nada de un bloqueado vuelve a verse ([#426](https://github.com/Dsantiagomj/ta-web/pull/426)).
+- La lista de testers de la beta se edita desde el panel ([#418](https://github.com/Dsantiagomj/ta-web/pull/418)).
+
+### Mejoras
+
+- Cabecera más ligera, con «Apariencia» y la búsqueda centrada; las secciones «Próximamente» salen de ella ([#412](https://github.com/Dsantiagomj/ta-web/pull/412)).
+
+### Arreglos
+
+- La CSP permite el dominio de las imágenes en el panel ([#398](https://github.com/Dsantiagomj/ta-web/pull/398)) y el traductor de Chrome ([#410](https://github.com/Dsantiagomj/ta-web/pull/410)).
+- El menú de un comentario se ve entero y por encima del Ko-fi ([#428](https://github.com/Dsantiagomj/ta-web/pull/428)). Hallazgos de la revisión del release ([#427](https://github.com/Dsantiagomj/ta-web/pull/427)).
+
+### Interno
+
+- El smoke de cuentas va contra la URL desplegada ([#397](https://github.com/Dsantiagomj/ta-web/pull/397)). Eventos de registro e importación en Umami, sin datos personales ([#417](https://github.com/Dsantiagomj/ta-web/pull/417)).
+- Textos legales de cuentas y comentarios ([#419](https://github.com/Dsantiagomj/ta-web/pull/419), [#421](https://github.com/Dsantiagomj/ta-web/pull/421)). Backlog de cuentas, comentarios y Premium ([#400](https://github.com/Dsantiagomj/ta-web/pull/400), [#415](https://github.com/Dsantiagomj/ta-web/pull/415), [#416](https://github.com/Dsantiagomj/ta-web/pull/416)).
+
+## v1.14.0 (2026-12-10)
+
+### Mejoras
+
+- **Caché más precisa:** guardar en el panel caduca solo lo que cambió para el visitante ([#394](https://github.com/Dsantiagomj/ta-web/pull/394)), y un cambio compartido, solo las páginas que lo enseñan ([#396](https://github.com/Dsantiagomj/ta-web/pull/396)).
+- Una checklist larga ya no cuelga el editor del panel: selectores propios y un parche de `payload` ([#384](https://github.com/Dsantiagomj/ta-web/pull/384)).
+
+### Interno
+
+- El servidor recorta las horas futuras antes de mezclar el progreso, con pruebas de propiedades de la mezcla ([#370](https://github.com/Dsantiagomj/ta-web/pull/370)).
+
+## v1.13.0 (2026-12-09)
+
+### Nuevo
+
+- **Aviso de Torre en la portada:** un bocadillo sobre su pregunta, que se puede cerrar ([#369](https://github.com/Dsantiagomj/ta-web/pull/369)). Se escribe en «Ajustes del sitio», con texto, enlace y fechas ([#368](https://github.com/Dsantiagomj/ta-web/pull/368)).
+
+### Arreglos
+
+- En el panel, una casilla dice la etiqueta de su campo a los lectores de pantalla ([#367](https://github.com/Dsantiagomj/ta-web/pull/367)).
+
+## v1.12.0 (2026-12-09)
+
+### Nuevo
+
+- En el panel, una guía de misión nueva trae 15 pasos, cada uno con un texto y dos capturas ([#366](https://github.com/Dsantiagomj/ta-web/pull/366)).
+
+## v1.11.2 (2026-12-09)
+
+### Arreglos
+
+- Una fila rota de DofusDB ya no para el refresco semanal: se lee fila a fila, se deja fuera la que falla y el informe la nombra. La tarea corre a medianoche en Colombia ([#365](https://github.com/Dsantiagomj/ta-web/pull/365)).
+
+## v1.11.1 (2026-12-08)
+
+### Arreglos
+
+- Las checklists largas se guardan en el panel aunque pasen de 1 MB ([#364](https://github.com/Dsantiagomj/ta-web/pull/364)).
+
+## v1.11.0 (2026-12-07)
+
+### Nuevo
+
+- Las listas de misiones de Bonta y de Brâkmar salen en el panel de su ciudad, detectadas por el texto ([#361](https://github.com/Dsantiagomj/ta-web/pull/361)).
+
+### Arreglos
+
+- Desmarcar deja una marca de borrado en el progreso, para que no vuelva al sincronizar ([#354](https://github.com/Dsantiagomj/ta-web/pull/354)).
+- Un texto vacío en un borrador ya no tumba la página ([#362](https://github.com/Dsantiagomj/ta-web/pull/362)).
+
+### Interno
+
+- **Preparación de las cuentas:** modelo de amenazas ([#352](https://github.com/Dsantiagomj/ta-web/pull/352)), Sentry sin correos, cookies ni cuerpos de cuentas ([#353](https://github.com/Dsantiagomj/ta-web/pull/353)), Content-Security-Policy en modo de prueba ([#357](https://github.com/Dsantiagomj/ta-web/pull/357)) y smoke del panel detrás de Cloudflare Access ([#356](https://github.com/Dsantiagomj/ta-web/pull/356)).
+- Simulacro de restauración de la copia diaria de la base ([#355](https://github.com/Dsantiagomj/ta-web/pull/355)).
+
+## v1.10.0 (2026-12-07)
+
+### Nuevo
+
+- En el panel, los campos de objeto buscan y enlazan cualquier objeto de DofusDB ([#359](https://github.com/Dsantiagomj/ta-web/pull/359)), con todas las palabras en cualquier orden ([#360](https://github.com/Dsantiagomj/ta-web/pull/360)).
+- El texto alternativo de una imagen es opcional: la guía usa su pie o su título ([#358](https://github.com/Dsantiagomj/ta-web/pull/358)).
+
+## v1.9.1 (2026-12-07)
+
+### Arreglos
+
+- Las notas de «Necesitarás» encuentran su objeto sin mirar la puntuación ([#347](https://github.com/Dsantiagomj/ta-web/pull/347)), y las de «Recompensas» conservan el texto de Torre ([#351](https://github.com/Dsantiagomj/ta-web/pull/351)).
+
+### Interno
+
+- El volumen de las copias declara su tamaño ([#343](https://github.com/Dsantiagomj/ta-web/pull/343)).
+
+## v1.9.0 (2026-12-07)
+
+### Nuevo
+
+- `pnpm links:audit` rastrea el sitio y lista lo que falta por enlazar ([#339](https://github.com/Dsantiagomj/ta-web/pull/339)). Un título solo se enlaza cuando el texto es ese título ([#341](https://github.com/Dsantiagomj/ta-web/pull/341)).
+
+### Arreglos
+
+- «Necesitarás» reconoce un objeto aunque la nota cambie mayúsculas o tildes, o no diga la cantidad ([#334](https://github.com/Dsantiagomj/ta-web/pull/334)).
+- **Seguridad:** cabeceras de seguridad en la web y el panel, y menos campos internos en la API pública ([#333](https://github.com/Dsantiagomj/ta-web/pull/333)).
+- El pre-deploy espera a que la base despierte antes de migrar ([#340](https://github.com/Dsantiagomj/ta-web/pull/340)).
+
+## v1.8.2 (2026-12-07)
+
+### Arreglos
+
+- **«Necesitarás»:** los objetos que Torre escribe en las notas salen con su icono ([#329](https://github.com/Dsantiagomj/ta-web/pull/329)). Las recetas se quedan como notas ([#330](https://github.com/Dsantiagomj/ta-web/pull/330)), sin perder ingredientes ni sacar objetos de misión ([#332](https://github.com/Dsantiagomj/ta-web/pull/332)).
+
+## v1.8.1 (2026-12-06)
+
+### Arreglos
+
+- «Necesitarás» no repite en texto los objetos que ya salen con icono ([#328](https://github.com/Dsantiagomj/ta-web/pull/328)).
+
+## v1.8.0 (2026-12-06)
+
+### Nuevo
+
+- Las checklists de un solo Dofus enseñan también los Dofus de su camino ([#327](https://github.com/Dsantiagomj/ta-web/pull/327)).
+
+### Interno
+
+- La base de dev duerme con su web ([#326](https://github.com/Dsantiagomj/ta-web/pull/326)).
+
+## v1.7.2 (2026-12-06)
+
+### Arreglos
+
+- El buscador de `/metalogros` encuentra cada misión y cada guía publicada ([#324](https://github.com/Dsantiagomj/ta-web/pull/324)).
+
+### Interno
+
+- La tarea de copias borra por número de copias, no por fecha: un fallo repetido nunca deja sin ninguna ([#323](https://github.com/Dsantiagomj/ta-web/pull/323)).
+
+## v1.7.1 (2026-12-04)
+
+### Arreglos
+
+- Las misiones de alineamiento vuelven a llevar su número ([#321](https://github.com/Dsantiagomj/ta-web/pull/321)), y la sangría de una lista numerada crece con sus cifras ([#322](https://github.com/Dsantiagomj/ta-web/pull/322)).
+
+### Interno
+
+- La tarea de copias limpia antes de volcar, con una restauración probada ([#319](https://github.com/Dsantiagomj/ta-web/pull/319)). Neon queda retirado ([#320](https://github.com/Dsantiagomj/ta-web/pull/320)).
+
+## v1.7.0 (2026-12-04)
+
+### Nuevo
+
+- **Checklists:** cada prerrequisito es una tarjeta con icono, zona y guía ([#312](https://github.com/Dsantiagomj/ta-web/pull/312)), y «Objetos» tiene buscador ([#315](https://github.com/Dsantiagomj/ta-web/pull/315)).
+
+### Arreglos
+
+- La caché de la checklist recorta los iconos de logro de los prerrequisitos ([#318](https://github.com/Dsantiagomj/ta-web/pull/318)).
+
+### Interno
+
+- **La base pasa de Neon a un Postgres 17 en Railway,** por la red privada ([#313](https://github.com/Dsantiagomj/ta-web/pull/313), [#317](https://github.com/Dsantiagomj/ta-web/pull/317)), con un `pg_dump` diario en su propio volumen ([#316](https://github.com/Dsantiagomj/ta-web/pull/316)).
+- Dependencias: `cross-spawn` 7.1.2 ([#309](https://github.com/Dsantiagomj/ta-web/pull/309)), `ws` 8.23.1 ([#308](https://github.com/Dsantiagomj/ta-web/pull/308)) y `glob` 13.0.7 ([#268](https://github.com/Dsantiagomj/ta-web/pull/268)).
+
+## v1.6.2 (2026-12-03)
+
+### Interno
+
+- El servidor responde 403 a los rastreadores bloqueados, salvo en `/robots.txt` ([#311](https://github.com/Dsantiagomj/ta-web/pull/311)).
+
+## v1.6.1 (2026-12-03)
+
+### Interno
+
+- Railway arranca Next sin pnpm, la CDN queda declarada en `.railway/railway.ts` y `robots.txt` bloquea cuatro rastreadores más ([#310](https://github.com/Dsantiagomj/ta-web/pull/310)).
+
+## v1.6.0 (2026-12-03)
+
+### Nuevo
+
+- **Checklists:** una misión hecha se ve conseguida, en verde, y su aviso deja deshacerla ([#297](https://github.com/Dsantiagomj/ta-web/pull/297), [#305](https://github.com/Dsantiagomj/ta-web/pull/305)).
+- **Panel de escritura:** piezas comunes que explican cada formulario ([#298](https://github.com/Dsantiagomj/ta-web/pull/298)), aplicadas a las guías de Dofus ([#299](https://github.com/Dsantiagomj/ta-web/pull/299)), los metalogros ([#300](https://github.com/Dsantiagomj/ta-web/pull/300)), las páginas ([#301](https://github.com/Dsantiagomj/ta-web/pull/301)), las misiones de DofusDB ([#302](https://github.com/Dsantiagomj/ta-web/pull/302)) y las checklists, que se escriben por pestañas y enseñan cómo queda cada paso ([#303](https://github.com/Dsantiagomj/ta-web/pull/303)). La guía del panel lo recoge ([#304](https://github.com/Dsantiagomj/ta-web/pull/304)).
+
+### Mejoras
+
+- La CDN guarda cada página una hora en vez de diez minutos ([#307](https://github.com/Dsantiagomj/ta-web/pull/307)).
+- El servidor limita las arenas de `malloc` y ocupa menos memoria ([#306](https://github.com/Dsantiagomj/ta-web/pull/306)).
+
+## v1.5.0 (2026-12-03)
+
+### Nuevo
+
+- En una checklist, el texto de un paso puede enlazar una guía de misión que no está en DofusDB ([#295](https://github.com/Dsantiagomj/ta-web/pull/295)).
+
+### Mejoras
+
+- Las imágenes salen directas de R2 por el dominio de medios, sin pasar por el servidor ([#294](https://github.com/Dsantiagomj/ta-web/pull/294)).
+- Lo leído de la base dura un día en caché, y tres rastreadores quedan fuera ([#293](https://github.com/Dsantiagomj/ta-web/pull/293)).
+
+### Arreglos
+
+- Una corrección de Torre o «Traer ahora» caducan las páginas al momento ([#296](https://github.com/Dsantiagomj/ta-web/pull/296)).
+
+## v1.4.0 (2026-12-02)
+
+### Nuevo
+
+- **Panel de Torre:** editor visual de las misiones y las vías de un logro ([#283](https://github.com/Dsantiagomj/ta-web/pull/283)), menú por tareas y buscador con Ctrl K ([#284](https://github.com/Dsantiagomj/ta-web/pull/284)), la guía dice en qué paso de su logro va su misión ([#285](https://github.com/Dsantiagomj/ta-web/pull/285)), columnas «Misiones con guía» y «Logro» en las listas ([#286](https://github.com/Dsantiagomj/ta-web/pull/286)) y aspecto propio ([#287](https://github.com/Dsantiagomj/ta-web/pull/287)).
+
+### Mejoras
+
+- **Páginas estáticas:** las públicas se guardan una vez (ISR) y las sirve la CDN; el tema se resuelve en el navegador ([#289](https://github.com/Dsantiagomj/ta-web/pull/289)).
+- **Consultas más pequeñas:** el menú de Dofus y las checklists dejan de leer tablas enteras ([#288](https://github.com/Dsantiagomj/ta-web/pull/288)), y los metalogros, de arrastrar sus guías ([#290](https://github.com/Dsantiagomj/ta-web/pull/290)).
+- Las imágenes se guardan un día en el navegador y en la CDN ([#282](https://github.com/Dsantiagomj/ta-web/pull/282)).
+
+### Arreglos
+
+- La búsqueda del panel lee todas las guías, no solo las primeras mil ([#291](https://github.com/Dsantiagomj/ta-web/pull/291)).
+
+### Interno
+
+- Dev duerme sin tráfico y lee las imágenes de producción en solo lectura ([#281](https://github.com/Dsantiagomj/ta-web/pull/281)).
+
+## v1.3.0 (2026-12-02)
+
+### Nuevo
+
+- **Vías:** un logro que se divide enseña cada camino con sus misiones y sus objetos ([#280](https://github.com/Dsantiagomj/ta-web/pull/280)).
+
+### Arreglos
+
+- Una fila de misiones alternativas enlaza su guía si todas llevan a la misma ([#279](https://github.com/Dsantiagomj/ta-web/pull/279)).
+
+## v1.2.0 (2026-12-02)
+
+### Nuevo
+
+- En una checklist, cada misión y cada logro citados llevan su icono y su enlace ([#278](https://github.com/Dsantiagomj/ta-web/pull/278)).
+- En una guía de Dofus, la ficha se queda a la vista al bajar ([#277](https://github.com/Dsantiagomj/ta-web/pull/277)).
+
+### Mejoras
+
+- La letra de las checklists baja un punto y los resaltados pierden el subrayado ([#276](https://github.com/Dsantiagomj/ta-web/pull/276)).
+
+### Arreglos
+
+- La casilla de un objeto se marca al pulsarla: el área de copiar el nombre la tapaba ([#275](https://github.com/Dsantiagomj/ta-web/pull/275)).
+
+## v1.1.1 (2026-12-02)
+
+### Arreglos
+
+- **Checklists:** un paso con todo terminado en otra checklist sale hecho ([#272](https://github.com/Dsantiagomj/ta-web/pull/272)) y sigue a sus misiones si se desmarcan ([#274](https://github.com/Dsantiagomj/ta-web/pull/274)). La guía de una misión se abre en otra pestaña ([#273](https://github.com/Dsantiagomj/ta-web/pull/273)).
+
+## v1.1.0 (2026-12-02)
+
+### Nuevo
+
+- El Ocre vuelve al selector como quinto tema ([#270](https://github.com/Dsantiagomj/ta-web/pull/270)).
+
+## v1.0.2 (2026-12-02)
+
+### Arreglos
+
+- Cada Dofus de la franja «Dofus del camino» abre su propio paso ([#271](https://github.com/Dsantiagomj/ta-web/pull/271)).
+
+## v1.0.1 (2026-12-02)
+
+### Arreglos
+
+- En el ordenador, la rueda sobre los pasos de una checklist sigue con la página al llegar al final ([#269](https://github.com/Dsantiagomj/ta-web/pull/269)).
+
+### Interno
+
+- El plan del cambio de dominio, al día ([#267](https://github.com/Dsantiagomj/ta-web/pull/267)).
+
+## v1.0.0 (2026-12-01)
+
+La primera versión en `torrentearcano.com`. Sustituye a la web de Squarespace y a las checklists de `silvestre-checklist`: guías de misión, metalogros, guías de los Dofus y checklists con progreso en el navegador, sobre Next.js y Payload, con las direcciones de siempre. Esto es lo que entró desde la v0.2.0.
+
+### Nuevo
+
+- **Checklist de progresión del nivel 1 al 200:** la lista de pasos admite tramos ([#252](https://github.com/Dsantiagomj/ta-web/pull/252)), y la importación ([#253](https://github.com/Dsantiagomj/ta-web/pull/253)) ancla cada paso a sus misiones ([#254](https://github.com/Dsantiagomj/ta-web/pull/254)), sus paradas y su «Necesitarás» ([#255](https://github.com/Dsantiagomj/ta-web/pull/255)), con el texto final ([#256](https://github.com/Dsantiagomj/ta-web/pull/256)).
+- **El directo de Torre:** una franja fina bajo la cabecera de la portada ([#260](https://github.com/Dsantiagomj/ta-web/pull/260)).
+- El dominio sin `www` va a `www` con un 301 ([#265](https://github.com/Dsantiagomj/ta-web/pull/265)).
+
+### Mejoras
+
+- La portada y el panel de Dofus enseñan tres checklists ([#259](https://github.com/Dsantiagomj/ta-web/pull/259)).
+- Las capturas muy pequeñas o muy anchas salen a su tamaño, sin estirarse ([#261](https://github.com/Dsantiagomj/ta-web/pull/261)).
+
+### Arreglos
+
+- La caché de una checklist guarda solo lo que pinta, por debajo de los 2 MB que admite Next ([#257](https://github.com/Dsantiagomj/ta-web/pull/257)).
+- La coordenada que cierra la frase de una lista también va sobre su captura ([#250](https://github.com/Dsantiagomj/ta-web/pull/250)).
+- «Necesitarás» de la progresión, sin seguidores ni bendiciones ([#262](https://github.com/Dsantiagomj/ta-web/pull/262)).
+
+### Interno
+
+- **Redirecciones:** herramienta para corregir las direcciones que perdieron la «ñ» sin romper las viejas ([#248](https://github.com/Dsantiagomj/ta-web/pull/248)), los esbozos que Torre ya escribió ([#263](https://github.com/Dsantiagomj/ta-web/pull/263)), y el mapa de direcciones contra producción ([#266](https://github.com/Dsantiagomj/ta-web/pull/266)).
