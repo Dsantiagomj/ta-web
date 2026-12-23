@@ -53,6 +53,17 @@ type Context = { souls: readonly number[]; now: Date }
 
 /** Alguien con quien cambiar: su personaje, nunca su cuenta. */
 export type Trader = { id: string; name: string; breed: string | null; head: string | null }
+export const toTrader = (profile: {
+  id: string
+  name: string
+  breedId: number | null
+  gender: string | null
+}): Trader => ({
+  id: profile.id,
+  name: profile.name,
+  breed: breedById(profile.breedId)?.name ?? null,
+  head: headOf(profile.breedId, profile.gender),
+})
 
 export type TradePerson = {
   person: Trader
@@ -117,7 +128,7 @@ const seenAt = sql`greatest(${memberTradeList.listedAt},
     where ${memberDevice.memberId} = ${memberProfile.memberId}))`
 
 /** Los personajes que quien mira puede ver en las listas: filas `id`, `seen_at`. */
-const listed = (viewer: TradeViewer, now: Date) => sql`
+const listed = (viewer: Pick<TradeViewer, 'memberId' | 'server'>, now: Date) => sql`
   select ${memberProfile.id} as id, ${seenAt} as seen_at
   from ${memberTradeList}
   join ${memberProfile} on ${memberProfile.id} = ${memberTradeList.profileId}
@@ -129,6 +140,53 @@ const listed = (viewer: TradeViewer, now: Date) => sql`
     and not exists (select 1 from ${memberBlock}
       where ${memberBlock.memberId} = ${memberProfile.memberId})
     and not ${mutedWith(viewer.memberId, memberProfile.memberId)}`
+
+/** El personaje de las listas con ese id, o nada si quien mira no lo puede ver. */
+export async function findListed(
+  db: Drizzle,
+  viewer: Pick<TradeViewer, 'memberId' | 'server'>,
+  profileId: string,
+  now: Date,
+): Promise<{ id: string; seen_at: string } | undefined> {
+  const [found] = await rowsOf<{ id: string; seen_at: string }>(
+    db,
+    sql`${listed(viewer, now)} and ${memberProfile.id} = ${profileId}::uuid`,
+  )
+  return found
+}
+
+/** Cuántas ofrece un personaje de cada alma de `souls`. Una sola consulta: sirve en una transacción. */
+export async function offeredBy(
+  db: Drizzle,
+  profileId: string,
+  souls: readonly number[],
+  now: Date,
+): Promise<Map<number, number>> {
+  const rows = await rowsOf<{ soul: string; n: number }>(
+    db,
+    offersOf(sql`select ${profileId}::uuid`, souls, now),
+  )
+  return new Map(rows.map((row) => [Number(row.soul), row.n]))
+}
+
+/** Las almas de `souls` que un personaje tiene marcadas. */
+export async function markedBy(
+  db: Drizzle,
+  profileId: string,
+  souls: readonly number[],
+): Promise<Set<number>> {
+  const rows = await db
+    .select({ key: memberProgress.key })
+    .from(memberProgress)
+    .where(
+      and(
+        owned,
+        eq(memberProgress.profileId, profileId),
+        sql`${memberProgress.key} = ${amongKeys(souls)}`,
+      ),
+    )
+  return new Set(rows.map((row) => Number(row.key)))
+}
 
 export type SoulCount = { count: number; held: number; promised: number; offered: number }
 
@@ -297,12 +355,7 @@ async function describe(
       .map((row) => ({ monsterId: Number(row.soul), quantity: row.n }))
     const has = new Set(have.filter((row) => row.profileId === id).map((row) => Number(row.key)))
     return {
-      person: {
-        id,
-        name: profile.name,
-        breed: breedById(profile.breedId)?.name ?? null,
-        head: headOf(profile.breedId, profile.gender),
-      },
+      person: toTrader(profile),
       seen: seenBucket(new Date(seen_at), now.getTime()),
       gets: theirs.filter((soul) => wanted.has(soul.monsterId)),
       gives: spares.filter((soul) => !has.has(soul)),
@@ -354,10 +407,7 @@ export async function readPerson(
   context: Context,
 ): Promise<(TradePerson & { offers: TradeSoul[] }) | null> {
   if (!isUuid(profileId)) return null
-  const [found] = await rowsOf<{ id: string; seen_at: string }>(
-    db,
-    sql`${listed(viewer, context.now)} and ${memberProfile.id} = ${profileId}::uuid`,
-  )
+  const found = await findListed(db, viewer, profileId, context.now)
   if (!found) return null
   const [person] = await describe(db, [found], context, await needsOf(db, viewer, context))
   return person ?? null

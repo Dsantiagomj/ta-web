@@ -1,0 +1,222 @@
+// Los intercambios de un miembro (C2): su lista y uno con lo que ha pasado en él. Solo los leen sus
+// dos personas; para cualquier otra, uno de verdad y uno inventado son lo mismo. Con un bloqueo entre
+// las dos, o si el panel bloqueó a la otra, tampoco existe. Todo se dice desde quien mira: `gives` es
+// lo que da y `gets` lo que recibe.
+import { and, asc, eq, inArray, or, sql, type SQL } from '@payloadcms/db-postgres/drizzle'
+import { alias, type PgColumn } from '@payloadcms/db-postgres/drizzle/pg-core'
+
+import { mutedWith } from '@/lib/board/store'
+import { blockedByPanel } from '@/lib/comments/store'
+import { premiumOf } from '@/lib/members/groups'
+import { isUuid } from '@/lib/members/page-cursor'
+import { memberProfile, memberTrade, memberTradeEvent, memberTradeItem } from '@/lib/members/schema'
+import type { Drizzle } from '@/lib/members/viewer'
+
+import {
+  CLOSED_TRADE_MS,
+  otherSide,
+  tradeState,
+  type TradeSide,
+  type TradeSoul,
+  type TradeStatus,
+} from './rules'
+import { offeredBy, toTrader, type Trader } from './store'
+
+/** Más de lo que cabe: 10 ofertas propias, las que le hicieron y lo cerrado en 7 días. */
+const MAX_TRADES = 100
+
+export type Sides = { gives: TradeSoul[]; gets: TradeSoul[] }
+/** Las almas de cada lado que ya no se pueden dar. */
+export type Missing = { gives: number[]; gets: number[] }
+
+export type TradeCard = Sides & {
+  id: string
+  server: string
+  person: Trader
+  /** Con cuál de sus personajes. */
+  me: Trader
+  state: TradeStatus
+  /** A quién le toca contestar; `null` si no hay nada que contestar. */
+  turn: 'me' | 'them' | null
+  round: number
+  expiresAt: string
+  /** Lo último que pasó. */
+  changedAt: string
+  unread: boolean
+}
+
+export type TradeDetail = TradeCard & {
+  /** Con alguna no se puede aceptar. */
+  missing: Missing
+  /** Cada oferta que hubo, para decir qué cambió entre dos. */
+  rounds: (Sides & { round: number })[]
+  events: {
+    id: string
+    kind: string
+    round: number
+    by: 'me' | 'them'
+    body: string | null
+    at: string
+  }[]
+}
+
+/** Que dos personas se puedan ver: sin un bloqueo entre las dos ni del panel a la otra. */
+const reachable = (memberId: string, other: PgColumn) =>
+  and(sql`not ${mutedWith(memberId, other)}`, sql`not ${blockedByPanel(other)}`)
+
+/** Los intercambios que un miembro puede leer. Lo cerrado, 7 días. */
+export const mineAt = (memberId: string, now: Date): SQL =>
+  and(
+    or(
+      and(eq(memberTrade.fromMemberId, memberId), reachable(memberId, memberTrade.toMemberId)),
+      and(eq(memberTrade.toMemberId, memberId), reachable(memberId, memberTrade.fromMemberId)),
+    ),
+    sql`coalesce(${memberTrade.closedAt}, ${memberTrade.expiresAt}) > ${new Date(now.getTime() - CLOSED_TRADE_MS).toISOString()}::timestamptz`,
+  )!
+
+const eventsOf = sql`${memberTradeEvent.tradeId} = ${memberTrade.id}`
+const changedAt = sql<string>`(select max(${memberTradeEvent.createdAt}) from ${memberTradeEvent} where ${eventsOf})`
+/** La otra persona hizo algo después de la última lectura de quien mira. */
+const unreadFor = (memberId: string) =>
+  sql<boolean>`exists (select 1 from ${memberTradeEvent} where ${eventsOf}
+    and ${memberTradeEvent.memberId} <> ${memberId}
+    and ${memberTradeEvent.createdAt} > coalesce(case when ${memberTrade.fromMemberId} = ${memberId}
+      then ${memberTrade.fromReadAt} else ${memberTrade.toReadAt} end, '-infinity'::timestamptz))`
+
+const fromProfile = alias(memberProfile, 'from_profile')
+const toProfile = alias(memberProfile, 'to_profile')
+
+type Item = typeof memberTradeItem.$inferSelect
+
+/** Las almas de todas las rondas de esos intercambios, en orden. */
+export const itemsOf = (db: Drizzle, tradeIds: string[]): Promise<Item[]> =>
+  db
+    .select()
+    .from(memberTradeItem)
+    .where(inArray(memberTradeItem.tradeId, tradeIds))
+    .orderBy(asc(memberTradeItem.round), asc(memberTradeItem.monsterId))
+
+/** Lo que da y recibe `side` en una ronda. */
+export function sidesOf(items: readonly Item[], round: number, side: TradeSide): Sides {
+  const of = (wanted: TradeSide) =>
+    items
+      .filter((item) => item.round === round && item.side === wanted)
+      .map(({ monsterId, quantity }) => ({ monsterId, quantity }))
+  return { gives: of(side), gets: of(otherSide(side)) }
+}
+
+async function read(db: Drizzle, memberId: string, now: Date, id?: string) {
+  const live = sql`(${memberTrade.status} in ('open', 'accepted') and ${memberTrade.expiresAt} > ${now.toISOString()}::timestamptz)`
+  const rows = await db
+    .select({
+      trade: memberTrade,
+      from: fromProfile,
+      to: toProfile,
+      changedAt,
+      unread: unreadFor(memberId),
+    })
+    .from(memberTrade)
+    .innerJoin(fromProfile, eq(fromProfile.id, memberTrade.fromProfileId))
+    .innerJoin(toProfile, eq(toProfile.id, memberTrade.toProfileId))
+    .where(and(mineAt(memberId, now), id === undefined ? undefined : eq(memberTrade.id, id)))
+    .orderBy(sql`${live} desc`, sql`${changedAt} desc nulls last`, asc(memberTrade.id))
+    .limit(MAX_TRADES)
+  if (rows.length === 0) return []
+  const items = await itemsOf(
+    db,
+    rows.map((row) => row.trade.id),
+  )
+  return rows.map(({ trade, from, to, ...row }) => {
+    const side: TradeSide = trade.fromMemberId === memberId ? 'from' : 'to'
+    const own = items.filter((item) => item.tradeId === trade.id && item.round <= trade.round)
+    const state = tradeState(trade, now.getTime())
+    const card: TradeCard = {
+      id: trade.id,
+      server: trade.server,
+      person: toTrader(side === 'from' ? to : from),
+      me: toTrader(side === 'from' ? from : to),
+      state,
+      turn: state === 'open' ? (trade.turn === side ? 'me' : 'them') : null,
+      round: trade.round,
+      ...sidesOf(own, trade.round, side),
+      expiresAt: trade.expiresAt.toISOString(),
+      changedAt: new Date(row.changedAt ?? trade.createdAt).toISOString(),
+      unread: row.unread,
+    }
+    return { trade, side, items: own, card }
+  })
+}
+
+/** Los intercambios de una cuenta, con cualquiera de sus personajes: primero los que siguen. */
+export const myTrades = async (db: Drizzle, memberId: string, now: Date): Promise<TradeCard[]> =>
+  (await read(db, memberId, now)).map(({ card }) => card)
+
+type Parties = Pick<
+  typeof memberTrade.$inferSelect,
+  'fromMemberId' | 'fromProfileId' | 'toMemberId' | 'toProfileId'
+>
+
+/**
+ * Las almas de un lado que ese personaje ya no puede dar. Una cuenta sin Premium no lleva la cuenta
+ * de sus repetidas: lo que dice que da no se puede comprobar, así que no le falta ninguna. Una
+ * consulta detrás de otra, porque también se usa con los cerrojos puestos.
+ */
+export async function missingFrom(
+  db: Drizzle,
+  trade: Parties,
+  side: TradeSide,
+  souls: readonly TradeSoul[],
+  now: Date,
+): Promise<number[]> {
+  const [memberId, profileId] =
+    side === 'from'
+      ? [trade.fromMemberId, trade.fromProfileId]
+      : [trade.toMemberId, trade.toProfileId]
+  if (!(await premiumOf(db, memberId, now))) return []
+  const ids = souls.map((soul) => soul.monsterId)
+  const offered = await offeredBy(db, profileId, ids, now)
+  return souls
+    .filter((soul) => (offered.get(soul.monsterId) ?? 0) < soul.quantity)
+    .map((soul) => soul.monsterId)
+}
+
+/** Un intercambio y lo que ha pasado en él, o `null` si quien mira no es una de sus dos personas. */
+export async function readTrade(
+  db: Drizzle,
+  memberId: string,
+  id: string,
+  now: Date,
+): Promise<TradeDetail | null> {
+  if (!isUuid(id)) return null
+  const [found] = await read(db, memberId, now, id)
+  if (!found) return null
+  const { trade, side, items, card } = found
+  const open = card.state === 'open'
+  const [events, gives, gets] = await Promise.all([
+    db
+      .select()
+      .from(memberTradeEvent)
+      .where(eq(memberTradeEvent.tradeId, id))
+      .orderBy(
+        asc(memberTradeEvent.createdAt),
+        asc(memberTradeEvent.round),
+        asc(memberTradeEvent.id),
+      ),
+    open ? missingFrom(db, trade, side, card.gives, now) : [],
+    open ? missingFrom(db, trade, otherSide(side), card.gets, now) : [],
+  ])
+  const rounds = [...new Set(items.map((item) => item.round))]
+  return {
+    ...card,
+    missing: { gives, gets },
+    rounds: rounds.map((round) => ({ round, ...sidesOf(items, round, side) })),
+    events: events.map((event) => ({
+      id: event.id,
+      kind: event.kind,
+      round: event.round,
+      by: event.memberId === memberId ? 'me' : 'them',
+      body: event.hiddenBy === null ? event.body : null,
+      at: event.createdAt.toISOString(),
+    })),
+  }
+}

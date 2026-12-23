@@ -2,9 +2,9 @@
 // Publicar las repetidas y ver con quién se encaja en los dos sentidos es de Premium; ofrecer,
 // contestar y cerrar un cambio, de cualquier cuenta. Eso lo decide el servidor en cada petición.
 import { SOUL_COUNT_MAX } from '@/lib/checklists/progress/store'
-import { REPORT_LIMIT } from '@/lib/comments/rules'
+import { parsePlainText, REPORT_LIMIT } from '@/lib/comments/rules'
 
-import { MAX_SOULS_PER_SIDE } from './limits'
+import { MAX_SOULS_PER_SIDE, OFFER_NOTE_MAX_CHARS } from './limits'
 
 export * from './limits'
 
@@ -34,12 +34,13 @@ export const TRADE_LIMITS = {
   report: REPORT_LIMIT,
 } as const
 
+export const tradeOffersKey = (memberId: string) => `trade-offers:${memberId}`
 export const tradeEditsKey = (memberId: string) => `trade-edits:${memberId}`
 export const tradeSearchesKey = (memberId: string) => `trade-searches:${memberId}`
 
 /** Las claves de `member_rate_limit` de los intercambios de un miembro (se borran con él). */
 export const tradeRateKeys = (memberId: string) => [
-  `trade-offers:${memberId}`,
+  tradeOffersKey(memberId),
   tradeEditsKey(memberId),
   tradeSearchesKey(memberId),
   `trade-messages:${memberId}`,
@@ -86,6 +87,16 @@ export function parseSide(value: unknown, souls: ReadonlySet<number>): TradeSoul
 }
 
 /**
+ * El mensaje de una oferta: `null` sin nada escrito, porque es opcional, y `undefined` si no vale.
+ */
+export function parseNote(value: unknown): string | null | undefined {
+  if (value === undefined || value === null) return null
+  if (typeof value !== 'string') return undefined
+  const blank = parsePlainText(value, Infinity) === null
+  return blank ? null : (parsePlainText(value, OFFER_NOTE_MAX_CHARS) ?? undefined)
+}
+
+/**
  * El estado de un intercambio. `open`: alguien tiene que contestar la última oferta. `accepted`:
  * toca hacerlo en el juego y confirmar. Los demás están cerrados: `expired`, nadie contestó a
  * tiempo; `unconfirmed`, faltó confirmar; `disputed`, uno confirmó y el otro dice que no se hizo.
@@ -103,6 +114,19 @@ export type TradeStatus =
 
 /** Quién es quién en un intercambio: `from` hizo la primera oferta. */
 export type TradeSide = 'from' | 'to'
+export const otherSide = (side: TradeSide): TradeSide => (side === 'from' ? 'to' : 'from')
+
+/** Lo que se puede hacer con un intercambio sin cambiar la oferta. */
+export const TRADE_ACTIONS = ['accept', 'reject', 'withdraw', 'cancel'] as const
+export type TradeAction = (typeof TRADE_ACTIONS)[number]
+
+/** Si dos lados leídos con `parseSide` (ordenados y sin repetir) son iguales. */
+export const sameSouls = (one: readonly TradeSoul[], other: readonly TradeSoul[]): boolean =>
+  one.length === other.length &&
+  one.every((soul, i) => {
+    const { monsterId, quantity } = other[i]!
+    return soul.monsterId === monsterId && soul.quantity === quantity
+  })
 
 type Dated = { status: TradeStatus; expiresAt: Date }
 

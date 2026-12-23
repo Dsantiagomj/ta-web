@@ -4,6 +4,7 @@
 // una caché. Quién ve a quién lo decide store.ts en su SQL, y quién puede qué, write.ts dentro de su
 // transacción; aquí no se filtra nada después de leer.
 import { eq } from '@payloadcms/db-postgres/drizzle'
+import { captureException } from '@sentry/nextjs'
 
 import { originIsOurs, readJson } from '@/lib/comments/http'
 import { takeLimit } from '@/lib/members/account-http'
@@ -14,7 +15,24 @@ import { memberTradeList } from '@/lib/members/schema'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from '@/lib/members/viewer'
 
 import { tradesEnabled } from './flag'
-import { parseHold, TRADE_LIMITS, tradeEditsKey, tradeSearchesKey } from './rules'
+import { myTrades, readTrade } from './mine'
+import {
+  changeTrade,
+  counterOffer,
+  makeOffer,
+  sweep,
+  type OfferOutcome,
+  type OfferRefusal,
+} from './offers'
+import {
+  parseHold,
+  parseNote,
+  parseSide,
+  TRADE_ACTIONS,
+  TRADE_LIMITS,
+  tradeEditsKey,
+  tradeSearchesKey,
+} from './rules'
 import { readCursor, matchPeople, readPerson, soulsOf, summarizeSouls } from './store'
 import { changeList, type Refusal } from './write'
 
@@ -54,6 +72,19 @@ const rateLimited = (windowMs: number) =>
 
 const cachedSouls = async () => (await import('./souls-cache')).readTradeSouls()
 
+const SWEEP_EVERY_MS = 60 * 60_000
+let nextSweep = 0
+/** La limpieza de lo viejo va con el uso, como la del tablero: una vez por hora y proceso. */
+async function sweepNowAndThen(db: Drizzle, now: number): Promise<void> {
+  if (now < nextSweep) return
+  nextSweep = now + SWEEP_EVERY_MS
+  try {
+    await sweep(db, now)
+  } catch (error) {
+    captureException(error, { tags: { operation: 'trades-sweep' } })
+  }
+}
+
 /** Lo común a todas: interruptor, Origin en las escrituras, sesión y la respuesta a un fallo. */
 async function guarded(
   request: Request,
@@ -70,6 +101,7 @@ async function guarded(
     const viewer = await getViewer(request.headers, { auth: deps.auth, db, now })
     if (!viewer.signedIn) return reply(401)
     const { memberId, premium } = viewer
+    await sweepNowAndThen(db, now.getTime())
     const souls = await (deps.souls ?? cachedSouls)()
     return await run({ db, memberId, premium, now, clock, souls })
   } catch (error) {
@@ -85,6 +117,9 @@ async function characterOf(
   if (profileId !== undefined && !isUuid(profileId)) return badRequest()
   return (await profileOf(memberId, profileId, db)) ?? notFound()
 }
+
+const spendsEdit = ({ db, memberId, now }: Context) =>
+  takeLimit(db, tradeEditsKey(memberId), TRADE_LIMITS.edit, now.getTime())
 
 const params = (request: Request) => new URL(request.url).searchParams
 const named = (request: Request) => params(request).get('profile') ?? undefined
@@ -221,14 +256,151 @@ export function handleTradeListChange(request: Request, deps: TradeDeps = {}): P
     ) {
       return badRequest()
     }
-    const { db, memberId, now, clock } = context
-    if (!(await takeLimit(db, tradeEditsKey(memberId), TRADE_LIMITS.edit, now.getTime()))) {
-      return rateLimited(TRADE_LIMITS.edit.windowMs)
-    }
+    const { db, memberId, clock } = context
+    if (!(await spendsEdit(context))) return rateLimited(TRADE_LIMITS.edit.windowMs)
     if (hold && !context.souls.includes(hold.monsterId)) return unknownSoul()
     const profile = await characterOf(context, profileId)
     if (profile instanceof Response) return profile
     const error = await changeList(db, memberId, profile.id, { listed, hold }, clock)
     return error ? reply(STATUS[error], { error }) : ownList(context, profile)
+  })
+}
+
+/** GET /api/intercambios: los de la cuenta, con cualquiera de sus personajes; los que siguen, antes. */
+export function handleMyTrades(request: Request, deps: TradeDeps = {}): Promise<Response> {
+  return guarded(request, deps, async ({ db, memberId, now }) =>
+    reply(200, { trades: await myTrades(db, memberId, now) }),
+  )
+}
+
+/** GET /api/intercambios/[id]: solo para sus dos personas; para las demás, no existe. */
+export function handleTrade(request: Request, id: string, deps: TradeDeps = {}): Promise<Response> {
+  return guarded(request, deps, async ({ db, memberId, now }) => {
+    const trade = await readTrade(db, memberId, id, now)
+    return trade ? reply(200, { trade }) : notFound()
+  })
+}
+
+const OFFER_STATUS: Record<OfferRefusal, number> = {
+  not_found: 404,
+  blocked: 403,
+  character_required: 409,
+  server_required: 409,
+  server_changed: 409,
+  already_open: 409,
+  too_many_open: 409,
+  offer_limit: 429,
+  souls_unavailable: 409,
+  same_offer: 409,
+  stale_round: 409,
+  closed: 409,
+  not_now: 409,
+}
+
+/**
+ * La respuesta a una escritura: el intercambio como queda, también cuando no se pudo, para que la
+ * página enseñe lo que hay ahora. Lo guardado, guardado está: si falla leerlo, solo va su `id`,
+ * porque repetir la petición lo haría dos veces.
+ */
+async function answer(
+  { db, memberId, clock }: Context,
+  outcome: OfferOutcome,
+  { id = outcome.id, status = 200 }: { id?: string; status?: number } = {},
+): Promise<Response> {
+  const read = async () => {
+    if (!id || (!outcome.ok && outcome.error === 'not_found')) return undefined
+    try {
+      return (await readTrade(db, memberId, id, new Date(clock()))) ?? undefined
+    } catch (error) {
+      captureException(error, { tags: { operation: 'trade-read-back' } })
+      return undefined
+    }
+  }
+  const trade = await read()
+  if (outcome.ok) return reply(status, { id: outcome.id, trade })
+  const { error, missing } = outcome
+  const wait = Math.ceil(TRADE_LIMITS.offer.windowMs / 1000)
+  const headers = error === 'offer_limit' ? { 'Retry-After': String(wait) } : undefined
+  return reply(OFFER_STATUS[error], { error, missing, trade }, headers)
+}
+
+/** Los dos lados y el mensaje de una oferta, o `null` si algo no vale. */
+function parseOffer({ souls }: Context, fields: Record<string, unknown>) {
+  const tradable = new Set(souls)
+  const gives = parseSide(fields.gives, tradable)
+  const gets = parseSide(fields.gets, tradable)
+  const note = parseNote(fields.note)
+  return gives && gets && note !== undefined ? { gives, gets, note } : null
+}
+
+const isRound = (value: unknown): value is number => Number.isInteger(value) && Number(value) > 0
+
+/**
+ * POST /api/intercambios `{ profileId?, to, gives, gets, note? }`: ofrece un cambio al personaje `to`.
+ * Vale para cualquier cuenta.
+ */
+export function handleOffer(request: Request, deps: TradeDeps = {}): Promise<Response> {
+  return guarded(request, deps, async (context) => {
+    const fields = await readJson(request, ['profileId', 'to', 'gives', 'gets', 'note'])
+    if (fields instanceof Response) return fields
+    const { profileId, to } = fields
+    const offer = parseOffer(context, fields)
+    if (
+      !offer ||
+      typeof to !== 'string' ||
+      (profileId !== undefined && typeof profileId !== 'string')
+    ) {
+      return badRequest()
+    }
+    if (!(await spendsEdit(context))) return rateLimited(TRADE_LIMITS.edit.windowMs)
+    const profile = await characterOf(context, profileId)
+    if (profile instanceof Response) return profile
+    const { db, memberId, clock } = context
+    const wanted = { ...offer, profileId: profile.id, to }
+    const outcome = await makeOffer(db, memberId, wanted, clock)
+    return answer(context, outcome, { status: 201 })
+  })
+}
+
+/**
+ * POST /api/intercambios/[id]/oferta `{ round, gives, gets, note? }`: una contraoferta a la ronda
+ * `round`, de quien tiene el turno.
+ */
+export function handleCounterOffer(
+  request: Request,
+  id: string,
+  deps: TradeDeps = {},
+): Promise<Response> {
+  return guarded(request, deps, async (context) => {
+    const fields = await readJson(request, ['round', 'gives', 'gets', 'note'])
+    if (fields instanceof Response) return fields
+    const { round } = fields
+    const offer = parseOffer(context, fields)
+    if (!offer || !isRound(round)) return badRequest()
+    if (!(await spendsEdit(context))) return rateLimited(TRADE_LIMITS.edit.windowMs)
+    const { db, memberId, clock } = context
+    const outcome = await counterOffer(db, memberId, id, { ...offer, round }, clock)
+    return answer(context, outcome, { id })
+  })
+}
+
+/**
+ * POST /api/intercambios/[id]/estado `{ round, action }`: acepta, rechaza, retira o cancela, siempre
+ * lo que esa persona vio (`round`).
+ */
+export function handleTradeState(
+  request: Request,
+  id: string,
+  deps: TradeDeps = {},
+): Promise<Response> {
+  return guarded(request, deps, async (context) => {
+    const fields = await readJson(request, ['round', 'action'])
+    if (fields instanceof Response) return fields
+    const { round } = fields
+    const action = TRADE_ACTIONS.find((one) => one === fields.action)
+    if (!action || !isRound(round)) return badRequest()
+    if (!(await spendsEdit(context))) return rateLimited(TRADE_LIMITS.edit.windowMs)
+    const { db, memberId, clock } = context
+    return answer(context, await changeTrade(db, memberId, id, { action, round }, clock), { id })
   })
 }
