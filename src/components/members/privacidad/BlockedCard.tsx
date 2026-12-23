@@ -66,7 +66,7 @@ export function BlockedCard({ people }: { people: BlockedPerson[] }) {
               <button
                 type="button"
                 className="mb-btn mb-btn--secondary"
-                aria-label={s.unblockLabel(row.name)}
+                aria-label={s.unblockLabel(row.name, row.since)}
                 aria-busy={busy === row.id}
                 disabled={busy !== null}
                 onClick={() => void unblock(row)}

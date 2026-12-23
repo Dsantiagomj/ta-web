@@ -48,7 +48,9 @@ export const privacidadStrings = {
     /** Quien borró el personaje por el que se le bloqueó. */
     deleted: 'Un personaje borrado',
     unblock: 'Desbloquear',
-    unblockLabel: (name: string | null) => `Desbloquear a ${name ?? 'un personaje borrado'}`,
+    // Sin nombre puede haber varias: las distingue la fecha.
+    unblockLabel: (name: string | null, date: string) =>
+      `Desbloquear a ${name ?? `un personaje borrado, desde el ${date}`}`,
     pending: 'Desbloqueando…',
     done: (name: string | null) => `Desbloqueaste a ${name ?? 'un personaje borrado'}.`,
     failed: 'No hemos podido desbloquear a esta persona. Inténtalo otra vez en un momento.',

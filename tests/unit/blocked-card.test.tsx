@@ -60,7 +60,7 @@ describe('BlockedCard', () => {
     act(() => root.render(<BlockedCard people={[{ ...people[1]!, name: null }]} />))
     expect(names()).toEqual(['Un personaje borrado'])
     fetched.mockImplementation(async () => new Response(null, { status: 204 }))
-    await unblock('un personaje borrado')
+    await unblock('un personaje borrado, desde el 3 de diciembre de 2026')
     expect(fetched.mock.calls[0]![0]).toBe('/api/tablero/bloqueos/nara')
     expect(host.querySelector('[role="status"]')?.textContent).toBe(
       'Desbloqueaste a un personaje borrado.',
