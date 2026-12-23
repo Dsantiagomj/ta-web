@@ -31,7 +31,7 @@ async function undo({ tx, trade, side, at, ...turn }: Turn, own: Own): Promise<O
   const progress = await applyUndo(tx, trade.id, own.profileId, changes, at)
   if (going) await turn.log('undo')
   const unconfirmed = side === 'from' ? { fromConfirmedAt: null } : { toConfirmedAt: null }
-  return { ...(await turn.save(going ? unconfirmed : {})), progress }
+  return { ...(await turn.save(going ? unconfirmed : {})), progress, quiet: !going }
 }
 
 /** «No se hizo»: si la otra persona había confirmado, no coinciden; si no, se cancela y ya. */

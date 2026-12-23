@@ -71,7 +71,8 @@ export type OfferRefusal =
 
 /** El id del intercambio, con lo que cambió en su lista si cambió algo, o por qué no se pudo. */
 export type OfferOutcome =
-  | { ok: true; id: string; progress?: ProgressChange }
+  // `quiet`: solo cambió su propia lista, así que a la otra persona no se le avisa.
+  | { ok: true; id: string; progress?: ProgressChange; quiet?: boolean }
   | { ok: false; error: OfferRefusal; id?: string; missing?: Missing }
 
 export const no = (

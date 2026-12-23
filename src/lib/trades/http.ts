@@ -281,8 +281,7 @@ const WAIT_MS: Partial<Record<OfferRefusal, number>> = {
 
 /**
  * La respuesta a una escritura, que si salió se le dice en vivo a la otra persona (announce.ts): el
- * intercambio como queda, también cuando no se pudo, para que la
- * página enseñe lo que hay ahora. Lo guardado, guardado está: si falla leerlo, solo va su `id`,
+ * intercambio como queda, también cuando no se pudo, para que la página enseñe lo que hay ahora. Lo guardado, guardado está: si falla leerlo, solo va su `id`,
  * porque repetir la petición lo haría dos veces. `progress`, lo que cambió en su lista: la página lo
  * aplica a su progreso.
  */
@@ -291,7 +290,9 @@ async function answer(
   outcome: OfferOutcome,
   { id = outcome.id, status = 200 }: { id?: string; status?: number } = {},
 ): Promise<Response> {
-  if (outcome.ok) await announce(db, { id: outcome.id, by: memberId, now: clock() })
+  if (outcome.ok && !outcome.quiet) {
+    await announce(db, { id: outcome.id, by: memberId, now: clock() })
+  }
   const read = async () => {
     if (!id || (!outcome.ok && outcome.error === 'not_found')) return undefined
     try {
