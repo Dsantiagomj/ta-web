@@ -1,36 +1,27 @@
 {
-  "next": {
-    "approved": false,
-    "items": [
-      {
-        "icon": "game/cabezas/sacrogrito-mujer.webp",
-        "title": "Tus personajes, ordenados por servidor",
-        "text": "Si juegas en varios servidores, «Personaje» los agrupa y pone primero el del personaje con el que estás jugando.",
-        "href": "/cuenta/personaje",
-        "link": "Ir a Personaje",
-        "premium": true
-      },
-      {
-        "icon": "game/tablero.webp",
-        "title": "Encuentra gente para jugar",
-        "text": "Publica para qué mazmorra, misión o paso buscas gente y pónganse de acuerdo ahí mismo, aunque no jueguen a la misma hora. Publicar es de Premium; responder es gratis con cualquier cuenta.",
-        "href": "/tablero",
-        "link": "Abrir el tablero",
-        "premium": true
-      }
-    ],
-    "small": [
-      {
-        "text": "Al crear un personaje eliges siempre su servidor. Si tienes uno antiguo sin servidor, «Personaje» te lo pide."
-      }
-    ]
-  },
+  "next": null,
   "quiet": [],
   "days": [
     {
       "date": "2026-12-23",
-      "versions": ["v1.26.0"],
+      "versions": ["v1.27.0", "v1.26.0"],
       "items": [
+        {
+          "icon": "game/tablero.webp",
+          "title": "Encuentra gente para jugar",
+          "text": "Publica para qué mazmorra, misión o paso buscas gente y pónganse de acuerdo ahí mismo, aunque no jueguen a la misma hora. Publicar es de Premium; responder es gratis con cualquier cuenta.",
+          "href": "/tablero",
+          "link": "Abrir el tablero",
+          "premium": true
+        },
+        {
+          "icon": "game/cabezas/sacrogrito-mujer.webp",
+          "title": "Tus personajes, ordenados por servidor",
+          "text": "Si juegas en varios servidores, «Personaje» los agrupa y pone primero el del personaje con el que estás jugando.",
+          "href": "/cuenta/personaje",
+          "link": "Ir a Personaje",
+          "premium": true
+        },
         {
           "icon": "game/piedras-de-alma/enorme.webp",
           "title": "Las almas del Ocre, dentro de la checklist del 1 al 200",
@@ -62,6 +53,15 @@
         }
       ],
       "small": [
+        {
+          "text": "Al crear un personaje eliges siempre su servidor. Si tienes uno antiguo sin servidor, «Personaje» te lo pide."
+        },
+        {
+          "text": "En Firefox, volver con «atrás» a una checklist y marcar algo podía borrar lo que acababas de marcar en otra. Ya no pasa."
+        },
+        {
+          "text": "Con el navegador lleno, cerrar sesión, importar tu progreso o cambiar de personaje ya no pierde marcas."
+        },
         { "text": "Las checklists largas abren más rápido." },
         {
           "text": "Una misión terminada en otra página o en otro dispositivo sale siempre marcada en tu checklist."

@@ -6,19 +6,38 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ## Sin publicar
 
+## v1.27.0 (2026-12-23)
+
 ### Nuevo
 
-- **Tablero de anuncios (servidor, apagado por defecto con `BOARD_ENABLED`):** cinco tablas de miembros que cuelgan de la cuenta, sus reglas, la exportación y el borrado ([#585](https://github.com/Dsantiagomj/ta-web/pull/585)); los destinos y las rutas de lectura ([#589](https://github.com/Dsantiagomj/ta-web/pull/589)); publicar, responder, renovar y borrar ([#591](https://github.com/Dsantiagomj/ta-web/pull/591)); reportar y bloquear ([#593](https://github.com/Dsantiagomj/ta-web/pull/593)); la cola de moderación en el panel ([#595](https://github.com/Dsantiagomj/ta-web/pull/595)). Con el tablero apagado las rutas responden 404 y no se ve nada.
+- **Tablero de anuncios (apagado por defecto con `BOARD_ENABLED`):** una cuenta con Premium publica para qué mazmorra, misión o paso busca gente, y cualquier cuenta responde.
+  - Servidor: cinco tablas de miembros que cuelgan de la cuenta, sus reglas, la exportación y el borrado ([#585](https://github.com/Dsantiagomj/ta-web/pull/585)); los destinos y las rutas de lectura ([#589](https://github.com/Dsantiagomj/ta-web/pull/589)); publicar, responder, renovar y borrar ([#591](https://github.com/Dsantiagomj/ta-web/pull/591)); reportar y bloquear ([#593](https://github.com/Dsantiagomj/ta-web/pull/593)); quitar a alguien del grupo sin bloquearlo ([#600](https://github.com/Dsantiagomj/ta-web/pull/600)); buscar para qué publicar y la última respuesta sin leer en `/api/me` ([#608](https://github.com/Dsantiagomj/ta-web/pull/608)).
+  - Páginas: el botón «Buscar gente» de checklists y guías, con su panel ([#598](https://github.com/Dsantiagomj/ta-web/pull/598)); publicar, conversar, reportar y bloquear desde él ([#605](https://github.com/Dsantiagomj/ta-web/pull/605)); la página `/tablero` y su fila en el menú de la cuenta ([#616](https://github.com/Dsantiagomj/ta-web/pull/616)); «Ver en grande», la vuelta al mismo paso y el aviso de una respuesta ([#617](https://github.com/Dsantiagomj/ta-web/pull/617)); y una respuesta que llega tarde ya no pisa lo nuevo ([#625](https://github.com/Dsantiagomj/ta-web/pull/625)).
+  - Panel: la cola de moderación ([#595](https://github.com/Dsantiagomj/ta-web/pull/595)).
+  - Textos: qué guarda el tablero, en Mi cuenta y en las políticas de privacidad y de cookies ([#618](https://github.com/Dsantiagomj/ta-web/pull/618)), que una migración publica al desplegar ([#624](https://github.com/Dsantiagomj/ta-web/pull/624)).
+  - Con el tablero apagado las rutas responden 404 y no se ve nada.
+- **Novedades:** la página `/novedades` cuenta lo que cambia en la web, sin detalles técnicos ([#601](https://github.com/Dsantiagomj/ta-web/pull/601)).
 - **Personajes por servidor:** las tarjetas de «Personaje» van agrupadas, primero el servidor del personaje activo. Un personaje con clase ya no se guarda sin servidor (400 `missing_server`), y uno antiguo sin él sale el primero y lo pide ([#592](https://github.com/Dsantiagomj/ta-web/pull/592)).
+- **Cuentas de la web, en el panel:** `/admin/miembros` lista todas las cuentas, con filtros, búsqueda y orden, y desde cada una se da o se quita Premium y se bloquea o desbloquea ([#623](https://github.com/Dsantiagomj/ta-web/pull/623)).
 
 ### Arreglos
 
+- Marcar algo ya no borra lo que otra página acaba de guardar. Pasaba en Firefox al volver con «atrás» de una checklist a otra ([#612](https://github.com/Dsantiagomj/ta-web/pull/612)).
+- Con el navegador lleno, cerrar sesión, importar el progreso y cambiar de personaje ya no pierden marcas ([#615](https://github.com/Dsantiagomj/ta-web/pull/615)).
+- El planificador de una cuenta ya no vuelve al navegador si su respuesta llega después de cerrar sesión ([#609](https://github.com/Dsantiagomj/ta-web/pull/609)).
 - Un reinicio ya no devuelve páginas viejas: el servidor de producción vacía al arrancar las páginas y los datos que Next guarda en el disco del contenedor ([#594](https://github.com/Dsantiagomj/ta-web/pull/594)).
-- Los scripts que escriben contenido público avisan de que hace falta un redeploy para que se vea ([#590](https://github.com/Dsantiagomj/ta-web/pull/590)).
+- `/api/health` responde y `/api/ready` da su 503 aunque el servidor arranque sin base ([#597](https://github.com/Dsantiagomj/ta-web/pull/597)).
+- Cada página avisa, en el registro y en Sentry, antes de que su lectura llegue a los 2 MB que Next no guarda ([#602](https://github.com/Dsantiagomj/ta-web/pull/602)).
+- Las tarjetas de checklists y de guías de Dofus leen con los permisos de un visitante: un huevo cuya guía sigue en borrador no sale hasta que se publica ([#604](https://github.com/Dsantiagomj/ta-web/pull/604)).
+- Los scripts que escriben contenido público avisan de que hay que reiniciar el servicio `web` para que se vea ([#590](https://github.com/Dsantiagomj/ta-web/pull/590)).
 - La ventana «Encima del juego» no vuelve a pedir un paso que ya cambió, y el plazo del monitor de copias cubre una corrida lenta ([#588](https://github.com/Dsantiagomj/ta-web/pull/588)).
 
 ### Interno
 
+- Este archivo, y cada release con su sección ([#596](https://github.com/Dsantiagomj/ta-web/pull/596)).
+- Un segundo monitor avisa si producción pierde la base ([#599](https://github.com/Dsantiagomj/ta-web/pull/599)).
+- El menú «…» de los comentarios y los límites del tablero, en módulos que se pueden compartir ([#603](https://github.com/Dsantiagomj/ta-web/pull/603)).
+- Pruebas que fijan las claves, las lecturas y el SEO de cada página antes de mover su código ([#607](https://github.com/Dsantiagomj/ta-web/pull/607)).
 - La migración de los textos legales dice en el registro qué pieza falta y de cuándo es la página ([#584](https://github.com/Dsantiagomj/ta-web/pull/584)), y `docs/legal/` recoge que los textos ya están publicados ([#587](https://github.com/Dsantiagomj/ta-web/pull/587)).
 
 ## v1.26.0 (2026-12-23)
