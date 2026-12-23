@@ -1,8 +1,11 @@
+import { accountTabMetadata } from '@/components/members/account-tab-metadata'
 import { PlanCard } from '@/components/members/suscripcion/PlanCard'
 import { requireMember } from '@/lib/members/require-member'
 import { freeSessionLimit } from '@/lib/members/session-limit-config'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata = accountTabMetadata('/cuenta/suscripcion')
 
 /**
  * Suscripción: el plan de la cuenta (gratis, Premium o Premium terminado) y lo que da. Solo
