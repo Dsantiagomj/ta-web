@@ -8,9 +8,12 @@ import { GUIDE_SEARCH_INDEX_URL, type SearchIndex } from '../lib/search/guide-in
 // páginas publicadas. Público: es lo mismo que ve cualquier visitante, sin usuario.
 //
 // En caché con las etiquetas de cada cosa (src/lib/search/cached-index.ts), la misma lectura
-// que la página /buscar. El navegador lo guarda cinco minutos y luego lo revalida.
+// que la página /buscar. El navegador y la CDN lo guardan cinco minutos. Publicar vacía solo el
+// HTML de la CDN (src/lib/site/cdn-purge.ts) y Railway no dice si eso alcanza al JSON: el margen
+// de copia vieja es corto, y lo publicado se encuentra en diez minutos como mucho.
 
-export const SEARCH_INDEX_CACHE_CONTROL = 'public, max-age=300, stale-while-revalidate=3600'
+export const SEARCH_INDEX_CACHE_CONTROL =
+  'public, max-age=300, s-maxage=300, stale-while-revalidate=300'
 
 /**
  * La respuesta, en JSON tal cual. La comprime Next, como cualquier respuesta (y añade

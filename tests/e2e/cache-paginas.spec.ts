@@ -79,13 +79,35 @@ test.describe('cabeceras de caché', () => {
     expect(html).not.toContain('acct-in')
   })
 
-  test('la búsqueda y la comprobación de vida no se guardan', async ({ request }) => {
-    for (const path of ['/buscar?q=es', '/api/health']) {
-      const response = await request.get(path)
-      expect(response.headers()['cache-control'], path).toMatch(/no-store|private/)
-      expect(response.headers()['x-nextjs-cache'], path).toBeUndefined()
-    }
+  test('la comprobación de vida no se guarda', async ({ request }) => {
+    const response = await request.get('/api/health')
+    expect(response.headers()['cache-control']).toMatch(/no-store|private/)
+    expect(response.headers()['x-nextjs-cache']).toBeUndefined()
   })
+
+  // Dinámicas en la web, guardadas en la CDN un rato (SA-14): iguales para todos, con o sin
+  // cookie de sesión.
+  for (const { path, value } of [
+    { path: '/buscar?q=es', value: 'public, max-age=0, s-maxage=300' },
+    { path: '/sitemap.xml', value: 'public, max-age=0, s-maxage=3600' },
+    {
+      path: '/api/search/guides',
+      value: 'public, max-age=300, s-maxage=300, stale-while-revalidate=300',
+    },
+  ]) {
+    test(`${path}: la CDN la guarda, igual con cookie de sesión`, async ({ request }) => {
+      const cookie = 'better-auth.session_token=sesion.falsa'
+      const anonymous = await request.get(path)
+      const member = await request.get(path, { headers: { cookie } })
+      for (const response of [anonymous, member]) {
+        expect(response.status()).toBe(200)
+        expect(response.headers()['cache-control']).toBe(value)
+        expect(response.headers()['set-cookie']).toBeUndefined()
+        expect(response.headers().vary ?? '').not.toMatch(/cookie/i)
+      }
+      expect(await member.text()).toBe(await anonymous.text())
+    })
+  }
 })
 
 test.describe('el borrador no entra en una página guardada', () => {

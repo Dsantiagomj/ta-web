@@ -18,11 +18,13 @@ describe('la respuesta del índice de búsqueda', () => {
     expect(await response.json()).toEqual(index)
   })
 
-  it('es público y cacheable', () => {
+  // Vaciar el HTML de la CDN no alcanza seguro al JSON: lo publicado sale en diez minutos como
+  // mucho, el s-maxage más lo que se sirve viejo. Antes, hasta una hora y cinco minutos.
+  it('es público y cacheable, y nunca más viejo de diez minutos', () => {
     const response = searchIndexResponse(index)
     expect(response.status).toBe(200)
     expect(response.headers.get('cache-control')).toBe(
-      'public, max-age=300, stale-while-revalidate=3600',
+      'public, max-age=300, s-maxage=300, stale-while-revalidate=300',
     )
   })
 })

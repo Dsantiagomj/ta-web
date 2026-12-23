@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { sitemapEntries, type SitemapData } from '@/lib/seo/sitemap'
+import { sitemapEntries, sitemapXml, type SitemapData } from '@/lib/seo/sitemap'
 
 // /sitemap.xml (backlog B-02): lo publicado que un visitante puede abrir, con su fecha de
 // cambio. Nada de borradores, nada En preparación, nada del panel ni de la API.
@@ -160,5 +160,30 @@ describe('sitemapEntries', () => {
       }),
     )
     expect(list.filter((url) => url.endsWith('/repetida'))).toHaveLength(1)
+  })
+})
+
+describe('sitemapXml', () => {
+  it('es un urlset, con la fecha de cambio de lo que la tiene', () => {
+    expect(
+      sitemapXml([
+        { url: `${SITE}/`, lastModified: new Date('2026-11-01T10:00:00.000Z') },
+        { url: `${SITE}/premium` },
+      ]),
+    ).toBe(
+      [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        '<url>',
+        `<loc>${SITE}/</loc>`,
+        '<lastmod>2026-11-01T10:00:00.000Z</lastmod>',
+        '</url>',
+        '<url>',
+        `<loc>${SITE}/premium</loc>`,
+        '</url>',
+        '</urlset>',
+        '',
+      ].join('\n'),
+    )
   })
 })
