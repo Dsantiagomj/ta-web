@@ -268,6 +268,8 @@ describe('los pasos que la página todavía no lleva', () => {
     ])
     row.dataset.ckLoad = 'error'
     expect(readChecklist(document)[1]!.load).toBe('error')
+    row.dataset.ckLoad = 'stale'
+    expect(readChecklist(document)[1]!.load).toBe('stale')
   })
 })
 
@@ -582,6 +584,24 @@ describe('«Encima del juego» en la checklist, misión a misión', () => {
       await act(async () => inWindow('.ovm__retry')!.click())
       expect(asked).toEqual([2])
       await vi.waitFor(() => expect(inWindow('[role="alert"].ovm__wait')).toBeNull())
+    })
+
+    it('si la checklist cambió con la página abierta, «Reintentar» recarga la página en ese paso', async () => {
+      const reload = vi.spyOn(location, 'reload').mockImplementation(() => {})
+      await open()
+      for (let i = 0; i < 4; i++) await press('ArrowRight')
+      await act(async () => void (rowOf(2).dataset.ckLoad = 'stale'))
+      await vi.waitFor(() =>
+        expect(inWindow('[role="alert"].ovm__wait')!.textContent).toBe(c.stepFailed + c.retry),
+      )
+      asked = []
+      await act(async () => inWindow('.ovm__retry')!.click())
+      // Volver a pedirlo fallaría siempre igual, y la ventana no sobrevive a la recarga.
+      expect(asked).toEqual([])
+      expect(location.hash).toBe('#paso-2')
+      expect(fakeWin.close).toHaveBeenCalled()
+      expect(reload).toHaveBeenCalledTimes(1)
+      history.replaceState(null, '', location.pathname)
     })
 
     it('si falló al pedirlo por adelantado, al llegar a él se vuelve a pedir', async () => {

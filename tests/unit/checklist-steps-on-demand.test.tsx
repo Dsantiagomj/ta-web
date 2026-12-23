@@ -319,6 +319,25 @@ describe('los pasos llegan al abrirlos', () => {
     expect(open()).toEqual(['paso-1'])
   })
 
+  it('su fila dice a la ventana si volver a pedirlo sirve o si la checklist cambió', async () => {
+    wide(true)
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    await start()
+    const load = () => q('.ck-row[data-n="5"]')?.dataset.ckLoad
+    const request = () => document.dispatchEvent(new CustomEvent(STEP_REQUEST, { detail: 5 }))
+    request()
+    await asked[0].answer(null)
+    expect(load()).toBe('error')
+    request()
+    await asked[1].answer(fragment(4))
+    expect(load()).toBe('stale')
+    failure = 404
+    request()
+    expect(load()).toBe('loading')
+    await asked[2].answer(null)
+    expect(load()).toBe('stale')
+  })
+
   describe('si la página no pudo leer los detalles', () => {
     beforeEach(() => page({ details: false }))
 

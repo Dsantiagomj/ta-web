@@ -10,6 +10,7 @@ import {
   readChecklist,
   readPct,
   readStepHtml,
+  reloadAt,
   requestStep,
   settle,
   startAt,
@@ -193,7 +194,7 @@ function useChecklist(say: (text: string) => void) {
 }
 
 /** El paso que se ve todavía no está en la página: viene de camino, o no llegó. */
-function StepWait({ step }: { step: ChecklistStep }) {
+function StepWait({ step, win }: { step: ChecklistStep; win: Window }) {
   if (step.load === 'loading') {
     return (
       <p className="ovm__wait" role="status">
@@ -201,14 +202,16 @@ function StepWait({ step }: { step: ChecklistStep }) {
       </p>
     )
   }
+  const retry = () => {
+    if (step.load !== 'stale') return requestStep(document, step.n)
+    // La ventana es de esta página: al recargarla, una ventana aparte se quedaría sin vida.
+    win.close()
+    reloadAt(step.n)
+  }
   return (
     <div className="ovm__wait" role="alert">
       <p>{c.stepFailed}</p>
-      <button
-        type="button"
-        className="ov__prev ovm__retry"
-        onClick={() => requestStep(document, step.n)}
-      >
+      <button type="button" className="ov__prev ovm__retry" onClick={retry}>
         {c.retry}
       </button>
     </div>
@@ -442,7 +445,7 @@ export function ChecklistWindow({
           <div className="ovm__text" dangerouslySetInnerHTML={{ __html: stepHtml }} />
         </details>
         {!ready ? (
-          <StepWait step={step} />
+          <StepWait step={step} win={win} />
         ) : step.quests.length > 0 ? (
           <>
             <ol className="ovm__dots" role="list" aria-label={c.dots}>

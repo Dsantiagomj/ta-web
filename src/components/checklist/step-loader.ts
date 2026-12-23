@@ -84,7 +84,9 @@ export function createStepLoader(options: Options): StepLoader {
         return step
       })
       .catch((error: unknown) => {
-        if (line && !stopped) line.dataset.ckLoad = 'error'
+        if (line && !stopped) {
+          line.dataset.ckLoad = error instanceof StaleFragment ? 'stale' : 'error'
+        }
         throw error
       })
       .finally(() => pending.delete(n))
