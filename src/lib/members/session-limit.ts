@@ -4,6 +4,7 @@
 import { and, desc, eq, gt, notInArray, sql } from '@payloadcms/db-postgres/drizzle'
 import { captureException } from '@sentry/nextjs'
 
+import { endSession } from '../live/hub'
 import { recordClosedSessions } from './closed-sessions'
 import { isPremium } from './entitlements'
 import { holdMember } from './locks'
@@ -39,9 +40,9 @@ export async function trimFreeSessions(
     .where(eq(memberEntitlement.memberId, memberId))
   if (isPremium(rights, now)) return 0
 
-  return db.transaction(async (tx) => {
+  const closed = await db.transaction(async (tx) => {
     // Antes que sus sesiones (locks.ts). Con la cuenta ya eliminada no queda ninguna.
-    if (!(await holdMember(tx, memberId))) return 0
+    if (!(await holdMember(tx, memberId))) return []
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`member-sessions:${memberId}`}))`)
     const newest = tx
       .select({ id: memberSession.id })
@@ -56,7 +57,11 @@ export async function trimFreeSessions(
     const closed = await tx
       .delete(memberSession)
       .where(and(eq(memberSession.userId, memberId), notInArray(memberSession.id, newest)))
-      .returning({ token: memberSession.token, expiresAt: memberSession.expiresAt })
+      .returning({
+        id: memberSession.id,
+        token: memberSession.token,
+        expiresAt: memberSession.expiresAt,
+      })
     // El motivo solo sirve para el aviso de /entrar: va en un savepoint, y si falla se pierde el
     // aviso, nunca el límite (el borrado de arriba se confirma igual).
     try {
@@ -70,6 +75,8 @@ export async function trimFreeSessions(
     } catch (error) {
       captureException(error, { tags: { operation: 'closed-session-record' } })
     }
-    return closed.length
+    return closed
   })
+  for (const { id } of closed) endSession(id)
+  return closed.length
 }

@@ -5,7 +5,8 @@
 import { asc, desc, eq } from '@payloadcms/db-postgres/drizzle'
 
 import { boardEnabled } from '../board/flag'
-import { characterLevels, boardNews } from '../board/store'
+import { boardNews, characterLevels } from '../board/store'
+import { liveEnabled } from '../live/flag'
 import type { Me, MeProfile } from '../site/me'
 import { avatarUrl, avatarVersionOf } from './avatar'
 import { breedById, breedImage, isGender } from './breeds'
@@ -27,6 +28,7 @@ export async function getAccount(
   if (!viewer.signedIn) return { signedIn: false }
 
   const db = deps.db ?? (await memberDb())
+  const env = deps.env ?? process.env
   const [rows, version, [since], writable, offered, board] = await Promise.all([
     db
       .select({
@@ -47,7 +49,7 @@ export async function getAccount(
       .select({ memberId: memberImportOffer.memberId })
       .from(memberImportOffer)
       .where(eq(memberImportOffer.memberId, viewer.memberId)),
-    boardEnabled(deps.env ?? process.env)
+    boardEnabled(env)
       ? Promise.all([
           boardNews(db, viewer.memberId, (deps.now ?? new Date()).getTime()),
           characterLevels(db, viewer.memberId),
@@ -85,6 +87,8 @@ export async function getAccount(
     plan: viewer.plan,
     profiles,
     importOffered: offered.length > 0,
-    ...(board && { board: { ...board[0], levels: board[1] } }),
+    ...(board && {
+      board: { ...board[0], levels: board[1], ...(liveEnabled(env) && { live: true }) },
+    }),
   }
 }

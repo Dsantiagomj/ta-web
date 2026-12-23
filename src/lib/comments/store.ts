@@ -3,6 +3,7 @@
 import { and, desc, eq, inArray, lt, or, sql, type SQL } from '@payloadcms/db-postgres/drizzle'
 import type { PgColumn } from '@payloadcms/db-postgres/drizzle/pg-core'
 
+import { endMember } from '@/lib/live/hub'
 import { breedById, breedImage, isGender } from '@/lib/members/breeds'
 import { holdMember } from '@/lib/members/locks'
 import { decodeCursor, encodeCursor, isUuid } from '@/lib/members/page-cursor'
@@ -454,6 +455,7 @@ export async function blockMember(db: Drizzle, memberId: string, by: string): Pr
       .set({ status: 'hidden', hiddenBy: 'block' })
       .where(and(eq(memberComment.memberId, memberId), eq(memberComment.status, 'published')))
   })
+  endMember(memberId)
 }
 
 /**

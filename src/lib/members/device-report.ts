@@ -8,6 +8,7 @@ import type { getPayload } from 'payload'
 
 import { isAdminUser } from '@/collections/editorial-access'
 
+import { endMember } from '../live/hub'
 import { GrantError, type GrantActor } from './grants'
 import { member, memberBlock, memberDevice, memberSession } from './schema'
 
@@ -110,6 +111,7 @@ export async function blockMember(
     await tx.insert(memberBlock).values({ memberId, blockedBy: by }).onConflictDoNothing()
     await tx.delete(memberSession).where(eq(memberSession.userId, memberId))
   })
+  endMember(memberId)
 }
 
 export async function unblockMember(

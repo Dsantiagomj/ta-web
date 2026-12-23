@@ -136,7 +136,7 @@ export const toPerson = (row: {
 })
 
 /** Uno de los dos bloqueó al otro. */
-export const mutedWith = (viewerId: string, other: PgColumn): SQL<boolean> =>
+export const mutedWith = (viewerId: string | PgColumn, other: PgColumn): SQL<boolean> =>
   sql<boolean>`exists (select 1 from ${memberMute} where (${memberMute.memberId} = ${viewerId} and ${memberMute.mutedId} = ${other}) or (${memberMute.memberId} = ${other} and ${memberMute.mutedId} = ${viewerId}))`
 
 /** El autor lo quitó del grupo y no lo ha vuelto a sumar. */
