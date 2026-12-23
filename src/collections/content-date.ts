@@ -15,6 +15,10 @@ export const CONTENT_DATE_COLLECTIONS: readonly ContentDateCollection[] = [
   'checklists',
 ]
 
+/** Si una colección lleva «Actualizado el»: las clases y las mazmorras aún no tienen página. */
+export const isContentDateCollection = (slug: string): slug is ContentDateCollection =>
+  (CONTENT_DATE_COLLECTIONS as readonly string[]).includes(slug)
+
 /**
  * La fecha en que una persona del panel publicó por última vez un cambio del contenido
  * (src/lib/content-date/rule.ts). Oculta: la pone el hook, nunca Torre. La copia empieza sin
