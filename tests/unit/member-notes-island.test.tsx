@@ -174,6 +174,19 @@ describe('notas en los pasos (PREM-12)', () => {
     expect(document.activeElement).toBe(button(step(1), 'Editar'))
   })
 
+  // Sin `keepalive`, recargar o cerrar antes de la respuesta corta la petición y la nota se pierde.
+  it('guardar y borrar terminan aunque la página se recargue o se cierre', async () => {
+    replies['kiwi-id'] = { notes: { [STEP_2]: 'Vieja.' }, canWrite: true }
+    guidePage()
+    active('kiwi-id')
+    await mount()
+    await write(step(1), 'Añadir nota', 'Llevar pociones.')
+    await act(async () => button(step(1), 'Guardar')!.click())
+    await act(async () => button(step(2), 'Borrar')!.click())
+    const puts = fetchMock.mock.calls.filter(([, init]) => init?.method === 'PUT')
+    expect(puts.map(([, init]) => init.keepalive)).toEqual([true, true])
+  })
+
   it('«Borrar» manda el texto vacío y vuelve «Añadir nota»', async () => {
     replies['kiwi-id'] = { notes: { [STEP_1]: 'Vieja.' }, canWrite: true }
     guidePage()
