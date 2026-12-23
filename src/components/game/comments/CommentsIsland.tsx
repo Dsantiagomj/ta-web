@@ -491,6 +491,9 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
   const [next, setNext] = useState<string | null>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [more, setMore] = useState(false)
+  // Se leen los comentarios públicos porque falló lo del miembro (requestThread).
+  const [unsure, setUnsure] = useState(false)
+  const [checking, setChecking] = useState(false)
   const [leaving, setLeaving] = useState<ReadonlySet<string>>(new Set())
   const [request, setRequest] = useState<ReportRequest | null>(null)
   const [status, setStatus] = useState('')
@@ -500,6 +503,8 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
   const reportTitle = useId()
   const statusTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const opened = useRef(0)
+  // Si se acaba de pulsar un «Reintentar».
+  const retried = useRef(false)
   // Si se lee como miembro; null mientras no se sabe, y cada página vuelve a preguntar.
   const member = useRef<boolean | null>(null)
 
@@ -512,21 +517,31 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
   useEffect(() => () => clearTimeout(statusTimer.current), [])
 
   const load = useCallback(
-    async (before?: string) => {
-      member.current ??= await isMember()
-      const thread = await requestThread(guideId, member.current, call<Page>, before)
-      member.current = thread.member
+    // `publicly`: tras una primera página pública por un fallo, las siguientes también.
+    async (before?: string, publicly = false) => {
+      if (!publicly) member.current ??= await isMember()
+      const thread = await requestThread(
+        guideId,
+        publicly ? false : member.current,
+        call<Page>,
+        before,
+      )
+      if (!publicly) member.current = thread.member
       const r = thread.response
       if (r.status !== 200 || !r.data) return false
       const page = r.data
-      setViewer(page.viewer)
+      if (!publicly) {
+        setUnsure(thread.unsure)
+        setViewer(thread.unsure ? null : page.viewer)
+      }
       setNext(page.next)
       setEntries((current) => {
+        if (before === undefined) return page.comments.map((c, i) => ({ c, i }))
         const known = new Set(current.map((e) => e.c.id))
         const fresh = page.comments.filter((c) => !known.has(c.id))
         return [...current, ...fresh.map((c, i) => ({ c, i }))]
       })
-      return true
+      return thread.unsure ? 'unsure' : 'known'
     },
     [guideId],
   )
@@ -542,10 +557,30 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
     void first()
   }, [first])
 
+  const retryAll = () => {
+    retried.current = true
+    void first()
+  }
+
+  // «Reintentar» solo lo del miembro: lo que ya se lee sigue a la vista mientras tanto.
+  const recheck = async () => {
+    retried.current = true
+    setChecking(true)
+    const read = await load()
+    setChecking(false)
+    if (!read) say(s.errors.load)
+    else if (read === 'unsure') say(s.errors.account)
+  }
+  // El botón ya no está si acertó: el foco pasa a la lista en vez de perderse.
+  useEffect(() => {
+    if (!checking && state === 'ready' && !unsure && retried.current) list.current?.focus()
+    if (!checking && state !== 'loading') retried.current = false
+  }, [checking, state, unsure])
+
   const showMore = async () => {
     if (!next) return
     setMore(true)
-    const ok = await load(next)
+    const ok = await load(next, unsure)
     setMore(false)
     if (!ok) say(s.errors.load)
   }
@@ -623,7 +658,21 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
   const entrar = () => entrarHref(`${location.pathname}${location.search}#comentarios`)
 
   return (
-    <div className="cmts-island" aria-busy={state === 'loading'}>
+    <div className="cmts-island" aria-busy={state === 'loading' || checking}>
+      {unsure && (
+        <div className="cmt-gate" role="alert">
+          <p>{s.errors.account}</p>
+          <button
+            type="button"
+            className="cmt-btn"
+            data-tone="primary"
+            aria-disabled={checking}
+            onClick={() => !checking && void recheck()}
+          >
+            {checking ? s.loadingMore : s.retry}
+          </button>
+        </div>
+      )}
       {viewer && !viewer.signedIn && (
         <div className="cmt-gate">
           <p>
@@ -644,7 +693,7 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
       {state === 'error' && (
         <div className="cmt-gate" role="alert">
           <p>{s.errors.load}</p>
-          <button type="button" className="cmt-btn" data-tone="primary" onClick={first}>
+          <button type="button" className="cmt-btn" data-tone="primary" onClick={retryAll}>
             {s.retry}
           </button>
         </div>

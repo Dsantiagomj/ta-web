@@ -250,23 +250,41 @@ test.describe('comentarios en la guía', () => {
     await context.close()
   })
 
-  test('si /api/me no contesta, nadie se queda esperando: cada uno lee el suyo', async ({
+  test('si la web no contesta por el miembro, lee los comentarios y al reintentar, los suyos', async ({
     playwright,
     browser,
-    page: visitor,
-    baseURL,
   }) => {
     const { context, page } = await signedInBrowser(playwright, browser)
-    // Sin sesión pero con el indicio de otra vez: también se le pregunta a /api/me.
-    await visitor.context().addCookies([{ name: 'ta-member', value: '1', url: baseURL! }])
-    // La web tampoco contesta por él: le queda la copia pública de la CDN.
-    await visitor.route('**/api/comentarios/miembro?*', () => {})
-    for (const reader of [page, visitor]) await reader.route('**/api/me', () => {})
-    await Promise.all([open(page), open(visitor)])
-    await expect(section(page).getByLabel('Tu comentario')).toBeVisible({ timeout: 15_000 })
-    await expect(section(visitor).getByText('Entra para comentar.')).toBeVisible({
+    const own = '**/api/comentarios/miembro?*'
+    await page.route('**/api/me', () => {})
+    await page.route(own, () => {})
+    await open(page)
+    await expect(section(page).getByText('No pudimos comprobar tu cuenta.')).toBeVisible({
       timeout: 15_000,
     })
+    await expect(section(page).getByRole('list', { name: 'Comentarios' })).toBeAttached()
+    // Ya entró: nada le invita a entrar.
+    await expect(section(page).getByText('Entra para comentar.')).toHaveCount(0)
+    await page.unroute(own)
+    await section(page).getByRole('button', { name: 'Reintentar' }).click()
+    await expect(section(page).getByLabel('Tu comentario')).toBeVisible({ timeout: 15_000 })
+    await expect(section(page).getByRole('list', { name: 'Comentarios' })).toBeFocused()
+    await context.close()
+  })
+
+  test('si fallan también los públicos, lo dice y deja reintentar', async ({
+    playwright,
+    browser,
+  }) => {
+    const { context, page } = await signedInBrowser(playwright, browser)
+    const all = /\/api\/comentarios(\/miembro)?\?/
+    await page.route(all, (route) => route.fulfill({ status: 500 }))
+    await open(page)
+    await expect(section(page).getByText('No se pudieron cargar los comentarios.')).toBeVisible()
+    await expect(section(page).getByText('No pudimos comprobar tu cuenta.')).toHaveCount(0)
+    await page.unroute(all)
+    await section(page).getByRole('button', { name: 'Reintentar' }).click()
+    await expect(section(page).getByLabel('Tu comentario')).toBeVisible()
     await context.close()
   })
 

@@ -28,24 +28,27 @@ async function inTime<T>(answer: Promise<T>): Promise<T | null> {
 
 /**
  * Pide una página del hilo y dice como quién se leyó. Si la sesión de un miembro ya no vale (401),
- * se lee el público. Si no se sabe quién mira (`null`), se prueba con el del miembro, y si falla o
- * tarda se lee el público, que sale de la CDN aunque la web no responda; sigue sin saberse, y la
- * próxima página vuelve a preguntar.
+ * se lee el público. Si no se sabe quién mira (`null`), se prueba con el del miembro. Si en la
+ * primera página lo del miembro falla o tarda, se lee el público con `unsure`: los comentarios los
+ * puede leer cualquiera, pero no se sabe quién mira y la isla no debe invitar a entrar.
  */
 export async function requestThread<R extends { status: number }>(
   guideId: number,
   member: boolean | null,
   get: (url: string) => Promise<R>,
   before?: string,
-): Promise<{ member: boolean | null; response: R }> {
+): Promise<{ member: boolean | null; response: R; unsure: boolean }> {
   let known = member
+  let unsure = false
   if (member !== false) {
     const asked = get(threadUrl(guideId, true, before))
     const own = member ? await asked : await inTime(asked)
     if (own?.status === 401) known = false
-    else if (own && (member || own.status === 200)) return { member: true, response: own }
+    else if (own && (own.status === 200 || before))
+      return { member: member ?? true, response: own, unsure }
+    else unsure = true
   }
-  return { member: known, response: await get(threadUrl(guideId, false, before)) }
+  return { member: known, response: await get(threadUrl(guideId, false, before)), unsure }
 }
 
 /**
