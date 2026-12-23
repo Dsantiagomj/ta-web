@@ -1,0 +1,16 @@
+// Las medidas del tablero de anuncios que también necesita el navegador: aparte de rules.ts, y sin
+// importar nada, para que el panel no baje las reglas de los textos (AGENTS.md, Notice board UI).
+
+export const POST_MAX_CHARS = 280
+export const MESSAGE_MAX_CHARS = 500
+/** Cuánta gente puede faltar: con el autor, un grupo de Dofus son 8. */
+export const MAX_NEEDED = 7
+export const MAX_LEVEL = 200
+
+const wholeBetween = (value: unknown, max: number): number | null =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= max ? value : null
+
+/** El nivel del personaje, de 1 a 200. */
+export const parseLevel = (value: unknown) => wholeBetween(value, MAX_LEVEL)
+/** Cuánta gente falta, de 1 a 7. */
+export const parseNeeded = (value: unknown) => wholeBetween(value, MAX_NEEDED)

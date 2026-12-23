@@ -3,6 +3,10 @@
 // cuenta; eso lo decide el servidor en cada petición.
 import { REPORT_LIMIT, parsePlainText } from '@/lib/comments/rules'
 
+import { MESSAGE_MAX_CHARS, POST_MAX_CHARS } from './limits'
+
+export * from './limits'
+
 const HOUR = 60 * 60_000
 const DAY = 24 * HOUR
 
@@ -15,13 +19,8 @@ export const REPORTED_WAIT_MS = 30 * DAY
 /** «Hasta 5 anuncios abiertos por cuenta». */
 export const MAX_OPEN_POSTS = 5
 
-export const POST_MAX_CHARS = 280
-export const MESSAGE_MAX_CHARS = 500
 /** El texto de un anuncio publicado sin escribir nada. */
 export const DEFAULT_POST_BODY = 'Busco gente para esto.'
-/** Cuánta gente puede faltar: con el autor, un grupo de Dofus son 8. */
-export const MAX_NEEDED = 7
-export const MAX_LEVEL = 200
 
 /** Los límites de peticiones de un miembro (`takeLimit`). */
 export const BOARD_LIMITS = {
@@ -60,14 +59,6 @@ export function parseTarget(kind: unknown, ref: unknown): Target | null {
   if (!known) return null
   return (known === 'step' ? STEP_ID : DOFUS_ID).test(ref) ? { kind: known, ref } : null
 }
-
-const wholeBetween = (value: unknown, max: number): number | null =>
-  typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= max ? value : null
-
-/** El nivel del personaje, de 1 a 200. */
-export const parseLevel = (value: unknown) => wholeBetween(value, MAX_LEVEL)
-/** Cuánta gente falta, de 1 a 7. */
-export const parseNeeded = (value: unknown) => wholeBetween(value, MAX_NEEDED)
 
 /** El texto del anuncio: hasta 280 caracteres; sin nada escrito, el de siempre. */
 export function parsePostBody(value: unknown): string | null {
