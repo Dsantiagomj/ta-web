@@ -197,6 +197,25 @@ describe('Objetos llega al abrir su pestaña', () => {
     expect(slots()).toHaveLength(2)
   })
 
+  it('con otro orden de pasos no entra: sus números serían de otros, y «Reintentar» recarga', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const reload = vi.spyOn(location, 'reload').mockImplementation(() => {})
+    await start()
+    q('[data-tab="obj"]')!.click()
+    const moved = { ...view, steps: [...steps].reverse() }
+    await asked[0].answer(renderToStaticMarkup(<Totals view={moved} />))
+    expect(slots()).toEqual([])
+    expect(q('[data-ck-totals]')?.hasAttribute('data-error')).toBe(true)
+    // Volver a la pestaña no recarga nada por su cuenta.
+    q('[data-tab="diario"]')!.click()
+    q('[data-tab="obj"]')!.click()
+    expect(reload).not.toHaveBeenCalled()
+    q('[data-ck-totals-retry]')!.click()
+    expect(reload).toHaveBeenCalledOnce()
+    expect(location.hash).toBe('#ck-p-obj')
+    expect(asked).toHaveLength(1)
+  })
+
   it('al parar la isla vuelve el hueco: otra versión de la checklist lo pide de nuevo', async () => {
     await start()
     q('[data-tab="obj"]')!.click()

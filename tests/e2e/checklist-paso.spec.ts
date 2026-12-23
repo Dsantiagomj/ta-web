@@ -71,11 +71,18 @@ test('el trozo de un paso publicado es HTML que guarda la CDN; el de un borrador
 
   const login = await page.request.post('/api/users/login', { data: E2E_PANEL_USER_8 })
   expect(login.ok()).toBe(true)
-  const draft = page.waitForResponse((response) => response.url().includes('/api/pasos/'))
+  // Solo la del borrador: la página publicada, aún abierta, adelanta pasos por su cuenta.
+  const draft = page.waitForResponse((response) =>
+    response.url().includes(`/api/pasos/${seedChecklists.silvestre.slug}`),
+  )
   await page.goto(`/vista-previa/${seedChecklists.silvestre.slug}#paso-2`)
   const preview = await draft
   expect(preview.status()).toBe(200)
   expect(preview.headers()['cache-control']).toBe('private, no-store')
+  // La sesión sola no basta: sin pedir la vista previa, un borrador no existe.
+  const plain = new URL(preview.url())
+  plain.searchParams.delete('vista-previa')
+  expect((await page.request.get(plain.href)).status()).toBe(404)
 
   const visitor = await playwright.request.newContext({ baseURL })
   expect((await visitor.get(preview.url())).status()).toBe(404)
@@ -98,13 +105,14 @@ test.describe('mientras llega un paso', () => {
       page,
     }) => {
       await page.setViewportSize(viewport)
-      let answer!: (ok: boolean) => void
-      const answered = new Promise<boolean>((resolve) => (answer = resolve))
+      let fail!: () => void
+      const failed = new Promise<void>((resolve) => (fail = resolve))
       let first = true
       await page.route(/\/api\/pasos\//, async (route) => {
         if (!first) return route.continue()
         first = false
-        return (await answered) ? route.continue() : route.abort()
+        await failed
+        return route.abort()
       })
       await page.goto(`/${neb.slug}#paso-3`)
       await expect(hold(page)).toBeVisible()
@@ -113,7 +121,7 @@ test.describe('mientras llega un paso', () => {
       ).toBeAttached()
       await expect(page.locator('article#paso-1')).toBeHidden()
 
-      answer(false)
+      fail()
       await expect(page.getByRole('alert').filter({ hasText: 'paso 3' })).toBeVisible()
       await page.getByRole('button', { name: 'Reintentar' }).click()
       await expect(page.locator('article#paso-3')).toBeVisible()
@@ -125,7 +133,7 @@ test.describe('mientras llega un paso', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
-    // El JavaScript de la página, sin los trozos que se cargan aparte: la isla nunca llega.
+    // Ningún archivo de JavaScript llega: solo queda el que va dentro del HTML.
     await page.route(/\/_next\/static\/chunks\/.*\.js/, (route) => route.abort())
     await page.goto(`/${neb.slug}#paso-3`)
     await expect(hold(page)).toBeVisible()

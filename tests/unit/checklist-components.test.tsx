@@ -507,6 +507,7 @@ describe('revisión de #119', () => {
         },
       ],
       soonSteps: [1],
+      steps: [],
     } as unknown as Parameters<typeof Totals>[0]['view']
     expect(renderToStaticMarkup(<Totals view={view} />)).toContain(
       '<span class="ck-slot__g">Misión opcional</span>',
@@ -532,6 +533,7 @@ describe('revisión de #119', () => {
         },
       ],
       soonSteps: [1],
+      steps: [],
     } as unknown as Parameters<typeof Totals>[0]['view']
     const html = renderToStaticMarkup(<Totals view={view} />)
     expect(html).toContain('<span class="sr-only">Buscar un objeto por su nombre</span>')

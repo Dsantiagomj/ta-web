@@ -57,6 +57,8 @@ const fragment = (n: number) =>
 
 /** Las peticiones de pasos, que cada prueba responde cuando quiere. */
 let asked: { url: string; answer: (html: string | null) => Promise<void> }[]
+/** Con qué estado responde el servidor cuando falla. */
+let failure = 500
 
 const page = () => {
   document.body.innerHTML = renderToStaticMarkup(
@@ -97,6 +99,7 @@ describe('los pasos llegan al abrirlos', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     asked = []
+    failure = 500
     vi.stubGlobal(
       'fetch',
       vi.fn(
@@ -105,7 +108,7 @@ describe('los pasos llegan al abrirlos', () => {
             asked.push({
               url,
               answer: async (html) => {
-                resolve(new Response(html ?? '', { status: html === null ? 500 : 200 }))
+                resolve(new Response(html ?? '', { status: html === null ? failure : 200 }))
                 for (let i = 0; i < 3; i++) await new Promise((next) => setImmediate(next))
               },
             })
@@ -213,6 +216,23 @@ describe('los pasos llegan al abrirlos', () => {
     expect(order()).toEqual([1])
   })
 
+  it('si la checklist cambió con la página abierta, «Reintentar» recarga la página en ese paso', async () => {
+    wide(true)
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const reload = vi.spyOn(location, 'reload').mockImplementation(() => {})
+    await start()
+    failure = 404
+    click(3)
+    await asked[0].answer(null)
+    q('[data-ck-retry]')!.click()
+    click(4)
+    await asked[1].answer(fragment(5))
+    q('[data-ck-retry]')!.click()
+    expect(reload).toHaveBeenCalledTimes(2)
+    expect(asked).toHaveLength(2)
+    expect(location.hash).toBe('#paso-4')
+  })
+
   it('en el móvil la hoja se abre al momento con el esqueleto y dentro llega el paso', async () => {
     wide(false)
     await start()
@@ -285,5 +305,22 @@ describe('los pasos llegan al abrirlos', () => {
     stop = undefined
     expect(order()).toEqual([1])
     expect(q('#paso-3')?.className).toBe('ck-row')
+  })
+
+  it('al parar con un paso en camino, su fila no se queda con un error que no hubo', async () => {
+    wide(true)
+    vi.mocked(fetch).mockImplementation(
+      (_url, init) =>
+        new Promise((_resolve, reject) => {
+          init!.signal!.addEventListener('abort', () => reject(new Error('parado')))
+        }),
+    )
+    await start()
+    click(3)
+    expect(q('.ck-row[data-n="3"]')?.dataset.ckLoad).toBe('loading')
+    stop?.()
+    stop = undefined
+    for (let i = 0; i < 3; i++) await new Promise((next) => setImmediate(next))
+    expect(q('.ck-row[data-n="3"]')?.dataset.ckLoad).toBeUndefined()
   })
 })
