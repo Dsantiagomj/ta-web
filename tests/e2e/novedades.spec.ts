@@ -60,7 +60,10 @@ for (const mode of ['dark', 'light'] as const) {
       ).toBe(true)
     }
     await expect(page.locator(`.nv-only-${other}`).first()).toBeHidden()
-    expect(wrong.filter((url) => url.includes('/img/novedades/'))).toEqual([])
+    // La de la primera novedad se pide en oscuro siempre, antes de saber el modo (NewsPage).
+    const first = news.days[0].items[0]?.image?.name
+    const spare = wrong.filter((url) => url.includes('/img/novedades/'))
+    expect(spare.filter((url) => !url.endsWith(`/${first}-dark.webp`))).toEqual([])
     const { violations } = await new AxeBuilder({ page }).include('main').withTags(WCAG).analyze()
     expect(violations.map(({ id, nodes }) => ({ id, n: nodes.length }))).toEqual([])
   })

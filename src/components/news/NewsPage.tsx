@@ -6,7 +6,7 @@ import { newsStrings as s } from './strings'
 
 const Tag = () => <span className="nv-tag">{s.premium}</span>
 
-function Item({ item }: { item: NewsItem }) {
+function Item({ item, first }: { item: NewsItem; first: boolean }) {
   const { image } = item
   return (
     <li className={image ? 'nv-item nv-item--shot' : 'nv-item'}>
@@ -37,7 +37,9 @@ function Item({ item }: { item: NewsItem }) {
       </div>
       {image && (
         // Las dos capturas van en el HTML, igual para todos (ISR), y el CSS esconde la del otro
-        // modo: escondida y con carga diferida, el navegador no la descarga.
+        // modo: escondida y con carga diferida, el navegador no la descarga. La de la primera
+        // novedad es lo más grande que se ve al entrar en un móvil (LCP): en oscuro, el modo de
+        // entrada, se pide ya, sin esperar a los estilos.
         <div className="nv-shot">
           {(['dark', 'light'] as const).map((mode) => (
             <StaticImg
@@ -47,7 +49,9 @@ function Item({ item }: { item: NewsItem }) {
               width={image.width}
               height={image.height}
               alt={image.alt}
-              loading="lazy"
+              {...(first && mode === 'dark'
+                ? { fetchPriority: 'high' as const }
+                : { loading: 'lazy' as const })}
             />
           ))}
         </div>
@@ -61,6 +65,7 @@ function Item({ item }: { item: NewsItem }) {
  * días. Es la misma para todos y no lleva JavaScript propio.
  */
 export function NewsPage({ days }: { days: readonly NewsDay[] }) {
+  const firstItem = days[0]?.items[0]
   return (
     <main className="nv" id="contenido" aria-labelledby="nv-title">
       <header className="nv-head">
@@ -89,7 +94,7 @@ export function NewsPage({ days }: { days: readonly NewsDay[] }) {
                 {day.items.length > 0 && (
                   <ul className="nv-list" role="list">
                     {day.items.map((item) => (
-                      <Item key={item.title} item={item} />
+                      <Item key={item.title} item={item} first={item === firstItem} />
                     ))}
                   </ul>
                 )}
