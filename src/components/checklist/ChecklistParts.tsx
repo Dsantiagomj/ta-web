@@ -27,7 +27,7 @@ import type { MentionPart } from '@/lib/checklists/mentions'
 import { stepSections } from '@/lib/checklists/page'
 import { questPlaces, type QuestPlaces } from '@/lib/checklists/places'
 import { PREREQUISITE_PART } from '@/lib/checklists/progress/store'
-import { stepPagePath, totalsPagePath } from '@/lib/checklists/step-url'
+import { stepOrder, stepPagePath, totalsPagePath } from '@/lib/checklists/step-url'
 import { checklistPageStrings as s } from '@/lib/checklists/strings'
 import { formatAmount } from '@/lib/guides/display'
 import { fold } from '@/lib/text/fold'
@@ -1156,7 +1156,7 @@ export function Totals({ view }: { view: ChecklistView }) {
       : rows.filter(({ row }) => row.steps.some((n) => soon.has(n)) === (group === 'soon'))
   const groups: SlotGroup[] = ['soon', 'later', 'used']
   return (
-    <div className="ck-pad">
+    <div className="ck-pad" data-ck-order={stepOrder(view.steps.map((step) => step.stepId))}>
       <h2 className="sr-only">{s.tabs.items}</h2>
       <p className="ck-text ck-intro">{s.totalsIntro}</p>
       <label className="ck-search ck-find ck-isearch">

@@ -44,6 +44,16 @@ export const STEP_REQUEST = 'ta:checklist-step'
 /** La página de un paso, a la que lleva la lista sin JavaScript. */
 export const stepPagePath = (slug: string, n: number) => `/${slug}/paso/${n}`
 
+/**
+ * El orden de los pasos en pocas letras: con otro, los números de paso que trae Objetos ya no son
+ * los de la página. Lo calculan el servidor y la isla, así que no usa node:crypto (stamp.ts).
+ */
+export function stepOrder(stepIds: string[]): string {
+  let hash = 0
+  for (const char of stepIds.join()) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) | 0
+  return hash.toString(36)
+}
+
 /** La página de Objetos, a la que lleva su parte sin JavaScript. */
 export const totalsPagePath = (slug: string) => `/${slug}/objetos`
 

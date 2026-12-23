@@ -3,7 +3,7 @@
 import { copyButtons } from '@/components/game/copy-buttons'
 import { checklistStepUrl, STEP_REQUEST } from '@/lib/checklists/step-url'
 
-import { fetchFragment } from './fragment'
+import { fetchFragment, StaleFragment } from './fragment'
 
 export interface StepLoader {
   /** El paso N si ya está en la página. */
@@ -49,7 +49,9 @@ export function createStepLoader(options: Options): StepLoader {
       )
       const step = content.querySelector<HTMLElement>('article.ck-step')
       // Con otro número, la lista de la página ya no es la publicada: sería otro paso.
-      if (Number(step?.dataset.step) !== n) throw new Error(`El paso ${n} es de otra versión`)
+      if (Number(step?.dataset.step) !== n) {
+        throw new StaleFragment(`El paso ${n} es de otra versión`)
+      }
       if (stopped) throw new Error('La isla ya se paró')
       return place(step!, n)
     } finally {
@@ -80,7 +82,7 @@ export function createStepLoader(options: Options): StepLoader {
         return step
       })
       .catch((error: unknown) => {
-        if (line) line.dataset.ckLoad = 'error'
+        if (line && !stopped) line.dataset.ckLoad = 'error'
         throw error
       })
       .finally(() => pending.delete(n))

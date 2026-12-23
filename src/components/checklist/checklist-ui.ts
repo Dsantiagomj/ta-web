@@ -4,12 +4,13 @@
 
 import type { ChecklistIslandData } from '@/lib/checklists/page'
 import { CHARACTER_KEY, readCharacters } from '@/lib/checklists/progress/character'
-import { checklistTotalsUrl } from '@/lib/checklists/step-url'
+import { checklistTotalsUrl, stepOrder } from '@/lib/checklists/step-url'
 import { fold } from '@/lib/text/fold'
 
 import type { GroupUi } from './group-ui'
 import { checklistIslandStrings as s } from './island-strings'
 import type { ProgressUi } from './progress-ui'
+import { StaleFragment } from './fragment'
 import { createStepLoader, stepAfter } from './step-loader'
 import { createTotalsLoader } from './totals-loader'
 
@@ -55,6 +56,7 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
   const totals = createTotalsLoader({
     hold: $('[data-ck-totals]'),
     url: checklistTotalsUrl(version),
+    order: stepOrder(latest().steps.map(([stepId]) => stepId)),
     onArrive: (part) => progress?.adopt(part),
   })
   const loader = createStepLoader({
@@ -139,6 +141,8 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
     if (alert) alert.textContent = failed ? s.stepFailed(n) : ''
     show(placeholder, sheetOk)
   }
+  /** El paso que falló ya no es el de esta página: la checklist cambió con ella abierta. */
+  let stale = false
   /** Pide el paso N y lo enseña al llegar, si sigue siendo el elegido. */
   const openLater = (n: number, sheetOk: boolean) => {
     // Con otro paso a la vista se espera un momento; al arrancar, el CSS ya enseñaba el esqueleto
@@ -161,6 +165,7 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
         console.error(error)
         if (current !== n) return
         pane.removeAttribute('aria-busy')
+        stale = error instanceof StaleFragment
         showPlaceholder(n, sheet.open, true)
       },
     )
@@ -228,11 +233,13 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
       return
     }
     if (target.closest('[data-ck-retry]')) {
-      openLater(current, sheet.open)
+      // La dirección ya lleva #paso-N: la página nueva abre ese paso.
+      if (stale) location.reload()
+      else openLater(current, sheet.open)
       return
     }
     if (target.closest('[data-ck-totals-retry]')) {
-      totals.load()
+      totals.retry()
       return
     }
     // Un clic en el propio <dialog> puede caer en su fondo o en un hueco de la hoja: solo
