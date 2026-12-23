@@ -21,7 +21,7 @@ import {
   type MenuOption,
 } from './logic'
 import { commentStrings as s } from './strings'
-import { mayBeMember, requestThread } from './thread'
+import { isMember, requestThread } from './thread'
 
 import './comments.css'
 
@@ -513,7 +513,7 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
   const reportTitle = useId()
   const statusTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const opened = useRef(0)
-  // Si se lee como miembro; null hasta que se sabe.
+  // Si se lee como miembro; null mientras no se sabe, y cada página vuelve a preguntar.
   const member = useRef<boolean | null>(null)
 
   const say = useCallback((text: string) => {
@@ -526,7 +526,7 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
 
   const load = useCallback(
     async (before?: string) => {
-      member.current ??= await mayBeMember()
+      member.current ??= await isMember()
       const thread = await requestThread(guideId, member.current, call<Page>, before)
       member.current = thread.member
       const r = thread.response

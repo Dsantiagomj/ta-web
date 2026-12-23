@@ -10,26 +10,50 @@ export function threadUrl(guideId: number, member: boolean, before?: string): st
   return `/api/comentarios${member ? '/miembro' : ''}?guide=${guideId}${cursor}`
 }
 
-/**
- * Pide una página del hilo y dice como quién se leyó: si la sesión de un miembro ya no vale
- * (401), se lee el público.
- */
-export async function requestThread<R extends { status: number }>(
-  guideId: number,
-  member: boolean,
-  get: (url: string) => Promise<R>,
-  before?: string,
-): Promise<{ member: boolean; response: R }> {
-  const response = await get(threadUrl(guideId, member, before))
-  if (!member || response.status !== 401) return { member, response }
-  return { member: false, response: await get(threadUrl(guideId, false, before)) }
+/** Cuánto se espera a saber quién mira; el mismo tope que los anuncios (src/lib/ads/ads.ts). */
+export const WAIT_MS = 3000
+
+/** Lo que tarde menos de WAIT_MS; si no, `null`. */
+async function inTime<T>(answer: Promise<T>): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), WAIT_MS)
+  })
+  try {
+    return await Promise.race([answer, late])
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 /**
- * Si quien mira puede haber entrado, con la sesión de la página (`getMe`: aquí no se pregunta otra
- * vez). Sin nada que indique una sesión no se preguntó y se lee el público. Si se preguntó y falló,
- * no se sabe y se prueba con el del miembro, que da 401 a quien no ha entrado (requestThread).
+ * Pide una página del hilo y dice como quién se leyó. Si la sesión de un miembro ya no vale (401),
+ * se lee el público. Si no se sabe quién mira (`null`), se prueba con el del miembro, y si falla o
+ * tarda se lee el público, que sale de la CDN aunque la web no responda; sigue sin saberse, y la
+ * próxima página vuelve a preguntar.
  */
-export async function mayBeMember(ask: () => Promise<Me | null> = getMe): Promise<boolean> {
-  return (await ask())?.signedIn ?? MAY_HAVE_SESSION.test(document.cookie)
+export async function requestThread<R extends { status: number }>(
+  guideId: number,
+  member: boolean | null,
+  get: (url: string) => Promise<R>,
+  before?: string,
+): Promise<{ member: boolean | null; response: R }> {
+  let known = member
+  if (member !== false) {
+    const asked = get(threadUrl(guideId, true, before))
+    const own = member ? await asked : await inTime(asked)
+    if (own?.status === 401) known = false
+    else if (own && (member || own.status === 200)) return { member: true, response: own }
+  }
+  return { member: known, response: await get(threadUrl(guideId, false, before)) }
+}
+
+/**
+ * Si quien mira ha entrado, con la sesión de la página (`getMe`: aquí no se pregunta otra vez).
+ * Sin nada que indique una sesión no se preguntó y se lee el público. `null` si se preguntó y
+ * falló o tarda: no se sabe (requestThread).
+ */
+export async function isMember(ask: () => Promise<Me | null> = getMe): Promise<boolean | null> {
+  const me = await inTime(ask())
+  return me?.signedIn ?? (MAY_HAVE_SESSION.test(document.cookie) ? null : false)
 }

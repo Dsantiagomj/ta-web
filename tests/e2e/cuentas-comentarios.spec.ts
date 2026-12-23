@@ -178,7 +178,8 @@ test.describe('comentarios en la guía', () => {
 
     const mine = await context.request.get(`/api/comentarios/miembro?guide=${guide}`)
     expect(mine.headers()['cache-control']).toBe('private, no-store')
-    expect((await mine.json()).comments[0]).toMatchObject({ body: text, mine: true })
+    const own = (await mine.json()).comments.find((c: { body: string }) => c.body === text)
+    expect(own).toMatchObject({ mine: true })
     const denied = await request.get(`/api/comentarios/miembro?guide=${guide}`)
     expect(denied.status()).toBe(401)
     expect(denied.headers()['cache-control']).toBe('private, no-store')
@@ -246,6 +247,26 @@ test.describe('comentarios en la guía', () => {
     await expect(section(page).getByLabel('Tu comentario')).toBeVisible()
     await open(visitor)
     await expect(section(visitor).getByText('Entra para comentar.')).toBeVisible()
+    await context.close()
+  })
+
+  test('si /api/me no contesta, nadie se queda esperando: cada uno lee el suyo', async ({
+    playwright,
+    browser,
+    page: visitor,
+    baseURL,
+  }) => {
+    const { context, page } = await signedInBrowser(playwright, browser)
+    // Sin sesión pero con el indicio de otra vez: también se le pregunta a /api/me.
+    await visitor.context().addCookies([{ name: 'ta-member', value: '1', url: baseURL! }])
+    // La web tampoco contesta por él: le queda la copia pública de la CDN.
+    await visitor.route('**/api/comentarios/miembro?*', () => {})
+    for (const reader of [page, visitor]) await reader.route('**/api/me', () => {})
+    await Promise.all([open(page), open(visitor)])
+    await expect(section(page).getByLabel('Tu comentario')).toBeVisible({ timeout: 15_000 })
+    await expect(section(visitor).getByText('Entra para comentar.')).toBeVisible({
+      timeout: 15_000,
+    })
     await context.close()
   })
 
