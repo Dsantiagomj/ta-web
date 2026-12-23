@@ -1636,7 +1636,7 @@ export interface Checklist {
          */
         zone?: string | null;
         /**
-         * El texto del paso, por tramos y en orden. Cada tramo tiene un tipo que cambia cómo se ve: «Dejar una misión a medias» dice hasta dónde avanzar una misión; «Terminar misiones pendientes» termina las que otros pasos dejaron a medias.
+         * El texto del paso, por tramos y en orden. Cada tramo tiene un tipo que cambia cómo se ve: «Dejar una misión a medias» dice hasta dónde avanzar una misión; «Terminar misiones pendientes» termina las que otros pasos dejaron a medias. El nombre entre «» de una misión, un logro o una página publicada sale con su enlace. Para enlazar una checklist, escribe «checklist» justo delante: checklist del «Dofus Ocre».
          */
         segments?:
           | {

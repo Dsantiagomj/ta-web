@@ -43,6 +43,8 @@ const QUOTED = /«([^«»]+)»|"([^"]+)"/g
 // «Logro «X»», «del logro «X»», «Logros «A» y «B»»: el texto dice que es un logro.
 const ACHIEVEMENT_BEFORE = /\blogros?\s*$/i
 const QUEST_BEFORE = /\bmisi[oó]n(?:es)?\s*$/i
+// «la checklist «X»», «la checklist del «X»»: la checklist, aunque la guía de Dofus se llame igual.
+const CHECKLIST_BEFORE = /\bchecklists?(?:\s+del?)?\s*$/i
 const LIST_JOIN = /^(?:, | y | e )$/
 
 /** Cada nombre citado en los textos, una vez y sin espacios a los lados. */
@@ -73,7 +75,8 @@ function kindOf(
 /**
  * El texto en trozos: cada misión o logro citado pasa a ser un trozo con su tipo y, si tiene
  * página publicada, su enlace. `linked` suma los logros del paso (nombre → slug), que siguen
- * enlazados aunque su nombre no esté en `mentions`. Las demás citas quedan como texto.
+ * enlazados aunque su nombre no esté en `mentions`. Si el texto llama checklist al nombre y hay
+ * una que se llama así, el enlace es el suyo. Las demás citas quedan como texto.
  */
 export function mentionParts(
   text: string,
@@ -84,7 +87,11 @@ export function mentionParts(
   const parts: (string | MentionPart)[] = []
   let cursor = 0
   // La cita anterior: su tipo, dónde acaba y si el texto lo decía.
-  let previous = null as { end: number; kind: MentionKind | null; said: boolean } | null
+  let previous = null as {
+    end: number
+    kind: MentionKind | 'checklist' | null
+    said: boolean
+  } | null
   for (const match of text.matchAll(QUOTED)) {
     const at = match.index
     const end = at + match[0].length
@@ -92,8 +99,27 @@ export function mentionParts(
     const name = raw.trim()
     const before = text.slice(0, at)
     // «Logros «A» y «B»»: lo que el texto dice del primero vale para los que lo siguen.
-    const listed: MentionKind | null =
+    const listed =
       previous?.said === true && LIST_JOIN.test(text.slice(previous.end, at)) ? previous.kind : null
+    const checklist =
+      CHECKLIST_BEFORE.test(before) || listed === 'checklist'
+        ? fallback?.titles?.checklist(name)
+        : undefined
+    if (checklist) {
+      previous = { end, kind: 'checklist', said: true }
+      // En su propia página el nombre queda como texto: nunca se enlaza a sí misma.
+      if (checklist.href === fallback?.except) continue
+      if (at > cursor) parts.push(text.slice(cursor, at))
+      parts.push({
+        text: raw,
+        kind: 'page',
+        href: checklist.href,
+        open: match[0][0],
+        close: match[0][match[0].length - 1],
+      })
+      cursor = end
+      continue
+    }
     // Un nombre como «constructor» no es del prototipo.
     const target = Object.hasOwn(mentions, name) ? mentions[name] : undefined
     const kind = kindOf(

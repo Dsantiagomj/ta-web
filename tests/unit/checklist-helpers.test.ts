@@ -68,3 +68,82 @@ describe('mentionParts: nombres citados que son una página publicada', () => {
     expect(parts).toEqual(['«La bendición de Viti»'])
   })
 })
+
+// Una guía de Dofus y su checklist pueden llamarse igual («Dofus Ocre»).
+describe('mentionParts con «checklist» delante', () => {
+  const titles = titleLinks({
+    guides: [['Dofus Turquesa', 'mision-dofus-turquesa', null, 100]],
+    achievements: [['Ocre de ámbar', 'ocre-de-ambar', 'Misiones de Mundo', 8]],
+    content: [
+      ['dofus', 'Dofus Ocre', '/dofus-ocre', null],
+      ['checklist', 'Dofus Ocre', '/lista-ocre', null],
+      ['dofus', 'Dofus Esmeralda', '/dofus-esmeralda', null],
+      ['checklist', 'Dofus Turquesa', '/lista-turquesa', null],
+      ['checklist', 'Ocre de ámbar', '/lista-ambar', null],
+    ],
+  } as SearchIndex)
+  const links = (
+    text: string,
+    mentions: Parameters<typeof mentionParts>[1] = {},
+    linked = new Map<string, string>(),
+    except?: string,
+  ) =>
+    mentionParts(text, mentions, linked, { titles, except }).flatMap((part) =>
+      typeof part === 'string' ? [] : [[part.kind, part.href]],
+    )
+
+  it('enlaza la checklist con ese nombre, y no la guía de Dofus', () => {
+    expect(
+      mentionParts('La checklist del «Dofus Ocre» te dice cuáles son.', {}, new Map(), { titles }),
+    ).toEqual([
+      'La checklist del ',
+      { text: 'Dofus Ocre', kind: 'page', href: '/lista-ocre', open: '«', close: '»' },
+      ' te dice cuáles son.',
+    ])
+    expect(links('Mira la checklist «Dofus Ocre»')).toEqual([['page', '/lista-ocre']])
+    expect(links('Checklist de "dofus ocre"')).toEqual([['page', '/lista-ocre']])
+  })
+
+  it('vale para cada nombre de una lista', () => {
+    expect(links('Las checklists «Dofus Turquesa» y «Dofus Ocre»')).toEqual([
+      ['page', '/lista-turquesa'],
+      ['page', '/lista-ocre'],
+    ])
+  })
+
+  it('gana a la misión y al logro que se llaman igual', () => {
+    const mentions = { 'Dofus Turquesa': { quest: 'mision-dofus-turquesa' } }
+    expect(links('la checklist «Dofus Turquesa»', mentions)).toEqual([['page', '/lista-turquesa']])
+    expect(
+      links('la checklist «Ocre de ámbar»', {}, new Map([['Ocre de ámbar', 'ocre-de-ambar']])),
+    ).toEqual([['page', '/lista-ambar']])
+  })
+
+  it('sin una checklist con ese nombre, el enlace sale como siempre', () => {
+    expect(links('la checklist del «Dofus Esmeralda»')).toEqual([['page', '/dofus-esmeralda']])
+    expect(links('la checklist «Nada»')).toEqual([])
+    const mentions = { 'Una misión': { quest: 'una-mision' } }
+    expect(links('la checklist «Una misión»', mentions)).toEqual([['quest', '/una-mision']])
+  })
+
+  it('sin «checklist» justo delante, el enlace sale como siempre', () => {
+    expect(links('«Dofus Ocre»')).toEqual([['page', '/dofus-ocre']])
+    expect(links('La checklist pide el «Dofus Ocre»')).toEqual([['page', '/dofus-ocre']])
+    expect(links('la checklist «Dofus Ocre». Luego, «Dofus Ocre»')).toEqual([
+      ['page', '/lista-ocre'],
+      ['page', '/dofus-ocre'],
+    ])
+    const mentions = {
+      'Dofus Turquesa': { quest: 'mision-dofus-turquesa' },
+      'Ocre de ámbar': { quest: 'mision-ambar', achievement: 'ocre-de-ambar' },
+    }
+    expect(links('misión «Dofus Turquesa»', mentions)).toEqual([
+      ['quest', '/mision-dofus-turquesa'],
+    ])
+    expect(links('logro «Ocre de ámbar»', mentions)).toEqual([['achievement', '/ocre-de-ambar']])
+  })
+
+  it('en su propia página, el nombre de la checklist no lleva a la guía', () => {
+    expect(links('esta checklist «Dofus Ocre»', {}, new Map(), '/lista-ocre')).toEqual([])
+  })
+})

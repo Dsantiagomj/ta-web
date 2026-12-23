@@ -223,7 +223,9 @@ export const checklistStrings = {
     segmentsDescription:
       'El texto del paso, por tramos y en orden. Cada tramo tiene un tipo que cambia cómo se ve: ' +
       '«Dejar una misión a medias» dice hasta dónde avanzar una misión; «Terminar misiones ' +
-      'pendientes» termina las que otros pasos dejaron a medias.',
+      'pendientes» termina las que otros pasos dejaron a medias. El nombre entre «» de una misión, un ' +
+      'logro o una página publicada sale con su enlace. Para enlazar una checklist, escribe ' +
+      '«checklist» justo delante: checklist del «Dofus Ocre».',
     segmentGuideDescription:
       'Para una misión que no está en DofusDB, como «Misión: Hablar con el dios Xelor»: el ' +
       'texto del tramo enlaza esta guía. Sin publicar, el texto sale sin enlace.',

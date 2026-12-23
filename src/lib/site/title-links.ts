@@ -45,6 +45,8 @@ export interface TitleLinks {
   kindOf(href: string): TitleKind | undefined
   /** La página cuyo título es el texto entero. */
   exact(text: string, options?: TitleLinkOptions): TitleLink | undefined
+  /** La checklist cuyo nombre es el texto entero, aunque otra página se llame igual. */
+  checklist(text: string): TitleLink | undefined
   /**
    * Cada título publicado que aparece entero en el texto, sin solaparse: primero los más largos,
    * devueltos de izquierda a derecha. Las posiciones son las del texto original.
@@ -126,7 +128,14 @@ export function titleLinks(index: SearchIndex): TitleLinks {
   }
   for (const [title, slug] of index.guides) add(title, `/${slug}`, 'quest')
   for (const [name, slug] of index.achievements ?? []) add(name, `/${slug}`, 'achievement')
-  for (const [, name, href] of index.content ?? []) add(name, href, 'page')
+  const checklists = new Map<string, TitleLink>()
+  for (const [type, name, href] of index.content ?? []) {
+    add(name, href, 'page')
+    const key = titleKey(name)
+    if (type === 'checklist' && key && href.startsWith('/') && !checklists.has(key)) {
+      checklists.set(key, { title: name, href })
+    }
+  }
 
   const allowed = (link: TitleLink | undefined, options?: TitleLinkOptions) =>
     link && link.href !== options?.except ? link : undefined
@@ -176,6 +185,7 @@ export function titleLinks(index: SearchIndex): TitleLinks {
   return {
     kindOf: (href) => kinds.get(href),
     exact: (text, options) => allowed(byKey.get(titleKey(text)), options),
+    checklist: (text) => checklists.get(titleKey(text)),
     find,
     inline(text, options) {
       const matches = find(text, options)

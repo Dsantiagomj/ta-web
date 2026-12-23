@@ -283,7 +283,7 @@ La ruta empieza en el nivel 1 y no da nada por hecho: cada requisito sale en el 
 - [ ] **226** · Niv. 180 · Frigost. Bosque Petrificado: «Las semillas de la discordia» (misión 8 de «Agricultura o alquimia») y toma «Canozzirujana» («Abono de peaje», misión 6), que pide el Antro del Cil.
 - [ ] **227** · Niv. 180 · Frigost. Antro del Cil con el ídolo de Foluk. Cierra el 198, el 223, el 224 y el 226.
 - [ ] **228** · Niv. 180 · Misiones de Mundo. Termina «El salvaje salvaje Oeste» y «Oración en los tiempos de cólera». **Dofus: Dofus Turquesa.**
-- [ ] **229** · Niv. 180 · Otomai. Entrega «La eterna cosecha» y cierra el logro «El fin de la eternidad». Antes captura las almas que te falten: los jefes de mazmorra y los archimonstruos. La checklist del Dofus Ocre te dice cuáles son. **Dofus: Dofus Ocre.** Sin ella no hay «Cuatro de seis», «Seis de seis» ni Dofus Silvestre.
+- [ ] **229** · Niv. 180 · Otomai. Entrega «La eterna cosecha» y cierra el logro «El fin de la eternidad». Antes captura las almas que te falten: los jefes de mazmorra y los archimonstruos. La checklist del «Dofus Ocre» te dice cuáles son. **Dofus: Dofus Ocre.** Sin ella no hay «Cuatro de seis», «Seis de seis» ni Dofus Silvestre.
 - [ ] **230** · Niv. 180 · Misiones de Mundo. «Cuatro de seis»: «La última piedra». Pide Esmeralda, Púrpura, Turquesa y Ocre.
 - [ ] **231** · Niv. 180 · Vuelta al mundo. Cueva de Bworker. Termina el logro «La vuelta al mundo en 27 mazmorras».
 - [ ] **232** · Niv. 180 · Misiones de Mundo. «Alma máster» hasta el Templo del Gran Ugah.
