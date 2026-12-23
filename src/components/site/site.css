@@ -1566,6 +1566,7 @@ mark.hit {
 /* Como la cabecera: la barra en el modo oscuro; en el claro, raised y sin línea. */
 .site-ft {
   --emblem-cut: var(--color-bar);
+  container-type: inline-size;
   margin-top: 2rem;
   border-top: 1px solid var(--color-line);
   background: var(--color-bar);
@@ -1613,6 +1614,18 @@ mark.hit {
 
   .ft-torre {
     grid-column: auto;
+  }
+
+  /* Con el panel del tablero abierto, la página es más estrecha que la pantalla (board.css). */
+  @container (max-width: 64rem) {
+    .site-ft__in {
+      grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+      gap: 2.25rem;
+    }
+
+    .ft-torre {
+      grid-column: 1 / -1;
+    }
   }
 }
 
