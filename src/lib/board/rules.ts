@@ -10,6 +10,8 @@ const DAY = 24 * HOUR
 export const POST_TTL_MS = 3 * DAY
 /** Caducado el anuncio, su conversación se lee cerrada 7 días más y luego se borra. */
 export const CLOSED_THREAD_MS = 7 * DAY
+/** Lo reportado espera a su revisión hasta 30 días más, y después se borra igual. */
+export const REPORTED_WAIT_MS = 30 * DAY
 /** «Hasta 5 anuncios abiertos por cuenta». */
 export const MAX_OPEN_POSTS = 5
 

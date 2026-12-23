@@ -66,15 +66,15 @@ function reply(status: number, body?: unknown, extra: Record<string, string> = {
 const rateLimited = (windowMs: number) =>
   reply(429, { error: 'rate_limited' }, { 'Retry-After': String(Math.ceil(windowMs / 1000)) })
 
-/** Un POST, PATCH o DELETE vale solo si su Origin es el del sitio (CSRF). */
-function originIsOurs(request: Request, env: Env): boolean {
+/** Un POST, PATCH o DELETE vale solo si su Origin es el del sitio (CSRF). También del tablero. */
+export function originIsOurs(request: Request, env: Env): boolean {
   const origin = request.headers.get('origin')
   if (origin === null) return false
   return origin === new URL(memberAuthOptions(env).baseURL ?? request.url).origin
 }
 
-/** El cuerpo JSON como objeto, o la respuesta de error que toca. */
-async function readJson(
+/** El cuerpo JSON como objeto, o la respuesta de error que toca. También del tablero. */
+export async function readJson(
   request: Request,
   keys: readonly string[],
 ): Promise<Record<string, unknown> | Response> {

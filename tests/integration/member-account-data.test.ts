@@ -796,6 +796,7 @@ describe('POST /api/cuenta/exportar', () => {
       'gender',
       'id',
       'isDefault',
+      'level',
       'name',
       'progress',
       'server',

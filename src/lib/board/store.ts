@@ -44,7 +44,14 @@ const MAX_MINE = 100
 const FACES = 3
 
 /** Alguien en el tablero: su personaje, nunca su cuenta. `id` es el del personaje. */
-export type BoardPerson = { id: string; name: string; breed: string | null; head: string | null }
+export type BoardPerson = {
+  id: string
+  name: string
+  breed: string | null
+  head: string | null
+  /** El que dijo al publicar o al responder. */
+  level: number | null
+}
 
 export type PostState = 'open' | 'full' | 'expired'
 
@@ -97,10 +104,12 @@ const personColumns = {
   personName: memberProfile.name,
   breedId: memberProfile.breedId,
   gender: memberProfile.gender,
+  personLevel: memberProfile.level,
 }
 const toPerson = (row: {
   personId: string
   personName: string
+  personLevel: number | null
   breedId: number | null
   gender: string | null
 }): BoardPerson => ({
@@ -108,10 +117,11 @@ const toPerson = (row: {
   name: row.personName,
   breed: breedById(row.breedId)?.name ?? null,
   head: headOf(row.breedId, row.gender),
+  level: row.personLevel,
 })
 
 /** Uno de los dos bloqueó al otro. */
-const mutedWith = (viewerId: string, other: PgColumn): SQL<boolean> =>
+export const mutedWith = (viewerId: string, other: PgColumn): SQL<boolean> =>
   sql<boolean>`exists (select 1 from ${memberMute} where (${memberMute.memberId} = ${viewerId} and ${memberMute.mutedId} = ${other}) or (${memberMute.memberId} = ${other} and ${memberMute.mutedId} = ${viewerId}))`
 
 /** Un mensaje que quien mira puede ver. */
@@ -475,4 +485,16 @@ export async function serverOf(db: Drizzle, memberId: string): Promise<string | 
     .from(memberProfile)
     .where(and(eq(memberProfile.memberId, memberId), eq(memberProfile.isDefault, true)))
   return row?.server ?? null
+}
+
+/** El nivel de cada personaje de un miembro que ya lo dijo, por su id. */
+export async function characterLevels(
+  db: Drizzle,
+  memberId: string,
+): Promise<Record<string, number>> {
+  const rows = await db
+    .select({ id: memberProfile.id, level: memberProfile.level })
+    .from(memberProfile)
+    .where(and(eq(memberProfile.memberId, memberId), isNotNull(memberProfile.level)))
+  return Object.fromEntries(rows.map((row) => [row.id, row.level!]))
 }

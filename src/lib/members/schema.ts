@@ -130,6 +130,9 @@ export const memberProfile = pgTable(
     breedId: integer('breed_id'),
     gender: text('gender'),
     server: text('server'),
+    // De 1 a 200. Lo pide el tablero de anuncios la primera vez que se publica o se responde con el
+    // personaje (src/lib/board/write.ts); hasta entonces, nulo.
+    level: integer('level'),
     createdAt: moment('created_at').notNull().defaultNow(),
   },
   (table) => [

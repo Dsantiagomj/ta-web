@@ -21,7 +21,10 @@ export function boardFixtures(payload: () => Payload) {
   const db = () => payload().db.drizzle
 
   return {
-    async person(name: string, options: { premium?: boolean; server?: string | null } = {}) {
+    async person(
+      name: string,
+      options: { premium?: boolean; server?: string | null; breedId?: number | null } = {},
+    ) {
       const id = `tablero-${randomUUID()}`
       const email = `${id}@torrentearcano.test`
       await db()
@@ -38,7 +41,7 @@ export function boardFixtures(payload: () => Payload) {
         .values({
           memberId: id,
           name,
-          breedId: 1,
+          breedId: options.breedId === undefined ? 1 : options.breedId,
           gender: 'f',
           server: options.server === undefined ? 'Tal Kasha' : options.server,
           isDefault: true,
