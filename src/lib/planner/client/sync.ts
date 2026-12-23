@@ -2,6 +2,13 @@
 // (src/lib/progress-sync/sync.ts) porque cada personaje tiene su propia clave en el navegador:
 // cambiar de personaje no la vacía, y se envía siempre a nombre del suyo. Usa la misma
 // /api/progress, con el tipo `planner`.
+import {
+  readKey,
+  readText,
+  writeKey,
+  type StorageLike,
+  type StoredKey,
+} from '@/lib/browser-storage/storage'
 import { readCharacters } from '@/lib/checklists/progress/character'
 import { chunkEntries } from '@/lib/progress-sync/entries'
 import {
@@ -22,10 +29,14 @@ import {
 } from './saved'
 import { plannerKey } from './state'
 
-export interface PlannerStorage {
-  getItem(key: string): string | null
-  setItem(key: string, value: string): void
-}
+export type PlannerStorage = Pick<StorageLike, 'getItem' | 'setItem'>
+
+/** Lo de un personaje, en su clave. */
+const savedKey = (id: string): StoredKey<PlannerSaved> => ({
+  name: plannerKey(id),
+  parse: parseSaved,
+  text: savedText,
+})
 
 export type PlannerSent =
   /** El servidor lo tiene todo. */
@@ -39,45 +50,26 @@ export type PlannerSent =
   | { status: 'kept' }
 
 /** Si el navegador guarda algo de ese personaje. */
-function hasSaved(storage: PlannerStorage, id: string): boolean {
-  try {
-    return storage.getItem(plannerKey(id)) !== null
-  } catch {
-    return false
-  }
-}
+const hasSaved = (storage: PlannerStorage, id: string): boolean =>
+  readText(storage, plannerKey(id)) != null
 
 /** Si el navegador apunta ese personaje entre los de la cuenta; cerrar sesión los borra. */
 const isListed = (storage: PlannerStorage, id: string): boolean =>
   readCharacters(storage)?.list.some((character) => character.id === id) ?? false
 
-export function readSaved(storage: PlannerStorage, id: string): PlannerSaved {
-  try {
-    return parseSaved(storage.getItem(plannerKey(id)))
-  } catch {
-    // Sin almacenamiento, como si no hubiera nada.
-    return parseSaved(null)
-  }
-}
+/** Lo guardado de ese personaje; sin almacenamiento, como si no hubiera nada. */
+export const readSaved = (storage: PlannerStorage, id: string): PlannerSaved =>
+  readKey(storage, savedKey(id))
 
 /** Si consta que el servidor tiene todo lo de ese personaje. Sin poder leerlo, no consta. */
 export function isAllSent(storage: PlannerStorage, id: string): boolean {
-  try {
-    return parseSaved(storage.getItem(plannerKey(id))).unsent.length === 0
-  } catch {
-    return false
-  }
+  const text = readText(storage, plannerKey(id))
+  return text !== undefined && parseSaved(text).unsent.length === 0
 }
 
 /** Guarda lo del personaje; `false` si el navegador no deja. */
-export function writeSaved(storage: PlannerStorage, id: string, saved: PlannerSaved): boolean {
-  try {
-    storage.setItem(plannerKey(id), savedText(saved))
-    return true
-  } catch {
-    return false
-  }
-}
+export const writeSaved = (storage: PlannerStorage, id: string, saved: PlannerSaved): boolean =>
+  writeKey(storage, savedKey(id), saved) === 'ok'
 
 /** Envía lo que falta de ese personaje. Lo que el servidor confirma deja de estar pendiente. */
 export async function pushPlanner(

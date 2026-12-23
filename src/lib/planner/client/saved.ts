@@ -2,6 +2,8 @@
 // las listas de siempre más la hora del último cambio de cada cosa (`at`) y lo que el servidor aún
 // no tiene (`unsent`). Lo que está en `at` y no en las listas es algo que se quitó: con su hora, una
 // copia más antigua no lo vuelve a marcar. Sin DOM ni red (los pone sync.ts).
+import { jsonText } from '@/lib/browser-storage/storage'
+
 import {
   isPlannerKey,
   PLANNER_KIND,
@@ -66,12 +68,8 @@ const isTime = (value: unknown): value is number =>
  */
 export function parseSaved(text: string | null): PlannerSaved {
   const state = parseState(text)
-  let raw: { at?: unknown; unsent?: unknown } = {}
-  try {
-    raw = (JSON.parse(text ?? 'null') ?? {}) as typeof raw
-  } catch {
-    // Ilegible: `state` ya es el vacío.
-  }
+  // Ilegible: `state` ya es el vacío.
+  const raw = jsonText((value) => (value ?? {}) as { at?: unknown; unsent?: unknown })(text)
   const at: Record<string, number> = {}
   if (typeof raw.at === 'object' && raw.at !== null) {
     for (const [key, time] of Object.entries(raw.at)) {
