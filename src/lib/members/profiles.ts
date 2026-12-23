@@ -4,6 +4,8 @@
 // importan manejadores de ruta y rutas dinámicas.
 import { and, asc, count, desc, eq, isNull, sql } from '@payloadcms/db-postgres/drizzle'
 
+import { hasVisibleText } from '@/lib/text/visible'
+
 import { DEFAULT_PROFILE_NAME } from './auth'
 import type { Gender } from './breeds'
 import { PREMIUM_PROFILE_LIMIT } from './client/character'
@@ -140,9 +142,7 @@ export function parseProfileName(value: unknown): string | null {
   if (/[\p{Cc}\p{Zl}\p{Zp}]/u.test(name)) return null
   // Los controles bidireccionales reordenan el texto que los rodea (U+202A–202E, U+2066–2069).
   if (/[\u202a-\u202e\u2066-\u2069]/u.test(name)) return null
-  // Debe quedar algo visible: sin caracteres de formato (ancho cero, uniones…) ni espacios.
-  if (name.replace(/[\p{Cf}\s]/gu, '') === '') return null
-  return name
+  return hasVisibleText(name) ? name : null
 }
 
 /** Lo que se puede cambiar de un personaje; `null` quita la clase, el sexo o el servidor. */

@@ -1,6 +1,8 @@
 // Las reglas de los comentarios de las guías de misión (D-16, S20). Sin base ni red: las usan
 // el servidor (http.ts, store.ts) y la isla del navegador (el contador de caracteres).
 
+import { hasVisibleText } from '@/lib/text/visible'
+
 /** S20.5: «1000 caracteres, solo texto». Se cuentan caracteres (puntos de código), no bytes. */
 export const COMMENT_MAX_CHARS = 1000
 /** S20.4: el autor edita su comentario durante 15 minutos. */
@@ -49,9 +51,6 @@ const BIDI = [
   .join('')
 const UNSAFE = new RegExp(`[${CONTROLS}${BIDI}]`, 'g')
 
-/** Algo que se ve: ni espacios ni caracteres de formato (ancho cero, uniones). */
-const VISIBLE = /[^\p{Cf}\s]/u
-
 /**
  * Un texto que escribe un miembro listo para guardar, o `null` si no vale: los saltos de línea
  * pasan a `\n`, sin controles, sin más de una línea en blanco seguida y sin espacios en los
@@ -65,7 +64,7 @@ export function parsePlainText(value: unknown, max: number): string | null {
     .replace(UNSAFE, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
-  return !VISIBLE.test(text) || [...text].length > max ? null : text
+  return !hasVisibleText(text) || [...text].length > max ? null : text
 }
 
 /** El texto de un comentario: entre 1 y 1000 caracteres (S20.5). */

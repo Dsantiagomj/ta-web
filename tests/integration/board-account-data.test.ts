@@ -10,6 +10,7 @@ import {
   memberPostMessage,
   memberPostPerson,
   memberPostReport,
+  memberProfile,
 } from '@/lib/members/schema'
 
 import { boardFixtures, type Person } from './fixtures/board'
@@ -212,5 +213,17 @@ describe('las tablas del tablero', () => {
     await report(message.id)
     await expect(report(null)).rejects.toThrow()
     await expect(report(message.id)).rejects.toThrow()
+  })
+
+  it('un bloqueo sigue aunque desaparezca el personaje por el que se bloqueó', async () => {
+    const lin = await board.person('Lin')
+    const kiwi = await board.person('Kiwi')
+    await db()
+      .insert(memberMute)
+      .values({ memberId: lin.id, mutedId: kiwi.id, profileId: kiwi.profile })
+    await db().delete(memberProfile).where(eq(memberProfile.id, kiwi.profile))
+    expect((await exportAccountData(db(), lin.id, NOW))?.board.blocked).toEqual([
+      { name: null, createdAt: expect.any(String) },
+    ])
   })
 })
