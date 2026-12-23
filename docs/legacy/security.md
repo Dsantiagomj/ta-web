@@ -89,7 +89,7 @@ How we track advisories in our dependencies, and which ones we accept for now.
 | `dompurify` (via `monaco-editor` in the admin) | 3.4.15 | 3.5.1 | Override (3.4.17 until 2026-12-14, when 3.5.0 closed two new advisories, one high) |
 | `happy-dom` (via `@lexical/headless`) | 20.14.6 | 21.0.4 | Override, and a direct dev dependency at the same version: the import (`scripts/import/`) parses untrusted Squarespace HTML with it, with scripts and resource loading off |
 | `esbuild` (via `drizzle-kit` > `@esbuild-kit/core-utils`) | 0.18.20 | 0.25.12 | Override scoped to `@esbuild-kit/core-utils`. drizzle-kit 0.31.7 declares the old loader but its bundles never load it |
-| `minimatch` 10.x (via `typescript-eslint` and `@sentry/bundler-plugins` > `glob`) | 10.2.6 | 11.0.13 | Override scoped to `minimatch@10` (11.0.1 until 2026-12-14, when 11.0.7 and 11.0.8 closed a high and a moderate advisory) |
+| `minimatch` 10.x (via `typescript-eslint`) | 10.2.6 | 11.0.13 | Override scoped to `minimatch@10` (11.0.1 until 2026-12-14, when 11.0.7 and 11.0.8 closed a high and a moderate advisory) |
 | `vite` (via `@sentry/nextjs` > `@sentry/cloudflare`, and `vitest`) | 8.3.5 | 8.3.8 | Override. Closes the critical [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7) (network-exposed dev server, below 8.3.7), found on 2026-12-17. The site never runs Vite's dev server; the override keeps the audit job green. Drop it when `@sentry/nextjs` and `vitest` resolve 8.3.7 or later on their own |
 | Node | `>=24.0.0` | `>=24.22.1` | `engines.node`; 24.22.1 is a security release |
 
@@ -101,10 +101,11 @@ After the change, `pnpm audit` reports 2 advisories (1 moderate, 1 low) and `pnp
 
 ### Dependabot alerts closed on 2026-12-22
 
-`@lhci/cli` went up a version to bring the fixed `basic-ftp`; the fixed `semver` was already inside the declared ranges. Neither needed an override.
+`@sentry/nextjs` and `@lhci/cli` went up a version to bring the fixed `glob` and `basic-ftp`; the fixed `semver` was already inside the declared ranges. None needed an override.
 
 | Package | Before | After | How |
 |---|---|---|---|
+| `glob` 13.x (via `@sentry/nextjs` > `@sentry/bundler-plugins`, build time) | 13.0.7 | 14.0.9 | `@sentry/nextjs` 11.8.0 to 11.11.0, the first release whose plugins declare glob 14; later ones add more server memory (11.22.0: 4 MB of heap at boot, 11.11.0: 1.5 MB). Closes [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c), and with it GHSA-3g3m-2fjr-6pw4 and GHSA-c6wh-w8c3-cv3g, accepted until then |
 | `basic-ftp` (via `@lhci/cli` > `proxy-agent` > `get-uri`, dev only) | 5.3.1 | 6.2.6 | `@lhci/cli` 0.16.0 to 0.16.1, which moves to proxy-agent 8. Closes [GHSA-5pm8-86m8-9m6r](https://github.com/advisories/GHSA-5pm8-86m8-9m6r), and GHSA-c475-qrg2-pj4r, accepted until then |
 | `semver` (via Babel, ESLint, `typescript-eslint` and `sharp`) | 6.3.1, 7.8.5 | 6.3.2, 7.8.6 | Lockfile only, inside the declared ranges. Closes [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6) |
 
@@ -113,7 +114,6 @@ After the change, `pnpm audit` reports 2 advisories (1 moderate, 1 low) and `pnp
 | Advisory | Severity | Where | Why we accept it |
 |---|---|---|---|
 | [GHSA-gcqx-w48m-w2h4](https://github.com/advisories/GHSA-gcqx-w48m-w2h4), `deepmerge` prototype poisoning | low | `payload` > `deepmerge` 4.3.1, production | No patched version exists. Payload merges its own config with it, not visitor input. Drop it from this list when Payload or deepmerge ships a fix |
-| [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4), `glob` AbortSignal cancellation bypass | moderate | `@sentry/nextjs` > `@sentry/bundler-plugins` > `glob` 13.0.7, production dependency used at build time (two more moderate `ignore`-pattern advisories since, GHSA-c6wh-w8c3-cv3g among them, fixed only in 14.0.6) | The fix is glob 14.0.2, a major version the Sentry plugins do not declare (`^13.0.6`, still in `@sentry/nextjs` 11.10.0). The plugins glob our own `.next` output to find source maps, with no attacker-controlled patterns or signals, and the upload is off until `SENTRY_AUTH_TOKEN` exists. Drop it when the Sentry plugins move to glob 14 |
 | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), `minimatch` globparts DoS | moderate | `minimatch` 3.1.5 via ESLint and its plugins, dev only | The only fix is 11.x, and 11.x no longer exports a callable function. `eslint-plugin-react`, `eslint-plugin-jsx-a11y` and `eslint-plugin-import` call `require('minimatch')(…)`, so a global override breaks those rules at runtime (`m is not a function`). It only runs on our own lint globs. Revisit when ESLint 10 and the plugins move off minimatch 3 |
 
 ### GitHub Actions
