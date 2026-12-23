@@ -375,6 +375,80 @@ describe('POST /api/cuenta/codigo', () => {
     expect((await exportRequest(m.headers, old)).status).toBe(200)
   })
 
+  it('si la base no guarda el código, no sale ningún correo y el anterior sigue valiendo', async () => {
+    const m = await seedMember('code-save-fails')
+    const old = await askCode(m, 'export')
+    await db().execute(
+      sql.raw(`create or replace function falla_codigo() returns trigger language plpgsql as
+        $$ begin raise exception 'fallo de prueba'; end $$`),
+    )
+    await db().execute(
+      sql.raw(`create or replace trigger falla_codigo before insert on member_verification
+        for each row execute function falla_codigo()`),
+    )
+    try {
+      expect((await codeRequest(m.headers, { action: 'export' })).status).toBe(500)
+    } finally {
+      await db().execute(sql.raw('drop function falla_codigo() cascade'))
+    }
+    expect(mail.to(m.email, 'export-code')).toHaveLength(1)
+    expect((await exportRequest(m.headers, old)).status).toBe(200)
+  })
+
+  it('mientras sale el correo vale el código anterior, y al salir solo el nuevo', async () => {
+    const m = await seedMember('code-while-sending')
+    const old = await askCode(m, 'export')
+    let during: number | undefined
+    let code = ''
+    setMemberEmailTransport(async (message) => {
+      if ('code' in message) code = message.code
+      during = (await codeLeftovers(m.id)).rows
+    })
+    const response = await codeRequest(m.headers, { action: 'export' })
+    const { challenge } = (await response.json()) as { challenge: string }
+    expect(during).toBe(2)
+    expect((await codeLeftovers(m.id)).rows).toBe(1)
+    expect((await exportRequest(m.headers, old)).status).toBe(403)
+    expect((await exportRequest(m.headers, { code, challenge })).status).toBe(200)
+  })
+
+  it('si no se puede quitar el anterior, el código que llegó vale', async () => {
+    const m = await seedMember('code-retire-fails')
+    await askCode(m, 'export')
+    await db().execute(
+      sql.raw(`create or replace function falla_retirar() returns trigger language plpgsql as
+        $$ begin raise exception 'fallo de prueba'; end $$`),
+    )
+    await db().execute(
+      sql.raw(`create or replace trigger falla_retirar before delete on member_verification
+        for each row execute function falla_retirar()`),
+    )
+    let fresh: Code
+    try {
+      fresh = await askCode(m, 'export')
+    } finally {
+      await db().execute(sql.raw('drop function falla_retirar() cascade'))
+    }
+    expect((await exportRequest(m.headers, fresh)).status).toBe(200)
+  })
+
+  it('dos peticiones a la vez: si a la segunda no le sale el correo, vale el de la primera', async () => {
+    const m = await seedMember('code-two-at-once')
+    let first = ''
+    let second: Response | undefined
+    setMemberEmailTransport(async (message) => {
+      if (!('code' in message)) return
+      if (first) throw new Error('correo caído')
+      first = message.code
+      second = await codeRequest(m.headers, { action: 'export' })
+    })
+    const response = await codeRequest(m.headers, { action: 'export' })
+    const { challenge } = (await response.json()) as { challenge: string }
+    expect(second?.status).toBe(500)
+    expect((await codeLeftovers(m.id)).rows).toBe(1)
+    expect((await exportRequest(m.headers, { code: first, challenge })).status).toBe(200)
+  })
+
   it('si la cuenta se borra mientras sale el correo no guarda el código y contesta 401', async () => {
     const m = await seedMember('code-deleted-midway')
     setMemberEmailTransport(async () => {

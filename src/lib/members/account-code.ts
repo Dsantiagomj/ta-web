@@ -7,13 +7,15 @@
 // nuevas: una fila por miembro y acción (`account-code:<acción>:<id>`), con `expires_at`, y el
 // valor es un JSON con `userId` (así `deleteAccountData` la borra con la cuenta) y los HMAC del
 // código y del testigo con el secreto de Better Auth; nunca el código en claro. Pedir otro
-// código sustituye al anterior, cuando el correo del nuevo ya salió. Usarlo lo borra en la misma
+// código sustituye al anterior: el nuevo se guarda antes de mandar su correo, y el anterior deja de
+// valer cuando ese correo ya salió. Si no sale, se quita el nuevo. Usarlo lo borra en la misma
 // sentencia que lo comprueba, así que dos peticiones a la vez no lo gastan dos veces.
 import { createHmac, randomBytes, randomInt, randomUUID } from 'node:crypto'
 
-import { and, eq, gt, sql } from '@payloadcms/db-postgres/drizzle'
+import { and, eq, gt, inArray, sql } from '@payloadcms/db-postgres/drizzle'
 
-import { member, memberVerification } from './schema'
+import { holdMember } from './locks'
+import { memberVerification } from './schema'
 import type { Drizzle } from './viewer'
 
 export type AccountCodeAction = 'export' | 'delete'
@@ -71,37 +73,66 @@ export function newAccountCode(): AccountCode {
   }
 }
 
+/** Un código guardado: su fila y las de los que había antes que él. */
+export type SavedAccountCode = { id: string; previous: string[] }
+
 /**
- * Guarda el código de este miembro y acción, y borra el que hubiera: desde aquí vale el nuevo y
- * deja de valer el anterior, en la misma transacción. Se llama cuando el correo ya salió. Si la
- * cuenta se borró mientras tanto no guarda nada y devuelve `false`: la fila quedaría sin dueño.
+ * Guarda el código de este miembro y acción, antes de mandar su correo: así nunca llega un código
+ * que no vale. Los anteriores siguen valiendo hasta `retirePreviousCodes`, y si el correo no sale
+ * se quita este con `dropAccountCode`. Sin la cuenta no guarda nada y devuelve `null`: la fila
+ * quedaría sin dueño.
  */
 export async function saveAccountCode(
   db: Drizzle,
   target: AccountCodeTarget,
   { code, challenge }: AccountCode,
   now: number,
-): Promise<boolean> {
+): Promise<SavedAccountCode | null> {
   const identifier = accountCodeIdentifier(target.action, target.memberId)
   return db.transaction(async (tx) => {
-    const [owner] = await tx
-      .select({ id: member.id })
-      .from(member)
-      .where(eq(member.id, target.memberId))
-      .for('key share')
-    if (!owner) return false
-    // Dos peticiones a la vez no dejan dos códigos vivos: la segunda espera a la primera.
+    if (!(await holdMember(tx, target.memberId))) return null
+    // Dos peticiones a la vez se guardan una detrás de otra: la segunda ve a la primera entre las
+    // anteriores, y así solo queda vivo el último código.
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${identifier}))`)
-    await tx.delete(memberVerification).where(eq(memberVerification.identifier, identifier))
+    const previous = await tx
+      .select({ id: memberVerification.id })
+      .from(memberVerification)
+      .where(eq(memberVerification.identifier, identifier))
+    const id = randomUUID()
     await tx.insert(memberVerification).values({
-      id: randomUUID(),
+      id,
       identifier,
       value: storedValue(target, code, challenge),
       expiresAt: new Date(now + ACCOUNT_CODE_TTL_MS),
       createdAt: new Date(now),
       updatedAt: new Date(now),
     })
-    return true
+    return { id, previous: previous.map((row) => row.id) }
+  })
+}
+
+/** Quita un código guardado cuyo correo no salió. */
+export async function dropAccountCode(db: Drizzle, { id }: SavedAccountCode): Promise<void> {
+  await db.delete(memberVerification).where(eq(memberVerification.id, id))
+}
+
+/**
+ * El correo del código ya salió: los que había antes dejan de valer. Si la cuenta se borró mientras
+ * tanto quita también el nuevo y devuelve `false`.
+ */
+export async function retirePreviousCodes(
+  db: Drizzle,
+  target: AccountCodeTarget,
+  { id, previous }: SavedAccountCode,
+): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    // Primero el miembro, como el borrado de la cuenta (locks.ts).
+    const owner = await holdMember(tx, target.memberId)
+    const gone = owner ? previous : [...previous, id]
+    if (gone.length > 0) {
+      await tx.delete(memberVerification).where(inArray(memberVerification.id, gone))
+    }
+    return owner
   })
 }
 

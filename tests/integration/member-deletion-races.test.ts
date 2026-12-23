@@ -5,7 +5,12 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { blockMember, unblockMember } from '@/lib/comments/store'
-import { accountCodeIdentifier, newAccountCode, saveAccountCode } from '@/lib/members/account-code'
+import {
+  accountCodeIdentifier,
+  newAccountCode,
+  retirePreviousCodes,
+  saveAccountCode,
+} from '@/lib/members/account-code'
 import { deleteAccountData } from '@/lib/members/account-data'
 import { MemberGoneError } from '@/lib/members/gone'
 import { joinGroup } from '@/lib/members/groups'
@@ -137,9 +142,11 @@ describe('eliminar la cuenta mientras otra petición escribe', () => {
     const mine = eq(memberVerification.identifier, identifier)
     let both!: Promise<[boolean, boolean]>
     await db().transaction(async (tx) => {
-      // Retiene el código viejo: quien pide otro ya bloqueó al miembro, y el borrado lo espera.
+      // Retiene el código viejo: quien lo cambia por otro ya bloqueó al miembro, y el borrado lo
+      // espera.
       await tx.select().from(memberVerification).where(mine).for('update')
-      const saved = saveAccountCode(db(), target, newAccountCode(), now)
+      const fresh = await saveAccountCode(db(), target, newAccountCode(), now)
+      const saved = retirePreviousCodes(db(), target, fresh!)
       await untilSomeoneWaits(tx)
       both = Promise.all([saved, remove(me)])
       both.catch(() => {})

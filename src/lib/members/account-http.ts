@@ -14,12 +14,14 @@ import { createHmac } from 'node:crypto'
 import { sql } from '@payloadcms/db-postgres/drizzle'
 import { commentRateKeys } from '@/lib/comments/rules'
 import { readTextLimited } from '@/lib/http/body'
-import { captureMessage } from '@sentry/nextjs'
+import { captureException, captureMessage } from '@sentry/nextjs'
 
 import {
   consumeAccountCode,
+  dropAccountCode,
   isAccountCodeAction,
   newAccountCode,
+  retirePreviousCodes,
   saveAccountCode,
   type AccountCodeAction,
   type AccountCodeTarget,
@@ -233,10 +235,23 @@ export async function handleCodePost(request: Request, deps: AccountDeps = {}): 
     if (!isAccountCodeAction(body.action)) return reply(400, { error: 'invalid_body' })
     const target = codeTarget(who, body.action, env)
     const fresh = newAccountCode()
-    // Primero el correo: si no sale, el código que el miembro ya tenía sigue valiendo. El nuevo
-    // no vale hasta guardarse, y nadie puede probarlo antes: su testigo va en esta respuesta.
-    await sendMemberEmail({ to: who.email, kind: `${body.action}-code`, code: fresh.code })
-    if (!(await saveAccountCode(db, target, fresh, now))) return reply(401)
+    // Primero se guarda, para que nunca llegue un código que no vale. El que el miembro ya tenía
+    // sigue valiendo hasta que el correo del nuevo sale. Nadie puede probar antes el nuevo: su
+    // testigo va en esta respuesta.
+    const saved = await saveAccountCode(db, target, fresh, now)
+    if (!saved) return reply(401)
+    try {
+      await sendMemberEmail({ to: who.email, kind: `${body.action}-code`, code: fresh.code })
+    } catch (error) {
+      await dropAccountCode(db, saved).catch(captureException)
+      throw error
+    }
+    try {
+      if (!(await retirePreviousCodes(db, target, saved))) return reply(401)
+    } catch (error) {
+      // El código nuevo ya vale y ya llegó; el anterior caduca solo.
+      captureException(error)
+    }
     return reply(200, { challenge: fresh.challenge })
   } catch (error) {
     return replyToFailure(error, reply)
