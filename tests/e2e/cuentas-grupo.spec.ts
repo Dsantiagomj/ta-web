@@ -85,6 +85,7 @@ test('Lin crea el grupo, Kiwi entra gratis con el enlace y cada uno ve el avance
   await expect(stackOf(owner.page, 1)).toHaveCount(0)
   const gone = await guest.page.goto(invite)
   expect(gone?.status()).toBe(404)
+  await expect(guest.page.locator('main').getByRole('searchbox')).toBeVisible()
 
   await owner.context.close()
   await guest.context.close()

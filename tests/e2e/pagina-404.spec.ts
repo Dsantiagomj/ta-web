@@ -54,6 +54,31 @@ test('sin JavaScript se busca desde ella y se entra en los índices', async ({
   await context.close()
 })
 
+// Estas llegan vacías y las pinta el navegador: Next no sabe pintar en el servidor el
+// not-found.tsx de una página que lanza notFound() (AGENTS.md, Loading and error boundaries).
+for (const path of ['/compacto/no-hay-nada', '/vista-previa/no-hay-nada']) {
+  test(`la 404 que lanza una página es la misma: ${path}`, async ({ page }) => {
+    const main = page.locator('main')
+    const links = () =>
+      main.getByRole('link').evaluateAll((all) => all.map((el) => el.getAttribute('href')))
+    await page.goto(PATH)
+    const text = await main.innerText()
+    const hrefs = await links()
+
+    const response = await page.goto(path)
+    expect(response?.status()).toBe(404)
+    await expect(main.getByRole('searchbox')).toBeVisible()
+    expect(await main.innerText()).toBe(text)
+    expect(await links()).toEqual(hrefs)
+    await expect(page.getByRole('banner')).toBeVisible()
+    await expect(page.getByRole('contentinfo')).toBeVisible()
+
+    await main.getByRole('searchbox').fill('seis pies')
+    await main.getByRole('button', { name: 'Buscar', exact: true }).click()
+    await expect(page).toHaveURL(/\/buscar\?q=seis(\+|%20)pies$/)
+  })
+}
+
 test('«Buscar» es el botón principal y no trae más JavaScript que una guía', async ({
   page,
   request,

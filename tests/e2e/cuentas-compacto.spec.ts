@@ -234,6 +234,7 @@ test('con cuenta gratis: la guía completa no trae «Encima del juego»', async 
 test('una dirección que no es una guía de misión es 404', async ({ page }) => {
   const response = await page.goto(`${ORIGIN}/compacto/${seedGuide.achievement.slug}`)
   expect(response!.status()).toBe(404)
+  await expect(page.locator('main').getByRole('searchbox')).toBeVisible()
 })
 
 test('el Ko-fi flotante no sale: tapaba los controles de la derecha (UX-10)', async ({ page }) => {
