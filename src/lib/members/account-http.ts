@@ -26,6 +26,7 @@ import {
 } from './account-code'
 import { deleteAccountData, exportAccountData, memberExists } from './account-data'
 import { MEMBER_SESSION_COOKIE, PER_EMAIL_LIMITS, memberAuthOptions, getMemberAuth } from './auth'
+import { deviceHmac } from './devices'
 import { sendMemberEmail } from './email'
 import { membersEnabled } from './flags'
 import { memberRateLimit } from './schema'
@@ -331,9 +332,11 @@ export async function handleDeletePost(
     const refused = await checkCode(db, who, 'delete', body, env, now)
     if (refused) return refused
 
+    const { secret } = memberAuthOptions(env)
     await deleteAccountData(db, {
       memberId: who.memberId,
       email: who.email,
+      emailHash: secret && deviceHmac(secret, 'email', who.email.trim().toLowerCase()),
       rateKeys: rateKeysOf(who.memberId, who.email, env),
     })
     // Sin id, sin correo ni nombre: solo que ocurrió (SEC-4).

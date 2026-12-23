@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { randomBytes, randomUUID } from 'node:crypto'
 
 import { eq, inArray, sql } from '@payloadcms/db-postgres/drizzle'
 import type { Payload } from 'payload'
@@ -38,9 +38,11 @@ import {
   recordEmails,
   registerVerified,
   signIn,
+  signUp,
   type HarnessAuth,
 } from './fixtures/member-auth-harness'
 import { saveAvatar } from '@/lib/members/avatar'
+import { deviceHmac } from '@/lib/members/devices'
 import { setMemberEmailTransport } from '@/lib/members/email'
 import { ensureDefaultProfile } from '@/lib/members/profiles'
 
@@ -729,6 +731,36 @@ describe('POST /api/cuenta/borrar', () => {
     expect(await response.json()).toEqual({ error: 'email_mismatch' })
     expect(await rowsOf(m)).toEqual(before)
     expect((await deleteRequest(m.headers, { email: m.email, ...code })).status).toBe(200)
+  })
+
+  it('borra también los registros apuntados con ese correo, y no los de otro', async () => {
+    const m = await seedMember('del-notes')
+    const other = await seedMember('del-notes-otro')
+    const noted = async (device: string) => {
+      const rows = await db()
+        .select({ key: memberRateLimit.key })
+        .from(memberRateLimit)
+        .where(sql`starts_with(${memberRateLimit.key}, ${`signup-device:${device}`})`)
+      return rows.length
+    }
+    const [mine, theirs] = [randomBytes(32), randomBytes(32)].map((id) => id.toString('base64url'))
+    for (const [email, id] of [
+      [m.email, mine!],
+      [other.email, theirs!],
+    ] as const) {
+      const response = await signUp(auth, email, GOOD_PASSWORD, {
+        ip: freshIp(),
+        headers: { cookie: `ta-device=${id}` },
+      })
+      expect(response.status).toBe(200)
+      expect(await noted(deviceHmac(SECRET, 'device', id))).toBe(1)
+    }
+
+    const code = await askCode(m, 'delete')
+    expect((await deleteRequest(m.headers, { email: m.email, ...code })).status).toBe(200)
+
+    expect(await noted(deviceHmac(SECRET, 'device', mine!))).toBe(0)
+    expect(await noted(deviceHmac(SECRET, 'device', theirs!))).toBe(1)
   })
 
   it('con contraseña: el código basta, borra todo y no deja volver a entrar', async () => {

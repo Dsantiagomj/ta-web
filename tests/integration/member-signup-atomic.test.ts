@@ -1,8 +1,10 @@
-import { randomUUID } from 'node:crypto'
+import { randomBytes, randomUUID } from 'node:crypto'
 
 import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { DEVICE_COOKIE } from '@/lib/members/devices'
 
 import {
   authFor,
@@ -110,6 +112,27 @@ describe('registro con correo, todo o nada', () => {
     const [message] = mail.to(email, 'verification')
     await follow(auth, message!.url)
     expect((await signIn(auth, email)).status).toBe(200)
+  })
+
+  it('si la base falla, lo que el navegador ya contaba de ese correo sigue contando', async () => {
+    const email = `falla-${freshEmail()}`
+    const device = {
+      headers: { cookie: `${DEVICE_COOKIE}=${randomBytes(32).toString('base64url')}` },
+    }
+    const inBeta = authFor(payload, { MEMBERS_ENABLED: '1', MEMBERS_BETA_EMAILS: freshEmail() })
+    expect((await signUp(inBeta, email, undefined, device)).status).toBe(200)
+    const restore = await failAccounts()
+    try {
+      await signUp(auth, email, undefined, device).catch(() => undefined)
+    } finally {
+      await restore()
+    }
+
+    const statuses = []
+    for (let i = 0; i < 3; i++) {
+      statuses.push((await signUp(auth, freshEmail(), undefined, device)).status)
+    }
+    expect(statuses).toEqual([200, 200, 403])
   })
 
   it('dos registros a la vez con el mismo correo nuevo: los dos reciben 200 y sale un correo', async () => {

@@ -501,7 +501,10 @@ function memberDatabaseHooks(
           if (!allowUserCreate(user, context, env, panel)) return false
           await devices.checkUserCreate(context)
         },
-        after: async (user: { id: string }, context: GenericEndpointContext | null) => {
+        after: async (
+          user: { id: string; email: string },
+          context: GenericEndpointContext | null,
+        ) => {
           signUpAtomic.afterUserCreate(user, context)
           await devices.afterUserCreate(user, context)
         },

@@ -292,6 +292,40 @@ describe('el límite de cuentas por dispositivo', () => {
     expect(await memberCount(email)).toBe(1)
   })
 
+  it('un registro sin cuenta deja de contar a los 30 días', async () => {
+    const id = freshDevice()
+    const device = withDevice(id)
+    const existing = freshEmail()
+    expect((await signUp(auth, existing)).status).toBe(200)
+    await signUp(auth, existing, undefined, device)
+    await payload.db.drizzle.execute(sql`
+      UPDATE member_rate_limit SET last_request = last_request - ${30 * 24 * 60 * 60 * 1000}::bigint
+      WHERE starts_with(key, ${`signup-device:${hashOf(id)}:`})`)
+
+    const statuses = []
+    for (let i = 0; i < 4; i++) {
+      statuses.push((await signUp(auth, freshEmail(), undefined, device)).status)
+    }
+    expect(statuses).toEqual([200, 200, 200, 403])
+  })
+
+  it('un correo que después crea su cuenta con Google sigue contando uno', async () => {
+    const id = freshDevice()
+    const device = withDevice(id)
+    const email = freshEmail()
+    const inBeta = authFor(payload, { MEMBERS_ENABLED: '1', MEMBERS_BETA_EMAILS: freshEmail() })
+    expect((await signUp(inBeta, email, undefined, device)).status).toBe(200)
+    const user = { id: `g-${email}`, email, verified: true }
+    const response = await oauthCallback(auth, network, 'google', user, { device: id })
+    expect(redirectOf(response)?.pathname).toBe('/cuenta')
+
+    const statuses = []
+    for (let i = 0; i < 3; i++) {
+      statuses.push((await signUp(auth, freshEmail(), undefined, device)).status)
+    }
+    expect(statuses).toEqual([200, 200, 403])
+  })
+
   it('un registro que falla no cuenta', async () => {
     const id = freshDevice()
     for (let i = 0; i < 3; i++) {
