@@ -8,27 +8,33 @@ import { LockIcon, PencilIcon } from '../row-icons'
 import { CharacterForm, CharacterHead, type Character } from './CharacterForm'
 import { personajeStrings as s } from './personaje-strings'
 
-export type PersonajeProfile = Character
+/** Lo que la lista hace en la tarjeta que se guardó: cerrar el formulario y, ya en su sitio, avisar. */
+export type SavedCard = { close: () => void; announce: () => void }
 
 /**
  * La tarjeta de /cuenta/personaje (S4, S5): la cabeza, el nombre y el servidor, y un solo
  * «Editar personaje» que abre debajo el formulario completo. Sin personaje creado (ninguno, o
- * el provisional sin clase) el formulario sale abierto para crearlo.
+ * el provisional sin clase) el formulario sale abierto para crearlo. El personaje es de la lista
+ * (`onSaved`), que lo pone en el grupo de su servidor.
  */
 export function PersonajeCard({
-  initial,
+  character,
   locked = false,
+  grouped = false,
   editorId = 'mb-char-editor',
+  onSaved,
 }: {
-  initial: PersonajeProfile | null
+  character: Character | null
   /** Sin Premium y no es el personaje editable (S23): se ve, pero no se edita. */
   locked?: boolean
+  /** Va bajo el título de su servidor: no lo repite y el nombre baja un nivel. */
+  grouped?: boolean
   /** Único en la página: la lista pinta una tarjeta por personaje. */
   editorId?: string
+  onSaved: (next: Character, card: SavedCard) => void
 }) {
-  const created = initial !== null && hasCharacter([initial])
-  const [character, setCharacter] = useState(initial)
-  const [editing, setEditing] = useState(!created)
+  const isCreated = character !== null && hasCharacter([character])
+  const [editing, setEditing] = useState(!isCreated)
   const [notice, setNotice] = useState('')
   // Cada apertura monta un formulario nuevo con lo guardado: cancelar descarta el borrador.
   const [round, setRound] = useState(0)
@@ -36,7 +42,7 @@ export function PersonajeCard({
   const panelRef = useRef<HTMLDivElement>(null)
   // Solo se mueve el foco tras una acción del miembro, no al pintar la página.
   const moveFocus = useRef<'form' | 'edit' | null>(null)
-  const isCreated = character !== null && hasCharacter([character])
+  const Name = grouped ? 'h4' : 'h3'
 
   // Sincroniza el foco con el DOM al abrir o cerrar el formulario.
   useEffect(() => {
@@ -58,9 +64,7 @@ export function PersonajeCard({
   }
 
   function saved(next: Character) {
-    setCharacter(next)
-    setNotice(s.saved)
-    close()
+    onSaved(next, { close, announce: () => setNotice(s.saved) })
   }
 
   return (
@@ -70,10 +74,10 @@ export function PersonajeCard({
           <CharacterHead breedId={character.breedId} gender={character.gender} />
           <div className="mb-char__text">
             {/* Dos líneas como mucho (UX-04): el title lleva el nombre entero. */}
-            <h3 className="mb-char__name" title={character.name}>
+            <Name className="mb-char__name" title={character.name}>
               {character.name}
-            </h3>
-            {character.server && <p className="mb-char__server">{character.server}</p>}
+            </Name>
+            {!grouped && character.server && <p className="mb-char__server">{character.server}</p>}
           </div>
           {locked ? (
             <span className="mb-ro">
@@ -107,7 +111,7 @@ export function PersonajeCard({
         </div>
       ) : (
         <div className="mb-char__intro">
-          <h3 className="mb-char__name">{s.createTitle}</h3>
+          <Name className="mb-char__name">{s.createTitle}</Name>
           <p className="mb-lead">{s.createLead}</p>
         </div>
       )}

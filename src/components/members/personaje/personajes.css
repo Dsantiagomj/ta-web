@@ -1,4 +1,4 @@
-/* Personajes de /cuenta/personaje (S23, S24): la lista, el candado de los de solo lectura y el
+/* Personajes de /cuenta/personaje (S23, S24): la lista, los títulos de servidor, el candado de los de solo lectura y el
    botón de crear otro. Lo demás sale de members.css (.mb-*). */
 .mb-chars {
   display: grid;
@@ -8,8 +8,73 @@
   list-style: none;
 }
 
-.mb-chars__item--locked {
+/* El título de cada servidor, con personajes en más de uno. */
+.mb-chars__server {
+  margin: 0 0 0.75rem;
+  font: 700 1.0625rem / 1.3 var(--font-ui);
+}
+
+.mb-chars > li:not(:first-child) > .mb-chars__server {
+  margin-block-start: 1rem;
+}
+
+/* Solo la tarjeta: el título de su servidor también es de los demás. */
+.mb-chars__item--locked > .mb-char {
   opacity: 0.85;
+}
+
+/* Cambiar el servidor, crear en otro o cambiar de personaje activo reordena la lista dentro de
+   una transición de vista de tipo «personajes» (regroup.ts): cada tarjeta y cada título se
+   deslizan a su sitio, y lo de debajo baja o sube con ellos. */
+html:active-view-transition-type(personajes) .mb-chars .mb-char {
+  view-transition-name: var(--vt-char);
+}
+
+html:active-view-transition-type(personajes) .mb-chars__server {
+  view-transition-name: var(--vt-server);
+}
+
+html:active-view-transition-type(personajes) .mb-chars__rest {
+  view-transition-name: mb-chars-rest;
+}
+
+html:active-view-transition-type(personajes) .mb-imports {
+  view-transition-name: mb-imports;
+}
+
+html:active-view-transition-type(personajes) .site-hdr {
+  view-transition-name: site-hdr;
+}
+
+html:active-view-transition-type(personajes) .site-ft {
+  view-transition-name: site-ft;
+}
+
+/* El botón de Ko-fi flota: sin nombre, las tarjetas lo taparían mientras se mueven. */
+html:active-view-transition-type(personajes) .kofi-dock {
+  view-transition-name: kofi-dock;
+}
+
+html:active-view-transition-type(personajes)::view-transition-group(*) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-out);
+}
+
+/* Lo de ahora se ve entero desde el principio y lo de antes se va enseguida por debajo: del
+   formulario que se cierra no queda un fantasma mientras la tarjeta se desliza. Lo que solo
+   entra, sube. */
+html:active-view-transition-type(personajes)::view-transition-old(*) {
+  animation-duration: var(--duration-press);
+  mix-blend-mode: normal;
+}
+
+html:active-view-transition-type(personajes)::view-transition-new(*) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html:active-view-transition-type(personajes)::view-transition-new(*):only-child {
+  animation: mb-rise var(--duration-base) var(--ease-out) both;
 }
 
 .mb-chars__add {
