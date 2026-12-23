@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react'
 
 import { StaticImg } from '@/components/site/StaticImg'
+import { apiFetch } from '@/lib/site/api-fetch'
 
 import { grupoStrings as s } from './grupo-strings'
 
@@ -37,31 +38,22 @@ export function JoinForm({
     if (sending || !picked) return
     setSending(true)
     setError(null)
-    try {
-      const response = await fetch(`/api/grupos/invitacion/${encodeURIComponent(code)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ profile: picked }),
-      })
-      const body = (await response.json().catch(() => null)) as {
-        slug?: unknown
-        error?: unknown
-      } | null
-      if (response.ok && typeof body?.slug === 'string') {
-        // Una carga completa: la checklist lee el grupo nuevo y la cabecera se repinta.
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-        window.location.assign(`/${body.slug}`)
-        return
-      }
-      const errorCode = typeof body?.error === 'string' ? body.error : ''
-      if (response.status === 401 || REDRAW.has(errorCode)) {
-        window.location.reload()
-        return
-      }
-      setError(errorCode in s.errors ? (errorCode as ErrorKey) : 'other')
-    } catch {
-      setError('other')
+    const { ok, status, data } = await apiFetch<{ slug?: unknown }>(
+      `/api/grupos/invitacion/${encodeURIComponent(code)}`,
+      { method: 'POST', json: { profile: picked } },
+    )
+    if (ok && typeof data?.slug === 'string') {
+      // Una carga completa: la checklist lee el grupo nuevo y la cabecera se repinta.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign(`/${data.slug}`)
+      return
     }
+    const errorCode = typeof data?.error === 'string' ? data.error : ''
+    if (status === 401 || REDRAW.has(errorCode)) {
+      window.location.reload()
+      return
+    }
+    setError(errorCode in s.errors ? (errorCode as ErrorKey) : 'other')
     setSending(false)
   }
 

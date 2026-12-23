@@ -1,6 +1,7 @@
 // La imagen de la cuenta desde el navegador (S6): subirla y quitarla con /api/cuenta/avatar. El
 // tamaño y los tipos son los del servidor (avatar.ts los toma de aquí): el navegador avisa antes
 // para no mandar un archivo que se va a rechazar.
+import { apiFetch } from '@/lib/site/api-fetch'
 import { accountChanged } from '@/lib/site/me'
 
 /** Lo más que pesa una imagen subida, antes de reducirla. */
@@ -28,13 +29,9 @@ function failureOf(status: number): AvatarFailure {
   return 'generic'
 }
 
-async function send(init: RequestInit): Promise<AvatarFailure | null> {
-  try {
-    const response = await fetch('/api/cuenta/avatar', { ...init, cache: 'no-store' })
-    return response.ok ? null : failureOf(response.status)
-  } catch {
-    return 'generic'
-  }
+async function send(init: Parameters<typeof apiFetch>[1]): Promise<AvatarFailure | null> {
+  const { ok, status } = await apiFetch('/api/cuenta/avatar', init)
+  return ok ? null : failureOf(status)
 }
 
 /** Sube el archivo tal cual (el cuerpo es la imagen); `null` si quedó guardada. */

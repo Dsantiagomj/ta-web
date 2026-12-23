@@ -1,6 +1,8 @@
-// Cliente mínimo de /api/auth/* (Better Auth) con `fetch` a pelo: sin la librería de cliente,
+// Cliente mínimo de /api/auth/* (Better Auth): sin la librería de cliente,
 // que no cabe en el presupuesto de JavaScript de las pantallas. Nunca lanza: devuelve el
 // resultado o el error ya traducido a texto para la pantalla.
+import { apiFetch } from '@/lib/site/api-fetch'
+
 import { authStrings } from './auth-strings'
 
 export type AuthResult<T = unknown> =
@@ -31,26 +33,19 @@ export function messageFor(code: string | undefined, status: number): string {
   return status === 429 ? authStrings.rateLimited : authStrings.generic
 }
 
-async function call<T>(path: string, init: RequestInit): Promise<AuthResult<T>> {
-  let response: Response
-  try {
-    response = await fetch(`/api/auth${path}`, { ...init, credentials: 'same-origin' })
-  } catch {
-    return { ok: false, status: 0, code: undefined, message: authStrings.generic }
-  }
-  const body = (await response.json().catch(() => null)) as (T & { code?: unknown }) | null
-  if (response.ok) return { ok: true, data: body as T }
-  const code = typeof body?.code === 'string' ? body.code : undefined
-  return { ok: false, status: response.status, code, message: messageFor(code, response.status) }
+async function call<T>(
+  path: string,
+  init: { method: string; json?: unknown },
+): Promise<AuthResult<T>> {
+  const { ok, status, data } = await apiFetch<T & { code?: unknown }>(`/api/auth${path}`, init)
+  if (ok) return { ok, data: data as T }
+  const code = typeof data?.code === 'string' ? data.code : undefined
+  return { ok, status, code, message: messageFor(code, status) }
 }
 
 /** POST con cuerpo JSON a `/api/auth{path}`, p. ej. `authPost('/sign-in/email', { email })`. */
 export function authPost<T = unknown>(path: string, body: unknown): Promise<AuthResult<T>> {
-  return call<T>(path, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+  return call<T>(path, { method: 'POST', json: body })
 }
 
 /** GET a `/api/auth{path}`. */

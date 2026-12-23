@@ -6,6 +6,7 @@ import { flushSync } from 'react-dom'
 import { BREEDS, breedById, breedImage, type Gender } from '@/lib/members/breeds'
 import { announceAccountChange } from '@/lib/members/client/avatar-api'
 import { SERVERS } from '@/lib/members/servers'
+import { apiFetch } from '@/lib/site/api-fetch'
 
 import { StaticImg } from '@/components/site/StaticImg'
 
@@ -83,24 +84,20 @@ async function saveCharacter(
   existing: Character | null,
   draft: CharacterDraft,
 ): Promise<{ character: Character } | { failure: Failure }> {
-  try {
-    const response = await fetch(existing ? `/api/personajes/${existing.id}` : '/api/personajes', {
+  const { ok, status, data } = await apiFetch<{ profile: Character }>(
+    existing ? `/api/personajes/${existing.id}` : '/api/personajes',
+    {
       method: existing ? 'PATCH' : 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
+      json: {
         name: draft.name.trim(),
         server: draft.server,
         gender: draft.gender,
         breedId: draft.breedId,
-      }),
-      cache: 'no-store',
-    })
-    const body: unknown = await response.json().catch(() => null)
-    if (!response.ok) return { failure: failureOf(response.status, body) }
-    return { character: (body as { profile: Character }).profile }
-  } catch {
-    return { failure: 'generic' }
-  }
+      },
+    },
+  )
+  if (ok && data) return { character: data.profile }
+  return { failure: failureOf(status, data) }
 }
 
 /** La cabeza de la clase y el sexo en su aro; sin clase, un «?». */

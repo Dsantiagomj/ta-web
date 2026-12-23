@@ -43,6 +43,7 @@ describe('authPost y authGet', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/auth/sign-in/email', {
       method: 'POST',
       credentials: 'same-origin',
+      cache: 'no-store',
       headers: { 'content-type': 'application/json' },
       body: '{"email":"a@b.co"}',
     })
@@ -82,6 +83,7 @@ describe('authPost y authGet', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/auth/get-session', {
       method: 'GET',
       credentials: 'same-origin',
+      cache: 'no-store',
     })
   })
 })

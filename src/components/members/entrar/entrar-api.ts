@@ -1,8 +1,9 @@
-// Las llamadas de las pantallas de /entrar a /api/auth/* (Better Auth) con `fetch` a pelo.
+// Las llamadas de las pantallas de /entrar a /api/auth/* (Better Auth).
 // `authPost` de src/lib/members/client no deja poner cabeceras y las rutas con Turnstile
 // piden `x-captcha-response`; esto añade esa cabecera y los códigos que solo conocen estas
 // pantallas, y reutiliza su traducción de errores.
 import { messageFor, type AuthResult } from '@/lib/members/client/auth-api'
+import { apiFetch } from '@/lib/site/api-fetch'
 import { safeNextPath } from '@/lib/members/client/next-path'
 import { welcomeHref } from '@/lib/members/client/character'
 import { authStrings } from '@/lib/members/client/auth-strings'
@@ -24,28 +25,18 @@ export async function postAuth<T = unknown>(
   body: unknown,
   captcha?: string | null,
 ): Promise<AuthResult<T>> {
-  let response: Response
-  try {
-    response = await fetch(`/api/auth${path}`, {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: {
-        'content-type': 'application/json',
-        ...(captcha ? { 'x-captcha-response': captcha } : {}),
-      },
-      body: JSON.stringify(body),
-    })
-  } catch {
-    return { ok: false, status: 0, code: undefined, message: authStrings.generic }
-  }
-  const json = (await response.json().catch(() => null)) as (T & { code?: unknown }) | null
-  if (response.ok) return { ok: true, data: json as T }
-  const code = typeof json?.code === 'string' ? json.code : undefined
+  const { ok, status, data } = await apiFetch<T & { code?: unknown }>(`/api/auth${path}`, {
+    method: 'POST',
+    headers: captcha ? { 'x-captcha-response': captcha } : undefined,
+    json: body,
+  })
+  if (ok) return { ok, data: data as T }
+  const code = typeof data?.code === 'string' ? data.code : undefined
   return {
-    ok: false,
-    status: response.status,
+    ok,
+    status,
     code,
-    message: (code && SCREEN_CODES[code]) || messageFor(code, response.status),
+    message: (code && SCREEN_CODES[code]) || messageFor(code, status),
   }
 }
 
