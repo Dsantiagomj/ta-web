@@ -3,7 +3,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { readGuide } from '@/app/(frontend)/[slug]/data'
 import { metalogrosIndexView } from '@/lib/achievements/metalogros'
-import { readMetalogrosIndex, readSharedQuests } from '@/lib/achievements/queries'
+import { achievementPageView } from '@/lib/achievements/page'
+import {
+  readAchievementPage,
+  readMetalogrosIndex,
+  readSharedQuests,
+} from '@/lib/achievements/queries'
 import { dofusGuideView } from '@/lib/dofus-guides/page'
 import { readDofusGuide, readDofusList, readDofusQuestRows } from '@/lib/dofus-guides/queries'
 import { linkHref } from '@/lib/guides/rich-links'
@@ -485,6 +490,19 @@ describe('las misiones que un logro pide juntas (readSharedQuests)', () => {
   it('la guía las lleva todas; la de una misión suelta, ninguna de más', async () => {
     expect((await readGuide('prueba-dq-safari'))?.sharedQuests).toEqual([929104, 929105, 929106])
     expect(await readGuide('prueba-dq-pesca')).not.toHaveProperty('sharedQuests')
+  })
+
+  it('la página del logro pide todas en su fila; la de clase, cualquiera', async () => {
+    const card = async (slug: string) => {
+      const data = await readAchievementPage(payload, slug)
+      return achievementPageView({ ...data!, siteUrl: 'https://torrentearcano.com' }).quests[0]
+    }
+    expect(await card('prueba-dq-trofeo')).toMatchObject({
+      questIds: [929104, 929105, 929106],
+      allQuests: true,
+      href: '/prueba-dq-safari',
+    })
+    expect(await card('prueba-dq-clase')).not.toHaveProperty('allQuests')
   })
 
   it('el índice de metalogros pide todas las de la fila; en la de clase, cualquiera', async () => {

@@ -171,12 +171,15 @@ export async function buildPlannerData(payload: Payload): Promise<PlannerData> {
   // pide la guía se cuenta una vez, en la suya.
   const shared = await readSharedQuests(payload, [...quests.keys()])
   const slugByQuest = new Map(
-    [...guideOf].map(([questId, guide]) => [dofusIdOf.get(questId), guide.slug]),
+    [...guideOf].flatMap(([questId, guide]) => {
+      const dofusId = dofusIdOf.get(questId)
+      return dofusId === undefined ? [] : [[dofusId, guide.slug] as const]
+    }),
   )
   const slugOf = (dofusId: number) => {
     const set = shared.get(dofusId)
-    const covered = set?.oneGuide ? set.ids.find((id) => slugByQuest.has(id)) : undefined
-    return slugByQuest.get(dofusId) ?? slugByQuest.get(covered) ?? null
+    const together = set?.oneGuide ? set.ids : []
+    return [dofusId, ...together].flatMap((id) => slugByQuest.get(id) ?? [])[0] ?? null
   }
 
   // La mazmorra de cada nota, como en la página de logro: la elegida a mano y, si no, la que
