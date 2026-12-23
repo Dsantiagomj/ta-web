@@ -105,6 +105,9 @@ export function PostRow({
             </p>
           )}
           <p className="tb-ad__d">{post.body}</p>
+          {post.waiting.length > 0 && (
+            <p className="tb-ad__w">{s.canAdd(post.waiting.map(({ name }) => name))}</p>
+          )}
           <p className="tb-ad__f">
             {wide && (
               <span className="tb-ad__by">

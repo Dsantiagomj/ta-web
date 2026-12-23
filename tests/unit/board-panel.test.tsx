@@ -39,7 +39,10 @@ beforeAll(() =>
     import('@/components/board/ReportDialog'),
   ]),
 )
-beforeEach(serve)
+beforeEach(() => {
+  sessionStorage.clear()
+  serve()
+})
 afterEach(unmount)
 
 const POST = 'GET /api/tablero/a1'
@@ -145,6 +148,72 @@ describe('un anuncio de otra persona', () => {
     expect(asked.filter((url) => url === '/api/tablero/a1')).toHaveLength(2)
     expect(sent).toHaveLength(1)
     expect(level()?.value).toBe('186')
+  })
+
+  it('el nivel va de 1 a 200: solo cifras, y avisa al escribir sin cambiar lo escrito', async () => {
+    await mount(checklist, { levels: {} })
+    await openPost()
+    expect(panel()!.textContent).toContain('Tu nivel, de 1 a 200')
+    const bad = () => level()!.getAttribute('aria-invalid') === 'true'
+    expect(bad()).toBe(false)
+    for (const [value, wrong] of [
+      ['0', true],
+      ['1', false],
+      ['200', false],
+      ['201', true],
+      ['2000', true],
+    ] as const) {
+      await type(level()!, value)
+      expect([value, level()!.value, bad()]).toEqual([value, value, wrong])
+      expect(alertText()).toBe(wrong ? 'Pon tu nivel, de 1 a 200.' : undefined)
+    }
+    await type(level()!, '20')
+    for (const value of ['20a', '2.5', '-20']) await type(level()!, value)
+    expect(level()!.value).toBe('20')
+  })
+
+  it('«Quiero unirme» manda un mensaje ya escrito, y dice que falta que lo sumen', async () => {
+    await mount(checklist, { levels: {} })
+    await openPost()
+    expect(panel()!.textContent).toContain('Si Kiwi te suma, ocupas una plaza del grupo.')
+    // Lo que falta se pide igual que al responder.
+    await press(inPanel('Quiero unirme'))
+    expect(alertText()).toBe('Pon tu nivel, de 1 a 200.')
+    expect(sent).toEqual([])
+    await type(level()!, '190')
+    await type(message(), 'Llevo un sram')
+    const mine = boardMessage({ mine: true, author: MINE.author, body: 'Quiero unirme al grupo.' })
+    const slow = late(detail({}, { messages: [mine] }), 201)
+    answers.set('POST /api/tablero/a1/mensajes', slow.answer)
+    await press(inPanel('Quiero unirme'))
+    await press(inPanel('Quiero unirme'))
+    await slow.arrive()
+    expect(sent).toEqual([
+      [
+        'POST /api/tablero/a1/mensajes',
+        { body: 'Quiero unirme al grupo.', profileId: 'lin', level: 190 },
+      ],
+    ])
+    expect(panel()!.textContent).toContain(
+      'Le pediste a Kiwi unirte al grupo. Cuando te sume, lo verás aquí.',
+    )
+    expect(inPanel('Quiero unirme')).toBeUndefined()
+    // Lo que se estaba escribiendo sigue ahí, y el foco no abre el teclado del móvil.
+    expect(message().value).toBe('Llevo un sram')
+    expect(document.activeElement).toBe($('h3'))
+  })
+
+  it('quien respondió con sus palabras lee que ya lo pueden sumar; ya sumado, nada', async () => {
+    await mount(checklist)
+    const mine = boardMessage({ mine: true, author: MINE.author, body: '¿A qué hora?' })
+    const pending = 'Kiwi ya puede sumarte al grupo. Si lo hace, lo verás aquí.'
+    await openPost({}, { messages: [mine] })
+    expect(panel()!.textContent).toContain(pending)
+    answers.set(POST, json(detail({ joined: [MINE.author] }, { messages: [mine] })))
+    await press(inPanel('Volver a los anuncios'))
+    await press(inPanel('Kiwi'))
+    await says('¿A qué hora?')
+    expect(panel()!.textContent).not.toContain('sumarte')
   })
 
   it('un personaje sin servidor lo elige antes, y se guarda con él', async () => {
@@ -351,6 +420,65 @@ describe('la conversación', () => {
 })
 
 describe('el anuncio propio', () => {
+  const nara = { id: 'nara', name: 'Nara', breed: 'Ocra', head: null, level: 200 }
+  const extra = (id: string, name: string) => ({ ...nara, id, name })
+
+  it('en la tarjeta se ve quién quiere unirse y quién escribió, y se suma desde ahí', async () => {
+    const asks = boardMessage({ id: 'm2', author: nara, body: 'Quiero unirme al grupo.' })
+    await openMine(
+      { joined: [], waiting: [nara, bruma] },
+      { messages: [asks, boardMessage({ id: 'm3' })] },
+    )
+    const list = () => $('[aria-label="Puedes sumar al grupo"]')
+    // Sin la inicial de la cara.
+    expect([...list()!.querySelectorAll('li')].map((one) => one.textContent!.slice(1))).toEqual([
+      'Nara quiere unirseOcra · Niv. 200Sumar a Nara',
+      'Bruma te escribióSadida · Niv. 198Sumar a Bruma',
+    ])
+    answers.set(
+      'PATCH /api/tablero/a1',
+      json(detail({ ...MINE, joined: [nara], waiting: [bruma] }, { messages: [asks] })),
+    )
+    await press(list()!.querySelector('button')!)
+    expect(sent.at(-1)).toEqual(['PATCH /api/tablero/a1', { action: 'join', personId: 'nara' }])
+    expect(toast()).toBe('Nara va contigo.')
+    expect(list()!.textContent).not.toContain('Nara')
+  })
+
+  it('se abre por la tarjeta si alguien espera, salvo que haya algo nuevo tras lo leído', async () => {
+    const scrolled: string[] = []
+    const spy = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (
+      this: Element,
+    ) {
+      scrolled.push(this.className)
+    })
+    const unread = { lastReadAt: '2026-12-23T10:30:00.000Z' }
+    const read = boardMessage({ id: 'm0', mine: true, createdAt: '2026-12-23T10:15:00.000Z' })
+    for (const [waiting, conversation, target] of [
+      [[bruma], {}, undefined],
+      [[bruma], unread, undefined],
+      [[bruma], { ...unread, messages: [read, boardMessage()] }, 'tb-new'],
+      [[], {}, 'tb-msg'],
+    ] as const) {
+      scrolled.length = 0
+      await openMine({ joined: [], waiting: [...waiting] }, conversation as Partial<Conversation>)
+      expect(scrolled.at(-1)).toBe(target)
+      await unmount()
+      serve()
+    }
+    spy.mockRestore()
+    await mount(checklist)
+  })
+
+  it('con mucha gente, la tarjeta enseña a quien escribió antes y dice dónde está el resto', async () => {
+    const waiting = [nara, bruma, extra('tilo', 'Tilo'), extra('rux', 'Rux')]
+    await openMine({ joined: [], waiting }, {})
+    const list = $('[aria-label="Puedes sumar al grupo"]')!
+    expect(list.querySelectorAll('button')).toHaveLength(3)
+    expect(list.textContent).toContain('También te escribió más gente: está en la conversación.')
+    expect(list.textContent).not.toContain('Rux')
+  })
+
   it('el botón lleva directo a él, y suma a quien respondió', async () => {
     await openMine({ joined: [], missing: 3 }, {})
     expect(heading()).toBe('Conversación')
@@ -514,7 +642,9 @@ describe('publicar', () => {
     expect(sent).toEqual([['POST /api/tablero', { ...FORM, needed: 4, body: 'Esta noche' }]])
     expect(heading()).toBe('Conversación')
     expect(toast()).toBe('Publicado. Te avisamos cuando alguien responda.')
-    expect(panel()!.textContent).toContain('Aún no responde nadie.')
+    expect(panel()!.textContent).toContain(
+      'Aún no responde nadie. Cuando alguien escriba, te avisamos en la web y desde aquí podrás sumar a esa persona al grupo.',
+    )
     expect(asked.filter((url) => url.includes('/resumen'))).toHaveLength(2)
   })
 

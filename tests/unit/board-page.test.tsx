@@ -316,6 +316,20 @@ describe('la página del tablero', () => {
   })
 })
 
+it.each([
+  [['Nara'], 'Puedes sumar a Nara'],
+  [['Nara', 'Tilo'], 'Puedes sumar a Nara y a Tilo'],
+  [['Nara', 'Tilo', 'Rux', 'Dama'], 'Puedes sumar a Nara, a Tilo y a más gente'],
+])('«Los míos» dice en la fila quién espera: %s', async (names, text) => {
+  const waiting = names.map((name) => ({ ...boardPost().author, id: name, name }))
+  const mine = boardPost({ mine: true, inside: true, waiting })
+  answers.set('GET /api/tablero/mios', json({ posts: [mine] }))
+  await mount({ wide: false })
+  await press(button('Los míos'))
+  await says(text)
+  expect($('[data-post="a1"] .tb-ad__w')!.textContent).toBe(text)
+})
+
 describe('publicar desde la página', () => {
   it('con Premium se busca para qué, se publica y se abre el anuncio', async () => {
     const [rey] = PLACE.targets

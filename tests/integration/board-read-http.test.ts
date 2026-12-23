@@ -108,6 +108,7 @@ type Card = {
   replied: boolean
   missing: number
   joined: { name: string }[]
+  waiting: { id: string; name: string }[]
   author: { id: string; name: string }
   target: { name: string; places: { href: string }[] }
 }
@@ -447,6 +448,54 @@ describe('GET /api/tablero/[id]', () => {
     expect(await bodies(lin)).toEqual(['de Lin'])
     expect(await bodies(tormo)).toEqual(['de Tormo'])
     expect(await bodies(kiwi)).toEqual(['de Lin', 'de Tormo'])
+  })
+
+  it('solo el autor ve quién espera a que lo sumen, por quien escribió antes', async () => {
+    const kiwi = await board.person('Kiwi')
+    const post = await board.post(kiwi, DUNGEON)
+    const [lin, tormo, sumada, quitada, bloqueada, oculta] = [
+      await board.person('Lin'),
+      await board.person('Tormo'),
+      await board.person('Sumada'),
+      await board.person('Quitada'),
+      await board.person('Bloqueada'),
+      await board.person('Oculta'),
+    ]
+    await board.message(post.id, kiwi, 'Hola')
+    for (const who of [tormo, lin, sumada, quitada, bloqueada]) {
+      await board.message(post.id, who, `de ${who.name}`)
+    }
+    await board.message(post.id, tormo, 'otra vez')
+    await board.message(post.id, oculta, 'oculto', { hiddenBy: 'moderator' })
+    const set = (who: Person, values: Partial<typeof memberPostPerson.$inferInsert>) =>
+      db()
+        .update(memberPostPerson)
+        .set(values)
+        .where(and(eq(memberPostPerson.postId, post.id), eq(memberPostPerson.memberId, who.id)))
+    await set(sumada, { joinedAt: new Date() })
+    await set(quitada, { leftAt: new Date() })
+    await mute(kiwi, bloqueada)
+    const waiting = [
+      { id: tormo.profile, name: 'Tormo' },
+      { id: lin.profile, name: 'Lin' },
+    ]
+    expect((await thread(kiwi, post.id)).post.waiting).toMatchObject(waiting)
+    expect((await mine(kiwi))[0]?.waiting).toMatchObject(waiting)
+    const own = (await list(kiwi, HERE)).posts.find(({ id }) => id === post.id)
+    expect(own?.waiting).toMatchObject(waiting)
+    // Ni quien espera ni un extraño lo saben: solo que ya hay conversación.
+    expect((await thread(lin, post.id)).post.waiting).toEqual([])
+    const others = await list(await board.person('Extraño'), HERE)
+    expect(others.posts.find(({ id }) => id === post.id)?.waiting).toEqual([])
+    // Completo o caducado no se puede sumar a nadie.
+    await db().update(memberPost).set({ status: 'full' }).where(eq(memberPost.id, post.id))
+    expect((await thread(kiwi, post.id)).post.waiting).toEqual([])
+    const expiresAt = new Date(Date.now() - HOUR)
+    await db()
+      .update(memberPost)
+      .set({ status: 'open', expiresAt })
+      .where(eq(memberPost.id, post.id))
+    expect((await thread(kiwi, post.id)).post.waiting).toEqual([])
   })
 
   it('una conversación larga llega por partes, de lo último a lo primero', async () => {

@@ -15,6 +15,7 @@ import {
   isNotNull,
   isNull,
   lt,
+  min,
   ne,
   or,
   sql,
@@ -69,6 +70,8 @@ export type PostCard = {
   missing: number
   /** A quién sumó el autor. Alguien bloqueado ocupa su plaza, pero no sale, sea quien mira o el panel quien lo bloqueó. */
   joined: BoardPerson[]
+  /** En un anuncio propio y abierto, quien escribió y no va en el grupo; quien lo quitó el autor, no. */
+  waiting: BoardPerson[]
   body: string
   state: PostState
   createdAt: string
@@ -204,11 +207,22 @@ async function cards(
     .where(and(allowed(viewerId), options.where))
     .orderBy(...options.orderBy)
     .limit(options.limit)
-  const joined = await joinedOf(
-    db,
-    viewerId,
-    rows.map((row) => row.post.id),
-  )
+  const stateOf = ({ expiresAt, status }: (typeof rows)[number]['post']): PostState =>
+    expiresAt.getTime() <= now ? 'expired' : status === 'full' ? 'full' : 'open'
+  const [joined, waiting] = await Promise.all([
+    joinedOf(
+      db,
+      viewerId,
+      rows.map((row) => row.post.id),
+    ),
+    waitingOf(
+      db,
+      viewerId,
+      rows
+        .filter(({ post }) => post.memberId === viewerId && stateOf(post) === 'open')
+        .map((row) => row.post.id),
+    ),
+  ])
   return rows.map(({ post, ...row }) => {
     const group = joined.get(post.id) ?? []
     return {
@@ -224,8 +238,9 @@ async function cards(
       needed: post.needed,
       missing: Math.max(0, post.needed - group.length),
       joined: group.flatMap(({ person }) => person ?? []),
+      waiting: waiting.get(post.id) ?? [],
       body: post.body,
-      state: post.expiresAt.getTime() <= now ? 'expired' : post.status === 'full' ? 'full' : 'open',
+      state: stateOf(post),
       createdAt: post.createdAt.toISOString(),
       expiresAt: post.expiresAt.toISOString(),
       mine: post.memberId === viewerId,
@@ -235,6 +250,38 @@ async function cards(
       reported: row.reported,
     }
   })
+}
+
+/** Quién espera en cada uno de estos anuncios propios, por su primer mensaje de los que se ven. */
+async function waitingOf(db: Drizzle, viewerId: string, postIds: string[]) {
+  const people = new Map<string, BoardPerson[]>()
+  if (postIds.length === 0) return people
+  const rows = await db
+    .select({ postId: memberPostPerson.postId, ...personColumns })
+    .from(memberPostPerson)
+    .innerJoin(memberProfile, eq(memberProfile.id, memberPostPerson.profileId))
+    .innerJoin(
+      memberPostMessage,
+      and(
+        eq(memberPostMessage.postId, memberPostPerson.postId),
+        eq(memberPostMessage.memberId, memberPostPerson.memberId),
+        messageAllowed(viewerId),
+      ),
+    )
+    .where(
+      and(
+        inArray(memberPostPerson.postId, postIds),
+        ne(memberPostPerson.memberId, viewerId),
+        isNull(memberPostPerson.joinedAt),
+        isNull(memberPostPerson.leftAt),
+      ),
+    )
+    .groupBy(memberPostPerson.postId, memberProfile.id)
+    .orderBy(min(memberPostMessage.createdAt), asc(memberProfile.id))
+  for (const { postId, ...row } of rows) {
+    people.set(postId, [...(people.get(postId) ?? []), toPerson(row)])
+  }
+  return people
 }
 
 /** El grupo de cada anuncio, en el orden en que se sumaron; alguien bloqueado va sin nombre. */

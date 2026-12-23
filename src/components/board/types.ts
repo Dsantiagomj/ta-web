@@ -35,6 +35,8 @@ export type BoardPost = {
   needed: number
   missing: number
   joined: BoardPerson[]
+  /** En los propios y abiertos, quien escribió y aún no va. */
+  waiting: BoardPerson[]
   body: string
   state: 'open' | 'full' | 'expired'
   createdAt: string
