@@ -99,13 +99,21 @@ Some versions are younger than our two-week rule (Payload 3.92.1, embedded-postg
 
 After the change, `pnpm audit` reports 2 advisories (1 moderate, 1 low) and `pnpm audit --prod` reports 1 (low). Both are below.
 
+### Dependabot alerts closed on 2026-12-22
+
+Each fix raises the package that brings the affected one; none needed an override.
+
+| Package | Before | After | How |
+|---|---|---|---|
+| `basic-ftp` (via `@lhci/cli` > `proxy-agent` > `get-uri`, dev only) | 5.3.1 | 6.2.6 | `@lhci/cli` 0.16.0 to 0.16.1, which moves to proxy-agent 8. Closes [GHSA-5pm8-86m8-9m6r](https://github.com/advisories/GHSA-5pm8-86m8-9m6r), and GHSA-c475-qrg2-pj4r, accepted until then |
+| `semver` (via Babel, ESLint, `typescript-eslint` and `sharp`) | 6.3.1, 7.8.5 | 6.3.2, 7.8.6 | Lockfile only, inside the declared ranges. Closes [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6) |
+
 ### Accepted risks
 
 | Advisory | Severity | Where | Why we accept it |
 |---|---|---|---|
 | [GHSA-gcqx-w48m-w2h4](https://github.com/advisories/GHSA-gcqx-w48m-w2h4), `deepmerge` prototype poisoning | low | `payload` > `deepmerge` 4.3.1, production | No patched version exists. Payload merges its own config with it, not visitor input. Drop it from this list when Payload or deepmerge ships a fix |
 | [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4), `glob` AbortSignal cancellation bypass | moderate | `@sentry/nextjs` > `@sentry/bundler-plugins` > `glob` 13.0.7, production dependency used at build time (two more moderate `ignore`-pattern advisories since, GHSA-c6wh-w8c3-cv3g among them, fixed only in 14.0.6) | The fix is glob 14.0.2, a major version the Sentry plugins do not declare (`^13.0.6`, still in `@sentry/nextjs` 11.10.0). The plugins glob our own `.next` output to find source maps, with no attacker-controlled patterns or signals, and the upload is off until `SENTRY_AUTH_TOKEN` exists. Drop it when the Sentry plugins move to glob 14 |
-| [GHSA-c475-qrg2-pj4r](https://github.com/advisories/GHSA-c475-qrg2-pj4r), `basic-ftp` CPU DoS parsing a directory listing | high | `@lhci/cli` > `proxy-agent` > `pac-proxy-agent` > `get-uri` > `basic-ftp` 5.3.1, dev only (`pnpm test:lhci`) | The fix is basic-ftp 6.2.1 and later, a major version that `get-uri` (`^5.3.1`, also in its latest release) does not declare. The code only runs to fetch a PAC file over `ftp://` when a PAC proxy is configured; Lighthouse CI here only talks to `localhost` and never configures one. Drop it when `get-uri` moves to basic-ftp 6 |
 | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), `minimatch` globparts DoS | moderate | `minimatch` 3.1.5 via ESLint and its plugins, dev only | The only fix is 11.x, and 11.x no longer exports a callable function. `eslint-plugin-react`, `eslint-plugin-jsx-a11y` and `eslint-plugin-import` call `require('minimatch')(…)`, so a global override breaks those rules at runtime (`m is not a function`). It only runs on our own lint globs. Revisit when ESLint 10 and the plugins move off minimatch 3 |
 
 ### GitHub Actions
