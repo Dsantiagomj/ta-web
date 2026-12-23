@@ -11,6 +11,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { handleCommentsPost } from '@/lib/comments/http'
 import { createMemberAuth } from '@/lib/members/auth'
 import { handleAvatarPost } from '@/lib/members/avatar-http'
+import { MemberGoneError, replyToFailure } from '@/lib/members/gone'
 import { handleNotesPut } from '@/lib/members/notes-http'
 import { handleProfilePost } from '@/lib/members/profiles-http'
 import {
@@ -74,11 +75,11 @@ beforeEach(() => {
   vi.mocked(captureException).mockClear()
 })
 
-/** Un miembro Premium, para que ninguna ruta responda antes por el plan. */
-async function newMember() {
+/** Un miembro Premium (con el correo «borrada-…», su cuenta desaparece en la petición), para que ninguna ruta responda antes por el plan. */
+async function newMember(prefix = 'borrada') {
   const { test } = await auth.$context
   const id = randomUUID()
-  const email = `borrada-${id}@torrentearcano.test`
+  const email = `${prefix}-${id}@torrentearcano.test`
   await test.saveUser(test.createUser({ id, email, name: 'Aventurera' }))
   await payload.db.drizzle.insert(memberEntitlement).values({
     memberId: id,
@@ -166,5 +167,61 @@ describe('la cuenta se borra durante una petición suya', () => {
     expect(response.status).toBe(401)
     expect(response.headers.get('cache-control')).toBe('private, no-store')
     expect(captureException).not.toHaveBeenCalled()
+  })
+})
+
+// Lo mismo visto con la cuenta en su sitio es un defecto del sitio: 500, y Sentry lo recibe.
+describe('un fallo que parece de cuenta borrada, con la cuenta en su sitio', () => {
+  const missing = (constraint: string) =>
+    Object.assign(new Error('fallo de prueba'), { code: '23503', constraint })
+  const reply = (status: number) => new Response(null, { status })
+
+  it.each([
+    ['una clave foránea hacia el miembro', missing('member_comment_member_id_member_id_fk')],
+    [
+      'una clave foránea hacia el personaje',
+      new Error('Failed query', {
+        cause: missing('member_progress_profile_id_member_profile_id_fk'),
+      }),
+    ],
+    ['un miembro que no se encontró', new MemberGoneError()],
+  ])('%s: 500 y queda en Sentry', async (_name, error) => {
+    const { headers } = await newMember('sigue')
+    const response = await replyToFailure(error, reply, request(headers, {}), deps())
+    expect(response.status).toBe(500)
+    expect(captureException).toHaveBeenCalledExactlyOnceWith(error)
+  })
+
+  it('en una ruta: escribir con un miembro equivocado no cierra la sesión', async () => {
+    const { headers } = await newMember('sigue')
+    const db = payload.db.drizzle
+    await db.execute(
+      sql.raw(`create or replace function otro_miembro() returns trigger language plpgsql as
+        $$ begin new.member_id := 'nadie'; return new; end $$`),
+    )
+    await db.execute(
+      sql.raw(`create or replace trigger otro_miembro before insert on member_comment
+        for each row execute function otro_miembro()`),
+    )
+    try {
+      const comment = request(headers, { guideId: GUIDE, body: 'Gracias por la guía' })
+      const response = await handleCommentsPost(comment, { ...deps(), guidePublished })
+      expect(response.status).toBe(500)
+    } finally {
+      await db.execute(sql.raw('drop function otro_miembro() cascade'))
+    }
+    expect(captureException).toHaveBeenCalledOnce()
+  })
+
+  it('si no se puede mirar la cuenta, es un error y quedan los dos en Sentry', async () => {
+    const down = new Error('base caída')
+    const broken = { api: { getSession: () => Promise.reject(down) } }
+    const error = new MemberGoneError()
+    const response = await replyToFailure(error, reply, request(new Headers(), {}), {
+      ...deps(),
+      auth: broken,
+    })
+    expect(response.status).toBe(500)
+    expect(vi.mocked(captureException).mock.calls).toEqual([[down], [error]])
   })
 })

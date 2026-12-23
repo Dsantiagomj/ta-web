@@ -861,6 +861,11 @@ describe('importar o guardar mientras se borra la cuenta o el personaje', () => 
     await payload.db.drizzle.transaction(async (tx) => {
       const row = eq(remove.from.id, remove.id)
       await tx.select({ id: remove.from.id }).from(remove.from).where(row).for('update')
+      // La cuenta bloquea también sus personajes, como `deleteAccountData`.
+      if (remove.from === member) {
+        const mine = eq(memberProfile.memberId, remove.id)
+        await tx.select({ id: memberProfile.id }).from(memberProfile).where(mine).for('update')
+      }
       answer = other()
       await untilSomeoneWaits(tx)
       await tx.delete(remove.from).where(row)
@@ -873,31 +878,42 @@ describe('importar o guardar mientras se borra la cuenta o el personaje', () => 
       .insert(memberProgressImport)
       .values({ memberId: owner.id, profileId: owner.main, createdAt: new Date(NOW - 31 * DAY) })
 
-  it.each([
-    ['la cuenta', (me: { id: string; main: string }) => ({ from: member, id: me.id })],
-    ['el personaje', (me: { id: string; main: string }) => ({ from: memberProfile, id: me.main })],
-  ])(
-    'empezar una importación mientras se borra %s responde 401 y el borrado termina',
-    async (_, target) => {
+  // Eliminar la cuenta se lleva sus personajes a la vez: 401, y no es un error. Un personaje que falta
+  // con la cuenta en su sitio sí lo es (gone.ts).
+  describe.each([
+    {
+      what: 'la cuenta',
+      target: (me: { id: string; main: string }) => ({ from: member, id: me.id }),
+      status: 401,
+      errors: 0,
+    },
+    {
+      what: 'solo el personaje',
+      target: (me: { id: string; main: string }) => ({ from: memberProfile, id: me.main }),
+      status: 500,
+      errors: 1,
+    },
+  ])('mientras se borra $what', ({ target, status, errors }) => {
+    it(`empezar una importación responde ${status} y el borrado termina`, async () => {
       const me = await newMember()
       await expired(me)
       captureException.mockClear()
       const response = await duringDeletion(target(me), () =>
         handleImportsPost(request('/api/progress/imports', me.headers, 'POST', {}), deps()),
       )
-      expect(response.status).toBe(401)
-      expect(captureException).not.toHaveBeenCalled()
-    },
-  )
+      expect(response.status).toBe(status)
+      expect(captureException).toHaveBeenCalledTimes(errors)
+    })
 
-  it('guardar progreso mientras se borra el personaje responde 401 y el borrado termina', async () => {
-    const me = await newMember()
-    captureException.mockClear()
-    const response = await duringDeletion({ from: memberProfile, id: me.main }, () =>
-      push(me.headers, { entries: [quest('907', NOW)] }),
-    )
-    expect(response.status).toBe(401)
-    expect(captureException).not.toHaveBeenCalled()
+    it(`guardar progreso responde ${status} y el borrado termina`, async () => {
+      const me = await newMember()
+      captureException.mockClear()
+      const response = await duringDeletion(target(me), () =>
+        push(me.headers, { entries: [quest('907', NOW)] }),
+      )
+      expect(response.status).toBe(status)
+      expect(captureException).toHaveBeenCalledTimes(errors)
+    })
   })
 
   // Sin personaje todavía, guardar o importar crea uno provisional: con la cuenta ya borrada no

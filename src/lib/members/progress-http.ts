@@ -131,7 +131,7 @@ export async function handleProgressGet(
     runAfterResponse(sweepExpiredImports(db, now))
     return reply(200, { profile: profile.id, now, entries })
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }
 
@@ -207,7 +207,7 @@ export async function handleProgressPost(
     runAfterResponse(sweepExpiredImports(db, now))
     return reply(200, { ...result, now })
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }
 
@@ -231,7 +231,7 @@ export async function handleImportOfferPost(
     await db.insert(memberImportOffer).values({ memberId: who.memberId }).onConflictDoNothing()
     return reply(204)
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }
 
@@ -278,7 +278,7 @@ export async function handleImportsPost(
     const id = await createImport(db, who.memberId, profile.id, now)
     return reply(201, { id, profile: profile.id })
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }
 
@@ -296,7 +296,7 @@ export async function handleImportsGet(
     if (who instanceof Response) return who
     return reply(200, { imports: await listImports(db, who.memberId, now) })
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }
 
@@ -333,6 +333,6 @@ export async function handleImportUndoPost(
     }
     return reply(200, { restored: result.restored, kept: result.kept, now })
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }

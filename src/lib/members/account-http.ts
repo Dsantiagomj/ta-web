@@ -254,7 +254,7 @@ export async function handleCodePost(request: Request, deps: AccountDeps = {}): 
     }
     return reply(200, { challenge: fresh.challenge })
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }
 
@@ -291,7 +291,7 @@ export async function handleExportPost(
       },
     })
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }
 
@@ -357,6 +357,6 @@ export async function handleDeletePost(
     captureMessage('account_deleted', 'info')
     return withCookies(reply(200, { deleted: true }), expiredSessionCookies())
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }

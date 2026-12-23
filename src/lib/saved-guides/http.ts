@@ -156,7 +156,7 @@ export async function handleSavedGuidesGet(
     })
     return reply(200, { plan: viewer.plan, guides })
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }
 
@@ -179,7 +179,7 @@ export async function handleSavedGuidePut(
     if (outcome === 'limit') return reply(409, { error: 'saved_limit' })
     return reply(outcome === 'created' ? 201 : 200, { id: guideId })
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }
 
@@ -198,7 +198,7 @@ export async function handleSavedGuideDelete(
     await removeGuide(ready.db, ready.viewer.memberId, guideId)
     return reply(204)
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }
 
@@ -217,6 +217,6 @@ export async function handleSavedGuideSeen(
     await markSeen(ready.db, ready.viewer.memberId, guideId, new Date(ready.now))
     return reply(204)
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }
