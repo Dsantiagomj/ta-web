@@ -405,10 +405,22 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     if (menu) menu.hidden = !open
   }
 
+  /**
+   * Marca o desmarca el paso. Uno con sus misiones hechas donde aquí no se deshacen no se puede
+   * desmarcar (setStep): su casilla vuelve a como estaba y el aviso dice por qué.
+   */
+  function toggleStep(index: number, on: boolean) {
+    const next = setStep(progress, m, index, on, Date.now())
+    if (next !== progress || on || !stepDone(progress, m, index)) return save(next)
+    if (refuse()) return
+    render()
+    toast(s.stepStays(index + 1))
+  }
+
   function completeStep(n: number) {
     const index = n - 1
     const was = stepDone(progress, m, index)
-    save(setStep(progress, m, index, !was, Date.now()))
+    toggleStep(index, !was)
     if (was || !stepDone(progress, m, index)) return
     for (const closed of m.closes.get(m.steps[index].id) ?? []) {
       const at = m.index.get(closed)
@@ -516,7 +528,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     if (!box) return
     const now = Date.now()
     if (box.dataset.stepCheck) {
-      return save(setStep(progress, m, Number(box.dataset.stepCheck) - 1, box.checked, now))
+      return toggleStep(Number(box.dataset.stepCheck) - 1, box.checked)
     }
     if (box.dataset.preCheck) {
       return save(setPrereq(progress, m, box.dataset.preCheck, box.checked, now))

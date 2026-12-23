@@ -171,6 +171,11 @@ test.describe('progreso de una checklist', () => {
     await expect(giver).toHaveAttribute('data-state', 'done')
     await expect(giver.locator('[data-ck-lock]')).toHaveText(`La pide “${neb.stopQuest.name}”`)
     await expect(giver.locator('[data-q-hit]')).toBeDisabled()
+    // Su paso está hecho con ella: no se desmarca y dice por qué
+    await expect(stepBox(page, 1)).toBeChecked()
+    await stepBox(page, 1).click()
+    await expect(page.locator('[data-ck-toast]')).toContainText('El paso 1 sigue hecho')
+    await expect(stepBox(page, 1)).toBeChecked()
   })
 
   test('lo hecho en otra checklist sale hecho, marca su paso, cuenta en el porcentaje y se desmarca aquí', async ({
@@ -210,14 +215,25 @@ test.describe('progreso de una checklist', () => {
     await page.goto(url)
     await expect(stepBox(page, 1)).toBeChecked()
     await stepBox(page, 1).uncheck()
+    // Desmarcar el paso desmarca su misión, también en el Hielos
+    await expect(questButton(page, 1, seedGuide.title)).toHaveAttribute('aria-pressed', 'false')
     await page.reload()
     await expect(stepBox(page, 1)).not.toBeChecked()
-    // La misión sigue hecha en el Hielos
-    await expect(quest(page, 1, seedGuide.title).locator('[data-ck-lock]')).toHaveText(
-      `Hecha en la checklist del ${seedChecklists.hielos.name}`,
-    )
     await stepBox(page, 1).check()
     await page.reload()
+    await expect(stepBox(page, 1)).toBeChecked()
+  })
+
+  test('un paso desmarcado cuya misión se hizo después en otra checklist sale marcado', async ({
+    page,
+  }) => {
+    await page.goto(url)
+    await stepBox(page, 1).check()
+    await stepBox(page, 1).uncheck()
+    await page.goto(`/${seedChecklists.hielos.slug}`)
+    await questButton(page, 1, seedGuide.title).click()
+    await page.goto(url)
+    await expect(questButton(page, 1, seedGuide.title)).toHaveAttribute('aria-pressed', 'true')
     await expect(stepBox(page, 1)).toBeChecked()
   })
 
