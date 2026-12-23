@@ -119,11 +119,12 @@ export function readChecklist(root: ParentNode): ChecklistStep[] {
 
 /**
  * Pide el paso n a la isla de la checklist (step-loader.ts), que marca su fila en cuanto lo oye.
- * Si no la marca, no hay isla que lo traiga: queda como fallido.
+ * Si no la marca, no hay isla que lo traiga: queda como fallido. Un paso `stale` no se pide: ya
+ * se sabe que no llegará sin recargar la página.
  */
 export function requestStep(root: Document, n: number) {
   const row = root.querySelector<HTMLElement>(`.ck-row[data-n="${n}"]`)
-  if (!row || row.dataset.ckLoad === 'loading') return
+  if (!row || row.dataset.ckLoad === 'loading' || row.dataset.ckLoad === 'stale') return
   if (root.querySelector(`.ck-step[data-step="${n}"]`)) return
   root.dispatchEvent(new CustomEvent(STEP_REQUEST, { detail: n }))
   row.dataset.ckLoad ??= 'error'
