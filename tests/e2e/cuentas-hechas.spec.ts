@@ -121,6 +121,18 @@ test('con cuenta gratis, el candado: en la guía al pulsar, y una vez sobre las 
   await context.close()
 })
 
+test('el candado va en trazo en la guía, el logro y la guía de Dofus', async ({ page }) => {
+  // Ninguna de las tres carga members.css: sin su propio estilo, sale relleno de negro.
+  for (const path of [GUIDE, ACHIEVEMENT, `/${seedDofus.ocre.slug}`]) {
+    await page.goto(path)
+    const icon = page.locator('.qd-lock__i svg')
+    await expect(icon).toBeVisible()
+    await expect(icon).toHaveCSS('fill', 'none')
+    const color = await icon.evaluate((svg) => getComputedStyle(svg.parentElement!).color)
+    await expect(icon).toHaveCSS('stroke', color)
+  }
+})
+
 test('sin sesión, el mismo candado y nada de la isla de Premium', async ({ page }) => {
   const scripts: string[] = []
   page.on('request', (request) => {
