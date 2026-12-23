@@ -122,6 +122,7 @@ export const boardStrings = {
     },
     label: 'Conversación',
     news: 'Nuevo',
+    below: 'Hay un mensaje nuevo más abajo.',
     before: 'Ver mensajes anteriores',
     ago: {
       now: 'ahora',

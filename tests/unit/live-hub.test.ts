@@ -86,7 +86,7 @@ describe('latido y duración', () => {
   it('late cada poco para que nadie corte la conexión por quieta', async () => {
     const { seen } = connect('kiwi')!
     await vi.advanceTimersByTimeAsync(BEAT_MS * 2)
-    expect(seen.text.match(/^:\n\n/gm)).toHaveLength(2)
+    expect(seen.text.match(/^event: latido$/gm)).toHaveLength(2)
     // Cloudflare corta a los 100 s sin nada.
     expect(BEAT_MS).toBeLessThan(60_000)
   })

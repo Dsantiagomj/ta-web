@@ -31,7 +31,8 @@ const event = (name: string, data: string) => encoder.encode(`event: ${name}\nda
 const READY = event('listo', '1')
 /** Se acabó: el navegador no vuelve a entrar por su cuenta (client.ts). */
 const BYE = event('fin', '1')
-const BEAT = encoder.encode(':\n\n')
+/** Un aviso y no un comentario: el navegador lo ve, y sabe que la conexión sigue viva. */
+const BEAT = event('latido', '1')
 
 type Connection = {
   memberId: string

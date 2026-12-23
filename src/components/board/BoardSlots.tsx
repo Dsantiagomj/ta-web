@@ -11,7 +11,7 @@ import type { BoardPanelProps } from './BoardPanel'
 import { boardButtonStrings as s } from './button-strings'
 import { buttonText } from './button-text'
 import type { BoardPlace, BoardSummary, PlaceSummary } from './types'
-import { markRead, useUnread } from './unread'
+import { markRead, useLive, useUnread } from './news'
 import { hasWay, takeWay, type WayBack } from './way-back'
 
 import './board-button.css'
@@ -114,15 +114,19 @@ export function BoardSlots({
   const [loading, setLoading] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
   const latest = useRef(slots)
+  /** Cuántas veces se preguntó qué hay: vale lo último que se pidió. */
+  const turns = useRef(0)
 
   const refresh = useCallback(async () => {
     const checklist = stepsPane()?.dataset.boardChecklist
     const guide = document.querySelector<HTMLElement>('[data-board-guide]')?.dataset.boardGuide
     if (!checklist && !guide) return
     const query: Record<string, string> = checklist ? { checklist } : { guide: guide! }
+    const turn = ++turns.current
     const { status, data } = await call<BoardSummary>(
       `/api/tablero/resumen?${new URLSearchParams(query)}`,
     )
+    if (turn !== turns.current) return
     if (status === 200 && data) setKnown(data)
     // Una página sin publicar o una sesión que ya no está: aquí no hay tablero.
     else if (status === 401 || status === 404) setKnown('none')
@@ -135,6 +139,8 @@ export function BoardSlots({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh()
   }, [refresh])
+
+  useLive('lists', () => void refresh())
 
   // Sincroniza con el DOM de la checklist: su isla trae los pasos al abrirlos, así que los huecos
   // aparecen después, y el panel abierto sigue al paso que se elige.
