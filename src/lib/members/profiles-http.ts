@@ -185,7 +185,7 @@ export async function handleProfilePatch(
     if (!profile) return reply(404)
     return reply(200, { profile: view(profile) })
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }
 
@@ -208,6 +208,6 @@ export async function handleProfilePost(
     if (!result.ok) return reply(403, { error: result.error })
     return reply(201, { profile: view(result.profile) })
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }

@@ -40,6 +40,6 @@ export async function handleTeamGet(request: Request, deps: ProgressDeps = {}): 
 
     return reply(200, { profiles: await readTeamProgress(db, viewer.memberId, ids) })
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }

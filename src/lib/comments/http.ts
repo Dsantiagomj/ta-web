@@ -130,11 +130,15 @@ async function signedIn(
   return { memberId: viewer.memberId, db, now: (deps.now ?? Date.now)(), env }
 }
 
-async function guarded(work: () => Promise<Response>): Promise<Response> {
+async function guarded(
+  request: Request,
+  deps: CommentsDeps,
+  work: () => Promise<Response>,
+): Promise<Response> {
   try {
     return await work()
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }
 
@@ -144,7 +148,7 @@ async function guarded(work: () => Promise<Response>): Promise<Response> {
  * lee nunca la sesión, ni para quien la tiene. En la beta cerrada no hay hilo público: 404.
  */
 export function handleCommentsGet(request: Request, deps: CommentsDeps = {}): Promise<Response> {
-  return guarded(async () => {
+  return guarded(request, deps, async () => {
     if (membersMode(deps.env ?? process.env) !== 'on') return reply(404)
     const params = new URL(request.url).searchParams
     const guideId = parseGuideId(params.get('guide'))
@@ -166,7 +170,7 @@ export function handleMemberCommentsGet(
   request: Request,
   deps: CommentsDeps = {},
 ): Promise<Response> {
-  return guarded(async () => {
+  return guarded(request, deps, async () => {
     if (!membersEnabled(deps.env ?? process.env)) return reply(404)
     const params = new URL(request.url).searchParams
     const guideId = parseGuideId(params.get('guide'))
@@ -189,7 +193,7 @@ export function handleMemberCommentsGet(
 
 /** POST /api/comentarios `{guideId, body}`: publica al momento (S20.1). */
 export function handleCommentsPost(request: Request, deps: CommentsDeps = {}): Promise<Response> {
-  return guarded(async () => {
+  return guarded(request, deps, async () => {
     const who = await signedIn(request, deps)
     if (who instanceof Response) return who
     const fields = await readJson(request, ['guideId', 'body'])
@@ -231,7 +235,7 @@ export function handleCommentPatch(
   id: string,
   deps: CommentsDeps = {},
 ): Promise<Response> {
-  return guarded(async () => {
+  return guarded(request, deps, async () => {
     const who = await signedIn(request, deps)
     if (who instanceof Response) return who
     if (!isCommentId(id)) return reply(404)
@@ -259,7 +263,7 @@ export function handleCommentDelete(
   id: string,
   deps: CommentsDeps = {},
 ): Promise<Response> {
-  return guarded(async () => {
+  return guarded(request, deps, async () => {
     const who = await signedIn(request, deps)
     if (who instanceof Response) return who
     if (!isCommentId(id)) return reply(404)
@@ -280,7 +284,7 @@ export function handleCommentReport(
   id: string,
   deps: CommentsDeps = {},
 ): Promise<Response> {
-  return guarded(async () => {
+  return guarded(request, deps, async () => {
     const who = await signedIn(request, deps)
     if (who instanceof Response) return who
     if (!isCommentId(id)) return reply(404)

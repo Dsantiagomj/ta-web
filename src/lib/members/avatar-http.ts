@@ -110,7 +110,7 @@ export async function handleAvatarGet(request: Request, deps: AvatarDeps = {}): 
       },
     })
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }
 
@@ -131,7 +131,7 @@ export async function handleAvatarPost(request: Request, deps: AvatarDeps = {}):
     const version = await saveAvatar(ready.db, ready.memberId, image)
     return reply(200, { avatar: avatarUrl(version) })
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }
 
@@ -147,6 +147,6 @@ export async function handleAvatarDelete(
     await deleteAvatar(ready.db, ready.memberId)
     return reply(204)
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }

@@ -114,7 +114,7 @@ async function guarded(
     }
     return await run({ db, memberId: viewer.memberId, premium: viewer.premium, now })
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }
 

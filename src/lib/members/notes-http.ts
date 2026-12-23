@@ -87,7 +87,7 @@ export async function handleNotesGet(request: Request, deps: NotesDeps = {}): Pr
     const notes = await readNotes(db, who.memberId, guide)
     return reply(200, { guide, notes, canWrite: who.premium })
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }
 
@@ -136,6 +136,6 @@ export async function handleNotesPut(request: Request, deps: NotesDeps = {}): Pr
     if (full) return reply(413, { error: 'notes_full', limit })
     return reply(200, { step, text })
   } catch (error) {
-    return replyToFailure(error, reply)
+    return replyToFailure(error, reply, request, deps)
   }
 }
