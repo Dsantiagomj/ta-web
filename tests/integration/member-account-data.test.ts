@@ -759,6 +759,8 @@ describe('POST /api/cuenta/borrar', () => {
     expect(await done.json()).toEqual({ deleted: true })
     const cleared = done.headers.getSetCookie().join('\n')
     expect(cleared).toMatch(/ta-session=;[^\n]*Max-Age=0/)
+    // El indicio de sesión (SA-12) se va con ella: la página siguiente ya no pregunta.
+    expect(cleared).toMatch(/^ta-member=; Path=\/; Max-Age=0/m)
     expect(await rowsOf(m)).toEqual({
       member: 0,
       sessions: 0,

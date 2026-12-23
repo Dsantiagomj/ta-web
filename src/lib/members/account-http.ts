@@ -29,6 +29,7 @@ import { MEMBER_SESSION_COOKIE, PER_EMAIL_LIMITS, memberAuthOptions, getMemberAu
 import { sendMemberEmail } from './email'
 import { membersEnabled } from './flags'
 import { memberRateLimit } from './schema'
+import { HINT_OFF } from './session-hint'
 import { memberDb, type Drizzle } from './viewer'
 
 type Env = Record<string, string | undefined>
@@ -93,10 +94,12 @@ function originIsOurs(request: Request, env: Env): boolean {
  */
 export function expiredSessionCookies(): string[] {
   const names = [MEMBER_SESSION_COOKIE, 'ta-session-data', 'ta-dont-remember']
-  return names.flatMap((name) => [
+  const session = names.flatMap((name) => [
     `${name}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax`,
     `__Secure-${name}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax; Secure`,
   ])
+  // Y el indicio que leen las páginas (session-hint.ts): sin sesión no hay nada que preguntar.
+  return [...session, HINT_OFF]
 }
 
 function withCookies(response: Response, cookies: string[]): Response {
