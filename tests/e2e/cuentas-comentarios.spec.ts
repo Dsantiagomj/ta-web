@@ -17,7 +17,8 @@ async function open(page: Page, path = GUIDE) {
   await page.goto(path)
   await section(page).scrollIntoViewIfNeeded()
   await expect(section(page).getByRole('heading', { level: 2, name: 'Comentarios' })).toBeVisible()
-  await expect(section(page).getByText('Cargando comentarios…')).toHaveCount(0)
+  // La isla puede no haber llegado aún: que no diga «Cargando» no basta.
+  await expect(section(page).locator('.cmts-island')).toHaveAttribute('aria-busy', 'false')
 }
 
 /** Axe mide el color con la opacidad del momento: se espera a que acaben las animaciones. */
