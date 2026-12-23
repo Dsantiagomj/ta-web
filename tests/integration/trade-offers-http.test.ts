@@ -303,6 +303,7 @@ describe('POST /api/intercambios', () => {
       me: { id: lin.profile, name: 'Lin', breed: expect.any(String), head: expect.any(String) },
       state: 'open',
       turn: 'them',
+      confirmed: { me: false, them: false },
       round: 1,
       gives: [
         { monsterId: 101, quantity: 1 },
@@ -316,6 +317,8 @@ describe('POST /api/intercambios', () => {
     expect(made.body.trade).toEqual({
       ...trade,
       missing: { gives: [], gets: [] },
+      changes: [],
+      canUndo: false,
       rounds: [{ round: 1, gives: trade.gives, gets: trade.gets }],
       events: [
         {
@@ -970,7 +973,7 @@ describe('POST /api/intercambios/[id]/estado', () => {
   })
 
   it.each([
-    ['otra acción', { action: 'confirm', round: 1 }],
+    ['otra acción', { action: 'finish', round: 1 }],
     ['sin acción', { round: 1 }],
     ['sin ronda', { action: 'accept' }],
   ])('no vale %s', async (_, body) => {

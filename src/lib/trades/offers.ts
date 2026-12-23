@@ -20,6 +20,7 @@ import { isUuid } from '@/lib/members/page-cursor'
 import { memberProfile, memberTrade, memberTradeEvent, memberTradeItem } from '@/lib/members/schema'
 import type { Drizzle } from '@/lib/members/viewer'
 
+import type { ProgressChange } from './changes'
 import { itemsOf, mineAt, missingFrom, sidesOf, type Missing, type Sides } from './mine'
 import {
   CLOSED_TRADE_MS,
@@ -34,6 +35,7 @@ import {
   type TradeAction,
   type TradeSide,
   type TradeSoul,
+  type TradeStatus,
 } from './rules'
 import { findListed, markedBy } from './store'
 
@@ -64,17 +66,23 @@ export type OfferRefusal =
   /** Sigue en marcha, pero eso no toca ahora, o no le toca a esa persona. */
   | 'not_now'
   | 'message_limit'
+  /** Su lista llegó al tope de filas: nada se guardó. */
+  | 'list_full'
 
-/** El id del intercambio, o por qué no se pudo. */
+/** El id del intercambio, con lo que cambió en su lista si cambió algo, o por qué no se pudo. */
 export type OfferOutcome =
-  { ok: true; id: string } | { ok: false; error: OfferRefusal; id?: string; missing?: Missing }
+  | { ok: true; id: string; progress?: ProgressChange }
+  | { ok: false; error: OfferRefusal; id?: string; missing?: Missing }
 
-const no = (error: OfferRefusal, extra: { id?: string; missing?: Missing } = {}): OfferOutcome => ({
+export const no = (
+  error: OfferRefusal,
+  extra: { id?: string; missing?: Missing } = {},
+): OfferOutcome => ({
   ok: false,
   error,
   ...extra,
 })
-const done = (id: string): OfferOutcome => ({ ok: true, id })
+const done = (id: string) => ({ ok: true, id }) as const
 
 /** Los dos personajes con su cerrojo, por id. El que falta es que se borró. */
 async function lockPair(tx: Tx, one: string, other: string) {
@@ -243,34 +251,39 @@ export function makeOffer(
   })
 }
 
-type Turn = {
+export type Turn = {
   tx: Tx
   trade: Trade
   side: TradeSide
   at: Date
+  /** El estado ahora, contando lo que caducó. */
+  state: TradeStatus
   /** Los dos personajes siguen en el servidor del intercambio. */
   sameServer: boolean
+  /** Apunta el paso en la conversación. */
+  log: (kind: string) => Promise<unknown>
   /** Guarda el cambio y apunta que quien lo hizo ya vio lo que había. */
-  save: (set: Partial<typeof memberTrade.$inferInsert>) => Promise<OfferOutcome>
+  save: (set: Partial<typeof memberTrade.$inferInsert>) => Promise<{ ok: true; id: string }>
 }
 
 /**
  * Lo común a contestar: los cerrojos, y que siga en marcha en la ronda que esa persona vio. Con
- * `publishes`, algo suyo le llega a la otra persona, y a quien bloqueó el panel no se le deja.
+ * `publishes`, algo suyo le llega a la otra persona, y a quien bloqueó el panel no se le deja. Con
+ * `closedToo`, vale también uno que terminó y aún puede leer.
  */
-function withTrade(
+export function withTrade(
   db: Drizzle,
   memberId: string,
   id: string,
   round: number,
-  { clock, publishes }: { clock: Clock; publishes: boolean },
+  how: { clock: Clock; publishes: boolean; closedToo?: boolean },
   run: (turn: Turn) => Promise<OfferOutcome>,
 ): Promise<OfferOutcome> {
   if (!isUuid(id)) return Promise.resolve(no('not_found'))
   return db.transaction(async (tx) => {
     if (!(await holdMember(tx, memberId))) throw new MemberGoneError()
     await lockMemberComments(tx, memberId)
-    if (publishes && (await isBlocked(tx, memberId))) return no('blocked')
+    if (how.publishes && (await isBlocked(tx, memberId))) return no('blocked')
     // Sus personajes no cambian nunca: se leen sin cerrojo para poder bloquearlos antes que a él.
     const [parties] = await tx
       .select({ from: memberTrade.fromProfileId, to: memberTrade.toProfileId })
@@ -288,7 +301,7 @@ function withTrade(
       .from(memberTrade)
       .where(eq(memberTrade.id, id))
       .for('update')
-    const now = clock()
+    const now = how.clock()
     const at = new Date(now)
     const [trade] = await tx
       .select()
@@ -296,7 +309,7 @@ function withTrade(
       .where(and(eq(memberTrade.id, id), mineAt(memberId, at)))
     if (!trade) return no('not_found')
     const state = tradeState(trade, now)
-    if (state !== 'open' && state !== 'accepted') return no('closed')
+    if (state !== 'open' && state !== 'accepted' && !how.closedToo) return no('closed')
     if (trade.round !== round) return no('stale_round')
     const side: TradeSide = trade.fromMemberId === memberId ? 'from' : 'to'
     return run({
@@ -304,7 +317,10 @@ function withTrade(
       trade,
       side,
       at,
+      state,
       sameServer: [...pair.values()].every((profile) => profile.server === trade.server),
+      log: (kind) =>
+        tx.insert(memberTradeEvent).values({ tradeId: id, memberId, kind, round, createdAt: at }),
       save: async (set) => {
         const read = side === 'from' ? { fromReadAt: at } : { toReadAt: at }
         await tx
@@ -318,7 +334,7 @@ function withTrade(
 }
 
 /** Las almas de la oferta que vale ahora, desde un lado. */
-const currentSides = async (tx: Tx, { id, round }: Trade, side: TradeSide): Promise<Sides> =>
+export const currentSides = async (tx: Tx, { id, round }: Trade, side: TradeSide): Promise<Sides> =>
   sidesOf(await itemsOf(tx, [id]), round, side)
 
 /** Contesta con otra oferta: el turno pasa a la otra persona, con otros 3 días. */
@@ -386,9 +402,7 @@ export function changeTrade(
         return no('souls_unavailable', { missing })
       }
     }
-    await tx
-      .insert(memberTradeEvent)
-      .values({ tradeId: id, memberId, kind: action, round, createdAt: at })
+    await turn.log(action)
     return turn.save(
       action === 'accept'
         ? { status: 'accepted', expiresAt: new Date(at.getTime() + CONFIRM_TTL_MS) }
