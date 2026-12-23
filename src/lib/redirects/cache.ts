@@ -7,12 +7,8 @@ import { CHECKLISTS_TAG } from '../checklists/cache'
 import { DOFUS_GUIDES_TAG } from '../dofus-guides/cache'
 import { GUIDE_PAGES_TAG } from '../guides/cache'
 import { PAGES_TAG } from '../pages/cache'
-import { DATA_CACHE_REVALIDATE } from '../site/data-cache'
 
 export const REDIRECTS_TAG = 'redirects'
-
-/** Un día, como toda la caché de datos (src/lib/site/data-cache.ts). */
-export const REDIRECTS_REVALIDATE = DATA_CACHE_REVALIDATE
 
 /**
  * Las etiquetas de la lista de direcciones que pregunta el proxy (loadSlugLookup): las de todas
