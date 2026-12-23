@@ -1,8 +1,9 @@
 // Los manejadores de POST /api/personajes y PATCH /api/personajes/[id] (PROG-9, S15). Mismo
 // orden de comprobaciones que progress-http.ts, de la más barata a la más cara: cuentas
 // encendidas (404), Origin (403), sesión (401), límite de peticiones (429), id (404), tipo y
-// tamaño del cuerpo (415, 413), cuerpo (400) y, ya con la base, personaje propio (404) o límite
-// de personajes (403 `profile_limit`, o `premium_profile_limit` con Premium). Ninguna respuesta se guarda en una caché.
+// tamaño del cuerpo (415, 413), cuerpo (400) y, ya con la base, personaje propio (404), clase
+// sin servidor (400 `missing_server`; en el POST, antes del límite) o límite de personajes (403
+// `profile_limit`, o `premium_profile_limit` con Premium). Ninguna respuesta se guarda en una caché.
 
 import { memberAuthOptions } from './auth'
 import { isBreedId, isGender } from './breeds'
@@ -89,7 +90,8 @@ const FIELDS = ['name', 'breedId', 'gender', 'server'] as const
 /**
  * Lo común: Origin, sesión y límite, y luego el cuerpo ya validado. `name` es obligatorio en el
  * POST (`requireName`); `breedId` (una clase conocida), `gender` (`m` o `f`) y `server` (uno de
- * la lista) son opcionales y aceptan `null` para quitarlos. Un PATCH lleva al menos un campo.
+ * la lista) son opcionales y aceptan `null` para quitarlos; que una clase lleve servidor lo mira
+ * profiles.ts, con el personaje. Un PATCH lleva al menos un campo.
  */
 async function prepare(
   request: Request,
@@ -181,9 +183,9 @@ export async function handleProfilePatch(
         return reply(403, { error: 'profile_read_only' })
       }
     }
-    const profile = await updateProfile(ready.memberId, id, ready.changes, ready.db)
-    if (!profile) return reply(404)
-    return reply(200, { profile: view(profile) })
+    const result = await updateProfile(ready.memberId, id, ready.changes, ready.db)
+    if (result.ok) return reply(200, { profile: view(result.profile) })
+    return result.error === 'not_found' ? reply(404) : reply(400, { error: result.error })
   } catch (error) {
     return replyToFailure(error, reply, request, deps)
   }
@@ -205,7 +207,9 @@ export async function handleProfilePost(
       ready.db,
       new Date(ready.now),
     )
-    if (!result.ok) return reply(403, { error: result.error })
+    if (!result.ok) {
+      return reply(result.error === 'missing_server' ? 400 : 403, { error: result.error })
+    }
     return reply(201, { profile: view(result.profile) })
   } catch (error) {
     return replyToFailure(error, reply, request, deps)

@@ -81,7 +81,11 @@ async function newMember(premium: boolean, name = 'Aventura'): Promise<Who> {
       .insert(memberEntitlement)
       .values({ memberId: saved.id, source: 'manual', plan: 'beta', status: 'active' })
   }
-  const profile = await createProfile(saved.id, { name, breedId: 1, gender: 'f' }, db)
+  const profile = await createProfile(
+    saved.id,
+    { name, breedId: 1, gender: 'f', server: 'Dakal' },
+    db,
+  )
   if (!profile.ok) throw new Error('No creó el personaje')
   const headers = await test.getAuthHeaders({ userId: saved.id })
   return { id: saved.id, headers, profile: profile.profile.id }
@@ -767,7 +771,7 @@ describe('POST /api/grupos/invitacion/<código>', () => {
     expect((await join(guest.headers, code, guest.profile)).status).toBe(200)
     const other = await createProfile(
       guest.id,
-      { name: 'Otro', breedId: 3, gender: 'm' },
+      { name: 'Otro', breedId: 3, gender: 'm', server: 'Dakal' },
       payload.db.drizzle,
     )
     if (!other.ok) throw new Error('No creó el personaje')
@@ -928,7 +932,11 @@ describe('lo que se borra con la cuenta o el personaje', () => {
     const { group } = await newGroup()
     const other = await newGroup()
     const guest = await newMember(true)
-    const second = await createProfile(guest.id, { name: 'Dos', breedId: 4 }, payload.db.drizzle)
+    const second = await createProfile(
+      guest.id,
+      { name: 'Dos', breedId: 4, server: 'Dakal' },
+      payload.db.drizzle,
+    )
     if (!second.ok) throw new Error('No creó el personaje')
     const db = payload.db.drizzle
     await db.insert(memberGroupMember).values({

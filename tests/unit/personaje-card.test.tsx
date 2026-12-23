@@ -235,6 +235,19 @@ describe('PersonajeCard con personaje', () => {
     expect(announced).toBe(0)
   })
 
+  it('si el servidor dice que falta el servidor del personaje, sale junto a su campo', async () => {
+    await render()
+    await click(button('Editar personaje'))
+    reply(400, { error: 'missing_server' })
+
+    await submit()
+
+    const alert = $('[role="alert"]')!
+    expect(alert.textContent).toContain('Escoge el servidor de tu personaje.')
+    expect($('select')?.getAttribute('aria-describedby')).toContain(alert.id)
+    expect(document.activeElement).toBe($('select'))
+  })
+
   it('sin sesión (401) o con demasiados intentos (429) lo dice sin cerrar', async () => {
     await render()
     await click(button('Editar personaje'))

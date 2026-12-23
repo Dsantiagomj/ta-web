@@ -40,6 +40,7 @@ const FIELD_OF: Partial<Record<Failure, Field>> = {
 
 const SERVER_CODES = new Set<string>([
   'invalid_name',
+  'missing_server',
   'invalid_server',
   'invalid_gender',
   'invalid_breed',

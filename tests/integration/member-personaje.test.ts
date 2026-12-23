@@ -27,6 +27,7 @@ import {
   memberProgress,
   memberRateLimit,
 } from '@/lib/members/schema'
+import type { Server } from '@/lib/members/servers'
 
 import { startPayload } from './payload'
 
@@ -59,6 +60,17 @@ async function newMember() {
   const headers = await test.getAuthHeaders({ userId: saved.id })
   return { id: saved.id, headers }
 }
+
+/** El provisional, ya con servidor: una clase no se guarda sin él. */
+async function memberOn(server: Server) {
+  const who = await newMember()
+  await setRow(who.id, { server })
+  return who
+}
+
+/** Cambia el personaje directo en la base, sin pasar por la ruta. */
+const setRow = (memberId: string, values: Partial<typeof memberProfile.$inferInsert>) =>
+  payload.db.drizzle.update(memberProfile).set(values).where(eq(memberProfile.memberId, memberId))
 
 const deps = (): ProfilesDeps => ({
   auth,
@@ -239,7 +251,7 @@ describe('PATCH /api/personajes/[id]', () => {
 
 describe('PATCH /api/personajes/[id] con clase (breedId)', () => {
   it('guarda una clase conocida y la devuelve, también en /api/me', async () => {
-    const { id, headers } = await newMember()
+    const { id, headers } = await memberOn('Dakal')
     const [profile] = await profilesOf(id)
 
     const response = await patch(headers, profile!.id, { breedId: 4 })
@@ -252,7 +264,7 @@ describe('PATCH /api/personajes/[id] con clase (breedId)', () => {
         isDefault: true,
         breedId: 4,
         gender: null,
-        server: null,
+        server: 'Dakal',
       },
     })
     expect((await profilesOf(id))[0]!.breedId).toBe(4)
@@ -261,7 +273,7 @@ describe('PATCH /api/personajes/[id] con clase (breedId)', () => {
   })
 
   it('solo la clase deja el nombre como estaba', async () => {
-    const { id, headers } = await newMember()
+    const { id, headers } = await memberOn('Dakal')
     const [profile] = await profilesOf(id)
     await patch(headers, profile!.id, { name: 'Ayla' })
 
@@ -271,7 +283,7 @@ describe('PATCH /api/personajes/[id] con clase (breedId)', () => {
   })
 
   it('solo el nombre deja la clase como estaba', async () => {
-    const { id, headers } = await newMember()
+    const { id, headers } = await memberOn('Dakal')
     const [profile] = await profilesOf(id)
     await patch(headers, profile!.id, { breedId: 8 })
 
@@ -281,7 +293,7 @@ describe('PATCH /api/personajes/[id] con clase (breedId)', () => {
   })
 
   it('nombre y clase a la vez se guardan juntos', async () => {
-    const { id, headers } = await newMember()
+    const { id, headers } = await memberOn('Dakal')
     const [profile] = await profilesOf(id)
 
     const response = await patch(headers, profile!.id, { name: 'Ayla', breedId: 12 })
@@ -291,7 +303,7 @@ describe('PATCH /api/personajes/[id] con clase (breedId)', () => {
   })
 
   it('null quita la clase', async () => {
-    const { id, headers } = await newMember()
+    const { id, headers } = await memberOn('Dakal')
     const [profile] = await profilesOf(id)
     await patch(headers, profile!.id, { breedId: 3 })
 
@@ -303,7 +315,7 @@ describe('PATCH /api/personajes/[id] con clase (breedId)', () => {
   })
 
   it('una clase desconocida da 400 invalid_breed y no cambia nada', async () => {
-    const { id, headers } = await newMember()
+    const { id, headers } = await memberOn('Dakal')
     const [profile] = await profilesOf(id)
     await patch(headers, profile!.id, { breedId: 3 })
 
@@ -315,8 +327,8 @@ describe('PATCH /api/personajes/[id] con clase (breedId)', () => {
   })
 
   it('con el personaje de otro miembro da 404 y no toca la clase', async () => {
-    const owner = await newMember()
-    const intruder = await newMember()
+    const owner = await memberOn('Dakal')
+    const intruder = await memberOn('Dakal')
     const [profile] = await profilesOf(owner.id)
 
     const response = await patch(intruder.headers, profile!.id, { breedId: 5 })
@@ -407,6 +419,132 @@ describe('PATCH /api/personajes/[id] con sexo y servidor (S1, S2)', () => {
   }
 })
 
+describe('un personaje con clase lleva servidor', () => {
+  const failsWithoutServer = async (response: Response) => {
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({ error: 'missing_server' })
+  }
+  const CREATED = { name: 'Aria', breedId: 4, gender: 'f', server: 'Dakal' } as const
+  /** Uno de antes de pedir el servidor. */
+  const OLD = { ...CREATED, server: null } as const
+
+  for (const [label, server] of [
+    ['sin servidor', {}],
+    ['con el servidor en null', { server: null }],
+  ] as const) {
+    it(`POST con clase y ${label} no crea nada`, async () => {
+      const { id, headers } = await newMember()
+      await payload.db.drizzle.delete(memberProfile).where(eq(memberProfile.memberId, id))
+
+      await failsWithoutServer(await post(headers, { name: 'Aria', breedId: 4, ...server }))
+
+      expect(await profilesOf(id)).toEqual([])
+    })
+
+    it(`POST con clase y ${label} no rellena el provisional`, async () => {
+      const { id, headers } = await newMember()
+      const before = await profilesOf(id)
+
+      await failsWithoutServer(await post(headers, { name: 'Aria', breedId: 4, ...server }))
+
+      expect(await profilesOf(id)).toEqual(before)
+    })
+  }
+
+  it('el servidor que falta se dice antes que el límite de personajes', async () => {
+    const { id, headers } = await newMember()
+    await setRow(id, CREATED)
+
+    await failsWithoutServer(await post(headers, { name: 'Otra', breedId: 4 }))
+  })
+
+  it('createProfile directo tampoco lo crea', async () => {
+    const { id } = await newMember()
+
+    expect(await createProfile(id, { name: 'Aria', breedId: 4 }, payload.db.drizzle)).toEqual({
+      ok: false,
+      error: 'missing_server',
+    })
+  })
+
+  const PROVISIONAL = { breedId: null, gender: null, server: null }
+  for (const [label, row, body] of [
+    ['darle clase al provisional', PROVISIONAL, { breedId: 4 }],
+    ['darle clase y servidor null', PROVISIONAL, { breedId: 4, server: null }],
+    ['darle clase y quitar su servidor', { server: 'Dakal' }, { breedId: 4, server: null }],
+    ['quitar el servidor', CREATED, { server: null }],
+    ['quitar el servidor junto a otro campo', CREATED, { name: 'Nueva', server: null }],
+    ['cambiar la clase de uno antiguo', OLD, { breedId: 7 }],
+    ['volver a mandar null en uno antiguo', OLD, { name: 'Nueva', server: null }],
+  ] as const) {
+    it(`PATCH: ${label} da 400 missing_server y no cambia nada`, async () => {
+      const { id, headers } = await newMember()
+      await setRow(id, row)
+      const before = await profilesOf(id)
+
+      await failsWithoutServer(await patch(headers, before[0]!.id, body))
+
+      expect(await profilesOf(id)).toEqual(before)
+    })
+  }
+
+  for (const [label, row, body] of [
+    ['darle clase y servidor al provisional', PROVISIONAL, { breedId: 4, server: 'Dakal' }],
+    ['quitar el servidor sin clase', { server: 'Dakal' }, { server: null }],
+    ['quitar la clase y el servidor a la vez', CREATED, { breedId: null, server: null }],
+    ['cambiar la clase de uno con servidor', CREATED, { breedId: 7 }],
+    ['el nombre de uno antiguo', OLD, { name: 'Nueva' }],
+    ['el sexo de uno antiguo', OLD, { gender: 'm' }],
+    ['ponerle servidor a uno antiguo', OLD, { server: 'Brial' }],
+    ['quitarle la clase a uno antiguo', OLD, { breedId: null }],
+  ] as const) {
+    it(`PATCH: ${label} se guarda`, async () => {
+      const { id, headers } = await newMember()
+      await setRow(id, row)
+      const [before] = await profilesOf(id)
+
+      expect((await patch(headers, before!.id, body)).status).toBe(200)
+
+      expect(await profilesOf(id)).toEqual([{ ...before, ...body }])
+    })
+  }
+
+  it('el de otro miembro sigue siendo 404, también con Premium', async () => {
+    const owner = await newMember()
+    await setRow(owner.id, CREATED)
+    const intruder = await newMember()
+    await grant(intruder.id)
+    const [theirs] = await profilesOf(owner.id)
+
+    for (const who of [intruder, await newMember()]) {
+      expect((await patch(who.headers, theirs!.id, { server: null })).status).toBe(404)
+    }
+    expect((await patch(intruder.headers, randomUUID(), { breedId: 4 })).status).toBe(404)
+    expect(await profilesOf(owner.id)).toEqual([theirs])
+  })
+
+  it('darle clase y quitarle el servidor a la vez: solo pasa uno de los dos', async () => {
+    const members = await Promise.all(Array.from({ length: 12 }, () => memberOn('Dakal')))
+
+    const statuses = await Promise.all(
+      members.map(async ({ id, headers }) => {
+        const [profile] = await profilesOf(id)
+        const [breed, server] = await Promise.all([
+          patch(headers, profile!.id, { breedId: 4 }),
+          patch(headers, profile!.id, { server: null }),
+        ])
+        return [breed.status, server.status].sort()
+      }),
+    )
+
+    expect(statuses).toEqual(members.map(() => [200, 400]))
+    for (const { id } of members) {
+      const [row] = await profilesOf(id)
+      expect(row!.breedId !== null && row!.server === null).toBe(false)
+    }
+  })
+})
+
 describe('renameProfile', () => {
   it('lleva la propiedad en el WHERE: con un miembro ajeno no toca la fila', async () => {
     const owner = await newMember()
@@ -420,7 +558,7 @@ describe('renameProfile', () => {
       payload.db.drizzle,
     )
 
-    expect(result).toBeNull()
+    expect(result).toEqual({ ok: false, error: 'not_found' })
     expect((await profilesOf(owner.id))[0]!.name).toBe(profile!.name)
   })
 })
@@ -509,7 +647,7 @@ describe('POST /api/personajes', () => {
     const results = await Promise.all(
       members.map(async ({ id, headers }) => {
         const [creation, progress] = await Promise.all([
-          post(headers, { name: 'Ayla', breedId: 4 }),
+          post(headers, { name: 'Ayla', breedId: 4, server: 'Dakal' }),
           saveProgress(headers),
         ])
         return { id, statuses: [creation.status, progress.status] }
@@ -685,7 +823,7 @@ describe('personajes con Premium', () => {
     await fillTo(id, 99)
 
     expect((await ensureDefaultProfile(id, payload.db.drizzle)).id).toBe(first)
-    const response = await post(headers, { name: 'Ayla', breedId: 4 })
+    const response = await post(headers, { name: 'Ayla', breedId: 4, server: 'Dakal' })
 
     expect(response.status).toBe(201)
     expect(((await response.json()) as { profile: { id: string } }).profile.id).toBe(first)
