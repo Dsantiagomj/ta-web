@@ -103,6 +103,13 @@ describe('classifyPath', () => {
     })
   })
 
+  it('la de sus objetos, también', () => {
+    expect(classifyPath('/checklist-nebuloso/objetos', exists)).toEqual({
+      kind: 'lookup',
+      slug: 'checklist-nebuloso',
+    })
+  })
+
   it('todo lo demás es un 404 sin guardar: lo que piden los escáneres', () => {
     for (const path of [
       '/checklist-nebuloso/paso',
@@ -111,6 +118,8 @@ describe('classifyPath', () => {
       '/checklist-nebuloso/paso/12345',
       '/checklist-nebuloso/paso/1/2',
       '/checklists/paso/1',
+      '/checklist-nebuloso/objetos/1',
+      '/checklists/objetos',
       '/zz.php',
       '/f1234.php',
       '/.env',

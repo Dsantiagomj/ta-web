@@ -376,6 +376,9 @@ export const checklistPageStrings = {
   next: 'Paso siguiente',
   close: 'Cerrar el paso',
   totalsIntro: 'Todo lo que piden los pasos, sumado. Lo que solo hace falta tener no cuenta.',
+  /** Sin JavaScript, el enlace a la página de Objetos. */
+  totalsOpen: 'Ver los objetos',
+  totalsLate: 'Los objetos no terminaron de cargar. Recarga la página para intentarlo otra vez.',
   /** Dónde se pide un objeto de Objetos; el 0 son los prerrequisitos. */
   totalsSteps: (steps: number[]) => {
     const own = steps.filter((n) => n > 0)

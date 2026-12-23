@@ -28,7 +28,7 @@ import {
 import type { SoulsReadData } from './souls'
 import { objectiveText, type ObjectiveNames } from './objective-text'
 import { populated, relationId, shown, type Relation } from './relations'
-import { stepPagePath } from './step-url'
+import { stepPagePath, totalsPagePath } from './step-url'
 import { checklistPageStrings as s, checklistStrings } from './strings'
 
 type Step = NonNullable<Checklist['steps']>[number]
@@ -1064,15 +1064,26 @@ export function checklistRoute(
   return legacyRoute(checklist, preview, siteUrl)
 }
 
-/** Las migas de la página de un paso: las de la checklist y, delante, la propia checklist. */
-export function stepBreadcrumb(
-  view: Pick<ChecklistView, 'slug' | 'title' | 'breadcrumb'>,
+type Trail = Pick<ChecklistView, 'slug' | 'title' | 'breadcrumb'>
+
+/** Las migas de una parte con su propia página: las de la checklist y, detrás, la checklist. */
+const partBreadcrumb = (view: Trail, part: { name: string; href: string }, siteUrl: string) =>
+  buildBreadcrumb(
+    [...view.breadcrumb.parents, { name: view.title, href: `/${view.slug}` }],
+    part,
+    siteUrl,
+  )
+
+export const stepBreadcrumb = (
+  view: Trail,
   step: Pick<StepView, 'n' | 'label'>,
   siteUrl: string,
-): BreadcrumbData {
-  return buildBreadcrumb(
-    [...view.breadcrumb.parents, { name: view.title, href: `/${view.slug}` }],
+): BreadcrumbData =>
+  partBreadcrumb(
+    view,
     { name: `${s.stepPrefix(step.n)}${step.label}`, href: stepPagePath(view.slug, step.n) },
     siteUrl,
   )
-}
+
+export const totalsBreadcrumb = (view: Trail, siteUrl: string): BreadcrumbData =>
+  partBreadcrumb(view, { name: s.tabs.items, href: totalsPagePath(view.slug) }, siteUrl)

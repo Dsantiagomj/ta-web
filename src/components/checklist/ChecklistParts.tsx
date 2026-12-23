@@ -27,7 +27,7 @@ import type { MentionPart } from '@/lib/checklists/mentions'
 import { stepSections } from '@/lib/checklists/page'
 import { questPlaces, type QuestPlaces } from '@/lib/checklists/places'
 import { PREREQUISITE_PART } from '@/lib/checklists/progress/store'
-import { stepPagePath } from '@/lib/checklists/step-url'
+import { stepPagePath, totalsPagePath } from '@/lib/checklists/step-url'
 import { checklistPageStrings as s } from '@/lib/checklists/strings'
 import { formatAmount } from '@/lib/guides/display'
 import { fold } from '@/lib/text/fold'
@@ -1098,6 +1098,42 @@ function TotalSlot({ row, category }: { row: TotalRowView; category: string }) {
       {row.group && <span className="ck-slot__g">{row.group}</span>}
       <span className="ck-slot__s">{s.totalsSteps(row.steps)}</span>
     </li>
+  )
+}
+
+/**
+ * El hueco de Objetos en la página, hasta que la isla los trae al abrir su pestaña: en una
+ * checklist larga son miles de elementos que casi nadie abre. Con la misma introducción que
+ * Totals, para que al llegar nada se mueva; sin JavaScript, el enlace a su página.
+ */
+export function TotalsPlaceholder({ slug }: { slug: string }) {
+  return (
+    <div className="ck-pad" data-ck-totals>
+      <h2 className="sr-only">{s.tabs.items}</h2>
+      <p className="ck-text ck-intro">{s.totalsIntro}</p>
+      <a className="ck-btn ck-nojs" href={totalsPagePath(slug)} rel="nofollow">
+        {s.totalsOpen}
+      </a>
+      <div className="ck-hold ck-hold--totals">
+        <p className="sr-only" role="status" data-ck-totals-status />
+        <div className="ck-hold__bones" aria-hidden="true">
+          <Bone className="ck-hold__find" />
+          <Bone className="ck-hold__h" />
+          <div className="ck-slots">
+            {Array.from({ length: 12 }, (_, index) => (
+              <Bone key={index} className="ck-hold__slot" />
+            ))}
+          </div>
+        </div>
+        <p className="ck-hold__late">{s.totalsLate}</p>
+        <div className="ck-hold__fail">
+          <p role="alert" data-ck-totals-alert />
+          <button type="button" className="ck-btn" data-ck-totals-retry>
+            {s.retry}
+          </button>
+        </div>
+      </div>
+    </div>
   )
 }
 

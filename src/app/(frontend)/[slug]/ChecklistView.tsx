@@ -11,7 +11,7 @@ import {
   StepList,
   StepPlaceholder,
   StepSheet,
-  Totals,
+  TotalsPlaceholder,
 } from '@/components/checklist/ChecklistParts'
 import { earlyPickScript } from '@/components/checklist/early-pick'
 import { PageEnhancements } from '@/components/game/PageEnhancements'
@@ -33,8 +33,8 @@ import { LivePreviewRefresh } from './LivePreviewRefresh'
  * con el huevo y la ventana con sus tres partes: el Diario (la lista de pasos y, al lado, el
  * paso abierto; en el móvil se abre en una hoja), Prerrequisitos y Objetos. Todo se pinta en
  * el servidor, pero la página solo lleva el primer paso: con todos pesaba más de 10 MB en las
- * largas (SA-55). Los demás los pide la isla al abrirlos (api/pasos) o, sin JavaScript, son una
- * página cada uno (/<slug>/paso/<n>).
+ * largas (SA-55). Los demás, y Objetos, los pide la isla al abrirlos (api/pasos, api/objetos) o,
+ * sin JavaScript, son una página cada uno (/<slug>/paso/<n>, /<slug>/objetos).
  *
  * Dos islas: la de la checklist (pestañas, elegir paso, buscar y el progreso guardado en el
  * navegador) y la de las guías (copiar nombres y coordenadas).
@@ -86,7 +86,7 @@ export function ChecklistView({
           )}
           {view.totalsCount > 0 && (
             <div className="ck-panel" id="ck-p-obj" data-panel="obj">
-              <Totals view={view} />
+              <TotalsPlaceholder slug={view.slug} />
             </div>
           )}
         </section>

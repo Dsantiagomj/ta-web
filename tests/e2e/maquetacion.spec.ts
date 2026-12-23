@@ -195,6 +195,8 @@ async function lintOpenChecklist(page: Page, path: string) {
     if (!(await link.count())) continue
     await link.click()
     await expect(page.locator(`#ck-p-${tab}`)).toBeVisible()
+    // Objetos llega del servidor al abrir su pestaña.
+    await expect(page.locator(`#ck-p-${tab} [data-ck-totals]`)).toHaveCount(0)
     await settle(page)
     found.push(...label(`${path} pestaña ${tab}`, await lintLayout(page)))
   }

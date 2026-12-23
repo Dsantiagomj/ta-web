@@ -4,12 +4,14 @@
 
 import type { ChecklistIslandData } from '@/lib/checklists/page'
 import { CHARACTER_KEY, readCharacters } from '@/lib/checklists/progress/character'
+import { checklistTotalsUrl } from '@/lib/checklists/step-url'
 import { fold } from '@/lib/text/fold'
 
 import type { GroupUi } from './group-ui'
 import { checklistIslandStrings as s } from './island-strings'
 import type { ProgressUi } from './progress-ui'
 import { createStepLoader, stepAfter } from './step-loader'
+import { createTotalsLoader } from './totals-loader'
 
 /** Cuánto sigue a la vista el paso de antes mientras llega el nuevo: si es rápido, no hay esqueleto. */
 const HOLD_MS = 150
@@ -45,10 +47,18 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
   let ready = false
   let progress: ProgressUi | null = null
   let group: GroupUi | null = null
-  const loader = createStepLoader({
+  const version = {
     slug: latest().slug,
     stamp: latest().stamp ?? '',
     preview: location.pathname.startsWith('/vista-previa/'),
+  }
+  const totals = createTotalsLoader({
+    hold: $('[data-ck-totals]'),
+    url: checklistTotalsUrl(version),
+    onArrive: (part) => progress?.adopt(part),
+  })
+  const loader = createStepLoader({
+    ...version,
     stepIds: latest().steps.map(([stepId]) => stepId),
     pane,
     onArrive: (step) => {
@@ -84,6 +94,7 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
       panel.toggleAttribute('data-active', panel.dataset.panel === name)
     }
     search?.closest('label')?.toggleAttribute('hidden', name !== 'diario')
+    if (name === 'obj') totals.load()
   }
   selectTab('diario')
   /** Cambia de pestaña a petición de quien lee: la dirección dice dónde está. */
@@ -220,6 +231,10 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
       openLater(current, sheet.open)
       return
     }
+    if (target.closest('[data-ck-totals-retry]')) {
+      totals.load()
+      return
+    }
     // Un clic en el propio <dialog> puede caer en su fondo o en un hueco de la hoja: solo
     // el de fuera de su rectángulo la cierra.
     if (target === sheet) {
@@ -269,15 +284,20 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
     }
   }
 
-  // Con el puntero parado en un paso, o al pulsarlo, se pide ya: al soltar suele estar aquí.
+  // Con el puntero parado en un paso o en la pestaña Objetos, o al pulsarlos, se pide ya: al soltar suele estar aquí.
   let hover: ReturnType<typeof setTimeout> | undefined
   const onPointer = (event: PointerEvent) => {
     clearTimeout(hover)
     const target = event.target instanceof Element ? event.target : null
     const n = Number(target?.closest<HTMLElement>('a[data-pick]')?.dataset.pick)
-    if (!n) return
-    if (event.type === 'pointerdown') prefetch(n)
-    else if (event.pointerType === 'mouse') hover = setTimeout(() => prefetch(n), HOVER_MS)
+    const ask = n
+      ? () => prefetch(n)
+      : target?.closest('[data-tab="obj"]')
+        ? () => totals.load()
+        : null
+    if (!ask) return
+    if (event.type === 'pointerdown') ask()
+    else if (event.pointerType === 'mouse') hover = setTimeout(ask, HOVER_MS)
   }
 
   // Al cerrar la hoja, el foco vuelve al paso de la lista.
@@ -382,6 +402,7 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
     clearTimeout(hover)
     restore()
     loader.destroy()
+    totals.destroy()
     document.removeEventListener('click', onClick)
     document.removeEventListener('keydown', onKeyDown)
     document.removeEventListener('pointerover', onPointer)

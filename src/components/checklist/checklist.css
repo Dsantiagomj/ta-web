@@ -652,6 +652,32 @@ html[data-js] .ck:not([data-ck-ready]) .ck-hold__late {
   display: none;
 }
 
+/* Objetos (TotalsPlaceholder): su panel solo se ve con su pestaña abierta. */
+html[data-js] .ck-hold--totals {
+  display: grid;
+  height: auto;
+  padding: 0;
+}
+
+.ck-hold__find {
+  max-width: 24rem;
+  height: 2.75rem;
+}
+
+.ck-hold__slot {
+  width: 4.5rem;
+  height: 7rem;
+  margin-inline: auto;
+}
+
+[data-ck-totals][data-error] .ck-hold__fail {
+  display: grid;
+}
+
+[data-ck-totals][data-error] .ck-hold__bones {
+  display: none;
+}
+
 .ck-sheet .ck-hold {
   min-height: 0;
   padding-top: 1.875rem;
@@ -1661,9 +1687,10 @@ a.ck-q__t:focus-visible {
   border-bottom: 1px solid var(--color-line);
 }
 
+/* 7.5rem: «Hongos micosianos congelados» cabe en dos líneas, no una palabra por línea. */
 .ck-slots {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
   gap: 1rem 0.75rem;
   margin: 0;
   padding: 0;
