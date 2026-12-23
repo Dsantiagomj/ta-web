@@ -317,10 +317,16 @@ describe('las misiones de cada logro, para el progreso de un personaje', () => {
     dofusId,
     ...extra,
   })
-  /** El logro «La ocasión hace al ladrón» con los cambios de la prueba. */
+  /** El logro del juego que pide solo misiones: cada una está también en sus objetivos. */
+  const onlyQuests = (count: number) => ({
+    quests: Array.from({ length: count }, () => ({})),
+    objectives: Array.from({ length: count }, (_, index) => ({ name: `Misión ${index + 1}` })),
+  })
+  /** «La ocasión hace al ladrón» con los cambios de la prueba; sin decirlo, pide solo sus filas. */
   const achievementWith = (changes: Partial<IndexData['pages'][number]>) => {
     const input = data()
-    Object.assign(input.pages[0]!, changes)
+    const achievement = onlyQuests(changes.quests?.length ?? 0)
+    Object.assign(input.pages[0]!, { achievement, ...changes })
     return metalogrosIndexView(input)
       .sections.flatMap((section) => section.zones)
       .flatMap((zone) => zone.achievements)
@@ -356,6 +362,23 @@ describe('las misiones de cada logro, para el progreso de un personaje', () => {
       })
     expect(asks(['Misión 1'])).not.toHaveProperty('more')
     expect(asks(['Misión 1', 'Fular de Explingon']).more).toBe(true)
+  })
+
+  it('sin saber todo lo que pide el logro, tampoco basta con sus misiones', () => {
+    const quests = [{ quests: [q(1)] }, { quests: [q(2)] }]
+    const { quests: gameQuests, objectives } = onlyQuests(2)
+    const more = (achievement: IndexData['pages'][number]['achievement']) =>
+      achievementWith({ quests, achievement }).more
+    // Con el dato completo, sus misiones bastan.
+    expect(more({ quests: gameQuests, objectives })).toBeUndefined()
+    // La importación pone cada misión también en los objetivos: vacíos o de menos, faltan.
+    expect(more({ quests: gameQuests, objectives: [] })).toBe(true)
+    expect(more({ quests: gameQuests, objectives: null })).toBe(true)
+    expect(more({ quests: gameQuests, objectives: objectives.slice(1) })).toBe(true)
+    // Sin nada del juego: DofusDB no dio sus objetivos, o la página no tiene logro.
+    expect(more({ quests: [], objectives: [] })).toBe(true)
+    expect(more(null)).toBe(true)
+    expect(more(7)).toBe(true)
   })
 
   it('una fila cuya misión no se puede marcar deja el logro sin saberse', () => {

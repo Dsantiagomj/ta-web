@@ -289,7 +289,7 @@ export async function readMetalogrosIndex(payload: Payload): Promise<IndexData> 
     // Sin select: con él, Payload no trae las relaciones de dentro del array.
     depth: 2,
     populate: {
-      // Los objetivos y sus misiones: si hay más objetivos, el logro pide algo más.
+      // Los objetivos y sus misiones: solo si son los mismos se sabe que no pide algo más.
       achievements: { icon: true, correction: true, objectives: true, quests: true },
       quests: { dofusId: true, name: true, levelMin: true, correction: true },
       'achievement-groups': { name: true, slug: true },

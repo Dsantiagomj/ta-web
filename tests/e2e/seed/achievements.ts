@@ -122,7 +122,7 @@ async function findOne<T extends { id: number }>(
 export async function seedAchievements(payload: Payload): Promise<void> {
   const quests = []
   for (const dofusId of [1975, 1976, 1977]) {
-    const quest = await findOne<{ id: number }>(payload, 'quests', 'dofusId', dofusId)
+    const quest = await findOne<{ id: number; name: string }>(payload, 'quests', 'dofusId', dofusId)
     if (!quest) throw new Error(`Falta la misión ${dofusId}: siembra antes las guías`)
     quests.push(quest)
   }
@@ -236,6 +236,10 @@ export async function seedAchievements(payload: Payload): Promise<void> {
           dofusId: page.dofusId,
           name: page.name,
           icon: icon.id,
+          // Como el refresco: cada misión está en las dos listas. Sin ellas no se sabe si el
+          // logro pide algo más, y nunca sale completo.
+          quests: page.quests.map((quest) => ({ name: quest.name, quests: [quest.id] })),
+          objectives: page.quests.map((quest) => ({ name: quest.name })),
           countsFor: [{ dofusId: 1677, ...seedAchievement.countsFor, icon: icon.id }],
         },
       }))

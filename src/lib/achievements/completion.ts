@@ -11,8 +11,8 @@ export interface AchievementRows {
   /** Sus filas de misiones (achievementRowsAttr). Sin misiones, nada. */
   rows?: string
   /**
-   * Pide algo que el progreso no sabe (un objeto, un nivel, otro logro): se ve cuántas de sus
-   * misiones están hechas, pero nunca que esté completo.
+   * Pide algo que el progreso no sabe (un objeto, un nivel, otro logro), o no se sabe todo lo
+   * que pide: se ve cuántas de sus misiones están hechas, pero nunca que esté completo.
    */
   more?: boolean
 }
