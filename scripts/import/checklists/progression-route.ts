@@ -34,7 +34,7 @@ export const PROGRESSION_ROUTE: RouteChange = {
     {
       key: 236,
       from: '«El fin de la eternidad» si ya la completaste.',
-      to: '«El fin de la eternidad». Antes captura las almas que te falten: los jefes de mazmorra y los archimonstruos. La checklist del Dofus Ocre te dice cuáles son.',
+      to: '«El fin de la eternidad». Antes captura las almas que te falten: los jefes de mazmorra y los archimonstruos. La checklist del «Dofus Ocre» te dice cuáles son.',
     },
   ],
   zones: [{ key: 29, from: 'Niv. 50 · Vuelta al mundo', to: 'Niv. 55 · Vuelta al mundo' }],
