@@ -12,6 +12,7 @@ import {
 } from './achievement-fields'
 import { refuseReferencedDelete } from './delete-guard'
 import {
+  clearOnDuplicate,
   importMarkerAccess,
   isAdmin,
   isPanelUser,
@@ -285,10 +286,11 @@ export const AchievementPages: CollectionConfig = {
     {
       // Lo último que escribió la importación de la prosa de Torre en la entrada y el cierre:
       // al repetirla, un campo que ya no coincide lo cambió Torre y no se toca
-      // (scripts/import/achievements/load-prose.ts).
+      // (scripts/import/achievements/load-prose.ts). La copia es del editor que la hace.
       name: 'importSnapshot',
       type: 'json',
       access: importMarkerAccess,
+      hooks: { beforeDuplicate: [clearOnDuplicate] },
       admin: { hidden: true },
     },
     {

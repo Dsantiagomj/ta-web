@@ -205,6 +205,34 @@ describe('lo importado y sus copias', () => {
     })
   })
 
+  it('la copia de una página de logro pierde la marca de la importación de su prosa', async () => {
+    const original = await payload.create({
+      collection: 'achievement-pages',
+      data: {
+        name: 'Logro con prosa importada',
+        slug: nextSlug(),
+        importSnapshot: { intro: 'Prosa importada' },
+      } as never,
+    })
+    const copy = await payload.duplicate({
+      collection: 'achievement-pages',
+      id: original.id,
+      data: { slug: nextSlug() },
+      user: editor,
+      overrideAccess: false,
+    })
+    expect(copy.importSnapshot ?? null).toBeNull()
+    const kept = await payload.findByID({ collection: 'achievement-pages', id: original.id })
+    expect(kept.importSnapshot).toEqual({ intro: 'Prosa importada' })
+    // Un logro solo lo borra un administrador, también una copia.
+    await payload.delete({
+      collection: 'achievement-pages',
+      id: copy.id,
+      user: admin,
+      overrideAccess: false,
+    })
+  })
+
   it('una dirección de Squarespace vacía no cuenta como importada', async () => {
     const guide = await payload.create({
       collection: 'quest-guides',
