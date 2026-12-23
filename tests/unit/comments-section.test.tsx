@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { CommentsSection } from '@/components/game/comments/CommentsSection'
+import type { Me } from '@/lib/site/me'
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -65,10 +66,7 @@ describe('CommentsIsland', () => {
 
 describe('revealForMember (beta)', () => {
   const section = () => ({ hidden: true })
-  const me =
-    (body: unknown, ok = true) =>
-    async () =>
-      ({ ok, json: async () => body }) as Response
+  const me = (body: unknown) => async () => body as Me | null
 
   it('con sesión abre la sección y dice que hay que cargar la isla', async () => {
     const { revealForMember } = await import('@/components/game/comments/beta-reveal')
@@ -77,17 +75,11 @@ describe('revealForMember (beta)', () => {
     expect(target.hidden).toBe(false)
   })
 
-  it('sin sesión, con un error o sin red la sección sigue oculta', async () => {
+  it('sin sesión, sin indicio o con un error la sección sigue oculta', async () => {
     const { revealForMember } = await import('@/components/game/comments/beta-reveal')
-    for (const fetcher of [
-      me({ signedIn: false }),
-      me(null, false),
-      async () => {
-        throw new Error('offline')
-      },
-    ]) {
+    for (const ask of [me({ signedIn: false }), me(null)]) {
       const target = section()
-      expect(await revealForMember(target, fetcher)).toBe(false)
+      expect(await revealForMember(target, ask)).toBe(false)
       expect(target.hidden).toBe(true)
     }
   })

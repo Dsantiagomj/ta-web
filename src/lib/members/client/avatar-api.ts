@@ -1,9 +1,7 @@
 // La imagen de la cuenta desde el navegador (S6): subirla y quitarla con /api/cuenta/avatar. El
 // tamaño y los tipos son los del servidor (avatar.ts los toma de aquí): el navegador avisa antes
 // para no mandar un archivo que se va a rechazar.
-import { ACCOUNT_CHANGED_EVENT } from '@/lib/site/account-events'
-
-export { ACCOUNT_CHANGED_EVENT }
+import { accountChanged } from '@/lib/site/me'
 
 /** Lo más que pesa una imagen subida, antes de reducirla. */
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024
@@ -52,6 +50,4 @@ export function removeAvatar(): Promise<AvatarFailure | null> {
 }
 
 /** Avisa a la cabecera para que vuelva a pedir /api/me y pinte la imagen o el personaje nuevos. */
-export function announceAccountChange(): void {
-  window.dispatchEvent(new Event(ACCOUNT_CHANGED_EVENT))
-}
+export const announceAccountChange = accountChanged

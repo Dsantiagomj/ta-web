@@ -57,6 +57,30 @@ describe('/api/auth cuando algo falla', () => {
   })
 })
 
+describe('/api/auth y el indicio de sesión (SA-12)', () => {
+  const answer = async (setCookie?: string) => {
+    const headers = new Headers(setCookie ? { 'set-cookie': setCookie } : undefined)
+    getMemberAuth.mockResolvedValue({
+      handler: () => Promise.resolve(new Response('{}', { headers })),
+    })
+    const { GET } = await import('@/app/(frontend)/api/auth/[...all]/route')
+    const response = await GET(request())
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+    return response.headers.getSetCookie()
+  }
+
+  it('lo añade a la respuesta que abre una sesión y lo quita en la que la cierra', async () => {
+    const open = 'ta-session=tok.firma; Max-Age=2592000; Path=/; HttpOnly; SameSite=Lax'
+    expect(await answer(open)).toEqual([
+      open,
+      'ta-member=1; Path=/; Max-Age=31536000; SameSite=Lax',
+    ])
+    const closed = 'ta-session=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax'
+    expect(await answer(closed)).toEqual([closed, 'ta-member=; Path=/; Max-Age=0; SameSite=Lax'])
+    expect(await answer()).toEqual([])
+  })
+})
+
 describe('/api/auth y la IP del visitante', () => {
   const env = { EDGE_SECRET: process.env.EDGE_SECRET, NODE_ENV: process.env.NODE_ENV }
   afterEach(() => {

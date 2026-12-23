@@ -35,16 +35,17 @@ test.describe('cabeceras de caché', () => {
 
   // S11 (AUTH-10): una cookie de sesión de miembro no cambia nada. La cabecera pide /api/me con
   // fetch al cargar; el HTML guardado es el mismo para todos.
-  test('con cookie de sesión de miembro, la guía sigue saliendo de la caché', async ({
-    request,
-  }) => {
+  // El indicio de sesión (`ta-member`, SA-12) lo lee solo el navegador.
+  test('con las cookies de un miembro, la guía sigue saliendo de la caché', async ({ request }) => {
     const path = `/${seedGuide.slug}`
     const cookie =
-      'better-auth.session_token=sesion.falsa; __Secure-better-auth.session_token=sesion.falsa'
-    await request.get(path, { headers: { cookie } })
+      'ta-session=sesion.falsa; __Secure-ta-session=sesion.falsa; ta-member=1; ta-last-method=email'
+    const anonymous = await (await request.get(path)).text()
     const response = await request.get(path, { headers: { cookie } })
     expect(response.status()).toBe(200)
+    expect(await response.text()).toBe(anonymous)
     expect(response.headers()['x-nextjs-cache']).toBe('HIT')
+    expect(response.headers()['cache-control']).toMatch(/s-maxage=\d+/)
     expect(response.headers()['cache-control']).not.toMatch(/private|no-store/)
     expect(response.headers().vary ?? '').not.toMatch(/cookie/i)
     expect(response.headers()['set-cookie']).toBeUndefined()

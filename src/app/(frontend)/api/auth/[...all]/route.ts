@@ -7,6 +7,7 @@ import { getMemberAuth } from '@/lib/members/auth'
 import { withBoundedBody } from '@/lib/members/auth-body'
 import { edgeSecretFrom, withTrustedClientIp } from '@/lib/members/client-ip'
 import { membersEnabled } from '@/lib/members/flags'
+import { hintFromAuth } from '@/lib/members/session-hint'
 
 export const dynamic = 'force-dynamic'
 
@@ -47,6 +48,8 @@ async function handle(request: Request): Promise<Response> {
   }
   const headers = new Headers(response.headers)
   headers.set('Cache-Control', NO_STORE)
+  const hint = hintFromAuth(headers.getSetCookie())
+  if (hint) headers.append('Set-Cookie', hint)
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,

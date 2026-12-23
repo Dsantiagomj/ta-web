@@ -2,7 +2,7 @@ import type { Browser, BrowserContext, Page } from '@playwright/test'
 
 import {
   ORIGIN,
-  SESSION_COOKIE,
+  memberCookies,
   freshEmail,
   newClient,
   registerVerified,
@@ -37,8 +37,6 @@ export async function signedInBrowser(
   }
 
   const context = await browser.newContext({ baseURL: ORIGIN })
-  await context.addCookies([
-    { name: SESSION_COOKIE, value: pair.slice(SESSION_COOKIE.length + 1), url: ORIGIN },
-  ])
+  await context.addCookies(memberCookies(pair))
   return { context, page: await context.newPage(), email, cookie: pair }
 }

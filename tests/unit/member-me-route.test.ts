@@ -80,6 +80,18 @@ describe('/api/me', () => {
     expect(headers.get('cookie')).toBe('better-auth.session_token=abc')
   })
 
+  it('con sesión renueva el indicio, sin sesión lo quita, y a un visitante no le pone nada', async () => {
+    getAccount.mockResolvedValue({ signedIn: true, name: 'Mariana' })
+    expect((await call('ta-session=abc')).headers.getSetCookie()).toEqual([
+      'ta-member=1; Path=/; Max-Age=31536000; SameSite=Lax',
+    ])
+    getAccount.mockResolvedValue({ signedIn: false })
+    expect((await call('ta-member=1')).headers.getSetCookie()).toEqual([
+      'ta-member=; Path=/; Max-Age=0; SameSite=Lax',
+    ])
+    expect((await call()).headers.getSetCookie()).toEqual([])
+  })
+
   it('si la sesión o la base fallan, responde 500 sin caché y avisa a Sentry', async () => {
     const error = new Error('la base no responde')
     getAccount.mockRejectedValue(error)
@@ -89,5 +101,7 @@ describe('/api/me', () => {
     expect(response.status).toBe(500)
     expect(response.headers.get('cache-control')).toBe('private, no-store')
     expect(captureException).toHaveBeenCalledWith(error)
+    // Un fallo no dice que no haya sesión: el indicio se queda como estaba.
+    expect(response.headers.getSetCookie()).toEqual([])
   })
 })

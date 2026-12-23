@@ -1,5 +1,6 @@
 import { isDevEnvironment } from '@/lib/dev-gate/dev-gate'
-import { SHARED_ME_KEY } from '@/lib/site/shared-me'
+import { SHARED_ME_KEY } from '@/lib/site/me'
+import { MAY_HAVE_SESSION } from '@/lib/site/session-hint'
 
 import type { AdNetwork } from './networks'
 
@@ -49,6 +50,7 @@ export function servesAds(pathname: string): boolean {
   try {
     path = decodeURIComponent(pathname)
   } catch {
+    // Una dirección mal codificada la escribe cualquiera: no es un error que reportar.
     return false
   }
   if (path.includes('%')) return false
@@ -59,9 +61,10 @@ export function servesAds(pathname: string): boolean {
 /**
  * Script inline del <head> que carga las redes de anuncios del panel. Las páginas son ISR (el
  * mismo HTML para todos), así que el servidor no distingue a un miembro premium: el navegador
- * pregunta antes a /api/me y, con `premium: true`, no carga ninguna. La misma petición sirve al
- * botón de cuenta de la cabecera (`window.__taMe`, que lee AccountSlot): la página sigue haciendo
- * una sola llamada. Con las cuentas apagadas no hay /api/me: anuncios para todos.
+ * pregunta antes a /api/me y, con `premium: true`, no carga ninguna. La petición queda en
+ * `window.__taMe`, de donde la toma `getMe` (src/lib/site/me.ts): la página entera hace una sola.
+ * Sin indicio de sesión (src/lib/site/session-hint.ts) no se pregunta, y con las cuentas apagadas
+ * no hay /api/me: anuncios.
  *
  * - Si /api/me falla o tarda más de ME_TIMEOUT_MS, anuncios: no se sabe que sea premium. El
  *   botón de cuenta sigue esperando su respuesta.
@@ -74,7 +77,8 @@ export function servesAds(pathname: string): boolean {
  *   consentimiento está resuelto (`tcloaded`, o `useractioncomplete` cuando el visitante responde
  *   al banner). Cada red lee luego su propio consentimiento en esa API. Sin API, con la CMP
  *   fallando, si una de las primeras no carga, o si no hay ninguna activa, las que esperan no
- *   cargan: nunca sin el banner.
+ *   cargan: nunca sin el banner. Lo que lance `__tcfapi` se ignora a propósito: es código de la
+ *   CMP, no nuestro, y el resultado ya es el seguro (esas redes no cargan).
  * - Ni en un marco (la vista previa en vivo del panel enmarca la web) ni en NO_ADS_PATHS,
  *   comparadas como servesAds (decodificada una vez, en minúsculas, sin barras repetidas, nada
  *   con «%»). Los enlaces a /cuenta del menú de cuenta son <a> normales: una navegación dentro de
@@ -98,9 +102,10 @@ export function adsScript({
       c: network.waitsForConsent ? 1 : 0,
     })),
     k: SHARED_ME_KEY,
+    h: MAY_HAVE_SESSION.source,
     x: NO_ADS_PATHS,
     t: ME_TIMEOUT_MS,
     w: TCF_WAIT_MS,
   }).replace(/</g, '\\u003c')
-  return `(function(c){var w=window,d=document,h=d.documentElement,me=null;if(c.m){me=fetch('/api/me',{cache:'no-store',credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});w[c.k]=me}if(w.top!==w)return;var p;try{p=decodeURIComponent(w.location.pathname)}catch(e){return}if(p.indexOf('%')>=0)return;p=p.toLowerCase().replace(/\\/{2,}/g,'/');for(var i=0;i<c.x.length;i++){if(p===c.x[i]||p.indexOf(c.x[i]+'/')===0)return}var first=[],later=[];for(i=0;i<c.n.length;i++)(c.n[i].c?later:first).push(c.n[i]);function add(n,done){var e=d.createElement('script');e.async=true;e.src=n.s;if(n.x)e.crossOrigin='anonymous';if(done)e.onload=done;d.head.appendChild(e)}function consented(){var waited=0,done=0;(function check(){if(typeof w.__tcfapi==='function'){try{w.__tcfapi('addEventListener',2,function(tc,ok){if(done||!ok||!tc)return;if(tc.gdprApplies===false||tc.eventStatus==='tcloaded'||tc.eventStatus==='useractioncomplete'){done=1;for(var j=0;j<later.length;j++)add(later[j])}})}catch(e){}}else if(waited<c.w){waited+=100;w.setTimeout(check,100)}})()}function watch(){var t=0,last='';function measure(){t=0;var b=0,v=w.innerHeight,l=d.querySelectorAll('ins.adsbygoogle[data-anchor-status]');for(var i=0;i<l.length;i++){var r=l[i].getBoundingClientRect();if(r.height>0&&r.top>v/2&&r.bottom>=v-1)b=Math.max(b,Math.ceil(v-r.top))}var q=b+'px';if(q!==last){last=q;h.style.setProperty('--ads-bottom',q)}}function queue(){if(!t)t=w.requestAnimationFrame(measure)}new w.MutationObserver(queue).observe(h,{subtree:true,childList:true,attributes:true,attributeFilter:['style','data-anchor-status']});w.addEventListener('resize',queue)}var answer=me&&Promise.race([me,new Promise(function(r){w.setTimeout(function(){r(null)},c.t)})]);var loaded=new Promise(function(r){if(d.readyState==='complete')r();else w.addEventListener('load',function(){r()})});Promise.all([answer,loaded]).then(function(v){if(v[0]&&v[0].premium===true)return;var pending=first.length;function one(){pending--;if(!pending&&later.length)consented()}for(var j=0;j<first.length;j++)add(first[j],one);watch()})})(${config});`
+  return `(function(c){var w=window,d=document,h=d.documentElement,me=null;if(c.m&&new RegExp(c.h).test(d.cookie)){me=fetch('/api/me',{cache:'no-store',credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});w[c.k]=me}if(w.top!==w)return;var p;try{p=decodeURIComponent(w.location.pathname)}catch(e){return}if(p.indexOf('%')>=0)return;p=p.toLowerCase().replace(/\\/{2,}/g,'/');for(var i=0;i<c.x.length;i++){if(p===c.x[i]||p.indexOf(c.x[i]+'/')===0)return}var first=[],later=[];for(i=0;i<c.n.length;i++)(c.n[i].c?later:first).push(c.n[i]);function add(n,done){var e=d.createElement('script');e.async=true;e.src=n.s;if(n.x)e.crossOrigin='anonymous';if(done)e.onload=done;d.head.appendChild(e)}function consented(){var waited=0,done=0;(function check(){if(typeof w.__tcfapi==='function'){try{w.__tcfapi('addEventListener',2,function(tc,ok){if(done||!ok||!tc)return;if(tc.gdprApplies===false||tc.eventStatus==='tcloaded'||tc.eventStatus==='useractioncomplete'){done=1;for(var j=0;j<later.length;j++)add(later[j])}})}catch(e){}}else if(waited<c.w){waited+=100;w.setTimeout(check,100)}})()}function watch(){var t=0,last='';function measure(){t=0;var b=0,v=w.innerHeight,l=d.querySelectorAll('ins.adsbygoogle[data-anchor-status]');for(var i=0;i<l.length;i++){var r=l[i].getBoundingClientRect();if(r.height>0&&r.top>v/2&&r.bottom>=v-1)b=Math.max(b,Math.ceil(v-r.top))}var q=b+'px';if(q!==last){last=q;h.style.setProperty('--ads-bottom',q)}}function queue(){if(!t)t=w.requestAnimationFrame(measure)}new w.MutationObserver(queue).observe(h,{subtree:true,childList:true,attributes:true,attributeFilter:['style','data-anchor-status']});w.addEventListener('resize',queue)}var answer=me&&Promise.race([me,new Promise(function(r){w.setTimeout(function(){r(null)},c.t)})]);var loaded=new Promise(function(r){if(d.readyState==='complete')r();else w.addEventListener('load',function(){r()})});Promise.all([answer,loaded]).then(function(v){if(v[0]&&v[0].premium===true)return;var pending=first.length;function one(){pending--;if(!pending&&later.length)consented()}for(var j=0;j<first.length;j++)add(first[j],one);watch()})})(${config});`
 }

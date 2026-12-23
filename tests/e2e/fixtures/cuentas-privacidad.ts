@@ -2,8 +2,7 @@ import { expect, type BrowserContext, type Page } from '@playwright/test'
 
 import {
   GOOD_PASSWORD,
-  ORIGIN,
-  SESSION_COOKIE,
+  memberCookies,
   newClient,
   registerVerified,
   sessionCookieOf,
@@ -24,9 +23,7 @@ export async function signedInMember(
   const entered = await signIn(client, email)
   expect(entered.status()).toBe(200)
   const pair = sessionCookieOf(entered)!
-  await context.addCookies([
-    { name: SESSION_COOKIE, value: pair.slice(SESSION_COOKIE.length + 1), url: ORIGIN },
-  ])
+  await context.addCookies(memberCookies(pair))
   await client.dispose()
   return { email, password: GOOD_PASSWORD }
 }

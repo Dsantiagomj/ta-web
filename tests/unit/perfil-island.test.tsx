@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PerfilIsland, type PerfilProps } from '@/components/members/perfil/PerfilIsland'
 import { perfilStrings as s } from '@/components/members/perfil/perfil-strings'
 import { identityStrings as idS } from '@/components/members/identity/identity-strings'
-import { ACCOUNT_CHANGED_EVENT } from '@/lib/members/client/avatar-api'
+import { subscribe } from '@/lib/site/me'
 
 const refresh = vi.hoisted(() => vi.fn())
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
@@ -118,7 +118,7 @@ describe('imagen (S6)', () => {
       { avatar: HEAD },
     )
     const announced = vi.fn()
-    window.addEventListener(ACCOUNT_CHANGED_EVENT, announced)
+    const stopListening = subscribe(announced)
     const file = new File([new Uint8Array(10)], 'yo.png', { type: 'image/png' })
     await pick(file)
 
@@ -128,7 +128,7 @@ describe('imagen (S6)', () => {
     expect(status()).toContain(idS.saved)
     expect(refresh).toHaveBeenCalled()
     expect(announced).toHaveBeenCalled()
-    window.removeEventListener(ACCOUNT_CHANGED_EVENT, announced)
+    stopListening()
   })
 
   it('un archivo de más de 2 MB o de otro tipo no sale al servidor y dice por qué', async () => {

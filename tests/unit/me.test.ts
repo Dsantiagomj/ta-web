@@ -1,0 +1,91 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { SHARED_ME_KEY, accountChanged, getMe, subscribe } from '@/lib/site/me'
+
+// SA-41: la única fuente de sesión del navegador. Una petición a /api/me por carga de página,
+// compartida por el script de los anuncios, la cabecera y los comentarios, y ninguna sin el
+// indicio de sesión (SA-12).
+const cookies = ['ta-member', 'ta-last-method', 'ta-premium', 'ta-theme']
+const clear = () => {
+  for (const name of cookies) document.cookie = `${name}=; Path=/; Max-Age=0`
+  delete (window as unknown as Record<string, unknown>)[SHARED_ME_KEY]
+}
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
+let fetch: ReturnType<typeof vi.fn>
+
+beforeEach(() => {
+  clear()
+  history.replaceState(null, '', '/una-guia')
+  fetch = vi.fn(async () => json({ signedIn: true, name: 'Mariana' }))
+  vi.stubGlobal('fetch', fetch)
+})
+afterEach(() => {
+  clear()
+  vi.unstubAllGlobals()
+})
+
+describe('getMe', () => {
+  it('sin indicio de sesión no pide nada y no sabe de nadie', async () => {
+    document.cookie = 'ta-theme=arcano; Path=/'
+    expect(await getMe()).toBeNull()
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('con el indicio pide una sola vez, sin caché y con sus cookies, para todos', async () => {
+    document.cookie = 'ta-member=1; Path=/'
+    const [a, b] = await Promise.all([getMe(), getMe()])
+    expect(a).toEqual({ signedIn: true, name: 'Mariana' })
+    expect(b).toBe(a)
+    expect(await getMe()).toBe(a)
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(fetch).toHaveBeenCalledWith('/api/me', { cache: 'no-store', credentials: 'same-origin' })
+  })
+
+  it('usa la petición que el script de los anuncios empezó en el <head>', async () => {
+    document.cookie = 'ta-member=1; Path=/'
+    const started = Promise.resolve({ signedIn: false })
+    ;(window as unknown as Record<string, unknown>)[SHARED_ME_KEY] = started
+    expect(await getMe()).toEqual({ signedIn: false })
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('en /cuenta, que ya comprobó la sesión en el servidor, pide aunque falte el indicio', async () => {
+    history.replaceState(null, '', '/cuenta/privacidad')
+    expect(await getMe()).toMatchObject({ signedIn: true })
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ['un 500', async () => json({}, 500)],
+    ['sin red', () => Promise.reject(new TypeError('Failed to fetch'))],
+    ['algo que no es JSON', async () => new Response('<html>')],
+  ])('con %s da null y no lo repite', async (_, answer) => {
+    document.cookie = 'ta-member=1; Path=/'
+    fetch.mockImplementation(answer)
+    expect(await getMe()).toBeNull()
+    expect(await getMe()).toBeNull()
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('subscribe y accountChanged', () => {
+  it('un cambio de cuenta avisa a todos y entre todos piden una vez más', async () => {
+    document.cookie = 'ta-member=1; Path=/'
+    await getMe()
+    const seen: unknown[] = []
+    const stops = [0, 1].map(() => subscribe(() => void getMe().then((me) => seen.push(me))))
+    fetch.mockImplementation(async () => json({ signedIn: true, name: 'Lin' }))
+
+    accountChanged()
+    await vi.waitFor(() => expect(seen).toHaveLength(2))
+    expect(seen[0]).toEqual({ signedIn: true, name: 'Lin' })
+    expect(fetch).toHaveBeenCalledTimes(2)
+
+    for (const stop of stops) stop()
+    accountChanged()
+    await Promise.resolve()
+    expect(seen).toHaveLength(2)
+  })
+})
