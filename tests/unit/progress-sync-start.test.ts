@@ -249,4 +249,26 @@ describe('la oferta ya contestada en la cuenta (UX-01)', () => {
     expect(openImport).toHaveBeenCalledTimes(1)
     expect(window.localStorage.getItem(GUEST_KEY)).toBeNull()
   })
+
+  it('lo del planificador que quedó sin enviar sale al entrar, menos el de solo lectura y el ajeno', async () => {
+    withProgress()
+    for (const id of ['perfil-1', 'perfil-2', 'ajeno']) {
+      window.localStorage.setItem(`ta-web:planner:${id}`, '{"picks":["ocre"]}')
+    }
+    const profiles = [
+      { id: 'perfil-1', name: 'Principal', isDefault: true },
+      { id: 'perfil-2', name: 'Otro', isDefault: false, readOnly: true },
+    ]
+    // Sale aunque el diálogo de importar siga sin contestar: es de un personaje con nombre.
+    await startProgressSync(me(profiles), show)
+    expect(openImport).toHaveBeenCalledTimes(1)
+    const sent = fetch.mock.calls.map(([, init]) =>
+      JSON.parse((init as RequestInit).body as string),
+    )
+    expect(sent).toMatchObject([{ profile: 'perfil-1', entries: [{ key: 'pick:ocre' }] }])
+    const saved = (id: string) => JSON.parse(window.localStorage.getItem(`ta-web:planner:${id}`)!)
+    await vi.waitFor(() => expect(saved('perfil-1').unsent).toEqual([]))
+    expect(saved('perfil-1').picks).toEqual(['ocre'])
+    expect(saved('perfil-2')).toEqual({ picks: ['ocre'] })
+  })
 })

@@ -7,7 +7,8 @@
 import { CHARACTER_KEY, readCharacters } from '@/lib/checklists/progress/character'
 import { RECENT_CHARACTERS_KEY } from '@/lib/checklists/progress/character-list'
 import { PROGRESS_KEY, readProgress } from '@/lib/checklists/progress/store'
-import { plannerKey } from '@/lib/planner/client/logic'
+import { plannerKey } from '@/lib/planner/client/state'
+import { isAllSent, pushPlanners } from '@/lib/planner/client/sync'
 import { getMe } from '@/lib/site/me'
 
 import { forgetAccountTraces } from './account-traces'
@@ -36,7 +37,7 @@ export interface SignOutDeps {
   sync?: Sync
   /** Pregunta qué hacer con lo que se dejó fuera de la cuenta; sin ella no se borra nada. */
   ask?: () => Promise<SignOutChoice>
-  /** Para empezar la importación de «Importarlo y salir»; sin él, el `fetch` de la página. */
+  /** Para enviar lo del planificador y empezar la importación de «Importarlo y salir»; sin él, el `fetch` de la página. */
   fetch?: FetchLike
 }
 
@@ -71,6 +72,38 @@ async function sendAndClear(deps: SignOutDeps): Promise<boolean | 'cancelled'> {
       return true
     }
   }
+  // Primero lo del planificador: si no se puede enviar, el progreso sigue también en su sitio.
+  // Sus personajes se miran antes de borrar la lista del navegador.
+  const ids = [...charactersHere(storage), ...(await charactersOfSession())]
+  const fetcher = deps.fetch ?? ((input, init) => fetch(input, init))
+  if (!(await pushPlanners(storage, ids, fetcher))) return false
+  const ready = await sendAndClearProgress(storage, deps)
+  // Lo que el servidor no pudo guardar (la sesión caducó, un personaje de solo lectura) solo está
+  // aquí y se queda.
+  if (ready === true) {
+    const sent = ids.filter((id) => isAllSent(storage, id))
+    removeKeys(storage, sent.map(plannerKey))
+  }
+  return ready
+}
+
+/** Los personajes de la cuenta que apunta este navegador. */
+function charactersHere(storage: SyncStorage): string[] {
+  const ids = (readCharacters(storage)?.list ?? []).map(({ id }) => id)
+  const bound = readState(storage).profile
+  return bound ? [...ids, bound] : ids
+}
+
+/** Los que dice la sesión de la página, ya contestada: el navegador pudo perder los suyos. */
+async function charactersOfSession(): Promise<string[]> {
+  const me = await getMe()
+  return me?.signedIn ? me.profiles.map(({ id }) => id) : []
+}
+
+async function sendAndClearProgress(
+  storage: SyncStorage,
+  deps: SignOutDeps,
+): Promise<boolean | 'cancelled'> {
   // Con el diálogo de importar sin contestar, lo de este navegador no está en la cuenta: salir
   // no lo borra (se ofrecerá otra vez al entrar).
   if (readState(storage).pending) return true
@@ -159,21 +192,14 @@ export async function clearLocalProgress(
   // Parada la sincronización activa, nada vuelve a apuntar en la cola lo que se borra.
   ;(deps.sync ?? activeSync())?.stop()
   // Se leen antes de borrar `ta-web:character`, que dice cuáles son.
-  const ids = (readCharacters(storage)?.list ?? []).map(({ id }) => id)
-  const bound = readState(storage).profile
-  if (bound) ids.push(bound)
+  const ids = charactersHere(storage)
   removeCleared(storage)
-  // El planificador de los personajes de la cuenta solo existe en este navegador, así que solo se
-  // borra con ella, y antes de esperar a nada: con la pestaña cerrada a medias se quedaría. No va
-  // el de otra cuenta que lo usó ni la clave suelta, lo guardado sin personaje, que no es de nadie.
+  // Lo del planificador de sus personajes también, y antes de esperar a nada: con la pestaña
+  // cerrada a medias se quedaría. No va el de otra cuenta que usó este navegador ni la clave
+  // suelta, lo guardado sin personaje, que no es de nadie.
   removeKeys(storage, ids.map(plannerKey))
   await forgetAccountTraces()
   // Los personajes los dice también la sesión de la página, ya contestada: un «Cerrar sesión en
   // todos» que falló borró los del navegador.
-  const me = await getMe()
-  if (!me?.signedIn) return
-  removeKeys(
-    storage,
-    me.profiles.map(({ id }) => plannerKey(id)),
-  )
+  removeKeys(storage, (await charactersOfSession()).map(plannerKey))
 }

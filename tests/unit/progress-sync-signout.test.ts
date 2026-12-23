@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
 import { RECENT_CHARACTERS_KEY } from '@/lib/checklists/progress/character-list'
@@ -415,7 +415,10 @@ describe('los rastros de la cuenta', () => {
     for (const [key, value] of Object.entries({ ...traces, ...device })) storage.setItem(key, value)
     storage.setItem(PLANNER, '{"picks":["dofus-ocre"]}')
     sessionStorage.setItem('ta-web:entrar-correo', 'kiwi@example.com')
+    // La cuenta contesta que guardó lo del planificador.
+    vi.stubGlobal('fetch', async () => Response.json({ now: 1 }))
   })
+  afterEach(() => vi.unstubAllGlobals())
   const kept = () => left(storage).filter((key) => key in traces)
 
   it('al salir se borran, con las guías sin conexión y el correo que esperaba verificarse', async () => {
@@ -425,9 +428,77 @@ describe('los rastros de la cuenta', () => {
     expect(sessionStorage.getItem('ta-web:entrar-correo')).toBeNull()
   })
 
-  it('lo del planificador se queda: solo existe en este navegador y borrarlo lo perdería', async () => {
-    expect(await beforeSignOut({ storage, sync: fakeSync(['ok'], []) })).toBe(true)
-    expect(left(storage)).toEqual([...Object.keys(device), PLANNER].sort())
+  describe('lo del planificador', () => {
+    const answer = (status: number, body: unknown = {}) =>
+      vi.fn(
+        async (_url: string, _init?: RequestInit) => new Response(JSON.stringify(body), { status }),
+      )
+    const out = (fetcher: ReturnType<typeof answer>, results: FlushResult[] = ['ok']) =>
+      beforeSignOut({ storage, sync: fakeSync(results, []), fetch: fetcher })
+    const profiles = (fetcher: ReturnType<typeof answer>) =>
+      fetcher.mock.calls.map(([, init]) => JSON.parse(init!.body as string).profile)
+
+    it('se envía a la cuenta, el de cada personaje a su nombre, y después se borra', async () => {
+      const kiwi = { id: 'p', name: 'Kiwi', server: null, head: null, readOnly: false }
+      const list = [kiwi, { ...kiwi, id: 'p2' }]
+      storage.setItem(CHARACTER_KEY, JSON.stringify({ v: 1, active: 'p', list }))
+      storage.setItem(`${PLANNER}2`, '{"picks":["ocre"]}')
+      const fetcher = answer(200)
+      expect(await out(fetcher)).toBe(true)
+      expect(profiles(fetcher)).toEqual(['p', 'p2'])
+      expect(left(storage)).toEqual(Object.keys(device).sort())
+    })
+
+    it('los personajes también los dice la sesión, y lo de otra cuenta y lo suelto no se tocan', async () => {
+      const others = ['ta-web:planner', 'ta-web:planner:otra-cuenta']
+      for (const key of ['ta-web:planner:q', ...others]) storage.setItem(key, '{"picks":["ocre"]}')
+      getMe.mockResolvedValueOnce({ signedIn: true, profiles: [{ id: 'q' }] })
+      const fetcher = answer(200)
+      expect(await out(fetcher)).toBe(true)
+      expect(profiles(fetcher)).toEqual(['p', 'q'])
+      expect(left(storage)).toEqual([...Object.keys(device), ...others].sort())
+    })
+
+    it('si no se pudo enviar no se sale ni se borra nada, tampoco el progreso', async () => {
+      expect(await out(answer(503))).toBe(false)
+      expect(storage.getItem(PLANNER)).toBe('{"picks":["dofus-ocre"]}')
+      expect(storage.getItem(PROGRESS_KEY)).not.toBeNull()
+    })
+
+    it.each([
+      ['con la sesión caducada', 401, {}],
+      ['si su personaje es de solo lectura', 403, { error: 'profile_read_only' }],
+      ['con un servidor que aún no lo guarda', 400, { error: 'invalid_entries', indexes: [0] }],
+    ])('%s se sale y se queda en el navegador: solo está aquí', async (_, status, body) => {
+      expect(await out(answer(status, body))).toBe(true)
+      expect(left(storage)).toEqual([...Object.keys(device), PLANNER].sort())
+    })
+
+    it('si el navegador no deja leerlo, no se borra: no se sabe si se envió', async () => {
+      const blocked = {
+        getItem: (key: string) => {
+          if (key === PLANNER) throw new DOMException('bloqueado', 'SecurityError')
+          return storage.getItem(key)
+        },
+        setItem: (key: string, value: string) => storage.setItem(key, value),
+        removeItem: (key: string) => storage.removeItem(key),
+      }
+      const sync = fakeSync(['ok'], [])
+      expect(await beforeSignOut({ storage: blocked, sync, fetch: answer(200) })).toBe(true)
+      expect(storage.getItem(PLANNER)).toBe('{"picks":["dofus-ocre"]}')
+    })
+
+    it('si se cancela la salida no se borra, aunque ya esté en la cuenta', async () => {
+      storage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'p', leftOut: true }))
+      const ready = await beforeSignOut({
+        storage,
+        sync: fakeSync(['ok'], []),
+        fetch: answer(200),
+        ask: async () => 'cancel',
+      })
+      expect(ready).toBe('cancelled')
+      expect(storage.getItem(PLANNER)).toContain('dofus-ocre')
+    })
   })
 
   it('al pulsar «Cerrar sesión» con la sesión caducada, el progreso sin enviar se queda y ellos no', async () => {

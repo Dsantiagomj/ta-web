@@ -62,7 +62,7 @@ function progressUrl(profile: string | undefined, since?: number): string {
  * puede deshacer (UX-02).
  */
 export async function pushEntries(
-  entries: SyncEntry[],
+  entries: readonly object[],
   fetcher: FetchLike,
   options: { keepalive?: boolean; profile?: string; importId?: string } = {},
 ): Promise<PushResult> {

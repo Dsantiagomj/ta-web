@@ -73,7 +73,8 @@ test('«Cerrar sesión» cierra la sesión en el servidor, no solo en la pantall
   expect(await (await kept.get('/api/me')).json()).toMatchObject({ signedIn: true })
 
   await page.goto('/')
-  // Un rastro de la cuenta, y lo del planificador, que solo existe en este navegador.
+  // Un rastro de la cuenta, y lo del planificador de un personaje de otra, que no se toca. Lo del
+  // propio, en cuentas-planificador.spec.ts.
   const planner = 'ta-web:planner:un-personaje'
   await page.evaluate((key) => {
     localStorage.setItem('ta-encima:una-guia', '4')

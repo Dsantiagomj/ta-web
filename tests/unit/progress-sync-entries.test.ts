@@ -6,6 +6,7 @@ import {
   changedEntries,
   chunkEntries,
   fromEntries,
+  isEntry,
   toEntries,
   type SyncEntry,
 } from '@/lib/progress-sync/entries'
@@ -185,5 +186,14 @@ describe('el contador de almas en las entradas', () => {
     expect(changedEntries(before, after)).toEqual([
       { kind: 'soul', key: '1', at: 11, value: { n: 3 } },
     ])
+  })
+
+  it('lo del planificador, que viene en la misma respuesta, no entra en el progreso ni en la cola', () => {
+    const planner = { kind: 'planner', key: 'pick:ocre', at: 5, value: true }
+    const quest = { kind: 'quest', key: '1203', at: 6, value: { o: 'done' } }
+    expect(isEntry(planner)).toBe(false)
+    expect(fromEntries([planner, quest] as SyncEntry[])).toEqual(
+      fromEntries([quest] as SyncEntry[]),
+    )
   })
 })
