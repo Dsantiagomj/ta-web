@@ -1,7 +1,10 @@
 // Lo que el Planificador guarda por personaje y lo que cambia en una visita. Aparte de logic.ts,
 // sin sus textos, porque también lo leen el arranque y el cierre de la sesión (progress-sync).
 
-export const PLANNER_KEY = 'ta-web:planner'
+import { PLANNER_KEY } from '@/lib/browser-storage/keys'
+import { jsonText } from '@/lib/browser-storage/storage'
+
+export { PLANNER_KEY }
 
 /** La clave del navegador: una por personaje, o la suelta si la cuenta no tiene personajes. */
 export const plannerKey = (characterId?: string | null) =>
@@ -35,21 +38,16 @@ function counts(value: unknown): Record<string, number> {
 }
 
 /** Lee lo guardado; lo que no tenga forma vale como vacío y lo guardado sin `owned` ni `dungeons` sigue valiendo. */
-export function parseState(text: string | null): PlannerState {
-  try {
-    const raw: unknown = JSON.parse(text ?? 'null')
-    if (typeof raw !== 'object' || raw === null) return emptyState()
-    const { picks, runs, owned, dungeons } = raw as Record<string, unknown>
-    return {
-      picks: strings(picks),
-      runs: strings(runs),
-      owned: counts(owned),
-      dungeons: strings(dungeons),
-    }
-  } catch {
-    return emptyState()
+export const parseState = jsonText((raw): PlannerState => {
+  if (typeof raw !== 'object' || raw === null) return emptyState()
+  const { picks, runs, owned, dungeons } = raw as Record<string, unknown>
+  return {
+    picks: strings(picks),
+    runs: strings(runs),
+    owned: counts(owned),
+    dungeons: strings(dungeons),
   }
-}
+})
 
 // ---------- lo cambiado antes de conocer al personaje ----------
 

@@ -21,6 +21,8 @@
 
 import { startCharacterUi } from '@/components/checklist/character-ui'
 import { progressStrings } from '@/components/checklist/progress-strings'
+import { PLANNER_KEY } from '@/lib/browser-storage/keys'
+import { localStore, readText, removeKey, writeText } from '@/lib/browser-storage/storage'
 import {
   activeCharacter,
   activeReadOnly,
@@ -162,12 +164,8 @@ export function startPlanner(
   ownCharacters: readonly string[],
 ): () => void {
   if (started) return () => {}
-  let storage: Storage
-  try {
-    storage = window.localStorage
-  } catch {
-    return () => {}
-  }
+  const storage = localStore()
+  if (!storage) return () => {}
   started = true
 
   const mount = root.querySelector<HTMLElement>('[data-plan-out]')
@@ -203,11 +201,8 @@ export function startPlanner(
 
   /** Guarda lo tocado sin personaje conocido, en la clave suelta: no es de ninguna cuenta. */
   const saveLoose = () => {
-    try {
-      storage.setItem(plannerKey(null), JSON.stringify(state))
-    } catch {
-      // Sin dónde guardar, lo elegido vale mientras la página siga abierta.
-    }
+    // Sin dónde guardar, lo elegido vale mientras la página siga abierta.
+    writeText(storage, plannerKey(null), JSON.stringify(state))
   }
 
   /** Lo del personaje también está en su cuenta: se trae al llegar y se envía al cambiar. */
@@ -234,21 +229,15 @@ export function startPlanner(
     sync.touched()
   }
 
-  const readRaw = (key: string): string | null => {
-    try {
-      return storage.getItem(key)
-    } catch {
-      // Sin almacenamiento, la ruta empieza sin nada elegido.
-      return null
-    }
-  }
+  /** Lo de la clave suelta; sin almacenamiento, la ruta empieza sin nada elegido. */
+  const readLoose = () => readText(storage, plannerKey(null)) ?? null
   /** La clave suelta al llegar: lo de otras visitas, que no se sabe de quién es. */
-  const looseBefore = waiting ? readRaw(plannerKey(null)) : null
+  const looseBefore = waiting ? readLoose() : null
 
   const loadState = () => {
     if (characterId !== null) state = readSaved(storage, characterId).state
     else {
-      const saved = parseState(readRaw(plannerKey(null)))
+      const saved = parseState(readLoose())
       state = waiting ? applyChanges(saved, changes) : saved
     }
     const picks = mergePicks(state.picks, arrival, known)
@@ -282,12 +271,9 @@ export function startPlanner(
     keepArrival()
     waiting = false
     saveChanges(id, changes)
-    try {
-      if (looseBefore === null) storage.removeItem(plannerKey(null))
-      else storage.setItem(plannerKey(null), looseBefore)
-    } catch {
-      // Se queda en la clave suelta, que con personaje ya no se lee.
-    }
+    // Si no se puede, se queda en la clave suelta, que con personaje ya no se lee.
+    if (looseBefore === null) removeKey(storage, plannerKey(null))
+    else writeText(storage, plannerKey(null), looseBefore)
   }
 
   // ---------- el aviso de abajo, con «Deshacer» ----------
@@ -1387,9 +1373,9 @@ export function startPlanner(
       key === null ||
       key === PROGRESS_KEY ||
       key === CHARACTER_KEY ||
-      key.startsWith('ta-web:planner')
+      key.startsWith(PLANNER_KEY)
     ) {
-      if (key?.startsWith('ta-web:planner') && key === plannerKey(characterId)) loadState()
+      if (key?.startsWith(PLANNER_KEY) && key === plannerKey(characterId)) loadState()
       reread()
     }
   }
