@@ -266,6 +266,18 @@ describe('con el navegador lleno', () => {
       expect(await leave(storage, sync, account.fetch, { ask })).toBe(true)
       expect(account.keys()).toEqual(['1203'])
     })
+
+    it('«Importarlo y salir» no envía nada si no puede apuntar la importación', async () => {
+      const storage = limited(new Set([STATE_KEY]))
+      mark(storage, '1203', 100)
+      state({ leftOut: true, capturedAt: 100 })
+      const account = server()
+      const sync = createSync({ storage, fetch: account.fetch, locks: null })
+      const ask = async () => 'import' as const
+      expect(await leave(storage, sync, account.fetch, { ask })).toBe(false)
+      expect(account.keys()).toEqual([])
+      expect(marked()).toEqual(['1203'])
+    })
   })
 
   it('importar no empieza si lo elegido no cabe en la cola, y lo anterior sigue como estaba', () => {

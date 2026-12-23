@@ -415,7 +415,8 @@ export function createSync(deps: SyncDeps): Sync {
       return stopped
     },
     get unsaved() {
-      return unsaved
+      // Sin nombre fuera de aquí: solo se da mientras el personaje siga siendo el suyo.
+      return unsavedOf === readState(storage).profile ? unsaved : []
     },
     start() {
       if (started || stopped) return
