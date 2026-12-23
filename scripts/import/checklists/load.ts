@@ -137,16 +137,30 @@ const same = (a: unknown, b: unknown) =>
 type ZonedStep = { stepId?: string | null; zone?: string | null }
 
 /**
- * Los pasos sin su zona: la zona va aparte de importSnapshot.steps, paso a paso, para que
- * llegue aunque Torre haya editado otros campos de los pasos (mergeZones).
+ * Los pasos como se comparan: sin su zona, que va aparte de importSnapshot.steps, paso a paso,
+ * para que llegue aunque Torre haya editado otros campos de los pasos (mergeZones), y sin sus
+ * almas para el Ocre, que esta importación no trae (keepCaptures).
  */
-const withoutZones = (steps: unknown) =>
+const comparedSteps = (steps: unknown) =>
   Array.isArray(steps)
     ? steps.map((step: ZonedStep & Record<string, unknown>) => {
-        const { zone: _zone, ...rest } = step
+        const { zone: _zone, captures: _captures, ...rest } = step
         return rest
       })
     : steps
+
+/**
+ * Los pasos importados con las almas que ya tenía cada uno (pnpm import:checklist-captures, o
+ * Torre): reescribirlos no las borra.
+ */
+function keepCaptures(steps: unknown, stored: Checklist['steps']): unknown {
+  if (!Array.isArray(steps)) return steps
+  const captures = new Map((stored ?? []).map((step) => [step.stepId, step.captures]))
+  return steps.map((step: ZonedStep) => {
+    const kept = captures.get(step.stepId)
+    return kept?.length ? { ...step, captures: kept } : step
+  })
+}
 
 /** La zona importada de cada paso, por su stepId: lo que guarda importSnapshot.zones. */
 const zonesByStep = (steps: ZonedStep[]): Record<string, string | null> =>
@@ -700,9 +714,8 @@ export async function loadChecklists(
       }),
     }
     const fields = draft ? FULL_FIELDS : entry.kind === 'souls' ? SOULS_FIELDS : ENTRY_FIELDS
-    // La zona de los pasos se compara aparte (mergeZones): los pasos se comparan sin ella.
     const valueOf = (values: Partial<Record<ImportedField, unknown>>, field: ImportedField) =>
-      field === 'steps' ? withoutZones(values.steps) : values[field]
+      field === 'steps' ? comparedSteps(values.steps) : values[field]
     const importedZones = draft ? zonesByStep(data.steps as ZonedStep[]) : null
     const snapshotOf = (
       values: Imported,
@@ -756,7 +769,7 @@ export async function loadChecklists(
         report.kept.push({ slug: entry.slug, field })
         continue
       }
-      changes[field] = data[field]
+      changes[field] = field === 'steps' ? keepCaptures(data.steps, current.steps) : data[field]
       nextSnapshot[field] = comparable(imported) ?? null
     }
     // La zona de cada paso, aunque Torre haya editado otros campos de los pasos: si solo

@@ -483,6 +483,35 @@ describe('importar una checklist entera', () => {
   })
 })
 
+describe('las almas para el Ocre de los pasos', () => {
+  const slug = `${PREFIX}-capturas`
+
+  it('no cuentan como un cambio de Torre, y reescribir los pasos las conserva', async () => {
+    const load = (draft: ChecklistDraft) =>
+      loadChecklists(payload, options([{ entry: entry(slug), draft }]))
+    await load(draftFor(slug))
+    const doc = (await read(slug))!
+    await payload.update({
+      collection: 'checklists',
+      id: doc.id,
+      data: {
+        steps: doc.steps!.map((step, index) =>
+          index === 1 ? { ...step, captures: [ids.boss] } : step,
+        ),
+      },
+      draft: true,
+    })
+    expect(await load(draftFor(slug))).toMatchObject({ updated: 0, unchanged: 1, kept: [] })
+
+    const changed = draftFor(slug)
+    changed.steps[0].segments = [{ kind: 'plain', text: 'Texto corregido.' }]
+    expect(await load(changed)).toMatchObject({ updated: 1, kept: [] })
+    const after = (await read(slug))!.steps!
+    expect(after[0].segments?.[0].text).toBe('Texto corregido.')
+    expect(after.map((step) => step.captures ?? [])).toEqual([[], [ids.boss], []])
+  })
+})
+
 describe('la zona de cada paso', () => {
   const slug = `${PREFIX}-zonas`
   const withZones = (zones: string[]) => {

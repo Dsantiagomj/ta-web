@@ -1,9 +1,11 @@
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { checklistView } from '@/lib/checklists/page'
 import { readChecklist, readChecklistDetails } from '@/lib/checklists/queries'
 import type { User } from '@/payload-types'
 
+import { loadCaptures } from '../../scripts/import/checklists/load-captures'
 import { createPanelUser, startPayload } from './payload'
 
 // Lo que lee la página de una checklist y su API de detalles: un visitante, lo publicado; un
@@ -235,6 +237,94 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await cleanUp()
+})
+
+describe('las almas del Ocre en los pasos', () => {
+  const slug = `${PREFIX}-capturas`
+  const LARVAS = 'Mazmorra de las Larvas'
+  const idOf = async (dofusId: number) =>
+    (await payload.find({ collection: 'monsters', where: { dofusId: { equals: dofusId } } }))
+      .docs[0].id
+  const filledIn = (value: unknown) =>
+    JSON.parse(JSON.stringify(value, (_, inner) => inner ?? undefined))
+  let id = 0
+
+  beforeAll(async () => {
+    id = (
+      await payload.create({
+        collection: 'checklists',
+        data: {
+          name: 'Con capturas',
+          slug,
+          order: 93,
+          state: 'published',
+          steps: [
+            { segments: [{ kind: 'plain', text: `${LARVAS}.` }] },
+            {
+              segments: [{ kind: 'plain', text: 'Otro.' }],
+              captures: [await idOf(MONSTERS.other)],
+            },
+          ],
+          _status: 'published',
+        },
+      })
+    ).id
+  })
+
+  it('el script las pone sin tocar lo demás, y no encima de un borrador', async () => {
+    const entries = [
+      { n: 1, says: LARVAS, bosses: [MONSTERS.boss] },
+      { n: 2, says: 'Otro', bosses: [MONSTERS.boss] },
+    ]
+    const before = await payload.findByID({ collection: 'checklists', id, depth: 0 })
+    expect(await loadCaptures(payload, { apply: false, slug, entries })).toEqual({
+      filled: [1],
+      kept: [2],
+      problems: [],
+    })
+    expect((await payload.findByID({ collection: 'checklists', id, depth: 0 })).steps).toEqual(
+      before.steps,
+    )
+
+    await loadCaptures(payload, { apply: true, slug, entries })
+    const after = await payload.findByID({ collection: 'checklists', id, depth: 0 })
+    // Payload relee como null lo que estaba sin poner: es la misma columna vacía.
+    expect(filledIn(after.steps)).toEqual(
+      filledIn([{ ...before.steps![0], captures: [await idOf(MONSTERS.boss)] }, before.steps![1]]),
+    )
+
+    await payload.update({ collection: 'checklists', id, data: { name: 'A medias' }, draft: true })
+    const blocked = await loadCaptures(payload, { apply: true, slug, entries })
+    expect(blocked.problems).toHaveLength(1)
+    await payload.update({
+      collection: 'checklists',
+      id,
+      data: { name: 'Con capturas', _status: 'published' },
+    })
+  })
+
+  it('la página las lee con el nivel que les da el Ocre; un monstruo que no pide no está', async () => {
+    // El Ocre es la primera checklist de almas; en la base de pruebas puede haber otra delante.
+    const { docs } = await payload.find({
+      collection: 'checklists',
+      where: { kind: { equals: 'souls' }, slug: { equals: `${PREFIX}-almas-${SOULS.quest}` } },
+    })
+    await payload.update({ collection: 'checklists', id: docs[0].id, data: { order: -1000 } })
+
+    const data = await readChecklist(payload, slug)
+    expect(data?.captures).toEqual({
+      name: `Almas ${SOULS.quest}`,
+      href: `/${PREFIX}-almas-${SOULS.quest}`,
+      levels: { [MONSTERS.boss]: 20 },
+    })
+    const [first, second] = checklistView({ ...data!, siteUrl: '' }).steps
+    expect(first.captures?.souls.map((soul) => soul.name)).toEqual(['Mob Lasponja'])
+    expect(second.captures).toBeUndefined()
+  })
+
+  it('una checklist sin almas en sus pasos no lee el Ocre', async () => {
+    expect(await readChecklist(payload, `${PREFIX}-publicada`)).not.toHaveProperty('captures')
+  })
 })
 
 describe('readChecklist', () => {

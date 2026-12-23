@@ -112,6 +112,13 @@ async function seedOcreSouls(payload: Payload, checklistId: number) {
       ],
     },
   })
+  // La ficha publicada ya es de almas, como en producción: los pasos de otra checklist leen de
+  // ella las que se capturan. Su intro va solo en el borrador.
+  await payload.update({
+    collection: 'checklists',
+    id: checklistId,
+    data: { kind: 'souls', soulsQuest: quest.id, _status: 'published' },
+  })
   await payload.update({
     collection: 'checklists',
     id: checklistId,
@@ -121,6 +128,26 @@ async function seedOcreSouls(payload: Payload, checklistId: number) {
       soulsQuest: quest.id,
       prerequisites: { intro: souls.intro },
       legacy: { prefix: 'cosecha:' },
+    },
+  })
+  await seedCaptures(payload, monsters[0].id)
+}
+
+/** El alma del jefe, en dos pasos del rush: su mazmorra se pasa dos veces. */
+async function seedCaptures(payload: Payload, boss: number) {
+  const { docs } = await payload.find({
+    collection: 'checklists',
+    where: { slug: { equals: seedChecklists.rush.slug } },
+    limit: 1,
+    depth: 0,
+  })
+  const rush = docs[0]
+  await payload.update({
+    collection: 'checklists',
+    id: rush.id,
+    data: {
+      steps: rush.steps?.map((step, index) => (index === 1 ? step : { ...step, captures: [boss] })),
+      _status: 'published',
     },
   })
 }
