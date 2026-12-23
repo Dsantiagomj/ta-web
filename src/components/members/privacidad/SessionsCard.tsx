@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { authPost } from '@/lib/members/client/auth-api'
 
+import { askSignOut } from '@/components/progress-sync/askSignOut'
 import { PremiumLock, type MemberPlan } from '@/components/members/premium/PremiumLock'
 import { DesktopIcon, LineIcon, PhoneIcon } from '@/components/members/row-icons'
 
@@ -41,13 +42,15 @@ export function SessionsCard({
 }) {
   const [open, setOpen] = useState(false)
   const [phase, setPhase] = useState<Phase>('idle')
+  // La pregunta por el progreso que quedó fuera de la cuenta, encima de la confirmación.
+  const [question, setQuestion] = useState<ReactNode>(null)
 
   async function signOutAll() {
     setPhase('pending')
     // Igual que «Cerrar sesión» de la cabecera (PROG-7): primero se envía el progreso y se borra
     // el del navegador; si no se pudo enviar, no se sale.
     const ready = await import('@/lib/progress-sync/signout').then(
-      (m) => m.beforeSignOut(),
+      (m) => m.beforeSignOut({ ask: () => askSignOut(setQuestion) }),
       () => true,
     )
     if (ready === 'cancelled') return setPhase('idle')
@@ -127,6 +130,7 @@ export function SessionsCard({
           </div>
         </div>
       </Dialog>
+      {question}
     </section>
   )
 }
