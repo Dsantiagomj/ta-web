@@ -4,9 +4,10 @@
 // (src/lib/progress-sync/account-traces.ts).
 import { useSyncExternalStore } from 'react'
 
-import { BOARD_PATH, type BoardView } from './board-url'
+import { BOARD_WAY_BACK_KEY } from '@/lib/browser-storage/keys'
+import { readText, removeKey, sessionStore, writeText } from '@/lib/browser-storage/storage'
 
-const KEY = 'ta-web:tablero-vuelta'
+import { BOARD_PATH, type BoardView } from './board-url'
 
 export type WayBack = Pick<BoardView, 'mine' | 'post' | 'form'> & {
   /** La página, con su `#paso-N`. */
@@ -29,13 +30,7 @@ function cameFrom(): string | null {
   return from.origin === window.location.origin ? from.pathname : null
 }
 
-function read(): string | null {
-  try {
-    return window.sessionStorage.getItem(KEY)
-  } catch {
-    return null
-  }
-}
+const read = (): string | null => readText(sessionStore(), BOARD_WAY_BACK_KEY) ?? null
 
 /** Lo guardado, o `null` si no hay nada o no se entiende. */
 function parse(saved: string | null): WayBack | null {
@@ -49,19 +44,12 @@ function parse(saved: string | null): WayBack | null {
 }
 
 export function saveWay(way: WayBack) {
-  try {
-    window.sessionStorage.setItem(KEY, JSON.stringify(way))
-  } catch {
-    // Sin almacenamiento, la vuelta es la del navegador.
-  }
+  // Sin almacenamiento, la vuelta es la del navegador.
+  writeText(sessionStore(), BOARD_WAY_BACK_KEY, JSON.stringify(way))
 }
 
 export function forgetWay() {
-  try {
-    window.sessionStorage.removeItem(KEY)
-  } catch {
-    // Sin almacenamiento no hay nada guardado.
-  }
+  removeKey(sessionStore(), BOARD_WAY_BACK_KEY)
 }
 
 /** En el tablero, apunta lo que se está viendo, para que el panel vuelva con ello. */

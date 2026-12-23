@@ -105,11 +105,10 @@ describe('una clave con su formato', () => {
 
 describe('fuera de src/lib/browser-storage', () => {
   /**
-   * Los que aún lo tocan. mode-script.ts es un texto que corre en el <head>, antes que ningún
-   * módulo: no puede importar nada. AccountButton.tsx tiene su propia lectura protegida hasta que
-   * entre el tablero de anuncios, que también cambia ese archivo.
+   * El único que lo toca: mode-script.ts es un texto que corre en el <head>, antes que ningún
+   * módulo, y no puede importar nada.
    */
-  const ALLOWED = ['src/lib/theme/mode-script.ts', 'src/components/site/AccountButton.tsx']
+  const ALLOWED = ['src/lib/theme/mode-script.ts']
   const files = readdirSync('src', { recursive: true, encoding: 'utf8' })
     .map((file) => join('src', file))
     .filter((file) => /\.tsx?$/.test(file) && !file.startsWith('src/lib/browser-storage/'))
@@ -131,9 +130,10 @@ describe('fuera de src/lib/browser-storage', () => {
       return names.some((name) => text.includes(`'${name}'`) || text.includes(`"${name}"`))
     })
     // El nombre de la ventana (open-window.ts) y el del candado (sync.ts) no son de ninguna clave;
-    // la política de cookies los enumera para el lector.
+    // las políticas de cookies y privacidad los enumeran para el lector.
     expect(written.sort()).toEqual([
       'src/components/game/overlay/open-window.ts',
+      'src/lib/legal-texts/board.ts',
       'src/lib/legal-texts/content.ts',
       'src/lib/progress-sync/sync.ts',
     ])

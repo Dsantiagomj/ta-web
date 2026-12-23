@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { StaticImg } from '@/components/site/StaticImg'
+import { BOARD_SEEN_KEY } from '@/lib/browser-storage/keys'
+import { localStore, readText, writeText } from '@/lib/browser-storage/storage'
 import type { MeReply } from '@/lib/site/me'
 
 import { boardHref } from './board-url'
@@ -17,23 +19,16 @@ import './reply-notice.css'
 
 /** Lo que se queda a la vista si nadie lo toca. */
 const SHOWN_MS = 12_000
-const SEEN_KEY = 'ta-web:tablero-aviso'
 
 function seen(id: string): boolean {
-  try {
-    return window.localStorage.getItem(SEEN_KEY) === id
-  } catch {
-    // Sin poder recordar que ya salió, saldría en cada página: mejor ninguna.
-    return true
-  }
+  const last = readText(localStore(), BOARD_SEEN_KEY)
+  // Sin poder recordar que ya salió, saldría en cada página: mejor ninguna.
+  return last === undefined || last === id
 }
 
 function remember(id: string) {
-  try {
-    window.localStorage.setItem(SEEN_KEY, id)
-  } catch {
-    // Con el almacenamiento lleno sale otra vez en la página siguiente.
-  }
+  // Con el almacenamiento lleno sale otra vez en la página siguiente.
+  writeText(localStore(), BOARD_SEEN_KEY, id)
 }
 
 export function ReplyNotice({ reply }: { reply: MeReply }) {

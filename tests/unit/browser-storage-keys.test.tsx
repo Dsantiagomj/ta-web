@@ -4,6 +4,9 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { PanelNavClient } from '@/components/admin/panel-nav/PanelNavClient'
+import { ReplyNotice } from '@/components/board/ReplyNotice'
+import { useDraft } from '@/components/board/use-draft'
+import { forgetWay, hasWay, saveWay } from '@/components/board/way-back'
 import { createBackup } from '@/components/checklist/progress-shared'
 import { savedStep, saveStep } from '@/components/game/overlay/read-guide'
 import { takeGrown } from '@/components/game/overlay/shot-window'
@@ -278,6 +281,54 @@ describe('lo escogido en este navegador', () => {
     )
     await click(host)
     expect(all()).toEqual({ 'ta-panel-nav-folds': '{"otro":true,"juego":true}' })
+  })
+})
+
+describe('el tablero de anuncios', () => {
+  it('ta-web:tablero-borradores, solo en esta pestaña', async () => {
+    function Draft() {
+      const [draft, change] = useDraft('step:p1', { note: '' })
+      return <button onClick={() => change({ note: 'Esta noche' })}>{draft.note}</button>
+    }
+    const host = mount(<Draft />)
+    await click(host)
+    expect(all()).toEqual({})
+    expect(all(window.sessionStorage)).toEqual({
+      'ta-web:tablero-borradores': '{"step:p1":{"note":"Esta noche"}}',
+    })
+    expect(mount(<Draft />).textContent).toBe('Esta noche')
+  })
+
+  it('ta-web:tablero-vuelta, solo en esta pestaña', () => {
+    const way = {
+      href: '/#paso-9',
+      label: 'Volver al paso 9',
+      place: 'step:p1',
+      y: 40,
+      inner: 5,
+      mine: false,
+      post: '',
+      form: false,
+    }
+    saveWay(way)
+    expect(all()).toEqual({})
+    expect(all(window.sessionStorage)).toEqual({ 'ta-web:tablero-vuelta': JSON.stringify(way) })
+    expect(hasWay()).toBe(true)
+    forgetWay()
+    expect(all(window.sessionStorage)).toEqual({})
+  })
+
+  it('ta-web:tablero-aviso', () => {
+    const reply = {
+      id: 'm1',
+      post: 'a1',
+      target: 'Nebuloso',
+      name: 'Bruma',
+      head: null,
+      body: 'Voy contigo.',
+    }
+    mount(<ReplyNotice reply={reply} />)
+    expect(all()).toEqual({ 'ta-web:tablero-aviso': reply.id })
   })
 })
 

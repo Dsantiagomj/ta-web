@@ -1,17 +1,21 @@
 import { useState } from 'react'
 
+import { BOARD_DRAFTS_KEY } from '@/lib/browser-storage/keys'
+import { readText, sessionStore, writeText } from '@/lib/browser-storage/storage'
+
 // Lo escrito a medias, por anuncio o por sitio: cerrar no lo pierde, y tampoco pasar del panel a la
 // página del tablero o volver, que son navegaciones completas. Va en `sessionStorage`, de esta pestaña,
 // y se borra al enviarlo y al cerrar sesión (src/lib/progress-sync/account-traces.ts).
-const KEY = 'ta-web:tablero-borradores'
 
 type Drafts = Record<string, unknown>
 /** Sin almacenamiento, dura lo que la página. */
 let memory: Drafts = {}
 
 function all(): Drafts {
+  const text = readText(sessionStore(), BOARD_DRAFTS_KEY)
+  if (text === undefined) return memory
   try {
-    const saved: unknown = JSON.parse(window.sessionStorage.getItem(KEY) ?? '{}')
+    const saved: unknown = JSON.parse(text ?? '{}')
     return saved && typeof saved === 'object' ? (saved as Drafts) : {}
   } catch {
     return memory
@@ -20,11 +24,8 @@ function all(): Drafts {
 
 function save(drafts: Drafts) {
   memory = drafts
-  try {
-    window.sessionStorage.setItem(KEY, JSON.stringify(drafts))
-  } catch {
-    // Queda en `memory`.
-  }
+  // Si no se puede, queda en `memory`.
+  writeText(sessionStore(), BOARD_DRAFTS_KEY, JSON.stringify(drafts))
 }
 
 /** Lo guardado encima de lo vacío; un campo que no es de su clase no vale. Los opcionales son texto. */
