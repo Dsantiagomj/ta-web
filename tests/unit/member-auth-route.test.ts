@@ -228,6 +228,37 @@ describe('/api/auth y el tamaño del cuerpo', () => {
     expect(seen).toEqual([{ body: null, type: null }])
   })
 
+  it.each([
+    ['vacío (así entrega Next el de cerrar sesión)', ''],
+    ['sin tipo', '{}'],
+  ])('un cuerpo %s llega sin un Content-Type que el navegador no mandó', async (_, sent) => {
+    const seen: { body: string; type: string | null }[] = []
+    getMemberAuth.mockResolvedValue({
+      handler: async (incoming: Request) => {
+        seen.push({ body: await incoming.text(), type: incoming.headers.get('content-type') })
+        return new Response('{}')
+      },
+    })
+    const { POST } = await import('@/app/(frontend)/api/auth/[...all]/route')
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        if (sent) controller.enqueue(new TextEncoder().encode(sent))
+        controller.close()
+      },
+    })
+
+    const response = await POST(
+      new Request('http://localhost:3000/api/auth/sign-out', {
+        method: 'POST',
+        body,
+        duplex: 'half',
+      } as RequestInit),
+    )
+
+    expect(response.status).toBe(200)
+    expect(seen).toEqual([{ body: sent, type: null }])
+  })
+
   it('si leer el cuerpo falla (el cliente corta), 500 sin caché y aviso a Sentry', async () => {
     const seen = capture()
     const { POST } = await import('@/app/(frontend)/api/auth/[...all]/route')

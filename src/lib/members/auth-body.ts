@@ -9,7 +9,7 @@ export const AUTH_BODY_MAX_BYTES = 8 * 1024
 /**
  * La petición con su cuerpo ya leído, sin pasar de AUTH_BODY_MAX_BYTES, para Better Auth y sus
  * hooks (que lo clonan y lo leen). Null si es más grande: se responde sin leer el resto. Un GET,
- * un HEAD o una petición sin cuerpo (cerrar sesión) sigue tal cual.
+ * un HEAD o una petición sin cuerpo sigue tal cual.
  */
 export async function withBoundedBody(request: Request): Promise<Request | null> {
   if (request.method === 'GET' || request.method === 'HEAD' || !request.body) return request
@@ -21,7 +21,9 @@ export async function withBoundedBody(request: Request): Promise<Request | null>
   return new Request(request.url, {
     method: request.method,
     headers,
-    body,
+    // En bytes: un texto, aunque esté vacío, añadiría `Content-Type: text/plain`, y Better Auth lo
+    // rechaza con 415. Next entrega con un cuerpo vacío, no sin cuerpo, el POST de cerrar sesión.
+    body: new TextEncoder().encode(body),
     signal: request.signal,
   })
 }
