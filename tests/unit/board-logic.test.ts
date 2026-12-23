@@ -2,17 +2,26 @@ import { describe, expect, expectTypeOf, it } from 'vitest'
 
 import { buttonText } from '@/components/board/button-text'
 import {
+  agoText,
+  authorText,
+  charactersOf,
+  errorText,
   imageSrc,
   leftText,
-  authorText,
+  mergeConversation,
   personText,
   placeText,
   spotsText,
   targetText,
+  teamText,
+  timeline,
+  writerOf,
 } from '@/components/board/logic'
+import { quoteText } from '@/components/board/report-strings'
 import type {
   BoardPerson,
   BoardPost,
+  Conversation,
   PlaceLink,
   PlaceSummary,
   PlaceView,
@@ -20,6 +29,8 @@ import type {
 import type * as places from '@/lib/board/places'
 import type * as store from '@/lib/board/store'
 import type { Target } from '@/lib/board/rules'
+
+import { boardConversation, boardMessage, boardPost } from './board-fixtures'
 
 // La lógica del tablero en el navegador (C1; DESIGN.md, Notice board).
 
@@ -101,6 +112,9 @@ describe('las líneas de quién y de qué', () => {
     expect(targetText({ ...target, places: [guide, step] })).toBe('Mazmorra · Nebuloso, paso 9')
     expect(targetText({ ...target, places: [guide] })).toBe('Mazmorra · El barbero de Anutropía')
     expect(targetText({ ...target, places: [] })).toBe('Mazmorra')
+    // La guía de una misión se llama como ella.
+    const quest = { ...target, kind: 'quest' as const, name: guide.name }
+    expect(targetText({ ...quest, places: [guide] })).toBe('Misión')
     expect(placeText(step)).toBe('Nebuloso, paso 9')
   })
 
@@ -120,10 +134,164 @@ describe('las líneas de quién y de qué', () => {
   })
 })
 
+describe('la conversación', () => {
+  const nobody = new Set<string>()
+  const at = (hour: number) => `2026-12-23T${hour}:00:00.000Z`
+  const lin = { id: 'lin', name: 'Lin', breed: 'Sram', head: null, level: 200 }
+  const texts = (conversation: Conversation, post = boardPost(), mine = nobody, seenAt = at(23)) =>
+    timeline(conversation, post, mine, seenAt).map((item) =>
+      item.kind === 'message' ? item.message.body : item.kind === 'line' ? item.text : 'NUEVO',
+    )
+
+  it.each([
+    [30_000, 'ahora'],
+    [-HOUR, 'ahora'],
+    [12 * 60_000, 'hace 12 min'],
+    [3 * HOUR, 'hace 3 h'],
+    [25 * HOUR, 'ayer'],
+    [73 * HOUR, 'hace 3 días'],
+  ])('hace %d ms es «%s»', (past, text) => {
+    expect(agoText(inMs(-past), NOW)).toBe(text)
+  })
+
+  it('dice quién va, y a quien mira le habla de tú', () => {
+    expect(teamText(boardPost(), nobody)).toBe('Van Kiwi y Bruma')
+    expect(teamText(boardPost({ joined: [] }), nobody)).toBe('Va Kiwi')
+    const mine = new Set(['kiwi'])
+    expect(teamText(boardPost({ joined: [], mine: true }), mine)).toBe('Vas tú')
+    const joined = [...boardPost().joined, lin]
+    expect(teamText(boardPost({ joined, mine: true }), mine)).toBe('Van tú, Bruma y Lin')
+    expect(teamText(boardPost({ joined }), new Set(['lin']))).toBe('Van Kiwi, Bruma y tú')
+  })
+
+  it('cuenta en su sitio quién entra al grupo, y de quien sale no dice quién', () => {
+    const conversation = boardConversation({
+      messages: [
+        boardMessage({ createdAt: at(10), body: 'uno' }),
+        boardMessage({ id: 'm2', createdAt: at(14), body: 'dos' }),
+      ],
+      joined: [{ person: boardMessage().author, at: at(12) }],
+      left: [at(13)],
+    })
+    const gap = 'El grupo cambió: quedó una plaza libre'
+    expect(texts(conversation)).toEqual(['uno', 'Kiwi sumó a Bruma al grupo', gap, 'dos'])
+    expect(texts(conversation, boardPost({ mine: true }))[1]).toBe('Sumaste a Bruma al grupo')
+    expect(texts(conversation, boardPost(), new Set(['bruma']))[1]).toBe('Kiwi te sumó al grupo')
+  })
+
+  it('«Nuevo» va antes del primer mensaje de otra persona que no se había leído', () => {
+    const messages = [
+      boardMessage({ createdAt: at(10), body: 'uno' }),
+      boardMessage({ id: 'm2', createdAt: at(12), body: 'mío', mine: true, author: lin }),
+      boardMessage({ id: 'm3', createdAt: at(13), body: 'dos' }),
+      boardMessage({ id: 'm4', createdAt: at(14), body: 'tres' }),
+    ]
+    const conversation = boardConversation({ messages })
+    expect(texts(conversation, undefined, undefined, at(11))).toEqual([
+      'uno',
+      'mío',
+      'NUEVO',
+      'dos',
+      'tres',
+    ])
+    expect(texts(conversation)).not.toContain('NUEVO')
+    const last = timeline(conversation, boardPost(), nobody, at(23)).filter(
+      (item) => item.kind === 'message' && item.last,
+    )
+    expect(last.map(({ key }) => key)).toEqual(['m2', 'm4'])
+  })
+
+  it('con mensajes anteriores sin cargar, lo del grupo de antes no sale todavía', () => {
+    const joined = [{ person: boardMessage().author, at: at(10) }]
+    const messages = [boardMessage({ createdAt: at(12), body: 'uno' })]
+    expect(texts(boardConversation({ messages, joined, before: 'c' }))).toEqual(['uno'])
+    expect(texts(boardConversation({ messages, joined }))).toHaveLength(2)
+  })
+
+  it('lo nuevo no pierde los anteriores que ya se cargaron', () => {
+    const [a, b, c, d] = ['a', 'b', 'c', 'd'].map((id) => boardMessage({ id }))
+    const old = boardConversation({ messages: [a!, b!, c!], before: 'más' })
+    const ids = (one: Conversation) => one.messages.map(({ id }) => id).join('')
+    const fresh = boardConversation({ messages: [b!, c!, d!], before: 'desde b' })
+    expect(ids(mergeConversation(old, fresh))).toBe('abcd')
+    expect(mergeConversation(old, fresh).before).toBe('más')
+    // Nada en común: hay un hueco en medio, y sus anteriores se piden desde lo nuevo.
+    const apart = boardConversation({ messages: [d!], before: 'desde d' })
+    expect(mergeConversation(old, apart)).toEqual(apart)
+    expect(mergeConversation(null, fresh)).toEqual(fresh)
+  })
+
+  it('se escribe con el personaje con el que se entró', () => {
+    const conversation = boardConversation()
+    expect(writerOf(boardPost({ mine: true }), conversation, [])?.name).toBe('Kiwi')
+    expect(writerOf(boardPost(), conversation, [])).toBeNull()
+    const answered = boardConversation({ messages: [boardMessage({ mine: true, author: lin })] })
+    expect(writerOf(boardPost(), answered, [])?.name).toBe('Lin')
+  })
+})
+
+describe('los personajes de quien mira', () => {
+  it('solo los que tienen clase, con el nivel que ya dijeron', () => {
+    const profile = {
+      id: 'p1',
+      name: 'Lin',
+      isDefault: true,
+      breedId: 4,
+      gender: 'f',
+      server: null,
+      head: '/x.webp',
+      readOnly: false,
+    } as const
+    const plain = { ...profile, id: 'p2', name: 'Sin clase', breedId: null }
+    expect(charactersOf([profile, plain], { p1: 200 })).toEqual([
+      {
+        id: 'p1',
+        name: 'Lin',
+        head: '/x.webp',
+        breed: 'Sram',
+        server: null,
+        level: 200,
+        isDefault: true,
+        readOnly: false,
+      },
+    ])
+    expect(charactersOf([profile], {})[0]?.level).toBeNull()
+  })
+})
+
+describe('por qué no se pudo', () => {
+  it.each([
+    [
+      'publish',
+      0,
+      undefined,
+      'No se pudo publicar. Lo que escribiste sigue aquí: prueba otra vez.',
+    ],
+    ['publish', 403, 'premium_required', 'Publicar y renovar anuncios es de Premium.'],
+    ['publish', 429, 'rate_limited', 'Has publicado muchos anuncios hoy. Prueba mañana.'],
+    ['publish', 401, undefined, 'Tu sesión se cerró. Entra otra vez y prueba.'],
+    ['message', 409, 'full', 'El grupo ya está completo.'],
+    ['change', 409, 'full', 'Ya no queda sitio en el grupo.'],
+    ['message', 403, 'blocked', 'No puedes escribir en el tablero.'],
+    ['message', 409, 'closed', 'El anuncio caducó y la conversación quedó cerrada.'],
+    ['message', 400, 'bad_request', 'No se pudo enviar. Tu mensaje sigue aquí: prueba otra vez.'],
+    ['report', 404, 'not_found', 'Eso ya no está.'],
+    ['report', 500, 'report', 'No se pudo enviar. Prueba otra vez.'],
+  ] as const)('%s, %d %s: «%s»', (action, status, code, text) => {
+    expect(errorText(action, status, code)).toBe(text)
+  })
+
+  it('reportar cita el comienzo de lo escrito', () => {
+    expect(quoteText(boardMessage().author, 'Hola')).toBe('De Bruma: «Hola»')
+    expect(quoteText(boardMessage().author, 'a'.repeat(71))).toBe(`De Bruma: «${'a'.repeat(70)}…»`)
+  })
+})
+
 it('la forma repetida en el navegador es la que manda el servidor', () => {
   type ServerPost = Omit<store.PostCard, 'target'> & { target: Target & places.TargetInfo }
   expectTypeOf<ServerPost>().toExtend<BoardPost>()
   expectTypeOf<places.PlaceView>().toExtend<PlaceView>()
   expectTypeOf<store.PlaceSummary>().toEqualTypeOf<PlaceSummary>()
   expectTypeOf<store.BoardPerson>().toEqualTypeOf<BoardPerson>()
+  expectTypeOf<store.Conversation>().toEqualTypeOf<Conversation>()
 })
