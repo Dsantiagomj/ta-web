@@ -69,7 +69,18 @@ describe('news.json', () => {
     for (const text of texts) {
       expect(text).not.toMatch(/v\d+\.\d|#\d|\b(API|caché|CDN|servidor web|refactor|PR|bug)\b/i)
     }
-    // Hasta que se encienda, el tablero de anuncios no se cuenta.
+  })
+
+  it('lo publicado no cuenta el tablero de anuncios hasta que se encienda', () => {
+    // La novedad espera en `next`. Al encenderlo (`BOARD_ENABLED`), esta prueba se quita.
+    const published = [
+      ...all.days,
+      ...(all.next && isDraft(all.next) && all.next.approved ? [all.next] : []),
+    ]
+    const texts = published.flatMap((day) => [
+      ...day.items.flatMap((item) => [item.title, item.text, item.href]),
+      ...day.small.map((line) => line.text),
+    ])
     expect(texts.join(' ')).not.toMatch(/tablero/i)
   })
 })

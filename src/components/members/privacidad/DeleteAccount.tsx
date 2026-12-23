@@ -25,9 +25,9 @@ export function errorCodeFor(status: number, body: unknown): RemoveErrorCode {
 /**
  * «Eliminar la cuenta». El diálogo pide el correo escrito y el código que llega a ese correo
  * (SA-03), con contraseña o sin ella. Al borrarse, se limpia el progreso de este navegador sin
- * enviarlo (la cuenta ya no existe) y se vuelve al inicio.
+ * enviarlo (la cuenta ya no existe) y se vuelve al inicio. `board`: el tablero está encendido.
  */
-export function DeleteAccount({ email }: { email: string }) {
+export function DeleteAccount({ email, board = false }: { email: string; board?: boolean }) {
   const id = useId()
   const code = useAccountCode('delete')
   const [open, setOpen] = useState(false)
@@ -84,7 +84,7 @@ export function DeleteAccount({ email }: { email: string }) {
       <h2 className="mb-h2" id="priv-borrar">
         {s.title}
       </h2>
-      <p className="mb-copy">{s.intro}</p>
+      <p className="mb-copy">{board ? s.introBoard : s.intro}</p>
       <div className="mb-actions">
         <button
           type="button"
@@ -103,9 +103,11 @@ export function DeleteAccount({ email }: { email: string }) {
           <div className="mb-copy">
             <p>{s.lead}</p>
             <ul className="mb-list">
-              {s.items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
+              {(board ? [...s.items.slice(0, 2), s.itemBoard, ...s.items.slice(2)] : s.items).map(
+                (item) => (
+                  <li key={item}>{item}</li>
+                ),
+              )}
             </ul>
             <p>{s.undone}</p>
           </div>

@@ -798,6 +798,21 @@ describe('a la vez', () => {
     expect(await messagesIn(post.id)).toHaveLength(2)
   })
 
+  it('dos personas responden a la vez por primera vez: entran las dos, cada una con lo suyo', async () => {
+    const [lin, kiwi, tormo] = [
+      await premium(),
+      await board.person('Kiwi'),
+      await board.person('Tormo'),
+    ]
+    const post = await board.post(lin)
+    const both = await Promise.all([say(kiwi, post.id), say(tormo, post.id)])
+    expect(both.map((one) => one.status)).toEqual([201, 201])
+    expect((await peopleIn(post.id)).map((one) => one.profileId).sort()).toEqual(
+      [lin, kiwi, tormo].map((one) => one.profile).sort(),
+    )
+    expect(await messagesIn(post.id)).toHaveLength(2)
+  })
+
   it('dos sumas a la vez para la última plaza: entra una', async () => {
     const [lin, kiwi, tormo] = [
       await premium(),

@@ -3,6 +3,8 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
 import { codeFor, newClient, signIn } from './fixtures/cuentas-api'
+import { signedInBrowser } from './fixtures/cuentas-personaje'
+import { grantPremium } from './fixtures/cuentas-premium'
 import { openDeleteDialog, privacidadUrl, signedInMember } from './fixtures/cuentas-privacidad'
 
 // AUTH-11 (S1, S3) y SA-03: /cuenta/privacidad contra el servidor de producción de las pruebas
@@ -140,6 +142,52 @@ test('eliminar la cuenta con el código del correo la borra, cierra la sesión y
   const retry = await newClient(playwright)
   expect((await signIn(retry, email, password)).status()).toBe(401)
   await retry.dispose()
+})
+
+test('eliminar la cuenta se lleva su anuncio con la conversación abierta, y lo dice antes', async ({
+  browser,
+  playwright,
+}) => {
+  const character = (name: string) => ({ name, server: 'Dakal', gender: 'f', breedId: 4 })
+  const author = await signedInBrowser(playwright, browser, { character: character('Kiwi') })
+  await grantPremium(author.email)
+  const guest = await signedInBrowser(playwright, browser, { character: character('Lin') })
+  const [asAuthor, asGuest] = await Promise.all(
+    [author, guest].map(({ cookie }) => newClient(playwright, { cookie })),
+  )
+  const posted = await asAuthor!.post('/api/tablero', {
+    data: { kind: 'quest', ref: '1976', level: 200, needed: 2, body: 'Esta noche.' },
+  })
+  expect(posted.status()).toBe(201)
+  const { id } = (await posted.json()) as { id: string }
+  const said = await asGuest!.post(`/api/tablero/${id}/mensajes`, {
+    data: { body: 'Me apunto.', level: 190 },
+  })
+  expect(said.status()).toBe(201)
+  await guest.page.goto(`/tablero?ver=mios&anuncio=${id}`)
+  await expect(guest.page.locator('.tb-msgs')).toContainText('Me apunto.')
+
+  await author.page.goto(privacidadUrl)
+  await expect(author.page.getByRole('region', { name: 'Tus datos' })).toContainText(
+    'lo que escribiste en el tablero',
+  )
+  const dialog = await openDeleteDialog(author.page)
+  await expect(dialog).toContainText('tus anuncios y mensajes del tablero')
+  await dialog.getByLabel(`Escribe ${author.email} para confirmar`).fill(author.email)
+  await dialog.getByRole('button', { name: 'Enviarme el código' }).click()
+  await dialog.getByLabel('Código del correo').fill(await codeFor(author.email, 'delete-code'))
+  await dialog.getByRole('button', { name: 'Eliminar para siempre' }).click()
+  await expect(author.page).toHaveURL(/\/$/)
+
+  // Para quien respondió no queda nada, ni por la dirección que ya tenía abierta.
+  expect((await asGuest!.get(`/api/tablero/${id}`)).status()).toBe(404)
+  await guest.page.reload()
+  await expect(guest.page.getByRole('heading', { name: 'Tablero' })).toBeVisible()
+  await expect(guest.page.locator('.tb-msgs')).toHaveCount(0)
+  await expect(guest.page.locator('main')).not.toContainText('Me apunto.')
+  await Promise.all([asAuthor!, asGuest!].map((client) => client.dispose()))
+  await author.context.close()
+  await guest.context.close()
 })
 
 test('«Cerrar sesión en todos» cierra la sesión y vuelve al inicio', async ({

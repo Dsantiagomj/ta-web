@@ -9,6 +9,14 @@
         "href": "/cuenta/personaje",
         "link": "Ir a Personaje",
         "premium": true
+      },
+      {
+        "icon": "game/tablero.webp",
+        "title": "Encuentra gente para jugar",
+        "text": "Publica para qué mazmorra, misión o paso buscas gente y pónganse de acuerdo ahí mismo, aunque no jueguen a la misma hora. Publicar es de Premium; responder es gratis con cualquier cuenta.",
+        "href": "/tablero",
+        "link": "Abrir el tablero",
+        "premium": true
       }
     ],
     "small": [

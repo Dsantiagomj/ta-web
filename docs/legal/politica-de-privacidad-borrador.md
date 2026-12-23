@@ -8,6 +8,8 @@
 
 **Approved by the owner on 2026-12-23 (proposed on 2026-12-23), published that day:** the email sign-ups that create no account, in sections 2 and 6 (PR #565, `member_rate_limit` rows `signup-device:…`, checked against `src/lib/members/devices.ts`).
 
+**Approved by the owner on 2026-12-23, not published yet:** the notice board (C1), in sections 2, 3, 6, 8 and 9. It must be published before the board opens (`BOARD_ENABLED`).
+
 **How it went live:** on 2026-12-23, with v1.26.0. The migration `20261223_120000_legal_texts` published everything above and dated the page that day. It does not run again: publish later changes in the panel, or with a new migration.
 
 Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-de-privacidad`. Publish it together with the terms (`terminos-borrador.md`, slug `terminos`) before beta testers give us their email, and before publishing the Google OAuth consent screen. Everything below the horizontal rule is the page copy, in Spanish.
@@ -49,6 +51,19 @@ Added for Wave E (quest comments, D-16). Grounded in `src/lib/comments/` and the
 - **Moderation:** after publication. Three reports hide a comment until a moderator reviews it. Moderators are panel users with the «Moderar comentarios» permission, plus admins.
 - **Retention:** deletes are real deletes. A comment goes when its author or a moderator deletes it, or when the account is deleted. Reports go with the comment or with the reporter's account. A block lasts while the account exists; there is no unblock in the panel yet.
 - **Export:** the account export includes comments and the reports the member filed.
+
+### Notice board (C1)
+
+Added for the notice board. Grounded in `src/lib/board/` and the `member_post*` and `member_mute` tables:
+
+- **Data:** posts, messages, which conversations a member is in and when each was last read, reports, the people a member blocks, and the character's level (asked the first time, saved with the character).
+- **Who reads what:** any signed-in account reads the posts; only the author and those who replied read a conversation. Without an account there is nothing. The name shown is always the character's, never the account's.
+- **Moderation:** the same panel permission as the comments. Moderators see what was reported or is hidden and, for a message, the two before and the two after; never a whole conversation nor who filed a report. Three reports hide a post or a message until its review.
+- **Retention:** a post lives 3 days (`POST_TTL_MS`), renewable; its conversation can be read for 7 more (`CLOSED_THREAD_MS`) and then goes. What waits for a review stays up to 30 more days (`REPORTED_WAIT_MS`), only for moderators, even if its author deletes the post. Deleting the account deletes it all at once. The clean-up runs with the board's own traffic, at most once an hour.
+- **A sent message cannot be deleted on its own:** it goes with the post, with the account, or when a moderator deletes it. The text says so.
+- **Minors:** accounts start at 14, so members who write to each other can be minors. Section 9 says it, and reporting and blocking ship with the first version.
+- **Browser storage:** `ta-web:tablero-borradores` and `ta-web:tablero-vuelta` (`sessionStorage`), `ta-web:tablero-aviso` (`localStorage`). Signing out clears the three. They are also proposed for the cookies page.
+- **Export:** the account export includes the member's posts, messages, conversations, reports and blocked people, never what others wrote.
 
 ### Published values
 
@@ -124,7 +139,7 @@ Guardamos en nuestra base de datos:
 | Registros con correo que no crean una cuenta nueva: una huella cifrada del código de `ta-device`, otra del correo que escribiste y la fecha en que termina el plazo | Limitar cuántos registros se hacen desde un mismo navegador y frenar abusos |
 | Códigos de verificación y de cambio de clave o de correo, con su caducidad | Verificar el correo y recuperar la cuenta |
 | Contadores de límite de uso (IP y ruta, o una huella cifrada de tu correo) | Frenar el abuso del registro y de los correos |
-| Personajes: nombre y, si los eliges, clase, sexo y servidor | Organizar tu progreso |
+| Personajes: nombre y, si los eliges, clase, sexo, servidor y nivel | Organizar tu progreso y, si usas el tablero, decir con quién juegas |
 | Estado de Premium: origen, plan, estado y fin del periodo | Activar las funciones de Premium |
 | Progreso: misiones, pasos, objetos y almas, con la fecha de cada cambio | Sincronizar tus checklists entre dispositivos |
 | Planificador: los Dofus que eliges, las mazmorras que ya hiciste y los objetos que ya tienes, por personaje, con la fecha de cada cambio | Sincronizar el planificador entre dispositivos |
@@ -133,8 +148,12 @@ Guardamos en nuestra base de datos:
 | Guías que guardas para leer sin conexión, y cuándo las guardaste y las abriste | Mantener tu lista y avisarte cuando cambian |
 | Grupos de checklists: quién los creó, qué personajes están y desde cuándo | Compartir el avance de una checklist. Los demás del grupo ven tu personaje y los pasos que completaste en ella |
 | Comentarios: el texto, la guía en la que lo escribes, la fecha de publicación y de edición, y si está publicado u oculto | Publicarlos en la guía |
-| Reportes que haces de un comentario: cuál, el motivo y la fecha | Moderar los comentarios |
-| Bloqueo para comentar, si un moderador lo decide | Impedir que vuelvas a comentar |
+| Anuncios del tablero: para qué buscas gente y cuánta falta, el texto, el personaje con el que publicas, quién se sumó y las fechas | Mostrarlos a quienes tienen cuenta, para que encuentres con quién jugar |
+| Mensajes del tablero: el texto, el personaje con el que escribes y la fecha | Mostrarlos a quienes están en esa conversación |
+| Conversaciones del tablero en las que estás y cuándo leíste cada una por última vez | Avisarte de las respuestas nuevas |
+| Personas que bloqueas en el tablero y la fecha | Que no veas lo suyo ni esa persona lo tuyo |
+| Reportes que haces de un comentario, un anuncio o un mensaje: cuál, el motivo y la fecha | Moderar los comentarios y el tablero |
+| Bloqueo para comentar y para publicar y responder en el tablero, si un moderador lo decide | Impedir que vuelvas a hacerlo |
 | Bloqueo de la cuenta, si lo decidimos por un abuso | Impedir que se vuelva a entrar con ella |
 
 ### Si comentas en una guía
@@ -143,9 +162,19 @@ Los comentarios son **públicos**: cualquiera puede leerlos, también sin cuenta
 
 Los moderadores ven los comentarios, el nombre con el que se publican y los reportes que reciben, sin saber quién hizo cada reporte. Tres reportes ocultan un comentario hasta que un moderador lo revisa. No escribas en un comentario datos personales tuyos ni de otras personas.
 
+### Si usas el tablero de anuncios
+
+Los **anuncios** los puede leer cualquiera que haya iniciado sesión. Muestran tu personaje: su nombre, su clase, su nivel y su servidor. No mostramos nunca tu correo ni el nombre de tu cuenta.
+
+Una **conversación** la leen quien publicó el anuncio y todas las personas que respondieron, no solo aquella a la que contestas. Un mensaje enviado no se puede borrar suelto: se borra con el anuncio o con tu cuenta, o si lo borra un moderador.
+
+Los moderadores no leen las conversaciones. Solo ven lo que alguien reporta y, si es un mensaje, los dos anteriores y los dos siguientes, sin saber quién lo reportó. Tres reportes ocultan un anuncio o un mensaje hasta que un moderador lo revisa. Si bloqueas a alguien, no se lo decimos.
+
+No compartas en el tablero tu contraseña ni datos personales, tuyos o de otras personas: teléfono, dirección, redes o lugar de estudio o trabajo.
+
 ### Panel de administración
 
-Quienes editan el contenido tienen un usuario con nombre, correo y clave cifrada. Es un acceso aparte del de los miembros. Los moderadores de comentarios son usuarios del panel con ese permiso.
+Quienes editan el contenido tienen un usuario con nombre, correo y clave cifrada. Es un acceso aparte del de los miembros. Los moderadores de los comentarios y del tablero son usuarios del panel con ese permiso.
 
 ### Errores técnicos
 
@@ -158,7 +187,8 @@ Usamos Sentry para saber cuándo falla algo en el servidor. Configuramos Sentry 
 | Crear y mantener tu cuenta, sincronizar tu progreso, enviarte correos de verificación y de recuperación | Ejecución del servicio que pides (art. 6.1.b) |
 | Seguridad: límites de uso, protección contra bots, registro de sesiones, detección de errores | Interés legítimo en proteger el sitio y las cuentas (art. 6.1.f) |
 | Publicar tus comentarios en la guía | Ejecución del servicio que pides (art. 6.1.b) |
-| Moderar los comentarios: revisar reportes, ocultar o borrar comentarios y bloquear cuentas | Interés legítimo en mantener un sitio respetuoso y libre de abusos (art. 6.1.f) |
+| Publicar tus anuncios del tablero y hacer llegar tus mensajes | Ejecución del servicio que pides (art. 6.1.b) |
+| Moderar los comentarios y el tablero: revisar reportes, ocultar o borrar lo reportado y bloquear cuentas | Interés legítimo en mantener un sitio respetuoso y libre de abusos (art. 6.1.f) |
 | Estadísticas de visitas y de uso sin cookies | Interés legítimo en saber qué páginas sirven (art. 6.1.f) |
 | Mostrar y medir anuncios, y personalizarlos | Tu consentimiento, que te pide el mensaje de Google en el EEE, el Reino Unido y Suiza (art. 6.1.a) |
 | Cargar el reproductor de YouTube | Tu consentimiento al pulsar reproducir (art. 6.1.a) |
@@ -190,11 +220,14 @@ Nuestros servidores en Railway están en Estados Unidos, y varios proveedores (C
 
 | Dato | Plazo |
 |---|---|
-| Datos de la cuenta, personajes, imagen, progreso, planificador, notas, guías guardadas y grupos | Mientras tengas la cuenta. Si la borras, se borran en ese momento |
+| Datos de la cuenta, personajes, imagen, progreso, planificador, notas, guías guardadas y grupos | Mientras tengas la cuenta. Si la borras, se borran en ese momento, también tus anuncios y mensajes del tablero, aunque estén reportados |
 | Importaciones de progreso | 30 días, mientras puedes deshacerlas. Después se borran |
 | Comentarios | Hasta que los borres tú o un moderador, o borres tu cuenta |
-| Reportes que haces | Hasta que se borra el comentario reportado o tu cuenta |
-| Bloqueo para comentar y bloqueo de la cuenta | Mientras exista tu cuenta |
+| Anuncios del tablero y sus conversaciones | Un anuncio dura 3 días desde que lo publicas o lo renuevas. Su conversación se puede leer 7 días más y después se borra todo. Si borras el anuncio, se borra en ese momento con su conversación, salvo que haya algo reportado sin revisar |
+| Anuncios y mensajes del tablero reportados | Hasta que un moderador los revise y, como mucho, 30 días más del plazo anterior, aunque quien publicó el anuncio lo borre. Mientras tanto, si ya se borró o terminó, solo los ven los moderadores |
+| Personas que bloqueas en el tablero | Hasta que las desbloqueas, o una de las dos cuentas se borra |
+| Reportes que haces | Hasta que se borra lo reportado o tu cuenta |
+| Bloqueo para comentar y para publicar y responder en el tablero, y bloqueo de la cuenta | Mientras exista tu cuenta |
 | Sesiones | Hasta que cierras sesión o caducan (30 días desde tu último uso) |
 | Navegadores desde los que entras | Mientras tengas la cuenta |
 | Registros con correo que no crean una cuenta nueva | 30 días. Después se borran. Se borran antes si ese correo crea su cuenta desde el mismo navegador o si borras la cuenta que lo usa |
@@ -247,6 +280,9 @@ Estas son las cookies y los datos que guarda el propio sitio. Las redes de publi
 | `ta-web:character`, `ta-web:recent-characters` | Almacenamiento local, solo si inicias sesión | Recordar tus personajes (nombre, servidor y clase), con cuál estás y los últimos que usaste | Hasta que cierras sesión |
 | `ta-web:resume` | Almacenamiento local, solo si tienes Premium | Recordar la última página y el paso de cada personaje, para «Seguir donde ibas» | Hasta que cierras sesión |
 | `ta-encima:tamano` y `ta-encima:` con el nombre de la guía | Almacenamiento local, solo si usas «Encima del juego» | Recordar el tamaño de la letra y el paso en el que quedaste en cada guía | Hasta que cierras sesión |
+| `ta-web:tablero-borradores` | Almacenamiento de la pestaña, solo si escribes en el tablero | Guardar lo que escribes y aún no envías | Hasta que lo envías, cierras la pestaña o cierras sesión |
+| `ta-web:tablero-vuelta` | Almacenamiento de la pestaña, solo si abres el tablero desde un paso o una guía | Recordar el sitio exacto del que venías, para volver a él | Hasta que vuelves, cierras la pestaña o cierras sesión |
+| `ta-web:tablero-aviso` | Almacenamiento local, solo si alguien te responde en el tablero | Recordar la última respuesta de la que te avisamos, para no repetir el aviso | Hasta que cierras sesión |
 | `ta-web:offline` | Almacenamiento local, solo si guardas guías sin conexión | Recordar qué guías tiene guardadas este dispositivo | Hasta que cierras sesión o las quitas |
 | `ta-offline-pages-v1`, `ta-offline-assets-v1` | Caché del navegador, solo si guardas guías sin conexión | Guardar esas guías y sus imágenes, para leerlas sin conexión. No contienen datos de tu cuenta | Hasta que cierras sesión o las quitas |
 | `ta-panel-nav-folds` | Almacenamiento local, solo para quienes editan en el panel | Recordar qué grupos del menú del panel dejaron plegados | Hasta que lo borren |
@@ -257,6 +293,8 @@ Las cookies de sesión son estrictamente necesarias para el servicio que pides, 
 ## 9. Menores
 
 Para crear una cuenta hay que tener **14 años o más**. Si eres menor de esa edad, pídele a tu madre, padre o tutor que lo gestione. Si descubrimos una cuenta de alguien menor de 14 años, la borramos. Si eres madre, padre o tutor y quieres que borremos datos de un menor, escríbenos.
+
+En el tablero de anuncios se escriben miembros que no se conocen, y algunos pueden ser menores. Si alguien te incomoda o te pide datos personales, repórtalo y bloquéalo desde el menú de su mensaje.
 
 ## 10. Seguridad
 

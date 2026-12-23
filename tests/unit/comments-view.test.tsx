@@ -293,7 +293,7 @@ describe('registro', () => {
       type: string
       label: string
       defaultValue: unknown
-      admin: { position: string; description: string }
+      admin: { position: string; description: () => string }
       access: { create: unknown; update: unknown }
     }
     expect(field).toMatchObject({
@@ -302,7 +302,7 @@ describe('registro', () => {
       defaultValue: false,
       admin: { position: 'sidebar' },
     })
-    expect(field.admin.description).toMatch(/comentarios de las guías/)
+    expect(field.admin.description()).toMatch(/comentarios de las guías/)
     expect(field.access.update).toBeTypeOf('function')
     expect(field.access.create).toBeTypeOf('function')
   })

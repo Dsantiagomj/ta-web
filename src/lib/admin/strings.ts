@@ -615,6 +615,11 @@ export const panelStrings = {
     moderateCommentsDescription:
       'Deja que esta cuenta modere los comentarios de las guías: ocultar, borrar y bloquear. ' +
       'Nada más. Un administrador ya puede, sin marcarlo. Solo un administrador lo cambia.',
+    // Con el tablero de anuncios encendido (`boardEnabled`), el mismo permiso también lo modera.
+    moderateBoardDescription:
+      'Deja que esta cuenta modere los comentarios de las guías y los anuncios del tablero: ' +
+      'ocultar, borrar y bloquear. Nada más. Un administrador ya puede, sin marcarlo. Solo un ' +
+      'administrador lo cambia.',
     lastAdmin: 'Tiene que quedar al menos un administrador: dale ese permiso a otra cuenta antes.',
   },
   /** Por qué un campo no se deja cambiar (docs/research/backlog.md, A-23). */
