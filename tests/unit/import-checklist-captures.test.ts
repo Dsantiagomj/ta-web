@@ -61,8 +61,11 @@ describe('las almas de la checklist de progresión', () => {
     ])
   })
 
-  it('están los 51 jefes de «La eterna cosecha», y ningún paso dos veces', () => {
-    expect(new Set(PROGRESSION_CAPTURES.flatMap((entry) => entry.bosses)).size).toBe(51)
+  it('están los jefes de «La eterna cosecha» que se pasan antes de entregarla, y ningún paso dos veces', () => {
+    // De los 51, el Bworker (478) y el Gran Ugah (1159) se pasan después.
+    const bosses = new Set(PROGRESSION_CAPTURES.flatMap((entry) => entry.bosses))
+    expect(bosses.size).toBe(49)
+    expect(bosses.has(478) || bosses.has(1159)).toBe(false)
     expect(new Set(PROGRESSION_CAPTURES.map((entry) => entry.n)).size).toBe(
       PROGRESSION_CAPTURES.length,
     )
@@ -85,6 +88,14 @@ describe('las almas de la checklist de progresión', () => {
     it('ningún alma se pide antes del Kwoknan, donde se aprende Captura de Almas', () => {
       const spell = steps.find((step) => step.text.includes('aprende Captura de Almas'))!.n
       expect(PROGRESSION_CAPTURES.filter(({ n }) => n < spell)).toEqual([])
+    })
+
+    it('ningún alma se pide después de entregar el Ocre: su paso manda capturar las que falten', () => {
+      const delivery = steps.find((step) => step.dofus.includes('Dofus Ocre'))!
+      expect(PROGRESSION_CAPTURES.filter(({ n }) => n >= delivery.n)).toEqual([])
+      expect(delivery.text).toMatch(
+        /almas que te falten: los jefes de mazmorra y los archimonstruos/,
+      )
     })
 
     it('las mazmorras de antes del Kwoknan se repiten en su paso', () => {
