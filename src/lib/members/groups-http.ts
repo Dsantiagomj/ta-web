@@ -4,12 +4,12 @@
 // (429) y, ya con el miembro, tipo y tamaño del cuerpo (415, 413), parámetros (400), personaje
 // y checklist (404) y las reglas de cada ruta. Los errores son `{ error: '<código>' }` y ninguna
 // respuesta se guarda en una caché. Las pruebas reciben la sesión, la base y la checklist.
-import { captureException } from '@sentry/nextjs'
 
 import { readTextLimited } from '@/lib/http/body'
 
 import { memberAuthOptions } from './auth'
 import { membersEnabled } from './flags'
+import { replyToFailure } from './gone'
 import {
   createGroup,
   deleteGroup,
@@ -89,7 +89,7 @@ export async function readChecklistInfo(id: number): Promise<ChecklistInfo | nul
 /**
  * Lo común: cuentas encendidas, Origin (solo escrituras), sesión y límite. Devuelve el miembro
  * con su base y el reloj, o la respuesta que cierra. Un error de dentro es un 500 con su
- * `captureException`.
+ * reporte (gone.ts).
  */
 async function guarded(
   request: Request,
@@ -114,8 +114,7 @@ async function guarded(
     }
     return await run({ db, memberId: viewer.memberId, premium: viewer.premium, now })
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }
 

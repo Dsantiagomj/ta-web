@@ -3,7 +3,6 @@
 // de la más barata a la más cara: cuentas encendidas (404), Origin en POST y DELETE (403),
 // sesión (401), límite de subidas (429), tipo y tamaño (415, 413) y contenido (400). Solo la
 // sirve a su dueño: la URL lleva la versión, así que puede quedarse en la caché del navegador.
-import { captureException } from '@sentry/nextjs'
 
 import { takeLimit } from './account-http'
 import { memberAuthOptions } from './auth'
@@ -17,6 +16,7 @@ import {
   saveAvatar,
 } from './avatar'
 import { membersEnabled } from './flags'
+import { replyToFailure } from './gone'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from './viewer'
 
 type Env = Record<string, string | undefined>
@@ -110,8 +110,7 @@ export async function handleAvatarGet(request: Request, deps: AvatarDeps = {}): 
       },
     })
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }
 
@@ -132,8 +131,7 @@ export async function handleAvatarPost(request: Request, deps: AvatarDeps = {}):
     const version = await saveAvatar(ready.db, ready.memberId, image)
     return reply(200, { avatar: avatarUrl(version) })
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }
 
@@ -149,7 +147,6 @@ export async function handleAvatarDelete(
     await deleteAvatar(ready.db, ready.memberId)
     return reply(204)
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }

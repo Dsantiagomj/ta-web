@@ -3,11 +3,11 @@
 // encendidas (404), Origin (403), sesión (401), límite de peticiones (429), id (404), tipo y
 // tamaño del cuerpo (415, 413), cuerpo (400) y, ya con la base, personaje propio (404) o límite
 // de personajes (403 `profile_limit`, o `premium_profile_limit` con Premium). Ninguna respuesta se guarda en una caché.
-import { captureException } from '@sentry/nextjs'
 
 import { memberAuthOptions } from './auth'
 import { isBreedId, isGender } from './breeds'
 import { membersEnabled } from './flags'
+import { replyToFailure } from './gone'
 import {
   canWriteProfile,
   createProfile,
@@ -185,8 +185,7 @@ export async function handleProfilePatch(
     if (!profile) return reply(404)
     return reply(200, { profile: view(profile) })
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }
 
@@ -209,7 +208,6 @@ export async function handleProfilePost(
     if (!result.ok) return reply(403, { error: result.error })
     return reply(201, { profile: view(result.profile) })
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }

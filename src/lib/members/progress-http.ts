@@ -2,10 +2,10 @@
 // barata a la más cara: cuentas encendidas (404), Origin en el POST (403), sesión (401), límite
 // de peticiones (429), tipo y tamaño del cuerpo (415, 413), cuerpo (400), perfil del miembro
 // (404) y, al guardar, el tope de filas del perfil (413 `profile_full`). Ninguna respuesta se guarda en una caché. Las pruebas reciben la sesión y la base.
-import { captureException } from '@sentry/nextjs'
 
 import { memberAuthOptions } from './auth'
 import { membersEnabled } from './flags'
+import { replyToFailure } from './gone'
 import { canWriteProfile, profileOf } from './profiles'
 import {
   MAX_BODY_BYTES,
@@ -124,8 +124,7 @@ export async function handleProgressGet(
     const entries = await readEntries(db, profile.id, since === null ? undefined : Number(since))
     return reply(200, { profile: profile.id, now, entries })
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }
 
@@ -200,8 +199,7 @@ export async function handleProgressPost(
       return reply(413, { error: 'profile_full', ...result, limit: MAX_ROWS_PER_PROFILE, now })
     return reply(200, { ...result, now })
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }
 
@@ -225,8 +223,7 @@ export async function handleImportOfferPost(
     await db.insert(memberImportOffer).values({ memberId: who.memberId }).onConflictDoNothing()
     return reply(204)
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }
 
@@ -273,8 +270,7 @@ export async function handleImportsPost(
     const id = await createImport(db, who.memberId, profile.id, now)
     return reply(201, { id, profile: profile.id })
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }
 
@@ -292,8 +288,7 @@ export async function handleImportsGet(
     if (who instanceof Response) return who
     return reply(200, { imports: await listImports(db, who.memberId, now) })
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }
 
@@ -330,7 +325,6 @@ export async function handleImportUndoPost(
     }
     return reply(200, { restored: result.restored, kept: result.kept, now })
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }

@@ -5,10 +5,10 @@
 // cuerpo (415, 413), cuerpo (400), bloqueo (403), límite (429) y, ya con la base, lo demás.
 // Solo se guarda una respuesta, en la CDN: el hilo público (handleCommentsGet), que no lee la
 // cookie. Lo que depende de quién mira sale por handleMemberCommentsGet, `private, no-store`.
-import { captureException } from '@sentry/nextjs'
 
 import { memberAuthOptions } from '@/lib/members/auth'
 import { membersEnabled, membersMode } from '@/lib/members/flags'
+import { replyToFailure } from '@/lib/members/gone'
 import { readTextLimited } from '@/lib/http/body'
 import { takeLimit } from '@/lib/members/account-http'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from '@/lib/members/viewer'
@@ -134,8 +134,7 @@ async function guarded(work: () => Promise<Response>): Promise<Response> {
   try {
     return await work()
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }
 

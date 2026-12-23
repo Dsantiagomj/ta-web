@@ -8,6 +8,7 @@ import { DEFAULT_PROFILE_NAME } from './auth'
 import type { Gender } from './breeds'
 import { PREMIUM_PROFILE_LIMIT } from './client/character'
 import { isPremium } from './entitlements'
+import { MemberGoneError } from './gone'
 import { memberEntitlement, memberProfile } from './schema'
 import type { Server } from './servers'
 import { memberDb, type Drizzle } from './viewer'
@@ -40,14 +41,15 @@ export async function ensureDefaultProfile(memberId: string, db?: Drizzle): Prom
   const [existing] = await defaultOf()
   if (existing) return existing
   await conn.transaction(async (tx) => {
-    await lockMember(tx, memberId)
+    if (!(await lockMember(tx, memberId))) throw new MemberGoneError()
     await tx
       .insert(memberProfile)
       .values({ memberId, name: DEFAULT_PROFILE_NAME, isDefault: true })
       .onConflictDoNothing()
   })
   const [profile] = await defaultOf()
-  if (!profile) throw new Error('El perfil por defecto no existe tras crearlo')
+  // Recién creado y ya no está: la cuenta se borró entre medias, y el personaje con ella.
+  if (!profile) throw new MemberGoneError()
   return profile
 }
 
@@ -211,7 +213,7 @@ export async function createProfile(
 ): Promise<CreateProfileResult> {
   const conn = db ?? (await memberDb())
   return conn.transaction(async (tx) => {
-    if (!(await lockMember(tx, memberId))) throw new Error('El miembro no existe')
+    if (!(await lockMember(tx, memberId))) throw new MemberGoneError()
     if (fields.breedId != null) {
       const [placeholder] = await tx
         .select({ id: memberProfile.id })
