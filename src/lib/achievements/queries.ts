@@ -8,9 +8,10 @@ import type { Payload } from 'payload'
 import { readDungeonBosses } from '@/lib/guides/dungeon-bosses'
 import { needKey } from '@/lib/guides/need-notes'
 import { isGuideSlug } from '@/lib/guides/slug'
+import { readAccess, VISITOR, type PreviewOptions } from '@/lib/site/read-access'
 import { achievementZoneQuest, type ZoneQuest } from '@/lib/zones/background'
 import { readZoneBackground } from '@/lib/zones/read'
-import type { Media, User } from '@/payload-types'
+import type { Media } from '@/payload-types'
 
 import type { IndexData } from './metalogros'
 import {
@@ -30,11 +31,6 @@ import {
   splitPaths,
 } from './page'
 
-export interface ReadAchievementOptions {
-  /** Vista previa desde el panel: el último borrador, también En preparación. */
-  preview?: { user: User | null }
-}
-
 const relationId = (value: number | { id: number } | null | undefined) =>
   value == null ? null : typeof value === 'number' ? value : value.id
 
@@ -48,12 +44,10 @@ const relationId = (value: number | { id: number } | null | undefined) =>
 export async function readAchievementPage(
   payload: Payload,
   slug: string,
-  { preview }: ReadAchievementOptions = {},
+  { preview }: PreviewOptions = {},
 ): Promise<Omit<AchievementPageData, 'siteUrl'> | null> {
   if (!isGuideSlug(slug)) return null
-  const access = preview
-    ? { draft: true, user: preview.user, overrideAccess: false }
-    : { draft: false, overrideAccess: false }
+  const access = readAccess(preview)
   const { docs } = await payload.find({
     collection: 'achievement-pages',
     where: {
@@ -116,8 +110,7 @@ export async function readAchievementPage(
           },
           depth: 2,
           pagination: false,
-          draft: false,
-          overrideAccess: false,
+          ...VISITOR,
         })
       ).docs.flatMap((doc) => {
         const questId = relationId(doc.quest as number | { id: number } | null)
@@ -250,8 +243,7 @@ export async function findGuideAchievement(
     depth: 1,
     limit: 1,
     pagination: false,
-    draft: false,
-    overrideAccess: false,
+    ...VISITOR,
   })
   const page = docs[0]
   if (!page) return null
@@ -279,7 +271,7 @@ export async function readSharedQuests(
 ): Promise<SharedQuests> {
   const shared = new Map<number, SharedQuestSet>()
   if (questIds.length === 0) return shared
-  const visitor = { pagination: false, draft: false, overrideAccess: false } as const
+  const visitor = { pagination: false, ...VISITOR } as const
   const { docs } = await payload.find({
     collection: 'achievement-pages',
     where: { 'quests.quests': { in: [...questIds] } },
@@ -338,8 +330,7 @@ export async function readMetalogrosIndex(payload: Payload): Promise<IndexData> 
       'quest-guides': { slug: true },
     },
     pagination: false,
-    draft: false,
-    overrideAccess: false,
+    ...VISITOR,
   })
   const pages = await payload.find({
     collection: 'achievement-pages',
@@ -370,8 +361,7 @@ export async function readMetalogrosIndex(payload: Payload): Promise<IndexData> 
       'achievement-groups': { name: true, slug: true },
     },
     pagination: false,
-    draft: false,
-    overrideAccess: false,
+    ...VISITOR,
   })
   // Todas las guías publicadas, solo título y slug: las de «Otras guías» del panel y, para
   // la búsqueda del índice, las que no están en la fila de ningún logro.
@@ -382,8 +372,7 @@ export async function readMetalogrosIndex(payload: Payload): Promise<IndexData> 
       sort: 'title',
       depth: 0,
       pagination: false,
-      draft: false,
-      overrideAccess: false,
+      ...VISITOR,
     })
   ).docs
   return {
