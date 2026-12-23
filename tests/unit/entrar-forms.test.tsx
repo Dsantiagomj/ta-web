@@ -160,7 +160,9 @@ describe('SignInForm', () => {
     await mount(<SignInForm {...props} notice="beta" />)
     expect(q('.mb-alert')!.textContent).toContain(authStrings.betaClosed)
     await mount(<SignInForm {...props} notice="device" />)
-    expect(q('.mb-alert')!.textContent).toBe(authStrings.deviceLimit)
+    expect(q('.mb-alert')!.textContent).toBe(
+      'Desde este navegador ya se han hecho varios registros hace poco, así que no podemos crear otra cuenta. Entra con una de las que ya tienes.',
+    )
     await mount(<SignInForm {...props} notice="blocked" />)
     expect(q('.mb-alert')!.textContent).toBe(authStrings.memberBlocked)
     await mount(<SignInForm {...props} notice="linked" />)
