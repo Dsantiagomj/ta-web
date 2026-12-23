@@ -1,10 +1,8 @@
-import { unstable_cache } from 'next/cache'
-import type { Endpoint, PayloadRequest } from 'payload'
+import type { Endpoint } from 'payload'
 
-import { CHECKLISTS_REVALIDATE } from '../lib/checklists/cache'
-import { dataTag, docTag } from '../lib/site/doc-tag'
-import { PREVIEW_PARAM } from '../lib/checklists/details-url'
+import { wantsPreview } from '../lib/checklists/step-url'
 import type { ChecklistDetails } from '../lib/checklists/details'
+import { readPublishedDetails } from '../lib/checklists/published'
 import { readChecklistDetails } from '../lib/checklists/queries'
 import type { User } from '../payload-types'
 
@@ -40,22 +38,6 @@ export function previewUser<T extends { collection?: string }>(
   return user && user.collection === 'users' && previewRequested ? user : null
 }
 
-/** Si la petición pide la vista previa (?vista-previa=1). */
-export function wantsPreview(url: string | undefined): boolean {
-  if (!url) return false
-  try {
-    return new URL(url, 'http://localhost').searchParams.get(PREVIEW_PARAM) === '1'
-  } catch {
-    return false
-  }
-}
-
-const readPublished = (req: PayloadRequest, slug: string) =>
-  unstable_cache(() => readChecklistDetails(req.payload, slug), ['checklist-details', slug], {
-    tags: [docTag('checklists', slug), dataTag('checklists')],
-    revalidate: CHECKLISTS_REVALIDATE,
-  })()
-
 export const checklistDetailsEndpoint: Endpoint = {
   path: '/:slug/details',
   method: 'get',
@@ -64,7 +46,7 @@ export const checklistDetailsEndpoint: Endpoint = {
     const user = previewUser(req.user as User | null, wantsPreview(req.url))
     const details = user
       ? await readChecklistDetails(req.payload, slug, { preview: { user } })
-      : await readPublished(req, slug)
+      : await readPublishedDetails(slug)
     if (!details) return Response.json({ error: 'not found' }, { status: 404 })
     return checklistDetailsResponse(details, Boolean(user))
   },

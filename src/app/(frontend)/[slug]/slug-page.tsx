@@ -112,7 +112,7 @@ async function linked<T>(data: T): Promise<T> {
  * Además, el nombre de una página publicada que es entero un texto de Torre la enlaza
  * (src/lib/site/rich-title-links.ts), y las vistas reciben los títulos para sus filas y citas.
  */
-async function titled<T extends object>(slug: string, data: T) {
+export async function titled<T extends object>(slug: string, data: T) {
   const titles = await loadTitleLinks()
   return { ...withTitleLinks(await linked(data), titles, { except: `/${slug}` }), titles }
 }

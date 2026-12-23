@@ -3,7 +3,7 @@ import { getPayload } from 'payload'
 import { cache } from 'react'
 
 import type { ChecklistData } from '@/lib/checklists/page'
-import { readPublishedChecklist } from '@/lib/checklists/published'
+import { readPublishedChecklist, readPublishedDetails } from '@/lib/checklists/published'
 import { readChecklist, type ReadChecklistOptions } from '@/lib/checklists/queries'
 import { SITE_URL } from '@/lib/site/origin'
 
@@ -23,3 +23,6 @@ export const loadChecklist = cache(
     return stored && { ...stored, siteUrl: SITE_URL, preview: false }
   },
 )
+
+/** Quién da cada misión de la checklist y dónde está cada objetivo, una vez por petición. */
+export const loadChecklistDetails = cache(readPublishedDetails)
