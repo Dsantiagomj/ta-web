@@ -15,6 +15,8 @@ vi.mock('@/components/members/personaje/PersonajeCard', () => ({
   ),
 }))
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: () => {} }) }))
+
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const FULL = 'Llegaste al máximo de 99 personajes.'

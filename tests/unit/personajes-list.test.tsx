@@ -9,6 +9,8 @@ import { PersonajesList } from '@/components/members/personaje/PersonajesList'
 // S23, S24: la lista de personajes por plan. Gratis, uno y el candado del hueco; Premium, todos
 // y «Crear otro personaje»; Premium terminado, todos con solo el más antiguo editable.
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: () => {} }) }))
+
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const mk = (id: string, name: string, isDefault = false): Character => ({

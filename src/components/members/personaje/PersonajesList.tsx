@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 
 import { hasCharacter, PREMIUM_PROFILE_LIMIT } from '@/lib/members/client/character'
@@ -68,6 +69,7 @@ export function PersonajesList({
   lapsed: boolean
   writableId: string | null
 }) {
+  const router = useRouter()
   const [characters, setCharacters] = useState(initial)
   // El personaje creado en la tarjeta vacía sigue en ella: con otra clave se volvería a montar.
   const [bornHere, setBornHere] = useState<string | null>(null)
@@ -110,9 +112,14 @@ export function PersonajesList({
     }
     // Uno más al final de la lista sin grupos no mueve a los demás.
     const stays = next.slice(0, rows.length)
-    if (layoutOf(stays) !== layoutOf(rows) && characters.length > 0) return regroup(apply, then)
-    apply()
-    then()
+    if (layoutOf(stays) !== layoutOf(rows) && characters.length > 0) {
+      regroup(apply, then)
+    } else {
+      apply()
+      then()
+    }
+    // Lo que pinta el servidor con los personajes: la imagen de la cuenta y las importaciones.
+    router.refresh()
   }
 
   function added(next: Character) {
