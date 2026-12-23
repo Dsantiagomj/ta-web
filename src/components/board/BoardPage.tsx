@@ -109,8 +109,9 @@ export function BoardPage({
   const win = useRef<HTMLElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const publish = useRef<HTMLButtonElement>(null)
-  // En pantalla ancha, al llegar se enseña el primero; después, solo lo que se elige.
-  const arriving = useRef(true)
+  // En pantalla ancha, al llegar se enseña el primero; después, solo lo que se elige. Al filtrar, lo
+  // de al lado se queda si cumple los filtros.
+  const awaiting = useRef<'arrival' | 'filter' | null>('arrival')
   // El próximo cambio no lo pidió quien mira desde la lista: el foco se queda donde está.
   const quiet = useRef(false)
   const came = useRef(detail)
@@ -156,6 +157,13 @@ export function BoardPage({
     if (tab !== mine) go({ mine: tab, para: '', form: false, post: '' }, { quiet: true })
   }
   const changed = () => setVersion((before) => before + 1)
+  /** Lo que cambia un filtro: la próxima lista decide qué queda al lado. */
+  const filter =
+    <T,>(set: (value: T) => void) =>
+    (value: T) => {
+      awaiting.current = 'filter'
+      set(value)
+    }
 
   const page = listed?.para === para ? listed.page : null
   const place = page?.place
@@ -177,6 +185,10 @@ export function BoardPage({
     setFirst(typeof fresh === 'object' ? { post: fresh, conversation } : undefined)
     go({ form: false, post: id })
   }
+  const pickAgain = () => {
+    setTarget(null)
+    heading.current?.focus({ preventScroll: true })
+  }
   const postForm = (at: PlaceView) => (
     <PostForm
       key={at.targets.length === 1 ? at.targets[0]!.ref : at.href}
@@ -185,6 +197,7 @@ export function BoardPage({
       member={member}
       onOpen={(id) => go({ form: false, post: id })}
       onPublished={published}
+      onOther={at === place ? undefined : pickAgain}
     />
   )
   const writing = (): ReactNode => {
@@ -201,22 +214,7 @@ export function BoardPage({
       )
     }
     if (!target) return <TargetPicker onPick={setTarget} />
-    return (
-      <>
-        {postForm(placeOf(target))}
-        <button
-          type="button"
-          className="tb-btn tb-other"
-          data-tone="ghost"
-          onClick={() => {
-            setTarget(null)
-            heading.current?.focus({ preventScroll: true })
-          }}
-        >
-          {p.target.change}
-        </button>
-      </>
-    )
+    return postForm(placeOf(target))
   }
 
   const tab = (own: boolean) => (
@@ -250,14 +248,14 @@ export function BoardPage({
                 any={p.server.any}
                 value={server}
                 options={SERVERS.map((one) => [one, one])}
-                onChange={setServer}
+                onChange={filter(setServer)}
               />
               <Select
                 label={p.kind.label}
                 any={p.kind.any}
                 value={kind}
                 options={Object.entries(p.kind.options)}
-                onChange={setKind}
+                onChange={filter(setKind)}
               />
               <label className="sr-only" htmlFor={searchId}>
                 {p.search.label}
@@ -267,7 +265,7 @@ export function BoardPage({
                 id={searchId}
                 icon={SEARCH}
                 placeholder={p.search.placeholder}
-                onSearch={setSearch}
+                onSearch={filter(setSearch)}
               />
             </div>
           )}
@@ -319,11 +317,14 @@ export function BoardPage({
               onPage={(fresh) => {
                 setListed({ para, page: fresh })
                 const [top] = fresh.posts
-                if (arriving.current && top && !detail && window.matchMedia(WIDE).matches) {
-                  setInside(top.inside)
-                  go({ post: top.id }, { quiet: true })
-                }
-                arriving.current = false
+                const other =
+                  awaiting.current === 'filter'
+                    ? !fresh.posts.some(({ id }) => id === post)
+                    : awaiting.current === 'arrival' && post === ''
+                awaiting.current = null
+                if (form || !other || !window.matchMedia(WIDE).matches) return
+                setInside(top?.inside ?? false)
+                go({ post: top?.id ?? '' }, { quiet: true })
               }}
               onMissing={() => go({ para: '' })}
               empty={() =>
@@ -340,7 +341,7 @@ export function BoardPage({
                           type="button"
                           className="tb-btn"
                           onClick={() => {
-                            setKind('')
+                            filter(setKind)('')
                             setSearch('')
                             setCleared(cleared + 1)
                             go({ para: '' })

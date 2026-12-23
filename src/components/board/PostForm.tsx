@@ -24,6 +24,7 @@ export function PostForm({
   member,
   onOpen,
   onPublished,
+  onOther,
 }: {
   place: PlaceView
   /** Los anuncios abiertos de quien mira en este sitio: no se repite el mismo. */
@@ -31,6 +32,8 @@ export function PostForm({
   member: BoardMember
   onOpen: (id: string) => void
   onPublished: (answer: WriteAnswer) => void
+  /** Se eligió a mano para qué: vuelve a elegirlo. */
+  onOther?: () => void
 }) {
   const id = useId()
   const { targets } = place
@@ -113,6 +116,11 @@ export function PostForm({
             </label>
           ))}
         </div>
+        {onOther && (
+          <button type="button" className="tb-btn tb-other" data-tone="ghost" onClick={onOther}>
+            {s.form.other}
+          </button>
+        )}
       </fieldset>
       {already ? (
         <div className="tb-note" role="status">

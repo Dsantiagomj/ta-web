@@ -62,13 +62,15 @@ test('en pantalla ancha, la lista y el anuncio a la vez, los filtros y la respue
   await expect(page.locator('.tb-panes__r')).toContainText('A las nueve.')
   await sound(page)
 
-  // El filtro no quita lo que se está leyendo.
+  // Al filtrar, al lado no queda un anuncio que no cumple los filtros.
   await page.getByLabel('Qué buscan').selectOption('Mazmorras')
   await expect(page.locator('.tb-panes__l')).toContainText(
     'Ningún anuncio con estos filtros en Imagiro.',
   )
-  await expect(page.locator('.tb-panes__r')).toContainText('A las nueve.')
+  await expect(page.locator('.tb-panes__r')).toContainText('Elige un anuncio')
+  await expect(page).toHaveURL('/tablero')
   await page.getByRole('button', { name: 'Quitar filtros' }).click()
+  await expect(page.locator('.tb-panes__r')).toContainText('A las nueve.')
   await page.getByLabel('Buscar mazmorra, misión o paso').fill(seedGuide.title.slice(0, 5))
   await expect(row(page, 'Kiwi')).toBeVisible()
 
