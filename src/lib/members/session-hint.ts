@@ -4,6 +4,8 @@
 //   verificación, Google, Discord), lo pone; la que la cierra lo quita.
 // - /api/me: con sesión lo pone o lo renueva, y así lo recibe quien ya estaba dentro antes de que
 //   existiera; sin sesión (caducó, la cerraron desde otro aparato, la cookie quedó sola) lo quita.
+//   Nunca escribe el `0`: una respuesta lenta pisaría el indicio de una sesión abierta entretanto.
+//   Eso lo hace `getMe` en el navegador, que ve la cookie en ese momento.
 // No decide nada: la sesión la comprueba `getViewer` en cada petición.
 import { SESSION_HINT_COOKIE } from '../site/session-hint'
 
@@ -13,8 +15,6 @@ import { SESSION_HINT_COOKIE } from '../site/session-hint'
  * las copias sin conexión de una sesión caducada no se borrarían nunca.
  */
 const MAX_AGE_SECONDS = 365 * 24 * 60 * 60
-/** Cuánto vale «ya se preguntó y no había sesión» (`ta-member=0`). */
-const ASKED_MAX_AGE_SECONDS = 24 * 60 * 60
 
 const line = (value: string, maxAge: number, secure = false) =>
   `${SESSION_HINT_COOKIE}=${value}; Path=/; Max-Age=${maxAge}; SameSite=Lax${secure ? '; Secure' : ''}`
@@ -48,7 +48,5 @@ export function hintFromMe(
   const has = (name: string) => new RegExp(`(?:^|; ?)${name}=`).test(cookieHeader ?? '')
   if (signedIn) return line('1', MAX_AGE_SECONDS, has('__Secure-ta-session'))
   if (beta && (has('ta-session') || has('__Secure-ta-session'))) return null
-  // Transición: `ta-last-method` haría preguntar en cada página a quien ya salió.
-  if (has('ta-last-method')) return line('0', ASKED_MAX_AGE_SECONDS)
-  return has(SESSION_HINT_COOKIE) ? HINT_OFF : null
+  return /(?:^|; ?)ta-member=1/.test(cookieHeader ?? '') ? HINT_OFF : null
 }

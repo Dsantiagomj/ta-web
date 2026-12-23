@@ -1,6 +1,6 @@
 // El indicio de sesión (SA-12): una cookie que el navegador puede leer y que solo dice «aquí se
-// inició sesión», para no preguntar a /api/me a quien nunca entró. La pone y la quita el servidor
-// (src/lib/members/session-hint.ts). No es una comprobación y no lleva datos del miembro: quien
+// inició sesión», para no preguntar a /api/me a quien nunca entró. El `1` lo pone y lo quita el
+// servidor (src/lib/members/session-hint.ts); el `0`, `getMe` (me.ts). No es una comprobación y no lleva datos del miembro: quien
 // la escriba a mano solo consigue que su navegador pregunte, y /api/me mira la sesión siempre.
 // Este módulo va en el JavaScript de todas las páginas: nada más que esto.
 export const SESSION_HINT_COOKIE = 'ta-member'

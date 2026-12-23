@@ -68,7 +68,6 @@ afterAll(() => {
 
 const ON = 'ta-member=1; Path=/; Max-Age=31536000; SameSite=Lax'
 const OFF = 'ta-member=; Path=/; Max-Age=0; SameSite=Lax'
-const ASKED = 'ta-member=0; Path=/; Max-Age=86400; SameSite=Lax'
 
 const freshId = () => String(randomInt(1, 2 ** 31) * 1_000_003 + randomInt(1_000_000))
 const hintOf = (response: Response) => hintFromAuth(response.headers.getSetCookie())
@@ -143,7 +142,8 @@ describe('/api/me', () => {
     // Con ta-last-method, además, deja apuntado que ya se preguntó.
     const asked = await askMe(`${session}; ta-member=1; ta-last-method=email`)
     expect(asked.body).toEqual({ signedIn: false })
-    expect(asked.hint).toEqual([ASKED])
+    // El 0 lo apunta el navegador (getMe), que ve si entretanto se abrió otra sesión.
+    expect(asked.hint).toEqual([OFF])
     expect(MAY_HAVE_SESSION.test('ta-last-method=email; ta-member=0')).toBe(false)
   })
 

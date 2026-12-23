@@ -54,6 +54,13 @@ export const SHARED_ME_KEY = '__taMe'
 type Shared = Record<string, Promise<Me | null> | undefined>
 const shared = () => window as unknown as Shared
 
+// Transición (session-hint.ts): `ta-last-method` haría preguntar en cada página a quien ya salió,
+// así que se apunta un día que no había sesión. Solo si no hay indicio ni lo había al preguntar:
+// si alguien entró mientras llegaba la respuesta, manda el suyo.
+const HINT = /(?:^|; )ta-member=/
+const ONCE_SIGNED_IN = /^(?!(?:.*; )?ta-member=)(?:.*; )?ta-last-method=/
+let seen: Promise<Me | null> | undefined
+
 /**
  * Quién mira. `null` si no se sabe: /api/me falló, o nada indica que aquí haya habido una sesión
  * (session-hint.ts) y entonces ni se pregunta. /cuenta pregunta siempre: el servidor ya comprobó
@@ -62,15 +69,23 @@ const shared = () => window as unknown as Shared
  * quien ya esperaba, y quien pregunte después (otra guía, con `next/link`) lo intenta de nuevo.
  */
 export function getMe(): Promise<Me | null> {
+  const hinted = HINT.test(document.cookie)
   const asked = (shared()[SHARED_ME_KEY] ??=
     MAY_HAVE_SESSION.test(document.cookie) || location.pathname.startsWith('/cuenta')
       ? fetch('/api/me', { cache: 'no-store', credentials: 'same-origin' })
           .then((response) => (response.ok ? response.json() : null))
           .catch(() => null)
       : Promise.resolve(null))
-  void asked.then((me) => {
-    if (!me && shared()[SHARED_ME_KEY] === asked) delete shared()[SHARED_ME_KEY]
-  })
+  if (asked !== seen) {
+    seen = asked
+    void asked.then((me) => {
+      if (!me) {
+        if (shared()[SHARED_ME_KEY] === asked) delete shared()[SHARED_ME_KEY]
+      } else if (!me.signedIn && !hinted && ONCE_SIGNED_IN.test(document.cookie)) {
+        document.cookie = 'ta-member=0; Path=/; Max-Age=86400; SameSite=Lax'
+      }
+    })
+  }
   return asked
 }
 
