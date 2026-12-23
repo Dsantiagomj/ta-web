@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type Ref } from 'react'
 
+import { localStore } from '@/lib/browser-storage/storage'
 import type { Character, Characters } from '@/lib/checklists/progress/character'
 import { characterGroups, hasSearch, readRecent } from '@/lib/checklists/progress/character-list'
 import { characterListStrings as ls } from '@/lib/checklists/progress/character-list-strings'
@@ -82,15 +83,6 @@ export function ActiveCharacterRow({
   )
 }
 
-const safeRecent = (): string[] => {
-  try {
-    return readRecent(window.localStorage)
-  } catch {
-    // Con el almacenamiento bloqueado, leer `localStorage` ya lanza: sin «Recientes».
-    return []
-  }
-}
-
 /**
  * La lista: un grupo de radios, el activo con su marca. Un personaje de solo ver lleva el candado
  * y se puede elegir igual (para verlo). Siempre está montada con el menú abierto, fuera de la
@@ -113,7 +105,7 @@ export function CharacterPicker({
   const list = useRef<HTMLDivElement>(null)
   const [query, setQuery] = useState('')
   const long = hasSearch(characters)
-  const groups = characterGroups(characters, safeRecent(), query)
+  const groups = characterGroups(characters, readRecent(localStore()), query)
   const shown = groups.flatMap((group) => group.list)
   // El tabulador entra en la lista por el activo o, si el buscador lo dejó fuera, por el primero.
   const stop = shown.find((c) => c.id === characters.active) ?? shown[0]

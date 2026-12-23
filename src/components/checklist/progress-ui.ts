@@ -27,6 +27,7 @@ import {
   PROGRESS_KEY,
   type Progress,
 } from '@/lib/checklists/progress/store'
+import { localStore, storedKeys } from '@/lib/browser-storage/storage'
 import { CHARACTER_KEY, activeReadOnly } from '@/lib/checklists/progress/character'
 import { legacyHeld, pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
 import { setSoul } from '@/lib/checklists/progress/souls'
@@ -678,13 +679,8 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
    * migración solo se descarga si hay claves antiguas sin migrar.
    */
   function migrateLegacyKeys() {
-    let keys: string[] = []
-    try {
-      keys = Object.keys(window.localStorage)
-    } catch {
-      // Sin localStorage no hay claves antiguas que migrar.
-      return
-    }
+    // Sin localStorage no hay claves antiguas que migrar.
+    const keys = storedKeys(localStore())
     const own = data.legacy?.prefix?.replace(/:$/, '') ?? null
     if (
       !pendingLegacy(keys, own, progress.migrated) ||

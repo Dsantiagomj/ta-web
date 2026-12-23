@@ -14,6 +14,7 @@
 // y se escriben con `POST /api/progress { profile, entries }`: la entrada de una misión hecha
 // o desmarcada es la de `markQuest`, la misma que envía la sincronización.
 
+import { localStore } from '@/lib/browser-storage/storage'
 import {
   activeCharacter,
   CHARACTER_KEY,
@@ -129,12 +130,8 @@ let started = false
  */
 export function startTeam(): () => void {
   if (started) return () => {}
-  let storage: Storage
-  try {
-    storage = window.localStorage
-  } catch {
-    return () => {}
-  }
+  const storage = localStore()
+  if (!storage) return () => {}
   started = true
 
   let progress: Progress = readProgress(storage)

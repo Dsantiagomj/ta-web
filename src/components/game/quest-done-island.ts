@@ -18,6 +18,7 @@
 // El progreso que escribe otra cosa (una checklist, la sincronización, el cambio de personaje)
 // llega por onProgressWrite, y el de otra pestaña por el evento `storage`.
 
+import { localStore } from '@/lib/browser-storage/storage'
 import { activeCharacter, CHARACTER_KEY, readCharacters } from '@/lib/checklists/progress/character'
 import { isQuestDone, markQuest } from '@/lib/checklists/progress/quest-done'
 import {
@@ -58,12 +59,8 @@ let started = false
 /** Arranca la isla una vez por pestaña; sin localStorage, nada que marcar. */
 export function startQuestDone(): void {
   if (started) return
-  let storage: Storage
-  try {
-    storage = window.localStorage
-  } catch {
-    return
-  }
+  const storage = localStore()
+  if (!storage) return
   started = true
   const stored = openProgress(storage)
   let progress: Progress = stored.initial

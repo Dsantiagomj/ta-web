@@ -16,6 +16,7 @@ import {
 } from '@/lib/achievements/completion'
 import { progressStrings } from '@/components/checklist/progress-strings'
 import { achievementProgressStrings as s } from '@/lib/achievements/progress-strings'
+import { localStore } from '@/lib/browser-storage/storage'
 import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
 import { isQuestDone } from '@/lib/checklists/progress/quest-done'
 import { onProgressWrite, PROGRESS_KEY, readProgress } from '@/lib/checklists/progress/store'
@@ -145,7 +146,8 @@ export function startMetalogrosProgress(
   host: HTMLElement,
   say: (text: string) => void,
 ): () => void {
-  const storage = window.localStorage
+  const storage = localStore()
+  if (!storage) return () => {}
   const root = host.closest<HTMLElement>('.idx') ?? document.body
   const pick = el('div', 'mt-who__pick')
   const sum = el('div', 'mt-sum')

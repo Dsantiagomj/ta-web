@@ -44,12 +44,19 @@ export function readText(
 }
 
 /**
- * El `localStorage` buscado en cada uso, para lo que vive mientras la página esté abierta: leer
- * nunca lanza y, bloqueado, no hay nada. Escribir sí lanza, y `writeText` dice por qué no se pudo.
+ * El `localStorage` buscado en cada uso, para lo que vive mientras la página esté abierta. Leer y
+ * escribir lanzan si el navegador no deja: el progreso lo necesita, porque «no se pudo leer» no
+ * puede pasar por «no hay nada» (`openProgress`, `writeProgress`).
  */
-export const safeStorage: Pick<StorageLike, 'getItem' | 'setItem'> = {
-  getItem: (key) => readText(localStore(), key) ?? null,
+export const pageStorage: Pick<StorageLike, 'getItem' | 'setItem'> = {
+  getItem: (key) => window.localStorage.getItem(key),
   setItem: (key, text) => window.localStorage.setItem(key, text),
+}
+
+/** Lo mismo, pero leer nunca lanza: bloqueado, no hay nada. */
+export const safeStorage: Pick<StorageLike, 'getItem' | 'setItem'> = {
+  getItem: (key) => readText(pageStorage, key) ?? null,
+  setItem: pageStorage.setItem,
 }
 
 const isQuota = (error: unknown): boolean => {

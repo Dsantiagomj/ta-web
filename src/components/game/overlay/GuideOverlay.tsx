@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 
 import './overlay.css'
 import { OverlayWindow } from './OverlayWindow'
+import { localStore } from '@/lib/browser-storage/storage'
 import { readGuide, savedStep, saveStep, type OverlayGuide } from './read-guide'
 import { overlayStrings as s } from './strings'
 import { OpenButton, useOverlayWindow } from './use-overlay-window'
@@ -24,13 +25,13 @@ export function GuideOverlay({ slug, title }: { slug: string; title: string }) {
     const read = readGuide(document)
     if (!(await open())) return
     setGuide(read)
-    setStep(savedStep(() => localStorage, slug, read.steps.length))
+    setStep(savedStep(localStore, slug, read.steps.length))
   }
 
   function go(next: number) {
     if (!guide || next < 0 || next >= guide.steps.length) return
     setStep(next)
-    saveStep(() => localStorage, slug, next)
+    saveStep(localStore, slug, next)
   }
 
   // El paso de la ventana, marcado en la página («En la ventana»).

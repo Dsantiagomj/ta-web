@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { Dialog } from '@/components/members/privacidad/Dialog'
+import { localStore } from '@/lib/browser-storage/storage'
 import { toEntries } from '@/lib/progress-sync/entries'
 import { readGuest, settleGuest } from '@/lib/progress-sync/guest'
 import {
@@ -26,22 +27,10 @@ const fetcher: FetchLike = (input, init) => fetch(input, init)
 const dateOf = (iso: string) =>
   new Intl.DateTimeFormat('es', { dateStyle: 'long', timeStyle: 'short' }).format(new Date(iso))
 
-/** El almacenamiento de este navegador, o `null` si está bloqueado (leerlo ya puede lanzar). */
-const localStore = (): Storage | null => {
-  try {
-    return window.localStorage
-  } catch {
-    return null
-  }
-}
-
 /** El personaje de este navegador (el que tiene atado la sincronización), si lo hay. */
 const boundProfile = (): string | undefined => {
-  try {
-    return readState(window.localStorage).profile
-  } catch {
-    return undefined
-  }
+  const storage = localStore()
+  return storage ? readState(storage).profile : undefined
 }
 
 /** Si hay algo apartado en este navegador; en el servidor, nada. Otra pestaña lo avisa con `storage`. */
@@ -50,11 +39,8 @@ const subscribeStash = (change: () => void) => {
   return () => window.removeEventListener('storage', change)
 }
 const stashPresent = () => {
-  try {
-    return readGuest(window.localStorage) !== null
-  } catch {
-    return false
-  }
+  const storage = localStore()
+  return storage !== null && readGuest(storage) !== null
 }
 
 /**
