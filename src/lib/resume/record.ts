@@ -1,10 +1,18 @@
 // «Seguir donde ibas» (PREM-8; DESIGN.md, Resume card): lo último que tocó cada personaje en
 // este navegador. Lo escribe la isla de src/components/game/resume-island.ts (solo con sesión
 // Premium) y lo lee la tarjeta del menú de la cuenta. Va por personaje porque el progreso
-// también: al cambiar de personaje, la tarjeta es la suya. Sin dependencias, para que el menú
-// lo lea sin bajar nada más.
+// también: al cambiar de personaje, la tarjeta es la suya. Solo depende de browser-storage, para
+// que el menú lo lea sin bajar nada más.
+import { RESUME_KEY } from '@/lib/browser-storage/keys'
+import {
+  jsonText,
+  readKey,
+  writeKey,
+  type StorageLike,
+  type StoredKey,
+} from '@/lib/browser-storage/storage'
 
-export const RESUME_KEY = 'ta-web:resume'
+export { RESUME_KEY }
 
 export type ResumeEntry = {
   kind: 'checklist' | 'guide'
@@ -22,8 +30,8 @@ export type ResumeEntry = {
 
 type Stored = { v: 1; by: Record<string, ResumeEntry> }
 
-type ReadStorage = Pick<Storage, 'getItem'>
-type WriteStorage = Pick<Storage, 'getItem' | 'setItem'>
+type ReadStorage = Pick<StorageLike, 'getItem'>
+type WriteStorage = Pick<StorageLike, 'getItem' | 'setItem'>
 
 /** El personaje sin id (la cuenta aún no tiene personajes en este navegador). */
 const NO_CHARACTER = '-'
@@ -45,21 +53,18 @@ const isEntry = (value: unknown): value is ResumeEntry => {
   )
 }
 
-function readStored(storage: ReadStorage): Stored {
-  try {
-    const parsed = JSON.parse(storage.getItem(RESUME_KEY) ?? 'null') as Partial<Stored> | null
-    if (parsed?.v === 1 && parsed.by && typeof parsed.by === 'object') {
-      return { v: 1, by: parsed.by }
-    }
-  } catch {
-    // Roto o bloqueado: como si no hubiera nada.
-  }
-  return { v: 1, by: {} }
+const resumeKey: StoredKey<Stored> = {
+  name: RESUME_KEY,
+  parse: jsonText((raw) => {
+    const { v, by } = (raw ?? {}) as Partial<Stored>
+    return { v: 1, by: v === 1 && by && typeof by === 'object' ? by : {} }
+  }),
+  text: JSON.stringify,
 }
 
 /** Lo último del personaje, o null. */
 export function readResume(storage: ReadStorage, character: string | null): ResumeEntry | null {
-  const entry = readStored(storage).by[character ?? NO_CHARACTER]
+  const entry = readKey(storage, resumeKey).by[character ?? NO_CHARACTER]
   return isEntry(entry) ? entry : null
 }
 
@@ -69,13 +74,10 @@ export function writeResume(
   character: string | null,
   entry: ResumeEntry,
 ): void {
-  const stored = readStored(storage)
+  const stored = readKey(storage, resumeKey)
   stored.by[character ?? NO_CHARACTER] = entry
-  try {
-    storage.setItem(RESUME_KEY, JSON.stringify(stored))
-  } catch {
-    // Sin espacio o bloqueado: la tarjeta seguirá con lo anterior.
-  }
+  // Sin espacio o bloqueado: la tarjeta seguirá con lo anterior.
+  writeKey(storage, resumeKey, stored)
 }
 
 const relative = new Intl.RelativeTimeFormat('es', { numeric: 'auto' })

@@ -8,8 +8,8 @@ import {
   readDevice,
   writeDevice,
   type OfflineDevice,
-  type StorageLike,
 } from './device'
+import type { StorageLike } from '@/lib/browser-storage/storage'
 
 /** Cada cuánto se renueva una copia: así un cambio de Torre llega el mismo día. */
 export const REFRESH_MS = 6 * 60 * 60_000

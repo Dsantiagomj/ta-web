@@ -1,3 +1,5 @@
+import { OFFLINE_KEY } from '@/lib/browser-storage/keys'
+import { localStore, readText } from '@/lib/browser-storage/storage'
 import type { Me } from '@/lib/site/me'
 import { PREMIUM_HINT_COOKIE, isPremiumTheme } from '@/lib/theme/premium-themes'
 import {
@@ -33,22 +35,12 @@ function parts(wrap: HTMLElement) {
 }
 
 /**
- * La clave de las copias sin conexión (PREM-14), `OFFLINE_KEY` de src/lib/offline/device.ts,
- * copiada para que este módulo no cargue el resto (account-slot.test.tsx comprueba que coinciden).
- */
-export const OFFLINE_KEY_COPY = 'ta-web:offline'
-
-/**
  * Sin sesión (la respuesta de /api/me lo dice, no un fallo de red) no quedan copias sin conexión
  * en el dispositivo: si las hay, se borran. Va aquí y no en AccountSlot porque este módulo ya se
  * baja después de /api/me, y AccountSlot pesa en el presupuesto de JS de todas las páginas.
  */
 function forgetLeftoverCopies() {
-  try {
-    if (!localStorage.getItem(OFFLINE_KEY_COPY)) return
-  } catch {
-    return
-  }
+  if (!readText(localStore(), OFFLINE_KEY)) return
   void import('@/lib/offline/start').then((m) => m.forgetThisDevice()).catch(() => {})
 }
 

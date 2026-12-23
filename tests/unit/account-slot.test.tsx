@@ -5,8 +5,6 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AccountSlot } from '@/components/site/AccountSlot'
-import { OFFLINE_KEY_COPY } from '@/components/theme-picker/picker-ui'
-import { OFFLINE_KEY } from '@/lib/offline/device'
 import { SHARED_ME_KEY, accountChanged } from '@/lib/site/me'
 
 // OPS-3. El hueco del botón de cuenta en la cabecera. Es el único que pide /api/me (una vez,
@@ -86,10 +84,6 @@ describe('AccountSlot', () => {
   it('el HTML del servidor: «Entrar» encendido para todos, nada en la beta', () => {
     expect(renderToStaticMarkup(<AccountSlot mode="on" />)).toContain('href="/entrar"')
     expect(renderToStaticMarkup(<AccountSlot mode="beta" />)).toBe('')
-  })
-
-  it('la clave de las copias sin conexión es la de src/lib/offline', () => {
-    expect(OFFLINE_KEY_COPY).toBe(OFFLINE_KEY)
   })
 
   it('pide /api/me una vez, sin caché y con sus cookies', async () => {

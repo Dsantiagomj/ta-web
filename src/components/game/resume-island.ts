@@ -9,6 +9,7 @@
 // - Una guía: sus pasos son `li.qstep`. Tras moverse por ella, cuenta el último paso cuya parte
 //   de arriba quedó en el primer 40 % de la pantalla.
 
+import { localStore } from '@/lib/browser-storage/storage'
 import { activeCharacter, readCharacters } from '@/lib/checklists/progress/character'
 import { writeResume, type ResumeEntry } from '@/lib/resume/record'
 
@@ -30,12 +31,8 @@ function cut(value: string): string {
 }
 
 function save(entry: Omit<ResumeEntry, 'path' | 'at'>): void {
-  let storage: Storage
-  try {
-    storage = window.localStorage
-  } catch {
-    return
-  }
+  const storage = localStore()
+  if (!storage) return
   const character = activeCharacter(readCharacters(storage))?.id ?? null
   writeResume(storage, character, { ...entry, path: window.location.pathname, at: Date.now() })
 }
