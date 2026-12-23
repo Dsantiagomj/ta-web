@@ -269,3 +269,40 @@ export function matchingTargets<T extends PostTarget>(
     return words.some((text) => text && fold(text).includes(wanted))
   })
 }
+
+/**
+ * Para qué se puede publicar, por su nombre: primero lo que empieza así, luego lo que lo lleva
+ * dentro, su jefe y, al final, lo que piden los sitios que se llaman así.
+ */
+export function findTargets(
+  places: BoardPlaces,
+  search: string,
+  limit: number,
+): (Target & TargetInfo)[] {
+  const wanted = fold(search.trim())
+  const all = asTargets(Object.keys(places.targets)).map(({ kind, ref }) => {
+    const { name } = places.targets[targetKey(kind, ref)]!
+    return { targetKind: kind, targetRef: ref, targetName: name }
+  })
+  const rank = ({ targetKind, targetRef, targetName }: (typeof all)[number]) => {
+    const name = fold(targetName)
+    if (name.startsWith(wanted)) return 0
+    if (name.includes(wanted)) return 1
+    const { boss } = places.targets[targetKey(targetKind, targetRef)]!
+    return boss && fold(boss).includes(wanted) ? 2 : 3
+  }
+  const found = matchingTargets(places, all, search)
+    .map((target) => ({ target, rank: rank(target) }))
+    .sort((a, b) => a.rank - b.rank || a.target.targetName.localeCompare(b.target.targetName, 'es'))
+    .slice(0, limit)
+    .map(({ target }) => target)
+  const info = targetInfo(
+    places,
+    found.map(({ targetKind, targetRef }) => targetKey(targetKind, targetRef)),
+  )
+  return found.map(({ targetKind: kind, targetRef: ref }) => ({
+    kind,
+    ref,
+    ...info.get(targetKey(kind, ref))!,
+  }))
+}

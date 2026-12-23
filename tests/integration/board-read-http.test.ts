@@ -10,6 +10,7 @@ import {
   handleBoardMine,
   handleBoardPost,
   handleBoardSummary,
+  handleBoardTargets,
   type BoardDeps,
 } from '@/lib/board/http'
 import type { BoardPlaces } from '@/lib/board/places'
@@ -169,6 +170,8 @@ describe('quién puede leer el tablero', () => {
   const calls = {
     lista: (request: Request, extra?: Partial<BoardDeps>) => handleBoardList(request, deps(extra)),
     míos: (request: Request, extra?: Partial<BoardDeps>) => handleBoardMine(request, deps(extra)),
+    destinos: (request: Request, extra?: Partial<BoardDeps>) =>
+      handleBoardTargets(request, deps(extra)),
     resumen: (request: Request, extra?: Partial<BoardDeps>) =>
       handleBoardSummary(request, deps(extra)),
     anuncio: (request: Request, extra?: Partial<BoardDeps>) =>
@@ -566,20 +569,34 @@ describe('lo que falta por leer', () => {
       .set({ lastReadAt: past })
       .where(eq(memberPostPerson.postId, post.id))
     const headers = await headersOf(lin)
-    const unread = async () => {
+    const mineNow = async () => {
       const account = await getAccount(headers, { auth, db: db(), env: ENV })
-      return account.signedIn ? account.board?.unread : undefined
+      return account.signedIn ? account.board : undefined
     }
+    const unread = async () => (await mineNow())?.unread
     expect(await unread()).toBe(0)
     await board.message(post.id, lin, 'lo mío no cuenta')
     await board.message(post.id, tormo, 'oculto', { hiddenBy: 'reports' })
     expect(await unread()).toBe(0)
+    expect(await mineNow()).not.toHaveProperty('latest')
     await board.message(post.id, kiwi, 'esto sí')
-    expect(await unread()).toBe(1)
+    const last = await board.message(post.id, kiwi, 'y esto también')
+    expect(await mineNow()).toMatchObject({
+      unread: 1,
+      latest: {
+        id: last.id,
+        post: post.id,
+        target: post.targetName,
+        name: 'Kiwi',
+        head: expect.any(String),
+        body: 'y esto también',
+      },
+    })
     expect((await mine(lin))[0]).toMatchObject({ unread: true })
     expect((await summary(lin)).places[STEP]).toMatchObject({ mine: true, unread: true })
     await mute(lin, kiwi)
     expect(await unread()).toBe(0)
+    expect(await mineNow()).not.toHaveProperty('latest')
     // Con el interruptor apagado, /api/me es como siempre.
     const off = await getAccount(headers, {
       auth,
@@ -587,6 +604,28 @@ describe('lo que falta por leer', () => {
       env: { ...ENV, BOARD_ENABLED: '' },
     })
     expect(off).not.toHaveProperty('board')
+  })
+})
+
+describe('GET /api/tablero/destinos', () => {
+  const find = async (query: string) =>
+    handleBoardTargets(
+      await get(`/api/tablero/destinos${query}`, await board.person('Lin')),
+      deps(),
+    )
+
+  it('dice para qué se puede publicar, aunque nadie busque gente para ello', async () => {
+    const response = await find('?q=barbero')
+    expect(response.status).toBe(200)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+    const { targets } = (await response.json()) as { targets: unknown[] }
+    expect(targets).toMatchObject([
+      { kind: 'quest', ref: barbero, name: 'El barbero de Anutropía', level: 180 },
+    ])
+  })
+
+  it.each(['', '?q=', '?q=%20', `?q=${'a'.repeat(101)}`])('%j responde 400', async (query) => {
+    expect((await find(query)).status).toBe(400)
   })
 })
 

@@ -15,6 +15,7 @@ import { getViewer, memberDb, type Drizzle, type ViewerDeps } from '@/lib/member
 
 import { boardEnabled } from './flag'
 import {
+  findTargets,
   matchingTargets,
   parsePlace,
   placesOf,
@@ -81,6 +82,7 @@ type Context = {
 
 const NO_STORE = 'private, no-store'
 const MAX_SEARCH = 100
+const MAX_TARGETS = 12
 
 function reply(status: number, body?: unknown, extra: Record<string, string> = {}): Response {
   const headers = { 'Cache-Control': NO_STORE, ...extra }
@@ -188,6 +190,18 @@ export function handleBoardList(request: Request, deps: BoardDeps = {}): Promise
       next,
       ...(here && !after && { place: here }),
     })
+  })
+}
+
+/**
+ * GET /api/tablero/destinos?q=: para qué se puede publicar, por su nombre. Es lo que se elige en la
+ * página del tablero, donde ningún paso ni guía lo dice.
+ */
+export function handleBoardTargets(request: Request, deps: BoardDeps = {}): Promise<Response> {
+  return guarded(request, deps, async ({ places }) => {
+    const search = new URL(request.url).searchParams.get('q')?.trim() ?? ''
+    if (!search || search.length > MAX_SEARCH) return badRequest()
+    return reply(200, { targets: findTargets(await places(), search, MAX_TARGETS) })
   })
 }
 

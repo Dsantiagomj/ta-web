@@ -15,11 +15,12 @@ import {
   isNotNull,
   isNull,
   lt,
+  ne,
   or,
   sql,
   type SQL,
 } from '@payloadcms/db-postgres/drizzle'
-import type { PgColumn } from '@payloadcms/db-postgres/drizzle/pg-core'
+import { alias, type PgColumn } from '@payloadcms/db-postgres/drizzle/pg-core'
 
 import { blockedByPanel } from '@/lib/comments/store'
 import { breedById } from '@/lib/members/breeds'
@@ -498,6 +499,56 @@ export async function summarize(
   )
 }
 
+/** Lo último que alguien le escribió a quien mira y no ha leído, para avisarle al entrar. */
+export type LatestReply = {
+  /** El del mensaje: el aviso de cada uno sale una sola vez. */
+  id: string
+  post: string
+  target: string
+  name: string
+  head: string | null
+  body: string
+}
+
+async function latestReply(
+  db: Drizzle,
+  viewerId: string,
+  now: number,
+): Promise<LatestReply | null> {
+  const author = alias(memberPostPerson, 'author')
+  const [row] = await db
+    .select({
+      id: memberPostMessage.id,
+      post: memberPost.id,
+      target: memberPost.targetName,
+      name: memberProfile.name,
+      breedId: memberProfile.breedId,
+      gender: memberProfile.gender,
+      body: memberPostMessage.body,
+    })
+    .from(memberPost)
+    .innerJoin(memberPostPerson, joinMe(viewerId))
+    .innerJoin(memberPostMessage, messageSeenBy(viewerId))
+    .innerJoin(
+      author,
+      and(eq(author.postId, memberPost.id), eq(author.memberId, memberPostMessage.memberId)),
+    )
+    .innerJoin(memberProfile, eq(memberProfile.id, author.profileId))
+    .where(
+      and(
+        allowed(viewerId),
+        readable(now),
+        ne(memberPostMessage.memberId, viewerId),
+        gt(memberPostMessage.createdAt, memberPostPerson.lastReadAt),
+      ),
+    )
+    .orderBy(desc(memberPostMessage.createdAt), desc(memberPostMessage.id))
+    .limit(1)
+  if (!row) return null
+  const { breedId, gender, ...reply } = row
+  return { ...reply, head: headOf(breedId, gender) }
+}
+
 /** En cuántas conversaciones de un miembro hay algo que no ha leído. */
 export async function unreadConversations(
   db: Drizzle,
@@ -510,6 +561,17 @@ export async function unreadConversations(
     .innerJoin(memberPostPerson, joinMe(viewerId))
     .where(and(allowed(viewerId), readable(now), hasUnread(viewerId)))
   return row?.n ?? 0
+}
+
+/** Lo que falta por leer, como lo lleva /api/me. Casi nadie tiene nada: lo último solo si lo hay. */
+export async function unreadReplies(
+  db: Drizzle,
+  viewerId: string,
+  now: number,
+): Promise<{ unread: number; latest?: LatestReply }> {
+  const unread = await unreadConversations(db, viewerId, now)
+  const latest = unread > 0 ? await latestReply(db, viewerId, now) : null
+  return { unread, ...(latest && { latest }) }
 }
 
 /** El servidor del personaje principal de un miembro; `null` si no lo dijo. */

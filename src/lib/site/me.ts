@@ -21,6 +21,17 @@ export type MeProfile = {
   readOnly: boolean
 }
 
+/** La última respuesta sin leer en el tablero (`latestReply`, src/lib/board/store.ts). */
+export type MeReply = {
+  id: string
+  post: string
+  /** Lo que se buscaba en el anuncio. */
+  target: string
+  name: string
+  head: string | null
+  body: string
+}
+
 /** La respuesta de /api/me (`getAccount`, src/lib/members/account.ts). */
 export type Me =
   /** `ended`: seguro que no hay sesión y se preguntó solo por `ta-last-method` (sessionEnded). */
@@ -45,10 +56,10 @@ export type Me =
        */
       importOffered: boolean
       /**
-       * El tablero de anuncios, si está encendido: en cuántas conversaciones falta algo por leer y
-       * el nivel de cada personaje que ya lo dijo, por su id.
+       * El tablero de anuncios, si está encendido: en cuántas conversaciones falta algo por leer,
+       * lo último de ellas y el nivel de cada personaje que ya lo dijo, por su id.
        */
-      board?: { unread: number; levels: Record<string, number> }
+      board?: { unread: number; latest?: MeReply; levels: Record<string, number> }
     }
 
 /**
