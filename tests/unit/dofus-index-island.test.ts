@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { dofusIndexStrings } from '@/lib/dofus-guides/strings'
 import { dofusIndexIslandStrings } from '@/components/dofus/index-island-strings'
 
-// /guias-dofus sale cerca de su presupuesto de 150 KB de JavaScript (DESIGN.md, Performance
+// /guias-dofus sale cerca de su presupuesto de 155 KB de JavaScript (DESIGN.md, Performance
 // budgets). La isla del índice solo necesita filtrar tarjetas, inclinarlas y unas pocas
 // frases: lo que importa, también de forma indirecta, viaja con ella. Importaba los textos de
 // todas las guías de Dofus (los del panel incluidos), los de logros y metalogros y la

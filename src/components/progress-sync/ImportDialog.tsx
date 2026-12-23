@@ -32,7 +32,7 @@ export interface ImportDialogProps {
 
 // El diálogo no importa `Button` ni `ProgressBar` de `src/components/ui/`: las guías también los
 // cargan, y un módulo que comparten la página y este trozo diferido deja de fundirse en el trozo
-// de entrada (Turbopack), lo que suma unos 250 B gzip a cada guía, al borde de los 150 KB. Pinta
+// de entrada (Turbopack), lo que suma unos 250 B gzip a cada guía, al borde de los 155 KB. Pinta
 // la misma barra (las clases `progress` de ui.css) y botones con sus tokens en import-dialog.css.
 function Bar({ value, label }: { value: number; label: string }) {
   const pct = Math.min(Math.max(Math.round(value), 0), 100)

@@ -29,7 +29,7 @@ export function umamiConfig(env: Env): UmamiConfig | null {
 
 /**
  * Script inline del <head> que cuenta las visitas. En vez del script.js de Umami (otra
- * petición y varios KB más, en páginas al límite de los 150 KB), envía lo mismo que él a
+ * petición y varios KB más, en páginas al límite de los 155 KB), envía lo mismo que él a
  * `POST {host}/api/send` con fetch: al terminar de cargar la página y en cada cambio de ruta
  * del App Router (pushState, replaceState y la vuelta atrás), una vez por ruta. Manda solo
  * la ruta, sin consulta ni ancla, y sin cookies (credentials: 'omit'). Espera 300 ms tras

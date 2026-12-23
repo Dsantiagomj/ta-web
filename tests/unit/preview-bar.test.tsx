@@ -15,7 +15,7 @@ describe('la vista previa de un borrador tiene su propia dirección', () => {
 
 // El aviso lo pinta el servidor en /vista-previa/<slug>, la única página que lo lleva: en el
 // layout era una isla con usePathname que todas las páginas públicas cargaban (y pasaban de los
-// 150 KB de JavaScript) para no enseñar nada.
+// 155 KB de JavaScript) para no enseñar nada.
 describe('PreviewBar', () => {
   it('avisa y sale a la página pública del mismo slug con un botón fantasma', () => {
     const html = renderToStaticMarkup(<PreviewBar slug="seis-pies-bajo-tierra" />)
