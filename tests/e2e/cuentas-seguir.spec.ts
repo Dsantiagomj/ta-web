@@ -93,6 +93,36 @@ test('Premium: la checklist que tocó, en su paso; luego la guía que leía', as
   await context.close()
 })
 
+test('Premium: lo que se marca antes de que la cuenta responda también cuenta', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  // La primera visita deja sabido en el navegador el personaje y que hay Premium.
+  await page.goto('/')
+  await page.waitForFunction(
+    () =>
+      localStorage.getItem('ta-web:character') !== null &&
+      document.documentElement.hasAttribute('data-premium'),
+  )
+
+  // En la checklist la cuenta no llega a responder: se marca y se va a otra página.
+  await page.route('**/api/me', () => {})
+  await page.goto(`${checklistPath}#paso-2`)
+  const box = page.getByRole('checkbox', { name: 'Paso 2 hecho' })
+  await expect(box).toBeEnabled()
+  await box.check()
+  await page.unroute('**/api/me')
+  await page.goto('/')
+  await page.getByRole('button', { name: /^Tu cuenta:/ }).click()
+  await expect(page.getByRole('link', { name: /^Seguir donde ibas:/ })).toHaveAttribute(
+    'href',
+    `${checklistPath}#paso-2`,
+  )
+  await context.close()
+})
+
 test('gratis: el menú no lleva «Seguir donde ibas»', async ({ playwright, browser }) => {
   const { context, page } = await signedInBrowser(playwright, browser)
   await page.goto(`${checklistPath}#paso-2`)
