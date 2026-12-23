@@ -44,10 +44,10 @@ export default async function PrivacidadPage() {
 
   const board = boardEnabled(process.env)
   const muted = board ? await mutedPeople(db, session.user.id) : []
-  const blocked = muted.map(({ person: { id, name, head }, at }) => ({
+  const blocked = muted.map(({ id, person, at }) => ({
     id,
-    name,
-    head,
+    name: person?.name ?? null,
+    head: person?.head ?? null,
     since: day.format(new Date(at)),
   }))
 

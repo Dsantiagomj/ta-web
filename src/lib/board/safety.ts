@@ -2,7 +2,7 @@
 // alguien. Los cerrojos van en el orden de write.ts, las cuentas y después los anuncios, sin el turno
 // de la cuenta (`lockMemberComments`): aquí no se publica nada suyo que contar ni que ocultar, y
 // alguien bloqueado por el panel también puede reportar y bloquear, como en los comentarios.
-import { and, desc, eq, inArray, isNotNull, isNull, sql } from '@payloadcms/db-postgres/drizzle'
+import { and, desc, eq, inArray, isNotNull, isNull, or, sql } from '@payloadcms/db-postgres/drizzle'
 
 import { AUTO_HIDE_REPORTS, type ReportReason } from '@/lib/comments/rules'
 import { blockedByPanel, countsSince, reporterOldEnough } from '@/lib/comments/store'
@@ -179,28 +179,40 @@ export function mutePerson(
   })
 }
 
-/** Deshace el bloqueo que se hizo por ese personaje, si lo había. */
-export async function unmutePerson(
-  db: Drizzle,
-  memberId: string,
-  profileId: string,
-): Promise<void> {
-  if (!isUuid(profileId)) return
+// Con qué se quita un bloqueo aunque su personaje ya no exista: sale de sus propios datos, así que no
+// cambia, y no dice de qué cuenta es ni se repite entre bloqueos.
+const muteId = sql<string>`md5(concat_ws(':', ${memberMute.memberId}, ${memberMute.mutedId}, extract(epoch from ${memberMute.createdAt})))::uuid::text`
+
+/** Deshace un bloqueo, por su id en `mutedPeople` o por el personaje por el que se hizo. */
+export async function unmutePerson(db: Drizzle, memberId: string, id: string): Promise<void> {
+  if (!isUuid(id)) return
   await db
     .delete(memberMute)
-    .where(and(eq(memberMute.memberId, memberId), eq(memberMute.profileId, profileId)))
+    .where(
+      and(
+        eq(memberMute.memberId, memberId),
+        or(eq(memberMute.profileId, id), eq(muteId, id.toLowerCase())),
+      ),
+    )
 }
 
-/** A quién bloqueó un miembro, el último primero y por el único personaje que se nombra. */
+/**
+ * A quién bloqueó un miembro, el último primero y por el único personaje que se nombra. Si esa persona
+ * lo borró, `person` es `null` y el bloqueo sigue: nombrar otro suyo diría de quién es.
+ */
 export async function mutedPeople(
   db: Drizzle,
   memberId: string,
-): Promise<{ person: BoardPerson; at: string }[]> {
+): Promise<{ id: string; person: BoardPerson | null; at: string }[]> {
   const rows = await db
-    .select({ ...personColumns, at: memberMute.createdAt })
+    .select({ id: muteId, person: personColumns, at: memberMute.createdAt })
     .from(memberMute)
-    .innerJoin(memberProfile, eq(memberProfile.id, memberMute.profileId))
+    .leftJoin(memberProfile, eq(memberProfile.id, memberMute.profileId))
     .where(eq(memberMute.memberId, memberId))
     .orderBy(desc(memberMute.createdAt), desc(memberMute.mutedId))
-  return rows.map(({ at, ...row }) => ({ person: toPerson(row), at: at.toISOString() }))
+  return rows.map(({ id, person, at }) => ({
+    id,
+    person: person && toPerson(person),
+    at: at.toISOString(),
+  }))
 }

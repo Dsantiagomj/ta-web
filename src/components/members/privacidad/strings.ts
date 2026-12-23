@@ -45,10 +45,12 @@ export const privacidadStrings = {
     intro:
       'No ves sus anuncios ni sus mensajes en el tablero, y no pueden responder a los tuyos. No saben que las bloqueaste.',
     since: (date: string) => `Desde el ${date}`,
+    /** Quien borró el personaje por el que se le bloqueó. */
+    deleted: 'Un personaje borrado',
     unblock: 'Desbloquear',
-    unblockLabel: (name: string) => `Desbloquear a ${name}`,
+    unblockLabel: (name: string | null) => `Desbloquear a ${name ?? 'un personaje borrado'}`,
     pending: 'Desbloqueando…',
-    done: (name: string) => `Desbloqueaste a ${name}.`,
+    done: (name: string | null) => `Desbloqueaste a ${name ?? 'un personaje borrado'}.`,
     failed: 'No hemos podido desbloquear a esta persona. Inténtalo otra vez en un momento.',
   },
   // El código del correo que piden «Descargar mis datos» y «Eliminar la cuenta» (SA-03).
