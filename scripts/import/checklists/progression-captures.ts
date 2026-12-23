@@ -1,8 +1,10 @@
 // En qué paso de la checklist de progresión se captura cada jefe de «La eterna cosecha». Leído
 // del texto de cada paso el 2026-12-22: solo donde se pasa la mazmorra, no donde una misión la
-// pide («pide el Territorio Ancestral») y otro paso la cierra. Las mazmorras que se repiten
-// (Roble Blando, Ugah) salen en cada pasada. Captura de Almas se aprende tras el Kwoknan (paso 34):
+// pide («pide el Territorio Ancestral») y otro paso la cierra. Una mazmorra que se repite (el
+// Roble Blando) sale en cada pasada. Captura de Almas se aprende tras el Kwoknan (paso 34):
 // antes no se pide ninguna, y los jefes que ya se pasaron se capturan al volver, en ese paso.
+// Desde que se entrega el Ocre (paso 229) tampoco: ese paso manda capturar las almas que falten,
+// también las del Bworker y el Gran Ugah, que la ruta pasa después.
 // Código puro: lo prueba tests/unit.
 
 export interface CaptureEntry {
@@ -55,9 +57,6 @@ export const PROGRESSION_CAPTURES: CaptureEntry[] = [
   at(188, 'Hell Mina', 107),
   at(191, 'Canopea del Kimbo', 1045),
   at(201, 'Sala del Minotot', 827),
-  at(231, 'Cueva de Bworker', 478),
-  at(235, 'Templo del Gran Ugah', 1159),
-  at(260, 'Claro del Roble Blando y Templo del Gran Ugah', 257, 1159),
 ]
 
 export interface CaptureStep {
