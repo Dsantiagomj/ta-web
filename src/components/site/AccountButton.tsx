@@ -16,7 +16,8 @@ import {
   PICK_CHARACTER_EVENT,
 } from '@/lib/checklists/progress/character'
 import { prepareSignOut } from '@/components/progress-sync/prepareSignOut'
-import { useNews, useUnread } from '@/components/board/news'
+import { useUnread } from '@/components/board/news'
+import { useNews } from '@/components/board/use-news'
 import { forgetWay } from '@/components/board/way-back'
 import type { NotesIsland } from '@/components/game/notes/NotesIsland'
 import { OFFLINE_CHANGED_EVENT, hasOfflineState } from '@/lib/offline/device'
@@ -78,6 +79,9 @@ function mainCharacter(member: Member): MeProfile | null {
 /** La página del tablero y, con algo sin leer, sus conversaciones (src/components/board/board-url.ts). */
 const BOARD = '/tablero'
 const BOARD_REPLIES = '/tablero?ver=mios'
+
+/** Lo que esperan los avisos en vivo tras cargar la página. */
+const LIVE_WAIT_MS = 3000
 
 /** Cuánto se ve el aviso del cambio de personaje: 4 s, o lo que se tarda en leer uno largo. */
 const noticeMs = (text: string) => Math.max(4000, text.length * 60)
@@ -298,17 +302,25 @@ export function AccountButton({ member }: { member: Member }) {
   }, [pathname, member])
 
   // Sincroniza con el servidor: lo que cambia en el tablero llega sin recargar (C1). Su trozo baja solo
-  // si el servidor avisa.
+  // si el servidor avisa, y con la página ya cargada, para no competir con ella.
   useEffect(() => {
     const { board } = member
     if (!board?.live) return
     let stop: (() => void) | undefined
     let alive = true
-    void import('@/components/board/live').then((m) => {
-      if (alive) stop = m.startBoardLive(board)
-    })
+    let timer: ReturnType<typeof setTimeout>
+    const start = () => {
+      timer = setTimeout(async () => {
+        const live = await import('@/components/board/live').catch(() => null)
+        if (alive) stop = live?.startBoardLive(board)
+      }, LIVE_WAIT_MS)
+    }
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
     return () => {
       alive = false
+      clearTimeout(timer)
+      window.removeEventListener('load', start)
       stop?.()
     }
   }, [member])

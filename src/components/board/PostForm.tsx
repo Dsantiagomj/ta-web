@@ -3,9 +3,9 @@ import { useId, useRef, useState, type FormEvent } from 'react'
 import { call } from '@/components/game/comments/call'
 import { MAX_NEEDED, POST_MAX_CHARS } from '@/lib/board/limits'
 
+import { formStrings as s } from './form-strings'
 import { errorText } from './logic'
 import { Face, TargetArt } from './PostRow'
-import { boardStrings as s } from './strings'
 import type { BoardMember, BoardPost, BoardTarget, PlaceView, WriteAnswer } from './types'
 import { useDraft } from './use-draft'
 import { chosenOf, settleWho, type Who, type WhoError } from './who'
@@ -98,7 +98,7 @@ export function PostForm({
   return (
     <form className="tb-form" ref={form} onSubmit={submit} noValidate>
       <fieldset className="tb-field">
-        <legend>{s.form.what}</legend>
+        <legend>{s.what}</legend>
         <div className="tb-opts" data-many={targets.length > 4 ? '' : undefined}>
           {targets.map((one) => (
             <label key={keyOf(one)} className="tb-opt">
@@ -111,24 +111,24 @@ export function PostForm({
               <TargetArt target={one} size="sm" />
               <span>
                 <b>{one.name}</b>
-                <small>{s.form.kinds[one.kind]}</small>
+                <small>{s.kinds[one.kind]}</small>
               </span>
             </label>
           ))}
         </div>
         {onOther && (
           <button type="button" className="tb-btn tb-other" data-tone="ghost" onClick={onOther}>
-            {s.form.other}
+            {s.other}
           </button>
         )}
       </fieldset>
       {already ? (
         <div className="tb-note" role="status">
           <p>
-            <b>{s.form.already}</b> {s.form.alreadyHow}
+            <b>{s.already}</b> {s.alreadyHow}
           </p>
           <button type="button" className="tb-btn" onClick={() => onOpen(already)}>
-            {s.form.openIt}
+            {s.openIt}
           </button>
         </div>
       ) : (
@@ -136,12 +136,12 @@ export function PostForm({
           <div className="tb-two">
             <div className="tb-field">
               <span className="tb-lab" id={`${id}-n`}>
-                {s.form.needed}
+                {s.needed}
               </span>
               <div className="tb-step" role="group" aria-labelledby={`${id}-n`}>
                 <button
                   type="button"
-                  aria-label={s.form.less}
+                  aria-label={s.less}
                   aria-disabled={draft.needed === 1}
                   onClick={() => change({ needed: Math.max(1, draft.needed - 1) })}
                 >
@@ -150,7 +150,7 @@ export function PostForm({
                 <output aria-live="polite">{draft.needed}</output>
                 <button
                   type="button"
-                  aria-label={s.form.more}
+                  aria-label={s.more}
                   aria-disabled={draft.needed === MAX_NEEDED}
                   onClick={() => change({ needed: Math.min(MAX_NEEDED, draft.needed + 1) })}
                 >
@@ -167,13 +167,13 @@ export function PostForm({
             />
           </div>
           <div className="tb-field">
-            <label htmlFor={`${id}-b`}>{s.form.body}</label>
+            <label htmlFor={`${id}-b`}>{s.body}</label>
             <textarea
               id={`${id}-b`}
               className="tb-input"
               rows={3}
               maxLength={POST_MAX_CHARS}
-              placeholder={s.form.placeholder}
+              placeholder={s.placeholder}
               value={draft.body}
               onChange={(event) => change({ body: event.target.value })}
             />
@@ -182,7 +182,7 @@ export function PostForm({
             <Face person={character} size="sm" />
             <p>
               <b>
-                {s.form.as} {character.name}
+                {s.as} {character.name}
               </b>
               <span>
                 {[character.breed, character.server ?? draft.server].filter(Boolean).join(' · ')}
@@ -190,7 +190,7 @@ export function PostForm({
             </p>
           </div>
           <p className="tb-quiet">
-            {s.form.where[target.kind]} {s.form.lasts}
+            {s.where[target.kind]} {s.lasts}
           </p>
           {error && error.field !== 'level' && (
             <p className="tb-err" id={`${id}-e`} role="alert">
@@ -199,7 +199,7 @@ export function PostForm({
           )}
           <div className="tb-acts tb-acts--end">
             <button type="submit" className="tb-btn" data-tone="primary" aria-disabled={busy}>
-              {busy ? s.form.submitting : s.form.submit}
+              {busy ? s.submitting : s.submit}
             </button>
           </div>
         </>

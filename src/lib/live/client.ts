@@ -5,8 +5,6 @@ import type { LiveChange } from './hub'
 
 const LIVE_URL = '/api/en-vivo'
 
-/** Tras cargar la página, para no competir con ella. */
-export const START_MS = 3000
 /** Sin el primer envío en este tiempo, alguien lo está guardando por el camino. */
 export const FIRST_MS = 8000
 /** El servidor late cada 25 s (BEAT_MS): con más silencio, la conexión está muerta. */
@@ -31,7 +29,7 @@ export type LiveHandlers = {
   onChange: (change: LiveChange) => void
 }
 
-/** Entra cuando la página ya cargó y se ve; devuelve cómo dejarlo. */
+/** Entra en cuanto se ve la página; devuelve cómo dejarlo. */
 export function connectLive({ onReady, onChange }: LiveHandlers): () => void {
   const page = new AbortController()
   const { signal } = page
@@ -40,7 +38,6 @@ export function connectLive({ onReady, onChange }: LiveHandlers): () => void {
   let readyAt = 0
   let again = false
   let warned = false
-  let started = false
   let hiddenAt = 0
   let guard: ReturnType<typeof setTimeout>
   let retry: ReturnType<typeof setTimeout>
@@ -71,7 +68,7 @@ export function connectLive({ onReady, onChange }: LiveHandlers): () => void {
     guard = setTimeout(fail, ms)
   }
   function enter() {
-    if (source || !started || signal.aborted || !visible()) return
+    if (source || signal.aborted || !visible()) return
     clearTimeout(retry)
     source = new EventSource(LIVE_URL)
     alive(FIRST_MS)
@@ -114,19 +111,10 @@ export function connectLive({ onReady, onChange }: LiveHandlers): () => void {
   window.addEventListener('pageshow', (event) => event.persisted && back(true), { signal })
   window.addEventListener('online', () => back(true), { signal })
 
-  let first: ReturnType<typeof setTimeout>
-  const start = () => {
-    first = setTimeout(() => {
-      started = true
-      enter()
-    }, START_MS)
-  }
-  if (document.readyState === 'complete') start()
-  else window.addEventListener('load', start, { once: true, signal })
+  enter()
 
   return () => {
     page.abort()
-    clearTimeout(first)
     clearTimeout(cover)
     leave()
   }

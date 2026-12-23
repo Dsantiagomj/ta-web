@@ -148,6 +148,8 @@ test('publicar, responder, sumar, quitar y reabrir, entre dos cuentas', async ({
     'Publicado. Te avisamos cuando alguien responda.',
   )
   await expect(author).toContainText('Tú, con Kiwi')
+  // Con la conversación delante lo leería en cuanto llega (cuentas-vivo.spec.ts): se va a otra parte.
+  await kiwi.page.goto('/novedades')
 
   // Una cuenta gratis no publica, pero responde; el nivel queda guardado con su personaje.
   await lin.page.goto(GUIDE)
@@ -166,7 +168,7 @@ test('publicar, responder, sumar, quitar y reabrir, entre dos cuentas', async ({
   await expect(guest.getByLabel('Tu nivel')).toHaveCount(0)
 
   // Al volver a entrar, el autor llega directo a su anuncio, con lo nuevo marcado, y suma a Lin.
-  await kiwi.page.reload()
+  await kiwi.page.goto(GUIDE)
   await expect(button(kiwi.page)).toHaveAccessibleName(/^Te respondieron/)
   await button(kiwi.page).click()
   await expect(author.locator('.tb-new')).toBeVisible()
