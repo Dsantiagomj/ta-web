@@ -248,6 +248,7 @@ const STATUS: Record<Exclude<Refusal, 'publish_limit' | 'message_limit'>, number
   blocked: 403,
   premium_required: 403,
   character_required: 409,
+  character_fixed: 409,
   server_required: 409,
   level_required: 409,
   too_many_open: 409,
@@ -259,7 +260,10 @@ const STATUS: Record<Exclude<Refusal, 'publish_limit' | 'message_limit'>, number
 const rateLimited = (windowMs: number) =>
   reply(429, { error: 'rate_limited' }, { 'Retry-After': String(Math.ceil(windowMs / 1000)) })
 
-/** La respuesta de una escritura: el anuncio como quedó, o por qué no se pudo. */
+/**
+ * La respuesta de una escritura: el `id` del anuncio y cómo quedó, o por qué no se pudo. Ya está
+ * escrita: si releerla falla no se dice que falló, porque repetirla la haría dos veces.
+ */
 async function answer(context: Context, outcome: Outcome, status = 200): Promise<Response> {
   if (!outcome.ok) {
     if (outcome.error === 'publish_limit') return rateLimited(BOARD_LIMITS.publish.windowMs)
@@ -268,9 +272,12 @@ async function answer(context: Context, outcome: Outcome, status = 200): Promise
     const { error, id } = outcome
     return reply(STATUS[error], { error, ...(id && { post: id }) })
   }
-  const found = await detail({ ...context, now: context.clock() }, outcome.id)
-  // Escrito, y oculto o borrado antes de releerlo.
-  return found ? reply(status, found) : notFound()
+  const { id } = outcome
+  const found = await detail({ ...context, now: context.clock() }, id).catch((error) => {
+    captureException(error, { tags: { operation: 'board-read-back' } })
+    return null
+  })
+  return reply(status, { id, ...found })
 }
 
 /** Todas las escrituras cuentan aquí, también las que no salen: nadie las prueba sin tope. */

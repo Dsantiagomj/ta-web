@@ -138,11 +138,11 @@ const hasUnread = (viewerId: string): SQL<boolean> =>
 const lastMove = sql`greatest(${memberPost.createdAt}, (select max(${memberPostMessage.createdAt}) from ${memberPostMessage} where ${memberPostMessage.postId} = ${memberPost.id} and ${memberPostMessage.hiddenBy} is null))`
 
 /** Lo que nadie puede ver, y lo de alguien bloqueado. */
-const allowed = (viewerId: string) =>
+export const allowed = (viewerId: string) =>
   and(isNull(memberPost.hiddenBy), sql`not ${mutedWith(viewerId, memberPost.memberId)}`)
 
 /** Su conversación aún se puede leer. */
-const readable = (now: number) => gt(memberPost.expiresAt, new Date(now - CLOSED_THREAD_MS))
+export const readable = (now: number) => gt(memberPost.expiresAt, new Date(now - CLOSED_THREAD_MS))
 
 /** Sale en las listas: abierto y sin caducar. */
 const listed = (now: number) =>
