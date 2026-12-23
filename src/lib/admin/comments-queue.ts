@@ -14,9 +14,8 @@ export type QueueItem = {
   authorName: string
   /** La cabeza de su clase, o `null` si no tiene personaje. */
   authorHead: string | null
-  guideId: number
-  /** El título de la guía, o `null` si ya no existe. */
-  guideTitle: string | null
+  /** Dónde está: la guía del comentario, con su sitio en el panel, o para qué es el anuncio. */
+  place: { before: string; name: string; path: string | null }
   body: string
   /** Hace cuánto, ya en palabras (se calcula en el servidor). */
   when: string
@@ -26,6 +25,15 @@ export type QueueItem = {
   reports: number
   reasons: Partial<Record<keyof typeof t.reasons, number>>
   authorBlocked: boolean
+  /** Solo de lo que viene del tablero (C1): sin esto, es un comentario de una guía. */
+  board?: {
+    kind: 'post' | 'message'
+    postId: string
+    /** Ya no lo ve nadie y solo se puede borrar. */
+    gone: keyof typeof panelStrings.boardQueue.gone | null
+    /** De un mensaje, los de justo antes y justo después. */
+    around: { id: string; name: string; body: string; after: boolean }[]
+  }
 }
 
 export type QueueAction = ModerationAction | 'block' | 'unblock'
@@ -34,6 +42,12 @@ const REASON_ORDER = ['spam', 'offensive', 'other'] as const
 
 /** «3 reportes · Spam o publicidad · oculto solo», «Oculto», «Oculto por bloqueo» o nada. */
 export function flagText(item: QueueItem): string {
+  const gone = item.board?.gone
+  const text = reportText(item)
+  return gone ? [text, panelStrings.boardQueue.gone[gone]].filter(Boolean).join(' · ') : text
+}
+
+function reportText(item: QueueItem): string {
   if (item.reports > 0) {
     const reasons = REASON_ORDER.filter((reason) => item.reasons[reason]).map((r) => t.reasons[r])
     const count = item.reports === 1 ? t.reportOne : t.reports(item.reports)
@@ -48,11 +62,14 @@ export function flagText(item: QueueItem): string {
 
 /**
  * Los botones de una fila, en orden. Con el autor bloqueado, «Desbloquear» ocupa el sitio de
- * «Bloquear» y no hay «Volver a mostrar»: el servidor no enseña nada suyo mientras dure.
+ * «Bloquear» y no hay «Volver a mostrar»: el servidor no enseña nada suyo mientras dure. Lo del
+ * tablero que ya no ve nadie solo se borra.
  */
 export function actionsFor(item: QueueItem): QueueAction[] {
   const actions: QueueAction[] = []
-  if (item.status === 'hidden') {
+  if (item.board?.gone) {
+    // Ni ocultar ni volver a mostrar.
+  } else if (item.status === 'hidden') {
     if (!item.authorBlocked) actions.push('show')
   } else {
     actions.push('hide')
@@ -63,7 +80,7 @@ export function actionsFor(item: QueueItem): QueueAction[] {
   return actions
 }
 
-/** Si un comentario sale en una pestaña: lo mismo que pregunta la base (listModeration). */
+/** Si algo sale en una pestaña: lo mismo que pregunta la base (listModeration, listBoardModeration). */
 const inTab = (tab: ModerationTab, item: QueueItem) =>
   tab === 'all' ||
   (tab === 'hidden' && item.status === 'hidden') ||
@@ -82,7 +99,10 @@ const afterAction = (item: QueueItem, action: QueueAction): QueueItem => {
       return {
         ...item,
         authorBlocked: true,
-        ...(item.status === 'published' ? { status: 'hidden', hiddenBy: 'block' } : {}),
+        // En el tablero no cambia nada más: lo reportado sigue esperando una decisión.
+        ...(item.status === 'published' && !item.board
+          ? { status: 'hidden', hiddenBy: 'block' }
+          : {}),
       } as QueueItem
     case 'unblock':
       return {
@@ -99,7 +119,7 @@ const afterAction = (item: QueueItem, action: QueueAction): QueueItem => {
  * Cómo queda la lista de una pestaña tras una acción que ya hizo el servidor. Lo que deja de
  * pertenecer a la pestaña va en `left`: sigue en `items` para que la lista lo anime al irse, y
  * luego se quita con `withoutLeft`. Lo demás cambia en su sitio. Bloquear y desbloquear tocan
- * todos los comentarios de esa persona.
+ * todos los comentarios de esa persona; borrar un anuncio, también sus mensajes.
  */
 export function applyAction(
   items: QueueItem[],
@@ -109,7 +129,11 @@ export function applyAction(
 ): { items: QueueItem[]; left: string[] } {
   const target = items.find((item) => item.id === id)
   if (!target) return { items, left: [] }
-  if (action === 'delete') return { items, left: [id] }
+  if (action === 'delete') {
+    const goes = (item: QueueItem) =>
+      item.id === id || (target.board?.kind === 'post' && item.board?.postId === id)
+    return { items, left: items.filter(goes).map((item) => item.id) }
+  }
   const touched = (item: QueueItem) =>
     action === 'block' || action === 'unblock' ? item.memberId === target.memberId : item.id === id
   const next = items.map((item) => (touched(item) ? afterAction(item, action) : item))

@@ -19,7 +19,7 @@ import {
   sql,
 } from '@payloadcms/db-postgres/drizzle'
 
-import { blockedByPanel, isBlocked, lockMemberComments } from '@/lib/comments/store'
+import { blockedByPanel, countsSince, isBlocked, lockMemberComments } from '@/lib/comments/store'
 import { takeLimit } from '@/lib/members/account-http'
 import { MemberGoneError } from '@/lib/members/gone'
 import { premiumOf } from '@/lib/members/groups'
@@ -402,11 +402,16 @@ export async function markRead(
   return changed.length > 0
 }
 
-/** El anuncio o algún mensaje suyo espera a que el panel mire un reporte. */
-export const awaitsReview = sql`(${memberPost.hiddenBy} is not distinct from 'reports'
-  or exists (select 1 from ${memberPostReport} where ${memberPostReport.postId} = ${memberPost.id} and ${memberPostReport.messageId} is null and ${memberPostReport.createdAt} > coalesce(${memberPost.reportsClearedAt}, 'epoch'::timestamptz))
-  or exists (select 1 from ${memberPostMessage} where ${memberPostMessage.postId} = ${memberPost.id} and (${memberPostMessage.hiddenBy} = 'reports'
-    or exists (select 1 from ${memberPostReport} where ${memberPostReport.messageId} = ${memberPostMessage.id} and ${memberPostReport.createdAt} > coalesce(${memberPostMessage.reportsClearedAt}, 'epoch'::timestamptz)))))`
+/** Un reporte del anuncio, o de un mensaje, que el panel no ha mirado. */
+const unseenPostReport = sql`exists (select 1 from ${memberPostReport} where ${memberPostReport.postId} = ${memberPost.id} and ${memberPostReport.messageId} is null and ${countsSince(memberPostReport.createdAt, memberPost.reportsClearedAt)})`
+const unseenMessageReport = sql`exists (select 1 from ${memberPostReport} where ${memberPostReport.messageId} = ${memberPostMessage.id} and ${countsSince(memberPostReport.createdAt, memberPostMessage.reportsClearedAt)})`
+
+/** Lo que espera a que el panel lo mire: con un reporte, u oculto por los reportes. */
+export const postAwaits = sql`(${memberPost.hiddenBy} is not distinct from 'reports' or ${unseenPostReport})`
+export const messageAwaits = sql`(${memberPostMessage.hiddenBy} is not distinct from 'reports' or ${unseenMessageReport})`
+
+/** El anuncio, o algún mensaje suyo, espera a que el panel lo mire. */
+export const awaitsReview = sql`(${postAwaits} or exists (select 1 from ${memberPostMessage} where ${memberPostMessage.postId} = ${memberPost.id} and ${messageAwaits}))`
 
 /**
  * El autor borra su anuncio, con la conversación. Si algo de él espera revisión no se lleva la

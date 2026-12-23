@@ -13,6 +13,7 @@ import {
   ModerationError,
   blockAs,
   moderateAs,
+  moderateBoardAs,
   unblockAs,
   type ModerationErrorCode,
 } from './moderation'
@@ -45,6 +46,21 @@ export async function moderateCommentAction(input: {
 }): Promise<ModerationResult> {
   return run(({ db, user }) =>
     moderateAs(db, user, { commentId: String(input?.commentId), action: input?.action as never }),
+  )
+}
+
+/** Lo mismo con un anuncio del tablero o un mensaje de su conversación (C1). */
+export async function moderateBoardAction(input: {
+  kind: string
+  id: string
+  action: string
+}): Promise<ModerationResult> {
+  return run(({ db, user }) =>
+    moderateBoardAs(db, user, {
+      kind: input?.kind as never,
+      id: String(input?.id),
+      action: input?.action as never,
+    }),
   )
 }
 

@@ -22,6 +22,44 @@
   --tc-dur: 260ms;
   --tc-ease: cubic-bezier(0.23, 1, 0.32, 1);
 
+  /* «Comentarios de guías» y «Tablero» (C1): encima de las pestañas, y como títulos, no pastillas. */
+  &__sections {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--theme-elevation-150);
+
+    a {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: -1px;
+      padding: 8px 0;
+      border-bottom: 2px solid transparent;
+      color: var(--ta-muted);
+      font-family: var(--ta-font-ui);
+      font-weight: 600;
+      text-decoration: none;
+      transition:
+        border-color var(--tc-dur) var(--tc-ease),
+        color var(--tc-dur) var(--tc-ease);
+
+      &:hover {
+        color: var(--ta-ink);
+      }
+
+      &[aria-current='page'] {
+        border-color: var(--ta-accent);
+        color: var(--ta-ink);
+      }
+    }
+
+    .ta-nav__badge {
+      margin-inline-start: 0;
+    }
+  }
+
   &__tabs {
     display: flex;
     flex-wrap: wrap;
@@ -163,6 +201,32 @@
     white-space: pre-wrap;
   }
 
+  /* Un mensaje del tablero entre los de alrededor: ellos en gris, el reportado en su caja. */
+  &__around {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    color: var(--ta-muted);
+    list-style: none;
+
+    li {
+      overflow-wrap: anywhere;
+      white-space: pre-line;
+    }
+  }
+
+  &__near-name {
+    font-weight: 600;
+  }
+
+  &__reported {
+    padding: 8px 12px;
+    border: 1px solid var(--theme-elevation-250);
+    border-radius: 8px;
+    background: var(--theme-elevation-0);
+  }
+
   &__acts {
     display: flex;
     flex-wrap: wrap;
@@ -188,6 +252,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ta-comments,
+  .ta-comments__sections a,
   .ta-comments__tabs a,
   .ta-comments__item {
     --tc-dur: 0ms;
