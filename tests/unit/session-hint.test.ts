@@ -8,7 +8,6 @@ import { PREMIUM_HINT_COOKIE } from '@/lib/theme/premium-themes'
 // SA-12: el indicio de sesión. Decide si el navegador pregunta a /api/me; nunca quién es nadie.
 const ON = 'ta-member=1; Path=/; Max-Age=31536000; SameSite=Lax'
 const OFF = 'ta-member=; Path=/; Max-Age=0; SameSite=Lax'
-const ASKED = 'ta-member=0; Path=/; Max-Age=86400; SameSite=Lax'
 
 describe('cuándo se pregunta a /api/me (MAY_HAVE_SESSION)', () => {
   it('los nombres son los de las cookies de verdad', () => {
@@ -78,9 +77,12 @@ describe('hintFromMe: lo que hace una respuesta de /api/me', () => {
     expect(hintFromMe('ta-member=1', false)).toBe(OFF)
   })
 
-  it('sin sesión y con ta-last-method, apunta un día que ya se preguntó', () => {
-    expect(hintFromMe('ta-last-method=google', false)).toBe(ASKED)
-    expect(hintFromMe('ta-member=1; ta-last-method=google', false)).toBe(ASKED)
+  it('sin sesión y sin el indicio no manda nada: una respuesta lenta no pisa la entrada que hubo entretanto', () => {
+    expect(hintFromMe('ta-last-method=google', false)).toBeNull()
+    expect(hintFromMe('ta-member=0; ta-last-method=google', false)).toBeNull()
+    // Con el indicio lo quita, sin apuntar el 0: si alguien entró entretanto, se vuelve a preguntar.
+    expect(hintFromMe('ta-member=1; ta-last-method=google', false)).toBe(OFF)
+    expect(MAY_HAVE_SESSION.test('ta-last-method=google')).toBe(true)
   })
 
   it('en la beta, un «sin sesión» con la cookie de sesión puesta no toca el indicio: puede ser la lista, que falló', () => {
@@ -88,7 +90,7 @@ describe('hintFromMe: lo que hace una respuesta de /api/me', () => {
       expect(hintFromMe(`${session}; ta-member=1; ta-last-method=email`, false, true)).toBeNull()
     }
     expect(hintFromMe('ta-member=1', false, true)).toBe(OFF)
-    expect(hintFromMe('ta-session-data=x; ta-last-method=email', false, true)).toBe(ASKED)
+    expect(hintFromMe('ta-session-data=x; ta-member=1', false, true)).toBe(OFF)
     expect(hintFromMe('ta-session=x', true, true)).toBe(ON)
   })
 
