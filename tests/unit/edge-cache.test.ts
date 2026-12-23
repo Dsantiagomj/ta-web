@@ -13,7 +13,7 @@ describe('lo que la CDN guarda de las rutas dinámicas', () => {
     expect(SITEMAP_CACHE_CONTROL).toBe('public, max-age=0, s-maxage=3600')
   })
 
-  it('/buscar, cinco minutos: esta cabecera también sale con un error', async () => {
+  it('/buscar, cinco minutos', async () => {
     expect(SEARCH_PAGE_CACHE_CONTROL).toBe('public, max-age=0, s-maxage=300')
     expect(await searchPageHeaders()).toEqual([
       {
