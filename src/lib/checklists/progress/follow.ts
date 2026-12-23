@@ -5,8 +5,11 @@
 // puede devolver al navegador algo que ya no está en él.
 import { PROGRESS_EVENT } from '@/lib/browser-storage/keys'
 import { readText } from '@/lib/browser-storage/storage'
+import { changedEntries } from '@/lib/progress-sync/entries'
+import { enqueue, readState } from '@/lib/progress-sync/queue'
 
 import { readCharacters } from './character'
+import { afterCurrent } from './clock'
 import {
   PROGRESS_KEY,
   parseProgress,
@@ -36,6 +39,17 @@ export function onProgressChange(listener: () => void): () => void {
   }
 }
 
+/** Un cambio del progreso. `now`: la hora con la que se escribe lo que se marca o se desmarca. */
+export type ProgressChange = (current: Progress, now: number) => Progress
+
+/**
+ * Con el reloj por detrás de `capturedAt`, lo que se marca parecería ya enviado y ni la próxima carga
+ * ni cerrar sesión lo verían: entra en la cola desde aquí. Con el sincronizador en marcha ya está en
+ * ella; sin él (sin red al cargar) o durante un cambio de personaje, no. `false` si no cupo.
+ */
+const queueBehind = (storage: ProgressStorage, before: Progress, after: Progress) =>
+  enqueue(storage, changedEntries(before, after))
+
 export interface ProgressView {
   /** El progreso de ahora: el mismo objeto mientras nada cambie. */
   readonly progress: Progress
@@ -44,13 +58,15 @@ export interface ProgressView {
   /**
    * La única forma de escribir: `change` recibe lo que hay guardado en ese momento, y devolverlo
    * tal cual es no cambiar nada. `false` si el navegador no dejó leer lo guardado o escribirlo.
+   * Lo que se marca lleva la hora que recibe `change`, nunca `Date.now()`; si la clave ya tenía una
+   * posterior, la vista la adelanta (clock.ts).
    */
-  update(change: (current: Progress) => Progress): boolean
+  update(change: ProgressChange): boolean
   /**
    * Cambia lo que se ve sin guardarlo ni enviarlo: lo deducido con un personaje que no guarda, o lo
    * antiguo que no cabe al traerlo. Entra con el siguiente `update` que quepa.
    */
-  show(change: (current: Progress) => Progress): void
+  show(change: ProgressChange): void
   stop(): void
 }
 
@@ -92,8 +108,12 @@ export function followProgress(
     refresh,
     update(change) {
       refresh()
-      const next = change(progress)
-      if (next === progress) return true
+      const now = Date.now()
+      const before = progress
+      const changed = change(before, now)
+      if (changed === before) return true
+      let next = afterCurrent(before, changed, now)
+      const { profile, capturedAt = 0 } = readState(storage)
       let saved = false
       writing = true
       try {
@@ -105,7 +125,17 @@ export function followProgress(
       } finally {
         writing = false
       }
-      if (saved) text = progressFormat.text(next)
+      if (saved) {
+        text = progressFormat.text(next)
+        if (profile && capturedAt >= now && !queueBehind(storage, before, next)) {
+          // Ni en la cola: su propia hora pasa la de lo ya apuntado, y así la próxima carga la ve.
+          const later = afterCurrent(before, changed, now, readState(storage).capturedAt)
+          if (readText(storage, PROGRESS_KEY) === text && writeProgress(storage, later)) {
+            next = later
+            text = progressFormat.text(next)
+          }
+        }
+      }
       if (saved || keepUnsaved) progress = next
       unsavedOf = saved || !keepUnsaved ? null : { id: active() }
       // Otra isla pudo escribir encima al enterarse: lo suyo también se ve.
@@ -113,7 +143,7 @@ export function followProgress(
       return saved
     },
     show(change) {
-      const next = change(progress)
+      const next = change(progress, Date.now())
       if (next === progress) return
       progress = next
       unsavedOf ??= { id: active() }

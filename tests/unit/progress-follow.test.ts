@@ -13,6 +13,7 @@ import {
 import { setSoul, setSoulCount } from '@/lib/checklists/progress/souls'
 import {
   commitProgress,
+  emptyGone,
   emptyProgress,
   onProgressWrite,
   PROGRESS_KEY,
@@ -20,6 +21,9 @@ import {
   updateProgress,
   type Progress,
 } from '@/lib/checklists/progress/store'
+import { toEntries } from '@/lib/progress-sync/entries'
+import { QUEUE_KEY, readQueue, readState, writeState } from '@/lib/progress-sync/queue'
+import { captureUnsent } from '@/lib/progress-sync/sync'
 
 // SA-44. Un solo almacén del progreso: quien escribe parte de lo guardado en ese momento y quien
 // mira se entera una vez de cada cambio, venga de esta página, de otra pestaña o de volver atrás.
@@ -306,6 +310,108 @@ describe('con el almacenamiento lleno o bloqueado', () => {
     view.show(soul(62))
     expect(Object.keys(view.progress.souls)).toEqual(['62'])
     expect(localStorage.getItem(PROGRESS_KEY)).toBeNull()
+  })
+})
+
+describe('la hora de cada cambio la pone la vista', () => {
+  const at = (now: number) => vi.spyOn(Date, 'now').mockReturnValue(now)
+  const toggle = (id: number, on: boolean) => (p: Progress, now: number) => setSoul(p, id, on, now)
+  afterEach(() => vi.restoreAllMocks())
+
+  it('es la de ahora mientras la clave no tenga una posterior', () => {
+    updateProgress(localStorage, soul(62, 9000))
+    at(500)
+    const { view } = follow()
+    view.update(toggle(63, true))
+    expect(view.progress.souls).toEqual({ 62: 9000, 63: 500 })
+  })
+
+  it('con el reloj hacia atrás, lo último que se marca gana a lo anterior de esa clave', () => {
+    const { view } = follow()
+    const last = () => toEntries(readProgress(localStorage))[0]
+    at(1000)
+    view.update(toggle(62, true))
+    at(500)
+    view.update(toggle(62, false))
+    expect(last()).toMatchObject({ key: '62', at: 1001, removed: true })
+    at(300)
+    view.update(toggle(62, true))
+    expect(last()).toEqual({ kind: 'soul', key: '62', at: 1002 })
+  })
+
+  it('solo cambia la hora de lo que lo necesita: una hora equivocada no pasa a otras claves', () => {
+    updateProgress(localStorage, (p) => soul(63, 100)(soul(62, 1000)(p)))
+    at(500)
+    const { view } = follow()
+    view.update((p, now) => [62, 63].reduce((next, id) => setSoul(next, id, false, now), p))
+    expect(view.progress.gone?.souls).toEqual({ 62: 1001, 63: 500 })
+  })
+
+  it('un paso y las misiones que dejó terminadas siguen compartiendo hora', () => {
+    const quest = (time: number) => ({ o: 'done' as const, by: { c: 1, s: 'a' }, at: time })
+    updateProgress(localStorage, (p) => ({ ...p, steps: { a: { done: false, at: 1000 } } }))
+    at(500)
+    const { view } = follow()
+    view.update((p, now) => ({
+      ...p,
+      steps: { a: { done: true, at: now }, b: { done: true, at: now } },
+      quests: { 1: quest(now), 2: quest(400) },
+    }))
+    expect(view.progress.steps).toEqual({ a: { done: true, at: 1001 }, b: { done: true, at: 500 } })
+    expect(view.progress.quests).toEqual({ 1: quest(1001), 2: quest(400) })
+  })
+
+  it('desmarcar en la misma hora en que ya se desmarcó una vez también cuenta como cambio', () => {
+    const { view } = follow()
+    updateProgress(localStorage, (p) => ({
+      ...soul(62, 900)(p),
+      gone: { ...emptyGone(), souls: { 62: 500 } },
+    }))
+    at(500)
+    view.update(toggle(62, false))
+    expect(view.progress.gone?.souls).toEqual({ 62: 901 })
+  })
+
+  it('una copia restaurada conserva sus horas', () => {
+    updateProgress(localStorage, soul(62, 400))
+    at(500)
+    const { view } = follow()
+    view.update(() => soul(63, 100)(emptyProgress()))
+    expect(view.progress.souls).toEqual({ 63: 100 })
+  })
+
+  it('con el reloj por detrás de lo ya apuntado, lo marcado entra en la cola, y nada más', () => {
+    updateProgress(localStorage, soul(62, 9000))
+    writeState(localStorage, { v: 1, profile: 'p', capturedAt: 9000, leftOut: true })
+    at(500)
+    follow().view.update(toggle(63, true))
+    expect(readQueue(localStorage)).toEqual([{ kind: 'soul', key: '63', at: 500 }])
+    expect(readState(localStorage).capturedAt).toBe(9000)
+  })
+
+  it('si tampoco cabe en la cola, su hora pasa la de lo ya apuntado: sale en la próxima carga', () => {
+    updateProgress(localStorage, soul(62, 9000))
+    writeState(localStorage, { v: 1, profile: 'p', capturedAt: 9000 })
+    at(500)
+    const storage = {
+      getItem: (key: string) => localStorage.getItem(key),
+      setItem: (key: string, value: string) => {
+        if (key === QUEUE_KEY) throw new DOMException('lleno', 'QuotaExceededError')
+        localStorage.setItem(key, value)
+      },
+    }
+    const { view } = follow(vi.fn(), {}, storage)
+    view.update(toggle(63, true))
+    expect(view.progress.souls).toEqual({ 62: 9000, 63: 9001 })
+    captureUnsent(localStorage)
+    expect(readQueue(localStorage)).toEqual([{ kind: 'soul', key: '63', at: 9001 }])
+  })
+
+  it('sin personaje atado no hay cuenta a la que enviarlo', () => {
+    writeState(localStorage, { v: 1, capturedAt: 9000 })
+    at(500)
+    follow().view.update(toggle(63, true))
+    expect(readQueue(localStorage)).toEqual([])
   })
 })
 

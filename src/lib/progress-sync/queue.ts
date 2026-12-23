@@ -28,7 +28,8 @@ const queueKey: StoredKey<SyncEntry[]> = {
 }
 
 /** Lo que queda por enviar, por clave: de cada una vale lo último que se escribió. */
-export const readQueue = (storage: SyncStorage): SyncEntry[] => readKey(storage, queueKey)
+export const readQueue = (storage: Pick<SyncStorage, 'getItem'>): SyncEntry[] =>
+  readKey(storage, queueKey)
 
 function writeQueue(storage: SyncStorage, entries: SyncEntry[]): boolean {
   if (entries.length === 0) return removeKey(storage, QUEUE_KEY)
@@ -40,8 +41,13 @@ function writeQueue(storage: SyncStorage, entries: SyncEntry[]): boolean {
  * cupieron: entonces la cola sigue como estaba y lo que se apuntaba solo está en el progreso.
  * `pick`: cuál vale si la clave ya estaba; `latest` solo para lo que se acaba de marcar.
  */
-export function enqueue(storage: SyncStorage, entries: SyncEntry[], pick = newest): boolean {
-  return entries.length === 0 || writeQueue(storage, pick([...readQueue(storage), ...entries]))
+export function enqueue(
+  storage: Omit<SyncStorage, 'removeItem'>,
+  entries: SyncEntry[],
+  pick = newest,
+): boolean {
+  if (entries.length === 0) return true
+  return writeKey(storage, queueKey, pick([...readQueue(storage), ...entries])) === 'ok'
 }
 
 /** Una entrada por clave: la última de la lista. */
@@ -126,7 +132,8 @@ const stateKey: StoredKey<SyncState> = {
   text: JSON.stringify,
 }
 
-export const readState = (storage: SyncStorage): SyncState => readKey(storage, stateKey)
+export const readState = (storage: Pick<SyncStorage, 'getItem'>): SyncState =>
+  readKey(storage, stateKey)
 
 /** `false` si no se pudo guardar: sigue el de antes. */
 export function writeState(storage: SyncStorage, state: SyncState): boolean {
