@@ -259,10 +259,15 @@ describe('las almas del Ocre en los pasos', () => {
           order: 93,
           state: 'published',
           steps: [
-            { segments: [{ kind: 'plain', text: `${LARVAS}.` }] },
             {
+              legacyNumber: 2,
               segments: [{ kind: 'plain', text: 'Otro.' }],
               captures: [await idOf(MONSTERS.other)],
+            },
+            {
+              legacyNumber: 1,
+              segments: [{ kind: 'plain', text: `${LARVAS}. Antes.` }],
+              zone: 'Un retoque de Torre',
             },
           ],
           _status: 'published',
@@ -271,13 +276,21 @@ describe('las almas del Ocre en los pasos', () => {
     ).id
   })
 
-  it('el script las pone sin tocar lo demás, y no encima de un borrador', async () => {
+  it('el script las pone con la ruta nueva sin tocar lo demás, y no encima de un borrador', async () => {
     const entries = [
       { n: 1, says: LARVAS, bosses: [MONSTERS.boss] },
       { n: 2, says: 'Otro', bosses: [MONSTERS.boss] },
     ]
+    const route = {
+      first: 1,
+      before: [2, 1],
+      after: [1, 2],
+      texts: [{ key: 1, from: 'Antes.', to: 'Después.' }],
+      zones: [],
+    }
     const before = await payload.findByID({ collection: 'checklists', id, depth: 0 })
-    expect(await loadCaptures(payload, { apply: false, slug, entries })).toEqual({
+    expect(await loadCaptures(payload, { apply: false, slug, entries, route })).toEqual({
+      changed: [1, 2],
       filled: [1],
       kept: [2],
       problems: [],
@@ -286,15 +299,28 @@ describe('las almas del Ocre en los pasos', () => {
       before.steps,
     )
 
-    await loadCaptures(payload, { apply: true, slug, entries })
+    await loadCaptures(payload, { apply: true, slug, entries, route })
     const after = await payload.findByID({ collection: 'checklists', id, depth: 0 })
     // Payload relee como null lo que estaba sin poner: es la misma columna vacía.
     expect(filledIn(after.steps)).toEqual(
-      filledIn([{ ...before.steps![0], captures: [await idOf(MONSTERS.boss)] }, before.steps![1]]),
+      filledIn([
+        {
+          ...before.steps![1],
+          segments: [{ ...before.steps![1].segments![0], text: `${LARVAS}. Después.` }],
+          captures: [await idOf(MONSTERS.boss)],
+        },
+        before.steps![0],
+      ]),
     )
+    // Repetirlo no escribe nada.
+    expect(await loadCaptures(payload, { apply: true, slug, entries, route })).toMatchObject({
+      changed: [],
+      filled: [],
+      kept: [1, 2],
+    })
 
     await payload.update({ collection: 'checklists', id, data: { name: 'A medias' }, draft: true })
-    const blocked = await loadCaptures(payload, { apply: true, slug, entries })
+    const blocked = await loadCaptures(payload, { apply: true, slug, entries, route })
     expect(blocked.problems).toHaveLength(1)
     await payload.update({
       collection: 'checklists',
