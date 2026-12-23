@@ -1,4 +1,4 @@
-import type { CollectionBeforeValidateHook, CollectionConfig, Condition, Field } from 'payload'
+import type { CollectionBeforeValidateHook, Condition, Field } from 'payload'
 
 import { checklistPosterProgressEndpoint } from '../endpoints/checklist-poster-progress'
 import { validateColor } from '../lib/dofus-guides/color'
@@ -15,26 +15,17 @@ import {
   validateStepRefs,
   validateStopObjective,
 } from './checklist-rules'
-import {
-  lockedOnceSet,
-  adminOrNotImported,
-  isPanelUser,
-  readPublishedOrAll,
-  importMarkerAccess,
-  clearOnDuplicate,
-} from './editorial-access'
+import { adminOrNotImported, lockedOnceSet } from './editorial-access'
 import { keepSavedValue, LOCKED_ONCE_SAVED_FIELD, rememberRowsWithoutId } from './locked-once-saved'
 import { validateOptionalUrl } from './Media'
 import { validateSlug } from './QuestGuides'
+import { importSnapshotField, publishedCollection } from './published-collection'
 import { checklistsRevalidation } from './revalidate-guides'
-import { rejectSharedSlug } from './root-slug'
-import { applySlugMove, trackSlugMove } from './slug-redirects'
 import { rowLabel } from './row-label'
 import { SLUG_LABEL, slugAdmin } from './slug-field'
 import { panelStrings } from '../lib/admin/strings'
 import { itemPickerComponents } from '../lib/admin/item-picker'
-import { pagePreview, withPublishStatus } from '../lib/admin/live-preview'
-import { contentDateField, trackContentDate } from './content-date'
+import { pagePreview } from '../lib/admin/live-preview'
 
 const s = checklistStrings.admin
 const ui = checklistStrings.panel
@@ -638,44 +629,27 @@ function npcSlider(name: 'npcHeight' | 'npcRight' | 'npcTop', min: number, max: 
 
 // Las checklists de Torre: los pasos de cada Dofus, en su orden. Son de Torre, con
 // borradores; el progreso de cada persona va por el stepId de cada paso.
-export const Checklists: CollectionConfig = {
+export const Checklists = publishedCollection({
   slug: 'checklists',
   labels: { singular: 'Checklist', plural: 'Checklists' },
   admin: {
     useAsTitle: 'name',
-    group: panelStrings.groups.content,
-    hideAPIURL: true,
     defaultColumns: ['name', 'order', 'state', '_status', 'updatedAt'],
     listSearchableFields: ['name', 'slug'],
     // La vista previa abre la página de la checklist con el último borrador (/vista-previa).
     ...pagePreview,
   },
   endpoints: [checklistPosterProgressEndpoint],
-  access: {
-    read: readPublishedOrAll,
-    create: isPanelUser,
-    update: isPanelUser,
-    // Lo importado solo lo borra un administrador (docs/research/backlog.md, A-15).
-    delete: adminOrNotImported('importSnapshot'),
-  },
+  // Lo importado solo lo borra un administrador (docs/research/backlog.md, A-15).
+  canDelete: adminOrNotImported('importSnapshot'),
   // Una copia se llevaría los stepId de sus pasos: dos checklists compartirían progreso.
   disableDuplicate: true,
-  versions: { drafts: true, maxPerDoc: 50 },
   defaultSort: 'order',
-  hooks: {
-    // Las filas de prerrequisitos que llegan sin id no cambian una clave guardada (A-23).
-    beforeOperation: [rememberRowsWithoutId('prerequisites.groups.rows')],
-    beforeValidate: [rejectSharedSlug('checklists'), keepStepIds],
-    // Borradores incluidos: es barato y cubre despublicar.
-    beforeChange: [
-      trackSlugMove('checklists'),
-      trackContentDate('checklists'),
-      checklistsRevalidation.beforeChange,
-    ],
-    afterChange: [checklistsRevalidation.afterChange, applySlugMove('checklists')],
-    afterDelete: [checklistsRevalidation.afterDelete],
-  },
-  fields: withPublishStatus([
+  // Las filas de prerrequisitos que llegan sin id no cambian una clave guardada (A-23).
+  beforeOperation: [rememberRowsWithoutId('prerequisites.groups.rows')],
+  afterSlugCheck: [keepStepIds],
+  revalidation: checklistsRevalidation,
+  fields: [
     {
       // La tarjeta de arriba: qué es el documento y dónde se ve (S2).
       name: 'context',
@@ -1039,17 +1013,7 @@ export const Checklists: CollectionConfig = {
         { name: 'genericQuests', type: 'json' },
       ],
     },
-    {
-      // Lo último que escribió la importación en cada campo: al repetirla, un campo que ya no
-      // coincide lo cambió Torre y no se toca, como en las guías de Dofus. Una checklist no se
-      // duplica; si algún día se pudiera, su copia tampoco llevaría la marca.
-      name: 'importSnapshot',
-      type: 'json',
-      access: importMarkerAccess,
-      hooks: { beforeDuplicate: [clearOnDuplicate] },
-      admin: { hidden: true },
-    },
-    // «Actualizado el»: cuándo publicó Torre un cambio del contenido (D-03).
-    contentDateField,
-  ]),
-}
+    // Una checklist no se duplica; si algún día se pudiera, su copia tampoco llevaría la marca.
+    importSnapshotField(),
+  ],
+})
