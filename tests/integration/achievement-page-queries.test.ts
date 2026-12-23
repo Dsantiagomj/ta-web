@@ -356,6 +356,13 @@ describe('el metalogro de una lectura trae solo lo que se pinta', () => {
     expect(index.pages.some((page) => withGuides(page.group))).toBe(false)
   })
 
+  it('de cada logro del índice, solo lo que se pinta: ni su texto ni sus recompensas', async () => {
+    const { pages } = await readMetalogrosIndex(payload)
+    const fields = new Set(pages.flatMap((page) => Object.keys(page)))
+    const painted = ['achievement', 'group', 'id', 'name', 'paths', 'quests', 'slug', 'state']
+    expect([...fields].sort()).toEqual(painted)
+  })
+
   it('una página de logro trae su metalogro y sus hermanas sin las guías del metalogro', async () => {
     const data = await readAchievementPage(payload, 'la-ocasion-hace-al-ladron')
     expect(data?.page.group).toMatchObject({ name: 'Astrub', slug: 'metalogro-astrub' })

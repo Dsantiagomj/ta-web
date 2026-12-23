@@ -345,7 +345,17 @@ export async function readMetalogrosIndex(payload: Payload): Promise<IndexData> 
     collection: 'achievement-pages',
     where: { group: { exists: true } },
     sort: ['order', 'name'],
-    // Sin select: con él, Payload no trae las relaciones de dentro del array.
+    // Solo lo que pinta el índice: el texto y las recompensas de cada logro eran casi la mitad de
+    // la lectura. `quests: true` a secas dejaría vacías las misiones de cada fila.
+    select: {
+      name: true,
+      slug: true,
+      state: true,
+      group: true,
+      achievement: true,
+      paths: { name: true },
+      quests: { name: true, quests: true },
+    },
     depth: 2,
     populate: {
       // Los objetivos y sus misiones: solo si son los mismos se sabe que no pide algo más.
@@ -353,7 +363,7 @@ export async function readMetalogrosIndex(payload: Payload): Promise<IndexData> 
       achievements: {
         icon: true,
         correction: true,
-        objectives: true,
+        objectives: { name: true },
         quests: { quests: true },
       },
       quests: { dofusId: true, name: true, levelMin: true, correction: true },
