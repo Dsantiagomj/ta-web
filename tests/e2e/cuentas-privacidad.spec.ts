@@ -17,6 +17,27 @@ test('sin sesión, /cuenta/privacidad lleva a /entrar con el destino de vuelta',
   await expect(page).toHaveURL(/\/entrar\?next=%2Fcuenta%2Fprivacidad$/)
 })
 
+// Lo que la cuenta deja en el navegador además del progreso (account-traces.ts).
+const TRACES = {
+  'ta-web:resume': '{"v":1,"by":{}}',
+  'ta-encima:tamano': '2',
+  'ta-encima:una-guia': '4',
+  'ta-web:offline': '{"on":true,"guides":{}}',
+}
+const leaveTraces = (page: Page) =>
+  page.evaluate(async (traces) => {
+    for (const [key, value] of Object.entries(traces)) localStorage.setItem(key, value)
+    await (await caches.open('ta-offline-pages-v1')).put('/una-guia', new Response('copia'))
+  }, TRACES)
+const tracesLeft = (page: Page) =>
+  page.evaluate(
+    async (keys) => [
+      ...keys.filter((key) => localStorage.getItem(key) !== null),
+      ...(await caches.keys()),
+    ],
+    Object.keys(TRACES),
+  )
+
 const settled = (page: Page) =>
   page.waitForFunction(() =>
     document
@@ -107,9 +128,11 @@ test('eliminar la cuenta con el código del correo la borra, cierra la sesión y
   await confirm.click()
   await expect(dialog.getByRole('alert')).toContainText('El código no es correcto o ya caducó.')
 
+  await leaveTraces(page)
   await dialog.getByLabel('Código del correo').fill(code)
   await confirm.click()
   await expect(page).toHaveURL(/\/$/)
+  expect(await tracesLeft(page)).toEqual([])
 
   // Sin sesión: la cookie ya no vale y /api/me no reconoce a nadie.
   const me = await page.request.get('/api/me')
@@ -129,8 +152,10 @@ test('«Cerrar sesión en todos» cierra la sesión y vuelve al inicio', async (
   await page.getByRole('button', { name: 'Cerrar sesión en todos' }).click()
   const dialog = page.getByRole('dialog', { name: '¿Cerrar sesión en todos los dispositivos?' })
   await expect(dialog).toBeVisible()
+  await leaveTraces(page)
   await dialog.getByRole('button', { name: 'Cerrar todas las sesiones' }).click()
   await expect(page).toHaveURL(/\/$/)
+  expect(await tracesLeft(page)).toEqual([])
   const me = await page.request.get('/api/me')
   expect(await me.json()).toEqual({ signedIn: false })
 })

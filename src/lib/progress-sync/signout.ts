@@ -8,6 +8,7 @@ import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
 import { RECENT_CHARACTERS_KEY } from '@/lib/checklists/progress/character-list'
 import { PROGRESS_KEY, readProgress } from '@/lib/checklists/progress/store'
 
+import { accountPlannerKeys, forgetAccountTraces } from './account-traces'
 import { toEntries } from './entries'
 import { restoreGuest } from './guest'
 import { startImport } from './imports'
@@ -40,17 +41,25 @@ export interface SignOutDeps {
 /** Lo que se borra: el progreso, su cola, su estado, el préstamo de envío y los personajes con los últimos usados. */
 const CLEARED = [PROGRESS_KEY, QUEUE_KEY, STATE_KEY, LOCK_KEY, CHARACTER_KEY, RECENT_CHARACTERS_KEY]
 
+/** La importación que empezó «Importarlo y salir» en esta página, para sus reintentos. */
+let signOutImport: string | undefined
+
 /**
  * `true` si se puede cerrar sesión. Con la cola vacía tras enviar, borra el progreso del
  * navegador (el servidor lo tiene). Si no se pudo enviar por falta de red, de servidor o por
  * el límite de peticiones, devuelve `false` y no toca nada: salir ahora perdería lo no enviado.
- * Si la sesión ya había caducado (401), no hay cómo enviar: se sale sin borrar nada, para no
- * perder lo que solo está aquí.
+ * Si la sesión ya había caducado (401), no hay cómo enviar: se sale sin borrar el progreso, para
+ * no perder lo que solo está aquí.
+ * Siempre que se sale, el resto de lo que dejó la cuenta se borra (account-traces.ts): también en
+ * ese caso, porque quien pulsa «Cerrar sesión» eligió salir.
  */
-/** La importación que empezó «Importarlo y salir» en esta página, para sus reintentos. */
-let signOutImport: string | undefined
-
 export async function beforeSignOut(deps: SignOutDeps = {}): Promise<boolean | 'cancelled'> {
+  const ready = await sendAndClear(deps)
+  if (ready === true) await forgetAccountTraces()
+  return ready
+}
+
+async function sendAndClear(deps: SignOutDeps): Promise<boolean | 'cancelled'> {
   let storage = deps.storage
   if (!storage) {
     try {
@@ -112,8 +121,8 @@ function clear(storage: SyncStorage, sync: Sync): true {
   return true
 }
 
-function removeCleared(storage: SyncStorage): void {
-  for (const key of CLEARED) {
+function removeCleared(storage: SyncStorage, more: string[] = []): void {
+  for (const key of [...CLEARED, ...more]) {
     try {
       storage.removeItem(key)
     } catch {
@@ -125,11 +134,13 @@ function removeCleared(storage: SyncStorage): void {
 }
 
 /**
- * Borra el progreso de este navegador sin enviar nada antes. Es para cuando la cuenta ya no
+ * Borra lo de la cuenta de este navegador sin enviar nada antes. Es para cuando la cuenta ya no
  * existe (AUTH-11, borrar la cuenta): no hay a dónde enviarlo, y dejarlo enseñaría el progreso
  * de la cuenta borrada a quien use el navegador después. Para la salida normal, `beforeSignOut`.
  */
-export function clearLocalProgress(deps: { storage?: SyncStorage; sync?: Sync } = {}): void {
+export async function clearLocalProgress(
+  deps: { storage?: SyncStorage; sync?: Sync } = {},
+): Promise<void> {
   let storage = deps.storage
   if (!storage) {
     try {
@@ -141,5 +152,6 @@ export function clearLocalProgress(deps: { storage?: SyncStorage; sync?: Sync } 
   }
   // Parada la sincronización activa, nada vuelve a apuntar en la cola lo que se borra.
   ;(deps.sync ?? activeSync())?.stop()
-  removeCleared(storage)
+  removeCleared(storage, accountPlannerKeys(storage))
+  await forgetAccountTraces()
 }

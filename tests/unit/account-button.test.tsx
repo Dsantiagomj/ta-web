@@ -14,8 +14,7 @@ const beforeSignOut = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/progress-sync/signout', () => ({ beforeSignOut }))
 // PREM-14: las guías sin conexión arrancan con Premium y se borran del dispositivo al salir.
 const startOffline = vi.hoisted(() => vi.fn())
-const forgetThisDevice = vi.hoisted(() => vi.fn(async () => {}))
-vi.mock('@/lib/offline/start', () => ({ startOffline, forgetThisDevice }))
+vi.mock('@/lib/offline/start', () => ({ startOffline }))
 // «Guardar» en la cabecera de la guía: su trozo baja solo si la página tiene el hueco.
 const SaveGuidePortal = vi.hoisted(() =>
   vi.fn(({ plan }: { slot: HTMLElement; plan: unknown }) => <i data-save-portal={String(plan)} />),
@@ -314,38 +313,6 @@ describe('AccountButton', () => {
     expect(order).toEqual(['antes de salir', 'sale', 'recarga'])
   })
 
-  it('«Cerrar sesión» borra las guías sin conexión del dispositivo antes de salir', async () => {
-    const fetch = await mount(member({ plan: 'premium' }))
-    const order: string[] = []
-    vi.stubGlobal('location', { ...window.location, reload: vi.fn() })
-    beforeSignOut.mockResolvedValue(true)
-    forgetThisDevice.mockImplementation(async () => void order.push('borra las copias'))
-    fetch.mockImplementation(async () => {
-      order.push('sale')
-      return new Response('{}')
-    })
-    await act(async () => trigger()!.click())
-    const signOut = [...menu()!.querySelectorAll('button')].find(
-      (button) => button.textContent === 'Cerrar sesión',
-    )!
-    await act(async () => signOut.click())
-    expect(order).toEqual(['borra las copias', 'sale'])
-  })
-
-  it('si borrar las guías sin conexión falla, sale y recarga igual', async () => {
-    await mount(member({ plan: 'premium' }))
-    const reload = vi.fn()
-    vi.stubGlobal('location', { ...window.location, reload })
-    beforeSignOut.mockResolvedValue(true)
-    forgetThisDevice.mockRejectedValueOnce(new DOMException('blocked', 'SecurityError'))
-    await act(async () => trigger()!.click())
-    const signOut = [...menu()!.querySelectorAll('button')].find(
-      (button) => button.textContent === 'Cerrar sesión',
-    )!
-    await act(async () => signOut.click())
-    expect(reload).toHaveBeenCalledTimes(1)
-  })
-
   it('arranca las guías sin conexión con Premium o con copias que borrar; gratis sin nada, no', async () => {
     startOffline.mockClear()
     await mount(member({ plan: 'premium' }))
@@ -458,23 +425,6 @@ describe('AccountButton', () => {
         await act(async () => root.unmount())
       }
       expect(startResume).not.toHaveBeenCalled()
-    })
-
-    it('«Cerrar sesión» borra lo apuntado de este navegador', async () => {
-      const fetch = await mount(member({ plan: 'premium', premium: true, profiles: [kiwi] }))
-      vi.stubGlobal('location', { ...window.location, reload: vi.fn() })
-      beforeSignOut.mockResolvedValue(true)
-      fetch.mockImplementation(async () => {
-        expect(localStorage.getItem('ta-web:resume')).toBeNull()
-        return new Response('{}')
-      })
-      await act(async () => trigger()!.click())
-      const signOut = [...menu()!.querySelectorAll('button')].find(
-        (button) => button.textContent === 'Cerrar sesión',
-      )!
-      await act(async () => signOut.click())
-      expect(fetch).toHaveBeenCalled()
-      expect(localStorage.getItem('ta-web:resume')).toBeNull()
     })
   })
 

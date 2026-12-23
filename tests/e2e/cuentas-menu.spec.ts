@@ -73,11 +73,23 @@ test('«Cerrar sesión» cierra la sesión en el servidor, no solo en la pantall
   expect(await (await kept.get('/api/me')).json()).toMatchObject({ signedIn: true })
 
   await page.goto('/')
+  // Un rastro de la cuenta, y lo del planificador, que solo existe en este navegador.
+  const planner = 'ta-web:planner:un-personaje'
+  await page.evaluate((key) => {
+    localStorage.setItem('ta-encima:una-guia', '4')
+    localStorage.setItem(key, '{"picks":["dofus-ocre"]}')
+  }, planner)
   await trigger(page).click()
   const answer = page.waitForResponse('**/api/auth/sign-out')
   await menu(page).getByRole('button', { name: 'Cerrar sesión' }).click()
   expect((await answer).status()).toBe(200)
   await expect(page.locator('header a.acct-in')).toBeVisible()
+  expect(
+    await page.evaluate(
+      (key) => [localStorage.getItem('ta-encima:una-guia'), localStorage.getItem(key)],
+      planner,
+    ),
+  ).toEqual([null, '{"picks":["dofus-ocre"]}'])
 
   expect(await (await kept.get('/api/me')).json()).toEqual({ signedIn: false })
   await kept.dispose()
