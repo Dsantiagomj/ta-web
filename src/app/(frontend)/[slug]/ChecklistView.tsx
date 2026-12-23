@@ -69,7 +69,7 @@ export function ChecklistView({
             <h2 className="sr-only">{s.tabs.diary}</h2>
             <div className="ck-diary">
               <StepList steps={view.steps} slug={view.slug} onPage={failed ? null : 1} />
-              <div className="ck-detail" data-ck-pane>
+              <div className="ck-detail" data-ck-pane data-board-checklist={view.slug}>
                 {first && !failed && (
                   <StepDetail
                     step={first}

@@ -1,0 +1,64 @@
+// La forma de lo que devuelve /api/tablero. Es la de src/lib/board/store.ts y places.ts, repetida a
+// propósito, como en los comentarios: a estas islas se llega desde la cabecera de las páginas ISR, y
+// tests/unit/member-viewer-isr.test.ts cuenta también los imports de tipos.
+// tests/unit/board-logic.test.ts comprueba que siguen siendo iguales.
+import type { TargetKind } from '@/lib/board/rules'
+
+export type BoardPerson = {
+  id: string
+  name: string
+  breed: string | null
+  head: string | null
+  level: number | null
+}
+
+export type PlaceLink =
+  | { kind: 'step'; checklist: string; step: number; name: string; href: string }
+  | { kind: 'guide'; name: string; href: string }
+
+export type BoardTarget = {
+  kind: TargetKind
+  ref: string
+  name: string
+  boss?: string
+  level: number | null
+  image?: { src: string; width: number; height: number; srcSet?: { src: string; width: number }[] }
+  places: PlaceLink[]
+}
+
+export type BoardPost = {
+  id: string
+  target: BoardTarget
+  author: BoardPerson
+  server: string
+  level: number
+  needed: number
+  missing: number
+  joined: BoardPerson[]
+  body: string
+  state: 'open' | 'full' | 'expired'
+  createdAt: string
+  expiresAt: string
+  mine: boolean
+  inside: boolean
+  unread: boolean
+  replied: boolean
+  reported: boolean
+}
+
+/** Un sitio del tablero: un paso (su stepId) o la guía de una misión (su slug). */
+export type BoardPlace = { kind: 'step' | 'guide'; ref: string }
+
+/** El sitio que se pidió: cómo se llama y para qué se puede buscar gente en él. */
+export type PlaceView = PlaceLink & { targets: BoardTarget[] }
+
+export type BoardPage = { posts: BoardPost[]; next: string | null; place?: PlaceView }
+
+export type PlaceSummary = {
+  count: number
+  faces: (string | null)[]
+  mine: boolean
+  unread: boolean
+}
+
+export type BoardSummary = { server: string | null; places: Record<string, PlaceSummary> }

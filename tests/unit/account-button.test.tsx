@@ -20,6 +20,11 @@ const SaveGuidePortal = vi.hoisted(() =>
   vi.fn(({ plan }: { slot: HTMLElement; plan: unknown }) => <i data-save-portal={String(plan)} />),
 )
 vi.mock('@/components/offline/SaveGuide', () => ({ SaveGuidePortal }))
+// El tablero (C1): el botón de cada paso y de cada guía, solo con el tablero encendido.
+const BoardSlots = vi.hoisted(() =>
+  vi.fn(({ premium }: { premium: boolean }) => <i data-board={String(premium)} />),
+)
+vi.mock('@/components/board/BoardSlots', () => ({ BoardSlots }))
 // PREM-8: la isla que apunta lo último que tocó el personaje solo baja con Premium.
 const startResume = vi.hoisted(() => vi.fn())
 vi.mock('@/components/game/resume-island', () => ({ startResume }))
@@ -88,6 +93,7 @@ const kiwi = {
 beforeEach(() => {
   document.body.innerHTML = ''
   startProgressSync.mockClear()
+  BoardSlots.mockClear()
   startProgressSync.mockReset()
   beforeSignOut.mockReset().mockResolvedValue(true)
 })
@@ -118,6 +124,28 @@ describe('AccountButton', () => {
     expect(SaveGuidePortal).toHaveBeenCalled()
     expect(SaveGuidePortal.mock.lastCall![0]).toMatchObject({ slot, plan: 'premium' })
     expect(host.querySelector('[data-save-portal="premium"]')).not.toBeNull()
+  })
+
+  it.each([
+    ['una guía', '<span data-board-guide="el-barbero"></span>'],
+    ['una checklist', '<div data-board-checklist="checklist-nebuloso"></div>'],
+  ])('en %s, el tablero baja solo si está encendido', async (_, page) => {
+    document.body.innerHTML = page
+    await mount(member())
+    await act(async () => {})
+    expect(BoardSlots).not.toHaveBeenCalled()
+    await act(async () => root.unmount())
+
+    document.body.innerHTML = page
+    await mount(member({ plan: 'premium', board: { unread: 0, levels: {} } }))
+    await act(async () => {})
+    expect(host.querySelector('[data-board="true"]')).not.toBeNull()
+  })
+
+  it('con el tablero encendido, una página sin su hueco no lo baja', async () => {
+    await mount(member({ board: { unread: 0, levels: {} } }))
+    await act(async () => {})
+    expect(BoardSlots).not.toHaveBeenCalled()
   })
 
   it('al montarse arranca la sincronización del progreso con la cuenta que recibe', async () => {

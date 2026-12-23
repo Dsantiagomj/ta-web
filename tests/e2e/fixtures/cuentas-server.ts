@@ -48,6 +48,8 @@ export function cuentasWebServer({ port }: { port: number }): WebServer {
       UMAMI_HOST: '',
       UMAMI_WEBSITE_ID: '',
       MEMBERS_ENABLED: '1',
+      // El tablero de anuncios (C1), apagado en los demás servidores.
+      BOARD_ENABLED: '1',
       // Todas las pruebas de cuentas se registran contra este servidor el mismo día: con el tope
       // por defecto (50, src/lib/members/sign-up-cap.ts) las últimas recibían un 403. Ninguna
       // prueba E2E mide el tope; lo cubren las de integración.

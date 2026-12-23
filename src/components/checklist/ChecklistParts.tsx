@@ -924,6 +924,9 @@ export function StepDetail({
                 <b>{step.figure.name}</b>
               </p>
             )}
+            {/* «Buscar gente» (C1): vacío en la página ISR; el botón de la cuenta lo llena con el
+                tablero encendido. */}
+            <span className="ck-dh__board" data-board-step={step.stepId} />
           </div>
         </header>
         {step.note && (

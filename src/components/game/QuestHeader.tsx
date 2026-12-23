@@ -106,6 +106,7 @@ export function QuestHeader({
   updated,
   save,
   overlay,
+  board,
   headingLevel = 1,
   views,
   compact = false,
@@ -125,6 +126,11 @@ export function QuestHeader({
    * botón de la cuenta solo con Premium y en el ordenador; nadie más baja nada.
    */
   overlay?: { slug: string }
+  /**
+   * «Buscar gente» (C1): el tercer hueco vacío de esa fila. Lo llena el botón de la cuenta con el
+   * tablero encendido; nadie más baja nada.
+   */
+  board?: { slug: string }
   headingLevel?: 1 | 2
   /** Lo que va bajo «Empieza con»: en /compacto, el selector de vista (GuideViewSwitch) y «Encima del juego». */
   views?: ReactNode
@@ -149,6 +155,7 @@ export function QuestHeader({
           <UpdatedDate value={updated} />
           <span className="qhead__save" data-save-guide={save.id} />
           {overlay && <span className="qhead__save" data-overlay-guide={overlay.slug} />}
+          {board && <span className="qhead__save" data-board-guide={board.slug} />}
         </div>
       ) : (
         <UpdatedDate value={updated} />

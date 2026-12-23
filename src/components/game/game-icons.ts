@@ -28,6 +28,9 @@
 // Las piedras de alma son los iconos de sus objetos en DofusDB (items/83019 a 83023), de 128px
 // reducidos a 64px.
 //
+// El tablero de anuncios (tablero.webp, src/components/board/BoardSlots.tsx) es el icono 24055 de
+// los objetos de DofusDB, de 128px reducido a 64px.
+//
 // Los recursos recolectables son el icono que eligió la checklist antigua (items/164832 de
 // DofusDB), de 128px reducido a 64px.
 
