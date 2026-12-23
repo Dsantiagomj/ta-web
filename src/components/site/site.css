@@ -1766,12 +1766,10 @@ mark.hit {
   border-radius: inherit;
 }
 
+/* El título entero: Twitch lo corta en 140 caracteres. */
 .live-card--on .live-card__d {
-  display: -webkit-box;
-  overflow: hidden;
+  overflow-wrap: anywhere;
   color: var(--color-ink-2);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 @media (prefers-reduced-motion: no-preference) {

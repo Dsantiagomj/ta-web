@@ -41,3 +41,21 @@ test('en directo, la tarjeta lleva a su Twitch con el título del directo', asyn
   await expect(link).toHaveAttribute('target', '_blank')
   await expect(card).toContainText('«Rush de todos los Dofus»')
 })
+
+test('el título del directo se lee entero en cualquier ancho, y el enlace lo dice', async ({
+  page,
+}) => {
+  // 140 caracteres: el tope de Twitch.
+  const title =
+    'Rush de todos los Dofus desde cero, día 12: terminamos el Dofus Turquesa, preparamos el de los Hielos y contesto a vuestras dudas del parche'
+  await page.route(`**${LIVE_API_PATH}`, (route) => route.fulfill({ json: { live: true, title } }))
+  await page.goto(PAGE)
+  const card = page.locator('footer .live-card')
+  await card.scrollIntoViewIfNeeded()
+  await expect(card.getByRole('link')).toHaveAccessibleDescription(`«${title}»`)
+  const text = card.locator('.live-card__d')
+  for (const width of [2560, 1440, 1024, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    expect(await text.evaluate((el) => el.scrollHeight - el.clientHeight), `${width} px`).toBe(0)
+  }
+})
