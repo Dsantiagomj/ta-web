@@ -43,7 +43,7 @@ export async function findPublishedGuideLinks(
     depth: 0,
     select: { slug: true, quest: true },
     pagination: false,
-    overrideAccess: false,
+    ...VISITOR,
   })
   return docs.flatMap((doc) =>
     typeof doc.quest === 'number' ? [{ questId: doc.quest, slug: doc.slug }] : [],
@@ -75,7 +75,7 @@ export async function findNextQuest(
     depth: 0,
     limit: 1,
     pagination: false,
-    overrideAccess: false,
+    ...VISITOR,
   })
   const quest = docs[0]
   if (!quest) return null
@@ -105,7 +105,7 @@ export async function findQuestGiver(
     depth: 1,
     limit: 1,
     pagination: false,
-    overrideAccess: false,
+    ...VISITOR,
   })
   return docs[0] ?? null
 }
