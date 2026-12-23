@@ -21,6 +21,12 @@
 import { activeCharacter, CHARACTER_KEY, readCharacters } from '@/lib/checklists/progress/character'
 import { isQuestDone, markQuest } from '@/lib/checklists/progress/quest-done'
 import {
+  isMarkDone,
+  markChange,
+  parseQuestMark,
+  type QuestMark,
+} from '@/lib/checklists/progress/quest-mark'
+import {
   onProgressWrite,
   ownEntry,
   putEntry,
@@ -40,12 +46,9 @@ const TOAST_MS = 5000
 /** Lo que el servidor marca para la isla. */
 const MARKED = '[data-qdone], [data-q], .mt-who'
 
-/** Las misiones de un `data-q`: «12 34» (una fila) o «12 34,35» (filas de una tarjeta). */
-const ids = (value: string, separator = ' ') =>
-  value
-    .split(separator)
-    .map(Number)
-    .filter((id) => Number.isInteger(id))
+/** Las filas de la tarjeta de un Dofus: «12 34,35», las alternativas con comas. */
+const cardRows = (value: string) =>
+  value.split(' ').map((row) => parseQuestMark(row.replaceAll(',', ' ')))
 
 /** El título de la guía de `from`: la isla ya no vive dentro de su cabecera, sino en su `main`. */
 const questTitle = (from: Element) =>
@@ -67,7 +70,8 @@ export function startQuestDone(): void {
   let who = activeCharacter(readCharacters(storage))
   // El final de la guía llegó a la pantalla: lo avisa el IntersectionObserver de más abajo.
   let atEnd = false
-  const done = (list: number[]) => list.some((id) => isQuestDone(progress, id))
+  const has = (id: number) => isQuestDone(progress, id)
+  const done = (mark: QuestMark) => isMarkDone(mark, has)
 
   // ---------- el aviso de abajo, con «Deshacer» ----------
   const toast = document.createElement('p')
@@ -106,13 +110,11 @@ export function startQuestDone(): void {
   }
 
   /**
-   * Marca o desmarca una fila. Una fila de alternativas está hecha con cualquiera: marcarla
-   * marca la primera; desmarcarla, todas las que estén hechas.
+   * Marca o desmarca una fila o una guía (markChange). Una fila de alternativas marca la
+   * primera; la que las pide todas, las que falten.
    */
-  const toggle = (list: number[], name: string) => {
-    const was = list.filter((id) => isQuestDone(progress, id))
-    const on = was.length === 0
-    const change = on ? list.slice(0, 1) : was
+  const toggle = (mark: QuestMark, name: string) => {
+    const { on, ids: change } = markChange(mark, has)
     const profile = readState(storage).profile
     const before = progress
     const at = Date.now()
@@ -123,14 +125,18 @@ export function startQuestDone(): void {
       // Conserva los demás cambios y no pisa una edición posterior de esta misión.
       const current = readProgress(storage)
       const now = Math.max(Date.now(), at + 1)
-      const next = { ...current, quests: { ...current.quests }, steps: { ...current.steps } }
+      let next = { ...current, quests: { ...current.quests }, steps: { ...current.steps } }
       for (const id of change) {
         if (
           on ? current.quests[id]?.at !== at : current.quests[id] || current.gone?.quests[id] !== at
         )
           return
         const original = before.quests[id]
-        if (!original) return save(markQuest(current, id, false, now))
+        if (!original) {
+          const cleared = markQuest(next, id, false, now)
+          next = { ...cleared, quests: { ...cleared.quests }, steps: { ...cleared.steps } }
+          continue
+        }
         next.quests[id] = { ...original, at: now }
         const step = original.by?.s
         if (!step || before.steps[step] === marked.steps[step]) continue
@@ -147,22 +153,22 @@ export function startQuestDone(): void {
   const enhance = () => {
     for (const box of document.querySelectorAll<HTMLElement>('.qd[data-qdone]:not([data-qd])')) {
       box.dataset.qd = ''
-      const id = Number(box.dataset.qdone)
+      const mark = parseQuestMark(box.dataset.qdone!)
       const button = box.querySelector<HTMLButtonElement>('.qd__btn--on')
       const name = questTitle(box)
-      if (!button || !Number.isInteger(id)) continue
+      if (!button || mark.ids.length === 0) continue
       button.disabled = false
-      button.addEventListener('click', () => toggle([id], name))
+      button.addEventListener('click', () => toggle(mark, name))
     }
     for (const dock of document.querySelectorAll<HTMLElement>(
       '.qdock[data-qdock]:not([data-qd])',
     )) {
       dock.dataset.qd = ''
-      const id = Number(dock.dataset.qdock)
+      const mark = parseQuestMark(dock.dataset.qdock!)
       const button = dock.querySelector<HTMLButtonElement>('.qdock__done')
-      if (!button || !Number.isInteger(id)) continue
+      if (!button || mark.ids.length === 0) continue
       button.disabled = false
-      button.addEventListener('click', () => toggle([id], questTitle(dock)))
+      button.addEventListener('click', () => toggle(mark, questTitle(dock)))
     }
     watchEnd()
     for (const row of document.querySelectorAll<HTMLElement>('.qhead__facts li.row[data-q]')) {
@@ -187,7 +193,7 @@ export function startQuestDone(): void {
         button.className = 'lq-done'
         button.innerHTML = `<span class="qd__ck" aria-hidden="true">${CHECK}</span>`
         const name = row.querySelector('.lq__t')?.textContent ?? ''
-        button.addEventListener('click', () => toggle(ids(row.dataset.q!), name))
+        button.addEventListener('click', () => toggle(parseQuestMark(row.dataset.q!), name))
         row.append(button)
       }
     }
@@ -226,7 +232,7 @@ export function startQuestDone(): void {
   // ---------- el estado, cada vez que cambia el progreso ----------
   const paint = () => {
     for (const box of document.querySelectorAll<HTMLElement>('.qd[data-qd]')) {
-      const on = done([Number(box.dataset.qdone)])
+      const on = done(parseQuestMark(box.dataset.qdone!))
       const button = box.querySelector<HTMLButtonElement>('.qd__btn--on')
       const name = questTitle(box)
       if (!button) continue
@@ -237,7 +243,7 @@ export function startQuestDone(): void {
     }
     // «✓ Hecha · Lin» junto al título, con la misión hecha, y la barra del móvil.
     const questDone = [...document.querySelectorAll<HTMLElement>('.qd[data-qdone]')].some((box) =>
-      done([Number(box.dataset.qdone)]),
+      done(parseQuestMark(box.dataset.qdone!)),
     )
     for (const tag of document.querySelectorAll<HTMLElement>('.qhead__done')) {
       tag.hidden = !questDone
@@ -252,13 +258,13 @@ export function startQuestDone(): void {
     }
     for (const row of document.querySelectorAll<HTMLElement>('.qhead__facts li.row[data-q]')) {
       const mark = row.querySelector<HTMLElement>('.qd-mini')
-      if (mark) mark.hidden = !done(ids(row.dataset.q!))
+      if (mark) mark.hidden = !done(parseQuestMark(row.dataset.q!))
     }
     for (const list of document.querySelectorAll<HTMLElement>('.lq__list[data-qd]')) {
       const rows = [...list.querySelectorAll<HTMLElement>(':scope > li[data-q]')]
       let count = 0
       for (const row of rows) {
-        const on = done(ids(row.dataset.q!))
+        const on = done(parseQuestMark(row.dataset.q!))
         if (on) count += 1
         row.toggleAttribute('data-done', on)
         const button = row.querySelector('.lq-done')
@@ -270,8 +276,8 @@ export function startQuestDone(): void {
       if (sum?.classList.contains('lq-sum')) fillSummary(sum as HTMLElement, count, rows.length)
     }
     for (const cell of document.querySelectorAll<HTMLElement>('.dcard-cell[data-q]')) {
-      const rows = cell.dataset.q!.split(' ')
-      const count = rows.filter((row) => done(ids(row, ','))).length
+      const rows = cardRows(cell.dataset.q!)
+      const count = rows.filter(done).length
       const pct = Math.round((count / rows.length) * 100)
       const bar = cell.querySelector<HTMLElement>('.dcard__done')
       if (!bar) continue

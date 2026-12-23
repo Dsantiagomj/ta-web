@@ -7,7 +7,7 @@ import type { Payload } from 'payload'
 
 import { ACHIEVEMENT_PAGES_TAG } from '@/lib/achievements/cache'
 import { dungeonPicks, guideItemNeeds, noteLabels, type GuideRef } from '@/lib/achievements/page'
-import { readNoteItems } from '@/lib/achievements/queries'
+import { readNoteItems, readSharedQuests } from '@/lib/achievements/queries'
 import { DOFUS_GUIDES_REVALIDATE, DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
 import { dungeonNeedEntries, type DofusGuideDoc } from '@/lib/dofus-guides/page'
 import { readDofusList, readDofusQuestRows } from '@/lib/dofus-guides/queries'
@@ -167,6 +167,18 @@ export async function buildPlannerData(payload: Payload): Promise<PlannerData> {
     if (questId !== null && !guideOf.has(questId)) guideOf.set(questId, guide)
   }
 
+  // Una misión que explica la guía de otra (el juego las pide juntas) lleva a esa guía. Lo que
+  // pide la guía se cuenta una vez, en la suya.
+  const shared = await readSharedQuests(payload, [...quests.keys()])
+  const slugByQuest = new Map(
+    [...guideOf].map(([questId, guide]) => [dofusIdOf.get(questId), guide.slug]),
+  )
+  const slugOf = (dofusId: number) => {
+    const set = shared.get(dofusId)
+    const covered = set?.oneGuide ? set.ids.find((id) => slugByQuest.has(id)) : undefined
+    return slugByQuest.get(dofusId) ?? slugByQuest.get(covered) ?? null
+  }
+
   // La mazmorra de cada nota, como en la página de logro: la elegida a mano y, si no, la que
   // casa por nombre o por jefe. chooseDungeonBosses solo devuelve el nombre de la que casó, y
   // aquí hace falta su ID: el selector se monta con las mismas mazmorras y las mismas elecciones.
@@ -310,7 +322,7 @@ export async function buildPlannerData(payload: Payload): Promise<PlannerData> {
     result[String(raw.dofusId)] = {
       id: raw.dofusId,
       title: doc.name ?? '',
-      slug: guideOf.get(id)?.slug ?? null,
+      slug: slugOf(raw.dofusId),
       level: doc.levelMin ?? 0,
       zone: position?.subAreaId == null ? null : (areaOf.get(position.subAreaId) ?? null),
       npc: npc?.name ?? null,

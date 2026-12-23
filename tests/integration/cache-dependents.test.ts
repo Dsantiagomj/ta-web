@@ -23,10 +23,10 @@ let editor: User
 
 const PREFIX = 'prueba-dependientes'
 const ACHIEVEMENT_DOFUS_ID = 990_700
-const QUEST_IDS = [990_701, 990_702, 990_703, 990_704]
+const QUEST_IDS = [990_701, 990_702, 990_703, 990_704, 990_705, 990_706]
 
-const quests: Record<'a' | 'b' | 'c' | 'x', Quest> = {} as never
-const guides: Record<'a' | 'b' | 'c' | 'x', number> = {} as never
+const quests: Record<'a' | 'b' | 'c' | 'x' | 'd' | 'e', Quest> = {} as never
+const guides: Record<'a' | 'b' | 'c' | 'x' | 'd' | 'e', number> = {} as never
 const pages: Record<string, number> = {}
 let group: number
 
@@ -52,7 +52,9 @@ beforeAll(async () => {
   quests.b = await quest(990_702, { achievement: { dofusId: ACHIEVEMENT_DOFUS_ID, position: 2 } })
   quests.c = await quest(990_703, { prerequisites: [quests.b.id] })
   quests.x = await quest(990_704, {})
-  for (const name of ['a', 'b', 'c', 'x'] as const) {
+  quests.d = await quest(990_705, {})
+  quests.e = await quest(990_706, {})
+  for (const name of ['a', 'b', 'c', 'x', 'd', 'e'] as const) {
     const guide = await payload.create({
       collection: 'quest-guides',
       data: {
@@ -99,6 +101,8 @@ beforeAll(async () => {
     prerequisites: [{ text: 'Haber hecho B', guide: guides.b }],
   })
   // Nada que ver con B.
+  // Una fila con dos misiones: la guía de una depende de si la otra tiene la suya.
+  await page('juntas', { quests: [{ quests: [quests.d.id, quests.e.id] }] })
   await page('con-a', { quests: [{ quests: [quests.a.id] }] })
 })
 
@@ -129,6 +133,21 @@ describe('caducar las páginas que enseñan un cambio', () => {
       ]),
     )
     for (const unrelated of [guideTag('x'), pageTag('hermana'), pageTag('con-a')]) {
+      expect(tags).not.toContain(unrelated)
+    }
+  })
+
+  it('una guía caduca las de las misiones de su misma fila: dicen si una sola las explica todas', async () => {
+    await payload.update({
+      collection: 'quest-guides',
+      id: guides.e,
+      data: { title: 'Guía e nueva', _status: 'published' },
+      user: editor,
+      overrideAccess: false,
+    })
+    const tags = expired()
+    expect(tags).toEqual(expect.arrayContaining([guideTag('e'), guideTag('d'), pageTag('juntas')]))
+    for (const unrelated of [guideTag('a'), guideTag('b'), guideTag('x')]) {
       expect(tags).not.toContain(unrelated)
     }
   })

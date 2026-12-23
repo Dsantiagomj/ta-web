@@ -8,6 +8,7 @@ import type { ReactNode } from 'react'
 
 import { PREMIUM_HREF, premiumStrings } from '@/components/members/premium/PremiumLock'
 import { LockIcon } from '@/components/members/row-icons'
+import { questMarkAttr } from '@/lib/checklists/progress/quest-mark'
 
 import { questDoneStrings as s } from './quest-done-strings'
 
@@ -36,15 +37,23 @@ export function DoneCheck() {
   )
 }
 
+/** La misión de la guía y, si explica varias que el juego pide juntas, todas ellas. */
+interface GuideQuest {
+  id: number
+  shared?: readonly number[]
+}
+
+const guideMark = ({ id, shared }: GuideQuest) => questMarkAttr(shared ?? [id], true)
+
 /**
  * El botón «Marcar como hecha» del final de la guía (propuesta D, DESIGN.md, Quest done
  * control), con el personaje activo al lado y, debajo, por qué sale hecha en todas partes. Llega
  * desactivado: lo activa la isla cuando sabe si la misión está hecha y con qué personaje. Solo lo
  * ve quien tiene Premium (`html[data-premium]`, CSS); el resto ve el mensaje de `QuestEnd`.
  */
-export function QuestDoneControl({ id }: { id: number }) {
+export function QuestDoneControl({ id, shared }: GuideQuest) {
   return (
-    <div className="qd" data-qdone={id}>
+    <div className="qd" data-qdone={guideMark({ id, shared })}>
       <button type="button" className="qd__btn qd__btn--on" aria-pressed="false" disabled>
         <DoneCheck />
         <span className="qd__t">{s.mark}</span>
@@ -62,14 +71,14 @@ export function QuestDoneControl({ id }: { id: number }) {
  * (ISR): quien no tiene Premium ve, en lugar del botón, un solo mensaje con «Ver Premium». Es la
  * pieza donde cabrá «Tus otros personajes».
  */
-export function QuestEnd({ id, next }: { id: number; next?: ReactNode }) {
+export function QuestEnd({ id, shared, next }: GuideQuest & { next?: ReactNode }) {
   return (
     <section id="fin" className="qfin" aria-labelledby="qfin-t">
       <h2 id="qfin-t" className="qfin__q">
         {s.endTitle}
       </h2>
       <div className="qfin__prem">
-        <QuestDoneControl id={id} />
+        <QuestDoneControl id={id} shared={shared} />
         <div className="qfin__note" data-notes-add hidden />
       </div>
       <div className="qfin__lock">
@@ -90,9 +99,9 @@ export function QuestEnd({ id, next }: { id: number; next?: ReactNode }) {
  * La barra fija del móvil (< 48rem), solo Premium: «Marcar hecha» con el personaje y «Ir al
  * final». La isla la esconde mientras se ve el final de la guía y cuando la misión ya está hecha.
  */
-export function QuestDock({ id }: { id: number }) {
+export function QuestDock({ id, shared }: GuideQuest) {
   return (
-    <div className="qdock" data-qdock={id} data-off="">
+    <div className="qdock" data-qdock={guideMark({ id, shared })} data-off="">
       <button type="button" className="qdock__done" aria-pressed="false" disabled>
         <DoneCheck />
         <span className="qdock__t">{s.dockMark}</span>
@@ -125,7 +134,3 @@ export function QuestListLock() {
     </div>
   )
 }
-
-/** Las misiones de una fila para `data-q`: varias, si es una fila de alternativas. */
-export const questIdsAttr = (ids: readonly number[] | undefined) =>
-  ids && ids.length > 0 ? ids.join(' ') : undefined

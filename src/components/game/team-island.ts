@@ -22,6 +22,12 @@ import {
 } from '@/lib/checklists/progress/character'
 import { isQuestDone, markQuest } from '@/lib/checklists/progress/quest-done'
 import {
+  isMarkDone,
+  markChange,
+  parseQuestMark,
+  type QuestMark,
+} from '@/lib/checklists/progress/quest-mark'
+import {
   emptyProgress,
   onProgressWrite,
   PROGRESS_KEY,
@@ -45,13 +51,6 @@ const SHEET_QUERY = '(min-width: 40rem)'
 const EXIT_MS = 220
 
 type Filter = 'all' | 'missing' | 'everyone'
-
-/** Las misiones de un `data-q`: «12 34» (una fila de alternativas). */
-const idsOf = (value: string) =>
-  value
-    .split(' ')
-    .map(Number)
-    .filter((id) => Number.isInteger(id))
 
 function make<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -167,8 +166,9 @@ export function startTeam(): () => void {
   const me = () => activeCharacter(characters)
   const others = () =>
     characters ? characters.list.filter((c) => c.id !== characters!.active) : []
-  const mine = (list: number[]) => list.some((id) => isQuestDone(progress, id))
-  const did = (c: Character, list: number[]) => list.some((id) => team.get(c.id)?.has(id))
+  const mine = (mark: QuestMark) => isMarkDone(mark, (id) => isQuestDone(progress, id))
+  const has = (c: Character) => (id: number) => team.get(c.id)?.has(id) ?? false
+  const did = (c: Character, mark: QuestMark) => isMarkDone(mark, has(c))
 
   // ---------- el aviso de abajo, con «Deshacer» ----------
   const toast = make('p', 'toast qd-toast tm-toast')
@@ -215,8 +215,8 @@ export function startTeam(): () => void {
 
   /**
    * Marca o desmarca para varios personajes a la vez: la página cambia ya, cada uno se guarda
-   * con su petición, y el que falla vuelve a como estaba y se dice. Una fila de alternativas
-   * se marca con su primera misión y se desmarca con todas las que estén hechas.
+   * con su petición, y el que falla vuelve a como estaba y se dice. Qué misiones
+   * cambian en cada uno lo dice markChange, como en el personaje activo.
    */
   const change = async (targets: Target[], quest: string): Promise<void> => {
     // Una lectura que salió antes de este cambio traería lo de antes y lo desharía en pantalla.
@@ -259,17 +259,12 @@ export function startTeam(): () => void {
   }
 
   /** Los cambios que pide un personaje para esta fila: marcarla o desmarcarla. */
-  const flip = (c: Character, list: number[]): Target => {
-    const on = !did(c, list)
-    return { c, on, ids: on ? list.slice(0, 1) : list.filter((id) => team.get(c.id)?.has(id)) }
-  }
+  const flip = (c: Character, mark: QuestMark): Target => ({ c, ...markChange(mark, has(c)) })
 
   /** «Marcar para todos» (los que faltan) o «Desmarcar a todos» (cuando ya la hicieron todos). */
-  const everyone = (list: number[]): Target[] => {
-    const missing = others().filter((c) => !did(c, list))
-    return missing.length > 0
-      ? missing.map((c) => ({ c, on: true, ids: list.slice(0, 1) }))
-      : others().map((c) => flip(c, list))
+  const everyone = (mark: QuestMark): Target[] => {
+    const missing = others().filter((c) => !did(c, mark))
+    return (missing.length > 0 ? missing : others()).map((c) => flip(c, mark))
   }
 
   // ---------- el menú de una fila ----------
@@ -277,7 +272,7 @@ export function startTeam(): () => void {
     el: HTMLElement
     scrim: HTMLElement
     opener: HTMLElement
-    list: number[]
+    mark: QuestMark
     quest: string
   }
   let pop: Popover | undefined
@@ -333,7 +328,7 @@ export function startTeam(): () => void {
 
   const fillPop = () => {
     if (!pop) return
-    const { el, list, quest } = pop
+    const { el, mark, quest } = pop
     const heads = others()
     const signature = heads.map((c) => c.id).join(',')
     // Una vez construido, solo cambian los estados: el foco se queda en el botón pulsado.
@@ -351,29 +346,29 @@ export function startTeam(): () => void {
         check.innerHTML = CHECK
         button.append(face(c), name, check)
         button.addEventListener('click', () => {
-          void change([flip(c, list)], quest)
+          void change([flip(c, mark)], quest)
         })
         rows.append(button)
       }
       const all = make('button', 'tm-pop__all')
       all.type = 'button'
       all.addEventListener('click', () => {
-        void change(everyone(list), quest)
+        void change(everyone(mark), quest)
       })
       el.replaceChildren(title, rows, all)
     }
     const buttons = el.querySelectorAll<HTMLElement>('.tm-pop__pj')
     heads.forEach((c, index) => {
-      const on = did(c, list)
+      const on = did(c, mark)
       buttons[index]?.setAttribute('aria-pressed', String(on))
       buttons[index]?.setAttribute('aria-label', s.toggleLabel(c.name, on))
     })
-    el.querySelector('.tm-pop__all')!.textContent = heads.every((c) => did(c, list))
+    el.querySelector('.tm-pop__all')!.textContent = heads.every((c) => did(c, mark))
       ? s.unmarkAll
       : s.markAll
   }
 
-  const openPop = (opener: HTMLElement, list: number[], quest: string) => {
+  const openPop = (opener: HTMLElement, mark: QuestMark, quest: string) => {
     closePop(false)
     const scrim = make('div', 'tm-scrim')
     scrim.addEventListener('click', () => closePop(true))
@@ -381,7 +376,7 @@ export function startTeam(): () => void {
     el.setAttribute('role', 'dialog')
     el.setAttribute('aria-label', s.popoverLabel(quest))
     document.body.append(scrim, el)
-    pop = { el, scrim, opener, list, quest }
+    pop = { el, scrim, opener, mark, quest }
     opener.setAttribute('aria-expanded', 'true')
     fillPop()
     place()
@@ -393,8 +388,8 @@ export function startTeam(): () => void {
 
   // ---------- la guía de una misión: una fila bajo «Hecha» ----------
   const paintGuide = (box: HTMLElement) => {
-    const id = Number(box.dataset.qdone)
-    if (!Number.isInteger(id)) return
+    const mark = parseQuestMark(box.dataset.qdone!)
+    if (mark.ids.length === 0) return
     // El botón vive en la tarjeta del final (propuesta D), fuera de la cabecera: el título es
     // el de la página.
     const quest =
@@ -410,9 +405,9 @@ export function startTeam(): () => void {
       const all = make('button', 'tm-all hit-target')
       all.type = 'button'
       all.addEventListener('click', () => {
-        const missing = others().filter((c) => !did(c, [id]))
+        const missing = others().filter((c) => !did(c, mark))
         void change(
-          missing.map((c) => ({ c, on: true, ids: [id] })),
+          missing.map((c) => flip(c, mark)),
           quest,
         )
       })
@@ -422,7 +417,7 @@ export function startTeam(): () => void {
     const group = row.querySelector<HTMLElement>('.tm-row__pjs')!
     group.replaceChildren(
       ...others().map((c) => {
-        const on = did(c, [id])
+        const on = did(c, mark)
         const button = make('button', 'tm-pj')
         button.type = 'button'
         button.setAttribute('aria-pressed', String(on))
@@ -433,12 +428,12 @@ export function startTeam(): () => void {
         const check = make('span', 'tm-pj__ck')
         check.innerHTML = CHECK
         button.append(face(c), name, check)
-        button.addEventListener('click', () => void change([flip(c, [id])], quest))
+        button.addEventListener('click', () => void change([flip(c, mark)], quest))
         return button
       }),
     )
     const all = row.querySelector<HTMLButtonElement>('.tm-all')!
-    const missing = others().filter((c) => !did(c, [id]))
+    const missing = others().filter((c) => !did(c, mark))
     all.hidden = missing.length < 2
     all.textContent = s.markAll
   }
@@ -495,8 +490,8 @@ export function startTeam(): () => void {
     chips.replaceChildren(
       ...roster.map((c) => {
         const n = rows.filter((row) => {
-          const ids = idsOf(row.dataset.q!)
-          return c === active ? mine(ids) : did(c, ids)
+          const mark = parseQuestMark(row.dataset.q!)
+          return c === active ? mine(mark) : did(c, mark)
         }).length
         const chip = make('li', n === rows.length ? 'tm-chip is-full' : 'tm-chip')
         chip.style.setProperty('--ratio', String(n / rows.length))
@@ -521,7 +516,7 @@ export function startTeam(): () => void {
     const heads = others()
     let shown = 0
     for (const row of rows) {
-      const ids = idsOf(row.dataset.q!)
+      const mark = parseQuestMark(row.dataset.q!)
       const quest = row.querySelector('.lq__t')?.textContent ?? ''
       let stack = row.querySelector<HTMLButtonElement>('.tm-stack')
       if (!stack) {
@@ -532,13 +527,13 @@ export function startTeam(): () => void {
         const opener = stack
         stack.addEventListener('click', () => {
           if (pop?.opener === opener) closePop(true)
-          else openPop(opener, ids, quest)
+          else openPop(opener, mark, quest)
         })
         ;(row.querySelector('.lq__txt') ?? row).append(stack)
       }
-      const doneN = heads.filter((c) => did(c, ids)).length
+      const doneN = heads.filter((c) => did(c, mark)).length
       const visible = heads.slice(0, 3).map((c) => {
-        const wrap = make('span', did(c, ids) ? 'tm-stack__h is-done' : 'tm-stack__h')
+        const wrap = make('span', did(c, mark) ? 'tm-stack__h is-done' : 'tm-stack__h')
         wrap.append(face(c))
         return wrap
       })
@@ -550,7 +545,7 @@ export function startTeam(): () => void {
       stack.dataset.state = doneN === heads.length ? 'all' : doneN === 0 ? 'none' : 'some'
       stack.setAttribute('aria-label', s.stackLabel(doneN, heads.length))
 
-      const everyoneDid = mine(ids) && doneN === heads.length
+      const everyoneDid = mine(mark) && doneN === heads.length
       const show = filter === 'all' || (filter === 'everyone' ? everyoneDid : !everyoneDid)
       row.hidden = !show
       if (show) shown += 1
@@ -596,11 +591,12 @@ export function startTeam(): () => void {
   }
 
   // ---------- lo que dice el servidor ----------
-  /** Las misiones de la página, partidas en alternativas. */
+  /** Las misiones de la página, una a una. */
   const pageIds = () => {
     const found = new Set<number>()
     for (const node of document.querySelectorAll<HTMLElement>(MARKED)) {
-      for (const id of idsOf(node.dataset.qdone ?? node.dataset.q ?? '')) found.add(id)
+      const { ids } = parseQuestMark(node.dataset.qdone ?? node.dataset.q ?? '')
+      for (const id of ids) found.add(id)
     }
     return [...found].sort((a, b) => a - b)
   }

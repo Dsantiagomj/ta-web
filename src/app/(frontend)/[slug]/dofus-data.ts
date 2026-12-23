@@ -10,7 +10,7 @@ import { readDofusGuide, type ReadDofusGuideOptions } from '@/lib/dofus-guides/q
 import { SITE_URL } from '@/lib/site/origin'
 
 // unstable_cache guarda JSON: los mapas van como pares y se vuelven a juntar al leer. Una
-// entrada guardada antes de dungeonBosses o de noteItems da un Map vacío.
+// entrada guardada antes de dungeonBosses, de noteItems o de sharedQuests da un Map vacío.
 export async function readDofus(slug: string, options?: ReadDofusGuideOptions) {
   const payload = await getPayload({ config })
   const data = await readDofusGuide(payload, slug, options)
@@ -20,6 +20,7 @@ export async function readDofus(slug: string, options?: ReadDofusGuideOptions) {
       achievements: [...data.achievements],
       questGuides: [...data.questGuides],
       guideByQuest: [...data.guideByQuest],
+      sharedQuests: [...(data.sharedQuests ?? [])],
       givers: [...data.givers],
       dungeonBosses: [...data.dungeonBosses],
       noteItems: [...(data.noteItems ?? [])],
@@ -45,6 +46,7 @@ export function hydrateDofus(
     achievements: new Map(stored.achievements),
     questGuides: new Map(stored.questGuides),
     guideByQuest: new Map(stored.guideByQuest),
+    sharedQuests: new Map(stored.sharedQuests ?? []),
     givers: new Map(stored.givers),
     dungeonBosses: new Map(stored.dungeonBosses ?? []),
     noteItems: new Map(stored.noteItems ?? []),

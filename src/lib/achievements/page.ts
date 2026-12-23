@@ -50,6 +50,11 @@ export interface QuestDoc extends Corrected {
   stages?: { objectives?: { kind?: string | null; itemId?: number | null }[] | null }[] | null
 }
 
+/** Un objetivo del juego que son misiones: una, o varias alternativas. */
+export interface GameQuestRow {
+  quests?: Relation<{ dofusId?: number | null }>[] | null
+}
+
 /** Una página de logro con depth 2: su logro con el icono, su metalogro y sus misiones. */
 export interface PageDoc {
   id: number
@@ -79,6 +84,8 @@ export interface PageDoc {
     /** Lo que pide el logro en el juego, para un logro sin misiones (Alineamiento). */
     description?: string | null
     objectives?: { name?: string | null }[] | null
+    /** Los objetivos que son misiones: si la fila de Torre junta varios (asksAll). */
+    quests?: GameQuestRow[] | null
     countsFor?:
       | {
           name?: string | null
@@ -164,6 +171,8 @@ export interface QuestCard {
    * de alternativas, que está hecha con cualquiera de ellas.
    */
   questIds?: number[]
+  /** La fila pide todas sus misiones, no una de ellas (asksAll). */
+  allQuests?: boolean
 }
 
 /** Una vía del logro: su nombre, «6 misiones - Niveles 40 a 80», sus misiones y su total. */
@@ -577,16 +586,68 @@ function groupItem(doc: SiblingDoc, currentId: number): GroupItem {
 export interface QuestRow<Q = QuestDoc> {
   name: string
   quests: Q[]
+  /** Las pide todas, no una de ellas (asksAll). */
+  all?: boolean
+}
+
+/**
+ * Si una fila pide todas sus misiones: el juego las tiene en objetivos distintos, aunque Torre
+ * las junte en una («El safari de almas» de Trofeo de caza). Las alternativas van en un solo
+ * objetivo. Si falta alguna en el juego no se sabe, y la fila sigue siendo de alternativas.
+ */
+export function asksAll(
+  ids: readonly number[],
+  game: readonly GameQuestRow[] | null | undefined,
+): boolean {
+  if (ids.length < 2) return false
+  const asked = (game ?? []).map((row) => {
+    const own = new Set(rowQuestIds((row.quests ?? []).map(populated)))
+    return ids.filter((id) => own.has(id))
+  })
+  return asked.every((own) => own.length < 2) && ids.every((id) => asked.flat().includes(id))
 }
 
 /** Las filas de misiones de una página de logro, con sus misiones pobladas. */
-export function questRows(page: Pick<PageDoc, 'quests'>): QuestRow[] {
-  return (page.quests ?? []).map((row) => ({
-    name: row.name ?? '',
-    quests: (row.quests ?? [])
+export function questRows(
+  page: Pick<PageDoc, 'quests'> & {
+    achievement?: Relation<{ quests?: GameQuestRow[] | null }>
+  },
+): QuestRow[] {
+  const game = populated(page.achievement)?.quests
+  return (page.quests ?? []).map((row) => {
+    const quests = (row.quests ?? [])
       .map((quest) => shown(quest))
-      .filter((q): q is QuestDoc => q !== null),
-  }))
+      .filter((q): q is QuestDoc => q !== null)
+    return {
+      name: row.name ?? '',
+      quests,
+      ...(asksAll(rowQuestIds(quests), game) && { all: true }),
+    }
+  })
+}
+
+/** Las misiones que una fila de logro pide juntas y si una sola guía publicada las explica. */
+export interface SharedQuestSet {
+  ids: readonly number[]
+  oneGuide: boolean
+}
+
+/** Por misión de DofusDB, las que van con ella (readSharedQuests). La que va sola no está. */
+export type SharedQuests = ReadonlyMap<number, SharedQuestSet>
+
+/** Lo que marca la guía de una misión: también las otras que explica, si es la única guía. */
+export function guideQuestIds(
+  id: number,
+  shared: SharedQuests | undefined,
+): { questIds: number[]; allQuests?: true } {
+  const set = shared?.get(id)
+  return set?.oneGuide ? { questIds: [...set.ids], allQuests: true } : { questIds: [id] }
+}
+
+/** Si una fila de varias misiones es una de las que el juego pide enteras. */
+export function isSharedRow(ids: readonly number[], shared: SharedQuests | undefined): boolean {
+  const set = ids.length > 1 ? shared?.get(ids[0]!) : undefined
+  return set?.ids.length === ids.length && ids.every((id) => set.ids.includes(id))
 }
 
 /**
@@ -631,6 +692,7 @@ export function questCards(
       ...(guide && { href: `/${guide.slug}` }),
       ...(giver && { giver }),
       ...(questIds.length > 0 && { questIds }),
+      ...(row.all && { allQuests: true }),
     }
   })
 }

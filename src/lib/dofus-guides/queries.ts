@@ -1,6 +1,6 @@
 import type { Payload } from 'payload'
 
-import { readNoteItems } from '@/lib/achievements/queries'
+import { readNoteItems, readSharedQuests } from '@/lib/achievements/queries'
 import { readDungeonBosses } from '@/lib/guides/dungeon-bosses'
 import { isGuideSlug } from '@/lib/guides/slug'
 import type { User } from '@/payload-types'
@@ -105,19 +105,19 @@ export async function readDofusQuestRows(payload: Payload): Promise<Map<number, 
     }),
   )
   const questIds = [...new Set([...[...pageQuests.values()].flat(2), ...guideQuest.values()])]
-  const dofusIdOf = new Map(
+  const [quests, shared] = await Promise.all([
     questIds.length
-      ? (
-          await payload.find({
-            collection: 'quests',
-            where: { id: { in: questIds } },
-            select: { dofusId: true },
-            depth: 0,
-            pagination: false,
-          })
-        ).docs.map((quest) => [quest.id, quest.dofusId])
-      : [],
-  )
+      ? payload.find({
+          collection: 'quests',
+          where: { id: { in: questIds } },
+          select: { dofusId: true },
+          depth: 0,
+          pagination: false,
+        })
+      : { docs: [] },
+    readSharedQuests(payload, questIds),
+  ])
+  const dofusIdOf = new Map(quests.docs.map((quest) => [quest.id, quest.dofusId]))
   const dofusId = (id: number | null | undefined) =>
     id == null ? null : (dofusIdOf.get(id) ?? null)
   return new Map(
@@ -127,6 +127,7 @@ export async function readDofusQuestRows(payload: Payload): Promise<Map<number, 
         (doc.parts ?? []) as PartDoc[],
         (id) => pageQuests.get(id)?.map((row) => row.flatMap((q) => dofusId(q) ?? [])) ?? null,
         (id) => dofusId(guideQuest.get(id)),
+        shared,
       ),
     ]),
   )
@@ -330,9 +331,10 @@ export async function readDofusGuide(
     ),
   )
   const questIds = [...new Set(quests.map((quest) => quest.id))]
-  const published = questIds.length
-    ? (
-        await payload.find({
+  const linkedQuests = [...questGuides.values()].flatMap((doc) => doc.quest?.id ?? [])
+  const [published, sharedQuests] = await Promise.all([
+    questIds.length
+      ? payload.find({
           collection: 'quest-guides',
           where: { quest: { in: questIds } },
           select: { slug: true, quest: true },
@@ -340,10 +342,11 @@ export async function readDofusGuide(
           pagination: false,
           ...visitor,
         })
-      ).docs
-    : []
+      : { docs: [] },
+    readSharedQuests(payload, [...new Set([...questIds, ...linkedQuests])]),
+  ])
   const guideByQuest = new Map(
-    published.flatMap((doc) => {
+    published.docs.flatMap((doc) => {
       const questId = relationId(doc.quest)
       return questId === null ? [] : [[questId, { slug: doc.slug }] as const]
     }),
@@ -382,6 +385,7 @@ export async function readDofusGuide(
     achievements,
     questGuides,
     guideByQuest,
+    sharedQuests,
     givers,
     list,
     dungeonBosses,

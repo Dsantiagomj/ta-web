@@ -3,8 +3,8 @@ import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 
-import { dungeonPicks } from '@/lib/achievements/page'
-import { findGuideAchievement, readNoteItems } from '@/lib/achievements/queries'
+import { dungeonPicks, guideQuestIds } from '@/lib/achievements/page'
+import { findGuideAchievement, readNoteItems, readSharedQuests } from '@/lib/achievements/queries'
 import { readDungeonBosses } from '@/lib/guides/dungeon-bosses'
 import { GUIDE_PAGES_REVALIDATE } from '@/lib/guides/cache'
 import { dataTag, docTag } from '@/lib/site/doc-tag'
@@ -28,8 +28,9 @@ export async function readGuide(slug: string, options: FindGuideOptions = {}) {
   const payload = await getPayload({ config })
   const guide = await findGuideBySlug(payload, slug, options)
   if (!guide) return null
-  const questId = typeof guide.quest === 'object' && guide.quest ? guide.quest.id : null
-  const [links, giver, next, achievement, dungeonBosses, zoneBackground, noteItems] =
+  const quest = typeof guide.quest === 'object' && guide.quest ? guide.quest : null
+  const questId = quest?.id ?? null
+  const [links, giver, next, achievement, dungeonBosses, zoneBackground, noteItems, shared] =
     await Promise.all([
       findPublishedGuideLinks(payload, prerequisiteQuestIds(guide)),
       findQuestGiver(payload, questGiverId(guide)),
@@ -45,7 +46,10 @@ export async function readGuide(slug: string, options: FindGuideOptions = {}) {
       readZoneBackground(payload, { override: guide.background, quest: guide.quest }),
       // Los objetos del juego que nombran sus notas de Necesitarás: salen con su icono.
       readNoteItems(payload, guideNoteNames(guide)),
+      // Las misiones que el juego pide junto con la suya y que explica esta sola guía.
+      readSharedQuests(payload, questId === null ? [] : [questId]),
     ])
+  const marks = quest?.dofusId == null ? null : guideQuestIds(quest.dofusId, shared)
   // unstable_cache guarda JSON: los jefes y los objetos de las notas van como pares y se
   // vuelven a juntar al pintar.
   return {
@@ -57,6 +61,7 @@ export async function readGuide(slug: string, options: FindGuideOptions = {}) {
     dungeonBosses: [...dungeonBosses],
     noteItems: [...noteItems],
     zoneBackground,
+    ...(marks?.allQuests && { sharedQuests: marks.questIds }),
   }
 }
 

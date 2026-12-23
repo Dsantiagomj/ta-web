@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import type { SharedQuests } from '@/lib/achievements/page'
 import { partQuestRows, questRowsAttr, type PartDoc } from '@/lib/dofus-guides/page'
 
 // Las filas de misiones de un Dofus para el porcentaje de su tarjeta (QUEST-2): las recorre como
@@ -54,6 +55,45 @@ describe('partQuestRows', () => {
       { blockType: 'dofusQuest', guide: { id: 11 } },
     ]
     expect(rows(parts)).toEqual([[200], [300], [301]])
+  })
+})
+
+describe('las misiones que una guía explica juntas', () => {
+  const together = { ids: [300, 301, 302], oneGuide: true }
+  const shared = new Map([300, 301, 302].map((id) => [id, together] as const))
+  const of = (parts: PartDoc[], map: SharedQuests) =>
+    partQuestRows(
+      parts,
+      () => [[302, 300, 301]],
+      (id) => guides.get(id) ?? null,
+      map,
+    )
+  const own: PartDoc = {
+    blockType: 'dofusAchievement',
+    achievement: 1,
+    pageQuests: false,
+    ownQuests: [
+      { title: 'a', guides: [10] },
+      { title: 'b', guides: [10] },
+      { title: 'c', guides: [10] },
+    ],
+  }
+
+  it('varias filas con la misma guía (el Dosaurio) son sus misiones, una vez cada una', () => {
+    expect(of([own], shared)).toEqual([[300], [301], [302]])
+  })
+
+  it('la fila de la página de logro también', () => {
+    expect(of([{ blockType: 'dofusAchievement', achievement: 1 }], shared)).toEqual([
+      [300],
+      [301],
+      [302],
+    ])
+  })
+
+  it('si cada una tiene su guía, la fila de una guía es solo la suya', () => {
+    const apart = new Map([...shared].map(([id, set]) => [id, { ...set, oneGuide: false }]))
+    expect(of([{ blockType: 'dofusQuest', guide: 11 }], apart)).toEqual([[301]])
   })
 })
 
