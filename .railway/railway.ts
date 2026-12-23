@@ -243,10 +243,15 @@ const DB_BACKUP_CRON = '30 5 * * *'
  * El script de db-backup. Va dentro de `sh -c '...'`, así que no puede llevar comillas
  * simples. La imagen de Postgres no trae curl: se instala en cada corrida (unos segundos).
  *
+ * - La copia del volumen va primero: ni instalar curl ni las variables de R2 pueden impedirla.
  * - Limpia antes de volcar: un volumen lleno no puede bloquear las copias siguientes, y un
  *   volcado fallido no deja su .part. Borra por número y no por fecha: si pg_dump falla días
  *   seguidos, no llega ninguna copia nueva y no se borra ninguna de las buenas.
- * - Sube la copia a R2 (S3 con firma SigV4 de curl). Si la subida falla, la del volumen queda.
+ * - Sube a R2 (S3 con firma SigV4 de curl) la copia de hoy y las de los dos días anteriores
+ *   que no llegaron. Las más viejas no: en R2 cada una dura 30 días desde que llega, y la
+ *   política de privacidad promete un máximo. Una subida que falla se reintenta, y una parada
+ *   un minuto se corta. Si aun así falla, la del volumen queda
+ *   y sube al día siguiente.
  * - Al salir avisa a Sentry: `ok` si todo salió bien, `error` si algo falló. Si la tarea ni
  *   arranca (o no llega a instalar curl), el monitor da la corrida por perdida a los 60
  *   minutos y Sentry avisa igual. La primera llamada crea el monitor con esta configuración.
@@ -254,24 +259,30 @@ const DB_BACKUP_CRON = '30 5 * * *'
 export const DB_BACKUP_SCRIPT = [
   'set -eu',
   'export DEBIAN_FRONTEND=noninteractive',
-  'apt-get update -qq > /dev/null',
-  'apt-get install -y -qq --no-install-recommends curl ca-certificates > /dev/null',
   'f=/backups/ta-web-$(date -u +%Y%m%dT%H%MZ).dump',
+  // Instala curl una sola vez; si falla, el aviso final lo vuelve a intentar.
+  'net() { [ -n "${net_ok:-}" ] || { apt-get -o Acquire::Retries=3 update -qq > /dev/null && ' +
+    'apt-get -o Acquire::Retries=3 install -y -qq --no-install-recommends curl ca-certificates > /dev/null && net_ok=1; }; }',
   // Sentry recibe los check-ins de crons en su endpoint de ingesta, con la clave pública del
   // DSN (https://<clave>@<host>/<proyecto>).
   'checkin() { [ -n "${SENTRY_DSN:-}" ] || return 0; k=${SENTRY_DSN#*://}; k=${k%%@*}; h=${SENTRY_DSN#*@}; ' +
-    'curl -fsS -m 30 --retry 3 -o /dev/null -X POST -H "Content-Type: application/json" ' +
+    'net && curl -fsS -m 30 --retry 3 -o /dev/null -X POST -H "Content-Type: application/json" ' +
     `--data "{\\"status\\":\\"$1\\",\\"environment\\":\\"production\\",\\"monitor_config\\":{\\"schedule\\":{\\"type\\":\\"crontab\\",\\"value\\":\\"${DB_BACKUP_CRON}\\"},\\"checkin_margin\\":60,\\"max_runtime\\":60,\\"timezone\\":\\"UTC\\",\\"failure_issue_threshold\\":1,\\"recovery_threshold\\":1}}" ` +
     '"https://${h%%/*}/api/${h##*/}/cron/db-backup/$k/" || echo "No se pudo avisar a Sentry" >&2; }',
   'finish() { rc=$?; rm -f "$f.part"; if [ "$rc" -eq 0 ]; then checkin ok; else checkin error; fi; exit "$rc"; }',
   'trap finish EXIT',
-  '[ -n "${BACKUP_S3_ENDPOINT:-}" ] && [ -n "${BACKUP_S3_BUCKET:-}" ] && [ -n "${BACKUP_S3_ACCESS_KEY_ID:-}" ] && [ -n "${BACKUP_S3_SECRET_ACCESS_KEY:-}" ] || { echo "Faltan las variables BACKUP_S3_* del bucket de R2" >&2; exit 1; }',
   'rm -f /backups/ta-web-*.dump.part',
   'ls -1t /backups/ta-web-*.dump 2>/dev/null | tail -n +14 | xargs -r rm -f',
   'pg_dump "$DATABASE_URL" -Fc --no-owner --no-privileges -f "$f.part"',
   'mv "$f.part" "$f"',
-  'curl -fsS -m 600 --retry 3 --aws-sigv4 aws:amz:auto:s3 ' +
-    '--user "$BACKUP_S3_ACCESS_KEY_ID:$BACKUP_S3_SECRET_ACCESS_KEY" ' +
-    '-T "$f" "$BACKUP_S3_ENDPOINT/$BACKUP_S3_BUCKET/${f##*/}"',
   'ls -lh /backups',
+  '[ -n "${BACKUP_S3_ENDPOINT:-}" ] && [ -n "${BACKUP_S3_BUCKET:-}" ] && [ -n "${BACKUP_S3_ACCESS_KEY_ID:-}" ] && [ -n "${BACKUP_S3_SECRET_ACCESS_KEY:-}" ] || { echo "Faltan las variables BACKUP_S3_* del bucket de R2" >&2; exit 1; }',
+  'net',
+  'r2() { curl -sS --connect-timeout 30 --aws-sigv4 aws:amz:auto:s3 --user "$BACKUP_S3_ACCESS_KEY_ID:$BACKUP_S3_SECRET_ACCESS_KEY" "$@"; }',
+  // Si no se sabe si una copia está en R2, se sube: el candado del bucket no deja pisarla.
+  'stored() { [ "$(r2 -I -m 60 --retry 3 -o /dev/null -w "%{http_code}" "$1")" = 200 ]; }',
+  'send() { r2 -f -m 1800 --speed-limit 1000 --speed-time 60 --retry 5 --retry-all-errors --retry-max-time 1800 -T "$1" "$2" && echo "En R2: ${1##*/}"; }',
+  // La más nueva primero. La primera que falla corta la corrida: si R2 no responde, las demás
+  // tampoco subirían.
+  'for d in $(find /backups -name "ta-web-*.dump" -mtime -3 | sort -r); do u=$BACKUP_S3_ENDPOINT/$BACKUP_S3_BUCKET/${d##*/}; stored "$u" || send "$d" "$u"; done',
 ].join('; ')
