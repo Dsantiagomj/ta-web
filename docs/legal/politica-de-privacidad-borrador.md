@@ -2,6 +2,8 @@
 
 **Status: published on 2026-12-12. Advertising clauses added and published on 2026-12-14, the day ads went live (ADS_ENABLED). The quest-comments clauses (task CMT-5) were published on 2026-12-13.** Torre approved the first version on 2026-12-10. On 2026-12-12 it was cut down to the site and member accounts, because Premium and payments are on hold since 2026-12-11, and checked again against the code. A quick check by the gestor is still recommended (T0.2). It is written from what the code does today (AGENTS.md, `docs/legacy/security.md`, `src/lib/members/`, `src/lib/monitoring/`, `src/lib/analytics/`). It is not legal advice.
 
+**Approved by the owner on 2026-12-22, not published yet: the cookies `ta-member`, `ta-premium` and `ta-device` in section 8, the browsers a member signs in from in sections 2 and 6, and «12 meses» instead of «1 año».** The page text below already has them. Publish before or together with the release that adds the `ta-member` cookie, and set «Última actualización» to that day.
+
 Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-de-privacidad`. Publish it together with the terms (`terminos-borrador.md`, slug `terminos`) before beta testers give us their email, and before publishing the Google OAuth consent screen. Everything below the horizontal rule is the page copy, in Spanish.
 
 ## Note for Torre
@@ -112,6 +114,7 @@ Guardamos en nuestra base de datos:
 | Clave, solo en forma de huella cifrada (hash). Nunca la guardamos en claro | Entrar con correo y clave |
 | Cuentas vinculadas (Google, Discord): identificador en ese servicio y los permisos y tokens que nos da | Entrar con ese servicio |
 | Sesiones: identificador, fecha de creación y caducidad, tu IP y tu navegador | Mantenerte conectado y dejarte cerrar sesiones |
+| Navegadores desde los que te registras o entras: una huella cifrada del código de `ta-device` y otra de tu IP, si fue el del registro, y la primera y la última vez | Limitar cuántas cuentas se crean desde un mismo navegador y frenar abusos |
 | Códigos de verificación y de cambio de clave o de correo, con su caducidad | Verificar el correo y recuperar la cuenta |
 | Contadores de límite de uso (IP y ruta, o una huella cifrada de tu correo) | Frenar el abuso del registro y de los correos |
 | Personajes: nombre y, si los eliges, clase, sexo y servidor | Organizar tu progreso |
@@ -178,6 +181,7 @@ Nuestros servidores en Railway están en Estados Unidos, y varios proveedores (C
 | Reportes que haces | Hasta que se borra el comentario reportado o tu cuenta |
 | Bloqueo para comentar | Mientras exista tu cuenta |
 | Sesiones | Hasta que cierras sesión o caducan (30 días desde tu último uso) |
+| Navegadores desde los que entras | Mientras tengas la cuenta |
 | Códigos de verificación y recuperación | Hasta que caducan o se usan |
 | Contadores de límite de uso | Se reinician al terminar su ventana de tiempo, que dura de minutos a horas |
 | Copias de seguridad | Las 14 últimas copias diarias. Un dato borrado sale de las copias en un máximo de 14 días |
@@ -209,11 +213,14 @@ Estas son las cookies y los datos que guarda el propio sitio. Las redes de publi
 
 | Nombre | Dónde | Para qué | Duración |
 |---|---|---|---|
-| `ta-mode`, `ta-theme` | Cookie | Recordar tu modo claro u oscuro y tu tema, para que la página salga bien al cargar | 1 año |
+| `ta-mode`, `ta-theme` | Cookie | Recordar tu modo claro u oscuro y tu tema, para que la página salga bien al cargar | 12 meses |
 | `payload-token`, `__prerender_bypass` | Cookie, solo para quienes editan en el panel | Mantener la sesión del panel y ver la vista previa de los borradores | 2 horas y la duración de la sesión |
 | `ta-session` (con prefijo `__Secure-` en https) | Cookie, solo si inicias sesión | Mantener tu sesión. No es accesible desde scripts (HttpOnly) | 30 días, que se renuevan con el uso |
 | `ta-session-data` | Cookie, solo si inicias sesión | Apoyo de la sesión (copia breve para no consultar la base en cada página) | 5 minutos |
-| `ta-last-method` | Cookie, solo si inicias sesión | Recordar si entraste con tu correo, con Google o con Discord, para señalar ese botón la próxima vez. No te identifica | 1 año |
+| `ta-last-method` | Cookie, solo si inicias sesión | Recordar si entraste con tu correo, con Google o con Discord, para señalar ese botón la próxima vez. No te identifica | 12 meses |
+| `ta-member` | Cookie, solo si has iniciado sesión alguna vez en este navegador | Saber si puede haber una sesión abierta y hace falta consultar tu cuenta. Guarda un 1 o un 0: no te identifica ni da acceso a nada | 12 meses, que se renuevan con el uso. Sin sesión abierta, se borra o guarda un 0 durante 1 día |
+| `ta-premium` | Cookie, solo si tienes Premium | Pintar tu tema de Premium desde el primer momento. Guarda un 1 | 12 meses, que se renuevan con el uso. Se borra en la primera página que abres sin sesión o sin Premium |
+| `ta-device` | Cookie, si te registras, inicias sesión o empiezas a entrar con Google o Discord | Identificar este navegador con un código al azar, para limitar cuántas cuentas se crean desde él y detectar abusos. No es accesible desde scripts (HttpOnly) | 400 días. No se borra al cerrar sesión ni al borrar la cuenta |
 | `ta-web:progress` | Almacenamiento local | Tu progreso en las checklists | Hasta que lo borres |
 | `ta-web:notice-closed`, `ta-web:backup-at` | Almacenamiento local | Recordar el aviso que cerraste y cuándo hiciste una copia de tu progreso | Hasta que los borres |
 | `ta-web:progress-queue`, `ta-web:progress-sync` | Almacenamiento local, solo si inicias sesión | Guardar los cambios de progreso que aún no llegaron al servidor, para no perderlos sin conexión | Hasta que se envían o los borres |
