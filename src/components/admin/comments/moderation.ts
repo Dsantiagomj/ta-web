@@ -120,20 +120,23 @@ export async function boardQueueFor(
   return listBoardModeration(db, tab, Date.now(), options)
 }
 
-/** Ocultar, volver a mostrar, «Está bien, dejarlo» o borrar un anuncio o un mensaje. */
+/**
+ * Ocultar, volver a mostrar, «Está bien, dejarlo» o borrar un anuncio o un mensaje. `postDeleted`:
+ * con esto se fue el anuncio entero, y lo suyo sale también de la lista.
+ */
 export async function moderateBoardAs(
   db: Drizzle,
   actor: Moderator,
   input: { kind: BoardItemKind; id: string; action: BoardModerationAction },
-): Promise<void> {
+): Promise<{ postDeleted: boolean }> {
   requireModerator(actor)
   const { kind, id, action } = input
   if (!isModerationAction(action) || (kind !== 'post' && kind !== 'message')) {
     throw new ModerationError('invalid', 'Acción desconocida.')
   }
-  if ((await moderateBoard(db, { kind, id }, action, Date.now)) === 'missing') {
-    throw new ModerationError('not_found', 'No existe.')
-  }
+  const outcome = await moderateBoard(db, { kind, id }, action, Date.now)
+  if (outcome === 'missing') throw new ModerationError('not_found', 'No existe.')
+  return { postDeleted: outcome === 'post_deleted' }
 }
 
 /** Ocultar, volver a mostrar, «Está bien, dejarlo» o borrar un comentario. */

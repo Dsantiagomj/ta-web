@@ -85,6 +85,7 @@ export async function listBoardModeration(
       .from(memberPostMessage)
       .where(where.messages),
   )
+    // Por número de columna, que es lo que admite una unión: `at` y, a la misma hora, `id`.
     .orderBy(sql`3 desc`, sql`2 desc`)
     .limit(options.limit ?? 50)
     .offset(options.offset ?? 0)
@@ -238,7 +239,8 @@ async function messagesAround(db: Drizzle, ids: string[]) {
       .from(about)
       .innerJoin(
         memberPostMessage,
-        sql`${memberPostMessage.id} in (select m.id from ${memberPostMessage} m where m.post_id = ${about.postId} and (m.created_at, m.id) ${side} (${about.createdAt}, ${about.id}) order by m.created_at ${order}, m.id ${order} limit ${AROUND})`,
+        // Lo primero acota a su conversación: sin ello se mirarían todos los mensajes guardados.
+        sql`${memberPostMessage.postId} = ${about.postId} and ${memberPostMessage.id} in (select m.id from ${memberPostMessage} m where m.post_id = ${about.postId} and (m.created_at, m.id) ${side} (${about.createdAt}, ${about.id}) order by m.created_at ${order}, m.id ${order} limit ${AROUND})`,
       )
       .innerJoin(memberPostPerson, writerOf(memberPostMessage))
       .innerJoin(memberProfile, eq(memberProfile.id, memberPostPerson.profileId))
@@ -263,14 +265,16 @@ export async function pendingBoardModeration(db: Drizzle): Promise<number> {
  * borrar; borrar un anuncio se lleva su conversación. Todo da por mirados los reportes que había.
  * Lo que ya no ve nadie (`gone`) solo se borra: volver a mostrarlo publicaría algo que su autor
  * quitó. Si con esto un anuncio así ya no espera nada más, se borra entero.
- * `missing`: ya no está, o dejó de verse entre que se leyó la cola y se decidió.
+ * `post_deleted`: hecho, y el anuncio entero ya no está. `missing`: ya no está, o cambió entre que
+ * se leyó la cola y se decidió; «dejarlo» es de lo que se ve, así que tampoco vale si los reportes
+ * lo ocultaron mientras tanto.
  */
 export function moderateBoard(
   db: Drizzle,
   item: { kind: BoardItemKind; id: string },
   action: BoardModerationAction,
   clock: () => number,
-): Promise<'done' | 'missing'> {
+): Promise<'done' | 'post_deleted' | 'missing'> {
   if (!isUuid(item.id)) return Promise.resolve('missing')
   return db.transaction(async (tx) => {
     const [found] =
@@ -305,12 +309,16 @@ export function moderateBoard(
               ...(action === 'hide' && { hiddenBy: 'moderator' }),
               ...(action === 'show' && { hiddenBy: null }),
             })
-            .where(where)
+            .where(action === 'keep' ? and(where, isNull(table.hiddenBy)) : where)
             .returning({ id: table.id })
     if (changed.length === 0) return 'missing'
-    if (gone && item.kind === 'message') {
-      await tx.delete(memberPost).where(and(eq(memberPost.id, postId), sql`not ${awaitsReview}`))
-    }
-    return 'done'
+    if (action !== 'delete') return 'done'
+    if (item.kind === 'post') return 'post_deleted'
+    if (!gone) return 'done'
+    const emptied = await tx
+      .delete(memberPost)
+      .where(and(eq(memberPost.id, postId), sql`not ${awaitsReview}`))
+      .returning({ id: memberPost.id })
+    return emptied.length > 0 ? 'post_deleted' : 'done'
   })
 }

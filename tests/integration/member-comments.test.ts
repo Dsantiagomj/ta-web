@@ -284,6 +284,19 @@ describe('panel (S20.7)', () => {
     expect(item).toMatchObject({ status: 'published', reports: 1, reasons: { spam: 1 } })
   })
 
+  it('«Está bien, dejarlo» no vale si los reportes lo ocultaron mientras tanto: pide recargar', async () => {
+    const author = await newMember()
+    const c = await createComment(db(), { memberId: author, guideId: guide(), body: 'Dudoso' }, 0)
+    for (const reporterId of [await agedMember(), await agedMember(), await agedMember()]) {
+      await reportComment(db(), { commentId: c.id, reporterId, reason: 'other' }, 1)
+    }
+
+    expect(await moderateComment(db(), c.id, 'keep', 5_000)).toBe('missing')
+
+    const [item] = (await listModeration(db(), 'reported')).filter((i) => i.id === c.id)
+    expect(item).toMatchObject({ status: 'hidden', hiddenBy: 'reports', reports: 3 })
+  })
+
   it('ocultar, volver a mostrar y borrar', async () => {
     const g = guide()
     const a = await newMember()

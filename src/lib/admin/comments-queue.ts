@@ -119,19 +119,21 @@ const afterAction = (item: QueueItem, action: QueueAction): QueueItem => {
  * Cómo queda la lista de una pestaña tras una acción que ya hizo el servidor. Lo que deja de
  * pertenecer a la pestaña va en `left`: sigue en `items` para que la lista lo anime al irse, y
  * luego se quita con `withoutLeft`. Lo demás cambia en su sitio. Bloquear y desbloquear tocan
- * todos los comentarios de esa persona; borrar un anuncio, también sus mensajes.
+ * todos los comentarios de esa persona. `postDeleted` (lo dice el servidor): el anuncio se fue
+ * entero, y con él lo suyo que haya en la lista.
  */
 export function applyAction(
   items: QueueItem[],
   tab: ModerationTab,
   id: string,
   action: QueueAction,
+  postDeleted = false,
 ): { items: QueueItem[]; left: string[] } {
   const target = items.find((item) => item.id === id)
   if (!target) return { items, left: [] }
   if (action === 'delete') {
     const goes = (item: QueueItem) =>
-      item.id === id || (target.board?.kind === 'post' && item.board?.postId === id)
+      item.id === id || (postDeleted && item.board?.postId === target.board?.postId)
     return { items, left: items.filter(goes).map((item) => item.id) }
   }
   const touched = (item: QueueItem) =>

@@ -393,7 +393,9 @@ export async function moderateComment(
               ? { status: 'hidden', hiddenBy: 'moderator', reportsClearedAt: cleared }
               : { reportsClearedAt: cleared },
           )
-          .where(where)
+          // «Dejarlo» es de lo que se ve: si los reportes lo ocultaron desde que se abrió la cola,
+          // no hace nada y pide recargar.
+          .where(action === 'keep' ? and(where, eq(memberComment.status, 'published')) : where)
           .returning({ id: memberComment.id })
   return changed.length > 0 ? 'done' : 'missing'
 }

@@ -133,7 +133,10 @@ export async function CommentsView({ initPageResult, params, searchParams }: Adm
     hasMore = rows.length > PAGE_SIZE
     items = rows.slice(0, PAGE_SIZE)
   }
-  const pending = boardOn ? await pendingBySection(req.payload.db.drizzle, req.user) : null
+  // Sin los números la cola sirve igual, como el menú (PanelNav).
+  const pending = boardOn
+    ? await pendingBySection(req.payload.db.drizzle, req.user).catch(() => null)
+    : null
 
   const base = `${adminRoute}${COMMENTS_PATH}`
   const href = (nextTab: string, nextPage = 1) =>
@@ -163,12 +166,12 @@ export async function CommentsView({ initPageResult, params, searchParams }: Adm
           <p role="status">{t.noAccess}</p>
         ) : (
           <>
-            {pending && (
+            {boardOn && (
               <nav className="ta-comments__sections" aria-label={tb.sectionsLabel}>
                 {(
                   [
-                    [tb.sections.comments, base, pending.comments, !board],
-                    [tb.sections.board, `${base}?ver=${BOARD_SECTION}`, pending.board, board],
+                    [tb.sections.comments, base, pending?.comments, !board],
+                    [tb.sections.board, `${base}?ver=${BOARD_SECTION}`, pending?.board, board],
                   ] as const
                 ).map(([name, to, count, current]) => (
                   <Link
