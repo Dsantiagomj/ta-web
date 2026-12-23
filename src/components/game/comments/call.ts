@@ -14,5 +14,7 @@ export async function call<T>(
     method: write?.method,
     json: write?.body,
     keepalive: write !== undefined,
+    // El hilo público se guarda un minuto (thread.ts): lo decide el `Cache-Control` de cada respuesta.
+    cache: 'default',
   })
 }
