@@ -47,7 +47,7 @@ export interface IndexPageDoc {
   achievement?: Relation<
     {
       icon?: MediaRef
-      /** Los objetivos que son misiones y todos: si hay más, el logro pide otra cosa. */
+      /** Los objetivos que son misiones y todos, también esas (onlyAsksQuests). */
       quests?: unknown[] | null
       objectives?: { name?: string | null }[] | null
     } & Corrected
@@ -157,9 +157,21 @@ function levels(page: IndexPageDoc): string | null {
 }
 
 /**
+ * Si se sabe que el logro del juego pide solo misiones. La importación pone cada misión también
+ * en `objectives` (mapAchievement), así que con el dato completo hay tantos objetivos como
+ * misiones. Con más, pide otra cosa; con menos o sin ninguno, falta el dato y no se sabe.
+ */
+function onlyAsksQuests(page: IndexPageDoc): boolean {
+  const game = populated(page.achievement)
+  const objectives = game?.objectives?.length ?? 0
+  return objectives > 0 && objectives === (game?.quests?.length ?? 0)
+}
+
+/**
  * Las misiones de un logro, para que el navegador sepa si un personaje lo completó: sus filas,
- * repartidas en sus vías como en su página. `more` si no basta con ellas, porque el logro tiene
- * más objetivos que misiones o porque una fila no trae ninguna que el progreso sepa marcar.
+ * repartidas en sus vías como en su página. `more` si no basta con ellas, porque el logro pide
+ * más o no se sabe todo lo que pide, o porque una fila no trae ninguna que el progreso sepa
+ * marcar.
  */
 function questRows(page: IndexPageDoc): AchievementRows {
   const rows = (page.quests ?? []).map((row) => ({
@@ -173,9 +185,8 @@ function questRows(page: IndexPageDoc): AchievementRows {
     paths.map((path) => path.rows.map((row) => row.quests)),
   )
   if (!attr) return {}
-  const game = populated(page.achievement)
-  const others = (game?.objectives?.length ?? 0) > (game?.quests?.length ?? 0)
-  return { rows: attr, ...((others || known.length < rows.length) && { more: true }) }
+  const enough = onlyAsksQuests(page) && known.length === rows.length
+  return { rows: attr, ...(!enough && { more: true }) }
 }
 
 function art(group: IndexGroupDoc): ImageAsset | undefined {
