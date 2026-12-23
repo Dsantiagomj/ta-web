@@ -19,8 +19,10 @@ import * as Sentry from '@sentry/nextjs'
 // production) o sin los ids que Railway pone en cada servicio, no se llama a nada: en local, en
 // dev, en CI y en los scripts. Un vaciado que falla va a Sentry y se reintenta una vez
 // CDN_PURGE_RETRY_MS después; si vuelve a fallar, lo publicado sale con el siguiente guardado, al
-// desplegar o en un día como mucho. Por eso el token tiene que estar en Railway antes de
-// desplegar este código.
+// desplegar o en un día como mucho. Lo pendiente vive solo en este proceso (el vaciado que espera y
+// el reintento), así que cada arranque vacía la CDN una vez (src/instrumentation.ts): un despliegue
+// o una caída entre medias no deja páginas viejas. Por eso el token tiene que estar en Railway
+// antes de desplegar este código.
 
 /** Medio minuto tras el último guardado: lo que tarda en salir lo publicado, más los ~10 s de la CDN. */
 export const CDN_PURGE_DELAY_MS = 30_000
