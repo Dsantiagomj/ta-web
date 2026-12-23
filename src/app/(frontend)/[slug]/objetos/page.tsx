@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { cache } from 'react'
 
 import { eggStyle, Totals } from '@/components/checklist/ChecklistParts'
 import { StepPageRedirect } from '@/components/checklist/StepPageRedirect'
@@ -20,9 +21,12 @@ type Props = { params: Promise<{ slug: string }> }
 // petición, por lo mismo que la página de un paso (paso/[n]/page.tsx).
 export const dynamic = 'force-dynamic'
 
+// Una vez por petición: lo piden los metadatos y la página.
+const loadView = cache((slug: string) => loadChecklistView(slug, publishedSource))
+
 const load = async ({ params }: Props) => {
   const { slug } = await params
-  return { slug, view: await loadChecklistView(slug, publishedSource) }
+  return { slug, view: await loadView(slug) }
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {

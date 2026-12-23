@@ -63,6 +63,8 @@ export function createStepLoader(options: Options): StepLoader {
     copyButtons(step)
     // El id #paso-N lo guardaba su fila mientras el paso no estaba.
     row(n)?.removeAttribute('id')
+    // El 1 viene abierto, como lo lleva la página: cuál se ve lo decide la isla.
+    step.removeAttribute('data-open')
     pane.insertBefore(step, stepAfter(pane, n))
     arrived.push(step)
     onArrive(step)

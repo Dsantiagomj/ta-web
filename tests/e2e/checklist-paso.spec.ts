@@ -152,6 +152,14 @@ test.describe('mientras llega un paso', () => {
           box.getAnimations({ subtree: true }).filter((one) => one.playState === 'running').length,
       ),
     ).toBe(0)
+
+    // Igual si el servidor ya manda el hueco abierto (la página que no pudo leer los detalles).
+    await page.evaluate(() => {
+      location.hash = ''
+      document.querySelector('article.ck-step')?.remove()
+      document.querySelector('[data-ck-placeholder]')?.setAttribute('data-open', '')
+    })
+    await expect(hold(page).getByText('El paso no terminó de cargar.')).toBeVisible()
   })
 
   test('el siguiente paso ya está pedido: se abre sin esqueleto', async ({ page }) => {

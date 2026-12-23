@@ -20,17 +20,16 @@ export async function GET(request: Request, { params }: Context): Promise<Respon
   const { slug, stepId } = await params
   const preview = wantsPreview(request.url)
   const draft = preview && (await previewUser()) !== null
-  const found = await loadChecklistStep(
-    slug,
-    draft ? previewSource : publishedSource,
-    (step) => step.stepId === stepId,
-  )
+  const source = draft ? previewSource : publishedSource
+  const found = await loadChecklistStep(slug, source, (step) => step.stepId === stepId)
   if (!found) return checklistFragmentResponse(null, preview)
+  // Si no se pueden leer, un error que nadie guarda: la isla lo dice con «Reintentar».
+  const details = await source.checklistDetails(slug)
   // Next no deja importar react-dom/server arriba en el árbol del servidor; aquí no hay página
   // que hidratar, solo un trozo de HTML.
   const { renderToStaticMarkup } = await import('react-dom/server')
   const html = renderToStaticMarkup(
-    <StepDetail step={found.step} last={found.last} details={found.details} />,
+    <StepDetail step={found.step} last={found.last} details={details} />,
   )
   return checklistFragmentResponse(html, preview)
 }

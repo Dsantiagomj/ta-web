@@ -39,6 +39,7 @@ import { checklistPageStrings as s } from '@/lib/checklists/strings'
 import { formatAmount } from '@/lib/guides/display'
 import { fold } from '@/lib/text/fold'
 
+import { checklistIslandStrings as island } from './island-strings'
 import { progressStrings as p } from './progress-strings'
 
 // checklist.css va dentro de achievement.css: una hoja menos en /<slug>.
@@ -304,12 +305,12 @@ function ClosesLine({ step }: { step: StepView }) {
 }
 
 /** La fila de un paso en la lista: su casilla, su número, su nombre y su zona. */
-function StepRow({ step, slug }: { step: StepView; slug: string }) {
+function StepRow({ step, slug, onPage }: { step: StepView } & Omit<StepListProps, 'steps'>) {
   return (
     <li
       className="ck-row"
-      // El destino de #paso-N mientras ese paso no está en la página; el primero sí está.
-      {...(step.n > 1 && { id: `paso-${step.n}` })}
+      // El destino de #paso-N mientras ese paso no está en la página.
+      {...(step.n !== onPage && { id: `paso-${step.n}` })}
       data-n={step.n}
       data-search={step.search}
     >
@@ -333,13 +334,20 @@ function StepRow({ step, slug }: { step: StepView; slug: string }) {
   )
 }
 
+interface StepListProps {
+  steps: StepView[]
+  slug: string
+  /** El paso que la página ya lleva entero: el primero, o ninguno si no se pudo leer. */
+  onPage?: number | null
+}
+
 /**
  * Los pasos de la lista, en sus tramos («Nivel 1 a 20 · Incarnam»): cada tramo con su título y
  * su lista. Sin tramos, la lista de siempre. La numeración es la de toda la checklist.
  */
-function StepRows({ steps, slug }: { steps: StepView[]; slug: string }) {
+function StepRows({ steps, ...row }: StepListProps) {
   const rows = (list: StepView[]) =>
-    list.map((step) => <StepRow key={step.stepId} step={step} slug={slug} />)
+    list.map((step) => <StepRow key={step.stepId} step={step} {...row} />)
   return stepSections(steps).map(({ section, steps: list }) => {
     if (!section) {
       return (
@@ -367,7 +375,7 @@ function StepRows({ steps, slug }: { steps: StepView[]; slug: string }) {
  * La lista de pasos del Diario: cada uno enlaza su página, para quien navega sin JavaScript; con
  * ella, la isla lo abre al lado.
  */
-export function StepList({ steps, slug }: { steps: StepView[]; slug: string }) {
+export function StepList({ steps, slug, onPage = 1 }: StepListProps) {
   return (
     <div className="ck-list">
       <div className="ck-seg ck-filter ck-js" role="group" aria-label={p.filterLabel}>
@@ -389,7 +397,7 @@ export function StepList({ steps, slug }: { steps: StepView[]; slug: string }) {
         ))}
       </div>
       <p className="sr-only" role="status" data-ck-status />
-      <StepRows steps={steps} slug={slug} />
+      <StepRows steps={steps} slug={slug} onPage={onPage} />
       <p className="ck-empty" data-ck-empty hidden />
     </div>
   )
@@ -756,11 +764,12 @@ function Captures({ captures, id }: { captures: NonNullable<StepView['captures']
 /**
  * El esqueleto del paso que llega del servidor al abrirlo, con su forma (DESIGN.md, Components:
  * Skeleton), y el aviso si no llega. Lo enseña la isla o, antes de que llegue ella, el CSS con
- * #paso-N en la dirección: si la isla no llega nunca, deja de latir y sale `stepLate`.
+ * #paso-N en la dirección: si la isla no llega nunca, deja de latir y sale `stepLate`. Con
+ * `open` va a la vista desde el servidor: la página no lleva ningún paso.
  */
-export function StepPlaceholder() {
+export function StepPlaceholder({ open = false }: { open?: boolean }) {
   return (
-    <div className="ck-hold" data-ck-placeholder>
+    <div className="ck-hold" data-ck-placeholder {...(open && { 'data-open': '' })}>
       <p className="sr-only" role="status" data-ck-placeholder-status />
       <div className="ck-hold__bones" aria-hidden="true">
         <div className="ck-dh">
@@ -784,6 +793,18 @@ export function StepPlaceholder() {
           {s.retry}
         </button>
       </div>
+    </div>
+  )
+}
+
+/** El aviso de la página de un paso que no se pudo leer, el mismo de la isla: «Reintentar» la recarga. */
+export function StepFailed({ slug, n }: { slug: string; n: number }) {
+  return (
+    <div className="ck-hold__fail ck-solo__fail">
+      <p role="alert">{island.stepFailed(n)}</p>
+      <a className="ck-btn" href={stepPagePath(slug, n)} rel="nofollow">
+        {s.retry}
+      </a>
     </div>
   )
 }

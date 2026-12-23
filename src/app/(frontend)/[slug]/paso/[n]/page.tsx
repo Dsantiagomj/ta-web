@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { cache } from 'react'
 
-import { eggStyle, StepDetail } from '@/components/checklist/ChecklistParts'
+import { eggStyle, StepDetail, StepFailed } from '@/components/checklist/ChecklistParts'
 import { StepPageRedirect } from '@/components/checklist/StepPageRedirect'
 import { Breadcrumb } from '@/components/site/Breadcrumb'
 import { pageSection } from '@/components/site/nav'
@@ -10,6 +11,7 @@ import { stepNumber, stepPagePath } from '@/lib/checklists/step-url'
 import { checklistPageStrings as s } from '@/lib/checklists/strings'
 import { SITE_URL } from '@/lib/site/origin'
 
+import { pageDetails } from '../../checklist-data'
 import { loadChecklistStep } from '../../checklist-step'
 import { redirectOrNotFound } from '../../redirect-data'
 import { publishedSource } from '../../slug-source'
@@ -23,11 +25,15 @@ type Props = { params: Promise<{ slug: string; n: string }> }
 // caché.
 export const dynamic = 'force-dynamic'
 
-const load = async ({ params }: Props) => {
-  const { slug, n: raw } = await params
+// Una vez por petición: lo piden los metadatos y la página.
+const loadStep = cache(async (slug: string, raw: string) => {
   const n = stepNumber(raw)
-  const found = n && (await loadChecklistStep(slug, publishedSource, (step) => step.n === n))
-  return { slug, found: found || null }
+  return n ? loadChecklistStep(slug, publishedSource, (step) => step.n === n) : null
+})
+
+const load = async ({ params }: Props) => {
+  const { slug, n } = await params
+  return { slug, found: await loadStep(slug, n) }
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -47,19 +53,24 @@ export default async function ChecklistStepPage(props: Props) {
     if (await publishedSource.checklist(slug)) notFound()
     return redirectOrNotFound(slug)
   }
-  const { view, step, last, details } = found
+  const { view, step, last } = found
+  const details = await pageDetails(slug, publishedSource.checklistDetails)
   return (
     <div className="[--color-section:var(--color-sec-checklists)]" style={eggStyle(view.color)}>
       <main id="contenido" className="ck ck-solo" {...pageSection('dofus')}>
         <Breadcrumb {...stepBreadcrumb(view, step, SITE_URL)} />
         <h1 className="ck-head__t ck-solo__t">{view.title}</h1>
         <section className="ck-win" aria-label={s.windowLabel}>
-          <StepDetail
-            step={step}
-            last={last}
-            details={details}
-            hrefOf={(n) => stepPagePath(slug, n)}
-          />
+          {details === 'failed' ? (
+            <StepFailed slug={slug} n={step.n} />
+          ) : (
+            <StepDetail
+              step={step}
+              last={last}
+              details={details}
+              hrefOf={(n) => stepPagePath(slug, n)}
+            />
+          )}
         </section>
         <p className="ck-credit">{s.credit}</p>
       </main>

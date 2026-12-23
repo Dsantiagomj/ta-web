@@ -13,16 +13,17 @@ export async function loadChecklistView(slug: string, source: Pick<SlugSource, '
 }
 
 /**
- * Un paso de una checklist con lo que pinta, el mismo que lleva su página: null si la checklist
- * no tiene página (En preparación) o no tiene ese paso.
+ * Un paso de una checklist, el mismo que lleva su página: null si la checklist no tiene página
+ * (En preparación) o no tiene ese paso. Quién da sus misiones y dónde va aparte
+ * (`checklistDetails`): cada ruta decide qué hace si no se puede leer.
  */
 export async function loadChecklistStep(
   slug: string,
-  source: Pick<SlugSource, 'checklist' | 'checklistDetails'>,
+  source: Pick<SlugSource, 'checklist'>,
   find: (step: StepView) => boolean,
 ) {
   const view = await loadChecklistView(slug, source)
   const step = view?.steps.find(find)
   if (!view || !step) return null
-  return { view, step, last: view.steps.length, details: await source.checklistDetails(slug) }
+  return { view, step, last: view.steps.length }
 }

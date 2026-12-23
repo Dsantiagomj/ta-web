@@ -60,13 +60,16 @@ let asked: { url: string; answer: (html: string | null) => Promise<void> }[]
 /** Con qué estado responde el servidor cuando falla. */
 let failure = 500
 
-const page = () => {
+/** `details: false`: la página que no pudo leer los detalles, sin el paso 1. */
+const page = ({ details = true } = {}) => {
   document.body.innerHTML = renderToStaticMarkup(
     <main className="ck">
-      <StepList steps={steps} slug="checklist-x" />
+      <StepList steps={steps} slug="checklist-x" onPage={details ? 1 : null} />
       <div className="ck-detail" data-ck-pane>
-        <StepDetail step={steps[0]} last={5} hrefOf={(n) => `/checklist-x/paso/${n}`} />
-        <StepPlaceholder />
+        {details && (
+          <StepDetail step={steps[0]} last={5} hrefOf={(n) => `/checklist-x/paso/${n}`} />
+        )}
+        <StepPlaceholder open={!details} />
       </div>
     </main>,
   ).concat('<dialog class="ck-sheet" data-ck-sheet></dialog>')
@@ -314,6 +317,38 @@ describe('los pasos llegan al abrirlos', () => {
     expect(q('.ck-row[data-n="5"]')?.dataset.ckLoad).toBeUndefined()
     expect(order()).toEqual([1, 5])
     expect(open()).toEqual(['paso-1'])
+  })
+
+  describe('si la página no pudo leer los detalles', () => {
+    beforeEach(() => page({ details: false }))
+
+    it('en el escritorio pide el paso 1; si falla, el aviso; con «Reintentar» llega', async () => {
+      wide(true)
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      expect(q('#paso-1')?.className).toBe('ck-row')
+      expect(placeholder().hasAttribute('data-open')).toBe(true)
+      await start()
+      expect(asked.map((one) => one.url)).toEqual(['/api/pasos/checklist-x/id-1?v=sello'])
+      expect(location.hash).toBe('')
+
+      await asked[0].answer(null)
+      expect(q('[data-ck-placeholder] [role="alert"]')?.textContent).toContain('el paso 1')
+      q('[data-ck-retry]')!.click()
+      await asked[1].answer(fragment(1))
+      expect(open()).toEqual(['paso-1'])
+      expect(document.querySelectorAll('#paso-1')).toHaveLength(1)
+    })
+
+    it('el paso 1 que llega con otro abierto no se abre a su lado', async () => {
+      wide(true)
+      history.replaceState(null, '', '/checklist-x#paso-3')
+      await start()
+      await asked[0].answer(fragment(3))
+      document.dispatchEvent(new CustomEvent(STEP_REQUEST, { detail: 1 }))
+      await asked.at(-1)!.answer(fragment(1))
+      expect(order()).toEqual([1, 3])
+      expect(open()).toEqual(['paso-3'])
+    })
   })
 
   it('al parar deja la página como la pintó el servidor', async () => {
