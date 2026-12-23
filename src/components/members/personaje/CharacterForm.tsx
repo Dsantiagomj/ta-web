@@ -44,6 +44,7 @@ const SERVER_CODES = new Set<string>([
   'invalid_gender',
   'invalid_breed',
   'profile_limit',
+  'premium_profile_limit',
   'profile_read_only',
 ])
 

@@ -73,6 +73,11 @@ describe('PremiumPage', () => {
     expect(host.textContent).not.toContain('En camino')
   })
 
+  it('Personajes dice el tope de Premium (SA-10)', () => {
+    const cells = [...host.querySelectorAll('[role="row"]')][1]?.querySelectorAll('[role="cell"]')
+    expect([...(cells ?? [])].map((cell) => cell.textContent)).toEqual(['1', 'Hasta 99'])
+  })
+
   it('el número de dispositivos sale de la configuración', () => {
     const cells = [...host.querySelectorAll('[role="row"]')][2]?.querySelectorAll('[role="cell"]')
     expect(cells?.[0]?.textContent).toBe('2')

@@ -2,7 +2,7 @@
 // orden de comprobaciones que progress-http.ts, de la más barata a la más cara: cuentas
 // encendidas (404), Origin (403), sesión (401), límite de peticiones (429), id (404), tipo y
 // tamaño del cuerpo (415, 413), cuerpo (400) y, ya con la base, personaje propio (404) o límite
-// de personajes (403 `profile_limit`). Ninguna respuesta se guarda en una caché.
+// de personajes (403 `profile_limit`, o `premium_profile_limit` con Premium). Ninguna respuesta se guarda en una caché.
 import { captureException } from '@sentry/nextjs'
 
 import { memberAuthOptions } from './auth'

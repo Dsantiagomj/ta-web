@@ -548,7 +548,7 @@ describe('POST /api/personajes', () => {
   })
 })
 
-// PREM-1a (S23). Premium no tiene tope de personajes. Al vencer, el primero que creó sigue
+// PREM-1a (S23). Premium crea hasta 99 personajes (SA-10). Al vencer, el primero que creó sigue
 // funcionando y los demás quedan de solo lectura.
 async function grant(
   memberId: string,
@@ -584,7 +584,77 @@ const lapse = (memberId: string) =>
     .where(eq(memberEntitlement.memberId, memberId))
 
 describe('personajes con Premium', () => {
-  it('Premium crea tantos personajes como quiera', async () => {
+  /** Rellena la cuenta hasta `total` personajes, directo en la base. */
+  async function fillTo(memberId: string, total: number) {
+    const missing = total - (await profilesOf(memberId)).length
+    await payload.db.drizzle
+      .insert(memberProfile)
+      .values(Array.from({ length: missing }, (_, n) => ({ memberId, name: `Relleno ${n}` })))
+  }
+
+  it('Premium crea el personaje 99 y el siguiente da 403 premium_profile_limit', async () => {
+    const { id, headers } = await premiumWith(0)
+    await fillTo(id, 98)
+
+    expect((await post(headers, { name: 'La 99' })).status).toBe(201)
+    const response = await post(headers, { name: 'Una más' })
+
+    expect(response.status).toBe(403)
+    expect(await response.json()).toEqual({ error: 'premium_profile_limit' })
+    expect(await profilesOf(id)).toHaveLength(99)
+  })
+
+  it('varias creaciones a la vez con un solo hueco crean una', async () => {
+    const { id } = await premiumWith(0)
+    await fillTo(id, 98)
+
+    const results = await Promise.all(
+      Array.from({ length: 8 }, (_, n) =>
+        createProfile(id, { name: `Ayla ${n}` }, payload.db.drizzle, new Date(NOW)),
+      ),
+    )
+
+    expect(results.filter((r) => r.ok)).toHaveLength(1)
+    expect(results.filter((r) => !r.ok)).toEqual(
+      Array.from({ length: 7 }, () => ({ ok: false, error: 'premium_profile_limit' })),
+    )
+    expect(await profilesOf(id)).toHaveLength(99)
+  })
+
+  it('quien ya pasa de 99 los conserva y los edita; solo no crea otro', async () => {
+    const { id, headers, first } = await premiumWith(0)
+    await fillTo(id, 120)
+
+    expect((await post(headers, { name: 'Otra más' })).status).toBe(403)
+    const other = (await profilesOf(id)).find((p) => p.id !== first)!
+    expect((await patch(headers, other.id, { name: 'Sigue viva' })).status).toBe(200)
+    expect(await profilesOf(id)).toHaveLength(120)
+  })
+
+  it('con 99, guardar progreso no crea otro y el provisional sin clase aún se completa', async () => {
+    const { id, headers, first } = await premiumWith(0)
+    await fillTo(id, 99)
+
+    expect((await ensureDefaultProfile(id, payload.db.drizzle)).id).toBe(first)
+    const response = await post(headers, { name: 'Ayla', breedId: 4 })
+
+    expect(response.status).toBe(201)
+    expect(((await response.json()) as { profile: { id: string } }).profile.id).toBe(first)
+    expect(await profilesOf(id)).toHaveLength(99)
+  })
+
+  it('con más de 99 y Premium vencido la respuesta es la del límite gratis', async () => {
+    const { id, headers } = await premiumWith(0)
+    await fillTo(id, 100)
+    await lapse(id)
+
+    const response = await post(headers, { name: 'Otra más' })
+
+    expect(response.status).toBe(403)
+    expect(await response.json()).toEqual({ error: 'profile_limit' })
+  })
+
+  it('Premium crea varios personajes', async () => {
     const { id } = await premiumWith(12)
 
     expect(await profilesOf(id)).toHaveLength(13)

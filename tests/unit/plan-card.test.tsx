@@ -64,7 +64,7 @@ describe('PlanCard', () => {
     expect(host.querySelector('h3')?.textContent).toBe('Premium')
     expect(host.textContent).toContain('Activo')
     expect(facts()).toEqual([
-      ['Personajes', 'Los que quieras'],
+      ['Personajes', 'Hasta 99'],
       ['Dispositivos a la vez', 'Todos'],
       ['Anuncios', 'Ninguno'],
     ])

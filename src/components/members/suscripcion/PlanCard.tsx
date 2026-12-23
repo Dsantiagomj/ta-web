@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { PREMIUM_HREF, type MemberPlan } from '@/components/members/premium/PremiumLock'
+import { PREMIUM_PROFILE_LIMIT } from '@/lib/members/client/character'
 
 import './suscripcion.css'
 
@@ -24,7 +25,7 @@ const s = {
   },
   values: {
     one: '1',
-    anyCharacters: 'Los que quieras',
+    upToCharacters: `Hasta ${PREMIUM_PROFILE_LIMIT}`,
     allDevices: 'Todos',
     yes: 'Sí',
     none: 'Ninguno',
@@ -48,7 +49,7 @@ export function PlanCard({ plan, devices }: { plan: MemberPlan; devices: number 
   const facts: [string, string][] =
     plan === 'premium'
       ? [
-          [s.facts.characters, s.values.anyCharacters],
+          [s.facts.characters, s.values.upToCharacters],
           [s.facts.devices, s.values.allDevices],
           [s.facts.ads, s.values.none],
         ]

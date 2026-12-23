@@ -7,6 +7,9 @@ export function hasCharacter(profiles: readonly { breedId: number | null }[]): b
   return profiles.some((profile) => profile.breedId !== null)
 }
 
+/** Cuántos personajes puede tener una cuenta Premium (SA-10). El servidor lo aplica al crear. */
+export const PREMIUM_PROFILE_LIMIT = 99
+
 /** Con qué se dio de alta una cuenta que llega de Google o Discord (ANA-1). */
 export type SignupMethod = 'google' | 'discord'
 

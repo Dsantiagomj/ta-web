@@ -1,9 +1,15 @@
 // Textos del personaje: /cuenta/personaje y la primera vez (/cuenta/bienvenida).
+import { PREMIUM_PROFILE_LIMIT } from '@/lib/members/client/character'
+
+const premiumFull = `Llegaste al máximo de ${PREMIUM_PROFILE_LIMIT} personajes.`
+
 export const personajeStrings = {
   title: 'Tus personajes',
   leadFree: 'Tu progreso se guarda con tu personaje.',
   leadMany: 'Cada personaje guarda su progreso por separado.',
   slotLock: 'Tener más de un personaje es de Premium. Cada uno lleva su propio progreso.',
+  /** Con Premium y el tope lleno, en el sitio de «Crear otro personaje» (SA-10). */
+  premiumFull,
   add: 'Crear otro personaje',
   addedNotice: 'Personaje creado.',
   lapsedTitle: 'Tu Premium terminó',
@@ -44,6 +50,7 @@ export const personajeStrings = {
     unauthorized: 'Tu sesión terminó. Entra otra vez para guardar.',
     rate_limited: 'Demasiados intentos seguidos. Espera un minuto y vuelve a probar.',
     profile_limit: 'Ya tienes un personaje.',
+    premium_profile_limit: premiumFull,
     profile_read_only:
       'Sin Premium puedes ver este personaje, pero no editarlo ni guardar su progreso.',
     generic: 'No pudimos guardar tu personaje. Inténtalo otra vez.',
