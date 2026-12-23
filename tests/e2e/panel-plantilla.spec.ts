@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 import { logInPanel, releaseLocks } from './panel-helpers.ts'
-import { E2E_PANEL_USER_5 } from './seed/guides.ts'
+import { E2E_PANEL_USER_7 } from './seed/guides.ts'
 
 // Una guía de misión nueva trae 15 pasos con un texto y dos capturas, para pegar lo que Torre
 // prepara antes. El borrador los guarda; al publicar, los huecos vacíos se quitan y el panel
@@ -10,7 +10,7 @@ import { E2E_PANEL_USER_5 } from './seed/guides.ts'
 let userId: number
 
 test.beforeEach(async ({ page }) => {
-  userId = await logInPanel(page, E2E_PANEL_USER_5)
+  userId = await logInPanel(page, E2E_PANEL_USER_7)
 })
 
 test.afterEach(async ({ page }) => {

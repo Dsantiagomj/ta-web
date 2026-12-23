@@ -42,6 +42,33 @@ describe('proyectos de Playwright', () => {
   })
 })
 
+// Cada inicio de sesión reescribe las sesiones de su cuenta: dos a la vez con la misma se las
+// borran entre sí, y una de las pruebas se queda sin sesión a medias. Los archivos del proyecto
+// `panel` van de uno en uno y pueden repetir cuenta; cualquier otro corre a la vez que el resto.
+describe('las cuentas del panel en las pruebas', () => {
+  const ACCOUNT = /\bE2E_(?:PANEL_USER(?:_\d+)?|EDITOR_USER)\b/g
+  const specs = readdirSync(e2e)
+    .filter((file) => file.endsWith('.spec.ts'))
+    .map((file) => {
+      const source = readFileSync(join(e2e, file), 'utf8')
+      const accounts = new Set(source.match(ACCOUNT))
+      // Sin cuenta, logInPanel entra con la segunda (panel-helpers.ts).
+      if (/logInPanel\(\w+\)/.test(source)) accounts.add('E2E_PANEL_USER_2')
+      return { file, accounts, oneByOne: projectsOf(file).some(({ workers }) => workers === 1) }
+    })
+    .filter(({ accounts }) => accounts.size > 0)
+
+  it.each(specs.filter(({ oneByOne }) => !oneByOne))(
+    'nadie más entra con la cuenta de $file',
+    ({ file, accounts }) => {
+      const shared = specs.filter(
+        (other) => other.file !== file && [...other.accounts].some((name) => accounts.has(name)),
+      )
+      expect(shared.map((other) => other.file)).toEqual([])
+    },
+  )
+})
+
 // El smoke (`pnpm test:smoke`) corre las pruebas @smoke de todos los proyectos contra la URL
 // desplegada y no arranca ningún servidor local. Un proyecto que fijara su propio localhost
 // fallaría con ECONNREFUSED en cada despliegue (le pasó a smoke-cache-cuentas.spec.ts en v1.14.0).

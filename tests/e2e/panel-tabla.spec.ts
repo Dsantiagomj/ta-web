@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 import { logInPanel, releaseLocks } from './panel-helpers.ts'
-import { E2E_PANEL_USER_5 } from './seed/guides.ts'
+import { E2E_PANEL_USER_7 } from './seed/guides.ts'
 
 // El bloque Tabla en el panel (backlog D-02): Torre pega lo copiado de una hoja de cálculo,
 // «Rellenar la tabla» crea las columnas y las filas en el formulario, sin guardar, y al
@@ -10,7 +10,7 @@ import { E2E_PANEL_USER_5 } from './seed/guides.ts'
 let userId: number
 
 test.beforeEach(async ({ page }) => {
-  userId = await logInPanel(page, E2E_PANEL_USER_5)
+  userId = await logInPanel(page, E2E_PANEL_USER_7)
 })
 
 test.afterEach(async ({ page }) => {
