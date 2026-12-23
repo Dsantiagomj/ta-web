@@ -2,11 +2,11 @@
 
 **Status: published on 2026-12-12. Advertising cookies added and published on 2026-12-14, when ads went live.** The published page before this change (last updated 18 Nov 2026) listed no member cookies. This version adds the member session cookies, the browser storage used by progress sync and sign-in, Turnstile, and Google and Discord sign-in. Checked against the code on 2026-12-12 (`src/lib/members/auth.ts`, `src/lib/progress-sync/`, `src/components/members/entrar/pending-email.ts`, `src/lib/site-copy/notice-key.ts`). Not legal advice.
 
-**Approved by the owner on 2026-12-22, not published yet: the rows `ta-member`, `ta-premium` and `ta-device`.** The page text below already has them. Publish before or together with the release that adds the `ta-member` cookie, and set «Última actualización» to that day.
+**Approved by the owner on 2026-12-22, published on 2026-12-23:** the rows `ta-member`, `ta-premium` and `ta-device`.
 
-**Approved by the owner on 2026-12-23 (proposed on 2026-12-22), not published yet:** the `better-auth.state` cookie and the browser storage the table did not list, checked key by key against the code. The planner's row says it is deleted on sign-out: publish it only with the release that saves the planner in the account. Whether `ta-device` needs consent is an open legal question for the gestor; this text takes no side.
+**Approved by the owner on 2026-12-23 (proposed on 2026-12-22), published that day:** the `better-auth.state` cookie and the browser storage the table did not list, checked key by key against the code. The planner's row says it is deleted on sign-out, because the same release saves the planner in the account. Whether `ta-device` needs consent is an open legal question for the gestor; this text takes no side.
 
-**How it goes live:** the migration `20261223_120000_legal_texts` publishes all of the above with the next release and dates the page that day. If someone edited the page before, it changes nothing and logs `Textos legales: …`; then publish by hand in the panel.
+**How it went live:** on 2026-12-23, with v1.26.0. The migration `20261223_120000_legal_texts` published everything above and dated the page that day. It does not run again: publish later changes in the panel, or with a new migration.
 
 Target: the Payload page with slug `politica-de-cookies`. The controller's name stays as a placeholder here because the repository is public; the published page carries it. Everything below the horizontal rule is the page copy, in Spanish.
 
@@ -16,7 +16,7 @@ The site's own items need no consent: each is strictly necessary for a service t
 
 # Política de cookies
 
-**Última actualización: 14 de diciembre de 2026**
+**Última actualización: 23 de diciembre de 2026**
 
 En torrentearcano.com usamos cookies y almacenamiento del navegador para que el sitio funcione, para mantener la sesión de quien tiene cuenta y para recordar tus preferencias. El sitio se mantiene con publicidad: las redes de anuncios usan sus propias cookies, que en el Espacio Económico Europeo, el Reino Unido y Suiza solo se usan si lo aceptas en el mensaje de consentimiento de Google.
 

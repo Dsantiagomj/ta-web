@@ -1,6 +1,6 @@
 # Terms of use (accounts): draft for Torre and Daniel
 
-**Status: published on 2026-12-12. The quest-comments clauses (section 5, task CMT-5) are not published yet: publish them together with the privacy policy when comments go live.** Checked against the code on 2026-12-12. Not legal advice. A quick check by the gestor is recommended (T0.2), and a lawyer's review if the business grows.
+**Status: published on 2026-12-12. The quest-comments clauses (section 5, task CMT-5) were published on 2026-12-13.** Checked against the code on 2026-12-12. Not legal advice. A quick check by the gestor is recommended (T0.2), and a lawyer's review if the business grows.
 
 Task LEGAL-2 of `cuentas-premium`. Target: the Payload page with slug `terminos`, which the sign-up acceptance line (LEGAL-3) links to. It points to the privacy policy page, slug `politica-de-privacidad` (LEGAL-1). Everything below the horizontal rule is the page copy, in Spanish. Publish it together with the privacy policy and the cookie policy (`politica-de-cookies-borrador.md`) before accounts open to testers (beta gate). Once a published page has the slug `terminos`, the sign-in and sign-up screens link «los términos» to it on their own (`signUpLegalLinks` in `src/components/site/nav.ts`); until then that text has no link. The footer lists only the legal notice, cookies and privacy; adding the terms there is a small code change.
 
