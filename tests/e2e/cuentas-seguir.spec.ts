@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { Client } from 'pg'
 
 import { E2E_DATABASE_URL } from '../../src/lib/db/dev-database.ts'
@@ -30,6 +30,15 @@ async function grantPremium(email: string): Promise<void> {
 
 const checklistPath = `/${seedChecklists.nebuloso.slug}`
 
+/**
+ * Espera a que la página sepa de qué cuenta es el progreso: lo que se marca antes es del navegador,
+ * y al entrar en otra página se ofrece importarlo con un diálogo que tapa el menú.
+ */
+const accountReady = (page: Page) =>
+  page.waitForFunction(
+    () => JSON.parse(localStorage.getItem('ta-web:progress-sync') ?? '{}').profile,
+  )
+
 test('Premium: la checklist que tocó, en su paso; luego la guía que leía', async ({
   playwright,
   browser,
@@ -41,7 +50,14 @@ test('Premium: la checklist que tocó, en su paso; luego la guía que leía', as
   const box = page.getByRole('checkbox', { name: 'Paso 2 hecho' })
   await expect(box).toBeEnabled()
   const total = await page.locator('.ck-row[data-n]').count()
-  await box.check()
+  await accountReady(page)
+  // La isla que lo apunta baja aparte, después de la cuenta: se marca hasta que quede apuntado.
+  await expect(async () => {
+    await box.uncheck()
+    await box.check()
+    const resume = await page.evaluate(() => localStorage.getItem('ta-web:resume'))
+    expect(resume).toContain('"kind":"checklist"')
+  }).toPass()
 
   await page.goto('/')
   const avatar = page.getByRole('button', { name: /^Tu cuenta:/ })
@@ -59,17 +75,17 @@ test('Premium: la checklist que tocó, en su paso; luego la guía que leía', as
   const steps = page.locator('li.qstep')
   const count = await steps.count()
   expect(count).toBeGreaterThan(1)
-  await steps.nth(1).evaluate((step) => {
-    window.scrollTo(0, step.getBoundingClientRect().top + window.scrollY - 10)
-  })
-  // Se apunta un rato después de dejar de moverse (el desplazamiento es suave).
-  await expect
-    .poll(() =>
-      page.evaluate(() =>
-        JSON.stringify(JSON.parse(localStorage.getItem('ta-web:resume') ?? '{}')),
-      ),
-    )
-    .toContain('"kind":"guide"')
+  // Se apunta un rato después de dejar de moverse (el desplazamiento es suave), y solo si la isla ya
+  // escuchaba: se repite el aviso de movimiento, porque volver al mismo sitio no lanza otro.
+  await expect(async () => {
+    await steps.nth(1).evaluate((step) => {
+      window.scrollTo(0, step.getBoundingClientRect().top + window.scrollY - 10)
+      window.dispatchEvent(new Event('scroll'))
+    })
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem('ta-web:resume')), { timeout: 2_500 })
+      .toContain('"kind":"guide"')
+  }).toPass()
   await avatar.click()
   await expect(card).toContainText(seedGuide.title)
   await expect(card).toContainText(new RegExp(`Paso \\d+ de ${count}`))
@@ -82,6 +98,7 @@ test('gratis: el menú no lleva «Seguir donde ibas»', async ({ playwright, bro
   await page.goto(`${checklistPath}#paso-2`)
   const box = page.getByRole('checkbox', { name: 'Paso 2 hecho' })
   await expect(box).toBeEnabled()
+  await accountReady(page)
   await box.check()
   await page.getByRole('button', { name: /^Tu cuenta:/ }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
