@@ -202,6 +202,18 @@ describe('la página del tablero', () => {
     expect(document.activeElement).toBe(select('Qué buscan'))
   })
 
+  it('al pasar a «Los míos» antes de que llegue lo filtrado, no se abre ninguno', async () => {
+    await mount()
+    await says('Caduca en 3 días', '.tb-swap')
+    answers.set('GET /api/tablero?', () => new Promise(() => {}) as never)
+    answers.set('GET /api/tablero/mios', json({ posts: [boardPost({ inside: true })] }))
+    await type(select('Qué buscan'), 'dungeon')
+    await until(() => expect(query()).toMatchObject({ kind: 'dungeon' }))
+    await press(button('Los míos'))
+    await says('Kiwi', '.tb-panes__l')
+    expect(address()).toBe('/tablero?ver=mios')
+  })
+
   it('al filtrar mientras se escribe un anuncio, el formulario sigue ahí', async () => {
     await mount({ premium: true, href: '/tablero?publicar=1' })
     await says('Kiwi')

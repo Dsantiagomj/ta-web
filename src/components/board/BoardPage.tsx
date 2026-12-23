@@ -159,7 +159,10 @@ export function BoardPage({
     else go({ form: false, post: '' })
   }
   const show = (tab: boolean) => {
-    if (tab !== mine) go({ mine: tab, para: '', form: false, post: '' }, { quiet: true })
+    if (tab === mine) return
+    // Lo filtrado que aún no llegó ya no decide qué se abre al lado: la lista es otra.
+    awaiting.current = null
+    go({ mine: tab, para: '', form: false, post: '' }, { quiet: true })
   }
   const changed = () => setVersion((before) => before + 1)
   /** Lo que cambia un filtro: la próxima lista decide qué queda al lado. */
