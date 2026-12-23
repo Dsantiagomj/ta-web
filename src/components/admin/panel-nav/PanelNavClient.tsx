@@ -14,6 +14,8 @@ import {
 } from '@/lib/admin/panel-nav'
 
 import { navStrings } from '@/lib/admin/nav-strings'
+import { PANEL_FOLDS_KEY } from '@/lib/browser-storage/keys'
+import { localStore, readText, writeText } from '@/lib/browser-storage/storage'
 
 import { NavIcon } from './icons'
 
@@ -21,16 +23,8 @@ import { NavIcon } from './icons'
 // abren y cierran con una animación de altura (CSS en _panel-nav.scss, que respeta
 // «reducir movimiento») y recuerdan cómo los dejó cada cuenta en este navegador.
 
-const STORAGE_KEY = 'ta-panel-nav-folds'
-
 /** Lo guardado tal cual (un texto, para que React compare por valor); `{}` si no se puede leer. */
-function readStored(): string {
-  try {
-    return window.localStorage.getItem(STORAGE_KEY) ?? '{}'
-  } catch {
-    return '{}'
-  }
-}
+const readStored = (): string => readText(localStore(), PANEL_FOLDS_KEY) ?? '{}'
 
 const subscribeStored = (notify: () => void) => {
   window.addEventListener('storage', notify)
@@ -47,15 +41,10 @@ function parseFolds(raw: string): Record<string, boolean> {
   }
 }
 
+/** Sin almacenamiento el menú funciona igual: solo olvida los pliegues al recargar. */
 function rememberFold(id: string, open: boolean) {
-  try {
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ ...parseFolds(readStored()), [id]: open }),
-    )
-  } catch {
-    // Sin almacenamiento el menú funciona igual: solo olvida los pliegues al recargar.
-  }
+  const folds = { ...parseFolds(readStored()), [id]: open }
+  writeText(localStore(), PANEL_FOLDS_KEY, JSON.stringify(folds))
 }
 
 export function PanelNavClient({

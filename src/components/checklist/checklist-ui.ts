@@ -2,6 +2,7 @@
 // import(): la ruta /<slug> lleva sus islas a las guías de misión, de logro y de Dofus, que van
 // justas de presupuesto (como souls-ui.ts).
 
+import { localStore } from '@/lib/browser-storage/storage'
 import type { ChecklistIslandData } from '@/lib/checklists/page'
 import { CHARACTER_KEY, readCharacters } from '@/lib/checklists/progress/character'
 import { checklistTotalsUrl, stepOrder } from '@/lib/checklists/step-url'
@@ -350,12 +351,9 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
   // descarga nada de esto.
   let groupLoading = false
   const hasAccount = () => {
-    try {
-      return readCharacters(window.localStorage) !== null
-    } catch {
-      // Sin localStorage no hay cuenta que apunte personajes.
-      return false
-    }
+    const storage = localStore()
+    // Sin localStorage no hay cuenta que apunte personajes.
+    return storage !== null && readCharacters(storage) !== null
   }
   const syncGroup = () => {
     if (stopped) return

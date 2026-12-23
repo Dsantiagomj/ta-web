@@ -1,12 +1,9 @@
 // Lo que comparten el progreso de una checklist de pasos (progress-ui.ts) y el de una de almas
 // (souls-ui.ts): localStorage en try/catch, el aviso de abajo, la copia de seguridad y los
 // diálogos. Se carga con ellos, con import(), nunca con la isla.
-import {
-  backupFile,
-  parseBackup,
-  type Progress,
-  type ProgressStorage,
-} from '@/lib/checklists/progress/store'
+import { BACKUP_AT_KEY } from '@/lib/browser-storage/keys'
+import { pageStorage, safeStorage, writeText } from '@/lib/browser-storage/storage'
+import { backupFile, parseBackup, type Progress } from '@/lib/checklists/progress/store'
 import { progressState } from '@/lib/checklists/progress/state'
 
 import { calendarDaysBetween, progressStrings as s } from './progress-strings'
@@ -20,31 +17,7 @@ export function paintProgressState(pct: number) {
   document.querySelector<HTMLElement>('main.ck')?.setAttribute('data-ck-state', progressState(pct))
 }
 
-/** Cuándo se descargó la última copia de seguridad. */
-const BACKUP_AT_KEY = 'ta-web:backup-at'
-
-/** localStorage en try/catch: sin él (modo privado, bloqueado) la página sigue sin guardar. */
-export const safeStorage: ProgressStorage = {
-  getItem(key) {
-    try {
-      return window.localStorage.getItem(key)
-    } catch {
-      return null
-    }
-  },
-  setItem(key, value) {
-    window.localStorage.setItem(key, value)
-  },
-}
-
-/**
- * Donde se lee y se guarda el progreso. Leer lanza si el navegador no deja: «no se pudo leer» no
- * puede parecer «no hay nada», o la siguiente marca borraría lo guardado (`writeProgress`).
- */
-export const progressStorage: ProgressStorage = {
-  getItem: (key) => window.localStorage.getItem(key),
-  setItem: (key, value) => window.localStorage.setItem(key, value),
-}
+export { pageStorage as progressStorage, safeStorage }
 
 /** Un diálogo del progreso por su nombre («backup», «reset»). */
 export const progressDialog = (name: string) =>
@@ -127,11 +100,8 @@ export function createBackup(options: {
     link.download = `progreso-checklists-${at.toISOString().slice(0, 10)}.json`
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 1000)
-    try {
-      safeStorage.setItem(BACKUP_AT_KEY, String(at.getTime()))
-    } catch {
-      // Sin guardar la fecha: la próxima vez dirá que no hay copia
-    }
+    // Sin guardar la fecha, la próxima vez dirá que no hay copia.
+    writeText(safeStorage, BACKUP_AT_KEY, String(at.getTime()))
     state()
     options.toast(s.downloaded)
   }

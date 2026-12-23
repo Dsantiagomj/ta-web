@@ -11,6 +11,7 @@
 // ocultan y se escriben textos y atributos. Lo elegido también se guarda en `.sl-win`, en
 // atributos que React no pinta, así que al volver a arrancar (la vista previa del panel refresca
 // la página) se lee de ahí y todo sigue igual.
+import { localStore, storedKeys } from '@/lib/browser-storage/storage'
 import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
 import { legacyHeld, pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
 import {
@@ -728,12 +729,8 @@ export function startSouls(data: SoulsIslandData): () => void {
 
   /** «cosecha:done» de silvestre-checklist, una vez: solo si está y no se ha traído. */
   function migrateLegacy() {
-    let keys: string[] = []
-    try {
-      keys = Object.keys(window.localStorage)
-    } catch {
-      return
-    }
+    // Sin localStorage no hay claves antiguas que migrar.
+    const keys = storedKeys(localStore())
     const own = data.legacy?.prefix?.replace(/:$/, '') ?? null
     if (
       !pendingLegacy(keys, own, progress.migrated) ||

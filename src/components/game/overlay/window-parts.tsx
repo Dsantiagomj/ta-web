@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 
+import { OVERLAY_SIZE_KEY } from '@/lib/browser-storage/keys'
+import { localStore, readText, writeText } from '@/lib/browser-storage/storage'
+
 import type { OverlayShot, OverlayStep } from './read-guide'
 import { openShotWindow } from './shot-window'
 import { overlayStrings as s } from './strings'
@@ -9,7 +12,6 @@ import { overlayStrings as s } from './strings'
 // Lo que comparten las dos ventanas de «Encima del juego» (DESIGN.md, Game overlay): la de la
 // guía (OverlayWindow) y la de la checklist (ChecklistWindow).
 
-const SIZE_KEY = 'ta-encima:tamano'
 const SIZES = 3
 const TOAST_MS = 1600
 
@@ -111,12 +113,8 @@ export function useArrowKeys(win: Window, onArrow: (delta: 1 | -1) => void) {
  */
 export function useWindowTools(win: Window, title: string) {
   const [size, setSize] = useState(() => {
-    let n = 0
-    try {
-      n = Number(win.localStorage.getItem(SIZE_KEY))
-    } catch {
-      // Sin almacenamiento: el tamaño de siempre.
-    }
+    // Sin almacenamiento: el tamaño de siempre.
+    const n = Number(readText(localStore(win), OVERLAY_SIZE_KEY))
     return Number.isInteger(n) && n >= 1 && n <= SIZES ? n : 2
   })
   const [big, setBig] = useState<string | null>(null)
@@ -209,11 +207,8 @@ export function useWindowTools(win: Window, title: string) {
   const changeSize = () => {
     const next = (size % SIZES) + 1
     setSize(next)
-    try {
-      win.localStorage.setItem(SIZE_KEY, String(next))
-    } catch {
-      // Sin almacenamiento: el tamaño dura lo que la ventana.
-    }
+    // Sin almacenamiento: el tamaño dura lo que la ventana.
+    writeText(localStore(win), OVERLAY_SIZE_KEY, String(next))
   }
 
   return { size, changeSize, big, showBig, closeBig, toast, say: setToast, onClick }

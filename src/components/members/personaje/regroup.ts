@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 
 import { smoothUpdate } from '@/components/ui/view-transition'
+import { localStore } from '@/lib/browser-storage/storage'
 import {
   activeCharacter,
   CHARACTER_KEY,
@@ -28,12 +29,9 @@ export function regroup(update: () => void, then?: () => void) {
 
 /** El personaje activo de este navegador, que apunta el menú de la cuenta. */
 function stored(): Character | undefined {
-  try {
-    return activeCharacter(readCharacters(window.localStorage))
-  } catch {
-    // Con el almacenamiento bloqueado no hay activo: manda el principal.
-    return undefined
-  }
+  const storage = localStore()
+  // Con el almacenamiento bloqueado no hay activo: manda el principal.
+  return storage ? activeCharacter(readCharacters(storage)) : undefined
 }
 
 function subscribe(change: () => void) {

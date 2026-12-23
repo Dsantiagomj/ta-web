@@ -3,17 +3,9 @@
 import { useEffect } from 'react'
 
 import { startTilt } from '@/components/ui/tilt'
+import { localStore } from '@/lib/browser-storage/storage'
 
 import { hasProgress } from './posters-ui'
-
-/** localStorage, o null si el navegador no deja tocarlo (modo privado estricto). */
-function browserStorage(): Storage | null {
-  try {
-    return window.localStorage
-  } catch {
-    return null
-  }
-}
 
 /**
  * La isla del índice /checklists: la inclinación hacia el ratón (ui/tilt.ts) y, cuando el
@@ -26,7 +18,7 @@ export function ChecklistPostersIsland() {
   // El DOM que pinta el servidor, los eventos del puntero y de la ventana, y localStorage.
   useEffect(() => {
     const stopTilt = startTilt(document, window.matchMedia('(prefers-reduced-motion: reduce)'))
-    const storage = browserStorage()
+    const storage = localStore()
     let stopProgress: (() => void) | undefined
     let starting = false
     let cancelled = false
