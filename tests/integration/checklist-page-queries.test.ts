@@ -1,5 +1,5 @@
 import type { Payload } from 'payload'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { checklistView } from '@/lib/checklists/page'
 import { readChecklist, readChecklistDetails } from '@/lib/checklists/queries'
@@ -396,6 +396,16 @@ describe('readChecklist', () => {
       name: 'Dofus de prueba',
       legacyId: 'prueba',
     })
+  })
+
+  it('si la base falla al leer la misión de las almas, falla: una lista vacía se quedaría en caché', async () => {
+    const slug = `${PREFIX}-almas-${SOULS.quest}`
+    const broken = vi.spyOn(payload, 'findByID').mockRejectedValueOnce(new Error('sin base'))
+    await expect(readChecklist(payload, slug)).rejects.toThrow('sin base')
+    broken.mockRestore()
+    expect(Object.keys((await readChecklist(payload, slug))!.souls!.monsters)).toEqual([
+      String(MONSTERS.boss),
+    ])
   })
 
   it('un borrador que nunca se publicó no existe para un visitante', async () => {
