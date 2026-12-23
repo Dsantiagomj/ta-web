@@ -35,10 +35,19 @@ export function hintFromAuth(setCookies: string[]): string | null {
   return closed ? HINT_OFF : line('1', MAX_AGE_SECONDS, !!secure)
 }
 
-/** El indicio que toca a una respuesta de /api/me; `null`, ninguno. */
-export function hintFromMe(cookieHeader: string | null, signedIn: boolean): string | null {
+/**
+ * El indicio que toca a una respuesta de /api/me; `null`, ninguno. En la beta, «sin sesión» con la
+ * cookie de sesión puesta no es seguro: también lo dice la lista del panel cuando no se pudo leer
+ * (beta-testers.ts). No se toca, y la página siguiente vuelve a preguntar.
+ */
+export function hintFromMe(
+  cookieHeader: string | null,
+  signedIn: boolean,
+  beta = false,
+): string | null {
   const has = (name: string) => new RegExp(`(?:^|; ?)${name}=`).test(cookieHeader ?? '')
   if (signedIn) return line('1', MAX_AGE_SECONDS, has('__Secure-ta-session'))
+  if (beta && (has('ta-session') || has('__Secure-ta-session'))) return null
   // Transición: `ta-last-method` haría preguntar en cada página a quien ya salió.
   if (has('ta-last-method')) return line('0', ASKED_MAX_AGE_SECONDS)
   return has(SESSION_HINT_COOKIE) ? HINT_OFF : null

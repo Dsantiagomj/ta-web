@@ -48,6 +48,17 @@ describe('/api/me', () => {
     expect(getAccount).not.toHaveBeenCalled()
   })
 
+  it('en la beta, un «sin sesión» no quita el indicio a quien trae su cookie de sesión', async () => {
+    vi.stubEnv('MEMBERS_BETA', '1')
+    getAccount.mockResolvedValue({ signedIn: false })
+    const kept = await call('ta-session=x; ta-member=1')
+    expect(kept.headers.getSetCookie()).toEqual([])
+    vi.unstubAllEnvs()
+    process.env.MEMBERS_ENABLED = '1'
+    const cleared = await call('ta-session=x; ta-member=1')
+    expect(cleared.headers.getSetCookie()).toHaveLength(1)
+  })
+
   it('sin sesión responde { signedIn: false } sin caché', async () => {
     getAccount.mockResolvedValue({ signedIn: false })
 
