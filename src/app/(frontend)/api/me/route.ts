@@ -6,7 +6,7 @@
 import { captureException } from '@sentry/nextjs'
 
 import { getAccount } from '@/lib/members/account'
-import { membersEnabled } from '@/lib/members/flags'
+import { membersEnabled, membersMode } from '@/lib/members/flags'
 import { hintFromMe } from '@/lib/members/session-hint'
 
 export const dynamic = 'force-dynamic'
@@ -20,7 +20,11 @@ export async function GET(request: Request): Promise<Response> {
   try {
     const account = await getAccount(request.headers)
     const response = Response.json(account, { headers: { 'Cache-Control': NO_STORE } })
-    const hint = hintFromMe(request.headers.get('cookie'), account.signedIn)
+    const hint = hintFromMe(
+      request.headers.get('cookie'),
+      account.signedIn,
+      membersMode(process.env) === 'beta',
+    )
     if (hint) response.headers.append('Set-Cookie', hint)
     return response
   } catch (error) {

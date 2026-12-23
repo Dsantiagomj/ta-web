@@ -61,12 +61,40 @@ describe('getMe', () => {
     ['un 500', async () => json({}, 500)],
     ['sin red', () => Promise.reject(new TypeError('Failed to fetch'))],
     ['algo que no es JSON', async () => new Response('<html>')],
-  ])('con %s da null y no lo repite', async (_, answer) => {
+  ])(
+    'con %s da null a todos los que esperan, y quien pregunte luego lo intenta otra vez',
+    async (_, answer) => {
+      document.cookie = 'ta-member=1; Path=/'
+      fetch.mockImplementationOnce(answer)
+      expect(await Promise.all([getMe(), getMe()])).toEqual([null, null])
+      expect(fetch).toHaveBeenCalledTimes(1)
+      expect(await getMe()).toMatchObject({ signedIn: true })
+      expect(await getMe()).toMatchObject({ signedIn: true })
+      expect(fetch).toHaveBeenCalledTimes(2)
+    },
+  )
+
+  it('si falló la petición de los anuncios, tampoco se queda guardada', async () => {
     document.cookie = 'ta-member=1; Path=/'
-    fetch.mockImplementation(answer)
+    ;(window as unknown as Record<string, unknown>)[SHARED_ME_KEY] = Promise.resolve(null)
     expect(await getMe()).toBeNull()
-    expect(await getMe()).toBeNull()
+    expect(await getMe()).toMatchObject({ signedIn: true })
     expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('un fallo que llega tarde no borra la respuesta nueva', async () => {
+    document.cookie = 'ta-member=1; Path=/'
+    let fail = () => {}
+    fetch.mockImplementationOnce(
+      () => new Promise((_, reject) => (fail = () => reject(new Error('sin red')))),
+    )
+    const late = getMe()
+    accountChanged()
+    expect(await getMe()).toMatchObject({ signedIn: true })
+    fail()
+    expect(await late).toBeNull()
+    await getMe()
+    expect(fetch).toHaveBeenCalledTimes(2)
   })
 })
 

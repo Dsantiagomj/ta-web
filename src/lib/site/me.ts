@@ -57,16 +57,21 @@ const shared = () => window as unknown as Shared
 /**
  * Quién mira. `null` si no se sabe: /api/me falló, o nada indica que aquí haya habido una sesión
  * (session-hint.ts) y entonces ni se pregunta. /cuenta pregunta siempre: el servidor ya comprobó
- * la sesión para pintarla, y la respuesta repone el indicio si se perdió. Un fallo también se
- * guarda: una página nunca pregunta dos veces, salvo tras `accountChanged`.
+ * la sesión para pintarla, y la respuesta repone el indicio si se perdió. Con una respuesta, una
+ * página nunca pregunta dos veces, salvo tras `accountChanged`. Un fallo no se guarda: vale para
+ * quien ya esperaba, y quien pregunte después (otra guía, con `next/link`) lo intenta de nuevo.
  */
 export function getMe(): Promise<Me | null> {
-  return (shared()[SHARED_ME_KEY] ??=
+  const asked = (shared()[SHARED_ME_KEY] ??=
     MAY_HAVE_SESSION.test(document.cookie) || location.pathname.startsWith('/cuenta')
       ? fetch('/api/me', { cache: 'no-store', credentials: 'same-origin' })
           .then((response) => (response.ok ? response.json() : null))
           .catch(() => null)
       : Promise.resolve(null))
+  void asked.then((me) => {
+    if (!me && shared()[SHARED_ME_KEY] === asked) delete shared()[SHARED_ME_KEY]
+  })
+  return asked
 }
 
 const CHANGED = 'ta:cuenta'

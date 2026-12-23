@@ -83,6 +83,15 @@ describe('hintFromMe: lo que hace una respuesta de /api/me', () => {
     expect(hintFromMe('ta-member=1; ta-last-method=google', false)).toBe(ASKED)
   })
 
+  it('en la beta, un «sin sesión» con la cookie de sesión puesta no toca el indicio: puede ser la lista, que falló', () => {
+    for (const session of ['ta-session=x', '__Secure-ta-session=x']) {
+      expect(hintFromMe(`${session}; ta-member=1; ta-last-method=email`, false, true)).toBeNull()
+    }
+    expect(hintFromMe('ta-member=1', false, true)).toBe(OFF)
+    expect(hintFromMe('ta-session-data=x; ta-last-method=email', false, true)).toBe(ASKED)
+    expect(hintFromMe('ta-session=x', true, true)).toBe(ON)
+  })
+
   it('un visitante sin nada no recibe ninguna cookie', () => {
     expect(hintFromMe(null, false)).toBeNull()
     expect(hintFromMe('ta-mode=dark', false)).toBeNull()
