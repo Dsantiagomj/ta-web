@@ -139,11 +139,15 @@ describe('/api/me', () => {
     const plain = await askMe(`${session}; ta-member=1`)
     expect(plain.body).toEqual({ signedIn: false })
     expect(plain.hint).toEqual([OFF])
-    // Con ta-last-method, además, deja apuntado que ya se preguntó.
+    // Con ta-last-method, lo mismo: preguntó por el indicio, y la página siguiente lo confirma.
     const asked = await askMe(`${session}; ta-member=1; ta-last-method=email`)
     expect(asked.body).toEqual({ signedIn: false })
-    // El 0 lo apunta el navegador (getMe), que ve si entretanto se abrió otra sesión.
     expect(asked.hint).toEqual([OFF])
+    // Ya sin él, la respuesta deja que el navegador (getMe) apunte el 0 y no pregunte más.
+    expect(await askMe(`${session}; ta-last-method=email`)).toEqual({
+      body: { signedIn: false, ended: true },
+      hint: [],
+    })
     expect(MAY_HAVE_SESSION.test('ta-last-method=email; ta-member=0')).toBe(false)
   })
 

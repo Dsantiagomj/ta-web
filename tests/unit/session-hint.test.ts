@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { LAST_METHOD_COOKIE, MEMBER_SESSION_COOKIE } from '@/lib/members/auth'
-import { hintFromAuth, hintFromMe } from '@/lib/members/session-hint'
+import { hintFromAuth, hintFromMe, sessionEnded } from '@/lib/members/session-hint'
 import { MAY_HAVE_SESSION, SESSION_HINT_COOKIE } from '@/lib/site/session-hint'
 import { PREMIUM_HINT_COOKIE } from '@/lib/theme/premium-themes'
 
@@ -97,5 +97,23 @@ describe('hintFromMe: lo que hace una respuesta de /api/me', () => {
   it('un visitante sin nada no recibe ninguna cookie', () => {
     expect(hintFromMe(null, false)).toBeNull()
     expect(hintFromMe('ta-mode=dark', false)).toBeNull()
+  })
+})
+
+describe('sessionEnded: cuándo el navegador puede apuntar que no hay sesión', () => {
+  it('solo si se preguntó por ta-last-method y sin ningún indicio', () => {
+    expect(sessionEnded('ta-mode=dark; ta-last-method=google')).toBe(true)
+    // La cookie de una sesión caducada no lo impide fuera de la beta.
+    expect(sessionEnded('ta-session=caducada; ta-last-method=google')).toBe(true)
+    expect(sessionEnded('ta-member=1; ta-last-method=google')).toBe(false)
+    expect(sessionEnded('ta-member=0; ta-last-method=google')).toBe(false)
+    expect(sessionEnded('ta-mode=dark')).toBe(false)
+    expect(sessionEnded(null)).toBe(false)
+  })
+
+  it('en la beta no, si trae la cookie de sesión: puede ser la lista, que falló', () => {
+    expect(sessionEnded('ta-last-method=email; ta-session=x', true)).toBe(false)
+    expect(sessionEnded('ta-last-method=email; __Secure-ta-session=x', true)).toBe(false)
+    expect(sessionEnded('ta-last-method=email', true)).toBe(true)
   })
 })

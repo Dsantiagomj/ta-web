@@ -23,7 +23,8 @@ export type MeProfile = {
 
 /** La respuesta de /api/me (`getAccount`, src/lib/members/account.ts). */
 export type Me =
-  | { signedIn: false }
+  /** `ended`: seguro que no hay sesión y se preguntó solo por `ta-last-method` (sessionEnded). */
+  | { signedIn: false; ended?: true }
   | {
       signedIn: true
       name: string
@@ -55,10 +56,9 @@ type Shared = Record<string, Promise<Me | null> | undefined>
 const shared = () => window as unknown as Shared
 
 // Transición (session-hint.ts): `ta-last-method` haría preguntar en cada página a quien ya salió,
-// así que se apunta un día que no había sesión. Solo si no hay indicio ni lo había al preguntar:
-// si alguien entró mientras llegaba la respuesta, manda el suyo.
+// así que se apunta un día que no había sesión. Solo si el servidor lo da por seguro (`ended`) y
+// sigue sin haber indicio: si alguien entró mientras llegaba la respuesta, manda el suyo.
 const HINT = /(?:^|; )ta-member=/
-const ONCE_SIGNED_IN = /^(?!(?:.*; )?ta-member=)(?:.*; )?ta-last-method=/
 let seen: Promise<Me | null> | undefined
 
 /**
@@ -69,7 +69,6 @@ let seen: Promise<Me | null> | undefined
  * quien ya esperaba, y quien pregunte después (otra guía, con `next/link`) lo intenta de nuevo.
  */
 export function getMe(): Promise<Me | null> {
-  const hinted = HINT.test(document.cookie)
   const asked = (shared()[SHARED_ME_KEY] ??=
     MAY_HAVE_SESSION.test(document.cookie) || location.pathname.startsWith('/cuenta')
       ? fetch('/api/me', { cache: 'no-store', credentials: 'same-origin' })
@@ -81,7 +80,7 @@ export function getMe(): Promise<Me | null> {
     void asked.then((me) => {
       if (!me) {
         if (shared()[SHARED_ME_KEY] === asked) delete shared()[SHARED_ME_KEY]
-      } else if (!me.signedIn && !hinted && ONCE_SIGNED_IN.test(document.cookie)) {
+      } else if (!me.signedIn && me.ended && !HINT.test(document.cookie)) {
         document.cookie = 'ta-member=0; Path=/; Max-Age=86400; SameSite=Lax'
       }
     })

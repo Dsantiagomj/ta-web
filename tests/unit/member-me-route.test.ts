@@ -59,6 +59,18 @@ describe('/api/me', () => {
     expect(cleared.headers.getSetCookie()).toHaveLength(1)
   })
 
+  it('a quien salió le dice que la sesión se cerró (`ended`), salvo que en la beta no sea seguro', async () => {
+    getAccount.mockResolvedValue({ signedIn: false })
+    const old = 'ta-session=x; ta-last-method=email'
+    expect(await (await call(old)).json()).toEqual({ signedIn: false, ended: true })
+    expect(await (await call(`${old}; ta-member=1`)).json()).toEqual({ signedIn: false })
+    vi.stubEnv('MEMBERS_BETA', '1')
+    const unsure = await call(old)
+    vi.unstubAllEnvs()
+    expect(await unsure.json()).toEqual({ signedIn: false })
+    expect(unsure.headers.getSetCookie()).toEqual([])
+  })
+
   it('sin sesión responde { signedIn: false } sin caché', async () => {
     getAccount.mockResolvedValue({ signedIn: false })
 
