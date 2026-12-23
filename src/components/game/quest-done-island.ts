@@ -28,11 +28,10 @@ import {
 } from '@/lib/checklists/progress/quest-mark'
 import {
   onProgressWrite,
+  openProgress,
   ownEntry,
   putEntry,
   PROGRESS_KEY,
-  readProgress,
-  writeProgress,
   type Progress,
 } from '@/lib/checklists/progress/store'
 
@@ -66,7 +65,8 @@ export function startQuestDone(): void {
     return
   }
   started = true
-  let progress: Progress = readProgress(storage)
+  const stored = openProgress(storage)
+  let progress: Progress = stored.initial
   let who = activeCharacter(readCharacters(storage))
   // El final de la guía llegó a la pantalla: lo avisa el IntersectionObserver de más abajo.
   let atEnd = false
@@ -103,7 +103,7 @@ export function startQuestDone(): void {
       paint()
       return true
     }
-    if (!writeProgress(storage, next)) {
+    if (!stored.write(next)) {
       say(s.unsaved)
       return false
     }
@@ -120,7 +120,7 @@ export function startQuestDone(): void {
     const { on, ids: change } = markChange(mark, has)
     const profile = readState(storage).profile
     // Otra pestaña pudo guardar sin que esta lo sepa: se parte de lo guardado, no de lo pintado.
-    progress = readProgress(storage)
+    progress = stored.changed() ?? progress
     const before = progress
     const at = Date.now()
     const marked = change.reduce((p, id) => markQuest(p, id, on, at), before)
@@ -128,7 +128,8 @@ export function startQuestDone(): void {
     say(on ? s.toastDone(name) : s.toastUndone(name), () => {
       if (readState(storage).profile !== profile) return
       // Conserva los demás cambios y no pisa una edición posterior de esta misión.
-      const current = readProgress(storage)
+      progress = stored.changed() ?? progress
+      const current = progress
       const now = Math.max(Date.now(), at + 1)
       let next = { ...current, quests: { ...current.quests }, steps: { ...current.steps } }
       for (const id of change) {
@@ -356,7 +357,7 @@ export function startQuestDone(): void {
   }).observe(document.body, { childList: true, subtree: true })
 
   const reread = () => {
-    progress = readProgress(storage)
+    progress = stored.changed() ?? progress
     who = activeCharacter(readCharacters(storage))
     paint()
   }
