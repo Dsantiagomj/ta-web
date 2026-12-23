@@ -1,6 +1,8 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+
+import { runModeScript } from '@/lib/theme/mode-shell'
 
 import { DoorIcon, SearchIcon } from './icons'
 import type { SearchEntry } from './nav'
@@ -91,6 +93,9 @@ export function HeaderIsland({ index }: { index: SearchEntry[] }) {
     () => search.run?.searchSite(index, search.entries, query),
     [search, index, query],
   )
+
+  // Sincroniza con <html>: en una página de error, el modo del visitante antes del primer pintado.
+  useLayoutEffect(runModeScript, [])
 
   // Escucha los clics, las teclas y el foco del documento (delegación).
   useEffect(() => {
