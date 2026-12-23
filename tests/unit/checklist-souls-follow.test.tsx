@@ -4,16 +4,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { SoulsList, SoulsStrip, SoulsTools } from '@/components/checklist/SoulsParts'
 import { startSouls } from '@/components/checklist/souls-ui'
+import { QUEUE_KEY, STATE_KEY } from '@/lib/browser-storage/keys'
 import { setSoul, setSoulCount } from '@/lib/checklists/progress/souls'
 import { PROGRESS_KEY, readProgress, type Progress } from '@/lib/checklists/progress/store'
 import { soulsView, type SoulsData } from '@/lib/checklists/souls'
-import { QUEUE_KEY, STATE_KEY } from '@/lib/progress-sync/queue'
 import { beforeSignOut } from '@/lib/progress-sync/signout'
 import { activeSync, resetProgressSync, startProgressSync } from '@/lib/progress-sync/start'
 import { switchCharacter } from '@/lib/progress-sync/switch'
 import type { Checklist } from '@/payload-types'
 
-// La checklist del Ocre abierta y todo lo que cambia el progreso por fuera: otra pestaña,
+// SA-44. La checklist del Ocre abierta y todo lo que cambia el progreso por fuera: otra pestaña,
 // entrar, cambiar de personaje, cerrar sesión, quedarse sin red. La siguiente marca parte siempre
 // de lo que hay guardado: ni devuelve lo que ya no es de este navegador ni borra lo que llegó.
 
