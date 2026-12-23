@@ -71,6 +71,10 @@ export function hasOfflineState(storage: Pick<StorageLike, 'getItem'> = browserS
   }
 }
 
+/** Si este navegador tiene la copia de alguna guía; con el almacenamiento bloqueado, no. */
+export const hasOfflineGuides = (): boolean =>
+  Object.keys(readDevice(browserStorage()).guides).length > 0
+
 export function writeDevice(storage: StorageLike, device: OfflineDevice): void {
   try {
     storage.setItem(OFFLINE_KEY, JSON.stringify(device))

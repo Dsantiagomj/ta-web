@@ -11,7 +11,9 @@ export const errorStrings = {
   home: 'Volver a la portada',
   // Sin red (`navigator.onLine === false`): el service worker sirve las guías guardadas.
   offlineTitle: 'Sin conexión',
-  offlineLead:
+  offlineLead: 'No hay conexión a internet. Cuando vuelva, inténtalo de nuevo.',
+  // Con alguna guía guardada en este navegador.
+  offlineSavedLead:
     'No hay conexión a internet. Cuando vuelva, inténtalo de nuevo; mientras, tus guías guardadas se pueden leer sin conexión.',
   saved: 'Ver mis guías guardadas',
   // global-error.tsx: falló el propio layout, así que no hay cabecera ni portada que ofrecer.
