@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { heroResults, siteEntries } from '@/components/site/search'
+import { SearchList } from '@/components/site/SearchList'
 import { SearchPage } from '@/components/site/SearchPage'
 import { searchPageQuery, searchPageView } from '@/components/site/search-page'
 import type { SearchIndex } from '@/lib/search/guide-index'
@@ -96,6 +97,26 @@ describe('SearchPage', () => {
       expect(page.querySelector('input[name="q"]')).not.toBeNull()
       expect(page.querySelector('section')).toBeNull()
       expect(page.querySelector('[role="status"]')?.textContent).not.toBe('')
+    }
+  })
+})
+
+describe('SearchList', () => {
+  // En /buscar y en la 404 la lista de la página convive con la del diálogo de la cabecera.
+  it('dos listas en la misma página no repiten ids, y cada grupo se llama como su título', () => {
+    const { groups } = heroResults(siteEntries(index), 'ocre')
+    const list = <SearchList index={[]} groups={groups} query="ocre" door={null} />
+    const page = render(
+      <>
+        {list}
+        {list}
+      </>,
+    )
+    const ids = [...page.querySelectorAll('[id]')].map((el) => el.id)
+    expect(ids).toHaveLength(groups.length * 2)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const section of page.querySelectorAll('section')) {
+      expect(section.getAttribute('aria-labelledby')).toBe(section.querySelector('h2')?.id)
     }
   })
 })

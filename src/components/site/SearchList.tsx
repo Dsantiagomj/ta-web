@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useId } from 'react'
 
 import type { SearchEntry } from './nav'
 import { highlight, type SearchGroup, words } from './search'
@@ -37,6 +37,8 @@ export function SearchList({
   query: string
   door: ReactNode
 }) {
+  // En /buscar y en la 404 hay dos listas: la de la página y la del diálogo de la cabecera.
+  const id = useId()
   const terms = words(query)
   const shown = query.trim()
     ? groups
@@ -44,8 +46,8 @@ export function SearchList({
   return (
     <div className="sdlg__list">
       {shown.map((group) => (
-        <section key={group.type} aria-labelledby={`buscar-g-${group.type}`}>
-          <h2 className="sdlg__h" id={`buscar-g-${group.type}`}>
+        <section key={group.type} aria-labelledby={`${id}-${group.type}`}>
+          <h2 className="sdlg__h" id={`${id}-${group.type}`}>
             {query.trim() ? s.types[group.type] : s.goTo}
           </h2>
           <ul role="list">
