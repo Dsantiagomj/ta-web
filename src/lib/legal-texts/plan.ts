@@ -91,12 +91,13 @@ export function planPage(current: Body, page: LegalPage, today: string): Plan {
 
   const paragraphs: { section: string; node: TextNode }[] = []
   const tables: { section: string; table: TableBlock }[] = []
+  const sections = new Set<string>()
   let section = ''
   for (const block of body) {
     if (block.kind === 'table') tables.push({ section, table: block })
     else
       for (const node of block.content?.root.children ?? []) {
-        if (node.type === 'heading') section = clean(plain(node))
+        if (node.type === 'heading') sections.add((section = clean(plain(node))))
         else if (node.type === 'paragraph') paragraphs.push({ section, node })
       }
   }
@@ -108,19 +109,26 @@ export function planPage(current: Body, page: LegalPage, today: string): Plan {
     return true
   }
 
-  /** Apunta cómo está una pieza: con lo publicado, con lo nuevo o con otra cosa. */
-  const note = (piece: string, state: 'old' | 'new' | 'other') => {
+  /** Apunta cómo está una pieza: con lo publicado, con lo nuevo o con otra cosa, y cuál. */
+  const note = (piece: string, state: 'old' | 'new' | { problem: string }) => {
     if (state === 'old') pending.push(piece)
     else if (state === 'new') done.push(piece)
-    else problems.push(`no coincide ${piece}`)
+    else if (!problems.includes(state.problem)) problems.push(state.problem)
   }
+  /** Lo que falla en un apartado: que no está, o lo que se diga de su pieza. */
+  const inSection = (name: string, problem: string) => ({
+    problem: sections.has(name) ? problem : `no está el apartado «${name}»`,
+  })
 
   const dates = paragraphs.filter(({ node }) => clean(plain(node)).startsWith(DATE_LINE))
   const dateLine = dates.length === 1 ? clean(plain(dates[0]!.node)) : ''
+  const datePiece = `la línea «${DATE_LINE}»`
+  const otherDate = {
+    problem: dates.length === 0 ? `no está ${datePiece}` : `${datePiece} no es la que se publicó`,
+  }
   if (dateLine === `${DATE_LINE}: ${PUBLISHED_DATE}`) {
-    const replaced = replaceIn(dates[0]!.node, PUBLISHED_DATE, today)
-    note(`la línea «${DATE_LINE}»`, replaced ? 'old' : 'other')
-  } else note(`la línea «${DATE_LINE}»`, NEW_DATE_LINE.test(dateLine) ? 'new' : 'other')
+    note(datePiece, replaceIn(dates[0]!.node, PUBLISHED_DATE, today) ? 'old' : otherDate)
+  } else note(datePiece, NEW_DATE_LINE.test(dateLine) ? 'new' : otherDate)
 
   for (const change of page.paragraphs) {
     const find = (text: string) =>
@@ -130,7 +138,11 @@ export function planPage(current: Body, page: LegalPage, today: string): Plan {
     const old = find(change.before)
     const replaced = old.length === 1 && replaceIn(old[0]!.node, change.find, change.replace)
     const isNew = find(change.before.replace(change.find, change.replace)).length === 1
-    note(`el párrafo de «${change.section}»`, replaced ? 'old' : isNew ? 'new' : 'other')
+    const other = inSection(
+      change.section,
+      `en «${change.section}» no está el párrafo que se publicó`,
+    )
+    note(`el párrafo de «${change.section}»`, replaced ? 'old' : isNew ? 'new' : other)
   }
 
   for (const change of page.tables) {
@@ -146,7 +158,20 @@ export function planPage(current: Body, page: LegalPage, today: string): Plan {
       }))
     }
     const isNew = hash === tableHash(change.after)
-    note(`la tabla de «${change.section}»`, isOld ? 'old' : isNew ? 'new' : 'other')
+    const other = inSection(
+      change.section,
+      found.length === 0
+        ? `no hay ninguna tabla en «${change.section}»`
+        : found.length > 1
+          ? `hay ${found.length} tablas en «${change.section}» y se esperaba una`
+          : `la tabla de «${change.section}» no es la que se publicó`,
+    )
+    note(`la tabla de «${change.section}»`, isOld ? 'old' : isNew ? 'new' : other)
+  }
+
+  // Una fecha distinta explica casi siempre lo demás: es otra versión de la página.
+  if (problems.length > 0 && NEW_DATE_LINE.test(dateLine) && !dateLine.endsWith(PUBLISHED_DATE)) {
+    problems.push(`su fecha es «${dateLine.slice(DATE_LINE.length + 2)}»`)
   }
 
   if (problems.length === 0 && pending.length > 0 && done.length > 0) {
