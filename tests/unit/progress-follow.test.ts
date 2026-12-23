@@ -389,23 +389,41 @@ describe('la hora de cada cambio la pone la vista', () => {
     expect(readState(localStorage).capturedAt).toBe(9000)
   })
 
+  /** Cabe el progreso y no la cola. */
+  const queueFull = {
+    getItem: (key: string) => localStorage.getItem(key),
+    setItem: (key: string, value: string) => {
+      if (key === QUEUE_KEY) throw new DOMException('lleno', 'QuotaExceededError')
+      localStorage.setItem(key, value)
+    },
+  }
+
   it('si tampoco cabe en la cola, su hora pasa la de lo ya apuntado: sale en la próxima carga', () => {
     updateProgress(localStorage, soul(62, 9000))
     writeState(localStorage, { v: 1, profile: 'p', capturedAt: 9000 })
     at(500)
-    const storage = {
-      getItem: (key: string) => localStorage.getItem(key),
-      setItem: (key: string, value: string) => {
-        if (key === QUEUE_KEY) throw new DOMException('lleno', 'QuotaExceededError')
-        localStorage.setItem(key, value)
-      },
-    }
-    const { view, onChange } = follow(vi.fn(), {}, storage)
+    const { view, onChange } = follow(vi.fn(), {}, queueFull)
     view.update(toggle(63, true))
     expect(view.progress.souls).toEqual({ 62: 9000, 63: 9001 })
     expect(onChange).not.toHaveBeenCalled()
     captureUnsent(localStorage)
     expect(readQueue(localStorage)).toEqual([{ kind: 'soul', key: '63', at: 9001 }])
+  })
+
+  it('y sale también si otra isla escribe al enterarse', () => {
+    updateProgress(localStorage, soul(62, 9000))
+    writeState(localStorage, { v: 1, profile: 'p', capturedAt: 9000 })
+    at(500)
+    const { view, onChange } = follow(vi.fn(), {}, queueFull)
+    const heard = vi.fn(() => void other.update(toggle(70, true)))
+    const { view: other } = follow(heard, {}, queueFull)
+    view.update(toggle(63, true))
+    expect(heard).toHaveBeenCalledOnce()
+    // La que escribió ve también lo de la otra, y las dos marcas salen hacia la cuenta.
+    expect(onChange).toHaveBeenCalledOnce()
+    expect(Object.keys(view.progress.souls).sort()).toEqual(['62', '63', '70'])
+    captureUnsent(localStorage)
+    expect(readQueue(localStorage).map(({ key }) => key)).toEqual(['63', '70'])
   })
 
   it('sin personaje atado no hay cuenta a la que enviarlo', () => {
