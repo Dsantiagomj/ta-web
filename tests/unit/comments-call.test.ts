@@ -28,3 +28,11 @@ it('leer el hilo no: sin página, nadie lo espera', async () => {
     expect.objectContaining({ keepalive: false }),
   )
 })
+
+// El hilo público se guarda un minuto en caché (PUBLIC_THREAD, src/lib/comments/http.ts): lo decide
+// su `Cache-Control`. Con `no-store` cada lectura se la saltaría.
+it('leer el hilo no pide saltarse la caché', async () => {
+  await call('/api/comentarios?guide=7')
+  const [url, init] = fetched.mock.calls[0] as unknown as [string, RequestInit]
+  expect(new Request(new URL(url, 'https://torrentearcano.com'), init).cache).toBe('default')
+})
