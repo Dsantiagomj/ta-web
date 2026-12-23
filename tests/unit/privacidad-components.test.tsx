@@ -134,6 +134,32 @@ describe('SessionsCard', () => {
     expect(replace).toHaveBeenCalledWith('/')
   })
 
+  // Sin preguntar, `beforeSignOut` deja el progreso de la cuenta en el navegador (leftOut).
+  it('con progreso fuera de la cuenta pregunta qué hacer, como «Cerrar sesión»', async () => {
+    type Choice = 'import' | 'discard' | 'cancel'
+    beforeSignOut.mockImplementation(async (deps?: { ask?: () => Promise<Choice> }) =>
+      (await deps?.ask?.()) === 'cancel' ? 'cancelled' : true,
+    )
+    const fetchMock = stubFetch(200, { status: true })
+    await mount(<SessionsCard sessions={sessions} plan="premium" limit={2} />)
+    const question = () => host.querySelector('dialog.imp')
+    await click(byText('Cerrar sesión en todos'))
+    await click(byText('Cerrar todas las sesiones'))
+    await vi.waitFor(() => expect(question()).not.toBeNull())
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    await click(question()!.querySelector('button')!)
+    expect(question()).toBeNull()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(replace).not.toHaveBeenCalled()
+
+    await click(byText('Cerrar todas las sesiones'))
+    await vi.waitFor(() => expect(question()).not.toBeNull())
+    await click(byText('Salir y borrarlo'))
+    expect(question()).toBeNull()
+    expect(replace).toHaveBeenCalledWith('/')
+  })
+
   it('si no se pudo enviar el progreso, no revoca nada y lo dice', async () => {
     beforeSignOut.mockResolvedValue(false)
     const fetchMock = stubFetch(200, { status: true })
