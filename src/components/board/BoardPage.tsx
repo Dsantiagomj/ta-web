@@ -3,7 +3,6 @@
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
-import { showToast } from '@/components/ui/toast'
 import { StaticImg } from '@/components/site/StaticImg'
 import { isServer, SERVERS } from '@/lib/members/servers'
 import type { MeProfile } from '@/lib/site/me'
@@ -15,6 +14,7 @@ import { Gate } from './Gate'
 import { PostForm, Thread } from './later'
 import { NoneMine, PostList } from './PostList'
 import { SearchBox } from './SearchBox'
+import { say } from './say'
 import { boardStrings as s } from './strings'
 import { TargetPicker } from './TargetPicker'
 import type { BoardPage as Page, BoardTarget, PlaceView, PostDetail, WriteAnswer } from './types'
@@ -186,7 +186,7 @@ export function BoardPage({
 
   const published = ({ id, post: fresh, conversation = null }: WriteAnswer) => {
     changed()
-    showToast(s.form.done)
+    say(s.form.done)
     setTarget(null)
     setInside(true)
     setFirst(typeof fresh === 'object' ? { post: fresh, conversation } : undefined)
@@ -400,12 +400,12 @@ export function BoardPage({
                       }}
                       onChange={changed}
                       onLeave={(text) => {
-                        if (text) showToast(text)
+                        if (text) say(text)
                         changed()
                         toList()
                       }}
                       onFollow={() => {}}
-                      say={showToast}
+                      say={say}
                     />
                   )}
                 </div>

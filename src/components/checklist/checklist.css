@@ -1827,6 +1827,8 @@ a.ck-q__t:focus-visible {
 }
 
 .ck-sheet {
+  /* El aviso (globals.css, .toast), encima de la barra de «Marcar paso». */
+  --toast-bottom: 5rem;
   position: fixed;
   inset: auto 0 0;
   width: 100%;

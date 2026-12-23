@@ -3,7 +3,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-import { showToast } from '@/components/ui/toast'
 import type { MeProfile } from '@/lib/site/me'
 
 import { boardHref, type BoardView } from './board-url'
@@ -11,6 +10,7 @@ import { BACK, CLOSE, GROW, Lock, Stroke } from './icons'
 import { Gate } from './Gate'
 import { PostForm, Thread } from './later'
 import { NoneMine, PostList } from './PostList'
+import { say } from './say'
 import { boardStrings as s } from './strings'
 import type { BoardPage, BoardPlace, PlaceView, PostDetail, WriteAnswer } from './types'
 import { useBoardMember } from './use-member'
@@ -174,7 +174,7 @@ export function BoardPanel(props: BoardPanelProps) {
   const openPost = (id: string, inside: boolean) => go({ kind: 'post', id, inside })
   const published = ({ id, post, conversation = null }: WriteAnswer) => {
     changed()
-    showToast(s.form.done)
+    say(s.form.done)
     go({
       kind: 'post',
       id,
@@ -370,12 +370,12 @@ export function BoardPanel(props: BoardPanelProps) {
               }}
               onChange={changed}
               onLeave={(text) => {
-                if (text) showToast(text)
+                if (text) say(text)
                 changed()
                 go(LIST)
               }}
               onFollow={() => !window.matchMedia(SIDE).matches && onClose()}
-              say={showToast}
+              say={say}
             />
           )}
         </div>
