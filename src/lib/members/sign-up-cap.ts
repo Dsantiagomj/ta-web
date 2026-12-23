@@ -91,8 +91,8 @@ export function emailSignUpsPerIpPerDay(env: Env): number {
 // esa IP creó hoy (día UTC), en `member_rate_limit` con una clave por IP y día (la misma tabla
 // y el mismo `incrementIn` que la cuota de Resend, email-quota.ts). La clave lleva un HMAC de
 // la IP, nunca la IP. Se mira antes de crear y se cuenta al crear la cuenta: un registro
-// rechazado (términos, clave filtrada, correo repetido) no gasta nada. Nadie borra estas
-// filas: queda una por IP y día con algún registro.
+// rechazado (términos, clave filtrada, correo repetido) no gasta nada. `last_request` es el fin
+// del día, así que la limpieza de Better Auth borra la fila cuando ya no cuenta.
 
 /** La cubeta de una IP: la v4 tal cual y, en v6, el /64 (Better Auth también agrupa así). */
 function ipBucket(ip: string): string {

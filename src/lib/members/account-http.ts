@@ -104,22 +104,27 @@ function withCookies(response: Response, cookies: string[]): Response {
   return response
 }
 
-/** Cuenta un uso en `member_rate_limit` (ventana fija); `false` si se pasó. */
+/**
+ * Cuenta un uso en `member_rate_limit` (ventana fija); `false` si se pasó. `last_request` guarda
+ * el fin de la ventana, no el uso: Better Auth borra de esa tabla lo que quedó atrás más de su
+ * ventana más larga (una hora), y así nunca se lleva un contador vigente, dure lo que dure.
+ */
 export async function takeLimit(
   db: Drizzle,
   key: string,
   limit: { max: number; windowMs: number },
   now: number,
 ): Promise<boolean> {
-  const expired = sql`${memberRateLimit.lastRequest} <= ${now - limit.windowMs}`
+  const expired = sql`${memberRateLimit.lastRequest} <= ${now}`
+  const windowEnd = now + limit.windowMs
   const [row] = await db
     .insert(memberRateLimit)
-    .values({ id: crypto.randomUUID(), key, count: 1, lastRequest: now })
+    .values({ id: crypto.randomUUID(), key, count: 1, lastRequest: windowEnd })
     .onConflictDoUpdate({
       target: memberRateLimit.key,
       set: {
         count: sql`case when ${expired} then 1 else ${memberRateLimit.count} + 1 end`,
-        lastRequest: sql`case when ${expired} then ${now}::bigint else ${memberRateLimit.lastRequest} end`,
+        lastRequest: sql`case when ${expired} then ${windowEnd}::bigint else ${memberRateLimit.lastRequest} end`,
       },
     })
     .returning({ count: memberRateLimit.count })
