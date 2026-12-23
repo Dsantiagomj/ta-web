@@ -14,7 +14,7 @@ import {
   handleMemberCommentsGet,
   type CommentsDeps,
 } from '@/lib/comments/http'
-import { EDIT_LIMIT, EDIT_WINDOW_MS } from '@/lib/comments/rules'
+import { commentRateKeys, EDIT_LIMIT, EDIT_WINDOW_MS } from '@/lib/comments/rules'
 import { blockMember, moderateComment } from '@/lib/comments/store'
 import { createMemberAuth } from '@/lib/members/auth'
 import { RATE_LIMIT_MAX, takeRateLimit } from '@/lib/members/progress'
@@ -407,5 +407,21 @@ describe('POST /api/comentarios/[id]/reporte (S20.1, S20.7)', () => {
 
     expect((await (await list(guide)).json()).comments).toEqual([])
     expect((await report(a.headers, id, 'spam')).status).toBe(404)
+  })
+})
+
+describe('los límites de uso de los comentarios', () => {
+  it('commentRateKeys tiene todos los que se guardan: con la cuenta se borran', async () => {
+    const [me, other] = [await newMember(), await newMember()]
+    const guide = nextGuide++
+    const own = await publish(me.headers, guide)
+    const theirs = await publish(other.headers, guide)
+    expect((await patch(me.headers, own, { body: 'Corregido' })).status).toBe(200)
+    expect((await report(me.headers, theirs, 'spam')).status).toBe(204)
+
+    const saved = await payload.db.drizzle.execute<{ key: string }>(
+      sql`SELECT key FROM member_rate_limit WHERE key LIKE ${`%${me.id}%`}`,
+    )
+    expect(saved.rows.map((row) => row.key).sort()).toEqual(commentRateKeys(me.id).sort())
   })
 })
