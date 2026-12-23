@@ -106,11 +106,8 @@ async function signUpEmails(
   deviceHash: string,
   now: number,
 ): Promise<{ emails: Set<string>; running: Set<string> }> {
-  const created = await db
-    .select({ email: member.email })
-    .from(memberDevice)
-    .innerJoin(member, eq(member.id, memberDevice.memberId))
-    .where(createdFrom(deviceHash, now))
+  // Primero lo apuntado y después las cuentas: un registro que termina entre las dos lecturas guarda
+  // su cuenta antes de soltar el sitio, así que siempre sale en una.
   const noted = await db
     .select({ key: memberRateLimit.key })
     .from(memberRateLimit)
@@ -120,6 +117,11 @@ async function signUpEmails(
         gt(memberRateLimit.lastRequest, now),
       ),
     )
+  const created = await db
+    .select({ email: member.email })
+    .from(memberDevice)
+    .innerJoin(member, eq(member.id, memberDevice.memberId))
+    .where(createdFrom(deviceHash, now))
   // La clave de un sitio en marcha lleva una parte más que la de un registro apuntado.
   const parts = noted.map(({ key }) => key.split(':'))
   return {
