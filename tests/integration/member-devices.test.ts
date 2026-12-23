@@ -484,18 +484,24 @@ describe('registros a la vez desde un mismo navegador', () => {
         await untilSomeoneWaits(tx)
         await held
       })
-      await vi.waitFor(async () => expect(await rowsOf(id)).toEqual({ devices: 2, notes: 1 }))
+      try {
+        await vi.waitFor(async () => expect(await rowsOf(id)).toEqual({ devices: 2, notes: 1 }))
 
-      const second = await pausingAfterFirstRead(
-        payload,
-        () => register('google', id),
-        async () => {
-          finish()
-          await holding
-          expect(await first).toBe('cuenta')
-        },
-      )
-      expect(second).toBe('DEVICE_SIGN_UP_LIMIT')
+        const second = await pausingAfterFirstRead(
+          payload,
+          () => register('google', id),
+          async () => {
+            finish()
+            await holding
+            expect(await first).toBe('cuenta')
+          },
+        )
+        expect(second).toBe('DEVICE_SIGN_UP_LIMIT')
+      } finally {
+        // Si algo falla antes, los inserts no quedan retenidos para las pruebas siguientes.
+        finish()
+        await holding
+      }
       expect(await rowsOf(id)).toEqual({ devices: 3, notes: 0 })
     },
   )
