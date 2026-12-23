@@ -469,6 +469,8 @@ test.describe('selector de tema en un móvil', () => {
     await picker(page).click()
     // La lógica del menú llega con import() al primer clic.
     await expect(popover(page)).toBeVisible()
+    // Entra con una transición (se desplaza y escala): se mide cuando ha llegado.
+    await popover(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
     const header = (await page.locator('[data-site-header]').boundingBox())!
     const box = (await popover(page).boundingBox())!
     expect(box.y).toBeGreaterThanOrEqual(header.y + header.height)
