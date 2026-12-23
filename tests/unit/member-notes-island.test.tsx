@@ -9,7 +9,7 @@ import { CHARACTER_KEY, type Character } from '@/lib/checklists/progress/charact
 
 // PREM-12, S1-S5, S7. Las notas en los pasos: la guía ISR deja `data-step` en cada paso y un
 // hueco `[data-notes]` oculto; el menú de la cuenta (solo con sesión) trae la isla, que pide las
-// notas del personaje activo a /api/notas y las pinta. El servidor tiene su prueba en
+// notas de la cuenta a /api/notas y las pinta: son las mismas con cualquier personaje. El servidor tiene su prueba en
 // tests/integration/member-notes.test.ts.
 const startProgressSync = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/progress-sync/start', () => ({ startProgressSync }))
@@ -39,7 +39,7 @@ const member = {
 }
 
 type Reply = { notes: Record<string, string>; canWrite: boolean }
-let replies: Record<string, Reply>
+let notesReply: Reply
 let putStatus: number
 let fetchMock: ReturnType<typeof vi.fn>
 let root: Root
@@ -72,8 +72,7 @@ async function mount() {
       )
     }
     if (url.startsWith('/api/notas')) {
-      const profile = new URL(url, 'https://x.test').searchParams.get('profile') ?? ''
-      return Promise.resolve(new Response(JSON.stringify({ guide: 42, ...replies[profile] })))
+      return Promise.resolve(new Response(JSON.stringify({ guide: 42, ...notesReply })))
     }
     return Promise.resolve(new Response('{}'))
   })
@@ -124,10 +123,7 @@ beforeEach(() => {
   startProgressSync.mockReset()
   route.pathname = '/tranquilidad'
   putStatus = 200
-  replies = {
-    'kiwi-id': { notes: {}, canWrite: true },
-    'lin-id': { notes: { [STEP_2]: 'Llevar pociones.' }, canWrite: true },
-  }
+  notesReply = { notes: {}, canWrite: true }
 })
 afterEach(async () => {
   await act(async () => root?.unmount())
@@ -135,12 +131,12 @@ afterEach(async () => {
 })
 
 describe('notas en los pasos (PREM-12)', () => {
-  it('Premium: pide las notas del personaje activo, un lápiz en cada paso con clave y «Dejar una nota» en el final', async () => {
+  it('Premium: pide las notas de la cuenta, un lápiz en cada paso con clave y «Dejar una nota» en el final', async () => {
     guidePage()
     active('kiwi-id')
     await mount()
     expect(notesCalls()).toHaveLength(1)
-    expect(String(notesCalls()[0]![0])).toBe('/api/notas?guide=42&profile=kiwi-id')
+    expect(String(notesCalls()[0]![0])).toBe('/api/notas?guide=42')
     // Sin nota de la guía, el botón vive en la tarjeta del final y el hueco de arriba sigue oculto.
     expect(slot().hidden).toBe(true)
     expect(endSlot().hidden).toBe(false)
@@ -159,7 +155,7 @@ describe('notas en los pasos (PREM-12)', () => {
     active('kiwi-id')
     await mount()
     await write(step(1), 'Añadir nota', '  Emmy está en la segunda planta.  ')
-    expect(step(1).querySelector('.nt__h')!.textContent).toBe('Tu nota · Kiwi')
+    expect(step(1).querySelector('.nt__h')!.textContent).toBe('Tu nota')
     await act(async () => button(step(1), 'Guardar')!.click())
     const put = fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT')!
     expect(put[0]).toBe('/api/notas')
@@ -167,7 +163,6 @@ describe('notas en los pasos (PREM-12)', () => {
       guide: 42,
       step: STEP_1,
       text: '  Emmy está en la segunda planta.  ',
-      profile: 'kiwi-id',
     })
     expect(step(1).querySelector('.nt__txt')!.textContent).toBe('Emmy está en la segunda planta.')
     expect(button(step(1), 'Editar')).toBeDefined()
@@ -176,7 +171,7 @@ describe('notas en los pasos (PREM-12)', () => {
 
   // Sin `keepalive`, recargar o cerrar antes de la respuesta corta la petición y la nota se pierde.
   it('guardar y borrar terminan aunque la página se recargue o se cierre', async () => {
-    replies['kiwi-id'] = { notes: { [STEP_2]: 'Vieja.' }, canWrite: true }
+    notesReply = { notes: { [STEP_2]: 'Vieja.' }, canWrite: true }
     guidePage()
     active('kiwi-id')
     await mount()
@@ -188,7 +183,7 @@ describe('notas en los pasos (PREM-12)', () => {
   })
 
   it('«Borrar» manda el texto vacío y vuelve «Añadir nota»', async () => {
-    replies['kiwi-id'] = { notes: { [STEP_1]: 'Vieja.' }, canWrite: true }
+    notesReply = { notes: { [STEP_1]: 'Vieja.' }, canWrite: true }
     guidePage()
     active('kiwi-id')
     await mount()
@@ -238,7 +233,7 @@ describe('notas en los pasos (PREM-12)', () => {
   })
 
   it('cuenta gratis: ninguna línea con candado y nada en los pasos ni en el final', async () => {
-    replies['kiwi-id'] = { notes: {}, canWrite: false }
+    notesReply = { notes: {}, canWrite: false }
     guidePage()
     active('kiwi-id')
     await mount()
@@ -250,7 +245,7 @@ describe('notas en los pasos (PREM-12)', () => {
   })
 
   it('con una nota de la guía, se lee bajo la cabecera y el final no ofrece otra', async () => {
-    replies['kiwi-id'] = { notes: { guia: 'Hacerla con Lin.' }, canWrite: true }
+    notesReply = { notes: { guia: 'Hacerla con Lin.' }, canWrite: true }
     guidePage()
     active('kiwi-id')
     await mount()
@@ -260,6 +255,7 @@ describe('notas en los pasos (PREM-12)', () => {
   })
 
   it('la nota de un paso es una línea fina bajo su texto, no una tarjeta', async () => {
+    notesReply = { notes: { [STEP_2]: 'Llevar pociones.' }, canWrite: true }
     guidePage()
     active('lin-id')
     await mount()
@@ -272,7 +268,7 @@ describe('notas en los pasos (PREM-12)', () => {
   })
 
   it('Premium terminado: las notas se leen con un candado y no se cambian', async () => {
-    replies['kiwi-id'] = { notes: { [STEP_2]: 'Llevar pociones.' }, canWrite: false }
+    notesReply = { notes: { [STEP_2]: 'Llevar pociones.' }, canWrite: false }
     guidePage()
     active('kiwi-id')
     await mount()
@@ -287,19 +283,53 @@ describe('notas en los pasos (PREM-12)', () => {
     expect(endSlot().hidden).toBe(true)
   })
 
-  it('al cambiar de personaje pinta las notas del nuevo', async () => {
+  it('cambiar de personaje no las cambia ni las vuelve a pedir, y no pierde lo que se escribe', async () => {
+    notesReply = { notes: { [STEP_2]: 'Llevar pociones.', guia: 'De noche.' }, canWrite: true }
     guidePage()
     active('kiwi-id')
     await mount()
-    expect(step(2).querySelector('.nt__txt')).toBeNull()
+    await write(step(1), 'Añadir nota', 'A medias')
     await act(async () => {
       active('lin-id')
       window.dispatchEvent(new StorageEvent('storage', { key: CHARACTER_KEY }))
     })
     await settle()
-    expect(String(notesCalls().at(-1)![0])).toBe('/api/notas?guide=42&profile=lin-id')
+    expect(notesCalls()).toHaveLength(1)
     expect(step(2).querySelector('.nt__txt')!.textContent).toBe('Llevar pociones.')
-    expect(step(2).querySelector('.nt__h')!.textContent).toBe('Tu nota · Lin')
+    expect(step(2).querySelector('.nt__h')!.textContent).toBe('Tu nota')
+    expect(slot().querySelector('.nt__h')!.textContent).toBe('Tu nota de la guía')
+    expect(step(1).querySelector('textarea')!.value).toBe('A medias')
+  })
+
+  // Las notas de varios personajes en un mismo paso se juntaron en una, que puede pasar del tope.
+  it('una nota de más de 500 caracteres se ve entera y solo se guarda al acortarla', async () => {
+    const long = `${'a'.repeat(400)}\n\n${'b'.repeat(400)}`
+    notesReply = { notes: { [STEP_1]: long }, canWrite: true }
+    guidePage()
+    active('kiwi-id')
+    await mount()
+    expect(step(1).querySelector('.nt__txt')!.textContent).toBe(long)
+    await act(async () => button(step(1), 'Editar')!.click())
+    const field = step(1).querySelector('textarea')!
+    expect(field.value).toBe(long)
+    expect(step(1).querySelector('.nt__count')!.textContent).toBe('802 / 500')
+    expect(button(step(1), 'Guardar')!.disabled).toBe(true)
+    await act(async () => type(field, 'Corta.'))
+    expect(button(step(1), 'Guardar')!.disabled).toBe(false)
+    await act(async () => button(step(1), 'Guardar')!.click())
+    expect(step(1).querySelector('.nt__txt')!.textContent).toBe('Corta.')
+  })
+
+  it('con las notas al tope, lo dice', async () => {
+    putStatus = 413
+    guidePage()
+    active('kiwi-id')
+    await mount()
+    await write(step(1), 'Añadir nota', 'Una más')
+    await act(async () => button(step(1), 'Guardar')!.click())
+    expect(step(1).querySelector('[role="alert"]')!.textContent).toBe(
+      'Ya tienes demasiadas notas. Borra alguna para añadir otra.',
+    )
   })
 
   it('al navegar sin recargar a otra guía, las notas son las de la nueva', async () => {
@@ -318,7 +348,7 @@ describe('notas en los pasos (PREM-12)', () => {
     await act(async () => root.render(<AccountButton member={member} />))
     await vi.waitFor(() => expect(notesCalls().length).toBeGreaterThan(0), { timeout: 5000 })
     await settle()
-    expect(String(notesCalls().at(-1)![0])).toBe('/api/notas?guide=77&profile=kiwi-id')
+    expect(String(notesCalls().at(-1)![0])).toBe('/api/notas?guide=77')
     expect(button(step(1), 'Añadir nota')).toBeDefined()
     expect(slot().hidden).toBe(false)
   })
