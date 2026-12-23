@@ -4,7 +4,7 @@
 // (404) y, al guardar, el tope de filas del perfil (413 `profile_full`). Ninguna respuesta se guarda en una caché. Las pruebas reciben la sesión y la base.
 import { captureException } from '@sentry/nextjs'
 
-import { memberAuthOptions } from './auth'
+import { memberAuthOptions, runAfterResponse } from './auth'
 import { membersEnabled } from './flags'
 import { canWriteProfile, profileOf } from './profiles'
 import {
@@ -21,6 +21,7 @@ import {
   importIsOpen,
   importProfile,
   listImports,
+  sweepExpiredImports,
   undoImport,
 } from './progress-imports'
 import { memberImportOffer } from './schema'
@@ -122,6 +123,7 @@ export async function handleProgressGet(
     if (!profile) return reply(404)
 
     const entries = await readEntries(db, profile.id, since === null ? undefined : Number(since))
+    runAfterResponse(sweepExpiredImports(db, now))
     return reply(200, { profile: profile.id, now, entries })
   } catch (error) {
     captureException(error)
@@ -198,6 +200,7 @@ export async function handleProgressPost(
     // entró. El cliente deja de enviar en vez de reintentar (progress-sync/transport.ts).
     if (full)
       return reply(413, { error: 'profile_full', ...result, limit: MAX_ROWS_PER_PROFILE, now })
+    runAfterResponse(sweepExpiredImports(db, now))
     return reply(200, { ...result, now })
   } catch (error) {
     captureException(error)
