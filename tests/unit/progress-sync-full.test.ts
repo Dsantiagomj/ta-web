@@ -344,16 +344,50 @@ describe('con el navegador lleno', () => {
       expect(account.keys()).toEqual(['1203'])
     })
 
-    it('«Importarlo y salir» no envía nada si no puede apuntar la importación', async () => {
+    it('«Importarlo y salir» va en su importación aunque no haya sitio para apuntarla', async () => {
+      const storage = limited(new Set([STATE_KEY, QUEUE_KEY]))
+      mark(storage, '1203', 100)
+      state({ leftOut: true, capturedAt: 100 })
+      const account = server()
+      const bodies: { import?: string; entries: SyncEntry[] }[] = []
+      const fetch: FetchLike = (url, init) => {
+        if (init?.method === 'POST' && !url.endsWith('/imports')) {
+          bodies.push(JSON.parse(String(init.body)))
+        }
+        return account.fetch(url, init)
+      }
+      const sync = createSync({ storage, fetch, locks: null })
+      const ask = async () => 'import' as const
+      expect(await leave(storage, sync, fetch, { ask })).toBe(true)
+      expect(account.keys()).toEqual(['1203'])
+      expect(bodies.map((body) => body.import)).toEqual(['imp-1'])
+      expect(localStorage.getItem(PROGRESS_KEY)).toBeNull()
+    })
+
+    it('y si no hay red, no borra nada ni deja en la cola algo que saldría fuera de ella', async () => {
       const storage = limited(new Set([STATE_KEY]))
       mark(storage, '1203', 100)
       state({ leftOut: true, capturedAt: 100 })
       const account = server()
-      const sync = createSync({ storage, fetch: account.fetch, locks: null })
+      const bodies: { import?: string }[] = []
+      let down = true
+      const fetch: FetchLike = (url, init) => {
+        if (url.endsWith('/imports')) return account.fetch(url, init)
+        if (down) return Promise.reject(new TypeError('red'))
+        bodies.push(JSON.parse(String(init?.body)))
+        return account.fetch(url, init)
+      }
+      const sync = createSync({ storage, fetch, locks: null })
       const ask = async () => 'import' as const
-      expect(await leave(storage, sync, account.fetch, { ask })).toBe(false)
-      expect(account.keys()).toEqual([])
+      expect(await leave(storage, sync, fetch, { ask })).toBe(false)
       expect(marked()).toEqual(['1203'])
+      expect(queued()).toEqual([])
+      // El reintento de fondo también va en ella; lo de después, ya no.
+      down = false
+      expect(await sync.flush()).toBe('ok')
+      expect(await sync.flush({ extra: [{ kind: 'quest', key: '7', at: 900 }] })).toBe('ok')
+      expect(bodies.map((body) => body.import)).toEqual(['imp-1', undefined])
+      sync.stop()
     })
   })
 
