@@ -358,29 +358,35 @@ const CHECKLIST_LIST_FIELDS = [
   'card',
 ]
 
-// Una checklist sale en las demás (sus nombres) y en la guía de su Dofus: son pocas, caducan
-// todas sus páginas. Sus pasos los lee también el porcentaje de los carteles del índice.
+// Los que solo enseña su página. Sus pasos los lee también el porcentaje de los carteles.
+const CHECKLIST_OWN_FIELDS = [
+  'steps',
+  'completedBy',
+  'prerequisites',
+  'ambience',
+  'importSnapshot',
+  'contentUpdatedAt',
+]
+
+// Los que leen otras checklists y nadie más: las que llevan «Almas para el Ocre» sacan de la de
+// almas cuáles pide su misión y cuáles ocultó Torre (readCaptures, src/lib/checklists/queries.ts).
+const CHECKLIST_SOUL_FIELDS = ['kind', 'soulsQuest', 'soulOverrides']
+
+// Una checklist sale en las demás (sus nombres, y sus almas) y en la guía de su Dofus: son pocas,
+// caducan todas sus páginas.
 export const checklistsRevalidation = publicRevalidation('checklists', {
-  ownOnly: [
-    'steps',
-    'completedBy',
-    'prerequisites',
-    'kind',
-    'ambience',
-    'soulsQuest',
-    'soulOverrides',
-    'importSnapshot',
-    'contentUpdatedAt',
-  ],
+  ownOnly: CHECKLIST_OWN_FIELDS,
   own: (slug) => {
     expireOwn('checklists', slug)
     expire(CHECKLIST_POSTER_TAG)
   },
   shared: (change) => {
     expire(dataTag('checklists'))
-    expire(dataTag('dofus-guides'))
     expire(CHECKLIST_POSTER_TAG)
     expire(SITEMAP_TAG)
+    const onlyChecklists = [...CHECKLIST_OWN_FIELDS, ...CHECKLIST_SOUL_FIELDS]
+    if (change.paths.every((path) => onlyChecklists.includes(path))) return
+    expire(dataTag('dofus-guides'))
     if (touches(change, CHECKLIST_LIST_FIELDS)) expire(CHECKLISTS_TAG)
   },
   fallback: () => {

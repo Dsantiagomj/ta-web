@@ -420,6 +420,27 @@ describe('checklists', () => {
       CHECKLIST_POSTER_TAG,
     ])
   })
+
+  // Las checklists con «Almas para el Ocre» leen de la del Ocre qué almas pide y cuáles ocultó
+  // Torre (readCaptures): se quedaban viejas hasta un día.
+  it.each([
+    ['las almas que Torre ocultó', { soulOverrides: [{ monster: 3, hidden: true }] }],
+    ['la misión de las almas', { soulsQuest: 9 }],
+    ['si es una checklist de almas', { kind: 'souls' }],
+  ])(
+    'cambiar %s caduca los datos de todas, sin las listas ni las guías de Dofus',
+    async (...args) => {
+      const [, fields] = args
+      const read = [dataTag('checklists'), SITEMAP_TAG, CHECKLIST_POSTER_TAG]
+      expect(sorted(await expiredBy(checklistsRevalidation, row(), row(fields)))).toEqual(
+        sorted(read),
+      )
+      // Junto con sus pasos, que solo enseña su página, lo mismo.
+      expect(
+        sorted(await expiredBy(checklistsRevalidation, row(), row({ ...fields, steps: [] }))),
+      ).toEqual(sorted(read))
+    },
+  )
 })
 
 describe('pages', () => {
