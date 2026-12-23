@@ -1,11 +1,8 @@
-import config from '@payload-config'
-import { unstable_cache } from 'next/cache'
-import { getPayload } from 'payload'
-
+import { cachedList } from '@/lib/site/cached-read'
 import { ACHIEVEMENT_PAGES_TAG } from '@/lib/achievements/cache'
 import { CHECKLISTS_TAG } from '@/lib/checklists/cache'
 import { DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
-import { GUIDE_PAGES_REVALIDATE, GUIDE_PAGES_TAG } from '@/lib/guides/cache'
+import { GUIDE_PAGES_TAG } from '@/lib/guides/cache'
 import { newsDays } from '@/lib/news/news'
 import { NEWS_PATH } from '@/lib/news/path'
 import { PAGES_TAG } from '@/lib/pages/cache'
@@ -23,20 +20,17 @@ import { SITE_URL } from '@/lib/site/origin'
 // respuesta buena. Puesta en next.config, la CDN guardaría también un 500.
 export const dynamic = 'force-dynamic'
 
-const readData = unstable_cache(
-  async () => readSitemapData(await getPayload({ config })),
-  ['sitemap'],
-  {
-    tags: [
-      GUIDE_PAGES_TAG,
-      ACHIEVEMENT_PAGES_TAG,
-      DOFUS_GUIDES_TAG,
-      CHECKLISTS_TAG,
-      PAGES_TAG,
-      SITEMAP_TAG,
-    ],
-    revalidate: GUIDE_PAGES_REVALIDATE,
-  },
+const readData = cachedList(
+  'sitemap',
+  [
+    GUIDE_PAGES_TAG,
+    ACHIEVEMENT_PAGES_TAG,
+    DOFUS_GUIDES_TAG,
+    CHECKLISTS_TAG,
+    PAGES_TAG,
+    SITEMAP_TAG,
+  ],
+  readSitemapData,
 )
 
 export async function GET(): Promise<Response> {

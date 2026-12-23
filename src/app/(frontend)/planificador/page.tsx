@@ -1,8 +1,5 @@
-import config from '@payload-config'
 import type { Metadata } from 'next'
-import { unstable_cache } from 'next/cache'
 import { notFound } from 'next/navigation'
-import { getPayload } from 'payload'
 
 // Las filas, el círculo de hecha y los títulos de lista son los de las guías de logro y de
 // Dofus (achievement.css, game.css): la página los carga, porque no pasa por /<slug>.
@@ -14,7 +11,8 @@ import { PlannerBoot } from '@/components/planner/PlannerBoot'
 import { PlannerCards } from '@/components/planner/PlannerCards'
 import '@/components/planner/planner.css'
 import { pageSection } from '@/components/site/nav'
-import { DOFUS_GUIDES_REVALIDATE, DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
+import { cachedList } from '@/lib/site/cached-read'
+import { DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
 import { dofusIndexView } from '@/lib/dofus-guides/index-view'
 import { readDofusList } from '@/lib/dofus-guides/queries'
 import { membersEnabled } from '@/lib/members/flags'
@@ -35,15 +33,10 @@ export const metadata: Metadata = {
 }
 
 // Las tarjetas de las guías publicadas, con la etiqueta de las guías de Dofus.
-const readCards = unstable_cache(
-  async () => {
-    const payload = await getPayload({ config })
-    const view = dofusIndexView(await readDofusList(payload))
-    return view.cards.filter((card) => card.href)
-  },
-  ['planner-cards'],
-  { tags: [DOFUS_GUIDES_TAG], revalidate: DOFUS_GUIDES_REVALIDATE },
-)
+const readCards = cachedList('planner-cards', [DOFUS_GUIDES_TAG], async (payload) => {
+  const view = dofusIndexView(await readDofusList(payload))
+  return view.cards.filter((card) => card.href)
+})
 
 export default async function PlannerPage() {
   if (!membersEnabled(process.env)) notFound()

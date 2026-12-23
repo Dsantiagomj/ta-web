@@ -2,13 +2,12 @@
 // misiones con lo que piden antes y sus mazmorras. Una lectura para todos, en caché; solo la
 // sirve GET /api/planificador (http.ts) a quien tiene Premium. Todo como un visitante (lo publicado, con
 // lo que Torre corrigió u ocultó).
-import { unstable_cache } from 'next/cache'
 import type { Payload } from 'payload'
 
 import { ACHIEVEMENT_PAGES_TAG } from '@/lib/achievements/cache'
 import { dungeonPicks, guideItemNeeds, noteLabels, type GuideRef } from '@/lib/achievements/page'
 import { readNoteItems, readSharedQuests } from '@/lib/achievements/queries'
-import { DOFUS_GUIDES_REVALIDATE, DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
+import { DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
 import { dungeonNeedEntries, type DofusGuideDoc } from '@/lib/dofus-guides/page'
 import { readDofusList, readDofusQuestRows } from '@/lib/dofus-guides/queries'
 import { corrected, hiddenByTorre } from '@/lib/game-data/correction'
@@ -17,6 +16,7 @@ import { dungeonChooser } from '@/lib/guides/dungeons'
 import { chooseDungeonBosses } from '@/lib/guides/dungeon-bosses'
 import { isDungeonNote, needKey, noteLines } from '@/lib/guides/need-notes'
 import { mediaImageAsset } from '@/lib/media/image-asset'
+import { cachedList } from '@/lib/site/cached-read'
 import type { ImageAsset } from '@/components/ui/types'
 import type { Quest } from '@/payload-types'
 
@@ -379,20 +379,11 @@ export async function buildPlannerData(payload: Payload): Promise<PlannerData> {
 /**
  * Lo mismo que buildPlannerData, en la caché de datos con las etiquetas de las guías de Dofus,
  * de las de misión y de los logros: publicar o cambiar una la caduca (src/collections/
- * revalidate-guides.ts). Lo que cambia fuera del servidor (la importación) se ve tras
- * DOFUS_GUIDES_REVALIDATE segundos.
+ * revalidate-guides.ts). Lo que cambia fuera del servidor (la importación) se ve en un
+ * día como mucho.
  */
-export const readPlannerData = unstable_cache(
-  async () => {
-    const [{ getPayload }, { default: config }] = await Promise.all([
-      import('payload'),
-      import('@payload-config'),
-    ])
-    return buildPlannerData(await getPayload({ config }))
-  },
-  ['planner-data'],
-  {
-    tags: [DOFUS_GUIDES_TAG, GUIDE_PAGES_TAG, ACHIEVEMENT_PAGES_TAG],
-    revalidate: DOFUS_GUIDES_REVALIDATE,
-  },
+export const readPlannerData = cachedList(
+  'planner-data',
+  [DOFUS_GUIDES_TAG, GUIDE_PAGES_TAG, ACHIEVEMENT_PAGES_TAG],
+  buildPlannerData,
 )

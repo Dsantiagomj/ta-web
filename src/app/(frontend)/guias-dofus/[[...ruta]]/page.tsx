@@ -1,10 +1,8 @@
-import config from '@payload-config'
 import type { Metadata } from 'next'
-import { unstable_cache } from 'next/cache'
-import { getPayload } from 'payload'
 
 import { DofusIndex } from '@/components/dofus/DofusIndex'
-import { DOFUS_GUIDES_REVALIDATE, DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
+import { cachedList } from '@/lib/site/cached-read'
+import { DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
 import { dofusIndexView } from '@/lib/dofus-guides/index-view'
 import { DOFUS_INDEX_PATH } from '@/lib/dofus-guides/page'
 import { readDofusList, readDofusQuestRows } from '@/lib/dofus-guides/queries'
@@ -29,22 +27,17 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // Las tarjetas y la entradilla, en caché con la etiqueta de las guías de Dofus: la caducan
 // las guías de Dofus, su índice, los logros, las guías y Media (src/lib/dofus-guides/cache.ts).
-const readIndex = unstable_cache(
-  async () => {
-    const payload = await getPayload({ config })
-    const [list, questRows, index] = await Promise.all([
-      readDofusList(payload),
-      readDofusQuestRows(payload),
-      payload.findGlobal({ slug: 'dofus-guides-index', depth: 0, overrideAccess: false }),
-    ])
-    return {
-      view: dofusIndexView(list, questRows),
-      intro: (index.intro ?? null) as RichTextState | null,
-    }
-  },
-  ['dofus-guides-index'],
-  { tags: [DOFUS_GUIDES_TAG], revalidate: DOFUS_GUIDES_REVALIDATE },
-)
+const readIndex = cachedList('dofus-guides-index', [DOFUS_GUIDES_TAG], async (payload) => {
+  const [list, questRows, index] = await Promise.all([
+    readDofusList(payload),
+    readDofusQuestRows(payload),
+    payload.findGlobal({ slug: 'dofus-guides-index', depth: 0, overrideAccess: false }),
+  ])
+  return {
+    view: dofusIndexView(list, questRows),
+    intro: (index.intro ?? null) as RichTextState | null,
+  }
+})
 
 /** El índice de las guías de Dofus (DESIGN.md, Dofus guides index). */
 export default async function DofusGuidesPage({ params }: { params: IndexParams }) {
