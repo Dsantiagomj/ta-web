@@ -84,6 +84,13 @@ function codeRow(target: AccountCodeTarget, { code, challenge }: AccountCode, no
   }
 }
 
+function isThisCode(target: AccountCodeTarget, { code, challenge }: AccountCode) {
+  return and(
+    eq(memberVerification.identifier, accountCodeIdentifier(target.action, target.memberId)),
+    eq(memberVerification.value, storedValue(target, code, challenge)),
+  )
+}
+
 /**
  * Guarda el código junto al que hubiera, antes de mandar su correo: si la base falla no sale
  * ningún correo. El anterior sigue valiendo hasta `saveAccountCode`. Sin la cuenta no guarda nada
@@ -106,16 +113,22 @@ export async function prepareAccountCode(
 export async function dropAccountCode(
   db: Drizzle,
   target: AccountCodeTarget,
-  { code, challenge }: AccountCode,
+  fresh: AccountCode,
 ): Promise<void> {
-  await db
-    .delete(memberVerification)
-    .where(
-      and(
-        eq(memberVerification.identifier, accountCodeIdentifier(target.action, target.memberId)),
-        eq(memberVerification.value, storedValue(target, code, challenge)),
-      ),
-    )
+  await db.delete(memberVerification).where(isThisCode(target, fresh))
+}
+
+/** Si este código sigue guardado: otra petición pudo quitarlo mientras salía su correo. */
+export async function accountCodeStands(
+  db: Drizzle,
+  target: AccountCodeTarget,
+  fresh: AccountCode,
+): Promise<boolean> {
+  const rows = await db
+    .select({ id: memberVerification.id })
+    .from(memberVerification)
+    .where(isThisCode(target, fresh))
+  return rows.length > 0
 }
 
 /**
@@ -155,13 +168,7 @@ export async function consumeAccountCode(
   if (!CODE_PATTERN.test(given.code) || !CHALLENGE_PATTERN.test(given.challenge)) return false
   const removed = await db
     .delete(memberVerification)
-    .where(
-      and(
-        eq(memberVerification.identifier, accountCodeIdentifier(target.action, target.memberId)),
-        eq(memberVerification.value, storedValue(target, given.code, given.challenge)),
-        gt(memberVerification.expiresAt, new Date(now)),
-      ),
-    )
+    .where(and(isThisCode(target, given), gt(memberVerification.expiresAt, new Date(now))))
     .returning({ id: memberVerification.id })
   return removed.length > 0
 }

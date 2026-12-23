@@ -17,6 +17,7 @@ import { readTextLimited } from '@/lib/http/body'
 import { captureException, captureMessage } from '@sentry/nextjs'
 
 import {
+  accountCodeStands,
   consumeAccountCode,
   dropAccountCode,
   isAccountCodeAction,
@@ -248,7 +249,9 @@ export async function handleCodePost(request: Request, deps: AccountDeps = {}): 
     try {
       if (!(await saveAccountCode(db, target, fresh, now))) return reply(401)
     } catch (error) {
-      // El código nuevo ya vale y ya llegó; el anterior caduca solo.
+      // El código ya llegó y vale desde antes de salir, salvo que otra petición lo quitara mientras
+      // tanto: entonces hay que pedir otro.
+      if (!(await accountCodeStands(db, target, fresh))) throw error
       captureException(error)
     }
     return reply(200, { challenge: fresh.challenge })
