@@ -4,6 +4,7 @@ import type { NextConfig } from 'next'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
+import { searchPageHeaders } from './src/lib/site/edge-cache'
 import { publicImageHeaders } from './src/lib/site/public-image-headers'
 import { securityHeaders } from './src/lib/site/security-headers'
 
@@ -24,9 +25,14 @@ const nextConfig: NextConfig = {
   },
   // Sin `X-Powered-By`: ni el de Next ni el que añade withPayload. No dice a nadie qué hay detrás.
   poweredByHeader: false,
-  // Las cabeceras de seguridad en todas las rutas (src/lib/site/security-headers.ts), y
-  // public/img cacheada en el navegador y en la CDN (src/lib/site/public-image-headers.ts).
-  headers: async () => [...(await securityHeaders()), ...(await publicImageHeaders())],
+  // Las cabeceras de seguridad en todas las rutas (src/lib/site/security-headers.ts),
+  // public/img cacheada en el navegador y en la CDN (src/lib/site/public-image-headers.ts) y
+  // /buscar cacheada en la CDN (src/lib/site/edge-cache.ts).
+  headers: async () => [
+    ...(await securityHeaders()),
+    ...(await publicImageHeaders()),
+    ...(await searchPageHeaders()),
+  ],
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],

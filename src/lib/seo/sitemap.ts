@@ -1,7 +1,6 @@
 // /sitemap.xml (backlog B-02), en código puro: lo que un visitante puede abrir, con la fecha
-// de su último cambio. La lectura está en ./read-sitemap.ts y la ruta en src/app/sitemap.ts.
-
-import type { MetadataRoute } from 'next'
+// de su último cambio. La lectura está en ./read-sitemap.ts y la ruta en
+// src/app/sitemap.xml/route.ts.
 
 import { METALOGROS_PATH } from '@/lib/achievements/page'
 import { CHECKLISTS_INDEX_PATH } from '@/lib/checklists/path'
@@ -29,6 +28,8 @@ export interface SitemapData {
   pages: StateDoc[]
 }
 
+export type SitemapEntry = { url: string; lastModified?: Date }
+
 const published = (doc: { _status?: Status }) => doc._status !== 'draft'
 // Una URL de la tabla de redirecciones nunca llega a su página: el proxy la responde antes.
 const isPage = (doc: Doc | StateDoc) =>
@@ -43,7 +44,7 @@ function latest(dates: (string | null | undefined)[]): Date | undefined {
 }
 
 /** Las entradas del sitemap: portada, índices y páginas, con URL absolutas y sin repetir. */
-export function sitemapEntries(data: SitemapData, siteUrl: string): MetadataRoute.Sitemap {
+export function sitemapEntries(data: SitemapData, siteUrl: string): SitemapEntry[] {
   const origin = siteUrl.replace(/\/+$/, '')
   const shown = <T extends { _status?: Status; updatedAt: string }>(docs: T[]) =>
     docs.filter(published).map((doc) => doc.updatedAt)
@@ -60,7 +61,7 @@ export function sitemapEntries(data: SitemapData, siteUrl: string): MetadataRout
     checklists?.toISOString(),
   ])
 
-  const entries: MetadataRoute.Sitemap = []
+  const entries: SitemapEntry[] = []
   const seen = new Set<string>()
   const add = (path: string, lastModified: Date | undefined) => {
     const url = `${origin}${path}`
@@ -80,4 +81,15 @@ export function sitemapEntries(data: SitemapData, siteUrl: string): MetadataRout
     }
   }
   return entries
+}
+
+/** El XML de /sitemap.xml. Las URL llevan un slug validado (isGuideSlug): nada que escapar. */
+export function sitemapXml(entries: SitemapEntry[]): string {
+  const urls = entries.map(
+    ({ url, lastModified }) =>
+      `<url>\n<loc>${url}</loc>\n${
+        lastModified ? `<lastmod>${lastModified.toISOString()}</lastmod>\n` : ''
+      }</url>\n`,
+  )
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('')}</urlset>\n`
 }
