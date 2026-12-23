@@ -4,10 +4,12 @@
 
 import type { Payload } from 'payload'
 
+import { VISITOR } from '../site/read-access'
+
 import type { SitemapData } from './sitemap'
 
 const PUBLISHED = { _status: { equals: 'published' } } as const
-const visitor = { depth: 0, draft: false, pagination: false, overrideAccess: false } as const
+const visitor = { depth: 0, pagination: false, ...VISITOR } as const
 
 export async function readSitemapData(payload: Payload): Promise<SitemapData> {
   const [
@@ -59,8 +61,7 @@ export async function readSitemapData(payload: Payload): Promise<SitemapData> {
       slug: 'dofus-guides-index',
       select: { updatedAt: true },
       depth: 0,
-      draft: false,
-      overrideAccess: false,
+      ...VISITOR,
     }),
   ])
 

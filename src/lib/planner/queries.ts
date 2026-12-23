@@ -17,6 +17,7 @@ import { chooseDungeonBosses } from '@/lib/guides/dungeon-bosses'
 import { isDungeonNote, needKey, noteLines } from '@/lib/guides/need-notes'
 import { mediaImageAsset } from '@/lib/media/image-asset'
 import { cachedList } from '@/lib/site/cached-read'
+import { VISITOR } from '@/lib/site/read-access'
 import type { ImageAsset } from '@/components/ui/types'
 import type { Quest } from '@/payload-types'
 
@@ -35,8 +36,6 @@ const small = (media: unknown): ImageAsset | null => {
   const { original: _original, ...rest } = asset
   return rest
 }
-
-const visitor = { draft: false, overrideAccess: false } as const
 
 const relationId = (value: unknown): number | null =>
   typeof value === 'number'
@@ -74,7 +73,7 @@ async function readQuests(payload: Payload, dofusIds: number[]) {
         select: QUEST_FIELDS,
         depth: 0,
         pagination: false,
-        ...visitor,
+        ...VISITOR,
       })
     ).docs as Quest[],
   )
@@ -99,7 +98,7 @@ async function readQuests(payload: Payload, dofusIds: number[]) {
           select: QUEST_FIELDS,
           depth: 0,
           pagination: false,
-          ...visitor,
+          ...VISITOR,
         })
       ).docs as Quest[],
     )
@@ -134,7 +133,7 @@ export async function buildPlannerData(payload: Payload): Promise<PlannerData> {
       select: { needs: true },
       depth: 0,
       pagination: false,
-      ...visitor,
+      ...VISITOR,
     })
     for (const doc of docs) {
       dofusEntries.set(doc.id, dungeonNeedEntries(doc as unknown as Pick<DofusGuideDoc, 'needs'>))
@@ -157,7 +156,7 @@ export async function buildPlannerData(payload: Payload): Promise<PlannerData> {
           },
           depth: 2,
           pagination: false,
-          ...visitor,
+          ...VISITOR,
         })
       ).docs
     : []
@@ -206,7 +205,7 @@ export async function buildPlannerData(payload: Payload): Promise<PlannerData> {
         populate: { monsters: { name: true, correction: true } },
         depth: 1,
         pagination: false,
-        ...visitor,
+        ...VISITOR,
       }),
       chooseDungeonBosses(payload, labels, { picks }),
     ])
@@ -256,7 +255,7 @@ export async function buildPlannerData(payload: Payload): Promise<PlannerData> {
           select: { dofusId: true, areaName: true },
           depth: 0,
           pagination: false,
-          ...visitor,
+          ...VISITOR,
         })
       : { docs: [] },
     npcIds.length
@@ -266,7 +265,7 @@ export async function buildPlannerData(payload: Payload): Promise<PlannerData> {
           select: { dofusId: true, name: true, renderRight: true, correction: true },
           depth: 1,
           pagination: false,
-          ...visitor,
+          ...VISITOR,
         })
       : { docs: [] },
   ])
