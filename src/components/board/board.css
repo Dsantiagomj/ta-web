@@ -33,6 +33,65 @@
   transform: scale(0.97);
 }
 
+.tb-btn:is(:disabled, [aria-disabled='true']) {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.tb-btn svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tb-btn[data-tone='primary'] {
+  border-radius: 0.625rem;
+  background: var(--color-btn);
+  color: var(--color-btn-ink);
+  font-weight: 700;
+}
+
+.tb-btn[data-tone='primary']:hover:not(:disabled) {
+  background: var(--color-btn-hi);
+}
+
+.tb-btn:is([data-tone='ghost'], [data-tone='danger'], [data-tone='line']) {
+  background: transparent;
+}
+
+.tb-btn:is([data-tone='ghost'], [data-tone='danger'], [data-tone='line']):hover {
+  background: var(--color-raised);
+}
+
+.tb-btn[data-tone='ghost'] {
+  color: var(--color-ink-2);
+}
+
+.tb-btn[data-tone='danger'] {
+  color: var(--color-danger);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-danger) 60%, transparent);
+}
+
+.tb-btn[data-tone='line'] {
+  color: var(--color-accent);
+  box-shadow: inset 0 0 0 1.5px var(--color-accent);
+}
+
+.tb-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tb-acts--end {
+  justify-content: flex-end;
+}
+
 .tb-ib {
   display: grid;
   flex: none;
@@ -62,7 +121,15 @@
   stroke-linejoin: round;
 }
 
-:is(.tb-btn, .tb-ib, .tb-seg__b):focus-visible {
+:is(
+  .tb-btn,
+  .tb-ib,
+  .tb-seg__b,
+  .tb-step button,
+  .tb-menu button,
+  .tb-sel select,
+  .tb-th__w a
+):focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
@@ -129,6 +196,10 @@
   white-space: nowrap;
 }
 
+.tb-panel__h[data-deep] {
+  padding-left: 0.375rem;
+}
+
 /* El título recibe el foco al abrir: dice dónde se está, no es un control. */
 .tb-panel__h h2:focus {
   outline: none;
@@ -148,6 +219,14 @@
 
 .tb-panel__b[data-dir='-1'] {
   animation-name: tb-side-back;
+}
+
+.tb-panel__f {
+  grid-row: 4;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-line);
 }
 
 /* En pantalla ancha la página se estrecha y sigue entera a la vista; en las medianas el panel va
@@ -267,7 +346,7 @@ html[data-board-moving]::view-transition-old(tb-panel):only-child {
 
 .tb-none {
   margin: 0;
-  padding: 0.5rem 1rem 1rem;
+  padding: 0.5rem 1rem 0;
   color: var(--color-ink-2);
   font-size: var(--text-sm);
   line-height: 1.5;
@@ -338,6 +417,16 @@ html[data-board-moving]::view-transition-old(tb-panel):only-child {
   display: flex;
   gap: 0.875rem;
   padding: 0.9375rem 1rem;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.tb-ad__in:hover {
+  background: color-mix(in srgb, var(--color-raised) 55%, transparent);
+}
+
+.tb-ad__in:has(.tb-ad__t:focus-visible) {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
 }
 
 .tb-ad__x {
@@ -353,11 +442,27 @@ html[data-board-moving]::view-transition-old(tb-panel):only-child {
   margin: 0;
 }
 
+/* Toda la fila abre el anuncio; el nombre es el botón. */
 .tb-ad__t {
   min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--color-ink);
   font: 700 1rem / 1.25 var(--font-ui);
+  text-align: left;
   overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.tb-ad__t::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.tb-ad__t:focus-visible {
+  outline: none;
 }
 
 .tb-tag {
@@ -471,6 +576,807 @@ html[data-board-moving]::view-transition-old(tb-panel):only-child {
 .tb-art .tb-art__icon {
   max-width: 72%;
   max-height: 72%;
+}
+
+/* ---------- un anuncio y su conversación ---------- */
+
+.tb-th {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  min-height: 100%;
+  padding: 1.125rem 1rem 1.5rem;
+}
+
+.tb-th:has(> .tb-say) {
+  padding-bottom: 0;
+}
+
+.tb-th > * {
+  flex: none;
+}
+
+.tb-th__h {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.tb-th__h > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.tb-th__h .tb-menu {
+  align-self: flex-start;
+}
+
+.tb-art--lg {
+  width: 4.75rem;
+  height: 4.75rem;
+}
+
+.tb-art--sm {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.tb-micro {
+  margin: 0;
+  color: var(--color-muted);
+  font: 600 var(--text-xs) / 1.4 var(--font-ui);
+}
+
+.tb-th__t {
+  margin: 0.0625rem 0 0;
+  color: var(--color-ink);
+  font: 700 1.25rem / 1.15 var(--font-ui);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco cuando desaparece el botón que se pulsó. */
+.tb-th__t:focus {
+  outline: none;
+}
+
+.tb-th__w {
+  margin: 0.25rem 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+/* Cada sitio entero en su línea, si cabe. */
+.tb-th__w span {
+  display: inline-block;
+  margin-right: 0.3em;
+}
+
+.tb-th__w i {
+  font-style: normal;
+}
+
+.tb-th__w a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.tb-th__ad {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--color-raised) 45%, transparent);
+}
+
+.tb-by {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.tb-by p {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+}
+
+.tb-by b {
+  color: var(--color-ink);
+  font: 700 var(--text-base) / 1.3 var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.tb-by p span {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.tb-th__d {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-base);
+  line-height: 1.55;
+  white-space: pre-line;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.tb-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 0.75rem;
+}
+
+.tb-group .tb-slots {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+}
+
+.tb-group > p {
+  display: grid;
+  flex: 1 1 9rem;
+  margin: 0;
+}
+
+.tb-group b {
+  color: var(--color-accent);
+  font: 700 var(--text-sm) / 1.35 var(--font-ui);
+}
+
+.tb-group b[data-off] {
+  color: var(--color-ink-2);
+}
+
+.tb-group p span {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
+.tb-msgs {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Al traerlos a la vista, por encima de donde se escribe. */
+.tb-msgs > li {
+  scroll-margin-block: 1rem 10.5rem;
+}
+
+.tb-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  animation: tb-rise var(--duration-enter) var(--ease-out);
+}
+
+/* El menú abierto, por encima de los mensajes que siguen. */
+.tb-msg:has(.tb-menu[data-open]) {
+  position: relative;
+  z-index: 2;
+}
+
+.tb-msg__x {
+  min-width: 0;
+  max-width: 36rem;
+}
+
+.tb-msg__w {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+  margin: 0 0 0.25rem;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
+.tb-msg__w b {
+  color: var(--color-ink);
+  font: 700 var(--text-sm) / 1.4 var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.tb-msg__b {
+  width: fit-content;
+  margin: 0;
+  padding: 0.5625rem 0.8125rem;
+  border-radius: 0.25rem 0.875rem 0.875rem;
+  background: var(--color-raised);
+  color: var(--color-ink);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.tb-msg__x > .tb-btn {
+  margin-top: 0.5rem;
+}
+
+.tb-msg__r {
+  margin: 0.25rem 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+.tb-msg .tb-menu {
+  margin: -0.375rem 0 0 auto;
+}
+
+.tb-msg[data-me] {
+  justify-content: flex-end;
+}
+
+.tb-msg[data-me] .tb-msg__x {
+  max-width: 85%;
+}
+
+.tb-msg[data-me] .tb-msg__w {
+  justify-content: flex-end;
+}
+
+.tb-msg[data-me] .tb-msg__b {
+  margin-left: auto;
+  border-radius: 0.875rem 0.25rem 0.875rem 0.875rem;
+  background: color-mix(in srgb, var(--color-accent) 16%, var(--color-surface));
+}
+
+.tb-line {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.tb-new {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-accent-2);
+  font: 700 var(--text-xs) / 1 var(--font-ui);
+}
+
+.tb-new::before,
+.tb-new::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: color-mix(in srgb, var(--color-accent-2) 45%, transparent);
+}
+
+/* Un aviso o una pregunta dentro del anuncio. */
+.tb-note,
+.tb-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  animation: tb-rise var(--duration-enter) var(--ease-out);
+}
+
+/* Al traerla a la vista, por encima de donde se escribe la primera respuesta, lo más alto. */
+.tb-ask {
+  scroll-margin-block: 1rem 17rem;
+}
+
+.tb-ask .tb-acts {
+  margin-left: auto;
+}
+
+.tb-note[data-tone='done'] {
+  border-color: color-mix(in srgb, var(--color-success) 55%, transparent);
+  background: color-mix(in srgb, var(--color-success) 10%, transparent);
+}
+
+:is(.tb-note, .tb-ask) p {
+  flex: 1 1 14rem;
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.tb-note b {
+  color: var(--color-ink);
+}
+
+.tb-note .tb-btn:not([data-tone]) {
+  background: var(--color-surface);
+}
+
+/* ---------- escribir ---------- */
+
+/* Siempre a mano: abajo del todo, o pegado al borde si la conversación es larga. */
+.tb-say {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: grid;
+  gap: 0.625rem;
+  margin-top: auto;
+  padding: 0.75rem 0 max(1rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.tb-say__r {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.tb-say__r > span:not(.tb-face) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tb-say__r b {
+  color: var(--color-ink-2);
+}
+
+.tb-input,
+.tb-sel select {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-well);
+  color: var(--color-ink);
+  font: 400 1rem / 1.5 var(--font-body);
+}
+
+.tb-input {
+  padding: 0.6875rem 0.875rem;
+  resize: vertical;
+}
+
+.tb-input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+.tb-input:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+:is(.tb-input, .tb-sel select)[aria-invalid] {
+  border-color: var(--color-danger);
+}
+
+.tb-input--n {
+  width: 5.5rem;
+  height: 2.75rem;
+  padding-block: 0;
+}
+
+.tb-say .tb-input:not(.tb-input--n) {
+  min-height: 4.5rem;
+  max-height: 12rem;
+  resize: none;
+  field-sizing: content;
+}
+
+.tb-sel {
+  position: relative;
+  display: block;
+}
+
+.tb-sel select {
+  min-height: 2.75rem;
+  padding: 0 2.375rem 0 0.875rem;
+  appearance: none;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.tb-sel option {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.tb-sel svg {
+  position: absolute;
+  top: 50%;
+  right: 0.875rem;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: var(--color-muted);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* ---------- el menú «…» (OptionsMenu.tsx, el de los comentarios) ---------- */
+
+.tb-menu {
+  position: relative;
+  flex: none;
+}
+
+.tb-menu__btn {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-ink-2);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.tb-menu__btn:is(:hover, [aria-expanded='true']) {
+  background: var(--color-raised);
+  color: var(--color-ink);
+}
+
+.tb-menu__btn svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* Cerrado sigue ahí, oculto, para verlo salir. Al abrirse se trae entero a la vista, por encima de
+   donde se escribe. */
+.tb-menu__list {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  z-index: 5;
+  min-width: 13rem;
+  margin: 0;
+  padding: 0.375rem;
+  list-style: none;
+  border: 1px solid var(--color-well-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-float);
+  scroll-margin-block: 1rem 10.5rem;
+  transform: translateY(-0.375rem) scale(0.98);
+  transform-origin: 100% 0;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity var(--duration-fast) var(--ease-in),
+    transform var(--duration-fast) var(--ease-in),
+    visibility var(--duration-fast);
+}
+
+.tb-menu[data-open] .tb-menu__list {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  /* visibility cambia al instante al abrir: si no, focus() llega cuando aún está oculto. */
+  transition-duration: var(--duration-base), var(--duration-base), 0s;
+  transition-timing-function: var(--ease-out);
+}
+
+.tb-menu__list button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-ink);
+  font: 600 var(--text-sm) / 1.2 var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tb-menu__list button:hover:not(:disabled) {
+  background: var(--color-raised);
+}
+
+.tb-menu__list button:disabled {
+  color: var(--color-muted);
+  cursor: default;
+}
+
+.tb-menu__list button[data-danger] {
+  color: var(--color-danger);
+}
+
+/* ---------- publicar ---------- */
+
+.tb-form {
+  display: grid;
+  gap: 1.125rem;
+  padding: 1.125rem 1rem 1.5rem;
+}
+
+.tb-for {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.tb-for p {
+  display: grid;
+  margin: 0;
+}
+
+.tb-for b {
+  color: var(--color-ink);
+  font: 700 1.0625rem / 1.3 var(--font-ui);
+}
+
+.tb-for p span {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.tb-field {
+  display: grid;
+  gap: 0.4375rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tb-field > :is(label, legend),
+.tb-lab {
+  padding: 0;
+  color: var(--color-ink);
+  font: 600 var(--text-sm) / 1.3 var(--font-ui);
+}
+
+.tb-field > legend {
+  margin-bottom: 0.4375rem;
+}
+
+.tb-two {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.125rem 1.75rem;
+}
+
+.tb-say .tb-two {
+  gap: 0.75rem 1rem;
+}
+
+.tb-opts {
+  display: grid;
+  gap: 0.5rem;
+}
+
+/* Con muchos, la lista se desliza y el resto del formulario sigue cerca. */
+.tb-opts[data-many] {
+  max-height: 19rem;
+  padding: 2px;
+  overflow-y: auto;
+}
+
+.tb-opt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.375rem 0.875rem 0.375rem 0.625rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-well);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.tb-opt:hover {
+  background: var(--color-raised);
+}
+
+.tb-opt:has(input:checked) {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.tb-opt:has(input:focus-visible) {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.tb-opt input {
+  order: 3;
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0 0 0 auto;
+  accent-color: var(--color-accent);
+}
+
+.tb-opt input:focus-visible {
+  outline: none;
+}
+
+.tb-opt > span:not(.tb-art) {
+  display: grid;
+  min-width: 0;
+}
+
+.tb-opt b {
+  color: var(--color-ink);
+  font: 700 var(--text-base) / 1.3 var(--font-ui);
+}
+
+.tb-opt small {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.tb-step {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-well);
+}
+
+.tb-step button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-ink);
+  font: 700 1.25rem / 1 var(--font-ui);
+  cursor: pointer;
+}
+
+.tb-step button:hover {
+  background: var(--color-raised);
+}
+
+.tb-step button[aria-disabled='true'] {
+  background: transparent;
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tb-step output {
+  min-width: 1.75rem;
+  color: var(--color-ink);
+  font: 700 1.0625rem / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* ---------- publicar con una cuenta gratis ---------- */
+
+.tb-gate {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1.125rem 1rem;
+  border: 1.5px dashed var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+.tb-gate > svg {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: var(--color-accent-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tb-gate h3 {
+  margin: 0;
+  color: var(--color-ink);
+  font: 700 1.0625rem / 1.35 var(--font-ui);
+}
+
+.tb-gate p {
+  margin: 0.375rem 0 1rem;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* ---------- reportar (el diálogo de los comentarios) ---------- */
+
+.tb-dlg {
+  width: min(100% - 2rem, 26rem);
+  max-height: calc(100dvh - 3rem);
+  /* El preflight de Tailwind deja el <dialog> con margin: 0. */
+  margin: auto;
+  padding: 1.25rem;
+  border: 1px solid var(--color-well-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-dialog);
+  opacity: 0;
+  transform: translateY(0.75rem) scale(0.98);
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out),
+    display var(--duration-base) allow-discrete,
+    overlay var(--duration-base) allow-discrete;
+}
+
+.tb-dlg[open] {
+  opacity: 1;
+  transform: none;
+}
+
+@starting-style {
+  .tb-dlg[open] {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.98);
+  }
+}
+
+.tb-dlg::backdrop {
+  background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+}
+
+.tb-dlg h3 {
+  margin: 0;
+  font: 700 1.25rem / 1.2 var(--font-ui);
+}
+
+.tb-dlg__q {
+  margin: 0.5rem 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.tb-dlg fieldset {
+  display: grid;
+  margin: 0.75rem 0;
+  padding: 0;
+  border: 0;
+}
+
+.tb-dlg label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.tb-dlg input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--color-accent);
+}
+
+.tb-dlg .tb-acts {
+  margin-top: 1rem;
 }
 
 @keyframes tb-rise {

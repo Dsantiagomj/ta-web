@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 
 import { call } from '@/components/game/comments/call'
 
 import { PostRow } from './PostRow'
 import { boardStrings as s } from './strings'
-import type { BoardPage, BoardPlace } from './types'
+import type { BoardPage, BoardPlace, BoardPost, PlaceView } from './types'
 
 // La lista del panel: los anuncios de un sitio o los propios.
 
@@ -16,6 +16,10 @@ export function PostList({
   place,
   server,
   premium,
+  version,
+  onOpen,
+  onPage,
+  nobody,
 }: {
   url: string
   /** Son los de quien mira: manda qué se busca, no quién lo busca. */
@@ -23,6 +27,13 @@ export function PostList({
   place: BoardPlace
   server: string | null
   premium: boolean
+  /** Cambia cuando algo de la lista cambió: se vuelve a pedir sin quitar lo que se ve. */
+  version: number
+  onOpen: (post: BoardPost) => void
+  /** Lo que trajo la primera página. */
+  onPage?: (page: BoardPage) => void
+  /** Lo que sale debajo cuando nadie busca gente aquí. */
+  nobody?: (place: PlaceView) => ReactNode
 }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -31,17 +42,23 @@ export function PostList({
   // Si se acaba de pulsar «Reintentar»: el foco no se pierde con el botón.
   const retried = useRef(false)
 
-  // Sincroniza con la red: pide la primera página al montar y en cada intento.
+  const arrived = useEffectEvent((page: BoardPage | null) => {
+    if (page) {
+      setLoaded({ page, now: Date.now() })
+      onPage?.(page)
+      // Al volver a pedirla sin red, lo que ya se veía sigue ahí.
+    } else setLoaded((before) => before ?? 'error')
+  })
+  // Sincroniza con la red: pide la primera página al montar, en cada intento y cuando algo cambió.
   useEffect(() => {
     let alive = true
     void call<BoardPage>(url).then(({ status, data }) => {
-      if (!alive) return
-      setLoaded(status === 200 && data ? { page: data, now: Date.now() } : 'error')
+      if (alive) arrived(status === 200 ? data : null)
     })
     return () => {
       alive = false
     }
-  }, [url, attempt])
+  }, [url, attempt, version])
 
   // Sincroniza el foco del navegador: el «Reintentar» ya no está si acertó.
   useEffect(() => {
@@ -107,7 +124,7 @@ export function PostList({
       {page.posts.length > 0 ? (
         <ul className="tb-list" ref={list} tabIndex={-1}>
           {page.posts.map((post) => (
-            <PostRow key={post.id} post={post} wide={mine} now={now} />
+            <PostRow key={post.id} post={post} wide={mine} now={now} onOpen={onOpen} />
           ))}
         </ul>
       ) : mine ? (
@@ -117,9 +134,12 @@ export function PostList({
           </p>
         </div>
       ) : (
-        <p className="tb-none">
-          <b>{s.none[place.kind]}</b>
-        </p>
+        <>
+          <p className="tb-none">
+            <b>{s.none[place.kind]}</b> {premium && s.none.first}
+          </p>
+          {page.place && nobody?.(page.place)}
+        </>
       )}
       {page.next && (
         <div className="tb-more-posts">

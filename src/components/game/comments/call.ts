@@ -7,7 +7,7 @@ const JSON_HEADERS = { 'Content-Type': 'application/json' }
  */
 export async function call<T>(
   url: string,
-  write?: { method: 'POST' | 'PATCH' | 'DELETE'; body?: unknown },
+  write?: { method: 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown },
 ): Promise<{ status: number; data: (T & { error?: string }) | null }> {
   try {
     const response = await fetch(url, {
