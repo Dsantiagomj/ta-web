@@ -752,7 +752,8 @@ html[data-board-moving]::view-transition-old(tb-panel):only-child {
 }
 
 /* Al traerlos a la vista, por encima de donde se escribe. */
-.tb-msgs > li {
+.tb-msgs > li,
+.tb-pend {
   scroll-margin-block: 1rem 10.5rem;
 }
 
