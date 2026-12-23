@@ -24,6 +24,7 @@ const MEMBER_TABLES = [
   'member_group',
   'member_group_member',
   'member_import_offer',
+  'member_note',
   'member_profile',
   'member_progress',
   'member_progress_import',
@@ -226,6 +227,13 @@ describe('tablas de miembros', () => {
       'id text',
       'key text',
       'last_request bigint',
+    ])
+    expect(byTable.member_note).toEqual([
+      'guide_id integer',
+      'member_id text',
+      'step text',
+      'text text',
+      'updated_at timestamp with time zone',
     ])
     expect(byTable.member_step_note).toEqual([
       'guide_id integer',
