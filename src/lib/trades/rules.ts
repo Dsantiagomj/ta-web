@@ -28,16 +28,20 @@ export const TRADE_LIMITS = {
   offer: { max: 20, windowMs: DAY },
   /** Contraofertas, cambios de estado, la lista y marcar como leído. */
   edit: { max: 60, windowMs: 60_000 },
+  /** Buscar gente: es la lectura más cara, y nadie pasa tantas páginas en un minuto. */
+  search: { max: 60, windowMs: 60_000 },
   message: { max: 30, windowMs: HOUR },
   report: REPORT_LIMIT,
 } as const
 
 export const tradeEditsKey = (memberId: string) => `trade-edits:${memberId}`
+export const tradeSearchesKey = (memberId: string) => `trade-searches:${memberId}`
 
 /** Las claves de `member_rate_limit` de los intercambios de un miembro (se borran con él). */
 export const tradeRateKeys = (memberId: string) => [
   `trade-offers:${memberId}`,
   tradeEditsKey(memberId),
+  tradeSearchesKey(memberId),
   `trade-messages:${memberId}`,
   `trade-reports:${memberId}`,
 ]
