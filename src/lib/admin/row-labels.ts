@@ -115,6 +115,7 @@ async function loadBatch(apiUrl: string, relationTo: string, ids: number[]) {
       }),
     )
   } catch {
+    // Solo es el texto de la fila en el panel: sin él se ve la etiqueta de siempre.
     return new Map<number, string>()
   }
 }

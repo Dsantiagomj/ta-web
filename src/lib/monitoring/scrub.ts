@@ -36,11 +36,15 @@ function pathOf(url: string): string {
   if (!url.startsWith('/')) {
     try {
       path = new URL(url).pathname
-    } catch {}
+    } catch {
+      // No es una URL: se queda la ruta cortada a mano.
+    }
   }
   try {
     path = decodeURIComponent(path)
-  } catch {}
+  } catch {
+    // Un % suelto no se puede decodificar: se compara la ruta como vino.
+  }
   return path.toLowerCase().replace(/\/{2,}/g, '/')
 }
 
@@ -132,6 +136,7 @@ export function scrubSentryEvent(event: ErrorEvent): ErrorEvent {
   try {
     return scrub(event)
   } catch {
+    // Avisar desde aquí volvería a pasar por esta función: sale lo mínimo, marcado como sin limpiar.
     return minimalEvent(event)
   }
 }

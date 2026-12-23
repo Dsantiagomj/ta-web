@@ -64,6 +64,7 @@ export async function fetchLiveState(
     if (!res.ok) return OFFLINE
     return parseLiveResponse(await res.json())
   } catch {
+    // Lo esperado cuando el worker tarda o cae, y se pregunta a menudo: a Sentry sería ruido.
     return OFFLINE
   }
 }

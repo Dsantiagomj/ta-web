@@ -15,6 +15,7 @@ export async function readTextLimited(request: Request, maxBytes: number): Promi
     if (done) break
     total += value.byteLength
     if (total > maxBytes) {
+      // Ya se rechaza por tamaño: que el cliente haya cortado antes da igual.
       await reader.cancel().catch(() => {})
       return null
     }

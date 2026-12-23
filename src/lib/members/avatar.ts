@@ -34,6 +34,7 @@ export async function processAvatar(input: Buffer): Promise<Buffer | null> {
       .webp({ quality: 82 })
       .toBuffer()
   } catch {
+    // El archivo lo elige el miembro: uno roto no es un fallo del sitio, y recibe su aviso.
     return null
   }
 }

@@ -30,6 +30,8 @@ const freeThemes = FREE_THEMES.join('|')
 // cambia con la página abierta, mientras data-mode-pref siga diciendo «system».
 // Y marca data-notice-closed con el aviso de la portada que el visitante cerró: la regla que
 // llega con el aviso (noticeClosedStyle) lo esconde antes de pintarlo.
+// Sus dos catch van vacíos a propósito: sin acceso a localStorage no hay nada guardado que leer, y
+// este script corre antes que Sentry.
 export const modeScript = `(function () {
   var d = document.documentElement;
   d.setAttribute('data-js', '');

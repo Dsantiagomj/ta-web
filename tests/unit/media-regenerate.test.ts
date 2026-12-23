@@ -7,7 +7,12 @@ import type { Payload } from 'payload'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import packageJson from '../../package.json'
-import { type ObjectGetter, originalReader, regenerationRefusal } from '@/lib/media/regenerate'
+import {
+  type ObjectGetter,
+  originalReader,
+  READ_TIMEOUT_MS,
+  regenerationRefusal,
+} from '@/lib/media/regenerate'
 import type { Media } from '@/payload-types'
 
 describe('regenerationRefusal', () => {
@@ -89,6 +94,7 @@ describe('originalReader', () => {
 
   afterEach(async () => {
     vi.unstubAllGlobals()
+    vi.restoreAllMocks()
     await rm(staticDir, { recursive: true, force: true })
   })
 
@@ -128,8 +134,30 @@ describe('originalReader', () => {
 
     const url = 'https://media.torrentearcano.com/mapa.png'
     expect(await read(media({ url }))).toEqual(original)
-    expect(fetchMock).toHaveBeenCalledWith(url)
+    expect(fetchMock).toHaveBeenCalledWith(url, { signal: expect.any(AbortSignal) })
     expect(s3.send).not.toHaveBeenCalled()
+  })
+
+  it('un original que no termina de llegar se corta, de la URL pública y del bucket', async () => {
+    // Como fetch y el cliente de S3: la petición solo acaba cuando se corta su señal.
+    const hang = (signal?: AbortSignal | null) =>
+      new Promise<never>((_, reject) => {
+        signal?.addEventListener('abort', () => reject(new Error('cortada')))
+      })
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => {
+      const controller = new AbortController()
+      setTimeout(() => controller.abort(), 0)
+      return controller.signal
+    })
+    vi.stubGlobal('fetch', (_url: string, init?: RequestInit) => hang(init?.signal))
+    const s3 = bucket((_command, options) => hang(options?.abortSignal))
+    const read = originalReader(payload, { env: r2, s3 })
+
+    await expect(read(media({ url: 'https://media.ejemplo.com/mapa.png' }))).rejects.toThrow(
+      'cortada',
+    )
+    await expect(read(media({}))).rejects.toThrow(/torrente-media\/mapa\.png de R2: cortada/)
+    expect(timeout.mock.calls).toEqual([[READ_TIMEOUT_MS], [READ_TIMEOUT_MS]])
   })
 
   it('sin R2 lee el original del disco', async () => {

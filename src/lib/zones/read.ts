@@ -1,12 +1,23 @@
 // El fondo de zona de una página, en el servidor y sin DofusDB: la imagen propia de la
 // página o la de la subzona de su misión (src/lib/zones/background.ts). Lo leen las guías de
 // misión y las páginas de logro dentro de su caché, así que no cuesta una consulta por visita.
+import * as Sentry from '@sentry/nextjs'
 import type { Payload } from 'payload'
 
 import type { ImageAsset } from '../../components/ui/types'
 import type { Media } from '../../payload-types'
 import { mediaImageAsset } from '../media/image-asset'
 import { questSubAreaId, type ZoneQuest } from './background'
+
+/**
+ * Sin la imagen, la página sale con el fondo de su zona. Que esté borrada o no sea pública es
+ * normal (404 o 403); cualquier otro fallo llega a Sentry.
+ */
+function missingImage(error: unknown): null {
+  const status = (error as { status?: unknown } | null)?.status
+  if (status !== 404 && status !== 403) Sentry.captureException(error)
+  return null
+}
 
 export async function readZoneBackground(
   payload: Payload,
@@ -25,7 +36,7 @@ export async function readZoneBackground(
       typeof override === 'number'
         ? await payload
             .findByID({ collection: 'media', id: override, depth: 0, overrideAccess: false })
-            .catch(() => null)
+            .catch(missingImage)
         : override
     const own = mediaImageAsset(media)
     if (own) return own

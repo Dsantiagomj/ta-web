@@ -27,10 +27,14 @@ export interface RegenerationResult {
 
 type ReadOriginal = (media: Media) => Promise<Buffer>
 
+/** Lo que espera a un original como mucho, con su descarga: uno colgado no para a los demás. */
+export const READ_TIMEOUT_MS = 60_000
+
 /** Lo que el lector usa del cliente de S3: solo pedir un objeto. */
 export interface ObjectGetter {
   send(
     command: GetObjectCommand,
+    options?: { abortSignal?: AbortSignal },
   ): Promise<{ Body?: { transformToByteArray(): Promise<Uint8Array> } }>
 }
 
@@ -49,7 +53,7 @@ export function originalReader(
 
   return async (media) => {
     if (media.url && /^https?:\/\//.test(media.url)) {
-      const response = await fetch(media.url)
+      const response = await fetch(media.url, { signal: AbortSignal.timeout(READ_TIMEOUT_MS) })
       if (!response.ok) throw new Error(`${media.url} respondió ${response.status}`)
       return Buffer.from(await response.arrayBuffer())
     }
@@ -62,7 +66,10 @@ export function originalReader(
       const key = mediaObjectKey({ ...media, filename })
       // Los errores del SDK no llevan las credenciales; el mensaje solo nombra bucket y clave.
       try {
-        const object = await bucket.send(new GetObjectCommand({ Bucket: settings.bucket, Key: key }))
+        const object = await bucket.send(
+          new GetObjectCommand({ Bucket: settings.bucket, Key: key }),
+          { abortSignal: AbortSignal.timeout(READ_TIMEOUT_MS) },
+        )
         if (!object.Body) throw new Error('respuesta sin contenido')
         return Buffer.from(await object.Body.transformToByteArray())
       } catch (error) {
