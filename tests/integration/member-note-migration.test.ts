@@ -4,7 +4,6 @@ import { eq, inArray } from '@payloadcms/db-postgres/drizzle'
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { adoptCharacterNotes } from '@/lib/members/notes'
 import {
   member,
   memberEntitlement,
@@ -17,8 +16,7 @@ import { NOTES_TO_ACCOUNT } from '@/migrations/20261223_024321_member_note'
 import { startPayload } from './payload'
 
 // Las notas pasan del personaje a la cuenta (PREM-12): la migración copia `member_step_note` en
-// `member_note` sin tocar lo viejo, y `adoptCharacterNotes` hace lo mismo antes de cada lectura con
-// lo que escriba la versión anterior de la web durante un despliegue o tras una vuelta atrás.
+// `member_note` sin tocar lo viejo.
 const GUIDE = 7
 const STEP_A = '6740a1b2c3d4e5f6a7b8c9d0'
 const STEP_B = '6740a1b2c3d4e5f6a7b8c9d1'
@@ -74,12 +72,25 @@ afterAll(async () => {
   await payload.destroy()
 })
 
-const ways = {
-  'la migración': async () => void (await payload.db.drizzle.execute(NOTES_TO_ACCOUNT)),
-  'la lectura': async (id: string) => adoptCharacterNotes(payload.db.drizzle, id),
-}
+const migrate = () => payload.db.drizzle.execute(NOTES_TO_ACCOUNT)
 
-describe.each(Object.entries(ways))('notas del personaje a la cuenta: %s', (_, run) => {
+describe('notas del personaje a la cuenta', () => {
+  it('con la tabla vieja vacía no crea nada', async () => {
+    const db = payload.db.drizzle
+    await db
+      .transaction(async (tx) => {
+        await tx.delete(memberStepNote)
+        await tx.delete(memberNote)
+        await tx.execute(NOTES_TO_ACCOUNT)
+        expect(await tx.select().from(memberNote)).toEqual([])
+        tx.rollback()
+      })
+      .catch((error: Error) => {
+        if (error.name !== 'TransactionRollbackError' && !/rollback/i.test(error.message))
+          throw error
+      })
+  })
+
   it('un personaje: sus notas, tal cual', async () => {
     const who = await accountWith([
       [
@@ -87,7 +98,7 @@ describe.each(Object.entries(ways))('notas del personaje a la cuenta: %s', (_, r
         { step: 'guia', text: 'Hacerla de noche', minute: 2 },
       ],
     ])
-    await run(who.id)
+    await migrate()
     expect(await accountNotes(who.id)).toEqual({
       [`${GUIDE}:${STEP_A}`]: 'Ojo con el fuego',
       [`${GUIDE}:guia`]: 'Hacerla de noche',
@@ -102,7 +113,7 @@ describe.each(Object.entries(ways))('notas del personaje a la cuenta: %s', (_, r
         { step: STEP_A, text: 'otra guía', minute: 3, guide: 8 },
       ],
     ])
-    await run(who.id)
+    await migrate()
     expect(await accountNotes(who.id)).toEqual({
       [`${GUIDE}:${STEP_A}`]: 'del primero',
       [`${GUIDE}:${STEP_B}`]: 'del segundo',
@@ -116,7 +127,7 @@ describe.each(Object.entries(ways))('notas del personaje a la cuenta: %s', (_, r
       [{ step: STEP_A, text: 'nueva', minute: 9 }],
       [{ step: STEP_A, text: 'de en medio', minute: 5 }],
     ])
-    await run(who.id)
+    await migrate()
     expect(await accountNotes(who.id)).toEqual({
       [`${GUIDE}:${STEP_A}`]: 'nueva\n\nde en medio\n\nvieja',
     })
@@ -127,7 +138,7 @@ describe.each(Object.entries(ways))('notas del personaje a la cuenta: %s', (_, r
       [{ step: STEP_A, text: 'igual', minute: 1 }],
       [{ step: STEP_A, text: 'igual', minute: 2 }],
     ])
-    await run(who.id)
+    await migrate()
     expect(await accountNotes(who.id)).toEqual({ [`${GUIDE}:${STEP_A}`]: 'igual' })
   })
 
@@ -137,7 +148,7 @@ describe.each(Object.entries(ways))('notas del personaje a la cuenta: %s', (_, r
       [{ step: STEP_A, text: long, minute: 2 }],
       [{ step: STEP_A, text: longer, minute: 1 }],
     ])
-    await run(who.id)
+    await migrate()
     expect(await accountNotes(who.id)).toEqual({ [`${GUIDE}:${STEP_A}`]: `${long}\n\n${longer}` })
   })
 
@@ -149,7 +160,7 @@ describe.each(Object.entries(ways))('notas del personaje a la cuenta: %s', (_, r
       plan: 'beta',
       status: 'revoked',
     })
-    await run(who.id)
+    await migrate()
     expect(await accountNotes(who.id)).toEqual({ [`${GUIDE}:${STEP_A}`]: 'de antes' })
   })
 
@@ -159,8 +170,8 @@ describe.each(Object.entries(ways))('notas del personaje a la cuenta: %s', (_, r
       [{ step: STEP_A, text: 'dos', minute: 2 }],
     ])
     const before = await oldNotes(who.profiles)
-    await run(who.id)
-    await run(who.id)
+    await migrate()
+    await migrate()
     expect(await accountNotes(who.id)).toEqual({ [`${GUIDE}:${STEP_A}`]: 'dos\n\nuno' })
     expect(await oldNotes(who.profiles)).toEqual(before)
   })
@@ -175,80 +186,15 @@ it('la migración no pisa una nota que la cuenta ya tenga', async () => {
     text: 'de la cuenta',
     updatedAt: at(0),
   })
-  await ways['la migración']()
+  await migrate()
   expect(await accountNotes(who.id)).toEqual({ [`${GUIDE}:${STEP_A}`]: 'de la cuenta' })
-})
-
-describe('lo que la versión anterior escribe después de la migración', () => {
-  const rewrite = (profileId: string, text: string, minute: number) =>
-    payload.db.drizzle
-      .insert(memberStepNote)
-      .values({ profileId, guideId: GUIDE, step: STEP_A, text, updatedAt: at(minute) })
-      .onConflictDoUpdate({
-        target: [memberStepNote.profileId, memberStepNote.guideId, memberStepNote.step],
-        set: { text, updatedAt: at(minute) },
-      })
-  const read = async (id: string) => {
-    await adoptCharacterNotes(payload.db.drizzle, id)
-    return (await accountNotes(id))[`${GUIDE}:${STEP_A}`]
-  }
-  const two = () =>
-    accountWith([
-      [{ step: STEP_A, text: 'uno', minute: 1 }],
-      [{ step: STEP_A, text: 'dos', minute: 2 }],
-    ])
-
-  it('va delante, y nada de lo que había se pierde', async () => {
-    const who = await two()
-    await ways['la migración']()
-    await rewrite(who.profiles[0]!, 'uno, cambiada', 9)
-    expect(await read(who.id)).toBe('uno, cambiada\n\ndos\n\nuno')
-    expect(await read(who.id)).toBe('uno, cambiada\n\ndos\n\nuno')
-  })
-
-  it('con el reloj de la anterior atrasado, también se recoge', async () => {
-    const who = await two()
-    await ways['la migración']()
-    await rewrite(who.profiles[0]!, 'con el reloj atrasado', -5)
-    expect(await read(who.id)).toBe('con el reloj atrasado\n\ndos\n\nuno')
-  })
-
-  it('borrado un personaje, su texto sigue aunque el otro cambie el suyo', async () => {
-    const who = await two()
-    await ways['la migración']()
-    await payload.db.drizzle.delete(memberProfile).where(eq(memberProfile.id, who.profiles[1]!))
-    await rewrite(who.profiles[0]!, 'uno, retocada', 9)
-    expect(await read(who.id)).toContain('dos')
-  })
-
-  it('un personaje creado después de la nota no la reemplaza', async () => {
-    const who = await accountWith([[{ step: STEP_A, text: 'importante', minute: 1 }], []])
-    await ways['la migración']()
-    await payload.db.drizzle.delete(memberProfile).where(eq(memberProfile.id, who.profiles[0]!))
-    await rewrite(who.profiles[1]!, 'otra cosa', 9)
-    expect(await read(who.id)).toBe('otra cosa\n\nimportante')
-  })
-
-  it('muchas lecturas y escrituras a la vez terminan, sin repetir ni perder textos', async () => {
-    const who = await two()
-    await Promise.all(
-      Array.from({ length: 12 }, (_, turn) =>
-        turn % 3 ? read(who.id) : rewrite(who.profiles[turn % 2]!, `cambio ${turn}`, 10 + turn),
-      ),
-    )
-    const texts = (await read(who.id))!.split('\n\n')
-    const last = (await oldNotes(who.profiles)).map((row) => row.text)
-    expect(texts).toEqual(expect.arrayContaining(last))
-    expect(new Set(texts).size).toBe(texts.length)
-  })
 })
 
 it('borrar un personaje no borra las notas de la cuenta; borrar la cuenta, sí', async () => {
   const who = await accountWith([[{ step: STEP_A, text: 'queda', minute: 1 }], []])
   const db = payload.db.drizzle
-  await adoptCharacterNotes(db, who.id)
+  await migrate()
   await db.delete(memberProfile).where(eq(memberProfile.id, who.profiles[0]!))
-  await adoptCharacterNotes(db, who.id)
   expect(await accountNotes(who.id)).toEqual({ [`${GUIDE}:${STEP_A}`]: 'queda' })
   await db.delete(member).where(eq(member.id, who.id))
   expect(await accountNotes(who.id)).toEqual({})

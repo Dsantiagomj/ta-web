@@ -318,8 +318,9 @@ export const memberNote = pgTable(
   (table) => [primaryKey({ columns: [table.memberId, table.guideId, table.step] })],
 )
 
-// Las notas de antes, por personaje. Se quita en un release posterior al que trae `member_note`:
-// mientras, notes.ts escribe en las dos, para que una vuelta atrás no pierda ninguna.
+// Las notas de antes, por personaje. Ya nada la lee ni la escribe: la migración de `member_note` la
+// copió. Sigue aquí un release más porque la versión anterior la usa en `/api/notas` y en «Descargar
+// mis datos», y convive con esta durante el despliegue o tras una vuelta atrás. El siguiente la borra.
 export const memberStepNote = pgTable(
   'member_step_note',
   {

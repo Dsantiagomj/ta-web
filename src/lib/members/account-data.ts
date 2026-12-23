@@ -12,7 +12,6 @@ import { savedGuidesOf } from '@/lib/saved-guides/store'
 
 import { avatarOf } from './avatar'
 import { groupsForExport } from './groups'
-import { adoptCharacterNotes } from './notes'
 import {
   member,
   memberAccount,
@@ -181,7 +180,6 @@ export async function exportAccountData(
         .where(inArray(memberProgress.profileId, profileIds))
         .orderBy(asc(memberProgress.kind), asc(memberProgress.key))
     : []
-  await adoptCharacterNotes(db, memberId)
   const notes = await db
     .select({
       guideId: memberNote.guideId,
