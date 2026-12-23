@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { createMemberAuth, settleMemberBackgroundTasks } from '@/lib/members/auth'
 import { writeEntries } from '@/lib/members/progress'
 import { createProfile, ensureDefaultProfile } from '@/lib/members/profiles'
+import { handleProfilePost } from '@/lib/members/profiles-http'
 import { MAX_IMPORTS_PER_MEMBER } from '@/lib/members/progress-imports'
 import {
   handleImportUndoPost,
@@ -20,6 +21,7 @@ import {
 import {
   member,
   memberEntitlement,
+  memberProfile,
   memberProgress,
   memberProgressImport,
   memberProgressImportRow,
@@ -842,5 +844,98 @@ describe('las importaciones vencidas', () => {
     expect(await ids(me.id)).toHaveLength(1)
     await at(start + HOUR, () => push(me.headers, { entries: [quest('906', NOW)] }))
     expect(await ids(me.id)).toEqual([])
+  })
+})
+
+// Empezar una importación borraba primero los lotes vencidos y después necesitaba al miembro y al
+// personaje: con la cuenta borrándose al revés, cada transacción esperaba a la otra y Postgres
+// cancelaba una (40P01).
+describe('importar o guardar mientras se borra la cuenta o el personaje', () => {
+  type Tx = Parameters<Parameters<Payload['db']['drizzle']['transaction']>[0]>[0]
+
+  /** Espera a que otra transacción se quede esperando a la de `tx`. */
+  async function untilSomeoneWaits(tx: Tx) {
+    for (let i = 0; i < 200; i++) {
+      const found = await tx.execute(
+        sql`select 1 from pg_locks where not granted and pg_backend_pid() = any(pg_blocking_pids(pid))`,
+      )
+      if (found.rows.length > 0) return
+      await new Promise((resolve) => setTimeout(resolve, 10))
+    }
+    throw new Error('Nadie llegó a esperar')
+  }
+
+  /** `other` empieza con la fila ya bloqueada por el borrado, que termina con ella esperando. */
+  async function duringDeletion(
+    remove: { from: typeof member | typeof memberProfile; id: string },
+    other: () => Promise<Response>,
+  ): Promise<Response> {
+    let answer: Promise<Response> | undefined
+    await payload.db.drizzle.transaction(async (tx) => {
+      const row = eq(remove.from.id, remove.id)
+      await tx.select({ id: remove.from.id }).from(remove.from).where(row).for('update')
+      answer = other()
+      await untilSomeoneWaits(tx)
+      await tx.delete(remove.from).where(row)
+    })
+    return answer!
+  }
+
+  const expired = (owner: { id: string; main: string }) =>
+    payload.db.drizzle
+      .insert(memberProgressImport)
+      .values({ memberId: owner.id, profileId: owner.main, createdAt: new Date(NOW - 31 * DAY) })
+
+  it.each([
+    ['la cuenta', (me: { id: string; main: string }) => ({ from: member, id: me.id })],
+    ['el personaje', (me: { id: string; main: string }) => ({ from: memberProfile, id: me.main })],
+  ])(
+    'empezar una importación mientras se borra %s responde 401 y el borrado termina',
+    async (_, target) => {
+      const me = await newMember()
+      await expired(me)
+      captureException.mockClear()
+      const response = await duringDeletion(target(me), () =>
+        handleImportsPost(request('/api/progress/imports', me.headers, 'POST', {}), deps()),
+      )
+      expect(response.status).toBe(401)
+      expect(captureException).not.toHaveBeenCalled()
+    },
+  )
+
+  it('guardar progreso mientras se borra el personaje responde 401 y el borrado termina', async () => {
+    const me = await newMember()
+    captureException.mockClear()
+    const response = await duringDeletion({ from: memberProfile, id: me.main }, () =>
+      push(me.headers, { entries: [quest('907', NOW)] }),
+    )
+    expect(response.status).toBe(401)
+    expect(captureException).not.toHaveBeenCalled()
+  })
+
+  // Sin personaje todavía, guardar o importar crea uno provisional: con la cuenta ya borrada no
+  // hay de quién.
+  it.each([
+    [
+      'guardar progreso',
+      (me: { headers: Headers }) => push(me.headers, { entries: [quest('908', NOW)] }),
+    ],
+    [
+      'empezar una importación',
+      (me: { headers: Headers }) =>
+        handleImportsPost(request('/api/progress/imports', me.headers, 'POST', {}), deps()),
+    ],
+    [
+      'crear el personaje',
+      (me: { headers: Headers }) =>
+        handleProfilePost(request('/api/personajes', me.headers, 'POST', { name: 'Lin' }), deps()),
+    ],
+  ])('%s sin personaje mientras se borra la cuenta responde 401', async (_, other) => {
+    const me = await newMember()
+    await payload.db.drizzle.delete(memberProfile).where(eq(memberProfile.memberId, me.id))
+    captureException.mockClear()
+    const response = await duringDeletion({ from: member, id: me.id }, () => other(me))
+    expect(response.status).toBe(401)
+    expect(captureException).not.toHaveBeenCalled()
   })
 })

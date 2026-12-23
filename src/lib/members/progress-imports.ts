@@ -6,7 +6,9 @@
 // miembro. Sin nadie que sincronice esperan a la siguiente: no hay tarea programada.
 import { and, desc, eq, gte, inArray, lt, ne, sql } from '@payloadcms/db-postgres/drizzle'
 
+import { MemberGoneError } from './gone'
 import {
+  member,
   memberProfile,
   memberProgress,
   memberProgressImport,
@@ -56,6 +58,7 @@ export async function sweepExpiredImports(db: Drizzle, now: number): Promise<voi
 /**
  * Empieza una importación en ese personaje (ya comprobado que es del miembro y que guarda).
  * De paso borra los lotes del miembro que ya no se pueden deshacer y los que pasan del tope.
+ * Si la cuenta se borró mientras tanto, y el personaje con ella, lanza `MemberGoneError`.
  */
 export async function createImport(
   db: Drizzle,
@@ -67,6 +70,20 @@ export async function createImport(
   // corto o largo. El cerrojo dura lo que la transacción.
   return db.transaction(async (tx) => {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`progress-import:${memberId}`}))`)
+    // Primero el miembro, luego el personaje y al final sus lotes: el orden en que los bloquea
+    // borrar la cuenta. Al revés (los lotes vencidos antes), cada transacción esperaría a la otra
+    // y Postgres cancelaría una, a veces el borrado. `key share` es lo que pide el insert de abajo.
+    const [owner] = await tx
+      .select({ id: member.id })
+      .from(member)
+      .where(eq(member.id, memberId))
+      .for('key share')
+    const [profile] = await tx
+      .select({ id: memberProfile.id })
+      .from(memberProfile)
+      .where(eq(memberProfile.id, profileId))
+      .for('key share')
+    if (!owner || !profile) throw new MemberGoneError()
     await tx
       .delete(memberProgressImport)
       .where(

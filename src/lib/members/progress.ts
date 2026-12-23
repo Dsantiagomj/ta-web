@@ -18,6 +18,7 @@ import {
   type QuestEntry,
 } from '@/lib/checklists/progress/store'
 
+import { MemberGoneError } from './gone'
 import {
   memberProfile,
   memberProgress,
@@ -246,6 +247,8 @@ function incomingWins(stored: Slot, incoming: Slot): boolean {
  * Con `importId` (UX-02, progress-imports.ts) cada fila que cambia apunta en el lote cómo estaba
  * antes, la primera vez que el lote la toca, y la hora con la que la deja la última vez. Si el
  * lote ya está deshecho (o no existe) no escribe nada y devuelve `closed: true`.
+ *
+ * Si la cuenta se borró mientras tanto, y el personaje con ella, lanza `MemberGoneError`.
  */
 export async function writeEntries(
   db: Drizzle,
@@ -260,11 +263,12 @@ export async function writeEntries(
   let written = entries
   await db.transaction(async (tx) => {
     // Las escrituras de un perfil van de una en una: la cuenta de abajo vale hasta el final.
-    await tx
+    const [profile] = await tx
       .select({ id: memberProfile.id })
       .from(memberProfile)
       .where(eq(memberProfile.id, profileId))
       .for('no key update')
+    if (!profile) throw new MemberGoneError()
     // Con el perfil bloqueado, deshacer (que lo bloquea primero también) ya terminó o espera:
     // un lote deshecho aquí (o de otro personaje) no recibe filas (`closed`). `key share` hace
     // esperar a quien borre el lote (caducado o pasado del tope) hasta el final: sus filas nunca
