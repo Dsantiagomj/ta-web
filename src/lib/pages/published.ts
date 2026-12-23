@@ -1,37 +1,21 @@
-import config from '@payload-config'
-import { unstable_cache } from 'next/cache'
-import { getPayload } from 'payload'
 import { cache } from 'react'
 
-import { PAGES_REVALIDATE } from '@/lib/pages/cache'
-import { readSitePage, type ReadSitePageOptions } from '@/lib/pages/queries'
-import { warnNearCacheLimit } from '@/lib/site/cache-size'
-import { dataTag, docTag } from '@/lib/site/doc-tag'
+import { cachedDoc, sitePayload } from '@/lib/site/cached-read'
+
+import { readSitePage, type ReadSitePageOptions } from './queries'
 
 export async function readPage(slug: string, options?: ReadSitePageOptions) {
-  return readSitePage(await getPayload({ config }), slug, options)
+  return readSitePage(await sitePayload(), slug, options)
 }
 
-// Lo publicado, en caché con la etiqueta de la propia página y la de los datos de todas
-// (src/lib/site/doc-tag.ts).
-const readPublished = (slug: string) =>
-  unstable_cache(
-    async () =>
-      warnNearCacheLimit(
-        {
-          area: 'paginas',
-          slug,
-          label: `La página ${slug}`,
-          trimIn: 'src/lib/pages/queries.ts',
-        },
-        await readPage(slug),
-      ),
-    ['site-page', slug],
-    {
-      tags: [docTag('pages', slug), dataTag('pages')],
-      revalidate: PAGES_REVALIDATE,
-    },
-  )()
+const readPublished = cachedDoc({
+  key: 'site-page',
+  collection: 'pages',
+  area: 'paginas',
+  label: 'La página',
+  trimIn: 'src/lib/pages/queries.ts',
+  read: readPage,
+})
 
 /**
  * La página suelta publicada del slug, una vez por petición (la piden la página y sus

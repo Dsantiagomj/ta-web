@@ -1,14 +1,8 @@
-import config from '@payload-config'
-import { unstable_cache } from 'next/cache'
-import { getPayload } from 'payload'
 import { cache } from 'react'
 
 import { dungeonPicks, guideQuestIds } from '@/lib/achievements/page'
 import { findGuideAchievement, readNoteItems, readSharedQuests } from '@/lib/achievements/queries'
 import { readDungeonBosses } from '@/lib/guides/dungeon-bosses'
-import { GUIDE_PAGES_REVALIDATE } from '@/lib/guides/cache'
-import { warnNearCacheLimit } from '@/lib/site/cache-size'
-import { dataTag, docTag } from '@/lib/site/doc-tag'
 import {
   guideAchievement,
   guideDungeonNotes,
@@ -23,10 +17,11 @@ import {
   findQuestGiver,
   type FindGuideOptions,
 } from '@/lib/guides/queries'
+import { cachedDoc, sitePayload } from '@/lib/site/cached-read'
 import { readZoneBackground } from '@/lib/zones/read'
 
 export async function readGuide(slug: string, options: FindGuideOptions = {}) {
-  const payload = await getPayload({ config })
+  const payload = await sitePayload()
   const guide = await findGuideBySlug(payload, slug, options)
   if (!guide) return null
   const quest = typeof guide.quest === 'object' && guide.quest ? guide.quest : null
@@ -68,24 +63,14 @@ export async function readGuide(slug: string, options: FindGuideOptions = {}) {
 
 // Lo publicado se guarda en caché con la etiqueta de la propia guía y la de los datos de todas
 // (src/lib/site/doc-tag.ts): los hooks del panel caducan la suya y las de quien la enseña.
-const readPublishedGuide = (slug: string) =>
-  unstable_cache(
-    async () =>
-      warnNearCacheLimit(
-        {
-          area: 'guias',
-          slug,
-          label: `La guía ${slug}`,
-          trimIn: 'src/lib/guides/queries.ts',
-        },
-        await readGuide(slug),
-      ),
-    ['guide-page', slug],
-    {
-      tags: [docTag('quest-guides', slug), dataTag('quest-guides')],
-      revalidate: GUIDE_PAGES_REVALIDATE,
-    },
-  )()
+const readPublishedGuide = cachedDoc({
+  key: 'guide-page',
+  collection: 'quest-guides',
+  area: 'guias',
+  label: 'La guía',
+  trimIn: 'src/lib/guides/queries.ts',
+  read: readGuide,
+})
 
 /**
  * La guía publicada de la página, una vez por petición (la piden la página y sus metadatos).
