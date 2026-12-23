@@ -1,12 +1,11 @@
 // Los manejadores de GET y PUT /api/notas (PREM-12): las notas personales de los pasos de una
 // guía, de la cuenta y no de un personaje. Mismo orden de comprobaciones que progress-http.ts, de
 // la más barata a la más cara: cuentas encendidas (404), Origin en el PUT (403), sesión (401),
-// límite de peticiones (429), tipo y tamaño del cuerpo (415, 413), cuerpo (400), personaje del
-// miembro si llega `profile` (404), Premium (403), guía publicada (404) y, al guardar, el tope de
-// notas de la cuenta (413 `notes_full`).
+// límite de peticiones (429), tipo y tamaño del cuerpo (415, 413), cuerpo (400), Premium (403),
+// guía publicada (404) y, al guardar, el tope de notas de la cuenta (413 `notes_full`).
 // Leer vale con o sin Premium (quien lo dejó sigue viendo sus notas, S4); escribir pide Premium
-// (S8). Una página abierta antes del cambio aún manda `profile`: el GET no lo mira, y el PUT solo
-// reemplaza el texto de ese personaje (`writeNote`). Ninguna respuesta se guarda en una caché.
+// (S8). Una página abierta antes de que fueran de la cuenta aún manda `profile`: se admite y no se
+// mira. Ninguna respuesta se guarda en una caché.
 import { captureException } from '@sentry/nextjs'
 
 import { guidePublishedInPayload } from '@/lib/comments/http'
@@ -16,7 +15,6 @@ import { readTextLimited } from '@/lib/http/body'
 import { memberAuthOptions } from './auth'
 import { membersEnabled } from './flags'
 import { MAX_NOTES_PER_ACCOUNT, isStepKey, parseNoteText, readNotes, writeNote } from './notes'
-import { profileOf } from './profiles'
 import { RATE_LIMIT_WINDOW_MS, takeRateLimit } from './progress'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from './viewer'
 
@@ -35,7 +33,6 @@ export type NotesDeps = {
 }
 
 const NO_STORE = 'private, no-store'
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 /** 500 caracteres de 4 bytes y las comillas del JSON caben en 8 KiB. */
 const MAX_BODY_BYTES = 8 * 1024
 const PUT_KEYS = ['guide', 'step', 'text', 'profile']
@@ -120,17 +117,13 @@ export async function handleNotesPut(request: Request, deps: NotesDeps = {}): Pr
     if (Object.keys(body).some((key) => !PUT_KEYS.includes(key))) {
       return reply(400, { error: 'invalid_body' })
     }
-    const { guide: rawGuide, step, text: rawText, profile } = body as Record<string, unknown>
-    if (profile !== undefined && (typeof profile !== 'string' || !UUID.test(profile))) {
-      return reply(400, { error: 'invalid_profile' })
-    }
+    const { guide: rawGuide, step, text: rawText } = body as Record<string, unknown>
     const guide = parseGuideId(rawGuide)
     if (guide === null) return reply(400, { error: 'invalid_guide' })
     if (!isStepKey(step)) return reply(400, { error: 'invalid_step' })
     const text = parseNoteText(rawText)
     if (text === null) return reply(400, { error: 'invalid_text' })
 
-    if (profile && !(await profileOf(who.memberId, profile, db))) return reply(404)
     // Sin Premium vigente las notas solo se leen (S8).
     if (!who.premium) return reply(403, { error: 'premium_required' })
     if (!(await (deps.guidePublished ?? guidePublishedInPayload)(guide))) {
@@ -138,12 +131,9 @@ export async function handleNotesPut(request: Request, deps: NotesDeps = {}): Pr
     }
 
     const limit = deps.noteLimit ?? MAX_NOTES_PER_ACCOUNT
-    const saved = await writeNote(db, who.memberId, guide, step, text, new Date(now), {
-      profile: profile?.toLowerCase(),
-      limit,
-    })
-    if (saved.full) return reply(413, { error: 'notes_full', limit })
-    return reply(200, { step, text: saved.text })
+    const { full } = await writeNote(db, who.memberId, guide, step, text, new Date(now), limit)
+    if (full) return reply(413, { error: 'notes_full', limit })
+    return reply(200, { step, text })
   } catch (error) {
     captureException(error)
     return reply(500)

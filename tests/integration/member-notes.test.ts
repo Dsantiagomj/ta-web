@@ -17,7 +17,6 @@ import {
   memberNote,
   memberProfile,
   memberRateLimit,
-  memberStepNote,
 } from '@/lib/members/schema'
 
 import { startPayload } from './payload'
@@ -296,193 +295,17 @@ describe('/api/notas: validación', () => {
     expect(rows[0]?.total).toBe(0)
   })
 
-  it('con el personaje de otro miembro, lee solo lo suyo y escribir da 404 sin guardar', async () => {
+  it('el `profile` de una página abierta antes del cambio no se mira: cada quien, sus notas', async () => {
     const mine = await newMember('premium')
     const theirs = await newMember('premium')
     await put(theirs.headers, note(STEP_A, 'ajena'))
 
-    await put(mine.headers, note(STEP_B, 'mía'))
-
-    const write = await put(mine.headers, note(STEP_B, 'x', { profile: theirs.profile }))
+    const write = await put(mine.headers, note(STEP_B, 'mía', { profile: theirs.profile }))
     const read = await get(mine.headers, `?guide=${GUIDE}&profile=${theirs.profile}`)
 
-    expect(write.status).toBe(404)
+    expect(write.status).toBe(200)
     expect((await read.json()).notes).toEqual({ [STEP_B]: 'mía' })
     expect((await get(theirs.headers).then((r) => r.json())).notes).toEqual({ [STEP_A]: 'ajena' })
-  })
-})
-
-// La versión anterior de la web sigue sirviendo unos minutos en cada despliegue, y vuelve si hay
-// que dar marcha atrás. Solo conoce `member_step_note`, por personaje.
-describe('/api/notas: convive con la versión anterior', () => {
-  const oldRows = async (profile: string) =>
-    Object.fromEntries(
-      (
-        await payload.db.drizzle
-          .select()
-          .from(memberStepNote)
-          .where(eq(memberStepNote.profileId, profile))
-      ).map((row) => [row.step, row.text]),
-    )
-  /** Lo que hace la versión anterior al guardar. */
-  const oldWrite = (profileId: string, step: string, text: string, at: number) =>
-    payload.db.drizzle
-      .insert(memberStepNote)
-      .values({ profileId, guideId: GUIDE, step, text, updatedAt: new Date(at) })
-      .onConflictDoUpdate({
-        target: [memberStepNote.profileId, memberStepNote.guideId, memberStepNote.step],
-        set: { text, updatedAt: new Date(at) },
-      })
-  async function twoCharacters() {
-    const who = await newMember('premium')
-    const second = await createProfile(who.id, { name: 'Segunda' }, payload.db.drizzle)
-    if (!second.ok) throw new Error('No creó el segundo personaje')
-    return { ...who, second: second.profile.id }
-  }
-
-  it('lo que se guarda y se borra lo ve la anterior en todos los personajes', async () => {
-    const who = await twoCharacters()
-    await put(who.headers, note(STEP_A, 'a la vista'))
-    await put(who.headers, note(STEP_B, 'de paso'))
-    await put(who.headers, note(STEP_B, ''))
-
-    expect(await oldRows(who.profile)).toEqual({ [STEP_A]: 'a la vista' })
-    expect(await oldRows(who.second)).toEqual({ [STEP_A]: 'a la vista' })
-  })
-
-  it('una nota escrita con la anterior aparece en la cuenta, con cualquier personaje', async () => {
-    const who = await twoCharacters()
-    await put(who.headers, note(STEP_A, 'de la cuenta'))
-    await oldWrite(who.second, STEP_B, 'durante el despliegue', NOW + 1000)
-    await oldWrite(who.second, STEP_A, 'cambiada con la anterior', NOW + 1000)
-
-    expect((await get(who.headers).then((r) => r.json())).notes).toEqual({
-      [STEP_A]: 'cambiada con la anterior\n\nde la cuenta',
-      [STEP_B]: 'durante el despliegue',
-    })
-  })
-
-  it('guardar o borrar tras juntar dos notas: no vuelve ninguna de las viejas', async () => {
-    const who = await twoCharacters()
-    await oldWrite(who.profile, STEP_A, 'una', NOW - 2000)
-    await oldWrite(who.second, STEP_A, 'otra', NOW - 1000)
-    await oldWrite(who.second, STEP_B, 'fuera', NOW - 1000)
-    await get(who.headers)
-
-    await put(who.headers, note(STEP_A, 'solo esta'))
-    await put(who.headers, note(STEP_B, ''))
-
-    expect((await get(who.headers).then((r) => r.json())).notes).toEqual({ [STEP_A]: 'solo esta' })
-    expect(await oldRows(who.second)).toEqual({ [STEP_A]: 'solo esta' })
-  })
-
-  it('con el reloj de la anterior adelantado, lo último que se guarda es lo que queda', async () => {
-    const who = await twoCharacters()
-    await oldWrite(who.profile, STEP_A, 'adelantada', NOW + 60_000)
-    await get(who.headers)
-    await put(who.headers, note(STEP_A, 'la última'))
-    expect((await get(who.headers).then((r) => r.json())).notes).toEqual({ [STEP_A]: 'la última' })
-  })
-
-  it('guardar no se lleva un texto que la página aún no mostró, y la respuesta lo trae', async () => {
-    const who = await twoCharacters()
-    await put(who.headers, note(STEP_A, 'a la vista'))
-    await oldWrite(who.second, STEP_A, 'sin mostrar', NOW + 1000)
-
-    const saved = await put(who.headers, note(STEP_A, 'cambiada')).then((r) => r.json())
-    expect(saved).toEqual({ step: STEP_A, text: 'cambiada\n\nsin mostrar' })
-    await put(who.headers, note(STEP_A, ''))
-    expect((await get(who.headers).then((r) => r.json())).notes).toEqual({})
-  })
-
-  it('si la anterior está guardando a la vez, su texto también queda', async () => {
-    const who = await twoCharacters()
-    await put(who.headers, note(STEP_A, 'a la vista'))
-    // Lo que hace la anterior: bloquea su personaje y guarda; aquí, con el PUT nuevo en medio.
-    const saving = await payload.db.drizzle.transaction(async (tx) => {
-      await tx
-        .select({ id: memberProfile.id })
-        .from(memberProfile)
-        .where(eq(memberProfile.id, who.second))
-        .for('no key update')
-      await tx
-        .update(memberStepNote)
-        .set({ text: 'a la vez', updatedAt: new Date(NOW + 1000) })
-        .where(eq(memberStepNote.profileId, who.second))
-      const request = put(who.headers, note(STEP_A, 'cambiada'))
-      await new Promise((resolve) => setTimeout(resolve, 300))
-      return { request }
-    })
-    expect((await saving.request).status).toBe(200)
-    expect((await get(who.headers).then((r) => r.json())).notes).toEqual({
-      [STEP_A]: 'cambiada\n\na la vez',
-    })
-  })
-
-  // La página abierta antes del cambio enseña solo la nota de su personaje y manda `profile`.
-  describe('una página abierta antes del cambio', () => {
-    const notes = async (headers: Headers) => (await get(headers).then((r) => r.json())).notes
-    async function joined() {
-      const who = await twoCharacters()
-      await oldWrite(who.profile, STEP_A, 'una', NOW - 2000)
-      await oldWrite(who.second, STEP_A, 'otra', NOW - 1000)
-      expect(await notes(who.headers)).toEqual({ [STEP_A]: 'otra\n\nuna' })
-      return who
-    }
-
-    it('cambia solo el texto de su personaje', async () => {
-      const who = await joined()
-      const saved = await put(who.headers, note(STEP_A, 'una bis', { profile: who.profile }))
-      expect(await saved.json()).toEqual({ step: STEP_A, text: 'una bis\n\notra' })
-      await put(who.headers, note(STEP_A, 'una ter', { profile: who.profile }))
-      expect(await notes(who.headers)).toEqual({ [STEP_A]: 'una ter\n\notra' })
-    })
-
-    it('borra solo el texto de su personaje', async () => {
-      const who = await joined()
-      await put(who.headers, note(STEP_A, '', { profile: who.profile }))
-      expect(await notes(who.headers)).toEqual({ [STEP_A]: 'otra' })
-      await put(who.headers, note(STEP_A, '', { profile: who.second }))
-      expect(await notes(who.headers)).toEqual({})
-    })
-
-    it('añade su nota sin tocar la que no enseñaba', async () => {
-      const who = await twoCharacters()
-      await oldWrite(who.second, STEP_A, 'otra', NOW - 1000)
-      await put(who.headers, note(STEP_A, 'nueva', { profile: who.profile }))
-      expect(await notes(who.headers)).toEqual({ [STEP_A]: 'nueva\n\notra' })
-    })
-
-    it('con el mismo texto en los dos, borrar el de uno deja el del otro', async () => {
-      const who = await twoCharacters()
-      await put(who.headers, note(STEP_A, 'igual'))
-      await put(who.headers, note(STEP_A, '', { profile: who.profile }))
-      expect(await notes(who.headers)).toEqual({ [STEP_A]: 'igual' })
-    })
-
-    it('no se lleva lo que la versión anterior guardó en su personaje y nadie leyó', async () => {
-      const who = await joined()
-      await oldWrite(who.profile, STEP_A, 'sin leer', NOW)
-      await put(who.headers, note(STEP_A, 'una bis', { profile: who.profile }))
-      expect(await notes(who.headers)).toEqual({ [STEP_A]: 'una bis\n\nsin leer\n\notra\n\nuna' })
-    })
-
-    it('con un solo personaje, cambia y borra como antes', async () => {
-      const who = await newMember('premium')
-      await oldWrite(who.profile, STEP_A, 'una', NOW - 1000)
-      expect(await notes(who.headers)).toEqual({ [STEP_A]: 'una' })
-      await put(who.headers, note(STEP_A, 'dos', { profile: who.profile }))
-      expect(await notes(who.headers)).toEqual({ [STEP_A]: 'dos' })
-      await put(who.headers, note(STEP_A, '', { profile: who.profile }))
-      expect(await notes(who.headers)).toEqual({})
-    })
-
-    it('un personaje que no es un id, 400 invalid_profile', async () => {
-      const who = await newMember('premium')
-      const response = await put(who.headers, note(STEP_A, 'x', { profile: 'Lin' }))
-      expect(response.status).toBe(400)
-      expect(await response.json()).toEqual({ error: 'invalid_profile' })
-    })
   })
 })
 

@@ -3,8 +3,7 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 /**
  * Copia en `member_note` las notas de cada personaje. Las del mismo miembro, guía y paso se juntan
  * en una, la más reciente primero y sin repetir textos iguales. Solo añade: `member_step_note` no
- * cambia. Se puede correr otra vez: solo escribe las notas que falten. Lo que la versión anterior
- * escriba después lo junta `adoptCharacterNotes` (notes.ts).
+ * cambia. Se puede correr otra vez: solo escribe las notas que falten.
  */
 export const NOTES_TO_ACCOUNT = sql`
   WITH distinct_note AS (
