@@ -1,4 +1,4 @@
-import { loadAchievementPage } from './achievement-data'
+import { loadAchievementPage } from '@/lib/achievements/published'
 import { loadChecklist, loadChecklistDetails } from './checklist-data'
 import { loadGuidePage } from '@/lib/guides/published'
 import { loadDofusGuide } from './dofus-data'
