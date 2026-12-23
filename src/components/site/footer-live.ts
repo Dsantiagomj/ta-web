@@ -63,9 +63,12 @@ export const footerLiveFunction = `function (box) {
     link.target = '_blank';
     link.rel = 'noopener';
     link.appendChild(el('span', 'sr-only', d.liveNewTab));
+    link.setAttribute('aria-describedby', 'live-card-d');
     var p = el('p');
     p.appendChild(link);
-    p.appendChild(el('span', 'live-card__d', name ? '«' + name + '»' : d.liveWatch));
+    var about = el('span', 'live-card__d', name ? '«' + name + '»' : d.liveWatch);
+    about.id = 'live-card-d';
+    p.appendChild(about);
     var card = el('div', 'live-card live-card--on');
     card.appendChild(dot);
     card.appendChild(p);

@@ -97,6 +97,9 @@ describe('la tarjeta de Torre del pie', () => {
     expect(link.textContent).toBe('Torre está en directo (se abre en otra pestaña)')
     expect(card.querySelector('.live-card__d')!.textContent).toBe('«Rush de todos los Dofus»')
     expect(box.textContent).not.toContain('Directos en Twitch y en Kick')
+    // Quien salta de enlace en enlace también oye el título del directo.
+    const described = link.getAttribute('aria-describedby')!
+    expect(box.querySelector(`#${described}`)!.textContent).toBe('«Rush de todos los Dofus»')
   })
 
   it('en directo sin título, invita a verlo en Twitch', async () => {
