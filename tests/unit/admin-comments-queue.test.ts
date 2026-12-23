@@ -180,6 +180,21 @@ describe('lo del tablero (C1)', () => {
     expect(applyAction(queue, 'reported', 'c1', 'delete', true).left).toEqual(['p1', 'c1'])
   })
 
+  it('un mensaje borrado deja de salir alrededor de los demás', () => {
+    const next = item({
+      id: 'c2',
+      reports: 1,
+      board: inBoard({
+        around: [
+          { id: 'c1', name: 'Lin', body: 'Feo', after: false },
+          { id: 'c3', name: 'Yugo', body: 'Calma', after: true },
+        ],
+      }),
+    })
+    const { items } = applyAction([reported, next], 'reported', 'c1', 'delete')
+    expect(items[1]!.board!.around.map((one) => one.id)).toEqual(['c3'])
+  })
+
   it('bloquear a su autor lo marca, y sigue esperando una decisión', () => {
     const { items, left } = applyAction([reported], 'reported', 'c1', 'block')
     expect(left).toEqual([])

@@ -134,7 +134,15 @@ export function applyAction(
   if (action === 'delete') {
     const goes = (item: QueueItem) =>
       item.id === id || (postDeleted && item.board?.postId === target.board?.postId)
-    return { items, left: items.filter(goes).map((item) => item.id) }
+    // Lo borrado tampoco sigue de contexto en los demás.
+    const without = (item: QueueItem): QueueItem =>
+      item.board
+        ? {
+            ...item,
+            board: { ...item.board, around: item.board.around.filter((one) => one.id !== id) },
+          }
+        : item
+    return { items: items.map(without), left: items.filter(goes).map((item) => item.id) }
   }
   const touched = (item: QueueItem) =>
     action === 'block' || action === 'unblock' ? item.memberId === target.memberId : item.id === id

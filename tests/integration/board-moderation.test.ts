@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import { eq } from '@payloadcms/db-postgres/drizzle'
+import { eq, sql } from '@payloadcms/db-postgres/drizzle'
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -14,6 +14,7 @@ import { listBoardModeration, moderateBoard, pendingBoardModeration } from '@/li
 import { CLOSED_THREAD_MS, POST_TTL_MS } from '@/lib/board/rules'
 import { report } from '@/lib/board/safety'
 import { deletePost } from '@/lib/board/write'
+import { deleteAccountData } from '@/lib/members/account-data'
 import { memberPost, memberPostMessage } from '@/lib/members/schema'
 import type { User } from '@/payload-types'
 
@@ -239,12 +240,95 @@ describe('lo que se decide', () => {
     expect(await act('message', message.id, 'hide')).toBe('done')
   })
 
+  it('tras dejarlo, solo cuentan los reportes nuevos', async () => {
+    const { lin, kiwi, post, bad } = await reportedMessage()
+    const [yugo] = (await people('Yugo')) as [Person]
+    await say(kiwi, post.id)
+    await act('post', post.id, 'keep')
+    await act('message', bad.id, 'keep')
+    expect(await queue()).toEqual([])
+    await say(yugo, post.id)
+    await board.message(post.id, yugo, 'Entro')
+    await say(yugo, post.id, bad.id)
+    expect(await queue()).toMatchObject([
+      { id: post.id, memberId: lin.id, reports: 1 },
+      { id: bad.id, reports: 1 },
+    ])
+  })
+
   it('un id inventado, o lo ya borrado, no existe', async () => {
     for (const id of ['nada', randomUUID()]) {
       expect(await act('post', id, 'delete')).toBe('missing')
       expect(await act('message', id, 'hide')).toBe('missing')
     }
   })
+})
+
+describe('a la vez', () => {
+  type Tx = Parameters<Parameters<ReturnType<typeof db>['transaction']>[0]>[0]
+  /** Empieza `hold`, lanza lo demás mientras retiene sus filas y luego lo suelta. */
+  async function whileHeld<T>(hold: (tx: Tx) => Promise<unknown>, jobs: (() => Promise<T>)[]) {
+    let release!: () => void
+    const freed = new Promise<void>((resolve) => (release = resolve))
+    let held!: () => void
+    const isHeld = new Promise<void>((resolve) => (held = resolve))
+    const holder = db().transaction(async (tx) => {
+      await hold(tx)
+      held()
+      await freed
+    })
+    await isHeld
+    const running: Promise<T>[] = []
+    for (const job of jobs) {
+      running.push(job())
+      await new Promise((resolve) => setTimeout(resolve, 300))
+    }
+    release()
+    await holder
+    return Promise.all(running)
+  }
+
+  it('volver a mostrar un anuncio que su autor está borrando no lo publica otra vez', async () => {
+    const [lin] = (await people('Lin')) as [Person]
+    const post = await board.post(lin, { hiddenBy: 'moderator' })
+    const [outcome] = await whileHeld(
+      (tx) => tx.update(memberPost).set({ hiddenBy: 'author' }).where(eq(memberPost.id, post.id)),
+      [() => act('post', post.id, 'show')],
+    )
+    expect(outcome).toBe('missing')
+    expect(await postNow(post.id)).toMatchObject({ hiddenBy: 'author' })
+  })
+
+  it.each(['el panel', 'su autor'])(
+    '%s borra un anuncio mientras quien escribió en él elimina su cuenta: acaban los dos',
+    async (who) => {
+      const [lin, kiwi, yugo] = (await people('Lin', 'Kiwi', 'Yugo')) as [Person, Person, Person]
+      // El borrado de la cuenta se para en este mensaje, ya con sus conversaciones retenidas.
+      const elsewhere = await board.message((await board.post(yugo)).id, kiwi, 'Antes')
+      const post = await board.post(lin)
+      const bad = await board.message(post.id, kiwi, 'Feo')
+      if (who === 'el panel') {
+        await say(lin, post.id, bad.id)
+        await deletePost(db(), lin.id, post.id, Date.now)
+      }
+      await whileHeld<unknown>(
+        (tx) =>
+          tx.execute(
+            sql`select 1 from ${memberPostMessage} where ${memberPostMessage.id} = ${elsewhere.id} for update`,
+          ),
+        [
+          () => deleteAccountData(db(), { memberId: kiwi.id, email: kiwi.email, rateKeys: [] }),
+          () =>
+            who === 'el panel'
+              ? act('message', bad.id, 'delete')
+              : deletePost(db(), lin.id, post.id, Date.now),
+        ],
+      )
+      expect(await messageNow(bad.id)).toBeUndefined()
+      expect(await messageNow(elsewhere.id)).toBeUndefined()
+    },
+    20_000,
+  )
 })
 
 describe('el permiso', () => {
@@ -255,7 +339,7 @@ describe('el permiso', () => {
         code: 'forbidden',
       })
       await expect(
-        moderateBoardAs(db(), actor, { kind: 'message', id: bad.id, action: 'delete' }),
+        moderateBoardAs(db(), actor, { kind: 'message', id: bad.id, action: 'delete' }, ON),
       ).rejects.toMatchObject({ code: 'forbidden' })
       expect(await pendingFor(db(), actor, ON)).toBe(0)
     }
@@ -270,16 +354,24 @@ describe('el permiso', () => {
       { kind: 'message', id: bad.id, action: 'publicar' },
       { kind: 'cuenta', id: bad.id, action: 'delete' },
     ]) {
-      await expect(moderateBoardAs(db(), moderator, input as never)).rejects.toMatchObject({
+      await expect(moderateBoardAs(db(), moderator, input as never, ON)).rejects.toMatchObject({
         code: 'invalid',
       })
     }
     await blockAs(db(), moderator, { memberId: kiwi.id })
     expect(await queue()).toMatchObject([{ id: bad.id, authorBlocked: true }])
-    await moderateBoardAs(db(), moderator, { kind: 'message', id: bad.id, action: 'delete' })
+    await moderateBoardAs(db(), moderator, { kind: 'message', id: bad.id, action: 'delete' }, ON)
     await expect(
-      moderateBoardAs(db(), moderator, { kind: 'message', id: bad.id, action: 'delete' }),
+      moderateBoardAs(db(), moderator, { kind: 'message', id: bad.id, action: 'delete' }, ON),
     ).rejects.toMatchObject({ code: 'not_found' })
+  })
+
+  it('con el tablero apagado no se decide nada', async () => {
+    const { bad } = await reportedMessage()
+    await expect(
+      moderateBoardAs(db(), moderator, { kind: 'message', id: bad.id, action: 'delete' }, {}),
+    ).rejects.toMatchObject({ code: 'not_found' })
+    expect(await messageNow(bad.id)).toBeDefined()
   })
 
   it('el número del menú suma el tablero solo si está encendido', async () => {

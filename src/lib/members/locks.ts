@@ -21,11 +21,27 @@ export async function holdMember(tx: Pick<Drizzle, 'select'>, memberId: string):
 }
 
 /** Si Postgres canceló la transacción porque otra y ella se esperaban (40P01). */
-export function isDeadlock(error: unknown): boolean {
+function isDeadlock(error: unknown): boolean {
   for (let current = error; typeof current === 'object' && current !== null;) {
     const { code, cause } = current as { code?: unknown; cause?: unknown }
     if (code === '40P01') return true
     current = cause
   }
   return false
+}
+
+const DEADLOCK_ATTEMPTS = 5
+
+/**
+ * Repite una transacción que Postgres canceló por un interbloqueo: no llegó a guardar nada. Para
+ * los borrados que arrastran filas de varias cuentas, cuyo orden no se puede fijar aquí.
+ */
+export async function retryDeadlocks<T>(transaction: () => Promise<T>): Promise<T> {
+  for (let left = DEADLOCK_ATTEMPTS - 1; ; left -= 1) {
+    try {
+      return await transaction()
+    } catch (error) {
+      if (left === 0 || !isDeadlock(error)) throw error
+    }
+  }
 }
