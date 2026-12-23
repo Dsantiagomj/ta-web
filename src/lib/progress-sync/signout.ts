@@ -4,11 +4,13 @@
 // guardado en tu cuenta»). `AccountButton` lo llama con `import()` al pulsar «Cerrar sesión» y,
 // con su respuesta, hace la petición de salir y vuelve a cargar la página: enviar, borrar, salir,
 // recargar, en ese orden. Un envío que falla no borra nada.
-import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
+import { CHARACTER_KEY, readCharacters } from '@/lib/checklists/progress/character'
 import { RECENT_CHARACTERS_KEY } from '@/lib/checklists/progress/character-list'
 import { PROGRESS_KEY, readProgress } from '@/lib/checklists/progress/store'
+import { plannerKey } from '@/lib/planner/client/logic'
+import { getMe } from '@/lib/site/me'
 
-import { accountPlannerKeys, forgetAccountTraces } from './account-traces'
+import { forgetAccountTraces } from './account-traces'
 import { toEntries } from './entries'
 import { restoreGuest } from './guest'
 import { startImport } from './imports'
@@ -121,14 +123,18 @@ function clear(storage: SyncStorage, sync: Sync): true {
   return true
 }
 
-function removeCleared(storage: SyncStorage, more: string[] = []): void {
-  for (const key of [...CLEARED, ...more]) {
+function removeKeys(storage: SyncStorage, keys: readonly string[]): void {
+  for (const key of keys) {
     try {
       storage.removeItem(key)
     } catch {
       // Sin acceso a localStorage no hay nada que borrar.
     }
   }
+}
+
+function removeCleared(storage: SyncStorage): void {
+  removeKeys(storage, CLEARED)
   // Lo que se apartó al entrar (UX-01) nunca fue de la cuenta: vuelve a ser lo del navegador.
   restoreGuest(storage)
 }
@@ -152,6 +158,17 @@ export async function clearLocalProgress(
   }
   // Parada la sincronización activa, nada vuelve a apuntar en la cola lo que se borra.
   ;(deps.sync ?? activeSync())?.stop()
-  removeCleared(storage, accountPlannerKeys(storage))
+  // Se leen antes de borrar `ta-web:character`, que dice cuáles son.
+  const ids = (readCharacters(storage)?.list ?? []).map(({ id }) => id)
+  const bound = readState(storage).profile
+  if (bound) ids.push(bound)
+  removeCleared(storage)
   await forgetAccountTraces()
+  // El planificador de los personajes de la cuenta solo existe en este navegador, así que solo se
+  // borra con ella. Los personajes los dice también la sesión de la página, ya contestada: un
+  // «Cerrar sesión en todos» que falló borró los del navegador. No van los de otra cuenta que lo
+  // usó ni la clave suelta, lo guardado sin personaje, que no es de nadie.
+  const me = await getMe()
+  if (me?.signedIn) ids.push(...me.profiles.map(({ id }) => id))
+  removeKeys(storage, ids.map(plannerKey))
 }
