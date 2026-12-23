@@ -50,3 +50,43 @@ export async function holdingMemberInserts<T>(
   })
   return Promise.all(started.requests)
 }
+
+type Query = (...args: unknown[]) => Promise<unknown>
+
+/**
+ * Lanza `start` y, en cuanto toma su cerrojo y hace la primera lectura con él, espera a `meanwhile`
+ * antes de seguir: lo que cambie ahí queda entre esa lectura y la siguiente.
+ */
+export async function pausingAfterFirstRead<T>(
+  payload: Payload,
+  start: () => Promise<T>,
+  meanwhile: () => Promise<unknown>,
+): Promise<T> {
+  const client = await payload.db.pool.connect()
+  const proto = Object.getPrototypeOf(client) as { query: Query }
+  client.release()
+  const query = proto.query
+  // La primera conexión que toma un cerrojo.
+  const holder: unknown[] = []
+  let paused = false
+  const spy = vi.spyOn(proto, 'query').mockImplementation(function (this: unknown, ...args) {
+    const result = query.apply(this, args)
+    const text = (args[0] as { text?: string } | undefined)?.text ?? String(args[0])
+    if (holder.length === 0 && text.includes('pg_advisory_xact_lock')) holder.push(this)
+    else if (!paused && holder[0] === this) {
+      paused = true
+      return result.then(async (rows) => {
+        await meanwhile()
+        return rows
+      })
+    }
+    return result
+  })
+  try {
+    const done = await start()
+    expect(paused).toBe(true)
+    return done
+  } finally {
+    spy.mockRestore()
+  }
+}

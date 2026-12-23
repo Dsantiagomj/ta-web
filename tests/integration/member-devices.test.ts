@@ -2,12 +2,12 @@ import { createHash, createHmac, randomBytes } from 'node:crypto'
 
 import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { DEVICE_COOKIE } from '@/lib/members/devices'
 import { MEMBER_SESSION_COOKIE } from '@/lib/members/auth'
 
-import { holdingMemberInserts } from './fixtures/locks'
+import { holdingMemberInserts, pausingAfterFirstRead, untilSomeoneWaits } from './fixtures/locks'
 import {
   BREACHED_PASSWORD,
   SECRET,
@@ -468,6 +468,37 @@ describe('registros a la vez desde un mismo navegador', () => {
     expect(results.sort()).toEqual(['DEVICE_SIGN_UP_LIMIT', 'DEVICE_SIGN_UP_LIMIT', 'cuenta'])
     expect(await rowsOf(id)).toEqual({ devices: 3, notes: 0 })
   })
+
+  it.each<Way>(['correo', 'google', 'discord'])(
+    'cuenta un registro con %s que termina mientras otro mira el límite',
+    async (way) => {
+      const id = freshDevice()
+      await fillDevice(id, 2)
+      let first: Promise<string | null>
+      let finish = () => {}
+      const held = new Promise<void>((resolve) => (finish = resolve))
+      // El primero ya tiene sitio y espera a crear la cuenta.
+      const holding = payload.db.drizzle.transaction(async (tx) => {
+        await tx.execute(sql`LOCK TABLE member IN SHARE MODE`)
+        first = register(way, id)
+        await untilSomeoneWaits(tx)
+        await held
+      })
+      await vi.waitFor(async () => expect(await rowsOf(id)).toEqual({ devices: 2, notes: 1 }))
+
+      const second = await pausingAfterFirstRead(
+        payload,
+        () => register('google', id),
+        async () => {
+          finish()
+          await holding
+          expect(await first).toBe('cuenta')
+        },
+      )
+      expect(second).toBe('DEVICE_SIGN_UP_LIMIT')
+      expect(await rowsOf(id)).toEqual({ devices: 3, notes: 0 })
+    },
+  )
 
   it('el mismo correo enviado dos veces ocupa un solo sitio, y los dos envíos reciben 200', async () => {
     const id = freshDevice()
