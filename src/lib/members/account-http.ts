@@ -15,6 +15,7 @@ import { sql } from '@payloadcms/db-postgres/drizzle'
 import { boardRateKeys } from '@/lib/board/rules'
 import { commentRateKeys } from '@/lib/comments/rules'
 import { readTextLimited } from '@/lib/http/body'
+import { tradeRateKeys } from '@/lib/trades/rules'
 import { captureException, captureMessage } from '@sentry/nextjs'
 
 import {
@@ -312,6 +313,7 @@ function rateKeysOf(memberId: string, email: string, env: Env): string[] {
     `saved-guides:${memberId}`,
     ...commentRateKeys(memberId),
     ...boardRateKeys(memberId),
+    ...tradeRateKeys(memberId),
   ]
   const secret = memberAuthOptions(env).secret
   if (secret) {

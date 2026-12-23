@@ -11,6 +11,7 @@ import { boardForExport } from '@/lib/board/account'
 import { commentsForExport } from '@/lib/comments/store'
 import { endMember } from '@/lib/live/hub'
 import { savedGuidesOf } from '@/lib/saved-guides/store'
+import { tradesForExport } from '@/lib/trades/account'
 
 import { avatarOf } from './avatar'
 import { signUpNotesOf } from './devices'
@@ -34,7 +35,7 @@ import type { Drizzle } from './viewer'
 export const CREDENTIAL_PROVIDER = 'credential'
 
 /** La versión del formato del archivo: sube si un campo cambia de sentido o desaparece. */
-export const EXPORT_VERSION = 6
+export const EXPORT_VERSION = 7
 
 type Iso = string
 
@@ -132,9 +133,51 @@ export type AccountExport = {
     reports: { postId: string; messageId: string | null; reason: string; createdAt: Iso }[]
     blocked: { name: string | null; createdAt: Iso }[]
   }
+  /**
+   * El intercambio de almas (C2): qué personajes ofrecen sus repetidas y cuáles se guarda, sus
+   * intercambios con las almas de cada ronda (`give`, las que daba él), sus mensajes y pasos, lo que
+   * reportó y lo que cambió en sus contadores al confirmar. Nada que diga quién es la otra persona.
+   */
+  trades: {
+    lists: { profileId: string; listedAt: Iso }[]
+    held: { profileId: string; monsterId: number; quantity: number }[]
+    trades: {
+      id: string
+      profileId: string
+      server: string
+      startedByMe: boolean
+      status: string
+      round: number
+      confirmedAt: Iso | null
+      lastReadAt: Iso | null
+      createdAt: Iso
+      expiresAt: Iso
+      closedAt: Iso | null
+      souls: { round: number; give: boolean; monsterId: number; quantity: number }[]
+    }[]
+    events: {
+      id: string
+      tradeId: string
+      kind: string
+      round: number
+      body: string | null
+      hidden: boolean
+      createdAt: Iso
+    }[]
+    reports: { tradeId: string; eventId: string | null; reason: string; createdAt: Iso }[]
+    changes: {
+      tradeId: string
+      profileId: string
+      monsterId: number
+      before: number
+      after: number
+      undoneAt: Iso | null
+    }[]
+  }
 }
 
 const iso = (date: Date): Iso => date.toISOString()
+const isoOrNull = (date: Date | null): Iso | null => (date ? iso(date) : null)
 
 /** Todo lo que guardamos del miembro, o `null` si ya no existe. */
 export async function exportAccountData(
@@ -229,11 +272,12 @@ export async function exportAccountData(
     .where(eq(memberNote.memberId, memberId))
     .orderBy(asc(memberNote.guideId), asc(memberNote.step))
 
-  const [commented, saved, groups, board] = await Promise.all([
+  const [commented, saved, groups, board, trades] = await Promise.all([
     commentsForExport(db, memberId),
     savedGuidesOf(db, memberId),
     groupsForExport(db, memberId),
     boardForExport(db, memberId),
+    tradesForExport(db, memberId),
   ])
   const devices = await db
     .select({
@@ -291,14 +335,14 @@ export async function exportAccountData(
       source: entitlement.source,
       plan: entitlement.plan,
       status: entitlement.status,
-      currentPeriodEnd: entitlement.currentPeriodEnd ? iso(entitlement.currentPeriodEnd) : null,
+      currentPeriodEnd: isoOrNull(entitlement.currentPeriodEnd),
       providerRef: entitlement.providerRef,
       createdAt: iso(entitlement.createdAt),
     })),
     comments: commented.comments.map((comment) => ({
       ...comment,
       createdAt: iso(comment.createdAt),
-      editedAt: comment.editedAt ? iso(comment.editedAt) : null,
+      editedAt: isoOrNull(comment.editedAt),
     })),
     commentReports: commented.reports.map((report) => ({
       ...report,
@@ -323,13 +367,28 @@ export async function exportAccountData(
       })),
       conversations: board.conversations.map((row) => ({
         ...row,
-        joinedAt: row.joinedAt ? iso(row.joinedAt) : null,
-        leftAt: row.leftAt ? iso(row.leftAt) : null,
+        joinedAt: isoOrNull(row.joinedAt),
+        leftAt: isoOrNull(row.leftAt),
         lastReadAt: iso(row.lastReadAt),
       })),
       messages: board.messages.map((row) => ({ ...row, createdAt: iso(row.createdAt) })),
       reports: board.reports.map((row) => ({ ...row, createdAt: iso(row.createdAt) })),
       blocked: board.blocked.map((row) => ({ ...row, createdAt: iso(row.createdAt) })),
+    },
+    trades: {
+      lists: trades.lists.map((row) => ({ ...row, listedAt: iso(row.listedAt) })),
+      held: trades.held,
+      trades: trades.trades.map((trade) => ({
+        ...trade,
+        confirmedAt: isoOrNull(trade.confirmedAt),
+        lastReadAt: isoOrNull(trade.lastReadAt),
+        createdAt: iso(trade.createdAt),
+        expiresAt: iso(trade.expiresAt),
+        closedAt: isoOrNull(trade.closedAt),
+      })),
+      events: trades.events.map((row) => ({ ...row, createdAt: iso(row.createdAt) })),
+      reports: trades.reports.map((row) => ({ ...row, createdAt: iso(row.createdAt) })),
+      changes: trades.changes.map((row) => ({ ...row, undoneAt: isoOrNull(row.undoneAt) })),
     },
   }
 }
