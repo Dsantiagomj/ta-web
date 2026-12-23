@@ -2,6 +2,7 @@
 // (src/lib/progress-sync/sync.ts) porque cada personaje tiene su propia clave en el navegador:
 // cambiar de personaje no la vacía, y se envía siempre a nombre del suyo. Usa la misma
 // /api/progress, con el tipo `planner`.
+import { readCharacters } from '@/lib/checklists/progress/character'
 import { chunkEntries } from '@/lib/progress-sync/entries'
 import {
   PROGRESS_URL,
@@ -45,6 +46,10 @@ function hasSaved(storage: PlannerStorage, id: string): boolean {
     return false
   }
 }
+
+/** Si el navegador apunta ese personaje entre los de la cuenta; cerrar sesión los borra. */
+const isListed = (storage: PlannerStorage, id: string): boolean =>
+  readCharacters(storage)?.list.some((character) => character.id === id) ?? false
 
 export function readSaved(storage: PlannerStorage, id: string): PlannerSaved {
   try {
@@ -137,8 +142,9 @@ export async function pullPlanner(
     return { status: 'retry' }
   }
   if (!Array.isArray(entries)) return { status: 'retry' }
-  // Se borró mientras tanto: se cerró la sesión, y lo de la cuenta no vuelve a este navegador.
-  if (had && !hasSaved(storage, id)) return { status: 'ok' }
+  // Se cerró la sesión mientras tanto: lo de la cuenta no vuelve a este navegador. Se nota en que su
+  // clave ya no está o, si aún no tenía ninguna, en que ya no se apuntan sus personajes.
+  if ((had && !hasSaved(storage, id)) || !isListed(storage, id)) return { status: 'ok' }
   const saved = readSaved(storage, id)
   const merged = mergeSaved(saved, entries)
   if (merged === saved || !writeSaved(storage, id, merged)) return { status: 'ok' }
