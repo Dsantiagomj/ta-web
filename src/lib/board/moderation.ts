@@ -7,6 +7,7 @@ import { alias, unionAll } from '@payloadcms/db-postgres/drizzle/pg-core'
 import type { ReportReason } from '@/lib/comments/rules'
 import { blockedByPanel, countsSince } from '@/lib/comments/store'
 import { headOf } from '@/lib/members/groups'
+import { retryDeadlocks } from '@/lib/members/locks'
 import { isUuid } from '@/lib/members/page-cursor'
 import {
   memberPost,
@@ -276,49 +277,52 @@ export function moderateBoard(
   clock: () => number,
 ): Promise<'done' | 'post_deleted' | 'missing'> {
   if (!isUuid(item.id)) return Promise.resolve('missing')
-  return db.transaction(async (tx) => {
-    const [found] =
-      item.kind === 'post'
-        ? [{ postId: item.id }]
-        : await tx
-            .select({ postId: memberPostMessage.postId })
-            .from(memberPostMessage)
-            .where(eq(memberPostMessage.id, item.id))
-    if (!found) return 'missing'
-    const { postId } = found
-    // Primero el anuncio, como todo lo que escribe en el tablero (write.ts).
-    const [post] = await tx
-      .select({ hiddenBy: memberPost.hiddenBy, expiresAt: memberPost.expiresAt })
-      .from(memberPost)
-      .where(eq(memberPost.id, postId))
-      .for('update')
-    if (!post) return 'missing'
-    const now = clock()
-    const gone = goneBecause(post, now) !== null
-    if (gone && action !== 'delete') return 'missing'
+  // Borrar un mensaje y su anuncio se cruza con quien elimina su cuenta y escribió en él.
+  return retryDeadlocks(() =>
+    db.transaction(async (tx) => {
+      const [found] =
+        item.kind === 'post'
+          ? [{ postId: item.id }]
+          : await tx
+              .select({ postId: memberPostMessage.postId })
+              .from(memberPostMessage)
+              .where(eq(memberPostMessage.id, item.id))
+      if (!found) return 'missing'
+      const { postId } = found
+      // Primero el anuncio, como todo lo que escribe en el tablero (write.ts).
+      const [post] = await tx
+        .select({ hiddenBy: memberPost.hiddenBy, expiresAt: memberPost.expiresAt })
+        .from(memberPost)
+        .where(eq(memberPost.id, postId))
+        .for('update')
+      if (!post) return 'missing'
+      const now = clock()
+      const gone = goneBecause(post, now) !== null
+      if (gone && action !== 'delete') return 'missing'
 
-    const table = item.kind === 'post' ? memberPost : memberPostMessage
-    const where = eq(table.id, item.id)
-    const changed =
-      action === 'delete'
-        ? await tx.delete(table).where(where).returning({ id: table.id })
-        : await tx
-            .update(table)
-            .set({
-              reportsClearedAt: new Date(now),
-              ...(action === 'hide' && { hiddenBy: 'moderator' }),
-              ...(action === 'show' && { hiddenBy: null }),
-            })
-            .where(action === 'keep' ? and(where, isNull(table.hiddenBy)) : where)
-            .returning({ id: table.id })
-    if (changed.length === 0) return 'missing'
-    if (action !== 'delete') return 'done'
-    if (item.kind === 'post') return 'post_deleted'
-    if (!gone) return 'done'
-    const emptied = await tx
-      .delete(memberPost)
-      .where(and(eq(memberPost.id, postId), sql`not ${awaitsReview}`))
-      .returning({ id: memberPost.id })
-    return emptied.length > 0 ? 'post_deleted' : 'done'
-  })
+      const table = item.kind === 'post' ? memberPost : memberPostMessage
+      const where = eq(table.id, item.id)
+      const changed =
+        action === 'delete'
+          ? await tx.delete(table).where(where).returning({ id: table.id })
+          : await tx
+              .update(table)
+              .set({
+                reportsClearedAt: new Date(now),
+                ...(action === 'hide' && { hiddenBy: 'moderator' }),
+                ...(action === 'show' && { hiddenBy: null }),
+              })
+              .where(action === 'keep' ? and(where, isNull(table.hiddenBy)) : where)
+              .returning({ id: table.id })
+      if (changed.length === 0) return 'missing'
+      if (action !== 'delete') return 'done'
+      if (item.kind === 'post') return 'post_deleted'
+      if (!gone) return 'done'
+      const emptied = await tx
+        .delete(memberPost)
+        .where(and(eq(memberPost.id, postId), sql`not ${awaitsReview}`))
+        .returning({ id: memberPost.id })
+      return emptied.length > 0 ? 'post_deleted' : 'done'
+    }),
+  )
 }

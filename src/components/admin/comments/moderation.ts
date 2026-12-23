@@ -128,8 +128,11 @@ export async function moderateBoardAs(
   db: Drizzle,
   actor: Moderator,
   input: { kind: BoardItemKind; id: string; action: BoardModerationAction },
+  env: Env = process.env,
 ): Promise<{ postDeleted: boolean }> {
   requireModerator(actor)
+  // Apagado, el tablero no existe tampoco para quien modera.
+  if (!boardEnabled(env)) throw new ModerationError('not_found', 'No existe.')
   const { kind, id, action } = input
   if (!isModerationAction(action) || (kind !== 'post' && kind !== 'message')) {
     throw new ModerationError('invalid', 'Acción desconocida.')

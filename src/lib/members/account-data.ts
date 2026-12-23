@@ -14,7 +14,7 @@ import { savedGuidesOf } from '@/lib/saved-guides/store'
 import { avatarOf } from './avatar'
 import { signUpNotesOf } from './devices'
 import { groupsForExport } from './groups'
-import { isDeadlock } from './locks'
+import { retryDeadlocks } from './locks'
 import {
   member,
   memberAccount,
@@ -400,16 +400,8 @@ export async function deleteAccountData(
   db: Drizzle,
   target: { memberId: string; email: string; rateKeys: string[]; emailHash?: string },
 ): Promise<boolean> {
-  for (let left = DELETE_ATTEMPTS - 1; ; left -= 1) {
-    try {
-      return await deleteOnce(db, target)
-    } catch (error) {
-      if (left === 0 || !isDeadlock(error)) throw error
-    }
-  }
+  return retryDeadlocks(() => deleteOnce(db, target))
 }
-
-const DELETE_ATTEMPTS = 5
 
 async function deleteOnce(
   db: Drizzle,
