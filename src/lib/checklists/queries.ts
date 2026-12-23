@@ -86,7 +86,7 @@ async function readObjectiveNames(
 /**
  * El nombre de cada subzona donde está algún objetivo de unas misiones, por su ID de DofusDB, en
  * el idioma del sitio. Las subzonas solo cambian con `pnpm data:quests`, fuera del servidor: como
- * las misiones, se ven al caducar la caché de los detalles (CHECKLISTS_REVALIDATE).
+ * las misiones, se ven al caducar la caché de los detalles (DATA_CACHE_REVALIDATE).
  */
 async function readSubareaNames(
   payload: Payload,

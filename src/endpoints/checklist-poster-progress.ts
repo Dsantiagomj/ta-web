@@ -1,16 +1,13 @@
 import { unstable_cache } from 'next/cache'
 import type { Endpoint, PayloadRequest } from 'payload'
 
-import {
-  CHECKLIST_POSTER_TAG,
-  CHECKLISTS_REVALIDATE,
-  CHECKLISTS_TAG,
-} from '../lib/checklists/cache'
+import { CHECKLIST_POSTER_TAG, CHECKLISTS_TAG } from '../lib/checklists/cache'
 import { checklistEntries } from '../lib/checklists/list'
 import { readPosterModels } from '../lib/checklists/poster-models'
 import { withCardData, type PosterProgressModel } from '../lib/checklists/poster-progress'
 import { POSTER_PROGRESS_PATH } from '../lib/checklists/poster-progress-url'
 import { readChecklists } from '../lib/checklists/queries'
+import { DATA_CACHE_REVALIDATE } from '../lib/site/data-cache'
 import { dataTag } from '../lib/site/doc-tag'
 
 // GET /api/checklists/poster-progress: lo que pide el motor del porcentaje de cada cartel del
@@ -48,7 +45,7 @@ const readModels = (req: PayloadRequest) =>
       return withCardData(models, checklistEntries(published))
     },
     ['checklist-poster-models-2'],
-    { tags: POSTER_PROGRESS_TAGS, revalidate: CHECKLISTS_REVALIDATE },
+    { tags: POSTER_PROGRESS_TAGS, revalidate: DATA_CACHE_REVALIDATE },
   )()
 
 export const checklistPosterProgressEndpoint: Endpoint = {

@@ -4,14 +4,12 @@
 // enlaces), las guías de Dofus (el huevo y el color) y Media (iconos, banners y figuras).
 // Las misiones solo las escribe pnpm data:quests, fuera de Next, donde no hay caché que
 // caducar: lo que cambia (nombres, niveles, objetivos), como lo de la importación, se ve
-// como mucho tras CHECKLISTS_REVALIDATE segundos.
+// como mucho al día siguiente (src/lib/site/data-cache.ts).
 // El índice /checklists y el menú comparten una lectura (loadChecklists) con esta etiqueta.
 //
 // Esta etiqueta marca las listas (el menú, las cifras, la búsqueda, los índices); la lectura de
 // la página de cada documento lleva docTag y dataTag (src/lib/site/doc-tag.ts). Los hooks solo
 // la caducan cuando cambia algo que leen las listas (src/collections/revalidate-guides.ts).
-
-import { DATA_CACHE_REVALIDATE } from '../site/data-cache'
 
 export const CHECKLISTS_TAG = 'checklists'
 
@@ -20,6 +18,3 @@ export const CHECKLISTS_TAG = 'checklists'
  * de todas las checklists publicadas: caduca también cuando una checklist cambia solo su página.
  */
 export const CHECKLIST_POSTER_TAG = 'checklist-poster'
-
-/** Un día, como toda la caché de datos (src/lib/site/data-cache.ts). */
-export const CHECKLISTS_REVALIDATE = DATA_CACHE_REVALIDATE
