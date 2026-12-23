@@ -10,6 +10,7 @@ import { COMMENT_MAX_CHARS, REPORT_REASONS, type ReportReason } from '@/lib/comm
 import type { CommentAuthor, PublicComment } from './types'
 import { entrarHref } from '@/lib/members/client/next-path'
 
+import { call } from './call'
 import {
   counterLabel,
   errorMessage,
@@ -32,29 +33,9 @@ type Page = { comments: PublicComment[]; next: string | null; viewer: Viewer }
 type Entry = { c: PublicComment; i: number }
 type ReportRequest = { comment: PublicComment; opener: HTMLElement | null; key: number }
 
-const JSON_HEADERS = { 'Content-Type': 'application/json' }
 const LEAVE_MS = 320
 const STATUS_MS = 4000
 const CLOCK_MS = 30_000
-
-/** Una llamada a /api/comentarios: nunca lanza; sin red, status 0. */
-async function call<T>(
-  url: string,
-  init?: { method: string; body?: unknown },
-): Promise<{ status: number; data: (T & { error?: string }) | null }> {
-  try {
-    const response = await fetch(url, {
-      method: init?.method,
-      headers: init?.body === undefined ? undefined : JSON_HEADERS,
-      body: init?.body === undefined ? undefined : JSON.stringify(init.body),
-      credentials: 'same-origin',
-    })
-    const data = response.status === 204 ? null : await response.json().catch(() => null)
-    return { status: response.status, data }
-  } catch {
-    return { status: 0, data: null }
-  }
-}
 
 /** La hora de ahora, al minuto: las edades y la ventana de 15 minutos se mueven solas. */
 function useNow(): number {

@@ -270,6 +270,24 @@ test.describe('comentarios en la guía', () => {
     await context.close()
   })
 
+  test('cerrar la pestaña justo después de publicar no pierde el comentario', async ({
+    playwright,
+    browser,
+    request,
+  }) => {
+    const { context, page } = await signedInBrowser(playwright, browser)
+    await open(page)
+    const guide = await page.locator('[data-comments]').getAttribute('data-comments')
+    const text = unique('Me voy ya')
+    await section(page).getByLabel('Tu comentario').fill(text)
+    await section(page).getByRole('button', { name: 'Publicar' }).click()
+    await page.close()
+    await expect
+      .poll(async () => (await request.get(`/api/comentarios?guide=${guide}`)).text())
+      .toContain(text)
+    await context.close()
+  })
+
   test('el menú abierto queda por encima del botón flotante de Ko-fi', async ({
     playwright,
     browser,
