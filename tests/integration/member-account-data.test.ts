@@ -41,6 +41,7 @@ import {
   type HarnessAuth,
 } from './fixtures/member-auth-harness'
 import { saveAvatar } from '@/lib/members/avatar'
+import { setMemberEmailTransport } from '@/lib/members/email'
 import { ensureDefaultProfile } from '@/lib/members/profiles'
 
 import { startPayload } from './payload'
@@ -349,6 +350,38 @@ describe('POST /api/cuenta/codigo', () => {
     expect(rows).toHaveLength(1)
     expect(rows[0]!.value).not.toContain(sent!.code)
     expect(rows[0]!.value).not.toContain(JSON.parse(text).challenge)
+  })
+
+  it('si el correo no sale contesta 500 y el código anterior sigue valiendo', async () => {
+    const m = await seedMember('code-send-fails')
+    const old = await askCode(m, 'export')
+    let unsent = ''
+    setMemberEmailTransport(async (message) => {
+      if ('code' in message) unsent = message.code
+      throw new Error('correo caído')
+    })
+    const failed = await codeRequest(m.headers, { action: 'export' })
+    expect(failed.status).toBe(500)
+    expect(await failed.text()).toBe('')
+
+    // El que no llegó no vale ni queda guardado; solo hay un código vivo, el de antes.
+    expect(unsent).toMatch(/^\d{6}$/)
+    expect((await codeLeftovers(m.id)).rows).toBe(1)
+    if (unsent !== old.code) {
+      expect((await exportRequest(m.headers, { ...old, code: unsent })).status).toBe(403)
+    }
+    expect((await exportRequest(m.headers, old)).status).toBe(200)
+  })
+
+  it('un correo que no sale cuenta igual para los límites de envío', async () => {
+    const m = await seedMember('code-send-fails-rate')
+    setMemberEmailTransport(async () => {
+      throw new Error('correo caído')
+    })
+    for (let i = 0; i < CODE_SEND_LIMIT.max; i++) {
+      expect((await codeRequest(m.headers, { action: 'export' })).status).toBe(500)
+    }
+    expect((await codeRequest(m.headers, { action: 'export' })).status).toBe(429)
   })
 
   it('limita los correos por miembro', async () => {

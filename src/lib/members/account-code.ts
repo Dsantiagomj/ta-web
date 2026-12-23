@@ -7,8 +7,8 @@
 // nuevas: una fila por miembro y acción (`account-code:<acción>:<id>`), con `expires_at`, y el
 // valor es un JSON con `userId` (así `deleteAccountData` la borra con la cuenta) y los HMAC del
 // código y del testigo con el secreto de Better Auth; nunca el código en claro. Pedir otro
-// código sustituye al anterior. Usarlo lo borra en la misma sentencia que lo comprueba, así que
-// dos peticiones a la vez no lo gastan dos veces.
+// código sustituye al anterior, cuando el correo del nuevo ya salió. Usarlo lo borra en la misma
+// sentencia que lo comprueba, así que dos peticiones a la vez no lo gastan dos veces.
 import { createHmac, randomBytes, randomInt, randomUUID } from 'node:crypto'
 
 import { and, eq, gt, sql } from '@payloadcms/db-postgres/drizzle'
@@ -56,17 +56,31 @@ function storedValue(target: AccountCodeTarget, code: string, challenge: string)
   })
 }
 
+export type AccountCode = {
+  /** Las seis cifras: van solo al correo. */
+  code: string
+  /** El testigo: va solo a la página que pidió el código. */
+  challenge: string
+}
+
+/** Un código y su testigo, nuevos. No valen hasta que `saveAccountCode` los guarda. */
+export function newAccountCode(): AccountCode {
+  return {
+    code: String(randomInt(0, 10 ** ACCOUNT_CODE_DIGITS)).padStart(ACCOUNT_CODE_DIGITS, '0'),
+    challenge: randomBytes(24).toString('base64url'),
+  }
+}
+
 /**
- * Crea un código nuevo para este miembro y acción, y borra el que hubiera. Devuelve el código,
- * que va solo al correo, y el testigo, que va solo a la página.
+ * Guarda el código de este miembro y acción, y borra el que hubiera: desde aquí vale el nuevo y
+ * deja de valer el anterior, en la misma transacción. Se llama cuando el correo ya salió.
  */
-export async function issueAccountCode(
+export async function saveAccountCode(
   db: Drizzle,
   target: AccountCodeTarget,
+  { code, challenge }: AccountCode,
   now: number,
-): Promise<{ code: string; challenge: string }> {
-  const code = String(randomInt(0, 10 ** ACCOUNT_CODE_DIGITS)).padStart(ACCOUNT_CODE_DIGITS, '0')
-  const challenge = randomBytes(24).toString('base64url')
+): Promise<void> {
   const identifier = accountCodeIdentifier(target.action, target.memberId)
   await db.transaction(async (tx) => {
     // Dos peticiones a la vez no dejan dos códigos vivos: la segunda espera a la primera.
@@ -81,7 +95,6 @@ export async function issueAccountCode(
       updatedAt: new Date(now),
     })
   })
-  return { code, challenge }
 }
 
 /**
@@ -92,7 +105,7 @@ export async function issueAccountCode(
 export async function consumeAccountCode(
   db: Drizzle,
   target: AccountCodeTarget,
-  given: { code: string; challenge: string },
+  given: AccountCode,
   now: number,
 ): Promise<boolean> {
   if (!CODE_PATTERN.test(given.code) || !CHALLENGE_PATTERN.test(given.challenge)) return false
