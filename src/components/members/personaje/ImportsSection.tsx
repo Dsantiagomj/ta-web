@@ -77,6 +77,10 @@ export function ImportsSection({ profiles }: { profiles: Profile[] }) {
   // subido a medias y el resto queden en una sola «Deshacer» (como al cerrar sesión).
   const unfinished = useRef<{ id: string; profile: string; target: string } | null>(null)
 
+  /** El nombre de ahora: el de la importación es de cuando se pidió la lista. */
+  const nameOf = ({ profile }: ImportSummary) =>
+    profiles.find((p) => p.id === profile.id)?.name ?? profile.name
+
   async function refresh() {
     const listed = await listImports(fetcher)
     if (listed.status === 'ok') setImports(listed.imports)
@@ -194,7 +198,7 @@ export function ImportsSection({ profiles }: { profiles: Profile[] }) {
           {imports.map((item) => (
             <li className="mb-session" key={item.id}>
               <span className="mb-session__main">
-                <strong>{s.into(item.profile.name)}</strong>
+                <strong>{s.into(nameOf(item))}</strong>
                 <span>
                   {item.undoneAt ? s.undone(dateOf(item.undoneAt)) : s.when(dateOf(item.createdAt))}
                 </span>
@@ -223,7 +227,7 @@ export function ImportsSection({ profiles }: { profiles: Profile[] }) {
           <h2 className="mb-dialog__title" id="pj-undo-t">
             {s.undoTitle}
           </h2>
-          <p className="mb-copy">{undoing ? s.undoBody(undoing.profile.name) : null}</p>
+          <p className="mb-copy">{undoing ? s.undoBody(nameOf(undoing)) : null}</p>
           <div className="mb-dialog__act">
             <button
               type="button"

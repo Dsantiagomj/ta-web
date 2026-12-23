@@ -53,6 +53,11 @@ test.describe('/cuenta/personaje', () => {
     await expect(main(page).getByRole('heading', { level: 3, name: 'Lin la Ocra' })).toBeVisible()
     await expect(page.getByRole('status')).toHaveText('Personaje guardado.')
     await expect(page.getByRole('button', { name: 'Editar personaje' })).toBeFocused()
+    // La tarjeta de la cuenta se pone al día sin recargar.
+    await expect(page.locator('.mb-id img')).toHaveAttribute(
+      'src',
+      '/img/game/cabezas/ocra-hombre.webp',
+    )
 
     await page.reload()
     await expect(page.locator('.mb-char__server')).toHaveText('Dakal')

@@ -11,6 +11,9 @@ import { CHARACTER_KEY, writeCharacters } from '@/lib/checklists/progress/charac
 // si hay más de un grupo. Al cambiar el servidor o crear un personaje, la tarjeta pasa a su grupo
 // sin recargar y sin volver a montarse: no se pierden el foco, el aviso ni otro borrador abierto.
 
+const refresh = vi.fn()
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
+
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const mk = (id: string, name: string, server: string | null, isDefault = false): Character => ({
@@ -96,6 +99,7 @@ beforeEach(() => {
   document.body.appendChild(host)
   root = createRoot(host)
   fetchMock.mockReset()
+  refresh.mockReset()
   vi.stubGlobal('fetch', fetchMock)
 })
 
@@ -203,6 +207,13 @@ describe('PersonajesList al cambiar de servidor', () => {
     expect(status.textContent).toBe('Personaje guardado.')
   })
 
+  it('lo demás de la página se pone al día al guardar: la tarjeta de la cuenta y las importaciones', async () => {
+    await render()
+    expect(refresh).not.toHaveBeenCalled()
+    await save('Lin', { ...LIN, name: 'Lina' })
+    expect(refresh).toHaveBeenCalledTimes(1)
+  })
+
   it('otro formulario abierto conserva lo escrito', async () => {
     await render()
     await click(button('Editar personaje', card('Mula')))
@@ -242,6 +253,7 @@ describe('PersonajesList al cambiar de servidor', () => {
 
     expect(outline()).toEqual(['# Tal Kasha', 'Lin', '# Brial', 'Nueva', '# Dakal', 'Mula'])
     expect(document.activeElement).toBe(button('Crear otro personaje'))
+    expect(refresh).toHaveBeenCalledTimes(1)
     expect($('.mb-chars__rest [role="status"]')?.textContent).toBe('Personaje creado.')
   })
 

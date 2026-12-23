@@ -109,6 +109,15 @@ describe('la sección de importaciones', () => {
     expect(undo).toHaveLength(1)
   })
 
+  it('un personaje renombrado en la página sale con su nombre nuevo', async () => {
+    handler = () => json({ imports: [summary()] })
+    await mount()
+    await mount([MARIANA, { ...ANA, name: 'Ana' }, DRACONA])
+    expect(host.textContent).toContain('En «Ana»')
+    await click(button('Deshacer la importación'))
+    expect(host.querySelector('dialog')!.textContent).toContain('«Ana»')
+  })
+
   it('deshacer pide confirmación, deshace y la marca como deshecha', async () => {
     handler = (call) =>
       call.method === 'POST'
