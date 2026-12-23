@@ -142,6 +142,7 @@ export async function claimDelivery(id: string, now: number): Promise<boolean> {
       .returning({ id: memberRateLimit.id })
     return rows.length > 0
   } catch {
+    // El aviso que sigue llega a Sentry igual; lo peor es que se repita.
     return true
   }
 }

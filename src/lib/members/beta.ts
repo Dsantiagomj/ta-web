@@ -36,6 +36,7 @@ const EMAIL =
 
 /** El correo del cuerpo de la petición, sin tocar el cuerpo que leerá Better Auth. */
 async function emailOf(request: Request): Promise<string> {
+  // Un cuerpo que no es JSON se queda sin correo, y Better Auth lo rechaza.
   const body: unknown = await request
     .clone()
     .json()

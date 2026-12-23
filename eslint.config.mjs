@@ -7,6 +7,8 @@ export default defineConfig([
   ...nextTypescript,
   {
     rules: {
+      // Un catch vacío lleva un comentario que diga por qué se ignora, o avisa a Sentry.
+      'no-empty': 'error',
       '@typescript-eslint/no-unused-vars': [
         'error',
         {

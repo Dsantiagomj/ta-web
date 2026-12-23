@@ -134,6 +134,7 @@ export function clearLocalProgress(deps: { storage?: SyncStorage; sync?: Sync } 
     try {
       storage = window.localStorage
     } catch {
+      // Sin acceso a localStorage no hay progreso guardado que borrar.
       return
     }
   }
