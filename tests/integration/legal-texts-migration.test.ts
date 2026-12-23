@@ -8,6 +8,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import config from '@payload-config'
 import { down, up } from '@/migrations/20261223_120000_legal_texts'
 import { LEGAL_PAGES } from '@/lib/legal-texts/content'
+import { colombiaDate } from '@/lib/legal-texts/plan'
 import { publishLegalTexts } from '@/lib/legal-texts/publish'
 import type { Page } from '@/payload-types'
 
@@ -171,17 +172,21 @@ describe('textos legales con el release', () => {
 
   it('deja la versión anterior en el historial, y se puede volver a ella', async () => {
     const { privacy } = await createBoth()
-    await run()
+    // Con la hora real: restaurar pone la suya, y debe quedar por delante.
+    const now = new Date()
+    const updated = expected(PRIVACY, privacy.body, colombiaDate(now))
+    await run(now)
 
     const [latest, previous, ...older] = await versionsOf(privacy.id)
     expect(older).toEqual([])
     expect(latest!.version._status).toBe('published')
-    expect(content(latest!.version.body)).toEqual(expected(PRIVACY, privacy.body))
+    expect(content(latest!.version.body)).toEqual(updated)
     expect(content(previous!.version.body)).toEqual(content(privacy.body))
-    expect(content((await read(privacy.id, true)).body)).toEqual(expected(PRIVACY, privacy.body))
+    expect(content((await read(privacy.id, true)).body)).toEqual(updated)
 
     await payload.restoreVersion({ collection: 'pages', id: previous!.id, overrideAccess: true })
     expect(content((await read(privacy.id)).body)).toEqual(content(privacy.body))
+    expect(content((await read(privacy.id, true)).body)).toEqual(content(privacy.body))
   })
 
   it('guarda la versión anterior aunque el historial no la tenga', async () => {
@@ -297,6 +302,19 @@ describe('textos legales con el release', () => {
     await run()
     expect(await everything(privacy.id)).toBe(before)
     expect(warned()).toContain(COOKIES)
+  })
+
+  it('si alguien ya puso los textos nuevos en una sola, no toca la otra y lo avisa', async () => {
+    const { privacy, cookies } = await createBoth()
+    await run()
+    const [, previous] = await versionsOf(cookies.id)
+    await payload.restoreVersion({ collection: 'pages', id: previous!.id, overrideAccess: true })
+    const before = await everything(privacy.id, cookies.id)
+
+    await run()
+
+    expect(await everything(privacy.id, cookies.id)).toBe(before)
+    expect(warned()).toContain('solo una de las dos')
   })
 
   it('si una está sin publicar, no la publica ni toca la otra', async () => {
