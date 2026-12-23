@@ -11,7 +11,7 @@ import {
   readProgress,
   writeProgress,
 } from '@/lib/checklists/progress/store'
-import { QUEUE_KEY, STATE_KEY, readQueue, readState } from '@/lib/progress-sync/queue'
+import { QUEUE_KEY, STATE_KEY, readQueue, readState, writeState } from '@/lib/progress-sync/queue'
 import { beforeSignOut } from '@/lib/progress-sync/signout'
 import { activeSync, resetProgressSync, startProgressSync } from '@/lib/progress-sync/start'
 import { switchCharacter } from '@/lib/progress-sync/switch'
@@ -295,6 +295,21 @@ describe('cambiar de personaje', () => {
       expect.objectContaining({ key: '3', at: 400 }),
     )
     expect(Object.keys(readProgress(storage).quests)).toEqual(['77'])
+  })
+
+  it('lo marcado durante el cambio, con el reloj por detrás de lo ya enviado, llega a la cuenta', async () => {
+    await linWithUnsent()
+    const storage = window.localStorage
+    writeState(storage, { ...readState(storage), capturedAt: Date.now() + 86_400_000 })
+    const view = followProgress(storage, () => {})
+    onTestFinished(() => view.stop())
+    const switching = switchCharacter('kiwi', { storage })
+    view.update((p, at) => ({ ...p, quests: { ...p.quests, 9: { o: 'done', at } } }))
+    expect(await switching).toBe('ok')
+    const sent = calls.filter((call) => call.method === 'POST' && call.body?.profile === 'lin')
+    expect(sent.flatMap((call) => call.body!.entries)).toContainEqual(
+      expect.objectContaining({ key: '9' }),
+    )
   })
 
   describe('con una marca que no cupo en ningún sitio, si el cambio no sale', () => {

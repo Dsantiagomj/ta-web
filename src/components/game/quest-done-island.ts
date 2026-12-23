@@ -20,7 +20,7 @@
 
 import { localStore } from '@/lib/browser-storage/storage'
 import { activeCharacter, CHARACTER_KEY, readCharacters } from '@/lib/checklists/progress/character'
-import { followProgress } from '@/lib/checklists/progress/follow'
+import { followProgress, type ProgressChange } from '@/lib/checklists/progress/follow'
 import { isQuestDone, markQuest } from '@/lib/checklists/progress/quest-done'
 import {
   isMarkDone,
@@ -88,7 +88,7 @@ export function startQuestDone(): void {
   }
 
   /** Guarda lo que cambia `next` y lo pinta; false si el navegador no deja (y lo dice). */
-  const save = (next: (current: Progress) => Progress) => {
+  const save = (next: ProgressChange) => {
     const saved = live.update(next)
     paint()
     if (!saved) say(s.unsaved)
@@ -102,19 +102,21 @@ export function startQuestDone(): void {
   const toggle = (mark: QuestMark, name: string) => {
     const { on, ids: change } = markChange(mark, has)
     const profile = readState(storage).profile
-    const at = Date.now()
     live.refresh()
     const before = live.progress
-    if (!save((current) => change.reduce((p, id) => markQuest(p, id, on, at), current))) return
+    const all = (current: Progress, now: number) =>
+      change.reduce((p, id) => markQuest(p, id, on, now), current)
+    if (!save(all)) return
     const marked = live.progress
+    /** La hora de lo que hizo este clic en una misión, si sigue como la dejó. */
+    const timeOf = (p: Progress, id: number) =>
+      on ? p.quests[id]?.at : p.quests[id] ? undefined : p.gone?.quests[id]
     /** Lo de antes de marcar: conserva los demás cambios y no pisa una edición posterior. */
     const restored = (current: Progress, now: number): Progress => {
       let next = { ...current, quests: { ...current.quests }, steps: { ...current.steps } }
       for (const id of change) {
-        if (
-          on ? current.quests[id]?.at !== at : current.quests[id] || current.gone?.quests[id] !== at
-        )
-          return current
+        const at = timeOf(current, id)
+        if (at === undefined || at !== timeOf(marked, id)) return current
         const original = before.quests[id]
         if (!original) {
           const cleared = markQuest(next, id, false, now)
@@ -125,7 +127,7 @@ export function startQuestDone(): void {
         const step = original.by?.s
         if (!step || before.steps[step] === marked.steps[step]) continue
         const old = ownEntry(before.steps, step)
-        if (old && ownEntry(current.steps, step)?.at === at) {
+        if (old && ownEntry(current.steps, step)?.at === ownEntry(marked.steps, step)?.at) {
           putEntry(next.steps, step, { ...old, at: now })
         }
       }
@@ -133,8 +135,7 @@ export function startQuestDone(): void {
     }
     say(on ? s.toastDone(name) : s.toastUndone(name), () => {
       if (readState(storage).profile !== profile) return
-      const now = Math.max(Date.now(), at + 1)
-      save((current) => restored(current, now))
+      save(restored)
     })
   }
 

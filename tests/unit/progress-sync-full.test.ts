@@ -35,7 +35,7 @@ const limited = (full: Set<string>) => ({
 })
 type Limited = ReturnType<typeof limited>
 
-/** La cuenta: guarda lo que le llega, o no contesta si está `down`. */
+/** La cuenta: de cada clave guarda lo más reciente, o no contesta si está `down`. */
 function server(initial: SyncEntry[] = []) {
   const stored = new Map(initial.map((entry) => [entry.key, entry]))
   const net = { down: false }
@@ -44,7 +44,9 @@ function server(initial: SyncEntry[] = []) {
     if (url.endsWith('/imports')) return Response.json({ id: 'imp-1', profile: 'p' })
     if (init?.method !== 'POST') return Response.json({ now: 1000, entries: [...stored.values()] })
     const { entries } = JSON.parse(String(init.body)) as { entries: SyncEntry[] }
-    for (const entry of entries) stored.set(entry.key, entry)
+    for (const entry of entries) {
+      if (entry.at >= (stored.get(entry.key)?.at ?? 0)) stored.set(entry.key, entry)
+    }
     return Response.json({ now: 1000 })
   }
   return {
@@ -190,6 +192,40 @@ describe('con el navegador lleno', () => {
       writeProgress(storage, undoTo(readProgress(storage), emptyProgress(), 500))
       expect(await sync.flush({ wait: true })).toBe('ok')
       expect(account.entry('1203')).toMatchObject({ at: 500, removed: true })
+    })
+
+    it('con el reloj hacia atrás, cerrar sesión deja en la cuenta lo último que se marcó', async () => {
+      // En cada uno de los tres clics, la cola y el progreso caben o no.
+      for (let queueFull = 0; queueFull < 8; queueFull += 1) {
+        for (let progressFull = 0; progressFull < 8; progressFull += 1) {
+          localStorage.clear()
+          state()
+          const full = new Set<string>()
+          const { storage, sync, account } = await start(full)
+          const view = followProgress(storage, () => {}, { keepUnsaved: true })
+          for (const [i, now] of [1000, 900, 800].entries()) {
+            full.clear()
+            if (queueFull & (1 << i)) full.add(QUEUE_KEY)
+            if (progressFull & (1 << i)) full.add(PROGRESS_KEY)
+            vi.spyOn(Date, 'now').mockReturnValue(now)
+            view.update((p, at = now) =>
+              p.quests['1']
+                ? undoTo(p, emptyProgress(), at)
+                : done('1', at, { ...p, gone: undefined }),
+            )
+          }
+          vi.restoreAllMocks()
+          await beforeSignOut({ storage, sync, fetch: account.fetch })
+          view.stop()
+          sync.stop()
+          const last = account.entry('1')
+          expect({ queueFull, progressFull, o: last?.value }).toEqual({
+            queueFull,
+            progressFull,
+            o: { o: 'done' },
+          })
+        }
+      }
     })
 
     it('si otra pestaña cerró la sesión, ya no es de ninguna cuenta y no se envía', async () => {

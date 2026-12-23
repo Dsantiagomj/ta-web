@@ -1041,7 +1041,7 @@ export function startPlanner(
   const mark = (id: number, on: boolean) => {
     live.refresh()
     const before = live.progress
-    if (!live.update((current) => markQuest(current, id, on, Date.now()))) {
+    if (!live.update((current, now) => markQuest(current, id, on, now))) {
       say(qd.unsaved)
       return false
     }

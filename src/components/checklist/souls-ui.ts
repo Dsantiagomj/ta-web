@@ -13,7 +13,7 @@
 // la página) se lee de ahí y todo sigue igual.
 import { localStore, storedKeys } from '@/lib/browser-storage/storage'
 import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
-import { followProgress } from '@/lib/checklists/progress/follow'
+import { followProgress, type ProgressChange } from '@/lib/checklists/progress/follow'
 import { legacyHeld, pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
 import {
   migrateSouls,
@@ -170,8 +170,8 @@ export function startSouls(data: SoulsIslandData): () => void {
    * Guarda lo que cambia `next` y lo pinta; sin cambios, no hace nada. false si no quedó guardado,
    * y se dice (sin sitio, solo la primera vez).
    */
-  function save(next: (current: Progress) => Progress): boolean {
-    if (next(live.progress) !== live.progress && refuse()) return false
+  function save(next: ProgressChange): boolean {
+    if (next(live.progress, Date.now()) !== live.progress && refuse()) return false
     const saved = live.update(next)
     if (live.progress === painted) return saved
     if (!saved && !warned) {
@@ -484,7 +484,7 @@ export function startSouls(data: SoulsIslandData): () => void {
     live.refresh()
     const before = completeStages()
     if (on && hide) lingering.add(id)
-    save((current) => setSoul(current, id, on, Date.now()))
+    save((current, now) => setSoul(current, id, on, now))
     const fresh = [...completeStages()].filter((key) => !before.has(key))
     const copies = $$(`.sl-soul[data-soul="${id}"]`)
     for (const row of copies) {
@@ -514,7 +514,7 @@ export function startSouls(data: SoulsIslandData): () => void {
   function step(id: number, by: 1 | -1) {
     live.refresh()
     if (soulCount(live.progress, id) + by < 1) return mark(id, false)
-    save((current) => setSoulCount(current, id, soulCount(current, id) + by, Date.now()))
+    save((current, now) => setSoulCount(current, id, soulCount(current, id) + by, now))
   }
 
   // Cada atributo mueve varias animaciones de distinta duración (la casilla y el destello, el
@@ -580,7 +580,7 @@ export function startSouls(data: SoulsIslandData): () => void {
     if (this.returnValue !== 'reset') return
     const chosen = document.querySelector<HTMLInputElement>('[data-ck-reset="souls"]')?.checked
     if (!chosen) return
-    save((current) => resetSouls(current, data, Date.now()))
+    save((current, now) => resetSouls(current, data, now))
     toast(s.resetDone)
   }
 

@@ -5,7 +5,12 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { NumberedQuests } from '@/components/achievement/AchievementParts'
 import { QuestDock, QuestDoneControl, QuestDoneTag, QuestEnd } from '@/components/game/QuestDone'
 import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
-import { PROGRESS_KEY, readProgress } from '@/lib/checklists/progress/store'
+import {
+  emptyGone,
+  emptyProgress,
+  PROGRESS_KEY,
+  readProgress,
+} from '@/lib/checklists/progress/store'
 
 // La isla de Premium de «Misiones hechas en toda la web» (QUEST-1..3) sobre el marcado real del
 // servidor: la guía, una lista de misiones y una tarjeta del índice de Dofus.
@@ -98,6 +103,20 @@ describe('la guía de una misión', () => {
     // Y «Deshacer» quita solo lo de aquí.
     toast()!.querySelector('button')!.click()
     expect(Object.keys(readProgress(localStorage).quests)).toEqual(['4'])
+  })
+
+  it('«Deshacer» funciona también con el reloj por detrás de la marca anterior', async () => {
+    const later = Date.now() + 3_600_000
+    localStorage.setItem(
+      PROGRESS_KEY,
+      JSON.stringify({ ...emptyProgress(), gone: { ...emptyGone(), quests: { 5: later } } }),
+    )
+    await start()
+    guideButton().click()
+    expect(readProgress(localStorage).quests[5]?.at).toBe(later + 1)
+    toast()!.querySelector('button')!.click()
+    expect(readProgress(localStorage).quests[5]).toBeUndefined()
+    expect(readProgress(localStorage).gone?.quests[5]).toBe(later + 2)
   })
 
   it('al volver con atrás enseña lo que otra página marcó', async () => {
