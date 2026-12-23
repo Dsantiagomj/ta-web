@@ -1,7 +1,13 @@
 import { NextRequest } from 'next/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { answerLookup, classifyPath, linkRedirects, lookupToken } from '@/lib/redirects/known-slugs'
+import {
+  answerLookup,
+  classifyPath,
+  indexLookup,
+  linkRedirects,
+  lookupToken,
+} from '@/lib/redirects/known-slugs'
 import { resolveSiteLink } from '@/lib/site/site-links'
 import { proxy } from '@/proxy'
 
@@ -242,24 +248,27 @@ describe('answerLookup', () => {
   }
 
   it('una página publicada es conocida y no redirige', () => {
-    expect(answerLookup(data, 'seis-pies-bajo-tierra')).toEqual({ known: true })
+    expect(answerLookup(indexLookup(data), 'seis-pies-bajo-tierra')).toEqual({ known: true })
   })
 
   it('una dirección cambiada lleva a su destino final, siguiendo la cadena', () => {
-    expect(answerLookup(data, 'el-extrao-ermitao')).toEqual({
+    expect(answerLookup(indexLookup(data), 'el-extrao-ermitao')).toEqual({
       known: true,
       to: 'el-extrano-ermitano',
     })
-    expect(answerLookup(data, 'viejo')).toEqual({ known: true, to: 'seis-pies-bajo-tierra' })
+    expect(answerLookup(indexLookup(data), 'viejo')).toEqual({
+      known: true,
+      to: 'seis-pies-bajo-tierra',
+    })
   })
 
   it('una página que publica una dirección vieja gana a su fila', () => {
     const both = { ...data, pages: [...data.pages, 'viejo'] }
-    expect(answerLookup(both, 'viejo')).toEqual({ known: true })
+    expect(answerLookup(indexLookup(both), 'viejo')).toEqual({ known: true })
   })
 
   it('lo que no está en ninguna parte es desconocido', () => {
-    expect(answerLookup(data, 'zz-azar')).toEqual({ known: false })
+    expect(answerLookup(indexLookup(data), 'zz-azar')).toEqual({ known: false })
   })
 
   it('una cadena que da la vuelta no redirige, pero la dirección sigue siendo conocida', () => {
@@ -270,7 +279,7 @@ describe('answerLookup', () => {
         ['b', 'a'],
       ] as [string, string][],
     }
-    expect(answerLookup(loop, 'a')).toEqual({ known: true })
+    expect(answerLookup(indexLookup(loop), 'a')).toEqual({ known: true })
   })
 })
 

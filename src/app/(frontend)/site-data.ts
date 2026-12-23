@@ -13,7 +13,7 @@ import { GUIDE_PAGES_REVALIDATE, GUIDE_PAGES_TAG } from '@/lib/guides/cache'
 import { PAGES_REVALIDATE, PAGES_TAG } from '@/lib/pages/cache'
 import { pageNavItems } from '@/lib/pages/page'
 import { readPageNav } from '@/lib/pages/queries'
-import { REDIRECTS_TAG } from '@/lib/redirects/cache'
+import { REDIRECTS_TAG, SLUG_LOOKUP_TAGS } from '@/lib/redirects/cache'
 import { SECTION_PAGES_REVALIDATE, SECTION_PAGES_TAG } from '@/lib/section-pages/cache'
 import { readSectionNav } from '@/lib/section-pages/queries'
 import { countSiteGuides } from '@/lib/site/counts'
@@ -162,15 +162,5 @@ export async function loadLiveSlug(): Promise<LiveSlug> {
 export const loadSlugLookup = unstable_cache(
   async () => readSlugLookup(await getPayload({ config })),
   ['slug-lookup'],
-  {
-    tags: [
-      GUIDE_PAGES_TAG,
-      ACHIEVEMENT_PAGES_TAG,
-      DOFUS_GUIDES_TAG,
-      CHECKLISTS_TAG,
-      PAGES_TAG,
-      REDIRECTS_TAG,
-    ],
-    revalidate: GUIDE_PAGES_REVALIDATE,
-  },
+  { tags: SLUG_LOOKUP_TAGS, revalidate: GUIDE_PAGES_REVALIDATE },
 )

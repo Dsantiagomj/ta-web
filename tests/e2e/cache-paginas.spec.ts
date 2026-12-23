@@ -194,6 +194,57 @@ test.describe('direcciones desconocidas', () => {
     expect(await response.text()).toBe('')
   })
 
+  // El proxy responde con una copia en memoria de la lista (src/lib/redirects/slug-snapshot.ts):
+  // lo que se guarda en el panel no puede esperar a que caduque.
+  test('publicar, cambiar de dirección, redirigir y despublicar se ven en la siguiente visita', async ({
+    request,
+  }) => {
+    await login(request)
+    const slug = `${MARK}-recien-publicada`
+    const status = async (path: string) => (await request.get(path, { maxRedirects: 0 })).status()
+    const movedTo = async (path: string) => {
+      const response = await request.get(path, { maxRedirects: 0 })
+      expect(response.status(), path).toBe(308)
+      return new URL(response.headers().location, 'http://localhost').pathname
+    }
+    let pageId: number | undefined
+    try {
+      // La lista ya está leída, y la dirección, preguntada: sin caducarla sería un 404.
+      expect(await status(`/${slug}`)).toBe(404)
+      expect(await status(`/${slug}`)).toBe(404)
+
+      const created = await request.post('/api/pages', {
+        data: { title: 'Recién publicada', slug, state: 'published', _status: 'published' },
+      })
+      expect(created.ok()).toBe(true)
+      pageId = ((await created.json()) as { doc: { id: number } }).doc.id
+      expect(await status(`/${slug}`)).toBe(200)
+
+      const renamed = await request.patch(`/api/pages/${pageId}`, {
+        data: { slug: `${slug}-dos`, _status: 'published' },
+      })
+      expect(renamed.ok()).toBe(true)
+      expect(await status(`/${slug}-dos`)).toBe(200)
+      expect(await movedTo(`/${slug}`)).toBe(`/${slug}-dos`)
+
+      expect(await status(`/${slug}-vieja`)).toBe(404)
+      const redirect = await request.post('/api/redirects', {
+        data: { from: `${slug}-vieja`, to: seedGuide.slug },
+      })
+      expect(redirect.ok()).toBe(true)
+      expect(await movedTo(`/${slug}-vieja`)).toBe(`/${seedGuide.slug}`)
+
+      const unpublished = await request.patch(`/api/pages/${pageId}`, {
+        data: { _status: 'draft' },
+      })
+      expect(unpublished.ok()).toBe(true)
+      expect(await status(`/${slug}-dos`)).toBe(404)
+    } finally {
+      if (pageId) await request.delete(`/api/pages/${pageId}`)
+      await request.delete(`/api/redirects?where[from][like]=${slug}`)
+    }
+  })
+
   test('lo que sí existe sigue como antes: la redirección de un slug cambiado, lo no publicado y lo antiguo', async ({
     request,
   }) => {
