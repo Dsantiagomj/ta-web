@@ -2,6 +2,8 @@ import { PgDialect } from '@payloadcms/db-postgres/drizzle/pg-core'
 import type { SQL } from '@payloadcms/db-postgres/drizzle'
 import { describe, expect, it } from 'vitest'
 
+import { MEMBER_PROGRESS_KINDS } from '@/lib/members/schema'
+
 import { migrations } from '../../src/migrations'
 
 // La migración de las cuentas de miembros solo toca tablas `member*`: las de Payload
@@ -58,4 +60,27 @@ describe.each([
       expect(down).toMatch(new RegExp(`DROP TABLE[^;]*"${table}"`))
     }
   })
+})
+
+// Un tipo nuevo sin su migración no falla al compilar: falla al guardar, en producción.
+it('las migraciones dejan en la base todos los tipos de progreso del esquema', async () => {
+  const kinds: string[] = []
+  for (const { name } of MEMBER_MIGRATIONS) {
+    const up = await statementsOf('up', name)
+    const created = /CREATE TYPE [^;]*"member_progress_kind" AS ENUM\(([^)]*)\)/.exec(up)
+    const added = up.matchAll(
+      /ALTER TYPE [^;]*"member_progress_kind" ADD VALUE (?:IF NOT EXISTS )?'([^']+)'/g,
+    )
+    if (created) kinds.push(...created[1]!.split(',').map((kind) => kind.trim().slice(1, -1)))
+    kinds.push(...[...added].map((match) => match[1]!))
+  }
+  expect(kinds).toEqual([...MEMBER_PROGRESS_KINDS])
+})
+
+// Bajar no borra lo del planificador de nadie: la web de antes salta esas filas, y el navegador no
+// vuelve a subir lo que ya dio por guardado. Subir otra vez encuentra el tipo puesto.
+it('volver atrás en el tipo del planificador no toca la base, y subir otra vez no falla', async () => {
+  const { name } = migrationNamed('member_planner_kind')
+  expect(await statementsOf('down', name)).toBe('')
+  expect(await statementsOf('up', name)).toContain("ADD VALUE IF NOT EXISTS 'planner'")
 })
