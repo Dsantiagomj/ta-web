@@ -14,7 +14,7 @@ import { createHmac } from 'node:crypto'
 import { sql } from '@payloadcms/db-postgres/drizzle'
 import { commentRateKeys } from '@/lib/comments/rules'
 import { readTextLimited } from '@/lib/http/body'
-import { captureException, captureMessage } from '@sentry/nextjs'
+import { captureMessage } from '@sentry/nextjs'
 
 import {
   consumeAccountCode,
@@ -28,6 +28,7 @@ import { deleteAccountData, exportAccountData, memberExists } from './account-da
 import { MEMBER_SESSION_COOKIE, PER_EMAIL_LIMITS, memberAuthOptions, getMemberAuth } from './auth'
 import { sendMemberEmail } from './email'
 import { membersEnabled } from './flags'
+import { replyToFailure } from './gone'
 import { memberRateLimit } from './schema'
 import { HINT_OFF } from './session-hint'
 import { memberDb, type Drizzle } from './viewer'
@@ -237,8 +238,7 @@ export async function handleCodePost(request: Request, deps: AccountDeps = {}): 
     if (!(await saveAccountCode(db, target, fresh, now))) return reply(401)
     return reply(200, { challenge: fresh.challenge })
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }
 
@@ -275,8 +275,7 @@ export async function handleExportPost(
       },
     })
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }
 
@@ -340,7 +339,6 @@ export async function handleDeletePost(
     captureMessage('account_deleted', 'info')
     return withCookies(reply(200, { deleted: true }), expiredSessionCookies())
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }

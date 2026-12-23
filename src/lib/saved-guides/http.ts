@@ -7,12 +7,12 @@
 // en PUT, DELETE y POST (403), sesión (401), límite de peticiones (429), id (404), Premium (403),
 // guía publicada (404), tope (409).
 // Nada de esto se guarda en una caché: lleva `private, no-store`.
-import { captureException } from '@sentry/nextjs'
 
 import { guideLevel, guideZone, type GuideDoc } from '@/lib/guides/page'
 import { takeLimit } from '@/lib/members/account-http'
 import { memberAuthOptions } from '@/lib/members/auth'
 import { membersEnabled } from '@/lib/members/flags'
+import { replyToFailure } from '@/lib/members/gone'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from '@/lib/members/viewer'
 
 import { markSeen, removeGuide, saveGuide, savedGuidesOf } from './store'
@@ -156,8 +156,7 @@ export async function handleSavedGuidesGet(
     })
     return reply(200, { plan: viewer.plan, guides })
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }
 
@@ -180,8 +179,7 @@ export async function handleSavedGuidePut(
     if (outcome === 'limit') return reply(409, { error: 'saved_limit' })
     return reply(outcome === 'created' ? 201 : 200, { id: guideId })
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }
 
@@ -200,8 +198,7 @@ export async function handleSavedGuideDelete(
     await removeGuide(ready.db, ready.viewer.memberId, guideId)
     return reply(204)
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }
 
@@ -220,7 +217,6 @@ export async function handleSavedGuideSeen(
     await markSeen(ready.db, ready.viewer.memberId, guideId, new Date(ready.now))
     return reply(204)
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }

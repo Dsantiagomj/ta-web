@@ -2,9 +2,9 @@
 // misiones tiene hechas. Solo Premium. Mismo orden de comprobaciones que el GET de
 // /api/progress: cuentas encendidas (404), sesión (401), límite compartido de peticiones (429);
 // luego Premium (403 `premium_required`) y los parámetros (400 `bad_request`). Nunca en caché.
-import { captureException } from '@sentry/nextjs'
 
 import { membersEnabled } from './flags'
+import { replyToFailure } from './gone'
 import { RATE_LIMIT_WINDOW_MS, takeRateLimit } from './progress'
 import type { ProgressDeps } from './progress-http'
 import { parseTeamQuery, readTeamProgress } from './team-progress'
@@ -40,7 +40,6 @@ export async function handleTeamGet(request: Request, deps: ProgressDeps = {}): 
 
     return reply(200, { profiles: await readTeamProgress(db, viewer.memberId, ids) })
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }

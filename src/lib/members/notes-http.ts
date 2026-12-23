@@ -8,7 +8,6 @@
 // cualquier clave de más. Solo enseña las notas de un personaje, y guardar desde ella pisaría sin
 // avisar lo que la nota de la cuenta tenga de otro; con el error conserva lo escrito y hay que
 // recargarla. Ninguna respuesta se guarda en una caché.
-import { captureException } from '@sentry/nextjs'
 
 import { guidePublishedInPayload } from '@/lib/comments/http'
 import { parseGuideId } from '@/lib/comments/rules'
@@ -16,6 +15,7 @@ import { readTextLimited } from '@/lib/http/body'
 
 import { memberAuthOptions } from './auth'
 import { membersEnabled } from './flags'
+import { replyToFailure } from './gone'
 import { MAX_NOTES_PER_ACCOUNT, isStepKey, parseNoteText, readNotes, writeNote } from './notes'
 import { RATE_LIMIT_WINDOW_MS, takeRateLimit } from './progress'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from './viewer'
@@ -87,8 +87,7 @@ export async function handleNotesGet(request: Request, deps: NotesDeps = {}): Pr
     const notes = await readNotes(db, who.memberId, guide)
     return reply(200, { guide, notes, canWrite: who.premium })
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }
 
@@ -137,7 +136,6 @@ export async function handleNotesPut(request: Request, deps: NotesDeps = {}): Pr
     if (full) return reply(413, { error: 'notes_full', limit })
     return reply(200, { step, text })
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply)
   }
 }
