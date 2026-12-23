@@ -6,8 +6,12 @@
 // Lo que se desmarca no deja un hueco: queda apuntado en `gone` con su hora, para que mezclar con
 // una copia más antigua, donde seguía marcado, no lo vuelva a marcar (./merge.ts).
 //
-// Todo acceso a localStorage va en try/catch: sin él (modo privado, cuota llena, bloqueado) la
-// checklist sigue funcionando, solo que no guarda.
+// Sin almacenamiento (modo privado, cuota llena, bloqueado) la checklist sigue funcionando, solo que
+// no guarda (browser-storage/storage.ts).
+import { PROGRESS_KEY } from '@/lib/browser-storage/keys'
+import { readKey, readText, writeText, type StoredKey } from '@/lib/browser-storage/storage'
+
+export { PROGRESS_KEY }
 
 /**
  * Una clave de lo conseguido en sus partes: el objeto y, tras el último «#», el paso. El objeto
@@ -20,8 +24,6 @@ export function ownedParts(key: string): [string, string | undefined] {
 
 /** La parte de lo conseguido de los objetos de los prerrequisitos: «<clave>#pre». */
 export const PREREQUISITE_PART = 'pre'
-
-export const PROGRESS_KEY = 'ta-web:progress'
 
 /** El contador más alto de una alma. */
 export const SOUL_COUNT_MAX = 999
@@ -215,13 +217,15 @@ export function parseBackup(text: string): Progress | null {
   return intact ? parsed : null
 }
 
-export function readProgress(storage: ProgressStorage): Progress {
-  try {
-    return parseProgress(storage.getItem(PROGRESS_KEY))
-  } catch {
-    return emptyProgress()
-  }
-}
+/** El progreso tal como se guarda, en `ta-web:progress` y en lo apartado al entrar (guest.ts). */
+export const progressFormat = { parse: parseProgress, text: JSON.stringify } satisfies Omit<
+  StoredKey<Progress>,
+  'name'
+>
+const progressKey: StoredKey<Progress> = { name: PROGRESS_KEY, ...progressFormat }
+
+export const readProgress = (storage: Pick<ProgressStorage, 'getItem'>): Progress =>
+  readKey(storage, progressKey)
 
 /**
  * El progreso de una isla abierta. Otra pestaña puede guardar sin que esta se entere a tiempo (la
@@ -232,13 +236,7 @@ export function readProgress(storage: ProgressStorage): Progress {
 export function openProgress(storage: ProgressStorage) {
   /** Lo último leído o escrito aquí; `undefined` si aún no se pudo leer. */
   let seen: string | null | undefined
-  const text = () => {
-    try {
-      return storage.getItem(PROGRESS_KEY)
-    } catch {
-      return undefined
-    }
-  }
+  const text = () => readText(storage, PROGRESS_KEY)
   /** Lo guardado, si ya no es lo último que se leyó o escribió aquí. */
   const changed = (): Progress | undefined => {
     const now = text()
@@ -254,7 +252,7 @@ export function openProgress(storage: ProgressStorage) {
     write(progress: Progress): boolean {
       if (seen === undefined || text() !== seen) return false
       if (!writeProgress(storage, progress)) return false
-      seen = JSON.stringify(progress)
+      seen = progressKey.text(progress)
       return true
     },
   }
@@ -283,14 +281,9 @@ export function onProgressWrite(listener: ProgressWriteListener): () => void {
  * escribe: quien guarda pudo partir de una lectura vacía, y encima borraría lo guardado.
  */
 export function writeProgress(storage: ProgressStorage, progress: Progress): boolean {
-  const after = JSON.stringify(progress)
-  let before: string | null
-  try {
-    before = storage.getItem(PROGRESS_KEY)
-    storage.setItem(PROGRESS_KEY, after)
-  } catch {
-    return false
-  }
+  const after = progressKey.text(progress)
+  const before = readText(storage, PROGRESS_KEY)
+  if (before === undefined || writeText(storage, PROGRESS_KEY, after) !== 'ok') return false
   for (const listener of [...writeListeners]) {
     try {
       listener(before, after, storage)

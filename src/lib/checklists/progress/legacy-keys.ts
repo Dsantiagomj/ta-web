@@ -5,6 +5,9 @@
 // checklist clásico de esta checklist («dofus_nebuloso_clean_v1») y lo compartido entre ellas
 // («dofus-checklists:shared»). El tema, la pestaña abierta o «cosecha:done» (para el Ocre) no.
 
+import { STATE_KEY } from '@/lib/browser-storage/keys'
+import { jsonText, readText } from '@/lib/browser-storage/storage'
+
 const PREFIXED = /^([a-z][\w-]*):(done|questPos|questObjective|prereqs|owned)$/
 /** Las checklists antiguas que guardan progreso en este navegador, además de la de la página. */
 const KNOWN = ['silvestre', 'hielos', 'global', 'nebuloso', 'todos']
@@ -38,24 +41,16 @@ export function pendingLegacy(
 }
 
 /**
- * La clave del estado de progress-sync/queue.ts (`STATE_KEY`). Las islas solo la leen aquí, sin
- * cargar la cola ni el sincronizador; una prueba comprueba que es la misma.
- */
-export const SYNC_STATE_KEY = 'ta-web:progress-sync'
-
-/**
  * UX-01: con sesión, lo antiguo de este navegador solo pasa al personaje al que se importó en
  * el diálogo (`importTarget`). Pasarlo a otro (el elegido en el selector, o tras «No importar»)
  * le pondría marcas con la hora de ahora, que ganan a lo que ya tiene en la cuenta. Sin sesión
  * (sin personaje atado) la migración sigue como siempre. Sin poder leer, no retiene.
  */
-export function legacyHeld(read: (key: string) => string | null): boolean {
-  try {
-    const state: unknown = JSON.parse(read(SYNC_STATE_KEY) ?? 'null')
-    if (typeof state !== 'object' || state === null) return false
-    const { profile, importTarget } = state as { profile?: unknown; importTarget?: unknown }
-    return typeof profile === 'string' && importTarget !== profile
-  } catch {
-    return false
-  }
-}
+export const legacyHeld = (read: (key: string) => string | null): boolean =>
+  held(readText({ getItem: read }, STATE_KEY) ?? null)
+
+const held = jsonText((state) => {
+  if (typeof state !== 'object' || state === null) return false
+  const { profile, importTarget } = state as { profile?: unknown; importTarget?: unknown }
+  return typeof profile === 'string' && importTarget !== profile
+})

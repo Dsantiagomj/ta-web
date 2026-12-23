@@ -3,7 +3,18 @@
 // /api/me, y cambiar de personaje (`switch.ts`) cambia `active`. Las islas de las checklists
 // solo leen esta clave: así saben de quién es el progreso que pintan y si se puede marcar, sin
 // cargar nada de la cuenta. Sin sesión no existe, y cerrar sesión la borra.
-export const CHARACTER_KEY = 'ta-web:character'
+import { CHARACTER_KEY } from '@/lib/browser-storage/keys'
+import {
+  jsonText,
+  readKey,
+  readText,
+  removeKey,
+  writeText,
+  type StorageLike,
+  type StoredKey,
+} from '@/lib/browser-storage/storage'
+
+export { CHARACTER_KEY }
 
 export interface Character {
   id: string
@@ -20,12 +31,6 @@ export interface Characters {
   /** El personaje cuyo progreso tiene este navegador. */
   active: string
   list: Character[]
-}
-
-interface Storage {
-  getItem(key: string): string | null
-  setItem(key: string, value: string): void
-  removeItem(key: string): void
 }
 
 const text = (value: unknown) => (typeof value === 'string' ? value : null)
@@ -49,30 +54,31 @@ export function charactersOf(profiles: unknown): Character[] {
   return profiles.map(character).filter((c): c is Character => c !== null)
 }
 
-export function readCharacters(storage: Pick<Storage, 'getItem'>): Characters | null {
-  try {
-    const raw: unknown = JSON.parse(storage.getItem(CHARACTER_KEY) ?? 'null')
+const charactersKey: StoredKey<Characters | null> = {
+  name: CHARACTER_KEY,
+  parse: jsonText((raw) => {
     if (typeof raw !== 'object' || raw === null) return null
     const { active, list } = raw as Record<string, unknown>
     const characters = charactersOf(list)
     if (typeof active !== 'string' || !characters.some((c) => c.id === active)) return null
     return { v: 1, active, list: characters }
-  } catch {
-    return null
-  }
+  }),
+  text: JSON.stringify,
 }
 
+export const readCharacters = (storage: Pick<StorageLike, 'getItem'>): Characters | null =>
+  readKey(storage, charactersKey)
+
 /** Apunta los personajes; `null` los quita (una cuenta sin personajes). */
-export function writeCharacters(storage: Storage, value: Characters | null): void {
-  const next = value ? JSON.stringify(value) : null
-  try {
-    if (storage.getItem(CHARACTER_KEY) === next) return
-    if (next) storage.setItem(CHARACTER_KEY, next)
-    else storage.removeItem(CHARACTER_KEY)
-  } catch {
-    // Sin localStorage las islas no ven el selector; el progreso sigue como siempre.
-    return
-  }
+export function writeCharacters(storage: StorageLike, value: Characters | null): void {
+  const next = value ? charactersKey.text(value) : null
+  const before = readText(storage, CHARACTER_KEY)
+  // Sin almacenamiento las islas no ven el selector; el progreso sigue como siempre.
+  if (before === undefined || before === next) return
+  const saved = next
+    ? writeText(storage, CHARACTER_KEY, next) === 'ok'
+    : removeKey(storage, CHARACTER_KEY)
+  if (!saved) return
   // El navegador solo avisa con `storage` a las demás pestañas: las islas de esta (la cabecera
   // de la checklist, el menú de la cuenta) se enteran con el mismo evento.
   if (typeof window !== 'undefined') {
@@ -86,7 +92,7 @@ export function activeCharacter(value: Characters | null): Character | undefined
 }
 
 /** Si el personaje activo de este navegador es de solo ver (sin Premium, S23). */
-export const activeReadOnly = (storage: Pick<Storage, 'getItem'>): boolean =>
+export const activeReadOnly = (storage: Pick<StorageLike, 'getItem'>): boolean =>
   activeCharacter(readCharacters(storage))?.readOnly === true
 
 /**
