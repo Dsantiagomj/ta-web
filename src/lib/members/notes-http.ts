@@ -1,8 +1,9 @@
 // Los manejadores de GET y PUT /api/notas (PREM-12): las notas personales de los pasos de una
 // guía, de la cuenta y no de un personaje. Mismo orden de comprobaciones que progress-http.ts, de
 // la más barata a la más cara: cuentas encendidas (404), Origin en el PUT (403), sesión (401),
-// límite de peticiones (429), tipo y tamaño del cuerpo (415, 413), cuerpo (400), Premium (403),
-// guía publicada (404) y, al guardar, el tope de notas de la cuenta (413 `notes_full`).
+// límite de peticiones (429), tipo y tamaño del cuerpo (415, 413), cuerpo (400), personaje del
+// miembro si llega `profile` (404), Premium (403), guía publicada (404) y, al guardar, el tope de
+// notas de la cuenta (413 `notes_full`).
 // Leer vale con o sin Premium (quien lo dejó sigue viendo sus notas, S4); escribir pide Premium
 // (S8). Una página abierta antes del cambio aún manda `profile`: el GET no lo mira, y el PUT solo
 // reemplaza el texto de ese personaje (`writeNote`). Ninguna respuesta se guarda en una caché.
@@ -15,6 +16,7 @@ import { readTextLimited } from '@/lib/http/body'
 import { memberAuthOptions } from './auth'
 import { membersEnabled } from './flags'
 import { MAX_NOTES_PER_ACCOUNT, isStepKey, parseNoteText, readNotes, writeNote } from './notes'
+import { profileOf } from './profiles'
 import { RATE_LIMIT_WINDOW_MS, takeRateLimit } from './progress'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from './viewer'
 
@@ -128,6 +130,7 @@ export async function handleNotesPut(request: Request, deps: NotesDeps = {}): Pr
     const text = parseNoteText(rawText)
     if (text === null) return reply(400, { error: 'invalid_text' })
 
+    if (profile && !(await profileOf(who.memberId, profile, db))) return reply(404)
     // Sin Premium vigente las notas solo se leen (S8).
     if (!who.premium) return reply(403, { error: 'premium_required' })
     if (!(await (deps.guidePublished ?? guidePublishedInPayload)(guide))) {

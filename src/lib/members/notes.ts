@@ -196,13 +196,14 @@ export async function writeNote(
 ): Promise<{ full: true } | { full: false; text: string }> {
   return db.transaction(async (tx) => {
     await lockMember(tx, memberId)
-    // Bloqueados para que borrar un personaje a la vez no haga fallar la copia de abajo.
+    // El mismo bloqueo que toma la versión anterior al guardar: su texto queda entero antes de
+    // leerlo abajo, o después de la copia. También espera a que termine de borrarse un personaje.
     const profiles = await tx
       .select({ id: memberProfile.id })
       .from(memberProfile)
       .where(eq(memberProfile.memberId, memberId))
       .orderBy(memberProfile.id)
-      .for('key share')
+      .for('no key update')
     const inStep = and(eq(memberStepNote.guideId, guideId), eq(memberStepNote.step, step))
     const old = await tx
       .select({ profileId: memberStepNote.profileId, text: memberStepNote.text })
