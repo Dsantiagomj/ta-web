@@ -1,4 +1,7 @@
 // @vitest-environment happy-dom
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
@@ -208,4 +211,14 @@ describe('con el almacenamiento lleno o bloqueado', () => {
     expect(Object.keys(view.progress.souls)).toEqual(['62'])
     expect(localStorage.getItem(PROGRESS_KEY)).toBeNull()
   })
+})
+
+it('solo el almacén escribe el progreso: lo demás pasa por updateProgress o por una vista', () => {
+  const writing = readdirSync('src', { recursive: true, encoding: 'utf8' })
+    .map((file) => join('src', file))
+    .filter((file) => /\.tsx?$/.test(file) && /\bwriteProgress\b/.test(readFileSync(file, 'utf8')))
+  expect(writing.sort()).toEqual([
+    'src/lib/checklists/progress/follow.ts',
+    'src/lib/checklists/progress/store.ts',
+  ])
 })
