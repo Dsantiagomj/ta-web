@@ -36,6 +36,7 @@
     "import:dofus-guides": "NODE_OPTIONS=--no-deprecation payload run scripts/import/import-dofus-guides.ts --",
     "import:checklists": "NODE_OPTIONS=--no-deprecation payload run scripts/import/import-checklists.ts --",
     "import:checklist-cards": "NODE_OPTIONS=--no-deprecation payload run scripts/import/import-checklist-cards.ts --",
+    "import:checklist-captures": "NODE_OPTIONS=--no-deprecation payload run scripts/import/import-checklist-captures.ts --",
     "import:checklist-progresion": "NODE_OPTIONS=--no-deprecation payload run scripts/import/import-checklist-progression.ts --",
     "import:achievements": "NODE_OPTIONS=--no-deprecation payload run scripts/import/import-achievements.ts --",
     "fix:achievements": "NODE_OPTIONS=--no-deprecation payload run scripts/import/fix-achievements.ts --",

@@ -80,6 +80,13 @@ export const E2E_PANEL_USER_8 = {
   role: 'admin' as const,
 }
 
+/** La novena, para las almas del Ocre en los pasos (checklist-capturas.spec.ts). */
+export const E2E_PANEL_USER_9 = {
+  email: 'e2e-capturas@torrentearcano.test',
+  password: 'e2e-clave-solo-local-9',
+  role: 'admin' as const,
+}
+
 export const seedGuide = {
   slug: 'seis-pies-bajo-tierra',
   title: 'Seis pies bajo tierra',
@@ -371,6 +378,7 @@ export async function seedGuides(payload: Payload): Promise<void> {
     E2E_PANEL_USER_6,
     E2E_PANEL_USER_7,
     E2E_PANEL_USER_8,
+    E2E_PANEL_USER_9,
   ]) {
     const users = await payload.count({
       collection: 'users',
