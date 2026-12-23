@@ -550,15 +550,15 @@ async function readSouls(
   const quest =
     questId === null
       ? null
-      : await payload
-          .findByID({
-            collection: 'quests',
-            id: questId,
-            depth: 0,
-            select: { stages: true },
-            ...visitor,
-          })
-          .catch(() => null)
+      : await payload.findByID({
+          collection: 'quests',
+          id: questId,
+          depth: 0,
+          select: { stages: true },
+          // Solo la que no existe es null: un fallo de la base no se guarda en caché como sin almas.
+          disableErrors: true,
+          ...visitor,
+        })
   const stages = quest?.stages ?? []
   const monsterIds = [
     ...new Set(
