@@ -129,7 +129,7 @@ describe('strings del selector', () => {
 })
 
 describe('el JavaScript del selector', () => {
-  // Las páginas de guía están al borde de sus 150 KB (AGENTS.md, Next rules): el selector se
+  // Las páginas de guía están al borde de sus 155 KB (AGENTS.md, Next rules): el selector se
   // pinta en el servidor y su lógica llega con import() al primer uso.
   it('no es una isla: se pinta en el servidor', () => {
     const source = readFileSync('src/components/theme-picker/ThemePicker.tsx', 'utf8')

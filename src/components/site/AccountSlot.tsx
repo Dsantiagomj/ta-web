@@ -9,7 +9,7 @@ import type { Member } from './AccountButton'
 
 // El hueco del botón de cuenta en la cabecera. Este módulo va en el trozo de JavaScript que
 // cargan todas las páginas, así que es mínimo a propósito: ni `next/dynamic` ni `next/link`
-// (juntos sumaban unos 4,6 KB y pasaban el presupuesto de 150 KB) ni el cliente de Better Auth.
+// (juntos sumaban unos 4,6 KB y pasaban el presupuesto, entonces de 150 KB) ni el cliente de Better Auth.
 // Pregunta quién mira con `getMe` (src/lib/site/me.ts: una sola petición por página, y ninguna si
 // nada indica que aquí se haya iniciado sesión) y solo si hay sesión baja el botón de verdad, en su propio
 // trozo, pasándole la cuenta: quien no ha entrado nunca lo descarga, en ningún modo.

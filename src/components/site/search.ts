@@ -1,7 +1,7 @@
 // El motor de la búsqueda de misiones y logros (DESIGN.md, Layout: Search): lo comparten el
 // diálogo de la cabecera y la búsqueda de la portada. Sin React ni DOM. Las dos islas lo
 // cargan con import() la primera vez que hace falta, a la vez que el índice de la búsqueda:
-// así no pesa en el JavaScript inicial de ninguna página (150 KB).
+// así no pesa en el JavaScript inicial de ninguna página (155 KB; las checklists, 180).
 
 import { GAME_ICONS } from '@/components/game/game-icons'
 import {

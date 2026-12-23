@@ -2,7 +2,7 @@
 // Lo pide `src/lib/progress-sync/start.ts` con import() solo cuando hay algo que ofrecer, así que
 // ni el diálogo ni su CSS viajan a nadie más. No monta una raíz propia: `react-dom/client` en un
 // trozo diferido parte en dos el trozo de React de todas las páginas (unos 400 B gzip más, y las
-// guías van al borde de los 150 KB), así que lo pinta quien lo pidió con `show`.
+// guías van al borde de los 155 KB), así que lo pinta quien lo pidió con `show`.
 import type { ReactNode } from 'react'
 
 import { track } from '@/lib/analytics/track'

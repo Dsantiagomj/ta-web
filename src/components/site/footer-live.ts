@@ -3,7 +3,7 @@ import { LIVE_API_PATH } from '@/lib/site/live'
 // La tarjeta de Torre del pie (DESIGN.md, Layout: Footer). Las páginas se guardan un día, así
 // que el servidor la pinta con dónde emite y un script inline pregunta a /api/directo cuando el
 // pie se acerca a la pantalla. Inline y sin React: las páginas de guía y /metalogros están a
-// pocos bytes del presupuesto de 150 KB de script (lighthouserc.cjs), y una isla o un import()
+// pocos bytes del presupuesto de 155 KB de script (lighthouserc.cjs), y una isla o un import()
 // desde la cabecera lo pasaban. La tarjeta va en un dangerouslySetInnerHTML (SiteFooter.tsx):
 // React no compara ni toca lo de dentro al hidratar, así que el script puede cambiarla aunque
 // llegue antes que la hidratación.

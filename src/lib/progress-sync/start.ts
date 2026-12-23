@@ -1,6 +1,6 @@
 // El arranque de la sincronización (PROG-5, PROG-6). `AccountButton` lo carga con `import()` cuando
 // /api/me dice que hay sesión y le pasa esa respuesta; con las cuentas apagadas o sin sesión, este
-// módulo no se pide nunca (el presupuesto de las páginas es de 150 KB y las guías van justas).
+// módulo no se pide nunca (el presupuesto de las páginas es de 155 KB y las guías van justas).
 //
 // La primera vez que un perfil entra en este navegador (`ta-web:progress-sync` no lo tiene), si
 // hay progreso o claves antiguas, no se envía ni se trae nada: se abre el diálogo de importar y

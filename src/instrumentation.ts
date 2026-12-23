@@ -2,7 +2,7 @@ import * as Sentry from '@sentry/nextjs'
 
 // Sentry solo en el servidor (runtime de Node). No hay SDK de navegador
 // (instrumentation-client.ts), ni replay ni feedback: las guías no llevan más JavaScript
-// de cliente que el shell y Lighthouse vigila un presupuesto de 150 KB (AGENTS.md). Si
+// de cliente que el shell y Lighthouse vigila un presupuesto de 155 KB (AGENTS.md). Si
 // más adelante hacen falta los errores del navegador, se puede cargar el SDK de
 // navegador de forma diferida, fuera de las guías.
 //
