@@ -226,7 +226,7 @@ export async function handleCodePost(request: Request, deps: AccountDeps = {}): 
     // Primero el correo: si no sale, el código que el miembro ya tenía sigue valiendo. El nuevo
     // no vale hasta guardarse, y nadie puede probarlo antes: su testigo va en esta respuesta.
     await sendMemberEmail({ to: who.email, kind: `${body.action}-code`, code: fresh.code })
-    await saveAccountCode(db, target, fresh, now)
+    if (!(await saveAccountCode(db, target, fresh, now))) return reply(401)
     return reply(200, { challenge: fresh.challenge })
   } catch (error) {
     captureException(error)

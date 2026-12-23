@@ -13,7 +13,7 @@ import { createHmac, randomBytes, randomInt, randomUUID } from 'node:crypto'
 
 import { and, eq, gt, sql } from '@payloadcms/db-postgres/drizzle'
 
-import { memberVerification } from './schema'
+import { member, memberVerification } from './schema'
 import type { Drizzle } from './viewer'
 
 export type AccountCodeAction = 'export' | 'delete'
@@ -73,16 +73,23 @@ export function newAccountCode(): AccountCode {
 
 /**
  * Guarda el código de este miembro y acción, y borra el que hubiera: desde aquí vale el nuevo y
- * deja de valer el anterior, en la misma transacción. Se llama cuando el correo ya salió.
+ * deja de valer el anterior, en la misma transacción. Se llama cuando el correo ya salió. Si la
+ * cuenta se borró mientras tanto no guarda nada y devuelve `false`: la fila quedaría sin dueño.
  */
 export async function saveAccountCode(
   db: Drizzle,
   target: AccountCodeTarget,
   { code, challenge }: AccountCode,
   now: number,
-): Promise<void> {
+): Promise<boolean> {
   const identifier = accountCodeIdentifier(target.action, target.memberId)
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
+    const [owner] = await tx
+      .select({ id: member.id })
+      .from(member)
+      .where(eq(member.id, target.memberId))
+      .for('key share')
+    if (!owner) return false
     // Dos peticiones a la vez no dejan dos códigos vivos: la segunda espera a la primera.
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${identifier}))`)
     await tx.delete(memberVerification).where(eq(memberVerification.identifier, identifier))
@@ -94,6 +101,7 @@ export async function saveAccountCode(
       createdAt: new Date(now),
       updatedAt: new Date(now),
     })
+    return true
   })
 }
 

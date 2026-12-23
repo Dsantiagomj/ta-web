@@ -373,6 +373,15 @@ describe('POST /api/cuenta/codigo', () => {
     expect((await exportRequest(m.headers, old)).status).toBe(200)
   })
 
+  it('si la cuenta se borra mientras sale el correo no guarda el código y contesta 401', async () => {
+    const m = await seedMember('code-deleted-midway')
+    setMemberEmailTransport(async () => {
+      await db().delete(member).where(eq(member.id, m.id))
+    })
+    expect((await codeRequest(m.headers, { action: 'export' })).status).toBe(401)
+    expect((await codeLeftovers(m.id)).rows).toBe(0)
+  })
+
   it('un correo que no sale cuenta igual para los límites de envío', async () => {
     const m = await seedMember('code-send-fails-rate')
     setMemberEmailTransport(async () => {
