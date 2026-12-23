@@ -316,28 +316,33 @@ export function createSync(deps: SyncDeps): Sync {
     hold(withoutSent(unsaved, sent))
   }
 
-  /** Envía un trozo; si el servidor rechaza alguna entrada, parte el trozo hasta soltar la que falla. */
+  /**
+   * Envía un trozo; si el servidor rechaza alguna entrada, parte el trozo hasta soltar la que falla.
+   * `profile`: el personaje atado al empezar. Los reenvíos van al mismo aunque otra pestaña cambie de
+   * personaje mientras tanto, y entonces sin la importación, que ya sería del otro.
+   */
   async function send(
     chunk: SyncEntry[],
     keepalive: boolean,
     withoutImport = false,
+    profile: string | null = readState(storage).profile ?? null,
   ): Promise<FlushResult> {
-    // El personaje atado en el momento de enviar: cambiar de personaje vacía antes la cola.
     const state = readState(storage)
-    const importId = withoutImport ? undefined : (unnoted ?? state.importId)
+    const importId =
+      withoutImport || (state.profile ?? null) !== profile ? undefined : (unnoted ?? state.importId)
     const result = await pushEntries(chunk, deps.fetch, {
       keepalive,
-      profile: state.profile,
+      ...(profile && { profile }),
       ...(importId && { importId }),
     })
     switch (result.status) {
       case 'import-closed': {
         // La importación se deshizo o caducó (UX-02): lo de la cola se guarda igual, sin ella.
         // El reenvío no la lleva aunque no se haya podido olvidar (localStorage lleno).
-        const { importId: _closed, ...rest } = readState(storage)
-        writeState(storage, rest)
+        const { importId: open, ...rest } = readState(storage)
+        if (open === importId) writeState(storage, rest)
         unnoted = undefined
-        return send(chunk, keepalive, true)
+        return send(chunk, keepalive, true, profile)
       }
       case 'ok':
         settle(chunk)
@@ -368,7 +373,7 @@ export function createSync(deps: SyncDeps): Sync {
         const bad = new Set(result.indexes)
         settle(chunk.filter((_, index) => bad.has(index)))
         const rest = chunk.filter((_, index) => !bad.has(index))
-        return rest.length > 0 ? send(rest, keepalive) : 'ok'
+        return rest.length > 0 ? send(rest, keepalive, withoutImport, profile) : 'ok'
       }
       case 'too-large': {
         if (chunk.length === 1) {
@@ -378,7 +383,7 @@ export function createSync(deps: SyncDeps): Sync {
         }
         const middle = Math.ceil(chunk.length / 2)
         for (const part of [chunk.slice(0, middle), chunk.slice(middle)]) {
-          const outcome = await send(part, keepalive)
+          const outcome = await send(part, keepalive, withoutImport, profile)
           if (outcome !== 'ok') return outcome
         }
         return 'ok'
@@ -458,17 +463,22 @@ export function createSync(deps: SyncDeps): Sync {
     return 'ok'
   }
 
-  const onVisibility = () => {
-    if (doc?.visibilityState === 'hidden') {
-      clearTimer()
-      void flush({ keepalive: true })
-    } else {
-      void flush().then(() => pull(lastPull))
-    }
-  }
+  /**
+   * Al ocultar la pestaña o cerrarla. Lo que no cupo en la cola solo está aquí y la página puede
+   * morir antes de que conteste el candado, así que sale en este momento y sin turno: enviarlo dos
+   * veces no cambia nada. La cola sobrevive a la pestaña y sí espera el suyo.
+   */
   const onPageHide = () => {
     clearTimer()
+    keep([])
+    if (!stopped && (readState(storage).retryAt ?? 0) <= now()) {
+      for (const chunk of chunkEntries(unsaved)) void send(chunk, true)
+    }
     void flush({ keepalive: true })
+  }
+  const onVisibility = () => {
+    if (doc?.visibilityState === 'hidden') onPageHide()
+    else void flush().then(() => pull(lastPull))
   }
   const onOnline = () => {
     failures = 0

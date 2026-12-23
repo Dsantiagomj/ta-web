@@ -133,6 +133,28 @@ test('«Importarlo y salir» sin sitio lo lleva todo a la cuenta', async ({
   await context.close()
 })
 
+test('una marca que no cupo llega a la cuenta aunque la página se cierre enseguida', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, cookie } = await signedInBrowser(playwright, browser)
+  const client = await newClient(playwright, { cookie })
+  await page.goto(CHECKLIST)
+  await synced(page)
+  const before = await onServer(client)
+  await fill(page, 0)
+  await step(page, 1).click()
+  await expect(step(page, 1)).toBeChecked()
+  const { progress, queue } = await local(page)
+  expect([marks(progress), queue]).toEqual([[], null])
+
+  // `runBeforeUnload`: cerrar como quien lee, con los avisos de cierre de la página.
+  await page.close({ runBeforeUnload: true })
+  await expect.poll(async () => (await onServer(client)).length).toBeGreaterThan(before.length)
+  await client.dispose()
+  await context.close()
+})
+
 for (const act of ['cierra sesión', 'cambia de personaje'] as const) {
   test(`dos pestañas: lo que no cupo en la cola de una no se pierde si la otra ${act}`, async ({
     playwright,
