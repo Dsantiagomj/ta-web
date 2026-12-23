@@ -10,7 +10,7 @@
 
 **How it went live:** on 2026-12-23, with v1.26.0. The migration `20261223_120000_legal_texts` published everything above and dated the page that day. It does not run again: publish later changes in the panel, or with a new migration.
 
-**Approved by the owner on 2026-12-23, not published yet:** the notice board (C1), in sections 2, 3, 6, 8 and 9. The migration `20261223_184500_legal_texts_board` publishes it with the next release, both pages or neither. Check the public page before opening the board (`BOARD_ENABLED`): if Torre changed either page, the migration leaves both alone and only says so in the pre-deploy log («Textos legales: …»), and they are published by hand.
+**Approved by the owner on 2026-12-23, published that day:** the notice board (C1), in sections 2, 3, 6, 8 and 9. The migration `20261223_184500_legal_texts_board` published it that day with v1.27.0, and the board was turned on (`BOARD_ENABLED`) once the public page showed it. The migration does not run again.
 
 Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-de-privacidad`. Publish it together with the terms (`terminos-borrador.md`, slug `terminos`) before beta testers give us their email, and before publishing the Google OAuth consent screen. Everything below the horizontal rule is the page copy, in Spanish.
 

@@ -8,7 +8,7 @@
 
 **How it went live:** on 2026-12-23, with v1.26.0. The migration `20261223_120000_legal_texts` published everything above and dated the page that day. It does not run again: publish later changes in the panel, or with a new migration.
 
-**Approved by the owner on 2026-12-23, not published yet:** the three `ta-web:tablero-` keys of the notice board (C1). The migration `20261223_184500_legal_texts_board` publishes them with the next release, both pages or neither. Check the public page before opening the board (`BOARD_ENABLED`): if Torre changed either page, the migration leaves both alone and only says so in the pre-deploy log («Textos legales: …»), and they are published by hand.
+**Approved by the owner on 2026-12-23, published that day:** the three `ta-web:tablero-` keys of the notice board (C1). The migration `20261223_184500_legal_texts_board` published them that day with v1.27.0, and the board was turned on (`BOARD_ENABLED`) once the public page showed them. The migration does not run again.
 
 Target: the Payload page with slug `politica-de-cookies`. The controller's name stays as a placeholder here because the repository is public; the published page carries it. Everything below the horizontal rule is the page copy, in Spanish.
 
