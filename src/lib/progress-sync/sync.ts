@@ -99,14 +99,32 @@ function markCaptured(storage: SyncStorage, entries: SyncEntry[]): void {
 }
 
 /**
+ * Baja `capturedAt` a antes de estas entradas, que no cupieron en la cola: así cualquier pestaña,
+ * o la próxima carga, ve en el progreso que les falta salir. Es la misma clave con otro número, que
+ * no pide más sitio. Con algo dejado fuera de la cuenta (`leftOut`) no se toca, porque lo daría por
+ * pendiente; ahí cerrar sesión pregunta antes de borrar.
+ */
+function unmarkCaptured(storage: SyncStorage, entries: SyncEntry[]): void {
+  const state = readState(storage)
+  if (state.capturedAt === undefined || state.leftOut) return
+  const before = Math.min(...entries.map((entry) => entry.at)) - 1
+  if (before < state.capturedAt) writeState(storage, { ...state, capturedAt: Math.max(0, before) })
+}
+
+/** Lo del progreso posterior a `capturedAt`, hasta `until`: aún no está en la cola ni enviado. */
+function notCaptured(storage: SyncStorage, until = Infinity): SyncEntry[] {
+  const since = readState(storage).capturedAt ?? 0
+  return toEntries(readProgress(storage)).filter((entry) => entry.at > since && entry.at <= until)
+}
+
+/**
  * Apunta en la cola lo del navegador posterior a `capturedAt`: lo que se marcó mientras no
  * había sincronizador (sin red al cargar, la sesión caducada). Sin esto, cerrar sesión lo
  * borraría sin que el servidor lo tuviera. Lo usan el arranque y `sendAll`. Devuelve lo que no
  * cupo en la cola: no cuenta como apuntado y hay que enviarlo desde aquí (`extra` de `flush`).
  */
 export function captureUnsent(storage: SyncStorage): SyncEntry[] {
-  const since = readState(storage).capturedAt ?? 0
-  const unsent = toEntries(readProgress(storage)).filter((entry) => entry.at > since)
+  const unsent = notCaptured(storage)
   if (!enqueue(storage, unsent)) return unsent
   markCaptured(storage, unsent)
   return []
@@ -243,11 +261,20 @@ export function createSync(deps: SyncDeps): Sync {
     if (unsaved.length === 0) return queued
     return latest([...queued, ...unsaved].sort((a, b) => a.at - b.at))
   }
-  /** Apunta en la cola; lo que no cabe se queda aquí y entra, junto, cuando haya sitio. */
+  /**
+   * Apunta en la cola; lo que no cabe se queda aquí y entra, junto, cuando haya sitio. Va también
+   * lo anterior que otra pestaña no pudo apuntar: subir `capturedAt` lo daría por enviado. Sin
+   * personaje atado, no: otra pestaña cerró la sesión y lo que hay es del navegador, no de la cuenta.
+   */
   const note = (entries: SyncEntry[]) => {
-    const before = pending()
-    const all = unsaved.length === 0 ? entries : [...before, ...entries]
-    if (!enqueue(storage, all)) return keep(entries)
+    const until = Math.max(...entries.map((entry) => entry.at))
+    const missed = readState(storage).profile ? notCaptured(storage, until) : []
+    const before = [...pending(), ...missed].sort((a, b) => a.at - b.at)
+    const all = [...before, ...entries]
+    if (!enqueue(storage, all)) {
+      unmarkCaptured(storage, entries)
+      return keep(entries)
+    }
     markCaptured(storage, [...unsaved, ...entries])
     unsaved = []
   }
