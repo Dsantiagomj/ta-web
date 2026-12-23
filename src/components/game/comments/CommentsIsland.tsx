@@ -21,6 +21,7 @@ import {
   type MenuOption,
 } from './logic'
 import { commentStrings as s } from './strings'
+import { isMember, requestThread } from './thread'
 
 import './comments.css'
 
@@ -512,6 +513,8 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
   const reportTitle = useId()
   const statusTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const opened = useRef(0)
+  // Si se lee como miembro; null hasta que se sabe.
+  const member = useRef<boolean | null>(null)
 
   const say = useCallback((text: string) => {
     setStatus(text)
@@ -523,8 +526,10 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
 
   const load = useCallback(
     async (before?: string) => {
-      const cursor = before ? `&before=${encodeURIComponent(before)}` : ''
-      const r = await call<Page>(`/api/comentarios?guide=${guideId}${cursor}`)
+      member.current ??= await isMember()
+      const thread = await requestThread(guideId, member.current, call<Page>, before)
+      member.current = thread.member
+      const r = thread.response
       if (r.status !== 200 || !r.data) return false
       const page = r.data
       setViewer(page.viewer)
@@ -545,7 +550,7 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
   }, [load])
 
   useEffect(() => {
-    // Sincroniza con la red: pide la primera página de /api/comentarios al montar.
+    // Sincroniza con la red: pide la primera página del hilo al montar.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void first()
   }, [first])

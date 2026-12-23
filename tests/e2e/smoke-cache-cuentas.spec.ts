@@ -5,7 +5,12 @@ import { expect, test } from '@playwright/test'
 // cookie de sesión no cambia las páginas públicas. Vale con las cuentas apagadas (404) y
 // encendidas: en los dos casos la respuesta es privada y sin caché. Solo lee.
 
-const PRIVATE_ENDPOINTS = ['/api/me', '/api/progress', '/api/auth/get-session']
+const PRIVATE_ENDPOINTS = [
+  '/api/me',
+  '/api/progress',
+  '/api/auth/get-session',
+  '/api/comentarios/miembro?guide=1',
+]
 
 // Una cookie de sesión inventada, con los nombres que usa Better Auth con y sin https.
 const MEMBER_COOKIE =

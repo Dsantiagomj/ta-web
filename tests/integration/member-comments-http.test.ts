@@ -11,10 +11,11 @@ import {
   handleCommentReport,
   handleCommentsGet,
   handleCommentsPost,
+  handleMemberCommentsGet,
   type CommentsDeps,
 } from '@/lib/comments/http'
 import { EDIT_LIMIT, EDIT_WINDOW_MS } from '@/lib/comments/rules'
-import { blockMember } from '@/lib/comments/store'
+import { blockMember, moderateComment } from '@/lib/comments/store'
 import { createMemberAuth } from '@/lib/members/auth'
 import { RATE_LIMIT_MAX, takeRateLimit } from '@/lib/members/progress'
 
@@ -83,8 +84,15 @@ function request(
   })
 }
 
+/** El hilo público, el que guarda la CDN. */
 const list = (guide: number | string, headers?: Headers, env?: Record<string, string>) =>
   handleCommentsGet(request('GET', `/api/comentarios?guide=${guide}`, headers), deps(env))
+/** El hilo como lo ve un miembro. */
+const mine = (guide: number | string, headers?: Headers, env?: Record<string, string>) =>
+  handleMemberCommentsGet(
+    request('GET', `/api/comentarios/miembro?guide=${guide}`, headers),
+    deps(env),
+  )
 const post = (headers: Headers | undefined, body: unknown, extra = {}) =>
   handleCommentsPost(request('POST', '/api/comentarios', headers, body, extra), deps())
 const patch = (headers: Headers, id: string, body: unknown) =>
@@ -115,42 +123,88 @@ afterAll(async () => {
   await payload.destroy()
 })
 
-describe('GET /api/comentarios', () => {
-  it('sin sesión lee y no puede escribir; nada se guarda en caché', async () => {
+const EDGE = 'public, max-age=0, s-maxage=60'
+const PRIVATE = 'private, no-store'
+
+describe('GET /api/comentarios: el hilo público (SA-13)', () => {
+  it('lo guarda la CDN un minuto y dice que nadie ha entrado', async () => {
     const response = await list(nextGuide++)
 
     expect(response.status).toBe(200)
-    expect(response.headers.get('cache-control')).toBe('private, no-store')
+    expect(response.headers.get('cache-control')).toBe(EDGE)
+    expect(response.headers.get('set-cookie')).toBeNull()
     expect(await response.json()).toEqual({ comments: [], next: null, viewer: { signedIn: false } })
   })
 
-  it('con sesión dice con qué nombre firma y si puede escribir', async () => {
-    const me = await newMember()
+  // La CDN no mira la cookie: la respuesta que guarda puede haberla pedido un miembro.
+  it('es la misma para el autor, para quien lo reportó y para nadie: ni suyo ni reportado', async () => {
+    const author = await newMember()
+    const reporter = await newMember()
+    const guide = nextGuide++
+    const id = await publish(author.headers, guide)
+    expect((await report(reporter.headers, id, 'spam')).status).toBe(204)
 
-    const body = await (await list(nextGuide++, me.headers)).json()
-
-    expect(body.viewer).toEqual({
-      signedIn: true,
-      canWrite: true,
-      author: { name: 'Aventurera', head: null },
+    const anonymous = await (await list(guide)).text()
+    for (const { headers } of [author, reporter]) {
+      const response = await list(guide, headers)
+      expect(response.headers.get('cache-control')).toBe(EDGE)
+      expect(response.headers.get('set-cookie')).toBeNull()
+      expect(await response.text()).toBe(anonymous)
+    }
+    expect(JSON.parse(anonymous)).toMatchObject({
+      comments: [{ id, mine: false, editable: false, reported: false }],
+      viewer: { signedIn: false },
     })
   })
 
-  it('en la beta solo lee quien tiene sesión: sin ella, 404 como si no existiera', async () => {
-    const beta = { ...ENV, MEMBERS_BETA: '1' }
-    expect((await list(nextGuide, undefined, beta)).status).toBe(404)
-    const me = await newMember()
-    const response = await list(nextGuide++, me.headers, beta)
-    expect(response.status).toBe(200)
-    expect((await response.json()).viewer.signedIn).toBe(true)
+  // Sin stale-while-revalidate ni stale-if-error, el s-maxage es lo más que dura una copia.
+  it('un comentario retirado sale del hilo al momento, y su copia no dura más del s-maxage', async () => {
+    const author = await newMember()
+    const guide = nextGuide++
+    const hidden = await publish(author.headers, guide, 'Oculto')
+    const deleted = await publish(author.headers, guide, 'Borrado')
+    const blocked = await publish(author.headers, guide, 'Bloqueado')
+    const bodies = async () =>
+      (await (await list(guide)).json()).comments.map((c: { body: string }) => c.body)
+
+    await moderateComment(payload.db.drizzle, hidden, 'hide', clock)
+    expect(await bodies()).toEqual(['Bloqueado', 'Borrado'])
+    await moderateComment(payload.db.drizzle, deleted, 'delete', clock)
+    expect(await bodies()).toEqual(['Bloqueado'])
+    await blockMember(payload.db.drizzle, author.id, 'panel-1')
+    expect(await bodies()).toEqual([])
+    expect(blocked).toBeTruthy()
+    expect((await list(guide)).headers.get('cache-control')).not.toMatch(/stale/)
   })
 
-  it('404 con las cuentas apagadas; 400 sin una guía válida', async () => {
-    expect((await list(1, undefined, { ...ENV, MEMBERS_ENABLED: '' })).status).toBe(404)
+  it('cerrado (apagado o en beta) es un 404 que no se guarda, también con sesión', async () => {
+    const me = await newMember()
+    for (const env of [
+      { ...ENV, MEMBERS_ENABLED: '' },
+      { ...ENV, MEMBERS_BETA: '1' },
+    ]) {
+      for (const headers of [undefined, me.headers]) {
+        const response = await list(nextGuide, headers, env)
+        expect(response.status).toBe(404)
+        expect(response.headers.get('cache-control')).toBe(PRIVATE)
+      }
+    }
+  })
+
+  it('400 sin una guía válida, y un fallo es un 500: ninguno se guarda', async () => {
     const bad = await list('abc')
     expect(bad.status).toBe(400)
+    expect(bad.headers.get('cache-control')).toBe(PRIVATE)
     expect(await bad.json()).toEqual({ error: 'invalid_guide' })
+
+    const broken = await handleCommentsGet(request('GET', '/api/comentarios?guide=1'), {
+      ...deps(),
+      db: {} as never,
+    })
+    expect(broken.status).toBe(500)
+    expect(broken.headers.get('cache-control')).toBe(PRIVATE)
   })
+
   it('un cursor o una guía hostiles nunca dan 500 (verificación de CMT-2)', async () => {
     const uuid = '00000000-0000-0000-0000-000000000000'
     for (const query of [
@@ -163,8 +217,45 @@ describe('GET /api/comentarios', () => {
     ]) {
       const response = await handleCommentsGet(request('GET', `/api/comentarios?${query}`), deps())
       expect([query, [200, 400].includes(response.status)]).toEqual([query, true])
-      expect(response.headers.get('cache-control')).toBe('private, no-store')
+      expect(response.headers.get('cache-control')).toBe(response.status === 200 ? EDGE : PRIVATE)
     }
+  })
+})
+
+describe('GET /api/comentarios/miembro: el hilo de quien ha entrado (SA-13)', () => {
+  it('dice con qué nombre firma y si puede escribir, y nunca se guarda', async () => {
+    const me = await newMember()
+
+    const response = await mine(nextGuide++, me.headers)
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('cache-control')).toBe(PRIVATE)
+    expect((await response.json()).viewer).toEqual({
+      signedIn: true,
+      canWrite: true,
+      author: { name: 'Aventurera', head: null },
+    })
+  })
+
+  it('sin sesión, 401 sin comentarios; apagado, 404; guía inválida, 400: ninguno se guarda', async () => {
+    const me = await newMember()
+    const signedOut = await mine(PUBLISHED)
+    expect(signedOut.status).toBe(401)
+    expect(await signedOut.text()).toBe('')
+    const off = await mine(PUBLISHED, me.headers, { ...ENV, MEMBERS_ENABLED: '' })
+    expect(off.status).toBe(404)
+    const bad = await mine('abc', me.headers)
+    expect(bad.status).toBe(400)
+    for (const response of [signedOut, off, bad]) {
+      expect(response.headers.get('cache-control')).toBe(PRIVATE)
+    }
+  })
+
+  it('en la beta lo lee quien tiene sesión', async () => {
+    const me = await newMember()
+    const response = await mine(nextGuide++, me.headers, { ...ENV, MEMBERS_BETA: '1' })
+    expect(response.status).toBe(200)
+    expect((await response.json()).viewer.signedIn).toBe(true)
   })
 })
 
@@ -179,7 +270,8 @@ describe('POST /api/comentarios', () => {
     expect(response.headers.get('cache-control')).toBe('private, no-store')
     const { comment } = await response.json()
     expect(comment).toMatchObject({ body: 'Llevad pan.', mine: true, editable: true })
-    const page = await (await list(guide, me.headers)).json()
+    const page = await (await mine(guide, me.headers)).json()
+    expect(page.comments).toMatchObject([{ mine: true, editable: true }])
     expect(page.comments.map((c: { id: string }) => c.id)).toEqual([comment.id])
   })
 
@@ -247,7 +339,7 @@ describe('POST /api/comentarios', () => {
 
     expect(response.status).toBe(403)
     expect(await response.json()).toEqual({ error: 'blocked' })
-    expect((await (await list(PUBLISHED, me.headers)).json()).viewer.canWrite).toBe(false)
+    expect((await (await mine(PUBLISHED, me.headers)).json()).viewer.canWrite).toBe(false)
   })
 })
 
@@ -305,7 +397,7 @@ describe('POST /api/comentarios/[id]/reporte (S20.1, S20.7)', () => {
     expect((await report(a.headers, id, 'spam')).status).toBe(204)
     expect((await report(a.headers, id, 'spam')).status).toBe(204)
     expect((await report(b.headers, id, 'offensive')).status).toBe(204)
-    const seen = await (await list(guide, a.headers)).json()
+    const seen = await (await mine(guide, a.headers)).json()
     expect(seen.comments[0]).toMatchObject({ id, reported: true })
 
     expect((await report(c.headers, id, 'other')).status).toBe(204)

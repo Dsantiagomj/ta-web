@@ -3,7 +3,8 @@
 // borrar y reportar piden sesión. Mismo orden de comprobaciones que profiles-http.ts, de la más
 // barata a la más cara: cuentas encendidas (404), Origin (403), sesión (401), tipo y tamaño del
 // cuerpo (415, 413), cuerpo (400), bloqueo (403), límite (429) y, ya con la base, lo demás.
-// Ninguna respuesta se guarda en una caché.
+// Solo se guarda una respuesta, en la CDN: el hilo público (handleCommentsGet), que no lee la
+// cookie. Lo que depende de quién mira sale por handleMemberCommentsGet, `private, no-store`.
 import { captureException } from '@sentry/nextjs'
 
 import { memberAuthOptions } from '@/lib/members/auth'
@@ -45,6 +46,13 @@ export type CommentsDeps = {
 }
 
 const NO_STORE = 'private, no-store'
+/**
+ * El hilo público en la CDN. El minuto es lo más que un comentario retirado (ocultado, borrado
+ * o de alguien bloqueado) sigue saliendo a quien no ha entrado: Railway no vacía una dirección
+ * sola, y vaciar el HTML entero (src/lib/site/cdn-purge.ts) tarda unos 40 segundos y no asegura
+ * el JSON. Por eso no lleva stale-while-revalidate ni stale-if-error, que alargarían la copia.
+ */
+const PUBLIC_THREAD = 'public, max-age=0, s-maxage=60'
 /** 1000 caracteres de 4 bytes y las comillas del JSON caben en 8 KiB. */
 const MAX_BODY_BYTES = 8 * 1024
 
@@ -132,29 +140,47 @@ async function guarded(work: () => Promise<Response>): Promise<Response> {
 }
 
 /**
- * GET /api/comentarios?guide=<id>&before=<cursor>: una página de comentarios publicados y qué
- * puede hacer quien mira (S20.3: todo el mundo lee; con cuenta, escribe si no está bloqueado).
- * En la beta cerrada solo leen los que tienen sesión.
+ * GET /api/comentarios?guide=<id>&before=<cursor>: una página de comentarios publicados, la misma
+ * para todos (S20.3: todo el mundo lee). La CDN la guarda sin mirar la cookie, así que aquí no se
+ * lee nunca la sesión, ni para quien la tiene. En la beta cerrada no hay hilo público: 404.
  */
 export function handleCommentsGet(request: Request, deps: CommentsDeps = {}): Promise<Response> {
   return guarded(async () => {
-    const env = deps.env ?? process.env
-    if (!membersEnabled(env)) return reply(404)
+    if (membersMode(deps.env ?? process.env) !== 'on') return reply(404)
+    const params = new URL(request.url).searchParams
+    const guideId = parseGuideId(params.get('guide'))
+    if (guideId === null) return reply(400, { error: 'invalid_guide' })
+    const page = await listGuideComments(deps.db ?? (await memberDb()), guideId, {
+      before: params.get('before'),
+      now: (deps.now ?? Date.now)(),
+    })
+    return reply(200, { ...page, viewer: { signedIn: false } }, { 'Cache-Control': PUBLIC_THREAD })
+  })
+}
+
+/**
+ * GET /api/comentarios/miembro?guide=<id>&before=<cursor>: el mismo hilo como lo ve quien ha
+ * entrado, sin pasar por ninguna caché: cuáles son suyos y puede editar, cuáles reportó, con qué
+ * nombre firma y si puede escribir. Sin sesión, 401.
+ */
+export function handleMemberCommentsGet(
+  request: Request,
+  deps: CommentsDeps = {},
+): Promise<Response> {
+  return guarded(async () => {
+    if (!membersEnabled(deps.env ?? process.env)) return reply(404)
     const params = new URL(request.url).searchParams
     const guideId = parseGuideId(params.get('guide'))
     if (guideId === null) return reply(400, { error: 'invalid_guide' })
     const db = deps.db ?? (await memberDb())
     const viewer = await getViewer(request.headers, { auth: deps.auth, db })
-    // La beta es cerrada (AGENTS.md, Members): sin sesión no hay comentarios que leer.
-    if (!viewer.signedIn && membersMode(env) === 'beta') return reply(404)
-    const now = (deps.now ?? Date.now)()
-    const page = await listGuideComments(db, guideId, {
-      viewerId: viewer.signedIn ? viewer.memberId : undefined,
-      before: params.get('before'),
-      now,
-    })
-    if (!viewer.signedIn) return reply(200, { ...page, viewer: { signedIn: false } })
-    const [author, blocked] = await Promise.all([
+    if (!viewer.signedIn) return reply(401)
+    const [page, author, blocked] = await Promise.all([
+      listGuideComments(db, guideId, {
+        viewerId: viewer.memberId,
+        before: params.get('before'),
+        now: (deps.now ?? Date.now)(),
+      }),
       commentAuthor(db, viewer.memberId),
       isBlocked(db, viewer.memberId),
     ])
