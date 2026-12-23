@@ -713,12 +713,14 @@ describe('copias de la base', () => {
       },
     )
 
-    // «En marcha» más tiempo que `max_runtime` ya es un aviso: el plazo cubre el peor caso, tres
-    // copias con sus preguntas (dos por copia, de hasta cuatro intentos de un minuto) y su subida.
+    // «En marcha» más tiempo que `max_runtime` ya es un aviso: el plazo cubre el peor caso: la de
+    // hoy y las tres pendientes que caben en `-mtime -3` si el cron arranca unos minutos antes que
+    // tres días atrás, cada una con sus preguntas (dos, de hasta cuatro intentos de un minuto) y
+    // su subida.
     it('el monitor espera a la corrida más larga antes de darla por colgada', () => {
       const { calls } = run(ENV)
       const upload = Number(/end=\$\(\(\$\(date \+%s\) \+ (\d+)\)\)/.exec(DB_BACKUP_SCRIPT)?.[1])
-      const longest = 3 * (upload / 60 + 2 * 4)
+      const longest = 4 * (upload / 60 + 2 * 4)
 
       expect(checkIns(calls)[0].monitor_config.max_runtime).toBeGreaterThan(longest)
     })
