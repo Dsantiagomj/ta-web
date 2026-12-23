@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 
+import { apiFetch } from '@/lib/site/api-fetch'
+
 import { privacidadStrings } from './strings'
 
 const s = privacidadStrings.code
@@ -28,22 +30,14 @@ export function useAccountCode(action: CodeAction) {
   async function send() {
     if (state === 'sending') return
     setState('sending')
-    let response: Response
-    try {
-      response = await fetch('/api/cuenta/codigo', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ action }),
-      })
-    } catch {
-      return setState('failed')
-    }
-    if (response.status === 429) return setState('rate_limited')
-    if (response.status === 401) return setState('signed_out')
-    const body = (await response.json().catch(() => null)) as { challenge?: unknown } | null
-    if (!response.ok || typeof body?.challenge !== 'string') return setState('failed')
-    setChallenge(body.challenge)
+    const { ok, status, data } = await apiFetch<{ challenge?: unknown }>('/api/cuenta/codigo', {
+      method: 'POST',
+      json: { action },
+    })
+    if (status === 429) return setState('rate_limited')
+    if (status === 401) return setState('signed_out')
+    if (!ok || typeof data?.challenge !== 'string') return setState('failed')
+    setChallenge(data.challenge)
     setCode('')
     setState('sent')
   }

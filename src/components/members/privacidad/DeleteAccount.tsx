@@ -4,6 +4,7 @@ import { useId, useState, type FormEvent } from 'react'
 
 import { entrarHref } from '@/lib/members/client/next-path'
 import { forgetAccountTraces } from '@/lib/progress-sync/account-traces'
+import { apiFetch } from '@/lib/site/api-fetch'
 
 import { CodeField, useAccountCode } from './AccountCode'
 import { Dialog } from './Dialog'
@@ -51,19 +52,11 @@ export function DeleteAccount({ email, board = false }: { email: string; board?:
     if (!ready || pending) return
     setPending(true)
     setError(null)
-    let response: Response
-    try {
-      response = await fetch('/api/cuenta/borrar', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email: typed, ...code.body() }),
-      })
-    } catch {
-      setPending(false)
-      return setError('generic')
-    }
-    if (response.ok) {
+    const { ok, status, data } = await apiFetch('/api/cuenta/borrar', {
+      method: 'POST',
+      json: { email: typed, ...code.body() },
+    })
+    if (ok) {
       // Sin enviar nada antes: la cuenta ya no existe y su progreso no debe quedar a la vista.
       await import('@/lib/progress-sync/signout').then(
         (m) => m.clearLocalProgress(),
@@ -72,7 +65,7 @@ export function DeleteAccount({ email, board = false }: { email: string; board?:
       window.location.replace('/')
       return
     }
-    const failure = errorCodeFor(response.status, await response.json().catch(() => null))
+    const failure = errorCodeFor(status, data)
     // Un código equivocado se borra para escribirlo otra vez; con otro error sigue valiendo.
     if (failure === 'code_invalid') code.clearCode()
     setPending(false)
