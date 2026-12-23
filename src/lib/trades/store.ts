@@ -191,7 +191,7 @@ type Needs = Awaited<ReturnType<typeof needsOf>>
 
 type Position = { rank: string; id: string }
 /** El cursor: el puesto y el personaje de la última fila de la página. */
-function readCursor(cursor: string | null | undefined): Position | null {
+export function readCursor(cursor: string | null | undefined): Position | null {
   const [, rank, id] = /^(\d{1,12})_(.+)$/.exec(cursor ?? '') ?? []
   return rank && isUuid(id) ? { rank, id } : null
 }

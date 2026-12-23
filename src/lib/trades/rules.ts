@@ -32,10 +32,12 @@ export const TRADE_LIMITS = {
   report: REPORT_LIMIT,
 } as const
 
+export const tradeEditsKey = (memberId: string) => `trade-edits:${memberId}`
+
 /** Las claves de `member_rate_limit` de los intercambios de un miembro (se borran con él). */
 export const tradeRateKeys = (memberId: string) => [
   `trade-offers:${memberId}`,
-  `trade-edits:${memberId}`,
+  tradeEditsKey(memberId),
   `trade-messages:${memberId}`,
   `trade-reports:${memberId}`,
 ]
@@ -49,21 +51,30 @@ export const offeredCount = (soul: { count: number; held: number; promised: numb
 
 export type TradeSoul = { monsterId: number; quantity: number }
 
+/** `{ monsterId, quantity }` de una petición, desde `min`, o `null` si no vale. */
+function parseSoul(value: unknown, min: number): TradeSoul | null {
+  if (typeof value !== 'object' || value === null) return null
+  const { monsterId, quantity } = value as Record<string, unknown>
+  if (typeof monsterId !== 'number' || !Number.isInteger(monsterId)) return null
+  // Siempre se queda con una: el tope del contador no lo puede dar, ni guardarse, nadie.
+  const valid = Number.isInteger(quantity) && (quantity as number) < SOUL_COUNT_MAX
+  return valid && (quantity as number) >= min ? { monsterId, quantity: quantity as number } : null
+}
+
+/** Cuántas se guarda de un alma: `{ monsterId, quantity }`, desde 0. */
+export const parseHold = (value: unknown): TradeSoul | null => parseSoul(value, 0)
+
 /**
- * Un lado de una oferta (`[{ soul, quantity }]`), o `null` si no vale: de 1 a 12 almas distintas,
+ * Un lado de una oferta (`[{ monsterId, quantity }]`), o `null` si no vale: de 1 a 12 almas distintas,
  * todas de `souls`, las que se pueden cambiar. Sale ordenado, para comparar dos rondas.
  */
 export function parseSide(value: unknown, souls: ReadonlySet<number>): TradeSoul[] | null {
   if (!Array.isArray(value) || value.length === 0 || value.length > MAX_SOULS_PER_SIDE) return null
   const side = new Map<number, number>()
   for (const entry of value as unknown[]) {
-    if (typeof entry !== 'object' || entry === null) return null
-    const { soul, quantity } = entry as { soul?: unknown; quantity?: unknown }
-    if (typeof soul !== 'number' || !souls.has(soul) || side.has(soul)) return null
-    // Siempre se queda con una: más que eso no lo puede dar nadie.
-    if (!Number.isInteger(quantity) || (quantity as number) < 1) return null
-    if ((quantity as number) >= SOUL_COUNT_MAX) return null
-    side.set(soul, quantity as number)
+    const soul = parseSoul(entry, 1)
+    if (!soul || !souls.has(soul.monsterId) || side.has(soul.monsterId)) return null
+    side.set(soul.monsterId, soul.quantity)
   }
   return [...side]
     .map(([monsterId, quantity]) => ({ monsterId, quantity }))

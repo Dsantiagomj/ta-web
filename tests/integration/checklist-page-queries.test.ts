@@ -2,7 +2,7 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { checklistView } from '@/lib/checklists/page'
-import { readChecklist, readChecklistDetails } from '@/lib/checklists/queries'
+import { readChecklist, readChecklistDetails, readSoulIds } from '@/lib/checklists/queries'
 import type { User } from '@/payload-types'
 
 import { loadCaptures } from '../../scripts/import/checklists/load-captures'
@@ -346,6 +346,31 @@ describe('las almas del Ocre en los pasos', () => {
     const [first, second] = checklistView({ ...data!, siteUrl: '' }).steps
     expect(first.captures?.souls.map((soul) => soul.name)).toEqual(['Mob Lasponja'])
     expect(second.captures).toBeUndefined()
+  })
+
+  it('las que se pueden cambiar con otros: las de la lista, sin la que Torre oculta ni la que no está', async () => {
+    expect(await readSoulIds(payload)).toEqual([MONSTERS.boss])
+    const id = await idOf(MONSTERS.boss)
+    const hide = (hidden: boolean) =>
+      payload.update({
+        collection: 'monsters',
+        id,
+        data: { correction: { hidden } },
+        user: editor,
+      })
+    await hide(true)
+    expect(await readSoulIds(payload)).toEqual([])
+    await hide(false)
+
+    const { docs } = await payload.find({
+      collection: 'checklists',
+      where: { slug: { equals: `${PREFIX}-almas-${SOULS.quest}` } },
+    })
+    const state = (value: 'preparing' | 'published') =>
+      payload.update({ collection: 'checklists', id: docs[0].id, data: { state: value } })
+    await state('preparing')
+    expect(await readSoulIds(payload)).toEqual([])
+    await state('published')
   })
 
   it('una checklist sin almas en sus pasos no lee el Ocre', async () => {
