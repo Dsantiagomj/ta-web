@@ -22,7 +22,14 @@ export const DEFAULT_CHARACTER = { name: 'Lin', server: 'Tal Kasha', gender: 'f'
 export async function signedInBrowser(
   playwright: Parameters<typeof newClient>[0],
   browser: Browser,
-  { character = DEFAULT_CHARACTER }: { character?: Record<string, unknown> | null } = {},
+  {
+    character = DEFAULT_CHARACTER,
+    serviceWorkers,
+  }: {
+    character?: Record<string, unknown> | null
+    /** `block` para medir lo que se baja: lo que da el service worker cuenta como 0 KB. */
+    serviceWorkers?: 'allow' | 'block'
+  } = {},
 ): Promise<{ context: BrowserContext; page: Page; email: string; cookie: string }> {
   const client = await newClient(playwright)
   const email = await registerVerified(client, freshEmail())
@@ -36,7 +43,7 @@ export async function signedInBrowser(
     if (created.status() !== 201) throw new Error(`No se creó el personaje: ${created.status()}`)
   }
 
-  const context = await browser.newContext({ baseURL: ORIGIN })
+  const context = await browser.newContext({ baseURL: ORIGIN, serviceWorkers })
   await context.addCookies(memberCookies(pair))
   return { context, page: await context.newPage(), email, cookie: pair }
 }
