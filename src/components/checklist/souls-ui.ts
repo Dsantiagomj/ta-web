@@ -168,18 +168,21 @@ export function startSouls(data: SoulsIslandData): () => void {
     progress = stored.changed() ?? progress
   }
 
-  function save(next: Progress) {
+  /** Guarda y pinta; false si no quedó guardado, y se dice (sin sitio, solo la primera vez). */
+  function save(next: Progress): boolean {
     if (next === progress) {
       if (progress !== painted) render()
-      return
+      return true
     }
-    if (refuse()) return
+    if (refuse()) return false
     progress = next
-    if (!stored.write(progress) && !warned) {
+    const saved = stored.write(progress)
+    if (!saved && !warned) {
       warned = true
       toast(s.notSaved)
     }
     render()
+    return saved
   }
   const backup = createBackup({
     get: () => {
@@ -189,7 +192,8 @@ export function startSouls(data: SoulsIslandData): () => void {
     },
     save: (restored) => {
       catchUp()
-      save(restored)
+      warned = false
+      return save(restored)
     },
     toast,
   })

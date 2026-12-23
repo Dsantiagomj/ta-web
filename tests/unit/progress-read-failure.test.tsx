@@ -6,7 +6,12 @@ import { startProgress } from '@/components/checklist/progress-ui'
 import { startSouls } from '@/components/checklist/souls-ui'
 import { QuestDock, QuestEnd } from '@/components/game/QuestDone'
 import { startPlanner } from '@/components/planner/planner-island'
-import { PROGRESS_KEY, readProgress } from '@/lib/checklists/progress/store'
+import {
+  backupFile,
+  parseProgress,
+  PROGRESS_KEY,
+  readProgress,
+} from '@/lib/checklists/progress/store'
 
 // Una lectura que falla no es «no hay nada guardado»: marcar algo no puede borrar lo que hay, falle
 // la lectura que falle, ni lo que otra pestaña guardó después de abrir.
@@ -161,4 +166,40 @@ describe.each([
       expect(kept()).toEqual(expect.arrayContaining(['900', '901', '62']))
     },
   )
+})
+
+describe.each([
+  ['una checklist de pasos', openSteps],
+  ['una checklist de almas', openSouls],
+])('%s, al restaurar una copia', (_name, open) => {
+  const toast = () => document.querySelector('[data-ck-toast]')!
+  const restoreCopy = () => {
+    const file = JSON.stringify(backupFile(parseProgress(saved(700)), new Date(0)))
+    document.body.insertAdjacentHTML('beforeend', '<input type="file" data-ck-restore>')
+    const input = document.querySelector<HTMLInputElement>('[data-ck-restore]')!
+    Object.defineProperty(input, 'files', { value: [new File([file], 'copia.json')] })
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+    return vi.waitFor(() => expect(toast().textContent).not.toBe(''))
+  }
+
+  it('dice que está restaurada cuando se guardó', async () => {
+    const stop = await open()
+    await restoreCopy()
+    stop()
+    expect(toast().textContent).toBe('Copia restaurada.')
+    expect(Object.keys(readProgress(localStorage).quests)).toEqual(['700'])
+  })
+
+  it('si no se pudo guardar lo dice, aunque ya lo hubiera dicho antes', async () => {
+    const stop = await open()
+    const spy = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('lleno', 'QuotaExceededError')
+    })
+    document.querySelector<HTMLElement>('[data-q-hit], [data-sl-own]')!.click()
+    toast().textContent = ''
+    await restoreCopy()
+    stop()
+    spy.mockRestore()
+    expect(toast().textContent).toMatch(/^Este navegador no deja guardar/)
+  })
 })

@@ -150,19 +150,22 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     if (filter !== 'all') refilter()
   }
 
-  function save(next: Progress) {
+  /** Guarda y pinta; false si no quedó guardado, y se dice (sin sitio, solo la primera vez). */
+  function save(next: Progress): boolean {
     if (next === progress) {
       if (progress !== painted) repaint()
-      return
+      return true
     }
-    if (refuse()) return
+    if (refuse()) return false
     progress = next
     dropUndo()
-    if (!stored.write(progress) && !warned) {
+    const saved = stored.write(progress)
+    if (!saved && !warned) {
       warned = true
       toast(s.notSaved)
     }
     repaint(true)
+    return saved
   }
 
   const ownedKey = (key: string, stepId?: string) =>
@@ -394,7 +397,8 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     },
     save: (restored) => {
       catchUp()
-      save(markFinishedSteps(restored, m, Date.now()))
+      warned = false
+      return save(markFinishedSteps(restored, m, Date.now()))
     },
     toast,
   })

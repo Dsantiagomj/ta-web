@@ -99,7 +99,8 @@ export function createToast(): {
 /** La copia de seguridad: cuándo fue la última, descargarla y restaurarla. */
 export function createBackup(options: {
   get: () => Progress
-  save: (next: Progress) => void
+  /** false si no se guardó; quien guarda ya dice por qué. */
+  save: (next: Progress) => boolean
   toast: (text: string) => void
 }) {
   function state() {
@@ -144,9 +145,9 @@ export function createBackup(options: {
     }
     // Una copia que no se entiende entera no escribe nada.
     if (!restored) return options.toast(s.badBackup)
-    options.save(restored)
+    // Antes de guardar: el aviso sale dentro del diálogo abierto y se iría con él.
     progressDialog('backup')?.close()
-    options.toast(s.restored)
+    if (options.save(restored)) options.toast(s.restored)
   }
 
   return { state, download, restore }
