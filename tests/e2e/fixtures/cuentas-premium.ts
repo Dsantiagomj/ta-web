@@ -43,6 +43,23 @@ export async function fillCharacters(email: string, total: number): Promise<void
   }
 }
 
+/** Añade un personaje de antes de pedir el servidor, directo en la base: la API ya no lo admite. */
+export async function addWithoutServer(email: string, name: string): Promise<void> {
+  const client = new pg.Client({
+    connectionString: process.env.DATABASE_URL?.trim() || E2E_DATABASE_URL,
+  })
+  await client.connect()
+  try {
+    await client.query(
+      `insert into member_profile (member_id, name, breed_id, gender)
+       select id, $2, 2, 'm' from member where email = $1`,
+      [email, name],
+    )
+  } finally {
+    await client.end()
+  }
+}
+
 /** Le quita el Premium (la concesión revocada): queda como un Premium terminado. */
 export async function lapsePremium(email: string): Promise<void> {
   const client = new pg.Client({

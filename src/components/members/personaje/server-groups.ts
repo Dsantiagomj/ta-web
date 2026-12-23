@@ -3,14 +3,14 @@
 // `lib/checklists/progress/character-list.ts`.
 
 export interface ServerGroup<T> {
-  /** `null` para los personajes sin servidor. */
+  /** `null` para uno de antes de pedir el servidor, que aún no lo tiene. */
   server: string | null
   list: T[]
 }
 
 /**
- * Primero el servidor del personaje activo, los demás por orden alfabético y al final los que no
- * tienen servidor. Dentro de cada uno, el orden de la cuenta.
+ * Primero los que no tienen servidor, porque les falta un dato; luego el servidor del personaje
+ * activo y los demás por orden alfabético. Dentro de cada uno, el orden de la cuenta.
  */
 export function serverGroups<T extends { id: string; server: string | null }>(
   characters: T[],
@@ -26,8 +26,8 @@ export function serverGroups<T extends { id: string; server: string | null }>(
   return [...byServer]
     .map(([server, list]) => ({ server, list }))
     .sort((a, b) => {
-      if (a.server === null) return 1
-      if (b.server === null) return -1
+      if (a.server === null) return -1
+      if (b.server === null) return 1
       if (a.server === first) return -1
       if (b.server === first) return 1
       return a.server.localeCompare(b.server, 'es')

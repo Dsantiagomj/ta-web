@@ -66,6 +66,7 @@ async function setValue(el: HTMLInputElement | HTMLSelectElement, value: string)
 async function save(name: string, next: Character) {
   const el = card(name)
   await click(button('Editar personaje', el))
+  await setValue($<HTMLSelectElement>('select', el)!, next.server ?? '')
   fetchMock.mockResolvedValueOnce(Response.json({ profile: next }))
   await act(async () => {
     $('form', el)!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
@@ -111,19 +112,10 @@ afterEach(() => {
 })
 
 describe('PersonajesList por servidor', () => {
-  it('un título por servidor con sus personajes debajo, y al final «Sin servidor»', async () => {
+  it('un título por servidor con sus personajes debajo', async () => {
     activate('b')
-    await render({ initial: [VIEJO, LIN, MULA, TOFU] })
-
-    expect(outline()).toEqual([
-      '# Dakal',
-      'Mula',
-      '# Tal Kasha',
-      'Lin',
-      'Tofu',
-      '# Sin servidor',
-      'Viejo',
-    ])
+    await render()
+    expect(outline()).toEqual(['# Dakal', 'Mula', '# Tal Kasha', 'Lin', 'Tofu'])
   })
 
   it('sin personaje activo apuntado en el navegador, manda el principal', async () => {
@@ -146,7 +138,8 @@ describe('PersonajesList por servidor', () => {
 
   it.each([
     ['un servidor', [LIN, TOFU], 2],
-    ['ninguno con servidor', [VIEJO], 0],
+    ['un servidor y uno antiguo sin él', [LIN, TOFU, VIEJO], 2],
+    ['uno antiguo sin servidor', [VIEJO], 0],
   ])('con %s no hay títulos: la página queda como siempre', async (_, initial, servers) => {
     await render({ initial })
     expect($$('.mb-chars__server')).toHaveLength(0)
@@ -170,6 +163,58 @@ describe('PersonajesList por servidor', () => {
     expect(button('Editar personaje', card('Mula'))).toBeUndefined()
     expect($$('.mb-chars__item--locked')).toHaveLength(2)
     expect($('.mb-lock--slot')).not.toBeNull()
+  })
+})
+
+describe('un personaje antiguo sin servidor', () => {
+  const ASK = 'Escoge el servidor de tu personaje.'
+  const asks = () =>
+    $$('.mb-char')
+      .filter((el) => $('.mb-char__view', el)?.textContent?.includes(ASK))
+      .map((el) => $('.mb-char__name', el)?.textContent)
+
+  it('va el primero, sin título, y pide el servidor', async () => {
+    await render({ initial: [LIN, MULA, TOFU, VIEJO] })
+    expect(outline()).toEqual(['Viejo', '# Tal Kasha', 'Lin', 'Tofu', '# Dakal', 'Mula'])
+    expect($('.mb-char__name', card('Viejo'))?.tagName).toBe('H3')
+    expect(asks()).toEqual(['Viejo'])
+    expect(button('Editar personaje', card('Viejo'))).toBeDefined()
+  })
+
+  it('también va el primero cuando los demás son de un solo servidor', async () => {
+    await render({ initial: [LIN, TOFU, VIEJO] })
+    expect(outline()).toEqual(['Viejo', 'Lin', 'Tofu'])
+    expect(asks()).toEqual(['Viejo'])
+  })
+
+  it('al guardarlo pasa a su grupo, con el foco en su lápiz, y ya no lo pide', async () => {
+    await render({ initial: [LIN, MULA, VIEJO] })
+    const moved = card('Viejo')
+    await save('Viejo', { ...VIEJO, server: 'Dakal' })
+
+    expect(outline()).toEqual(['# Tal Kasha', 'Lin', '# Dakal', 'Mula', 'Viejo'])
+    expect(card('Viejo')).toBe(moved)
+    expect(asks()).toEqual([])
+    expect(document.activeElement).toBe(button('Editar personaje', moved))
+    expect($('.mb-char__saved', moved)?.textContent).toBe('Personaje guardado.')
+  })
+
+  it('con el formulario abierto no lo repite arriba', async () => {
+    await render({ initial: [LIN, VIEJO] })
+    await click(button('Editar personaje', card('Viejo')))
+    expect(asks()).toEqual([])
+  })
+
+  it('a uno bloqueado sin Premium no se lo pide: no se puede editar', async () => {
+    await render({ initial: [LIN, VIEJO], premium: false, lapsed: true, writableId: 'a' })
+    expect(outline()).toEqual(['Viejo', 'Lin'])
+    expect(asks()).toEqual([])
+  })
+
+  it('al provisional sin clase tampoco: su formulario ya sale abierto', async () => {
+    await render({ initial: [{ ...VIEJO, breedId: null }] })
+    expect(host.textContent).not.toContain(ASK)
+    expect($<HTMLElement>('.mb-char__editor')?.hidden).toBe(false)
   })
 })
 

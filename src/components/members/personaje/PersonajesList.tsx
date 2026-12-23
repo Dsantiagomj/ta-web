@@ -18,23 +18,28 @@ type Row = {
   character: Character | null
   /** El título del servidor, en el primer personaje de cada grupo. */
   title: string | null
+  /** Va bajo un título, el suyo o el del primero de su grupo. */
+  grouped: boolean
 }
 
 /**
- * Las tarjetas en el orden en que se pintan. Con un solo grupo, el de la cuenta y sin títulos. Si
+ * Las tarjetas en el orden en que se pintan. Los títulos salen con dos servidores o más; uno
+ * antiguo sin servidor va el primero y sin título. Si
  * este navegador no sabe cuál es el activo, cuenta el principal, que es con el que se entra.
  */
 function rowsOf(characters: Character[], activeId: string | null): Row[] {
-  if (characters.length === 0) return [{ character: null, title: null }]
+  if (characters.length === 0) return [{ character: null, title: null, grouped: false }]
   const active =
     characters.find((c) => c.id === activeId) ??
     characters.find((c) => c.isDefault) ??
     characters[0]!
   const groups = serverGroups(characters, active.id)
+  const titled = groups.filter(({ server }) => server !== null).length > 1
   return groups.flatMap(({ server, list }) =>
     list.map((character, n) => ({
       character,
-      title: n === 0 && groups.length > 1 ? (server ?? s.noServer) : null,
+      title: titled && n === 0 ? server : null,
+      grouped: titled && server !== null,
     })),
   )
 }
@@ -84,7 +89,6 @@ export function PersonajesList({
   const created = hasCharacter(characters)
   const full = characters.length >= PREMIUM_PROFILE_LIMIT
   const rows = rowsOf(characters, activeId)
-  const grouped = rows.some((row) => row.title !== null)
   const keyOf = (character: Character | null) =>
     character && character.id !== bornHere ? character.id : 'nuevo'
   const isLocked = (character: Character | null) =>
@@ -162,7 +166,7 @@ export function PersonajesList({
             <PersonajeCard
               character={row.character}
               locked={isLocked(row.character)}
-              grouped={grouped}
+              grouped={row.grouped}
               editorId={`${id}-${keyOf(row.character)}`}
               onSaved={(next, card) => saved(row.character, next, card)}
             />

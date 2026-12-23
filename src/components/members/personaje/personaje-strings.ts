@@ -10,8 +10,6 @@ export const personajeStrings = {
   slotLock: 'Tener más de un personaje es de Premium. Cada uno lleva su propio progreso.',
   /** Con Premium y el tope lleno, en el sitio de «Crear otro personaje» (SA-10). */
   premiumFull,
-  /** El título de los personajes sin servidor, cuando la lista va por servidores. */
-  noServer: 'Sin servidor',
   add: 'Crear otro personaje',
   addedNotice: 'Personaje creado.',
   lapsedTitle: 'Tu Premium terminó',
