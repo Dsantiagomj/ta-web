@@ -205,6 +205,30 @@ describe('con el almacenamiento lleno o bloqueado', () => {
     expect(Object.keys(view.progress.souls)).toEqual(['62', '63'])
   })
 
+  it('si una lectura falla, la vista no se vacía ni borra lo guardado al marcar', () => {
+    otherTab(soul(62), false)
+    let fails = false
+    const { view, onChange } = follow(
+      vi.fn(),
+      {},
+      {
+        getItem: (key) => {
+          if (fails) throw new DOMException('no', 'SecurityError')
+          return localStorage.getItem(key)
+        },
+        setItem: (key, value) => localStorage.setItem(key, value),
+      },
+    )
+    fails = true
+    window.dispatchEvent(new StorageEvent('storage', { key: PROGRESS_KEY }))
+    expect(onChange).not.toHaveBeenCalled()
+    expect(view.update(soul(63))).toBe(false)
+    expect(souls()).toEqual(['62'])
+    fails = false
+    expect(view.update(soul(63))).toBe(true)
+    expect(souls()).toEqual(['62', '63'])
+  })
+
   it('lo que solo se enseña no se guarda', () => {
     const { view } = follow()
     view.show(soul(62))
