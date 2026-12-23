@@ -4,6 +4,7 @@ import { and, desc, eq, inArray, lt, or, sql } from '@payloadcms/db-postgres/dri
 
 import { breedById, breedImage, isGender } from '@/lib/members/breeds'
 import { holdMember } from '@/lib/members/locks'
+import { decodeCursor, encodeCursor, isUuid } from '@/lib/members/page-cursor'
 import {
   member,
   memberComment,
@@ -38,9 +39,7 @@ export type PublicComment = {
 export type CommentStatus = 'published' | 'hidden'
 export type HiddenBy = 'reports' | 'moderator' | 'block'
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-export const isCommentId = (value: unknown): value is string =>
-  typeof value === 'string' && UUID.test(value)
+export const isCommentId = isUuid
 
 // El autor firma con su personaje por defecto (nombre y cabeza de clase); sin personaje, con
 // el nombre de la cuenta.
@@ -82,19 +81,6 @@ export async function isBlocked(db: Drizzle, memberId: string): Promise<boolean>
     .from(memberCommentBlock)
     .where(eq(memberCommentBlock.memberId, memberId))
   return rows.length > 0
-}
-
-/** 10000-01-01T00:00:00Z en ms. */
-const LAST_POSTGRES_MS = 253_402_300_800_000
-
-// El cursor es la fecha y el id del último comentario de la página: `<ms>_<uuid>`.
-const encodeCursor = (createdAt: Date, id: string) => `${createdAt.getTime()}_${id}`
-function decodeCursor(cursor: string | null | undefined): { at: Date; id: string } | null {
-  const match = /^(\d{1,15})_([0-9a-f-]{36})$/i.exec(cursor ?? '')
-  if (!match || !isCommentId(match[2])) return null
-  const at = Number(match[1])
-  // Postgres no guarda años de cinco cifras: un cursor más allá del año 9999 no vale.
-  return at < LAST_POSTGRES_MS ? { at: new Date(at), id: match[2] } : null
 }
 
 /** Una página de comentarios publicados de una guía, del más nuevo al más viejo (S20.6). */

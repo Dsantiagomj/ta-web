@@ -129,6 +129,7 @@ const SITE_API_ROUTES = [
   'personajes',
   'planificador',
   'progress',
+  'tablero',
 ].map((segment) => `/api/${segment}`)
 
 /** Los endpoints de Payload que llaman las páginas y los monitores, tal cual. */

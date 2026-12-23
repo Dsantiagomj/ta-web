@@ -4,6 +4,8 @@
 // ruta dinámicos, nunca una página ISR (la guarda member-viewer-isr lo comprueba).
 import { asc, desc, eq } from '@payloadcms/db-postgres/drizzle'
 
+import { boardEnabled } from '../board/flag'
+import { unreadConversations } from '../board/store'
 import type { Me, MeProfile } from '../site/me'
 import { avatarUrl, avatarVersionOf } from './avatar'
 import { breedById, breedImage, isGender } from './breeds'
@@ -17,12 +19,15 @@ export type AccountProfile = MeProfile
 export type Account = Me
 
 /** La cuenta de la sesión de estas cabeceras. Sin sesión válida, `{ signedIn: false }`. */
-export async function getAccount(headers: Headers, deps: ViewerDeps = {}): Promise<Account> {
+export async function getAccount(
+  headers: Headers,
+  deps: ViewerDeps & { env?: Record<string, string | undefined> } = {},
+): Promise<Account> {
   const viewer = await getViewer(headers, deps)
   if (!viewer.signedIn) return { signedIn: false }
 
   const db = deps.db ?? (await memberDb())
-  const [rows, version, [since], writable, offered] = await Promise.all([
+  const [rows, version, [since], writable, offered, unread] = await Promise.all([
     db
       .select({
         id: memberProfile.id,
@@ -42,6 +47,9 @@ export async function getAccount(headers: Headers, deps: ViewerDeps = {}): Promi
       .select({ memberId: memberImportOffer.memberId })
       .from(memberImportOffer)
       .where(eq(memberImportOffer.memberId, viewer.memberId)),
+    boardEnabled(deps.env ?? process.env)
+      ? unreadConversations(db, viewer.memberId, (deps.now ?? new Date()).getTime())
+      : null,
   ])
   const profiles: AccountProfile[] = rows.map((row) => {
     // La columna es texto libre en la base; aquí solo pasa un sexo conocido.
@@ -74,5 +82,6 @@ export async function getAccount(headers: Headers, deps: ViewerDeps = {}): Promi
     plan: viewer.plan,
     profiles,
     importOffered: offered.length > 0,
+    ...(unread !== null && { board: { unread } }),
   }
 }
