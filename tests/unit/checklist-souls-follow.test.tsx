@@ -46,6 +46,7 @@ describe('las almas del Ocre', () => {
       slug: 'lista-ocre',
       description: 'Las almas.',
       kind: 'souls',
+      legacy: { prefix: 'cosecha:' },
       updatedAt: '2026-11-14T00:00:00.000Z',
     } as unknown as Checklist,
     stages: [{ objectives: [bring(62), bring(63), bring(64)] }],
@@ -106,6 +107,26 @@ describe('las almas del Ocre', () => {
     localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'lin', capturedAt: 100 }))
     await startProgressSync(me, vi.fn())
   }
+
+  it('lo antiguo que no cabe al traerlo se ve igual, sin tocar lo guardado', () => {
+    localStorage.setItem('cosecha:done', JSON.stringify([63]))
+    const setItem = localStorage.setItem.bind(localStorage)
+    const full = vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
+      if (key === PROGRESS_KEY) throw new DOMException('lleno', 'QuotaExceededError')
+      setItem(key, value)
+    })
+    try {
+      stop = startSouls(view.island)
+      expect(painted()).toEqual([63])
+      expect(localStorage.getItem(PROGRESS_KEY)).toBeNull()
+    } finally {
+      full.mockRestore()
+    }
+    // En cuanto hay sitio, entra con la siguiente marca.
+    tick(62)
+    expect(Object.keys(saved().souls)).toEqual(['62', '63'])
+    expect(saved().migrated.cosecha).toBeGreaterThan(0)
+  })
 
   it('marcar no borra lo que otra pestaña guardó: ni sus almas ni sus cantidades', () => {
     stop = startSouls(view.island)

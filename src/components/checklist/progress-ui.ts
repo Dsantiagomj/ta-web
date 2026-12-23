@@ -663,10 +663,14 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     import('@/lib/checklists/progress/legacy')
       .then(({ migrateLegacy }) => {
         const read = (key: string) => safeStorage.getItem(key)
-        // Si no cabe, no pasó nada: se intentará otra vez. Si se guarda, la vista se entera.
-        updateProgress(progressStorage, (current) =>
-          migrateLegacy(current, { keys, read, data, now: Date.now() }),
-        )
+        const now = Date.now()
+        const bring = (current: Progress) => migrateLegacy(current, { keys, read, data, now })
+        // Si se guarda, la vista se entera. Si no cabe, se ve igual y va en la copia de seguridad;
+        // la próxima visita lo intenta otra vez.
+        if (updateProgress(progressStorage, bring)) return
+        live.show(bring)
+        render()
+        refilter()
       })
       .catch((error: unknown) => console.error(error))
   }
