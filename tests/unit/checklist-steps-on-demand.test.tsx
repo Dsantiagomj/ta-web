@@ -285,6 +285,26 @@ describe('los pasos llegan al abrirlos', () => {
     expect(q('#paso-3 [data-q-hit]')?.getAttribute('aria-pressed')).toBe('true')
   })
 
+  it('el que llega con todas sus misiones ya hechas fuera sale marcado, aunque antes se desmarcara', async () => {
+    wide(true)
+    localStorage.setItem(
+      'ta-web:progress',
+      JSON.stringify({
+        v: 1,
+        steps: { 'id-3': { done: false, at: 1 } },
+        quests: { 30: { o: 'done', at: 2, by: { c: 77 } } },
+        prereqs: {},
+        owned: {},
+      }),
+    )
+    await start()
+    expect(q<HTMLInputElement>('.ck-row[data-n="3"] input')?.checked).toBe(true)
+    click(3)
+    await asked[0].answer(fragment(3))
+    expect(q('#paso-3 [data-q-hit]')?.getAttribute('aria-pressed')).toBe('true')
+    expect(q('#paso-3 [data-complete]')?.textContent).toContain('Desmarcar')
+  })
+
   it('la ventana del juego pide un paso sin abrirlo en la página', async () => {
     wide(true)
     await start()
