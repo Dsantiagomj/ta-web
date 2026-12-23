@@ -5,7 +5,8 @@
 // - /api/me: con sesión lo pone o lo renueva, y así lo recibe quien ya estaba dentro antes de que
 //   existiera; sin sesión (caducó, la cerraron desde otro aparato, la cookie quedó sola) lo quita.
 //   Nunca escribe el `0`: una respuesta lenta pisaría el indicio de una sesión abierta entretanto.
-//   Eso lo hace `getMe` en el navegador, que ve la cookie en ese momento.
+//   Eso lo hace `getMe` en el navegador, que ve la cookie en ese momento, cuando la respuesta trae
+//   `ended` (`sessionEnded`).
 // No decide nada: la sesión la comprueba `getViewer` en cada petición.
 import { SESSION_HINT_COOKIE } from '../site/session-hint'
 
@@ -35,18 +36,37 @@ export function hintFromAuth(setCookies: string[]): string | null {
   return closed ? HINT_OFF : line('1', MAX_AGE_SECONDS, !!secure)
 }
 
+const has = (cookieHeader: string | null, name: string) =>
+  new RegExp(`(?:^|; ?)${name}=`).test(cookieHeader ?? '')
+
 /**
- * El indicio que toca a una respuesta de /api/me; `null`, ninguno. En la beta, «sin sesión» con la
- * cookie de sesión puesta no es seguro: también lo dice la lista del panel cuando no se pudo leer
- * (beta-testers.ts). No se toca, y la página siguiente vuelve a preguntar.
+ * En la beta, «sin sesión» con la cookie de sesión puesta no es seguro: también lo dice la lista
+ * del panel cuando no se pudo leer (beta-testers.ts). No se apunta nada, y la página siguiente
+ * vuelve a preguntar.
  */
+const unsure = (cookieHeader: string | null, beta: boolean) =>
+  beta && (has(cookieHeader, 'ta-session') || has(cookieHeader, '__Secure-ta-session'))
+
+/** El indicio que toca a una respuesta de /api/me; `null`, ninguno. */
 export function hintFromMe(
   cookieHeader: string | null,
   signedIn: boolean,
   beta = false,
 ): string | null {
-  const has = (name: string) => new RegExp(`(?:^|; ?)${name}=`).test(cookieHeader ?? '')
-  if (signedIn) return line('1', MAX_AGE_SECONDS, has('__Secure-ta-session'))
-  if (beta && (has('ta-session') || has('__Secure-ta-session'))) return null
+  if (signedIn) return line('1', MAX_AGE_SECONDS, has(cookieHeader, '__Secure-ta-session'))
+  if (unsure(cookieHeader, beta)) return null
   return /(?:^|; ?)ta-member=1/.test(cookieHeader ?? '') ? HINT_OFF : null
+}
+
+/**
+ * Transición (src/lib/site/session-hint.ts): si un «sin sesión» de /api/me es seguro y se preguntó
+ * solo por `ta-last-method`. El navegador apunta entonces el `0` y no pregunta en cada página. Lo
+ * decide el servidor porque ve las cookies con las que se preguntó, no las de cuando llega.
+ */
+export function sessionEnded(cookieHeader: string | null, beta = false): boolean {
+  return (
+    has(cookieHeader, 'ta-last-method') &&
+    !has(cookieHeader, SESSION_HINT_COOKIE) &&
+    !unsure(cookieHeader, beta)
+  )
 }

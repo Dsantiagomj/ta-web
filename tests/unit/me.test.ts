@@ -85,14 +85,14 @@ describe('getMe', () => {
   })
 
   describe('quien salió conserva ta-last-method: se pregunta una vez y se apunta un 0', () => {
-    const out = async () => json({ signedIn: false })
+    const out = async () => json({ signedIn: false, ended: true })
     beforeEach(() => {
       document.cookie = 'ta-last-method=email; Path=/'
     })
 
     it('sin sesión lo apunta, y la página siguiente no pregunta', async () => {
       fetch.mockImplementation(out)
-      expect(await getMe()).toEqual({ signedIn: false })
+      expect(await getMe()).toEqual({ signedIn: false, ended: true })
       expect(document.cookie).toContain('ta-member=0')
       delete (window as unknown as Record<string, unknown>)[SHARED_ME_KEY]
       expect(await getMe()).toBeNull()
@@ -102,23 +102,28 @@ describe('getMe', () => {
     it('si alguien entró mientras llegaba la respuesta, su indicio se queda', async () => {
       fetch.mockImplementation(async () => {
         document.cookie = 'ta-member=1; Path=/'
-        return json({ signedIn: false })
+        return out()
       })
       await getMe()
       expect(document.cookie).toContain('ta-member=1')
     })
 
-    it('si preguntó por un indicio que ya no valía, no apunta el 0: la página siguiente lo confirma', async () => {
-      document.cookie = 'ta-member=1; Path=/'
-      fetch.mockImplementation(async () => {
-        // Lo que hace el servidor con el indicio sin sesión.
-        document.cookie = 'ta-member=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT'
-        return json({ signedIn: false })
-      })
-      await getMe()
-      await getMe()
-      expect(document.cookie).not.toContain('ta-member')
-    })
+    // Se preguntó con un indicio que ya no valía, o en la beta falló la lista: el servidor no da
+    // por cerrada la sesión, también si preguntó el script de los anuncios antes que `getMe`.
+    it.each(['getMe', 'el script de los anuncios'])(
+      'sin «ended» no apunta el 0 (pregunta %s): la página siguiente lo confirma',
+      async (who) => {
+        fetch.mockImplementation(async () => json({ signedIn: false }))
+        if (who !== 'getMe') {
+          ;(window as unknown as Record<string, unknown>)[SHARED_ME_KEY] = Promise.resolve({
+            signedIn: false,
+          })
+        }
+        expect(await getMe()).toEqual({ signedIn: false })
+        await getMe()
+        expect(document.cookie).not.toContain('ta-member')
+      },
+    )
 
     it('un fallo no apunta nada', async () => {
       fetch.mockImplementation(async () => json({}, 500))
