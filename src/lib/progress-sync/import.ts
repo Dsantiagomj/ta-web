@@ -3,6 +3,7 @@
 // enseñarlo y cómo se sube. Nada se escribe aquí hasta confirmar: `findLocal` solo lee y
 // `groupRows` solo agrupa. Subir es meter lo elegido en la cola de sync.ts y esperar a que el
 // servidor lo confirme; lo antiguo del navegador solo se borra después de esa confirmación.
+import { localStore, removeKey, storedKeys, type StorageLike } from '@/lib/browser-storage/storage'
 import type { ChecklistIslandData } from '@/lib/checklists/page'
 import { POSTER_PROGRESS_URL } from '@/lib/checklists/poster-progress-url'
 import type { PosterProgressModel } from '@/lib/checklists/poster-progress'
@@ -29,16 +30,8 @@ export interface Findings {
   found: boolean
 }
 
-type Reader = ProgressStorage & { removeItem?(key: string): void }
-
 /** Las claves de localStorage; sin acceso, ninguna. */
-export function storageKeys(): string[] {
-  try {
-    return Object.keys(window.localStorage)
-  } catch {
-    return []
-  }
-}
+export const storageKeys = (): string[] => storedKeys(localStore())
 
 /**
  * De qué checklists antiguas son las claves de una (puede ser de más de una). `legacySource`
@@ -66,7 +59,7 @@ export function pendingLegacySources(keys: string[], migrated: Record<string, nu
  * convertido; sin ellos, queda como pendiente de pasar al abrir su checklist.
  */
 export async function findLocal(
-  storage: Reader,
+  storage: ProgressStorage,
   options: {
     keys?: string[]
     island?: ChecklistIslandData
@@ -240,7 +233,7 @@ export type ImportResult = 'ok' | 'failed' | 'session'
  * que ya tiene la cuenta. Con un fallo no borra nada.
  */
 export async function finishImport(
-  storage: SyncStorage & Reader,
+  storage: SyncStorage,
   sync: Sync,
   keys: string[] = storageKeys(),
 ): Promise<ImportResult> {
@@ -252,17 +245,13 @@ export async function finishImport(
 }
 
 /** Borra las claves antiguas de una checklist ya migrada (su fuente está en `migrated`). */
-export function clearImportedLegacy(storage: Reader, keys: string[]): void {
+export function clearImportedLegacy(storage: StorageLike, keys: string[]): void {
   const { migrated } = readProgress(storage)
   for (const key of keys) {
     // Solo si todo lo que esa clave aporta ya pasó: con una parte aún pendiente, se queda.
     const sources = sourcesOf(key)
     if (sources.length === 0 || !sources.every((source) => migrated[source])) continue
-    try {
-      storage.removeItem?.(key)
-    } catch {
-      // Sin acceso a localStorage no hay nada que borrar.
-    }
+    removeKey(storage, key)
   }
 }
 

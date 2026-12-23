@@ -1,40 +1,38 @@
 // La cola de escrituras que aún no ha recibido el servidor (PROG-5) y el estado de la
 // sincronización, los dos en localStorage para que sobrevivan a cerrar la pestaña y los vean
-// todas las pestañas (una sola envía; ver sync.ts). Como el resto del progreso, todo acceso va en
-// try/catch: sin localStorage no hay cola y la checklist sigue funcionando en el navegador.
+// todas las pestañas (una sola envía; ver sync.ts). Sin localStorage no hay cola y la checklist sigue
+// funcionando en el navegador.
+import { LOCK_KEY, QUEUE_KEY, STATE_KEY } from '@/lib/browser-storage/keys'
+import {
+  jsonText,
+  readKey,
+  removeKey,
+  writeKey,
+  type StorageLike,
+  type StoredKey,
+} from '@/lib/browser-storage/storage'
+
 import { slotKey, isEntry, type SyncEntry } from './entries'
 
-export const QUEUE_KEY = 'ta-web:progress-queue'
-export const STATE_KEY = 'ta-web:progress-sync'
-export const LOCK_KEY = 'ta-web:progress-sync-lock'
+export { LOCK_KEY, QUEUE_KEY, STATE_KEY }
 
-export interface SyncStorage {
-  getItem(key: string): string | null
-  setItem(key: string, value: string): void
-  removeItem(key: string): void
+export type SyncStorage = StorageLike
+
+const queueKey: StoredKey<SyncEntry[]> = {
+  name: QUEUE_KEY,
+  parse: jsonText((raw) => {
+    const entries = (raw as { e?: unknown } | null)?.e
+    return Array.isArray(entries) ? entries.filter(isEntry) : []
+  }),
+  text: (entries) => JSON.stringify({ v: 1, e: entries }),
 }
 
 /** Lo que queda por enviar, por clave: de cada una vale lo último que se escribió. */
-export function readQueue(storage: SyncStorage): SyncEntry[] {
-  try {
-    const raw: unknown = JSON.parse(storage.getItem(QUEUE_KEY) ?? 'null')
-    if (typeof raw !== 'object' || raw === null || !Array.isArray((raw as { e?: unknown }).e)) {
-      return []
-    }
-    return (raw as { e: unknown[] }).e.filter(isEntry)
-  } catch {
-    return []
-  }
-}
+export const readQueue = (storage: SyncStorage): SyncEntry[] => readKey(storage, queueKey)
 
 function writeQueue(storage: SyncStorage, entries: SyncEntry[]): boolean {
-  try {
-    if (entries.length === 0) storage.removeItem(QUEUE_KEY)
-    else storage.setItem(QUEUE_KEY, JSON.stringify({ v: 1, e: entries }))
-    return true
-  } catch {
-    return false
-  }
+  if (entries.length === 0) return removeKey(storage, QUEUE_KEY)
+  return writeKey(storage, queueKey, entries) === 'ok'
 }
 
 /**
@@ -62,11 +60,7 @@ export function dequeue(storage: SyncStorage, sent: SyncEntry[]): void {
 }
 
 export function clearQueue(storage: SyncStorage): void {
-  try {
-    storage.removeItem(QUEUE_KEY)
-  } catch {
-    // Sin localStorage no hay cola que borrar.
-  }
+  removeKey(storage, QUEUE_KEY)
 }
 
 export interface SyncState {
@@ -102,9 +96,9 @@ export interface SyncState {
   importId?: string
 }
 
-export function readState(storage: SyncStorage): SyncState {
-  try {
-    const raw: unknown = JSON.parse(storage.getItem(STATE_KEY) ?? 'null')
+const stateKey: StoredKey<SyncState> = {
+  name: STATE_KEY,
+  parse: jsonText((raw) => {
     if (typeof raw !== 'object' || raw === null) return { v: 1 }
     const { profile, retryAt, capturedAt, declined, pending, leftOut, importTarget, importId } =
       raw as Record<string, unknown>
@@ -119,17 +113,13 @@ export function readState(storage: SyncStorage): SyncState {
       ...(typeof importTarget === 'string' && { importTarget }),
       ...(typeof importId === 'string' && { importId }),
     }
-  } catch {
-    return { v: 1 }
-  }
+  }),
+  text: JSON.stringify,
 }
+
+export const readState = (storage: SyncStorage): SyncState => readKey(storage, stateKey)
 
 /** `false` si no se pudo guardar: sigue el de antes. */
 export function writeState(storage: SyncStorage, state: SyncState): boolean {
-  try {
-    storage.setItem(STATE_KEY, JSON.stringify(state))
-    return true
-  } catch {
-    return false
-  }
+  return writeKey(storage, stateKey, state) === 'ok'
 }
