@@ -325,7 +325,21 @@ describe('AccountButton', () => {
     expect(fetch).toHaveBeenLastCalledWith('/api/auth/sign-out', {
       method: 'POST',
       credentials: 'same-origin',
+      cache: 'no-store',
     })
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('«Cerrar sesión» recarga también si la petición de salir no llega', async () => {
+    const fetch = await mount(member())
+    const reload = vi.fn()
+    vi.stubGlobal('location', { ...window.location, reload })
+    fetch.mockImplementation(() => Promise.reject(new TypeError('Failed to fetch')))
+    await act(async () => trigger()!.click())
+    const signOut = [...menu()!.querySelectorAll('button')].find(
+      (button) => button.textContent === 'Cerrar sesión',
+    )!
+    await act(async () => signOut.click())
     expect(reload).toHaveBeenCalledTimes(1)
   })
 
