@@ -2,7 +2,7 @@
 // /api/me, nunca una página ISR. Las reglas de quién ve qué viven aquí, en las condiciones de las
 // consultas:
 // - Un anuncio lo ve cualquier cuenta mientras no caduca; caducado, solo su gente y 7 días.
-// - Lo oculto (`hidden_by`) no lo ve nadie, tampoco su autor.
+// - Lo oculto (`hidden_by`) y lo de alguien bloqueado por el panel no lo ve nadie, tampoco su autor.
 // - Entre dos personas con un bloqueo, en cualquier sentido, no se ve nada de la otra.
 // - Los mensajes, solo quien está en la conversación (`member_post_person`).
 import {
@@ -21,6 +21,7 @@ import {
 } from '@payloadcms/db-postgres/drizzle'
 import type { PgColumn } from '@payloadcms/db-postgres/drizzle/pg-core'
 
+import { blockedByPanel } from '@/lib/comments/store'
 import { breedById } from '@/lib/members/breeds'
 import { headOf } from '@/lib/members/groups'
 import { decodeCursor, encodeCursor, isUuid } from '@/lib/members/page-cursor'
@@ -99,14 +100,14 @@ export type Conversation = {
   lastReadAt: string
 }
 
-const personColumns = {
+export const personColumns = {
   personId: memberProfile.id,
   personName: memberProfile.name,
   breedId: memberProfile.breedId,
   gender: memberProfile.gender,
   personLevel: memberProfile.level,
 }
-const toPerson = (row: {
+export const toPerson = (row: {
   personId: string
   personName: string
   personLevel: number | null
@@ -124,9 +125,16 @@ const toPerson = (row: {
 export const mutedWith = (viewerId: string, other: PgColumn): SQL<boolean> =>
   sql<boolean>`exists (select 1 from ${memberMute} where (${memberMute.memberId} = ${viewerId} and ${memberMute.mutedId} = ${other}) or (${memberMute.memberId} = ${other} and ${memberMute.mutedId} = ${viewerId}))`
 
-/** Un mensaje que quien mira puede ver. */
+/** De un mensaje, que quien mira pueda verlo si está en su conversación. */
+export const messageAllowed = (viewerId: string) =>
+  and(
+    isNull(memberPostMessage.hiddenBy),
+    sql`not ${blockedByPanel(memberPostMessage.memberId)}`,
+    sql`not ${mutedWith(viewerId, memberPostMessage.memberId)}`,
+  )
+
 const messageSeenBy = (viewerId: string) =>
-  sql`${memberPostMessage.postId} = ${memberPost.id} and ${memberPostMessage.hiddenBy} is null and not ${mutedWith(viewerId, memberPostMessage.memberId)}`
+  and(eq(memberPostMessage.postId, memberPost.id), messageAllowed(viewerId))
 
 const hasMessages = (viewerId: string): SQL<boolean> =>
   sql<boolean>`exists (select 1 from ${memberPostMessage} where ${messageSeenBy(viewerId)})`
@@ -137,9 +145,13 @@ const hasUnread = (viewerId: string): SQL<boolean> =>
 
 const lastMove = sql`greatest(${memberPost.createdAt}, (select max(${memberPostMessage.createdAt}) from ${memberPostMessage} where ${memberPostMessage.postId} = ${memberPost.id} and ${memberPostMessage.hiddenBy} is null))`
 
-/** Lo que nadie puede ver, y lo de alguien bloqueado. */
+/** De un anuncio, que quien mira pueda verlo si no ha caducado. */
 export const allowed = (viewerId: string) =>
-  and(isNull(memberPost.hiddenBy), sql`not ${mutedWith(viewerId, memberPost.memberId)}`)
+  and(
+    isNull(memberPost.hiddenBy),
+    sql`not ${blockedByPanel(memberPost.memberId)}`,
+    sql`not ${mutedWith(viewerId, memberPost.memberId)}`,
+  )
 
 /** Su conversación aún se puede leer. */
 export const readable = (now: number) => gt(memberPost.expiresAt, new Date(now - CLOSED_THREAD_MS))
@@ -369,8 +381,7 @@ export async function readConversation(
       .where(
         and(
           eq(memberPostMessage.postId, postId),
-          isNull(memberPostMessage.hiddenBy),
-          sql`not ${mutedWith(viewerId, memberPostMessage.memberId)}`,
+          messageAllowed(viewerId),
           cursor
             ? or(
                 lt(memberPostMessage.createdAt, cursor.at),

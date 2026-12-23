@@ -474,9 +474,9 @@ export const memberProgressImportRow = pgTable(
 // sale en todo sitio que pida ese destino; `target_name` es su nombre al publicar, para cuando el
 // paso ya no exista. `server` copia el del personaje: cambiarlo después no mueve el anuncio.
 // `status` es `open` o `full` («grupo completo»). Con `hidden_by` no lo ve nadie más que el panel:
-// `reports` (tres reportes), `moderator` (el panel), `block` (su autor está bloqueado en el panel)
-// o `author` (lo borró su autor con un reporte sin mirar). No es otro `status` para que volver a
-// mostrarlo no pierda si estaba completo. Caduca cuando pasa `expires_at`, sin ningún proceso.
+// `reports` (tres reportes), `moderator` (el panel) o `author` (lo borró su autor con un reporte sin
+// mirar). Si el panel bloquea a su autor no se marca nada: deja de verse mientras esté en
+// `member_comment_block`. No es otro `status` para que volver a mostrarlo no pierda si estaba completo. Caduca cuando pasa `expires_at`, sin ningún proceso.
 export const memberPost = pgTable(
   'member_post',
   {

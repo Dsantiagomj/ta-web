@@ -323,13 +323,7 @@ export function sendMessage(
     const [post] = await tx
       .select({ id: memberPost.id, status: memberPost.status, expiresAt: memberPost.expiresAt })
       .from(memberPost)
-      .where(
-        and(
-          eq(memberPost.id, postId),
-          isNull(memberPost.hiddenBy),
-          sql`not ${mutedWith(memberId, memberPost.memberId)}`,
-        ),
-      )
+      .where(and(eq(memberPost.id, postId), allowed(memberId)))
       .for('update')
     const now = clock()
     const phase = post && postPhase(post.expiresAt, now)
@@ -341,7 +335,7 @@ export function sendMessage(
     // Caducado, para quien no estaba ya no existe (store.ts, `readPost`).
     if (phase === 'closed') return no(me ? 'closed' : 'not_found')
     let profileId = me?.profileId
-    if (profileId && message.profileId && message.profileId !== profileId) {
+    if (profileId && message.profileId !== undefined && message.profileId !== profileId) {
       return no('character_fixed')
     }
     if (!profileId) {

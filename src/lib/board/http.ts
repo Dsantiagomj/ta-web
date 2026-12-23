@@ -6,6 +6,7 @@
 import { captureException } from '@sentry/nextjs'
 
 import { originIsOurs, readJson } from '@/lib/comments/http'
+import { isReportReason } from '@/lib/comments/rules'
 import { takeLimit } from '@/lib/members/account-http'
 import { replyToFailure } from '@/lib/members/gone'
 import { decodeCursor } from '@/lib/members/page-cursor'
@@ -34,6 +35,7 @@ import {
   parseTarget,
   type Target,
 } from './rules'
+import { mutePerson, mutedPeople, report, unmutePerson } from './safety'
 import {
   listPosts,
   myPosts,
@@ -405,5 +407,64 @@ export function handleBoardSeen(
     if (!(await spendsEdit(context))) return rateLimited(BOARD_LIMITS.edit.windowMs)
     const { db, memberId, now } = context
     return (await markRead(db, memberId, id, until, now)) ? reply(204) : notFound()
+  })
+}
+
+/**
+ * POST /api/tablero/[id]/reporte `{ reason, messageId? }`: reporta el anuncio o, con `messageId`, un
+ * mensaje de su conversación. Repetirlo no cuenta dos veces y responde igual.
+ */
+export function handleBoardReport(
+  request: Request,
+  id: string,
+  deps: BoardDeps = {},
+): Promise<Response> {
+  return guarded(request, deps, async ({ db, memberId, now, clock }) => {
+    const fields = await readJson(request, ['reason', 'messageId'])
+    if (fields instanceof Response) return fields
+    const { reason } = fields
+    const messageId = optional(fields.messageId, asText)
+    if (!isReportReason(reason) || messageId === null) return badRequest()
+    if (!(await takeLimit(db, `board-reports:${memberId}`, BOARD_LIMITS.report, now))) {
+      return rateLimited(BOARD_LIMITS.report.windowMs)
+    }
+    return settled(await report(db, memberId, { postId: id, messageId, reason }, clock))
+  })
+}
+
+/** Reportar o bloquear: hecho (sin decir si ya lo estaba), nada que hacerse a uno mismo, o nadie. */
+const settled = (result: 'ok' | 'own' | 'not_found') =>
+  result === 'ok' ? reply(204) : result === 'own' ? reply(403, { error: 'own' }) : notFound()
+
+/** GET /api/tablero/bloqueos: a quién bloqueó quien pregunta, el último primero. */
+export function handleBoardMutes(request: Request, deps: BoardDeps = {}): Promise<Response> {
+  return guarded(request, deps, async ({ db, memberId }) =>
+    reply(200, { people: await mutedPeople(db, memberId) }),
+  )
+}
+
+/** PUT /api/tablero/bloqueos/[personId]: bloquea a la persona de ese personaje. */
+export function handleBoardMute(
+  request: Request,
+  personId: string,
+  deps: BoardDeps = {},
+): Promise<Response> {
+  return guarded(request, deps, async (context) => {
+    if (!(await spendsEdit(context))) return rateLimited(BOARD_LIMITS.edit.windowMs)
+    const { db, memberId, now } = context
+    return settled(await mutePerson(db, memberId, personId, now))
+  })
+}
+
+/** DELETE /api/tablero/bloqueos/[personId]: deshace ese bloqueo; responde igual si no lo había. */
+export function handleBoardUnmute(
+  request: Request,
+  personId: string,
+  deps: BoardDeps = {},
+): Promise<Response> {
+  return guarded(request, deps, async (context) => {
+    if (!(await spendsEdit(context))) return rateLimited(BOARD_LIMITS.edit.windowMs)
+    await unmutePerson(context.db, context.memberId, personId)
+    return reply(204)
   })
 }
