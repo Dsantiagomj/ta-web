@@ -4,6 +4,8 @@
 // borra lo que hubiera en el dispositivo. Vuelve a sincronizar al recuperar la red, al volver a
 // la pestaña tras un rato y cuando alguien lo pide con OFFLINE_SYNC_EVENT (guardar, quitar,
 // el interruptor).
+import { apiFetch } from '@/lib/site/api-fetch'
+
 import { clearCopies, pruneCopies, saveCopy, type CopyDeps } from './copies'
 import {
   OFFLINE_CHANGED_EVENT,
@@ -140,14 +142,11 @@ async function run(): Promise<void> {
       if (leftovers) await forgetOffline(deps)
       return
     }
-    const response = await fetch('/api/guardadas', {
-      cache: 'no-store',
-      credentials: 'same-origin',
-    })
-    if (!response.ok) return
-    const body = (await response.json()) as { plan?: unknown; guides?: SavedGuide[] }
-    plan = planOf(body.plan)
-    const saved = Array.isArray(body.guides) ? body.guides : []
+    const { ok, data } = await apiFetch<{ plan?: unknown; guides?: SavedGuide[] }>('/api/guardadas')
+    // Sin una respuesta entera no se sabe qué tiene guardado: no se toca nada.
+    if (!ok || !data) return
+    plan = planOf(data.plan)
+    const saved = Array.isArray(data.guides) ? data.guides : []
     publish({ ...current(), saved, syncing: true })
     if (!offlineSupported()) return
     await exclusive(async () => {

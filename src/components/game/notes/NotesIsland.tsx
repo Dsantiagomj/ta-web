@@ -12,6 +12,8 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+import { apiFetch } from '@/lib/site/api-fetch'
+
 import {
   GUIDE_NOTE_KEY,
   NOTE_MAX,
@@ -82,12 +84,12 @@ export function NotesIsland({ guideId, mount }: { guideId: number; mount: HTMLEl
   // Las notas de la cuenta en esta guía.
   useEffect(() => {
     const controller = new AbortController()
-    fetch(`/api/notas?guide=${guideId}`, { cache: 'no-store', signal: controller.signal })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((value: unknown) => setReply(parseNotesReply(value)))
-      .catch(() => {
+    void apiFetch(`/api/notas?guide=${guideId}`, { signal: controller.signal }).then(
+      ({ ok, status, data }) => {
         // Sin red o con la sesión caducada, la guía se queda como la ve todo el mundo.
-      })
+        if (status) setReply(parseNotesReply(ok ? data : null))
+      },
+    )
     return () => controller.abort()
   }, [guideId])
 
@@ -118,29 +120,23 @@ export function NotesIsland({ guideId, mount }: { guideId: number; mount: HTMLEl
   if (!reply) return null
 
   const save = async (step: string, text: string): Promise<SaveResult> => {
-    try {
-      const response = await fetch('/api/notas', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        // Recargar o cerrar la página justo después de «Guardar» no corta la petición.
-        keepalive: true,
-        body: JSON.stringify({ guide: guideId, step, text }),
-      })
-      if (response.status === 413) return 'full'
-      if (!response.ok) return 'failed'
-      const saved = (await response.json()) as { text?: unknown }
-      const kept = typeof saved.text === 'string' ? saved.text : text.trim()
-      setReply((current) => {
-        if (!current) return current
-        const notes = { ...current.notes }
-        if (kept) notes[step] = kept
-        else delete notes[step]
-        return { ...current, notes }
-      })
-      return 'ok'
-    } catch {
-      return 'failed'
-    }
+    const { ok, status, data } = await apiFetch<{ text?: unknown }>('/api/notas', {
+      method: 'PUT',
+      json: { guide: guideId, step, text },
+      // Recargar o cerrar la página justo después de «Guardar» no corta la petición.
+      keepalive: true,
+    })
+    if (status === 413) return 'full'
+    if (!ok || !data) return 'failed'
+    const kept = typeof data.text === 'string' ? data.text : text.trim()
+    setReply((current) => {
+      if (!current) return current
+      const notes = { ...current.notes }
+      if (kept) notes[step] = kept
+      else delete notes[step]
+      return { ...current, notes }
+    })
+    return 'ok'
   }
 
   const noteFor = (key: string) => (
