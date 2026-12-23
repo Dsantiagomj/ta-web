@@ -42,6 +42,7 @@ import {
   createToast,
   paintProgressState,
   progressDialog,
+  progressStorage,
   safeStorage,
 } from './progress-shared'
 import { startCharacterUi } from './character-ui'
@@ -80,8 +81,8 @@ const $$ = <T extends Element = HTMLElement>(selector: string, root: ParentNode 
 
 export function startProgress(data: ChecklistIslandData, { pick, refilter }: Options): ProgressUi {
   const m = checklistModel(data)
-  const stored = openProgress(safeStorage)
-  let progress: Progress = settled(readProgress(safeStorage))
+  const stored = openProgress(progressStorage)
+  let progress: Progress = settled(readProgress(progressStorage))
   /** El progreso que hay pintado. */
   let painted = progress
   let filter: Filter = 'all'
@@ -681,14 +682,14 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
       return
     import('@/lib/checklists/progress/legacy')
       .then(({ migrateLegacy }) => {
-        const current = readProgress(safeStorage)
+        const current = readProgress(progressStorage)
         const next = migrateLegacy(current, {
           keys,
           read: (key) => safeStorage.getItem(key),
           data,
           now: Date.now(),
         })
-        if (next !== current && writeProgress(safeStorage, next)) reload()
+        if (next !== current && writeProgress(progressStorage, next)) reload()
       })
       .catch((error: unknown) => console.error(error))
   }

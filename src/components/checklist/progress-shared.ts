@@ -37,6 +37,15 @@ export const safeStorage: ProgressStorage = {
   },
 }
 
+/**
+ * Donde se lee y se guarda el progreso. Leer lanza si el navegador no deja: «no se pudo leer» no
+ * puede parecer «no hay nada», o la siguiente marca borraría lo guardado (`writeProgress`).
+ */
+export const progressStorage: ProgressStorage = {
+  getItem: (key) => window.localStorage.getItem(key),
+  setItem: (key, value) => window.localStorage.setItem(key, value),
+}
+
 /** Un diálogo del progreso por su nombre («backup», «reset»). */
 export const progressDialog = (name: string) =>
   document.querySelector<HTMLDialogElement>(`[data-ck-dialog="${name}"]`)
