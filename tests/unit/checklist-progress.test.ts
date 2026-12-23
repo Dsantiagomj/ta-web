@@ -23,7 +23,10 @@ import {
   PROGRESS_KEY,
   readProgress,
   writeProgress,
+  type Progress,
 } from '@/lib/checklists/progress/store'
+import { mergeProgress } from '@/lib/checklists/progress/merge'
+import { markQuest } from '@/lib/checklists/progress/quest-done'
 import type { ChecklistIslandData } from '@/lib/checklists/page'
 
 // El motor del progreso: lo marcado en la checklist, guardado en ta-web:progress y compartido
@@ -331,21 +334,196 @@ describe('pasos con todo terminado en otra parte', () => {
     expect(stepDone(p, model, 1)).toBe(false)
   })
 
-  it('un paso desmarcado a mano se queda desmarcado', () => {
-    const unmarked = { ...elsewhere([10, 11]), steps: { a: { done: false, at: 5 } } }
-    expect(markFinishedSteps(unmarked, model, NOW)).toBe(unmarked)
+  it('un paso con un desmarcado guardado y todo terminado sale marcado', () => {
+    const stuck = { ...elsewhere([10, 11]), steps: { a: { done: false, at: 5 } } }
+    const p = markFinishedSteps(stuck, model, NOW)
+    expect(p.steps.a).toEqual({ done: true, at: NOW, auto: true })
+    expect(markFinishedSteps(p, model, NOW + 1)).toBe(p)
   })
 
-  it('el paso marcado solo se desmarca y se vuelve a marcar a mano, y lo de la otra checklist sigue hecho', () => {
-    let p = markFinishedSteps(elsewhere([10, 11]), model, NOW)
-    p = setStep(p, model, 0, false, NOW + 1)
-    expect(stepDone(p, model, 0)).toBe(false)
-    expect(p.quests[10]).toEqual({ o: 'done', by: { c: 8, s: 'h1' }, at: 1 })
-    // Al recargar sigue desmarcado
-    expect(markFinishedSteps(p, model, NOW + 2)).toBe(p)
-    p = setStep(p, model, 0, true, NOW + 3)
+  it('un desmarcado guardado se queda así mientras falte una obligatoria', () => {
+    const p = { ...elsewhere([10]), steps: { a: { done: false, at: 5 } } }
+    expect(markFinishedSteps(p, model, NOW)).toBe(p)
+  })
+
+  it('un desmarcado con la hora adelantada tampoco gana al volver a mezclarse', () => {
+    const stuck = { ...elsewhere([10, 11]), steps: { a: { done: false, at: NOW + 60_000 } } }
+    const p = markFinishedSteps(stuck, model, NOW)
     expect(stepDone(p, model, 0)).toBe(true)
-    expect(p.quests[10]).toEqual({ o: 'done', by: { c: 8, s: 'h1' }, at: 1 })
+    expect(stepDone(mergeProgress(stuck, p), model, 0)).toBe(true)
+    expect(stepDone(mergeProgress(p, stuck), model, 0)).toBe(true)
+  })
+
+  it('lo que dejaba «Reiniciar» antes (todos los pasos desmarcados) se recupera al terminar las misiones', () => {
+    let p: Progress = {
+      ...emptyProgress(),
+      steps: Object.fromEntries(
+        ['a', 'b', 'c', 'd', 'e'].map((id) => [id, { done: false, at: 5 }]),
+      ),
+    }
+    for (const id of [10, 11, 20]) p = markQuest(p, id, true, NOW)
+    p = markFinishedSteps(p, model, NOW + 1)
+    expect([0, 1, 2, 3, 4].map((at) => stepDone(p, model, at))).toEqual([
+      true,
+      true,
+      true,
+      false,
+      false,
+    ])
+  })
+
+  it('desmarcar una misión desde su guía y volver a marcarla recupera el paso', () => {
+    let p = setStep(emptyProgress(), model, 0, true, NOW)
+    p = markQuest(p, 11, false, NOW + 1)
+    expect(stepDone(p, model, 0)).toBe(false)
+    p = markFinishedSteps(markQuest(p, 11, true, NOW + 2), model, NOW + 3)
+    expect(stepDone(p, model, 0)).toBe(true)
+  })
+
+  it('desmarcar el paso desmarca también lo hecho en otra checklist, con su paso de allí', () => {
+    let p: Progress = {
+      ...elsewhere([10, 11, 12]),
+      steps: { h1: { done: true, at: 1 }, h2: { done: true, at: 1 } },
+    }
+    p = setStep(markFinishedSteps(p, model, NOW), model, 0, false, NOW + 1)
+    expect(p.steps.a).toEqual({ done: false, at: NOW + 1 })
+    expect(p.quests[10]).toBeUndefined()
+    expect(p.quests[11]).toBeUndefined()
+    expect(p.gone?.quests).toEqual({ 10: NOW + 1, 11: NOW + 1 })
+    expect(p.steps.h1).toEqual({ done: false, at: NOW + 1 })
+    expect(p.steps.h2).toEqual({ done: true, at: 1 })
+    // La opcional no hace el paso: sigue hecha
+    expect(p.quests[12]).toEqual({ o: 'done', by: { c: 8, s: 'h1' }, at: 1 })
+    // Al recargar sigue desmarcado, y se puede volver a marcar
+    expect(markFinishedSteps(p, model, NOW + 2)).toBe(p)
+    expect(stepDone(setStep(p, model, 0, true, NOW + 3), model, 0)).toBe(true)
+  })
+
+  it('desmarcar el paso desmarca también lo marcado desde una guía', () => {
+    let p = markQuest(markQuest(emptyProgress(), 10, true, 1), 11, true, 1)
+    p = setStep(markFinishedSteps(p, model, NOW), model, 0, false, NOW + 1)
+    expect(p.quests).toEqual({})
+    expect(markFinishedSteps(p, model, NOW + 2)).toBe(p)
+  })
+
+  it('desmarcar el paso devuelve a pendiente los demás que se marcaron solos con esas misiones', () => {
+    const shared = checklistModel({
+      ...data,
+      steps: [
+        ['x', 1, [[50, 'mandatory']]],
+        ['y', 2, [[50, 'mandatory']]],
+      ],
+      closes: [],
+      weights: [
+        [1, [1]],
+        [1, [1]],
+      ],
+      objectives: {},
+      prereqs: {},
+      parents: {},
+    })
+    let p = markFinishedSteps(elsewhere([50]), shared, NOW)
+    expect(stepsDone(p, shared)).toBe(2)
+    p = setStep(p, shared, 0, false, NOW + 1)
+    expect(stepsDone(p, shared)).toBe(0)
+    expect(p.steps.x).toEqual({ done: false, at: NOW + 1 })
+  })
+
+  it('volver a marcar solo el paso no trae la opcional suya que se desmarcó', () => {
+    const optional = checklistModel({ ...data, optionalDoneBy: [['a', [12]]] })
+    let p = setStep(emptyProgress(), optional, 0, true, NOW)
+    expect(p.quests[12]).toBeDefined()
+    p = setQuest(p, optional, 0, 12, false, NOW + 1)
+    // La opcional no hace el paso: sigue marcado, también al recargar
+    expect(stepDone(p, optional, 0)).toBe(true)
+    expect(markFinishedSteps(p, optional, NOW + 2)).toBe(p)
+    const stuck = { ...p, steps: { a: { done: false, at: NOW + 1 } } }
+    const healed = markFinishedSteps(stuck, optional, NOW + 2)
+    expect(stepDone(healed, optional, 0)).toBe(true)
+    expect(healed.quests[12]).toBeUndefined()
+  })
+
+  it('una misión que sigue hecha porque otra la pide no desmarca su paso', () => {
+    // La 11, marcada desde su guía, pide la 10
+    const chain = checklistModel({
+      ...data,
+      steps: [['x', 1, [[10, 'mandatory']]]],
+      closes: [],
+      weights: [[1, [1]]],
+      objectives: {},
+      prereqs: { 11: [10] },
+      parents: {},
+    })
+    let p = markQuest(setStep(emptyProgress(), chain, 0, true, NOW), 11, true, NOW)
+    p = setQuest(p, chain, 0, 10, false, NOW + 1)
+    expect(questState(p, chain, 0, 10)).toEqual({ done: true, lock: { need: 11 } })
+    expect(stepDone(p, chain, 0)).toBe(true)
+  })
+
+  it('un paso cuyas misiones están hechas en otro paso no se desmarca', () => {
+    // La 20 la terminó c y la 10, a: en b no se pueden deshacer.
+    let p = setStep(emptyProgress(), model, 0, true, NOW)
+    p = setStep(p, model, 2, true, NOW + 1)
+    expect(stepDone(p, model, 1)).toBe(true)
+    expect(setStep(p, model, 1, false, NOW + 2)).toBe(p)
+  })
+
+  it('un paso cuya misión pide otra hecha fuera de él no se desmarca', () => {
+    const chain = checklistModel({
+      ...data,
+      steps: [
+        ['x', 1, [[50, 'mandatory']]],
+        ['y', 2, [[51, 'mandatory']]],
+      ],
+      closes: [],
+      weights: [
+        [1, [1]],
+        [1, [1]],
+      ],
+      objectives: {},
+      prereqs: { 51: [50] },
+      parents: {},
+    })
+    let p = setStep(emptyProgress(), chain, 0, true, NOW)
+    p = setStep(p, chain, 1, true, NOW + 1)
+    expect(setStep(p, chain, 0, false, NOW + 2)).toBe(p)
+    // Desmarcado el de después, este ya se puede
+    p = setStep(p, chain, 1, false, NOW + 3)
+    p = setStep(p, chain, 0, false, NOW + 4)
+    expect(stepsDone(p, chain)).toBe(0)
+    expect(p.quests).toEqual({})
+  })
+
+  it('lo de otra checklist que pide otra misión hecha se queda como estaba al desmarcar el paso', () => {
+    const chain = checklistModel({
+      ...data,
+      steps: [
+        [
+          'x',
+          1,
+          [
+            [50, 'mandatory'],
+            [52, 'mandatory'],
+          ],
+        ],
+        ['y', 2, [[51, 'mandatory']]],
+      ],
+      closes: [],
+      weights: [
+        [1, [0.5, 0.5]],
+        [1, [1]],
+      ],
+      objectives: {},
+      prereqs: { 51: [50] },
+      parents: {},
+    })
+    let p = markFinishedSteps(elsewhere([50, 51, 52]), chain, NOW)
+    p = setStep(p, chain, 0, false, NOW + 1)
+    expect(stepDone(p, chain, 0)).toBe(false)
+    expect(p.quests[52]).toBeUndefined()
+    expect(p.quests[50]).toEqual({ o: 'done', by: { c: 8, s: 'h1' }, at: 1 })
+    expect(p.quests[51]).toEqual({ o: 'done', by: { c: 8, s: 'h1' }, at: 1 })
+    expect(markFinishedSteps(p, chain, NOW + 2)).toBe(p)
   })
 
   it('el paso marcado solo vuelve a pendiente si su misión se desmarca en la otra checklist', () => {
@@ -403,21 +581,15 @@ describe('pasos con todo terminado en otra parte', () => {
     expect(p.steps.x).toEqual({ done: false, at: 5 })
   })
 
-  it('un paso desmarcado a mano no lo vuelve a marcar el que lo cierra al marcarse solo', () => {
+  it('un paso desmarcado con todo terminado se marca solo aunque otro lo cierre', () => {
     const unmarked = { ...elsewhere([10, 20]), steps: { b: { done: false, at: 5 } } }
     const p = markFinishedSteps(unmarked, model, NOW)
     expect(stepDone(p, model, 2)).toBe(true)
-    expect(p.steps.b).toEqual({ done: false, at: 5 })
+    expect(p.steps.b).toEqual({ done: true, at: NOW, auto: true })
   })
 
   it('tras reiniciar los pasos, los terminados en otra checklist siguen marcados', () => {
-    const touched = setStep(
-      markFinishedSteps(elsewhere([10, 11]), model, NOW),
-      model,
-      0,
-      false,
-      NOW,
-    )
+    const touched = { ...elsewhere([10, 11]), steps: { a: { done: false, at: NOW } } }
     const reset = resetChecklist(
       setStep(touched, model, 2, true, NOW),
       model,

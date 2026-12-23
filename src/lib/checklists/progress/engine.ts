@@ -359,6 +359,8 @@ function mark(
 ) {
   const step = m.steps[index]
   const by = { c: m.id, s: step.id }
+  // Al cargar, un paso que ya se desmarcó no trae otra vez la opcional que se desmarcó en él.
+  const touched = untouchedOnly && next.steps[step.id] !== undefined
   next.steps[step.id] = { done: true, at: now }
   const open = openIn(m, index)
   for (const quest of mandatory(step)) {
@@ -377,6 +379,7 @@ function mark(
   }
   // Las opcionales que termina este paso sin llevarlas (optionalDoneBy).
   for (const id of m.optionalDoneBy.get(step.id) ?? []) {
+    if (touched && next.gone?.quests[id] !== undefined) continue
     if (!finishedEntry(m, id, next.quests[id])) next.quests[id] = { o: 'done', by, at: now }
   }
   for (const closed of m.closes.get(step.id) ?? []) {
@@ -413,18 +416,20 @@ function complete(before: Progress, next: Progress, m: ChecklistModel, now: numb
 }
 
 /**
- * Los pasos nunca tocados (sin entrada en `steps`) con todas sus obligatorias terminadas quedan
- * marcados (`auto`), como si su última se hubiera terminado aquí: lo terminado en otra checklist
- * (el Silvestre) ya lo estaba al abrir esta, y ningún clic de aquí dispara `complete`. Un paso
- * marcado así vuelve a nunca tocado si sus misiones dejan de estar terminadas (desmarcadas en la
- * otra): desmarcada en una, lo está en todas. Un paso marcado o desmarcado a mano se queda así.
- * Sin nada que cambiar, devuelve el mismo progreso.
+ * Los pasos sin marcar con todas sus obligatorias terminadas quedan marcados (`auto`), como si su
+ * última se hubiera terminado aquí: lo terminado en otra checklist (el Silvestre), en una guía o
+ * en otro aparato ya lo estaba al abrir esta, y ningún clic de aquí dispara `complete`. También
+ * los que llevan un `done: false`: lo dejan desmarcar una misión y el «Reiniciar» de antes del
+ * 2026-12-20 (en todos los pasos), y no dice nada de lo que se terminó después. Un paso marcado
+ * así vuelve a nunca tocado si sus misiones dejan de estar terminadas (desmarcadas en la otra):
+ * desmarcada en una, lo está en todas. Un paso marcado a mano se queda así. Sin nada que cambiar,
+ * devuelve el mismo progreso.
  */
 export function markFinishedSteps(p: Progress, m: ChecklistModel, now: number): Progress {
   const stale = (next: Progress) =>
     m.steps.findIndex((step, at) => next.steps[step.id]?.auto && !allFinished(next, m, at))
   const pending = (next: Progress) =>
-    m.steps.findIndex((step, at) => next.steps[step.id] === undefined && allFinished(next, m, at))
+    m.steps.findIndex((step, at) => !stepDone(next, m, at) && allFinished(next, m, at))
   if (stale(p) < 0 && pending(p) < 0) return p
   const next = copy(p)
   for (let round = 0; round < m.steps.length; round++) {
@@ -450,8 +455,12 @@ export function markFinishedSteps(p: Progress, m: ChecklistModel, now: number): 
   for (let round = 0; round < m.steps.length; round++) {
     const index = pending(next)
     if (index < 0) break
-    mark(next, m, index, now, { explicit: false, untouchedOnly: true })
-    next.steps[m.steps[index].id] = { done: true, at: now, auto: true }
+    const id = m.steps[index].id
+    // Nunca antes que el desmarcado que sustituye (otro aparato con el reloj adelantado): al
+    // mezclarlos, a la misma hora gana el marcado.
+    const at = Math.max(now, next.steps[id]?.at ?? 0)
+    mark(next, m, index, at, { explicit: false, untouchedOnly: true })
+    next.steps[id] = { done: true, at, auto: true }
   }
   return next
 }
@@ -473,6 +482,34 @@ export function markSteps(
   return next
 }
 
+/**
+ * Las obligatorias del paso terminadas fuera de él que se desmarcan con él: las de otra
+ * checklist y las marcadas desde una guía. No las que aquí no se pueden deshacer (questState):
+ * las de otro paso de esta checklist y las que siguen hechas porque otra las pide. `without` es
+ * el progreso ya sin lo que terminó el paso.
+ */
+function undoneWith(without: Progress, m: ChecklistModel, index: number): string[] {
+  let ids = mandatory(m.steps[index]).flatMap(({ id }) => {
+    const entry = without.quests[id]
+    if (!finishedEntry(m, id, entry)) return []
+    const { by } = entry
+    return by?.s && isSelf(m, by.c) && m.index.has(by.s) ? [] : [id]
+  })
+  for (;;) {
+    const quests = { ...without.quests }
+    for (const id of ids) delete quests[id]
+    const free = ids.filter((id) => !storedFinished({ ...without, quests }, m, id))
+    if (free.length === ids.length) return ids.map(String)
+    ids = free
+  }
+}
+
+/**
+ * Marca o desmarca un paso a mano. Desmarcarlo desmarca sus misiones, también las hechas en otra
+ * checklist o desde una guía: un paso con todo terminado sale siempre marcado
+ * (markFinishedSteps). Si aun así le queda todo terminado (en otro paso, o porque lo pide otra
+ * misión hecha), no se puede desmarcar: devuelve el mismo progreso.
+ */
 export function setStep(
   p: Progress,
   m: ChecklistModel,
@@ -492,12 +529,16 @@ export function setStep(
     ([, entry]) => entry.by && isSelf(m, entry.by.c) && entry.by.s === step.id,
   )
   for (const [id] of left) delete next.quests[id]
-  forget(
-    next,
-    'quests',
-    left.map(([id]) => id),
-    now,
-  )
+  const others = undoneWith(next, m, index)
+  for (const id of others) {
+    // Como al desmarcarla sola (setQuest): el paso de la otra checklist que la apuntó, también.
+    const by = next.quests[id].by
+    delete next.quests[id]
+    const elsewhere = by && !isSelf(m, by.c) ? by.s : undefined
+    if (elsewhere && next.steps[elsewhere]?.done) next.steps[elsewhere] = { done: false, at: now }
+  }
+  if (allFinished(next, m, index)) return p
+  forget(next, 'quests', [...left.map(([id]) => id), ...others], now)
   // Lo que este dejó terminado de los que cierra vuelve a su parada, si siguen marcados.
   for (const closed of m.closes.get(step.id) ?? []) {
     const at = m.index.get(closed)
@@ -509,7 +550,8 @@ export function setStep(
       }
     }
   }
-  return next
+  // Los demás pasos que se marcaron solos con esas misiones vuelven a pendiente ya, no al recargar.
+  return markFinishedSteps(next, m, now)
 }
 
 export function setQuest(
@@ -549,8 +591,10 @@ export function setQuest(
   }
   forget(next, 'quests', undone, now)
   if (stepDone(next, m, index)) {
-    // Desmarcar una misión de un paso hecho lo desmarca. Las demás quedan como las dejaba el
+    // Desmarcar una misión de un paso hecho lo desmarca, salvo si sus obligatorias siguen todas
+    // terminadas (era una opcional, u otra misión hecha la pide). Las demás quedan como las dejaba el
     // paso: terminadas, o en su parada las que se quedan a medias. Nunca se termina nada.
+    const was = next.steps[step.id]
     next.steps[step.id] = { done: false, at: now }
     const open = openIn(m, index)
     for (const quest of mandatory(step)) {
@@ -560,8 +604,10 @@ export function setQuest(
       next.quests[quest.id] =
         stop === undefined ? { o: 'done', by, at: now } : { o: stop, by, at: now }
     }
+    if (allFinished(next, m, index)) next.steps[step.id] = was
   }
-  return next
+  // Como en setStep: los demás pasos siguen a sus misiones ya, no al recargar.
+  return markFinishedSteps(next, m, now)
 }
 
 export function setPrereq(

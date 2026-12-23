@@ -29,6 +29,9 @@ export const progressStrings = {
   stepDone: (n: number) => `Paso ${n} hecho`,
   complete: (n: number) => `Completar paso ${n}`,
   uncomplete: (n: number) => `Desmarcar paso ${n}`,
+  /** Al desmarcar un paso cuyas misiones no se pueden deshacer en él. */
+  stepStays: (n: number) =>
+    `El paso ${n} sigue hecho: sus misiones están hechas en otro paso o dependen de otra misión hecha.`,
   questHowto:
     'Pulsa una misión para darla por hecha. Su nombre abre su guía de Torrente Arcano, con adónde ir y qué hacer.',
   markQuest: (name: string) => `Marcar «${name}» como hecha`,
