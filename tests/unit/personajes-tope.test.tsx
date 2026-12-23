@@ -10,7 +10,9 @@ import { PersonajesList } from '@/components/members/personaje/PersonajesList'
 // formulario con todas las clases, y pintar un centenar tarda segundos en happy-dom. La tarjeta
 // de verdad la prueban personajes-list.test.tsx y personaje-card.test.tsx.
 vi.mock('@/components/members/personaje/PersonajeCard', () => ({
-  PersonajeCard: ({ initial }: { initial: { name: string } | null }) => <p>{initial?.name}</p>,
+  PersonajeCard: ({ character }: { character: { name: string } | null }) => (
+    <p>{character?.name}</p>
+  ),
 }))
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true

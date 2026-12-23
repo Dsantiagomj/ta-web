@@ -1,20 +1,59 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 
 import { hasCharacter, PREMIUM_PROFILE_LIMIT } from '@/lib/members/client/character'
 
 import { PremiumLock } from '../premium/PremiumLock'
 import { LockIcon } from '../row-icons'
 import { CharacterForm, type Character } from './CharacterForm'
-import { PersonajeCard } from './PersonajeCard'
+import { PersonajeCard, type SavedCard } from './PersonajeCard'
 import { personajeStrings as s } from './personaje-strings'
+import { regroup, useActiveId } from './regroup'
+import { serverGroups } from './server-groups'
 import './personajes.css'
+
+type Row = {
+  character: Character | null
+  /** El título del servidor, en el primer personaje de cada grupo. */
+  title: string | null
+}
+
+/**
+ * Las tarjetas en el orden en que se pintan. Con un solo grupo, el de la cuenta y sin títulos. Si
+ * este navegador no sabe cuál es el activo, cuenta el principal, que es con el que se entra.
+ */
+function rowsOf(characters: Character[], activeId: string | null): Row[] {
+  if (characters.length === 0) return [{ character: null, title: null }]
+  const active =
+    characters.find((c) => c.id === activeId) ??
+    characters.find((c) => c.isDefault) ??
+    characters[0]!
+  const groups = serverGroups(characters, active.id)
+  return groups.flatMap(({ server, list }) =>
+    list.map((character, n) => ({
+      character,
+      title: n === 0 && groups.length > 1 ? (server ?? s.noServer) : null,
+    })),
+  )
+}
+
+const layoutOf = (rows: Row[]) =>
+  JSON.stringify(rows.map(({ character, title }) => [title, character?.id]))
+
+/** Los nombres con los que la transición de vista sigue a la tarjeta y a su título. */
+const viewNames = ({ character, title }: Row) =>
+  ({
+    '--vt-char': `personaje-${character?.id ?? 'nuevo'}`,
+    '--vt-server': title ? `servidor-${title.replace(/[^\p{L}\d]+/gu, '-')}` : undefined,
+  }) as CSSProperties
 
 /**
  * /cuenta/personaje con varios personajes (S23, S24): una tarjeta por personaje, el candado del
  * hueco sin Premium, la nota del Premium terminado y «Crear otro personaje» con Premium, que en
- * `PREMIUM_PROFILE_LIMIT` deja su sitio a un aviso (SA-10).
+ * `PREMIUM_PROFILE_LIMIT` deja su sitio a un aviso (SA-10). Con personajes en más de un servidor,
+ * van bajo el título del suyo. Es una sola lista: así la tarjeta que cambia de grupo se mueve sin
+ * volver a montarse, y las demás conservan su formulario abierto.
  * `writableId` es el único personaje editable sin Premium (lo calcula el servidor con la misma
  * regla que las rutas); `null` con Premium, donde todos se editan.
  */
@@ -30,6 +69,9 @@ export function PersonajesList({
   writableId: string | null
 }) {
   const [characters, setCharacters] = useState(initial)
+  // El personaje creado en la tarjeta vacía sigue en ella: con otra clave se volvería a montar.
+  const [bornHere, setBornHere] = useState<string | null>(null)
+  const activeId = useActiveId()
   const [adding, setAdding] = useState(false)
   const [notice, setNotice] = useState('')
   const addRef = useRef<HTMLButtonElement>(null)
@@ -39,7 +81,10 @@ export function PersonajesList({
   const id = useId()
   const created = hasCharacter(characters)
   const full = characters.length >= PREMIUM_PROFILE_LIMIT
-  const list = characters.length > 0 ? characters : [null]
+  const rows = rowsOf(characters, activeId)
+  const grouped = rows.some((row) => row.title !== null)
+  const keyOf = (character: Character | null) =>
+    character && character.id !== bornHere ? character.id : 'nuevo'
   const isLocked = (character: Character | null) =>
     character !== null && writableId !== null && character.id !== writableId
   const writable = characters.find((c) => c.id === writableId)
@@ -53,11 +98,41 @@ export function PersonajesList({
     ;(addRef.current ?? fullRef.current)?.focus()
   }, [adding])
 
+  /**
+   * Cambia la lista: deslizando las tarjetas si alguna va a otro sitio, o en el acto. El cambio
+   * parte de la lista del momento, no de la de cuando se mandó el formulario.
+   */
+  function show(change: (all: Character[]) => Character[], close: () => void, then = () => {}) {
+    const next = rowsOf(change(characters), activeId)
+    const apply = () => {
+      setCharacters(change)
+      close()
+    }
+    // Uno más al final de la lista sin grupos no mueve a los demás.
+    const stays = next.slice(0, rows.length)
+    if (layoutOf(stays) !== layoutOf(rows) && characters.length > 0) return regroup(apply, then)
+    apply()
+    then()
+  }
+
   function added(next: Character) {
     moveFocus.current = true
-    setCharacters((all) => [...all, next])
-    setAdding(false)
-    setNotice(s.addedNotice)
+    show(
+      (all) => [...all, next],
+      () => {
+        setAdding(false)
+        setNotice(s.addedNotice)
+      },
+    )
+  }
+
+  function saved(previous: Character | null, next: Character, card: SavedCard) {
+    if (previous === null) setBornHere(next.id)
+    show(
+      (all) => (previous === null ? [next] : all.map((c) => (c.id === next.id ? next : c))),
+      card.close,
+      card.announce,
+    )
   }
 
   return (
@@ -70,15 +145,19 @@ export function PersonajesList({
         </div>
       )}
       <ul className="mb-chars">
-        {list.map((character) => (
+        {rows.map((row) => (
           <li
-            key={character?.id ?? 'nuevo'}
-            className={isLocked(character) ? 'mb-chars__item--locked' : undefined}
+            key={keyOf(row.character)}
+            className={isLocked(row.character) ? 'mb-chars__item--locked' : undefined}
+            style={viewNames(row)}
           >
+            {row.title && <h3 className="mb-chars__server">{row.title}</h3>}
             <PersonajeCard
-              initial={character}
-              locked={isLocked(character)}
-              editorId={`${id}-${character?.id ?? 'nuevo'}`}
+              character={row.character}
+              locked={isLocked(row.character)}
+              grouped={grouped}
+              editorId={`${id}-${keyOf(row.character)}`}
+              onSaved={(next, card) => saved(row.character, next, card)}
             />
           </li>
         ))}

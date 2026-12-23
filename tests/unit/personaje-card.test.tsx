@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act } from 'react'
+import { act, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -29,6 +29,22 @@ const PLACEHOLDER: Character = {
   breedId: null,
   gender: null,
   server: null,
+}
+
+/** La tarjeta con su personaje guardado fuera, como en la lista. */
+function Card({ initial, locked }: { initial: Character | null; locked?: boolean }) {
+  const [character, setCharacter] = useState(initial)
+  return (
+    <PersonajeCard
+      character={character}
+      locked={locked}
+      onSaved={(next, card) => {
+        setCharacter(next)
+        card.close()
+        card.announce()
+      }}
+    />
+  )
 }
 
 let host: HTMLElement
@@ -113,7 +129,7 @@ afterEach(() => {
 
 describe('PersonajeCard con personaje', () => {
   const render = (initial: Character = CHARACTER) =>
-    act(async () => root.render(<PersonajeCard initial={initial} />))
+    act(async () => root.render(<Card initial={initial} />))
 
   it('muestra la cabeza del sexo, el nombre y el servidor, sin «clase · sexo» (S5)', async () => {
     await render()
@@ -233,7 +249,7 @@ describe('PersonajeCard con personaje', () => {
 
 describe('PersonajeCard sin personaje creado (S3)', () => {
   it('con el provisional sin clase, el formulario sale abierto para crearlo (PATCH)', async () => {
-    await act(async () => root.render(<PersonajeCard initial={PLACEHOLDER} />))
+    await act(async () => root.render(<Card initial={PLACEHOLDER} />))
     expect($<HTMLElement>('#mb-char-editor')?.hidden).toBe(false)
     expect(button('Crear personaje')).toBeDefined()
     expect(button('Cancelar')).toBeUndefined()
@@ -241,7 +257,7 @@ describe('PersonajeCard sin personaje creado (S3)', () => {
   })
 
   it('sin ningún perfil crea con POST y, sin servidor o sin clase, avisa antes de mandar', async () => {
-    await act(async () => root.render(<PersonajeCard initial={null} />))
+    await act(async () => root.render(<Card initial={null} />))
     await setValue(nameInput(), 'Aria')
     await submit()
     expect(fetchMock).not.toHaveBeenCalled()
@@ -338,7 +354,7 @@ describe('WelcomeEditor (S3)', () => {
 
 describe('PersonajeCard sin Premium (S23)', () => {
   it('un personaje bloqueado no tiene «Editar personaje», sino el candado con la frase', async () => {
-    await act(async () => root.render(<PersonajeCard initial={CHARACTER} locked />))
+    await act(async () => root.render(<Card initial={CHARACTER} locked />))
 
     expect(button('Editar personaje')).toBeUndefined()
     expect($('.mb-ro__btn')?.getAttribute('aria-label')).toBe(
@@ -347,7 +363,7 @@ describe('PersonajeCard sin Premium (S23)', () => {
   })
 
   it('profile_read_only se muestra con la frase de Premium', async () => {
-    await act(async () => root.render(<PersonajeCard initial={CHARACTER} />))
+    await act(async () => root.render(<Card initial={CHARACTER} />))
     await click(button('Editar personaje'))
     reply(403, { error: 'profile_read_only' })
 

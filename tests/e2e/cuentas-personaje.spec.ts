@@ -146,6 +146,59 @@ test.describe('/cuenta/personaje', () => {
     await context.close()
   })
 
+  test('con personajes en varios servidores van por grupos, y cambiar el servidor los mueve', async ({
+    playwright,
+    browser,
+  }) => {
+    const { context, page, cookie, email } = await signedInBrowser(playwright, browser)
+    await grantPremium(email)
+    const client = await newClient(playwright, { cookie })
+    for (const [name, server] of [
+      ['Mula', 'Dakal'],
+      ['Tofu', 'Tal Kasha'],
+      ['Kiwi', 'Brial'],
+    ]) {
+      const made = await client.post('/api/personajes', {
+        data: { name, server, gender: 'm', breedId: 9 },
+      })
+      expect(made.status()).toBe(201)
+    }
+    await client.dispose()
+
+    /** Los títulos y los nombres, de arriba abajo en la pantalla. */
+    const outline = () =>
+      page
+        .locator('.mb-chars')
+        .locator('h3, h4')
+        .evaluateAll((all) =>
+          all
+            .map((el) => ({ text: el.textContent, y: el.getBoundingClientRect().y }))
+            .sort((a, b) => a.y - b.y)
+            .map(({ text }) => text),
+        )
+    await page.goto('/cuenta/personaje')
+    await expect
+      .poll(outline)
+      .toEqual(['Tal Kasha', 'Lin', 'Tofu', 'Brial', 'Kiwi', 'Dakal', 'Mula'])
+    expect((await scan(page)).violations).toEqual([])
+
+    const tofu = page.getByRole('region', { name: 'Tofu' })
+    await tofu.getByRole('button', { name: 'Editar personaje' }).click()
+    await tofu.getByLabel('Servidor').selectOption('Dakal')
+    await tofu.getByRole('button', { name: 'Guardar' }).click()
+
+    const moved = ['Tal Kasha', 'Lin', 'Brial', 'Kiwi', 'Dakal', 'Mula', 'Tofu']
+    await expect.poll(outline).toEqual(moved)
+    await expect(tofu.getByRole('status')).toHaveText('Personaje guardado.')
+    const pencil = tofu.getByRole('button', { name: 'Editar personaje' })
+    await expect(pencil).toBeFocused()
+    await expect(pencil).toBeInViewport()
+
+    await page.reload()
+    await expect.poll(outline).toEqual(moved)
+    await context.close()
+  })
+
   test('la pantalla pasa axe (WCAG 2.2 AA), leyendo y editando', async ({
     playwright,
     browser,
