@@ -19,7 +19,7 @@ const first = (value: string | string[] | undefined) => (Array.isArray(value) ? 
 
 /**
  * «Cuentas por dispositivo», en /admin/dispositivos: los navegadores con dos o más cuentas
- * (device-report.ts) y el bloqueo de una cuenta. Como «Premium de la beta»: la vista pide la
+ * (device-report.ts) y el bloqueo de una cuenta. Como «Cuentas de la web»: la vista pide la
  * sesión del panel y pone la plantilla; solo un administrador consulta la base. Sin JavaScript
  * propio: bloquear y desbloquear son acciones de servidor.
  */

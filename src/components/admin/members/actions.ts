@@ -1,69 +1,75 @@
 'use server'
 
-// Acciones de servidor de la vista «Premium de la beta» (ENT-2). Una acción de servidor es un
+// Acciones de servidor de la vista «Cuentas de la web» (ENT-2). Una acción de servidor es un
 // POST que cualquiera puede lanzar a mano: el usuario del panel sale de la cookie de Payload
-// en cada llamada y `grants` vuelve a exigir que sea administrador. Los miembros no son
-// usuarios de Payload: su cookie de sesión no abre nada aquí.
+// en cada llamada y `grants` y `device-report` vuelven a exigir que sea administrador. Los
+// miembros no son usuarios de Payload: su cookie de sesión no abre nada aquí.
 import config from '@payload-config'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 
+import { blockMember, unblockMember } from '@/lib/members/device-report'
 import {
   GrantError,
   endOfDayInColombia,
   grantPremium,
   revokeEntitlement,
+  type GrantActor,
 } from '@/lib/members/grants'
 
-import { MEMBERS_PATH } from './path'
+import { listHref, readListState } from './path'
 
-type Notice = 'granted' | 'revoked' | GrantError['code'] | 'invalid'
+type Notice = 'granted' | 'revoked' | 'blocked' | 'unblocked' | GrantError['code']
+type Drizzle = Parameters<typeof grantPremium>[0]
 
 const text = (data: FormData, key: string) => {
   const value = data.get(key)
   return typeof value === 'string' ? value : ''
 }
 
-/** Vuelve a la vista con la misma búsqueda y un aviso. */
-function back(adminRoute: string, query: string, notice: Notice): never {
-  const params = new URLSearchParams()
-  if (query) params.set('q', query)
-  params.set('notice', notice)
-  redirect(`${adminRoute}${MEMBERS_PATH}?${params.toString()}`)
-}
-
-/** El panel y el usuario de esta petición. Sin sesión del panel, `user` es `null`. */
-async function panelRequest() {
+/** Hace el cambio con el usuario del panel de esta petición y vuelve a la misma lista con un aviso. */
+async function run(
+  data: FormData,
+  done: Notice,
+  change: (db: Drizzle, user: GrantActor) => Promise<void>,
+): Promise<never> {
   const payload = await getPayload({ config })
+  // Sin sesión del panel, `user` es `null`.
   const { user } = await payload.auth({ headers: await headers() })
-  return { payload, user, adminRoute: payload.config.routes.admin }
+  let notice = done
+  try {
+    await change(payload.db.drizzle, user)
+  } catch (error) {
+    if (!(error instanceof GrantError)) throw error
+    notice = error.code
+  }
+  const state = readListState((key) => text(data, key))
+  redirect(listHref(payload.config.routes.admin, state, notice))
 }
 
 export async function grantPremiumAction(data: FormData): Promise<void> {
-  const { payload, user, adminRoute } = await panelRequest()
-  const query = text(data, 'q')
-  const until = endOfDayInColombia(text(data, 'until'))
-  if (!until) back(adminRoute, query, 'invalid')
-  try {
-    await grantPremium(payload.db.drizzle, user, { memberId: text(data, 'memberId'), until })
-  } catch (error) {
-    if (error instanceof GrantError) back(adminRoute, query, error.code)
-    throw error
-  }
-  back(adminRoute, query, 'granted')
+  await run(data, 'granted', async (db, user) => {
+    const until = endOfDayInColombia(text(data, 'until'))
+    if (!until) throw new GrantError('invalid', 'Ese día no existe.')
+    await grantPremium(db, user, { memberId: text(data, 'memberId'), until })
+  })
 }
 
 export async function revokePremiumAction(data: FormData): Promise<void> {
-  const { payload, user, adminRoute } = await panelRequest()
-  const query = text(data, 'q')
-  try {
-    await revokeEntitlement(payload.db.drizzle, user, {
-      entitlementId: text(data, 'entitlementId'),
-    })
-  } catch (error) {
-    if (error instanceof GrantError) back(adminRoute, query, error.code)
-    throw error
-  }
-  back(adminRoute, query, 'revoked')
+  await run(data, 'revoked', (db, user) =>
+    revokeEntitlement(db, user, { entitlementId: text(data, 'entitlementId') }),
+  )
+}
+
+export async function blockAccountAction(data: FormData): Promise<void> {
+  await run(data, 'blocked', (db, user) =>
+    blockMember(db, user, { memberId: text(data, 'memberId') }),
+  )
+}
+
+export async function unblockAccountAction(data: FormData): Promise<void> {
+  await run(data, 'unblocked', (db, user) =>
+    unblockMember(db, user, { memberId: text(data, 'memberId') }),
+  )
 }

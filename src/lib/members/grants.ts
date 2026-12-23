@@ -1,14 +1,12 @@
-// Concesión manual de Premium desde el panel (ENT-2): buscar miembros, conceder con fecha de
-// fin y revocar. Así tienen Premium los probadores de la beta sin pagos. Cada función vuelve
-// a comprobar en el servidor que quien llama es administrador del panel: el botón escondido
+// Concesión manual de Premium desde el panel (ENT-2): conceder con fecha de fin y
+// revocar. La lista de cuentas está en member-list.ts. Cada función vuelve a comprobar en el servidor que quien llama es administrador del panel: el botón escondido
 // en la vista no protege nada. Los miembros no son una colección de Payload, así que esto no
 // pasa por la API REST de Payload; solo lo llaman las acciones de servidor de la vista.
-import { and, asc, eq, ilike, or } from '@payloadcms/db-postgres/drizzle'
+import { and, eq } from '@payloadcms/db-postgres/drizzle'
 import type { getPayload } from 'payload'
 
 import { isAdminUser } from '@/collections/editorial-access'
 
-import { isPremium, type EntitlementSource, type EntitlementStatus } from './entitlements'
 import { member, memberEntitlement } from './schema'
 
 type Drizzle = Awaited<ReturnType<typeof getPayload>>['db']['drizzle']
@@ -30,77 +28,11 @@ export class GrantError extends Error {
 
 /** El plan de las concesiones manuales: los probadores de la beta. */
 export const MANUAL_PLAN = 'beta'
-/** Cuántos miembros devuelve una búsqueda. */
-export const SEARCH_LIMIT = 20
-/** Una búsqueda más corta que esto no devuelve nada: no se lista a todos los miembros. */
-export const MIN_QUERY_LENGTH = 2
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 function requireAdmin(actor: GrantActor): void {
   if (!isAdminUser(actor)) throw new GrantError('forbidden', 'Solo un administrador puede.')
-}
-
-export type MemberEntitlementView = {
-  id: string
-  source: EntitlementSource
-  plan: string
-  status: EntitlementStatus
-  currentPeriodEnd: Date | null
-  /** Si este derecho da acceso ahora. */
-  active: boolean
-}
-
-export type MemberSummary = {
-  id: string
-  name: string
-  email: string
-  premium: boolean
-  entitlements: MemberEntitlementView[]
-}
-
-/** Escapa `%`, `_` y `\` para que el texto buscado valga tal cual dentro de un LIKE. */
-const likePattern = (text: string) => `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
-
-/** Miembros cuyo correo o nombre contienen el texto, con sus derechos de Premium. */
-export async function searchMembers(
-  db: Drizzle,
-  actor: GrantActor,
-  { query, now = new Date() }: { query: string; now?: Date },
-): Promise<MemberSummary[]> {
-  requireAdmin(actor)
-  const text = query.trim()
-  if (text.length < MIN_QUERY_LENGTH) return []
-
-  const pattern = likePattern(text)
-  const members = await db
-    .select({ id: member.id, name: member.name, email: member.email })
-    .from(member)
-    .where(or(ilike(member.email, pattern), ilike(member.name, pattern)))
-    .orderBy(asc(member.email))
-    .limit(SEARCH_LIMIT)
-
-  return Promise.all(
-    members.map(async (found) => {
-      const rows = await db
-        .select()
-        .from(memberEntitlement)
-        .where(eq(memberEntitlement.memberId, found.id))
-        .orderBy(asc(memberEntitlement.createdAt))
-      return {
-        ...found,
-        premium: isPremium(rows, now),
-        entitlements: rows.map((row) => ({
-          id: row.id,
-          source: row.source,
-          plan: row.plan,
-          status: row.status,
-          currentPeriodEnd: row.currentPeriodEnd,
-          active: isPremium([row], now),
-        })),
-      }
-    }),
-  )
 }
 
 // Una concesión manual dura como mucho esto: un año como 9999 no llega a la base (Postgres no

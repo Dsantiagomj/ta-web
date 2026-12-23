@@ -1,16 +1,30 @@
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { Gutter } from '@payloadcms/ui'
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { AdminViewServerProps } from 'payload'
 
-import { panelStrings } from '@/lib/admin/strings'
 import { isAdminUser } from '@/collections/editorial-access'
-import { MIN_QUERY_LENGTH, searchMembers, type MemberSummary } from '@/lib/members/grants'
+import { panelStrings } from '@/lib/admin/strings'
+import {
+  listMembers,
+  type MemberFilter,
+  type MemberList,
+  type MemberSort,
+  type MemberSummary,
+} from '@/lib/members/member-list'
 
-import { grantPremiumAction, revokePremiumAction } from './actions'
-import { MEMBERS_PATH } from './path'
+import {
+  blockAccountAction,
+  grantPremiumAction,
+  revokePremiumAction,
+  unblockAccountAction,
+} from './actions'
+import { MEMBERS_PATH, SORTS, listFields, listHref, readListState, type ListState } from './path'
 
 const t = panelStrings.members
+const FILTER_KEYS = Object.keys(t.filters) as MemberFilter[]
+const SORT_KEYS = Object.keys(t.sorts) as MemberSort[]
 
 const formatDay = (date: Date) =>
   date.toLocaleDateString('es-CO', { dateStyle: 'long', timeZone: 'America/Bogota' })
@@ -18,27 +32,29 @@ const formatDay = (date: Date) =>
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)
 
 /**
- * «Premium de la beta» (ENT-2), en /admin/miembros. Una vista propia de Payload no pide
- * sesión ni lleva la plantilla del panel por su cuenta: aquí se ponen las dos cosas. Solo
- * los administradores buscan miembros; a un editor ni se le consulta la base. Sin JavaScript
- * propio: el buscador es un formulario GET y dar o quitar Premium, acciones de servidor.
- * No sale en las páginas públicas.
+ * «Cuentas de la web» (ENT-2), en /admin/miembros: todas las cuentas de miembros, con su
+ * Premium y hasta cuándo dura, y lo que se puede hacer con cada una. Una vista propia de
+ * Payload no pide sesión ni lleva la plantilla del panel por su cuenta: aquí se ponen las dos
+ * cosas. Solo los administradores ven miembros; a un editor ni se le consulta la base. Sin
+ * JavaScript propio: buscar y ordenar es un formulario GET, los filtros y las páginas son
+ * enlaces, y cada cambio, una acción de servidor. No sale en las páginas públicas.
  */
 export async function MembersView({ initPageResult, params, searchParams }: AdminViewServerProps) {
   const { req, locale, permissions, visibleEntities } = initPageResult
   const adminRoute = req.payload.config.routes.admin
   if (!req.user) redirect(`${adminRoute}/login?redirect=${adminRoute}${MEMBERS_PATH}`)
 
-  const isAdmin = isAdminUser(req.user as { role?: string | null })
-  const query = first(searchParams?.q)?.trim() ?? ''
+  const actor = req.user as { role?: string | null }
+  const asked = readListState((key) => first(searchParams?.[key]) ?? '')
   const noticeKey = first(searchParams?.notice)
   const notice =
     noticeKey && Object.hasOwn(t.notices, noticeKey)
       ? t.notices[noticeKey as keyof typeof t.notices]
       : null
-  const results = isAdmin
-    ? await searchMembers(req.payload.db.drizzle, req.user as { role?: string | null }, { query })
-    : []
+  const { query, filter, sort, page } = asked
+  const list = isAdminUser(actor)
+    ? await listMembers(req.payload.db.drizzle, actor, { query, filter, sort, page })
+    : null
 
   return (
     <DefaultTemplate
@@ -57,98 +73,220 @@ export async function MembersView({ initPageResult, params, searchParams }: Admi
         globals: [...visibleEntities.globals],
       }}
     >
-      <Gutter className="ta-guide ta-members">
+      <Gutter className="ta-guide ta-members ta-accounts-view">
         <h1>{t.title}</h1>
-        {!isAdmin ? (
-          <p role="status">{t.noAccess}</p>
-        ) : (
+        {list ? (
           <>
             <p className="ta-guide__intro">{t.intro}</p>
-            {notice && <p role="status">{notice}</p>}
-            <form method="get" action={`${adminRoute}${MEMBERS_PATH}`} role="search">
-              <div className="field-type text">
-                <label className="field-label" htmlFor="ta-members-q">
-                  {t.searchLabel}
-                </label>
-                <input
-                  id="ta-members-q"
-                  name="q"
-                  type="search"
-                  defaultValue={query}
-                  autoComplete="off"
-                />
-              </div>
-              <button type="submit" className="btn btn--style-primary btn--size-medium">
-                {t.searchButton}
-              </button>
-            </form>
-            {query && query.length < MIN_QUERY_LENGTH && <p>{t.searchHint}</p>}
-            {query.length >= MIN_QUERY_LENGTH && results.length === 0 && <p>{t.empty}</p>}
-            <ul className="ta-members__list">
-              {results.map((found) => (
-                <MemberCard key={found.id} found={found} query={query} />
-              ))}
-            </ul>
+            {notice && (
+              <p className="ta-accounts__notice" role="status">
+                {notice}
+              </p>
+            )}
+            <Accounts adminRoute={adminRoute} list={list} state={{ ...asked, page: list.page }} />
           </>
+        ) : (
+          <p role="status">{t.noAccess}</p>
         )}
       </Gutter>
     </DefaultTemplate>
   )
 }
 
-/** El fin de un Premium en palabras: uno quitado dice hasta cuándo iba, no hasta cuándo dura. */
-function entitlementEnd(entitlement: MemberSummary['entitlements'][number]): string {
-  if (!entitlement.currentPeriodEnd) return t.noEnd
-  const day = formatDay(entitlement.currentPeriodEnd)
-  return entitlement.status === 'revoked' ? t.wasUntil(day) : t.until(day)
-}
-
-function MemberCard({ found, query }: { found: MemberSummary; query: string }) {
+function Accounts({
+  adminRoute,
+  list,
+  state,
+}: {
+  adminRoute: string
+  list: MemberList
+  state: ListState
+}) {
+  const { query, filter, sort, page } = state
+  const href = (change: Partial<ListState>) =>
+    listHref(adminRoute, { query, filter, sort, ...change })
   return (
-    <li className="ta-members__card">
-      <h2>
-        {found.name} <small>{found.email}</small>
-      </h2>
-      <p>
-        <strong>{found.premium ? t.premium : t.free}</strong>
-      </p>
-      {found.entitlements.length === 0 ? (
-        <p>{t.noEntitlements}</p>
-      ) : (
-        <>
-          <ul>
-            {found.entitlements.map((entitlement) => (
-              <li key={entitlement.id}>
-                {t.sources[entitlement.source]} · {entitlement.plan} ·{' '}
-                {t.statuses[entitlement.status]}, {entitlementEnd(entitlement)}
-                {entitlement.source === 'manual' && entitlement.active && (
-                  <form action={revokePremiumAction}>
-                    <input type="hidden" name="entitlementId" value={entitlement.id} />
-                    <input type="hidden" name="q" value={query} />
-                    <button type="submit" className="btn btn--style-secondary btn--size-small">
-                      {t.revoke}
-                    </button>
-                  </form>
-                )}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      <form action={grantPremiumAction}>
-        <input type="hidden" name="memberId" value={found.id} />
-        <input type="hidden" name="q" value={query} />
-        <div className="field-type date-time">
-          <label className="field-label" htmlFor={`ta-members-until-${found.id}`}>
-            {t.untilLabel}
+    <>
+      <nav className="ta-accounts__filters" aria-label={t.filtersLabel}>
+        {FILTER_KEYS.map((key) => (
+          <Link
+            key={key}
+            href={href({ filter: key })}
+            prefetch={false}
+            aria-current={key === filter ? 'page' : undefined}
+          >
+            {t.filters[key]} <span>{list.totals[key]}</span>
+          </Link>
+        ))}
+      </nav>
+      <form method="get" action={`${adminRoute}${MEMBERS_PATH}`} role="search">
+        <StateFields state={{ filter }} />
+        <div className="field-type text">
+          <label className="field-label" htmlFor="ta-members-q">
+            {t.searchLabel}
           </label>
-          <input id={`ta-members-until-${found.id}`} name="until" type="date" required />
-          <p>{t.untilHelp}</p>
+          <input id="ta-members-q" name="q" type="search" defaultValue={query} autoComplete="off" />
+        </div>
+        <div className="field-type ta-accounts__sort">
+          <label className="field-label" htmlFor="ta-members-sort">
+            {t.sortLabel}
+          </label>
+          <select id="ta-members-sort" name="orden" defaultValue={SORTS[sort]}>
+            {SORT_KEYS.map((key) => (
+              <option key={key} value={SORTS[key]}>
+                {t.sorts[key]}
+              </option>
+            ))}
+          </select>
         </div>
         <button type="submit" className="btn btn--style-primary btn--size-medium">
-          {t.grant}
+          {t.searchButton}
         </button>
       </form>
+      {list.members.length === 0 ? (
+        <p>{t.empty}</p>
+      ) : (
+        <>
+          <p className="ta-accounts__count">{t.matches(list.matches)}</p>
+          <ul className="ta-accounts" aria-label={t.listLabel}>
+            {list.members.map((found) => (
+              <Account key={found.id} found={found} state={state} />
+            ))}
+          </ul>
+          {list.pages > 1 && (
+            <nav className="ta-accounts__pages" aria-label={t.pagesLabel}>
+              {page > 1 && (
+                <Link href={href({ page: page - 1 })} prefetch={false} rel="prev">
+                  {t.previous}
+                </Link>
+              )}
+              <span>{t.page(page, list.pages)}</span>
+              {page < list.pages && (
+                <Link href={href({ page: page + 1 })} prefetch={false} rel="next">
+                  {t.next}
+                </Link>
+              )}
+            </nav>
+          )}
+        </>
+      )}
+    </>
+  )
+}
+
+/** La lista en la que se está, escondida en un formulario para volver a ella. */
+function StateFields({ state }: { state: Partial<ListState> }) {
+  return listFields(state).map(([name, value]) => (
+    <input key={name} type="hidden" name={name} value={value} />
+  ))
+}
+
+type Right = MemberSummary['entitlements'][number]
+
+/** El estado de un derecho y su fecha: uno quitado dice hasta cuándo iba; uno acabado, cuándo acabó. */
+function rightText({ status, currentPeriodEnd, active }: Right): string {
+  const ended = !active && status !== 'revoked'
+  const label = ended && status === 'active' ? t.statuses.ended : t.statuses[status]
+  if (!currentPeriodEnd) return `${label}, ${t.noEnd}`
+  const day = formatDay(currentPeriodEnd)
+  if (status === 'revoked') return `${label}, ${t.wasUntil(day)}`
+  return `${label}, ${ended ? t.endedOn(day) : t.until(day)}`
+}
+
+function planText({ premium, premiumUntil, entitlements }: MemberSummary) {
+  if (premium) return premiumUntil ? t.until(formatDay(premiumUntil)) : t.noEnd
+  return entitlements.length > 0 ? t.lapsed : t.free
+}
+
+function Account({ found, state }: { found: MemberSummary; state: ListState }) {
+  const back = { ...state, open: found.id }
+  const facts: [string, string][] = [
+    [t.facts.createdAt, formatDay(found.createdAt)],
+    [t.facts.lastSeenAt, found.lastSeenAt ? formatDay(found.lastSeenAt) : t.neverSeen],
+    [
+      t.facts.providers,
+      found.providers.map((provider) => t.providers[provider] ?? provider).join(', ') ||
+        t.noProviders,
+    ],
+    [t.facts.characters, String(found.characters)],
+  ]
+  return (
+    <li>
+      <details open={state.open === found.id}>
+        <summary>
+          <span className="ta-accounts__who">
+            <strong>{found.name}</strong>
+            <small>{found.email}</small>
+          </span>
+          <span className="ta-accounts__plan">
+            {found.blocked && <span className="ta-devices__blocked">{t.blocked}</span>}
+            {found.premium && <span className="ta-accounts__premium">{t.premium}</span>}
+            <span>{planText(found)}</span>
+          </span>
+        </summary>
+        <div className="ta-accounts__body">
+          <dl>
+            {facts.map(([term, value]) => (
+              <div key={term}>
+                <dt>{term}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <h2>{t.entitlementsTitle}</h2>
+          {found.entitlements.length === 0 ? (
+            <p>{t.noEntitlements}</p>
+          ) : (
+            <ul className="ta-accounts__rights">
+              {found.entitlements.map((right) => (
+                <li key={right.id}>
+                  <span>
+                    {t.sources[right.source]} ({t.plans[right.plan] ?? right.plan}):{' '}
+                    {rightText(right)}
+                  </span>
+                  {right.source === 'manual' && right.active && (
+                    <form action={revokePremiumAction}>
+                      <StateFields state={back} />
+                      <input type="hidden" name="entitlementId" value={right.id} />
+                      <button type="submit" className="btn btn--style-secondary btn--size-small">
+                        {t.revoke}
+                      </button>
+                    </form>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          <form action={grantPremiumAction}>
+            <StateFields state={back} />
+            <input type="hidden" name="memberId" value={found.id} />
+            <div className="field-type date-time">
+              <label className="field-label" htmlFor={`ta-members-until-${found.id}`}>
+                {t.untilLabel}
+              </label>
+              <input
+                id={`ta-members-until-${found.id}`}
+                name="until"
+                type="date"
+                required
+                aria-describedby={`ta-members-help-${found.id}`}
+              />
+            </div>
+            <button type="submit" className="btn btn--style-primary btn--size-medium">
+              {t.grant}
+            </button>
+            <p id={`ta-members-help-${found.id}`}>{t.untilHelp}</p>
+          </form>
+          <form action={found.blocked ? unblockAccountAction : blockAccountAction}>
+            <StateFields state={back} />
+            <input type="hidden" name="memberId" value={found.id} />
+            <button type="submit" className="btn btn--style-secondary btn--size-small">
+              {found.blocked ? t.unblock : t.block}
+            </button>
+            {!found.blocked && <p>{t.blockHelp}</p>}
+          </form>
+        </div>
+      </details>
     </li>
   )
 }

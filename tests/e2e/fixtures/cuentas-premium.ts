@@ -3,7 +3,7 @@ import pg from 'pg'
 import { E2E_DATABASE_URL } from '../../../src/lib/db/dev-database.ts'
 
 // Premium para un miembro de las pruebas E2E: una concesión manual sin fecha de fin, como la
-// del panel («Premium de la beta»), escrita en la base de pruebas, la misma que la del servidor
+// del panel («Cuentas de la web»), escrita en la base de pruebas, la misma que la del servidor
 // (tests/e2e/app-server.ts). Las pruebas de integración ya cubren la concesión del panel.
 export async function grantPremium(email: string): Promise<void> {
   const client = new pg.Client({
