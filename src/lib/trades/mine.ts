@@ -20,10 +20,10 @@ import {
   type TradeSoul,
   type TradeStatus,
 } from './rules'
-import { offeredBy, toTrader, type Trader } from './store'
+import { findListed, offeredBy, toTrader, type Trader } from './store'
 
-/** Más de lo que cabe: 10 ofertas propias, las que le hicieron y lo cerrado en 7 días. */
-const MAX_TRADES = 100
+/** Cuántos trae la lista. Las ofertas que le hacen a alguien no tienen tope: si hay más, lo dice. */
+export const TRADES_PAGE_SIZE = 200
 
 export type Sides = { gives: TradeSoul[]; gets: TradeSoul[] }
 /** Las almas de cada lado que ya no se pueden dar. */
@@ -46,7 +46,10 @@ export type TradeCard = Sides & {
 }
 
 export type TradeDetail = TradeCard & {
-  /** Con alguna no se puede aceptar. */
+  /**
+   * Con alguna no se puede aceptar. De lo que quien mira pidió a alguien sin lista publicada no se
+   * sabe nada.
+   */
   missing: Missing
   /** Cada oferta que hubo, para decir qué cambió entre dos. */
   rounds: (Sides & { round: number })[]
@@ -105,8 +108,15 @@ export function sidesOf(items: readonly Item[], round: number, side: TradeSide):
   return { gives: of(side), gets: of(otherSide(side)) }
 }
 
-async function read(db: Drizzle, memberId: string, now: Date, id?: string) {
+async function read(
+  db: Drizzle,
+  memberId: string,
+  now: Date,
+  { id, limit = 1 }: { id?: string; limit?: number },
+) {
   const live = sql`(${memberTrade.status} in ('open', 'accepted') and ${memberTrade.expiresAt} > ${now.toISOString()}::timestamptz)`
+  const myTurn = sql`(${memberTrade.status} = 'open' and ${memberTrade.turn}
+    = case when ${memberTrade.fromMemberId} = ${memberId} then 'from' else 'to' end)`
   const rows = await db
     .select({
       trade: memberTrade,
@@ -119,8 +129,13 @@ async function read(db: Drizzle, memberId: string, now: Date, id?: string) {
     .innerJoin(fromProfile, eq(fromProfile.id, memberTrade.fromProfileId))
     .innerJoin(toProfile, eq(toProfile.id, memberTrade.toProfileId))
     .where(and(mineAt(memberId, now), id === undefined ? undefined : eq(memberTrade.id, id)))
-    .orderBy(sql`${live} desc`, sql`${changedAt} desc nulls last`, asc(memberTrade.id))
-    .limit(MAX_TRADES)
+    .orderBy(
+      sql`${live} desc`,
+      sql`${live} and ${myTurn} desc`,
+      sql`${changedAt} desc nulls last`,
+      asc(memberTrade.id),
+    )
+    .limit(limit)
   if (rows.length === 0) return []
   const items = await itemsOf(
     db,
@@ -147,9 +162,19 @@ async function read(db: Drizzle, memberId: string, now: Date, id?: string) {
   })
 }
 
-/** Los intercambios de una cuenta, con cualquiera de sus personajes: primero los que siguen. */
-export const myTrades = async (db: Drizzle, memberId: string, now: Date): Promise<TradeCard[]> =>
-  (await read(db, memberId, now)).map(({ card }) => card)
+/**
+ * Los intercambios de una cuenta, con cualquiera de sus personajes: primero los que esperan su
+ * respuesta, después los demás que siguen y al final los cerrados. `more`, si no cabían todos.
+ */
+export async function myTrades(
+  db: Drizzle,
+  memberId: string,
+  now: Date,
+  limit = TRADES_PAGE_SIZE,
+): Promise<{ trades: TradeCard[]; more: boolean }> {
+  const found = await read(db, memberId, now, { limit: limit + 1 })
+  return { trades: found.slice(0, limit).map(({ card }) => card), more: found.length > limit }
+}
 
 type Parties = Pick<
   typeof memberTrade.$inferSelect,
@@ -188,10 +213,16 @@ export async function readTrade(
   now: Date,
 ): Promise<TradeDetail | null> {
   if (!isUuid(id)) return null
-  const [found] = await read(db, memberId, now, id)
+  const [found] = await read(db, memberId, now, { id })
   if (!found) return null
   const { trade, side, items, card } = found
   const open = card.state === 'open'
+  // Lo que pidió quien mira a alguien que no publica su lista no se dice si lo tiene: pedir serviría
+  // para averiguarlo. Lo ve esa persona, que es quien contesta.
+  const { server } = trade
+  const told =
+    card.turn === 'me' ||
+    (open && (await findListed(db, { memberId, server }, card.person.id, now)) !== undefined)
   const [events, gives, gets] = await Promise.all([
     db
       .select()
@@ -203,7 +234,7 @@ export async function readTrade(
         asc(memberTradeEvent.id),
       ),
     open ? missingFrom(db, trade, side, card.gives, now) : [],
-    open ? missingFrom(db, trade, otherSide(side), card.gets, now) : [],
+    told ? missingFrom(db, trade, otherSide(side), card.gets, now) : [],
   ])
   const rounds = [...new Set(items.map((item) => item.round))]
   return {
