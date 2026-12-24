@@ -104,6 +104,15 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+it('la barra cuenta almas, con las de la lista como máximo', () => {
+  owning(500)
+  stop = startSouls(view.island)
+  const bar = $('[data-sl-bar]')
+  expect(bar.getAttribute('aria-valuemax')).toBe('3')
+  expect(bar.getAttribute('aria-valuenow')).toBe('1')
+  expect(Number(bar.style.getPropertyValue('--ratio'))).toBeCloseTo(1 / 3, 2)
+})
+
 describe('una etapa a la vez, con la lista al lado', () => {
   const items = () =>
     $$('[data-sl-view="stage"] [data-sl-item]')

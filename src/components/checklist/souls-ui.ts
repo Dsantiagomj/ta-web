@@ -278,13 +278,14 @@ export function startSouls(data: SoulsIslandData): () => void {
     const pctEl = document.querySelector('[data-sl-pct]')
     if (pctEl) pctEl.textContent = s.pct(pct)
     paintProgressState(pct)
+    const owned = soulsDone(progress, data)
     const bar = document.querySelector<HTMLElement>('[data-sl-bar]')
     if (bar) {
-      bar.setAttribute('aria-valuenow', String(pct))
+      bar.setAttribute('aria-valuenow', String(owned))
       bar.style.setProperty('--ratio', String(pct / 100))
     }
     const done = document.querySelector('[data-sl-done]')
-    if (done) done.textContent = String(soulsDone(progress, data))
+    if (done) done.textContent = String(owned)
   }
 
   /** Una vista: su lista, sus paneles, el vacío y anterior y siguiente. Devuelve cuántas se ven. */

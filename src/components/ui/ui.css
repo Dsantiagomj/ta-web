@@ -99,6 +99,10 @@
   outline-color: var(--color-accent);
 }
 
+.checkbox[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
 .checkbox:disabled {
   opacity: 0.4;
   cursor: default;

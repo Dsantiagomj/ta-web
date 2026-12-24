@@ -10,7 +10,7 @@ import { Figure } from '@/components/ui/Figure'
 import { IconButton } from '@/components/ui/IconButton'
 import { IMAGE_SIZES } from '@/components/ui/image-sizes'
 import { Picture } from '@/components/ui/Picture'
-import { ProgressBar } from '@/components/ui/ProgressBar'
+import { ProgressBar, ProgressTrack } from '@/components/ui/ProgressBar'
 import { StatTile } from '@/components/ui/StatTile'
 import { TagPill } from '@/components/ui/TagPill'
 
@@ -128,11 +128,30 @@ describe('ProgressBar', () => {
   })
 })
 
+describe('ProgressTrack', () => {
+  it('es la barra sola, con su máximo de verdad y lo que le ponga la isla', () => {
+    const markup = html(
+      <ProgressTrack value={0} max={240} label="Almas" className="ck-bar" data-sl-bar="" />,
+    )
+    expect(markup).toBe(
+      '<div class="progress ck-bar" data-sl-bar="" role="progressbar" aria-label="Almas"' +
+        ' aria-valuemin="0" aria-valuemax="240" aria-valuenow="0" style="--ratio:0">' +
+        '<span class="progress__fill"></span></div>',
+    )
+  })
+})
+
 describe('Checkbox', () => {
   it('es una casilla nativa dentro de su etiqueta', () => {
     const markup = html(<Checkbox label="Ocultar hechas" defaultChecked />)
     expect(markup).toMatch(/^<label[^>]*><input type="checkbox"[^>]*checked=""/)
     expect(markup).toContain('Ocultar hechas')
+  })
+
+  it('sin etiqueta es la casilla sola, con la clase que le pongan', () => {
+    expect(html(<Checkbox className="ck-js" aria-label="Tengo Fresno" disabled />)).toBe(
+      '<input type="checkbox" class="checkbox ck-js" aria-label="Tengo Fresno" disabled=""/>',
+    )
   })
 })
 

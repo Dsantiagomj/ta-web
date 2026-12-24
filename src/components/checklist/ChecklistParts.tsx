@@ -16,7 +16,9 @@ import { IconWell } from '@/components/game/IconWell'
 import { CloseIcon } from '@/components/game/icons'
 import { CopyName } from '@/components/game/Item'
 import { NEW_TAB, NewTabNote } from '@/components/site/NewTab'
+import { Checkbox } from '@/components/ui/Checkbox'
 import { Picture } from '@/components/ui/Picture'
+import { ProgressTrack } from '@/components/ui/ProgressBar'
 import type {
   ChecklistView,
   NeedGroupView,
@@ -198,17 +200,14 @@ export function ProgressStrip({ view }: { view: ChecklistView }) {
         <span className="ck-pct" data-ck-pct aria-hidden="true">
           {p.pct(0)}
         </span>
-        <div
-          className="progress ck-bar"
-          role="progressbar"
-          aria-label={p.barLabel(view.name)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={0}
+        {/* En tanto por ciento, no en pasos: cada paso pesa lo suyo y sus misiones suman sueltas. */}
+        <ProgressTrack
+          className="ck-bar"
+          label={p.barLabel(view.name)}
+          value={0}
+          max={100}
           data-ck-bar
-        >
-          <span className="progress__fill" />
-        </div>
+        />
         <span className="ck-prog__s">
           <b data-ck-sdone>0</b>/{view.steps.length} {p.steps}
         </span>
@@ -314,9 +313,8 @@ function StepRow({ step, slug, onPage }: { step: StepView } & Omit<StepListProps
       data-n={step.n}
       data-search={step.search}
     >
-      <input
-        type="checkbox"
-        className="checkbox ck-js"
+      <Checkbox
+        className="ck-js"
         data-step-check={step.n}
         disabled
         data-ck-wait
@@ -661,9 +659,8 @@ function NeedRow({
 }) {
   return (
     <li className={`row ck-need${soleCopyhost(row) ? ' copyhost' : ''}`}>
-      <input
-        type="checkbox"
-        className="checkbox ck-js"
+      <Checkbox
+        className="ck-js"
         data-own={`${row.key}#${stepId}`}
         {...(row.prerequisite && { 'data-pre': row.prerequisite })}
         disabled
@@ -735,9 +732,8 @@ function Captures({ captures, id }: { captures: NonNullable<StepView['captures']
         <ul role="list" className="needs__items">
           {captures.souls.map((soul) => (
             <li key={soul.id} className="row ck-need">
-              <input
-                type="checkbox"
-                className="checkbox ck-js"
+              <Checkbox
+                className="ck-js"
                 data-ck-soul={soul.id}
                 disabled
                 data-ck-wait
@@ -1178,9 +1174,8 @@ function TotalSlot({ row, category }: { row: TotalRowView; category: string }) {
             .join(' / ')}
         </span>
       </span>
-      <input
-        type="checkbox"
-        className="checkbox ck-slot__chk ck-js"
+      <Checkbox
+        className="ck-slot__chk ck-js"
         aria-label={p.own(needName(row))}
         disabled
         data-ck-wait
@@ -1285,14 +1280,7 @@ export function Totals({ view }: { view: ChecklistView }) {
           ))}
         </div>
         <label className="ck-switch">
-          <input
-            type="checkbox"
-            className="checkbox"
-            defaultChecked
-            data-ck-pending
-            disabled
-            data-ck-wait
-          />
+          <Checkbox defaultChecked data-ck-pending disabled data-ck-wait />
           {p.pendingOnly}
         </label>
       </div>
@@ -1379,7 +1367,7 @@ export function ProgressDialogs({
             <legend className="sr-only">{p.resetWhat}</legend>
             {resets.map(([key, label]) => (
               <label key={key}>
-                <input type="checkbox" className="checkbox" defaultChecked data-ck-reset={key} />
+                <Checkbox defaultChecked data-ck-reset={key} />
                 <span>
                   {label} <span className="ck-muted" data-ck-reset-count={key} />
                 </span>

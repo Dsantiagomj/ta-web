@@ -1,5 +1,7 @@
 import type { ChangeEvent } from 'react'
 
+import { Checkbox } from '@/components/ui/Checkbox'
+
 import { accountStrings as s } from './account-strings'
 import { NEW_TAB, NewTabNote } from './NewTab'
 
@@ -36,8 +38,7 @@ export function SignUpConsent({
   return (
     <>
       <label className="signup-consent mb-check">
-        <input
-          type="checkbox"
+        <Checkbox
           name="acceptTerms"
           id="acceptTerms"
           required

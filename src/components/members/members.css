@@ -942,7 +942,7 @@
   stroke: var(--color-success);
 }
 
-/* La casilla de los términos (SignUpConsent): cuadrado de 22px que se rellena al marcarla. */
+/* La línea de los términos (SignUpConsent): la casilla compartida y su texto al lado. */
 .mb-check {
   display: flex;
   align-items: flex-start;
@@ -951,47 +951,6 @@
   font-size: var(--text-sm);
   line-height: 1.5;
   cursor: pointer;
-}
-
-.mb-check input {
-  appearance: none;
-  flex: none;
-  box-sizing: border-box;
-  width: 1.375rem;
-  height: 1.375rem;
-  margin: 0;
-  border: 1.5px solid var(--color-muted);
-  border-radius: 0.5rem;
-  background: var(--color-raised);
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard);
-}
-
-.mb-check input::after {
-  content: '';
-  display: block;
-  width: 0.3125rem;
-  height: 0.625rem;
-  margin: 0.1875rem auto 0;
-  border: solid var(--color-bg);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg) scale(0);
-  transition: transform var(--duration-fast) var(--ease-out);
-}
-
-.mb-check input:checked {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-}
-
-.mb-check input:checked::after {
-  transform: rotate(45deg) scale(1);
-}
-
-.mb-check input[aria-invalid='true'] {
-  border-color: var(--color-danger);
 }
 
 .mb-check a {
@@ -1085,17 +1044,6 @@
   list-style: none;
   color: var(--color-ink-2);
   font-size: 0.9375rem;
-}
-
-@media (forced-colors: active) {
-  .mb-check input:checked {
-    background: Highlight;
-    border-color: Highlight;
-  }
-
-  .mb-check input:checked::after {
-    border-color: HighlightText;
-  }
 }
 
 .mb-social-consent {
