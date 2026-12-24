@@ -1,7 +1,8 @@
 import { useId, useRef, useState, type ReactNode } from 'react'
 
-import { DOWN, SEARCH, Stroke } from '@/components/board/icons'
+import { SEARCH, Stroke } from '@/components/board/icons'
 import { SearchBox } from '@/components/board/SearchBox'
+import { Disclosure } from '@/components/ui/Disclosure'
 import { MAX_SOULS_PER_SIDE } from '@/lib/trades/limits'
 import { dots } from '@/lib/text/dots'
 
@@ -201,13 +202,9 @@ export function PickSide({
             {rows(rest)}
           </>
         ) : (
-          <details className="it-more">
-            <summary>
-              {restTitle}
-              <Stroke d={DOWN} />
-            </summary>
+          <Disclosure summary={restTitle} summaryClassName="it-more">
             {rows(rest)}
-          </details>
+          </Disclosure>
         ))}
       {text && found.length === 0 && <p className="tb-quiet">{s.noName}</p>}
       {Object.keys(chosen).length >= MAX_SOULS_PER_SIDE && (

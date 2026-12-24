@@ -138,11 +138,9 @@ function Listed({
 }
 
 const Nobody = ({ lead, children }: { lead: string; children: ReactNode }) => (
-  <div className="tb-empty">
-    <p>
-      <b>{lead}</b> {children}
-    </p>
-  </div>
+  <p className="empty tb-empty">
+    <b>{lead}</b> {children}
+  </p>
 )
 
 /** Todos, por lo que se puede cambiar con cada uno. */
@@ -206,7 +204,7 @@ function SoulPeople({
       {offered ? (
         <Offering env={env} soul={soul} server={server} />
       ) : (
-        <p className="tb-none">{s.people.nobodyFor(server)}</p>
+        <p className="empty">{s.people.nobodyFor(server)}</p>
       )}
     </section>
   )
@@ -218,7 +216,7 @@ function Offering({ env, soul, server }: { env: TradeEnv; soul: Soul; server: st
     <Listed loaded={loaded}>
       {({ people }) =>
         people.length === 0 ? (
-          <p className="tb-none">{s.people.nobodyFor(server)}</p>
+          <p className="empty">{s.people.nobodyFor(server)}</p>
         ) : (
           <Rows env={env} people={people} soul={soul.id} />
         )
@@ -259,9 +257,9 @@ function Results({ env, text, server }: { env: TradeEnv; text: string; server: s
       {offered.slice(0, SOULS_SHOWN).map((soul) => (
         <SoulPeople key={soul.id} env={env} soul={soul} server={server} offered />
       ))}
-      {offered.length > SOULS_SHOWN && <p className="tb-none">{s.people.others}</p>}
+      {offered.length > SOULS_SHOWN && <p className="empty">{s.people.others}</p>}
       {names && (
-        <p className="tb-none">
+        <p className="empty">
           {s.people.nobodyOffers} {none.length > NAMED ? s.people.andMore(names) : `${names}.`}
         </p>
       )}

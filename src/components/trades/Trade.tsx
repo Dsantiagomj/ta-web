@@ -146,7 +146,7 @@ export function Trade({ env }: TradeProps) {
   const leave = () => go({ trade: '', counter: false, person: '' })
   if (loaded === 'gone') {
     return (
-      <div className="tb-empty" role="alert">
+      <div className="empty empty--act tb-empty" role="alert">
         <p>
           <b>{s.gone}</b>
         </p>

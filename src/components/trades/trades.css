@@ -389,34 +389,10 @@
   font: 600 var(--text-sm) / 1.4 var(--font-ui);
 }
 
-.it-more summary {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+.it-more {
   min-height: 2.75rem;
   color: var(--color-ink-2);
   font: 600 var(--text-sm) / 1.3 var(--font-ui);
-  list-style: none;
-  cursor: pointer;
-}
-
-.it-more summary::-webkit-details-marker {
-  display: none;
-}
-
-.it-more summary svg {
-  width: 1rem;
-  height: 1rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform var(--duration-base) var(--ease-out);
-}
-
-.it-more[open] summary svg {
-  transform: rotate(180deg);
 }
 
 .it-opt {
@@ -538,12 +514,7 @@
 }
 
 .it-say .tb-say__r {
-  max-height: 4rem;
-  transition:
-    max-height var(--duration-base) var(--ease-standard),
-    margin var(--duration-base) var(--ease-standard),
-    opacity var(--duration-base) var(--ease-standard),
-    visibility var(--duration-base);
+  transition: opacity var(--duration-base) var(--ease-standard);
 }
 
 .it-say:not(:focus-within):has(.tb-input:placeholder-shown) .tb-say__r {
@@ -610,11 +581,6 @@
   color: var(--color-ink-2);
   font-size: var(--text-sm);
   line-height: 1.45;
-}
-
-:is(.it-plus, .it-more summary, .it-switch input):focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
 }
 
 @media (max-width: 47.99rem) {
