@@ -12,23 +12,13 @@
 import { guidePublishedInPayload } from '@/lib/comments/http'
 import { parseGuideId } from '@/lib/comments/rules'
 import { readJsonBody } from '@/lib/http/json'
-import { originIsOurs } from '@/lib/http/origin'
 import { reply } from '@/lib/http/reply'
 
-import { membersEnabled } from './flags'
-import { replyToFailure } from './gone'
 import { MAX_NOTES_PER_ACCOUNT, isStepKey, parseNoteText, readNotes, writeNote } from './notes'
-import { SHARED_LIMIT, overLimit } from './rate-limit'
-import { getViewer, memberDb, type Drizzle, type ViewerDeps } from './viewer'
+import { SHARED_LIMIT } from './rate-limit'
+import { memberRoute, type RouteDeps } from './route'
 
-type Env = Record<string, string | undefined>
-
-export type NotesDeps = {
-  auth?: ViewerDeps['auth']
-  db?: Drizzle
-  /** El reloj en ms, para las pruebas. */
-  now?: () => number
-  env?: Env
+export type NotesDeps = RouteDeps & {
   /** Si la guía existe y está publicada; por defecto pregunta a Payload. */
   guidePublished?: (guideId: number) => Promise<boolean>
   /** El tope de notas por cuenta; solo las pruebas lo bajan. */
@@ -38,51 +28,20 @@ export type NotesDeps = {
 /** 500 caracteres de 4 bytes y las comillas del JSON caben en 8 KiB. */
 const MAX_BODY_BYTES = 8 * 1024
 const PUT_KEYS = ['guide', 'step', 'text']
+const READ = { limit: SHARED_LIMIT }
+const WRITE = { origin: true, limit: SHARED_LIMIT }
 
-/** Lo común a los dos métodos: sesión y límite. Devuelve el miembro o la respuesta que cierra. */
-async function memberOf(
-  request: Request,
-  deps: NotesDeps,
-  db: Drizzle,
-  now: number,
-): Promise<{ memberId: string; premium: boolean } | Response> {
-  const viewer = await getViewer(request.headers, { auth: deps.auth, db, now: new Date(now) })
-  if (!viewer.signedIn) return reply(401)
-  const refused = await overLimit(db, viewer.memberId, SHARED_LIMIT, now)
-  if (refused) return refused
-  return { memberId: viewer.memberId, premium: viewer.premium }
+export function handleNotesGet(request: Request, deps: NotesDeps = {}): Promise<Response> {
+  const guide = parseGuideId(new URL(request.url).searchParams.get('guide'))
+  const invalid = guide === null ? 'invalid_guide' : null
+  return memberRoute(request, deps, { ...READ, invalid }, async ({ db, memberId, premium }) => {
+    const notes = await readNotes(db, memberId, guide!)
+    return reply(200, { guide, notes, canWrite: premium })
+  })
 }
 
-export async function handleNotesGet(request: Request, deps: NotesDeps = {}): Promise<Response> {
-  const env = deps.env ?? process.env
-  if (!membersEnabled(process.env)) return reply(404)
-  try {
-    const now = (deps.now ?? Date.now)()
-    const params = new URL(request.url).searchParams
-    const guide = parseGuideId(params.get('guide'))
-    if (guide === null) return reply(400, { error: 'invalid_guide' })
-
-    const db = deps.db ?? (await memberDb())
-    const who = await memberOf(request, { ...deps, env }, db, now)
-    if (who instanceof Response) return who
-
-    const notes = await readNotes(db, who.memberId, guide)
-    return reply(200, { guide, notes, canWrite: who.premium })
-  } catch (error) {
-    return replyToFailure(error, reply, request, deps)
-  }
-}
-
-export async function handleNotesPut(request: Request, deps: NotesDeps = {}): Promise<Response> {
-  const env = deps.env ?? process.env
-  if (!membersEnabled(process.env)) return reply(404)
-  try {
-    if (!originIsOurs(request, env)) return reply(403)
-    const now = (deps.now ?? Date.now)()
-    const db = deps.db ?? (await memberDb())
-    const who = await memberOf(request, { ...deps, env }, db, now)
-    if (who instanceof Response) return who
-
+export function handleNotesPut(request: Request, deps: NotesDeps = {}): Promise<Response> {
+  return memberRoute(request, deps, WRITE, async ({ db, memberId, premium, now }) => {
     const body = await readJsonBody(request, { maxBytes: MAX_BODY_BYTES, keys: PUT_KEYS })
     if (body instanceof Response) return body
     const { guide: rawGuide, step, text: rawText } = body
@@ -93,16 +52,14 @@ export async function handleNotesPut(request: Request, deps: NotesDeps = {}): Pr
     if (text === null) return reply(400, { error: 'invalid_text' })
 
     // Sin Premium vigente las notas solo se leen (S8).
-    if (!who.premium) return reply(403, { error: 'premium_required' })
+    if (!premium) return reply(403, { error: 'premium_required' })
     if (!(await (deps.guidePublished ?? guidePublishedInPayload)(guide))) {
       return reply(404, { error: 'unknown_guide' })
     }
 
     const limit = deps.noteLimit ?? MAX_NOTES_PER_ACCOUNT
-    const { full } = await writeNote(db, who.memberId, guide, step, text, new Date(now), limit)
+    const { full } = await writeNote(db, memberId, guide, step, text, new Date(now), limit)
     if (full) return reply(413, { error: 'notes_full', limit })
     return reply(200, { step, text })
-  } catch (error) {
-    return replyToFailure(error, reply, request, deps)
-  }
+  })
 }
