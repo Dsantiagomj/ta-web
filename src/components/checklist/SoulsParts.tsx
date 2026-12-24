@@ -5,6 +5,7 @@ import { Picture } from '@/components/ui/Picture'
 import { ProgressTrack } from '@/components/ui/ProgressBar'
 import type { SoulGroup, SoulsView, SoulView } from '@/lib/checklists/souls'
 import { soulsStrings as o } from '@/lib/checklists/strings'
+import { dots } from '@/lib/text/dots'
 
 import { DOTS, SEARCH_ICON } from './ChecklistParts'
 import { progressStrings as p } from './progress-strings'
@@ -185,9 +186,7 @@ function Soul({ soul, by }: { soul: SoulView; by: By }) {
   // «sl-own-»: el título de un panel es «sl-<vista>-<clave>», y la clave de una etapa es su
   // número, que puede ser el ID de un monstruo.
   const id = `sl-own-${by}-${soul.id}`
-  const meta = [whereOf(soul), soul.level != null && o.level(soul.level)]
-    .filter(Boolean)
-    .join(' · ')
+  const meta = dots([whereOf(soul), soul.level != null && o.level(soul.level)])
   return (
     <li
       className="sl-soul"

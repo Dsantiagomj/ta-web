@@ -484,9 +484,11 @@ describe('la isla del Ocre', () => {
 describe('las cartas', () => {
   it('la casilla dice el nombre entero, dónde se lucha y el nivel; sin etiqueta de tipo', () => {
     const box = $('[data-sl-view="stage"] [data-sl-own="928"]')
-    expect(box.getAttribute('aria-label')).toBe('Mob Lasponja, Castillo de Arena · Nv. 20')
+    expect(box.getAttribute('aria-label')).toBe(
+      'Mob Lasponja, Castillo de Arena\u00a0· Nv.\u00a020',
+    )
     expect($('[data-sl-view="stage"] [data-soul="928"] .sl-soul__m').textContent).toBe(
-      'Castillo de Arena · Nv. 20',
+      'Castillo de Arena\u00a0· Nv.\u00a020',
     )
     // Ni «Jefe» ni «Archi» en la carta: el filtro por tipo y los grupos ya lo dicen.
     expect($$('.sl-soul').some((row) => /\b(Jefe|Archi)\b/.test(row.textContent ?? ''))).toBe(false)

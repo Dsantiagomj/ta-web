@@ -319,7 +319,7 @@ test.describe('el Ocre en la vista previa', () => {
       // Entero en la casilla y al pasar el ratón.
       await expect(soul(page, ARAKNA).locator('[data-sl-own]')).toHaveAttribute(
         'aria-label',
-        `${ARAKNA}, Playa de Arena · Nv. 13`,
+        `${ARAKNA}, Playa de Arena\u00a0· Nv.\u00a013`,
       )
       await expect(name).toHaveAttribute('title', ARAKNA)
     })
