@@ -15,6 +15,9 @@ vi.mock('@/components/checklist/character-chip', (original) => {
 })
 
 const chip = () => document.querySelector('.ck-chip')
+/** El sitio reservado, con su alto (character-ui.css). */
+const slot = () => document.querySelector('.ck-who')
+const connected = (on: boolean) => vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(on)
 const online = () => window.dispatchEvent(new Event('online'))
 /** Tiempo de sobra para que un import() ya pedido termine. */
 const settled = () => new Promise((done) => setTimeout(done, 20))
@@ -32,8 +35,9 @@ beforeEach(() => {
   document.body.innerHTML = '<header></header>'
   net.down = true
   net.asked = 0
+  connected(false)
 })
-afterEach(() => logged.mockRestore())
+afterEach(() => vi.restoreAllMocks())
 
 it('si la página se cerró, volver la conexión no pide nada', async () => {
   const ui = start()
@@ -46,10 +50,32 @@ it('si la página se cerró, volver la conexión no pide nada', async () => {
   expect(chip()).toBeNull()
 })
 
+it('si falla con conexión no va a llegar: el sitio se quita y no se pide a cada cambio', async () => {
+  connected(true)
+  const ui = start()
+  expect(slot()).not.toBeNull()
+  await vi.waitFor(() => expect(slot()).toBeNull())
+  expect(logged).toHaveBeenCalledTimes(1)
+
+  ui.refresh()
+  await settled()
+  expect(slot()).toBeNull()
+  expect(net.asked).toBe(1)
+
+  // Decía que había conexión y no era verdad: al volver, se prueba otra vez.
+  online()
+  expect(slot()).not.toBeNull()
+  await vi.waitFor(() => expect(logged).toHaveBeenCalledTimes(2))
+  expect(slot()).toBeNull()
+  ui.destroy()
+})
+
 it('si no se pudo descargar, lo pide otra vez cada vez que vuelve la conexión, hasta que llega', async () => {
   const ui = start()
   await vi.waitFor(() => expect(logged).toHaveBeenCalledTimes(1))
   expect(chip()).toBeNull()
+  // Vendrá: su sitio espera.
+  expect(slot()).not.toBeNull()
 
   online()
   await vi.waitFor(() => expect(logged).toHaveBeenCalledTimes(2))

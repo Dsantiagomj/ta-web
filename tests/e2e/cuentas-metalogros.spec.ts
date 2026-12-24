@@ -96,3 +96,41 @@ test('sin Premium, una línea con «Ver Premium», y la isla no se baja', async 
   await expect(page.locator('.mt-ck, .mt-row, .mt-tile, .mt-note')).toHaveCount(0)
   await context.close()
 })
+
+test('si el selector no se puede bajar, su hueco se quita y la cuenta queda en una línea', async ({
+  playwright,
+  browser,
+}) => {
+  test.setTimeout(90_000)
+  // Con el service worker puesto, la descarga podría no pasar por page.route.
+  const member = await signedInBrowser(playwright, browser, { serviceWorkers: 'block' })
+  const { context, page, email, cookie } = member
+  await grantPremium(email)
+  const owner = await newClient(playwright, { cookie })
+  const created = await owner.post('/api/personajes', {
+    data: { name: 'Kiwi', server: 'Draconiros', gender: 'm', breedId: 9 },
+  })
+  await owner.dispose()
+  expect(created.status()).toBe(201)
+  // Un despliegue nuevo ya no tiene el trozo de esta página (character-chip.ts).
+  let missed = 0
+  await page.route('**/_next/static/chunks/*.js', async (route) => {
+    const response = await route.fetch()
+    if (!(await response.text()).includes('ck-chip__n')) return route.fulfill({ response })
+    missed += 1
+    await route.fulfill({ status: 404, body: '' })
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/metalogros')
+  const who = page.locator('.mt-who')
+  await expect(who.locator('.mt-sum__t')).toBeVisible()
+  await expect.poll(() => missed).toBeGreaterThan(0)
+  await expect(who.locator('.ck-who')).toHaveCount(0)
+  // Solo lo que mide la cuenta, sin nada reservado.
+  const spare = () =>
+    who.evaluate(
+      (el) => el.clientHeight - el.querySelector('.mt-sum')!.getBoundingClientRect().height,
+    )
+  await expect.poll(spare).toBeLessThan(1)
+  await context.close()
+})
