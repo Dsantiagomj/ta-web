@@ -9,14 +9,14 @@ import { changedEntries } from '@/lib/progress-sync/entries'
 import { enqueue, readState } from '@/lib/progress-sync/queue'
 
 import { readCharacters } from './character'
+import { rescueMarks, watchWrites } from './clash'
 import { afterCurrent } from './clock'
 import {
   PROGRESS_KEY,
   commitProgress,
   parseProgress,
-  progressFormat,
+  saveProgress,
   tellUnsaved,
-  writeProgress,
   type Progress,
   type ProgressStorage,
 } from './store'
@@ -24,7 +24,9 @@ import {
 /** Avisa cuando el progreso pudo cambiar, venga de donde venga. Devuelve cómo dejar de escuchar. */
 export function onProgressChange(listener: () => void): () => void {
   const onStorage = (event: StorageEvent) => {
-    if (event.key === PROGRESS_KEY || event.key === null) listener()
+    if (event.key !== PROGRESS_KEY && event.key !== null) return
+    rescueMarks()
+    listener()
   }
   // Una página que vuelve de la caché de atrás no recibió los avisos de las demás pestañas.
   const onPageShow = (event: PageTransitionEvent) => {
@@ -82,6 +84,7 @@ export function followProgress(
   onChange: () => void,
   { keepUnsaved = false }: { keepUnsaved?: boolean } = {},
 ): ProgressView {
+  watchWrites()
   let text = readText(storage, PROGRESS_KEY)
   let progress = parseProgress(text ?? null)
   let writing = false
@@ -123,17 +126,19 @@ export function followProgress(
         commitProgress(() => {
           // Solo encima de lo que esta vista leyó: sin haberlo leído, `next` no lo lleva.
           if (text !== undefined && readText(storage, PROGRESS_KEY) === text) {
-            saved = writeProgress(storage, next)
-            if (!saved && keepUnsaved) tellUnsaved(storage, text, next)
+            const written = saveProgress(storage, next)
+            saved = written !== null
+            if (written !== null) text = written
+            else if (keepUnsaved) tellUnsaved(storage, text, next)
           }
           if (!saved) return
-          text = progressFormat.text(next)
           if (!profile || capturedAt < now || queueBehind(storage, before, next)) return
           // Ni en la cola: su propia hora pasa la de lo ya apuntado, y así la próxima carga la ve.
           const later = afterCurrent(before, changed, now, readState(storage).capturedAt)
-          if (readText(storage, PROGRESS_KEY) !== text || !writeProgress(storage, later)) return
+          const moved = readText(storage, PROGRESS_KEY) === text && saveProgress(storage, later)
+          if (!moved) return
           next = later
-          text = progressFormat.text(next)
+          text = moved
         })
       } finally {
         writing = false

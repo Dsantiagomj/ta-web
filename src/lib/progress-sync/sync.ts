@@ -102,7 +102,7 @@ export interface Sync {
     extra?: SyncEntry[]
     importId?: string
   }): Promise<FlushResult>
-  /** Lo que no cupo en la cola y aún no se envió: solo lo sabe esta pestaña. */
+  /** Lo que no cupo en la cola, o ya no está en ella, y no consta enviado: solo lo sabe esta pestaña. */
   readonly unsaved: SyncEntry[]
   /** Trae y mezcla lo del servidor. */
   pull(since?: number): Promise<'ok' | 'retry' | 'rate-limited' | 'stopped'>
@@ -217,6 +217,13 @@ export function createSync(deps: SyncDeps): Sync {
   let unsavedOf: string | undefined
   /** La importación a la que va lo que no cupo: solo mientras quede algo en `unsaved`. */
   let unnoted: string | undefined
+  /**
+   * Lo que esta pestaña apuntó en la cola y aún no consta enviado, y de qué personaje es. Otra
+   * pestaña que apunta a la vez puede pisar la cola sin haberlo visto, y nadie más lo sabría. Si ya
+   * lo envió ella, enviarlo otra vez no cambia nada.
+   */
+  let noted: SyncEntry[] = []
+  let notedOf: string | undefined
   let unhook: (() => void) | undefined
 
   const clearTimer = () => {
@@ -226,7 +233,10 @@ export function createSync(deps: SyncDeps): Sync {
   const schedule = (delay = FLUSH_DELAY_MS) => {
     if (stopped) return
     clearTimer()
-    timer = setTimeout(() => void flush(), delay)
+    timer = setTimeout(() => {
+      // Otra pestaña está enviando, quizá sin lo de esta.
+      void flush().then((result) => result === 'busy' && ownNotes().length > 0 && schedule())
+    }, delay)
   }
 
   /** Corre `run` con el turno de enviar: el candado, o el préstamo de reserva. */
@@ -274,12 +284,21 @@ export function createSync(deps: SyncDeps): Sync {
     hold(pick([...unsaved, ...entries]))
     unsavedOf = profile
   }
-  /** Lo que falta por enviar: la cola con lo que no cupo; de una misma clave, lo más reciente. */
+  /** `noted`, mientras el personaje siga siendo el suyo. */
+  const ownNotes = () => {
+    if (notedOf !== readState(storage).profile) noted = []
+    return noted
+  }
+  /**
+   * Lo que falta por enviar: la cola con lo que no cupo y lo que otra pestaña pisó; de una misma
+   * clave, lo más reciente.
+   */
   const pending = () => {
     keep([])
     const queued = readQueue(storage)
-    if (unsaved.length === 0) return queued
-    return newest([...queued, ...unsaved])
+    const missing = [...unsaved, ...withoutSent(ownNotes(), queued)]
+    if (missing.length === 0) return queued
+    return newest([...queued, ...missing])
   }
   /**
    * `enqueue`, con la importación a la que va lo que no cupo: lo uno sin lo otro lo enviaría fuera
@@ -309,10 +328,13 @@ export function createSync(deps: SyncDeps): Sync {
       return keep(entries, latest)
     }
     markCaptured(storage, [...unsaved, ...entries])
+    noted = latest([...ownNotes(), ...unsaved, ...entries])
+    notedOf = readState(storage).profile
     hold([])
   }
   const settle = (sent: SyncEntry[]) => {
     dequeue(storage, sent)
+    noted = withoutSent(noted, sent)
     hold(withoutSent(unsaved, sent))
   }
 
@@ -493,7 +515,8 @@ export function createSync(deps: SyncDeps): Sync {
     },
     get unsaved() {
       // Sin nombre fuera de aquí: solo se da mientras el personaje siga siendo el suyo.
-      return unsavedOf === readState(storage).profile ? unsaved : []
+      const kept = unsavedOf === readState(storage).profile ? unsaved : []
+      return [...kept, ...withoutSent(ownNotes(), readQueue(storage))]
     },
     start(left = []) {
       if (started || stopped) return

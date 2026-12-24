@@ -437,7 +437,9 @@ describe('la hora de cada cambio la pone la vista', () => {
 it('solo el almacén escribe el progreso: lo demás pasa por updateProgress o por una vista', () => {
   const writing = readdirSync('src', { recursive: true, encoding: 'utf8' })
     .map((file) => join('src', file))
-    .filter((file) => /\.tsx?$/.test(file) && /\bwriteProgress\b/.test(readFileSync(file, 'utf8')))
+    .filter(
+      (file) => /\.tsx?$/.test(file) && /\b(write|save)Progress\b/.test(readFileSync(file, 'utf8')),
+    )
   expect(writing.sort()).toEqual([
     'src/lib/checklists/progress/follow.ts',
     'src/lib/checklists/progress/store.ts',

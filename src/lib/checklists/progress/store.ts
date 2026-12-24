@@ -261,6 +261,49 @@ function tell(...write: Parameters<ProgressWriteListener>): void {
 export const tellUnsaved = (storage: ProgressStorage, before: string | null, shown: Progress) =>
   tell(before, progressKey.text(shown), storage, false)
 
+/**
+ * Lo que un texto guardado dice de quién lo escribió. No es parte del progreso: no va en copias de
+ * seguridad, en lo apartado ni a la cuenta. Con ello una pestaña sabe si otra guardó sin haber
+ * visto su marca (./clash.ts). Lo guardado antes de esto no lo lleva.
+ */
+export interface Trail {
+  /** De cada pestaña cuyo guardado está dentro, el número del último. */
+  w?: Record<string, number>
+  /** Cambia cuando el progreso pasa a ser otro (otro personaje, lo apartado al entrar). */
+  b?: string
+}
+/** Las pestañas que se apuntan: las últimas en escribir. */
+const TRAIL_TABS = 6
+
+export function trailOf(text: string | null): Trail {
+  try {
+    const raw: unknown = JSON.parse(text ?? 'null')
+    if (isObject(raw) && isObject(raw.w)) return raw as Trail
+  } catch {
+    // Roto: como si no hubiera nada.
+  }
+  return {}
+}
+
+const newId = () => `t${Math.random().toString(36).slice(2, 7)}`
+let tab: string | undefined
+let writes = 0
+/** El nombre de esta pestaña en `Trail.w`: uno por carga de página. */
+export const tabName = () => (tab ??= newId())
+
+/** El texto que se guarda encima de `before`: el progreso y quién lo ha escrito. */
+function trailed(progress: Progress, before: string | null, other: boolean): string {
+  const { w = {}, b } = trailOf(before)
+  const name = tabName()
+  const rest = Object.entries(w).filter(([id]) => id !== name)
+  const book = other ? newId() : b
+  return JSON.stringify({
+    ...progress,
+    ...(book && { b: book }),
+    w: { ...Object.fromEntries(rest.slice(1 - TRAIL_TABS)), [name]: ++writes },
+  } satisfies Progress & Trail)
+}
+
 let together = 0
 let due = false
 
@@ -291,28 +334,39 @@ export function commitProgress<T>(write: () => T): T {
  * Cambia el progreso guardado. Lo lee en ese momento, así que nadie devuelve al navegador una copia
  * vieja; si `change` devuelve lo mismo no escribe nada. `false` si el navegador no deja leer o
  * guardar: «no se pudo leer» no es «no hay nada», y escribir encima borraría lo guardado.
- * Las islas, que además lo enseñan, escriben por su vista (follow.ts).
+ * Las islas, que además lo enseñan, escriben por su vista (follow.ts). `other`: lo que se guarda no
+ * parte de lo que hay, es otro progreso (otro personaje, apartarlo al entrar).
  */
 export function updateProgress(
   storage: ProgressStorage,
   change: (current: Progress) => Progress,
+  { other = false }: { other?: boolean } = {},
 ): boolean {
   const text = readText(storage, PROGRESS_KEY)
   if (text === undefined) return false
   const current = progressKey.parse(text)
   const next = change(current)
-  return next === current || writeProgress(storage, next)
+  return next === current || saveProgress(storage, next, other) !== null
 }
 
 /**
  * Guarda el progreso y avisa; false si el navegador no deja guardarlo, o leer lo que ya hay. Solo
  * para el almacén: escribe quien parte de lo guardado, con `updateProgress` o con la vista de su isla.
  */
-export function writeProgress(storage: ProgressStorage, progress: Progress): boolean {
-  const after = progressKey.text(progress)
+export const writeProgress = (storage: ProgressStorage, progress: Progress): boolean =>
+  saveProgress(storage, progress) !== null
+
+/** `writeProgress`, con el texto que quedó guardado, o `null` si no se pudo. */
+export function saveProgress(
+  storage: ProgressStorage,
+  progress: Progress,
+  other = false,
+): string | null {
   const before = readText(storage, PROGRESS_KEY)
-  if (before === undefined || writeText(storage, PROGRESS_KEY, after) !== 'ok') return false
+  if (before === undefined) return null
+  const after = trailed(progress, before, other)
+  if (writeText(storage, PROGRESS_KEY, after) !== 'ok') return null
   tell(before, after, storage, true)
   announce()
-  return true
+  return after
 }

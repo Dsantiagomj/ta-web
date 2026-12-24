@@ -514,6 +514,67 @@ describe('un solo envío entre pestañas', () => {
     expect(api.calls.filter((c) => c.method === 'POST')).toHaveLength(1)
   })
 
+  describe('otra pestaña que apunta a la vez pisa la cola', () => {
+    const posts = (api: ReturnType<typeof server>) =>
+      api.calls.filter((c) => c.method === 'POST').map((c) => c.body?.entries)
+    /** Lo que deja otra pestaña que no vio lo que esta apuntó. */
+    const overwrite = () =>
+      localStorage.setItem(
+        QUEUE_KEY,
+        JSON.stringify({ v: 1, e: [{ kind: 'prereq', key: '7:de-otra', at: 101 }] }),
+      )
+
+    it('lo de las dos llega a la cuenta, y una sola vez', async () => {
+      const api = okServer()
+      const s = make(api.fetch)
+      await started(s)
+      tick('1', 100)
+      overwrite()
+      expect(s.unsaved).toMatchObject([{ key: '1' }])
+      await advance(FLUSH_DELAY_MS)
+      expect(posts(api)).toMatchObject([[{ key: '1' }, { key: '7:de-otra' }]])
+      expect(readQueue(localStorage)).toEqual([])
+      expect(s.unsaved).toEqual([])
+      await advance(FLUSH_DELAY_MS * 3)
+      expect(posts(api)).toHaveLength(1)
+    })
+
+    it('si la otra está enviando, lo intenta después', async () => {
+      const api = okServer()
+      let busy = true
+      const locks = {
+        request: (_name: string, _options: object, run: (lock: object | null) => unknown) =>
+          Promise.resolve(run(busy ? null : {})),
+      } as unknown as LockManager
+      await started(make(api.fetch, { locks }))
+      tick('1', 100)
+      overwrite()
+      await advance(FLUSH_DELAY_MS)
+      expect(posts(api)).toEqual([])
+      busy = false
+      await advance(FLUSH_DELAY_MS)
+      expect(posts(api)).toMatchObject([[{ key: '1' }, { key: '7:de-otra' }]])
+    })
+
+    it('si la otra cambió de personaje o cerró sesión, ya no se envía', async () => {
+      for (const state of [{ v: 1, profile: 'kiwi' }, null]) {
+        localStorage.clear()
+        localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'lin' }))
+        const api = okServer()
+        const s = make(api.fetch)
+        await started(s)
+        tick('1', 100)
+        localStorage.removeItem(QUEUE_KEY)
+        if (state) localStorage.setItem(STATE_KEY, JSON.stringify(state))
+        else localStorage.removeItem(STATE_KEY)
+        expect(s.unsaved).toEqual([])
+        await advance(FLUSH_DELAY_MS * 2)
+        expect(posts(api)).toEqual([])
+        s.stop()
+      }
+    })
+  })
+
   it('sin Web Locks, el préstamo en localStorage deja pasar a una pestaña sola y se suelta', async () => {
     const api = okServer()
     const s = make(api.fetch, { tabId: 'a' })
