@@ -16,6 +16,7 @@ vi.mock('@sentry/nextjs', () => ({ captureException: captured }))
 const moderation = vi.hoisted(() => ({
   queueFor: vi.fn(),
   boardQueueFor: vi.fn(),
+  tradeQueueFor: vi.fn(),
   pendingBySection: vi.fn(),
 }))
 
@@ -42,6 +43,7 @@ vi.mock('@/components/admin/comments/moderation', async (importOriginal) => ({
 vi.mock('@/components/admin/comments/actions', () => ({
   moderateCommentAction: vi.fn(),
   moderateBoardAction: vi.fn(),
+  moderateTradeAction: vi.fn(),
   blockMemberAction: vi.fn(),
 }))
 
@@ -98,10 +100,12 @@ beforeEach(() => {
   moderation.queueFor.mockReset()
   moderation.queueFor.mockResolvedValue([row()])
   moderation.boardQueueFor.mockReset()
+  moderation.tradeQueueFor.mockReset()
   moderation.pendingBySection.mockReset()
   captured.mockReset()
   vi.unstubAllEnvs()
   vi.stubEnv('BOARD_ENABLED', '')
+  vi.stubEnv('TRADES_ENABLED', '')
 })
 
 describe('CommentsView', () => {
@@ -275,6 +279,81 @@ describe('el tablero (C1)', () => {
     expect(html).not.toMatch(/tablero/i)
     expect(moderation.boardQueueFor).not.toHaveBeenCalled()
     expect(moderation.pendingBySection).not.toHaveBeenCalled()
+  })
+})
+
+describe('los intercambios de almas (C2)', () => {
+  const base = {
+    id: 't1',
+    tradeId: 'i1',
+    memberId: 'm3',
+    author: { name: 'Kiwi', head: null },
+    other: 'Lin',
+    server: 'Tal Kasha',
+    createdAt: '2026-12-12T11:00:00Z',
+    hidden: false,
+    gone: false,
+    reason: 'cheat',
+    authorBlocked: false,
+    around: [{ id: 'e1', name: 'Kiwi', body: 'Dame <b>la tuya</b>', after: false }],
+  }
+  const person = { ...base, kind: 'person', body: '' }
+  const message = { ...base, id: 't2', kind: 'message', body: 'Feo', reason: 'offensive' }
+  const on = (rows: unknown[]) => {
+    vi.stubEnv('MEMBERS_ENABLED', '1')
+    vi.stubEnv('TRADES_ENABLED', '1')
+    moderation.pendingBySection.mockResolvedValue({ comments: 0, board: null, trades: 2 })
+    moderation.tradeQueueFor.mockResolvedValue(rows)
+  }
+  const see = async (searchParams: Record<string, string> = {}, user?: unknown) =>
+    renderToStaticMarkup(await CommentsView(props({ searchParams, user }).view))
+
+  it('apagados, la vista no los nombra ni con su dirección', async () => {
+    vi.stubEnv('MEMBERS_ENABLED', '1')
+    const html = await see({ ver: 'intercambios' })
+    expect(html).not.toMatch(/intercambio/i)
+    expect(html).toContain('Kerrigal')
+    expect(moderation.tradeQueueFor).not.toHaveBeenCalled()
+  })
+
+  it('encendidos sin el tablero, su sitio va tras los comentarios y el tablero no se nombra', async () => {
+    on([])
+    const html = await see()
+    expect(html).toContain('href="/admin/comentarios?ver=intercambios"')
+    expect(html).toContain('2 pendientes')
+    expect(html).not.toMatch(/tablero/i)
+    expect(moderation.tradeQueueFor).not.toHaveBeenCalled()
+  })
+
+  it('su cola: la persona con lo último que se escribieron, y el mensaje entre los suyos', async () => {
+    on([person, message])
+    const html = await see({ ver: 'intercambios', tab: 'all' })
+    expect(moderation.tradeQueueFor).toHaveBeenCalledWith('db', expect.anything(), 'reported', {
+      limit: 51,
+      offset: 0,
+    })
+    expect(html).not.toContain('Todos')
+    expect(html).toContain('Persona reportada en un intercambio con Lin (Tal Kasha)')
+    expect(html).toContain('1 reporte · Engaña en los cambios')
+    expect(html).toContain('Dame &lt;b&gt;la tuya&lt;/b&gt;')
+    expect(html).toContain('Mensaje en un intercambio con Lin (Tal Kasha)')
+    // Solo el mensaje lleva uno señalado y se puede borrar.
+    expect(html.split('Este es el mensaje reportado')).toHaveLength(2)
+    expect(html.split('>Borrar<')).toHaveLength(2)
+    expect(moderation.queueFor).not.toHaveBeenCalled()
+  })
+
+  it('una persona reportada sin que se escribieran nada lo dice', async () => {
+    on([{ ...person, around: [] }])
+    expect(await see({ ver: 'intercambios' })).toContain('No se escribieron nada.')
+  })
+
+  it('un editor sin el permiso no sabe que existen', async () => {
+    on([person])
+    expect(await see({ ver: 'intercambios' }, { id: 2, role: 'editor' })).not.toMatch(
+      /intercambio/i,
+    )
+    expect(moderation.tradeQueueFor).not.toHaveBeenCalled()
   })
 })
 

@@ -14,6 +14,7 @@ import {
   blockAs,
   moderateAs,
   moderateBoardAs,
+  moderateTradeAs,
   unblockAs,
   type ModerationErrorCode,
 } from './moderation'
@@ -61,6 +62,21 @@ export async function moderateBoardAction(input: {
 }): Promise<ModerationResult> {
   return run(({ db, user }) =>
     moderateBoardAs(db, user, {
+      kind: input?.kind as never,
+      id: String(input?.id),
+      action: input?.action as never,
+    }),
+  )
+}
+
+/** Lo mismo con una persona o un mensaje reportados en un intercambio de almas (C2). */
+export async function moderateTradeAction(input: {
+  kind: string
+  id: string
+  action: string
+}): Promise<ModerationResult> {
+  return run(({ db, user }) =>
+    moderateTradeAs(db, user, {
       kind: input?.kind as never,
       id: String(input?.id),
       action: input?.action as never,

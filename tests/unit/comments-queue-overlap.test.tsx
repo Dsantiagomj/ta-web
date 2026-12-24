@@ -14,6 +14,7 @@ vi.mock('@/components/admin/comments/actions', () => ({
   moderateCommentAction: ({ commentId }: { commentId: string }) =>
     new Promise<Result>((resolve) => pending.set(commentId, resolve)),
   moderateBoardAction: boardAction,
+  moderateTradeAction: vi.fn(),
   blockMemberAction: vi.fn(),
   unblockMemberAction: vi.fn(),
 }))
