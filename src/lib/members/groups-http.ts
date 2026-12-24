@@ -5,9 +5,10 @@
 // y checklist (404) y las reglas de cada ruta. Los errores son `{ error: '<código>' }` y ninguna
 // respuesta se guarda en una caché. Las pruebas reciben la sesión, la base y la checklist.
 
-import { readTextLimited } from '@/lib/http/body'
+import { readJsonBody } from '@/lib/http/json'
+import { originIsOurs } from '@/lib/http/origin'
+import { reply } from '@/lib/http/reply'
 
-import { memberAuthOptions } from './auth'
 import { membersEnabled } from './flags'
 import { replyToFailure } from './gone'
 import {
@@ -34,29 +35,14 @@ export type GroupsDeps = ProgressDeps & {
   checklistOf?: (id: number) => Promise<ChecklistInfo | null>
 }
 
-type Env = Record<string, string | undefined>
 type Ctx = { db: Drizzle; memberId: string; premium: boolean; now: number }
 
-const NO_STORE = 'private, no-store'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 /** Un cuerpo de estas rutas son dos campos: 1 KiB sobra. */
 const MAX_BODY_BYTES = 1024
 
-function reply(status: number, body?: unknown, extra: Record<string, string> = {}): Response {
-  const headers = { 'Cache-Control': NO_STORE, ...extra }
-  return body === undefined
-    ? new Response(null, { status, headers })
-    : Response.json(body, { status, headers })
-}
-
 const notFound = () => reply(404, { error: 'not_found' })
 const badRequest = () => reply(400, { error: 'bad_request' })
-
-/** Un POST o DELETE vale solo si su Origin es el del sitio: sin Origin o con otro, no (CSRF). */
-function originIsOurs(request: Request, env: Env): boolean {
-  const origin = request.headers.get('origin')
-  return origin !== null && origin === new URL(memberAuthOptions(env).baseURL ?? request.url).origin
-}
 
 /** La checklist publicada de Payload con sus stepId, o `null` si no existe o no está publicada. */
 export async function readChecklistInfo(id: number): Promise<ChecklistInfo | null> {
@@ -119,25 +105,8 @@ async function guarded(
 }
 
 /** El cuerpo JSON de un objeto con solo estas claves, o la respuesta de error. */
-async function readJson(
-  request: Request,
-  keys: readonly string[],
-): Promise<Response | Record<string, unknown>> {
-  if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
-    return reply(415)
-  }
-  const text = await readTextLimited(request, MAX_BODY_BYTES)
-  if (text === null) return reply(413, { error: 'too_large' })
-  let body: unknown
-  try {
-    body = JSON.parse(text)
-  } catch {
-    return badRequest()
-  }
-  if (typeof body !== 'object' || body === null || Array.isArray(body)) return badRequest()
-  if (Object.keys(body).some((key) => !keys.includes(key))) return badRequest()
-  return body as Record<string, unknown>
-}
+const readJson = (request: Request, keys: readonly string[]) =>
+  readJsonBody(request, { maxBytes: MAX_BODY_BYTES, keys, error: 'bad_request' })
 
 /** El id de checklist de Payload: un entero positivo, escrito como número o como texto. */
 function parseChecklistId(value: unknown): number | null {
