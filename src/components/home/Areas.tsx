@@ -98,10 +98,10 @@ export function Areas({
             sectionKey="misiones"
             title={s.quests}
             text={s.questsText(
-              <span className="fig">
+              <span key="guides" className="fig">
                 <Amount value={counts.guides} />
               </span>,
-              <span className="fig">
+              <span key="achievements" className="fig">
                 <Amount value={counts.achievements} />
               </span>,
               counts,
