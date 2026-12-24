@@ -27,7 +27,7 @@ import {
   type JoinError,
 } from './groups'
 import { canWriteProfile, profileOf } from './profiles'
-import { RATE_LIMIT_WINDOW_MS, takeRateLimit } from './progress'
+import { SHARED_LIMIT, overLimit } from './rate-limit'
 import type { ProgressDeps } from './progress-http'
 import { getViewer, memberDb, type Drizzle } from './viewer'
 
@@ -92,13 +92,8 @@ async function guarded(
     const db = deps.db ?? (await memberDb())
     const viewer = await getViewer(request.headers, { auth: deps.auth, db, now: new Date(now) })
     if (!viewer.signedIn) return reply(401)
-    if (!(await takeRateLimit(db, viewer.memberId, now))) {
-      return reply(
-        429,
-        { error: 'rate_limited' },
-        { 'Retry-After': String(RATE_LIMIT_WINDOW_MS / 1000) },
-      )
-    }
+    const refused = await overLimit(db, viewer.memberId, SHARED_LIMIT, now)
+    if (refused) return refused
     return await run({ db, memberId: viewer.memberId, premium: viewer.premium, now })
   } catch (error) {
     return replyToFailure(error, reply, request, deps)

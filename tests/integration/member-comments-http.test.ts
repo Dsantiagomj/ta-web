@@ -17,7 +17,7 @@ import {
 import { commentRateKeys, EDIT_LIMIT, EDIT_WINDOW_MS } from '@/lib/comments/rules'
 import { blockMember, moderateComment } from '@/lib/comments/store'
 import { createMemberAuth } from '@/lib/members/auth'
-import { RATE_LIMIT_MAX, takeRateLimit } from '@/lib/members/progress'
+import { overLimit, SHARED_LIMIT } from '@/lib/members/rate-limit'
 
 import { startPayload } from './payload'
 
@@ -364,7 +364,9 @@ describe('PATCH y DELETE /api/comentarios/[id] (S20.4)', () => {
   it('editar y borrar tienen su propio límite: el progreso agotado no los frena', async () => {
     const me = await newMember()
     const id = await publish(me.headers, nextGuide++)
-    for (let i = 0; i <= RATE_LIMIT_MAX; i++) await takeRateLimit(payload.db.drizzle, me.id, clock)
+    for (let i = 0; i <= SHARED_LIMIT.max; i++) {
+      await overLimit(payload.db.drizzle, me.id, SHARED_LIMIT, clock)
+    }
 
     expect((await patch(me.headers, id, { body: 'Aún puedo' })).status).toBe(200)
     for (let i = 1; i < EDIT_LIMIT.max; i++) await patch(me.headers, id, { body: `Cambio ${i}` })

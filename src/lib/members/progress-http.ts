@@ -17,9 +17,7 @@ import {
   isProgressKind,
   parseEntries,
   readEntries,
-  takeRateLimit,
   writeEntries,
-  RATE_LIMIT_WINDOW_MS,
 } from './progress'
 import {
   createImport,
@@ -29,6 +27,7 @@ import {
   sweepExpiredImports,
   undoImport,
 } from './progress-imports'
+import { SHARED_LIMIT, overLimit } from './rate-limit'
 import { memberImportOffer } from './schema'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from './viewer'
 
@@ -53,13 +52,8 @@ async function memberOf(
 ): Promise<{ memberId: string; premium: boolean } | Response> {
   const viewer = await getViewer(request.headers, { auth: deps.auth, db, now: new Date(now) })
   if (!viewer.signedIn) return reply(401)
-  if (!(await takeRateLimit(db, viewer.memberId, now))) {
-    return reply(
-      429,
-      { error: 'rate_limited' },
-      { 'Retry-After': String(RATE_LIMIT_WINDOW_MS / 1000) },
-    )
-  }
+  const refused = await overLimit(db, viewer.memberId, SHARED_LIMIT, now)
+  if (refused) return refused
   return { memberId: viewer.memberId, premium: viewer.premium }
 }
 
