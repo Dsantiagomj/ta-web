@@ -8,7 +8,7 @@ import type { ErrorEvent } from '@sentry/nextjs'
  * una versión futura del SDK añada al evento.
  *
  * - Sin usuario, sin cookies, sin cabeceras y sin el entorno de la petición.
- * - Sin cuerpo en las rutas de cuentas, progreso y pagos.
+ * - Sin cuerpo en las rutas de cuentas, progreso y pagos, ni en las que llevan texto de la gente.
  * - Cada texto con forma de correo (también con la @ codificada) pasa a «[correo]», salvo
  *   en la pila: las rutas de archivo no llevan datos de miembros y las de pnpm
  *   (`@sentry+core@11.8.0`) llevan @.
@@ -21,13 +21,15 @@ const EMAIL =
   /[A-Za-z0-9._%+-]{1,64}(?:@|%40|%2540)[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){0,8}\.[A-Za-z]{2,24}/gi
 const EMAIL_MARK = '[correo]'
 
-// Rutas cuyo cuerpo puede llevar contraseñas, correos o progreso de un miembro. Se comparan
+// Rutas cuyo cuerpo puede llevar contraseñas, correos, progreso o algo escrito por un miembro
+// (mensajes, comentarios, notas, nombres). Una ruta nueva que los reciba va aquí. Se comparan
 // sobre la ruta normalizada (minúsculas, sin barras repetidas, decodificada).
 const PRIVATE_BODY_PATHS = [
   /^\/api\/auth(\/|$)/,
   /^\/api\/progress/,
   /^\/api\/billing(\/|$)/,
   /^\/api\/correo(\/|$)/,
+  /^\/api\/(comentarios|cuenta|equipo|grupos|guardadas|intercambios|notas|personajes|planificador|tablero)(\/|$)/,
 ]
 
 function pathOf(url: string): string {
