@@ -82,9 +82,6 @@
 .pr__soon {
   margin-block-start: 2rem;
   padding: 1.25rem 1.5rem;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
 }
 
 .pr__soon-head {
@@ -160,9 +157,6 @@
 /* Tabla Gratis / Premium */
 .pr__cmp {
   overflow: hidden;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
 }
 
 .pr__row {
@@ -236,9 +230,6 @@
 
 .pr__card {
   padding: 1.25rem;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
 }
 
 .pr__card h3 {

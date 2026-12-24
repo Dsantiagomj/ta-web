@@ -1,3 +1,4 @@
+import { Card } from '@/components/ui/Card'
 import { IMAGE_SIZES } from '@/components/ui/image-sizes'
 import { Picture } from '@/components/ui/Picture'
 import type { NextQuestCardData } from '@/lib/guides/page'
@@ -15,7 +16,7 @@ const s = gameStrings.next
 export function NextQuestCard({ card }: { card: NextQuestCardData }) {
   const { level, npc, coordinates } = card
   return (
-    <a className="nextq" href={card.href} data-art={card.art ? '' : undefined}>
+    <Card variant="link" className="nextq" href={card.href} data-art={card.art ? '' : undefined}>
       {card.art && (
         <span className="nextq__art">
           <Picture image={card.art} alt="" sizes={IMAGE_SIZES.card} />
@@ -47,6 +48,6 @@ export function NextQuestCard({ card }: { card: NextQuestCardData }) {
           </span>
         )}
       </span>
-    </a>
+    </Card>
   )
 }

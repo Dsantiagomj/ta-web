@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 
 import { pageSection } from '@/components/site/nav'
+import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Picture } from '@/components/ui/Picture'
 import type { ImageAsset } from '@/components/ui/types'
@@ -140,33 +141,34 @@ function Poster({ entry, priority }: { entry: ChecklistEntry; priority: boolean 
   )
   if (!entry.href) {
     return (
-      <div className="poster poster--off" aria-disabled="true" style={posterVars(entry)}>
+      <Card variant="poster" off className="poster poster--off" style={posterVars(entry)}>
         {inner(<span className="poster__badge">{s.preparing}</span>)}
-      </div>
+      </Card>
     )
   }
   return (
-    <a
-      className={entry.crown ? 'poster poster--crown' : 'poster'}
+    <Card
+      variant="poster"
       href={entry.href}
+      tilt
+      className={entry.crown ? 'poster poster--crown' : 'poster'}
       style={posterVars(entry)}
-      data-tilt=""
     >
       {inner(null)}
-    </a>
+    </Card>
   )
 }
 
 /** La tarjeta «???»: en gris, el huevo en silueta, sin enlace ni inclinación. */
 function Teaser({ teaser }: { teaser: ChecklistTeaser }) {
   return (
-    <div className="poster poster--soon">
+    <Card variant="poster" className="poster poster--soon">
       <span className="poster__frame">
         <Art scene={teaser.scene} egg={teaser.egg} priority={false} />
         {teaser.label && <span className="poster__badge">{teaser.label}</span>}
         <span className="poster__name">{teaser.text}</span>
       </span>
-    </div>
+    </Card>
   )
 }
 

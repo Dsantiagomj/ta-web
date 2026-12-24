@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Callout } from '@/components/ui/Callout'
-import { Card } from '@/components/ui/Card'
+import { Card, CardFoil } from '@/components/ui/Card'
 import { Checkbox } from '@/components/ui/Checkbox'
 import { Chip } from '@/components/ui/Chip'
 import { Disclosure } from '@/components/ui/Disclosure'
@@ -201,6 +201,56 @@ describe('Card', () => {
     const link = html(<Card href="/el-cazador-cazado">Hola</Card>)
     expect(link).toMatch(/^<a [^>]*href="\/el-cazador-cazado"/)
     expect(link.match(/<a /g)).toHaveLength(1)
+  })
+
+  it('cada variante lleva la caja común y la suya, con la clase propia al final', () => {
+    expect(html(<Card className="mb-card">x</Card>)).toBe('<div class="card mb-card">x</div>')
+    for (const variant of ['link', 'tile', 'poster', 'row'] as const) {
+      expect(html(<Card variant={variant}>x</Card>)).toBe(
+        `<div class="card card--${variant}">x</div>`,
+      )
+    }
+    expect(html(<Card variant="bare">x</Card>)).toBe('<div>x</div>')
+  })
+
+  it('apagada no es un enlace, aunque traiga dirección, y lo dice', () => {
+    expect(
+      html(
+        <Card variant="tile" off href="/jyfus" className="dcard">
+          x
+        </Card>,
+      ),
+    ).toBe('<div class="card card--tile card--off dcard" aria-disabled="true">x</div>')
+    // Sin caja, solo la clase de quien la usa: la del menú pinta su propio hueco.
+    expect(
+      html(
+        <Card variant="bare" as="span" off className="egg-soon">
+          x
+        </Card>,
+      ),
+    ).toBe('<span class="egg-soon" aria-disabled="true">x</span>')
+  })
+
+  it('sin enlace es el elemento pedido, con sus atributos', () => {
+    expect(
+      html(
+        <Card as="section" aria-labelledby="t">
+          x
+        </Card>,
+      ),
+    ).toBe('<section class="card" aria-labelledby="t">x</section>')
+  })
+
+  it('la que se inclina lo marca para la isla, y su brillo es de adorno', () => {
+    expect(
+      html(
+        <Card variant="tile" href="/dofawa" tilt>
+          <CardFoil />
+        </Card>,
+      ),
+    ).toBe(
+      '<a class="card card--tile" href="/dofawa" data-tilt=""><span class="card__foil" aria-hidden="true"></span></a>',
+    )
   })
 })
 

@@ -1,0 +1,135 @@
+/*
+ * La tarjeta del sitio (DESIGN.md, Components: Card; Card.tsx dice cuándo va cada variante).
+ * Aquí vive lo común: la caja, el borde, el foco, lo apagado, la inclinación y el brillo. Cada
+ * página pone en su hoja lo que solo ella tiene: medidas, arte y textos.
+ *
+ * La importa site.css, así que ya está en todas las páginas y las hojas de cada una, que cargan
+ * después, la afinan con una sola clase.
+ */
+.card {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+:is(.card--link, .card--tile, .card--poster, .card--row) {
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+/* Lo que aún no tiene página: el texto baja un tono y, en las que tienen borde de color, el
+   trazo es discontinuo. */
+.card--off {
+  color: var(--color-ink-2);
+}
+
+:is(.card--link, .card--tile).card--off {
+  border-style: dashed;
+}
+
+:is(.card--link, .card--tile, .card--poster):focus-visible {
+  outline-offset: 0.25rem;
+}
+
+/* ---------- link: una fila que lleva a otra página ---------- */
+
+.card--link {
+  border-color: var(--color-well-line);
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+/* ---------- tile: la de un índice, con el borde de su color ---------- */
+
+/* --card-edge es el borde y --card-glow el brillo: el color de cada Dofus o de cada zona. */
+.card--tile {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.25rem;
+  height: 100%;
+  border: 2px solid var(--card-edge, var(--color-well-line));
+  border-radius: 0.5rem;
+  text-align: center;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-exit) var(--ease-out),
+    scale var(--duration-press) var(--ease-out);
+}
+
+/* Con el ratón, la isla la inclina hacia él (data-tilt, tilt.ts) y al salir vuelve en 150ms.
+   Pulsada encoge con `scale`, que se suma a la inclinación del style en vez de reemplazarla,
+   como haría un `transform`. */
+.card--tile[data-tilt] {
+  transform-style: preserve-3d;
+}
+
+.card--tile:not(.card--off):active {
+  scale: 0.98;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card--tile[data-tilt]:hover {
+    background: var(--color-raised);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card--tile:not(.card--off):active {
+    scale: none;
+  }
+}
+
+/* ---------- poster: el marco lo pinta el cartel ---------- */
+
+.card--poster {
+  position: relative;
+  display: block;
+  border: 0;
+  background: none;
+}
+
+/* ---------- row: un huevo y su nombre ---------- */
+
+.card--row {
+  display: flex;
+  align-items: center;
+}
+
+/* ---------- el brillo que sigue al ratón ---------- */
+
+/* Una mancha del color de la tarjeta bajo el puntero (--fx, --fy, de tilt.ts). Invisible hasta
+   que se inclina, así que una tarjeta quieta se ve igual que sin él. */
+.card__foil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  opacity: 0;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle at var(--fx, 50%) var(--fy, 50%),
+    color-mix(in srgb, var(--card-glow, var(--color-accent)) 30%, transparent),
+    transparent 60%
+  );
+  pointer-events: none;
+  transition: opacity var(--duration-slow) var(--ease-standard);
+}
+
+/* Sobre una tarjeta clara, el brillo multiplica su tono, más suave. */
+[data-mode='light'] .card__foil {
+  mix-blend-mode: multiply;
+  background: radial-gradient(
+    circle at var(--fx, 50%) var(--fy, 50%),
+    color-mix(in srgb, var(--card-glow, var(--color-accent)) 22%, transparent),
+    transparent 60%
+  );
+}
+
+.card--tile.is-tilted > .card__foil {
+  opacity: 1;
+}

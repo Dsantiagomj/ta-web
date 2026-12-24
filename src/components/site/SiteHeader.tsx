@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { Lockup } from '@/components/brand/Lockup'
 import { ThemePicker } from '@/components/theme-picker/ThemePicker'
 import { Amount } from '@/components/ui/Amount'
+import { Card } from '@/components/ui/Card'
 import { ChevronIcon } from '@/components/ui/ChevronIcon'
 import { iconSize } from '@/components/ui/icon-size'
 import type { MembersMode } from '@/lib/members/flags'
@@ -91,18 +92,17 @@ function EggGrid({ dofus: list }: { dofus: DofusNavItem[] }) {
         )
         return (
           <li key={dofus.name}>
-            {!dofus.href ? (
-              <span className="egg-soon" aria-disabled="true">
-                {egg}
-                <span>{dofus.name}</span>
-                <span className="sr-only">{s.preparing}</span>
-              </span>
-            ) : (
-              <a href={dofus.href}>
-                {egg}
-                <span>{dofus.name}</span>
-              </a>
-            )}
+            <Card
+              variant="bare"
+              as="span"
+              href={dofus.href}
+              off={!dofus.href}
+              className={dofus.href ? undefined : 'egg-soon'}
+            >
+              {egg}
+              <span>{dofus.name}</span>
+              {!dofus.href && <span className="sr-only">{s.preparing}</span>}
+            </Card>
           </li>
         )
       })}
@@ -125,9 +125,15 @@ export function ChecklistCards({
   const px = compact ? 30 : 60
   return (
     <ul className={compact ? 'chk-mini' : 'chk'} role="list">
-      {checklists.map((c) => {
-        const inner = (
-          <>
+      {checklists.map((c) => (
+        <li key={c.slug}>
+          <Card
+            variant="row"
+            as="span"
+            href={c.href}
+            off={!c.href}
+            className={c.href ? 'chk__c' : 'chk__c chk__off'}
+          >
             {c.image ? (
               <StaticImg src={c.image.src} width={px} height={px} alt="" loading="lazy" />
             ) : (
@@ -139,20 +145,9 @@ export function ChecklistCards({
               {!c.href && <span className="sr-only">{s.preparing}</span>}
               {c.description && <span className="chk__d">{c.description}</span>}
             </span>
-          </>
-        )
-        return (
-          <li key={c.slug}>
-            {c.href ? (
-              <a href={c.href}>{inner}</a>
-            ) : (
-              <span className="chk__off" aria-disabled="true">
-                {inner}
-              </span>
-            )}
-          </li>
-        )
-      })}
+          </Card>
+        </li>
+      ))}
     </ul>
   )
 }
@@ -380,7 +375,7 @@ function SheetSection({
   const blurb = sectionBlurb(sec, counts)
   if (!hasPanel(sec)) {
     return (
-      <li className="stile" style={accent(sec)}>
+      <Card as="li" className="stile" style={accent(sec)}>
         <a className="stile__b" href={sec.href}>
           <Well image={sec.icon} size={36} className="site-well--lg" />
           <span className="stile__x">
@@ -388,11 +383,11 @@ function SheetSection({
             {blurb && <span className="stile__d">{blurb}</span>}
           </span>
         </a>
-      </li>
+      </Card>
     )
   }
   return (
-    <li className="stile" style={accent(sec)}>
+    <Card as="li" className="stile" style={accent(sec)}>
       <button type="button" className="stile__b" aria-expanded={open} aria-controls={id}>
         <Well image={sec.icon} size={36} className="site-well--lg" />
         <span className="stile__x">
@@ -417,7 +412,7 @@ function SheetSection({
           <MisionesBody />
         )}
       </div>
-    </li>
+    </Card>
   )
 }
 

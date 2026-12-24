@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 
+import { Card } from '@/components/ui/Card'
 import { call } from '@/components/game/comments/call'
 import { LineIcon } from '@/components/members/row-icons'
 import { StaticImg } from '@/components/site/StaticImg'
@@ -43,7 +44,7 @@ export function BlockedCard({ people }: { people: BlockedPerson[] }) {
   }
 
   return (
-    <section className="mb-card mb-acc-card" aria-labelledby="priv-bloqueos">
+    <Card as="section" className="mb-card mb-acc-card" aria-labelledby="priv-bloqueos">
       <h2 className="mb-h2" id="priv-bloqueos" ref={title} tabIndex={-1}>
         {s.title}
       </h2>
@@ -84,6 +85,6 @@ export function BlockedCard({ people }: { people: BlockedPerson[] }) {
       >
         {said?.text}
       </p>
-    </section>
+    </Card>
   )
 }

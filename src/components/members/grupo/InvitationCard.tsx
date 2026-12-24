@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { Card } from '@/components/ui/Card'
 import { Picture } from '@/components/ui/Picture'
 import type { ImageAsset } from '@/components/ui/types'
 import { StaticImg } from '@/components/site/StaticImg'
@@ -158,7 +159,7 @@ export function InvitationCard({
 
   return (
     <div className="gp-wrap">
-      <section className="gp-card" aria-labelledby="gp-title">
+      <Card as="section" className="gp-card" aria-labelledby="gp-title">
         <p className="gp-kicker">{s.eyebrow}</p>
         <a className="gp-ck" href={href}>
           <span className="gp-egg">
@@ -170,7 +171,7 @@ export function InvitationCard({
           </span>
         </a>
         {body}
-      </section>
+      </Card>
     </div>
   )
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 
+import { Card } from '@/components/ui/Card'
 import { hasCharacter } from '@/lib/members/client/character'
 
 import { LockIcon, PencilIcon } from '../row-icons'
@@ -68,7 +69,7 @@ export function PersonajeCard({
   }
 
   return (
-    <section className="mb-card mb-char" aria-label={character?.name ?? s.createTitle}>
+    <Card as="section" className="mb-card mb-char" aria-label={character?.name ?? s.createTitle}>
       {isCreated && character ? (
         <div className="mb-char__view">
           <CharacterHead breedId={character.breedId} gender={character.gender} />
@@ -133,6 +134,6 @@ export function PersonajeCard({
           onCancel={isCreated ? close : undefined}
         />
       </div>
-    </section>
+    </Card>
   )
 }

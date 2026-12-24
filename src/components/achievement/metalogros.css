@@ -594,28 +594,16 @@ html:not([data-premium]) .mt-who {
   }
 }
 
+/* La ficha de una zona (Card, tile): el borde y el brillo, de su tono (--v). */
 .vd-tile {
-  position: relative;
-  display: grid;
+  --card-edge: var(--v, var(--color-well-line));
+  --card-glow: var(--v, var(--color-accent));
   grid-template-rows: 7.5rem auto auto auto;
-  justify-items: center;
-  align-content: start;
-  gap: 0.25rem;
   width: 100%;
-  height: 100%;
   margin: 0;
   padding: 0.875rem 0.625rem 0.875rem;
-  border: 2px solid var(--v, var(--color-well-line));
-  border-radius: 0.5rem;
-  background: var(--color-surface);
-  color: var(--color-ink);
   font: inherit;
-  text-align: center;
-  text-decoration: none;
   cursor: pointer;
-  transition:
-    border-color var(--duration-fast) var(--ease-standard),
-    background-color var(--duration-fast) var(--ease-standard);
 }
 .vd-tile .zart {
   width: 100%;
@@ -637,12 +625,11 @@ html:not([data-premium]) .mt-who {
 .vd-tile .ztag {
   margin-top: 2px;
 }
-
+.vd-tile:focus-visible {
+  outline-offset: 2px;
+}
 @media (hover: hover) and (pointer: fine) {
-  .vd-tile:hover {
-    background: var(--color-raised);
-  }
-  .vd-tile:hover .vd-tile__n {
+  .vd-tile[data-tilt]:hover .vd-tile__n {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
@@ -799,9 +786,9 @@ html:active-view-transition-type(metalogros)::view-transition-old(vd-panel) {
 
 /* ---------- En preparación: se ve, en el orden de lectura, sin interacción ---------- */
 .vd-tile--off {
+  --card-edge: var(--color-line);
   cursor: default;
   background: transparent;
-  border: 2px dashed var(--color-line);
 }
 .vd-tile--off .zart img,
 .vd-tile--off .zart .well {
@@ -811,19 +798,8 @@ html:active-view-transition-type(metalogros)::view-transition-old(vd-panel) {
 .vd-tile--off .zart::before {
   opacity: 0.5;
 }
-.vd-tile--off .vd-tile__n {
-  color: var(--color-ink-2);
-}
 .vd-tile--off .vd-tile__c {
   color: var(--color-ink-2);
-}
-@media (hover: hover) and (pointer: fine) {
-  .vd-tile.vd-tile--off:hover {
-    background: transparent;
-  }
-  .vd-tile--off:hover .vd-tile__n {
-    text-decoration: none;
-  }
 }
 
 /* ---------- piezas de la guía y del logro, repetidas aquí ---------- */
@@ -907,22 +883,9 @@ html:active-view-transition-type(metalogros)::view-transition-old(vd-panel) {
 
 /* ---------- la inclinación de las fichas (como las tarjetas de /guias-dofus) ---------- */
 
-/* Una ficha con data-tilt (las que abren su zona, nunca las En preparación) se inclina hacia
-   el ratón (src/components/ui/tilt.ts, desde MetalogrosIsland) y vuelve en 150ms; pulsada
-   encoge con `scale`, que se suma a la inclinación del style. Inclinada, el representante se
-   adelanta y un brillo de su tono sigue al puntero (--fx, --fy). No sube al pasar el ratón:
-   la inclinación ya responde. */
-.vd-tile[data-tilt] {
-  transform-style: preserve-3d;
-  transition:
-    border-color var(--duration-fast) var(--ease-standard),
-    background-color var(--duration-fast) var(--ease-standard),
-    transform var(--duration-exit) var(--ease-out),
-    scale var(--duration-press) var(--ease-out);
-}
-.vd-tile[data-tilt]:active {
-  scale: 0.98;
-}
+/* Una ficha con data-tilt (las que abren su zona, nunca las En preparación) se inclina hacia el
+   ratón (card.css; src/components/ui/tilt.ts, desde MetalogrosIsland). Inclinada, el
+   representante se adelanta. No sube al pasar el ratón: la inclinación ya responde. */
 .vd-tile[data-tilt] .zart img {
   transition: transform var(--duration-exit) var(--ease-out);
 }
@@ -931,35 +894,5 @@ html:active-view-transition-type(metalogros)::view-transition-old(vd-panel) {
   transition-duration: var(--duration-slow);
 }
 .vd-tile__foil {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: inherit;
-  opacity: 0;
-  mix-blend-mode: screen;
-  background: radial-gradient(
-    circle at var(--fx, 50%) var(--fy, 50%),
-    color-mix(in srgb, var(--v, var(--color-accent)) 30%, transparent),
-    transparent 60%
-  );
-  pointer-events: none;
-  transition: opacity var(--duration-base) var(--ease-standard);
-}
-/* Sobre una ficha clara, el brillo multiplica su tono, más suave. */
-[data-mode='light'] .vd-tile__foil {
-  mix-blend-mode: multiply;
-  background: radial-gradient(
-    circle at var(--fx, 50%) var(--fy, 50%),
-    color-mix(in srgb, var(--v, var(--color-accent)) 22%, transparent),
-    transparent 60%
-  );
-}
-.vd-tile[data-tilt].is-tilted .vd-tile__foil {
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vd-tile[data-tilt]:active {
-    scale: none;
-  }
+  transition-duration: var(--duration-base);
 }

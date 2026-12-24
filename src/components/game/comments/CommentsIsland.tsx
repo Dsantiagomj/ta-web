@@ -536,7 +536,7 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
   return (
     <div className="cmts-island" aria-busy={state === 'loading' || checking}>
       {unsure && (
-        <div className="cmt-gate" role="alert">
+        <div className="card cmt-gate" role="alert">
           <p>{s.errors.account}</p>
           <button
             type="button"
@@ -550,7 +550,7 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
         </div>
       )}
       {viewer && !viewer.signedIn && (
-        <div className="cmt-gate">
+        <div className="card cmt-gate">
           <p>
             <strong>{s.gate.lead}</strong>
             {s.gate.rest}
@@ -562,12 +562,12 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
       )}
       {viewer?.signedIn && viewer.canWrite && <Composer author={viewer.author} onPost={post} />}
       {viewer?.signedIn && !viewer.canWrite && (
-        <p className="cmt-gate cmt-gate--note">{s.blocked}</p>
+        <p className="card cmt-gate cmt-gate--note">{s.blocked}</p>
       )}
 
       {state === 'loading' && <p className="cmt-note">{s.loading}</p>}
       {state === 'error' && (
-        <div className="cmt-gate" role="alert">
+        <div className="card cmt-gate" role="alert">
           <p>{s.errors.load}</p>
           <button type="button" className="cmt-btn" data-tone="primary" onClick={retryAll}>
             {s.retry}

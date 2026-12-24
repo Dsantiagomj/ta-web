@@ -437,7 +437,7 @@ export function startPlanner(
       )
     return h(
       'li',
-      { class: 'plan-stop plan-stop--dun' },
+      { class: 'card plan-stop plan-stop--dun' },
       h(
         'div',
         { class: 'plan-stop__h' },
@@ -460,7 +460,7 @@ export function startPlanner(
   ): HTMLElement =>
     h(
       'li',
-      { class: 'plan-stop' },
+      { class: 'card plan-stop' },
       h(
         'div',
         { class: 'plan-stop__h' },
@@ -611,7 +611,7 @@ export function startPlanner(
   const beforeStop = (entries: BeforeDungeon[]): HTMLElement =>
     h(
       'li',
-      { class: 'plan-stop plan-stop--pre' },
+      { class: 'card plan-stop plan-stop--pre' },
       h(
         'div',
         { class: 'plan-stop__h' },
@@ -893,7 +893,7 @@ export function startPlanner(
           if (here.length === 0) return []
           return h(
             'li',
-            { class: 'plan-stop shop-stop' },
+            { class: 'card plan-stop shop-stop' },
             h(
               'div',
               { class: 'plan-stop__h' },

@@ -2,8 +2,10 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import type { CSSProperties } from 'react'
 
 import { pageSection } from '@/components/site/nav'
+import { Card, CardFoil } from '@/components/ui/Card'
 import { MetaParts } from '@/components/ui/MetaParts'
 import { Picture } from '@/components/ui/Picture'
+import { cx } from '@/components/ui/cx'
 import type { DofusCard, DofusIndexView } from '@/lib/dofus-guides/index-view'
 import { dofusPageStrings } from '@/lib/dofus-guides/strings'
 import type { RichTextState } from '@/lib/guides/page'
@@ -36,7 +38,7 @@ export function CardInner({ card, priority }: { card: DofusCard; priority: boole
         </span>
       )}
       {card.disabled && <span className="ztag">{dofusPageStrings.preparing}</span>}
-      {card.href && <span className="dcard__foil" aria-hidden="true" />}
+      {card.href && <CardFoil className="dcard__foil" />}
     </>
   )
 }
@@ -53,7 +55,7 @@ export function DofusCards({ cards }: { cards: DofusCard[] }) {
           data-tag={card.tag ?? ''}
           data-q={card.questRows}
         >
-          <Card card={card} priority={index < ABOVE_THE_FOLD} />
+          <DofusCardLink card={card} priority={index < ABOVE_THE_FOLD} />
         </li>
       ))}
     </ul>
@@ -75,16 +77,18 @@ export function cardStyle(card: DofusCard) {
   ) as CSSProperties | undefined
 }
 
-function Card({ card, priority }: { card: DofusCard; priority: boolean }) {
-  const style = cardStyle(card)
-  return card.href ? (
-    <a className="dcard" href={card.href} style={style} data-tilt="">
+function DofusCardLink({ card, priority }: { card: DofusCard; priority: boolean }) {
+  return (
+    <Card
+      variant="tile"
+      href={card.href}
+      off={!card.href}
+      tilt={Boolean(card.href)}
+      className={cx('dcard', !card.href && 'dcard--off')}
+      style={cardStyle(card)}
+    >
       <CardInner card={card} priority={priority} />
-    </a>
-  ) : (
-    <div className="dcard dcard--off" aria-disabled="true" style={style}>
-      <CardInner card={card} priority={priority} />
-    </div>
+    </Card>
   )
 }
 

@@ -12,6 +12,8 @@ import {
   RewardRows,
   type QuestFactsData,
 } from '@/components/game/QuestFacts'
+import { Card } from '@/components/ui/Card'
+import { cx } from '@/components/ui/cx'
 import { Disclosure } from '@/components/ui/Disclosure'
 import { Picture } from '@/components/ui/Picture'
 import type { ImageAsset } from '@/components/ui/types'
@@ -550,8 +552,13 @@ export function AchievementCountsFor({ countsFor }: { countsFor: CountsFor[] }) 
 }
 
 function NavCard({ item, kicker, dir }: { item: GroupItem; kicker: string; dir: 'prev' | 'next' }) {
-  const inner = (
-    <>
+  return (
+    <Card
+      variant="link"
+      href={item.href}
+      off={!item.href}
+      className={cx('nextq lnav__card', `lnav__card--${dir}`, !item.href && 'lnav__card--off')}
+    >
       <AchievementIcon icon={item.icon} className="lnav__icon" />
       <span className="nextq__txt">
         <span className="nextq__k">{kicker}</span>
@@ -559,17 +566,7 @@ function NavCard({ item, kicker, dir }: { item: GroupItem; kicker: string; dir: 
         <NavCount item={item} />
         {item.disabled && <PreparingTag />}
       </span>
-    </>
-  )
-  const className = `nextq lnav__card lnav__card--${dir}`
-  return item.href ? (
-    <a className={className} href={item.href}>
-      {inner}
-    </a>
-  ) : (
-    <div className={`${className} lnav__card--off`} aria-disabled="true">
-      {inner}
-    </div>
+    </Card>
   )
 }
 

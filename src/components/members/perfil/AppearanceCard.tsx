@@ -2,6 +2,7 @@
 
 import { useId } from 'react'
 
+import { Card } from '@/components/ui/Card'
 import { Emblem } from '@/components/brand/Emblem'
 import { PremiumLock } from '@/components/members/premium/PremiumLock'
 import { LockIcon } from '@/components/members/row-icons'
@@ -50,7 +51,7 @@ export function AppearanceCard({ initialMode, initialTheme, premium }: Appearanc
   )
 
   return (
-    <section className="mb-card mb-acc-card" aria-labelledby={`${id}-h`}>
+    <Card as="section" className="mb-card mb-acc-card" aria-labelledby={`${id}-h`}>
       <h2 className="mb-h2" id={`${id}-h`}>
         {s.heading}
       </h2>
@@ -130,6 +131,6 @@ export function AppearanceCard({ initialMode, initialTheme, premium }: Appearanc
           {s.themeHint}
         </p>
       </fieldset>
-    </section>
+    </Card>
   )
 }
