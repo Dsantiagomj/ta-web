@@ -37,10 +37,10 @@ import type { ChecklistIslandData } from '@/lib/checklists/page'
 import { fold } from '@/lib/text/fold'
 
 import {
-  closeOnOutsideClick,
   createBackup,
   paintProgressState,
   progressDialog,
+  wireProgressDialogs,
   progressStorage,
   safeStorage,
 } from './progress-shared'
@@ -547,9 +547,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
       backup.state()
       return progressDialog('backup')?.showModal()
     }
-    if (target.closest('[data-ck-dialog-close]')) return target.closest('dialog')?.close()
     if (target.closest('[data-ck-download]')) return backup.download()
-    closeOnOutsideClick(target, event)
   }
 
   // Como el buscador del Diario: espera a que se deje de escribir.
@@ -636,6 +634,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
   }
   enable(document)
   const resetDialog = progressDialog('reset')
+  const unwireDialogs = wireProgressDialogs()
   document.addEventListener('click', onClick)
   document.addEventListener('change', onChange)
   document.addEventListener('input', onInput)
@@ -694,6 +693,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
       document.removeEventListener('keydown', onKeyDown)
       offCharacter()
       resetDialog?.removeEventListener('close', onResetClose)
+      unwireDialogs()
     },
   }
 }

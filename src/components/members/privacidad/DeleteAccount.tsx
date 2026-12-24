@@ -7,7 +7,7 @@ import { forgetAccountTraces } from '@/lib/progress-sync/account-traces'
 import { apiFetch } from '@/lib/site/api-fetch'
 
 import { CodeField, useAccountCode } from './AccountCode'
-import { Dialog } from './Dialog'
+import { Dialog } from '@/components/ui/Dialog'
 import { privacidadStrings, type RemoveErrorCode } from './strings'
 
 const s = privacidadStrings.remove
@@ -89,7 +89,7 @@ export function DeleteAccount({ email, board = false }: { email: string; board?:
       </div>
 
       <Dialog open={open} onClose={close} titleId={`${id}-t`} busy={pending}>
-        <form className="mb-dialog__in mb-form" onSubmit={submit} noValidate>
+        <form className="dlg__in mb-dialog__in mb-form" onSubmit={submit} noValidate>
           <h2 className="mb-dialog__title" id={`${id}-t`}>
             {s.dialogTitle}
           </h2>

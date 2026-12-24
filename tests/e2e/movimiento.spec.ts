@@ -244,9 +244,9 @@ test.describe('cabecera', () => {
     await expect(dialog).toBeHidden()
 
     const seen = await transitions(dialog)
-    expect(seen).toContain('sdlg:opacity')
-    expect(seen).toContain('sdlg:overlay')
-    expect(seen.some((t) => t.endsWith(':opacity') && !t.startsWith('sdlg:'))).toBe(true)
+    expect(seen).toContain('dlg:opacity')
+    expect(seen).toContain('dlg:overlay')
+    expect(seen.some((t) => t.endsWith(':opacity') && !t.startsWith('dlg:'))).toBe(true)
   })
 
   test('mientras la búsqueda sale, no recibe clics', async ({ page }) => {

@@ -1,6 +1,7 @@
 // Lo que comparten el progreso de una checklist de pasos (progress-ui.ts) y el de una de almas
 // (souls-ui.ts): localStorage en try/catch, el aviso de abajo, la copia de seguridad y los
 // diálogos. Se carga con ellos, con import(), nunca con la isla.
+import { wireDialog } from '@/components/ui/wire-dialog'
 import { BACKUP_AT_KEY } from '@/lib/browser-storage/keys'
 import { pageStorage, safeStorage, writeText } from '@/lib/browser-storage/storage'
 import { backupFile, parseBackup, type Progress } from '@/lib/checklists/progress/store'
@@ -77,10 +78,8 @@ export function createBackup(options: {
   return { state, download, restore }
 }
 
-/** Un clic fuera del rectángulo de un diálogo del progreso lo cierra. */
-export function closeOnOutsideClick(target: Element, event: MouseEvent) {
-  if (!(target instanceof HTMLDialogElement) || !target.matches('.ck-dlg')) return
-  const box = target.getBoundingClientRect()
-  const { clientX: x, clientY: y } = event
-  if (x < box.left || x > box.right || y < box.top || y > box.bottom) target.close()
+/** Los diálogos del progreso, cada uno con su clic fuera y su ×. Devuelve cómo soltarlos. */
+export function wireProgressDialogs(): () => void {
+  const off = [...document.querySelectorAll<HTMLDialogElement>('[data-ck-dialog]')].map(wireDialog)
+  return () => off.forEach((stop) => stop())
 }

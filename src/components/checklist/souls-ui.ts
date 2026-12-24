@@ -44,10 +44,10 @@ import { soulMatches, soulQuery } from '@/lib/checklists/souls-search'
 import { soulsStrings as o } from '@/lib/checklists/strings'
 
 import {
-  closeOnOutsideClick,
   createBackup,
   paintProgressState,
   progressDialog,
+  wireProgressDialogs,
   progressStorage,
   safeStorage,
 } from './progress-shared'
@@ -630,9 +630,7 @@ export function startSouls(data: SoulsIslandData): () => void {
       backup.state()
       return progressDialog('backup')?.showModal()
     }
-    if (target.closest('[data-ck-dialog-close]')) return target.closest('dialog')?.close()
     if (target.closest('[data-ck-download]')) return backup.download()
-    closeOnOutsideClick(target, event)
   }
 
   function onChange(event: Event) {
@@ -691,6 +689,7 @@ export function startSouls(data: SoulsIslandData): () => void {
     control.disabled = false
   }
   const resetDialog = progressDialog('reset')
+  const unwireDialogs = wireProgressDialogs()
   document.addEventListener('click', onClick)
   document.addEventListener('change', onChange)
   document.addEventListener('input', onInput)
@@ -748,5 +747,6 @@ export function startSouls(data: SoulsIslandData): () => void {
     document.removeEventListener('animationend', onAnimationDone)
     document.removeEventListener('animationcancel', onAnimationDone)
     resetDialog?.removeEventListener('close', onResetClose)
+    unwireDialogs()
   }
 }

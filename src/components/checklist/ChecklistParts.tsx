@@ -1332,9 +1332,9 @@ export function ProgressDialogs({
 } = {}) {
   return (
     <>
-      <dialog className="ck-dlg" aria-labelledby="ck-backup-t" data-ck-dialog="backup">
-        <div className="ck-dlg__in">
-          <button type="button" className="ck-x" data-ck-dialog-close aria-label={p.close}>
+      <dialog className="dlg ck-dlg" aria-labelledby="ck-backup-t" data-ck-dialog="backup">
+        <div className="dlg__in ck-dlg__in">
+          <button type="button" className="ck-x" data-dlg-close aria-label={p.close}>
             <CloseIcon />
           </button>
           <h2 className="ck-dlg__t" id="ck-backup-t">
@@ -1358,8 +1358,8 @@ export function ProgressDialogs({
           </div>
         </div>
       </dialog>
-      <dialog className="ck-dlg" aria-labelledby="ck-reset-t" data-ck-dialog="reset">
-        <form method="dialog" className="ck-dlg__in">
+      <dialog className="dlg ck-dlg" aria-labelledby="ck-reset-t" data-ck-dialog="reset">
+        <form method="dialog" className="dlg__in ck-dlg__in">
           <h2 className="ck-dlg__t" id="ck-reset-t">
             {p.reset}
           </h2>

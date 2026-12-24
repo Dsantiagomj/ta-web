@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
-import { Dialog } from '@/components/members/privacidad/Dialog'
+import { Dialog } from '@/components/ui/Dialog'
 import { PROGRESS_EVENT } from '@/lib/browser-storage/keys'
 import { localStore } from '@/lib/browser-storage/storage'
 import { toEntries } from '@/lib/progress-sync/entries'
@@ -217,7 +217,7 @@ export function ImportsSection({ profiles }: { profiles: Profile[] }) {
         titleId="pj-undo-t"
         busy={busy}
       >
-        <div className="mb-dialog__in">
+        <div className="dlg__in mb-dialog__in">
           <h2 className="mb-dialog__title" id="pj-undo-t">
             {s.undoTitle}
           </h2>
@@ -250,7 +250,7 @@ export function ImportsSection({ profiles }: { profiles: Profile[] }) {
         titleId="pj-stash-t"
         busy={busy}
       >
-        <div className="mb-dialog__in">
+        <div className="dlg__in mb-dialog__in">
           <h2 className="mb-dialog__title" id="pj-stash-t">
             {s.stashDialogTitle}
           </h2>
