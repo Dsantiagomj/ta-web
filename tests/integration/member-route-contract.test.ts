@@ -491,9 +491,11 @@ let payload: Payload
 const created: string[] = []
 const members = {} as Record<'free' | 'premium', string>
 
+type SessionAsk = { headers: Headers; query?: { disableCookieCache?: boolean } }
+
 const auth = {
   api: {
-    getSession: async ({ headers }: { headers: Headers }) => {
+    getSession: async ({ headers }: SessionAsk) => {
       const id = headers.get('x-miembro')
       return id
         ? { user: { id, name: 'Aventurera', email: `contrato-${id}@torrentearcano.test` } }
@@ -650,6 +652,15 @@ describe.each(ROUTES)('$name', (target) => {
       expect(await shown(await call(target, left)), defect).toEqual(refusal(target, status, error))
     }
     expect(captureException).not.toHaveBeenCalled()
+  })
+
+  it('solo la cuenta mira la sesión sin la caché de la cookie, y el hilo público no la mira', async () => {
+    const getSession = vi.fn(async (_ask: SessionAsk) => null)
+    await call(target, new Set(['session']), { auth: { api: { getSession } } })
+    const fresh = target.name.startsWith('POST /api/cuenta/') && !target.name.endsWith('avatar')
+    const asked = getSession.mock.calls.map(([ask]) => ask.query)
+    if (target.name === 'GET /api/comentarios') expect(asked).toEqual([])
+    else expect(asked).toEqual([fresh ? { disableCookieCache: true } : undefined])
   })
 
   it('sin nada mal, sigue adelante', async () => {
