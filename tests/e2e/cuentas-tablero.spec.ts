@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
 import { publish, removePublished } from './fixtures/cuentas-tablero'
+import { scriptKb } from './fixtures/peso'
 import { seedChecklists } from './seed/checklists'
 import { seedGuide } from './seed/guides'
 
@@ -20,15 +21,6 @@ const button = (page: Page) => page.locator('.tb-open:visible')
 const panel = (page: Page) => page.getByRole('dialog', { name: 'Buscar gente' })
 
 test.afterEach(({ playwright }) => removePublished(playwright))
-
-/** El JavaScript que la página bajó hasta ahora, en KB de 1000 bytes, como lo cuenta Lighthouse. */
-const scriptKb = (page: Page) =>
-  page.evaluate(
-    () =>
-      (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
-        .filter(({ name }) => new URL(name).pathname.endsWith('.js'))
-        .reduce((total, { transferSize }) => total + transferSize, 0) / 1000,
-  )
 
 /**
  * Sin fallos de accesibilidad en el panel, tal como está. Axe mide el color con la opacidad del
