@@ -119,6 +119,11 @@ html:not([data-premium]) .mt-who {
   }
 }
 
+/* El selector no se pudo bajar y character-ui.ts quitó su sitio: tampoco se reserva aquí. */
+.mt-who:has(> .mt-who__pick:empty) {
+  min-height: 0;
+}
+
 /* ---------- piezas comunes ---------- */
 .idx mark {
   background: color-mix(in srgb, var(--color-accent) 22%, transparent);

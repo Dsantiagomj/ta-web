@@ -44,6 +44,8 @@ export function startCharacterUi({
   let slot: HTMLElement | null = null
   let chip: CharacterChip | null = null
   let loading = false
+  /** Falló con conexión: no va a llegar, y no se le guarda sitio. */
+  let missing = false
   let stopped = false
 
   function paint() {
@@ -51,7 +53,7 @@ export function startCharacterUi({
     const active = characters && characters.list.length > 1 && activeCharacter(characters)
     // Las casillas se apagan (checklist.css) pero siguen atendiendo: tocarlas dice por qué.
     document.documentElement.toggleAttribute('data-ck-ro', !!active && active.readOnly)
-    if (!characters || !active) {
+    if (!characters || !active || missing) {
       chip?.destroy()
       chip = null
       slot?.remove()
@@ -79,10 +81,18 @@ export function startCharacterUi({
         .catch((error: unknown) => {
           loading = false
           console.error(error)
-          // Sin conexión no llega: se pide otra vez cuando vuelva.
-          window.addEventListener('online', paint, { once: true })
+          // Sin conexión, llegará cuando vuelva. Con ella no (un despliegue nuevo ya no tiene ese
+          // trozo): fuera su sitio. `onLine` puede mentir, así que `online` prueba otra vez igual.
+          missing = navigator.onLine
+          if (missing) paint()
+          window.addEventListener('online', retry, { once: true })
         })
     }
+  }
+
+  function retry() {
+    missing = false
+    paint()
   }
 
   function pick(id: string): boolean {
@@ -109,7 +119,7 @@ export function startCharacterUi({
     },
     destroy() {
       stopped = true
-      window.removeEventListener('online', paint)
+      window.removeEventListener('online', retry)
       chip?.destroy()
       slot?.remove()
       document.documentElement.removeAttribute('data-ck-ro')
