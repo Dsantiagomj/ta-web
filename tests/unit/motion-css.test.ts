@@ -64,7 +64,27 @@ const insideReduce = ({ within }: Declaration) =>
 const isMotion = ({ prop }: Declaration) =>
   /^(transition|animation)(-duration|-timing-function)?$/.test(prop)
 
+// Lo que cambia de tamaño y no puede ir con transform, fuera del flujo de la página (DESIGN.md,
+// Motion): la píldora de las pestañas de la cuenta y el panel del menú de la cuenta.
+const SIZED = [
+  'src/components/members/members.css width',
+  'src/components/site/site.css min-height',
+]
+
 describe('movimiento', () => {
+  it('nada anima su tamaño ni su sitio, salvo lo apuntado', () => {
+    const moved = all
+      .filter(({ prop }) => /^transition(-property)?$/.test(prop))
+      .flatMap(({ file, value }) =>
+        [
+          ...value.matchAll(
+            /(?:^|, ?)((?:min-|max-)?(?:width|height)|top|right|bottom|left|margin[\w-]*|padding[\w-]*)(?= |,|$)/g,
+          ),
+        ].map(([, prop]) => `${file} ${prop}`),
+      )
+    expect(moved).toEqual(SIZED)
+  })
+
   it('ningún componente repite la regla de movimiento reducido', () => {
     const repeated = all.filter(
       (d) =>
