@@ -6,6 +6,26 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ## Sin publicar
 
+## v1.29.0 (2026-12-23)
+
+### Nuevo
+
+- **Premium de regalo al crear la cuenta:** toda cuenta creada hasta el 31 de diciembre recibe Premium hasta ese día, con correo, Google o Discord, y se apaga solo al pasar la fecha ([#655](https://github.com/Dsantiagomj/ta-web/pull/655)).
+- **Intercambio de almas (apagado, `TRADES_ENABLED`), solo el servidor:** las tablas y quién encaja con quién ([#638](https://github.com/Dsantiagomj/ta-web/pull/638)); publicar las repetidas y buscar con quién cambiarlas ([#640](https://github.com/Dsantiagomj/ta-web/pull/640)); ofrecer, contraofertar, aceptar y cerrar ([#651](https://github.com/Dsantiagomj/ta-web/pull/651)). Con el interruptor apagado las rutas responden 404 y no se ve nada.
+
+### Arreglos
+
+- Con el reloj atrasado y el navegador lleno, lo que se marca llega a la cuenta aunque otra isla escriba a la vez, y «Seguir donde ibas» apunta también lo que se marca antes de que responda la cuenta ([#646](https://github.com/Dsantiagomj/ta-web/pull/646)).
+- Sin Premium o sin sesión, el navegador ya no guarda por dónde iba el lector ([#650](https://github.com/Dsantiagomj/ta-web/pull/650)).
+- Una cuenta bloqueada no recibe ni pide los avisos en vivo ([#644](https://github.com/Dsantiagomj/ta-web/pull/644)).
+- En el panel, la copia de un logro ya no cuenta como contenido importado ([#648](https://github.com/Dsantiagomj/ta-web/pull/648)).
+
+### Interno
+
+- **Un solo almacén del progreso:** toda escritura pasa por `updateProgress`, que lee lo último, escribe y avisa; las islas lo siguen y no guardan copias ([#621](https://github.com/Dsantiagomj/ta-web/pull/621)). El cambio de personaje avisa por su propio canal ([#646](https://github.com/Dsantiagomj/ta-web/pull/646)).
+- Una sola forma de guardar en caché lo que lee el sitio, `cachedDoc` y `cachedList` ([#611](https://github.com/Dsantiagomj/ta-web/pull/611)), también para los lugares del tablero ([#631](https://github.com/Dsantiagomj/ta-web/pull/631)), y un solo sitio para los permisos de lectura ([#613](https://github.com/Dsantiagomj/ta-web/pull/613)).
+- Pruebas que fijan lo que hacen hoy las colecciones del panel ([#647](https://github.com/Dsantiagomj/ta-web/pull/647)), y la de «Seguir donde ibas» espera a la cuenta y a la isla ([#645](https://github.com/Dsantiagomj/ta-web/pull/645)).
+
 ## v1.28.0 (2026-12-23)
 
 ### Nuevo
