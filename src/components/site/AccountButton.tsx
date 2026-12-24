@@ -96,9 +96,6 @@ const modeNow = (): Mode => resolveMode(document.documentElement.getAttribute('d
 function ModeRow() {
   const [mode, setMode] = useState(modeNow)
 
-  // Deja en la página la región del aviso, que usan todas las islas con sesión.
-  useEffect(() => prepareToast(), [])
-
   // Sincroniza con el <html>: el interruptor cambia data-mode y el nombre lo sigue.
   useEffect(() => {
     const observer = new MutationObserver(() => setMode(modeNow()))
@@ -177,6 +174,9 @@ export function AccountButton({ member }: { member: Member }) {
   const changeRow = useRef<HTMLButtonElement>(null)
   const menuId = useId()
   const pathname = usePathname()
+
+  // Deja en la página la región del aviso, que usan todas las islas con sesión.
+  useEffect(() => prepareToast(), [])
 
   // Sincroniza el progreso del navegador con la cuenta (PROG-5), un sistema fuera de React: el
   // botón solo existe con sesión, así que al montarse pide el trozo de la sincronización y la

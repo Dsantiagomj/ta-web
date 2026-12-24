@@ -51,7 +51,9 @@ test.describe('/cuenta/personaje', () => {
     await page.getByRole('button', { name: 'Guardar' }).click()
 
     await expect(main(page).getByRole('heading', { level: 3, name: 'Lin la Ocra' })).toBeVisible()
-    await expect(page.getByRole('status')).toHaveText('Personaje guardado.')
+    await expect(
+      main(page).getByRole('status').filter({ hasText: 'Personaje guardado.' }),
+    ).toBeVisible()
     await expect(page.getByRole('button', { name: 'Editar personaje' })).toBeFocused()
     // La tarjeta de la cuenta se pone al día sin recargar.
     await expect(page.locator('.mb-id img')).toHaveAttribute(
