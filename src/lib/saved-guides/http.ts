@@ -9,11 +9,13 @@
 // Nada de esto se guarda en una caché: lleva `private, no-store`.
 
 import { guideLevel, guideZone, type GuideDoc } from '@/lib/guides/page'
+import { originIsOurs } from '@/lib/http/origin'
+import { reply } from '@/lib/http/reply'
 import { takeLimit } from '@/lib/members/account-http'
-import { memberAuthOptions } from '@/lib/members/auth'
 import { membersEnabled } from '@/lib/members/flags'
 import { replyToFailure } from '@/lib/members/gone'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from '@/lib/members/viewer'
+import { VISITOR } from '@/lib/site/read-access'
 
 import { markSeen, removeGuide, saveGuide, savedGuidesOf } from './store'
 
@@ -42,23 +44,8 @@ export type SavedGuidesDeps = {
   guides?: (ids: number[]) => Promise<SavedGuideInfo[]>
 }
 
-const NO_STORE = 'private, no-store'
 /** Sesenta cambios por minuto: guardar y quitar a mano nunca llega; un bucle, sí. */
 export const SAVED_GUIDES_LIMIT = { max: 60, windowMs: 60_000 } as const
-
-function reply(status: number, body?: unknown, extra: Record<string, string> = {}): Response {
-  const headers = { 'Cache-Control': NO_STORE, ...extra }
-  return body === undefined
-    ? new Response(null, { status, headers })
-    : Response.json(body, { status, headers })
-}
-
-/** Un PUT o DELETE vale solo si su Origin es el del sitio: sin Origin o con otro, no (CSRF). */
-function originIsOurs(request: Request, env: Env): boolean {
-  const origin = request.headers.get('origin')
-  if (origin === null) return false
-  return origin === new URL(memberAuthOptions(env).baseURL ?? request.url).origin
-}
 
 /** El id de la ruta, solo si son cifras: «abc» o «1e3» no son guías. */
 function guideIdOf(raw: string): number | null {
@@ -87,7 +74,7 @@ async function publishedGuides(ids: number[]): Promise<SavedGuideInfo[]> {
       changeNote: true,
     },
     populate: { quests: { levelMin: true, zone: true, correction: true } },
-    draft: false,
+    ...VISITOR,
     depth: 1,
     limit: ids.length,
     pagination: false,
