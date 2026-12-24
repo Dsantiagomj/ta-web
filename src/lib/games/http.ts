@@ -6,38 +6,22 @@ import { originIsOurs } from '../http/origin'
 import { reply } from '../http/reply'
 import { memberAuthOptions } from '../members/auth'
 import { getViewer } from '../members/viewer'
-import { dealRounds, gameDay } from './deal'
+import { gameDay } from './day'
+import { dealRounds } from './deal'
 import { clampCell } from './geometry'
 import { gameImage } from './images'
 import { foldName } from './names'
 import { MAPS, MONSTERS } from './pool'
+import type { GameStart, MapAnswer, MonsterAnswer, MonsterMiss, Round } from './protocol'
 import { emptyRecord, parseRecord, RECORD_COOKIE, recordText, signedRecord } from './record'
 import type { GameRecord } from './record'
 import { FREE_GAMES, GAMES, mapDistance, mapPoints, MODES, monsterPoints } from './rules'
-import { ROUND_SECONDS, type Cell, type Game, type Mode } from './rules'
+import { ROUND_SECONDS, type Game, type Mode } from './rules'
 import { isSigned, openPlay, sealPlay, signText, type Play } from './token'
 
 /** El máximo que guardan los navegadores (400 días). */
 const RECORD_MAX_AGE_SECONDS = 400 * 24 * 60 * 60
 const MAX_BODY_BYTES = 4096
-
-/** Lo que se ve de una ronda antes de responder: la captura o el dibujo pixelado. */
-export type Round = { image: string }
-export type GameStart = { token: string; round: Round }
-
-/** Con `token` y `round`, la partida sigue; sin ellos, era la última ronda. */
-type Next = { points: number; total: number; token?: string; round?: Round }
-export type MapAnswer = Next & {
-  /** `null` si se acabó el tiempo sin marca. */
-  distance: number | null
-  answer: Cell & { subArea: string; area: string }
-}
-export type MonsterAnswer = Next & {
-  ok: boolean
-  answer: { name: string; boss: boolean; subArea: string; image: string }
-}
-/** Un nombre que no era: la ronda sigue. */
-export type MonsterMiss = { ok: false; token: string }
 
 export type GameDeps = {
   env?: Record<string, string | undefined>

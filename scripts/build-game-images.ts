@@ -7,6 +7,7 @@
 //   solos: los dibujos con un único nombre, sin archimonstruos ni monstruos de misión.
 // - Las imágenes: en tmp/juegos/, con el nombre que les da gameImage. Con --upload se suben al
 //   bucket de R2 de las variables S3_*, bajo juegos/, y no se vuelven a subir las que ya están.
+// - El arte de la entrada: en public/img/juegos/, que va con la web.
 //
 // Uso: pnpm games:images [--upload]
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
@@ -90,6 +91,13 @@ const writePool = (name: string, rows: unknown[][]) =>
 const subAreas = new Map((await all<Area>('subareas')).map((row) => [row.id, row]))
 const areas = new Map((await all<Area>('areas')).map((row) => [row.id, row.name.es ?? '']))
 
+/** La captura de un mapa (1432 × 727) sin la franja de abajo, donde va la marca de DofusDB. */
+async function capture(id: number) {
+  const source = await original(`img/maps/0.75/${id}.jpg`)
+  if (!source) throw new Error(`El mapa ${id} no tiene captura`)
+  return sharp(source).extract({ left: 0, top: 0, width: 1432, height: 683 })
+}
+
 async function buildMaps() {
   const pool = JSON.parse(await readFile(path.join(POOL, 'map-pool.json'), 'utf8')) as [number][]
   const ids = [...new Set(pool.map(([id]) => id))].sort((a, b) => a - b)
@@ -115,10 +123,9 @@ async function buildMaps() {
   await each(ids, async (id) => {
     const file = path.join(OUT, gameImage('mapa', id))
     if (await exists(`${file}-1200.webp`)) return
-    const source = await original(`img/maps/0.5/${id}.jpg`)
-    if (!source) throw new Error(`El mapa ${id} no tiene captura`)
+    const source = await capture(id)
     for (const width of [800, 1200]) {
-      const resized = sharp(source).resize({ width })
+      const resized = source.clone().resize({ width })
       await resized.clone().avif({ quality: 50 }).toFile(`${file}-${width}.avif`)
       await resized.clone().webp({ quality: 76 }).toFile(`${file}-${width}.webp`)
     }
@@ -219,10 +226,45 @@ async function buildWorld() {
   })
   const base = await world.png().toBuffer()
   for (const width of [1600, 4000]) {
-    const file = path.join(OUT, `mundo-${width}`)
-    await sharp(base).resize({ width }).avif({ quality: 50 }).toFile(`${file}.avif`)
-    await sharp(base).resize({ width }).webp({ quality: 70 }).toFile(`${file}.webp`)
+    // Solo WebP: lo pinta un canvas (components/games/world-map.ts), que no elige formato.
+    const file = path.join(OUT, `mundo-${width}.webp`)
+    await sharp(base).resize({ width }).webp({ quality: 70 }).toFile(file)
   }
+}
+
+/** El arte de la entrada, que va con la web: una captura de Sufokia y el Jalató Real a medio aclarar. */
+async function buildArt() {
+  const art = path.resolve('public/img/juegos')
+  await mkdir(art, { recursive: true })
+  const map = await capture(90707714)
+  for (const width of [480, 800, 1200]) {
+    const resized = map.clone().resize({ width })
+    await resized
+      .clone()
+      .avif({ quality: 50 })
+      .toFile(path.join(art, `mapa-${width}.avif`))
+    await resized
+      .clone()
+      .webp({ quality: 76 })
+      .toFile(path.join(art, `mapa-${width}.webp`))
+  }
+  const monster = (await original('img/monsters/74.png'))!
+  const step = PIXEL_STEPS.indexOf(16)
+  await sharp(await pixelStrip(monster))
+    .extract({
+      left: PIXEL_STEPS.slice(0, step).reduce<number>((sum, size) => sum + size, 0),
+      top: 0,
+      width: 16,
+      height: 16,
+    })
+    .png({ compressionLevel: 9 })
+    .toFile(path.join(art, 'monstruo.png'))
+  // La «Ficha de la Feria del Trool», el icono de la sección.
+  const token = (await (await get('items/15737'))!.json()) as { iconId: number }
+  await sharp((await original(`img/items/${token.iconId}.png`))!)
+    .resize(96)
+    .webp({ quality: 90 })
+    .toFile(path.join(art, 'ficha.webp'))
 }
 
 const TYPES: Record<string, string> = {
@@ -270,5 +312,6 @@ for (const folder of ['mapas', 'monstruos', 'pixeles']) {
 const maps = await buildMaps()
 const monsters = await buildMonsters()
 await buildWorld()
+await buildArt()
 console.log(`${maps} mapas y ${monsters} monstruos, en ${OUT}.`)
 if (process.argv.includes('--upload')) await upload()

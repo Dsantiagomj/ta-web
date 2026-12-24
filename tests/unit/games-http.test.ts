@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { gameDay } from '@/lib/games/deal'
+import { gameDay } from '@/lib/games/day'
 import { emptyRecord, parseRecord, type GameRecord } from '@/lib/games/record'
 import { handleGameAnswer, handleGameStart, type GameDeps } from '@/lib/games/http'
 import { gameImage } from '@/lib/games/images'

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { dealRounds, gameDay } from '@/lib/games/deal'
+import { gameDay } from '@/lib/games/day'
+import { dealRounds } from '@/lib/games/deal'
 import { cellAt, cellCenter, clampCell, WORLD } from '@/lib/games/geometry'
 import { mapDistance, mapPoints, monsterPoints, pixelStep } from '@/lib/games/rules'
 
