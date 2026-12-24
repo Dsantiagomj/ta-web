@@ -13,6 +13,7 @@ import {
   type ReferencedCollection,
 } from '../lib/admin/references'
 import { panelStrings } from '../lib/admin/strings'
+import { pagesDeletedTogether } from './bulk-delete'
 
 // Borrar algo que sale en una guía deja un hueco sin aviso (docs/research/backlog.md, A-17).
 // Antes de borrar, se buscan las guías que lo usan y, si hay alguna, el panel se niega y las
@@ -189,9 +190,15 @@ const hasDrafts = (payload: Payload, collection: CollectionSlug) =>
  */
 export function refuseReferencedDelete(target: ReferencedCollection): CollectionBeforeDeleteHook {
   return async ({ id, req }) => {
+    // Las páginas de dentro que se borran en el mismo lote no cuentan (bulk-delete.ts).
+    const together = target === 'pages' ? pagesDeletedTogether(req) : []
     const results = await Promise.all(
       REFERRERS[target].map(async ({ collection, title, paths }) => {
-        const uses: Where = { or: paths.map((path) => ({ [path]: { equals: id } })) }
+        const using: Where = { or: paths.map((path) => ({ [path]: { equals: id } })) }
+        const uses: Where =
+          together.length > 0 && collection === target
+            ? { and: [using, { id: { not_in: together } }] }
+            : using
         const onlyPublished: Where = hasDrafts(req.payload, collection)
           ? { and: [uses, { _status: { not_equals: 'draft' } }] }
           : uses
