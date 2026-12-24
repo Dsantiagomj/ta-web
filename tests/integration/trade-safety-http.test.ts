@@ -28,6 +28,7 @@ import {
 import type { TradeCard, TradeDetail } from '@/lib/trades/mine'
 import { sweep } from '@/lib/trades/offers'
 import { CLOSED_TRADE_MS, CONFIRM_TTL_MS, TRADE_LIMITS } from '@/lib/trades/rules'
+import { soulsOf } from '@/lib/trades/store'
 
 import { untilSomeoneWaits, type Tx } from './fixtures/locks'
 import { tradeFixtures, type Trader } from './fixtures/trades'
@@ -287,6 +288,27 @@ describe('bloquear a alguien', () => {
       expect((await offer(lin, kiwi)).status).toBe(201)
     },
   )
+
+  it('quien ya había confirmado aún puede deshacerlo en su lista al desbloquear', async () => {
+    const { lin, kiwi, id } = await open(accepted)
+    expect((await act(lin, id, 'confirm')).status).toBe(200)
+    const has = async () =>
+      [...(await soulsOf(db(), lin.profile, [101, 102], NOW))].map(([soul, { count }]) => [
+        soul,
+        count,
+      ])
+    expect((await has()).sort()).toEqual([
+      [101, 1],
+      [102, 1],
+    ])
+    await mute(kiwi, lin)
+    expect((await act(lin, id, 'undo')).status).toBe(404)
+    await unmute(kiwi, lin)
+    expect((await read(lin, id)).body.trade).toMatchObject({ state: 'cancelled', canUndo: true })
+    expect((await act(lin, id, 'undo')).status).toBe(200)
+    expect(await has()).toEqual([[101, 2]])
+    expect((await read(lin, id)).body.trade).toMatchObject({ state: 'cancelled', canUndo: false })
+  })
 
   it('lo ya cerrado o caducado se queda como estaba', async () => {
     const { lin, kiwi, id } = await open({ status: 'rejected', closedAt: NOW })
