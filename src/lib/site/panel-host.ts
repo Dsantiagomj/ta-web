@@ -125,6 +125,7 @@ const SITE_API_ROUTES = [
   'guardadas',
   'health',
   'intercambios',
+  'juegos',
   'me',
   'notas',
   'objetos',
