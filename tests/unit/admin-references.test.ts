@@ -26,6 +26,22 @@ describe('referencedMessage', () => {
   })
 })
 
+describe('referencedMessage de una página con otras dentro', () => {
+  it('una, en singular', () => {
+    expect(referencedMessage('pages', ['Emote: Bailar'])).toBe(
+      'Esta página tiene 1 página dentro: «Emote: Bailar». Sácala de ella antes de borrarla.',
+    )
+  })
+
+  it('varias, y cuenta las que no nombra', () => {
+    expect(referencedMessage('pages', ['Bailar', 'Saludar'])).toBe(
+      'Esta página tiene 2 páginas dentro: «Bailar» y «Saludar». ' +
+        'Sácalas de ella antes de borrarla.',
+    )
+    expect(referencedMessage('pages', ['Bailar', 'Saludar'], 5)).toContain('«Saludar» y 3 más.')
+  })
+})
+
 describe('referencedMessage con el total aparte', () => {
   it('cuenta todas aunque solo lleguen los nombres de las diez primeras', () => {
     const names = Array.from({ length: 10 }, (_, index) => `Guía ${index + 1}`)

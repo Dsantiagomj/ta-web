@@ -93,6 +93,12 @@ const find = async (name: string) =>
   ).docs[0]
 
 async function cleanUp() {
+  // Primero las que van dentro de otra: una página con otras dentro no se borra.
+  await payload.delete({
+    collection: 'pages',
+    where: { and: [{ slug: { like: PREFIX } }, { parent: { exists: true } }] },
+    overrideAccess: true,
+  })
   for (const collection of ['pages', 'quest-guides'] as const) {
     await payload.delete({ collection, where: { slug: { like: PREFIX } }, overrideAccess: true })
   }

@@ -689,6 +689,8 @@ export const panelStrings = {
     'achievement-groups': { subject: 'Este metalogro', feminine: false },
     'quest-guides': { subject: 'Esta guía de misión', feminine: true },
     'dofus-guides': { subject: 'Esta guía de Dofus', feminine: true },
+    // Lo que apunta a una página son las que van dentro de ella, no guías donde sale.
+    pages: { subject: 'Esta página', feminine: true },
   },
   /** «Corrección de Torre» en los datos de DofusDB (src/collections/torre-correction.ts). */
   /** «Refrescos de datos»: traer de DofusDB los datos del juego (refresh-runs.ts). */
