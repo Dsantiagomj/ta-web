@@ -21,7 +21,7 @@ async function confirm({ tx, trade, side, at, ...turn }: Turn, own: Own): Promis
 /**
  * Deshace en su lista lo que cambió al confirmar. En uno aceptado, además, deja de estar confirmado,
  * y la otra persona lo ve. En uno cerrado sin las dos confirmaciones solo cambia su lista: en la
- * conversación no queda nada escrito.
+ * conversación no queda nada escrito. Su lista es suya: también vale si un bloqueo ya no le deja verlo.
  */
 async function undo({ tx, trade, side, at, ...turn }: Turn, own: Own): Promise<OfferOutcome> {
   if (!own.confirmed || trade.status === 'done') return no('not_now')
@@ -52,7 +52,7 @@ export async function settleTrade(
   { action, round }: { action: SettleAction; round: number },
   clock: () => number,
 ): Promise<OfferOutcome> {
-  const how = { clock, publishes: false, closedToo: action === 'undo' }
+  const how = { clock, publishes: false, ownList: action === 'undo' }
   try {
     return await withTrade(db, memberId, id, round, how, (turn) => {
       const { fromConfirmedAt, toConfirmedAt, fromProfileId, toProfileId } = turn.trade

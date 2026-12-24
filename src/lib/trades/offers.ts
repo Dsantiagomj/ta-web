@@ -9,7 +9,17 @@
 //   4. el intercambio.
 // La hora, las almas y los bloqueos se leen con los cerrojos ya puestos, cada cosa en su consulta: la
 // que espera a un cerrojo no ve lo que se guardó mientras esperaba.
-import { and, count, eq, gt, inArray, lte, or, sql } from '@payloadcms/db-postgres/drizzle'
+import {
+  and,
+  count,
+  eq,
+  gt,
+  inArray,
+  lte,
+  or,
+  sql,
+  type SQL,
+} from '@payloadcms/db-postgres/drizzle'
 
 import { isBarred, lockMemberComments } from '@/lib/comments/store'
 import { REPORTED_WAIT_MS } from '@/lib/conversations/rules'
@@ -22,7 +32,7 @@ import { memberProfile, memberTrade, memberTradeEvent, memberTradeItem } from '@
 import type { Drizzle } from '@/lib/members/viewer'
 
 import type { ProgressChange } from './changes'
-import { itemsOf, mineAt, missingFrom, sidesOf, type Missing, type Sides } from './mine'
+import { itemsOf, mineAt, missingFrom, readableAt, sidesOf, type Missing, type Sides } from './mine'
 import {
   CLOSED_TRADE_MS,
   CONFIRM_TTL_MS,
@@ -201,15 +211,17 @@ export function makeOffer(
       .from(memberProfile)
       .where(eq(memberProfile.id, to))
     // Si se está borrando, espera aquí, antes de tener ninguna fila que ese borrado necesite.
-    if (!person || !(await holdMember(tx, person.memberId))) return no('not_found')
+    const there = person !== undefined && (await holdMember(tx, person.memberId))
     await lockMemberComments(tx, memberId)
     if (await isBarred(tx, memberId)) return no('blocked')
     const pair = await lockPair(tx, profileId, to)
     const mine = pair.get(profileId)
-    if (mine?.memberId !== memberId || !pair.has(to)) return no('not_found')
+    if (mine?.memberId !== memberId) return no('not_found')
     if (mine.breedId === null) return no('character_required')
     const { server } = mine
     if (!server) return no('server_required')
+    // Lo propio va antes: si no, el error diría si alguien que no se ve existe de verdad.
+    if (!there || !pair.has(to)) return no('not_found')
     const now = clock()
     const at = new Date(now)
     if (!(await findListed(tx, { memberId, server }, to, at))) return no('not_found')
@@ -272,14 +284,15 @@ export type Turn = {
 /**
  * Lo común a contestar: los cerrojos, y que siga en marcha en la ronda que esa persona vio. Con
  * `publishes`, algo suyo le llega a la otra persona, y a quien bloqueó el panel no se le deja. Con
- * `closedToo`, vale también uno que terminó y aún puede leer.
+ * `ownList`, solo cambia la lista propia: vale también uno que terminó, y uno que ya no ve por un
+ * bloqueo, que si no se pudo responde como si no existiera.
  */
 export function withTrade(
   db: Drizzle,
   memberId: string,
   id: string,
   round: number,
-  how: { clock: Clock; publishes: boolean; closedToo?: boolean },
+  how: { clock: Clock; publishes: boolean; ownList?: boolean },
   run: (turn: Turn) => Promise<OfferOutcome>,
 ): Promise<OfferOutcome> {
   if (!isUuid(id)) return Promise.resolve(no('not_found'))
@@ -306,16 +319,21 @@ export function withTrade(
       .for('update')
     const now = how.clock()
     const at = new Date(now)
-    const [trade] = await tx
-      .select()
-      .from(memberTrade)
-      .where(and(eq(memberTrade.id, id), mineAt(memberId, at)))
+    const find = async (which: SQL) =>
+      (
+        await tx
+          .select()
+          .from(memberTrade)
+          .where(and(eq(memberTrade.id, id), which))
+      )[0]
+    const seen = await find(mineAt(memberId, at))
+    const trade = seen ?? (how.ownList ? await find(readableAt(at)) : undefined)
     if (!trade) return no('not_found')
     const state = tradeState(trade, now)
-    if (state !== 'open' && state !== 'accepted' && !how.closedToo) return no('closed')
-    if (trade.round !== round) return no('stale_round')
+    if (state !== 'open' && state !== 'accepted' && !how.ownList) return no('closed')
+    if (trade.round !== round) return no(seen ? 'stale_round' : 'not_found')
     const side: TradeSide = trade.fromMemberId === memberId ? 'from' : 'to'
-    return run({
+    const outcome = await run({
       tx,
       trade,
       side,
@@ -333,6 +351,7 @@ export function withTrade(
         return done(id)
       },
     })
+    return seen || outcome.ok ? outcome : no('not_found')
   })
 }
 

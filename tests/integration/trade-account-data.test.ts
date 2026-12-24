@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { deleteAccountData, exportAccountData } from '@/lib/members/account-data'
 import {
   memberCommentBlock,
+  memberMute,
   memberProfile,
   memberProgress,
   memberTrade,
@@ -201,6 +202,20 @@ describe('exportAccountData con los intercambios', () => {
       expect(before[part]).toHaveLength(1)
     }
     expect(await exported(1000)).toMatchObject({ trades: [], events: [], changes: [] })
+  })
+
+  it('uno que ya no puede ver por un bloqueo no sale, como en la web', async () => {
+    const lin = await fixtures.person('Lin', { souls: { 1: 5 } })
+    const kiwi = await fixtures.person('Kiwi', { souls: { 201: 5 } })
+    await full(lin, kiwi)
+    const exported = async () => (await exportAccountData(db(), kiwi.id, NOW))!.trades
+    const before = await exported()
+    await db().insert(memberMute).values({ memberId: lin.id, mutedId: kiwi.id })
+    expect(await exported()).toMatchObject({ trades: [], events: [], changes: [] })
+    await db().delete(memberMute).where(eq(memberMute.memberId, lin.id))
+    expect(await exported()).toEqual(before)
+    await db().insert(memberCommentBlock).values({ memberId: lin.id })
+    expect((await exported()).trades).toEqual([])
   })
 
   it('dice cuáles de sus mensajes no se ven: el que ocultaron, y todos si lo bloquearon', async () => {

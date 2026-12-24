@@ -313,25 +313,58 @@ describe('bloquear a alguien', () => {
     },
   )
 
-  it('quien ya había confirmado aún puede deshacerlo en su lista al desbloquear', async () => {
-    const { lin, kiwi, id } = await open(accepted)
-    expect((await act(lin, id, 'confirm')).status).toBe(200)
-    const has = async () =>
-      [...(await soulsOf(db(), lin.profile, [101, 102], NOW))].map(([soul, { count }]) => [
-        soul,
-        count,
+  describe('quien ya había confirmado', () => {
+    const has = async (who: Trader) =>
+      [...(await soulsOf(db(), who.profile, [101, 102], NOW))]
+        .map(([soul, { count }]) => [soul, count])
+        .sort()
+    const confirmed = async () => {
+      const trade = await open(accepted)
+      expect((await act(trade.lin, trade.id, 'confirm')).status).toBe(200)
+      expect(await has(trade.lin)).toEqual([
+        [101, 1],
+        [102, 1],
       ])
-    expect((await has()).sort()).toEqual([
-      [101, 1],
-      [102, 1],
-    ])
-    await mute(kiwi, lin)
-    expect((await act(lin, id, 'undo')).status).toBe(404)
-    await unmute(kiwi, lin)
-    expect((await read(lin, id)).body.trade).toMatchObject({ state: 'cancelled', canUndo: true })
-    expect((await act(lin, id, 'undo')).status).toBe(200)
-    expect(await has()).toEqual([[101, 2]])
-    expect((await read(lin, id)).body.trade).toMatchObject({ state: 'cancelled', canUndo: false })
+      return trade
+    }
+
+    it('al desbloquear aún puede deshacerlo en su lista', async () => {
+      const { lin, kiwi, id } = await confirmed()
+      await mute(kiwi, lin)
+      expect((await act(kiwi, id, 'undo')).status).toBe(404)
+      await unmute(kiwi, lin)
+      expect((await read(lin, id)).body.trade).toMatchObject({ state: 'cancelled', canUndo: true })
+      expect((await act(lin, id, 'undo')).status).toBe(200)
+      expect(await has(lin)).toEqual([[101, 2]])
+      expect((await read(lin, id)).body.trade).toMatchObject({ state: 'cancelled', canUndo: false })
+    })
+
+    // Su lista es suya. Todo lo demás responde como si el intercambio no existiera.
+    it.each([
+      ['la otra persona la bloquea', (lin: Trader, kiwi: Trader) => mute(kiwi, lin)],
+      [
+        'el panel bloquea a la otra en los comentarios',
+        (_: Trader, kiwi: Trader) => blockMember(db(), kiwi.id, ADMIN),
+      ],
+      [
+        'el panel bloquea la cuenta de la otra',
+        (_: Trader, kiwi: Trader) => blockAccount(db(), ADMIN, { memberId: kiwi.id }),
+      ],
+    ])('lo deshace una vez aunque %s, sin que nadie se entere', async (_name, block) => {
+      const { lin, kiwi, id } = await confirmed()
+      const steps = await kinds(id)
+      await block(lin, kiwi)
+      const undone = await act(lin, id, 'undo')
+      expect(undone).toMatchObject({ status: 200, body: { id, progress: expect.any(Object) } })
+      expect(undone.body.trade).toBeUndefined()
+      expect(await has(lin)).toEqual([[101, 2]])
+      expect(await kinds(id)).toEqual(steps)
+      for (const again of ['undo', 'confirm', 'not_done']) {
+        expect(await act(lin, id, again)).toMatchObject({ status: 404 })
+      }
+      expect((await read(lin, id)).status).toBe(404)
+      expect(await has(lin)).toEqual([[101, 2]])
+    })
   })
 
   it('lo ya cerrado o caducado se queda como estaba', async () => {
