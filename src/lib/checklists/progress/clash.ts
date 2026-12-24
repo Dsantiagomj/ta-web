@@ -34,6 +34,9 @@ interface Write {
   at: number
   before: string | null
   after: string
+  /** Lo que dice `after` de él: su número y de qué progreso es (`Trail`). */
+  number: number
+  book: string | undefined
   /** El personaje al que iba; sin sesión, ninguno. */
   of: string | undefined
   /** Otra pestaña guardó encima sin haberlo visto. */
@@ -54,7 +57,7 @@ function checked(text: string | null): Write[] {
     .filter((write) => Math.abs(Date.now() - write.at) < REMEMBER_MS)
     .map((write) => ({
       ...write,
-      lost: write.lost || numberIn(trailOf(write.after)) > numberIn(trail),
+      lost: write.lost || write.number > numberIn(trail),
     }))
 }
 
@@ -66,7 +69,19 @@ export function watchWrites(): void {
     if (!saved) return
     // Si lo que había ya pisaba lo suyo, se mira ahora: con este guardado encima no se notaría. El
     // aviso de la otra pestaña está por llegar, y entonces se recupera.
-    mine = [...checked(before), { at: Date.now(), before, after, of: profile(), lost: false }]
+    const trail = trailOf(after)
+    mine = [
+      ...checked(before),
+      {
+        at: Date.now(),
+        before,
+        after,
+        number: numberIn(trail),
+        book: trail.b,
+        of: profile(),
+        lost: false,
+      },
+    ]
   })
 }
 
@@ -77,9 +92,7 @@ export function rescueMarks(): void {
   if (text === undefined) return
   const { b } = trailOf(text)
   const now = profile()
-  mine = checked(text).filter(
-    (write) => trailOf(write.after).b === b && (!write.of || write.of === now),
-  )
+  mine = checked(text).filter((write) => write.book === b && (!write.of || write.of === now))
   const lost = mine.filter((write) => write.lost)
   if (lost.length === 0) return
   const marks = fromEntries(
