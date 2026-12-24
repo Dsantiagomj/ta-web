@@ -67,6 +67,8 @@ export function startCharacterUi({
         .catch((error: unknown) => {
           loading = false
           console.error(error)
+          // Sin conexión no llega: se pide otra vez cuando vuelva.
+          window.addEventListener('online', paint, { once: true })
         })
     }
   }
@@ -95,6 +97,7 @@ export function startCharacterUi({
     },
     destroy() {
       stopped = true
+      window.removeEventListener('online', paint)
       chip?.destroy()
       document.documentElement.removeAttribute('data-ck-ro')
     },
