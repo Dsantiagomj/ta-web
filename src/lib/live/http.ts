@@ -1,17 +1,17 @@
 // GET /api/en-vivo: la conexión por la que el servidor le dice a una pestaña con sesión que algo
-// cambió (Server-Sent Events; hub.ts). Solo la abre el navegador con el tablero encendido
-// (components/board/live.ts), y nunca lleva contenido: qué cambió, y se pide por su ruta.
+// cambió (Server-Sent Events; hub.ts). Solo la abre el navegador con el tablero o los
+// intercambios de almas encendidos (components/board/live.ts), y nunca lleva contenido: qué cambió, y
+// se pide por su ruta.
 import { and, eq, gt } from '@payloadcms/db-postgres/drizzle'
 import { captureMessage } from '@sentry/nextjs'
 
-import { boardEnabled } from '@/lib/board/flag'
 import { barredByPanel } from '@/lib/comments/store'
 import { getMemberAuth } from '@/lib/members/auth'
 import { replyToFailure } from '@/lib/members/gone'
 import { memberSession } from '@/lib/members/schema'
 import { memberDb, type Drizzle } from '@/lib/members/viewer'
 
-import { liveEnabled } from './flag'
+import { liveEnabled, liveUsed } from './flag'
 import { connectionCount, MAX_TOTAL, openStream } from './hub'
 
 type Env = Record<string, string | undefined>
@@ -72,7 +72,7 @@ function tellFull(): void {
 
 export async function handleLive(request: Request, deps: LiveDeps = {}): Promise<Response> {
   const env = deps.env ?? process.env
-  if (!boardEnabled(env)) return reply(404)
+  if (!liveUsed(env)) return reply(404)
   // Apagado a propósito: con un 204 un `EventSource` no vuelve a intentarlo solo.
   if (!liveEnabled(env)) return reply(204)
   let opened: ReturnType<typeof openStream> = null

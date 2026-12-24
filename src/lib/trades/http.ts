@@ -47,9 +47,10 @@ import {
   tradeReportsKey,
   tradeSearchesKey,
 } from './rules'
+import { answersDue } from './news'
 import { reportTrade } from './safety'
 import { settleTrade } from './settle'
-import { readCursor, matchPeople, readPerson, soulsOf, summarizeSouls } from './store'
+import { FACES, readCursor, matchPeople, readPerson, soulsOf, summarizeSouls } from './store'
 import { changeList, type Refusal } from './write'
 
 export type TradeDeps = RouteDeps & {
@@ -115,19 +116,24 @@ const spendsSearch = ({ db, memberId, now }: Context) =>
 
 /**
  * GET /api/intercambios/resumen?profile=: para la lista de almas, cuántas personas ofrecen cada una,
- * con cuántas se encaja y las caras de tres. Una petición por página. Sin servidor no es un fallo:
- * `server` va vacío y no hay nadie.
+ * con cuántas se encaja y las caras de tres; `waiting`, las ofertas que esperan respuesta, y `kept`,
+ * cuántas de cada repetida no ofrece aunque publique su lista (`null` si no la publica). Una petición
+ * por página. Sin servidor no es un fallo: `server` va vacío y no hay nadie.
  */
 export function handleTradeSummary(request: Request, deps: TradeDeps = {}): Promise<Response> {
   return guarded(request, deps, async (context) => {
     const profile = await characterOf(context, named(request))
     if (profile instanceof Response) return profile
     const { id: profileId, server } = profile
-    if (!server) return reply(200, { server: null, offers: {}, fits: 0, faces: [] })
     if (!(await spendsSearch(context))) return rateLimited(TRADE_LIMITS.search.windowMs)
-    const { db, memberId, premium } = context
-    const viewer = { memberId, premium, profileId, server }
-    return reply(200, { server, ...(await summarizeSouls(db, viewer, context)) })
+    const { db, memberId, premium, now } = context
+    const [waiting, souls] = await Promise.all([
+      answersDue(db, memberId, now, FACES),
+      server
+        ? summarizeSouls(db, { memberId, premium, profileId, server }, context)
+        : { offers: {}, fits: 0, faces: [], kept: null },
+    ])
+    return reply(200, { server, waiting, ...souls })
   })
 }
 
