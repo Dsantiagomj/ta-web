@@ -123,3 +123,8 @@ export type Soul = {
   /** Nombre y zona, sin acentos y en minúsculas. */
   search: string
 }
+
+/** Lo que se le pide al servidor. */
+export type Action = 'accept' | 'reject' | 'withdraw' | 'cancel' | 'confirm' | 'undo' | 'not_done'
+/** Lo que se pregunta antes: deshacer no, que ya es la vuelta atrás. */
+export type Asked = Exclude<Action, 'undo'>

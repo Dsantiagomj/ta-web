@@ -1,16 +1,22 @@
 // De qué se puede elegir en cada lado de una oferta (tests/unit/trades-form.test.ts).
 import { call } from '@/components/game/comments/call'
 import { soulCount } from '@/lib/checklists/progress/souls'
+import type { Progress } from '@/lib/checklists/progress/store'
 
 import type { TradeEnv } from './env'
 import { amountsOf, type Amounts } from './logic'
-import { sendProgress } from './progress'
+import { readProgressOf, sendProgress } from './progress'
 import { byRare } from './souls'
 import type { OwnList, PersonDetail, Side, TradeDetail, Trader } from './types'
 import { readList } from './use-list'
 
 /** Hasta cuántas de cada alma, y cuáles sirven a quien las recibe. */
-export type Options = { max: Amounts; good: ReadonlySet<number> }
+export type Options = {
+  max: Amounts
+  good: ReadonlySet<number>
+  /** No se sabe qué le falta a la otra persona: no publica su lista. */
+  blind?: boolean
+}
 export type Offerable = {
   person: Trader
   seen: PersonDetail['seen']
@@ -29,19 +35,23 @@ const union = (one: Amounts, other: Amounts): Amounts => ({ ...one, ...other })
 /** Lo que se elige de cada lado, con lo que contestó el servidor. */
 export function optionsOf({
   env,
+  progress,
   detail,
   own,
   trade,
 }: {
-  env: Pick<TradeEnv, 'premium' | 'souls' | 'progress'>
+  env: Pick<TradeEnv, 'premium' | 'souls'>
+  /** Del personaje con el que se hace, que en una contraoferta puede no ser el activo. */
+  progress: Progress
   /** `null` si la otra persona no tiene lista: solo se sabe lo que dijo en su oferta. */
   detail: PersonDetail | null
   own: OwnList | null
   trade: TradeDetail | null
 }): Record<Side, Options> {
-  const { premium, souls, progress } = env
+  const { premium, souls } = env
   const round = { gets: amountsOf(trade?.gets ?? []), gives: amountsOf(trade?.gives ?? []) }
   const ids = Object.keys(round.gets).map(Number)
+  const spare = (own?.souls ?? []).filter(({ offered }) => offered > 0)
   const marked = souls.list.filter(({ id }) => soulCount(progress, id) > 0)
   return {
     gets: detail
@@ -49,12 +59,9 @@ export function optionsOf({
       : { max: round.gets, good: new Set(ids.filter((id) => soulCount(progress, id) === 0)) },
     gives: premium
       ? {
-          max: Object.fromEntries(
-            (own?.souls ?? [])
-              .filter(({ offered }) => offered > 0)
-              .map(({ monsterId, offered }) => [monsterId, offered]),
-          ),
-          good: new Set(detail?.gives),
+          max: Object.fromEntries(spare.map(({ monsterId, offered }) => [monsterId, offered])),
+          good: new Set(detail ? detail.gives : spare.map(({ monsterId }) => monsterId)),
+          ...(!detail && { blind: true }),
         }
       : {
           max: union(
@@ -86,21 +93,22 @@ export async function loadOffer(env: TradeEnv): Promise<Offerable | 'error' | 'g
   }
   const me = trade?.me.id ?? character.id
   const person = trade?.person.id ?? view.person
-  const [detail, own] = await Promise.all([
+  const [detail, own, progress] = await Promise.all([
     call<PersonDetail>(`/api/intercambios/gente/${person}?${new URLSearchParams({ profile: me })}`),
     premium ? readList(me) : null,
+    me === character.id ? env.progress : readProgressOf(me),
   ])
   const listed = detail.status === 200 && detail.data
   if (!listed && detail.status !== 404) return 'error'
   // A quien hizo la oferta se le contesta aunque no publique su lista.
   if (!listed && !trade) return 'gone'
-  if (own && (own.status !== 200 || !own.data)) return 'error'
+  if (!progress || (own && (own.status !== 200 || !own.data))) return 'error'
   const known = listed || null
   return {
     person: trade?.person ?? known!.person,
     seen: known?.seen ?? null,
     trade,
     me,
-    sides: optionsOf({ env, detail: known, own: own?.data ?? null, trade }),
+    sides: optionsOf({ env, progress, detail: known, own: own?.data ?? null, trade }),
   }
 }

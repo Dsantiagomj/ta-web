@@ -18,6 +18,7 @@ import { markOf } from '@/components/trades/marks'
 import { findSouls, soulsOnPage } from '@/components/trades/souls'
 import {
   changesText,
+  canStill,
   closedText,
   eventText,
   firstNew,
@@ -205,6 +206,35 @@ describe('lo que se dice de un intercambio', () => {
     expect(disputed(true)?.title).toBe('Kiwi dice que no lo hicieron')
     expect(disputed(false)?.title).toBe('Dijiste que no lo hicieron')
     expect(closedText(tradeDetail())).toBeNull()
+  })
+
+  it('cerrado sin acuerdo, lo de la lista depende de si aún se puede deshacer', () => {
+    const closed = (state: 'unconfirmed' | 'disputed' | 'cancelled', canUndo: boolean) =>
+      closedText(tradeDetail({ state, turn: null, confirmed: { me: true, them: false }, canUndo }))!
+        .text
+    expect(closed('unconfirmed', true)).toContain('se queda como la dejaste al confirmar')
+    expect(closed('disputed', true)).toContain('deshaz lo que se anotó')
+    expect(closed('cancelled', true)).toContain('se queda como la dejaste al confirmar')
+    expect(closed('unconfirmed', false)).toContain('no queda nada de este cambio')
+    expect(closed('disputed', false)).toContain('no queda nada de este cambio')
+    expect(closed('cancelled', false)).toBe('Tus cantidades no cambiaron.')
+  })
+
+  it('una pregunta vale mientras se pueda hacer lo que pregunta', () => {
+    const mine = tradeDetail()
+    const theirs = tradeDetail({ turn: 'them' })
+    const accepted = tradeDetail({ state: 'accepted', turn: null })
+    const theySay = { ...accepted, confirmed: { me: false, them: true } }
+    const iSay = { ...accepted, confirmed: { me: true, them: false } }
+    const all = ['accept', 'reject', 'withdraw', 'cancel', 'confirm', 'not_done'] as const
+    const still = (trade: typeof mine) => all.filter((what) => canStill(what, trade))
+    expect(still(mine)).toEqual(['accept', 'reject'])
+    expect(still({ ...mine, missing: { gets: [1], gives: [] } })).toEqual(['reject'])
+    expect(still(theirs)).toEqual(['withdraw'])
+    expect(still(accepted)).toEqual(['cancel', 'confirm'])
+    expect(still(theySay)).toEqual(['confirm', 'not_done'])
+    expect(still(iSay)).toEqual([])
+    expect(still(tradeDetail({ state: 'withdrawn', turn: null }))).toEqual([])
   })
 
   it.each([

@@ -3,7 +3,7 @@
 import { difference, namesOf } from './logic'
 import type { Souls } from './souls'
 import { tradeDetailStrings as s } from './trade-strings'
-import type { Sides, TradeDetail, TradeEvent } from './types'
+import type { Asked, Sides, TradeDetail, TradeEvent } from './types'
 
 /** Qué cambió entre dos ofertas, desde el lado de quien mira: «recibes también Milubo; ya no das Kwakno». */
 export function changesText(from: Sides, to: Sides, souls: Souls): string {
@@ -64,16 +64,27 @@ export function firstNew(events: TradeEvent[], seenAt: string | null): string | 
   return at > 0 ? events[at]!.id : undefined
 }
 
+/** Si lo que se preguntó aún se puede hacer: el cambio pudo cerrarse con la pregunta abierta. */
+export function canStill(what: Asked, { state, turn, confirmed, missing }: TradeDetail): boolean {
+  if (what === 'accept' && missing.gets.length + missing.gives.length > 0) return false
+  if (what === 'accept' || what === 'reject') return state === 'open' && turn === 'me'
+  if (what === 'withdraw') return state === 'open' && turn === 'them'
+  if (state !== 'accepted' || confirmed.me) return false
+  return what === 'confirm' || (what === 'not_done') === confirmed.them
+}
+
 type Box = { title: string; text: string; tone?: 'me' | 'done' }
 /** Lo que se dice de un intercambio cerrado. */
-export function closedText({ state, person, confirmed }: TradeDetail): Box | null {
+export function closedText({ state, person, confirmed, canUndo }: TradeDetail): Box | null {
   if (state === 'open' || state === 'accepted') return null
   const texts = s.state
   const pair =
     state === 'unconfirmed' || state === 'disputed'
       ? confirmed.me
-        ? texts[state].me(person.name)
+        ? texts[state][canUndo ? 'me' : 'undone'](person.name)
         : texts[state].them
-      : texts[state]
+      : state === 'cancelled' && canUndo
+        ? texts.cancelledLate
+        : texts[state]
   return { title: pair[0], text: pair[1], ...(state === 'done' && { tone: 'done' as const }) }
 }

@@ -83,7 +83,7 @@ export function PickSide({
   name,
   premium,
   souls,
-  options: { max, good },
+  options: { max, good, blind },
   chosen,
   was,
   onAmount,
@@ -177,14 +177,20 @@ export function PickSide({
       {useful.length > 0 ? (
         <>
           <p className="it-sub">
-            {side === 'gets' ? s.good.gets : free ? s.marked : s.good.gives(name)}
+            {side === 'gets'
+              ? s.good.gets
+              : free
+                ? s.marked
+                : blind
+                  ? s.spares
+                  : s.good.gives(name)}
           </p>
           {rows(shown)}
         </>
       ) : (
         !text && (
           <p className="tb-quiet">
-            {side === 'gets' ? s.noGood.gets : free ? s.noGood.free : s.noGood.gives}
+            {s.noGood[side === 'gets' ? 'gets' : free ? 'free' : blind ? 'blind' : 'gives']}
           </p>
         )
       )}

@@ -4,6 +4,9 @@ export const tradeDetailStrings = {
   with: (name: string) => `Con tu personaje ${name}`,
   failed: 'No se pudo cargar el intercambio.',
   gone: 'Este intercambio ya no está.',
+  /** Quien ya confirmó no puede deshacerlo aquí: qué poner a mano en su lista. */
+  lost: 'Tu lista del Ocre se queda como al confirmar. Si al final no hicieron el cambio en el juego, corrígela a mano. Antes de confirmar tenías:',
+  none: 'ninguna',
   ask: {
     accept: (name: string, gets: string, gives: string) =>
       `¿Aceptas? Recibes ${gets} y das ${gives}. Las tuyas quedan guardadas para ${name} hasta que lo hagan en el juego.`,
@@ -67,12 +70,18 @@ export const tradeDetailStrings = {
     rejected: ['Oferta rechazada', 'Pueden hacerse otra cuando quieran.'],
     withdrawn: ['Oferta retirada', 'Pueden hacerse otra cuando quieran.'],
     cancelled: ['Cambio cancelado', 'Tus cantidades no cambiaron.'],
+    cancelledLate: ['Cambio cancelado', 'Tu lista se queda como la dejaste al confirmar.'],
     expired: ['La oferta caducó', 'Nadie contestó a tiempo.'],
     unconfirmed: {
       me: (name: string) =>
         [
           `Cerrado sin la confirmación de ${name}`,
           'Tu lista se queda como la dejaste al confirmar.',
+        ] as const,
+      undone: (name: string) =>
+        [
+          `Cerrado sin la confirmación de ${name}`,
+          'En tu lista no queda nada de este cambio.',
         ] as const,
       them: ['Cerrado sin tu confirmación', 'Tu lista no cambió: si lo hicieron, márcalo en ella.'],
     },
@@ -81,6 +90,11 @@ export const tradeDetailStrings = {
         [
           `${name} dice que no lo hicieron`,
           `Habla con ${name}. Si no hubo cambio, deshaz lo que se anotó en tu lista.`,
+        ] as const,
+      undone: (name: string) =>
+        [
+          `${name} dice que no lo hicieron`,
+          'En tu lista no queda nada de este cambio. Si fue un error, escríbanse y hagan otra oferta.',
         ] as const,
       them: [
         'Dijiste que no lo hicieron',
@@ -135,6 +149,7 @@ export const tradeDetailStrings = {
     sending: 'Enviando…',
     failed: 'No se pudo enviar. Tu mensaje sigue aquí: prueba otra vez.',
   },
+  countered: (name: string) => `${name} cambió la oferta. Te toca responder.`,
   done: {
     accept: (name: string) => `Aceptado. ${name} lo verá al entrar en la web.`,
     reject: 'Oferta rechazada.',

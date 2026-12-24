@@ -17,12 +17,12 @@ import { applyProgress, pullProgress, sendProgress } from './progress'
 import { refreshNews } from './refresh-news'
 import { tradeStrings } from './strings'
 import { tradeDetailStrings as s } from './trade-strings'
-import { eventText, firstNew, mergeTrade, withOlder } from './trade-logic'
+import { canStill, eventText, firstNew, mergeTrade, withOlder } from './trade-logic'
 import { TradeSay } from './TradeSay'
 import { TradeSide } from './TradeSide'
-import { askOf, Effects, StateBox, type Action, type Asked } from './TradeState'
+import { askOf, Effects, StateBox } from './TradeState'
 import type { TradeReport } from './TradeReport'
-import type { TradeDetail, TradeEvent, WriteAnswer } from './types'
+import type { Action, Asked, SoulChange, TradeDetail, TradeEvent, WriteAnswer } from './types'
 
 // Un intercambio y su conversación (DESIGN.md, Soul trades): en qué va, qué hacer, los dos lados y lo
 // que se ha dicho. Se baja al abrir el primero (later.tsx).
@@ -31,7 +31,7 @@ type Loaded = { trade: TradeDetail; now: number } | 'error' | 'gone'
 const tradeOf = (loaded: Loaded | null) =>
   loaded && typeof loaded === 'object' ? loaded.trade : null
 
-type Asking = { what: Asked | 'block'; opener: HTMLElement | null }
+type Asking = { what: Asked | 'block'; round: number; opener: HTMLElement | null }
 
 /** Lo que cambia la lista del Ocre de quien lo hace. */
 const COUNTS: readonly Action[] = ['confirm', 'undo']
@@ -49,6 +49,10 @@ export function Trade({ env }: TradeProps) {
   /** Hasta dónde se había leído al llegar: después va la línea de «Nuevo». */
   const [seenAt, setSeenAt] = useState<string | null>(null)
   const [asking, setAsking] = useState<Asking | null>(null)
+  /** Cuántas preguntas se quitaron solas. */
+  const [dropped, setDropped] = useState(0)
+  /** Lo que quien ya confirmó no puede deshacer: el intercambio desapareció. */
+  const [lost, setLost] = useState<SoulChange[]>([])
   const [reporting, setReporting] = useState<{
     Dialog: typeof TradeReport
     event?: TradeEvent
@@ -64,8 +68,24 @@ export function Trade({ env }: TradeProps) {
   const scroll = useRef<'start' | 'sent' | null>('start')
   // Cuántas veces se enseñó algo: lo que se pidió antes de la última puede no traerlo.
   const shows = useRef(0)
+  /** Lo último que llegó en vivo fue una contraoferta, y ya se dijo. */
+  const countered = useRef(false)
 
   const trade = tradeOf(loaded)
+  // Se cerró o cambió la oferta con la pregunta abierta: ya no es sobre lo que hay.
+  if (
+    asking &&
+    trade &&
+    asking.what !== 'block' &&
+    !(asking.round === trade.round && canStill(asking.what, trade))
+  ) {
+    setAsking(null)
+    setDropped(dropped + 1)
+  }
+  // Devuelve el foco del navegador, que estaba en esa pregunta.
+  useEffect(() => {
+    if (dropped > 0) title.current?.focus({ preventScroll: true })
+  }, [dropped])
 
   /** Enseña lo que mandó el servidor y, si trae algo sin leer, lo da por leído: `false` si no pudo. */
   const show = async (fresh: TradeDetail) => {
@@ -82,21 +102,31 @@ export function Trade({ env }: TradeProps) {
     return status === 204
   }
 
-  /** `false` si no se pudo releer. */
-  const reload = async (): Promise<boolean | void> => {
+  /** `false` si no se pudo releer. `live`: lo pidió el canal en vivo. */
+  const reload = async (live = false): Promise<boolean | void> => {
     const turn = shows.current
     const { status, data } = await call<{ trade: TradeDetail }>(url)
     // Se cerró mientras llegaba: nadie lo ha leído.
     if (trade && !root.current?.getClientRects().length) return
-    if (turn !== shows.current) return reload()
-    if (status === 200 && data) return show(data.trade)
-    if (status === 404) return setLoaded('gone')
+    if (turn !== shows.current) return reload(live)
+    if (status === 200 && data) {
+      // Lo que toca decidir está arriba, y quizá se esté leyendo el final.
+      countered.current =
+        live && !!trade && data.trade.round > trade.round && data.trade.turn === 'me'
+      if (countered.current) say(s.countered(data.trade.person.name))
+      return show(data.trade)
+    }
+    if (status === 404) {
+      if (trade?.canUndo) setLost(trade.changes)
+      return setLoaded('gone')
+    }
     setLoaded((old) => (tradeOf(old) ? old : 'error'))
     return false
   }
   useLive('conversation', (changes, follow) => {
     if (changes && !changes.has(id)) return
-    if (!trade || follow(root.current, say)) return reload()
+    const below = (text: string) => countered.current || say(text)
+    if (!trade || follow(root.current, below)) return reload(true)
   })
 
   const start = useEffectEvent(() => {
@@ -148,11 +178,27 @@ export function Trade({ env }: TradeProps) {
     return (
       <div className="empty empty--act tb-empty" role="alert">
         <p>
-          <b>{s.gone}</b>
+          <b>{s.gone}</b> {lost.length > 0 && s.lost}
         </p>
+        {lost.length > 0 && (
+          <ul className="it-eff" role="list">
+            {lost.map(({ monsterId, before }) => (
+              <li key={monsterId}>
+                <span>{env.souls.get(monsterId).name}</span>
+                <b>{before || s.none}</b>
+              </li>
+            ))}
+          </ul>
+        )}
         <button type="button" className="tb-btn" onClick={leave}>
           {tradeStrings.back}
         </button>
+        {lost.length > 0 && env.listHref && (
+          // Navegación completa: next/link no está en el trozo del panel.
+          <a className="tb-btn" href={env.listHref}>
+            {tradeStrings.souls.toList}
+          </a>
+        )}
       </div>
     )
   }
@@ -183,7 +229,7 @@ export function Trade({ env }: TradeProps) {
     if (counts && (saved ? !data : status === 0 || status >= 500)) await pullProgress()
     if (data?.trade) void show(data.trade)
     else await reload()
-    if (saved || status === 409) {
+    if (saved || status === 409 || status === 404) {
       changed()
       void refreshNews()
     }
@@ -203,7 +249,7 @@ export function Trade({ env }: TradeProps) {
       await reload()
       setBusy(false)
     }
-    setAsking({ what, opener })
+    setAsking({ what, round: shown.round, opener })
   }
   const block = async () => {
     setBusy(true)
@@ -259,7 +305,12 @@ export function Trade({ env }: TradeProps) {
     asking === null
       ? []
       : asking.what === 'block'
-        ? [personStrings.block.ask(name), personStrings.block.yes]
+        ? [
+            shown.canUndo && shown.changes.length > 0
+              ? `${personStrings.block.ask(name)} ${personStrings.block.keeps}`
+              : personStrings.block.ask(name),
+            personStrings.block.yes,
+          ]
         : askOf(asking.what, shown, env)
 
   return (

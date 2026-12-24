@@ -20,8 +20,9 @@ export function ServerForm({ env: { character, say, changed } }: { env: TradeEnv
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  const save = async (event: FormEvent) => {
+  const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    const { currentTarget: form } = event
     if (busy || !server) return
     setBusy(true)
     setError('')
@@ -34,6 +35,11 @@ export function ServerForm({ env: { character, say, changed } }: { env: TradeEnv
       return setError(status === 401 ? tradeStrings.errors.signedOut : s.failed)
     }
     say(s.saved(character.name))
+    // El formulario se va en cuanto llegue la lista: el foco pasa a su pestaña.
+    form
+      .closest('.tb-win, dialog')
+      ?.querySelector<HTMLElement>('.tb-seg__b[aria-pressed="true"]')
+      ?.focus()
     accountChanged()
     changed()
   }
