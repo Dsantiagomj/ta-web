@@ -202,6 +202,60 @@ describe('lo del tablero (C1)', () => {
   })
 })
 
+describe('lo de los intercambios (C2)', () => {
+  const inTrade = (patch: Partial<NonNullable<QueueItem['trade']>> = {}) => ({
+    kind: 'message' as const,
+    gone: false,
+    around: [],
+    ...patch,
+  })
+  const message = item({ reports: 1, reasons: { offensive: 1 }, trade: inTrade() })
+  const person = item({
+    id: 'r1',
+    body: '',
+    reports: 1,
+    reasons: { cheat: 1 },
+    trade: inTrade({ kind: 'person' }),
+  })
+
+  it('de una persona solo se deja el reporte o se la bloquea, aunque la conversación terminara', () => {
+    expect(flagText(person)).toBe('1 reporte · Engaña en los cambios')
+    expect(actionsFor(person)).toEqual(['keep', 'block'])
+    const gone = { ...person, authorBlocked: true, trade: inTrade({ kind: 'person', gone: true }) }
+    expect(flagText(gone)).toBe('1 reporte · Engaña en los cambios · La conversación terminó')
+    expect(actionsFor(gone)).toEqual(['keep', 'unblock'])
+  })
+
+  it('un mensaje, como uno del tablero: si ya no lo lee nadie, solo se borra', () => {
+    expect(actionsFor(message)).toEqual(['hide', 'keep', 'delete', 'block'])
+    expect(actionsFor({ ...message, trade: inTrade({ gone: true }) })).toEqual(['delete', 'block'])
+  })
+
+  it('bloquear lo deja esperando, dejarlo lo saca, y lo borrado no sigue de contexto', () => {
+    const near = { id: 'c1', name: 'Lin', body: 'Feo', after: false }
+    const queue = [message, { ...person, trade: { ...person.trade!, around: [near] } }]
+    const blocked = applyAction(queue, 'reported', 'r1', 'block')
+    expect(blocked.left).toEqual([])
+    expect(blocked.items.every((one) => one.authorBlocked && one.status === 'published')).toBe(true)
+    expect(applyAction(queue, 'reported', 'r1', 'keep').left).toEqual(['r1'])
+    const deleted = applyAction(queue, 'reported', 'c1', 'delete')
+    expect(deleted.left).toEqual(['c1'])
+    expect(deleted.items[1]!.trade!.around).toEqual([])
+  })
+
+  it('bloquear dice que también se sale de los intercambios, y del tablero si está encendido', () => {
+    const { confirmBlock, confirmUnblock, done } = panelStrings.tradeQueue
+    expect(confirmBlock('Kiwi', true)).toBe(
+      '¿Bloquear a Kiwi? No podrá comentar, escribir en el tablero ni intercambiar almas. Lo suyo ' +
+        'deja de verse y sus intercambios abiertos se cancelan.',
+    )
+    for (const text of [confirmBlock, confirmUnblock, done.block, done.unblock]) {
+      expect(text('Kiwi', true)).toContain('tablero')
+      expect(text('Kiwi', false)).not.toContain('tablero')
+    }
+  })
+})
+
 describe('textos de la cola', () => {
   it('lleva los de la vista', () => {
     expect(panelStrings.comments.tabs).toEqual({

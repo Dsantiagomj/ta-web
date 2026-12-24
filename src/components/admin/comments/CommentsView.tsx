@@ -12,22 +12,28 @@ import { panelStrings, relativeTime } from '@/lib/admin/strings'
 import { boardEnabled } from '@/lib/board/flag'
 import type { BoardModerationTab } from '@/lib/board/moderation'
 import type { ModerationTab } from '@/lib/comments/store'
+import { tradesEnabled } from '@/lib/trades/flag'
+import type { TradeModerationTab } from '@/lib/trades/moderation'
 
 import { CommentsQueue } from './CommentsQueue'
 import {
-  BOARD_TABS,
   MODERATION_TABS,
+  PRIVATE_TABS,
   boardQueueFor,
   pendingBySection,
   queueFor,
+  tradeQueueFor,
 } from './moderation'
 import { COMMENTS_PATH } from './path'
 
 const t = panelStrings.comments
 const tb = panelStrings.boardQueue
+const tt = panelStrings.tradeQueue
 
-/** `?ver=tablero`: la cola del tablero de anuncios. */
-const BOARD_SECTION = 'tablero'
+/** `?ver=`: la cola del tablero de anuncios o la de los intercambios; sin él, la de los comentarios. */
+const SECTION_PARAM = { board: 'tablero', trades: 'intercambios' } as const
+type Section = 'comments' | keyof typeof SECTION_PARAM
+const TEXTS = { comments: t, board: tb, trades: tt }
 /** Comentarios por página de la cola. */
 const PAGE_SIZE = 50
 /** Tope de la página que llega en la dirección: un número enorme no llega a la base. */
@@ -99,6 +105,26 @@ async function boardItems(req: Req, tab: BoardModerationTab, page: Page): Promis
   }))
 }
 
+/** Las personas y los mensajes de los intercambios de almas de una pestaña (C2). */
+async function tradeItems(req: Req, tab: TradeModerationTab, page: Page): Promise<QueueItem[]> {
+  const rows = await tradeQueueFor(req.payload.db.drizzle, req.user, tab, page)
+  return rows.map((row) => ({
+    id: row.id,
+    memberId: row.memberId,
+    authorName: row.author.name,
+    authorHead: row.author.head,
+    place: { before: tt[row.kind], name: `${row.other} (${row.server})`, path: null },
+    body: row.body,
+    when: relativeTime(row.createdAt),
+    status: row.hidden ? 'hidden' : 'published',
+    hiddenBy: row.hidden ? 'moderator' : null,
+    reports: row.reason ? 1 : 0,
+    reasons: row.reason ? { [row.reason]: 1 } : {},
+    authorBlocked: row.authorBlocked,
+    trade: { kind: row.kind, gone: row.gone, around: row.around },
+  }))
+}
+
 /**
  * «Comentarios» (CMT-4), en /admin/comentarios: la cola de moderación de las guías. Una vista
  * propia de Payload no pide sesión ni lleva la plantilla del panel por su cuenta: aquí se ponen
@@ -107,8 +133,9 @@ async function boardItems(req: Req, tab: BoardModerationTab, page: Page): Promis
  * acciones, de servidor (actions.ts) y las anima la lista (CommentsQueue). No sale en las
  * páginas públicas.
  *
- * Con el tablero de anuncios encendido (C1) trae además su cola (`?ver=tablero`): lo reportado y lo
- * oculto, sin «Todos», porque lo demás son conversaciones privadas. Apagado, no se nombra.
+ * Con el tablero de anuncios (C1) o el intercambio de almas (C2) encendidos trae además su cola
+ * (`?ver=tablero`, `?ver=intercambios`): lo reportado y lo oculto, sin «Todos», porque lo demás son
+ * conversaciones privadas. Apagados, no se nombran.
  */
 export async function CommentsView({ initPageResult, params, searchParams }: AdminViewServerProps) {
   const { req, locale, permissions, visibleEntities } = initPageResult
@@ -117,8 +144,15 @@ export async function CommentsView({ initPageResult, params, searchParams }: Adm
 
   const allowed = canModerateComments(req.user as { role?: string | null })
   const boardOn = allowed && boardEnabled(process.env)
-  const board = boardOn && first(searchParams?.ver) === BOARD_SECTION
-  const tabs = board ? BOARD_TABS : MODERATION_TABS
+  const tradesOn = allowed && tradesEnabled(process.env)
+  const sections: Section[] = ['comments']
+  if (boardOn) sections.push('board')
+  if (tradesOn) sections.push('trades')
+  const wantedSection = first(searchParams?.ver)
+  const section =
+    sections.find((name) => name !== 'comments' && SECTION_PARAM[name] === wantedSection) ??
+    'comments'
+  const tabs = section === 'comments' ? MODERATION_TABS : PRIVATE_TABS
   const tabParam = first(searchParams?.tab)
   const tab = tabs.find((name) => name === tabParam) ?? 'reported'
   const page = Math.min(MAX_PAGE, Math.max(1, Math.floor(Number(first(searchParams?.page))) || 1))
@@ -128,24 +162,29 @@ export async function CommentsView({ initPageResult, params, searchParams }: Adm
   if (allowed) {
     // Una más de las que se enseñan: dice si hay una página siguiente.
     const wanted = { limit: PAGE_SIZE + 1, offset: (page - 1) * PAGE_SIZE }
-    const rows = await (board
-      ? boardItems(req, tab === 'hidden' ? 'hidden' : 'reported', wanted)
-      : commentItems(req, tab, wanted))
+    const privateTab = tab === 'hidden' ? 'hidden' : 'reported'
+    const rows = await {
+      comments: () => commentItems(req, tab, wanted),
+      board: () => boardItems(req, privateTab, wanted),
+      trades: () => tradeItems(req, privateTab, wanted),
+    }[section]()
     hasMore = rows.length > PAGE_SIZE
     items = rows.slice(0, PAGE_SIZE)
   }
   // Sin los números la cola sirve igual, como el menú (PanelNav).
-  const pending = boardOn
-    ? await pendingBySection(req.payload.db.drizzle, req.user).catch((error: unknown) => {
-        captureException(error)
-        return null
-      })
-    : null
+  const pending =
+    sections.length > 1
+      ? await pendingBySection(req.payload.db.drizzle, req.user).catch((error: unknown) => {
+          captureException(error)
+          return null
+        })
+      : null
 
   const base = `${adminRoute}${COMMENTS_PATH}`
+  const see = (name: Section) => (name === 'comments' ? '' : `ver=${SECTION_PARAM[name]}`)
   const href = (nextTab: string, nextPage = 1) =>
-    `${base}?${board ? `ver=${BOARD_SECTION}&` : ''}tab=${nextTab}${nextPage > 1 ? `&page=${nextPage}` : ''}`
-  const texts = board ? tb : t
+    `${base}?${see(section) && `${see(section)}&`}tab=${nextTab}${nextPage > 1 ? `&page=${nextPage}` : ''}`
+  const texts = TEXTS[section]
 
   return (
     <DefaultTemplate
@@ -170,29 +209,27 @@ export async function CommentsView({ initPageResult, params, searchParams }: Adm
           <p role="status">{t.noAccess}</p>
         ) : (
           <>
-            {boardOn && (
+            {sections.length > 1 && (
               <nav className="ta-comments__sections" aria-label={tb.sectionsLabel}>
-                {(
-                  [
-                    [tb.sections.comments, base, pending?.comments, !board],
-                    [tb.sections.board, `${base}?ver=${BOARD_SECTION}`, pending?.board, board],
-                  ] as const
-                ).map(([name, to, count, current]) => (
-                  <Link
-                    key={name}
-                    href={to}
-                    prefetch={false}
-                    aria-current={current ? 'page' : undefined}
-                  >
-                    {name}
-                    {count ? (
-                      <span className="ta-nav__badge">
-                        <span aria-hidden="true">{count}</span>
-                        <span className="ta-sr-only">{navStrings.commentsPending(count)}</span>
-                      </span>
-                    ) : null}
-                  </Link>
-                ))}
+                {sections.map((name) => {
+                  const count = pending?.[name]
+                  return (
+                    <Link
+                      key={name}
+                      href={see(name) ? `${base}?${see(name)}` : base}
+                      prefetch={false}
+                      aria-current={name === section ? 'page' : undefined}
+                    >
+                      {tb.sections[name]}
+                      {count ? (
+                        <span className="ta-nav__badge">
+                          <span aria-hidden="true">{count}</span>
+                          <span className="ta-sr-only">{navStrings.commentsPending(count)}</span>
+                        </span>
+                      ) : null}
+                    </Link>
+                  )
+                })}
               </nav>
             )}
             <p className="ta-guide__intro">{texts.intro}</p>
@@ -210,11 +247,12 @@ export async function CommentsView({ initPageResult, params, searchParams }: Adm
             </nav>
             {/* Cambiar de pestaña o de página monta una lista nueva con lo que trajo el servidor. */}
             <CommentsQueue
-              key={`${board}-${tab}-${page}`}
+              key={`${section}-${tab}-${page}`}
               tab={tab}
               initialItems={items}
               adminRoute={adminRoute}
               boardOn={boardOn}
+              tradesOn={tradesOn}
               label={texts.listLabel}
             />
             {(page > 1 || hasMore) && (

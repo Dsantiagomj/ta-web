@@ -28,6 +28,16 @@ import {
 } from '@/lib/comments/store'
 import { member } from '@/lib/members/schema'
 import type { Drizzle } from '@/lib/members/viewer'
+import { tradesEnabled } from '@/lib/trades/flag'
+import {
+  listTradeModeration,
+  moderateTrade,
+  pendingTradeModeration,
+  type TradeItemKind,
+  type TradeModerationAction,
+  type TradeModerationItem,
+  type TradeModerationTab,
+} from '@/lib/trades/moderation'
 
 /** Quien pide la operación: el usuario del panel que Payload saca de la cookie, o nadie. */
 export type Moderator =
@@ -58,8 +68,9 @@ export const MODERATION_TABS = [
   'hidden',
   'all',
 ] as const satisfies readonly ModerationTab[]
-/** Las del tablero: sin «Todos», que serían conversaciones que nadie reportó. */
-export const BOARD_TABS = ['reported', 'hidden'] as const satisfies readonly BoardModerationTab[]
+/** Las del tablero y los intercambios: sin «Todos», que serían conversaciones que nadie reportó. */
+export const PRIVATE_TABS = ['reported', 'hidden'] as const satisfies readonly (BoardModerationTab &
+  TradeModerationTab)[]
 
 export const isModerationAction = (value: unknown): value is ModerationAction =>
   MODERATION_ACTIONS.includes(value as ModerationAction)
@@ -85,18 +96,19 @@ export async function queueFor(
 
 type Env = Record<string, string | undefined>
 
-/** Lo que espera en cada cola; la del tablero, `null` con el tablero apagado. */
+/** Lo que espera en cada cola; `null`, la del tablero o la de los intercambios si están apagados. */
 export async function pendingBySection(
   db: Drizzle,
   actor: Moderator,
   env: Env = process.env,
-): Promise<{ comments: number; board: number | null }> {
-  if (!canModerateComments(actor)) return { comments: 0, board: null }
-  const [comments, board] = await Promise.all([
+): Promise<{ comments: number; board: number | null; trades: number | null }> {
+  if (!canModerateComments(actor)) return { comments: 0, board: null, trades: null }
+  const [comments, board, trades] = await Promise.all([
     pendingModeration(db),
     boardEnabled(env) ? pendingBoardModeration(db) : null,
+    tradesEnabled(env) ? pendingTradeModeration(db) : null,
   ])
-  return { comments, board }
+  return { comments, board, trades }
 }
 
 /** El número del menú: 0 para quien no modera, sin consultar la base. */
@@ -105,8 +117,8 @@ export async function pendingFor(
   actor: Moderator,
   env: Env = process.env,
 ): Promise<number> {
-  const { comments, board } = await pendingBySection(db, actor, env)
-  return comments + (board ?? 0)
+  const { comments, board, trades } = await pendingBySection(db, actor, env)
+  return comments + (board ?? 0) + (trades ?? 0)
 }
 
 /** La cola del tablero (C1), con el mismo permiso que la de los comentarios. */
@@ -142,6 +154,36 @@ export async function moderateBoardAs(
   return { postDeleted: outcome === 'post_deleted' }
 }
 
+/** La cola de los intercambios de almas (C2), con el mismo permiso. */
+export async function tradeQueueFor(
+  db: Drizzle,
+  actor: Moderator,
+  tab: TradeModerationTab,
+  options: { limit?: number; offset?: number } = {},
+): Promise<TradeModerationItem[]> {
+  requireModerator(actor)
+  return listTradeModeration(db, tab, Date.now(), options)
+}
+
+/** Lo mismo con un mensaje de un intercambio; de una persona, solo «Está bien, dejarlo». */
+export async function moderateTradeAs(
+  db: Drizzle,
+  actor: Moderator,
+  input: { kind: TradeItemKind; id: string; action: TradeModerationAction },
+  env: Env = process.env,
+): Promise<void> {
+  requireModerator(actor)
+  if (!tradesEnabled(env)) throw new ModerationError('not_found', 'No existe.')
+  const { kind, id, action } = input
+  const known = kind === 'person' ? action === 'keep' : kind === 'message'
+  if (!known || !isModerationAction(action)) {
+    throw new ModerationError('invalid', 'Acción desconocida.')
+  }
+  if ((await moderateTrade(db, { kind, id }, action, Date.now)) === 'missing') {
+    throw new ModerationError('not_found', 'No existe.')
+  }
+}
+
 /** Ocultar, volver a mostrar, «Está bien, dejarlo» o borrar un comentario. */
 export async function moderateAs(
   db: Drizzle,
@@ -170,7 +212,7 @@ async function existingMember(db: Drizzle, memberId: string): Promise<string> {
   return found.id
 }
 
-/** Bloquea a un miembro: no comenta más y sus comentarios se ocultan. */
+/** Bloquea a un miembro: ni comenta, ni escribe en el tablero, ni intercambia almas. */
 export async function blockAs(
   db: Drizzle,
   actor: Moderator,

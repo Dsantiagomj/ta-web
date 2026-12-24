@@ -9,6 +9,7 @@ import {
 import { panelStrings } from '../lib/admin/strings'
 import { boardEnabled } from '../lib/board/flag'
 import { panelAuth } from '../lib/site/panel-host'
+import { tradesEnabled } from '../lib/trades/flag'
 import { PANEL_ROLES, adminOrSelf, isAdmin, isAdminField, isAdminUser } from './editorial-access'
 
 const s = panelStrings.users
@@ -123,11 +124,15 @@ export const Users: CollectionConfig = {
       defaultValue: false,
       // Solo un administrador da este permiso: un editor lo ve, pero no se lo cambia.
       access: { create: isAdminField, update: isAdminField },
-      // Una función, no un texto: el tablero se enciende con una variable (`boardEnabled`).
+      // Una función, no un texto: el tablero y los intercambios se encienden con una variable.
       admin: {
         position: 'sidebar',
-        description: () =>
-          boardEnabled(process.env) ? s.moderateBoardDescription : s.moderateCommentsDescription,
+        description: () => {
+          if (tradesEnabled(process.env)) return s.moderateTradesDescription
+          return boardEnabled(process.env)
+            ? s.moderateBoardDescription
+            : s.moderateCommentsDescription
+        },
       },
     },
   ],

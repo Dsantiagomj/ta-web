@@ -18,11 +18,13 @@ import {
   blockMemberAction,
   moderateBoardAction,
   moderateCommentAction,
+  moderateTradeAction,
   unblockMemberAction,
 } from './actions'
 
 const t = panelStrings.comments
 const tb = panelStrings.boardQueue
+const tt = panelStrings.tradeQueue
 
 /** Lo que dura la animación de salida; el CSS (src/app/(payload)/_panel-comments.scss) usa el mismo tiempo. */
 const LEAVE_MS = 260
@@ -38,10 +40,14 @@ const BUTTON: Record<QueueAction, string> = {
 
 // Lo que pide confirmación antes de llamar al servidor, y su texto.
 const CONFIRMS = new Set<QueueAction>(['delete', 'block', 'unblock'])
-const confirmText = (action: QueueAction, item: QueueItem, boardOn: boolean) => {
-  const block = boardOn ? tb : t
-  if (action === 'block') return block.confirmBlock(item.authorName)
-  if (action === 'unblock') return block.confirmUnblock(item.authorName)
+// Bloquear a alguien también lo saca del tablero y de los intercambios, si están encendidos: se dice.
+type Where = { boardOn: boolean; tradesOn: boolean }
+const blockTexts = ({ boardOn, tradesOn }: Where) => (tradesOn ? tt : boardOn ? tb : t)
+const confirmText = (action: QueueAction, item: QueueItem, where: Where) => {
+  const block = blockTexts(where)
+  if (action === 'block') return block.confirmBlock(item.authorName, where.boardOn)
+  if (action === 'unblock') return block.confirmUnblock(item.authorName, where.boardOn)
+  if (item.trade) return tb.confirmDelete.message
   return item.board ? tb.confirmDelete[item.board.kind] : t.confirmDelete
 }
 
@@ -55,15 +61,17 @@ export function CommentsQueue({
   tab,
   adminRoute,
   boardOn = false,
+  tradesOn = false,
   label: listLabel = t.listLabel,
 }: {
   initialItems: QueueItem[]
   tab: ModerationTab
   adminRoute: string
-  /** Con el tablero encendido, bloquear a alguien también lo saca de él, y se dice. */
   boardOn?: boolean
+  tradesOn?: boolean
   label?: string
 }) {
+  const where = { boardOn, tradesOn }
   const [items, setItems] = useState(initialItems)
   const [leaving, setLeaving] = useState<ReadonlySet<string>>(new Set())
   const [busy, setBusy] = useState<string | null>(null)
@@ -119,17 +127,20 @@ export function CommentsQueue({
           ? await unblockMemberAction({ memberId: item.memberId })
           : item.board
             ? await moderateBoardAction({ kind: item.board.kind, id: item.id, action })
-            : await moderateCommentAction({ commentId: item.id, action })
+            : item.trade
+              ? await moderateTradeAction({ kind: item.trade.kind, id: item.id, action })
+              : await moderateCommentAction({ commentId: item.id, action })
     setBusy(null)
     if (!result.ok) {
       setFailed(true)
-      setMessage(item.board && result.error === 'not_found' ? tb.notFound : t.errors[result.error])
+      const elsewhere = item.board ?? item.trade
+      setMessage(elsewhere && result.error === 'not_found' ? tb.notFound : t.errors[result.error])
       return
     }
     setFailed(false)
     setMessage(
       action === 'block' || action === 'unblock'
-        ? (boardOn ? tb : t).done[action](item.authorName)
+        ? blockTexts(where).done[action](item.authorName, boardOn)
         : t.done[action],
     )
     // La lista cambia sobre la actual, no sobre la de cuando se pulsó: otra acción pudo acabar
@@ -195,11 +206,7 @@ export function CommentsQueue({
                   </span>
                   {flags && <span className="ta-comments__flags">{flags}</span>}
                 </div>
-                {item.board?.around.length ? (
-                  <Around item={item} around={item.board.around} />
-                ) : (
-                  <p className="ta-comments__body">{item.body}</p>
-                )}
+                <Body item={item} />
                 <div className="ta-comments__acts">
                   {actionsFor(item).map((action) => (
                     <button
@@ -228,7 +235,7 @@ export function CommentsQueue({
         }}
       >
         <p id="ta-comments-confirm" className="ta-comments__dialog-text">
-          {confirming ? confirmText(confirming.action, confirming.item, boardOn) : ''}
+          {confirming ? confirmText(confirming.action, confirming.item, where) : ''}
         </p>
         <div className="ta-comments__dialog-acts">
           <button
@@ -253,14 +260,16 @@ export function CommentsQueue({
   )
 }
 
-/** Un mensaje del tablero entre los de justo antes y justo después, que solo dan contexto. */
-function Around({
-  item,
-  around,
-}: {
-  item: QueueItem
-  around: NonNullable<QueueItem['board']>['around']
-}) {
+/**
+ * El texto de una fila. Un mensaje del tablero o de un intercambio va entre los de justo antes y justo
+ * después, que solo dan contexto; de una persona reportada, lo último que se escribieron.
+ */
+function Body({ item }: { item: QueueItem }) {
+  const person = item.trade?.kind === 'person'
+  const { around = [] } = item.board ?? item.trade ?? {}
+  if (around.length === 0) {
+    return <p className="ta-comments__body">{person ? tt.nothing : item.body}</p>
+  }
   const near = (after: boolean) =>
     around
       .filter((one) => one.after === after)
@@ -270,12 +279,14 @@ function Around({
         </li>
       ))
   return (
-    <ol className="ta-comments__around" aria-label={tb.around}>
+    <ol className="ta-comments__around" aria-label={person ? tt.latest : tb.around}>
       {near(false)}
-      <li className="ta-comments__reported">
-        <span className="ta-sr-only">{tb.aroundHint}: </span>
-        <p className="ta-comments__body">{item.body}</p>
-      </li>
+      {!person && (
+        <li className="ta-comments__reported">
+          <span className="ta-sr-only">{tb.aroundHint}: </span>
+          <p className="ta-comments__body">{item.body}</p>
+        </li>
+      )}
       {near(true)}
     </ol>
   )

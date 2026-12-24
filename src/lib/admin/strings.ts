@@ -571,6 +571,8 @@ export const panelStrings = {
       spam: 'Spam o publicidad',
       offensive: 'Insulta o acosa',
       other: 'Otra cosa',
+      // Solo se elige en un intercambio de almas (C2).
+      cheat: 'Engaña en los cambios',
     },
     autoHidden: 'oculto solo',
     hidden: 'Oculto',
@@ -612,7 +614,7 @@ export const panelStrings = {
    */
   boardQueue: {
     sectionsLabel: 'De dónde',
-    sections: { comments: 'Comentarios de guías', board: 'Tablero' },
+    sections: { comments: 'Comentarios de guías', board: 'Tablero', trades: 'Intercambios' },
     intro:
       'Los anuncios y los mensajes del tablero que alguien reportó, y los que están ocultos. De ' +
       'un mensaje ves los de justo antes y después, no la conversación entera.',
@@ -638,6 +640,32 @@ export const panelStrings = {
       unblock: (name: string) => `${name} puede volver a comentar y a escribir en el tablero.`,
     },
     notFound: 'Eso ya no existe o cambió. Recarga la página.',
+  },
+  /** El intercambio de almas (C2) en la misma cola. Solo se usa con él encendido. */
+  tradeQueue: {
+    intro:
+      'Las personas y los mensajes que alguien reportó en un intercambio de almas, y los mensajes ' +
+      'ocultos. Ves unos pocos mensajes, no la conversación entera.',
+    tabsLabel: 'Qué ver de los intercambios',
+    listLabel: 'Personas y mensajes',
+    person: 'Persona reportada en un intercambio con',
+    message: 'Mensaje en un intercambio con',
+    gone: 'La conversación terminó',
+    latest: 'Lo último que se escribieron',
+    nothing: 'No se escribieron nada.',
+    confirmBlock: (name: string, board: boolean) =>
+      `¿Bloquear a ${name}? No podrá comentar${board ? ', escribir en el tablero' : ''} ni ` +
+      'intercambiar almas. Lo suyo deja de verse y sus intercambios abiertos se cancelan.',
+    confirmUnblock: (name: string, board: boolean) =>
+      `¿Desbloquear a ${name}? Podrá comentar${board ? ', escribir en el tablero' : ''} e ` +
+      'intercambiar almas otra vez, y vuelve a verse lo que ocultó el bloqueo. Los intercambios ' +
+      'cancelados no vuelven.',
+    done: {
+      block: (name: string, board: boolean) =>
+        `${name} ya no puede comentar${board ? ', escribir en el tablero' : ''} ni intercambiar almas.`,
+      unblock: (name: string, board: boolean) =>
+        `${name} puede volver a comentar${board ? ', a escribir en el tablero' : ''} y a intercambiar almas.`,
+    },
   },
   betaTesters: {
     singular: 'Tester de la beta',
@@ -667,6 +695,11 @@ export const panelStrings = {
       'Deja que esta cuenta modere los comentarios de las guías y los anuncios del tablero: ' +
       'ocultar, borrar y bloquear. Nada más. Un administrador ya puede, sin marcarlo. Solo un ' +
       'administrador lo cambia.',
+    // Con el intercambio de almas encendido (`tradesEnabled`), también lo que se reporta en él.
+    moderateTradesDescription:
+      'Deja que esta cuenta modere lo que los miembros escriben y reportan: ocultar, borrar y ' +
+      'bloquear. Nada más. Un administrador ya puede, sin marcarlo. Solo un administrador lo ' +
+      'cambia.',
     lastAdmin: 'Tiene que quedar al menos un administrador: dale ese permiso a otra cuenta antes.',
   },
   /** Por qué un campo no se deja cambiar (docs/research/backlog.md, A-23). */

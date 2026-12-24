@@ -8,13 +8,18 @@ import { panelStrings } from './strings'
 
 const t = panelStrings.comments
 
+type Near = { id: string; name: string; body: string; after: boolean }
+
 export type QueueItem = {
   id: string
   memberId: string
   authorName: string
   /** La cabeza de su clase, o `null` si no tiene personaje. */
   authorHead: string | null
-  /** Dónde está: la guía del comentario, con su sitio en el panel, o para qué es el anuncio. */
+  /**
+   * Dónde está: la guía del comentario, con su sitio en el panel, para qué es el anuncio o con quién
+   * era el intercambio.
+   */
   place: { before: string; name: string; path: string | null }
   body: string
   /** Hace cuánto, ya en palabras (se calcula en el servidor). */
@@ -32,19 +37,29 @@ export type QueueItem = {
     /** Ya no lo ve nadie y solo se puede borrar. */
     gone: keyof typeof panelStrings.boardQueue.gone | null
     /** De un mensaje, los de justo antes y justo después. */
-    around: { id: string; name: string; body: string; after: boolean }[]
+    around: Near[]
+  }
+  /** Solo de lo que viene de un intercambio de almas (C2). */
+  trade?: {
+    /** `person`: la persona, no algo que escribió; `id` es el del reporte y `body` va vacío. */
+    kind: 'person' | 'message'
+    /** Ya no lo lee nadie. */
+    gone: boolean
+    /** Los mensajes de alrededor del reportado o, de una persona, los últimos. */
+    around: Near[]
   }
 }
 
 export type QueueAction = ModerationAction | 'block' | 'unblock'
 
-const REASON_ORDER = ['spam', 'offensive', 'other'] as const
+const REASON_ORDER = ['spam', 'offensive', 'cheat', 'other'] as const
 
 /** «3 reportes · Spam o publicidad · oculto solo», «Oculto», «Oculto por bloqueo» o nada. */
 export function flagText(item: QueueItem): string {
   const gone = item.board?.gone
-  const text = reportText(item)
-  return gone ? [text, panelStrings.boardQueue.gone[gone]].filter(Boolean).join(' · ') : text
+    ? panelStrings.boardQueue.gone[item.board.gone]
+    : item.trade?.gone && panelStrings.tradeQueue.gone
+  return [reportText(item), gone].filter(Boolean).join(' · ')
 }
 
 function reportText(item: QueueItem): string {
@@ -63,11 +78,14 @@ function reportText(item: QueueItem): string {
 /**
  * Los botones de una fila, en orden. Con el autor bloqueado, «Desbloquear» ocupa el sitio de
  * «Bloquear» y no hay «Volver a mostrar»: el servidor no enseña nada suyo mientras dure. Lo del
- * tablero que ya no ve nadie solo se borra.
+ * tablero o de un intercambio que ya no ve nadie solo se borra. De una persona reportada no hay nada
+ * que ocultar ni borrar: se la bloquea o se deja.
  */
 export function actionsFor(item: QueueItem): QueueAction[] {
+  const block = item.authorBlocked ? 'unblock' : 'block'
+  if (item.trade?.kind === 'person') return ['keep', block]
   const actions: QueueAction[] = []
-  if (item.board?.gone) {
+  if (item.board?.gone || item.trade?.gone) {
     // Ni ocultar ni volver a mostrar.
   } else if (item.status === 'hidden') {
     if (!item.authorBlocked) actions.push('show')
@@ -75,12 +93,11 @@ export function actionsFor(item: QueueItem): QueueAction[] {
     actions.push('hide')
     if (item.reports > 0) actions.push('keep')
   }
-  actions.push('delete')
-  actions.push(item.authorBlocked ? 'unblock' : 'block')
+  actions.push('delete', block)
   return actions
 }
 
-/** Si algo sale en una pestaña: lo mismo que pregunta la base (listModeration, listBoardModeration). */
+/** Si algo sale en una pestaña: lo mismo que pregunta la base (listModeration y sus iguales). */
 const inTab = (tab: ModerationTab, item: QueueItem) =>
   tab === 'all' ||
   (tab === 'hidden' && item.status === 'hidden') ||
@@ -99,8 +116,8 @@ const afterAction = (item: QueueItem, action: QueueAction): QueueItem => {
       return {
         ...item,
         authorBlocked: true,
-        // En el tablero no cambia nada más: lo reportado sigue esperando una decisión.
-        ...(item.status === 'published' && !item.board
+        // Fuera de los comentarios no cambia nada más: lo reportado sigue esperando una decisión.
+        ...(item.status === 'published' && !item.board && !item.trade
           ? { status: 'hidden', hiddenBy: 'block' }
           : {}),
       } as QueueItem
@@ -135,13 +152,12 @@ export function applyAction(
     const goes = (item: QueueItem) =>
       item.id === id || (postDeleted && item.board?.postId === target.board?.postId)
     // Lo borrado tampoco sigue de contexto en los demás.
-    const without = (item: QueueItem): QueueItem =>
-      item.board
-        ? {
-            ...item,
-            board: { ...item.board, around: item.board.around.filter((one) => one.id !== id) },
-          }
-        : item
+    const others = (around: Near[]) => around.filter((one) => one.id !== id)
+    const without = ({ board, trade, ...item }: QueueItem): QueueItem => ({
+      ...item,
+      ...(board && { board: { ...board, around: others(board.around) } }),
+      ...(trade && { trade: { ...trade, around: others(trade.around) } }),
+    })
     return { items: items.map(without), left: items.filter(goes).map((item) => item.id) }
   }
   const touched = (item: QueueItem) =>
