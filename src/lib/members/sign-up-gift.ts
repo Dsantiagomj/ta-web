@@ -19,6 +19,13 @@ function reasonOf(error: unknown): string {
   return error instanceof Error ? error.name : 'Error'
 }
 
+/** Avisa a Sentry con un error nuevo, sin la causa: el de Drizzle lleva los valores de la consulta. */
+function report(action: 'dar' | 'leer', error: unknown): void {
+  captureException(new Error(`No se pudo ${action} el regalo de Navidad (${reasonOf(error)})`), {
+    tags: { operation: 'sign-up-gift' },
+  })
+}
+
 /**
  * Añade el derecho si el regalo sigue abierto y la cuenta nunca lo tuvo (uno revocado no vuelve).
  * Nunca lanza: sin regalo, el registro sigue. Bloquea la fila del miembro antes de mirar, así que
@@ -54,27 +61,33 @@ export async function giveSignUpGift(
       })
     })
   } catch (error) {
-    // Un error nuevo, sin la causa: el de Drizzle lleva los valores de la consulta.
-    captureException(new Error(`No se pudo dar el regalo de Navidad (${reasonOf(error)})`), {
-      tags: { operation: 'sign-up-gift' },
-    })
+    report('dar', error)
   }
 }
 
-/** Si esa cuenta tiene el regalo vigente: la bienvenida solo lo cuenta a quien lo recibió. */
+/**
+ * Si esa cuenta tiene el regalo vigente: la bienvenida solo lo cuenta a quien lo recibió. Nunca
+ * lanza: la línea es un adorno, y sin ella la persona sigue creando su personaje.
+ */
 export async function hasSignUpGift(db: Drizzle, email: string, now: Date): Promise<boolean> {
-  const [found] = await db
-    .select({ id: memberEntitlement.id })
-    .from(memberEntitlement)
-    .innerJoin(member, eq(member.id, memberEntitlement.memberId))
-    .where(
-      and(
-        eq(member.email, email),
-        eq(memberEntitlement.plan, GIFT_PLAN),
-        eq(memberEntitlement.status, 'active'),
-        gt(memberEntitlement.currentPeriodEnd, now),
-      ),
-    )
-    .limit(1)
-  return found !== undefined
+  if (now >= GIFT_ENDS) return false
+  try {
+    const [found] = await db
+      .select({ id: memberEntitlement.id })
+      .from(memberEntitlement)
+      .innerJoin(member, eq(member.id, memberEntitlement.memberId))
+      .where(
+        and(
+          eq(member.email, email),
+          eq(memberEntitlement.plan, GIFT_PLAN),
+          eq(memberEntitlement.status, 'active'),
+          gt(memberEntitlement.currentPeriodEnd, now),
+        ),
+      )
+      .limit(1)
+    return found !== undefined
+  } catch (error) {
+    report('leer', error)
+    return false
+  }
 }
