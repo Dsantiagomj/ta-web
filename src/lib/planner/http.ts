@@ -1,8 +1,8 @@
 // GET /api/planificador (PREM-10): los datos del planificador solo para un miembro con Premium
 // vigente, como notes-http para las notas.
-import { captureException } from '@sentry/nextjs'
-
+import { reply } from '@/lib/http/reply'
 import { membersEnabled } from '@/lib/members/flags'
+import { replyToFailure } from '@/lib/members/gone'
 import { getViewer, type Drizzle, type ViewerDeps } from '@/lib/members/viewer'
 
 import { readPlannerData } from './queries'
@@ -16,13 +16,6 @@ export type PlannerHttpDeps = {
   /** De dónde salen los datos; por defecto la caché (readPlannerData). */
   read?: () => Promise<PlannerData>
 }
-
-const NO_STORE = 'private, no-store'
-
-const reply = (status: number, body?: unknown): Response =>
-  body === undefined
-    ? new Response(null, { status, headers: { 'Cache-Control': NO_STORE } })
-    : Response.json(body, { status, headers: { 'Cache-Control': NO_STORE } })
 
 /**
  * GET /api/planificador: los datos solo para un miembro con Premium vigente (la página los pide
@@ -44,7 +37,6 @@ export async function handlePlannerGet(
     if (!viewer.premium) return reply(403, { error: 'premium_required' })
     return reply(200, await (deps.read ?? readPlannerData)())
   } catch (error) {
-    captureException(error)
-    return reply(500)
+    return replyToFailure(error, reply, request, deps)
   }
 }

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import { eq, inArray } from '@payloadcms/db-postgres/drizzle'
+import { eq, inArray, like } from '@payloadcms/db-postgres/drizzle'
 import type { Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -15,6 +15,7 @@ import {
 import { handleCodePost, handleDeletePost, handleExportPost } from '@/lib/members/account-http'
 import { AVATAR_MAX_BYTES } from '@/lib/members/avatar'
 import { handleAvatarDelete, handleAvatarGet, handleAvatarPost } from '@/lib/members/avatar-http'
+import { MemberGoneError } from '@/lib/members/gone'
 import {
   handleGroupDelete,
   handleGroupInvite,
@@ -78,7 +79,9 @@ type Route = {
   handler: Handler
   method?: string
   /** La clave del contador del miembro que mira esta ruta, sin su id. */
-  limit?: { key: string; windowMs: number }
+  limit?: { key: string; max: number; windowMs: number }
+  /** Los demás contadores que gasta la misma petición. */
+  others?: string[]
   steps: Step[]
   /** Lo que contesta sin ningún defecto. */
   clean: [status: number, error?: string]
@@ -92,10 +95,11 @@ type Route = {
 }
 
 const MINUTE = 60_000
-const PROGRESS = { key: 'progress', windowMs: MINUTE }
-const SAVED = { key: 'saved-guides', windowMs: MINUTE }
-const EDITS = { key: 'comment-edits', windowMs: MINUTE }
-const AVATAR = { key: 'avatar', windowMs: 10 * MINUTE }
+const HOUR = 60 * MINUTE
+const PROGRESS = { key: 'progress', max: 120, windowMs: MINUTE }
+const SAVED = { key: 'saved-guides', max: 60, windowMs: MINUTE }
+const EDITS = { key: 'comment-edits', max: 30, windowMs: MINUTE }
+const AVATAR = { key: 'avatar', max: 10, windowMs: 10 * MINUTE }
 
 const OFF: Step = ['off', 404]
 const ORIGIN_403: Step = ['origin', 403]
@@ -227,7 +231,8 @@ const ROUTES: Route[] = [
     name: 'POST /api/cuenta/codigo',
     handler: route(handleCodePost),
     method: 'POST',
-    limit: { key: 'account-code-send', windowMs: 10 * MINUTE },
+    limit: { key: 'account-code-send', max: 3, windowMs: 10 * MINUTE },
+    others: ['account-code-send-day'],
     body: { action: 'otra' },
     maxBytes: 4 * KB,
     steps: [...WRITE, ...JSON_BODY],
@@ -237,7 +242,7 @@ const ROUTES: Route[] = [
     name: 'POST /api/cuenta/exportar',
     handler: route(handleExportPost),
     method: 'POST',
-    limit: { key: 'account-export', windowMs: MINUTE },
+    limit: { key: 'account-export', max: 5, windowMs: MINUTE },
     body: {},
     maxBytes: 4 * KB,
     steps: [...WRITE, ...JSON_BODY],
@@ -247,7 +252,7 @@ const ROUTES: Route[] = [
     name: 'POST /api/cuenta/borrar',
     handler: route(handleDeletePost),
     method: 'POST',
-    limit: { key: 'account-delete', windowMs: 10 * MINUTE },
+    limit: { key: 'account-delete', max: 5, windowMs: 10 * MINUTE },
     body: { email: 'otro@torrentearcano.test' },
     field: { email: 7 },
     maxBytes: 4 * KB,
@@ -365,7 +370,7 @@ const ROUTES: Route[] = [
     name: 'POST /api/comentarios',
     handler: route(handleCommentsPost),
     method: 'POST',
-    limit: { key: 'comments', windowMs: 60 * MINUTE },
+    limit: { key: 'comments', max: 5, windowMs: HOUR },
     body: { guideId: GUIDE, body: 'Hola' },
     field: { guideId: 'x' },
     maxBytes: 8 * KB,
@@ -403,7 +408,7 @@ const ROUTES: Route[] = [
     name: 'POST /api/comentarios/:id/reporte',
     handler: handleCommentReport as Handler,
     method: 'POST',
-    limit: { key: 'comment-reports', windowMs: 60 * MINUTE },
+    limit: { key: 'comment-reports', max: 20, windowMs: HOUR },
     body: { reason: 'spam' },
     field: { reason: 'x' },
     maxBytes: 8 * KB,
@@ -450,6 +455,33 @@ const ROUTES: Route[] = [
     limit: SAVED,
     steps: [...WRITE, ['id', 404, 'unknown_guide']],
     clean: [204],
+  },
+]
+
+const named = (name: string) => ROUTES.find((target) => target.name === name)!
+
+/** Cada contador de cada ruta. */
+type Limited = Route & { limit: NonNullable<Route['limit']> }
+const WITH_CODE = {
+  ...named('POST /api/cuenta/exportar'),
+  body: { code: '123456', challenge: 'x' },
+}
+const LIMITED: Limited[] = [
+  ...ROUTES.filter((target): target is Limited => target.limit !== undefined),
+  {
+    ...named('POST /api/cuenta/codigo'),
+    limit: { key: 'account-code-send-day', max: 10, windowMs: 24 * HOUR },
+    others: ['account-code-send'],
+  },
+  {
+    ...WITH_CODE,
+    limit: { key: 'account-code-check', max: 5, windowMs: 10 * MINUTE },
+    others: ['account-export', 'account-code-check-day'],
+  },
+  {
+    ...WITH_CODE,
+    limit: { key: 'account-code-check-day', max: 20, windowMs: 24 * HOUR },
+    others: ['account-export', 'account-code-check'],
   },
 ]
 
@@ -508,27 +540,50 @@ function bodyWith(target: Route, defects: ReadonlySet<Defect>): string | undefin
   return JSON.stringify(first === 'field' ? { ...target.body, ...target.field } : target.body)
 }
 
+const memberWith = (defects: ReadonlySet<Defect>) =>
+  members[defects.has('free') ? 'free' : 'premium']
+
+const clearCounters = (memberId: string, keys: string[]) =>
+  payload.db.drizzle.delete(memberRateLimit).where(
+    inArray(
+      memberRateLimit.key,
+      keys.map((key) => `${key}:${memberId}`),
+    ),
+  )
+
+/** La petición con estos defectos y el contador de la ruta a cero, o gastado con `limit`. */
 async function call(
   target: Route,
   defects: ReadonlySet<Defect>,
   extra: Record<string, unknown> = {},
 ): Promise<Response> {
-  const memberId = members[defects.has('free') ? 'free' : 'premium']
+  if (target.limit) {
+    const { key, windowMs } = target.limit
+    const memberId = memberWith(defects)
+    await clearCounters(memberId, [key])
+    if (defects.has('limit')) {
+      await payload.db.drizzle.insert(memberRateLimit).values({
+        id: randomUUID(),
+        key: `${key}:${memberId}`,
+        count: 1_000_000,
+        lastRequest: NOW + windowMs,
+      })
+    }
+  }
+  return request(target, defects, extra)
+}
+
+async function request(
+  target: Route,
+  defects: ReadonlySet<Defect>,
+  extra: Record<string, unknown> = {},
+): Promise<Response> {
+  const memberId = memberWith(defects)
   const headers = new Headers({ origin: defects.has('origin') ? 'https://otro.test' : ORIGIN })
   if (!defects.has('session')) headers.set('x-miembro', memberId)
   if (target.body) {
     const good = target.name.includes('avatar') ? 'image/png' : 'application/json; charset=utf-8'
     headers.set('content-type', defects.has('type') ? 'text/plain' : good)
-  }
-  if (target.limit) {
-    const key = `${target.limit.key}:${memberId}`
-    await payload.db.drizzle.delete(memberRateLimit).where(eq(memberRateLimit.key, key))
-    if (defects.has('limit')) {
-      const lastRequest = NOW + target.limit.windowMs
-      await payload.db.drizzle
-        .insert(memberRateLimit)
-        .values({ id: randomUUID(), key, count: 1_000_000, lastRequest })
-    }
   }
   vi.stubEnv('MEMBERS_ENABLED', defects.has('off') ? '' : '1')
   const env = { ...ENV, MEMBERS_ENABLED: defects.has('off') ? '' : '1' }
@@ -581,13 +636,8 @@ afterEach(() => {
 
 afterAll(async () => {
   await payload.db.drizzle.delete(member).where(inArray(member.id, created))
-  const keys = [...new Set(ROUTES.flatMap(({ limit }) => (limit ? [limit.key] : [])))]
-  await payload.db.drizzle.delete(memberRateLimit).where(
-    inArray(
-      memberRateLimit.key,
-      created.flatMap((id) => keys.map((key) => `${key}:${id}`)),
-    ),
-  )
+  const keys = LIMITED.map(({ limit }) => limit.key)
+  for (const id of created) await clearCounters(id, keys)
   await payload.destroy()
 })
 
@@ -620,9 +670,58 @@ describe.each(ROUTES)('$name', (target) => {
   })
 })
 
+// Las claves viven en Postgres y las ventanas y el Retry-After los ve el navegador: ninguno cambia.
+describe('los contadores', () => {
+  const CLEAN = new Set<Defect>()
+
+  const counters = async (memberId: string) => {
+    const rows = await payload.db.drizzle
+      .select({ key: memberRateLimit.key, count: memberRateLimit.count })
+      .from(memberRateLimit)
+      .where(like(memberRateLimit.key, `%:${memberId}`))
+    return Object.fromEntries(rows.map(({ key, count }) => [key.split(':')[0], count]))
+  }
+
+  it.each(LIMITED)('$name: $limit.key, $limit.max cada $limit.windowMs ms', async (target) => {
+    const { limit, others = [] } = target
+    const me = members.premium
+    const at = async (now: number) => {
+      await clearCounters(me, others)
+      return request(target, CLEAN, { now: () => now })
+    }
+
+    expect((await at(NOW)).status).not.toBe(429)
+    expect(await counters(me)).toEqual(
+      Object.fromEntries([limit.key, ...others].map((key) => [key, 1])),
+    )
+
+    await payload.db.drizzle
+      .update(memberRateLimit)
+      .set({ count: limit.max - 1 })
+      .where(eq(memberRateLimit.key, `${limit.key}:${me}`))
+    expect((await at(NOW + 1)).status).not.toBe(429)
+
+    // La ventana es fija: cuenta desde la primera petición, y gastarla no la alarga.
+    for (const now of [NOW + 2, NOW + limit.windowMs - 1]) {
+      expect(await shown(await at(now))).toEqual(refusal(target, 429, 'rate_limited'))
+    }
+    expect((await at(NOW + limit.windowMs)).status).not.toBe(429)
+    expect((await counters(me))[limit.key]).toBe(1)
+  })
+})
+
+it('GET /api/planificador: la cuenta que se borra a mitad es un 401, y no un error del sitio', async () => {
+  const target = named('GET /api/planificador')
+  const read = async () => {
+    await payload.db.drizzle.delete(member).where(eq(member.id, members.premium))
+    throw new MemberGoneError()
+  }
+  expect(await shown(await call(target, new Set(), { read }))).toEqual(refusal(target, 401))
+  expect(captureException).not.toHaveBeenCalled()
+})
+
 // SA-33: el progreso, los personajes y el avatar leen el cuerpo como las demás rutas.
 describe('el lector de cuerpos', () => {
-  const named = (name: string) => ROUTES.find((target) => target.name === name)!
   const send = (target: Route, body: BodyInit) =>
     target.handler(
       new Request(`${ORIGIN}/api/x`, {
