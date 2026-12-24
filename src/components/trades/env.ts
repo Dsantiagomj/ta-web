@@ -2,7 +2,7 @@ import type { Character } from '@/lib/checklists/progress/character'
 import type { Progress } from '@/lib/checklists/progress/store'
 
 import type { Souls } from './souls'
-import type { View } from './trades-url'
+import type { View } from './view'
 import type { TradeDetail, TradeSummary } from './types'
 import type { Mine } from './use-trades'
 

@@ -14,7 +14,7 @@ export type WayBack = ReturnWay &
   }
 
 export const boardWay = createReturnWay<WayBack>(BOARD_WAY_BACK_KEY, BOARD_PATH, ['place'])
-export const { save: saveWay, forget: forgetWay, has: hasWay, useWay, saved } = boardWay
+export const { save: saveWay, forget: forgetWay, useWay, saved } = boardWay
 
 /** En el tablero, apunta lo que se está viendo, para que el panel vuelva con ello. */
 export function keepView({ mine, post, form, para }: BoardView) {

@@ -25,7 +25,8 @@ import {
   mergeTrade,
   previousOf,
 } from '@/components/trades/trade-logic'
-import { LIST, tradesHref, viewOf, type View } from '@/components/trades/trades-url'
+import { tradesHref, viewOf } from '@/components/trades/trades-url'
+import { LIST, type View } from '@/components/trades/view'
 import type {
   MyTrades,
   PeoplePage,

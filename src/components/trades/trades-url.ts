@@ -1,20 +1,9 @@
 // Lo que enseña la página de los intercambios va en su dirección, para volver a ello y llegar desde la
 // lista del Ocre. El panel guarda lo mismo mientras está abierto.
 
-export type Tab = 'people' | 'mine' | 'souls'
-export type View = {
-  tab: Tab
-  /** El alma de la que se busca gente; 0, ninguna. */
-  soul: number
-  /** El cambio abierto, o el que se contesta con `counter`. */
-  trade: string
-  counter: boolean
-  /** El personaje a quien se le arma una oferta. */
-  person: string
-}
+import type { View } from './view'
 
 export const TRADES_PATH = '/intercambios'
-export const LIST: View = { tab: 'people', soul: 0, trade: '', counter: false, person: '' }
 
 const TAB_OF = { mios: 'mine', almas: 'souls' } as const
 // Van en la ruta de una petición: nada que la lleve a otro sitio.

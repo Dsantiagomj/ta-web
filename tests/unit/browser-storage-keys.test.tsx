@@ -6,9 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PanelNavClient } from '@/components/admin/panel-nav/PanelNavClient'
 import { ReplyNotice } from '@/components/board/ReplyNotice'
 import { useDraft } from '@/components/board/use-draft'
-import { forgetWay, hasWay, saveWay } from '@/components/board/way-back'
+import { hasSavedWay } from '@/components/board/saved-way'
+import { forgetWay, saveWay } from '@/components/board/way-back'
 import { TradeNotice } from '@/components/trades/TradeNotice'
-import { LIST } from '@/components/trades/trades-url'
+import { LIST } from '@/components/trades/view'
 import * as tradesWay from '@/components/trades/way-back'
 import { createBackup } from '@/components/checklist/progress-shared'
 import { savedStep, saveStep } from '@/components/game/overlay/read-guide'
@@ -16,6 +17,7 @@ import { takeGrown } from '@/components/game/overlay/grown'
 import { useWindowTools } from '@/components/game/overlay/window-parts'
 import { NoticeClose } from '@/components/home/NoticeClose'
 import { recalledEmail, rememberEmail } from '@/components/members/entrar/pending-email'
+import { BOARD_WAY_BACK_KEY } from '@/lib/browser-storage/keys'
 import { readCharacters, writeCharacters } from '@/lib/checklists/progress/character'
 import { noteRecent, readRecent } from '@/lib/checklists/progress/character-list'
 import { pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
@@ -325,7 +327,7 @@ describe('el tablero de anuncios', () => {
     saveWay(way)
     expect(all()).toEqual({})
     expect(all(window.sessionStorage)).toEqual({ 'ta-web:tablero-vuelta': JSON.stringify(way) })
-    expect(hasWay()).toBe(true)
+    expect(hasSavedWay(BOARD_WAY_BACK_KEY)).toBe(true)
     forgetWay()
     expect(all(window.sessionStorage)).toEqual({})
   })

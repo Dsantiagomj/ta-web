@@ -9,8 +9,10 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 
-import { say } from '@/components/board/say'
+import { hasSavedWay } from '@/components/board/saved-way'
 import { StaticImg } from '@/components/site/StaticImg'
+import { showToast } from '@/components/ui/toast'
+import { TRADES_WAY_BACK_KEY } from '@/lib/browser-storage/keys'
 import { onShownSouls, shownSouls } from '@/lib/checklists/progress/souls-shown'
 
 import { tradeButtonStrings as s } from './button-strings'
@@ -18,12 +20,12 @@ import { buttonText } from './button-text'
 import { clearMarks, paintMarks } from './marks'
 import type { News } from './news'
 import type { Start, TradePanelProps } from './TradePanel'
-import { LIST, type View } from './trades-url'
 import type { TradeSummary } from './types'
 import { activeCharacter, useCharacters } from './use-character'
 import { useDue } from './use-news'
 import { useSummary } from './use-summary'
-import { hasWay, type WayBack } from './way-back'
+import { LIST, type View } from './view'
+import type { WayBack } from './way-back'
 
 import '@/components/board/board-button.css'
 import './trade-button.css'
@@ -76,7 +78,7 @@ export function TradeSlot({
       setStart({ view, still })
       setOpen(true)
     } catch {
-      say(s.failed)
+      showToast(s.failed)
     }
     setLoading(false)
   }
@@ -89,7 +91,7 @@ export function TradeSlot({
     let left = false
     let stop: (() => void) | undefined
     const back = (restored: boolean) => {
-      if (!hasWay()) return
+      if (!hasSavedWay(TRADES_WAY_BACK_KEY)) return
       void import('./come-back').then(({ backToList }) => {
         if (!left) stop = backToList(slot, restored, showBack, () => setOpen(false)) ?? stop
       })
