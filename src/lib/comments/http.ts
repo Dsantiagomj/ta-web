@@ -9,10 +9,11 @@
 import { readJsonBody } from '@/lib/http/json'
 import { originIsOurs } from '@/lib/http/origin'
 import { reply } from '@/lib/http/reply'
-import { membersEnabled, membersMode } from '@/lib/members/flags'
+import { membersMode } from '@/lib/members/flags'
 import { replyToFailure } from '@/lib/members/gone'
 import { overLimit } from '@/lib/members/rate-limit'
-import { getViewer, memberDb, type Drizzle, type ViewerDeps } from '@/lib/members/viewer'
+import { memberRoute, type RouteDeps } from '@/lib/members/route'
+import { memberDb } from '@/lib/members/viewer'
 import { VISITOR } from '@/lib/site/read-access'
 
 import {
@@ -35,14 +36,7 @@ import {
   type PublicComment,
 } from './store'
 
-type Env = Record<string, string | undefined>
-
-export type CommentsDeps = {
-  auth?: ViewerDeps['auth']
-  db?: Drizzle
-  /** El reloj en ms, para las pruebas. */
-  now?: () => number
-  env?: Env
+export type CommentsDeps = RouteDeps & {
   /** Si la guía existe y está publicada; por defecto pregunta a Payload. */
   guidePublished?: (guideId: number) => Promise<boolean>
 }
@@ -61,6 +55,7 @@ const MAX_BODY_BYTES = 8 * 1024
 const WRITES = { key: 'comments', ...COMMENT_LIMIT }
 const EDITS = { key: 'comment-edits', ...EDIT_LIMIT }
 const REPORTS = { key: 'comment-reports', ...REPORT_LIMIT }
+const WRITE = { origin: true }
 
 // El tablero y los intercambios la importan de aquí.
 export { originIsOurs }
@@ -88,40 +83,17 @@ export async function guidePublishedInPayload(guideId: number): Promise<boolean>
   return found.docs.length > 0
 }
 
-/** Lo común de las escrituras: cuentas encendidas, Origin y sesión. */
-async function signedIn(
-  request: Request,
-  deps: CommentsDeps,
-): Promise<{ memberId: string; db: Drizzle; now: number; env: Env } | Response> {
-  const env = deps.env ?? process.env
-  if (!membersEnabled(env)) return reply(404)
-  if (!originIsOurs(request, env)) return reply(403)
-  const db = deps.db ?? (await memberDb())
-  const viewer = await getViewer(request.headers, { auth: deps.auth, db })
-  if (!viewer.signedIn) return reply(401)
-  return { memberId: viewer.memberId, db, now: (deps.now ?? Date.now)(), env }
-}
-
-async function guarded(
-  request: Request,
-  deps: CommentsDeps,
-  work: () => Promise<Response>,
-): Promise<Response> {
-  try {
-    return await work()
-  } catch (error) {
-    return replyToFailure(error, reply, request, deps)
-  }
-}
-
 /**
  * GET /api/comentarios?guide=<id>&before=<cursor>: una página de comentarios publicados, la misma
  * para todos (S20.3: todo el mundo lee). La CDN la guarda sin mirar la cookie, así que aquí no se
  * lee nunca la sesión, ni para quien la tiene. En la beta cerrada no hay hilo público: 404.
  */
-export function handleCommentsGet(request: Request, deps: CommentsDeps = {}): Promise<Response> {
-  return guarded(request, deps, async () => {
-    if (membersMode(deps.env ?? process.env) !== 'on') return reply(404)
+export async function handleCommentsGet(
+  request: Request,
+  deps: CommentsDeps = {},
+): Promise<Response> {
+  if (membersMode(deps.env ?? process.env) !== 'on') return reply(404)
+  try {
     const params = new URL(request.url).searchParams
     const guideId = parseGuideId(params.get('guide'))
     if (guideId === null) return reply(400, { error: 'invalid_guide' })
@@ -130,7 +102,9 @@ export function handleCommentsGet(request: Request, deps: CommentsDeps = {}): Pr
       now: (deps.now ?? Date.now)(),
     })
     return reply(200, { ...page, viewer: { signedIn: false } }, { 'Cache-Control': PUBLIC_THREAD })
-  })
+  } catch (error) {
+    return replyToFailure(error, reply, request, deps)
+  }
 }
 
 /**
@@ -142,22 +116,18 @@ export function handleMemberCommentsGet(
   request: Request,
   deps: CommentsDeps = {},
 ): Promise<Response> {
-  return guarded(request, deps, async () => {
-    if (!membersEnabled(deps.env ?? process.env)) return reply(404)
-    const params = new URL(request.url).searchParams
-    const guideId = parseGuideId(params.get('guide'))
-    if (guideId === null) return reply(400, { error: 'invalid_guide' })
-    const db = deps.db ?? (await memberDb())
-    const viewer = await getViewer(request.headers, { auth: deps.auth, db })
-    if (!viewer.signedIn) return reply(401)
+  const params = new URL(request.url).searchParams
+  const guideId = parseGuideId(params.get('guide'))
+  const invalid = guideId === null ? 'invalid_guide' : null
+  return memberRoute(request, deps, { invalid }, async ({ db, memberId, now }) => {
     const [page, author, blocked] = await Promise.all([
-      listGuideComments(db, guideId, {
-        viewerId: viewer.memberId,
+      listGuideComments(db, guideId!, {
+        viewerId: memberId,
         before: params.get('before'),
-        now: (deps.now ?? Date.now)(),
+        now,
       }),
-      commentAuthor(db, viewer.memberId),
-      isBlocked(db, viewer.memberId),
+      commentAuthor(db, memberId),
+      isBlocked(db, memberId),
     ])
     return reply(200, { ...page, viewer: { signedIn: true, canWrite: !blocked, author } })
   })
@@ -165,16 +135,13 @@ export function handleMemberCommentsGet(
 
 /** POST /api/comentarios `{guideId, body}`: publica al momento (S20.1). */
 export function handleCommentsPost(request: Request, deps: CommentsDeps = {}): Promise<Response> {
-  return guarded(request, deps, async () => {
-    const who = await signedIn(request, deps)
-    if (who instanceof Response) return who
+  return memberRoute(request, deps, WRITE, async ({ db, memberId, now }) => {
     const fields = await readJson(request, ['guideId', 'body'])
     if (fields instanceof Response) return fields
     const guideId = parseGuideId(fields.guideId)
     if (guideId === null) return reply(400, { error: 'invalid_guide' })
     const body = parseCommentBody(fields.body)
     if (body === null) return reply(400, { error: 'invalid_body' })
-    const { db, memberId, now } = who
     if (await isBlocked(db, memberId)) return reply(403, { error: 'blocked' })
     // El límite antes de preguntar a Payload: ids inventados no dan consultas sin tope.
     const refused = await overLimit(db, memberId, WRITES, now)
@@ -206,24 +173,18 @@ export function handleCommentPatch(
   id: string,
   deps: CommentsDeps = {},
 ): Promise<Response> {
-  return guarded(request, deps, async () => {
-    const who = await signedIn(request, deps)
-    if (who instanceof Response) return who
+  return memberRoute(request, deps, WRITE, async ({ db, memberId, now }) => {
     if (!isCommentId(id)) return reply(404)
-    const refused = await overLimit(who.db, who.memberId, EDITS, who.now)
+    const refused = await overLimit(db, memberId, EDITS, now)
     if (refused) return refused
     const fields = await readJson(request, ['body'])
     if (fields instanceof Response) return fields
     const body = parseCommentBody(fields.body)
     if (body === null) return reply(400, { error: 'invalid_body' })
-    const result = await editComment(
-      who.db,
-      { commentId: id, memberId: who.memberId, body },
-      who.now,
-    )
+    const result = await editComment(db, { commentId: id, memberId, body }, now)
     if (result === 'not_found') return reply(404)
     if (result === 'too_late') return reply(409, { error: 'edit_window_closed' })
-    return reply(200, { comment: { id, body, editedAt: new Date(who.now).toISOString() } })
+    return reply(200, { comment: { id, body, editedAt: new Date(now).toISOString() } })
   })
 }
 
@@ -233,13 +194,11 @@ export function handleCommentDelete(
   id: string,
   deps: CommentsDeps = {},
 ): Promise<Response> {
-  return guarded(request, deps, async () => {
-    const who = await signedIn(request, deps)
-    if (who instanceof Response) return who
+  return memberRoute(request, deps, WRITE, async ({ db, memberId, now }) => {
     if (!isCommentId(id)) return reply(404)
-    const refused = await overLimit(who.db, who.memberId, EDITS, who.now)
+    const refused = await overLimit(db, memberId, EDITS, now)
     if (refused) return refused
-    const removed = await deleteOwnComment(who.db, { commentId: id, memberId: who.memberId })
+    const removed = await deleteOwnComment(db, { commentId: id, memberId })
     return reply(removed ? 204 : 404)
   })
 }
@@ -253,19 +212,17 @@ export function handleCommentReport(
   id: string,
   deps: CommentsDeps = {},
 ): Promise<Response> {
-  return guarded(request, deps, async () => {
-    const who = await signedIn(request, deps)
-    if (who instanceof Response) return who
+  return memberRoute(request, deps, WRITE, async ({ db, memberId, now }) => {
     if (!isCommentId(id)) return reply(404)
     const fields = await readJson(request, ['reason'])
     if (fields instanceof Response) return fields
     if (!isReportReason(fields.reason)) return reply(400, { error: 'invalid_reason' })
-    const refused = await overLimit(who.db, who.memberId, REPORTS, who.now)
+    const refused = await overLimit(db, memberId, REPORTS, now)
     if (refused) return refused
     const result = await reportComment(
-      who.db,
-      { commentId: id, reporterId: who.memberId, reason: fields.reason },
-      who.now,
+      db,
+      { commentId: id, reporterId: memberId, reason: fields.reason },
+      now,
     )
     if (result === 'not_found') return reply(404)
     if (result === 'own') return reply(403, { error: 'own_comment' })
