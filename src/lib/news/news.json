@@ -1,5 +1,24 @@
 {
-  "next": null,
+  "next": {
+    "approved": false,
+    "items": [
+      {
+        "icon": "game/piedras-de-alma/gigantesca.webp",
+        "title": "Cambia las almas que te sobran",
+        "text": "La lista del Ocre te dice quién de tu servidor tiene repetidas las almas que te faltan. Le propones un cambio, lo hablan ahí mismo y, al confirmarlo, se actualizan las dos listas. Ofrecer tus repetidas es de Premium; proponer un cambio es gratis con cualquier cuenta.",
+        "href": "/lista-ocre",
+        "link": "Abrir la lista del Ocre",
+        "premium": true,
+        "image": {
+          "name": "intercambios",
+          "alt": "Dos almas de la lista del Ocre: de Mob Lasponja ofreces 3 repetidas, y Jalató Real, que te falta, la ofrecen 4 personas.",
+          "width": 800,
+          "height": 502
+        }
+      }
+    ],
+    "small": []
+  },
   "quiet": [],
   "days": [
     {
