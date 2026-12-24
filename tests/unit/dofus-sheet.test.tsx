@@ -112,7 +112,7 @@ describe('DofusSheet', () => {
       ['lsheet__p lneeds', 'nec'],
       ['lsheet__p', 'rec'],
     ])
-    expect(html.match(/<details class="lsheet__d" data-sheet="">/g)).toHaveLength(2)
+    expect(html.match(/<details class="fold lsheet__d" data-sheet="">/g)).toHaveLength(2)
     const headings = [...html.matchAll(/<h2 class="lsheet__k" id="[^"]+">([^<]+)<\/h2>/g)]
     expect(headings.map(([, name]) => name)).toEqual([
       'Prerrequisitos',

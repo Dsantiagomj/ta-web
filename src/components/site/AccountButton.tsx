@@ -7,6 +7,7 @@ import { flushSync } from 'react-dom'
 import { Emblem } from '@/components/brand/Emblem'
 import { ModeToggle } from '@/components/mode-toggle/ModeToggle'
 import { modeName, themePickerStrings } from '@/components/theme-picker/strings'
+import { ChevronIcon } from '@/components/ui/ChevronIcon'
 import { prepareToast, showToast } from '@/components/ui/toast'
 import { safeStorage } from '@/lib/browser-storage/storage'
 import {
@@ -425,9 +426,7 @@ export function AccountButton({ member }: { member: Member }) {
       >
         <Avatar src={avatar} size="sm" ring={isPremium(member)} />
         {(updated || replied) && <span className="acct-dot" />}
-        <svg className="acct-btn__chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-          <path d="M4 6l4 4 4-4" />
-        </svg>
+        <ChevronIcon className="acct-btn__chev" />
       </button>
       {open && (
         <div

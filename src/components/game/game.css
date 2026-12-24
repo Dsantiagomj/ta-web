@@ -2873,12 +2873,7 @@ html:not([data-premium]) .qdock {
   max-width: 80ch;
 }
 
-/* Las capturas de un paso, plegadas en un <details>: se abre y se cierra deslizando su altura
-   donde el navegador sabe (::details-content e interpolate-size); en los demás, de golpe. */
-.shots {
-  interpolate-size: allow-keywords;
-}
-
+/* Las capturas de un paso, en un plegable (ui.css, `fold`), y el botón que las abre todas. */
 .shots-all {
   display: flex;
   justify-content: flex-end;
@@ -2905,11 +2900,10 @@ html:not([data-premium]) .qdock {
 
 .shots__btn {
   width: fit-content;
-  list-style: none;
 }
 
-.shots__btn::-webkit-details-marker {
-  display: none;
+.shots__btn .fold__c {
+  color: inherit;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2918,16 +2912,6 @@ html:not([data-premium]) .qdock {
     border-color: var(--color-muted);
     color: var(--color-ink);
   }
-}
-
-.shots__chev {
-  width: 1rem;
-  height: 1rem;
-  transition: rotate var(--duration-base) var(--ease-standard);
-}
-
-.shots[open] .shots__chev {
-  rotate: 180deg;
 }
 
 .shots__close,
@@ -2947,19 +2931,6 @@ html:not([data-premium]) .qdock {
   color: var(--color-ink);
   font-size: var(--text-xs);
   text-align: center;
-}
-
-.shots::details-content {
-  block-size: 0;
-  overflow: clip;
-  overflow-clip-margin: 0.75rem;
-  transition:
-    block-size var(--duration-slow) var(--ease-out),
-    content-visibility var(--duration-slow) allow-discrete;
-}
-
-.shots[open]::details-content {
-  block-size: auto;
 }
 
 .shots > .figs {

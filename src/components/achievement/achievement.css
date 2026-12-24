@@ -203,11 +203,9 @@
 
 /* En el móvil y la tableta, tres filas con un filete debajo: Recompensas abierta, con su
    título encima de su línea, y Prerrequisitos y «Necesitarás en total» plegadas, cada una
-   un <details> que se abre al pulsar su título. Se abren y se cierran deslizando su altura
-   (interpolate-size), salvo con movimiento reducido. */
+   un plegable (ui.css, `fold`) que se abre al pulsar su título. */
 .lsheet {
   container: lsheet / inline-size;
-  interpolate-size: allow-keywords;
 }
 
 .lsheet__p {
@@ -226,46 +224,12 @@
 }
 
 .lsheet__s {
-  display: flex;
-  align-items: center;
   gap: 0.625rem;
   min-height: 3.25rem;
-  list-style: none;
-  cursor: pointer;
-}
-
-.lsheet__s::-webkit-details-marker {
-  display: none;
 }
 
 .lsheet__s:focus-visible {
   border-radius: 0.375rem;
-}
-
-.lsheet__chev {
-  flex: none;
-  width: 1rem;
-  height: 1rem;
-  margin-left: auto;
-  color: var(--color-ink-2);
-  transition: rotate var(--duration-fast) var(--ease-out);
-}
-
-.lsheet__d[open] .lsheet__chev {
-  rotate: 180deg;
-}
-
-.lsheet__d::details-content {
-  block-size: 0;
-  overflow: clip;
-  overflow-clip-margin: 0.25rem;
-  transition:
-    block-size var(--duration-base) var(--ease-out),
-    content-visibility var(--duration-base) allow-discrete;
-}
-
-.lsheet__d[open]::details-content {
-  block-size: auto;
 }
 
 .lsheet__body,
@@ -334,7 +298,7 @@
     cursor: default;
   }
 
-  .lsheet__chev {
+  .lsheet__s .fold__c {
     display: none;
   }
 

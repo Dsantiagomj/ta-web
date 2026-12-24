@@ -6,6 +6,7 @@ import { Callout } from '@/components/ui/Callout'
 import { Card } from '@/components/ui/Card'
 import { Checkbox } from '@/components/ui/Checkbox'
 import { Chip } from '@/components/ui/Chip'
+import { Disclosure } from '@/components/ui/Disclosure'
 import { Figure } from '@/components/ui/Figure'
 import { IconButton } from '@/components/ui/IconButton'
 import { IMAGE_SIZES } from '@/components/ui/image-sizes'
@@ -137,6 +138,25 @@ describe('ProgressTrack', () => {
       '<div class="progress ck-bar" data-sl-bar="" role="progressbar" aria-label="Almas"' +
         ' aria-valuemin="0" aria-valuemax="240" aria-valuenow="0" style="--ratio:0">' +
         '<span class="progress__fill"></span></div>',
+    )
+  })
+})
+
+describe('Disclosure', () => {
+  it('es un <details> nativo: lo que se pulsa y su chevron, y debajo lo plegado', () => {
+    const markup = html(
+      <Disclosure summary="Otras guías" className="zmore" open>
+        <p>Una</p>
+      </Disclosure>,
+    )
+    expect(markup).toMatch(
+      /^<details class="fold zmore" open=""><summary class="fold__s">Otras guías<svg [^>]*aria-hidden="true"[^>]*class="fold__c">.*<\/svg><\/summary><p>Una<\/p><\/details>$/,
+    )
+  })
+
+  it('el chevron puede ir delante', () => {
+    expect(html(<Disclosure summary="Ver capturas" chevron="start" />)).toMatch(
+      /<summary class="fold__s"><svg .*<\/svg>Ver capturas<\/summary>/,
     )
   })
 })

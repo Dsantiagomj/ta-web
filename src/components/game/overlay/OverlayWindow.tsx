@@ -81,9 +81,9 @@ export function OverlayWindow({
         </div>
       </header>
       {guide.needs.length > 0 && (
-        <details className="ov__needs">
-          <summary>
-            <Chevron dir="down" />
+        <details className="fold ov__needs">
+          <summary className="fold__s">
+            <Chevron dir="down" className="fold__c" />
             {s.needs}
           </summary>
           <ul role="list">

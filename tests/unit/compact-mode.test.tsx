@@ -153,11 +153,11 @@ describe('QuestHeader compacto', () => {
 describe('GuideSteps con las capturas plegadas', () => {
   it('cada grupo de capturas va en un <details> cerrado con «Ver capturas» y cuántas son', () => {
     const markup = html(<GuideSteps steps={steps} foldShots />)
-    const folds = markup.match(/<details class="shots" data-shots="">/g) ?? []
+    const folds = markup.match(/<details class="fold shots" data-shots="">/g) ?? []
     expect(folds).toHaveLength(2)
-    expect(markup).not.toContain('<details class="shots" data-shots="" open')
+    expect(markup).not.toContain('<details class="fold shots" data-shots="" open')
     expect(markup).toMatch(
-      /<summary class="shots__btn">[^]*?Ver capturas[^]*?Ocultar capturas[^]*?<span class="shots__n">2<\/span><\/summary><div class="figs">/,
+      /<summary class="fold__s shots__btn">[^]*?Ver capturas[^]*?Ocultar capturas[^]*?<span class="shots__n">2<\/span><\/summary><div class="figs">/,
     )
     expect(markup).toMatch(/<span class="shots__n">1<\/span><\/summary><div class="figs">/)
     // El texto sigue fuera, a la vista, en su orden.

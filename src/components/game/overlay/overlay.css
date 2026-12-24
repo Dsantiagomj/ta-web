@@ -197,28 +197,15 @@ html.ov-doc body {
   border-bottom: 1px solid var(--color-line);
 }
 .ov__needs > summary {
-  display: flex;
-  align-items: center;
   gap: 0.375rem;
   min-height: 2.5rem;
   padding: 0 0.75rem;
   font: 700 var(--text-xs) / 1.2 var(--font-ui);
-  cursor: pointer;
-  list-style: none;
-}
-.ov__needs > summary::-webkit-details-marker {
-  display: none;
 }
 .ov svg {
   width: 1rem;
   height: 1rem;
   flex: none;
-}
-.ov__needs > summary svg {
-  transition: transform var(--duration-fast) var(--ease-standard);
-}
-.ov__needs[open] > summary svg {
-  transform: rotate(180deg);
 }
 .ov__needs ul {
   display: grid;
@@ -469,23 +456,10 @@ html.ov-doc .toast {
   border-bottom: 1px solid var(--color-line);
 }
 .ovm__step > summary {
-  display: flex;
-  align-items: center;
   gap: 0.375rem;
   min-height: 2.5rem;
   padding: 0 0.75rem;
   font: 600 var(--text-xs) / 1.2 var(--font-ui);
-  cursor: pointer;
-  list-style: none;
-}
-.ovm__step > summary::-webkit-details-marker {
-  display: none;
-}
-.ovm__step > summary svg {
-  transition: transform var(--duration-fast) var(--ease-standard);
-}
-.ovm__step[open] > summary svg {
-  transform: rotate(180deg);
 }
 .ovm__step > summary span {
   min-width: 0;

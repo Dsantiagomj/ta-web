@@ -433,9 +433,9 @@ export function ChecklistWindow({
         </div>
       </header>
       <div className="ov__steps" ref={bodyRef}>
-        <details className="ovm__step">
-          <summary>
-            <Chevron dir="down" />
+        <details className="fold ovm__step">
+          <summary className="fold__s">
+            <Chevron dir="down" className="fold__c" />
             {/* Cortado con «…» en una línea: el nombre entero va en el title. */}
             <span title={`${c.stepN(step.n)} · ${step.label}`}>
               <b>{c.stepN(step.n)}</b> · {step.label}

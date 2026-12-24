@@ -1233,7 +1233,7 @@ Exits run at about 70 percent of the enter duration (a 220ms dropdown closes in 
 
 ### Rules
 
-- Animate `transform` and `opacity` only. Color and fill transitions on hover are the one exception; no animation of `width`, `height`, `top`, `left`, `margin`, `filter` or `box-shadow` size. A native `<details>` fold (the achievement sheet, «Otras guías» of the metalogros panel) is the one height that moves: its `::details-content` slides with `interpolate-size: allow-keywords` where supported, never under reduced motion.
+- Animate `transform` and `opacity` only. Color and fill transitions on hover are the one exception; no animation of `width`, `height`, `top`, `left`, `margin`, `filter` or `box-shadow` size. A fold is the one height that moves: `Disclosure` in `ui/`, a native `<details>` with the shared `ChevronIcon` that turns when it opens, whose `::details-content` slides in `--duration-slow` with `interpolate-size: allow-keywords` where supported, never under reduced motion. Every `<details>` of the site uses it, or its `fold` classes in the game overlay, which keeps its own bundle.
 - No layout animation on content pages. Nothing on a guide page moves after it renders, except in response to the reader. The one exception is the ambience (below), which sits behind the content and moves none of it.
 - Enter: from `opacity: 0; transform: translateY(8px)` to rest, `--duration-enter`, `--ease-out`. Stagger siblings by 40ms, at most 6 items; the rest appear with the last one.
 - Never animate the LCP element (the hero image or title) in from zero opacity.
