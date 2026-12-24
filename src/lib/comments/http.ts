@@ -13,6 +13,7 @@ import { membersEnabled, membersMode } from '@/lib/members/flags'
 import { replyToFailure } from '@/lib/members/gone'
 import { takeLimit } from '@/lib/members/account-http'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from '@/lib/members/viewer'
+import { VISITOR } from '@/lib/site/read-access'
 
 import {
   COMMENT_LIMIT,
@@ -80,6 +81,7 @@ export async function guidePublishedInPayload(guideId: number): Promise<boolean>
     limit: 1,
     pagination: false,
     select: {},
+    ...VISITOR,
   })
   return found.docs.length > 0
 }

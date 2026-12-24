@@ -8,6 +8,7 @@
 import { readJsonBody } from '@/lib/http/json'
 import { originIsOurs } from '@/lib/http/origin'
 import { reply } from '@/lib/http/reply'
+import { VISITOR } from '@/lib/site/read-access'
 
 import { membersEnabled } from './flags'
 import { replyToFailure } from './gone'
@@ -63,7 +64,7 @@ export async function readChecklistInfo(id: number): Promise<ChecklistInfo | nul
     depth: 0,
     limit: 1,
     pagination: false,
-    draft: false,
+    ...VISITOR,
     select: { name: true, slug: true, steps: { stepId: true } },
   })
   const doc = docs[0]
