@@ -14,8 +14,8 @@ import { createHmac } from 'node:crypto'
 import { boardRateKeys } from '@/lib/board/rules'
 import { commentRateKeys } from '@/lib/comments/rules'
 import { readJsonBody } from '@/lib/http/json'
-import { originIsOurs } from '@/lib/http/origin'
 import { NO_STORE, reply } from '@/lib/http/reply'
+import { SAVED_GUIDES_LIMIT } from '@/lib/saved-guides/http'
 import { tradeRateKeys } from '@/lib/trades/rules'
 import { captureException, captureMessage } from '@sentry/nextjs'
 
@@ -30,34 +30,17 @@ import {
   type AccountCodeAction,
   type AccountCodeTarget,
 } from './account-code'
-import { deleteAccountData, exportAccountData, memberExists } from './account-data'
-import { MEMBER_SESSION_COOKIE, PER_EMAIL_LIMITS, memberAuthOptions, getMemberAuth } from './auth'
+import { deleteAccountData, exportAccountData } from './account-data'
+import { MEMBER_SESSION_COOKIE, PER_EMAIL_LIMITS, memberAuthOptions } from './auth'
+import { AVATAR_LIMIT } from './avatar-http'
 import { deviceHmac } from './devices'
 import { sendMemberEmail } from './email'
-import { membersEnabled } from './flags'
-import { replyToFailure } from './gone'
-import { overLimit } from './rate-limit'
+import { SHARED_LIMIT, overLimit } from './rate-limit'
+import { memberRoute, type RouteContext, type RouteDeps } from './route'
 import { HINT_OFF } from './session-hint'
-import { memberDb, type Drizzle } from './viewer'
+import type { Drizzle } from './viewer'
 
-type Env = Record<string, string | undefined>
-
-/** Lo que estas rutas piden a Better Auth: la sesión. */
-export type AccountAuth = {
-  api: {
-    getSession(context: { headers: Headers; query?: { disableCookieCache?: boolean } }): Promise<{
-      user: { id: string; email: string }
-    } | null>
-  }
-}
-
-export type AccountDeps = {
-  auth?: AccountAuth
-  db?: Drizzle
-  /** El reloj en ms, para las pruebas. */
-  now?: () => number
-  env?: Env
-}
+export type AccountDeps = RouteDeps
 
 /** Exportar: una descarga por minuto en ráfaga corta; borrar: pocos intentos. */
 export const EXPORT_LIMIT = { key: 'account-export', max: 5, windowMs: 60_000 } as const
@@ -85,6 +68,9 @@ export const CODE_CHECK_DAILY_LIMIT = {
 } as const
 const MAX_BODY_BYTES = 4 * 1024
 
+// Sin la caché de la cookie: borrar o descargar no se fía de una sesión cerrada hace minutos.
+const ACCOUNT = { origin: true, freshSession: true }
+
 /**
  * Las cookies de sesión de Better Auth, caducadas (con y sin el prefijo `__Secure-` de https).
  * Se mandan al borrar la cuenta y al contestar 401 a un POST de borrado: un navegador con la
@@ -108,19 +94,8 @@ function withCookies(response: Response, cookies: string[]): Response {
 // El tablero y los intercambios lo importan de aquí.
 export { takeLimit } from './rate-limit'
 
-type Who = { memberId: string; email: string }
-
-/** Lo común a las tres rutas: sesión de verdad (sin caché de cookie) y miembro vivo. */
-async function whoIs(request: Request, deps: AccountDeps, db: Drizzle): Promise<Who | null> {
-  const auth = deps.auth ?? ((await getMemberAuth()) as unknown as AccountAuth)
-  // Sin la caché de la cookie: borrar o descargar no se fía de una sesión cerrada hace minutos.
-  const session = await auth.api.getSession({
-    headers: request.headers,
-    query: { disableCookieCache: true },
-  })
-  if (!session || !(await memberExists(db, session.user.id))) return null
-  return { memberId: session.user.id, email: session.user.email }
-}
+type Env = RouteContext['env']
+type Who = Pick<RouteContext['viewer'], 'memberId' | 'email'>
 
 /** El cuerpo JSON de un objeto, sin leer más de `MAX_BODY_BYTES` (SA-05), o la respuesta de error. */
 const readJsonObject = (request: Request) => readJsonBody(request, { maxBytes: MAX_BODY_BYTES })
@@ -162,96 +137,85 @@ async function checkCode(
  * POST /api/cuenta/codigo con `{ action: 'export' | 'delete' }`: manda un código nuevo al correo
  * de la cuenta y contesta `{ challenge }`. El código no sale nunca en la respuesta.
  */
-export async function handleCodePost(request: Request, deps: AccountDeps = {}): Promise<Response> {
-  const env = deps.env ?? process.env
-  if (!membersEnabled(process.env)) return reply(404)
-  try {
-    if (!originIsOurs(request, env)) return reply(403)
-    const now = (deps.now ?? Date.now)()
-    const db = deps.db ?? (await memberDb())
-    const who = await whoIs(request, deps, db)
-    if (!who) return reply(401)
-    const refused =
-      (await overLimit(db, who.memberId, CODE_SEND_LIMIT, now)) ??
-      (await overLimit(db, who.memberId, CODE_SEND_DAILY_LIMIT, now))
-    if (refused) return refused
-    const body = await readJsonObject(request)
-    if (body instanceof Response) return body
-    if (!isAccountCodeAction(body.action)) return reply(400, { error: 'invalid_body' })
-    const target = codeTarget(who, body.action, env)
-    const fresh = newAccountCode()
-    // Primero se guarda, para que nunca llegue un código que no vale. El que el miembro ya tenía
-    // sigue valiendo hasta que el correo del nuevo sale. Nadie puede probar antes el nuevo: su
-    // testigo va en esta respuesta.
-    if (!(await prepareAccountCode(db, target, fresh, now))) return reply(401)
-    try {
-      await sendMemberEmail({ to: who.email, kind: `${body.action}-code`, code: fresh.code })
-    } catch (error) {
-      await dropAccountCode(db, target, fresh).catch(captureException)
-      throw error
-    }
-    try {
-      if (!(await saveAccountCode(db, target, fresh, now))) return reply(401)
-    } catch (error) {
-      // El código ya llegó y vale desde antes de salir, salvo que otra petición lo quitara mientras
-      // tanto: entonces hay que pedir otro. Si tampoco se puede mirar, se da por bueno.
-      if (!(await accountCodeStands(db, target, fresh).catch(() => true))) throw error
-      captureException(error)
-    }
-    return reply(200, { challenge: fresh.challenge })
-  } catch (error) {
-    return replyToFailure(error, reply, request, deps)
-  }
+export function handleCodePost(request: Request, deps: AccountDeps = {}): Promise<Response> {
+  return memberRoute(
+    request,
+    deps,
+    { ...ACCOUNT, limit: CODE_SEND_LIMIT },
+    async ({ db, viewer: who, now, env }) => {
+      const refused = await overLimit(db, who.memberId, CODE_SEND_DAILY_LIMIT, now)
+      if (refused) return refused
+      const body = await readJsonObject(request)
+      if (body instanceof Response) return body
+      if (!isAccountCodeAction(body.action)) return reply(400, { error: 'invalid_body' })
+      const target = codeTarget(who, body.action, env)
+      const fresh = newAccountCode()
+      // Primero se guarda, para que nunca llegue un código que no vale. El que el miembro ya tenía
+      // sigue valiendo hasta que el correo del nuevo sale. Nadie puede probar antes el nuevo: su
+      // testigo va en esta respuesta.
+      if (!(await prepareAccountCode(db, target, fresh, now))) return reply(401)
+      try {
+        await sendMemberEmail({ to: who.email, kind: `${body.action}-code`, code: fresh.code })
+      } catch (error) {
+        await dropAccountCode(db, target, fresh).catch(captureException)
+        throw error
+      }
+      try {
+        if (!(await saveAccountCode(db, target, fresh, now))) return reply(401)
+      } catch (error) {
+        // El código ya llegó y vale desde antes de salir, salvo que otra petición lo quitara mientras
+        // tanto: entonces hay que pedir otro. Si tampoco se puede mirar, se da por bueno.
+        if (!(await accountCodeStands(db, target, fresh).catch(() => true))) throw error
+        captureException(error)
+      }
+      return reply(200, { challenge: fresh.challenge })
+    },
+  )
 }
 
 /** POST /api/cuenta/exportar con `{ code, challenge }`: el archivo JSON con los datos del miembro. */
-export async function handleExportPost(
-  request: Request,
-  deps: AccountDeps = {},
-): Promise<Response> {
-  const env = deps.env ?? process.env
-  if (!membersEnabled(process.env)) return reply(404)
-  try {
-    if (!originIsOurs(request, env)) return reply(403)
-    const now = (deps.now ?? Date.now)()
-    const db = deps.db ?? (await memberDb())
-    const who = await whoIs(request, deps, db)
-    if (!who) return reply(401)
-    const limited = await overLimit(db, who.memberId, EXPORT_LIMIT, now)
-    if (limited) return limited
-    const body = await readJsonObject(request)
-    if (body instanceof Response) return body
-    const refused = await checkCode(db, who, 'export', body, env, now)
-    if (refused) return refused
-    const data = await exportAccountData(db, who.memberId, new Date(now))
-    if (!data) return reply(401)
-    const day = new Date(now).toISOString().slice(0, 10)
-    return new Response(`${JSON.stringify(data, null, 2)}\n`, {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Content-Disposition': `attachment; filename="torrente-arcano-mis-datos-${day}.json"`,
-        'Cache-Control': NO_STORE,
-        'X-Content-Type-Options': 'nosniff',
-      },
-    })
-  } catch (error) {
-    return replyToFailure(error, reply, request, deps)
-  }
+export function handleExportPost(request: Request, deps: AccountDeps = {}): Promise<Response> {
+  return memberRoute(
+    request,
+    deps,
+    { ...ACCOUNT, limit: EXPORT_LIMIT },
+    async ({ db, viewer: who, now, env }) => {
+      const body = await readJsonObject(request)
+      if (body instanceof Response) return body
+      const refused = await checkCode(db, who, 'export', body, env, now)
+      if (refused) return refused
+      const data = await exportAccountData(db, who.memberId, new Date(now))
+      if (!data) return reply(401)
+      const day = new Date(now).toISOString().slice(0, 10)
+      return new Response(`${JSON.stringify(data, null, 2)}\n`, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Content-Disposition': `attachment; filename="torrente-arcano-mis-datos-${day}.json"`,
+          'Cache-Control': NO_STORE,
+          'X-Content-Type-Options': 'nosniff',
+        },
+      })
+    },
+  )
 }
+
+const MEMBER_LIMITS = [
+  SHARED_LIMIT,
+  EXPORT_LIMIT,
+  DELETE_LIMIT,
+  CODE_SEND_LIMIT,
+  CODE_SEND_DAILY_LIMIT,
+  CODE_CHECK_LIMIT,
+  CODE_CHECK_DAILY_LIMIT,
+  AVATAR_LIMIT,
+  SAVED_GUIDES_LIMIT,
+]
 
 /** Los contadores de límite de este miembro: los suyos y los que Better Auth guarda por correo. */
 function rateKeysOf(memberId: string, email: string, env: Env): string[] {
   const keys = [
-    `progress:${memberId}`,
-    `account-export:${memberId}`,
-    `account-delete:${memberId}`,
-    `account-code-send:${memberId}`,
-    `account-code-send-day:${memberId}`,
-    `account-code-check:${memberId}`,
-    `account-code-check-day:${memberId}`,
-    `avatar:${memberId}`,
-    `saved-guides:${memberId}`,
+    ...MEMBER_LIMITS.map(({ key }) => `${key}:${memberId}`),
     ...commentRateKeys(memberId),
     ...boardRateKeys(memberId),
     ...tradeRateKeys(memberId),
@@ -265,23 +229,12 @@ function rateKeysOf(memberId: string, email: string, env: Env): string[] {
 }
 
 /** POST /api/cuenta/borrar con `{ email, code, challenge }`: borra la cuenta y todo lo suyo. */
-export async function handleDeletePost(
-  request: Request,
-  deps: AccountDeps = {},
-): Promise<Response> {
-  const env = deps.env ?? process.env
-  if (!membersEnabled(process.env)) return reply(404)
-  try {
-    if (!originIsOurs(request, env)) return reply(403)
-    const now = (deps.now ?? Date.now)()
-    const db = deps.db ?? (await memberDb())
-    const who = await whoIs(request, deps, db)
-    // Una repetición tras borrar llega sin sesión: se contesta como a cualquiera sin sesión y se
-    // caducan las cookies que el navegador aún lleve.
-    if (!who) return withCookies(reply(401), expiredSessionCookies())
-
-    const limited = await overLimit(db, who.memberId, DELETE_LIMIT, now)
-    if (limited) return limited
+export function handleDeletePost(request: Request, deps: AccountDeps = {}): Promise<Response> {
+  // Una repetición tras borrar llega sin sesión: se contesta como a cualquiera sin sesión y se
+  // caducan las cookies que el navegador aún lleve.
+  const signedOut = () => withCookies(reply(401), expiredSessionCookies())
+  const rules = { ...ACCOUNT, signedOut, limit: DELETE_LIMIT }
+  return memberRoute(request, deps, rules, async ({ db, viewer: who, now, env }) => {
     const body = await readJsonObject(request)
     if (body instanceof Response) return body
     const { email } = body
@@ -302,7 +255,5 @@ export async function handleDeletePost(
     // Sin id, sin correo ni nombre: solo que ocurrió (SEC-4).
     captureMessage('account_deleted', 'info')
     return withCookies(reply(200, { deleted: true }), expiredSessionCookies())
-  } catch (error) {
-    return replyToFailure(error, reply, request, deps)
-  }
+  })
 }

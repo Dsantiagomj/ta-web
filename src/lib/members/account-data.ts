@@ -415,12 +415,6 @@ export async function openSessionsOf(db: Drizzle, memberId: string): Promise<Ope
   return rows
 }
 
-/** Si el miembro existe todavía (una cookie en caché puede sobrevivir a la cuenta). */
-export async function memberExists(db: Drizzle, memberId: string): Promise<boolean> {
-  const [found] = await db.select({ id: member.id }).from(member).where(eq(member.id, memberId))
-  return found !== undefined
-}
-
 /**
  * Si una fila de `member_verification` es de este miembro: su identificador es su correo, su
  * valor es su id (reinicio de contraseña), o su valor es un JSON (estado de OAuth) con un campo
