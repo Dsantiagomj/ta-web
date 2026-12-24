@@ -76,6 +76,9 @@ describe('classifyPath', () => {
       '/tablero',
       '/intercambios',
       '/novedades',
+      '/juegos',
+      '/juegos/mapa',
+      '/juegos/monstruo',
       '/grupo/k7Q2mPx9Lw3tRb8z',
     ]) {
       expect(classifyPath(path, exists), path).toEqual({ kind: 'pass' })
@@ -166,6 +169,8 @@ describe('classifyPath', () => {
       // ellas y guardaba un 404 por cada dirección inventada.
       '/premium/x',
       '/novedades/x',
+      '/juegos/x',
+      '/juegos/mapa/x',
       '/cuenta/x',
       '/cuenta/personaje/x',
       '/entrar/x',

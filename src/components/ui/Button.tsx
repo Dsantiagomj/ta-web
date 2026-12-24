@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ReactNode } from 'react'
+import type { ComponentProps, ComponentPropsWithoutRef, ReactNode } from 'react'
 
 import { cx } from './cx'
 
@@ -45,7 +45,7 @@ export function Button({
   children,
   type = 'button',
   ...props
-}: ButtonLook & ComponentPropsWithoutRef<'button'>) {
+}: ButtonLook & ComponentProps<'button'>) {
   return (
     <button
       type={type}

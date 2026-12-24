@@ -34,6 +34,8 @@ export const RESERVED_SLUGS: readonly string[] = [
   'intercambios',
   // La invitación a un grupo de checklist, /grupo/<código> (PREM-7).
   'grupo',
+  // Los juegos: /juegos, /juegos/mapa y /juegos/monstruo.
+  'juegos',
   // Las novedades de la web, escritas en el repo (src/lib/news/news.json).
   'novedades',
   // La tarjeta de la marca al compartir (src/app/(frontend)/og/route.ts).

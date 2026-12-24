@@ -73,6 +73,13 @@ describe('rutas reservadas para las cuentas de miembros', () => {
   })
 })
 
+describe('la dirección de los juegos', () => {
+  it('no la puede ocupar una guía', () => {
+    expect(isGuideSlug('juegos')).toBe(false)
+    expect(validateSlug('juegos')).toBe(guideStrings.admin.slugReserved('juegos'))
+  })
+})
+
 describe('la dirección de las novedades', () => {
   it('es del sitio: ningún documento del panel puede tomarla', () => {
     expect(isGuideSlug('novedades')).toBe(false)

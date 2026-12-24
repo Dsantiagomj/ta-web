@@ -1,0 +1,687 @@
+/* /juegos: la entrada, «Adivina el mapa» y «Adivina el monstruo» (DESIGN.md, Games). Clases `jg`.
+   Los colores fijos van encima del dibujo del mapamundi, que es el mismo en todos los temas. */
+
+.jg {
+  /* Un medio tono: los monstruos los hay casi negros y casi blancos. */
+  --jg-stage: color-mix(in srgb, var(--color-muted) 50%, var(--color-surface));
+  --jg-map-ink: #10202a;
+
+  min-height: calc(100dvh - 4rem);
+  padding: 1.75rem var(--frame-pad) 4rem;
+}
+
+.jg :is(h1, h2, p, dl, dd, figure) {
+  margin: 0;
+}
+
+.jg h1 {
+  color: var(--color-ink);
+  font: 700 clamp(2.25rem, 1.75rem + 2vw, 3rem) / 1.02 var(--font-title);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.jg h1:focus,
+.jg h2:focus {
+  outline: none;
+}
+
+.jg .jg-lead {
+  max-width: 60ch;
+  margin-top: 0.75rem;
+  color: var(--color-ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.jg-back {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: var(--color-accent);
+  font: 600 var(--text-sm) / 1.4 var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ---------- la entrada ---------- */
+
+.jg-hub {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+
+.jg-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+.jg-art {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2;
+  background: var(--jg-stage);
+}
+
+.jg-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.jg-art img[data-pixels] {
+  position: absolute;
+  inset: 6% auto auto 50%;
+  width: auto;
+  height: 88%;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  translate: -50%;
+}
+
+.jg-card__body {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 1.375rem 1.5rem 1.5rem;
+}
+
+.jg-card h2 {
+  color: var(--color-ink);
+  font: 700 1.5rem / 1.2 var(--font-ui);
+}
+
+.jg-card p {
+  color: var(--color-ink-2);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.jg-go {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.jg-go__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.jg .jg-note,
+.jg-wait {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.jg-note b {
+  color: var(--color-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.jg-note a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.jg-intro {
+  display: grid;
+  gap: 2rem;
+}
+
+.jg-intro > .jg-art {
+  border-radius: var(--radius-lg);
+}
+
+@media (min-width: 52rem) {
+  .jg-intro {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+}
+
+.jg-solo {
+  max-width: 44rem;
+  margin-top: 1.75rem;
+}
+
+@media (min-width: 52rem) {
+  .jg-hub {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+}
+
+/* ---------- la barra de la partida ---------- */
+
+.jg-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.jg .jg-hud h1 {
+  margin-right: auto;
+  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+}
+
+.jg-hud dl {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+}
+
+.jg-hud dl > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4375rem;
+}
+
+.jg-hud dt {
+  color: var(--color-muted);
+  font: 500 var(--text-sm) / 1.2 var(--font-ui);
+}
+
+.jg-hud dd {
+  color: var(--color-ink);
+  font: 700 1.125rem / 1.2 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.jg-hud .jg-hud__time {
+  min-width: 2.6ch;
+  text-align: right;
+}
+
+.jg-hud .jg-hud__time[data-low] {
+  color: var(--color-danger);
+}
+
+.jg-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 1rem;
+  min-height: 4.25rem;
+}
+
+.jg-act p {
+  flex: 1 1 12rem;
+  color: var(--color-ink-2);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.jg-act strong {
+  display: block;
+  color: var(--color-ink);
+  font: 700 1.125rem / 1.35 var(--font-ui);
+}
+
+.jg-lost {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  text-align: center;
+}
+
+/* ---------- Adivina el mapa ---------- */
+
+.jg-geo {
+  display: grid;
+  gap: 1rem;
+}
+
+.jg-shot {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1200 / 572;
+  border-radius: var(--radius-card);
+  background: #000;
+}
+
+.jg-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.jg-shot:not([data-state='shown']) img {
+  opacity: 0;
+}
+
+.jg-world {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  aspect-ratio: 4000 / 3866;
+  border-radius: var(--radius-card);
+  background: #8fc0a4;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.jg-world[data-done] {
+  cursor: grab;
+}
+
+.jg-world[data-drag] {
+  cursor: grabbing;
+}
+
+.jg-world:focus-visible {
+  outline-offset: 0.1875rem;
+}
+
+.jg-world canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.jg-pin,
+.jg-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font: 700 0.8125rem / 1.2 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(var(--left), var(--top));
+}
+
+.jg-pin {
+  display: grid;
+  justify-items: center;
+}
+
+.jg-pin[hidden],
+.jg-tip[hidden] {
+  display: none;
+}
+
+.jg-pin i {
+  position: absolute;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: -0.5625rem;
+  border: 0.1875rem solid #fff;
+  border-radius: 50%;
+  background: #c4262e;
+  box-shadow:
+    0 0 0 1.5px var(--jg-map-ink),
+    0 0.125rem 0.375rem rgb(0 0 0 / 0.5);
+}
+
+.jg-pin--real i {
+  background: #1c8a46;
+}
+
+.jg-pin b {
+  position: absolute;
+  bottom: 0.9375rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--jg-map-ink);
+  color: #fff;
+}
+
+/* Al enseñar el resultado, la coordenada que importa es la del mapa. */
+.jg-world[data-done] .jg-pin:not(.jg-pin--real) b {
+  display: none;
+}
+
+.jg-tip b {
+  position: absolute;
+  bottom: 0;
+  padding: 0.1875rem 0.4375rem;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--jg-map-ink);
+  translate: -50%;
+}
+
+.jg-zoom {
+  position: absolute;
+  right: 0.625rem;
+  bottom: 0.625rem;
+  display: grid;
+  gap: 0.375rem;
+}
+
+.jg-zoom button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md);
+  background: rgb(16 32 42 / 0.9);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .jg-zoom button:hover {
+    background: #24404f;
+  }
+}
+
+.jg-zoom button:focus-visible {
+  outline-color: #fff;
+  outline-offset: -0.25rem;
+}
+
+.jg-zoom svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+@media (min-width: 44rem) {
+  .jg:has([data-play='mapa']) {
+    padding-bottom: 1.5rem;
+  }
+
+  /* La captura y la acción a la izquierda; el mapamundi, a la derecha, ocupa las dos filas. */
+  .jg-geo {
+    grid-template-columns: minmax(0, 1fr) min(50%, 100dvh - 11rem);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 1rem 1.25rem;
+  }
+
+  .jg-world {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+}
+
+/* ---------- Adivina el monstruo ---------- */
+
+[data-play='monstruo'] {
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+.jg-px {
+  display: grid;
+  gap: 1rem;
+}
+
+.jg-stage {
+  position: relative;
+  overflow: hidden;
+  width: min(100%, max(16rem, 100dvh - 25rem));
+  margin: 0 auto;
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+  background: var(--jg-stage);
+}
+
+.jg-stage > :is(canvas, img) {
+  position: absolute;
+  inset: 9%;
+  width: 82%;
+  height: 82%;
+  transition: opacity var(--duration-slow) var(--ease-out);
+}
+
+.jg-stage > canvas {
+  image-rendering: pixelated;
+}
+
+.jg-stage:not([data-drawn]) > img,
+.jg-stage[data-drawn] > canvas {
+  opacity: 0;
+}
+
+.jg-time {
+  position: absolute;
+  inset: auto 0 0;
+  height: 0.375rem;
+  background: var(--color-accent);
+  transform: scaleX(var(--left));
+  transform-origin: 0 50%;
+  transition: transform var(--duration-press) linear;
+}
+
+.jg-ask {
+  position: relative;
+}
+
+.jg-ask input {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0 1.125rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: 500 1.0625rem / 1.2 var(--font-body);
+}
+
+.jg-ask input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+.jg-ask input:focus-visible {
+  border-color: var(--color-accent);
+  outline-color: var(--color-accent);
+}
+
+.jg-ask[data-no] input {
+  border-color: var(--color-danger);
+}
+
+.jg-ask ul {
+  position: absolute;
+  z-index: var(--z-float);
+  inset: calc(100% + 0.375rem) 0 auto;
+  margin: 0;
+  padding: 0.375rem;
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  box-shadow: var(--shadow-float);
+  color: var(--color-ink);
+  list-style: none;
+}
+
+.jg-ask li {
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.jg-ask li[aria-selected='true'] {
+  background: var(--color-line);
+}
+
+.jg .jg-missed {
+  min-height: 1.5em;
+  margin-top: 0.625rem;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 60rem) {
+  [data-play='monstruo'] {
+    max-width: 66rem;
+  }
+
+  .jg-px {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 2rem;
+  }
+
+  .jg-stage {
+    width: min(100%, max(20rem, 100dvh - 13rem));
+    margin: 0;
+  }
+}
+
+/* En el móvil el teclado tapa media pantalla: el monstruo se encoge para que quepan los nombres. */
+@media (max-width: 59.99rem) and (pointer: coarse) {
+  .jg-px:has(input:focus) .jg-stage {
+    width: 11rem;
+  }
+}
+
+/* Jugando, el botón de Ko-fi taparía «Confirmar». */
+body:has(.jg [data-play]) .kofi-dock {
+  display: none;
+}
+
+/* ---------- el final y el límite ---------- */
+
+.jg-end {
+  max-width: 46rem;
+  margin: 0 auto;
+}
+
+.jg .jg-sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin-top: 1.25rem;
+  color: var(--color-ink-2);
+}
+
+.jg-sum b {
+  color: var(--color-accent-2);
+  font: 400 clamp(3.25rem, 2.5rem + 3vw, 4.5rem) / 1 var(--font-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.jg-rows {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jg-rows li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.5rem 1rem 0.5rem 0.5rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.jg-rows img {
+  width: 6rem;
+  height: 3.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--jg-stage);
+  object-fit: cover;
+}
+
+.jg-rows img[data-kind='monstruo'] {
+  width: 3.5rem;
+  object-fit: contain;
+}
+
+.jg-rows strong {
+  display: block;
+  color: var(--color-ink);
+  font: 600 1rem / 1.3 var(--font-ui);
+}
+
+.jg-rows small {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.jg-rows em {
+  color: var(--color-ink);
+  font: 700 1.0625rem / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.jg-end .jg-note {
+  margin-top: 1rem;
+}
+
+.jg-limit {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 38rem;
+  margin-top: 1.75rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+.jg-limit h2 {
+  color: var(--color-ink);
+  font: 700 1.25rem / 1.3 var(--font-ui);
+  text-wrap: balance;
+}
+
+.jg-limit p {
+  color: var(--color-ink-2);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jg-in {
+    animation: jg-in var(--duration-enter) var(--ease-out) both;
+  }
+
+  .jg-ask[data-no] input {
+    animation: jg-no 280ms var(--ease-standard);
+  }
+}
+
+@keyframes jg-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes jg-no {
+  25% {
+    transform: translateX(-0.3125rem);
+  }
+
+  75% {
+    transform: translateX(0.3125rem);
+  }
+}

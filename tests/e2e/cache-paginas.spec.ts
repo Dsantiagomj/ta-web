@@ -27,6 +27,8 @@ test.describe('cabeceras de caché', () => {
     '/metalogros',
     '/guias-dofus',
     '/novedades',
+    '/juegos',
+    '/juegos/mapa',
   ]) {
     test(`${path}: la segunda petición sale de la caché, para la CDN y sin cookies`, async ({
       request,

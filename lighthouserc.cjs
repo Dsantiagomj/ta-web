@@ -26,6 +26,7 @@ const PAGES = [
   '/dofus-ocre', // Guía de Dofus
   '/checklist-nebuloso', // Checklist
   '/novedades', // Novedades
+  '/juegos', // Juegos
 ]
 
 // El presupuesto de JavaScript va por tipo de página (DESIGN.md, Performance budgets). Las
