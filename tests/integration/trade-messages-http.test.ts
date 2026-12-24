@@ -297,6 +297,8 @@ describe('POST /api/intercambios/[id]/visto', () => {
     expect((await card(kiwi, at(3000)))!.unread).toBe(false)
     await see(kiwi, id, until(1000), at(3000))
     expect((await card(kiwi, at(3000)))!.unread).toBe(false)
+    // Al abrirla se sabe hasta dónde había leído, para marcar lo nuevo.
+    expect((await read(kiwi, id, at(3000))).trade!.seenAt).toBe(until(2000))
     // Hasta dentro de un año: cuenta como ahora, y lo que llegue después sigue sin leer.
     await see(kiwi, id, until(365 * 86_400_000), at(3000))
     await say(lin, id, 'Tres', at(4000))
