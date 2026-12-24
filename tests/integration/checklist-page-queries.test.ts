@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { checklistView } from '@/lib/checklists/page'
 import { readChecklist, readChecklistDetails, readSoulIds } from '@/lib/checklists/queries'
-import type { User } from '@/payload-types'
+import type { Checklist, User } from '@/payload-types'
 
 import { loadCaptures } from '../../scripts/import/checklists/load-captures'
 import { createPanelUser, startPayload } from './payload'
@@ -366,15 +366,20 @@ describe('las almas del Ocre en los pasos', () => {
     expect(await readSoulIds(payload)).toEqual([])
     await hide(false)
 
-    const { docs } = await payload.find({
-      collection: 'checklists',
-      where: { slug: { equals: `${PREFIX}-almas-${SOULS.quest}` } },
-    })
-    const state = (value: 'preparing' | 'published') =>
-      payload.update({ collection: 'checklists', id: docs[0].id, data: { state: value } })
-    await state('preparing')
-    expect(await readSoulIds(payload)).toEqual([])
-    await state('published')
+    const change = (quest: number, data: Partial<Checklist>) =>
+      payload.update({
+        collection: 'checklists',
+        where: { slug: { equals: `${PREFIX}-almas-${quest}` } },
+        data,
+      })
+    // Otra que va delante y sigue sin publicar no la tapa.
+    await change(SOULS.onlyMissing, { order: -2000, state: 'preparing' })
+    expect(await readSoulIds(payload)).toEqual([MONSTERS.boss])
+    await change(SOULS.onlyMissing, { order: 92, state: 'published' })
+
+    await change(SOULS.quest, { state: 'preparing' })
+    expect(await readSoulIds(payload)).not.toContain(MONSTERS.boss)
+    await change(SOULS.quest, { state: 'published' })
   })
 
   it('una checklist sin almas en sus pasos no lee el Ocre', async () => {

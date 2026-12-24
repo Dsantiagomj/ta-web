@@ -23,6 +23,15 @@ export const indexChecklists = {
     description: 'Las almas de la eterna cosecha, una a una.',
     legacyHref: 'https://www.torrentearcano.com/lista-ocre',
   },
+  /**
+   * Otra de las mismas almas, Publicada como la del Ocre en producción: los intercambios
+   * (cuentas-intercambios.spec.ts) solo son de una lista que se ve. Al final del índice.
+   */
+  soulsPublished: {
+    slug: 'almas-para-cambiar',
+    name: 'Almas para cambiar',
+    description: 'Las mismas almas, en una lista publicada.',
+  },
   preparing: { slug: 'checklist-jyfus', name: 'Checklist del Jyfus' },
   /**
    * El borrador de almas sobre la ficha del Ocre, como lo deja la importación: la vista previa
@@ -128,6 +137,17 @@ async function seedOcreSouls(payload: Payload, checklistId: number) {
       soulsQuest: quest.id,
       prerequisites: { intro: souls.intro },
       legacy: { prefix: 'cosecha:' },
+    },
+  })
+  await payload.create({
+    collection: 'checklists',
+    data: {
+      ...indexChecklists.soulsPublished,
+      order: 90,
+      state: 'published',
+      kind: 'souls',
+      soulsQuest: quest.id,
+      _status: 'published',
     },
   })
   await seedCaptures(payload, monsters[0].id)
