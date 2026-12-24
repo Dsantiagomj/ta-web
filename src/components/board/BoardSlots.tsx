@@ -13,7 +13,7 @@ import { boardButtonStrings as s } from './button-strings'
 import { buttonText } from './button-text'
 import type { BoardPlace, BoardSummary, PlaceSummary } from './types'
 import { markRead, useLive, useUnread } from './news'
-import { hasWay, takeWay, type WayBack } from './way-back'
+import { boardWay, hasWay, type WayBack } from './way-back'
 
 import './board-button.css'
 
@@ -36,7 +36,7 @@ const slotsNow = (): Slot[] =>
     },
   )
 
-/** Desde aquí el panel convive con la página; con menos la tapa (BoardPanel.tsx). */
+/** Desde aquí el panel convive con la página; con menos la tapa (SidePanel.tsx). */
 const SIDE = '(min-width: 64rem)'
 
 /** La parte de la checklist donde van los pasos, con su slug. */
@@ -170,19 +170,24 @@ export function BoardSlots({
   useEffect(() => {
     let left = false
     let stop: (() => void) | undefined
-    const way = hasWay() ? takeWay() : null
-    if (way) {
-      void import('./come-back').then(({ comeBack }) => {
-        if (!left) stop = comeBack(way, () => showBack(way))
+    if (hasWay()) {
+      void import('./come-back').then(({ buttonAt, comeBack, takeWay }) => {
+        const way = left ? null : takeWay(boardWay)
+        if (!way) return
+        const find = () => buttonAt(way.place)
+        stop = comeBack(way, find, () => showBack(way))
       })
     }
     const restored = (event: PageTransitionEvent) => {
       if (!event.persisted) return
       void refresh()
-      const from = takeWay(true)
-      if (!from) return
-      setBack(from)
-      if (!window.matchMedia(SIDE).matches) setOpen(false)
+      if (!hasWay()) return
+      void import('./come-back').then(({ takeWay }) => {
+        const from = left ? null : takeWay(boardWay, true)
+        if (!from) return
+        setBack(from)
+        if (!window.matchMedia(SIDE).matches) setOpen(false)
+      })
     }
     window.addEventListener('pageshow', restored)
     return () => {

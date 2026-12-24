@@ -1,29 +1,9 @@
 import { StaticImg } from '@/components/site/StaticImg'
 
+import { Face, type FaceSize } from './Face'
 import { authorText, imageSrc, leftText, personText, spotsText, targetText } from './logic'
 import { boardStrings as s } from './strings'
-import type { BoardPerson, BoardPost, BoardTarget } from './types'
-
-type Size = 'xs' | 'sm' | 'md'
-
-/** La cabeza de la clase de un personaje; sin clase, su inicial. */
-export function Face({
-  person,
-  size,
-}: {
-  person: Pick<BoardPerson, 'head' | 'name'>
-  size?: Size
-}) {
-  return (
-    <span className={size ? `tb-face tb-face--${size}` : 'tb-face'} aria-hidden="true">
-      {person.head ? (
-        <StaticImg src={person.head} width={64} height={64} />
-      ) : (
-        person.name.slice(0, 1).toUpperCase()
-      )}
-    </span>
-  )
-}
+import type { BoardPost, BoardTarget } from './types'
 
 const ICONS = { quest: ['/img/game/mision.webp', 70], step: ['/img/game/logro.webp', 28] } as const
 
@@ -43,7 +23,7 @@ export function TargetArt({ target, size }: { target: BoardTarget; size?: 'sm' |
 }
 
 /** Quién va y los huecos que quedan. */
-export function Slots({ post, size }: { post: BoardPost; size?: Size }) {
+export function Slots({ post, size }: { post: BoardPost; size?: FaceSize }) {
   const free = post.state === 'open' ? post.missing : 0
   return (
     <span className="tb-slots" aria-hidden="true">

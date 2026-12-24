@@ -1,9 +1,7 @@
-import { useId, useState, type FormEvent } from 'react'
-
-import { Dialog } from '@/components/ui/Dialog'
 import { REPORT_REASONS, type ReportReason } from '@/lib/comments/rules'
 
-import { quoteText, reportStrings as s } from './report-strings'
+import { quoteText, reportError, reportReasons, reportStrings as s } from './report-strings'
+import { ReportBox } from './ReportBox'
 import type { BoardPost, ThreadMessage } from './types'
 
 /**
@@ -18,79 +16,22 @@ export function ReportDialog({
 }: {
   post: BoardPost
   message?: ThreadMessage
-  /** Lo envía; devuelve por qué no se pudo, o nada si salió. */
-  onSend: (reason: ReportReason) => Promise<string | void>
+  /** Lo envía; devuelve la respuesta del servidor si no se pudo, o nada si salió. */
+  onSend: (reason: ReportReason) => Promise<{ status: number; code?: string } | void>
   onClose: () => void
 }) {
-  const [reason, setReason] = useState<ReportReason | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  // Al cerrarse sigue pintado, para verlo salir.
-  const [open, setOpen] = useState(true)
-  const title = useId()
-
-  const send = async (event: FormEvent) => {
-    event.preventDefault()
-    if (!reason || busy) return
-    setBusy(true)
-    setError('')
-    const failed = await onSend(reason)
-    setBusy(false)
-    if (failed) return setError(failed)
-    setOpen(false)
-  }
-
+  const { author, body } = message ?? post
   return (
-    // Escape cierra este diálogo, no el panel de debajo.
-    <Dialog
-      open={open}
-      nested
-      busy={busy}
-      className="tb-dlg"
-      titleId={title}
-      onClose={() => {
-        setOpen(false)
-        onClose()
+    <ReportBox
+      title={message ? s.message : s.post}
+      quote={quoteText(author, body)}
+      reasons={REPORT_REASONS.map((one) => [one, reportReasons[one]] as const)}
+      hint={message ? s.hint.message : s.hint.post}
+      onSend={async (reason) => {
+        const failed = await onSend(reason)
+        if (failed) return reportError(failed.status, failed.code)
       }}
-    >
-      <form className="dlg__in" onSubmit={send}>
-        <h3 id={title}>{message ? s.message : s.post}</h3>
-        <p className="tb-dlg__q">{quoteText((message ?? post).author, (message ?? post).body)}</p>
-        <fieldset>
-          <legend className="sr-only">{s.reason}</legend>
-          {REPORT_REASONS.map((one) => (
-            <label key={one}>
-              <input
-                type="radio"
-                name="reason"
-                checked={reason === one}
-                onChange={() => setReason(one)}
-              />
-              {s.reasons[one]}
-            </label>
-          ))}
-        </fieldset>
-        <p className="tb-quiet">{message ? s.hint.message : s.hint.post}</p>
-        {error && (
-          <p className="tb-err" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="tb-acts tb-acts--end">
-          <button type="button" className="tb-btn" data-tone="ghost" onClick={() => setOpen(false)}>
-            {s.cancel}
-          </button>
-          <button
-            type="submit"
-            className="tb-btn"
-            data-tone="primary"
-            disabled={!reason}
-            aria-disabled={busy}
-          >
-            {busy ? s.sending : s.send}
-          </button>
-        </div>
-      </form>
-    </Dialog>
+      onClose={onClose}
+    />
   )
 }

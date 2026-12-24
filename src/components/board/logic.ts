@@ -13,8 +13,7 @@ import type {
   ThreadMessage,
 } from './types'
 
-const MINUTE = 60_000
-const HOUR = 60 * MINUTE
+const HOUR = 60 * 60_000
 const DAY = 24 * HOUR
 
 /** Cuánta gente falta, o por qué ya no se puede entrar. */
@@ -61,16 +60,6 @@ export function targetText({ kind, name, places }: BoardTarget, here?: string): 
 /** El archivo del jefe que basta para `px` píxeles en una pantalla de dos por uno. */
 export function imageSrc(image: NonNullable<BoardTarget['image']>, px: number): string {
   return image.srcSet?.find(({ width }) => width >= px * 2)?.src ?? image.src
-}
-
-/** «hace 12 min», y «ahora» por debajo del minuto o con el reloj adelantado. */
-export function agoText(iso: string, now: number): string {
-  const past = now - Date.parse(iso)
-  if (!(past >= MINUTE)) return s.thread.ago.now
-  if (past < HOUR) return s.thread.ago.minutes(Math.floor(past / MINUTE))
-  if (past < DAY) return s.thread.ago.hours(Math.floor(past / HOUR))
-  const days = Math.floor(past / DAY)
-  return days === 1 ? s.thread.ago.yesterday : s.thread.ago.days(days)
 }
 
 /** «Van tú, Bruma y Kiwi»: quién va, con `mine` los personajes de quien mira. */
@@ -181,16 +170,14 @@ export function writerOf(
   return mine ?? joined.find(({ person }) => known.has(person.id))?.person ?? null
 }
 
-const errors = s.errors
-type Action = 'publish' | 'message' | 'change' | 'report'
+/** Los avisos de una acción: el de cada código suyo, el de ir muy seguido y el de cualquier otro fallo. */
+type Errors = { limit: string; failed: string; [code: string]: string }
 
 /** Del código del servidor a lo que se dice; con un fallo sin código, que pruebe otra vez. */
-export function errorText(action: Action, status: number, code?: string): string {
-  if (status === 401) return errors.signedOut
-  const own: Partial<Record<string, string>> = errors[action]
-  if (status === 429) return errors[action].limit
-  if (status === 404 && action === 'report') return errors.report.gone
-  const shared: Partial<Record<string, string | object>> = errors
+export function errorText(own: Errors, status: number, code?: string): string {
+  if (status === 401) return s.errors.signedOut
+  if (status === 429) return own.limit
+  const shared: Partial<Record<string, string | object>> = s.errors
   const text = code && (own[code] ?? shared[code])
-  return typeof text === 'string' ? text : errors[action].failed
+  return typeof text === 'string' ? text : own.failed
 }

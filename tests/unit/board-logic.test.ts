@@ -1,8 +1,8 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
 
+import { agoText } from '@/components/board/ago'
 import { buttonText } from '@/components/board/button-text'
 import {
-  agoText,
   authorText,
   charactersOf,
   errorText,
@@ -17,7 +17,9 @@ import {
   timeline,
   writerOf,
 } from '@/components/board/logic'
-import { quoteText } from '@/components/board/report-strings'
+import { formStrings } from '@/components/board/form-strings'
+import { quoteText, reportError } from '@/components/board/report-strings'
+import { boardStrings } from '@/components/board/strings'
 import type {
   BoardPerson,
   BoardPost,
@@ -282,10 +284,21 @@ describe('por qué no se pudo', () => {
     ['message', 403, 'blocked', 'No puedes escribir en el tablero.'],
     ['message', 409, 'closed', 'El anuncio caducó y la conversación quedó cerrada.'],
     ['message', 400, 'bad_request', 'No se pudo enviar. Tu mensaje sigue aquí: prueba otra vez.'],
-    ['report', 404, 'not_found', 'Eso ya no está.'],
-    ['report', 500, 'report', 'No se pudo enviar. Prueba otra vez.'],
+    ['publish', 404, 'unknown_target', 'Eso ya no está en la web. Elige otra cosa.'],
   ] as const)('%s, %d %s: «%s»', (action, status, code, text) => {
-    expect(errorText(action, status, code)).toBe(text)
+    const { message, change } = boardStrings.errors
+    const own = { publish: formStrings.errors, message, change }[action]
+    expect(errorText(own, status, code)).toBe(text)
+  })
+
+  it.each([
+    [401, undefined, 'Tu sesión se cerró. Entra otra vez y prueba.'],
+    [403, 'own', 'No puedes reportar lo que escribiste tú.'],
+    [404, 'not_found', 'Eso ya no está.'],
+    [429, 'rate_limited', 'Has reportado mucho en la última hora. Prueba más tarde.'],
+    [500, undefined, 'No se pudo enviar. Prueba otra vez.'],
+  ])('reportar, %d %s: «%s»', (status, code, text) => {
+    expect(reportError(status, code)).toBe(text)
   })
 
   it('reportar cita el comienzo de lo escrito', () => {

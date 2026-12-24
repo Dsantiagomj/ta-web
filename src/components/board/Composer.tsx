@@ -3,8 +3,8 @@ import { useId, useRef, useState, type ReactNode } from 'react'
 import { call } from '@/components/game/comments/call'
 import { JOIN_TEXT, MESSAGE_MAX_CHARS } from '@/lib/board/limits'
 
+import { Face } from './Face'
 import { errorText, writerOf } from './logic'
-import { Face } from './PostRow'
 import { boardStrings as s } from './strings'
 import type { BoardMember, PostDetail, WriteAnswer } from './types'
 import { useDraft } from './use-draft'
@@ -72,7 +72,7 @@ export function Composer({
       if (!asked) field.current?.focus({ preventScroll: true })
       return onSent(data, first, asked)
     }
-    setError({ text: errorText('message', status, data?.error) })
+    setError({ text: errorText(s.errors.message, status, data?.error) })
     if (status === 404 || status === 409) onRefused()
   }
 
