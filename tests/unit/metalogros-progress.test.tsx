@@ -87,6 +87,10 @@ async function start() {
   await vi.waitFor(() => expect($('.mt-sum')).not.toBeNull())
 }
 
+/** El selector de personaje llega aparte, después de la cuenta (character-chip.ts). */
+const switcher = () =>
+  vi.waitFor(() => expect(document.querySelectorAll('.ck-who')).toHaveLength(1))
+
 const $ = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector)
 const text = (selector: string) => $(selector)?.textContent ?? null
 const tile = (anchor: string) => `.vd-tile[data-zone="${anchor}"]`
@@ -209,6 +213,7 @@ describe('«Progreso de»', () => {
   it('con dos personajes sale el selector del sitio, antes de la cuenta, y pide el cambio', async () => {
     characters('lin', character('lin', 'Lin'), character('kiwi', 'Kiwi'))
     await start()
+    await switcher()
     expect(text('.mt-who .ck-who__l')).toBe('Progreso de')
     expect(text('.mt-who .ck-chip__n')).toBe('Lin')
     const [pick, sum] = $('.mt-who')!.children
@@ -248,5 +253,5 @@ it('al salir de la página se apaga y al volver arranca con la nueva', async () 
   next.append(...document.body.childNodes)
   document.body.append(next)
   await vi.waitFor(() => expect(text('.mt-sum__t')).toBe('1 de 4 logros de misiones'))
-  expect(document.querySelectorAll('.ck-who')).toHaveLength(1)
+  await switcher()
 })
