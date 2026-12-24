@@ -8,7 +8,6 @@ import { readBytesLimited } from '@/lib/http/body'
 import { originIsOurs } from '@/lib/http/origin'
 import { NO_STORE, reply } from '@/lib/http/reply'
 
-import { takeLimit } from './account-http'
 import {
   AVATAR_MAX_BYTES,
   AVATAR_TYPES,
@@ -20,6 +19,7 @@ import {
 } from './avatar'
 import { membersEnabled } from './flags'
 import { replyToFailure } from './gone'
+import { overLimit } from './rate-limit'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from './viewer'
 
 type Env = Record<string, string | undefined>
@@ -33,7 +33,7 @@ export type AvatarDeps = {
 }
 
 /** Diez cambios cada diez minutos: de sobra para probar varias imágenes, poco para abusar. */
-export const AVATAR_LIMIT = { max: 10, windowMs: 10 * 60_000 } as const
+export const AVATAR_LIMIT = { key: 'avatar', max: 10, windowMs: 10 * 60_000 } as const
 
 /** Origin, sesión y límite: lo común a subir y quitar. */
 async function prepare(
@@ -46,13 +46,8 @@ async function prepare(
   const viewer = await getViewer(request.headers, { auth: deps.auth, db })
   if (!viewer.signedIn) return reply(401)
   const now = (deps.now ?? Date.now)()
-  if (!(await takeLimit(db, `avatar:${viewer.memberId}`, AVATAR_LIMIT, now))) {
-    return reply(
-      429,
-      { error: 'rate_limited' },
-      { 'Retry-After': String(AVATAR_LIMIT.windowMs / 1000) },
-    )
-  }
+  const refused = await overLimit(db, viewer.memberId, AVATAR_LIMIT, now)
+  if (refused) return refused
   return { memberId: viewer.memberId, db }
 }
 
