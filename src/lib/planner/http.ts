@@ -1,18 +1,12 @@
 // GET /api/planificador (PREM-10): los datos del planificador solo para un miembro con Premium
 // vigente, como notes-http para las notas.
 import { reply } from '@/lib/http/reply'
-import { membersEnabled } from '@/lib/members/flags'
-import { replyToFailure } from '@/lib/members/gone'
-import { getViewer, type Drizzle, type ViewerDeps } from '@/lib/members/viewer'
+import { memberRoute, type RouteDeps } from '@/lib/members/route'
 
 import { readPlannerData } from './queries'
 import type { PlannerData } from './types'
 
-export type PlannerHttpDeps = {
-  auth?: ViewerDeps['auth']
-  db?: Drizzle
-  /** El reloj en ms, para las pruebas. */
-  now?: () => number
+export type PlannerHttpDeps = RouteDeps & {
   /** De dónde salen los datos; por defecto la caché (readPlannerData). */
   read?: () => Promise<PlannerData>
 }
@@ -22,21 +16,8 @@ export type PlannerHttpDeps = {
  * con `fetch`). Cuentas apagadas, 404; sin sesión, 401; sin Premium, 403 y sin datos. Nada se
  * guarda en una caché de borde: la lectura de dentro sí está en la del servidor.
  */
-export async function handlePlannerGet(
-  request: Request,
-  deps: PlannerHttpDeps = {},
-): Promise<Response> {
-  if (!membersEnabled(process.env)) return reply(404)
-  try {
-    const viewer = await getViewer(request.headers, {
-      auth: deps.auth,
-      db: deps.db,
-      now: new Date((deps.now ?? Date.now)()),
-    })
-    if (!viewer.signedIn) return reply(401)
-    if (!viewer.premium) return reply(403, { error: 'premium_required' })
-    return reply(200, await (deps.read ?? readPlannerData)())
-  } catch (error) {
-    return replyToFailure(error, reply, request, deps)
-  }
+export function handlePlannerGet(request: Request, deps: PlannerHttpDeps = {}): Promise<Response> {
+  return memberRoute(request, deps, { premium: true }, async () =>
+    reply(200, await (deps.read ?? readPlannerData)()),
+  )
 }
