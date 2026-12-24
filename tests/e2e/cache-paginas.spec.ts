@@ -84,6 +84,7 @@ test.describe('cabeceras de caché', () => {
       '/guardadas',
       '/planificador',
       '/tablero',
+      '/intercambios',
     ]) {
       expect((await request.get(path)).status(), path).toBe(404)
     }

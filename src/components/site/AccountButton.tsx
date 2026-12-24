@@ -21,6 +21,8 @@ import { prepareSignOut } from '@/components/progress-sync/prepareSignOut'
 import { useUnread } from '@/components/board/news'
 import { useNews } from '@/components/board/use-news'
 import { forgetWay } from '@/components/board/way-back'
+import { useDue } from '@/components/trades/use-news'
+import { forgetWay as forgetTradesWay } from '@/components/trades/way-back'
 import type { NotesIsland } from '@/components/game/notes/NotesIsland'
 import { OFFLINE_CHANGED_EVENT, hasOfflineState } from '@/lib/offline/device'
 import type { OfflineSnapshot } from '@/lib/offline/start'
@@ -81,6 +83,9 @@ function mainCharacter(member: Member): MeProfile | null {
 /** La página del tablero y, con algo sin leer, sus conversaciones (src/components/board/board-url.ts). */
 const BOARD = '/tablero'
 const BOARD_REPLIES = '/tablero?ver=mios'
+/** La página de los intercambios de almas y, con algo por mirar, los propios (components/trades/trades-url.ts). */
+const TRADES = '/intercambios'
+const TRADES_MINE = '/intercambios?ver=mios'
 
 /** Lo que esperan los avisos en vivo tras cargar la página. */
 const LIVE_WAIT_MS = 3000
@@ -161,6 +166,8 @@ export function AccountButton({ member }: { member: Member }) {
   // Respuestas sin leer en el tablero (C1): lo dijo /api/me, y cambia al leerlas en esta página o
   // cuando llega algo.
   const replied = useUnread(member.board?.unread ?? 0)
+  // Intercambios sin leer o por contestar (C2).
+  const due = useDue(member.trades)
   // «Seguir donde ibas» (PREM-8): lo último del personaje activo, leído al abrir el menú.
   const [resume, setResume] = useState<{ entry: ResumeEntry; now: number } | null>(null)
   const box = useRef<HTMLDivElement>(null)
@@ -434,6 +441,7 @@ export function AccountButton({ member }: { member: Member }) {
         aria-label={[
           s.label(member.name),
           replied && s.board.label,
+          due && s.trades.label,
           updated && offlineStrings.updatedLabel,
         ]
           .filter(Boolean)
@@ -444,7 +452,7 @@ export function AccountButton({ member }: { member: Member }) {
         onClick={toggleMenu}
       >
         <Avatar src={avatar} size="sm" ring={isPremium(member)} />
-        {(updated || replied) && <span className="acct-dot" />}
+        {(updated || replied || due) && <span className="acct-dot" />}
         <ChevronIcon className="acct-btn__chev" />
       </button>
       {open && (
@@ -528,6 +536,19 @@ export function AccountButton({ member }: { member: Member }) {
                 {replied && (
                   <span className="acct-menu__dot" role="img" aria-label={s.board.unread} />
                 )}
+              </a>
+            )}
+            {member.trades && (
+              <a
+                className="acct-menu__row"
+                href={due ? TRADES_MINE : TRADES}
+                onClick={forgetTradesWay}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M4 8.5h14.5M15 5l3.5 3.5L15 12M20 15.5H5.5M9 12l-3.5 3.5L9 19" />
+                </svg>
+                {s.trades.row}
+                {due && <span className="acct-menu__dot" role="img" aria-label={s.trades.unread} />}
               </a>
             )}
             <ModeRow />
