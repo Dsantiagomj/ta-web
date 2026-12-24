@@ -1,5 +1,7 @@
 import { Callout } from '@/components/ui/Callout'
+import { Checkbox } from '@/components/ui/Checkbox'
 import { Picture } from '@/components/ui/Picture'
+import { ProgressTrack } from '@/components/ui/ProgressBar'
 import type { SoulGroup, SoulsView, SoulView } from '@/lib/checklists/souls'
 import { soulsStrings as o } from '@/lib/checklists/strings'
 
@@ -35,17 +37,13 @@ export function SoulsStrip({ view }: { view: SoulsView }) {
         <span className="ck-pct" data-sl-pct aria-hidden="true">
           {p.pct(0)}
         </span>
-        <div
-          className="progress ck-bar"
-          role="progressbar"
-          aria-label={o.barLabel(view.name)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={0}
+        <ProgressTrack
+          className="ck-bar"
+          label={o.barLabel(view.name)}
+          value={0}
+          max={view.counts.total}
           data-sl-bar
-        >
-          <span className="progress__fill" />
-        </div>
+        />
         <span className="ck-prog__s">
           <b data-sl-done>0</b>/{view.counts.total} {o.unit}
         </span>
@@ -97,7 +95,7 @@ export function SoulsTools({ view }: { view: SoulsView }) {
         <input type="search" placeholder={o.search} autoComplete="off" data-sl-q />
       </label>
       <label className="ck-switch ck-js">
-        <input type="checkbox" className="checkbox" data-sl-hide disabled data-ck-wait />
+        <Checkbox data-sl-hide disabled data-ck-wait />
         {o.hideDone}
       </label>
       <div className="ck-tools ck-js">
@@ -199,9 +197,8 @@ function Soul({ soul, by }: { soul: SoulView; by: By }) {
       data-search={soul.search}
       data-level={soul.level ?? undefined}
     >
-      <input
-        type="checkbox"
-        className="checkbox sl-soul__chk ck-js"
+      <Checkbox
+        className="sl-soul__chk ck-js"
         id={id}
         aria-label={[soul.name, meta].filter(Boolean).join(', ')}
         data-sl-own={soul.id}
