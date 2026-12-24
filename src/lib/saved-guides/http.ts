@@ -9,17 +9,11 @@
 // Nada de esto se guarda en una caché: lleva `private, no-store`.
 
 import { guideLevel, guideZone, type GuideDoc } from '@/lib/guides/page'
-import { originIsOurs } from '@/lib/http/origin'
 import { reply } from '@/lib/http/reply'
-import { membersEnabled } from '@/lib/members/flags'
-import { replyToFailure } from '@/lib/members/gone'
-import { overLimit } from '@/lib/members/rate-limit'
-import { getViewer, memberDb, type Drizzle, type ViewerDeps } from '@/lib/members/viewer'
+import { memberRoute, type RouteDeps } from '@/lib/members/route'
 import { VISITOR } from '@/lib/site/read-access'
 
 import { markSeen, removeGuide, saveGuide, savedGuidesOf } from './store'
-
-type Env = Record<string, string | undefined>
 
 /** Lo que la lista enseña de cada guía publicada. */
 export type SavedGuideInfo = {
@@ -34,18 +28,14 @@ export type SavedGuideInfo = {
   changeNote: string | null
 }
 
-export type SavedGuidesDeps = {
-  auth?: ViewerDeps['auth']
-  db?: Drizzle
-  /** El reloj en ms, para las pruebas. */
-  now?: () => number
-  env?: Env
+export type SavedGuidesDeps = RouteDeps & {
   /** Las guías publicadas entre esos ids; las demás no salen. */
   guides?: (ids: number[]) => Promise<SavedGuideInfo[]>
 }
 
 /** Sesenta cambios por minuto: guardar y quitar a mano nunca llega; un bucle, sí. */
 export const SAVED_GUIDES_LIMIT = { key: 'saved-guides', max: 60, windowMs: 60_000 } as const
+const WRITE = { origin: true, limit: SAVED_GUIDES_LIMIT }
 
 /** El id de la ruta, solo si son cifras: «abc» o «1e3» no son guías. */
 function guideIdOf(raw: string): number | null {
@@ -93,30 +83,12 @@ async function publishedGuides(ids: number[]): Promise<SavedGuideInfo[]> {
   })
 }
 
-/** Origin, sesión y límite: lo común a guardar y quitar. */
-async function prepare(request: Request, deps: SavedGuidesDeps) {
-  const env = deps.env ?? process.env
-  if (!originIsOurs(request, env)) return reply(403)
-  const db = deps.db ?? (await memberDb())
-  const now = (deps.now ?? Date.now)()
-  const viewer = await getViewer(request.headers, { auth: deps.auth, db, now: new Date(now) })
-  if (!viewer.signedIn) return reply(401)
-  const refused = await overLimit(db, viewer.memberId, SAVED_GUIDES_LIMIT, now)
-  if (refused) return refused
-  return { viewer, db, now }
-}
-
 /** GET /api/guardadas: el plan y las guías guardadas publicadas, la más reciente primero. */
-export async function handleSavedGuidesGet(
+export function handleSavedGuidesGet(
   request: Request,
   deps: SavedGuidesDeps = {},
 ): Promise<Response> {
-  if (!membersEnabled(deps.env ?? process.env)) return reply(404)
-  try {
-    const db = deps.db ?? (await memberDb())
-    const now = new Date((deps.now ?? Date.now)())
-    const viewer = await getViewer(request.headers, { auth: deps.auth, db, now })
-    if (!viewer.signedIn) return reply(401)
+  return memberRoute(request, deps, {}, async ({ db, viewer }) => {
     const rows = await savedGuidesOf(db, viewer.memberId)
     const info = await (deps.guides ?? publishedGuides)(rows.map((row) => row.guideId))
     const byId = new Map(info.map((guide) => [guide.id, guide]))
@@ -137,68 +109,51 @@ export async function handleSavedGuidesGet(
       ]
     })
     return reply(200, { plan: viewer.plan, guides })
-  } catch (error) {
-    return replyToFailure(error, reply, request, deps)
-  }
+  })
 }
 
 /** PUT /api/guardadas/[id]: guarda la guía (201 la primera vez, 200 si ya estaba). */
-export async function handleSavedGuidePut(
+export function handleSavedGuidePut(
   request: Request,
   rawId: string,
   deps: SavedGuidesDeps = {},
 ): Promise<Response> {
-  if (!membersEnabled(deps.env ?? process.env)) return reply(404)
-  try {
-    const ready = await prepare(request, deps)
-    if (ready instanceof Response) return ready
+  return memberRoute(request, deps, WRITE, async ({ db, memberId, premium, now }) => {
     const guideId = guideIdOf(rawId)
     if (guideId === null) return reply(404, { error: 'unknown_guide' })
-    if (!ready.viewer.premium) return reply(403, { error: 'premium_required' })
+    if (!premium) return reply(403, { error: 'premium_required' })
     const [published] = await (deps.guides ?? publishedGuides)([guideId])
     if (!published) return reply(404, { error: 'unknown_guide' })
-    const outcome = await saveGuide(ready.db, ready.viewer.memberId, guideId, new Date(ready.now))
+    const outcome = await saveGuide(db, memberId, guideId, new Date(now))
     if (outcome === 'limit') return reply(409, { error: 'saved_limit' })
     return reply(outcome === 'created' ? 201 : 200, { id: guideId })
-  } catch (error) {
-    return replyToFailure(error, reply, request, deps)
-  }
+  })
 }
 
 /** DELETE /api/guardadas/[id]: quita la guía de la lista; repetirlo no falla. */
-export async function handleSavedGuideDelete(
+export function handleSavedGuideDelete(
   request: Request,
   rawId: string,
   deps: SavedGuidesDeps = {},
 ): Promise<Response> {
-  if (!membersEnabled(deps.env ?? process.env)) return reply(404)
-  try {
-    const ready = await prepare(request, deps)
-    if (ready instanceof Response) return ready
+  return memberRoute(request, deps, WRITE, async ({ db, memberId }) => {
     const guideId = guideIdOf(rawId)
     if (guideId === null) return reply(404, { error: 'unknown_guide' })
-    await removeGuide(ready.db, ready.viewer.memberId, guideId)
+    await removeGuide(db, memberId, guideId)
     return reply(204)
-  } catch (error) {
-    return replyToFailure(error, reply, request, deps)
-  }
+  })
 }
 
 /** POST /api/guardadas/[id]/visto: el miembro abrió la guía; sin la fila, no hace nada. */
-export async function handleSavedGuideSeen(
+export function handleSavedGuideSeen(
   request: Request,
   rawId: string,
   deps: SavedGuidesDeps = {},
 ): Promise<Response> {
-  if (!membersEnabled(deps.env ?? process.env)) return reply(404)
-  try {
-    const ready = await prepare(request, deps)
-    if (ready instanceof Response) return ready
+  return memberRoute(request, deps, WRITE, async ({ db, memberId, now }) => {
     const guideId = guideIdOf(rawId)
     if (guideId === null) return reply(404, { error: 'unknown_guide' })
-    await markSeen(ready.db, ready.viewer.memberId, guideId, new Date(ready.now))
+    await markSeen(db, memberId, guideId, new Date(now))
     return reply(204)
-  } catch (error) {
-    return replyToFailure(error, reply, request, deps)
-  }
+  })
 }
