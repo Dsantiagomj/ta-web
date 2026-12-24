@@ -41,6 +41,7 @@ describe('las cifras de los intercambios', () => {
   it('limita ofertas por día, cambios por minuto, y mensajes y reportes por hora', () => {
     expect(TRADE_LIMITS.offer).toEqual({ max: 20, windowMs: DAY })
     expect(TRADE_LIMITS.edit).toEqual({ max: 60, windowMs: 60_000 })
+    expect(TRADE_LIMITS.read).toEqual({ max: 240, windowMs: 60_000 })
     expect(TRADE_LIMITS.message).toEqual({ max: 30, windowMs: HOUR })
     expect(TRADE_LIMITS.report).toEqual({ max: 20, windowMs: HOUR })
   })

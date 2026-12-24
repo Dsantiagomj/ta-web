@@ -45,6 +45,7 @@ import {
   TRADE_LIMITS,
   tradeEditsKey,
   tradeReportsKey,
+  tradeReadsKey,
   tradeSearchesKey,
 } from './rules'
 import { answersDue, tradeNews } from './news'
@@ -114,6 +115,10 @@ async function viewerOf(context: Context, request: Request) {
 const spendsSearch = ({ db, memberId, now }: Context) =>
   takeLimit(db, tradeSearchesKey(memberId), TRADE_LIMITS.search, now.getTime())
 
+const spendsRead = ({ db, memberId, now }: Context) =>
+  takeLimit(db, tradeReadsKey(memberId), TRADE_LIMITS.read, now.getTime())
+const tooManyReads = () => rateLimited(TRADE_LIMITS.read.windowMs)
+
 /**
  * GET /api/intercambios/resumen?profile=: para la lista de almas, cuántas personas ofrecen cada una,
  * con cuántas se encaja y las caras de tres; `waiting`, las ofertas que esperan respuesta, y `kept`,
@@ -170,6 +175,7 @@ export function handleTradePerson(
   deps: TradeDeps = {},
 ): Promise<Response> {
   return guarded(request, deps, async (context) => {
+    if (!(await spendsRead(context))) return tooManyReads()
     const viewer = await viewerOf(context, request)
     if (viewer instanceof Response) return viewer
     const person = await readPerson(context.db, viewer, profileId, context)
@@ -203,6 +209,7 @@ async function ownList({ db, souls, now }: Context, { id, server }: Profile): Pr
 /** GET /api/intercambios/lista?profile=: lo que ofrece un personaje propio. */
 export function handleTradeList(request: Request, deps: TradeDeps = {}): Promise<Response> {
   return guarded(request, deps, async (context) => {
+    if (!(await spendsRead(context))) return tooManyReads()
     const profile = await characterOf(context, named(request))
     return profile instanceof Response ? profile : ownList(context, profile)
   })
@@ -247,16 +254,18 @@ export function handleTradeListChange(request: Request, deps: TradeDeps = {}): P
 
 /** GET /api/intercambios/novedades: lo mismo que lleva /api/me, para ponerse al día sin recargar. */
 export function handleTradeNews(request: Request, deps: TradeDeps = {}): Promise<Response> {
-  return guarded(request, deps, async ({ db, memberId, now }) =>
-    reply(200, await tradeNews(db, memberId, now)),
-  )
+  return guarded(request, deps, async (context) => {
+    if (!(await spendsRead(context))) return tooManyReads()
+    return reply(200, await tradeNews(context.db, context.memberId, context.now))
+  })
 }
 
 /** GET /api/intercambios: los de la cuenta, con cualquiera de sus personajes (`myTrades`). */
 export function handleMyTrades(request: Request, deps: TradeDeps = {}): Promise<Response> {
-  return guarded(request, deps, async ({ db, memberId, now }) =>
-    reply(200, await myTrades(db, memberId, now)),
-  )
+  return guarded(request, deps, async (context) => {
+    if (!(await spendsRead(context))) return tooManyReads()
+    return reply(200, await myTrades(context.db, context.memberId, context.now))
+  })
 }
 
 /**
@@ -264,9 +273,11 @@ export function handleMyTrades(request: Request, deps: TradeDeps = {}): Promise<
  * `before`, lo anterior de su conversación.
  */
 export function handleTrade(request: Request, id: string, deps: TradeDeps = {}): Promise<Response> {
-  return guarded(request, deps, async ({ db, memberId, now }) => {
+  return guarded(request, deps, async (context) => {
+    const { db, memberId, now } = context
     const before = params(request).get('before')
     if (before && !decodeCursor(before)) return badRequest()
+    if (!(await spendsRead(context))) return tooManyReads()
     const trade = await readTrade(db, memberId, id, now, before)
     return trade ? reply(200, { trade }) : notFound()
   })
