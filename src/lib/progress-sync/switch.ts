@@ -106,7 +106,9 @@ async function change(id: string, deps: SwitchDeps): Promise<SwitchOutcome> {
     // a él mandaría esas marcas a su nombre.
     const before = readProgress(storage)
     const next = fromEntries(pulled.entries)
-    if (!updateProgress(storage, ({ migrated }) => ({ ...next, migrated }))) return false
+    if (!updateProgress(storage, ({ migrated }) => ({ ...next, migrated }), { other: true })) {
+      return false
+    }
     const capturedAt = localCapturedAt(storage)
     // El personaje al que se importó sigue apuntado: al volver a él, lo antiguo vuelve a poder pasar.
     const { importTarget } = readState(storage)
@@ -118,7 +120,7 @@ async function change(id: string, deps: SwitchDeps): Promise<SwitchOutcome> {
     })
     // Lo mismo al revés: lo del nuevo se quedaría a nombre del que estaba. Vuelve lo de antes.
     if (!bound) {
-      updateProgress(storage, () => before)
+      updateProgress(storage, () => before, { other: true })
       return false
     }
     clearQueue(storage)

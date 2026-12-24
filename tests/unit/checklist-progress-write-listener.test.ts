@@ -4,6 +4,7 @@ import {
   PROGRESS_KEY,
   emptyProgress,
   onProgressWrite,
+  parseProgress,
   writeProgress,
   type ProgressStorage,
 } from '@/lib/checklists/progress/store'
@@ -34,7 +35,9 @@ describe('onProgressWrite', () => {
     off = onProgressWrite(listener)
     const next = emptyProgress()
     expect(writeProgress(storage, next)).toBe(true)
-    expect(listener).toHaveBeenCalledWith('antes', JSON.stringify(next), storage, true)
+    const after = storage.data.get(PROGRESS_KEY)!
+    expect(parseProgress(after)).toEqual(next)
+    expect(listener).toHaveBeenCalledWith('antes', after, storage, true)
   })
 
   it('deja de avisar al soltarlo', () => {
@@ -62,7 +65,7 @@ describe('onProgressWrite', () => {
     })
     const storage = memory()
     expect(writeProgress(storage, emptyProgress())).toBe(true)
-    expect(storage.data.get(PROGRESS_KEY)).toBe(JSON.stringify(emptyProgress()))
+    expect(parseProgress(storage.data.get(PROGRESS_KEY)!)).toEqual(emptyProgress())
     expect(error).toHaveBeenCalled()
     error.mockRestore()
   })

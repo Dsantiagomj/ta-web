@@ -41,7 +41,8 @@ export function stashGuest(storage: SyncStorage): boolean {
   if (before === undefined) return false
   const stash = before === null ? local : mergeProgress(parseProgress(before), local)
   if (writeKey(storage, guestKey, stash) !== 'ok') return false
-  if (updateProgress(storage, ({ migrated }) => ({ ...emptyProgress(), migrated }))) return true
+  const bare = ({ migrated }: Progress) => ({ ...emptyProgress(), migrated })
+  if (updateProgress(storage, bare, { other: true })) return true
   // Sin el progreso vacío, lo apartado seguiría también en el navegador: se deshace. Si tampoco se
   // puede, es una copia: el progreso del navegador sigue intacto.
   if (before === null) removeKey(storage, GUEST_KEY)

@@ -85,7 +85,9 @@ describe('una checklist de pasos', () => {
     ui = startProgress(data, { pick: vi.fn(), refilter })
     expect(localStorage.getItem(PROGRESS_KEY)).toBe(text)
     quest(12).click()
-    const { quests, steps, ...rest } = JSON.parse(localStorage.getItem(PROGRESS_KEY)!)
+    // `w`: qué pestaña lo escribió (`Trail`, store.ts), fuera del progreso.
+    const { quests, steps, w, ...rest } = JSON.parse(localStorage.getItem(PROGRESS_KEY)!)
+    expect(Object.keys(w)).toHaveLength(1)
     const { 12: mine, ...others } = quests
     const { b, ...before } = steps
     expect([mine.o, b.done]).toEqual(['done', true])

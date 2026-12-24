@@ -63,6 +63,8 @@ const toast = () => document.querySelector('.toast[data-visible]')
 
 beforeEach(() => {
   localStorage.clear()
+  // Como hace el navegador: las islas de las pruebas anteriores son pestañas que siguen abiertas.
+  window.dispatchEvent(new StorageEvent('storage', { key: null }))
   page()
 })
 

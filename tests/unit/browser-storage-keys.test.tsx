@@ -74,6 +74,13 @@ const PROGRESS =
   '"owned":{"99#p1":13},"souls":{"62":14},"soulCounts":{"62":3},"migrated":{"nebuloso":15},' +
   '"gone":{"quests":{"14":16},"steps":{},"prereqs":{},"owned":{},"souls":{}}}'
 
+/** Quién lo escribió, al final de lo guardado (`Trail`, store.ts): una pestaña y su número. */
+const TRAIL = /^(.*?),("b":"t\w+",)?"w":\{"t\w+":\d+\}\}$/
+const withoutTrail = (text: string | null) => {
+  expect(text).toMatch(TRAIL)
+  return text!.replace(TRAIL, '$1}')
+}
+
 describe('el progreso', () => {
   it('ta-web:progress', () => {
     storage.setItem('ta-web:progress', PROGRESS)
@@ -81,22 +88,24 @@ describe('el progreso', () => {
     expect(progress).toEqual(JSON.parse(PROGRESS))
     storage.clear()
     writeProgress(storage, progress)
-    expect(all()).toEqual({ 'ta-web:progress': PROGRESS })
+    expect(Object.keys(all())).toEqual(['ta-web:progress'])
+    expect(withoutTrail(storage.getItem('ta-web:progress'))).toBe(PROGRESS)
+    // No es parte del progreso: leerlo no lo trae, así que no va en ninguna copia.
+    expect(readProgress(storage)).toEqual(JSON.parse(PROGRESS))
   })
 
   it('ta-web:progress vacío', () => {
     writeProgress(storage, emptyProgress())
-    expect(all()).toEqual({
-      'ta-web:progress':
-        '{"v":1,"quests":{},"steps":{},"prereqs":{},"owned":{},"souls":{},"migrated":{}}',
-    })
+    expect(withoutTrail(storage.getItem('ta-web:progress'))).toBe(
+      '{"v":1,"quests":{},"steps":{},"prereqs":{},"owned":{},"souls":{},"migrated":{}}',
+    )
   })
 
   it('ta-web:progress-guest: el mismo formato que el progreso', () => {
     storage.setItem('ta-web:progress', PROGRESS)
     stashGuest(storage)
     expect(storage.getItem('ta-web:progress-guest')).toBe(PROGRESS)
-    expect(storage.getItem('ta-web:progress')).toBe(
+    expect(withoutTrail(storage.getItem('ta-web:progress'))).toBe(
       '{"v":1,"quests":{},"steps":{},"prereqs":{},"owned":{},"souls":{},"migrated":{"nebuloso":15}}',
     )
     expect(readGuest(storage)).toEqual(JSON.parse(PROGRESS))
