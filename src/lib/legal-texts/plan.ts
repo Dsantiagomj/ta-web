@@ -41,9 +41,9 @@ export interface TableBlock {
 /** Los bloques de texto y las tablas de una página, en su orden. */
 export type Body = (RichTextBlock | TableBlock)[]
 
-/** La fecha que lleva la página publicada y la que llevará. */
+/** La fecha que lleva la página publicada, si se sabe, y la que llevará. */
 export interface PageDates {
-  published: string
+  published?: string
   today: string
 }
 
@@ -226,16 +226,19 @@ export function planPage(current: Body, page: LegalPage, { published, today }: P
   const otherDate = {
     problem: dates.length === 0 ? `no está ${datePiece}` : `${datePiece} no es la que se publicó`,
   }
-  if (dateLine === `${DATE_LINE}: ${published}`) {
+  const date = dateLine.slice(DATE_LINE.length + 2)
+  // Sin una fecha publicada vale cualquiera: el resto de la página dice si los textos ya están.
+  if (NEW_DATE_LINE.test(dateLine) && (published === undefined || date === published)) {
     // Con todo lo demás ya nuevo, es que salió el mismo día que lo anterior.
-    const sameDay = done.length > 0 && pending.length === 0 && problems.length === 0
-    const replaced = sameDay || replaceIn(dates[0]!.node, published, today)
-    note(datePiece, sameDay ? 'new' : replaced ? 'old' : otherDate)
+    const isDone = done.length > 0 && pending.length === 0 && problems.length === 0
+    const replaced = isDone || replaceIn(dates[0]!.node, date, today)
+    note(datePiece, isDone ? 'new' : replaced ? 'old' : otherDate)
   } else note(datePiece, NEW_DATE_LINE.test(dateLine) ? 'new' : otherDate)
 
   // Una fecha distinta explica casi siempre lo demás: es otra versión de la página.
-  if (problems.length > 0 && NEW_DATE_LINE.test(dateLine) && !dateLine.endsWith(published)) {
-    problems.push(`su fecha es «${dateLine.slice(DATE_LINE.length + 2)}»`)
+  const otherVersion = published !== undefined && date !== published
+  if (problems.length > 0 && NEW_DATE_LINE.test(dateLine) && otherVersion) {
+    problems.push(`su fecha es «${date}»`)
   }
 
   if (problems.length === 0 && pending.length > 0 && done.length > 0) {

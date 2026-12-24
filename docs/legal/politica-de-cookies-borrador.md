@@ -10,6 +10,8 @@
 
 **Approved by the owner on 2026-12-23, published that day:** the three `ta-web:tablero-` keys of the notice board (C1). The migration `20261223_184500_legal_texts_board` published them that day with v1.27.0, and the board was turned on (`BOARD_ENABLED`) once the public page showed them. The migration does not run again.
 
+**Approved by the owner on 2026-12-23:** the two `ta-web:tablero-intercambios-` keys of the soul trades (C2), and the drafts row, which now covers them. The migration `20261224_001500_legal_texts_trades` publishes it with the release that carries the soul trades. They are turned on (`TRADES_ENABLED`) only after the public page shows it. The migration does not run again.
+
 Target: the Payload page with slug `politica-de-cookies`. The controller's name stays as a placeholder here because the repository is public; the published page carries it. Everything below the horizontal rule is the page copy, in Spanish.
 
 The site's own items need no consent: each is strictly necessary for a service the person asks for (signing in, syncing progress) or remembers a choice of the person. Advertising cookies do need it in the EEA, the UK and Switzerland. The consent banner there is Google's certified message (AdSense, Privacy & messaging), which Torre publishes in AdSense. The site adds no banner of its own, and with Auto ads Google shows the revocation link by itself (support.google.com/admanager/answer/10114217).
@@ -73,9 +75,11 @@ Estos datos se guardan en tu navegador. Si no tienes cuenta, no se envían al se
 | dofus-checklists:shared, las que acaban en _clean_v y un número (por ejemplo, dofus_nebuloso_clean_v1) y las que empiezan por el nombre de una checklist antigua (silvestre:, hielos:, global:, nebuloso:, todos: o cosecha:) | Solo si usaste las checklists de nuestra web anterior en este navegador. Guardan lo que marcaste en ellas. Esta web solo las lee, para pasar ese avance a tu progreso: no las crea, no las cambia y no las borra, tampoco al cerrar sesión | Hasta que las borres en tu navegador |
 | ta-web:character y ta-web:recent-characters | Solo con la sesión iniciada. Recuerdan tus personajes (nombre, servidor y clase), con cuál estás y los últimos que usaste | Hasta que cierras sesión |
 | ta-web:resume | Solo con Premium. Recuerda la última página y el paso de cada personaje, para «Seguir donde ibas» | Hasta que cierras sesión |
-| ta-web:tablero-borradores (almacenamiento de la pestaña) | Solo si escribes en el tablero de anuncios. Guarda lo que escribes y aún no envías | Hasta que lo envías, cierras la pestaña o cierras sesión |
+| ta-web:tablero-borradores (almacenamiento de la pestaña) | Solo si escribes en el tablero de anuncios o en un intercambio. Guarda lo que escribes y aún no envías | Hasta que lo envías, cierras la pestaña o cierras sesión |
 | ta-web:tablero-vuelta (almacenamiento de la pestaña) | Solo si abres el tablero desde un paso o una guía. Recuerda el sitio exacto del que venías, para volver a él | Hasta que vuelves, cierras la pestaña o cierras sesión |
 | ta-web:tablero-aviso | Solo si alguien te responde en el tablero. Recuerda la última respuesta de la que te avisamos, para no repetir el aviso | Hasta que cierras sesión |
+| ta-web:tablero-intercambios-vuelta (almacenamiento de la pestaña) | Solo si abres los intercambios desde la lista del Ocre. Recuerda el sitio exacto del que venías, para volver a él | Hasta que vuelves, cierras la pestaña o cierras sesión |
+| ta-web:tablero-intercambios-aviso | Solo si hay algo nuevo en un intercambio tuyo. Recuerda lo último de lo que te avisamos, para no repetir el aviso | Hasta que cierras sesión |
 | ta-encima:tamano y ta-encima: con el nombre de la guía | Solo si usas «Encima del juego». Recuerdan el tamaño de la letra y el paso en el que quedaste en cada guía | Hasta que cierras sesión |
 | ta-web:offline | Solo si guardas guías sin conexión. Recuerda qué guías tiene guardadas este dispositivo | Hasta que cierras sesión o las quitas |
 | ta-offline-pages-v1 y ta-offline-assets-v1 (caché del navegador) | Solo si guardas guías sin conexión. Guardan esas guías y sus imágenes, para leerlas sin conexión. No contienen datos de tu cuenta | Hasta que cierras sesión o las quitas |

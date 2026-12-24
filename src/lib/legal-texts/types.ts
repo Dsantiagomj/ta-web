@@ -37,7 +37,8 @@ export interface LegalPage {
 }
 
 export interface LegalTexts {
-  /** La fecha que llevan las páginas publicadas. */
-  publishedDate: string
+  /** La fecha que llevan las páginas publicadas; sin ella vale la que tengan, si otros textos las
+      cambian antes en el mismo release. */
+  publishedDate?: string
   pages: readonly LegalPage[]
 }
