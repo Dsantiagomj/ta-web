@@ -118,3 +118,24 @@ describe('el segmento /api/grupos es de las cuentas de miembros', () => {
     }
   })
 })
+
+// /api/juegos (partida, respuesta y nombres) es de los juegos de la web, por el mismo motivo.
+describe('el segmento /api/juegos es de los juegos', () => {
+  it('ninguna colección, global ni endpoint de Payload se llama «juegos»', async () => {
+    const payloadConfig = await config
+    const names = [
+      ...payloadConfig.collections.map((collection) => collection.slug),
+      ...payloadConfig.globals.map((global) => global.slug),
+    ]
+    const paths = [
+      ...(payloadConfig.endpoints ?? []),
+      ...payloadConfig.collections.flatMap((collection) => collection.endpoints || []),
+      ...payloadConfig.globals.flatMap((global) => global.endpoints || []),
+    ].map((endpoint) => endpoint.path)
+
+    expect(names).not.toContain('juegos')
+    for (const path of paths) {
+      expect(path.split('/').filter(Boolean)[0], path).not.toBe('juegos')
+    }
+  })
+})
