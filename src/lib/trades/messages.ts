@@ -2,7 +2,7 @@
 // de offers.ts, sin los personajes: un mensaje no toca las almas de nadie.
 import { and, eq, or, sql } from '@payloadcms/db-postgres/drizzle'
 
-import { isBlocked, lockMemberComments } from '@/lib/comments/store'
+import { isBarred, lockMemberComments } from '@/lib/comments/store'
 import { readUntil } from '@/lib/conversations/store'
 import { takeLimit } from '@/lib/members/account-http'
 import { MemberGoneError } from '@/lib/members/gone'
@@ -30,7 +30,7 @@ export function sendMessage(
   return db.transaction(async (tx): Promise<OfferOutcome> => {
     if (!(await holdMember(tx, memberId))) throw new MemberGoneError()
     await lockMemberComments(tx, memberId)
-    if (await isBlocked(tx, memberId)) return { ok: false, error: 'blocked' }
+    if (await isBarred(tx, memberId)) return { ok: false, error: 'blocked' }
     // Quién puede verlo se pregunta después, en otra consulta: la que espera al cerrojo no ve un
     // bloqueo que se guardó mientras esperaba.
     await tx

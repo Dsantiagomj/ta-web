@@ -6,7 +6,7 @@ import { asc, desc, eq } from '@payloadcms/db-postgres/drizzle'
 
 import { boardEnabled } from '../board/flag'
 import { boardNews, characterLevels } from '../board/store'
-import { blockedFromLive } from '../live/blocked'
+import { barredByPanel } from '../comments/store'
 import { liveEnabled } from '../live/flag'
 import type { Me, MeProfile } from '../site/me'
 import { avatarUrl, avatarVersionOf } from './avatar'
@@ -45,7 +45,7 @@ export async function getAccount(
       .orderBy(desc(memberProfile.isDefault), asc(memberProfile.createdAt), asc(memberProfile.id)),
     avatarVersionOf(db, viewer.memberId),
     db
-      .select({ createdAt: member.createdAt, blocked: blockedFromLive(member.id) })
+      .select({ createdAt: member.createdAt, blocked: barredByPanel(member.id) })
       .from(member)
       .where(eq(member.id, viewer.memberId)),
     writableProfileId(viewer.memberId, viewer.premium, db),

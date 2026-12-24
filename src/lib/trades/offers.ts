@@ -11,7 +11,7 @@
 // que espera a un cerrojo no ve lo que se guardó mientras esperaba.
 import { and, count, eq, gt, inArray, lte, or, sql } from '@payloadcms/db-postgres/drizzle'
 
-import { isBlocked, lockMemberComments } from '@/lib/comments/store'
+import { isBarred, lockMemberComments } from '@/lib/comments/store'
 import { REPORTED_WAIT_MS } from '@/lib/conversations/rules'
 import { takeLimit } from '@/lib/members/account-http'
 import { MemberGoneError } from '@/lib/members/gone'
@@ -203,7 +203,7 @@ export function makeOffer(
     // Si se está borrando, espera aquí, antes de tener ninguna fila que ese borrado necesite.
     if (!person || !(await holdMember(tx, person.memberId))) return no('not_found')
     await lockMemberComments(tx, memberId)
-    if (await isBlocked(tx, memberId)) return no('blocked')
+    if (await isBarred(tx, memberId)) return no('blocked')
     const pair = await lockPair(tx, profileId, to)
     const mine = pair.get(profileId)
     if (mine?.memberId !== memberId || !pair.has(to)) return no('not_found')
@@ -286,7 +286,7 @@ export function withTrade(
   return db.transaction(async (tx) => {
     if (!(await holdMember(tx, memberId))) throw new MemberGoneError()
     await lockMemberComments(tx, memberId)
-    if (how.publishes && (await isBlocked(tx, memberId))) return no('blocked')
+    if (how.publishes && (await isBarred(tx, memberId))) return no('blocked')
     // Sus personajes no cambian nunca: se leen sin cerrojo para poder bloquearlos antes que a él.
     const [parties] = await tx
       .select({ from: memberTrade.fromProfileId, to: memberTrade.toProfileId })

@@ -277,7 +277,7 @@ export async function exportAccountData(
     savedGuidesOf(db, memberId),
     groupsForExport(db, memberId),
     boardForExport(db, memberId),
-    tradesForExport(db, memberId),
+    tradesForExport(db, memberId, now),
   ])
   const devices = await db
     .select({

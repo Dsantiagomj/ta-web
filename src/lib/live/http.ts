@@ -5,12 +5,12 @@ import { and, eq, gt } from '@payloadcms/db-postgres/drizzle'
 import { captureMessage } from '@sentry/nextjs'
 
 import { boardEnabled } from '@/lib/board/flag'
+import { barredByPanel } from '@/lib/comments/store'
 import { getMemberAuth } from '@/lib/members/auth'
 import { replyToFailure } from '@/lib/members/gone'
 import { memberSession } from '@/lib/members/schema'
 import { memberDb, type Drizzle } from '@/lib/members/viewer'
 
-import { blockedFromLive } from './blocked'
 import { liveEnabled } from './flag'
 import { connectionCount, MAX_TOTAL, openStream } from './hub'
 
@@ -46,7 +46,7 @@ async function sessionNow(
   memberId: string,
 ): Promise<{ blocked: boolean } | undefined> {
   const [found] = await db
-    .select({ blocked: blockedFromLive(memberSession.userId) })
+    .select({ blocked: barredByPanel(memberSession.userId) })
     .from(memberSession)
     .where(
       and(

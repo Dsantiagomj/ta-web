@@ -1,9 +1,9 @@
 // Lo que el intercambio de almas guarda de un miembro, para «Descargar mis datos» (AUTH-11). Una
 // lista de permitidos: quién es la otra persona, lo que escribió y quién reportó a quién no salen
 // nunca. Sus almas se ven como `give`, lo que él daba, o no.
-import { asc, eq, isNotNull, or, sql } from '@payloadcms/db-postgres/drizzle'
+import { and, asc, eq, isNotNull, or, sql } from '@payloadcms/db-postgres/drizzle'
 
-import { blockedByPanel } from '@/lib/comments/store'
+import { barredByPanel } from '@/lib/comments/store'
 import {
   memberProfile,
   memberTrade,
@@ -16,9 +16,15 @@ import {
 } from '@/lib/members/schema'
 import type { Drizzle } from '@/lib/members/viewer'
 
-export async function tradesForExport(db: Drizzle, memberId: string) {
+import { readableAt } from './mine'
+
+export async function tradesForExport(db: Drizzle, memberId: string, now: Date) {
   const mine = eq(memberProfile.memberId, memberId)
-  const inTrade = or(eq(memberTrade.fromMemberId, memberId), eq(memberTrade.toMemberId, memberId))
+  // Lo que ya no puede leer no sale: si sigue guardado es porque alguien lo reportó, y se sabría.
+  const inTrade = and(
+    or(eq(memberTrade.fromMemberId, memberId), eq(memberTrade.toMemberId, memberId)),
+    readableAt(now),
+  )
   const [lists, held, trades, souls, events, reports, changes] = await Promise.all([
     db
       .select({ profileId: memberTradeList.profileId, listedAt: memberTradeList.listedAt })
@@ -75,11 +81,12 @@ export async function tradesForExport(db: Drizzle, memberId: string) {
         kind: memberTradeEvent.kind,
         round: memberTradeEvent.round,
         body: memberTradeEvent.body,
-        hidden: sql<boolean>`(${isNotNull(memberTradeEvent.hiddenBy)} or ${blockedByPanel(memberTradeEvent.memberId)})`,
+        hidden: sql<boolean>`(${isNotNull(memberTradeEvent.hiddenBy)} or ${barredByPanel(memberTradeEvent.memberId)})`,
         createdAt: memberTradeEvent.createdAt,
       })
       .from(memberTradeEvent)
-      .where(eq(memberTradeEvent.memberId, memberId))
+      .innerJoin(memberTrade, eq(memberTrade.id, memberTradeEvent.tradeId))
+      .where(and(eq(memberTradeEvent.memberId, memberId), readableAt(now)))
       .orderBy(asc(memberTradeEvent.createdAt), asc(memberTradeEvent.id)),
     db
       .select({
@@ -102,7 +109,8 @@ export async function tradesForExport(db: Drizzle, memberId: string) {
       })
       .from(memberTradeChange)
       .innerJoin(memberProfile, eq(memberProfile.id, memberTradeChange.profileId))
-      .where(mine)
+      .innerJoin(memberTrade, eq(memberTrade.id, memberTradeChange.tradeId))
+      .where(and(mine, readableAt(now)))
       .orderBy(asc(memberTradeChange.tradeId), asc(memberTradeChange.monsterId)),
   ])
   return {

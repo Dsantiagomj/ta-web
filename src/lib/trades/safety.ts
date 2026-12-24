@@ -4,7 +4,7 @@
 // `mutePerson` (src/lib/board/safety.ts).
 import { and, eq, isNotNull, isNull, or, sql } from '@payloadcms/db-postgres/drizzle'
 
-import { blockedByPanel } from '@/lib/comments/store'
+import { barredByPanel } from '@/lib/comments/store'
 import { MemberGoneError } from '@/lib/members/gone'
 import { holdMember } from '@/lib/members/locks'
 import { isUuid } from '@/lib/members/page-cursor'
@@ -45,8 +45,8 @@ export function reportTrade(
         and(
           eq(memberTrade.id, tradeId),
           or(eq(fromMemberId, memberId), eq(toMemberId, memberId)),
-          sql`not case when ${fromMemberId} = ${memberId} then ${blockedByPanel(toMemberId)}
-            else ${blockedByPanel(fromMemberId)} end`,
+          sql`not case when ${fromMemberId} = ${memberId} then ${barredByPanel(toMemberId)}
+            else ${barredByPanel(fromMemberId)} end`,
         ),
       )
       .for('update')
