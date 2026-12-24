@@ -190,6 +190,8 @@ async function personItems(
       sql`${other.id} = case when ${byFrom} then ${fromProfileId} else ${toProfileId} end`,
     )
     .where(inArray(memberTradeReport.id, ids))
+  // Se borraron entre las dos lecturas.
+  if (rows.length === 0) return []
   // Una consulta para todos: con una por reporte, una página llena ocuparía todas las conexiones.
   const latest = await db
     .select({ tradeId: memberTradeEvent.tradeId, ...written })

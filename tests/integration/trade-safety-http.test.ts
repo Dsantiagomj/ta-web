@@ -344,7 +344,7 @@ describe('bloquear a alguien', () => {
       ['la otra persona la bloquea', (lin: Trader, kiwi: Trader) => mute(kiwi, lin)],
       [
         'el panel bloquea a la otra en los comentarios',
-        (_: Trader, kiwi: Trader) => blockMember(db(), kiwi.id, ADMIN),
+        (_: Trader, kiwi: Trader) => blockMember(db(), kiwi.id, 'panel'),
       ],
       [
         'el panel bloquea la cuenta de la otra',

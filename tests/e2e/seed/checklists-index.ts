@@ -88,6 +88,30 @@ export async function seedChecklistIndex(payload: Payload) {
     })
     if (data.slug === legacy.slug) await seedOcreSouls(payload, created.id)
   }
+  await seedPublishedSouls(payload)
+}
+
+/** La lista de los intercambios, con la misión de almas del Ocre: también si esa ya estaba. */
+async function seedPublishedSouls(payload: Payload) {
+  const { soulsPublished, souls } = indexChecklists
+  if (await findId(payload, 'checklists', soulsPublished.slug)) return
+  const { docs } = await payload.find({
+    collection: 'quests',
+    where: { dofusId: { equals: souls.quest.dofusId } },
+    limit: 1,
+    depth: 0,
+  })
+  await payload.create({
+    collection: 'checklists',
+    data: {
+      ...soulsPublished,
+      order: 90,
+      state: 'published',
+      kind: 'souls',
+      soulsQuest: docs[0].id,
+      _status: 'published',
+    },
+  })
 }
 
 /** Las almas del Ocre de prueba y su borrador de almas sobre la ficha publicada. */
@@ -137,17 +161,6 @@ async function seedOcreSouls(payload: Payload, checklistId: number) {
       soulsQuest: quest.id,
       prerequisites: { intro: souls.intro },
       legacy: { prefix: 'cosecha:' },
-    },
-  })
-  await payload.create({
-    collection: 'checklists',
-    data: {
-      ...indexChecklists.soulsPublished,
-      order: 90,
-      state: 'published',
-      kind: 'souls',
-      soulsQuest: quest.id,
-      _status: 'published',
     },
   })
   await seedCaptures(payload, monsters[0].id)

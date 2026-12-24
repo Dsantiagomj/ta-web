@@ -24,5 +24,7 @@ export type TradeEnv = {
   /** Enseña otra cosa; lo que no se dice queda como estaba. `first`, el cambio que ya llegó entero. */
   go: (next: Partial<View>, first?: TradeDetail) => void
   first: TradeDetail | undefined
+  /** En la página, dónde está la lista de almas; el panel ya se abre sobre ella. */
+  listHref?: string
   say: (text: string) => void
 }

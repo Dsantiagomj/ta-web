@@ -3,9 +3,9 @@ import { randomUUID } from 'node:crypto'
 import { asc, eq, sql } from '@payloadcms/db-postgres/drizzle'
 import { testUtils } from 'better-auth/plugins'
 import type { Payload } from 'payload'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { openStream } from '@/lib/live/hub'
+import { openStream, tell } from '@/lib/live/hub'
 import { deleteAccountData } from '@/lib/members/account-data'
 import { createMemberAuth } from '@/lib/members/auth'
 import { MAX_ROWS_PER_PROFILE, writeEntries } from '@/lib/members/progress'
@@ -453,9 +453,12 @@ describe('deshacer', () => {
         seen += new TextDecoder().decode(value)
       }
     })()
+    // Van en orden por la misma conexión: con la marca leída, llegó todo lo de antes.
     const heard = async () => {
-      await new Promise((resolve) => setTimeout(resolve, 20))
-      return seen.split('event: cambio').length - 1
+      const mark = randomUUID()
+      tell([kiwi.id], { topic: 'marca', id: mark })
+      await vi.waitFor(() => expect(seen).toContain(mark))
+      return seen.split(id).length - 1
     }
     await act(lin, id, 'confirm', at(1000))
     await act(lin, id, 'undo', at(2000))

@@ -34,12 +34,14 @@ export default async function IntercambiosPage({
   })
   const { plan, profiles, trades } = await requireMember(tradesHref(view))
   if (!trades) notFound()
+  const { href, souls } = await readTradeSoulViews()
   return (
     <TradesPage
       premium={plan === 'premium'}
       news={trades}
       profiles={profiles}
-      catalog={await readTradeSoulViews()}
+      catalog={souls}
+      listHref={href}
     />
   )
 }
