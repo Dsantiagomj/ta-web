@@ -1066,8 +1066,10 @@ html[data-board-moving]::view-transition-old(tb-panel):only-child {
   visibility: visible;
   opacity: 1;
   transform: none;
-  /* visibility cambia al instante al abrir: si no, focus() llega cuando aún está oculto. */
-  transition-duration: var(--duration-base), var(--duration-base), 0s;
+  /* visibility no se anima al abrir, tampoco con movimiento reducido (globals.css le daría su
+     duración): si no, focus() llega cuando aún está oculto. */
+  transition-property: opacity, transform;
+  transition-duration: var(--duration-base);
   transition-timing-function: var(--ease-out);
 }
 
