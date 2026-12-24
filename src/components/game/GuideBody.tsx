@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { Callout } from '@/components/ui/Callout'
+import { Disclosure } from '@/components/ui/Disclosure'
 import { Figure } from '@/components/ui/Figure'
 import { IMAGE_SIZES } from '@/components/ui/image-sizes'
 import type { ImageAsset } from '@/components/ui/types'
@@ -139,24 +140,22 @@ export function GuideBlocks({
     )
     out.push(
       folded ? (
-        <details key={`shots-${run[0]!.key}`} className="shots" data-shots="">
-          <summary className="shots__btn">
-            <svg viewBox="0 0 16 16" aria-hidden="true" className="shots__chev">
-              <path
-                d="M4 6l4 4 4-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span className="shots__open">{compactStrings.shots.open}</span>
-            <span className="shots__close">{compactStrings.shots.close}</span>
-            <span className="shots__n">{run.length}</span>
-          </summary>
+        <Disclosure
+          key={`shots-${run[0]!.key}`}
+          className="shots"
+          data-shots=""
+          chevron="start"
+          summaryClassName="shots__btn"
+          summary={
+            <>
+              <span className="shots__open">{compactStrings.shots.open}</span>
+              <span className="shots__close">{compactStrings.shots.close}</span>
+              <span className="shots__n">{run.length}</span>
+            </>
+          }
+        >
           {grid}
-        </details>
+        </Disclosure>
       ) : (
         grid
       ),

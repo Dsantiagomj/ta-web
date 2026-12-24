@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { Lockup } from '@/components/brand/Lockup'
 import { ThemePicker } from '@/components/theme-picker/ThemePicker'
 import { Amount } from '@/components/ui/Amount'
+import { ChevronIcon } from '@/components/ui/ChevronIcon'
 import { iconSize } from '@/components/ui/icon-size'
 import type { MembersMode } from '@/lib/members/flags'
 import type { PageNavItem } from '@/lib/pages/page'
@@ -13,7 +14,7 @@ import { DEFAULT_THEME, type Mode, type Theme } from '@/lib/theme/theme'
 import { AccountSlot } from './AccountSlot'
 import { HeaderIsland } from './HeaderIsland'
 import { NEW_TAB } from './NewTab'
-import { ArrowIcon, ChevronIcon, CloseIcon, MenuIcon, SearchIcon, SocialIcon } from './icons'
+import { ArrowIcon, CloseIcon, MenuIcon, SearchIcon, SocialIcon } from './icons'
 import {
   type ChecklistNavItem,
   CLASSES,

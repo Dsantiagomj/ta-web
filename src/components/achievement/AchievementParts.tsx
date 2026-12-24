@@ -1,6 +1,5 @@
 import { type CSSProperties, type Key, type ReactNode, useId } from 'react'
 
-import { ChevronIcon } from '@/components/game/icons'
 import { IconWell } from '@/components/game/IconWell'
 import { CopyName } from '@/components/game/Item'
 import { QuestListLock } from '@/components/game/QuestDone'
@@ -13,6 +12,7 @@ import {
   RewardRows,
   type QuestFactsData,
 } from '@/components/game/QuestFacts'
+import { Disclosure } from '@/components/ui/Disclosure'
 import { Picture } from '@/components/ui/Picture'
 import type { ImageAsset } from '@/components/ui/types'
 import type {
@@ -107,15 +107,18 @@ export function SheetFold({
 }) {
   return (
     <section className={className} aria-labelledby={id}>
-      <details className="lsheet__d" data-sheet="">
-        <summary className="lsheet__s">
+      <Disclosure
+        className="lsheet__d"
+        data-sheet=""
+        summaryClassName="lsheet__s"
+        summary={
           <h2 className="lsheet__k" id={id}>
             {label}
           </h2>
-          <ChevronIcon className="lsheet__chev" />
-        </summary>
+        }
+      >
         <div className="lsheet__body">{children}</div>
-      </details>
+      </Disclosure>
     </section>
   )
 }

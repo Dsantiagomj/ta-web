@@ -1,9 +1,9 @@
 import type { CSSProperties } from 'react'
 
-import { ChevronIcon } from '@/components/game/icons'
 import { PREMIUM_HREF, premiumStrings } from '@/components/members/premium/PremiumLock'
 import { LockIcon } from '@/components/members/row-icons'
 import { pageSection } from '@/components/site/nav'
+import { Disclosure } from '@/components/ui/Disclosure'
 import { Picture } from '@/components/ui/Picture'
 import type { IndexAchievement, IndexView, IndexZone } from '@/lib/achievements/metalogros'
 import { metalogrosStrings as s } from '@/lib/achievements/strings'
@@ -161,11 +161,12 @@ export function AchievementList({ achievements }: { achievements: IndexAchieveme
  */
 export function ZoneGuides({ zone }: { zone: IndexZone }) {
   return (
-    <details className="zmore" open={!zone.guidesFolded}>
-      <summary className="zmore__s">
-        <h3 className="zmore__k">{zone.achievements.length ? s.otherGuides : s.guides}</h3>
-        <ChevronIcon className="zmore__chev" />
-      </summary>
+    <Disclosure
+      className="zmore"
+      open={!zone.guidesFolded}
+      summaryClassName="zmore__s"
+      summary={<h3 className="zmore__k">{zone.achievements.length ? s.otherGuides : s.guides}</h3>}
+    >
       <ul className="zone__guides" role="list">
         {zone.guides.map((guide) => (
           <li key={guide.href}>
@@ -175,7 +176,7 @@ export function ZoneGuides({ zone }: { zone: IndexZone }) {
           </li>
         ))}
       </ul>
-    </details>
+    </Disclosure>
   )
 }
 

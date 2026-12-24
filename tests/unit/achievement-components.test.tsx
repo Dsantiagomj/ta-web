@@ -127,16 +127,16 @@ describe('AchievementSheet', () => {
       { className: 'lsheet__p', heading: 'Recompensas del logro', folds: false },
     ])
     // Cerradas en el HTML: la isla las abre desde 64rem y el CSS ya las enseña antes.
-    expect(markup.match(/<details class="lsheet__d" data-sheet="">/g)).toHaveLength(2)
+    expect(markup.match(/<details class="fold lsheet__d" data-sheet="">/g)).toHaveLength(2)
     expect(markup).not.toMatch(/<details[^>]* open/)
   })
 
   it('el título de cada parte plegable es el resumen, con su chevron y sin cifras', () => {
-    const summaries = [...sheet().matchAll(/<summary class="lsheet__s">(.*?)<\/summary>/g)].map(
-      ([, body]) => body!,
-    )
+    const summaries = [
+      ...sheet().matchAll(/<summary class="fold__s lsheet__s">(.*?)<\/summary>/g),
+    ].map(([, body]) => body!)
     expect(summaries.map(text)).toEqual(['Prerrequisitos', 'Necesitarás en total'])
-    for (const summary of summaries) expect(summary).toContain('lsheet__chev')
+    for (const summary of summaries) expect(summary).toContain('fold__c')
   })
 
   it('las recompensas en una fila: la XP, los kamas y la bolsa, como en la cabecera', () => {

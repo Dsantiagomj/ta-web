@@ -1,11 +1,11 @@
 import { useId } from 'react'
 
+import { ChevronIcon } from '@/components/ui/ChevronIcon'
 import { formatAmount } from '@/lib/guides/display'
 import type { QuestHeaderData } from '@/lib/guides/page'
 import type { TitleSegment } from '@/lib/site/title-links'
 
 import './game.css'
-import { ChevronIcon } from './icons'
 import { IconWell } from './IconWell'
 import { CopyName } from './Item'
 import { gameStrings } from './strings'

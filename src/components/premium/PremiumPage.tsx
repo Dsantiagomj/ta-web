@@ -2,6 +2,7 @@
    de Next (como la columna de arte de /entrar) */
 import astrub from '@/components/members/entrar/art/astrub-1200.webp'
 import { NEW_TAB, NewTabNote } from '@/components/site/NewTab'
+import { Disclosure } from '@/components/ui/Disclosure'
 import { PREMIUM_PROFILE_LIMIT } from '@/lib/members/client/character'
 import { giftStrings } from '@/lib/members/gift'
 
@@ -136,10 +137,9 @@ export function PremiumPage({
           </h2>
           <div className="pr__faq">
             {s.faq.items.map((item) => (
-              <details key={item.q}>
-                <summary>{item.q}</summary>
+              <Disclosure key={item.q} summary={item.q}>
                 <p>{item.a}</p>
-              </details>
+              </Disclosure>
             ))}
           </div>
         </section>

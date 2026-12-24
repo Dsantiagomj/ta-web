@@ -56,12 +56,6 @@ export const CloseIcon = ({ className }: IconProps) => (
   </Svg>
 )
 
-export const ChevronIcon = ({ className }: IconProps) => (
-  <Svg viewBox="0 0 16 16" className={className}>
-    <path {...stroke} strokeWidth="2" d="M4 6l4 4 4-4" />
-  </Svg>
-)
-
 export const ArrowIcon = ({ className }: IconProps) => (
   <Svg viewBox="0 0 16 16" className={className}>
     <path {...stroke} strokeWidth="2" d="M3 8h9M8.5 4l4 4-4 4" />

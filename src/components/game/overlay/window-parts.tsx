@@ -16,12 +16,12 @@ import { overlayStrings as s } from './strings'
 
 const SIZES = 3
 
-export function Chevron({ dir }: { dir: 'down' | 'prev' | 'next' }) {
+export function Chevron({ dir, className }: { dir: 'down' | 'prev' | 'next'; className?: string }) {
   const d = { down: 'M4 6l4 4 4-4', prev: 'M10 3.5 5.5 8l4.5 4.5', next: 'M6 3.5 10.5 8 6 12.5' }[
     dir
   ]
   return (
-    <svg viewBox="0 0 16 16" aria-hidden="true">
+    <svg viewBox="0 0 16 16" aria-hidden="true" className={className}>
       <path
         d={d}
         fill="none"

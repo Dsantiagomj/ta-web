@@ -141,6 +141,53 @@
   transition: transform var(--duration-slow) var(--ease-out);
 }
 
+/* Plegable (Disclosure): un <details> que se abre y se cierra deslizando su altura donde el
+   navegador sabe (::details-content e interpolate-size); en los demás, de golpe. */
+.fold {
+  interpolate-size: allow-keywords;
+}
+
+.fold__s {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.fold__s::-webkit-details-marker {
+  display: none;
+}
+
+.fold__c {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-ink-2);
+  transition: rotate var(--duration-fast) var(--ease-out);
+}
+
+.fold__c:last-child {
+  margin-left: auto;
+}
+
+.fold[open] > .fold__s .fold__c {
+  rotate: 180deg;
+}
+
+.fold::details-content {
+  block-size: 0;
+  overflow: clip;
+  overflow-clip-margin: 0.75rem;
+  transition:
+    block-size var(--duration-slow) var(--ease-out),
+    content-visibility var(--duration-slow) allow-discrete;
+}
+
+.fold[open]::details-content {
+  block-size: auto;
+}
+
 /* Objetivo de 40px (44px con puntero grueso) para lo que se dibuja más pequeño: un ::after
    transparente, centrado en vertical, agranda el área que se pulsa sin cambiar el dibujo ni
    la altura de línea. El elemento lleva `relative` (utilidad, para que className la pise). */
