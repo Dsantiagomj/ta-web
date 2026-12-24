@@ -25,7 +25,11 @@ export const TURNSTILE_FAIL = '2x0000000000000000000000000000000AA'
 export const GOOD_PASSWORD = 'una-clave-larga-y-limpia-7'
 export const BREACHED_PASSWORD = 'clave-filtrada-12345'
 
-export function authFor(payload: Payload, env: Record<string, string> = {}) {
+export function authFor(
+  payload: Payload,
+  env: Record<string, string> = {},
+  { now }: { now?: () => Date } = {},
+) {
   return createMemberAuth(payload.db.drizzle, {
     env: {
       BETTER_AUTH_SECRET: SECRET,
@@ -34,8 +38,11 @@ export function authFor(payload: Payload, env: Record<string, string> = {}) {
       // Todas las pruebas comparten base y día: el tope diario de registros (sign-up-cap.ts) lo
       // fijan solo las suyas.
       MEMBERS_EMAIL_SIGNUPS_PER_DAY: '1000000',
+      // El regalo de Navidad depende del día de hoy: solo lo encienden sus pruebas.
+      MEMBERS_GIFT_DISABLED: '1',
       ...env,
     },
+    now,
     plugins: [testUtils()],
   })
 }
