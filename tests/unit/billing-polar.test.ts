@@ -180,6 +180,10 @@ describe('polar parseEvent', () => {
     ['subscription.past_due', { status: 'past_due' }, 'past_due'],
     ['subscription.revoked', { status: 'canceled' }, 'revoked'],
     ['subscription.uncanceled', { cancel_at_period_end: false }, 'active'],
+    ['subscription.updated', { status: 'trialing' }, 'active'],
+    ['subscription.updated', { status: 'trialing', cancel_at_period_end: true }, 'canceled'],
+    ['subscription.updated', { status: 'unpaid' }, 'past_due'],
+    ['subscription.updated', { status: 'canceled' }, 'canceled'],
   ])('%s → %s', (type, extra, status) => {
     expect(adapter().parseEvent(sub(type, extra), 'evt_9')).toEqual({
       kind: 'subscription',
@@ -301,6 +305,33 @@ describe('polar parseEvent', () => {
       kind: 'ignored',
       reason: 'malformed',
     })
+  })
+
+  it.each(['incomplete', 'incomplete_expired', undefined])(
+    'un estado %j no concede ni quita nada',
+    (status) => {
+      expect(adapter().parseEvent(sub('subscription.updated', { status }), 'e')).toEqual({
+        kind: 'ignored',
+        eventId: 'e',
+        reason: 'unsupported_status',
+      })
+    },
+  )
+
+  it('un evento de suscripción que aún no conocemos se ignora', () => {
+    expect(adapter().parseEvent(sub('subscription.paused'), 'e')).toEqual({
+      kind: 'ignored',
+      eventId: 'e',
+      reason: 'unknown_event',
+    })
+  })
+
+  it('sin external_id, el miembro sale de los metadatos del pago', () => {
+    const body = sub('subscription.active', {
+      customer: { id: 'cus_1' },
+      metadata: { memberId: 'member-9' },
+    })
+    expect(adapter().parseEvent(body, 'e')).toMatchObject({ memberId: 'member-9' })
   })
 
   it('sin miembro deja memberId en null en vez de lanzar', () => {
