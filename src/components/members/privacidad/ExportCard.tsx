@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/Card'
 import { useId, useState, type FormEvent } from 'react'
 
 import { CodeField, useAccountCode } from './AccountCode'
-import { privacidadStrings } from './strings'
+import { privacidadStrings, type Written } from './strings'
 
 const s = privacidadStrings.data
 
@@ -20,9 +20,9 @@ function fileNameOf(response: Response): string {
 
 /**
  * «Descargar mis datos»: primero un código al correo de la cuenta (SA-03), y con él se pide el
- * JSON con `fetch`, para poder decir qué pasó si falla. `board`: el tablero está encendido.
+ * JSON con `fetch`, para poder decir qué pasó si falla. `written`: qué más se puede haber escrito.
  */
-export function ExportCard({ email, board = false }: { email: string; board?: boolean }) {
+export function ExportCard({ email, ...written }: { email: string } & Written) {
   const id = useId()
   const code = useAccountCode('export')
   const [phase, setPhase] = useState<Phase>('idle')
@@ -88,7 +88,7 @@ export function ExportCard({ email, board = false }: { email: string; board?: bo
       <h2 className="mb-h2" id="priv-datos">
         {s.title}
       </h2>
-      <p className="mb-copy">{board ? s.introBoard : s.intro}</p>
+      <p className="mb-copy">{s.intro(written)}</p>
       <form className="mb-form" onSubmit={download} noValidate>
         <CodeField
           id={id}

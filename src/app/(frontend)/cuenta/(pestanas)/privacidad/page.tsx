@@ -10,6 +10,7 @@ import { SessionsCard, type SessionRow } from '@/components/members/privacidad/S
 import { privacidadStrings } from '@/components/members/privacidad/strings'
 import { boardEnabled } from '@/lib/board/flag'
 import { mutedPeople } from '@/lib/board/safety'
+import { tradesEnabled } from '@/lib/trades/flag'
 import { openSessionsOf } from '@/lib/members/account-data'
 import { getMemberAuth } from '@/lib/members/auth'
 import { entrarHref } from '@/lib/members/client/next-path'
@@ -43,7 +44,8 @@ export default async function PrivacidadPage() {
   }))
 
   const board = boardEnabled(process.env)
-  const muted = board ? await mutedPeople(db, session.user.id) : []
+  const trades = tradesEnabled(process.env)
+  const muted = board || trades ? await mutedPeople(db, session.user.id) : []
   const blocked = muted.map(({ id, person, at }) => ({
     id,
     name: person?.name ?? null,
@@ -54,9 +56,9 @@ export default async function PrivacidadPage() {
   return (
     <>
       <SessionsCard sessions={rows} plan={account.plan} limit={freeSessionLimit(process.env)} />
-      {blocked.length > 0 && <BlockedCard people={blocked} />}
-      <ExportCard email={account.email} board={board} />
-      <DeleteAccount email={account.email} board={board} />
+      {blocked.length > 0 && <BlockedCard people={blocked} trades={trades} />}
+      <ExportCard email={account.email} board={board} trades={trades} />
+      <DeleteAccount email={account.email} board={board} trades={trades} />
     </>
   )
 }

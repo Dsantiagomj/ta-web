@@ -221,6 +221,12 @@ describe('DeleteAccount', () => {
     await mount(<DeleteAccount key="tablero" email={EMAIL} board />)
     await click(byText('Eliminar mi cuenta…'))
     expect(host.querySelector('.mb-list')!.textContent).toMatch(/anuncios y mensajes del tablero/)
+    expect(host.textContent).not.toMatch(/intercambios/)
+    await mount(<DeleteAccount key="intercambios" email={EMAIL} trades />)
+    await click(byText('Eliminar mi cuenta…'))
+    expect(host.querySelector('.mb-list')!.textContent).toContain(
+      'tus intercambios de almas, también los que están en marcha',
+    )
   })
 
   it('no pide contraseña: pide el código del correo, y solo al pulsar el botón', async () => {
@@ -257,7 +263,8 @@ describe('DeleteAccount', () => {
     expect(host.querySelector(`#${dialog.getAttribute('aria-labelledby')}`)?.textContent).toBe(
       privacidadStrings.remove.dialogTitle,
     )
-    for (const item of privacidadStrings.remove.items) expect(dialog.textContent).toContain(item)
+    for (const item of privacidadStrings.remove.items({}))
+      expect(dialog.textContent).toContain(item)
     expect(dialog.textContent).toContain(privacidadStrings.remove.undone)
     expect(host.querySelector('label[for]')?.textContent).toBe(
       privacidadStrings.remove.emailLabel(EMAIL),
@@ -356,6 +363,9 @@ describe('ExportCard', () => {
     }
     await mount(<ExportCard email={EMAIL} board />)
     expect(host.textContent).toMatch(/lo que escribiste en el tablero/)
+    expect(host.textContent).not.toMatch(/intercambios/)
+    await mount(<ExportCard email={EMAIL} trades />)
+    expect(host.textContent).toContain('las almas que ofreces, tus intercambios')
   })
 
   it('pide primero el código; la descarga sale con el código y el testigo', async () => {
