@@ -18,6 +18,7 @@ next-env.d.ts
 
 # Pruebas
 /coverage/
+/.vitest-reports/
 /test-results/
 /playwright-report/
 /blob-report/
