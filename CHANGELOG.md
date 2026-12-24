@@ -6,6 +6,17 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ## Sin publicar
 
+## v1.31.0 (2026-12-24)
+
+### Nuevo
+
+- **Juegos (`/juegos`):** «Adivina el mapa» y «Adivina el monstruo» ([#699](https://github.com/Dsantiagomj/ta-web/pull/699)). El servidor elige las rondas y pone los puntos, y la partida libre va en un token cifrado, sin guardar nada ([#698](https://github.com/Dsantiagomj/ta-web/pull/698)). «Juegos» entra en la cabecera, el menú de móvil, el pie y el sitemap, y es una sección más de «Navegación» en el panel ([#700](https://github.com/Dsantiagomj/ta-web/pull/700)).
+- **Reto del día y clasificación:** el reto pide cuenta, se guarda en `member_game` y es lo único que puntúa. La clasificación de cada juego suma los retos del mes, es pública y enseña el personaje principal ([#702](https://github.com/Dsantiagomj/ta-web/pull/702)). Los retos salen en «Descargar mis datos», y la privacidad y las cookies lo cuentan desde esta versión ([#700](https://github.com/Dsantiagomj/ta-web/pull/700)).
+
+### Mejoras
+
+- Con «Juegos» en la cabecera, la búsqueda queda en el centro exacto desde 1600 px; antes, desde 1366 px ([#700](https://github.com/Dsantiagomj/ta-web/pull/700)).
+
 ## v1.30.1 (2026-12-24)
 
 ### Mejoras
