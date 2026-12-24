@@ -194,47 +194,16 @@
   display: none;
 }
 
-/* Tarjeta de colección (DESIGN.md, Card, collection): toda la tarjeta es el enlace. El borde
-   va en el color de su Dofus aclarado u oscurecido para llegar a 3:1 en cada modo
-   (src/lib/dofus-guides/egg-line.ts); el halo y el brillo, en el color tal cual. */
+/* La tarjeta de un Dofus (Card, tile): toda la tarjeta es el enlace. El borde va en el color de su
+   Dofus aclarado u oscurecido para llegar a 3:1 en cada modo (src/lib/dofus-guides/egg-line.ts);
+   el halo y el brillo, en el color tal cual. */
 .dcard {
-  --egg-edge: var(--egg-line-dark, var(--egg, var(--color-section)));
-  position: relative;
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  gap: 0.25rem;
-  height: 100%;
+  --card-edge: var(--egg-line-dark, var(--egg, var(--color-section)));
+  --card-glow: var(--egg, var(--color-section));
   padding: 0.875rem 0.75rem 1rem;
-  border-radius: 0.5rem;
-  border: 2px solid var(--egg-edge);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  text-align: center;
-  text-decoration: none;
-  transition:
-    border-color var(--duration-fast) var(--ease-standard),
-    background-color var(--duration-fast) var(--ease-standard);
 }
 [data-mode='light'] .dcard {
-  --egg-edge: var(--egg-line-light, var(--egg, var(--color-section)));
-}
-a.dcard:focus-visible {
-  outline-offset: 0.25rem;
-}
-/* Con el ratón, la isla la inclina hacia él (data-tilt, src/components/ui/tilt.ts) y al salir
-   vuelve en 150ms. Pulsada encoge con `scale`, que se suma a la inclinación del style en vez de
-   reemplazarla, como haría un `transform`. */
-a.dcard {
-  transform-style: preserve-3d;
-  transition:
-    border-color var(--duration-fast) var(--ease-standard),
-    background-color var(--duration-fast) var(--ease-standard),
-    transform var(--duration-exit) var(--ease-out),
-    scale var(--duration-press) var(--ease-out);
-}
-a.dcard:active {
-  scale: 0.98;
+  --card-edge: var(--egg-line-light, var(--egg, var(--color-section)));
 }
 /* El borde y el brillo del color del Dofus, con la sombra que la levanta: una capa que aparece,
    sin animar la sombra. */
@@ -244,8 +213,8 @@ a.dcard:active {
   inset: -2px;
   border-radius: inherit;
   box-shadow:
-    0 0 0 1px var(--egg-edge),
-    0 0 1.5rem color-mix(in srgb, var(--egg, var(--color-section)) 38%, transparent),
+    0 0 0 1px var(--card-edge),
+    0 0 1.5rem color-mix(in srgb, var(--card-glow) 38%, transparent),
     0 1.125rem 1.75rem -0.5rem rgb(0 0 0 / 0.55);
   opacity: 0;
   pointer-events: none;
@@ -253,8 +222,8 @@ a.dcard:active {
 }
 [data-mode='light'] .dcard::after {
   box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--egg-edge) 80%, var(--color-ink)),
-    0 0 1.25rem color-mix(in srgb, var(--egg, var(--color-section)) 30%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--card-edge) 80%, var(--color-ink)),
+    0 0 1.25rem color-mix(in srgb, var(--card-glow) 30%, transparent),
     0 1rem 1.5rem -0.5rem rgb(0 0 0 / 0.22);
 }
 .dcard__art {
@@ -275,8 +244,8 @@ a.dcard:active {
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, var(--egg, var(--color-section)) 48%, transparent),
-    color-mix(in srgb, var(--egg, var(--color-section)) 22%, transparent) 55%,
+    color-mix(in srgb, var(--card-glow) 48%, transparent),
+    color-mix(in srgb, var(--card-glow) 22%, transparent) 55%,
     transparent
   );
 }
@@ -334,11 +303,10 @@ a.dcard:active {
   font: 600 0.6875rem / 1 var(--font-body);
   white-space: nowrap;
 }
-.dcard--off {
+.dcard.dcard--off {
   /* El trazo, a 3:1 sobre el fondo y la tarjeta en los dos modos: con --color-line, en el modo
      claro apenas se veía el contorno de la tarjeta. */
-  border: 2px dashed color-mix(in srgb, var(--color-muted) 70%, var(--color-line));
-  color: var(--color-ink-2);
+  border-color: color-mix(in srgb, var(--color-muted) 70%, var(--color-line));
 }
 .dcard--off .dcard__art img {
   filter: grayscale(1);
@@ -353,35 +321,28 @@ a.dcard:active {
     radial-gradient(ellipse 34% 9% at 50% 88%, rgb(0 0 0 / 0.16), transparent),
     radial-gradient(
       closest-side,
-      color-mix(in srgb, var(--egg, var(--color-section)) 30%, transparent),
-      color-mix(in srgb, var(--egg, var(--color-section)) 12%, transparent) 55%,
+      color-mix(in srgb, var(--card-glow) 30%, transparent),
+      color-mix(in srgb, var(--card-glow) 12%, transparent) 55%,
       transparent
     );
 }
 [data-mode='light'] .dcard--off .dcard__art img {
   filter: grayscale(1);
 }
-/* El brillo que sigue al ratón (--fx, --fy): una mancha bajo el puntero y dos bandas, blanca y
-   del color del Dofus, que se deslizan con él. Invisible hasta que la tarjeta se inclina, así
-   que una tarjeta quieta se ve igual que sin él. */
+/* El brillo (card.css) lleva además dos bandas, blanca y del color del Dofus, que se deslizan
+   con el puntero. */
 .dcard__foil {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: inherit;
-  opacity: 0;
-  mix-blend-mode: screen;
   background:
     radial-gradient(
       circle at var(--fx, 50%) var(--fy, 50%),
-      color-mix(in srgb, var(--egg, var(--color-section)) 30%, transparent),
+      color-mix(in srgb, var(--card-glow) 30%, transparent),
       transparent 60%
     ),
     linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.14) 45%, transparent 60%),
     linear-gradient(
       115deg,
       transparent 38%,
-      color-mix(in srgb, var(--egg, var(--color-section)) 30%, transparent) 50%,
+      color-mix(in srgb, var(--card-glow) 30%, transparent) 50%,
       transparent 62%
     );
   background-size:
@@ -392,22 +353,19 @@ a.dcard:active {
     0 0,
     var(--fx, 50%) var(--fy, 50%),
     var(--fx, 50%) var(--fy, 50%);
-  pointer-events: none;
-  transition: opacity var(--duration-slow) var(--ease-standard);
 }
 /* Sobre una tarjeta clara una banda blanca no se ve: solo el color del Dofus. */
 [data-mode='light'] .dcard__foil {
-  mix-blend-mode: multiply;
   background:
     radial-gradient(
       circle at var(--fx, 50%) var(--fy, 50%),
-      color-mix(in srgb, var(--egg, var(--color-section)) 22%, transparent),
+      color-mix(in srgb, var(--card-glow) 22%, transparent),
       transparent 60%
     ),
     linear-gradient(
       115deg,
       transparent 38%,
-      color-mix(in srgb, var(--egg, var(--color-section)) 24%, transparent) 50%,
+      color-mix(in srgb, var(--card-glow) 24%, transparent) 50%,
       transparent 62%
     );
   background-size:
@@ -417,17 +375,10 @@ a.dcard:active {
     0 0,
     var(--fx, 50%) var(--fy, 50%);
 }
-a.dcard.is-tilted .dcard__foil {
-  opacity: 1;
-}
 
 @media (hover: hover) and (pointer: fine) {
-  a.dcard:hover {
-    border-color: var(--egg-edge);
-    background: var(--color-raised);
-  }
   [data-mode='light'] a.dcard:hover {
-    border-color: color-mix(in srgb, var(--egg-edge) 80%, var(--color-ink));
+    border-color: color-mix(in srgb, var(--card-edge) 80%, var(--color-ink));
   }
   a.dcard:hover::after {
     opacity: 1;

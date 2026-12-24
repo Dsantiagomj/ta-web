@@ -4,6 +4,7 @@ import { useId, useState } from 'react'
 
 import { authPost } from '@/lib/members/client/auth-api'
 
+import { Card } from '@/components/ui/Card'
 import { DiscordMark, GoogleMark } from '@/components/members/entrar/providers'
 import { LineIcon } from '@/components/members/row-icons'
 
@@ -82,7 +83,7 @@ export function LinkedAccounts({
 
   const last = !canUnlink(accounts)
   return (
-    <section className="mb-card mb-acc-card" aria-labelledby={`${id}-h`}>
+    <Card as="section" className="mb-card mb-acc-card" aria-labelledby={`${id}-h`}>
       <h2 className="mb-h2" id={`${id}-h`}>
         {s.linkedHeading}
       </h2>
@@ -133,6 +134,6 @@ export function LinkedAccounts({
           )
         })}
       </ul>
-    </section>
+    </Card>
   )
 }

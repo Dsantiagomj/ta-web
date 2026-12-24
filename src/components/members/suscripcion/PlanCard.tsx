@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { Card } from '@/components/ui/Card'
 import { PREMIUM_HREF, type MemberPlan } from '@/components/members/premium/PremiumLock'
 import { PREMIUM_PROFILE_LIMIT } from '@/lib/members/client/character'
 
@@ -67,7 +68,7 @@ export function PlanCard({ plan, devices }: { plan: MemberPlan; devices: number 
   return (
     <>
       <h2 className="mb-h2">{s.title}</h2>
-      <section className="mb-plan" aria-label={copy.name}>
+      <Card as="section" className="mb-plan" aria-label={copy.name}>
         <div className="mb-plan__head">
           <h3>{copy.name}</h3>
           {plan === 'premium' ? (
@@ -96,7 +97,7 @@ export function PlanCard({ plan, devices }: { plan: MemberPlan; devices: number 
             {copy.cta}
           </Link>
         </div>
-      </section>
+      </Card>
     </>
   )
 }

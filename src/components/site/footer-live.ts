@@ -30,7 +30,7 @@ const escape = (value: string) => value.replace(/[&<>"']/g, (c) => ESCAPES[c])
 /** La tarjeta sin directo, como HTML: los textos llegan del panel, así que van escapados. */
 export function liveCardHtml({ title, text }: Pick<FooterLiveTexts, 'title' | 'text'>): string {
   return (
-    '<div class="live-card"><span class="live-card__dot" aria-hidden="true"></span><p>' +
+    '<div class="card live-card"><span class="live-card__dot" aria-hidden="true"></span><p>' +
     `<span class="live-card__t">${escape(title)}</span>` +
     `<span class="live-card__d">${escape(text)}</span></p></div>`
   )
@@ -69,7 +69,7 @@ export const footerLiveFunction = `function (box) {
     var about = el('span', 'live-card__d', name ? '«' + name + '»' : d.liveWatch);
     about.id = 'live-card-d';
     p.appendChild(about);
-    var card = el('div', 'live-card live-card--on');
+    var card = el('div', 'card live-card live-card--on');
     card.appendChild(dot);
     card.appendChild(p);
     box.replaceChildren(card);

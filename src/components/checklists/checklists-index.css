@@ -83,12 +83,7 @@
 /* El cartel: 3:4, más bajo que la carta del hub (2:3), que llevaba una frase bajo el nombre.
    Lo inclinado es él; lo pintado va dentro, recortado por su marco. */
 .poster {
-  position: relative;
-  display: block;
   aspect-ratio: 3 / 4;
-  border-radius: var(--radius-card);
-  color: var(--color-ink);
-  text-decoration: none;
   box-shadow: 0 1.125rem 1.875rem rgb(0 0 0 / 0.6);
   container: poster / inline-size;
   transition: transform var(--duration-exit) var(--ease-out);
@@ -104,9 +99,6 @@
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--duration-slow) var(--ease-standard);
-}
-a.poster:focus-visible {
-  outline-offset: 0.25rem;
 }
 .poster__frame {
   position: absolute;

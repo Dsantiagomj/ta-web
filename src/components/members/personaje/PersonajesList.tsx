@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 
+import { Card } from '@/components/ui/Card'
 import { hasCharacter, PREMIUM_PROFILE_LIMIT } from '@/lib/members/client/character'
 
 import { PremiumLock } from '../premium/PremiumLock'
@@ -181,14 +182,14 @@ export function PersonajesList({
       {created && premium && (
         <div className="mb-chars__rest">
           {adding && (
-            <section className="mb-card mb-char" aria-label={s.add}>
+            <Card as="section" className="mb-card mb-char" aria-label={s.add}>
               <CharacterForm
                 initial={null}
                 creating
                 onSaved={added}
                 onCancel={() => setAdding(false)}
               />
-            </section>
+            </Card>
           )}
           <p className="mb-char__saved" role="status">
             {adding ? '' : notice}

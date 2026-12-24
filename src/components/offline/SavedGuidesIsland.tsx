@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from 'react'
 
+import { Card } from '@/components/ui/Card'
 import { showToast } from '@/components/ui/toast'
 import { removeFromAccount, requestOfflineSync } from '@/lib/offline/saved-api'
 import { offlineSupported, switchOffline, type OfflineSnapshot } from '@/lib/offline/start'
@@ -85,7 +86,7 @@ export function SavedGuidesIsland() {
 
   return (
     <>
-      <section className="mb-card" aria-label={s.device}>
+      <Card as="section" className="mb-card" aria-label={s.device}>
         <div className="sv-dev">
           <span className="mb-line__icon">
             <PhoneIcon />
@@ -105,7 +106,7 @@ export function SavedGuidesIsland() {
           )}
         </div>
         <p className="sv-hint">{supported ? s.hint : s.unsupported}</p>
-      </section>
+      </Card>
 
       <section className="mb-section" aria-labelledby="sv-list">
         <h2 className="mb-h2" id="sv-list">

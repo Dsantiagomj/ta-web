@@ -1,4 +1,5 @@
 import { CardInner, cardStyle } from '@/components/dofus/DofusIndex'
+import { Card } from '@/components/ui/Card'
 import type { DofusCard } from '@/lib/dofus-guides/index-view'
 
 /** Las tarjetas de arriba se ven al cargar: su huevo no se difiere (como en el índice). */
@@ -20,7 +21,9 @@ export function PlannerCards({ cards, locked }: { cards: DofusCard[]; locked: bo
     <ul className="dg-grid plan-grid" role="list" data-plan-grid="" inert={locked}>
       {cards.map((card, index) => (
         <li key={card.slug} className="dcard-cell">
-          <button
+          <Card
+            variant="tile"
+            as="button"
             type="button"
             className="dcard"
             style={cardStyle(card)}
@@ -32,7 +35,7 @@ export function PlannerCards({ cards, locked }: { cards: DofusCard[]; locked: bo
             <span className="plan-card__ck" aria-hidden="true">
               {CHECK}
             </span>
-          </button>
+          </Card>
         </li>
       ))}
     </ul>

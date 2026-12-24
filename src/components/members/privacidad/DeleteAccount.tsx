@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from 'react'
 
+import { Card } from '@/components/ui/Card'
 import { entrarHref } from '@/lib/members/client/next-path'
 import { forgetAccountTraces } from '@/lib/progress-sync/account-traces'
 import { apiFetch } from '@/lib/site/api-fetch'
@@ -73,7 +74,7 @@ export function DeleteAccount({ email, board = false }: { email: string; board?:
   }
 
   return (
-    <section className="mb-card mb-acc-card mb-acc-card--danger" aria-labelledby="priv-borrar">
+    <Card as="section" className="mb-card mb-acc-card" aria-labelledby="priv-borrar">
       <h2 className="mb-h2" id="priv-borrar">
         {s.title}
       </h2>
@@ -157,6 +158,6 @@ export function DeleteAccount({ email, board = false }: { email: string; board?:
           </div>
         </form>
       </Dialog>
-    </section>
+    </Card>
   )
 }

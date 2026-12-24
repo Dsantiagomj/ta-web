@@ -644,7 +644,7 @@
 /* Sobre raised, un tono hondo del modo claro baja de 4,5:1 (theme-css.test.ts): al pasar el
    ratón, el antetítulo va en tinta y el borde sigue en su tono. */
 @media (hover: hover) and (pointer: fine) {
-  .lnav__card:hover {
+  a.lnav__card:hover {
     border-color: var(--v);
   }
 
@@ -753,19 +753,10 @@
 }
 
 .lnav__card--off {
-  border: 2px dashed var(--color-line);
+  border-color: var(--color-line);
   /* Opaca como la del logro anterior: sobre el fondo de zona, transparente, el paisaje se
      veía a través de ella. */
   background: var(--color-surface);
-  color: var(--color-ink-2);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .lnav__card.lnav__card--off:hover {
-    border-color: var(--color-line);
-    background: var(--color-surface);
-    transform: none;
-  }
 }
 
 /* ==========================================================================
@@ -1046,18 +1037,11 @@
   max-width: 35rem;
   margin-top: 1.5rem;
   padding: 0.75rem 1.125rem 0.75rem 0.75rem;
-  border-radius: 1rem;
-  border: 1px solid color-mix(in srgb, var(--color-sec-checklists) 55%, transparent);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  text-decoration: none;
+  border-color: color-mix(in srgb, var(--color-sec-checklists) 55%, transparent);
   transition: border-color var(--duration-fast) var(--ease-standard);
 }
 .dg-chk:hover {
   border-color: var(--color-sec-checklists);
-}
-.dg-chk:focus-visible {
-  outline-offset: 0.25rem;
 }
 .dg-chk:active {
   transform: scale(0.98);

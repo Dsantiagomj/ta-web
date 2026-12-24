@@ -12,6 +12,7 @@
    cuatro hojas ocupaban las 6 conexiones HTTP/1.1 y la imagen LCP de la portada esperaba a
    que se liberara una (tests/e2e/hojas-de-estilo.spec.ts). */
 @import '../ui/ui.css';
+@import '../ui/card.css';
 
 /*
  * La cabecera y el pie de todo el sitio (DESIGN.md, Layout: Header y Footer), según el
@@ -732,7 +733,7 @@ body:has(main[data-section='dofus']) .site-nav__item[data-section='dofus'] > .np
   list-style: none;
 }
 
-.art-grid a {
+.art-grid :is(a, .egg-soon) {
   display: grid;
   align-content: start;
   justify-items: center;
@@ -761,18 +762,8 @@ body:has(main[data-section='dofus']) .site-nav__item[data-section='dofus'] > .np
 }
 
 /* Un Dofus que Torre aún no tiene escrito: el huevo apagado, sin enlace. */
-.egg-soon {
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  gap: 0.25rem;
-  min-height: 5.5rem;
-  padding: 0.5rem 0.25rem 0.375rem;
+.art-grid .egg-soon {
   color: var(--color-ink-2);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1.2;
-  text-align: center;
 }
 
 .art-grid--eggs .egg-soon img {
@@ -868,23 +859,16 @@ body:has(main[data-section='dofus']) .site-nav__item[data-section='dofus'] > .np
   gap: 0.25rem;
 }
 
-.chk a,
-.chk-mini a,
-.chk__off {
-  display: flex;
-  align-items: center;
+.chk__c {
   gap: 1rem;
   min-height: 5.25rem;
   padding: 0.625rem 1rem 0.625rem 0.75rem;
-  border: 1px solid var(--color-line);
   border-radius: 0.875rem;
   background: var(--color-bg);
-  color: var(--color-ink);
-  text-decoration: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .chk a:hover {
+  .chk a.chk__c:hover {
     border-color: var(--color-section);
   }
 }
@@ -905,10 +889,6 @@ body:has(main[data-section='dofus']) .site-nav__item[data-section='dofus'] > .np
 }
 
 /* Una checklist En preparación sin enlace: apagada, como los Dofus sin guía. */
-.chk__off {
-  color: var(--color-ink-2);
-}
-
 .chk__off img {
   filter: grayscale(1);
   opacity: 0.45;
@@ -919,8 +899,7 @@ body:has(main[data-section='dofus']) .site-nav__item[data-section='dofus'] > .np
   font: 700 1.0625rem/1.2 var(--font-ui);
 }
 
-.chk-mini a,
-.chk-mini .chk__off {
+.chk-mini .chk__c {
   gap: 0.625rem;
   min-height: 3.25rem;
   padding: 0.25rem 0.625rem 0.25rem 0.375rem;
@@ -1083,9 +1062,7 @@ body:has(main[data-section='dofus']) .site-nav__item[data-section='dofus'] > .np
 
 .stile {
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--color-section) 30%, var(--color-line));
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
+  border-color: color-mix(in srgb, var(--color-section) 30%, var(--color-line));
 }
 
 .stile__b {
@@ -1643,9 +1620,7 @@ mark.hit {
   max-width: 30rem;
   margin-top: 1rem;
   padding: 0.875rem 1rem;
-  border: 1px solid var(--color-well-line);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
+  border-color: var(--color-well-line);
 }
 
 .live-card__dot {

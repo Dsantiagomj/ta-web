@@ -73,16 +73,6 @@ button.dcard {
   font: inherit;
   cursor: pointer;
   appearance: none;
-  transition:
-    border-color var(--duration-fast) var(--ease-standard),
-    background-color var(--duration-fast) var(--ease-standard),
-    scale var(--duration-press) var(--ease-out);
-}
-button.dcard:focus-visible {
-  outline-offset: 0.25rem;
-}
-button.dcard:active {
-  scale: 0.98;
 }
 button.dcard[aria-pressed='false'] {
   border-style: dashed;
@@ -158,9 +148,6 @@ button.dcard[aria-pressed='false'] .dcard__art {
 }
 .plan-stop {
   padding: 1rem 1rem 0.5rem;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
 }
 .plan-stop__h {
   display: flex;

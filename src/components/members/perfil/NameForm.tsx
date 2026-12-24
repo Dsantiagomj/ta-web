@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useId, useState, type FormEvent } from 'react'
 
+import { Card } from '@/components/ui/Card'
 import { AvatarButton } from '@/components/members/identity/AvatarButton'
 import { AvatarReset } from '@/components/members/identity/AvatarReset'
 import { identityStrings as idS } from '@/components/members/identity/identity-strings'
@@ -57,7 +58,7 @@ export function NameForm({ name, avatar, avatarUploaded, hasCharacter }: NameFor
   const errorId = `${id}-error`
   const hintId = `${id}-hint`
   return (
-    <section className="mb-card mb-acc-card" aria-labelledby={`${id}-h`}>
+    <Card as="section" className="mb-card mb-acc-card" aria-labelledby={`${id}-h`}>
       <h2 className="mb-h2" id={`${id}-h`}>
         {s.nameHeading}
       </h2>
@@ -114,6 +115,6 @@ export function NameForm({ name, avatar, avatarUploaded, hasCharacter }: NameFor
           </Feedback>
         </form>
       </div>
-    </section>
+    </Card>
   )
 }

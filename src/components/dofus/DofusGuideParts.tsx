@@ -9,6 +9,7 @@ import { QuestListLock } from '@/components/game/QuestDone'
 import { PrerequisiteRows, RewardItemRow } from '@/components/game/QuestFacts'
 import { VideoFacade } from '@/components/game/VideoFacade'
 import { SiteOrWebLink } from '@/components/site/NewTab'
+import { Card } from '@/components/ui/Card'
 import { Picture } from '@/components/ui/Picture'
 import type { ImageAsset } from '@/components/ui/types'
 import { UpdatedDate } from '@/components/ui/UpdatedDate'
@@ -414,7 +415,7 @@ export function DofusChecklist({
   egg?: ImageAsset
 }) {
   return (
-    <a className="dg-chk" href={checklist.href}>
+    <Card variant="link" className="dg-chk" href={checklist.href}>
       <span className="dg-chk__art" aria-hidden="true">
         {egg && <Picture image={egg} alt="" />}
       </span>
@@ -422,7 +423,7 @@ export function DofusChecklist({
         <span className="dg-chk__k">{s.checklist}</span>
         <span className="dg-chk__t">{checklist.name}</span>
       </span>
-    </a>
+    </Card>
   )
 }
 
@@ -436,7 +437,7 @@ function NavCard({
   dir: 'prev' | 'next'
 }) {
   return (
-    <a className={`nextq lnav__card lnav__card--${dir}`} href={item.href}>
+    <Card variant="link" className={`nextq lnav__card lnav__card--${dir}`} href={item.href}>
       <span className="lnav__icon dg-egg" aria-hidden="true">
         {item.egg && <Picture image={item.egg} alt="" />}
       </span>
@@ -445,7 +446,7 @@ function NavCard({
         <span className="nextq__t">{item.name}</span>
         {item.meta && <span className="nextq__m">{item.meta}.</span>}
       </span>
-    </a>
+    </Card>
   )
 }
 

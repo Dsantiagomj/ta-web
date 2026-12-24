@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react'
 
 import { authPost } from '@/lib/members/client/auth-api'
 
+import { Card } from '@/components/ui/Card'
 import { prepareSignOut } from '@/components/progress-sync/prepareSignOut'
 import { PremiumLock, type MemberPlan } from '@/components/members/premium/PremiumLock'
 import { DesktopIcon, LineIcon, PhoneIcon } from '@/components/members/row-icons'
@@ -65,7 +66,7 @@ export function SessionsCard({
   }
 
   return (
-    <section className="mb-card mb-acc-card" aria-labelledby="priv-sesiones">
+    <Card as="section" className="mb-card mb-acc-card" aria-labelledby="priv-sesiones">
       <h2 className="mb-h2" id="priv-sesiones">
         {s.title}
       </h2>
@@ -127,6 +128,6 @@ export function SessionsCard({
         </div>
       </Dialog>
       {question}
-    </section>
+    </Card>
   )
 }

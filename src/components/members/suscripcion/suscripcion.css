@@ -16,9 +16,6 @@
   display: grid;
   gap: 1rem;
   padding: 1.25rem;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
 }
 
 .mb-plan__head {

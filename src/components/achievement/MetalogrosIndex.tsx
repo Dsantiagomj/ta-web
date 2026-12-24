@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { PREMIUM_HREF, premiumStrings } from '@/components/members/premium/PremiumLock'
 import { LockIcon } from '@/components/members/row-icons'
 import { pageSection } from '@/components/site/nav'
+import { Card, CardFoil } from '@/components/ui/Card'
 import { Disclosure } from '@/components/ui/Disclosure'
 import { Picture } from '@/components/ui/Picture'
 import type { IndexAchievement, IndexView, IndexZone } from '@/lib/achievements/metalogros'
@@ -77,22 +78,23 @@ export function Tile({ zone }: { zone: IndexZone }) {
   return (
     <li className="vd-cell">
       {zone.off ? (
-        <div className="vd-tile vd-tile--off" aria-disabled="true" data-zone={zone.anchor}>
+        <Card variant="tile" off className="vd-tile vd-tile--off" data-zone={zone.anchor}>
           {inner}
-        </div>
+        </Card>
       ) : (
         // Se inclina hacia el ratón (data-tilt, MetalogrosIsland) con un brillo de su tono.
         // data-aliases: las anclas viejas que abren también esta zona (MetalogrosIsland).
-        <a
+        <Card
+          variant="tile"
           className="vd-tile"
           href={`#${zone.anchor}`}
           data-zone={zone.anchor}
           data-aliases={zone.aliases.join(' ') || undefined}
-          data-tilt=""
+          tilt
         >
           {inner}
-          <span className="vd-tile__foil" aria-hidden="true" />
-        </a>
+          <CardFoil className="vd-tile__foil" />
+        </Card>
       )}
     </li>
   )

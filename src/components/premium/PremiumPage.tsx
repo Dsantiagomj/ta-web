@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- arte decorativo con tamaño fijo, sin el optimizador
    de Next (como la columna de arte de /entrar) */
+import { Card } from '@/components/ui/Card'
 import astrub from '@/components/members/entrar/art/astrub-1200.webp'
 import { NEW_TAB, NewTabNote } from '@/components/site/NewTab'
 import { Disclosure } from '@/components/ui/Disclosure'
@@ -50,7 +51,7 @@ export function PremiumPage({
         </h1>
         <p className="pr__lead">{s.lead}</p>
 
-        <section className="pr__soon" aria-labelledby="soon-t">
+        <Card as="section" className="pr__soon" aria-labelledby="soon-t">
           <div className="pr__soon-head">
             <h2 id="soon-t">{s.soon.title}</h2>
             <span className="pr__tag">{s.soon.tag}</span>
@@ -67,13 +68,13 @@ export function PremiumPage({
               <NewTabNote />
             </a>
           </div>
-        </section>
+        </Card>
 
         <section className="pr__sec" aria-labelledby="cmp-t">
           <h2 className="pr__h2" id="cmp-t">
             {s.compare.title}
           </h2>
-          <div className="pr__cmp" role="table" aria-label={s.compare.label}>
+          <Card className="pr__cmp" role="table" aria-label={s.compare.label}>
             <div className="pr__row pr__row--head" role="row">
               <span role="columnheader" />
               <span role="columnheader">{s.compare.free}</span>
@@ -93,7 +94,7 @@ export function PremiumPage({
                 </span>
               </div>
             ))}
-          </div>
+          </Card>
         </section>
 
         <section className="pr__sec" aria-labelledby="inc-t">
@@ -101,14 +102,14 @@ export function PremiumPage({
             {s.includes.title}
           </h2>
           <div className="pr__inc">
-            <article className="pr__card">
+            <Card as="article" className="pr__card">
               <h3>{s.includes.profiles.title}</h3>
               <p>{s.includes.profiles.text}</p>
-            </article>
-            <article className="pr__card">
+            </Card>
+            <Card as="article" className="pr__card">
               <h3>{s.includes.anywhere.title}</h3>
               <p>{s.includes.anywhere.text}</p>
-            </article>
+            </Card>
           </div>
         </section>
 

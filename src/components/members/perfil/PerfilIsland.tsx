@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useState, type ReactNode } from 'react'
 
 import { authGet } from '@/lib/members/client/auth-api'
 
+import { Card } from '@/components/ui/Card'
 import { LineIcon, LockIcon } from '@/components/members/row-icons'
 
 import { EmailChange } from './EmailChange'
@@ -75,7 +76,7 @@ export function PerfilIsland({
       />
       {appearance}
 
-      <section className="mb-card mb-acc-card" aria-labelledby={`${id}-access`}>
+      <Card as="section" className="mb-card mb-acc-card" aria-labelledby={`${id}-access`}>
         <h2 className="mb-h2" id={`${id}-access`}>
           {s.accessHeading}
         </h2>
@@ -115,7 +116,7 @@ export function PerfilIsland({
               </div>
             ))}
         </div>
-      </section>
+      </Card>
 
       {loaded.state === 'ready' && (
         <LinkedAccounts

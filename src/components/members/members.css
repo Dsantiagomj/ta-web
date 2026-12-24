@@ -276,13 +276,6 @@
   }
 }
 
-/* Las secciones de cada pestaña como tarjetas (S8). */
-.mb-acc-card {
-  gap: 1.25rem;
-  padding: 1.5rem;
-  border-radius: var(--radius-lg);
-}
-
 /* Apariencia (S7): miniaturas del inicio para el modo y las muestras de la cabecera para el tema. */
 .mb-modes {
   display: grid;
@@ -520,10 +513,6 @@
   padding-top: 0;
 }
 
-.mb-acc-card--danger {
-  border-color: color-mix(in srgb, var(--color-danger) 45%, var(--color-line));
-}
-
 /* ── Marco de /entrar ─────────────────────────────────────────────── */
 
 .mb-auth {
@@ -572,9 +561,6 @@
   display: grid;
   gap: 1rem;
   padding: 1.25rem;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
 }
 
 .mb-card > h3 {

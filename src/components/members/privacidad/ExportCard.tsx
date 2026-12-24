@@ -1,5 +1,6 @@
 'use client'
 
+import { Card } from '@/components/ui/Card'
 import { useId, useState, type FormEvent } from 'react'
 
 import { CodeField, useAccountCode } from './AccountCode'
@@ -83,7 +84,7 @@ export function ExportCard({ email, board = false }: { email: string; board?: bo
   const pending = phase === 'pending'
 
   return (
-    <section className="mb-card mb-acc-card" aria-labelledby="priv-datos">
+    <Card as="section" className="mb-card mb-acc-card" aria-labelledby="priv-datos">
       <h2 className="mb-h2" id="priv-datos">
         {s.title}
       </h2>
@@ -118,6 +119,6 @@ export function ExportCard({ email, board = false }: { email: string; board?: bo
           {message}
         </p>
       )}
-    </section>
+    </Card>
   )
 }
