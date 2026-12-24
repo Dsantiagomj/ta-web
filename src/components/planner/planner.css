@@ -34,6 +34,12 @@
   max-width: 100%;
   margin-top: 0;
 }
+/* Mientras llega (character-chip.ts), un texto sin ancho del tamaño de «Progreso de»: la fila se alinea
+   por la línea base, y un sitio vacío la tendría en su borde de abajo. */
+.plan-sec > .ck-who:empty::before {
+  content: '\200b';
+  font-size: var(--text-sm);
+}
 .plan-hint {
   margin-top: 0.25rem;
   color: var(--color-ink-2);

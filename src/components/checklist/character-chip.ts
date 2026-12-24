@@ -50,10 +50,12 @@ function face(character: Character, className: string): HTMLElement {
   return span
 }
 
-/** `pick`: pide cambiar al personaje elegido en la lista. */
-export function createCharacterChip(host: HTMLElement, pick: (id: string) => void): CharacterChip {
+/**
+ * `root`: el sitio que character-ui.ts reservó (`.ck-who`), que también es quien lo quita.
+ * `pick`: pide cambiar al personaje elegido en la lista.
+ */
+export function createCharacterChip(root: HTMLElement, pick: (id: string) => void): CharacterChip {
   let characters: Characters | null = null
-  let root: HTMLElement | null = null
   let chip: HTMLButtonElement | null = null
   let pop: HTMLElement | null = null
   let search: HTMLInputElement | null = null
@@ -133,8 +135,7 @@ export function createCharacterChip(host: HTMLElement, pick: (id: string) => voi
     }
   }
 
-  function build(): HTMLElement {
-    const box = el('div', 'ck-who')
+  function build() {
     const label = el('span', 'ck-who__l')
     label.id = 'ck-who-l'
     label.textContent = s.label
@@ -173,16 +174,13 @@ export function createCharacterChip(host: HTMLElement, pick: (id: string) => voi
     manage.append(ls.manage)
     pop.append(title, field, list, el('hr', 'ck-who__rule'), manage)
     picker.append(chip, lock, pop)
-    box.append(label, picker)
-    return box
+    // Delante del botón del grupo, que pudo llegar antes (group-mount.ts).
+    root.prepend(label, picker)
   }
 
   function paint(all: Characters, active: Character) {
     characters = all
-    if (!root) {
-      root = build()
-      host.append(root)
-    }
+    if (!chip) build()
     const name = el('span', 'ck-chip__n')
     name.textContent = active.name
     name.title = active.name
@@ -205,7 +203,7 @@ export function createCharacterChip(host: HTMLElement, pick: (id: string) => voi
 
   function onClick(event: MouseEvent) {
     const target = event.target instanceof Element ? event.target : null
-    if (!target || !root) return
+    if (!target) return
     if (chip?.contains(target)) return setOpen(pop?.hidden === true)
     const option = target.closest<HTMLElement>('.ck-who-opt')
     if (option && pop?.contains(option)) {
@@ -252,7 +250,6 @@ export function createCharacterChip(host: HTMLElement, pick: (id: string) => voi
     destroy() {
       document.removeEventListener('click', onClick)
       document.removeEventListener('keydown', onKeyDown)
-      root?.remove()
     },
   }
 }

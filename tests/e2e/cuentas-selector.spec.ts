@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-import { newClient } from './fixtures/cuentas-api'
+import { newClient, ORIGIN } from './fixtures/cuentas-api'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium, lapsePremium } from './fixtures/cuentas-premium'
 import { seedChecklists } from './seed/checklists.ts'
@@ -167,3 +167,75 @@ test('en una pantalla baja se llega al final del menú y de la lista de personaj
   }
   await context.close()
 })
+
+// Lo que pinta el selector se descarga aparte (character-chip.ts) y puede tardar: su sitio ya está,
+// con su alto, y al llegar no mueve la página. En el móvil el botón es más alto (44 px).
+for (const { name, viewport, hasTouch } of [
+  { name: 'en el escritorio', viewport: { width: 1280, height: 900 }, hasTouch: false },
+  { name: 'en el móvil', viewport: { width: 390, height: 844 }, hasTouch: true },
+]) {
+  test(`${name}, el selector que llega tarde no mueve la página`, async ({
+    playwright,
+    browser,
+  }) => {
+    test.setTimeout(90_000)
+    // Con el service worker puesto, la descarga podría no pasar por page.route.
+    const member = await signedInBrowser(playwright, browser, { serviceWorkers: 'block' })
+    await grantPremium(member.email)
+    const owner = await newClient(playwright, { cookie: member.cookie })
+    const created = await owner.post('/api/personajes', {
+      data: { name: 'Kiwi', server: 'Draconiros', gender: 'm', breedId: 9 },
+    })
+    await owner.dispose()
+    expect(created.status()).toBe(201)
+    const context = await browser.newContext({
+      baseURL: ORIGIN,
+      serviceWorkers: 'block',
+      viewport,
+      hasTouch,
+      isMobile: hasTouch,
+      storageState: await member.context.storageState(),
+    })
+    await member.context.close()
+
+    // `below`: lo primero que hay debajo del sitio. `ready`: la isla ya pintó lo suyo.
+    for (const { path, below, ready } of [
+      { path: '/metalogros', below: '.combo', ready: '.mt-sum__t' },
+      { path: '/planificador', below: '.plan-hint', ready: '.ck-who' },
+      { path: url, below: '.ck-win', ready: '.ck-who' },
+    ]) {
+      const page = await context.newPage()
+      let arrive = () => {}
+      const held = new Promise<void>((resolve) => (arrive = resolve))
+      let asked = 0
+      // Sin el botón del grupo, que llega por su lado a la misma fila.
+      await page.route('**/api/grupos*', (route) => route.abort())
+      await page.route('**/_next/static/chunks/*.js', async (route) => {
+        const response = await route.fetch()
+        if ((await response.text()).includes('ck-chip__n')) {
+          asked += 1
+          await held
+        }
+        await route.fulfill({ response })
+      })
+      // Lo retenido también retiene el `load` de la página.
+      await page.goto(path, { waitUntil: 'commit' })
+      await expect.poll(() => asked, `${path} pide el selector`).toBe(1)
+      await expect(page.locator(ready).first()).toBeAttached()
+      await page.evaluate(() => document.fonts.ready)
+      const top = () =>
+        page
+          .locator(below)
+          .first()
+          .evaluate((el) => el.getBoundingClientRect().top + window.scrollY)
+      const before = await top()
+      await expect(chip(page)).toHaveCount(0)
+
+      arrive()
+      await expect(chip(page)).toHaveText('Lin')
+      expect.soft(Math.abs((await top()) - before), `${path} no se mueve`).toBeLessThan(1)
+      await page.close()
+    }
+    await context.close()
+  })
+}

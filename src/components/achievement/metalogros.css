@@ -97,13 +97,25 @@ html:not([data-premium]) .mt-who {
   min-height: 2.25rem;
   margin-top: 0.75rem;
 }
+/* Con el dedo, el botón del selector mide 44px (character-ui.css). */
+@media (pointer: coarse) {
+  .mt-who {
+    min-height: 2.75rem;
+  }
+}
 /* Con un solo personaje no hay selector: solo la cuenta, en una línea. */
 .mt-who[data-solo] {
   min-height: 0;
 }
+/* La cuenta va debajo del botón. */
 @media (max-width: 39.99rem) {
   .mt-who:not([data-solo]) {
     min-height: 3.875rem;
+  }
+}
+@media (max-width: 39.99rem) and (pointer: coarse) {
+  .mt-who:not([data-solo]) {
+    min-height: 4.375rem;
   }
 }
 
