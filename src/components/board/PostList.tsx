@@ -10,13 +10,14 @@ import type { BoardPage, BoardPost } from './types'
 // Una lista de anuncios, los de un sitio, los del tablero o los propios: pide, reintenta y trae más.
 // Quien la usa dice qué va encima y qué sale cuando no hay ninguno.
 
-/** Sin ningún anuncio propio ni conversación. */
+/**
+ * Sin ningún anuncio propio ni conversación. Los avisos de vacío del tablero llevan las clases de
+ * `EmptyState` sin su componente: con él, `/tablero` pasaba de sus 20 KB.
+ */
 export const NoneMine = ({ premium }: { premium: boolean }) => (
-  <div className="tb-empty">
-    <p>
-      <b>{s.noneMine.lead}</b> {premium ? s.noneMine.premium : s.noneMine.free}
-    </p>
-  </div>
+  <p className="empty tb-empty">
+    <b>{s.noneMine.lead}</b> {premium ? s.noneMine.premium : s.noneMine.free}
+  </p>
 )
 
 type Loaded = { page: BoardPage; now: number; url: string } | 'error'
@@ -103,7 +104,7 @@ export function PostList({
   }
   if (loaded === 'error') {
     return (
-      <div className="tb-empty" role="alert">
+      <div className="empty empty--act tb-empty" role="alert">
         <p>
           <b>{s.failed}</b>
         </p>

@@ -223,13 +223,7 @@
 }
 
 .tm-empty {
-  margin: 0.75rem 0 0;
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
-}
-
-.tm-empty[hidden] {
-  display: none;
+  padding-inline: 0;
 }
 
 /* ---------- las caras al final de cada fila ---------- */

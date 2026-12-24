@@ -434,7 +434,7 @@ export function startTeam(): () => void {
         ? list.previousElementSibling
         : list
       lead.before(sum)
-      const empty = make('p', 'tm-empty')
+      const empty = make('p', 'empty tm-empty')
       empty.hidden = true
       list.after(empty)
     }

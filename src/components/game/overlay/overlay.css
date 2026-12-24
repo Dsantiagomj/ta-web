@@ -609,14 +609,15 @@ html.ov-doc .toast {
 .ovm__gk a {
   color: inherit;
 }
-.ovm__wait,
-.ovm__none {
+.ovm__wait {
   margin: 0.25rem 0 0.5rem;
   color: var(--color-ink-2);
   font-size: 0.875em;
 }
+/* En em, para que siga al tamaño de texto elegido. */
 .ovm__none {
   padding: 0.75rem;
+  font-size: 0.875em;
 }
 .ovm__retry {
   margin-top: 0.5rem;

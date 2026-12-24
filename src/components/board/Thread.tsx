@@ -264,7 +264,7 @@ export function Thread(props: ThreadProps) {
   if (!detail) {
     const failed = loaded === 'error'
     return (
-      <div className="tb-empty" role="alert">
+      <div className="empty empty--act tb-empty" role="alert">
         <p>
           <b>{failed ? s.thread.failed : s.thread.gone}</b>
         </p>

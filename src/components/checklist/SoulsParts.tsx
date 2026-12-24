@@ -1,5 +1,6 @@
 import { Callout } from '@/components/ui/Callout'
 import { Checkbox } from '@/components/ui/Checkbox'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { Picture } from '@/components/ui/Picture'
 import { ProgressTrack } from '@/components/ui/ProgressBar'
 import type { SoulGroup, SoulsView, SoulView } from '@/lib/checklists/souls'
@@ -356,9 +357,9 @@ function View({
         {groups.map((group) => (
           <Panel key={group.key} group={group} by={by} souls={souls} />
         ))}
-        <p className="ck-empty sl-empty" data-sl-empty hidden>
+        <EmptyState data-sl-empty hidden>
           {o.empty}
-        </p>
+        </EmptyState>
         <nav
           className="sl-pn ck-js"
           aria-label={by === 'stage' ? o.otherStages : o.otherRegions}

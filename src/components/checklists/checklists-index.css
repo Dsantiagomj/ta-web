@@ -37,18 +37,6 @@
   line-height: 1.65;
 }
 
-/* Sin checklists que enseñar: un aviso con borde discontinuo, en vez de una fila vacía. */
-.ck-empty {
-  max-width: 47.5rem;
-  margin: 0;
-  padding: 1.25rem 1.5rem;
-  border: 1px dashed var(--color-line);
-  border-radius: var(--radius-card);
-  color: var(--color-ink-2);
-  font-size: 1rem;
-  line-height: 1.6;
-}
-
 /* La fila de carteles. Caben los cinco desde 1024px; más estrecho, o con más carteles, la fila
    se desliza de lado y cada cartel se detiene en el borde (scroll-snap), así nunca queda uno
    suelto debajo. La fila llega a los bordes de la pantalla y deja sitio a la sombra, al brillo

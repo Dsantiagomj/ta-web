@@ -113,6 +113,10 @@ function h<K extends keyof HTMLElementTagNameMap>(
 }
 
 /** Un SVG que escribimos nosotros (constantes de arriba), nunca texto de la colección. */
+/** Una pestaña sin nada que enseñar todavía (ui.css, `empty`). */
+const emptyBox = (text: string): HTMLElement =>
+  h('p', { class: 'empty plan-empty', 'data-boxed': '' }, text)
+
 function svg(markup: string): Node {
   const wrap = document.createElement('template')
   wrap.innerHTML = markup
@@ -659,13 +663,13 @@ export function startPlanner(
   const routeNodes = (route: Route | null): Node[] => {
     const out: Node[] = []
     if (!route) {
-      out.push(h('p', { class: 'plan-empty' }, s.route.nonePicked))
+      out.push(emptyBox(s.route.nonePicked))
       return out
     }
     const before = beforeSplit()
     const lead = before.pending.length > 0 ? 1 : 0
     if (route.total === 0 && lead === 0) {
-      out.push(h('p', { class: 'plan-empty' }, s.route.nothingLeft))
+      out.push(emptyBox(s.route.nothingLeft))
     } else {
       const parts = summaryParts({
         total: route.total,
@@ -824,8 +828,8 @@ export function startPlanner(
   }
 
   const shopNodes = (route: Route | null, rows: ShopRow[]): Node[] => {
-    if (!route) return [h('p', { class: 'plan-empty' }, s.shop.nonePicked)]
-    if (rows.length === 0) return [h('p', { class: 'plan-empty' }, s.shop.noNeeds)]
+    if (!route) return [emptyBox(s.shop.nonePicked)]
+    if (rows.length === 0) return [emptyBox(s.shop.noNeeds)]
     const left = missingRows(rows)
     const got = rows.filter(isGot)
     const asking = questsAsking(rows)

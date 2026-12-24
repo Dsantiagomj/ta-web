@@ -218,7 +218,7 @@ export function CharacterPicker({
           }),
         ])}
         {shown.length === 0 && (
-          <p className="who-none" role="status">
+          <p className="empty" role="status">
             {ls.none(query.trim())}
           </p>
         )}

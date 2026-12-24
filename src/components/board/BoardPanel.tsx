@@ -336,7 +336,7 @@ export function BoardPanel(props: BoardPanelProps) {
                 <NoneMine premium={premium} />
               ) : (
                 <>
-                  <p className="tb-none">
+                  <p className="empty">
                     <b>{s.none[place.kind]}</b> {premium && s.none.first}
                   </p>
                   {page.place && form(page.place)}

@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card'
 import { Checkbox } from '@/components/ui/Checkbox'
 import { Chip } from '@/components/ui/Chip'
 import { Disclosure } from '@/components/ui/Disclosure'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { Figure } from '@/components/ui/Figure'
 import { IconButton } from '@/components/ui/IconButton'
 import { IMAGE_SIZES } from '@/components/ui/image-sizes'
@@ -157,6 +158,25 @@ describe('Disclosure', () => {
   it('el chevron puede ir delante', () => {
     expect(html(<Disclosure summary="Ver capturas" chevron="start" />)).toMatch(
       /<summary class="fold__s"><svg .*<\/svg>Ver capturas<\/summary>/,
+    )
+  })
+})
+
+describe('EmptyState', () => {
+  it('sin botón es un párrafo; con él, el párrafo y el botón debajo', () => {
+    expect(html(<EmptyState title="Nadie.">Publica tú.</EmptyState>)).toBe(
+      '<p class="empty"><b>Nadie.</b> Publica tú.</p>',
+    )
+    expect(
+      html(<EmptyState role="alert" title="No carga." action={<button>Otra vez</button>} />),
+    ).toBe(
+      '<div class="empty empty--act" role="alert"><p><b>No carga.</b></p><button>Otra vez</button></div>',
+    )
+  })
+
+  it('con borde, y escondido para que lo rellene una isla', () => {
+    expect(html(<EmptyState boxed data-ck-empty="" hidden />)).toBe(
+      '<p class="empty" data-boxed="" data-ck-empty="" hidden=""></p>',
     )
   })
 })
