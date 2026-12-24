@@ -187,6 +187,9 @@ describe('lo que se dice de un intercambio', () => {
     expect(next.before).toBe('mas')
     const gap = tradeDetail({ events: events.slice(3), before: 'd' })
     expect(mergeTrade(old, gap)).toBe(gap)
+    // Vino entera sin el primero: el panel lo borró.
+    const whole = tradeDetail({ events: events.slice(1), before: null })
+    expect(mergeTrade(old, whole)).toBe(whole)
   })
 
   it('«Nuevo» va antes de lo primero de la otra persona que no se había leído', () => {

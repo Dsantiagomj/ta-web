@@ -32,6 +32,7 @@ vi.mock('@payloadcms/ui', () => ({
   ),
 }))
 vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
   redirect: (to: string) => {
     throw new Error(`redirect:${to}`)
   },

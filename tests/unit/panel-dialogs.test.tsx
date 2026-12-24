@@ -18,6 +18,7 @@ vi.mock('@payloadcms/ui', () => ({
 }))
 
 const block = vi.hoisted(() => vi.fn())
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.mock('@/components/admin/comments/actions', () => ({ blockMemberAction: block }))
 
 let host: HTMLElement

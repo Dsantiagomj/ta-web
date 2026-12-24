@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 
 import { eq, sql } from '@payloadcms/db-postgres/drizzle'
 import type { Payload } from 'payload'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
   blockAs,
@@ -23,6 +23,14 @@ import { createPanelUser, startPayload } from './payload'
 
 // La cola del tablero en el panel (C1), sobre la base migrada: qué ve quien modera y qué pasa con
 // lo que decide.
+// Los avisos en vivo que manda el panel: a quién y de qué.
+const tell = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/live/hub', async (original) => ({
+  ...(await original<typeof import('@/lib/live/hub')>()),
+  anyoneConnected: () => true,
+  tell,
+}))
+
 const DAY = 24 * 60 * 60_000
 const ON = { MEMBERS_ENABLED: '1', BOARD_ENABLED: '1' }
 let payload: Payload
@@ -177,6 +185,27 @@ describe('lo que se decide', () => {
     expect(await act('post', post.id, 'delete')).toBe('post_deleted')
     expect(await postNow(post.id)).toBeUndefined()
     expect(await messageNow(messages[0]!.id)).toBeUndefined()
+  })
+
+  it('ocultar, mostrar y borrar un mensaje se dice en vivo a su gente; de un anuncio, a nadie', async () => {
+    const { lin, kiwi, post, bad } = await reportedMessage()
+    tell.mockClear()
+    await act('message', bad.id, 'keep')
+    await act('post', post.id, 'hide')
+    await act('post', post.id, 'show')
+    expect(tell).not.toHaveBeenCalled()
+    for (const action of ['hide', 'show', 'delete'] as const) {
+      tell.mockClear()
+      expect(await act('message', bad.id, action)).toBe('done')
+      expect(tell).toHaveBeenCalledExactlyOnceWith(expect.any(Array), {
+        topic: 'tablero',
+        id: post.id,
+      })
+      expect(new Set(tell.mock.calls[0]![0])).toEqual(new Set([lin.id, kiwi.id]))
+    }
+    tell.mockClear()
+    await act('post', post.id, 'delete')
+    expect(tell).not.toHaveBeenCalled()
   })
 
   it('lo que su autor borró solo se borra, y no se vuelve a publicar', async () => {

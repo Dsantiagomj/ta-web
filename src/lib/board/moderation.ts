@@ -18,6 +18,7 @@ import {
 } from '@/lib/members/schema'
 import type { Drizzle } from '@/lib/members/viewer'
 
+import { announce } from './announce'
 import { postPhase } from './rules'
 import { awaitsReview, messageAwaits, postAwaits } from './write'
 
@@ -270,25 +271,27 @@ export async function pendingBoardModeration(db: Drizzle): Promise<number> {
  * se leyó la cola y se decidió; «dejarlo» es de lo que se ve, así que tampoco vale si los reportes
  * lo ocultaron mientras tanto.
  */
-export function moderateBoard(
+export async function moderateBoard(
   db: Drizzle,
   item: { kind: BoardItemKind; id: string },
   action: BoardModerationAction,
   clock: () => number,
 ): Promise<'done' | 'post_deleted' | 'missing'> {
-  if (!isUuid(item.id)) return Promise.resolve('missing')
+  if (!isUuid(item.id)) return 'missing'
   // Borrar un mensaje y su anuncio se cruza con quien elimina su cuenta y escribió en él.
-  return retryDeadlocks(() =>
+  let message: { postId: string; by: string } | undefined
+  const outcome = await retryDeadlocks(() =>
     db.transaction(async (tx) => {
       const [found] =
         item.kind === 'post'
-          ? [{ postId: item.id }]
+          ? [{ postId: item.id, by: null }]
           : await tx
-              .select({ postId: memberPostMessage.postId })
+              .select({ postId: memberPostMessage.postId, by: memberPostMessage.memberId })
               .from(memberPostMessage)
               .where(eq(memberPostMessage.id, item.id))
       if (!found) return 'missing'
-      const { postId } = found
+      const { postId, by } = found
+      message = by === null ? undefined : { postId, by }
       // Primero el anuncio, como todo lo que escribe en el tablero (write.ts).
       const [post] = await tx
         .select({ hiddenBy: memberPost.hiddenBy, expiresAt: memberPost.expiresAt })
@@ -325,4 +328,8 @@ export function moderateBoard(
       return emptied.length > 0 ? 'post_deleted' : 'done'
     }),
   )
+  if (message && outcome === 'done' && action !== 'keep') {
+    await announce(db, { ...message, moderated: true })
+  }
+  return outcome
 }

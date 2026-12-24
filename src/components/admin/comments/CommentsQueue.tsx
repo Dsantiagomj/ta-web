@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
 import {
@@ -72,6 +73,7 @@ export function CommentsQueue({
   label?: string
 }) {
   const where = { boardOn, tradesOn }
+  const router = useRouter()
   const [items, setItems] = useState(initialItems)
   const [leaving, setLeaving] = useState<ReadonlySet<string>>(new Set())
   const [busy, setBusy] = useState<string | null>(null)
@@ -138,6 +140,8 @@ export function CommentsQueue({
       return
     }
     setFailed(false)
+    // Los números de las pestañas y del menú los pone el servidor; la lista sigue siendo la de aquí.
+    router.refresh()
     setMessage(
       action === 'block' || action === 'unblock'
         ? blockTexts(where).done[action](item.authorName, boardOn)

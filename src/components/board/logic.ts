@@ -138,7 +138,8 @@ export function timeline(
 export function mergeConversation(old: Conversation | null, fresh: Conversation): Conversation {
   const first = fresh.messages[0]
   const at = old?.messages.findIndex(({ id }) => id === first?.id) ?? -1
-  if (!old || at <= 0) return fresh
+  // Sin nada anterior vino entera: lo que falta lo borró el panel.
+  if (!old || at <= 0 || !fresh.before) return fresh
   return {
     ...fresh,
     messages: [...old.messages.slice(0, at), ...fresh.messages],
