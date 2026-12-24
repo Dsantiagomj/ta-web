@@ -4,13 +4,16 @@ const TICK_MS = 100
 
 /**
  * El reloj de una ronda: los segundos que lleva mientras corre. Con la pestaña escondida el
- * navegador lo despierta menos, pero la cuenta sale de la hora y no de las veces.
+ * navegador lo despierta menos, pero la cuenta sale de la hora y no de las veces. `from` son los
+ * segundos que ya llevaba al retomarla.
  */
-export function useClock(seconds: number, running: boolean, onEnd: () => void) {
-  const [elapsed, setElapsed] = useState(0)
+export function useClock(seconds: number, running: boolean, onEnd: () => void, from = 0) {
+  const [elapsed, setElapsed] = useState(from)
   const began = useRef<number | null>(null)
   const read = () =>
-    began.current === null ? 0 : Math.min(seconds, (performance.now() - began.current) / 1000)
+    began.current === null
+      ? from
+      : Math.min(seconds, from + (performance.now() - began.current) / 1000)
 
   const tick = useEffectEvent(() => {
     const gone = read()

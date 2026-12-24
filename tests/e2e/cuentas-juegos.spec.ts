@@ -6,6 +6,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { gameImage } from '../../src/lib/games/images'
 import { ROUNDS } from '../../src/lib/games/rules'
+import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { scriptKb } from './fixtures/peso'
 
 // Los juegos (/juegos; DESIGN.md, Games), contra el servidor de cuentas: es el que tiene la clave
@@ -30,7 +31,7 @@ async function withImages(page: Page): Promise<{ image: string }> {
     })
   })
   page.on('response', async (response) => {
-    if (!/\/api\/juegos\/(partida|respuesta)$/.test(response.url())) return
+    if (!/\/api\/juegos\/(partida|respuesta|reto)$/.test(response.url())) return
     const body = await response.json().catch(() => null)
     if (body?.round) now.image = body.round.image
   })
@@ -51,9 +52,11 @@ const violations = async (page: Page) => {
   return violations
 }
 
-test('sin cuenta: el reto del mapa, con la marca puesta con el ratón y con el teclado', async ({
-  page,
+test('con cuenta: el reto del mapa, con ratón y teclado, y su puesto en la clasificación', async ({
+  playwright,
+  browser,
 }) => {
+  const { context, page } = await signedInBrowser(playwright, browser)
   await withImages(page)
   await page.goto('/juegos')
   const card = page.getByRole('region', { name: 'Adivina el mapa' })
@@ -66,6 +69,7 @@ test('sin cuenta: el reto del mapa, con la marca puesta con el ratón y con el t
   const confirm = page.getByRole('button', { name: 'Confirmar' })
   await expect(confirm).toBeDisabled()
   for (let round = 0; round < ROUNDS; round++) {
+    await expect(page.locator('.jg-hud')).toContainText(`${round + 1} de ${ROUNDS}`)
     await expect(page.locator('.jg-shot[data-state=shown]')).toBeVisible()
     if (round === 0) {
       await world.click({ position: { x: 120, y: 120 } })
@@ -84,10 +88,26 @@ test('sin cuenta: el reto del mapa, con la marca puesta con el ratón y con el t
       name: round < ROUNDS - 1 ? 'Siguiente' : 'Ver el resultado',
     })
     await expect(next).toBeVisible()
-    await next.click()
+    if (round === 1) {
+      // Recargar no pierde el reto: sigue en la ronda que toca.
+      await page.goto('/juegos')
+      await card.getByRole('link', { name: 'Seguir con el reto de hoy' }).click()
+    } else {
+      await next.click()
+    }
   }
   await expect(page.getByRole('heading', { level: 1, name: /^Reto del \d+ de / })).toBeVisible()
-  await expect(page.locator('main li')).toHaveCount(ROUNDS)
+  // Las tres rondas desde que lo retomó.
+  await expect(page.locator('main li')).toHaveCount(3)
+  await expect(page.getByText(/^Vas \d+\.º en la clasificación de /)).toBeVisible()
+  expect(await violations(page)).toEqual([])
+  await page.getByRole('link', { name: 'Ver la clasificación' }).click()
+  const ranking = page.getByRole('region', { name: 'Clasificación del mes' })
+  await expect(ranking.getByRole('listitem').filter({ hasText: 'Lin (tú)' })).toHaveCount(1)
+  for (const mode of ['dark', 'light'] as const) {
+    await page.evaluate((to) => (document.documentElement.dataset.mode = to), mode)
+    expect(await violations(page), mode).toEqual([])
+  }
 
   // Hoy ya no se ofrece, ni aquí ni pidiéndolo por su dirección.
   await page.goto('/juegos')
@@ -95,6 +115,25 @@ test('sin cuenta: el reto del mapa, con la marca puesta con el ratón y con el t
   await expect(card).toContainText('Mañana hay otro.')
   await page.goto('/juegos/mapa?modo=reto')
   await expect(page.getByRole('heading', { name: 'Ya jugaste el reto de hoy' })).toBeVisible()
+  await context.close()
+})
+
+test('sin cuenta: el reto pide entrar, y la partida libre sigue abierta', async ({ page }) => {
+  await withImages(page)
+  await page.goto('/juegos/mapa')
+  await page.getByRole('link', { name: 'Jugar el reto de hoy' }).click()
+  await expect(page.getByRole('heading', { name: 'Entra para jugar el reto de hoy' })).toBeVisible()
+  const back = `next=${encodeURIComponent('/juegos/mapa?modo=reto')}`
+  const main = page.getByRole('main')
+  for (const [name, path] of [
+    ['Crear cuenta', '/entrar/registro'],
+    ['Entrar', '/entrar'],
+  ] as const) {
+    await expect(main.getByRole('link', { name })).toHaveAttribute('href', `${path}?${back}`)
+  }
+  expect(await violations(page)).toEqual([])
+  await main.getByRole('button', { name: 'Partida libre' }).click()
+  await expect(page.getByRole('application', { name: /^Mapamundi/ })).toBeVisible()
 })
 
 test('sin cuenta: un fallo y un acierto del monstruo, y otra partida libre', async ({ page }) => {
@@ -133,7 +172,7 @@ test('la partida solo baja al jugar', async ({ page }) => {
 
 test('la respuesta nunca viaja antes de contestar', async ({ request }) => {
   const started = await request.post('/api/juegos/partida', {
-    data: { game: 'mapa', mode: 'libre' },
+    data: { game: 'mapa' },
     headers: { origin: process.env.E2E_ACCOUNTS_URL! },
   })
   expect(started.status()).toBe(200)

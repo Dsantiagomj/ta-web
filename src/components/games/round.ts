@@ -1,17 +1,18 @@
-import type { GameStart } from '@/lib/games/protocol'
+import type { GameStart, Round } from '@/lib/games/protocol'
+import type { Mode } from '@/lib/games/rules'
 
 /** Lo que queda de una ronda en la lista del final. */
 export type Row = { image: string; title: string; detail: string; points: number }
 
 /** Una ronda en juego. Se monta de nuevo en cada una. */
 export type RoundProps = GameStart & {
-  at: number
-  /** Los puntos de la partida, con los de esta ronda en cuanto se responde. */
-  total: number
+  mode: Mode
   last: boolean
   media: string
-  onScored: (answer: { total: number } & Partial<GameStart>, row: Row) => void
+  onScored: (answer: { total: number; token?: string; round?: Round }, row: Row) => void
   onNext: () => void
+  /** El reto va por otra ronda, o ya no hay sesión: se retoma donde esté. */
+  onMoved: () => void
 }
 
 /** Pone el foco sin mover la página. */

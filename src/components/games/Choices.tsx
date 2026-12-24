@@ -2,10 +2,10 @@
 
 import { ButtonLink } from '@/components/ui/Button'
 import { GAMES_PATH } from '@/lib/games/path'
-import { type Game, type Mode } from '@/lib/games/rules'
+import { type Game, type Mode, ROUNDS } from '@/lib/games/rules'
 
 import { gameStrings as s, points } from './strings'
-import { useRecord } from './use-record'
+import { useLadder } from './use-ladder'
 
 /** La dirección que empieza una partida. */
 export const playHref = (game: Game, mode: Mode) => `${GAMES_PATH}/${game}?modo=${mode}`
@@ -15,8 +15,8 @@ export const playHref = (game: Game, mode: Mode) => `${GAMES_PATH}/${game}?modo=
  * `onPlay` la empieza ahí mismo; desde la entrada, el enlace lleva a ella.
  */
 export function Choices({ game, onPlay }: { game: Game; onPlay?: (mode: Mode) => void }) {
-  const record = useRecord()
-  const daily = record.daily[game]
+  const today = useLadder().ladder?.me?.today[game] ?? null
+  const played = today?.round === ROUNDS
   const choice = (mode: Mode, variant: 'primary' | 'secondary', label: string) => (
     <ButtonLink
       href={playHref(game, mode)}
@@ -33,13 +33,13 @@ export function Choices({ game, onPlay }: { game: Game; onPlay?: (mode: Mode) =>
   return (
     <div className="jg-go">
       <div className="jg-go__row">
-        {daily === null && choice('reto', 'primary', s.daily)}
-        {choice('libre', daily === null ? 'secondary' : 'primary', s.free)}
+        {!played && choice('reto', 'primary', today ? s.dailyOn : s.daily)}
+        {choice('libre', played ? 'primary' : 'secondary', s.free)}
       </div>
-      {daily !== null && (
+      {played && (
         <p className="jg-note">
           {s.dailyDone.before}
-          <b>{points(daily)}</b>
+          <b>{points(today.points)}</b>
           {s.dailyDone.after}
         </p>
       )}

@@ -68,7 +68,7 @@ Payload custom endpoints, mounted under `/api` by Payload's catch-all route (`se
 - `billing/` (the payment adapter: `getBilling`, Paddle and Polar behind one interface, see Members and progress)
 - `board/` (the notice board: flag, rules, limits, places, reads in `store.ts`, transactions in `write.ts`, reports and blocks in `safety.ts`, the panel queue in `moderation.ts`)
 - `trades/` (the soul trades, with the same split as `board/`: offers, messages, settling and cancelling each have their file)
-- `games/` (the games of `/juegos`: rules, map geometry, the round picker, the pools as JSON, the sealed game token, the signed record cookie and the two route handlers; see AGENTS.md, Games)
+- `games/` (the games of `/juegos`: rules, map geometry, the round picker, the pools as JSON, the sealed game token, the stored daily challenge, the monthly ladder and the route handlers; see AGENTS.md, Games)
 - `conversations/` (what the board and the soul trades share: message rules, limits, SQL conditions and route helpers)
 - `comments/` (the quest guide comments: rules, database reads and writes, handlers of `/api/comentarios`)
 - `live/` (the Server-Sent Events channel of `GET /api/en-vivo`: `hub.ts` on the server, `client.ts` in the browser)

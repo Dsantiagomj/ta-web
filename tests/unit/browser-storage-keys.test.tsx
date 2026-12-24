@@ -12,6 +12,7 @@ import { TradeNotice } from '@/components/trades/TradeNotice'
 import { LIST } from '@/components/trades/view'
 import * as tradesWay from '@/components/trades/way-back'
 import { createBackup } from '@/components/checklist/progress-shared'
+import { bestOf, noteGame } from '@/components/games/best'
 import { savedStep, saveStep } from '@/components/game/overlay/read-guide'
 import { takeGrown } from '@/components/game/overlay/grown'
 import { useWindowTools } from '@/components/game/overlay/window-parts'
@@ -362,6 +363,16 @@ describe('los intercambios de almas', () => {
     const latest = { id: 'e1', trade: 't1', kind: 'accept', name: 'Bruma', head: null, body: null }
     mount(<TradeNotice latest={latest} />)
     expect(all()).toEqual({ 'ta-web:tablero-intercambios-aviso': 'e1' })
+  })
+})
+
+describe('los juegos', () => {
+  it('ta-web:juegos, la mejor partida de cada uno', () => {
+    noteGame('mapa', 3200)
+    noteGame('monstruo', 900)
+    noteGame('mapa', 100)
+    expect(all()).toEqual({ 'ta-web:juegos': '{"mapa":3200,"monstruo":900}' })
+    expect(bestOf('mapa')).toBe(3200)
   })
 })
 

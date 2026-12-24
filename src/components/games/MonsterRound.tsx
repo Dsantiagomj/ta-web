@@ -8,7 +8,7 @@ import { showToast } from '@/components/ui/toast'
 import type { MonsterAnswer } from '@/lib/games/protocol'
 import { PIXEL_STEPS, pixelStep, ROUND_SECONDS } from '@/lib/games/rules'
 
-import { answerMonster, monsterNames } from './api'
+import { answerMonster, monsterNames, MovedOn } from './api'
 import { Hud } from './Hud'
 import { Reload } from './MapRound'
 import { playStrings as p } from './play-strings'
@@ -20,7 +20,7 @@ const SECONDS = ROUND_SECONDS.monstruo
 
 /** Una ronda de «Adivina el monstruo»: el dibujo que se aclara y el nombre que se escribe. */
 export function MonsterRound(props: RoundProps) {
-  const { at, total, last, media, round, onScored, onNext } = props
+  const { mode, at, total, last, media, round, onScored, onNext, onMoved } = props
   const [strip, setStrip] = useState<HTMLImageElement | null>(null)
   const [lost, setLost] = useState(false)
   const [retries, setRetries] = useState(0)
@@ -32,7 +32,7 @@ export function MonsterRound(props: RoundProps) {
   // Cada fallo devuelve una partida nueva, con el fallo apuntado.
   const token = useRef(props.token)
   const busy = useRef(false)
-  const clock = useClock(SECONDS, !!strip && !answer, () => void send(null))
+  const clock = useClock(SECONDS, !!strip && !answer, () => void send(null), props.elapsed)
 
   /** El nombre elegido, o `null` si se acabó el tiempo. */
   async function send(name: string | null): Promise<void> {
@@ -42,7 +42,7 @@ export function MonsterRound(props: RoundProps) {
     const elapsed = clock.read()
     let over = false
     try {
-      const result = await answerMonster(token.current, name, elapsed)
+      const result = await answerMonster({ mode, token: token.current }, name, elapsed)
       if ('points' in result) {
         setAnswer(result)
         const { image, name: was } = result.answer
@@ -58,8 +58,9 @@ export function MonsterRound(props: RoundProps) {
       setMissed([...missed, name!])
       setShake(true)
       over = clock.read() >= SECONDS
-    } catch {
-      if (name === null || clock.read() >= SECONDS) setFailed(true)
+    } catch (error) {
+      if (error instanceof MovedOn) onMoved()
+      else if (name === null || clock.read() >= SECONDS) setFailed(true)
       else showToast(p.unsent)
     } finally {
       busy.current = false

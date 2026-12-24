@@ -1,22 +1,27 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { preload } from 'react-dom'
 
 import { StaticImg } from '@/components/site/StaticImg'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { copyText } from '@/components/ui/copy-text'
 import { GAMES_PATH } from '@/lib/games/path'
-import type { GameStart } from '@/lib/games/protocol'
+import type { GameStart, Round } from '@/lib/games/protocol'
 import { ROUNDS, type Game, type Mode } from '@/lib/games/rules'
+import { ENTRAR, withNext } from '@/components/members/entrar/links'
+import { showToast } from '@/components/ui/toast'
 
-import type { Started } from './api'
+import { startGame, type Started } from './api'
+import { bestOf, noteGame } from './best'
+import { playHref } from './Choices'
+import { JoinLadder } from './JoinLadder'
 import { CAPTURE_SIZES, captureSet, MapRound } from './MapRound'
 import { MonsterRound } from './MonsterRound'
 import { playStrings as p } from './play-strings'
 import { focus, type Row } from './round'
-import { gameStrings as s, points } from './strings'
-import { recordChanged, useRecord } from './use-record'
+import { gameStrings as s, monthText, points } from './strings'
+import { loadLadder, useLadder } from './use-ladder'
 
 type Props = {
   game: Game
@@ -33,37 +38,67 @@ const dayText = (day: string) =>
     new Date(`${day}T00:00:00Z`),
   )
 
-/** Una partida entera: sus rondas y el resultado, o que el reto de hoy ya se jugó. */
+/** Una partida entera: sus rondas y el resultado, o por qué el reto no se puede jugar. */
 export function GamePlay({ started, ...props }: Props & { started: Started }) {
-  return started.kind === 'ok' ? <Rounds {...props} first={started} /> : <Played {...props} />
+  if (started.kind === 'ok') return <Rounds {...props} first={started} />
+  return <NoDaily {...props} why={started.kind} />
 }
 
 function Rounds({ first, ...props }: Props & { first: GameStart }) {
-  const { game, media } = props
-  const [turn, setTurn] = useState({ at: 0, token: first.token, round: first.round })
-  const [next, setNext] = useState<GameStart | null>(null)
+  const { game, mode, media, onPlay } = props
+  const [turn, setTurn] = useState(first)
+  const [next, setNext] = useState<{ token: string; round?: Round } | null>(null)
   const [rows, setRows] = useState<Row[]>([])
-  const [total, setTotal] = useState(0)
+  const [total, setTotal] = useState(first.total)
   const [ended, setEnded] = useState(false)
-  const record = useRecord()
-  // Los de antes de esta partida: al terminar, la mejor ya puede ser esta.
-  const [before] = useState({ day: record.day, best: record.best[game] })
+  // La de antes de esta partida: al terminar, la mejor ya puede ser esta.
+  const [best] = useState(() => bestOf(game))
+  const asking = useRef(false)
 
-  if (ended) return <End {...props} {...before} total={total} rows={rows} />
+  /** La ronda siguiente. La del reto se pide ahora, que es cuando empieza su reloj. */
+  async function go() {
+    if (!next) return setEnded(true)
+    const { token, round } = next
+    if (round) {
+      setTurn({ ...turn, at: turn.at + 1, total, token, round, elapsed: 0 })
+    } else {
+      if (asking.current) return
+      asking.current = true
+      try {
+        const started = await startGame(game, mode, token)
+        if (started.kind !== 'ok') return onPlay(mode)
+        setTurn(started)
+        setTotal(started.total)
+      } catch {
+        return showToast(p.noNext)
+      } finally {
+        asking.current = false
+      }
+    }
+    setNext(null)
+  }
+
+  if (ended) return <End {...props} day={turn.day} best={best} total={total} rows={rows} />
   const Round = game === 'mapa' ? MapRound : MonsterRound
   return (
     <div data-play={game}>
       <Round
         key={turn.at}
         {...turn}
+        mode={mode}
         media={media}
         total={total}
         last={turn.at === ROUNDS - 1}
         onScored={(answer, row) => {
           setTotal(answer.total)
           setRows([...rows, row])
-          if (!answer.token || !answer.round) return recordChanged()
+          if (!answer.token) {
+            noteGame(game, answer.total)
+            if (mode === 'reto') void loadLadder()
+            return
+          }
           setNext({ token: answer.token, round: answer.round })
+          if (!answer.round) return
           // La siguiente baja mientras se lee el resultado.
           const src = `${media}/${answer.round.image}`
           if (game === 'monstruo') preload(`${src}.png`, { as: 'image' })
@@ -76,11 +111,8 @@ function Rounds({ first, ...props }: Props & { first: GameStart }) {
             })
           }
         }}
-        onNext={() => {
-          if (!next) return setEnded(true)
-          setTurn({ at: turn.at + 1, ...next })
-          setNext(null)
-        }}
+        onNext={() => void go()}
+        onMoved={() => onPlay(mode)}
       />
     </div>
   )
@@ -102,6 +134,7 @@ function End({ game, mode, media, onPlay, day, best, total, rows }: EndProps) {
           {best !== null && (total > best ? p.best : p.bestWas(best))}
         </span>
       </p>
+      {daily && <Standing game={game} />}
       <ol className="jg-rows" role="list">
         {rows.map((row, at) => (
           <li key={at}>
@@ -137,13 +170,42 @@ function End({ game, mode, media, onPlay, day, best, total, rows }: EndProps) {
           {s.name[other(game)]}
         </ButtonLink>
       </div>
-      {daily && <p className="jg-note">{p.tomorrow}</p>}
+      {daily && (
+        <p className="jg-note">
+          {rows.length < ROUNDS && p.resumed}
+          {p.tomorrow}
+        </p>
+      )}
     </div>
   )
 }
 
-/** El reto de hoy ya se jugó: mañana hay otro y las partidas libres siguen. */
-function Played({ game, onPlay }: Props) {
+/** El puesto en el que deja el reto recién jugado, o lo que falta para tener uno. */
+function Standing({ game }: { game: Game }) {
+  const { at, ladder } = useLadder()
+  const mine = ladder?.games[game].find((row) => row.mine)
+  return (
+    <div className="jg-standing">
+      {at === 'ready' && ladder?.me && (
+        <div className="jg-in">
+          <JoinLadder me={ladder.me} />
+          {mine && (
+            <p className="jg-note">
+              {p.standing.before}
+              <b>{s.ranking.place(mine.place)}</b>
+              {p.standing.after(monthText(ladder.month))}{' '}
+              <a href={`${GAMES_PATH}#clasificacion`}>{p.standing.link}</a>
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** El reto de hoy ya se jugó, o pide entrar; las partidas libres siguen. */
+function NoDaily({ game, why, onPlay }: Props & { why: 'played' | 'signin' }) {
+  const next = playHref(game, 'reto')
   return (
     <>
       <a className="jg-back" href={GAMES_PATH}>
@@ -152,15 +214,27 @@ function Played({ game, onPlay }: Props) {
       <h1>{s.name[game]}</h1>
       <section className="jg-played jg-in">
         <h2 ref={focus} tabIndex={-1}>
-          {p.played}
+          {p.noDaily[why].title}
         </h2>
-        <p>{p.playedText}</p>
-        <div className="jg-go__row">
-          <Button onClick={() => onPlay('libre')}>{s.free}</Button>
-          <ButtonLink variant="ghost" href={`${GAMES_PATH}/${other(game)}`}>
-            {s.name[other(game)]}
-          </ButtonLink>
-        </div>
+        <p>{p.noDaily[why].text}</p>
+        {why === 'signin' ? (
+          <div className="jg-go__row">
+            <ButtonLink href={withNext(ENTRAR.signUp, next)}>{p.signUp}</ButtonLink>
+            <ButtonLink variant="secondary" href={withNext(ENTRAR.signIn, next)}>
+              {p.signIn}
+            </ButtonLink>
+            <Button variant="ghost" onClick={() => onPlay('libre')}>
+              {s.free}
+            </Button>
+          </div>
+        ) : (
+          <div className="jg-go__row">
+            <Button onClick={() => onPlay('libre')}>{s.free}</Button>
+            <ButtonLink variant="ghost" href={`${GAMES_PATH}/${other(game)}`}>
+              {s.name[other(game)]}
+            </ButtonLink>
+          </div>
+        )}
       </section>
     </>
   )
