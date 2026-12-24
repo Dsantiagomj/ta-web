@@ -84,6 +84,23 @@ describe('una imagen', () => {
     await deletes('media', media.id)
   })
 
+  it('que se quitó de una guía sin publicar todavía se borra', async () => {
+    const media = await image()
+    const guide = await payload.create({
+      collection: 'quest-guides',
+      data: { title: 'Guía a medias', slug: slug(), background: media.id },
+      draft: true,
+    })
+    expect(await refusal('media', media.id)).toContain('«Guía a medias»')
+    await payload.update({
+      collection: 'quest-guides',
+      id: guide.id,
+      data: { background: null },
+      draft: true,
+    })
+    await deletes('media', media.id)
+  })
+
   it('que sale en varias guías no se borra, y el mensaje cuenta y nombra las guías', async () => {
     const media = await image()
     await payload.create({

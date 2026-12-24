@@ -3,6 +3,13 @@ import { describe, expect, it } from 'vitest'
 
 import { GLOBAL_REFERRERS, REFERRERS, refuseReferencedDelete } from '@/collections/delete-guard'
 
+/** La configuración de cada colección: el guardián mira si tiene borradores. */
+const collections = Object.fromEntries(
+  Object.values(REFERRERS)
+    .flat()
+    .map(({ collection }) => [collection, { config: { versions: { drafts: {} } } }]),
+)
+
 // La búsqueda de referencias antes de borrar (backlog A-17): todas las consultas a la vez y
 // cada una con diez guías como mucho más el total, nunca la lista entera.
 describe('refuseReferencedDelete', () => {
@@ -11,6 +18,7 @@ describe('refuseReferencedDelete', () => {
     const pending: (() => void)[] = []
     const req = {
       payload: {
+        collections,
         find: (args: Record<string, unknown>) => {
           calls.push(args)
           return new Promise((resolve) => {
@@ -101,6 +109,7 @@ describe('las imágenes de un global', () => {
   const req = (teaser: Record<string, unknown>) =>
     ({
       payload: {
+        collections,
         find: async () => ({ docs: [], totalDocs: 0 }),
         findGlobal: async ({ slug }: { slug: string }) =>
           slug === 'checklists-index' ? { teaser } : {},
@@ -138,6 +147,7 @@ describe('los Dofus destacados de «Navegación»', () => {
   const req = (featuredDofus: unknown[]) =>
     ({
       payload: {
+        collections,
         find: async () => ({ docs: [], totalDocs: 0 }),
         findGlobal: async ({ slug }: { slug: string }) =>
           slug === 'navigation' ? { featuredDofus } : {},
