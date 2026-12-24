@@ -167,4 +167,53 @@ describe('fillMissingZoneBackgrounds', () => {
     expect(ours(result.filled)).toEqual([])
     expect(renders.length).toBe(before)
   })
+
+  it('el fallo de una subzona, o que no tenga mapas, no para las demás ni la cambia', async () => {
+    const zones = { dofusId: { in: [GUIDED, ACHIEVED] } }
+    const clear = () =>
+      payload.update({
+        collection: 'subareas',
+        where: zones,
+        data: { background: null, backgroundMapId: null },
+      })
+    const backgrounds = async () =>
+      (
+        await payload.find({ collection: 'subareas', where: zones, sort: 'dofusId', depth: 0 })
+      ).docs.map((doc) => doc.backgroundMapId ?? null)
+
+    await clear()
+    const broken = await fillMissingZoneBackgrounds(payload, {
+      apply: true,
+      source: {
+        ...source,
+        maps: async (subArea) => {
+          if (subArea === GUIDED) throw new Error('DofusDB respondió 503')
+          return source.maps(subArea)
+        },
+      },
+    })
+    expect(broken.failed).toEqual([
+      expect.objectContaining({ dofusId: GUIDED, reason: 'DofusDB respondió 503' }),
+    ])
+    expect(ours(broken.filled)).toEqual([ACHIEVED])
+    expect(await backgrounds()).toEqual([null, ACHIEVED * 10])
+
+    await clear()
+    const empty = await fillMissingZoneBackgrounds(payload, {
+      apply: true,
+      source: { ...source, maps: async (id) => (id === GUIDED ? [] : source.maps(id)) },
+    })
+    expect(empty.failed).toEqual([
+      expect.objectContaining({
+        dofusId: GUIDED,
+        reason: 'DofusDB no da mapas de esta subzona',
+      }),
+    ])
+    expect(await backgrounds()).toEqual([null, ACHIEVED * 10])
+    const report = zoneBackgroundReport(empty, true)
+    expect(report).toContain(
+      `Sin fondo: Zona ${GUIDED} [${GUIDED}]: DofusDB no da mapas de esta subzona`,
+    )
+    expect(report.at(-1)).toBe('1 fondos traídos, 1 fallidos.')
+  })
 })
