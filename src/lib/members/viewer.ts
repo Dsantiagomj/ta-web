@@ -15,7 +15,7 @@ export type Drizzle = Awaited<ReturnType<typeof getPayload>>['db']['drizzle']
 /** Lo mínimo que `getViewer` pide a Better Auth: leer la sesión de unas cabeceras. */
 type SessionReader = {
   api: {
-    getSession(context: { headers: Headers }): Promise<{
+    getSession(context: { headers: Headers; query?: { disableCookieCache?: boolean } }): Promise<{
       user: { id: string; name: string; email: string; image?: string | null }
     } | null>
   }
@@ -44,6 +44,8 @@ export type ViewerDeps = {
   db?: Drizzle
   /** El reloj, para las pruebas. */
   now?: Date
+  /** Mira la sesión en la base, sin la caché de la cookie, que la da por buena unos minutos más. */
+  fresh?: boolean
 }
 
 /** La base de Payload, para quien no recibe una en las pruebas. */
@@ -62,7 +64,10 @@ export async function memberDb(): Promise<Drizzle> {
  */
 export async function getViewer(headers: Headers, deps: ViewerDeps = {}): Promise<Viewer> {
   const auth = deps.auth ?? (await getMemberAuth())
-  const session = await auth.api.getSession({ headers })
+  const session = await auth.api.getSession({
+    headers,
+    ...(deps.fresh && { query: { disableCookieCache: true } }),
+  })
   if (!session) return { signedIn: false }
 
   const db = deps.db ?? (await memberDb())
