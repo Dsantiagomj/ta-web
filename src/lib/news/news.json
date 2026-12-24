@@ -1,5 +1,17 @@
 {
-  "next": null,
+  "next": {
+    "approved": false,
+    "items": [
+      {
+        "icon": "juegos/ficha.webp",
+        "title": "Adivina el mapa y adivina el monstruo",
+        "text": "Dos juegos para ver cuánto conoces el Mundo de los Doce: marca en el mapamundi de dónde es una captura, o escribe el nombre de un monstruo pixelado antes de que se aclare. Las partidas libres son para todos, sin cuenta. Con cuenta tienes un reto nuevo cada día, que suma puntos en la clasificación del mes.",
+        "href": "/juegos",
+        "link": "Jugar"
+      }
+    ],
+    "small": []
+  },
   "quiet": [
     {
       "version": "v1.30.1",

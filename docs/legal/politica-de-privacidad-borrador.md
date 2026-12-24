@@ -18,6 +18,8 @@
 
 Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-de-privacidad`. Publish it together with the terms (`terminos-borrador.md`, slug `terminos`) before beta testers give us their email, and before publishing the Google OAuth consent screen. Everything below the horizontal rule is the page copy, in Spanish.
 
+**Proposed on 2026-12-24, waiting for the owner's OK:** the games' daily challenge and its public monthly ladder, in sections 2, 3, 6 and 8. The migration `20261224_181000_legal_texts_games` publishes it with the release that links the games from the menu. It does not run again.
+
 ## Note for Torre
 
 ### What changes against the published policy
@@ -169,6 +171,7 @@ Guardamos en nuestra base de datos:
 | Intercambios de almas: con quién, qué da cada uno en cada oferta, en qué va, las fechas y cuándo lo leíste por última vez | Hacer el intercambio y avisarte de lo nuevo |
 | Mensajes de un intercambio: el texto, el personaje con el que escribes y la fecha | Mostrarlos a la otra persona del intercambio |
 | Lo que cambió en tus almas al confirmar un intercambio: cuántas tenías y cuántas quedaron | Dejarte deshacerlo |
+| Retos diarios de los juegos: el juego, el día, la ronda en la que vas, cuántos nombres fallaste en ella, tus puntos y cuándo viste o contestaste la última | Darte los puntos, dejarte seguir un reto a medias y hacer la clasificación del mes |
 | Personas que bloqueas en el tablero o en un intercambio y la fecha | Que no veas lo suyo ni esa persona lo tuyo |
 | Reportes que haces de un comentario, un anuncio, un mensaje o una persona: cuál, el motivo y la fecha | Moderar los comentarios, el tablero y los intercambios |
 | Bloqueo para comentar, para publicar y responder en el tablero y para cambiar almas, si un moderador lo decide | Impedir que vuelvas a hacerlo |
@@ -204,6 +207,14 @@ Los moderadores no leen las conversaciones. Si alguien reporta un mensaje, ven e
 
 No compartas en una conversación tu contraseña ni datos personales, tuyos o de otras personas.
 
+### Si juegas al reto del día
+
+Las partidas libres no se guardan en tu cuenta. Tu mejor partida queda solo en tu navegador (ver el apartado 8).
+
+El reto del día se guarda, porque suma puntos en la clasificación del mes. La clasificación es **pública**: cualquiera puede verla, también sin cuenta. Muestra el nombre de tu personaje principal, la imagen de su clase, su servidor, tus puntos y cuántos retos jugaste ese mes. No mostramos nunca tu correo ni el nombre de tu cuenta.
+
+Si no quieres salir en ella, juega solo partidas libres. Tampoco sales si no tienes un personaje con clase o si un moderador te bloqueó.
+
 ### Panel de administración
 
 Quienes editan el contenido tienen un usuario con nombre, correo y clave cifrada. Es un acceso aparte del de los miembros. Los moderadores de los comentarios, del tablero y de los intercambios son usuarios del panel con ese permiso.
@@ -221,6 +232,7 @@ Usamos Sentry para saber cuándo falla algo en el servidor. Configuramos Sentry 
 | Publicar tus comentarios en la guía | Ejecución del servicio que pides (art. 6.1.b) |
 | Publicar tus anuncios del tablero y hacer llegar tus mensajes | Ejecución del servicio que pides (art. 6.1.b) |
 | Mostrar las almas que ofreces y las que te faltan, y hacer llegar tus ofertas y mensajes | Ejecución del servicio que pides (art. 6.1.b) |
+| Guardar tus retos diarios de los juegos y mostrar tu puesto en la clasificación | Ejecución del servicio que pides (art. 6.1.b) |
 | Moderar los comentarios, el tablero y los intercambios: revisar reportes, ocultar o borrar lo reportado y bloquear cuentas | Interés legítimo en mantener un sitio respetuoso y libre de abusos (art. 6.1.f) |
 | Estadísticas de visitas y de uso sin cookies | Interés legítimo en saber qué páginas sirven (art. 6.1.f) |
 | Mostrar y medir anuncios, y personalizarlos | Tu consentimiento, que te pide el mensaje de Google en el EEE, el Reino Unido y Suiza (art. 6.1.a) |
@@ -261,6 +273,7 @@ Nuestros servidores en Railway están en Estados Unidos, y varios proveedores (C
 | Almas que ofreces para cambiar | Hasta que dejes de ofrecerlas, o borres el personaje o la cuenta |
 | Intercambios de almas y sus conversaciones | Hay 3 días para contestar cada oferta y 7 para confirmar un cambio aceptado. Cuando termina, se puede leer 7 días más y después se borra todo |
 | Intercambios reportados | Hasta que un moderador los revise y, como mucho, 30 días más del plazo anterior. Durante ese tiempo solo los ven los moderadores, y no salen en la descarga de tus datos |
+| Retos diarios de los juegos | Mientras tengas la cuenta. Si la borras, se borran en ese momento y dejas de salir en la clasificación |
 | Personas que bloqueas | Hasta que las desbloqueas, o una de las dos cuentas se borra |
 | Reportes que haces | Hasta que se borra lo reportado o tu cuenta |
 | Bloqueo para comentar, para publicar y responder en el tablero y para cambiar almas, y bloqueo de la cuenta | Mientras exista tu cuenta |
@@ -321,6 +334,7 @@ Estas son las cookies y los datos que guarda el propio sitio. Las redes de publi
 | `ta-web:tablero-aviso` | Almacenamiento local, solo si alguien te responde en el tablero | Recordar la última respuesta de la que te avisamos, para no repetir el aviso | Hasta que cierras sesión |
 | `ta-web:tablero-intercambios-vuelta` | Almacenamiento de la pestaña, solo si abres los intercambios desde la lista del Ocre | Recordar el sitio exacto del que venías, para volver a él | Hasta que vuelves, cierras la pestaña o cierras sesión |
 | `ta-web:tablero-intercambios-aviso` | Almacenamiento local, solo si hay algo nuevo en un intercambio tuyo | Recordar lo último de lo que te avisamos, para no repetir el aviso | Hasta que cierras sesión |
+| `ta-web:juegos` | Almacenamiento local, solo si juegas | Recordar tu mejor partida de cada juego. No te identifica | Hasta que la borres |
 | `ta-web:offline` | Almacenamiento local, solo si guardas guías sin conexión | Recordar qué guías tiene guardadas este dispositivo | Hasta que cierras sesión o las quitas |
 | `ta-offline-pages-v1`, `ta-offline-assets-v1` | Caché del navegador, solo si guardas guías sin conexión | Guardar esas guías y sus imágenes, para leerlas sin conexión. No contienen datos de tu cuenta | Hasta que cierras sesión o las quitas |
 | `ta-panel-nav-folds` | Almacenamiento local, solo para quienes editan en el panel | Recordar qué grupos del menú del panel dejaron plegados | Hasta que lo borren |

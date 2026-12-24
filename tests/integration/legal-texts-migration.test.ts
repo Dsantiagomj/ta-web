@@ -10,9 +10,11 @@ import { down, up } from '@/migrations/20261223_120000_legal_texts'
 import { up as upBoard } from '@/migrations/20261223_184500_legal_texts_board'
 import { up as upReports } from '@/migrations/20261224_000500_legal_texts_board_reports'
 import { up as upTrades } from '@/migrations/20261224_001500_legal_texts_trades'
+import { up as upGames } from '@/migrations/20261224_181000_legal_texts_games'
 import { BOARD_TEXTS } from '@/lib/legal-texts/board'
 import { BOARD_REPORTS_TEXTS } from '@/lib/legal-texts/board-reports'
 import { LEGAL_PAGES, LEGAL_TEXTS } from '@/lib/legal-texts/content'
+import { GAMES_TEXTS } from '@/lib/legal-texts/games'
 import { colombiaDate } from '@/lib/legal-texts/plan'
 import { publishLegalTexts } from '@/lib/legal-texts/publish'
 import { TRADES_TEXTS } from '@/lib/legal-texts/trades'
@@ -916,5 +918,63 @@ describe('los textos de los intercambios', () => {
     expect(JSON.stringify((await read(cookies.id)).body)).toContain(
       'ta-web:tablero-intercambios-vuelta (almacenamiento de la pestaña)',
     )
+  })
+})
+
+describe('los textos de los juegos', () => {
+  it('añaden sus filas a las dos páginas y el apartado del reto, con todo lo demás ya publicado, y solo una vez', async () => {
+    const pages = await createBoth()
+    // Los del tablero parten de la fecha del 23: cada uno, el día que salió.
+    for (const [day, texts] of [
+      ['2026-12-23', LEGAL_TEXTS],
+      ['2026-12-23', BOARD_TEXTS],
+      ['2026-12-24', BOARD_REPORTS_TEXTS],
+      ['2026-12-24', TRADES_TEXTS],
+    ] as const) {
+      const now = new Date(`${day}T15:00:00.000Z`)
+      await publishLegalTexts({ db: payload.db.drizzle, logger, now, texts })
+    }
+    expect(logger.warn).not.toHaveBeenCalled()
+    vi.clearAllMocks()
+    const ids = [pages.privacy.id, pages.cookies.id]
+    const rowsOf = (page: Page) =>
+      content(page.body)
+        .flatMap((block) => (block.blockType === 'table' ? block.rows! : []))
+        .map(({ cells }) => cells!.map(({ text }) => text))
+    const before = await Promise.all(ids.map((id) => read(id)))
+
+    const args = { db: payload.db.drizzle, payload, req: {} } as unknown as Parameters<typeof up>[0]
+    await upGames(args)
+
+    const added = [
+      [
+        /^Retos diarios de los juegos: /,
+        /^Guardar tus retos diarios/,
+        /^Retos diarios de los juegos$/,
+        /^ta-web:juegos$/,
+      ],
+      [/^ta-web:juegos$/],
+    ]
+    for (const [index, id] of ids.entries()) {
+      const old = new Set(rowsOf(before[index]!).map((row) => JSON.stringify(row)))
+      const rows = rowsOf(await read(id))
+      const fresh = rows.filter((row) => !old.has(JSON.stringify(row)))
+      expect(fresh).toHaveLength(added[index]!.length)
+      for (const [at, name] of added[index]!.entries()) expect(fresh[at]![0]).toMatch(name)
+      expect(rows.filter((row) => !fresh.includes(row))).toEqual(rowsOf(before[index]!))
+    }
+    const privacy = JSON.stringify((await read(ids[0]!)).body)
+    const [trades, challenge, panel] = [
+      'Si cambias almas',
+      'Si juegas al reto del día',
+      'Panel de administración',
+    ].map((heading) => privacy.indexOf(heading))
+    expect(challenge).toBeGreaterThan(trades!)
+    expect(panel).toBeGreaterThan(challenge!)
+
+    const first = await everything(...ids)
+    await publishLegalTexts({ db: payload.db.drizzle, logger, texts: GAMES_TEXTS })
+    expect(await everything(...ids)).toBe(first)
+    expect(logger.warn).not.toHaveBeenCalled()
   })
 })

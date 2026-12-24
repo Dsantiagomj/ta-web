@@ -10,10 +10,12 @@
 //   (dofusdude/dofus3-main 3.7.13.17, class_head_images_64): 64px.
 // - jefes/crunchidor.webp: el Crunchidor de DofusDB, reducido a 120px de ancho. Las otras
 //   siete mazmorras aún no tienen el arte de su jefe y llevan el icono de una puerta.
+// - public/img/juegos/ficha.webp: un objeto de DofusDB, el icono de Juegos (pnpm games:images).
 
 import { GAME_ICONS } from '@/components/game/game-icons'
 import { CHECKLISTS_INDEX_PATH } from '@/lib/checklists/path'
 import { DOFUS_INDEX_PATH } from '@/lib/dofus-guides/page'
+import { GAMES_PATH } from '@/lib/games/path'
 import type { PageNavItem } from '@/lib/pages/page'
 import { type SectionNavDoc, sectionNavLinks } from '@/lib/section-pages/nav'
 import { legacyHref } from '@/lib/site/legacy'
@@ -156,6 +158,11 @@ const SECTION_CODE: Record<SectionKey, Pick<Section, 'href' | 'icon' | 'accent'>
     href: CHECKLISTS_INDEX_PATH,
     icon: { src: '/img/game/checklists/silvestre.webp', size: 200 },
     accent: 'var(--color-sec-checklists)',
+  },
+  juegos: {
+    href: GAMES_PATH,
+    icon: { src: '/img/juegos/ficha.webp', size: 96 },
+    accent: 'var(--color-sec-juegos)',
   },
   clases: {
     href: legacyHref('clases-1'),

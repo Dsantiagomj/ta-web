@@ -321,7 +321,7 @@ test.describe('cabecera', () => {
     // La pista sale solo si cabe entera junto a «Ctrl K»; si no, queda «Buscar», nunca cortada.
     const hint = page.locator('.spill__hint')
     const fits = () => page.$eval('.spill > span', (span) => span.scrollWidth <= span.clientWidth)
-    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.setViewportSize({ width: 1728, height: 900 })
     await expect(hint).toBeVisible()
     await expect(pill).toHaveText(/^Buscar misiones, logros, Dofus/)
     expect(await fits()).toBe(true)
@@ -568,18 +568,18 @@ test.describe('cabecera a 1200px, donde aparece el menú', () => {
   })
 })
 
-test.describe('cabecera a 1440px, con la búsqueda en el centro', () => {
-  test.use({ viewport: { width: 1440, height: 800 } })
+test.describe('cabecera a 1728px, con la búsqueda en el centro', () => {
+  test.use({ viewport: { width: 1728, height: 800 } })
 
   test('la búsqueda queda centrada (±2px) y no toca al menú ni a los botones', async ({ page }) => {
     await open(page)
     const nav = (await page.getByRole('navigation', { name: 'Principal' }).boundingBox())!
     const pill = (await page.locator('.spill').boundingBox())!
     const gear = (await page.getByRole('button', { name: /^Apariencia: / }).boundingBox())!
-    expect(Math.abs(pill.x + pill.width / 2 - 1440 / 2)).toBeLessThanOrEqual(2)
+    expect(Math.abs(pill.x + pill.width / 2 - 1728 / 2)).toBeLessThanOrEqual(2)
     expect(nav.x + nav.width).toBeLessThan(pill.x)
     expect(pill.x + pill.width).toBeLessThanOrEqual(gear.x)
-    expect(gear.x + gear.width).toBeLessThanOrEqual(1440)
+    expect(gear.x + gear.width).toBeLessThanOrEqual(1728)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
   })
 })
@@ -629,8 +629,9 @@ for (const width of [
     expect(m.pillRight).toBeLessThanOrEqual(m.actLeft - 8)
     expect(m.actRight).toBeLessThanOrEqual(frame(width).right + 0.5)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
-    // Con sitio de sobra (desde 1440px) está en el centro exacto de la barra.
-    if (width >= 1440) expect(Math.abs(m.center - width / 2)).toBeLessThanOrEqual(2)
+    // Con sitio de sobra está en el centro exacto de la barra: desde 1600px en macOS, algo
+    // después con el texto más ancho de Linux.
+    if (width >= 1728) expect(Math.abs(m.center - width / 2)).toBeLessThanOrEqual(2)
   })
 }
 
@@ -877,6 +878,7 @@ test.describe('pie', () => {
       'Misiones y logros',
       'Dofus',
       'Checklists',
+      'Juegos',
       'Novedades',
     ])
     for (const name of ['Clases', 'Mazmorras']) {

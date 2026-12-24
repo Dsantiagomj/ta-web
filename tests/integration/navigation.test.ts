@@ -1,8 +1,10 @@
+import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { DOFUS_FEATURED, SECTIONS } from '@/components/site/nav'
 import { navigationDefaults } from '@/lib/site-copy/defaults'
+import { ADD_GAMES_ROW } from '@/migrations/20261224_180100_navegacion_juegos_fila'
 import { readNavigation } from '@/lib/site-copy/queries'
 import { seedSiteCopy } from '@/lib/site-copy/seed'
 import type { User } from '@/payload-types'
@@ -24,7 +26,7 @@ let guides: { id: number; egg: string }[] = []
 const eggNames = (featured: { src: string }[]) =>
   featured.map(({ src }) => guides.find((g) => src.includes(g.egg.replace(/\.png$/, '')))?.egg)
 
-/** Las cinco secciones de siempre, cambiadas con `changes` por su clave. */
+/** Las secciones de siempre, cambiadas con `changes` por su clave. */
 const rows = (changes: Record<string, Record<string, unknown>> = {}) =>
   navigationDefaults.sections.map((row) => ({ ...row, ...changes[row.key] }))
 
@@ -141,7 +143,13 @@ describe('lo que lee la web', () => {
       overrideAccess: false,
     })
     const nav = await readNavigation(payload)
-    expect(nav.sections.map((s) => s.key)).toEqual(['dofus', 'misiones', 'checklists', 'mazmorras'])
+    expect(nav.sections.map((s) => s.key)).toEqual([
+      'dofus',
+      'misiones',
+      'checklists',
+      'juegos',
+      'mazmorras',
+    ])
     expect(nav.sections[1]!.title).toBe('Las guías')
     expect(nav.sections.at(-1)!.soon).toBeUndefined()
   })
@@ -190,5 +198,45 @@ describe('pnpm seed:site-copy', () => {
 
     const again = await seedSiteCopy(payload, { apply: true })
     expect(again.find((plan) => plan.global === 'navigation')!.fills).toEqual([])
+  })
+})
+
+describe('la fila de Juegos en lo que Torre ya guardó', () => {
+  const keysAfter = async (order: string[], changes: Parameters<typeof rows>[0] = {}) => {
+    const bySection = new Map(rows(changes).map((row) => [row.key as string, row]))
+    await payload.updateGlobal({
+      slug: 'navigation',
+      data: { sections: order.map((key) => bySection.get(key)!) },
+      overrideAccess: true,
+    })
+    await payload.db.drizzle.execute(sql`DELETE FROM "navigation_sections" WHERE "key" = 'juegos'`)
+    await payload.db.drizzle.execute(ADD_GAMES_ROW)
+    await payload.db.drizzle.execute(ADD_GAMES_ROW)
+    const { sections } = await payload.findGlobal({ slug: 'navigation', overrideAccess: true })
+    return sections!
+  }
+  afterAll(reset)
+
+  it('entra una vez, delante de las que aún no tienen página, y el panel deja guardar', async () => {
+    const order = ['dofus', 'misiones', 'checklists', 'juegos', 'clases', 'mazmorras']
+    const sections = await keysAfter(order, { misiones: { label: 'Guías' } })
+    expect(sections.map(({ key }) => key)).toEqual(order)
+    expect(sections[1]!.label).toBe('Guías')
+    const { id: _, ...games } = sections[3]!
+    expect(games).toEqual(navigationDefaults.sections.find(({ key }) => key === 'juegos'))
+    await expect(
+      payload.updateGlobal({
+        slug: 'navigation',
+        data: { sections },
+        user: editor,
+        overrideAccess: false,
+      }),
+    ).resolves.toBeTruthy()
+  })
+
+  it('sin ninguna próxima, va al final', async () => {
+    const order = ['misiones', 'dofus', 'checklists', 'clases', 'mazmorras', 'juegos']
+    const open = { clases: { soon: false }, mazmorras: { soon: false } }
+    expect((await keysAfter(order, open)).map(({ key }) => key)).toEqual(order)
   })
 })

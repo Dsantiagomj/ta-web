@@ -131,14 +131,25 @@ describe('los datos del menú', () => {
     expect(SECTIONS.filter((s) => s.soon).map((s) => s.key)).toEqual(['clases', 'mazmorras'])
   })
 
-  it('las secciones son cinco y Checklists va dentro de Dofus en el menú', () => {
+  it('las secciones son seis y Checklists va dentro de Dofus en el menú', () => {
     expect(SECTIONS.map((s) => s.key)).toEqual([
       'misiones',
       'dofus',
       'checklists',
+      'juegos',
       'clases',
       'mazmorras',
     ])
+  })
+
+  it('Juegos lleva a los juegos desde la cabecera, el menú del móvil y el pie, sin panel', () => {
+    const markup = header()
+    const nav = markup.slice(markup.indexOf('class="site-nav"'), markup.indexOf('</nav>'))
+    expect(nav).toContain('<a class="np" href="/juegos">')
+    const sheet = markup.slice(markup.indexOf('id="site-sheet"'))
+    expect(sheet).toContain('<a class="stile__b" href="/juegos">')
+    expect(sheet).toContain('Adivina el mapa y adivina el monstruo, con un reto nuevo cada día.')
+    expect(footer()).toContain('<a href="/juegos">Juegos</a>')
   })
 
   it('Misiones lleva al índice de metalogros de la app, no a la web de Torre', () => {
@@ -183,7 +194,7 @@ describe('la búsqueda del menú', () => {
   const index = searchIndex(DOFUS, CHECKLISTS)
 
   it('indexa las secciones con página, los Dofus con guía publicada y las checklists con enlace', () => {
-    expect(index).toHaveLength(3 + READY.length + 3)
+    expect(index).toHaveLength(4 + READY.length + 3)
     const checklists = index.filter((e) => e.type === 'checklist')
     expect(checklists.map((e) => e.href)).toEqual(CHECKLISTS.slice(0, 3).map((c) => c.href))
     expect(index.map((e) => e.type)).not.toContain('clase')
@@ -244,7 +255,7 @@ describe('SiteHeader', () => {
   it('cada elemento del menú dice su sección, para pintar la de la página en su color', () => {
     const nav = header().slice(0, header().indexOf('</nav>'))
     const items = [...nav.matchAll(/<li class="site-nav__item" data-section="([a-z]+)"/g)]
-    expect(items.map((m) => m[1])).toEqual(['misiones', 'dofus'])
+    expect(items.map((m) => m[1])).toEqual(['misiones', 'dofus', 'juegos'])
   })
 
   it('una página marca su sección en su <main> con pageSection', () => {
@@ -740,6 +751,7 @@ describe('la navegación de Torre (global Navegación)', () => {
       'Todas las guías',
       'Checklists',
       'Mazmorras',
+      'Juegos',
     ])
   })
 })
