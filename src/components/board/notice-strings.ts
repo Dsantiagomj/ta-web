@@ -7,5 +7,4 @@ export const replyNoticeStrings = {
   addedHow: 'Ya vas en el grupo. Acuerden la hora en la conversación.',
   open: 'Abrir',
   later: 'Luego',
-  below: 'Hay un mensaje nuevo más abajo.',
 } as const

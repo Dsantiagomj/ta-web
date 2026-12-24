@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Ya bajados: su primera carga tarda más que la espera de una prueba.
 import '@/components/board/BoardPanel'
@@ -101,6 +101,8 @@ async function openThread() {
   await says('Yo puedo hoy')
 }
 
+// En el navegador baja al llegar el primer cambio; aquí, antes, para no medir lo que tarda en cargar.
+beforeAll(() => import('@/components/live/follow'))
 beforeEach(async () => {
   dots = []
   serve()
