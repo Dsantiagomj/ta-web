@@ -16,16 +16,18 @@ sources:
     resource: repo://scripts/import/load-achievement-fixes.ts
   - id: openwiki-source-f9bfb0f4d55b9c62a343bed3
     resource: repo://scripts/import/load-achievements.ts
+  - id: openwiki-source-8092c7bdb3b37e9aac9fb6ad
+    resource: repo://scripts/stale-pages-notice.ts
   - id: openwiki-source-7c66f643dce69fb67291a883
     resource: repo://src/lib/db/script-guard.ts
   - id: openwiki-source-ed8ed36330376a51e8f54b82
     resource: repo://tests/integration/achievement-fixes.test.ts
   - id: openwiki-source-7e668dd6d8b8602072708ef4
     resource: repo://tests/integration/import-achievements.test.ts
-generated: { by: "claude-code", at: "2026-11-12T11:00:44.802Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-12T11:00:44.802Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Importing Torre's achievement pages
@@ -86,7 +88,7 @@ This is a one-time migration of his site: running it again overwrites what was c
 
 ## Output
 
-The script prints one summary line, "Hecho" or "En seco (sin --apply)", with metalogros updated and created, achievement pages updated and created, and loose guides, then the unmatched list. On failure it logs the error, closes Payload and exits with 1, because `payload run` would otherwise exit with 0.
+The script prints one summary line, "Hecho" or "En seco (sin --apply)", with metalogros updated and created, achievement pages updated and created, and loose guides, then the unmatched list. On failure it logs the error, closes Payload and exits with 1, because `payload run` would otherwise exit with 0. When the run published something a visitor sees, it ends with a notice that the pages the server already cached keep the old content until the web service restarts or the one-day cache runs out (`noticeStalePagesOnExit`, see [Cache and revalidation](../architecture/cache-revalidation.md)); `pnpm fix:achievements` does the same.
 
 ## Targeted fixes
 

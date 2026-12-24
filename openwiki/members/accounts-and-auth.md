@@ -16,14 +16,20 @@ sources:
     resource: repo://src/app/(frontend)/entrar/page.tsx
   - id: openwiki-source-af1b36147b93bb86b523cca5
     resource: repo://src/collections/BetaTesters.ts
+  - id: openwiki-source-7b84bed9921ce13073986ad4
+    resource: repo://src/components/progress-sync/prepareSignOut.tsx
   - id: openwiki-source-0ebfb54fe4d367f0fc663c82
     resource: repo://src/components/site/AccountButton.tsx
   - id: openwiki-source-07f81967fe216b5934ba29f8
     resource: repo://src/components/site/AccountSlot.tsx
   - id: openwiki-source-1db9e2f2637b00473cde6cf7
     resource: repo://src/components/site/SignUpConsent.tsx
+  - id: openwiki-source-43a7e5a3bc1475d9018ffb02
+    resource: repo://src/components/site/use-account-start.ts
   - id: openwiki-source-66d7fca83a6f05e9ffb3f658
     resource: repo://src/lib/guides/slug.ts
+  - id: openwiki-source-2e6afb8b3de1d384a6108ad7
+    resource: repo://src/lib/http/reply.ts
   - id: openwiki-source-97f564d33e5af3b713724937
     resource: repo://src/lib/members/account-code.ts
   - id: openwiki-source-99fc711bf9f63598f31ac500
@@ -52,6 +58,8 @@ sources:
     resource: repo://src/lib/members/email.ts
   - id: openwiki-source-e6036bd3951b645f5c24a4c3
     resource: repo://src/lib/members/flags.ts
+  - id: openwiki-source-b28aa05db6178a52e6ca44a1
+    resource: repo://src/lib/members/gift.ts
   - id: openwiki-source-f2e464bcebd581e2e8c68943
     resource: repo://src/lib/members/profiles.ts
   - id: openwiki-source-0d30456024aefaadb609beee
@@ -64,6 +72,8 @@ sources:
     resource: repo://src/lib/members/session-limit.ts
   - id: openwiki-source-389871e70977817475721186
     resource: repo://src/lib/members/sign-up-attempt.ts
+  - id: openwiki-source-2cd46389c8f56c4aeb4449db
+    resource: repo://src/lib/members/sign-up-gift.ts
   - id: openwiki-source-eb5616af87a3f76ccfc3760e
     resource: repo://src/lib/members/social.ts
   - id: openwiki-source-b79f869191b3d0278e65cae1
@@ -82,10 +92,10 @@ sources:
     resource: repo://tests/unit/member-api-reserved.test.ts
   - id: openwiki-source-48d812c498c4fd635b24b4dd
     resource: repo://tests/unit/member-email-resend.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Member accounts and sign-in
@@ -136,11 +146,11 @@ The beta is enforced in several places so that nothing reveals whether an accoun
 
 ## Routes
 
-`src/app/(frontend)/api/auth/[...all]/route.ts` mounts Better Auth at `/api/auth/*` for GET and POST. The static `auth` folder wins over Payload's `/api/[...slug]` catch-all; a unit test checks that no Payload collection, global or endpoint is named `auth`. Every response, including the 404 when off and the 500 on an unexpected error, carries `Cache-Control: private, no-store`, because responses carry session cookies. Errors go to Sentry.
+`src/app/(frontend)/api/auth/[...all]/route.ts` mounts Better Auth at `/api/auth/*` for GET and POST. The static `auth` folder wins over Payload's `/api/[...slug]` catch-all; a unit test checks that no Payload collection, global or endpoint is named `auth`. Every response, including the 404 when off and the 500 on an unexpected error, carries `Cache-Control: private, no-store` (`reply` from `src/lib/http/reply.ts`, which `/api/me` and the member routes share), because responses carry session cookies. Errors go to Sentry.
 
 Before anything else the route reads the body through `withBoundedBody` (`auth-body.ts`): a POST larger than 8 KB (`AUTH_BODY_MAX_BYTES`; the largest form the site sends is under 1 KB) gets a 413 without the rest being read, and a smaller one is handed on as a fresh `Request` with the body already read, so the per-email limits and Better Auth's hooks can read it again. GET, HEAD and bodiless requests pass unchanged. After Better Auth answers, the route appends the session hint cookie (see below) that `hintFromAuth` derives from the response's own `Set-Cookie` lines.
 
-`/api/me` returns the viewer's account for the header and the account pages: `{ signedIn: false }`, or the member's name, email, avatar, whether that avatar is an uploaded picture, the account's creation date (`memberSince`), the Premium flag, the plan (`free`, `premium` or `lapsed`), the characters (profiles with class, sex, server, their class head and whether they are read-only, default first) and `importOffered`, true once the member answered the first-sign-in import dialog on any device (a `member_import_offer` row; see [Progress sync](progress-sync.md)). Without Premium only the oldest character takes progress, so the others come back with `readOnly: true` (`writableProfileId`, see [Characters](characters.md)). The avatar is the uploaded picture, else the main character's class head, else the provider's image. It reads the session through `getViewer`, which also reads entitlements on every call, so a revoked right cuts access at once; a session whose member row was deleted reads as signed out. It is `force-dynamic`, 404 when off and `private, no-store`. The same response sets or renews the session hint with a session and removes it without one (`hintFromMe`), and adds `ended: true` to a signed-out answer when the browser only had the `ta-last-method` cookie and no hint (`sessionEnded`), so the browser can write the hint's `0` itself. In beta, a signed-out answer while the session cookie is still present touches nothing, since it may come from a failed read of the beta list.
+`/api/me` returns the viewer's account for the header and the account pages: `{ signedIn: false }`, or the member's name, email, avatar, whether that avatar is an uploaded picture, the account's creation date (`memberSince`), the Premium flag, the plan (`free`, `premium` or `lapsed`), the characters (profiles with class, sex, server, their class head and whether they are read-only, default first) and `importOffered`, true once the member answered the first-sign-in import dialog on any device (a `member_import_offer` row; see [Progress sync](progress-sync.md)). Without Premium only the oldest character takes progress, so the others come back with `readOnly: true` (`writableProfileId`, see [Characters](characters.md)). The avatar is the uploaded picture, else the main character's class head, else the provider's image. When the notice board or the soul trades are on, the answer also carries `board` (unread conversations, the latest unread reply, the last group the member was added to without seeing it, and the level each character already gave) and `trades` (trades with something new, offers waiting for an answer and the latest unseen event), each with `live: true` when the live channel is on and the panel has not barred the member, so the header can show what is new without another request (see [Notice board](notice-board.md) and [Soul trades](soul-trades.md)). It reads the session through `getViewer`, which also reads entitlements on every call, so a revoked right cuts access at once; a session whose member row was deleted reads as signed out. It is `force-dynamic`, 404 when off and `private, no-store`. The same response sets or renews the session hint with a session and removes it without one (`hintFromMe`), and adds `ended: true` to a signed-out answer when the browser only had the `ta-last-method` cookie and no hint (`sessionEnded`), so the browser can write the hint's `0` itself. In beta, a signed-out answer while the session cookie is still present touches nothing, since it may come from a failed read of the beta list.
 
 ISR pages never read the session: the same HTML is cached for everyone. Only dynamic route handlers and pages import `getViewer` or `getAccount`, and the `member-viewer-isr` unit test walks the import graph of each route to enforce it.
 
@@ -158,6 +168,7 @@ Signing up creates no profile: the member creates a character at `/cuenta/bienve
 - A session lasts 30 days and each day of use extends it another 30.
 - The cookie cache trusts the cookie for 5 minutes without reading the database, so a closed session lasts at most that long.
 - A free account keeps a limited number of open sessions (devices). The `session.create.after` hook calls `trimFreeSessions` (`src/lib/members/session-limit.ts`, SESS-1) after recording the device: without Premium it keeps the member's `freeSessionLimit` newest live sessions (`MEMBERS_FREE_SESSIONS`, an integer from 1, default 2), the one just opened winning a tie, and deletes the rest, expired ones included, so the newest sign-in always wins and is never refused. Trims of one member take turns under a per-member advisory lock inside the transaction, so two sign-ins at once never delete each other's session. Sessions that were still live are recorded in `member_closed_session` so `/entrar` can tell that browser why it was signed out (see [Premium and billing](premium-and-billing.md)); that record runs in a savepoint and a failure there loses only the notice. If the trim fails the sign-in still succeeds and Sentry gets the error tagged `session-limit-trim`.
+- Deleting a session, whether by signing out, closing other devices, changing the password or the free-account trim, calls `endSession` on the live hub, so that session's live notices stop at once (see [Live channel and shared conversations](../architecture/live-channel.md)). `getViewer` takes `fresh` to skip the cookie cache and read the session from the database, which `memberRoute` asks for with `freshSession`.
 - Origin and CSRF checks stay on in every environment, including tests, where Better Auth would switch them off.
 - `BETTER_AUTH_SECRET` must be at least 32 characters in production or the instance throws. `BETTER_AUTH_URL` (or `NEXT_PUBLIC_SITE_URL`) is the base URL.
 - The session hint `ta-member` (SA-12, `src/lib/members/session-hint.ts`) tells the browser whether to ask `/api/me` at all. Only server responses write it, because Safari caps cookies a script writes at 7 days: `/api/auth/*` sets it to `1` for one year whenever a response opens a session (any route) and clears it when one closes; `/api/me` sets or clears it as above. The server never writes `0`: a slow response could overwrite the hint of a session opened meanwhile, so `getMe` writes it in the browser when `/api/me` says `ended`. The hint decides nothing; `getViewer` still checks the session on every request.
@@ -174,7 +185,11 @@ Two plugins run first, before the sign-up limits and the beta, so a listed and a
 
 Then come the sign-up guards that read the database, which `createMemberAuth` builds and passes to `memberAuthPlugins` as `guards`, still before the beta so every email gets the same 403: the daily email sign-up cap (`memberSignUpCap`, `SIGN_UP_CLOSED`, which takes a slot in a transaction when the sign-up starts), the accounts-per-browser limit (`memberDevices`) and `memberSignUpAtomic`. Each request runs inside a `SignUpAttempt` (`sign-up-attempt.ts`, an `AsyncLocalStorage`): `createMemberAuth` wraps `auth.handler` with `attempts.handler`, and when the response is done (or throws) each piece's `settle` closes what it opened, for example handing back an unspent cap slot. The `user.create.after` and `account.create.after` hooks record in the attempt which member was created and whether its `member_account` row was saved, and the device hooks record the browser's `ta-device` cookie; the same `user.create` hook stops a Google or Discord sign-up from a browser that already registered too many accounts. See [Sign-up limits and blocks](sign-up-limits-and-blocks.md).
 
-`memberSignUpAtomic` makes an email sign-up all or nothing: Better Auth saves the member and its account in two steps, so when the account was not saved, `settle` deletes the new member (only if it still has no account) so that email can sign up again; a failed rollback goes to Sentry tagged `sign-up-rollback`. Its after-hook also answers a sign-up that lost a race with another sign-up of the same email (`FAILED_TO_CREATE_USER` with the member now present) with the same synthetic 200 as an existing email.
+`memberSignUpAtomic` makes a sign-up all or nothing, by email or through Google or Discord: Better Auth saves the member and its account in two steps, so when the account was not saved, `settle` deletes the new member (only if it still has no account) so that email can sign up again; a failed rollback goes to Sentry tagged `sign-up-rollback`. Its after-hook also answers a sign-up that lost a race with another sign-up of the same email (`FAILED_TO_CREATE_USER` with the member now present) with the same synthetic 200 as an existing email.
+
+### Christmas gift
+
+Until the end of 31 December 2026 in Spain (`GIFT_ENDS` in `src/lib/members/gift.ts`), every account created through a request is born with Premium: the `user.create.after` hook calls `giveSignUpGift` (`sign-up-gift.ts`) before the session exists, so the first visit is already Premium. It inserts a `manual` entitlement with plan `navidad-2026`, the same plan the existing accounts received by hand, ending at `GIFT_ENDS`, only when the account never had that plan, so a revoked gift does not come back. It locks the member row with a two-second `lock_timeout` and never throws: a failure goes to Sentry tagged `sign-up-gift` with only the Postgres code and the sign-up goes on. `MEMBERS_GIFT_DISABLED=1` closes it early, and past `GIFT_ENDS` everything switches off by itself. `hasSignUpGift` tells the welcome screen whether to mention it.
 
 After the beta, `memberBlocks` handles accounts blocked from the panel's «Cuentas por dispositivo» view: the `session.create` hook throws `FORBIDDEN` with `MEMBER_BLOCKED` for a member with a `member_block` row, so a blocked account opens no session by any route, and the plugin turns that error on `/verify-email` (where auto sign-in asks for a session) into a 302 to `/entrar?error=MEMBER_BLOCKED`.
 
@@ -188,7 +203,7 @@ After the beta, `memberBlocks` handles accounts blocked from the panel's «Cuent
 
 ## Google and Discord
 
-Each provider turns on only when both its client id and secret are set; without them only email and password remain. Callbacks are `<origin>/api/auth/callback/google` and `/callback/discord`. Discord's scope is pinned to `identify email` so an upgrade cannot widen it. Both providers require a verified email before opening a session.
+Each provider turns on only when both its client id and secret are set; without them only email and password remain. Callbacks are `<origin>/api/auth/callback/google` and `/callback/discord`. Discord's scope is pinned to `identify email` so an upgrade cannot widen it. Both providers require a verified email before opening a session, and both set `disableIdTokenSignIn`, so a provider ID token posted straight to Better Auth gets a 404: sign-in happens only through the provider's page and its callback, where the verified-email and per-browser rules apply.
 
 Account linking is on with an empty `trustedProviders` list, so no provider links an unverified email. Two database hooks add rules Better Auth cannot express (`social.ts`):
 
@@ -229,7 +244,7 @@ Better Auth reads the client IP from `cf-connecting-ip`. The Railway origin is p
 
 When the mode is not `off`, the header renders `AccountSlot` (see [Site header, footer and search](../frontend/site-shell-and-search.md#account-slot)). It asks who is looking through `getMe` (`src/lib/site/me.ts`: one `/api/me` request per page, shared with the ads script, and none when the session hint says nobody signed in here) and loads `AccountButton` in its own chunk only when a session exists, so visitors who never signed in never download it. It asks again when `/cuenta` announces a change (a new picture or character, for instance) through `subscribe` and the `ta:cuenta` event. In `on` mode the server renders a plain «Entrar» link to `/entrar`; in `beta` it renders nothing. The slot avoids `next/link`, `next/dynamic` and the Better Auth client to keep the shared chunk inside the script budget (155 KB).
 
-`AccountButton` shows the avatar and a menu with the member's picture, name and active character, the Premium «Seguir donde ibas» card, the «Personaje activo» picker with two or more characters, the plan row, the «Modo» switch, «Guías guardadas», «Mi cuenta» and «Cerrar sesión» (details in [Site header, footer and search](../frontend/site-shell-and-search.md#account-slot)). On mount it starts progress sync and, for Premium, the offline guides. Signing out first hands over to progress sync, which sends this browser's progress and clears it (the member may cancel from its dialog); if sending fails, the button stays signed in and says so. Then it removes the resume record and this device's offline copies, POSTs `/api/auth/sign-out` and reloads the page.
+`AccountButton` shows the avatar and a menu with the member's picture, name and active character, the Premium «Seguir donde ibas» card, the «Personaje activo» picker with two or more characters, the plan row, the «Modo» switch, «Guías guardadas», «Mi cuenta» and «Cerrar sesión» (details in [Site header, footer and search](../frontend/site-shell-and-search.md#account-slot)). On mount `useAccountStart` starts progress sync and, for Premium or when this device still has offline state, the offline guides. Signing out runs `prepareSignOut` (`src/components/progress-sync/prepareSignOut.tsx`), which hands over to progress sync: it sends this browser's progress and then `forgetAccountTraces` clears what the account left here, including the resume record and the offline copies (the member may cancel from its dialog); if sending fails, the button stays signed in and says so. Then it POSTs `/api/auth/sign-out` and reloads the page.
 
 `SignUpConsent` is the terms and privacy checkbox of the sign-up form: it submits `acceptTerms`, is `required`, and opens its links in a new tab so typed data is not lost. Without a terms page, «los términos» is plain text.
 

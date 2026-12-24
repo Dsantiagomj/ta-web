@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:b16f3427a7501f6d66d47d91cec7399921d2d3daa042c510475ce6cfa6640e1c",
+  "claims": [
+    {
+      "id": "claim_9e98356e44ae477fb68a857ff8cd7f97",
+      "statement": "Live notices carry only a topic and an id, never content; the page fetches the content through its normal route with its permissions.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/live/live.ts#L1-L4",
+          "version": "repo-lines-v1:sha256:8a812e87b2c46099fac89a8512e4e7b0cd071cda9e9954d91403f62424dc83f0:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzkyNzM4MDZjY2UxNjg1MDM3OWY1MjA4OWNiMDgxMDcyOTBlZTBkOWQzMWI0NTU2MjBjNjE4YWRmZjZlYjQ1NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTljNjkxZDMyYTk2YTUwYjMxZDI3MTM0MWFmY2I3ZmM4MWZhZTU0ZjlhYTVjZDQ5MTIxYjQ0YjljYWVlM2I3NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjk0NDRlMjQ1YTUxZmQ4OWUyOGRmY2ZlYmY3ZmVkN2NlOWIxNWUyMzUzOGIwOWExYzI0NDY1MGMxNWE5MzQ2OCJ9"
+        },
+        {
+          "resource": "repo://src/lib/live/hub.ts#L9-L13",
+          "version": "repo-lines-v1:sha256:8234e6d69fcf821c808798b00f2270003784ff8ba733d906f9ee8df7b2de5fa8:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWJhZjRhNTgyYTFmZGI5YWNiMGNjODdmOTJiZTkzZjY4MDBlYWFkNTJjNmJlMTFiZmRiOWFlZTA2NWZhYmU4MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDNjYWI0Mjk5NGVjOTI1ZmRlYzM2MDkzMzM2MDE2OTA3MmU5ZTdjMDQwZTkyMzZlZWRjZGZmMTc1MmFlNmQxMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2M5YTQ0YjY0ZjA1NjViMGRkYTg2Y2YxMDE1N2U2MDg0MmY4ZGU2MDNmMzNmNjc3OWQxNzNjZjhkYTBlYzU4MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTZlYTE1M2E2MTMwM2NjMDI5NmQwNmIyN2UzYmIyZjNmMWZmZjA0MjBjNDEwNDBmYTkwZmY5NTdjNThhYzgwOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_fd862e80a7c4451aa60060a5e4a118f5",
+      "statement": "The stream emits listo on connect, latido every 25 seconds because Cloudflare cuts idle connections at 100 s, cambio with each change, and fin with the reason sesion or pestanas.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/live/hub.ts#L141-L147",
+          "version": "repo-lines-v1:sha256:627358b4406d88ceed12a399b77a469103b82bd8a24ed7fb6887d1bb2ad3399a:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjY3ZmRlYzU4MmQxOTIxY2U5NzczMzkyM2RkMzM5ZDA0MWZhNDYyNzMyZDNhNDRlNTQwMjU2N2FhM2ViNTkwZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODQ5NjI5NzZjZGM2ZTA2NjhjNmUyZDQ2N2I5YzAyOWRiODFiNzRmNWI5MDM3MTY2MTMyNGUzZTdlMjBhNTcxMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDhkZDdhOTk0MzQyMjFlZDNmNWNjNDNiNDg5MTAyZGMyNjZlOWYzNWI2MmM5Nzk2NTYxYjBlYTRiZTU5NzM3ZCJ9"
+        },
+        {
+          "resource": "repo://src/lib/live/hub.ts#L15-L39",
+          "version": "repo-lines-v1:sha256:3e6b95c60efd73affafa308ea8cf8dda492c42197bdad0bff7cf0cca0b90aa7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2MDI1MDM3ZGIwZDVlYWVlMGQ0NmFkZTlhYTQ2ZTU2MmQxODlmYjhjMjBhOWM3ZWU5NjhiNmY3NWMxMjg2OWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmMTMxYzc4YTZmZDk3NWYxZDMwMTdmYjFiM2ZmMGEyNWI1OWE4MzNiYjM4OWFjOTRhZTliMTJlNTY3OTczNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3MjcwNDZkNTY3OWRmNzA2NDQxNDMwN2M2ZTMwMDkwNzIxMmFiODBmZDU4YmNkODA4MDdhNGM1Y2FiNzQ5ZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzMDQ1YTQ2MTU2ZjQzOTY4OTE4MjUwOTQ4YWNhYTc2NDliMWQ1ZDZlNTg2YjM4MGQwYTUxMTdlZDI0Nzk1MjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c11ac0076cc849a9a0a56f67aae44fb9",
+      "statement": "The channel exists while the board or the trades are enabled; LIVE_DISABLED=1 makes /api/en-vivo answer 204 so an EventSource does not retry, and without either feature the route answers 404.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/live/flag.ts#L6-L13",
+          "version": "repo-lines-v1:sha256:83d9781079e1f8531f6d104a7f7df908ae89496f066a6a600a530d998d75bffe:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTIxZTNjMzAyNDc5MGIxYjJjNGViM2QxMjk0YzZkNGNhMjM1MjE0NTQ2YWZhN2JjNDQwYWJkY2FkMDlmZGE3ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjIwYmVkYzE5MDQxM2I3NGQ1NDVhNjQxMDJiMmUxOTE2NzE4NGNhYTE2MDdmMGRlNzg3MmJjNjJjYTNkN2Q2OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGYyZDliNTZjMTVkNTkxYzljYTQ1YmM2MDY2OGI1NjFiYWNkODNiNjFiMzRlOWRhMWQ5YmViM2JkN2ZhMGRiYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/lib/live/http.ts#L71-L75",
+          "version": "repo-lines-v1:sha256:289a687490e32c503879d85c1672e25f7ede047dc808694804fd4794843f0bbe:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzA4MTRhYTRiMTIxZWNhN2NhZTRkZDM2MjI5MWQ2NDFkNjg2ZjQ3ODNiZTE5OWM0MWQwMDM0OTVhNWEwZWE2MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTIwODc3MTc2ODE2MTBmNWZjNDI1YzM2YTcxOTkxNDMzYzU3NzUwMzhiZWFiM2YzMjg1OTliYjUyZTVhMDlmOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGNmOTVmMmEyZmY0NTQ0MmUxMzVkMDRmNjZmYjI1NGJhNzAxMGVlMzJiZThiM2FjYTAwMjczZTE3N2QwOWYyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDA5YjUwNWY0MGU5M2MyMTAzMjgwOTllZjQxNTQxNWE2MTUyMzA4NjIyOTg2MDRhZTc4M2I0OTMzOTk5Mjg0NiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_252b4c28d1bf4a67970fd1e7b2f2e748",
+      "statement": "The hub keeps connections in process memory with one shared instance on globalThis and never queries the database, so the web service must run with one replica until notices are distributed between processes.",
+      "evidence": [
+        {
+          "resource": "repo://.railway/railway.ts#L74-L76",
+          "version": "repo-lines-v1:sha256:c499b768259ad77da9f6100dc0e699c975a7c46f8b44f2289bd18ddef729456a:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2FiYmY5NDE3MGVhNjA4YzljODAzYjk0N2QyNTc1MjJlY2JiNDVmZmViYWRlMzAxNWQxYTBkNjBmNzcxMjUwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Y4YzkyMGNjNDhlNDhkYmFhMTk5YjRkNWUxZDdkZTQ2NjgwYWU4N2RkNGFmODAwNzE3ZDg3MjE3MDA4MGM1NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDVmZTg0ZGRhYjZkYWFhNWQyY2UzNTg2ZjEwYzFkYzJmYWVkNGVjMWZiMDQyZjJhOGVlZGZiMDlmN2EzMzljMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjUyNWNlZDkzODhjMzM0NmJlODExZTYzMWE2MWQ2ZDMzNzViMTNlZjliZDRmYWE2NDI0MTFlMzNhY2Y3NjI4NSJ9"
+        },
+        {
+          "resource": "repo://src/lib/live/hub.ts#L1-L7",
+          "version": "repo-lines-v1:sha256:93945e1b3e302a56c001d6f4665dbee353aebed654a0f63a7c4faf4ccc84c88b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTQ4OTUyNGNkN2VhOGFkMGQ4ZTg2NDc3YTJiOWQ5YzhmZDVlOWI0NWE2ZWNiZjhhMGI2MGU5NGQ4MGZlZGNkZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM0MzkxOWE1NDE3MzM2Nzg2Y2M2ZWZiMDY1NmMxN2QwZDdmZjk4NmI0YTkzOTY5OTQ5YThkNjM5OGVlMTZkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjhiNTUxZDRmZWY5YTkwMjBkN2E3NjljOGEwMDRiMmUzMzdkOGFjMWZlOTYyYTcxODgzOTdmMGY4ZTQ0ZjU5NSJ9"
+        },
+        {
+          "resource": "repo://src/lib/live/hub.ts#L54-L61",
+          "version": "repo-lines-v1:sha256:a4a48e88fd6db69ab9abc148fc474811a42c0e96ccc8ec51dd9b2a49495ac66b:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzA1ZWNiOTc5N2I5NDU5ZTIzZThlZWU2ODdhM2VlZThmMzgyMTFhOTBlNmRhNzEwNzFhOTMxNDI0NDMxOTczOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODU4MGI3NjUxOGRhZTk3OWZhZWJkMDIzNjdhMjkyOTJhNTBkOTc2MDkyMjUxYTM4YTZjZTMwODgwYmE0MjgyNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTM2MzgxZDZjMTdjMDUzZDI0M2Y4MGJiZDc5MTk2YTVhOTI3ZmZlZTFhNTJiYTU2MDc3YjZmNmY5Yzc3ZTY0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2Q5NTQ3ZmNhN2QyNWIyNjJkMjcyZTI5YTQ1ODQxMjRjNzE0MTA5N2IyOTVjODgyZjBmYTcxZWM0MWIwNzcxNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e84eb5e75b9f44ab979693d01dffd619",
+      "statement": "Each connection lives a random 10 to 14 minutes, a member keeps at most 8 with the oldest closed by fin pestanas when admitting another, the server accepts at most 3000, and a reader with 32 queued chunks is cut.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/live/hub.ts#L103-L135",
+          "version": "repo-lines-v1:sha256:32c0e67350a85a133eb5a40c1a6331bc77b69a58c831ad975b074a36b7a805a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjZGYwMjUzNDg2Y2ZiNTc5NGUwNWRhMzNkOWI5YTNmNGU0MDc1YmIxYTUzOTY2MWNlYTdkYzY5MDM4YmNjNjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1NGZlY2JmNTkwZmI2Y2Y2YzRkOWE3N2RlNGMwYWEzZGU5MmYxZGI1ZWE4MTc2MjY4MTNjNzlhMDg0YjBhMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhOGNhMWIyNGY5NGZlNTg0Y2NlZjE1ZDBjYzZlOThhNTFjOTY0ZGExMjY0NGU4MTZhZTdmNWQwZTQxYzc4ODkifQ"
+        },
+        {
+          "resource": "repo://src/lib/live/hub.ts#L17-L27",
+          "version": "repo-lines-v1:sha256:0cea8349ab2ce7d1b761b4bc0defe0aaba92c993dcbbb3ccb5f0593730af338d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmYjZjMzFjMmMyMzA4OTU4NDRhZWFiMGRhODAwOTQ1YmIwYjE1MTc2M2QyMTNkNTEyYTY3ODQ1ZGMxYzllNDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2ZWExNTNhNjEzMDNjYzAyOTZkMDZiMjdlM2JiMmYzZjFmZmYwNDIwYzQxMDQwZmE5MGZmOTU3YzU4YWM4MDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiY2VkMDgzZDBkOTJmZTAyMzhiYzIyZDJjZjYwOWM4NjRmOWQ0YjUxNWNjMWQ1OTVmMzMwMjAyZDNmNmEwZjMifQ"
+        },
+        {
+          "resource": "repo://src/lib/live/hub.ts#L78-L84",
+          "version": "repo-lines-v1:sha256:8e8fea995618ba7d8a0861a709b5c90aa4b6b4340402255a5f7deb2f0829c7ae:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWJkNWRkNGZjM2I1YTQ3NmRiYTM0ZjhjYzA5ZWQwODgxYTY2MGQ0MDAwNzM1Y2JiOTRjNTQ1NzViMjBiMDFiNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmZiN2Q3OGRkYzQzZTlhMDBiYzM3NTBlMjFiMDM5NWZhMDg3NGJkNTBjNWNlMmMzYzc3Nzg2MjNkNGNmZjc4OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMThmZjlkMzgyNTgxNTc3MGRmYTAwYjU2N2Q0N2E4OTFjOGE5MGI2NzAxNDc0N2E4NzhlYTQ4MWRkMzAwNmRhYSJ9"
+        },
+        {
+          "resource": "repo://tests/unit/live-hub.test.ts#L157-L181",
+          "version": "repo-lines-v1:sha256:5c70abaed850bc46837689ddfbb6fded17a5e11632676c6d7512d8af8d28a77a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwYTZkMjdiODE5MzllNWY5ZGI1NWNkOWExZjEwNzcwOTlkMTViMGVjYzA1NDAxN2FmOTc3MDkxODVhNDMxYTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fa66c5ba39e64234a1216b3f8f75fd42",
+      "statement": "When the server is full, /api/en-vivo answers 503 with Retry-After 60 and warns Sentry at most once an hour.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/live/http.ts#L59-L69",
+          "version": "repo-lines-v1:sha256:308ad4c9e8c0ccfcde91d7ee0afd137b69ce10dba31c107e572898404d9ec367:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkYTAzNTgxZjU5ZTc5MzQ2NDg2YmNhMmFmNTI1MWQ1ZjljY2VkMTkyM2Y2NzgzMTVkY2M5MDU2OTE2M2FlOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3MjM4YWRlZDExMzA2Zjg1MzNiYmNlOTM4OTQ5NjlhZTljNTczNTM5ZjhmYmM4ODQzNTFhNTIzNzM5YWEyNzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiYzBjMzg4YjRlZTQzYWJlMjIxZjU3ZTlhMDQzN2IwNmM2YmYxMzA1M2ZmMjBhMjQ2YjZjY2MyMWI2MDg0ODEifQ"
+        },
+        {
+          "resource": "repo://src/lib/live/http.ts#L85-L89",
+          "version": "repo-lines-v1:sha256:74c5b8f98c87f80d26c23adaaba39ac59e979d735ae72e0355ed2f1af10ed170:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg3Nzk0NzZjZjhhNDFlNjlhNmUxMGUwZjcxZjk3Y2E0YjU1NzllOTI1OGMxOGY5MzM1MWZmYmNkNGYyODhiZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDQ1NTQwODI3ZTZlZmQ5ZjRiMzhiNTJlZmNlODhjMDAwMWJiYTc3N2E4NzE5MGUwZTRjOTY5M2JjOTRiZmM4MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGM5NDQ0MTcyNGRiYjMwMTczYjBjZjIwODZmODVhZWVhZjQ0ZmEzMTM4NDI4YmFmNjEwZWRmM2FiZDVjZTUzNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2deba789faa746b9a65753cb4f994177",
+      "statement": "The route registers the stream before checking the session in the database, answering 401 for a closed or expired session and 204 for a member blocked in the panel, and sends the stream with no-transform and X-Accel-Buffering no.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/live/http.ts#L32-L57",
+          "version": "repo-lines-v1:sha256:000014c82e5de639e9af59cf2d4a632cfe8f01ab004fd22b273712705f080434:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5MGM2MWUwMDI2MDIyNTFiMWRhMmFhMjYyYjU2NzNmM2QxZDhmZDNkMTFhN2EzZWE5YTFiNjgyYThkYzM1YTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkYTJjM2I2YzM0NjdjMTkxODEwNDU4ZDA2ZTI1Njc0ZGZiNDAzOTZkNzY1MDdmNzAxNjM0NGYwNzM3NjFjMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5Mzk0M2M2MDVhMjQ2ZDFiMTIzNjdjOWU1NTViNzg5YzZlOTE1OGI0OGJkYzhmNTU4OGVmY2NmN2ZmMzFmOTMifQ"
+        },
+        {
+          "resource": "repo://src/lib/live/http.ts#L90-L102",
+          "version": "repo-lines-v1:sha256:5e94f289f1def050edf92b2dcdd93ede4e8ce49b84d65d34ed187f60b4450102:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NDdlNGQ1YmM2MDRhNWI1ZjU4ZTUzZmYzNGMwM2ViNGI5YjNmNGE1ZGYwMDg1NWRhMTdiMzYxMDgxZmRjOGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiZWE1OTM0Yzg0OWQ5MDRkNDJjMWIzOGRjNTc2YTczZGQ1N2E5NjAxZWExY2E1YzFjY2Q5ZDhhZjBjNTc3ZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3ZTE2YjIxMzEwYWJiYTg2NTNjNzE0NThmYjA2NTNiMWY1NTRkYjVjM2M5ZjIzZDJkY2JiYmU5MDE1M2ZmMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkZDFjNjlmMGU5ZDc5MDJhMTY2MWQ5MTgyNjE0YWFiYmU1Y2Q2NDMyZDhhYWVhOWVkYzFlZjU1ODBkNDc4ZDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_690022c7af24469ea00912e2af36d500",
+      "statement": "Better Auth's session delete hook calls endSession, panel blocks and account deletion call endMember, and instrumentation calls shutDown on SIGTERM and SIGINT so open streams do not hold up Next's shutdown.",
+      "evidence": [
+        {
+          "resource": "repo://src/instrumentation.ts#L50-L54",
+          "version": "repo-lines-v1:sha256:36fc1673c44ca4d5bde79134ab7bd8d7f29539a7a2abbfff5405fc15ebdae380:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWNmZTA5ODdkNzFjMzM3YTZlYWJjZTk0NDYxZWZiN2RjZTlmNTdmN2I3NzQ0Yjk1M2Y5ZjRjMjc1Nzg1MzNkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTdmZGI2NDE3ZGY3YTZiMjYyM2QxZmY1YzEwMDMxM2MzY2JkOTJjMmU3NGYzOWIyNWE1OWMxZmM5MjA2ZjQ0MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDg3NDE3ZjAwM2JkMzhmMzYzYWQyYjQyNmY5ODBjNWM0NjVlNDg0OTE2YTM1ZTlkMjk3ZTQ2NTA2Mjk1ZWI0ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWRhZWFiYjBlNzBiMzQyOGY2ZDRkM2ZlMTg1YjViN2UyNmViMzJjNDBlZWM5MTJkYWE5MzQzOTBjZTE4N2Y2NiJ9"
+        },
+        {
+          "resource": "repo://src/lib/comments/store.ts#L487-L487",
+          "version": "repo-lines-v1:sha256:9e45e2a3fc1595c6213ce0a7224a8f58f3e25864f8b3ab76c541f91e15d7dfd5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWU0NWUyYTNmYzE1OTVjNjIxM2NlMGE3MjI0YThmNThmM2UyNTg2NGY4YjNhYjc2YzU0MWY5MWUxNWQ3ZGZkNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWU0NWUyYTNmYzE1OTVjNjIxM2NlMGE3MjI0YThmNThmM2UyNTg2NGY4YjNhYjc2YzU0MWY5MWUxNWQ3ZGZkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzQxYjVmZDkzNzE5MzVlOGNjYzk0Y2VmOWI3ZGNkNDNjMWI1NTE2OTliM2E2NTMyNTYyMzI2ODJhMWEyYWE1MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzc5MjllOTFlMGY5OWMzZTgyNWRlNjliNDM1ZmI2NDg0ZDFiMGExZGYyZjQ2NTYxYWJmMWEyOWYwNDE4OGI4OCJ9"
+        },
+        {
+          "resource": "repo://src/lib/live/hub.ts#L149-L164",
+          "version": "repo-lines-v1:sha256:6f3de2a4581bb5b39407a0e03d34d104ac12a23c98463b5ea2f2feb41fd3369d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlNmZlMDliM2Q5ZmYzMzM5NmYxODFhYzdiMjE0MWU1MWM4YWYyZjg0MGMwMjc4YjA2NTU2Y2ZhNGJjNzAxYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5MDdjZmRkY2ZiMTcxMDZmMzA3ZTBiN2ZmYjViNDUwNDI3Nzk2NjZmMTNkYmE3NzFlNjU5MjdkZjIxM2QwYmMifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/account-data.ts#L464-L466",
+          "version": "repo-lines-v1:sha256:47e1d5cfdbcf4c914765802edeee13da6b5cf2bdcaade212d7033ad4563a1970:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQ1MGM1MTZjOTM0N2Q3YWZkM2FhM2E3NjZmMDQ0Yzk2ZTMzNDFkZTkyMzc4ODZmNTdiZjVmZTA0OGZjYjlhNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWM1YTAyY2VlMTY2NGI5NzYzMjIwMzdhYmMwOWZiMWJkNGJjNjE4Nzk1ZmE1YzU3ZDZlZmYyNTEyZjBiMjA3NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2UxNzVjYjU5OWM1NzU0YmEwYjUxMDY3NTVhMTBjMjE5ZDMyOTUwY2FkMjIyYWI1NDczMjIwZTM0MjNhOGIzYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGYzM2FhYjAxYTA4NDA0MDIxY2FkYmViN2FhOGE5ODhlZWI5MDRlODM2YmU1ZTQ4YWQwY2FhYTg4ZjhmZTYwYiJ9"
+        },
+        {
+          "resource": "repo://src/lib/members/auth.ts#L561-L564",
+          "version": "repo-lines-v1:sha256:15a2a2ed3ac9079e5a1bc52bbff79ea757dd7aa84ad461ac82be1abc978582f5:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2IwOWNjZWRiMzg1ZDE2ZjEzYmZjYTRhMDhmMjlhYTMyNTU1ZjFlZWE0MmNmZTY2ZThmODAwYzQ0NmNmNDMzYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjk3OGUyNTAzYjhjZjM3YTA2ZjdkNmYwYTNhNmI2ZmUzNTY5MWZiY2FiNTBiODc3NWNhYjZmYWJjNzFjNTkyYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzI4Y2M3YzA4OTI1NmIzMThjZTRhYTdkYjIwNzRkODRmNThmMGEwMDdlZDA3NjM3NDkyODUzMjljMTViZmUyNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODYwNGZmYzRmOTgzZDE5MzYxMjNkZjdlYThjYjk4ZTA0MzBjNjI0NjQ0MGNkNDgzNTk1YTkyZjdjYTJlZGQzYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_aad5eaff274d4e4ea342cf2a27f83aa7",
+      "statement": "announcer skips the audience query when nobody is connected and reports an audience failure to Sentry without breaking the already confirmed write.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/conversations/announce.ts#L7-L25",
+          "version": "repo-lines-v1:sha256:a1a7c9addb5423479f4a04578a560b94395da6a46ce30a6ae574a28d3ca4a1c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmMTM4ZmI2Y2QyOTY2MzkwNWQ0OTEwNmM0NjJkNDU4MmI3NmQ3MzUxODE1YTgxODNmM2Q2ZjZjODc5YTNiN2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2dd7b7cc3fdb4f999cced28964991ac6",
+      "statement": "The board's audience excludes whoever made the change and anyone with a block involved, and blocking or reporting announce nothing so as not to reveal the block.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/announce.ts#L1-L28",
+          "version": "repo-lines-v1:sha256:317572ade2d823aed6570579eaa961c8fdb7fbdb7b0b79a4fcc826f52606de94:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyOTRlNDcwMmZmYWYwNTFiOGY3MGEzYzYxYTA2ODM3NTY4MWEzYWEwYWVhMTQ0OWRiZTc3ZWRmMDQ4MjgzZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4ZjZhMGVkNDk4ODMxMTg5OTcwZmNiMDJhYWY4OGMyYzQzMjJlNzg4NDNjYjYyNjg2MDIyZGU4YTRkY2U2ZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmNTFmYzIwZDM5NWFlYjQ5MTdlYzg5OWZhYjZmN2RlNjA4OGMxZmI5YzlmZGE0OGVlZmQ4MWYwNmJlZWZjM2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e60cf8a456934ad583fea562925c65ec",
+      "statement": "/api/me reports live for the board and trades parts only when the channel is on and the member is not blocked, and the browser then imports one shared live chunk after page load.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/live/parts.ts#L1-L13",
+          "version": "repo-lines-v1:sha256:eece505f7fd528f28f91a46750d59a4a69fcc0806f94c2d19294cafaef755406:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1M2Y2ZmIzNjhhMTk1OWFlMGY0YTY2N2MwNzNiYjIxZDllODFhYmQ2YmIyNmQwZTFkZmM4NTA4M2ZlYjY4NDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/site/use-account-start.ts#L68-L78",
+          "version": "repo-lines-v1:sha256:2865272f6807341a3e684e4948c8cec587e3f943690a64e09c754b533e792080:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExZDYwOGNmM2Q3ZWQzY2ZiMjhkNDNiNTI5MDc2YzlhMWM5MjZmYzQ2ZGJlN2QzMDQ4MWJlNDQ1M2E5NmNjZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1Yjg0NGViYWIzYjQ0MjYwOWI3MWRjYjQ5YmViYjY1YzgzNGJhZGM3YzUxY2EzNDI1NTc3NGI3NWJhZTgxNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyZWM4NzYwMDczNGZiNjkyN2U3YjRhZjhkOGZkMjkzNmY1ZTc2NjI4MzVlYWY3NWU4NGM4NGMwODBlOWQxYTcifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/account.ts#L67-L67",
+          "version": "repo-lines-v1:sha256:65092973e36793d1dccba64415328455a06f629bd0e143dda01c6e4aae56cb13:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjUwOTI5NzNlMzY3OTNkMWRjY2JhNjQ0MTUzMjg0NTVhMDZmNjI5YmQwZTE0M2RkYTAxYzZlNGFhZTU2Y2IxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjUwOTI5NzNlMzY3OTNkMWRjY2JhNjQ0MTUzMjg0NTVhMDZmNjI5YmQwZTE0M2RkYTAxYzZlNGFhZTU2Y2IxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODNlYmM5MzRkNjA0YjZkMjI1OWI3YWY1NDY4MGQ2OWU2OGZkMjAxNWIyZTI2YTIxYzBmNTdmZGVjOGNkMzc3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2MwMGRlMzM0ZjI0NzI1YmVjZWVhN2JkM2I2MmY3Zjg5NWE0OTVlN2RmNDc2N2MwNmU5YjA2OTgxNTdhMmYwMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c0f45765d63447aabcd406cd6eff092a",
+      "statement": "connectLive gives up on a connection with no first event in 8 s or 60 s of silence, retries with a random doubling wait capped at 5 minutes, stops after 5 consecutive failures, drops the connection of a tab hidden for 30 s, and after fin pestanas waits until the tab is viewed again while after fin sesion it tries once.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/live/client.ts#L56-L69",
+          "version": "repo-lines-v1:sha256:07b9683786807e845259b4730ea6058bade955a591fa9026f701c6b32e425cc4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyMTNhNGQ2NzExYjg3NDE5ODNlMDRjZjNkYjA4YmU5OTFiMGRkMGE2NDBiNDhkNDY2YTFhZTUyNmJkZGUwN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYWIzYzVjYTMyNDEzMzU2Zjk3M2QzNDY2YjJlZmZjMWZmZTNlOGMwYTVkOTZlZGRkMDM1Y2EyY2IyMmRiODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMTYxYTA1NzM1YzQ0NzBiNGNiOTEzY2JmNjkzZGVmNDEyMWY2NzA5MmRlYTM2MDY1ZmI4NmQ0ZTM0NTBjZTcifQ"
+        },
+        {
+          "resource": "repo://src/lib/live/client.ts#L8-L24",
+          "version": "repo-lines-v1:sha256:423df4764daae917d432cd152f3c10665035ef0ec7767e6588c23fefd1ca24f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwNGM4MmNjNGZjYmYxMmJhNzU1NzQ5NTY2N2E2ZjAxOTY3NzczMTgwOGNmOTllNTZkNWE2MzQxMjhlODY3ZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0ODFlOTdhNTljNWQzODRmMjYxNDRhMTQ3ODYwOTJkYzdiM2RkM2NiOWJkZmQ1MjczNmU3MjE2MjIxZWRkM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjMjQ4YjViYjAxNTg3MDIwNGZiZjlhZjkzOGE2YzhkNGRjZGJiYjdiMTdmZDM4MzFhMDFjZTc4MmM4YTEwYjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmM2IxZTdmZTkwMThlZjBmNThhZjBiZDFkY2IzN2UxODQyNmQ3N2JiNDQ5NDE3NTU5ZTk5OThjMmI0MDVlYTcifQ"
+        },
+        {
+          "resource": "repo://src/lib/live/client.ts#L93-L121",
+          "version": "repo-lines-v1:sha256:df070871e7230c79c850b5995020a8b8f60898361bb70b9b2bae62347fff3c0a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3ZTJhZTZhY2RhNjYxZTY0ZDUyY2M3YTEyYWYyMjNkZTE2ZWY0ODU5ZTMzZDJiNDA4Y2UzZjY2NjcwYzliZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2MWUzOTUyNjdmOWE3MTU0OWVkODc1MTJmYWZmOTEzMWE2OWM3NmJhODc3MmNhMzIwOTA0MzZjMzc5ZDcyN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkNjk2NTNlNWQ4MGM5MTIzY2NiZmUwMGYxYTFiOTAyNzFlNzlhMTA3ZThlOGZmNzY4NmUwMTBmYmI3NDZjZmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3057fbbdd69f4056b8937d16e0fe3fea",
+      "statement": "startLive shares one connection across a page's live parts and, on a change for its topic, re-reads the open conversation before asking what is unread and refreshing the lists, merging changes that arrive meanwhile and retrying a failed pass up to three times.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/live/live.ts#L104-L150",
+          "version": "repo-lines-v1:sha256:e2840774c36eefd7582e1a635e89fc64bde048f5e21e1454cdcdef5dcb0c6e4a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMTRhYmZjMWExOTU2ZTcxNmEwYmQ3YzdiMzJiN2Y4NTg0YTBhYmVmM2EyM2YwMjRhOGI3MDk5Y2EyOWFmZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjNmM4NDY0MDFlYTM3ZDk3NjY2N2FjNWQyODg1MTQ2YjVjMjNjOGM3ODgzMjlmNGNkZjA2MWQ5ZjMxZTM4OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjNDk1M2YxZDAzZDQwM2I0MmI5ZmY0NWU2ZWY5NzA2ODI3ZDY0ZjFhZGZlMzBmODRiYzhhMTc4MWM5ZWVlYjkifQ"
+        },
+        {
+          "resource": "repo://src/components/live/live.ts#L22-L40",
+          "version": "repo-lines-v1:sha256:16d47e3b7b4ced6d9efa2e3f59f6affbaf0c2a18a8b77df2413313dddcc22620:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkMjMyZTEwNTBmZTk4Nzk5YjYwYmE0ZTdhYjVlYTg4YWI3MDMyOWJhNGFkMjYyYjI2ZmI5NDI3ZjU0YzQ3YzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkMWI2MDE5NjRiOWU0ZDUzNjZiZWJkNDUxYTIwZjc2MzYwZWFmMjk5MzJiOWJiMjQyZjdkNmFlYmZlMzA2OTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyYjJlY2E0NzExOTRlOWYwYzljMjgxMjU0NjY2YTkxNmQ5MzJiNmNlYjZlZGY4ZDEwOTNjMzFlMDg1OWYxYzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f1d5593ba23441bae5dfa0ae9886e56",
+      "statement": "Conversation messages have 1 to 500 characters, a member writes at most 30 per hour in each place, and reported content waits up to 30 more days for review before deletion.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/conversations/limits.ts#L4-L5",
+          "version": "repo-lines-v1:sha256:eaf9fa65ff3ec1b74c5a32ecba08fa55b1c6d1144928513355c7e13ee60f145b:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGI1ZWU0Yjg0NDNkNDBhMDliNmM1MGU3MTYwODE4NDcxZjMwYjFlNmJkNmRkM2UyMTIxN2NlZGI0ZTg3Nzc2NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjFjZjVhNTdhZjc2NzE4Mzc2ZGRjYzE2YTY1ZTE5ODI2OTMxNmU3NWEyMWNmMzEwZmU0MmRlMDRmNzdlZDc2MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTlmZjViNDA2ODNmNWMzMDNhYTc0ODQyNjM3ZTMwM2ViMzBiOTdmOWQ5MmQzY2FhZGM4MGYwM2VhNzhmZmZkMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/lib/conversations/rules.ts#L9-L17",
+          "version": "repo-lines-v1:sha256:c3595dc18f1e1b6113aa717b78f3dc908fac0d78848590e410e9338d140f1506:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGIyNzk3M2Y5YTIzN2ZkYTc2YzZjYTc0MWQ0NTM4YzJlODE2YzRjMDE0ZjBmNTZiM2I0MTU1Mjg1ZWVhYTYwZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjBjZTMzYzM5YjlkNjNkNjYxYjg2YzI2ZDA3MzU2MzVjMmY1MzEzZDU4N2E3M2U2NmM0MjUyNzllNGI4ZmU0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGEzY2FlNWZiZTdkNzlkMGY0ZWE1ZDAwZjkxNWI1NmE3NzIyMjRiYTI5ZDBjMGViNmVkOTAxYTMzZjE4NWRhMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGI2MjdiNjc0NTgwYTkyZWQ2OGJhOGQ1MTFlMDY5ZTMwYzc0NzYzNTdkMDhlZmM1NjU3MjFlMDEwNTNmNDVhZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_82511c5261fd4654aae816e58423d1b1",
+      "statement": "A block between two members applies on both the board and the trades, written content is visible only when not hidden and with neither a panel block nor a mute between viewer and author, and marking read never moves backwards or past now.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/conversations/store.ts#L20-L48",
+          "version": "repo-lines-v1:sha256:82cc2657763f2c8c75e713206ed4dd552d9a06a5e67b0877d714e1ee5a875658:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkY2NlYzQzMzE5MGZjODY0NjhmMWMyNzY2MDI2Nzk5OGM0Y2JmYTlkZjI2M2Y4YzVlMWNkNWVjNTdmNTE0MGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyODFjNmVlYTVhZTJmNDJlNTlkMmRmZDJiZjBmMjhlNzQ4ZGY2MzJmNzU4MWEwZjlhNTc2YjIwNmRmNjczM2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0NzkxNjk1NjBkNGNjNjRhNzg5YzRhMTUxNTZjYTkzNGRlYmQ0NjFiYjdmYjVkM2U1ZTgwMWYwNTEwMmE5ODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmZjNmYTYxZGU1MzM5MWM5ZjU0MTBhMThiZDAyYmZjNjJhMGRmZTRmMWE5NGFmYmYyNjNjOTAxZjMxZThlYjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_287727cfd4b044bcb5e954c87241d7ce",
+      "statement": "conversationRoute wraps memberRoute with the feature switch, checks the origin on non-GET requests and runs the feature's sweeper at most once an hour per process, without a failed sweep breaking the request.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/conversations/http.ts#L17-L52",
+          "version": "repo-lines-v1:sha256:0b33fc9efe9c6911fb5e67d8cf4f879835362791134e8fbf89d905676e4088dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxODRmYjFmNjI5ZGU1NjZkNzkxYTM4ZjQyYjA4OWY2ZTY4NDQ0MDg1Y2E2MmFiODAzMzZlNzUxMTI3ZGQyOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5NzJiMDUyOWM1M2M4Yzk4Y2NmNDc4ZjhlNTIzZmY2OTJhNjIxZjcwMWFkOTM4NjAwN2Q3ZDc2MDMwMDhjMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.4.3",
+    "at": "2026-12-24T11:00:20.272Z"
+  }
+}

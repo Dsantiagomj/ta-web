@@ -4,6 +4,8 @@ title: Dofus guide data model
 description: The dofus-guides collection (one guide per Dofus, with Necesitarás groups, ordered achievement and quest parts, an optional step-by-step body, video and checklist) and the dofus-guides-index global, with their access rules, shared root slugs, cache tag and migrations.
 tags: [dofus-guides, payload, collections, globals, slugs, cache]
 sources:
+  - id: openwiki-source-b5ebd1b0d78d15bedec5d16c
+    resource: repo://src/collections/content-date.ts
   - id: openwiki-source-153285322f1fa0bfb7572570
     resource: repo://src/collections/delete-guard.ts
   - id: openwiki-source-708be0163b21a8d064e79c3c
@@ -12,6 +14,8 @@ sources:
     resource: repo://src/collections/editorial-access.ts
   - id: openwiki-source-2de0435ed289d1d9851c5592
     resource: repo://src/collections/public-change.ts
+  - id: openwiki-source-24de97f928cdb5ae90f176b5
+    resource: repo://src/collections/published-collection.ts
   - id: openwiki-source-4f2e53306895c158accd92ec
     resource: repo://src/collections/revalidate-guides.ts
   - id: openwiki-source-a93f1ff2ed8916a30885274d
@@ -50,10 +54,10 @@ sources:
     resource: repo://tests/unit/dofus-guides-index-global.test.ts
   - id: openwiki-source-bf9fb1ff7357ca38b1ad1283
     resource: repo://tests/unit/revalidate-guides.test.ts
-generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Dofus guide data model
@@ -64,10 +68,10 @@ An achievement in a Dofus guide shows either the quests of its achievement page,
 
 ## Editorial rules
 
-The collection follows the rules of the other editorial collections (see [Collections and access](../cms/collections.md)):
+The collection is built with `publishedCollection` (`src/collections/published-collection.ts`), which gives every collection Torre edits and publishes at `/<slug>` the same drafts, access, shared slug check, slug redirects, «Actualizado el» date and cache hooks; `DofusGuides.ts` passes only its fields, its delete rule (`canDelete`), its revalidation hooks and its `beforeDelete` guard (see [Collections and access](../cms/collections.md)):
 
 - **Drafts** with up to 50 versions per document (`versions: { drafts: true, maxPerDoc: 50 }`).
-- **Access**: `readPublishedOrAll` (panel users read drafts, visitors only `_status: published`); create and update need a panel user. Delete is `adminOrNotImported('importSnapshot')`: an admin deletes any guide, an editor only one the import did not create; a duplicate drops `importSnapshot` and `originalUrl` (`clearOnDuplicate`), so the copy is the editor's. A `beforeDelete` hook (`refuseReferencedDelete('dofus-guides')`) refuses to delete a guide a checklist points at. See [Admin panel](../cms/admin-panel.md).
+- **Access**: `readPublishedOrAll` (panel users read drafts, visitors only `_status: published`); create and update need a panel user. Delete is `adminOrNotImported('importSnapshot')`: an admin deletes any guide, an editor only one the import did not create; a duplicate drops `importSnapshot`, `originalUrl` and the Dofus item (`clearOnDuplicate`), so the copy is the editor's, and its slug gets a free «-copia» address (`copySlugOnDuplicate`). A `beforeDelete` hook (`refuseReferencedDelete('dofus-guides')`) refuses to delete a guide a checklist points at. See [Admin panel](../cms/admin-panel.md).
 - **Locked fields**: the Dofus item (`dofus`) and `order` take `lockedOnceSet`: anyone fills them while empty, only an admin changes a saved value.
 - **Preview**: `pagePreview`, with the «Móvil», «Tableta» and «Escritorio» live preview sizes and `preview`, both through `guidePreviewUrl`, the same `/vista-previa` route as quest guides.
 - **Default order**: `order`. The default columns are name, order, state, status and updated date.
@@ -94,7 +98,7 @@ Two states matter and they are different things. `_status` (draft or published) 
 | `video` | text | Optional YouTube URL, validated like the video block (`validateOptionalVideoUrl`), in the browser too through `OptionalVideoUrlField` |
 | `videoPoster` | upload to `media` | The video's poster, stored in Media so the page never fetches it from YouTube |
 | `checklist` | group of `name` and `url` | The checklist card on the page; `url` is validated by `validateOptionalUrl` |
-| `importSnapshot` | json, hidden | What the import last wrote per field, so a rerun never overwrites Torre's edits (see [Dofus guides import](../data/dofus-guides-import.md)). Only an admin can change it and only a panel account can read it (`importMarkerAccess`), so an editor cannot empty it to delete an imported guide and the public API never returns it |
+| `importSnapshot` | json, hidden | What the import last wrote per field, so a rerun never overwrites Torre's edits (see [Dofus guides import](../data/dofus-guides-import.md)). Built by `importSnapshotField()`: only an admin can change it and only a panel account can read it (`importMarkerAccess`), so an editor cannot empty it to delete an imported guide and the public API never returns it |
 | `originalUrl` | text | The Squarespace URL, folded in «Datos técnicos: enlace antiguo» in the «Ajustes» tab. Only panel accounts read it (`access.read: isPanelUserField`): it belongs to the old site, so the public API does not return it |
 | `contentUpdatedAt` | date, hidden | When a panel user last published a content change (`trackContentDate`); the page's «Actualizado el» date (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)) |
 
@@ -156,7 +160,7 @@ Dofus guides share `/<slug>` with quest guides, achievement pages, metalogros, c
 
 ## Cache and revalidation
 
-Dofus guide data is cached for a day (`DOFUS_GUIDES_REVALIDATE`, which is `DATA_CACHE_REVALIDATE`, in `src/lib/dofus-guides/cache.ts`) under two kinds of tag. The `dofus-guides` collection tag (`DOFUS_GUIDES_TAG`) marks the lists every page reads: the header menu, the index, the counts and search. Each guide page's own read carries `docTag('dofus-guides', slug)` and `dataTag('dofus-guides')` (`src/lib/site/doc-tag.ts`). The hooks in `src/collections/revalidate-guides.ts` expire only what a save changed for a visitor (see [Cache revalidation](../architecture/cache-revalidation.md)):
+Dofus guide data is cached for a day, like all the data cache (`src/lib/site/data-cache.ts`), under two kinds of tag; `src/lib/dofus-guides/cache.ts` holds only the list tag. The `dofus-guides` collection tag (`DOFUS_GUIDES_TAG`) marks the lists every page reads: the header menu, the index, the counts and search. Each guide page's own read carries `docTag('dofus-guides', slug)` and `dataTag('dofus-guides')` (`src/lib/site/doc-tag.ts`). The hooks in `src/collections/revalidate-guides.ts` expire only what a save changed for a visitor (see [Cache revalidation](../architecture/cache-revalidation.md)):
 
 | Saved or deleted | Tags expired |
 |---|---|
@@ -165,10 +169,10 @@ Dofus guide data is cached for a day (`DOFUS_GUIDES_REVALIDATE`, which is `DATA_
 | The index global | `revalidateDofusGuides`: the `dofus-guides` list tag and data tag |
 | A quest guide | `dataTag('dofus-guides')` among others, and the `dofus-guides` list tag when its title, slug, quest, level or status changes |
 | An achievement page | `dataTag('dofus-guides')` among others, and the list tag when a field the lists read changes |
-| A checklist | `dataTag('dofus-guides')` (a Dofus guide links its checklist once it is published) |
+| A checklist | `dataTag('dofus-guides')` (a Dofus guide links its checklist once it is published), except when the change touches only fields no Dofus guide reads: its own page's fields (`CHECKLIST_OWN_FIELDS`: steps, completedBy, prerequisites, ambience, import snapshot, content date) and the soul fields other checklists read (`CHECKLIST_SOUL_FIELDS`: kind, soulsQuest, soulOverrides) |
 | A changed or deleted Media file | Everything, because the file may be an icon or render on any page |
 
-A draft save, or a save of a guide that was never published, expires nothing (`src/collections/public-change.ts`); publishing, unpublishing and deleting always count as list changes. When a lookup inside a hook fails, the hook falls back to expiring everything the collection shows (`revalidateDofusGuides`, `revalidateGuidePages` and `revalidateChecklists` for a Dofus guide). Outside a Next request (the import, scripts, tests) `revalidateTag` throws a "static generation store missing" invariant, which `expire` ignores. Writes made outside the server, such as the import, show within a day or at the next deploy.
+A draft save, or a save of a guide that was never published, expires nothing (`src/collections/public-change.ts`); publishing, unpublishing and deleting always count as list changes. When a lookup inside a hook fails, the hook falls back to expiring everything the collection shows (`revalidateDofusGuides`, `revalidateGuidePages` and `revalidateChecklists` for a Dofus guide). Outside a Next request (the import, scripts, tests) `revalidateTag` throws a "static generation store missing" invariant; `expire` only records it with `noteStalePages` (`src/lib/site/stale-pages.ts`) so the script can warn on exit. Writes made outside the server, such as the import, show within a day or at the next deploy.
 
 ## Migrations
 

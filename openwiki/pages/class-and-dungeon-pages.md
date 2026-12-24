@@ -14,6 +14,8 @@ sources:
     resource: repo://scripts/import/section-pages/convert.ts
   - id: openwiki-source-7295db4ccc1c910ecc16cce8
     resource: repo://scripts/import/section-pages/load.ts
+  - id: openwiki-source-8092c7bdb3b37e9aac9fb6ad
+    resource: repo://scripts/stale-pages-notice.ts
   - id: openwiki-source-e662deaf5fc4b6bc8b7128a5
     resource: repo://src/app/(frontend)/site-data.ts
   - id: openwiki-source-97b983a867f232780d665912
@@ -24,6 +26,8 @@ sources:
     resource: repo://src/collections/editorial-access.ts
   - id: openwiki-source-2de0435ed289d1d9851c5592
     resource: repo://src/collections/public-change.ts
+  - id: openwiki-source-24de97f928cdb5ae90f176b5
+    resource: repo://src/collections/published-collection.ts
   - id: openwiki-source-4f2e53306895c158accd92ec
     resource: repo://src/collections/revalidate-guides.ts
   - id: openwiki-source-899ad2bd146eda3e8bb742c7
@@ -36,6 +40,10 @@ sources:
     resource: repo://src/lib/section-pages/queries.ts
   - id: openwiki-source-2d2abaa0e342ff94984403f3
     resource: repo://src/lib/site-pages/editor.ts
+  - id: openwiki-source-fab989e861c1d7f1b4d790cd
+    resource: repo://src/lib/site/cached-read.ts
+  - id: openwiki-source-01f990e0303471b855257171
+    resource: repo://src/lib/site/data-cache.ts
   - id: openwiki-source-0b53d378630fd717d81b69e3
     resource: repo://tests/integration/import-section-pages.test.ts
   - id: openwiki-source-f388fec8a6ac97cf6b55ef10
@@ -46,10 +54,10 @@ sources:
     resource: repo://tests/unit/section-nav.test.ts
   - id: openwiki-source-ead0a954a62073d6b4b2a256
     resource: repo://tests/unit/section-pages-collections.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Class and dungeon pages
@@ -58,14 +66,14 @@ Torre's class pages (backlog S-10) and dungeon pages (S-11) live in two Payload 
 
 ## One factory for both collections
 
-`sectionPageCollection(options)` in `src/collections/section-pages.ts` builds both collections from the same field set, the way standalone pages are built (see [Standalone pages](standalone-pages.md)):
+`sectionPageCollection(options)` in `src/collections/section-pages.ts` builds both collections from the same field set on top of `publishedCollection` (`src/collections/published-collection.ts`), the shared mold of every collection Torre edits and publishes at `/<slug>`, the way standalone pages are built (see [Standalone pages](standalone-pages.md)):
 
 - **Access and versions.** Drafts with up to 50 versions per document, `readPublishedOrAll` (visitors read only what is published, panel accounts also drafts), create and update for panel accounts, and delete through `adminOrNotImported('importSnapshot')`: an editor deletes only what the import did not bring, an admin anything (see [Admin panel](../cms/admin-panel.md)).
 - **Slug.** A required, unique, non-localized slug in the sidebar, validated like quest guide slugs, with Torre's Squarespace slugs (`feca-1`, `mazmorra-crunchidor`). Both collections are in `ROOT_SLUG_COLLECTIONS`, so `rejectSharedSlug` keeps their slugs apart from every other page at `/<slug>`, and in `SLUG_REDIRECT_COLLECTIONS`, so a published slug change stores a redirect (see [Achievement data model](../achievements/achievement-data.md#one-slug-space-at-the-root) and [Redirects, sitemap and robots](../operations/redirects-and-seo.md)).
 - **State.** The shared `state` field, single-valued. Its validator refuses «Publicada» with the message that the page does not exist here yet, so every document stays «En preparación». `legacyHref` («Enlace en Squarespace») shows only while the state is «En preparación», folded inside «Datos técnicos» (summary «enlace antiguo») at the end of the «Dónde va» tab.
 - **Menu.** «Sale en el menú» (`inMenu`, ticked by default) and «Nombre en el menú» (`menuName`, optional and localized) decide whether and how the entry appears in the menu list.
 - **Content.** The form opens with the `DocContext` card («Qué es y dónde se ve»: «Clase» or «Mazmorra», and that its page on this site comes later, so the menu leads to Squarespace for now). Then `pageEditorTabs` (`src/lib/site-pages/editor.ts`, shared with standalone pages) arranges the fields in unnamed tabs that change nothing stored: «Contenido» with the title and the body, which uses the quest guide blocks (rich text, image, video, callout, fight, table and step); «Dónde va» with «Sale en el menú», «Nombre en el menú» and the `WherePreview` of the address and of the menu entry; and «En Google» with the `seoGroup` (a title and a description of at most 160 characters, each saying what fills it when empty) and the `SearchPreview` of the result. A hidden `importSnapshot` records what the import last wrote, only an admin can change it and only panel accounts can read it (`importMarkerAccess`; since an external audit on 2026-12-07 the public API neither returns it nor filters by it), and it is cleared on duplicate.
-- **Hooks.** `beforeValidate` runs `rejectSharedSlug`, `beforeChange` and `afterChange` record and apply slug moves, and `sectionPagesRevalidation(slug)` (`src/collections/revalidate-guides.ts`, built on `publicRevalidation` in `src/collections/public-change.ts`) adds a `beforeChange` that reads the published row, an `afterChange` that compares it with the new one, and an `afterDelete`. The `section-pages` cache tag expires only when what visitors see changes: a published document is saved with different content, published, unpublished or deleted. Saving a draft or autosaving expires nothing. A failed lookup falls back to expiring the tag and logs the error.
+- **Hooks.** From `publishedCollection`: `beforeValidate` runs `rejectSharedSlug`, `beforeChange` and `afterChange` record and apply slug moves (without the «Actualizado el» date, which only collections with a public page carry), and `sectionPagesRevalidation(slug)` (`src/collections/revalidate-guides.ts`, built on `publicRevalidation` in `src/collections/public-change.ts`) adds a `beforeChange` that reads the published row, an `afterChange` that compares it with the new one, and an `afterDelete`. The `section-pages` cache tag expires only when what visitors see changes: a published document is saved with different content, published, unpublished or deleted. Saving a draft or autosaving expires nothing. A failed lookup falls back to expiring the tag and logs the error.
 
 There is no live preview, since there is no page to preview. The publish status line in the sidebar (`withPublishStatus`) says, for a published version «En preparación», whether the menu takes visitors to the Squarespace page or keeps its usual link (see [Panel dashboard and editing aids](../cms/panel-editing-aids.md)). The dashboard lists preparing class and dungeon pages like the other small collections.
 
@@ -87,7 +95,7 @@ The delete guard counts a class page's build images and body images, and a dunge
 - A published document with no built-in entry joins the list with its menu name or title, but only when it is in the menu and has somewhere to lead.
 - Everything is sorted by name with a Spanish collator.
 
-`readSectionNav(payload, collection)` (`src/lib/section-pages/queries.ts`) reads as a visitor (`overrideAccess: false`, `draft: false`, `_status` published) only the fields the menu needs. The layout loads both collections through `loadSectionNav` in `src/app/(frontend)/site-data.ts`, cached under the `section-pages` tag for a day (`SECTION_PAGES_REVALIDATE`, which is `DATA_CACHE_REVALIDATE`, in `src/lib/section-pages/cache.ts`); writes from outside the server, such as the import, show within that day. Today the menu only shows how many classes and dungeons there are, in the Clases and Mazmorras phrases; the sections themselves start as «Próximamente» in «Navegación». See [Site header, footer and search](../frontend/site-shell-and-search.md) and [Site settings, index texts and navigation](../cms/site-copy.md).
+`readSectionNav(payload, collection)` (`src/lib/section-pages/queries.ts`) reads as a visitor (`overrideAccess: false`, `draft: false`, `_status` published) only the fields the menu needs. The layout loads both collections through `loadSectionNav` in `src/app/(frontend)/site-data.ts`, through `cachedList` (`src/lib/site/cached-read.ts`) under the `section-pages` tag (`SECTION_PAGES_TAG`, `src/lib/section-pages/cache.ts`) for a day (`DATA_CACHE_REVALIDATE`); writes from outside the server, such as the import, show within that day or after a restart of the web service. Today the menu only shows how many classes and dungeons there are, in the Clases and Mazmorras phrases; the sections themselves start as «Próximamente» in «Navegación». See [Site header, footer and search](../frontend/site-shell-and-search.md) and [Site settings, index texts and navigation](../cms/site-copy.md).
 
 ## Importing from Squarespace: `pnpm import:section-pages`
 
@@ -97,7 +105,7 @@ The delete guard counts a class page's build images and body images, and a dunge
 - **Reading.** Each page is downloaded from Torre's site with a 30-second timeout (a 404 counts as missing), or read from `<folder>/<slug>.html` with `--from`. `convertDungeonPage` reads a dungeon page like a standalone page: its text, screenshots and videos in order, with its heading as the title. `convertClassPage` does the same and then turns every image under a heading that is only «PVM» or «PVP» into a build with the link Torre put on the image (`parsePage` now keeps an image block's link, see [Squarespace import](../data/squarespace-import.md)). Text after the builds ends the list and stays in the text, and a video between builds goes to the text, both noted as oddities.
 - **Loading.** `loadSectionPages` (`scripts/import/section-pages/load.ts`) reuses the standalone pages loader's helpers. A missing page is created as a draft «En preparación» with its `legacyHref`, its catalog `inMenu` and an `importSnapshot`. A slug another collection or the redirect table already uses is reported and not created. On a rerun, each field (`title`, `body`, `seo`, `legacyHref` and, for classes, the builds) is rewritten only while it still matches the last snapshot; a field Torre changed is kept and reported. Every write is a draft, so nothing reaches the site until Torre publishes, and the state, «Sale en el menú» and «Nombre en el menú» are never touched after creation.
 - **Images.** Screenshots and builds go to Media once each, by their Squarespace URL. The loader first decides with what is already in Media and uploads only what it will write; a build image that cannot be downloaded is left out and noted.
-- **Safety.** Without `--apply` it only counts and reports. Before Payload starts, `databaseScriptRefusal` requires `--remote` for a non-local database and `--production` in production. The report lists, per collection, what was created, updated and unchanged, the images, the oddities, the fields Torre's edits kept, the pages missing from Squarespace and the slugs already taken.
+- **Safety.** Without `--apply` it only counts and reports. Before Payload starts, `databaseScriptRefusal` requires `--remote` for a non-local database and `--production` in production, and `noticeStalePagesOnExit` (`scripts/stale-pages-notice.ts`) arranges for the script to warn at exit, only when it saved something visitors see, that pages the site already stored keep the old content until the web service restarts or a day passes. The report lists, per collection, what was created, updated and unchanged, the images, the oddities, the fields Torre's edits kept, the pages missing from Squarespace and the slugs already taken.
 
 ## Tests
 

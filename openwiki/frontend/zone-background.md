@@ -4,6 +4,8 @@ title: Zone background
 description: The landscape of a quest guide's or achievement page's zone, fixed behind the whole page under a flat veil. Where the image comes from (the page's own upload or its subarea's, a cropped DofusDB map render), how the panel button and pnpm zones:backgrounds fill it, how pages read it inside their cached read, and the CSS that keeps text and rules readable over it.
 tags: [frontend, zone-background, subareas, dofusdb, media, accessibility, performance]
 sources:
+  - id: openwiki-source-8092c7bdb3b37e9aac9fb6ad
+    resource: repo://scripts/stale-pages-notice.ts
   - id: openwiki-source-4a5208ee002f2e6da1e00546
     resource: repo://scripts/zone-backgrounds.ts
   - id: openwiki-source-49969ab7321802b7685c534f
@@ -36,10 +38,10 @@ sources:
     resource: repo://tests/unit/zone-background.test.ts
   - id: openwiki-source-4fa62811fc3dcaa57ade9b47
     resource: repo://tests/unit/zone-veil.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Zone background
@@ -54,7 +56,7 @@ A quest guide or an achievement page shows the landscape of its zone behind the 
 2. **The subarea's image.** Otherwise the page uses its quest's subarea. `questSubAreaId` (`src/lib/zones/background.ts`) takes the `subAreaId` of the quest's first start position that has one (saved by `pnpm data:refresh` from DofusDB's map positions, see [DofusDB game data refresh](../data/dofusdb-refresh.md)), else the first objective's. An achievement page uses the first quest of its list (`achievementZoneQuest`). The query finds the `subareas` row with that `dofusId` and a `background`, as a visitor (`overrideAccess: false`).
 3. **Nothing.** No override and no subarea with a background returns `null`, and the page renders no layer.
 
-Both readers call it inside their cached read: the quest guide's `readGuide` (`src/app/(frontend)/[slug]/data.ts`) with the guide's `background` and quest, and `readAchievementPage` (`src/lib/achievements/queries.ts`) with the page's `background` and first quest. The result travels in the `unstable_cache` entry, so a visit costs no extra query; an entry stored before the field existed has no `zoneBackground` and renders without one. Saving a subarea expires the `guide-pages` and `achievement-pages` tags. See [Public quest guide page](guide-page.md) and [Achievement page](../achievements/achievement-page.md).
+Both readers call it inside their cached read: the quest guide's `readGuide` (`src/lib/guides/published.ts`, cached through `cachedDoc`) with the guide's `background` and quest, and `readAchievementPage` (`src/lib/achievements/queries.ts`) with the page's `background` and first quest. The result travels in the cached entry, so a visit costs no extra query; an entry stored before the field existed has no `zoneBackground` and renders without one. Saving a subarea expires the `guide-pages` and `achievement-pages` tags. See [Public quest guide page](guide-page.md) and [Achievement page](../achievements/achievement-page.md).
 
 ## Where the subarea's image comes from
 
@@ -76,7 +78,7 @@ The endpoint (`src/endpoints/zone-background.ts`, mounted by the `subareas` coll
 
 ### `pnpm zones:backgrounds`
 
-`scripts/zone-backgrounds.ts` fills the subareas that published pages use and that still have no background (`src/lib/zones/backfill.ts`). `pendingZones` collects the published quest guides and the published achievement pages in state `published` that have no background of their own, groups them by the subarea of their quest, and keeps the subareas without a background. Without `--apply` it only lists them, with the pages that use each one; with `--apply` it runs `fillZoneBackground` on each, and one failure does not stop the others. It only fills what is empty, so running it again changes nothing. It goes through `databaseScriptRefusal`, so a remote database needs `--remote` and production `--production`, and exits with an error when any subarea was left without a background. Run it after the `zone_backgrounds` migration and a `pnpm data:refresh`, which stores the subarea of each start map.
+`scripts/zone-backgrounds.ts` fills the subareas that published pages use and that still have no background (`src/lib/zones/backfill.ts`). `pendingZones` collects the published quest guides and the published achievement pages in state `published` that have no background of their own, groups them by the subarea of their quest, and keeps the subareas without a background. Without `--apply` it only lists them, with the pages that use each one; with `--apply` it runs `fillZoneBackground` on each, and one failure does not stop the others. It only fills what is empty, so running it again changes nothing. It goes through `databaseScriptRefusal`, so a remote database needs `--remote` and production `--production`, and exits with an error when any subarea was left without a background. Like the other scripts that write public content it calls `noticeStalePagesOnExit`, so after `--apply` it warns that pages the server already cached keep the old look until the web service restarts or the one-day cache expires (see [Cache revalidation on publish](../architecture/cache-revalidation.md)). Run it after the `zone_backgrounds` migration and a `pnpm data:refresh`, which stores the subarea of each start map.
 
 ## The layer
 

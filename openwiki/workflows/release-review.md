@@ -3,19 +3,25 @@ type: workflow
 title: Release review
 description: How pnpm review:release reviews everything between the last release tag and origin/main with Claude before release.yml runs - the files it picks with the .gga patterns, how the diff is split into batches without losing lines, the read-only reviewer in a throwaway worktree, the verdict, the report and the exit code.
 tags: [release, review, ai, tooling, git]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
 sources:
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
+  - id: openwiki-source-f82ee36477e9ffcb768ed196
+    resource: repo://scripts/changelog-plan.ts
+  - id: openwiki-source-c6accef26762d43f8fdc8568
+    resource: repo://scripts/news-plan.ts
   - id: openwiki-source-a7e2a4607c045b94a04fc01e
     resource: repo://scripts/review-release-plan.ts
   - id: openwiki-source-b6d2ac28f484617caef7e1ad
     resource: repo://scripts/review-release.ts
+  - id: openwiki-source-cd9438ad8d5686aa32aa4abe
+    resource: repo://tests/unit/changelog.test.ts
   - id: openwiki-source-2611e2e323e5d7a70b803425
     resource: repo://tests/unit/review-release.test.ts
-generated: { by: "claude-code", at: "2026-11-12T11:00:44.802Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Release review
@@ -29,6 +35,15 @@ pnpm review:release --dry-run       # list the batches, call no model
 ```
 
 `parseReviewArgs` accepts only `--since <ref>` (or `--since=<ref>`) and `--dry-run`, and ignores a leading `--` that pnpm may pass. Anything else, or `--since` without a value, exits with 2.
+
+## Changelog and news warnings
+
+Before the batches, and again after the summary so they are not lost above the review output, the script prints `Aviso:` lines that never change the exit code:
+
+- `releaseWarnings` (`scripts/changelog-plan.ts`) reads `CHANGELOG.md` as it is in `origin/main` and warns when it has no section for the next version after the last tag, more than one unreleased version, an empty section, entries left in «Sin publicar» that would not ship, or merged PRs it does not name. The merged PRs come from `gh` (`mergedPullRequests` in `scripts/changelog-prs.ts`); without `gh` it still checks the sections and says it could not check the PRs.
+- `newsWarnings` (`scripts/news-plan.ts`) reads `src/lib/news/news.json` and warns when its pending news are not approved yet, when approved news were not moved to the version, or when the version is neither told on a day nor marked as having nothing to tell (see [News page](../pages/news-page.md)).
+
+Each warning names the fix, usually `pnpm changelog <version>` (see [Local development](local-development.md)). A file that cannot be read becomes a warning too.
 
 ## What it reviews
 

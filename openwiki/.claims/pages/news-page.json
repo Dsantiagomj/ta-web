@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:67de3a5a835c0bd7210174782a05cafdcbdd62a065d7a7628a33c285e25133bb",
+  "claims": [
+    {
+      "id": "claim_0247357b3c684808a9b2deb68e08b516",
+      "statement": "The news on /novedades live in src/lib/news/news.json in the repo, not in Payload: published days with their date, versions, items and small changes, a never-rendered next proposal (an approved or unapproved draft, a nothing reason, or null) and a quiet list of versions with nothing to tell.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/news/news.json#L1-L40",
+          "version": "repo-lines-v1:sha256:aa1d79e6b02393604e94ae7ff5d8bc311208734540f88b9f3d8c63d78a7acf7e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2OTcyMmZkMWE4MzQ5M2Q0MGMzNWEwNjllOGRmNzk4ZTA5NzQ4ZTRhMTE3YmFiN2QyZDBjYTg5ZjhjM2RjYjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0ZmE4MDFkZmI0NmQ1NDM5OTU4NmUzMGNhYmM5YzFkZGM4NDA3YmQxZWVhNmMxNTNkNDI5ZDEzMTAwYTllN2IifQ"
+        },
+        {
+          "resource": "repo://src/lib/news/news.ts#L1-L53",
+          "version": "repo-lines-v1:sha256:4fc98cfb9048b76551303d7bb94accf004fe5f140c88490a6a1fe839a9f1b5cc:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0N2E2NTlmNmRmNDJkNTYyMjkyMWU1MjlkMmIxMTA4NjU0YmYxMWYzOWEyNjA3NzIzOWIxMDNhYzhjZWQ3ZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2OTA0NjRlNGJjYzNiZWZkOTg5MzQzZGFmYTZmZGMxNTc5NThmNDI0ZWQxMzk2YTNlYjFkNjdlM2MyNGJhNTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3MjYyZTc1OTY0YzkwOTMyYTVjNDFiZGE2NmNkMjFiOWFlMmFjY2U5ZWQ1ZjM2OTdkMzY0MGQ4N2Y2MmZjYmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_59ce860be95946b88677fdd0d3c63a9f",
+      "statement": "A news item has a game icon under public/img, a title, text, a link to a page of the site, an optional Premium flag and an optional capture named for its dark and light WebP files in public/img/novedades with the same declared size.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/news/news.ts#L7-L26",
+          "version": "repo-lines-v1:sha256:f4c216a754654fec1d8acf655131002af8d1afb20e0c24e5bdad30012f3b4919:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3ZjBkMDczMzJmYWQyNjk1MzM2NThiNDllMzc0ZjNiODczYmNlYTE1NjNkNDliOGZkZjk5OGMyOTUyNjU3YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3MTJiOTdkYzEzNDhkYjIwODhjMDBiM2I1NGQyOTdmZjQwYzdjOWMzZDRiNGQyNGM4NjdkZGMwZDdjOTlkYTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzNmViMDcwYzY2MmMyZTY3MzdhYjQzZGM4MGRjY2QzNjg5ZjQxZjE3N2RlM2QwOWRjNDNjMzFjOWVhNTM1OWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0Y2U0YTc0MjYwMDU0MTJkNDg1OGEwNzc5ZTZlODEwNzkwZTZjZjYxZTRhMGMyY2JjNWU4OTk1MTI4YzE3YWQifQ"
+        },
+        {
+          "resource": "repo://tests/unit/news.test.tsx#L41-L65",
+          "version": "repo-lines-v1:sha256:71c5508b2e3973d608c3758cb0226c83b9cb9bf9fb87ec2434758c1223947586:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0ODM3MGZiMzkzZmVmM2U4ZWRiZDdlYjA0YWQ0ZDk0NzY0YTI0NTg2N2FmODJlNzZmYTYzMGY1ZWVjODE0YTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhZDE3OGNjMzZiMmMyZDRiNmY5ZmY1OWY0Nzk0M2UzNDJhMzY3ZmU5YzVlMGY3Y2ExMzc1ZjA1NzM2MzZkZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlZDUwODM5MTY3NjZjMGQxNmYyOGU4NDJkZjA1YmRmOTZjOWFmOWNkZWI4ZDEzN2QwY2EzZjg4ZDNkM2E2N2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8241e9ac1e4b4ab48d5e86700a6c1dfb",
+      "statement": "newsMonths groups the published days by month and formats month titles and day labels in Spanish in UTC.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/news/news.ts#L55-L78",
+          "version": "repo-lines-v1:sha256:dba8173b5798b2db45ad273d624de459ae01e455021d83f47cd3359328961aba:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxMDUzMjZjOWRmMWNlNDdkZTI2MjhlMTIyZWRiZDFkYWFhNGViNTM4YzYyMDM4NmZmNGU0YzBmZDY4YjkzYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzY2JjZGQ3MjczNmUzOGZhNmEwOTRhOTFhYzVhZTA5NjE4ZjE5MTU1ZjM5Y2ExMGExZDgxYWRmZTU3NTJjZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7906e48dabeb4adfa389e2a07616b8b1",
+      "statement": "AGENTS.md requires a PR that adds something readers notice to write it in next with approved false, in player language without versions, PRs, technical words, counts, switched-off features or ads, and only the owner's approval of the texts allows approved true.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L142-L142",
+          "version": "repo-lines-v1:sha256:e2a9b63d3e766d784edfed5bd5d26dbd905478923590e3f0f0310fda668da856:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTJhOWI2M2QzZTc2NmQ3ODRlZGZlZDViZDVkMjZkYmQ5MDU0Nzg5MjM1OTBlM2YwZjAzMTBmZGE2NjhkYTg1NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTJhOWI2M2QzZTc2NmQ3ODRlZGZlZDViZDVkMjZkYmQ5MDU0Nzg5MjM1OTBlM2YwZjAzMTBmZGE2NjhkYTg1NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODdmYmY5YmY4Y2VlMzIyNzU1NTU2NmYwMmVhZjUzMjY3YzdjMGI0NGU4YjI1NmYyZjFkMzQzMzEyOTQ3OTcyZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmJlMTk0MTlmNDIzZGNiYWRkMmM1MzIyOTNjYWNhYzQwNjIyZDcwOWFjOWZiZjFlNTJhYTA2ZDVmYjMxYzE4ZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2d29ab6f161c4c2a9333b750512b5b6d",
+      "statement": "cutNews, run by pnpm changelog when it cuts a version, moves an approved draft onto that version's day, merging with a day that already shipped on the same date, files a nothing proposal in quiet, leaves an unapproved draft in place, is idempotent and re-dates a version prepared on another day unless its day is shared with another version.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/changelog.ts#L75-L87",
+          "version": "repo-lines-v1:sha256:fcb8e907408fa7242bd75e7d917f61de717e4fdbaf782cb65304b863c013550c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhM2FmZTg5MmQ5YTI2ZjFlZTc5NzE0MzNmNmE2ZWQ2MDc4OTU3NDdhZTM4NDNlY2RkNzI5Nzk2Mjg3NjBlMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyY2E4ZWZlYzhjZGNhYmY2MTI0MGE1ZmM5ZTRlYzdmMjgzMTZlMDQ4N2ZmMDAzMWM2MDgwOTdiMTUzYWY4N2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://scripts/news-plan.ts#L1-L52",
+          "version": "repo-lines-v1:sha256:bfe5b92a87c1e783163b5aa0c8ccf37d483e17570654092e5c6600fa8cbc67f0:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2MmM2NmE5YmY3MjljYjg4ZTk5ZWE0MjAxYWMzMDY5ODE4OGEzMWQ3OWI2OTc1MDQ0YjZmZWJlYmY0ODU0ODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkNDgzN2M2NmNjOWRmYjllMjMwNmY4ZjYxMWI0YTVkMGNmZDVjMTRjNWVjYTAxMDUwZDFlNjUyOTc5MTgzNGUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/news-plan.test.ts#L33-L95",
+          "version": "repo-lines-v1:sha256:5d9adc8d3c062e0290d1e1001e81d620da0e01f02c025bdb7f7616c162c1f453:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2YTgwYmQzMmJkODA5YzhiMjM5OTI3ZTc0ZjRkNTFmYzZmZWY3ZmJkNDllMmU5OWRkYTE3OGZiNzBlYjI5ZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjMDhhZjUwYzAwNGIyZjIzNjBmNTQ2ZGU3ZDY4MTdkYWJmZmQyYjBkMzdjMzc3NGJiNDJlMDNjZTEwMThiZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlNGE4ZjJjZGYxOWUyMjM4OTAxMjBhZTc5NjI5NDU3OGZhNGQwYTQwYzVlMWRjYzhmODNjYTZiMjRkYjYyMDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0a4a33076ec64270bda6dbecadd294c8",
+      "statement": "newsWarnings reports an unapproved draft, a proposal not yet moved to the version, or a version neither told in days nor filed in quiet, and pnpm review:release adds those warnings from news.json and CHANGELOG.md at the reviewed commit.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/news-plan.ts#L54-L71",
+          "version": "repo-lines-v1:sha256:291fb4c55d1646f44af90a77db0d4aea5f461d4777c5162056a7755872e226a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlNTcyMjE2MDdiZmJjN2VjOGY0MzA1OWI5ZTAyNmRiMWEwMjgwOWI0NmY4MmNmNzY0Mjk1NzUwNmMxNTUyYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmNDY1NWRjYzc2NzFjNGRjMjBmYjEwMjZjM2NlMTdjNWJjNGZlZDc2ODk2OTU0ZDAxMTUyZWQ1NjAwNDdhNTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://scripts/review-release.ts#L147-L155",
+          "version": "repo-lines-v1:sha256:2dfaa65dcab942673463935f7c01a746499aa1c021c49fc9c0869f9d8c876249:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDAxZGViNzc1ZjZiY2RiNWU4MGQ5YWYyYWQ1ZTA3YmFjMWFiODlhNWZmNDk3NTExMWNjMGU1MGFkYjlkNDk3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI1ODBlOTY0ZjgzYTQ3M2Y0M2Q0NDM4NDYyOTQ5ZDY4YjU2MDBmZGE3ODdmMTYzNzQ1ZDAwZGU4OWNiZjM2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTgzNDMxZGVmZTFhNjU4MzQyMDMwZTRhYTRlZDU2NzI0YTk3Nzc4NjVlNWU0YzE2NDRhODQ2ZmQ0OTkzYTM2NyJ9"
+        },
+        {
+          "resource": "repo://tests/unit/news-plan.test.ts#L96-L129",
+          "version": "repo-lines-v1:sha256:18211ba37657fcf83e00eb44aec55bbfd5a0e950293e5ce326f336a841fbaf73:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiMzcxMDIyNDk3ZDU5MWZmYWJhZGE3Mzc3NWNhOGQyODYxZDNiN2ZjMzQzNTIwODY4MGU2MDQ2ZGY0OTg0ZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ac270866c06b4fa3b1a19b20d921bae5",
+      "statement": "The /novedades route renders no copy at build time, stores the first visit's render for a day, answers 404 for longer addresses, and passes only the published days to NewsPage.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/index-route.ts#L1-L21",
+          "version": "repo-lines-v1:sha256:3f82999074f3c8edab27e9b62a8b94fb2e27792ffc5e487261ca95cd750fd16f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDdhMTRiZTkxODNhMTMwYTI4NmQxOWYzOTc4ODhkMDliZjNjOTE4MGI0ZWZlYTIzNTE0NTg2YTZkMjAxZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/novedades/%5B%5B...ruta%5D%5D/page.tsx#L1-L26",
+          "version": "repo-lines-v1:sha256:cd8642012bde88978710b12df4cb71c55d3ba9576042438913ee8c6ad96b268f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f6d53e12cfa2454dbe566a43d913e1be",
+      "statement": "NewsPage ships no client JavaScript, renders a section per month and per day with a date anchor and the small changes under «También», and puts both capture modes in the HTML with CSS hiding the other mode, fetching only the first item's dark capture early with high priority.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/news/NewsPage.tsx#L1-L126",
+          "version": "repo-lines-v1:sha256:f784deb7580763a0d8a1cfec9bddbc3b51ee27997f3aaa988e4579a92728b4cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMDM3MmJhZjlhN2QwODQxOWQ5YjhhYTlmZjFiNjdlYjQ0MDZlOTAwYmZiMDQwN2IwMTQ5ZDQwYjc2NzBhZjI3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://src/components/news/news.css#L172-L177",
+          "version": "repo-lines-v1:sha256:12472f06adbf4285bd4f869c4a12bce037a21c8dcc07701613254178c1cb3926:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmRmOGE0NjllNGI5ZTBhMzQ1YzNkZWI2MGQzNjRhN2YxMDI5NzhkOTUzMWYwMWM0NDhjNzE2OGMyNzkwMzk0MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDM1YzYzODk5NzFlZjE0OTc5MjBiYWQzNzEyNmQ4MTIxNzdiYzE4YmQwNTI1ZjQ4Yzg4ZDIzYzJkYTg2NzFjYSJ9"
+        },
+        {
+          "resource": "repo://tests/unit/news.test.tsx#L97-L150",
+          "version": "repo-lines-v1:sha256:feb4ab673be691594baba200c5e77c2dfce8116612776b57e9e4d9dccd2cb597:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5ODkzMGUzYWE1ZWQyODNkMDVlODE5MGI2MDAyMzViZDIzZDNjZTQyOTI3NWY0NDU4MzFiYjBhYjlhNDk0ZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViZGU3ZmVmMzU0NDM1ZjJkZTE1ODFmMmUzMTExNDFjNjkzZjdmZjZhM2Y0YTJhNWM0YjA5NWRiNjFlYTJkYjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_029c6fa6c0ea433cbbe40a3e9a6c7564",
+      "statement": "The footer links /novedades through NEWS_PATH, the sitemap appends it with lastModified from the newest day, and novedades is a reserved slug and one of the proxy's own routes.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/sitemap.xml/route.ts#L42-L48",
+          "version": "repo-lines-v1:sha256:b2418c2c3c2b75838be6caeae9e400b01786042d85761d558c0bb48f7fc5e6cc:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVkMzdkMDVhMTIyNDE2Y2U1MTgwNDgwYTBkN2YxZGVlOTUzNTFiZWFmOGQwYzBjOTZmMjEwMGJmZDE3ZDFlNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzA2NDhmNzdmZDVhOWM2M2IzY2RkMGFmNDlkYWExMjk5MjIwYjc1NDFlODhjYTE3ZWZlMWE2YTExNGI5ZmYyYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWY2MDRhNmE5ODc4YjU4N2YzYzRmZDk2NDllNjA1ZGI1NzAzMjJlNjZhMzM3OTVhNDE0ZGM1YTJmMjQ3Zjg4OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmVlNTVhMDljYzY0YjA1NDEzMTljZWY5NTAyMmQyZGIxNmU1ZDhjMmU0YTIwYWQ4MDIyNTkwNzc4ZDVmNzI4OSJ9"
+        },
+        {
+          "resource": "repo://src/components/site/SiteFooter.tsx#L99-L99",
+          "version": "repo-lines-v1:sha256:c3e92eb222484128c4a2eecb6712da92df7cbc45abfa871ec64b773fa9e104e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzNlOTJlYjIyMjQ4NDEyOGM0YTJlZWNiNjcxMmRhOTJkZjdjYmM0NWFiZmE4NzFlYzY0Yjc3M2ZhOWUxMDRlMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzNlOTJlYjIyMjQ4NDEyOGM0YTJlZWNiNjcxMmRhOTJkZjdjYmM0NWFiZmE4NzFlYzY0Yjc3M2ZhOWUxMDRlMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWVmZjVjMGUyMjliZjNhMzdmZTM3ODNhNzYzM2VlYmYwN2Q5NmNkZjFkY2NjMDk5MTA4ODRlYjk3ZjZkNDk3NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTgxNDkzMTI2NDBjMWMyNDZjZjhhOTgyYjZiYjFiNDMyMDUzY2VlMTI4ZGIzNTRmNWUwYmQ4ZGM3MmJkMmYxYyJ9"
+        },
+        {
+          "resource": "repo://src/lib/guides/slug.ts#L37-L38",
+          "version": "repo-lines-v1:sha256:1816b2b235b7669434c7ebd5b6f76c41da2dea7636c055e8b90f373276d15336:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTRlYTRiNGYxNzg4ZjAzNTg1YWRmM2VlMWIyZTU1ZGQyNjdiNDIyZWNmYTk3Y2ZhYmY5NzliMzNhM2Q3YThlZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTRiZWJkNGFmNTY5YTA4MjY1OWY2OTMyMjA4MzE5NTdhMGY0ODRmNTk3MTAxOGEwZGNkNzY1MjY4ZWQxOWMxOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzJkZjg5YzA1MWQ3MGZhY2Q4YmQ1NTFlNTBjNDU1YjYxN2U0NmE0NmViNjEzYzJjOGY0MDA5Mjc1MWRhMGZlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmRlYjIwODM4ZDJmYWM1NWIyMGM1ZTQwOTJkMDY5YTMwM2IwZjBkODFkYzg4ODg3ZjM5MWNhMzc3NDA1ZmExZCJ9"
+        },
+        {
+          "resource": "repo://src/lib/news/path.ts#L1-L2",
+          "version": "repo-lines-v1:sha256:953beceb44d1cc20c65a05519aedb30ca5db5cfb9d21cc2e80c5c25c97c61317:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjAxZDYxZGZlOThmYzQzNmJlMDEzNzFhYjc4NDRhMWY5ZjY4NWU2NTI5MTFhY2UwZDExOTdkOWUyN2Q0YjhjOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTExYWNkMGM2ZDgwODAzYzJkOTE2ZDdkYzg3NWViMWZhNmQ5MzAyZjJmOTdhZDE4MTQzOTc1Yzg3MmVlNDQ5ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/lib/redirects/known-slugs.ts#L145-L145",
+          "version": "repo-lines-v1:sha256:9fa35b64d8cfe65981c32884fb989da0027b05782bc10f20d30ebed3f931e33b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWZhMzViNjRkOGNmZTY1OTgxYzMyODg0ZmI5ODlkYTAwMjdiMDU3ODJiYzEwZjIwZDMwZWJlZDNmOTMxZTMzYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWZhMzViNjRkOGNmZTY1OTgxYzMyODg0ZmI5ODlkYTAwMjdiMDU3ODJiYzEwZjIwZDMwZWJlZDNmOTMxZTMzYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDVmYTVmZDc1Zjk5ZDQwZTZhMTE5ODFjYTE2YTJiNTgwMDdmNzE3MTMzODU5YmExNTE0NmRkY2JmNTJlZGVlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjYyNDFkMGJjZjQxOWRjZTA1ZmU5MDA2YzIwNWI0NjFiMDA1MzU4M2E0YmU1ZTY3YzA0NDkwMjg4NzZjMzM2NyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_600fe33f295d4ccfb5b53d95d98ff797",
+      "statement": "A unit test keeps news.json valid: days newest first with no repeated date or version and none empty, every item linking a site page with an icon of at least 48 px, and texts free of versions, PR numbers and programmer words.",
+      "evidence": [
+        {
+          "resource": "repo://tests/unit/news.test.tsx#L27-L73",
+          "version": "repo-lines-v1:sha256:ae4bf0fc28fb7cea108ca98438990e28b8322b9356b88a25fbf32dda52736ff3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1MzgzOWZkNTY4OWJkZjNlODQzMTYxMDJkYzYwNTM5OGM2ZDYyYTZjNTgzNzkxN2E5ODVjOTZkZWFiNDQ5MDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZTJmMDk3MjJiNWRmODY2OTUyZWRkNzA5ZDdmYTBjODcwYzk0NzY5OGQ3Mzc1OGQ5MzU2YzAxNmZlNmU1ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzNGE3MWU5ZTMyNjQxNTE1MzZlZTMxYTkzMmVlZjkwYjE4ZDY3YzllOTE2NDBiYmY0YmRkOTA0YjZkNTkwYjIifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.4.3",
+    "at": "2026-12-24T11:00:20.272Z"
+  }
+}

@@ -37,7 +37,7 @@ sources:
 generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Legacy link reports and URL map

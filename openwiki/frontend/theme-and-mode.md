@@ -20,6 +20,8 @@ sources:
     resource: repo://src/components/mode-toggle/strings.ts
   - id: openwiki-source-07f81967fe216b5934ba29f8
     resource: repo://src/components/site/AccountSlot.tsx
+  - id: openwiki-source-46dd74b36a0234facf9d5720
+    resource: repo://src/components/site/HeaderIsland.tsx
   - id: openwiki-source-2527b990816180ac80987e20
     resource: repo://src/components/site/site.css
   - id: openwiki-source-f25b5fdf49e0879a6c35a45e
@@ -32,10 +34,14 @@ sources:
     resource: repo://src/components/theme-picker/ThemePicker.tsx
   - id: openwiki-source-7bbd7fdf5fb5b6cce5ab17b3
     resource: repo://src/components/theme-picker/use-appearance.ts
+  - id: openwiki-source-4546b5f9c31ca4295866e12f
+    resource: repo://src/lib/browser-storage/keys.ts
   - id: openwiki-source-26cbb90573b94d9f318a007f
     resource: repo://src/lib/theme/mode-client.ts
   - id: openwiki-source-755be5e180b5a1d98afeee35
     resource: repo://src/lib/theme/mode-script.ts
+  - id: openwiki-source-eed451b6642cfc850b6252bb
+    resource: repo://src/lib/theme/mode-shell.ts
   - id: openwiki-source-50de3ef84ed8f70e008a2b8e
     resource: repo://src/lib/theme/mode-system.ts
   - id: openwiki-source-b494b075edb5673a1273c652
@@ -60,10 +66,10 @@ sources:
     resource: repo://tests/unit/theme-picker.test.tsx
   - id: openwiki-source-ca22a46c7864184d49dc01b8
     resource: repo://tests/unit/theme.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Theme and mode
@@ -100,29 +106,29 @@ The proxy's 410 page is not rendered by Next, so it does read both cookies, with
 
 ## Inline `<head>` script
 
-`src/lib/theme/mode-script.ts` runs before first paint:
+`src/lib/theme/mode-script.ts` runs before first paint. The layout renders it marked `data-mode-script`. When a page throws or answers its 404, Next sends almost empty HTML and React paints the layout in the browser, where a `<script>` drawn that way never runs and the page stayed Amakna dark for everyone; `runModeScript` (`src/lib/theme/mode-shell.ts`), which the header island calls in a layout effect, runs the script again whenever `data-js`, its mark, is missing.
 
 - It first sets `data-js` on `<html>`: JavaScript is running, so the guide's rewards bag starts closed from the first paint (without JavaScript its list shows open). See [Design system components](design-system-components.md#the-client-island-pageenhancements).
 - For the mode and the theme in turn, `pick` takes a valid cookie; without one it reads `localStorage` under the same key (`ta-mode`, `ta-theme`), takes a valid value and writes it back to the cookie. `localStorage` access sits in `try/catch`, so strict private browsing does not break the page.
 - The mode pattern is `dark|light|system`, defaulting to `dark`. An explicit mode becomes `data-mode`. With `system` the script sets `data-mode-pref="system"`, sets `data-mode` from `(prefers-color-scheme: light)` (dark without `matchMedia`) and adds a `change` listener that updates `data-mode` while `data-mode-pref` still says `system`.
 - It reads the Premium hint, the cookie `ta-premium=1` (only the exact value `1` counts), and with it sets `data-premium` on `<html>`.
 - The theme pattern lists all five themes, so an unknown value is ignored and the server's theme (Amakna) stays. A free theme becomes `data-theme`; a Premium one only with the hint. Without the hint a saved Premium theme stays in the cookie (recovered from `localStorage` too) and the page keeps Amakna, so the visitor's choice comes back if they become Premium again.
-- Last, it reads the home notice the visitor closed from `localStorage` (`ta-web:notice-closed`, `NOTICE_CLOSED_KEY` from `src/lib/site-copy/notice-key.ts`) and, when the value is a plain lowercase id, sets `data-notice-closed` on `<html>`; the rule rendered with the notice then hides it before paint (see [Home page](home-page.md#torres-notice)). A throwing `localStorage` is ignored here too.
+- Last, it reads the home notice the visitor closed from `localStorage` (`ta-web:notice-closed`, `NOTICE_CLOSED_KEY` from `src/lib/browser-storage/keys.ts`) and, when the value is a plain lowercase id, sets `data-notice-closed` on `<html>`; the rule rendered with the notice then hides it before paint (see [Home page](home-page.md#torres-notice)). A throwing `localStorage` is ignored here too.
 - It does not touch `<meta name="theme-color">`: React compares the head's metas on hydration and, if the script changed one, would add a second. `ModeToggle` updates it on mount.
 
 Because the script may change `data-mode`, `data-theme` and add `data-js`, `data-mode-pref` or `data-notice-closed` before React hydrates, `<html>` carries `suppressHydrationWarning`.
 
 ## Premium themes and the hint
 
-Public pages are stored once for everyone and the server reads no cookies, so before first paint the head script only has the hint to decide whether a Premium theme may show. The hint is not a check. The check is `applyPremium` in `src/components/theme-picker/picker-ui.ts`: `AccountSlot` calls it with every `/api/me` answer `getMe` gives it, which exist only when a session hint cookie, such as this Premium hint, made the browser ask (see [Site header, footer and search](site-shell-and-search.md#account-slot)). An answer without a boolean `signedIn` (a failed or odd response) changes nothing. Otherwise it writes the hint for one year when the answer says `premium: true` or deletes it, toggles `data-premium` on `<html>`, and sets `data-theme` to `resolveTheme` of the saved `ta-theme` cookie with that entitlement, syncing the gear's name even while the menu is closed. It never rewrites `ta-theme`. A signed-out answer also deletes this device's leftover offline copies (see [Saved guides and offline](../members/saved-guides-and-offline.md)). `applyPremium` lives in `picker-ui.ts`, not in a module of its own, so `AccountSlot` reuses that chunk instead of adding another `import()` to the guide's JavaScript.
+Public pages are stored once for everyone and the server reads no cookies, so before first paint the head script only has the hint to decide whether a Premium theme may show. The hint is not a check. The check is `applyPremium` in `src/components/theme-picker/picker-ui.ts`: `AccountSlot` calls it with every `/api/me` answer `getMe` gives it, which exist only when a session hint cookie, such as this Premium hint, made the browser ask (see [Site header, footer and search](site-shell-and-search.md#account-slot)). An answer without a boolean `signedIn` (a failed or odd response) changes nothing. Otherwise it writes the hint for one year when the answer says `premium: true` or deletes it, toggles `data-premium` on `<html>`, and sets `data-theme` to `resolveTheme` of the saved `ta-theme` cookie with that entitlement, syncing the gear's name even while the menu is closed. It never rewrites `ta-theme`. A signed-out answer also deletes this device's leftover offline copies, checked with the shared `OFFLINE_KEY` (see [Saved guides and offline](../members/saved-guides-and-offline.md)). An answer without Premium also removes the «Seguir donde ibas» record (`RESUME_KEY`), since the privacy policy says that key is used only with Premium, and dispatches `NO_PREMIUM_EVENT` so whatever the page still holds lets it go. `applyPremium` lives in `picker-ui.ts`, not in a module of its own, so `AccountSlot` reuses that chunk instead of adding another `import()` to the guide's JavaScript.
 
 ## Client modules: mode-client and mode-system
 
 The browser-side mode code is split by cost, because the header ships on every page under the 155 KB guide budget:
 
-- `src/lib/theme/mode-client.ts` is the minimal part, used by the header switch. `saveModePreference` writes the cookie and `localStorage` (inside `try/catch`; the cookie is enough if storage throws). `applyMode(mode)` removes `data-mode-pref`, sets `data-mode` and saves the mode, so pressing the switch leaves System.
+- `src/lib/theme/mode-client.ts` is the minimal part, used by the header switch. `saveModePreference` writes the cookie and `localStorage` through the shared storage helpers (`localStore` and `writeText` from `src/lib/browser-storage/storage.ts`, which never throw; the cookie is enough if storage is blocked). `applyMode(mode)` removes `data-mode-pref`, sets `data-mode` and saves the mode, so pressing the switch leaves System.
 - `src/lib/theme/mode-system.ts` adds System and is loaded only by the account's Apariencia card. `systemMode()` reads `prefers-color-scheme`; `currentModePreference()` reads `data-mode-pref` and `data-mode` from `<html>`; `applyModePreference(preference)` delegates explicit modes to `applyMode` and, for `system`, sets `data-mode-pref`, paints the device's mode, hooks a single `matchMedia` change listener and saves `system`.
-- `src/lib/theme/theme-client.ts` holds `changeTheme`, shared by the header menu and the account card: with View Transitions and without reduced motion it adds `vt-tema` to `<html>` and applies the theme inside `document.startViewTransition`, so the colors cross-fade; otherwise it applies it at once. Applying sets `data-theme`, writes the `ta-theme` cookie and writes `localStorage` inside `try/catch`.
+- `src/lib/theme/theme-client.ts` holds `changeTheme`, shared by the header menu and the account card: with View Transitions and without reduced motion it adds `vt-tema` to `<html>` and applies the theme inside `document.startViewTransition`, so the colors cross-fade; otherwise it applies it at once. Applying sets `data-theme`, writes the `ta-theme` cookie and writes `localStorage` through the same storage helpers.
 
 ## «Apariencia» header menu
 

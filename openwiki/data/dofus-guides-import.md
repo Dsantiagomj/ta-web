@@ -24,6 +24,8 @@ sources:
     resource: repo://scripts/import/live-slugs.ts
   - id: openwiki-source-5405923907e430198e1340e6
     resource: repo://scripts/import/media-by-url.ts
+  - id: openwiki-source-8092c7bdb3b37e9aac9fb6ad
+    resource: repo://scripts/stale-pages-notice.ts
   - id: openwiki-source-e4f4bdf04b81ed5ccb4bcf63
     resource: repo://src/lib/dofusdb/game-items.ts
   - id: openwiki-source-565145ae141e58b88a55fe5d
@@ -36,10 +38,10 @@ sources:
     resource: repo://tests/integration/import-dofus-guides.test.ts
   - id: openwiki-source-97156998ae416ce7b748cfeb
     resource: repo://tests/integration/import-dofus-items.test.ts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Importing Torre's Dofus guides
@@ -131,7 +133,7 @@ The script prints one line per guide (created, updated with the changed fields, 
 - Necesitarás after normalizing, group by group with subtitles, the subtitles with rows from several groups, where each row went and why, and the rows that went to «Otros»;
 - the quest list lines that became notes.
 
-On an error it destroys Payload and exits with 1.
+On an error it destroys Payload and exits with 1. When the run published something a visitor sees, it ends with a notice that the pages the server already cached keep the old content until the web service restarts or the one-day cache runs out (`noticeStalePagesOnExit`, see [Cache and revalidation](../architecture/cache-revalidation.md)).
 
 ## Tests
 

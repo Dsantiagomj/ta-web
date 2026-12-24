@@ -66,10 +66,10 @@ sources:
     resource: repo://tests/unit/media-storage.test.ts
   - id: openwiki-source-6a2de9393b334cd05466e8f0
     resource: repo://tests/unit/public-image-headers.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Media storage
@@ -132,7 +132,7 @@ Payload reads a GIF, WebP or TIFF with all its frames. sharp's AVIF encoder (lib
 
 ### Backfilling missing sizes: `pnpm media:sizes`
 
-Files uploaded before Payload generated sizes have none. `pnpm media:sizes` (`scripts/media-sizes.ts`) pages through `media`, asks `missingImageSizes` which sizes a record should have for its width and MIME type but has no file for, and re-uploads the original through Payload with the same filename and `overwriteExistingFiles`, so Payload creates the sizes and guides that link the file do not change. Records that are complete, or are not images `sharp` converts, are left alone, so the command can be rerun at no cost. Only the file says whether a GIF, WebP or TIFF is animated, so when such a record lacks an AVIF size (`mayBeAnimated`), the command reads the original and checks its frame count with sharp (`isAnimated`) before deciding: an animated file with all its WebP sizes counts as complete and is not re-uploaded, since its AVIF sizes must not exist. It prints counts and exits with code 1 when any file failed.
+Files uploaded before Payload generated sizes have none. `pnpm media:sizes` (`scripts/media-sizes.ts`) pages through `media`, asks `missingImageSizes` which sizes a record should have for its width and MIME type but has no file for, and re-uploads the original through Payload with the same filename and `overwriteExistingFiles`, so Payload creates the sizes and guides that link the file do not change. Records that are complete, or are not images `sharp` converts, are left alone, so the command can be rerun at no cost. Only the file says whether a GIF, WebP or TIFF is animated, so when such a record lacks an AVIF size (`mayBeAnimated`), the command reads the original and checks its frame count with sharp (`isAnimated`) before deciding: an animated file with all its WebP sizes counts as complete and is not re-uploaded, since its AVIF sizes must not exist. It prints counts and exits with code 1 when any file failed. Like every script that writes public content it calls `noticeStalePagesOnExit` before starting Payload, which warns on exit, only when the run saved something public, that pages the server already cached keep the old content (see [Cache revalidation on publish](../architecture/cache-revalidation.md)).
 
 `originalReader` finds each original where it lives, giving each download at most `READ_TIMEOUT_MS` (60 seconds, through an `AbortSignal` on `fetch` and on the S3 `send`), so one hung original fails alone instead of stopping the run:
 

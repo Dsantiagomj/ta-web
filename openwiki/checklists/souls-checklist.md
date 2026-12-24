@@ -12,8 +12,14 @@ sources:
     resource: repo://src/components/checklist/souls-ui.ts
   - id: openwiki-source-37f1e9e7d970a1cb4f17ee41
     resource: repo://src/components/checklist/SoulsIsland.tsx
+  - id: openwiki-source-ea96e8aa8083836e01ca0041
+    resource: repo://src/components/checklist/SoulsParts.tsx
+  - id: openwiki-source-fac2a76ac961739c4de141e9
+    resource: repo://src/components/trades/TradeSlot.tsx
   - id: openwiki-source-0955f7688eb9b939b9be90b1
     resource: repo://src/lib/checklists/progress/legacy-keys.ts
+  - id: openwiki-source-27cd3098f940f0ffe75b972f
+    resource: repo://src/lib/checklists/progress/souls-shown.ts
   - id: openwiki-source-64cb67184a332f58fce45aeb
     resource: repo://src/lib/checklists/queries.ts
   - id: openwiki-source-fac41510516a5e5583de89ff
@@ -26,10 +32,10 @@ sources:
     resource: repo://src/lib/checklists/souls.ts
   - id: openwiki-source-1addf1a05f8d53fe7dea95d6
     resource: repo://src/lib/dofusdb/map-items-monsters.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Souls checklist (Ocre)
@@ -98,7 +104,7 @@ Each soul card (`Soul`), modelled on Torre's tool, has the large image, the name
 - the search, «hide owned», backup and reset;
 - an animation when a soul is ticked and a celebration when a stage, or the whole list, is complete, none of it under reduced motion.
 
-React owns every node; the UI never moves one. On first run it brings over the old Ocre's `cosecha:done` once (`migrateSouls`); like the steps checklists, it skips that while the active character is read-only or a member session holds old progress for another character (`legacyHeld`, see [Checklist progress](progress.md)). With a member session it also starts the character picker in the header, as the steps checklists do (see [Checklist page](checklist-page.md#whose-progress)).
+React owns every node; the UI never moves one. It reads and writes souls through a progress view (`followProgress`, see [Checklist progress engine](progress.md#reading-and-writing-through-a-view)), so what another tab, island or the sync saves repaints the list without a reload, and on every render it hands the souls it shows to `showSouls` (`src/lib/checklists/progress/souls-shown.ts`), which «Cambiar almas» reads instead of loading the progress code again (see [Soul trades](../members/soul-trades.md)); the progress strip ends with the empty `.it-mount[data-trades]` slot the header account button fills for a member. On first run it brings over the old Ocre's `cosecha:done` once (`migrateSouls`); like the steps checklists, it skips that while the active character is read-only or a member session holds old progress for another character (`legacyHeld`, see [Checklist progress](progress.md)). With a member session it also starts the character picker in the header, as the steps checklists do (see [Checklist page](checklist-page.md#whose-progress)).
 
 ### The soul counter
 

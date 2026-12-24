@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4e20b823f5b6b89c59ffac3c6b05b2e721437e5232589690d612c2de5d9cb6ae",
+  "pageVersion": "sha256:c3fd2a3e34689ab1bfc4097ad69fb9b11bb7a688eb0a726d25ff90e4bbda0cba",
   "claims": [
     {
       "id": "claim_cb74801dca844af99590395d68fa512d",
@@ -68,20 +68,20 @@
     },
     {
       "id": "claim_f2ecd7617e864da78507931afeda79cf",
-      "statement": "CI runs a change-scope job, an install check, lint and format check, typecheck plus a stale Payload types check, unit tests, the import golden pages, build, integration tests in three parts, E2E in four parts with the dev environment E2E in the first, a four-part Lighthouse job and a dependency audit, each test job gated on the jobs the change scope selects.",
+      "statement": "CI runs a change-scope job, an install check, lint and format check, typecheck plus a stale Payload types check, unit tests, the import golden pages, build, integration tests in three parts, an informative coverage job, E2E in four parts with the dev environment E2E in the first, a four-part Lighthouse job and a dependency audit, each test job gated on the jobs the change scope selects.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L21-L312",
-          "version": "repo-lines-v1:sha256:9a85ad9400f87edc78ae681ea290d8715b28e2f598551a06a883bdf48e39aea4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjkyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlOWQ4MDE1NGVkNDJmYzVjNzc5YjEzMzE1NzhiNThiODljODAxZWFjZTc0ZjI0Y2Q0OGViNGEyMzU3OTQwYTk1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwZDhiOWY4MDAyNjQyMmNkNDNmNzU2YzljYWRhZGUzZGJjMzVkY2FkODFmNTk3YTI3OTdmYTZhZmU1MWIwZDQ5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0OWUwYjFlM2Q0ZmQxMmE3N2U5NDM0YjlhODYzN2RiMDVlN2NkMDE3MzNiNGJkYWNhOTEyNzcwNzQ3ZTMyYzM4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3MDVlZmVhYWEwYWI2ZGVjOGNiOGQ5ZGJjMzc0NDViNjRjYTBmNjI3MmJkMmRmOWE5ZjVhYTEyYTlmMWUwZDgzIn0"
+          "resource": "repo://.github/workflows/ci.yml#L21-L350",
+          "version": "repo-lines-v1:sha256:0927276924e026666c89a7fa7f6ea33fc8d72cdfd534f83c8f68a701bd11452d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlOWQ4MDE1NGVkNDJmYzVjNzc5YjEzMzE1NzhiNThiODljODAxZWFjZTc0ZjI0Y2Q0OGViNGEyMzU3OTQwYTk1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwZDhiOWY4MDAyNjQyMmNkNDNmNzU2YzljYWRhZGUzZGJjMzVkY2FkODFmNTk3YTI3OTdmYTZhZmU1MWIwZDQ5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0OWUwYjFlM2Q0ZmQxMmE3N2U5NDM0YjlhODYzN2RiMDVlN2NkMDE3MzNiNGJkYWNhOTEyNzcwNzQ3ZTMyYzM4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3MDVlZmVhYWEwYWI2ZGVjOGNiOGQ5ZGJjMzc0NDViNjRjYTBmNjI3MmJkMmRmOWE5ZjVhYTEyYTlmMWUwZDgzIn0"
         }
       ]
     },
     {
       "id": "claim_9b875d3dbff74efdba556c2e0374efc5",
-      "statement": "The Pruebas job always runs, depends on every job, and fails when the change-scope job did not succeed, when any job failed or was cancelled, or when a job the change scope requested did not succeed.",
+      "statement": "The Pruebas job always runs, depends on every job except the informative coverage job, and fails when the change-scope job did not succeed, when any job failed or was cancelled, or when a job the change scope requested did not succeed.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L313-L346",
+          "resource": "repo://.github/workflows/ci.yml#L351-L384",
           "version": "repo-lines-v1:sha256:00dee521a3bac827163db3fe99341d6de7e4a8cacb9d5bfdc52c711db01c623a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzMGNmZjYzMDg5ZjJjYjE2MzQ0ZTkwM2RkNmE2M2NlODQyODkzYmJmMzAwMTVmOTYxYmUxNGMxN2FlNmYwZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxNzk1OTNjNjhmNGEwMzNiMDA2M2NlY2ZkMjZiY2UyMmVhMmYwNzE5ZWQ5NjZmYWU5OGUzNmQ2YTViZmEzNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhN2I4YzcxYWQzMDljMmFiMGE2NDNhZjJkNGE2YzdiMzUxOTcwYzQwYmM4ZmM4NjcxM2JmZTkxMmFiNTdjMzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -91,7 +91,7 @@
       "statement": "The audit job fails on critical production advisories and only warns on high ones, reading the lockfile without installing.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L288-L312",
+          "resource": "repo://.github/workflows/ci.yml#L326-L350",
           "version": "repo-lines-v1:sha256:c26ac43dae32f89af50ac775653cf52c704ef166fac7d015d58608beda56fa54:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhZjgwMGE5NDY3ZDZmZTAxM2I3YjJlODk0YTZkYTkzZmJjYWMwYTNkYTdmMjMzYzExZDU5NDBiODMwNTEwYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkOGI5ZjgwMDI2NDIyY2Q0M2Y3NTZjOWNhZGFkZTNkYmMzNWRjYWQ4MWY1OTdhMjc5N2ZhNmFmZTUxYjBkNDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyMzEyNGEyYWEyOTQxMDA1YWMzMTBmMTllMDhhMmFhNTZkMGRlMDBlNjcwOGIyMzkzYWJjMzJiZmY5ZjEzMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwNWVmZWFhYTBhYjZkZWM4Y2I4ZDlkYmMzNzQ0NWI2NGNhMGY2MjcyYmQyZGY5YTlmNWFhMTJhOWYxZTBkODMifQ"
         }
       ]
@@ -118,11 +118,11 @@
     },
     {
       "id": "claim_5881d6485a664dc0bbf24d5137353535",
-      "statement": "Prettier ignores all Markdown files, the generated openwiki/ directory, the saved Squarespace pages the import parsers read in tests/fixtures/squarespace/, tests/fixtures/dofus-guides/, tests/fixtures/pages/, tests/fixtures/section-pages/ and tests/fixtures/import-golden/pages/, and the golden outputs in tests/fixtures/import-golden/expected/.",
+      "statement": "Prettier ignores all Markdown files, the generated openwiki/ directory, the saved Squarespace pages the import parsers read in tests/fixtures/squarespace/, tests/fixtures/dofus-guides/, tests/fixtures/pages/, tests/fixtures/section-pages/ and tests/fixtures/import-golden/pages/, the saved legal pages in tests/integration/fixtures/legal-texts/, and the golden outputs in tests/fixtures/import-golden/expected/.",
       "evidence": [
         {
-          "resource": "repo://.prettierignore#L16-L29",
-          "version": "repo-lines-v1:sha256:1c116216239d85b8c0f290e740dd5f924a38d896641eaecdfb3ff866d13211f2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5ODE5Y2Y3YjM3YTI1NThiNmFhZGQwZGE1ZjliZDBjNDFmOTk0OTYxYmY1ZjBhNDZmYzRkZThhMzQwMDI1ZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljYzM1N2UxYjNjYzAzZjgxM2I5YTM0M2JmNmIwOWZiMTdiMGY5ODhhNzE2N2UxMzllMDY1OWY3Mzg1ZWM3ODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzYTRmOTcxNzNkNDc0OWY1ZDVmMDYxZTMyYmE2YjRjYjg4OGM1M2U3Yzc5ZTkyMDI3NTI4OTQ1M2I5NTAzNTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxYmNjMGZhYWE0YmE3OTZjYTJhYzc5ZGU3ZWI2MGI0MGVlMTZhMGI2ZDhmY2M3NDdhZDgwMWY4M2EzNTFhODUifQ"
+          "resource": "repo://.prettierignore#L16-L30",
+          "version": "repo-lines-v1:sha256:29ee356116594489adff9ef3cf37d8cd6701bdd69960e2e396a9d9d66e64f2c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5MjIxODgzOGY1MWExNDYyNWRhZmU2NTRlZGRkNjBhYmE4YWRiZThiN2VhMjdiZGJhODBkMDM2MTVmZDEzODQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiZDEyM2JiODk0ODc1YzFlZjQ0NDFkYjU1ZDQ1MjU4ODlkYWZmNDEyMWI4MGM4YjY0NjBlYmZhZTY2NWRlYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5MTE1MjQ5NzM5Nzk5MzM0YmQwN2YxMjljYmQ5YTg3MTJmNDQ2YWYzODYzNTQ2MjM4ZmU2OTAzODNiMWJmYzAifQ"
         }
       ]
     },
@@ -145,7 +145,7 @@
           "version": "repo-lines-v1:sha256:681a2ab45df376853d35360d90c85e406f34334e52337ba22122c1d4482278cf:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjgxYTJhYjQ1ZGYzNzY4NTNkMzUzNjBkOTBjODVlNDA2ZjM0MzM0ZTUyMzM3YmEyMjEyMmMxZDQ0ODIyNzhjZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjgxYTJhYjQ1ZGYzNzY4NTNkMzUzNjBkOTBjODVlNDA2ZjM0MzM0ZTUyMzM3YmEyMjEyMmMxZDQ0ODIyNzhjZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzc1MjViZGU0NjkwMTE1N2FjNjBhY2UwOGI1NmEwY2IzY2ZmMDY5NTFiNDVkZjdlOTcwZGQ5YmExNTJhOWNhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzNiMmM4OTBiOWFmNjY4NDI4ZTFkM2FiNzRiNWI0ODA2ZGYwMTc3NzgyMzZjOGExMThjMGRkODA1YzQ5MDU2NyJ9"
         },
         {
-          "resource": "repo://package.json#L104-L104",
+          "resource": "repo://package.json#L107-L107",
           "version": "repo-lines-v1:sha256:f76c7d72bbb6a2cc73b1d8c43f3eb767482679b7ad350f6079ad2dc3935f68c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjc2YzdkNzJiYmI2YTJjYzczYjFkOGM0M2YzZWI3Njc0ODI2NzliN2FkMzUwZjYwNzlhZDJkYzM5MzVmNjhjOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjc2YzdkNzJiYmI2YTJjYzczYjFkOGM0M2YzZWI3Njc0ODI2NzliN2FkMzUwZjYwNzlhZDJkYzM5MzVmNjhjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmU0MWQyNTJjNmRjNjBhNTExYjYzNzc0ODkyNWU0MzdkZWRkYmU4NDc3OWY5OWRmMTcwMzExYzA1NTRhZjY0MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTY1ZDFmZDI2OWQwMjVmNDIzYmQyNDIxZTk2M2Q4YTVhNWFhOTRjZjIxNzFhOWUwZGUyNWNkZTQ0YzQ4M2Y3NSJ9"
         },
         {
@@ -159,7 +159,7 @@
       "statement": "The Lighthouse job runs pnpm test:lhci in four parts with LHCI_SHARD, each on its own empty Postgres and the restored .next cache, and uploads each part's reports and assertion results as an artifact for 7 days.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L227-L286",
+          "resource": "repo://.github/workflows/ci.yml#L265-L324",
           "version": "repo-lines-v1:sha256:4ae65e21a38c2a0231ffcf35d10eb1b2de8e35e76b4dff9db5593ca9b7ae4800:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4MTY4OTY2ZDE1NjA3ODk1ZDcyYjFjYmFlN2FkZGI1ODYyNTE5NDdlNmI4MWJhZWE3M2JkOGUzYzgzNGI3MDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZjQ1ZDJiYzIxMDg5NWU2N2JkMWQyMGRhYWFjMWI1OTgyYTc2NjQwODI5ZmQxZjFiYjRhNjk5NTUyOTI5NDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5NDE4NzgzNDZmMDY3MzZjZDI3NTBjMjkyYWNkOWVjODQ1N2RlOTg0NzllYzg2MzhlZjRhYmE5NGY0NjI2ZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlODE1ZDcxMDllZWVlZDlhYTE1YzY3NTcyYTI4MWNlMWI3MDgwYzY3NThjZTM1ZGZhOTliMDhiMjhlYTIxMTkifQ"
         }
       ]
@@ -173,11 +173,11 @@
           "version": "repo-lines-v1:sha256:ef3250238ec8f2ceee2b0922eb2f057f38800e2361257f1649cd173815e48793:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiNThhYWIyZTJkMTFlYTg0MWM3MGJmOWFkZjFiODIxYTY0ZGQyYjMzZjNhNWYxYWJmZWY1ZjAxMmNlYWJhNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2NGEzMjBhNTFjNjBhMDEzMTI0MGM4NDUyYjZhMzVjNjljMGVmMmNmZjc3MzQ1OWUzZjBiMWM2MzY5NjgwODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmYmYzYmFmYjc1NWZmYTdlYmQ0OGUxNzVjMzlmYTM3OGFiY2NhNzE3ODFmMzc2NWEzOWZmOTEwYmU3YjBjMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhYzdkNTAyNjk1ODkwOWU0YjBhZDg1ZjFlOTBiMzA3MWVjMWI5MmQ1ZDI1NmJiZmJmNGNmYjI5MzE4NjZlMGMifQ"
         },
         {
-          "resource": "repo://package.json#L82-L83",
+          "resource": "repo://package.json#L84-L85",
           "version": "repo-lines-v1:sha256:dd79d455d961131e9c4965656b9d7d21ca9215b96ef30e60fd59c72fd9f6e9fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjMyY2UxY2YyYzk5NDY2Mjk1ZTFmZDgwNTM5OGIyZWUxMGZiNjMxZTRkYzZhZmFiMjg2YTcxOTk4YTUwYzJlOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGYxNjdlMWU0MDQ1NzIyMzA1NjNlN2IyNDY5YWU1Mzk3NDg0ZWRiY2E1OGUwZTJiYWViY2RjZDA5ZWM4NDc1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGNlNDVmMDA4YjIyYjUwNjM1NTgyNDU4Yjc3NzEyNjE4Nzc5YmQ2MDdjY2QyZDY5ODI0MzUxMDMyNDdjYjk5MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzU0MTQ0N2UwZTQzN2VkY2ZkNThlMmYxZDljMzVjYjk2OGVjNmJjMGYyMWFmZmM4OGUzNDA2MDI3MjJhYmQzYiJ9"
         },
         {
-          "resource": "repo://package.json#L93-L94",
+          "resource": "repo://package.json#L95-L96",
           "version": "repo-lines-v1:sha256:51e451f0095184a0813aacb5204e13438da5e8dbeda6f8572ee56bc11222da43:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjhjMDg4NWQ4NjZlMWVhZDMwMmIyNTJiZGZjODQ4MmZhYmJiOTQ3MjE3NThmODViYTg1ZTM1NmM2N2RmODlhMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM2NWZkMTYzY2FiMTA4N2QzODk0MjY4ZjNiYThkNjczMmRlMjY3NmVlMmU2NDM5NzA0MTMwZTQ4MTc4ZjJiZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzkyOTYwOTc2YzhmMDUwZjAxYjhjMzc5MWQyZWFkMmRmOTkzZmY5OGI3MzJlNDYyOGUxM2NlMDA0YzVkZDI2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWY5MzJmMmE2OTRjMmVlMmIxMGE5MTIzMDc0YjI0YTE3NmQ3NDQ5M2I5ZWEzZjJmNDMwOGJhZDJjNjA3MzI4NyJ9"
         }
       ]
@@ -205,7 +205,7 @@
           "version": "repo-lines-v1:sha256:a702f3fff8da21f294b56c213d768da9c72078935b9324d45602051f58ed25b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmMDQwOTQwMjg4NDEwYTRjMDhkYWVlY2YyYWUwN2MyMzgzYTE4YjYyODJlZTZmOTA5ODc3YTZhOGQ4ZTdlN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhZjE3ZTg0ZTZjYWQ1MTc2YjA0MTdmNzA2MTYwOTVmMTgwMDIzMTg1NzIzNDYwYjY2NTU2M2ZkNzBmYWQxMDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci.yml#L207-L209",
+          "resource": "repo://.github/workflows/ci.yml#L245-L247",
           "version": "repo-lines-v1:sha256:5ab4d1798d1e8ffec1848e4d04ef3666f6aa612266d7e516edb67cef5bb62184:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTM0MTgwZDBkZjQxNThiMjAzYThiODMzYzhhM2JlZmQ0ZWUxZWUzZjhhMTMwMDNkZTg3NGJkYWZjMDcxOGU1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzNiMGJkN2I2YjlkYWU5MTc5ZGU3MDQxNTdkNzRkNWJmYzA0MzAxZmVjOGNiMTBkMDBmNDRjZjJjZGNkNzFkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmI0YWIzMzAzMzc4MWM1NzYyODM4YWE2NTI5ZGYxMTVkMjdjOTUyZDkxNTI1NzdkYTA5NDI5MzZlNjA2ZmExZiJ9"
         },
         {
@@ -219,12 +219,12 @@
       "statement": "ci-scope.ts classifies changed files as docs, offline or full, with the highest scope winning and unknown files counting as full, and maps docs to install, lint and audit, offline to adding typecheck, unit, integration and import, and full to every job.",
       "evidence": [
         {
-          "resource": "repo://scripts/ci/ci-scope.ts#L1-L83",
-          "version": "repo-lines-v1:sha256:c155aa3f3c93d89f42e2c5a2059a145d6e6ccb7f8ed8de2030ce283846888966:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmMWE5YzFkNDAxNzY0NzAyYjY1MzgxOWVkNmUyZmI1NjQ5NDcwZGViYzc3MGIzMWU2MjY4MjljZDUzM2RmMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxNGFmZmQzM2U0OWY3NGQxNmM4NjY3MTIwZTk5ZGI0ZTA0NTkwOTIxZGNiYmI2OWI5ODZmNTMwZTYwN2JiNzUifQ"
+          "resource": "repo://scripts/ci/ci-scope.ts#L1-L84",
+          "version": "repo-lines-v1:sha256:fac3bc5e375232eeb26c4cc432a151ff5047373a376e47b01911903d8492c48e:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmMWE5YzFkNDAxNzY0NzAyYjY1MzgxOWVkNmUyZmI1NjQ5NDcwZGViYzc3MGIzMWU2MjY4MjljZDUzM2RmMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxNGFmZmQzM2U0OWY3NGQxNmM4NjY3MTIwZTk5ZGI0ZTA0NTkwOTIxZGNiYmI2OWI5ODZmNTMwZTYwN2JiNzUifQ"
         },
         {
-          "resource": "repo://tests/unit/ci-scope.test.ts#L1-L178",
-          "version": "repo-lines-v1:sha256:f992e36d8bf87ef41ffa1246ac0fd065524106131339699d23f8d27a9d05c26b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0ZjMxODcyZjI0N2IzZjg0MmY4MzhkN2VjZTVhMWRiYTJmMGNiZjk1NTBkMTgxNjA5MjJkODRkODVlYTRmZTljIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMjM1MjU4OWMzNGQzYzYwNjg1OTMxYjZlY2M0ZDUwOTkxYTdjNTZjOGZiYTI4OTQxMTQ2NTc2OTAyNzJjYWMzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1In0"
+          "resource": "repo://tests/unit/ci-scope.test.ts#L1-L181",
+          "version": "repo-lines-v1:sha256:2a506da3d9ec841c6a4dbe594ea9d6e4010033f4c0786334af1e1dbad0dc4ad7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0ZjMxODcyZjI0N2IzZjg0MmY4MzhkN2VjZTVhMWRiYTJmMGNiZjk1NTBkMTgxNjA5MjJkODRkODVlYTRmZTljIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMjM1MjU4OWMzNGQzYzYwNjg1OTMxYjZlY2M0ZDUwOTkxYTdjNTZjOGZiYTI4OTQxMTQ2NTc2OTAyNzJjYWMzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1In0"
         }
       ]
     },
@@ -237,7 +237,7 @@
           "version": "repo-lines-v1:sha256:61136947f608b38e4a365e8a6870008a0a77b22bc394129890f89d87ecab0765:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZDgwMTU0ZWQ0MmZjNWM3NzliMTMzMTU3OGI1OGI4OWM4MDFlYWNlNzRmMjRjZDQ4ZWI0YTIzNTc5NDBhOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmNTU5NzljZTczMDIwMzNlNmIyZmQ3ZDg4ZjUzN2EzYjhlMDkxZWEzMDVjODExZmZhMTI3NGJmNTc2NGVhNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5ZTBiMWUzZDRmZDEyYTc3ZTk0MzRiOWE4NjM3ZGIwNWU3Y2QwMTczM2I0YmRhY2E5MTI3NzA3NDdlMzJjMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljMzAwZmIxMzdjMzY5ZWExNzQwZDQwZjFkNjA5YmQ0ZDIzMTM5NGNjMjBkM2ZiOTY3N2E5YTdkZGRhNThiOGMifQ"
         },
         {
-          "resource": "repo://scripts/ci/ci-scope.ts#L85-L97",
+          "resource": "repo://scripts/ci/ci-scope.ts#L86-L98",
           "version": "repo-lines-v1:sha256:0f8eb5de38826b37d8888b51588007356c4e7d384767dffaabbf1b5e86c52dde:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiOTM0YWE4Yjk5MmJiYWMwOGRkOGMwOWEyNjFmOTI5YWYxZTc0MGEzNTMwYTY4MThlMzdhZTRkYTIxNGM4YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3NDY1ODhkMmQ3M2I0ZTJkOTgzNGVkNDk3OWExOGUwOTgxMGQ0NWM1ZTAwY2VjYTJhZDgwZWVlOTg2YjdmZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -258,11 +258,11 @@
     },
     {
       "id": "claim_65a97e5bb9d841ca8304b8cee6e0825c",
-      "statement": "The offline scope lists the refresh-game-data, guide reward, shown-items, summary-text, legacy-link report, links audit, URL map, seed-site-copy, dungeon-notes, payload-script, media-sizes, zone-backgrounds, fix-lost-letter-slugs and fix-alignment-numbers scripts, scripts/links-audit/, scripts/slugs/ and scripts/alignment/ with the other offline scripts.",
+      "statement": "The offline scope lists the changelog, news-plan, stale-pages-notice, refresh-game-data, guide reward, shown-items, summary-text, legacy-link report, links audit, URL map, seed-site-copy, dungeon-notes, payload-script, media-sizes, zone-backgrounds, fix-lost-letter-slugs and fix-alignment-numbers scripts, scripts/links-audit/, scripts/slugs/ and scripts/alignment/ with the other offline scripts, and vitest.coverage.mts with the Vitest configs.",
       "evidence": [
         {
-          "resource": "repo://scripts/ci/ci-scope.ts#L29-L47",
-          "version": "repo-lines-v1:sha256:f98cf6b4cf5036f9c061bcf858fcbfaa2274bcd5bc73dd826e440f4919d5b0f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkYWM1MGFkZDBlNWJlMDUzMzA2ZTkwYTYyNmEzZmJlZTgzMGVhN2Y2MjQzM2IyZmM0N2I4YzIxNzc4ODI4YWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwOTNkMWUxYTdmMGFjZWU0YTNjZWU5OWVlZDZhZjc4N2IzZGRhMGU2NWQxMDdhMmY4ZjFiZjIyODA4ZGNhZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0ODQ2ODJmMzg0YjA0YzgwYWNhNmYzN2ViYzBlZTIyMjM1NmJlYTRiYjAwMWZhZDYxMDFmZGQ0MTE3ZDBjNmYifQ"
+          "resource": "repo://scripts/ci/ci-scope.ts#L29-L48",
+          "version": "repo-lines-v1:sha256:764ecf316300ecd3eeb98c583d0089bd9d63b02656706eb36ae2e011425bb87f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkYWM1MGFkZDBlNWJlMDUzMzA2ZTkwYTYyNmEzZmJlZTgzMGVhN2Y2MjQzM2IyZmM0N2I4YzIxNzc4ODI4YWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwOTNkMWUxYTdmMGFjZWU0YTNjZWU5OWVlZDZhZjc4N2IzZGRhMGU2NWQxMDdhMmY4ZjFiZjIyODA4ZGNhZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0ODQ2ODJmMzg0YjA0YzgwYWNhNmYzN2ViYzBlZTIyMjM1NmJlYTRiYjAwMWZhZDYxMDFmZGQ0MTE3ZDBjNmYifQ"
         }
       ]
     },
@@ -281,8 +281,8 @@
       "statement": "The Importación job runs pnpm test:import when the change scope selects import.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L106-L115",
-          "version": "repo-lines-v1:sha256:a54ad8bf09f6f431848c6d04339a2f320b5e4a8e8f3d92d575cad1973f6d4e15:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3MDc1ZTEwNTcyNzYwMTkzZTZiZTZlOWE3NzI3Y2VmZDZmYjExZDU5YWUxNzk3NjJlZDRiZjlkN2Y2MTg1MjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYzNlOWQ2NWUxMGVkOWE2OTY0ZTNkOWExMTM2YTYwMDY0ZjkwMTEyYWQzYzgxMDg2NmJlYzA1NDA2ODRiOTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1NDIwZTkzNjJmNjAwNDFmZDcwMmJmZmVkNzVhMzMwOTA5NWE2N2QyMjEwMDZkMzcwOWQ2MGJkYWFjYWRhN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1MzU0MWUyOGUzMWE0NTJkZGQ0MjA3NmY5M2RmNGZlZjE0NDFlYWI3ODViYTM2NjcxZTc4OGE5NWQ3MGRmMGQifQ"
+          "resource": "repo://.github/workflows/ci.yml#L116-L125",
+          "version": "repo-lines-v1:sha256:a54ad8bf09f6f431848c6d04339a2f320b5e4a8e8f3d92d575cad1973f6d4e15:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3MDc1ZTEwNTcyNzYwMTkzZTZiZTZlOWE3NzI3Y2VmZDZmYjExZDU5YWUxNzk3NjJlZDRiZjlkN2Y2MTg1MjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYzNlOWQ2NWUxMGVkOWE2OTY0ZTNkOWExMTM2YTYwMDY0ZjkwMTEyYWQzYzgxMDg2NmJlYzA1NDA2ODRiOTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5ODY4ZjNhMmFiNDZjYjI1ODhhMGE4ZGY4NjUyNjMxZjU5Y2ZhN2Y1ZmU0Mjg0ZTIwMDJiODE1ZTU2Mzc2NTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1MzU0MWUyOGUzMWE0NTJkZGQ0MjA3NmY5M2RmNGZlZjE0NDFlYWI3ODViYTM2NjcxZTc4OGE5NWQ3MGRmMGQifQ"
         }
       ]
     },
@@ -291,12 +291,12 @@
       "statement": "Integration tests run in three parts with vitest --shard, each with its own Postgres service, and E2E runs in four parts with playwright --shard, the dev environment suite running only in the first part and each part uploading its Playwright report on failure.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L134-L166",
-          "version": "repo-lines-v1:sha256:bbc6cd8316089f999eee1cc577e6d38f912a0e26f45eb7510390a0ba204750da:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0ZTNlY2ZlYjAzNGMzNmVkN2MxNTUxOTU3ZThhMDZiNWU2MjI2OTg5MWU4ZDAyYTVjZmQxNTZjMzA1ZGIwOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4OWE1MTNlNjIwZDkzOGRiOWM4YjQyNDcwNGJkMTVkMmUyYmJmMGJlOWMxODI5M2RkYzlhZDE2NzNmMzNmMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4M2NlMTMxNmQxYTkxNmMwMGNiZDdmYTI3Zjk4Y2ZiZmExZjNiNWIyMmI0OWI0ZTYwNjFkYTZjMmE4ZGUzMzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhYWZhM2RmOTg2MmRkMGNmMDY4MWViOWRhZjU1MDA0MzRmNTUzOTJlZGIyYTAwNzE2YzQ0NDNmNzU0Y2EwMGYifQ"
+          "resource": "repo://.github/workflows/ci.yml#L144-L186",
+          "version": "repo-lines-v1:sha256:0622e14abf61f577790b62576c2957fe52690561d84ddf388184be8962cf0496:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0ZTNlY2ZlYjAzNGMzNmVkN2MxNTUxOTU3ZThhMDZiNWU2MjI2OTg5MWU4ZDAyYTVjZmQxNTZjMzA1ZGIwOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhZTZlNzI5MTZkNjM0MTM2YjkxNWI3YTVmY2Y5NTUxZDM4ZjE3YjY5ODk0ZGUwZTMxMmQ1NmRjMzMzNDkyOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4M2NlMTMxNmQxYTkxNmMwMGNiZDdmYTI3Zjk4Y2ZiZmExZjNiNWIyMmI0OWI0ZTYwNjFkYTZjMmE4ZGUzMzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2ODYzNGU4YTM1YjhmODk3ZDhhZDI5MTNlNWFhYTIzN2FkMzZiZGU3NzRmYzM1OTc2OTI2MjBkY2QwZTA1NmYifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci.yml#L168-L225",
-          "version": "repo-lines-v1:sha256:c20b17acdba1f903af40d2fc5788e884909ad33f17fc2f362f5b20a349dd69ca:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMmUwNzM1ZWNjOTk0NWEwODIwMWRhMDIxNjEyOGE3YTkwNGFkZWZlZDMxY2MxMmM1MzZhZTBlNGZiY2M4MzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZjQ1ZDJiYzIxMDg5NWU2N2JkMWQyMGRhYWFjMWI1OTgyYTc2NjQwODI5ZmQxZjFiYjRhNjk5NTUyOTI5NDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzOGYwNWJkN2EyOWUwYjZmY2Q5MmU0MGUyZDk2NjRiMTJhMmUzNzJhMzY5MGFlNGFiZDEzNjUxNWZhYzlhMTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhZDBiMzRjZmFhOWM4ODQ2ZGY1NTFiNzNhNjY2ZjFhY2EzMzI4MWRkMTkzNjFkMTIxZDliMjg1YzE0YmVhYTgifQ"
+          "resource": "repo://.github/workflows/ci.yml#L206-L263",
+          "version": "repo-lines-v1:sha256:c20b17acdba1f903af40d2fc5788e884909ad33f17fc2f362f5b20a349dd69ca:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMmUwNzM1ZWNjOTk0NWEwODIwMWRhMDIxNjEyOGE3YTkwNGFkZWZlZDMxY2MxMmM1MzZhZTBlNGZiY2M4MzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZjQ1ZDJiYzIxMDg5NWU2N2JkMWQyMGRhYWFjMWI1OTgyYTc2NjQwODI5ZmQxZjFiYjRhNjk5NTUyOTI5NDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyMGViMWVjZmQ1MGUxNzY0MGNmMWM2NmM0ZjUyZDA0Zjk3MTJjZDY1Zjc1ZDdlYWEzZDFmNmJlNjRiOTAyYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhZDBiMzRjZmFhOWM4ODQ2ZGY1NTFiNzNhNjY2ZjFhY2EzMzI4MWRkMTkzNjFkMTIxZDliMjg1YzE0YmVhYTgifQ"
         }
       ]
     },
@@ -316,7 +316,7 @@
       "evidence": [
         {
           "resource": "repo://docs/legacy/security.md#L5-L74",
-          "version": "repo-lines-v1:sha256:fdad7878a9cedaf11d61a8af3c5f245a1b30a7e582d0ad9c39218f4b314623b4:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMjRjNTAzOTE0Njg5ZGM5YWNhM2EyNzEyNTRiNjU1ZmZkNDhmMDMzODRmNjRhYmFkNWQzY2I4YmViZDFkM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlMGQ5M2RhYjk2NDUwNzIyMzlhMGVmMDkyNzAyZGIxOWYyODg2ODg5N2Q4MzFiNmJlMjk4YTgwYjU2YmMwZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyNWMzY2EyMjdlZGZmZGZjZjNkOTc3NjVjZTA0ODg0OGJlMWU0Y2M0NmViMzc5ZjhmNGQzYzJmNjM5NmY0ZWEifQ"
+          "version": "repo-lines-v1:sha256:0725c7f9bc1fd675f802c982ced1b2a9e7b4e29069e668bbf1efe2696b0c375b:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMjRjNTAzOTE0Njg5ZGM5YWNhM2EyNzEyNTRiNjU1ZmZkNDhmMDMzODRmNjRhYmFkNWQzY2I4YmViZDFkM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlMGQ5M2RhYjk2NDUwNzIyMzlhMGVmMDkyNzAyZGIxOWYyODg2ODg5N2Q4MzFiNmJlMjk4YTgwYjU2YmMwZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyNWMzY2EyMjdlZGZmZGZjZjNkOTc3NjVjZTA0ODg0OGJlMWU0Y2M0NmViMzc5ZjhmNGQzYzJmNjM5NmY0ZWEifQ"
         }
       ]
     },
@@ -385,10 +385,32 @@
           "version": "repo-lines-v1:sha256:d04284bde4abe8190102e42a474f3e968c1693504d9294d2f8eb19d87ce998a2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDA0Mjg0YmRlNGFiZTgxOTAxMDJlNDJhNDc0ZjNlOTY4YzE2OTM1MDRkOTI5NGQyZjhlYjE5ZDg3Y2U5OThhMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDA0Mjg0YmRlNGFiZTgxOTAxMDJlNDJhNDc0ZjNlOTY4YzE2OTM1MDRkOTI5NGQyZjhlYjE5ZDg3Y2U5OThhMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWI2OTUxNDU0YWFhMjgyNzUyN2FlNzZjNzNiMDQ4NmM1NGZhMjdjZjA2NGNhOTVjMWYyYzIyYTIzYWM1ZWVlOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTg2ZDAzMWY0ODMzZjJkZDI4ZDdkM2Q2OGFjM2U0Mjc5NzUzNDkyODg0N2Q4OGU3MzJlY2IzMzFhMThkMWJmZCJ9"
         }
       ]
+    },
+    {
+      "id": "claim_2061bf37c1ea4a8bb3cc45e56cafa0f7",
+      "statement": "The Unitarias job and each Integración part run with COVERAGE set to their part and upload the coverage report for one day, and the Cobertura (informativa) job merges those artifacts with pnpm coverage:report, continues on error and is not among the jobs Pruebas needs.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L174-L204",
+          "version": "repo-lines-v1:sha256:1cb967f8ddf74f9e571c8d1785159f500e176c234bf1791731e90f5574d05ea2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzZDRmZGEzNDc1NDk2ODZkYTEwODkzOTc4YzczNTk2ZjI2YzZmM2QzMjQ2NjIyZGRkNDcwMTY1MzIyYjUzMTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwNzE3YzhkN2JhOTZmMTg1ZTEwMzczNTc0MDVhODdlY2UzZGRlODQxZjZhOTQ0ZDc1NTcxYjc5MWM3MzU4MTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwMWQyY2ViZjA5NGM1YjM1YjY4NDBhZDgxOWNjN2E2ZWRiNmYyZmQ1YWZiMjExOTVlYWJlMmJkNDY2Y2RkZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhYWZhM2RmOTg2MmRkMGNmMDY4MWViOWRhZjU1MDA0MzRmNTUzOTJlZGIyYTAwNzE2YzQ0NDNmNzU0Y2EwMGYifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/ci.yml#L351-L355",
+          "version": "repo-lines-v1:sha256:d433054c434beba3ef08b2d1123cc12cd28172845cff4b0bce903d279b39eacf:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjMwY2ZmNjMwODlmMmNiMTYzNDRlOTAzZGQ2YTYzY2U4NDI4OTNiYmYzMDAxNWY5NjFiZTE0YzE3YWU2ZjBlZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWQ3ODFiMGZjZmMzZTQ3ZTg2NTlmNTQ2MDZhYWIzMzRmMTY0NWE2NDQxMmYwNmE0YmZhZTg1NTBhMmIyMDI3MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmE3YjhjNzFhZDMwOWMyYWIwYTY0M2FmMmQ0YTZjN2IzNTE5NzBjNDBiYzhmYzg2NzEzYmZlOTEyYWI1N2MzMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWNlYTcyMDJhMDAxNDk3YzgzY2ZhMTM3NmIzNDlmMDAyMzhmZTRiZDNiZDljZTg0NDdhOWI1MWIzNDc2Mzk0NSJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/ci.yml#L96-L115",
+          "version": "repo-lines-v1:sha256:d61f5a96768d7368b86cdc3f1559ef7f72d7457e1bc5cda7a69f010c364f9b5a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwNzhkOTg1N2MzNjYxZTAzZGZlYmM4OTc2OTdkY2M0Njg0MGE0ZjIyM2YxNzY2NjUwNjE4MGYzOGZjMGYzYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzODAyMWEzNTU1MzBkN2Y4ZTZjNDk5MjQ1MTFiZjM5NDIwOTRlNzVmMDk3MDI1NTQ3ZmE2ZTUwNDhhYWMzZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4ZDEyZjUzM2MzOTA4MjA1YjkwNDg3OTIzNmZjM2ZjMGMwZTE3NDQwZTQ4NjljOWZlMjQyYzQ4MjU4M2M4OWMifQ"
+        },
+        {
+          "resource": "repo://package.json#L69-L69",
+          "version": "repo-lines-v1:sha256:eac542228839e7b9c40c17b8f6a60422658181ba6ff819810fc76e99b89eefe2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFjNTQyMjI4ODM5ZTdiOWM0MGMxN2I4ZjZhNjA0MjI2NTgxODFiYTZmZjgxOTgxMGZjNzZlOTliODllZWZlMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFjNTQyMjI4ODM5ZTdiOWM0MGMxN2I4ZjZhNjA0MjI2NTgxODFiYTZmZjgxOTgxMGZjNzZlOTliODllZWZlMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGU4NjgzNTIxOTg3NmNmMmM2ZGNjYWNiMjAwYjMzZTIxNGExNzJkMWVlZTlhMmVmZmU3MjU2NjcwMjBhMDYwNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjIzZmNhNmFlZmRiMTU5Y2JhMmIyMzZhOTQ0ZjliYzgxMTgzN2UxMjc5ODY2Zjc4MmYyNmIxM2JjZmQ4MDYwOCJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-23T11:00:26.233Z"
+    "at": "2026-12-24T11:00:20.272Z"
   }
 }

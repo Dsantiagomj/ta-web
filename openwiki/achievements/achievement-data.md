@@ -5,7 +5,7 @@ description: The four achievement collections (DofusDB achievements and categori
 tags: [achievements, payload, collections, dofusdb, autofill, slugs]
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 sources:
   - id: openwiki-source-b086b6b1802f507b0e5a4c8f
     resource: repo://scripts/dungeon-notes.ts
@@ -29,6 +29,8 @@ sources:
     resource: repo://src/collections/editorial-access.ts
   - id: openwiki-source-2de0435ed289d1d9851c5592
     resource: repo://src/collections/public-change.ts
+  - id: openwiki-source-24de97f928cdb5ae90f176b5
+    resource: repo://src/collections/published-collection.ts
   - id: openwiki-source-a93f1ff2ed8916a30885274d
     resource: repo://src/collections/root-slug.ts
   - id: openwiki-source-c59753480751a9469ce8e192
@@ -77,6 +79,8 @@ sources:
     resource: repo://tests/integration/achievement-pages.test.ts
   - id: openwiki-source-1abfd2c4434a55eb5477aebf
     resource: repo://tests/integration/legacy-slugs.test.ts
+  - id: openwiki-source-af04d6dd2bdf9fdf9c68bf97
+    resource: repo://tests/integration/panel-roles.test.ts
   - id: openwiki-source-69a5fa7edb72294e823509c1
     resource: repo://tests/unit/achievement-dofusdb-values.test.ts
   - id: openwiki-source-708b869c6870099fa6d5fe52
@@ -85,7 +89,7 @@ sources:
     resource: repo://tests/unit/achievement-route-model.test.ts
   - id: openwiki-source-cbf5c4f18a579bd2ca1d824f
     resource: repo://tests/unit/dofusdb-map-achievement.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 ---
 
 # Achievement data model
@@ -148,7 +152,9 @@ The page form arranges its fields in three unnamed tabs (A-22): «Misiones» (me
 
 The metalogro form is laid out for Torre rather than in storage order (all of it is `ui` fields and collapsibles, so the stored data did not change). From the top: `DocContext` says what a metalogro is and where it shows (it has no page of its own, only its tile on `/metalogros`); one `PanelNote` banner says once that the name and section come from DofusDB and that what Torre corrects or empties stays so, replacing the per-field DofusDB notes; then the `category` link; a collapsible «Lo que lee la gente» with `name`, `intro` and `guides`; a collapsible «Cómo sale en /metalogros» with `section` (picked through `OptionCards`, one card per section with how that section orders), `representative` and the `TilePreview` of the index tile; and `order` folded in the technical details collapsible (`foldTechnical`), with a placeholder saying it only counts in «Misiones generales e historias». `slug` and `state` stay in the sidebar. The strings are `achievementStrings.groupPanel` in `src/lib/achievements/strings.ts`; the shared pieces are described in [Panel dashboard and editing aids](../cms/panel-editing-aids.md). The tile preview picks the image with `src/components/metalogro-admin/preview-model.ts`, the same rule as the public tile: an NPC's right render or a monster's image, with Torre's correction applied and nothing when Torre hid the character.
 
-Both collections share their read rules with quest guides through `src/collections/editorial-access.ts`: panel users read everything including drafts; everyone else reads documents whose `_status` is `published`. Any panel account creates and updates, but only an `admin` deletes (`isAdmin`), because the refresh creates these documents (see [Admin panel](../cms/admin-panel.md) for the roles). A `beforeDelete` hook (`refuseReferencedDelete` from `src/collections/delete-guard.ts`) also refuses to delete an achievement page or metalogro that a guide still points at, naming the guides. Both keep up to 50 versions per document.
+Achievement pages are built with `publishedCollection` (`src/collections/published-collection.ts`), the helper every collection Torre publishes at `/<slug>` shares: it sets the read rules, drafts, the shared slug check, the slug redirects, the «Actualizado el» date and the cache hooks, and each collection adds its own fields and delete rule. Metalogros are not built with it, because their slug is an anchor of `/metalogros`, but they declare the same rules by hand. Both share their read rules with quest guides through `src/collections/editorial-access.ts`: panel users read everything including drafts; everyone else reads documents whose `_status` is `published`. Any panel account creates and updates, but only an `admin` deletes (`isAdmin`), because the refresh creates these documents (see [Admin panel](../cms/admin-panel.md) for the roles). A `beforeDelete` hook (`refuseReferencedDelete` from `src/collections/delete-guard.ts`) also refuses to delete an achievement page or metalogro that a guide still points at, naming the guides. Both keep up to 50 versions per document.
+
+The panel's «Duplicar» button saves the copy as a draft. A copy starts without the DofusDB link (`clearOnDuplicate` on `achievement` and `category`), because two documents may not link the same record, and without `importSnapshot`; its slug is the original's with `-copia`, then `-copia-2` and so on (`copySlugOnDuplicate` in `src/collections/root-slug.ts`), instead of Payload's « - Copy», which is not a valid address.
 
 ### Locked fields
 

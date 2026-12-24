@@ -24,8 +24,12 @@ sources:
     resource: repo://src/lib/ads/networks.ts
   - id: openwiki-source-32a7837c67d78266b808cc8b
     resource: repo://src/lib/ads/validate.ts
+  - id: openwiki-source-fab989e861c1d7f1b4d790cd
+    resource: repo://src/lib/site/cached-read.ts
   - id: openwiki-source-dca604e662a0d79c401fba6f
     resource: repo://src/lib/site/csp.ts
+  - id: openwiki-source-01f990e0303471b855257171
+    resource: repo://src/lib/site/data-cache.ts
   - id: openwiki-source-13697ff46e81b49dcb27ba68
     resource: repo://src/styles/globals.css
   - id: openwiki-source-305220e6dc5fc89907c24b88
@@ -34,10 +38,10 @@ sources:
     resource: repo://tests/unit/ad-networks.test.ts
   - id: openwiki-source-6fae1772cb09867ac07a4ac6
     resource: repo://tests/unit/ads.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Advertising
@@ -71,7 +75,7 @@ Administrators can paste the whole `<script>` tag a network gives them. A `befor
 
 ## Cache and invalidation
 
-`loadAdsSettings` reads the global on the server with `overrideAccess` through `unstable_cache` under the `ads` tag, revalidating after a day like the rest of the data cache. The global's `afterChange` hook calls `revalidateAds`, which expires the tag and schedules the CDN purge, so the next visit loads the new networks and the new ads.txt (see [Cache and revalidation](../architecture/cache-revalidation.md)).
+`loadAdsSettings` (`src/lib/ads/load.ts`) reads the global on the server with `overrideAccess` through `cachedList` (`src/lib/site/cached-read.ts`), the `unstable_cache` wrapper of the site's lists, under the `ads` tag (`ADS_TAG`), revalidating after a day (`DATA_CACHE_REVALIDATE`) like the rest of the data cache. The global's `afterChange` hook calls `revalidateAds`, which expires the tag and schedules the CDN purge, so the next visit loads the new networks and the new ads.txt (see [Cache and revalidation](../architecture/cache-revalidation.md)).
 
 ## The head script
 

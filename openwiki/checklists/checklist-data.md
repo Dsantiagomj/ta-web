@@ -20,6 +20,8 @@ sources:
     resource: repo://scripts/import/import-checklist-progression.ts
   - id: openwiki-source-5e5a9deaf2d00890b3600afb
     resource: repo://scripts/import/import-checklists.ts
+  - id: openwiki-source-8092c7bdb3b37e9aac9fb6ad
+    resource: repo://scripts/stale-pages-notice.ts
   - id: openwiki-source-82fd380b426498feb2af7f7d
     resource: repo://src/collections/checklist-rules.ts
   - id: openwiki-source-c74463529d89880b13383ea1
@@ -30,6 +32,8 @@ sources:
     resource: repo://src/collections/editorial-access.ts
   - id: openwiki-source-14b74cda6fb31c51d7062a0d
     resource: repo://src/collections/locked-once-saved.ts
+  - id: openwiki-source-24de97f928cdb5ae90f176b5
+    resource: repo://src/collections/published-collection.ts
   - id: openwiki-source-4f2e53306895c158accd92ec
     resource: repo://src/collections/revalidate-guides.ts
   - id: openwiki-source-af5afd2d1725747befedf675
@@ -50,10 +54,10 @@ sources:
     resource: repo://tests/unit/checklists-collection.test.ts
   - id: openwiki-source-7b3622645d9508310c14db47
     resource: repo://tests/unit/next-config.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Checklist data and import
@@ -67,7 +71,7 @@ Checklists live in the `checklists` collection (`src/collections/Checklists.ts`)
 
 ## The collection
 
-`checklists` sits in the panel's «Contenido» group, with drafts (up to 50 versions), live preview through `/vista-previa`, the one-line publish status and `defaultSort: 'order'`. Its top-level fields:
+`checklists` is built with `publishedCollection` (`src/collections/published-collection.ts`), like the other collections Torre publishes at `/<slug>`, which gives it the panel's «Contenido» group, read access to published documents for visitors, create and update for panel users, drafts (up to 50 versions), the shared slug space and changed-slug redirects, «Actualizado el» and the one-line publish status. On top of that it sets live preview through `/vista-previa`, `defaultSort: 'order'`, its own delete rule and `disableDuplicate`. Its top-level fields:
 
 | Field | What it holds |
 |---|---|
@@ -195,7 +199,7 @@ A new ported checklist is created as a draft in «En preparación», so Torre re
 - for each souls checklist, its soul count and the monsters missing or lacking game data (run `pnpm data:refresh` before publishing it);
 - what it would fetch and upload.
 
-Only with `--apply` does it write.
+Only with `--apply` does it write. Like the other database scripts it calls `noticeStalePagesOnExit`, which warns on exit, only when it saved something public, that pages the server already stored keep the old content until the web service restarts or they expire within a day (see [Cache revalidation on publish](../architecture/cache-revalidation.md)).
 
 **Reruns keep Torre's edits.** Each write stores what the import wrote per field in `importSnapshot`. On a rerun a field is rewritten only when its stored value still equals the snapshot; a field Torre changed is left alone and reported. The fields depend on the entry: a ported checklist with steps writes name, description, order, Dofus guide, Squarespace link, prerequisites, steps, `completedBy` and `legacy`; a souls checklist the entry fields plus kind, quest and `legacy`; a link entry only the entry fields. Step zones are tracked separately per stepId, so a new zone reaches a step even when Torre edited other fields of the steps, while a zone he changed stays. Steps are compared and rewritten without their `captures`, which this import does not bring: a rewritten step keeps the souls it already had (`keepCaptures`). A rerun with no changes writes nothing. The catalog's `ambience` (`forest` for the Silvestre, `snow` for the Hielos) is written only when the checklist is created; after that the field is Torre's. If Torre has a draft in progress, the change goes to his draft and is not published. A step keeps its stepId through reimports via its `legacyNumber`, and the resolve segments, step references and optional quests are written with those stepIds.
 

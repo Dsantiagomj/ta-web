@@ -10,8 +10,6 @@ sources:
     resource: repo://scripts/alignment/quest-numbers.ts
   - id: openwiki-source-bcacbc59a75c894fb379881b
     resource: repo://scripts/fix-alignment-numbers.ts
-  - id: openwiki-source-acca2e871fe004f24b362dc3
-    resource: repo://src/app/(frontend)/%5Bslug%5D/achievement-data.ts
   - id: openwiki-source-6a9f262dafd7786ce50a74e8
     resource: repo://src/app/(frontend)/%5Bslug%5D/AchievementView.tsx
   - id: openwiki-source-cb49e3c4d1015b8673e71275
@@ -42,16 +40,16 @@ sources:
     resource: repo://src/components/game/quest-done-island.ts
   - id: openwiki-source-a19416c9f54c24ae8460b19b
     resource: repo://src/components/game/QuestDone.tsx
-  - id: openwiki-source-0ebfb54fe4d367f0fc663c82
-    resource: repo://src/components/site/AccountButton.tsx
   - id: openwiki-source-2a67994ef743619f0decb35a
     resource: repo://src/components/site/Breadcrumb.tsx
+  - id: openwiki-source-43a7e5a3bc1475d9018ffb02
+    resource: repo://src/components/site/use-account-start.ts
   - id: openwiki-source-34975589d0e682c3e93c6920
     resource: repo://src/endpoints/game-data-refresh.ts
-  - id: openwiki-source-014c13a445f559e314d219dd
-    resource: repo://src/lib/achievements/cache.ts
   - id: openwiki-source-6c5141b803eb1f150eb8e36d
     resource: repo://src/lib/achievements/page.ts
+  - id: openwiki-source-03d26eaf344f070f583d38ec
+    resource: repo://src/lib/achievements/published.ts
   - id: openwiki-source-e73131df56ebe53f18c77bc5
     resource: repo://src/lib/achievements/queries.ts
   - id: openwiki-source-5adac35ccfda79779c93cc21
@@ -70,10 +68,16 @@ sources:
     resource: repo://src/lib/guides/need-notes.ts
   - id: openwiki-source-dc75d15d5eb9ed82ac1d5f2b
     resource: repo://src/lib/planner/queries.ts
+  - id: openwiki-source-fab989e861c1d7f1b4d790cd
+    resource: repo://src/lib/site/cached-read.ts
   - id: openwiki-source-01f990e0303471b855257171
     resource: repo://src/lib/site/data-cache.ts
   - id: openwiki-source-0fa0f0f5e78cf27e39bf0e1c
     resource: repo://src/lib/site/doc-tag.ts
+  - id: openwiki-source-4ce53faeba840c49a0c7717e
+    resource: repo://src/lib/site/read-access.ts
+  - id: openwiki-source-251b6789ad4b215dfbf6c52c
+    resource: repo://src/lib/site/stored-maps.ts
   - id: openwiki-source-0ea598c55dee67445d1c39bb
     resource: repo://src/lib/zones/background.ts
   - id: openwiki-source-1f65cb688406ef2eb6ebe494
@@ -84,10 +88,10 @@ sources:
     resource: repo://tests/unit/achievement-page.test.ts
   - id: openwiki-source-11e7656b6f45e0df5e5226e7
     resource: repo://tests/unit/alignment-quest-numbers.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Achievement page
@@ -115,7 +119,7 @@ An achievement page in state `preparing` has no public page: the query filters i
 
 The public `/<slug>` page is ISR: it is generated on the first visit and regenerated at most once a day (`revalidate = 86400`, the time Railway's CDN also keeps its HTML) or when a save expires its tags, which also schedules a purge of the CDN's HTML (see [Cache revalidation](../architecture/cache-revalidation.md)); it never reads the request (see [Request pipeline](../architecture/request-pipeline.md)).
 
-`loadAchievementPage` (`src/app/(frontend)/[slug]/achievement-data.ts`) is wrapped in React `cache`, so the page and its metadata share one read per request. It reads only published pages, through `unstable_cache` with two tags, the page's own `docTag('achievement-pages', slug)` (`achievement-pages:<slug>`) and `dataTag('achievement-pages')` (`data:achievement-pages`), both from `src/lib/site/doc-tag.ts`, and a one-day `revalidate` (`ACHIEVEMENT_PAGES_REVALIDATE`, which is `DATA_CACHE_REVALIDATE` from `src/lib/site/data-cache.ts`, in `src/lib/achievements/cache.ts`). The collection tag `achievement-pages` no longer marks this read: it marks only the lists every page shows (the menu, the counts, search and the indexes). Regenerating the page only rereads that cache, so Postgres gets no query while nobody publishes.
+`loadAchievementPage` (`src/lib/achievements/published.ts`) is wrapped in React `cache`, so the page and its metadata share one read per request. It reads only published pages, through `cachedDoc` (`src/lib/site/cached-read.ts`), the `unstable_cache` wrapper every page read shares, with two tags, the page's own `docTag('achievement-pages', slug)` (`achievement-pages:<slug>`) and `dataTag('achievement-pages')` (`data:achievement-pages`), both from `src/lib/site/doc-tag.ts`, and a one-day `revalidate` (`DATA_CACHE_REVALIDATE` from `src/lib/site/data-cache.ts`). The cache stores JSON, so the read's maps (the quest givers, the items the notes name and the dungeon bosses) are stored as pairs and rebuilt before rendering (`storeMaps` and `restoreMaps` in `src/lib/site/stored-maps.ts`). `cachedDoc` also warns before a read nears the 2 MB limit where Next stops storing it. The collection tag `achievement-pages` no longer marks this read: it marks only the lists every page shows (the menu, the counts, search and the indexes). Regenerating the page only rereads that cache, so Postgres gets no query while nobody publishes. The draft preview calls the same `readAchievement` without the cache, from `src/app/(frontend)/vista-previa/[slug]/preview-data.ts`.
 
 The preview has its own loader in `src/app/(frontend)/vista-previa/[slug]/preview-data.ts`: with a panel session it calls `readAchievement(slug, { preview: { user } })` without the cache, so it gets the latest draft, including pages in `preparing`, and `hydrateAchievement(stored, true)` marks it as a preview. Without a session there is nothing to show and the route answers 404.
 
@@ -241,7 +245,7 @@ The page's only client island is the guide's `PageEnhancements`, here for the re
 
 ### Quest done marks
 
-The quest list takes part in «Misiones hechas en toda la web» (see [Checklist progress](../checklists/progress.md)). `NumberedQuests` writes each row's `questIds` into a `data-q` attribute through `questMarkAttr` in `src/lib/checklists/progress/quest-mark.ts`: space-separated for alternatives, joined with `+` for a row that asks for all of them, and `AchievementQuests` renders one `QuestListLock` under its heading: a line that says what Premium gives with «Ver Premium». The markup is the same for everyone, because the page is ISR; CSS on `html[data-premium]` decides whether the lock shows. The marks themselves come from the Premium quest-done island, which the header account button loads only for a Premium session and which reads the `data-q` rows, not from the page's own islands.
+The quest list takes part in «Misiones hechas en toda la web» (see [Checklist progress](../checklists/progress.md)). `NumberedQuests` writes each row's `questIds` into a `data-q` attribute through `questMarkAttr` in `src/lib/checklists/progress/quest-mark.ts`: space-separated for alternatives, joined with `+` for a row that asks for all of them, and `AchievementQuests` renders one `QuestListLock` under its heading: a line that says what Premium gives with «Ver Premium». The markup is the same for everyone, because the page is ISR; CSS on `html[data-premium]` decides whether the lock shows. The marks themselves come from `quest-done-island.ts`, which `use-account-start.ts`, the part of the account button that starts with a session, imports only for a Premium member and only once the page shows a row with quest IDs. The marks themselves come from the Premium quest-done island, which the header account button loads only for a Premium session and which reads the `data-q` rows, not from the page's own islands.
 
 ## Breadcrumb
 

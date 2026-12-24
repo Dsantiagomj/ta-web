@@ -26,10 +26,16 @@ sources:
     resource: repo://src/components/offline/SaveGuide.tsx
   - id: openwiki-source-0ebfb54fe4d367f0fc663c82
     resource: repo://src/components/site/AccountButton.tsx
+  - id: openwiki-source-43a7e5a3bc1475d9018ffb02
+    resource: repo://src/components/site/use-account-start.ts
+  - id: openwiki-source-89adbedeb13374903e7f2cfe
+    resource: repo://src/components/site/use-page-slots.tsx
   - id: openwiki-source-355927ee171fe71b0786ac63
     resource: repo://src/lib/content-date/rule.ts
   - id: openwiki-source-56ac242ff1755ba25d783405
     resource: repo://src/lib/members/account-data.ts
+  - id: openwiki-source-455887abbc29d8d479ff740c
+    resource: repo://src/lib/members/route.ts
   - id: openwiki-source-0d30456024aefaadb609beee
     resource: repo://src/lib/members/schema.ts
   - id: openwiki-source-abf537ba5ff6fb79d02d7bf0
@@ -48,10 +54,10 @@ sources:
     resource: repo://src/lib/saved-guides/http.ts
   - id: openwiki-source-8e3281e24ef5c9bb646bbcf3
     resource: repo://src/lib/saved-guides/store.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Saved guides and offline copies
@@ -80,7 +86,7 @@ AccountButton ──► startOffline ──► GET /api/guardadas ──► sync
 | `DELETE /api/guardadas/[id]` | Same checks up to the id; no Premium needed, so a lapsed member can still empty their list. Answers 204, also when repeated. |
 | `POST /api/guardadas/[id]/visto` | Same checks up to the id; sets `seen_at` to now and answers 204. |
 
-Saving is Premium; listing and removing are not, so the list stays in the account after Premium ends. Unexpected failures go through `replyToFailure`, so a member deleted mid-request gets 401 instead of 500 (see [Member accounts and sign-in](accounts-and-auth.md)).
+Saving is Premium; listing and removing are not, so the list stays in the account after Premium ends. All four handlers run through `memberRoute` (`src/lib/members/route.ts`), and the writes spend their own `saved-guides` counter in `member_rate_limit`. The published-guide lookup reads Payload with a visitor's permissions (`VISITOR`), so drafts never count. Unexpected failures go through `replyToFailure`, so a member deleted mid-request gets 401 instead of 500 (see [Member accounts and sign-in](accounts-and-auth.md)).
 
 ## Update alerts
 
@@ -94,7 +100,7 @@ The alert shows in three places:
 
 ## The Save button
 
-The ISR quest header only renders an empty slot, `[data-save-guide]` with the guide id (see [Quest guide page](../frontend/guide-page.md)). `AccountButton`, which exists only with a session, imports `SaveGuidePortal` in its own chunk and renders it into that slot with a portal, so visitors never download it.
+The ISR quest header only renders an empty slot, `[data-save-guide]` with the guide id (see [Quest guide page](../frontend/guide-page.md)). `AccountButton`, which exists only with a session, finds that slot through its `usePageSlots` hook (`src/components/site/use-page-slots.tsx`), imports `SaveGuidePortal` in its own chunk and renders it into the slot with a portal, so visitors never download it. The button's toasts use the site-wide `showToast`.
 
 - With Premium (from the latest `/api/guardadas` answer, which can be newer than `/api/me`), the button toggles «Guardar» / «Guardada» through the API, shows a spinner while the copy downloads and «Lista sin conexión en este dispositivo» once this device has it. Toasts report saved, saved online only (no offline support or the device switch is off), the 200 cap, or failure. It renders nothing until the list arrives, so the label never flips.
 - Free or lapsed, the same button opens a small popover with the Premium lock and «Ver Premium»; a click outside or Escape closes it.
@@ -105,7 +111,7 @@ The ISR quest header only renders an empty slot, `[data-save-guide]` with the gu
 
 ## Offline copies on the device
 
-`src/lib/offline/start.ts` runs in the browser, started by `AccountButton` when the member has Premium or the device still holds offline state. It re-syncs when the network returns, when the tab becomes visible after 30 minutes, and on `ta-web:offline-sync` (save, remove, the switch). Only one tab syncs at a time through the `ta-web:offline-sync` Web Lock, and a request during a run queues one more run. Each step publishes a snapshot on `ta-web:offline-changed` for the button, the menu and the list.
+`src/lib/offline/start.ts` runs in the browser, started by `AccountButton`'s `useAccountStart` hook (`src/components/site/use-account-start.ts`) when the member has Premium or the device still holds offline state. A list request that does not come back whole changes nothing on the device. It re-syncs when the network returns, when the tab becomes visible after 30 minutes, and on `ta-web:offline-sync` (save, remove, the switch). Only one tab syncs at a time through the `ta-web:offline-sync` Web Lock, and a request during a run queues one more run. Each step publishes a snapshot on `ta-web:offline-changed` for the button, the menu and the list.
 
 `syncDevice` (`src/lib/offline/sync.ts`):
 

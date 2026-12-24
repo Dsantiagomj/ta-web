@@ -10,6 +10,8 @@ sources:
     resource: repo://src/app/(frontend)/compacto/%5Bslug%5D/page.tsx
   - id: openwiki-source-d06f792e9c840e97e2654fa2
     resource: repo://src/app/(frontend)/compacto/layout.tsx
+  - id: openwiki-source-c05a919766447a21a1f351a7
+    resource: repo://src/components/checklist/step-loader.ts
   - id: openwiki-source-a124930b2083afde71a653d6
     resource: repo://src/components/game/compact/CompactLock.tsx
   - id: openwiki-source-ea933ab235df2da8348e53aa
@@ -18,8 +20,14 @@ sources:
     resource: repo://src/components/game/GuideBody.tsx
   - id: openwiki-source-520f9d6826534fa21bd94f64
     resource: repo://src/components/game/GuideViewSwitch.tsx
+  - id: openwiki-source-2f1dd3b66405eb81991b80aa
+    resource: repo://src/components/game/overlay/ChecklistOverlay.tsx
   - id: openwiki-source-20ca0e77a1b58754feaa7efd
     resource: repo://src/components/game/overlay/ChecklistWindow.tsx
+  - id: openwiki-source-b232dafc1907f2e084f74588
+    resource: repo://src/components/game/overlay/grown.ts
+  - id: openwiki-source-1eb12599a72049973c194d9e
+    resource: repo://src/components/game/overlay/guide-window.ts
   - id: openwiki-source-592108a27bbc000d15596e56
     resource: repo://src/components/game/overlay/GuideOverlay.tsx
   - id: openwiki-source-25e69e844bb7c7a35d5ad881
@@ -42,10 +50,12 @@ sources:
     resource: repo://src/components/game/overlay/window-parts.tsx
   - id: openwiki-source-231761ea7db75e92c98c9a96
     resource: repo://src/components/game/QuestHeader.tsx
-  - id: openwiki-source-0ebfb54fe4d367f0fc663c82
-    resource: repo://src/components/site/AccountButton.tsx
+  - id: openwiki-source-89adbedeb13374903e7f2cfe
+    resource: repo://src/components/site/use-page-slots.tsx
   - id: openwiki-source-266f19a9b67b641d0f589fb3
     resource: repo://src/lib/guides/compact.ts
+  - id: openwiki-source-5305ce0c047c685b3c0168ef
+    resource: repo://src/lib/site/on-demand.ts
   - id: openwiki-source-417e72e90ce562fb7b07c3ad
     resource: repo://tests/e2e/cuentas-compacto.spec.ts
   - id: openwiki-source-d65b74cb3a90dc935af54e43
@@ -58,10 +68,10 @@ sources:
     resource: repo://tests/unit/guide-overlay-slot.test.tsx
   - id: openwiki-source-ae1f21cda3a3ab5155b7eb55
     resource: repo://tests/unit/guide-overlay.test.tsx
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Compact mode and the in-game overlay
@@ -94,9 +104,9 @@ For a Premium member the page renders the same `QuestGuideView` with `compact`:
 
 ## «Encima del juego»
 
-On the full guide, `QuestHeader` renders an empty slot (`span.qhead__save[data-overlay-guide=<slug>]`) when the guide passes `overlay`, which `QuestGuideView` does outside compact mode. On a checklist the progress strip renders another, `span.ck-encima[data-overlay-checklist=<slug>]` (see [Checklist page](../checklists/checklist-page.md)). The header's account button, only for a Premium member, looks for either slot on each route after load (the guide's first) and imports `OverlayPortal`, which exports both entries: `OverlayPortal` renders `GuideOverlay` into the guide's slot and `ChecklistOverlayPortal` renders `ChecklistOverlay` into the checklist's, each through a portal with the page's `h1` as the title. Both live in one lazy chunk on purpose: a second `import()` in `AccountButton` slowed the loading of its own chunk on every signed-in page. A free account or an ended Premium gets nothing, and the ISR HTML stays the same for everyone. On the compact guide, `GuideOverlay` still arrives as `viewTools` next to the switch.
+On the full guide, `QuestHeader` renders an empty slot (`span.qhead__save[data-overlay-guide=<slug>]`) when the guide passes `overlay`, which `QuestGuideView` does outside compact mode. On a checklist the progress strip renders another, `span.ck-encima[data-overlay-checklist=<slug>]` (see [Checklist page](../checklists/checklist-page.md)). The header's account button, only for a Premium member, looks for either slot on each route after load (the guide's first, in `usePageSlots`, `src/components/site/use-page-slots.tsx`, which fills every signed-in slot of the page) and imports `OverlayPortal`, which exports both entries: `OverlayPortal` renders `GuideOverlay` into the guide's slot and `ChecklistOverlayPortal` renders `ChecklistOverlay` into the checklist's, each through a portal with the page's `h1` as the title. Both live in one lazy chunk on purpose: a second `import()` from the account button slowed the loading of its own chunk on every signed-in page. A free account or an ended Premium gets nothing, and the ISR HTML stays the same for everyone. On the compact guide, `GuideOverlay` still arrives as `viewTools` next to the switch.
 
-The two windows share their plumbing. `useOverlayWindow` (`use-overlay-window.tsx`) opens the window dressed like the page, or focuses it when already open; it shows the blocked message, follows theme and mode, forgets the window when it closes and closes it when the page unmounts. `OpenButton`, in the same file, is the «Encima del juego» button with its picture-in-picture icon. `window-parts.tsx` holds what both windows draw: the folded screenshots and their large view, the step text, the ← and → keys (`useArrowKeys`), and `useWindowTools` (text size, `/travel` copy, the status toast and the large screenshot).
+The two windows share their plumbing. `useOverlayWindow` (`use-overlay-window.tsx`) opens the window dressed like the page, or focuses it when already open; it shows the blocked message, follows theme and mode, forgets the window when it closes and closes it when the page unmounts. What the window draws is a separate chunk (`onDemand` in `src/lib/site/on-demand.ts`: `guide-window.ts` for a guide, `ChecklistWindow` for a checklist), because few visits ever open it: the button starts loading it when the pointer, focus or a finger comes near (`onNear`), and the window itself opens first, inside the click, so waiting for the network cannot get it blocked. If the chunk cannot load, the window closes and the page shows the toast «No pudimos abrir la ventana. Revisa tu conexión e inténtalo otra vez.». `OpenButton`, in the same file, is the «Encima del juego» button with its picture-in-picture icon. `window-parts.tsx` holds what both windows draw: the folded screenshots and their large view, the step text, the ← and → keys (`useArrowKeys`), and `useWindowTools` (text size, `/travel` copy, the large screenshot, and the status messages, which use the site's shared toast placed in the window's own document).
 
 A large screenshot opens in its own window next to the small one (`openShotWindow` in `shot-window.ts`), inside the click that asks for it, because the browser blocks a popup without a user gesture. The small window used to grow instead, but Picture-in-Picture cannot be moved, Chrome pushes it back on screen when it grows, and shrinking it needs a gesture that Escape is not; closing a window needs none. `bigSize` sizes the window to the thumbnail's proportion (16:9 until the thumbnail has loaded), up to 70% of the screen and 1280 × 860. `shotPlacement` puts it to the left of the small window, or to its right when it does not fit, or centred over it, level with its bottom edge and always inside the screen. The popup is named `ta-captura`, so another screenshot reuses it and is resized and moved there. Escape or a click in it closes it, and so do Escape in the small window, closing the small window and leaving the page (`pagehide`). If the browser will not open it, the screenshot shows inside the small window as before. Chrome remembers a Picture-in-Picture window's size, so a window closed while grown by v1.24.0 left a `ta-encima-agrandada` mark; `takeGrown` removes it and the next window opens once at its own size (`preferInitialWindowPlacement`).
 
@@ -115,7 +125,7 @@ The current step is saved per guide in `localStorage` under `ta-encima:<slug>` (
 
 `ChecklistOverlay` (`ChecklistOverlay.tsx`) is the same button in the checklist's progress strip; it opens `ChecklistWindow` (`ChecklistWindow.tsx`) through `useOverlayWindow`. The window keeps no progress of its own. It reads the checklist from the page the island already painted (`readChecklist` in `read-checklist.ts`): every step from the step list (`.ck-row[data-n]`), with its number, name, zone and whether it is done (`data-done`), and each quest of a step the page already loaded with its progress key, name, guide link, level, giver, start coordinates, notes, lock, state (`done`, `wait`, `stop` or `todo`, from the row's `data-state`) and how it is marked (`quest` with its ✓, `stop` for one the step leaves halfway, `take` for one that is only picked up). A `MutationObserver` on the page reads it again whenever the island repaints, so done quests, locks, the percentage and newly loaded steps reach the window.
 
-The page carries only the steps already opened (see [Checklist page](../checklists/checklist-page.md#steps-and-objetos-on-demand)), so a step the page lacks is `loading`, or `error` when its row says the load failed. `requestStep` asks the checklist island for a step with the `STEP_REQUEST` event; the window asks for the step it shows and, once that one is there, the next one, so moving on does not wait. While a step is coming the window says «Cargando el paso…» and the big button is disabled; when it fails it says «No se pudo cargar el paso.» with «Reintentar». When nothing on the page takes the request, the row is left marked failed rather than waiting forever. A position in a step that has not arrived keeps its intent (`pending`, or `last` when moving back), and `settle` fixes the quest when the step arrives. To mark, the window presses the page's own buttons, so locks, «Deshacer», read-only characters and the account sync work exactly as on the page.
+The page carries only the steps already opened (see [Checklist page](../checklists/checklist-page.md#steps-and-objetos-on-demand)), so a step the page lacks is `loading`, or `error` when its row says the load failed. `requestStep` asks the checklist island for a step with the `STEP_REQUEST` event; the window asks for the step it shows and, once that one is there, the next one, so moving on does not wait. While a step is coming the window says «Cargando el paso…» and the big button is disabled; when it fails it says «No se pudo cargar el paso.» with «Reintentar». A row marked `stale` (the checklist changed while the page was open) is never requested again: «Reintentar» closes the window and reloads the page at that step (`reloadAt`, which sets `#paso-<n>`), as the page's own retry does. When nothing on the page takes the request, the row is left marked failed rather than waiting forever. A position in a step that has not arrived keeps its intent (`pending`, or `last` when moving back), and `settle` fixes the quest when the step arrives. To mark, the window presses the page's own buttons, so locks, «Deshacer», read-only characters and the account sync work exactly as on the page.
 
 The window opens on the step chosen on the page (the step row with `aria-current`), or else the first step not done, at its first quest that still asks for something (`startAt`). It shows one quest at a time: the step folded at the top with Torre's text (`readStepHtml`, links to other steps reduced to their text and URLs made absolute), one dot per quest of the step, «Misión N de M», the quest's name linking its guide in a new tab, its notes, giver and start, the lock reason, and Torre's lines for a quest the step stops halfway. Below come the quest's Torrente Arcano guide, never DofusDB's objectives: `loadQuestGuide` fetches the guide's page once per window and reads it with the same `readGuide`, with a `<base>` so its relative URLs resolve. While loading it says «Cargando la guía…», on failure «No se pudo cargar la guía.», and a quest without a guide says so.
 

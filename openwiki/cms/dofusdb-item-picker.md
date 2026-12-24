@@ -16,6 +16,8 @@ sources:
     resource: repo://src/components/admin/item-picker/ItemPickButton.tsx
   - id: openwiki-source-cc65341292620c097762167f
     resource: repo://src/components/admin/item-picker/ItemPicker.tsx
+  - id: openwiki-source-3166ebf8d327df1fe362bce8
+    resource: repo://src/components/admin/picker/PickerDialog.tsx
   - id: openwiki-source-ce14c5f7946e76d247ac7a7a
     resource: repo://src/endpoints/dofusdb-items.ts
   - id: openwiki-source-0fab52c266af4d550e1f149b
@@ -43,7 +45,7 @@ sources:
 generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # DofusDB item picker in the panel

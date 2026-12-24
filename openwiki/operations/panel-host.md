@@ -22,10 +22,10 @@ sources:
     resource: repo://tests/unit/panel-host-users.test.ts
   - id: openwiki-source-7cdcb92200db82e15c7ad764
     resource: repo://tests/unit/panel-host.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Panel host
@@ -52,7 +52,7 @@ The logic lives in `src/lib/site/panel-host.ts` and runs from `src/proxy.ts` (se
 | Site | Any `/api` path the site does not serve: Payload's REST API (collections, globals, versions and the panel's endpoints), its login routes `/api/users/…`, `/api/graphql` and `/api/graphql-playground` | 404, `private, no-store` |
 | Site | Anything else | Continues through the proxy chain |
 
-The panel host only answers requests that carry the shared edge secret in `x-ta-edge`, which a Cloudflare Transform Rule adds (`cameThroughEdge` in `src/lib/members/client-ip.ts`, compared in constant time over SHA-256 digests). Railway routes by the `Host` header, so without that check a request to the public Railway origin with `Host: panel…` would skip Cloudflare Access. Without `EDGE_SECRET` configured (dev, tests) every request counts as having come through Cloudflare. The 404 for Payload's login routes on the site host covers GraphQL too, because its login mutation would be another way to open a panel session there. It also covers the rest of Payload's REST API, which only the panel uses on its own host; on the site host anyone could read every collection with it at once. `siteServesApi` keeps only what pages and monitors call: the site's own routes under `src/app/(frontend)/api` (`SITE_API_ROUTES`: `auth`, `comentarios`, `correo`, `cuenta`, `directo`, `equipo`, `grupos`, `guardadas`, `me`, `notas`, `objetos`, `pasos`, `personajes`, `planificador`, `progress`), the Payload endpoints `/api/health`, `/api/ready`, `/api/search/guides` and `/api/checklists/poster-progress`, and `/api/media/file/…` (which the proxy already sends to R2 with `MEDIA_BASE_URL`). A new folder under `src/app/(frontend)/api` must be added to that list: `tests/unit/panel-host.test.ts` reads the folder and fails when one is missing.
+The panel host only answers requests that carry the shared edge secret in `x-ta-edge`, which a Cloudflare Transform Rule adds (`cameThroughEdge` in `src/lib/members/client-ip.ts`, compared in constant time over SHA-256 digests). Railway routes by the `Host` header, so without that check a request to the public Railway origin with `Host: panel…` would skip Cloudflare Access. Without `EDGE_SECRET` configured (dev, tests) every request counts as having come through Cloudflare. The 404 for Payload's login routes on the site host covers GraphQL too, because its login mutation would be another way to open a panel session there. It also covers the rest of Payload's REST API, which only the panel uses on its own host; on the site host anyone could read every collection with it at once. `siteServesApi` keeps only what pages and monitors call: the site's own routes under `src/app/(frontend)/api` (`SITE_API_ROUTES`: `auth`, `comentarios`, `correo`, `cuenta`, `directo`, `en-vivo`, `equipo`, `grupos`, `guardadas`, `health`, `intercambios`, `me`, `notas`, `objetos`, `pasos`, `personajes`, `planificador`, `progress`, `ready`, `tablero`; `health` and `ready` are Next routes too, see [Health and readiness endpoints](health-check.md)), the Payload endpoints `/api/search/guides` and `/api/checklists/poster-progress`, and `/api/media/file/…` (which the proxy already sends to R2 with `MEDIA_BASE_URL`). A new folder under `src/app/(frontend)/api` must be added to that list: `tests/unit/panel-host.test.ts` reads the folder and fails when one is missing.
 
 In the proxy, the host answers run right after the blocked-crawler 403 and before the media, canonical-host, legacy and unknown-slug answers. Every response on the panel host gets `X-Robots-Tag: noindex, nofollow` in any environment (see [Dev gate](dev-gate.md)); the site host never gets it outside dev.
 

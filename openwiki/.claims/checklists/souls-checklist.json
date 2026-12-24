@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:cc46d8ab09449689f906379f6160267a290dc684b4721cbe511c28f211e35de8",
+  "pageVersion": "sha256:b13ea5e16441e4bd71cb98c7802a27b3561656a2fa465121a8ea11e681cc7d7d",
   "claims": [
     {
       "id": "claim_c0ef47c0e85e4c61baed75dc10d7a3f7",
       "statement": "A souls checklist stores no rows: readSouls reads its soulsQuest's stages, the monsters of its bring objectives, their subareas and the dungeons whose bosses include them, as a visitor.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/queries.ts#L539-L636",
-          "version": "repo-lines-v1:sha256:3c5b8d55b6931533f10e24b1ec640c3b47183a546915f38b1958ed3d465ac6db:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzNDU3OWMwOGFjMTcxODc3ZjhmZGQ4ZTRjZDkzMTE5ZGJjYTMwMTQ5YzMwMDI4OThjOWNkMDdlZjhjMzlmZWQifQ"
+          "resource": "repo://src/lib/checklists/queries.ts#L525-L622",
+          "version": "repo-lines-v1:sha256:f8f6f6b29e5845de18dcd5981223c39025c7a256291a85f5f7a66bc5d30f5695:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzNDU3OWMwOGFjMTcxODc3ZjhmZGQ4ZTRjZDkzMTE5ZGJjYTMwMTQ5YzMwMDI4OThjOWNkMDdlZjhjMzlmZWQifQ"
         }
       ]
     },
@@ -27,7 +27,7 @@
       "statement": "soulsView turns each bring objective with a monster into one soul in its first stage, lists monsters missing from the database separately, and gives a boss a dungeon only when exactly one dungeon has it.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/souls.ts#L157-L210",
+          "resource": "repo://src/lib/checklists/souls.ts#L160-L213",
           "version": "repo-lines-v1:sha256:543f19c31cafa5881fdaa8bf584d5578cffacc110abaa4123f823677038e73d3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4ODlmNDI1OWE0MDllNWY4ZjQ5ODYxZmM2OWM2MmNmOGUwMzFiY2VkYjAyMTczNDUxMWQ0ODllMmM4ZGJiODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2YTY3Y2NmOGYwYjZhODZlMDdmMGUyMjVkMzY3NjlmYjNiOWM2OGFmMjEyMTAwYzgzODdkOGI5M2EwODYwMGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliY2JlY2QzOThkMjdlZGYxZjNjMjM5OWE5YjY2YjkwM2E1ZGIxN2YwNzg5ZmM3MGRkYTQyN2FmYzE1OWQyODUifQ"
         }
       ]
@@ -37,8 +37,8 @@
       "statement": "A soul is a boss when it has a dungeon or is a DofusDB boss, an archi when it is an archmonster, and otherwise other.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/souls.ts#L131-L135",
-          "version": "repo-lines-v1:sha256:42d28570f5357a42b8bc4a773175da3625d8a04a5e3a813e91257e35dd93092b:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWEwOTA0MjVkZTU1Y2U1NmNmZjgxZjQwZmIzYzhhZjM2ODdiNjVjMWUwMjc4MzFmNGNjNDYyOGEzMzFmNDY4ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmZiZmE4MDFhYzg4M2RiYzY4ZWZhMmVhMjYzNTBlNDM2NzhhZDBhODhiZDFmYWIzOGUzM2I4ZDMwZWM0Y2YwYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQzNzAwNjYzNjAzNTdkMDkwNTNjMTRkODE2Y2Q3OWUzNDFiOWVmYzlkYmRiNWI1NTc0NmE2NWNkYzRhZmFkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzc2MWQzNDRmYzQxNzlmY2I4MzU4YmRkODM5MTdkMWIxN2QwOTg1Yjk4OTgxOTk3ZDE5M2Y4YTM2ZTI1ZTIzOSJ9"
+          "resource": "repo://src/lib/checklists/souls.ts#L188-L192",
+          "version": "repo-lines-v1:sha256:42d28570f5357a42b8bc4a773175da3625d8a04a5e3a813e91257e35dd93092b:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWEwOTA0MjVkZTU1Y2U1NmNmZjgxZjQwZmIzYzhhZjM2ODdiNjVjMWUwMjc4MzFmNGNjNDYyOGEzMzFmNDY4ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmZiZmE4MDFhYzg4M2RiYzY4ZWZhMmVhMjYzNTBlNDM2NzhhZDBhODhiZDFmYWIzOGUzM2I4ZDMwZWM0Y2YwYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjA4ZGU5MjUxNjA3NzYwNDhhMzc3ZjU2ZTE1MzdkMDllNjJlZjdhMDhkMWRhOGUzZDM4NjUxYWE3YTNjYmMxMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzc2MWQzNDRmYzQxNzlmY2I4MzU4YmRkODM5MTdkMWIxN2QwOTg1Yjk4OTgxOTk3ZDE5M2Y4YTM2ZTI1ZTIzOSJ9"
         }
       ]
     },
@@ -47,8 +47,8 @@
       "statement": "soulLevel picks the highest grade that fits the dungeon level, the highest grade without a dungeon, and the last grade when none fits.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/souls.ts#L95-L104",
-          "version": "repo-lines-v1:sha256:43bb9d1ab029298c832155e0d3c044ce603bc3895f8fb2ca033fc42cd8be4529:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmZDU3MGUyYTc0NzJkMmRiMTAzOTQ1MjI3NmU3ZDA3Y2FlNjA2M2VkMGVlN2FiNmNlZWFlYjY1ODRlNzlhOWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhMzdlZWM1MmZmYzY1MWU3Yjg4MGNiMGU4YmEwOGU2MzIyYzE2MmE1NzUxNGUxODAwMTA3Y2IyZGQ1Y2NjNTIifQ"
+          "resource": "repo://src/lib/checklists/souls.ts#L104-L113",
+          "version": "repo-lines-v1:sha256:43bb9d1ab029298c832155e0d3c044ce603bc3895f8fb2ca033fc42cd8be4529:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmZDU3MGUyYTc0NzJkMmRiMTAzOTQ1MjI3NmU3ZDA3Y2FlNjA2M2VkMGVlN2FiNmNlZWFlYjY1ODRlNzlhOWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3Njc1YzM5YWI2N2E0N2NjZjNkMGY4NTcxMDJjMmIzY2I5NzZhM2EyMTI2ZDg2ZmQ5ZjI1YjZhNDgxYTM5MzEifQ"
         }
       ]
     },
@@ -57,7 +57,7 @@
       "statement": "Souls are grouped by stage in quest order, labelled bosses when every soul is a boss and archis otherwise, and by region from most to fewest souls with ties by name.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/souls.ts#L212-L236",
+          "resource": "repo://src/lib/checklists/souls.ts#L215-L239",
           "version": "repo-lines-v1:sha256:07f57720c42f2946de313c5e04e7f8b8bc425c234a9280f5fe6d0a69cb88aa39:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkOWRmYTg5YTAyMTUwODM2MjVmYjEzZWVlNjRkZjI2MWY3YjA5N2FhNjQzMDFjZDRlZGI5YWVhOTA3MTc3NjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyZDgwYzY3NGZmNTFlMWMwZGExY2Y5MWY4NWY2MjVhMTIwYWEyNTYzNGNmZjc2OWUxNjE1NzgyNzI2NmJiNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjMTg2MjE0MDk4ZmE0MTQzNDcxYzdjOTlmYjRhODVmOTU0MDdiOWUzYTQwNTIxYTZhMGU0YjBkNGY1ODMyZGIifQ"
         }
       ]
@@ -67,12 +67,12 @@
       "statement": "The souls island receives only the checklist id, slug, version, legacy data and the soul ids.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/souls.ts#L213-L219",
+          "resource": "repo://src/lib/checklists/souls.ts#L274-L280",
           "version": "repo-lines-v1:sha256:8d9dffcd8283f9720a9d62a9edb7823d4fa0a067cc9ee03d01a609df0b6fcf4a:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWUwMGU1MTQ2ODY3NDQ1YTU0YzgzNWFkYjIyNzBmNzgzMjQ5OGYzM2Q2NTJkNDM5YjhkZmEyNzkwYjhjMDU4NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDIxOWZkYjA3OTVmOGY2MGUwMzI0NGFmNGI3MTBjYjRhNzMxNGM2YTBhZmIwOTdjMTNkZmMzMmY3OTVmZGI2OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGY3MzlhMDZjMWNiYjEyNDRlMzM2M2QzOGJjZjlmYTUwY2U4NGZlZDM5OWMyMTkzYTNjN2YwOGQ1OTkxOGIyYSJ9"
         },
         {
-          "resource": "repo://src/lib/checklists/souls.ts#L66-L73",
-          "version": "repo-lines-v1:sha256:79217c26cbf122e3e82faae03fd41e9de1f78c684938aceba7d0cf28dfe4ac77:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTYxODQ5N2IzYzc3ZjRiMTViMzlhNjQxNzI1ZDRkNTk1NzYwZTNhYzExOGVjYTRlZWUzYTc4ZjNiODMwNWIwMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODRhYzVkZDFhZWIwMjgyNzU4OWI3ZjdiMWMxMTEwYWZkNjk5OWU1MjczYjBmOTJkOTlhMGZhYWU4YzM2MGVhYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjY5NzdiYjJjMWI0Mzk5MzgyMGRkMWY3ODEyMTljY2FlOGRjZjc3MWVjMTg1YjdjNTBhOGU4NDUzMmQxMzk1NiJ9"
+          "resource": "repo://src/lib/checklists/souls.ts#L75-L82",
+          "version": "repo-lines-v1:sha256:79217c26cbf122e3e82faae03fd41e9de1f78c684938aceba7d0cf28dfe4ac77:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTYxODQ5N2IzYzc3ZjRiMTViMzlhNjQxNzI1ZDRkNTk1NzYwZTNhYzExOGVjYTRlZWUzYTc4ZjNiODMwNWIwMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTNkNjhmOTMwNWRkNjA5MjgxOTI5MmJhNDg4ZGE5MGNhNmQyNDdkYjViNzNiNGYzMmE5NDI4NTU3NmZmMzk4ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjY5NzdiYjJjMWI0Mzk5MzgyMGRkMWY3ODEyMTljY2FlOGRjZjc3MWVjMTg1YjdjNTBhOGU4NDUzMmQxMzk1NiJ9"
         }
       ]
     },
@@ -81,8 +81,8 @@
       "statement": "SoulsView renders on the server the breadcrumb, header, ambience particles, Torre's callouts and a window with the progress strip, tools and souls list, plus progress dialogs that reset only the souls and the souls island.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/SoulsView.tsx#L15-L49",
-          "version": "repo-lines-v1:sha256:cc31f0abfa9bd64ebd1f3355d049f66f990d7575fc7a1011b8dc22053555b648:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2NWE3NTE2ODk4Y2U0NmViZDU3ODllMjA5MGExOTMwM2Q4NDBiNmFjNmNlY2IzZTQxNTZmNmZmMTkzYTUzODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/SoulsView.tsx#L20-L54",
+          "version": "repo-lines-v1:sha256:cc31f0abfa9bd64ebd1f3355d049f66f990d7575fc7a1011b8dc22053555b648:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmNjVmZmIyODgxZTVlMDE0YWRjMDM2MTRiYmE2OWQ2YTIyNDFiMjEwNzFlYWQwZDM0NzViYjkwYWNiNDUwNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -101,12 +101,12 @@
       "statement": "souls-ui reads and writes souls in ta-web:progress, keeps the chosen view and type in attributes on .sl-win so a refresh keeps them, never moves React's nodes, and migrates cosecha:done once.",
       "evidence": [
         {
-          "resource": "repo://src/components/checklist/souls-ui.ts#L1-L14",
-          "version": "repo-lines-v1:sha256:f3a2769e869531f29bc18c3d2b7d081acdd7172ef6834c63adf7788170f8bf9e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjMDllZWE2MTQxZDlkYTVjYjg4YjZiZGRiMDI3MjJjNDgyN2Q3NTVkN2FkN2I1OGVmMWQxY2NiYTIwZTAwMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhNzQxZTg4MDJjOGY2NDE1NjY4N2UyMWJhMzliMThhNWVjOWY5Zjk2ZDZmMDQ4MjZkNDM2NWEzMDY5ZWI5NTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwZmIxMmIyNjY2ZTI5NWQwN2I4YzkxMmYxNzIwZmE1NTMyMzFkZTgwOTRiOTNjOWU5MjExNTllZWU2MjVlYjUifQ"
+          "resource": "repo://src/components/checklist/souls-ui.ts#L1-L12",
+          "version": "repo-lines-v1:sha256:9ad81963ecb122f343d349291d9d8a19972ec4b8afc6341fb7e93a71c342304c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjMDllZWE2MTQxZDlkYTVjYjg4YjZiZGRiMDI3MjJjNDgyN2Q3NTVkN2FkN2I1OGVmMWQxY2NiYTIwZTAwMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiOWFiOWQxYWExYzJjMTdiODVmNjM5ZTNhMjI5NTkxOTQ1ZmQ4ZTY0NGNlZDMwNTQwZDE5ZjQyNjEyZDllYmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwMTQzMjk1OTllMmFmMzc1YTgzNzcxMmE0MTFhY2YxOWM2MmQzOWY3ODJjNGQ5ZjgxYWQ2M2M4ZGQ5NmEwNjQifQ"
         },
         {
-          "resource": "repo://src/components/checklist/souls-ui.ts#L695-L715",
-          "version": "repo-lines-v1:sha256:8aba4b3d80bbd556995afbeb413867811c756b4ec857b3a16a6451ab36447979:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3OTdlYTYwZTcxYTFlNDg5ZGNhYmY0ZGVmYTY0YTY3NmEzZjgyMGJiNzdjODZjNmM3YjQwY2M2ZjBlYjY2YTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjZjVjMDE3YzFiY2ZhNzY3NDg3Y2M5ZTg0NTgzNjM2M2ZjYTA1MGM4ODQ1YjIwOWFlMWFjNzAxM2FjMDRmMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyYjZlNjkxMWJjOGIyN2UyNjMwZDMwZGE0MmM3MTIyZDIzYjc1MzcyMDI5NTI3NTFhZTQ4M2RlY2ZlODIyNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4YjQ3MmE0ZDk5ZTMwMWVjOWI4Njk3NDYzN2UyMjAwMDAxMDljZDBmNWMyODBkN2I4Y2Y3MmUwMjZjMjcyZDMifQ"
+          "resource": "repo://src/components/checklist/souls-ui.ts#L716-L734",
+          "version": "repo-lines-v1:sha256:b72f523cc64d8ec1f28b419acfa7abeb52516f3937c786866c1f26c68199de9b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjYjlhM2MyMTVhYzRhMDNmN2VhYjdlNDUxNGUxZjA4YzcxMzA1MDRkZjRkYTIxNTcyNTU0YjNiZTRhMmU3YWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjYjRjZTI0YmI3YWNjN2VmYWIwOTgzNTMzMDY3YmIzZjE2Mjc4ZTZjNzJkMjQ0ODUyNzE1MGZiM2E2MTExNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0NTVhZTg4OTAzNzYxOTc3MWE5NWQ3NWQ2YzkwYjkxYzg0ZmZmZjMyMmFiNjNkNGE0ZTc2NmU2NzNjYTJmMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwNzVlYzlkNTQ0YTg4MjkyNjViOGVmYzRhZWFkZGQ2MTNhMGY5ZmVmZjZmY2FlN2M1NjI5MGI4YzQ5ZDkwZTkifQ"
         }
       ]
     },
@@ -125,11 +125,11 @@
       "statement": "A monster Torre hid in its correction or in the checklist's soulOverrides is not a soul; otherwise his corrected name, level and image apply, and a soulOverrides row's dungeon, zone or region text replaces DofusDB's for that list only.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/souls.ts#L136-L156",
+          "resource": "repo://src/lib/checklists/souls.ts#L139-L159",
           "version": "repo-lines-v1:sha256:f539912adfa6ffec55d1e37b53305935993a3f6e24e4ca5c91055133a8a36939:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0MDExNmRkMGVlNTlmNzZjNjQwYjcxNmRmYjYzZmIyZGY2ODE0Y2UwODBiNDg3M2Q1MmUxZGI4OTM2Mzc2YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyMzllZjYzN2ZkNWM4YTQxMmU1NzU0YmRjZThiMTAwZGQ0NDgxYjI1YzliMjExNGY3ZmNiZjc2ZjUwMjI2MTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4ODM1MjExMzZjMTcwMDI5NGZhNDVlNmY4MDg3YTA2Y2EyOWIwNGQ2MDM0NjljOTU2M2Q0Y2VhZGY3NTgxYTMifQ"
         },
         {
-          "resource": "repo://src/lib/checklists/souls.ts#L169-L205",
+          "resource": "repo://src/lib/checklists/souls.ts#L172-L208",
           "version": "repo-lines-v1:sha256:4599ea997619ebcd2d468bc5dcba20f3a48b19c352f163d8006381b5931f1e75:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzZTkwMzQyZGVhYjEzZTljM2NlMDczMDI1YzFhYmVlYzAxY2JiYWNiNWFlNGE5ZWEzZDhiZDcxZDE1NmNhZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyZmYwZGI2NmZiYzIxNmVlNTE3YTBiYmI1NGYwN2M3NzIwYzg0MjI2YTY3YmIwOWQ0ZWYyNTUyNmNmZjY4ZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3MzRkZjZkODc5ZTBjY2I4MTBmYmMzNDMzY2ExNmNmYTc5M2QxM2E5ZWIyNWM2ZTRlZGZkNGY2ZmVhN2U0MTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2NWYzMGQ4ZmU5ZDVjMGIzMDEwMTQxODMzZjc5MjdmYTg5MTQyYzMxYTc0MDcxYTZhNDJiYjY4ZGEwYmEwNjUifQ"
         }
       ]
@@ -139,7 +139,7 @@
       "statement": "Inside a region, souls are split into bosses by dungeon and then archmonsters by subarea, each part sorted A to Z, with souls that have neither last.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/souls.ts#L112-L134",
+          "resource": "repo://src/lib/checklists/souls.ts#L115-L137",
           "version": "repo-lines-v1:sha256:9ec90d977e155f56df0a1e505fb82919b90c16333d311fbadf68aba0acdd0c50:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmZjgwNTBhYWFhMWIwZTFjMmIyNzY5MDdmOTE5ZGI4NTFlNWYxM2EyNzdlNWMwYWY3MWU1ZTJiZDE4MTBmYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0ZmRhZjczZDhiNWNlYmRhMGNhNjMxZGMxYTdhMDU4NjFhNjIyYWJlYTc2NDRmODRmZTYwOTdhZmE2N2FiZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExMThlZTljODkxZTk4YTcyZmYyMDY1MWMzYzJkMDE2NDg3Yzg1MGM2YTAzMzc3ODkxNTNkOTYyYTAwOWUxNTMifQ"
         }
       ]
@@ -159,12 +159,12 @@
       "statement": "The souls view marks the Dofus section as current, leaves the draft notice to the layout, and its island writes data-ck-state on every render so the header egg lights only when every soul is owned.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/SoulsView.tsx#L30-L48",
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/SoulsView.tsx#L35-L53",
           "version": "repo-lines-v1:sha256:dc81f2df9222666fd606452fd373cd7b37afb7ce10d49402002252e445b9d7d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3MjE2ZThlOWMwYTFhNjhkMDZjMmZiYWE1ZmQyMTM5NDgyYjhlZmQwYTE5MzE1YjkxNWU2Y2NlODQ5ZDg5ZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4ZGZlYzE1MWMzMDBmZmE1OTlmMTJjOTdlOTJjMzliNTA5MTRiY2Y3NzEwMGM2MjE3YTAwZTE0MDAxMjhjNTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         },
         {
-          "resource": "repo://src/components/checklist/souls-ui.ts#L218-L222",
-          "version": "repo-lines-v1:sha256:c2739e3be32f448bfa121ab48abca12998b95ba2de2d3e3b238ace8f905c6e39:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU0YTU3NzhjNDNmOWMwYTliZmNjZWUwZjk2ODVhZjM4NGE1ZTM3MmFlYzZiM2NlYjYyMjJiMGY3MzEyYWJkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmUwYzYzY2ZmZTQ3YmM1YjI2ZDEzM2Y4NDgwMjU5MWIwNmQ4ZWIzNmI5YWJjMmQ3ODE4YTBhMDg4M2NiYzc5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjRlYmM3NzE0YzU3OTU4YWQ0Mjg1M2M2ZDdlNDhmYmUyYjE3M2YyMWIwMWRjOTQ4NTgwNzBhMDI4YWE1ZjBhNSJ9"
+          "resource": "repo://src/components/checklist/souls-ui.ts#L278-L282",
+          "version": "repo-lines-v1:sha256:c2739e3be32f448bfa121ab48abca12998b95ba2de2d3e3b238ace8f905c6e39:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU0YTU3NzhjNDNmOWMwYTliZmNjZWUwZjk2ODVhZjM4NGE1ZTM3MmFlYzZiM2NlYjYyMjJiMGY3MzEyYWJkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmUwYzYzY2ZmZTQ3YmM1YjI2ZDEzM2Y4NDgwMjU5MWIwNmQ4ZWIzNmI5YWJjMmQ3ODE4YTBhMDg4M2NiYzc5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmE0ZDgzM2E4MzRhYzY1OWJlYjkzNDE4MmE3NTFjYzMyODFmNjBjNDU0MzJkZTM2NTcyNTI3ZTdhNWUxZjA2ZCJ9"
         }
       ]
     },
@@ -183,11 +183,11 @@
       "statement": "souls-ui repaints the counters when data-premium changes on the html element, through a MutationObserver, because /api/me can set it after the island starts.",
       "evidence": [
         {
-          "resource": "repo://src/components/checklist/souls-ui.ts#L205-L220",
-          "version": "repo-lines-v1:sha256:f4bf23b69fd52021eb77758af4cd0c506118e3f382471c2b01dfd53bf9465f53:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjYmE2YWUyMjJkMzZjYWJlZmVjNmU0MTZhZjkxZjZhNjk0MDJiYjJjODlmZjFmOTViMzdkNmVhOGY3MjY4MWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmZjlmZDhkZWNhN2RjNTVlNTk1MGZhMDJjZGFkMzIxYzZhOWViNTg5ZDg1MjBlNzUxNDg0YjdlNzJiZjY4YjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxYTNlZjhhNTcwYzhhYzRiZmE5ZmMyOWE4ODdmOGNjMThmNjQwZjA3OWEwN2QxOGY0YjU3MDRiMjYzODYzNTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhOGVlYjFjYTJjOTVlNGE5NThlZTljMzUyNGUxNmQ5YTUwOWY5ZGYwZDNiMTRlN2Y2MGRiMTU4ZDUzOGI0OTgifQ"
+          "resource": "repo://src/components/checklist/souls-ui.ts#L233-L248",
+          "version": "repo-lines-v1:sha256:f4bf23b69fd52021eb77758af4cd0c506118e3f382471c2b01dfd53bf9465f53:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjYmE2YWUyMjJkMzZjYWJlZmVjNmU0MTZhZjkxZjZhNjk0MDJiYjJjODlmZjFmOTViMzdkNmVhOGY3MjY4MWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmZjlmZDhkZWNhN2RjNTVlNTk1MGZhMDJjZGFkMzIxYzZhOWViNTg5ZDg1MjBlNzUxNDg0YjdlNzJiZjY4YjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyMDRmNWM3MmJhODIwZjczYWE4NjcxOWYwOGE4Y2ViZDcyMDkwYjUwNDRlNTYwNmNjZTg4N2RiODE1MWVmNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhOGVlYjFjYTJjOTVlNGE5NThlZTljMzUyNGUxNmQ5YTUwOWY5ZGYwZDNiMTRlN2Y2MGRiMTU4ZDUzOGI0OTgifQ"
         },
         {
-          "resource": "repo://src/components/checklist/souls-ui.ts#L680-L687",
+          "resource": "repo://src/components/checklist/souls-ui.ts#L702-L709",
           "version": "repo-lines-v1:sha256:060827bd71086a9739391f54c655bac6ea7ab15a240b9db176423861976f9355:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODUxNzJkNTA3NjU5YTk2MzIzMzhjNjlmODc5N2EyMWEyNTJiM2NiZmE5NDAyYTE4NWNjNDlhNDQ0ODU3NmU1NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWI4ZWYzYTBlMDAwNzE4MzY1MmUwMzYwYjc2YmVmMTE5YTg0ODAwYTU0N2NhZDA4YTBkODc0Zjc4YzVkYTM1MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDFjY2QwY2JjMGFiY2Q0ZjgwYzI0MjBmMzY4NDIxNzI2OGYyNDFlNjk3MDRiMDM2OWQzMmM1NjQ2MzBkNzEwMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTYzNWQwY2EzMDUyYmVjM2Y5ZWExNDk0MDc4ZTYyYjA1YjU0YWEyOWM3NzhjNTZhODEyZTQyYzM4ODRiZmE1MSJ9"
         }
       ]
@@ -197,12 +197,12 @@
       "statement": "The souls UI skips the cosecha:done migration while the active character is read-only or while legacyHeld says a member session holds old progress for another character.",
       "evidence": [
         {
-          "resource": "repo://src/components/checklist/souls-ui.ts#L695-L710",
-          "version": "repo-lines-v1:sha256:e0e96c0e64356bc77e23167ccc42b9c639501d157606a532fc56bbf1df007799:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3OTdlYTYwZTcxYTFlNDg5ZGNhYmY0ZGVmYTY0YTY3NmEzZjgyMGJiNzdjODZjNmM3YjQwY2M2ZjBlYjY2YTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzM2Y4Yzg0ZTI1MDJiOWNjNGNiNTAwODkyYjFhMmJjNWQ3ZjExOTk0N2ZkMTlkNGIwNzEzNmI2ZjdhMGE3ZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyYjZlNjkxMWJjOGIyN2UyNjMwZDMwZGE0MmM3MTIyZDIzYjc1MzcyMDI5NTI3NTFhZTQ4M2RlY2ZlODIyNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4MzM0OGM4MDhlMjFiNjVjYTJmMzM0ZjZmODNjMGVhYjNiZTg3MWUwZDA5YTg5ZDJmNjg3NzkzODdmMGNmNjIifQ"
+          "resource": "repo://src/components/checklist/souls-ui.ts#L716-L734",
+          "version": "repo-lines-v1:sha256:b72f523cc64d8ec1f28b419acfa7abeb52516f3937c786866c1f26c68199de9b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjYjlhM2MyMTVhYzRhMDNmN2VhYjdlNDUxNGUxZjA4YzcxMzA1MDRkZjRkYTIxNTcyNTU0YjNiZTRhMmU3YWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjYjRjZTI0YmI3YWNjN2VmYWIwOTgzNTMzMDY3YmIzZjE2Mjc4ZTZjNzJkMjQ0ODUyNzE1MGZiM2E2MTExNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0NTVhZTg4OTAzNzYxOTc3MWE5NWQ3NWQ2YzkwYjkxYzg0ZmZmZjMyMmFiNjNkNGE0ZTc2NmU2NzNjYTJmMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwNzVlYzlkNTQ0YTg4MjkyNjViOGVmYzRhZWFkZGQ2MTNhMGY5ZmVmZjZmY2FlN2M1NjI5MGI4YzQ5ZDkwZTkifQ"
         },
         {
-          "resource": "repo://src/lib/checklists/progress/legacy-keys.ts#L40-L61",
-          "version": "repo-lines-v1:sha256:a9568fc4fab397f4bbb58965523a02a1a773bbde60adcc78a3f12de2a38e86c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/checklists/progress/legacy-keys.ts#L43-L56",
+          "version": "repo-lines-v1:sha256:d91ed8d60285e63d6726850141c1ebf437d2b148ffe283285b03f57bb4657202:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -211,8 +211,8 @@
       "statement": "readCaptures reads the souls a steps checklist's steps capture through the first souls checklist by order, as a visitor, limited to those monsters and run through soulsView, so they carry the Ocre list's name, level and image; it reads nothing when no step captures a soul or there is no souls checklist, and links the Ocre only when it is published.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/queries.ts#L637-L676",
-          "version": "repo-lines-v1:sha256:85d9dadfee5d63304b5ed6ab6562c96177b1d0f8ec88bc93d73556f3014b11a9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjYTM0NzY0OWIwZGJiZTM2OTE0YzJjMzg1ZmE5MzIwNGFjMDI4NjBmNzJmZjNiYTZkYzlkYzI1Mzk4YjRlZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+          "resource": "repo://src/lib/checklists/queries.ts#L623-L678",
+          "version": "repo-lines-v1:sha256:64c7b51b947b44e122f01657fbc8cd9fd8eddb1561ca2af0877b5372b43039e0:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjYTM0NzY0OWIwZGJiZTM2OTE0YzJjMzg1ZmE5MzIwNGFjMDI4NjBmNzJmZjNiYTZkYzlkYzI1Mzk4YjRlZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhOGZmODE3NjU5NzgxY2FhY2JlYjkzYzI0ODk2ZGRkMGU4YzYyNGQyOTFiYmIwNDE0YTkwYjkwMWU2MWE0YTkifQ"
         }
       ]
     },
@@ -225,10 +225,42 @@
           "version": "repo-lines-v1:sha256:211a8d237fbb2dd42972eb7c951dbef16d13790dc7bd7896203823729c228c1d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhMTgzOTU2MjE5NTMzNGE1MDU2NDQ2MDM2MzgzOGY4ZmNiODZiZDliYmZjZTc5MzZjZDcxMjI1ZGIzYzhlMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_ceaa79b92a82409fab318a697ef3278b",
+      "statement": "souls-ui follows the progress through a followProgress view with keepUnsaved and on every render passes the souls it shows to showSouls, which the «Cambiar almas» trade slot reads through onShownSouls and shownSouls.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist/souls-ui.ts#L110-L113",
+          "version": "repo-lines-v1:sha256:9d6ba6d7863c7cf9626d008a8b295881cbf54cf29848a8a3a95c3e1b1b021862:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M0NmU0NWNkZWQ2MDU5MDRjOTQxMGQ5ODY5MTFjY2E5MmMzMjY1NGY4MzllNzUwNWYyZDhlMDA3NjhlOWVlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY5NGQwODFkY2QyYTdhMDdmNTY3MWQ0NzI1NGExZDVlYjRjMTM3YjQxNmFlYWU1NWE0OWRkZGVjYTM5ZmEyYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWM1YzMzYjgzZTFjMGE1NGY2NTU3NzhlZmEyMjVmM2FjMjYyNjQxYzRiMzNiNmIwNWI0NGE1ZThlYzUyYTg3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWExYTVmOTE5ZGIwNGNiOTA0OWIwMTI1ZGQ2MDZkZjdjNjI4NWJkZWVmNDZiMWIxZGI1YzBlNGQwMjE2Yzk2YyJ9"
+        },
+        {
+          "resource": "repo://src/components/checklist/souls-ui.ts#L227-L232",
+          "version": "repo-lines-v1:sha256:ed147322edf5e64a1075c20aaf562a9fe853d9e48ae3fe6708f777fea2deed75:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzgxMzM3ZjA5MWJmYzVkMWNjOWFmZDdkYjgyMmYxZWUwZTlhZWJmMGNhMzAyMWYzNTlkODY5ZDczNTA1YzEwZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTJhNWJhNTYzMzRmMjlhOGM1ODgxNmFiYmU1N2MxZmQzYzU2Y2MwNGY2MTc1NjAxYTlhMWU3ODZlZjNhZWYwMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGM0ZTA4ZTgxOTkyNzUyNTg3N2Y5NjdiMThiZWZmZmUxNzRlOTAwM2VmMTg5MDAxNzlhOTE1NGYxZDczODgxZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTQ2YmY1MzJjYWIzY2M5Y2JkZGNmYWY4YzViOTA0OTBlYjQyOGE2MTgyODdjODJjNGU3NGNhNWVlOWUzYTA3YyJ9"
+        },
+        {
+          "resource": "repo://src/components/trades/TradeSlot.tsx#L48-L52",
+          "version": "repo-lines-v1:sha256:a40e31c0e84338d6bc9aa4723838a82d60f06d95201bc62cae430bec97358f55:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGNmYjUyYTRkYWQ3YWMxMzc4YzU5NDAwODBhOWYzNmY1MzM3M2UxZWI1YzgwODFmZDFkNjY5MjZlN2I0YzEzOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGM5MDk0OTVmNjM4OGY0OWZmYjgyNzlhM2E1ODA3Yzk2M2ZlY2MzOTAxNzI5Y2MyNzdmNjg1ODUyZTEwOGE3NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDZkMWQzMDMxZTA1NGRkMmU5YzUwYmZmNDAxY2ZkY2NmNjMzNzNhN2M2Njk0ZGE0YjRiZWJhMjQ0YjlkMmFjNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2M5MWY4NDA4ZDg1N2JkN2UwYjIxM2Y5MzU0Yjg5YmUzOGIxZTBiMWY5YmE2ZmM0ZjFmZWNiMzA0OTViMzkxYiJ9"
+        },
+        {
+          "resource": "repo://src/lib/checklists/progress/souls-shown.ts#L1-L25",
+          "version": "repo-lines-v1:sha256:49be305bc2e1596a9862f68cca14d18a063fe100a9ab981af97b04ba50ef614c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1YWM2NWExNDIwMjRhYWI5NTkzNDZkYmEwNDE5NWFlNGYwYzVjNDY2ODk1MThlNDczNWJiN2E0YWQwYjQyOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_dac70071fb634833872602fa3dc43ea0",
+      "statement": "The souls progress strip ends with an empty .it-mount[data-trades] slot rendered for every visitor, which the header account button fills.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist/SoulsParts.tsx#L52-L56",
+          "version": "repo-lines-v1:sha256:7293700cb380dec7b0a87065cb1d6a776543ed37de5e72586b6890efdd66ec76:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODJmM2NmZDExZGE2MTUwMTk3YWNlZWQwODQwNmFjNjRiMDUwMzQwZGU3YmMwNDEyNGE0Y2I3ZWZhNjcxMzQwYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTYyNjc5MzVmYzYzMzQ2NWQ4NDhiNDBhNGVkNjk2N2U3YjdhMzIzZjgxY2Q1M2MxMTBhZTIxMDI5Njg3YWExMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmEzYzAyYzRmY2M1MGIyNWU0ZjYyODY3YzMwNGU4NzYwYTk4YzMyNmE4NmFkMTE0OGUwZjBkNTAwOGQ3Zjc4YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWI2MTIyNzUzYjA3NWU2NjU3Njg4ZTg0MmY1MjZlMjE4NWVmNDhiMjIxZDAxMGMzNTI5MDI5ZGExYzdiODc3MyJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-23T11:00:26.233Z"
+    "at": "2026-12-24T11:00:20.272Z"
   }
 }

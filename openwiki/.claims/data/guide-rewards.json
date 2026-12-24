@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:74b6ded73bcb5cdbfdd7b7194f3ec66b5b3d1d98b6df077ac6e1fb2686a357b9",
+  "pageVersion": "sha256:10c3bb6e4d1c979b970b08cce57f3cd857fc4b435314f52c8c1438bb8678c486",
   "claims": [
     {
       "id": "claim_b7363d714d21414a86a3e5db4e0c28e6",
       "statement": "A quest guide's summary holds XP, minimum XP, kamas, reward items, level tiers, other rewards and the Squarespace rewards text as separate fields, with the item tier table renamed through dbName.",
       "evidence": [
         {
-          "resource": "repo://src/collections/QuestGuides.ts#L220-L350",
+          "resource": "repo://src/collections/QuestGuides.ts#L215-L345",
           "version": "repo-lines-v1:sha256:47d174c7d0a6ae2d5c00a45c4b0eb75337248098c2a037d005da16450968c1b9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0ZDVjZDJmYjRmM2RmODg0NTE1MjU1YjM5NTIzZjJmOGI1NDcyYmVlYTlmNTY2ZmZjYTIwNGRiODAyNTYxMDQxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyMTExZjIzOWFjNjVjOWZlY2Q0Zjc5NzVkNGVlMGM2NzdiNThhOGVhNjc4NTJlYTI1ZDI3OTIzOTI1MThkMmY4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiZWI1ZTE4MmM5NmQ1M2NjN2NiNTE1OGFmYmFiOTNjOGViNDJjNTFlZTZmMjIzMzRjYjEyYjdlZWU2MTBjZTllIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjNGVkMzYwNTA5MjNiNjJkOGU5ZjY0NGQ1NjRhMmI3MDVhN2U3NmRmYjQ3YTk4NGU2MTUwNDJlNDVlMjk5YWYyIn0"
         }
       ]
@@ -17,11 +17,11 @@
       "statement": "The guide header shows level tiers when Torre wrote two or more or, without his, DofusDB's tiers with items in Torre's order; otherwise Torre's XP with his own minimum or DofusDB's XP and minimum, his or DofusDB's kamas and items, and only when nothing is given, the lines of the rewards text.",
       "evidence": [
         {
-          "resource": "repo://src/lib/guides/page.ts#L243-L280",
+          "resource": "repo://src/lib/guides/page.ts#L257-L294",
           "version": "repo-lines-v1:sha256:a30c5ad956d6edbc27d48f71edf0bf5b5379804b5417eed4678b6f690039cfe6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViZTA0ZjQwYzA4MDcyZmQ4YTUyZDg0MzMxMmRlOTA3NTlmNzQzMWQwODBlNTI2NWEwM2YyNTJkZjAwMGFhMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwM2FhZmU5ZGY4M2NiYzE3ZTM0ZjZhMmViMDkzNTFjZDVmZWUyYTU0NTkxNDQ4NzQzOWIxZDEzN2FjMDdlOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1Y2Y0ZmUyMTBiN2Y0ODIyOWE2NjljN2E0OWZlNWVjNzFjNjMwYTRkZDA5NTVmZDdlMGI0MWU5MjM3YzVkOGMifQ"
         },
         {
-          "resource": "repo://src/lib/guides/page.ts#L620-L666",
+          "resource": "repo://src/lib/guides/page.ts#L647-L693",
           "version": "repo-lines-v1:sha256:4127118edc5806b96b31f622e44aecd7ef7e3fc61694914032d2127855cce152:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3NjEyNzQxNGQyNTJkMTcxYjlmMDAwYTIyN2MzNmEzZWE3NDhiZjIzNDQxYmFjYzM5NjI5MDUyZTAwM2VhNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlYTFkNGYwZWU4NWIxMDA3MWZlNTg3ZjNkNmEzOGQwNTA0ZmNlOTEzYTY3MWNiOThkOGFhYmUzZDllNDYwNWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxMWEyODA2MDIwOTQ2NTNjNTViYmFhMDZmZmMzMWIzOWVlY2E4MzU5ZjkwYjEzNmVlZjcyMmZlZWIwYWEyM2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjZjhjMWNmNTNjMjIyN2YyYmZhMzRkNDNmNWFlOTBhZjZhODQ2MTg5YWI1ZDIxNmU5MzYxMjgyZWQwMmJiMjAifQ"
         }
       ]
@@ -45,8 +45,8 @@
       "statement": "pnpm guides:rewards fills only the empty reward fields of every guide from Torre's text where it reads and DofusDB elsewhere, fills an empty Por nivel from his per-tier text or DofusDB's tiers, and lists what needs review.",
       "evidence": [
         {
-          "resource": "repo://scripts/backfill-guide-rewards.ts#L1-L35",
-          "version": "repo-lines-v1:sha256:2c689815c5fb60f272c27deefc5f094746ccdb4674206663f8939abcb7ac1deb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlNDUyMmQyYzIxNTA4ZDNiNTU2ODkwMGY2MTU0OWJmZWNiMDQ3NGQ2YTU4NGRlNzJmMTk4MWQ2OTE1MmZjZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://scripts/backfill-guide-rewards.ts#L1-L37",
+          "version": "repo-lines-v1:sha256:e51d56668dbe87ccf3bbddad3e402d9b87d39c64db6d747e8692a2a69aab6289:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlNDUyMmQyYzIxNTA4ZDNiNTU2ODkwMGY2MTU0OWJmZWNiMDQ3NGQ2YTU4NGRlNzJmMTk4MWQ2OTE1MmZjZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/lib/guides/backfill-rewards.ts#L1-L155",
@@ -63,8 +63,8 @@
       "statement": "pnpm guides:rewards-dofusdb switches a Torre figure to DofusDB's when it is within 10 percent of it for the same tier, keeps and lists a larger difference, leaves a 0 of his alone, and never touches the rewards text.",
       "evidence": [
         {
-          "resource": "repo://scripts/prefer-dofusdb-rewards.ts#L1-L34",
-          "version": "repo-lines-v1:sha256:c2fcf647959b5c46eef48071a4267df1459e33e3535ff523a2ba97d771614b2b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2VlNDIwY2ZmMTU2ZjVhNDFiMmYwZDZmOGVhYTRhNmVkOWM1YWVjOWQ0ZTNkZWNhMTM4Y2Q1NDE5Y2I5MWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://scripts/prefer-dofusdb-rewards.ts#L1-L36",
+          "version": "repo-lines-v1:sha256:a6b43239cd98c9cc5f1d5396271e8fda2d38500b975c85b9cbe8d70f698ce8e9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2VlNDIwY2ZmMTU2ZjVhNDFiMmYwZDZmOGVhYTRhNmVkOWM1YWVjOWQ0ZTNkZWNhMTM4Y2Q1NDE5Y2I5MWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/lib/guides/prefer-dofusdb.ts#L1-L100",
@@ -81,8 +81,8 @@
       "statement": "pnpm guides:reward-typos replaces an item name in the rewards text with DofusDB's (or Torre's correction) only when it is a clear typo of exactly one reward item of the quest with the same quantity, adds its row to a non-empty reward item list, and lists books, notes and other lines it leaves.",
       "evidence": [
         {
-          "resource": "repo://scripts/fix-reward-typos.ts#L1-L36",
-          "version": "repo-lines-v1:sha256:4b7186808c2fd1ba7bb80a47e47131bee5cbbc9ea5521ada4a943de840d5be25:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0N2Y0MDA1ZGJjYzY0YmFkZTRmOTI1YmQ4MmM5Y2M0NGExYTk5MTFmMGIxZThiYWFlYzExOTRjMTM4YjE0OTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://scripts/fix-reward-typos.ts#L1-L38",
+          "version": "repo-lines-v1:sha256:e89f5b3bd19ebbeb033cfae0badfda6d57da7c8f4d16d79edd38c1154571b69c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0N2Y0MDA1ZGJjYzY0YmFkZTRmOTI1YmQ4MmM5Y2M0NGExYTk5MTFmMGIxZThiYWFlYzExOTRjMTM4YjE0OTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/lib/guides/reward-typos.ts#L1-L163",
@@ -99,8 +99,8 @@
       "statement": "pnpm guides:shown-items rewrites a guide's Necesitás item list only when it still equals what the old autofill wrote by summing every show objective, reading the quests from DofusDB, and lists the lists Torre changed.",
       "evidence": [
         {
-          "resource": "repo://scripts/backfill-shown-items.ts#L1-L58",
-          "version": "repo-lines-v1:sha256:01be120f7d32a51a7f60a1fa80e0796251b63991c4e984da528ae8a9e4c411e9:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjNzlhM2JkMjk4MGNmZDc3ZjNiODcwYjllNGJmZGQyYWIwN2Y5ZGU1ZTBhMTY5NTcwMTU3OTQ5YzMwODM3ZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://scripts/backfill-shown-items.ts#L1-L60",
+          "version": "repo-lines-v1:sha256:068fb837665985c4e1617d355c295e22acc83e89568ab2cbfbb5c0cd7bd1f931:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjNzlhM2JkMjk4MGNmZDc3ZjNiODcwYjllNGJmZGQyYWIwN2Y5ZGU1ZTBhMTY5NTcwMTU3OTQ5YzMwODM3ZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/lib/guides/shown-items.ts#L1-L107",
@@ -117,20 +117,20 @@
       "statement": "Each rewards maintenance script refuses remote or production databases without their flags and only lists what it would do unless --apply is passed.",
       "evidence": [
         {
-          "resource": "repo://scripts/backfill-guide-rewards.ts#L14-L26",
-          "version": "repo-lines-v1:sha256:8e47cbbea8aba21bdd2317981b1d646bdf78b432fd9a500897c373ff6e8edd92:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3M2MyMjk2ZTRiOWU2MDgzOTM1MmUyODlmNTYxYWY4ZWYyYzk5MGY1ZDgxNDE4YjI4ZWRkNWI4ZjIzMDZkYTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4MjRkZDcwNmU3ZjYzOWEwMGY3MzRkOTcxZmY2NzYwN2I2ZDg2OWE1ZGI2MmMzZWVjNzdjMGMzZTEyMjFiZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViNTgyOGQ1ZGY4OGE4MDRmOGFhYjg3MTk0YWJjNzQ3NTllMDZmNWFlYjY4YWZkZWM2MTM2NWJhMzkwNTQ2OTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2YzkzNzFjZGU3Njk4Y2Q1N2ViMGY1MzIyNjBhN2NjMTFhYmQ1MjYxN2FjZGNkZmE4NWY3YjY3M2ZmZDhhNGYifQ"
+          "resource": "repo://scripts/backfill-guide-rewards.ts#L14-L28",
+          "version": "repo-lines-v1:sha256:9cd692f55bf2dce13dae35182ec22e1ff836c8e1a20b81964a0e99abce11e4be:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3M2MyMjk2ZTRiOWU2MDgzOTM1MmUyODlmNTYxYWY4ZWYyYzk5MGY1ZDgxNDE4YjI4ZWRkNWI4ZjIzMDZkYTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4MjRkZDcwNmU3ZjYzOWEwMGY3MzRkOTcxZmY2NzYwN2I2ZDg2OWE1ZGI2MmMzZWVjNzdjMGMzZTEyMjFiZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViNTgyOGQ1ZGY4OGE4MDRmOGFhYjg3MTk0YWJjNzQ3NTllMDZmNWFlYjY4YWZkZWM2MTM2NWJhMzkwNTQ2OTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2YzkzNzFjZGU3Njk4Y2Q1N2ViMGY1MzIyNjBhN2NjMTFhYmQ1MjYxN2FjZGNkZmE4NWY3YjY3M2ZmZDhhNGYifQ"
         },
         {
-          "resource": "repo://scripts/backfill-shown-items.ts#L14-L28",
-          "version": "repo-lines-v1:sha256:134127438ade6b2748ba4da45a75b1489f6370ab63f95d8b0e6587bcdab92913:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3M2MyMjk2ZTRiOWU2MDgzOTM1MmUyODlmNTYxYWY4ZWYyYzk5MGY1ZDgxNDE4YjI4ZWRkNWI4ZjIzMDZkYTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4MjRkZDcwNmU3ZjYzOWEwMGY3MzRkOTcxZmY2NzYwN2I2ZDg2OWE1ZGI2MmMzZWVjNzdjMGMzZTEyMjFiZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViNTgyOGQ1ZGY4OGE4MDRmOGFhYjg3MTk0YWJjNzQ3NTllMDZmNWFlYjY4YWZkZWM2MTM2NWJhMzkwNTQ2OTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwMGZjNzYwNzlkNDZiMDAxYzA5ZTBhMjRjNzExOWUzMjhjMGY1YTY4ZWY2ODgzNGQ0NjM5NTdjMzQ4NmRlZTIifQ"
+          "resource": "repo://scripts/backfill-shown-items.ts#L14-L30",
+          "version": "repo-lines-v1:sha256:e72220e0c1ec45998bc6f9dfd1aa025ca0839f29b7aa553cff28068aa52788c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3M2MyMjk2ZTRiOWU2MDgzOTM1MmUyODlmNTYxYWY4ZWYyYzk5MGY1ZDgxNDE4YjI4ZWRkNWI4ZjIzMDZkYTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4MjRkZDcwNmU3ZjYzOWEwMGY3MzRkOTcxZmY2NzYwN2I2ZDg2OWE1ZGI2MmMzZWVjNzdjMGMzZTEyMjFiZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViNTgyOGQ1ZGY4OGE4MDRmOGFhYjg3MTk0YWJjNzQ3NTllMDZmNWFlYjY4YWZkZWM2MTM2NWJhMzkwNTQ2OTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwMGZjNzYwNzlkNDZiMDAxYzA5ZTBhMjRjNzExOWUzMjhjMGY1YTY4ZWY2ODgzNGQ0NjM5NTdjMzQ4NmRlZTIifQ"
         },
         {
-          "resource": "repo://scripts/fix-reward-typos.ts#L7-L27",
-          "version": "repo-lines-v1:sha256:55b3b618a8427a59a41fa847924b2f303d05ae4d20ad07049540aa678b87cf93:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MDQ4N2RiMzcxMDAzN2Y3YjI0N2IxODU5NTEyMzQ0MTEyZjYzMGI4MjdkNDM0NGNiZGYxMzRkNjljNTA2OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4MjRkZDcwNmU3ZjYzOWEwMGY3MzRkOTcxZmY2NzYwN2I2ZDg2OWE1ZGI2MmMzZWVjNzdjMGMzZTEyMjFiZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3MGMxZTJlMTU4MWYxZGRmMzEyOWVmNzlmMDY3NDIyNjk1NzkzNzY4OTA3OTdmMzhkMzU2YWFkZTYxZTMwMzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2YzkzNzFjZGU3Njk4Y2Q1N2ViMGY1MzIyNjBhN2NjMTFhYmQ1MjYxN2FjZGNkZmE4NWY3YjY3M2ZmZDhhNGYifQ"
+          "resource": "repo://scripts/fix-reward-typos.ts#L7-L29",
+          "version": "repo-lines-v1:sha256:01100cd1296c727e28b15bcd39a1397b12779b1852b15d4378fb05817c49f3f2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MDQ4N2RiMzcxMDAzN2Y3YjI0N2IxODU5NTEyMzQ0MTEyZjYzMGI4MjdkNDM0NGNiZGYxMzRkNjljNTA2OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4MjRkZDcwNmU3ZjYzOWEwMGY3MzRkOTcxZmY2NzYwN2I2ZDg2OWE1ZGI2MmMzZWVjNzdjMGMzZTEyMjFiZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3MGMxZTJlMTU4MWYxZGRmMzEyOWVmNzlmMDY3NDIyNjk1NzkzNzY4OTA3OTdmMzhkMzU2YWFkZTYxZTMwMzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2YzkzNzFjZGU3Njk4Y2Q1N2ViMGY1MzIyNjBhN2NjMTFhYmQ1MjYxN2FjZGNkZmE4NWY3YjY3M2ZmZDhhNGYifQ"
         },
         {
-          "resource": "repo://scripts/prefer-dofusdb-rewards.ts#L5-L25",
-          "version": "repo-lines-v1:sha256:98a5fa98326f159b616ddd6dd80af405ff08ae186462d8429d59caa3bd925ff9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNjQ1NDFmMGIzMzgwNGNkM2I4NmUyMzUyMGE1MjE2OTE5NWFmOWVjZjEyODJjNDY1MGRhN2ZmYTRkNGQzOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4MjRkZDcwNmU3ZjYzOWEwMGY3MzRkOTcxZmY2NzYwN2I2ZDg2OWE1ZGI2MmMzZWVjNzdjMGMzZTEyMjFiZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4YmQzM2Y0MTFiOWNiZjBhOWQzZGE3MzVmN2ZhZDdiZTljY2ZjNTczOWMwZGUxN2FjYTk1ODFlZjQ3MjkzYzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2YzkzNzFjZGU3Njk4Y2Q1N2ViMGY1MzIyNjBhN2NjMTFhYmQ1MjYxN2FjZGNkZmE4NWY3YjY3M2ZmZDhhNGYifQ"
+          "resource": "repo://scripts/prefer-dofusdb-rewards.ts#L5-L27",
+          "version": "repo-lines-v1:sha256:d65bbb4e1367f5ea332bbe71fe1454daa9c9569cc7b5b645d803e993289da9a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNjQ1NDFmMGIzMzgwNGNkM2I4NmUyMzUyMGE1MjE2OTE5NWFmOWVjZjEyODJjNDY1MGRhN2ZmYTRkNGQzOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4MjRkZDcwNmU3ZjYzOWEwMGY3MzRkOTcxZmY2NzYwN2I2ZDg2OWE1ZGI2MmMzZWVjNzdjMGMzZTEyMjFiZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4YmQzM2Y0MTFiOWNiZjBhOWQzZGE3MzVmN2ZhZDdiZTljY2ZjNTczOWMwZGUxN2FjYTk1ODFlZjQ3MjkzYzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2YzkzNzFjZGU3Njk4Y2Q1N2ViMGY1MzIyNjBhN2NjMTFhYmQ1MjYxN2FjZGNkZmE4NWY3YjY3M2ZmZDhhNGYifQ"
         }
       ]
     },
@@ -163,15 +163,15 @@
       "statement": "foldRewardNotes turns a rewards note line that names a catalog item (matched by needKey, with its quantity and bracketed detail apart) into that item with its icon, after the existing rows; an item Torre hid stays a note, a note naming an existing reward row overrides its quantity and adds its detail instead of adding a row, and a second note naming the same item differently stays a note.",
       "evidence": [
         {
-          "resource": "repo://src/lib/guides/page.ts#L282-L352",
+          "resource": "repo://src/lib/guides/page.ts#L296-L366",
           "version": "repo-lines-v1:sha256:1eb1be6f03a88a4b115836b0f0bf282cddb1121c7adaf4d5ae33cbd1e12be823:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhM2Q5OTkwZGZhOGY2Y2RiNjMxOWRmNmU4OTE4MmZlYmFkMzViYzQ1NDc5NDNkNTA1NmVjMDc3MzExN2NhOTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
         },
         {
-          "resource": "repo://src/lib/guides/page.ts#L620-L633",
+          "resource": "repo://src/lib/guides/page.ts#L647-L660",
           "version": "repo-lines-v1:sha256:1bb2b13db3c45c4e6a9f0e89e3fa6f98568b809df805ca9fef6b73c26d3f372a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3NjEyNzQxNGQyNTJkMTcxYjlmMDAwYTIyN2MzNmEzZWE3NDhiZjIzNDQxYmFjYzM5NjI5MDUyZTAwM2VhNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxZGY4YzQyZWY4MWEzNGI5ZjZiN2FmNzFmOGFhNWJkNmZkZTU2MjFiMDg1Y2Q0MTYyYjFmNDdmMThkNmY0ZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxMWEyODA2MDIwOTQ2NTNjNTViYmFhMDZmZmMzMWIzOWVlY2E4MzU5ZjkwYjEzNmVlZjcyMmZlZWIwYWEyM2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxNWQ2OWNjMWRmNmYwYWQzZDVkZGQwMWM0ZmJkODQ1ZWNiY2FlNDA5NWQ3OGY5YWQ2YmM4MjJmNGY2NmFkMjcifQ"
         },
         {
-          "resource": "repo://tests/unit/guide-page-data.test.ts#L1649-L1700",
+          "resource": "repo://tests/unit/guide-page-data.test.ts#L1678-L1729",
           "version": "repo-lines-v1:sha256:82079ec72a0cc69ebd3d53f22a1f901bf895a6bf4853269c767a20597afee112:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkOGQ4MGIxNzExM2ZhODU2ZmQ0ODc4ODkwN2UzN2YxNjM3NTIzMjMxNThjNWNmOTY5NzYyZjc2YWYxZTljYWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxMjg5MTA2MjNiNWRkOGVkNDIyMWZhNzQ3ZDA5N2MxYjhkMDc1NjM4MTNiNTMwODBkOWY5ZGZjZGViZDRmNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjODQ5ZDkxYzYzMGZiMzgzNTNkNTZmMmQzOTE4YjM5M2FiZTIyNzAwMmUzYzk1MmI5MTFmYzg3ODliNGM1MmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliNzMwYmVkNDE1MWQ3NjJmYzJkN2FkMTg3OWQwZDgyNjY0Mjk5MGJjNzBjNDU0ZjVjYzEwNDQ3MDQ4M2Q4ZjMifQ"
         }
       ]
@@ -181,22 +181,48 @@
       "statement": "Reward items whose name is the whole title of a published page, and reward notes that are a whole published title, link to that page, never to the guide itself.",
       "evidence": [
         {
-          "resource": "repo://src/lib/guides/page.ts#L354-L370",
+          "resource": "repo://src/lib/guides/page.ts#L368-L384",
           "version": "repo-lines-v1:sha256:a12af63c869ad2e8daf35f65c32f52a70a84d3c03cb5ebd40c2f8347c22d9096:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzZTE4N2ZhYjgwYzNjMjhmMmVhYmUwZWI5MmQ2OThhMDljODg1MmMwZDMwM2JhMDhhZWYzM2FmYWJlYzBkMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzNzM1NzliOWZjZGZkMWRhNTMwZGZmYmE4ZjkzNjE2NTg0NzI4MzU4NWIwN2ZkNDdlN2I2MTg5ZWI1NWJhNDgifQ"
         },
         {
-          "resource": "repo://src/lib/guides/page.ts#L669-L680",
+          "resource": "repo://src/lib/guides/page.ts#L696-L707",
           "version": "repo-lines-v1:sha256:6ab6ca2ac138ab504ff29602dc838c5e5674cc5c4e248952ca70245ef7391dd0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjN2EyMGViM2RhYTdhMTk0MWY2Mjc5MjVkOTNjMGJlYmI4NmMyMDczNjUzZDg3MTA4MWY1MGEzZTI1ODhjNjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1MzgzM2U4YzI2YWZhYWRkMGFlZjhjNGE2NTJkZjRjYTAzM2M0MGE3YzBkOThlOTI2ZmZmMmE5N2Y1ZjY3MzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljY2I0ZThiNDE0MzliYTgyNzIxMDEwMTgzMWE1MzI3NmRhYzM1MzVlNWE1NWI1ODJiNzU3ZDMzZDI1YWI4OTIifQ"
         },
         {
-          "resource": "repo://tests/unit/guide-page-data.test.ts#L328-L340",
+          "resource": "repo://tests/unit/guide-page-data.test.ts#L357-L369",
           "version": "repo-lines-v1:sha256:4b1ad1e5c1c3eb877afbb2ab95a952b934f59515475e5060201f249805191cb8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNzlmYzljZGI4MDUwZDM4NjkzOWE4MDJkYzQxMzFiMWMyMWFlOGFiMzA2YTcxNmIzMjQwMzgzOTQ1ZjU3M2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0NzVlOTRhOTA0YWM0OWIzMTU0ZDQ2NzJhNjZlODYyOWI4NmRhYzc0ZTNlMjkzN2JlNjkyN2FlM2RhMTFjNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwOTgwZGQ5MWNiNTNiNDFiMTZiNzNhMjU4ZGE3NDQyM2RkN2VmYjhkNTdhZDQ3YzEwNDc0NmIxZTkxY2Y4M2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjNzY0ZmJiZGE1MTY2MGNlN2RiZjhhYWVmOGE5ZTBkYmVlMTllNmQ1NDYxMGFhYjQ1NTAzMTg5MzgyZGZjZDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_80b5b649cb954f9499d10f09a083de15",
+      "statement": "The four rewards maintenance scripts call noticeStalePagesOnExit before starting Payload, so a run that saved something visible ends with a notice that cached pages stay stale until a web restart or the one-day expiry.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/backfill-guide-rewards.ts#L18-L27",
+          "version": "repo-lines-v1:sha256:afdf9dcdb6ad5ccddc940b39f6aa8ec54277588a17edf9e9327809f837dbfeeb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0OGY3MjQyMjkyMWRkNjdhOGFjYzY2ZjkwMTBlOGE0ZWI3NjAwMTliNjA1ODhiMDA0NTFiZTU5MDc4ZjcwNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5MjlkMzdlZjc5YTVkODc0MTBiYzhjNTIxMzE3NGEzNjRjZjgxYjFhYTVhMmQ5NWNiMjc5M2I2NzdkYTc5YTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiN2EwMjU3OGZlOTQzZjBhNmYyNTIyOGEzM2VjZWY2MGI4MzE5ZGMwNmMxYWM2YTgxMTQxMDMyYmY4MWNmZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzNzY0MDU1ZGExYzk4MDE5OWNlZjZmN2M5NGNlZDYyMTJmMzI3MzlkMzk2MWM4ZGM0M2M0Mjk5ZjEzM2M1NTAifQ"
+        },
+        {
+          "resource": "repo://scripts/backfill-shown-items.ts#L20-L29",
+          "version": "repo-lines-v1:sha256:dc3cf0cb3ab971ea7132638be1117e576fc9c8eec0233a1546c49ab12bbba6f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0OGY3MjQyMjkyMWRkNjdhOGFjYzY2ZjkwMTBlOGE0ZWI3NjAwMTliNjA1ODhiMDA0NTFiZTU5MDc4ZjcwNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5MjlkMzdlZjc5YTVkODc0MTBiYzhjNTIxMzE3NGEzNjRjZjgxYjFhYTVhMmQ5NWNiMjc5M2I2NzdkYTc5YTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjYTkwNzYyMTk4OTI5NGQ3YWI1OTExZjMwNmVkMzI1ZGUxYzcyZDEzNTIwYzAxNDhmNGJiYjU4ODBlOWM1NWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5N2FmY2VkOWUxODQzYTFhYjgzOTA2NmE1ZDJjYmNkNGJkMGEyMDUwZTU4YTY2OWViZjhhOTE3NGIyYzM5MzYifQ"
+        },
+        {
+          "resource": "repo://scripts/fix-reward-typos.ts#L19-L28",
+          "version": "repo-lines-v1:sha256:669599c53f8bc410a802991d79d97780c5ad6d4791f6c6046e69736583b90175:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0OGY3MjQyMjkyMWRkNjdhOGFjYzY2ZjkwMTBlOGE0ZWI3NjAwMTliNjA1ODhiMDA0NTFiZTU5MDc4ZjcwNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5MjlkMzdlZjc5YTVkODc0MTBiYzhjNTIxMzE3NGEzNjRjZjgxYjFhYTVhMmQ5NWNiMjc5M2I2NzdkYTc5YTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzZjQyODFmNzZhOTgzMWQ5MmU3Y2M3NDA2OWE2NTkyMDYzZGE1NDQyNzMwNzkwYTQxZmVkYzk1ZDM5MDRlYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzNzY0MDU1ZGExYzk4MDE5OWNlZjZmN2M5NGNlZDYyMTJmMzI3MzlkMzk2MWM4ZGM0M2M0Mjk5ZjEzM2M1NTAifQ"
+        },
+        {
+          "resource": "repo://scripts/prefer-dofusdb-rewards.ts#L17-L26",
+          "version": "repo-lines-v1:sha256:85788f91f83598b89a7eef643d6410f40a3170d314f3c0a28d6b70dd00fe537e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0OGY3MjQyMjkyMWRkNjdhOGFjYzY2ZjkwMTBlOGE0ZWI3NjAwMTliNjA1ODhiMDA0NTFiZTU5MDc4ZjcwNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5MjlkMzdlZjc5YTVkODc0MTBiYzhjNTIxMzE3NGEzNjRjZjgxYjFhYTVhMmQ5NWNiMjc5M2I2NzdkYTc5YTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiYTQ0NDAzOGM2ZWUwZmRiYjk2YjI1YjRkMjE5NDVlZGUyYjY4YzEwZjEyY2I5ZGVlNmNjMmY0ZDgxODI2MWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzNzY0MDU1ZGExYzk4MDE5OWNlZjZmN2M5NGNlZDYyMTJmMzI3MzlkMzk2MWM4ZGM0M2M0Mjk5ZjEzM2M1NTAifQ"
+        },
+        {
+          "resource": "repo://scripts/stale-pages-notice.ts#L17-L28",
+          "version": "repo-lines-v1:sha256:0e50b8b223819a271b0b4ea15930b0b2eec1c0aeb95379746cd74e4f44836344:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhNjM0YTg2Y2U3ZDgwODY5NzljYTQzZDljZWJmMjgzODU0NjI1MzlhNDgwMWQ0MGUwMWRiNmRiZmJlZWMwMzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-08T11:00:21.553Z"
+    "at": "2026-12-24T11:00:20.272Z"
   }
 }

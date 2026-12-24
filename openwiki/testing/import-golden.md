@@ -35,7 +35,7 @@ sources:
 generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Import golden tests

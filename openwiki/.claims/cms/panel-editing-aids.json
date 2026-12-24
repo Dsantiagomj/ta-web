@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1c08f7d049d60f04a897091acbeba9968836b7b18e5f29f289c0fa7e91b2609f",
+  "pageVersion": "sha256:6250d0d7a0978c210b98582d8fa53f90f0edc64a2132c2b98e960738c2909bce",
   "claims": [
     {
       "id": "claim_a4fe83c8b9444aa4a544cc932d96d44d",
       "statement": "The Payload config replaces the dashboard with the Dashboard component, adds the panel guide view at /guia linked from the footer of the custom panel menu, and wraps the panel in the PanelA11y provider.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L83-L112",
-          "version": "repo-lines-v1:sha256:8dd2038619a38e49805113351e410caaa4bade7c0e1118d29c906485173588f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyN2EyZDcyZTdlZDkzNTVlMWE0Y2RjMjdlZTFjNTE1ODkxODIzNmQyYTM0OWNhMDMxMGEzNzE0NzEwNDExNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4NGMxMmE4ODIxZTQ2NWZiMjkzMjQxM2I3MWQ4ZWQ1YmNjYjFmZDQ2YzM3YzBiMGUyNmRiYzg5YjQyNTMzMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmM2Y2YThjYTFkMzYwMGRhM2I0MWU0OTA2NTU2YzI5MWM0MWNmOGNlMzgzZWVjZTNhYjZmOWI5NmRjMDdhZTQifQ"
+          "resource": "repo://src/payload.config.ts#L81-L110",
+          "version": "repo-lines-v1:sha256:3af92a1941608505b646ba54d1187432f77714cda3a640e1317f03f5eb05ab61:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyN2EyZDcyZTdlZDkzNTVlMWE0Y2RjMjdlZTFjNTE1ODkxODIzNmQyYTM0OWNhMDMxMGEzNzE0NzEwNDExNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4NGMxMmE4ODIxZTQ2NWZiMjkzMjQxM2I3MWQ4ZWQ1YmNjYjFmZDQ2YzM3YzBiMGUyNmRiYzg5YjQyNTMzMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmM2Y2YThjYTFkMzYwMGRhM2I0MWU0OTA2NTU2YzI5MWM0MWNmOGNlMzgzZWVjZTNhYjZmOWI5NmRjMDdhZTQifQ"
         }
       ]
     },
@@ -145,7 +145,7 @@
       "statement": "ColorField is the validated text field that checks the color in the browser and shows its message under the field, and ColorSwatch writes the picked color into the same field once on release.",
       "evidence": [
         {
-          "resource": "repo://src/collections/DofusGuides.ts#L475-L489",
+          "resource": "repo://src/collections/DofusGuides.ts#L466-L480",
           "version": "repo-lines-v1:sha256:ff1243fcb064912dd21f66c43e0e2fa055c10e01decbc16fa84e993fab8a0fff:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3YjUzNmM4NjQ5ZWQxNDYwZDU3MjE3ZTVjYzBiMmVkNjEyNDdmMmUwMDE0MjI2NGZhN2EwMjFiY2Q4MDU5OGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxY2E3YWJiNzg3Mzc2NTY1ODQxNzRlNjcyMGIwYjk1MGU3NmU0ZDlkNjJlMjdhODJiYWNkY2I4NGViNTZkYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwNDczMmI1Y2QxMDAxNWNhNWIzMTdiZGQ2NmQxNTk5ZWZiNjcxMWM3ZmIzNWU2OTViN2RhM2ZiMDZjYTRmMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjYWMyZjJiMzZkNTBlNTVhNmE4MThjMzI1Zjk1NjlhZGYzN2IyNjI5N2JlNGVlYTA1ODQ4OWNkMWU2OTBmNTAifQ"
         },
         {
@@ -173,8 +173,8 @@
       "statement": "The panel E2E spec checks the publish status line, the live preview sizes, the dashboard with its shortcuts and axe, the panel guide and the line above each list.",
       "evidence": [
         {
-          "resource": "repo://tests/e2e/panel-ola2.spec.ts#L50-L179",
-          "version": "repo-lines-v1:sha256:5b83ce8fb4940223f97ee7e3282d1edc2d82956a5ff30d3704a4b8e2aacba12c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjODFjMjdhYWM3ZTQwMWRkMDM2NDA2ZDNjMWJhMmY1MDdjODRkOTQwNTM2OWEwZjQ1ZmZlMzY3OGM0YzYzOTEzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMjM1MjU4OWMzNGQzYzYwNjg1OTMxYjZlY2M0ZDUwOTkxYTdjNTZjOGZiYTI4OTQxMTQ2NTc2OTAyNzJjYWMzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0NzU4MTgzNDkyNjFjMjkyNTRkMDk1N2IyYjFkYmI2YTVlMDI1MTgzNmU5ODU1MmJhNjJkYWJkNzA1MTlkMjUxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzNTFlM2ZiOGEwYTQ5ZjM0YTEzOTQzYjJhZTIzMGIwMzJlOWYwNzYxMGFhMjU3MzMyNjhiZTEwMjI3ZDE2Yzk2In0"
+          "resource": "repo://tests/e2e/panel-ola2.spec.ts#L57-L187",
+          "version": "repo-lines-v1:sha256:92451d2e532e1132c885bbc6b4c4b0eea8f6da70438e92082b558118fc475f1a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjODFjMjdhYWM3ZTQwMWRkMDM2NDA2ZDNjMWJhMmY1MDdjODRkOTQwNTM2OWEwZjQ1ZmZlMzY3OGM0YzYzOTEzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMjM1MjU4OWMzNGQzYzYwNjg1OTMxYjZlY2M0ZDUwOTkxYTdjNTZjOGZiYTI4OTQxMTQ2NTc2OTAyNzJjYWMzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0NzU4MTgzNDkyNjFjMjkyNTRkMDk1N2IyYjFkYmI2YTVlMDI1MTgzNmU5ODU1MmJhNjJkYWJkNzA1MTlkMjUxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzNTFlM2ZiOGEwYTQ5ZjM0YTEzOTQzYjJhZTIzMGIwMzJlOWYwNzYxMGFhMjU3MzMyNjhiZTEwMjI3ZDE2Yzk2In0"
         }
       ]
     },
@@ -215,7 +215,7 @@
           "version": "repo-lines-v1:sha256:28814d31a6a2ac5a201bf6d4a24d21b4ac2089940a7e6e0bf3791af32db970ef:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3NjBiZmVmODVhZWE0NTRmZjBmNjBlNWIzZDIwM2ZjYzZmZWM0YjI4OTNlNjhkNTZmNjU0YWNjNjdmMjBhN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlZmY1NzQxYjhkYTQ3ZDZmNmNmZDNjMWNmNTMwNjFiZDdlMmJlYjEwN2EyMjc2OTcyN2U5ZjU3MGQ4ZTA1OTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczNGIwMTA0MWI5MDAxNWIxNGU2OGFhYjllOGUwMjI1NzY5ZGVjYjRjOWIzMWQzMjk1OWY0YjdhMjQyZTJkYzMifQ"
         },
         {
-          "resource": "repo://src/lib/admin/strings.ts#L351-L362",
+          "resource": "repo://src/lib/admin/strings.ts#L355-L366",
           "version": "repo-lines-v1:sha256:7017519f4f413000fccf4fdf2c88167bcf7cfcd72ce580f903ff2cecf9923590:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiNmQ1ZGQ3ZTZmYzdkYmY4NTFjYTczYzBlNjg1NzNkYjkzNzY3ZDQ5ZTlhMjQ1NjZiNjllNzIwN2MzZGMzYjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NzhlMjUwM2I4Y2YzN2EwNmY3ZDZmMGEzYTZiNmZlMzU2OTFmYmNhYjUwYjg3NzVjYWI2ZmFiYzcxYzU5MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmMGZiODAyYWM2YmJlODExOTA3NzZkMjFmMTVhMDkxY2YyMjQzYTA1NDM1MDEwMzc3OTA1YjU2ZDNlNTkwMjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhNzVlNjVjOTVkZjVmZTk2NDM2MjBmYzYyM2IyMjA0YzU3OGJhOWRhMWRjYWI3MDUwZDk1ZTdjZDY5NDcwYTQifQ"
         }
       ]
@@ -253,7 +253,7 @@
       "statement": "In the step outline, a step that opens a section of the step list shows the trimmed section title in bold above its name and starts its accessible name with it.",
       "evidence": [
         {
-          "resource": "repo://src/app/(payload)/custom.scss#L261-L266",
+          "resource": "repo://src/app/(payload)/custom.scss#L263-L268",
           "version": "repo-lines-v1:sha256:21b7bdc812da3ca4f78c4a3000d6285229aaacc8754331489cfc1e566da06285:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzVhMDJmMzcxODA1Y2NhMmM0MDhjMTNhNjhhNWRmOTVlYzkwNGZlNjUwZWU0MmViMDJiNGFiYWU0ODNhZTQ4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDRlOGUwODUxNTZkNmRmOTNiZWQwZTkxZDdlM2Q3ZDhjMmE2MDViNjlkODQ3YzJjYjMxMTcxMzJhMGFiYTA5NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWRiNGM3ODRmNzAxMGU2ODkzYjMyNmE5NTA2ZTRkMDhhOTkyMmZmNTI2ZjgzMGVlMzEzNjQ0OTUzNTQxZDE3YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2JjODYzOGJiNjBmNDY1MjExZjgyNjkyODZkM2U3NDc3MjgwYzE5NWUwZGUwZTZiMzQzZjA2YWQ0YWRlYzZkMyJ9"
         },
         {
@@ -275,8 +275,12 @@
       "statement": "QuestPicker, shared by the achievement route editor and the quest guide form, searches DofusDB quests by game or corrected name ignoring accents and case, sending a wildcard pattern to the server and filtering every word locally, and shows each quest's level, zone, achievement and guide.",
       "evidence": [
         {
-          "resource": "repo://src/components/admin/quest-picker/QuestPicker.tsx#L46-L51",
-          "version": "repo-lines-v1:sha256:4ad52c317166c15c46b64b296b736519f9470fd9c70bfe446f43fbb955677e26:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjVhZjBmYzY0ZjEzZDIwN2EwNTM1NTFjNDdmZWU0NDQ2MTk3MjNlNmMyNjliMWQ3MTZlNGY2MzIyODY3NDM2OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2JjZjM3YTAwY2FkMTAwYjQyNzk4ZTM2YmVlNmQzMzE4ZmIwMzIxNDU4NWQwNzliMWQxZmFmZTY5YzIwM2QxZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjk2ZjY2MDMxYWNkZWQ2NzIyMTg3M2RiOTc0MGVmZThmMzRhYTliNTAyYzVlNTAzY2M5MTE0MDc0YzEwOTYyMSJ9"
+          "resource": "repo://src/components/admin/quest-picker/QuestPicker.tsx#L179-L215",
+          "version": "repo-lines-v1:sha256:e3d97c41deff8024374f980eb2e6fe637d541d00800e5fa6a576673507062caf:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmZjEyODAwMTZhODMzODNlY2UzNTAzMGViYjI2ZWU0NTBhY2I3NDliYTgyY2E0NmMxZmFmY2ZjMWVjNDJhYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhM2ZjNDEzMzk2NzIzZDE3ZDg5OGU4YmQ3MDIxNTViNzBmZWM4NmE0YTNiNTI1Yzk1ODgxY2I1OTA3YjE4YjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1Y2ZlYTg1NmI5ZjY5ZGUyMDljZDQwMWMzMDY4ODM3NjY2YTM5NjY2ZWZiYjE4ZTRiMzI1MzMxMjExYzA4YWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZDBkYmQ0MDVkNjMxODhjMGI5MGU3OGRjMjVlOTkzYzI3Y2Q1NzkxMzMzNjg1NzhlNjBjNzdkYWYyNmM4ZDEifQ"
+        },
+        {
+          "resource": "repo://src/components/admin/quest-picker/QuestPicker.tsx#L71-L97",
+          "version": "repo-lines-v1:sha256:b56818dd91b7b16a467678b7aa445d818bf367f64cd16d7b1ef3dec8cc7dbe4a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyMWIwMWZlOTRiODQ2M2YwNGQxZDg0MTVhMGJiNWUxYWY4NTYxNGJjMTI5MjI4NmEwNjMxZjI1ODgxZTU1NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyM2Q1MGNhNDI2MzIwOGE0ZWI2MjcwY2RmODI3NDRhMmU1OTY1YmQ1MjQ0OWNjOWIzNDdkNWJmZjJjNzk3MWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1MjllYTQ4NmQxODFlMTZkZTM2NGY2ZTgyMDhkMWU2Njk2ZTc4NGRlYTRkM2U0NjE5ZGNmMmNlOTBkNmMzYTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2YmQ5NTU1ZmJiMTBmZDBlYzBlODQ1ZWZhMWJmNjVmNTU2MzA0NDIzZTMwOWZjMGYyMjMwYzlhZmZlNzk2NjkifQ"
         },
         {
           "resource": "repo://src/components/admin/quest-picker/quest-search.ts#L29-L118",
@@ -391,7 +395,7 @@
       "statement": "DofusCardPreview shows a Dofus guide's /guias-dofus card with the egg glow in its color, name, level and label, and CopyDefaultDescription says whether a site copy text shows the default or Torre's text.",
       "evidence": [
         {
-          "resource": "repo://src/collections/DofusGuides.ts#L452-L452",
+          "resource": "repo://src/collections/DofusGuides.ts#L443-L443",
           "version": "repo-lines-v1:sha256:1c968db04878f8b4d71ea8ee1fed6115a9ae4333651a6d8924b5f9beb2d9af38:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWM5NjhkYjA0ODc4ZjhiNGQ3MWVhOGVlMWZlZDYxMTVhOWFlNDMzMzY1MWE2ZDg5MjRiNWY5YmViMmQ5YWYzOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWM5NjhkYjA0ODc4ZjhiNGQ3MWVhOGVlMWZlZDYxMTVhOWFlNDMzMzY1MWE2ZDg5MjRiNWY5YmViMmQ5YWYzOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmZlYTAxNDRjZDNlYWQwNjI0ZDRhN2U1ZjU2NjVlNDYwZWM2ZTRiZDUzMjc2ZDNmZjcwODQ1ZTNhODVkMDlhYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWEwMjMzZDFhYTQ3MjZlZTdkZDM0ZWRjZTU1MGFlYTIwYjY5NWNkZWE4NDgxYzQwZGQ3YWQ1YjE1YzJlNDU1MCJ9"
         },
         {
@@ -475,6 +479,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-23T11:00:26.233Z"
+    "at": "2026-12-24T11:00:20.272Z"
   }
 }

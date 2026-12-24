@@ -30,6 +30,8 @@ sources:
     resource: repo://src/lib/db/script-guard.ts
   - id: openwiki-source-a41c2d29d2458115330bad58
     resource: repo://src/lib/db/wait-for-database.ts
+  - id: openwiki-source-9f9ab7fadda78af95d1b90c7
+    resource: repo://src/lib/legal-texts/publish.ts
   - id: openwiki-source-457fabaadd14c1a96558af3a
     resource: repo://src/lib/members/devices.ts
   - id: openwiki-source-0d30456024aefaadb609beee
@@ -148,6 +150,22 @@ sources:
     resource: repo://src/migrations/20261221_140755_necesitaras_grupo_recursos.ts
   - id: openwiki-source-499dae74d8cdf0e5b45f6787
     resource: repo://src/migrations/20261223_024321_member_note.ts
+  - id: openwiki-source-5da831bade4501c6c8b3c955
+    resource: repo://src/migrations/20261223_053947_member_planner_kind.ts
+  - id: openwiki-source-a1fb7196aabd8adf324851ca
+    resource: repo://src/migrations/20261223_120000_legal_texts.ts
+  - id: openwiki-source-8de6e1af4ff73e2947472264
+    resource: repo://src/migrations/20261223_121728_member_board.ts
+  - id: openwiki-source-918fbba9d1a74f7076c9913e
+    resource: repo://src/migrations/20261223_131211_member_level.ts
+  - id: openwiki-source-70bf7101f9118497a16fbeca
+    resource: repo://src/migrations/20261223_152221_member_board_left.ts
+  - id: openwiki-source-b9406c4fa040370ecfe9426e
+    resource: repo://src/migrations/20261223_211341_member_soul_trades.ts
+  - id: openwiki-source-4e83036264a12bbe5b830804
+    resource: repo://src/migrations/20261223_232320_member_trade_reviews.ts
+  - id: openwiki-source-b6c11c2f734d854dfd099563
+    resource: repo://src/migrations/20261224_001500_legal_texts_trades.ts
   - id: openwiki-source-c306fbe28866186a2df852b4
     resource: repo://src/migrations/index.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
@@ -170,10 +188,10 @@ sources:
     resource: repo://tests/unit/railway-config.test.ts
   - id: openwiki-source-3cc3bac17c893a0f803fb3a1
     resource: repo://tests/unit/wait-for-database.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Database and migrations
@@ -242,7 +260,7 @@ This means E2E and CI exercise the same path as production: an empty database pl
 
 ## Migrations
 
-Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`) and a `.json` snapshot Payload uses to compute the next diff. There are seventy-nine today:
+Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`) and a `.json` snapshot Payload uses to compute the next diff. There are eighty-nine today:
 
 - `20261103_030359_initial` creates the `users`, `users_sessions`, `media`, `media_variants`, `media_locales` and Payload system tables (`payload_kv`, `payload_locked_documents`, `payload_preferences`, `payload_migrations` and their relation tables).
 - `20261104_070541_quests` adds the [quests collection](../cms/collections.md): `quests` with a unique index on `dofus_id`, `quests_locales`, `quests_rels` (for `prerequisites`), `quests_start_positions` and `quests_start_positions_locales`, plus a `quests_id` column on `payload_locked_documents_rels`. Its `down` drops all of them. It does not drop the `payload_locked_documents_rels_quests_fk` constraint separately, because `DROP TABLE "quests" CASCADE` already removes it and a second drop would make the rollback fail.
@@ -314,6 +332,11 @@ Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`
   - `20261220_184541_member_progress_import`: the `member_progress_import` and `member_progress_import_row` tables described below; its `down` drops both.
   - `20261221_140755_necesitaras_grupo_recursos`: sets `'resources'` as the default `category` of a «Necesitarás» row on `checklists_steps_needs`, `checklists_pre_needs` and their two version tables, matching the field's new `defaultValue` (see [Checklist data](../checklists/checklist-data.md)); its `down` drops the defaults.
   - `20261223_024321_member_note`: the `member_note` table described below. `up` also runs `NOTES_TO_ACCOUNT`, which copies every character's step notes into their account's row, joining notes of the same member, guide and step into one (newest first, identical texts once) and inserting only rows that are missing; `member_step_note` is left unchanged. Its `down` drops `member_note`.
+  - `20261223_053947_member_planner_kind`: adds `planner` to the `member_progress_kind` enum for the Dofus planner's entries (see [Dofus planner](../members/dofus-planner.md)). Its `down` does nothing, because Postgres cannot remove an enum value and the previous version works with it in place.
+  - `20261223_120000_legal_texts`, `20261223_184500_legal_texts_board`, `20261224_000500_legal_texts_board_reports` and `20261224_001500_legal_texts_trades`: content only, with no `.json` snapshot. Each runs `publishLegalTexts` (`src/lib/legal-texts/publish.ts`) to publish the owner-approved privacy and cookie texts into those standalone pages, all of a set's pages or none, inside a savepoint of the migration's transaction; it never throws, so texts that cannot be published are logged for Torre to publish by hand and never stop a release. Their `down` does nothing: the previous text is in each page's version history.
+  - `20261223_121728_member_board` and `20261223_152221_member_board_left`: the notice board tables described below, then `member_post_person.left_at`.
+  - `20261223_131211_member_level`: the nullable `level` column on `member_profile`.
+  - `20261223_211341_member_soul_trades` and `20261223_232320_member_trade_reviews`: the soul trade tables described below, then `member_trade_report.reviewed_at` with a partial index on the reports not yet reviewed, dropping `member_trade_event.reports_cleared_at`.
 
 ### Member account tables
 
@@ -321,8 +344,8 @@ Member accounts are not Payload collections. Their tables are Drizzle definition
 
 - `member`, `member_session`, `member_account` and `member_verification`: Better Auth's user, session, credential and verification tables (`member.email` and `member_session.token` unique; indexes on the user id and the verification identifier). See [Member accounts and sign-in](../members/accounts-and-auth.md).
 - `member_rate_limit`: Better Auth's rate limit counters in Postgres, one row per unique `key`, so the limits hold across processes.
-- `member_profile`: one row per character profile, deleted with its member; a partial unique index (`member_profile_one_default_idx`, `WHERE is_default`) allows at most one default profile per member. `breed_id` is the DofusDB class, `gender` `m` or `f` and `server` the server slug; a profile without a class is a character not created yet.
-- `member_progress`: one row per profile, `kind` (the `member_progress_kind` enum: `quest`, `step`, `prereq`, `owned`, `soul`) and `key`, which form the primary key, with a `jsonb` `value`, `at` (milliseconds of the last write) and a `removed` tombstone; the index on (`profile_id`, `at`) serves `GET /api/progress?since=`. See [Progress sync](../members/progress-sync.md).
+- `member_profile`: one row per character profile, deleted with its member; a partial unique index (`member_profile_one_default_idx`, `WHERE is_default`) allows at most one default profile per member. `breed_id` is the DofusDB class, `gender` `m` or `f`, `server` the server slug and `level` the character level (1 to 200) the notice board asks for the first time the character posts or answers, null until then; a profile without a class is a character not created yet.
+- `member_progress`: one row per profile, `kind` (the `member_progress_kind` enum: `quest`, `step`, `prereq`, `owned`, `soul`, `planner`) and `key`, which form the primary key, with a `jsonb` `value`, `at` (milliseconds of the last write) and a `removed` tombstone; the index on (`profile_id`, `at`) serves `GET /api/progress?since=`. See [Progress sync](../members/progress-sync.md).
 - `member_entitlement`: one row per Premium grant or subscription, with `source` and `status` enums, `plan`, `current_period_end` and `provider_ref`; a partial unique index on (`source`, `provider_ref`) where the reference is not null keeps one provider event from creating two rows. See [Premium entitlements and billing](../members/premium-and-billing.md).
 - `member_avatar`: the uploaded account picture, one row per member (deleted with it), holding the WebP bytes and a `version` that changes on each upload and goes in the image URL. It lives apart from `member` so Better Auth's session never loads the bytes. See [Member screens](../members/member-screens.md).
 - `member_comment`: one row per quest guide comment, deleted with its author, with `guide_id` (the `quest_guides` id, without a foreign key because that table belongs to Payload), `body`, `status` (`published` or `hidden`), `hidden_by` (`reports`, `moderator` or `block`), `edited_at` and `reports_cleared_at`; the index on (`guide_id`, `status`, `created_at`) serves a guide's newest published comments. `member_comment_report` holds one report per comment and reporter (composite primary key), and `member_comment_block` the members the panel blocked, with the panel account id in `blocked_by`. See [Quest comments](../members/quest-comments.md).
@@ -336,6 +359,8 @@ Member accounts are not Payload collections. Their tables are Drizzle definition
 - `member_group_member`: who is in each group, the owner included, keyed by (`group_id`, `profile_id`) and cascading with the group, the profile and the member. It copies the group's `checklist_id` so the unique index on (`profile_id`, `checklist_id`) keeps a character in one group per checklist, and the unique index on (`group_id`, `member_id`) lets an account join a group with only one character. The cap of eight per group is enforced in code, not in the table (see [Checklist groups](../members/checklist-groups.md)).
 - `member_import_offer`: one row per account that answered the first-sign-in import dialog («Importar lo seleccionado» or «No importar») on any device, keyed by `member_id` (cascading with the member) with `answered_at`; with a row, no browser opens the dialog on its own again (UX-01).
 - `member_progress_import`: one undoable progress import batch (UX-02), with its member and target profile (both cascading), `created_at` and `undone_at`, indexed by (`member_id`, `created_at`). `member_progress_import_row` holds, per batch, `kind` and `key` (the composite primary key with `import_id`, cascading with the batch), the `member_progress` row as it was before the batch first changed it (`prev_value`, `prev_at`, `prev_removed`, all null when there was no row) and the `new_at` the batch left; undoing restores only rows that still carry that `new_at`. See [Progress sync](../members/progress-sync.md).
+- `member_post`: one notice board post, deleted with its member and character, with its target (`target_kind`, `target_ref`, and `target_name` as it was when posted), the character's `server` and `level`, how many people it `needed`, `body`, `status` (`open` or `full`), `hidden_by` (`reports`, `moderator` or `author`) and `expires_at`, after which it is gone with no job. `member_post_person` lists who is in a post's conversation (the author and those who answered, each with the character they write as) with `joined_at` and `left_at`; `member_post_message` holds the messages; `member_post_report` one report per person and post or message; `member_mute` the people each member blocked on the board, by the character they were blocked through. See [Notice board](../members/notice-board.md).
+- `member_trade_list`: one row per character that offers its duplicate souls on its server, with no copy of the list (it comes from the `soul` counters in `member_progress`); `member_trade_hold` the duplicates a character keeps back. `member_trade` is one trade between two characters (`status`, whose `turn` it is, the current `round`, `expires_at` and `closed_at`); `member_trade_item` what each side gives in each round, earlier rounds kept; `member_trade_event` the conversation and each step; `member_trade_report` one report per person and trade or message, with `reviewed_at` once the panel looked at it; `member_trade_change` each soul counter change a confirmation made on the member's own character, so it can be undone. See [Soul trades](../members/soul-trades.md).
 
 Every migration must roll back cleanly: if a `down` fails, a bad deploy has no way back. `tests/integration/migrations.test.ts` checks this. It runs the Payload CLI, `pnpm payload migrate:down` and then `pnpm payload migrate`, against the integration database with `DATABASE_CONNECTION=direct`. `migrate:down` reverts the last batch, which in the test database is every migration, newest first, and `migrate` applies them again, so the database ends as it started; the test asserts the output names the latest migration (the last entry in `src/migrations/index.ts`). Before rolling back it saves a checklist with a segment and an achievement row that use enum values added by later migrations (a «Nota» segment, an achievement «Hasta una misión»), because reverting the migration that added a value must not fail on rows that use it. It uses the CLI because Payload imports migration files with Node, not Vitest. It avoids `migrate:refresh`, which in Payload 3.92 rolls back oldest first and fails. When a command fails, the test rethrows with the CLI's stdout and stderr so the Postgres error is visible. Starting the CLI twice can pass the suite's 30 s default on a loaded machine, so this test has its own 180 s timeout.
 
@@ -362,7 +387,7 @@ In deployed environments, Railway runs `pnpm migrate:deploy` as the pre-deploy c
 
 ## Backups
 
-Railway copies volumes only on the Pro plan, so production has a `db-backup` cron service (`.railway/railway.ts`, image `postgres:17`, so its `pg_dump` matches the server version). Every day at 05:30 UTC (`DB_BACKUP_CRON`) it runs `DB_BACKUP_SCRIPT`, a shell script exported from `.railway/railway.ts` so the unit tests can run it. The script first writes the volume copy, so nothing later can prevent it: it removes any leftover `.part` and all but the 13 newest dumps (14 with the new one; it deletes by count, not by age, so failing days never delete good dumps and a full volume cannot block the next runs), then runs `pg_dump -Fc --no-owner --no-privileges` of `DATABASE_URL` into `<file>.part` in its own volume `db-backups` (5000 MB, declared so `railway config plan` stops proposing to change it) and renames it to `/backups/ta-web-<UTC timestamp>.dump` when it completes. Then it copies the dumps off Railway: it installs `curl` (the Postgres image has none) and uploads today's dump, and any dump from the last three days not yet in the bucket, to a Cloudflare R2 bucket with S3 SigV4 signing, using the `BACKUP_S3_ENDPOINT`, `BACKUP_S3_BUCKET`, `BACKUP_S3_ACCESS_KEY_ID` and `BACKUP_S3_SECRET_ACCESS_KEY` variables (a token limited to that bucket). It asks R2 first whether each copy is already stored, because the bucket's 30-day object lock refuses to overwrite one and a lifecycle rule deletes each copy 30 days after it arrives; older dumps are never uploaded, so no copy outlives the 30 days the privacy policy promises. Uploads retry and a stalled one is cut after a minute; the first that fails ends the run, and the next two runs try again. A failed `pg_dump` still uploads the pending copies and then ends with an error, and missing `BACKUP_S3_*` variables end the run with an error after the volume copy. On exit it sends a Sentry cron check-in (`ok` or `error`) to the `db-backup` monitor, built from the web's `SENTRY_DSN` with no new secret; the first check-in creates the monitor with the same schedule, and Sentry also alerts when no check-in arrives within 60 minutes. The restore procedure (pointing the same service at `pg_restore` for one run) and its 2026-12-04 test are in `docs/legacy/infra.md`, «Database backups».
+Railway copies volumes only on the Pro plan, so production has a `db-backup` cron service (`.railway/railway.ts`, image `postgres:17`, so its `pg_dump` matches the server version). Every day at 05:30 UTC (`DB_BACKUP_CRON`) it runs `DB_BACKUP_SCRIPT`, a shell script exported from `.railway/railway.ts` so the unit tests can run it. The script first writes the volume copy, so nothing later can prevent it: it removes any leftover `.part` and all but the 13 newest dumps (14 with the new one; it deletes by count, not by age, so failing days never delete good dumps and a full volume cannot block the next runs), then runs `pg_dump -Fc --no-owner --no-privileges` of `DATABASE_URL` into `<file>.part` in its own volume `db-backups` (5000 MB, declared so `railway config plan` stops proposing to change it) and renames it to `/backups/ta-web-<UTC timestamp>.dump` when it completes. Then it copies the dumps off Railway: it installs `curl` (the Postgres image has none) and uploads today's dump, and any dump from the last three days not yet in the bucket, to a Cloudflare R2 bucket with S3 SigV4 signing, using the `BACKUP_S3_ENDPOINT`, `BACKUP_S3_BUCKET`, `BACKUP_S3_ACCESS_KEY_ID` and `BACKUP_S3_SECRET_ACCESS_KEY` variables (a token limited to that bucket). It asks R2 first whether each copy is already stored, because the bucket's 30-day object lock refuses to overwrite one and a lifecycle rule deletes each copy 30 days after it arrives; older dumps are never uploaded, so no copy outlives the 30 days the privacy policy promises. An upload R2 answers with a 3xx or 4xx (no permission, or the lock of a copy already there) is not repeated; a transient failure (no answer, 408, 429 or 5xx) is tried again, up to six uploads in all within half an hour and waiting longer each time, and a stalled one is cut after a minute. The first upload that fails ends the run, and the next two runs try again. A failed `pg_dump` still uploads the pending copies and then ends with an error, and missing `BACKUP_S3_*` variables end the run with an error after the volume copy. It sends Sentry cron check-ins to the `db-backup` monitor, built from the web's `SENTRY_DSN` with no new secret: `in_progress` after the dump and, on exit, `ok` or `error`. The first check-in creates the monitor with the same schedule; Sentry also alerts when no check-in arrives within 60 minutes, or when a run that started has not ended 240 minutes after its first check-in. The restore procedure (pointing the same service at `pg_restore` for one run) and its 2026-12-04 test are in `docs/legacy/infra.md`, «Database backups».
 
 ## Related pages
 

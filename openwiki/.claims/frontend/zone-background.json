@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a746b05bdad720788f54568799f6e178379e9e136107b85bcb85588e529d481d",
+  "pageVersion": "sha256:0a9de19964c92745a57895b25eeae8301653b4e20229b533a688f029a54b4893",
   "claims": [
     {
       "id": "claim_80f44a0473514a48b1dbc2f6fc7a5205",
@@ -101,16 +101,16 @@
       "statement": "pnpm zones:backgrounds lists the subareas that published quest guides and achievement pages without their own background use and that lack a background, and with --apply fills each one, continuing past failures and changing nothing on a second run.",
       "evidence": [
         {
-          "resource": "repo://scripts/zone-backgrounds.ts#L1-L40",
-          "version": "repo-lines-v1:sha256:7bde310a4f7ae02710b69581851449a50a32507f40a96fb38a5bb0f1a638b6d5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1OTI3ZGRlNDE5MzEyYzg5MzFmNGRlZTA1Mjg1YWRiZTdlZWRlODkzZTM5ODc0OTUyN2IyNDQxNmU4MzMzZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://scripts/zone-backgrounds.ts#L1-L42",
+          "version": "repo-lines-v1:sha256:dd89ab54bde10c4f69e5730f52bff44d4762acb5efab057e7e14a14a8aa36b1d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1OTI3ZGRlNDE5MzEyYzg5MzFmNGRlZTA1Mjg1YWRiZTdlZWRlODkzZTM5ODc0OTUyN2IyNDQxNmU4MzMzZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/lib/zones/backfill.ts#L1-L151",
           "version": "repo-lines-v1:sha256:b72fe963372d9cfbe16d91fb377677e71644c0d74cdf3b11538890ddcc6636f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmYjcwMmVjM2U4MDIwY2UyYjVjMDQzOTdhY2Y1OGY1MmRhOGNkMGQzMWI0MjgwM2E5MzRkYTMwMzdhM2MyZjI1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://tests/integration/zone-backgrounds-script.test.ts#L134-L170",
-          "version": "repo-lines-v1:sha256:77c7ef6df08b1ebaeb3f44939d04118f5d1a50c072bb1fb1715dbb50a6e4ef29:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5MjVhNjBkMWE1ODFmYzg4Mjk1MWI2N2Y5ZWExNmFlYmRiM2M5NTg1ZTUyY2FkOGFlOTJiYTk5ZWQwYTU5ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiYTAzOTVmYTZmMzk3ZDYxODk0MmU1MjZiYmJkYWM1ZGY1MDc2NjkyMDZkMmZhYTg5MDJhMjQ0NTVjYmQ2YzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://tests/integration/zone-backgrounds-script.test.ts#L134-L219",
+          "version": "repo-lines-v1:sha256:99c5804c30b1b02555ecff307f9a45279f3693bd633273d4ff2a3b2387b96c7e:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5MjVhNjBkMWE1ODFmYzg4Mjk1MWI2N2Y5ZWExNmFlYmRiM2M5NTg1ZTUyY2FkOGFlOTJiYTk5ZWQwYTU5ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiYTAzOTVmYTZmMzk3ZDYxODk0MmU1MjZiYmJkYWM1ZGY1MDc2NjkyMDZkMmZhYTg5MDJhMjQ0NTVjYmQ2YzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -119,8 +119,8 @@
       "statement": "The zone background layer is a fixed, full-width, 100lvh element at z-index -2 under a flat --color-bg veil at 88 percent in both modes, and it is hidden under prefers-reduced-data, prefers-reduced-transparency and in print.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/game.css#L1536-L1607",
-          "version": "repo-lines-v1:sha256:6f07487b915f40c26a7765a1fe6744d2b0f86cb176fc66cd242c5881e5ceffd3:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmMzk0ZmEzOTczZWY5MmUwZjhiYzk0MzI2YmU4OTdiZGIyZWU4ZTJkNzBiYjZmZTRlNGIxODY5NjhkOWY1ODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/components/game/game.css#L2578-L2648",
+          "version": "repo-lines-v1:sha256:c4111290270644e5071a52a0cf3d649c66421ffa0c3beea49dc45e89fc02d232:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3MDJhMmMzYzM1Y2Y1MjkzMWVlMThjM2UxYjg0MDcyMmYyNWYwNTc1YzhmYzE1YmY4NzY5ZmQ3N2ExMDA4NWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4ODY0OTAwMTJhMGJmN2VhZGFiYmYwYTVmY2ZjNDRlOTVmZjg2NmE2MGQyNDA0MGI0MzVmYTk5OWNlYmZkYTcifQ"
         },
         {
           "resource": "repo://tests/e2e/fondo-zona.spec.ts#L42-L98",
@@ -133,7 +133,7 @@
       "statement": "Over the veil, page rules use --zone-rule, muted at 70 percent over line, and in light mode muted, the accents and the hues are mixed with 16 percent black so text keeps 4.5:1.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/game.css#L1561-L1584",
+          "resource": "repo://src/components/game/game.css#L2602-L2625",
           "version": "repo-lines-v1:sha256:5555103cdc69c88ec80e72118d411eaab6995349e7d97274322153218c74a84f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhODhiYzI2MTY1OGVlMjgwYThiNmU3ZTY5NTlmMjZiOWUwYTVlOTBkMDMxMDQ1YmJmZWNhN2FiODljMmRlMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2YjExOGYxZWE1ZGM3Y2M1YjBjZDMwZTJiYWM0M2RjM2I0Y2VkMDNmMmNlM2RiNWIxM2Y5ZmNjMzAzMjAzYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2Y2FiMTAzOWE0ODdmZTEyNjgyMzIzZWZmODJkNDIxZjE0NzhlYzM5M2MyNGM2MzhkYTAxYzlhNGIzMDUzYTYifQ"
         },
         {
@@ -175,10 +175,24 @@
           "version": "repo-lines-v1:sha256:eecf37b8b025e8209ea3817fe3b3e9aa82d5410dac72138b29467360dac4c401:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxYmE2NGViNTU2MjkyOWE2NWRjY2VjM2U4MjFhMmE5MTA4Yjk1NmI4NmE0YWRlYTQzNzE0OWRhZmYwZjhmMGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhOWNiNDE2YzY0ZjU4YzkyNjM2MjYxMDgxY2Y1NDIyNmZlZTYyMjI5OWQwMjcyMTU4N2ViMGYxMWU1YzQ1NzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3N2ZhZjMzNTM3MTBkMzE5ZjUyZGUxNjU0ZTRjMjAxZWI3MWQzODY3MzE1NzM5M2ZhOTRjOTA5YjlmNzA3ZjMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_91c8ef407b5248bea67f24e513f6ad59",
+      "statement": "pnpm zones:backgrounds calls noticeStalePagesOnExit before starting Payload, so a run that saved public content warns on exit that pages the server already cached keep the old content.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/stale-pages-notice.ts#L1-L28",
+          "version": "repo-lines-v1:sha256:bdb8638e12e199c7d990318823e88364b27e79f1ae40029b89805b4a6fe5987d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiMjYwZjRiODQ4MTAyOWExZTY5ZDJkYjkzMmJmYzQ4ZTIzYzVhNzM1YTYzMWViY2M4YWM2MDNlOWRlNWU2ZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://scripts/zone-backgrounds.ts#L19-L28",
+          "version": "repo-lines-v1:sha256:466ed77e80dbeb8954273f5026f9a744ea72da618d4520b439dce1000bf8f3d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0OGY3MjQyMjkyMWRkNjdhOGFjYzY2ZjkwMTBlOGE0ZWI3NjAwMTliNjA1ODhiMDA0NTFiZTU5MDc4ZjcwNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5MjlkMzdlZjc5YTVkODc0MTBiYzhjNTIxMzE3NGEzNjRjZjgxYjFhYTVhMmQ5NWNiMjc5M2I2NzdkYTc5YTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhY2UzZmRlZGJmM2YzMjQ5MzI2YTExYWVhZTU5ZGNmMDkyYzFiOGYxZjQ4NGVjZGRjYzdmZDljOTZjYzZiM2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzNzY0MDU1ZGExYzk4MDE5OWNlZjZmN2M5NGNlZDYyMTJmMzI3MzlkMzk2MWM4ZGM0M2M0Mjk5ZjEzM2M1NTAifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-23T11:00:26.233Z"
+    "at": "2026-12-24T11:00:20.272Z"
   }
 }

@@ -4,8 +4,6 @@ title: Dofus guide page
 description: How /<slug> renders a published Dofus guide in the achievement page's two-column layout - the route order, what readDofusGuide loads and hides from visitors, the cached loader and draft preview, the dofusGuideView view model (counts, the sheet's Prerrequisitos, Necesitarás and Recompensas, parts, video, checklist, previous and next) and the components that draw it.
 tags: [dofus-guides, frontend, page, cache, preview]
 sources:
-  - id: openwiki-source-416f8fbc8990e6277cc33995
-    resource: repo://src/app/(frontend)/%5Bslug%5D/dofus-data.ts
   - id: openwiki-source-a139cba41ecfce162ffa7efc
     resource: repo://src/app/(frontend)/%5Bslug%5D/DofusGuideView.tsx
   - id: openwiki-source-c7403ffa805d074d48baea6e
@@ -22,20 +20,24 @@ sources:
     resource: repo://src/components/game/game.css
   - id: openwiki-source-a19416c9f54c24ae8460b19b
     resource: repo://src/components/game/QuestDone.tsx
-  - id: openwiki-source-0ebfb54fe4d367f0fc663c82
-    resource: repo://src/components/site/AccountButton.tsx
+  - id: openwiki-source-43a7e5a3bc1475d9018ffb02
+    resource: repo://src/components/site/use-account-start.ts
   - id: openwiki-source-6c5141b803eb1f150eb8e36d
     resource: repo://src/lib/achievements/page.ts
   - id: openwiki-source-e73131df56ebe53f18c77bc5
     resource: repo://src/lib/achievements/queries.ts
-  - id: openwiki-source-98fb658ab637ba5e751fb194
-    resource: repo://src/lib/dofus-guides/cache.ts
   - id: openwiki-source-af2465572edd8138ad48c4b8
     resource: repo://src/lib/dofus-guides/page.ts
+  - id: openwiki-source-e18039c22e80b6762eaaedaf
+    resource: repo://src/lib/dofus-guides/published.ts
   - id: openwiki-source-103e36851b256d561f7bbe2b
     resource: repo://src/lib/dofus-guides/queries.ts
   - id: openwiki-source-645e7dfea3e69b6f6527bcce
     resource: repo://src/lib/planner/client/strings.ts
+  - id: openwiki-source-fab989e861c1d7f1b4d790cd
+    resource: repo://src/lib/site/cached-read.ts
+  - id: openwiki-source-4ce53faeba840c49a0c7717e
+    resource: repo://src/lib/site/read-access.ts
   - id: openwiki-source-0541138ab33ba7b069dd2d9c
     resource: repo://tests/e2e/guias-dofus.spec.ts
   - id: openwiki-source-aa30c412faf864bf6cc7181a
@@ -44,10 +46,10 @@ sources:
     resource: repo://tests/unit/dofus-guide-page.test.ts
   - id: openwiki-source-e5664fd020f70db255ed74ad
     resource: repo://tests/unit/dofus-sheet.test.tsx
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Dofus guide page
@@ -62,14 +64,14 @@ A guide in state `preparing` has no page: the query filters it out for visitors,
 
 ## Loading
 
-`loadDofusGuide` (`src/app/(frontend)/[slug]/dofus-data.ts`) is wrapped in React `cache`, so the page and its metadata share one read per request.
+`loadDofusGuide` (`src/lib/dofus-guides/published.ts`) is wrapped in React `cache`, so the page and its metadata share one read per request.
 
-- **Visitors** read through `unstable_cache` under the guide's own `docTag('dofus-guides', slug)` and the shared `dataTag('dofus-guides')` for a day (`DOFUS_GUIDES_REVALIDATE`, the shared `DATA_CACHE_REVALIDATE`); the loader never reads the request, so the ISR page is stored once and regenerated every hour or when the tag expires, reading the cache rather than Postgres (see [Request pipeline](../architecture/request-pipeline.md)).
+- **Visitors** read through `cachedDoc` (`src/lib/site/cached-read.ts`), the shared wrapper of `unstable_cache` for a document page: under the guide's own `docTag('dofus-guides', slug)` and the shared `dataTag('dofus-guides')` for a day (`DATA_CACHE_REVALIDATE`), with a warning in the logs before the entry nears Next's 2 MB limit; the loader never reads the request, so the ISR page is stored once and regenerated every hour or when the tag expires, reading the cache rather than Postgres (see [Request pipeline](../architecture/request-pipeline.md)).
 - **Preview**: `/vista-previa/<slug>` reads the latest draft for the panel user without the cache, `preparing` guides included (`readDofus(slug, { preview: { user } })` and `hydrateDofus(stored, true)` in `vista-previa/[slug]/preview-data.ts`); without a session it answers 404.
 
-`unstable_cache` stores JSON, so the loader's maps (achievement pages, quest guides, guide by quest, shared quests, quest givers, dungeon bosses and reward note items) travel as arrays of pairs and become `Map`s again; a cache entry saved before the bosses, the note items or the shared quests existed gives an empty map. The loader adds `SITE_URL` for the breadcrumb's JSON-LD.
+`unstable_cache` stores JSON, so the loader's maps (achievement pages, quest guides, guide by quest, shared quests, quest givers, dungeon bosses and reward note items) travel as arrays of pairs (`storeMaps`) and become `Map`s again (`restoreMaps`, both in `src/lib/site/stored-maps.ts`); a cache entry saved before the bosses, the note items or the shared quests existed gives an empty map. The loader adds `SITE_URL` for the breadcrumb's JSON-LD.
 
-`readDofusGuide` (`src/lib/dofus-guides/queries.ts`) always runs with the viewer's permissions (`overrideAccess: false`):
+`readDofusGuide` (`src/lib/dofus-guides/queries.ts`) always runs with the viewer's permissions (`overrideAccess: false`), taking them from `readAccess` and `VISITOR` (`src/lib/site/read-access.ts`):
 
 1. Return null for a reserved or malformed slug (`isGuideSlug`), before any query.
 2. Find the guide by slug at depth 2, populating only the Dofus item's name and image and the Necesitarás items. A visitor gets `draft: false` and `state: published` only; a preview reads drafts as the panel user.
@@ -95,7 +97,7 @@ A guide in state `preparing` has no page: the query filters it out for visitors,
   - When every group has a group from the fixed list (see [Dofus guide data model](dofus-guide-data.md)), groups with the same group are merged and sorted in the list's order, each shown with its Spanish name. Inside a group, each part keeps Torre's subtitle above its rows, and loose rows of the same group run together. A subtitle that only repeats the group name («Combates» under Combates) is hidden; one like «1 x Mazmorra» shows as «1 × Mazmorra:». A lone «Otros» group without subtitles shows without a title.
   - If any group has no fixed group (a migrated guide the import has not sorted yet), everything stays in its stored order, without moving rows.
 - **Parts**, in Torre's order:
-  - An achievement shows its name, icon, a meta line (quests, level range, points) and its quest cards. With `pageQuests` checked, the cards come from the achievement page's `questRows` and `questCards` (see [Achievement page](../achievements/achievement-page.md)). With it unchecked (`hasOwnQuests`), they are Torre's rows (`torreRowCard`): his text as the title, linked to the row's visible guide with its giver and level; a row that links several guides («La fatalidad - El destino - La rivalidad») splits its text on « - », « o » or « / » and links each piece to its guide, with the lowest level and no NPC, or links the whole text to the first guide when the pieces do not match. A row Torre left without a link takes the link of the published page whose title is its text, never the guide itself (`withTitleLinks` with `linkCardTitles`). In a multi-guide row each link covers only its own text, not the whole row (no `::after`), so the link itself carries the 3px keyboard focus ring (WCAG 2.4.7). An achievement page that is not `published` is shown disabled with "En preparación"; its name links to Torre's old page when he gave a `link` (a site path, on his Squarespace origin), and otherwise has no link.
+  - An achievement shows its name, icon, a meta line (quests, level range, points) and its quest cards. With `pageQuests` checked, the cards come from the achievement page's `questRows` and `questCards` (see [Achievement page](../achievements/achievement-page.md)). With it unchecked (`hasOwnQuests`), they are Torre's rows (`torreRowCard`): his text as the title, linked to the row's visible guide with its giver and level; a row that links several guides («La fatalidad - El destino - La rivalidad») splits its text on « - », « o » or « / » and links each piece to its guide, with the lowest level and no NPC, or links the whole text to the first guide when the pieces do not match. A row Torre left without a link takes the link of the published page whose title is its text, never the guide itself (`withTitleLinks` with `linkCardTitles`). In a multi-guide row each link covers only its own text, not the whole row (no `::after`), so the link itself carries the keyboard focus ring, `--focus-width` (2px) in ink (WCAG 2.4.7). An achievement page that is not `published` is shown disabled with "En preparación"; its name links to Torre's old page when he gave a `link` (a site path, on his Squarespace origin), and otherwise has no link.
   - A metalogro is numbered ("Metalogro 1", in the order metalogros appear) and lists its achievements the same way.
   - Loose quests and a single quest are cards of their quest guides, titled with Torre's text when he wrote one and with his note. A guide the visitor cannot see leaves a row with Torre's text unlinked («Sin guía todavía»). A row that is a link and not a quest («Logro: Cazadores cazados») is a `kind: 'link'` card, without number, linked only through `siteOrWebHref`.
   - A note is Torre's rich text.
@@ -116,18 +118,18 @@ The parts are in `src/components/dofus/DofusGuideParts.tsx`. They reuse the achi
   - Prerrequisitos: a `quest` line renders through the guide's `PrerequisiteRows` with the quest icon and its link; a `text` line is his rich text without a slot, in `--color-ink-2`.
   - Necesitarás: the guide's note, then one `DofusNeedGroup` per group (also drawn alone by the `/sistema` catalog for the panel thumbnails), its name as an `h3` and, per part, Torre's subtitle over one row per line. In each part the item rows go first (icon well, "N ×" in bold and the name as a `CopyName`, which copies it to search in the game, with Torre's remark after it) and the notes after them, each in Torre's order. A note row shows its quantity in bold and his text, its first paragraph on the same line; its slot is the dungeon boss (`kind="dungeon"`), the dungeon icon or the combat icon, and notes of other groups have no slot. On a tablet the folded sheet splits a list of seven rows or more into two columns, as on the achievement page.
   - Recompensas: the reward items first, as loose `RewardItemRow`s (icon well, «N ×» in bold, the name linked when its page is published, not copyable) without the bag list, since the sheet scrolls inside and would clip it; then the rest of his rich text, one line per point without indent.
-- `DofusChecklist`: the checklist card with the egg.
+- `DofusChecklist`: the checklist card with the egg, a `Card` of variant `link`.
 - `DofusParts`: under «El logro», «Los logros, en orden» or «La misión», each part is a `DofusPart` (also drawn alone by `/sistema`). The metalogro and the achievement are headings; the quests are the achievement page's numbered list (`NumberedQuests`) in a single column, however many there are. Each row has its number in a diamond, the quest giver's render or the generic quest icon, Torre's title (each piece linking its own guide when the row links several, so the row does not open as a whole), «Nivel N», his note and «Sin guía todavía» when there is no guide. A single quest and a link row have an empty diamond, and a link row shows no level. A quest row also carries the DofusDB IDs of its quests (`questIds`, from `rowQuestIds`; a row of Torre's that links several guides carries all of them), rendered as `data-q` so a Premium member can mark it done, and the list starts with `QuestListLock`, the hint shown to visitors without Premium (see [Quest done marks](#quest-done-marks)).
 - `DofusBody`: the «Paso a paso» section, rendered with the quest guide's `GuideSections` at heading level 3; nothing when the body is empty.
 - `DofusVideo`: the guides' `VideoFacade`, which loads YouTube only on click.
-- `DofusNav`: previous and next as cards, like the next-quest card of a guide.
+- `DofusNav`: previous and next as `Card`s of variant `link`, like the next-quest card of a guide.
 - Hues: the section titles of the body (`.dg-sec > h2`) cycle through `--color-hue-2`, `--color-hue-5` and `--color-hue-8`; the quest rows take the eight hues in order through the achievement page's `.lq__item` rules (see [Achievement page](../achievements/achievement-page.md#hues)). The video stays at `--width-video` however wide the column is.
 
 The only client island in the HTML is the guides' `PageEnhancements` (copy buttons, the video, the screenshots and the sheet kept open from 64rem); `LivePreviewRefresh` renders only in preview.
 
 ### Quest done marks
 
-The page stays the same ISR HTML for everyone. For a Premium member, the account menu loads the quest-done island, which finds every row with `data-q` and adds a toggle that marks those quests done in the member's progress; a row of alternatives counts as done with any of its quests.
+The page stays the same ISR HTML for everyone. For a Premium member, the account button's `useAccountStart` (`src/components/site/use-account-start.ts`) loads the quest-done island once the page has a quest row, which finds every row with `data-q` and adds a toggle that marks those quests done in the member's progress; a row of alternatives counts as done with any of its quests.
 
 Some achievement rows ask for several quests together (the DofusDB achievement lists them in separate objectives). `readDofusGuide` also returns `sharedQuests`, read by `readSharedQuests` (`src/lib/achievements/queries.ts`) over the quests of the guide's achievement pages and the quests of its linked quest guides: for each such quest, the DofusDB IDs that go with it and whether a single published quest guide explains them. An achievement part's rows that ask for the whole set carry `allQuests` and count as done only when every quest is. A row that links the only guide explaining such a set carries every quest of the set (`guideQuestIds`), so it marks the same quests as the guide it opens. `partQuestRows`, which `readDofusQuestRows` uses for the index card's share, counts each quest of a shared set as its own row once, however many rows link it. The same marks show on the achievement pages and quest guides that list the quest, and the Dofus index card shows the share of rows done. The rules live in [Checklist progress](../checklists/progress.md#quest-done-outside-a-checklist).
 

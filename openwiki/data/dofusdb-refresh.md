@@ -20,6 +20,8 @@ sources:
     resource: repo://scripts/payload-script.ts
   - id: openwiki-source-13a4a70459b559cdd8e4d8fd
     resource: repo://scripts/refresh-game-data.ts
+  - id: openwiki-source-8092c7bdb3b37e9aac9fb6ad
+    resource: repo://scripts/stale-pages-notice.ts
   - id: openwiki-source-f6a77b87c2cce3530ab6695f
     resource: repo://src/collections/quest-guide-autofill.ts
   - id: openwiki-source-7a2723ea85824e431ff5eb54
@@ -126,10 +128,12 @@ sources:
     resource: repo://tests/unit/refresh-game-data-summary.test.ts
   - id: openwiki-source-88f72b375a7085219ea4b361
     resource: repo://tests/unit/refresh-row-failures.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+  - id: openwiki-source-5db8a19b61baf85b34ca8da2
+    resource: repo://tests/unit/stale-pages-notice.test.ts
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # DofusDB game data refresh
@@ -412,6 +416,7 @@ pnpm data:refresh --schedule  # what the weekly Railway task runs: trigger «sch
 
 - **Already running**: if another refresh holds the lock, the script prints when that one started and exits 0 without starting a second.
 - **Output**: progress lines from each step (downloads, catalog progress every 2,000 rows, quests every 250, retries), the total time, the run's report (one line per collection with created, updated, unchanged and failed rows, then images imported, reused and missing, metalogros and achievement pages created «en preparación», and skipped references), then the dungeon report.
+- **Stale pages notice**: before starting Payload the script calls `noticeStalePagesOnExit()` (`scripts/stale-pages-notice.ts`). When the process exits, even after a failure, it prints a notice only if something visible on the site was saved: pages the server already cached keep the old content until the web service restarts or the one-day expiry, because a script cannot expire them. The «Traer ahora» button does not need this, since its endpoint revalidates after the run.
 - **Exit code**: 1 when the refresh failed or finished with failed rows (`partial`), through `runPayloadScript`, because `payload run` exits 0 whenever a script returns. The script passes `scriptErrorReporter('data:refresh')` (`src/lib/monitoring/script-errors.ts`) as the report, so in production that failure also reaches Sentry, tagged with the script name: `payload run` scripts skip `src/instrumentation.ts`, so the reporter starts the SDK itself with the web's server options and waits up to 5 seconds for the send. Locally, in CI or without `SENTRY_DSN` it reports nothing.
 
 A full run downloads about 2,000 quests, the whole monster catalog of about 5,000 and the whole item catalog of about 21,500 items. The download dominates the run time, and most of it is the item catalog; writing takes seconds locally, and a rerun that changes nothing writes nothing.

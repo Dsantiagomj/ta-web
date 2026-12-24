@@ -22,10 +22,12 @@ sources:
     resource: repo://src/components/game/quest-done-island.ts
   - id: openwiki-source-39afe86b52965c905da37bef
     resource: repo://src/components/site/nav.ts
+  - id: openwiki-source-8ee08d6dad2de50091dcaa78
+    resource: repo://src/components/ui/card.css
+  - id: openwiki-source-b2bb35a5eb3d849914b2f137
+    resource: repo://src/components/ui/Card.tsx
   - id: openwiki-source-6bf04cbb0aa0ee8a237c4b83
     resource: repo://src/components/ui/tilt.ts
-  - id: openwiki-source-98fb658ab637ba5e751fb194
-    resource: repo://src/lib/dofus-guides/cache.ts
   - id: openwiki-source-82f7e2d5fa988b170f5dea19
     resource: repo://src/lib/dofus-guides/egg-line.ts
   - id: openwiki-source-41abc2470d715ccd870d5740
@@ -40,6 +42,8 @@ sources:
     resource: repo://src/lib/dofus-guides/queries.ts
   - id: openwiki-source-811b90631e6a253e11b290ca
     resource: repo://src/lib/site-copy/navigation.ts
+  - id: openwiki-source-fab989e861c1d7f1b4d790cd
+    resource: repo://src/lib/site/cached-read.ts
   - id: openwiki-source-0541138ab33ba7b069dd2d9c
     resource: repo://tests/e2e/guias-dofus.spec.ts
   - id: openwiki-source-aa30c412faf864bf6cc7181a
@@ -52,10 +56,10 @@ sources:
     resource: repo://tests/unit/dofus-index-view.test.ts
   - id: openwiki-source-b9fc2eac8ee9b162727decdc
     resource: repo://tests/unit/dofus-nav.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Dofus guides index and menu
@@ -66,7 +70,7 @@ verified:
 
 `src/app/(frontend)/guias-dofus/[[...ruta]]/page.tsx` is a top-level route, so `guias-dofus` is in `RESERVED_SLUGS` and no `/<slug>` page can take it. It is an optional catch-all route only so the build, which has no database, renders nothing (`noStaticIndex` in `src/app/(frontend)/index-route.ts`): the first visit generates the page and Next and the CDN keep it (ISR, `revalidate = 86400`, regenerated at most once a day or when a panel save expires its tags, which also schedules a purge of the CDN's HTML; see [Cache revalidation](../architecture/cache-revalidation.md)), and `onlyIndex` answers 404 for a longer address such as `/guias-dofus/x` (see [Request pipeline](../architecture/request-pipeline.md)). Its `generateMetadata` uses `indexMetadata` with the SEO title and description of the «Portada e índices» global, the canonical `/guias-dofus` (`DOFUS_INDEX_PATH`), Open Graph type `website` and the share defaults of «Ajustes del sitio» (see [Site settings and index texts](../cms/site-copy.md)).
 
-`readIndex` reads, in parallel and as a visitor, the list of Dofus (`readDofusList`, the same query the guide page uses for previous and next, see [Dofus guide page](dofus-guide-page.md#loading)) and the global's intro. It is wrapped in `unstable_cache` under the `dofus-guides` tag for a day (`DOFUS_GUIDES_REVALIDATE`), so saving a Dofus guide, the global, an achievement page, a quest guide or a Media file expires it.
+`readIndex` reads, in parallel and as a visitor, the list of Dofus (`readDofusList`, the same query the guide page uses for previous and next, see [Dofus guide page](dofus-guide-page.md#loading)) and the global's intro. It is wrapped in `cachedList` (`src/lib/site/cached-read.ts`), the shared `unstable_cache` wrapper for lists, under the `dofus-guides` tag for a day (`DATA_CACHE_REVALIDATE`), so saving a Dofus guide, the global, an achievement page, a quest guide or a Media file expires it.
 
 ## Cards
 
@@ -79,9 +83,9 @@ verified:
 
 `DofusIndex` (`src/components/dofus/DofusIndex.tsx`) renders the eyebrow and the title from «Portada e índices» (falling back to `indexTextDefaults.dofusGuides`; no count in the title: counts change), Torre's intro as rich text, the island and `DofusCards`. `DofusCards` is also used by the `/sistema` catalog. The first four cards load their egg with `priority`: on a phone (2 × 2) and in the first desktop row the egg is the largest image on screen, the LCP, so it is not deferred. The styles are in `dofus-index.css`, which `DofusIndex.tsx` imports, so they load only where the cards are used.
 
-Each card is flat: `--color-surface`, an 8px radius and a 2px border in `--egg-edge`, which reads `--egg-line-dark` or `--egg-line-light` by mode (falling back to `--egg`, then the section color). The tag is filled: «Evento» in `--color-hue-6`, «Primordial» in `--color-hue-2`, both with `--color-on-hue` text; in a card narrower than 14rem (two per row on a phone) it moves under the figures so it does not cover the egg. The `<main>` carries `pageSection('dofus')`, so the header marks the Dofus section as current.
+Each card is the shared `Card` of variant `tile` (`src/components/ui/Card.tsx`, styled in `src/components/ui/card.css`), so the whole card is one link: flat `--color-surface`, an 8px radius and a 2px border in `--card-edge`, which `.dcard` sets from `--egg-line-dark` or `--egg-line-light` by mode (falling back to `--egg`, then the section color), while the halo and the foil take `--card-glow`, the Dofus color as is. A Dofus in preparation is the same `Card` with `off`: a `div` with `aria-disabled`, a dashed border and the egg in grayscale. The tag is filled: «Evento» in `--color-hue-6`, «Primordial» in `--color-hue-2`, both with `--color-on-hue` text; in a card narrower than 14rem (two per row on a phone) it moves under the figures so it does not cover the egg. The `<main>` carries `pageSection('dofus')`, so the header marks the Dofus section as current.
 
-A published card carries `data-tilt` and a `dcard__foil` layer, a holographic sheen tinted by the Dofus color (`--egg`; `screen` blend in dark mode, `multiply` in light). A card «En preparación» has neither and never moves.
+A published card carries `data-tilt` (the `Card`'s `tilt`) and a `CardFoil` layer (`dcard__foil`), a holographic sheen tinted by the Dofus color (`--egg`; `screen` blend in dark mode, `multiply` in light). A card «En preparación» has neither and never moves.
 
 ### Quest progress on the cards
 

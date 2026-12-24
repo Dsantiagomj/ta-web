@@ -44,6 +44,8 @@ sources:
     resource: repo://src/lib/site-copy/seed.ts
   - id: openwiki-source-c6f871d2b26d6b93ac1d6d39
     resource: repo://src/lib/site-copy/strings.ts
+  - id: openwiki-source-fab989e861c1d7f1b4d790cd
+    resource: repo://src/lib/site/cached-read.ts
   - id: openwiki-source-01f990e0303471b855257171
     resource: repo://src/lib/site/data-cache.ts
   - id: openwiki-source-63e66eb6851e06d87751a13b
@@ -64,10 +66,10 @@ sources:
     resource: repo://tests/unit/site-copy-seed.test.ts
   - id: openwiki-source-a725082c4dfc2b9a4d985fd5
     resource: repo://tests/unit/site-copy.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Site settings, index texts and navigation
@@ -116,7 +118,7 @@ The delete guard counts `ogImage` as a use of its image, so an image set as the 
 
 So clearing a field in the panel brings back the built-in text rather than an empty heading.
 
-`src/app/(frontend)/site-data.ts` wraps both reads in `unstable_cache` under the `site-copy` tag with `SITE_COPY_REVALIDATE` (`src/lib/site-copy/cache.ts`), which is `DATA_CACHE_REVALIDATE`, one day, as `loadSiteSettings` and `loadIndexTexts`; `loadNavigation` does the same for «Navegación» (see below). Writes made outside the server, such as the seed script, show within a day or at the next deploy.
+`src/app/(frontend)/site-data.ts` caches both reads with `cachedList` (`src/lib/site/cached-read.ts`) under the `site-copy` tag (`SITE_COPY_TAG`, `src/lib/site-copy/cache.ts`) for `DATA_CACHE_REVALIDATE`, one day, as `loadSiteSettings` and `loadIndexTexts`; `loadNavigation` does the same for «Navegación» (see below). Writes made outside the server, such as the seed script, show within a day or at the next deploy.
 
 ## Where the site uses them
 

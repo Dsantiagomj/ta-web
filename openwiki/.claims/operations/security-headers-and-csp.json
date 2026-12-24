@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:932a525f2c0ae861d7136fae7c51aacf4355953742606697b1d97dd9c8b7d61c",
+  "pageVersion": "sha256:2c2f3dcf84298a1db4934d1fd49a575f5d2eeed5f153592fbcb9b246b4638cde",
   "claims": [
     {
       "id": "claim_7db69699858542b3a3a0f8a305dd3b60",
@@ -43,7 +43,7 @@
           "version": "repo-lines-v1:sha256:644f97f696de622c4bd43a2cef800e27ca74b1a7b6b5dffab1cc5d954cb7f163:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGMzMWZjYjYyZmU1NjNhMTMzODBmOGRkYmU0NjlhMGI3YjFjMTM4OTM0OTY4NzgzNDIwOTU1ZmUyZTU5MGNlZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGYyZDliNTZjMTVkNTkxYzljYTQ1YmM2MDY2OGI1NjFiYWNkODNiNjFiMzRlOWRhMWQ5YmViM2JkN2ZhMGRiYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjdjM2E1MTQ4ZjFiZTM0MGJjZDFmYTcwYWEzM2Y2NDMxOTdmMGY0NGZiODMzMTNiNGUxZGU3ZjQ0MDQyYWNkMCJ9"
         },
         {
-          "resource": "repo://src/proxy.ts#L58-L86",
+          "resource": "repo://src/proxy.ts#L59-L87",
           "version": "repo-lines-v1:sha256:f452f011a2925b9324e541fae46dbfc861572d2d5f7e7cf55787fcc7c2c98589:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4ZjYwNDJjNGVjMmEwNWI2MmE4N2UxNTZmZjExMGZkODUzZTlhZTljNTM3YjQ0MDgwZDgyYzVmZWIxYzE1M2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3MTZlMWQxMWQ3YzFlZmQ4ZTc0MWFmNTBmNmQwYmJlMjI4ZDZhMjJiNWJlMDAxOGE0MGFmZDBkMTc5NDczMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkOGE0MDk4ZTBkYWQ3YmQ5Y2YyNGQ3ZDQ2Mjg4NzdmODE2ZjliMjA0NTEwZjM2M2M4ZTBlN2FmZmJkOTc1MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRlY2FhY2EzZmQxYTc1OTBhNDUwZDQ3ZWM0NmUxMzI0YmIyZDZhMGE2MTg2ZGYyYzhlODM4ZTAzN2U3NmJkNGYifQ"
         },
         {
@@ -137,7 +137,7 @@
           "version": "repo-lines-v1:sha256:e82d17c458d780f5620fb94cda8cad3fbb4a0fc4bfe12abd4ae4bd95bed03a9a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzNjcwMjA4NjQ3MTNlOGQzMGIzMjNiOTc2OGQxYTllZmU1MzQzYmM1ZmRkYWIwZTQ5YmVmNDcxZTcyMWIxNjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/proxy.ts#L72-L86",
+          "resource": "repo://src/proxy.ts#L73-L87",
           "version": "repo-lines-v1:sha256:f9f0310dae7b0a2b480d60fc8c29d954a5962902848cf7ce1942d25c2194463d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4NDdiMDI5ZGQ4ZTRmMzNkYjAxOTBlZDdiOGM5MGYwMDZhZmNlNzM1MWUyZjNmMGNjYmJhMDUwYTA1Y2FlMzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3MTZlMWQxMWQ3YzFlZmQ4ZTc0MWFmNTBmNmQwYmJlMjI4ZDZhMjJiNWJlMDAxOGE0MGFmZDBkMTc5NDczMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwZmIyZTEyZDJlNjRiNmRkOWY1ZjhjOGE2NGQxMTM3MmI4NmUyYzkzMGQ3OTE2YmY4YTk2Y2Q0NzRhNGE4YmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRlY2FhY2EzZmQxYTc1OTBhNDUwZDQ3ZWM0NmUxMzI0YmIyZDZhMGE2MTg2ZGYyYzhlODM4ZTAzN2U3NmJkNGYifQ"
         },
         {
@@ -155,8 +155,8 @@
       "statement": "The CSP E2E suite checks that stored ISR pages still return x-nextjs-cache HIT with the policy, also with a member session cookie, and that normal use of each page type and the panel raises no securitypolicyviolation events.",
       "evidence": [
         {
-          "resource": "repo://tests/e2e/csp.spec.ts#L81-L203",
-          "version": "repo-lines-v1:sha256:936fde0df54225d8085e8ba3912a0f63adf3d5d5871d4c77c101de8c643b1cf8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0OTM4ZTMxMGJmNzlhOTgwMmMzNTM1ZWU2OTFmODY2NWQ3NTljZjYyZTJjMzhhZDgzYzU4MjJkNGQ2NDNjOGVjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiYmM5OTgwMzgzNTkxMDlmMzBjNTgzY2ViYWVmZmZlYTA2ZTIxNmU1ZDcwM2IwNjhmZDZhYmYwYWY0NDAwNmMzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://tests/e2e/csp.spec.ts#L81-L206",
+          "version": "repo-lines-v1:sha256:879ecb56eac5c28633e0af443918a60d730b2ff79c19127bbb460b130d9eb85f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0OTM4ZTMxMGJmNzlhOTgwMmMzNTM1ZWU2OTFmODY2NWQ3NTljZjYyZTJjMzhhZDgzYzU4MjJkNGQ2NDNjOGVjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiYmM5OTgwMzgzNTkxMDlmMzBjNTgzY2ViYWVmZmZlYTA2ZTIxNmU1ZDcwM2IwNjhmZDZhYmYwYWY0NDAwNmMzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://tests/e2e/panel-csp.spec.ts#L20-L91",
@@ -169,8 +169,8 @@
       "statement": "The panel uses Payload's default avatar instead of Gravatar so editors' email hashes are not sent to a third party.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L58-L62",
-          "version": "repo-lines-v1:sha256:777d2e0344cb8c653c010c1f7b87e33746172ab6e9898036865b84daabdbe51f:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzgyN2VlNGRjYzNjYzQ2ZDhkNTQ2ODUzYmY1ZGE5MWJjODNlYTcxY2I5YWNlZTNmZTgyZDE5ZDE3MmMwMzg1NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmMwMjRjNWMzODRmYWRjMjhiNTA3NmNlMjEwNWNmNzhjNTY1YjI0MDQ3YjZiYmI3MDVkMGVlYzgzZWM0OGQzZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjNjNGFlOWMyZDFkZDc4YmRmODc2ZmUxNWE3NjNlMTU5MDkxZmUyOTAxMjE4ZWI0YTg4ZTQwNDZiMTQwZjAzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTc0Nzk5MWI5OGZmNGYwY2JjYjM3MGE2ODlkNzhlZjZjNGQ5NWJkZWQ1YjI4MTg5ZmJiMzBlMTdiOTJmZmJlMyJ9"
+          "resource": "repo://src/payload.config.ts#L59-L61",
+          "version": "repo-lines-v1:sha256:e9e58a1a41258a78244befa51a726684a0cd583c8af5538f86aea23f793ee8eb:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTA3YTRhYjljNTNhNjkwYjdmZmQ1ODgzMDFlMmIzYmE5ZTYwYTZjOTY2MzM2ZjFjMWEyNzViYWY1MGFkOTc4YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDBhZTAwMmZlNTAyOTgzNmUyODhmMTRiZWE2ZDNhYmIyNmUxMjkzODhkNWI1ZThlODc5ODk2OThhMzcwZTJhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGI0MmE0OGZlZDBlNWJhNmYzMDk2ZDZjN2RhN2I0NzExYTVlYTEzY2Y3MTc5M2ZkNzgzMTRkZDJjYTczZTNiNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzYyNWNiOTU3MDNiYzIwMTFjYjE0ODgyZjBiODMyMjY1NzFlZmQxZjU0Y2Y3ZGYwYTZhZjAzYzZmNzY3Njc0NSJ9"
         },
         {
           "resource": "repo://tests/e2e/panel-csp.spec.ts#L57-L64",
@@ -223,6 +223,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-23T11:00:26.233Z"
+    "at": "2026-12-24T11:00:20.272Z"
   }
 }

@@ -14,6 +14,8 @@ sources:
     resource: repo://scripts/refresh-game-data.ts
   - id: openwiki-source-af1b36147b93bb86b523cca5
     resource: repo://src/collections/BetaTesters.ts
+  - id: openwiki-source-bace80e7330972a9373885ea
+    resource: repo://src/collections/bulk-delete.ts
   - id: openwiki-source-c74463529d89880b13383ea1
     resource: repo://src/collections/Checklists.ts
   - id: openwiki-source-97b983a867f232780d665912
@@ -40,6 +42,8 @@ sources:
     resource: repo://src/collections/Npcs.ts
   - id: openwiki-source-85b41a41ce498767de963f3a
     resource: repo://src/collections/Pages.ts
+  - id: openwiki-source-24de97f928cdb5ae90f176b5
+    resource: repo://src/collections/published-collection.ts
   - id: openwiki-source-f6a77b87c2cce3530ab6695f
     resource: repo://src/collections/quest-guide-autofill.ts
   - id: openwiki-source-7a2723ea85824e431ff5eb54
@@ -134,10 +138,10 @@ sources:
     resource: repo://tests/unit/quest-guides-collection.test.ts
   - id: openwiki-source-6678095e74d244708e64ddd4
     resource: repo://tests/unit/quests-collection.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Collections and access
@@ -288,6 +292,19 @@ Two more game data collections, written by the same refresh:
 
 The renders are imported into `media` once, keyed by `gameAsset`; nothing is loaded from DofusDB when a page is served. A new look imports new renders and keeps the old ones. See [DofusDB game data refresh](../data/dofusdb-refresh.md).
 
+## Editorial collections share one config
+
+Every collection Torre edits and publishes at `/<slug>` is built by `publishedCollection` (`src/collections/published-collection.ts`): quest guides, achievement pages, Dofus guides, checklists, standalone pages, and class and dungeon pages through `sectionPageCollection`. Metalogros are not, because their address is an anchor on `/metalogros`. It fixes what they share:
+
+- the panel group «Contenido» with the API URL hidden;
+- `read: readPublishedOrAll`, `create` and `update` for panel users, and `delete` from the `canDelete` rule each collection must pass (every collection writes its own, see [Admin panel](admin-panel.md#roles));
+- `versions: { drafts: true, maxPerDoc: 50 }`;
+- `beforeValidate`: the collection's `beforeSlugCheck` hooks (what fills the slug), then `rejectSharedSlug(slug)`, then its `afterSlugCheck` hooks;
+- `beforeChange`: `trackSlugMove`, `trackContentDate` for the collections with «Actualizado el», and the collection's revalidation hook; `afterChange`: the revalidation and `applySlugMove`; `afterDelete`: the revalidation; plus an optional `beforeOperation` and `beforeDelete`;
+- the hidden `contentUpdatedAt` field appended for those collections, and the publish status the panel shows (`withPublishStatus`).
+
+`importSnapshotField()` is the hidden `importSnapshot` JSON every imported collection adds: `importMarkerAccess`, `clearOnDuplicate`. Each collection keeps only its fields, labels, admin columns, delete rule, endpoints and its own hooks.
+
 ## Quest guides: editorial guides with drafts
 
 `src/collections/QuestGuides.ts` defines `quest-guides`, Torre's quest guides. It is the first editorial collection: people write it in the panel, unlike `quests`, which only the refresh writes. In the panel it sits under the «Contenido» group, uses `title` as the title, shows `title`, «Logro» (`achievementPlace`, a `ui` column that stores nothing, see [Admin panel](admin-panel.md#list-columns)), `_status` and `updatedAt` as default columns and searches by title and slug.
@@ -349,11 +366,11 @@ The admin config spreads `pagePreview` (`src/lib/admin/live-preview.ts`), shared
 
 ### Access
 
-`questGuidesAccess` uses the shared functions in `src/collections/editorial-access.ts`, which achievement pages and metalogros use too. It splits by whether there is a Payload session:
+The access comes from `publishedCollection` and the shared functions in `src/collections/editorial-access.ts`, which metalogros use too. It splits by whether there is a Payload session:
 
 - `read` returns `true` for a signed-in panel user, who sees drafts too, and the query `{ _status: { equals: 'published' } }` for anyone else, so anonymous reads only ever see published guides.
 - `create` and `update` require a signed-in panel user.
-- `delete` is `adminOrNotImported('originalUrl')`: an admin deletes any guide, an editor only a guide without a Squarespace URL (one made by hand). A `beforeDelete` hook also refuses to delete a guide that a Dofus guide or a metalogro still lists.
+- `delete` is the `canDelete` the guide passes, `adminOrNotImported('originalUrl')`: an admin deletes any guide, an editor only a guide without a Squarespace URL (one made by hand). A `beforeDelete` hook also refuses to delete a guide that a Dofus guide or a metalogro still lists.
 
 Payload sessions belong only to panel accounts (`users`); site members will use Better Auth, so a member never counts as a panel user here.
 
@@ -371,11 +388,11 @@ The `dofus-guides-index` global (`src/globals/DofusGuidesIndex.ts`) has one loca
 
 ## Standalone pages
 
-`pages` (`src/collections/Pages.ts`) holds Torre's loose pages (emotes, how to reach a place, the legal texts) at `/<slug>`. It follows the editorial rules: drafts with up to 50 versions, `readPublishedOrAll`, create and update for panel users, delete through `adminOrNotImported('importSnapshot')`, live preview, `rejectSharedSlug('pages')`, the slug move hooks and the `pagesRevalidation` hooks, which expire the page at the old and new slug (or only its own page for an own-only change), the sitemap, and the page lists when a list field changed. Its fields are a title, slug, `state` with a `legacyHref`, an optional `parent` page, the same body blocks as quest guides, SEO, a hidden `importSnapshot` and the hidden `contentUpdatedAt`. The form starts with the `DocContext` card and arranges the fields with `pageEditorTabs` (`src/lib/site-pages/editor.ts`) into three unnamed tabs: «Contenido» (title and body), «Dónde va» (`parent` and the `WherePreview` of where the page shows, with `legacyHref` folded in «Datos técnicos: enlace antiguo») and «En Google» (`seo` and the `SearchPreview` of the search result). The slug and the state stay in the sidebar. See [Standalone pages](../pages/standalone-pages.md).
+`pages` (`src/collections/Pages.ts`) holds Torre's loose pages (emotes, how to reach a place, the legal texts) at `/<slug>`. It follows the editorial rules: drafts with up to 50 versions, `readPublishedOrAll`, create and update for panel users, delete through `adminOrNotImported('importSnapshot')`, live preview, `rejectSharedSlug('pages')`, the slug move hooks, a delete guard (a page that other pages sit inside cannot be deleted, not even by an admin, unless they are all deleted together in one bulk operation: `planPagesDelete` and `refuseReferencedDelete('pages')`, see [Admin panel](admin-panel.md)) and the `pagesRevalidation` hooks, which expire the page at the old and new slug (or only its own page for an own-only change), the sitemap, and the page lists when a list field changed. Its fields are a title, slug, `state` with a `legacyHref`, an optional `parent` page, the same body blocks as quest guides, SEO, a hidden `importSnapshot` and the hidden `contentUpdatedAt`. The form starts with the `DocContext` card and arranges the fields with `pageEditorTabs` (`src/lib/site-pages/editor.ts`) into three unnamed tabs: «Contenido» (title and body), «Dónde va» (`parent` and the `WherePreview` of where the page shows, with `legacyHref` folded in «Datos técnicos: enlace antiguo») and «En Google» (`seo` and the `SearchPreview` of the search result). The slug and the state stay in the sidebar. See [Standalone pages](../pages/standalone-pages.md).
 
 ## Class and dungeon pages
 
-`class-pages` (`src/collections/ClassPages.ts`) and `dungeon-pages` (`src/collections/DungeonPages.ts`) hold Torre's class and dungeon pages. Both come from `sectionPageCollection` in `src/collections/section-pages.ts`, so they share the editorial rules of `pages`: drafts with up to 50 versions, `readPublishedOrAll`, create and update for panel users, delete through `adminOrNotImported('importSnapshot')`, `rejectSharedSlug`, the slug move hooks, and the `sectionPagesRevalidation` hooks, which expire the `section-pages` menu tag only when a published page changes (a draft save expires nothing). Their fields are a title, slug, `state` with a `legacyHref`, «Sale en el menú» (`inMenu`) and «Nombre en el menú» (`menuName`), the quest guide body blocks, SEO and a hidden `importSnapshot`. Class pages add PVM and PVP build rows (an image and an optional link each) in a «Builds» tab placed before the others; dungeon pages add an optional link to the DofusDB dungeon in the sidebar. The form uses the same `DocContext` card and `pageEditorTabs` as `pages`, with «Sale en el menú» and «Nombre en el menú» in the «Dónde va» tab and a `WherePreview` that shows the menu. Neither has a public page yet, so `state` refuses «Publicada» and they have no live preview. See [Class and dungeon pages](../pages/class-and-dungeon-pages.md).
+`class-pages` (`src/collections/ClassPages.ts`) and `dungeon-pages` (`src/collections/DungeonPages.ts`) hold Torre's class and dungeon pages. Both come from `sectionPageCollection` in `src/collections/section-pages.ts`, itself built on `publishedCollection`, so they share the editorial rules of `pages`: drafts with up to 50 versions, `readPublishedOrAll`, create and update for panel users, delete through `adminOrNotImported('importSnapshot')`, `rejectSharedSlug`, the slug move hooks, and the `sectionPagesRevalidation` hooks, which expire the `section-pages` menu tag only when a published page changes (a draft save expires nothing). Their fields are a title, slug, `state` with a `legacyHref`, «Sale en el menú» (`inMenu`) and «Nombre en el menú» (`menuName`), the quest guide body blocks, SEO and a hidden `importSnapshot`. Class pages add PVM and PVP build rows (an image and an optional link each) in a «Builds» tab placed before the others; dungeon pages add an optional link to the DofusDB dungeon in the sidebar. The form uses the same `DocContext` card and `pageEditorTabs` as `pages`, with «Sale en el menú» and «Nombre en el menú» in the «Dónde va» tab and a `WherePreview` that shows the menu. Neither has a public page yet, so `state` refuses «Publicada» and they have no live preview. See [Class and dungeon pages](../pages/class-and-dungeon-pages.md).
 
 ## Game data refreshes
 
@@ -391,7 +408,7 @@ Spanish is the only locale. Translatable fields carry `localized: true` so addin
 
 ## Adding or changing a collection
 
-1. Add or edit the file in `src/collections/` and register it in `src/payload.config.ts`.
+1. Add or edit the file in `src/collections/` and register it in `src/payload.config.ts`. A collection Torre publishes at `/<slug>` starts from `publishedCollection` and passes its own `canDelete`.
 2. Write the access test first (integration, through the local API with `overrideAccess: false`).
 3. Run `pnpm migrate:create <name>` and `pnpm generate:types`; commit both. CI fails when `src/payload-types.ts` is stale.
 

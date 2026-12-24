@@ -28,10 +28,10 @@ sources:
     resource: repo://src/components/checklists/posters-ui.ts
   - id: openwiki-source-228a8245f897217ca3242367
     resource: repo://src/components/home/ChecklistsSection.tsx
+  - id: openwiki-source-c14e2eaf43bf9b58d0d2bc3e
+    resource: repo://src/components/site/menu-sections.ts
   - id: openwiki-source-39afe86b52965c905da37bef
     resource: repo://src/components/site/nav.ts
-  - id: openwiki-source-f25b5fdf49e0879a6c35a45e
-    resource: repo://src/components/site/SiteHeader.tsx
   - id: openwiki-source-6bf04cbb0aa0ee8a237c4b83
     resource: repo://src/components/ui/tilt.ts
   - id: openwiki-source-1e1f10541d2f60e6ad8364a8
@@ -46,6 +46,8 @@ sources:
     resource: repo://src/lib/checklists/poster-models.ts
   - id: openwiki-source-8a81a132ddb049223658da76
     resource: repo://src/lib/checklists/poster-progress.ts
+  - id: openwiki-source-92dc9ef81d8e58ce0ecfcc7f
+    resource: repo://src/lib/checklists/progress/follow.ts
   - id: openwiki-source-64cb67184a332f58fce45aeb
     resource: repo://src/lib/checklists/queries.ts
   - id: openwiki-source-82f7e2d5fa988b170f5dea19
@@ -56,10 +58,10 @@ sources:
     resource: repo://tests/e2e/checklists-index.spec.ts
   - id: openwiki-source-bf0358ac0653930e90e96da5
     resource: repo://tests/unit/checklist-poster-progress-endpoint.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Checklists index
@@ -104,8 +106,8 @@ The last poster is the teaser from the `checklists-index` global (`src/globals/C
 `ChecklistPostersIsland` is a client component that renders nothing. Without it the posters look the same, without tilt or percentage.
 
 - **Tilt.** `startTilt`, the shared tilt of `src/components/ui/tilt.ts` (also used by the Dofus guides index and the metalogros tiles), tilts each `[data-tilt]` poster toward the mouse pointer and moves the foil highlight with it (`--fx`, `--fy`), then resets on leave. It ignores touch and pen, and does nothing under reduced motion (see [Design system components](../frontend/design-system-components.md)).
-- **Progress, only when there is some.** `hasProgress` checks whether `localStorage` has the `ta-web:progress` key. Only then does the island load `poster-progress-ui.ts` with `import()`. That module fetches `GET /api/checklists/poster-progress` once and paints each published checklist's percentage with the same engine as the checklist page. A visitor who never ticked anything downloads neither the engine nor the models. If progress appears later (another tab writes it, or the page comes back from the back-forward cache), the `storage` and `pageshow` listeners start it then.
-- **Repaint.** Once started, it repaints on `storage` and `pageshow`. A percentage of 0 hides the ring; 100 marks it done.
+- **Progress, only when there is some.** `hasProgress` checks whether `localStorage` has the `ta-web:progress` key. Only then does the island load `poster-progress-ui.ts` with `import()`. That module fetches `GET /api/checklists/poster-progress` once and paints each published checklist's percentage with the same engine as the checklist page. A visitor who never ticked anything downloads neither the engine nor the models. If progress appears later (this page's own progress event, another tab writing it, or the page coming back from the back-forward cache), the `PROGRESS_EVENT`, `storage` and `pageshow` listeners start it then.
+- **Repaint.** Once started, it repaints whenever `onProgressChange` (`src/lib/checklists/progress/follow.ts`, shared by every progress island) reports a change, here, in another tab or after the back-forward cache. A percentage of 0 hides the ring; 100 marks it done.
 
 ## Poster progress models
 

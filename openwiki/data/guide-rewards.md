@@ -12,6 +12,8 @@ sources:
     resource: repo://scripts/fix-reward-typos.ts
   - id: openwiki-source-c2ebc4bd226b9eaa283753b2
     resource: repo://scripts/prefer-dofusdb-rewards.ts
+  - id: openwiki-source-8092c7bdb3b37e9aac9fb6ad
+    resource: repo://scripts/stale-pages-notice.ts
   - id: openwiki-source-7a2723ea85824e431ff5eb54
     resource: repo://src/collections/QuestGuides.ts
   - id: openwiki-source-da46d93984eee20610878e73
@@ -40,10 +42,10 @@ sources:
     resource: repo://tests/unit/guide-prefer-dofusdb.test.ts
   - id: openwiki-source-74f2a6a0ab63cbfa580c3571
     resource: repo://tests/unit/guide-reward-text.test.ts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Quest guide rewards
@@ -78,7 +80,7 @@ Every figure and list has a `SummaryNote` under it comparing it with DofusDB, an
 
 ## The maintenance scripts
 
-The fields arrived after about 1,250 guides existed, so a set of one-off scripts filled and cleaned them. All of them refuse a remote database without `--remote` and production without `--production`, run dry unless `--apply`, are idempotent, and print what they changed and what they left for Torre.
+The fields arrived after about 1,250 guides existed, so a set of one-off scripts filled and cleaned them. All of them refuse a remote database without `--remote` and production without `--production`, run dry unless `--apply`, are idempotent, and print what they changed and what they left for Torre. Each also calls `noticeStalePagesOnExit()` (`scripts/stale-pages-notice.ts`) before starting Payload, so when an applied run saved something visible it ends with a notice that pages the server already cached keep the old content until the web service restarts or the one-day expiry.
 
 ### `pnpm guides:rewards`
 

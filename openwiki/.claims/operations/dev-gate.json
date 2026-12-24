@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:20fdfe39f6988744e097d98054fb5ebbfe73528890bd0835035083d2eaefd648",
+  "pageVersion": "sha256:7284067d4bcdbe0c1e61a39d59f6404d8bdfaf748ba70b27073ff0432a89edd0",
   "claims": [
     {
       "id": "claim_5a2e41aa451746678406db0a76ca60ea",
@@ -21,7 +21,7 @@
       "statement": "In dev the proxy adds X-Robots-Tag noindex, nofollow to every response without asking for credentials; outside dev it adds no X-Robots-Tag except on the panel's own host.",
       "evidence": [
         {
-          "resource": "repo://src/proxy.ts#L62-L74",
+          "resource": "repo://src/proxy.ts#L63-L75",
           "version": "repo-lines-v1:sha256:4ebd145f73bc042003b4cbf8632dea529ff595ee4d89ccf539bbe3101d2bd75c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0MzY4ZDYxZDJmYTVjOTViODAxYjdhMGZjZWEyYzFlNjg1MWEyMDZjMmY2OWVlZGE5N2FlOTEzY2QxMGNiZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjYTE0NzUyYzg4N2YxNjVlZjZlMGI3ZDg2ODkxZWQwZDk2MGM2Mjk2Mjk0NGFmOGNkYjc3MDY0ZTY1MDFhMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0ZGU1Mzg3Yzk5ZDZiZmQwYjMzZDg3N2ZlNGY0MmVlZjI4NGVkZDE4MzZkYjAzNzg1ZTRkOWUwZGY2YWQxNjYifQ"
         },
         {
@@ -53,8 +53,8 @@
       "statement": "The dev E2E config runs one app instance with APP_ENV=dev on E2E_DEV_GATE_PORT, reusing the E2E build when E2E_SKIP_BUILD is 1.",
       "evidence": [
         {
-          "resource": "repo://playwright.dev-gate.config.ts#L5-L36",
-          "version": "repo-lines-v1:sha256:5a688243c4830c26f59cbe548bf22e6e0c9b3087cbc35c2e7b0a4267a44759f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzZTRlNTJmOGU1YTFhNTc2MzNkMGY1MDMwMGZiMGFlOTNlNWU2MjRjMTYwMWNjMjEyYTk1NjdmYzQxYTE1YjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3YmE3YjE1NDRhNTY5NGMwNGFiNTg2ZjVkMzQxMTI0N2ZmNDRiZGEyMmY1MGU1ZmQ2ZDhjYmUxZjFjMmFiZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://playwright.dev-gate.config.ts#L5-L42",
+          "version": "repo-lines-v1:sha256:b25c991c0ae2c6012bfc6972a1431fb2ff119667b32f35981c650c9d21e19841:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzZTRlNTJmOGU1YTFhNTc2MzNkMGY1MDMwMGZiMGFlOTNlNWU2MjRjMTYwMWNjMjEyYTk1NjdmYzQxYTE1YjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3YmE3YjE1NDRhNTY5NGMwNGFiNTg2ZjVkMzQxMTI0N2ZmNDRiZGEyMmY1MGU1ZmQ2ZDhjYmUxZjFjMmFiZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -83,16 +83,16 @@
       "statement": "Dev became public on 2026-11-05, replacing basic auth in the proxy, and the panel relies on the Payload login with its lockout.",
       "evidence": [
         {
-          "resource": "repo://docs/legacy/infra.md#L157-L157",
-          "version": "repo-lines-v1:sha256:7624b8b674e17ef9ec211b33f8f61d9d825fd1e07a9e1e5cebcdfd9f61b3b140:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzYyNGI4YjY3NGUxN2VmOWVjMjExYjMzZjhmNjFkOWQ4MjVmZDFlMDdhOWUxZTVjZWJjZGZkOWY2MWIzYjE0MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzYyNGI4YjY3NGUxN2VmOWVjMjExYjMzZjhmNjFkOWQ4MjVmZDFlMDdhOWUxZTVjZWJjZGZkOWY2MWIzYjE0MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTg2Mzc1NDJiOTFhNWMxYTU0MTBkMzZiODAzZDE3YzUyM2RlYWM1YWY2NjAxYzVlYWJiNWFhZmE5ZGFmNDJjZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzdiNGM5Nzc3MDg4MjE2MTg3OGY2YjY4YjBmNzEyZWQ1MDFhYTVmMTI5MDU4ODc5OTUwMzY1MzQwMGY3NGRlZCJ9"
+          "resource": "repo://docs/legacy/infra.md#L171-L171",
+          "version": "repo-lines-v1:sha256:9f04e492d7f8d54b348382146f19a083e27eb45b1918b222d76e2b29c88855c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWYwNGU0OTJkN2Y4ZDU0YjM0ODM4MjE0NmYxOWEwODNlMjdlYjQ1YjE5MThiMjIyZDc2ZTJiMjljODg4NTVjMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWYwNGU0OTJkN2Y4ZDU0YjM0ODM4MjE0NmYxOWEwODNlMjdlYjQ1YjE5MThiMjIyZDc2ZTJiMjljODg4NTVjMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWE3YjA2OWQ1ODc4YWJjZjE3OTgyMDMxOGFhM2I2ZDU1N2E1YmY5MGUwNjFhMjczYTZhYWRjZDE5MjBlOTdjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmQ0MDhjNjgzMTg4OTFmNWU1YWQzYzM3ZjYxNmM4MDQzYzYxYjMwOWM0ZGRkMmVlMTg3OGM4NDI5ZTNiY2IxMyJ9"
         },
         {
           "resource": "repo://docs/legacy/infra.md#L21-L21",
           "version": "repo-lines-v1:sha256:1d56dc7a6b86a11229850258937d0d55b85ee521d819d77e8751bde551b96aaf:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ1NmRjN2E2Yjg2YTExMjI5ODUwMjU4OTM3ZDBkNTViODVlZTUyMWQ4MTlkNzdlODc1MWJkZTU1MWI5NmFhZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ1NmRjN2E2Yjg2YTExMjI5ODUwMjU4OTM3ZDBkNTViODVlZTUyMWQ4MTlkNzdlODc1MWJkZTU1MWI5NmFhZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWVkOTU4YzcxYWM5ZjZhYWY3YmI2NTE3NDE3MjJmNTQ5OGI0Yzk5OGRmZTIzYWYxYTE3OWI4MzYzM2FlODgxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2I0ZjUzZDQxNGE5YmQ1ZDkzNTY2MTViMmZlY2UyM2FmMGIzZjhkMTY1ZWRhZThjYWU3NWUyYTAwY2VmYTBiNCJ9"
         },
         {
-          "resource": "repo://src/collections/Users.ts#L11-L14",
-          "version": "repo-lines-v1:sha256:b2e256967e51450f3a36adb7111e6fa52f6e6ca86b7f7569bb565e0beb4fa788:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTFmZjQwM2E5ZDgxNjIyMTA2MmNjMTY3NTZlZTg4NTg1ZjkzMGJiYzg2MGMzMjM0OTIxY2Q5MTJlNDIyZTM2ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGMzMWUzMGMyNjgzOTViNGNmMDUwNGI3ZjRiNTE4N2Y0NDU0MzNjMzczMzU2MzFkZTY0NTVmMmFkNTU5NDIyZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmIyYTViNmUzODkzYTA3MjViZWRhYjU3ZGQ1MTdhMjVkOTQyMDM2ZTk0NzY4YWQ0YTU3NzA2MWQ1YjE1OWM4MyJ9"
+          "resource": "repo://src/collections/Users.ts#L92-L96",
+          "version": "repo-lines-v1:sha256:909c1f6d71f297f96434ca4a3a0f93ed98dc11f332e177a17b0916be20e2fa55:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmUzNjRjNjQ5ZGI1MGY5Yjg4NDJlMzZhODY5YTcxOWM2ZTQzZjkzNjgxZjRmNWVmMTQwMDM0YTRhZTVjNDhjNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjcwNTY4NzlhNWUyYWI0OGNlODczOTI1NDAyZDc5NzZlNThkNTk3ZWUzYmE5MGNmOGRhNmI1YjUwODkxMTJlZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWQwZGQ3ODdjN2Q1NjFiZTU3NjdlYjc4MWRhZjQyNzQyY2M5M2Y3MDdhMzQ4ZDAyOThiZTZkZmM2NWNmYTJmMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGRlYzhhNzVmMTY3ZjJlZjY1NmZlZjcyMzk3ZTk2OTc4Y2NhNTY2MDIwMDkwNjY0NGRlYTIwNThiMDViNjE4ZCJ9"
         }
       ]
     },
@@ -101,11 +101,11 @@
       "statement": "In every environment the proxy answers blocked crawlers with a 403, then applies the panel-host answers when PANEL_URL is set, redirects /api/media/file to the CDN domain when MEDIA_BASE_URL is set, redirects the bare domain to www, answers a path found in the legacy URL table with a redirect to the public site origin or a 410 page, answers a changed slug with a 308 and rewrites unknown addresses to an uncached 404, in that order, before Next renders a page.",
       "evidence": [
         {
-          "resource": "repo://src/proxy.ts#L162-L202",
+          "resource": "repo://src/proxy.ts#L163-L203",
           "version": "repo-lines-v1:sha256:ec77d35349f0da946b64d1bf3df4f5f1522cc7689b9ca3441aa0cd0b02deeecd:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4YjBjNzUzYWQxYmQwNGRlNTFlYjBkMmI5NzgwZmVkMzc1ZDgwM2I4YzQ4NWNiZTgwODI3MTE0ZGQ1OTQ0OGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmMjQzZDY2NTY1N2YwNjU5NDM0ZTRlMWUxOWFhZWIzM2E1ZjM3Mjk0YTdjMzAzYmQzMTRlMmRlYTdiMTFlYTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4YzkxYTBkNDlmNGVlMzNkNDk3OTExOGM1ZjY5NmY0ODhjNDkwZjM0MTQyMDg3NmFiMWUxOTMyNjA2ODhkNzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MmI2YThlY2M3NmU3MWRlYzA0ZTEyYzYyOWY0ZjU2NzQ2YWRiMWViMjBmNjgyNzhkNzZjMzRhYjdlMDA4N2YifQ"
         },
         {
-          "resource": "repo://src/proxy.ts#L32-L71",
+          "resource": "repo://src/proxy.ts#L33-L72",
           "version": "repo-lines-v1:sha256:e87a8bed1a974e1787f9a6730fe44630058a0455cddcf556ca7fb3aa9343d7e4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkMzY3OGJkMjM2MzkwMjIwZTQ4NmE3NGU5M2JlNDg5ZWMwYzQ0NTc3ZDdmNmM1ZGUwMzY0ZmE0ODcxMzZhMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhODg5YzRiOGVmOThhMzc0MTE5MzE1NGRiOWMxMTQ5ODkyZWM4MjZmODY0N2I0YzdkOTcwNTA4YzVjZmVhY2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5ZDAzY2NmMDYyNzM5NTcyOWIzMzdhZDVlOTZhMzQ2ZmYyMzcwMDYwN2Q0YWFlOTA3YTI3MDY4MmQwNWEwOTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyMDQ5YmFiNzY3NDA0ZWY4ODIzYThiYWJmNWQ3NTM4MWFlM2JhYzg3M2RjZjBhNzcwMjMzYjIyMTg2NjU5YmMifQ"
         }
       ]
@@ -115,7 +115,7 @@
       "statement": "The dev gate server also gets both Umami variables, and its analytics spec checks that dev renders no tracker and sends no visit.",
       "evidence": [
         {
-          "resource": "repo://playwright.dev-gate.config.ts#L26-L35",
+          "resource": "repo://playwright.dev-gate.config.ts#L32-L41",
           "version": "repo-lines-v1:sha256:e3fa04976048daa9f952d24500a699658808e4e94328c2e17c7b4a0f0d21bf55:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyN2E1YWRjYjNlZjFlY2ExMzNkYTU1ODA1MDM4Y2U5MWUyMzUwZWY4NTExZWNkNTg2NTRkZTExMTUwYzM4NjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyZTZmY2RkNGQ3Mjc0ODdlOGI4ZDdhNDM3N2YwNjJjZDFiY2U1OTQ0NGQ2ZDczYWE4OGNhNTg0OGY5NGI0ZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxMmI2Yjg5MDRmYjkzYmM4ZDE4NDI4M2I2MWU5YWU5ZmRjZTJlMDFjNDc0MDZkNDhhN2M3ZTcyY2E2YzMxZjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUifQ"
         },
         {
@@ -129,11 +129,11 @@
       "statement": "After the noindex header, the proxy adds the blocking Content-Security-Policy only to responses that are neither redirects nor a crawler's 403 and whose path carriesCsp accepts.",
       "evidence": [
         {
-          "resource": "repo://src/proxy.ts#L58-L61",
+          "resource": "repo://src/proxy.ts#L59-L62",
           "version": "repo-lines-v1:sha256:5554a6af6b77aa65ce31adea655013bd4e30b25c2c322749fbf36b9541ee9b6f:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDhmNjA0MmM0ZWMyYTA1YjYyYTg3ZTE1NmZmMTEwZmQ4NTNlOWFlOWM1MzdiNDQwODBkODJjNWZlYjFjMTUzYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzdlODlhNWFiZTBhYjgzZjhhYThkNTZlMDdkYTFkNjdjYzkzZDZiYWIxN2IyMmQ1MmUxMTQ1NjdhNmI3MjgyNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmQ4YTQwOThlMGRhZDdiZDljZjI0ZDdkNDYyODg3N2Y4MTZmOWIyMDQ1MTBmMzYzYzhlMGU3YWZmYmQ5NzUzOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmUzMTA0M2I5OGQyZTUzZTI0NjEwMTUxNDRkYTVmN2I5M2FjYjE1M2M3NDFmNDdhODI0ZTliNjcyYzRhYjRmYyJ9"
         },
         {
-          "resource": "repo://src/proxy.ts#L79-L86",
+          "resource": "repo://src/proxy.ts#L80-L87",
           "version": "repo-lines-v1:sha256:8f5c9c5112f1f1f31582b99535736940bf85467c8ecace5162d0e027fb72fd66:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGVlMjEwN2VkOTEzYmM1ZWI5NmIyYjNhNjkyZTIxYTQ4NmIzMzg0MzVjODJiNzdmMDhiZTA1OGNiMGM1YzQyZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjcxNmUxZDExZDdjMWVmZDhlNzQxYWY1MGY2ZDBiYmUyMjhkNmEyMmI1YmUwMDE4YTQwYWZkMGQxNzk0NzMxZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjhmZGMzODM5NzE0OTZkZGNjYTI5N2IwZDg0M2U4ZGE3OGY0MDY4NmNjNmM5MWUxMzgwYzFmZDRhMzBjNzQxYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGVjYWFjYTNmZDFhNzU5MGE0NTBkNDdlYzQ2ZTEzMjRiYjJkNmEwYTYxODZkZjJjOGU4MzhlMDM3ZTc2YmQ0ZiJ9"
         }
       ]
@@ -141,6 +141,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-23T11:00:26.233Z"
+    "at": "2026-12-24T11:00:20.272Z"
   }
 }
