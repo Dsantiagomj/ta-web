@@ -171,6 +171,21 @@ test.describe('página de logro', () => {
     const needs = page.getByRole('region', { name: 'Necesitarás en total' })
     const items = needs.getByRole('list', { name: 'Objetos' })
     await expect(items).toBeVisible()
+    // Lo que la ficha cambia del plegable (ui.css) gana en el build: se ve entera y con su hueco.
+    const details = needs.locator('details')
+    expect(await details.evaluate((el) => el.hasAttribute('open'))).toBe(false)
+    const style = await details.evaluate((el) => {
+      const { overflow, blockSize } = getComputedStyle(el, '::details-content')
+      return { overflow, shown: parseFloat(blockSize) > 0 }
+    })
+    expect(style).toEqual({ overflow: 'visible', shown: true })
+    const gap = await needs
+      .locator('summary')
+      .evaluate((el) => parseFloat(getComputedStyle(el).columnGap))
+    const rem = await page.evaluate(() =>
+      parseFloat(getComputedStyle(document.documentElement).fontSize),
+    )
+    expect(gap / rem).toBeCloseTo(0.625)
     await page.setViewportSize({ width: 390, height: 844 })
     await expect(items).toBeHidden()
     await needs.locator('summary').click()
