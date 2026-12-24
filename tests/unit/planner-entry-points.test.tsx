@@ -18,7 +18,7 @@ const card: DofusCard = {
 describe('PlannerCards', () => {
   it('cada Dofus es un botón con aria-pressed y su hueco para «Te faltan N de M»', () => {
     const html = renderToStaticMarkup(<PlannerCards cards={[card]} locked={false} />)
-    expect(html).toMatch(/<button type="button" class="dcard"[^>]* aria-pressed="false"/)
+    expect(html).toMatch(/<button type="button" class="(?:[^"]* )?dcard"[^>]* aria-pressed="false"/)
     expect(html).toContain('data-pick="dofus-esmeralda"')
     expect(html).toContain('data-plan-note')
     expect(html).not.toContain(' inert')
