@@ -29,7 +29,11 @@ const member = (plan: 'free' | 'premium' | 'lapsed') => ({
 
 let root: Root
 
-async function mount(plan: 'free' | 'premium' | 'lapsed') {
+/** Lo que pinta la isla: aquí, el control del final de una guía. */
+const GUIDE = '<div class="qd" data-qdone="1976"></div>'
+
+async function mount(plan: 'free' | 'premium' | 'lapsed', page = GUIDE) {
+  document.body.innerHTML = page
   vi.stubGlobal(
     'fetch',
     vi.fn(() => Promise.resolve(new Response('{}'))),
@@ -58,5 +62,12 @@ describe('la isla de misiones hechas', () => {
     await act(async () => root.unmount())
     await mount('lapsed')
     expect(startQuestDone).not.toHaveBeenCalled()
+  })
+
+  it('en una página sin misiones no la pide, y sí al llegar a una que las tiene', async () => {
+    await mount('premium', '<main><ol><li class="ck-q" data-q="1976"></li></ol></main>')
+    expect(startQuestDone).not.toHaveBeenCalled()
+    document.querySelector('main')!.innerHTML = GUIDE
+    await vi.waitFor(() => expect(startQuestDone).toHaveBeenCalledTimes(1))
   })
 })

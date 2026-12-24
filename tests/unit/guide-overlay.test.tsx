@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { GuideSteps } from '@/components/game/GuideBody'
 import { GuideOverlay } from '@/components/game/overlay/GuideOverlay'
@@ -70,6 +70,9 @@ const steps: GuideStep[] = [
 const pageHtml = () =>
   `<ul class="needs__items"><li class="row copyhost"><span class="well"><img src="/icons/hierro.webp" alt=""></span><span><b>2 ×</b> <span class="copyname" data-copy="Hierro">Hierro</span></span></li></ul>` +
   renderToStaticMarkup(<GuideSteps steps={steps} foldShots />)
+
+// En la web baja al acercarse al botón, antes del clic.
+beforeAll(async () => void (await import('@/components/game/overlay/guide-window')))
 
 describe('el tamaño de la ventana con una captura grande', () => {
   it('la captura a su proporción, hasta el 70 % de la pantalla y 1280×860', () => {

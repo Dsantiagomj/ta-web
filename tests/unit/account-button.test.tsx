@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { markRead } from '@/components/board/news'
 import { AccountButton } from '@/components/site/AccountButton'
@@ -132,6 +132,9 @@ afterEach(async () => {
   await act(async () => root?.unmount())
   vi.unstubAllGlobals()
 })
+
+// En la web baja al acercarse al botón, antes del clic.
+beforeAll(async () => void (await import('@/components/site/AccountMenu')))
 
 it('deja la región del aviso en la página sin abrir el menú, para que se anuncie el primero', async () => {
   await mount(member())

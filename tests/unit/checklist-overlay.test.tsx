@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ProgressStrip } from '@/components/checklist/ProgressStrip'
 import { StepDetail } from '@/components/checklist/StepDetail'
@@ -163,6 +163,9 @@ function fakeIsland({ readOnly = false } = {}) {
   document.addEventListener('click', onClick)
   return () => document.removeEventListener('click', onClick)
 }
+
+// En la web baja al acercarse al botón, antes del clic.
+beforeAll(async () => void (await import('@/components/game/overlay/ChecklistWindow')))
 
 describe('el hueco de «Encima del juego» en la franja del progreso', () => {
   const view = { slug: 'dofus-nebuloso', name: 'Dofus Nebuloso', steps } as unknown as ChecklistView

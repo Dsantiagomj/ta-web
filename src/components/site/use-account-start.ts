@@ -3,11 +3,16 @@ import { type ReactNode, useEffect } from 'react'
 import { safeStorage } from '@/lib/browser-storage/storage'
 import { type Characters, readCharacters } from '@/lib/checklists/progress/character'
 import { hasOfflineState } from '@/lib/offline/device'
+import { whenFound } from '@/lib/site/when-found'
 
 import { isPremium, type Member } from './account-member'
 
 /** Lo que esperan los avisos en vivo tras cargar la página. */
 const LIVE_WAIT_MS = 3000
+
+/** Lo que pintan las misiones hechas (quest-done-island.ts) y, de eso, lo de «Mi equipo». */
+const TEAM = '.qd[data-qdone], li.lq__item[data-q]'
+const QUESTS = `${TEAM}, li.row[data-q], .dcard-cell[data-q], .mt-who`
 
 /**
  * Lo que arranca una sesión en cualquier página, cada cosa en su trozo: la sincronización, las
@@ -16,6 +21,7 @@ const LIVE_WAIT_MS = 3000
  */
 export function useAccountStart(
   member: Member,
+  characters: Characters | null,
   setOverlay: (overlay: ReactNode) => void,
   setCharacters: (characters: Characters | null) => void,
 ) {
@@ -32,18 +38,27 @@ export function useAccountStart(
     }
   }, [member, setOverlay, setCharacters])
 
-  // Premium: las misiones se marcan como hechas en toda la web (QUEST-1..3). La isla solo se
-  // baja aquí, con sesión Premium: a los demás no les cuesta nada.
+  // Premium: las misiones se marcan como hechas en toda la web (QUEST-1..3). Las islas solo
+  // bajan aquí, con sesión Premium y en una página que tenga misiones: a los demás no les cuesta nada.
   useEffect(() => {
-    if (isPremium(member)) {
-      void import('@/components/game/quest-done-island').then((m) => m.startQuestDone())
-      // PREM-8: apunta lo último que toca el personaje, para «Seguir donde ibas».
-      void import('@/components/game/resume-island').then((m) => m.startResume())
-      // «Mi equipo» (PREM-9): lo que hicieron tus otros personajes. Su trozo decide si hay 2 o
-      // más personajes; con uno no pinta nada.
-      void import('@/components/game/team-island').then((m) => m.startTeam())
-    }
+    if (!isPremium(member)) return
+    // PREM-8: apunta lo último que toca el personaje, para «Seguir donde ibas».
+    void import('@/components/game/resume-island').then((m) => m.startResume())
+    return whenFound(
+      QUESTS,
+      () => void import('@/components/game/quest-done-island').then((m) => m.startQuestDone()),
+    )
   }, [member])
+
+  // «Mi equipo» (PREM-9): lo que hicieron tus otros personajes. Con uno solo no hay nada que pintar.
+  const team = isPremium(member) && (characters?.list.length ?? 0) > 1
+  useEffect(() => {
+    if (!team) return
+    return whenFound(
+      TEAM,
+      () => void import('@/components/game/team-island').then((m) => m.startTeam()),
+    )
+  }, [team])
 
   // Sincroniza con el servidor: lo que cambia en el tablero y en los intercambios llega sin recargar
   // (C1, C2), por una sola conexión. Su trozo baja solo si el servidor avisa, y con la página ya

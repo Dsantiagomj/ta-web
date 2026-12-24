@@ -17,13 +17,13 @@ import {
 } from '@/lib/checklists/progress/character'
 import { onProgressChange } from '@/lib/checklists/progress/follow'
 import { readProgress } from '@/lib/checklists/progress/store'
+import { onDemand } from '@/lib/site/on-demand'
 
 import { groupsApi, GroupError, type GroupData } from './group-api'
 import { face, h, icon } from './group-dom'
 import { createLayer } from './group-layer'
 import { createMount } from './group-mount'
 import { localDone, MAX_FACES, memberViews } from './group-model'
-import { panelContent } from './group-panel'
 import { groupStrings as s } from './group-strings'
 import './group.css'
 import { safeStorage } from './progress-shared'
@@ -47,6 +47,9 @@ export interface GroupUi {
 }
 
 const COPIED_MS = 1800
+
+/** Lo del panel, con sus textos: baja al acercarse al botón. */
+const panelPart = onDemand(() => import('./group-panel'))
 
 export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): GroupUi {
   const small = () => window.matchMedia('(max-width: 40rem)').matches
@@ -83,6 +86,8 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
     tabindex: '-1',
     hidden: true,
   })
+  btn.addEventListener('pointerenter', panelPart.prepare)
+  btn.addEventListener('focus', panelPart.prepare)
   root.append(btn, scrim, panel)
   const mount = createMount(root)
 
@@ -132,9 +137,10 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
 
   function paintPanel() {
     const me = active()
-    if (!data || !me) return
+    const part = panelPart.now
+    if (!data || !me || !part) return
     panel.replaceChildren(
-      ...panelContent({
+      ...part.panelContent({
         data,
         active: me,
         views: views(),
@@ -169,6 +175,14 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
 
   function openPanel() {
     layer.closePop(false)
+    if (panelPart.now) return showPanel()
+    panelPart.load().then(
+      () => root.isConnected && showPanel(),
+      () => showToast(s.openFailed),
+    )
+  }
+
+  function showPanel() {
     created = false
     confirm = null
     errorCode = null
@@ -234,9 +248,12 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
     }
   }
 
+  /** Los textos del panel: solo se piden desde él, así que ya bajó. */
+  const texts = () => panelPart.now!.groupPanelStrings
+
   function fail(error: unknown) {
     const code = error instanceof GroupError ? error.code : 'other'
-    errorCode = code in s.errors ? code : 'other'
+    errorCode = code in texts().errors ? code : 'other'
     confirm = null
     if (code === 'not_found') void load()
     if (isOpen()) paintPanel()
@@ -281,7 +298,7 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
       }))
       paintAll()
       refocus('[data-gr-copy]')
-      showToast(s.toast.renewed)
+      showToast(texts().toast.renewed)
     })
 
   const kick = (profile: string) =>
@@ -298,7 +315,7 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
       confirm = null
       paintAll()
       refocus('[data-gr-close]')
-      if (gone) showToast(s.toast.kicked(gone.name))
+      if (gone) showToast(texts().toast.kicked(gone.name))
     })
 
   /** Salir (el personaje activo) o, si lo hace quien lo creó, borrar el grupo entero. */
@@ -310,7 +327,7 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
       closePanel(false)
       paintAll()
       btn.focus()
-      showToast(deleting ? s.toast.deleted : s.toast.left)
+      showToast(deleting ? texts().toast.deleted : texts().toast.left)
     })
 
   async function copy(button: HTMLElement) {
@@ -319,16 +336,18 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
     if (!input || !group?.invite) return
     input.select()
     const ok = await copyText(input.value, {
-      copied: s.toast.copied(s.invite.expires(Date.parse(group.invite.expiresAt) - Date.now())),
-      failed: s.toast.copyFailed,
+      copied: texts().toast.copied(
+        texts().invite.expires(Date.parse(group.invite.expiresAt) - Date.now()),
+      ),
+      failed: texts().toast.copyFailed,
     })
     if (!ok) return
     const label = button.querySelector('span')
     if (label) {
-      label.textContent = s.invite.copied
+      label.textContent = texts().invite.copied
       clearTimeout(copiedTimer)
       copiedTimer = setTimeout(() => {
-        if (label.isConnected) label.textContent = s.invite.copy
+        if (label.isConnected) label.textContent = texts().invite.copy
       }, COPIED_MS)
     }
   }
