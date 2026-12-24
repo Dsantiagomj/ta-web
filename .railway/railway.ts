@@ -139,6 +139,8 @@ export default defineRailway((ctx) => {
       // El tope diario de altas con correo y contraseña (src/lib/members/sign-up-cap.ts). Vacía,
       // vale 50.
       MEMBERS_EMAIL_SIGNUPS_PER_DAY: preserve(),
+      // 1 apaga antes de su fecha el regalo de Navidad (src/lib/members/gift.ts).
+      MEMBERS_GIFT_DISABLED: preserve(),
       ...(dev
         ? {
             // Público pero sin indexar: noindex y robots.txt que prohíbe rastrear.

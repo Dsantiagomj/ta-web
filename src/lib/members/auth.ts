@@ -36,6 +36,7 @@ import { member, memberTables } from './schema'
 import { freeSessionLimit, trimFreeSessions } from './session-limit'
 import { memberSignUpAtomic, signUpAttempts } from './sign-up-attempt'
 import { memberSignUpCap } from './sign-up-cap'
+import { giveSignUpGift } from './sign-up-gift'
 import {
   memberAccountLinking,
   memberSocialProviders,
@@ -487,6 +488,7 @@ function memberDatabaseHooks(
   testers: BetaTesters,
   devices: ReturnType<typeof memberDevices>,
   signUpAtomic: ReturnType<typeof memberSignUpAtomic>,
+  now: () => Date,
 ) {
   return {
     user: {
@@ -506,6 +508,8 @@ function memberDatabaseHooks(
         after: async (user: { id: string }, context: GenericEndpointContext | null) => {
           signUpAtomic.afterUserCreate(user)
           await devices.afterUserCreate(user, context)
+          // Antes de la sesión: la primera visita ya es Premium. Nunca lanza (sign-up-gift.ts).
+          await giveSignUpGift(db, { memberId: user.id, env, now: now() })
         },
       },
     },
@@ -578,7 +582,8 @@ export function createMemberAuth<Plugins extends BetterAuthPlugin[] = []>(
     env,
     plugins,
     testers = betaTestersFromDb(db),
-  }: { env: Env; plugins?: Plugins; testers?: BetaTesters },
+    now = () => new Date(),
+  }: { env: Env; plugins?: Plugins; testers?: BetaTesters; now?: () => Date },
 ) {
   const attempts = signUpAttempts()
   const signUpAtomic = memberSignUpAtomic(db, attempts)
@@ -588,7 +593,7 @@ export function createMemberAuth<Plugins extends BetterAuthPlugin[] = []>(
   const auth = betterAuth({
     ...memberAuthOptions(env, testers),
     database: drizzleAdapter(db, { provider: 'pg', schema: memberTables }),
-    databaseHooks: memberDatabaseHooks(db, env, testers, devices, signUpAtomic),
+    databaseHooks: memberDatabaseHooks(db, env, testers, devices, signUpAtomic, now),
     plugins: [...memberAuthPlugins(env, testers, guards), ...(plugins ?? [])] as unknown as Plugins,
   })
   auth.handler = attempts.handler(auth.handler, [

@@ -136,6 +136,7 @@ describe.each(['dev', 'production'])('servicio web en %s', (environment) => {
       // El tope diario de altas con correo (src/lib/members/sign-up-cap.ts). Existe en
       // producción: sin declararla, un apply la borraría y el tope volvería a 50.
       'MEMBERS_EMAIL_SIGNUPS_PER_DAY',
+      'MEMBERS_GIFT_DISABLED',
     ]) {
       expect(web.variables[name], name).toEqual({ type: 'preserve' })
     }

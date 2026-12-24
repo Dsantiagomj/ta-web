@@ -56,6 +56,8 @@ export function cuentasWebServer({ port }: { port: number }): WebServer {
       // por defecto (50, src/lib/members/sign-up-cap.ts) las últimas recibían un 403. Ninguna
       // prueba E2E mide el tope; lo cubren las de integración.
       MEMBERS_EMAIL_SIGNUPS_PER_DAY: '1000',
+      // El regalo de Navidad depende del día: apagado, una cuenta nueva es gratis todo el año.
+      MEMBERS_GIFT_DISABLED: '1',
       BETTER_AUTH_SECRET: CUENTAS_E2E.betterAuthSecret,
       BETTER_AUTH_URL: `http://localhost:${port}`,
       EDGE_SECRET: CUENTAS_E2E.edgeSecret,
