@@ -15,7 +15,7 @@ import {
   type SavedGuideInfo,
   type SavedGuidesDeps,
 } from '@/lib/saved-guides/http'
-import { SAVED_GUIDES_MAX } from '@/lib/saved-guides/store'
+import { SAVED_GUIDES_MAX, saveGuide, savedGuidesOf } from '@/lib/saved-guides/store'
 
 import { startPayload } from './payload'
 
@@ -343,6 +343,37 @@ describe('PUT /api/guardadas/[id]', () => {
 
     expect(response.status).toBe(409)
     expect(await response.json()).toEqual({ error: 'saved_limit' })
+  })
+
+  it('con un solo hueco, dos guías guardadas a la vez no pasan del tope', async () => {
+    const me = await newMember()
+    const db = payload.db.drizzle
+    await db.execute(sql`
+      INSERT INTO member_saved_guide (member_id, guide_id)
+      SELECT ${me.id}, g FROM generate_series(1000, ${1000 + SAVED_GUIDES_MAX - 2}) g`)
+
+    // Se retienen los inserts hasta que las dos esperan, una detrás de la otra o las dos aquí: así
+    // ninguna llega a contar después de que la otra haya guardado solo por ir más despacio.
+    // Directo a la base: por HTTP, el límite de peticiones ya las pone en fila.
+    const started = await db.transaction(async (tx) => {
+      await tx.execute(sql`LOCK TABLE member_saved_guide IN SHARE MODE`)
+      const saves = [101, 102].map((id) => saveGuide(db, me.id, id, new Date(NOW)))
+      await vi.waitFor(
+        async () => {
+          const waiting = await tx.execute(sql`
+            SELECT count(DISTINCT pid)::int AS n FROM pg_locks
+            WHERE NOT granted
+              AND database = (SELECT oid FROM pg_database WHERE datname = current_database())`)
+          expect((waiting.rows[0] as { n: number }).n).toBe(saves.length)
+        },
+        { timeout: 5_000, interval: 20 },
+      )
+      // En un objeto: devolver las promesas haría esperarlas con los inserts aún retenidos.
+      return { saves }
+    })
+
+    expect((await Promise.all(started.saves)).sort()).toEqual(['created', 'limit'])
+    expect(await savedGuidesOf(db, me.id)).toHaveLength(SAVED_GUIDES_MAX)
   })
 
   it('pasado el límite de peticiones es 429 con Retry-After', async () => {
