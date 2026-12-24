@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-import { docId, logInPanel, releaseLocks, WCAG } from './panel-helpers.ts'
+import { docId, logInPanel, openTab, releaseLocks, WCAG } from './panel-helpers.ts'
 import { E2E_PANEL_USER_7, seedGuide } from './seed/guides.ts'
 
 // El selector de objetos de DofusDB del panel: bajo un campo de objeto, «Buscar en DofusDB»
@@ -49,7 +49,7 @@ const FOUND = [
 async function openPicker(page: Page) {
   const id = await docId(page, 'quest-guides', seedGuide.slug)
   await page.goto(`/admin/collections/quest-guides/${id}`)
-  await page.getByRole('button', { name: 'Resumen' }).first().click()
+  await openTab(page.locator('.tabs-field__tab-button', { hasText: 'Resumen' }))
   await page.getByRole('button', { name: 'Añadir Objeto' }).first().click()
   await page.getByRole('button', { name: 'Buscar en DofusDB' }).first().click()
   return page.getByRole('dialog', { name: 'Buscar un objeto de DofusDB' })

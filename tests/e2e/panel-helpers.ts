@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 import { panelStrings } from '../../src/lib/admin/strings.ts'
 import { E2E_PANEL_USER_2 } from './seed/guides.ts'
@@ -39,6 +39,17 @@ export async function docId(page: Page, collection: string, slug: string): Promi
   const { docs } = (await response.json()) as { docs: { id: number }[] }
   expect(docs, `${collection}/${slug} sembrado`).toHaveLength(1)
   return docs[0]!.id
+}
+
+/**
+ * Abre una pestaña del formulario. El servidor ya la pinta, así que un clic antes de que el panel
+ * se monte se pierde sin error: se repite hasta que la pestaña queda elegida.
+ */
+export async function openTab(tab: Locator) {
+  await expect(async () => {
+    await tab.click()
+    await expect(tab).toHaveClass(/tabs-field__tab-button--active/, { timeout: 1500 })
+  }).toPass()
 }
 
 /**

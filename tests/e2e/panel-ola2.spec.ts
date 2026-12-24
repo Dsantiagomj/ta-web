@@ -1,7 +1,14 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-import { docId, logInPanel, releaseLocks, restorePublished, WCAG } from './panel-helpers.ts'
+import {
+  docId,
+  logInPanel,
+  openTab,
+  releaseLocks,
+  restorePublished,
+  WCAG,
+} from './panel-helpers.ts'
 import { seedAchievement } from './seed/achievements.ts'
 import { seedChecklists } from './seed/checklists.ts'
 import { seedDofus } from './seed/dofus-guides.ts'
@@ -71,10 +78,11 @@ test.describe('el panel para Torre, ola 2', () => {
       await expect(publishStatus()).not.toContainText('Tienes cambios sin publicar')
 
       // «Otros nombres» va en la pestaña «Ficha y tarjeta» (A-22).
-      await page
-        .locator('.tabs-field__tabs')
-        .getByRole('button', { name: 'Ficha y tarjeta', exact: true })
-        .click()
+      await openTab(
+        page
+          .locator('.tabs-field__tabs')
+          .getByRole('button', { name: 'Ficha y tarjeta', exact: true }),
+      )
       await page.locator('#field-aliases').fill('jyfus prueba')
       await expect(publishStatus()).toContainText('Lo que acabas de cambiar aún no está guardado.')
 
@@ -188,7 +196,7 @@ test.describe('el panel para Torre, ola 2', () => {
     // El Dofus y el nombre siguen fuera, siempre a la vista.
     await expect(page.locator('#field-name')).toBeVisible()
 
-    await tabs.getByRole('button', { name: 'Ficha y tarjeta', exact: true }).click()
+    await openTab(tabs.getByRole('button', { name: 'Ficha y tarjeta', exact: true }))
     await expect(page.locator('#field-color')).toHaveValue('#d18b23')
     const swatch = page.getByLabel('Elegir color con el selector')
     await expect(swatch).toHaveValue('#d18b23')
@@ -261,10 +269,11 @@ test.describe('el panel para Torre, ola 2', () => {
   test('A-22: el selector de color pasa axe, sin excepciones', async () => {
     const id = await docId(page, 'dofus-guides', seedDofus.ocre.slug)
     await page.goto(`/admin/collections/dofus-guides/${id}`)
-    await page
-      .locator('.tabs-field__tabs')
-      .getByRole('button', { name: 'Ficha y tarjeta', exact: true })
-      .click()
+    await openTab(
+      page
+        .locator('.tabs-field__tabs')
+        .getByRole('button', { name: 'Ficha y tarjeta', exact: true }),
+    )
     await expect(page.getByLabel('Elegir color con el selector')).toBeVisible()
     // Solo el campo del color: el resto del formulario lo mira panel-a11y.spec.ts (A-21).
     const results = await new AxeBuilder({ page }).include('.ta-color').withTags(WCAG).analyze()
