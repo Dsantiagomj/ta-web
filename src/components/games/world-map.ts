@@ -75,6 +75,8 @@ export class WorldMap {
     box.addEventListener('pointerleave', () => this.point(null), { signal })
     box.addEventListener('wheel', this.wheel, { signal, passive: false })
     box.addEventListener('keydown', this.key, { signal })
+    // Con medidas desde ya: la primera tecla puede llegar antes que el observador.
+    if (box.clientWidth > 0) this.now = view.fitView(this.size)
     this.sizes = new ResizeObserver(() => {
       this.now = this.now ? view.clampView(this.now, this.size) : view.fitView(this.size)
       this.paint()

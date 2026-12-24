@@ -31,6 +31,12 @@ import {
   handleMemberCommentsGet,
 } from '@/lib/comments/http'
 import {
+  handleChallenge,
+  handleChallengeAnswer,
+  handleLadder,
+  handleMemberLadder,
+} from '@/lib/games/http'
+import {
   handleCodePost,
   handleDeletePost,
   handleExportPost,
@@ -171,6 +177,7 @@ const BOARD_EDITS = { key: 'board-edits', max: 60, windowMs: MINUTE }
 const TRADE_EDITS = { key: 'trade-edits', max: 60, windowMs: MINUTE }
 const TRADE_READS = { key: 'trade-reads', max: 240, windowMs: MINUTE }
 const TRADE_SEARCHES = { key: 'trade-searches', max: 60, windowMs: MINUTE }
+const GAMES = { key: 'games', max: 120, windowMs: MINUTE }
 const AVATAR = { key: 'avatar', max: 10, windowMs: 10 * MINUTE }
 
 const OFF: Step = ['off', 404]
@@ -451,6 +458,40 @@ const ROUTES: Route[] = [
     query: [`?guide=${GUIDE}`, ''],
     steps: [OFF, ['query', 400, 'invalid_guide'], SESSION],
     clean: [200],
+  },
+  {
+    name: 'GET /api/juegos/clasificacion',
+    handler: route(handleLadder),
+    steps: [OFF],
+    clean: [200],
+    cache: 'public, max-age=0, s-maxage=60',
+  },
+  {
+    name: 'GET /api/juegos/clasificacion/miembro',
+    handler: route(handleMemberLadder),
+    steps: [OFF, SESSION],
+    clean: [200],
+  },
+  {
+    name: 'POST /api/juegos/reto',
+    handler: route(handleChallenge),
+    method: 'POST',
+    limit: GAMES,
+    body: { game: 'mapa' },
+    field: { game: 'otro' },
+    maxBytes: 4 * KB,
+    steps: [...WRITE, ...STRICT_BODY, ['field', 400, 'invalid']],
+    clean: [200],
+  },
+  {
+    name: 'POST /api/juegos/reto/respuesta',
+    handler: route(handleChallengeAnswer),
+    method: 'POST',
+    limit: GAMES,
+    body: { token: 'x', answer: null, elapsed: 0 },
+    maxBytes: 4 * KB,
+    steps: [...WRITE, ...STRICT_BODY],
+    clean: [400, 'invalid'],
   },
   {
     name: 'POST /api/comentarios',
@@ -1030,6 +1071,9 @@ afterAll(async () => {
   await payload.destroy()
 })
 
+/** Las que contestan lo mismo a todos, sin mirar quién pregunta. */
+const PUBLIC = ['GET /api/comentarios', 'GET /api/juegos/clasificacion']
+
 describe.each(ROUTES)('$name', (target) => {
   it('contesta en su orden a cada cosa que está mal', async () => {
     for (const [index, [defect, status, error]] of target.steps.entries()) {
@@ -1039,12 +1083,12 @@ describe.each(ROUTES)('$name', (target) => {
     expect(captureException).not.toHaveBeenCalled()
   })
 
-  it('solo la cuenta mira la sesión sin la caché de la cookie, y el hilo público no la mira', async () => {
+  it('solo la cuenta mira la sesión sin la caché de la cookie, y las públicas no la miran', async () => {
     const getSession = vi.fn(async (_ask: SessionAsk) => null)
     await call(target, new Set(['session']), { auth: { api: { getSession } } })
     const fresh = target.name.startsWith('POST /api/cuenta/') && !target.name.endsWith('avatar')
     const asked = getSession.mock.calls.map(([ask]) => ask.query)
-    if (target.name === 'GET /api/comentarios') expect(asked).toEqual([])
+    if (PUBLIC.includes(target.name)) expect(asked).toEqual([])
     else expect(asked).toEqual([fresh ? { disableCookieCache: true } : undefined])
   })
 

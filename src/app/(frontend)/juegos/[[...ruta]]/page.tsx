@@ -9,8 +9,8 @@ import { indexMetadata } from '@/lib/site-copy/metadata'
 import { type IndexParams, noStaticIndex } from '../../index-route'
 import { loadSiteSettings } from '../../site-data'
 
-// /juegos, /juegos/mapa y /juegos/monstruo. La misma página para todos (ISR): lo jugado hoy lo lee
-// el navegador de su cookie y la partida la lleva /api/juegos. De captura opcional, como los
+// /juegos, /juegos/mapa y /juegos/monstruo. La misma página para todos (ISR): la
+// clasificación, lo jugado hoy y la partida los pide el navegador a /api/juegos. De captura opcional, como los
 // índices (src/app/(frontend)/index-route.ts).
 export const revalidate = 86400
 

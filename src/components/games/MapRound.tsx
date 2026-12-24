@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button'
 import type { MapAnswer } from '@/lib/games/protocol'
 import { ROUND_SECONDS, type Cell } from '@/lib/games/rules'
 
-import { answerMap } from './api'
+import { answerMap, MovedOn } from './api'
 import { Hud } from './Hud'
 import { playStrings as p } from './play-strings'
 import { focus, type RoundProps } from './round'
@@ -22,7 +22,7 @@ const ZOOM = 1.6
 
 /** Una ronda de «Adivina el mapa»: la captura y el mapamundi donde poner la marca. */
 export function MapRound(props: RoundProps) {
-  const { at, total, last, media, token, round, onScored, onNext } = props
+  const { mode, at, total, last, media, token, round, onScored, onNext, onMoved } = props
   const [pin, setPin] = useState<Cell | null>(null)
   const [capture, setCapture] = useState<'loading' | 'shown' | 'failed'>('loading')
   const [retries, setRetries] = useState(0)
@@ -32,13 +32,14 @@ export function MapRound(props: RoundProps) {
     ROUND_SECONDS.mapa,
     capture === 'shown' && sending === 'no',
     () => void send(),
+    props.elapsed,
   )
 
   async function send() {
     if (sending === 'yes' || answer) return
     setSending('yes')
     try {
-      const result = await answerMap(token, pin, clock.read())
+      const result = await answerMap({ mode, token }, pin, clock.read())
       setAnswer(result)
       const { distance, points } = result
       const { subArea } = result.answer
@@ -48,8 +49,9 @@ export function MapRound(props: RoundProps) {
         detail: p.mapRow(distance, result.answer),
         points,
       })
-    } catch {
-      setSending('failed')
+    } catch (error) {
+      if (error instanceof MovedOn) onMoved()
+      else setSending('failed')
     }
   }
 

@@ -13,6 +13,7 @@ import { createHmac } from 'node:crypto'
 
 import { boardRateKeys } from '@/lib/board/rules'
 import { commentRateKeys } from '@/lib/comments/rules'
+import { CHALLENGE_LIMIT } from '@/lib/games/challenge'
 import { readJsonBody } from '@/lib/http/json'
 import { NO_STORE, reply } from '@/lib/http/reply'
 import { SAVED_GUIDES_LIMIT } from '@/lib/saved-guides/http'
@@ -207,6 +208,7 @@ const MEMBER_LIMITS = [
   CODE_CHECK_DAILY_LIMIT,
   AVATAR_LIMIT,
   SAVED_GUIDES_LIMIT,
+  CHALLENGE_LIMIT,
 ]
 
 /** Los contadores de límite de este miembro: los suyos y los que Better Auth guarda por correo. */

@@ -5,6 +5,7 @@ import { GAMES, type Game } from '@/lib/games/rules'
 import { Choices } from './Choices'
 import { GameEntry } from './GameEntry'
 import './games.css'
+import { Ranking } from './Ranking'
 import { gameStrings as s } from './strings'
 
 const ART = '/img/juegos'
@@ -51,6 +52,7 @@ export function GamesPage() {
           </section>
         ))}
       </div>
+      <Ranking />
     </main>
   )
 }

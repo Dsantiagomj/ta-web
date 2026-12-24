@@ -9,6 +9,7 @@ import { and, asc, desc, eq, gt, inArray, or, sql } from '@payloadcms/db-postgre
 
 import { boardForExport } from '@/lib/board/account'
 import { commentsForExport } from '@/lib/comments/store'
+import { gamesForExport } from '@/lib/games/challenge'
 import { endMember } from '@/lib/live/hub'
 import { savedGuidesOf } from '@/lib/saved-guides/store'
 import { tradesForExport } from '@/lib/trades/account'
@@ -174,6 +175,8 @@ export type AccountExport = {
       undoneAt: Iso | null
     }[]
   }
+  /** Sus retos del día en «Juegos»: las rondas que contestó y los puntos que sumó. */
+  games: { game: string; day: string; rounds: number; points: number }[]
 }
 
 const iso = (date: Date): Iso => date.toISOString()
@@ -272,12 +275,13 @@ export async function exportAccountData(
     .where(eq(memberNote.memberId, memberId))
     .orderBy(asc(memberNote.guideId), asc(memberNote.step))
 
-  const [commented, saved, groups, board, trades] = await Promise.all([
+  const [commented, saved, groups, board, trades, games] = await Promise.all([
     commentsForExport(db, memberId),
     savedGuidesOf(db, memberId),
     groupsForExport(db, memberId),
     boardForExport(db, memberId),
     tradesForExport(db, memberId, now),
+    gamesForExport(db, memberId),
   ])
   const devices = await db
     .select({
@@ -390,6 +394,7 @@ export async function exportAccountData(
       reports: trades.reports.map((row) => ({ ...row, createdAt: iso(row.createdAt) })),
       changes: trades.changes.map((row) => ({ ...row, undoneAt: isoOrNull(row.undoneAt) })),
     },
+    games,
   }
 }
 

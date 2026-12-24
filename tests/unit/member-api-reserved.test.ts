@@ -119,7 +119,7 @@ describe('el segmento /api/grupos es de las cuentas de miembros', () => {
   })
 })
 
-// /api/juegos (partida, respuesta y nombres) es de los juegos de la web, por el mismo motivo.
+// /api/juegos (partida, respuesta, reto, nombres y clasificacion) es de los juegos de la web, por el mismo motivo.
 describe('el segmento /api/juegos es de los juegos', () => {
   it('ninguna colección, global ni endpoint de Payload se llama «juegos»', async () => {
     const payloadConfig = await config
