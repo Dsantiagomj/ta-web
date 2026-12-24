@@ -439,13 +439,21 @@ describe('AccountButton', () => {
   })
 
   it('lo que llega con la página abierta enciende el punto y baja su aviso (C1)', async () => {
-    const { forgetNews, settle } = await import('@/components/board/live')
+    const [{ page }, { repaint }] = await Promise.all([
+      import('@/components/board/news'),
+      import('@/components/live/news'),
+    ])
+    const settle = (news: typeof page.news) => {
+      page.news = news
+      page.read = 0
+      repaint(page)
+    }
     await mount(member({ board: { unread: 0, levels: {} } }))
     const latest = { id: 'm7', post: 'a1', target: 'K', name: 'Bruma', head: null, body: 'Voy' }
     await act(async () => settle({ unread: 1, latest }))
     expect(host.querySelector('.acct-btn .acct-dot')).not.toBeNull()
     await vi.waitFor(() => expect(host.querySelector('[data-reply="m7"]')).not.toBeNull())
-    await act(async () => forgetNews())
+    await act(async () => settle(undefined))
   })
 
   it('la última respuesta sin leer baja su aviso; sin ninguna, no (C1)', async () => {
