@@ -6,10 +6,11 @@
 // Solo se guarda una respuesta, en la CDN: el hilo público (handleCommentsGet), que no lee la
 // cookie. Lo que depende de quién mira sale por handleMemberCommentsGet, `private, no-store`.
 
-import { memberAuthOptions } from '@/lib/members/auth'
+import { readJsonBody } from '@/lib/http/json'
+import { originIsOurs } from '@/lib/http/origin'
+import { reply } from '@/lib/http/reply'
 import { membersEnabled, membersMode } from '@/lib/members/flags'
 import { replyToFailure } from '@/lib/members/gone'
-import { readTextLimited } from '@/lib/http/body'
 import { takeLimit } from '@/lib/members/account-http'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from '@/lib/members/viewer'
 
@@ -45,7 +46,6 @@ export type CommentsDeps = {
   guidePublished?: (guideId: number) => Promise<boolean>
 }
 
-const NO_STORE = 'private, no-store'
 /**
  * El hilo público en la CDN. El minuto es lo más que un comentario retirado (ocultado, borrado
  * o de alguien bloqueado) sigue saliendo a quien no ha entrado: Railway no vacía una dirección
@@ -56,47 +56,15 @@ const PUBLIC_THREAD = 'public, max-age=0, s-maxage=60'
 /** 1000 caracteres de 4 bytes y las comillas del JSON caben en 8 KiB. */
 const MAX_BODY_BYTES = 8 * 1024
 
-function reply(status: number, body?: unknown, extra: Record<string, string> = {}): Response {
-  const headers = { 'Cache-Control': NO_STORE, ...extra }
-  return body === undefined
-    ? new Response(null, { status, headers })
-    : Response.json(body, { status, headers })
-}
-
 const rateLimited = (windowMs: number) =>
   reply(429, { error: 'rate_limited' }, { 'Retry-After': String(Math.ceil(windowMs / 1000)) })
 
-/** Un POST, PATCH o DELETE vale solo si su Origin es el del sitio (CSRF). También del tablero. */
-export function originIsOurs(request: Request, env: Env): boolean {
-  const origin = request.headers.get('origin')
-  if (origin === null) return false
-  return origin === new URL(memberAuthOptions(env).baseURL ?? request.url).origin
-}
+// El tablero y los intercambios la importan de aquí.
+export { originIsOurs }
 
 /** El cuerpo JSON como objeto, o la respuesta de error que toca. También del tablero. */
-export async function readJson(
-  request: Request,
-  keys: readonly string[],
-): Promise<Record<string, unknown> | Response> {
-  if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
-    return reply(415)
-  }
-  const text = await readTextLimited(request, MAX_BODY_BYTES)
-  if (text === null) return reply(413, { error: 'too_large' })
-  let body: unknown
-  try {
-    body = JSON.parse(text)
-  } catch {
-    return reply(400, { error: 'invalid_json' })
-  }
-  if (typeof body !== 'object' || body === null || Array.isArray(body)) {
-    return reply(400, { error: 'invalid_body' })
-  }
-  if (Object.keys(body).some((key) => !keys.includes(key))) {
-    return reply(400, { error: 'invalid_body' })
-  }
-  return body as Record<string, unknown>
-}
+export const readJson = (request: Request, keys: readonly string[]) =>
+  readJsonBody(request, { maxBytes: MAX_BODY_BYTES, keys })
 
 /** Si la guía existe y está publicada en Payload (también la usa /api/notas). */
 export async function guidePublishedInPayload(guideId: number): Promise<boolean> {
