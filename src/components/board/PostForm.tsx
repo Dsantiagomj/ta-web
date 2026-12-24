@@ -3,9 +3,10 @@ import { useId, useRef, useState, type FormEvent } from 'react'
 import { call } from '@/components/game/comments/call'
 import { MAX_NEEDED, POST_MAX_CHARS } from '@/lib/board/limits'
 
+import { Face } from './Face'
 import { formStrings as s } from './form-strings'
 import { errorText } from './logic'
-import { Face, TargetArt } from './PostRow'
+import { TargetArt } from './PostRow'
 import type { BoardMember, BoardPost, BoardTarget, PlaceView, WriteAnswer } from './types'
 import { useDraft } from './use-draft'
 import { chosenOf, settleWho, type Who, type WhoError } from './who'
@@ -92,7 +93,7 @@ export function PostForm({
     if (data?.error === 'already_posted' && typeof data.post === 'string') {
       return setTaken({ target: keyOf(target), id: data.post })
     }
-    setError({ text: errorText('publish', status, data?.error) })
+    setError({ text: errorText(s.errors, status, data?.error) })
   }
 
   return (

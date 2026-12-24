@@ -1,27 +1,24 @@
 'use client'
 
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useEffect, useRef, useState } from 'react'
 
 import type { MeProfile } from '@/lib/site/me'
 
 import { boardHref, type BoardView } from './board-url'
-import { BACK, CLOSE, GROW, Lock, Stroke } from './icons'
 import { Gate } from './Gate'
+import { Lock } from './icons'
 import { PostForm, Thread } from './later'
+import { panelStrings as p } from './panel-strings'
 import { NoneMine, PostList } from './PostList'
 import { say } from './say'
+import { SIDE, SidePanel } from './SidePanel'
 import { boardStrings as s } from './strings'
 import type { BoardPage, BoardPlace, PlaceView, PostDetail, WriteAnswer } from './types'
 import { useBoardMember } from './use-member'
 import { saveWay, type WayBack } from './way-back'
 
-import './board.css'
-
 // El panel lateral del tablero (C1; DESIGN.md, Notice board): los anuncios del paso o de la guía
-// donde se abrió y los propios, cada anuncio con su conversación, y publicar uno nuevo. En pantalla
-// ancha es un panel que convive con la página; en las medianas va encima, y en el móvil es una hoja
-// desde abajo.
+// donde se abrió y los propios, cada anuncio con su conversación, y publicar uno nuevo.
 
 export type BoardPanelProps = {
   place: BoardPlace
@@ -50,26 +47,6 @@ type View =
   | { kind: 'post'; id: string; inside: boolean; first?: PostDetail }
 
 const LIST: View = { kind: 'list' }
-
-const SIDE = '(min-width: 64rem)'
-/** Desde aquí la página cede el sitio al panel (board.css). */
-const YIELDS = '(min-width: 80rem)'
-
-const html = () => document.documentElement
-
-/**
- * Abre o cierra el panel. Donde la página cede su sitio, todo cambia de ancho a la vez: va en una
- * transición de vista, salvo con movimiento reducido.
- */
-function moving(run: () => void) {
-  const smooth =
-    window.matchMedia(YIELDS).matches &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (!smooth || !document.startViewTransition) return run()
-  html().dataset.boardMoving = ''
-  const done = () => delete html().dataset.boardMoving
-  document.startViewTransition(run).finished.then(done, done)
-}
 
 export function BoardPanel(props: BoardPanelProps) {
   const { place, server, premium, unread, open, back, onClose, onChange, onRead, returnFocus } =
@@ -110,39 +87,6 @@ export function BoardPanel(props: BoardPanelProps) {
   }
   const dialog = useRef<HTMLDialogElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
-  const focusBack = useEffectEvent(returnFocus)
-  /** De vuelta del tablero la página aparece ya con el panel. */
-  const entering = useEffectEvent((run: () => void) => (back ? run() : moving(run)))
-
-  // Sincroniza con el <dialog>, fuera de React: lo abre junto a la página o, sin sitio, encima.
-  useEffect(() => {
-    const panel = dialog.current
-    if (!panel || !open) return
-    const side = window.matchMedia(SIDE)
-    const show = () => {
-      if (side.matches) panel.show()
-      else panel.showModal()
-      title.current?.focus({ preventScroll: true })
-    }
-    // La ventana pasa de móvil a escritorio o al revés con el panel abierto.
-    const swap = () => {
-      panel.close()
-      show()
-    }
-    entering(() => {
-      html().dataset.boardPanel = ''
-      show()
-    })
-    side.addEventListener('change', swap)
-    return () => {
-      side.removeEventListener('change', swap)
-      moving(() => {
-        delete html().dataset.boardPanel
-        panel.close()
-        focusBack()
-      })
-    }
-  }, [open])
 
   // Sincroniza el foco del navegador: al entrar en un anuncio o en el formulario, el título; al
   // volver, el anuncio del que se venía, si sigue ahí.
@@ -205,7 +149,7 @@ export function BoardPanel(props: BoardPanelProps) {
         setTab(next)
       }}
     >
-      {next === 'here' ? s.tabs.here[place.kind] : s.tabs.mine}
+      {next === 'here' ? p.here[place.kind] : s.tabs.mine}
       {next === 'mine' && unread && <i className="tb-dot" role="img" aria-label={s.tabs.unread} />}
     </button>
   )
@@ -226,7 +170,7 @@ export function BoardPanel(props: BoardPanelProps) {
     saveWay({
       href: from.href,
       label:
-        from.kind === 'step' ? s.backTo.step(from.step, from.checklist) : s.backTo.guide(from.name),
+        from.kind === 'step' ? p.backTo.step(from.step, from.checklist) : p.backTo.guide(from.name),
       place: at,
       y: window.scrollY,
       inner: document.querySelector('.ck-step[data-open] .ck-step__scroll')?.scrollTop ?? 0,
@@ -243,51 +187,27 @@ export function BoardPanel(props: BoardPanelProps) {
           ...(server && { server }),
         })}`
 
-  return createPortal(
-    <dialog
-      ref={dialog}
-      className="tb-panel"
-      aria-label={s.title}
-      onCancel={(event) => {
-        // React también sube aquí el de un diálogo de dentro, que solo se cierra él.
-        if (event.target !== event.currentTarget) return
-        event.preventDefault()
-        onClose()
-      }}
-      onKeyDown={(event) => {
-        // Abierto junto a la página no es modal, y el navegador no lo cierra con Escape.
-        if (event.key !== 'Escape' || event.defaultPrevented) return
-        event.preventDefault()
-        onClose()
-      }}
-      onClick={(event) => {
-        // Un clic en el fondo: el <dialog> es toda la hoja, y lo de dentro lo cubre entero.
-        if (event.target === event.currentTarget) onClose()
-      }}
+  return (
+    <SidePanel
+      dialog={dialog}
+      title={title}
+      label={s.title}
+      heading={
+        view.kind === 'list'
+          ? s.title
+          : view.kind === 'form'
+            ? s.open.form
+            : view.inside
+              ? s.open.inside
+              : s.open.post
+      }
+      open={open}
+      still={back !== null}
+      back={view.kind === 'list' ? undefined : { label: s.back, run: () => go(LIST) }}
+      grow={{ href: boardHref(big), onClick: leave }}
+      onClose={onClose}
+      returnFocus={returnFocus}
     >
-      <div className="tb-panel__h" data-deep={view.kind === 'list' ? undefined : ''}>
-        {view.kind !== 'list' && (
-          <button type="button" className="tb-ib" aria-label={s.back} onClick={() => go(LIST)}>
-            <Stroke d={BACK} />
-          </button>
-        )}
-        <h2 ref={title} tabIndex={-1}>
-          {view.kind === 'list'
-            ? s.title
-            : view.kind === 'form'
-              ? s.open.form
-              : view.inside
-                ? s.open.inside
-                : s.open.post}
-        </h2>
-        <a className="tb-btn tb-grow" href={boardHref(big)} aria-label={s.grow} onClick={leave}>
-          <Stroke d={GROW} />
-          <span>{s.grow}</span>
-        </a>
-        <button type="button" className="tb-ib" aria-label={s.close} onClick={onClose}>
-          <Stroke d={CLOSE} />
-        </button>
-      </div>
       {view.kind === 'list' && (
         <div className="tb-panel__t">
           <div className="tb-seg" role="group" aria-label={s.tabs.label}>
@@ -337,7 +257,7 @@ export function BoardPanel(props: BoardPanelProps) {
               ) : (
                 <>
                   <p className="empty">
-                    <b>{s.none[place.kind]}</b> {premium && s.none.first}
+                    <b>{p.none[place.kind]}</b> {premium && p.none.first}
                   </p>
                   {page.place && form(page.place)}
                 </>
@@ -383,7 +303,7 @@ export function BoardPanel(props: BoardPanelProps) {
       {view.kind === 'list' && here?.place && (
         <div className="tb-panel__f">
           <a className="tb-btn" href={boardHref({})} onClick={leave}>
-            {s.all}
+            {p.all}
           </a>
           {(tab === 'mine' || here.posts.length > 0) && (
             <button
@@ -398,7 +318,6 @@ export function BoardPanel(props: BoardPanelProps) {
           )}
         </div>
       )}
-    </dialog>,
-    document.body,
+    </SidePanel>
   )
 }

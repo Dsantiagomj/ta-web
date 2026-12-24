@@ -1,22 +1,13 @@
 // Los textos del tablero de anuncios (DESIGN.md, Notice board). Un segundo idioma sería traducir
-// este módulo y button-strings.ts.
+// este módulo y los demás `*-strings.ts`, que van aparte porque se bajan solo donde se usan.
 export const boardStrings = {
   title: 'Buscar gente',
-  close: 'Cerrar',
   back: 'Volver a los anuncios',
   cancel: 'Cancelar',
   open: { form: 'Nuevo anuncio', post: 'Anuncio', inside: 'Conversación' },
   publish: 'Publicar anuncio',
-  /** Del panel a la página del tablero, y cómo se llama allí la vuelta. */
-  grow: 'Ver en grande',
-  all: 'Ver todos los anuncios',
-  backTo: {
-    step: (step: number, checklist: string) => `Volver al paso ${step} de ${checklist}`,
-    guide: (name: string) => `Volver a ${name}`,
-  },
   tabs: {
     label: 'Qué anuncios ver',
-    here: { step: 'Este paso', guide: 'Esta misión' },
     mine: 'Los míos',
     unread: 'Con respuestas nuevas',
   },
@@ -46,11 +37,6 @@ export const boardStrings = {
     hours: (n: number) => `Caduca en ${n} h`,
     day: 'Caduca en 1 día',
     days: (n: number) => `Caduca en ${n} días`,
-  },
-  none: {
-    step: 'Todavía nadie busca gente para este paso.',
-    guide: 'Todavía nadie busca gente para esta misión.',
-    first: 'Publica el primer anuncio.',
   },
   noneMine: {
     lead: 'Todavía no tienes conversaciones.',
@@ -104,13 +90,6 @@ export const boardStrings = {
     label: 'Conversación',
     news: 'Nuevo',
     before: 'Ver mensajes anteriores',
-    ago: {
-      now: 'ahora',
-      minutes: (n: number) => `hace ${n} min`,
-      hours: (n: number) => `hace ${n} h`,
-      yesterday: 'ayer',
-      days: (n: number) => `hace ${n} días`,
-    },
     joined: {
       byMe: (name: string) => `Sumaste a ${name} al grupo`,
       me: (author: string) => `${author} te sumó al grupo`,
@@ -214,7 +193,8 @@ export const boardStrings = {
     thanks: 'Gracias. Torre lo verá en el panel.',
     unopened: 'No se pudo abrir. Prueba otra vez.',
   },
-  /** Por qué no se pudo: el código del servidor, o el estado si no trae. */
+  /** Por qué no se pudo: el código del servidor, o el estado si no trae. Los de publicar y los de
+      reportar van con lo suyo (form-strings.ts, report-strings.ts). */
   errors: {
     signedOut: 'Tu sesión se cerró. Entra otra vez y prueba.',
     premium_required: 'Publicar y renovar anuncios es de Premium.',
@@ -226,13 +206,7 @@ export const boardStrings = {
     too_many_open:
       'Ya tienes 5 anuncios abiertos. Borra uno o márcalo como completo para publicar otro.',
     already_posted: 'Ya tienes otro anuncio abierto para esto.',
-    unknown_target: 'Eso ya no está en la web. Elige otra cosa.',
     closed: 'El anuncio caducó y la conversación quedó cerrada.',
-    publish: {
-      blocked: 'No puedes publicar en el tablero.',
-      limit: 'Has publicado muchos anuncios hoy. Prueba mañana.',
-      failed: 'No se pudo publicar. Lo que escribiste sigue aquí: prueba otra vez.',
-    },
     message: {
       blocked: 'No puedes escribir en el tablero.',
       limit: 'Has escrito muchos mensajes seguidos. Prueba más tarde.',
@@ -244,12 +218,6 @@ export const boardStrings = {
       limit: 'Has hecho muchos cambios seguidos. Espera un minuto.',
       full: 'Ya no queda sitio en el grupo.',
       failed: 'No se pudo guardar. Prueba otra vez.',
-    },
-    report: {
-      own: 'No puedes reportar lo que escribiste tú.',
-      limit: 'Has reportado mucho en la última hora. Prueba más tarde.',
-      gone: 'Eso ya no está.',
-      failed: 'No se pudo enviar. Prueba otra vez.',
     },
   },
 } as const

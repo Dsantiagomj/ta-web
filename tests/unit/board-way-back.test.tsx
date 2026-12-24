@@ -3,7 +3,8 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { keepView, takeWay, useWay } from '@/components/board/way-back'
+import { takeWay } from '@/components/board/come-back'
+import { boardWay, keepView, useWay } from '@/components/board/way-back'
 
 import {
   answers,
@@ -219,7 +220,7 @@ describe('la vuelta', () => {
       await act(async () => root.render(<Read />))
       expect(way).toBeNull()
       await act(async () => root.unmount())
-      expect(takeWay()).toBeNull()
+      expect(takeWay(boardWay)).toBeNull()
       expect(sessionStorage.getItem(KEY)).toBeNull()
       await mount(checklist)
     },

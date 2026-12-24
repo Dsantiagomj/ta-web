@@ -21,4 +21,10 @@ export const formStrings = {
   already: 'Ya tienes un anuncio para esto.',
   alreadyHow: 'Puedes renovarlo o borrarlo desde ahí.',
   openIt: 'Abrir tu anuncio',
+  errors: {
+    blocked: 'No puedes publicar en el tablero.',
+    limit: 'Has publicado muchos anuncios hoy. Prueba mañana.',
+    failed: 'No se pudo publicar. Lo que escribiste sigue aquí: prueba otra vez.',
+    unknown_target: 'Eso ya no está en la web. Elige otra cosa.',
+  },
 } as const

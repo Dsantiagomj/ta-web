@@ -11,14 +11,17 @@ export function SearchBox({
   id,
   icon,
   placeholder,
+  initial = '',
   onSearch,
 }: {
   id: string
   icon: string
   placeholder: string
+  /** Lo que ya se buscaba. */
+  initial?: string
   onSearch: (text: string) => void
 }) {
-  const [text, setText] = useState('')
+  const [text, setText] = useState(initial)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   // Limpia el temporizador del navegador al desmontar: «Quitar filtros» no deja una búsqueda atrás.
   useEffect(() => () => clearTimeout(timer.current), [])

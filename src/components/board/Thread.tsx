@@ -3,9 +3,10 @@ import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'rea
 import { call } from '@/components/game/comments/call'
 import { OptionsMenu, type MenuOption } from '@/components/game/OptionsMenu'
 
+import { agoText } from './ago'
 import { Composer } from './Composer'
+import { Face } from './Face'
 import {
-  agoText,
   errorText,
   leftText,
   mergeConversation,
@@ -16,7 +17,7 @@ import {
   timeline,
 } from './logic'
 import { useLive } from './news'
-import { Face, Slots, TargetArt } from './PostRow'
+import { Slots, TargetArt } from './PostRow'
 import type { ReportDialog } from './ReportDialog'
 import { boardStrings as s } from './strings'
 import type {
@@ -312,7 +313,7 @@ export function Thread(props: ThreadProps) {
       const text = await done(data)
       if (text) say(text)
     } else {
-      setError(errorText('change', status, data?.error))
+      setError(errorText(s.errors.change, status, data?.error))
       // Las cosas ya no están como se ven.
       if (status === 403 || status === 404 || status === 409) await reload()
     }
@@ -710,7 +711,7 @@ export function Thread(props: ThreadProps) {
               method: 'POST',
               body: { reason, messageId: reporting.message?.id },
             })
-            if (status !== 204) return errorText('report', status, data?.error)
+            if (status !== 204) return { status, code: data?.error }
             say(s.report.thanks)
             void reload()
           }}
