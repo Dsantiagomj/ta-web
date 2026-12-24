@@ -130,6 +130,8 @@
 
   --color-well: var(--t-well);
   --color-well-line: var(--t-well-line);
+  /* El velo de los diálogos y las hojas. */
+  --color-scrim: color-mix(in srgb, var(--t-bg) 78%, transparent);
   --color-slot: var(--t-slot);
   --color-slot-line: var(--t-slot-line);
 
@@ -612,6 +614,7 @@
     --color-city-brakmar: var(--t-city-brakmar);
     --color-well: var(--t-well);
     --color-well-line: var(--t-well-line);
+    --color-scrim: color-mix(in srgb, var(--t-bg) 78%, transparent);
     --color-slot: var(--t-slot);
     --color-slot-line: var(--t-slot-line);
     --color-sec-misiones: var(--t-sec-misiones);

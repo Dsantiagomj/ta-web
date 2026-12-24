@@ -72,7 +72,7 @@ test('la pestaña enseña la sesión actual y no tiene errores de accesibilidad,
   // Con el diálogo modal abierto, lo de detrás queda inerte bajo el fondo atenuado (que además
   // se anima): se mira el diálogo, que es lo que se puede usar.
   expect(
-    (await new AxeBuilder({ page }).include('.mb-dialog').withTags(WCAG).analyze()).violations,
+    (await new AxeBuilder({ page }).include('dialog[open]').withTags(WCAG).analyze()).violations,
   ).toEqual([])
   // Escape cierra el diálogo y el foco vuelve al botón que lo abrió.
   await page.keyboard.press('Escape')

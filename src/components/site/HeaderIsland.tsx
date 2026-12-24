@@ -270,7 +270,7 @@ export function HeaderIsland({ index }: { index: SearchEntry[] }) {
   return (
     <dialog
       ref={dialog}
-      className="sdlg"
+      className="dlg sdlg"
       id="buscar"
       aria-label={s.label}
       onKeyDown={onResultsKey}

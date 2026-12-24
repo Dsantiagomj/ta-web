@@ -247,6 +247,76 @@
   }
 }
 
+/* ---------- diálogos (DESIGN.md, Components: Dialog; Motion: Dialogs) ---------- */
+
+/* El velo de todo <dialog>, uno solo: aparece y se va en opacidad. Cerrado, mientras sale, no
+   tapa los clics de la página. */
+dialog::backdrop {
+  background: var(--color-scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    overlay var(--duration-base) allow-discrete,
+    display var(--duration-base) allow-discrete;
+}
+
+dialog[open]::backdrop {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* La caja: entra subiendo 12px y sale más rápido de lo que entró. --dlg-w es su ancho. Sin hueco
+   propio alrededor del contenido, para que un clic en ella sea un clic en el velo. */
+.dlg {
+  width: min(var(--dlg-w, 32rem), calc(100vw - 2rem));
+  max-height: calc(100dvh - 3rem);
+  /* El preflight de Tailwind deja el <dialog> con margin: 0, pegado arriba a la izquierda. */
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-well-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-dialog);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(0.75rem) scale(0.98);
+  transition:
+    opacity var(--duration-base) var(--ease-in),
+    transform var(--duration-base) var(--ease-in),
+    overlay var(--duration-base) allow-discrete,
+    display var(--duration-base) allow-discrete;
+}
+
+.dlg[open] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  transition-duration: var(--duration-slow);
+  transition-timing-function: var(--ease-out);
+}
+
+/* Lo de dentro, que se desplaza si no cabe. */
+.dlg__in {
+  max-height: calc(100dvh - 3rem - 2px);
+  padding: 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@starting-style {
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+
+  .dlg[open] {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.98);
+  }
+}
+
 /* ---------- captura y visor a pantalla completa (DESIGN.md, Figure) ---------- */
 
 .figure__link {
@@ -292,16 +362,8 @@
 }
 
 .viewer::backdrop {
+  /* Casi opaco: la imagen se mira sola. */
   background: color-mix(in srgb, var(--color-bg) 92%, transparent);
-  transition:
-    opacity var(--duration-fast) var(--ease-out),
-    overlay var(--duration-base) allow-discrete,
-    display var(--duration-base) allow-discrete;
-}
-
-.viewer:not([open])::backdrop {
-  opacity: 0;
-  pointer-events: none;
 }
 
 /* Al cerrarse, la imagen baja y se desvanece en el 70 % de lo que tardó en entrar. */
@@ -350,10 +412,6 @@
 }
 
 @starting-style {
-  .viewer[open]::backdrop {
-    opacity: 0;
-  }
-
   .viewer[open] .viewer__figure {
     opacity: 0;
     transform: translateY(0.75rem) scale(0.98);

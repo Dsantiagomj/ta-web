@@ -240,6 +240,9 @@ describe('el diálogo de importar', () => {
     expect(window.localStorage.getItem(QUEUE_KEY)).toBeNull()
     expect(JSON.parse(window.localStorage.getItem(PROGRESS_KEY)!).quests['1203']).toBeDefined()
     await act(async () => button('Seguir').click())
+    // Se cierra ya y se quita de la página cuando ha terminado de salir.
+    expect(document.querySelector('dialog')!.open).toBe(false)
+    await settle()
     expect(document.querySelector('dialog')).toBeNull()
     synced[0]!.stop()
   })

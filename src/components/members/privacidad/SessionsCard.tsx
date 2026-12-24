@@ -8,7 +8,7 @@ import { prepareSignOut } from '@/components/progress-sync/prepareSignOut'
 import { PremiumLock, type MemberPlan } from '@/components/members/premium/PremiumLock'
 import { DesktopIcon, LineIcon, PhoneIcon } from '@/components/members/row-icons'
 
-import { Dialog } from './Dialog'
+import { Dialog } from '@/components/ui/Dialog'
 import { privacidadStrings } from './strings'
 
 const s = privacidadStrings.sessions
@@ -95,7 +95,7 @@ export function SessionsCard({
       </div>
 
       <Dialog open={open} onClose={close} titleId="priv-todos-t" busy={busy}>
-        <div className="mb-dialog__in">
+        <div className="dlg__in mb-dialog__in">
           <h2 className="mb-dialog__title" id="priv-todos-t">
             {s.dialogTitle}
           </h2>

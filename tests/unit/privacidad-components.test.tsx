@@ -142,21 +142,23 @@ describe('SessionsCard', () => {
     )
     const fetchMock = stubFetch(200, { status: true })
     await mount(<SessionsCard sessions={sessions} plan="premium" limit={2} />)
-    const question = () => host.querySelector('dialog.imp')
+    const question = () => host.querySelector<HTMLDialogElement>('dialog.imp')
     await click(byText('Cerrar sesión en todos'))
     await click(byText('Cerrar todas las sesiones'))
     await vi.waitFor(() => expect(question()).not.toBeNull())
     expect(fetchMock).not.toHaveBeenCalled()
 
+    // Se cierra ya y se quita de la página cuando ha terminado de salir.
     await click(question()!.querySelector('button')!)
-    expect(question()).toBeNull()
+    expect(question()!.open).toBe(false)
+    await vi.waitFor(() => expect(question()).toBeNull())
     expect(fetchMock).not.toHaveBeenCalled()
     expect(replace).not.toHaveBeenCalled()
 
     await click(byText('Cerrar todas las sesiones'))
     await vi.waitFor(() => expect(question()).not.toBeNull())
     await click(byText('Salir y borrarlo'))
-    expect(question()).toBeNull()
+    expect(question()!.open).toBe(false)
     expect(replace).toHaveBeenCalledWith('/')
   })
 

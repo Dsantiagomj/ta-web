@@ -1028,16 +1028,6 @@ body:has(main[data-section='dofus']) .site-nav__item[data-section='dofus'] > .np
     display var(--duration-base) allow-discrete;
 }
 
-.sheet::backdrop {
-  background: rgb(0 0 0 / 0.5);
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity var(--duration-fast) var(--ease-standard),
-    overlay var(--duration-base) allow-discrete,
-    display var(--duration-base) allow-discrete;
-}
-
 .sheet[open] {
   display: flex;
   flex-direction: column;
@@ -1047,18 +1037,9 @@ body:has(main[data-section='dofus']) .site-nav__item[data-section='dofus'] > .np
   transition-timing-function: var(--ease-out);
 }
 
-.sheet[open]::backdrop {
-  opacity: 1;
-  pointer-events: auto;
-}
-
 @starting-style {
   .sheet[open] {
     transform: translateY(-100%);
-  }
-
-  .sheet[open]::backdrop {
-    opacity: 0;
   }
 }
 
@@ -1244,59 +1225,11 @@ body:has(main[data-section='dofus']) .site-nav__item[data-section='dofus'] > .np
   /* 72px de margen arriba y 24px abajo: la caja nunca pasa del borde inferior. */
   max-height: min(40rem, calc(100dvh - 6rem));
   margin: 4.5rem auto auto;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--color-well-line);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  box-shadow: var(--shadow-dialog);
-  /* Como todo diálogo (DESIGN.md, Motion: Dialogs): entra subiendo 12px, sale en el 70 %. */
-  opacity: 0;
-  transform: translateY(0.75rem) scale(0.98);
-  /* Mientras sale sigue en la capa superior: no debe tapar los clics de la página. */
-  pointer-events: none;
-  transition:
-    opacity var(--duration-base) var(--ease-in),
-    transform var(--duration-base) var(--ease-in),
-    overlay var(--duration-base) allow-discrete,
-    display var(--duration-base) allow-discrete;
 }
 
 .sdlg[open] {
   display: flex;
   flex-direction: column;
-  opacity: 1;
-  pointer-events: auto;
-  transform: none;
-  transition-duration: var(--duration-slow);
-  transition-timing-function: var(--ease-out);
-}
-
-.sdlg::backdrop {
-  background: rgb(0 0 0 / 0.55);
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity var(--duration-fast) var(--ease-standard),
-    overlay var(--duration-base) allow-discrete,
-    display var(--duration-base) allow-discrete;
-}
-
-.sdlg[open]::backdrop {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-@starting-style {
-  .sdlg[open] {
-    opacity: 0;
-    transform: translateY(0.75rem) scale(0.98);
-  }
-
-  .sdlg[open]::backdrop {
-    opacity: 0;
-  }
 }
 
 /* Cada resultado nuevo aparece con un fundido; los que siguen al escribir no se mueven. */

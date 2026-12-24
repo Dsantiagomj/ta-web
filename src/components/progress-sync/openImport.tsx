@@ -6,6 +6,7 @@
 import type { ReactNode } from 'react'
 
 import { showToast } from '@/components/ui/toast'
+import { DIALOG_EXIT_MS } from '@/components/ui/wire-dialog'
 import { track } from '@/lib/analytics/track'
 import { posterPct } from '@/lib/checklists/poster-progress'
 import {
@@ -54,7 +55,6 @@ export async function openImport({
     all: s.all,
     other: s.other,
   })
-  const close = () => show(null)
   // UX-02: el miembro elige a qué personaje va, entre los que guardan; marcado, el principal.
   const writable = (characters ?? [])
     .filter((character) => !character.readOnly)
@@ -75,9 +75,12 @@ export async function openImport({
   let total = 0
   let chosen = 0
   let ticker: ReturnType<typeof setInterval> | undefined
-  const render = (phase: ImportPhase, ratio = 0) =>
+  let phase: ImportPhase = 'choose'
+  const render = (next: ImportPhase, ratio = 0, open = true) => {
+    phase = next
     show(
       <ImportDialog
+        open={open}
         rows={rows}
         legacy={findings.legacy.length > 0}
         profileName={targets.find((target) => target.id === initial)?.name ?? profile?.name ?? ''}
@@ -92,6 +95,12 @@ export async function openImport({
         onFinish={close}
       />,
     )
+  }
+  /** Lo cierra y lo quita de la página cuando ha terminado de salir. */
+  function close() {
+    render(phase, 1, false)
+    setTimeout(() => show(null), DIALOG_EXIT_MS)
+  }
 
   async function upload() {
     const target = syncOf()

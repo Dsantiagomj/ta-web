@@ -1841,10 +1841,6 @@ a.ck-q__t:focus-visible {
   }
 }
 
-.ck-sheet::backdrop {
-  background: color-mix(in srgb, var(--color-bg) 70%, transparent);
-}
-
 .ck-sheet__grab {
   width: 2.75rem;
   height: 0.3125rem;
@@ -2538,26 +2534,13 @@ html[data-js] .ck-slot:not([data-owned], [data-used]) .ck-slot__w img {
 
 /* La copia de seguridad, el reinicio y el aviso */
 .ck-dlg {
-  width: min(30rem, calc(100vw - 2rem));
-  max-height: calc(100dvh - 3rem);
-  margin: auto;
-  padding: 0;
-  border: 1px solid var(--color-well-line);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  box-shadow: var(--shadow-dialog);
-}
-
-.ck-dlg::backdrop {
-  background: color-mix(in srgb, var(--color-bg) 78%, transparent);
+  --dlg-w: 30rem;
 }
 
 .ck-dlg__in {
   position: relative;
   display: grid;
   gap: 0.875rem;
-  padding: 1.5rem;
 }
 
 .ck-dlg__in > p {

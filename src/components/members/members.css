@@ -1779,64 +1779,9 @@
   color: var(--color-ink-2);
 }
 
-.mb-dialog {
-  width: min(32rem, calc(100vw - 2rem));
-  max-height: calc(100dvh - 3rem);
-  margin: auto;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--color-well-line);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  box-shadow: var(--shadow-dialog);
-  /* Cerrado: sale más rápido de lo que entró (DESIGN.md, Motion, Dialogs). */
-  opacity: 0;
-  transform: translateY(0.75rem) scale(0.98);
-  transition:
-    opacity var(--duration-base) var(--ease-in),
-    transform var(--duration-base) var(--ease-in),
-    overlay var(--duration-base) allow-discrete,
-    display var(--duration-base) allow-discrete;
-}
-
-.mb-dialog[open] {
-  opacity: 1;
-  transform: none;
-  transition-duration: var(--duration-slow);
-  transition-timing-function: var(--ease-out);
-}
-
-.mb-dialog::backdrop {
-  background: color-mix(in srgb, var(--color-bg) 78%, transparent);
-  opacity: 0;
-  transition:
-    opacity var(--duration-fast) var(--ease-out),
-    overlay var(--duration-base) allow-discrete,
-    display var(--duration-base) allow-discrete;
-}
-
-.mb-dialog[open]::backdrop {
-  opacity: 1;
-}
-
-@starting-style {
-  .mb-dialog[open] {
-    opacity: 0;
-    transform: translateY(0.75rem) scale(0.98);
-  }
-
-  .mb-dialog[open]::backdrop {
-    opacity: 0;
-  }
-}
-
 .mb-dialog__in {
   display: grid;
   gap: 1rem;
-  max-height: calc(100dvh - 3rem);
-  padding: 1.5rem;
-  overflow-y: auto;
 }
 
 .mb-dialog__title {

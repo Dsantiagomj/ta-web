@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 
+import { Dialog } from '@/components/ui/Dialog'
 import type { ImportRow } from '@/lib/progress-sync/import'
 import type { SignOutChoice } from '@/lib/progress-sync/signout'
 
@@ -22,6 +23,8 @@ export interface ImportDialogProps {
   target?: string
   /** Un aviso sobre la elección, como un personaje que dejó de guardar. */
   notice?: string
+  /** `false` mientras sale, antes de quitarlo de la página. */
+  open?: boolean
   phase: ImportPhase
   /** Cuánto de lo elegido ha confirmado ya el servidor, de 0 a 1. */
   ratio: number
@@ -81,8 +84,7 @@ function Action(props: {
  * <dialog> nativo que se abre modal; mientras sube no se puede cerrar con Escape.
  */
 export function ImportDialog(props: ImportDialogProps) {
-  const { rows, phase } = props
-  const dialog = useRef<HTMLDialogElement>(null)
+  const { rows, phase, open = true } = props
   const [chosen, setChosen] = useState(() => rows.map((row) => row.id))
   const targets = props.targets ?? []
   const [chosenTarget, setPicked] = useState(() => props.target ?? targets[0]?.id)
@@ -91,27 +93,23 @@ export function ImportDialog(props: ImportDialogProps) {
     ? chosenTarget
     : (props.target ?? targets[0]?.id)
 
-  // Sincroniza con el <dialog> nativo del navegador: se abre modal al montar y se cierra al salir.
-  useEffect(() => {
-    const element = dialog.current
-    if (element && !element.open) element.showModal()
-    return () => element?.close()
-  }, [])
-
   return (
-    <dialog
-      ref={dialog}
+    <Dialog
+      open={open}
       className="imp"
-      aria-labelledby="imp-title"
-      onCancel={(event) => {
-        // Subiendo no se puede dejar a medias; al elegir, Escape es «No importar».
-        event.preventDefault()
+      titleId="imp-title"
+      // Subiendo no se puede dejar a medias; al elegir, Escape es «No importar», que gasta la
+      // oferta de la cuenta: un clic fuera, que puede ser sin querer, no basta.
+      busy={phase === 'uploading'}
+      keepOutside={phase === 'choose'}
+      onClose={() => {
+        if (!open) return
         if (phase === 'choose') props.onSkip()
-        else if (phase !== 'uploading') props.onFinish()
+        else props.onFinish()
       }}
     >
       {phase === 'choose' && (
-        <div className="imp__step" key="choose">
+        <div className="dlg__in imp__step" key="choose">
           <h2 className="imp__title" id="imp-title">
             {s.title}
           </h2>
@@ -181,7 +179,7 @@ export function ImportDialog(props: ImportDialogProps) {
         </div>
       )}
       {phase === 'uploading' && (
-        <div className="imp__step" key="uploading" role="status">
+        <div className="dlg__in imp__step" key="uploading" role="status">
           <h2 className="imp__title" id="imp-title">
             {s.uploading}
           </h2>
@@ -190,7 +188,7 @@ export function ImportDialog(props: ImportDialogProps) {
         </div>
       )}
       {phase === 'done' && (
-        <div className="imp__step" key="done">
+        <div className="dlg__in imp__step" key="done">
           <span className="imp__tick" aria-hidden="true">
             <svg viewBox="0 0 24 24">
               <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -205,7 +203,7 @@ export function ImportDialog(props: ImportDialogProps) {
         </div>
       )}
       {(phase === 'failed' || phase === 'full' || phase === 'session' || phase === 'read-only') && (
-        <div className="imp__step" key="failed" role="alert">
+        <div className="dlg__in imp__step" key="failed" role="alert">
           <h2 className="imp__title" id="imp-title">
             {phase === 'full' ? s.full : s.failed}
           </h2>
@@ -229,7 +227,7 @@ export function ImportDialog(props: ImportDialogProps) {
           </div>
         </div>
       )}
-    </dialog>
+    </Dialog>
   )
 }
 
@@ -237,27 +235,24 @@ export function ImportDialog(props: ImportDialogProps) {
  * La pregunta de «Cerrar sesión» cuando se dejó progreso fuera de la cuenta (DESIGN.md, First
  * sign-in import dialog). Escape es «Cancelar»: nada cambia.
  */
-export function SignOutDialog({ onChoose }: { onChoose: (choice: SignOutChoice) => void }) {
-  const dialog = useRef<HTMLDialogElement>(null)
-
-  // Sincroniza con el <dialog> nativo del navegador: se abre modal al montar y se cierra al salir.
-  useEffect(() => {
-    const element = dialog.current
-    if (element && !element.open) element.showModal()
-    return () => element?.close()
-  }, [])
-
+export function SignOutDialog({
+  open = true,
+  onChoose,
+}: {
+  /** `false` mientras sale, antes de quitarlo de la página. */
+  open?: boolean
+  onChoose: (choice: SignOutChoice) => void
+}) {
   return (
-    <dialog
-      ref={dialog}
+    <Dialog
+      open={open}
       className="imp"
-      aria-labelledby="imp-signout-title"
-      onCancel={(event) => {
-        event.preventDefault()
-        onChoose('cancel')
+      titleId="imp-signout-title"
+      onClose={() => {
+        if (open) onChoose('cancel')
       }}
     >
-      <div className="imp__step">
+      <div className="dlg__in imp__step">
         <h2 className="imp__title" id="imp-signout-title">
           {s.signOutTitle}
         </h2>
@@ -272,6 +267,6 @@ export function SignOutDialog({ onChoose }: { onChoose: (choice: SignOutChoice) 
           <Action onClick={() => onChoose('import')}>{s.signOutImport}</Action>
         </div>
       </div>
-    </dialog>
+    </Dialog>
   )
 }

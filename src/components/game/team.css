@@ -376,7 +376,7 @@
 
 @media (max-width: 39.99rem) {
   .tm-scrim {
-    background: rgb(0 0 0 / 0.45);
+    background: var(--color-scrim);
   }
 
   .tm-pop {

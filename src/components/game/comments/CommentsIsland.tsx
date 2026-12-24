@@ -6,6 +6,7 @@
 // ni de react-dom/client: las guías viven cerca del presupuesto de 155 KB de JavaScript.
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 
+import { Dialog } from '@/components/ui/Dialog'
 import { showToast } from '@/components/ui/toast'
 import { COMMENT_MAX_CHARS, REPORT_REASONS, type ReportReason } from '@/lib/comments/rules'
 import type { CommentAuthor, PublicComment } from './types'
@@ -237,16 +238,20 @@ function CommentItem({ entry, signedIn, now, leaving, onEdit, onDelete, onReport
 function ReportForm({
   comment,
   titleId,
+  sending,
+  setSending,
   close,
   onSent,
 }: {
   comment: PublicComment
   titleId: string
+  /** Mientras se envía, el diálogo no se cierra con Escape ni con un clic fuera. */
+  sending: boolean
+  setSending: (sending: boolean) => void
   close: () => void
   onSent: (id: string) => void
 }) {
   const [reason, setReason] = useState<ReportReason | ''>('')
-  const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
 
   const send = async (event: React.FormEvent) => {
@@ -266,7 +271,7 @@ function ReportForm({
   }
 
   return (
-    <form onSubmit={send} aria-labelledby={titleId}>
+    <form className="dlg__in" onSubmit={send} aria-labelledby={titleId}>
       <h3 id={titleId} className="cmt-report__title">
         {s.report.title}
       </h3>
@@ -384,7 +389,8 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
   const [request, setRequest] = useState<ReportRequest | null>(null)
   const now = useNow()
   const list = useRef<HTMLOListElement>(null)
-  const dialog = useRef<HTMLDialogElement>(null)
+  const [reporting, setReporting] = useState(false)
+  const [sendingReport, setSendingReport] = useState(false)
   const reportTitle = useId()
   const opened = useRef(0)
   // Si se acaba de pulsar un «Reintentar».
@@ -524,12 +530,6 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
     return errorMessage('delete', r.status, r.data?.error).text
   }
 
-  // El diálogo se abre con showModal() al pedir un reporte; el contenido sigue ahí mientras
-  // se cierra, para verlo salir.
-  useEffect(() => {
-    if (request && !dialog.current?.open) dialog.current?.showModal()
-  }, [request])
-
   const signedIn = viewer?.signedIn === true
   const entrar = () => entrarHref(`${location.pathname}${location.search}#comentarios`)
 
@@ -586,9 +586,10 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
                 leaving={leaving.has(entry.c.id)}
                 onEdit={edit}
                 onDelete={remove}
-                onReport={(comment, opener) =>
+                onReport={(comment, opener) => {
                   setRequest({ comment, opener, key: ++opened.current })
-                }
+                  setReporting(true)
+                }}
               />
             ))}
           </ol>
@@ -607,14 +608,14 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
         </>
       )}
 
-      <dialog
-        ref={dialog}
+      {/* Cerrado, el contenido sigue ahí, para verlo salir. */}
+      <Dialog
+        open={reporting}
+        busy={sendingReport}
         className="cmt-report"
-        aria-labelledby={reportTitle}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) dialog.current?.close()
-        }}
+        titleId={reportTitle}
         onClose={() => {
+          setReporting(false)
           const opener = request?.opener
           if (opener?.isConnected) opener.focus()
         }}
@@ -624,14 +625,16 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
             key={request.key}
             comment={request.comment}
             titleId={reportTitle}
-            close={() => dialog.current?.close()}
+            sending={sendingReport}
+            setSending={setSendingReport}
+            close={() => setReporting(false)}
             onSent={(id) => {
               update(id, { reported: true })
               showToast(s.report.thanks)
             }}
           />
         )}
-      </dialog>
+      </Dialog>
     </div>
   )
 }
