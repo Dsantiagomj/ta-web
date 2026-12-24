@@ -43,6 +43,19 @@ describe('scrubSentryEvent', () => {
     'https://torrentearcano.com/api/billing/webhook',
     'https://torrentearcano.com/api/correo/webhook',
     '/API/correo/webhook?x=1',
+    '/api/comentarios',
+    'https://torrentearcano.com/api/comentarios/7/reporte',
+    '/api/cuenta/codigo',
+    '/api/equipo',
+    '/api/grupos/4',
+    '/api/guardadas',
+    '/api/intercambios',
+    'https://torrentearcano.com/api/intercambios/9/mensajes?x=1',
+    '/api/notas',
+    '/api/personajes',
+    '/api/planificador',
+    '/api/tablero',
+    '/api/tablero/12/mensajes',
   ])('quita el cuerpo de las rutas de miembros y pagos: %s', (url) => {
     const scrubbed = scrubSentryEvent(
       event({ request: { url, data: { email: 'ana@example.com', password: 'secreto' } } }),
@@ -169,11 +182,14 @@ describe('scrubSentryEvent ante entradas raras', () => {
     },
   )
 
-  it.each(['/api/authors', '/api/billingx', '/api/correos'])('mantiene el cuerpo de %s', (url) => {
-    expect(scrubSentryEvent(event({ request: { url, data: { a: 1 } } })).request?.data).toEqual({
-      a: 1,
-    })
-  })
+  it.each(['/api/authors', '/api/billingx', '/api/correos', '/api/tableros'])(
+    'mantiene el cuerpo de %s',
+    (url) => {
+      expect(scrubSentryEvent(event({ request: { url, data: { a: 1 } } })).request?.data).toEqual({
+        a: 1,
+      })
+    },
+  )
 
   it('no se queda colgado con textos largos sin @', () => {
     const start = performance.now()
