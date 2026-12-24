@@ -1,9 +1,7 @@
 // El progreso de un perfil en el servidor (PROG-4): validar lo que llega, guardarlo con la misma
 // regla de mezcla que el navegador (`mergeProgress`) y leer lo cambiado desde una hora. Solo lo
 // importan manejadores de ruta y rutas dinámicas (AGENTS.md, Members and progress).
-import { randomUUID } from 'node:crypto'
-
-import { and, asc, count, eq, gt, inArray, sql } from '@payloadcms/db-postgres/drizzle'
+import { and, asc, count, eq, gt, inArray } from '@payloadcms/db-postgres/drizzle'
 
 import { clampFutureTimes, mergeProgress } from '@/lib/checklists/progress/merge'
 import { isQuestId } from '@/lib/checklists/progress/legacy'
@@ -25,7 +23,6 @@ import {
   memberProgress,
   memberProgressImport,
   memberProgressImportRow,
-  memberRateLimit,
   MEMBER_PROGRESS_KINDS,
 } from './schema'
 import type { Drizzle } from './viewer'
@@ -44,10 +41,6 @@ export const MAX_BODY_BYTES = 64 * 1024
  * (menos de 1 500); aun contando todo marcado a la vez, no llega a 20 000.
  */
 export const MAX_ROWS_PER_PROFILE = 20_000
-
-/** El límite de peticiones por miembro: una ventana fija, GET y POST juntos. */
-export const RATE_LIMIT_MAX = 120
-export const RATE_LIMIT_WINDOW_MS = 60_000
 
 const MAX_KEY_LENGTH = 200
 
@@ -421,25 +414,4 @@ export async function readEntries(
       ),
     )
     .orderBy(asc(memberProgress.at), asc(memberProgress.kind), asc(memberProgress.key))
-}
-
-/**
- * Cuenta una petición del miembro en su ventana fija (`member_rate_limit`, la tabla de Better
- * Auth, con la clave `progress:<miembro>` que Better Auth nunca usa). `true` si aún cabe.
- * Una sola sentencia: sin carreras entre peticiones a la vez.
- */
-export async function takeRateLimit(db: Drizzle, memberId: string, now: number): Promise<boolean> {
-  const expired = sql`${memberRateLimit.lastRequest} <= ${now - RATE_LIMIT_WINDOW_MS}`
-  const [row] = await db
-    .insert(memberRateLimit)
-    .values({ id: randomUUID(), key: `progress:${memberId}`, count: 1, lastRequest: now })
-    .onConflictDoUpdate({
-      target: memberRateLimit.key,
-      set: {
-        count: sql`case when ${expired} then 1 else ${memberRateLimit.count} + 1 end`,
-        lastRequest: sql`case when ${expired} then ${now}::bigint else ${memberRateLimit.lastRequest} end`,
-      },
-    })
-    .returning({ count: memberRateLimit.count })
-  return (row?.count ?? 1) <= RATE_LIMIT_MAX
 }

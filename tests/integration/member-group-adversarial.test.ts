@@ -17,7 +17,7 @@ import {
   type GroupsDeps,
 } from '@/lib/members/groups-http'
 import { createProfile } from '@/lib/members/profiles'
-import { RATE_LIMIT_MAX } from '@/lib/members/progress'
+import { SHARED_LIMIT } from '@/lib/members/rate-limit'
 import {
   member,
   memberEntitlement,
@@ -349,14 +349,14 @@ describe('los grupos frente a quien intenta saltarse las reglas', () => {
     await payload.db.drizzle.insert(memberRateLimit).values({
       id: randomUUID(),
       key: `progress:${m.id}`,
-      count: RATE_LIMIT_MAX,
-      lastRequest: NOW - 1000,
+      count: SHARED_LIMIT.max,
+      lastRequest: NOW + 59_000,
     })
     expect(await status(join(m.headers, code, m.profile))).toBe(429)
     expect((await rows(group.id)).length).toBe(1)
     await payload.db.drizzle
       .update(memberRateLimit)
-      .set({ count: RATE_LIMIT_MAX, lastRequest: NOW - 1000 })
+      .set({ count: SHARED_LIMIT.max, lastRequest: NOW + 59_000 })
       .where(eq(memberRateLimit.key, `progress:${owner.id}`))
     expect(await status(destroy(owner.headers, group.id))).toBe(429)
     expect(await status(rotate(owner.headers, group.id))).toBe(429)

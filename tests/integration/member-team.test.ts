@@ -8,7 +8,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { GET } from '@/app/(frontend)/api/equipo/route'
 import { createMemberAuth } from '@/lib/members/auth'
 import { createProfile, ensureDefaultProfile } from '@/lib/members/profiles'
-import { RATE_LIMIT_MAX } from '@/lib/members/progress'
+import { SHARED_LIMIT } from '@/lib/members/rate-limit'
 import type { ProgressDeps } from '@/lib/members/progress-http'
 import { member, memberEntitlement, memberProgress, memberRateLimit } from '@/lib/members/schema'
 import { handleTeamGet } from '@/lib/members/team-http'
@@ -184,8 +184,8 @@ describe('GET /api/equipo', () => {
     await payload.db.drizzle.insert(memberRateLimit).values({
       id: randomUUID(),
       key: `progress:${id}`,
-      count: RATE_LIMIT_MAX,
-      lastRequest: NOW - 1000,
+      count: SHARED_LIMIT.max,
+      lastRequest: NOW + 59_000,
     })
     const response = await get(headers)
     expect(response.status).toBe(429)

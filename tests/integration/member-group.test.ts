@@ -24,7 +24,7 @@ import {
   type GroupsDeps,
 } from '@/lib/members/groups-http'
 import { createProfile } from '@/lib/members/profiles'
-import { RATE_LIMIT_MAX } from '@/lib/members/progress'
+import { SHARED_LIMIT } from '@/lib/members/rate-limit'
 import {
   member,
   memberEntitlement,
@@ -241,8 +241,8 @@ describe('las guardas de /api/grupos', () => {
     await payload.db.drizzle.insert(memberRateLimit).values({
       id: randomUUID(),
       key: `progress:${m.id}`,
-      count: RATE_LIMIT_MAX,
-      lastRequest: NOW - 1000,
+      count: SHARED_LIMIT.max,
+      lastRequest: NOW + 59_000,
     })
     const response = await get(m.headers, m.profile)
     expect(response.status).toBe(429)

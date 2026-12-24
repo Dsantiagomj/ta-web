@@ -7,7 +7,7 @@ import { reply } from '@/lib/http/reply'
 
 import { membersEnabled } from './flags'
 import { replyToFailure } from './gone'
-import { RATE_LIMIT_WINDOW_MS, takeRateLimit } from './progress'
+import { SHARED_LIMIT, overLimit } from './rate-limit'
 import type { ProgressDeps } from './progress-http'
 import { parseTeamQuery, readTeamProgress } from './team-progress'
 import { getViewer, memberDb } from './viewer'
@@ -19,13 +19,8 @@ export async function handleTeamGet(request: Request, deps: ProgressDeps = {}): 
     const db = deps.db ?? (await memberDb())
     const viewer = await getViewer(request.headers, { auth: deps.auth, db, now: new Date(now) })
     if (!viewer.signedIn) return reply(401)
-    if (!(await takeRateLimit(db, viewer.memberId, now))) {
-      return reply(
-        429,
-        { error: 'rate_limited' },
-        { 'Retry-After': String(RATE_LIMIT_WINDOW_MS / 1000) },
-      )
-    }
+    const refused = await overLimit(db, viewer.memberId, SHARED_LIMIT, now)
+    if (refused) return refused
     if (!viewer.premium) return reply(403, { error: 'premium_required' })
 
     const ids = parseTeamQuery(new URL(request.url).searchParams.get('q'))

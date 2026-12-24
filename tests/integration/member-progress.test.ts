@@ -15,12 +15,8 @@ import {
   handleProgressPost,
   type ProgressDeps,
 } from '@/lib/members/progress-http'
-import {
-  MAX_BODY_BYTES,
-  MAX_ENTRIES,
-  MAX_ROWS_PER_PROFILE,
-  RATE_LIMIT_MAX,
-} from '@/lib/members/progress'
+import { MAX_BODY_BYTES, MAX_ENTRIES, MAX_ROWS_PER_PROFILE } from '@/lib/members/progress'
+import { SHARED_LIMIT } from '@/lib/members/rate-limit'
 import {
   member,
   memberEntitlement,
@@ -509,8 +505,8 @@ describe('POST /api/progress', () => {
     await payload.db.drizzle.insert(memberRateLimit).values({
       id: randomUUID(),
       key: `progress:${id}`,
-      count: RATE_LIMIT_MAX,
-      lastRequest: NOW - 1000,
+      count: SHARED_LIMIT.max,
+      lastRequest: NOW + 59_000,
     })
 
     const blocked = await post(headers, { entries: [soul('1', 1)] })
@@ -526,7 +522,7 @@ describe('POST /api/progress', () => {
 
   it('cuenta GET y POST en la misma ventana', async () => {
     const { headers } = await newMember()
-    for (let n = 0; n < RATE_LIMIT_MAX; n += 1) expect((await get(headers)).status).toBe(200)
+    for (let n = 0; n < SHARED_LIMIT.max; n += 1) expect((await get(headers)).status).toBe(200)
     expect((await get(headers)).status).toBe(429)
   })
 })
