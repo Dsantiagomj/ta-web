@@ -13,7 +13,7 @@ export function MyTradesList({ env }: { env: TradeEnv }) {
   if (mine === 'error') return <Failed onRetry={env.changed} />
   if (mine.trades.length === 0) {
     return (
-      <div className="tb-empty">
+      <div className="empty empty--act tb-empty">
         <p>
           <b>{s.mine.none[0]}</b> {s.mine.none[1]}
         </p>

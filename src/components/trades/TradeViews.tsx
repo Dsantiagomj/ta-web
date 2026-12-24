@@ -88,7 +88,7 @@ export function TabList({
 
 /** Un enlace normal: /cuenta no lleva anuncios. */
 export const NoClass = () => (
-  <div className="tb-empty">
+  <div className="empty empty--act tb-empty">
     <p>{s.noCharacter.text}</p>
     {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
     <a className="tb-btn" data-tone="primary" href="/cuenta/personaje">

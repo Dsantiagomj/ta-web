@@ -45,11 +45,6 @@
   border-color: var(--color-accent);
 }
 
-.it-chip:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
 .it-badge {
   position: absolute;
   top: 0.6875rem;

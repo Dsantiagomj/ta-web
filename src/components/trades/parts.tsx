@@ -105,7 +105,7 @@ export const Loading = ({ children }: { children: ReactNode }) => (
 )
 
 export const Failed = ({ text = s.failed, onRetry }: { text?: string; onRetry: () => void }) => (
-  <div className="tb-empty" role="alert">
+  <div className="empty empty--act tb-empty" role="alert">
     <p>
       <b>{text}</b>
     </p>

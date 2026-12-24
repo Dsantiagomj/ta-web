@@ -49,6 +49,7 @@ const MEMBER: Stop[] = [
   [checklist, press(/grupo/i), 'grupo'],
   ['/planificador'],
   ['/tablero'],
+  ['/intercambios'],
   ['/cuenta'],
   ['/cuenta/personaje'],
   ['/cuenta/personaje', press('Editar personaje'), 'editar personaje'],

@@ -72,7 +72,7 @@ export function OfferForm({ env, onCancel }: OfferFormProps) {
   }
   if (loaded === 'gone') {
     return (
-      <div className="tb-empty">
+      <div className="empty empty--act tb-empty">
         <p>
           <b>{s.gone}</b>
         </p>
