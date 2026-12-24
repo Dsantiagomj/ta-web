@@ -3,9 +3,11 @@
 // de peticiones (429), tipo y tamaño del cuerpo (415, 413), cuerpo (400), perfil del miembro
 // (404) y, al guardar, el tope de filas del perfil (413 `profile_full`). Ninguna respuesta se guarda en una caché. Las pruebas reciben la sesión y la base.
 
-import { readTextLimited } from '@/lib/http/body'
+import { readJsonBody } from '@/lib/http/json'
+import { originIsOurs } from '@/lib/http/origin'
+import { reply } from '@/lib/http/reply'
 
-import { memberAuthOptions, runAfterResponse } from './auth'
+import { runAfterResponse } from './auth'
 import { membersEnabled } from './flags'
 import { replyToFailure } from './gone'
 import { canWriteProfile, profileOf } from './profiles'
@@ -40,29 +42,7 @@ export type ProgressDeps = {
   env?: Env
 }
 
-const NO_STORE = 'private, no-store'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-function reply(status: number, body?: unknown, extra: Record<string, string> = {}): Response {
-  const headers = { 'Cache-Control': NO_STORE, ...extra }
-  return body === undefined
-    ? new Response(null, { status, headers })
-    : Response.json(body, { status, headers })
-}
-
-/**
- * El origen del sitio: el de `BETTER_AUTH_URL` (o `NEXT_PUBLIC_SITE_URL`), el mismo que Better
- * Auth da por de confianza; sin ninguno (desarrollo, pruebas), el de la petición.
- */
-function siteOrigin(request: Request, env: Env): string {
-  return new URL(memberAuthOptions(env).baseURL ?? request.url).origin
-}
-
-/** Un POST vale solo si su Origin es el del sitio: sin Origin o con otro, no (CSRF). */
-function originIsOurs(request: Request, env: Env): boolean {
-  const origin = request.headers.get('origin')
-  return origin !== null && origin === siteOrigin(request, env)
-}
 
 /** Lo común a los dos métodos: sesión y límite. Devuelve el miembro o la respuesta que cierra. */
 async function memberOf(
@@ -129,25 +109,9 @@ export async function handleProgressPost(
     const who = await memberOf(request, { ...deps, env }, db, now)
     if (who instanceof Response) return who
 
-    if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
-      return reply(415)
-    }
-    const text = await readTextLimited(request, MAX_BODY_BYTES)
-    if (text === null) return reply(413, { error: 'too_large' })
-    let body: unknown
-    try {
-      body = JSON.parse(text)
-    } catch {
-      return reply(400, { error: 'invalid_json' })
-    }
-    if (typeof body !== 'object' || body === null || Array.isArray(body)) {
-      return reply(400, { error: 'invalid_body' })
-    }
-    const {
-      profile: requested,
-      entries: raw,
-      import: importId,
-    } = body as { profile?: unknown; entries?: unknown; import?: unknown }
+    const body = await readJsonBody(request, { maxBytes: MAX_BODY_BYTES })
+    if (body instanceof Response) return body
+    const { profile: requested, entries: raw, import: importId } = body
     if (requested !== undefined && (typeof requested !== 'string' || !UUID.test(requested))) {
       return reply(400, { error: 'invalid_profile' })
     }
@@ -234,20 +198,9 @@ export async function handleImportsPost(
     const who = await memberOf(request, { ...deps, env }, db, now)
     if (who instanceof Response) return who
 
-    const text = await readTextLimited(request, MAX_BODY_BYTES)
-    if (text === null) return reply(413, { error: 'too_large' })
-    let body: unknown = {}
-    if (text.trim() !== '') {
-      try {
-        body = JSON.parse(text)
-      } catch {
-        return reply(400, { error: 'invalid_json' })
-      }
-    }
-    if (typeof body !== 'object' || body === null || Array.isArray(body)) {
-      return reply(400, { error: 'invalid_body' })
-    }
-    const requested = (body as { profile?: unknown }).profile
+    const body = await readJsonBody(request, { maxBytes: MAX_BODY_BYTES, optional: true })
+    if (body instanceof Response) return body
+    const requested = body.profile
     if (requested !== undefined && (typeof requested !== 'string' || !UUID.test(requested))) {
       return reply(400, { error: 'invalid_profile' })
     }
