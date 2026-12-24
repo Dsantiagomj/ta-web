@@ -5,6 +5,23 @@ import type { Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  handleBoardChange,
+  handleBoardDelete,
+  handleBoardList,
+  handleBoardMessage,
+  handleBoardMine,
+  handleBoardMute,
+  handleBoardMutes,
+  handleBoardNews,
+  handleBoardPost,
+  handleBoardPublish,
+  handleBoardReport,
+  handleBoardSeen,
+  handleBoardSummary,
+  handleBoardTargets,
+  handleBoardUnmute,
+} from '@/lib/board/http'
+import {
   guidePublishedInPayload,
   handleCommentDelete,
   handleCommentPatch,
@@ -36,7 +53,13 @@ import {
   handleProgressGet,
   handleProgressPost,
 } from '@/lib/members/progress-http'
-import { member, memberEntitlement, memberRateLimit } from '@/lib/members/schema'
+import {
+  member,
+  memberCommentBlock,
+  memberEntitlement,
+  memberProfile,
+  memberRateLimit,
+} from '@/lib/members/schema'
 import { handleTeamGet } from '@/lib/members/team-http'
 import { handlePlannerGet } from '@/lib/planner/http'
 import {
@@ -45,6 +68,22 @@ import {
   handleSavedGuideSeen,
   handleSavedGuidesGet,
 } from '@/lib/saved-guides/http'
+import {
+  handleCounterOffer,
+  handleMyTrades,
+  handleOffer,
+  handleTrade,
+  handleTradeList,
+  handleTradeListChange,
+  handleTradeMessage,
+  handleTradeNews,
+  handleTradePeople,
+  handleTradePerson,
+  handleTradeReport,
+  handleTradeSeen,
+  handleTradeState,
+  handleTradeSummary,
+} from '@/lib/trades/http'
 
 import { startPayload } from './payload'
 
@@ -66,10 +105,30 @@ const ENV = {
 const NOW = 1_800_000_000_000
 const NO_STORE = 'private, no-store'
 const GUIDE = 7
+/** Una mazmorra que se puede buscar, y dos almas que se pueden cambiar. */
+const DUNGEON = '1500000000'
+const SOULS = [101, 102]
+/** El personaje de otra persona, que no ofrece nada. */
+const STRANGER = randomUUID()
 const MISSING = '00000000-0000-4000-8000-000000000000'
 
 /** Lo que puede ir mal: del entorno, de la petición o de quien la hace. */
-type Defect = 'off' | 'origin' | 'session' | 'limit' | 'free' | 'query' | 'id' | 'type' | BodyDefect
+type Defect =
+  | 'off'
+  /** Las cuentas encendidas, pero no el tablero ni los intercambios. */
+  | 'switch'
+  | 'origin'
+  | 'session'
+  | 'limit'
+  | 'free'
+  /** El panel bloqueó la cuenta. */
+  | 'blocked'
+  /** Su personaje no dice en qué servidor juega. */
+  | 'server'
+  | 'query'
+  | 'id'
+  | 'type'
+  | BodyDefect
 type BodyDefect = 'size' | 'json' | 'shape' | 'keys' | 'field'
 const BODY_DEFECTS: readonly string[] = ['size', 'json', 'shape', 'keys', 'field']
 
@@ -93,6 +152,8 @@ type Route = {
   /** El tope del cuerpo en bytes; el defecto `size` manda uno más. */
   maxBytes?: number
   query?: [good: string, bad: string]
+  /** Quien la pide tiene un personaje. */
+  character?: true
   cache?: string
 }
 
@@ -101,6 +162,10 @@ const HOUR = 60 * MINUTE
 const PROGRESS = { key: 'progress', max: 120, windowMs: MINUTE }
 const SAVED = { key: 'saved-guides', max: 60, windowMs: MINUTE }
 const EDITS = { key: 'comment-edits', max: 30, windowMs: MINUTE }
+const BOARD_EDITS = { key: 'board-edits', max: 60, windowMs: MINUTE }
+const TRADE_EDITS = { key: 'trade-edits', max: 60, windowMs: MINUTE }
+const TRADE_READS = { key: 'trade-reads', max: 240, windowMs: MINUTE }
+const TRADE_SEARCHES = { key: 'trade-searches', max: 60, windowMs: MINUTE }
 const AVATAR = { key: 'avatar', max: 10, windowMs: 10 * MINUTE }
 
 const OFF: Step = ['off', 404]
@@ -122,6 +187,20 @@ const GROUP_BODY: Step[] = [
   ['shape', 400, 'bad_request'],
   ['keys', 400, 'bad_request'],
 ]
+
+const SWITCH: Step = ['switch', 404]
+const READS: Step[] = [OFF, SWITCH, SESSION]
+const WRITES: Step[] = [OFF, SWITCH, ORIGIN_403, SESSION]
+const BLOCKED: Step = ['blocked', 403, 'blocked']
+const SERVER: Step = ['server', 409, 'server_required']
+const BAD_QUERY: Step = ['query', 400, 'bad_request']
+const NOT_FOUND: [number, string] = [404, 'not_found']
+/** El cuerpo de una escritura del tablero o de los intercambios, y después el contador. */
+const TALK_BODY: Step[] = [...STRICT_BODY, ['field', 400, 'bad_request'], LIMIT]
+const SIDES = {
+  gives: [{ monsterId: SOULS[0], quantity: 1 }],
+  gets: [{ monsterId: SOULS[1], quantity: 1 }],
+}
 
 const KB = 1024
 const route =
@@ -376,7 +455,15 @@ const ROUTES: Route[] = [
     body: { guideId: GUIDE, body: 'Hola' },
     field: { guideId: 'x' },
     maxBytes: 8 * KB,
-    steps: [OFF, ORIGIN_403, SESSION, ...STRICT_BODY, ['field', 400, 'invalid_guide'], LIMIT],
+    steps: [
+      OFF,
+      ORIGIN_403,
+      SESSION,
+      ...STRICT_BODY,
+      ['field', 400, 'invalid_guide'],
+      BLOCKED,
+      LIMIT,
+    ],
     clean: [201],
   },
   {
@@ -458,6 +545,269 @@ const ROUTES: Route[] = [
     steps: [...WRITE, ['id', 404, 'unknown_guide']],
     clean: [204],
   },
+  {
+    name: 'GET /api/tablero',
+    handler: route(handleBoardList),
+    query: ['', '?server=nada'],
+    steps: [...READS, BAD_QUERY],
+    clean: [200],
+  },
+  {
+    name: 'GET /api/tablero/destinos',
+    handler: route(handleBoardTargets),
+    query: ['?q=maz', ''],
+    steps: [...READS, BAD_QUERY],
+    clean: [200],
+  },
+  {
+    name: 'GET /api/tablero/mios',
+    handler: route(handleBoardMine),
+    steps: [...READS],
+    clean: [200],
+  },
+  {
+    name: 'GET /api/tablero/novedades',
+    handler: route(handleBoardNews),
+    steps: [...READS],
+    clean: [200],
+  },
+  {
+    name: 'GET /api/tablero/resumen',
+    handler: route(handleBoardSummary),
+    query: ['?guide=x', ''],
+    steps: [...READS, BAD_QUERY],
+    clean: NOT_FOUND,
+  },
+  {
+    name: 'GET /api/tablero/:id',
+    handler: handleBoardPost,
+    query: ['', '?before=x'],
+    steps: [...READS, BAD_QUERY],
+    clean: NOT_FOUND,
+  },
+  {
+    name: 'POST /api/tablero',
+    handler: route(handleBoardPublish),
+    method: 'POST',
+    limit: BOARD_EDITS,
+    body: { kind: 'dungeon', ref: DUNGEON, needed: 1, body: 'Hola' },
+    field: { needed: 0 },
+    maxBytes: 8 * KB,
+    character: true,
+    steps: [...WRITES, ...TALK_BODY, BLOCKED, ['free', 403, 'premium_required'], SERVER],
+    clean: [409, 'level_required'],
+  },
+  {
+    name: 'PATCH /api/tablero/:id',
+    handler: handleBoardChange,
+    method: 'PATCH',
+    limit: BOARD_EDITS,
+    body: { action: 'full' },
+    field: { action: 'nada' },
+    maxBytes: 8 * KB,
+    steps: [...WRITES, ...TALK_BODY, ['id', 404, 'not_found'], BLOCKED],
+    clean: NOT_FOUND,
+  },
+  {
+    name: 'DELETE /api/tablero/:id',
+    handler: handleBoardDelete,
+    method: 'DELETE',
+    limit: BOARD_EDITS,
+    steps: [...WRITES, LIMIT],
+    clean: NOT_FOUND,
+  },
+  {
+    name: 'POST /api/tablero/:id/mensajes',
+    handler: handleBoardMessage,
+    method: 'POST',
+    limit: BOARD_EDITS,
+    body: { body: 'Hola' },
+    field: { level: 0 },
+    maxBytes: 8 * KB,
+    steps: [...WRITES, ...TALK_BODY, ['id', 404, 'not_found'], BLOCKED],
+    clean: NOT_FOUND,
+  },
+  {
+    name: 'POST /api/tablero/:id/visto',
+    handler: handleBoardSeen,
+    method: 'POST',
+    limit: BOARD_EDITS,
+    body: { until: '2026-12-24T00:00:00.000Z' },
+    field: { until: 'ayer' },
+    maxBytes: 8 * KB,
+    steps: [...WRITES, ...TALK_BODY],
+    clean: NOT_FOUND,
+  },
+  {
+    name: 'POST /api/tablero/:id/reporte',
+    handler: handleBoardReport,
+    method: 'POST',
+    limit: { key: 'board-reports', max: 20, windowMs: HOUR },
+    body: { reason: 'spam' },
+    field: { reason: 'nada' },
+    maxBytes: 8 * KB,
+    steps: [...WRITES, ...TALK_BODY],
+    clean: NOT_FOUND,
+  },
+  {
+    name: 'GET /api/tablero/bloqueos',
+    handler: route(handleBoardMutes),
+    steps: [...READS],
+    clean: [200],
+  },
+  {
+    name: 'PUT /api/tablero/bloqueos/:personId',
+    handler: handleBoardMute,
+    method: 'PUT',
+    limit: BOARD_EDITS,
+    steps: [...WRITES, LIMIT],
+    clean: NOT_FOUND,
+  },
+  {
+    name: 'DELETE /api/tablero/bloqueos/:personId',
+    handler: handleBoardUnmute,
+    method: 'DELETE',
+    limit: BOARD_EDITS,
+    steps: [...WRITES, LIMIT],
+    clean: [204],
+  },
+  {
+    name: 'GET /api/intercambios/resumen',
+    handler: route(handleTradeSummary),
+    limit: TRADE_SEARCHES,
+    query: ['', '?profile=nada'],
+    character: true,
+    steps: [...READS, BAD_QUERY, LIMIT],
+    clean: [200],
+  },
+  {
+    name: 'GET /api/intercambios/gente',
+    handler: route(handleTradePeople),
+    limit: TRADE_SEARCHES,
+    query: ['', '?alma=nada'],
+    character: true,
+    steps: [...READS, BAD_QUERY, SERVER, LIMIT],
+    clean: [200],
+  },
+  {
+    name: 'GET /api/intercambios/gente/:profileId',
+    handler: handleTradePerson,
+    limit: TRADE_READS,
+    query: ['', '?profile=nada'],
+    character: true,
+    steps: [...READS, LIMIT, BAD_QUERY, SERVER],
+    clean: NOT_FOUND,
+  },
+  {
+    name: 'GET /api/intercambios/lista',
+    handler: route(handleTradeList),
+    limit: TRADE_READS,
+    query: ['', '?profile=nada'],
+    character: true,
+    steps: [...READS, LIMIT, BAD_QUERY],
+    clean: [200],
+  },
+  {
+    name: 'PUT /api/intercambios/lista',
+    handler: route(handleTradeListChange),
+    method: 'PUT',
+    limit: TRADE_EDITS,
+    body: { listed: true },
+    field: { listed: 'si' },
+    maxBytes: 8 * KB,
+    character: true,
+    steps: [...WRITES, ...TALK_BODY, BLOCKED, ['free', 403, 'premium_required'], SERVER],
+    clean: [200],
+  },
+  {
+    name: 'GET /api/intercambios/novedades',
+    handler: route(handleTradeNews),
+    limit: TRADE_READS,
+    steps: [...READS, LIMIT],
+    clean: [200],
+  },
+  {
+    name: 'GET /api/intercambios',
+    handler: route(handleMyTrades),
+    limit: TRADE_READS,
+    steps: [...READS, LIMIT],
+    clean: [200],
+  },
+  {
+    name: 'GET /api/intercambios/:id',
+    handler: handleTrade,
+    limit: TRADE_READS,
+    query: ['', '?before=x'],
+    steps: [...READS, BAD_QUERY, LIMIT],
+    clean: NOT_FOUND,
+  },
+  {
+    name: 'POST /api/intercambios',
+    handler: route(handleOffer),
+    method: 'POST',
+    limit: TRADE_EDITS,
+    body: { to: STRANGER, ...SIDES },
+    field: { gives: [] },
+    maxBytes: 8 * KB,
+    character: true,
+    steps: [...WRITES, ...TALK_BODY, BLOCKED, SERVER],
+    clean: NOT_FOUND,
+  },
+  {
+    name: 'POST /api/intercambios/:id/oferta',
+    handler: handleCounterOffer,
+    method: 'POST',
+    limit: TRADE_EDITS,
+    body: { round: 1, ...SIDES },
+    field: { round: 0 },
+    maxBytes: 8 * KB,
+    steps: [...WRITES, ...TALK_BODY, ['id', 404, 'not_found'], BLOCKED],
+    clean: NOT_FOUND,
+  },
+  {
+    name: 'POST /api/intercambios/:id/estado',
+    handler: handleTradeState,
+    method: 'POST',
+    limit: TRADE_EDITS,
+    body: { round: 1, action: 'accept' },
+    field: { action: 'nada' },
+    maxBytes: 8 * KB,
+    steps: [...WRITES, ...TALK_BODY, ['id', 404, 'not_found'], BLOCKED],
+    clean: NOT_FOUND,
+  },
+  {
+    name: 'POST /api/intercambios/:id/mensajes',
+    handler: handleTradeMessage,
+    method: 'POST',
+    limit: TRADE_EDITS,
+    body: { body: 'Hola' },
+    field: { body: ' ' },
+    maxBytes: 8 * KB,
+    steps: [...WRITES, ...TALK_BODY, ['id', 404, 'not_found'], BLOCKED],
+    clean: NOT_FOUND,
+  },
+  {
+    name: 'POST /api/intercambios/:id/visto',
+    handler: handleTradeSeen,
+    method: 'POST',
+    limit: TRADE_EDITS,
+    body: { until: '2026-12-24T00:00:00.000Z' },
+    field: { until: 'ayer' },
+    maxBytes: 8 * KB,
+    steps: [...WRITES, ...TALK_BODY],
+    clean: NOT_FOUND,
+  },
+  {
+    name: 'POST /api/intercambios/:id/reporte',
+    handler: handleTradeReport,
+    method: 'POST',
+    limit: { key: 'trade-reports', max: 20, windowMs: HOUR },
+    body: { reason: 'cheat' },
+    field: { reason: 'nada' },
+    maxBytes: 8 * KB,
+    steps: [...WRITES, ...TALK_BODY],
+    clean: NOT_FOUND,
+  },
 ]
 
 const named = (name: string) => ROUTES.find((target) => target.name === name)!
@@ -489,7 +839,7 @@ const LIMITED: Limited[] = [
 
 let payload: Payload
 const created: string[] = []
-const members = {} as Record<'free' | 'premium', string>
+const members = {} as Record<'free' | 'premium' | 'blocked' | 'blockedFree', string>
 
 type SessionAsk = { headers: Headers; query?: { disableCookieCache?: boolean } }
 
@@ -512,6 +862,13 @@ const deps = (extra: Record<string, unknown> = {}) =>
     env: ENV,
     guidePublished: async () => true,
     guides: async () => [],
+    places: async () => ({
+      targets: { [`dungeon:${DUNGEON}`]: { name: 'Mazmorra', level: 200 } },
+      checklists: {},
+      steps: {},
+      guides: {},
+    }),
+    souls: async () => SOULS,
     checklistOf: async () => null,
     read: async () => ({ dofus: [], quests: {}, dungeons: {}, items: {} }),
     ...extra,
@@ -544,8 +901,19 @@ function bodyWith(target: Route, defects: ReadonlySet<Defect>): string | undefin
   return JSON.stringify(first === 'field' ? { ...target.body, ...target.field } : target.body)
 }
 
-const memberWith = (defects: ReadonlySet<Defect>) =>
-  members[defects.has('free') ? 'free' : 'premium']
+const memberWith = (defects: ReadonlySet<Defect>) => {
+  if (defects.has('blocked')) return members[defects.has('free') ? 'blockedFree' : 'blocked']
+  return members[defects.has('free') ? 'free' : 'premium']
+}
+
+/** El personaje de esa cuenta, uno solo. */
+async function giveCharacter(memberId: string, server: string | null, id?: string) {
+  const { drizzle } = payload.db
+  await drizzle.delete(memberProfile).where(eq(memberProfile.memberId, memberId))
+  await drizzle
+    .insert(memberProfile)
+    .values({ id, memberId, name: 'Ana', isDefault: true, breedId: 4, server })
+}
 
 const clearCounters = (memberId: string, keys: string[]) =>
   payload.db.drizzle.delete(memberRateLimit).where(
@@ -589,8 +957,14 @@ async function request(
     const good = target.name.includes('avatar') ? 'image/png' : 'application/json; charset=utf-8'
     headers.set('content-type', defects.has('type') ? 'text/plain' : good)
   }
-  vi.stubEnv('MEMBERS_ENABLED', defects.has('off') ? '' : '1')
-  const env = { ...ENV, MEMBERS_ENABLED: defects.has('off') ? '' : '1' }
+  if (target.character) await giveCharacter(memberId, defects.has('server') ? null : 'Tal Kasha')
+  const flags = {
+    MEMBERS_ENABLED: defects.has('off') ? '' : '1',
+    BOARD_ENABLED: defects.has('switch') ? '' : '1',
+    TRADES_ENABLED: defects.has('switch') ? '' : '1',
+  }
+  for (const [name, value] of Object.entries(flags)) vi.stubEnv(name, value)
+  const env = { ...ENV, ...flags }
   const [good = '', bad = ''] = target.query ?? []
   return target.handler(
     new Request(`${ORIGIN}/api/x${defects.has('query') ? bad : good}`, {
@@ -624,6 +998,7 @@ function refusal(target: Route, status: number, error?: string) {
 
 beforeAll(async () => {
   payload = await startPayload()
+  await giveCharacter(await newMember(false), 'Tal Kasha', STRANGER)
 })
 
 beforeEach(async () => {
@@ -632,6 +1007,11 @@ beforeEach(async () => {
   captureException.mockClear()
   members.free = await newMember(false)
   members.premium = await newMember(true)
+  members.blocked = await newMember(true)
+  members.blockedFree = await newMember(false)
+  await payload.db.drizzle
+    .insert(memberCommentBlock)
+    .values([{ memberId: members.blocked }, { memberId: members.blockedFree }])
 })
 
 afterEach(() => {
