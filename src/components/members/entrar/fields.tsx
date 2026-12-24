@@ -119,9 +119,16 @@ export function FormAlert({ message }: { message: string }) {
 }
 
 /** Un aviso sin título: «Tu correo está verificado. Ya puedes entrar.» */
-export function StatusNote({ children }: { children: React.ReactNode }) {
+export function StatusNote({
+  children,
+  ref,
+}: {
+  children: React.ReactNode
+  /** Para llevar el foco al aviso cuando sustituye a lo que lo tenía. */
+  ref?: React.Ref<HTMLParagraphElement>
+}) {
   return (
-    <p className="mb-note" role="status">
+    <p ref={ref} className="mb-note" role="status" tabIndex={ref ? -1 : undefined}>
       {children}
     </p>
   )

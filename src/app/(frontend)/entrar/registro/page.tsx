@@ -13,6 +13,7 @@ import {
 } from '@/components/members/entrar/entrar-server'
 import { entrarStrings as s } from '@/components/members/entrar/entrar-strings'
 import { signUpLegalLinks } from '@/components/site/nav'
+import { giftOpen } from '@/lib/members/gift'
 import { redirectIfSignedIn } from '@/lib/members/require-member'
 
 export const dynamic = 'force-dynamic'
@@ -41,6 +42,7 @@ export default async function RegistroPage({
         privacyHref={privacyHref}
         termsHref={termsHref}
         emailClosed={!open}
+        gift={giftOpen(process.env, new Date())}
       />
     </AuthFrame>
   )

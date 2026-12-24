@@ -2,8 +2,9 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type Ref } from 'react'
 
+import { GiftLine } from '@/components/members/premium/GiftLine'
 import { SignUpConsent } from '@/components/site/SignUpConsent'
 import { track } from '@/lib/analytics/track'
 import { authStrings } from '@/lib/members/client/auth-strings'
@@ -27,6 +28,8 @@ interface SignUpFormProps {
   termsHref: string | null
   /** El tope diario de registros con correo ya se alcanzó (sign-up-cap.ts): sin formulario. */
   emailClosed?: boolean
+  /** El regalo de Navidad sigue abierto (src/lib/members/gift.ts). */
+  gift?: boolean
 }
 
 type Errors = { email?: string; password?: string; terms?: string }
@@ -40,6 +43,7 @@ export function SignUpForm({
   privacyHref,
   termsHref,
   emailClosed = false,
+  gift = false,
 }: SignUpFormProps) {
   const router = useRouter()
   const form = useRef<HTMLFormElement>(null)
@@ -52,6 +56,14 @@ export function SignUpForm({
   const [pending, setPending] = useState(false)
   const [checking, setChecking] = useState(false)
   const carried = hasNext ? next : undefined
+  // El tope también se puede llenar con la pantalla abierta: lo dice el servidor al enviar.
+  const [closedNow, setClosedNow] = useState(false)
+  const closed = emailClosed || closedNow
+  const note = useRef<HTMLParagraphElement>(null)
+  // Sincroniza con el foco del navegador: el formulario enviado desaparece y el aviso lo sustituye.
+  useEffect(() => {
+    if (closedNow) note.current?.focus()
+  }, [closedNow])
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -95,7 +107,12 @@ export function SignUpForm({
       router.push(withNext(ENTRAR.checkEmail, carried))
       return
     }
-    setFailure(result.message)
+    if (result.code === 'SIGN_UP_CLOSED') {
+      setClosedNow(true)
+      return
+    }
+    const names = providerNames(providers)
+    setFailure(result.status === 429 && names ? s.signUp.busy(names) : result.message)
     setPending(false)
   }
 
@@ -107,18 +124,19 @@ export function SignUpForm({
           {s.signUp.title}
         </h1>
         <p className="mb-lead">{s.signUp.lead}</p>
+        {gift ? <GiftLine where="signUp" /> : null}
       </header>
       {beta ? <StatusNote>{s.betaNotice}</StatusNote> : null}
-      {emailClosed ? <ClosedNote providers={providers} /> : null}
+      {closed ? <ClosedNote ref={note} providers={providers} /> : null}
       <Providers
         providers={providers}
         next={next}
         privacyHref={privacyHref}
         termsHref={termsHref}
         onStart={(provider) => track('signup_start', { method: provider })}
-        divider={!emailClosed}
+        divider={!closed}
       />
-      {emailClosed ? null : (
+      {closed ? null : (
         <form ref={form} className="mb-form" noValidate onSubmit={(event) => void submit(event)}>
           {failure ? <FormAlert message={failure} /> : null}
           <Field
@@ -180,13 +198,23 @@ export function SignUpForm({
 
 const PROVIDER_NAMES: Record<Provider, string> = { google: 'Google', discord: 'Discord' }
 
-/** El aviso del registro cerrado por hoy: recomienda los proveedores que hay, o volver mañana. */
-function ClosedNote({ providers }: { providers: readonly Provider[] }) {
+const providerNames = (providers: readonly Provider[]) =>
+  providers.map((provider) => PROVIDER_NAMES[provider]).join(' o ')
+
+/** El aviso del registro cerrado por hoy: manda a los proveedores que hay, o a volver mañana. */
+function ClosedNote({
+  providers,
+  ref,
+}: {
+  providers: readonly Provider[]
+  ref: Ref<HTMLParagraphElement>
+}) {
   const c = s.signUp.closed
-  const names = providers.map((provider) => PROVIDER_NAMES[provider]).join(' o ')
+  const names = providerNames(providers)
   return (
-    <StatusNote>
-      <strong>{c.lead}</strong> {names ? c.recommend(names) : c.tomorrow}
+    <StatusNote ref={ref}>
+      <strong>{names ? c.useProviders(names) : c.lead}</strong>{' '}
+      {names ? c.emailTomorrow : c.tomorrow}
     </StatusNote>
   )
 }
