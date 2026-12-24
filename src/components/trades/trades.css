@@ -1,0 +1,628 @@
+/* Los intercambios de almas en el panel y en su página (DESIGN.md, Soul trades). El panel, la lista de
+   filas, la conversación y los botones son los del tablero (board.css); aquí, las almas. */
+
+/* ---------- el alma ---------- */
+
+.it-art {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-accent) 12%, transparent),
+    transparent
+  );
+}
+
+.it-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.it-art--xs {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.it-thumb {
+  position: relative;
+}
+
+.it-thumb i {
+  position: absolute;
+  right: -0.125rem;
+  bottom: -0.125rem;
+  min-width: 1.125rem;
+  padding: 0.125rem 0.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: 700 var(--text-xs) / 1 var(--font-ui);
+  text-align: center;
+  box-shadow: 0 0 0 1px var(--color-line);
+}
+
+.it-th {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+/* En el móvil más estrecho caben las mismas en una línea. */
+@media (max-width: 22rem) {
+  .it-th .it-art--xs {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+
+.it-th b {
+  margin-left: 0.25rem;
+  color: var(--color-ink-2);
+  font: 700 var(--text-xs) / 1 var(--font-ui);
+}
+
+.it-sides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0.5rem 0 0;
+}
+
+.it-side {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.it-side__l {
+  color: var(--color-ink-2);
+  font: 600 var(--text-xs) / 1.4 var(--font-ui);
+}
+
+/* ---------- la gente y mis cambios ---------- */
+
+.it-top {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.it-gh {
+  margin: 0;
+  padding: 1rem 1rem 0.25rem;
+  color: var(--color-ink);
+  font: 700 1rem / 1.3 var(--font-ui);
+}
+
+.it-group + .it-group {
+  margin-top: 0.5rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.it-find {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.it-tip {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  margin: 1rem;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  animation: tb-rise var(--duration-enter) var(--ease-out);
+}
+
+.it-tip p {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.it-tip b {
+  color: var(--color-ink);
+}
+
+.it-pad {
+  padding: 1rem;
+}
+
+.it-res + .it-res {
+  border-top: 1px solid var(--color-line);
+}
+
+.it-res > :last-child {
+  padding-bottom: 1rem;
+}
+
+.it-soulh {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem 0.25rem;
+}
+
+.it-soulh p {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+}
+
+.it-soulh b {
+  color: var(--color-ink);
+  font: 700 1rem / 1.3 var(--font-ui);
+}
+
+.it-soulh p span {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+/* ---------- filas de almas ---------- */
+
+.it-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.it-row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3.75rem;
+  padding: 0.375rem 0;
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.it-row + .it-row {
+  border-top: 1px solid var(--color-line);
+}
+
+.it-row > p {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.it-row p b {
+  color: var(--color-ink);
+  font: 600 var(--text-base) / 1.3 var(--font-ui);
+  overflow-wrap: break-word;
+}
+
+.it-row p span {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.it-row em {
+  color: var(--color-accent-2);
+  font-style: normal;
+  font-weight: 600;
+}
+
+.it-row .tb-step {
+  flex: none;
+}
+
+.it-rows[data-off] .it-row {
+  opacity: 0.6;
+}
+
+.it-plus {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  background: var(--color-well);
+  color: var(--color-accent);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-press) var(--ease-out);
+}
+
+.it-plus:hover {
+  background: var(--color-raised);
+}
+
+.it-plus:active {
+  transform: scale(0.94);
+}
+
+.it-plus svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.it-plus[data-on] {
+  border-color: transparent;
+  background: var(--color-btn);
+  color: var(--color-btn-ink);
+}
+
+.it-plus[data-on]:hover {
+  background: var(--color-btn-hi);
+}
+
+.it-x {
+  flex: none;
+  min-width: 2rem;
+  color: var(--color-ink);
+  font: 700 1rem / 1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.it-row[data-new] p span {
+  color: var(--color-accent-2);
+  font-weight: 600;
+}
+
+.it-row[data-bad] p span {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.it-row[data-gone] .it-art {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.it-row[data-gone] p b {
+  color: var(--color-ink-2);
+  font-weight: 500;
+}
+
+/* ---------- armar y ver un cambio ---------- */
+
+.it-form {
+  display: grid;
+  align-content: start;
+  gap: 1.125rem;
+}
+
+.tb-panel__b > .it-form {
+  padding: 1.125rem 1rem 0;
+}
+
+.it-who {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.it-who > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.it-who h3 {
+  margin: 0;
+  color: var(--color-ink);
+  font: 700 1.25rem / 1.2 var(--font-ui);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.it-who h3:focus {
+  outline: none;
+}
+
+.it-who p {
+  margin: 0.125rem 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+/* Los dos lados, uno junto a otro donde caben: depende del panel, no de la pantalla. */
+.tb-panel__b:has(.it-two),
+.tb-swap:has(.it-two) {
+  container: it-detail / inline-size;
+}
+
+.it-two {
+  display: grid;
+  gap: 1.25rem 2rem;
+}
+
+@container it-detail (min-width: 36rem) {
+  .it-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.it-pick {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.it-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  margin: 0;
+  color: var(--color-ink);
+  font: 700 1.125rem / 1.3 var(--font-ui);
+}
+
+.it-h small {
+  color: var(--color-ink-2);
+  font: 500 var(--text-sm) / 1.4 var(--font-body);
+}
+
+.it-h--talk {
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.it-sub {
+  margin: 0.25rem 0 -0.25rem;
+  color: var(--color-ink-2);
+  font: 600 var(--text-sm) / 1.4 var(--font-ui);
+}
+
+.it-more summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--color-ink-2);
+  font: 600 var(--text-sm) / 1.3 var(--font-ui);
+  list-style: none;
+  cursor: pointer;
+}
+
+.it-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.it-more summary svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.it-more[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.it-opt {
+  color: var(--color-ink-2);
+  font-weight: 400;
+}
+
+/* Siempre a mano: cuánto se recibe, cuánto se da y el botón de enviar. */
+.it-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem 1rem;
+  padding: 0.75rem 0 max(1rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.it-foot > p {
+  display: grid;
+  flex: 1 1 12rem;
+  margin: 0;
+}
+
+.it-foot b {
+  color: var(--color-ink);
+  font: 700 var(--text-base) / 1.35 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.it-foot p span {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+/* Lo que se enfoca con el teclado no queda debajo de la barra de enviar ni de donde se escribe. */
+.it-form :is(button, input, textarea, summary) {
+  scroll-margin-block: 1rem 8rem;
+}
+
+.it-state {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-raised) 55%, transparent);
+  animation: tb-rise var(--duration-enter) var(--ease-out);
+}
+
+.it-state p {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+}
+
+.it-state b {
+  color: var(--color-ink);
+  font: 700 1.0625rem / 1.35 var(--font-ui);
+}
+
+.it-state span {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.it-state[data-tone='me'] {
+  border-color: color-mix(in srgb, var(--color-accent-2) 65%, transparent);
+}
+
+.it-state[data-tone='done'] {
+  border-color: color-mix(in srgb, var(--color-success) 55%, transparent);
+  background: color-mix(in srgb, var(--color-success) 10%, transparent);
+}
+
+.it-eff {
+  display: grid;
+  flex: 1 1 100%;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.it-eff li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.it-eff b {
+  color: var(--color-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.it-srv {
+  max-width: 28rem;
+  padding: 1.25rem 1rem 1.5rem;
+}
+
+/* ---------- escribir ---------- */
+
+/* Vacía ocupa una línea y nada más: lo que se cambia es lo que hay que leer. Crece al escribir. */
+.it-say .tb-input:not(.tb-input--n) {
+  min-height: 2.75rem;
+  padding-block: 0.5625rem;
+}
+
+.it-say .tb-say__r {
+  max-height: 4rem;
+  transition:
+    max-height var(--duration-base) var(--ease-standard),
+    margin var(--duration-base) var(--ease-standard),
+    opacity var(--duration-base) var(--ease-standard),
+    visibility var(--duration-base);
+}
+
+.it-say:not(:focus-within):has(.tb-input:placeholder-shown) .tb-say__r {
+  visibility: hidden;
+  max-height: 0;
+  margin-top: -0.625rem;
+  overflow: hidden;
+  opacity: 0;
+}
+
+/* ---------- mis almas ---------- */
+
+.it-mine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+  padding: 1.125rem 1rem 1.5rem;
+}
+
+.it-sec {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.it-add {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.it-switch {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.it-switch:has(input:checked) {
+  border-color: var(--color-accent);
+}
+
+.it-switch input {
+  flex: none;
+  margin-top: 0.125rem;
+}
+
+.it-switch > span {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.it-switch b {
+  color: var(--color-ink);
+  font: 700 var(--text-base) / 1.35 var(--font-ui);
+}
+
+.it-switch small {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+:is(.it-plus, .it-more summary, .it-switch input):focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+@media (max-width: 47.99rem) {
+  .it-state .tb-btn {
+    padding-inline: 0.8125rem;
+  }
+
+  .it-state .tb-acts {
+    gap: 0.375rem;
+  }
+}
