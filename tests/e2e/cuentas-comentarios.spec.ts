@@ -322,6 +322,12 @@ test.describe('comentarios en la guía', () => {
     await section(page).getByRole('button', { name: 'Publicar' }).click()
     const mine = entryOf(page, text)
     await expect(mine).toBeVisible()
+    // Con movimiento reducido, el menú también recibe el foco.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await menuOf(mine).click()
+    await expect(page.getByRole('menuitem', { name: 'Editar' })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
     // El flotante se desvanece cuando el pie llega a la pantalla (site.css, scroll-state). Bajo
     // los comentarios queda más o menos página según cuántos haya en la base, así que un hueco
     // antes del flotante lo mantiene pegado abajo mientras se mide.

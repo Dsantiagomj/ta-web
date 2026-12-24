@@ -400,11 +400,16 @@
   visibility: visible;
   opacity: 1;
   transform: none;
-  /* visibility no se anima al abrir, tampoco con movimiento reducido (globals.css le daría su
-     duración): si no, focus() llega cuando aún está oculto. */
+  /* visibility cambia al instante al abrir: si no, focus() llega cuando aún está oculto. */
   transition-property: opacity, transform;
   transition-duration: var(--duration-base);
   transition-timing-function: var(--ease-out);
+}
+
+/* Con movimiento reducido, globals.css da a todo una transición de un instante: las opciones, que
+   heredan visibility, seguirían ocultas cuando llega focus(). */
+.cmt-menu__list :is(li, button) {
+  transition-property: none;
 }
 
 .cmt-menu__list button {

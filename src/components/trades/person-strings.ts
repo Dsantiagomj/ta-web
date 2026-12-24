@@ -27,5 +27,6 @@ export const personStrings = {
     cheat: 'Engaña en los cambios',
     thanks: 'Gracias. Torre lo verá en el panel.',
     unopened: 'No se pudo abrir. Prueba otra vez.',
+    limit: 'Has reportado mucho en la última hora. Prueba más tarde.',
   },
 } as const
