@@ -4,6 +4,8 @@
 import type { SoulsIslandData } from '../souls'
 import { forget, putEntry, SOUL_COUNT_MAX, type Progress } from './store'
 
+export { soulCount } from './soul-count'
+
 /** La clave antigua del Ocre en silvestre-checklist: la lista de almas marcadas. */
 const COSECHA_DONE = 'cosecha:done'
 const COSECHA = 'cosecha'
@@ -27,12 +29,6 @@ function withoutCounts(p: Progress, ids: string[]): void {
   const rest = Object.fromEntries(Object.entries(p.soulCounts).filter(([id]) => !ids.includes(id)))
   if (Object.keys(rest).length > 0) p.soulCounts = rest
   else delete p.soulCounts
-}
-
-/** Cuántas se tienen de esta alma: 0 sin marcar, 1 marcada sin contador, o su contador. */
-export function soulCount(p: Progress, id: number): number {
-  if (!Object.hasOwn(p.souls, id)) return 0
-  return (p.soulCounts && Object.hasOwn(p.soulCounts, id) ? p.soulCounts[id] : undefined) ?? 1
 }
 
 /**

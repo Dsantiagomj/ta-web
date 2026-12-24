@@ -41,6 +41,13 @@ vi.mock('@/components/board/live', async (original) => ({
   ...(await original<typeof import('@/components/board/live')>()),
   startBoardLive,
 }))
+// Los intercambios de almas (C2): «Cambiar almas» en la lista del Ocre.
+const TradeSlot = vi.hoisted(() =>
+  vi.fn(({ premium }: { slot: HTMLElement; premium: boolean }) => (
+    <i data-trade-slot={String(premium)} />
+  )),
+)
+vi.mock('@/components/trades/TradeSlot', () => ({ TradeSlot }))
 // PREM-8: la isla que apunta lo último que tocó el personaje solo baja con Premium.
 const startResume = vi.hoisted(() => vi.fn())
 vi.mock('@/components/game/resume-island', () => ({ startResume }))
@@ -478,6 +485,28 @@ describe('AccountButton', () => {
     const added = { id: 'a1:1', post: 'a1', target: 'Kralamar', name: 'Kiwi', head: null }
     await mount(member({ board: { unread: 0, added, levels: {} } }))
     await vi.waitFor(() => expect(host.querySelector('[data-reply="a1:1"]')).not.toBeNull())
+  })
+
+  describe('los intercambios de almas (C2)', () => {
+    const trades = { unread: 0, turns: 0 }
+    it('el botón de la lista del Ocre baja solo con su hueco y con los intercambios encendidos', async () => {
+      document.body.innerHTML = '<div data-trades></div>'
+      await mount(member({ plan: 'premium' }))
+      await act(async () => {})
+      expect(TradeSlot).not.toHaveBeenCalled()
+      await act(async () => root.unmount())
+
+      document.body.innerHTML = ''
+      await mount(member({ plan: 'premium', trades }))
+      await act(async () => {})
+      expect(TradeSlot).not.toHaveBeenCalled()
+      await act(async () => root.unmount())
+
+      document.body.innerHTML = '<div data-trades></div>'
+      await mount(member({ plan: 'premium', trades }))
+      await vi.waitFor(() => expect(host.querySelector('[data-trade-slot="true"]')).not.toBeNull())
+      document.body.innerHTML = ''
+    })
   })
 
   it('un punto en el avatar y en «Guías guardadas» cuando Torre actualizó una guardada (PREM-13)', async () => {

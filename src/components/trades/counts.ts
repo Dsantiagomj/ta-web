@@ -1,5 +1,5 @@
 // Cuántas almas se tienen, según el progreso de este navegador (src/lib/checklists/progress/follow.ts).
-// Lo siguen a la vez el botón, las tarjetas y el panel: una sola vista para todos.
+// Lo siguen el panel y la página; el botón y las tarjetas leen lo que ya pintó la lista (souls-shown.ts).
 import { useSyncExternalStore } from 'react'
 
 import { pageStorage } from '@/lib/browser-storage/storage'

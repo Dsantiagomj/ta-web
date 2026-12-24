@@ -26,6 +26,7 @@ import {
   soulsDone,
   soulsPct,
 } from '@/lib/checklists/progress/souls'
+import { showSouls } from '@/lib/checklists/progress/souls-shown'
 import { updateProgress, type Progress } from '@/lib/checklists/progress/store'
 import type { SoulsIslandData } from '@/lib/checklists/souls'
 import {
@@ -226,6 +227,7 @@ export function startSouls(data: SoulsIslandData): () => void {
   function render(enter?: 'prev' | 'next' | 'fade') {
     const { progress } = live
     painted = progress
+    showSouls(progress)
     for (const row of rows) {
       const owned = own(row.dataset.soul ?? '')
       const box = row.querySelector<HTMLInputElement>('[data-sl-own]')
@@ -734,6 +736,7 @@ export function startSouls(data: SoulsIslandData): () => void {
 
   return () => {
     live.stop()
+    showSouls(null)
     hush()
     premiumWatch.disconnect()
     who.destroy()

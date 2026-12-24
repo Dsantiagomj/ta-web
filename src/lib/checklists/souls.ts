@@ -59,6 +59,9 @@ export interface SoulView {
   search: string
 }
 
+/** Dónde se lucha, para decirlo junto a su nombre. */
+export const soulPlace = ({ dungeon, zone }: Pick<SoulView, 'dungeon' | 'zone'>) => dungeon ?? zone
+
 export interface SoulGroup {
   key: string
   label: string

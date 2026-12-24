@@ -3,7 +3,7 @@ import { Checkbox } from '@/components/ui/Checkbox'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Picture } from '@/components/ui/Picture'
 import { ProgressTrack } from '@/components/ui/ProgressBar'
-import type { SoulGroup, SoulsView, SoulView } from '@/lib/checklists/souls'
+import { soulPlace, type SoulGroup, type SoulsView, type SoulView } from '@/lib/checklists/souls'
 import { soulsStrings as o } from '@/lib/checklists/strings'
 import { dots } from '@/lib/text/dots'
 
@@ -50,6 +50,8 @@ export function SoulsStrip({ view }: { view: SoulsView }) {
           <b data-sl-done>0</b>/{view.counts.total} {o.unit}
         </span>
       </div>
+      {/* «Cambiar almas» (C2; DESIGN.md, Soul trades): vacío para todos; lo llena el botón de la cuenta. */}
+      <div className="it-mount" data-trades="" />
     </div>
   )
 }
@@ -127,8 +129,6 @@ export function SoulsTools({ view }: { view: SoulsView }) {
 }
 
 /** Dónde se lucha el alma: su mazmorra o, si no es de mazmorra, su subzona. */
-const whereOf = (soul: SoulView) => soul.dungeon ?? soul.zone
-
 type By = 'stage' | 'region'
 
 const COPY_ICON = (
@@ -186,7 +186,7 @@ function Soul({ soul, by }: { soul: SoulView; by: By }) {
   // «sl-own-»: el título de un panel es «sl-<vista>-<clave>», y la clave de una etapa es su
   // número, que puede ser el ID de un monstruo.
   const id = `sl-own-${by}-${soul.id}`
-  const meta = dots([whereOf(soul), soul.level != null && o.level(soul.level)])
+  const meta = dots([soulPlace(soul), soul.level != null && o.level(soul.level)])
   return (
     <li
       className="sl-soul"
