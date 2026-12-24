@@ -22,6 +22,13 @@ test('cambiar el nombre se guarda y sigue ahí tras recargar', async ({ playwrig
   await page.goto('/cuenta')
   const name = page.getByLabel('Nombre visible')
   await expect(name).toHaveValue('Aventurera de pruebas')
+  // El aviso que aún no dice nada no deja un hueco bajo el botón: solo el relleno (1,5rem).
+  const below = await page.getByRole('button', { name: 'Guardar' }).evaluate((button) => {
+    const card = button.closest('section')!.getBoundingClientRect()
+    const root = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    return (card.bottom - button.getBoundingClientRect().bottom) / root
+  })
+  expect(below).toBeLessThan(1.7)
 
   await name.fill('Mariana la Sram')
   await page.getByRole('button', { name: 'Guardar' }).click()
