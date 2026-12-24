@@ -5,9 +5,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
 import { gameImage } from '../../src/lib/games/images'
-import { FREE_GAMES, ROUNDS } from '../../src/lib/games/rules'
-import { signedInBrowser } from './fixtures/cuentas-personaje'
-import { grantPremium } from './fixtures/cuentas-premium'
+import { ROUNDS } from '../../src/lib/games/rules'
 import { scriptKb } from './fixtures/peso'
 
 // Los juegos (/juegos; DESIGN.md, Games), contra el servidor de cuentas: es el que tiene la clave
@@ -59,7 +57,6 @@ test('sin cuenta: el reto del mapa, con la marca puesta con el ratón y con el t
   await withImages(page)
   await page.goto('/juegos')
   const card = page.getByRole('region', { name: 'Adivina el mapa' })
-  await expect(card).toContainText(`Te quedan ${FREE_GAMES} de ${FREE_GAMES} partidas libres hoy.`)
   await card.getByRole('link', { name: 'Jugar el reto de hoy' }).click()
 
   const world = page.getByRole('application', { name: /^Mapamundi/ })
@@ -92,18 +89,15 @@ test('sin cuenta: el reto del mapa, con la marca puesta con el ratón y con el t
   await expect(page.getByRole('heading', { level: 1, name: /^Reto del \d+ de / })).toBeVisible()
   await expect(page.locator('main li')).toHaveCount(ROUNDS)
 
-  // Hoy ya no se ofrece, ni aquí ni pidiéndolo por su dirección, y las libres siguen enteras.
+  // Hoy ya no se ofrece, ni aquí ni pidiéndolo por su dirección.
   await page.goto('/juegos')
   await expect(card.getByRole('link', { name: 'Jugar el reto de hoy' })).toHaveCount(0)
   await expect(card).toContainText('Mañana hay otro.')
-  await expect(card).toContainText(`Te quedan ${FREE_GAMES} de ${FREE_GAMES}`)
   await page.goto('/juegos/mapa?modo=reto')
   await expect(page.getByRole('heading', { name: 'Ya jugaste el reto de hoy' })).toBeVisible()
 })
 
-test('sin cuenta: un fallo y un acierto del monstruo, y al gastar las partidas libres sale el límite', async ({
-  page,
-}) => {
+test('sin cuenta: un fallo y un acierto del monstruo, y otra partida libre', async ({ page }) => {
   const now = await withImages(page)
   await page.goto('/juegos/monstruo')
   await page.getByRole('link', { name: 'Partida libre' }).click()
@@ -123,39 +117,9 @@ test('sin cuenta: un fallo y un acierto del monstruo, y al gastar las partidas l
   await expect(page.locator('.jg-act strong')).toContainText(`${name}. `)
   expect(await violations(page)).toEqual([])
 
-  for (let game = 1; game < FREE_GAMES; game++) {
-    await page.goto('/juegos/monstruo?modo=libre')
-    await expect(field).toBeVisible()
-  }
+  // Otra, y las que quiera: no se acaban.
   await page.goto('/juegos/monstruo?modo=libre')
-  await expect(
-    page.getByRole('heading', { name: `Ya jugaste tus ${FREE_GAMES} partidas libres de hoy` }),
-  ).toBeVisible()
-  expect(await violations(page)).toEqual([])
-  // El otro juego tiene las suyas.
-  await page.goto('/juegos')
-  await expect(page.getByRole('region', { name: 'Adivina el mapa' })).toContainText(
-    `Te quedan ${FREE_GAMES} de ${FREE_GAMES}`,
-  )
-})
-
-test('con Premium las partidas libres no se acaban', async ({ playwright, browser }) => {
-  const { context, page, email } = await signedInBrowser(playwright, browser, {
-    character: null,
-    serviceWorkers: 'block',
-  })
-  await grantPremium(email)
-  await withImages(page)
-  await page.goto('/juegos')
-  await expect(page.getByText('Partidas libres sin límite, con tu Premium.')).toHaveCount(2)
-  for (let game = 0; game <= FREE_GAMES; game++) {
-    const started = await page.request.post('/api/juegos/partida', {
-      data: { game: 'mapa', mode: 'libre' },
-      headers: { origin: new URL(page.url()).origin },
-    })
-    expect(started.status(), `partida ${game + 1}`).toBe(200)
-  }
-  await context.close()
+  await expect(field).toBeVisible()
 })
 
 test('la partida solo baja al jugar', async ({ page }) => {

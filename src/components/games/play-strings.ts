@@ -1,5 +1,5 @@
-// Los textos de una partida en marcha: las rondas, el resultado y el límite del día.
-import { FREE_GAMES, ROUND_POINTS, ROUNDS, type Cell, type Game } from '@/lib/games/rules'
+// Los textos de una partida en marcha: las rondas, el resultado y el reto ya jugado.
+import { ROUND_POINTS, ROUNDS, type Cell, type Game } from '@/lib/games/rules'
 
 import { gameStrings, points } from './strings'
 
@@ -80,11 +80,4 @@ export const playStrings = {
 
   played: 'Ya jugaste el reto de hoy',
   playedText: 'Mañana hay otro, igual para todos.',
-  limit: `Ya jugaste tus ${FREE_GAMES} partidas libres de hoy`,
-  limitText: `Mañana tienes otras ${FREE_GAMES}.`,
-  dailyLeft: 'El reto de hoy no cuenta: todavía puedes jugarlo.',
-  gift: 'Si creas una cuenta ahora, trae Premium de regalo hasta el 31 de diciembre y juegas sin límite.',
-  premium: 'Con Premium juegas todas las que quieras.',
-  signUp: 'Crear cuenta',
-  seePremium: 'Ver Premium',
 } as const

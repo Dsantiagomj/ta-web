@@ -3,33 +3,28 @@
 import { useState } from 'react'
 import { preload } from 'react-dom'
 
-import { ENTRAR } from '@/components/members/entrar/links'
 import { StaticImg } from '@/components/site/StaticImg'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { copyText } from '@/components/ui/copy-text'
 import { GAMES_PATH } from '@/lib/games/path'
 import type { GameStart } from '@/lib/games/protocol'
-import { FREE_GAMES, ROUNDS, type Game, type Mode } from '@/lib/games/rules'
+import { ROUNDS, type Game, type Mode } from '@/lib/games/rules'
 
 import type { Started } from './api'
-import { Left } from './Choices'
 import { CAPTURE_SIZES, captureSet, MapRound } from './MapRound'
 import { MonsterRound } from './MonsterRound'
 import { playStrings as p } from './play-strings'
 import { focus, type Row } from './round'
 import { gameStrings as s, points } from './strings'
 import { recordChanged, useRecord } from './use-record'
-import { useViewer } from './use-viewer'
 
 type Props = {
   game: Game
   mode: Mode
   media: string
-  gift: boolean
   onPlay: (mode: Mode) => void
 }
 
-const PREMIUM_HREF = '/premium'
 const other = (game: Game): Game => (game === 'mapa' ? 'monstruo' : 'mapa')
 
 /** El día de los juegos, como se dice: 24 de diciembre. */
@@ -38,13 +33,9 @@ const dayText = (day: string) =>
     new Date(`${day}T00:00:00Z`),
   )
 
-/** Una partida entera: sus rondas y el resultado, o por qué no se puede jugar. */
+/** Una partida entera: sus rondas y el resultado, o que el reto de hoy ya se jugó. */
 export function GamePlay({ started, ...props }: Props & { started: Started }) {
-  return started.kind === 'ok' ? (
-    <Rounds {...props} first={started} />
-  ) : (
-    <Closed {...props} why={started.kind} />
-  )
+  return started.kind === 'ok' ? <Rounds {...props} first={started} /> : <Played {...props} />
 }
 
 function Rounds({ first, ...props }: Props & { first: GameStart }) {
@@ -98,9 +89,6 @@ function Rounds({ first, ...props }: Props & { first: GameStart }) {
 type EndProps = Props & { day: string; best: number | null; total: number; rows: Row[] }
 
 function End({ game, mode, media, onPlay, day, best, total, rows }: EndProps) {
-  const record = useRecord()
-  const viewer = useViewer()
-  const left = Math.max(0, FREE_GAMES - record.used[game])
   const daily = mode === 'reto' ? dayText(day) : null
   return (
     <div className="jg-end jg-in">
@@ -142,65 +130,33 @@ function End({ game, mode, media, onPlay, day, best, total, rows }: EndProps) {
         >
           {p.copy}
         </Button>
-        {(viewer === 'premium' || left > 0) && (
-          <Button variant="secondary" onClick={() => onPlay('libre')}>
-            {daily ? s.free : p.again}
-          </Button>
-        )}
+        <Button variant="secondary" onClick={() => onPlay('libre')}>
+          {daily ? s.free : p.again}
+        </Button>
         <ButtonLink variant="ghost" href={`${GAMES_PATH}/${other(game)}`}>
           {s.name[other(game)]}
         </ButtonLink>
       </div>
-      <p className="jg-note">
-        {daily ? (
-          p.tomorrow
-        ) : viewer === 'premium' ? null : left > 0 ? (
-          <Left left={left} />
-        ) : (
-          <>
-            {s.none} <a href={PREMIUM_HREF}>{p.premium}</a>
-          </>
-        )}
-      </p>
+      {daily && <p className="jg-note">{p.tomorrow}</p>}
     </div>
   )
 }
 
-/** Sin partidas libres hoy, o con el reto ya jugado: cuándo hay más y qué se puede jugar ya. */
-function Closed({ game, gift, onPlay, why }: Props & { why: 'limit' | 'played' }) {
-  const record = useRecord()
-  const viewer = useViewer()
-  const daily = record.daily[game] === null
-  const free = viewer === 'premium' || record.used[game] < FREE_GAMES
-  const offer = why === 'limit' && viewer !== 'premium'
-  const signUp = gift && viewer === 'out'
+/** El reto de hoy ya se jugó: mañana hay otro y las partidas libres siguen. */
+function Played({ game, onPlay }: Props) {
   return (
     <>
       <a className="jg-back" href={GAMES_PATH}>
         {s.all}
       </a>
       <h1>{s.name[game]}</h1>
-      <section className="jg-limit jg-in">
+      <section className="jg-played jg-in">
         <h2 ref={focus} tabIndex={-1}>
-          {why === 'limit' ? p.limit : p.played}
+          {p.played}
         </h2>
-        <p>
-          {why === 'limit' ? p.limitText : p.playedText}
-          {why === 'limit' && daily && ` ${p.dailyLeft}`}
-        </p>
-        {offer && <p>{signUp ? p.gift : p.premium}</p>}
+        <p>{p.playedText}</p>
         <div className="jg-go__row">
-          {offer && (
-            <ButtonLink href={signUp ? ENTRAR.signUp : PREMIUM_HREF}>
-              {signUp ? p.signUp : p.seePremium}
-            </ButtonLink>
-          )}
-          {why === 'limit' && daily && (
-            <Button variant="secondary" onClick={() => onPlay('reto')}>
-              {s.daily}
-            </Button>
-          )}
-          {why === 'played' && free && <Button onClick={() => onPlay('libre')}>{s.free}</Button>}
+          <Button onClick={() => onPlay('libre')}>{s.free}</Button>
           <ButtonLink variant="ghost" href={`${GAMES_PATH}/${other(game)}`}>
             {s.name[other(game)]}
           </ButtonLink>

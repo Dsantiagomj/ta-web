@@ -5,7 +5,6 @@ import { readJsonBody } from '../http/json'
 import { originIsOurs } from '../http/origin'
 import { reply } from '../http/reply'
 import { memberAuthOptions } from '../members/auth'
-import { getViewer } from '../members/viewer'
 import { gameDay } from './day'
 import { dealRounds } from './deal'
 import { clampCell } from './geometry'
@@ -15,7 +14,7 @@ import { MAPS, MONSTERS } from './pool'
 import type { GameStart, MapAnswer, MonsterAnswer, MonsterMiss, Round } from './protocol'
 import { emptyRecord, parseRecord, RECORD_COOKIE, recordText, signedRecord } from './record'
 import type { GameRecord } from './record'
-import { FREE_GAMES, GAMES, mapDistance, mapPoints, MODES, monsterPoints } from './rules'
+import { GAMES, mapDistance, mapPoints, MODES, monsterPoints } from './rules'
 import { ROUND_SECONDS, type Game, type Mode } from './rules'
 import { isSigned, openPlay, sealPlay, signText, type Play } from './token'
 
@@ -26,12 +25,6 @@ const MAX_BODY_BYTES = 4096
 export type GameDeps = {
   env?: Record<string, string | undefined>
   now?: Date
-  isPremium?: (headers: Headers) => Promise<boolean>
-}
-
-const isPremiumViewer = async (headers: Headers) => {
-  const viewer = await getViewer(headers)
-  return viewer.signedIn && viewer.premium
 }
 
 const invalid = () => reply(400, { error: 'invalid' })
@@ -72,9 +65,9 @@ const roundOf = ({ game, rounds, at }: Play): Round => ({
       : gameImage('pixeles', MONSTERS[rounds[at]!]!.gfxId),
 })
 
-/** POST /api/juegos/partida: `{ game, mode }`. 403 `limit` sin partidas libres, 409 `played` con el reto ya jugado. */
+/** POST /api/juegos/partida: `{ game, mode }`. 409 `played` con el reto ya jugado. */
 export async function handleGameStart(request: Request, deps: GameDeps = {}): Promise<Response> {
-  const { env = process.env, now = new Date(), isPremium = isPremiumViewer } = deps
+  const { env = process.env, now = new Date() } = deps
   const opened = await open(request, env, ['game', 'mode'])
   if (opened instanceof Response) return opened
   const { secret } = opened
@@ -82,20 +75,15 @@ export async function handleGameStart(request: Request, deps: GameDeps = {}): Pr
   if (!isGame(game) || !isMode(mode)) return invalid()
 
   const day = gameDay(now)
-  const record = recordOf(request, secret, day)
-  if (mode === 'reto' && record.daily[game] !== null) return reply(409, { error: 'played' })
-  // Premium solo se mira al llegar al límite: hasta ahí, una partida no toca la base de datos.
-  if (mode === 'libre' && record.used[game] >= FREE_GAMES && !(await isPremium(request.headers))) {
-    return reply(403, { error: 'limit' })
+  if (mode === 'reto' && recordOf(request, secret, day).daily[game] !== null) {
+    return reply(409, { error: 'played' })
   }
 
   const size = game === 'mapa' ? MAPS.length : MONSTERS.length
   const rounds = dealRounds(size, mode === 'reto' ? `${game}:${day}` : undefined)
   const play: Play = { game, mode, day, rounds, at: 0, total: 0, misses: 0 }
   const body: GameStart = { token: sealPlay(play, secret), round: roundOf(play) }
-  if (mode === 'reto') return reply(200, body)
-  const used = { ...record.used, [game]: record.used[game] + 1 }
-  return reply(200, body, recordCookie({ ...record, used }, secret, request, env))
+  return reply(200, body)
 }
 
 const isCell = (value: unknown): value is [number, number] =>

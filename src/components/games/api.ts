@@ -2,8 +2,8 @@
 import type { GameStart, MapAnswer, MonsterAnswer, MonsterMiss } from '@/lib/games/protocol'
 import type { Cell, Game, Mode } from '@/lib/games/rules'
 
-/** Una partida que empieza, o por qué no: sin partidas libres o con el reto ya jugado. */
-export type Started = ({ kind: 'ok' } & GameStart) | { kind: 'limit' } | { kind: 'played' }
+/** Una partida que empieza, o el reto de hoy ya jugado. */
+export type Started = ({ kind: 'ok' } & GameStart) | { kind: 'played' }
 
 async function post(path: string, body: unknown): Promise<Response> {
   return fetch(`/api/juegos/${path}`, {
@@ -19,8 +19,6 @@ export async function startGame(game: Game, mode: Mode): Promise<Started> {
   const response = await post('partida', { game, mode })
   if (response.ok) return { kind: 'ok', ...((await response.json()) as GameStart) }
   if (response.status === 409) return { kind: 'played' }
-  const { error } = (await response.json()) as { error?: string }
-  if (error === 'limit') return { kind: 'limit' }
   throw new Error(`/api/juegos/partida respondió ${response.status}`)
 }
 

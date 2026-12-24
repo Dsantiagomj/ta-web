@@ -31,7 +31,7 @@ function Art({ game }: { game: Game }) {
   )
 }
 
-/** /juegos: los dos juegos, con el reto de hoy y las partidas que quedan (DESIGN.md, Games). */
+/** /juegos: los dos juegos, con el reto de hoy y la partida libre (DESIGN.md, Games). */
 export function GamesPage() {
   return (
     <main className="jg" id="contenido" data-section="juegos">
@@ -56,13 +56,12 @@ export function GamesPage() {
 }
 
 /** /juegos/mapa y /juegos/monstruo: cómo se juega y, al elegir, la partida. */
-export function GamePage({ game, media, gift }: { game: Game; media: string; gift: boolean }) {
+export function GamePage({ game, media }: { game: Game; media: string }) {
   return (
     <main className="jg" id="contenido" data-section="juegos">
       <GameEntry
         game={game}
         media={media}
-        gift={gift}
         art={
           <div className="jg-art">
             <Art game={game} />

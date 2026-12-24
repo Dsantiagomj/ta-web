@@ -4,17 +4,15 @@ import { notFound } from 'next/navigation'
 import { GamePage, GamesPage } from '@/components/games/GamesPage'
 import { gameStrings } from '@/components/games/strings'
 import { GAMES, type Game } from '@/lib/games/rules'
-import { giftOpen } from '@/lib/members/gift'
 import { indexMetadata } from '@/lib/site-copy/metadata'
 
 import { type IndexParams, noStaticIndex } from '../../index-route'
 import { loadSiteSettings } from '../../site-data'
 
 // /juegos, /juegos/mapa y /juegos/monstruo. La misma página para todos (ISR): lo jugado hoy lo lee
-// el navegador de su cookie y la partida la lleva /api/juegos. Se regenera cada hora como mucho,
-// para que lo del regalo de Navidad se quite solo. De captura opcional, como los índices
-// (src/app/(frontend)/index-route.ts).
-export const revalidate = 3600
+// el navegador de su cookie y la partida la lleva /api/juegos. De captura opcional, como los
+// índices (src/app/(frontend)/index-route.ts).
+export const revalidate = 86400
 
 export const generateStaticParams = noStaticIndex
 
@@ -37,5 +35,5 @@ export default async function GamesRoute({ params }: { params: IndexParams }) {
   const game = await gameOf(params)
   if (!game) return <GamesPage />
   const files = process.env.MEDIA_BASE_URL?.trim().replace(/\/+$/, '') ?? ''
-  return <GamePage game={game} media={`${files}/juegos`} gift={giftOpen(process.env, new Date())} />
+  return <GamePage game={game} media={`${files}/juegos`} />
 }

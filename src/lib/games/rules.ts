@@ -10,8 +10,6 @@ export type Mode = (typeof MODES)[number]
 
 export const ROUNDS = 5
 export const ROUND_POINTS = 1000
-/** Las partidas libres de cada juego al día sin Premium. */
-export const FREE_GAMES = 5
 /** Lo que dura una ronda, en segundos. */
 export const ROUND_SECONDS: Record<Game, number> = { mapa: 90, monstruo: 30 }
 
