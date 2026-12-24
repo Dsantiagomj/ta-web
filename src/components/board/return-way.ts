@@ -26,15 +26,24 @@ export function cameFrom(): string | null {
 
 const never = () => () => {}
 
-/** `key`, dónde se guarda; `page`, la página en grande. */
-export function createReturnWay<Way extends ReturnWay>(key: string, page: string) {
+/**
+ * `key`, dónde se guarda; `page`, la página en grande; `texts`, los textos propios de esa vuelta, sin
+ * los que no vale.
+ */
+export function createReturnWay<Way extends ReturnWay>(
+  key: string,
+  page: string,
+  texts: readonly (keyof Way)[] = [],
+) {
   const read = (): string | null => readText(sessionStore(), key) ?? null
   /** Lo guardado, o `null` si no hay nada o no se entiende. */
   const parse = (saved: string | null): Way | null => {
     try {
       const way = JSON.parse(saved ?? 'null') as Way | null
-      const whole = typeof way?.href === 'string' && typeof way.label === 'string'
-      return whole && pathOf(way.href) ? way : null
+      const whole = (['href', 'label', ...texts] as const).every(
+        (text) => typeof way?.[text] === 'string',
+      )
+      return way && whole && pathOf(way.href) ? way : null
     } catch {
       return null
     }

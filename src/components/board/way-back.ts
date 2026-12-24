@@ -13,7 +13,7 @@ export type WayBack = ReturnWay &
     inner: number
   }
 
-export const boardWay = createReturnWay<WayBack>(BOARD_WAY_BACK_KEY, BOARD_PATH)
+export const boardWay = createReturnWay<WayBack>(BOARD_WAY_BACK_KEY, BOARD_PATH, ['place'])
 export const { save: saveWay, forget: forgetWay, has: hasWay, useWay, saved } = boardWay
 
 /** En el tablero, apunta lo que se está viendo, para que el panel vuelva con ello. */
