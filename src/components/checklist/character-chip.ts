@@ -126,7 +126,7 @@ export function createCharacterChip(host: HTMLElement, pick: (id: string) => voi
       }),
     )
     if (shown.length === 0) {
-      const none = el('p', 'who-none')
+      const none = el('p', 'empty')
       none.setAttribute('role', 'status')
       none.textContent = ls.none(search.value.trim())
       list.append(none)

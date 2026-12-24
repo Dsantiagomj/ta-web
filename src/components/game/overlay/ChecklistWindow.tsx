@@ -474,7 +474,7 @@ export function ChecklistWindow({
             )}
           </>
         ) : (
-          <p className="ovm__none">{c.noQuests}</p>
+          <p className="empty ovm__none">{c.noQuests}</p>
         )}
       </div>
       <footer className="ov__nav ovm__nav">

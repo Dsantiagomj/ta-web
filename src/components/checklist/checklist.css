@@ -497,12 +497,6 @@ html:not([data-js]) .ck-panel + .ck-panel {
   display: none;
 }
 
-.ck-empty {
-  margin: 0;
-  padding: 1rem 0.625rem;
-  color: var(--color-ink-2);
-}
-
 /* ---------- el paso ---------- */
 
 html[data-js] .ck-step:not([data-open]) {
@@ -3168,10 +3162,6 @@ html:not([data-js]) .sl-panel + .sl-panel {
 
 .sl-sub[data-complete] .sl-sh__c {
   color: var(--color-accent);
-}
-
-.sl-empty {
-  margin: 0.5rem 0;
 }
 
 /* Anterior y siguiente, al final del panel. */

@@ -344,30 +344,25 @@ export function BoardPage({
                 mine ? (
                   <NoneMine premium={premium} />
                 ) : (
-                  <div className="tb-empty" role="status">
-                    {filtered ? (
-                      <>
-                        <p>
-                          <b>{p.none.filtered(server)}</b>
-                        </p>
-                        <button
-                          type="button"
-                          className="tb-btn"
-                          onClick={() => {
-                            filter(setKind)('')
-                            setSearch('')
-                            setCleared(cleared + 1)
-                            go({ para: '' })
-                            win.current?.querySelector<HTMLElement>('.tb-seg__b')?.focus()
-                          }}
-                        >
-                          {p.none.clear}
-                        </button>
-                      </>
-                    ) : (
-                      <p>
-                        <b>{p.none.nobody(server)}</b> {premium ? p.none.premium : p.none.free}
-                      </p>
+                  <div className={`empty tb-empty${filtered ? ' empty--act' : ''}`} role="status">
+                    <p>
+                      <b>{filtered ? p.none.filtered(server) : p.none.nobody(server)}</b>
+                      {!filtered && ` ${premium ? p.none.premium : p.none.free}`}
+                    </p>
+                    {filtered && (
+                      <button
+                        type="button"
+                        className="tb-btn"
+                        onClick={() => {
+                          filter(setKind)('')
+                          setSearch('')
+                          setCleared(cleared + 1)
+                          go({ para: '' })
+                          win.current?.querySelector<HTMLElement>('.tb-seg__b')?.focus()
+                        }}
+                      >
+                        {p.none.clear}
+                      </button>
                     )}
                   </div>
                 )

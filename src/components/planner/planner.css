@@ -148,10 +148,6 @@ button.dcard[aria-pressed='false'] .dcard__art {
 }
 .plan-empty {
   margin-top: 1rem;
-  padding: 1.25rem;
-  border: 1px dashed var(--color-line);
-  border-radius: var(--radius-card);
-  color: var(--color-ink-2);
 }
 .plan-stops {
   display: grid;

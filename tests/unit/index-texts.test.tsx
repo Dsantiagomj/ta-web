@@ -37,7 +37,7 @@ describe('los índices con los textos de Torre', () => {
     expect(markup).toContain('<p class="ck-eyebrow">Paso a paso</p>')
     expect(markup).toContain('<h1 class="ck-h1">Listas</h1>')
     expect(markup).toContain('<p class="ck-lead">Marca.</p>')
-    expect(markup).toContain('<p class="ck-empty">Nada aún.</p>')
+    expect(markup).toContain('<p class="empty" data-boxed="">Nada aún.</p>')
   })
 
   it('sin textos guardados, los de siempre', () => {

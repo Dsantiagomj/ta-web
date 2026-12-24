@@ -54,14 +54,14 @@ describe('ChecklistsIndex', () => {
     const markup = render([])
     expect(markup).toMatch(/<h1 class="ck-h1">Checklists<\/h1>/)
     expect(markup).not.toContain('data-checklist-grid')
-    expect(markup).toContain('class="ck-empty"')
+    expect(markup).toContain('class="empty"')
     expect(markup).toContain('Todavía no hay checklists publicadas.')
   })
 
   it('con checklists, la fila de carteles y ningún aviso', () => {
     const markup = render([published])
     expect(markup).toContain('data-checklist-grid')
-    expect(markup).not.toContain('class="ck-empty"')
+    expect(markup).not.toContain('class="empty"')
   })
 
   it('un cartel es un enlace con la escena, el PNJ, el huevo y solo el nombre', () => {

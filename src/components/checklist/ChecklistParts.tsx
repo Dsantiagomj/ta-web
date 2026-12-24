@@ -17,6 +17,7 @@ import { CloseIcon } from '@/components/game/icons'
 import { CopyName } from '@/components/game/Item'
 import { NEW_TAB, NewTabNote } from '@/components/site/NewTab'
 import { Checkbox } from '@/components/ui/Checkbox'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { Picture } from '@/components/ui/Picture'
 import { ProgressTrack } from '@/components/ui/ProgressBar'
 import type {
@@ -396,7 +397,7 @@ export function StepList({ steps, slug, onPage = 1 }: StepListProps) {
       </div>
       <p className="sr-only" role="status" data-ck-status />
       <StepRows steps={steps} slug={slug} onPage={onPage} />
-      <p className="ck-empty" data-ck-empty hidden />
+      <EmptyState data-ck-empty hidden />
     </div>
   )
 }
@@ -1307,7 +1308,7 @@ export function Totals({ view }: { view: ChecklistView }) {
           )
         })}
       </div>
-      <p className="ck-empty" data-ck-iempty hidden />
+      <EmptyState data-ck-iempty hidden />
     </div>
   )
 }

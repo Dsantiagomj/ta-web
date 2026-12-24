@@ -32,7 +32,7 @@ function later<Props extends object>(
     }, [Part, failed])
     if (Part) return <Part {...props} />
     return failed ? (
-      <div className="tb-empty" role="alert">
+      <div className="empty empty--act tb-empty" role="alert">
         <p>{s.report.unopened}</p>
         <button type="button" className="tb-btn" onClick={() => setFailed(false)}>
           {s.retry}
