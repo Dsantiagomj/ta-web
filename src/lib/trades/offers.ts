@@ -23,7 +23,7 @@ import {
 
 import { isBarred, lockMemberComments } from '@/lib/comments/store'
 import { REPORTED_WAIT_MS } from '@/lib/conversations/rules'
-import { takeLimit } from '@/lib/members/account-http'
+import { takeLimit } from '@/lib/members/rate-limit'
 import { MemberGoneError } from '@/lib/members/gone'
 import { premiumOf } from '@/lib/members/groups'
 import { holdMember } from '@/lib/members/locks'

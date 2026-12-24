@@ -38,20 +38,17 @@ export const TRADE_LIMITS = {
 } as const
 
 export const tradeOffersKey = (memberId: string) => `trade-offers:${memberId}`
-export const tradeEditsKey = (memberId: string) => `trade-edits:${memberId}`
-export const tradeSearchesKey = (memberId: string) => `trade-searches:${memberId}`
 export const tradeReadsKey = (memberId: string) => `trade-reads:${memberId}`
 export const tradeMessagesKey = (memberId: string) => `trade-messages:${memberId}`
-export const tradeReportsKey = (memberId: string) => `trade-reports:${memberId}`
 
 /** Las claves de `member_rate_limit` de los intercambios de un miembro (se borran con él). */
 export const tradeRateKeys = (memberId: string) => [
   tradeOffersKey(memberId),
-  tradeEditsKey(memberId),
-  tradeSearchesKey(memberId),
+  `trade-edits:${memberId}`,
+  `trade-searches:${memberId}`,
   tradeReadsKey(memberId),
   tradeMessagesKey(memberId),
-  tradeReportsKey(memberId),
+  `trade-reports:${memberId}`,
 ]
 
 /**
