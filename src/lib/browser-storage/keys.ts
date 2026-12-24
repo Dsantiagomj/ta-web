@@ -33,6 +33,8 @@ export const RECENT_CHARACTERS_KEY = 'ta-web:recent-characters'
 export const PLANNER_KEY = 'ta-web:planner'
 /** Por dónde iba cada personaje (resume/record.ts). */
 export const RESUME_KEY = 'ta-web:resume'
+/** El evento de `window` con el que la cabecera avisa de que la cuenta dijo que no hay Premium. */
+export const NO_PREMIUM_EVENT = 'ta:sin-premium'
 /** Las guías guardadas sin conexión en este dispositivo (offline/device.ts). */
 export const OFFLINE_KEY = 'ta-web:offline'
 /** El correo que espera verificarse; en `sessionStorage`, solo esta pestaña. */

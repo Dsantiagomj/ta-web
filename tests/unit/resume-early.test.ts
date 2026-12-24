@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { RESUME_KEY } from '@/lib/browser-storage/keys'
 import type { Characters } from '@/lib/checklists/progress/character'
+import type { Me } from '@/lib/site/me'
 
 // PREM-8: lo que se marca antes de que llegue la isla de Premium, que solo baja cuando la cuenta
 // responde, también cuenta para «Seguir donde ibas».
@@ -29,9 +30,12 @@ async function load() {
   const { startResume } = await import('@/components/game/resume-island')
   const { writeCharacters } = await import('@/lib/checklists/progress/character')
   const { readResume } = await import('@/lib/resume/record')
+  const { applyPremium } = await import('@/components/theme-picker/picker-ui')
   stop = followSteps()
   return {
     startResume,
+    /** Lo que contesta /api/me; `null` si falló, y entonces la cabecera no llama a nada. */
+    reply: (me: { signedIn: boolean; premium?: boolean } | null) => me && applyPremium(me as Me),
     note: (active: string) => writeCharacters(localStorage, characters(active)),
     step: (id: string | null) => readResume(localStorage, id)?.n,
     path: (id: string) => readResume(localStorage, id)?.path,
@@ -127,6 +131,57 @@ describe('lo que se marca antes de que llegue la isla', () => {
     page.startResume()
     expect(page.step('lin')).toBe(2)
     expect(page.step('kiwi')).toBeUndefined()
+  })
+})
+
+describe('cuando la cuenta responde', () => {
+  const premium = () => document.documentElement.setAttribute('data-premium', '')
+
+  it.each([
+    ['ya no hay Premium', { signedIn: true, premium: false }],
+    ['no hay sesión', { signedIn: false }],
+  ])('si dice que %s, borra lo apuntado y no apunta nada más', async (_, me) => {
+    const page = await load()
+    page.note('lin')
+    premium()
+    tick(2)
+    expect(page.step('lin')).toBe(2)
+    page.reply(me)
+    expect(stored()).toBeNull()
+    tick(3)
+    expect(stored()).toBeNull()
+  })
+
+  it('lo que esperaba también se borra: tener Premium después no lo trae', async () => {
+    const page = await load()
+    page.note('lin')
+    tick(2)
+    page.reply({ signedIn: true, premium: false })
+    page.startResume()
+    expect(stored()).toBeNull()
+  })
+
+  it('si el Premium se vence con la página abierta, deja de apuntar', async () => {
+    const page = await load()
+    page.note('lin')
+    page.reply({ signedIn: true, premium: true })
+    page.startResume()
+    tick(2)
+    page.reply({ signedIn: true, premium: false })
+    tick(3)
+    expect(stored()).toBeNull()
+  })
+
+  it('con Premium, o si la respuesta falla, lo apuntado sigue', async () => {
+    const page = await load()
+    page.note('lin')
+    premium()
+    tick(2)
+    page.reply(null)
+    page.reply({} as { signedIn: boolean })
+    expect(page.step('lin')).toBe(2)
+    page.reply({ signedIn: true, premium: true })
+    expect(page.step('lin')).toBe(2)
   })
 })
 

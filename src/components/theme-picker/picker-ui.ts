@@ -1,5 +1,5 @@
-import { OFFLINE_KEY } from '@/lib/browser-storage/keys'
-import { localStore, readText } from '@/lib/browser-storage/storage'
+import { NO_PREMIUM_EVENT, OFFLINE_KEY, RESUME_KEY } from '@/lib/browser-storage/keys'
+import { localStore, readText, removeKey } from '@/lib/browser-storage/storage'
 import type { Me } from '@/lib/site/me'
 import { PREMIUM_HINT_COOKIE, isPremiumTheme } from '@/lib/theme/premium-themes'
 import {
@@ -155,6 +155,15 @@ function install(wrap: HTMLElement) {
 }
 
 /**
+ * Sin Premium no queda por dónde iba nadie («Seguir donde ibas»): la política de privacidad dice que
+ * esa clave solo se usa con él. Lo que espere en la página lo suelta resume/keep.ts con el evento.
+ */
+function forgetResume() {
+  removeKey(localStore(), RESUME_KEY)
+  window.dispatchEvent(new Event(NO_PREMIUM_EVENT))
+}
+
+/**
  * El derecho a los temas de Premium (ENT-4). Las páginas se guardan una vez para todos (ISR) y
  * el servidor no lee cookies, así que el script del <head> solo tiene la pista de Premium para
  * pintar un tema de Premium antes del primer pintado. Esto es la comprobación: AccountSlot lo
@@ -172,6 +181,7 @@ export function applyPremium(me: Me): void {
     ? `${PREMIUM_HINT_COOKIE}=1; ${MODE_COOKIE_ATTRIBUTES}`
     : `${PREMIUM_HINT_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`
   root.toggleAttribute('data-premium', premium)
+  if (!premium) forgetResume()
   const saved = new RegExp(`(?:^|; )${THEME_COOKIE}=([^;]*)`).exec(document.cookie)?.[1]
   const theme = resolveTheme(saved, { premium })
   if (root.getAttribute('data-theme') === theme) return

@@ -11,22 +11,30 @@ import { seedGuide } from './seed/guides'
 // miembro Premium muestra lo último que tocó su personaje, con «Paso N de M», y lo abre en ese
 // paso. Una cuenta gratis no ve nada.
 
-/** Premium por una concesión manual, escrita en la base de las pruebas. */
-async function grantPremium(email: string): Promise<void> {
+async function runSql(sql: string, email: string): Promise<void> {
   const client = new Client({
     connectionString: process.env.DATABASE_URL?.trim() || E2E_DATABASE_URL,
   })
   await client.connect()
   try {
-    await client.query(
-      `insert into member_entitlement (member_id, source, plan, status)
-       select id, 'manual', 'premium', 'active' from member where email = $1`,
-      [email],
-    )
+    await client.query(sql, [email])
   } finally {
     await client.end()
   }
 }
+
+/** Premium por una concesión manual, escrita en la base de las pruebas. */
+const grantPremium = (email: string) =>
+  runSql(
+    `insert into member_entitlement (member_id, source, plan, status)
+     select id, 'manual', 'premium', 'active' from member where email = $1`,
+    email,
+  )
+const endPremium = (email: string) =>
+  runSql(
+    `delete from member_entitlement where member_id = (select id from member where email = $1)`,
+    email,
+  )
 
 const checklistPath = `/${seedChecklists.nebuloso.slug}`
 
@@ -120,6 +128,40 @@ test('Premium: lo que se marca antes de que la cuenta responda también cuenta',
     'href',
     `${checklistPath}#paso-2`,
   )
+  await context.close()
+})
+
+test('con el Premium vencido, lo apuntado se borra cuando la cuenta responde', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  await page.goto('/')
+  await page.waitForFunction(
+    () =>
+      localStorage.getItem('ta-web:character') !== null &&
+      document.documentElement.hasAttribute('data-premium'),
+  )
+  await endPremium(email)
+
+  // Se marca antes de que la cuenta responda: queda apuntado, porque el navegador aún cree que hay.
+  let answer = () => {}
+  const held = new Promise<void>((resolve) => (answer = resolve))
+  await page.route('**/api/me', async (route) => {
+    await held
+    await route.continue()
+  })
+  const resume = () => page.evaluate(() => localStorage.getItem('ta-web:resume'))
+  await page.goto(`${checklistPath}#paso-2`)
+  const box = page.getByRole('checkbox', { name: 'Paso 2 hecho' })
+  await expect(box).toBeEnabled()
+  await box.check()
+  expect(await resume()).toContain('"kind":"checklist"')
+  answer()
+  await expect.poll(resume).toBeNull()
+  // Lo marcado es del progreso, y sigue.
+  await expect(box).toBeChecked()
   await context.close()
 })
 
