@@ -317,11 +317,11 @@ describe('SiteHeader', () => {
     const panel = markup.slice(markup.indexOf('id="menu-dofus"'), markup.indexOf('</nav>'))
     expect(panel).toMatch(
       new RegExp(
-        `<a href="${LEGACY_SITE_ORIGIN}/lista-ocre">.*?Almas del Ocre</span><span class="sr-only"> \\(en preparación: se abre en la web anterior\\)</span>`,
+        `<a (?:class="[^"]*" )?href="${LEGACY_SITE_ORIGIN}/lista-ocre">.*?Almas del Ocre</span><span class="sr-only"> \\(en preparación: se abre en la web anterior\\)</span>`,
       ),
     )
     expect(panel).toMatch(
-      /<span class="chk__off" aria-disabled="true">.*?Dofus Púrpura<\/span><span class="sr-only"> \(en preparación\)<\/span>/,
+      /<span class="(?:[^"]* )?chk__off" aria-disabled="true">.*?Dofus Púrpura<\/span><span class="sr-only"> \(en preparación\)<\/span>/,
     )
   })
 

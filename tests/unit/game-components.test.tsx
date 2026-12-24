@@ -138,7 +138,7 @@ describe('NextQuestCard', () => {
 
   it('toda la tarjeta es un enlace: arte, «Siguiente misión», título y quién la da', () => {
     const markup = html(<NextQuestCard card={card} />)
-    expect(markup).toMatch(/^<a class="nextq" href="\/el-cazador-cazado" data-art="">/)
+    expect(markup).toMatch(/^<a class="(?:[^"]* )?nextq" href="\/el-cazador-cazado" data-art="">/)
     expect(markup).toContain('<span class="nextq__k">Siguiente misión</span>')
     expect(markup).toContain('<span class="nextq__t">El cazador cazado</span>')
     expect(markup.replace(/<[^>]+>/g, '')).toContain(

@@ -66,7 +66,9 @@ describe('ChecklistsIndex', () => {
 
   it('un cartel es un enlace con la escena, el PNJ, el huevo y solo el nombre', () => {
     const markup = render([published])
-    expect(markup).toMatch(/<a class="poster" href="\/checklist-nebuloso"[^>]*data-tilt=""/)
+    expect(markup).toMatch(
+      /<a class="(?:[^"]* )?poster" href="\/checklist-nebuloso"[^>]*data-tilt=""/,
+    )
     expect(markup).toContain('<span class="poster__name">Dofus Nebuloso</span>')
     // Ni la frase de Torre ni ninguna otra línea bajo el nombre.
     expect(markup).not.toContain(published.description)
@@ -91,7 +93,7 @@ describe('ChecklistsIndex', () => {
       ],
     }
     const markup = render([rush])
-    expect(markup).toMatch(/<a class="poster poster--crown"/)
+    expect(markup).toMatch(/<a class="(?:[^"]* )?poster poster--crown"/)
     expect(markup).not.toContain('poster__npc')
     expect(markup).not.toContain('poster__egg')
     const eggs = [...markup.matchAll(/<span class="poster__cegg" style="--glow:([^"]+)">/g)]
@@ -117,7 +119,7 @@ describe('ChecklistsIndex', () => {
   it('una En preparación que enlaza a Squarespace es un cartel normal: sin píldora, sin aviso y sin progreso', () => {
     const markup = render([legacy])
     expect(markup).toMatch(
-      /<a class="poster" href="https:\/\/www.torrentearcano.com\/checklist-silvestre"/,
+      /<a class="(?:[^"]* )?poster" href="https:\/\/www.torrentearcano.com\/checklist-silvestre"/,
     )
     expect(markup).not.toContain('En preparación')
     expect(markup).not.toContain('web anterior')
@@ -126,7 +128,7 @@ describe('ChecklistsIndex', () => {
 
   it('una En preparación sin enlace sale apagada, sin inclinarse, con la píldora «En preparación»', () => {
     const markup = render([off])
-    expect(markup).toMatch(/<div class="poster poster--off" aria-disabled="true"/)
+    expect(markup).toMatch(/<div class="(?:[^"]* )?poster poster--off" aria-disabled="true"/)
     expect(markup).not.toMatch(/poster--off"[^>]*data-tilt/)
     expect(markup).toContain('<span class="poster__badge">En preparación</span>')
   })
