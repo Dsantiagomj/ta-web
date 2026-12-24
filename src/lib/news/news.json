@@ -1,17 +1,5 @@
 {
-  "next": {
-    "approved": false,
-    "items": [
-      {
-        "icon": "juegos/ficha.webp",
-        "title": "Adivina el mapa y adivina el monstruo",
-        "text": "Dos juegos para ver cuánto conoces el Mundo de los Doce: marca en el mapamundi de dónde es una captura, o escribe el nombre de un monstruo pixelado antes de que se aclare. Las partidas libres son para todos, sin cuenta. Con cuenta tienes un reto nuevo cada día, que suma puntos en la clasificación del mes.",
-        "href": "/juegos",
-        "link": "Jugar"
-      }
-    ],
-    "small": []
-  },
+  "next": null,
   "quiet": [
     {
       "version": "v1.30.1",
@@ -21,8 +9,15 @@
   "days": [
     {
       "date": "2026-12-24",
-      "versions": ["v1.30.0"],
+      "versions": ["v1.31.0", "v1.30.0"],
       "items": [
+        {
+          "icon": "juegos/ficha.webp",
+          "title": "Adivina el mapa y adivina el monstruo",
+          "text": "Dos juegos para ver cuánto conoces el Mundo de los Doce: marca en el mapamundi de dónde es una captura, o escribe el nombre de un monstruo pixelado antes de que se aclare. Las partidas libres son para todos, sin cuenta. Con cuenta tienes un reto nuevo cada día, que suma puntos en la clasificación del mes.",
+          "href": "/juegos",
+          "link": "Jugar"
+        },
         {
           "icon": "game/piedras-de-alma/gigantesca.webp",
           "title": "Cambia las almas que te sobran",
