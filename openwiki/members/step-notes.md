@@ -20,24 +20,28 @@ sources:
     resource: repo://src/components/game/QuestSteps.tsx
   - id: openwiki-source-0ebfb54fe4d367f0fc663c82
     resource: repo://src/components/site/AccountButton.tsx
+  - id: openwiki-source-89adbedeb13374903e7f2cfe
+    resource: repo://src/components/site/use-page-slots.tsx
   - id: openwiki-source-56ac242ff1755ba25d783405
     resource: repo://src/lib/members/account-data.ts
   - id: openwiki-source-af84dd2a298d52e3b6418571
     resource: repo://src/lib/members/notes-http.ts
   - id: openwiki-source-25d6e28cd1e82749535f8fd0
     resource: repo://src/lib/members/notes.ts
-  - id: openwiki-source-107a234aaa38af9fdd28bc40
-    resource: repo://src/lib/members/progress.ts
+  - id: openwiki-source-4c21fbe3bb43b51edceac15e
+    resource: repo://src/lib/members/rate-limit.ts
+  - id: openwiki-source-455887abbc29d8d479ff740c
+    resource: repo://src/lib/members/route.ts
   - id: openwiki-source-0d30456024aefaadb609beee
     resource: repo://src/lib/members/schema.ts
   - id: openwiki-source-499dae74d8cdf0e5b45f6787
     resource: repo://src/migrations/20261223_024321_member_note.ts
   - id: openwiki-source-26c175ac7473dcdb856e8678
     resource: repo://tests/integration/member-note-migration.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Step notes
@@ -57,16 +61,17 @@ Notes used to belong to a character in `member_step_note`. The migration creates
 
 ## /api/notas
 
-`src/app/(frontend)/api/notas/route.ts` wires the handlers in `src/lib/members/notes-http.ts`. Every response is `private, no-store`. The checks follow the order of `/api/progress` (see [Account progress sync](progress-sync.md#apiprogress)), cheapest first:
+`src/app/(frontend)/api/notas/route.ts` wires the handlers in `src/lib/members/notes-http.ts`, which run through `memberRoute` (`src/lib/members/route.ts`), the gate every member route shares. Every response is `private, no-store`. The checks follow the order of `/api/progress` (see [Account progress sync](progress-sync.md#apiprogress)), cheapest first:
 
 | Check | Failure |
 | --- | --- |
 | Accounts on | 404 |
 | PUT `Origin` equals the site origin | 403 |
+| GET: a valid `guide` query parameter | 400 `invalid_guide` |
 | Signed in | 401 |
-| Rate limit, shared with `/api/progress` (the same `progress:<member>` counter, 120 requests per minute) | 429 with `Retry-After` |
+| Rate limit `SHARED_LIMIT`, the `progress:<member>` counter of 120 requests per minute that `/api/progress`, characters, groups and the team also spend | 429 with `Retry-After` |
 | PUT content type is JSON / body at most 8 KiB | 415 / 413 `too_large` |
-| Body: only `guide`, `step` and `text`; a valid guide id, step key and text | 400 (`invalid_json`, `invalid_body`, `invalid_guide`, `invalid_step`, `invalid_text`) |
+| PUT body: only `guide`, `step` and `text`; a valid guide id, step key and text | 400 (`invalid_json`, `invalid_body`, `invalid_guide`, `invalid_step`, `invalid_text`) |
 | PUT: current Premium | 403 `premium_required` |
 | PUT: the guide exists and is published in Payload (`guidePublishedInPayload`, shared with comments) | 404 `unknown_guide` |
 | PUT: a new note fits under the account cap | 413 `notes_full` with `limit` |
@@ -74,16 +79,16 @@ Notes used to belong to a character in `member_step_note`. The migration creates
 - **GET** `?guide=<id>` returns `{ guide, notes, canWrite }`: the account's notes for that guide by step key, and whether the viewer has Premium now.
 - **PUT** `{ guide, step, text }` saves, changes or (with empty text) deletes the note and answers `{ step, text }` with the trimmed text. A page opened before notes moved to the account still sends `profile` and gets 400 like any unknown key: saving from it would silently overwrite what the account note holds from another character, so the island keeps the text and the reader reloads.
 
-Unexpected failures go through `replyToFailure`, so a member deleted mid-request gets 401 (see [Member accounts and sign-in](accounts-and-auth.md)).
+Unexpected failures go through `memberRoute`'s `replyToFailure`, so a member deleted mid-request gets 401 (see [Member accounts and sign-in](accounts-and-auth.md)).
 
 ## The notes island
 
-The guide page is ISR and never knows who reads it (see [Quest guide page](../frontend/guide-page.md)). It only marks each step's `<li>` with `data-step` (its block id) and leaves a hidden `[data-notes]` slot carrying the guide id under the header. `AccountButton`, which exists only with a session, looks for that slot on every navigation, imports `NotesIsland` in its own chunk when it exists, and renders it keyed by the path. Visitors never download the module.
+The guide page is ISR and never knows who reads it (see [Quest guide page](../frontend/guide-page.md)). It only marks each step's `<li>` with `data-step` (its block id) and leaves a hidden `[data-notes]` slot carrying the guide id under the header. `usePageSlots` (`src/components/site/use-page-slots.tsx`), run by `AccountButton`, which exists only with a session, looks for that slot on every navigation, imports `NotesIsland` in its own chunk when it exists, and renders it keyed by the path. Visitors never download the module.
 
 `NotesIsland` (`src/components/game/notes`), redesigned on 2026-12-17 with the end card «Hecha»:
 
 - Appends one note slot to the end of every step whose key is a block id, and removes them on unmount. With Premium an empty step shows only a quiet pencil button next to its text («Añadir nota» as its name and tooltip), not a pill.
-- Fetches `GET /api/notas` for the guide once; switching characters changes nothing, because the notes are the account's. Without network or with an expired session the guide stays as everyone sees it.
+- Fetches `GET /api/notas` for the guide once through `apiFetch` (`src/lib/site/api-fetch.ts`); switching characters changes nothing, because the notes are the account's. Without network or with an expired session the guide stays as everyone sees it.
 - Places the guide-wide note by what it holds: an existing note opens the slot under the header, and without one the «Dejar una nota para la próxima vez» button goes into the guide's end card (`[data-notes-add]` in `QuestEnd`, see [Quest guide page](../frontend/guide-page.md)), or under the header when the page has no end card. Both slots arrive hidden and open only with something inside.
 - Shows nothing at all to a free member without notes: the only Premium message is the end card's lock line. With notes but no Premium (lapsed), notes are shown read-only with a lock icon whose tooltip says «Sin Premium puedes leer tus notas, pero no cambiarlas.».
 - Edits in place: the pencil or «Editar» opens a textarea with a counter in code points (an emoji counts as one, as on the server) and the hint «Solo la ves tú. Texto sin formato.», Escape cancels, and saving sends `PUT` with `keepalive`, so reloading or closing the page right after «Guardar» does not cut the request. A 413 shows «Ya tienes demasiadas notas…», any other failure a retry message.

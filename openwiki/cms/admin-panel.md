@@ -14,6 +14,8 @@ sources:
     resource: repo://src/collections/AchievementPages.ts
   - id: openwiki-source-af1b36147b93bb86b523cca5
     resource: repo://src/collections/BetaTesters.ts
+  - id: openwiki-source-bace80e7330972a9373885ea
+    resource: repo://src/collections/bulk-delete.ts
   - id: openwiki-source-c74463529d89880b13383ea1
     resource: repo://src/collections/Checklists.ts
   - id: openwiki-source-153285322f1fa0bfb7572570
@@ -28,6 +30,8 @@ sources:
     resource: repo://src/collections/Media.ts
   - id: openwiki-source-85b41a41ce498767de963f3a
     resource: repo://src/collections/Pages.ts
+  - id: openwiki-source-24de97f928cdb5ae90f176b5
+    resource: repo://src/collections/published-collection.ts
   - id: openwiki-source-7a2723ea85824e431ff5eb54
     resource: repo://src/collections/QuestGuides.ts
   - id: openwiki-source-899ad2bd146eda3e8bb742c7
@@ -36,6 +40,10 @@ sources:
     resource: repo://src/collections/SubAreas.ts
   - id: openwiki-source-c46dfd6e94656494b7d9df7b
     resource: repo://src/collections/Users.ts
+  - id: openwiki-source-7834544f2cfc329896de2899
+    resource: repo://src/components/admin/comments/CommentsView.tsx
+  - id: openwiki-source-1181840c401cb36b31684d1e
+    resource: repo://src/components/admin/comments/moderation.ts
   - id: openwiki-source-47d09a9f7525a846c6ab8325
     resource: repo://src/components/admin/devices/DevicesView.tsx
   - id: openwiki-source-9c29df45aa57f79a56b28bed
@@ -64,6 +72,8 @@ sources:
     resource: repo://src/lib/admin/item-picker.ts
   - id: openwiki-source-94e2f9e375bd23f24e192e98
     resource: repo://src/lib/admin/locked-row.ts
+  - id: openwiki-source-8a09c0e8de4b986116a79a15
+    resource: repo://src/lib/admin/nav-strings.ts
   - id: openwiki-source-6cc84e4f65d081d12bad77c7
     resource: repo://src/lib/admin/panel-nav.ts
   - id: openwiki-source-c897d8a6cca367ca33b21b76
@@ -82,10 +92,10 @@ sources:
     resource: repo://src/payload.config.ts
   - id: openwiki-source-af04d6dd2bdf9fdf9c68bf97
     resource: repo://tests/integration/panel-roles.test.ts
-generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Admin panel for editors
@@ -112,11 +122,11 @@ The Payload panel at `/admin` is where Torre, who came from Squarespace and is n
 | «Escribir» | quest guides, achievement pages, metalogros, Dofus guides and checklists, each with its icon, then «Comentarios» for accounts that moderate comments (with the number waiting for review), then the fold «Más páginas» (class pages, dungeon pages, standalone pages and the two index globals) |
 | «Recursos» | media, then the fold «Datos de DofusDB» (quests, achievements, items, monsters, dungeons, NPCs, subareas, achievement categories and «Refrescos de datos») |
 | «Otros» | anything in no list, with Payload's name and in config order, so nothing is lost |
-| (footer) | the fold «Ajustes» (the three site globals, «Publicidad», redirects, panel accounts and «Testers de la beta», plus «Premium de la beta» at `/admin/miembros` and «Cuentas por dispositivo» at `/admin/dispositivos` for admins only) and the panel guide at `/admin/guia` |
+| (footer) | the fold «Ajustes» (the three site globals, «Publicidad», redirects, panel accounts and «Testers de la beta», plus «Cuentas de la web» at `/admin/miembros` and «Cuentas por dispositivo» at `/admin/dispositivos` for admins only) and the panel guide at `/admin/guia` |
 
-`PanelNav` passes `buildPanelNav` whether the signed-in account is an admin (`isAdminUser`); only then does «Ajustes» end with the «Premium de la beta» (`NAV_MEMBERS_PATH`) and «Cuentas por dispositivo» (`NAV_DEVICES_PATH`) links. That page is a custom Payload view (`admin.components.views.members` in `src/payload.config.ts`, `MembersView`) where an admin searches member accounts and grants or revokes beta Premium by hand; the view and its server actions check the admin role again on the server, and an editor who opens the address gets no database query. See [Premium entitlements and billing](../members/premium-and-billing.md). «Cuentas por dispositivo» (`admin.components.views.devices`, `DevicesView`) works the same way: it lists the browsers that created two or more member accounts and lets an admin block or unblock an account with server actions (see [Sign-up limits and blocks](../members/sign-up-limits-and-blocks.md)). The «Publicidad» global is described in [Advertising](../operations/advertising.md).
+`PanelNav` passes `buildPanelNav` whether the signed-in account is an admin (`isAdminUser`); only then does «Ajustes» end with the «Cuentas de la web» (`NAV_MEMBERS_PATH`) and «Cuentas por dispositivo» (`NAV_DEVICES_PATH`) links. That page is a custom Payload view (`admin.components.views.members` in `src/payload.config.ts`, `MembersView`) that lists every member account with its Premium and until when it lasts. An admin searches by name or email, sorts (newest, oldest, last visit, Premium ending first), filters (all, with Premium, without, blocked) and pages through them, and from each row grants or revokes beta Premium and blocks or unblocks the account. It ships no JavaScript of its own: search and sort are a GET form, filters and pages are links, and every change is a server action. The view and its server actions check the admin role again on the server, and an editor who opens the address gets no database query. See [Premium entitlements and billing](../members/premium-and-billing.md). «Cuentas por dispositivo» (`admin.components.views.devices`, `DevicesView`) works the same way: it lists the browsers that created two or more member accounts and lets an admin block or unblock an account with server actions (see [Sign-up limits and blocks](../members/sign-up-limits-and-blocks.md)). The «Publicidad» global is described in [Advertising](../operations/advertising.md).
 
-For an account that can moderate comments (`canModerateComments`: an admin, or an account with «Moderar comentarios»), `PanelNav` also counts the comments waiting for review (`pendingFor`; a database failure leaves the menu without a number) and `buildPanelNav` adds «Comentarios» (`NAV_COMMENTS_PATH`, `/admin/comentarios`) right after checklists, with that count as a badge. The page is the `comments` custom view (`CommentsView`), the moderation queue; its server actions check the permission again on every call. See [Quest guide comments and moderation](../members/quest-comments.md).
+For an account that can moderate comments (`canModerateComments`: an admin, or an account with «Moderar comentarios»), `PanelNav` also counts what waits for review (`pendingFor`: the comments, plus the board's and soul trades' reports when those features are on; a database failure leaves the menu without a number) and `buildPanelNav` adds «Comentarios» (`NAV_COMMENTS_PATH`, `/admin/comentarios`) right after checklists, with that count as a badge. The page is the `comments` custom view (`CommentsView`), the moderation queue; its server actions check the permission again on every call. With the notice board (C1) or soul trades (C2) turned on, the same view adds their queue (`?ver=tablero`, `?ver=intercambios`) with only the reported and hidden tabs, because the rest are private conversations; turned off, they are not named. See [Quest guide comments and moderation](../members/quest-comments.md), [Notice board](../members/notice-board.md) and [Soul trades](../members/soul-trades.md).
 
 «Testers de la beta» (`src/collections/BetaTesters.ts`) is the closed-beta email list Torre edits: every panel account can read and change it, and each change invalidates the server's cached copy. See [Member accounts and sign-in](../members/accounts-and-auth.md#modes).
 
@@ -159,7 +169,7 @@ The dashboard, the panel guide, `PublishStatus`, the step fields, `ColorField` a
 
 ## Roles
 
-Panel accounts (`src/collections/Users.ts`) have a `role`, `admin` or `editor` (`PANEL_ROLES` in `src/collections/editorial-access.ts`), and a `moderateComments` checkbox («Moderar comentarios», off by default) that only an admin can set; an admin moderates comments without it. Members of the site use Better Auth, not this collection.
+Panel accounts (`src/collections/Users.ts`) have a `role`, `admin` or `editor` (`PANEL_ROLES` in `src/collections/editorial-access.ts`), and a `moderateComments` checkbox («Moderar comentarios», off by default) that only an admin can set, whose help text also names the board or the soul trades when those features are on; an admin moderates comments without it. Members of the site use Better Auth, not this collection.
 
 | Action | Editor | Admin |
 |---|---|---|
@@ -173,7 +183,7 @@ Panel accounts (`src/collections/Users.ts`) have a `role`, `admin` or `editor` (
 | Give the «Moderar comentarios» permission | No | Yes |
 | Moderate comments | Only with «Moderar comentarios» | Yes |
 
-`adminOrNotImported(marker)` builds the delete rule for collections that imports also fill: an admin deletes anything; an editor gets a `where` that matches only documents whose marker is empty (a blank `originalUrl` counts as empty). A duplicate drops the marker (`clearOnDuplicate`, a `beforeDuplicate` field hook), so the copy belongs to the editor who made it. An account without a role, such as a session from before roles, is not an admin (`isAdminUser`).
+`adminOrNotImported(marker)` builds the delete rule for collections that imports also fill: an admin deletes anything; an editor gets a `where` that matches only documents whose marker is empty (a blank `originalUrl` counts as empty). A duplicate drops the marker (`clearOnDuplicate`, a `beforeDuplicate` field hook that returns `null`, so Payload does not keep the value), so the copy belongs to the editor who made it; the same hook clears a link field that only one document may hold (`unique`), which the copy could not save otherwise. An account without a role, such as a session from before roles, is not an admin (`isAdminUser`).
 
 The markers themselves are guarded by `importMarkerAccess` (`{ read: isPanelUserField, update: isAdminField }`): only an admin can change `originalUrl` or `importSnapshot`, and only a panel account can read them, so the public API neither returns them to a visitor nor filters by them (the server still reads them without an account for the import and the hooks). An editor who emptied one through the API could otherwise delete what the import created, or make the next import treat the document as if it had no snapshot. Payload keeps the saved value when an editor sends another. The import writes without an account, and a copy still loses the marker through `clearOnDuplicate`. Quest guides, Dofus guides, checklists, achievement pages, standalone pages, class and dungeon pages and the checklists-index global all use it.
 
@@ -181,7 +191,7 @@ The markers themselves are guarded by `importMarkerAccess` (`{ read: isPanelUser
 
 ## Nothing a guide points at can be deleted
 
-Deleting something a guide uses used to leave a hole with no warning (A-17). `refuseReferencedDelete(target)` in `src/collections/delete-guard.ts` is a `beforeDelete` hook on media, achievement pages, metalogros, quest guides and Dofus guides. `REFERRERS` lists, for each target, the collections and exact field paths that hold a reference:
+Deleting something a guide uses used to leave a hole with no warning (A-17). `refuseReferencedDelete(target)` in `src/collections/delete-guard.ts` is a `beforeDelete` hook on media, achievement pages, metalogros, quest guides, Dofus guides and standalone pages. `REFERRERS` lists, for each target, the collections and exact field paths that hold a reference:
 
 | Target | Referenced from |
 |---|---|
@@ -190,8 +200,9 @@ Deleting something a guide uses used to leave a hole with no warning (A-17). `re
 | `quest-guides` | Dofus guide quest parts and the guides of their own quest rows (`parts.ownQuests.guides`, `parts.achievements.ownQuests.guides`), a metalogro's `guides`, an achievement page's `prerequisites.guide`, a checklist step segment's `guide` (`steps.segments.guide`) |
 | `achievement-groups` | an achievement page's `group` |
 | `dofus-guides` | a checklist's `dofusGuide`, its steps' `dofus` and its card's `crown`, and the featured Dofus of the «Navegación» global |
+| `pages` | a standalone page's `parent` («Va dentro de») |
 
-For every referrer it queries both the published documents and the latest drafts (a draft published later would leave the same hole), all at once, each limited to 10 names plus a total. Globals have no drafts and cannot be queried, so `GLOBAL_REFERRERS` lists their paths and the hook reads each global whole (today the `checklists-index` teaser's scene and egg, named «Índice de checklists», the `site-settings` share image, named «Ajustes del sitio», and the `navigation` featured Dofus guides, named «Navegación»). A path can hold a list, as `featuredDofus` does, and the hook compares every ID in it. If anything refers to the target, the hook throws a 409 with a message naming up to 10 guides or globals and the count («Esta imagen sale en 4 guías: …», `src/lib/admin/references.ts`).
+For every referrer it queries both the published documents and the latest drafts (a draft published later would leave the same hole), all at once, each limited to 10 names plus a total. In a collection with drafts the published query skips documents whose `_status` is still `draft`, because a never-published document's row keeps what it had when created and its later drafts live only in its versions. A guide in both lists counts once. When a page and the pages inside it are deleted in one bulk operation, the inner pages do not count against the outer one (`pagesDeletedTogether` in `src/collections/bulk-delete.ts`), and a refused page delete names the pages to move out first («Esta página tiene 2 páginas dentro: …»). Globals have no drafts and cannot be queried, so `GLOBAL_REFERRERS` lists their paths and the hook reads each global whole (today the `checklists-index` teaser's scene and egg, named «Índice de checklists», the `site-settings` share image, named «Ajustes del sitio», and the `navigation` featured Dofus guides, named «Navegación»). A path can hold a list, as `featuredDofus` does, and the hook compares every ID in it. If anything refers to the target, the hook throws a 409 with a message naming up to 10 guides or globals and the count («Esta imagen sale en 4 guías: …», `src/lib/admin/references.ts`).
 
 Achievement page prose is Lexical JSON, which Payload cannot query as a tree. `prosePaths` asks for upload nodes (`value`) and the `poster` of video blocks at each depth down to `PROSE_DEPTH` (6) levels. Images in other rich text are not counted. A new relationship or upload field that points at one of these collections must add its path to `REFERRERS`.
 

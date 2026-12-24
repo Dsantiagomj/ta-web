@@ -22,6 +22,8 @@ sources:
     resource: repo://scripts/import/import-alignment-achievements.ts
   - id: openwiki-source-5405923907e430198e1340e6
     resource: repo://scripts/import/media-by-url.ts
+  - id: openwiki-source-8092c7bdb3b37e9aac9fb6ad
+    resource: repo://scripts/stale-pages-notice.ts
   - id: openwiki-source-b1290e6299419041ad1c504b
     resource: repo://tests/integration/import-achievement-prose.test.ts
   - id: openwiki-source-acf83a7634abf1e37b79d0a8
@@ -30,10 +32,10 @@ sources:
     resource: repo://tests/unit/import-achievement-prose.test.ts
   - id: openwiki-source-6ea04f4ad817c1daf0e775f8
     resource: repo://tests/unit/import-alignment-achievements.test.ts
-generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Achievement prose import
@@ -49,6 +51,7 @@ pnpm import:achievement-prose [--from <folder>] [--apply] [--remote] [--producti
 - Without `--from` it downloads `https://www.torrentearcano.com/<slug>` for every achievement page; with `--from` it reads `<folder>/<slug>.html`, the cached crawl.
 - Without `--apply` it is a dry run: it counts and reports, and neither writes nor uploads.
 - It refuses a remote database without `--remote` and production without `--production` (`databaseScriptRefusal`), before Payload starts.
+- When it published something a visitor sees, it ends with a notice that the pages the server already cached keep the old content until the web service restarts or the one-day cache runs out (`noticeStalePagesOnExit`, see [Cache and revalidation](../architecture/cache-revalidation.md)). `pnpm achievements:alineamiento` does the same.
 
 The report lists the pages with and without prose, the pages with no Squarespace page, how many it updated or left unchanged, the fields it kept because Torre edited them, and every oddity (a screenshot or poster that failed to download).
 

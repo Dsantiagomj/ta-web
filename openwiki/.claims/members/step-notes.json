@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:940d280d4d39c2978d4d00593485af89916af410303b1bcbcdb35ad9a01f7662",
+  "pageVersion": "sha256:9730dcf26b29a22f37d656e7017eeb6c5b9419374d1c4c898de9a001f86ec653",
   "claims": [
     {
       "id": "claim_134d750f53304994b06f1c1fbfaa71d8",
       "statement": "member_note stores one note per member, guide and step as its primary key, with text and updated_at, and cascades with the member, so deleting a character keeps the account's notes.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/schema.ts#L303-L319",
-          "version": "repo-lines-v1:sha256:cfedb16b339d2a678b335bc15d46b69583a0609405c313bc450b4096ae99d2b9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlYjE0ZDA0OWQxMmMzMzcyNGQ4NzUyNDM1OWZiNWFlZGUzYTI4ZjdhNGMwYTI5OTIxZGQ1OTlhMjM3NmZkMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0ZjEyYjAyZDRkM2M2MWI4MGE5YmNhZWRjNWMyNmIxNmJkZGQ3YzZjZjA0N2RiNDUyOGNjNjJhNjVmMmQ3ZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4YzAyODY0ZTcwNDM1YTcxMjM0MWUxYzFjYWE1ZDczMjI1ZDYyNDgyNTBjNDA3NWFkZWExY2JjY2E4OTIwMmIifQ"
+          "resource": "repo://src/lib/members/schema.ts#L322-L340",
+          "version": "repo-lines-v1:sha256:5f7c16caabe8c639f8a35ac612628517c5ebc80da2bdf79116ebda774418f1ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmNzBhNjg1NWM0NmViNmVlODI0OTZkMWNjZjgwYzNjN2EyZjM1Zjg4Zjg2NTI0YjM3ODBhMjNiZTkwNGYzM2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiYjUxMDBmMzFmYzQxYzJmMTUxNWQzZTExYTM3MjZiOWI5N2U3Yjk0ZGViMDQxMjBiOTIyZWRmZjQxMDY3NDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4YzAyODY0ZTcwNDM1YTcxMjM0MWUxYzFjYWE1ZDczMjI1ZDYyNDgyNTBjNDA3NWFkZWExY2JjY2E4OTIwMmIifQ"
         },
         {
           "resource": "repo://src/migrations/20261223_024321_member_note.ts#L26-L41",
@@ -42,33 +42,37 @@
     },
     {
       "id": "claim_5f6f5c0cfd4d4762a395a0181ac4d6f1",
-      "statement": "The /api/notas handlers answer private, no-store and check accounts on, PUT Origin, session, the rate limit, JSON type and an 8 KiB body, the body fields (guide, step and text only, so a stale page sending profile gets 400), Premium for writing, a published guide, and the account note cap (413 notes_full).",
+      "statement": "The /api/notas handlers run through memberRoute, answer private, no-store and check accounts on, PUT Origin, a valid GET guide, session, the rate limit, JSON type and an 8 KiB body, the body fields (guide, step and text only, so a stale page sending profile gets 400), Premium for writing, a published guide, and the account note cap (413 notes_full).",
       "evidence": [
         {
           "resource": "repo://src/app/(frontend)/api/notas/route.ts#L1-L9",
           "version": "repo-lines-v1:sha256:76ec0c10827b5ac5b20297be25df6199aaba542770abb5ac7ae6d8114de1c7a5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTYzYjM5NGMxMWIzNTBhNTFjM2FjYjA2MmJiODc0NGNmYTQxNzI2YTk4Njk2NDQxOGZkNDFkMTAwZTFlOTAzOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTkwNmM2NTY0NmZmNDRhNDc0MmI5OGRmOWRjN2RkYzAzYTk2OGYxN2ZkZmJkZTUyZThhODkwMjQ5MWUwZjRlZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
-          "resource": "repo://src/lib/members/notes-http.ts#L1-L141",
-          "version": "repo-lines-v1:sha256:9cbaedc4cb51b522801976533f42dab4b4cb5eae2ba11cade0d93263fc6578e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4MjQwODhkMjI3YzRhZGZhZjYyNTJmNTMwNmQ1NjliYmNkZDQ4MWRhOGUyODllM2YzZDEwMGIzM2Q3NGEzZjBkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/lib/members/notes-http.ts#L1-L65",
+          "version": "repo-lines-v1:sha256:b51278c8f092133ac591fb9f9c061af0708933d7cf086805a8e9cd26fa1c7beb:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyNDA4OGQyMjdjNGFkZmFmNjI1MmY1MzA2ZDU2OWJiY2RkNDgxZGE4ZTI4OWUzZjNkMTAwYjMzZDc0YTNmMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/route.ts#L1-L4",
+          "version": "repo-lines-v1:sha256:391a646a76d84a604aea0a0f5067c9c91088b2167aabe1f30f1c8b77fd2077ff:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQxOGI4NjFjZTAyMjBjZDBiMTY3YWJlOGFiNmFmZDcxNjFmZWY5ODg2NWZlMWM2ZDZkZWZiNDgyNjUxM2UzYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTU0NGI2MjRlMWRmNDE2Mjc3YWZmM2I4ODRhMjNkOGZmYjFiZTI0OTI4MThkOTU0MGI2ZmZhNDEzYTEwYmU0NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjQ2NDg4ODgwZjAxM2QxMGJiZjUwMmI3YjgyNDgxNWE4ZjI5M2Q1MWFlMjU4Y2EwZDI5OGFhNTA3ZWYxYzY0OSJ9"
         }
       ]
     },
     {
       "id": "claim_dc2883066c5d45c4bbcb07984e7485f4",
-      "statement": "Notes share the /api/progress rate limit counter, keyed progress:<member> at 120 requests per minute.",
+      "statement": "Notes spend SHARED_LIMIT, the progress:<member> counter of 120 requests per minute shared with /api/progress.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/notes-http.ts#L20-L20",
-          "version": "repo-lines-v1:sha256:06798c6c01b8feac92fa43d308f79946159c3b976c5160a9787579a0a2b78cfd:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDY3OThjNmMwMWI4ZmVhYzkyZmE0M2QzMDhmNzk5NDYxNTljM2I5NzZjNTE2MGE5Nzg3NTc5YTBhMmI3OGNmZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDY3OThjNmMwMWI4ZmVhYzkyZmE0M2QzMDhmNzk5NDYxNTljM2I5NzZjNTE2MGE5Nzg3NTc5YTBhMmI3OGNmZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGVhZWM0ZTZkYmMwYzA4MjRlODhlY2E2OWVkZDY3MTM2MWYyMDAzZWFhYjU0YzE2YjFjMmNjZWRmNDUxZDIxZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjJiMjZlM2UwMDZiNWNjOWQzM2MzZmM4Mjc5MjExODdkMzEyOTJhNDA3OWExNTc4MjJmNzY5YjY1Yjg4NTdmNCJ9"
+          "resource": "repo://src/lib/members/notes-http.ts#L18-L18",
+          "version": "repo-lines-v1:sha256:39243d03328cf6981b7dba279ebb6376a4a5a3da0ef9d3e4a27c37faeb95748c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzkyNDNkMDMzMjhjZjY5ODFiN2RiYTI3OWViYjYzNzZhNGE1YTNkYTBlZjlkM2U0YTI3YzM3ZmFlYjk1NzQ4YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzkyNDNkMDMzMjhjZjY5ODFiN2RiYTI3OWViYjYzNzZhNGE1YTNkYTBlZjlkM2U0YTI3YzM3ZmFlYjk1NzQ4YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzEzNmEzNWM2MDAyMWZiNGE1ZjY3YTkzZWNjOTZjYTRjYzg5YjY1ZDJjY2NjM2ZhZjg4NTZhZWVlNmVmYTBhNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjhiNjBkNDJmZjVhZDVmZWJjZjhhMGQ5NjFhNTM4YjA0MDJmN2RkMDg2OGIxNDhkZjVhNzk2MWIxNzVmYmJiNiJ9"
         },
         {
-          "resource": "repo://src/lib/members/notes-http.ts#L55-L72",
-          "version": "repo-lines-v1:sha256:044910c2ea900ded3d3841e8cf9127570d9e5796f691603c6fe9866d867daf48:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmOTZlNzlmZjJhNTg1ODZkOTZiZThmZDIyYThmMzMwNmFmZmY0NjAyY2FlZDE3MDM1NWYzZDUzZjI3OTNjOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3MmZiMjFkMTg1NzAxM2VlNDhlYmVkOTk5YjU3OWMzYTJlZmFjY2NiY2U0M2M5Zjc2Zjc2ZGQzNTUwNDBlZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkNmVlMDA4ODM4YzQ3YjQ1YmFkNjVmZGQxMWQyZTc4ZjA3ZDZkODY3YTVjZWFmZmQzYWJiZTgxMmQ2ZWQxNTMifQ"
+          "resource": "repo://src/lib/members/notes-http.ts#L31-L32",
+          "version": "repo-lines-v1:sha256:f3cc48e37648f44026772d47acca091fc3223081ac974926e1e8de87c400e7d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzI5MTM5MjA0NzhiZmM3MTQzMTZkMTc2MmVjMzYxN2RhMDAzOThjY2MzMDliYmQxNGNhMTJlMDI2MzBhMGI2MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzAxMjI4MTY2YjQyMzM5OGZjYTc1Yjc1ODc2YzU2MjVlMWZlYTMyZGJhYmMwMmZjNDc0NzNhNGIyNjg1ZDY1NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTllNzg0NDE0ZTI0MWE2NWMyNzhiZmFkNDU5MTRhNTA3MTFlMmRhZGVmYmEwYTY0MmYxMWEzNjFkNWY0NTliNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWZlNWVlMTgzYjNmMjQ1MTg1YWQ4N2NkOTYwMmJlNTQ4ODI2NTdjNmU4YzQ1ZGZiNTEzMzliMTg2YWU5ZGMxZCJ9"
         },
         {
-          "resource": "repo://src/lib/members/progress.ts#L346-L365",
-          "version": "repo-lines-v1:sha256:0f376520892527dd6e16dee9df5e5535e45e2158f2ae36231d9cbedf5940e77f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNDQ0YTlhOTZiNTU2NWFkNGQ4NDczMWYxM2FhY2I0Y2RhNzQ2ZjU1ZGI3ZjUzMjhiZWI3ZDVhNzFjN2VlMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1Y2JkNDM5ZDQ2OTM0YWQxZTAxOTRhZjMyYmI5Yzg2ODJjZTZkMjZlMjVhN2I0NmUyNTc0YzgwZWE0MGNiNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkNGI5NzU4ZTNiNTVhZDY1YjBiNDg5N2Q0MWU0Y2NjMzM2NGEwMmRjZGFhMjNhYmJhOTJkNDc5ZjUwNTRiYzcifQ"
+          "resource": "repo://src/lib/members/rate-limit.ts#L62-L62",
+          "version": "repo-lines-v1:sha256:91d7cd9ddc3e51116aa98f3b7c5d28f839150915f26fbcf756c103035b183f51:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTFkN2NkOWRkYzNlNTExMTZhYTk4ZjNiN2M1ZDI4ZjgzOTE1MDkxNWYyNmZiY2Y3NTZjMTAzMDM1YjE4M2Y1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTFkN2NkOWRkYzNlNTExMTZhYTk4ZjNiN2M1ZDI4ZjgzOTE1MDkxNWYyNmZiY2Y3NTZjMTAzMDM1YjE4M2Y1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmU4ODY3YjBhYzBmODVjNWU0NGRlMWE1ZjI4NWJhYmY1ZThlYmY1NjUwZjJkZWJjOWQzYTBiZWQyOTFhZmZmMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
     },
@@ -77,34 +81,38 @@
       "statement": "GET /api/notas returns the account's notes for a guide and canWrite equal to current Premium, so a lapsed member still reads their notes; PUT requires current Premium.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/notes-http.ts#L128-L137",
-          "version": "repo-lines-v1:sha256:b5d1b47619459f09f268fa170215e5fb251552f7743ee7a57aa1350196d6025b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmZjZlNWE2NGI4YzhiMjJhZTAwOWMzODIwMjhlOTlhYWI2ZGJjZTc5ZTdjNGQ1YWE0MTM5OGQxZmU3ZmYwOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1ZDEwODBhOWE1Zjk5Y2VkMzU1ZjY2NGYzYjIyYWUwZjcwYjA0ZWE5ZDBlZjBmNjRmZTVlZDg2M2I1NjE3ZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlZDNkNGYwNDk4NDZkYzhiODQ2Y2I2MjQxM2U0NDI1YmUyZjczZmNlNGRkYmE5OGVhYTY2MWZjNGYxN2RiMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0ZDIxZDY5ODJkYjg1MThhYTRjNjY3MzQyZjk0ZmY4M2E2ZDM2NGU2MzM4N2U1MmI1NjA0ZDZjYjdmODIzZjYifQ"
+          "resource": "repo://src/lib/members/notes-http.ts#L34-L41",
+          "version": "repo-lines-v1:sha256:b65689466b114b5f12f60f67cb489d1d7d86666517754fe98a66e72cd1dc78c5:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjg2YWJlNTFmYzFlOTYxZWU0OTE1OTEyYTA4YjgwMmMzMjhjZDQ4MTY2MTU5MjNjN2M2YjBmNWVkZjU3ZTFjZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGIzMDZjZGQwNWEyYjRmY2E0YTg5ZTQ2NzkyMzQwMDY0NTU1N2YwOGQ0NThlZjY1MzVmMWQwMjEyNzlmYjFiNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTA3ZTQ2YzY0YTkxMjUxMDU1OGZhZjI4MWYwMTQyNzMyNDhhYzYwM2U1NmMxMjcxYmUzY2NiZDMwZmJlNTNhMiJ9"
         },
         {
-          "resource": "repo://src/lib/members/notes-http.ts#L74-L92",
-          "version": "repo-lines-v1:sha256:172b8334ee367c624ddb9992ecd44c5fec6aa38f8a1ea8befd3a320161fe7d9c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmZmJkOTM5ZDFjMmE2ZWExZWQ1NGZkOWFkN2VmNzZiNTllM2E0OGFkMmIzZjFlM2MyMTBjNTU1NmQ3OGYwMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwZGI3NmY0MGU5NmIxM2ViNmFlYjI2NDEyMTQ4ZWVkZTlhYTM0ODI1NmMzYzNjNmRlNzM2MzQ3ZjBjN2Y3MGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyNDg4M2UyMjUxOTViOTBiOWFlYTFiOTg2MTE4Nzk4YjFjNDM5N2QwZjUxZjJmOWYwNDY1MDBlNTEzNzlhOGQifQ"
+          "resource": "repo://src/lib/members/notes-http.ts#L54-L55",
+          "version": "repo-lines-v1:sha256:7565f68ebe37555174758c4352780d087ec5a305fe74d9b4eebe250174ec55e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWZmNmU1YTY0YjhjOGIyMmFlMDA5YzM4MjAyOGU5OWFhYjZkYmNlNzllN2M0ZDVhYTQxMzk4ZDFmZTdmZjA5YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzc3NzIxNTdkMTFjYTg3NjUxNDZiM2ZiNTg5YTdiYmQ1MGJjMjViNTlkYTkwMjkyM2EwMDFiODk2ODRmN2Y2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGVkM2Q0ZjA0OTg0NmRjOGI4NDZjYjYyNDEzZTQ0MjViZTJmNzNmY2U0ZGRiYTk4ZWFhNjYxZmM0ZjE3ZGIwZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTYzNDQ5NTUzNzAyNTU5ZWQyMzg3ZDNjMDI1YjQyZDkzOTgzYWYwMDI1NjNlN2UxMzhhZjE2MTYxZjdiY2IxYyJ9"
         }
       ]
     },
     {
       "id": "claim_5fe35c5fa8984508baf5989ac38b3b61",
-      "statement": "The ISR guide page only marks steps with data-step and leaves a hidden data-notes slot with the guide id; AccountButton looks for that slot on each navigation and imports and renders NotesIsland only when it exists.",
+      "statement": "The ISR guide page only marks steps with data-step and leaves a hidden data-notes slot with the guide id; usePageSlots, run by AccountButton, looks for that slot on each navigation and imports and renders NotesIsland only when it exists.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L303-L303",
-          "version": "repo-lines-v1:sha256:a8256367a2c79781a5f42e9ef0b7fbb89f564bab47a5e1aa4509448763a9f804:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgyNTYzNjdhMmM3OTc4MWE1ZjQyZTllZjBiN2ZiYjg5ZjU2NGJhYjQ3YTVlMWFhNDUwOTQ0ODc2M2E5ZjgwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgyNTYzNjdhMmM3OTc4MWE1ZjQyZTllZjBiN2ZiYjg5ZjU2NGJhYjQ3YTVlMWFhNDUwOTQ0ODc2M2E5ZjgwNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDg5ZDkxZjhjYTcyZDczN2Q5ZThhMTk3NjJhNmVlMjE3NTFmZWE4YTIxMzZlOWJjNGI5YjlhYmEwNzc2NmZlYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDJiZTljOGQyMjc3MGZjOWRkMzUxYzFiMGM5MDQzNjQyMDI0NTliNjI3Mjg0OTQwZTI2NmE0YzY1ZWFiNWI2OSJ9"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L307-L307",
+          "version": "repo-lines-v1:sha256:a8256367a2c79781a5f42e9ef0b7fbb89f564bab47a5e1aa4509448763a9f804:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgyNTYzNjdhMmM3OTc4MWE1ZjQyZTllZjBiN2ZiYjg5ZjU2NGJhYjQ3YTVlMWFhNDUwOTQ0ODc2M2E5ZjgwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgyNTYzNjdhMmM3OTc4MWE1ZjQyZTllZjBiN2ZiYjg5ZjU2NGJhYjQ3YTVlMWFhNDUwOTQ0ODc2M2E5ZjgwNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTVjOWU4MDg1M2ZmY2Q2M2MxMjQ0N2JhMWY0MDZmNTU0ZTQ3M2U5OWI3N2VkNGFlMWRkZjg2YzdmYWVhYzI1NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDJiZTljOGQyMjc3MGZjOWRkMzUxYzFiMGM5MDQzNjQyMDI0NTliNjI3Mjg0OTQwZTI2NmE0YzY1ZWFiNWI2OSJ9"
         },
         {
           "resource": "repo://src/components/game/QuestSteps.tsx#L47-L47",
           "version": "repo-lines-v1:sha256:9bac9168d403c90f49aa932646b8eda1fb18bdffc337bbefd9291dd90671a6e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWJhYzkxNjhkNDAzYzkwZjQ5YWE5MzI2NDZiOGVkYTFmYjE4YmRmZmMzMzdiYmVmZDkyOTFkZDkwNjcxYTZlMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWJhYzkxNjhkNDAzYzkwZjQ5YWE5MzI2NDZiOGVkYTFmYjE4YmRmZmMzMzdiYmVmZDkyOTFkZDkwNjcxYTZlMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2JlNzRiZDBmNjVlODA4NGRjNmQ0OGJjNWQ1NzZmNTUyODU4OTVlZmEzZWQ1OTdiZWZkZDBlMTFhOTdhMmRkZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGFkYzY0MWFjMDIyYTNmYjlmNGY1ZTljOGMzYjNlNzIwMjAxZWE3Y2E3MTE4OGM0ODk0OWExNjI0MTkzNDQwMSJ9"
         },
         {
-          "resource": "repo://src/components/site/AccountButton.tsx#L171-L184",
-          "version": "repo-lines-v1:sha256:048e8abe78feb2021dac0ce7870bc7d3610558e86539ec6cdf532c01b3e36334:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyZGQ3MThhOGViNTYzOWE0NDI5MGRlZDZlMTRhNmRiMGI1ZjFjZmEyOTQ0OTNlZjg5MzY3YzQwZWRhZDM4ZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5MjdhMjcwMTE4ZjU0MTJjOTc3NDdhNGY0YjMxNDZiYTNjOTQ0NGZkOTUxMDJlMzY0Y2Q5Y2Q0NGRjM2JmOTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5NjA3ZTU5ZjBjYTBkMGRkZThmMzc0OGExOGFkODRjMzMwNTM3ZWYyZDQ1ODA2NDViOGVjMDc2MmU0NWVlNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2OTNmYzQwNmM1ZGFjZDU2ZjRkNjMzOTcyYzFjODI3OGY0MzhkOGQ2NjA5ZmNiMWY0ZDMzMTg5YWI3YzRlOWMifQ"
+          "resource": "repo://src/components/site/AccountButton.tsx#L76-L76",
+          "version": "repo-lines-v1:sha256:2f3a1f84d604f16ab38af6b6fcd74130a27228ef21b5b98ec8ab8fb41a6492db:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmYzYTFmODRkNjA0ZjE2YWIzOGFmNmI2ZmNkNzQxMzBhMjcyMjhlZjIxYjViOThlYzhhYjhmYjQxYTY0OTJkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmYzYTFmODRkNjA0ZjE2YWIzOGFmNmI2ZmNkNzQxMzBhMjcyMjhlZjIxYjViOThlYzhhYjhmYjQxYTY0OTJkYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDEyYWVkYzE1ODJhYTQxMGRhYmVmZDhiNjZjNTdhMjlmN2JkNDMzNWI4OGM4MDA5NTgyNTUwMDY3NTA0OWNjNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDNjNTMyODhmNmM0ZjE2NmE3YTY4M2Y4ZTY4YjdlYjg0NmJkYzFkNTMzNjM1MjM2ZTZiNTc2ZjhiNmU0NmUxYSJ9"
         },
         {
-          "resource": "repo://src/components/site/AccountButton.tsx#L493-L499",
-          "version": "repo-lines-v1:sha256:fff61eb41e459e7b8f7d9daab90d0634df027b703f6c860b94e7369cfdd1459c:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDU5ZTI5ZTk3NGVjODI4NjRkNjM0ZGMwMDQ2ZjY4MWVmOGYxNTZlZTY5OWUwMzEzYjU5ZWJmZDNhYzRkZWZmMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzEzMDA0ODQ3ZTA0ZDg4NDEyZjk0ZWFiNmIwNTY0OWQ2MmIwNDIzZDA0OWJiNGIzMjdhODE2MzE2ZDY0NDNjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2Y4ZTEwMmU4MmQ5OTFiMmU3ZTY2OTNjZTVhMzAwMzJmNDNlZjM1ZTY2NGEyYzEyYWIzOTE0ZGNmNzQ5NDZlMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmFlZDE4ZDM4ZWM5ODZhZDRhNWU2M2ZkMjk0NmE2OTE2MjQ4OTA0NjNjOGQ3MjQwODZkNmE2ZjE2MmY4OWQ5NSJ9"
+          "resource": "repo://src/components/site/use-page-slots.tsx#L131-L137",
+          "version": "repo-lines-v1:sha256:fff61eb41e459e7b8f7d9daab90d0634df027b703f6c860b94e7369cfdd1459c:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDU5ZTI5ZTk3NGVjODI4NjRkNjM0ZGMwMDQ2ZjY4MWVmOGYxNTZlZTY5OWUwMzEzYjU5ZWJmZDNhYzRkZWZmMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzEzMDA0ODQ3ZTA0ZDg4NDEyZjk0ZWFiNmIwNTY0OWQ2MmIwNDIzZDA0OWJiNGIzMjdhODE2MzE2ZDY0NDNjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGFlOGM5NDBkMjJkZTNmNmQyYWFmZGVlYThhZjQ2OWFkMzg1MGNlY2FhOGIxN2RmYjllMTE3NmRlOWY0MzMzOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjliNjk0ZGUzMWZkN2M3NDQxZmZlNzc4ZmEwZWIzMDZkNTY0MTU4YzAwODYzYzBhNmI0N2FlMDcwZjA4OThhOCJ9"
+        },
+        {
+          "resource": "repo://src/components/site/use-page-slots.tsx#L32-L45",
+          "version": "repo-lines-v1:sha256:048e8abe78feb2021dac0ce7870bc7d3610558e86539ec6cdf532c01b3e36334:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyZGQ3MThhOGViNTYzOWE0NDI5MGRlZDZlMTRhNmRiMGI1ZjFjZmEyOTQ0OTNlZjg5MzY3YzQwZWRhZDM4ZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5MjdhMjcwMTE4ZjU0MTJjOTc3NDdhNGY0YjMxNDZiYTNjOTQ0NGZkOTUxMDJlMzY0Y2Q5Y2Q0NGRjM2JmOTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhM2Q0YjYwOGY3YjI1YmUxODYzZjFlYmNhNTdlYjkxMjVlOTdjNDIxZWZiODhmYmUxMmVhZDVhZjM5MjI1NzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczODJlNWYxMDIwNDdhODE4YjhmNjE0MGJlOTgxMzMxNjQxMzYxZDU2NjhmMjMyMjczNTNjMTBmODcwMDFhMDAifQ"
         }
       ]
     },
@@ -117,12 +125,12 @@
           "version": "repo-lines-v1:sha256:f26200f20a88c7b4c72195e4dc6955186bb54f4926a3123b10b4756722a33905:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NDgxNzE5NWUwMTdhZjM5NDAzMWNkNzVjOWI4NjNmYWRlZDQ4ZmI0MTJmZDgwYTllNTQyYzExNTZhM2Y3ODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmNTkzYjlhNmFiZGQ3NWVlZmZiNzUzOTIyOTg5NzliOTM3MzUzZDM4ZDI1MzEwODQ3YmRhNzdhODNlN2IxOWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
         },
         {
-          "resource": "repo://src/components/game/notes/NotesIsland.tsx#L1-L163",
-          "version": "repo-lines-v1:sha256:6a14408e525c0c220aa54a2ed8aa628d44c579dcabbdafc6fc1267b7c96f0f58:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkNjY0ZTAwZWE1N2VjMzlkODhmYzNmNjkzNGM0YjcwOTFkYjA1NmE2YzJkNWIxMWE5NzEyMzAwZDA2ZjhkMjNjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjZjI4NjJiNWRmZWQzYWY4YzRkZTg3NGI1YmIyYjJmNzc2Yzc0MGFjZGNhMjAyZDI3YmUxZDcyMzBmOTVmZGUyIn0"
+          "resource": "repo://src/components/game/notes/NotesIsland.tsx#L1-L159",
+          "version": "repo-lines-v1:sha256:db2d86f0407aa868a3d56af1c1f8337dcfac2d0beab4add367cde8b2d60e03b7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkNjY0ZTAwZWE1N2VjMzlkODhmYzNmNjkzNGM0YjcwOTFkYjA1NmE2YzJkNWIxMWE5NzEyMzAwZDA2ZjhkMjNjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjZjI4NjJiNWRmZWQzYWY4YzRkZTg3NGI1YmIyYjJmNzc2Yzc0MGFjZGNhMjAyZDI3YmUxZDcyMzBmOTVmZGUyIn0"
         },
         {
-          "resource": "repo://src/components/game/notes/NotesIsland.tsx#L343-L383",
-          "version": "repo-lines-v1:sha256:c1b96378ab3c3ab32d5fa69aef2bf08e6badd8a1969d366d6c3af13bc1a65b74:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNTAzMTFjMTJlYmE3ZjNlM2M3MWE4Y2MxNTc3NmY0OTU3OWY4ZTVhZTY5ZDE2ODY3MzRhNjY0NWIzYzRiNzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzNjUwNmIzNTBmMTE1NDRjZTVjNGVlNDRlYjhlZjI3OTgxNjE3ZDNhNmIyMWIxNTQyOTAxZWU4YTg5YTJjODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/components/game/notes/NotesIsland.tsx#L161-L379",
+          "version": "repo-lines-v1:sha256:86d2291a8a9f00e3b2e5059842bc959ceea7cd81339827b62f3a8083cf48a7d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjE5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhMDVlOTZlMzgyZGE1Zjk3YzYzZjEzNTI2ODAxZTQyNWRjOWJhZTZhMGQzOGVjNWYyMTdmMzY1OTFlNjZlOTA2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzNDBjNWQzZGMzYTc3MzA3OTNjODkyNzk0OGI1NTk2NjQyMDdmNzliYTg3NzczYzIxNTAwNDQzMTk2MmZkNDg4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://src/components/game/notes/logic.ts#L1-L37",
@@ -139,8 +147,8 @@
       "statement": "The member data export includes the account's step notes.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/account-data.ts#L178-L195",
-          "version": "repo-lines-v1:sha256:bab9d18c6dcf97ce5c598fefc1e4ae17f36458c1bf5f34f90f1e0612edb6def0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3MWY0YmU5ZTYzMjU5ZjEyMTRmODZkNDQyODFlNWU3NDNlNjNhNzQwNGIzOTQ5MjVjN2JiM2I2NjkwMDI5MjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhOTYwOGZlZjc4ZTRhZjRlOWE4YmY1OTgxYmNkZDIwNzg4N2Q3N2ZhYzIwZTllN2JlZDFhY2YyN2JlNThjY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViMzMxNTNlNWU0OTY3NGEyMThhYTZlMTExM2U4MmEzNzI5OGJiODg0NmI3MGM3NDcyOGU0ODk5Nzg4Y2I3YjgifQ"
+          "resource": "repo://src/lib/members/account-data.ts#L264-L274",
+          "version": "repo-lines-v1:sha256:7bc7941d2833252978f72f137ce6ab329f68877ab2701a911dbc1f6763ba1eb4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwOTk4YTZhZDY2YmZjZTcyMTY1MzQxNDkzZmVmZDRjNjU1MTA0ZTVjYWQ1ZTlkODRmNzRhYzE2ZDExM2RjOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmMjlhM2M4MmJiNzA5NTFkMjYyNDE0NzdmYTQ5MWU0YTVlYmUyYzdjMGU4YWFiMDMwMGI1Nzk4MTFjM2M4OGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhYTk3M2ZkMzNmNTUwYmVkMDhkNDRlODM1MjNkNjI0NTMxZjNlZDhmMzY3NWEyODNlODMxOTYyZmUxNGQ4ZTcifQ"
         }
       ]
     },
@@ -149,7 +157,7 @@
       "statement": "The member_note migration copies each character's member_step_note rows into the account, joining notes of the same member, guide and step newest first without repeating equal texts, only inserting missing rows; member_step_note stays unused for one release for rollback.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/schema.ts#L321-L336",
+          "resource": "repo://src/lib/members/schema.ts#L342-L357",
           "version": "repo-lines-v1:sha256:06e76639d5b3f52f490c9f06671c8184b1d52c02d22699cd50958da8503e5443:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmOTE1NzM3YWU5OWQ1YzJkYTljY2FkZGE1ZmVkMmNkODBjNTQyMmY0MzIxOGRmODA1Y2RhZWE5NGM5YTc3NmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyZjNlMTE0MTE2ZDI4ZmFlMDU5NTRkOTAwOTM3ZDhlNzE3Y2FiMjVkNTQ3NjE2YTU0NjhiYjAzNzBhY2E0ZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1YjAyYWQ3NjRmZjUyZTAxZWE3MGIyNWJmMmIyNjAzZjBlNjU0ZWI4MDY3MTYwOWY5NDM5NGIyZGEwMTMwMzcifQ"
         },
         {
@@ -165,6 +173,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-23T11:00:26.233Z"
+    "at": "2026-12-24T11:00:20.272Z"
   }
 }

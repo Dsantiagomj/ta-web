@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c220ab25ac00be5dcc24a47d1ade7ddc88180ab75cb7e126f14beb39b58e4cc3",
+  "pageVersion": "sha256:81ffec813b18adee69216ec9bd3be3710c88e61e24cb4bf505dada82dce7c6fc",
   "claims": [
     {
       "id": "claim_b87b4ebd2889476a94142d23c55927f8",
@@ -39,7 +39,7 @@
       "statement": "GuideViewSwitch is two plain links, «Guía completa» and «Modo compacto» with a Premium tag, marking the current view with aria-current, and QuestGuideView renders it only on the compact guide when accounts are enabled, so the full guide no longer links to compact mode.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L260-L278",
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L263-L281",
           "version": "repo-lines-v1:sha256:acee544f518b59707400311c575a0247e586b0a3be7d7f0c33eb2a57c0d37786:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MTcwMjU3ZDMyMDgxYjE1MWY4ZTNjYTRjNzIwNzZiY2RlZjhmNDNkOTc3ZjNmMTlkMTA2MjAwY2NmZmRlMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwNzk2NDc5NWFkOTE4NThhZDg1ZWNlNzUwNGIwMGM3NTcwM2JlNDA0ZmRjOWI4YTg3M2Y1NGY3NjU4NzczYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0ZTMyY2Q5NmQyN2NiOTliZTU0YzQ0YzExY2I1NTNjZGY3ODEyOTcyN2U0OTQyOTBlNGZhNjczYjZkYzExODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmNTA3NWJkMjU0NTZlYTVmNzJkYWViZGYyODYyZTU0MWYwZDBkOWFjNTZiNmMxZDNjMGI2YmViN2FjODgwNWQifQ"
         },
         {
@@ -57,12 +57,12 @@
       "statement": "In compact mode QuestGuideView drops the zone background, folds each step's screenshots into a closed details element and keeps the next quest card in compact mode through compactNextHref, which rewrites only /<slug> guide links.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L237-L330",
-          "version": "repo-lines-v1:sha256:84a5ce0360d014afea69380db710e6927d5b79b8cfa708956a09acda9bc46f30:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlZWJiMjdiNjcxNTZkYzc2ODc5Yzc4NDcxYTMzNmYxMGNiYTBkNGVkMGU4OWMxZjdkMWU2MDkwMGUwMDZmMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxMDJjMTcyODNiNGU3MWQ0MTc4MzZlMzg5MGQzY2QwZTU5YTk3OTVjNGMzYzI0NjA0NDgwZGI0YjY1NDdlMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L240-L334",
+          "version": "repo-lines-v1:sha256:3da550c29cde50454d3b7024282743184730a2f55e20d566b1857a8a73306112:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlZWJiMjdiNjcxNTZkYzc2ODc5Yzc4NDcxYTMzNmYxMGNiYTBkNGVkMGU4OWMxZjdkMWU2MDkwMGUwMDZmMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxMDJjMTcyODNiNGU3MWQ0MTc4MzZlMzg5MGQzY2QwZTU5YTk3OTVjNGMzYzI0NjA0NDgwZGI0YjY1NDdlMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         },
         {
-          "resource": "repo://src/components/game/GuideBody.tsx#L136-L146",
-          "version": "repo-lines-v1:sha256:2eb44ff08ab42f5d18604e2c6116d4076c7ef181dd5facb99e2e9829a34f57fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjNDhhZGY0ODRlNjcyZDIwYTdhMjM5NzIyNjk5OTg0NjdmZTI5ZGIyZmRlYzc0MzJiNTc1ZDFjNzZiNzJmZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjNjJmNDIzMDIzNGYyMjI4OGZjYmIwYjUzZmQ2Y2Q5NGJlZmIxN2JiNDRlMmI1NjUxYTVmNWU2N2NkN2ExNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzNjFkODZmYjA3NGQ0MDAyN2M2MWE5OWZmOThiMDRmOTFmYzJlYmUyMTRlYmY4MTI5ZjJiMTA2MTRkMTFjZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiNzg2NTc2OWQ0MWIxYjdiODU2ZGUzZjdhNTY0OGU3YzZkYWZjMjEwMTg0OThmYmMxNWE3YmVjYjMwYTBhMTEifQ"
+          "resource": "repo://src/components/game/GuideBody.tsx#L113-L158",
+          "version": "repo-lines-v1:sha256:b1ae0d91ffbe6520ab90a145022addcb55e659f3d719e5ba162269605130a24d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwOWY2Y2QzNjc2NWMzN2Y3MmU5ZjI0ZGYzNTVmMDMwZGQ1ZDUzZWZhYWE3NTExOTQyNWExYmM0MDU0MjI4OTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4MTlmODU0NDdhMTYxNmNlYzQzYmY1ODVmZTZmNjBmY2ZhYWNiNTA1Njc5MTk2MWYwN2U0NGJjZWM2YmMxMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3ZjUwNjQxZTJjZGZjYzAzYmVhMzhjNzRmODUzOTM2ODFiMGY5ODYwY2M0YzRiOWFlNzg4NjgxZDk1YzdiYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4ZTUwYmFlYTZiYWY5NTYyMTQ1YzJjMjg4N2RhZmU0NTZkZjhlYzlmYjM4OTRmN2Q4NDBkNjQ1ZGZkMmI4NzEifQ"
         },
         {
           "resource": "repo://src/lib/guides/compact.ts#L13-L20",
@@ -75,7 +75,7 @@
       "statement": "ShotsToggleAll and GuideOverlay reach QuestGuideView as beforeSteps and viewTools props from the compact route, so their JavaScript stays out of the ISR guide, and ShotsToggleAll renders only when the guide has step screenshots.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L242-L253",
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L245-L256",
           "version": "repo-lines-v1:sha256:f6010a1bb78b48293dc90133256d958cc5c4a225df234953ab604dda768d54c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5YjM1OTE2ZDVhZTZhOTBkOGRmNDkzOWRiOWYxMDNiNWE4NmRhY2Q5NWZhOTMxY2NkZGUwMTM5NmI1NmU1YjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlNzExMjdmN2Y1ZjE3MTdiOTZlN2U5NzY5MGE3ZDE4MWE1MDcyMzdmY2FkMTg4NDBiYmIwOTM0MDIyYTkyMGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmNGE2YTExNTRjNjFiM2RhZGNiMDBkYTYxNDUxZmE4NTFjODY5YjZjNzljZTQzY2E3M2JkMTIxYzczNjY5YTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5Zjg4YzAwYWU3ZWMwY2Y5OWYxMzdjZjA4YTM1YzhjZDBhMTA1ZDQ1ODAyMWM1NzRlMDcxNjdiYTA2M2IzZDMifQ"
         },
         {
@@ -94,11 +94,11 @@
       "evidence": [
         {
           "resource": "repo://src/components/game/overlay/open-window.ts#L1-L51",
-          "version": "repo-lines-v1:sha256:b85c40087d4ada1d457606316fcd309a84421893a19148001c59739eacec229a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwMTQwZDA5NzY5NWMyM2Y2YTcwZjJhNTY5NThjNzE1OTIxYzZjMjI3NTc3ODRiZWFhNzI0OWJhNDQzYjA5YTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMGVmZDY0ZDA5MWE1YWYyYzllMzU5YmMyNzNiODU3ZWMwYTgyMTFjN2M0MDFiOGJmMmJkMTg1NGI2OTY5YTIifQ"
+          "version": "repo-lines-v1:sha256:c6f2f9b26cc7d49e9651d04d7bde59b7a9b7887e292006279be136e36e471a4c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwMTQwZDA5NzY5NWMyM2Y2YTcwZjJhNTY5NThjNzE1OTIxYzZjMjI3NTc3ODRiZWFhNzI0OWJhNDQzYjA5YTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMGVmZDY0ZDA5MWE1YWYyYzllMzU5YmMyNzNiODU3ZWMwYTgyMTFjN2M0MDFiOGJmMmJkMTg1NGI2OTY5YTIifQ"
         },
         {
-          "resource": "repo://tests/unit/guide-overlay.test.tsx#L260-L462",
-          "version": "repo-lines-v1:sha256:45b0b622d049be5e590d9b40badd1d194e048fd0aa91a2ccb177bdb37a79074d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1MWMzY2ZkMmY5YzcwNDc2ZTEzZjQ1ZmU3NDYzNGNkYWQ3Yjc1Y2I2OWUzNmI5N2NiMmJkYWExZDA5ZTk1NTEyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMjM1MjU4OWMzNGQzYzYwNjg1OTMxYjZlY2M0ZDUwOTkxYTdjNTZjOGZiYTI4OTQxMTQ2NTc2OTAyNzJjYWMzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjZmI1NmNlOThkZTNmMjg5NjkxNjEyNmRhMjdlNjIwNzE5ZGQ3ZWY0N2UyN2FiNTJlNGJmNTgyZDM3NjdlOGQ2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1In0"
+          "resource": "repo://tests/unit/guide-overlay.test.tsx#L263-L465",
+          "version": "repo-lines-v1:sha256:64f900a84feddc86b1ce1d1090260e362ae40108f3f634b2b4e37e9312884780:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1MWMzY2ZkMmY5YzcwNDc2ZTEzZjQ1ZmU3NDYzNGNkYWQ3Yjc1Y2I2OWUzNmI5N2NiMmJkYWExZDA5ZTk1NTEyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMjM1MjU4OWMzNGQzYzYwNjg1OTMxYjZlY2M0ZDUwOTkxYTdjNTZjOGZiYTI4OTQxMTQ2NTc2OTAyNzJjYWMzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjZmI1NmNlOThkZTNmMjg5NjkxNjEyNmRhMjdlNjIwNzE5ZGQ3ZWY0N2UyN2FiNTJlNGJmNTgyZDM3NjdlOGQ2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1In0"
         }
       ]
     },
@@ -107,11 +107,11 @@
       "statement": "The overlay reads the steps and Necesitarás rows from the painted compact page rather than from props, moving screenshots apart, keeping their coordinates in the text and making image and link URLs absolute for the separate document.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/overlay/read-guide.ts#L1-L79",
-          "version": "repo-lines-v1:sha256:4fdc09fff78ce3afcff2b0df9dd9fbae4d7dd4ad368e7ca25d76f39259f912c5:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0ZWJkOTUxODJiOTI5M2IwN2MzZTk0NWU1ZjY1MGZhNzQ1MDY1MDc5NmMxNWQzMDJlMjU4N2U0ZjAzNjFjNjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhNzU2M2JiM2ZlYWVjMTY1NGM3ZjZjYjRlNTkwMjRmZmE1Mjk0NGIyYzAwNzMzNmFiYzhjZmUzOGJjY2EzNjIifQ"
+          "resource": "repo://src/components/game/overlay/read-guide.ts#L1-L81",
+          "version": "repo-lines-v1:sha256:69735b8936784a66d4f15d99264019f5067a2017d5906d0ef81335e58df1bab3:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0ZWJkOTUxODJiOTI5M2IwN2MzZTk0NWU1ZjY1MGZhNzQ1MDY1MDc5NmMxNWQzMDJlMjU4N2U0ZjAzNjFjNjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhNzU2M2JiM2ZlYWVjMTY1NGM3ZjZjYjRlNTkwMjRmZmE1Mjk0NGIyYzAwNzMzNmFiYzhjZmUzOGJjY2EzNjIifQ"
         },
         {
-          "resource": "repo://tests/unit/guide-overlay.test.tsx#L136-L163",
+          "resource": "repo://tests/unit/guide-overlay.test.tsx#L139-L166",
           "version": "repo-lines-v1:sha256:0f4a66312c6df7c7fdeaea054fc9f53a2a8d39251a62c9473f81787e7daea4c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMjI3ZWE1YTAwZjgxNjI5MWEzMTZiMzA0NWNiNDA4OTI4YzI1YTVhY2JiNGZkYjM5NGEwM2RkOTViM2RmNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5YzA5NGJhNTg4ZDIxYWYyM2VjYzQzZmQ1ZjYxYWE4YWY0MzVhNzc1M2NhYzVjN2RhMGY0ZmYzNTI3M2YyMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlOWZjMTcwZTBhMjdlNjRkZTg5MjA5ZjdmMGQ5NjUwYzBkY2VkMTIxZGVjZWY0NzUwOWNhYzA3ZWY4MjBkYjgifQ"
         }
       ]
@@ -121,12 +121,12 @@
       "statement": "The overlay's step is saved per guide in localStorage under ta-encima:<slug>, clamped to the guide's step count and falling back to the first step when storage fails; while the window is open the page marks that step with aria-current step and an «En la ventana» label.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/overlay/GuideOverlay.tsx#L18-L47",
-          "version": "repo-lines-v1:sha256:5cd152d03c2c5e6ace804820eaf2c29df16eb217d882a029d2551469a03dc754:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiYjFiY2QwMzliMzUyMDVhMjRkOGNhYWFhMDE5ZTBjZTNhY2ZiZGYxMjg4M2NhODZiMTU2MzcxZGU0MzZmZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmZmJlZmY3ZDVhMjYzMDA4MmNiZDRiMTgxMzU0ZjgwMGI5ZmIwODI4MDE3ZTg4OTU4M2FlZGU4MzE2NTEwOWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhZTRiM2YwOTliZWE5YjAxNGI3MTM3NzcxN2JhMDkyODIzYzQyYTk0ODE5MjZlMDI4M2U1MmVkMDMxY2IxYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhZThjOTQwZDIyZGUzZjZkMmFhZmRlZWE4YWY0NjlhZDM4NTBjZWNhYThiMTdkZmI5ZTExNzZkZTlmNDMzMzkifQ"
+          "resource": "repo://src/components/game/overlay/GuideOverlay.tsx#L23-L53",
+          "version": "repo-lines-v1:sha256:a2db8d21408ce2acc6330832490763e253cab300dc7f68b7bdd3942ac7178300:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiYjFiY2QwMzliMzUyMDVhMjRkOGNhYWFhMDE5ZTBjZTNhY2ZiZGYxMjg4M2NhODZiMTU2MzcxZGU0MzZmZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmZmJlZmY3ZDVhMjYzMDA4MmNiZDRiMTgxMzU0ZjgwMGI5ZmIwODI4MDE3ZTg4OTU4M2FlZGU4MzE2NTEwOWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhZTRiM2YwOTliZWE5YjAxNGI3MTM3NzcxN2JhMDkyODIzYzQyYTk0ODE5MjZlMDI4M2U1MmVkMDMxY2IxYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhZThjOTQwZDIyZGUzZjZkMmFhZmRlZWE4YWY0NjlhZDM4NTBjZWNhYThiMTdkZmI5ZTExNzZkZTlmNDMzMzkifQ"
         },
         {
-          "resource": "repo://src/components/game/overlay/read-guide.ts#L81-L99",
-          "version": "repo-lines-v1:sha256:24fdd2d9c10a8c5b58d2c7e62c31e4cf0a5c9e27796b2ca55d82fd1e3330ec48:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkYzU5YWZjYTYwZWM3NGVhZjI5ODNkMjVmZTQ5MjYyN2YwY2I0YTc0ZGNlNGE5ZTAyOGMzOGNlYTNmNzFjOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljMjNjZDE2NzM0YjVmNWY3NDYxM2E4YzBhNDU4NmEwZDk0ZmY2Mjk2MmU0YTUzZjk0ZTU2ZTAxMzM0Yzk1YTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/components/game/overlay/read-guide.ts#L74-L97",
+          "version": "repo-lines-v1:sha256:5cd95165b90a8bb944f04a0c9a5643edc47fe726c2ba3683229c692aec0225d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1MTU1NzM4MTdhOWFhNDY4Nzk5MGQxMjdmMTNhYjgzNzhhZWVhNjM4NGZhYTg5OWU3OWFiYzAyZWQzYzg5ZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwOTNmNzUxNjBmZTZmZjRmMDQzN2FmOTZjMDY1NTU1MGU2YjgxYzEwOTM4ZmRkMDY3MTViZjM5YWIwODhmYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -139,8 +139,8 @@
           "version": "repo-lines-v1:sha256:56715f228bdd7a8feb57a50000414b318368679b3ac192d308a10b7dd56637a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4NTUwMDc3OGFlMDZkYTIwZWZmY2I4YWNlNmJiM2Y0YWM2MGE1MjYxYWFhYzE5Njc5OWExODBkYWE5ZDRhY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5NjhhMDNmNzBkN2M2YmU3YTcyM2ZjZjQxYjJjZjg0YTdmYjMzNTMxNGRjOGYzZjI1ODc1YTEyZWI2MDI0NjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/components/game/overlay/use-overlay-window.tsx#L14-L64",
-          "version": "repo-lines-v1:sha256:adc78932cd2c9afe98b8ecd41307c4bb3a9cd40ee482b2dad30bbcac9913c875:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3MjU5MDQwMjE5YmRmYzdiNGMyNjYwYjU4ODNiNzdkNjdlNTgyZmMyOTIzOTZjNjUzZjAyY2JjYWM2YzNjOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxMTZmZTk3NjgxZDEwNTFkM2YwNzEyYjU1OTMwMmRjYmM0ODQxN2E3OThkNjJlYWZjYjgyNWY1YjQ1Y2MwODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4NDAwNzJjZWRkODA5MjYzN2NjZWQ3ZGE0NjJkMjFlMjhkNDg3Yzk5NzE2YTA0ZjJiNDQzMTJkMjNmMjMzYmEifQ"
+          "resource": "repo://src/components/game/overlay/use-overlay-window.tsx#L19-L81",
+          "version": "repo-lines-v1:sha256:0445ae8131d5d657e8cce3eb349e7bb836cb686772b453fc92c91099d4395a9f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkYjc4ZGJhZGM4YWRmZDUwNWFmY2NlNzkzZjU0NDI2YTBmYTllY2YzMWYzNjdmMGJhMzM3MjJkMWYxMmQ5NDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2N2I5YjQwMDRmODZmMTcwMTk5NDUwNzcyNzJiNzc5MjhjNDRhYTQ4MTEyNjZlMDRmZDcwZmYxNmNiNGI1YTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4NDAwNzJjZWRkODA5MjYzN2NjZWQ3ZGE0NjJkMjFlMjhkNDg3Yzk5NzE2YTA0ZjJiNDQzMTJkMjNmMjMzYmEifQ"
         }
       ]
     },
@@ -149,12 +149,12 @@
       "statement": "The «Encima del juego» button and its blocked message are hidden below 48rem and on coarse pointers, and a popup window warns that it does not stay on top of the game.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/overlay/overlay.css#L55-L60",
-          "version": "repo-lines-v1:sha256:ddc263cefee120e62c145ecc29bf8dfd64fd8ccba2102ed2593678d6ea6040c1:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjk1MTgyM2U2NWZkNWVjZmJjOTZjZDQxMTEyMWY5YWM2Mjc5OThkNzdkMjBmNjlhYmJlM2E1NTlmYjQ4ZWU2NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzcyZWVjZmYyNzMyOWNhMmVhODE4OTBjMTFmODljNTVkMTAwNzYwYjg1N2M0MzZkNmE5NzVkNDllOWUwNDlkZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzQ0OGZjMWMwOGU1ZDNmMjI1OTE1NDZlZjkxNDM2ZGRlMjU1Yjk3MzU0ZGI3YTQ5ZDdlN2E2Njg1MTUxNGViOSJ9"
+          "resource": "repo://src/components/game/overlay/overlay.css#L72-L77",
+          "version": "repo-lines-v1:sha256:ddc263cefee120e62c145ecc29bf8dfd64fd8ccba2102ed2593678d6ea6040c1:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjk1MTgyM2U2NWZkNWVjZmJjOTZjZDQxMTEyMWY5YWM2Mjc5OThkNzdkMjBmNjlhYmJlM2E1NTlmYjQ4ZWU2NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjNjODBmNTAzNmE3M2M3NWQ4YWMyZGI1MzMyNzBmMDFmYzllMTBmMmMxZTNmOTUzMmY0N2NhZDkzNDEwNzNkZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzQ0OGZjMWMwOGU1ZDNmMjI1OTE1NDZlZjkxNDM2ZGRlMjU1Yjk3MzU0ZGI3YTQ5ZDdlN2E2Njg1MTUxNGViOSJ9"
         },
         {
-          "resource": "repo://src/components/game/overlay/strings.ts#L1-L30",
-          "version": "repo-lines-v1:sha256:e8853c24bd89800b7de37078831f5700093c8b78416dc910460e368c11a3857c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhMmEzNDU3ZTIxYWVmZDk2MzY2Y2ZjODdkMDE0NDQxZjAyY2U1NGM0MTM2MmZmNzQyODQ4NDE3ZjBiNjQ2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjZWI2ODZiN2NjYjgxODg3ZjRhNjA3ZjhkYzBkNzY0NzlmZGMxMTE2MGVkYTU3NzUxNTUwOTU1ODE0NmU0ZDUifQ"
+          "resource": "repo://src/components/game/overlay/strings.ts#L1-L32",
+          "version": "repo-lines-v1:sha256:57480d59ac32e34a496f2420c732e10c3ad58e17fddf05deedc3e3ad177225fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhMmEzNDU3ZTIxYWVmZDk2MzY2Y2ZjODdkMDE0NDQxZjAyY2U1NGM0MTM2MmZmNzQyODQ4NDE3ZjBiNjQ2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjZWI2ODZiN2NjYjgxODg3ZjRhNjA3ZjhkYzBkNzY0NzlmZGMxMTE2MGVkYTU3NzUxNTUwOTU1ODE0NmU0ZDUifQ"
         }
       ]
     },
@@ -170,27 +170,27 @@
     },
     {
       "id": "claim_69a4046f2726431d8a85767ab3a886a9",
-      "statement": "QuestHeader renders an empty data-overlay-guide slot on the full guide and the checklist progress strip an empty data-overlay-checklist slot; only for a Premium member the account button finds either slot, imports OverlayPortal (one lazy chunk exporting both entries) and renders GuideOverlay or ChecklistOverlay into it through a portal with the page's h1 as title.",
+      "statement": "QuestHeader renders an empty data-overlay-guide slot on the full guide and the checklist progress strip an empty data-overlay-checklist slot; only for a Premium member the account button's usePageSlots finds either slot, imports OverlayPortal (one lazy chunk exporting both entries) and renders GuideOverlay or ChecklistOverlay into it through a portal with the page's h1 as title.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/QuestHeader.tsx#L145-L155",
-          "version": "repo-lines-v1:sha256:95b961649f3e2c148b9a92913dd44b81b3063a484f97e9f0574c90e7312afd16:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNTJjNDQ0MTA1MjczZjMxYmMzODdmMjVkZDIyNDhjMzI3ZDYzNjRkZTZjZGZjMDZmZmM2YzliYjRmNjAzZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzAwNDg0N2UwNGQ4ODQxMmY5NGVhYjZiMDU2NDlkNjJiMDQyM2QwNDliYjRiMzI3YTgxNjMxNmQ2NDQzY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2NDUyZWJhYjA0NTM1MTcwMWE2YTc4ODllNTI3NmNmN2EwNWRiNGYzMzEyNThjNWYyOWIwZWJlMmM0YTdmN2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3NDE2NGRkNzE5MThhZjI1OGU1ZGY2MGY5NTA1OTgwZTRmNmFjMWE5NGI5NDFjN2NhZWVlZmM4YTU0ODRmZDMifQ"
+          "resource": "repo://src/components/game/QuestHeader.tsx#L151-L162",
+          "version": "repo-lines-v1:sha256:2db8040e43da825d7e5d1f005f94b3c127daf2d20e66d847af541db06e910b70:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNTJjNDQ0MTA1MjczZjMxYmMzODdmMjVkZDIyNDhjMzI3ZDYzNjRkZTZjZGZjMDZmZmM2YzliYjRmNjAzZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzAwNDg0N2UwNGQ4ODQxMmY5NGVhYjZiMDU2NDlkNjJiMDQyM2QwNDliYjRiMzI3YTgxNjMxNmQ2NDQzY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2NDUyZWJhYjA0NTM1MTcwMWE2YTc4ODllNTI3NmNmN2EwNWRiNGYzMzEyNThjNWYyOWIwZWJlMmM0YTdmN2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3NDE2NGRkNzE5MThhZjI1OGU1ZGY2MGY5NTA1OTgwZTRmNmFjMWE5NGI5NDFjN2NhZWVlZmM4YTU0ODRmZDMifQ"
         },
         {
           "resource": "repo://src/components/game/overlay/OverlayPortal.tsx#L1-L21",
           "version": "repo-lines-v1:sha256:0ec81c1eb5f4464455b56e81a89e661b92963e746828202cd65416e24549a760:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/components/site/AccountButton.tsx#L243-L268",
-          "version": "repo-lines-v1:sha256:8c33563faa1238f33f942e3b7e4b4f6c2335bc52ef33e9d6548e12026afb5a04:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3NDhiNWQzNmUxNjIwMjA5ZmZlOWJjOTYzODI0MWNmM2I5ZGVlMDdkYWQ2YzI4YTBkOGM3Yzk3M2IzNDk2YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NmEwNTY2MTc0MjdkMjA1ODk5YzNmMTUyMWQwYmE4Y2E2NzU1NjBiYzg5NmIyZTY3NzE2ZTBjM2QzYjU2N2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwNDFkMjdiYjg2MTA2ZTYwMWMxNGVjODM0ZDhhYjRkMWRiYmVkYzIwNGQ1ZDE1ZWYxNDNjODQ4ODc1MWEyM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwYzlmMTI1MzVkMzYwNjBhNDlmMzNlODhiODUyMzdjZTk3ZDdjNjk5ZTk0NjI1MjBlODVjMzAzNzcwYTljYjUifQ"
+          "resource": "repo://src/components/site/use-page-slots.tsx#L62-L85",
+          "version": "repo-lines-v1:sha256:4a4834738ccb36e28a6d2507dfde89dc81267be5d7a460144fa51e212d747900:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3NDhiNWQzNmUxNjIwMjA5ZmZlOWJjOTYzODI0MWNmM2I5ZGVlMDdkYWQ2YzI4YTBkOGM3Yzk3M2IzNDk2YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlODcwNGUyMDc5ZjhiYTZmODgzN2Q5MDE0Y2VlNjg3NzljMDJkOWIzYTRkYzdmNjdkZjg0ZDc3MjBkNjE3ZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwNDFkMjdiYjg2MTA2ZTYwMWMxNGVjODM0ZDhhYjRkMWRiYmVkYzIwNGQ1ZDE1ZWYxNDNjODQ4ODc1MWEyM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2MTQ3OTRiMGMxYjI2Yjk5ZjcxOTA3YzU2ODJhMGU3NzVlZTkwN2I4ODMwN2U3NTc1YTkwZGMzODViYTQyZjkifQ"
         },
         {
-          "resource": "repo://tests/unit/checklist-overlay.test.tsx#L161-L221",
-          "version": "repo-lines-v1:sha256:c870539ef05d93ad1b6b233e08a4560f2c37d10759735210aba1870308a145b0:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhNzdiZTQ2MDhlZmJlMDdkYTMwNjE5OGUyOWJjYzIyNTdjN2ExZGYyMWUwN2E0MjY1ZTNhZmU3ZmU3NzA1NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlMmUyMDMzMDY4OTYxMmMxZDIxYTg0Mjg3MzRlMzU1NTJmN2JkODBiNzY4NGM2NmYzY2JmZjA1MmRmNmFlZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyZjE5MTdiOGViYjI1ZDZhMzIwYjdjZDEwMjYxYjdjMTUxZGU5YTZiZmM4MTc1NjkzNWM0NGU5MGEwZDNjNmYifQ"
+          "resource": "repo://tests/unit/checklist-overlay.test.tsx#L170-L230",
+          "version": "repo-lines-v1:sha256:c870539ef05d93ad1b6b233e08a4560f2c37d10759735210aba1870308a145b0:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhNzdiZTQ2MDhlZmJlMDdkYTMwNjE5OGUyOWJjYzIyNTdjN2ExZGYyMWUwN2E0MjY1ZTNhZmU3ZmU3NzA1NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlZmFmYmNlYTg1M2VhNTUwYmVjOWE0NzQ2OWMyOWUwMjEyMDU2N2I3ZmQzYzZhNGVlZmRhODg0ZTg1YzYwMjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyZjE5MTdiOGViYjI1ZDZhMzIwYjdjZDEwMjYxYjdjMTUxZGU5YTZiZmM4MTc1NjkzNWM0NGU5MGEwZDNjNmYifQ"
         },
         {
-          "resource": "repo://tests/unit/guide-overlay-slot.test.tsx#L40-L110",
-          "version": "repo-lines-v1:sha256:9508a48729baef3cfc3f50ba00cbe0c34a825aeb3712f215b4b91d8d1964842d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkYzU1MTBmZjAyOGFjZjVhYWRhOWE2YTYwYzg0ZmVjMzA4MjFhN2U5OTQ2ZWYxMzI5YzEwYThhZTVlMGVjOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2ZDc3MjZhZGMyZjQ5OTc0NDdlNWI0YTJjMzI3NTA5Nzg0YmIwYjU5NmUxNWIzYmMzOTRhNTU0MmFhN2Q5YTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxYTViMzlhMDJhZjQ2ZTgxYjE3ZGE3YzY0ODM2NTE5MTFjZDgwZmU2Mzk0OGZkNGU3Y2M3MTI5Y2VkOTk0NDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MWEzNmE5Mjk5NGYxZjE3ZDQzNWQxZThlN2IxNTMzOWE1MjY0Njc1MDExZGY1Mzc2MDU5ZjY3OWQ5N2QwYzEifQ"
+          "resource": "repo://tests/unit/guide-overlay-slot.test.tsx#L46-L133",
+          "version": "repo-lines-v1:sha256:0fa76058df31147be187763171b9d598485a69e82caa527c1dc3db339d3a5447:eyJzZWxlY3RlZExpbmVDb3VudCI6ODgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkYzU1MTBmZjAyOGFjZjVhYWRhOWE2YTYwYzg0ZmVjMzA4MjFhN2U5OTQ2ZWYxMzI5YzEwYThhZTVlMGVjOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2ZDc3MjZhZGMyZjQ5OTc0NDdlNWI0YTJjMzI3NTA5Nzg0YmIwYjU5NmUxNWIzYmMzOTRhNTU0MmFhN2Q5YTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxYTViMzlhMDJhZjQ2ZTgxYjE3ZGE3YzY0ODM2NTE5MTFjZDgwZmU2Mzk0OGZkNGU3Y2M3MTI5Y2VkOTk0NDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MWEzNmE5Mjk5NGYxZjE3ZDQzNWQxZThlN2IxNTMzOWE1MjY0Njc1MDExZGY1Mzc2MDU5ZjY3OWQ5N2QwYzEifQ"
         }
       ]
     },
@@ -199,16 +199,16 @@
       "statement": "The checklist window keeps no progress of its own: readChecklist reads every step from the page's step list and the quests (state, lock, how it is marked) of each step the page already loaded, a MutationObserver rereads it on every repaint, and marking clicks the page's own quest checkbox or «Completar paso» button.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/overlay/ChecklistWindow.tsx#L141-L216",
-          "version": "repo-lines-v1:sha256:9c8ec544fd964f0925b9ea5bcc28dc50294331ed3af270fd4fdd9fcf03f23cc6:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiN2YzY2E1ZGI0NjAzZTE0MWJmZDAzY2FhOGZlMWYyNTMyODg2NWI3YmMxMmE3ZWNkY2M2YzExZGY2MTA5NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3MDVkY2FiZTI1OWYwNWNhYjY0OTM2YWM2MGQyN2UxNWNlZjZmMTEzNjJhZmY2NjQ5NTA2M2M0ZTc0NjYyZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkZWU2ZGQ0ZDJjODc4NzRlZTM2ZDcwMTUyZTBjNTY5OWExMTM0MTM1ZGEzMGU0OGM2MGJmOTQ4ODdiM2I2MTUifQ"
+          "resource": "repo://src/components/game/overlay/ChecklistWindow.tsx#L142-L219",
+          "version": "repo-lines-v1:sha256:4425aa90f5f608e4b31d3085fd81b5454fc19cccd9c848f12af965484d77edfd:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiN2YzY2E1ZGI0NjAzZTE0MWJmZDAzY2FhOGZlMWYyNTMyODg2NWI3YmMxMmE3ZWNkY2M2YzExZGY2MTA5NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3MDVkY2FiZTI1OWYwNWNhYjY0OTM2YWM2MGQyN2UxNWNlZjZmMTEzNjJhZmY2NjQ5NTA2M2M0ZTc0NjYyZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkZWU2ZGQ0ZDJjODc4NzRlZTM2ZDcwMTUyZTBjNTY5OWExMTM0MTM1ZGEzMGU0OGM2MGJmOTQ4ODdiM2I2MTUifQ"
         },
         {
-          "resource": "repo://src/components/game/overlay/ChecklistWindow.tsx#L36-L100",
+          "resource": "repo://src/components/game/overlay/ChecklistWindow.tsx#L37-L101",
           "version": "repo-lines-v1:sha256:bd6de78192985a9f21cfdcfec4c70a080937859a9c9d5cc7ee06abf22f9511e3:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljZTRmNjZiNjlmODFhZDAxZTgxOWFjOTQ0MmYyOWJiYjhjZTA3ODQ0M2NlMDlhOGYwZTYxNmQwZmZlNTUzMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxMzVjNDlhODRiYjk3OGRiYTZlYjlhMDlhZmIzM2JlOGY0ZDE1OTY4MTM1NzZjMGUxOGUwNDA3ZjlhZGFiNWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlYjQ1NmM4ZGY4ZTU3ODQ0ZDliNGI1YTQzMDMzODgxNjc5ZjJmN2U0ZWRiNjhjZjFmY2RhNGMxYjNlYzc0NjYifQ"
         },
         {
-          "resource": "repo://src/components/game/overlay/read-checklist.ts#L1-L124",
-          "version": "repo-lines-v1:sha256:5e2e343bbeac1b5108bac9884b2ea5892834a8f4472d75a674e3fa52e4ca0449:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3YTUzN2YyYTU4NjI2NzQxNzc3N2UwMmJlMzMyMmVjMDIwNWQ1YmZlYWY1MjExNmE0YjZhZGM3MWFiNzVhZTRjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmN2E1YTU3MWI0MGE4MjdkMWRlODU5NjUyNDgzNzg0MzQxOTk4YzBjYTFlZTIwM2E3Nzg2MTIxYzM5ZjFiM2FiIn0"
+          "resource": "repo://src/components/game/overlay/read-checklist.ts#L1-L118",
+          "version": "repo-lines-v1:sha256:4475a9a927bb71f8c67874d1a49be6297cf32069fbe9cb4cd326275fdd4e0e5e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3YTUzN2YyYTU4NjI2NzQxNzc3N2UwMmJlMzMyMmVjMDIwNWQ1YmZlYWY1MjExNmE0YjZhZGM3MWFiNzVhZTRjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzMmI5NzlmYzMzMGQzYTk4M2ExMmQxZjk5MTEyZWRlNGRiN2VlOTlmMmIwMWNjZGUyMDFhMmJhNjc1OWY4ZDkwIn0"
         }
       ]
     },
@@ -217,11 +217,11 @@
       "statement": "The checklist window opens on the step chosen on the page, or the first step not done, at its first quest that still asks for something.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/overlay/ChecklistWindow.tsx#L42-L60",
+          "resource": "repo://src/components/game/overlay/ChecklistWindow.tsx#L43-L61",
           "version": "repo-lines-v1:sha256:96e24ddc2d5588ba818e5877a03a8f7df66ab41e74c7827b95463ef481df5073:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwNTgyNDJjMjYwZDFiZTVmYzY1MjBmMzBkNDQ1NWI5ZTdjZDI0MjM3NDAzZTJlZDBiYzFiZjEwZmRiMzNhYzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwMmUxOTczZjRhNzNjODMzOGNhY2YwYzMxMjQwNmU4OTNkYWFlOTczNTY4OTgyZWUzYTk0NTAyN2VhMzNhMjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0ODlhOTA2YjYwZDg1YjUzYjRmZTE4NDFhZWYxZWU0ZGEyNWI3NzIyNGI3NzZjZjVkMmNmYTE4ODM3MjBkZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyOTQ0MjIwZmU1ODFmMjc1ZDZkNmE2YWU2YzM4ZWIzOWQ1MjdmMzVmNjhjNGI2ODQ3NzdhYjdkNzAxMTEwZjgifQ"
         },
         {
-          "resource": "repo://src/components/game/overlay/read-checklist.ts#L172-L200",
+          "resource": "repo://src/components/game/overlay/read-checklist.ts#L185-L213",
           "version": "repo-lines-v1:sha256:8e4576ea4796a04ec7150e55287b3189b891cff1bd4555fc678ce40a33b4da3b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3ZTMyODg3YmJiZTQ0OWYyZGYwOGYxNjFiOTZiMzkxMWE5Y2I2YThkYjZiYjE0NTZiMDE1NmU5ZTE0Y2MzZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkYzNhNzAxZmJkMmQ1NmJkZDYxYTk5MGJjY2YxZGZmYTYzMjdkOGE1YWIxY2IyODgzMTY4NzBlYzQ0YTg4ZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5NzExMGNmZjk5Njk3YzY3YjdmZDllNTZiNGQ2MjQ4NTJkNDc4NmNhZjcyNjdhNzZmNjY1ZjkwMTU2NGE2NTcifQ"
         }
       ]
@@ -231,15 +231,15 @@
       "statement": "After «Hecha» marks a quest, the checklist window waits 350 ms and moves to the next unsettled quest of the step or back to the first one left unmarked; when none is left it presses the page's «Completar paso» unless already done and moves to the next undone step, and when the page did not change it says «No se pudo marcar. Mira la checklist.».",
       "evidence": [
         {
-          "resource": "repo://src/components/game/overlay/ChecklistWindow.tsx#L141-L216",
-          "version": "repo-lines-v1:sha256:9c8ec544fd964f0925b9ea5bcc28dc50294331ed3af270fd4fdd9fcf03f23cc6:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiN2YzY2E1ZGI0NjAzZTE0MWJmZDAzY2FhOGZlMWYyNTMyODg2NWI3YmMxMmE3ZWNkY2M2YzExZGY2MTA5NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3MDVkY2FiZTI1OWYwNWNhYjY0OTM2YWM2MGQyN2UxNWNlZjZmMTEzNjJhZmY2NjQ5NTA2M2M0ZTc0NjYyZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkZWU2ZGQ0ZDJjODc4NzRlZTM2ZDcwMTUyZTBjNTY5OWExMTM0MTM1ZGEzMGU0OGM2MGJmOTQ4ODdiM2I2MTUifQ"
+          "resource": "repo://src/components/game/overlay/ChecklistWindow.tsx#L142-L219",
+          "version": "repo-lines-v1:sha256:4425aa90f5f608e4b31d3085fd81b5454fc19cccd9c848f12af965484d77edfd:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiN2YzY2E1ZGI0NjAzZTE0MWJmZDAzY2FhOGZlMWYyNTMyODg2NWI3YmMxMmE3ZWNkY2M2YzExZGY2MTA5NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3MDVkY2FiZTI1OWYwNWNhYjY0OTM2YWM2MGQyN2UxNWNlZjZmMTEzNjJhZmY2NjQ5NTA2M2M0ZTc0NjYyZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkZWU2ZGQ0ZDJjODc4NzRlZTM2ZDcwMTUyZTBjNTY5OWExMTM0MTM1ZGEzMGU0OGM2MGJmOTQ4ODdiM2I2MTUifQ"
         },
         {
-          "resource": "repo://src/components/game/overlay/read-checklist.ts#L150-L170",
+          "resource": "repo://src/components/game/overlay/read-checklist.ts#L163-L183",
           "version": "repo-lines-v1:sha256:fa0c5d1fcda39e1f43c0a3332a4ae849be02ed89300117dcb9dfb561e5891015:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1OGJhZTMzNDg1NzcxZmI4MzE3ZDNmOTg2ODM3MmI1YmY0YWVjMTRmZjJlMjI0MTg2YmM0YmZmYzg5YmI2MWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjNDhkYmEwMTI1YzllYTI1ZTk0MGM2MmFmOTNjMDdmZDJiYTU5NzhlMmRjMmEwYTUzZWE3YWY0ZmY1NGEwYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxY2I0NzQ4ZmQ0Nzg0MWM3OTUyZWFiODFiMzI5NzE3MDU0MGE2YzI3MzEyYWJiZDIyZjAxZjFjZTc4YzUyOGEifQ"
         },
         {
-          "resource": "repo://src/components/game/overlay/strings.ts#L65-L67",
+          "resource": "repo://src/components/game/overlay/strings.ts#L67-L69",
           "version": "repo-lines-v1:sha256:39f0d427facd238550391afc38b28bac34b5bcb64df3bafca9c7babca9799575:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjdhOTc2MmI5YmRlZTBlMWMwNDIwZTI3N2Y4MjYxNGIwOGU0OTJkNTliNGI1NzBlMzA2ZmM4N2Y5MTM3NTU5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWFkZjdjNDhiNjVlNWFiNjE5ZGI2MDIxODI1MWJhYTM1MjllNTcxYTU0OGQ3MzU4NWU4MjA3MmQ3YTRjNGFhOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjA3ZTU1ZjhkNzE2OTk4OWUyN2JkYTEzMjdkYmFjMjlkNzc3NGNlYjM3MDMyZWI1YjNkNDVlYmM5NTFlZjM1NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
         }
       ]
@@ -249,15 +249,15 @@
       "statement": "For each quest the checklist window shows its Torrente Arcano guide, not DofusDB's objectives: loadQuestGuide fetches the guide page once per window and reads it with readGuide, adding a base element so its relative URLs resolve.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/overlay/ChecklistWindow.tsx#L218-L232",
+          "resource": "repo://src/components/game/overlay/ChecklistWindow.tsx#L221-L235",
           "version": "repo-lines-v1:sha256:15599089a9c5c8a77adeb048bebf93aaad03e699249f7b5dcae2edf04ee8825c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0NjA3MTU3NTNjN2RkMjljMmVkMWRmZGYxYzg5ZTIzNmVkMWM0YjQ2MmYzZjc0YjhiNjgzNDhhNTE5NGY4M2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmMmYzMTg1NTljY2M5OGNjMzBhMmFmNjhkMTlhNGMyY2ZjNTQ2YzA2NGNiNWI0M2ZhNjcwZDEyZWZlYjE5YWIifQ"
         },
         {
-          "resource": "repo://src/components/game/overlay/read-checklist.ts#L202-L215",
+          "resource": "repo://src/components/game/overlay/read-checklist.ts#L215-L228",
           "version": "repo-lines-v1:sha256:6e909f30d0bc650a7421f1de49fc9423138424e2df4c93e656e45476829d7722:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkOGY4ODlmNzdhNjY2MmJkYjVkMzM4ZmU5MjkzNTk1NjZhZGNlNmI5MDZkMjI4MTNhY2Q0NTJiOTBmNmJlOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://tests/unit/checklist-overlay.test.tsx#L398-L441",
+          "resource": "repo://tests/unit/checklist-overlay.test.tsx#L409-L452",
           "version": "repo-lines-v1:sha256:43f653f046f17fc24bda67693fdf433eb04db53cafca1f343f2a58a1bb2a7ed4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1YTVhOGJkNzc0NmZiMDRhN2MwMmYzMTUxNjExNWM4NzdjMzQ4ZWY1ODZmOTk3ZWNhZDZlMWIyMzIzYmUxMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1MDg2MGUwNmY0NmFiZjQ2ZGQ3MWRjNDk0MTg4YzM5YjUxOTIyMDRmZmExOTRhYTExOWU2ODU2Mjk1MGQ0MDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxMGQ0ZjEyZmEzNWRlZGM1YzUwZmRiYzZjNmJhZmRlZWQxMmRiMTNkZGI1MzU1OTkyMjAwMzVmNWIyNDBkYWUifQ"
         }
       ]
@@ -267,11 +267,11 @@
       "statement": "While the checklist window is open the page marks the window's step row and quest row with data-overlay-here, and the marks are removed when the position changes or the window closes.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/overlay/ChecklistWindow.tsx#L109-L124",
+          "resource": "repo://src/components/game/overlay/ChecklistWindow.tsx#L110-L125",
           "version": "repo-lines-v1:sha256:25a6591d70998f44804b0fe87fa34c503a95c12f2395e385cec061e1907aa2d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhY2EzOWUwYThlMjM2ZTViMDBkZGIxZTMzMGNmODJlNzg5NTRlZTAxMTgxMmI3ZTExNzlhYWUzNjI1ODJhM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4YTNlZTJiNDg4ZTM3MjYyMTFlNmE5YjZjYWQ3MWIzY2ZlYzdlMjNjM2U3NjYwZjJiY2ZlMzMwYzZlZTQ3NTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4YmE1NzFiMjM3MWExMjE3ZTE3MTQxMTFjNzZjOTAyOWNjOGE4MjQ1ZTA3MjAzYTQ5ZjhmZjc4Y2M0Y2ZkYjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2YzBlOWNkYTVjZWRlNmIzZDYzZTQ0M2Q2MTc5ZjVmYTIwZGQ2ZGE2M2Q1MmZhNjdlM2JjMjRiNzZkZGQxNDYifQ"
         },
         {
-          "resource": "repo://tests/unit/checklist-overlay.test.tsx#L606-L612",
+          "resource": "repo://tests/unit/checklist-overlay.test.tsx#L644-L650",
           "version": "repo-lines-v1:sha256:e049151bfcb4e02fb9a60430787e975778955dc835bd14a15893e1d9ebdb8264:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTkwZTgxOWRmZTFkYTM3MDk3YzBiMzM3MzFkM2I0ZTlkMmJmNWQ4MTQ2OWNkMzNlYzg0ZmU2OTllNjczOTFlYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmQwZWM5YjdhZDdhMWFkOTcyNWY0MzRiYzdmMWViYzc2YjAyNTcxZWMyODI5NTYyZTFjN2M2NzVkOGNiYzQyMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzI0NjcwZmQ0MzMzYWY0ZjU0ZWRhY2UzMzRkM2ZkMzI3MTM0ZjEzNjdlMWI3YjdlMzZlMTdhODkxM2U1MzJlMiJ9"
         }
       ]
@@ -282,7 +282,7 @@
       "evidence": [
         {
           "resource": "repo://tests/e2e/cuentas-encima.spec.ts#L17-L75",
-          "version": "repo-lines-v1:sha256:47dcc1747784850b6db28c8e6cfbb0a33163cc906b3e27f5e4ce1ef2a9a14541:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhY2Y0YzE2N2M4NWJhMGEwNzJjNjk5N2RkOGFkZWEwY2M5OTEyYzE4NThlMDEwOTJhMmY1MjRiYzg3NmVmYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkMWNlYWM0M2Y1MGU3YmZiMDcyMzZmNWIwZmFkZTY2YzkzMzRiZTA1ZjE5ZjU3OGNhYTYxYzBhM2U4ODg1ZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:a3a8c86b3d352cbba558b54be8bb88c57046a636e2bdf01906f3f7d1469d7978:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhY2Y0YzE2N2M4NWJhMGEwNzJjNjk5N2RkOGFkZWEwY2M5OTEyYzE4NThlMDEwOTJhMmY1MjRiYzg3NmVmYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkMWNlYWM0M2Y1MGU3YmZiMDcyMzZmNWIwZmFkZTY2YzkzMzRiZTA1ZjE5ZjU3OGNhYTYxYzBhM2U4ODg1ZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -292,19 +292,19 @@
       "evidence": [
         {
           "resource": "repo://src/components/game/overlay/shot-window.ts#L1-L150",
-          "version": "repo-lines-v1:sha256:c055a2bffdd6aba4aedfa82cd4903f5b8a2cbb2a37f1db8e9056b043fe02c8ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhZWU1MGQ4ZTMxZTc5NGE5OTAwOTA0YzhjOGFiM2I1ZjAyYzEzYjg3NmJlOTRiMGVkNDM4Y2Y4ODUwOTc0OTYyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3MmVmMDVjNTkxMjEzOGMxNDFjYThjZjg4NjcwYjI2MmUyNTIxYzMwYjdkMWQ1ZDkwOTEzNWU3ZDcwMzMxMzFkIn0"
+          "version": "repo-lines-v1:sha256:c055a2bffdd6aba4aedfa82cd4903f5b8a2cbb2a37f1db8e9056b043fe02c8ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhZWU1MGQ4ZTMxZTc5NGE5OTAwOTA0YzhjOGFiM2I1ZjAyYzEzYjg3NmJlOTRiMGVkNDM4Y2Y4ODUwOTc0OTYyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://src/components/game/overlay/window-parts.tsx#L105-L220",
-          "version": "repo-lines-v1:sha256:de3104f78c9ce373fea6e1cbe82c22bbb4418b3d52f95f844c3d6d8c6b384bb4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlYWYyMmNmMDczMjU5MmMyNDcxNDFjYmU2MWVmYTExMDEyNjEyZjVhMzEyMmI5YWY5YmJhZjUyZjU3MjRkMTk0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkY2Y5NWYyYTJmZjQ1NDQyZTEzNWQwNGY2NmZiMjU0YmE3MDEwZWUzMmJlOGIzYWNhMDAyNzNlMTc3ZDA5ZjIzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4NDJkODMyNjU2OTcyMDcwNjI2YzU5ZDEyZDM0MDU5MjgxNWFkMWM1NjY1YzRjNmIyMzU2MDI2OTYwM2FiMzgzIn0"
+          "resource": "repo://src/components/game/overlay/window-parts.tsx#L108-L228",
+          "version": "repo-lines-v1:sha256:6c2b592e2ee8c3169fc6129faab379b160b0290e64d3c330a82a3f5ec0050f16:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlYWYyMmNmMDczMjU5MmMyNDcxNDFjYmU2MWVmYTExMDEyNjEyZjVhMzEyMmI5YWY5YmJhZjUyZjU3MjRkMTk0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkY2Y5NWYyYTJmZjQ1NDQyZTEzNWQwNGY2NmZiMjU0YmE3MDEwZWUzMmJlOGIzYWNhMDAyNzNlMTc3ZDA5ZjIzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://tests/unit/guide-overlay.test.tsx#L310-L433",
+          "resource": "repo://tests/unit/guide-overlay.test.tsx#L313-L436",
           "version": "repo-lines-v1:sha256:c08a3c90b3d7974d09b7bc01a7cb42687c2f2268a99b48f3586ed273e420c334:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4MTMxNDMzNjYwYjE4MjY3OGYwMjk3OThkMDFiN2VhODQ2ZWY0YmU4NThkYWNmOWIzNDZlYTcyMDcwNzg2M2I5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMzUxZTRjYzYwYjUxZmQ4OWI3ZDBkNjZkZjc4ZWIzZWYzZTYwZTQzOGRmYWVlY2I5OTE3ZmMwYWQzNWQ3OTJlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2NmZmZDg4N2JiZTYxMmRmYjM0MmJjMzEzNzhmYjRmMDFjNDdkZjJlMTM3NGUyYjVmMzBkMzk0NjIwYjkzODNkIn0"
         },
         {
-          "resource": "repo://tests/unit/guide-overlay.test.tsx#L74-L129",
-          "version": "repo-lines-v1:sha256:36cb06b189dfc24fcf4cc1a7a144c375b066d5b02e7df4b8b97855f039814cda:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiMjFmMjNjNDQ4MzdlOTEwMGRjODVmMzU2ZWMzM2M2MGNiM2Q2OWQ4NWViYzRlMDM3N2ZlYTljYzc3ZDJkMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5YzgxYjc1MTdjNTRmNzMxNmU0Yzk1NTZlNzEyN2NmNTM0ODk2NDBjYzM4ZDk3ZGFhODMyNjIwZDk2MGJjNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkZWUzY2NjZTIxMjkzZDRiNmY0Y2FlY2NmNjBkMWY0ZWQyZGJiNmU5NzQyODMyNTM5MDM3N2Y1MWE2MTBhNzQifQ"
+          "resource": "repo://tests/unit/guide-overlay.test.tsx#L77-L132",
+          "version": "repo-lines-v1:sha256:36cb06b189dfc24fcf4cc1a7a144c375b066d5b02e7df4b8b97855f039814cda:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiMjFmMjNjNDQ4MzdlOTEwMGRjODVmMzU2ZWMzM2M2MGNiM2Q2OWQ4NWViYzRlMDM3N2ZlYTljYzc3ZDJkMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjMWUyODFlMDk0NTI3ZGRhMDU5ZTk1OGMxNWIzYjg3ODIzZjdjYmVlOWRjNjk4NzNhYTMyZGEzNzk5MTQ1Y2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkZWUzY2NjZTIxMjkzZDRiNmY0Y2FlY2NmNjBkMWY0ZWQyZGJiNmU5NzQyODMyNTM5MDM3N2Y1MWE2MTBhNzQifQ"
         }
       ]
     },
@@ -313,12 +313,12 @@
       "statement": "A Picture-in-Picture overlay closed while grown by v1.24.0 left a ta-encima-agrandada mark in localStorage; takeGrown removes it and the next window is requested once with preferInitialWindowPlacement so it opens at its own size.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/overlay/open-window.ts#L28-L40",
-          "version": "repo-lines-v1:sha256:f120f99c7efa9b7a81b97d4fcdf7940981a41e583ff3f70362e09e87b1c7006f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiMzg4MmQ3YTAxMTZhMjNmYzEyZmFiYzJjZDFjYjgzZjFiYjJjM2FkODM1MGU0NDQ2NTc5NmU5NTdhMDI1OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliMTMyOGY0OGZlOTE4Y2NhYTkzYmYwOTY4Yzc0MjlhYjIxZWY4YTQyZGMzMTgxNjI0MDY3NDEyYzk2OTE1MjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjMzg0ZTUzNTMwMGVkMTZiZDMzMGQ4Y2I1NDAzZjFmZjY2MmYwYzE1MWExZDkzM2EwMTFlMDM0NGQ4NTFhNTcifQ"
+          "resource": "repo://src/components/game/overlay/grown.ts#L1-L14",
+          "version": "repo-lines-v1:sha256:ccf7cec0dfe4b73198c318e7ce90b26d225aec39d2e5c6ae61d9ad2813053d34:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3ZDdjZmI1MGM5ZDRlOTk2Yzg4NTliNDdlMmYzOTY5MWZjZjFjYjUzMDA5ZDM0NjZiMzRmNGQ2MmQwOTI1NzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/components/game/overlay/shot-window.ts#L152-L166",
-          "version": "repo-lines-v1:sha256:9ff7a9b787469261e20466605b85c6866f735b54c7ab050255faee12e2922054:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwM2Q1MDg3OWU0ZDRmNWFlOTBkODMyMThjM2JmOTFlNGUxYTRkZGRkZmQzY2ZkZDYxMGExZGQxODg1OTVlM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/components/game/overlay/open-window.ts#L28-L40",
+          "version": "repo-lines-v1:sha256:f120f99c7efa9b7a81b97d4fcdf7940981a41e583ff3f70362e09e87b1c7006f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiMzg4MmQ3YTAxMTZhMjNmYzEyZmFiYzJjZDFjYjgzZjFiYjJjM2FkODM1MGU0NDQ2NTc5NmU5NTdhMDI1OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliMTMyOGY0OGZlOTE4Y2NhYTkzYmYwOTY4Yzc0MjlhYjIxZWY4YTQyZGMzMTgxNjI0MDY3NDEyYzk2OTE1MjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjMzg0ZTUzNTMwMGVkMTZiZDMzMGQ4Y2I1NDAzZjFmZjY2MmYwYzE1MWExZDkzM2EwMTFlMDM0NGQ4NTFhNTcifQ"
         }
       ]
     },
@@ -327,34 +327,82 @@
       "statement": "For a step the page has not loaded, the checklist window shows «Cargando el paso…» or «No se pudo cargar el paso.» with «Reintentar», requests the step it shows and then the next one from the checklist island with the STEP_REQUEST event, marks the row failed when nothing answers, and settles a pending or last position on its quest when the step arrives.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/overlay/ChecklistWindow.tsx#L100-L108",
+          "resource": "repo://src/components/game/overlay/ChecklistWindow.tsx#L101-L109",
           "version": "repo-lines-v1:sha256:a332be873823c23eba1fbdc11aad64e2e4e13ae9ad2b1eef4befdc7e062bf176:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGI4YzNkNDQ4NzI2ODk4ZDRlZGE2Yjg0MWE4MDU0OGFmOTY0ZWI4NTYxMzRhOTkyZWRmZDRjYWI3MzVjZTVlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzJhNTc2Nzg0YjNhZjUyZWQzMmE1MzgwMzU1OTdlMmZiNTEyYTI1ZjNlNWY0OGUzNDA4ZmUzODdkZmMyZGE3ZSJ9"
         },
         {
-          "resource": "repo://src/components/game/overlay/ChecklistWindow.tsx#L195-L216",
-          "version": "repo-lines-v1:sha256:3403fad2ca285d5db358c14f2369f8a3c998f1ffae15bc2b2ee495a905f421b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4YWU3MjA5YTgyZTY1MGE4NjRiMDBmMWZlNTFhYTc5MTRkNTI2OWUxNjE0ZGRiOWJhZjUxNjIyNzIxNjc2NzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwYmU3Y2UwMTZjMDg3MDQ5MGUyY2VlMWM5ZGIzMjE4Njc3YWMzNjZmOWYwNzU1ODU0NzFjNjI3Y2UzOTgzOTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkZWU2ZGQ0ZDJjODc4NzRlZTM2ZDcwMTUyZTBjNTY5OWExMTM0MTM1ZGEzMGU0OGM2MGJmOTQ4ODdiM2I2MTUifQ"
+          "resource": "repo://src/components/game/overlay/ChecklistWindow.tsx#L196-L219",
+          "version": "repo-lines-v1:sha256:f7f46f40c685a6abdec118d6cf5cc40fa028681367f900c3bf3407180a6f42e9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4YWU3MjA5YTgyZTY1MGE4NjRiMDBmMWZlNTFhYTc5MTRkNTI2OWUxNjE0ZGRiOWJhZjUxNjIyNzIxNjc2NzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwYmU3Y2UwMTZjMDg3MDQ5MGUyY2VlMWM5ZGIzMjE4Njc3YWMzNjZmOWYwNzU1ODU0NzFjNjI3Y2UzOTgzOTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkZWU2ZGQ0ZDJjODc4NzRlZTM2ZDcwMTUyZTBjNTY5OWExMTM0MTM1ZGEzMGU0OGM2MGJmOTQ4ODdiM2I2MTUifQ"
         },
         {
-          "resource": "repo://src/components/game/overlay/read-checklist.ts#L180-L190",
+          "resource": "repo://src/components/game/overlay/read-checklist.ts#L100-L131",
+          "version": "repo-lines-v1:sha256:f8de33c23893310dd4519fa72e7794368fbf83bf4ca0436ed1ca52193dd37f26:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMGJhNWViOTY0MThkMjFhY2JiMTVkMDRlMWZjZDg2Njg5M2UzMGM1OTE4OWMxY2E4MTNhNWE4YTg2ZWZjMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4NGYxNDNmOTFlZDI3YjEyZTczNTg0MmQ4MmRlYjJmZThiMWJlZjdjZDg1ZGRhMDMxMWFhY2EyNjE0Y2VkZjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExODBmNzZmZTQ1OWFmM2U4YjJhZGIxNTMwNGI2MGI3MzI0OTNhM2FmYzYxYWQwYTJiMDAxZGNkMzQyMWIxNzYifQ"
+        },
+        {
+          "resource": "repo://src/components/game/overlay/read-checklist.ts#L193-L203",
           "version": "repo-lines-v1:sha256:2c74f00bf4e0ea1a1ff6b593885745d3cc15830aef166525f18c27822a56658e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzZDQ5YmQ5MDAxZTk3MWU2ZTUyODM0ZDEyMjliMTc3M2NmNTljYmU5ZTlmYTYwOTg5OTg1YjIxZDNmNjhlMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyZjA2MDYxMmI4OWIzNzUwNGU3MWY4NjQzMGQzMTY2NDhiNjYzODBkMGZmNWVhNTYxZDQxNzAzZTIxMDFmMGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4MTk1YWY2Y2YyNmMxYzZkZTZjNjA1MzYwZWExZGYzZTgyNGQ5MDVjZGNhYTc1YTdhMDhlYmI3ZTJmZTMwODkifQ"
         },
         {
-          "resource": "repo://src/components/game/overlay/read-checklist.ts#L94-L124",
-          "version": "repo-lines-v1:sha256:a77a98ea37cc1b42c40998296e57d54101ec886653d8b7ad09443837abe21c10:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMGJhNWViOTY0MThkMjFhY2JiMTVkMDRlMWZjZDg2Njg5M2UzMGM1OTE4OWMxY2E4MTNhNWE4YTg2ZWZjMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4NGYxNDNmOTFlZDI3YjEyZTczNTg0MmQ4MmRlYjJmZThiMWJlZjdjZDg1ZGRhMDMxMWFhY2EyNjE0Y2VkZjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3YTVhNTcxYjQwYTgyN2QxZGU4NTk2NTI0ODM3ODQzNDE5OThjMGNhMWVlMjAzYTc3ODYxMjFjMzlmMWIzYWIifQ"
+          "resource": "repo://tests/unit/checklist-overlay.test.tsx#L268-L283",
+          "version": "repo-lines-v1:sha256:d6dcef06ee5b757f83939a512d168b7c27ad5d39ce30d51c410f3f3d101e3916:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmMDJiZWY2ZDMwN2IwNGNiM2YwNjM0N2ViYmQ0YTUxZGJkMjRmMmJjYzAzZGY1ZjM1YTBhMTllOTA1OTM3NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0NWYzMmZjN2UwNTYxODZjNjk2YWNmYmMxNzM0ZDVlZWNlMTdlMjdhMGY4MTk4YTRjYWI1ODZlZDAyOTkyOGYifQ"
         },
         {
-          "resource": "repo://tests/unit/checklist-overlay.test.tsx#L259-L272",
-          "version": "repo-lines-v1:sha256:21f4975cdea0bf0987e9c5e3ab6a99152668db99fb5dc5517a1cab0e39de68dd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmMDJiZWY2ZDMwN2IwNGNiM2YwNjM0N2ViYmQ0YTUxZGJkMjRmMmJjYzAzZGY1ZjM1YTBhMTllOTA1OTM3NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0NWYzMmZjN2UwNTYxODZjNjk2YWNmYmMxNzM0ZDVlZWNlMTdlMjdhMGY4MTk4YTRjYWI1ODZlZDAyOTkyOGYifQ"
+          "resource": "repo://tests/unit/checklist-overlay.test.tsx#L514-L642",
+          "version": "repo-lines-v1:sha256:6d19574df1a5e8d1bf7137de6dd6ecf734020a5a1a385b200449cc13c14d5207:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1ZDdlYjM5NzgwYmQ5M2Y0NTk4NzViYzU3NmZhZjMyZjZjMzgxNDIyMWJlNTliYzY5MzEwMDZhY2FiYjlhZjUxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMjM1MjU4OWMzNGQzYzYwNjg1OTMxYjZlY2M0ZDUwOTkxYTdjNTZjOGZiYTI4OTQxMTQ2NTc2OTAyNzJjYWMzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3MzdiMjM0Nzg3OTRlN2NmZWQ1ZGMwNmYyY2RmY2ExMjU1ZjAzNTY5MmNlNjQ3ZmUzYjBiZGRhNzQ0NjM1MzQ4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlNzI0ZWU4OGFmNWIyZDBmMDU0Njc3Yzc3MGRkNDAxZDczYTliMmVhNDk4ZDBhOWRjMTcyZDYwODViNjRiZWFjIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_deff871e25d1438c893792fc488c5214",
+      "statement": "What an overlay window draws is a separate on-demand chunk (guide-window for a guide, ChecklistWindow for a checklist) that the «Encima del juego» button starts loading when approached; the window opens first inside the click, and if the chunk fails to load the window closes and the page shows a toast asking to check the connection.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/overlay/ChecklistOverlay.tsx#L1-L20",
+          "version": "repo-lines-v1:sha256:a11d4fe1af7378e792f2a88d8fc54afe209a3df73e7485ce8725f99834f4ac53:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1NTdjYmUwZTVmNjQxMmRiNGI0YzVmZjQxNjFjYTMzYTRiNjJkN2JjMzZhZjMzOGJmMjYxMTAzYjk0OTExZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2MDQyMGY1MDA4NTliYjQwOGZiMWM4MzU1YzM0NTQ1MjdiMDQ3NDM1YTUyY2YxOWVjZDdiZmU0YTBiZDQ4MjAifQ"
         },
         {
-          "resource": "repo://tests/unit/checklist-overlay.test.tsx#L503-L604",
-          "version": "repo-lines-v1:sha256:4ca11d1f183e30237c86c7de0a7e7408484b14796429a124c6ba8821fde84b69:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1ZDdlYjM5NzgwYmQ5M2Y0NTk4NzViYzU3NmZhZjMyZjZjMzgxNDIyMWJlNTliYzY5MzEwMDZhY2FiYjlhZjUxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMjM1MjU4OWMzNGQzYzYwNjg1OTMxYjZlY2M0ZDUwOTkxYTdjNTZjOGZiYTI4OTQxMTQ2NTc2OTAyNzJjYWMzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3MzdiMjM0Nzg3OTRlN2NmZWQ1ZGMwNmYyY2RmY2ExMjU1ZjAzNTY5MmNlNjQ3ZmUzYjBiZGRhNzQ0NjM1MzQ4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlNzI0ZWU4OGFmNWIyZDBmMDU0Njc3Yzc3MGRkNDAxZDczYTliMmVhNDk4ZDBhOWRjMTcyZDYwODViNjRiZWFjIn0"
+          "resource": "repo://src/components/game/overlay/GuideOverlay.tsx#L13-L16",
+          "version": "repo-lines-v1:sha256:4cc66a0537ce0acb5d88d66acd7e33c2df5b0ef24919bf93983216669f88d59e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWNlMWY0NDdkYzZjZTg3MzUwNmNiNGNjYjRiMjBiOGVmYjhhODBmMzBkN2NiOTc0ZDRjY2Q3ODQ1ZWZkNjA1YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTRlZjIwMGE2ZDJmODNmOGU2ZGNkOTc2N2U0YjU5ODNhYTFjY2Q5ZGFhNWQ2NWMwMDFmNzgzZmU0YmYwMjJkYyJ9"
+        },
+        {
+          "resource": "repo://src/components/game/overlay/guide-window.ts#L1-L3",
+          "version": "repo-lines-v1:sha256:9ab9aa044665c491252522213a9dac70b53f31a10c71e35f9672997de82c223b:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzgzYjkwMDA5ZGI2NTkyOGZlMTE1ZjBiMWUwOWYwYWI5Y2QyMWU5NGRmMjU4YTQxY2M3MmYzYTk2YjNlODFjZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTM2ZTA3OTRlNWE2YzZkNjUwY2Y1OTgyYjljNDk4NjhmNDUzNzM1ZDI0MmZmYzk1MjY4ZjgyZDI4ZjY2ODYyZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/components/game/overlay/strings.ts#L9-L10",
+          "version": "repo-lines-v1:sha256:ae40828796165e34ff594819f5a10e9977d8326252af023d68821958ada10bbf:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODdhNmY5ZTgxZmMzY2UwOThmYzhiYzQ0NmI3ZDI2NDg1MmIyODRjMmRkYjc3ZTZlNzRiYWE1YTgxNmVjYWQxMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDZjMjI0YmMwM2VmMzM1NTkwNzI4ODkwNWYxOThiNTM0N2ZhYjY0NGU0MTk5YWJkNDUzYjQwMWMyOTAzY2NkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWIyMTI4MzMwOTBhODdjMTQ2ZmYxNjFiOTQ4ZmM0YTMwZTZmNzQ3MmYxMTI1ZGI3YTYyZDZiOGZlNTk2MmZjYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGFhYzQwNjJkMTFmZWU3NDZhNjViZTMyOTUxOGIxODZhOGRhOTNiN2U4YzYyZGI5NTE5MGYyYmUyMTQ3Zjc3NyJ9"
+        },
+        {
+          "resource": "repo://src/components/game/overlay/use-overlay-window.tsx#L19-L54",
+          "version": "repo-lines-v1:sha256:4ad4e44b406aaeeeeb9352278d0bd07fe0adad4e9ea0d488cc536b7eec76ce07:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkYjc4ZGJhZGM4YWRmZDUwNWFmY2NlNzkzZjU0NDI2YTBmYTllY2YzMWYzNjdmMGJhMzM3MjJkMWYxMmQ5NDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2N2I5YjQwMDRmODZmMTcwMTk5NDUwNzcyNzJiNzc5MjhjNDRhYTQ4MTEyNjZlMDRmZDcwZmYxNmNiNGI1YTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5NGIzNjFiNWM5MzJhNmMyN2E4M2Q1NTQ5OGE1MDRhNjM3MzEwZmZiNTQ5MzE5MGRlYWVhM2NlNmI4ODI2NGEifQ"
+        },
+        {
+          "resource": "repo://src/lib/site/on-demand.ts#L1-L31",
+          "version": "repo-lines-v1:sha256:6f96420e3a374b1c9f7453d4d8741f744e822cc1fa5caf48d91494d013d9ab60:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2MjY2OWI1NmRkMjRiZTEyYjcxODk5YTdmMTE5ODJjODNjMjE3ZGFmOGY4MTM4NmJkNmY2MWRiNTJhMzk3YWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1e922132a1bf4fee8fcff20f16ff6374",
+      "statement": "A checklist step whose row is marked stale is never requested again; its «Reintentar» in the checklist window closes the window and reloads the page at #paso-<n>.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist/step-loader.ts#L84-L90",
+          "version": "repo-lines-v1:sha256:4e99d6785a3db2402c95ce6a81eea65c3b0010b2a92fe9abe937c02759964372:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDIwNmQ2ZTlhYzhmMjVmNTdjYjE0NDM1ZGM5NTQwNDQyY2I1MmZjMzNmZTQ3YjQ4NzBkOTYyYTcwOGVhOTIxNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjc0Y2FiMjE5ZmQ3M2QzMTEwYTY2ZWZhMjc0NmEzMjAyOTE1NGM1ZGYxNTdlNWIwNmY1YWIzYmE0MGQzNmE2MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjY1NGM5MWI2ODlmOTc0M2Y3MzczN2U1OGYxYmJkYmRlZGU4Mzk5YThhN2UyNzkyMjM5ZjNjMzYzNzA0ZGIwNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTAzYjliNmFlYmRjZWM4ODU0ZjIzOTkzMjY0N2Q5NmJiMWNkNzU3NzFjMGM5MmY3M2VlOTZiZTc5NmRlY2Y3YSJ9"
+        },
+        {
+          "resource": "repo://src/components/game/overlay/ChecklistWindow.tsx#L197-L219",
+          "version": "repo-lines-v1:sha256:78ed45f8c8b2eb7dcfc0e60dc0f52289e6ff6e36dcc46b74e48558d2a2092b10:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzYTNhYmVhZjkyODk3MzY5NDRmZGEwMmE1NDRiYWFiOWU5ZGYwMDg5OWY4MDQzZjg0ZDgwZjc5Y2E4ZWZjNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmNjJhOGM1ZGFmNDUzZjYzOTEwYjhlNDZlMmNhOGFiZDIxNjNkODRmZmRiOGNlYTliMWE1MmM4OGQ2NDc0NDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkZWU2ZGQ0ZDJjODc4NzRlZTM2ZDcwMTUyZTBjNTY5OWExMTM0MTM1ZGEzMGU0OGM2MGJmOTQ4ODdiM2I2MTUifQ"
+        },
+        {
+          "resource": "repo://src/components/game/overlay/read-checklist.ts#L94-L138",
+          "version": "repo-lines-v1:sha256:0e84c2281ac74065ef457bd194c8373bfc7ff91057859278c509e7a67024de98:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4NjQ1NDlkYTMxZmFlYzViNWVhMDA2OGY1NmM0ODQ2Yjc0MDdlN2Q5ZGViYTllMDY1ZDZkOTQ4NjVhN2EyNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5Mjg2ZDljOTFjNzc4ZmIwYWIwMDQ0N2U3NTBmNDFkY2JlZGI2ZGQxOTk5MTQxZGJkZTI2NDY4YTdhOTg0YTEifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-23T11:00:26.233Z"
+    "at": "2026-12-24T11:00:20.272Z"
   }
 }

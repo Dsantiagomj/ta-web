@@ -1,0 +1,550 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:80e2faef132d588c36af45d1927babce5243bbf32ff683f6a6def086f0467f3d",
+  "claims": [
+    {
+      "id": "claim_9f2d30917e9b4380a98c131d99ba096f",
+      "statement": "boardEnabled is true only with member accounts on and BOARD_ENABLED=1; while it is off every /api/tablero route answers 404, /tablero is notFound and /api/me carries no board.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/tablero/page.tsx#L21-L31",
+          "version": "repo-lines-v1:sha256:44a4d05e97a6bec5f06e75665677e40aa6f18dcf61c207505839e6af53290cce:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwODIxYWM4M2E5YmJmMjRmNjhkNjhmMjkxMjlkNTZkMzk2MTUyZGJiMWFjMTc2MWQ1ZDg3YzA0N2NiM2RlMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkZjQyZmM5NjAwMjMyMjk3NjEzODFjM2FlNDVjMGVmZGFlYjI3NGVhOTMzMjZjMGIyMTVhYzM3N2U3NGJjNmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBiMjRmMGU1OWIwNzI2NTNlYjA4MTU2NDQ3MTZlNmNiZDQ1NGZhZDQwMDI1NGY5MTVjZDZiYzU4ZDMxM2JmM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhZTQ2YmY5ZGU5YWExYzJjMDZlZDRiNGQxYTg1MjQ5OGYzOWE2YWI3N2M5NWFmNTkwNThhZDcyOTU5NzEzY2MifQ"
+        },
+        {
+          "resource": "repo://src/lib/board/flag.ts#L1-L11",
+          "version": "repo-lines-v1:sha256:3dcb8a0374aa40267ae22ed7852d2de838473b327f000191b4c06d6c92cfa9d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzYTQ1YTNjYTliNzRkZjI5Mzk5ZDFmODkzOTJkODhhMzc0ZDRiMGRkMjhmYjdmZDhkZTUwMDExMDQwOWVlMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhODM4ZGViNzFhMzEyYzBhOGU4NTFkZTViMDE5MDU0YzkxMWIzYzIyYzAwM2Q0MThkNTNmNTNkYmMwYzFkNjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/board/http.ts#L84-L95",
+          "version": "repo-lines-v1:sha256:e634250b808246650afd18246a9306f1a490a9eb93baa2421b7d75f9f22354f2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjZGI5NzUwMmNkMmQ1NjU1NGNhNjI2ZjdiYzJmZWJhYzJmMmY4NDFlNmM4YTE0Nzg4ZTEyNWZkM2M3ODIyYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczMDBmYjg1Y2VkNWE0YThkYjZlMzg3MjUyZDJhODFkODhlNGVkZDAyNTNjNWQxZTQ2ZmE5YTc4N2JmY2Q2N2MifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/account.ts#L59-L62",
+          "version": "repo-lines-v1:sha256:a3eeb99364abf3e85bb47c5bb666a62b0b0f44856d3f7579d46a0304b886c272:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDgwZmY4YjNhNGM5MzRhYjM4ZDQyYTZmY2JiNWI2M2E2MmEwMTBkNWQzMzkzYWQ4ZTAyNTE5MjcyMDU3NGM4YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY4YzdhYzYxOTllZWI5YTQ1OWFhYjQ2NDA5MDBkZjQ0MjYxYzdiNjJlNzlhNWQyYjdjZDM0NTk3OGM5MmIxZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTU1MmFmYWNlM2ZmNjcyYTYwOGY0ODc5YzBjZWFhMzczYmM3ODAxMTMzNjIyZmI2ZDVjY2M5YzhkZjA2ZDkzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTE2MzE5MzM2Mjg4ZGZlMGFiMTRjMmI3YjM5NTU5NjQwZmY1ODhkZGM4NmJiNGU4NDNjYzI0ZTcyOWUxN2FhNyJ9"
+        },
+        {
+          "resource": "repo://tests/integration/board-safety-http.test.ts#L190-L224",
+          "version": "repo-lines-v1:sha256:f59e1fb415714b357a7e9a6f13deeb390f0879a9c9be72477430cb72bec96c9e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4YWNlMmFhZWFkOGYxZjFmY2I0YzcxYTRmNjQ2ZjFmZTUwM2ViZjM2YzhkYmJiZmY0MzM1OTExNTJiZGQyNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxNTUwY2RmMWIzMjMyYjczZWIyMTU5ZjU0YWJjMjExMTQ0MmExMDlhOTQyZTQ5NGMwNWQ4ZGUwZWUzNzU2ZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1MzQ0N2QyNzUyNzUzMDc4MDZkMDMzYmEwZDhmNjQxNTBlODEwMGYzZTgzOGI1MzQ2ZWVkYWFmOGVmMzIxMDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9494e4e1132146ac852e164177a035fc",
+      "statement": "A post's target is a dungeon or quest by DofusDB ID or a checklist step by its stepId, accepted in exactly one spelling by parseTarget.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/rules.ts#L43-L62",
+          "version": "repo-lines-v1:sha256:95abe29db67a9f0e5422c2848284ea76ce1b689f60b83f915c4935003626bd40:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZmE3ZTJiYzNlNGY4NmQ5OGU3MGVjYTllZmE4YmFlZjEzYWE3YmQ1YWVlMWY0MWZjYTUyZmJhOTc4NzI4NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljMjgwMDNhODc4M2ZlMDJkNTgzMjc0NWRmZmJkMTQ0N2ExYWVjNmY4NDVhNmU4Y2IwZGUxMWJhYmIwZGQ0OGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4ZDFmNjY4ZGY4Nzc4YzQwMzM1YmMzZTFjZjZiNzk4YmM2MTIyMjA5NTJiMDlkYmNjYzU4NTMwZDAwMzA0NTYifQ"
+        },
+        {
+          "resource": "repo://tests/unit/board-rules.test.ts#L52-L75",
+          "version": "repo-lines-v1:sha256:3c8496f4bd37f918ebd9f3ad122908501054a3c5954937a1fa934782a1ef35e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwOWFmNzJkMDIzODc1OGE1MDAyMTBkOTUzOTUwZmY1NGRkMTViN2Q3NTIzZDljYzc0MjBjZjg5OTdiMTQxZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxNDg2NzQwOTVkNDdjMjlhMTJhYjA0MDU0MjU0ZDlmMGJiNzYwY2ExZjZmMzM3N2NiYWMxNzUzZDAwODQ1Y2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a040bfca1a284f3998afd6e6312d7e75",
+      "statement": "buildPlaces makes each published checklist step offer the dungeons of its bosses, the quests of its non-generic rows and the step itself, and each quest guide the dungeons its «Necesitarás» names, chosen as on the guide page, and its quest.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/places.ts#L82-L158",
+          "version": "repo-lines-v1:sha256:1f2c93432ba1a433c525b93ae3317311cbaf6f25d56c2b2c859aeced5f581b46:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhOTg2NTk0Y2YxYTc1NzUzZDFmMmMzM2QxZDI2ZTFiNDFhODMzYjEwZTBkNjg1ZWU3MWEyNmRkODdiNGY0ODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlZGMwZjY2NDNhNzYzOTBjOGQyNWQ0ZTYyOGY5MmRmNjlhMDI4OWFhMWI2ZTIxMzMxNDJiOTM0N2QwOGIxZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwZGI1ZTAyMWRlZjk1YTYyMWY2NzU0MzZiOWFjMTQ2OGNkZjYwYTZiNWY5MWI3NmE0ZTQ4NzVkNjRkOGFjM2QifQ"
+        },
+        {
+          "resource": "repo://tests/unit/board-places.test.ts#L79-L106",
+          "version": "repo-lines-v1:sha256:bf369760adb033ea22c5e6720afd3fba44adfc6069f87b5e6c5bdf96f3637c25:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMGIwY2EyN2Q1Y2Q4MWM3MWY3YTM0NjRkOTM0NjljODI3N2ZmYWJiOWNhZmVkZDFlYjA5MjNiNTY5NzU4Y2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhZjkyZjYzOWRkYzNjNjRjZmVmYTZkNzI0ZjY2YzM1NzI1NWJhMGExNzBhYmU1NzJjMTQ4OTgyNzIxODBhMGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4MjY1NjkzMDc1ZDdhZDY4ZWFmOTQ2MzdjZTg5MGQ2NGI0ZWZiZjkzYzJhMmE0YzA3NmFjYzc5ZjYzM2ZhNmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3ac481cb33db4f4aa3277f500481351b",
+      "statement": "readPlaces reads the published checklists, quest guides and dungeons as a visitor with Torre's corrections and caches the places through cachedList('board-places') under the checklist, checklist poster and checklist data tags.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/places-cache.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:53d732d436f89f000ef900beab35966c667b6f2f81382c700b4025212c964f73:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0ZGZhYWJhMTA4ZGQ0MWVhZGVhOTQ2YzkyZDBhY2ZjNjdjMWYxYjBhNDEzNjEwZDc4OGEwMzk5NjJiZDIxZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NjFiNDlmYjg0ZDI3Njk1N2RkODlmZmJjOTYyZDI1Njg4OTQxYmJkMGU5ZTU1YTk1M2JmNThlYzU2ZmNlOWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxNGEwMDZkY2MzZjJiOGFjM2Q1ZmQ5YjgyZjBiODA3ZWI0MTg5NDU4ZDhlZTVlNTBmMTZlYzNiZjMyMDdiZmMifQ"
+        },
+        {
+          "resource": "repo://src/lib/board/places-cache.ts#L94-L111",
+          "version": "repo-lines-v1:sha256:7925de7d5b5862dc97548e89d8d014b7ddb31259502c238fb6954c18124013d8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_65dca0f49a6e45788e7af3cb4aeb5137",
+      "statement": "A post lasts 3 days and renewing gives it 3 more; once expired its conversation stays readable, closed, for 7 days, and postPhase decides live, closed or gone by comparing dates without any process.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/rules.ts#L13-L19",
+          "version": "repo-lines-v1:sha256:a598cb1d295a4d541f4fbff268b0e2567cdaed4bc74f023a702098c8dcc210b2:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGIyNzk3M2Y5YTIzN2ZkYTc2YzZjYTc0MWQ0NTM4YzJlODE2YzRjMDE0ZjBmNTZiM2I0MTU1Mjg1ZWVhYTYwZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTMyYzIzYmE4Mzk5NWIwZTNiNDNiOTEyMWQxYTk1YzBiNGQzYzhlNGMzODY2ZTA5N2QxYTI1OWI2ZjRhMDQwNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTFlY2FhMzNiZWM5YjUzZDIyMTU0OTcwNjJiMWVlNDM5NDYxNTU5YTlhNWNlNTIxOTAxNjI3YjJiNDZjYzRkMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWJhNDhjNDRiNzI5ZmJjNzIwMDY1OTgxYjI0OGM4MDI4YzY1MTllNjhkNDNkNDk0YzcwY2ExN2NjMTdkYmI5NiJ9"
+        },
+        {
+          "resource": "repo://src/lib/board/rules.ts#L73-L83",
+          "version": "repo-lines-v1:sha256:ee3e021b16f1435a36601940d2132e9d97349fea9afef070a557373b31db115e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3YmViY2Y4NmEyYWE2MDAzYmIzYWY1NzFkZjk0ODIwZWU3ZjZhM2EyZGY3NzllYTZhM2U5YjA2NzI3OTg3NzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/board-rules.test.ts#L37-L51",
+          "version": "repo-lines-v1:sha256:44d491d83a8f2e971a0d2e916eddecda08fd4b35ea0ebb824ec63aad410e3055:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5NTZkM2FjOTk4YmJiYTdmNjBlNWQwOWNjYjA3MGRmNjg2OTBhN2E1ZmNlMTM1NThmYWZhMTAxN2FmYjI5YTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhMjAzMmM4NzcxM2U4MTViYjc2ODkyMWVmYzBhYjk1YmZlOWQxZTM0ZWM2N2EzN2Y4NTFjZTAyZDM2ZTdlMWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_22c9c99caa4242489ea5ecfcb836ccfb",
+      "statement": "An account may have at most 5 open posts and one visible post per target and server; post text is up to 280 characters, defaulting to «Busco gente para esto.», with 1 to 7 people missing and a level from 1 to 200, and messages are 1 to 500 characters.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/limits.ts#L9-L22",
+          "version": "repo-lines-v1:sha256:c5ef566b7f8eefb7f85a4c712ed36ee527658f31f175fcec3a307998ab21f712:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxNDA4MTkxNTg5N2I0ZjQ4ZjdkODIwYzZhODg0ZDg0MjgyYzZkYjYzNWU4NThkNTJkMTUwZmFmYTMxNWNjODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwYTgxOGZhNzVjNGQ0ODg2MTAwMWY5YWExZDZmYzg0ODE2ZjVjMTk0MzMyYjYxMDI3MTE2MzFiYTVlODJmM2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3YjlhNzhhNmZmMGU0NGE0YTNmNTYwMzM0MmM3NDBhMTVkYWY4ZTU3MTQ1YzY5NzcxNTNiNDYyODMzYWVlNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/board/rules.ts#L20-L24",
+          "version": "repo-lines-v1:sha256:b6151e1a84d91e1a2b3581ec7b4dc353c6166ee1a49b108b55e9b477db4e2ed9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQ4YzM3YmQ4YTJiYzM5MTIwOTk4NTYxNTczMGQ1YTMyODliODUxYzhiZWRhMjc0ZDQ3ODg0YWJiZjg4M2JkNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjhkNWQ4NTEyN2EwNTgwYTEzOWZmNzhkMmE1MDZmMjQzMjU1ODAwYWQyODk0MTZkZjk0ZDkzOWM2OTFkMzkyOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODk0ZGU4ZjhjNzZlNjgyMjA1OTVjOTg3ODAyMjJhNjU1ZGI3MmQwOTIxMmEwNjMyMGEwMmUzNjhjZDk2Njc0OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNhNmFkZGNlNWNjZjBkZWRmNzNmZTQ0NjU2ZjBmNWNmOGUzODE0YjdjOTQwNmJmOGQwZWY3MWYxYjIxMGU5ZiJ9"
+        },
+        {
+          "resource": "repo://src/lib/board/rules.ts#L64-L71",
+          "version": "repo-lines-v1:sha256:7f8afd49df58b4c57bc52e5819531728a778ab2211e026a54d6d6f620ff5b459:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmFiNzkyMDQ3YjRmNDczMWEzMDJjMWVlM2QzZDc3OWIyMTg2OGYyZjViYzQwOTNmZTZmOTM3NjFjZDgwMzI0YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODkxNTM0NmMwZjhlY2E5MDY0NmQ4NWUyOTljZjI5YTkxY2M2YjU3MDMyOTk0ZDljOTY0N2Y0YTljMTc1MGIxMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWQ0NWZkZjc2MGFmMzA0ZmU4M2M5Y2IwYmU2NzliNzMwYTA3Y2ExZmIyMDE3YTQ0NjgxMjEyNmVmZWZiZGI1NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTUwNDlhZGYxYTRiM2NlYzU2MDEzZDg0YjJhM2E4MjIxNjEzY2U4YmQwYmM4MjE5ZDEyNDZlYjg2YjI5M2ZiYSJ9"
+        },
+        {
+          "resource": "repo://src/lib/board/write.ts#L114-L140",
+          "version": "repo-lines-v1:sha256:909e882bdf63aedb58601d3dacdabd3edebca9547cdf7852b8d43c4d7523d7f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxY2U0YzU3YTU0YTJmZGMwZjI2ZjJhNTkwMjM5MmVjMjcyZjY3NmRkYzNiY2RiMDFhOGVlZDI3ODcyNjU1NDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxZDVhYzc4YmMxM2ZlMjg1Y2RmN2QxNzgwNDZhMDc3MDZiZWU4YzUwNTVhZGFjNDlmNGI4ZDNmNzdhMzA3NDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhNjAzYWU2M2Q0ODRiODI0M2VmM2E5NjIwODE3MDAxNThlMTljMjE1ODNhMGYxZTE0Mzc1MDYwN2U2MDBmOTIifQ"
+        },
+        {
+          "resource": "repo://src/lib/conversations/limits.ts#L1-L5",
+          "version": "repo-lines-v1:sha256:7c842f9a6f41ae5a4e18242407065b7a8f133c2e6f47338af3f39dbdf4ac1f8e:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGZhOWE0MDNmNGU4ZGZmNTdjNzJmNzZjNzVlZTlkY2YwYWIxNjkxYmI4ZmQyZjNlNmU3YzNkYzA2ODgzY2U0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjFjZjVhNTdhZjc2NzE4Mzc2ZGRjYzE2YTY1ZTE5ODI2OTMxNmU3NWEyMWNmMzEwZmU0MmRlMDRmNzdlZDc2MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0cd9cf30ceff47a59df741693b3d3e8d",
+      "statement": "Board limits per member are 5 posts a day, 60 edits a minute, 30 messages an hour and the comments' report limit, and a refused post does not spend the daily publish limit.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/rules.ts#L26-L41",
+          "version": "repo-lines-v1:sha256:7dc5392a0ff23571d1bec42296b3fd426d1b101aff07687bbe39f922202bd4a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhZGFmMTZlYzQ1ZDhkZWIxMDRkMmQ1OTExNDRlMGVmNWU5MjQ4NTU3NGM1NDM1ZTc5MzMwMmI4ZjlkOTc5ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyZjlhODhjMjAzMDBkOWEyMzcyNTM5MjY4YWQzZmI1MGYzYmQwNWEyNzRhYTYyMzEzYmU1NTUyMDE5Nzc5ZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmOTJkY2EwNDI0YTM2YzRlOWY5MTM5Y2JjM2NlZWFiMTUzZDNmYzBhYjdkYTU5MTlhNzJjMmM0OTYyMzJjZWUifQ"
+        },
+        {
+          "resource": "repo://src/lib/board/write.ts#L159-L205",
+          "version": "repo-lines-v1:sha256:d2b1610c2ab78eea25ce6c4f2eaa3012dc3a50a8412506b01acbb2d9a197fc22:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1Y2Q5YjQ3Y2U4ZjRiYWM0Y2ZmYzdlNWFiNmQxMDJlZDdkMzc4MDY2YWYzNjNhMTFkNmU1YzU5OTFhYjRhZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlNTU5NWNhYjI2ODQ1ZDhjMDNlN2RjY2QwZWYyNDQyYzk1NzRhYmM3Zjc1YzFjZWY3OWUwMzg2YWYwNmMzM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5MDVhZjJkNTc3MjI3NWZlZmJhOWVkODNiODc4Zjk5YjgwNDI3MjgwMDNhOTI5ODFkM2U5NzFmNjIyOWRlNzgifQ"
+        },
+        {
+          "resource": "repo://src/lib/conversations/rules.ts#L1-L23",
+          "version": "repo-lines-v1:sha256:84ec81b3e1d4c7d01a1b92657db56fb216ed4b869b69b81a2c808ae5e4865df2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwZjlmZWE1ZDc2MGQ1MWExNzZmNzRlMDQxNTRmYTNiOWI1N2YwOTNjMzdmZDY3YmFhODAxYmU5Njg5OWFkMjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/integration/board-write-http.test.ts#L363-L379",
+          "version": "repo-lines-v1:sha256:66f01e624f94ef1e819398816b13f4b274fce45ed90ccc8791ca7004425e343a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5N2Q4YWVmMGNmOWIyY2FiMDFkODVjMDU0MDNhMmZjODhlMTQwNDhlNDJkMGNiMTU5YWY2OTY5OGZkOTUyM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlYjIwNDNhNWZiYzk1NmQzMTE4NDU0YTUxZTI4ZTBiM2JkNjA1ODhmNmM5MTRiY2U1NzI4NjhkMzJmMDA3YjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1YzQyOThhNDllOGE0MzlkN2FkZTM3MWEzMjNhMzY0NTBiOTg4YWY2NWZmMDdlNmU2NDM3OWM3YTdhYzQwZDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4a6f9939b5254d44bd63ee305cba48ba",
+      "statement": "Visibility lives in the board store's query conditions: a post is visible to any account until it expires and then only to its people for 7 days, hidden posts and those of panel-blocked accounts are seen by nobody, a block in either direction hides everything between two people, and messages are read only by the conversation's people.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/store.ts#L1-L7",
+          "version": "repo-lines-v1:sha256:4a67f93febdc96d07f9dbafa59eb66319ebfd541f77eeee70cc560bf23ac5b8f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWE4OTRmN2EzZTg3YTIyZWM2MGExNjgzZjUzMGUwYjAwZTU1OTRhMGMwNTMyNWY3NTIzZGU1NGMyZjM0NjRiYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQxNGI2OWM2YTE4N2M0M2M3NzU3NDkzMGM0NTBiMjVmMDMwZGYwYmEyM2E2MWUzNDhlOWYxN2U5YjAxYTFhNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTAwYTA4Yzk2YTFhOTMwNzM4ODgzZmZmZmM2YjMyYzg4YWZmZmVmZjBhZTg2ODE5YjM1MmFiNTNiYWNjNzU0NyJ9"
+        },
+        {
+          "resource": "repo://src/lib/board/store.ts#L380-L414",
+          "version": "repo-lines-v1:sha256:8268da357d91eefee105c1b62c32450f8d2935f484da9a6c08651806977eb376:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ODk3NWFhOGRhMWQxYjMzYjBiNGQ4NGNiZWVlYzk1OGU0MWEzZmI2Y2NjYWJiZDhkOTRhZmNiNGM5NmQ5NzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkYjdhZjFkM2RhMjA4MzAwMjgxMzBmOTQ1Mzk0ZGU2ZTc1ZTBjZThjNjFkYTkxYzllNjUzNWFkYTY3NjljZjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkZDdiZDIzMjEyNTUxY2E0MDdkZjFiMDY5M2IwMTA1MTg2ZTlkYjllODUzNDFhZmMwZjhhOGMzMjUzMGMzMWEifQ"
+        },
+        {
+          "resource": "repo://src/lib/conversations/store.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:e566f8ffc2aaa328e21f8bdfd5e198766f94985b8e7ca002f645481c2d1c34ef:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNTk0NjRmZWJmZDY3M2JkOWNhOWUxZGI3NWNiNTIwNmFmODdmNjFkZGFmMGQxYzE5YTE4NDJhMDRlZWY2YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxNTM2NGRhNmFkZjE5OGUxZjFjYWM4MjcyNTkzNjQ1OWY0YzAxMDk4MmYwNTdlNGI5YmM1MWFkMTY4OTU0NTkifQ"
+        },
+        {
+          "resource": "repo://tests/integration/board-read-http.test.ts#L298-L324",
+          "version": "repo-lines-v1:sha256:269f960f6af23ee9227bb4fcb7c7961216d4b7b31b01b58819bf70dbb15d17d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMTFmNDZmMWQyMWMzZjU2NGQ2YTYzN2Q4ZjhhMjJmNjYzYTg3NzdiZWVkYzY3ODRlM2M4MTcyY2NkYTM3ZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4YmU2MTIyNDAwZDhiZmIxYmYyNWY4YWY5YTA4NzNkMjJmZjY1MmM0YmMxYWViZDU3MTllOWZlYWRiNDc3OWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiNzIyZmEyMGY2M2I0MzJjZThmNTMwOTRiZTk0MDhjMDlmMWQwZmI0ODA0YWU3ZjBhOTY5ZGU4MmZkMjJhY2YifQ"
+        },
+        {
+          "resource": "repo://tests/integration/board-read-http.test.ts#L390-L454",
+          "version": "repo-lines-v1:sha256:95c0b52c04178181acd89214f4378b3d45ff37f2a46397932c395ca325886670:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwNTc4YjFmYmQyYTQ5ODgwNWIxZDA5NTUzZmZmNmQxMTIwZGM2YTVjODU2MmVjOGU4MjEzZDA1MzM2NjYwMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjYWEwZWRiZDU0MDA1NTk0ZjMzYTIxODM5YjRjYzlkNGM3ZTlhNTdkNjg4Mzk3ODAxNDA4YmNiOGMxOTVmNzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a4fe9e5aa981463f92e2b7fa45278cc5",
+      "statement": "A hidden, expired-for-the-viewer or blocked post answers the same 404 as one that never existed.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/http.ts#L197-L211",
+          "version": "repo-lines-v1:sha256:5bd79a8946c84613a09c8f40d22070a7cc656b0ba4816e134ba00acdea171fd5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYmEwY2JmZTI3YzY5YTU0Y2RkZGQ5YTljZmY5OTU5NDM1N2ZiY2M3YzBlZWZhZDdlMGQ2MzljYWJjNTQ0ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+        },
+        {
+          "resource": "repo://tests/integration/board-write-http.test.ts#L712-L736",
+          "version": "repo-lines-v1:sha256:e9deaa54fbbac8e1f2c9794e3e5c8b39a61cb68ba24d7c3c80bc9f407fcd6c08:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxYTJmMTZkNGFlZTZkNDExOTRhNzFhNWUwNzVjY2U2ZDJjZGExNGU0MWYyNzhkZTE1ZGNkYTk4M2FmZTUyZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxYWM2MGEyNDBhZTAyMjM2ZjRlNmRhMWRhYTg5NWE2N2MyOTdjMDQwMjM1NGU3MDE4YzhhNThjMGY4MWIxYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0N2FkOWNmNGUwZTA0OGRkOTdhMzA2NWFiNjgxMDRjOGY3MWVmMTM3Y2FmZGQ1MGRhOGNlODZmZjVhMDE3NjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8cdd800a90904d43b54a86cc6c083597",
+      "statement": "Every board write is one transaction locking the account, then the account's comment turn, then the post, reading the time after the locks, and a panel-blocked account cannot publish, change or answer.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/write.ts#L1-L8",
+          "version": "repo-lines-v1:sha256:d14cb1d77fd41230ff5fe13618c71c84e2d3715684cefc6279406f705dc90ed4:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmQ0N2QzNGQ4YTliZDc1NjU4MTM0OWUyZGY1YzMxYjM5NmJjNzllNmQ0YTZkMTU4MmE5MTg5ODg3Yjk5MWIxZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzI2M2RmM2JiN2VkYTM2Y2Q2NTZjMWFhODExMTNiMzViN2IwZDI4NjgyNGEwNjdkOGYyOTM0ZDg2NzYxZjI3MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2U2MmViYmIxOTA5NzliZmExODNjZDJhMzFjZGRmYzMzMjBjMzkwZGNjMGY0OWE0NjFhNDRjNzk4OTRmMDA2ZiJ9"
+        },
+        {
+          "resource": "repo://src/lib/board/write.ts#L230-L245",
+          "version": "repo-lines-v1:sha256:c22a9f2c9779f587a2fa5248aebcdbb77c4fbd8bbea024dcbe917fb8044b0d51:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlMzg1OTA2ZjEzN2M3NTFmOTc1M2I3MzMzNzNiMjUwMWUwYjI0M2M3ZTcyMmM5NjM2MGEzNzA4NDE4YmI0M2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4Y2Y0ODFjOWI3MjFjOGQ0NWZkOGZmOThkZWY0NmZmNTVjZTU4MGM1YWQwYTUwMmU4MDFmYTE5NGMwOTAxOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3ZjE3NThlYjNhNzk2ZmMxMzQyNWY3YWEyZTlkZDU2ZDFkM2YwMWYyZjcyZmM2NzVmYzg1OTM5ZWYyMDI4NTEifQ"
+        },
+        {
+          "resource": "repo://src/lib/board/write.ts#L78-L82",
+          "version": "repo-lines-v1:sha256:17f8097c49710fe6b0292ed5b30ea8818e32446b8f42e7c6ad38c0f2d133b937:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2UxOGIxZjFlNWVhN2RlNWQzNTM1YzE4N2MxNTNiZWY4ODNmY2FjYjM0YmIwYWM5YmFhZjY4OTJjZTQzMWE1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTgzMWFlZWFlNmI0ODAxODgzNWM2NTE0MjU4MTE0MTdmMTY3YTM5ZjcxZjQxMTdlNzAxMGYzNWMwNzA0MTA2MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2Q1ZWNmZGY5NjIyNDI5YzJlMDIxYjAxNGNlOGI5ZjkxODc5NmJmZWU3ZjdhOTc0ZjM5NWQyOWMyMThiYzM1OCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_fb0e014545ce4a398fed32b7fd7ee1f4",
+      "statement": "Publishing needs current Premium and a character with a class and a listed server; the level is asked once and kept on the character, and the author joins their own conversation.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/write.ts#L159-L205",
+          "version": "repo-lines-v1:sha256:d2b1610c2ab78eea25ce6c4f2eaa3012dc3a50a8412506b01acbb2d9a197fc22:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1Y2Q5YjQ3Y2U4ZjRiYWM0Y2ZmYzdlNWFiNmQxMDJlZDdkMzc4MDY2YWYzNjNhMTFkNmU1YzU5OTFhYjRhZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlNTU5NWNhYjI2ODQ1ZDhjMDNlN2RjY2QwZWYyNDQyYzk1NzRhYmM3Zjc1YzFjZWY3OWUwMzg2YWYwNmMzM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5MDVhZjJkNTc3MjI3NWZlZmJhOWVkODNiODc4Zjk5YjgwNDI3MjgwMDNhOTI5ODFkM2U5NzFmNjIyOWRlNzgifQ"
+        },
+        {
+          "resource": "repo://src/lib/board/write.ts#L85-L108",
+          "version": "repo-lines-v1:sha256:ada600914e8eda54bb7633c670b559322aa549f69beb5753cf6fbb5635c02bf6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4NDQzMmU5MzAxZWUxN2I0NmI4ZmFkMjZhMmVmMjg5OWVmMjY0NjU5MGYzNDEyNmY0YTdmOWY3MDRiMGU5M2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlNjVkOTZhMDczNTE5YTFkZTg1ZDVhMmVhN2Q5ZGMwYjM5OTM4YjFjMjUzN2YwZWJkZjhkNTRhMjQ4N2UzYzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4OThiYjE3MDUyZWExNDRkYTk4NTQzNjE4MWNlMzE2M2MxZTBjNTYwYjE4OWQxZDM0NjliY2NkMzUxZTBmYTMifQ"
+        },
+        {
+          "resource": "repo://tests/integration/board-write-http.test.ts#L237-L332",
+          "version": "repo-lines-v1:sha256:7b32c616f98cf1d9c847647eda2ccde32a0687a3504dd1bd36804b932c85de38:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyYzgxMTJjMWZmODhlNDBjN2U2ZmQxNWY1ZDBiMTMzNDU4OWQ0YmZiMjczZTk5Njc2NTEzOWI5MjMyZjJlYTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmOGM5ODllNDk3ODRhNmVhOTI3ZThkNmRlMDBkNjE0MGViM2NjNTViZGE3NzE0NzVkMGRkYTlkOWZlMTdlNzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fce7cf81e3594cf5b32b335bc6a338d8",
+      "statement": "Only the author changes a post: renew needs Premium and works on an expired post while it fits among the open ones, reopen adds a place up to a group of 8, adding the last missing person marks it full, and removing someone does not reopen it.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/write.ts#L248-L313",
+          "version": "repo-lines-v1:sha256:0f1344619e1e04c71769a89eb2ce5448c9dbed0080142a339ee53bc5a6d6c6df:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmMTNhMjNkM2RhNTczZDQ0ZmJlODg1MzI1NDYwNWU1Y2U2NmE3ZjM0YmE0ZGVhNDY2NmM2MTE0Yzc4NDhkYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0NTY2ZGYzNDUzZTgxZjRiYTExOTBhMDA0N2JiY2JjNzE2ZDZjYjYwZjgzYjQwYjczMjQyZjcyYzQ4NjY2MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlMTFjMjhkODk2ZGVkZDM0ZGUwNGIxYTcwMWUwZDEyYWQyNDQ5Y2VjN2UxZWJhMTc4OTMyNjNlNDM3NDY1NWEifQ"
+        },
+        {
+          "resource": "repo://tests/integration/board-write-http.test.ts#L380-L629",
+          "version": "repo-lines-v1:sha256:be28f8598d9a047597cd90ed190e7a41e3b6c054175fca53db4f22465ea105e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlZDkxNWExZjdmMWE4MWUwNzAyZDUyZDM5MTEzNmI2MmE0YWJjZmRiZGJhYzk5YjExNjJlYTdiYTc3Y2MwOTAwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxZWYwYjlkYzJiNWUxYjlhYmVjYmYyZjEwMTVhNDUyM2NiMmE3NTFlZWQ4MjQ0MmEwYTcwODgwZmZjYWY5YmZmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzODA3ODBkYjQ5NDhmMjhhZDNmNDY5NjUzNWUxZWZlMzhmYzgyMmZmN2EyNDliMjRiNzEwZjIxOWViMjM2MWU2In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_5ac5e7e16d544e12b2a86a1d789897e1",
+      "statement": "The first message enters the conversation with the chosen character and later messages must use it; nobody new enters a full post, a person the author removed no longer writes, and an expired post is closed for its people and absent for others.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/write.ts#L316-L373",
+          "version": "repo-lines-v1:sha256:1f26a9745aaadd734e2994f2d32425f8da93cf791e1c5a5dc688bfe2ca0473f6:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMTM3OWNjNzdkZDA5YTNhZDg2OWZhN2NhOTMxNzYwNWNlYTA3NjU3MTk2ODlhNTYwMjIyZTVmMjdhODA2ZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+        },
+        {
+          "resource": "repo://tests/integration/board-write-http.test.ts#L630-L711",
+          "version": "repo-lines-v1:sha256:42437ccc2ba5a202dfadc02efebf09f7b3138a019f6e4f8c0fa6025bccd5be37:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzMWMwZmU5ZThmYjYxYmUwMjZkN2ZmM2I5ODA0ZjFiNmFmZjQwMjdhNjFlZmE1N2Y4ZTUxNDUwNjliZGYzOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5NDMxNzY5YjkwYTI4OGRkNGMyMjI4MjU5ZTIzNThjOTYzMjcxOTYxZDVjMmQxZmU0Y2FlZGJlYTg5MDY4MjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5b14430f8c424e439358a59b99e5ce64",
+      "statement": "Marking a conversation as read moves lastReadAt to the last message shown, never backwards nor past now.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/write.ts#L375-L405",
+          "version": "repo-lines-v1:sha256:0af4c20d6411d2622236d87d020d736231d2b56cc7bd79b019f071deeafaecb1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3OWEyODk0YjQwOTUyZjZmMzVkY2ZhNTI5YTc4NjYyYmExYTE4NjE5ZTU4NDcyMDkxYWY0N2RhZmQwZDM5ZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyOGM2OTk5MThlZGJlYzJkZmY2Zjk2MTUxMThjNzFhZGU1MjNmMDU2MGVlZmY2MTJhY2VmYzk5MDgxZTZlMGQifQ"
+        },
+        {
+          "resource": "repo://src/lib/conversations/store.ts#L1-L52",
+          "version": "repo-lines-v1:sha256:c613254eca9903bbfb3d66ced4179ac705dad5f99ca4e094c333367167dd0d34:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNTk0NjRmZWJmZDY3M2JkOWNhOWUxZGI3NWNiNTIwNmFmODdmNjFkZGFmMGQxYzE5YTE4NDJhMDRlZWY2YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1MGM1NmYxYmI0ZmM0ZTJhNDc3NjdlMmY3MmI1NWExYTFmYWIwZDM3OGE0MTU4YTgwMmNmOGNjY2I1MzE2OGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/integration/board-write-http.test.ts#L937-L982",
+          "version": "repo-lines-v1:sha256:d8763971ef39469fc191528841f78a7b86ec8ac432b6deda1df9ae0a8e43ba93:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkMjY2NGE5NTk2ZTIzNzgwY2UyNzM5NzQ3YzQ5NmU3NTJhZDJjZDk2M2E5MDA5MDlkZGQ5ZTdmY2JlY2IxZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiYTY2M2FkMTExNGE4YWIwMWFjNGM2MWYwZmM2MDVhM2EwMDNlZjI2MDJmODY1NDk3MjZhNmZiYzUzNDNiYTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7c80b93676dc42b0872090b481ac26fa",
+      "statement": "Deleting a post removes it with its conversation unless something in it awaits review, in which case it is hidden by its author until review or sweep.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/write.ts#L407-L441",
+          "version": "repo-lines-v1:sha256:e6570c23598c39e70d47f7cb34e1bfb38e905bd03b771f6822150fd56352c98d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2ZmU4ZTE4YzNkYzQyYzU3YmIyZDY1ZmEzYzgwYWQwMDY4OTdhYjRmYzUxNTBmZmFhNDY5YjAxNzY0YTAzZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3NWE5MWE4NDViMWI4YWZlOTMwODJmNDc5NjM0NDU2ZDFkZGM3YTE4NWM2MjUwMDU1M2VhODY1OTBlNzNjODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxNzIxNjg3YWY2YTVhMDhmNzFjNGQ0ZDE5MjEyOTFjY2ExNmQ5YzZlMDZmMjU2YjdlODI3ZWJiM2FkMzQ2YjkifQ"
+        },
+        {
+          "resource": "repo://tests/integration/board-write-http.test.ts#L983-L1023",
+          "version": "repo-lines-v1:sha256:994fcf95eea12f077ea39338769e944422fd2aedb54bd18920fed87ac07bcea7:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExMTQwZjFjZmU1Yjk0NTE2OWQ4ZDZhMzVkODMyZDQ5MTQwNjBmZGZhYzkwYzNjYmUwZTJjMGZmNTBmZWU5ODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlNGJkMmY1MjhkMjhlYWE2MjNjYWJmNzkyY2RhYzYzZTJiZmU3YmM1OGMwZjJiMzRlOGM2Y2M1MDE5NGZiZjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b917c0dacdf2408fb95f4a25aa35581b",
+      "statement": "sweep deletes in batches of 200 the posts 7 days past expiry, or at most 30 more days when they await review, and runs at most once an hour per process before a board request, reporting failures to Sentry without failing the request.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/write.ts#L443-L469",
+          "version": "repo-lines-v1:sha256:28a84647bd40a41c6b6dceb1038a9395a96a23ad82e7dacb5be86a2651b73a61:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiZjhlNmI3MDk1MDZlNTA0YjhjMDRjODg5OTVjYWM4ZTZmYTllNjdkYWJmMjZjYzgyYzBmOGVjMDQ2NGZmZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/conversations/http.ts#L17-L52",
+          "version": "repo-lines-v1:sha256:0b33fc9efe9c6911fb5e67d8cf4f879835362791134e8fbf89d905676e4088dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxODRmYjFmNjI5ZGU1NjZkNzkxYTM4ZjQyYjA4OWY2ZTY4NDQ0MDg1Y2E2MmFiODAzMzZlNzUxMTI3ZGQyOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5NzJiMDUyOWM1M2M4Yzk4Y2NmNDc4ZjhlNTIzZmY2OTJhNjIxZjcwMWFkOTM4NjAwN2Q3ZDc2MDMwMDhjMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/conversations/rules.ts#L13-L16",
+          "version": "repo-lines-v1:sha256:3f7b540cbb6601812898cfaf33514447ac642927e654f21a9ea6038c5e944ef4:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjRhYzE3Mjc4MzY4YTliM2FlYjVmNmU4NzE0OGQ5NWNiNzk1OWUyNWFlYjc2Yzk2YTZhODc5YTVkZTYyZTFmNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGZiZTBmNGZkNGFiN2ZhNjUzNDc0YTlkNjc1MTUzNDE5NDk0ZmIwODBkMmIxMWJiOWYwMDcyOTU0YmMwZTMyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmM3ZTE3YThkYmQ2YzA0YjJmYmQ1M2YwMmM4ZTY0ZTIyMzRlNzM3NmQ5ZmRkODJkNzIyMWIzYWQyY2JmNTVmMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmM3ZjUyMDMwN2NlYmY2Mjg2OGZhOWQzZjUzOWZlZjk4M2U3NDJhZmYxYmFkNzcwNzU3OTg3ZGEzMTg0ZmI1NSJ9"
+        },
+        {
+          "resource": "repo://tests/integration/board-write-http.test.ts#L1024-L1050",
+          "version": "repo-lines-v1:sha256:17d744a56ca7e4f9d02e06af895a0ea037bba790d190477af1d8673cf374ace2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwN2YwYTg5NDQwMDNjZmJkNmYyM2NhMTBlZTViYjM3NDJkNjNjNDgxZmEwODhhYTI0NTcyYzdiNGYzYzdkMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkMDVhOWUwNzA3OWEzMjhmMzViMWY5OTBlNmUwMWNhNmUzZjVhZmRmYzA4NTc5ODhhYWFjZWRhZWEyMDc3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmNjk3MGM5NTFkNzQxYzg1ZDU0MmFhMjVlNjgyYTFjMDlhOTRkNjBjNjczNjliNzRmMjEzMzIwY2I5MTZiMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwYTcyM2JiNDI0NTY4ZjYyMzE4YzI5M2U4NTRhZTQ5YWQ1ZmM3ZWU5ZWYwNGM5OGUwZGRlMGIxNGY3MjVkNDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e6fcac2a138f4ea898fc83356c6a936e",
+      "statement": "Board routes check the switch, Origin on writes, the session, the request, the limit and then the database, and a write that succeeded answers success even if reading it back fails.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/http.ts#L1-L5",
+          "version": "repo-lines-v1:sha256:8c42f0bc37443201de96f46cab9fe069f216d14863ff08163d139933017ead1f:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjM1YWIzMTkyNDMzNWY2MjYwMGRiMDYwZmYxMDY0ZjViZmQ1MDA5ZWZkMjA3YmVhZmJjMGJkZjUzODUyNzgwYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGIzYWQ4M2Y1NmU4ZmIyZjdhZjVjYTk4MmZmNzQ1NDBlYzJkYjZjMzkxZGM3MDNjMzI2ODMxNGFlZjFkZGJlMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjU3MTgyY2NkMDRiZDdkOGMwNGUyNDNhNjYxMDc5ODUxOTU3NThlYmQ3Y2U2NTVkMzhkZWUwMDhlYzA3MDIzMyJ9"
+        },
+        {
+          "resource": "repo://src/lib/board/http.ts#L229-L260",
+          "version": "repo-lines-v1:sha256:bfd8d53e1cd509b3da5362f8524bd398677f0095fe3f6a80dd1e11e0ccfd83b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlY2ZiMTRmZTRhOTk2YTg1OTYwZDY0MTI4M2VmYzgzOTIyYzE0YjZhYmY1NGU5NDZhODU0ODg2YzRhNjk4YTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwODY0OTk1M2VlYjE1ZjY3NzJhNmVkOWYyYjI0ZjliYmExNDkwMmE4NjAzNDZiYWY4MGIwMWQ2YzQ1OThkNjEifQ"
+        },
+        {
+          "resource": "repo://src/lib/board/http.ts#L84-L95",
+          "version": "repo-lines-v1:sha256:e634250b808246650afd18246a9306f1a490a9eb93baa2421b7d75f9f22354f2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjZGI5NzUwMmNkMmQ1NjU1NGNhNjI2ZjdiYzJmZWJhYzJmMmY4NDFlNmM4YTE0Nzg4ZTEyNWZkM2M3ODIyYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczMDBmYjg1Y2VkNWE0YThkYjZlMzg3MjUyZDJhODFkODhlNGVkZDAyNTNjNWQxZTQ2ZmE5YTc4N2JmY2Q2N2MifQ"
+        },
+        {
+          "resource": "repo://tests/integration/board-write-http.test.ts#L773-L790",
+          "version": "repo-lines-v1:sha256:3f69bf64d872348f576b1b17d571cea7afd259ddf52a5f325432988c1e2d9858:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzYzAxMDI4ZTJiMjhiYTkzZDM2ZGVlYmY4ZTAwM2Q3ZWUwMzZiYzI5OTMyMDE2ZGRhMzRhZDJmNWNiMDkxYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjNGYzYmI5MTg3ZDU2ZjJlOGZhMjM2NmFiZTI2MjFlMTYzZDY2ZGViNDgzZDQ4ZDE0ZmRkYzE3OTRjZDk3ODYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_809fefa0729a49ef8510b49068aec384",
+      "statement": "GET /api/tablero lists open posts newest first by cursor, filtered by place, server, kind and a search over the names of targets with open posts, and the first page of a place also names it.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/http.ts#L112-L152",
+          "version": "repo-lines-v1:sha256:15db5790dda32f1612c325cf675570d87c6b294a6f209de21695ff3f2a633fad:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+        },
+        {
+          "resource": "repo://src/lib/board/store.ts#L323-L369",
+          "version": "repo-lines-v1:sha256:208c089b2097510ad9e0b0ec75f667cd381cffa2708487c1be5b4ba4a7cdd658:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NGNmZmIwYjkzNmZkY2VlMjQzMGM0YzY3YzU5OWFjODhhZDM2Y2FlNGIzMWNiOTM0YzUyNTA2Njg2Mzc1MDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiYzYyMDA3YWVlZjg1OWIyOTI4OWJmNTUwYWY1MjBmNzQxZTRhOThlOWVjNzY3MDQ4ZGNlZjNmMWYxMGIyZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwOTI4OWRiNzI4MzQzZmYxMDZjZDllMWIyN2UwOGJkYzMyOTEwZjU3MjU2YTlhYjZhMmNhNGM1OGM1MDc4N2MifQ"
+        },
+        {
+          "resource": "repo://tests/integration/board-read-http.test.ts#L221-L389",
+          "version": "repo-lines-v1:sha256:1ab00f7579e8d0ccbf45b78f212b265276f0dce782d9dbdebe0324a29779da63:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0YTMwNzEyOTg2NzkxYTE2NmYwMWQ0N2FhN2UwODNjODJhMWIwZDNmODM4N2I5MzRmMzBmNTNjZWM4YjUyNDVlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxZWYwYjlkYzJiNWUxYjlhYmVjYmYyZjEwMTVhNDUyM2NiMmE3NTFlZWQ4MjQ0MmEwYTcwODgwZmZjYWY5YmZmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3OTcwMGJjN2Q4YmQ1ZDBjMDBlODJhN2EwYjRiNTA1YjNlYzkxOWE1OTUxYWMwMmFhNTU4NmQ0MzlkMTJkYzFkIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_083f9ba3e37543938c3f62ec9392820b",
+      "statement": "GET /api/tablero/resumen answers, in one request per page, how many look for people in each checklist step or in a guide on the server of the member's main character.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/http.ts#L213-L227",
+          "version": "repo-lines-v1:sha256:6728d8c131c5e43e78d6f3f9276a2ff059b593b6ca48042f21f28b2b8cda2206:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1YTczOTU5YjFhZGIxOTUwYzI2YTNjNmEwYzI0OTY4ZGMzZTJmM2E0MjM1ZTI3YzliMTZhMGI5NDk1YzQyMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI0NDQ5MzM2NDRlODQ2YjcyODFlMDJkZDQwYTQ2OWU3Yzk3ODc0N2M5ZDBiY2IyN2ZlNjVjOWYyNWNmYzJlZmYifQ"
+        },
+        {
+          "resource": "repo://src/lib/board/store.ts#L497-L543",
+          "version": "repo-lines-v1:sha256:ab786811c657e8df5a83a3c6063067422388b50c5ba7d77f643a71a82984beea:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3ODI2MGE1N2UxZmIwMzQ1ZGQ1YTM2MjIxYzRkYjc4ZTM3Y2ZkYWMwN2FiNmYxM2YxMjU3MmZlYmQ3Njc2ZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmMjM2MDY2OWFjMmMzZjkxN2JiYzJkOTAyN2MzYzRhOGVkM2ExNTM5OTYyNDA5MjllMzg0N2Q1NWM2ZWJiOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmYmI5N2M3N2NiZWJhZDZkNzAwNTM5YTRhNWI2NGUyY2UyYTY1ZjQ2NDZlNmMwMzZjYmFiOWVkZDI4NTQzYTMifQ"
+        },
+        {
+          "resource": "repo://src/lib/board/store.ts#L649-L655",
+          "version": "repo-lines-v1:sha256:b9d643cd2e154ca40ab90b75672ef9100c61eadefb6c3663c916f417bb567ebb:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTUxN2Y0Mzg4YWJjMTYyODZkOWVmNDQ3N2MwODEzNjg4Nzk5MmI3ZDdmZDlhZjk0MTM2NDNlZWRkYTJmNDQyMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWVkMGIzMWFmZGYyZGQ4ODljNDExZTliYzA2NTY2NWFhNjI3YTc2MzI2MzVjM2M3OWFjODhhNzhiOTNhMTdhYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDk1MTcxNjExMTU1ZTBhNjU1NzM0YjZhMDk4ZDZmMjA1OGM5NGZmYTU3NzYzM2QyNmMyMDgxNzUwN2VhZjE4NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f4e590ef5ba04074aec8780b70dd038c",
+      "statement": "Reports follow the comments' rules, one per person and hidden by reports at the third that counts; anyone can report a live post, only its people an expired post or a message, and a block between the two does not prevent reporting.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/safety.ts#L1-L4",
+          "version": "repo-lines-v1:sha256:7bc469bf0612ba43a783fccb608a86bbc3da02ff69245e7714c42811152b402f:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGZhMTI3OTRkMWFkNGQ4YjljY2RiYTNjYzhmYTA2YTllZWE1NDZjZTEzODI3MmQ2MWE5MjI4NTM2ODU2YWM2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWY2ODkyZjBiODk0NzkwYzllYWFmOWZiNTA4MzhkNGE5NzdlZWYyOWJhYTMyYmUyNjQ4OGJiNjUxMTkwZDljMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGFmMTZkMmVhODIzYTA5YmU2N2UwNjIyZDI2YTJlYWFkMWMxMTVhMTEzYzA4ODE1OGE0YjVmMzYyYTEzMjgyYyJ9"
+        },
+        {
+          "resource": "repo://src/lib/board/safety.ts#L51-L122",
+          "version": "repo-lines-v1:sha256:b3482f627ce8d270fd5f4fc73d23190360907a3783ba2b62b098671c9435f78b:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxZmMxNzZmNTMwOWY0NjIzMGI2ZGEzYjQxYjk0MDJiY2I5NmRhMzJlNDZhMjljNzczMjcwMGEzYTliYmJlZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+        },
+        {
+          "resource": "repo://src/lib/comments/rules.ts#L17-L17",
+          "version": "repo-lines-v1:sha256:c67e0dc442b2e1877cc0b238458dfad85f1bcfb61a02fbff13c578494a721abf:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY3ZTBkYzQ0MmIyZTE4NzdjYzBiMjM4NDU4ZGZhZDg1ZjFiY2ZiNjFhMDJmYmZmMTNjNTc4NDk0YTcyMWFiZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY3ZTBkYzQ0MmIyZTE4NzdjYzBiMjM4NDU4ZGZhZDg1ZjFiY2ZiNjFhMDJmYmZmMTNjNTc4NDk0YTcyMWFiZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjY0NGZlYWY5ZDYxODQ4YTIxMDM3YmY0ZjJiMzM0OWZmMGQyZTNlMDAwYzRlMjAyOTE2ODJkNjQ2MDFkN2M2NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTI1MDEwMGE5YzNiZTdmOTA0OTBlYzBiNGQ3MDUwZGE2YzRmY2JiMTllYWNkZWIzMjhkYTZlY2EzNjZmODBmYiJ9"
+        },
+        {
+          "resource": "repo://tests/integration/board-safety-http.test.ts#L225-L386",
+          "version": "repo-lines-v1:sha256:64339b9d434df8b5ca90c0997e2048a0498fc374113407afb032fae05825d13b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlNDJjNGY4NTNkZGIzMjNjMDhjMmFlMGRjZThkNzA1NzZiMmUwMzgxNjFiMzBiMjFhYTNjNjFhYWM4YzUwNWZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxZWYwYjlkYzJiNWUxYjlhYmVjYmYyZjEwMTVhNDUyM2NiMmE3NTFlZWQ4MjQ0MmEwYTcwODgwZmZjYWY5YmZmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5YzY3MGY2MDJmYjBkYjM1NmY5NzY5NWNhMDM0OWIxODc5YTcyNzQ1NjYwOTAxODU5N2E1YmE5NTVlY2QxNzAyIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_bcf3ec7895674529b04333ab0c90f91c",
+      "statement": "Blocking a person hides each one's posts and messages from the other without telling them, removes either from the other's groups and cancels their running soul trades; block routes answer when the board or soul trades are on.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/http.ts#L431-L477",
+          "version": "repo-lines-v1:sha256:746ceaa4fba9a95fe183a0ad7e23376a514792c2b8ed084933cfc5db3dbff134:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlMGUwZTc5NzVlOTgxZWIzOWEzM2VhNzk1Nzc4NGUwZDUzNmFhNjYzYWU1YjgwNmFhNTA4NmY2MzY1YjgwODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyN2I3OTM3MWViM2FmYTZiMTBmMDQzNDY1NWRlNmU0YTQ2Mjk4ZjIyNzJlYmVhNjQ0YTI4NjA0MmNlYjQ1NjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/board/safety.ts#L124-L182",
+          "version": "repo-lines-v1:sha256:8e8c0ae8f6b0b60f7391010ad1fdc0f5efbb80b3030efc16acf2c361fce77879:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5MDBkODg3NzQxZTczOWI0OGY4ZGMyN2E1NTU3Mzg2ODhlMTJlMmE0ZmI3NjIxNjI4N2ZmODVmYTI5NjdiMzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkNDNlZGUxNmM5OGJlZTBlYTM1ODRhMWY4YTBkOWE1MDRmYWJlOWU4Nzg2NDc4YzgzMWY4MzFiMTgwNWY2OGMifQ"
+        },
+        {
+          "resource": "repo://tests/integration/board-safety-http.test.ts#L387-L596",
+          "version": "repo-lines-v1:sha256:40df87121c7eac67e8feaf14f62ba2728f0ae4908b067b1a604daf878c91bc08:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkM2VlZWMwODg4ZTAwOWMzYzBiODZkMjAwYzdiZjhlYWY5Y2NiMjA2NDI1NzA5NGJiZTExODNhNGIzMWZkZTBhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxZWYwYjlkYzJiNWUxYjlhYmVjYmYyZjEwMTVhNDUyM2NiMmE3NTFlZWQ4MjQ0MmEwYTcwODgwZmZjYWY5YmZmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxYzBiZWE2Y2IyYWQyMjgzZjBhZTIzZmE2OTk0ODU3NTRiZTJhODMyMTM2Yzk3YjQ4MDgzNmRmNzM2NzU5ZmJmIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_0b691c1004ac42f9b0c33caf2d4d2a48",
+      "statement": "Panel moderation shows board reports in «Reportados» and «Ocultos» tabs without an «All» tab, shows two messages around a reported message, and offers hide, show, keep and delete, refusing all of it while the board is off.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/admin/comments/moderation.ts#L139-L156",
+          "version": "repo-lines-v1:sha256:e54a7024ea5a73e4d7f73a01a91435f1e969c2cf53d466c646a63d39016beaca:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlMTE3YWQ0NmZhZWM2ZDdkODM3MThhM2RmM2M1YzVlOWVjMGI1MjAyZGQ4Zjg2MmMxMGJjNDQyYmIwNjU1ZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5NTMxNmVmMzViNjRkZjFiZjQ5ZDFhNWRiZTNlNDJiYmQzYjBlNzJmZWM0MWYyZjZhMjgwOTU2NTY1MzU4MDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5NmQzOTBhMDA4MzQ1YTZiNzVmODZlYWY4MTIyYTUyMGQwMDU5NjUxNjQ4YWIzY2E1NTlhYjNjMGI3NGM1NjAifQ"
+        },
+        {
+          "resource": "repo://src/lib/board/moderation.ts#L1-L28",
+          "version": "repo-lines-v1:sha256:81b916332ee8cf7329f202571ee75d3510e033acf8714d21c49cb10c70a57068:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2OWE1YWVkN2JmMTFmODVhMmMxMmY5ZGJlZTFiNWM4ZDVhZjBkNTBjNjY1NWJjZDFlNmM2MTI4MTJjMWFjN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNzJkM2YzMTRjOTk1YzJmMWQzYTM1ZWQ4N2JmMTdhZGJjNjBmMWJjYzY2OGViNTNhNDMxNmY0OTliZWU3ZDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3MDM4ZGU3MTMxMTExMTUxNDE5N2JmNmZmNTNjZDU1NTM2MjQ1YWZlZDRmNzVjODY5NGY1ZTdkMTcxZmI2NmUifQ"
+        },
+        {
+          "resource": "repo://src/lib/board/moderation.ts#L274-L330",
+          "version": "repo-lines-v1:sha256:0ce118b3b23edd5cb0ae953d70c2868a505f760423fcba83b821cf082143d5dd:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwNjAwZGIwMWUwMWNjODQ4ZTU3MWE0ZmRkZjRhNGU2ZjA2MTI4YmZmMzA5NDg1NWM4M2IxMzc2NGQ5ODkzMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyOTlhYzk5NTliMWUyMGUyYjUyNjQ4ZTA2ZmVjY2Y2NDI4MWUzOTljNmEyMjIzZTIwNGQ1ZDM1NjQ5ZjFjZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxNTY3MTEyMjUzOTQ5ODAwMjEzYjU0NDFiNDk0NjE0OTg0MDUwMzEzNTgyNTAzNDdmYWJhNmU2ZTVkNmM5NDIifQ"
+        },
+        {
+          "resource": "repo://src/lib/board/moderation.ts#L54-L54",
+          "version": "repo-lines-v1:sha256:3746d21e108c4eed3b2db9573f7cac27d6064cec5c65ec51ab60dbf16ab529fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzc0NmQyMWUxMDhjNGVlZDNiMmRiOTU3M2Y3Y2FjMjdkNjA2NGNlYzVjNjVlYzUxYWI2MGRiZjE2YWI1MjlmYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzc0NmQyMWUxMDhjNGVlZDNiMmRiOTU3M2Y3Y2FjMjdkNjA2NGNlYzVjNjVlYzUxYWI2MGRiZjE2YWI1MjlmYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2ZiMWRlYjAwNTAzNTc0NTJjMDFiMDRkZWJkMWE5NmZkZDQyZDc2ZmFiN2FmM2Y2NjdmYjA4MzJiMjQxZjA2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjNlZTZmZDg1M2UxMmJiOWI0YjNkMDI2ZWI2OTM2OTNjYjU4NzNjMDI3Nzc5YWIzNDYwY2U2N2ZmY2VmZGNiNSJ9"
+        },
+        {
+          "resource": "repo://tests/integration/board-moderation.test.ts#L88-L180",
+          "version": "repo-lines-v1:sha256:c925cea62f23e87f873b538bbb59372bc40202c2f46a725ff63d52ceaae4c9fa:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4NWFmNmMzNjk4MWI0ZWFjMDBmOTBkMjA4ZDRmZDlkMjdjNDU1ZjE2ZTAyYWI1MjY5YzJkMzcyMzNhMTVhN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhZTYzNDU5MjQ3ZmNkYTllZTI4ZGM1MjY3ZDdlYTVjYWVjZjE4OGU5MWQ5YjJjZDhkZjBmMjVmODFkMWU1MDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJmMWNiODIyMjZmZjhlMGRiM2U1ODUxNzgyNjlhMTJiYWY2MTc5ODE1YTJlZTBhMDA3ZDU1Mzc1NDE4ZTUyNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlNjNjMmYzNDc1ZDcwNmNhYzhhNjFlMmUyYzkwMmY4YzA3OTUzZGYzZTg3MzYwYzY0MWE4NDhmMTA5ZTQ5Y2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_932931cc13394f3ea1b9bf974d7d3623",
+      "statement": "After a confirmed change, message or deletion the board announces it on the live channel with topic tablero to the conversation's people except the actor and anyone with a block involved, and blocking and reporting send no notice.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/announce.ts#L1-L67",
+          "version": "repo-lines-v1:sha256:899fca7ae433cf5c7210b82a5ce9da22c2db86dead7bdd54f98ff31ea0ff5aae:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyOTRlNDcwMmZmYWYwNTFiOGY3MGEzYzYxYTA2ODM3NTY4MWEzYWEwYWVhMTQ0OWRiZTc3ZWRmMDQ4MjgzZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhMzFiZWJmYmNkYmIwZjJkYzEyYjNlNmYyMjEzZTU4NzY2NTAyM2VmMTM4MmIxOTZiNTlhY2Q1MGMyMzA4OGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/board/http.ts#L315-L384",
+          "version": "repo-lines-v1:sha256:ffe7cfe81dd2708309c21dea38d941288d7efd681a6c749af9d56ef57f2d9c71:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZjViNDc0ODE1MDdmMTljZTY1ODA5ZWUxNzlkMGM5ZTU1NTNlNGUwOGFhODNkMDNkYTRhZWE5OTM2MGM5ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlNGM4YjVjNWFkYmZhYzQ2OTVhNzNmZTE4MzFlY2U1YjVkOTY3YjY3YjQ4MDBjNjNkMzQ2MWRkM2QwMWUwOGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+        },
+        {
+          "resource": "repo://src/lib/board/limits.ts#L6-L7",
+          "version": "repo-lines-v1:sha256:38b58e54f9e817520c0426f81bf59f8f150224a9c4c01b9fd50c0f17ad7dc4cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzI1NTM0NzFiYmQxZjBjMmMyNGJkODM0ZDU5MDQ3MDM1ZGM1MTEzNGI1ZGI3NThkMjhkZTc5ZjNjY2QzNWQyMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjZiYTRkMmU1YjE5M2NiOGFlODIyMzQ5N2FlZTVjMjlhYmY2ZTZjNzEzYWVlMjliYTRhM2IxMTFjNDYxZTc1MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzllMmQ3NzlkM2I4YmFhNjE2NDczNGMyOTM4MGRmZDNjNDU5YWJjYjc0MzM5Y2Q0ODdkNDVjYzM4MTY0MTFiMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzA4MWZlMjM3NGMxMDgxYzJiOGE1MjgwYTA4ZjZjNzc1YWI0MTdiMzU3MWUzYzUxODQ0NjJiZmVlMDFlN2U1ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8d14943630a1490f89020bfd4ae14cf0",
+      "statement": "/api/me carries board with the unread count, the latest reply or addition, the characters' levels and the live channel details.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/store.ts#L627-L667",
+          "version": "repo-lines-v1:sha256:46daed7ab617f3d20ca6d352f197517a5611249534468f2e1a4df461f2030966:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyYWYxMGRiOTIyNDFmZTRmYzY1MWExZmQxM2Y2ZDdmMjMwYmNlMDQ0MWM1YzY2MzU4NWY0MTNhMWM1MjliMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFhNDI4OTg2MzIzZjM5MWFjZmQ4MTYyZjAzYTFhNzQ0OWU5YzZjODNhZmE4ZGY3MGQyNGVmMjViYTdlM2E4ZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/account.ts#L59-L62",
+          "version": "repo-lines-v1:sha256:a3eeb99364abf3e85bb47c5bb666a62b0b0f44856d3f7579d46a0304b886c272:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDgwZmY4YjNhNGM5MzRhYjM4ZDQyYTZmY2JiNWI2M2E2MmEwMTBkNWQzMzkzYWQ4ZTAyNTE5MjcyMDU3NGM4YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY4YzdhYzYxOTllZWI5YTQ1OWFhYjQ2NDA5MDBkZjQ0MjYxYzdiNjJlNzlhNWQyYjdjZDM0NTk3OGM5MmIxZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTU1MmFmYWNlM2ZmNjcyYTYwOGY0ODc5YzBjZWFhMzczYmM3ODAxMTMzNjIyZmI2ZDVjY2M5YzhkZjA2ZDkzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTE2MzE5MzM2Mjg4ZGZlMGFiMTRjMmI3YjM5NTU5NjQwZmY1ODhkZGM4NmJiNGU4NDNjYzI0ZTcyOWUxN2FhNyJ9"
+        },
+        {
+          "resource": "repo://src/lib/members/account.ts#L99-L105",
+          "version": "repo-lines-v1:sha256:6da7ad8fca2f7c750358a16f3045024d13a77e5fa6b3bb897cdc3df512d166af:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTJhOWFmOTg5YjI1ZTc4Y2UzNTMzMjVjNDhmNWJhNWJhOGEzZjYwYWFjMmYwY2M3MGIzMDBhYzY0OTFjYjgwZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDk5MGViNmNjZGIwZmVmY2MzYzlhODgzYzg3OWM5ODY2YmUzMzkzMWNhYWFiZjM2NjJkN2FjNGM0MTNlYzhiMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2UyYTY3ZGM3OThkNjE0ZGE1OTM2ZmU2Nzk3MmYyMTA3MmFkZDU0ZDM5ZmY2YTg4NWIwMGFkNDcxYmRhYTRkNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTM4NzZhYmZiYmUxZjkyZWM4ZTdlNzM1NzE0ZDliMmU4MWYzZjliZDFkYzJlNWIzYmUzNjljYjFkZjNmMjkwNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_63681cbf36a54bf1a72f0773c73edcaf",
+      "statement": "Checklist steps and quest guides are ISR and leave empty board slots; use-page-slots downloads BoardSlots only when /api/me carries board and the page has a slot, and BoardSlots asks the summary once per page and downloads the side panel on the first click.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/board/BoardSlots.tsx#L1-L24",
+          "version": "repo-lines-v1:sha256:96028f3f48510d34f3f839c945f1d342feb561cdaed60ec0d1c6cd2a0b2a7060:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlNzMyNGVhOTM0YWYzZWVhNmY3MDgyMjdmNGM2YzFhZDIyMjBiMzQ3YjFhZTYyZDkyYmY2YmMxZTllNTAyODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxMzE3ZWM1YzI2YzA4M2VkNWUwYjMxODQ2MjZiNWE5MGU4ZTVkYTVlZDFjZDU4YWJhMWE2Njg2YjI4YjJlYmMifQ"
+        },
+        {
+          "resource": "repo://src/components/board/BoardSlots.tsx#L109-L130",
+          "version": "repo-lines-v1:sha256:f51da46fb9db8a0baf434256075f95d55e0b689adbfb74f402cbc0a277a49bdd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlNjcyNTA3MjI1NzQ5MTk1MjUzNjY5N2ZiZjY1Yjg4NmUzMjg1NzU1MGU2MjViOGViMzJlNTNmZWE5MmFiNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwYjM2YWRmNmIyM2IyZWM3YjNlNTIyZGFlZGM4YjdhMmZmOWZlYzI3NDEyYzE5NTRlNzI4NmRhMjU3Nzk4MTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkOTEyMzQ0MGJkODFiODMwZmU2OGE5MTY5MzZhN2VlOGQ0YTYyZjk5ZTYzOGMzOTgzODMyOWQ1MTU4NDY4MzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkZjg4NTBiMjczM2E3MmY3MWMzYjgyMDBjMTRhNmYwYzMxOTM2MjdlYTZlYjMwMGNkZTUwNWEyOTVlMzJkNmEifQ"
+        },
+        {
+          "resource": "repo://src/components/board/BoardSlots.tsx#L200-L210",
+          "version": "repo-lines-v1:sha256:810f41a7d28cdcb77c39b8ae5fa00fbbb31cad5a593768a9e921de399db92f8e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyZGY4NmI0NzZiMGQ2ZGJiZDE2ZmExOWZlMTdhOGJlNzc1MWFiZTNlZTgwN2I1MTBmYjVmOGNkZDBkYWQxNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkM2UzZGE4NThlNWRiM2U1YzJiMmZmMWFmNzZlZmEzZDdiZjVmOTRhNzAwZDk2ZDQxOTMyYjI1ZDczMzI2MGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhYzZhMjg1YmIyMmY2ZDAxMDUzNmU3YTViYTE2YzY1NzU3Y2ZlODlhYmRmNjg4NDE5NmM3NTNlNGFhMTExODgifQ"
+        },
+        {
+          "resource": "repo://src/components/checklist/StepDetail.tsx#L133-L133",
+          "version": "repo-lines-v1:sha256:9b887e1928df5c4ec89137fbefccf15c993106d260c441d84924ec88a45df215:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWI4ODdlMTkyOGRmNWM0ZWM4OTEzN2ZiZWZjY2YxNWM5OTMxMDZkMjYwYzQ0MWQ4NDkyNGVjODhhNDVkZjIxNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWI4ODdlMTkyOGRmNWM0ZWM4OTEzN2ZiZWZjY2YxNWM5OTMxMDZkMjYwYzQ0MWQ4NDkyNGVjODhhNDVkZjIxNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGY1YTJhNThiNGI2MjAxZjA1MzkzODkzMjM3ZjE1ZWM2YWJlMzQzMjdhOWQ5ZDgwODIxYWIwNjBlZWE0OGFlMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTZkZDk5OTE2ZDkyODc5Y2Q1ZjI3ZjBmNjRiZWMxYzJlOWMyNDVhMmUxMDY1MjJiZDEwYmJmMDcyNmMyNjNhZCJ9"
+        },
+        {
+          "resource": "repo://src/components/game/QuestHeader.tsx#L158-L158",
+          "version": "repo-lines-v1:sha256:1177c46a73eca436ce396ebe688c226898becd0d790649fe7d8fadb33fa3a5bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTE3N2M0NmE3M2VjYTQzNmNlMzk2ZWJlNjg4YzIyNjg5OGJlY2QwZDc5MDY0OWZlN2Q4ZmFkYjMzZmEzYTViYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTE3N2M0NmE3M2VjYTQzNmNlMzk2ZWJlNjg4YzIyNjg5OGJlY2QwZDc5MDY0OWZlN2Q4ZmFkYjMzZmEzYTViYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjJjZjc0ODBhYmFlMzVlYjM0NjZiNmRkMjFjYWRiMjM2M2VkYTQ5ZGNiZTk5YzNkZGRlMDFhMDE0ZWNiZTVhMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2M4MTcwZmIzZTI4ODcwZWU4M2ZlZTZiMTVhMjRiMDlhNDNmYWZjZmM2MzZlMzg4ZTZmNzVlNDVkOGU5NjNiYSJ9"
+        },
+        {
+          "resource": "repo://src/components/site/use-page-slots.tsx#L86-L109",
+          "version": "repo-lines-v1:sha256:ca9260b9aafa4d1eceb0f4f070de29e2e39f901b5bc5c5b7b0e6a9e6bd6c4137:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0ZTIzYjQ5MzMyMWZhNmM1ZjMxMWI4OWMyMGI3YTRmNzY5NmY1MDc2N2JiY2I3NDdhYWU3YmJkYjA2NmEwZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2MDRkZWJlMmYwYjA3Mjg5NzE1ZGYwZThkYjQzYzY4ZDJhY2EwMWRjMDRmYTM2ZGUwNjZmY2Q3MTFkNGIxYzcifQ"
+        },
+        {
+          "resource": "repo://tests/unit/board-slots.test.tsx#L33-L77",
+          "version": "repo-lines-v1:sha256:f980570ae9bc18ad1732c57b98616703bc984d792719c66b12f023ad79a388c1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkY2FiMzU4N2Y0M2EyZWJjNTFlZjE0ZjkxNmVmMGU0ZWI3ZmNiNjU2ZDJkMWFmZjBjZTRjNWRkOGU3NWE0ZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmYzM0MDM5ODA5YzVjNTk2OGQ5NzE3OTM5YjliNWVkYjJkYTc4OThhZTc1Y2VhYWRlODIyMjg5NGYzMWJiMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiNzNmNDYyNTVjNmE1NzQxZjZjMWIwNDRlNjI4MTViNmQ1MTRhMDFmOGU0MGY3MTczNmVjOWI5N2I3YjM5Y2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9101ad6e1dc54e0f86112745d7487a17",
+      "statement": "/tablero is force-dynamic, never indexed, 404 while off and guarded by requireMember with the current view, which board-url keeps in ?ver, ?para, ?anuncio and ?publicar.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/tablero/page.tsx#L1-L40",
+          "version": "repo-lines-v1:sha256:fb65b3d708bc27410ca93b64c8580c392a7555f1779a7d6686ced831c9fc0445:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/board/board-url.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:8ff064fec6f80ab716d62a4b26272cd5617ee3f810d492b1cfe66c2a3d9d0131:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyMWRjZWQzYmJmYWQ5ODQyZDk1NGVkNWZjYzMwNDM3ZTQ2YzFkYzNmMjg2NzhlZjk3ODcxNTgxNjE1YjY4YWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/board-url.test.ts",
+          "version": "repo-file-v1:sha256:281b51c4921bd450722fe0a3b60cd5562e27cf2067cc721521d262dbcbcd94d2"
+        }
+      ]
+    },
+    {
+      "id": "claim_c5ba96e054d1465dbda67870cdec204f",
+      "statement": "«Ver en grande» remembers in sessionStorage the step or guide and scroll it came from so returning restores them once, and half-written posts and messages are kept in sessionStorage until sent or signed out.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/board/return-way.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:ae207db642f5f6cf2ee5bbe7bb1a1b0ddc0d1d4db7e75b14434a826b433fb294:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4ZjU3ZTJjNTJhZTdjMzQyODg3ZDYxODZhOTE2Nzc3Mjc4MzI1YzI5ODUxZWEwNDY4YjNmYmJhZDIxOTllOTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNmEzMzY1NjYyMDM0ZmU4ZjY0MjBjMTJiMzM1Y2EzZTRiNzc1MmNhMzcyY2MzODFkMmM1YTZjYzU2ZTI2OWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiYTk3NDk0OTQxYTk2ZDM5NmQ0MWQ0NDc0OTQ1YjQwMDQ4MzhmM2Y4YzAwNTBjZGJhNGEyYjRjZGY3MTYxOTIifQ"
+        },
+        {
+          "resource": "repo://src/components/board/use-draft.ts#L6-L20",
+          "version": "repo-lines-v1:sha256:81c7c34e614ce09d63cbb42ed3781e010bd044c6cd25f26589ab1ea18da26794:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5OGVlZGI2NDk1NWJlNjFmOTk2YzIxY2VlZTkyMWJmNDA1NDQ2OWI5YTFkNzYzMWYzOGFjYjVjODVlYjE2NTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzODIxZDRhM2Q0ODc0YzE1MTY3MzI4MTlhNjJhMjk4YjRjOTU1N2JiNjQzNTQxYjQxNzNjODUxNTVkZWY5YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4OWU3MzdiYjY3NGViYWVkYjIyOGMwNDUwYjRkMzE2MGVkMGFhN2FlNGRlNGQyNjE4ZDExZmZhM2Y4OTViM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2Y2ViZTAzZGQ4NDMyYWU1NTNjNjBhOTEwYWQ3NGFiZjRiNGI1ZGJlMGUzM2Y5OWIyMjcxNTMxYmNlOTY1MjMifQ"
+        },
+        {
+          "resource": "repo://src/components/board/way-back.ts#L1-L26",
+          "version": "repo-lines-v1:sha256:8475d0987c8c74b95a925c9c60d366978c65bf8406a6b7901fe1a7dd168e62ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4MjZmNjU2ZGEyYzFkN2IzZDI5MDdiNzIzMzJiM2VkY2FhOGFkN2VlOTA4ZDVmZmM2NDJhM2VhNGJmZWNiOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f7519b8bd4ba45348735ec65c7342c8f",
+      "statement": "The board's data export carries only the member's own posts, messages, conversations, reports and blocks, and account deletion clears its rate-limit keys.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/account.ts#L1-L78",
+          "version": "repo-lines-v1:sha256:023b8142c8f455668bf2e06d0c95a9c62c67347f5c3e3b5f7df160ccc128ed19:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5OGU5N2ZhYjY0YjZkYmFmYjc5ZjgxN2E3ZWU1Zjk0MmU0NGJiMjc4MmNlYjFhYjBkNTQ4YzhiM2Y1YzZkNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/board/rules.ts#L35-L41",
+          "version": "repo-lines-v1:sha256:2b9bcc166c76d11d4ae68883ea4f67e7d48df2d3cc72b0d206799db1bd6d5a64:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGYwNzAxMTMyMTg3YmU4Y2EwYmZmNDhhY2YxZjgzYTYyNzVjNWU3ZWU0MDdhZmMxNDI1NGY5OTkxYTYxYTVmNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjk0MTZlMDlmNzhiYTMxNmMwMzI1NjgyMTNiODU1ZWU3NTZlNDE1NjVkOTE4ZjA5NTE5YzgxZmQ2MjBmNDA2MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjExNDhhMTgxYzQxNjE0YzY3MmZhN2IxMjQ4NmFmNmNkNmU4MDJlOGJhODJiNDNjMmE5YjI5N2FkOWZiYzM3NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWY5MmRjYTA0MjRhMzZjNGU5ZjkxMzljYmMzY2VlYWIxNTNkM2ZjMGFiN2RhNTkxOWE3MmMyYzQ5NjIzMmNlZSJ9"
+        },
+        {
+          "resource": "repo://src/lib/members/account-data.ts#L104-L135",
+          "version": "repo-lines-v1:sha256:978c8b92ff6d46097c18466a9ef6a2ca8a669a81d6b656ddbf4a1169fafef42d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmMmEyZjk5NmYwOGU2ODBiZDI5MjEzNWE2ZmE0OTc4YmRhMjZlNjAyZDg0ZjMzY2IxZDU5NDc3NWQ0MzA0YjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1ZTdjYThhNzVhMTRlOTMzYjdlOTRhYTQxNzQxNmRlNTUzZDA2ZDYwODY3ZWNmYzNiMjgxNDgzMWRiNTA1YjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzZTVlMTgzMTJhYTA4NjAyNDMxODdkMWI4NzZiMWFkNTI0ODQ5YjcyMWRmZWEyOTJmYzgxMjZmNDllNWMwMTEifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.4.3",
+    "at": "2026-12-24T11:00:20.272Z"
+  }
+}

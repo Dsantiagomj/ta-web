@@ -6,8 +6,6 @@ tags: [architecture, nextjs, payload, routing, proxy]
 sources:
   - id: openwiki-source-50a18d054b596a7ed0eeffb0
     resource: repo://next.config.ts
-  - id: openwiki-source-5070cf9485858a3914a90ea6
-    resource: repo://src/app/(frontend)/%5Bslug%5D/data.ts
   - id: openwiki-source-81c70ed5cb0cd392226621d6
     resource: repo://src/app/(frontend)/%5Bslug%5D/objetos/page.tsx
   - id: openwiki-source-cb49e3c4d1015b8673e71275
@@ -18,14 +16,20 @@ sources:
     resource: repo://src/app/(frontend)/%5Bslug%5D/redirect-data.ts
   - id: openwiki-source-04ac5a05fe6bcbe380470ddf
     resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
+  - id: openwiki-source-fc513e547b4cb17a6ef20ce0
+    resource: repo://src/app/(frontend)/%5Bslug%5D/slug-source.ts
   - id: openwiki-source-bd21dc513958bc16410bb85c
     resource: repo://src/app/(frontend)/api/auth/%5B...all%5D/route.ts
   - id: openwiki-source-f53e61642aff47cc12b7a412
     resource: repo://src/app/(frontend)/api/grupos/route.ts
+  - id: openwiki-source-f360caa73852aff62a028b6d
+    resource: repo://src/app/(frontend)/api/health/route.ts
   - id: openwiki-source-d406329edb6d730cf7d4f86e
     resource: repo://src/app/(frontend)/api/me/route.ts
   - id: openwiki-source-d4851a97f92cb581bf58f9e3
     resource: repo://src/app/(frontend)/api/progress/route.ts
+  - id: openwiki-source-2967c9d4785a7dbba77b5dd1
+    resource: repo://src/app/(frontend)/api/ready/route.ts
   - id: openwiki-source-d06f792e9c840e97e2654fa2
     resource: repo://src/app/(frontend)/compacto/layout.tsx
   - id: openwiki-source-3efcbf955d649eb4bf23be6c
@@ -42,8 +46,12 @@ sources:
     resource: repo://src/app/(frontend)/guardadas/page.tsx
   - id: openwiki-source-93873b18f46661549e12a3c0
     resource: repo://src/app/(frontend)/index-route.ts
+  - id: openwiki-source-7fdb201877824d554f987403
+    resource: repo://src/app/(frontend)/intercambios/page.tsx
   - id: openwiki-source-7a2845694b67f1018000b585
     resource: repo://src/app/(frontend)/layout.tsx
+  - id: openwiki-source-634bf6b3a837758761e92bb2
+    resource: repo://src/app/(frontend)/novedades/%5B%5B...ruta%5D%5D/page.tsx
   - id: openwiki-source-0b11f7aeb08259454875cab7
     resource: repo://src/app/(frontend)/planificador/page.tsx
   - id: openwiki-source-8d77221a74d4c947e2508af0
@@ -56,6 +64,8 @@ sources:
     resource: repo://src/app/(frontend)/site-data.ts
   - id: openwiki-source-9693c3b4699e943c55c0d6f4
     resource: repo://src/app/(frontend)/slug-conocido/route.ts
+  - id: openwiki-source-65709a1f57b9ac8db2dae8db
+    resource: repo://src/app/(frontend)/tablero/page.tsx
   - id: openwiki-source-4bc03cfbb356f5cb5b290aa6
     resource: repo://src/app/(frontend)/vista-previa/%5Bslug%5D/page.tsx
   - id: openwiki-source-85e62579e26be062b8a8ac5b
@@ -82,8 +92,6 @@ sources:
     resource: repo://src/collections/SubAreas.ts
   - id: openwiki-source-1e1f10541d2f60e6ad8364a8
     resource: repo://src/endpoints/checklist-poster-progress.ts
-  - id: openwiki-source-e6259e232b376ac021274244
-    resource: repo://src/endpoints/health.ts
   - id: openwiki-source-def7d1eb211fec2407ad644c
     resource: repo://src/endpoints/search-index.ts
   - id: openwiki-source-273f067cfdf4642d554d72d2
@@ -94,12 +102,16 @@ sources:
     resource: repo://src/lib/checklists/poster-progress-url.ts
   - id: openwiki-source-4b33b77992f54d4a635629f5
     resource: repo://src/lib/checklists/step-response.ts
+  - id: openwiki-source-e4c45fef8bde031392e92296
+    resource: repo://src/lib/deploy/readiness.ts
   - id: openwiki-source-2ce84534e6026072681beb8b
     resource: repo://src/lib/dev-gate/robots.ts
   - id: openwiki-source-5439148ebc92dee697c9d9aa
     resource: repo://src/lib/guides/cache.ts
   - id: openwiki-source-66d7fca83a6f05e9ffb3f658
     resource: repo://src/lib/guides/slug.ts
+  - id: openwiki-source-455887abbc29d8d479ff740c
+    resource: repo://src/lib/members/route.ts
   - id: openwiki-source-b8d4f279e5701176cf6805d4
     resource: repo://src/lib/redirects/known-slugs.ts
   - id: openwiki-source-adfb85d7e3a0787cb2bbed03
@@ -126,10 +138,10 @@ sources:
     resource: repo://tests/unit/blocked-crawlers-proxy.test.ts
   - id: openwiki-source-486ad82a8c55c43af9a04fc7
     resource: repo://tests/unit/next-compression.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Request pipeline
@@ -172,12 +184,17 @@ request
        │    ├─ api/correo/webhook         Resend bounces and complaints
        │    ├─ api/pasos, api/objetos     checklist step and item-total HTML fragments
        │    ├─ api/directo                whether Torre is live, for the footer
+       │    ├─ api/health, api/ready      liveness and the database check (own routes, not Payload)
+       │    ├─ api/tablero, api/intercambios  notice board and soul trades (404 when off)
+       │    ├─ api/en-vivo                the live channel (Server-Sent Events)
+       │    ├─ tablero, intercambios      board and trades screens (dynamic, noindex, 404 when off)
+       │    ├─ novedades                  site news, from src/lib/news/news.json
        │    ├─ entrar, cuenta             member screens (dynamic, noindex, 404 when off)
        │    └─ vista-previa               /vista-previa?slug= entry, /vista-previa/<slug> draft page
        └─ src/app/(payload)/…             Payload, generated files
             ├─ admin/[[...segments]]      /admin panel
-            ├─ api/[...slug]              REST + custom endpoints (/api/health, /api/ready,
-            │                               /api/search/guides, /api/dofusdb-values,
+            ├─ api/[...slug]              REST + custom endpoints (/api/search/guides,
+            │                               /api/dofusdb-values,
             │                               /api/game-data/refresh, /api/panel-search,
             │                               /api/checklists/poster-progress,
             │                               /api/subareas/:id/zone-background)
@@ -221,27 +238,29 @@ The App Router tree has two route groups, each with its own root layout.
 
 The home page and the indexes are optional catch-all routes (`[[...inicio]]`, `[[...ruta]]`) for one reason: a page without params would be rendered at build time and fail without a database. `src/app/(frontend)/index-route.ts` holds `noStaticIndex` (no static params) and `onlyIndex`, which answers 404 when the address has any extra segment (`/checklists/otra-cosa`).
 
-The layout does not read cookies either: it renders `<html lang="es">` with `data-theme` and `data-mode` set to the defaults (`DEFAULT_THEME`, `DEFAULT_MODE`) and injects the pre-paint mode script, which applies the visitor's saved theme and mode before paint, plus the inline Umami tracker when `umamiConfig(process.env)` returns a configuration when the page is generated (see [Analytics with Umami](../operations/analytics.md)), and, when `ADS_ENABLED` allows ads and the «Publicidad» global has live networks (`loadAdsSettings`, cached under the `ads` tag), the inline ads script, which asks `/api/me` once in the browser and shares that answer with the header's account button (see [Advertising](../operations/advertising.md)). Its `generateViewport` returns the header bar's theme-color for the default theme and mode (`themeViewport`), and the same script updates it for the visitor; see [Theme and mode](../frontend/theme-and-mode.md). It wraps every page in the site header and footer, passes the header the accounts mode (`membersMode(process.env)`, so the header knows whether to ask `/api/me`; see [Member accounts and sign-in](../members/accounts-and-auth.md)), puts the floating Ko-fi button (`KofiFloat`) right before the footer, adds the ambience particles (`Ambience`) after the footer, and loads in parallel, from `src/app/(frontend)/site-data.ts`, the header's guide counts (`loadSiteCounts`, `unstable_cache` under the `guide-pages` tag), the Dofus of the menu and search (`loadDofusNav`, under the `dofus-guides` tag, from the `dofus-guides` collection), the checklists of the menu (`loadChecklistNav`, mapped from `loadChecklists` under the `checklists` tag), the standalone pages for the footer's legal links (`loadPageNav`, under the `pages` tag), «Ajustes del sitio» (`loadSiteSettings`, under the `site-copy` tag) for the footer, the social links and the site-wide metadata, «Navegación» (`loadNavigation`, under the `site-copy` and `dofus-guides` tags) for the menu sections and the featured Dofus eggs, and the published class and dungeon pages (`loadSectionNav`, under the `section-pages` tag), whose menu lists only give the header its class and dungeon counts for now. Its `generateMetadata` builds `metadataBase` from `SITE_URL` and the site name, description and share image from those settings (see [Site settings and index texts](../cms/site-copy.md) and [Class and dungeon pages](../pages/class-and-dungeon-pages.md)); see [Site header, footer and search](../frontend/site-shell-and-search.md).
+The layout does not read cookies either: it renders `<html lang="es">` with `data-theme` and `data-mode` set to the defaults (`DEFAULT_THEME`, `DEFAULT_MODE`) and injects the pre-paint mode script, which applies the visitor's saved theme and mode before paint, plus the inline Umami tracker when `umamiConfig(process.env)` returns a configuration when the page is generated (see [Analytics with Umami](../operations/analytics.md)), and, when `ADS_ENABLED` allows ads and the «Publicidad» global has live networks (`loadAdsSettings`, cached under the `ads` tag), the inline ads script, which asks `/api/me` once in the browser and shares that answer with the header's account button (see [Advertising](../operations/advertising.md)). Its `generateViewport` returns the header bar's theme-color for the default theme and mode (`themeViewport`), and the same script updates it for the visitor; see [Theme and mode](../frontend/theme-and-mode.md). It wraps every page in the site header and footer, passes the header the accounts mode (`membersMode(process.env)`, so the header knows whether to ask `/api/me`; see [Member accounts and sign-in](../members/accounts-and-auth.md)), puts the floating Ko-fi button (`KofiFloat`) right before the footer, adds the ambience particles (`Ambience`) after the footer, and loads in parallel, from `src/app/(frontend)/site-data.ts`, the header's guide counts (`loadSiteCounts`, `cachedList` under the `guide-pages` tag), the Dofus of the menu and search (`loadDofusNav`, under the `dofus-guides` tag, from the `dofus-guides` collection), the checklists of the menu (`loadChecklistNav`, mapped from `loadChecklists` under the `checklists` tag), the standalone pages for the footer's legal links (`loadPageNav`, under the `pages` tag), «Ajustes del sitio» (`loadSiteSettings`, under the `site-copy` tag) for the footer, the social links and the site-wide metadata, «Navegación» (`loadNavigation`, under the `site-copy` and `dofus-guides` tags) for the menu sections and the featured Dofus eggs, and the published class and dungeon pages (`loadSectionNav`, under the `section-pages` tag), whose menu lists only give the header its class and dungeon counts for now. Its `generateMetadata` builds `metadataBase` from `SITE_URL` and the site name, description and share image from those settings (see [Site settings and index texts](../cms/site-copy.md) and [Class and dungeon pages](../pages/class-and-dungeon-pages.md)); see [Site header, footer and search](../frontend/site-shell-and-search.md).
 
 The group holds:
 
 - the [home page](../frontend/home-page.md) at `/`;
-- `/[slug]`, which renders `SlugContent` (`src/app/(frontend)/[slug]/slug-page.tsx`) with `publishedSource` (`slug-source.ts`, the cached published loaders). `SlugContent` tries in order a quest guide, a published achievement page, a published Dofus guide, a standalone page and a checklist, loading each once per request. When none exists, `redirectOrNotFound` (`src/app/(frontend)/[slug]/redirect-data.ts`) looks the slug up in the cached table of changed slugs and answers a 308 to the page's current address, or calls `notFound()`; it runs last, so a page that takes an old address wins over its redirect row. A standalone page or checklist «En preparación» redirects to its Squarespace page instead, and a souls checklist renders `SoulsView` instead of `ChecklistView`. Guides, achievement pages, metalogros, Dofus guides, checklists and standalone pages share one slug space, so they never collide. See [Public quest guide page](../frontend/guide-page.md), [Achievement page](../achievements/achievement-page.md), [Dofus guide page](../dofus-guides/dofus-guide-page.md), [Standalone pages](../pages/standalone-pages.md), [Checklist page](../checklists/checklist-page.md), [Souls checklist](../checklists/souls-checklist.md) and [Redirects, sitemap and robots](../operations/redirects-and-seo.md);
+- `/[slug]`, which renders `SlugContent` (`src/app/(frontend)/[slug]/slug-page.tsx`) with `publishedSource` (`slug-source.ts`, the cached published readers in each feature's `published.ts`). `SlugContent` tries in order a quest guide, a published achievement page, a published Dofus guide, a standalone page and a checklist, loading each once per request. When none exists, `redirectOrNotFound` (`src/app/(frontend)/[slug]/redirect-data.ts`) looks the slug up in the cached table of changed slugs and answers a 308 to the page's current address, or calls `notFound()`; it runs last, so a page that takes an old address wins over its redirect row. A standalone page or checklist «En preparación» redirects to its Squarespace page instead, and a souls checklist renders `SoulsView` instead of `ChecklistView`. Guides, achievement pages, metalogros, Dofus guides, checklists and standalone pages share one slug space, so they never collide. See [Public quest guide page](../frontend/guide-page.md), [Achievement page](../achievements/achievement-page.md), [Dofus guide page](../dofus-guides/dofus-guide-page.md), [Standalone pages](../pages/standalone-pages.md), [Checklist page](../checklists/checklist-page.md), [Souls checklist](../checklists/souls-checklist.md) and [Redirects, sitemap and robots](../operations/redirects-and-seo.md);
 - the [metalogros index](../achievements/metalogros-index.md) at `/metalogros`;
 - the [Dofus guides index](../dofus-guides/dofus-guides-index.md) at `/guias-dofus`;
 - the [checklists index](../checklists/checklists-index.md) at `/checklists`;
-- `/premium`, the public Premium page: ISR like the indexes (an optional catch-all with no static params), regenerated daily or when the site settings change, and never reads the session (see [Premium entitlements and billing](../members/premium-and-billing.md));
+- `/premium`, the public Premium page: ISR like the indexes (an optional catch-all with no static params), regenerated at most hourly (so the Christmas gift line goes away by itself) or when the site settings change, and never reads the session (see [Premium entitlements and billing](../members/premium-and-billing.md));
+- `/novedades`, the site news: ISR like `/premium` with a one-day revalidate, read from `src/lib/news/news.json` in the repo, so it changes with each release, which empties the stored pages (see [News page](../pages/news-page.md));
+- `/tablero` and `/intercambios`, the notice board and soul trade screens: `force-dynamic`, `noindex, nofollow`, 404 unless their switch is on (see [Notice board](../members/notice-board.md) and [Soul trades](../members/soul-trades.md));
 - `/sin-conexion`, the page the service worker serves offline when the requested page has no saved copy: ISR, `noindex`, with no member data (see [Saved guides and offline copies](../members/saved-guides-and-offline.md));
 - `/buscar`, the search results page that works without JavaScript (see [Site header, footer and search](../frontend/site-shell-and-search.md));
 - `/<slug>/paso/<n>` and `/<slug>/objetos`, one step of a checklist and its item totals as plain pages for visitors without JavaScript: `force-dynamic`, `noindex, follow`, 404 when the slug is not a published checklist. The checklist island loads the same content as HTML fragments from `/api/pasos/<slug>/<stepId>` and `/api/objetos/<slug>`, which the CDN keeps for a day (`checklistFragmentResponse` in `src/lib/checklists/step-response.ts`); see [Checklist page](../checklists/checklist-page.md);
 - `/og` and `/[slug]/og`, the route handlers that draw the share cards (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md));
 - the preview: `/vista-previa?slug=…` (`vista-previa/route.ts`) answers 400 for a bad slug and 401 without a Payload session, finds the document for the panel user and redirects to `/vista-previa/<slug>`. That page is `force-dynamic` and renders the same `SlugContent` with `previewSource` (`vista-previa/[slug]/preview-data.ts`), which reads the latest draft for the session's user without the cache, plus the server-rendered `PreviewBar` under the header with a button back to `/<slug>`. Without a session it answers 404. A draft therefore never reaches a page the CDN stores. See [Guide authoring](../cms/guide-authoring.md);
 - the `/sistema` component catalog outside production;
-- the member API routes under `src/app/(frontend)/api/`: `/api/auth/*` (Better Auth), `/api/me`, `/api/progress`, `/api/personajes`, `/api/cuenta/avatar`, `/api/cuenta/exportar`, `/api/cuenta/borrar`, `/api/comentarios`, and the Premium routes `/api/notas`, `/api/guardadas` (with `/api/guardadas/<id>` and `/api/guardadas/<id>/visto`), `/api/equipo`, `/api/planificador` and the checklist group routes under `/api/grupos`. Their static `api` folder wins over Payload's catch-all `(payload)/api/[...slug]`, so Payload's REST API does not change. The core three (`/api/auth/*`, `/api/me`, `/api/progress`) are `force-dynamic`, answer 404 unless `MEMBERS_ENABLED=1`, and send `Cache-Control: private, no-store` on every response, a 500 included, because they carry session cookies or member data; the newer routes follow the same rules. `/api/correo/webhook` is Resend's webhook and answers 404 without its secret, and `/api/directo` tells the footer whether Torre is live, from the same one-minute cache as the home page. Public pages never read the session: the header asks `/api/me` with `fetch` after load (see [Member accounts and sign-in](../members/accounts-and-auth.md), [Member screens and account APIs](../members/member-screens.md), [Quest guide comments and moderation](../members/quest-comments.md) and [Account progress sync](../members/progress-sync.md));
+- the member API routes under `src/app/(frontend)/api/`: `/api/auth/*` (Better Auth), `/api/me`, `/api/progress`, `/api/personajes`, `/api/cuenta/avatar`, `/api/cuenta/exportar`, `/api/cuenta/borrar`, `/api/comentarios`, and the Premium routes `/api/notas`, `/api/guardadas` (with `/api/guardadas/<id>` and `/api/guardadas/<id>/visto`), `/api/equipo`, `/api/planificador`, the checklist group routes under `/api/grupos`, the notice board routes under `/api/tablero`, the soul trade routes under `/api/intercambios`, and `/api/en-vivo`, the live channel (see [Live channel and shared conversations](live-channel.md)). Their static `api` folder wins over Payload's catch-all `(payload)/api/[...slug]`, so Payload's REST API does not change. The core three (`/api/auth/*`, `/api/me`, `/api/progress`) are `force-dynamic`, answer 404 unless `MEMBERS_ENABLED=1`, and send `Cache-Control: private, no-store` on every response, a 500 included, because they carry session cookies or member data; the newer routes follow the same rules through `memberRoute` (`src/lib/members/route.ts`), which checks, cheapest first, the switch (404), the Origin of a write (403), the address parameters (400), the session (401), the rate limit (429) and Premium (403); the board and trade routes wrap it in `conversationRoute`. `/api/correo/webhook` is Resend's webhook and answers 404 without its secret, and `/api/directo` tells the footer whether Torre is live, from the same one-minute cache as the home page. Public pages never read the session: the header asks `/api/me` with `fetch` after load (see [Member accounts and sign-in](../members/accounts-and-auth.md), [Member screens and account APIs](../members/member-screens.md), [Quest guide comments and moderation](../members/quest-comments.md) and [Account progress sync](../members/progress-sync.md));
 - the member screens `/entrar/*` and `/cuenta/*`, and the Premium pages `/compacto/<slug>`, `/guardadas` and `/planificador`, and the group invitation `/grupo/<código>`: `force-dynamic`, `noindex`, 404 while accounts are off, and the only pages that read the session (see [Checklist groups](../members/checklist-groups.md), [Member screens and account APIs](../members/member-screens.md), [Compact mode and the in-game overlay](../frontend/compact-mode-and-overlay.md), [Saved guides and offline copies](../members/saved-guides-and-offline.md) and [Dofus planner](../members/dofus-planner.md));
 - `error.tsx`, a client error boundary that renders `ErrorView` (`src/app/(frontend)/ErrorView.tsx`) inside the header and footer: the page title, which takes focus on mount, a sentence, a «retry» button that calls `reset` and a full-load link to the home page, styled like the 404. When the browser reports it is offline (`useSyncExternalStore` over the `online` and `offline` events) it says so and links to the saved guides instead of the home page. `src/app/global-error.tsx` is the last resort when the site layout itself fails: a client component with its own `<html>`, the Amakna colors inline (the site's stylesheet, fonts and mode script do not load without the layout), `noindex`, and a button that reloads the page, because `reset` would repaint the same broken layout.
 
-Top-level routes win over `/[slug]`, so their segments (`admin`, `api`, `sistema`, `vista-previa`, `metalogros`, `guias-dofus`, `checklists`, `buscar`, `og`, `slug-conocido`) are listed in `RESERVED_SLUGS` in `src/lib/guides/slug.ts`, together with the member pages `entrar`, `cuenta`, `premium` and `compacto`, the saved guides `guardadas` and the offline page `sin-conexion`, the Dofus planner `planificador` and the checklist group invitation `grupo`. The panel rejects them as slugs and the page returns 404 before querying. A new top-level route adds its segment there.
+Top-level routes win over `/[slug]`, so their segments (`admin`, `api`, `sistema`, `vista-previa`, `metalogros`, `guias-dofus`, `checklists`, `buscar`, `og`, `slug-conocido`) are listed in `RESERVED_SLUGS` in `src/lib/guides/slug.ts`, together with the member pages `entrar`, `cuenta`, `premium` and `compacto`, the saved guides `guardadas` and the offline page `sin-conexion`, the Dofus planner `planificador`, the notice board `tablero`, the soul trades `intercambios`, the checklist group invitation `grupo` and the site news `novedades`. The panel rejects them as slugs and the page returns 404 before querying. A new top-level route adds its segment there.
 
 AGENTS.md defines the conventions: server components by default, data fetched on the server through Payload's local API, and client islands only where interaction requires them.
 
@@ -251,16 +270,14 @@ AGENTS.md defines the conventions: server components by default, data fetched on
 
 `src/app/robots.ts` is marked `force-dynamic` so it is computed per request: the environment is only known when the container starts, not at build time. It returns `robotsFor(process.env)`, which disallows everything in dev and, elsewhere, allows everything except `/admin` to every crawler, disallows the whole site to the crawlers in `BLOCKED_CRAWLERS`, and points to `<public origin>/sitemap.xml`.
 
-`/sitemap.xml` is a route handler, `src/app/sitemap.xml/route.ts`, `force-dynamic` too, because the build has no database. Its data read goes through `unstable_cache` with the `guide-pages`, `achievement-pages`, `dofus-guides`, `checklists`, `pages` and `sitemap` tags; it adds `/premium`, a public page with no document in the panel, and answers with `SITEMAP_CACHE_CONTROL` (`src/lib/site/edge-cache.ts`: the CDN keeps it an hour). Every published change expires `sitemap`, even one that touches only its own page, because the sitemap carries each page's date; what changes outside the panel shows within the one-day data cache. See [Redirects, sitemap and robots](../operations/redirects-and-seo.md).
+`/sitemap.xml` is a route handler, `src/app/sitemap.xml/route.ts`, `force-dynamic` too, because the build has no database. Its data read goes through `cachedList` with the `guide-pages`, `achievement-pages`, `dofus-guides`, `checklists`, `pages` and `sitemap` tags; it adds `/premium` and `/novedades`, public pages with no document in the panel (the news entry dated by its latest day), unless the panel read already lists them, and answers with `SITEMAP_CACHE_CONTROL` (`src/lib/site/edge-cache.ts`: the CDN keeps it an hour). Every published change expires `sitemap`, even one that touches only its own page, because the sitemap carries each page's date; what changes outside the panel shows within the one-day data cache. See [Redirects, sitemap and robots](../operations/redirects-and-seo.md).
 
 ## 4. Custom endpoints
 
-Endpoints listed in the Payload config's `endpoints` array are mounted under `/api` by the REST catch-all route. `src/payload.config.ts` registers eight:
+Endpoints listed in the Payload config's `endpoints` array are mounted under `/api` by the REST catch-all route. `src/payload.config.ts` registers six:
 
 | Endpoint | File | Purpose |
 |---|---|---|
-| `GET /api/health` | `src/endpoints/health.ts` | Liveness for monitors and pollers; never touches the database. See [Health and readiness checks](../operations/health-check.md) |
-| `GET /api/ready` | `src/endpoints/ready.ts` | The database check, for deploy smoke checks and manual checks only |
 | `GET /api/search/guides` | `src/endpoints/search-index.ts` | The header and home page search index of published guides, fetched by the browser on first use. See [Site header, footer and search](../frontend/site-shell-and-search.md) |
 | `GET /api/dofusdb-values/:source/:id` | `src/endpoints/dofusdb-values.ts` | What DofusDB gives for an achievement page or a metalogro, for the panel notes; panel users only. See [Achievement data model](../achievements/achievement-data.md) |
 | `GET /api/dofusdb-items/search?q=` and `POST /api/dofusdb-items/import` | `src/endpoints/dofusdb-items.ts` | The panel's «Buscar en DofusDB» under item fields: search DofusDB and bring one item into the catalog; panel accounts only. See [DofusDB item picker](../cms/dofusdb-item-picker.md) |
@@ -269,13 +286,15 @@ Endpoints listed in the Payload config's `endpoints` array are mounted under `/a
 
 A collection can mount its own endpoints under its slug. The `subareas` collection mounts `POST /api/subareas/:id/zone-background` (`src/endpoints/zone-background.ts`), the panel's «Traer fondo de DofusDB» button, admins only; see [Zone background](../frontend/zone-background.md). The `checklists` collection mounts one, `GET /api/checklists/poster-progress` (`src/endpoints/checklist-poster-progress.ts`): what the progress engine of each poster on `/checklists` needs, for every published checklist. It reads as a visitor through `unstable_cache` under the `checklists`, `checklist-poster` and `data:checklists` tags (`POSTER_PROGRESS_TAGS`), returns plain JSON with `Cache-Control: public, max-age=300, stale-while-revalidate=3600`. The index island requests it only when the browser has saved progress. See [Checklists index](../checklists/checklists-index.md). The checklist page no longer loads its details from an endpoint: quest givers, coordinates and objectives come with the page.
 
+`/api/health` and `/api/ready` used to be Payload endpoints and are now own routes under `src/app/(frontend)/api/`: Payload does not start without a database, so with it down at boot both answered a Payload 500 even though the process was up. `/api/health` imports nothing that reaches Payload or the database (`checkLiveness` in `src/lib/deploy/liveness.ts`), and `/api/ready` answers 503 when Payload cannot start or the pool does not answer in time (`src/lib/deploy/readiness.ts`). See [Health and readiness checks](../operations/health-check.md).
+
 New endpoints belong in `src/endpoints/` and get added to the config's array or to their collection.
 
 The JSON endpoints (the search index and the poster progress) return plain `Response.json` and let Next compress them like any response. Up to Next 16.4.5 route handler headers were stored as arrays and Next's `compression` middleware skipped them, so these endpoints gzipped their own bodies; 16.4.6 fixed it, the hand-made gzip is gone, and a `Content-Encoding` set by the handler would now be dropped. `tests/unit/next-compression.test.ts` runs Next's own compression and `sendResponse` against a route handler response and fails if a future Next version stops compressing it.
 
 ## 5. Error capture
 
-`src/instrumentation.ts` is Next's instrumentation hook. `register()` runs only when `NEXT_RUNTIME` is `nodejs`; it imports the Sentry options builder dynamically and calls `Sentry.init` only when options are returned, then runs `assertSafeBoot` (`src/lib/site/boot-checks.ts`), which logs the problem and exits with code 1 when the production configuration is unsafe, and schedules one purge of the CDN's HTML (`scheduleCdnPurge`), because a purge scheduled or being retried by the previous process died with it (see [Cache revalidation on publish](cache-revalidation.md)). `onRequestError` is wired to `Sentry.captureRequestError`, which covers errors from server components, route handlers and the proxy, and does nothing when Sentry was not initialized. There is no browser SDK and no edge runtime. See [Error monitoring with Sentry](../operations/error-monitoring.md).
+`src/instrumentation.ts` is Next's instrumentation hook. `register()` runs only when `NEXT_RUNTIME` is `nodejs`; it first installs `neverCacheErrors` (`src/lib/site/error-cache.ts`), so no 5xx response carries a cacheable `Cache-Control` even on a route with cache headers in `next.config.ts`, then imports the Sentry options builder dynamically and calls `Sentry.init` only when options are returned, then runs `assertSafeBoot` (`src/lib/site/boot-checks.ts`), which logs the problem and exits with code 1 when the production configuration is unsafe, in production empties what the previous process stored (`clearDataCache`), because the tags it expired died with it, starting anyway if that fails, schedules one purge of the CDN's HTML (`scheduleCdnPurge`), because a purge scheduled or being retried by the previous process died with it (see [Cache revalidation on publish](cache-revalidation.md)), and on SIGTERM or SIGINT closes the open live streams (`shutDown`), which would otherwise keep Next's graceful shutdown waiting (see [Live channel and shared conversations](live-channel.md)). `onRequestError` is wired to `Sentry.captureRequestError`, which covers errors from server components, route handlers and the proxy, and does nothing when Sentry was not initialized. There is no browser SDK and no edge runtime. See [Error monitoring with Sentry](../operations/error-monitoring.md).
 
 ## Build-level settings that affect requests
 

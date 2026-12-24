@@ -34,6 +34,8 @@ sources:
     resource: repo://src/lib/achievements/strings.ts
   - id: openwiki-source-74617dd61aed35536e30e4de
     resource: repo://src/lib/search/read-index.ts
+  - id: openwiki-source-fab989e861c1d7f1b4d790cd
+    resource: repo://src/lib/site/cached-read.ts
   - id: openwiki-source-cf2cbbdb1dcdabf3a2d7fb52
     resource: repo://tests/e2e/metalogros.spec.ts
   - id: openwiki-source-e57aa8deceed5152aa47af8a
@@ -46,10 +48,10 @@ sources:
     resource: repo://tests/unit/metalogros-index.test.ts
   - id: openwiki-source-a1ead0c1e033aef609146559
     resource: repo://tests/unit/metalogros-search.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Metalogros index
@@ -60,7 +62,7 @@ verified:
 
 `src/app/(frontend)/metalogros/[[...ruta]]/page.tsx` is an optional catch-all route only so the build, which has no database, renders nothing: `generateStaticParams` returns no params (`noStaticIndex` in `src/app/(frontend)/index-route.ts`), the first visit generates the page and Next keeps it (ISR, `revalidate = 86400`: regenerated at most once a day, the time Railway's CDN also keeps it, or when a save expires its tags and purges the CDN's HTML; see [Cache revalidation](../architecture/cache-revalidation.md)), and `onlyIndex` answers 404 for any longer address such as `/metalogros/x` (see [Request pipeline](../architecture/request-pipeline.md)). The page builds its metadata with `indexMetadata` (canonical `/metalogros`, Open Graph type `website`): the title and description come from the «Portada e índices» global and the site name and share image from «Ajustes del sitio» (see [Site settings and index texts](../cms/site-copy.md)). It renders `MetalogrosIndex` in the achievements section color, passing the index's title and lead from the same global; without them the component falls back to `indexTextDefaults.metalogros`.
 
-The whole computed view is cached: `unstable_cache` wraps `metalogrosIndexView(await readMetalogrosIndex(payload))` under the `achievement-pages` tag with the same one-day `revalidate` as achievement pages (`ACHIEVEMENT_PAGES_REVALIDATE`, the shared data cache lifetime in `src/lib/site/data-cache.ts`). The hooks that expire that tag (achievement pages, metalogros, quest guides and media) therefore also refresh the index; see [Achievement page](achievement-page.md#revalidation).
+The whole computed view is cached: `cachedList` (`src/lib/site/cached-read.ts`, the `unstable_cache` wrapper shared by every list and index) wraps `metalogrosIndexView(await readMetalogrosIndex(payload))` under the `achievement-pages` tag with the shared one-day `revalidate` (`DATA_CACHE_REVALIDATE` in `src/lib/site/data-cache.ts`), and `warnNearCacheLimit` warns before the view nears the 2 MB size where Next stops storing it. The hooks that expire that tag (achievement pages, metalogros, quest guides and media) therefore also refresh the index; see [Achievement page](achievement-page.md#revalidation).
 
 ## What it reads
 

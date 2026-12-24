@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:75c83b52eb23810485e94eb9f0ebebb1b37555f63034bba0011da067ad04f43e",
+  "pageVersion": "sha256:bd9d6c0899a5a06288b84e9d18f9a46201bf4a72dd01dc2267b493d871e54b6b",
   "claims": [
     {
       "id": "claim_9e98be3531c84f3ba746d0774548afa1",
       "statement": "A page's share card is 1200 by 630 in Amakna dark colors with the page kind, the title and the lockup; quest guides and achievement pages put their zone landscape under a 74 percent veil, Dofus guides their egg, and the title takes the largest of 88, 76, 66 and 56 px that fits three lines.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/seo-data.ts#L15-L125",
-          "version": "repo-lines-v1:sha256:c6c6ca661bbf2a677a7f352016d17d66df57086471f4bf0ca2fd895e8aed8e98:eyJzZWxlY3RlZExpbmVDb3VudCI6MTExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4MTVlYmE5YTlmMTAzM2I3MWY0NTkyYmRjMjkwMWUyMDc1NzNkNmVjMGI4YzRjZjQzNTc1Y2FiNjkwMTJjZDZjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiOTM4ZjA0YjBlMGIxYzYyNTAyZTc1NGUwYzA0NTE1NWIzNzBlNjI5NDIxMmE2YjI0NzQ3MWY0ZDQ0OTZiMTM3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/seo-data.ts#L27-L130",
+          "version": "repo-lines-v1:sha256:19764d62c123ec7a7ca2a6698488892b47ae275065332ec5c5368890cf5e1466:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MTdiYWViODRjOGNkZmE0Yzg2MDBhNjZkMzQ0Y2I4M2YyMzYwZmZiNGJlYTc0MDUzMmFhZWE0MmNiOTZiNjQ2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmNjgxZTFhYjc2MzI1ZDg2MDIxNzU1MDgzMmJhNzA3MTdmNWU4ZTdkNzMxNWYxNDE5NTJmZjZhMGI3ZWNiNmI4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://src/lib/seo/share-card.ts#L1-L60",
@@ -103,8 +103,8 @@
       "statement": "trackContentDate moves contentUpdatedAt only when a panel user publishes a change to what the page shows or publishes it for the first time; drafts and saves without a user keep the published date, and editorialFingerprint ignores dates, status, importSnapshot, slug, SEO and the change note.",
       "evidence": [
         {
-          "resource": "repo://src/collections/content-date.ts#L1-L86",
-          "version": "repo-lines-v1:sha256:22ca64b7c07ce99c78c3b0f3fe83167dce0e9775aaad01ce9d51ae5144297e2a:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2NWVhODE5OWM1NjUxN2RlMzUwYzc5ZjJkYTVlOGVmZDJiMzVkZWE2MDhkMDM2ZmJlMWMyNTBlYTQzMmM4YTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/collections/content-date.ts#L1-L90",
+          "version": "repo-lines-v1:sha256:c949be0671da587b40eb5f4c2abb27a65ea5ec2159d026f98f3abd94498b1059:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2NWVhODE5OWM1NjUxN2RlMzUwYzc5ZjJkYTVlOGVmZDJiMzVkZWE2MDhkMDM2ZmJlMWMyNTBlYTQzMmM4YTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/lib/content-date/rule.ts#L1-L104",
@@ -126,7 +126,11 @@
       "evidence": [
         {
           "resource": "repo://src/lib/content-date/format.ts#L1-L58",
-          "version": "repo-lines-v1:sha256:b48caa2bdd68d140765c6af257f03f646e6c6e3255b16e686d119de736826625:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzY2MwNDRlZmEwMmJlOGVmZmQ3MjgxNWEyMTdmZGM5NzE5NDkyNjRjNmEwMjhjMGU5YzE4ZDE2ODZkNTVhM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:48e85155a921b180218de56f4218e3a1ea0ede1c71d2017e881ec4986793c45f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzY2MwNDRlZmEwMmJlOGVmZmQ3MjgxNWEyMTdmZGM5NzE5NDkyNjRjNmEwMjhjMGU5YzE4ZDE2ODZkNTVhM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/content-date/time-zone.ts#L1-L5",
+          "version": "repo-lines-v1:sha256:f76be6e3be0fda542ce6cb86a50364429a1fdc43d7a2533d0c23623d3097d08f:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmU5YzY5NDU2N2VhNzUwNTdhNjgxNzJjZjE5MDcxMWU1OGU2ZWZhNjM0OWZlZTUzZTQ5M2JiZDQyY2U4NDcyYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGJlZjk5NjUxODY1ODc4YTY2ZGExNTlhMTdkMmQ3MzUxN2FmMzRjOGRlNzZjMmNmODAyM2NjMWQ3NWY1Njk4ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
           "resource": "repo://tests/unit/content-date.test.ts#L13-L60",
@@ -139,11 +143,11 @@
       "statement": "slugSeo reads through a SlugSource, the published loaders by default and the preview's draft loaders for /vista-previa/<slug>, and ArticleData in slug-page.tsx renders the Article JSON-LD for both.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/seo-data.ts#L33-L45",
-          "version": "repo-lines-v1:sha256:9dc1d50bdca840ac8db6b33fd4584c8cdb9a24ad06ff5f4538910c84707b0137:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2MzY3YmMzYzgzNjY1ZDgyMmQxNzg2Y2Q5NDZmOGZhMmY2NGU0NDk5OGE2ZmQ1NDJjYmI4M2NhMDk0MzFkMzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlMzhjM2ZhOTUxMTIxMzliMDY1ZDcxYzM5OWVjY2Y4NTM0NzQ5MDU0OTJkODFhNWQzYTMwMjA2NWVhZjM0OGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1YzkwYThjYzM3NDQyNTkwOGI2YzVkNjdiMmNiMjMxNGEyMTUwMjZkYTAxNGNlOTg0MzdkNjdjZWY3MTU5OTkifQ"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/seo-data.ts#L59-L67",
+          "version": "repo-lines-v1:sha256:0da418b36feb976b94a0888298fe8fd87c7ec2776baa221b3364d9aa4383de09:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTk3NDA1YjMxNjFmZTNlNGI2MWUyMzY4ODJlNTM4MGQ1MmRjMGYyNTY2N2E3MGM1MTE5NzVkZTU2NzgxMDRmNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGMxZmUxMWY2YjZhZGU5MDY2ODA2NzIyMzEyOWNjMjQ3MDgzMmZhY2VjYmExMDY1NGQ1ZTE0Mzg0NjhhMjAwZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2VhYjVjODdjMjJhMjIxOWQzMjdkM2Y3MjAzYzA4MDQwNDdlMjgwYTU5OWJmOTdjZDI5YjE0YTVhNzRkNTA3ZiJ9"
         },
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L67-L87",
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L80-L100",
           "version": "repo-lines-v1:sha256:9eac7962a43b6543de3062ac6e110ce6b74c957b6a72e16231d4ff81ffd90b50:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwNzcyYThkYzU3NDIzM2ZiODY3MTVjYTYwOGQ0OTFlYTM1NmMwYjlkMGEwMTYzM2MxMzUwMjI2NjAxYjVmOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4NmJhOGYwNjk3MzJiNTUxNmIzMzkwNThhYTBiOGYzZTMyZjUwOTE4MzY4MjhlNmIxZWYzNWM1YjA4NjY1ZTQifQ"
         }
       ]
@@ -153,7 +157,7 @@
       "statement": "When a quest guide publication moves the content date and its change note arrives unchanged, the hook clears the note; a note written in the same save is kept.",
       "evidence": [
         {
-          "resource": "repo://src/collections/content-date.ts#L62-L83",
+          "resource": "repo://src/collections/content-date.ts#L66-L87",
           "version": "repo-lines-v1:sha256:80b6d5054f994232c188b78300efcf03de0fa5baf8fe0bb1e896313c9326cdc2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjODFiMzU5NDc5ZWEyOGY0MTcwY2UxNDZiNWIzYWE4MzYzYzY3YzNlM2M2MGE1MDJlNTEwZTQyMmJhMGUxYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjNjA0ZmExMGYxMzE5NWNmNTA5YzdhMjAzODc5MzlmYWFkMDIzYmJjMWQ4ZmM2YjI0MTE0ZWI0Y2E0ZmIyMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRlNzg5MTMxODk2ZmJlOTBiODEzNDc3MGQzZjEwMTVmM2Y4MGY1MGYzMDk4M2VhNzg2YmQ1NDA1NzdjZTUxMzMifQ"
         },
         {
@@ -169,6 +173,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-18T11:00:27.605Z"
+    "at": "2026-12-24T11:00:20.272Z"
   }
 }

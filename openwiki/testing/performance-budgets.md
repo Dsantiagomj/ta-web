@@ -10,6 +10,8 @@ sources:
     resource: repo://.gitignore
   - id: openwiki-source-f235d856bed1fd44853c5195
     resource: repo://.prettierignore
+  - id: openwiki-source-ca9eabc24825e6ff0edc2967
+    resource: repo://DESIGN.md
   - id: openwiki-source-c8e16e16c743abca9f070b43
     resource: repo://docs/legacy/security.md
   - id: openwiki-source-2fda883e9b76745f69f487f7
@@ -50,10 +52,22 @@ sources:
     resource: repo://src/components/site/site.css
   - id: openwiki-source-dca604e662a0d79c401fba6f
     resource: repo://src/lib/site/csp.ts
+  - id: openwiki-source-5305ce0c047c685b3c0168ef
+    resource: repo://src/lib/site/on-demand.ts
   - id: openwiki-source-7f135c28b19dea5b6aa48c68
     resource: repo://src/lib/site/security-headers.ts
+  - id: openwiki-source-c4c76b41a01967eee40f1412
+    resource: repo://src/lib/site/when-found.ts
   - id: openwiki-source-3bd66ce842612aa5530166a6
     resource: repo://tests/e2e/checklists-index.spec.ts
+  - id: openwiki-source-b79bab515c253ba3955595a0
+    resource: repo://tests/e2e/cuentas-intercambios.spec.ts
+  - id: openwiki-source-a3df6b60be6c0fe14fb9393f
+    resource: repo://tests/e2e/cuentas-peso.spec.ts
+  - id: openwiki-source-f67f3bd864c7beae18abefe2
+    resource: repo://tests/e2e/cuentas-tablero.spec.ts
+  - id: openwiki-source-22c0afe1bb73d255dbdb3537
+    resource: repo://tests/e2e/fixtures/peso.ts
   - id: openwiki-source-f2beaf80b1decf5de1f10e4c
     resource: repo://tests/e2e/hojas-de-estilo.spec.ts
   - id: openwiki-source-349bba9237ee8f6bb526add4
@@ -62,10 +76,10 @@ sources:
     resource: repo://tests/unit/lighthouse-ci.test.ts
   - id: openwiki-source-bcfda738f2b44be0563b6b07
     resource: repo://tests/unit/site-search.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Performance budgets (Lighthouse CI)
@@ -83,9 +97,9 @@ DESIGN.md sets the JavaScript limit for guide pages; every page measured is held
 
 ## The page list
 
-`lighthouserc.cjs` keeps one line per page in `PAGES`, measured against `http://localhost:3110`, or the port `LHCI_PORT` names, so two worktrees can measure at once (`baseUrlFor`, which throws on a value that is not a port). Today it holds eight pages: the home page (`/`); a quest guide, `/seis-pies-bajo-tierra`, and an achievement page, `/la-ocasion-hace-al-ladron`, which `scripts/seed-e2e.ts` seeds from `tests/e2e/seed/`; the metalogros index, `/metalogros`; the Dofus guides index, `/guias-dofus`; the checklists index, `/checklists`; a Dofus guide, `/dofus-ocre`; and a checklist, `/checklist-nebuloso`, all seeded the same way.
+`lighthouserc.cjs` keeps one line per page in `PAGES`, measured against `http://localhost:3110`, or the port `LHCI_PORT` names, so two worktrees can measure at once (`baseUrlFor`, which throws on a value that is not a port). Today it holds nine pages: the home page (`/`); a quest guide, `/seis-pies-bajo-tierra`, and an achievement page, `/la-ocasion-hace-al-ladron`, which `scripts/seed-e2e.ts` seeds from `tests/e2e/seed/`; the metalogros index, `/metalogros`; the Dofus guides index, `/guias-dofus`; the checklists index, `/checklists`; a Dofus guide, `/dofus-ocre`; a checklist, `/checklist-nebuloso`, all seeded the same way; and the news page, `/novedades`, which reads the repo's `news.json` (see [News page](../pages/news-page.md)).
 
-CI splits the list into parts that run in parallel. `pagesForShard(pages, shard)` reads `LHCI_SHARD` as `part/total` (`1/4`): each part is a contiguous slice, the sizes differ by at most one page and the larger parts come first (four and four with eight pages), so no part is empty; more parts than pages, or a malformed value, throws. Without `LHCI_SHARD` every page is measured. The module exports `pages` and `pagesForShard` so the tests can check that the parts together cover every page once. The `/sistema` component catalog is deliberately not measured. See [Component catalog (/sistema)](../frontend/component-catalog.md).
+CI splits the list into parts that run in parallel. `pagesForShard(pages, shard)` reads `LHCI_SHARD` as `part/total` (`1/4`): each part is a contiguous slice, the sizes differ by at most one page and the larger parts come first (three, two, two and two with nine pages), so no part is empty; more parts than pages, or a malformed value, throws. Without `LHCI_SHARD` every page is measured. The module exports `pages` and `pagesForShard` so the tests can check that the parts together cover every page once. The `/sistema` component catalog is deliberately not measured. See [Component catalog (/sistema)](../frontend/component-catalog.md).
 
 ## Assertions
 
@@ -139,6 +153,14 @@ DESIGN.md names the mechanisms: server components, fonts through `next/font` wit
 - On a short page such as `/checklists` the footer's lazy portrait of Torre once became the phone LCP: a CSS `filter` (its drop shadow) made Chrome count the image as a box larger than the posters. The shadow is now a gradient behind the image, and `tests/e2e/checklists-index.spec.ts` checks the footer face is not the LCP on the Lighthouse phone (see [Site header, footer and search](../frontend/site-shell-and-search.md#footer)).
 - The footer is on every page, so its live card (2026-12-21) could not add an island: the guide pages and `/metalogros` were a few bytes under the then 150 KB budget, and both an island and an `import()` from the header pushed them over. The card is an inline ES5 script in the HTML (`footerLiveScript` in `src/components/site/footer-live.ts`) with no React and no extra script file, and it asks `/api/directo` only when the footer comes near the screen (see [Site header, footer and search](../frontend/site-shell-and-search.md)).
 - «Encima del juego» for guides and for checklists is one lazy chunk (`OverlayPortal`, exporting both entries) that the account button imports only for Premium: a second `import()` in `AccountButton` made its own chunk slower to load on every signed-in page (see [Compact mode and the in-game overlay](../frontend/compact-mode-and-overlay.md)).
+
+## Signed-in pages
+
+Lighthouse measures signed out, so its budgets never see what the account button loads on top. Since 2026-12-24 signed-in pages have their own limits in DESIGN.md (Performance budgets), set just above what they measured: the home page 177 KB free and 183 KB Premium, a guide 190 and 207 KB, a checklist 215 and 225 KB. `tests/e2e/cuentas-peso.spec.ts` checks them with a signed-in browser, service workers blocked, for a free account and again after granting Premium: on each page it waits for the live channel request (`/api/en-vivo`, the last thing to load) and sums the scripts with `scriptKb` (`tests/e2e/fixtures/peso.ts`), which counts each file's encoded size plus 300 bytes of headers in 1000-byte KB, as Lighthouse does, and leaves out what the first visit fetches again to keep offline. A sum of 150 KB or less fails too, so a measurement with nothing to count cannot pass.
+
+The `/tablero` and `/intercambios` pages may each add at most 20 KB over a signed-in page, a cap the owner approved on 2026-12-23; `tests/e2e/cuentas-tablero.spec.ts` and `tests/e2e/cuentas-intercambios.spec.ts` measure `/novedades` signed in, then the page with its content open, and compare the two sums. The board's spec also routes every `.js` request, which turns the browser cache off, so the shared code counts on the second page too instead of weighing 0 KB.
+
+What keeps those limits: what a member only sees after pressing a button loads when the pointer, the focus or a finger gets near it (`onDemand`, `src/lib/site/on-demand.ts`, which asks once, and again only after a failure; if the chunk cannot load, a toast says so and the button stays closed). The account menu, the group panel and the inside of the «Encima del juego» window load that way; «Misiones hechas» and «Mi equipo» load only on a page that has quests (`whenFound`, `src/lib/site/when-found.ts`), and «Mi equipo» only with two or more characters. The limits do not count the offline copy, which a new Premium device downloads once.
 
 ## Tests
 

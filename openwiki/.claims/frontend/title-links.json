@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:eacd1a900ebdd481f8718e6b48e1faabc266be583150a488f922903e5683a114",
+  "pageVersion": "sha256:41f10cbdc10ce965e71da54f27823e44836dde5b1347c0b5004a053bc86ef6c0",
   "claims": [
     {
       "id": "claim_68b7ddd1b03b41999477e195024246b4",
       "statement": "titleLinks builds the published-title resolver from the cached search index: quest guides, achievement pages and the other indexed content with on-site links, metalogros left out, the quest guide winning a shared title, and titles compared with titleKey, which folds accents and case and turns everything but letters and digits into spaces.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/site-data.ts#L140-L146",
-          "version": "repo-lines-v1:sha256:a67dd1a4aaf9463dc2d6c3f5637c3ffdb482699c0348dad1cb620040b43f7251:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjlkOTA4ODBjNTI3MDg3ZjYyZWEzNWY3NTc4MDNmMjE2MzM3OGY1MDBjYTU0ZTM3NjBmYjAxZWY5NDY0ZDExYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzdmZjZiYmExYWUxOGI5ZjQ4ZGMyOTkyOGYzMDdiNThhMjg2ZTU4NmUwYmM4ZThjNjQ0NDI4NDBkMTQ1M2Y4ZCJ9"
+          "resource": "repo://src/app/(frontend)/site-data.ts#L100-L107",
+          "version": "repo-lines-v1:sha256:f484c11904f888997af62060befbe6db1dcc504727d2ce3a1e284f9959af3daf:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmY5NDRhNTk2ZjcyZDJlMDU0Zjc3OTQxZWUyMGFlNWFjNDY3YjhjZDNiODQ0NmNiYmNkYzU5ODc3MjhlNzc2NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzdmZjZiYmExYWUxOGI5ZjQ4ZGMyOTkyOGYzMDdiNThhMjg2ZTU4NmUwYmM4ZThjNjQ0NDI4NDBkMTQ1M2Y4ZCJ9"
         },
         {
           "resource": "repo://src/lib/site/title-links.ts#L114-L139",
@@ -93,8 +93,8 @@
       "statement": "SlugContent loads the published titles once and passes each quest guide, achievement page, standalone page, checklist and Dofus guide through withSiteLinks and then withTitleLinks with the page's own path excluded, handing the titles to the views.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L105-L216",
-          "version": "repo-lines-v1:sha256:f4650a05c71f153cb2cba587cf9ef4d18aa5713e761278a27419bf1eaa2baac8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMjM0ODlhOTFiNmI0YTQ3YTY3OTUyZjgxN2EwMWVjOTk2ZTJkMTY3NzVlOWU4ZmFiMWE3NTRjNTk4MGE2NGFjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2ZDQ5YzczNWYzNzhkN2E2OTY0ZjUwMDY5MWQxYWRkNDAzZWEyOTMyNDJlOTMxNjg1MzY5NmExMmU5N2E2YTM5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjNzgzYzBlYTU5ZWU1YzNkMTM3NjIzNGM3MzI2MjAxNTYzNjE4NTk5MjUyODA4OTEyN2ZjN2YxZGE5NmM3MzFhIn0"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L107-L226",
+          "version": "repo-lines-v1:sha256:bfcf1668b13df402f45d510498e9ca2791135d14e2999b046699651de38c39d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMjM0ODlhOTFiNmI0YTQ3YTY3OTUyZjgxN2EwMWVjOTk2ZTJkMTY3NzVlOWU4ZmFiMWE3NTRjNTk4MGE2NGFjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2ZDQ5YzczNWYzNzhkN2E2OTY0ZjUwMDY5MWQxYWRkNDAzZWEyOTMyNDJlOTMxNjg1MzY5NmExMmU5N2E2YTM5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjNzgzYzBlYTU5ZWU1YzNkMTM3NjIzNGM3MzI2MjAxNTYzNjE4NTk5MjUyODA4OTEyN2ZjN2YxZGE5NmM3MzFhIn0"
         }
       ]
     },
@@ -149,8 +149,8 @@
       "statement": "loadLiveSlug returns the served-slug check together with the changed-slug resolver read from the proxy's cache, so following redirects costs no extra query.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/site-data.ts#L148-L157",
-          "version": "repo-lines-v1:sha256:271ce6063a2aa0286dff3917569e51e467eae021040e1fb85ec85287dfa18894:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzOWZkNzc1MzQzZjExMDk4ZWNkYWJkMmQ3ZjkyNTY3MGM1MmQ3MTU1NGZkMmEzZTU2NmEzNDZkZGQ0NTEwYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiMTI1NGM4ZThhMzc2NDgxYTYwZmEyMDkyNjU3NjBhZGY0YzY1N2NmZjAyMDc0OTljNjExMWI2OGE5YWEyOWYifQ"
+          "resource": "repo://src/app/(frontend)/site-data.ts#L109-L118",
+          "version": "repo-lines-v1:sha256:271ce6063a2aa0286dff3917569e51e467eae021040e1fb85ec85287dfa18894:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwMjBlZTdkZWMyNTg1YTNlYWI1ZWFiYTRmZjFiZjVkN2ZlYjBlZWM2ODlhYzA0NzA1MDMyMTQzMjk4OWYzZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1YzY0ZTNmMjM4NGMyZTQ5M2Q5MDUyYjQ4MDU4NGMxMjZkYjUwYjEzYzgzZWM3ZWU4NmY5YmNkODU1Njc3ZjEifQ"
         },
         {
           "resource": "repo://src/lib/site/site-links.ts#L24-L37",
@@ -163,7 +163,7 @@
       "statement": "pnpm links:audit crawls the sitemap of a base URL (production by default) with GET requests only, writes enlaces.csv under tmp/links-audit with a summary by category, accepts --base, --limit, --out and --cache, and always exits 0 because it is a report, not a gate.",
       "evidence": [
         {
-          "resource": "repo://package.json#L33-L33",
+          "resource": "repo://package.json#L34-L34",
           "version": "repo-lines-v1:sha256:57ef1cb31437cdf41a37fa3ad693419cd9e615f61ce9a5dcdbcc8a21ec7487b7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTdlZjFjYjMxNDM3Y2RmNDFhMzdmYTNhZDY5MzQxOWNkOWU2MTVmNjFjZTlhNWRjZGJjYzhhMjFlYzc0ODdiNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTdlZjFjYjMxNDM3Y2RmNDFhMzdmYTNhZDY5MzQxOWNkOWU2MTVmNjFjZTlhNWRjZGJjYzhhMjFlYzc0ODdiNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDNiNjI4Mjc5NTU4ZDQ3ODYyNzdiZjVmZGZiYWE1YmU0MjBjNTMwZjBiYjU2ZWM5MzEwZTk0MGI4ZTRiYzgwZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmMxNzg5ZGIwNzIzZWIwYWU5OWQxNDZjN2VkNThiNGY1N2QzZWFkYmY0NTRmMDIxOWE2NDYyZTlkM2NkNWYzOSJ9"
         },
         {
@@ -237,6 +237,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-23T11:00:26.233Z"
+    "at": "2026-12-24T11:00:20.272Z"
   }
 }

@@ -20,6 +20,8 @@ sources:
     resource: repo://scripts/import/inventory/pages.ts
   - id: openwiki-source-cef34e667bfef4c1d83f10a2
     resource: repo://scripts/import/refresh-inventory.ts
+  - id: openwiki-source-8092c7bdb3b37e9aac9fb6ad
+    resource: repo://scripts/stale-pages-notice.ts
   - id: openwiki-source-3154ea827a6b722a7e3fcda0
     resource: repo://tests/integration/import-delta-moved.test.ts
   - id: openwiki-source-ad71a64f6dd2ca8539db322b
@@ -32,10 +34,10 @@ sources:
     resource: repo://tests/unit/import-delta-rule.test.ts
   - id: openwiki-source-5636ae1cf09d884062e421a3
     resource: repo://tests/unit/import-inventory.test.ts
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-30T11:00:23.654Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Inventory and delta import
@@ -126,7 +128,7 @@ Metalogro pages are only reported. A metalogro's achievements come from its Dofu
 
 A changed page that belongs to a Dofus guide, checklist, standalone page or class or dungeon page is listed with the command that owns it (`pnpm import:dofus-guides`, `pnpm import:checklists`, `pnpm import:pages`, `pnpm import:section-pages`), not changed. So is a page whose slug a hand-made quest guide already uses, a nested path, a slug that is never a quest guide, and a page that does not look like one.
 
-`deltaReport` prints each section and the totals: new guides and the ones blocked by the table, the guides updated and the fields kept as Torre's, the prose updates, the metalogro comparisons and the untreated pages, plus what was written when the run applies. With `--apply`, images that could not be downloaded get their own section («creada sin ella» for a new guide, «sin guardar» for an imported one), and the command exits 1 after printing the report so the run does not pass as good.
+`deltaReport` prints each section and the totals: new guides and the ones blocked by the table, the guides updated and the fields kept as Torre's, the prose updates, the metalogro comparisons and the untreated pages, plus what was written when the run applies. With `--apply`, images that could not be downloaded get their own section («creada sin ella» for a new guide, «sin guardar» for an imported one), and the command exits 1 after printing the report so the run does not pass as good. When the run published something a visitor sees, it ends with a notice that the pages the server already cached keep the old content until the web service restarts or the one-day cache runs out (`noticeStalePagesOnExit`, see [Cache and revalidation](../architecture/cache-revalidation.md)).
 
 ## Before a delta import
 

@@ -44,6 +44,8 @@ sources:
     resource: repo://scripts/import/squarespace/quest-matches.ts
   - id: openwiki-source-fd0bec8778f0f03626754905
     resource: repo://scripts/import/squarespace/to-quest-guide.ts
+  - id: openwiki-source-8092c7bdb3b37e9aac9fb6ad
+    resource: repo://scripts/stale-pages-notice.ts
   - id: openwiki-source-d58a4d3cf178bb2fa2e94831
     resource: repo://src/collections/Media.ts
   - id: openwiki-source-01a2e885d326099f3fed13cb
@@ -74,10 +76,10 @@ sources:
     resource: repo://tests/unit/import-summary-text.test.ts
   - id: openwiki-source-299c190cabc2f0753a302110
     resource: repo://tests/unit/import-to-quest-guide.test.ts
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Squarespace import
@@ -191,7 +193,7 @@ It returns counts (`guides`: created, updated, unchanged, skipped; `media`: crea
 pnpm import:guides <inventory dir> [slug…] [--apply] [--remote] [--production]
 ```
 
-`package.json` runs `payload run scripts/import/import-guides.ts --`, like the DofusDB refresh. Without `--apply` it is a dry run: `loadQuestGuides` gets `dryRun` and only counts the guides it would create or update and the images it would upload, without downloading, uploading or writing anything (a new image gets a negative placeholder ID that never matches a stored one). Before starting Payload the script runs `databaseScriptRefusal`, so it refuses a remote database without `--remote` and production without `--production`. `<inventory dir>` is the migration inventory folder: the script reads `raw/pages/<slug>.html` and `out/quest_matches.csv` from it. Without slugs it imports the five in `GUIDE_SLUGS`. An ambiguous match in `quest_matches.csv` links no quest and adds the oddity "Cruce ambiguo con DofusDB, sin enlazar", so Torre decides in the panel. The script prints the number of pages read, one line per guide, every oddity as `Rareza en <slug>: …`, and the totals with the elapsed time («por crear», «por actualizar» and «por subir» in a dry run). On failure it prints `La importación de guías falló:` and exits with code 1, because `payload run` exits 0 whenever the script returns without throwing.
+`package.json` runs `payload run scripts/import/import-guides.ts --`, like the DofusDB refresh. Without `--apply` it is a dry run: `loadQuestGuides` gets `dryRun` and only counts the guides it would create or update and the images it would upload, without downloading, uploading or writing anything (a new image gets a negative placeholder ID that never matches a stored one). Before starting Payload the script runs `databaseScriptRefusal`, so it refuses a remote database without `--remote` and production without `--production`. `<inventory dir>` is the migration inventory folder: the script reads `raw/pages/<slug>.html` and `out/quest_matches.csv` from it. Without slugs it imports the five in `GUIDE_SLUGS`. An ambiguous match in `quest_matches.csv` links no quest and adds the oddity "Cruce ambiguo con DofusDB, sin enlazar", so Torre decides in the panel. The script prints the number of pages read, one line per guide, every oddity as `Rareza en <slug>: …`, and the totals with the elapsed time («por crear», «por actualizar» and «por subir» in a dry run). On failure it prints `La importación de guías falló:` and exits with code 1, because `payload run` exits 0 whenever the script returns without throwing. It also calls `noticeStalePagesOnExit()` (`scripts/stale-pages-notice.ts`) before starting Payload, so an applied run that saved something visible ends with a notice that pages the server already cached keep the old content until the web service restarts or the one-day expiry.
 
 - **Target database**: whatever `DATABASE_URL` points to, or the `pnpm db:dev` database when it is empty. Run `pnpm migrate` (or `pnpm dev` once) on a fresh database first.
 - **Images**: they go wherever media storage points, local disk or R2. See [Media storage](../media/storage.md).
@@ -232,7 +234,7 @@ Both walk guides by their latest version. A guide whose latest version is publis
 
 It follows the import's `importSnapshot` rule. A guide with no snapshot changes a field only while it is empty or exactly what the old importer wrote from that page (`isOldListRendering`); any other text stays and is listed. It never changes the reward fields: a rewards text whose reading would change is left and listed (`sameReading`). A hand-picked dungeon whose note no longer matches is removed. It prints each guide it changes, a rerun changes nothing, and without `--apply` it only reports.
 
-Like `pnpm import:achievements`, both scripts check `databaseScriptRefusal` before starting Payload: a remote database needs `--remote` and production needs `--production` (see [Importing Torre's achievement pages](achievements-import.md#database-guard)).
+Like `pnpm import:achievements`, both scripts check `databaseScriptRefusal` before starting Payload: a remote database needs `--remote` and production needs `--production` (see [Importing Torre's achievement pages](achievements-import.md#database-guard)). Both also print the same stale pages notice on exit.
 
 ## Demo guides
 

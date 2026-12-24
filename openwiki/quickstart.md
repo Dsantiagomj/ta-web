@@ -12,6 +12,8 @@ sources:
     resource: repo://package.json
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
+  - id: openwiki-source-b90748180e499c1a3cece1bd
+    resource: repo://scripts/changelog.ts
   - id: openwiki-source-71c840280649a7620f8e010f
     resource: repo://scripts/db-dev.ts
   - id: openwiki-source-b086b6b1802f507b0e5a4c8f
@@ -32,6 +34,8 @@ sources:
     resource: repo://src/app/(frontend)/api/auth/%5B...all%5D/route.ts
   - id: openwiki-source-ccacbacc2e4c63ceb475a736
     resource: repo://src/app/(frontend)/api/comentarios/route.ts
+  - id: openwiki-source-fccf4cd8fabea07c7943ed3f
+    resource: repo://src/app/(frontend)/api/en-vivo/route.ts
   - id: openwiki-source-f53e61642aff47cc12b7a412
     resource: repo://src/app/(frontend)/api/grupos/route.ts
   - id: openwiki-source-d4851a97f92cb581bf58f9e3
@@ -52,16 +56,22 @@ sources:
     resource: repo://src/app/(frontend)/guardadas/page.tsx
   - id: openwiki-source-954c0f54667cd990822aed35
     resource: repo://src/app/(frontend)/guias-dofus/%5B%5B...ruta%5D%5D/page.tsx
+  - id: openwiki-source-7fdb201877824d554f987403
+    resource: repo://src/app/(frontend)/intercambios/page.tsx
   - id: openwiki-source-be63b47a28a2e8db31b2a5e2
     resource: repo://src/app/(frontend)/metalogros/%5B%5B...ruta%5D%5D/page.tsx
   - id: openwiki-source-280e1af53644023b19557c17
     resource: repo://src/app/(frontend)/not-found.tsx
+  - id: openwiki-source-634bf6b3a837758761e92bb2
+    resource: repo://src/app/(frontend)/novedades/%5B%5B...ruta%5D%5D/page.tsx
   - id: openwiki-source-0b11f7aeb08259454875cab7
     resource: repo://src/app/(frontend)/planificador/page.tsx
   - id: openwiki-source-8d77221a74d4c947e2508af0
     resource: repo://src/app/(frontend)/premium/%5B%5B...ruta%5D%5D/page.tsx
   - id: openwiki-source-c8b5f64889dc78057a8be334
     resource: repo://src/app/(frontend)/sin-conexion/%5B%5B...ruta%5D%5D/page.tsx
+  - id: openwiki-source-65709a1f57b9ac8db2dae8db
+    resource: repo://src/app/(frontend)/tablero/page.tsx
   - id: openwiki-source-365a288e787778862b0f084f
     resource: repo://src/app/global-error.tsx
   - id: openwiki-source-3061e3a8e501d4b8bc05c253
@@ -78,6 +88,8 @@ sources:
     resource: repo://src/globals/SiteSettings.ts
   - id: openwiki-source-f9cb4541526ba053bc7295a8
     resource: repo://src/lib/ads/ads.ts
+  - id: openwiki-source-391f2f14919e5cb5170f6c04
+    resource: repo://src/lib/board/flag.ts
   - id: openwiki-source-2f2b90aba3af4142e443ba84
     resource: repo://src/lib/guides/strings.ts
   - id: openwiki-source-418ceab72fa3e80425caa58a
@@ -98,19 +110,21 @@ sources:
     resource: repo://src/lib/theme/premium-themes.ts
   - id: openwiki-source-aa3c4bb3373afa113c60c023
     resource: repo://src/lib/theme/theme.ts
+  - id: openwiki-source-f3d4bd8f46e919f2de13fd2a
+    resource: repo://src/lib/trades/flag.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
   - id: openwiki-source-f34ac1e549d94dc3ac475ae4
     resource: repo://src/proxy.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Quickstart
 
-ta-web is the new torrentearcano.com: a Next.js 16 app with Payload CMS 3 inside it, Postgres, Cloudflare R2 and Railway. The skeleton, the site header and footer with search, the home page, quest guide pages, achievement pages, the metalogros index, the Dofus guides with their index, the checklists with their index, standalone pages, the editable site copy and menu navigation, the class and dungeon pages in the panel, Torre's corrections to DofusDB data, the legacy and changed-slug redirects, the sitemap, two free themes and three Premium ones with the header theme picker, the zone backgrounds of guides and achievement pages, the table block, the `/buscar` results page, share cards with JSON-LD, the «Actualizado el» date, Umami analytics, Torre's home notice and the delta import from Squarespace are built. Member accounts with their sign-in screens at `/entrar` and account pages at `/cuenta`, synced checklist progress, quest guide comments and manual Premium grants exist behind `MEMBERS_ENABLED`, and `MEMBERS_BETA` can limit them to a closed beta. Premium adds more characters, compact mode and the in-game overlay, saved guides read offline, step notes, «Mi equipo», the Dofus planner with its shopping list, checklist groups that any account joins by invitation and the Premium themes, and the `/premium` page explains the plan; payments are planned. Every document carries a blocking Content-Security-Policy. Start with the [Project overview](overview.md).
+ta-web is the new torrentearcano.com: a Next.js 16 app with Payload CMS 3 inside it, Postgres, Cloudflare R2 and Railway. The skeleton, the site header and footer with search, the home page, quest guide pages, achievement pages, the metalogros index, the Dofus guides with their index, the checklists with their index, standalone pages, the editable site copy and menu navigation, the class and dungeon pages in the panel, Torre's corrections to DofusDB data, the legacy and changed-slug redirects, the sitemap, two free themes and three Premium ones with the header theme picker, the zone backgrounds of guides and achievement pages, the table block, the `/buscar` results page, share cards with JSON-LD, the «Actualizado el» date, Umami analytics, Torre's home notice, the readers' news page at `/novedades` and the delta import from Squarespace are built. Member accounts with their sign-in screens at `/entrar` and account pages at `/cuenta`, synced checklist progress, quest guide comments and manual Premium grants exist behind `MEMBERS_ENABLED`, and `MEMBERS_BETA` can limit them to a closed beta. The members notice board at `/tablero` (`BOARD_ENABLED`) and the soul trades at `/intercambios` (`TRADES_ENABLED`) sit on top of the accounts, with private conversations and live updates in open tabs. Premium adds more characters, compact mode and the in-game overlay, saved guides read offline, step notes, «Mi equipo», the Dofus planner with its shopping list, checklist groups that any account joins by invitation and the Premium themes, and the `/premium` page explains the plan; payments are planned. Every document carries a blocking Content-Security-Policy. Start with the [Project overview](overview.md).
 
 ## Run it
 
@@ -146,6 +160,7 @@ Node 24 (≥ 24.22.1) and pnpm 11. No Docker. Details in [Local development](wor
 | Change how a published guide renders at `/<slug>`, its breadcrumb, header, steps or next quest card, or the draft preview at `/vista-previa/<slug>` | [Public quest guide page](frontend/guide-page.md) |
 | Change which cached pages a panel save expires: the per-document and data cache tags, the none/own/shared change rule, the lookups of the pages that show a document, or the CDN purge that makes a publish show in under a minute | [Cache revalidation on publish](architecture/cache-revalidation.md) |
 | Change a quest guide's reward fields (XP, kamas, items, level tiers, other rewards), how the header picks between them and DofusDB, or run the reward maintenance scripts (`pnpm guides:rewards`, `guides:rewards-dofusdb`, `guides:reward-typos`, `guides:shown-items`) | [Quest guide rewards](data/guide-rewards.md) |
+| Change the readers' news page at `/novedades`, its entries in `src/lib/news/news.json` or how `pnpm changelog` moves the approved ones to a release | [News page (/novedades)](pages/news-page.md) |
 | Add or change a standalone page (emotes, how-tos, legal pages), how `/<slug>` renders it or sends it to Squarespace, import them (`pnpm import:pages`), or change the 404 and error pages | [Standalone pages](pages/standalone-pages.md) |
 | Change the class or dungeon pages in the panel (builds, «Sale en el menú»), the menu's class and dungeon lists, or import them (`pnpm import:section-pages`) | [Class and dungeon pages](pages/class-and-dungeon-pages.md) |
 | Change the site name, description, share image, footer, social links, the home and index copy or the menu sections and featured Dofus Torre edits in «Ajustes del sitio», «Portada e índices» and «Navegación», or seed them (`pnpm seed:site-copy`) | [Site settings, index texts and navigation](cms/site-copy.md) |
@@ -175,6 +190,9 @@ Node 24 (≥ 24.22.1) and pnpm 11. No Docker. Details in [Local development](wor
 | Change the personal notes on guide steps (`/api/notas`, the notes island) | [Step notes](members/step-notes.md) |
 | Change «Mi equipo»: the other characters' done quests on guide, achievement and Dofus pages (`/api/equipo`) | [Mi equipo (team progress)](members/team-progress.md) |
 | Change the Dofus planner at `/planificador`, its data (`/api/planificador`), the route builder, «Antes de empezar», the shopping list or its entry points | [Dofus planner](members/dofus-planner.md) |
+| Work on the members notice board at `/tablero` (`BOARD_ENABLED`): Premium posts looking for people for a dungeon, quest or checklist step, the private conversations, blocks and the panel's report queue | [Notice board (/tablero)](members/notice-board.md) |
+| Work on the soul trades at `/intercambios` (`TRADES_ENABLED`): offers, counteroffers, the two-sided confirmation, timers, blocks and reports | [Soul trades (/intercambios)](members/soul-trades.md) |
+| Change the live channel at `/api/en-vivo` that tells signed-in tabs a conversation changed (`LIVE_DISABLED` turns it off), or the conversation core the board and the trades share | [Live channel and shared conversations](architecture/live-channel.md) |
 | Change checklist groups: `/api/grupos`, the invitation page at `/grupo/<código>`, the group layer on a checklist or the eight-member and seven-day rules | [Checklist groups](members/checklist-groups.md) |
 | Change the daily and per-IP email sign-up caps, the per-browser sign-up limit (`ta-device`), the browsers shared by several accounts at `/admin/dispositivos` or blocking a member | [Sign-up limits and account blocks](members/sign-up-limits-and-blocks.md) |
 | Change the schema, connect to the Railway Postgres, find or restore a database backup, reset local data | [Database and migrations](data/database.md) |
@@ -196,7 +214,7 @@ Node 24 (≥ 24.22.1) and pnpm 11. No Docker. Details in [Local development](wor
 | Fix a failing Lighthouse budget (LCP, CLS, JavaScript, images) or add a page to `pnpm test:lhci` | [Performance budgets](testing/performance-budgets.md) |
 | Fix a failing CI job or a git hook | [CI and quality gates](workflows/ci-and-quality-gates.md) |
 | Review everything entering a release with AI before releasing (`pnpm review:release`) | [Release review](workflows/release-review.md) |
-| Deploy to dev or release to production | [Deployment and releases](operations/deployment.md) |
+| Deploy to dev or release to production, including writing the release's `CHANGELOG.md` section with `pnpm changelog <version>` | [Deployment and releases](operations/deployment.md) |
 | Check or monitor app health (`/api/health`, `/api/ready`) | [Health and readiness endpoints](operations/health-check.md) |
 | Redirect or retire an old Squarespace URL, regenerate the stubs (`pnpm redirects:stubs`), fix the slugs that lost their «ñ» (`pnpm slugs:lost-letters`), change how a changed slug answers its old address, or change `/sitemap.xml` or `robots.txt` | [Legacy redirects, sitemap and robots.txt](operations/redirects-and-seo.md) |
 | List every link still pointing at Squarespace or what this site will answer on every old URL before the domain cutover (`pnpm links:legacy`, `pnpm urls:map`) | [Legacy link reports and URL map](operations/legacy-links.md) |

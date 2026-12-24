@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:03324730e5b8c9f638f8b44d923f9d05a60356de99bd4ca68fb1501ceefa8d14",
+  "pageVersion": "sha256:aa2fece7b421350179b94e78d9943848929dd360698945dbf0addd39715d55e1",
   "claims": [
     {
       "id": "claim_5e7e0562c46f41a8a82b6da8431f43d6",
@@ -17,8 +17,8 @@
       "statement": "member_entitlement rows carry source, plan, status, current period end and provider_ref, cascade on member delete, and a partial unique index on source and provider_ref keeps one provider event from creating two rows.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/schema.ts#L149-L174",
-          "version": "repo-lines-v1:sha256:4399ec28e71afdb0098788d734a413f1dafbc5815819214ff3ede02d732ee20a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlM2E1YTViN2EzMmI3ZWI1OWViZDk2YzhlMDllY2IxMjhlZGFjOGQxZWMyZTEwZTNiYWMyZTdjY2Y0ZGQ1MTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmNzliNWQ2ZmI4MDIxNGE2OTdhN2ZhYmQzNDFjYTI4ZDMyODEyMjcyODIxZWQyYWFhYWFjMTk0OWVlM2RlYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3ZTY5ZjA4M2FiZjBlY2I1ZDQxNzI5ZWFiNzYwMDAxZjhkNTZjODRlMzYzYjk3MGZiMjA5MDhlZjVkZTQzYmMifQ"
+          "resource": "repo://src/lib/members/schema.ts#L178-L203",
+          "version": "repo-lines-v1:sha256:4399ec28e71afdb0098788d734a413f1dafbc5815819214ff3ede02d732ee20a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlM2E1YTViN2EzMmI3ZWI1OWViZDk2YzhlMDllY2IxMjhlZGFjOGQxZWMyZTEwZTNiYWMyZTdjY2Y0ZGQ1MTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmNzliNWQ2ZmI4MDIxNGE2OTdhN2ZhYmQzNDFjYTI4ZDMyODEyMjcyODIxZWQyYWFhYWFjMTk0OWVlM2RlYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2NzQ5NjU4NzkyMDMyOGQzNzg4NzU3ZDJiYjUxMTZkMTRmOTljZjUyY2NiNzU1MzU1MTkxZGNiMDgyMGY1MjAifQ"
         }
       ]
     },
@@ -27,8 +27,8 @@
       "statement": "getViewer reads the Better Auth session and the member's entitlement rows on every call and returns plan premium, lapsed when rows exist but none grants access, or free.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/viewer.ts#L24-L94",
-          "version": "repo-lines-v1:sha256:a470e7fb277edf85ef504ea6794fbb7de9d76fa3d1523728bea7288af3ba6dac:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/members/viewer.ts#L24-L99",
+          "version": "repo-lines-v1:sha256:1aaec3311bacd375e203cef47bdded92f0fcc0f070581683818d54fc513eb1e1:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -44,25 +44,33 @@
     },
     {
       "id": "claim_2d58d5e5b22d47639d36079acd8483fb",
-      "statement": "The Premium de la beta view is a custom Payload admin view at /admin/miembros that redirects to login without a panel session and only searches members for administrators.",
+      "statement": "The «Cuentas de la web» view is a custom Payload admin view at /admin/miembros that redirects to login without a panel session and only queries member accounts for administrators.",
       "evidence": [
         {
-          "resource": "repo://src/components/admin/members/MembersView.tsx#L20-L41",
-          "version": "repo-lines-v1:sha256:21909a716bb0b6f233a6ef2141206ac29e66326ff22bf4a9939c0705309e1ebf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhYjE5YzAwMGJlN2VlMWExM2MwOTczMjIxNGZiNjBhOWUxOWZmMjgwNTY4NzZlNjU3OWNiOTQ4YWU3YjAwZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzNDE2MTI1MjY1MTkwN2FlOWUyZGI0ODY2MmM2MzA0MmI4NmEyZTY3YmE4ZDdkMDQxODMzM2Q2ZWNmNGM3ODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljNGZkODQwMGMwZDBhNThjYzJhY2Y3YjBjODM0YzhiNWM3MTFhOTkyNjdlY2I5YTAxMTMxOWQ1ZTdjOGI0NWUifQ"
+          "resource": "repo://src/components/admin/members/MembersView.tsx#L32-L60",
+          "version": "repo-lines-v1:sha256:4c0b54ac0a19a807d77f8a34a18ad26156da9747a49a782594a68bea17c440ef:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyODRmMTc1NTVmODAzYWNhNjVhMTFlMDRmODBmMmUwNjhiMjlhMGY4NTEyZDM5MGY1NzRlNTUyZjk4NmVmZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczOTNiMWE4ZjNiYTE1ZjQyYWZkNWY3NGNhZmI5ZDMxMmU4YzQ4ODQ5NTZiMjI5YWE3YzlmZGJmNzU4ODBhMjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1MTk1MmIwODAzOWY2OTE4YmY0MDIxY2RkNDFiYTQ3ZWYyNDE3MjQ2MmRjOGNlZTE0OWRkNDZmNGM3ZDg0YWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczYmEyNDMyYzcwODA1N2E0ZDg0ODM5MjdkN2FiZTgzNWZiZDAwYTVkM2M4NTg4YzY4ZTdhYTMxMWJlNDQyNzcifQ"
         },
         {
-          "resource": "repo://src/payload.config.ts#L82-L87",
-          "version": "repo-lines-v1:sha256:95b772a2997e9633eed15193766434c0ed344441c0e30e038bc3eb3e671ce8c0:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzRlY2M1NzljMzkzNGY4Y2YyZDdlMzc1NDE5NzUxNjQyNWZjM2I0MzMxODdjODRjNzhmZjBlZWEwNjc2YzMzMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzk4MjIzNzgwMTkzNGRlMDM4MDVlZjQ3YWZlNTI5Nzg1ZDU0NzhlNzc2NjEzN2EzNWVhOTZkYzg5MmQ1OGU3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGYwZmFmNGE5ZGU0ZGJmZTUwNWMzZTBhYzEwYzU0MDYwY2MwZTM1ZmRiNDdkMDhkMTdhNmRhZGNkMTI5NDQ2NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDg3NzhhMzhmZTA1OWViNjYwYjdkOTRlMTZjZGM3MDhiY2Q4MWQ3OTAyMmFkZTk0ZDEyNTE3MzBjMDczNjJhYSJ9"
+          "resource": "repo://src/payload.config.ts#L80-L87",
+          "version": "repo-lines-v1:sha256:43bdef5950232c05950bb3ecc5e4dbddfe28dcdc0b26a03eca048666101c11f9:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzRlY2M1NzljMzkzNGY4Y2YyZDdlMzc1NDE5NzUxNjQyNWZjM2I0MzMxODdjODRjNzhmZjBlZWEwNjc2YzMzMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFjMDUzODgwMGRhOTExYjU3Mjc5ZWMzNzBjZDA4NWMzYjVjZDU5NzMwYTQyOWVmYmJiOTQxODMyOGNmZGFmMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGYwZmFmNGE5ZGU0ZGJmZTUwNWMzZTBhYzEwYzU0MDYwY2MwZTM1ZmRiNDdkMDhkMTdhNmRhZGNkMTI5NDQ2NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTQ2YzY4MzM1YTJkMmNlZmJmN2IzOWRjODk2ODY1Y2U3MTBjOWM1ZDhhMzNhMGM3MTBhMmVlYmY2MTcwYzI3ZiJ9"
         }
       ]
     },
     {
       "id": "claim_2a1b1a16ec1d4715a140d6e14952fbda",
-      "statement": "searchMembers matches email or name with an escaped ILIKE, needs at least 2 characters, returns at most 20 members with their rows and per-row activity, and requires an administrator.",
+      "statement": "listMembers lists every member account 50 a page with totals, filters for Premium, without Premium and blocked, an escaped ILIKE search over email or name and four orders, each with its sign-in methods, characters, last visit, block, Premium end and entitlement rows, and requires an administrator.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/grants.ts#L31-L104",
-          "version": "repo-lines-v1:sha256:75ffb5ac8cb5c422670071b3c44594203c231ee8bcb419563af8dffd523f07af:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2OGE0Mjc5MWE4ZjlkMzI3NDQ4ZWIxYjFmYTRmMzJmYmI1NmY5ZmM1NGVmYTIxYjZlMTJiYmFkNmJmMGFiMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4N2NiOWE4YmVlNTE3MDAwMTEzOWRhYWZmZjNlOWI4NmNjMDgwNmQ5YzE0YmMxNzlmNDNmNTAyOWZiZWY2ZTEifQ"
+          "resource": "repo://src/components/admin/members/path.ts#L1-L66",
+          "version": "repo-lines-v1:sha256:32f1e9e64b2f7bf3204a45bb2b74b929b895fb2ba8d1594a9438abf4efea2a88:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1MjMwMzcwYzE4MDA5MDEwMmE3ZDUxZjRkNGQ0NTlkYzNlNWU3ZWJiMjk2NmIzYzdlMTkwY2NiM2U2MjU3NTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4NzI4NDhiNGE4MmZlYjAxMmNlODI0NmVjNjA3YjQyNmE4YjlhZjJkMmFlYjIyNjU5NjkwMWM1YTFlZWIyNWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/member-list.ts#L1-L234",
+          "version": "repo-lines-v1:sha256:24e2510a7d298b8bf3fd59c3b332ad84a4c1eabc7dc50482e805e8e7c8a04fb5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjM0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4ZjNlZmQ4NTNjMjgyMjFkNjkyM2MzN2QxNWQyOGMzMzkwNzNjZDE2ZGYyYWZjMzQ2OWIyYzE1ZTUyNWI0ZjcxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/integration/member-list.test.ts",
+          "version": "repo-file-v1:sha256:82db2b32e6de0f7f2761f058db2c49d15f54391d3c92fdfaf26b2778e464b2ec"
         }
       ]
     },
@@ -71,8 +79,8 @@
       "statement": "grantPremium inserts a manual beta row with status active and an end date that must be in the future and under 10 years away, refusing unknown members; revokeEntitlement only revokes manual rows and keeps their end date.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/grants.ts#L106-L161",
-          "version": "repo-lines-v1:sha256:41892c2c001b5500dbc9fdb4944b16a0c6323b66ac8c2203e00338d3ff6b9fed:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyM2EzOTU3ODlhMzZkMmYxYWMxNjhkY2Y4NWE1MTY3YmE3YzQyZjg4MzYxNzIzNGRmMThmNTI5ZGRjODI4OGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNzAyMTEyMjZkMGYzZGM4YzU5N2E2YTM0NzFlMDY2YTk3ODY1Nzk1ZjczYzg1M2E2NTZiMjE3YjIzMWVjMmEifQ"
+          "resource": "repo://src/lib/members/grants.ts#L38-L93",
+          "version": "repo-lines-v1:sha256:41892c2c001b5500dbc9fdb4944b16a0c6323b66ac8c2203e00338d3ff6b9fed:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyM2EzOTU3ODlhMzZkMmYxYWMxNjhkY2Y4NWE1MTY3YmE3YzQyZjg4MzYxNzIzNGRmMThmNTI5ZGRjODI4OGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3Y2JiYzMwYzhlYzY3NTU2NWU3MzgzZWUxNmI4NTU1NTk3NDM2MTg5YzVkYTkzNzk5OWU2MjViYzI4NWFjYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNzAyMTEyMjZkMGYzZGM4YzU5N2E2YTM0NzFlMDY2YTk3ODY1Nzk1ZjczYzg1M2E2NTZiMjE3YjIzMWVjMmEifQ"
         }
       ]
     },
@@ -81,11 +89,11 @@
       "statement": "The grant form's calendar day becomes the last millisecond of that day in Colombia (UTC-5), and the server actions re-read the panel user from Payload's cookie on each call and redirect back with a notice.",
       "evidence": [
         {
-          "resource": "repo://src/components/admin/members/actions.ts#L21-L69",
-          "version": "repo-lines-v1:sha256:6d2f11046264fd9da5b8d57b3aad4e585b28fd2ed2fb11af45f1fbab6e35d854:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwNDM0NTliNjBjODQ0OWEyNDVjYzkwNDNjOTQ2NWIzNDdkZjI4ZDkwZTlhMTU1OWMwZDc3NmUwMjU5N2ZjNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyMGQ3NDRjZWQzOTU3MjU4Y2U0OTQwNmNmY2ZkN2UzYjRiMTJiZjA4MWMwMjhkYmE5MWVkM2VjNTVjN2ViMjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/components/admin/members/actions.ts#L1-L75",
+          "version": "repo-lines-v1:sha256:52b613f1366cbd32669771d64ec1350a76ef16beeaa9f008470b0d8a2e59c49c:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxYTY4MzBkN2U0NzVkMWRmNmVmMTY0YTk0ZDhmOWY0MWFmYjQ0YzQzMTg1MTZhNDljN2Q1YTYwYmQ1NDBkNGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/lib/members/grants.ts#L163-L175",
+          "resource": "repo://src/lib/members/grants.ts#L95-L107",
           "version": "repo-lines-v1:sha256:a65a27ed1c0c4668de085c49c97c38f3b0bb1da43b7d38d5a9c67d7d22e73464:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0ODYwZmE5YmJmMzg0ZTkwZWY2OGRjODg3MWM4Nzg3YTRlODIzYzE4MDcyY2ZkYWM4NmU4M2Q1NGVlMzExN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -169,8 +177,8 @@
       "statement": "getViewer reads the member row left-joined with its entitlements and treats a session whose member row no longer exists as signed out.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/viewer.ts#L68-L79",
-          "version": "repo-lines-v1:sha256:b79b0ff52f425cffc05a49e5d96af96fcfec22240b7595954d5074da0357db66:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxN2JlNTI0NjQxMjlmN2FjYmRjMGJhNzE1MWIxYThjYTI3YmI4ZjA0NWNhY2MxYjhhNWY2ZjI4M2NiMDkwYjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmMzZhMjNkOWIwZjE3MDVhMmI3MGJhMDIxZTQzZDcyZDFjYzU1ZGM2MmFiZTNlYzY0NjFiZjUxNzc0NTI1NDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1ZjkyYzIwY2FlZmY5OGUzNWUzMTgyMjFkNzM5M2QyZTM5ZWY4ZDdmZGRhMjQyZThhNGRkNjFiNGQwYjZlYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyMzc2ZWQ0YmQ4MmZlNGEwYWJjYjNlMmMwMzM1OTQ3ZGY3YzFkYzRkMWRlNDQyZmFkODM5Y2FjNDA0Zjk3YWIifQ"
+          "resource": "repo://src/lib/members/viewer.ts#L73-L84",
+          "version": "repo-lines-v1:sha256:b79b0ff52f425cffc05a49e5d96af96fcfec22240b7595954d5074da0357db66:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxN2JlNTI0NjQxMjlmN2FjYmRjMGJhNzE1MWIxYThjYTI3YmI4ZjA0NWNhY2MxYjhhNWY2ZjI4M2NiMDkwYjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmMzZhMjNkOWIwZjE3MDVhMmI3MGJhMDIxZTQzZDcyZDFjYzU1ZGM2MmFiZTNlYzY0NjFiZjUxNzc0NTI1NDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzYzc4YjQxYTVkMTY1NzMwYmYzZmUzNzVjMmZjODY2NDExZTIxODIyZDkyMGE0Nzc2ODI3YTRjMzZjMThkY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyMzc2ZWQ0YmQ4MmZlNGEwYWJjYjNlMmMwMzM1OTQ3ZGY3YzFkYzRkMWRlNDQyZmFkODM5Y2FjNDA0Zjk3YWIifQ"
         }
       ]
     },
@@ -186,11 +194,11 @@
     },
     {
       "id": "claim_3d359a2704ed477fb1cc02405d9fa229",
-      "statement": "The /premium page is ISR with a one-day revalidate, never reads the session or entitlements, and passes PremiumPage the Discord URL from site settings and the free device limit from freeSessionLimit.",
+      "statement": "The /premium page is ISR with a one-hour revalidate, never reads the session or entitlements, and passes PremiumPage the Discord URL from site settings, the free device limit from freeSessionLimit and whether the Christmas gift is open.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/premium/%5B%5B...ruta%5D%5D/page.tsx#L11-L33",
-          "version": "repo-lines-v1:sha256:46d8e8705f0702dc4dc74d0bcc45add43f374a5c16a2fc68bb8d55bdcc430627:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4ZjQ1ODA5M2Q2MzkwYzUxZDUxMWE4Y2VjODZjYjdjMjhmMTYyODU3N2UxNzI2YTU3ZDk1M2I3MGVlMDFjNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1ZWIzM2E3NjNmZWFmNWY2OThlZTQzOGZlZGMyNWJiZjU3ZTQwNmE2NTk2ZWJlNzRjMjZmYzlkMzU2MDE0ZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/premium/%5B%5B...ruta%5D%5D/page.tsx#L1-L35",
+          "version": "repo-lines-v1:sha256:d7585fca64567ca17f323d46ec469e3898d827d2813ff01d3977060ec4778d55:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -199,8 +207,8 @@
       "statement": "PremiumPage shows a «Muy pronto» block with a Discord button, a Free vs Premium comparison table whose device row uses the configured free limit, a device-limit note, what stays free and an FAQ, without any payment wording.",
       "evidence": [
         {
-          "resource": "repo://src/components/premium/PremiumPage.tsx#L29-L112",
-          "version": "repo-lines-v1:sha256:75ecf13d35acb70d6111a274e2706484ff3110fe557b3e4c9b3a03679bda8831:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1Mzc1M2U0NDJjOTI4MjQ0NDNhNzViMmIxOGE1ODMxYjc3OTNjNGNhMTBhYzgyYjM0NzNlMGFhMzNhOTRiNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViMzUyNWVhZjRiNGU2MGRkMjI3MGUwYmMwZmMzYmY1OWJlOTY3NWY3NWEwYWE1ZGY1ZWMzMjA5ZTNlMmE5NDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxOWRmMTIwOTJjM2IxODYyMjFjZDE5ZjY1MjNjOWJkZTE2NzEwYjk0Y2RjODc4NGYwYjdmNzIwNTdlMTFkZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwZmIwZmM4ZDEzMDAwNDAyNjg4N2RmYmE3OTI4NzIwODk5Y2M5NWQ4MjM1YjViOTc4MmM5NTA5M2Y3YTQxMTcifQ"
+          "resource": "repo://src/components/premium/PremiumPage.tsx#L32-L123",
+          "version": "repo-lines-v1:sha256:d539ff91ecc385c3ec17d7d817dad5053e00f13edf0851f4a4e9e157b35ae023:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1Mzc1M2U0NDJjOTI4MjQ0NDNhNzViMmIxOGE1ODMxYjc3OTNjNGNhMTBhYzgyYjM0NzNlMGFhMzNhOTRiNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViMzUyNWVhZjRiNGU2MGRkMjI3MGUwYmMwZmMzYmY1OWJlOTY3NWY3NWEwYWE1ZGY1ZWMzMjA5ZTNlMmE5NDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxOWRmMTIwOTJjM2IxODYyMjFjZDE5ZjY1MjNjOWJkZTE2NzEwYjk0Y2RjODc4NGYwYjdmNzIwNTdlMTFkZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwZmIwZmM4ZDEzMDAwNDAyNjg4N2RmYmE3OTI4NzIwODk5Y2M5NWQ4MjM1YjViOTc4MmM5NTA5M2Y3YTQxMTcifQ"
         },
         {
           "resource": "repo://src/components/premium/premium-strings.ts#L1-L147",
@@ -210,11 +218,11 @@
     },
     {
       "id": "claim_429884792c224410b9b29b97aecdc48c",
-      "statement": "The sitemap appends /premium explicitly because no panel document produces it.",
+      "statement": "The sitemap appends /premium and /novedades explicitly because no panel document produces them.",
       "evidence": [
         {
-          "resource": "repo://src/app/sitemap.xml/route.ts#L41-L47",
-          "version": "repo-lines-v1:sha256:6cf43f7ec82452b2e8c7aa714e632255b9869216d68f937f074105ded507c146:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTg3NzE1MzYwODIzNzVhZTk0YTA5NGM0ZmY4ZjMwMGExZmM5ZjMwMDkyYjg0OGM2YzVjMDBhYWY2M2QzMWFkZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVkOWYzNWU0NWRjNjI5OTkwY2U0MjE3ODI5ZWI4MjUzZDA5MjU1YmFjMDAzMmRiMTVjMTkzNWI4ZjMxZWYzYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzZhMzE5Y2EzZWU0OTFjM2YyZjQxNWYyOTY5NWRhNjI4YTBkMzUyNTBlNGI0ZDAxYTI4ZGYwZDBjYmYxODEyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjAyZmU5ZTlkZGUwMThlZGVkYjk0ZDY5YjgyZThiMjNkMWI2NjNjZTdmNjY2ZjUwZDNhYTQwYWJiZGRkMzNmYiJ9"
+          "resource": "repo://src/app/sitemap.xml/route.ts#L36-L52",
+          "version": "repo-lines-v1:sha256:0a31506ba707148a8bfa54f35ab20602dee142c8cbec217e8ad9805ce2e8fb6a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1MGRkMmJjNGFlYWRjYjcyYTMyZTcwMmViZjgxMzA5MzI0OTE4YzQ5ZDZlNDE4Yjk4OTYwY2VjOWQxOGVjZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkMTA3NjdlMWExMDkxNzBlZmVjMmRhZDFiMjg4N2M0NWE2OThkNmQwNWFlMzU4ZTJiMTcxMjFjODE3NWE0MmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
     },
@@ -227,8 +235,8 @@
           "version": "repo-lines-v1:sha256:8cb5b7594f5341f422b3dbc647552c9b879b9466e63205c2262e7a4d47c20c7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3Y2E1ZjY5ZTk3YTNjY2Q2ODBlMjdhMDA2OThlM2QzZmQ4OTgzMzIxNzIyZGZhMTY0MmY4OGYxMDllZDRmYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3MDg0YTBkZTIyY2NiZTFlZGU3Y2NiZWIxMzQ5Y2U3OWU2MDhjNmQ1ZWFlNGVmMGI5NzMwYzg3OWY3ODIxNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/components/members/suscripcion/PlanCard.tsx#L10-L102",
-          "version": "repo-lines-v1:sha256:ea0a88e675b80266ef0773700f8b6843f93bf9a0e9059a1cdfddee215fdfe7db:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExZjhkNTY5ZGViNDA2NmM3NjQ2NWRjY2MzZTFiMDgyM2ZlYzdjNDhiMGJmZmY4M2ZiYTU2OThiZmRkZTRjYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1Mzc2MGRjYzNmNjY1OGZjZjAwODUyYTMyYWVjNjVmYjU2YjJiMzJlYmY0MjIyNGUxZTFhZjI5ZGExOWI1N2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/components/members/suscripcion/PlanCard.tsx#L11-L103",
+          "version": "repo-lines-v1:sha256:4144d86197bc3a345f87bc9ac85cdd2430b1e2e15c307625b0dfaac1b0b13526:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExZjhkNTY5ZGViNDA2NmM3NjQ2NWRjY2MzZTFiMDgyM2ZlYzdjNDhiMGJmZmY4M2ZiYTU2OThiZmRkZTRjYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1Mzc2MGRjYzNmNjY1OGZjZjAwODUyYTMyYWVjNjVmYjU2YjJiMzJlYmY0MjIyNGUxZTFhZjI5ZGExOWI1N2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -247,12 +255,12 @@
       "statement": "trimFreeSessions, called from the session.create.after hook, skips Premium members and otherwise, under a per-member advisory transaction lock, keeps the newest live sessions up to the limit and deletes the rest, so the newest sign-in always wins.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/auth.ts#L513-L555",
-          "version": "repo-lines-v1:sha256:511fcc757bb2ac8804211d25be3b3990de5e562741621f670a41044dd09b68a2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjZWE2Yzg2M2MyODhiNmM1MTcwMzgyZDZjZWM1ODc0MWM4NTU5ZWE1NDQ4Yjg1ZDNhMGI1ZjIzNmY0NDlmMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNjczYWJkNDU3YTk3ZWVhMTdhNjAwNjJlYjBmYWVhNmJkZjA5NDg2OGNjNmI4ZjhjMGViZGEyZjYxZWQ0MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2ZjkzZDU4MTM2OGQ2MGM3YmFmMDU0YThhMGY2NmEzNzhkYjQ3YzJiMDkwOTkyNzRjNjczZjlkZDg2YWMxZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExMmZjMzYyYzhmZWM5MzdlOWYzZjlmMDQ5NDBjNmFjNWRkZDlkZmY1NmFmOTk2YTIwODkwMmU2YTg0ZjU5ZDUifQ"
+          "resource": "repo://src/lib/members/auth.ts#L517-L559",
+          "version": "repo-lines-v1:sha256:511fcc757bb2ac8804211d25be3b3990de5e562741621f670a41044dd09b68a2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjZWE2Yzg2M2MyODhiNmM1MTcwMzgyZDZjZWM1ODc0MWM4NTU5ZWE1NDQ4Yjg1ZDNhMGI1ZjIzNmY0NDlmMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNjczYWJkNDU3YTk3ZWVhMTdhNjAwNjJlYjBmYWVhNmJkZjA5NDg2OGNjNmI4ZjhjMGViZGEyZjYxZWQ0MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2ZjkzZDU4MTM2OGQ2MGM3YmFmMDU0YThhMGY2NmEzNzhkYjQ3YzJiMDkwOTkyNzRjNjczZjlkZDg2YWMxZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViNzZmNzY2YjYzYmNkMjllOTQxY2IyMWM5N2NjZWM5ZjIwMTcxOGFjYTYwYjRmNjY1MTA1ZWQwYmM2YjI4ODEifQ"
         },
         {
-          "resource": "repo://src/lib/members/session-limit.ts#L15-L75",
-          "version": "repo-lines-v1:sha256:1af5a6e9d4d748a4439bdd093afa4d3daf67b06f368cbd487a3499b602ac470a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5MThmZDI0ZTViMzU2YjAxZTA0NTVhMzZjYjU4YTU0NTU5YTlhOGMzOTdjODU0ZmJkN2Y2Njg5NTc1MjJlNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/members/session-limit.ts#L16-L82",
+          "version": "repo-lines-v1:sha256:60074f0204289592ed0c98e056773b488f92cf7b474fd0e00879547db6864155:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5MThmZDI0ZTViMzU2YjAxZTA0NTVhMzZjYjU4YTU0NTU5YTlhOGMzOTdjODU0ZmJkN2Y2Njg5NTc1MjJlNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -269,8 +277,8 @@
           "version": "repo-lines-v1:sha256:bec4a5a1a47ad638d7a3f4e61404a4def755f16cd5686e8826839afa8ef48ec6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4MDAzMmZkZGViNzBmMTg0NjBlM2JiZGEyMDRmYjg3ZmVkMmU4ZTQ1N2FkZGFkOGFmZDc2NTA1NGY2NGRhODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzNmJmODFiNzExYTMwY2ZmMThjZmZkOWI1NDhjNzM5M2RjNjA2YmRmNWI5NTk3OWIwMDY1MTkxNzFhMDQ5NjQifQ"
         },
         {
-          "resource": "repo://src/lib/members/session-limit.ts#L60-L72",
-          "version": "repo-lines-v1:sha256:69d7d6e1dd550760800ff17a4c6246cd624e3f8fce615bfeec759db72b076e44:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2NjQ3ZmU5N2FiYTE3MWQ1MDdjYmExMjMxNTgxMmRlNWQ2NzA3NDAxYTg4MzkyYWQ3Yjk4YmE4M2IxMzM0OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwMThjODUzNWZiMzM3ZjVhZGFiN2U1MWI2NmU4N2YyNGE4ZDk5YjBlY2FlYzM1MTY2MjU0YjFhZWUwMTljYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2NDk1NjhlZDQ1MTRjMjZmODE0NmY1MmJmNGE4MTAyYzRkOTBkODM3ZDI3ZjYzOTYxNzhhOTFkNGZmNTRkMzAifQ"
+          "resource": "repo://src/lib/members/session-limit.ts#L65-L77",
+          "version": "repo-lines-v1:sha256:69d7d6e1dd550760800ff17a4c6246cd624e3f8fce615bfeec759db72b076e44:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2NjQ3ZmU5N2FiYTE3MWQ1MDdjYmExMjMxNTgxMmRlNWQ2NzA3NDAxYTg4MzkyYWQ3Yjk4YmE4M2IxMzM0OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmMWQwZDYxNzhkZThkMTY0NDZkN2I2ZTc1MWNlMjkzZWFjY2FhZjU5YmMxNTc0ZDgyMzFlNjM2OWMyMWEyNjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzMTg1ZWNiNjQyMDRkZTZkZTc1MjAzYzY1OWJlMDY0MWU2MDc2ZTk2ODVhNWVmMDI2OTAyNWQzN2M1YWU1Y2YifQ"
         }
       ]
     },
@@ -301,7 +309,7 @@
       "statement": "/premium takes its title and description from indexMetadata with its own premiumStrings.seo texts, like an index page.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/premium/%5B%5B...ruta%5D%5D/page.tsx#L19-L22",
+          "resource": "repo://src/app/(frontend)/premium/%5B%5B...ruta%5D%5D/page.tsx#L20-L23",
           "version": "repo-lines-v1:sha256:b2e1d2a73ea4574ba6add89043e64183c89522ed00d7355e7e82077a2fa273f6:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjU5MTE1ZThlZmMxOWRlZjk2MmNkYmJlYjJmZTY5YjEyMjhlNzZlODk5ZjY3ZjY5ZjNhNWY2OTdiMTM1MGQ3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODdhMGUzMzVmYzU3N2M2N2VmMWIyMzNiM2I3YzViMjEyY2UwMzAzODU4NjgyNjc2NDdjZTY3MTc5YmEwNmU5ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDg0NDc2MTNjN2ExNmMwNmY3MjIzMWM2MzQ0NGRlYTMyNDI3ZjE2MzI0NDkyOGM3Mjk4ZTlkOTQ4NTczNzFiZSJ9"
         },
         {
@@ -309,10 +317,66 @@
           "version": "repo-lines-v1:sha256:55fcc56354cc4b4bcb0cecd04b07bf34f3032e81f1726602445a5422542445bd:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2NmYzYzNDBiNDZkOGY2OTBkZTQzYmFmYjU3YWQ4YmU4Y2E0MTZiNjdiNjA5NWIzNWZlOGM4ZDRhYjFlZGU3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODE4YjYzOGY5YWQ3YzM4NWRmNWYyNGQ4MjAwZDNkOGIyNGFjYjZiYWY2MWU5MmU3NDYxYjZkNzBjZWEyNjFmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGJmNjgwN2EzZjA2NmExMTIyOWNhMDI4OWRkMzU1NDlhNWNjZGI5ZjYxNjJlMjQwZGVkYzg5ZjhiNzJiNjkzYyJ9"
         }
       ]
+    },
+    {
+      "id": "claim_fb0eb20a19a34dfca9121152244165b6",
+      "statement": "Every account created before the end of 31 December 2026 in Spain receives a manual navidad-2026 entitlement active until that moment, MEMBERS_GIFT_DISABLED=1 turns it off early, and /premium shows a gift line while it is open.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/premium/PremiumPage.tsx#L32-L66",
+          "version": "repo-lines-v1:sha256:c80ccc73f6ef2413eeb9aa6918f1f5550f2c368330a54c64aae3ffab3d5ff983:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1Mzc1M2U0NDJjOTI4MjQ0NDNhNzViMmIxOGE1ODMxYjc3OTNjNGNhMTBhYzgyYjM0NzNlMGFhMzNhOTRiNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2Y2Q3NzIzZjgwNDI3MDQwOTBmOGM3NmQyZWMyZWNmMjEzMDQyYWNhMWFlNjI0ODY1OTNmZTJhZjNjMzAxMmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxOWRmMTIwOTJjM2IxODYyMjFjZDE5ZjY1MjNjOWJkZTE2NzEwYjk0Y2RjODc4NGYwYjdmNzIwNTdlMTFkZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjN2U5ZGI5ZDg0NTJjMjE3ZmQ5NTkwMWY4MzE2NTRjNGYxZmFjNzczY2E5Y2U5OWM2NjJiOWJjNzI0N2QzODAifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/gift.ts#L1-L21",
+          "version": "repo-lines-v1:sha256:3157cdfd5d595b0ffde206309a976a08ad1b8fabb83b693cf7ecaf273f58969a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkN2RkMDMxMzdmZGRmNGJlOGRjMGE5OWQ1Mjc4YjgyOWE4ZGNjZDc5MDgxYWE2MzU3NWMxY2E3MDYxNTQyNjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3NWVkOTUyNDE5OWNmY2RjMjIyM2Y4NTczN2Q2NmNhYmEyNGM2OWU4Y2U3OWEwMTY1NWE2ZjVkYmQ1ZDllNjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/sign-up-gift.ts#L1-L66",
+          "version": "repo-lines-v1:sha256:ed535a91d1eb26e943ba304e0088617ff440f50fe7875a06295ec9fb0c7db76b:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmYzJlMzdmZWJjMDYxYzg5MWNiNzlkMjkxNGY5NTliMTFjNmU3MjYxYTBlMGExMzA4NTdkMTM0NDQ5Yjk1ZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0NDdhMzBiYWZlNDM1ZWZlMzViNGI2NzViMzlhMzQ5NDM3ZWYyYzlkYWQzMTE5Y2MyNWUxY2FmYjBkYmJhNWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9d2d50c2cae44d0fa23844d00b3b1fec",
+      "statement": "getViewer with fresh asks Better Auth for the session without the cookie cache.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/viewer.ts#L14-L20",
+          "version": "repo-lines-v1:sha256:673157647aab1ea602cc00be905fa898fbd3f44060885bab11c31cef95dd3139:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDcyMGNiYWM1MzFkNDNjZmYyYmMwMDQ2ZTc0MWE2YzkyM2U1M2NjMTFlMTEyY2Y0Y2YwYmE4YzZmMDdhYjAzOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGUwZGExZDkxZjY1ZTBlODM0MjA0N2IzMGU0OWZhNGJhOGY3NmFmYjlhNGFhMDg5NmRhNWY4NzU4N2E2ZTMxMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmI1ODBlOTY0ZjgzYTQ3M2Y0M2Q0NDM4NDYyOTQ5ZDY4YjU2MDBmZGE3ODdmMTYzNzQ1ZDAwZGU4OWNiZjM2YSJ9"
+        },
+        {
+          "resource": "repo://src/lib/members/viewer.ts#L44-L72",
+          "version": "repo-lines-v1:sha256:7060d15eced7eb1cf8c4926c8aad6bfcf115a109bba089fb31979a190f5a0620:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3NjNhZDY0NDNjNDBjYjY0NTAwODJlZTEwMzI0YmM5NDM5MDQ3ZWI4NDE1MDg4MzAzZmM1NGZiNTEwMWNiNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiYzlhYWQ3MjZlZDE1MDI0MDAzNWMzMWQyNzA5MDRjMmJhMzUxNGQ5NDNkZjlmZDY2ZWE2MWFmNWJiOTMxMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzOTc4NTU4ZTYyMzhjZjVhMWRjYTMyOTVkOTg3ZDcwOGVhMTkzZThjYTBlYWQ3MWVkZWM1MWViN2I0ZTMwMmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e2df37261cb949a8a844a05c8ab8f169",
+      "statement": "After trimming a free account's sessions, trimFreeSessions closes the live-channel connections of each session it ended.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/session-limit.ts#L1-L82",
+          "version": "repo-lines-v1:sha256:82615055bc3a7454b5ca3fae25c64ca6e143f924d1b4930474863e14b1102230:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkMzQ5ZDU2NzFjYTE0OTA3Y2UzZDcwOGM1YWRhYjZiMGRiZGVjMDhlOTlhOGU0YmZhMzI1ZDFlMTQ5NmQxNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b8f9c05ae6614459a40a622080099394",
+      "statement": "The panel list filters and sorts by Premium in SQL through accessUntil, which mirrors the isPremium rule.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/member-list.ts#L90-L130",
+          "version": "repo-lines-v1:sha256:11df74a617628a1b52a8da8ed78f4f85cf9e987c7b1660c39cb6f4c3535200a2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5ZjQzNTc1ODY1MDcxMzgxNDEzNjdhODhkYjNjMWI2NjZlODgzZGNiZGE1NTM0NTZkNTA5ODI3NWRiMzk4ZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjOTY1NjBkNTU2MjE3OGExNWM3MWQ1ODczMTg4NzI2YzE3ZGEwMzljMTk4MDdhYmFlNjBmNzhkZWVhMDUwNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdjZDU3ODU3MzE0YjQ0NzM2ZTIxYjBkNjhhYzllY2Q0ZTUyYjg0NmExNjA3MDMwYTRhOWVlNjU4ZDcxZjMwZTkifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/premium-sql.ts#L1-L21",
+          "version": "repo-lines-v1:sha256:7a1938d318bac5014a8d3f40500e7370b2133744c0ebc249e8fc469484231cab:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwN2UxMmJiM2Y0OTA3Mjg5NTk2MjEwNDIxMzhlZjI2ZTVhMjEwMzU1ZDE3M2U3MDk0ODllZTAzNDA3NzMzMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1OWI4ODhjMjljYzhmOTVmOTFiNzRjMjA1ZmY5OGY0YjE3MmZhYWNlOTgyODdjYWYxZGE5NWI1ZmYzMTM2ZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-23T11:00:26.233Z"
+    "at": "2026-12-24T11:00:20.272Z"
   }
 }

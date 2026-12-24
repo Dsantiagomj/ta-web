@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:72e6ab8f74a4c6d574954221cfd6b3910c82396bdbbe213597a504f79ba721c8",
+  "pageVersion": "sha256:7a49e2e7cfbc3235b7f08f22699a5fee8c37a2e7feb49008683ce4290a0e36a2",
   "claims": [
     {
       "id": "claim_9569fdd409a944ff92b2c1726085be24",
       "statement": "pnpm import:dofus-guides runs the database guard before starting Payload, only counts and warns without --apply, and with --from reads <dir>/<slug>.html instead of downloading Torre's pages.",
       "evidence": [
         {
-          "resource": "repo://package.json#L35-L35",
-          "version": "repo-lines-v1:sha256:cd6dd651045b58bac56c5ffd886feed870c6822f6be248c5bcd51352b2fb259c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Q2ZGQ2NTEwNDViNThiYWM1NmM1ZmZkODg2ZmVlZDg3MGM2ODIyZjZiZTI0OGM1YmNkNTEzNTJiMmZiMjU5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Q2ZGQ2NTEwNDViNThiYWM1NmM1ZmZkODg2ZmVlZDg3MGM2ODIyZjZiZTI0OGM1YmNkNTEzNTJiMmZiMjU5YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmExNzUzYTcyYTJlZjhhZDdhNzg2OTZjODI1MTk1YzJjYWNkMWY1ZmY0ZmVlYmQxMjIyZDBhY2Y1ODYxOGY2YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTA0ZDc3Mzc1MmY2NzI3YTE2ZmVkNTAwMGY1NTBjYWMyODQwZGRjNjczNmU4MDg5OWQ2MGRjMDNmYTY2M2YzOCJ9"
+          "resource": "repo://package.json#L37-L37",
+          "version": "repo-lines-v1:sha256:cd6dd651045b58bac56c5ffd886feed870c6822f6be248c5bcd51352b2fb259c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Q2ZGQ2NTEwNDViNThiYWM1NmM1ZmZkODg2ZmVlZDg3MGM2ODIyZjZiZTI0OGM1YmNkNTEzNTJiMmZiMjU5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Q2ZGQ2NTEwNDViNThiYWM1NmM1ZmZkODg2ZmVlZDg3MGM2ODIyZjZiZTI0OGM1YmNkNTEzNTJiMmZiMjU5YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWU3OTg5YmRkM2E1MGJkMDhiOGY0YjE4NTAwN2MxOWIwM2U1MDhiMGNmOThkZGJhNGIxYmRlNzliMzNiOWNiMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTZmNzFlOGEzOWRlMTgyZjJkZDNjMDJmM2NkZjE2MGU2MWRmNmQ0YzdiMjFhOWFkMTY3NzFjMmZhMWZjY2MyMSJ9"
         },
         {
-          "resource": "repo://scripts/import/import-dofus-guides.ts#L1-L60",
-          "version": "repo-lines-v1:sha256:90e063b678dbf4733790c8e7b3326de84e9a9743631b7c894e09273254681133:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2Y2RjNzJhMjQxMWRhMDM5YWE4NzZiYjZkMzhmYmMyYjk0NWQwM2JjODdjODkzYjc3ZWY2YWUyMDA2NmMzNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNDk4MDAzOGQ1NWIwMGNjZjQ3ZTkxZWUwZjY4YzUyNjdmMGYwNzJjOTBiNGJmNjVkOTc1YTc3MDdhNzY5MzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlOTAwNDRkMzc2ZTRlMjNmYzAyNzdjOWIyNDkxNzk1NGI3OTkwNTk2NGE4NzJhZjhkNTU5NjkyZWRmMDk1ZDkifQ"
+          "resource": "repo://scripts/import/import-dofus-guides.ts#L1-L62",
+          "version": "repo-lines-v1:sha256:2311358fc4d8148337b0b6f4097fe10ce222f6141dbff0114a3239ad2e2a2b63:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2Y2RjNzJhMjQxMWRhMDM5YWE4NzZiYjZkMzhmYmMyYjk0NWQwM2JjODdjODkzYjc3ZWY2YWUyMDA2NmMzNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNDk4MDAzOGQ1NWIwMGNjZjQ3ZTkxZWUwZjY4YzUyNjdmMGYwNzJjOTBiNGJmNjVkOTc1YTc3MDdhNzY5MzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlOTAwNDRkMzc2ZTRlMjNmYzAyNzdjOWIyNDkxNzk1NGI3OTkwNTk2NGE4NzJhZjhkNTU5NjkyZWRmMDk1ZDkifQ"
         }
       ]
     },
@@ -45,7 +45,7 @@
       "statement": "Quest guides match by linked slug or folded title, trying each alternative; achievement pages match by slug or folded name, a differing quest list is reported, a matched achievement keeps Torre's own quest rows with their titles, guides and notes, and an achievement without a page becomes a dofusQuests part with its name.",
       "evidence": [
         {
-          "resource": "repo://scripts/import/dofus-guides/load.ts#L395-L470",
+          "resource": "repo://scripts/import/dofus-guides/load.ts#L397-L472",
           "version": "repo-lines-v1:sha256:93dda78885f2db040d72d28559601893eb160b279106b49c0368b2f0f3ab8bbd:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmZTNiYmRjNGVhMGFjZjExYzA3NDg5MDk2MGJkNWM3NjU5MmQ1Njk5MjMwYWM0ZmM0MWQ1YmYwY2Y5MzE0NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjNTA0NWFhNmY5ZjdjNmUxNWJjM2MwYjZiMDY4ZGIwYzAyMjc1ZDIxMDNkMjY5NWVjNmEwNjg2NjI5NjY2Y2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjYWY0YTkyOGFlNjMyOWZmMDUxOWViMTRiMGM4ZDM1NmRkMTgxODVlM2EyYmQ2NDlmZGVkYjNlNTAxNGM5NWIifQ"
         }
       ]
@@ -101,7 +101,7 @@
           "version": "repo-lines-v1:sha256:7288169491f2728c35a693feea66ff0b53ba99cb8c9e22f5c7d4204de13650d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmYTU3NWY0OTBjNzU3NDEyMWVlNTBiODJmZDVkZWMxNWJiNzcwY2YyN2YwNDI0YmRmZmY3ZDU0MjI0ZTlkNzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://scripts/import/import-dofus-guides.ts#L126-L136",
+          "resource": "repo://scripts/import/import-dofus-guides.ts#L128-L138",
           "version": "repo-lines-v1:sha256:07efe40509ae1712590ed17bc424cce8fb1fb79a0ff9baddfc677015efa0ae0b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2NWRlMWZkNWMwYTY5OTA0MGNhMTNjNDM1ZTMwNGUyN2I1ZDJmMGRlZDM3ZDQ4OTA0Y2Y5NjdiOTBlOTYzODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyODI2YmJkNTdhZDk4MTg3NTIwNWE4MjBmYzVkMjFkODRjYmNkYTVhYmZhMjE4NzI5NzA0NmIzODM3MzVhZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwNGUzMGY5MDYzNzA5ZDU2ZTIyNGY1Yzg3Y2ZlNmYwNGMxOTUxOWU1M2U0NDQ3ZTAwYzQzZTlhZDgwNjM3ZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkYjU0MjdhYzY2ODEzNjYyOTUzNTYwOTc0NWEzYjExYTIxNTE5NTMwMTZkZGU1YmNlZTBmODFhYWNhODU3Y2IifQ"
         }
       ]
@@ -111,12 +111,12 @@
       "statement": "A new guide is created published with the imported data saved in importSnapshot; on a rerun a field is overwritten only when its stored value still equals the snapshot, otherwise Torre's edit is kept and reported, and a guide without changes is not saved.",
       "evidence": [
         {
-          "resource": "repo://scripts/import/dofus-guides/load.ts#L555-L625",
+          "resource": "repo://scripts/import/dofus-guides/load.ts#L557-L627",
           "version": "repo-lines-v1:sha256:b52093640f3fa91084c14006321adf0549fa18ce7a9d985190cfaa3488fff862:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjNzY2YTMzMDVmZTBiYTUwYjY4NDZhNzhkYWQxYjg2OTM3YTQwZWI1NTgyZjY5MzFjYTZlMjc1ZjAxNjk3YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMDk3M2Q5NDA5MmQyNzNiZTRiYjBiMDFkZGNjMzFjNTJkMzQ4MjEwMWEzYTI2YTQ4YjUzMzAxMWM0ZDVmZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3MDE4MWFkOTczNjM4OTFjMzRkODdiZDAzNzBiZDU3M2QyNzY5N2U3NWI5ZmVmNmMyYWRkN2JmN2E2ZThhY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwNzY4ZmNiY2I1MmQwNDJlMjIwZmU3YTQ2ZTEyOTE4YzQ1NzVjNjEwM2QyYzJlNjllNjNmYjAyMDdiYmZiMzYifQ"
         },
         {
-          "resource": "repo://tests/integration/import-dofus-guides.test.ts#L305-L357",
-          "version": "repo-lines-v1:sha256:3324284049f252f94e5d0ed78c512520f1a05db5205460cead77d4d7d961a81a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2OTU0ZDY4YmFiMzc5Y2IyYzJlNmY1NmRlNmNkYTYyZTQ5MDUxNTRkNWI2N2M0YTdiOTg0OGRmZjRlODg3ZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViZTE3MzUyMjYyMGU0MmI5Mjg2MTNlMzVkZTZiMmQzOGUwZWNlZDE3NzMzNWZiYmM2OTZmMWFjMzRjMDQxZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyN2I0YjBkZjBlOTg2ZmYwMDYzZGRhNGQwNDQwOWJjYThjMzY5ZjdhMmU4YmQzOWY2MDNhNzMwNWY0ZjE2NmMifQ"
+          "resource": "repo://tests/integration/import-dofus-guides.test.ts#L317-L369",
+          "version": "repo-lines-v1:sha256:3324284049f252f94e5d0ed78c512520f1a05db5205460cead77d4d7d961a81a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2OTU0ZDY4YmFiMzc5Y2IyYzJlNmY1NmRlNmNkYTYyZTQ5MDUxNTRkNWI2N2M0YTdiOTg0OGRmZjRlODg3ZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjZWJkMzMxNjg4ZWQ3MWJlOWEyYzhlYTRjZGQzYmVlMGNlYWU5OTc2ZGE3MTIxYmM3NmY0NGM4N2ZkYWEzMzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyN2I0YjBkZjBlOTg2ZmYwMDYzZGRhNGQwNDQwOWJjYThjMzY5ZjdhMmU4YmQzOWY2MDNhNzMwNWY0ZjE2NmMifQ"
         }
       ]
     },
@@ -125,11 +125,11 @@
       "statement": "Values are compared after removing row IDs, empty values and the default values of fields added after the import, and sorting keys, because Postgres stores rich text as jsonb and reorders keys.",
       "evidence": [
         {
-          "resource": "repo://scripts/import/dofus-guides/load.ts#L150-L185",
+          "resource": "repo://scripts/import/dofus-guides/load.ts#L152-L187",
           "version": "repo-lines-v1:sha256:b6a8108baea47f3659ec0f32bb97b6db013cf603465099c11ce5272ea7e8c0ea:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5NzdmOTQwNjIyMTk3ZjBiZTlkNmRhMWEwOWE3MWE3MjZmMGZkODMyNzMyOGUwYzJiZWMyNjYzODUyNWU1MjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2Nzg1MDRjOTc1MTE2MGUwNmVlYTEzZjRiMDk1YzJmOWEyY2Q3MDgzYmFkMGEzMTUyMjU5MzQwZTFkYTcwOWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1MzRkMTAzMzA0YTNmNmEyZDUxYjgyODAzZjg3N2IxNTBmOThkMzk5MmU3NmM5MTY2NjA2Y2Y2ZWJlZWZhNzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5ZDRiZTFjNTEzNmJiOGNkYmMwMDE0MjkzYTY1MmM5Y2MwNDM0YmY3ZTQyYjg3OTg4NjBjMjdjNzYyYmY4NDIifQ"
         },
         {
-          "resource": "repo://tests/integration/import-dofus-guides.test.ts#L928-L961",
+          "resource": "repo://tests/integration/import-dofus-guides.test.ts#L940-L973",
           "version": "repo-lines-v1:sha256:1efcb7c8962080e8813e473856036181ef2430fa0a941d1ccc1cfa891f87219b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNzBlZmJlNzZlZjViZjA5NTFmZDg3NmQ3ODMyMjhkYzRhNDUwYWNhYWZhOWY2OTAyMjM5MWUzYWRkMTYzMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyYmU1MTA0YTA3ZDQyYjE5NWJkYjljM2IxYmNiYzc2OTk3ZWIwNDM0NWRiNTc5NmY0ZWM0MjMyZGVmZDVhMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjOGE3ODUyOWI2MTExMjY0MTYwMWMzNjE2MDZiNjdhMmE3NmFiZmExOTFiOTY4ZTNmYzlmZjdhNDE4NzJmZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3NTM2ZmFmOTk4N2YwMDY3Nzc2ODQ0ODgyOGFhNzJhM2JhNzBiZjUyNWE0ZTgyMGViY2M5ODVhNjk0MDA0YWQifQ"
         }
       ]
@@ -139,7 +139,7 @@
       "statement": "When Torre has an unpublished draft, the import writes its changes into that draft without publishing.",
       "evidence": [
         {
-          "resource": "repo://scripts/import/dofus-guides/load.ts#L606-L616",
+          "resource": "repo://scripts/import/dofus-guides/load.ts#L720-L730",
           "version": "repo-lines-v1:sha256:d02c6255a3451debe93376058fe08375b2ece049f50cafe2ea8a1f41a9ae9808:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzZTNjNjkwMTJkNDY4N2MwMzUwZjIwN2MwZDQyMzljZmNjMjUzOGI0NzE3MTAxM2QxYWU4YjljOTQwODYwZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxNjY5YzVkNTM2YmZhM2M5YTRhZmFkZWUzNWE4NDlkODRiOWZmM2Q5ZmViYmQwYTMyZjI3OWZjMjdjYzgzNDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4MjQxYzdjY2NlYWU3YTI5YjI1MmFlZDVhOTIzMjlmMGRjMjllYzY0YzM2NDljYzQ4ODAzYzBhYmQ2ZTZmOTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkMDEyMzZlNDE3MWM1NjMzODliMzlkYjQ0ZGU4NGI2YmNkOGEyOTcxNzNhNmRkMDFiNDI4ZWE1MGM5Y2U2MDIifQ"
         }
       ]
@@ -149,7 +149,7 @@
       "statement": "loadDofusIndexIntro writes Torre's index intro into the dofus-guides-index global only when its intro is empty.",
       "evidence": [
         {
-          "resource": "repo://scripts/import/dofus-guides/load.ts#L675-L692",
+          "resource": "repo://scripts/import/dofus-guides/load.ts#L789-L806",
           "version": "repo-lines-v1:sha256:e738e8bb405e983a4b5bffa8c1c307314edd2c56ce999519c2245aa86114b043:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1MjdhYmZhZGJlYjM4Y2E3MjFiNzVhYzE4OWFkOTk0MmVjZmY3MTA4OGFkM2ExYWE4Mjg1M2IzZDA3NjdkZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjNWU0MGUxOTRjYWU0YzMyMjg2NjUxYmM3ZWJlZDdmZjEwMWQwNGEzZDk4ZDA0NzFiMzhlZWQ1MGJlZTgxYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
@@ -163,7 +163,7 @@
       "statement": "The script prints totals of created, updated and unchanged guides, the fields Torre changed that were kept, unmatched names, rows matched without quantity or in the singular, failed lookups, how Necesitás was regrouped and the quest list lines turned into notes, and exits with 1 on failure.",
       "evidence": [
         {
-          "resource": "repo://scripts/import/import-dofus-guides.ts#L139-L195",
+          "resource": "repo://scripts/import/import-dofus-guides.ts#L141-L197",
           "version": "repo-lines-v1:sha256:ef85de23804d3cdd73932478c2dc6ed3abc0801c241ce5315f05d31b3f620970:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyYTQ2ZGQxNTI2Y2FiMjBiMjJkZWFmZjFlNjY1MGY3NDVmODBiOWRiMWNkNmQ5ZGRkMDRmMDdjZWZlYmVlMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjMmE3MzQwNGUwOGM2OGZhYjM1ZjYyYTQ0MDdkOTJlNWJmYWM5NzNmYzIzZDFhNjIxNTIxZTNiZTRhN2E0ZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -173,7 +173,7 @@
       "statement": "Screenshots and posters go through the shared mediaByUrl, which finds a file by originalUrl and uploads it only when the run applies.",
       "evidence": [
         {
-          "resource": "repo://scripts/import/import-dofus-guides.ts#L100-L108",
+          "resource": "repo://scripts/import/import-dofus-guides.ts#L102-L110",
           "version": "repo-lines-v1:sha256:583f481324cdddf5126a885693cd4778187c99ab1f7bca9525e4ac643020cfa8:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmYwNTJmMTk1YTE1MmI5YTkxYmY5NzJlY2ZkZmVhYWEyYjkyYzAwZTY5YjVjMjQyNGQ5YjQ2ZWJkMDFlNDMxMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjkyYzNkOTM0MGM1YWRhYmJjYjUwNmNlOGMxY2IwMTM1Mzc3ZjE2MDdlYmI5YmRmNGZkMDlmZjFmYTAyMGJjYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWEwMmJjZDdlOGJmNmVlZmYzNTg5ODQ5NTEwZDFjOTk0MzdjODc1NjBhZjdjZGVhMmRmZDk0OWE4OWFjMDUzYSJ9"
         },
         {
@@ -187,7 +187,7 @@
       "statement": "A line of a quest list that is neither a quest nor a link is kept as a dofusNote with Torre's text in its place and reported as a leftover, and a quest without a guide stays in the list without a link and is reported.",
       "evidence": [
         {
-          "resource": "repo://scripts/import/dofus-guides/load.ts#L344-L393",
+          "resource": "repo://scripts/import/dofus-guides/load.ts#L346-L395",
           "version": "repo-lines-v1:sha256:ee396c5b53deab433eb89d66ab59b4941533d885d230817fba62f730f425e4b7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlNjkxM2Q3ZDhiMDFhOTljNGQ1MjU3OTc5MTY2Yzc0NWYzYWUyNWYzMjI2NzU3OTY0MDdhMWI2NDNkYmQ2ZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZWEyNDQ0MjA1NWIwNjc4OWExNDllZTE1MzdiMzExYTM1OGZlNWYyMDlhNWI3YmQ0ZTUzYjNhOGU4YjZmMmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyZTA5NjMxMTIxNjg2NmZiMTA0ZTg1MjQ3OTlmNzI2ODQ0Yjk3ZDUwMzZlZDA3OTFjMTc0OGRjZGY3ZDFjNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhN2JjNzA5NGM1Zjg1MGYxZDNlOTM0MWQ3NWI0NWY0NWE5NjQ2M2VhMDRlNTA1ZjZjYWM2ZTgzYzI3NThkNDgifQ"
         }
       ]
@@ -211,11 +211,11 @@
       "statement": "A Necesitás heading that is not a fixed group is stored as the subtitle of the group that takes most of its rows, and with nested headings the inner one is the subtitle and the outer ones go above it on their own lines.",
       "evidence": [
         {
-          "resource": "repo://scripts/import/dofus-guides/load.ts#L550-L580",
+          "resource": "repo://scripts/import/dofus-guides/load.ts#L552-L582",
           "version": "repo-lines-v1:sha256:053568e2a7fb5489b9ada65165bdb1f55236f454347db31b8235dae36b3f5b16:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlYTMwYjQ4NTBkYTk3MzA4YjE3Y2FjN2NlOTE1YjNlODkxYTEzODEzOWUzOWEyY2YyMzJmZWI0NDdjOGZlZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwYzg3MzI3OTY3MGM3NzViY2M2MjEyZTMxODVkM2QwZmMxZGE5ODc5M2YyNjA2YTljMDRhZTY1NTM5MjU3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjNDNkOGFhNTFhMjMxN2ZkZmVmYjVjMDcwNDE4YWIzMDFkNzkzODA1OWU0YWMyM2RiMDQ0ZDY3ZWZiZTkzZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlYTkxZWQ1OTMyNDRiNzc2NzNjMWVhMDQxY2QwNmM2ZWI1MjRjOWZkM2MxYmU1ZGQ3MDUzMDhkZjU2NmFmODQifQ"
         },
         {
-          "resource": "repo://tests/integration/import-dofus-guides.test.ts#L551-L605",
+          "resource": "repo://tests/integration/import-dofus-guides.test.ts#L563-L617",
           "version": "repo-lines-v1:sha256:4be8bd139683ba8e3a1912a5dad073c770c56523e61ca697c2320c856c17f1e1:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkYWIzNTE1ZDQzOWQwNmUwODdkODQ0ZDIwMTExZTNkNTZhYmY1NDc4ZmZmZDllODBjZjg0NzM3NmNlNzA5OTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4MzdkYzdhZWIyMDcwNzk1NTRlYTdiMDY1MzQ2OGY0Nzk5MjY2ZjE5Njc0ZGM2NzU0YTgwOGJiODc1YzIyYWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3Y2Q5NGI2NDkzMGQ0OTJlM2IyY2UxNDZiZjBlY2FhMjc2YjYzNjRiMzVjZDY1YzIxOTUyYmZlZWQ0Y2EyNGIifQ"
         }
       ]
@@ -277,10 +277,24 @@
           "version": "repo-lines-v1:sha256:65b64331f61641b143d44459063470cff88221c6dae4e637bbe764a8a881ae17:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWJkYzI5NTI3NjNmZGNmODg3ZjNkY2I0MmVkY2RkZGY4YmUyZjdiZGM4ZTE0Y2Q2MDJmZWE4OWYwYjc5NTc2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2U0YWJmNzYyNjg4OTY1ODA2YjYzZDhmYTEwNmIyMzM2YzdhNDFhNDBhMTNlYjNhOWFiZTMyZGUzNjRjZGU5ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDIwOTljYTdkNDM3YjYwYjU4YjY4MmY5Njg1YThmMDA2NjZlYmQ2OWNkODNlYzA4NTRkZjliYmEzYTZjMTI5NyJ9"
         }
       ]
+    },
+    {
+      "id": "claim_9c2a9ab1bb02448ebcdebaf78126c849",
+      "statement": "pnpm import:dofus-guides calls noticeStalePagesOnExit before Payload starts, so on exit it warns that pages the server already cached keep the old content until a restart or the one-day expiry, only when something visible was saved.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/import/import-dofus-guides.ts#L58-L58",
+          "version": "repo-lines-v1:sha256:1929d37ef79a5d87410bc8c5213174a364cf81b1aa5a2d95cb2793b677da79a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTkyOWQzN2VmNzlhNWQ4NzQxMGJjOGM1MjEzMTc0YTM2NGNmODFiMWFhNWEyZDk1Y2IyNzkzYjY3N2RhNzlhMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTkyOWQzN2VmNzlhNWQ4NzQxMGJjOGM1MjEzMTc0YTM2NGNmODFiMWFhNWEyZDk1Y2IyNzkzYjY3N2RhNzlhMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmY3ODI4YmEzMDMwZjFlMmFlOGFlZjk2Y2ZkZGRmMGFlMjJmNGU2MDEzMGUxNDJkNTUzNjI0MzJiNjY3YWZmMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzE2ODViODA0NmFkMWY0NGFlYzlhNDRmZjQwMWRlMWQ3ZTc3NjEzNGFmNTZkNjgxNjU1NjBlZTUzMGE2MjQ3MSJ9"
+        },
+        {
+          "resource": "repo://scripts/stale-pages-notice.ts#L1-L28",
+          "version": "repo-lines-v1:sha256:bdb8638e12e199c7d990318823e88364b27e79f1ae40029b89805b4a6fe5987d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiMjYwZjRiODQ4MTAyOWExZTY5ZDJkYjkzMmJmYzQ4ZTIzYzVhNzM1YTYzMWViY2M4YWM2MDNlOWRlNWU2ZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-08T11:00:21.553Z"
+    "at": "2026-12-24T11:00:20.272Z"
   }
 }

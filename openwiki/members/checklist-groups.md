@@ -24,8 +24,12 @@ sources:
     resource: repo://src/lib/members/groups-http.ts
   - id: openwiki-source-a9b6b69e351ca9422ad1881d
     resource: repo://src/lib/members/groups.ts
+  - id: openwiki-source-455887abbc29d8d479ff740c
+    resource: repo://src/lib/members/route.ts
   - id: openwiki-source-0d30456024aefaadb609beee
     resource: repo://src/lib/members/schema.ts
+  - id: openwiki-source-5305ce0c047c685b3c0168ef
+    resource: repo://src/lib/site/on-demand.ts
   - id: openwiki-source-3b3c06d61f547012bc73ba11
     resource: repo://src/migrations/20261219_180922_member_groups.ts
   - id: openwiki-source-c2fc509e624d07f112d66375
@@ -40,10 +44,10 @@ sources:
     resource: repo://tests/unit/member-group-card.test.tsx
   - id: openwiki-source-5bed12481037f3afc5e951c6
     resource: repo://tests/unit/member-group.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Checklist groups
@@ -79,7 +83,7 @@ Every foreign key cascades: deleting the owner's account or character deletes th
 
 ## API
 
-`src/lib/members/groups-http.ts` implements the handlers; the route files under `src/app/(frontend)/api/grupos/` only call them and are `force-dynamic`. The checks run from cheapest to most expensive, as in `/api/progress` and `/api/equipo`: accounts on (404 without `MEMBERS_ENABLED`), a same-site `Origin` on writes (403, before the session), a session (401), the shared rate limit (429 with `Retry-After`), then a JSON body of at most 1 KiB with only the expected keys (415, 413, 400), the ids, the character's ownership and the published checklist (404). Every answer is `private, no-store` and errors are `{ error: '<code>' }`; failures go through `replyToFailure` (`src/lib/members/gone.ts`): an account deleted during the request answers 401, anything else is a 500 reported to Sentry.
+`src/lib/members/groups-http.ts` implements the handlers; the route files under `src/app/(frontend)/api/grupos/` only call them and are `force-dynamic`. Each handler runs through `memberRoute` (`src/lib/members/route.ts`). The checks run from cheapest to most expensive, as in `/api/progress` and `/api/equipo`: accounts on (404 without `MEMBERS_ENABLED`), a same-site `Origin` on writes (403, before the session), a session (401), the shared rate limit (429 with `Retry-After`), then a JSON body of at most 1 KiB with only the expected keys (415, 413, 400), the ids, the character's ownership and the published checklist (404). Every answer is `private, no-store` and errors are `{ error: '<code>' }`; failures go through `replyToFailure` (`src/lib/members/gone.ts`): an account deleted during the request answers 401, anything else is a 500 reported to Sentry. The published checklist is read from Payload with a visitor's permissions (`VISITOR` from `src/lib/site/read-access.ts`), so a draft or hidden checklist answers 404.
 
 | Route | What it does |
 | --- | --- |
@@ -103,7 +107,7 @@ The checklist is read from Payload as published (`readChecklistInfo`: `_status` 
 `checklist-ui.ts` loads `group-ui.ts` with `import()` only once the browser has the account's characters in `ta-web:character`, so a visitor downloads none of it (see [Checklist page](../checklists/checklist-page.md#the-group)). `startGroup` asks `GET /api/grupos` for the active character's group when it starts, when the panel opens, when the tab becomes visible again and when the active character changes; a late answer never overwrites a newer one. The active character's steps come from this browser's progress and change as soon as they mark; everyone else's come from the API. When the checklist loads a step lazily, `checklist-ui.ts` calls the layer's `repaint()`, so the group's counts include the step that just arrived.
 
 - The button sits inside «Progreso de» when the checklist header has it, otherwise in the header (`group-mount.ts`). With a group it shows up to four faces and the count; without one it says «Hacer en grupo», with a lock and a link to `/premium` for a free member.
-- The panel (`group-panel.ts`) creates the group with the active character, shows the link to copy with «Cambiar el enlace» to the owner, lets the owner remove a character after confirming and a member leave, and says when the group is paused or full.
+- The panel (`group-panel.ts`, with its texts in `group-panel-strings.ts`) is its own chunk loaded through `onDemand`: it starts downloading when the pointer enters the button or focus reaches it, and a click while it is still on the way opens it when it arrives, unless the member pressed the button again or clicked elsewhere meanwhile; if it cannot load, a toast says «No pudimos abrir el grupo. Revisa tu conexión e inténtalo otra vez.». It creates the group with the active character, shows the link to copy with «Cambiar el enlace» to the owner, lets the owner remove a character after confirming and a member leave, and says when the group is paused or full.
 - The layer (`group-layer.ts`, counted by `group-model.ts`) adds an «En el grupo» strip with each person's progress, up to four faces with a ring on every step row (and «+N»), a popover saying who did the step, pills in the step's detail, and the «Falta alguien del grupo» filter, which hides the steps everyone has done and works with the list's search.
 
 Names are written as text, never as HTML. Switching character in the account menu reloads the group for the new character, and signing out removes the layer.
@@ -112,6 +116,6 @@ Names are written as text, never as HTML. Switching character in the account men
 
 - `tests/integration/member-group.test.ts`: every route's guards and answers against the database: reading, creating (Premium only, read-only characters, duplicates and concurrent creations), changing the link, deleting, removing and leaving, joining (free accounts, the seven-day edge, a full group, concurrent joins, a paused group, an account already in, a character in another group), the invitation states, the cascades and the unique indexes.
 - `tests/integration/member-group-adversarial.test.ts`: foreign or missing origins, guessed ids from members and outsiders, concurrent joins, link changes and exits never passing eight or failing with a 500, the owner's Premium ending, the rate limit, malformed bodies, an expired and a replaced code, and an export that carries only the member's own rows.
-- `tests/integration/member-group-export.test.ts`: the account export at version 5, with an empty list without groups and only the member's own rows.
+- `tests/integration/member-group-export.test.ts`: the account export at version 7, with an empty list without groups and only the member's own rows.
 - `tests/unit/member-group.test.ts` (the code shape, eight members and seven days, and `?next=` back to the invitation), `tests/unit/group-migration.test.ts`, `tests/unit/member-group-card.test.tsx` (each invitation state), `tests/unit/group-ui.test.ts` and `tests/unit/group-ui-start.test.ts` (the layer, the panel, the reload triggers, nothing loaded for a visitor).
 - `tests/e2e/cuentas-grupo.spec.ts`: a Premium member creates a group and a free one joins with the link and each sees the other's progress; the invitation without a session and with the owner's Premium ended; and a visitor seeing nothing while a free account sees the lock.

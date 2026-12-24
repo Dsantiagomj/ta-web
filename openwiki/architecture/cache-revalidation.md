@@ -8,8 +8,10 @@ sources:
     resource: repo://.railway/railway.ts
   - id: openwiki-source-50a18d054b596a7ed0eeffb0
     resource: repo://next.config.ts
-  - id: openwiki-source-5070cf9485858a3914a90ea6
-    resource: repo://src/app/(frontend)/%5Bslug%5D/data.ts
+  - id: openwiki-source-13a4a70459b559cdd8e4d8fd
+    resource: repo://scripts/refresh-game-data.ts
+  - id: openwiki-source-8092c7bdb3b37e9aac9fb6ad
+    resource: repo://scripts/stale-pages-notice.ts
   - id: openwiki-source-cb49e3c4d1015b8673e71275
     resource: repo://src/app/(frontend)/%5Bslug%5D/page.tsx
   - id: openwiki-source-2de0435ed289d1d9851c5592
@@ -28,12 +30,16 @@ sources:
     resource: repo://src/lib/redirects/cache.ts
   - id: openwiki-source-adfb85d7e3a0787cb2bbed03
     resource: repo://src/lib/redirects/slug-snapshot.ts
+  - id: openwiki-source-fab989e861c1d7f1b4d790cd
+    resource: repo://src/lib/site/cached-read.ts
   - id: openwiki-source-0f1fe37abb9a05d37158df2b
     resource: repo://src/lib/site/cdn-purge.ts
   - id: openwiki-source-0fa0f0f5e78cf27e39bf0e1c
     resource: repo://src/lib/site/doc-tag.ts
   - id: openwiki-source-2637012080c19560cf6fc4aa
     resource: repo://src/lib/site/edge-cache.ts
+  - id: openwiki-source-6f246de931b87d349e0052c4
+    resource: repo://src/lib/site/stale-pages.ts
   - id: openwiki-source-94af8b2504fe0807df781931
     resource: repo://tests/integration/cache-dependents.test.ts
   - id: openwiki-source-2fcf072a4347fe9108d516d5
@@ -42,10 +48,12 @@ sources:
     resource: repo://tests/unit/cdn-purge.test.ts
   - id: openwiki-source-b1b1ea133706af1135d07339
     resource: repo://tests/unit/public-change.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+  - id: openwiki-source-5db8a19b61baf85b34ca8da2
+    resource: repo://tests/unit/stale-pages-notice.test.ts
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Cache revalidation on publish
@@ -56,7 +64,7 @@ Public pages are stored once and served from cache (ISR plus `unstable_cache`, s
 
 `src/lib/site/doc-tag.ts` defines the tags the cached reads carry:
 
-- **Per document.** The cached read behind each page carries `docTag(collection, slug)` (`quest-guides:<slug>`, `achievement-pages:<slug>` and so on) and `dataTag(collection)` (`data:quest-guides`…). The readers are `src/app/(frontend)/[slug]/data.ts` (quest guides), `achievement-data.ts`, `dofus-data.ts`, `page-data.ts` (standalone pages), `src/lib/checklists/published.ts` and the checklist details endpoint. `dataTag` is for what cannot be traced to single pages (game data, media).
+- **Per document.** The cached read behind each page carries `docTag(collection, slug)` (`quest-guides:<slug>`, `achievement-pages:<slug>` and so on) and `dataTag(collection)` (`data:quest-guides`…). The readers are the `published.ts` modules of `src/lib/guides/`, `src/lib/achievements/`, `src/lib/dofus-guides/`, `src/lib/pages/` and `src/lib/checklists/`, all built on `cachedDoc` (`src/lib/site/cached-read.ts`), plus the checklist details endpoint; lists and indexes use its sibling `cachedList`. `dataTag` is for what cannot be traced to single pages (game data, media).
 - **Per collection.** `GUIDE_PAGES_TAG` (`guide-pages`), `ACHIEVEMENT_PAGES_TAG`, `DOFUS_GUIDES_TAG`, `CHECKLISTS_TAG`, `PAGES_TAG` and the rest now mark only the lists that appear on every page: the menu, the counts, search, the slug lists and the indexes. Expiring one of them re-renders every page's HTML on its next visit, but each page's data comes from its own cached entry, so Postgres is not queried again.
 - `SITEMAP_TAG` marks the sitemap read, which carries each page's date, so any published change expires it. `CHECKLIST_POSTER_TAG` marks the progress percentage of the checklist index posters.
 
@@ -84,7 +92,7 @@ For a shared change the collection's `shared` callback looks up which pages show
 - `pagesShowingAchievementPage`: the guides of its quests (breadcrumb and «Misión 2 de 3») and every achievement page of its metalogro (the group list).
 - `pagesShowingGroup` (metalogro): its achievement pages and the guides of their quests, looked up only when `_status`, `name` or `slug` changed.
 
-Dofus guides and checklists are few and read a lot, so a shared change expires their `dataTag` as a whole instead of tracing them. A change to a field the lists read (`GUIDE_LIST_FIELDS`, `ACHIEVEMENT_LIST_FIELDS`, `DOFUS_LIST_FIELDS`, `CHECKLIST_LIST_FIELDS`, `PAGE_LIST_FIELDS`, always including `_status`) also expires the collection list tags.
+Dofus guides and checklists are few and read a lot, so a shared change expires their `dataTag` as a whole instead of tracing them. A checklist's `kind`, `soulsQuest` and `soulOverrides` count as shared because the other checklists with «Almas para el Ocre» read them from the souls checklist; a change limited to those and to the checklist's own fields expires every checklist's data but not the Dofus guides' data or the lists (`CHECKLIST_SOUL_FIELDS`). A change to a field the lists read (`GUIDE_LIST_FIELDS`, `ACHIEVEMENT_LIST_FIELDS`, `DOFUS_LIST_FIELDS`, `CHECKLIST_LIST_FIELDS`, `PAGE_LIST_FIELDS`, always including `_status`) also expires the collection list tags.
 
 The lookups run with `payload.find` without passing `req`, so they run outside the save's transaction. They only read documents that are already stored, and a failing query inside the transaction would abort it in Postgres and lose the save even if the error were caught. If a lookup throws anyway, `runShared` logs `cache dependents lookup failed` and calls the collection's `fallback`, which expires everything the collection and its readers show, as before this system existed. A failed lookup never blocks a save.
 
@@ -96,13 +104,13 @@ The lookups run with `payload.find` without passing `req`, so they run outside t
 | `achievement-pages` | its page and the sitemap | its page, its metalogro's pages, its quests' guides, Dofus guide and checklist data, the sitemap; list tags when a list field changed |
 | `achievement-groups` | (no own fields) | its pages and their guides when name, slug or status changed; the achievement and guide list tags and the sitemap always |
 | `dofus-guides` | its page and the sitemap | the data of every Dofus guide and checklist, the sitemap; Dofus guide and checklist lists when a list field changed |
-| `checklists` | its page, the sitemap and the poster tag | the data of every checklist and Dofus guide, the poster tag, the sitemap; the checklist lists when a list field changed |
+| `checklists` | its page, the sitemap and the poster tag | the data of every checklist, the poster tag and the sitemap; Dofus guide data unless only checklist-read fields changed; the checklist lists when a list field changed |
 | `pages` | its page and the sitemap | the old and new slugs' pages, every standalone page's data, the sitemap; the page lists when a list field changed |
 | `class-pages`, `dungeon-pages` | (no own fields) | the section pages menu tag |
 
 Collections without this classification keep whole-tag expiry: changing or deleting a `media` file expires every guide, achievement page, Dofus guide, checklist and standalone page (a new upload shows nowhere yet, so it expires nothing); a Torre correction saved in the panel and the «Traer ahora» refresh expire all game-data pages through `revalidateGameData`; redirects and site copy expire their own tags, and the «Publicidad» global expires `ADS_TAG` (`ads`) through `revalidateAds` (see [Advertising](../operations/advertising.md)).
 
-Every expiry goes through `expire(tag)`, which calls `revalidateTag(tag, { expire: 0 })` and ignores only Next's «static generation store missing» invariant, raised when a script, the import or a test writes outside a Next request. When the tag is one of `SLUG_LOOKUP_TAGS` (the lists the address lookup reads), `expire` also drops the proxy's in-memory slug snapshot with `dropSlugSnapshot` (see [Request pipeline](request-pipeline.md)). Writes made outside the server cannot expire anything and show within the one-day data cache or at the next deploy.
+Every expiry goes through `expire(tag)`, which calls `revalidateTag(tag, { expire: 0 })` and ignores only Next's «static generation store missing» invariant, raised when a script, the import or a test writes outside a Next request. When the tag is one of `SLUG_LOOKUP_TAGS` (the lists the address lookup reads), `expire` also drops the proxy's in-memory slug snapshot with `dropSlugSnapshot` (see [Request pipeline](request-pipeline.md)). Writes made outside the server cannot expire anything and show within the one-day data cache or when the web service restarts. In that case `expire` records it with `noteStalePages` (`src/lib/site/stale-pages.ts`), and every script that writes public content calls `noticeStalePagesOnExit` (`scripts/stale-pages-notice.ts`) before starting Payload, so it prints at exit that the pages already cached still show the old content; `tests/unit/stale-pages-notice.test.ts` fails if a new script forgets it.
 
 ## Purging Railway's CDN
 

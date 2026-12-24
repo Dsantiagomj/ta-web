@@ -34,8 +34,6 @@ sources:
     resource: repo://scripts/review-release.ts
   - id: openwiki-source-7a2845694b67f1018000b585
     resource: repo://src/app/(frontend)/layout.tsx
-  - id: openwiki-source-e6259e232b376ac021274244
-    resource: repo://src/endpoints/health.ts
   - id: openwiki-source-2dcb4ef15a24888e2bf6e8b3
     resource: repo://src/instrumentation.ts
   - id: openwiki-source-f9cb4541526ba053bc7295a8
@@ -44,10 +42,14 @@ sources:
     resource: repo://src/lib/analytics/umami.ts
   - id: openwiki-source-23204164139c82e1f4dd2623
     resource: repo://src/lib/billing/index.ts
+  - id: openwiki-source-391f2f14919e5cb5170f6c04
+    resource: repo://src/lib/board/flag.ts
   - id: openwiki-source-2ad419cae2f45e97a3ca23d7
     resource: repo://src/lib/db/database-url.ts
   - id: openwiki-source-d71565e37020ac0fe77be60d
     resource: repo://src/lib/deploy/commit.ts
+  - id: openwiki-source-7ee5f67e4729f9c954d220a0
+    resource: repo://src/lib/deploy/liveness.ts
   - id: openwiki-source-cbc6ab52e896365649760a9f
     resource: repo://src/lib/dev-gate/design-catalog.ts
   - id: openwiki-source-6b31d93be9f7026d5af1d752
@@ -56,6 +58,8 @@ sources:
     resource: repo://src/lib/dev-gate/robots.ts
   - id: openwiki-source-4ce5bfd40fc86e2e8680d71f
     resource: repo://src/lib/dofusdb/refresh-quests.ts
+  - id: openwiki-source-2822d981a93d66cf16b99eb8
+    resource: repo://src/lib/live/flag.ts
   - id: openwiki-source-238961e68d3c736e4d4da44e
     resource: repo://src/lib/media/file-redirect.ts
   - id: openwiki-source-47a80445306e82d0ef444872
@@ -72,6 +76,8 @@ sources:
     resource: repo://src/lib/members/email.ts
   - id: openwiki-source-e6036bd3951b645f5c24a4c3
     resource: repo://src/lib/members/flags.ts
+  - id: openwiki-source-b28aa05db6178a52e6ca44a1
+    resource: repo://src/lib/members/gift.ts
   - id: openwiki-source-c9f06609350d992abb6b4550
     resource: repo://src/lib/members/sign-up-cap.ts
   - id: openwiki-source-eb5616af87a3f76ccfc3760e
@@ -90,6 +96,8 @@ sources:
     resource: repo://src/lib/site/origin.ts
   - id: openwiki-source-3adf5daf916797fac221f9d0
     resource: repo://src/lib/site/panel-host.ts
+  - id: openwiki-source-f3d4bd8f46e919f2de13fd2a
+    resource: repo://src/lib/trades/flag.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
   - id: openwiki-source-f34ac1e549d94dc3ac475ae4
@@ -106,10 +114,10 @@ sources:
     resource: repo://tests/unit/dofusdb-write-concurrency.test.ts
   - id: openwiki-source-6d7290acd85912e8a5ebb6cc
     resource: repo://tests/unit/railway-config.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Environment configuration
@@ -130,6 +138,10 @@ Each group of variables has one small resolver function that takes an `env` reco
 | `PANEL_URL` | `panelOrigin`, `panelAuth` and `routeByHost` (`src/lib/site/panel-host.ts`): the Payload panel's own origin, without a trailing slash. With it, the proxy sends `/admin` and `/vista-previa` from the site host to the panel host and Payload's `serverURL`, `csrf` and session cookies point at it; empty or equal to the site origin, the panel stays on the site's origin. A value that is not an http(s) URL throws. In production with `ADS_ENABLED=1` it is mandatory: `assertSafeBoot` (`src/lib/site/boot-checks.ts`, run from `src/instrumentation.ts`) stops the process when the panel has no host of its own, so Railway keeps the previous deploy. See [Panel host](../operations/panel-host.md) | Railway `web` (`https://panel.torrentearcano.com` in production, empty in dev); empty locally and in tests |
 | `MEMBERS_ENABLED`, `MEMBERS_BETA`, `MEMBERS_BETA_EMAILS` | `membersMode` (`src/lib/members/flags.ts`): without `MEMBERS_ENABLED=1` accounts are `off` and the member routes answer 404; with it, `MEMBERS_BETA=1` or a non-blank `MEMBERS_BETA_EMAILS` (comma-separated, case-insensitive) is a closed `beta`, otherwise accounts are open to everyone. In beta the allowed emails are this list plus the panel's «Testers de la beta» collection. See [Member accounts and sign-in](../members/accounts-and-auth.md) | Railway `web`, per environment |
 | `MEMBERS_EMAIL_SIGNUPS_PER_DAY`, `MEMBERS_EMAIL_SIGNUPS_PER_IP_PER_DAY`, `MEMBERS_SIGNUPS_PER_DEVICE` | `emailSignUpsPerDay` and `emailSignUpsPerIpPerDay` (`src/lib/members/sign-up-cap.ts`) and `signUpsPerDevice` (`src/lib/members/devices.ts`): email and password accounts per UTC day (default 50, `0` closes email sign-up), the same per IP or IPv6 /64 per UTC day (default 10) and accounts one browser registers in 30 days with any method (default 3). An invalid value falls back to the default. See [Sign-up limits and account blocks](../members/sign-up-limits-and-blocks.md) | `MEMBERS_EMAIL_SIGNUPS_PER_DAY` is declared with `preserve()` on Railway `web` (empty means 50); the other two are unset and take their defaults |
+| `BOARD_ENABLED` | `boardEnabled` (`src/lib/board/flag.ts`): the notice board exists only with accounts on and `BOARD_ENABLED=1`; otherwise its routes answer 404 and nothing names it (see [Notice board](../members/notice-board.md)) | Railway web service, `preserve()` |
+| `TRADES_ENABLED` | `tradesEnabled` (`src/lib/trades/flag.ts`): the soul trades exist only with accounts on and `TRADES_ENABLED=1`, the same way (see [Soul trades](../members/soul-trades.md)) | Railway web service, `preserve()` |
+| `LIVE_DISABLED` | `liveEnabled` (`src/lib/live/flag.ts`): the live channel exists while the board or the trades do, and `LIVE_DISABLED=1` turns off only the channel; both features keep working and catch up on reload (see [Live channel](live-channel.md)) | Railway web service, `preserve()` |
+| `MEMBERS_GIFT_DISABLED` | `giftOpen` (`src/lib/members/gift.ts`): `1` ends before its date the Christmas gift of Premium that new accounts get until 2026-12-31, and the lines that announce it; accounts that already got it keep it | Railway web service, `preserve()` |
 | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | `src/lib/members/auth.ts`: the secret signs the session cookies (32 characters or more, required in production); the URL is the public origin and falls back to `NEXT_PUBLIC_SITE_URL` | Railway `web`, one secret per environment; a new secret signs everyone out |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | `memberSocialProviders` (`src/lib/members/social.ts`): each provider turns on only with both values of its pair | Not set yet in either environment |
 | `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | The Turnstile captcha on sign-up, password reset and verification resend: the server checks with the secret (`src/lib/members/auth.ts`), required in production, and outside it no secret means no Turnstile; the `/entrar` screens draw the widget with the public site key | Railway `web`, one widget per hostname |
@@ -151,7 +163,7 @@ Each group of variables has one small resolver function that takes an `env` reco
 | `SENTRY_AUTH_TOKEN` | `next.config.ts`, at build time | Railway (declared, not yet populated) |
 | `DOFUSDB_WRITE_CONCURRENCY` | `writeConcurrencyFromEnv` (`src/lib/dofusdb/refresh-quests.ts`), only for `pnpm data:refresh` (alias `pnpm data:quests`) | `.env` or the shell; empty means 8 |
 | `GIT_COMMIT_SHA` | `deployedCommit` (`src/lib/deploy/commit.ts`) | The release workflow, for production |
-| `APP_VERSION` | `resolveVersion` (`src/endpoints/health.ts`) | The release workflow, for production; falls back to the `package.json` version |
+| `APP_VERSION` | `resolveVersion` (`src/lib/deploy/liveness.ts`) | The release workflow, for production; falls back to the `package.json` version |
 | `RAILWAY_GIT_COMMIT_SHA`, `RAILWAY_ENVIRONMENT_NAME` | `deployedCommit`, `isDevEnvironment`, Sentry | Injected by Railway |
 | `E2E_PORT`, `E2E_DEV_GATE_PORT`, `E2E_ANALYTICS_PORT`, `E2E_SKIP_BUILD` | Playwright configs (`E2E_ANALYTICS_PORT`: the second `pnpm test:e2e` server, with Umami on; default `E2E_PORT` + 2); `pnpm test:lhci` also reads `E2E_SKIP_BUILD` | `.env` or the shell |
 | `E2E_DESIGN_CATALOG` | `isDesignCatalogEnabled` (`src/lib/dev-gate/design-catalog.ts`): `1` opens `/sistema` on a production build | Only `playwright.config.ts`, for the `pnpm test:e2e` app; never a deployed environment |
@@ -210,6 +222,8 @@ Each group of variables has one small resolver function that takes an `env` reco
 `writeConcurrencyFromEnv` reads `DOFUSDB_WRITE_CONCURRENCY` for `pnpm data:refresh` (`scripts/refresh-game-data.ts`; `pnpm data:quests` is an alias). Empty or unset gives `DEFAULT_WRITE_CONCURRENCY`, 8. Any value that is not a whole number of at least 1 (`0`, `-2`, `1.5`, `ocho`) throws instead of falling back to the default. The script reads it before starting Payload, so a typo fails at once. Each concurrent write holds one connection from the Postgres pool, which keeps pg's default of 10, so `.env.example` advises staying at 9 or below. See [DofusDB game data refresh](../data/dofusdb-refresh.md#write-concurrency).
 
 ## Railway variable declarations
+
+The web service runs one replica per region (`replicas: { [REGION]: 1 }`), because the live channel keeps its connections in the process memory and a second replica would not reach members connected to the other one.
 
 `.railway/railway.ts` declares every Railway variable for the `web` service. Secrets use `preserve()`, which keeps the value already stored in Railway and never creates one, so secrets are entered in the Railway dashboard. `DATABASE_URL` is not a secret to enter: it is a reference to the `Postgres` service of the same project, reached over the private network, and with no pooler in front migrations use it too. A variable missing from this file is deleted by `railway config apply`, so any new Railway variable must be declared here first. The member account, email, Turnstile, edge and webhook variables are also declared with `preserve()`: their values are set on the `web` service by hand (`README.md`, «Secrets per environment»), and the declaration only keeps `railway config apply` from deleting them. The file sets `APP_ENV=dev` only for `dev`, and `GIT_COMMIT_SHA`, `APP_VERSION`, `UMAMI_HOST` and `UMAMI_WEBSITE_ID` only for `production`. Both environments set `RAILPACK_NODE_VERSION` and `MALLOC_ARENA_MAX=2`: glibc creates up to eight malloc arenas per core and does not return what is left loose in each, and the Next process took 970 MB with a 160-310 MB heap. The web service starts Next with `node --no-deprecation --max-semi-space-size=16 node_modules/next/dist/bin/next start`, the same options as `pnpm start` without pnpm kept alive as a parent process (see [Deployment](../operations/deployment.md)).
 

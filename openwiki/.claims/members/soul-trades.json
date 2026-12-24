@@ -1,0 +1,452 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:bef10da080d7e0ed82dd42f7c9ebd65ee53e7b8d31e8675189781044df2155ef",
+  "claims": [
+    {
+      "id": "claim_a7b838d154b8493c84c34127d82f2a65",
+      "statement": "tradesEnabled is true only with member accounts on and TRADES_ENABLED=1; while it is off the trade routes answer 404, /intercambios is notFound and /api/me carries no trades.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/intercambios/page.tsx#L27-L36",
+          "version": "repo-lines-v1:sha256:84d04c33fb38bddf0153014c714914a907be0a68e35e317df82a8a21c6e4ee47:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiNjViYzlmM2I5NDJjNmQyNWRkNTY3NDIzMjIzODQxNWVjOGYxYjA4YjlmZTQ3ZjIxMjE3NWZlZjgxNGQ4M2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxYzk4OTVkNmNhOWViMzU3YTdjN2Y4YTVjYjQzNjM4NzFmMjJlMjViM2Y4ZTM5NTA1MDkzMzYzNGVhMzk2ZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1ZGNlZDAzODgwZTI0NGFmNzRlOWFhZGU3NTQ3ZmFkNzA0ZGIxMzQwM2RjNDczNzhmZDRlYjY3NjA3OTc4NDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhYzVhMDIyY2ZjZTc3ODJiMmY5NTZlZjFkZDM1NTI1MjQ1OTM4MTM2MThmOGJlMTM5YmY4NzYzMGE3YTkzNjcifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/account.ts#L65-L65",
+          "version": "repo-lines-v1:sha256:3cc1bfc308c00b53c157d71e5a7314a634894e9ddf0d3fde22a4a1bc9b72105c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2NjMWJmYzMwOGMwMGI1M2MxNTdkNzFlNWE3MzE0YTYzNDg5NGU5ZGRmMGQzZmRlMjJhNGExYmM5YjcyMTA1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2NjMWJmYzMwOGMwMGI1M2MxNTdkNzFlNWE3MzE0YTYzNDg5NGU5ZGRmMGQzZmRlMjJhNGExYmM5YjcyMTA1YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjBlMTE0OGYyNjVmZTE3MjczMjUxMmUyZjhkYTJkZWZlYjUzNjZlOWQ2Y2Q1YzY3MzM5NWRmYzVhOGZiM2IwYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWI0MDUwZDNhZjgxYjZhMTFlMmJjOTBhOGFjNWJiZjQ1ZWFhMTEyOTFiOWY0OGMzNDFhMzQzZTU5MjQ1MmNiYyJ9"
+        },
+        {
+          "resource": "repo://src/lib/trades/flag.ts#L1-L11",
+          "version": "repo-lines-v1:sha256:1af8508e67bc4f1d0d1c400faa93616bbfaf51d0beca5485c9ba771958d8032d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzYTQ1YTNjYTliNzRkZjI5Mzk5ZDFmODkzOTJkODhhMzc0ZDRiMGRkMjhmYjdmZDhkZTUwMDExMDQwOWVlMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3ZGQxMTQ1ZTNhM2RmYjIxNTBiNjc5YTBiNGQ1ZjYxNjhhNjU5ZmZmNGEwMDFmOGQ0MWU1MWJhMjg2MTkxY2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6c10ce5f1ee842ce8acf1db83d59310d",
+      "statement": "Publishing spare souls and seeing two-way fits need Premium while offering, answering and closing a trade are open to any account, decided by the server on every request.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/rules.ts#L1-L3",
+          "version": "repo-lines-v1:sha256:902df816cdf7c09e3656025ae1eb8906edb068b96fa776162f85fa10ee3bad99:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY1M2E3MjdkZTJhYzgyNTBhYmVlYzhiMTcxM2Y4MWRkOTRmYjc0NjJjMTU0MGZhMDlkYWI4YzM5NzA3N2JhNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTA3ODk4NDk5YTVhYzMzNzg3Y2U0MmE4ZDNhY2ZmNWMzMWVmNDMxMjQxNjNhOWNjM2JlYWVjY2E4OWU3OWI5ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGQwNGE2N2FlYzgzOTdhNTllNjY1ZTc4ZjUxNjZjMmRkZTJlMGMwZjIwYzFiMTE2MjAxNWViYjZkYTFiYzdjZiJ9"
+        },
+        {
+          "resource": "repo://src/lib/trades/store.ts#L264-L278",
+          "version": "repo-lines-v1:sha256:a2c8cdca21861c13f4d11e1057ccc3d2728440fed8eacad496d34061df124e33:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1YTJiYzUyNDAwZmY4NzUyMDYyYTJlYTIwNDUwYTg5ZmQ0NjBhZWVlMzU2NTY5N2Y1Zjg5YWNjY2ViMTdjY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMWJhYWUxYTE3M2NkMTA5MzM3NWJmMTBhOWIwYmM0YzM2NjM1Mzk1NTQ5NjM5YmEyZTliZjM3YTdlNjY1MDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlN2E1Y2M3MjU0ZDkyYzg5Yjk0NzMwZjQ5ODE1NTQ0OWUyOWFlYTA0NGY2Y2Y1YzRmMjdlNjRlMjFiZTQ1MDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5NjgyMDE3ZjExODkyZjE1MmI1MjM3NWI4NDhiOGQ2NGUyYjk0MmMyMGNhZWZlMDhmMDVlNGJhMzdiZjczOGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fc118b2c9d9d44a58e82ddcfd9618a9c",
+      "statement": "A trade side holds 1 to 12 distinct tradable souls and an offer's note is optional plain text of at most 280 characters.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/limits.ts#L1-L10",
+          "version": "repo-lines-v1:sha256:993915710b3d3c24f7262dc2e531cb973d0432baafd59a37c8292bbb69def03a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNTliOGU3ODhlNjVmYzUxZWI4ZjcxZTVmNmU1ZmJlZWQxOGNiOTZhODM2OTY4ZTFiOTAxMjI2YjVhZDRmMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxYjljMjIwODk2YzM5MGU3MDlhM2NjNmNiNWZlMGRjOGIxZGFlNjEyOTkwNTA1OWFhMDliYzFjYzQxZmY0YzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/trades/rules.ts#L76-L110",
+          "version": "repo-lines-v1:sha256:eda1471220353455aa58fa8f0d9b25a9af1361cf21bbacbf7bdd519ed0f278e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkMWQ2NDhmOTM3YzZkMjM3NzRjNDZjMjA3OTQ0YmRmMGE0NjczZTRlNjAwYjljY2MzZjQyNzllYWVlZTllNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmNzAxZjg0NGQ1YzJjMzQxZWJlYTA4YTVlMjExYTM3YTc0ZDUyOTMyNmU4Yzg2YTM1NDAxMWM3YTc3MjU0YWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjZDYzZDJlMGI3NmJjMGQ1ZDZlOTdkOWI1ZTdhOTVjNDhiNzk5NTdlMmNhZjVkZGM5MjhiNWRkYzFlZjZlNWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_79653a35f46c4ddb912d2ba9b4835085",
+      "statement": "A character offers count minus one minus the souls it holds back minus those promised in an accepted trade it has not confirmed, and there is no stored copy of offers: store.ts computes them from member_progress soul counts, holds and promised items.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/rules.ts#L53-L59",
+          "version": "repo-lines-v1:sha256:5fe56327c3ac53bf0c2e8530607fadeb4a6c84a4708ef52ab0aa4a0ae1b314e4:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmFmOWI3YzlmMTk5ZGM3MDNiZjIxZGFkNzY4NTE0MDI1ZTI2Y2Q0N2U4YzAyYjU5YzBhZDY4OTBhZjBkOTVmYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWQ3ZjEyODdmZGM2YTRkNWUzODM0ZTA2ZTYyNTBhODYwNDg3ZTk5ZDNkZjM3MGNmOTE2MzRmYzdkN2VlYmU2MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2QxNzY1ZmQ3NTAwYzQzYWFkNTA4YTc3MGIyNTBmMjU1YWI5NDNiMzYwOTBhMzQwZWJlNmU1NTg5MDc1YmFlMSJ9"
+        },
+        {
+          "resource": "repo://src/lib/trades/store.ts#L1-L10",
+          "version": "repo-lines-v1:sha256:7ad33fc37d48046f758ce86065a3985e4bed222a97045b96991fca7719fe2bde:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNGQxODljYTA1NWM3ODQwNDE1ZWFkYTFlY2U5OTVkOWU5OWQzNzcyN2IwODVjY2RlNzg4ZGY5YmJhMjc0ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwYWFhZjVjNzdkNjhlNjViYTNiYWM5YjcxNDEzMzI0ZGIxNDQ5ZWY4NTE1MDUwNjE3YTIyNDVmZDQ4MTRkYmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkMjE0ZTFhY2Y4NmNhNTc2YjhiYzhlNjA2NDRjZjc1MjdkNzYwYTlhYWJlOTQ2MWU4OTBlM2U5NmIxZTBjOGEifQ"
+        },
+        {
+          "resource": "repo://src/lib/trades/store.ts#L84-L122",
+          "version": "repo-lines-v1:sha256:17f33cb2536d14abc3bfbf41ff4b8e7e215fb2ca5058e8758599af157a7cf55b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiNzE1ZjBlNjI0MTY2M2VmODk3MWZkMDllYmIwMDZkYTJjYmEyNjY5YWUwMDg2N2UxYzBiYjg4Y2RkNjUyYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MjUzMjBlOTU5ODJiZWZiZmIwNzhmMGUxYTUyZDRlMDJkMDcyMzBlYzY4ZDY5OTJjZGQ0YjliMjNkNDJlZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkYmUxZjkzMzQxZGE4NzhlY2Q0NDhjYjNmY2Q1M2IxOWMzYjg5OWUwMGJlMWE3ODRhNTU0N2ViMTY1ODFiZGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_75b478c45927426c99d38e3caadbf510",
+      "statement": "An offer gets 3 days to be answered, restarted by each counteroffer; an accepted trade gets 7 days to be confirmed; a closed trade stays readable 7 days; a list stops showing after 14 days without its owner being seen; and an account may have at most 10 open offers it made.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/offers.ts#L231-L241",
+          "version": "repo-lines-v1:sha256:337f5c27adf7ea3842dca39f6585892eec1a62722f448ec868a3e0714b53d9d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhYzlkYzIyMjZhZGI3ZTFkY2ExODA1Y2IxNjQ3ZGZlMjIwZmZlNjE5NmRkMjEwMWRiMjFlNmI3MmQ2MzcwMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjZjNjMDU1MzQ4MGE3ZDZiYzliZmNlZDY5MTA2MjM3ZGJlMjE1YWQ5ZDIyYTU2ZDRiNzFkMGQ4MjQ5MjIxMDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2ZWJjYTA3OWUxOWY3MWJmNjg2MTIzY2I2OGQ2NGRhNDRiOWE3MTFhNzhkNzcyMDMxYjA4YmNjMzcxYTViOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmZjQ1YTNmNWMwMDZhODY3NDBhNjc1ODlhYmZiMWVlZTJkODQ0OGUwNTM4NTE2OThmZmVkODNjNTk3MzY4YzcifQ"
+        },
+        {
+          "resource": "repo://src/lib/trades/offers.ts#L384-L389",
+          "version": "repo-lines-v1:sha256:455dc327e194263f937aeb7df6d190554b752e68b900401d3156280f8741ed5f:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmZkZGE2Y2RlODc1Yjg3YzFjNTMwNDBmMDAzMTU0Y2Y1M2NiN2JhMDVkOWY2ZjE5ZTc5ZjJmMTI2YjFiYjk0YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjQ3NWU5NGE5MDRhYzQ5YjMxNTRkNDY3MmE2NmU4NjI5Yjg2ZGFjNzRlM2UyOTM3YmU2OTI3YWUzZGExMWM1MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQ5NjZjNzQ1NGNiZjczY2JmYjgyOWJkNWE1M2YzNGIxYTkwZTgwZmZkNzZhOWI5YzgyYWYxYjk3MjI4NDE1ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGNmOTVmMmEyZmY0NTQ0MmUxMzVkMDRmNjZmYjI1NGJhNzAxMGVlMzJiZThiM2FjYTAwMjczZTE3N2QwOWYyMyJ9"
+        },
+        {
+          "resource": "repo://src/lib/trades/rules.ts#L15-L24",
+          "version": "repo-lines-v1:sha256:e168e1665b253d3b1c3bb2e046dd37e4977b5519392eabf1ae1bee3d9eaf0664:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ZTkxOTRjYmZlNjRjZDAwMzRjMTI5NTM3MWVjZGM4ZmU3MmRkMDM1ODI3MGRhOGI1MTlmNjVhMzMyMmU2YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5YWIzNjU4NjA0MmJhMTgzZGVmYjE1MDQwMGEzYzdhZTU3ZWFkYjgyZTNlOTQ2NmUzODQ3YzQ4NTgyODBjNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwNjYzMGU1ZDg0NDA1NWQ3MWQ3MmFiN2ViZjUxM2NhMTFhZDMyNzk3NzMyY2M3NTVjOTcyZTg1NmJhNTM2NzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxM2UwYzNlZDJjMmFlN2M3YWRlM2Y0Nzc4MTVjMWFkODVkOGU5MzJlOGM1YTc2YTQwZTRmNWRlMDA1YmVmYzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5925956edaff4399b064c20913ed58b3",
+      "statement": "Trade rate limits are 20 new offers a day, 60 edits a minute, 60 searches a minute, 240 other reads a minute, the conversations' message limit and the comments' report limit.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/http.ts#L60-L62",
+          "version": "repo-lines-v1:sha256:ecb8d8dde7971d832423181303c2cbf53dd9d4eea30abf0b582a674778854b29:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzU3ZDQ0MTRkZWIwOTM4ZTgwOWJmYzMxNWMxOGVkYjZlNDQxYzgwMjVjNDNlMThkZTBiZDM4NTI0OWVlN2FhZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBkZjA5NzIzMTJmODI5ODdhY2Q4Y2Y3ZTNhNmMyNTk3ZTU2NTdkZDMzZDQ2ZTkwMjdiNmQyOWY4ZDI3ZTY4MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjVmYzRkNjEwMTIxMjg2MDI1ZDM3ZDFiMWU3ZWFhZDhjMGJmMDk4NTQ3Y2M3MjRmNTYyNTI1MWY5OGU3MGIzZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDBhNzYzMGJlZTM1ZTlkNDVjZDlkYTQ4ZmVjYjcyMDFiOTA5ZTBkZTY0NTlkODc0Y2RmZDFlN2JkMTkxYTU0ZiJ9"
+        },
+        {
+          "resource": "repo://src/lib/trades/rules.ts#L26-L38",
+          "version": "repo-lines-v1:sha256:10a3e76410ef54817d8a58775bb38b5466d3102c9c39d559e07ce378003fa32d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhZGFmMTZlYzQ1ZDhkZWIxMDRkMmQ1OTExNDRlMGVmNWU5MjQ4NTU3NGM1NDM1ZTc5MzMwMmI4ZjlkOTc5ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3NWVkOTUyNDE5OWNmY2RjMjIyM2Y4NTczN2Q2NmNhYmEyNGM2OWU4Y2U3OWEwMTY1NWE2ZjVkYmQ1ZDllNjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0NjVhNGJmY2I2Yzg3MTA4NGI3MDc5YzIyNzAwOWMyM2FhODIzMmY0MGI2NzBjNjZmOWRlYzVmZDQwN2M5MDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhZjY4MzJkZTEzMWUzYjM1NDZhYmEzOGI2ZTJlMjU1MTdkOWNhNjMyMmY5MTE0ZGVjYTZkMWQ5OWFiYjQ5YzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_029953b99820458da3017496e17aa6e6",
+      "statement": "Trade expiry is never written by a job: tradeState compares expires_at with the current time, so an open trade past it reads as expired and an accepted one as unconfirmed, and tradePhase classifies a trade as live, closed or gone.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/rules.ts#L188-L212",
+          "version": "repo-lines-v1:sha256:df4b806d095c7a4302b60902928c0a35cd6fae2eef4f17541fa8a6ec11eb98c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkZTcxNWFlZTNhOTU1YWY2MmE4Y2Q5NmI1NjA0NzU3MGI4NDQzYzYyODlhODUyNTNmMDM2ZTNkYTdhNDJiNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlYjJmYmU0NmUwZjhkMzVhNWZiZGFmMGM5MjdiZjQ5MmU1MmY2YTQxMDlmMzlhNDc2MGUxZTlhN2YxMDE5MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzYmEwMDQ2Y2FlNjYzNDBmMGM5ZTQ5YzAzMmU4ZDAyNjQ1ZDhmOWY1NGM2NzUwMjYyODllMmExN2RkM2NiNzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_08e347d5d27c4769b2858f3c478e4aeb",
+      "statement": "Confirming with Premium adds the received souls and subtracts the given ones from the confirmer's counts, without Premium it only marks the missing received souls, and undo applies the stored difference to the current counts.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/rules.ts#L142-L179",
+          "version": "repo-lines-v1:sha256:827d65add54adb456bbf8f0b0a083f1e86a2416bdbcaffcd693c7087fcb45ef8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmOTVmMDI1MWJiYmRmNjJjMTJkYmQ3YzdkZmQ5YjJhNDAzMzVjNmFkMDY4OGYwNTVkYmRkMjFlZmZhZWNiYWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzMTYzZjA4NmY4YWFiZWI4ZDlmMWJiYTgxZTJhMWZmYWY4MGRmMjI5OTdjOTdlNzZmMGQ4YTI3NTRlMzdjZTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6e1d817e274747c5a263be8842fd8843",
+      "statement": "When someone was last seen is only exposed as today, this week or nothing.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/rules.ts#L213-L219",
+          "version": "repo-lines-v1:sha256:1a450d6a790d9155becfa9b50de09b952e6e70772cd8a7f8ac09dd40777e8844:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGM4MmNmYmFjYWI1NjgxM2U5NzlhMzUxODg2ZmQ2ZmMyMWRlZjVhOGM2Y2E2ZDA3Nzc2MDRhZmM1ODI1NzU5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGU5ODJjMzk4YzM2NDEzZmMxNjhmOTViYTExMzkxMDFiOTRkNTk2NmZlYmZiOGZhODRmZGRmMDQ5YzU0NmQ2OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_dd5f19891acf40569e045c4801465f3d",
+      "statement": "A partial unique index on the least and greatest of the two character ids allows only one open or accepted trade per pair of characters, whoever started it.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/schema.ts#L649-L693",
+          "version": "repo-lines-v1:sha256:888a3a251617a0785b28b20eb2a7c4012d67b320118a844971623293727df097:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0Mjk4ODUxZmFlNTZjMjQ5MWNhMjQ5ZjViYjlkZTcwMzkyNTc3MDhmNzM3ZTFlOGI3MjBmOWI2MzkzYTY1ZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2YWRjOTMyZDMxNjJkMzI0ZGFmMzI0YTkxNDYyNTVmNTc5MzQ4OTM0ODZjOGE2NGFmYzMwNjEyNDg2YzliYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1YmM4ZDRiN2E2NjY4YzllY2U0NzY0OWJhNjQwMmJmNzcyNzFhMDk2MWQ5MmVmMGEzMTliYThjYzA5OGQ2NTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6300beb264c74fbc9faeb4eb111fbf4e",
+      "statement": "Each round's sides are kept in member_trade_item and confirmations store before and after counts per soul in member_trade_change so they can be undone.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/schema.ts#L695-L712",
+          "version": "repo-lines-v1:sha256:cd4fd3c13be1338f29c62455c7d6e0575aa0cfd39a89f2b49d3d92349637316e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwN2Y1M2VmMGVkZDQ4ZDE5YTYzMmZkODc0ZDEyYjgwZWIyZDU4YTlkNDg4NTRjMGZkYTgyYzhiMDZhMzY1MjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3MGNlYTMzMTNjYTMzZjBiNjE1YzA3YTdjZDVjMzFjNzRhNmI0YzhiOWYxM2IxMmQzMWZkYjJkOWM2ZWUyYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlYTMwZWJlMTkxYWMzY2JlNjFjYjg1YWE4MjZkNzAwMjVlOGZmOTNmODQzZjEwM2M4YTExYzU2YjU4MjAyYjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkNDcyMzA1MDIzZGZmNGY5NjQzOGU2MDY1MTA0ZjI2MmMxZTJmZmQ2MzAxYWExYTdiZDMyMGQzNzljNzBlMjAifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/schema.ts#L770-L787",
+          "version": "repo-lines-v1:sha256:6af09b0e977af6aa4efb548609336da0929f65f6c2d12640bb8f96b95bc77221:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwODEwMDQ0MGU2ZmM2YzVmZWVlZjliYTJhMTYzNDkzZTU3OWVlYWI4ZmIyZjMwZTU4YjRiMGUxNzU3YWRlMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NGQ4YzA3MzQyOTg5MzEwMTU3NmQ4OGQ5OTEyN2U4OWQ2ODkxZDNiMTdlODlkZjAyZWM5YWU3MDcwNWQ4YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0M2VlOWRjNjM0YzRjZTUwNzJjZjNiNWU1YzMwNTVkOGY5ZTliYzJkNzJkMjVkMmQzNjExZGRlNDEzNDRmNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3NmI5MWRiM2QzMTdlNGNiNmI2ZDRhMTQyMDI5YmMxZmQ4MDAwZjljMzQzMGNlMDRlMGVhNGJiZWYxN2ZhZTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5059e8390796405eb40e3269e344ff03",
+      "statement": "A character appears in another viewer's lists only if it is published, on the viewer's server, has a class, belongs to another account with Premium, was seen in the last 14 days, is not blocked by the panel and has no block with the viewer.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/store.ts#L123-L141",
+          "version": "repo-lines-v1:sha256:7e4cfafbffdb6c229688c3f0d19916a996788e7692d4cdf4f2ab6e0b15ad200e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMjFmNjk1ZmU2OWJkMTczYmE5NmVkODE4MjAwMTU1NDk0YjYxZDRmYzQ1YmJjM2VjNGU3YTE3MDQ3MWFjZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzNjAzZGE2YTkwMjIwNDIzOGM0ZTJkY2ZmMGE5YWY0MzBjMTY5ODI3YzQzM2UxMjY5NDM2NDJmZWE4N2QwZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzMGIxNjcwMDNmNDk0YWE2ODM5OTFlYjI3ZmRlODgzNTkzZTk3MTNmOTk2ZDM3YzMyN2M0YmVlZmMxYmJlZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0ZTA2Yzg1YmZlMTUxNjhhMTAxYTk3NGY2NWI0ZDEwNTJkYzNjN2ZhMTkyOGY1YzNmNzU3YmNkMWZhY2NlMGIifQ"
+        },
+        {
+          "resource": "repo://tests/integration/trade-list-http.test.ts",
+          "version": "repo-file-v1:sha256:aad068ebbbf48a0b88da399ab94e2b342731e56359cdda6b2057930147684388"
+        }
+      ]
+    },
+    {
+      "id": "claim_873684182dd3482299932452de6d3317",
+      "statement": "matchPeople ranks people who fit both ways first, then those who only have souls the viewer lacks, then those who only need the viewer's spares, 20 per page, and a free account's fits count only people offering what it lacks.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/store.ts#L256-L310",
+          "version": "repo-lines-v1:sha256:f9d1aabde8c007320749fe282c506a823b721460c01be56828d5ae69fd2991c7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5YTViNzczMGYzZTE5NjBkYmZiZTY2Yzk3NjA5MDcyZDNiNDE5Y2UzMjViYWIxZGIyMzg4YmY4Yjc4ZmE4ZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlY2FhMTIxNDFjNWRlMjFmZGVlNzZjZDYxODFiNWM4M2MyNzk5ZmQ5NzgxYzAwYmVhZmUzNGJjZjRiOTEwMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiYTk1ZDM4MjEyN2M4YmE4YmM4MGEwZjQ4ZWYyMzUwNGQ4OWEzNDYyNTE4YWYzY2FkYTFlY2QxNjdlMjNkOGQifQ"
+        },
+        {
+          "resource": "repo://src/lib/trades/store.ts#L39-L41",
+          "version": "repo-lines-v1:sha256:fbadc5076daf0f60bd629941337893b69b855de2e44ba40d5936c69ffb5936fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmRjOWMwNGVjYzAzYjI1YTJlOGJhNzA0NTY2NGYyN2JjOTcwZDkxNjM3MWY0ZmNkZmU5ZDgzYWI0NTQzMjI2MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGVkMjQzN2ZmMjFkMzYyYjAyMWM1ZmUyYTAwY2YwMzIyZTYyYTMyMmZmZTViN2Y2NjAxZjRjNmY3NWNjMzhmMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDgyNDRjYjllNmU4YzlkNzA0NDIxNmU2YWUzMjE0Y2I5ZjM0N2UyOGM2ZjZjMWE0YWRhMjY3MzMyODFlZjA1OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTMyMWRhYTJjYjU5NDQ0NzJhZWZjYjY0ZTIyM2E0NGM3NjBhMzZjNjVjMzkxZGUwNTNkMWQxZjcwODBiODliZCJ9"
+        },
+        {
+          "resource": "repo://tests/integration/trade-match.test.ts",
+          "version": "repo-file-v1:sha256:c02df9fef2a753cdf5b7d86ec391094ae41f6fa79fea7a414b1ec12a6c37403d"
+        }
+      ]
+    },
+    {
+      "id": "claim_dc77814b95184a8fa7b08d629e2d4858",
+      "statement": "summarizeSouls gives the souls checklist how many people offer each soul, how many fit, three faces and, for Premium, how many of each spare the viewer keeps back.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/store.ts#L415-L447",
+          "version": "repo-lines-v1:sha256:6cce2ec72253ac840fdc585e42fd38e5f5d7fd95eb3df9999105cb544ef11f13:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmZWQ2ZTJjYWNhNDZhMmU5OGQxNzBhNmYyZDg1ZWM4MWRhYzA0ZTJjOWQ0YjlmZTBjNzMzNDk5MjU5NjM0NGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4ODAzYzhmYzM1YjI5YzNkODVkY2RiNGNlYjNkM2MyMjc3ODU3OWFlYzljYWIzMDE4ZWFhY2M4Y2Y3ODg3YmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7133d70bd6ed4c21aa4d1a380f47c576",
+      "statement": "Every trade route runs through conversationRoute with tradesEnabled and a sweeper, and reads that look at others answer 409 server_required for a character without a server.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/http.ts#L66-L80",
+          "version": "repo-lines-v1:sha256:02782858d84ccaff80bc459b0c1cd53eeeda94de6d4084f89b8826c6ed2826fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4YWU2MWM3MmIwMDg1NDdkYTIzMjRhNTFkOGQ2YmQ5YjY4YWViYTg0YTkyNTBjODYyNzZiYzRkYzk2ZmRlMjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwYTc2MzBiZWUzNWU5ZDQ1Y2Q5ZGE0OGZlY2I3MjAxYjkwOWUwZGU2NDU5ZDg3NGNkZmQxZTdiZDE5MWE1NGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1OWYzYTZkMGI4YmI3ZGU3MzYxYWViMzMzNmY2MTk3MWU2ODVjYzhlMjY1YWVmYzcyN2UxNTZhY2QwZjllNTcifQ"
+        },
+        {
+          "resource": "repo://src/lib/trades/http.ts#L96-L105",
+          "version": "repo-lines-v1:sha256:8feb3ae25cf977449cb078b722a46651845c83bca5527b030dd6100163235dcd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlOTM4NDZhNzVmNjI5MzIwNTE5NzgyYTcxN2IyYjUyNDkyZGFmOTBkMjg4MjUwODBkNDVlNWY1OTA2NjMzZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5ZTk2NzllOWQ5OGY2YzQ1ZDVkMDVmN2Q2ZDkwMmU4NWYwODM2NGRkNGNhM2Q5NjEzNDk2N2M2MjRkNWFhNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlOGY1Y2JhODc1MGZkYmQ1ZTJiYTUyYTdhNmZjMWJkYTA1ZDJlODkzYWZiOTEwNGMxM2ZjNzNlNDlmODczZWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_eee0e77884a74e55b50ef9a57cbbbfeb",
+      "statement": "A successful trade write announces live to the other person unless quiet, reads the trade back and returns the changed progress entries, while refusals map to 404, 403, 429 with Retry-After for the offer and message limits, or 409.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/http.ts#L286-L338",
+          "version": "repo-lines-v1:sha256:41de6690ee37c2cd1cbb2c03723c3e038e6fa101b959adff0f9602fb4d837bc9:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MjY4ZGZhMzM1MjQ2ZDJlZGJmOWM4MWNlNjU5NWIzYzE0NTI2YjQwMjU4YWE1NjBmZjU0ZjRhNGRjODc4MmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxNjZlMzFkNmIxOGM4MTViMDljZGZkOGI0NTkxZDUxNDhjOWVkNjEyMjc2MzVjOTU3YmJmNzJkZTI0MDUxZGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_84348c9addc444bdb1a32dc8985e3b54",
+      "statement": "makeOffer refuses a panel-blocked account, a character without class or server, a character not listed for the viewer, a pair that already has a trade running, an account with 10 open offers and unavailable souls, and takes the daily offer limit last so a refused offer does not spend it.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/offers.ts#L199-L262",
+          "version": "repo-lines-v1:sha256:fab1c095b0d6b6d8512dcd73b262d1435c69468a80b8fe098daa6df2f41078b9:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEzYTBmNTBhNDMzY2ZjMzEzYTMxZjM3NmQ4OTZkNTljZWNhZDIzMDI2ZmQ5Mjg4OTY4Y2JlZGU2ZDdhYzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MzU1MmFiNTcxNDk0YjM5OWIxODE5OTYyMmRiZTNiMzgyNmViNjFmY2QxZjc0Y2ZiMTJhYmNmODhlNGY3MjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1ZjczNWY4OWI5OTJlNzEwNWJlNTU4YzlkZjU2MTBkYmFkNTEwYTcwOGNjNTE2ZTExZmRiNTRhOWVhNDRmNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0YzE3ZTc2NDg2ZWJkNWVkNzRhNWQ4ZTI2ZmJiODE2MjAzZDJiYTgyNDAwNjAwODlhNDkxNDIxODk5ZDZlZDkifQ"
+        },
+        {
+          "resource": "repo://tests/integration/trade-offers-http.test.ts",
+          "version": "repo-file-v1:sha256:d60d1bad9e75785e0ee3b4f905e86c26a0ae52f2acc68e58777d9598c02f5350"
+        }
+      ]
+    },
+    {
+      "id": "claim_74c1a34dcea94cbdbe9cfe04a2963596",
+      "statement": "A counteroffer is allowed only to whoever has the turn on an open trade, must change something, saves a new round, passes the turn and restarts the 3 days.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/offers.ts#L363-L390",
+          "version": "repo-lines-v1:sha256:a395e1dffa8245c77fe102dce0f71896f6536febc1fbfd8614a573c8f9182019:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxOGEzYjFkYWU5MzI5OWE4ZTU5MDI3ZGU3ZmY2MTlhYjA1YzAxYzNhMzBlNjA4NDdlZmE0OGE0ZjhjMzFlOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4MDliNDY1YWZkMDEzN2RmOTY0OGM0NGFmZGMxMDFjMDgxMGE2YjE4MjVmYzNjNTA5YzUyYWM3MDdmZDllZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhMmNmM2U1NTA5ZGM5OTU0MDkyMjk5M2RjNjE3YWQzNjZmZTBlM2Q5YjY3NzM2ODk1ODQ0M2I3YmZhZmQ4MDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6a1a3dddb43b4c2cb973579bceb3e05d",
+      "statement": "Accept and reject belong to whoever has the turn, withdraw to the one who made the last offer, and cancel only to an accepted trade nobody confirmed; accepting checks the same server and available souls and starts the 7 days, reserving the souls without changing anyone's list.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/offers.ts#L1-L2",
+          "version": "repo-lines-v1:sha256:be4e7b61726dccabececcf1fc82b665fd1af483e9718408d17a6e89e5a84df72:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2RkMDAzY2U0MDk3MzBmN2U5MmQ4MWUwZjk1MTgyNGEzNjI2NGYwNTNjZGM4OTQyYTFkZGQ1OTdiYzI0OTBlZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA4NzBhYzRiOWFiMGZhODIyYTM1ZmMzZDMzZGQ2MjVkNTYwMDJiYmM0NmI4YzViMjg4YjE5YTU5MTJkOWFhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTVkZWQ3OTdkZGU0MWZjNDJhYmRkN2MzZTVkNzkyZjhlZTQ2M2Q4ZWZhZmEwN2EzNDY2MWI1NTVlZjk2YWVhYiJ9"
+        },
+        {
+          "resource": "repo://src/lib/trades/offers.ts#L393-L433",
+          "version": "repo-lines-v1:sha256:29302dcf440964bf2cd4640aabc0b0b6b01197a2f4f95dfe9cebfd862b97e372:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkYzUwZGE3OWFkOTc1ODFjNDNiMDU4MWI3ZDczYzQ2NjcyOTRmYWNjY2E1ZTg1ZGUwMzNjNDE5NWY4NWI0N2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxNzIxNjg3YWY2YTVhMDhmNzFjNGQ0ZDE5MjEyOTFjY2ExNmQ5YzZlMDZmMjU2YjdlODI3ZWJiM2FkMzQ2YjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ed8c2d8d30f24c1bac12c509a2b4ed3a",
+      "statement": "Each person's confirmation changes only their own list through writeEntries, the second confirmation makes the trade done, a read-only character confirms without its list changing, undo reverts the own list, and not done makes the trade disputed if the other confirmed or cancelled otherwise.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/changes.ts#L1-L4",
+          "version": "repo-lines-v1:sha256:7a91a473afdc75f11af9800e2a979fb247bf531166117e3e222c1ec883948ffa:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmY0NzkzODlmYTE5YTAxZjVjNWZmMGE5OTU3YTU5OTAwNGQ3MTBhNWNjMTMyODI5N2ZlNDFmOTQ4NTllMzY1MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2UxZmQwYjY1OTg1ZjFjYTVjZDAxOWY0MDVjZjk4MTA5Zjg2Yjk3MzBkNzRjMjM1ZWU3Nzg1MjAxY2YwY2FhMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDRjZWI3NWU3NWJhY2Q2NmVhMjA2NTZkZjg4YTNiODcyNmRmNzk1NDJhNmVkMjVlNzBjZjFmNWU4MDg0YzM5NCJ9"
+        },
+        {
+          "resource": "repo://src/lib/trades/changes.ts#L72-L82",
+          "version": "repo-lines-v1:sha256:d90b91dd6942c287cc8f6e33aa7edc1292c4b7745cbe7d4154959fc6babd4776:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1OGI4MGI0ZDRlMzkwZjE4NWNjMDVkYTc0NjYyZTljNDU3N2FmNGUxYWI0NzA0MjIyMDExNmNhM2JmMmRhMzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhMDY2ZDQ2MzNkZmQyNDQyMWI4YWU5YmI0YTFlMmE1YWJiMWJjNTdmODAzNzZjMjUwNDZkZmZjNGZiM2EyNWEifQ"
+        },
+        {
+          "resource": "repo://src/lib/trades/settle.ts#L1-L73",
+          "version": "repo-lines-v1:sha256:df0951322e5fcb5acb853cd2773ede84f4d2ea51029bf9f4addd7c0438db176a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MDE4ZGQ2MTk2ZjA2OGU5ZDYzNzQwNjVhMzc0ZWU5ZTg3YWE0MjIzMTMwMmViYzkwNTVlNDU0NzFkZDY5ODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/integration/trade-confirm-http.test.ts",
+          "version": "repo-file-v1:sha256:f6d9d3967e2b0b7abc2a81279716bfd6ea22d463580d617163b46b812f98bbc7"
+        }
+      ]
+    },
+    {
+      "id": "claim_53ac49d080fe44658ecc3d5438c4d85e",
+      "statement": "sweep deletes trades 7 days after they closed or expired, or up to 30 more days while a report awaits review, in batches of 200 that skip locked rows.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/offers.ts#L436-L458",
+          "version": "repo-lines-v1:sha256:aa062b14250bd0023c39ebec3e2beb8ea2917298dc40f3c889b002823270e693:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiYWQxNzYxMGQyZTk5YmNlMDM3ODk3OTI2ZTQzZDZkZDA0OGNjNzJiMDY1Y2JkMjM3OWQyZjcxNjg2Y2NiZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/trades/safety.ts#L18-L20",
+          "version": "repo-lines-v1:sha256:1bd13e2e8574f109b7c8d138da61f90b7b0b3794fce0185eccee5aaaadc347a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjg0YjFmOTdlY2U3OGRhODg2MjU3YWJhOGQ4MWU3NjViZGRhNjkzMDJiNDVhYzk3YjNmMmEyYmYyZmQxNzE4ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjExYjk3ZDc3NmJlODBjYWM4NjcyMDA5ZWM2NTg4Zjg3MDU3NzkyMGUxYTliYzQ0ZDY3ZDkzNDBhNzkyNTIxNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWFiMjllMTFlNDczYTViZDJkZTFhMDIzZGQxNTMwYmM4ODA2ZTJjZTJiZGNhMjAzMjk5NjA3Zjg1M2MzY2M3YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjY2MzhhYjE1YjZiZGViYTRlMmE3M2MxY2FiZjNjODM3MjI1MDVmMTNiY2Q3YzRhMWNkNDZhOGY0Y2Y5YzA3MCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_040a1afa7eed40d79ddd194f396ec7b6",
+      "statement": "Every trade write locks the accounts with the own first, then the member's comment turn, then both characters by id, then the trade, the same order as the board and account deletion, and messages skip the characters.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/messages.ts#L1-L2",
+          "version": "repo-lines-v1:sha256:66454cae9d35a6b1bac6b13438cc36be5dd679a37fa68908549cfeeb14ee77d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGQwMjkxNzY0OWZhYmFiYTRjMzgwNGQ3YTFhMTUxNWNhMGU1YTc4ODViMDA0Zjg5YzhjNjNmYjM1ODBlYjEyYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQxYTMyYzE0YzRkZGU0N2VmMjU1MzAzOTY5MTA4YTA0N2JiMDU3OTg3ZWY5ZGRjZWNjM2VmMmE3MDdiN2IyZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmUzNGIyMDgwODE0MDYzNWNkZGJkMGU1NmQzMjFhYjc3M2RmN2Y1YTUzNTBkYTkzYmNiN2JmZjI1ZGJjNTdlZiJ9"
+        },
+        {
+          "resource": "repo://src/lib/trades/offers.ts#L1-L11",
+          "version": "repo-lines-v1:sha256:b6386e0f8eca14175cb82d54fe79049079d254c778a47f3f3364418ca5de6457:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkZDAwM2NlNDA5NzMwZjdlOTJkODFlMGY5NTE4MjRhMzYyNjRmMDUzY2RjODk0MmExZGRkNTk3YmMyNDkwZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyMGMzYWY2ZWEyMGZiNjc4NDI2OGE3NDE2Y2RhM2IzMzAwOWIwYjRhYzcxMzVhMTA3MWZkOTkyYWQ5MzA3NjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlNjJlYmJiMTkwOTc5YmZhMTgzY2QyYTMxY2RkZmMzMzIwYzM5MGRjYzBmNDlhNDYxYTQ0Yzc5ODk0ZjAwNmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7c3e08fb28b844e58e0594be7dda286a",
+      "statement": "cancelTrades cancels a member's running trades on a panel block or a block between two people, leaving no step in the conversation, and is called from the comments block, device reports and mutePerson.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/board/safety.ts#L179-L180",
+          "version": "repo-lines-v1:sha256:a10f5b3824d6f6d49a7ca89509b1f4c55451cb771e6ef40d3980e7f7aebf149b:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDkwMzBmYmQ2MGNiMGMyNDgyNjAwMWU3ZDAyYzBkNzliOWE1ZTliNTU3MTFjOTU2NmI1OTI2OGI5NGRkZTU3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWMwODEwYjc2ZmNlMjQyOWEyZWQ4ZWU1ZjAzNGUzOTg2OTU3YmRhMDc5NDdhMDgwMTNiMzc5ZTQwZGY1MzA3ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTM3YzAyYjQyZmY4YzU3MzdkNDE3MzYwM2Y3Y2ZhNDdhMTMwNTdjNzhjZDBiM2U5OTIyYWMzNWFhZjkxNWNmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjkwMGQ4ODc3NDFlNzM5YjQ4ZjhkYzI3YTU1NTczODY4OGUxMmUyYTRmYjc2MjE2Mjg3ZmY4NWZhMjk2N2IzMSJ9"
+        },
+        {
+          "resource": "repo://src/lib/comments/store.ts#L484-L484",
+          "version": "repo-lines-v1:sha256:7a3eaf198a9fac177cc0bf176d8b21775c9b97059b626b69cc873a8ec93b44b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2EzZWFmMTk4YTlmYWMxNzdjYzBiZjE3NmQ4YjIxNzc1YzliOTcwNTliNjI2YjY5Y2M4NzNhOGVjOTNiNDRiNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2EzZWFmMTk4YTlmYWMxNzdjYzBiZjE3NmQ4YjIxNzc1YzliOTcwNTliNjI2YjY5Y2M4NzNhOGVjOTNiNDRiNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGIzMWQxMzMzN2YwYzlkNzk5MzhiNThiYTI5Y2ZlZTFmNTM1MTBmNDcyYmUxZWM0MzIwMDk2MzY4ODNjMjdmNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmFkZWIzNzhmYzI1YjgxNTNhNzI3NDcxYmEzNmE4Zjk5OTM2Njk5Njc1MjE5ODQwZDJhMDI3ZDc3MzUxMzBiNiJ9"
+        },
+        {
+          "resource": "repo://src/lib/members/device-report.ts#L121-L121",
+          "version": "repo-lines-v1:sha256:7a3eaf198a9fac177cc0bf176d8b21775c9b97059b626b69cc873a8ec93b44b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2EzZWFmMTk4YTlmYWMxNzdjYzBiZjE3NmQ4YjIxNzc1YzliOTcwNTliNjI2YjY5Y2M4NzNhOGVjOTNiNDRiNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2EzZWFmMTk4YTlmYWMxNzdjYzBiZjE3NmQ4YjIxNzc1YzliOTcwNTliNjI2YjY5Y2M4NzNhOGVjOTNiNDRiNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQ0NGVjMmEzNmMyMzM1MTFjYjczOTA0MjdlMWQyM2I5Y2MwY2QzYzE4MjEzNDAwYTZmZTNkZDY5OWZlMzkzYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmFkZWIzNzhmYzI1YjgxNTNhNzI3NDcxYmEzNmE4Zjk5OTM2Njk5Njc1MjE5ODQwZDJhMDI3ZDc3MzUxMzBiNiJ9"
+        },
+        {
+          "resource": "repo://src/lib/trades/cancel.ts#L1-L57",
+          "version": "repo-lines-v1:sha256:0b850adba442654165be2da57b2df28851732dc641b0112682da57631684c461:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMDMyMDY3NGNlMmVjNDllNDZiN2U0MGRmMWU4ZjczOTQyZmJjMTQxYjI3MDYyMWZkM2IzZTg5NDljOWI1YzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_84870d304c964dcfb6efad88f693b222",
+      "statement": "Only a trade's two people can read it, and a block between them or a panel block on the other person makes it not exist for them.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/mine.ts#L1-L4",
+          "version": "repo-lines-v1:sha256:5e1b073135a8bb838efcb616d3bb3fc9b136777bc2f5831756c85182d8ae0ed8:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODVmZjA3MjI1OWUwZDg3OTE0NzA3ZWJkOTA0NGUxZTg5ZjE0OTNjZjcyZjNhY2MwM2MyNjQwZDhjMTk2MjEyNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGM3MGQzODQ4OTk4ZmE1MjJjZTg4YmEwMjgwZDBmMDk1ZWMyODk3OWNiZTk4ZjYwMGYwNGI4Y2YyZTA5NmFmMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzE2MGQ5OGE0N2MyMTkwZWZlNzg4NmY4OTJjMmE0MDg1MTM2NjNiMTUzMmUyMmJkYjE0MTU5YTYwYTFjM2VhMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_09a0bd846da145b38eb4fa45dfd749b8",
+      "statement": "reportTrade works even with a block between the two and for panel-blocked accounts, counts one report per person and never hides anything by itself; the panel decides.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/safety.ts#L1-L4",
+          "version": "repo-lines-v1:sha256:0eef370073abe7a61b9ef0a9fdadead99f73ba0a2d48b5fadcfc0ce2f15c261f:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDFjZmM0MDRjM2Q3MTA1OTQ4ODljMWRiYzRhMDJiOGUxNmFmY2Q3MDIxYWUxNDgzNTI4ZmE3NjQ5OGM4OGIzNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2JjNDUzNjE5ZDU5MzVlNTQ5ZjM5M2ZmMWFiM2NjYWQwNmQxZTllMGE4MGY5ZWEwNzBiYmExMDRmZGQwNjFhZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmM3ZTIxOTYxMTQ3YWUzYzlkYWY5MDc0OTNkZDIzMTgwMzFiMjBmYzg4MWJjY2Y1MjYxYTEzN2Q2NWUwYmRlYSJ9"
+        },
+        {
+          "resource": "repo://src/lib/trades/safety.ts#L22-L26",
+          "version": "repo-lines-v1:sha256:2839c02ba204e271c748858915a71e99b504835bb5a08e9c2a2812f092f76bb2:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzUzNTIxNjRkMzEwMTk0MjQ4MzkwZDY4YTAzNDlmMmQyNGFjMmE5MzdiMzViMDBhNjYwZTljZjlmYjY0MDlhOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNhMWRkNmUzMzFlYjg2YTFiZmJmZjk4OTRiYmI5YjA4M2M2ZTEzODliMmNkOWYyYzMxOTBjNzZkOGY3ODlhZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTAyZTkyZTRjY2MzZTA3MmExNGU0M2M4NjZiM2JjYjg0YjUzZTY2N2ZjMWFhZjcwZTAzYjYxZDE3MDRlN2FlMyJ9"
+        },
+        {
+          "resource": "repo://tests/integration/trade-safety-http.test.ts",
+          "version": "repo-file-v1:sha256:d89147c78b08ad87643efa9d18af27fdfd28827c7ee7b6596ae48de0077a4cfd"
+        }
+      ]
+    },
+    {
+      "id": "claim_16391d02aa374813ac8fe91aa8eb464b",
+      "statement": "The panel's trade moderation shows what was reported and a few surrounding messages, never the whole conversation or anything nobody reported.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/moderation.ts#L1-L4",
+          "version": "repo-lines-v1:sha256:60150a68c1dd3c58d403f6d25920549868a1764d300992221e1d61a9e0434224:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjY0ZWRkOTg2NWI3ZjYwYjY2OTg1ZTI0YmM4NDFkNWQzZmJlZGJmZWE2ZGNiMDc4NzM3MWVkZTBhNTRhOTEwNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmE3ZGViZjE3MWEyMDY5ZWIyYWMxZmUzZGQ2YmRkMWFjMDM5ZWQyODk3OGQ0ODA1MDNiZWM0YzUzZGMzMTRhNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGQ5NmQ3NmNjY2JhNGQ4MWQzMTY5NzZjYTU5MjE0YmNjOWFjOTc2MzY1NjM2OWVlOGNmNDZlNGEwOTRkNjE0YSJ9"
+        },
+        {
+          "resource": "repo://tests/integration/trade-moderation.test.ts",
+          "version": "repo-file-v1:sha256:5886b618690b717e06fa3f6d239cfe1f8f4d7cedb20f93420ca0e83f11532b19"
+        }
+      ]
+    },
+    {
+      "id": "claim_174949e79bd04c22ae5d2c0ed48ea3b9",
+      "statement": "announce tells the other person over the live channel only if they can still see the trade, blocks and reports announce nothing, and announceModerated tells both people about panel actions on a message.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/trades/announce.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:82158f22afadcd01506771ea73be39f38d65a7d8dbcf7faaee8300ccb5004f93:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMzhjODMxNWUzZTRmOGZkYjQzMzE5MTFjYzc0MzJhNDM1ZTYzODZhNTk1YTMzNjgxZmE2MWM0ODIyNDg0YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3NDgyMDBjNTlmYmZmMjg5YmVkMDRkMjI4NWIzNDNiMGU4YTQzY2ZlOGIxOGM0ZTVhNzJiZWM5NGVlZjkwYTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhOTg2MmNjNzQ0M2EwOThlNzA2NDA2NjRlMTk5Y2NmOTM1NzJkNDAwMWRiOWYwYjc2YjQ4ZjFmMzM0NDlhYmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_aec575b592fa4c1585f14f81acf895e4",
+      "statement": "tradeNews travels in /api/me for the account menu, the notice and the souls checklist summary.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/account.ts#L106-L106",
+          "version": "repo-lines-v1:sha256:72a7897eb8075f14f68e25ce35abf025446e2d2dda839d1d8ab986546dee7ace:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzJhNzg5N2ViODA3NWYxNGY2OGUyNWNlMzVhYmYwMjU0NDZlMmQyZGRhODM5ZDFkOGFiOTg2NTQ2ZGVlN2FjZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzJhNzg5N2ViODA3NWYxNGY2OGUyNWNlMzVhYmYwMjU0NDZlMmQyZGRhODM5ZDFkOGFiOTg2NTQ2ZGVlN2FjZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzE5N2Y5NjUxZjliNTFmOTBjYzdiMmVhODgyYTU2NjY5ZjhlYzJmZThmMWQ4ZTEzNjU1ZDhiNGUzM2MwNjg0MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGY3MzlhMDZjMWNiYjEyNDRlMzM2M2QzOGJjZjlmYTUwY2U4NGZlZDM5OWMyMTkzYTNjN2YwOGQ1OTkxOGIyYSJ9"
+        },
+        {
+          "resource": "repo://src/lib/members/account.ts#L65-L65",
+          "version": "repo-lines-v1:sha256:3cc1bfc308c00b53c157d71e5a7314a634894e9ddf0d3fde22a4a1bc9b72105c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2NjMWJmYzMwOGMwMGI1M2MxNTdkNzFlNWE3MzE0YTYzNDg5NGU5ZGRmMGQzZmRlMjJhNGExYmM5YjcyMTA1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2NjMWJmYzMwOGMwMGI1M2MxNTdkNzFlNWE3MzE0YTYzNDg5NGU5ZGRmMGQzZmRlMjJhNGExYmM5YjcyMTA1YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjBlMTE0OGYyNjVmZTE3MjczMjUxMmUyZjhkYTJkZWZlYjUzNjZlOWQ2Y2Q1YzY3MzM5NWRmYzVhOGZiM2IwYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWI0MDUwZDNhZjgxYjZhMTFlMmJjOTBhOGFjNWJiZjQ1ZWFhMTEyOTFiOWY0OGMzNDFhMzQzZTU5MjQ1MmNiYyJ9"
+        },
+        {
+          "resource": "repo://src/lib/trades/news.ts#L1-L2",
+          "version": "repo-lines-v1:sha256:919a61c6fa872a4d94a68ea3619e2f307493de938a3f122332d52f451ed1561b:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDIzMDEyYmMzZjY3MDUwY2U2NTUxYTA0ODNkM2FmZjY0MzI2NzRjZjgwN2M0NTU5YTcwNDM4YzYyYjVjMmZjMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2MxYTM3OWI1MDIyODNiZGQ5ZWU2YjhkZDFhNWQ0NDdjMTA4NWI5NjZmY2JmZDc2OTQ5Yjg2MjMxMmZiOWExMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTZiMGJhZDI0OWZkM2ZlZDFmOTM5MGZkMjI1YjQyMzVhNGFiZDljMjBhOTlhYTM0OWMyNzYwZDE3Y2JiMTFmNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_694fd275955b40c1956706dc5b9acf95",
+      "statement": "The souls checklist leaves an empty [data-trades] slot that use-page-slots fills with the lazily downloaded TradeSlot only when /api/me carries trades.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist/SoulsParts.tsx#L54-L54",
+          "version": "repo-lines-v1:sha256:6be912a02b7a836140b12d7315618ffd4d371c2022c9dfc2e20776a976c941d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmJlOTEyYTAyYjdhODM2MTQwYjEyZDczMTU2MThmZmQ0ZDM3MWMyMDIyYzlkZmMyZTIwNzc2YTk3NmM5NDFkNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmJlOTEyYTAyYjdhODM2MTQwYjEyZDczMTU2MThmZmQ0ZDM3MWMyMDIyYzlkZmMyZTIwNzc2YTk3NmM5NDFkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTk4NzkyYzMxNjllMWZhNTZjNzk3ZjViM2Y2ZGFiOTdmMmY4MThmNTU3ODU3YTE2MmRlNWJmY2IxMGQ5NDI4OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWEzYjIyNDJlYjkzY2RhYjczYWY3MzMxNjQ2MTdlZWI1NmJkMzQyMWZhZWFjZTRmYTNjMTg4NWRiOGRkN2ZjOCJ9"
+        },
+        {
+          "resource": "repo://src/components/site/use-page-slots.tsx#L112-L127",
+          "version": "repo-lines-v1:sha256:e9e06ca05dc25fc654f7867f38825f8bbdcbcc68952be2807ad16c530dc37c6c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3ZWZhNGMwN2E5OGM3ZDgyMzc5OWVkMmQxYTBkODhhZDk0YzhmYzQxZGRiOWNmODllYjgzZjkyMGFjZDI4YmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlODcwNGUyMDc5ZjhiYTZmODgzN2Q5MDE0Y2VlNjg3NzljMDJkOWIzYTRkYzdmNjdkZjg0ZDc3MjBkNjE3ZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyMTgwYmNmZDIzMGU1YzJlMjJkYzU5NTBjYWI1Y2Q4ZmMwMTM0ZTMzYjA0YjgzOGFlYWU2ZWQyN2QyOTJiZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhZThjOTQwZDIyZGUzZjZkMmFhZmRlZWE4YWY0NjlhZDM4NTBjZWNhYThiMTdkZmI5ZTExNzZkZTlmNDMzMzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_88875a9b8f91483785737fb2472ee1b2",
+      "statement": "/intercambios is force-dynamic, never indexed, 404 while off and guarded by requireMember with the current view.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/intercambios/page.tsx#L1-L46",
+          "version": "repo-lines-v1:sha256:87b0cd5b59071ac300ac5f0c6f09da372a4d8cd0737009fbad11fb5e58470b5d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://tests/unit/trades-route.test.tsx",
+          "version": "repo-file-v1:sha256:fb020f54ea1563916a866676360bbe24de3fed84098a4f4125f07d1fc2676e61"
+        }
+      ]
+    },
+    {
+      "id": "claim_0ca668973cb34dae908f1f67177af16b",
+      "statement": "The trade data export is an allow list that never includes who the other person is, what they wrote or who reported whom, and account deletion clears the trade rate-limit keys.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/account-http.ts#L218-L218",
+          "version": "repo-lines-v1:sha256:879222aee12b36d920ea2867ede45de95034b25d4444b3cec6e2c7c6539aa217:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODc5MjIyYWVlMTJiMzZkOTIwZWEyODY3ZWRlNDVkZTk1MDM0YjI1ZDQ0NDRiM2NlYzZlMmM3YzY1MzlhYTIxNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODc5MjIyYWVlMTJiMzZkOTIwZWEyODY3ZWRlNDVkZTk1MDM0YjI1ZDQ0NDRiM2NlYzZlMmM3YzY1MzlhYTIxNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzcwNWRhNzc3Mzg0YzEwZmYwNzBkMzczZWI2NWVlZWRjZDYwZjQ5ZGEwZGRlZjlkYmZkZjJjZWE2ODFkMWM5MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2JlOWEwN2IyNTUwNDI5ODY1NWQ0N2Y5ZDYzMzY3YzE4ZjgzZDZkZDg4OWRjZTRiN2Y0ZTA1NTE5ZmIwMzEyMiJ9"
+        },
+        {
+          "resource": "repo://src/lib/trades/account.ts#L1-L3",
+          "version": "repo-lines-v1:sha256:98f17754de013f4deee24044a440752c4bdff53e500d441671de786bf9e55e13:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWIxNGFmMGYyZThkNzAzM2RlNjQ5MDYzNmRkN2I4YmM5MjkwYjQ4ZTY1ZTY3Y2IxYTRmYzJkYTUzOTA1ZDI1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjUwOGI2ZDM3YjVlMGMwNjVmMzhmMTMxMWVjYWJlN2U3NGVlOWZiMzFiMzA2MTNmMjg3ZGZkYzRhMjU3NTY5NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjM1ZjA2YTQ0MDNhN2U5ODhiNjA0NGRkOWU3OTU0ODUzMWFmYjQ5Yjg4ZjY1MTQ3NWRhODBkNzYxNGY2ZGQwOCJ9"
+        },
+        {
+          "resource": "repo://src/lib/trades/rules.ts#L45-L52",
+          "version": "repo-lines-v1:sha256:0c5c81170179400617db2c15c8cbe246048c4d3894473382dbf8db0d9b408781:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjQ0NGU5MTRiODM0NGUzMGMyZTVlOGM2YjkzMTc4M2Q0YmE4MzdmZjZlYzA4ODBjNDQ2NzBlZmQyOTgyYTBiNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjk0MTZlMDlmNzhiYTMxNmMwMzI1NjgyMTNiODU1ZWU3NTZlNDE1NjVkOTE4ZjA5NTE5YzgxZmQ2MjBmNDA2MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTk4NTg5N2RlNmRlM2IxNjQzYzQzOTlhM2ExNTI3MmVkZDM4YjIyNGY1ZDFmYWE2M2ZhM2I4OGMyNzZiYjkzNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjZkZmZiZmZkMTMzZjVjN2RjMDBkMWNjNTA0MzE3MDZkNmNlNjRmOWQ4OWUwMWM5NzE0YTRkM2QwZmE3YjVhZCJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.4.3",
+    "at": "2026-12-24T11:00:20.272Z"
+  }
+}

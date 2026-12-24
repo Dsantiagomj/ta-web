@@ -38,10 +38,14 @@ sources:
     resource: repo://src/components/site/nav.ts
   - id: openwiki-source-66bf87151b29d7c77f7b681f
     resource: repo://src/components/site/search.ts
+  - id: openwiki-source-4546b5f9c31ca4295866e12f
+    resource: repo://src/lib/browser-storage/keys.ts
   - id: openwiki-source-cb3dbcfdf661be407e9f170b
     resource: repo://src/lib/site-copy/defaults.ts
   - id: openwiki-source-8c168032ac363c3936a309f8
     resource: repo://src/lib/site-copy/notice.ts
+  - id: openwiki-source-fab989e861c1d7f1b4d790cd
+    resource: repo://src/lib/site/cached-read.ts
   - id: openwiki-source-bf8e9f6d6570c9b0df47bfe1
     resource: repo://src/lib/site/counts.ts
   - id: openwiki-source-e917033cef40494d844249a6
@@ -58,10 +62,10 @@ sources:
     resource: repo://tests/unit/home-sections.test.tsx
   - id: openwiki-source-a2796d58a6f59336ef40d234
     resource: repo://tests/unit/site-live.test.ts
-generated: { by: "claude-code", at: "2026-12-22T11:00:25.915Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Home page
@@ -85,13 +89,13 @@ In order:
 
 When «Ajustes del sitio» has an active notice (its «Aviso» tab, see [Site settings, index texts and navigation](../cms/site-copy.md)), the hero shows it as a speech bubble from Torre above his search question (prototype B, «Torre lo dice»), outside the search form. The page computes `visibleNotice(settings.notice, new Date())` (`src/lib/site-copy/notice.ts`) when it is generated: nothing when the notice is off, has no text, has not started or has ended; otherwise its text, its link (only a site path or a full web address, labelled «Ver más» when Torre gave no label) and an `id` hashed from the text and link, so a new text is a new notice that reappears for visitors who closed the old one.
 
-`NoticeBubble` in `src/components/home/Hero.tsx` renders an `aside` labelled for screen readers, the text, the link (`SiteOrWebLink`, which opens another site in a new tab; it covers the whole bubble, with the close button above it) and `NoticeClose`. The close button (`src/components/home/NoticeClose.tsx`) is a minimal client island that imports only the storage key (`src/lib/site-copy/notice-key.ts`), never `notice.ts` or the icons, to keep the home page inside its script budget. Clicking it stores the notice's `id` in `localStorage` under `ta-web:notice-closed`, plays a 260ms shrink unless reduced motion is on, and sets `data-notice-closed` on `<html>`. On later visits the `<head>` theme script (`src/lib/theme/mode-script.ts`) sets that attribute from storage before paint, and a `<style>` rendered with the bubble (`noticeClosedStyle(id)`) hides `.ask-news` for that id, so a closed notice never flashes. Because the stored page can outlive the notice's end, the button also hides the bubble on mount once «Hasta» has passed.
+`NoticeBubble` in `src/components/home/Hero.tsx` renders an `aside` labelled for screen readers, the text, the link (`SiteOrWebLink`, which opens another site in a new tab; it covers the whole bubble, with the close button above it) and `NoticeClose`. The close button (`src/components/home/NoticeClose.tsx`) is a minimal client island that imports only the storage key (`NOTICE_CLOSED_KEY` in `src/lib/browser-storage/keys.ts`, written through the shared storage helpers), never `notice.ts` or the icons, to keep the home page inside its script budget. Clicking it stores the notice's `id` in `localStorage` under `ta-web:notice-closed`, plays a 260ms shrink unless reduced motion is on, and sets `data-notice-closed` on `<html>`. On later visits the `<head>` theme script (`src/lib/theme/mode-script.ts`) sets that attribute from storage before paint, and a `<style>` rendered with the bubble (`noticeClosedStyle(id)`) hides `.ask-news` for that id, so a closed notice never flashes. Because the stored page can outlive the notice's end, the button also hides the bubble on mount once «Hasta» has passed.
 
 The bubble (`.ask-news` in `home.css`) is tinted with the accent, has a tail toward Torre's head at the bottom left, lines up with his question on wide screens and spans the full width above Torre under 40rem. It enters 180ms after the page, scaling and rising, only without reduced motion.
 
 ## Data
 
-- **Counts.** `loadSiteCounts()` (`src/app/(frontend)/site-data.ts`) is the same cached read the header uses, so the two never disagree. `countSiteGuides` (`src/lib/site/counts.ts`) counts, as a visitor (`overrideAccess: false`), published quest guides and achievement pages that are published and in state `published`, the same ones the metalogros index links. The read is cached with the `guide-pages` tag and the guide pages' `revalidate` (`GUIDE_PAGES_REVALIDATE`, one day).
+- **Counts.** `loadSiteCounts()` (`src/app/(frontend)/site-data.ts`) is the same cached read the header uses, so the two never disagree; it is a `cachedList` (`src/lib/site/cached-read.ts`) under the `guide-pages` tag with the one-day data cache lifetime. `countSiteGuides` (`src/lib/site/counts.ts`) counts, as a visitor (`overrideAccess: false`), published quest guides and achievement pages that are published and in state `published`, the same ones the metalogros index links. The read is cached with the `guide-pages` tag and the guide pages' `revalidate` (`GUIDE_PAGES_REVALIDATE`, one day).
 - **Checklists.** `loadChecklistNav()` (`site-data.ts`) turns the cached checklists read (`loadChecklists`) into menu items with `checklistNavItems`, the same list the header menu and footer use (see [Checklist data](../checklists/checklist-data.md)).
 - **Live state.** `LiveStrip` and `Author` link Torre's Twitch and other channels from «Ajustes del sitio», each opening in a new tab with the screen reader note. Whether he is live comes from Torre's own Cloudflare Worker, which asks Twitch and answers `{"live":false,"channel":…}` with a 120-second cache (`TWITCH_LIVE_URL` in `src/lib/site/live.ts`). `fetchLiveState` asks it with a 2-second timeout and never throws: a network error, a non-2xx answer, broken JSON or a timeout count as not live, and only `live: true` counts as live, with the stream title when the worker sends a non-empty one. `loadLiveState` (`src/app/(frontend)/site-data.ts`) caches the answer with `unstable_cache` for 60 seconds, so a stream that starts shows within about three minutes. The `TWITCH_LIVE_URL` variable changes the worker's address and `off` never asks, which the E2E and Lighthouse servers set (see [Environment configuration](../architecture/configuration.md)). The page passes that cached read straight to `LiveStrip` and `Author`; there is no `?directo=1` simulation any more, because the stored page never reads the request. The same cached read also answers `GET /api/directo` (`src/app/(frontend)/api/directo/route.ts`, through `liveResponse`, with `Cache-Control: public` for the same 60 seconds), which the footer's Torre card asks from the browser on every other page, so the home page and the footer never disagree and the worker still gets at most one request a minute (see [Site header, footer and search](site-shell-and-search.md#footer)).
 

@@ -22,16 +22,28 @@ sources:
     resource: repo://src/components/planner/PlannerBoot.tsx
   - id: openwiki-source-286a9d83c0f7edd744344f92
     resource: repo://src/components/planner/PlannerCards.tsx
-  - id: openwiki-source-f25b5fdf49e0879a6c35a45e
-    resource: repo://src/components/site/SiteHeader.tsx
+  - id: openwiki-source-2cc8eb0a6e64c06ca79b4ada
+    resource: repo://src/components/site/MenuContent.tsx
+  - id: openwiki-source-5a93f606f735d1df6d429aa5
+    resource: repo://src/components/ui/copy-text.ts
   - id: openwiki-source-66d7fca83a6f05e9ffb3f658
     resource: repo://src/lib/guides/slug.ts
+  - id: openwiki-source-455887abbc29d8d479ff740c
+    resource: repo://src/lib/members/route.ts
   - id: openwiki-source-ce60fa634bd6d38410d70fce
     resource: repo://src/lib/planner/client/before.ts
   - id: openwiki-source-d26c07487637f157e4c0ec43
     resource: repo://src/lib/planner/client/logic.ts
+  - id: openwiki-source-18f85aa96dc8dc2307f22e07
+    resource: repo://src/lib/planner/client/saved.ts
   - id: openwiki-source-d76db126ec681522f34f3d4e
     resource: repo://src/lib/planner/client/shopping.ts
+  - id: openwiki-source-5e1699c1dccde9e4f7d1d5b4
+    resource: repo://src/lib/planner/client/state.ts
+  - id: openwiki-source-86e148a2be27fc9dd20b8122
+    resource: repo://src/lib/planner/client/sync.ts
+  - id: openwiki-source-486b7047fa37c4b86b2b03ee
+    resource: repo://src/lib/planner/entries.ts
   - id: openwiki-source-4c4a9b24a69c2619543b49c0
     resource: repo://src/lib/planner/http.ts
   - id: openwiki-source-dc75d15d5eb9ed82ac1d5f2b
@@ -40,6 +52,10 @@ sources:
     resource: repo://src/lib/planner/route.ts
   - id: openwiki-source-fad281f1a1b1a9a9d82aeba1
     resource: repo://src/lib/planner/types.ts
+  - id: openwiki-source-289975f309a2b4fcdac3cfe3
+    resource: repo://src/lib/progress-sync/signout.ts
+  - id: openwiki-source-862c88af19a6945b77ca7c56
+    resource: repo://src/lib/progress-sync/start.ts
   - id: openwiki-source-b8d4f279e5701176cf6805d4
     resource: repo://src/lib/redirects/known-slugs.ts
   - id: openwiki-source-17425ab399fd9cea386720ae
@@ -54,10 +70,12 @@ sources:
     resource: repo://tests/unit/planner-route.test.ts
   - id: openwiki-source-2e8b43de992f931b8a241a14
     resource: repo://tests/unit/planner-shopping.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+  - id: openwiki-source-97fca34519140d91c84e5046
+    resource: repo://tests/unit/planner-sync.test.ts
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Dofus planner
@@ -95,9 +113,9 @@ The page imports `achievement.css`, `game.css` and `members.css` itself, because
 - the start subarea's area name and the giver NPC's right-facing render;
 - the items each quest's guide asks for (PREM-11), counted by `guideItemNeeds` like that guide's own «Necesitarás en total» (see [Achievement page](../achievements/achievement-page.md)): the linked items and the notes that name a catalog item, read for every guide at once with `readNoteItems`, Torre's quantity winning over the linked one, with the note's parenthesis as `detail`. An item the quest keeps (a `bring` objective) is spent; any other equipment only has to be held (`held`). Each quest carries `needs` with the item's Payload ID, and the data carries one `items` record per item (name, icon without the original, and `quest` for a quest item, which cannot be bought).
 
-Quests are keyed by their DofusDB ID, the same key as the browser's progress (`ta-web:progress`), and prerequisites are translated to DofusDB IDs. `readPlannerData` caches the result with `unstable_cache` (key `planner-data`) under the Dofus guides, quest guides and achievement pages tags with the Dofus guides lifetime, so publishing a guide expires it; an integration test checks the payload fits well under Next's 2 MB cache limit.
+Quests are keyed by their DofusDB ID, the same key as the browser's progress (`ta-web:progress`), and prerequisites are translated to DofusDB IDs. `readPlannerData` caches the result with `cachedList` (key `planner-data`, `src/lib/site/cached-read.ts`) under the Dofus guides, quest guides and achievement pages tags with the Dofus guides lifetime, so publishing a guide expires it; an integration test checks the payload fits well under Next's 2 MB cache limit.
 
-`GET /api/planificador` (`src/lib/planner/http.ts`) serves the same cached data: 404 with accounts off, 401 without a session, 403 `premium_required` without current Premium, and 200 with the data otherwise, always `private, no-store`; errors go to Sentry as 500.
+`GET /api/planificador` (`src/lib/planner/http.ts`, through `memberRoute` with `premium: true`) serves the same cached data: 404 with accounts off, 401 without a session, 403 `premium_required` without current Premium, and 200 with the data otherwise, always `private, no-store`; an account deleted during the request answers 401, like the other member routes, and other errors go to Sentry as 500.
 
 ## The route builder
 
@@ -125,7 +143,7 @@ The island shows the list in the «Lista de compras» tab: a summary of what is 
 
 ## The island
 
-`startPlanner` (`src/components/planner/planner-island.ts`) runs outside React over the server markup, with the pure helpers in `src/lib/planner/client/logic.ts`:
+`startPlanner` (`src/components/planner/planner-island.ts`) runs outside React over the server markup, with the pure helpers in `src/lib/planner/client/logic.ts` and the per-character state in `state.ts`:
 
 - **State per character.** The picked Dofus, the dungeon runs marked done, the «Antes de empezar» dungeons done (`dungeons`) and the items the character has (`owned`, positive integers by item ID) are stored under `ta-web:planner:<character id>` (or `ta-web:planner` without characters), so each character has its own plan (see [Characters and the active character](characters.md)); a state saved before `owned` or `dungeons` existed still loads. `?dofus=<slug>` adds that Dofus to the picks when it is a published one, and the island then removes the parameter from the address, keeping `?vista=`.
 - **Before the character is known.** The header only learns whose progress this is when `/api/me` answers, so a click can come first. Until then changes go to the loose key and `noteChanges` records each one against its value at the first touch (`VisitChanges`, with `?dofus=` noted as a pick of this visit). When the character arrives and is one of the page's own characters, `applyChanges` moves this visit's changes onto that character's state and the loose key goes back to what it held before the visit; a character from another account, or a later switch, carries nothing over, drops `?dofus=` and hides a pending «Deshacer».
@@ -133,12 +151,22 @@ The island shows the list in the «Lista de compras» tab: a summary of what is 
 - **Route.** It draws a summary (quests, stops and passes saved), each zone stop with its rows (the quest's giver, level, place, the Dofus that ask for it or «Requisito»), and each «Mazmorras juntas» stop with three steps (advance every quest to its dungeon, run each dungeon once, finish and mark them) and a toggle per run. A collapsible list holds the done quests of the picked Dofus, each with «Desmarcar».
 - **Marking.** Marking a quest writes the same progress as everywhere else (`markQuest` into `ta-web:progress`) and shows the quest-done toast with «Deshacer»; without reduced motion the row slides out before the route redraws, and redraws go through `smoothUpdate` with the view transition type `planificador`. Rows carry no `data-q`, so the site-wide quest-done island does not add its own buttons to them.
 - **Read-only characters.** With a read-only active character (`activeReadOnly`, a free member's extra character) marking and unmarking are disabled.
-- **Following changes.** It recomputes on every progress write, on `storage` events for the progress, the character list or its own keys, and after `PICK_CHARACTER_EVENT`; a character change loads that character's picks.
+- **Following changes.** It recomputes on every progress change, when the character list changes (`onCharacterChange`), on `storage` events for its own `ta-web:planner` keys from another tab, and after `PICK_CHARACTER_EVENT`; a character change loads that character's picks.
+- **Copying.** «Copiar lo que falta» goes through the site's `copyText` (`src/components/ui/copy-text.ts`), which hands the clipboard a `ClipboardItem` built from the promised text, so the list can still wait up to 4 seconds (`COPY_WAIT_MS`) for the page's character and Safari accepts the write inside the click; a toast says whether it copied.
+
+## In the account
+
+What a character marks in the planner also lives in the member's account, as `member_progress` rows of kind `planner` served by the same `/api/progress` (see [Progress sync](progress-sync.md)). `src/lib/planner/entries.ts`, shared by server and browser, defines the keys (`pick:<slug>`, `run:<ids>`, `dungeon:<ids>` with value `true`, and `owned:<item id>` with `{ n }`) and which copy wins: the latest change, removals as tombstones, and on a tie the mark beats the removal and the larger count beats the smaller (`plannerWins`). The rows live and die like the rest of the progress (cascade, export, 403 `profile_read_only` for a read-only character), and losing Premium hides the page but deletes nothing.
+
+In the browser the planner stays apart from `ta-web:progress` and its queue. Each character's key keeps the four lists older versions read, plus `at` (the time of each change, removals included) and `unsent` (keys the server has not confirmed), in `src/lib/planner/client/saved.ts`; a key saved before this existed counts as unsent with the fixed time `BEFORE_TIMES` (23 December 2026), so any later change wins over it. `createPlannerSync` (`src/lib/planner/client/sync.ts`) always talks in that character's name: the page pulls with `kind=planner` on arrival, on returning to the tab and when the network comes back, and pushes 1.5 seconds after a change (`PUSH_DELAY_MS`, with backoff on failure) and on `pagehide`. `startProgressSync` pushes what stayed unsent for the account's writable characters on any page (`sendPlanners`). `?dofus=` is applied once per visit, so a removal made elsewhere sticks. The bare `ta-web:planner` key belongs to no character and is never uploaded, and the checklists' sync ignores the kind (`isEntry`).
+
+Signing out sends the planner of the account's own characters first (`pushPlanners` in `beforeSignOut`): when a send must be retried nothing is cleared and the member stays signed in; after the exit each `ta-web:planner:<characterId>` with nothing unsent is removed, and one the server could not take stays, because it exists only there. Deleting the account removes them all without sending.
 
 ## Tests
 
 - Unit: `planner-route` (needed quests, alternatives, prerequisites, shared dungeon blocks, zone chaining, determinism), `planner-client-logic` (state parsing, `?dofus=` merging, counts and plurals), `planner-before` (dungeons asked by a quest of the rows, a prerequisite or another picked Dofus left out, level entries, one row for several Dofus, order, keys, done and pending), `planner-shopping` (sums in route order, held items, missing quantities, only route quests, owned capped, details, the copied text, old states without `owned`), `planner-island` (the island against a DOM, including the changes made before the character is known and the copy that waits for it) and `planner-entry-points` (the menu and Dofus guide links).
-- Integration: `planner-queries` (the published Dofus in index order with eggs and rows, prerequisites outside the Dofus, corrected titles, guides, levels, places and givers, dungeons from «Necesitarás» by name and by hand and shared, dungeon images, the 2 MB cache limit, and the API's 401, 403, 200 and 404).
+- Unit, account copy: `planner-saved` (merging, tombstones, `BEFORE_TIMES`) and `planner-sync` (pull, push, retries and the character's name).
+- Integration: `member-planner` (the `planner` kind through `/api/progress`) and `planner-queries` (the published Dofus in index order with eggs and rows, prerequisites outside the Dofus, corrected titles, guides, levels, places and givers, dungeons from «Necesitarás» by name and by hand and shared, dungeon images, the 2 MB cache limit, and the API's 401, 403, 200 and 404).
 - E2E (cuentas project): `cuentas-planificador.spec.ts` (a Premium member arriving with `?dofus=` and the shared dungeons grouped, the shopping list adding up the route's items, the Dofus guide's dungeons before starting, a free member with inert cards, the lock and no data, a visitor with the lock and the API asking for a session, and both entry points).
 
 ## Related pages

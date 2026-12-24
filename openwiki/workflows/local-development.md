@@ -28,6 +28,8 @@ sources:
     resource: repo://scripts/backfill-summary-text.ts
   - id: openwiki-source-df920c845ac739b66691fa24
     resource: repo://scripts/build-block-thumbnails.ts
+  - id: openwiki-source-b90748180e499c1a3cece1bd
+    resource: repo://scripts/changelog.ts
   - id: openwiki-source-71c840280649a7620f8e010f
     resource: repo://scripts/db-dev.ts
   - id: openwiki-source-b086b6b1802f507b0e5a4c8f
@@ -74,6 +76,8 @@ sources:
     resource: repo://scripts/refresh-game-data.ts
   - id: openwiki-source-92731ee12f8edc4d50be198e
     resource: repo://scripts/seed-site-copy.ts
+  - id: openwiki-source-8092c7bdb3b37e9aac9fb6ad
+    resource: repo://scripts/stale-pages-notice.ts
   - id: openwiki-source-329138b63b2cdac2f89c95ad
     resource: repo://scripts/wait-for-db.ts
   - id: openwiki-source-4a5208ee002f2e6da1e00546
@@ -92,14 +96,18 @@ sources:
     resource: repo://src/lib/members/social.ts
   - id: openwiki-source-4cd5acba535d7e293dbbf2dd
     resource: repo://src/lib/site-copy/seed.ts
+  - id: openwiki-source-6f246de931b87d349e0052c4
+    resource: repo://src/lib/site/stale-pages.ts
   - id: openwiki-source-f34ac1e549d94dc3ac475ae4
     resource: repo://src/proxy.ts
+  - id: openwiki-source-5db8a19b61baf85b34ca8da2
+    resource: repo://tests/unit/stale-pages-notice.test.ts
   - id: openwiki-source-5aa24ca81d57174a70968ace
     resource: repo://tests/unit/start-script.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Local development
@@ -126,7 +134,7 @@ With `DATABASE_URL` empty, the app connects to the `ta_web` database of `pnpm db
 
 Uploads go to `./media` unless the four required `S3_*` variables are set. Setting only some of them stops the app at startup. `MEDIA_STATIC_DIR` picks another folder; you never need to set it, because the E2E and Lighthouse CI servers already use `media/test/<database>`, one folder per test database. See [Media storage](../media/storage.md).
 
-Member accounts stay off locally unless you set `MEMBERS_ENABLED=1`; with it off, `/api/auth/*`, `/api/me` and `/api/progress` answer 404 and the header shows no entry. In production they also need `BETTER_AUTH_SECRET` (32 characters or more), `TURNSTILE_SECRET_KEY` and `EDGE_SECRET`; locally, without a Turnstile secret there is no challenge, and the `/entrar` screens draw the widget with `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (Cloudflare publishes always-passing and always-failing test keys); `MEMBERS_BETA_EMAILS` limits sign-up and sign-in to a list, and `MEMBERS_BETA=1` turns the closed beta on even with that list empty, adding the panel's «Testers de la beta»; Google and Discord sign-in each turn on only with both of their client variables, and with no `RESEND_API_KEY` no member mail is sent locally. `MEMBERS_EMAIL_SIGNUPS_PER_DAY` (default 50, `0` closes email sign-up), `MEMBERS_EMAIL_SIGNUPS_PER_IP_PER_DAY` (default 10; the second half of the day goes to networks with no email sign-up that day, one account each) and `MEMBERS_SIGNUPS_PER_DEVICE` (default 3 per browser in 30 days) can stay empty; see [Sign-up limits and account blocks](../members/sign-up-limits-and-blocks.md). So can `MEMBERS_FREE_SESSIONS`, the number of devices a free account keeps signed in (default 2; signing in on one more closes the oldest, and Premium has no limit; see [Premium entitlements and billing](../members/premium-and-billing.md#device-limit-on-free-accounts)). `RESEND_WEBHOOK_SECRET` signs Resend's bounce and complaint webhook; without it `/api/correo/webhook` answers 404. `BILLING_PROVIDER` (`polar` or `paddle`) stays empty, which turns billing off. See [Member accounts and sign-in](../members/accounts-and-auth.md) and [Premium entitlements and billing](../members/premium-and-billing.md).
+Member accounts stay off locally unless you set `MEMBERS_ENABLED=1`; with it off, `/api/auth/*`, `/api/me` and `/api/progress` answer 404 and the header shows no entry. In production they also need `BETTER_AUTH_SECRET` (32 characters or more), `TURNSTILE_SECRET_KEY` and `EDGE_SECRET`; locally, without a Turnstile secret there is no challenge, and the `/entrar` screens draw the widget with `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (Cloudflare publishes always-passing and always-failing test keys); `MEMBERS_BETA_EMAILS` limits sign-up and sign-in to a list, and `MEMBERS_BETA=1` turns the closed beta on even with that list empty, adding the panel's «Testers de la beta»; Google and Discord sign-in each turn on only with both of their client variables, and with no `RESEND_API_KEY` no member mail is sent locally. `MEMBERS_EMAIL_SIGNUPS_PER_DAY` (default 50, `0` closes email sign-up), `MEMBERS_EMAIL_SIGNUPS_PER_IP_PER_DAY` (default 10; the second half of the day goes to networks with no email sign-up that day, one account each) and `MEMBERS_SIGNUPS_PER_DEVICE` (default 3 per browser in 30 days) can stay empty; see [Sign-up limits and account blocks](../members/sign-up-limits-and-blocks.md). So can `MEMBERS_FREE_SESSIONS`, the number of devices a free account keeps signed in (default 2; signing in on one more closes the oldest, and Premium has no limit; see [Premium entitlements and billing](../members/premium-and-billing.md#device-limit-on-free-accounts)). `RESEND_WEBHOOK_SECRET` signs Resend's bounce and complaint webhook; without it `/api/correo/webhook` answers 404. `BILLING_PROVIDER` (`polar` or `paddle`) stays empty, which turns billing off. `BOARD_ENABLED=1` turns on the notice board and `TRADES_ENABLED=1` the soul trades; both also need the accounts, and with any other value their routes answer 404 and nothing names them. `LIVE_DISABLED=1` turns off the live updates without touching the board or the trades, which then catch up on reload. `MEMBERS_GIFT_DISABLED=1` ends the Christmas gift for new accounts before its date; who already got it keeps it. See [Member accounts and sign-in](../members/accounts-and-auth.md) and [Premium entitlements and billing](../members/premium-and-billing.md).
 
 The other optional variables in `.env.example` can stay empty locally: `TWITCH_LIVE_URL` (`off` never asks Torre's worker whether he is live), `UMAMI_HOST` and `UMAMI_WEBSITE_ID` (analytics, production only; see [Analytics with Umami](../operations/analytics.md)), `ADS_ENABLED` (`1` loads the ads, production only, never in dev, and only with `PANEL_URL`: without it the production process refuses to start; see [Advertising](../operations/advertising.md)), `CDN_PURGE_TOKEN` (a Railway token with which a panel save empties the CDN's HTML; production only, because dev has no CDN) and `PANEL_URL` (the panel's own origin; empty keeps the panel on the site's origin; see [Panel host](../operations/panel-host.md)). The origins of `MEDIA_BASE_URL` and `UMAMI_HOST` also enter the Content-Security-Policy (see [Security headers and Content-Security-Policy](../operations/security-headers-and-csp.md)). `SMOKE_BASE_URL`, `SMOKE_PANEL_URL`, `SMOKE_CF_ACCESS_CLIENT_ID` and `SMOKE_CF_ACCESS_CLIENT_SECRET` are read only from the shell, for `pnpm test:smoke` against a deployed site; `SMOKE_PANEL_URL` names the panel's own host when it has one, the Access token is sent only to that origin, and the two Access variables go together (see [Test suites](../testing/test-suites.md#smoke)).
 
@@ -150,7 +158,7 @@ Commit both with the change. CI fails when `src/payload-types.ts` is stale. Afte
 | `pnpm dev`, `pnpm build`, `pnpm start` | Next.js. All set `NODE_OPTIONS=--no-deprecation`; `build` also raises the heap to 8000 MB, and `start` caps V8's new-object space at 16 MB (`--max-semi-space-size=16`) and sets `MALLOC_ARENA_MAX=2`, the same options Railway passes when it starts Next without pnpm (see [Deployment and releases](../operations/deployment.md)) |
 | `pnpm lint`, `pnpm format`, `pnpm format:check` | ESLint and Prettier |
 | `pnpm typecheck` | `next typegen`, then `tsc --noEmit` |
-| `pnpm test`, `pnpm test:integration`, `pnpm test:import`, `pnpm test:e2e`, `pnpm test:e2e:dev-gate`, `pnpm test:smoke` | The test suites; see [Test suites](../testing/test-suites.md). `pnpm test:e2e` also starts a second server with Umami pointed at a fake host on `E2E_ANALYTICS_PORT` (default `E2E_PORT` + 2) |
+| `pnpm test`, `pnpm test:integration`, `pnpm test:import`, `pnpm test:e2e`, `pnpm test:e2e:dev-gate`, `pnpm test:smoke` | The test suites; see [Test suites](../testing/test-suites.md). With `COVERAGE` set, the unit and integration runs also measure coverage, and `pnpm coverage:report` merges the parts into a per-folder summary, as CI's informative coverage job does. `pnpm test:e2e` also starts a second server with Umami pointed at a fake host on `E2E_ANALYTICS_PORT` (default `E2E_PORT` + 2) |
 | `pnpm seed:e2e` | Seeds the E2E test guides, the test achievement page and metalogros (with two Alineamiento achievements without quests), the test Dofus guides with the index intro, the test checklists and extra `/checklists` index entries, the test standalone pages (one with a long table), a slug redirect, and the panel users (`tests/e2e/seed/`); refuses any database that is not local. The E2E and Lighthouse runs call it themselves |
 | `pnpm test:lhci` | Lighthouse CI against the `DESIGN.md` budgets on the production path (port 3110, or the one `LHCI_PORT` names so two checkouts can measure at once; its own `ta_web_lhci` database); needs Playwright's Chromium (`pnpm exec playwright install chromium`) or `CHROME_PATH`. See [Performance budgets](../testing/performance-budgets.md) |
 | `pnpm db:dev` | Embedded Postgres in the foreground; `--verbose` prints its log; Ctrl+C stops it |
@@ -186,11 +194,14 @@ Commit both with the change. CI fails when `src/payload-types.ts` is stale. Afte
 | `pnpm media:sizes [--remote] [--production]` | Generates the missing AVIF/WebP sizes of `media` files uploaded before Payload generated them; safe to rerun. Against a non-local database it needs `--remote`, in production `--production`. See [Media storage](../media/storage.md#backfilling-missing-sizes-pnpm-mediasizes) |
 | `pnpm zones:backgrounds [--apply] [--remote] [--production]` | Fetches from DofusDB the zone background of every subarea that published quest guides and achievement pages use and that has none yet; without `--apply` it only lists them. Run it after the `zone_backgrounds` migration and a `pnpm data:refresh`. Against a non-local database it needs `--remote`, in production `--production`. See [Zone background](../frontend/zone-background.md#pnpm-zonesbackgrounds) |
 | `pnpm migrate:create <name>` | Writes a new migration |
+| `pnpm changelog [<version>]` | Adds to «Sin publicar» in `CHANGELOG.md` the PRs merged into `origin/main` since the last release that the file does not name yet, one draft line each; with a version, that section becomes the version's and the approved news for readers move to it (see [News page](../pages/news-page.md)). Safe to repeat; needs `gh` signed in. Normal PRs never edit `CHANGELOG.md`. See [Deployment and releases](../operations/deployment.md) |
 | `pnpm review:release [--since <ref>] [--dry-run]` | AI review of everything between the last release tag and `origin/main`, run by hand before `release.yml`; needs the `claude` CLI. See [Release review](release-review.md) |
 | `pnpm generate:types`, `pnpm generate:importmap` | Regenerate Payload's types and admin import map |
 | `pnpm payload …` | The Payload CLI |
 | `node scripts/build-mode-eggs.ts` | Regenerates the AVIF/WebP variants of the mode toggle icons |
 | `node scripts/build-icons.ts` | Regenerates the favicon and iOS icon from the emblem and the Arcano colors |
+
+Every script that writes public content (the imports, `pnpm data:refresh`, the `guides:*` and `fix:*` scripts, `pnpm seed:site-copy`, `pnpm media:sizes`, `pnpm zones:backgrounds`, `pnpm slugs:lost-letters`, `pnpm alignment:numbers`) prints on exit, only when it saved something a visitor sees, that the pages the server already stored keep the old content until the web service restarts or they expire in a day: a script cannot expire them (`scripts/stale-pages-notice.ts`; `tests/unit/stale-pages-notice.test.ts` fails when a new one does not call it).
 
 ## The component catalog
 

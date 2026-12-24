@@ -32,10 +32,12 @@ sources:
     resource: repo://tests/integration/member-devices.test.ts
   - id: openwiki-source-6cb28dd5781d6e27a5753507
     resource: repo://tests/integration/member-signup-cap.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+  - id: openwiki-source-552fc3e3e43b89814ea48a83
+    resource: repo://tests/integration/trade-safety-http.test.ts
+generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-23T11:00:26.233Z
+    at: 2026-12-24T11:00:20.272Z
 ---
 
 # Sign-up limits and account blocks
@@ -51,11 +53,11 @@ Member accounts (see [Member accounts and sign-in](accounts-and-auth.md)) have f
 
 The sign-up guards are Better Auth plugins that `createMemberAuth` passes to `memberAuthPlugins` as `guards`: the daily cap, the device limit and `memberSignUpAtomic`. They run after the terms and name checks and before the closed beta, so an email on the beta list, one outside it and one already registered get the same 403 and the response never reveals the list.
 
-Each request to `auth.handler` carries a `SignUpAttempt` (`src/lib/members/sign-up-attempt.ts`, kept in an `AsyncLocalStorage`). The hooks note on it what they took (the cap's slot, the browser and email hashes, the new member id), `databaseHooks.account.create.after` marks that the account was created, and when the response is ready, or the handler threw, each guard's `settle` closes its part in order: the atomic sign-up deletes a member left without an account (see [Member accounts and sign-in](accounts-and-auth.md)), the cap returns what was not spent, and the device limit counts the attempt. A `settle` never throws. The variables are documented in `.env.example`; see [Configuration](../architecture/configuration.md).
+Each request to `auth.handler` carries a `SignUpAttempt` (`src/lib/members/sign-up-attempt.ts`, kept in an `AsyncLocalStorage`). The hooks note on it what they took (the cap's slot, the browser and email hashes, the new member id), `databaseHooks.account.create.after` marks that the account was created, and when the response is ready, or the handler threw, each guard's `settle` closes its part in order: the atomic sign-up deletes a member left without an account, whether it signed up with email or a provider (see [Member accounts and sign-in](accounts-and-auth.md)), the cap returns what was not spent, and the device limit counts the attempt. A `settle` never throws. The variables are documented in `.env.example`; see [Configuration](../architecture/configuration.md).
 
 These brakes limit how many accounts are created. A different limit applies to sessions: a free account keeps a limited number of devices signed in, and the `session.create.after` hook signs out the oldest when a new one opens (see [Premium entitlements and billing](premium-and-billing.md#device-limit-on-free-accounts)).
 
-The daily and per-IP caps hold under concurrency, because the slot is taken inside a transaction. The device limit is softer: clearing cookies or a private window skips it. These are cheap brakes for quota and duplicate characters, and the panel sees the rest.
+The daily and per-IP caps and the device limit hold under concurrency, because each takes its place inside a transaction. The device limit is still soft in another way: clearing cookies or a private window skips it. These are cheap brakes for quota and duplicate characters, and the panel sees the rest.
 
 ## The device cookie and the per-device limit
 
@@ -63,10 +65,12 @@ The daily and per-IP caps hold under concurrency, because the slot is taken insi
 
 Every sign-up and every new session writes a row to `member_device`: one row per member and browser, holding an HMAC-SHA256 of the device id and another of the `cf-connecting-ip` address, both keyed with the Better Auth secret. The raw id and IP are never stored. A return visit updates `last_seen_at`, keeps the last known IP hash, and `signed_up` stays true once set. Rows cascade when the member is deleted, and the account export lists them without the hashes (see [Member screens](member-screens.md)). Writing the row never fails a sign-up or sign-in; errors are only logged.
 
-The limit counts rows with `signed_up = true` for the device hash in the last 30 days, so an account created with email, Google or Discord counts the same. Email sign-up also counts the attempts that answered 200 without creating an account (the email was already registered or is outside the beta): `settle` notes one per email in `member_rate_limit` under `signup-device:<device HMAC>:<email HMAC>` for 30 days, none when that email already signed up from this browser, and drops the note once the account exists. A sign-up that failed counts nothing. Google and Discord count only created accounts. Account deletion removes the notes for the member's email (`signUpNotesOf`).
+The limit counts emails, each once: the email of every account created from this device hash in the last 30 days (rows with `signed_up = true`, so email, Google and Discord count the same), plus the notes in `member_rate_limit` under `signup-device:<device HMAC>:<email HMAC>`. Email sign-up also counts the attempts that answered 200 without creating an account (the email was already registered or is outside the beta): `settle` notes one per email for 30 days, none when that email already signed up from this browser, and drops the note once the account exists. A sign-up that failed counts nothing. Google and Discord count only created accounts, because their callback always redirects and is never a 200. Account deletion removes the notes for the member's email (`signUpNotesOf`).
 
-- **Email sign-up**: a `before` hook on `/sign-up/email` throws 403 `DEVICE_SIGN_UP_LIMIT` when the browser is full. A browser without the cookie gets a fresh one in that `before` hook on every email sign-up attempt, whether or not an account is created, so the cookie's presence cannot reveal that an email already exists or is outside the beta.
-- **Google or Discord**: starting `/sign-in/social` hands out the cookie so the callback carries it. `checkUserCreate`, called from `databaseHooks.user.create.before`, refuses to create a new member from a full browser during an OAuth callback; Better Auth turns the error into `?error=DEVICE_SIGN_UP_LIMIT` on `/entrar`.
+Every sign-up takes its place before it runs (`takePlace`, through `holdPlace`): in one transaction under a per-device advisory lock it counts the emails and, if there is room, inserts a hold under the same prefix with one more part (a random id) that lasts at most 10 minutes. Sign-ups from one browser at the same moment therefore queue, and each counts the ones before it; the same email sent twice shares one place and both requests get the same answer. `settle` deletes the hold at the end, after the account or note that replaces it is saved, and a hold left behind expires by itself. The counter reads the notes before the accounts, so a sign-up finishing between the two reads is always seen in one of them.
+
+- **Email sign-up**: a `before` hook on `/sign-up/email` takes the place and throws 403 `DEVICE_SIGN_UP_LIMIT` when the browser is full. A browser that has just been given a new id has signed up nobody, so it takes no place. A browser without the cookie gets a fresh one in that `before` hook on every email sign-up attempt, whether or not an account is created, so the cookie's presence cannot reveal that an email already exists or is outside the beta.
+- **Google or Discord**: starting `/sign-in/social` hands out the cookie so the callback carries it. `checkUserCreate`, called from `databaseHooks.user.create.before`, takes the place during an OAuth callback and refuses to create a new member from a full browser; Better Auth turns the error into `?error=DEVICE_SIGN_UP_LIMIT` on `/entrar`.
 - **Signing in** to an existing account from a full browser still works.
 
 If the database read fails, the limit lets the sign-up through; Turnstile and the IP limits still apply.
@@ -106,7 +110,7 @@ The day has two halves. The first is open to anyone up to the per-IP cap. The se
 - OAuth callbacks come back as `?error=MEMBER_BLOCKED` on `/entrar`.
 - The verification link would otherwise answer the error as JSON to a browser, because `autoSignInAfterVerification` asks for a session; the `memberBlocks` plugin turns that response on `/verify-email` into a 302 to `/entrar?error=MEMBER_BLOCKED`.
 
-`blockMember` inserts the block (repeating it is a no-op) and deletes the member's sessions in one transaction; the session cookie cache can keep an open tab alive for at most 5 more minutes. `unblockMember` deletes the row, and the member can sign in again.
+`blockMember` holds the member row (doing nothing for a deleted member), takes the member's comment lock, inserts the block (repeating it is a no-op), deletes the member's sessions and cancels their soul trades in progress in one transaction, retried on a deadlock because trades cross the other person's account deletion; then it ends the member's live connections (`endMember`). The session cookie cache can keep an open tab alive for at most 5 more minutes. `unblockMember` deletes the row, and the member can sign in again.
 
 ## The /admin/dispositivos report
 
@@ -116,6 +120,7 @@ The buttons are server actions. Each call reads the panel user again from Payloa
 
 ## Tests
 
-- `tests/integration/member-devices.test.ts`: the cookie is identical for new, existing and out-of-beta emails, IPs are stored as HMACs, the fourth sign-up from one browser is a 403 that creates nothing, sign-ups older than 30 days stop counting, an email sign-up counts once whether or not it creates an account while a failed one does not, Google counts only created accounts, and Google is refused from a full browser.
+- `tests/integration/member-devices.test.ts`: the cookie is identical for new, existing and out-of-beta emails, IPs are stored as HMACs, the fourth sign-up from one browser is a 403 that creates nothing, sign-ups older than 30 days stop counting, an email sign-up counts once whether or not it creates an account while a failed one does not, Google counts only created accounts, Google is refused from a full browser, and simultaneous sign-ups from one browser (email, Google and Discord mixed) never pass the limit, with the same email sent twice taking one place.
 - `tests/integration/member-signup-cap.test.ts`: the daily cap and `0`, `emailSignUpOpen` matching the server, the same answer inside and outside the beta, Google unaffected, the per-IP cap, the network reserve (one per new network, the IPv6 /48, no reserve without an IP), concurrent sign-ups at the last slot, and the slot returned whole on a rejection, partly on a 200 without an account, and not at all when the account is later deleted.
+- `tests/integration/trade-safety-http.test.ts` also checks that an account block, like a comment block, cancels the member's trades in progress.
 - `tests/integration/member-device-report.test.ts`: the shared-browser report and its ordering, blocking that ends sessions and refuses email, Google and the verification link, idempotent block and unblock, and the administrator-only check.
