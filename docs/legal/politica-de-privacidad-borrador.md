@@ -12,6 +12,8 @@
 
 **Approved by the owner on 2026-12-23, published that day:** the notice board (C1), in sections 2, 3, 6, 8 and 9. The migration `20261223_184500_legal_texts_board` published it that day with v1.27.0, and the board was turned on (`BOARD_ENABLED`) once the public page showed it. The migration does not run again.
 
+**Approved by the owner on 2026-12-24:** in «Si usas el tablero de anuncios», who can work out who filed a report. The migration `20261224_000500_legal_texts_board_reports` publishes it with the next release, on its own: it does not wait for the soul trades. It does not run again.
+
 Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-de-privacidad`. Publish it together with the terms (`terminos-borrador.md`, slug `terminos`) before beta testers give us their email, and before publishing the Google OAuth consent screen. Everything below the horizontal rule is the page copy, in Spanish.
 
 ## Note for Torre
@@ -58,7 +60,7 @@ Added for the notice board. Grounded in `src/lib/board/` and the `member_post*` 
 
 - **Data:** posts, messages, which conversations a member is in and when each was last read, reports, the people a member blocks, and the character's level (asked the first time, saved with the character).
 - **Who reads what:** any signed-in account reads the posts; only the author and those who replied read a conversation. Without an account there is nothing. The name shown is always the character's, never the account's.
-- **Moderation:** the same panel permission as the comments. Moderators see what was reported or is hidden and, for a message, the two before and the two after; never a whole conversation nor who filed a report. Three reports hide a post or a message until its review.
+- **Moderation:** the same panel permission as the comments. Moderators see what was reported or is hidden and, for a message, the two before and the two after; never a whole conversation. The queue never says who filed a report, but in a conversation of two people a moderator can work it out. Three reports hide a post or a message until its review.
 - **Retention:** a post lives 3 days (`POST_TTL_MS`), renewable; its conversation can be read for 7 more (`CLOSED_THREAD_MS`) and then goes. What waits for a review stays up to 30 more days (`REPORTED_WAIT_MS`), only for moderators, even if its author deletes the post. Deleting the account deletes it all at once. The clean-up runs with the board's own traffic, at most once an hour.
 - **A sent message cannot be deleted on its own:** it goes with the post, with the account, or when a moderator deletes it. The text says so.
 - **Minors:** accounts start at 14, so members who write to each other can be minors. Section 9 says it, and reporting and blocking ship with the first version.
@@ -168,7 +170,7 @@ Los **anuncios** los puede leer cualquiera que haya iniciado sesión. Muestran t
 
 Una **conversación** la leen quien publicó el anuncio y todas las personas que respondieron, no solo aquella a la que contestas. Un mensaje enviado no se puede borrar suelto: se borra con el anuncio o con tu cuenta, o si lo borra un moderador.
 
-Los moderadores no leen las conversaciones. Solo ven lo que alguien reporta y, si es un mensaje, los dos anteriores y los dos siguientes, sin saber quién lo reportó. Tres reportes ocultan un anuncio o un mensaje hasta que un moderador lo revisa. Si bloqueas a alguien, no se lo decimos.
+Los moderadores no leen las conversaciones. Solo ven lo que alguien reporta y, si es un mensaje, los dos anteriores y los dos siguientes. No les decimos quién lo reportó, pero en una conversación de dos personas pueden deducirlo. Tres reportes ocultan un anuncio o un mensaje hasta que un moderador lo revisa. Si bloqueas a alguien, no se lo decimos.
 
 No compartas en el tablero tu contraseña ni datos personales, tuyos o de otras personas: teléfono, dirección, redes o lugar de estudio o trabajo.
 

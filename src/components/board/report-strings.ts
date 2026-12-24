@@ -11,7 +11,12 @@ export const reportStrings = {
     offensive: 'Insulta o acosa a alguien',
     other: 'Otra cosa',
   },
-  hint: 'Torre lo verá en el panel. Quien lo escribió no sabe quién lo reportó.',
+  hint: {
+    post: 'Torre lo verá en el panel. Quien lo escribió no sabe quién lo reportó.',
+    // En una conversación de dos no se promete que no se sepa quién reportó.
+    message:
+      'Torre lo verá en el panel. No le avisamos a quien lo escribió, pero si solo están ustedes dos, podría deducirlo.',
+  },
   cancel: 'Cancelar',
   send: 'Reportar',
   sending: 'Enviando…',

@@ -593,6 +593,8 @@ describe('reportar y bloquear', () => {
     await says('Reportar mensaje')
     expect(dialog()?.open).toBe(true)
     expect(dialog()?.textContent).toContain('De Bruma: «Yo puedo hoy desde las 22 h.»')
+    // En una conversación de dos se deduce quién reportó: no se promete lo contrario.
+    expect(dialog()?.textContent).toContain('si solo están ustedes dos, podría deducirlo.')
     expect(inPanel('Reportar').getAttribute('role')).toBe('menuitem')
     const send = dialog()!.querySelector<HTMLButtonElement>('[type="submit"]')!
     expect(send.disabled).toBe(true)
@@ -613,6 +615,8 @@ describe('reportar y bloquear', () => {
     await openPost()
     await press(option('Reportar anuncio')!)
     await says('Spam o publicidad')
+    // Un anuncio lo lee cualquiera con cuenta.
+    expect(dialog()?.textContent).toContain('Quien lo escribió no sabe quién lo reportó.')
     // El navegador avisa con `cancel`, y React lo sube hasta el <dialog> del panel.
     await act(async () => {
       dialog()!.dispatchEvent(new Event('cancel', { cancelable: true }))

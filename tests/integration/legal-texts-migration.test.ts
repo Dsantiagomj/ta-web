@@ -8,7 +8,9 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import config from '@payload-config'
 import { down, up } from '@/migrations/20261223_120000_legal_texts'
 import { up as upBoard } from '@/migrations/20261223_184500_legal_texts_board'
+import { up as upReports } from '@/migrations/20261224_000500_legal_texts_board_reports'
 import { BOARD_TEXTS } from '@/lib/legal-texts/board'
+import { BOARD_REPORTS_TEXTS } from '@/lib/legal-texts/board-reports'
 import { LEGAL_PAGES, LEGAL_TEXTS } from '@/lib/legal-texts/content'
 import { colombiaDate } from '@/lib/legal-texts/plan'
 import { publishLegalTexts } from '@/lib/legal-texts/publish'
@@ -662,6 +664,84 @@ describe('los textos del tablero', () => {
     await upBoard(args)
     expect(content((await read(privacy.id)).body)).toEqual(
       withBoard(PRIVACY, colombiaDate(new Date())),
+    )
+  })
+})
+
+// Quién puede saber quién reportó en el tablero: una frase de la privacidad, sobre lo que publicó la
+// migración del tablero. La de cookies no cambia.
+describe('lo que se dice de los reportes del tablero', () => {
+  const OLD = 'los dos siguientes, sin saber quién lo reportó. Tres reportes'
+  /** Lo que se aprobó, escrito aparte de lo que publica la migración. */
+  const NEW =
+    'los dos siguientes. No les decimos quién lo reportó, pero en una conversación de dos personas pueden deducirlo. Tres reportes'
+
+  /** Las dos páginas con lo del tablero ya publicado. */
+  async function published() {
+    const pages = await createBoth()
+    for (const [iso, texts] of [
+      ['2026-12-23T12:50:00.000Z', LEGAL_TEXTS],
+      ['2026-12-23T22:00:00.000Z', BOARD_TEXTS],
+    ] as const) {
+      await publishLegalTexts({ db: payload.db.drizzle, logger, now: new Date(iso), texts })
+    }
+    vi.clearAllMocks()
+    return { privacy: await read(pages.privacy.id), cookies: await read(pages.cookies.id) }
+  }
+  const publish = (now = NOW) =>
+    publishLegalTexts({ db: payload.db.drizzle, logger, now, texts: BOARD_REPORTS_TEXTS })
+  const edited = (body: Page['body'], date = TODAY) => {
+    const before = JSON.stringify(content(body))
+    expect(before).toContain(OLD)
+    return JSON.parse(before.replace(OLD, NEW).replace('23 de diciembre de 2026', date)) as unknown
+  }
+
+  it('cambia esa frase y la fecha, y nada más; la segunda vez no hace nada', async () => {
+    const { privacy, cookies } = await published()
+
+    await publish()
+
+    expect(content((await read(privacy.id)).body)).toEqual(edited(privacy.body))
+    expect(await read(cookies.id)).toEqual(cookies)
+    expect(logger.info).toHaveBeenCalledWith(
+      `Textos legales: publicada la página, con fecha del ${TODAY}.`,
+    )
+
+    const first = await everything(privacy.id, cookies.id)
+    await publish(new Date('2027-02-01T12:00:00.000Z'))
+    expect(await everything(privacy.id, cookies.id)).toBe(first)
+    expect(logger.info).toHaveBeenLastCalledWith('Textos legales: la página ya los tiene.')
+    expect(logger.warn).not.toHaveBeenCalled()
+  })
+
+  it('si Torre cambió ese párrafo, no la toca y lo avisa', async () => {
+    const { privacy, cookies } = await published()
+    await payload.update({
+      collection: 'pages',
+      id: privacy.id,
+      data: {
+        body: JSON.parse(
+          JSON.stringify(privacy.body).replace('Tres reportes ocultan un anuncio', 'Tres ocultan'),
+        ) as Body,
+        _status: 'published',
+      },
+      overrideAccess: true,
+    })
+    const before = await everything(privacy.id, cookies.id)
+
+    await publish()
+
+    expect(await everything(privacy.id, cookies.id)).toBe(before)
+    expect(warned()).toContain('en «Si usas el tablero de anuncios» no está el párrafo')
+    expect(warned()).toContain('no se ha cambiado la página')
+  })
+
+  it('la migración la publica después de la del tablero', async () => {
+    const { privacy } = await published()
+    const args = { db: payload.db.drizzle, payload, req: {} } as unknown as Parameters<typeof up>[0]
+    await upReports(args)
+    expect(content((await read(privacy.id)).body)).toEqual(
+      edited(privacy.body, colombiaDate(new Date())),
     )
   })
 })

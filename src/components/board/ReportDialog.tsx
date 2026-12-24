@@ -71,7 +71,7 @@ export function ReportDialog({
             </label>
           ))}
         </fieldset>
-        <p className="tb-quiet">{s.hint}</p>
+        <p className="tb-quiet">{message ? s.hint.message : s.hint.post}</p>
         {error && (
           <p className="tb-err" role="alert">
             {error}
