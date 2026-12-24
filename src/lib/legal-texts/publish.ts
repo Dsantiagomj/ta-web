@@ -1,4 +1,4 @@
-// Publica unos textos legales aprobados en las dos páginas, o en ninguna.
+// Publica unos textos legales aprobados en todas sus páginas, o en ninguna.
 import { type MigrateUpArgs, sql } from '@payloadcms/db-postgres'
 
 import { type Body, colombiaDate, type PageDates, planPage } from './plan'
@@ -16,8 +16,22 @@ interface PublishArgs {
   now?: Date
 }
 
-const UNTOUCHED =
-  'Textos legales: no se ha cambiado ninguna de las dos páginas. Publícalos a mano en el panel.'
+/** Cómo se nombran en el registro las páginas de unos textos: una sola, o las dos. */
+const LOG = {
+  one: {
+    done: 'la página ya los tiene.',
+    published: 'publicada la página',
+    untouched: 'no se ha cambiado la página.',
+  },
+  both: {
+    done: 'las dos páginas ya los tienen.',
+    published: 'publicadas las dos páginas',
+    untouched: 'no se ha cambiado ninguna de las dos páginas.',
+  },
+} as const
+const logOf = ({ pages }: LegalTexts) => (pages.length === 1 ? LOG.one : LOG.both)
+const untouched = (texts: LegalTexts) =>
+  `Textos legales: ${logOf(texts).untouched} Publícalos a mano en el panel.`
 
 /**
  * Nunca lanza: unos textos que no salen se publican a mano, pero no paran un release. Corre dentro
@@ -28,17 +42,18 @@ export async function publishLegalTexts({ db, logger, texts, now = new Date() }:
     await db.transaction((tx) => publish(tx, logger, texts, now))
   } catch (error) {
     logger.error(error)
-    logger.warn(UNTOUCHED)
+    logger.warn(untouched(texts))
   }
 }
 
 async function publish(
   db: Db,
   logger: PublishArgs['logger'],
-  { publishedDate, pages: legalPages }: LegalTexts,
+  texts: LegalTexts,
   now: Date,
 ): Promise<void> {
-  // Bloquea las dos filas: el panel sigue abierto mientras corre el release.
+  const { publishedDate, pages: legalPages } = texts
+  // Bloquea sus filas: el panel sigue abierto mientras corre el release.
   const { rows: pages } = (await db.execute(sql`SELECT "id", "slug", "_status" AS "status",
       to_char("updated_at" AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "updatedAt"
     FROM "pages" WHERE "slug" IN (${sql.join(
@@ -73,19 +88,19 @@ async function publish(
   }
 
   if (problems.length === 0 && done === legalPages.length) {
-    logger.info('Textos legales: las dos páginas ya los tienen.')
+    logger.info(`Textos legales: ${logOf(texts).done}`)
     return
   }
   if (problems.length === 0 && done > 0)
     problems.push('solo una de las dos tiene los textos nuevos')
   if (problems.length > 0) {
     for (const problem of problems) logger.warn(`Textos legales: ${problem}`)
-    logger.warn(UNTOUCHED)
+    logger.warn(untouched(texts))
     return
   }
 
   for (const page of pending) await publishPage(db, page, { logger, now, dates })
-  logger.info(`Textos legales: publicadas las dos páginas, con fecha del ${today}.`)
+  logger.info(`Textos legales: ${logOf(texts).published}, con fecha del ${today}.`)
 }
 
 interface PendingPage {
