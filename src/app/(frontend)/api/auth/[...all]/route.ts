@@ -3,6 +3,7 @@
 // MEMBERS_ENABLED=1, y ninguna respuesta se guarda en una caché: llevan cookies de sesión.
 import { captureException, captureMessage } from '@sentry/nextjs'
 
+import { NO_STORE, reply } from '@/lib/http/reply'
 import { getMemberAuth } from '@/lib/members/auth'
 import { withBoundedBody } from '@/lib/members/auth-body'
 import { edgeSecretFrom, withTrustedClientIp } from '@/lib/members/client-ip'
@@ -10,8 +11,6 @@ import { membersEnabled } from '@/lib/members/flags'
 import { hintFromAuth } from '@/lib/members/session-hint'
 
 export const dynamic = 'force-dynamic'
-
-const NO_STORE = 'private, no-store'
 
 // Si la regla de Cloudflare que añade x-ta-edge falta o lleva otro valor, todas las visitas
 // pasan a compartir unas pocas IP de Cloudflare y sus límites de uso. Un aviso por proceso:
@@ -28,14 +27,14 @@ function warnUnprovenEdge(): void {
 
 async function handle(request: Request): Promise<Response> {
   if (!membersEnabled(process.env)) {
-    return new Response(null, { status: 404, headers: { 'Cache-Control': NO_STORE } })
+    return reply(404)
   }
   let response: Response
   try {
     // Antes que nada: los límites por correo leen el cuerpo antes que los de Better Auth.
     const bounded = await withBoundedBody(request)
     if (!bounded) {
-      return new Response(null, { status: 413, headers: { 'Cache-Control': NO_STORE } })
+      return reply(413)
     }
     // Antes que Better Auth: sin EDGE_SECRET en producción no hay IP fiable para los límites.
     const trusted = withTrustedClientIp(bounded, edgeSecretFrom(process.env), warnUnprovenEdge)
@@ -44,7 +43,7 @@ async function handle(request: Request): Promise<Response> {
   } catch (error) {
     // Sin esto Next respondería su 500 sin Cache-Control; el error sigue llegando a Sentry.
     captureException(error)
-    return new Response(null, { status: 500, headers: { 'Cache-Control': NO_STORE } })
+    return reply(500)
   }
   const headers = new Headers(response.headers)
   headers.set('Cache-Control', NO_STORE)

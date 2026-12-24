@@ -1,12 +1,12 @@
 import { subscribe, unsubscribe } from 'node:diagnostics_channel'
 import type { ServerResponse } from 'node:http'
 
+import { NO_STORE } from '@/lib/http/reply'
+
 // Un error del servidor nunca se guarda, ni en la CDN ni en el navegador. Next pone las cabeceras
 // de next.config (la de /buscar, ./edge-cache.ts) antes de pintar la página y no las quita si
 // falla, y una página no elige las suyas: el 500 salía con la caché de la página buena. El único
 // momento en que ya se sabe el estado y aún se pueden cambiar es al mandar la cabecera.
-
-export const NO_STORE = 'private, no-store'
 
 /** El canal con el que Node avisa de cada respuesta nueva de un servidor HTTP. */
 const RESPONSE_CREATED = 'http.server.response.created'

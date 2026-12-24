@@ -5,6 +5,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 import { NOINDEX_HEADER, isDevEnvironment } from '@/lib/dev-gate/dev-gate'
 import { isBlockedCrawler } from '@/lib/dev-gate/robots'
+import { NO_STORE } from '@/lib/http/reply'
 import { mediaFileRedirect } from '@/lib/media/file-redirect'
 import { cameThroughEdge, edgeSecretFrom } from '@/lib/members/client-ip'
 import { gonePage } from '@/lib/redirects/gone-page'
@@ -110,7 +111,7 @@ function hostResponse(routing: HostRouting): NextResponse | null {
       headers: { 'Content-Type': 'text/plain; charset=utf-8' },
     })
   }
-  return new NextResponse(null, { status: 404, headers: { 'Cache-Control': 'private, no-store' } })
+  return new NextResponse(null, { status: 404, headers: { 'Cache-Control': NO_STORE } })
 }
 
 /**
@@ -133,7 +134,7 @@ function forwarded(
 function blockedCrawlerResponse(request: NextRequest): NextResponse | null {
   if (request.nextUrl.pathname === '/robots.txt') return null
   if (!isBlockedCrawler(request.headers.get('user-agent'))) return null
-  return new NextResponse(null, { status: 403, headers: { 'Cache-Control': 'private, no-store' } })
+  return new NextResponse(null, { status: 403, headers: { 'Cache-Control': NO_STORE } })
 }
 
 /** Solo las lecturas: el panel sigue escribiendo y borrando por la API de Payload. */

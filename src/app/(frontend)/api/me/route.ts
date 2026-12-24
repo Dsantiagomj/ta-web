@@ -5,17 +5,16 @@
 // Apagada sin MEMBERS_ENABLED=1, como /api/auth/*.
 import { captureException } from '@sentry/nextjs'
 
+import { reply } from '@/lib/http/reply'
 import { getAccount } from '@/lib/members/account'
 import { membersEnabled, membersMode } from '@/lib/members/flags'
 import { hintFromMe, sessionEnded } from '@/lib/members/session-hint'
 
 export const dynamic = 'force-dynamic'
 
-const NO_STORE = 'private, no-store'
-
 export async function GET(request: Request): Promise<Response> {
   if (!membersEnabled(process.env)) {
-    return new Response(null, { status: 404, headers: { 'Cache-Control': NO_STORE } })
+    return reply(404)
   }
   try {
     const account = await getAccount(request.headers)
@@ -23,13 +22,13 @@ export async function GET(request: Request): Promise<Response> {
     const beta = membersMode(process.env) === 'beta'
     const body =
       !account.signedIn && sessionEnded(cookie, beta) ? { ...account, ended: true } : account
-    const response = Response.json(body, { headers: { 'Cache-Control': NO_STORE } })
+    const response = reply(200, body)
     const hint = hintFromMe(cookie, account.signedIn, beta)
     if (hint) response.headers.append('Set-Cookie', hint)
     return response
   } catch (error) {
     // Sin esto Next respondería su 500 sin Cache-Control; el error sigue llegando a Sentry.
     captureException(error)
-    return new Response(null, { status: 500, headers: { 'Cache-Control': NO_STORE } })
+    return reply(500)
   }
 }

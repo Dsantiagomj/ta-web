@@ -2,7 +2,8 @@ import { createServer, type RequestListener, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 
-import { NO_STORE, neverCacheErrors } from '@/lib/site/error-cache'
+import { NO_STORE } from '@/lib/http/reply'
+import { neverCacheErrors } from '@/lib/site/error-cache'
 import { SEARCH_PAGE_CACHE_CONTROL } from '@/lib/site/edge-cache'
 
 // Las cabeceras de next.config salen antes de saber si la página falla: un 500 de /buscar llevaba
