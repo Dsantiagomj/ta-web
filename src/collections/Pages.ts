@@ -15,6 +15,7 @@ import { validateOptionalUrl } from './Media'
 import { validateSlug } from './QuestGuides'
 import { importSnapshotField, publishedCollection } from './published-collection'
 import { pagesRevalidation } from './revalidate-guides'
+import { copySlugOnDuplicate } from './root-slug'
 import { SLUG_LABEL, slugAdmin } from './slug-field'
 
 const s = sitePageStrings.admin
@@ -103,6 +104,7 @@ export const Pages = publishedCollection({
       unique: true,
       index: true,
       validate: validateSlug,
+      hooks: { beforeDuplicate: [copySlugOnDuplicate] },
       admin: slugAdmin(s.slugDescription),
     },
     { ...stateField, admin: { ...stateField.admin, description: s.stateDescription } },

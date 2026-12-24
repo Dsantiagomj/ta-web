@@ -205,6 +205,70 @@ describe('lo importado y sus copias', () => {
     })
   })
 
+  // El botón «Duplicar» del panel guarda la copia como borrador, sin mandar nada más.
+  const duplicate = async (collection: CollectionSlug, id: number) =>
+    (await payload.duplicate({
+      collection,
+      id,
+      draft: true,
+      depth: 0,
+      user: editor,
+      overrideAccess: false,
+    })) as unknown as { id: number; slug: string } & Record<string, unknown>
+
+  it.each([
+    ['achievement-pages', 'achievement', 'achievements'],
+    ['achievement-groups', 'category', 'achievement-categories'],
+    ['dofus-guides', 'dofus', 'items'],
+  ] as const)(
+    'una copia de %s empieza sin su enlace a DofusDB: solo lo lleva un documento',
+    async (collection, link, source) => {
+      const dofusId = 990_521
+      await payload.delete({ collection: source, where: { dofusId: { equals: dofusId } } })
+      const linked = await payload.create({
+        collection: source,
+        data: { dofusId, name: 'De DofusDB' } as never,
+      })
+      const slug = nextSlug()
+      const original = await payload.create({
+        collection,
+        data: { name: 'Enlazado', slug, order: 907, [link]: linked.id } as never,
+      })
+      const copy = await duplicate(collection, original.id)
+      expect(copy[link] ?? null).toBeNull()
+      expect(copy.name).toBe('Enlazado')
+      const kept = await payload.findByID({ collection, id: original.id, depth: 0 })
+      expect((kept as unknown as Record<string, unknown>)[link]).toBe(linked.id)
+      await payload.delete({ collection, where: { slug: { like: slug } } })
+      await payload.delete({ collection: source, where: { dofusId: { equals: dofusId } } })
+    },
+  )
+
+  it.each([
+    ['quest-guides', { title: 'Guía' }],
+    ['achievement-pages', { name: 'Logro' }],
+    ['achievement-groups', { name: 'Metalogro' }],
+    ['dofus-guides', { name: 'Dofus', order: 908 }],
+    ['pages', { title: 'Página' }],
+    ['class-pages', { title: 'Clase', state: 'preparing' }],
+    ['dungeon-pages', { title: 'Mazmorra', state: 'preparing' }],
+  ] as const)(
+    'cada copia de %s sale con una dirección válida y libre',
+    async (collection, data) => {
+      const slug = nextSlug()
+      const original = await payload.create({ collection, data: { ...data, slug } as never })
+      const first = await duplicate(collection, original.id)
+      const second = await duplicate(collection, original.id)
+      const third = await duplicate(collection, first.id)
+      expect([first.slug, second.slug, third.slug]).toEqual([
+        `${slug}-copia`,
+        `${slug}-copia-2`,
+        `${slug}-copia-3`,
+      ])
+      await payload.delete({ collection, where: { slug: { like: slug } } })
+    },
+  )
+
   it('la copia de una página de logro pierde la marca de la importación de su prosa', async () => {
     const original = await payload.create({
       collection: 'achievement-pages',

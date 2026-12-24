@@ -17,6 +17,7 @@ import { validateOptionalUrl } from './Media'
 import { validateSlug } from './QuestGuides'
 import { importSnapshotField, publishedCollection } from './published-collection'
 import { sectionPagesRevalidation } from './revalidate-guides'
+import { copySlugOnDuplicate } from './root-slug'
 import { SLUG_LABEL, slugAdmin } from './slug-field'
 
 // Lo que comparten las páginas de clase y de mazmorra de Torre (backlog S-10 y S-11): el
@@ -128,6 +129,7 @@ export function sectionPageCollection(options: SectionPageOptions): CollectionCo
         unique: true,
         index: true,
         validate: validateSlug,
+        hooks: { beforeDuplicate: [copySlugOnDuplicate] },
         admin: slugAdmin(s.slugDescription),
       },
       {

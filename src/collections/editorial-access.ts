@@ -46,7 +46,11 @@ export const adminOrNotImported =
     return marker === 'originalUrl' ? { or: [empty, { [marker]: { equals: '' } }] } : empty
   }
 
-/** Una marca de importación no pasa a la copia de un documento. */
+/**
+ * Un campo que no pasa a la copia de un documento: una marca de importación, o un enlace que solo
+ * lleva un documento (`unique`). Devuelve null y no undefined: con undefined Payload deja el valor,
+ * y la copia de un enlace único no se guardaría.
+ */
 export const clearOnDuplicate: FieldHook = () => null
 
 /** El mismo permiso para un campo: un editor lo ve, pero no lo cambia. */

@@ -24,6 +24,7 @@ import { originalUrlAdmin, validateOptionalUrl } from './Media'
 import { fillFromQuest } from './quest-guide-autofill'
 import { importSnapshotField, publishedCollection } from './published-collection'
 import { questGuidesRevalidation } from './revalidate-guides'
+import { copySlugOnDuplicate } from './root-slug'
 import { rowLabel } from './row-label'
 import { SLUG_LABEL, slugAdmin } from './slug-field'
 import { slugFormatProblem } from '../lib/admin/slug'
@@ -445,6 +446,7 @@ export const QuestGuides = publishedCollection({
       unique: true,
       index: true,
       validate: validateGuideSlug,
+      hooks: { beforeDuplicate: [copySlugOnDuplicate] },
       admin: slugAdmin(guideStrings.admin.slugDescription),
     },
     // Pestañas sin nombre: solo ordenan el formulario; los datos se guardan igual (A-22).
