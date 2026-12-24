@@ -8,7 +8,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { blockMember } from '@/lib/comments/store'
 import { openStream } from '@/lib/live/hub'
 import { createMemberAuth } from '@/lib/members/auth'
-import { memberMute, memberTrade, memberTradeEvent } from '@/lib/members/schema'
+import { memberCommentBlock, memberMute, memberTrade, memberTradeEvent } from '@/lib/members/schema'
 import {
   handleCounterOffer,
   handleMyTrades,
@@ -353,7 +353,8 @@ describe('los avisos en vivo', () => {
   it('a quien ya no puede verlo no se le dice nada', async () => {
     const { lin, kiwi, id } = await open()
     const [toLin, toKiwi] = [tab(lin), tab(kiwi)]
-    await blockMember(db(), kiwi.id, 'panel')
+    // Solo el bloqueo: `blockMember` cancela además el intercambio, y no quedaría nada que contestar.
+    await db().insert(memberCommentBlock).values({ memberId: kiwi.id, blockedBy: 'panel' })
     const reject = { round: 1, action: 'reject' }
     expect((await call(kiwi, handleTradeState, id, reject)).status).toBe(200)
     await settled()

@@ -710,7 +710,7 @@ export const memberTradeItem = pgTable(
 
 // La conversación de un intercambio: los mensajes (`kind` `message`) y cada paso (`offer`, `counter`,
 // `accept`…), en la ronda en que pasaron. `body` es el mensaje, o el que acompaña a una oferta.
-// `hidden_by` y `reports_cleared_at`, como en `member_post_message`.
+// `hidden_by`: `moderator` si lo ocultó el panel.
 export const memberTradeEvent = pgTable(
   'member_trade_event',
   {
@@ -725,7 +725,6 @@ export const memberTradeEvent = pgTable(
     round: integer('round').notNull(),
     body: text('body'),
     hiddenBy: text('hidden_by'),
-    reportsClearedAt: moment('reports_cleared_at'),
     createdAt: moment('created_at').notNull().defaultNow(),
   },
   (table) => [
@@ -734,8 +733,8 @@ export const memberTradeEvent = pgTable(
   ],
 )
 
-// Los reportes de una persona (`event_id` nulo) o de un mensaje suyo: uno por persona y cosa
-// reportada. Quien lo recibe nunca sabe de quién es.
+// Los reportes de la otra persona (`event_id` nulo) o de un mensaje suyo: uno por persona y cosa
+// reportada. Quien lo recibe nunca sabe de quién es. `reviewed_at`: el panel ya lo miró.
 export const memberTradeReport = pgTable(
   'member_trade_report',
   {
@@ -749,6 +748,7 @@ export const memberTradeReport = pgTable(
       .references(() => member.id, { onDelete: 'cascade' }),
     reason: text('reason').notNull(),
     createdAt: moment('created_at').notNull().defaultNow(),
+    reviewedAt: moment('reviewed_at'),
   },
   (table) => [
     uniqueIndex('member_trade_report_trade_idx')
@@ -758,6 +758,10 @@ export const memberTradeReport = pgTable(
       .on(table.eventId, table.reporterId)
       .where(sql`${table.eventId} is not null`),
     index('member_trade_report_reporter_idx').on(table.reporterId),
+    // Lo que espera al panel, que se busca por su intercambio en cada limpieza.
+    index('member_trade_report_pending_idx')
+      .on(table.tradeId)
+      .where(sql`${table.reviewedAt} is null`),
   ],
 )
 

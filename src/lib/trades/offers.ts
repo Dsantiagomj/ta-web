@@ -12,6 +12,7 @@
 import { and, count, eq, gt, inArray, lte, or, sql } from '@payloadcms/db-postgres/drizzle'
 
 import { isBlocked, lockMemberComments } from '@/lib/comments/store'
+import { REPORTED_WAIT_MS } from '@/lib/conversations/rules'
 import { takeLimit } from '@/lib/members/account-http'
 import { MemberGoneError } from '@/lib/members/gone'
 import { premiumOf } from '@/lib/members/groups'
@@ -37,6 +38,7 @@ import {
   type TradeSoul,
   type TradeStatus,
 } from './rules'
+import { awaitsReview } from './safety'
 import { findListed, markedBy } from './store'
 
 type Tx = Parameters<Parameters<Drizzle['transaction']>[0]>[0]
@@ -416,15 +418,17 @@ const SWEEP_BATCH = 200
 
 /**
  * Borra los intercambios que ya no lee nadie, 7 días después de cerrarse o caducar, con su
- * conversación. En tandas y sin esperar a filas que otro tiene ocupadas.
+ * conversación; lo que espera una revisión, como mucho 30 más. En tandas y sin esperar a filas que otro tiene ocupadas.
  */
 export async function sweep(db: Drizzle, now: number): Promise<number> {
-  const over = sql`coalesce(${memberTrade.closedAt}, ${memberTrade.expiresAt})`
+  const endedAt = sql`coalesce(${memberTrade.closedAt}, ${memberTrade.expiresAt})`
+  const over = (time: number) => lte(endedAt, sql`${new Date(time).toISOString()}::timestamptz`)
+  const gone = now - CLOSED_TRADE_MS
   const old = db
     .select({ id: memberTrade.id })
     .from(memberTrade)
-    .where(lte(over, sql`${new Date(now - CLOSED_TRADE_MS).toISOString()}::timestamptz`))
-    .orderBy(over)
+    .where(and(over(gone), or(over(gone - REPORTED_WAIT_MS), sql`not ${awaitsReview}`)))
+    .orderBy(endedAt)
     .limit(SWEEP_BATCH)
     .for('update', { skipLocked: true })
   const removed = await db

@@ -5,7 +5,7 @@ import type { PgColumn } from '@payloadcms/db-postgres/drizzle/pg-core'
 
 import { endMember } from '@/lib/live/hub'
 import { breedById, breedImage, isGender } from '@/lib/members/breeds'
-import { holdMember } from '@/lib/members/locks'
+import { holdMember, retryDeadlocks } from '@/lib/members/locks'
 import { decodeCursor, encodeCursor, isUuid } from '@/lib/members/page-cursor'
 import {
   member,
@@ -15,6 +15,7 @@ import {
   memberProfile,
 } from '@/lib/members/schema'
 import type { Drizzle } from '@/lib/members/viewer'
+import { cancelTrades } from '@/lib/trades/cancel'
 
 import {
   AUTO_HIDE_REPORTS,
@@ -444,17 +445,24 @@ async function showComment(
 
 /**
  * Bloquea a un miembro (S20.7): no comenta más y sus comentarios publicados se ocultan
- * (`hidden_by = block`). Repetirlo no cambia nada.
+ * (`hidden_by = block`). Lo que tuviera acordado en el intercambio de almas se cancela, y no vuelve
+ * al desbloquearlo. Repetirlo no cambia nada.
  */
 export async function blockMember(db: Drizzle, memberId: string, by: string): Promise<void> {
-  await db.transaction(async (tx) => {
-    await lockMemberComments(tx, memberId)
-    await tx.insert(memberCommentBlock).values({ memberId, blockedBy: by }).onConflictDoNothing()
-    await tx
-      .update(memberComment)
-      .set({ status: 'hidden', hiddenBy: 'block' })
-      .where(and(eq(memberComment.memberId, memberId), eq(memberComment.status, 'published')))
-  })
+  // Sus intercambios se cruzan con el borrado de la cuenta de la otra persona.
+  await retryDeadlocks(() =>
+    db.transaction(async (tx) => {
+      // Antes que el bloqueo y los comentarios (members/locks.ts).
+      if (!(await holdMember(tx, memberId))) return
+      await lockMemberComments(tx, memberId)
+      await tx.insert(memberCommentBlock).values({ memberId, blockedBy: by }).onConflictDoNothing()
+      await tx
+        .update(memberComment)
+        .set({ status: 'hidden', hiddenBy: 'block' })
+        .where(and(eq(memberComment.memberId, memberId), eq(memberComment.status, 'published')))
+      await cancelTrades(tx, memberId, Date.now())
+    }),
+  )
   endMember(memberId)
 }
 

@@ -9,7 +9,9 @@ import type { getPayload } from 'payload'
 import { isAdminUser } from '@/collections/editorial-access'
 
 import { endMember } from '../live/hub'
+import { cancelTrades } from '../trades/cancel'
 import { GrantError, type GrantActor } from './grants'
+import { holdMember, retryDeadlocks } from './locks'
 import { member, memberBlock, memberDevice, memberSession } from './schema'
 
 type Drizzle = Awaited<ReturnType<typeof getPayload>>['db']['drizzle']
@@ -95,8 +97,8 @@ async function requireMember(db: Drizzle, memberId: string): Promise<void> {
 
 /**
  * Bloquea una cuenta: no abre más sesiones (auth.ts, `session.create.before`) y las que tenía
- * se cierran ya (la caché de la cookie las deja vivir 5 minutos como mucho). Repetirlo no hace
- * nada nuevo. `blocked_by` es el id del usuario del panel.
+ * se cierran ya (la caché de la cookie las deja vivir 5 minutos como mucho). Sus intercambios de
+ * almas en marcha se cancelan: nadie espera a quien ya no puede entrar. Repetirlo no hace nada nuevo. `blocked_by` es el id del usuario del panel.
  */
 export async function blockMember(
   db: Drizzle,
@@ -107,10 +109,15 @@ export async function blockMember(
   await requireMember(db, memberId)
   const id = (actor as { id?: unknown } | null | undefined)?.id
   const by = id == null ? null : String(id)
-  await db.transaction(async (tx) => {
-    await tx.insert(memberBlock).values({ memberId, blockedBy: by }).onConflictDoNothing()
-    await tx.delete(memberSession).where(eq(memberSession.userId, memberId))
-  })
+  // Sus intercambios se cruzan con el borrado de la cuenta de la otra persona.
+  await retryDeadlocks(() =>
+    db.transaction(async (tx) => {
+      if (!(await holdMember(tx, memberId))) return
+      await tx.insert(memberBlock).values({ memberId, blockedBy: by }).onConflictDoNothing()
+      await tx.delete(memberSession).where(eq(memberSession.userId, memberId))
+      await cancelTrades(tx, memberId, Date.now())
+    }),
+  )
   endMember(memberId)
 }
 

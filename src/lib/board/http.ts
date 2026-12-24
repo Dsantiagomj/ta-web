@@ -21,6 +21,7 @@ import { parseMessageBody, parseUntil } from '@/lib/conversations/rules'
 import { takeLimit } from '@/lib/members/account-http'
 import { decodeCursor, isUuid } from '@/lib/members/page-cursor'
 import { isServer } from '@/lib/members/servers'
+import { tradesEnabled } from '@/lib/trades/flag'
 
 import { announce, boardAnnouncer } from './announce'
 import { boardEnabled } from './flag'
@@ -90,8 +91,9 @@ const guarded = (
   request: Request,
   deps: BoardDeps,
   run: (context: Context) => Promise<Response>,
+  enabled = boardEnabled,
 ): Promise<Response> =>
-  memberRoute(request, deps, { enabled: boardEnabled, sweepNowAndThen }, ({ viewer, ...context }) =>
+  memberRoute(request, deps, { enabled, sweepNowAndThen }, ({ viewer, ...context }) =>
     run({ ...context, memberId: viewer.memberId, places: deps.places ?? cachedPlaces }),
   )
 
@@ -428,10 +430,16 @@ export function handleBoardReport(
 const settled = (result: 'ok' | 'own' | 'not_found') =>
   result === 'ok' ? reply(204) : result === 'own' ? reply(403, { error: 'own' }) : notFound()
 
+/** Un bloqueo entre dos personas vale en el tablero y en los intercambios: basta con uno encendido. */
+const mutesEnabled: typeof boardEnabled = (env) => boardEnabled(env) || tradesEnabled(env)
+
 /** GET /api/tablero/bloqueos: a quién bloqueó quien pregunta, el último primero. */
 export function handleBoardMutes(request: Request, deps: BoardDeps = {}): Promise<Response> {
-  return guarded(request, deps, async ({ db, memberId }) =>
-    reply(200, { people: await mutedPeople(db, memberId) }),
+  return guarded(
+    request,
+    deps,
+    async ({ db, memberId }) => reply(200, { people: await mutedPeople(db, memberId) }),
+    mutesEnabled,
   )
 }
 
@@ -441,11 +449,12 @@ export function handleBoardMute(
   personId: string,
   deps: BoardDeps = {},
 ): Promise<Response> {
-  return guarded(request, deps, async (context) => {
+  const run = async (context: Context) => {
     if (!(await spendsEdit(context))) return rateLimited(BOARD_LIMITS.edit.windowMs)
     const { db, memberId, now } = context
     return settled(await mutePerson(db, memberId, personId, now))
-  })
+  }
+  return guarded(request, deps, run, mutesEnabled)
 }
 
 /**
@@ -457,9 +466,10 @@ export function handleBoardUnmute(
   personId: string,
   deps: BoardDeps = {},
 ): Promise<Response> {
-  return guarded(request, deps, async (context) => {
+  const run = async (context: Context) => {
     if (!(await spendsEdit(context))) return rateLimited(BOARD_LIMITS.edit.windowMs)
     await unmutePerson(context.db, context.memberId, personId)
     return reply(204)
-  })
+  }
+  return guarded(request, deps, run, mutesEnabled)
 }
