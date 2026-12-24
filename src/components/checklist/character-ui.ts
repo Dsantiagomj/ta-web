@@ -4,7 +4,8 @@
 // Lee los personajes de `ta-web:character`, que solo existe con sesión, y solo se pinta con dos o
 // más. Sin cuenta, o con un personaje, la cabecera queda como la sirvió el servidor (ISR) y lo que
 // se pinta (character-chip.ts) no se descarga: la checklist va justa de peso (DESIGN.md,
-// Performance budgets).
+// Performance budgets). Su sitio (`.ck-who`) sí se pone en el momento, con su alto
+// (character-ui.css): nada salta cuando llega, y el botón del grupo ya tiene dónde ir.
 //
 // No cambia de personaje: lo pide con PICK_CHARACTER_EVENT al menú de la cuenta, que es quien
 // sincroniza; cuando termina, `ta-web:character` cambia y llega aquí como `storage`.
@@ -40,6 +41,7 @@ export function startCharacterUi({
   host?: HTMLElement | null
 }): CharacterUi {
   let characters: Characters | null = readCharacters(safeStorage)
+  let slot: HTMLElement | null = null
   let chip: CharacterChip | null = null
   let loading = false
   let stopped = false
@@ -52,16 +54,26 @@ export function startCharacterUi({
     if (!characters || !active) {
       chip?.destroy()
       chip = null
-    } else if (chip) {
+      slot?.remove()
+      slot = null
+      return
+    }
+    if (!slot) {
+      slot = document.createElement('div')
+      slot.className = 'ck-who'
+      host.append(slot)
+    }
+    if (chip) {
       chip.paint(characters, active)
     } else if (!loading) {
       loading = true
       import('./character-chip')
         .then(({ createCharacterChip }) => {
           loading = false
-          if (stopped) return
-          chip = createCharacterChip(host, pick)
-          // Con los personajes de ahora: pudieron cambiar mientras llegaba, o ya no hacer falta.
+          // Ya no hace falta: se salió de la página, o quedó un solo personaje.
+          if (stopped || !slot) return
+          chip = createCharacterChip(slot, pick)
+          // Con los personajes de ahora: pudieron cambiar mientras llegaba.
           paint()
         })
         .catch((error: unknown) => {
@@ -99,6 +111,7 @@ export function startCharacterUi({
       stopped = true
       window.removeEventListener('online', paint)
       chip?.destroy()
+      slot?.remove()
       document.documentElement.removeAttribute('data-ck-ro')
     },
   }

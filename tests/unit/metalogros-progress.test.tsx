@@ -89,7 +89,7 @@ async function start() {
 
 /** El selector de personaje llega aparte, después de la cuenta (character-chip.ts). */
 const switcher = () =>
-  vi.waitFor(() => expect(document.querySelectorAll('.ck-who')).toHaveLength(1))
+  vi.waitFor(() => expect(document.querySelectorAll('.ck-chip')).toHaveLength(1))
 
 const $ = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector)
 const text = (selector: string) => $(selector)?.textContent ?? null

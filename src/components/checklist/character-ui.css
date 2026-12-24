@@ -4,7 +4,7 @@
    buscador y los títulos de la lista (.who-*) van en site.css, con el menú de la cuenta. */
 
 .ck-who {
-  /* La animación de entrada le da su propio contexto de apilado: sin z-index, la barra de
+  /* La animación de entrada da a lo de dentro su propio contexto de apilado: sin z-index, la barra de
      progreso y las pestañas de la ventana (z-index 1 y 2) tapan la lista y el aviso. Abierta,
      sube a la capa de los menús. */
   position: relative;
@@ -13,7 +13,13 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
+  /* El alto del botón: el sitio está antes de que lleguen el botón y su letrero. */
+  min-height: 2.25rem;
   margin-top: 0.625rem;
+}
+
+/* Entra lo que llega, no su sitio. */
+.ck-who > :is(.ck-who__l, .ck-who__pick) {
   /* backwards y no both: una animación de transform que sigue aplicada al acabar hace de esta
      caja el bloque contenedor de lo fijo de dentro, y la hoja del grupo en el móvil se pegaba a
      ella en vez de al borde de la pantalla (UX-08). */
@@ -398,6 +404,10 @@
 
 /* Con el dedo, 44px (DESIGN.md, Accessibility). */
 @media (pointer: coarse) {
+  .ck-who {
+    min-height: 2.75rem;
+  }
+
   .ck-chip {
     height: 2.75rem;
   }

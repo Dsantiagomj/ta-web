@@ -17,7 +17,7 @@ import {
 import { progressStrings } from '@/components/checklist/progress-strings'
 import { achievementProgressStrings as s } from '@/lib/achievements/progress-strings'
 import { localStore } from '@/lib/browser-storage/storage'
-import { onCharacterChange } from '@/lib/checklists/progress/character'
+import { onCharacterChange, readCharacters } from '@/lib/checklists/progress/character'
 import { onProgressChange } from '@/lib/checklists/progress/follow'
 import { isQuestDone } from '@/lib/checklists/progress/quest-done'
 import { readProgress } from '@/lib/checklists/progress/store'
@@ -174,7 +174,8 @@ export function startMetalogrosProgress(
     if (open) paintZone(open, isDone)
     sum.hidden = total === 0
     if (total > 0) fillSum(sum, done, total)
-    host.toggleAttribute('data-solo', !pick.firstChild)
+    // Por cuántos personajes hay, no por si el selector está: se descarga aparte y llega después.
+    host.toggleAttribute('data-solo', (readCharacters(storage)?.list.length ?? 0) < 2)
   }
   const reread = () => {
     who.refresh()
