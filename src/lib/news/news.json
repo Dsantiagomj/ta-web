@@ -1,6 +1,11 @@
 {
   "next": null,
-  "quiet": [],
+  "quiet": [
+    {
+      "version": "v1.30.1",
+      "reason": "Arreglos pequeños, menos JavaScript con sesión y limpieza interna"
+    }
+  ],
   "days": [
     {
       "date": "2026-12-24",

@@ -6,6 +6,27 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ## Sin publicar
 
+## v1.30.1 (2026-12-24)
+
+### Mejoras
+
+- **cuentas:** las páginas con sesión bajan menos JavaScript, y tienen su límite ([#692](https://github.com/Dsantiagomj/ta-web/pull/692)).
+
+### Arreglos
+
+- **personajes:** si el selector no se puede bajar, su hueco se quita ([#687](https://github.com/Dsantiagomj/ta-web/pull/687)).
+- **panel:** lo que se borra de una conversación se va en vivo, y los números bajan al decidir ([#689](https://github.com/Dsantiagomj/ta-web/pull/689)).
+- **checklists:** el panel del grupo no se abre si ya seguiste con otra cosa ([#694](https://github.com/Dsantiagomj/ta-web/pull/694)).
+- **checklists:** el panel del grupo tampoco se abre si te fuiste con el teclado o a otro control ([#696](https://github.com/Dsantiagomj/ta-web/pull/696)).
+
+### Interno
+
+- **comentarios:** la isla se reparte en el hilo, el comentario, la caja y el reporte ([#685](https://github.com/Dsantiagomj/ta-web/pull/685)).
+- **tablero:** el tablero y los intercambios pasan por memberRoute ([#688](https://github.com/Dsantiagomj/ta-web/pull/688)).
+- **checklists:** ChecklistParts.tsx y checklist.css se reparten por piezas ([#690](https://github.com/Dsantiagomj/ta-web/pull/690)).
+- **cabecera:** SiteHeader.tsx y AccountButton.tsx se reparten por piezas ([#691](https://github.com/Dsantiagomj/ta-web/pull/691)).
+- **agentes:** el mapa del repo pasa a su documento y AGENTS.md vuelve a decir lo que hay ([#693](https://github.com/Dsantiagomj/ta-web/pull/693)).
+
 ## v1.30.0 (2026-12-24)
 
 ### Nuevo
