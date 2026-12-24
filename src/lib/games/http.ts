@@ -12,20 +12,20 @@ import { memberRoute, type RouteDeps } from '../members/route'
 import { memberDb } from '../members/viewer'
 import { answerRound, CHALLENGE_LIMIT, showRound } from './challenge'
 import { gameDay } from './day'
-import { dealRounds } from './deal'
+import { challengeSeed, dealRounds } from './deal'
 import { clampCell } from './geometry'
 import { gameImage } from './images'
 import { readLadder } from './ladder'
 import { foldName } from './names'
 import { MAPS, MONSTERS } from './pool'
 import type { GameStart, MapAnswer, MonsterAnswer, MonsterMiss, Round } from './protocol'
-import { GAMES, mapDistance, mapPoints, monsterPoints, ROUND_SECONDS } from './rules'
+import { GAMES, GRACE_SECONDS, mapDistance, mapPoints, monsterPoints, ROUND_SECONDS } from './rules'
 import type { Game, Mode } from './rules'
 import { openPlay, sealPlay, type Play } from './token'
 
 const MAX_BODY_BYTES = 4096
-/** Lo que se perdona entre que el servidor enseña una ronda y el navegador la tiene pintada. */
-const GRACE_SECONDS = 5
+/** Lo que puede tardar en llegar una respuesta que salió a tiempo. */
+const TRAVEL_SECONDS = 5
 /** Un minuto en la CDN y nada en el navegador, como los comentarios. */
 const PUBLIC_LADDER = 'public, max-age=0, s-maxage=60'
 
@@ -96,7 +96,7 @@ export function handleChallenge(request: Request, deps: RouteDeps = {}): Promise
     const turn = await showRound(db, { memberId, game, day: before?.day }, new Date(now))
     if (!turn) return reply(409, { error: 'played' })
     const { day, round: at, points: total, misses } = turn
-    const rounds = deal(game, `${game}:${day}`)
+    const rounds = deal(game, challengeSeed(secret, game, day))
     const elapsed = Math.min(ROUND_SECONDS[game], (now - turn.shownAt.getTime()) / 1000)
     const play: Play = { game, mode: 'reto', day, rounds, at, total, misses }
     return reply(200, startOf(play, secret, Math.max(0, elapsed)))
@@ -178,7 +178,8 @@ export async function handleGameAnswer(request: Request, deps: RouteDeps = {}): 
 
 /**
  * POST /api/juegos/reto/respuesta: lo mismo en el reto del día. Los segundos no pueden ser menos de
- * los que contó el servidor. Si el reto ya no va por esa ronda, un 409 `stale`.
+ * los que contó el servidor, y una respuesta que llega con la ronda acabada cierra la ronda sin
+ * puntos, sea la que sea. Si el reto ya no va por esa ronda, un 409 `stale`.
  */
 export function handleChallengeAnswer(request: Request, deps: RouteDeps = {}): Promise<Response> {
   return memberRoute(request, deps, CHALLENGE, async ({ db, memberId, now, env }) => {
@@ -189,8 +190,12 @@ export function handleChallengeAnswer(request: Request, deps: RouteDeps = {}): P
     if (!answer) return invalid()
     const { play, grade, elapsed } = answer
     const key = { memberId, game: play.game, day: play.day, round: play.at }
+    const last = ROUND_SECONDS[play.game] + GRACE_SECONDS + TRAVEL_SECONDS
     const answered = await answerRound(db, key, new Date(now), (misses, waited) =>
-      grade(misses, Math.max(elapsed, waited - GRACE_SECONDS)),
+      (waited > last ? graderOf(play, null)! : grade)(
+        misses,
+        Math.max(elapsed, waited - GRACE_SECONDS),
+      ),
     )
     if (!answered) return reply(409, { error: 'stale' })
     return respond(play, answered.graded, answered.points, secret)

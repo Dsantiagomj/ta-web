@@ -7,8 +7,8 @@ import { apiFetch } from '@/lib/site/api-fetch'
 import { MAY_HAVE_SESSION } from '@/lib/site/session-hint'
 
 export type LadderState = {
-  /** `loading` también al volver a pedirla: `ladder` es entonces la de antes. */
-  at: 'loading' | 'ready' | 'failed'
+  /** `loading` también al volver a pedirla: `ladder` es entonces la de antes. `off`: sin cuentas no hay. */
+  at: 'loading' | 'ready' | 'failed' | 'off'
   ladder: Ladder | null
 }
 
@@ -25,7 +25,8 @@ function set(next: LadderState) {
   listeners.forEach((listener) => listener())
 }
 
-async function ask(): Promise<Ladder> {
+/** La clasificación, o `null` si las cuentas están apagadas. */
+async function ask(): Promise<Ladder | null> {
   const url = '/api/juegos/clasificacion'
   const signal = AbortSignal.timeout(15_000)
   let answer = MAY_HAVE_SESSION.test(document.cookie)
@@ -34,6 +35,7 @@ async function ask(): Promise<Ladder> {
   if (!answer || answer.status === 401) {
     answer = await apiFetch<Ladder>(url, { signal, cache: 'default' })
   }
+  if (answer.status === 404) return null
   if (!answer.ok || !answer.data) throw new Error(`${url} respondió ${answer.status}`)
   return answer.data
 }
@@ -44,7 +46,7 @@ export async function loadLadder(): Promise<void> {
   set({ ...state, at: 'loading' })
   try {
     const ladder = await ask()
-    if (mine === asked) set({ at: 'ready', ladder })
+    if (mine === asked) set({ at: ladder ? 'ready' : 'off', ladder })
   } catch {
     if (mine === asked) set({ ...state, at: 'failed' })
   }

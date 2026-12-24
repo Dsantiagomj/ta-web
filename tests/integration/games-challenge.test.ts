@@ -172,6 +172,14 @@ describe('el reto del día', () => {
     expect(await rowOf(lin)).toMatchObject({ round: 5, points: 5000, open: false })
     const again = await start(lin)
     expect(again).toMatchObject({ status: 409, body: { error: 'played' } })
+    // Sale del secreto del servidor: con otro, es otro.
+    const elsewhere: typeof handleChallenge = (request, given) =>
+      handleChallenge(request, {
+        ...given,
+        env: { ...ENV, BETTER_AUTH_SECRET: 'otro-secreto-de-pruebas-de-integracion-0123456789' },
+      })
+    const other = await call(elsewhere, await person('Mia'), { game: 'mapa' })
+    expect(other.body.round).not.toEqual(first.body.round)
     // El otro juego es otro reto.
     expect((await start(lin, 'monstruo')).status).toBe(200)
     pass(86_400)
@@ -224,6 +232,29 @@ describe('el reto del día', () => {
     // Dice que tardó 0 segundos y manda el token de antes del fallo: cuentan 15 y un fallo.
     const { body } = await answer(lin, token, name, 0)
     expect(body).toMatchObject({ ok: true, points: 550, total: 550 })
+  })
+
+  it('una respuesta que llega con la ronda acabada no vale nada', async () => {
+    const lin = await person('Lin')
+    const map = (await start(lin)).body
+    const { x, y } = mapOf(map.round.image)
+    pass(3600)
+    const late = await answer(lin, map.token, [x, y])
+    expect(late.body).toMatchObject({ points: 0, total: 0, distance: null, answer: { x, y } })
+    const monster = (await start(lin, 'monstruo')).body
+    pass(3600)
+    // Ni siquiera un nombre que no era deja seguir probando.
+    const wrong = await answer(lin, monster.token, 'Otro')
+    expect(wrong.body).toMatchObject({ ok: false, points: 0, total: 0 })
+    expect(await rowOf(lin, 'monstruo')).toMatchObject({ round: 1, points: 0 })
+  })
+
+  it('la que sale justo al acabar el tiempo cuenta, aunque la imagen y la red tardaran', async () => {
+    const lin = await person('Lin')
+    const { token, round } = (await start(lin)).body
+    pass(98)
+    const { x, y } = mapOf(round.image)
+    expect((await answer(lin, token, [x, y], 90)).body.points).toBe(1000)
   })
 
   it('el que empieza antes de medianoche se acaba después, pero no al día siguiente', async () => {

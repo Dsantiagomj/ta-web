@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { gameDay } from '@/lib/games/day'
-import { dealRounds } from '@/lib/games/deal'
+import { challengeSeed, dealRounds } from '@/lib/games/deal'
 import { cellAt, cellCenter, clampCell, WORLD } from '@/lib/games/geometry'
 import { mapDistance, mapPoints, monsterPoints, pixelStep } from '@/lib/games/rules'
 
@@ -53,10 +53,14 @@ describe('las rondas', () => {
   })
 
   it('las del reto son las mismas para el mismo día y juego, y otras si cambia uno', () => {
-    const daily = dealRounds(290, 'mapa:2026-12-24')
-    expect(dealRounds(290, 'mapa:2026-12-24')).toEqual(daily)
-    expect(dealRounds(290, 'mapa:2026-12-25')).not.toEqual(daily)
-    expect(dealRounds(290, 'monstruo:2026-12-24')).not.toEqual(daily)
+    const roundsOf = (...seed: Parameters<typeof challengeSeed>) =>
+      dealRounds(290, challengeSeed(...seed))
+    const daily = roundsOf('secreto', 'mapa', '2026-12-24')
+    expect(roundsOf('secreto', 'mapa', '2026-12-24')).toEqual(daily)
+    expect(roundsOf('secreto', 'mapa', '2026-12-25')).not.toEqual(daily)
+    expect(roundsOf('secreto', 'monstruo', '2026-12-24')).not.toEqual(daily)
+    // Sin el secreto del servidor no se puede calcular el de mañana.
+    expect(roundsOf('otro', 'mapa', '2026-12-24')).not.toEqual(daily)
   })
 
   it('el día cambia a medianoche en Madrid, en invierno y en verano', () => {

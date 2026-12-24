@@ -78,6 +78,13 @@ describe('la entrada de los juegos', () => {
     expect(links(1)[0]).toEqual(['Seguir con el reto de hoy', '/juegos/monstruo?modo=reto'])
   })
 
+  it('con las cuentas apagadas no hay reto ni clasificación, y la partida libre sigue', async () => {
+    await show({ [PUBLIC]: 404 })
+    expect(links(0)).toEqual([['Partida libre', '/juegos/mapa?modo=libre']])
+    expect(links(1)).toEqual([['Partida libre', '/juegos/monstruo?modo=libre']])
+    expect(host.querySelector('.jg-ranking')).toBeNull()
+  })
+
   it('con la sesión cerrada lee la de todos', async () => {
     signedIn()
     await show({ [MEMBER]: 401, [PUBLIC]: EMPTY })

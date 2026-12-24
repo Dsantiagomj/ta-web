@@ -12,7 +12,7 @@ import { answerMonster, monsterNames, MovedOn } from './api'
 import { Hud } from './Hud'
 import { Reload } from './MapRound'
 import { playStrings as p } from './play-strings'
-import { focus, type RoundProps } from './round'
+import { focus, graceOf, type RoundProps } from './round'
 import { suggest } from './suggest'
 import { useClock } from './use-clock'
 
@@ -32,7 +32,10 @@ export function MonsterRound(props: RoundProps) {
   // Cada fallo devuelve una partida nueva, con el fallo apuntado.
   const token = useRef(props.token)
   const busy = useRef(false)
-  const clock = useClock(SECONDS, !!strip && !answer, () => void send(null), props.elapsed)
+  const clock = useClock(SECONDS, !!strip && !answer, () => void send(null), {
+    from: props.elapsed,
+    grace: graceOf(mode),
+  })
 
   /** El nombre elegido, o `null` si se acabó el tiempo. */
   async function send(name: string | null): Promise<void> {

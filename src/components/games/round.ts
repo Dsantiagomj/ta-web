@@ -1,5 +1,5 @@
 import type { GameStart, Round } from '@/lib/games/protocol'
-import type { Mode } from '@/lib/games/rules'
+import { GRACE_SECONDS, type Mode } from '@/lib/games/rules'
 
 /** Lo que queda de una ronda en la lista del final. */
 export type Row = { image: string; title: string; detail: string; points: number }
@@ -14,6 +14,9 @@ export type RoundProps = GameStart & {
   /** El reto va por otra ronda, o ya no hay sesión: se retoma donde esté. */
   onMoved: () => void
 }
+
+/** Lo que espera el reloj a la imagen: en el reto, lo mismo que el servidor; si no, lo que tarde. */
+export const graceOf = (mode: Mode) => (mode === 'reto' ? GRACE_SECONDS : Infinity)
 
 /** Pone el foco sin mover la página. */
 export const focus = (el: HTMLElement | null) => el?.focus({ preventScroll: true })

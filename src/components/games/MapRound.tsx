@@ -10,7 +10,7 @@ import { ROUND_SECONDS, type Cell } from '@/lib/games/rules'
 import { answerMap, MovedOn } from './api'
 import { Hud } from './Hud'
 import { playStrings as p } from './play-strings'
-import { focus, type RoundProps } from './round'
+import { focus, graceOf, type RoundProps } from './round'
 import { useClock } from './use-clock'
 import { WorldMap } from './world-map'
 
@@ -32,7 +32,7 @@ export function MapRound(props: RoundProps) {
     ROUND_SECONDS.mapa,
     capture === 'shown' && sending === 'no',
     () => void send(),
-    props.elapsed,
+    { from: props.elapsed, grace: graceOf(mode) },
   )
 
   async function send() {
@@ -170,7 +170,7 @@ export function MapRound(props: RoundProps) {
   )
 }
 
-/** Cuando la imagen no llega: el tiempo no corre y se puede pedir otra vez. */
+/** Cuando la imagen no llega: se puede pedir otra vez. En el reto, el servidor sigue contando. */
 export function Reload({ onClick }: { onClick: () => void }) {
   return (
     <div className="jg-lost" role="alert">

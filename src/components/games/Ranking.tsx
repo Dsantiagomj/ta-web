@@ -12,6 +12,7 @@ import { loadLadder, useLadder } from './use-ladder'
 /** La clasificación del mes de cada juego, debajo de los dos. */
 export function Ranking() {
   const { at, ladder } = useLadder()
+  if (at === 'off') return null
   return (
     <section className="jg-ranking" id="clasificacion" aria-labelledby="jg-ranking">
       <h2 id="jg-ranking">{s.ranking.title}</h2>
