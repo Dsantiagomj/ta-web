@@ -38,7 +38,8 @@ export interface ImportDialogProps {
 // cargan esos módulos o los que usan, y uno que comparten la página y este trozo diferido deja de
 // fundirse en el trozo de entrada (Turbopack), lo que suma unos 250 B gzip a cada guía, al borde
 // de los 155 KB. Pinta la misma casilla y la misma barra (las clases `checkbox` y `progress` de
-// ui.css) y botones con sus tokens en import-dialog.css.
+// ui.css) y botones con sus tokens en import-dialog.css. `Dialog` sí: las guías solo lo
+// cargan en trozos diferidos como este.
 function Bar({ value, label }: { value: number; label: string }) {
   const pct = Math.min(Math.max(Math.round(value), 0), 100)
   return (

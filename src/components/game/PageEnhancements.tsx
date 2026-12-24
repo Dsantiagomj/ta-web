@@ -1,31 +1,17 @@
 'use client'
 
-import { type CSSProperties, type ComponentType, useEffect, useRef, useState } from 'react'
+import { type ComponentType, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { copyText } from '@/components/ui/copy-text'
-import { IconButton } from '@/components/ui/IconButton'
-import { uiStrings } from '@/components/ui/strings'
 import { prepareToast } from '@/components/ui/toast'
 
 import { copyButtons } from './copy-buttons'
-import { CloseIcon } from './icons'
+import type { ImageViewer, Viewed } from './ImageViewer'
 import { gameStrings } from './strings'
 
 const s = gameStrings.coordinates
-const f = uiStrings.figure
 const COPIED_MS = 1600
-
-/** La imagen que enseña el visor, leída del enlace de la captura (Figure): el original. */
-interface Viewed {
-  src: string
-  alt: string
-  width: number
-  height: number
-  caption?: string
-  theme?: string
-  mode?: string
-}
 
 /**
  * La única isla de las páginas de guía (DESIGN.md, Coordinates chip, Video facade, Figure
@@ -36,10 +22,8 @@ interface Viewed {
  * archivo y la lista de la bolsa se ve abierta.
  */
 export function PageEnhancements() {
-  const [viewed, setViewed] = useState<Viewed | null>(null)
-  const viewer = useRef<HTMLDialogElement>(null)
-  // El enlace que abrió el visor: recupera el foco al cerrarlo.
-  const opener = useRef<HTMLElement | null>(null)
+  // El visor de capturas: su módulo llega con import() al abrir la primera.
+  const [viewer, setViewer] = useState<{ Viewer: typeof ImageViewer; viewed: Viewed } | null>(null)
   // Los comentarios (DESIGN.md, Quest comments): su módulo llega con import() al acercarse.
   const [comments, setComments] = useState<{
     mount: Element
@@ -83,11 +67,6 @@ export function PageEnhancements() {
     }
   }, [])
 
-  // Sincroniza el visor con el <dialog> nativo: showModal() al elegir una imagen.
-  useEffect(() => {
-    if (viewed && !viewer.current?.open) viewer.current?.showModal()
-  }, [viewed])
-
   // Escucha los clics y las teclas del documento (delegación) y usa el portapapeles.
   useEffect(() => {
     prepareToast()
@@ -119,24 +98,12 @@ export function PageEnhancements() {
       player.focus()
     }
 
-    const view = (link: HTMLAnchorElement) => {
-      const image = link.querySelector('img')
-      // El visor toma el tema y el modo de donde está la captura (las secciones de /sistema).
-      const scope = link.closest<HTMLElement>('[data-theme]')
-      // El tamaño del original (Figure); sin él, el de la miniatura, que tiene su proporción.
-      const size = (name: 'width' | 'height') =>
-        Number(link.getAttribute(`data-image-${name}`) ?? image?.getAttribute(name)) || 1
-      opener.current = link
-      setViewed({
-        src: link.href,
-        alt: image?.alt ?? '',
-        width: size('width'),
-        height: size('height'),
-        caption: link.closest('figure')?.querySelector('figcaption')?.textContent ?? undefined,
-        theme: scope?.dataset.theme,
-        mode: scope?.dataset.mode,
-      })
-    }
+    const view = (link: HTMLAnchorElement) =>
+      import('./ImageViewer').then(
+        (m) => setViewer({ Viewer: m.ImageViewer, viewed: m.readFigure(link) }),
+        // Si no se puede bajar, el enlace hace lo suyo, como sin JavaScript.
+        () => location.assign(link.href),
+      )
 
     // La bolsa: un botón de divulgación. El estado vive en su aria-expanded, y el CSS
     // enseña la lista según él (game.css, data-js).
@@ -201,7 +168,7 @@ export function PageEnhancements() {
       const figure = target?.closest<HTMLAnchorElement>('a[data-image-viewer]')
       if (figure) {
         event.preventDefault()
-        view(figure)
+        void view(figure)
       }
     }
 
@@ -249,8 +216,6 @@ export function PageEnhancements() {
     }
   }, [])
 
-  const close = () => viewer.current?.close()
-
   return (
     <>
       {comments &&
@@ -258,44 +223,7 @@ export function PageEnhancements() {
           <comments.Island guideId={Number(comments.mount.getAttribute('data-comments'))} />,
           comments.mount,
         )}
-      {/* Esc lo cierra el navegador; el clic fuera de la imagen cae en el propio <dialog>. */}
-      <dialog
-        ref={viewer}
-        className="viewer"
-        aria-label={f.viewer}
-        data-theme={viewed?.theme}
-        data-mode={viewed?.mode}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) close()
-        }}
-        // La imagen se queda dentro del visor cerrado: así se ve salir (DESIGN.md, Motion).
-        onClose={() => opener.current?.focus()}
-      >
-        {viewed && (
-          <>
-            <IconButton
-              label={f.close}
-              icon={<CloseIcon />}
-              className="viewer__close"
-              onClick={close}
-            />
-            <figure className="viewer__figure">
-              {/* El original, ajustado a la pantalla hasta el doble de su tamaño (ui.css). */}
-              <picture>
-                <img
-                  src={viewed.src}
-                  alt={viewed.alt}
-                  width={viewed.width}
-                  height={viewed.height}
-                  className="viewer__image"
-                  style={{ '--w': viewed.width, '--h': viewed.height } as CSSProperties}
-                />
-              </picture>
-              {viewed.caption && <figcaption>{viewed.caption}</figcaption>}
-            </figure>
-          </>
-        )}
-      </dialog>
+      {viewer && <viewer.Viewer viewed={viewer.viewed} />}
     </>
   )
 }
