@@ -362,6 +362,11 @@ body:has(.tb-page) .kofi-dock {
     background: var(--color-bg);
   }
 
+  /* Lo nuevo empieza debajo de esa vuelta, no detrás. */
+  .tb-panes__r .tb-msgs > li {
+    scroll-margin-top: 4rem;
+  }
+
   .tb-page[data-detail] .tb-win {
     margin-top: 0;
     border: 0;
