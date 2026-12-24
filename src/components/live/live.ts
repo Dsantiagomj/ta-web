@@ -5,7 +5,7 @@
 import { connectLive, type LiveHandlers } from '@/lib/live/client'
 import { apiFetch } from '@/lib/site/api-fetch'
 
-import { repaint, type Changed, type Follow, type NewsPage } from './news'
+import { repaint, type Changed, type NewsPage } from './news'
 
 /** Lo que se espera a que la conversación abierta se relea. */
 const PATIENCE_MS = 10_000
@@ -51,31 +51,6 @@ export type LivePart<News> = {
   mark: (news: News) => string
 }
 
-let watching: MutationObserver | undefined
-
-const followWith =
-  (below: string): Follow =>
-  (thread, say) => {
-    // Un panel cerrado sigue en la página: nadie lo está leyendo.
-    if (!thread?.getClientRects().length) return false
-    const list = thread.querySelector('.tb-msgs')
-    const end = list?.lastElementChild
-    if (!list || !end) return true
-    const inView = end.getBoundingClientRect().top < innerHeight
-    watching?.disconnect()
-    const observer = (watching = new MutationObserver(() => {
-      const last = list.lastElementChild
-      // Lo que envía quien mira ya lo sigue la conversación.
-      if (!last || last === end || last.matches('[data-me]')) return
-      observer.disconnect()
-      if (!inView) return say(below)
-      const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-      last.scrollIntoView({ block: 'nearest', behavior: still ? 'instant' : 'smooth' })
-    }))
-    observer.observe(list, { childList: true })
-    return true
-  }
-
 const patience = () => new Promise<[false]>((done) => setTimeout(done, PATIENCE_MS, [false]))
 
 /** Empieza a poner la página al día; devuelve cómo dejarlo. `atLoad` es lo que dijo /api/me. */
@@ -84,7 +59,7 @@ export function startLive<News extends { unread: number }>(
   atLoad: News,
 ): () => void {
   const loadedAt = Date.now()
-  const follow = followWith(below)
+  let following: typeof import('./follow') | undefined
   /** Lo que falta por atender; `undefined`, nada. */
   let pending: Changed | undefined
   let running = false
@@ -114,8 +89,17 @@ export function startLive<News extends { unread: number }>(
     page.held = null
     repaint(page)
   }
-  const tell = (who: 'conversation' | 'lists', changed: Changed): Promise<unknown[]> =>
-    Promise.all([...page[who]].map((run) => run(changed, follow)))
+  /** La conversación abierta se relee; `false`, no se pudo. */
+  const reread = async (changed: Changed): Promise<unknown[]> => {
+    if (page.conversation.size === 0) return []
+    try {
+      following ??= await import('./follow')
+    } catch {
+      return [false]
+    }
+    const follow = following.followWith(below)
+    return Promise.all([...page.conversation].map((run) => run(changed, follow)))
+  }
 
   const join = (changed: Changed) => {
     pending = !changed || pending === null ? null : new Set([...(pending ?? []), ...changed])
@@ -132,7 +116,7 @@ export function startLive<News extends { unread: number }>(
    */
   async function update(changed: Changed): Promise<boolean> {
     page.held ??= 0
-    const read = await Promise.race([tell('conversation', changed), patience()])
+    const read = await Promise.race([reread(changed), patience()])
     const { held } = page
     // Sin haberla podido leer, lo de esa conversación saldría como un aviso.
     let fresh = read.includes(false) ? null : await ask()
@@ -140,7 +124,7 @@ export function startLive<News extends { unread: number }>(
     if (fresh && page.held !== held) fresh = await ask()
     if (stopped) return true
     settle(fresh)
-    void tell('lists', changed)
+    page.lists.forEach((run) => void run(changed, () => false))
     return fresh !== null
   }
 
@@ -187,7 +171,7 @@ export function startLive<News extends { unread: number }>(
     clearTimeout(retry)
     document.removeEventListener('visibilitychange', seen)
     part()
-    watching?.disconnect()
+    following?.unfollow()
     forget()
   }
 }

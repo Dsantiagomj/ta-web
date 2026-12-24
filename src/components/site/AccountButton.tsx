@@ -21,7 +21,7 @@ import { prepareSignOut } from '@/components/progress-sync/prepareSignOut'
 import { useUnread } from '@/components/board/news'
 import { useNews } from '@/components/board/use-news'
 import { forgetWay } from '@/components/board/way-back'
-import { useDue } from '@/components/trades/use-news'
+import { useDue, useTradeNews } from '@/components/trades/use-news'
 import { forgetWay as forgetTradesWay } from '@/components/trades/way-back'
 import type { NotesIsland } from '@/components/game/notes/NotesIsland'
 import { OFFLINE_CHANGED_EVENT, hasOfflineState } from '@/lib/offline/device'
@@ -161,6 +161,8 @@ export function AccountButton({ member }: { member: Member }) {
   const [reply, setReply] = useState<ReactNode>(null)
   // «Cambiar almas» en la lista del Ocre (C2): como `board`, con los intercambios encendidos.
   const [trades, setTrades] = useState<{ path: string; node: ReactNode } | null>(null)
+  // «Bruma aceptó tu oferta» (C2): en cualquier página menos la de los intercambios.
+  const [traded, setTraded] = useState<ReactNode>(null)
   // Avisos de guías (PREM-13): Torre cambió una guía guardada después de la última visita.
   const [updated, setUpdated] = useState(false)
   // Respuestas sin leer en el tablero (C1): lo dijo /api/me, y cambia al leerlas en esta página o
@@ -313,18 +315,20 @@ export function AccountButton({ member }: { member: Member }) {
     }
   }, [pathname, member])
 
-  // Sincroniza con el servidor: lo que cambia en el tablero llega sin recargar (C1). Su trozo baja solo
-  // si el servidor avisa, y con la página ya cargada, para no competir con ella.
+  // Sincroniza con el servidor: lo que cambia en el tablero y en los intercambios llega sin recargar
+  // (C1, C2), por una sola conexión. Su trozo baja solo si el servidor avisa, y con la página ya
+  // cargada, para no competir con ella.
   useEffect(() => {
-    const { board } = member
-    if (!board?.live) return
+    const { board, trades } = member
+    if (!board?.live && !trades?.live) return
     let stop: (() => void) | undefined
     let alive = true
     let timer: ReturnType<typeof setTimeout>
     const start = () => {
       timer = setTimeout(async () => {
-        const live = await import('@/components/board/live').catch(() => null)
-        if (alive) stop = live?.startBoardLive(board)
+        // Sin red, la página se queda como sin el canal.
+        const parts = await import('@/components/live/parts').catch(() => null)
+        if (alive) stop = parts?.startLiveParts(member)
       }, LIVE_WAIT_MS)
     }
     if (document.readyState === 'complete') start()
@@ -350,6 +354,20 @@ export function AccountButton({ member }: { member: Member }) {
       alive = false
     }
   }, [latest, added, boarding])
+
+  // Baja el aviso de lo último sin ver de los intercambios, y no en su propia página.
+  const trade = useTradeNews(member.trades)?.latest
+  const trading = pathname === TRADES
+  useEffect(() => {
+    if (!trade || trading) return
+    let alive = true
+    void import('@/components/trades/TradeNotice').then((m) => {
+      if (alive) setTraded(<m.TradeNotice latest={trade} />)
+    })
+    return () => {
+      alive = false
+    }
+  }, [trade, trading])
 
   // Abierto, un clic fuera lo cierra y Escape lo cierra devolviendo el foco al botón.
   useEffect(() => {
@@ -617,6 +635,7 @@ export function AccountButton({ member }: { member: Member }) {
       {board?.path === pathname && board.node}
       {!boarding && reply}
       {trades?.path === pathname && trades.node}
+      {!trading && traded}
     </div>
   )
 }

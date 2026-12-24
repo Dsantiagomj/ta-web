@@ -7,6 +7,7 @@ import { PanelNavClient } from '@/components/admin/panel-nav/PanelNavClient'
 import { ReplyNotice } from '@/components/board/ReplyNotice'
 import { useDraft } from '@/components/board/use-draft'
 import { forgetWay, hasWay, saveWay } from '@/components/board/way-back'
+import { TradeNotice } from '@/components/trades/TradeNotice'
 import { LIST } from '@/components/trades/trades-url'
 import * as tradesWay from '@/components/trades/way-back'
 import { createBackup } from '@/components/checklist/progress-shared'
@@ -353,6 +354,12 @@ describe('los intercambios de almas', () => {
     })
     tradesWay.forgetWay()
     expect(all(window.sessionStorage)).toEqual({})
+  })
+
+  it('ta-web:tablero-intercambios-aviso', () => {
+    const latest = { id: 'e1', trade: 't1', kind: 'accept', name: 'Bruma', head: null, body: null }
+    mount(<TradeNotice latest={latest} />)
+    expect(all()).toEqual({ 'ta-web:tablero-intercambios-aviso': 'e1' })
   })
 })
 

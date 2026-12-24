@@ -41,13 +41,19 @@ vi.mock('@/components/board/live', async (original) => ({
   ...(await original<typeof import('@/components/board/live')>()),
   startBoardLive,
 }))
-// Los intercambios de almas (C2): «Cambiar almas» en la lista del Ocre.
+// Los intercambios de almas (C2): «Cambiar almas» en la lista del Ocre, su aviso y su vivo.
 const TradeSlot = vi.hoisted(() =>
   vi.fn(({ premium }: { slot: HTMLElement; premium: boolean }) => (
     <i data-trade-slot={String(premium)} />
   )),
 )
 vi.mock('@/components/trades/TradeSlot', () => ({ TradeSlot }))
+const TradeNotice = vi.hoisted(() =>
+  vi.fn(({ latest }: { latest: { id: string } }) => <i data-traded={latest.id} />),
+)
+vi.mock('@/components/trades/TradeNotice', () => ({ TradeNotice }))
+const startTradesLive = vi.hoisted(() => vi.fn())
+vi.mock('@/components/trades/live', () => ({ startTradesLive }))
 // PREM-8: la isla que apunta lo último que tocó el personaje solo baja con Premium.
 const startResume = vi.hoisted(() => vi.fn())
 vi.mock('@/components/game/resume-island', () => ({ startResume }))
@@ -489,6 +495,14 @@ describe('AccountButton', () => {
 
   describe('los intercambios de almas (C2)', () => {
     const trades = { unread: 0, turns: 0 }
+    const latest = {
+      id: 'e1',
+      trade: 't1',
+      kind: 'accept',
+      name: 'Bruma',
+      head: null,
+      body: null,
+    }
     const row = () =>
       [...menu()!.querySelectorAll('.acct-menu__row')].find(
         (one) => one.textContent === 'Intercambio de almas',
@@ -534,6 +548,38 @@ describe('AccountButton', () => {
       await mount(member({ plan: 'premium', trades }))
       await vi.waitFor(() => expect(host.querySelector('[data-trade-slot="true"]')).not.toBeNull())
       document.body.innerHTML = ''
+    })
+
+    it('lo último sin ver baja su aviso', async () => {
+      await mount(member({ trades: { unread: 1, turns: 0, latest } }))
+      await vi.waitFor(() => expect(host.querySelector('[data-traded="e1"]')).not.toBeNull())
+    })
+
+    it('se conecta en vivo sin el tablero, y con los dos si están', async () => {
+      const [stopBoard, stopTrades] = [vi.fn(), vi.fn()]
+      startBoardLive.mockReset().mockReturnValue(stopBoard)
+      startTradesLive.mockReset().mockReturnValue(stopTrades)
+      const live = { ...trades, live: true }
+      const pass = async () => {
+        await act(() => vi.advanceTimersByTimeAsync(4000))
+        vi.useRealTimers()
+        await vi.waitFor(() => expect(startTradesLive).toHaveBeenCalledExactlyOnceWith(live))
+        await act(async () => root.unmount())
+        expect(stopTrades).toHaveBeenCalledOnce()
+      }
+      vi.useFakeTimers()
+      await mount(member({ trades: live }))
+      await pass()
+      expect(startBoardLive).not.toHaveBeenCalled()
+
+      startTradesLive.mockClear()
+      stopTrades.mockClear()
+      vi.useFakeTimers()
+      const board = { unread: 0, levels: {}, live: true }
+      await mount(member({ trades: live, board }))
+      await pass()
+      expect(startBoardLive).toHaveBeenCalledExactlyOnceWith(board)
+      expect(stopBoard).toHaveBeenCalledOnce()
     })
   })
 
