@@ -11,7 +11,7 @@ import { originIsOurs } from '@/lib/http/origin'
 import { reply } from '@/lib/http/reply'
 import { membersEnabled, membersMode } from '@/lib/members/flags'
 import { replyToFailure } from '@/lib/members/gone'
-import { takeLimit } from '@/lib/members/account-http'
+import { overLimit } from '@/lib/members/rate-limit'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from '@/lib/members/viewer'
 import { VISITOR } from '@/lib/site/read-access'
 
@@ -57,8 +57,10 @@ const PUBLIC_THREAD = 'public, max-age=0, s-maxage=60'
 /** 1000 caracteres de 4 bytes y las comillas del JSON caben en 8 KiB. */
 const MAX_BODY_BYTES = 8 * 1024
 
-const rateLimited = (windowMs: number) =>
-  reply(429, { error: 'rate_limited' }, { 'Retry-After': String(Math.ceil(windowMs / 1000)) })
+// Los topes son los de ./rules, que también lee el navegador; aquí va la clave de cada uno.
+const WRITES = { key: 'comments', ...COMMENT_LIMIT }
+const EDITS = { key: 'comment-edits', ...EDIT_LIMIT }
+const REPORTS = { key: 'comment-reports', ...REPORT_LIMIT }
 
 // El tablero y los intercambios la importan de aquí.
 export { originIsOurs }
@@ -175,9 +177,8 @@ export function handleCommentsPost(request: Request, deps: CommentsDeps = {}): P
     const { db, memberId, now } = who
     if (await isBlocked(db, memberId)) return reply(403, { error: 'blocked' })
     // El límite antes de preguntar a Payload: ids inventados no dan consultas sin tope.
-    if (!(await takeLimit(db, `comments:${memberId}`, COMMENT_LIMIT, now))) {
-      return rateLimited(COMMENT_LIMIT.windowMs)
-    }
+    const refused = await overLimit(db, memberId, WRITES, now)
+    if (refused) return refused
     if (!(await (deps.guidePublished ?? guidePublishedInPayload)(guideId))) {
       return reply(404, { error: 'unknown_guide' })
     }
@@ -209,9 +210,8 @@ export function handleCommentPatch(
     const who = await signedIn(request, deps)
     if (who instanceof Response) return who
     if (!isCommentId(id)) return reply(404)
-    if (!(await takeLimit(who.db, `comment-edits:${who.memberId}`, EDIT_LIMIT, who.now))) {
-      return rateLimited(EDIT_LIMIT.windowMs)
-    }
+    const refused = await overLimit(who.db, who.memberId, EDITS, who.now)
+    if (refused) return refused
     const fields = await readJson(request, ['body'])
     if (fields instanceof Response) return fields
     const body = parseCommentBody(fields.body)
@@ -237,9 +237,8 @@ export function handleCommentDelete(
     const who = await signedIn(request, deps)
     if (who instanceof Response) return who
     if (!isCommentId(id)) return reply(404)
-    if (!(await takeLimit(who.db, `comment-edits:${who.memberId}`, EDIT_LIMIT, who.now))) {
-      return rateLimited(EDIT_LIMIT.windowMs)
-    }
+    const refused = await overLimit(who.db, who.memberId, EDITS, who.now)
+    if (refused) return refused
     const removed = await deleteOwnComment(who.db, { commentId: id, memberId: who.memberId })
     return reply(removed ? 204 : 404)
   })
@@ -261,9 +260,8 @@ export function handleCommentReport(
     const fields = await readJson(request, ['reason'])
     if (fields instanceof Response) return fields
     if (!isReportReason(fields.reason)) return reply(400, { error: 'invalid_reason' })
-    if (!(await takeLimit(who.db, `comment-reports:${who.memberId}`, REPORT_LIMIT, who.now))) {
-      return rateLimited(REPORT_LIMIT.windowMs)
-    }
+    const refused = await overLimit(who.db, who.memberId, REPORTS, who.now)
+    if (refused) return refused
     const result = await reportComment(
       who.db,
       { commentId: id, reporterId: who.memberId, reason: fields.reason },

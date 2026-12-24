@@ -11,9 +11,9 @@
 import { guideLevel, guideZone, type GuideDoc } from '@/lib/guides/page'
 import { originIsOurs } from '@/lib/http/origin'
 import { reply } from '@/lib/http/reply'
-import { takeLimit } from '@/lib/members/account-http'
 import { membersEnabled } from '@/lib/members/flags'
 import { replyToFailure } from '@/lib/members/gone'
+import { overLimit } from '@/lib/members/rate-limit'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from '@/lib/members/viewer'
 import { VISITOR } from '@/lib/site/read-access'
 
@@ -45,7 +45,7 @@ export type SavedGuidesDeps = {
 }
 
 /** Sesenta cambios por minuto: guardar y quitar a mano nunca llega; un bucle, sí. */
-export const SAVED_GUIDES_LIMIT = { max: 60, windowMs: 60_000 } as const
+export const SAVED_GUIDES_LIMIT = { key: 'saved-guides', max: 60, windowMs: 60_000 } as const
 
 /** El id de la ruta, solo si son cifras: «abc» o «1e3» no son guías. */
 function guideIdOf(raw: string): number | null {
@@ -101,13 +101,8 @@ async function prepare(request: Request, deps: SavedGuidesDeps) {
   const now = (deps.now ?? Date.now)()
   const viewer = await getViewer(request.headers, { auth: deps.auth, db, now: new Date(now) })
   if (!viewer.signedIn) return reply(401)
-  if (!(await takeLimit(db, `saved-guides:${viewer.memberId}`, SAVED_GUIDES_LIMIT, now))) {
-    return reply(
-      429,
-      { error: 'rate_limited' },
-      { 'Retry-After': String(SAVED_GUIDES_LIMIT.windowMs / 1000) },
-    )
-  }
+  const refused = await overLimit(db, viewer.memberId, SAVED_GUIDES_LIMIT, now)
+  if (refused) return refused
   return { viewer, db, now }
 }
 

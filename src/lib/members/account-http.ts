@@ -11,7 +11,6 @@
 // `deleteAccountData`.
 import { createHmac } from 'node:crypto'
 
-import { sql } from '@payloadcms/db-postgres/drizzle'
 import { boardRateKeys } from '@/lib/board/rules'
 import { commentRateKeys } from '@/lib/comments/rules'
 import { readJsonBody } from '@/lib/http/json'
@@ -37,7 +36,7 @@ import { deviceHmac } from './devices'
 import { sendMemberEmail } from './email'
 import { membersEnabled } from './flags'
 import { replyToFailure } from './gone'
-import { memberRateLimit } from './schema'
+import { overLimit } from './rate-limit'
 import { HINT_OFF } from './session-hint'
 import { memberDb, type Drizzle } from './viewer'
 
@@ -61,22 +60,30 @@ export type AccountDeps = {
 }
 
 /** Exportar: una descarga por minuto en ráfaga corta; borrar: pocos intentos. */
-export const EXPORT_LIMIT = { max: 5, windowMs: 60_000 } as const
-export const DELETE_LIMIT = { max: 5, windowMs: 10 * 60_000 } as const
+export const EXPORT_LIMIT = { key: 'account-export', max: 5, windowMs: 60_000 } as const
+export const DELETE_LIMIT = { key: 'account-delete', max: 5, windowMs: 10 * 60_000 } as const
 /**
  * Códigos: pocos correos seguidos y pocos al día por miembro (cada uno gasta cuota de Resend), y
  * pocos intentos de escribirlo, seguidos y al día, juntando exportar y borrar. El tope del día
  * acota cuántas cifras se pueden probar en total, ventana corta tras ventana corta.
  */
-export const CODE_SEND_LIMIT = { max: 3, windowMs: 10 * 60_000 } as const
-export const CODE_SEND_DAILY_LIMIT = { max: 10, windowMs: 24 * 60 * 60_000 } as const
-export const CODE_CHECK_LIMIT = { max: 5, windowMs: 10 * 60_000 } as const
-export const CODE_CHECK_DAILY_LIMIT = { max: 20, windowMs: 24 * 60 * 60_000 } as const
+export const CODE_SEND_LIMIT = { key: 'account-code-send', max: 3, windowMs: 10 * 60_000 } as const
+export const CODE_SEND_DAILY_LIMIT = {
+  key: 'account-code-send-day',
+  max: 10,
+  windowMs: 24 * 60 * 60_000,
+} as const
+export const CODE_CHECK_LIMIT = {
+  key: 'account-code-check',
+  max: 5,
+  windowMs: 10 * 60_000,
+} as const
+export const CODE_CHECK_DAILY_LIMIT = {
+  key: 'account-code-check-day',
+  max: 20,
+  windowMs: 24 * 60 * 60_000,
+} as const
 const MAX_BODY_BYTES = 4 * 1024
-
-function rateLimited(limit: { windowMs: number }): Response {
-  return reply(429, { error: 'rate_limited' }, { 'Retry-After': String(limit.windowMs / 1000) })
-}
 
 /**
  * Las cookies de sesión de Better Auth, caducadas (con y sin el prefijo `__Secure-` de https).
@@ -98,32 +105,8 @@ function withCookies(response: Response, cookies: string[]): Response {
   return response
 }
 
-/**
- * Cuenta un uso en `member_rate_limit` (ventana fija); `false` si se pasó. `last_request` guarda
- * el fin de la ventana, no el uso: Better Auth borra de esa tabla lo que quedó atrás más de su
- * ventana más larga (una hora), y así nunca se lleva un contador vigente, dure lo que dure.
- */
-export async function takeLimit(
-  db: Drizzle,
-  key: string,
-  limit: { max: number; windowMs: number },
-  now: number,
-): Promise<boolean> {
-  const expired = sql`${memberRateLimit.lastRequest} <= ${now}`
-  const windowEnd = now + limit.windowMs
-  const [row] = await db
-    .insert(memberRateLimit)
-    .values({ id: crypto.randomUUID(), key, count: 1, lastRequest: windowEnd })
-    .onConflictDoUpdate({
-      target: memberRateLimit.key,
-      set: {
-        count: sql`case when ${expired} then 1 else ${memberRateLimit.count} + 1 end`,
-        lastRequest: sql`case when ${expired} then ${windowEnd}::bigint else ${memberRateLimit.lastRequest} end`,
-      },
-    })
-    .returning({ count: memberRateLimit.count })
-  return (row?.count ?? 1) <= limit.max
-}
+// El tablero y los intercambios lo importan de aquí.
+export { takeLimit } from './rate-limit'
 
 type Who = { memberId: string; email: string }
 
@@ -164,13 +147,10 @@ async function checkCode(
   if (typeof code !== 'string' || typeof challenge !== 'string') {
     return reply(400, { error: 'invalid_body' })
   }
-  if (!(await takeLimit(db, `account-code-check:${who.memberId}`, CODE_CHECK_LIMIT, now))) {
-    return rateLimited(CODE_CHECK_LIMIT)
-  }
-  const daily = `account-code-check-day:${who.memberId}`
-  if (!(await takeLimit(db, daily, CODE_CHECK_DAILY_LIMIT, now))) {
-    return rateLimited(CODE_CHECK_DAILY_LIMIT)
-  }
+  const refused =
+    (await overLimit(db, who.memberId, CODE_CHECK_LIMIT, now)) ??
+    (await overLimit(db, who.memberId, CODE_CHECK_DAILY_LIMIT, now))
+  if (refused) return refused
   const target = codeTarget(who, action, env)
   if (!(await consumeAccountCode(db, target, { code: code.trim(), challenge }, now))) {
     return reply(403, { error: 'code_invalid' })
@@ -191,13 +171,10 @@ export async function handleCodePost(request: Request, deps: AccountDeps = {}): 
     const db = deps.db ?? (await memberDb())
     const who = await whoIs(request, deps, db)
     if (!who) return reply(401)
-    if (!(await takeLimit(db, `account-code-send:${who.memberId}`, CODE_SEND_LIMIT, now))) {
-      return rateLimited(CODE_SEND_LIMIT)
-    }
-    const daily = `account-code-send-day:${who.memberId}`
-    if (!(await takeLimit(db, daily, CODE_SEND_DAILY_LIMIT, now))) {
-      return rateLimited(CODE_SEND_DAILY_LIMIT)
-    }
+    const refused =
+      (await overLimit(db, who.memberId, CODE_SEND_LIMIT, now)) ??
+      (await overLimit(db, who.memberId, CODE_SEND_DAILY_LIMIT, now))
+    if (refused) return refused
     const body = await readJsonObject(request)
     if (body instanceof Response) return body
     if (!isAccountCodeAction(body.action)) return reply(400, { error: 'invalid_body' })
@@ -240,9 +217,8 @@ export async function handleExportPost(
     const db = deps.db ?? (await memberDb())
     const who = await whoIs(request, deps, db)
     if (!who) return reply(401)
-    if (!(await takeLimit(db, `account-export:${who.memberId}`, EXPORT_LIMIT, now))) {
-      return rateLimited(EXPORT_LIMIT)
-    }
+    const limited = await overLimit(db, who.memberId, EXPORT_LIMIT, now)
+    if (limited) return limited
     const body = await readJsonObject(request)
     if (body instanceof Response) return body
     const refused = await checkCode(db, who, 'export', body, env, now)
@@ -304,9 +280,8 @@ export async function handleDeletePost(
     // caducan las cookies que el navegador aún lleve.
     if (!who) return withCookies(reply(401), expiredSessionCookies())
 
-    if (!(await takeLimit(db, `account-delete:${who.memberId}`, DELETE_LIMIT, now))) {
-      return rateLimited(DELETE_LIMIT)
-    }
+    const limited = await overLimit(db, who.memberId, DELETE_LIMIT, now)
+    if (limited) return limited
     const body = await readJsonObject(request)
     if (body instanceof Response) return body
     const { email } = body

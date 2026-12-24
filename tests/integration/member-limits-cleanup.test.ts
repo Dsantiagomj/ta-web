@@ -5,7 +5,7 @@ import { inArray } from '@payloadcms/db-postgres/drizzle'
 import type { Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { takeLimit } from '@/lib/members/account-http'
+import { takeLimit } from '@/lib/members/rate-limit'
 import { memberRateLimit, memberVerification } from '@/lib/members/schema'
 import type { Drizzle } from '@/lib/members/viewer'
 
