@@ -8,22 +8,14 @@ import type { MeProfile } from '@/lib/site/me'
 
 import { boardConversation, boardPost } from './board-fixtures'
 import { answers, asked, json, late, LIN, PLACE, press, sent, serve, type } from './board-harness'
+import { address, arrive, entries } from './fake-history'
 
 // La página del tablero (C1; DESIGN.md, Notice board): todos los anuncios y los propios, con el que se
 // elige al lado o, en el móvil, en su lugar. Lo que se ve va en la dirección.
 
-// Next pone al día `useSearchParams` con history.pushState y replaceState; aquí, un evento.
-vi.mock('next/navigation', async () => {
-  const { useSyncExternalStore } = await import('react')
-  const subscribe = (listener: () => void) => {
-    window.addEventListener('popstate', listener)
-    return () => window.removeEventListener('popstate', listener)
-  }
-  return {
-    useSearchParams: () =>
-      new URLSearchParams(useSyncExternalStore(subscribe, () => window.location.search)),
-  }
-})
+vi.mock('next/navigation', async () => ({
+  useSearchParams: (await import('./fake-history')).useSearchParams,
+}))
 
 const A2 = boardPost({
   id: 'a2',
@@ -35,17 +27,6 @@ const A2 = boardPost({
 const both = json({ posts: [boardPost(), A2], next: null })
 
 let root: Root
-let entries: { state: unknown; href: string }[]
-const go = (href: string, state: unknown = null) => {
-  entries.push({ state, href })
-  land()
-}
-function land() {
-  const { state, href } = entries.at(-1)!
-  Object.defineProperty(window.history, 'state', { configurable: true, get: () => state })
-  window.location.href = new URL(href, 'http://localhost').href
-  window.dispatchEvent(new Event('popstate'))
-}
 
 async function mount({
   href = '/tablero',
@@ -60,24 +41,7 @@ async function mount({
   unread?: number
   profiles?: MeProfile[]
 } = {}) {
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: query.includes('min-width') && wide,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }))
-  entries = [{ state: null, href }]
-  land()
-  vi.spyOn(window.history, 'pushState').mockImplementation((state, _, url) =>
-    go(String(url), state),
-  )
-  vi.spyOn(window.history, 'replaceState').mockImplementation((state, _, url) => {
-    entries.pop()
-    go(String(url), state)
-  })
-  vi.spyOn(window.history, 'back').mockImplementation(() => {
-    entries.pop()
-    land()
-  })
+  arrive(href, wide)
   const host = document.createElement('div')
   document.body.replaceChildren(host)
   root = createRoot(host)
@@ -89,7 +53,6 @@ async function mount({
 }
 
 const $ = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector)
-const address = () => window.location.pathname + window.location.search
 const button = (name: string, within = '.tb-win') =>
   [...document.querySelectorAll<HTMLButtonElement>(`${within} button`)].find((one) =>
     (one.getAttribute('aria-label') ?? one.textContent)!.startsWith(name),

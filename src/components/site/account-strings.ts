@@ -12,6 +12,12 @@ export const accountStrings = {
   signOut: 'Cerrar sesión',
   /** El tablero de anuncios (C1) y su punto. */
   board: { row: 'Tablero', unread: 'Respuestas nuevas', label: 'Tienes respuestas nuevas' },
+  /** Los intercambios de almas (C2) y su punto: algo sin leer, o una oferta por contestar. */
+  trades: {
+    row: 'Intercambio de almas',
+    unread: 'Hay algo nuevo',
+    label: 'Hay algo nuevo en tus intercambios',
+  },
   /** La fila del plan en el menú (DESIGN.md, Header account button). */
   plan: {
     free: 'Cuenta gratis',

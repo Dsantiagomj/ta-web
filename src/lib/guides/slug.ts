@@ -30,6 +30,8 @@ export const RESERVED_SLUGS: readonly string[] = [
   'planificador',
   // El tablero de anuncios (C1).
   'tablero',
+  // El intercambio de almas (C2).
+  'intercambios',
   // La invitación a un grupo de checklist, /grupo/<código> (PREM-7).
   'grupo',
   // Las novedades de la web, escritas en el repo (src/lib/news/news.json).

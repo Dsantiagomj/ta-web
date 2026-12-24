@@ -1,0 +1,107 @@
+/* La página de los intercambios de almas (DESIGN.md, Soul trades). La ventana, la lista y lo que va al
+   lado son los del tablero (board-page.css); aquí, su barra y lo que ocupa todo el ancho. */
+
+.it-page .tb-panes__l {
+  animation: tb-side var(--duration-base) var(--ease-out);
+}
+
+/* La cabecera del cambio queda a la misma altura que la de la oferta. */
+.it-page .tb-swap > .tb-th {
+  padding-top: 0;
+}
+
+.it-page .tb-pick img {
+  width: 6rem;
+  height: 6rem;
+}
+
+.it-char {
+  flex: none;
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.it-bar .it-char select {
+  height: 2.75rem;
+  padding-left: 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: 600 var(--text-sm) / 1.4 var(--font-body);
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 64rem) {
+  .tb-bar.it-bar {
+    display: flex;
+  }
+
+  .it-bar > .it-char {
+    max-width: 18rem;
+    margin-left: auto;
+  }
+
+  /* «Mis almas», y una lista sin nada: al lado no hay nada que elegir. Al buscar, no: iría y vendría
+     con cada letra. */
+  .it-page:not([data-detail])
+    :is(.it-panes[data-tab='souls'], .it-panes:not([data-finding]):not(:has(.tb-list, .tb-wait)))
+    > .tb-panes__l {
+    grid-column: 1 / -1;
+    border-right: 0;
+  }
+
+  .it-page:not([data-detail])
+    :is(.it-panes[data-tab='souls'], .it-panes:not([data-finding]):not(:has(.tb-list, .tb-wait)))
+    > .tb-panes__r {
+    display: none;
+  }
+
+  .it-page:not([data-detail]) .it-mine {
+    grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr);
+    gap: 2.5rem;
+    padding: 1.5rem;
+  }
+
+  .it-page:not([data-detail]) .it-mine .it-rows {
+    grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr));
+    column-gap: 2rem;
+  }
+
+  .it-page:not([data-detail]) .it-mine .it-row {
+    border-top: 1px solid var(--color-line);
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .tb-bar.it-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .it-bar > .tb-seg {
+    display: flex;
+    justify-self: stretch;
+  }
+
+  .it-bar .tb-seg__b {
+    flex: 1 1 auto;
+    padding-inline: 0.5rem;
+  }
+
+  .it-bar .it-char select {
+    width: 100%;
+  }
+
+  /* Por encima del anuncio fijo de abajo, si lo hay (--ads-bottom, src/lib/ads/ads.ts). */
+  .it-page .it-foot {
+    bottom: var(--ads-bottom, 0rem);
+    background: var(--color-bg);
+  }
+
+  /* Aquí se vuelve con el botón de arriba. */
+  .it-page .it-foot [data-tone='ghost'] {
+    display: none;
+  }
+}

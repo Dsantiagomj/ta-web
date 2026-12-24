@@ -74,6 +74,7 @@ describe('classifyPath', () => {
       '/sin-conexion',
       '/planificador',
       '/tablero',
+      '/intercambios',
       '/novedades',
       '/grupo/k7Q2mPx9Lw3tRb8z',
     ]) {

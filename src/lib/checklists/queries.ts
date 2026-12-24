@@ -13,7 +13,7 @@ import { checklistDetails, type ChecklistDetails, type DetailsQuest } from './de
 import type { ChecklistDoc, ChecklistTeaserDoc } from './list'
 import { quotedNames, type MentionTarget } from './mentions'
 import { relationId, shown } from './relations'
-import { soulsView, type SoulsReadData } from './souls'
+import { soulPlace, soulsView, type SoulsReadData, type SoulView } from './souls'
 import {
   OBJECTIVE_REFERENCE,
   stopQuestIds,
@@ -673,6 +673,27 @@ async function readOcre(payload: Payload, only?: Set<number>) {
 export async function readSoulIds(payload: Payload): Promise<number[]> {
   const ocre = await readOcre(payload)
   return ocre?.checklist.state === 'published' ? ocre.souls.map((soul) => soul.id) : []
+}
+
+/** Lo que enseña de cada una la página de los intercambios, que no tiene la lista del Ocre delante. */
+export type TradeSoulView = Pick<SoulView, 'id' | 'name' | 'level' | 'stage'> & {
+  /** Su mazmorra o su zona. */
+  place: string
+  image: string | null
+}
+
+export async function readTradeCatalog(payload: Payload): Promise<TradeSoulView[]> {
+  const ocre = await readOcre(payload)
+  if (ocre?.checklist.state !== 'published') return []
+  return ocre.souls.map((soul) => ({
+    id: soul.id,
+    name: soul.name,
+    place: soulPlace(soul) ?? '',
+    level: soul.level,
+    stage: soul.stage,
+    // Se ve pequeña: vale el ancho más estrecho.
+    image: soul.image?.srcSet?.[0]?.src ?? soul.image?.src ?? null,
+  }))
 }
 
 /**

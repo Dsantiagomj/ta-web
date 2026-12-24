@@ -489,6 +489,34 @@ describe('AccountButton', () => {
 
   describe('los intercambios de almas (C2)', () => {
     const trades = { unread: 0, turns: 0 }
+    const row = () =>
+      [...menu()!.querySelectorAll('.acct-menu__row')].find(
+        (one) => one.textContent === 'Intercambio de almas',
+      )
+
+    it('apagados no hay fila; encendidos, lleva a ellos, y con algo por mirar, a los propios', async () => {
+      await mount(member())
+      await act(async () => trigger()!.click())
+      expect(row()).toBeUndefined()
+      await act(async () => root.unmount())
+
+      await mount(member({ trades }))
+      expect(host.querySelector('.acct-btn .acct-dot')).toBeNull()
+      await act(async () => trigger()!.click())
+      expect(row()!.getAttribute('href')).toBe('/intercambios')
+      await act(async () => root.unmount())
+
+      // Una oferta por contestar, aunque ya se haya leído.
+      await mount(member({ trades: { unread: 0, turns: 1 } }))
+      expect(host.querySelector('.acct-btn .acct-dot')).not.toBeNull()
+      expect(trigger()?.getAttribute('aria-label')).toBe(
+        'Tu cuenta: Mariana. Hay algo nuevo en tus intercambios',
+      )
+      await act(async () => trigger()!.click())
+      expect(row()!.getAttribute('href')).toBe('/intercambios?ver=mios')
+      expect(row()!.querySelector('[role="img"]')).not.toBeNull()
+    })
+
     it('el botón de la lista del Ocre baja solo con su hueco y con los intercambios encendidos', async () => {
       document.body.innerHTML = '<div data-trades></div>'
       await mount(member({ plan: 'premium' }))

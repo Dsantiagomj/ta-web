@@ -73,6 +73,7 @@ const lists: Entry[] = [
   { key: ['planner-data'], tags: ['dofus-guides', 'guide-pages', 'achievement-pages'] },
   { key: ['board-places'], tags: ['checklists', 'checklist-poster', 'data:checklists'] },
   { key: ['trade-souls'], tags: ['checklists', 'checklist-poster', 'data:checklists'] },
+  { key: ['trade-soul-views'], tags: ['checklists', 'checklist-poster', 'data:checklists'] },
   {
     key: ['checklist-poster-models-2'],
     tags: ['checklists', 'checklist-poster', 'data:checklists'],
