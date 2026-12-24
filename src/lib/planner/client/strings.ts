@@ -77,6 +77,8 @@ export const plannerStrings = {
     route: 'Tu ruta',
     shop: 'Lista de compras',
   },
+  /** Antes del último de una lista: «A, B y C». */
+  and: ' y ',
   shop: {
     nonePicked: 'Elige al menos un Dofus y aquí sale lo que necesitas.',
     noNeeds: 'Las misiones que te faltan no piden ningún objeto.',

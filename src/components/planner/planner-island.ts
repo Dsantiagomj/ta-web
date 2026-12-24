@@ -112,11 +112,11 @@ function h<K extends keyof HTMLElementTagNameMap>(
   return node
 }
 
-/** Un SVG que escribimos nosotros (constantes de arriba), nunca texto de la colección. */
 /** Una pestaña sin nada que enseñar todavía (ui.css, `empty`). */
 const emptyBox = (text: string): HTMLElement =>
   h('p', { class: 'empty plan-empty', 'data-boxed': '' }, text)
 
+/** Un SVG que escribimos nosotros (constantes de arriba), nunca texto de la colección. */
 function svg(markup: string): Node {
   const wrap = document.createElement('template')
   wrap.innerHTML = markup
@@ -724,7 +724,7 @@ export function startPlanner(
     row.uses.forEach((use, index) => {
       const quest = data.quests[String(use.quest)]
       if (!quest) return
-      if (index > 0) out.push(index === row.uses.length - 1 ? ' y ' : ', ')
+      if (index > 0) out.push(index === row.uses.length - 1 ? s.and : ', ')
       out.push(quest.slug ? h('a', { href: `/${quest.slug}` }, quest.title) : quest.title)
       if (many && use.quantity !== null) {
         out.push(' ', h('span', { class: 'shop-row__q' }, `(${use.quantity})`))
