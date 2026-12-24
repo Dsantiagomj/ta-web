@@ -8,6 +8,7 @@ import {
   bigint,
   boolean,
   customType,
+  date,
   index,
   integer,
   jsonb,
@@ -787,6 +788,30 @@ export const memberTradeChange = pgTable(
   ],
 )
 
+// El reto del día de «Juegos» (src/lib/games/challenge.ts): una partida por miembro, juego y día.
+// `day` es el día de Madrid; `round`, cuántas rondas contestó; `misses`, los nombres fallados en la
+// que está. `open` dice si esa ronda ya se le enseñó, y `moved_at`, cuándo se le enseñó o cuándo
+// contestó la anterior. La clasificación del mes es la suma de `points` (ladder.ts).
+export const memberGame = pgTable(
+  'member_game',
+  {
+    memberId: text('member_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    game: text('game').notNull(),
+    day: date('day', { mode: 'string' }).notNull(),
+    round: integer('round').notNull().default(0),
+    misses: integer('misses').notNull().default(0),
+    points: integer('points').notNull().default(0),
+    open: boolean('open').notNull().default(true),
+    movedAt: moment('moved_at').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.memberId, table.game, table.day] }),
+    index('member_game_day_idx').on(table.day),
+  ],
+)
+
 /** Las tablas de miembros por nombre de tabla, como las guarda Payload en `schema.tables`. */
 export const memberTables = {
   member,
@@ -824,6 +849,7 @@ export const memberTables = {
   member_trade_event: memberTradeEvent,
   member_trade_report: memberTradeReport,
   member_trade_change: memberTradeChange,
+  member_game: memberGame,
 }
 
 /** Los enums de Postgres de esas tablas, por nombre, como los guarda Payload en `schema.enums`. */
