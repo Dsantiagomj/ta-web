@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { ORIGIN } from './fixtures/cuentas-api'
 import { removeTraders, soulsOf, trader } from './fixtures/cuentas-intercambios'
+import { scriptKb, scripts } from './fixtures/peso'
 import { indexChecklists } from './seed/checklists-index'
 
 // El intercambio de almas (C2; DESIGN.md, Soul trades), de punta a punta con dos cuentas. Un servidor
@@ -24,23 +25,6 @@ async function decide(page: Page, action: string, yes: string) {
   await page.getByRole('button', { name: action, exact: true }).click()
   await page.getByRole('group', { name: 'Confirmar' }).getByRole('button', { name: yes }).click()
 }
-
-/**
- * El JavaScript de la página, en KB de 1000 bytes y con 300 bytes de cabecera por archivo, como lo
- * cuenta Lighthouse. Por el tamaño del archivo: lo que ya estaba en la caché también cuenta. Sin lo
- * que la primera visita vuelve a pedir con `fetch` para guardarlo sin conexión.
- */
-const scripts = (page: Page) =>
-  page.evaluate(() =>
-    (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
-      .filter(
-        ({ name, initiatorType }) =>
-          initiatorType !== 'fetch' && new URL(name).pathname.endsWith('.js'),
-      )
-      .map(({ name, encodedBodySize }) => ({ name, kb: (encodedBodySize + 300) / 1000 })),
-  )
-const scriptKb = async (page: Page) =>
-  (await scripts(page)).reduce((total, { kb }) => total + kb, 0)
 
 /** Sin fallos de accesibilidad, cuando ya nada se mueve: axe mide el color con la opacidad del momento. */
 async function noViolations(page: Page, within: string) {
