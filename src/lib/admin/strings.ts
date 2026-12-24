@@ -3,6 +3,8 @@
 // las filas. Escritos para Torre, de tú y sin jerga. Un segundo idioma sería traducir este
 // módulo.
 
+import { TORRE_TIME_ZONE } from '../content-date/time-zone'
+
 /** El dominio que Torre conoce: la dirección en la web se enseña con él. */
 export const SITE_HOST = 'torrentearcano.com'
 
@@ -917,9 +919,6 @@ export function pageAddress(
   const path = kind === 'metalogro' ? `metalogros#${clean.replace(/^metalogro-/, '')}` : clean
   return `${SITE_HOST}/${path}`
 }
-
-/** La zona horaria de Torre: las fechas del panel se escriben en su hora. */
-export const TORRE_TIME_ZONE = 'Europe/Madrid'
 
 /**
  * Cuándo cambió algo, sin depender de la zona horaria del servidor: «hace 5 minutos»,
