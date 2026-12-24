@@ -5,29 +5,17 @@
 
 import { reply } from '@/lib/http/reply'
 
-import { membersEnabled } from './flags'
-import { replyToFailure } from './gone'
-import { SHARED_LIMIT, overLimit } from './rate-limit'
-import type { ProgressDeps } from './progress-http'
+import { SHARED_LIMIT } from './rate-limit'
+import { memberRoute, type RouteDeps } from './route'
 import { parseTeamQuery, readTeamProgress } from './team-progress'
-import { getViewer, memberDb } from './viewer'
 
-export async function handleTeamGet(request: Request, deps: ProgressDeps = {}): Promise<Response> {
-  if (!membersEnabled(process.env)) return reply(404)
-  try {
-    const now = (deps.now ?? Date.now)()
-    const db = deps.db ?? (await memberDb())
-    const viewer = await getViewer(request.headers, { auth: deps.auth, db, now: new Date(now) })
-    if (!viewer.signedIn) return reply(401)
-    const refused = await overLimit(db, viewer.memberId, SHARED_LIMIT, now)
-    if (refused) return refused
-    if (!viewer.premium) return reply(403, { error: 'premium_required' })
+const RULES = { limit: SHARED_LIMIT, premium: true }
 
+export function handleTeamGet(request: Request, deps: RouteDeps = {}): Promise<Response> {
+  return memberRoute(request, deps, RULES, async ({ db, memberId }) => {
     const ids = parseTeamQuery(new URL(request.url).searchParams.get('q'))
     if (!ids) return reply(400, { error: 'bad_request' })
 
-    return reply(200, { profiles: await readTeamProgress(db, viewer.memberId, ids) })
-  } catch (error) {
-    return replyToFailure(error, reply, request, deps)
-  }
+    return reply(200, { profiles: await readTeamProgress(db, memberId, ids) })
+  })
 }

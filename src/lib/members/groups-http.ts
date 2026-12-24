@@ -6,12 +6,9 @@
 // respuesta se guarda en una caché. Las pruebas reciben la sesión, la base y la checklist.
 
 import { readJsonBody } from '@/lib/http/json'
-import { originIsOurs } from '@/lib/http/origin'
 import { reply } from '@/lib/http/reply'
 import { VISITOR } from '@/lib/site/read-access'
 
-import { membersEnabled } from './flags'
-import { replyToFailure } from './gone'
 import {
   createGroup,
   deleteGroup,
@@ -27,20 +24,19 @@ import {
   type JoinError,
 } from './groups'
 import { canWriteProfile, profileOf } from './profiles'
-import { SHARED_LIMIT, overLimit } from './rate-limit'
-import type { ProgressDeps } from './progress-http'
-import { getViewer, memberDb, type Drizzle } from './viewer'
+import { SHARED_LIMIT } from './rate-limit'
+import { memberRoute, type RouteDeps } from './route'
 
-export type GroupsDeps = ProgressDeps & {
+export type GroupsDeps = RouteDeps & {
   /** La checklist publicada con ese id de Payload, o `null`; por defecto la lee de Payload. */
   checklistOf?: (id: number) => Promise<ChecklistInfo | null>
 }
 
-type Ctx = { db: Drizzle; memberId: string; premium: boolean; now: number }
-
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 /** Un cuerpo de estas rutas son dos campos: 1 KiB sobra. */
 const MAX_BODY_BYTES = 1024
+const READ = { limit: SHARED_LIMIT }
+const WRITE = { origin: true, limit: SHARED_LIMIT }
 
 const notFound = () => reply(404, { error: 'not_found' })
 const badRequest = () => reply(400, { error: 'bad_request' })
@@ -73,33 +69,6 @@ export async function readChecklistInfo(id: number): Promise<ChecklistInfo | nul
   return { id, slug: doc.slug, name: doc.name, stepIds }
 }
 
-/**
- * Lo común: cuentas encendidas, Origin (solo escrituras), sesión y límite. Devuelve el miembro
- * con su base y el reloj, o la respuesta que cierra. Un error de dentro es un 500 con su
- * reporte (gone.ts).
- */
-async function guarded(
-  request: Request,
-  deps: GroupsDeps,
-  mutation: boolean,
-  run: (ctx: Ctx) => Promise<Response>,
-): Promise<Response> {
-  if (!membersEnabled(process.env)) return reply(404)
-  try {
-    const env = deps.env ?? process.env
-    if (mutation && !originIsOurs(request, env)) return reply(403)
-    const now = (deps.now ?? Date.now)()
-    const db = deps.db ?? (await memberDb())
-    const viewer = await getViewer(request.headers, { auth: deps.auth, db, now: new Date(now) })
-    if (!viewer.signedIn) return reply(401)
-    const refused = await overLimit(db, viewer.memberId, SHARED_LIMIT, now)
-    if (refused) return refused
-    return await run({ db, memberId: viewer.memberId, premium: viewer.premium, now })
-  } catch (error) {
-    return replyToFailure(error, reply, request, deps)
-  }
-}
-
 /** El cuerpo JSON de un objeto con solo estas claves, o la respuesta de error. */
 const readJson = (request: Request, keys: readonly string[]) =>
   readJsonBody(request, { maxBytes: MAX_BODY_BYTES, keys, error: 'bad_request' })
@@ -114,7 +83,7 @@ const checklistLoader = (deps: GroupsDeps) => deps.checklistOf ?? readChecklistI
 
 /** GET /api/grupos?checklist=<id>&profile=<uuid>: el grupo de ese personaje en esa checklist. */
 export function handleGroupsGet(request: Request, deps: GroupsDeps = {}): Promise<Response> {
-  return guarded(request, deps, false, async ({ db, memberId, premium, now }) => {
+  return memberRoute(request, deps, READ, async ({ db, memberId, premium, now }) => {
     const params = new URL(request.url).searchParams
     const checklistId = parseChecklistId(params.get('checklist'))
     const requested = params.get('profile')
@@ -138,7 +107,7 @@ export function handleGroupsGet(request: Request, deps: GroupsDeps = {}): Promis
 
 /** POST /api/grupos `{ checklist, profile }`: crea el grupo de ese personaje (solo Premium). */
 export function handleGroupsCreate(request: Request, deps: GroupsDeps = {}): Promise<Response> {
-  return guarded(request, deps, true, async ({ db, memberId, premium, now }) => {
+  return memberRoute(request, deps, WRITE, async ({ db, memberId, premium, now }) => {
     const body = await readJson(request, ['checklist', 'profile'])
     if (body instanceof Response) return body
     const checklistId = parseChecklistId(body.checklist)
@@ -178,7 +147,7 @@ export function handleGroupInvite(
   groupId: string,
   deps: GroupsDeps = {},
 ): Promise<Response> {
-  return guarded(request, deps, true, async ({ db, memberId, premium, now }) => {
+  return memberRoute(request, deps, WRITE, async ({ db, memberId, premium, now }) => {
     if (!UUID.test(groupId) || !(await isGroupOwner(db, groupId, memberId))) return notFound()
     if (!premium) return reply(403, { error: 'premium_required' })
     const invite = await rotateInvite(db, groupId, memberId, new Date(now))
@@ -192,7 +161,7 @@ export function handleGroupDelete(
   groupId: string,
   deps: GroupsDeps = {},
 ): Promise<Response> {
-  return guarded(request, deps, true, async ({ db, memberId }) => {
+  return memberRoute(request, deps, WRITE, async ({ db, memberId }) => {
     if (!UUID.test(groupId)) return notFound()
     return (await deleteGroup(db, groupId, memberId)) ? reply(204) : notFound()
   })
@@ -205,7 +174,7 @@ export function handleGroupMemberDelete(
   profileId: string,
   deps: GroupsDeps = {},
 ): Promise<Response> {
-  return guarded(request, deps, true, async ({ db, memberId }) => {
+  return memberRoute(request, deps, WRITE, async ({ db, memberId }) => {
     if (!UUID.test(groupId) || !UUID.test(profileId)) return notFound()
     const result = await removeMember(db, groupId, memberId, profileId)
     if (result === 'removed') return reply(204)
@@ -230,7 +199,7 @@ export function handleGroupJoin(
   code: string,
   deps: GroupsDeps = {},
 ): Promise<Response> {
-  return guarded(request, deps, true, async ({ db, memberId, premium, now }) => {
+  return memberRoute(request, deps, WRITE, async ({ db, memberId, premium, now }) => {
     const body = await readJson(request, ['profile'])
     if (body instanceof Response) return body
     const requested = body.profile
