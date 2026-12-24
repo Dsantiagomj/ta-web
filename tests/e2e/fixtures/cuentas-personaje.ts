@@ -27,7 +27,12 @@ export async function signedInBrowser(
     serviceWorkers,
   }: {
     character?: Record<string, unknown> | null
-    /** `block` para medir lo que se baja: lo que da el service worker cuenta como 0 KB. */
+    /**
+     * `block` si la prueba da Premium y corta, retiene o contesta peticiones con `page.route`: con
+     * Premium la página registra el service worker y WebKit puede no pasar por ahí lo que pide, así
+     * que la prueba seguiría con la red puesta sin avisar. También para medir lo que se baja: lo que
+     * da el service worker cuenta como 0 KB.
+     */
     serviceWorkers?: 'allow' | 'block'
   } = {},
 ): Promise<{ context: BrowserContext; page: Page; email: string; cookie: string }> {

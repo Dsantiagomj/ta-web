@@ -227,7 +227,9 @@ test('lo que se marca antes de que llegue el personaje se le queda guardado', as
   playwright,
   browser,
 }) => {
-  const { context, page, email } = await signedInBrowser(playwright, browser)
+  const { context, page, email } = await signedInBrowser(playwright, browser, {
+    serviceWorkers: 'block',
+  })
   await grantPremium(email)
   let answer = () => {}
   const held = new Promise<void>((resolve) => (answer = resolve))
@@ -414,7 +416,9 @@ test('lo de la cuenta que llega tarde no vuelve al navegador del que se sale', a
   playwright,
   browser,
 }) => {
-  const { context, page, email } = await signedInBrowser(playwright, browser)
+  const { context, page, email } = await signedInBrowser(playwright, browser, {
+    serviceWorkers: 'block',
+  })
   await grantPremium(email)
   const gate = () => {
     let open = () => {}

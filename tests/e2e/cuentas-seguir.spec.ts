@@ -105,7 +105,9 @@ test('Premium: lo que se marca antes de que la cuenta responda también cuenta',
   playwright,
   browser,
 }) => {
-  const { context, page, email } = await signedInBrowser(playwright, browser)
+  const { context, page, email } = await signedInBrowser(playwright, browser, {
+    serviceWorkers: 'block',
+  })
   await grantPremium(email)
   // La primera visita deja sabido en el navegador el personaje y que hay Premium.
   await page.goto('/')
@@ -135,7 +137,9 @@ test('con el Premium vencido, lo apuntado se borra cuando la cuenta responde', a
   playwright,
   browser,
 }) => {
-  const { context, page, email } = await signedInBrowser(playwright, browser)
+  const { context, page, email } = await signedInBrowser(playwright, browser, {
+    serviceWorkers: 'block',
+  })
   await grantPremium(email)
   await page.goto('/')
   await page.waitForFunction(

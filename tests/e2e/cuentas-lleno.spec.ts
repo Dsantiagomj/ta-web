@@ -160,7 +160,9 @@ for (const act of ['cierra sesión', 'cambia de personaje'] as const) {
     playwright,
     browser,
   }) => {
-    const { context, page, cookie, email } = await signedInBrowser(playwright, browser)
+    const { context, page, cookie, email } = await signedInBrowser(playwright, browser, {
+      serviceWorkers: 'block',
+    })
     await grantPremium(email)
     const other = await newClient(playwright)
     await signIn(other, email)
