@@ -1,0 +1,513 @@
+/* ---------- las almas: la carta de la herramienta de Torre, todas iguales ---------- */
+
+.sl-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - 0.3125rem), 10.5rem), 1fr));
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sl-soul {
+  position: relative;
+}
+
+/* La casilla, redonda, en la esquina de arriba a la derecha. Con .ck delante: `.ck .checkbox`
+   (los pasos) la ponía relativa y ocupaba sitio bajo la tarjeta. */
+.ck .sl-soul__chk {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.625rem;
+  z-index: 1;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--color-raised);
+}
+
+/* Un objetivo de 40px sin cambiar el dibujo. */
+.ck .sl-soul__chk::before {
+  content: '';
+  position: absolute;
+  inset: -0.5rem;
+}
+
+.ck .sl-soul__chk:checked {
+  background: var(--color-accent);
+}
+
+/* Copiar el nombre, en la esquina de arriba a la izquierda; al copiar, una marca un momento. */
+.sl-soul__copy {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--color-well-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink-2);
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-press) var(--ease-out);
+}
+
+.sl-soul__copy::before {
+  content: '';
+  position: absolute;
+  inset: -0.25rem;
+}
+
+.sl-soul__copy:hover {
+  border-color: var(--color-accent);
+  color: var(--color-ink);
+}
+
+.sl-soul__copy:active {
+  transform: scale(0.92);
+}
+
+.sl-soul__copy:focus-visible {
+  outline-color: var(--color-accent);
+}
+
+.sl-soul__copy svg {
+  grid-area: 1 / 1;
+  width: 1rem;
+  height: 1rem;
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.sl-soul__copy-ok {
+  color: var(--color-accent);
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+.sl-soul__copy[data-copied] .sl-soul__copy-i {
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+.sl-soul__copy[data-copied] .sl-soul__copy-ok {
+  opacity: 1;
+  transform: none;
+}
+
+/* La imagen grande, el nombre y dónde se lucha, centrados; dos líneas cada uno como mucho. */
+.sl-soul__b {
+  position: relative;
+  display: grid;
+  grid-template-rows: 6rem auto auto;
+  justify-items: center;
+  align-content: start;
+  gap: 0.25rem;
+  height: 14rem;
+  padding: 2.25rem 0.75rem 0.75rem;
+  border: 1px solid var(--color-well-line);
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-press) var(--ease-out);
+}
+
+html:not([data-js]) .sl-soul__b {
+  height: auto;
+  min-height: 12rem;
+  padding-top: 1rem;
+  cursor: default;
+}
+
+.sl-soul__b:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-well-line));
+}
+
+.sl-soul__b:active {
+  transform: scale(0.98);
+}
+
+.sl-soul__chk:focus-visible ~ .sl-soul__b {
+  border-color: var(--color-accent);
+}
+
+.sl-soul[data-owned] .sl-soul__b {
+  border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 9%, var(--color-raised));
+}
+
+.sl-soul__img {
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 6rem;
+  margin-bottom: 0.25rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-accent) 12%, transparent),
+    transparent
+  );
+}
+
+.sl-soul__img img {
+  width: 5.25rem;
+  height: 5.25rem;
+  object-fit: contain;
+  transition:
+    filter var(--duration-base) var(--ease-standard),
+    opacity var(--duration-base) var(--ease-standard);
+}
+
+/* Lo que aún no se tiene, en gris (DESIGN.md, Imagery): solo con el progreso, que lo sabe. */
+html[data-js] .sl-soul:not([data-owned]) .sl-soul__img img {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.sl-soul__n,
+.sl-soul__m {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.sl-soul__n {
+  color: var(--color-ink);
+  font: 600 var(--text-base) / 1.25 var(--font-display);
+}
+
+.sl-soul__m {
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+}
+
+/* El contador de Premium (PREM-6; DESIGN.md, Souls checklist, Counter): «−», el número y «+» en la
+   parte de abajo de la tarjeta que se tiene, fuera de la etiqueta para que no marque la casilla.
+   Con el contador encendido todas las tarjetas crecen igual y las que no se tienen dejan el
+   hueco, así no hay dos alturas. */
+.sl-win[data-sl-counting] .sl-soul__b {
+  height: 16.5rem;
+  padding-bottom: 3.5rem;
+}
+
+.sl-soul__cnt {
+  position: absolute;
+  bottom: 0.625rem;
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.1875rem;
+  border: 1px solid var(--color-well-line);
+  border-radius: 62.5rem;
+  background: var(--color-surface);
+  transform: translateX(-50%);
+}
+
+.sl-cnt__b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-ink);
+  font: 700 var(--text-lg) / 1 var(--font-display);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-press) var(--ease-out);
+}
+
+.sl-cnt__b:hover {
+  background: var(--color-raised);
+}
+
+.sl-cnt__b:active {
+  transform: scale(0.92);
+}
+
+.sl-cnt__b[aria-disabled='true'] {
+  color: var(--color-muted);
+  cursor: default;
+}
+
+.sl-cnt__n {
+  min-width: 2.25rem;
+  color: var(--color-ink);
+  font: 600 var(--text-sm) / 1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Premium terminado: lo que contó, sin botones, en la esquina de la imagen. */
+.sl-soul__cnt--ro {
+  top: 6.75rem;
+  bottom: auto;
+  left: calc(50% + 1.25rem);
+  padding: 0.1875rem 0.5rem;
+  color: var(--color-ink);
+  font: 600 var(--text-xs) / 1.2 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* La línea de la cuenta gratis, una vez, tras las herramientas (DESIGN.md, Premium lock). */
+.sl-lock {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--color-well-line);
+  color: var(--color-ink-2);
+  font: 400 var(--text-sm) / 1.45 var(--font-body);
+  animation: sl-lock-in var(--duration-base) var(--ease-out);
+}
+
+.sl-lock__i {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: var(--color-accent-2);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sl-lock a {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+@keyframes sl-lock-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+}
+
+/* Con «Ocultar las que tengo», el alma que se tiene se va: se encoge y se desvanece. */
+.sl-soul[data-leave] {
+  animation: sl-leave 240ms var(--ease-in) forwards;
+  pointer-events: none;
+}
+
+@keyframes sl-leave {
+  to {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/*
+ * ---------- marcar se nota (la isla pone data-just al marcar y data-cheer al completar) ----------
+ * Solo transform y opacity, dentro de cajas que no cambian de tamaño: nada se descoloca. Con
+ * movimiento reducido la regla global de globals.css deja cada animación en 0.01ms.
+ */
+
+/* Al marcar: la casilla salta como la de los pasos, el alma toma color y la tarjeta destella. */
+.sl-soul[data-just='on'] .sl-soul__chk {
+  animation: sl-just-tick var(--duration-slow) var(--ease-out);
+}
+
+.sl-soul[data-just='on'] .sl-soul__img {
+  animation: sl-just-on var(--duration-enter) var(--ease-out);
+}
+
+.sl-soul__b::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--color-accent);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sl-soul[data-just='on'] .sl-soul__b::after {
+  animation: sl-just-flash var(--duration-enter) var(--ease-out);
+}
+
+/* Al desmarcar, un paso atrás: el alma se encoge un poco y vuelve. */
+.sl-soul[data-just='off'] .sl-soul__img {
+  animation: sl-just-off var(--duration-base) var(--ease-out);
+}
+
+@keyframes sl-just-tick {
+  0% {
+    transform: scale(0.7);
+  }
+
+  55% {
+    transform: scale(1.18);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes sl-just-on {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.8);
+  }
+
+  55% {
+    opacity: 1;
+    transform: scale(1.14) rotate(-4deg);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes sl-just-flash {
+  0% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sl-just-off {
+  0% {
+    transform: scale(1);
+  }
+
+  45% {
+    transform: scale(0.88);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Una etapa completa: su número salta y suelta un anillo y unas chispas, en el título y en el panel. */
+.sl-panel[data-cheer] .sl-ring,
+.sl-st[data-cheer] .sl-st__n {
+  animation: sl-cheer-pop 520ms var(--ease-out);
+}
+
+.sl-ring::before {
+  content: '';
+  position: absolute;
+  inset: -0.75rem;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 8% 30%, var(--color-accent) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 30% 0%, var(--color-accent) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 72% 6%, var(--color-accent) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 96% 44%, var(--color-accent) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 70% 100%, var(--color-accent) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 22% 96%, var(--color-accent) 0 1.5px, transparent 2px);
+  pointer-events: none;
+}
+
+.sl-panel[data-cheer] .sl-ring::before {
+  animation: sl-cheer-sparks 720ms var(--ease-out);
+}
+
+/* El alma que completa la etapa suelta chispas alrededor; poco más allá de su borde, para no
+   ensanchar la página en el móvil. */
+.sl-soul__b::before {
+  content: '';
+  position: absolute;
+  inset: -0.375rem;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 4% 20%, var(--color-accent) 0 2.5px, transparent 0.1875rem),
+    radial-gradient(circle at 18% 0%, var(--color-accent) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 46% 2%, var(--color-accent) 0 2.5px, transparent 0.1875rem),
+    radial-gradient(circle at 80% 0%, var(--color-accent) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 99% 30%, var(--color-accent) 0 2.5px, transparent 0.1875rem),
+    radial-gradient(circle at 97% 86%, var(--color-accent) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 62% 100%, var(--color-accent) 0 2.5px, transparent 0.1875rem),
+    radial-gradient(circle at 26% 98%, var(--color-accent) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 1% 78%, var(--color-accent) 0 2.5px, transparent 0.1875rem);
+  pointer-events: none;
+}
+
+.sl-soul[data-cheer] .sl-soul__b::before {
+  animation: sl-cheer-card 760ms var(--ease-out);
+}
+
+@keyframes sl-cheer-card {
+  0% {
+    opacity: 1;
+    transform: scale(0.92);
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes sl-cheer-pop {
+  0% {
+    transform: scale(1);
+  }
+
+  40% {
+    transform: scale(1.3);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes sl-cheer-sparks {
+  0% {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+@media (width >= 64rem) {
+  .sl-tools,
+  .sl-groups {
+    padding: 1rem 1.25rem;
+  }
+}

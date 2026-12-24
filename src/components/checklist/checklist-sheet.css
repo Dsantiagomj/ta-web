@@ -1,0 +1,146 @@
+/* ---------- móvil: la lista llena la ventana y el paso se abre en una hoja ---------- */
+
+@media (max-width: 63.99rem) {
+  html[data-js] .ck-detail {
+    display: none;
+  }
+
+  .ck-tabsrow {
+    padding: 0.625rem 0.75rem;
+  }
+
+  /* El buscador en su propia fila, con «Más opciones» y el hueco de la fila a su lado: a todo
+     el ancho, el botón bajaba solo a otra fila. */
+  .ck-search {
+    flex-basis: calc(100% - var(--ck-iconbtn) - 1rem);
+    max-width: none;
+  }
+
+  .ck-pad {
+    padding: 1rem 0.875rem 1.5rem;
+  }
+
+  .ck-dh {
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 0.875rem;
+  }
+
+  .ck-dh__ban {
+    height: 10rem;
+  }
+
+  .ck-dh__num {
+    font-size: 2.25rem;
+  }
+
+  .ck-dh__zone {
+    font-size: 0.5rem;
+    letter-spacing: 0.04em;
+  }
+
+  .ck-dh__fig img {
+    max-height: 4.75rem;
+  }
+
+  .ck-step__scroll {
+    padding: 0.5rem 1rem 1.5rem;
+  }
+}
+
+@media (max-width: 26rem) {
+  .ck-tabs .ck-seg__b {
+    padding: 0 0.625rem;
+    font-size: 0.8125rem;
+  }
+
+  .ck-dh {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+  }
+
+  .ck-dh__ban {
+    height: 8.5rem;
+  }
+}
+
+.ck-sheet {
+  /* El aviso (globals.css, .toast), encima de la barra de «Marcar paso». */
+  --toast-bottom: 5rem;
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  height: min(92dvh, 56.25rem);
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-well-line);
+  border-bottom: 0;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-dialog);
+  transform: translateY(100%);
+  transition:
+    transform var(--duration-base) var(--ease-in),
+    display var(--duration-base) allow-discrete,
+    overlay var(--duration-base) allow-discrete;
+}
+
+.ck-sheet[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  transform: none;
+  transition-duration: var(--duration-slow);
+  transition-timing-function: var(--ease-out);
+}
+
+@starting-style {
+  .ck-sheet[open] {
+    transform: translateY(100%);
+  }
+}
+
+.ck-sheet__grab {
+  width: 2.75rem;
+  height: 0.3125rem;
+  margin: 0.625rem auto 0.375rem;
+  border-radius: 0.1875rem;
+  background: var(--color-line);
+}
+
+.ck-sheet .ck-step {
+  min-height: 0;
+}
+
+.ck-x {
+  position: absolute;
+  top: 0.375rem;
+  right: 0.5rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+
+/* En la hoja, la × va arriba a la derecha, sobre el paso: el paso empieza debajo de ella y su
+   título no pasa por debajo («Un ciudadano modelo» a 390px). Se baja el paso entero y no se
+   estrecha el título: uno corto al lado del icono quedaría una palabra por línea. */
+.ck-sheet .ck-step__scroll {
+  padding-top: 1.875rem;
+  /* La hoja tapa la página: al final de la hoja, la rueda no mueve lo de detrás. */
+  overscroll-behavior: contain;
+}
+
+.ck-x:hover {
+  background: var(--color-raised);
+  color: var(--color-ink);
+}
+
+.ck-x svg {
+  width: 1rem;
+  height: 1rem;
+}

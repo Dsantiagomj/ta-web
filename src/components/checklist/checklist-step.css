@@ -1,0 +1,658 @@
+/* ---------- el paso ---------- */
+
+html[data-js] .ck-step:not([data-open]) {
+  display: none;
+}
+
+/* Con #paso-N, el esqueleto de ese paso (StepPlaceholder) en lugar del primero desde el primer
+   pintado, como las partes de arriba: la isla lo pide y lo cambia por él. El id lo lleva su fila
+   mientras el paso no está en la página, así que sin JavaScript la dirección lleva a ella. Con
+   ella, el margen enorme evita que el navegador baje la página o la lista: la lista la mueve la
+   isla. En el móvil el paso va en la hoja, que abre la isla. */
+.ck-row {
+  scroll-margin-top: 5rem;
+}
+
+html[data-js] .ck:not([data-ck-ready]) :is(.ck-row, .ck-step):target {
+  scroll-margin-top: 6250rem;
+}
+
+@media (min-width: 64rem) {
+  html[data-js] .ck:not([data-ck-ready]) .ck-diary:has(.ck-row:target) .ck-step {
+    display: none;
+  }
+
+  html[data-js] .ck:not([data-ck-ready]) .ck-diary:has(.ck-row:target) .ck-hold {
+    display: grid;
+  }
+}
+
+/* ---------- el esqueleto de un paso ---------- */
+
+.ck-hold {
+  display: none;
+  align-content: start;
+  height: 100%;
+  padding: 1.25rem 1.5rem 1.75rem;
+  overflow: hidden;
+}
+
+html[data-js] .ck-hold[data-open] {
+  display: grid;
+}
+
+.ck-hold[data-open] > * {
+  animation: ck-hold-in var(--duration-base) var(--ease-out);
+}
+
+@keyframes ck-hold-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.ck-hold__bones {
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* Diez latidos, 12 s: si el paso no llegó, el aviso ya está o sale ahora (.ck-hold__late). */
+.ck-hold .skel {
+  animation-iteration-count: 10;
+}
+
+.ck-hold__ban {
+  height: 12.75rem;
+}
+
+.ck-hold__lines {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ck-hold__t {
+  width: min(18rem, 70%);
+  height: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.ck-hold__p {
+  width: min(var(--measure), 100%);
+  height: 0.875rem;
+}
+
+.ck-hold__p--end {
+  width: min(22rem, 60%);
+}
+
+.ck-hold__h {
+  width: 8rem;
+  height: 1.25rem;
+}
+
+.ck-hold__q {
+  max-width: var(--width-guide);
+  height: 3.5rem;
+}
+
+.ck-hold__q + .ck-hold__q {
+  margin-top: -0.75rem;
+}
+
+/* Sin la isla, nadie cambia el esqueleto: el aviso sale solo cuando deja de latir. */
+.ck-hold__late {
+  max-width: var(--measure);
+  margin-top: 1.5rem;
+  color: var(--color-ink-2);
+}
+
+.ck-hold[data-open] .ck-hold__late,
+.ck[data-ck-ready] .ck-hold__late {
+  display: none;
+}
+
+html[data-js] .ck:not([data-ck-ready]) .ck-hold__late {
+  display: block;
+  animation: ck-hold-in var(--duration-base) var(--ease-out) 12s both;
+}
+
+.ck-hold__fail {
+  display: none;
+  justify-items: start;
+  gap: 1rem;
+}
+
+.ck-hold__fail p {
+  max-width: var(--measure);
+  margin: 0;
+}
+
+.ck-solo__fail {
+  padding: 1.25rem 1.5rem 1.75rem;
+}
+
+.ck-solo__fail,
+.ck-hold[data-error] .ck-hold__fail {
+  display: grid;
+}
+
+.ck-hold[data-error] .ck-hold__bones {
+  display: none;
+}
+
+/* Objetos (TotalsPlaceholder): su panel solo se ve con su pestaña abierta. */
+html[data-js] .ck-hold--totals {
+  display: grid;
+  height: auto;
+  padding: 0;
+}
+
+.ck-hold__find {
+  max-width: 24rem;
+  height: 2.75rem;
+}
+
+.ck-hold__slot {
+  width: 4.5rem;
+  height: 7rem;
+  margin-inline: auto;
+}
+
+[data-ck-totals][data-error] .ck-hold__fail {
+  display: grid;
+}
+
+[data-ck-totals][data-error] .ck-hold__bones {
+  display: none;
+}
+
+.ck-sheet .ck-hold {
+  min-height: 0;
+  padding-top: 1.875rem;
+}
+
+@media (max-width: 63.99rem) {
+  .ck-hold {
+    padding-inline: 0.875rem;
+  }
+
+  .ck-hold__ban {
+    height: 10rem;
+  }
+}
+
+html:not([data-js]) .ck-step + .ck-step {
+  border-top: 1px solid var(--color-line);
+}
+
+.ck-step {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  scroll-margin-top: 5rem;
+}
+
+.ck-step__scroll {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+  padding: 1.25rem 1.5rem 1.75rem;
+  overflow-y: auto;
+}
+
+/* El paso llena su panel, de margen a margen (Torre, 2026-11-17). Solo las filas de las
+   misiones se paran en --width-guide (73rem): en una pantalla ancha una misión no separa su
+   nombre de sus coordenadas. El texto, a la medida de lectura, como el de los pasos de una
+   guía. */
+.ck-step__scroll .ck-qs {
+  max-width: var(--width-guide);
+}
+
+.ck-step__scroll p {
+  max-width: var(--measure);
+}
+
+html[data-js] .ck-step[data-open] .ck-step__scroll {
+  animation: ck-in var(--duration-slow) var(--ease-out);
+}
+
+@keyframes ck-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+.ck-dh {
+  display: grid;
+  grid-template-columns: 9.25rem minmax(0, 1fr);
+  gap: 1.375rem;
+  align-items: start;
+}
+
+/* El banner: el mapa donde empieza el paso, oscurecido, con su número y su figura. */
+.ck-dh__ban {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+  gap: 0.375rem;
+  height: 12.75rem;
+  padding: 0.75rem 0.375rem 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--dofus) 45%, #000);
+  border-radius: 1rem 1rem 2.5rem 2.5rem;
+  background: radial-gradient(
+    120% 80% at 50% 100%,
+    color-mix(in srgb, var(--dofus) 40%, #1a1530),
+    #0e0b18
+  );
+}
+
+.ck-dh__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.ck-dh__bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.85) brightness(0.8);
+}
+
+.ck-dh__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      180deg,
+      rgb(8 6 16 / 0.72) 0%,
+      rgb(8 6 16 / 0.15) 42%,
+      rgb(8 6 16 / 0.1) 62%,
+      rgb(8 6 16 / 0.6) 100%
+    ),
+    radial-gradient(130% 90% at 50% 45%, transparent 45%, rgb(8 6 16 / 0.65) 100%),
+    linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--dofus) 28%, transparent));
+}
+
+.ck-dh__num {
+  position: relative;
+  z-index: 2;
+  color: #fff;
+  font: 400 2.75rem / 1 var(--font-accent);
+  text-shadow: 0 2px 0.375rem rgb(0 0 0 / 0.7);
+}
+
+/* La zona sobre el mapa: siempre clara sobre su sombra, en los dos modos. Entera: si no cabe
+   en una línea, sigue en la de abajo («Llanuras de / Cania» en el banner de 390px), nunca
+   cortada con puntos suspensivos. El radio de 0.5rem es una píldora en una línea y una caja
+   redondeada en dos. */
+.ck-dh__zone {
+  position: relative;
+  z-index: 2;
+  max-width: 100%;
+  padding: 2px 0.5rem;
+  border-radius: 0.5rem;
+  background: rgb(10 8 18 / 0.72);
+  color: #f4f1ff;
+  font: 600 0.5625rem / 1.4 var(--font-body);
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.ck-dh__ground {
+  position: absolute;
+  right: 22%;
+  bottom: 0.625rem;
+  left: 22%;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.6), transparent);
+}
+
+.ck-dh__fig {
+  position: relative;
+  z-index: 1;
+  grid-row: 3;
+  align-self: end;
+  margin-bottom: 0.75rem;
+}
+
+.ck-dh__fig img {
+  width: auto;
+  max-height: 6.5rem;
+  filter: drop-shadow(0 0.25rem 0.5rem rgb(0 0 0 / 0.4));
+}
+
+.ck-dh__main {
+  display: grid;
+  /* La columna no crece con lo de dentro: los nombres de «En el grupo» no empujan el título
+     fuera del panel (UX-07). */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+  min-width: 0;
+  /* El título mide su letra por este ancho (cqi): el del paso abierto, la hoja o el móvil. */
+  container-type: inline-size;
+}
+
+.ck-dh__title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* La letra sigue al ancho de su columna, entre --text-xl y --text-2xl: a 33px, en los 300px
+   del paso abierto a 1024px, «Las apariencias engañan» salía una palabra por línea. Las
+   líneas, equilibradas; una palabra que no cabe ni sola se parte antes de salirse. */
+.ck-dh__t {
+  margin: 0;
+  font: 600 clamp(var(--text-xl), 8cqi, var(--text-2xl)) / 1.1 var(--font-ui);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.ck-dh__k {
+  margin-top: 0.375rem;
+}
+
+.ck-dh__rel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+}
+
+/* El hueco del tablero no ocupa caja: vacío, no deja ni el espacio entre filas. */
+.ck-dh__board {
+  display: contents;
+}
+
+.ck-dh__fn {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.ck-dh__fn b {
+  color: var(--color-ink);
+}
+
+/* El texto de Torre, con su rojo («detente aquí») y su verde («aquí se resuelve»). */
+.ck-text {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--color-ink);
+  line-height: 1.65;
+}
+
+.ck-text a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.ck-text a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Una misión o un logro citados: el icono del juego a la altura del texto, pegado a la comilla. */
+.ck-ref {
+  white-space: nowrap;
+}
+
+.ck-ref__i {
+  display: inline-block;
+  width: 1.125em;
+  height: 1.125em;
+  margin-inline-end: 0.2em;
+  object-fit: contain;
+  vertical-align: -0.2em;
+}
+
+/* Sin relleno lateral: el clonado en cada línea no cuenta al partir la línea y un tramo que
+   llegaba al borde se salía 2px de su párrafo (paso 23 del Nebuloso a 768px). Los 2px del
+   tinte a cada lado los pintan dos sombras, que no ocupan sitio. Cada variante pone su tinte
+   (--hl-bg). Sin raya de abajo desde 2026-12-02: Torre la veía como ruido en los tramos
+   largos; el tinte basta. */
+.hl {
+  --hl-bg: transparent;
+  padding: 1px 0;
+  border-radius: 0.25rem;
+  background: var(--hl-bg);
+  color: var(--color-ink);
+  box-shadow:
+    -2px 0 0 var(--hl-bg),
+    2px 0 0 var(--hl-bg);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.hl--stop {
+  --hl-bg: color-mix(in srgb, var(--color-danger) 22%, transparent);
+}
+
+.hl--resolve {
+  --hl-bg: color-mix(in srgb, var(--color-success) 22%, transparent);
+}
+
+/* Los avisos de la guía: sin el rojo ni el verde, que son de las paradas. */
+.hl--note,
+.hl--includes {
+  --hl-bg: var(--color-raised);
+}
+
+.hl--tip {
+  --hl-bg: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+
+.hl--must {
+  --hl-bg: color-mix(in srgb, var(--color-warning) 20%, transparent);
+}
+
+.ck-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.875rem;
+  margin: 0.375rem 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+}
+
+.ck-legend span::before {
+  content: '';
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: 0.375rem;
+  border-radius: 0.1875rem;
+  vertical-align: -1px;
+}
+
+.ck-legend .l-stop::before {
+  background: var(--color-danger);
+}
+
+.ck-legend .l-done::before {
+  background: var(--color-success);
+}
+
+.ck-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  min-height: 1.375rem;
+  padding: 1px 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  font: 600 var(--text-xs) / 1.2 var(--font-body);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.ck-tag--stop {
+  color: var(--color-danger);
+}
+
+.ck-tag--done {
+  color: var(--color-success);
+}
+
+.ck-slot__g {
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+}
+
+.ck-tag--soft {
+  color: var(--color-ink-2);
+}
+
+a.ck-tag {
+  position: relative;
+  min-height: 1.75rem;
+}
+
+a.ck-tag:hover {
+  background: var(--color-raised);
+}
+
+.ck-note {
+  max-width: 68ch;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.75rem;
+  background: var(--color-raised);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.ck-note b {
+  color: var(--color-ink);
+}
+
+.ck-note p {
+  display: inline;
+  margin: 0;
+}
+
+.ck-needs__g + .ck-needs__g {
+  margin-top: 0.875rem;
+}
+
+.ck-needs__g .ck-micro {
+  margin-bottom: 0.375rem;
+}
+
+/* Columnas de al menos 19rem, no las 15rem de la cabecera de la guía: cada fila lleva además
+   su casilla, y así «1 × Insignia de maligilante» cabe en una línea a 1440px (dos columnas en
+   el paso abierto, una a 1024px y en el móvil). */
+.ck-needs__g ul.needs__items {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+}
+
+.ck-item__r {
+  display: block;
+  grid-column: 2;
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+}
+
+.ck-rowlist {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ck-rowlist .row > span:last-child {
+  display: grid;
+}
+
+.ck-rowlist .ck-item__r {
+  grid-column: auto;
+}
+
+.ck-rowlist a {
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.ck-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border-top: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+html:not([data-js]) .ck-foot {
+  display: none;
+}
+
+/* La página de un paso suelto (/<slug>/paso/<n>), para quien navega sin JavaScript: el paso
+   entero, con sus enlaces al anterior y al siguiente. */
+.ck-solo .ck-step {
+  display: grid;
+}
+
+html:not([data-js]) .ck-solo .ck-foot {
+  display: flex;
+}
+
+html:not([data-js]) .ck-solo .ck-complete {
+  display: none;
+}
+
+.ck-solo__t {
+  margin: 0.25rem 0 1.25rem;
+}
+
+.ck-ghost {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 4rem;
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-2);
+  font: 600 var(--text-sm) / 1.2 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-press) var(--ease-out);
+}
+
+.ck-ghost svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.ck-ghost:hover {
+  background: var(--color-raised);
+  color: var(--color-ink);
+}
+
+.ck-ghost:active {
+  transform: scale(0.96);
+}
