@@ -289,7 +289,7 @@ describe('SignUpForm', () => {
     expect(host.querySelector('form')).toBeNull()
     const note = q<HTMLElement>('.mb-note')!
     expect(note.textContent).toBe(
-      `${entrarStrings.signUp.closed.lead} ${entrarStrings.signUp.closed.recommend('Google o Discord')}`,
+      `${entrarStrings.signUp.closed.useProviders('Google o Discord')} ${entrarStrings.signUp.closed.emailTomorrow}`,
     )
     expect(host.querySelector('.mb-divider')).toBeNull()
     expect(host.textContent).toContain(entrarStrings.google)
@@ -298,7 +298,7 @@ describe('SignUpForm', () => {
   it('cerrado y con un solo proveedor, el aviso nombra solo ese', async () => {
     await mount(<SignUpForm {...props} providers={['discord']} emailClosed />)
     expect(q<HTMLElement>('.mb-note')?.textContent).toContain(
-      entrarStrings.signUp.closed.recommend('Discord'),
+      entrarStrings.signUp.closed.useProviders('Discord'),
     )
   })
 
@@ -309,14 +309,51 @@ describe('SignUpForm', () => {
     )
   })
 
-  it('si el tope se alcanza durante la visita, el error del servidor se dice', async () => {
+  it('si el tope se alcanza durante la visita, el aviso con Google y Discord sustituye al formulario', async () => {
     answerWith(json({ code: 'SIGN_UP_CLOSED' }, 403))
-    await mount(<SignUpForm {...props} />)
+    await mount(<SignUpForm {...props} providers={['google', 'discord']} />)
     await fill()
     await check(q<HTMLInputElement>('#acceptTerms'))
     await submit(q<HTMLFormElement>('form'))
-    expect(host.textContent).toContain(authStrings.signUpClosed)
+    const note = q<HTMLElement>('.mb-note')!
+    expect(note.textContent).toBe(
+      'Crea tu cuenta con Google o Discord. Hoy ya no quedan registros con correo y contraseña; mañana vuelven.',
+    )
+    expect(document.activeElement).toBe(note)
+    expect(q('form')).toBeNull()
+    expect(host.textContent).toContain('Continuar con Google')
+    expect(host.textContent).toContain('Continuar con Discord')
     expect(push).not.toHaveBeenCalled()
+  })
+
+  it('con demasiados registros desde la misma conexión, ofrece los proveedores y deja el formulario', async () => {
+    answerWith(json({ message: 'Too many requests.' }, 429))
+    await mount(<SignUpForm {...props} providers={['google', 'discord']} />)
+    await fill()
+    await check(q<HTMLInputElement>('#acceptTerms'))
+    await submit(q<HTMLFormElement>('form'))
+    expect(q('[role="alert"]')?.textContent).toContain(
+      entrarStrings.signUp.busy('Google o Discord'),
+    )
+    expect(q('form')).not.toBeNull()
+  })
+
+  it('sin proveedores, ese límite se dice como siempre', async () => {
+    answerWith(json({ message: 'Too many requests.' }, 429))
+    await mount(<SignUpForm {...props} providers={[]} />)
+    await fill()
+    await check(q<HTMLInputElement>('#acceptTerms'))
+    await submit(q<HTMLFormElement>('form'))
+    expect(host.textContent).toContain(authStrings.rateLimited)
+  })
+
+  it('cuenta el regalo de Navidad solo mientras está abierto', async () => {
+    await mount(<SignUpForm {...props} gift />)
+    expect(q<HTMLElement>('.mb-gift')?.textContent).toBe(
+      'Regalo de Navidad: tu cuenta trae Premium hasta el 31 de diciembre.',
+    )
+    await mount(<SignUpForm {...props} />)
+    expect(q('.mb-gift')).toBeNull()
   })
 
   it('cuenta el registro en Umami: signup_start al enviar y signup_done al crearse, sin el correo', async () => {

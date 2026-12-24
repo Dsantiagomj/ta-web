@@ -107,6 +107,14 @@
   line-height: 1.5;
 }
 
+.pr__soon .pr__gift {
+  color: var(--color-ink);
+}
+
+.pr__gift strong {
+  color: var(--color-accent-2);
+}
+
 .pr__tag {
   display: inline-flex;
   align-items: center;

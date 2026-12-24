@@ -508,8 +508,9 @@ function memberDatabaseHooks(
         after: async (user: { id: string }, context: GenericEndpointContext | null) => {
           signUpAtomic.afterUserCreate(user)
           await devices.afterUserCreate(user, context)
-          // Antes de la sesión: la primera visita ya es Premium. Nunca lanza (sign-up-gift.ts).
-          await giveSignUpGift(db, { memberId: user.id, env, now: now() })
+          // Antes de la sesión: la primera visita ya es Premium. Nunca lanza (sign-up-gift.ts). Como
+          // el dispositivo, solo con una petición: un miembro que crea una prueba nace gratis.
+          if (context) await giveSignUpGift(db, { memberId: user.id, env, now: now() })
         },
       },
     },

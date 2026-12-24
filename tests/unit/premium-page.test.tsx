@@ -27,6 +27,16 @@ afterEach(() => {
   host.remove()
 })
 
+describe('el regalo de Navidad', () => {
+  it('lo cuenta la tarjeta «Muy pronto» solo mientras está abierto', () => {
+    expect(host.querySelector('.pr__gift')).toBeNull()
+    act(() => root.render(<PremiumPage discordUrl="https://discord.gg/x" freeDevices={2} gift />))
+    expect(host.querySelector('.pr__soon .pr__gift')?.textContent).toBe(
+      'Regalo de Navidad: todas las cuentas tienen Premium hasta el 31 de diciembre, también las nuevas.',
+    )
+  })
+})
+
 const ROWS = [
   'Personajes',
   'Dispositivos a la vez',

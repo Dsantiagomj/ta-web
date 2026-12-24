@@ -3,6 +3,7 @@
 import astrub from '@/components/members/entrar/art/astrub-1200.webp'
 import { NEW_TAB, NewTabNote } from '@/components/site/NewTab'
 import { PREMIUM_PROFILE_LIMIT } from '@/lib/members/client/character'
+import { giftStrings } from '@/lib/members/gift'
 
 import './premium-page.css'
 import { premiumStrings as s } from './premium-strings'
@@ -29,9 +30,12 @@ function Tick({ label }: { label?: string }) {
 export function PremiumPage({
   discordUrl,
   freeDevices,
+  gift = false,
 }: {
   discordUrl: string
   freeDevices: number
+  /** El regalo de Navidad sigue abierto (src/lib/members/gift.ts). */
+  gift?: boolean
 }) {
   return (
     <main className="pr" id="contenido" aria-labelledby="pr-title">
@@ -50,6 +54,11 @@ export function PremiumPage({
             <h2 id="soon-t">{s.soon.title}</h2>
             <span className="pr__tag">{s.soon.tag}</span>
           </div>
+          {gift && (
+            <p className="pr__gift">
+              <strong>{giftStrings.label}</strong> {giftStrings.premium}
+            </p>
+          )}
           <p>{s.soon.text}</p>
           <div className="pr__actions">
             <a className="pr__btn" href={discordUrl} {...NEW_TAB}>

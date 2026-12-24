@@ -66,11 +66,14 @@ export const entrarStrings = {
     defaultName: 'Miembro',
     // El tope diario de registros con correo (sign-up-cap.ts). Sin cifras.
     closed: {
-      lead: 'Por hoy ya no podemos crear más cuentas con correo y contraseña.',
-      recommend: (providers: string) =>
-        `Te recomendamos crear la tuya con ${providers}. Con correo podrás volver a hacerlo mañana.`,
+      useProviders: (providers: string) => `Crea tu cuenta con ${providers}.`,
+      emailTomorrow: 'Hoy ya no quedan registros con correo y contraseña; mañana vuelven.',
+      lead: 'Hoy ya no quedan registros con correo y contraseña.',
       tomorrow: 'Vuelve a intentarlo mañana.',
     },
+    // Demasiados registros seguidos desde la misma conexión: Google y Discord no esperan.
+    busy: (providers: string) =>
+      `Hay muchos registros seguidos desde tu conexión. Crea tu cuenta con ${providers}, o espera unos minutos.`,
   },
   art: {
     signIn: {
