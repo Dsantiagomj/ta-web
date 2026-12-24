@@ -1,6 +1,6 @@
 // «Actualizado el 18 de noviembre de 2026» y las fechas del JSON-LD (backlog D-03). Código puro.
 
-import { TORRE_TIME_ZONE } from '@/lib/admin/strings'
+import { TORRE_TIME_ZONE } from './time-zone'
 
 const asDate = (value: unknown): Date | null => {
   if (typeof value !== 'string' && !(value instanceof Date)) return null
