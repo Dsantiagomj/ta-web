@@ -37,7 +37,7 @@ export function doneInPicked(
 
 /** «A, B y C». */
 export const joinList = (names: string[]) =>
-  names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} y ${names.at(-1)}`
+  names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')}${s.and}${names.at(-1)}`
 
 export const plural = (n: number, [one, many]: readonly [string, string]) =>
   `${n} ${n === 1 ? one : many}`
