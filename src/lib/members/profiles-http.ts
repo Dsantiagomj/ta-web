@@ -6,12 +6,9 @@
 // `profile_limit`, o `premium_profile_limit` con Premium). Ninguna respuesta se guarda en una caché.
 
 import { readJsonBody } from '@/lib/http/json'
-import { originIsOurs } from '@/lib/http/origin'
 import { reply } from '@/lib/http/reply'
 
 import { isBreedId, isGender } from './breeds'
-import { membersEnabled } from './flags'
-import { replyToFailure } from './gone'
 import {
   canWriteProfile,
   createProfile,
@@ -21,19 +18,11 @@ import {
   type Profile,
   type ProfileChanges,
 } from './profiles'
-import { SHARED_LIMIT, overLimit } from './rate-limit'
+import { SHARED_LIMIT } from './rate-limit'
+import { memberRoute, type RouteDeps } from './route'
 import { isServer } from './servers'
-import { getViewer, memberDb, type Drizzle, type ViewerDeps } from './viewer'
 
-type Env = Record<string, string | undefined>
-
-export type ProfilesDeps = {
-  auth?: ViewerDeps['auth']
-  db?: Drizzle
-  /** El reloj en ms, para las pruebas. */
-  now?: () => number
-  env?: Env
-}
+export type ProfilesDeps = RouteDeps
 
 /**
  * Un cuerpo válido es `{"name":"…","breedId":4,"gender":"f","server":"Tal Kasha"}`: 40
@@ -54,36 +43,23 @@ const view = ({ id, name, isDefault, breedId, gender, server }: Profile) => ({
 
 const FIELDS = ['name', 'breedId', 'gender', 'server'] as const
 
+const WRITE = { origin: true, limit: SHARED_LIMIT }
+
 /**
- * Lo común: Origin, sesión y límite, y luego el cuerpo ya validado. `name` es obligatorio en el
- * POST (`requireName`); `breedId` (una clase conocida), `gender` (`m` o `f`) y `server` (uno de
- * la lista) son opcionales y aceptan `null` para quitarlos; que una clase lleve servidor lo mira
+ * El cuerpo ya validado, o la respuesta de error. `name` es obligatorio en el POST
+ * (`requireName`); `breedId` (una clase conocida), `gender` (`m` o `f`) y `server` (uno de la
+ * lista) son opcionales y aceptan `null` para quitarlos; que una clase lleve servidor lo mira
  * profiles.ts, con el personaje. Un PATCH lleva al menos un campo.
  */
-async function prepare(
+async function readChanges(
   request: Request,
-  deps: ProfilesDeps,
-  options: { checkId?: () => Response | null; requireName?: boolean } = {},
-): Promise<
-  | { memberId: string; premium: boolean; now: number; changes: ProfileChanges; db: Drizzle }
-  | Response
-> {
-  const env = deps.env ?? process.env
-  if (!originIsOurs(request, env)) return reply(403)
-  const now = (deps.now ?? Date.now)()
-  const db = deps.db ?? (await memberDb())
-  const viewer = await getViewer(request.headers, { auth: deps.auth, db, now: new Date(now) })
-  if (!viewer.signedIn) return reply(401)
-  const refused = await overLimit(db, viewer.memberId, SHARED_LIMIT, now)
-  if (refused) return refused
-  const badId = options.checkId?.()
-  if (badId) return badId
-
+  { requireName = false } = {},
+): Promise<ProfileChanges | Response> {
   const fields = await readJsonBody(request, { maxBytes: MAX_BODY_BYTES, keys: FIELDS })
   if (fields instanceof Response) return fields
   const changes: ProfileChanges = {}
   // Un PATCH vacío se trata como un nombre que falta: así responde igual que antes.
-  if (options.requireName || 'name' in fields || Object.keys(fields).length === 0) {
+  if (requireName || 'name' in fields || Object.keys(fields).length === 0) {
     const name = parseProfileName(fields.name)
     if (name === null) return reply(400, { error: 'invalid_name' })
     changes.name = name
@@ -106,57 +82,42 @@ async function prepare(
     }
     changes.server = fields.server
   }
-  return { memberId: viewer.memberId, premium: viewer.premium, now, changes, db }
+  return changes
 }
 
 /** PATCH /api/personajes/[id]: cambia nombre, clase, sexo y/o servidor del personaje propio. */
-export async function handleProfilePatch(
+export function handleProfilePatch(
   request: Request,
   id: string,
   deps: ProfilesDeps = {},
 ): Promise<Response> {
-  if (!membersEnabled(process.env)) return reply(404)
-  try {
-    const ready = await prepare(request, deps, {
-      checkId: () => (UUID.test(id) ? null : reply(404)),
-    })
-    if (ready instanceof Response) return ready
-    if (!ready.premium) {
+  return memberRoute(request, deps, WRITE, async ({ db, memberId, premium }) => {
+    if (!UUID.test(id)) return reply(404)
+    const changes = await readChanges(request)
+    if (changes instanceof Response) return changes
+    if (!premium) {
       // Sin Premium, uno ajeno sigue siendo 404 y uno propio que no es el primero, solo lectura.
-      if (!(await profileOf(ready.memberId, id, ready.db))) return reply(404)
-      if (!(await canWriteProfile(ready.memberId, id, false, ready.db))) {
+      if (!(await profileOf(memberId, id, db))) return reply(404)
+      if (!(await canWriteProfile(memberId, id, false, db))) {
         return reply(403, { error: 'profile_read_only' })
       }
     }
-    const result = await updateProfile(ready.memberId, id, ready.changes, ready.db)
+    const result = await updateProfile(memberId, id, changes, db)
     if (result.ok) return reply(200, { profile: view(result.profile) })
     return result.error === 'not_found' ? reply(404) : reply(400, { error: result.error })
-  } catch (error) {
-    return replyToFailure(error, reply, request, deps)
-  }
+  })
 }
 
 /** POST /api/personajes: crea el personaje (nombre y, si vienen, clase, sexo y servidor). */
-export async function handleProfilePost(
-  request: Request,
-  deps: ProfilesDeps = {},
-): Promise<Response> {
-  if (!membersEnabled(process.env)) return reply(404)
-  try {
-    const ready = await prepare(request, deps, { requireName: true })
-    if (ready instanceof Response) return ready
-    const { name, ...rest } = ready.changes
-    const result = await createProfile(
-      ready.memberId,
-      { ...rest, name: name! },
-      ready.db,
-      new Date(ready.now),
-    )
+export function handleProfilePost(request: Request, deps: ProfilesDeps = {}): Promise<Response> {
+  return memberRoute(request, deps, WRITE, async ({ db, memberId, now }) => {
+    const changes = await readChanges(request, { requireName: true })
+    if (changes instanceof Response) return changes
+    const { name, ...rest } = changes
+    const result = await createProfile(memberId, { ...rest, name: name! }, db, new Date(now))
     if (!result.ok) {
       return reply(result.error === 'missing_server' ? 400 : 403, { error: result.error })
     }
     return reply(201, { profile: view(result.profile) })
-  } catch (error) {
-    return replyToFailure(error, reply, request, deps)
-  }
+  })
 }
