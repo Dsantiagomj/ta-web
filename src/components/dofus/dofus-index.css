@@ -75,7 +75,6 @@
 }
 .dg-search input:focus-visible {
   border-color: transparent;
-  outline: 2px solid var(--color-accent);
   outline-offset: 0;
 }
 .dg-count {
@@ -125,10 +124,7 @@
 .dg-pill[aria-pressed='true'] {
   color: var(--color-btn-ink);
 }
-.dg-pill:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-}
+
 .dg-seg__ind {
   position: absolute;
   z-index: 0;
@@ -224,7 +220,6 @@
   --egg-edge: var(--egg-line-light, var(--egg, var(--color-section)));
 }
 a.dcard:focus-visible {
-  outline: 0.1875rem solid var(--color-ink);
   outline-offset: 0.25rem;
 }
 /* Con el ratón, la isla la inclina hacia él (data-tilt, src/components/ui/tilt.ts) y al salir
@@ -544,4 +539,11 @@ html:active-view-transition-type(guias-dofus)::view-transition-new(*.dcard):only
   transform: scaleX(var(--ratio, 0));
   transform-origin: left;
   transition: transform var(--duration-slow) var(--ease-out);
+}
+
+/* Con el dedo, 44px (DESIGN.md, Accessibility). */
+@media (pointer: coarse) {
+  .dg-pill {
+    height: 2.75rem;
+  }
 }

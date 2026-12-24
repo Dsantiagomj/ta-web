@@ -177,10 +177,7 @@
 }
 
 .cmt-input:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 0.1875rem color-mix(in srgb, var(--color-accent) 25%, transparent);
 }
 
 .cmt-compose__row {

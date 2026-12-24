@@ -200,8 +200,6 @@ html:not([data-premium]) .mt-who {
   border-color: var(--color-muted);
 }
 .combo__box input:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
   border-color: var(--color-accent);
 }
 .combo__box input[aria-expanded='true'] {
@@ -393,10 +391,7 @@ html:not([data-premium]) .mt-who {
   text-decoration: none;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
-.arow:focus-visible {
-  outline: 0.1875rem solid var(--color-ink);
-  outline-offset: 2px;
-}
+
 /* Al pasar el ratón la fila se rellena y el nombre toma el acento. */
 @media (hover: hover) and (pointer: fine) {
   a.arow:hover {
@@ -478,10 +473,7 @@ html:not([data-premium]) .mt-who {
 .zmore__s::-webkit-details-marker {
   display: none;
 }
-.zmore__s:focus-visible {
-  outline: 0.1875rem solid var(--color-ink);
-  outline-offset: 2px;
-}
+
 @media (hover: hover) and (pointer: fine) {
   .zmore__s:hover {
     background: var(--color-raised);
@@ -677,10 +669,7 @@ html:not([data-premium]) .mt-who {
 .vd-tile .ztag {
   margin-top: 2px;
 }
-.vd-tile:focus-visible {
-  outline: 0.1875rem solid var(--color-ink);
-  outline-offset: 2px;
-}
+
 @media (hover: hover) and (pointer: fine) {
   .vd-tile:hover {
     background: var(--color-raised);

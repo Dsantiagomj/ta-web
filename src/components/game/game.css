@@ -212,11 +212,6 @@
   transform: scale(0.97);
 }
 
-.sv-btn:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-}
-
 .sv-btn > svg:not(.sv-ring) {
   width: 1.125rem;
   height: 1.125rem;
@@ -1097,7 +1092,6 @@ ul.needs__notes {
 }
 
 .nextq:focus-visible {
-  outline: 0.1875rem solid var(--color-ink);
   outline-offset: 0.25rem;
 }
 
@@ -1986,8 +1980,7 @@ ul.needs__notes {
 }
 
 .video__link:focus-visible {
-  outline: 0.1875rem solid var(--color-ink);
-  outline-offset: -0.1875rem;
+  outline-offset: -2px;
 }
 
 .video__poster {
@@ -2122,11 +2115,6 @@ html:not([data-premium]) .qdock {
 .qd__btn[aria-pressed='true'] {
   border-color: color-mix(in oklab, var(--color-success) 55%, transparent);
   background: color-mix(in oklab, var(--color-success) 12%, var(--color-surface));
-}
-
-:is(.qd__btn, .lq-done):focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2321,11 +2309,6 @@ html:not([data-premium]) .qdock {
   stroke-linejoin: round;
 }
 
-.qhead__done:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-}
-
 /* El final de la guía (propuesta D): una tarjeta con «¿Terminaste la misión?», el botón o el
    mensaje de Premium, la nota y la siguiente misión. */
 .qfin {
@@ -2395,11 +2378,6 @@ html:not([data-premium]) .qdock {
   color: var(--color-btn-ink);
   font: 700 var(--text-sm) / 1 var(--font-ui);
   text-decoration: none;
-}
-
-.qfin__btn:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2473,12 +2451,6 @@ html:not([data-premium]) .qdock {
 
 .qdock__done:disabled {
   cursor: progress;
-}
-
-.qdock__done:focus-visible,
-.qdock__fin:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
 }
 
 .qdock__who {
@@ -2763,11 +2735,6 @@ html:not([data-premium]) .qdock {
   color: var(--color-bg);
 }
 
-.vsw a:focus-visible {
-  outline: 0.1875rem solid var(--color-accent);
-  outline-offset: 2px;
-}
-
 .vsw__tag {
   padding: 0.125rem 0.4375rem;
   border: 1px solid var(--color-accent-2);
@@ -2953,12 +2920,6 @@ html:not([data-premium]) .qdock {
   }
 }
 
-.shots__btn:focus-visible,
-.shots-all button:focus-visible {
-  outline: 0.1875rem solid var(--color-accent);
-  outline-offset: 2px;
-}
-
 .shots__chev {
   width: 1rem;
   height: 1rem;
@@ -3074,5 +3035,34 @@ html:not([data-premium]) .qdock {
   .shots__btn,
   .shots-all button {
     min-height: 2.75rem;
+  }
+}
+
+/* Con el dedo, 44px (DESIGN.md, Accessibility). */
+@media (pointer: coarse) {
+  .qfin__btn {
+    min-height: 2.75rem;
+  }
+
+  .coord::after {
+    inset-block: -0.4375rem;
+  }
+
+  /* Lo que se dibuja más bajo crece por fuera, sin mover nada (como hit-target, ui.css). */
+  .sv-btn,
+  .qdock__fin,
+  .facts .row > a {
+    position: relative;
+  }
+
+  .sv-btn::after,
+  .qdock__fin::after,
+  .facts .row > a::after {
+    position: absolute;
+    top: 50%;
+    height: 2.75rem;
+    content: '';
+    transform: translateY(-50%);
+    inset-inline: 0;
   }
 }

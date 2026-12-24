@@ -699,16 +699,6 @@ html[data-js] .ck-row.gr-row {
   border-color: var(--color-bg);
 }
 
-.gr-btn:focus-visible,
-.gr-stack:focus-visible,
-.gr-only:focus-visible,
-.gr-b:focus-visible,
-.gr-link:focus-visible,
-.gr-x:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-}
-
 .gr-only {
   display: inline-flex;
   gap: 0.5rem;

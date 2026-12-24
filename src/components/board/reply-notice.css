@@ -67,11 +67,6 @@
   gap: 0.5rem;
 }
 
-.tb-ping :is(a, button):focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-}
-
 /* En el móvil baja desde la cabecera: abajo están el pulgar y los botones de la página. */
 @media (max-width: 47.99rem) {
   .tb-ping {
