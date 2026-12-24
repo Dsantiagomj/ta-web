@@ -638,7 +638,7 @@ async function readCaptures(
     ),
   )
   if (!wanted.size) return undefined
-  const ocre = await readOcre(payload, wanted)
+  const ocre = await readOcre(payload, { only: wanted })
   if (!ocre) return undefined
   const { checklist, souls } = ocre
   return {
@@ -648,11 +648,17 @@ async function readCaptures(
   }
 }
 
-/** La checklist de almas (la primera) y sus almas; con `only`, solo las de esos monstruos. */
-async function readOcre(payload: Payload, only?: Set<number>) {
+/**
+ * La checklist de almas (la primera) y sus almas; con `only`, solo las de esos monstruos, y con
+ * `published`, la primera que esté Publicada.
+ */
+async function readOcre(
+  payload: Payload,
+  { only, published = false }: { only?: Set<number>; published?: boolean } = {},
+) {
   const { docs } = await payload.find({
     collection: 'checklists',
-    where: { kind: { equals: 'souls' } },
+    where: { kind: { equals: 'souls' }, ...(published && { state: { equals: 'published' } }) },
     sort: 'order',
     depth: 1,
     populate: { monsters: { dofusId: true } },
@@ -671,8 +677,8 @@ async function readOcre(payload: Payload, only?: Set<number>) {
  * se pueden cambiar con otros (src/lib/trades/). Ninguna mientras no esté Publicada.
  */
 export async function readSoulIds(payload: Payload): Promise<number[]> {
-  const ocre = await readOcre(payload)
-  return ocre?.checklist.state === 'published' ? ocre.souls.map((soul) => soul.id) : []
+  const ocre = await readOcre(payload, { published: true })
+  return ocre ? ocre.souls.map((soul) => soul.id) : []
 }
 
 /** Lo que enseña de cada una la página de los intercambios, que no tiene la lista del Ocre delante. */
@@ -683,8 +689,8 @@ export type TradeSoulView = Pick<SoulView, 'id' | 'name' | 'level' | 'stage'> & 
 }
 
 export async function readTradeCatalog(payload: Payload): Promise<TradeSoulView[]> {
-  const ocre = await readOcre(payload)
-  if (ocre?.checklist.state !== 'published') return []
+  const ocre = await readOcre(payload, { published: true })
+  if (!ocre) return []
   return ocre.souls.map((soul) => ({
     id: soul.id,
     name: soul.name,
