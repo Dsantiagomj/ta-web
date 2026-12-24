@@ -12,7 +12,7 @@
 
 **Approved by the owner on 2026-12-23:** the two `ta-web:tablero-intercambios-` keys of the soul trades (C2), and the drafts row, which now covers them. The migration `20261224_001500_legal_texts_trades` publishes it with the release that carries the soul trades. They are turned on (`TRADES_ENABLED`) only after the public page shows it. The migration does not run again.
 
-**Proposed on 2026-12-24, waiting for the owner's OK:** the browser storage of the games (`ta-web:juegos`). The migration `20261224_181000_legal_texts_games` publishes it with the release that links the games from the menu. It does not run again.
+**Approved by the owner on 2026-12-24:** the browser storage of the games (`ta-web:juegos`). The migration `20261224_181000_legal_texts_games` publishes it with the release that links the games from the menu. It does not run again.
 
 Target: the Payload page with slug `politica-de-cookies`. The controller's name stays as a placeholder here because the repository is public; the published page carries it. Everything below the horizontal rule is the page copy, in Spanish.
 

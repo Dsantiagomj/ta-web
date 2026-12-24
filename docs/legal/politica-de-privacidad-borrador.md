@@ -18,7 +18,7 @@
 
 Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-de-privacidad`. Publish it together with the terms (`terminos-borrador.md`, slug `terminos`) before beta testers give us their email, and before publishing the Google OAuth consent screen. Everything below the horizontal rule is the page copy, in Spanish.
 
-**Proposed on 2026-12-24, waiting for the owner's OK:** the games' daily challenge and its public monthly ladder, in sections 2, 3, 6 and 8. The migration `20261224_181000_legal_texts_games` publishes it with the release that links the games from the menu. It does not run again.
+**Approved by the owner on 2026-12-24:** the games' daily challenge and its public monthly ladder, in sections 2, 3, 6 and 8. The migration `20261224_181000_legal_texts_games` publishes it with the release that links the games from the menu. It does not run again.
 
 ## Note for Torre
 
@@ -55,7 +55,7 @@ Added for Wave E (quest comments, D-16). Grounded in `src/lib/comments/` and the
 - **Data:** the comment text, its guide, dates and status (published or hidden); the reports a member files (comment, reason, date); the block a moderator puts on an account.
 - **Public:** comments are public. They show the name of the member's main character and its class image, or the account name when there is no character. That account name can come from Google or Discord, so the text says so.
 - **Moderation:** after publication. Three reports hide a comment until a moderator reviews it. Moderators are panel users with the «Moderar comentarios» permission, plus admins.
-- **Retention:** deletes are real deletes. A comment goes when its author or a moderator deletes it, or when the account is deleted. Reports go with the comment or with the reporter's account. A block lasts while the account exists; there is no unblock in the panel yet.
+- **Retention:** deletes are real deletes. A comment goes when its author or a moderator deletes it, or when the account is deleted. Reports go with the comment or with the reporter's account. A block lasts until a moderator lifts it in the panel or the account is deleted.
 - **Export:** the account export includes comments and the reports the member filed.
 
 ### Notice board (C1)
