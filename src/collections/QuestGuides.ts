@@ -393,7 +393,9 @@ export const QuestGuides = publishedCollection({
     // La página pública en el panel, borrador incluido (src/lib/guides/preview.ts).
     ...pagePreview,
   },
-  // Lo importado de Squarespace solo lo borra un administrador (docs/research/backlog.md, A-15).
+  // Lo importado de Squarespace solo lo borra un administrador (docs/research/backlog.md, A-15). La
+  // marca es su dirección de allí y no importSnapshot, como en las demás: las guías importadas antes
+  // de que existiera esa copia no la tienen, y un editor podría borrarlas.
   canDelete: adminOrNotImported('originalUrl'),
   // Primero el slug sale de la misión; luego no puede ser el de un logro o un metalogro.
   beforeSlugCheck: [fillFromQuest],
