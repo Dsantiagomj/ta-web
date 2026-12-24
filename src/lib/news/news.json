@@ -1,24 +1,19 @@
 {
-  "next": {
-    "approved": false,
-    "items": [
-      {
-        "icon": "game/dofus/pinata-de-pino.webp",
-        "title": "Regalo de Navidad: Premium al crear tu cuenta",
-        "text": "Toda cuenta que se cree hasta el 31 de diciembre de 2026 trae Premium de regalo hasta ese día, sin pulsar nada. Si conoces a alguien que juegue, cuéntaselo.",
-        "href": "/entrar/registro",
-        "link": "Crear una cuenta",
-        "premium": true
-      }
-    ],
-    "small": []
-  },
+  "next": null,
   "quiet": [],
   "days": [
     {
       "date": "2026-12-23",
-      "versions": ["v1.28.0", "v1.27.0", "v1.26.0"],
+      "versions": ["v1.29.0", "v1.28.0", "v1.27.0", "v1.26.0"],
       "items": [
+        {
+          "icon": "game/dofus/pinata-de-pino.webp",
+          "title": "Regalo de Navidad: Premium al crear tu cuenta",
+          "text": "Toda cuenta que se cree hasta el 31 de diciembre de 2026 trae Premium de regalo hasta ese día, sin pulsar nada. Si conoces a alguien que juegue, cuéntaselo.",
+          "href": "/entrar/registro",
+          "link": "Crear una cuenta",
+          "premium": true
+        },
         {
           "icon": "game/tablero.webp",
           "title": "Pide unirte a un grupo con un botón",
