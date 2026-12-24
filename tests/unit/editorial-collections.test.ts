@@ -242,6 +242,7 @@ const PINNED: Record<string, Pinned> = {
     collection: Pages,
     access: accessWith('adminOrNotImported(importSnapshot)'),
     hooks: {
+      beforeOperation: ['planPagesDelete'],
       beforeValidate: ['rejectSharedSlug(pages)'],
       beforeChange: ['trackSlugMove(pages)', 'trackContentDate(pages)', 'readPublishedRow(pages)'],
       afterChange: ['revalidate(pages)', 'applySlugMove(pages)'],

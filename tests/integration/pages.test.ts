@@ -1,4 +1,10 @@
-import { Forbidden, ValidationError, type Payload } from 'payload'
+import {
+  createLocalReq,
+  Forbidden,
+  ValidationError,
+  type Payload,
+  type PayloadRequest,
+} from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { linkHref } from '@/lib/guides/rich-links'
@@ -19,12 +25,6 @@ let editor: User
 const PREFIX = 'prueba-pagina'
 
 async function cleanUp() {
-  // Primero las que van dentro de otra: una página con otras dentro no se borra.
-  await payload.delete({
-    collection: 'pages',
-    where: { and: [{ slug: { like: PREFIX } }, { parent: { exists: true } }] },
-    overrideAccess: true,
-  })
   for (const collection of ['pages', 'quest-guides'] as const) {
     await payload.delete({ collection, where: { slug: { like: PREFIX } }, overrideAccess: true })
   }
@@ -180,6 +180,154 @@ describe('una página con otras dentro', () => {
       draft: true,
     })
     await expect(remove(parent.id, admin)).rejects.toThrow(`«Página ${PREFIX}-dentro-borrador»`)
+  })
+
+  // El borrado en lote del panel: los documentos de la selección se borran a la vez.
+  describe('en un borrado en lote', () => {
+    const removeAll = (
+      pages: { id: number }[],
+      user: User = admin,
+      options: { overrideLock?: boolean; req?: PayloadRequest } = {},
+    ) =>
+      payload.delete({
+        collection: 'pages',
+        where: { and: [{ id: { in: pages.map(({ id }) => id) } }] },
+        user,
+        overrideAccess: false,
+        ...options,
+      })
+    const remaining = async (pages: { id: number }[]) => {
+      const { docs } = await payload.find({
+        collection: 'pages',
+        where: { id: { in: pages.map(({ id }) => id) } },
+        depth: 0,
+        pagination: false,
+        sort: 'id',
+      })
+      return docs.map(({ id, parent }) => ({ id, parent: parent ?? null }))
+    }
+    const hangFrom = (id: number, parent: number, draft = false) =>
+      payload.update({ collection: 'pages', id, data: { parent }, draft })
+    const insideMessage = (slug: string) =>
+      `Esta página tiene 1 página dentro: «Página ${PREFIX}-${slug}». Sácala de ella antes de borrarla.`
+
+    // Payload recorre la selección de la más nueva a la más vieja: el orden de crearlas lo cambia.
+    it.each(['la de arriba', 'las de dentro'])(
+      'se borra con todas las que tiene dentro, creada antes %s',
+      async (first) => {
+        const slug = first === 'la de arriba' ? 'lote-a' : 'lote-b'
+        const pages: { id: number }[] = []
+        if (first === 'la de arriba') {
+          const parent = await create(`${slug}-madre`)
+          pages.push(parent, await create(`${slug}-1`, parent.id))
+          pages.push(await create(`${slug}-2`, parent.id, 'draft'))
+        } else {
+          pages.push(await create(`${slug}-1`), await create(`${slug}-2`, undefined, 'draft'))
+          const parent = await create(`${slug}-madre`)
+          await hangFrom(pages[0]!.id, parent.id)
+          await hangFrom(pages[1]!.id, parent.id, true)
+          pages.push(parent)
+        }
+
+        const result = await removeAll(pages, editor)
+        expect(result.errors).toEqual([])
+        expect(result.docs).toHaveLength(3)
+        expect(await remaining(pages)).toEqual([])
+      },
+    )
+
+    it('con una de dentro sin seleccionar, la de arriba se queda y el mensaje nombra esa', async () => {
+      const parent = await create('lote-parcial')
+      const chosen = await create('lote-parcial-1', parent.id)
+      const other = await create('lote-parcial-2', parent.id)
+
+      const result = await removeAll([parent, chosen])
+      expect(result.errors).toEqual([
+        { id: parent.id, isPublic: true, message: insideMessage('lote-parcial-2') },
+      ])
+      expect(result.docs.map(({ id }) => id)).toEqual([chosen.id])
+      expect(await remaining([parent, chosen, other])).toEqual([
+        { id: parent.id, parent: null },
+        { id: other.id, parent: parent.id },
+      ])
+    })
+
+    it('con varios niveles, si una no se puede borrar, tampoco las que la llevan dentro', async () => {
+      const top = await create('lote-nivel-1')
+      const middle = await create('lote-nivel-2', top.id)
+      const bottom = await create('lote-nivel-3', middle.id)
+
+      const result = await removeAll([top, middle])
+      expect(result.docs).toEqual([])
+      expect(result.errors.map(({ message }) => message).sort()).toEqual([
+        insideMessage('lote-nivel-2'),
+        insideMessage('lote-nivel-3'),
+      ])
+      expect(await remaining([top, middle, bottom])).toEqual([
+        { id: top.id, parent: null },
+        { id: middle.id, parent: top.id },
+        { id: bottom.id, parent: middle.id },
+      ])
+
+      expect((await removeAll([top, middle, bottom])).errors).toEqual([])
+      expect(await remaining([top, middle, bottom])).toEqual([])
+    })
+
+    it('una de dentro que el editor no puede borrar deja la de arriba', async () => {
+      const parent = await create('lote-importada')
+      const imported = await create('lote-importada-1', parent.id)
+      await payload.update({
+        collection: 'pages',
+        id: imported.id,
+        data: { importSnapshot: { title: 'Página importada' } },
+      })
+
+      const result = await removeAll([parent, imported], editor)
+      expect(result.docs).toEqual([])
+      expect(result.errors.map(({ message }) => message)).toEqual([
+        insideMessage('lote-importada-1'),
+      ])
+      expect(await remaining([parent, imported])).toEqual([
+        { id: parent.id, parent: null },
+        { id: imported.id, parent: parent.id },
+      ])
+    })
+
+    it('una de dentro que otra persona tiene abierta deja la de arriba', async () => {
+      const parent = await create('lote-abierta')
+      const open = await create('lote-abierta-1', parent.id)
+      await payload.create({
+        collection: 'payload-locked-documents',
+        data: {
+          document: { relationTo: 'pages', value: open.id },
+          user: { relationTo: 'users', value: editor.id },
+        },
+      })
+
+      // El panel no se salta el bloqueo.
+      const result = await removeAll([parent, open], admin, { overrideLock: false })
+      expect(result.docs).toEqual([])
+      expect(result.errors.find(({ id }) => id === parent.id)?.message).toBe(
+        insideMessage('lote-abierta-1'),
+      )
+      expect(await remaining([parent, open])).toEqual([
+        { id: parent.id, parent: null },
+        { id: open.id, parent: parent.id },
+      ])
+    })
+
+    it('no deja permiso para un borrado suelto que venga después en la misma petición', async () => {
+      const parent = await create('lote-despues')
+      const child = await create('lote-despues-1', parent.id)
+      const other = await create('lote-despues-2', parent.id)
+      const req = await createLocalReq({ user: admin }, payload)
+
+      await removeAll([parent, child], admin, { req })
+      await hangFrom(other.id, parent.id)
+      await expect(
+        payload.delete({ collection: 'pages', id: parent.id, req, overrideAccess: false }),
+      ).rejects.toThrow(insideMessage('lote-despues-2'))
+    })
   })
 })
 
