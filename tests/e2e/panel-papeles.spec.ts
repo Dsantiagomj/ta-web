@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
+import { openTab } from './panel-helpers.ts'
 import { seedChecklists } from './seed/checklists.ts'
 import { seedDofus } from './seed/dofus-guides.ts'
 import { E2E_EDITOR_USER, seedGuide } from './seed/guides.ts'
@@ -84,7 +85,7 @@ test.describe('el panel para un editor', () => {
     const tabs = page.locator('.tabs-field__tabs').first()
 
     // El orden va en «Ajustes», plegado en «Datos técnicos» (panel-escritura, S4).
-    await tabs.getByRole('button', { name: 'Ajustes', exact: true }).click()
+    await openTab(tabs.getByRole('button', { name: 'Ajustes', exact: true }))
     const order = page.locator('#field-order')
     await page.waitForLoadState('networkidle')
     await openUntil(

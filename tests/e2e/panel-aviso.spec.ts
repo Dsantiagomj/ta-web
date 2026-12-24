@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { logInPanel, releaseLocks } from './panel-helpers.ts'
+import { logInPanel, openTab, releaseLocks } from './panel-helpers.ts'
 import { E2E_PANEL_USER_2 } from './seed/guides.ts'
 
 // El aviso de Torre en la portada (DESIGN.md, Home: Torre's notice): Torre lo escribe en la
@@ -56,7 +56,7 @@ test('el aviso sale sobre la pregunta de Torre y, cerrado, no vuelve', async ({ 
 
 test('el panel tiene la pestaña Aviso con sus campos', async ({ page }) => {
   await page.goto('/admin/globals/site-settings')
-  await page.locator('.tabs-field__tab-button', { hasText: 'Aviso' }).click()
+  await openTab(page.locator('.tabs-field__tab-button', { hasText: 'Aviso' }))
   await expect(page.getByRole('checkbox', { name: 'Activo' })).toBeVisible()
   for (const label of ['Texto', 'Enlace', 'Texto del enlace', 'Desde', 'Hasta']) {
     await expect(page.getByRole('textbox', { name: label, exact: true }), label).toBeVisible()

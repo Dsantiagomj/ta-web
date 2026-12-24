@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 import { indexTextDefaults, siteSettingsDefaults } from '../../src/lib/site-copy/defaults.ts'
-import { logInPanel, releaseLocks } from './panel-helpers.ts'
+import { logInPanel, openTab, releaseLocks } from './panel-helpers.ts'
 import { E2E_PANEL_USER_2 } from './seed/guides.ts'
 
 // «Ajustes del sitio» y «Portada e índices», en «Ajustes»: Torre cambia un texto en el panel y
@@ -23,7 +23,7 @@ test('el texto del Discord del pie se cambia en «Ajustes del sitio»', async ({
   const text = 'Pregunta en el Discord lo que quieras.'
   try {
     await page.goto('/admin/globals/site-settings')
-    await page.locator('.tabs-field__tab-button', { hasText: 'Pie de página' }).click()
+    await openTab(page.locator('.tabs-field__tab-button', { hasText: 'Pie de página' }))
     const field = page.getByLabel('Discord: texto')
     await expect(field).toHaveValue(siteSettingsDefaults.footer.discordText)
     await field.fill(text)
