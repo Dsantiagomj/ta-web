@@ -59,7 +59,7 @@ export function startLive<News extends { unread: number }>(
   atLoad: News,
 ): () => void {
   const loadedAt = Date.now()
-  let following: typeof import('./follow') | undefined
+  let following: ReturnType<typeof import('./follow').createFollow> | undefined
   /** Lo que falta por atender; `undefined`, nada. */
   let pending: Changed | undefined
   let running = false
@@ -93,11 +93,11 @@ export function startLive<News extends { unread: number }>(
   const reread = async (changed: Changed): Promise<unknown[]> => {
     if (page.conversation.size === 0) return []
     try {
-      following ??= await import('./follow')
+      following ??= (await import('./follow')).createFollow(below)
     } catch {
       return [false]
     }
-    const follow = following.followWith(below)
+    const { follow } = following
     return Promise.all([...page.conversation].map((run) => run(changed, follow)))
   }
 
