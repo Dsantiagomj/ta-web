@@ -14,3 +14,10 @@ export type PublicComment = {
   editable: boolean
   reported: boolean
 }
+
+/** Quien lee el hilo: sin sesión, o con ella y con permiso o no para escribir. */
+export type CommentViewer =
+  { signedIn: false } | { signedIn: true; canWrite: boolean; author: CommentAuthor }
+
+/** `i` es el sitio del comentario en su tanda: escalona la entrada, hasta seis. */
+export type CommentEntry = { c: PublicComment; i: number }
