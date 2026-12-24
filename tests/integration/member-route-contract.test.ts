@@ -30,7 +30,12 @@ import {
   handleCommentsPost,
   handleMemberCommentsGet,
 } from '@/lib/comments/http'
-import { handleCodePost, handleDeletePost, handleExportPost } from '@/lib/members/account-http'
+import {
+  handleCodePost,
+  handleDeletePost,
+  handleExportPost,
+  rateKeysOf,
+} from '@/lib/members/account-http'
 import { AVATAR_MAX_BYTES } from '@/lib/members/avatar'
 import { handleAvatarDelete, handleAvatarGet, handleAvatarPost } from '@/lib/members/avatar-http'
 import { MemberGoneError } from '@/lib/members/gone'
@@ -1100,6 +1105,11 @@ describe('los contadores', () => {
     }
     expect((await at(NOW + limit.windowMs)).status).not.toBe(429)
     expect((await counters(me))[limit.key]).toBe(1)
+  })
+
+  it('todos se borran con la cuenta', () => {
+    const erased = rateKeysOf('lin', 'lin@torrentearcano.test', ENV)
+    expect(erased).toEqual(expect.arrayContaining(LIMITED.map(({ limit }) => `${limit.key}:lin`)))
   })
 })
 
