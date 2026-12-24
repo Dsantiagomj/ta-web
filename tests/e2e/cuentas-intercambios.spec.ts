@@ -90,6 +90,13 @@ test('dos personas cambian un alma: oferta, respuesta, mensajes y cada lista al 
   await noViolations(b.page, '.tb-page')
   await decide(b.page, 'Aceptar', 'Aceptar')
 
+  // Con movimiento reducido, el menú «…» también recibe el foco.
+  await b.page.emulateMedia({ reducedMotion: 'reduce' })
+  await b.page.getByRole('button', { name: 'Más opciones: Lin', exact: true }).click()
+  await expect(b.page.getByRole('menuitem', { name: 'Reportar' }).first()).toBeFocused()
+  await b.page.keyboard.press('Escape')
+  await b.page.emulateMedia({ reducedMotion: 'no-preference' })
+
   // Lin lo ve y se escriben.
   await expect(panel(a.page).getByText('Aceptado: hagan el cambio en el juego')).toBeVisible()
   await b.page.getByLabel('Tu mensaje').fill('Voy para allá.')

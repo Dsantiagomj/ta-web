@@ -62,6 +62,13 @@ test('en pantalla ancha, la lista y el anuncio a la vez, los filtros y la respue
   await expect(page.locator('.tb-panes__r')).toContainText('A las nueve.')
   await sound(page)
 
+  // Con movimiento reducido, el menú «…» también recibe el foco.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.getByRole('button', { name: 'Más opciones: Kiwi', exact: true }).click()
+  await expect(page.getByRole('menuitem', { name: 'Reportar' }).first()).toBeFocused()
+  await page.keyboard.press('Escape')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+
   // Al filtrar, al lado no queda un anuncio que no cumple los filtros.
   await page.getByLabel('Qué buscan').selectOption('Mazmorras')
   await expect(page.locator('.tb-panes__l')).toContainText(

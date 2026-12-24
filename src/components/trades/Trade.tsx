@@ -102,13 +102,13 @@ export function Trade({ env }: TradeProps) {
     return status === 204
   }
 
-  /** `false` si no se pudo releer. `live`: lo pidió el canal en vivo. */
-  const reload = async (live = false): Promise<boolean | void> => {
+  /** `false` si no se pudo releer. `live`: lo pidió el canal en vivo. `undone`: se acaba de deshacer. */
+  const reload = async ({ live = false, undone = false } = {}): Promise<boolean | void> => {
     const turn = shows.current
     const { status, data } = await call<{ trade: TradeDetail }>(url)
     // Se cerró mientras llegaba: nadie lo ha leído.
     if (trade && !root.current?.getClientRects().length) return
-    if (turn !== shows.current) return reload(live)
+    if (turn !== shows.current) return reload({ live, undone })
     if (status === 200 && data) {
       // Lo que toca decidir está arriba, y quizá se esté leyendo el final.
       countered.current =
@@ -117,7 +117,7 @@ export function Trade({ env }: TradeProps) {
       return show(data.trade)
     }
     if (status === 404) {
-      if (trade?.canUndo) setLost(trade.changes)
+      if (trade?.canUndo && !undone) setLost(trade.changes)
       return setLoaded('gone')
     }
     setLoaded((old) => (tradeOf(old) ? old : 'error'))
@@ -126,7 +126,7 @@ export function Trade({ env }: TradeProps) {
   useLive('conversation', (changes, follow) => {
     if (changes && !changes.has(id)) return
     const below = (text: string) => countered.current || say(text)
-    if (!trade || follow(root.current, below)) return reload(true)
+    if (!trade || follow(root.current, below)) return reload({ live: true })
   })
 
   const start = useEffectEvent(() => {
@@ -137,6 +137,15 @@ export function Trade({ env }: TradeProps) {
   useEffect(() => {
     start()
   }, [attempt])
+
+  const ends = trade && (trade.state === 'open' || trade.state === 'accepted') && trade.expiresAt
+  const end = useEffectEvent(() => void reload())
+  // Un temporizador del navegador: al vencer se relee, una vez, y lo que ya no se puede hacer se va.
+  useEffect(() => {
+    if (!ends) return
+    const timer = setTimeout(end, Math.max(0, Date.parse(ends) - Date.now()) + 1000)
+    return () => clearTimeout(timer)
+  }, [ends])
 
   // Sincroniza el desplazamiento con lo recién pintado: al llegar, lo nuevo, salvo que toque decidir,
   // que está arriba; al escribir, lo que se acaba de enviar.
@@ -228,7 +237,7 @@ export function Trade({ env }: TradeProps) {
     // Sin respuesta entera no se sabe si se guardó: la lista del servidor es la que vale.
     if (counts && (saved ? !data : status === 0 || status >= 500)) await pullProgress()
     if (data?.trade) void show(data.trade)
-    else await reload()
+    else await reload({ undone: saved && action === 'undo' })
     if (saved || status === 409 || status === 404) {
       changed()
       void refreshNews()
@@ -480,6 +489,7 @@ export function Trade({ env }: TradeProps) {
               method: 'POST',
               body: { reason, eventId: reporting.event?.id },
             })
+            if (status === 429) return personStrings.report.limit
             if (status !== 204) return errorText(status, data?.error)
             say(personStrings.report.thanks)
             void reload()

@@ -56,11 +56,11 @@ const button = (name: string, within = '.tb-page') =>
   [...document.querySelectorAll<HTMLButtonElement>(`${within} button`)].find((one) =>
     (one.getAttribute('aria-label') ?? one.textContent)!.startsWith(name),
   )!
-const until = (check: () => void) =>
+const until = (check: () => void, timeout = 1000) =>
   vi.waitFor(async () => {
     await act(async () => new Promise((resolve) => setTimeout(resolve, 10)))
     check()
-  })
+  }, timeout)
 /** Contesta que sí a lo que se pregunta: al salir la pregunta aún no se puede. */
 const yes = async () => {
   const answer = () => $<HTMLButtonElement>('.tb-ask .tb-acts button:last-child')!
@@ -405,6 +405,43 @@ describe('un intercambio', () => {
       'Milubo el Astuto2',
     ])
     expect($('.tb-swap a[href="/las-almas"]')).not.toBeNull()
+  })
+
+  it('si se deshizo y ya no se puede leer, no dice que la lista se queda como al confirmar', async () => {
+    const confirmed = { ...accepted, confirmed: { me: true, them: false }, canUndo: true }
+    answers.set('GET /api/intercambios/t1', json({ trade: confirmed }))
+    await mount({ href: '/intercambios?ver=mios&cambio=t1' })
+    await says('Falta que confirme Kiwi', '.tb-swap')
+    // Con un bloqueo de por medio, deshacer vale y el cambio ya no se lee.
+    answers.set('POST /api/intercambios/t1/estado', json({ id: 't1' }))
+    answers.set('GET /api/intercambios/t1', json({}, 404))
+    await press(button('Deshacer', '.tb-swap'))
+    await says('Este intercambio ya no está.')
+    expect($('.tb-swap')!.textContent).not.toContain('lista del Ocre')
+  })
+
+  it('al vencer con una pregunta abierta, se relee y la pregunta se va', async () => {
+    const soon = tradeDetail({ expiresAt: new Date(Date.now() + 1500).toISOString() })
+    answers.set('GET /api/intercambios/t1', json({ trade: soon }))
+    await mount({ href: '/intercambios?ver=mios&cambio=t1' })
+    await says('Te toca responder', '.tb-swap')
+    await press(button('Rechazar', '.tb-swap'))
+    await until(() => expect($('.tb-ask')).not.toBeNull())
+    const expired = tradeDetail({ state: 'expired', turn: null, expiresAt: soon.expiresAt })
+    answers.set('GET /api/intercambios/t1', json({ trade: expired }))
+    await until(() => expect($('.tb-ask')).toBeNull(), 4000)
+    await says('La oferta caducó', '.tb-swap')
+  })
+
+  it('el tope de reportes dice que es de la última hora, no de un minuto', async () => {
+    await mount({ href: '/intercambios?ver=mios&cambio=t1' })
+    await says('Te toca responder', '.tb-swap')
+    await press(button('Reportar', '.tb-swap'))
+    await until(() => expect($('dialog input[type="radio"]')).not.toBeNull())
+    await press($('dialog input[type="radio"]')!)
+    answers.set('POST /api/intercambios/t1/reporte', json({ error: 'rate_limited' }, 429))
+    await press($<HTMLButtonElement>('dialog button[type="submit"]')!)
+    await says('Has reportado mucho en la última hora. Prueba más tarde.', 'dialog')
   })
 
   it('bloquear a alguien después de confirmar avisa de que la lista se queda así', async () => {
