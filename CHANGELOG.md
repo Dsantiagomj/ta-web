@@ -6,6 +6,33 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ## Sin publicar
 
+## v1.30.0 (2026-12-24)
+
+### Nuevo
+
+- **Intercambio de almas (`TRADES_ENABLED`):** la lista del Ocre dice con quién de tu servidor puedes cambiar repetidas, y `/intercambios` reúne las ofertas, los cambios abiertos y las almas que ofreces ([#678](https://github.com/Dsantiagomj/ta-web/pull/678)). Cada cambio tiene su conversación en vivo ([#661](https://github.com/Dsantiagomj/ta-web/pull/661)), cada persona confirma lo suyo y se actualiza su lista ([#662](https://github.com/Dsantiagomj/ta-web/pull/662)), y se puede reportar y bloquear ([#670](https://github.com/Dsantiagomj/ta-web/pull/670), [#683](https://github.com/Dsantiagomj/ta-web/pull/683)). Con el interruptor apagado las rutas responden 404 y no se ve nada. La privacidad y las cookies lo cuentan desde esta versión.
+- **Panel:** «Duplicar» funciona en los logros, los metalogros y las guías de Dofus ([#653](https://github.com/Dsantiagomj/ta-web/pull/653)). Una página que tiene otras dentro no se borra ([#656](https://github.com/Dsantiagomj/ta-web/pull/656)), salvo que se borren todas juntas ([#676](https://github.com/Dsantiagomj/ta-web/pull/676)).
+
+### Mejoras
+
+- Un solo anillo de foco, y 44 px en todo lo que se toca con el dedo ([#663](https://github.com/Dsantiagomj/ta-web/pull/663)).
+- Una sola pieza para cada cosa que se repetía: avisos y copiar ([#649](https://github.com/Dsantiagomj/ta-web/pull/649)), casillas, barras, plegables y listas vacías ([#672](https://github.com/Dsantiagomj/ta-web/pull/672)), tarjetas ([#680](https://github.com/Dsantiagomj/ta-web/pull/680)), diálogos con salida animada ([#673](https://github.com/Dsantiagomj/ta-web/pull/673), [#677](https://github.com/Dsantiagomj/ta-web/pull/677)) y duraciones del movimiento ([#660](https://github.com/Dsantiagomj/ta-web/pull/660)).
+- El selector de personaje se descarga solo con dos personajes o más ([#666](https://github.com/Dsantiagomj/ta-web/pull/666)), y su sitio está guardado desde el principio, así que la página no se mueve ([#682](https://github.com/Dsantiagomj/ta-web/pull/682)).
+- En la cuenta, las tarjetas tienen más aire y «Eliminar la cuenta» lleva su borde de aviso ([#681](https://github.com/Dsantiagomj/ta-web/pull/681)).
+
+### Arreglos
+
+- Dos pestañas que marcan casi a la vez ya no pierden ninguna marca ([#659](https://github.com/Dsantiagomj/ta-web/pull/659)), y lo marcado sube a la cuenta aunque se salga de la web enseguida ([#664](https://github.com/Dsantiagomj/ta-web/pull/664)).
+- Los informes de error ya no llevan lo que escribe la gente en mensajes, notas y comentarios ([#658](https://github.com/Dsantiagomj/ta-web/pull/658)).
+- El tablero ya no promete que nadie sepa quién reportó en una conversación de dos ([#667](https://github.com/Dsantiagomj/ta-web/pull/667)).
+- El planificador responde que no hay sesión, y no un error del servidor, si la cuenta se borra a mitad de una petición ([#671](https://github.com/Dsantiagomj/ta-web/pull/671)).
+
+### Interno
+
+- **Rutas de cuentas:** un solo lector del cuerpo ([#668](https://github.com/Dsantiagomj/ta-web/pull/668)), una sola respuesta y comprobación de origen ([#671](https://github.com/Dsantiagomj/ta-web/pull/671)), un solo contador de peticiones ([#675](https://github.com/Dsantiagomj/ta-web/pull/675)) y un solo molde con las comprobaciones, `memberRoute` ([#679](https://github.com/Dsantiagomj/ta-web/pull/679)).
+- Las colecciones que Torre publica se definen de una sola forma ([#652](https://github.com/Dsantiagomj/ta-web/pull/652)), y el tablero y los intercambios comparten mensajes, bloqueos y avisos ([#654](https://github.com/Dsantiagomj/ta-web/pull/654)).
+- La CI nombra las pruebas que pasan solo al reintentar ([#669](https://github.com/Dsantiagomj/ta-web/pull/669)) y enseña la cobertura ([#674](https://github.com/Dsantiagomj/ta-web/pull/674)). Las que cortan la red la cortan también en WebKit ([#665](https://github.com/Dsantiagomj/ta-web/pull/665)).
+
 ## v1.29.0 (2026-12-23)
 
 ### Nuevo
