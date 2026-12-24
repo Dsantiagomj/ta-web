@@ -204,27 +204,32 @@ describe('la vuelta', () => {
     expect(scrollTo).not.toHaveBeenCalledWith({ top: 640, behavior: 'instant' })
   })
 
-  it.each(['null', '{', '7', '{}', '{"href":7,"label":"x","place":"y"}'])(
-    'con «%s» guardado no hay vuelta, y todo lo demás sigue',
-    async (value) => {
-      arrive({ from: '/tablero' })
-      sessionStorage.setItem(KEY, value)
-      expect(() => keepView({ mine: true, post: '', form: false, para: '' })).not.toThrow()
-      expect(sessionStorage.getItem(KEY)).toBe(value)
-      let way: unknown = 'sin leer'
-      const Read = () => {
-        way = useWay()
-        return null
-      }
-      const root = createRoot(document.createElement('div'))
-      await act(async () => root.render(<Read />))
-      expect(way).toBeNull()
-      await act(async () => root.unmount())
-      expect(takeWay(boardWay)).toBeNull()
-      expect(sessionStorage.getItem(KEY)).toBeNull()
-      await mount(checklist)
-    },
-  )
+  it.each([
+    'null',
+    '{',
+    '7',
+    '{}',
+    '{"href":7,"label":"x","place":"y"}',
+    // De otro formato, sin el sitio: `takeWay` busca con él el botón del paso.
+    '{"href":"/checklist-nebuloso#paso-9","label":"x"}',
+  ])('con «%s» guardado no hay vuelta, y todo lo demás sigue', async (value) => {
+    arrive({ from: '/tablero' })
+    sessionStorage.setItem(KEY, value)
+    expect(() => keepView({ mine: true, post: '', form: false, para: '' })).not.toThrow()
+    expect(sessionStorage.getItem(KEY)).toBe(value)
+    let way: unknown = 'sin leer'
+    const Read = () => {
+      way = useWay()
+      return null
+    }
+    const root = createRoot(document.createElement('div'))
+    await act(async () => root.render(<Read />))
+    expect(way).toBeNull()
+    await act(async () => root.unmount())
+    expect(takeWay(boardWay)).toBeNull()
+    expect(sessionStorage.getItem(KEY)).toBeNull()
+    await mount(checklist)
+  })
 
   const draft = (value: unknown) => JSON.stringify({ [`form:${PLACE.href}`]: value })
   it.each(['null', draft(5), draft({}), draft({ body: 7, needed: 'x', level: 200 })])(
