@@ -167,7 +167,8 @@ export const tradeStrings = {
     server_required: 'Elige el servidor de tu personaje.',
     server_changed: 'Ya no juegan en el mismo servidor.',
     premium_required: 'Ofrecer tus repetidas es de Premium.',
-    too_many_open: 'Ya tienes 10 cambios abiertos. Cierra alguno para ofrecer otro.',
+    too_many_open:
+      'Ya hiciste 10 ofertas que siguen sin contestar. Retira o contesta alguna para hacer otra.',
     already_open: 'Ya tienes un cambio abierto con esta persona.',
     offer_limit: 'Has hecho muchas ofertas hoy. Prueba mañana.',
     message_limit: 'Has escrito muchos mensajes seguidos. Prueba más tarde.',

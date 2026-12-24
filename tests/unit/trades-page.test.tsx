@@ -264,6 +264,7 @@ describe('un intercambio', () => {
     await press(button('Ya lo hicimos'))
     await says('te faltaba → la tienes', '.tb-ask')
     await says('2 → 1', '.tb-ask')
+    await says('Cuando confirmen los dos, ya no se puede deshacer.', '.tb-ask')
     const now = Date.now() + 1000
     answers.set(
       'POST /api/intercambios/t1/estado',
