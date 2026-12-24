@@ -3,21 +3,14 @@
 // /api/progress: cuentas encendidas (404), sesión (401), límite compartido de peticiones (429);
 // luego Premium (403 `premium_required`) y los parámetros (400 `bad_request`). Nunca en caché.
 
+import { reply } from '@/lib/http/reply'
+
 import { membersEnabled } from './flags'
 import { replyToFailure } from './gone'
 import { RATE_LIMIT_WINDOW_MS, takeRateLimit } from './progress'
 import type { ProgressDeps } from './progress-http'
 import { parseTeamQuery, readTeamProgress } from './team-progress'
 import { getViewer, memberDb } from './viewer'
-
-const NO_STORE = 'private, no-store'
-
-function reply(status: number, body?: unknown, extra: Record<string, string> = {}): Response {
-  const headers = { 'Cache-Control': NO_STORE, ...extra }
-  return body === undefined
-    ? new Response(null, { status, headers })
-    : Response.json(body, { status, headers })
-}
 
 export async function handleTeamGet(request: Request, deps: ProgressDeps = {}): Promise<Response> {
   if (!membersEnabled(process.env)) return reply(404)

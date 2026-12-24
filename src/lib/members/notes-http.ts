@@ -11,9 +11,10 @@
 
 import { guidePublishedInPayload } from '@/lib/comments/http'
 import { parseGuideId } from '@/lib/comments/rules'
-import { readTextLimited } from '@/lib/http/body'
+import { readJsonBody } from '@/lib/http/json'
+import { originIsOurs } from '@/lib/http/origin'
+import { reply } from '@/lib/http/reply'
 
-import { memberAuthOptions } from './auth'
 import { membersEnabled } from './flags'
 import { replyToFailure } from './gone'
 import { MAX_NOTES_PER_ACCOUNT, isStepKey, parseNoteText, readNotes, writeNote } from './notes'
@@ -34,23 +35,9 @@ export type NotesDeps = {
   noteLimit?: number
 }
 
-const NO_STORE = 'private, no-store'
 /** 500 caracteres de 4 bytes y las comillas del JSON caben en 8 KiB. */
 const MAX_BODY_BYTES = 8 * 1024
 const PUT_KEYS = ['guide', 'step', 'text']
-
-function reply(status: number, body?: unknown, extra: Record<string, string> = {}): Response {
-  const headers = { 'Cache-Control': NO_STORE, ...extra }
-  return body === undefined
-    ? new Response(null, { status, headers })
-    : Response.json(body, { status, headers })
-}
-
-/** Un PUT vale solo si su Origin es el del sitio: sin Origin o con otro, no (CSRF). */
-function originIsOurs(request: Request, env: Env): boolean {
-  const origin = request.headers.get('origin')
-  return origin !== null && origin === new URL(memberAuthOptions(env).baseURL ?? request.url).origin
-}
 
 /** Lo común a los dos métodos: sesión y límite. Devuelve el miembro o la respuesta que cierra. */
 async function memberOf(
@@ -101,24 +88,9 @@ export async function handleNotesPut(request: Request, deps: NotesDeps = {}): Pr
     const who = await memberOf(request, { ...deps, env }, db, now)
     if (who instanceof Response) return who
 
-    if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
-      return reply(415)
-    }
-    const raw = await readTextLimited(request, MAX_BODY_BYTES)
-    if (raw === null) return reply(413, { error: 'too_large' })
-    let body: unknown
-    try {
-      body = JSON.parse(raw)
-    } catch {
-      return reply(400, { error: 'invalid_json' })
-    }
-    if (typeof body !== 'object' || body === null || Array.isArray(body)) {
-      return reply(400, { error: 'invalid_body' })
-    }
-    if (Object.keys(body).some((key) => !PUT_KEYS.includes(key))) {
-      return reply(400, { error: 'invalid_body' })
-    }
-    const { guide: rawGuide, step, text: rawText } = body as Record<string, unknown>
+    const body = await readJsonBody(request, { maxBytes: MAX_BODY_BYTES, keys: PUT_KEYS })
+    if (body instanceof Response) return body
+    const { guide: rawGuide, step, text: rawText } = body
     const guide = parseGuideId(rawGuide)
     if (guide === null) return reply(400, { error: 'invalid_guide' })
     if (!isStepKey(step)) return reply(400, { error: 'invalid_step' })
