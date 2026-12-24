@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { renderToStaticMarkup } from 'react-dom/server'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { SoulsList, SoulsStrip, SoulsTools } from '@/components/checklist/SoulsParts'
 import { startSouls } from '@/components/checklist/souls-ui'
@@ -51,6 +51,16 @@ const $ = <T extends Element = HTMLElement>(selector: string) => document.queryS
 const toast = () => $('.toast[data-visible]')!
 const soulBox = () => $<HTMLInputElement>('[data-sl-view="stage"] [data-sl-own="928"]')!
 
+/** Lo que se pinta llega aparte (character-chip.ts). */
+const chipShown = () => vi.waitFor(() => expect($('.ck-chip')).not.toBeNull())
+/** Tiempo de sobra para que un import() ya pedido termine. */
+const settled = () => new Promise((done) => setTimeout(done, 20))
+const chipLoads = vi.hoisted(() => ({ count: 0 }))
+vi.mock('@/components/checklist/character-chip', (original) => {
+  chipLoads.count += 1
+  return original()
+})
+
 let stop: (() => void) | undefined
 let picked: string[]
 const onPick = (event: Event) => {
@@ -88,7 +98,8 @@ afterEach(() => {
 })
 
 describe('«Progreso de» en la cabecera', () => {
-  it('sin sesión o con un solo personaje, la cabecera queda como vino del servidor', () => {
+  // La primera: el módulo se carga una sola vez por archivo.
+  it('sin sesión o con un solo personaje, la cabecera queda como vino y no se descarga nada', async () => {
     stop = startSouls(view.island)
     expect($('.ck-who')).toBeNull()
     stop()
@@ -96,12 +107,16 @@ describe('«Progreso de» en la cabecera', () => {
     stop = startSouls(view.island)
     expect($('.ck-who')).toBeNull()
     expect(document.documentElement.hasAttribute('data-ck-ro')).toBe(false)
+    await settled()
+    expect($('.ck-who')).toBeNull()
+    expect(chipLoads.count).toBe(0)
   })
 
-  it('con dos, dice de quién es el progreso y deja elegir otro', () => {
+  it('con dos, dice de quién es el progreso y deja elegir otro', async () => {
     characters('lin', [lin, kiwi])
     window.addEventListener(PICK_CHARACTER_EVENT, onPick)
     stop = startSouls(view.island)
+    await chipShown()
 
     expect($('.ck-who__l')!.textContent).toBe('Progreso de')
     const chip = $<HTMLButtonElement>('.ck-chip')!
@@ -124,10 +139,11 @@ describe('«Progreso de» en la cabecera', () => {
     expect($('.ck-who__pop')!.hidden).toBe(true)
   })
 
-  it('con cinco o más, la lista lleva buscador y los últimos usados arriba', () => {
+  it('con cinco o más, la lista lleva buscador y los últimos usados arriba', async () => {
     const more = ['Ana', 'Zoe', 'Brumario'].map((name) => ({ ...kiwi, id: name, name }))
     characters('lin', [lin, kiwi, ...more.slice(0, 2)])
     stop = startSouls(view.island)
+    await chipShown()
     const search = () => $<HTMLInputElement>('.ck-who__pop input[type="search"]')!
     const field = () => $('.ck-who__pop .who-find')!
     $<HTMLButtonElement>('.ck-chip')!.click()
@@ -174,18 +190,20 @@ describe('«Progreso de» en la cabecera', () => {
     expect($('.ck-who__pop')!.hidden).toBe(true)
   })
 
-  it('el cambio hecho (aquí o en otra pestaña) llega como storage y repinta', () => {
+  it('el cambio hecho (aquí o en otra pestaña) llega como storage y repinta', async () => {
     characters('lin', [lin, kiwi])
     stop = startSouls(view.island)
+    await chipShown()
     characters('kiwi', [lin, kiwi])
     window.dispatchEvent(new StorageEvent('storage', { key: CHARACTER_KEY }))
     expect($('.ck-chip')!.textContent).toBe('KKiwi')
   })
 
-  it('la lista que llega con la cuenta (en esta misma pestaña) pinta la cabecera sin recargar', () => {
+  it('la lista que llega con la cuenta (en esta misma pestaña) pinta la cabecera sin recargar', async () => {
     stop = startSouls(view.island)
     expect($('.ck-who')).toBeNull()
     writeCharacters(localStorage, { v: 1, active: 'lin', list: [lin, kiwi] })
+    await chipShown()
     expect($('.ck-chip')!.textContent).toBe('Lin')
     // Premium terminado: la misma lista con Kiwi activo y de solo ver.
     writeCharacters(localStorage, {
@@ -197,9 +215,10 @@ describe('«Progreso de» en la cabecera', () => {
     expect(document.documentElement.hasAttribute('data-ck-ro')).toBe(true)
   })
 
-  it('si nadie atiende el cambio (la sesión caducó), lo dice', () => {
+  it('si nadie atiende el cambio (la sesión caducó), lo dice', async () => {
     characters('lin', [lin, kiwi])
     stop = startSouls(view.island)
+    await chipShown()
     $<HTMLButtonElement>('.ck-chip')!.click()
     document.querySelectorAll<HTMLElement>('.ck-who-opt')[1]!.click()
     expect(toast().textContent).toBe('Entra otra vez para cambiar de personaje.')
@@ -209,8 +228,9 @@ describe('«Progreso de» en la cabecera', () => {
 describe('un personaje de solo ver (Premium terminado)', () => {
   beforeEach(() => characters('kiwi', [lin, { ...kiwi, readOnly: true }]))
 
-  it('lleva el candado con su aviso y apaga las casillas', () => {
+  it('lleva el candado con su aviso y apaga las casillas', async () => {
     stop = startSouls(view.island)
+    await chipShown()
     const lock = $('[data-ck-who-lock]')!
     expect(lock.hidden).toBe(false)
     const label = 'Sin Premium puedes ver el progreso de Kiwi, pero no marcar nada.'
@@ -235,11 +255,31 @@ describe('un personaje de solo ver (Premium terminado)', () => {
     expect(picked).toEqual(['lin'])
   })
 
-  it('al salir, la página vuelve a dejar marcar', () => {
+  it('sin esperar a lo que se pinta, las casillas ya están apagadas', () => {
+    stop = startSouls(view.island)
+    expect(document.documentElement.hasAttribute('data-ck-ro')).toBe(true)
+  })
+
+  it('al salir, la página vuelve a dejar marcar, y lo que estaba por llegar no se pinta', async () => {
     stop = startSouls(view.island)
     stop()
     stop = undefined
     expect(document.documentElement.hasAttribute('data-ck-ro')).toBe(false)
+    await settled()
     expect($('.ck-who')).toBeNull()
+
+    stop = startSouls(view.island)
+    await chipShown()
+    stop()
+    stop = undefined
+    expect($('.ck-who')).toBeNull()
+  })
+
+  it('si se queda con un personaje mientras llega, no se pinta', async () => {
+    stop = startSouls(view.island)
+    writeCharacters(localStorage, { v: 1, active: 'lin', list: [lin] })
+    await settled()
+    expect($('.ck-who')).toBeNull()
+    expect(document.documentElement.hasAttribute('data-ck-ro')).toBe(false)
   })
 })
