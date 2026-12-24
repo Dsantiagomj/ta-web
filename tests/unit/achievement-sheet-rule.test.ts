@@ -40,3 +40,17 @@ describe('la línea de la ficha del logro', () => {
     }
   })
 })
+
+// La ficha es un plegable (Disclosure): en el mismo elemento van su clase y la de ui.css. Con una sola
+// clase cada regla, empataban y ganaba la hoja que cargara después.
+describe('lo que la ficha cambia del plegable', () => {
+  it('gana a ui.css sin depender de qué hoja carga antes', () => {
+    const selectors = [...css.matchAll(/^ *([^\n{}]*\.lsheet__[ds][^\n{}]*) \{/gm)].map(
+      (m) => m[1]!,
+    )
+    expect(selectors.length).toBeGreaterThan(3)
+    for (const selector of selectors) {
+      expect(selector.match(/\.[a-z_]+/g)!.length, selector).toBeGreaterThan(1)
+    }
+  })
+})
