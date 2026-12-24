@@ -17,6 +17,7 @@ import {
 } from '@/lib/members/schema'
 import type { Drizzle } from '@/lib/members/viewer'
 
+import { announceModerated } from './announce'
 import { tradePhase, type TradeReportReason } from './rules'
 
 /** `person`: la otra persona del intercambio, no algo que escribió. Su `id` es el del reporte. */
@@ -280,16 +281,16 @@ export async function pendingTradeModeration(db: Drizzle): Promise<number> {
  * el reporte: bloquearla es aparte. Todo da por mirado lo reportado, y un intercambio que ya no lee
  * nadie se va en la siguiente limpieza. `missing`: ya no está, o cambió mientras se decidía.
  */
-export function moderateTrade(
+export async function moderateTrade(
   db: Drizzle,
   { kind, id }: { kind: TradeItemKind; id: string },
   action: TradeModerationAction,
   clock: () => number,
 ): Promise<'done' | 'missing'> {
-  if (!isUuid(id)) return Promise.resolve('missing')
+  if (!isUuid(id)) return 'missing'
   const at = () => new Date(clock())
   if (kind === 'person') {
-    if (action !== 'keep') return Promise.resolve('missing')
+    if (action !== 'keep') return 'missing'
     return db
       .update(memberTradeReport)
       .set({ reviewedAt: at() })
@@ -298,22 +299,22 @@ export function moderateTrade(
       .then((changed) => (changed.length > 0 ? 'done' : 'missing'))
   }
   // Borrar un mensaje se cruza con quien elimina su cuenta.
-  return retryDeadlocks(() =>
+  const tradeId = await retryDeadlocks(() =>
     db.transaction(async (tx) => {
       const [found] = await tx
         .select({ tradeId: memberTradeEvent.tradeId })
         .from(memberTradeEvent)
         .where(eq(memberTradeEvent.id, id))
-      if (!found) return 'missing'
+      if (!found) return null
       // Primero el intercambio, como todo lo que escribe en él.
       const [trade] = await tx
         .select()
         .from(memberTrade)
         .where(eq(memberTrade.id, found.tradeId))
         .for('update')
-      if (!trade) return 'missing'
+      if (!trade) return null
       // Volver a mostrar lo que ya no lee nadie no tiene sentido: solo se borra.
-      if (action !== 'delete' && tradePhase(trade, clock()) === 'gone') return 'missing'
+      if (action !== 'delete' && tradePhase(trade, clock()) === 'gone') return null
       const mine = and(eq(memberTradeEvent.id, id), isNotNull(memberTradeEvent.body))
       const set = {
         hide: { hiddenBy: 'moderator' },
@@ -328,18 +329,21 @@ export function moderateTrade(
               .where(and(mine, eq(memberTradeEvent.kind, 'message')))
               .returning({ id: memberTradeEvent.id })
           : []
-      if (erased.length > 0) return 'done'
+      if (erased.length > 0) return trade.id
       const changed = await tx
         .update(memberTradeEvent)
         .set(set)
         .where(action === 'keep' ? and(mine, isNull(memberTradeEvent.hiddenBy)) : mine)
         .returning({ id: memberTradeEvent.id })
-      if (changed.length === 0) return 'missing'
+      if (changed.length === 0) return null
       await tx
         .update(memberTradeReport)
         .set({ reviewedAt: at() })
         .where(and(eq(memberTradeReport.eventId, id), pending))
-      return 'done'
+      return trade.id
     }),
   )
+  if (tradeId === null) return 'missing'
+  if (action !== 'keep') await announceModerated(db, tradeId, clock())
+  return 'done'
 }

@@ -41,7 +41,8 @@ export function eventText(event: TradeEvent, trade: TradeDetail, souls: Souls): 
  */
 export function mergeTrade(old: TradeDetail | null, fresh: TradeDetail): TradeDetail {
   const at = old?.events.findIndex(({ id }) => id === fresh.events[0]?.id) ?? -1
-  if (!old || at <= 0) return fresh
+  // Sin nada anterior vino entera: lo que falta lo borró el panel.
+  if (!old || at <= 0 || !fresh.before) return fresh
   return withOlder(fresh, { ...old, events: old.events.slice(0, at) })
 }
 

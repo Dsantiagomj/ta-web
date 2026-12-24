@@ -228,6 +228,9 @@ describe('la conversación', () => {
     const apart = boardConversation({ messages: [d!], before: 'desde d' })
     expect(mergeConversation(old, apart)).toEqual(apart)
     expect(mergeConversation(null, fresh)).toEqual(fresh)
+    // Vino entera sin el primero: el panel lo borró.
+    const whole = boardConversation({ messages: fresh.messages, before: null })
+    expect(mergeConversation(old, whole)).toEqual(whole)
   })
 
   it('se escribe con el personaje con el que se entró', () => {

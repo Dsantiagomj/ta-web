@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 
 import { eq } from '@payloadcms/db-postgres/drizzle'
 import type { Payload } from 'payload'
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import {
   blockAs,
@@ -29,6 +29,14 @@ import { createPanelUser, startPayload } from './payload'
 
 // Los intercambios de almas en el panel (C2), sobre la base migrada: qué ve quien modera y qué pasa
 // con lo que decide.
+// Los avisos en vivo que manda el panel: a quién y de qué.
+const tell = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/live/hub', async (original) => ({
+  ...(await original<typeof import('@/lib/live/hub')>()),
+  anyoneConnected: () => true,
+  tell,
+}))
+
 const ON = { MEMBERS_ENABLED: '1', TRADES_ENABLED: '1' }
 const NOW = new Date()
 let payload: Payload
@@ -203,6 +211,33 @@ describe('lo que se decide', () => {
     expect(await queue()).toEqual([])
     expect((await db().select().from(memberTrade).where(eq(memberTrade.id, id)))[0]).toBeDefined()
     expect(await act('message', note.id, 'delete')).toBe('missing')
+  })
+
+  it('ocultar, mostrar y borrar un mensaje se dice en vivo a los dos; lo demás, a nadie', async () => {
+    const { lin, kiwi, id, bad } = await talk()
+    await say(lin, id, bad.id)
+    await say(lin, id)
+    const person = (await queue()).find((one) => one.kind === 'person')!
+    tell.mockClear()
+    await act('message', bad.id, 'keep')
+    await act('person', person.id, 'keep')
+    await act('message', randomUUID(), 'delete')
+    expect(tell).not.toHaveBeenCalled()
+    for (const action of ['hide', 'show', 'delete'] as const) {
+      tell.mockClear()
+      expect(await act('message', bad.id, action)).toBe('done')
+      expect(tell).toHaveBeenCalledExactlyOnceWith(expect.any(Array), { topic: 'intercambios', id })
+      expect(new Set(tell.mock.calls[0]![0])).toEqual(new Set([lin.id, kiwi.id]))
+    }
+  })
+
+  it('a quien ya no ve el cambio por un bloqueo no se le dice', async () => {
+    const { lin, id, bad } = await talk()
+    await blockAs(db(), moderator, { memberId: lin.id })
+    tell.mockClear()
+    expect(await act('message', bad.id, 'delete')).toBe('done')
+    // Kiwi ya no ve a Lin. Lin aún lee el suyo, aunque bloqueado no tiene canal.
+    expect(tell).toHaveBeenCalledExactlyOnceWith([lin.id], { topic: 'intercambios', id })
   })
 
   it('de una persona solo se descarta el reporte, y lo demás sigue esperando', async () => {

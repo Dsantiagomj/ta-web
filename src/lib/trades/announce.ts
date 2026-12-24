@@ -1,6 +1,6 @@
 // A quién se le dice en vivo que algo cambió en un intercambio (src/lib/live/hub.ts): a la otra
-// persona, si aún puede verlo. Se llama con la escritura ya confirmada. Bloquear, reportar y lo que
-// hace el panel no avisan: que algo desaparezca en ese momento diría que hubo un bloqueo.
+// persona, si aún puede verlo. Se llama con la escritura ya confirmada. Bloquear y reportar no avisan: que
+// algo desaparezca en ese momento diría que hubo un bloqueo. Del panel, solo lo que hace con un mensaje.
 import { and, eq, or } from '@payloadcms/db-postgres/drizzle'
 
 import { announcer } from '@/lib/conversations/announce'
@@ -23,6 +23,21 @@ async function audienceOf(db: Drizzle, id: string, by: string, now: number): Pro
     .from(memberTrade)
     .where(and(eq(memberTrade.id, id), mineAt(other, new Date(now))))
   return seen ? [other] : []
+}
+
+/** El panel ocultó, volvió a mostrar o borró un mensaje: a los dos, si aún ven el intercambio. */
+export const announceModerated = async (db: Drizzle, id: string, now: number): Promise<void> => {
+  const { fromMemberId, toMemberId } = memberTrade
+  const audience = async () => {
+    const [trade] = await db
+      .select({ from: fromMemberId, to: toMemberId })
+      .from(memberTrade)
+      .where(eq(memberTrade.id, id))
+    if (!trade) return []
+    const { from, to } = trade
+    return (await Promise.all([audienceOf(db, id, to, now), audienceOf(db, id, from, now)])).flat()
+  }
+  ;(await announcer({ topic: TRADES_TOPIC, id }, audience, 'trades-announce'))()
 }
 
 /** Lo que hizo `by` en el intercambio `id`. */

@@ -10,6 +10,8 @@ import type { QueueItem } from '@/lib/admin/comments-queue'
 type Result = { ok: true; postDeleted?: boolean } | { ok: false; error: 'unexpected' | 'not_found' }
 const pending = new Map<string, (result: Result) => void>()
 const boardAction = vi.hoisted(() => vi.fn())
+const refresh = vi.hoisted(() => vi.fn())
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
 vi.mock('@/components/admin/comments/actions', () => ({
   moderateCommentAction: ({ commentId }: { commentId: string }) =>
     new Promise<Result>((resolve) => pending.set(commentId, resolve)),
@@ -45,6 +47,7 @@ afterEach(() => {
   act(() => root.unmount())
   host.remove()
   pending.clear()
+  refresh.mockClear()
 })
 
 const rowButtons = (name: string) => {
@@ -115,6 +118,8 @@ describe('CommentsQueue', () => {
       expect(pending.size).toBe(0)
       expect(rowOf('Yugo')).toBeUndefined()
       expect(rowOf('Lin')).toBeDefined()
+      // Los números de las pestañas y del menú los pone el servidor.
+      expect(refresh).toHaveBeenCalledOnce()
     })
 
     it('borrar el anuncio avisa de que se lleva la conversación, y se la lleva', async () => {
@@ -134,6 +139,7 @@ describe('CommentsQueue', () => {
       boardAction.mockResolvedValue({ ok: false, error: 'not_found' })
       await press(rowOf('Yugo'), 'Ocultar')
       expect(host.querySelector('[role=alert]')?.textContent).toContain('ya no existe o cambió')
+      expect(refresh).not.toHaveBeenCalled()
       expect(rowOf('Yugo')).toBeDefined()
     })
   })

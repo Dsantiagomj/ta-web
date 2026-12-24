@@ -19,8 +19,8 @@ export function createFollow(below: string): { follow: Follow; unfollow: () => v
     unfollow()
     const observer = (watching = new MutationObserver(() => {
       const last = list.lastElementChild
-      // Lo que envía quien mira ya lo sigue la conversación.
-      if (!last || last === end || last.matches('[data-me]')) return
+      // Lo que envía quien mira ya lo sigue la conversación. Sin `end`, el panel lo borró.
+      if (!last || last === end || !end.isConnected || last.matches('[data-me]')) return
       observer.disconnect()
       if (!inView) return say(below)
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches

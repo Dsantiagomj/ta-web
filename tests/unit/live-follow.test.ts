@@ -45,3 +45,16 @@ it('dejar una no deja la otra', async () => {
   await vi.waitFor(() => expect(scrolled).toHaveBeenCalledOnce())
   expect(scrolled.mock.instances[0]).toBe(trades.querySelector('li:last-child'))
 })
+
+it('si se borra lo último, no es un mensaje nuevo', async () => {
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+    top: innerHeight + 200,
+  } as DOMRect)
+  const say = vi.fn()
+  const root = thread()
+  arrives(root)
+  createFollow('Más abajo.').follow(root, say)
+  root.querySelector('li:last-child')!.remove()
+  await new Promise((done) => setTimeout(done, 20))
+  expect(say).not.toHaveBeenCalled()
+})
