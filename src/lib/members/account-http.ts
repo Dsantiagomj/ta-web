@@ -91,9 +91,6 @@ function withCookies(response: Response, cookies: string[]): Response {
   return response
 }
 
-// El tablero y los intercambios lo importan de aquí.
-export { takeLimit } from './rate-limit'
-
 type Env = RouteContext['env']
 type Who = Pick<RouteContext['viewer'], 'memberId' | 'email'>
 

@@ -7,7 +7,6 @@
 // cookie. Lo que depende de quién mira sale por handleMemberCommentsGet, `private, no-store`.
 
 import { readJsonBody } from '@/lib/http/json'
-import { originIsOurs } from '@/lib/http/origin'
 import { reply } from '@/lib/http/reply'
 import { membersMode } from '@/lib/members/flags'
 import { replyToFailure } from '@/lib/members/gone'
@@ -56,9 +55,6 @@ const WRITES = { key: 'comments', ...COMMENT_LIMIT }
 const EDITS = { key: 'comment-edits', ...EDIT_LIMIT }
 const REPORTS = { key: 'comment-reports', ...REPORT_LIMIT }
 const WRITE = { origin: true }
-
-// El tablero y los intercambios la importan de aquí.
-export { originIsOurs }
 
 /** El cuerpo JSON como objeto, o la respuesta de error que toca. También del tablero. */
 export const readJson = (request: Request, keys: readonly string[]) =>

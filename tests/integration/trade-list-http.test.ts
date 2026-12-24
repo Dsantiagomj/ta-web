@@ -6,7 +6,7 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { lockMemberComments } from '@/lib/comments/store'
-import { takeLimit } from '@/lib/members/account-http'
+import { takeLimit } from '@/lib/members/rate-limit'
 import { createMemberAuth } from '@/lib/members/auth'
 import {
   memberCommentBlock,

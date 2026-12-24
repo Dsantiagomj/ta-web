@@ -7,7 +7,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { lockMemberComments } from '@/lib/comments/store'
 import { deleteAccountData } from '@/lib/members/account-data'
-import { takeLimit } from '@/lib/members/account-http'
+import { takeLimit } from '@/lib/members/rate-limit'
 import { createMemberAuth } from '@/lib/members/auth'
 import { writeEntries } from '@/lib/members/progress'
 import {
