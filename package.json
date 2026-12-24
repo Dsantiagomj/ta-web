@@ -66,6 +66,7 @@
     "generate:importmap": "NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "test:integration": "vitest run --config vitest.integration.config.mts",
     "test:import": "vitest run --config vitest.import.config.mts",
+    "coverage:report": "vitest run --merge-reports --coverage.enabled --reporter=dot && node scripts/ci/coverage-summary.ts",
     "redirects:stubs": "NODE_OPTIONS=--no-deprecation payload run scripts/redirects/build-stub-redirects.ts --",
     "slugs:lost-letters": "NODE_OPTIONS=--no-deprecation payload run scripts/fix-lost-letter-slugs.ts --",
     "alignment:numbers": "NODE_OPTIONS=--no-deprecation payload run scripts/fix-alignment-numbers.ts --"
@@ -99,6 +100,7 @@
     "@types/pg": "8.20.0",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.7",
+    "@vitest/coverage-v8": "4.1.12",
     "embedded-postgres": "17.11.0-beta.19",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",

@@ -40,6 +40,7 @@ describe('ciScope', () => {
     [['scripts/url-map.ts', 'scripts/legacy-links/url-map.ts']],
     [['tests/fixtures/dofusdb/quest.json']],
     [['lefthook.yml', '.gga', 'vitest.config.mts', 'eslint.config.mjs']],
+    [['vitest.coverage.mts']],
     [['scripts/import/x.ts', 'AGENTS.md']],
     [['scripts/import/refresh-golden.ts', 'scripts/import/golden/catalog.ts']],
     [['tests/import/golden-pages.test.ts', 'vitest.import.config.mts']],

@@ -102,6 +102,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: pnpm test
+        env:
+          COVERAGE: unit
+      - name: Guardar la cobertura de esta parte
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-unit
+          path: .vitest-reports/
+          include-hidden-files: true
+          retention-days: 1
 
   # Las 30 páginas de oro de la importación de Squarespace (backlog S-15): sin base ni red.
   import:
@@ -164,6 +174,34 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: pnpm test:integration --shard=${{ matrix.part }}/3
+        env:
+          COVERAGE: integration-${{ matrix.part }}
+      - name: Guardar la cobertura de esta parte
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-integration-${{ matrix.part }}
+          path: .vitest-reports/
+          include-hidden-files: true
+          retention-days: 1
+
+  # Junta la cobertura que midieron Unitarias e Integración y la deja en el resumen de la
+  # ejecución. Solo informa: Pruebas no lo espera y un fallo aquí no tumba nada.
+  coverage:
+    name: Cobertura (informativa)
+    needs: [changes, unit, integration]
+    if: contains(fromJSON(needs.changes.outputs.jobs), 'unit')
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage-*
+          path: .vitest-reports
+          merge-multiple: true
+      - run: pnpm coverage:report
 
   # En cuatro partes (playwright --shard reparte los archivos), cada una con su build, su
   # Postgres y un worker. La suite del modo dev solo corre en la primera.

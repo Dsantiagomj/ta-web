@@ -40,6 +40,7 @@ const OFFLINE: RegExp[] = [
   // Salvo los fondos de zona, que siembran las E2E y Lighthouse (tests/e2e/seed/).
   /^tests\/fixtures\/(?!zones\/)/,
   /^vitest(\.integration|\.import)?\.config\.mts$/,
+  /^vitest\.coverage\.mts$/,
   /^(eslint\.config\.mjs|lefthook\.yml|\.gga|\.prettierrc\.json|\.prettierignore)$/,
   /^(\.mcp\.json|skills-lock\.json|\.env\.example)$/,
   /^\.claude\//,
