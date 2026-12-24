@@ -1,13 +1,13 @@
 'use client'
 
 import { useConfig, useLocale } from '@payloadcms/ui'
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useEffect, useId, useMemo, useState } from 'react'
 
 import { guideStates, type GuideState } from '@/lib/achievements/route-model'
 import { achievementStrings } from '@/lib/achievements/strings'
 
-import { CloseIcon, ScrollIcon, SearchIcon } from './icons'
+import { PickerDialog, PickerSearch } from '../picker/PickerDialog'
+import { ScrollIcon } from './icons'
 import {
   buildGuidesQuery,
   buildQuestsQuery,
@@ -21,8 +21,6 @@ import {
 
 const t = achievementStrings.editor.picker
 
-/** Lo que tarda en cerrarse (CSS, `_panel-route.scss`); con movimiento reducido, nada. */
-const CLOSE_MS = 180
 const SEARCH_DELAY_MS = 250
 
 export interface QuestPickerProps {
@@ -40,43 +38,20 @@ type Loaded =
   | { status: 'error' }
   | { status: 'ready'; docs: QuestDocLite[]; guides: Map<number, GuideState> }
 
-const reducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
 /**
  * El selector de misiones de DofusDB: busca por nombre (sin tildes) y dice de cada una su
  * nivel, su zona, su logro y si tiene guía, para no confundir dos con el mismo nombre. Lo
  * usan el editor de las misiones de un logro y la guía de una misión.
  */
-export function QuestPicker(props: QuestPickerProps) {
-  const { open } = props
-  // Cerrado no pinta nada; al cerrar espera a que acabe la animación para desmontarse, y al
-  // abrirse de nuevo empieza con la búsqueda vacía.
-  const [phase, setPhase] = useState<'closed' | 'open' | 'closing'>(open ? 'open' : 'closed')
-  if (open && phase !== 'open') setPhase('open')
-  if (!open && phase === 'open') setPhase('closing')
-
-  // Temporizador del navegador: desmonta el diálogo cuando acaba su animación de cierre.
-  useEffect(() => {
-    if (phase !== 'closing') return
-    const timer = window.setTimeout(() => setPhase('closed'), reducedMotion() ? 0 : CLOSE_MS)
-    return () => window.clearTimeout(timer)
-  }, [phase])
-
-  if (phase === 'closed' || typeof document === 'undefined') return null
-  return createPortal(<PickerDialog {...props} closing={phase === 'closing'} />, document.body)
+export function QuestPicker({ open, title, description, onClose, ...search }: QuestPickerProps) {
+  return (
+    <PickerDialog description={description} labels={t} onClose={onClose} open={open} title={title}>
+      <QuestSearch {...search} />
+    </PickerDialog>
+  )
 }
 
-function PickerDialog({
-  closing,
-  description,
-  excludeIds,
-  onClose,
-  onPick,
-  title,
-}: QuestPickerProps & { closing: boolean }) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
+function QuestSearch({ excludeIds, onPick }: Pick<QuestPickerProps, 'excludeIds' | 'onPick'>) {
   const [query, setQuery] = useState('')
   const [debounced, setDebounced] = useState('')
   const [loaded, setLoaded] = useState<Loaded>({ status: 'loading' })
@@ -86,15 +61,6 @@ function PickerDialog({
   const { config } = useConfig()
   const { code: locale } = useLocale()
   const apiUrl = `${config.serverURL}${config.routes.api}`
-
-  // Abre el diálogo modal al montarse (foco y Esc los pone el navegador) y lo cierra al desmontarse.
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog || dialog.open) return
-    dialog.showModal()
-    inputRef.current?.focus()
-    return () => dialog.close()
-  }, [])
 
   // Temporizador del navegador: espera a que Torre deje de escribir antes de buscar.
   useEffect(() => {
@@ -150,71 +116,26 @@ function PickerDialog({
       ? chosen
       : moveActive(options, -1, 1)
 
-  const close = () => {
-    if (!closing) onClose()
-  }
-
   const pick = (option: QuestOption | undefined) => {
     if (!option || option.disabled) return
     onPick(option.id)
-  }
-
-  const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault()
-      setChosen(moveActive(options, active, event.key === 'ArrowDown' ? 1 : -1))
-    } else if (event.key === 'Enter') {
-      // Dentro del formulario del documento, Enter lo enviaría.
-      event.preventDefault()
-      pick(options[active])
-    }
   }
 
   const guideOf = (id: number): GuideState =>
     loaded.status === 'ready' ? (loaded.guides.get(id) ?? 'none') : 'none'
 
   return (
-    <dialog
-      aria-labelledby={`${ids}-title`}
-      className="ta-picker"
-      data-closing={closing ? 'true' : undefined}
-      onCancel={(event) => {
-        event.preventDefault()
-        close()
-      }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) close()
-      }}
-      ref={dialogRef}
-    >
-      <div className="ta-picker__head">
-        <div>
-          <h2 className="ta-picker__title" id={`${ids}-title`}>
-            {title}
-          </h2>
-          {description ? <p className="ta-picker__description">{description}</p> : null}
-        </div>
-        <button aria-label={t.close} className="ta-icon-btn" onClick={close} type="button">
-          <CloseIcon />
-        </button>
-      </div>
-      <div className="ta-picker__search">
-        <SearchIcon size={18} />
-        <input
-          aria-activedescendant={active >= 0 ? `${ids}-${options[active]?.id}` : undefined}
-          aria-controls={`${ids}-list`}
-          aria-expanded="true"
-          aria-label={t.searchLabel}
-          autoComplete="off"
-          onChange={(event) => setQuery(event.target.value)}
-          onKeyDown={onKeyDown}
-          placeholder={t.searchPlaceholder}
-          ref={inputRef}
-          role="combobox"
-          type="text"
-          value={query}
-        />
-      </div>
+    <>
+      <PickerSearch
+        activeId={active >= 0 ? `${ids}-${options[active]?.id}` : undefined}
+        label={t.searchLabel}
+        listId={`${ids}-list`}
+        onChange={setQuery}
+        onEnter={() => pick(options[active])}
+        onMove={(step) => setChosen(moveActive(options, active, step))}
+        placeholder={t.searchPlaceholder}
+        value={query}
+      />
       <div aria-label={t.results} className="ta-picker__list" id={`${ids}-list`} role="listbox">
         {loaded.status === 'loading' ? <p className="ta-picker__empty">{t.loading}</p> : null}
         {loaded.status === 'error' ? <p className="ta-picker__empty">{t.error}</p> : null}
@@ -234,12 +155,7 @@ function PickerDialog({
           />
         ))}
       </div>
-      <div aria-hidden="true" className="ta-picker__foot">
-        <span>{t.hintPick}</span>
-        <span>{t.hintMove}</span>
-        <span>{t.hintClose}</span>
-      </div>
-    </dialog>
+    </>
   )
 }
 

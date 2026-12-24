@@ -666,25 +666,8 @@ a.ta-pill:hover {
   }
 }
 
-.ta-picker::backdrop {
-  background: rgb(5 4 12 / 0.55);
-  backdrop-filter: blur(2px);
-  opacity: 1;
-  transition:
-    opacity 180ms var(--ta-route-ease),
-    overlay 220ms allow-discrete,
-    display 220ms allow-discrete;
-}
-
-.ta-picker[data-closing='true']::backdrop,
-.ta-picker:not([open])::backdrop {
+.ta-picker[data-closing='true']::backdrop {
   opacity: 0;
-}
-
-@starting-style {
-  .ta-picker[open]::backdrop {
-    opacity: 0;
-  }
 }
 
 .ta-picker__head {
@@ -892,7 +875,6 @@ a.ta-pill:hover {
   .ta-step,
   .ta-paths,
   .ta-picker,
-  .ta-picker::backdrop,
   .ta-picker__option,
   .ta-swap,
   .ta-switch input,

@@ -317,26 +317,6 @@
   }
 }
 
-.ta-search::backdrop {
-  background: rgb(5 4 12 / 0.55);
-  backdrop-filter: blur(2px);
-  opacity: 1;
-  transition:
-    opacity 240ms,
-    overlay 240ms allow-discrete,
-    display 240ms allow-discrete;
-}
-
-.ta-search:not([open])::backdrop {
-  opacity: 0;
-}
-
-@starting-style {
-  .ta-search[open]::backdrop {
-    opacity: 0;
-  }
-}
-
 .ta-search__field {
   display: flex;
   align-items: center;
@@ -501,7 +481,6 @@
   .ta-nav__body--ready .ta-nav__fold[data-open='true'] > .ta-nav__panel,
   .ta-nav__body--ready .ta-nav__chevron,
   .ta-search,
-  .ta-search::backdrop,
   .ta-search__body,
   .ta-find,
   .ta-nav__item {
