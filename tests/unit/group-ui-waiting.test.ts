@@ -44,6 +44,9 @@ beforeEach(async () => {
     <div class="ck-strip"><div class="ck-prog"></div></div>
     <div class="ck-list"><ol class="ck-rows"></ol></div>
     <p id="fuera">Otra cosa</p>
+    <button data-gr-only>Falta alguien del grupo</button>
+    <div data-gr-pop><p id="burbuja">Quién lo tiene</p></div>
+    <input id="buscador" />
   </main>`
   const fresh = await import('@/components/checklist/group-ui')
   const start: typeof startGroup = fresh.startGroup
@@ -89,6 +92,15 @@ it('tres clics seguidos lo abren una vez', async () => {
 
 it.each([
   ['un clic en otra parte', () => document.querySelector<HTMLElement>('#fuera')!.click()],
+  [
+    'un clic en «Falta alguien del grupo»',
+    () => document.querySelector<HTMLElement>('main > [data-gr-only]')!.click(),
+  ],
+  [
+    'un clic en la burbuja de un paso',
+    () => document.querySelector<HTMLElement>('#burbuja')!.click(),
+  ],
+  ['llevar el foco al buscador', () => document.querySelector<HTMLElement>('#buscador')!.focus()],
   ['Escape', () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))],
 ])('%s mientras baja lo cancela, y no se lleva el foco', async (_, leave) => {
   leave()

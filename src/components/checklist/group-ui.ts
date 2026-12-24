@@ -407,6 +407,8 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
       layer.closePop(false)
       return isOpen() || opening ? closePanel(false) : openPanel()
     }
+    // Si el panel aún baja, cualquier otro clic es seguir con otra cosa.
+    opening = false
     const stack = target.closest<HTMLElement>('.gr-stack')
     if (stack) {
       closePanel(false)
@@ -418,12 +420,17 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
       return refilter()
     }
     if (target.closest('[data-gr-pop]')) return
-    // Fuera del panel (en el escritorio; en el móvil lo hace el telón, que aún no está si baja).
-    if ((opening || !small()) && !target.closest('.gr')) closePanel(false)
+    // Fuera del panel (en el escritorio; en el móvil lo hace el telón).
+    if (!small() && !target.closest('.gr')) closePanel(false)
     if (layer.popOpen() && !small()) layer.closePop(false)
   }
   scrim.addEventListener('click', () => closePanel(true))
   panel.addEventListener('click', onPanelClick)
+
+  /** El foco se fue a otro sitio (Tab, el buscador) mientras el panel bajaba: no se lo quita. */
+  function onFocusIn(event: FocusEvent) {
+    if (event.target !== btn) opening = false
+  }
 
   function onKeyDown(event: KeyboardEvent) {
     if (event.key !== 'Escape') return
@@ -458,6 +465,7 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
   const stopProgress = onProgressChange(progressChanged)
 
   document.addEventListener('click', onClick)
+  document.addEventListener('focusin', onFocusIn)
   document.addEventListener('keydown', onKeyDown)
   document.addEventListener('visibilitychange', onVisible)
   const stopCharacter = onCharacterChange(characterChanged)
@@ -473,6 +481,7 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
       opening = false
       stopProgress()
       document.removeEventListener('click', onClick)
+      document.removeEventListener('focusin', onFocusIn)
       document.removeEventListener('keydown', onKeyDown)
       document.removeEventListener('visibilitychange', onVisible)
       stopCharacter()
