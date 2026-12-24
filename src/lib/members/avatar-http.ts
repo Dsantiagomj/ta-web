@@ -5,9 +5,10 @@
 // sirve a su dueño: la URL lleva la versión, así que puede quedarse en la caché del navegador.
 
 import { readBytesLimited } from '@/lib/http/body'
+import { originIsOurs } from '@/lib/http/origin'
+import { NO_STORE, reply } from '@/lib/http/reply'
 
 import { takeLimit } from './account-http'
-import { memberAuthOptions } from './auth'
 import {
   AVATAR_MAX_BYTES,
   AVATAR_TYPES,
@@ -31,23 +32,8 @@ export type AvatarDeps = {
   env?: Env
 }
 
-const NO_STORE = 'private, no-store'
 /** Diez cambios cada diez minutos: de sobra para probar varias imágenes, poco para abusar. */
 export const AVATAR_LIMIT = { max: 10, windowMs: 10 * 60_000 } as const
-
-function reply(status: number, body?: unknown, extra: Record<string, string> = {}): Response {
-  const headers = { 'Cache-Control': NO_STORE, ...extra }
-  return body === undefined
-    ? new Response(null, { status, headers })
-    : Response.json(body, { status, headers })
-}
-
-/** Un POST o DELETE vale solo si su Origin es el del sitio: sin Origin o con otro, no (CSRF). */
-function originIsOurs(request: Request, env: Env): boolean {
-  const origin = request.headers.get('origin')
-  if (origin === null) return false
-  return origin === new URL(memberAuthOptions(env).baseURL ?? request.url).origin
-}
 
 /** Origin, sesión y límite: lo común a subir y quitar. */
 async function prepare(
