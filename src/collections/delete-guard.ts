@@ -3,6 +3,7 @@ import {
   type CollectionBeforeDeleteHook,
   type CollectionSlug,
   type GlobalSlug,
+  type Payload,
   type Where,
 } from 'payload'
 
@@ -171,6 +172,13 @@ async function globalReferences(
 const NAMED_PER_REFERRER = MAX_NAMED_REFERENCES
 
 /**
+ * La fila de un documento sin publicar guarda lo que tenía al crearse: sus borradores solo se
+ * guardan en las versiones. Sin mirar su estado, lo que ya se quitó de él seguiría contando.
+ */
+const hasDrafts = (payload: Payload, collection: CollectionSlug) =>
+  Boolean(payload.collections[collection].config.versions?.drafts)
+
+/**
  * Se niega a borrar si alguna guía (o un global) lo usa, en lo publicado o en su último borrador: un
  * borrador que se publique después también dejaría el hueco. Todas las consultas van a la
  * vez, cada una con diez guías como mucho y el total. Una guía puede salir en las dos
@@ -181,12 +189,15 @@ export function refuseReferencedDelete(target: ReferencedCollection): Collection
   return async ({ id, req }) => {
     const results = await Promise.all(
       REFERRERS[target].map(async ({ collection, title, paths }) => {
-        const where: Where = { or: paths.map((path) => ({ [path]: { equals: id } })) }
+        const uses: Where = { or: paths.map((path) => ({ [path]: { equals: id } })) }
+        const onlyPublished: Where = hasDrafts(req.payload, collection)
+          ? { and: [uses, { _status: { not_equals: 'draft' } }] }
+          : uses
         const [published, latest] = await Promise.all(
           [false, true].map((draft) =>
             req.payload.find({
               collection,
-              where,
+              where: draft ? uses : onlyPublished,
               draft,
               depth: 0,
               limit: NAMED_PER_REFERRER,
