@@ -19,6 +19,7 @@ import {
   memberProfile,
 } from '@/lib/members/schema'
 import type { Drizzle } from '@/lib/members/viewer'
+import { cancelTrades } from '@/lib/trades/cancel'
 
 import { postPhase } from './rules'
 import { personColumns, toPerson, type BoardPerson } from './store'
@@ -124,7 +125,7 @@ export function report(
 /**
  * Bloquea a la persona de ese personaje: ninguno ve los anuncios ni los mensajes del otro, y
  * ninguno responde al otro (store.ts, `mutedWith`). No se le dice. Quien iba en un grupo del otro
- * deja su plaza.
+ * deja su plaza, y el intercambio de almas que tengan en marcha se cancela.
  */
 export function mutePerson(
   db: Drizzle,
@@ -175,6 +176,8 @@ export function mutePerson(
           ),
         )
     }
+    // Después de los anuncios, como quien escribe en el tablero con uno de sus personajes.
+    await cancelTrades(tx, memberId, now, person.memberId)
     return 'ok'
   })
 }

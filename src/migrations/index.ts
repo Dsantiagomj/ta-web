@@ -84,6 +84,7 @@ import * as migration_20261223_131211_member_level from './20261223_131211_membe
 import * as migration_20261223_152221_member_board_left from './20261223_152221_member_board_left';
 import * as migration_20261223_184500_legal_texts_board from './20261223_184500_legal_texts_board';
 import * as migration_20261223_211341_member_soul_trades from './20261223_211341_member_soul_trades';
+import * as migration_20261223_232320_member_trade_reviews from './20261223_232320_member_trade_reviews';
 import * as migration_20261224_000500_legal_texts_board_reports from './20261224_000500_legal_texts_board_reports';
 
 export const migrations = [
@@ -516,6 +517,11 @@ export const migrations = [
     up: migration_20261223_211341_member_soul_trades.up,
     down: migration_20261223_211341_member_soul_trades.down,
     name: '20261223_211341_member_soul_trades',
+  },
+  {
+    up: migration_20261223_232320_member_trade_reviews.up,
+    down: migration_20261223_232320_member_trade_reviews.down,
+    name: '20261223_232320_member_trade_reviews',
   },
   {
     up: migration_20261224_000500_legal_texts_board_reports.up,

@@ -8,7 +8,13 @@ import { alias } from '@payloadcms/db-postgres/drizzle/pg-core'
 import { olderThan, reachable } from '@/lib/conversations/store'
 import { premiumOf } from '@/lib/members/groups'
 import { encodeCursor, isUuid } from '@/lib/members/page-cursor'
-import { memberProfile, memberTrade, memberTradeEvent, memberTradeItem } from '@/lib/members/schema'
+import {
+  memberProfile,
+  memberTrade,
+  memberTradeEvent,
+  memberTradeItem,
+  memberTradeReport,
+} from '@/lib/members/schema'
 import type { Drizzle } from '@/lib/members/viewer'
 
 import { appliedOf, previewOf } from './changes'
@@ -62,6 +68,8 @@ export type TradeDetail = TradeCard & {
    */
   changes: SoulChange[]
   canUndo: boolean
+  /** Quien mira ya reportó a la otra persona. */
+  reported: boolean
   /** Las ofertas de lo que trae `events` y la anterior, para decir qué cambió entre dos. */
   rounds: (Sides & { round: number })[]
   events: {
@@ -71,6 +79,8 @@ export type TradeDetail = TradeCard & {
     by: 'me' | 'them'
     body: string | null
     at: string
+    /** Quien mira ya lo reportó. */
+    reported: boolean
   }[]
   /** El cursor de lo anterior, o `null` si no hay más. */
   before: string | null
@@ -254,7 +264,7 @@ export async function readTrade(
     if (confirmed) return appliedOf(db, id, profileId)
     return card.state === 'accepted' ? previewOf(db, { memberId, profileId }, card, now) : []
   }
-  const [rows, gives, gets, changes] = await Promise.all([
+  const [rows, gives, gets, changes, reports] = await Promise.all([
     db
       .select()
       .from(memberTradeEvent)
@@ -264,7 +274,12 @@ export async function readTrade(
     open ? missingFrom(db, trade, side, card.gives, now) : [],
     told ? missingFrom(db, trade, otherSide(side), card.gets, now) : [],
     changesOf(),
+    db
+      .select({ eventId: memberTradeReport.eventId })
+      .from(memberTradeReport)
+      .where(and(eq(memberTradeReport.tradeId, id), eq(memberTradeReport.reporterId, memberId))),
   ])
+  const reported = new Set(reports.map((report) => report.eventId))
   const events = rows.slice(0, EVENTS_PAGE_SIZE).reverse()
   const oldest = events[0]
   const from = (oldest?.round ?? 1) - 1
@@ -275,6 +290,8 @@ export async function readTrade(
     changes,
     canUndo:
       confirmed && (card.state === 'accepted' || (card.state !== 'done' && changes.length > 0)),
+    // Sin `eventId`, el reporte es de la persona.
+    reported: reported.has(null),
     rounds: rounds.map((round) => ({ round, ...sidesOf(items, round, side) })),
     events: events.map((event) => ({
       id: event.id,
@@ -283,6 +300,7 @@ export async function readTrade(
       by: event.memberId === memberId ? 'me' : 'them',
       body: event.hiddenBy === null ? event.body : null,
       at: event.createdAt.toISOString(),
+      reported: reported.has(event.id),
     })),
     before:
       rows.length > EVENTS_PAGE_SIZE && oldest ? encodeCursor(oldest.createdAt, oldest.id) : null,

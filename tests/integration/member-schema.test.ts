@@ -255,7 +255,6 @@ describe('tablas de miembros', () => {
       'id uuid',
       'kind text',
       'member_id text',
-      'reports_cleared_at? timestamp with time zone',
       'round integer',
       'trade_id uuid',
     ])
@@ -265,6 +264,7 @@ describe('tablas de miembros', () => {
       'id uuid',
       'reason text',
       'reporter_id text',
+      'reviewed_at? timestamp with time zone',
       'trade_id uuid',
     ])
     expect(byTable.member_trade_change).toEqual([
@@ -410,6 +410,9 @@ describe('tablas de miembros', () => {
     }
     expect(has('member_trade_event', 'trade_id, created_at')).toBe(true)
     expect(has('member_trade_event', 'member_id')).toBe(true)
+    expect(defs.find((def) => def.includes('member_trade_report_pending_idx'))).toMatch(
+      /\(trade_id\) WHERE \(reviewed_at IS NULL\)/,
+    )
     expect(has('member_trade_change', 'profile_id')).toBe(true)
     // Solo las almas repetidas: es lo que hace rápida la búsqueda de gente.
     expect(defs.find((def) => def.includes('member_progress_repeated_soul_idx'))).toMatch(

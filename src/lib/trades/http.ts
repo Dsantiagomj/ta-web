@@ -36,6 +36,7 @@ import {
   type OfferRefusal,
 } from './offers'
 import {
+  isTradeReportReason,
   parseHold,
   parseNote,
   parseSide,
@@ -43,8 +44,10 @@ import {
   TRADE_ACTIONS,
   TRADE_LIMITS,
   tradeEditsKey,
+  tradeReportsKey,
   tradeSearchesKey,
 } from './rules'
+import { reportTrade } from './safety'
 import { settleTrade } from './settle'
 import { readCursor, matchPeople, readPerson, soulsOf, summarizeSouls } from './store'
 import { changeList, type Refusal } from './write'
@@ -431,5 +434,30 @@ export function handleTradeSeen(
     if (!(await spendsEdit(context))) return rateLimited(TRADE_LIMITS.edit.windowMs)
     const { db, memberId, now } = context
     return (await markRead(db, memberId, id, until, now.getTime())) ? reply(204) : notFound()
+  })
+}
+
+/**
+ * POST /api/intercambios/[id]/reporte `{ reason, eventId? }`: reporta a la otra persona o, con
+ * `eventId`, algo que escribió. Repetirlo no cuenta dos veces y responde igual.
+ */
+export function handleTradeReport(
+  request: Request,
+  id: string,
+  deps: TradeDeps = {},
+): Promise<Response> {
+  return guarded(request, deps, async ({ db, memberId, now, clock }) => {
+    const fields = await readJson(request, ['reason', 'eventId'])
+    if (fields instanceof Response) return fields
+    const { reason, eventId } = fields
+    if (!isTradeReportReason(reason) || (eventId !== undefined && typeof eventId !== 'string')) {
+      return badRequest()
+    }
+    if (!(await takeLimit(db, tradeReportsKey(memberId), TRADE_LIMITS.report, now.getTime()))) {
+      return rateLimited(TRADE_LIMITS.report.windowMs)
+    }
+    const result = await reportTrade(db, memberId, { tradeId: id, eventId, reason }, clock)
+    if (result === 'own') return reply(403, { error: 'own' })
+    return result === 'ok' ? reply(204) : notFound()
   })
 }

@@ -2,7 +2,7 @@
 // Publicar las repetidas y ver con quién se encaja en los dos sentidos es de Premium; ofrecer,
 // contestar y cerrar un cambio, de cualquier cuenta. Eso lo decide el servidor en cada petición.
 import { SOUL_COUNT_MAX } from '@/lib/checklists/progress/store'
-import { parsePlainText, REPORT_LIMIT } from '@/lib/comments/rules'
+import { parsePlainText, REPORT_LIMIT, REPORT_REASONS } from '@/lib/comments/rules'
 import { MESSAGE_LIMIT } from '@/lib/conversations/rules'
 
 import { MAX_SOULS_PER_SIDE, OFFER_NOTE_MAX_CHARS } from './limits'
@@ -39,6 +39,7 @@ export const tradeOffersKey = (memberId: string) => `trade-offers:${memberId}`
 export const tradeEditsKey = (memberId: string) => `trade-edits:${memberId}`
 export const tradeSearchesKey = (memberId: string) => `trade-searches:${memberId}`
 export const tradeMessagesKey = (memberId: string) => `trade-messages:${memberId}`
+export const tradeReportsKey = (memberId: string) => `trade-reports:${memberId}`
 
 /** Las claves de `member_rate_limit` de los intercambios de un miembro (se borran con él). */
 export const tradeRateKeys = (memberId: string) => [
@@ -46,7 +47,7 @@ export const tradeRateKeys = (memberId: string) => [
   tradeEditsKey(memberId),
   tradeSearchesKey(memberId),
   tradeMessagesKey(memberId),
-  `trade-reports:${memberId}`,
+  tradeReportsKey(memberId),
 ]
 
 /**
@@ -125,6 +126,12 @@ export type TradeAction = (typeof TRADE_ACTIONS)[number]
 /** Lo que se hace después de aceptarlo: «ya lo hicimos», deshacer eso en su lista, «no se hizo». */
 export const SETTLE_ACTIONS = ['confirm', 'undo', 'not_done'] as const
 export type SettleAction = (typeof SETTLE_ACTIONS)[number]
+
+/** Por qué se reporta: lo de los comentarios y, además, que engaña en los cambios (`cheat`). */
+export const TRADE_REPORT_REASONS = [...REPORT_REASONS, 'cheat'] as const
+export type TradeReportReason = (typeof TRADE_REPORT_REASONS)[number]
+export const isTradeReportReason = (value: unknown): value is TradeReportReason =>
+  (TRADE_REPORT_REASONS as readonly unknown[]).includes(value)
 
 /** Cuántas tenía alguien de un alma y cuántas le quedan. */
 export type SoulChange = { monsterId: number; before: number; after: number }

@@ -319,6 +319,7 @@ describe('POST /api/intercambios', () => {
       missing: { gives: [], gets: [] },
       changes: [],
       canUndo: false,
+      reported: false,
       rounds: [{ round: 1, gives: trade.gives, gets: trade.gets }],
       events: [
         {
@@ -328,6 +329,7 @@ describe('POST /api/intercambios', () => {
           by: 'me',
           body: 'Hoy a las 9',
           at: NOW.toISOString(),
+          reported: false,
         },
       ],
       before: null,
