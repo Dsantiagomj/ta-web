@@ -9,6 +9,7 @@ import {
   memberDevice,
   memberEntitlement,
   memberMute,
+  memberProfile,
   memberTradeHold,
 } from '@/lib/members/schema'
 import {
@@ -230,6 +231,17 @@ describe('matchPeople: con quién encaja', () => {
     await db().insert(memberCommentBlock).values({ memberId: people[2]!.id })
     await db().insert(memberBlock).values({ memberId: people[3]!.id })
     expect(await names(lin)).toEqual([])
+  })
+
+  it('sin clase deja de salir, y vuelve al elegirla', async () => {
+    const lin = await almas.person('Lin')
+    const kiwi = await almas.person('Kiwi', { souls: { 101: 2 } })
+    const set = (breedId: number | null) =>
+      db().update(memberProfile).set({ breedId }).where(eq(memberProfile.id, kiwi.profile))
+    await set(null)
+    expect(await names(lin)).toEqual([])
+    await set(1)
+    expect(await names(lin)).toEqual(['Kiwi'])
   })
 
   it('no sale por un alma que se guarda o que ya prometió', async () => {

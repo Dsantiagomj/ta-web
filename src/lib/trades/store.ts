@@ -133,6 +133,7 @@ const listed = (viewer: Pick<TradeViewer, 'memberId' | 'server'>, now: Date) => 
   from ${memberTradeList}
   join ${memberProfile} on ${memberProfile.id} = ${memberTradeList.profileId}
   where ${memberProfile.server} = ${viewer.server}
+    and ${memberProfile.breedId} is not null
     and ${memberProfile.memberId} <> ${viewer.memberId}
     and ${premiumAt(memberProfile.memberId, now)}
     and ${seenAt} > ${at(new Date(now.getTime() - LIST_HIDDEN_AFTER_MS))}

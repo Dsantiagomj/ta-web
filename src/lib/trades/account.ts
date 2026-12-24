@@ -1,7 +1,7 @@
 // Lo que el intercambio de almas guarda de un miembro, para «Descargar mis datos» (AUTH-11). Una
 // lista de permitidos: quién es la otra persona, lo que escribió y quién reportó a quién no salen
 // nunca. Sus almas se ven como `give`, lo que él daba, o no.
-import { and, asc, eq, isNotNull, or, sql } from '@payloadcms/db-postgres/drizzle'
+import { and, asc, eq, isNotNull, sql } from '@payloadcms/db-postgres/drizzle'
 
 import { barredByPanel } from '@/lib/comments/store'
 import {
@@ -16,15 +16,12 @@ import {
 } from '@/lib/members/schema'
 import type { Drizzle } from '@/lib/members/viewer'
 
-import { readableAt } from './mine'
+import { mineAt } from './mine'
 
 export async function tradesForExport(db: Drizzle, memberId: string, now: Date) {
   const mine = eq(memberProfile.memberId, memberId)
-  // Lo que ya no puede leer no sale: si sigue guardado es porque alguien lo reportó, y se sabría.
-  const inTrade = and(
-    or(eq(memberTrade.fromMemberId, memberId), eq(memberTrade.toMemberId, memberId)),
-    readableAt(now),
-  )
+  // Lo que ya no puede leer no sale, como en la web: se sabría que alguien lo reportó o lo bloqueó.
+  const inTrade = mineAt(memberId, now)
   const [lists, held, trades, souls, events, reports, changes] = await Promise.all([
     db
       .select({ profileId: memberTradeList.profileId, listedAt: memberTradeList.listedAt })
@@ -86,7 +83,7 @@ export async function tradesForExport(db: Drizzle, memberId: string, now: Date) 
       })
       .from(memberTradeEvent)
       .innerJoin(memberTrade, eq(memberTrade.id, memberTradeEvent.tradeId))
-      .where(and(eq(memberTradeEvent.memberId, memberId), readableAt(now)))
+      .where(and(eq(memberTradeEvent.memberId, memberId), inTrade))
       .orderBy(asc(memberTradeEvent.createdAt), asc(memberTradeEvent.id)),
     db
       .select({
@@ -110,7 +107,7 @@ export async function tradesForExport(db: Drizzle, memberId: string, now: Date) 
       .from(memberTradeChange)
       .innerJoin(memberProfile, eq(memberProfile.id, memberTradeChange.profileId))
       .innerJoin(memberTrade, eq(memberTrade.id, memberTradeChange.tradeId))
-      .where(and(mine, readableAt(now)))
+      .where(and(mine, inTrade))
       .orderBy(asc(memberTradeChange.tradeId), asc(memberTradeChange.monsterId)),
   ])
   return {

@@ -451,6 +451,25 @@ describe('POST /api/intercambios', () => {
     expect((await offer(lin, kiwi)).body).toEqual({ error: 'character_required' })
   })
 
+  it('a quien no puede ver le responde como a un inventado, también sin servidor o con un bloqueo', async () => {
+    const [lin, kiwi] = await pair()
+    const both = async () => {
+      const [hidden, invented] = [await offer(lin, kiwi), await offer(lin, randomUUID())]
+      expect(hidden).toEqual(invented)
+      return hidden.body.error
+    }
+    await db().insert(memberMute).values({ memberId: kiwi.id, mutedId: lin.id })
+    expect(await both()).toBe('not_found')
+    const set = (values: Partial<typeof memberProfile.$inferInsert>) =>
+      db().update(memberProfile).set(values).where(eq(memberProfile.id, lin.profile))
+    await set({ server: null })
+    expect(await both()).toBe('server_required')
+    await set({ breedId: null })
+    expect(await both()).toBe('character_required')
+    await db().insert(memberCommentBlock).values({ memberId: lin.id })
+    expect(await both()).toBe('blocked')
+  })
+
   it.each([
     ['sin nada que dar', { gives: {} }],
     ['sin nada que pedir', { gets: {} }],
