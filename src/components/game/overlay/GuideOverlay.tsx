@@ -4,11 +4,15 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import './overlay.css'
-import { OverlayWindow } from './OverlayWindow'
 import { localStore } from '@/lib/browser-storage/storage'
-import { readGuide, savedStep, saveStep, type OverlayGuide } from './read-guide'
+import { onDemand } from '@/lib/site/on-demand'
+
+import type { OverlayGuide } from './read-guide'
 import { overlayStrings as s } from './strings'
 import { OpenButton, useOverlayWindow } from './use-overlay-window'
+
+/** Lo de dentro de la ventana: leer la guía y pintarla. */
+const content = onDemand(() => import('./guide-window'))
 
 /**
  * «Encima del juego» (PREM-5, DESIGN.md, Game overlay): el botón de la cabecera de la guía
@@ -17,21 +21,22 @@ import { OpenButton, useOverlayWindow } from './use-overlay-window'
  * ordenador (CSS): el juego corre ahí. El paso se guarda por guía y se marca en la página.
  */
 export function GuideOverlay({ slug, title }: { slug: string; title: string }) {
-  const { opened, blocked, open } = useOverlayWindow(title)
+  const { opened, inside, blocked, open } = useOverlayWindow(title, content)
   const [guide, setGuide] = useState<OverlayGuide | null>(null)
   const [step, setStep] = useState(0)
 
   async function start() {
-    const read = readGuide(document)
-    if (!(await open())) return
+    const loaded = await open()
+    if (!loaded) return
+    const read = loaded.readGuide(document)
     setGuide(read)
-    setStep(savedStep(localStore, slug, read.steps.length))
+    setStep(loaded.savedStep(localStore, slug, read.steps.length))
   }
 
   function go(next: number) {
-    if (!guide || next < 0 || next >= guide.steps.length) return
+    if (!inside || !guide || next < 0 || next >= guide.steps.length) return
     setStep(next)
-    saveStep(localStore, slug, next)
+    inside.saveStep(localStore, slug, next)
   }
 
   // El paso de la ventana, marcado en la página («En la ventana»).
@@ -53,12 +58,14 @@ export function GuideOverlay({ slug, title }: { slug: string; title: string }) {
         open={Boolean(opened)}
         blocked={blocked}
         label={s.openLabel}
+        onNear={content.prepare}
         onOpen={() => void start()}
       />
       {opened &&
+        inside &&
         guide &&
         createPortal(
-          <OverlayWindow
+          <inside.OverlayWindow
             win={opened.win}
             kind={opened.kind}
             title={title}

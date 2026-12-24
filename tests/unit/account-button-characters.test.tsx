@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AccountButton } from '@/components/site/AccountButton'
 import {
@@ -97,6 +97,9 @@ afterEach(async () => {
   vi.unstubAllGlobals()
   vi.useRealTimers()
 })
+
+// En la web baja al acercarse al botón, antes del clic.
+beforeAll(async () => void (await import('@/components/site/AccountMenu')))
 
 describe('«Personaje activo» en el menú de la cuenta', () => {
   it('con un solo personaje no sale la lista', async () => {

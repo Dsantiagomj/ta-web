@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 
+import { showToast } from '@/components/ui/toast'
+import type { OnDemand } from '@/lib/site/on-demand'
+
 import { copyLook, dressWindow, openOverlayWindow, type OpenedOverlay } from './open-window'
 import { overlayStrings as s } from './strings'
 
@@ -10,16 +13,19 @@ import { overlayStrings as s } from './strings'
  * como la página, o traerla delante si ya está abierta; avisar si el navegador la bloquea; y
  * olvidarla cuando se cierra. El tema y el modo de la página la siguen mientras está abierta, y
  * salir de la página la cierra: ya no tendría lo que enseña.
+ *
+ * `part` es lo de dentro de la ventana, que baja aparte: casi nadie la abre en cada visita.
  */
-export function useOverlayWindow(title: string) {
+export function useOverlayWindow<T extends object>(title: string, part: OnDemand<T>) {
   const [opened, setOpened] = useState<OpenedOverlay | null>(null)
   const [blocked, setBlocked] = useState(false)
+  const [inside, setInside] = useState<T | null>(null)
   // La ventana abierta, para cerrarla al salir de la página (el efecto de desmontaje no ve el
   // estado): se pone al abrirla y se quita al cerrarla.
   const openedRef = useRef<OpenedOverlay | null>(null)
 
-  /** La ventana recién abierta, o null si ya estaba abierta (pasa delante) o se bloqueó. */
-  async function open(): Promise<OpenedOverlay | null> {
+  /** Lo de dentro de la ventana recién abierta, o null si ya estaba abierta (pasa delante) o falló. */
+  async function open(): Promise<T | null> {
     if (opened && !opened.win.closed) {
       opened.win.focus()
       return null
@@ -33,7 +39,18 @@ export function useOverlayWindow(title: string) {
     dressWindow(document, result.win.document, s.windowTitle(title))
     openedRef.current = result
     setOpened(result)
-    return result
+    // La ventana se abre ya, con el gesto del clic: esperar antes a la red podía bloquearla.
+    try {
+      const loaded = part.now ?? (await part.load())
+      setInside(loaded)
+      return loaded
+    } catch {
+      openedRef.current = null
+      setOpened(null)
+      result.win.close()
+      showToast(s.failed)
+      return null
+    }
   }
 
   useEffect(() => {
@@ -60,7 +77,7 @@ export function useOverlayWindow(title: string) {
 
   useEffect(() => () => openedRef.current?.win.close(), [])
 
-  return { opened, blocked, open }
+  return { opened, inside, blocked, open }
 }
 
 function PipIcon() {
@@ -77,11 +94,14 @@ export function OpenButton({
   open,
   blocked,
   label,
+  onNear,
   onOpen,
 }: {
   open: boolean
   blocked: boolean
   label: string
+  /** Al acercarse al botón, para bajar ya lo de dentro. */
+  onNear: () => void
   onOpen: () => void
 }) {
   return (
@@ -91,6 +111,8 @@ export function OpenButton({
         className="enc-open"
         data-open={open ? '' : undefined}
         aria-label={open ? s.focus : label}
+        onPointerEnter={onNear}
+        onFocus={onNear}
         onClick={onOpen}
       >
         <PipIcon />

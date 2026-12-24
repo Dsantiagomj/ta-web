@@ -2,7 +2,7 @@
 // de escritorio), que se queda encima de todo, también del juego; si no, una ventana aparte
 // normal, que no se queda encima (la ventana lo dice).
 
-import { takeGrown } from './shot-window'
+import { takeGrown } from './grown'
 
 /** Pequeña: cabe en una esquina del juego sin taparlo (L124, «el overlay debe ser mas pequeño»). */
 export const OVERLAY_SIZE = { width: 320, height: 440 }

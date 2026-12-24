@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { AccountButton } from '@/components/site/AccountButton'
+import { writeCharacters } from '@/lib/checklists/progress/character'
 
 // PREM-9: «Mi equipo» es un trozo aparte que solo pide AccountButton con sesión Premium, como la
 // isla de misiones hechas: los demás no bajan nada de él.
@@ -28,7 +29,16 @@ const member = (plan: 'free' | 'premium' | 'lapsed') => ({
 
 let root: Root
 
-async function mount(plan: 'free' | 'premium' | 'lapsed') {
+const character = (id: string) => ({ id, name: id, server: null, head: null, readOnly: false })
+/** Lo que pinta la isla: aquí, el control del final de una guía. */
+const GUIDE = '<div class="qd" data-qdone="1976"></div>'
+
+async function mount(
+  plan: 'free' | 'premium' | 'lapsed',
+  { page = GUIDE, characters = ['lin', 'kiwi'] } = {},
+) {
+  document.body.innerHTML = page
+  writeCharacters(localStorage, { v: 1, active: 'lin', list: characters.map(character) })
   vi.stubGlobal(
     'fetch',
     vi.fn(() => Promise.resolve(new Response('{}'))),
@@ -44,6 +54,7 @@ afterEach(async () => {
   await act(async () => root?.unmount())
   vi.unstubAllGlobals()
   startTeam.mockReset()
+  localStorage.clear()
 })
 
 describe('la isla de «Mi equipo»', () => {
@@ -56,6 +67,13 @@ describe('la isla de «Mi equipo»', () => {
     await mount('free')
     await act(async () => root.unmount())
     await mount('lapsed')
+    expect(startTeam).not.toHaveBeenCalled()
+  })
+
+  it('con un solo personaje o en una página sin misiones, tampoco', async () => {
+    await mount('premium', { characters: ['lin'] })
+    await act(async () => root.unmount())
+    await mount('premium', { page: '<main></main>' })
     expect(startTeam).not.toHaveBeenCalled()
   })
 })

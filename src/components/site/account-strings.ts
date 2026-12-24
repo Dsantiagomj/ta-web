@@ -26,6 +26,8 @@ export const accountStrings = {
     /** El nombre accesible de la fila gratis, para que no se lea «Cuenta gratisVer Premium». */
     freeLabel: 'Cuenta gratis. Ver Premium',
   },
+  /** Si el menú no pudo bajar (sin red). */
+  menuFailed: 'No pudimos abrir tu menú. Revisa tu conexión e inténtalo otra vez.',
   signOutFailed: 'No pudimos guardar tu progreso. Revisa tu conexión e inténtalo otra vez.',
   /** La línea de aceptación del registro (DESIGN.md, Sign-up form); los trozos enlazados van aparte. */
   consent: {

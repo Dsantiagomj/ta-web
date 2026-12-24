@@ -6,6 +6,8 @@ export const overlayStrings = {
   focus: 'Ir a la ventana encima del juego',
   blocked:
     'El navegador no dejó abrir la ventana. Permite las ventanas emergentes de este sitio y vuelve a probar.',
+  /** Si lo de dentro de la ventana no pudo bajar (sin red). */
+  failed: 'No pudimos abrir la ventana. Revisa tu conexión e inténtalo otra vez.',
   windowTitle: (title: string) => `${title} · Encima del juego`,
   /** La marca del paso en el que está la ventana, sobre ese paso de la página. */
   here: 'En la ventana',

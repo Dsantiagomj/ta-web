@@ -20,8 +20,8 @@ import type { OfflineSnapshot } from '@/lib/offline/start'
 import { offlineStrings } from '@/lib/offline/strings'
 import type { SwitchOutcome } from '@/lib/progress-sync/switch'
 import { apiFetch } from '@/lib/site/api-fetch'
+import { onDemand } from '@/lib/site/on-demand'
 
-import { AccountMenu } from './AccountMenu'
 import { isPremium, type Member } from './account-member'
 import { accountStrings as s } from './account-strings'
 import { Avatar } from './Avatar'
@@ -47,8 +47,12 @@ export { isMember } from './account-member'
 // enseña solo el activo; la lista (`CharacterPicker`) entra en el mismo panel al pulsar «Cambiar»,
 // así que mide lo mismo con dos personajes que con cien (2026-12-22).
 
+/** El menú, en su trozo: en casi ninguna visita se abre. */
+const menu = onDemand(() => import('./AccountMenu').then((m) => m.AccountMenu))
+
 export function AccountButton({ member }: { member: Member }) {
   const [open, setOpen] = useState(false)
+  const [Menu, setMenu] = useState(() => menu.now)
   const [signOutFailed, setSignOutFailed] = useState(false)
   // Lo que la sincronización pinta en la página: el diálogo de importar y su aviso (PROG-6).
   const [overlay, setOverlay] = useState<ReactNode>(null)
@@ -68,7 +72,7 @@ export function AccountButton({ member }: { member: Member }) {
   // Deja en la página la región del aviso, que usan todas las islas con sesión.
   useEffect(() => prepareToast(), [])
 
-  useAccountStart(member, setOverlay, setCharacters)
+  useAccountStart(member, characters, setOverlay, setCharacters)
   const slots = usePageSlots(member)
   const notices = useNotices(member)
 
@@ -106,9 +110,22 @@ export function AccountButton({ member }: { member: Member }) {
     }
   }, [open])
 
+  const shown = open && Menu !== undefined
   const active = activeCharacter(characters)
   // Sin imagen subida, la cara del personaje activo; si no tiene clase, la de siempre.
   const avatar = member.avatarUploaded !== true && active?.head ? active.head : member.avatar
+
+  async function toggleMenu() {
+    setOpen(!open)
+    if (open || Menu) return
+    try {
+      const loaded = await menu.load()
+      setMenu(() => loaded)
+    } catch {
+      setOpen(false)
+      showToast(s.menuFailed)
+    }
+  }
 
   async function pick(id: string) {
     setOpen(false)
@@ -165,16 +182,18 @@ export function AccountButton({ member }: { member: Member }) {
           .filter(Boolean)
           .join('. ')}
         aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls={open ? menuId : undefined}
-        onClick={() => setOpen(!open)}
+        aria-expanded={shown}
+        aria-controls={shown ? menuId : undefined}
+        onPointerEnter={menu.prepare}
+        onFocus={menu.prepare}
+        onClick={() => void toggleMenu()}
       >
         <Avatar src={avatar} size="sm" ring={isPremium(member)} />
         {(updated || replied || due) && <span className="acct-dot" />}
         <ChevronIcon className="acct-btn__chev" />
       </button>
-      {open && (
-        <AccountMenu
+      {open && Menu && (
+        <Menu
           member={member}
           id={menuId}
           avatar={avatar}

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { SessionsCard } from '@/components/members/privacidad/SessionsCard'
 import { AccountButton } from '@/components/site/AccountButton'
@@ -27,6 +27,9 @@ const member = {
   plan: 'free' as const,
   profiles: [],
 } as unknown as Parameters<typeof AccountButton>[0]['member']
+
+// En la web baja al acercarse al botón, antes del clic.
+beforeAll(async () => void (await import('@/components/site/AccountMenu')))
 
 describe('salir sin el código de salida', () => {
   let host: HTMLElement

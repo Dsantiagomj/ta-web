@@ -1,11 +1,15 @@
 // El contenido del panel del grupo (PREM-7): crear, creado, el grupo y el candado de Premium.
-// Solo construye nodos; quien los usa (group-ui.ts) atiende los clics por sus `data-gr-*`.
+// Solo construye nodos; quien los usa (group-ui.ts) atiende los clics por sus `data-gr-*` y lo baja al
+// acercarse al botón del grupo.
 import type { Character } from '@/lib/checklists/progress/character'
 
 import type { Group, GroupData } from './group-api'
 import { face, h, icon, type Child } from './group-dom'
 import type { MemberView } from './group-model'
-import { groupStrings as s } from './group-strings'
+import { groupPanelStrings as s } from './group-panel-strings'
+import { groupStrings } from './group-strings'
+
+export { groupPanelStrings } from './group-panel-strings'
 
 export interface PanelModel {
   data: GroupData
@@ -15,7 +19,7 @@ export interface PanelModel {
   created: boolean
   /** Lo que espera confirmación: el personaje a sacar, `leave` o `delete`. */
   confirm: string | null
-  /** El código de `groupStrings.errors` del último fallo. */
+  /** El código de `groupPanelStrings.errors` del último fallo. */
   error: string | null
   now: number
 }
@@ -75,18 +79,18 @@ function memberRow(view: MemberView, group: Group, model: PanelModel): Node[] {
   const { member } = view
   const rows: Node[] = []
   const tags = [
-    member.you && h('span', { class: 'gr-tag' }, s.member.you),
-    member.owner && h('span', { class: 'gr-tag gr-tag--soft' }, s.member.owner),
+    member.you && h('span', { class: 'gr-tag' }, groupStrings.member.you),
+    member.owner && h('span', { class: 'gr-tag gr-tag--soft' }, groupStrings.member.owner),
   ]
   const progress = h(
     'span',
     { class: 'gr-m__p' },
     ratio(h('span', { class: 'gr-mini', 'aria-hidden': true }), view.pct / 100),
-    h('span', {}, s.member.percent(view.pct)),
+    h('span', {}, groupStrings.member.percent(view.pct)),
     h(
       'span',
       { class: 'gr-m__step' },
-      view.next === null ? s.member.finished : s.member.step(view.next),
+      view.next === null ? groupStrings.member.finished : groupStrings.member.step(view.next),
     ),
   )
   const kick =
@@ -97,9 +101,9 @@ function memberRow(view: MemberView, group: Group, model: PanelModel): Node[] {
             type: 'button',
             class: 'gr-link gr-link--quiet',
             'data-gr-kick': member.profile,
-            'aria-label': s.member.kickLabel(member.name),
+            'aria-label': groupStrings.member.kickLabel(member.name),
           },
-          s.member.kick,
+          groupStrings.member.kick,
         )
       : null
   rows.push(
@@ -118,7 +122,7 @@ function memberRow(view: MemberView, group: Group, model: PanelModel): Node[] {
   )
   if (model.confirm === member.profile) {
     const row = h('li', {})
-    row.append(ask(s.ask.kick(member.name), s.member.kick, member.profile))
+    row.append(ask(s.ask.kick(member.name), groupStrings.member.kick, member.profile))
     rows.push(row)
   }
   return rows

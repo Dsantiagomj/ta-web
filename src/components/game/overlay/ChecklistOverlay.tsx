@@ -2,10 +2,14 @@
 
 import { createPortal } from 'react-dom'
 
+import { onDemand } from '@/lib/site/on-demand'
+
 import './overlay.css'
-import { ChecklistWindow } from './ChecklistWindow'
 import { checklistOverlayStrings as c } from './strings'
 import { OpenButton, useOverlayWindow } from './use-overlay-window'
+
+/** Lo de dentro de la ventana, una misión a la vez. */
+const content = onDemand(() => import('./ChecklistWindow'))
 
 /**
  * «Encima del juego» en una checklist (checklist-encima, DESIGN.md, Game overlay): el botón de
@@ -13,18 +17,20 @@ import { OpenButton, useOverlayWindow } from './use-overlay-window'
  * el botón de la cuenta) y solo en el ordenador (CSS): el juego corre ahí.
  */
 export function ChecklistOverlay({ title }: { title: string }) {
-  const { opened, blocked, open } = useOverlayWindow(title)
+  const { opened, inside, blocked, open } = useOverlayWindow(title, content)
   return (
     <>
       <OpenButton
         open={Boolean(opened)}
         blocked={blocked}
         label={c.openLabel}
+        onNear={content.prepare}
         onOpen={() => void open()}
       />
       {opened &&
+        inside &&
         createPortal(
-          <ChecklistWindow win={opened.win} kind={opened.kind} title={title} />,
+          <inside.ChecklistWindow win={opened.win} kind={opened.kind} title={title} />,
           opened.win.document.body,
         )}
     </>
