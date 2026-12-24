@@ -84,7 +84,7 @@ beforeAll(() =>
     import('@/components/board/BoardPanel'),
     import('@/components/board/Thread'),
     import('@/components/board/PostForm'),
-    import('@/components/board/come-back'),
+    import('@/components/board/back-to-step'),
   ]),
 )
 beforeEach(() => {

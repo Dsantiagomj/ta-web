@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { call } from '@/components/game/comments/call'
+import { apiFetch } from '@/lib/site/api-fetch'
 
 import { useLive } from './news'
 import type { TradeSummary } from './types'
@@ -18,7 +18,7 @@ export function useSummary(profile: string | undefined): [Summary, refresh: () =
     if (!profile) return
     const turn = ++turns.current
     const query = new URLSearchParams({ profile })
-    const { status, data } = await call<TradeSummary>(`/api/intercambios/resumen?${query}`)
+    const { status, data } = await apiFetch<TradeSummary>(`/api/intercambios/resumen?${query}`)
     if (turn !== turns.current) return
     setKnown((old) => {
       if (status === 200 && data) return { of: profile, summary: data }

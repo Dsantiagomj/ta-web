@@ -1,5 +1,5 @@
 import { soulsOf } from '@/components/trades/souls'
-import { LIST } from '@/components/trades/trades-url'
+import { LIST } from '@/components/trades/view'
 import type { TradeEnv } from '@/components/trades/env'
 import type {
   Soul,

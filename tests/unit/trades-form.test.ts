@@ -8,7 +8,7 @@ import {
   rareFirst,
   type Offerable,
 } from '@/components/trades/offer-options'
-import { LIST } from '@/components/trades/trades-url'
+import { LIST } from '@/components/trades/view'
 import type { PersonDetail } from '@/components/trades/types'
 
 import { answers, asked, json } from './board-harness'

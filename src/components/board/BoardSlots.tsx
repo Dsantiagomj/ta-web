@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom'
 import { call } from '@/components/game/comments/call'
 import { StaticImg } from '@/components/site/StaticImg'
 import { showToast } from '@/components/ui/toast'
+import { BOARD_WAY_BACK_KEY } from '@/lib/browser-storage/keys'
 import type { MeProfile } from '@/lib/site/me'
 
 import type { BoardPanelProps } from './BoardPanel'
@@ -13,7 +14,8 @@ import { boardButtonStrings as s } from './button-strings'
 import { buttonText } from './button-text'
 import type { BoardPlace, BoardSummary, PlaceSummary } from './types'
 import { markRead, useLive, useUnread } from './news'
-import { boardWay, hasWay, type WayBack } from './way-back'
+import { hasSavedWay } from './saved-way'
+import type { WayBack } from './way-back'
 
 import './board-button.css'
 
@@ -35,9 +37,6 @@ const slotsNow = (): Slot[] =>
       }
     },
   )
-
-/** Desde aquí el panel convive con la página; con menos la tapa (SidePanel.tsx). */
-const SIDE = '(min-width: 64rem)'
 
 /** La parte de la checklist donde van los pasos, con su slug. */
 const stepsPane = () => document.querySelector<HTMLElement>('[data-board-checklist]')
@@ -170,9 +169,9 @@ export function BoardSlots({
   useEffect(() => {
     let left = false
     let stop: (() => void) | undefined
-    if (hasWay()) {
-      void import('./come-back').then(({ buttonAt, comeBack, takeWay }) => {
-        const way = left ? null : takeWay(boardWay)
+    if (hasSavedWay(BOARD_WAY_BACK_KEY)) {
+      void import('./back-to-step').then(({ buttonAt, comeBack, takeBoardWay }) => {
+        const way = left ? null : takeBoardWay()
         if (!way) return
         const find = () => buttonAt(way.place)
         stop = comeBack(way, find, () => showBack(way))
@@ -181,9 +180,9 @@ export function BoardSlots({
     const restored = (event: PageTransitionEvent) => {
       if (!event.persisted) return
       void refresh()
-      if (!hasWay()) return
-      void import('./come-back').then(({ takeWay }) => {
-        const from = left ? null : takeWay(boardWay, true)
+      if (!hasSavedWay(BOARD_WAY_BACK_KEY)) return
+      void import('./back-to-step').then(({ SIDE, takeBoardWay }) => {
+        const from = left ? null : takeBoardWay(true)
         if (!from) return
         setBack(from)
         if (!window.matchMedia(SIDE).matches) setOpen(false)

@@ -58,9 +58,6 @@ export function createReturnWay<Way extends ReturnWay>(
       removeKey(sessionStore(), key)
     },
     saved: () => parse(read()),
-    /** Si esta página puede ser a la que se vuelve: lo demás, `takeWay` incluido, se baja solo entonces
-        (come-back.ts). */
-    has: () => read() !== null,
     /** En la página en grande, a dónde se vuelve; `null` si no se vino de ningún sitio. */
     useWay(): Way | null {
       const way = parse(useSyncExternalStore(never, read, () => null))

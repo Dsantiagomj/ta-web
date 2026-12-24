@@ -9,7 +9,7 @@ import { MyTradesList } from './MyTradesList'
 import { People, PeopleSearch } from './People'
 import { ServerForm } from './ServerForm'
 import { tradeStrings as s } from './strings'
-import type { Tab, View } from './trades-url'
+import type { Tab, View } from './view'
 
 import '@/components/board/board-button.css'
 import '@/components/board/board.css'
