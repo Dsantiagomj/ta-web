@@ -10,10 +10,11 @@ import {
   stateField,
 } from './achievement-fields'
 import { refuseReferencedDelete } from './delete-guard'
-import { isAdmin, lockedOnceSet } from './editorial-access'
+import { clearOnDuplicate, isAdmin, lockedOnceSet } from './editorial-access'
 import { proseEditor } from './prose-editor'
 import { importSnapshotField, publishedCollection } from './published-collection'
 import { achievementPagesRevalidation } from './revalidate-guides'
+import { copySlugOnDuplicate } from './root-slug'
 import { rowLabel } from './row-label'
 import { SLUG_LABEL, slugAdmin } from './slug-field'
 import { panelStrings } from '../lib/admin/strings'
@@ -52,6 +53,7 @@ export const AchievementPages = publishedCollection({
       // Opcional: un logro que DofusDB no tiene (el metalogro de Krosmoz) se escribe a mano,
       // con su nombre. Dos páginas no enlazan el mismo logro; varias pueden no enlazar ninguno.
       unique: true,
+      hooks: { beforeDuplicate: [clearOnDuplicate] },
       access: lockedOnceSet('achievement'),
       admin: dofusDbFill(
         'achievement',
@@ -76,6 +78,7 @@ export const AchievementPages = publishedCollection({
       unique: true,
       index: true,
       validate: linkedSlugValidator('achievement'),
+      hooks: { beforeDuplicate: [copySlugOnDuplicate] },
       admin: slugAdmin(
         'La del logro, la misma que en tu web: la-ocasion-hace-al-ladron. Si ya elegiste el ' +
           'logro de DofusDB, puedes dejarla vacía: al guardar sale del nombre.',

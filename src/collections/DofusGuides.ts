@@ -24,6 +24,7 @@ import { originalUrlAdmin, validateOptionalUrl } from './Media'
 import { validateSlug } from './QuestGuides'
 import { importSnapshotField, publishedCollection } from './published-collection'
 import { dofusGuidesRevalidation } from './revalidate-guides'
+import { copySlugOnDuplicate } from './root-slug'
 import { rowLabel } from './row-label'
 import { SLUG_LABEL, slugAdmin } from './slug-field'
 import { foldTechnical } from './field-tabs'
@@ -316,6 +317,7 @@ const slugField: Field = {
   unique: true,
   index: true,
   validate: validateSlug,
+  hooks: { beforeDuplicate: [copySlugOnDuplicate] },
   // En la barra lateral: es obligatoria y nada la rellena, así que una guía nueva la pide a la
   // vista, no plegada en otra pestaña.
   admin: slugAdmin(s.slugDescription),
@@ -373,6 +375,7 @@ export const DofusGuides = publishedCollection({
       type: 'relationship',
       relationTo: 'items',
       unique: true,
+      hooks: { beforeDuplicate: [clearOnDuplicate] },
       access: lockedOnceSet('dofus'),
       admin: { description: `${s.dofusDescription} ${panelStrings.locks.dofusDb}` },
     },

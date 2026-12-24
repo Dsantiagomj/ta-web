@@ -1,11 +1,13 @@
 import {
   ValidationError,
   type CollectionBeforeValidateHook,
+  type FieldHook,
   type PayloadRequest,
   type Where,
 } from 'payload'
 
 import { achievementStrings } from '../lib/achievements/strings'
+import { availableSlug } from '../lib/guides/autofill'
 import { isReservedSlug } from '../lib/guides/slug'
 import { legacySlugStrings } from '../lib/redirects/strings'
 import { isLegacySource } from '../lib/redirects/table'
@@ -130,4 +132,19 @@ export function rejectSharedSlug(self: RootSlugCollection): CollectionBeforeVali
       req,
     })
   }
+}
+
+/** Lo que lleva detrás la dirección de una copia: -copia, -copia-2… */
+const COPY_SUFFIX = /-copia(-\d+)?$/
+
+/**
+ * La dirección de una copia: la del original con «-copia», y -2, -3… si ya está en uso. Sin esto
+ * Payload le añade « - Copy», que no vale como dirección, y la segunda copia choca con la primera.
+ */
+export const copySlugOnDuplicate: FieldHook = async ({ value, collection, req }) => {
+  if (typeof value !== 'string' || !value || !collection) return value
+  const self = collection.slug as RootSlugCollection
+  return availableSlug(`${value.replace(COPY_SUFFIX, '')}-copia`, (slug) =>
+    isRootSlugTaken(req, slug, self),
+  )
 }

@@ -10,9 +10,15 @@ import {
 } from './achievement-fields'
 import { foldTechnical } from './field-tabs'
 import { refuseReferencedDelete } from './delete-guard'
-import { lockedOnceSet, isAdmin, isPanelUser, readPublishedOrAll } from './editorial-access'
+import {
+  clearOnDuplicate,
+  isAdmin,
+  isPanelUser,
+  lockedOnceSet,
+  readPublishedOrAll,
+} from './editorial-access'
 import { achievementGroupsRevalidation } from './revalidate-guides'
-import { rejectSharedSlug } from './root-slug'
+import { copySlugOnDuplicate, rejectSharedSlug } from './root-slug'
 import { SLUG_LABEL, slugAdmin } from './slug-field'
 import { panelStrings } from '../lib/admin/strings'
 import { withPublishStatus } from '../lib/admin/live-preview'
@@ -90,6 +96,7 @@ export const AchievementGroups: CollectionConfig = {
       type: 'relationship',
       relationTo: 'achievement-categories',
       unique: true,
+      hooks: { beforeDuplicate: [clearOnDuplicate] },
       access: lockedOnceSet('category'),
       admin: dofusDbFill(
         'group',
@@ -189,6 +196,7 @@ export const AchievementGroups: CollectionConfig = {
       unique: true,
       index: true,
       validate: linkedSlugValidator('category'),
+      hooks: { beforeDuplicate: [copySlugOnDuplicate] },
       admin: slugAdmin(
         'La de tu web: metalogro-astrub. El metalogro se abre en su panel del índice.',
         'metalogro',
