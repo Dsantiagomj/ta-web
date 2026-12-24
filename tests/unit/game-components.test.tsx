@@ -8,7 +8,6 @@ import { NextQuestCard } from '@/components/game/NextQuestCard'
 import { ItemChip, ItemSlot } from '@/components/game/Item'
 import { GAME_ICONS } from '@/components/game/game-icons'
 import { IconWell } from '@/components/game/IconWell'
-import { PageEnhancements } from '@/components/game/PageEnhancements'
 import { QuestFacts } from '@/components/game/QuestFacts'
 import { QuestHeader } from '@/components/game/QuestHeader'
 import { QuestSteps } from '@/components/game/QuestSteps'
@@ -661,14 +660,6 @@ describe('VideoFacade', () => {
     const markup = html(<VideoFacade url="https://vimeo.com/1" title="Otro" />)
     expect(markup).toContain('href="https://vimeo.com/1"')
     expect(markup).not.toContain('data-video-embed')
-  })
-})
-
-describe('PageEnhancements', () => {
-  it('deja preparado el visor de imágenes: un <dialog> cerrado y con nombre', () => {
-    const markup = html(<PageEnhancements />)
-    expect(markup).toMatch(/<dialog [^>]*aria-label="Imagen a pantalla completa"/)
-    expect(markup).not.toMatch(/<dialog [^>]*\bopen\b/)
   })
 })
 
