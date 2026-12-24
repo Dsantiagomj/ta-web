@@ -69,6 +69,8 @@ export type TradeDetail = TradeCard & {
    */
   changes: SoulChange[]
   canUndo: boolean
+  /** Hasta cuándo había leído la conversación; `null` si nunca. */
+  seenAt: string | null
   /** Quien mira ya reportó a la otra persona. */
   reported: boolean
   /** Las ofertas de lo que trae `events` y la anterior, para decir qué cambió entre dos. */
@@ -304,6 +306,7 @@ export async function readTrade(
     changes,
     canUndo:
       confirmed && (card.state === 'accepted' || (card.state !== 'done' && changes.length > 0)),
+    seenAt: (side === 'from' ? trade.fromReadAt : trade.toReadAt)?.toISOString() ?? null,
     // Sin `eventId`, el reporte es de la persona.
     reported: reported.has(null),
     rounds: rounds.map((round) => ({ round, ...sidesOf(items, round, side) })),

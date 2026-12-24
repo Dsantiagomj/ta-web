@@ -319,6 +319,7 @@ describe('POST /api/intercambios', () => {
       missing: { gives: [], gets: [] },
       changes: [],
       canUndo: false,
+      seenAt: NOW.toISOString(),
       reported: false,
       rounds: [{ round: 1, gives: trade.gives, gets: trade.gets }],
       events: [
