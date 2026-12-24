@@ -10,7 +10,7 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ### Nuevo
 
-- **Intercambio de almas (`TRADES_ENABLED`):** la lista del Ocre dice con quién de tu servidor puedes cambiar repetidas, y `/intercambios` reúne las ofertas, los cambios abiertos y las almas que ofreces ([#678](https://github.com/Dsantiagomj/ta-web/pull/678)). Cada cambio tiene su conversación en vivo ([#661](https://github.com/Dsantiagomj/ta-web/pull/661)), cada persona confirma lo suyo y se actualiza su lista ([#662](https://github.com/Dsantiagomj/ta-web/pull/662)), y se puede reportar y bloquear ([#670](https://github.com/Dsantiagomj/ta-web/pull/670), [#683](https://github.com/Dsantiagomj/ta-web/pull/683)). Con el interruptor apagado las rutas responden 404 y no se ve nada. La privacidad y las cookies lo cuentan desde esta versión.
+- **Intercambio de almas (`TRADES_ENABLED`):** la lista del Ocre dice con quién de tu servidor puedes cambiar repetidas, y `/intercambios` reúne las ofertas, los cambios abiertos y las almas que ofreces ([#678](https://github.com/Dsantiagomj/ta-web/pull/678)). Cada cambio tiene su conversación en vivo ([#661](https://github.com/Dsantiagomj/ta-web/pull/661)), cada persona confirma lo suyo y se actualiza su lista ([#662](https://github.com/Dsantiagomj/ta-web/pull/662)), y se puede reportar y bloquear ([#670](https://github.com/Dsantiagomj/ta-web/pull/670), [#683](https://github.com/Dsantiagomj/ta-web/pull/683), [#686](https://github.com/Dsantiagomj/ta-web/pull/686)). Con el interruptor apagado las rutas responden 404 y no se ve nada. La privacidad y las cookies lo cuentan desde esta versión.
 - **Panel:** «Duplicar» funciona en los logros, los metalogros y las guías de Dofus ([#653](https://github.com/Dsantiagomj/ta-web/pull/653)). Una página que tiene otras dentro no se borra ([#656](https://github.com/Dsantiagomj/ta-web/pull/656)), salvo que se borren todas juntas ([#676](https://github.com/Dsantiagomj/ta-web/pull/676)).
 
 ### Mejoras
@@ -25,6 +25,7 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 - Dos pestañas que marcan casi a la vez ya no pierden ninguna marca ([#659](https://github.com/Dsantiagomj/ta-web/pull/659)), y lo marcado sube a la cuenta aunque se salga de la web enseguida ([#664](https://github.com/Dsantiagomj/ta-web/pull/664)).
 - Los informes de error ya no llevan lo que escribe la gente en mensajes, notas y comentarios ([#658](https://github.com/Dsantiagomj/ta-web/pull/658)).
 - El tablero ya no promete que nadie sepa quién reportó en una conversación de dos ([#667](https://github.com/Dsantiagomj/ta-web/pull/667)).
+- El menú «…» de los mensajes recibe el foco también con movimiento reducido ([#686](https://github.com/Dsantiagomj/ta-web/pull/686)).
 - El planificador responde que no hay sesión, y no un error del servidor, si la cuenta se borra a mitad de una petición ([#671](https://github.com/Dsantiagomj/ta-web/pull/671)).
 
 ### Interno
