@@ -293,6 +293,40 @@ describe('GET /api/intercambios/resumen', () => {
       offers: { 101: 1 },
       fits: 1,
       faces: [expect.any(String)],
+      waiting: { count: 0, faces: [] },
+      kept: {},
+    })
+  })
+
+  it('con la lista publicada dice cuántas de cada una no ofrece; sin publicar o gratis, nada', async () => {
+    const souls = { 101: 5, 102: 2, 103: 2 }
+    const lin = await almas.person('Lin', { souls })
+    const kiwi = await almas.person('Kiwi')
+    await db()
+      .insert(memberTradeHold)
+      .values({ profileId: lin.profile, monsterId: 101, quantity: 1 })
+    const promised = { from: [{ monsterId: 101, quantity: 2 }] }
+    await almas.trade(lin, kiwi, promised, { status: 'accepted' })
+    const kept = async (who: Trader) => (await summary(who, `?profile=${who.profile}`)).body?.kept
+    expect(await kept(lin)).toEqual({ 101: 3 })
+    await change(lin, { profileId: lin.profile, listed: false })
+    expect(await kept(lin)).toBeNull()
+    const zoel = await almas.person('Zoel', { souls, premium: false })
+    expect(await kept(zoel)).toBeNull()
+  })
+
+  it('las ofertas que esperan respuesta, de cualquiera de sus personajes', async () => {
+    const lin = await almas.person('Lin')
+    const others = await Promise.all(['Kiwi', 'Bruma'].map((name) => almas.person(name)))
+    for (const other of others) await almas.trade(other, lin, {}, { turn: 'to' })
+    expect((await summary(lin)).body.waiting).toEqual({
+      count: 2,
+      faces: [expect.any(String), expect.any(String)],
+    })
+    expect((await summary(others[0]!)).body.waiting).toEqual({ count: 0, faces: [] })
+    const second = await almas.character(lin.id, 'Lina', { server: 'Draconiros' })
+    expect((await summary(lin, `?profile=${second}`)).body).toMatchObject({
+      waiting: { count: 2 },
     })
   })
 })
@@ -314,7 +348,14 @@ describe('un personaje sin servidor', () => {
     expect(await isListed(lin.profile)).toBe(false)
     expect(await summary(lin, from)).toEqual({
       status: 200,
-      body: { server: null, offers: {}, fits: 0, faces: [] },
+      body: {
+        server: null,
+        offers: {},
+        fits: 0,
+        faces: [],
+        waiting: { count: 0, faces: [] },
+        kept: null,
+      },
     })
   })
 })

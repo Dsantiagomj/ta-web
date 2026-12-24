@@ -37,7 +37,8 @@ import {
 } from './rules'
 
 export const PEOPLE_PAGE_SIZE = 20
-const FACES = 3
+/** Cuántas caras enseña el botón de la lista de almas. */
+export const FACES = 3
 
 /** El personaje con el que alguien mira, y si tiene Premium. */
 export type TradeViewer = {
@@ -410,13 +411,22 @@ export async function readPerson(
   return person ?? null
 }
 
-/** Para la lista del Ocre: cuánta gente ofrece cada alma, cuánta encaja y las caras de tres. */
+/**
+ * Para la lista del Ocre: cuánta gente ofrece cada alma, cuánta encaja y las caras de tres. `kept`,
+ * cuántas de cada repetida se guarda o prometió quien mira; `null` si nadie ve su lista.
+ */
 export async function summarizeSouls(
   db: Drizzle,
   viewer: TradeViewer,
   context: Context,
-): Promise<{ offers: Record<number, number>; fits: number; faces: (string | null)[] }> {
-  const [offers, matches] = await Promise.all([
+): Promise<{
+  offers: Record<number, number>
+  fits: number
+  faces: (string | null)[]
+  kept: Record<number, number> | null
+}> {
+  const { profileId, premium } = viewer
+  const [offers, matches, kept] = await Promise.all([
     rowsOf<{ soul: string; people: number }>(
       db,
       sql`with listed as materialized (${listed(viewer, context.now)})
@@ -425,10 +435,24 @@ export async function summarizeSouls(
         group by soul`,
     ),
     matchPeople(db, viewer, { ...context, limit: FACES }),
+    premium ? keptOf(db, profileId, context) : null,
   ])
   return {
     offers: Object.fromEntries(offers.map((row) => [Number(row.soul), row.people])),
     fits: matches.fits,
     faces: matches.people.slice(0, matches.fits).map((one) => one.person.head),
+    kept,
   }
+}
+
+async function keptOf(db: Drizzle, profileId: string, { souls, now }: Context) {
+  const [published] = await db
+    .select({ id: memberTradeList.profileId })
+    .from(memberTradeList)
+    .where(eq(memberTradeList.profileId, profileId))
+  if (!published) return null
+  const kept = [...(await soulsOf(db, profileId, souls, now))].flatMap(
+    ([soul, { held, promised }]) => (held + promised > 0 ? [[soul, held + promised] as const] : []),
+  )
+  return Object.fromEntries(kept)
 }

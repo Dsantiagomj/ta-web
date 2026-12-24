@@ -34,6 +34,17 @@ export type MeAdded = {
 /** La última respuesta sin leer: de quién y qué dice. */
 export type MeReply = MeAdded & { body: string }
 
+/** Lo último sin ver de los intercambios de almas (`tradeNews`, src/lib/trades/news.ts). */
+export type MeTrade = {
+  id: string
+  trade: string
+  /** Qué hizo la otra persona: `offer`, `counter`, `accept`, `message`… */
+  kind: string
+  name: string
+  head: string | null
+  body: string | null
+}
+
 /** La respuesta de /api/me (`getAccount`, src/lib/members/account.ts). */
 export type Me =
   /** `ended`: seguro que no hay sesión y se preguntó solo por `ta-last-method` (sessionEnded). */
@@ -70,6 +81,11 @@ export type Me =
         levels: Record<string, number>
         live?: boolean
       }
+      /**
+       * Los intercambios de almas, si están encendidos: en cuántos hay algo nuevo, cuántas ofertas
+       * esperan respuesta y lo último sin ver.
+       */
+      trades?: { unread: number; turns: number; latest?: MeTrade; live?: boolean }
     }
 
 /**

@@ -342,6 +342,16 @@ describe('entrar', () => {
     expect(connectionCount()).toBe(0)
   })
 
+  it('con los intercambios de almas basta, aunque el tablero esté apagado', async () => {
+    const kiwi = await board.person('Kiwi')
+    const env = { ...ENV, BOARD_ENABLED: '', TRADES_ENABLED: '1' }
+    expect((await ask(kiwi, { env })).status).toBe(200)
+    expect((await ask(kiwi, { env: { ...env, LIVE_DISABLED: '1' } })).status).toBe(204)
+    const me = await getAccount(await headersOf(kiwi), { auth, db: db(), env })
+    expect(me).toMatchObject({ trades: { unread: 0, turns: 0, live: true } })
+    expect(me).not.toHaveProperty('board')
+  })
+
   it('/api/me dice si hay avisos en vivo', async () => {
     const kiwi = await board.person('Kiwi')
     const me = async (extra = {}) =>

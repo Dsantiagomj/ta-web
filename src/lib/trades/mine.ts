@@ -109,12 +109,17 @@ export const mineAt = (memberId: string, now: Date): SQL =>
 const shown = sql`(${memberTradeEvent.kind} <> 'message' or ${memberTradeEvent.hiddenBy} is null)`
 const eventsOf = sql`${memberTradeEvent.tradeId} = ${memberTrade.id} and ${shown}`
 const changedAt = sql<string>`(select max(${memberTradeEvent.createdAt}) from ${memberTradeEvent} where ${eventsOf})`
-/** La otra persona hizo algo después de la última lectura de quien mira. */
-const unreadFor = (memberId: string) =>
-  sql<boolean>`exists (select 1 from ${memberTradeEvent} where ${eventsOf}
+/** El paso lo dio la otra persona después de la última lectura de quien mira. */
+export const unseenBy = (memberId: string) => sql`(${eventsOf}
     and ${memberTradeEvent.memberId} <> ${memberId}
     and ${memberTradeEvent.createdAt} > coalesce(case when ${memberTrade.fromMemberId} = ${memberId}
       then ${memberTrade.fromReadAt} else ${memberTrade.toReadAt} end, '-infinity'::timestamptz))`
+export const unreadFor = (memberId: string) =>
+  sql<boolean>`exists (select 1 from ${memberTradeEvent} where ${unseenBy(memberId)})`
+/** Le toca contestar la última oferta, que aún no caducó. */
+export const answerDue = (memberId: string, now: Date) =>
+  sql<boolean>`(${memberTrade.status} = 'open' and ${memberTrade.expiresAt} > ${now.toISOString()}::timestamptz
+    and ${memberTrade.turn} = case when ${memberTrade.fromMemberId} = ${memberId} then 'from' else 'to' end)`
 
 const fromProfile = alias(memberProfile, 'from_profile')
 const toProfile = alias(memberProfile, 'to_profile')

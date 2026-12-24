@@ -9,6 +9,8 @@ import { boardNews, characterLevels } from '../board/store'
 import { barredByPanel } from '../comments/store'
 import { liveEnabled } from '../live/flag'
 import type { Me, MeProfile } from '../site/me'
+import { tradesEnabled } from '../trades/flag'
+import { tradeNews } from '../trades/news'
 import { avatarUrl, avatarVersionOf } from './avatar'
 import { breedById, breedImage, isGender } from './breeds'
 import { writableProfileId } from './profiles'
@@ -30,7 +32,8 @@ export async function getAccount(
 
   const db = deps.db ?? (await memberDb())
   const env = deps.env ?? process.env
-  const [rows, version, [since], writable, offered, board] = await Promise.all([
+  const now = deps.now ?? new Date()
+  const [rows, version, [since], writable, offered, board, trades] = await Promise.all([
     db
       .select({
         id: memberProfile.id,
@@ -55,11 +58,13 @@ export async function getAccount(
       .where(eq(memberImportOffer.memberId, viewer.memberId)),
     boardEnabled(env)
       ? Promise.all([
-          boardNews(db, viewer.memberId, (deps.now ?? new Date()).getTime()),
+          boardNews(db, viewer.memberId, now.getTime()),
           characterLevels(db, viewer.memberId),
         ])
       : null,
+    tradesEnabled(env) ? tradeNews(db, viewer.memberId, now) : null,
   ])
+  const live = liveEnabled(env) && !since?.blocked && { live: true }
   const profiles: AccountProfile[] = rows.map((row) => {
     // La columna es texto libre en la base; aquí solo pasa un sexo conocido.
     const gender = isGender(row.gender) ? row.gender : null
@@ -95,8 +100,9 @@ export async function getAccount(
       board: {
         ...board[0],
         levels: board[1],
-        ...(liveEnabled(env) && !since?.blocked && { live: true }),
+        ...live,
       },
     }),
+    ...(trades && { trades: { ...trades, ...live } }),
   }
 }
