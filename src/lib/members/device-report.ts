@@ -8,6 +8,7 @@ import type { getPayload } from 'payload'
 
 import { isAdminUser } from '@/collections/editorial-access'
 
+import { lockMemberComments } from '../comments/store'
 import { endMember } from '../live/hub'
 import { cancelTrades } from '../trades/cancel'
 import { GrantError, type GrantActor } from './grants'
@@ -113,6 +114,8 @@ export async function blockMember(
   await retryDeadlocks(() =>
     db.transaction(async (tx) => {
       if (!(await holdMember(tx, memberId))) return
+      // Su turno: una oferta suya a medias termina antes, y se cancela, o encuentra el bloqueo.
+      await lockMemberComments(tx, memberId)
       await tx.insert(memberBlock).values({ memberId, blockedBy: by }).onConflictDoNothing()
       await tx.delete(memberSession).where(eq(memberSession.userId, memberId))
       await cancelTrades(tx, memberId, Date.now())

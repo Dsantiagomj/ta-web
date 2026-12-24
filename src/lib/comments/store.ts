@@ -9,6 +9,7 @@ import { holdMember, retryDeadlocks } from '@/lib/members/locks'
 import { decodeCursor, encodeCursor, isUuid } from '@/lib/members/page-cursor'
 import {
   member,
+  memberBlock,
   memberComment,
   memberCommentBlock,
   memberCommentReport,
@@ -206,6 +207,26 @@ export const countsSince = (reportedAt: PgColumn, clearedAt: PgColumn): SQL<bool
 /** El panel bloqueó a ese miembro: ni escribe ni se ve nada suyo. */
 export const blockedByPanel = (memberId: PgColumn): SQL<boolean> =>
   sql<boolean>`exists (select 1 from ${memberCommentBlock} where ${memberCommentBlock.memberId} = ${memberId})`
+
+/** El panel bloqueó su cuenta entera (/admin/dispositivos): no entra. */
+export const accountBlocked = (memberId: PgColumn): SQL<boolean> =>
+  sql<boolean>`exists (select 1 from ${memberBlock} where ${memberBlock.memberId} = ${memberId})`
+
+/** Cualquiera de los dos. Anidados: Drizzle quita la tabla a una columna suelta de un `select`. */
+export const barredByPanel = (memberId: PgColumn): SQL<boolean> =>
+  sql<boolean>`(${accountBlocked(memberId)} or ${blockedByPanel(memberId)})`
+
+/**
+ * Si el panel bloqueó al miembro, entero o solo en los comentarios. Hace falta mirar los dos: la
+ * cookie de una sesión cerrada aún vale 5 minutos.
+ */
+export async function isBarred(db: Drizzle, memberId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ barred: barredByPanel(member.id) })
+    .from(member)
+    .where(eq(member.id, memberId))
+  return row?.barred ?? false
+}
 
 /**
  * Para el auto-ocultado, el reporte de una cuenta (`member`) con al menos `MIN_REPORTER_AGE_MS`

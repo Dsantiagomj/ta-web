@@ -3,7 +3,7 @@
 // demás. Así ninguna espera a otra que la espera a ella, tampoco al borrar la cuenta.
 import { and, eq } from '@payloadcms/db-postgres/drizzle'
 
-import { isBlocked, lockMemberComments } from '@/lib/comments/store'
+import { isBarred, lockMemberComments } from '@/lib/comments/store'
 import { MemberGoneError } from '@/lib/members/gone'
 import { premiumOf } from '@/lib/members/groups'
 import { holdMember } from '@/lib/members/locks'
@@ -40,7 +40,7 @@ export function changeList(
     if (listed) {
       // El mismo turno que usa el panel al bloquear: nada suyo sale mientras lo bloquean.
       await lockMemberComments(tx, memberId)
-      if (await isBlocked(tx, memberId)) return 'blocked'
+      if (await isBarred(tx, memberId)) return 'blocked'
     }
     const [profile] = await tx
       .select({ breedId: memberProfile.breedId, server: memberProfile.server })

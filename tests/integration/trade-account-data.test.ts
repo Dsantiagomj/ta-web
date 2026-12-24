@@ -15,12 +15,12 @@ import {
   memberTradeList,
   memberTradeReport,
 } from '@/lib/members/schema'
-import { tradeRateKeys } from '@/lib/trades/rules'
+import { CLOSED_TRADE_MS, tradeRateKeys } from '@/lib/trades/rules'
 
 import { tradeFixtures, type Trader } from './fixtures/trades'
 import { startPayload } from './payload'
 
-// El intercambio de almas (C2) en «Descargar mis datos» y al eliminar la cuenta: sale todo lo del
+// El intercambio de fixtures (C2) en «Descargar mis datos» y al eliminar la cuenta: sale todo lo del
 // miembro y nada que diga quién es la otra persona ni qué escribió, y borrar la cuenta o el personaje
 // borra sus intercambios sin tocar lo que tiene la otra persona.
 const NOW = new Date('2027-01-15T12:00:00.000Z')
@@ -28,14 +28,14 @@ const AT = new Date('2027-01-14T10:00:00.000Z')
 
 let payload: Payload
 const db = () => payload.db.drizzle
-const almas = tradeFixtures(() => payload, NOW)
+const fixtures = tradeFixtures(() => payload, NOW)
 
 beforeAll(async () => {
   payload = await startPayload()
 })
 
 afterAll(async () => {
-  await almas.cleanup()
+  await fixtures.cleanup()
   await payload.destroy()
 })
 
@@ -65,7 +65,7 @@ async function say(
 
 /** Un intercambio aceptado entre las dos, con dos rondas, mensajes, reportes y una confirmación. */
 async function full(lin: Trader, kiwi: Trader) {
-  const trade = await almas.trade(
+  const trade = await fixtures.trade(
     lin,
     kiwi,
     { from: [{ monsterId: 101, quantity: 1 }], to: [{ monsterId: 201, quantity: 2 }], round: 2 },
@@ -95,7 +95,7 @@ async function full(lin: Trader, kiwi: Trader) {
 
 describe('exportAccountData con los intercambios', () => {
   it('sin ninguno, listas vacías', async () => {
-    const who = await almas.person('Sola', { listed: false })
+    const who = await fixtures.person('Sola', { listed: false })
     const data = await exportAccountData(db(), who.id, NOW)
     expect(data?.trades).toEqual({
       lists: [],
@@ -108,8 +108,8 @@ describe('exportAccountData con los intercambios', () => {
   })
 
   it('lleva lo suyo, desde su lado, y nada que diga quién es la otra persona', async () => {
-    const lin = await almas.person('Lin')
-    const kiwi = await almas.person('Kiwi')
+    const lin = await fixtures.person('Lin')
+    const kiwi = await fixtures.person('Kiwi')
     await db()
       .insert(memberTradeHold)
       .values([
@@ -178,8 +178,8 @@ describe('exportAccountData con los intercambios', () => {
   })
 
   it('quien recibió la oferta la ve desde el otro lado', async () => {
-    const lin = await almas.person('Lin')
-    const kiwi = await almas.person('Kiwi')
+    const lin = await fixtures.person('Lin')
+    const kiwi = await fixtures.person('Kiwi')
     await full(lin, kiwi)
     const [mine] = (await exportAccountData(db(), kiwi.id, NOW))!.trades.trades
     expect(mine).toMatchObject({ profileId: kiwi.profile, startedByMe: false, confirmedAt: null })
@@ -187,10 +187,26 @@ describe('exportAccountData con los intercambios', () => {
     expect(mine!.souls).toContainEqual({ round: 2, give: false, monsterId: 101, quantity: 1 })
   })
 
+  it('sin lo que ya no se puede leer: que siga guardado diría que alguien lo reportó', async () => {
+    const lin = await fixtures.person('Lin')
+    const kiwi = await fixtures.person('Kiwi')
+    const { trade } = await full(lin, kiwi)
+    const closed = { status: 'rejected' as const, closedAt: NOW }
+    await db().update(memberTrade).set(closed).where(eq(memberTrade.id, trade.id))
+    const exported = async (ms: number) =>
+      (await exportAccountData(db(), kiwi.id, new Date(NOW.getTime() + CLOSED_TRADE_MS + ms)))!
+        .trades
+    const before = await exported(-1000)
+    for (const part of ['trades', 'events', 'changes'] as const) {
+      expect(before[part]).toHaveLength(1)
+    }
+    expect(await exported(1000)).toMatchObject({ trades: [], events: [], changes: [] })
+  })
+
   it('dice cuáles de sus mensajes no se ven: el que ocultaron, y todos si lo bloquearon', async () => {
-    const lin = await almas.person('Lin')
-    const kiwi = await almas.person('Kiwi')
-    const trade = await almas.trade(lin, kiwi, {})
+    const lin = await fixtures.person('Lin')
+    const kiwi = await fixtures.person('Kiwi')
+    const trade = await fixtures.trade(lin, kiwi, {})
     await say(trade.id, lin, 'Se ve')
     await say(trade.id, lin, 'Oculto', { hiddenBy: '1' })
     const mine = async () =>
@@ -217,8 +233,8 @@ describe('eliminar la cuenta o el personaje con intercambios', () => {
   }
 
   it('borra el intercambio con todo, aunque esté reportado, y no toca lo de la otra persona', async () => {
-    const lin = await almas.person('Lin')
-    const kiwi = await almas.person('Kiwi', { souls: { 201: 5 } })
+    const lin = await fixtures.person('Lin')
+    const kiwi = await fixtures.person('Kiwi', { souls: { 201: 5 } })
     await db().insert(memberTradeHold).values({ profileId: lin.profile, monsterId: 1, quantity: 1 })
     const { trade } = await full(lin, kiwi)
     expect(await left(trade.id)).toBeGreaterThan(5)
@@ -243,8 +259,8 @@ describe('eliminar la cuenta o el personaje con intercambios', () => {
   })
 
   it('borrar un personaje borra sus intercambios', async () => {
-    const lin = await almas.person('Lin')
-    const kiwi = await almas.person('Kiwi')
+    const lin = await fixtures.person('Lin')
+    const kiwi = await fixtures.person('Kiwi')
     const { trade } = await full(lin, kiwi)
     await db().delete(memberProfile).where(eq(memberProfile.id, kiwi.profile))
     expect(await left(trade.id)).toBe(0)
@@ -252,8 +268,8 @@ describe('eliminar la cuenta o el personaje con intercambios', () => {
 
   it('dos cuentas con intercambios entre ellas se eliminan a la vez', async () => {
     for (let round = 0; round < 5; round++) {
-      const lin = await almas.person('Lin')
-      const kiwi = await almas.person('Kiwi')
+      const lin = await fixtures.person('Lin')
+      const kiwi = await fixtures.person('Kiwi')
       // Uno en cada sentido: cada borrado llega a los dos en distinto orden.
       const { trade } = await full(lin, kiwi)
       await db()
@@ -268,24 +284,24 @@ describe('eliminar la cuenta o el personaje con intercambios', () => {
 
 describe('las tablas de los intercambios', () => {
   it('un solo intercambio en marcha entre dos personajes, lo empiece quien lo empiece', async () => {
-    const lin = await almas.person('Lin')
-    const kiwi = await almas.person('Kiwi')
-    const bruma = await almas.person('Bruma')
-    const first = await almas.trade(lin, kiwi, {})
-    await expect(almas.trade(lin, kiwi, {})).rejects.toThrow()
-    await expect(almas.trade(kiwi, lin, {}, { status: 'accepted' })).rejects.toThrow()
-    await almas.trade(lin, bruma, {})
+    const lin = await fixtures.person('Lin')
+    const kiwi = await fixtures.person('Kiwi')
+    const bruma = await fixtures.person('Bruma')
+    const first = await fixtures.trade(lin, kiwi, {})
+    await expect(fixtures.trade(lin, kiwi, {})).rejects.toThrow()
+    await expect(fixtures.trade(kiwi, lin, {}, { status: 'accepted' })).rejects.toThrow()
+    await fixtures.trade(lin, bruma, {})
     await db()
       .update(memberTrade)
       .set({ status: 'done', closedAt: NOW })
       .where(eq(memberTrade.id, first.id))
-    await almas.trade(kiwi, lin, {})
+    await fixtures.trade(kiwi, lin, {})
   })
 
   it('un miembro reporta una sola vez a la persona y una vez cada mensaje', async () => {
-    const lin = await almas.person('Lin')
-    const kiwi = await almas.person('Kiwi')
-    const trade = await almas.trade(lin, kiwi, {})
+    const lin = await fixtures.person('Lin')
+    const kiwi = await fixtures.person('Kiwi')
+    const trade = await fixtures.trade(lin, kiwi, {})
     const message = await say(trade.id, kiwi, 'Hola')
     const report = (eventId: string | null) =>
       db()

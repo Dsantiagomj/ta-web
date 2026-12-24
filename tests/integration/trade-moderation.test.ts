@@ -23,6 +23,7 @@ import { CLOSED_TRADE_MS, type TradeReportReason } from '@/lib/trades/rules'
 import { reportTrade } from '@/lib/trades/safety'
 import type { User } from '@/payload-types'
 
+import { untilSomeoneWaits } from './fixtures/locks'
 import { tradeFixtures, type Trader } from './fixtures/trades'
 import { createPanelUser, startPayload } from './payload'
 
@@ -265,6 +266,21 @@ describe('lo que se decide', () => {
       expect(await act('person', id, 'keep')).toBe('missing')
     }
     expect(await eventNow(events[3]!.id)).toBeDefined()
+  })
+
+  it('uno que deja de leerse mientras se decide ya no se oculta', async () => {
+    const { lin, id, bad } = await talk({ status: 'rejected', closedAt: NOW })
+    await say(lin, id, bad.id)
+    let hiding!: ReturnType<typeof act>
+    await db().transaction(async (tx) => {
+      await tx
+        .update(memberTrade)
+        .set({ closedAt: new Date(NOW.getTime() - CLOSED_TRADE_MS - 1000) })
+        .where(eq(memberTrade.id, id))
+      hiding = act('message', bad.id, 'hide')
+      await untilSomeoneWaits(tx)
+    })
+    expect(await hiding).toBe('missing')
   })
 
   it('borrar un mensaje mientras su autor elimina la cuenta: acaban los dos', async () => {

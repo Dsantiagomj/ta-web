@@ -10,14 +10,13 @@
 // nunca su cuenta ni su progreso.
 import { and, eq, inArray, sql, type SQL } from '@payloadcms/db-postgres/drizzle'
 
-import { blockedByPanel } from '@/lib/comments/store'
+import { barredByPanel } from '@/lib/comments/store'
 import { mutedWith } from '@/lib/conversations/store'
 import { breedById } from '@/lib/members/breeds'
 import { headOf } from '@/lib/members/groups'
 import { isUuid } from '@/lib/members/page-cursor'
 import { premiumAt } from '@/lib/members/premium-sql'
 import {
-  memberBlock,
   memberDevice,
   memberProfile,
   memberProgress,
@@ -136,9 +135,7 @@ const listed = (viewer: Pick<TradeViewer, 'memberId' | 'server'>, now: Date) => 
     and ${memberProfile.memberId} <> ${viewer.memberId}
     and ${premiumAt(memberProfile.memberId, now)}
     and ${seenAt} > ${at(new Date(now.getTime() - LIST_HIDDEN_AFTER_MS))}
-    and not ${blockedByPanel(memberProfile.memberId)}
-    and not exists (select 1 from ${memberBlock}
-      where ${memberBlock.memberId} = ${memberProfile.memberId})
+    and not ${barredByPanel(memberProfile.memberId)}
     and not ${mutedWith(viewer.memberId, memberProfile.memberId)}`
 
 /** El personaje de las listas con ese id, o nada si quien mira no lo puede ver. */
