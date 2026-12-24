@@ -4,6 +4,8 @@
 // sesión (401), límite de subidas (429), tipo y tamaño (415, 413) y contenido (400). Solo la
 // sirve a su dueño: la URL lleva la versión, así que puede quedarse en la caché del navegador.
 
+import { readBytesLimited } from '@/lib/http/body'
+
 import { takeLimit } from './account-http'
 import { memberAuthOptions } from './auth'
 import {
@@ -45,27 +47,6 @@ function originIsOurs(request: Request, env: Env): boolean {
   const origin = request.headers.get('origin')
   if (origin === null) return false
   return origin === new URL(memberAuthOptions(env).baseURL ?? request.url).origin
-}
-
-/** El cuerpo como bytes, sin leer más de `AVATAR_MAX_BYTES`: `null` si se pasa. */
-async function readImage(request: Request): Promise<Buffer | null> {
-  const declared = request.headers.get('content-length')
-  if (declared !== null && Number(declared) > AVATAR_MAX_BYTES) return null
-  if (!request.body) return Buffer.alloc(0)
-  const reader = request.body.getReader()
-  const chunks: Uint8Array[] = []
-  let size = 0
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    size += value.byteLength
-    if (size > AVATAR_MAX_BYTES) {
-      await reader.cancel()
-      return null
-    }
-    chunks.push(value)
-  }
-  return Buffer.concat(chunks)
 }
 
 /** Origin, sesión y límite: lo común a subir y quitar. */
@@ -124,7 +105,7 @@ export async function handleAvatarPost(request: Request, deps: AvatarDeps = {}):
     if (!type || !(AVATAR_TYPES as readonly string[]).includes(type)) {
       return reply(415, { error: 'unsupported_type' })
     }
-    const bytes = await readImage(request)
+    const bytes = await readBytesLimited(request, AVATAR_MAX_BYTES)
     if (bytes === null) return reply(413, { error: 'too_large' })
     const image = bytes.byteLength > 0 ? await processAvatar(bytes) : null
     if (!image) return reply(400, { error: 'invalid_image' })

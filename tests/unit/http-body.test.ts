@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { readTextLimited } from '@/lib/http/body'
+import { readBytesLimited, readTextLimited } from '@/lib/http/body'
 
 const post = (body: BodyInit | null, headers: Record<string, string> = {}) =>
   new Request('https://torrentearcano.com/x', {
@@ -27,5 +27,22 @@ describe('readTextLimited', () => {
 
   it('un Content-Length mayor que el tope se rechaza sin leer', async () => {
     expect(await readTextLimited(post('corto', { 'content-length': '999' }), 10)).toBeNull()
+  })
+})
+
+describe('readBytesLimited', () => {
+  it('devuelve los bytes tal cual, la marca BOM incluida', async () => {
+    const bytes = new Uint8Array([0xef, 0xbb, 0xbf, 0, 255])
+    expect(await readBytesLimited(post(bytes), 5)).toEqual(Buffer.from(bytes))
+    expect(await readBytesLimited(post(null), 5)).toEqual(Buffer.alloc(0))
+    expect(await readBytesLimited(post(bytes), 4)).toBeNull()
+  })
+
+  it('si no puede cortar la subida, sigue siendo «demasiado grande»', async () => {
+    const body = new ReadableStream({
+      start: (controller) => controller.enqueue(new Uint8Array(11)),
+      cancel: () => Promise.reject(new Error('la conexión ya no está')),
+    })
+    expect(await readBytesLimited(post(body), 10)).toBeNull()
   })
 })

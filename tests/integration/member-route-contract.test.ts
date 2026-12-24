@@ -581,6 +581,13 @@ afterEach(() => {
 
 afterAll(async () => {
   await payload.db.drizzle.delete(member).where(inArray(member.id, created))
+  const keys = [...new Set(ROUTES.flatMap(({ limit }) => (limit ? [limit.key] : [])))]
+  await payload.db.drizzle.delete(memberRateLimit).where(
+    inArray(
+      memberRateLimit.key,
+      created.flatMap((id) => keys.map((key) => `${key}:${id}`)),
+    ),
+  )
   await payload.destroy()
 })
 
@@ -610,5 +617,56 @@ describe.each(ROUTES)('$name', (target) => {
     const db = new Proxy({}, { get: () => fail })
     expect(await shown(await call(target, new Set(), { db }))).toEqual(refusal(target, 500))
     expect(captureException.mock.calls).toEqual([[failure]])
+  })
+})
+
+// SA-33: el progreso, los personajes y el avatar leen el cuerpo como las demás rutas.
+describe('el lector de cuerpos', () => {
+  const named = (name: string) => ROUTES.find((target) => target.name === name)!
+  const send = (target: Route, body: BodyInit) =>
+    target.handler(
+      new Request(`${ORIGIN}/api/x`, {
+        method: target.method,
+        headers: {
+          origin: ORIGIN,
+          'x-miembro': members.premium,
+          'content-type': target.name.includes('avatar') ? 'image/png' : 'application/json',
+        },
+        body,
+        duplex: 'half',
+      } as RequestInit),
+      MISSING,
+      deps(),
+    )
+
+  beforeEach(() => vi.stubEnv('MEMBERS_ENABLED', '1'))
+
+  it.each([
+    'POST /api/progress',
+    'POST /api/progress/imports',
+    'POST /api/personajes',
+    'PATCH /api/personajes/:id',
+    'POST /api/cuenta/avatar',
+    'PUT /api/notas',
+  ])('%s: demasiado grande es 413 aunque no se pueda cortar la subida', async (name) => {
+    const target = named(name)
+    const body = new ReadableStream({
+      start: (controller) => controller.enqueue(new Uint8Array(target.maxBytes! + 1)),
+      cancel: () => Promise.reject(new Error('la conexión ya no está')),
+    })
+    expect(await shown(await send(target, body))).toEqual(refusal(target, 413, 'too_large'))
+    expect(captureException).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    'POST /api/progress',
+    'POST /api/progress/imports',
+    'POST /api/personajes',
+    'PATCH /api/personajes/:id',
+    'PUT /api/notas',
+  ])('%s: acepta un JSON que empieza por la marca BOM', async (name) => {
+    const target = named(name)
+    const response = await send(target, `\uFEFF${JSON.stringify(target.body)}`)
+    expect(response.status).toBe(target.clean[0])
   })
 })
