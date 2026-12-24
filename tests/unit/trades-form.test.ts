@@ -1,7 +1,13 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { FREE_MAX, loadOffer, optionsOf, rareFirst } from '@/components/trades/offer-options'
+import {
+  FREE_MAX,
+  loadOffer,
+  optionsOf,
+  rareFirst,
+  type Offerable,
+} from '@/components/trades/offer-options'
 import { LIST } from '@/components/trades/trades-url'
 import type { PersonDetail } from '@/components/trades/types'
 
@@ -29,15 +35,22 @@ const soul = (monsterId: number, offered: number) => ({
 describe('lo que se puede elegir', () => {
   it('con Premium: todo lo que ofrece, y de lo propio solo lo que sobra', () => {
     const own = { ...OWN, souls: [soul(3, 2), soul(4, 0)] }
-    const { gets, gives } = optionsOf({ env: tradeEnv(), detail, own, trade: null })
+    const { gets, gives } = optionsOf({
+      env: tradeEnv(),
+      progress: owned({}),
+      detail,
+      own,
+      trade: null,
+    })
     expect(gets).toEqual({ max: { 1: 2, 2: 1 }, good: new Set([1]) })
     expect(gives).toEqual({ max: { 3: 2 }, good: new Set([3]) })
   })
 
   it('sin Premium: de las marcadas se dice cuántas, y también las que ya pedía la otra persona', () => {
-    const env = tradeEnv({ premium: false, progress: owned({ 4: 1 }) })
+    const env = tradeEnv({ premium: false })
+    const progress = owned({ 4: 1 })
     const trade = tradeDetail({ gives: [{ monsterId: 3, quantity: 12 }] })
-    const { gives } = optionsOf({ env, detail, own: null, trade })
+    const { gives } = optionsOf({ env, progress, detail, own: null, trade })
     expect(gives.max).toEqual({ 4: FREE_MAX, 3: 12 })
     expect([...gives.good]).toEqual([4])
   })
@@ -49,9 +62,17 @@ describe('lo que se puede elegir', () => {
         { monsterId: 4, quantity: 1 },
       ],
     })
-    const env = tradeEnv({ progress: owned({ 4: 1 }) })
-    const { gets } = optionsOf({ env, detail: null, own: OWN, trade })
+    const progress = owned({ 4: 1 })
+    const { gets } = optionsOf({ env: tradeEnv(), progress, detail: null, own: OWN, trade })
     expect(gets).toEqual({ max: { 1: 2, 4: 1 }, good: new Set([1]) })
+  })
+
+  it('de quien no publica su lista no se dice qué le falta: van todas las propias', () => {
+    const own = { ...OWN, souls: [soul(3, 2), soul(4, 1)] }
+    const ask = { env: tradeEnv(), progress: owned({}), own, trade: tradeDetail() }
+    const { gives } = optionsOf({ ...ask, detail: null })
+    expect(gives).toEqual({ max: { 3: 2, 4: 1 }, good: new Set([3, 4]), blind: true })
+    expect(optionsOf({ ...ask, detail }).gives.blind).toBeUndefined()
   })
 
   it('se propone primero lo más raro', () => {
@@ -74,11 +95,34 @@ describe('lo que se pide para armarla', () => {
     ])
   })
 
-  it('una contraoferta es del personaje del cambio, no del activo', async () => {
-    const me = { ...tradeDetail().me, id: 'nuca' }
-    answers.set('GET /api/intercambios/t1', json({ trade: tradeDetail({ me }) }))
-    expect(await loadOffer(tradeEnv({ view: counter }))).toMatchObject({ me: 'nuca' })
-    expect(asked).toContain('/api/intercambios/lista?profile=nuca')
+  describe('una contraoferta es del personaje del cambio, no del activo', () => {
+    const NUCA = 'GET /api/progress?profile=nuca&kind=soul'
+    beforeEach(() => {
+      const me = { ...tradeDetail().me, id: 'nuca' }
+      answers.set('GET /api/intercambios/t1', json({ trade: tradeDetail({ me }) }))
+      answers.set(NUCA, json({ entries: [{ kind: 'soul', key: '2', at: 1, value: true }] }))
+    })
+
+    it('con Premium, con su lista', async () => {
+      expect(await loadOffer(tradeEnv({ view: counter }))).toMatchObject({ me: 'nuca' })
+      expect(asked).toContain('/api/intercambios/lista?profile=nuca')
+    })
+
+    it('sin Premium, con lo que él tiene marcado', async () => {
+      const env = tradeEnv({ view: counter, premium: false, progress: owned({ 4: 1 }) })
+      const offer = await loadOffer(env)
+      // La 3 es la que ya pedía la otra persona; la 4 solo la tiene el activo.
+      expect(offer).toMatchObject({
+        me: 'nuca',
+        sides: { gives: { max: { 2: FREE_MAX, 3: FREE_MAX }, good: new Set([2]) } },
+      })
+      expect((offer as Offerable).sides.gives.max).not.toHaveProperty('4')
+    })
+
+    it('sin poder leer lo suyo no se arma con lo de otro', async () => {
+      answers.set(NUCA, json({}, 500))
+      expect(await loadOffer(tradeEnv({ view: counter, premium: false }))).toBe('error')
+    })
   })
 
   it.each([

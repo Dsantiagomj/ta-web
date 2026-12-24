@@ -132,7 +132,8 @@ function Form({
     trade !== null &&
     sameAmounts(chosen.gets, amountsOf(trade.gets)) &&
     sameAmounts(chosen.gives, amountsOf(trade.gives))
-  const why = !gets || !gives ? s.empty : same ? s.same : ''
+  const stuck = trade !== null && [sides.gets, sides.gives].some(({ max }) => !totalOf(max))
+  const why = stuck ? s.nothing : !gets || !gives ? s.empty : same ? s.same : ''
 
   const pick = (side: Side) => (
     <PickSide

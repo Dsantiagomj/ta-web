@@ -12,6 +12,9 @@ export const personStrings = {
   block: {
     ask: (name: string) =>
       `¿Bloquear a ${name}? No verán las almas del otro ni podrán escribirse. Si tienen un cambio abierto, se cancela. No se lo decimos.`,
+    /** Quien ya confirmó: después no podrá deshacerlo. */
+    keeps:
+      'Tu lista del Ocre se queda como al confirmar: si no hicieron el cambio, vuelve y pulsa antes «Deshacer».',
     yes: 'Bloquear',
     done: (name: string) => `Bloqueaste a ${name}. Lo puedes deshacer en Mi cuenta.`,
   },

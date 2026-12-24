@@ -16,10 +16,12 @@ export const offerFormStrings = {
   good: { gets: 'Te faltan', gives: (name: string) => `Le faltan a ${name}` },
   rest: { gets: 'Las que ya tienes', gives: (name: string) => `Las que ${name} ya tiene` },
   marked: 'Las que tienes marcadas',
+  spares: 'Tus repetidas',
   noGood: {
     gets: 'No ofrece ninguna que te falte.',
     gives: 'No le falta ninguna de tus repetidas.',
     free: 'No tienes ninguna marcada en la lista del Ocre.',
+    blind: 'No tienes repetidas para dar.',
   },
   see: 'Ver todas',
   noName: 'Ninguna con ese nombre.',
@@ -37,6 +39,8 @@ export const offerFormStrings = {
   notePlaceholder: 'Cuándo te conectas o dónde quedan',
   total: (gets: number, gives: number) => `Recibes ${gets} · Das ${gives}`,
   empty: 'Elige al menos un alma de cada lado.',
+  /** De un lado no queda nada que elegir: contestar así no se puede. */
+  nothing: 'De un lado ya no queda nada para elegir: vuelve y rechaza la oferta.',
   same: 'Cambia algo para enviar la contraoferta.',
   days: (name: string) => `${name} tiene 3 días para contestar.`,
   cancel: 'Cancelar',

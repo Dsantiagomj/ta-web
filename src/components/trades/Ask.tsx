@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { call } from '@/components/game/comments/call'
 
@@ -7,7 +7,13 @@ import { errorText } from './logic'
 import { personStrings as s } from './person-strings'
 import type { Trader } from './types'
 
-/** Una pregunta antes de algo que no se deshace, en su sitio y sin tapar nada. */
+/** Lo que tarda en poderse contestar que sí. */
+const ARM_MS = 500
+
+/**
+ * Una pregunta antes de algo que no se deshace, en su sitio y sin tapar nada. El sí puede caer donde
+ * estaba el botón que la abrió: espera un momento, para que un doble toque no conteste sin leerla.
+ */
 export function Ask({
   text,
   yes,
@@ -26,10 +32,17 @@ export function Ask({
   children?: ReactNode
 }) {
   const box = useRef<HTMLDivElement>(null)
+  const [armed, setArmed] = useState(false)
+  const off = busy || !armed
   // Lleva el foco del navegador a la pregunta, entera a la vista.
   useEffect(() => {
     box.current?.scrollIntoView({ block: 'nearest' })
     box.current?.querySelector('button')?.focus({ preventScroll: true })
+  }, [])
+  // Un temporizador del navegador: hasta entonces el sí está apagado.
+  useEffect(() => {
+    const timer = setTimeout(setArmed, ARM_MS, true)
+    return () => clearTimeout(timer)
   }, [])
   return (
     <div
@@ -55,8 +68,8 @@ export function Ask({
           type="button"
           className="tb-btn"
           data-tone={tone}
-          aria-disabled={busy}
-          onClick={() => !busy && onYes()}
+          aria-disabled={off}
+          onClick={() => !off && onYes()}
         >
           {yes}
         </button>

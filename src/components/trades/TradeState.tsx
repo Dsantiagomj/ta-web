@@ -2,14 +2,9 @@ import type { TradeEnv } from './env'
 import { leftText, namesOf, openWith } from './logic'
 import { tradeDetailStrings as s } from './trade-strings'
 import { changesText, closedText, previousOf } from './trade-logic'
-import type { SoulChange, TradeDetail } from './types'
+import type { Asked, SoulChange, TradeDetail } from './types'
 
 // En qué va un cambio y lo que se puede hacer con él (DESIGN.md, Soul trades).
-
-/** Lo que se le pide al servidor. */
-export type Action = 'accept' | 'reject' | 'withdraw' | 'cancel' | 'confirm' | 'undo' | 'not_done'
-/** Lo que se pregunta antes: deshacer no, que ya es la vuelta atrás. */
-export type Asked = Exclude<Action, 'undo'>
 
 export type Deeds = {
   ask: (what: Asked) => void

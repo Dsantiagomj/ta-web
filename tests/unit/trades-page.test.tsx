@@ -6,16 +6,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 // Ya bajados: su primera carga tarda más que la espera de una prueba.
 import '@/components/trades/OfferForm'
 import '@/components/trades/Trade'
+import { page as news } from '@/components/trades/news'
 import { TradesPage } from '@/components/trades/TradesPage'
+import type { Follow } from '@/components/live/news'
 import { PICK_CHARACTER_EVENT } from '@/lib/checklists/progress/character'
 import { readProgress } from '@/lib/checklists/progress/store'
 import { soulCount } from '@/lib/checklists/progress/souls'
 import type { MeProfile } from '@/lib/site/me'
 
-import { answers, asked, json, LIN as PROFILE, press, sent, type } from './board-harness'
+import { answers, asked, json, late, LIN as PROFILE, press, sent, type } from './board-harness'
 import { address, arrive, entries } from './fake-history'
 import { CATALOG, LIN, owned, tradeCard, tradeDetail, tradePerson } from './trades-fixtures'
-import { remember, serveTrades, SUMMARY, switchTo } from './trades-harness'
+import { LIST as OWN, remember, serveTrades, SUMMARY, switchTo } from './trades-harness'
 
 // La página de los intercambios (C2; DESIGN.md, Soul trades): la lista y, al lado o en su lugar, el
 // cambio o la oferta. Lo que se ve va en la dirección.
@@ -43,6 +45,7 @@ async function mount({
         news={{ unread: 0, turns: 0 }}
         profiles={profiles}
         catalog={CATALOG}
+        listHref="/las-almas"
       />,
     ),
   )
@@ -57,6 +60,17 @@ const until = (check: () => void) =>
   vi.waitFor(async () => {
     await act(async () => new Promise((resolve) => setTimeout(resolve, 10)))
     check()
+  })
+/** Contesta que sí a lo que se pregunta: al salir la pregunta aún no se puede. */
+const yes = async () => {
+  const answer = () => $<HTMLButtonElement>('.tb-ask .tb-acts button:last-child')!
+  await until(() => expect(answer().getAttribute('aria-disabled')).toBe('false'))
+  await press(answer())
+}
+/** Lo que hace el canal en vivo cuando cambia ese intercambio. */
+const live = (follow: Follow = () => true) =>
+  act(async () => {
+    await Promise.all([...news.conversation].map((run) => run(new Set(['t1']), follow)))
   })
 const says = (text: string, within = '.tb-page') =>
   until(() => expect($(within)?.textContent).toContain(text))
@@ -190,6 +204,22 @@ describe('la página de los intercambios', () => {
     expect(asked.some((url) => url.includes('/gente'))).toBe(false)
   })
 
+  it('al guardar el servidor, el foco queda en su pestaña', async () => {
+    localStorage.clear()
+    await mount({ profiles: [{ ...PROFILE, server: null }] })
+    await says('¿En qué servidor juega Lin?')
+    await type($('.it-srv select')!, 'Tal Kasha')
+    answers.set('PATCH /api/personajes/lin', json({}))
+    await press(button('Guardar', '.it-srv'))
+    await until(() => expect(document.activeElement?.className).toBe('tb-seg__b'))
+  })
+
+  it('si nadie encaja, no dice que nadie ofrece', async () => {
+    answers.set('GET /api/intercambios/gente?', json({ people: [], next: null }))
+    await mount()
+    await says('Por ahora nadie encaja contigo en Tal Kasha.')
+  })
+
   it('«Mis almas» cuenta desde la segunda y guarda cuántas no se ofrecen', async () => {
     await mount({ href: '/intercambios?ver=almas' })
     await says('Milubo el Astuto')
@@ -206,7 +236,54 @@ describe('la página de los intercambios', () => {
         { profileId: 'lin', hold: { monsterId: 3, quantity: 1 } },
       ]),
     )
-    expect($('a[href="/lista-ocre"]')).not.toBeNull()
+    expect($('a[href="/las-almas"]')).not.toBeNull()
+  })
+
+  it('pulsando otra vez mientras se guarda, sale después y queda lo último', async () => {
+    remember({ progress: owned({ 3: 4 }) })
+    const saved = (held: number) => ({
+      ...{ profileId: 'lin', server: 'Tal Kasha', listed: true },
+      souls: [{ monsterId: 3, count: 4, held, promised: 0, offered: 3 - held }],
+    })
+    answers.set('GET /api/intercambios/lista', json(saved(0)))
+    await mount({ href: '/intercambios?ver=almas' })
+    await says('Milubo el Astuto')
+    const less = () => $('.it-mine .it-row button')!
+    const holds = () =>
+      sent.flatMap(([what, body]) =>
+        what === 'PUT /api/intercambios/lista'
+          ? [(body as { hold: { quantity: number } }).hold.quantity]
+          : [],
+      )
+    const slow = late(saved(1))
+    answers.set('PUT /api/intercambios/lista', slow.answer)
+    await press(less())
+    await until(() => expect(holds()).toEqual([1]))
+    answers.set('PUT /api/intercambios/lista', json(saved(2)))
+    answers.set('GET /api/intercambios/lista', json(saved(2)))
+    await press(less())
+    // Más que la pausa: ya le toca, pero espera a la que está en camino.
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 700)))
+    expect(holds()).toEqual([1])
+    await slow.arrive()
+    await until(() => expect(holds()).toEqual([1, 2]))
+    await until(() => expect($('.it-mine .tb-step output')?.textContent).toBe('1'))
+  })
+
+  it('si no llega la lista de otro personaje, se puede reintentar', async () => {
+    const both = [LIN, NUCA]
+    remember({ characters: both, progress: owned({ 3: 2 }) })
+    await mount({ href: '/intercambios?ver=almas' })
+    await says('Milubo el Astuto')
+    answers.set('GET /api/intercambios/lista', json({}, 500))
+    await switchTo('nuca', both)
+    await says('Reintentar', '.it-mine')
+    answers.set(
+      'GET /api/intercambios/lista',
+      json({ profileId: 'nuca', server: 'Draconiros', listed: false, souls: [] }),
+    )
+    await press(button('Reintentar', '.it-mine'))
+    await says('Ahora nadie las ve', '.it-mine')
   })
 
   it('una cuenta gratis busca y ofrece, pero no publica las suyas', async () => {
@@ -245,7 +322,10 @@ describe('un intercambio', () => {
       'POST /api/intercambios/t1/estado',
       json({ error: 'stale_round', trade: tradeDetail({ round: 2 }) }, 409),
     )
+    // Un doble toque no contesta: el sí tarda un momento en valer.
     await press(button('Aceptar', '.tb-ask'))
+    expect(sent.some(([what]) => what.endsWith('/estado'))).toBe(false)
+    await yes()
     await says('La oferta cambió mientras la mirabas. Revísala.')
     expect(sent).toContainEqual([
       'POST /api/intercambios/t1/estado',
@@ -280,7 +360,7 @@ describe('un intercambio', () => {
         },
       }),
     )
-    await press(button('Sí, actualizar mi lista'))
+    await yes()
     await says('Falta que confirme Kiwi', '.tb-swap')
     const list = readProgress(localStorage)
     expect([1, 3].map((id) => soulCount(list, id))).toEqual([1, 1])
@@ -308,5 +388,82 @@ describe('un intercambio', () => {
     answers.set('GET /api/intercambios/t1', json({}, 404))
     await mount({ href: '/intercambios?ver=mios&cambio=t1' })
     await says('Este intercambio ya no está.')
+    expect($('.tb-swap')!.textContent).not.toContain('lista del Ocre')
+  })
+
+  it('si desaparece después de confirmar, dice cómo estaba la lista para corregirla', async () => {
+    const confirmed = { ...accepted, confirmed: { me: true, them: false }, canUndo: true }
+    answers.set('GET /api/intercambios/t1', json({ trade: confirmed }))
+    await mount({ href: '/intercambios?ver=mios&cambio=t1' })
+    await says('Falta que confirme Kiwi', '.tb-swap')
+    answers.set('POST /api/intercambios/t1/estado', json({ error: 'not_found' }, 404))
+    answers.set('GET /api/intercambios/t1', json({}, 404))
+    await press(button('Deshacer', '.tb-swap'))
+    await says('Este intercambio ya no está. Tu lista del Ocre se queda como al confirmar.')
+    expect([...document.querySelectorAll('.it-eff li')].map((one) => one.textContent)).toEqual([
+      'Cráneo Realninguna',
+      'Milubo el Astuto2',
+    ])
+    expect($('.tb-swap a[href="/las-almas"]')).not.toBeNull()
+  })
+
+  it('bloquear a alguien después de confirmar avisa de que la lista se queda así', async () => {
+    const block = async () => {
+      await mount({ href: '/intercambios?ver=mios&cambio=t1' })
+      await until(() => expect($('.it-state')).not.toBeNull())
+      await press(button('Bloquear a Kiwi', '.tb-swap'))
+      await says('¿Bloquear a Kiwi?', '.tb-ask')
+      return $('.tb-ask')!.textContent
+    }
+    answers.set('GET /api/intercambios/t1', json({ trade: accepted }))
+    expect(await block()).not.toContain('lista del Ocre')
+    await act(async () => root.unmount())
+    const confirmed = { ...accepted, confirmed: { me: true, them: false }, canUndo: true }
+    answers.set('GET /api/intercambios/t1', json({ trade: confirmed }))
+    expect(await block()).toContain('pulsa antes «Deshacer»')
+  })
+
+  it('si se cierra con la pregunta abierta, la pregunta se va y el foco queda en el título', async () => {
+    await mount({ href: '/intercambios?ver=mios&cambio=t1' })
+    await says('Te toca responder', '.tb-swap')
+    await press(button('Rechazar', '.tb-swap'))
+    await until(() => expect($('.tb-ask')).not.toBeNull())
+    answers.set(
+      'GET /api/intercambios/t1',
+      json({ trade: tradeDetail({ state: 'withdrawn', turn: null }) }),
+    )
+    await live()
+    await until(() => expect($('.tb-ask')).toBeNull())
+    expect(document.activeElement?.className).toBe('tb-th__t')
+  })
+
+  it('una contraoferta que llega en vivo avisa de que te toca, sin mandar abajo', async () => {
+    answers.set('GET /api/intercambios/t1', json({ trade: tradeDetail({ turn: 'them' }) }))
+    await mount({ href: '/intercambios?ver=mios&cambio=t1' })
+    await says('Le toca a Kiwi', '.tb-swap')
+    answers.set('GET /api/intercambios/t1', json({ trade: tradeDetail({ round: 2 }) }))
+    let below = (_: string): unknown => _
+    await live((_, say) => {
+      below = say
+      return true
+    })
+    await says('Kiwi cambió la oferta. Te toca responder.', '.toast')
+    below('Llegó un mensaje más abajo.')
+    await says('Kiwi cambió la oferta. Te toca responder.', '.toast')
+    // Lo siguiente que llega sí se dice.
+    await live((_, say) => {
+      below = say
+      return true
+    })
+    act(() => void below('Llegó un mensaje más abajo.'))
+    await says('Llegó un mensaje más abajo.', '.toast')
+  })
+
+  it('una contraoferta sin nada para elegir de un lado dice qué hacer', async () => {
+    answers.set('GET /api/intercambios/lista', json({ ...OWN, souls: [] }))
+    await mount({ href: '/intercambios?ver=mios&cambio=t1' })
+    await says('Te toca responder', '.tb-swap')
+    await press(button('Contraoferta', '.tb-swap'))
+    await says('vuelve y rechaza la oferta', '.tb-swap')
   })
 })

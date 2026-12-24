@@ -72,9 +72,9 @@ export const tradeStrings = {
     nobodyOffers: 'Nadie ofrece ahora:',
     andMore: (names: string) => `${names} y más.`,
     others: 'También las ofrecen otras personas. Escribe el nombre completo para verlas.',
-    nobody: (server: string) => `Nadie ofrece almas en ${server} por ahora.`,
+    nobody: (server: string) => `Por ahora nadie encaja contigo en ${server}.`,
     nobodyListed: 'Tus repetidas ya se ven: si a alguien le faltan, te hará una oferta.',
-    nobodyUnlisted: 'Ofrece las tuyas y serán las primeras.',
+    nobodyUnlisted: 'Ofrece las tuyas para que te hagan ofertas.',
     nobodyFree: 'Vuelve más tarde: la lista cambia cada día.',
     tip: {
       title: 'Nadie ve tus repetidas todavía.',

@@ -18,7 +18,7 @@ export function useList(
   profile: string,
   version: number,
 ): [OwnList | 'error' | null, set: (list: OwnList) => void, reload: () => void] {
-  const [list, setList] = useState<OwnList | 'error' | null>(null)
+  const [known, setKnown] = useState<{ of: string; list: OwnList | 'error' } | null>(null)
   /** Cuántas veces se preguntó o se escribió: vale lo último. */
   const turns = useRef(0)
   const reload = useCallback(async () => {
@@ -27,17 +27,20 @@ export function useList(
     const turn = ++turns.current
     const { status, data } = await readList(profile)
     if (turn !== turns.current) return
-    setList((old) => (status === 200 && data ? data : old && old !== 'error' ? old : 'error'))
+    setKnown((old) => {
+      if (status === 200 && data) return { of: profile, list: data }
+      return old?.of === profile ? old : { of: profile, list: 'error' }
+    })
   }, [profile])
   // Sincroniza con la red: pide la lista al abrir y cuando algo cambió.
   useEffect(() => {
     void reload()
   }, [reload, version])
   return [
-    list && list !== 'error' && list.profileId !== profile ? null : list,
+    known?.of === profile ? known.list : null,
     (next) => {
       turns.current++
-      setList(next)
+      setKnown({ of: next.profileId, list: next })
     },
     () => void reload(),
   ]
