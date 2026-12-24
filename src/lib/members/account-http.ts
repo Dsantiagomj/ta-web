@@ -210,7 +210,7 @@ const MEMBER_LIMITS = [
 ]
 
 /** Los contadores de límite de este miembro: los suyos y los que Better Auth guarda por correo. */
-function rateKeysOf(memberId: string, email: string, env: Env): string[] {
+export function rateKeysOf(memberId: string, email: string, env: Env): string[] {
   const keys = [
     ...MEMBER_LIMITS.map(({ key }) => `${key}:${memberId}`),
     ...commentRateKeys(memberId),
