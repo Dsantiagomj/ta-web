@@ -264,7 +264,7 @@
 /* La confirmación de borrar y bloquear: un <dialog> nativo que entra con un fundido. */
 .ta-comments__dialog {
   max-width: min(26rem, calc(100vw - 2rem));
-  padding: 1.25rem;
+  padding: 0;
   border: 1px solid var(--theme-elevation-150);
   border-radius: 0.75rem;
   background: var(--theme-elevation-0);
@@ -280,10 +280,6 @@
     transform: translateY(0.5rem);
   }
 
-  &::backdrop {
-    background: rgb(0 0 0 / 0.5);
-  }
-
   @starting-style {
     &[open] {
       opacity: 0;
@@ -294,6 +290,11 @@
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
+}
+
+/* El aire va dentro: un clic en el propio <dialog> es un clic fuera. */
+.ta-comments__dialog-in {
+  padding: 1.25rem;
 }
 
 .ta-comments__dialog-text {

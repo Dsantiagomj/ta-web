@@ -110,11 +110,11 @@ export function CommentsQueue({
     setConfirming({ item, action })
   }
 
+  // `confirming` se queda: el diálogo sale con su texto puesto. Mientras sale ya no responde.
   function closeDialog(confirmed: boolean) {
-    const pending = confirming
-    dialog.current?.close()
-    setConfirming(null)
-    if (confirmed && pending) void run(pending.item, pending.action)
+    if (!dialog.current?.open) return
+    dialog.current.close()
+    if (confirmed && confirming) void run(confirming.item, confirming.action)
     else opener.current?.focus()
   }
 
@@ -233,27 +233,33 @@ export function CommentsQueue({
           event.preventDefault()
           closeDialog(false)
         }}
+        onClick={(event) => {
+          // Un clic en el propio <dialog> (no en su contenido) es un clic en el velo.
+          if (event.target === event.currentTarget) closeDialog(false)
+        }}
       >
-        <p id="ta-comments-confirm" className="ta-comments__dialog-text">
-          {confirming ? confirmText(confirming.action, confirming.item, where) : ''}
-        </p>
-        <div className="ta-comments__dialog-acts">
-          <button
-            type="button"
-            className="btn btn--size-small btn--style-secondary"
-            onClick={() => closeDialog(false)}
-          >
-            {t.cancel}
-          </button>
-          <button
-            type="button"
-            className={`btn btn--size-small btn--style-primary${
-              confirming?.action === 'unblock' ? '' : ' ta-comments__danger'
-            }`}
-            onClick={() => closeDialog(true)}
-          >
-            {confirming ? label(confirming.action, confirming.item) : ''}
-          </button>
+        <div className="ta-comments__dialog-in">
+          <p id="ta-comments-confirm" className="ta-comments__dialog-text">
+            {confirming ? confirmText(confirming.action, confirming.item, where) : ''}
+          </p>
+          <div className="ta-comments__dialog-acts">
+            <button
+              type="button"
+              className="btn btn--size-small btn--style-secondary"
+              onClick={() => closeDialog(false)}
+            >
+              {t.cancel}
+            </button>
+            <button
+              type="button"
+              className={`btn btn--size-small btn--style-primary${
+                confirming?.action === 'unblock' ? '' : ' ta-comments__danger'
+              }`}
+              onClick={() => closeDialog(true)}
+            >
+              {confirming ? label(confirming.action, confirming.item) : ''}
+            </button>
+          </div>
         </div>
       </dialog>
     </>

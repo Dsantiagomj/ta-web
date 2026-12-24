@@ -1,19 +1,16 @@
 'use client'
 
 import { useConfig } from '@payloadcms/ui'
-import { useEffect, useId, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 
 import { itemDetail, itemImportUrl, itemSearchUrl } from '@/lib/admin/item-picker'
 import { itemPickerStrings as t } from '@/lib/admin/item-picker-strings'
 import type { PickerItem } from '@/lib/dofusdb/item-picker'
 import { MIN_ITEM_SEARCH_LETTERS } from '@/lib/dofusdb/item-search'
 
+import { PickerDialog, PickerSearch } from '../picker/PickerDialog'
 import { matchRange } from '../quest-picker/quest-search'
-import { CloseIcon, SearchIcon } from '../quest-picker/icons'
 
-/** Lo que tarda en cerrarse (CSS, `_panel-route.scss`); con movimiento reducido, nada. */
-const CLOSE_MS = 180
 const SEARCH_DELAY_MS = 300
 
 export interface ItemPickerProps {
@@ -26,37 +23,34 @@ export interface ItemPickerProps {
 /** Lo último que contestó el servidor, con la búsqueda a la que contesta. */
 type Answer = { query: string; items: PickerItem[] | null; more: boolean }
 
-const reducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
 /**
  * El selector de objetos de DofusDB: busca por nombre en español (sin tildes ni mayúsculas) y
  * enseña de cada objeto su icono, su nombre, su nivel y qué es. Al elegir uno, el servidor lo
- * guarda en la base con su icono y el selector devuelve su ID. Usa el diálogo del selector de
- * misiones (`ta-picker`).
+ * guarda en la base con su icono y el selector devuelve su ID.
  */
-export function ItemPicker(props: ItemPickerProps) {
-  const { open } = props
-  // Cerrado no pinta nada; al cerrar espera a que acabe la animación para desmontarse, y al
-  // abrirse de nuevo empieza con la búsqueda vacía.
-  const [phase, setPhase] = useState<'closed' | 'open' | 'closing'>(open ? 'open' : 'closed')
-  if (open && phase !== 'open') setPhase('open')
-  if (!open && phase === 'open') setPhase('closing')
-
-  // Temporizador del navegador: desmonta el diálogo cuando acaba su animación de cierre.
-  useEffect(() => {
-    if (phase !== 'closing') return
-    const timer = window.setTimeout(() => setPhase('closed'), reducedMotion() ? 0 : CLOSE_MS)
-    return () => window.clearTimeout(timer)
-  }, [phase])
-
-  if (phase === 'closed' || typeof document === 'undefined') return null
-  return createPortal(<PickerDialog {...props} closing={phase === 'closing'} />, document.body)
+export function ItemPicker({ open, onPick, onClose }: ItemPickerProps) {
+  // El guardado en curso: cerrar lo corta, para que un DofusDB colgado no deje el diálogo abierto.
+  const importRef = useRef<AbortController | null>(null)
+  return (
+    <PickerDialog
+      description={t.description}
+      labels={t}
+      onClose={() => {
+        importRef.current?.abort()
+        onClose()
+      }}
+      open={open}
+      title={t.title}
+    >
+      <ItemSearch importRef={importRef} onPick={onPick} />
+    </PickerDialog>
+  )
 }
 
-function PickerDialog({ closing, onClose, onPick }: ItemPickerProps & { closing: boolean }) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
+function ItemSearch({
+  importRef,
+  onPick,
+}: Pick<ItemPickerProps, 'onPick'> & { importRef: RefObject<AbortController | null> }) {
   const [query, setQuery] = useState('')
   const [debounced, setDebounced] = useState('')
   const [answer, setAnswer] = useState<Answer | null>(null)
@@ -68,15 +62,6 @@ function PickerDialog({ closing, onClose, onPick }: ItemPickerProps & { closing:
   const ids = useId()
   const { config } = useConfig()
   const apiUrl = `${config.serverURL}${config.routes.api}`
-
-  // Abre el diálogo modal al montarse (foco y Esc los pone el navegador) y lo cierra al desmontarse.
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog || dialog.open) return
-    dialog.showModal()
-    inputRef.current?.focus()
-    return () => dialog.close()
-  }, [])
 
   // Temporizador del navegador: espera a que Torre deje de escribir antes de buscar.
   useEffect(() => {
@@ -118,15 +103,8 @@ function PickerDialog({ closing, onClose, onPick }: ItemPickerProps & { closing:
 
   const items = current?.items ?? []
   const busy = saving !== null
-  // El guardado en curso: cerrar lo corta, para que un DofusDB colgado no deje el diálogo abierto.
-  const importRef = useRef<AbortController | null>(null)
-  useEffect(() => () => importRef.current?.abort(), [])
-
-  const close = () => {
-    if (closing) return
-    importRef.current?.abort()
-    onClose()
-  }
+  // Petición del navegador: si el selector se desmonta a medio guardar, se corta.
+  useEffect(() => () => importRef.current?.abort(), [importRef])
 
   // Pide al servidor que guarde el objeto (si no estaba) y devuelve su ID en Payload.
   const pick = async (item: PickerItem | undefined) => {
@@ -153,19 +131,6 @@ function PickerDialog({ closing, onClose, onPick }: ItemPickerProps & { closing:
     }
   }
 
-  const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault()
-      if (items.length === 0) return
-      const step = event.key === 'ArrowDown' ? 1 : -1
-      setChosen((chosen + step + items.length) % items.length)
-    } else if (event.key === 'Enter') {
-      // Dentro del formulario del documento, Enter lo enviaría.
-      event.preventDefault()
-      void pick(items[chosen])
-    }
-  }
-
   const message =
     status === 'hint'
       ? t.hint
@@ -178,47 +143,19 @@ function PickerDialog({ closing, onClose, onPick }: ItemPickerProps & { closing:
             : null
 
   return (
-    <dialog
-      aria-labelledby={`${ids}-title`}
-      className="ta-picker"
-      data-closing={closing ? 'true' : undefined}
-      onCancel={(event) => {
-        event.preventDefault()
-        close()
-      }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) close()
-      }}
-      ref={dialogRef}
-    >
-      <div className="ta-picker__head">
-        <div>
-          <h2 className="ta-picker__title" id={`${ids}-title`}>
-            {t.title}
-          </h2>
-          <p className="ta-picker__description">{t.description}</p>
-        </div>
-        <button aria-label={t.close} className="ta-icon-btn" onClick={close} type="button">
-          <CloseIcon />
-        </button>
-      </div>
-      <div className="ta-picker__search">
-        <SearchIcon size={18} />
-        <input
-          aria-activedescendant={items[chosen] ? `${ids}-${items[chosen].dofusId}` : undefined}
-          aria-controls={`${ids}-list`}
-          aria-expanded="true"
-          aria-label={t.searchLabel}
-          autoComplete="off"
-          onChange={(event) => setQuery(event.target.value)}
-          onKeyDown={onKeyDown}
-          placeholder={t.searchPlaceholder}
-          ref={inputRef}
-          role="combobox"
-          type="text"
-          value={query}
-        />
-      </div>
+    <>
+      <PickerSearch
+        activeId={items[chosen] ? `${ids}-${items[chosen].dofusId}` : undefined}
+        label={t.searchLabel}
+        listId={`${ids}-list`}
+        onChange={setQuery}
+        onEnter={() => void pick(items[chosen])}
+        onMove={(step) => {
+          if (items.length > 0) setChosen((chosen + step + items.length) % items.length)
+        }}
+        placeholder={t.searchPlaceholder}
+        value={query}
+      />
       <div
         aria-busy={status === 'loading' || undefined}
         aria-label={t.results}
@@ -250,12 +187,7 @@ function PickerDialog({ closing, onClose, onPick }: ItemPickerProps & { closing:
         ))}
         {current?.more && items.length > 0 ? <p className="ta-picker__more">{t.more}</p> : null}
       </div>
-      <div aria-hidden="true" className="ta-picker__foot">
-        <span>{t.hintPick}</span>
-        <span>{t.hintMove}</span>
-        <span>{t.hintClose}</span>
-      </div>
-    </dialog>
+    </>
   )
 }
 

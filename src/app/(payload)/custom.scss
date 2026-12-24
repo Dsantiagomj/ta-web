@@ -47,6 +47,8 @@
   --ta-ink: #1b1630;
   --ta-muted: #5f5782;
   --ta-accent: #0a6a85;
+  /* Lo que tapa el panel detrás de un diálogo, en los dos modos. */
+  --ta-scrim: rgb(5 4 12 / 0.55);
 }
 
 html[data-theme='dark'] {
@@ -632,4 +634,34 @@ html .rs__control--is-focused {
 
 .ta-refresh__error {
   color: var(--theme-error-500);
+}
+
+/*
+ * El velo de los diálogos del panel (el buscador, los selectores y la confirmación de los
+ * comentarios): uno solo, que entra y sale con un fundido.
+ */
+dialog[class^='ta-']::backdrop {
+  background: var(--ta-scrim);
+  backdrop-filter: blur(2px);
+  opacity: 1;
+  transition:
+    opacity 180ms ease,
+    overlay 240ms allow-discrete,
+    display 240ms allow-discrete;
+}
+
+dialog[class^='ta-']:not([open])::backdrop {
+  opacity: 0;
+}
+
+@starting-style {
+  dialog[class^='ta-'][open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog[class^='ta-']::backdrop {
+    transition: none;
+  }
 }
