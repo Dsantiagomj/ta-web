@@ -13,6 +13,12 @@ export const ROUND_POINTS = 1000
 /** Lo que dura una ronda, en segundos. */
 export const ROUND_SECONDS: Record<Game, number> = { mapa: 90, monstruo: 30 }
 
+/**
+ * Lo que se perdona en el reto entre que el servidor enseña una ronda y el navegador la tiene
+ * pintada. Pasado eso el reloj corre, también en la página, aunque la imagen no haya llegado.
+ */
+export const GRACE_SECONDS = 5
+
 export type Cell = { x: number; y: number }
 
 /** La distancia entre dos mapas, en línea recta y redondeada. */
