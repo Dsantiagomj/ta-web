@@ -21,6 +21,7 @@ const MEMBER_TABLES = [
   'member_comment_report',
   'member_device',
   'member_entitlement',
+  'member_game',
   'member_group',
   'member_group_member',
   'member_import_offer',
@@ -165,6 +166,16 @@ describe('tablas de miembros', () => {
       'blocked_by? text',
       'created_at timestamp with time zone',
       'member_id text',
+    ])
+    expect(byTable.member_game).toEqual([
+      'day date',
+      'game text',
+      'member_id text',
+      'misses integer',
+      'moved_at timestamp with time zone',
+      'open boolean',
+      'points integer',
+      'round integer',
     ])
     expect(byTable.member_post).toEqual([
       'body text',

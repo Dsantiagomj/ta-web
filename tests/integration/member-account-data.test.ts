@@ -764,6 +764,7 @@ describe('POST /api/cuenta/exportar', () => {
       'devices',
       'entitlements',
       'exportedAt',
+      'games',
       'groups',
       'linkedProviders',
       'member',
