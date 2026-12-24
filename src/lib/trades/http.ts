@@ -47,7 +47,7 @@ import {
   tradeReportsKey,
   tradeSearchesKey,
 } from './rules'
-import { answersDue } from './news'
+import { answersDue, tradeNews } from './news'
 import { reportTrade } from './safety'
 import { settleTrade } from './settle'
 import { FACES, readCursor, matchPeople, readPerson, soulsOf, summarizeSouls } from './store'
@@ -243,6 +243,13 @@ export function handleTradeListChange(request: Request, deps: TradeDeps = {}): P
     const error = await changeList(db, memberId, profile.id, { listed, hold }, clock)
     return error ? reply(STATUS[error], { error }) : ownList(context, profile)
   })
+}
+
+/** GET /api/intercambios/novedades: lo mismo que lleva /api/me, para ponerse al día sin recargar. */
+export function handleTradeNews(request: Request, deps: TradeDeps = {}): Promise<Response> {
+  return guarded(request, deps, async ({ db, memberId, now }) =>
+    reply(200, await tradeNews(db, memberId, now)),
+  )
 }
 
 /** GET /api/intercambios: los de la cuenta, con cualquiera de sus personajes (`myTrades`). */
