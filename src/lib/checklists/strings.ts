@@ -437,7 +437,8 @@ export const soulsStrings = {
   regionOwned: 'Ya tienes todas las almas de esta región.',
   allComplete: '¡Tienes todas las almas!',
   hideDone: 'Ocultar las que tengo',
-  level: (level: number) => `Nv. ${level}`,
+  /** Con un espacio que no parte: el número no baja solo a otra línea. */
+  level: (level: number) => `Nv.\u00a0${level}`,
   unit: 'almas',
   groupCount: (done: number, total: number) => `${done}/${total}`,
   souls: (n: number) => `${n} ${n === 1 ? 'alma' : 'almas'}`,
