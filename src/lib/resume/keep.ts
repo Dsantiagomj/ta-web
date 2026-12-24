@@ -1,6 +1,7 @@
 // Apunta dónde quedó el lector (PREM-8), para la tarjeta «Seguir donde ibas». Solo se guarda con
 // Premium (la política de privacidad lo dice así), y eso y el personaje pueden saberse después de
 // que se toque algo: hasta entonces lo último espera en esta página, sin escribir nada.
+import { NO_PREMIUM_EVENT } from '@/lib/browser-storage/keys'
 import { localStore } from '@/lib/browser-storage/storage'
 import {
   activeCharacter,
@@ -18,6 +19,15 @@ export const squeeze = (element: Element | null) =>
 let held: { entry: ResumeEntry; character: string | undefined } | null = null
 /** La cuenta ya dijo que es Premium. */
 let confirmed = false
+
+// La cuenta dijo que no hay Premium: lo guardado lo borra la cabecera (applyPremium), y esto, lo que
+// esperaba. Dura lo que la página, como lo que guarda este módulo.
+if (typeof window !== 'undefined') {
+  window.addEventListener(NO_PREMIUM_EVENT, () => {
+    confirmed = false
+    held = null
+  })
+}
 
 /** `late`: lo que esperaba, que no pisa lo que otra pestaña apuntó después. */
 function flush(late: boolean): void {
