@@ -1,5 +1,5 @@
 // Lo que la ventana «Encima del juego» de una checklist enseña, leído de la página ya pintada
-// (ChecklistParts) y de lo que la isla de la checklist (progress-ui.ts) pinta encima: lo hecho,
+// (StepList y StepDetail) y de lo que la isla de la checklist (progress-ui.ts) pinta encima: lo hecho,
 // los candados y el PNJ de cada misión. La ventana no lleva su propio progreso: marca con los
 // botones de la página, y así valen los candados, «Deshacer», los personajes de solo lectura y
 // la sincronización de la cuenta, igual que en la página.

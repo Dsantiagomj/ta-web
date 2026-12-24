@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
-import { eggStyle, Totals } from '@/components/checklist/ChecklistParts'
+import { eggStyle } from '@/components/checklist/egg-style'
+import { Totals } from '@/components/checklist/Totals'
 import { StepPageRedirect } from '@/components/checklist/StepPageRedirect'
 import { Breadcrumb } from '@/components/site/Breadcrumb'
 import { pageSection } from '@/components/site/nav'
@@ -13,6 +14,9 @@ import { SITE_URL } from '@/lib/site/origin'
 import { loadChecklistView } from '../checklist-step'
 import { redirectOrNotFound } from '../redirect-data'
 import { publishedSource } from '../slug-source'
+
+// checklist.css va dentro de achievement.css: una hoja menos en /<slug>.
+import '@/components/achievement/achievement.css'
 
 type Props = { params: Promise<{ slug: string }> }
 

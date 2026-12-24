@@ -1,15 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import {
-  ChecklistHeader,
-  ChecklistTabs,
-  Prerequisites,
-  ProgressStrip,
-  StepDetail,
-  StepList,
-  Totals,
-} from '@/components/checklist/ChecklistParts'
+import { ChecklistHeader } from '@/components/checklist/ChecklistHeader'
+import { ChecklistTabs } from '@/components/checklist/ChecklistTabs'
+import { Prerequisites } from '@/components/checklist/Prerequisites'
+import { ProgressStrip } from '@/components/checklist/ProgressStrip'
+import { StepDetail } from '@/components/checklist/StepDetail'
+import { StepList } from '@/components/checklist/StepList'
+import { Totals } from '@/components/checklist/Totals'
 import type { ChecklistView, QuestRowView, RoadStopView, StepView } from '@/lib/checklists/page'
 
 // Las partes de la página de una checklist (prototipo A).

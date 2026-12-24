@@ -2,7 +2,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { StepDetail } from '@/components/checklist/ChecklistParts'
+import { StepDetail } from '@/components/checklist/StepDetail'
 import { startChecklist } from '@/components/checklist/checklist-ui'
 import type { ChecklistIslandData, StepView } from '@/lib/checklists/page'
 
