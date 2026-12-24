@@ -5,7 +5,7 @@ import { seedChecklists } from './seed/checklists'
 
 // Dos pestañas con la misma checklist que marcan casi a la vez, sin sesión: la segunda guarda sin
 // haber visto la marca de la primera (src/lib/checklists/progress/clash.ts). Con sesión, en
-// cuentas-progreso.spec.ts.
+// cuentas-pestanas.spec.ts.
 const url = `/${seedChecklists.nebuloso.slug}`
 
 test('dos pestañas que marcan casi a la vez guardan las dos marcas', async ({ context }) => {
