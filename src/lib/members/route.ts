@@ -24,6 +24,8 @@ export type RouteDeps = {
 
 /** Qué pide la ruta. Lo que no dice, no se mira. */
 export type RouteRules = {
+  /** El interruptor, si no es el de las cuentas: apagado, la ruta no existe. */
+  enabled?: (env: Env) => boolean
   /** Escribe: solo vale con el Origin del sitio. */
   origin?: boolean
   /** El error de los parámetros de la dirección, si están mal: se contesta sin leer la sesión. */
@@ -44,6 +46,8 @@ export type RouteContext = {
   memberId: string
   premium: boolean
   now: number
+  /** La hora de verdad en cada momento: una escritura la mira con sus cerrojos ya puestos. */
+  clock: () => number
   env: Env
 }
 
@@ -51,15 +55,24 @@ export type RouteContext = {
 export async function memberRoute(
   request: Request,
   deps: RouteDeps,
-  { origin, invalid, freshSession, signedOut, limit, premium }: RouteRules,
+  {
+    enabled = membersEnabled,
+    origin,
+    invalid,
+    freshSession,
+    signedOut,
+    limit,
+    premium,
+  }: RouteRules,
   run: (context: RouteContext) => Promise<Response>,
 ): Promise<Response> {
   const env = deps.env ? { ...process.env, ...deps.env } : process.env
-  if (!membersEnabled(env)) return reply(404)
+  if (!enabled(env)) return reply(404)
   try {
     if (origin && !originIsOurs(request, env)) return reply(403)
     if (invalid) return reply(400, { error: invalid })
-    const now = (deps.now ?? Date.now)()
+    const clock = deps.now ?? Date.now
+    const now = clock()
     const db = deps.db ?? (await memberDb())
     const viewer = await getViewer(request.headers, {
       auth: deps.auth,
@@ -77,6 +90,7 @@ export async function memberRoute(
       memberId: viewer.memberId,
       premium: viewer.premium,
       now,
+      clock,
       env,
     })
   } catch (error) {

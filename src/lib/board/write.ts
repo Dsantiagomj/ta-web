@@ -21,7 +21,7 @@ import {
 
 import { countsSince, isBlocked, lockMemberComments } from '@/lib/comments/store'
 import { awaitsPanel, reachable, readUntil } from '@/lib/conversations/store'
-import { takeLimit } from '@/lib/members/account-http'
+import { takeLimit } from '@/lib/members/rate-limit'
 import { MemberGoneError } from '@/lib/members/gone'
 import { premiumOf } from '@/lib/members/groups'
 import { holdMember } from '@/lib/members/locks'

@@ -7,19 +7,12 @@ import { captureException } from '@sentry/nextjs'
 
 import { readJson } from '@/lib/comments/http'
 import { isReportReason } from '@/lib/comments/rules'
-import {
-  badRequest,
-  memberRoute,
-  notFound,
-  rateLimited,
-  reply,
-  sweeper,
-  type RouteContext,
-  type RouteDeps,
-} from '@/lib/conversations/http'
+import { badRequest, conversationRoute, notFound, sweeper } from '@/lib/conversations/http'
 import { parseMessageBody, parseUntil } from '@/lib/conversations/rules'
-import { takeLimit } from '@/lib/members/account-http'
+import { reply } from '@/lib/http/reply'
 import { decodeCursor, isUuid } from '@/lib/members/page-cursor'
+import { overLimit, rateLimited } from '@/lib/members/rate-limit'
+import type { RouteContext, RouteDeps } from '@/lib/members/route'
 import { isServer } from '@/lib/members/servers'
 import { tradesEnabled } from '@/lib/trades/flag'
 
@@ -80,6 +73,10 @@ type Context = Omit<RouteContext, 'viewer'> & {
   places: () => Promise<BoardPlaces>
 }
 
+// Los topes son los de ./rules; aquí va la clave de cada uno.
+const EDITS = { key: 'board-edits', ...BOARD_LIMITS.edit }
+const REPORTS = { key: 'board-reports', ...BOARD_LIMITS.report }
+
 const MAX_SEARCH = 100
 const MAX_TARGETS = 12
 
@@ -93,7 +90,7 @@ const guarded = (
   run: (context: Context) => Promise<Response>,
   enabled = boardEnabled,
 ): Promise<Response> =>
-  memberRoute(request, deps, { enabled, sweepNowAndThen }, ({ viewer, ...context }) =>
+  conversationRoute(request, deps, { enabled, sweepNowAndThen }, ({ viewer, ...context }) =>
     run({ ...context, memberId: viewer.memberId, places: deps.places ?? cachedPlaces }),
   )
 
@@ -265,8 +262,7 @@ async function answer(context: Context, outcome: Outcome, status = 200): Promise
 }
 
 /** Todas las escrituras cuentan aquí, también las que no salen: nadie las prueba sin tope. */
-const spendsEdit = ({ db, memberId, now }: Context) =>
-  takeLimit(db, `board-edits:${memberId}`, BOARD_LIMITS.edit, now)
+const spendsEdit = ({ db, memberId, now }: Context) => overLimit(db, memberId, EDITS, now)
 
 /** Un campo opcional: ausente, bien escrito, o `null` si no vale. */
 const optional = <T>(value: unknown, parse: (value: unknown) => T | null): T | null | undefined =>
@@ -287,7 +283,8 @@ export function handleBoardPublish(request: Request, deps: BoardDeps = {}): Prom
     const needed = parseNeeded(fields.needed)
     const body = parsePostBody(fields.body)
     if (!target || profileId === null || level === null || !needed || !body) return badRequest()
-    if (!(await spendsEdit(context))) return rateLimited(BOARD_LIMITS.edit.windowMs)
+    const refused = await spendsEdit(context)
+    if (refused) return refused
     const known = targetInfo(await context.places(), [targetKey(target.kind, target.ref)])
     const [info] = known.values()
     if (!info) return reply(404, { error: 'unknown_target' })
@@ -325,7 +322,8 @@ export function handleBoardChange(
     if (fields instanceof Response) return fields
     const change = parseChange(fields)
     if (!change) return badRequest()
-    if (!(await spendsEdit(context))) return rateLimited(BOARD_LIMITS.edit.windowMs)
+    const refused = await spendsEdit(context)
+    if (refused) return refused
     const { db, memberId: by, clock } = context
     const outcome = await changePost(db, by, id, change, clock)
     if (outcome.ok) {
@@ -346,7 +344,8 @@ export function handleBoardDelete(
   deps: BoardDeps = {},
 ): Promise<Response> {
   return guarded(request, deps, async (context) => {
-    if (!(await spendsEdit(context))) return rateLimited(BOARD_LIMITS.edit.windowMs)
+    const refused = await spendsEdit(context)
+    if (refused) return refused
     const { db, memberId: by, clock } = context
     const tellThem = isUuid(id) ? await boardAnnouncer(db, { postId: id, by }) : null
     const outcome = await deletePost(db, by, id, clock)
@@ -371,7 +370,8 @@ export function handleBoardMessage(
     const profileId = optional(fields.profileId, asText)
     const level = optional(fields.level, parseLevel)
     if (!body || profileId === null || level === null) return badRequest()
-    if (!(await spendsEdit(context))) return rateLimited(BOARD_LIMITS.edit.windowMs)
+    const refused = await spendsEdit(context)
+    if (refused) return refused
     const outcome = await sendMessage(
       context.db,
       context.memberId,
@@ -398,7 +398,8 @@ export function handleBoardSeen(
     if (fields instanceof Response) return fields
     const until = parseUntil(fields.until)
     if (until === null) return badRequest()
-    if (!(await spendsEdit(context))) return rateLimited(BOARD_LIMITS.edit.windowMs)
+    const refused = await spendsEdit(context)
+    if (refused) return refused
     const { db, memberId, now } = context
     return (await markRead(db, memberId, id, until, now)) ? reply(204) : notFound()
   })
@@ -419,9 +420,8 @@ export function handleBoardReport(
     const { reason } = fields
     const messageId = optional(fields.messageId, asText)
     if (!isReportReason(reason) || messageId === null) return badRequest()
-    if (!(await takeLimit(db, `board-reports:${memberId}`, BOARD_LIMITS.report, now))) {
-      return rateLimited(BOARD_LIMITS.report.windowMs)
-    }
+    const refused = await overLimit(db, memberId, REPORTS, now)
+    if (refused) return refused
     return settled(await report(db, memberId, { postId: id, messageId, reason }, clock))
   })
 }
@@ -450,7 +450,8 @@ export function handleBoardMute(
   deps: BoardDeps = {},
 ): Promise<Response> {
   const run = async (context: Context) => {
-    if (!(await spendsEdit(context))) return rateLimited(BOARD_LIMITS.edit.windowMs)
+    const refused = await spendsEdit(context)
+    if (refused) return refused
     const { db, memberId, now } = context
     return settled(await mutePerson(db, memberId, personId, now))
   }
@@ -467,7 +468,8 @@ export function handleBoardUnmute(
   deps: BoardDeps = {},
 ): Promise<Response> {
   const run = async (context: Context) => {
-    if (!(await spendsEdit(context))) return rateLimited(BOARD_LIMITS.edit.windowMs)
+    const refused = await spendsEdit(context)
+    if (refused) return refused
     await unmutePerson(context.db, context.memberId, personId)
     return reply(204)
   }

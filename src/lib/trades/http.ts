@@ -7,20 +7,13 @@ import { eq } from '@payloadcms/db-postgres/drizzle'
 import { captureException } from '@sentry/nextjs'
 
 import { readJson } from '@/lib/comments/http'
-import {
-  badRequest,
-  memberRoute,
-  notFound,
-  rateLimited,
-  reply,
-  sweeper,
-  type RouteContext,
-  type RouteDeps,
-} from '@/lib/conversations/http'
+import { badRequest, conversationRoute, notFound, sweeper } from '@/lib/conversations/http'
 import { parseMessageBody, parseUntil } from '@/lib/conversations/rules'
-import { takeLimit } from '@/lib/members/account-http'
+import { reply } from '@/lib/http/reply'
 import { decodeCursor, isUuid } from '@/lib/members/page-cursor'
 import { profileOf, type Profile } from '@/lib/members/profiles'
+import { overLimit } from '@/lib/members/rate-limit'
+import type { RouteContext, RouteDeps } from '@/lib/members/route'
 import { memberTradeList } from '@/lib/members/schema'
 
 import { announce } from './announce'
@@ -43,10 +36,6 @@ import {
   SETTLE_ACTIONS,
   TRADE_ACTIONS,
   TRADE_LIMITS,
-  tradeEditsKey,
-  tradeReportsKey,
-  tradeReadsKey,
-  tradeSearchesKey,
 } from './rules'
 import { answersDue, tradeNews } from './news'
 import { reportTrade } from './safety'
@@ -59,12 +48,18 @@ export type TradeDeps = RouteDeps & {
   souls?: () => Promise<number[]>
 }
 
-type Context = Omit<RouteContext, 'viewer' | 'now'> & {
+type Context = Pick<RouteContext, 'db' | 'clock'> & {
   memberId: string
   premium: boolean
   now: Date
   souls: number[]
 }
+
+// Los topes son los de ./rules; aquí va la clave de cada uno.
+const EDITS = { key: 'trade-edits', ...TRADE_LIMITS.edit }
+const SEARCHES = { key: 'trade-searches', ...TRADE_LIMITS.search }
+const READS = { key: 'trade-reads', ...TRADE_LIMITS.read }
+const REPORTS = { key: 'trade-reports', ...TRADE_LIMITS.report }
 
 const unknownSoul = () => reply(404, { error: 'unknown_soul' })
 
@@ -77,7 +72,7 @@ const guarded = (
   deps: TradeDeps,
   run: (context: Context) => Promise<Response>,
 ): Promise<Response> =>
-  memberRoute(request, deps, { enabled: tradesEnabled, sweepNowAndThen }, async (context) => {
+  conversationRoute(request, deps, { enabled: tradesEnabled, sweepNowAndThen }, async (context) => {
     const { db, viewer, clock } = context
     const { memberId, premium } = viewer
     const souls = await (deps.souls ?? cachedSouls)()
@@ -93,8 +88,7 @@ async function characterOf(
   return (await profileOf(memberId, profileId, db)) ?? notFound()
 }
 
-const spendsEdit = ({ db, memberId, now }: Context) =>
-  takeLimit(db, tradeEditsKey(memberId), TRADE_LIMITS.edit, now.getTime())
+const spendsEdit = ({ db, memberId, now }: Context) => overLimit(db, memberId, EDITS, now.getTime())
 
 const params = (request: Request) => new URL(request.url).searchParams
 const named = (request: Request) => params(request).get('profile') ?? undefined
@@ -113,11 +107,9 @@ async function viewerOf(context: Context, request: Request) {
 
 /** Las dos lecturas que buscan entre toda la gente del servidor cuentan juntas. */
 const spendsSearch = ({ db, memberId, now }: Context) =>
-  takeLimit(db, tradeSearchesKey(memberId), TRADE_LIMITS.search, now.getTime())
+  overLimit(db, memberId, SEARCHES, now.getTime())
 
-const spendsRead = ({ db, memberId, now }: Context) =>
-  takeLimit(db, tradeReadsKey(memberId), TRADE_LIMITS.read, now.getTime())
-const tooManyReads = () => rateLimited(TRADE_LIMITS.read.windowMs)
+const spendsRead = ({ db, memberId, now }: Context) => overLimit(db, memberId, READS, now.getTime())
 
 /**
  * GET /api/intercambios/resumen?profile=: para la lista de almas, cuántas personas ofrecen cada una,
@@ -130,7 +122,8 @@ export function handleTradeSummary(request: Request, deps: TradeDeps = {}): Prom
     const profile = await characterOf(context, named(request))
     if (profile instanceof Response) return profile
     const { id: profileId, server } = profile
-    if (!(await spendsSearch(context))) return rateLimited(TRADE_LIMITS.search.windowMs)
+    const refused = await spendsSearch(context)
+    if (refused) return refused
     const { db, memberId, premium, now } = context
     const [waiting, souls] = await Promise.all([
       answersDue(db, memberId, now, FACES),
@@ -157,7 +150,8 @@ export function handleTradePeople(request: Request, deps: TradeDeps = {}): Promi
     if (soul !== undefined && !context.souls.includes(soul)) return unknownSoul()
     const viewer = await viewerOf(context, request)
     if (viewer instanceof Response) return viewer
-    if (!(await spendsSearch(context))) return rateLimited(TRADE_LIMITS.search.windowMs)
+    const refused = await spendsSearch(context)
+    if (refused) return refused
     const { souls, now } = context
     const page = await matchPeople(context.db, viewer, { souls, now, soul, after: cursor })
     const { people, next, fits } = page
@@ -175,7 +169,8 @@ export function handleTradePerson(
   deps: TradeDeps = {},
 ): Promise<Response> {
   return guarded(request, deps, async (context) => {
-    if (!(await spendsRead(context))) return tooManyReads()
+    const refused = await spendsRead(context)
+    if (refused) return refused
     const viewer = await viewerOf(context, request)
     if (viewer instanceof Response) return viewer
     const person = await readPerson(context.db, viewer, profileId, context)
@@ -209,7 +204,8 @@ async function ownList({ db, souls, now }: Context, { id, server }: Profile): Pr
 /** GET /api/intercambios/lista?profile=: lo que ofrece un personaje propio. */
 export function handleTradeList(request: Request, deps: TradeDeps = {}): Promise<Response> {
   return guarded(request, deps, async (context) => {
-    if (!(await spendsRead(context))) return tooManyReads()
+    const refused = await spendsRead(context)
+    if (refused) return refused
     const profile = await characterOf(context, named(request))
     return profile instanceof Response ? profile : ownList(context, profile)
   })
@@ -243,7 +239,8 @@ export function handleTradeListChange(request: Request, deps: TradeDeps = {}): P
       return badRequest()
     }
     const { db, memberId, clock } = context
-    if (!(await spendsEdit(context))) return rateLimited(TRADE_LIMITS.edit.windowMs)
+    const refused = await spendsEdit(context)
+    if (refused) return refused
     if (hold && !context.souls.includes(hold.monsterId)) return unknownSoul()
     const profile = await characterOf(context, profileId)
     if (profile instanceof Response) return profile
@@ -255,7 +252,8 @@ export function handleTradeListChange(request: Request, deps: TradeDeps = {}): P
 /** GET /api/intercambios/novedades: lo mismo que lleva /api/me, para ponerse al día sin recargar. */
 export function handleTradeNews(request: Request, deps: TradeDeps = {}): Promise<Response> {
   return guarded(request, deps, async (context) => {
-    if (!(await spendsRead(context))) return tooManyReads()
+    const refused = await spendsRead(context)
+    if (refused) return refused
     return reply(200, await tradeNews(context.db, context.memberId, context.now))
   })
 }
@@ -263,7 +261,8 @@ export function handleTradeNews(request: Request, deps: TradeDeps = {}): Promise
 /** GET /api/intercambios: los de la cuenta, con cualquiera de sus personajes (`myTrades`). */
 export function handleMyTrades(request: Request, deps: TradeDeps = {}): Promise<Response> {
   return guarded(request, deps, async (context) => {
-    if (!(await spendsRead(context))) return tooManyReads()
+    const refused = await spendsRead(context)
+    if (refused) return refused
     return reply(200, await myTrades(context.db, context.memberId, context.now))
   })
 }
@@ -277,7 +276,8 @@ export function handleTrade(request: Request, id: string, deps: TradeDeps = {}):
     const { db, memberId, now } = context
     const before = params(request).get('before')
     if (before && !decodeCursor(before)) return badRequest()
-    if (!(await spendsRead(context))) return tooManyReads()
+    const refused = await spendsRead(context)
+    if (refused) return refused
     const trade = await readTrade(db, memberId, id, now, before)
     return trade ? reply(200, { trade }) : notFound()
   })
@@ -365,7 +365,8 @@ export function handleOffer(request: Request, deps: TradeDeps = {}): Promise<Res
     ) {
       return badRequest()
     }
-    if (!(await spendsEdit(context))) return rateLimited(TRADE_LIMITS.edit.windowMs)
+    const refused = await spendsEdit(context)
+    if (refused) return refused
     const profile = await characterOf(context, profileId)
     if (profile instanceof Response) return profile
     const { db, memberId, clock } = context
@@ -390,7 +391,8 @@ export function handleCounterOffer(
     const { round } = fields
     const offer = parseOffer(context, fields)
     if (!offer || !isRound(round)) return badRequest()
-    if (!(await spendsEdit(context))) return rateLimited(TRADE_LIMITS.edit.windowMs)
+    const refused = await spendsEdit(context)
+    if (refused) return refused
     const { db, memberId, clock } = context
     const outcome = await counterOffer(db, memberId, id, { ...offer, round }, clock)
     return answer(context, outcome, { id })
@@ -419,7 +421,8 @@ export function handleTradeState(
       ? () => changeTrade(db, memberId, id, { action, round }, clock)
       : settle && (() => settleTrade(db, memberId, id, { action: settle, round }, clock))
     if (!run) return badRequest()
-    if (!(await spendsEdit(context))) return rateLimited(TRADE_LIMITS.edit.windowMs)
+    const refused = await spendsEdit(context)
+    if (refused) return refused
     return answer(context, await run(), { id })
   })
 }
@@ -435,7 +438,8 @@ export function handleTradeMessage(
     if (fields instanceof Response) return fields
     const body = parseMessageBody(fields.body)
     if (!body) return badRequest()
-    if (!(await spendsEdit(context))) return rateLimited(TRADE_LIMITS.edit.windowMs)
+    const refused = await spendsEdit(context)
+    if (refused) return refused
     const { db, memberId, clock } = context
     return answer(context, await sendMessage(db, memberId, id, body, clock), { id, status: 201 })
   })
@@ -455,7 +459,8 @@ export function handleTradeSeen(
     if (fields instanceof Response) return fields
     const until = parseUntil(fields.until)
     if (until === null) return badRequest()
-    if (!(await spendsEdit(context))) return rateLimited(TRADE_LIMITS.edit.windowMs)
+    const refused = await spendsEdit(context)
+    if (refused) return refused
     const { db, memberId, now } = context
     return (await markRead(db, memberId, id, until, now.getTime())) ? reply(204) : notFound()
   })
@@ -477,9 +482,8 @@ export function handleTradeReport(
     if (!isTradeReportReason(reason) || (eventId !== undefined && typeof eventId !== 'string')) {
       return badRequest()
     }
-    if (!(await takeLimit(db, tradeReportsKey(memberId), TRADE_LIMITS.report, now.getTime()))) {
-      return rateLimited(TRADE_LIMITS.report.windowMs)
-    }
+    const refused = await overLimit(db, memberId, REPORTS, now.getTime())
+    if (refused) return refused
     const result = await reportTrade(db, memberId, { tradeId: id, eventId, reason }, clock)
     if (result === 'own') return reply(403, { error: 'own' })
     return result === 'ok' ? reply(204) : notFound()

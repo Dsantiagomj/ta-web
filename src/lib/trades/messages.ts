@@ -4,7 +4,7 @@ import { and, eq, or, sql } from '@payloadcms/db-postgres/drizzle'
 
 import { isBarred, lockMemberComments } from '@/lib/comments/store'
 import { readUntil } from '@/lib/conversations/store'
-import { takeLimit } from '@/lib/members/account-http'
+import { takeLimit } from '@/lib/members/rate-limit'
 import { MemberGoneError } from '@/lib/members/gone'
 import { holdMember } from '@/lib/members/locks'
 import { isUuid } from '@/lib/members/page-cursor'
