@@ -55,7 +55,7 @@ describe('resolveNavigation', () => {
         row('mazmorras'),
       ],
     })
-    expect(keys(sections)).toEqual(['dofus', 'misiones', 'checklists', 'mazmorras'])
+    expect(keys(sections)).toEqual(['dofus', 'misiones', 'checklists', 'mazmorras', 'juegos'])
   })
 
   it('el nombre, el nombre completo y la frase de Torre ganan; vacíos, los de siempre', () => {
@@ -87,7 +87,14 @@ describe('resolveNavigation', () => {
     const { sections } = resolveNavigation({
       sections: [row('mazmorras'), row('mazmorras', { label: 'Otra' }), row('tienda')],
     })
-    expect(keys(sections)).toEqual(['mazmorras', 'misiones', 'dofus', 'checklists', 'clases'])
+    expect(keys(sections)).toEqual([
+      'mazmorras',
+      'misiones',
+      'dofus',
+      'checklists',
+      'juegos',
+      'clases',
+    ])
     expect(sections[0]!.label).toBe('Mazmorras')
   })
 
@@ -113,9 +120,11 @@ describe('resolveNavigation', () => {
 })
 
 describe('validateNavSections', () => {
-  const all = ['misiones', 'dofus', 'checklists', 'clases', 'mazmorras'].map((key) => row(key))
+  const all = ['misiones', 'dofus', 'checklists', 'juegos', 'clases', 'mazmorras'].map((key) =>
+    row(key),
+  )
 
-  it('acepta las cinco secciones, en cualquier orden', () => {
+  it('acepta las seis secciones, en cualquier orden', () => {
     expect(validateNavSections(all)).toBe(true)
     expect(validateNavSections([...all].reverse())).toBe(true)
   })
@@ -166,7 +175,7 @@ describe('el global Navegación', () => {
   it('las secciones empiezan con el menú de siempre y no se añaden ni se borran', () => {
     expect(sections.type).toBe('array')
     expect(sections.defaultValue).toEqual(navigationDefaults.sections)
-    expect(sections).toMatchObject({ minRows: 5, maxRows: 5 })
+    expect(sections).toMatchObject({ minRows: 6, maxRows: 6 })
     expect(sections.validate).toBeTypeOf('function')
     expect(rowFields.get('key')).toMatchObject({ type: 'select', admin: { readOnly: true } })
   })

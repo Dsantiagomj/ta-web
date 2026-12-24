@@ -35,6 +35,8 @@ describe('GET /sitemap.xml', () => {
     const xml = await response.text()
     expect(xml).toContain('/aprendizaje-escudero</loc>')
     expect(xml.match(/\/premium<\/loc>/g)).toHaveLength(1)
+    for (const path of ['/juegos', '/juegos/mapa', '/juegos/monstruo'])
+      expect(xml).toContain(`${path}</loc>`)
     // Las novedades cambian con la última que ya salió, no con la propuesta del próximo release.
     expect(xml).toContain(
       `/novedades</loc>\n<lastmod>${newsDays()[0].date}T00:00:00.000Z</lastmod>`,

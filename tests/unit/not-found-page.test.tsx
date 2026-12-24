@@ -41,6 +41,7 @@ describe('la página 404', () => {
       ['Misiones y logros', '/metalogros'],
       ['Dofus', '/guias-dofus'],
       ['Checklists', '/checklists'],
+      ['Juegos', '/juegos'],
       ['Volver a la portada', '/'],
     ])
   })

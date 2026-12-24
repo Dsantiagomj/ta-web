@@ -346,7 +346,15 @@ describe('los colores de ciudad de theme.css', () => {
 // raised de cada tema. El de la sección también va en el menú de la cabecera, sobre la barra.
 describe('los colores compartidos de theme.css', () => {
   const STATUS = ['success', 'warning', 'danger', 'info'] as const
-  const SECTIONS = ['misiones', 'logros', 'dofus', 'checklists', 'clases', 'mazmorras'] as const
+  const SECTIONS = [
+    'misiones',
+    'logros',
+    'dofus',
+    'checklists',
+    'juegos',
+    'clases',
+    'mazmorras',
+  ] as const
 
   it('cada color de estado y de sección pasa 4,5:1 sobre bg, surface y raised de cada tema', () => {
     for (const theme of THEMES) {

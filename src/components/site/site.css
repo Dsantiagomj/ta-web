@@ -98,10 +98,9 @@ html {
 
 /* Desde 768px entra la píldora. --hdr-side es lo que mide el lado más ancho, medido en el
    navegador con las cuentas encendidas: de 768 a 1199px, las acciones (11,3rem: «Apariencia»,
-   «Entrar» y el menú; el logo mide 7,6rem); desde 1200px, el logo y el menú (23,1rem en macOS,
-   unos 23,7rem en el Chromium de Linux de CI, que pinta el texto más ancho; las acciones,
-   8,2rem). Cada valor lleva un poco de holgura; desde 1200px, la justa para que a 1440px la
-   pista quepa entera en la píldora.
+   «Entrar» y el menú; el logo mide 7,6rem); desde 1200px, el logo y el menú con sus tres
+   secciones (29,3rem en macOS, unos 29,9rem en el Chromium de Linux de CI, que pinta el texto
+   más ancho; las acciones, 8,2rem). Con otra sección en el menú hay que volver a medirlo.
    Con él, la píldora mide lo que cabe sin pisarlo, entre 20 y 30rem (100cqw es el ancho útil
    de la barra). */
 @media (min-width: 48rem) {
@@ -122,7 +121,7 @@ html {
 
 @media (min-width: 75rem) {
   .site-hdr__in {
-    --hdr-side: 24rem;
+    --hdr-side: 30rem;
   }
 }
 
@@ -448,9 +447,11 @@ body:has(main.ck, main.plan, main.quest--compact) .kofi-dock {
 }
 
 /* La sección de la página (pageSection en su <main>) lleva su color en el menú: las guías
-   de misión y los logros, Misiones; las guías de Dofus y las checklists, Dofus. */
+   de misión y los logros, Misiones; las guías de Dofus y las checklists, Dofus; los juegos,
+   Juegos. */
 body:has(main[data-section='misiones']) .site-nav__item[data-section='misiones'] > .np,
-body:has(main[data-section='dofus']) .site-nav__item[data-section='dofus'] > .np {
+body:has(main[data-section='dofus']) .site-nav__item[data-section='dofus'] > .np,
+body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .np {
   color: var(--color-section);
 }
 

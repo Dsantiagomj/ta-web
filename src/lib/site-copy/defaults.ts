@@ -119,7 +119,14 @@ export const indexTextDefaults = {
 }
 
 /** Las secciones del menú, en el orden de siempre. Su dirección, icono y color van en el código. */
-export const NAV_SECTION_KEYS = ['misiones', 'dofus', 'checklists', 'clases', 'mazmorras'] as const
+export const NAV_SECTION_KEYS = [
+  'misiones',
+  'dofus',
+  'checklists',
+  'juegos',
+  'clases',
+  'mazmorras',
+] as const
 
 export type SectionKey = (typeof NAV_SECTION_KEYS)[number]
 
@@ -157,6 +164,9 @@ export const navigationDefaults = {
       description: 'Las guías de Dofus y los checklists para conseguirlos.',
     }),
     navRow('checklists', 'Checklists', 'Checklists'),
+    navRow('juegos', 'Juegos', 'Juegos', {
+      description: 'Adivina el mapa y adivina el monstruo, con un reto nuevo cada día.',
+    }),
     navRow('clases', 'Clases', 'Clases', { soon: true }),
     navRow('mazmorras', 'Mazmorras', 'Mazmorras', { soon: true }),
   ],

@@ -89,6 +89,8 @@ import * as migration_20261224_000500_legal_texts_board_reports from './20261224
 import * as migration_20261224_001500_legal_texts_trades from './20261224_001500_legal_texts_trades';
 import * as migration_20261224_155607_member_game from './20261224_155607_member_game';
 import * as migration_20261224_180000_navegacion_juegos from './20261224_180000_navegacion_juegos';
+import * as migration_20261224_180100_navegacion_juegos_fila from './20261224_180100_navegacion_juegos_fila';
+import * as migration_20261224_181000_legal_texts_games from './20261224_181000_legal_texts_games';
 
 export const migrations = [
   {
@@ -545,5 +547,15 @@ export const migrations = [
     up: migration_20261224_180000_navegacion_juegos.up,
     down: migration_20261224_180000_navegacion_juegos.down,
     name: '20261224_180000_navegacion_juegos',
+  },
+  {
+    up: migration_20261224_180100_navegacion_juegos_fila.up,
+    down: migration_20261224_180100_navegacion_juegos_fila.down,
+    name: '20261224_180100_navegacion_juegos_fila',
+  },
+  {
+    up: migration_20261224_181000_legal_texts_games.up,
+    down: migration_20261224_181000_legal_texts_games.down,
+    name: '20261224_181000_legal_texts_games'
   },
 ];

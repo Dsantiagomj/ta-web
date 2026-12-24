@@ -2,6 +2,8 @@ import { cachedList } from '@/lib/site/cached-read'
 import { ACHIEVEMENT_PAGES_TAG } from '@/lib/achievements/cache'
 import { CHECKLISTS_TAG } from '@/lib/checklists/cache'
 import { DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
+import { GAMES_PATH } from '@/lib/games/path'
+import { GAMES } from '@/lib/games/rules'
 import { GUIDE_PAGES_TAG } from '@/lib/guides/cache'
 import { newsDays } from '@/lib/news/news'
 import { NEWS_PATH } from '@/lib/news/path'
@@ -34,13 +36,16 @@ const readData = cachedList(
 )
 
 export async function GET(): Promise<Response> {
-  // /premium y /novedades son páginas públicas sin documento en el panel: no salen de la
+  // /premium, los juegos y /novedades son páginas públicas sin documento en el panel: no salen de la
   // lectura. Las novedades cambian con la última publicada.
   const origin = SITE_URL.replace(/\/+$/, '')
   const entries = sitemapEntries(await readData(), SITE_URL)
   const known = new Set(entries.map((entry) => entry.url))
   const own = [
     { url: `${origin}/premium` },
+    ...[GAMES_PATH, ...GAMES.map((game) => `${GAMES_PATH}/${game}`)].map((path) => ({
+      url: `${origin}${path}`,
+    })),
     {
       url: `${origin}${NEWS_PATH}`,
       lastModified: new Date(`${newsDays()[0].date}T00:00:00Z`),
