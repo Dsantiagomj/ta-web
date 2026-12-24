@@ -9,7 +9,7 @@ import { apiFetch } from '@/lib/site/api-fetch'
 
 import { CodeField, useAccountCode } from './AccountCode'
 import { Dialog } from '@/components/ui/Dialog'
-import { privacidadStrings, type RemoveErrorCode } from './strings'
+import { privacidadStrings, type RemoveErrorCode, type Written } from './strings'
 
 const s = privacidadStrings.remove
 
@@ -27,9 +27,9 @@ export function errorCodeFor(status: number, body: unknown): RemoveErrorCode {
 /**
  * «Eliminar la cuenta». El diálogo pide el correo escrito y el código que llega a ese correo
  * (SA-03), con contraseña o sin ella. Al borrarse, se limpia el progreso de este navegador sin
- * enviarlo (la cuenta ya no existe) y se vuelve al inicio. `board`: el tablero está encendido.
+ * enviarlo (la cuenta ya no existe) y se vuelve al inicio. `written`: qué más se puede haber escrito.
  */
-export function DeleteAccount({ email, board = false }: { email: string; board?: boolean }) {
+export function DeleteAccount({ email, ...written }: { email: string } & Written) {
   const id = useId()
   const code = useAccountCode('delete')
   const [open, setOpen] = useState(false)
@@ -97,7 +97,7 @@ export function DeleteAccount({ email, board = false }: { email: string; board?:
           <div className="mb-copy">
             <p>{s.lead}</p>
             <ul className="mb-list">
-              {(board ? s.itemsBoard : s.items).map((item) => (
+              {s.items(written).map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>

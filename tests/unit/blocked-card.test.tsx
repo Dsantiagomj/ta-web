@@ -38,6 +38,12 @@ const unblock = (name: string) =>
   )
 
 describe('BlockedCard', () => {
+  it('con los intercambios encendidos, dice que el bloqueo vale también en ellos', () => {
+    expect(host.textContent).not.toContain('almas')
+    act(() => root.render(<BlockedCard people={people} trades />))
+    expect(host.textContent).toContain('ni ofrecerte cambios')
+  })
+
   it('desbloquea a una persona, lo dice y lleva el foco al título', async () => {
     expect(names()).toEqual(['Kiwi', 'Nara'])
     expect(host.textContent).toContain('Desde el 20 de diciembre de 2026')

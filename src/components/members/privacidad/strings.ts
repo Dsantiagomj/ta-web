@@ -1,12 +1,16 @@
 // Los textos de /cuenta/privacidad (DESIGN.md, `/cuenta`, Privacidad). Un solo sitio, sin cifras.
 
+/** Lo que, además, se puede haber escrito: con el tablero o los intercambios encendidos. */
+export type Written = { board?: boolean; trades?: boolean }
+
 // Lo que borra `deleteAccountData` (src/lib/members/account-data.ts).
-const removedItems = (...board: string[]) => [
+const removedItems = ({ board, trades }: Written) => [
   'tu perfil y tus cuentas vinculadas,',
   'tus personajes y todo su progreso,',
   'tus notas, tus guías guardadas y tus grupos,',
   'tus comentarios en las guías,',
-  ...board,
+  ...(board ? ['tus anuncios y mensajes del tablero,'] : []),
+  ...(trades ? ['tus intercambios de almas, también los que están en marcha,'] : []),
   'tus sesiones abiertas,',
   'el progreso guardado en este navegador.',
 ]
@@ -44,6 +48,9 @@ export const privacidadStrings = {
     title: 'Personas bloqueadas',
     intro:
       'No ves sus anuncios ni sus mensajes en el tablero, y no pueden responder a los tuyos. No saben que las bloqueaste.',
+    // Con los intercambios de almas encendidos, el bloqueo vale también en ellos.
+    introTrades:
+      'No ves sus anuncios, sus mensajes ni sus almas, y no pueden responder a los tuyos ni ofrecerte cambios. No saben que las bloqueaste.',
     since: (date: string) => `Desde el ${date}`,
     /** Quien borró el personaje por el que se le bloqueó. */
     deleted: 'Un personaje borrado',
@@ -72,11 +79,12 @@ export const privacidadStrings = {
   data: {
     title: 'Tus datos',
     // Lo que lleva el archivo: `AccountExport` (src/lib/members/account-data.ts).
-    intro:
-      'Descarga todo lo que guardamos de ti en un archivo JSON: tu perfil, tus personajes, tu progreso, tus notas, tus guías guardadas, tus grupos, tus comentarios y tus sesiones. Nunca incluye contraseñas ni claves de acceso.',
-    // Con el tablero de anuncios encendido (`boardEnabled`).
-    introBoard:
-      'Descarga todo lo que guardamos de ti en un archivo JSON: tu perfil, tus personajes, tu progreso, tus notas, tus guías guardadas, tus grupos, tus comentarios, lo que escribiste en el tablero y tus sesiones. Nunca incluye contraseñas ni claves de acceso.',
+    intro: ({ board, trades }: Written) =>
+      `Descarga todo lo que guardamos de ti en un archivo JSON: tu perfil, tus personajes, tu progreso, tus notas, tus guías guardadas, tus grupos, tus comentarios${
+        board ? ', lo que escribiste en el tablero' : ''
+      }${
+        trades ? ', las almas que ofreces, tus intercambios con lo que escribiste en ellos' : ''
+      } y tus sesiones. Nunca incluye contraseñas ni claves de acceso.`,
     download: 'Descargar mis datos',
     pending: 'Preparando el archivo…',
     done: 'Archivo descargado.',
@@ -93,9 +101,7 @@ export const privacidadStrings = {
     open: 'Eliminar mi cuenta…',
     dialogTitle: 'Eliminar tu cuenta',
     lead: 'Esto borra para siempre:',
-    items: removedItems(),
-    // Con el tablero de anuncios encendido (`boardEnabled`).
-    itemsBoard: removedItems('tus anuncios y mensajes del tablero,'),
+    items: removedItems,
     undone: 'No hay forma de recuperarlo después.',
     emailLabel: (email: string) => `Escribe ${email} para confirmar`,
     emailPlaceholder: 'Tu correo',

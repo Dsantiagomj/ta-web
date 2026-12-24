@@ -21,10 +21,10 @@ export type BlockedPerson = {
 }
 
 /**
- * A quién bloqueó en el tablero de anuncios, y deshacerlo. La página solo la pone si hay alguien;
+ * A quién bloqueó en el tablero o en un intercambio, y deshacerlo. La página solo la pone si hay alguien;
  * al desbloquear a la última persona, la tarjeta se queda y lo dice.
  */
-export function BlockedCard({ people }: { people: BlockedPerson[] }) {
+export function BlockedCard({ people, trades }: { people: BlockedPerson[]; trades?: boolean }) {
   const [rows, setRows] = useState(people)
   const [busy, setBusy] = useState<string | null>(null)
   const [said, setSaid] = useState<{ text: string; failed: boolean } | null>(null)
@@ -48,7 +48,7 @@ export function BlockedCard({ people }: { people: BlockedPerson[] }) {
       <h2 className="mb-h2" id="priv-bloqueos" ref={title} tabIndex={-1}>
         {s.title}
       </h2>
-      <p className="mb-copy">{s.intro}</p>
+      <p className="mb-copy">{trades ? s.introTrades : s.intro}</p>
       {rows.length > 0 && (
         <ul className="mb-sessions" aria-label={s.title}>
           {rows.map((row) => (
