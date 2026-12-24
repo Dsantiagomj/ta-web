@@ -1,6 +1,6 @@
 // Cómo se ordena la lista de personajes (DESIGN.md, Character switcher). La pintan el menú de la
 // cuenta (`CharacterPicker`) y «Progreso de» en las checklists y el planificador
-// (`character-ui.ts`), y las dos tienen que decir lo mismo. Premium no tiene tope de personajes
+// (`character-chip.ts`), y las dos tienen que decir lo mismo. Premium no tiene tope de personajes
 // (S23): desde el quinto la lista lleva buscador y sube los últimos usados.
 import { RECENT_CHARACTERS_KEY } from '@/lib/browser-storage/keys'
 import {
