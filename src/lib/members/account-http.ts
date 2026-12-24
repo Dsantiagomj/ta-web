@@ -14,7 +14,9 @@ import { createHmac } from 'node:crypto'
 import { sql } from '@payloadcms/db-postgres/drizzle'
 import { boardRateKeys } from '@/lib/board/rules'
 import { commentRateKeys } from '@/lib/comments/rules'
-import { readTextLimited } from '@/lib/http/body'
+import { readJsonBody } from '@/lib/http/json'
+import { originIsOurs } from '@/lib/http/origin'
+import { NO_STORE, reply } from '@/lib/http/reply'
 import { tradeRateKeys } from '@/lib/trades/rules'
 import { captureException, captureMessage } from '@sentry/nextjs'
 
@@ -58,7 +60,6 @@ export type AccountDeps = {
   env?: Env
 }
 
-const NO_STORE = 'private, no-store'
 /** Exportar: una descarga por minuto en ráfaga corta; borrar: pocos intentos. */
 export const EXPORT_LIMIT = { max: 5, windowMs: 60_000 } as const
 export const DELETE_LIMIT = { max: 5, windowMs: 10 * 60_000 } as const
@@ -73,25 +74,8 @@ export const CODE_CHECK_LIMIT = { max: 5, windowMs: 10 * 60_000 } as const
 export const CODE_CHECK_DAILY_LIMIT = { max: 20, windowMs: 24 * 60 * 60_000 } as const
 const MAX_BODY_BYTES = 4 * 1024
 
-function reply(status: number, body?: unknown, extra: Record<string, string> = {}): Response {
-  const headers = { 'Cache-Control': NO_STORE, ...extra }
-  return body === undefined
-    ? new Response(null, { status, headers })
-    : Response.json(body, { status, headers })
-}
-
 function rateLimited(limit: { windowMs: number }): Response {
   return reply(429, { error: 'rate_limited' }, { 'Retry-After': String(limit.windowMs / 1000) })
-}
-
-function siteOrigin(request: Request, env: Env): string {
-  return new URL(memberAuthOptions(env).baseURL ?? request.url).origin
-}
-
-/** Un POST vale solo si su Origin es el del sitio: sin Origin o con otro, no (CSRF). */
-function originIsOurs(request: Request, env: Env): boolean {
-  const origin = request.headers.get('origin')
-  return origin !== null && origin === siteOrigin(request, env)
 }
 
 /**
@@ -155,27 +139,8 @@ async function whoIs(request: Request, deps: AccountDeps, db: Drizzle): Promise<
   return { memberId: session.user.id, email: session.user.email }
 }
 
-/**
- * El cuerpo JSON de un objeto, sin leer más de `MAX_BODY_BYTES` (SA-05): la respuesta de error
- * (415, 413 o 400) o el objeto.
- */
-async function readJsonObject(request: Request): Promise<Response | Record<string, unknown>> {
-  if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
-    return reply(415)
-  }
-  const text = await readTextLimited(request, MAX_BODY_BYTES)
-  if (text === null) return reply(413, { error: 'too_large' })
-  let body: unknown
-  try {
-    body = JSON.parse(text)
-  } catch {
-    return reply(400, { error: 'invalid_json' })
-  }
-  if (typeof body !== 'object' || body === null || Array.isArray(body)) {
-    return reply(400, { error: 'invalid_body' })
-  }
-  return body as Record<string, unknown>
-}
+/** El cuerpo JSON de un objeto, sin leer más de `MAX_BODY_BYTES` (SA-05), o la respuesta de error. */
+const readJsonObject = (request: Request) => readJsonBody(request, { maxBytes: MAX_BODY_BYTES })
 
 function codeTarget(who: Who, action: AccountCodeAction, env: Env): AccountCodeTarget {
   const secret = memberAuthOptions(env).secret
