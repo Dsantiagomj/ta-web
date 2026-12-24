@@ -2,16 +2,7 @@
 // con ello. Quien modera ve lo reportado y unos pocos mensajes de alrededor, nunca la conversación
 // entera ni lo que nadie ha reportado. Solo lo importa la moderación del panel, que comprueba el
 // permiso.
-import {
-  and,
-  count,
-  desc,
-  eq,
-  inArray,
-  isNotNull,
-  isNull,
-  sql,
-} from '@payloadcms/db-postgres/drizzle'
+import { and, count, eq, inArray, isNotNull, isNull, sql } from '@payloadcms/db-postgres/drizzle'
 import { alias, unionAll } from '@payloadcms/db-postgres/drizzle/pg-core'
 
 import { blockedByPanel } from '@/lib/comments/store'
@@ -199,19 +190,26 @@ async function personItems(
       sql`${other.id} = case when ${byFrom} then ${fromProfileId} else ${toProfileId} end`,
     )
     .where(inArray(memberTradeReport.id, ids))
-  const latest = await Promise.all(
-    rows.map(({ trade }) =>
-      db
-        .select(written)
-        .from(memberTradeEvent)
-        .innerJoin(memberTrade, eq(memberTrade.id, memberTradeEvent.tradeId))
-        .innerJoin(memberProfile, writer)
-        .where(and(eq(memberTradeEvent.tradeId, trade.id), isNotNull(memberTradeEvent.body)))
-        .orderBy(desc(memberTradeEvent.createdAt), desc(memberTradeEvent.id))
-        .limit(2 * AROUND),
-    ),
-  )
-  return rows.map(({ report, ...row }, i) => ({
+  // Una consulta para todos: con una por reporte, una página llena ocuparía todas las conexiones.
+  const latest = await db
+    .select({ tradeId: memberTradeEvent.tradeId, ...written })
+    .from(memberTradeEvent)
+    .innerJoin(memberTrade, eq(memberTrade.id, memberTradeEvent.tradeId))
+    .innerJoin(memberProfile, writer)
+    .where(
+      and(
+        inArray(
+          memberTradeEvent.tradeId,
+          rows.map(({ trade }) => trade.id),
+        ),
+        sql`${memberTradeEvent.id} in (
+          select e.id from ${memberTradeEvent} e
+          where e.trade_id = ${memberTrade.id} and e.body is not null
+          order by e.created_at desc, e.id desc limit ${2 * AROUND})`,
+      ),
+    )
+    .orderBy(memberTradeEvent.createdAt, memberTradeEvent.id)
+  return rows.map(({ report, ...row }) => ({
     kind: 'person',
     id: report.id,
     ...itemOf(row, now),
@@ -219,7 +217,9 @@ async function personItems(
     createdAt: report.createdAt.toISOString(),
     hidden: false,
     reason: reasonOf(report),
-    around: latest[i]!.reverse().map((one) => toNear({ ...one, after: false })),
+    around: latest
+      .filter((one) => one.tradeId === row.trade.id)
+      .map((one) => toNear({ ...one, after: false })),
   }))
 }
 
