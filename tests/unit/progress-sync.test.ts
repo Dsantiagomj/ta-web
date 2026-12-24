@@ -196,6 +196,139 @@ describe('escrituras en la cola', () => {
   })
 })
 
+describe('al irse de la página, sin esperar turno', () => {
+  /** El candado que no contesta a tiempo: la página muere antes. */
+  const late = { request: () => new Promise(() => {}) } as unknown as LockManager
+  const posts = (api: ReturnType<typeof server>) => api.calls.filter((c) => c.method === 'POST')
+  const bind = (state: object) =>
+    localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, ...state }))
+  const leave = () => window.dispatchEvent(new Event('pagehide'))
+
+  it('lo pendiente sale en ese momento, aunque el candado no conteste', async () => {
+    bind({ profile: 'lin' })
+    const api = okServer()
+    await started(make(api.fetch, { locks: late }))
+    tick('1', 100)
+    leave()
+    // Sin esperar a nada: la petición ya está hecha.
+    expect(posts(api)).toMatchObject([
+      { keepalive: true, body: { profile: 'lin', entries: [{ key: '1' }] } },
+    ])
+    await advance(0)
+    expect(readQueue(localStorage)).toEqual([])
+  })
+
+  it('ocultarse y cerrarse seguidos envían una vez; una marca entre los dos también sale', async () => {
+    const api = okServer()
+    await started(make(api.fetch, { locks: late }))
+    tick('1', 100)
+    leave()
+    leave()
+    expect(posts(api)).toHaveLength(1)
+    tick('2', 101)
+    leave()
+    expect(posts(api)[1]?.body?.entries).toMatchObject([{ key: '1' }, { key: '2' }])
+    await advance(0)
+    expect(readQueue(localStorage)).toEqual([])
+  })
+
+  it('sin nada pendiente no envía', async () => {
+    const api = okServer()
+    await started(make(api.fetch, { locks: late }))
+    leave()
+    await advance(0)
+    expect(posts(api)).toEqual([])
+  })
+
+  it('si el servidor pidió esperar (429), espera, y con la página viva sale después', async () => {
+    const api = okServer()
+    await started(make(api.fetch))
+    tick('1', 100)
+    bind({ retryAt: Date.now() + 30_000 })
+    leave()
+    await advance(29_000)
+    expect(posts(api)).toEqual([])
+    await advance(1_500)
+    expect(posts(api)).toHaveLength(1)
+  })
+
+  it('lo que solo sabe esta pestaña sale entero en ese momento, aunque vaya en varios trozos', async () => {
+    bind({ profile: 'lin' })
+    const api = server((call) =>
+      // Al cerrarse, la página no llega a ver ninguna respuesta.
+      call.method === 'POST'
+        ? new Promise<Response>(() => {})
+        : json({ profile: 'lin', now: 5_000_000, entries: [] }),
+    )
+    const onlyHere = Array.from({ length: 600 }, (_, i) => ({
+      kind: 'quest' as const,
+      key: String(i),
+      at: 100,
+      value: { o: 'done' },
+    }))
+    make(api.fetch, { locks: late }).start(onlyHere)
+    await advance(0)
+    leave()
+    expect(posts(api).flatMap((c) => c.body?.entries ?? [])).toHaveLength(600)
+  })
+
+  it('un 429 a otro envío frena también los trozos que faltaban', async () => {
+    bind({ profile: 'lin' })
+    const answers: ((response: Response) => void)[] = []
+    const api = server((call) =>
+      call.method === 'POST'
+        ? new Promise<Response>((answer) => answers.push(answer))
+        : json({ profile: 'lin', now: 5_000_000, entries: [] }),
+    )
+    await started(make(api.fetch))
+    const progress = readProgress(localStorage)
+    for (let i = 0; i < 600; i++) progress.quests[String(i)] = { o: 'done', at: 100 }
+    writeProgress(localStorage, progress)
+    await advance(FLUSH_DELAY_MS)
+    leave()
+    expect(answers).toHaveLength(2)
+    answers[0]!(json({}, { status: 429, headers: { 'retry-after': '30' } }))
+    await advance(0)
+    answers[1]!(json({ stored: 500, skipped: 0, now: 5_000_000 }))
+    await advance(0)
+    expect(posts(api)).toHaveLength(2)
+    expect(readQueue(localStorage)).toHaveLength(100)
+  })
+
+  it('lo que va en varios trozos sigue yendo al personaje que se deja si otra pestaña lo cambia', async () => {
+    bind({ profile: 'lin' })
+    const api = server((call) => {
+      // Otra pestaña cambia de personaje en cuanto sale el primer trozo.
+      if (call.method === 'POST') bind({ profile: 'kiwi', importId: 'de-kiwi' })
+      return json({ stored: 1, skipped: 0, now: 5_000_000, entries: [] })
+    })
+    await started(make(api.fetch, { locks: late }))
+    const progress = readProgress(localStorage)
+    for (let i = 0; i < 600; i++) progress.quests[String(i)] = { o: 'done', at: 100 }
+    writeProgress(localStorage, progress)
+    leave()
+    await advance(0)
+    expect(posts(api)).toHaveLength(2)
+    for (const { body } of posts(api)) {
+      expect(body).toMatchObject({ profile: 'lin' })
+      expect(body).not.toHaveProperty('import')
+    }
+    // La importación que empezó el otro personaje no es de este envío.
+    expect(readState(localStorage).importId).toBe('de-kiwi')
+  })
+
+  it('va en la importación que está a medias, y al vaciar la cola la olvida', async () => {
+    bind({ profile: 'lin', importId: 'lote' })
+    const api = okServer()
+    await started(make(api.fetch, { locks: late }))
+    tick('1', 100)
+    leave()
+    expect(posts(api)).toMatchObject([{ body: { import: 'lote' } }])
+    await advance(0)
+    expect(readState(localStorage)).not.toHaveProperty('importId')
+  })
+})
+
 describe('sin red y errores del servidor', () => {
   it('sin red la cola se queda y se reintenta al volver la red', async () => {
     let offline = true

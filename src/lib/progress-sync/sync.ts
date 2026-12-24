@@ -4,13 +4,13 @@
 //
 // - Las escrituras se apuntan solas: todo guardado de `ta-web:progress` pasa por su almacén y
 //   este módulo lo escucha (`onProgressWrite`), saca lo que cambió y lo deja en la cola
-//   (queue.ts), en localStorage. Se envía con un retraso (debounce) y, sin él, al ocultar la
-//   pestaña (`visibilitychange`) o cerrarla (`pagehide`).
+//   (queue.ts), en localStorage. Se envía con un retraso (debounce) y, sin él ni esperar turno, al
+//   ocultar la pestaña (`visibilitychange`) o cerrarla (`pagehide`).
 // - Sin red, o con el servidor caído, la cola se queda y se reintenta con espera creciente y
 //   al volver la red. Con un 429 se espera lo que diga `Retry-After`; con un 401 se deja de
 //   sincronizar y la cola se queda.
-// - Un solo envío a la vez entre todas las pestañas: Web Locks si el navegador los tiene y, si no,
-//   un préstamo con caducidad en localStorage (el que ven todas las pestañas).
+// - Salvo al irse, un solo envío a la vez entre todas las pestañas: Web Locks si el navegador los
+//   tiene y, si no, un préstamo con caducidad en localStorage (el que ven todas las pestañas).
 // - Traer lo del servidor: todo al arrancar, lo nuevo al volver a la pestaña, y se mezcla con
 //   `mergeProgress`, nunca a mano.
 import { LOCK_KEY, PROGRESS_KEY } from '@/lib/browser-storage/keys'
@@ -413,6 +413,43 @@ export function createSync(deps: SyncDeps): Sync {
     }
   }
 
+  /** Envía todo lo pendiente. Lo llama quien tiene el turno, o quien no puede esperarlo (`onPageHide`). */
+  async function drain(keepalive: boolean): Promise<FlushResult> {
+    const { profile = null } = readState(storage)
+    const queued = pending()
+    // Lo que no está en la cola solo lo sabe esta pestaña: va delante y, al irse, sale todo a la vez.
+    // El resto espera su respuesta, trozo a trozo: la cola sobrevive a la página.
+    const onlyHere = withoutSent(queued, readQueue(storage))
+    const first = new Set(onlyHere)
+    queued.sort((a, b) => Number(first.has(b)) - Number(first.has(a)))
+    const chunks = chunkEntries(queued)
+    let together = keepalive ? Math.max(1, chunkEntries(onlyHere).length) : 1
+    do {
+      // En cada vuelta: sin turno, el 429 puede llegar por otro envío.
+      const wait = (readState(storage).retryAt ?? 0) - now()
+      if (wait > 0) {
+        schedule(wait)
+        return 'rate-limited'
+      }
+      // Siempre al personaje del que se leyó: sin turno, otra pestaña puede cambiarlo entre medias.
+      const outcomes = await Promise.all(
+        chunks.splice(0, together).map((chunk) => send(chunk, keepalive, false, profile)),
+      )
+      const failed = outcomes.find((outcome) => outcome !== 'ok')
+      if (failed) return failed
+      together = 1
+    } while (chunks.length > 0)
+    // Si este envío vació la cola, la importación ya subió todo: lo que se marque después no va
+    // en ella. Con la cola ya vacía no hay nada suyo enviado todavía y se queda.
+    const state = readState(storage)
+    const same = (state.profile ?? null) === profile
+    if (same && state.importId && queued.length > 0 && readQueue(storage).length === 0) {
+      const { importId: _done, ...rest } = state
+      writeState(storage, rest)
+    }
+    return 'ok'
+  }
+
   async function flush(
     options: {
       wait?: boolean
@@ -424,26 +461,7 @@ export function createSync(deps: SyncDeps): Sync {
     keep(options.extra ?? [])
     if (options.importId && unsaved.length > 0) unnoted = options.importId
     if (stopped) return 'stopped'
-    const turn = await withTurn(options.wait === true, async (): Promise<FlushResult> => {
-      const wait = (readState(storage).retryAt ?? 0) - now()
-      if (wait > 0) {
-        schedule(wait)
-        return 'rate-limited'
-      }
-      const queued = pending()
-      for (const chunk of chunkEntries(queued)) {
-        const outcome = await send(chunk, options.keepalive === true)
-        if (outcome !== 'ok') return outcome
-      }
-      // Si este envío vació la cola, la importación ya subió todo: lo que se marque después no va
-      // en ella. Con la cola ya vacía no hay nada suyo enviado todavía y se queda.
-      const state = readState(storage)
-      if (state.importId && queued.length > 0 && readQueue(storage).length === 0) {
-        const { importId: _done, ...rest } = state
-        writeState(storage, rest)
-      }
-      return 'ok'
-    })
+    const turn = await withTurn(options.wait === true, () => drain(options.keepalive === true))
     return turn ? turn.value : 'busy'
   }
 
@@ -486,17 +504,21 @@ export function createSync(deps: SyncDeps): Sync {
   }
 
   /**
-   * Al ocultar la pestaña o cerrarla. Lo que no cupo en la cola solo está aquí y la página puede
-   * morir antes de que conteste el candado, así que sale en este momento y sin turno: enviarlo dos
-   * veces no cambia nada. La cola sobrevive a la pestaña y sí espera el suyo.
+   * Al ocultar la pestaña o cerrarla: lo pendiente sale en este momento y sin turno, porque la página
+   * puede morir antes de que conteste el candado y la cuenta no lo tendría hasta volver a la web.
+   * Enviarlo dos veces no cambia nada, pero al irse suelen llegar los dos avisos seguidos: lo que ya
+   * está saliendo no se repite.
    */
+  let leaving: string | undefined
   const onPageHide = () => {
     clearTimer()
-    keep([])
-    if (!stopped && (readState(storage).retryAt ?? 0) <= now()) {
-      for (const chunk of chunkEntries(unsaved)) void send(chunk, true)
-    }
-    void flush({ keepalive: true })
+    if (stopped) return
+    const all = JSON.stringify(pending())
+    if (all === leaving) return
+    leaving = all
+    void drain(true).finally(() => {
+      if (leaving === all) leaving = undefined
+    })
   }
   const onVisibility = () => {
     if (doc?.visibilityState === 'hidden') onPageHide()
