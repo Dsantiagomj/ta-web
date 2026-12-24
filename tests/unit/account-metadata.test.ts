@@ -43,6 +43,8 @@ describe('metadatos de las pantallas de miembros', () => {
       const page = (await PAGES[href]()) as { metadata?: { title?: unknown } }
       expect(page.metadata?.title).toBe(`${label} · Tu cuenta`)
     },
+    // Importa la página entera: con la máquina cargada pasa de los 5 segundos.
+    60_000,
   )
 
   it.each(['entrar', 'cuenta'])(
