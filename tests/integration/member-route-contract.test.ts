@@ -5,6 +5,7 @@ import type { Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  guidePublishedInPayload,
   handleCommentDelete,
   handleCommentPatch,
   handleCommentReport,
@@ -23,6 +24,7 @@ import {
   handleGroupMemberDelete,
   handleGroupsCreate,
   handleGroupsGet,
+  readChecklistInfo,
 } from '@/lib/members/groups-http'
 import { handleNotesGet, handleNotesPut } from '@/lib/members/notes-http'
 import { handleProfilePatch, handleProfilePost } from '@/lib/members/profiles-http'
@@ -718,6 +720,36 @@ it('GET /api/planificador: la cuenta que se borra a mitad es un 401, y no un err
   }
   expect(await shown(await call(target, new Set(), { read }))).toEqual(refusal(target, 401))
   expect(captureException).not.toHaveBeenCalled()
+})
+
+// Las rutas preguntan a Payload como un visitante: un borrador no existe para nadie.
+it('comentar y crear un grupo solo valen en una guía o una checklist publicadas', async () => {
+  const tag = randomUUID()
+  const create = (collection: 'quest-guides' | 'checklists', status: 'published' | 'draft') => {
+    const shared = {
+      slug: `${collection}-${tag}-${status}`,
+      state: 'published',
+      _status: status,
+    } as const
+    return collection === 'checklists'
+      ? payload.create({ collection, data: { ...shared, name: 'Contrato', order: 990 } })
+      : payload.create({ collection, data: { ...shared, title: 'Contrato' } })
+  }
+  const guides = [await create('quest-guides', 'published'), await create('quest-guides', 'draft')]
+  const lists = [await create('checklists', 'published'), await create('checklists', 'draft')]
+  try {
+    expect(await Promise.all(guides.map(({ id }) => guidePublishedInPayload(id)))).toEqual([
+      true,
+      false,
+    ])
+    expect(await Promise.all(lists.map(({ id }) => readChecklistInfo(id)))).toEqual([
+      { id: lists[0]!.id, slug: `checklists-${tag}-published`, name: 'Contrato', stepIds: [] },
+      null,
+    ])
+  } finally {
+    for (const { id } of guides) await payload.delete({ collection: 'quest-guides', id })
+    for (const { id } of lists) await payload.delete({ collection: 'checklists', id })
+  }
 })
 
 // SA-33: el progreso, los personajes y el avatar leen el cuerpo como las demás rutas.
