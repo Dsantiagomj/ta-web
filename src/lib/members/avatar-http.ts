@@ -5,7 +5,6 @@
 // sirve a su dueño: la URL lleva la versión, así que puede quedarse en la caché del navegador.
 
 import { readBytesLimited } from '@/lib/http/body'
-import { originIsOurs } from '@/lib/http/origin'
 import { NO_STORE, reply } from '@/lib/http/reply'
 
 import {
@@ -17,48 +16,18 @@ import {
   processAvatar,
   saveAvatar,
 } from './avatar'
-import { membersEnabled } from './flags'
-import { replyToFailure } from './gone'
-import { overLimit } from './rate-limit'
-import { getViewer, memberDb, type Drizzle, type ViewerDeps } from './viewer'
+import { memberRoute, type RouteDeps } from './route'
 
-type Env = Record<string, string | undefined>
-
-export type AvatarDeps = {
-  auth?: ViewerDeps['auth']
-  db?: Drizzle
-  /** El reloj en ms, para las pruebas. */
-  now?: () => number
-  env?: Env
-}
+export type AvatarDeps = RouteDeps
 
 /** Diez cambios cada diez minutos: de sobra para probar varias imágenes, poco para abusar. */
 export const AVATAR_LIMIT = { key: 'avatar', max: 10, windowMs: 10 * 60_000 } as const
-
-/** Origin, sesión y límite: lo común a subir y quitar. */
-async function prepare(
-  request: Request,
-  deps: AvatarDeps,
-): Promise<{ memberId: string; db: Drizzle } | Response> {
-  const env = deps.env ?? process.env
-  if (!originIsOurs(request, env)) return reply(403)
-  const db = deps.db ?? (await memberDb())
-  const viewer = await getViewer(request.headers, { auth: deps.auth, db })
-  if (!viewer.signedIn) return reply(401)
-  const now = (deps.now ?? Date.now)()
-  const refused = await overLimit(db, viewer.memberId, AVATAR_LIMIT, now)
-  if (refused) return refused
-  return { memberId: viewer.memberId, db }
-}
+const WRITE = { origin: true, limit: AVATAR_LIMIT }
 
 /** GET /api/cuenta/avatar: la imagen del miembro de la sesión, o 404 si no subió ninguna. */
-export async function handleAvatarGet(request: Request, deps: AvatarDeps = {}): Promise<Response> {
-  if (!membersEnabled(process.env)) return reply(404)
-  try {
-    const db = deps.db ?? (await memberDb())
-    const viewer = await getViewer(request.headers, { auth: deps.auth, db })
-    if (!viewer.signedIn) return reply(401)
-    const avatar = await avatarOf(db, viewer.memberId)
+export function handleAvatarGet(request: Request, deps: AvatarDeps = {}): Promise<Response> {
+  return memberRoute(request, deps, {}, async ({ db, memberId }) => {
+    const avatar = await avatarOf(db, memberId)
     if (!avatar) return reply(404)
     const asked = new URL(request.url).searchParams.get('v')
     return new Response(new Uint8Array(avatar.image), {
@@ -71,17 +40,12 @@ export async function handleAvatarGet(request: Request, deps: AvatarDeps = {}): 
         'X-Content-Type-Options': 'nosniff',
       },
     })
-  } catch (error) {
-    return replyToFailure(error, reply, request, deps)
-  }
+  })
 }
 
 /** POST /api/cuenta/avatar: sube la imagen (PNG, JPEG o WebP de hasta 2 MB). */
-export async function handleAvatarPost(request: Request, deps: AvatarDeps = {}): Promise<Response> {
-  if (!membersEnabled(process.env)) return reply(404)
-  try {
-    const ready = await prepare(request, deps)
-    if (ready instanceof Response) return ready
+export function handleAvatarPost(request: Request, deps: AvatarDeps = {}): Promise<Response> {
+  return memberRoute(request, deps, WRITE, async ({ db, memberId }) => {
     const type = request.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase()
     if (!type || !(AVATAR_TYPES as readonly string[]).includes(type)) {
       return reply(415, { error: 'unsupported_type' })
@@ -90,25 +54,15 @@ export async function handleAvatarPost(request: Request, deps: AvatarDeps = {}):
     if (bytes === null) return reply(413, { error: 'too_large' })
     const image = bytes.byteLength > 0 ? await processAvatar(bytes) : null
     if (!image) return reply(400, { error: 'invalid_image' })
-    const version = await saveAvatar(ready.db, ready.memberId, image)
+    const version = await saveAvatar(db, memberId, image)
     return reply(200, { avatar: avatarUrl(version) })
-  } catch (error) {
-    return replyToFailure(error, reply, request, deps)
-  }
+  })
 }
 
 /** DELETE /api/cuenta/avatar: quita la imagen; la cuenta vuelve a la cabeza del personaje. */
-export async function handleAvatarDelete(
-  request: Request,
-  deps: AvatarDeps = {},
-): Promise<Response> {
-  if (!membersEnabled(process.env)) return reply(404)
-  try {
-    const ready = await prepare(request, deps)
-    if (ready instanceof Response) return ready
-    await deleteAvatar(ready.db, ready.memberId)
+export function handleAvatarDelete(request: Request, deps: AvatarDeps = {}): Promise<Response> {
+  return memberRoute(request, deps, WRITE, async ({ db, memberId }) => {
+    await deleteAvatar(db, memberId)
     return reply(204)
-  } catch (error) {
-    return replyToFailure(error, reply, request, deps)
-  }
+  })
 }
