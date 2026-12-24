@@ -154,6 +154,8 @@ export function AccountButton({ member }: { member: Member }) {
   const [board, setBoard] = useState<{ path: string; node: ReactNode } | null>(null)
   // «Bruma te respondió» (C1): la última respuesta sin leer, en cualquier página menos el tablero.
   const [reply, setReply] = useState<ReactNode>(null)
+  // «Cambiar almas» en la lista del Ocre (C2): como `board`, con los intercambios encendidos.
+  const [trades, setTrades] = useState<{ path: string; node: ReactNode } | null>(null)
   // Avisos de guías (PREM-13): Torre cambió una guía guardada después de la última visita.
   const [updated, setUpdated] = useState(false)
   // Respuestas sin leer en el tablero (C1): lo dijo /api/me, y cambia al leerlas en esta página o
@@ -281,6 +283,23 @@ export function AccountButton({ member }: { member: Member }) {
         />
       )
       setBoard({ path: pathname, node })
+    })
+    return () => {
+      alive = false
+    }
+  }, [pathname, member])
+
+  // Sincroniza con el DOM de la página: busca el hueco de los intercambios en la lista del Ocre y baja
+  // su trozo. Apagados, /api/me no trae `trades` y no se baja nada.
+  useEffect(() => {
+    const news = member.trades
+    const slot = news && document.querySelector<HTMLElement>('[data-trades]')
+    if (!slot) return
+    let alive = true
+    void import('@/components/trades/TradeSlot').then((m) => {
+      if (!alive) return
+      const node = <m.TradeSlot slot={slot} premium={isPremium(member)} news={news} />
+      setTrades({ path: pathname, node })
     })
     return () => {
       alive = false
@@ -576,6 +595,7 @@ export function AccountButton({ member }: { member: Member }) {
       {gameOverlay?.path === pathname && gameOverlay.node}
       {board?.path === pathname && board.node}
       {!boarding && reply}
+      {trades?.path === pathname && trades.node}
     </div>
   )
 }

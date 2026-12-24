@@ -7,6 +7,8 @@ import { PanelNavClient } from '@/components/admin/panel-nav/PanelNavClient'
 import { ReplyNotice } from '@/components/board/ReplyNotice'
 import { useDraft } from '@/components/board/use-draft'
 import { forgetWay, hasWay, saveWay } from '@/components/board/way-back'
+import { LIST } from '@/components/trades/trades-url'
+import * as tradesWay from '@/components/trades/way-back'
 import { createBackup } from '@/components/checklist/progress-shared'
 import { savedStep, saveStep } from '@/components/game/overlay/read-guide'
 import { takeGrown } from '@/components/game/overlay/shot-window'
@@ -338,6 +340,19 @@ describe('el tablero de anuncios', () => {
     }
     mount(<ReplyNotice latest={reply} />)
     expect(all()).toEqual({ 'ta-web:tablero-aviso': reply.id })
+  })
+})
+
+describe('los intercambios de almas', () => {
+  it('ta-web:tablero-intercambios-vuelta, solo en esta pestaña', () => {
+    const way = { href: '/lista-ocre', label: 'Volver a la lista del Ocre', y: 40, ...LIST }
+    tradesWay.saveWay(way)
+    expect(all()).toEqual({})
+    expect(all(window.sessionStorage)).toEqual({
+      'ta-web:tablero-intercambios-vuelta': JSON.stringify(way),
+    })
+    tradesWay.forgetWay()
+    expect(all(window.sessionStorage)).toEqual({})
   })
 })
 

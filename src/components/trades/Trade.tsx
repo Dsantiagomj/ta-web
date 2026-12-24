@@ -4,6 +4,7 @@ import { agoText } from '@/components/board/ago'
 import { Face } from '@/components/board/Face'
 import { call } from '@/components/game/comments/call'
 import { OptionsMenu, type MenuOption } from '@/components/game/OptionsMenu'
+import { copyText } from '@/components/ui/copy-text'
 import { dots } from '@/lib/text/dots'
 
 import { Ask, blockPerson } from './Ask'
@@ -212,14 +213,8 @@ export function Trade({ env }: TradeProps) {
     setAsking(null)
     setError(failed)
   }
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(name)
-      say(s.done.copied(name))
-    } catch {
-      say(s.done.notCopied(name))
-    }
-  }
+  const copy = () =>
+    void copyText(name, { copied: s.done.copied(name), failed: s.done.notCopied(name) })
 
   // Reportar es raro: su diálogo se baja al usarlo.
   const openReport = async (event: TradeEvent | undefined, opener: HTMLElement | null) => {
@@ -319,7 +314,7 @@ export function Trade({ env }: TradeProps) {
           ask={(what) => void ask(what)}
           undo={() => void run('undo')}
           counter={() => go({ counter: true })}
-          copy={() => void copy()}
+          copy={copy}
           again={() => go({ trade: '', counter: false, person: person.id, soul: 0 })}
         />
       )}

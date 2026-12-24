@@ -6,6 +6,7 @@ import { SoulsList, SoulsStrip, SoulsTools } from '@/components/checklist/SoulsP
 import { startSouls } from '@/components/checklist/souls-ui'
 import { QUEUE_KEY, STATE_KEY } from '@/lib/browser-storage/keys'
 import { setSoul, setSoulCount } from '@/lib/checklists/progress/souls'
+import { shownSouls } from '@/lib/checklists/progress/souls-shown'
 import { PROGRESS_KEY, readProgress, type Progress } from '@/lib/checklists/progress/store'
 import { soulsView, type SoulsData } from '@/lib/checklists/souls'
 import { beforeSignOut } from '@/lib/progress-sync/signout'
@@ -106,6 +107,18 @@ describe('las almas del Ocre', () => {
     localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'lin', capturedAt: 100 }))
     await startProgressSync(me, vi.fn())
   }
+
+  it('dice qué almas se ven marcadas, también las de otra pestaña, y al irse, nada', () => {
+    stop = startSouls(view.island)
+    tick(62)
+    expect(Object.keys(shownSouls()!.souls)).toEqual(['62'])
+    otherTab((p) => setSoulCount(p, 63, 3, 200))
+    window.dispatchEvent(new StorageEvent('storage', { key: PROGRESS_KEY }))
+    expect(shownSouls()!.soulCounts).toEqual({ 63: 3 })
+    stop()
+    stop = undefined
+    expect(shownSouls()).toBeNull()
+  })
 
   it('lo antiguo que no cabe al traerlo se ve igual, sin tocar lo guardado', () => {
     localStorage.setItem('cosecha:done', JSON.stringify([63]))
