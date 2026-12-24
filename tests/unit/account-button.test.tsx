@@ -133,6 +133,13 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
+it('deja la región del aviso en la página sin abrir el menú, para que se anuncie el primero', async () => {
+  await mount(member())
+  expect(menu()).toBeNull()
+  const region = document.querySelector('.toast[role="status"]')
+  expect(region?.textContent).toBe('')
+})
+
 describe('AccountButton', () => {
   it('no pide nada al montarse: la cuenta le llega ya hecha', async () => {
     const fetch = await mount(member())
