@@ -110,6 +110,8 @@ export const REFERRERS: Record<ReferencedCollection, Referrer[]> = {
   'dofus-guides': [
     { collection: 'checklists', title: 'name', paths: ['dofusGuide', 'steps.dofus', 'card.crown'] },
   ],
+  // Las páginas que van dentro de otra («Va dentro de»).
+  pages: [{ collection: 'pages', title: 'title', paths: ['parent'] }],
 }
 
 interface GlobalReferrer {

@@ -17,6 +17,7 @@ function joinNames(names: string[]): string {
 
 /**
  * «Esta imagen sale en 4 guías: «A», «B», «C» y «D». Quítala de ellas antes de borrarla.»
+ * De una página, las que van dentro: «Esta página tiene 2 páginas dentro: «A» y «B». Sácalas…».
  * `total` cuenta todas las guías cuando solo llegan los nombres de algunas.
  */
 export function referencedMessage(
@@ -29,6 +30,11 @@ export function referencedMessage(
   const quoted = names.slice(0, MAX_NAMED_REFERENCES).map((name) => `«${name}»`)
   const rest = count - quoted.length
   const list = rest > 0 ? `${quoted.join(', ')} y ${rest} más` : joinNames(quoted)
+  if (collection === 'pages') {
+    const pages = count === 1 ? 'página' : 'páginas'
+    const those = count === 1 ? 'la' : 'las'
+    return `${subject} tiene ${count} ${pages} dentro: ${list}. Sáca${those} de ella antes de borrarla.`
+  }
   const pronoun = feminine ? 'la' : 'lo'
   const guides = count === 1 ? 'guía' : 'guías'
   const them = count === 1 ? 'ella' : 'ellas'

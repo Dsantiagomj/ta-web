@@ -10,6 +10,7 @@ import { sitePageStrings } from '../lib/pages/strings'
 import { pageAdminStrings as t } from '../lib/site-pages/admin-strings'
 import { docContextField, pageEditorTabs, seoGroup } from '../lib/site-pages/editor'
 import { stateField } from './achievement-fields'
+import { refuseReferencedDelete } from './delete-guard'
 import { adminOrNotImported } from './editorial-access'
 import { validateOptionalUrl } from './Media'
 import { validateSlug } from './QuestGuides'
@@ -36,6 +37,8 @@ export const Pages = publishedCollection({
   // Lo importado de Squarespace solo lo borra un administrador (backlog A-15).
   canDelete: adminOrNotImported('importSnapshot'),
   revalidation: pagesRevalidation,
+  // Una página con otras dentro no se borra, tampoco un administrador.
+  beforeDelete: [refuseReferencedDelete('pages')],
   fields: [
     docContextField(t.context.page.kind, t.context.page.where, [
       { text: '{path}', path: '/{slug}' },

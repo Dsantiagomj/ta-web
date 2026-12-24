@@ -246,6 +246,7 @@ const PINNED: Record<string, Pinned> = {
       beforeChange: ['trackSlugMove(pages)', 'trackContentDate(pages)', 'readPublishedRow(pages)'],
       afterChange: ['revalidate(pages)', 'applySlugMove(pages)'],
       afterDelete: ['revalidateDeleted(pages)'],
+      beforeDelete: ['refuseReferencedDelete(pages)'],
     },
     importSnapshot: CLEARED_ON_DUPLICATE,
     contentDate: true,

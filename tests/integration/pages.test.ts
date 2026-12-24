@@ -19,6 +19,12 @@ let editor: User
 const PREFIX = 'prueba-pagina'
 
 async function cleanUp() {
+  // Primero las que van dentro de otra: una página con otras dentro no se borra.
+  await payload.delete({
+    collection: 'pages',
+    where: { and: [{ slug: { like: PREFIX } }, { parent: { exists: true } }] },
+    overrideAccess: true,
+  })
   for (const collection of ['pages', 'quest-guides'] as const) {
     await payload.delete({ collection, where: { slug: { like: PREFIX } }, overrideAccess: true })
   }
@@ -123,6 +129,57 @@ describe('acceso a las páginas', () => {
       user: admin,
       overrideAccess: false,
     })
+  })
+})
+
+describe('una página con otras dentro', () => {
+  const create = (slug: string, parent?: number, status: 'published' | 'draft' = 'published') =>
+    payload.create({
+      collection: 'pages',
+      data: { ...page(`${PREFIX}-${slug}`), parent, _status: status },
+      draft: status === 'draft',
+      overrideAccess: true,
+    })
+  const remove = (id: number, user: User) =>
+    payload.delete({ collection: 'pages', id, user, overrideAccess: false })
+
+  it('no se borra, tampoco un administrador, y el mensaje las nombra', async () => {
+    const parent = await create('madre')
+    const first = await create('dentro-1', parent.id)
+    const second = await create('dentro-2', parent.id, 'draft')
+    const message =
+      `Esta página tiene 2 páginas dentro: «Página ${PREFIX}-dentro-1» y ` +
+      `«Página ${PREFIX}-dentro-2». Sácalas de ella antes de borrarla.`
+
+    for (const user of [admin, editor]) {
+      await expect(remove(parent.id, user)).rejects.toMatchObject({ message, status: 409 })
+    }
+    const kept = await payload.findByID({ collection: 'pages', id: first.id, depth: 0 })
+    expect(kept.parent).toBe(parent.id)
+
+    // Las de dentro sí se borran, y sin ninguna dentro ya se borra ella.
+    await remove(first.id, editor)
+    await payload.update({
+      collection: 'pages',
+      id: second.id,
+      data: { parent: null },
+      draft: true,
+    })
+    await remove(parent.id, editor)
+    const left = await payload.count({ collection: 'pages', where: { id: { equals: parent.id } } })
+    expect(left.totalDocs).toBe(0)
+  })
+
+  it('cuenta la que solo está dentro en su último borrador', async () => {
+    const parent = await create('madre-borrador')
+    const child = await create('dentro-borrador')
+    await payload.update({
+      collection: 'pages',
+      id: child.id,
+      data: { parent: parent.id },
+      draft: true,
+    })
+    await expect(remove(parent.id, admin)).rejects.toThrow(`«Página ${PREFIX}-dentro-borrador»`)
   })
 })
 
