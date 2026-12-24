@@ -4,7 +4,9 @@ import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ProgressStrip, StepDetail, StepList } from '@/components/checklist/ChecklistParts'
+import { ProgressStrip } from '@/components/checklist/ProgressStrip'
+import { StepDetail } from '@/components/checklist/StepDetail'
+import { StepList } from '@/components/checklist/StepList'
 import { GuideSteps } from '@/components/game/GuideBody'
 import { ChecklistOverlay } from '@/components/game/overlay/ChecklistOverlay'
 import {

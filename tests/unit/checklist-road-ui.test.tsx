@@ -2,7 +2,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ChecklistHeader, ProgressStrip } from '@/components/checklist/ChecklistParts'
+import { ChecklistHeader } from '@/components/checklist/ChecklistHeader'
+import { ProgressStrip } from '@/components/checklist/ProgressStrip'
 import { startRoad } from '@/components/checklist/road-ui'
 import type { ChecklistView, RoadStopView } from '@/lib/checklists/page'
 

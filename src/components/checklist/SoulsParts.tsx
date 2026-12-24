@@ -7,7 +7,7 @@ import { soulPlace, type SoulGroup, type SoulsView, type SoulView } from '@/lib/
 import { soulsStrings as o } from '@/lib/checklists/strings'
 import { dots } from '@/lib/text/dots'
 
-import { DOTS, SEARCH_ICON } from './ChecklistParts'
+import { DOTS, SEARCH_ICON } from './icons'
 import { progressStrings as p } from './progress-strings'
 
 // La página de una checklist de almas (el Ocre), como la herramienta de Torre: las etapas (o las

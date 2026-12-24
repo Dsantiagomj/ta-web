@@ -4,7 +4,7 @@
 //
 // Un visitante lee lo publicado. Con ?vista-previa=1, una sesión del panel lee el último borrador,
 // que no se guarda en ninguna caché; sin sesión, el parámetro no hace nada.
-import { StepDetail } from '@/components/checklist/ChecklistParts'
+import { StepDetail } from '@/components/checklist/StepDetail'
 import { checklistFragmentResponse } from '@/lib/checklists/step-response'
 import { wantsPreview } from '@/lib/checklists/step-url'
 

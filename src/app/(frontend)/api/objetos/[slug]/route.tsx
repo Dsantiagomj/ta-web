@@ -1,7 +1,7 @@
 // GET /api/objetos/<slug>: la parte Objetos de una checklist, el mismo HTML que pinta su página sin
 // JavaScript (/<slug>/objetos), para la isla que lo pide al abrir la pestaña. Se lee como los
 // pasos (api/pasos): lo publicado o, con ?vista-previa=1 y sesión del panel, el borrador.
-import { Totals } from '@/components/checklist/ChecklistParts'
+import { Totals } from '@/components/checklist/Totals'
 import { checklistFragmentResponse } from '@/lib/checklists/step-response'
 import { wantsPreview } from '@/lib/checklists/step-url'
 

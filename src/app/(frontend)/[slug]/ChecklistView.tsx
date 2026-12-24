@@ -1,18 +1,16 @@
 import { contentDate } from '@/lib/content-date/format'
 import { ChecklistIsland } from '@/components/checklist/ChecklistIsland'
-import {
-  ChecklistHeader,
-  ChecklistTabs,
-  eggStyle,
-  Prerequisites,
-  ProgressDialogs,
-  ProgressStrip,
-  StepDetail,
-  StepList,
-  StepPlaceholder,
-  StepSheet,
-  TotalsPlaceholder,
-} from '@/components/checklist/ChecklistParts'
+import { ChecklistHeader } from '@/components/checklist/ChecklistHeader'
+import { ChecklistTabs } from '@/components/checklist/ChecklistTabs'
+import { eggStyle } from '@/components/checklist/egg-style'
+import { Prerequisites } from '@/components/checklist/Prerequisites'
+import { ProgressDialogs } from '@/components/checklist/ProgressDialogs'
+import { ProgressStrip } from '@/components/checklist/ProgressStrip'
+import { StepDetail } from '@/components/checklist/StepDetail'
+import { StepList } from '@/components/checklist/StepList'
+import { StepPlaceholder } from '@/components/checklist/StepPlaceholder'
+import { StepSheet } from '@/components/checklist/StepSheet'
+import { TotalsPlaceholder } from '@/components/checklist/Totals'
 import { earlyPickScript } from '@/components/checklist/early-pick'
 import { PageEnhancements } from '@/components/game/PageEnhancements'
 import { Ambience } from '@/components/site/Ambience'
@@ -27,6 +25,9 @@ import { deployedCommit } from '@/lib/deploy/commit'
 
 import type { PageDetails } from './checklist-data'
 import { LivePreviewRefresh } from './LivePreviewRefresh'
+
+// checklist.css va dentro de achievement.css: una hoja menos en /<slug>.
+import '@/components/achievement/achievement.css'
 
 /**
  * La checklist de un Dofus (prototipo A, tmp/mockups/checklist-a): las migas, la cabecera

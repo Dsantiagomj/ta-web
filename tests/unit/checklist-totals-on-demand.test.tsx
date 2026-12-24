@@ -2,13 +2,10 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import {
-  ChecklistTabs,
-  StepDetail,
-  StepList,
-  Totals,
-  TotalsPlaceholder,
-} from '@/components/checklist/ChecklistParts'
+import { ChecklistTabs } from '@/components/checklist/ChecklistTabs'
+import { StepDetail } from '@/components/checklist/StepDetail'
+import { StepList } from '@/components/checklist/StepList'
+import { Totals, TotalsPlaceholder } from '@/components/checklist/Totals'
 import { startChecklist } from '@/components/checklist/checklist-ui'
 import type { ChecklistIslandData, ChecklistView, StepView } from '@/lib/checklists/page'
 import { emptyProgress, PROGRESS_KEY } from '@/lib/checklists/progress/store'

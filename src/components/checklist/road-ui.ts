@@ -1,5 +1,5 @@
-// El camino de Dofus sobre el HTML del servidor (ChecklistHeader y la franja de
-// ChecklistParts.tsx): enciende en la franja los Dofus cuyo paso está hecho y, en el rush, enseña
+// El camino de Dofus sobre el HTML del servidor (ChecklistHeader y
+// ProgressStrip): enciende en la franja los Dofus cuyo paso está hecho y, en el rush, enseña
 // en la cabecera el siguiente. Al hacer su paso, el de la cabecera se enciende y, después, llega el
 // siguiente; con movimiento reducido el cambio es inmediato. Lo usa progress-ui.ts.
 import { roadState } from '@/lib/checklists/road'
