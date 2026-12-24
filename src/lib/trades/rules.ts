@@ -31,6 +31,8 @@ export const TRADE_LIMITS = {
   edit: { max: 60, windowMs: 60_000 },
   /** Buscar gente y el resumen: las lecturas más caras. Nadie abre tantas páginas en un minuto. */
   search: { max: 60, windowMs: 60_000 },
+  /** Las demás lecturas, juntas: con el canal en vivo una página abierta lee varias veces seguidas. */
+  read: { max: 240, windowMs: 60_000 },
   message: MESSAGE_LIMIT,
   report: REPORT_LIMIT,
 } as const
@@ -38,6 +40,7 @@ export const TRADE_LIMITS = {
 export const tradeOffersKey = (memberId: string) => `trade-offers:${memberId}`
 export const tradeEditsKey = (memberId: string) => `trade-edits:${memberId}`
 export const tradeSearchesKey = (memberId: string) => `trade-searches:${memberId}`
+export const tradeReadsKey = (memberId: string) => `trade-reads:${memberId}`
 export const tradeMessagesKey = (memberId: string) => `trade-messages:${memberId}`
 export const tradeReportsKey = (memberId: string) => `trade-reports:${memberId}`
 
@@ -46,6 +49,7 @@ export const tradeRateKeys = (memberId: string) => [
   tradeOffersKey(memberId),
   tradeEditsKey(memberId),
   tradeSearchesKey(memberId),
+  tradeReadsKey(memberId),
   tradeMessagesKey(memberId),
   tradeReportsKey(memberId),
 ]

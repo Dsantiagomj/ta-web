@@ -6,6 +6,7 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { lockMemberComments } from '@/lib/comments/store'
+import { takeLimit } from '@/lib/members/account-http'
 import { createMemberAuth } from '@/lib/members/auth'
 import {
   memberCommentBlock,
@@ -17,14 +18,17 @@ import {
   memberTradeList,
 } from '@/lib/members/schema'
 import {
+  handleMyTrades,
+  handleTrade,
   handleTradeList,
   handleTradeListChange,
+  handleTradeNews,
   handleTradePeople,
   handleTradePerson,
   handleTradeSummary,
   type TradeDeps,
 } from '@/lib/trades/http'
-import { TRADE_LIMITS } from '@/lib/trades/rules'
+import { TRADE_LIMITS, tradeReadsKey } from '@/lib/trades/rules'
 
 import { tradeFixtures, type Trader } from './fixtures/trades'
 import { startPayload } from './payload'
@@ -237,6 +241,29 @@ describe('GET /api/intercambios/gente', () => {
     ])
     // El resumen busca entre la misma gente: cuenta con ellas.
     expect((await summary(lin, from)).status).toBe(429)
+  })
+
+  it('las demás lecturas cuentan juntas, con un límite holgado', async () => {
+    const lin = await almas.person('Lin')
+    const key = tradeReadsKey(lin.id)
+    const left = 5
+    for (let i = left; i < TRADE_LIMITS.read.max; i += 1) {
+      await takeLimit(db(), key, TRADE_LIMITS.read, NOW.getTime())
+    }
+    const news = async (path: string, call: typeof handleTradeNews) =>
+      answer(await call(await request(lin, path), deps()))
+    const id = randomUUID()
+    const read = () => [
+      list(lin),
+      person(lin, randomUUID(), `?profile=${lin.profile}`),
+      news('/novedades', handleTradeNews),
+      news('', handleMyTrades),
+      news(`/${id}`, (one, extra) => handleTrade(one, id, extra)),
+    ]
+    expect((await Promise.all(read())).map((one) => one.status)).toEqual([200, 404, 200, 200, 404])
+    expect((await Promise.all(read())).map((one) => one.status)).toEqual(Array(left).fill(429))
+    // Buscar gente va aparte.
+    expect((await people(lin, `?profile=${lin.profile}`)).status).toBe(200)
   })
 
   it('una cuenta sin ningún personaje no es un personaje que falte: se le pide el servidor', async () => {
