@@ -1,23 +1,20 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import { gameDay } from '@/lib/games/day'
 import { emptyRecord, parseRecord, type GameRecord } from '@/lib/games/record'
 import { handleGameAnswer, handleGameStart, type GameDeps } from '@/lib/games/http'
 import { gameImage } from '@/lib/games/images'
 import { MAPS, MONSTERS } from '@/lib/games/pool'
-import { FREE_GAMES } from '@/lib/games/rules'
 
 const env = { BETTER_AUTH_SECRET: 'x'.repeat(40), BETTER_AUTH_URL: 'https://web.test' }
 const TODAY = new Date('2026-12-24T12:00:00Z')
 
 let cookie = ''
-let premium = vi.fn(async () => false)
 let now = TODAY
-const deps = (): GameDeps => ({ env, now, isPremium: premium })
+const deps = (): GameDeps => ({ env, now })
 
 beforeEach(() => {
   cookie = ''
-  premium = vi.fn(async () => false)
   now = TODAY
 })
 
@@ -80,40 +77,19 @@ describe('empezar una partida', () => {
     expect(Buffer.from(body.token, 'base64url').toString('latin1')).not.toContain(String(map.id))
   })
 
-  it('cuenta la partida libre al empezarla y la sexta del día ya no', async () => {
-    for (let played = 1; played <= FREE_GAMES; played += 1) {
-      expect((await start('mapa')).status).toBe(200)
-      expect(record().used).toEqual({ mapa: played, monstruo: 0 })
+  it('las partidas libres no se acaban ni dejan cookie al empezar', async () => {
+    for (let played = 0; played < 12; played += 1) {
+      const { status, set } = await start('mapa')
+      expect(status).toBe(200)
+      expect(set).toBeNull()
     }
-    const over = await start('mapa')
-    expect(over.status).toBe(403)
-    expect(over.body).toEqual({ error: 'limit' })
-    // El otro juego lleva su propia cuenta, y el reto no gasta ninguna.
-    expect((await start('monstruo')).status).toBe(200)
-    expect((await start('mapa', 'reto')).status).toBe(200)
-    expect(record().used).toEqual({ mapa: FREE_GAMES, monstruo: 1 })
-  })
-
-  it('al día siguiente vuelve a haber partidas', async () => {
-    for (let played = 0; played < FREE_GAMES; played += 1) await start('mapa')
-    now = new Date('2026-12-24T23:00:00Z')
-    expect((await start('mapa')).status).toBe(200)
-    expect(record()).toMatchObject({ day: '2026-12-25', used: { mapa: 1, monstruo: 0 } })
-  })
-
-  it('con Premium no hay límite, y solo se pregunta por él al llegar al límite', async () => {
-    premium.mockResolvedValue(true)
-    for (let played = 0; played < FREE_GAMES; played += 1) await start('mapa')
-    expect(premium).not.toHaveBeenCalled()
-    expect((await start('mapa')).status).toBe(200)
-    expect(premium).toHaveBeenCalledOnce()
   })
 
   it('una cookie retocada no vale: cuenta como si no hubiera', async () => {
-    for (let played = 0; played < FREE_GAMES; played += 1) await start('mapa')
-    cookie = cookie.replace('.5.', '.0.')
-    expect((await start('mapa')).status).toBe(200)
-    expect(record().used.mapa).toBe(1)
+    await perfect('mapa', 'reto')
+    expect((await start('mapa', 'reto')).status).toBe(409)
+    cookie = cookie.replace('.5000.', '.4000.')
+    expect((await start('mapa', 'reto')).status).toBe(200)
   })
 
   it('rechaza otro origen, otro juego y un cuerpo que no es', async () => {
@@ -202,7 +178,7 @@ describe('terminar', () => {
     cookie = ''
     expect((await start('monstruo', 'reto')).body.round).toEqual(mine)
     await perfect('monstruo', 'reto')
-    expect(record()).toMatchObject({ daily: { monstruo: 5000 }, used: { monstruo: 0 } })
+    expect(record()).toMatchObject({ daily: { monstruo: 5000 } })
     const again = await start('monstruo', 'reto')
     expect(again.status).toBe(409)
     expect(again.body).toEqual({ error: 'played' })
@@ -232,9 +208,15 @@ describe('el token de la partida', () => {
 
 describe('la cookie', () => {
   it('la lee la página, dura 400 días y no lleva identificador', async () => {
-    const { set } = await start('mapa')
+    let { token } = (await start('mapa', 'reto')).body
+    let set: string | null = null
+    while (token) {
+      const last = await answer(token, null)
+      token = last.body.token
+      set = last.set
+    }
     expect(set).toMatch(
-      /^ta-juegos=2026-12-24\.1\.0\.-\.-\.-\.-\.[\w-]{43}; Path=\/; Max-Age=34560000; SameSite=Lax; Secure$/,
+      /^ta-juegos=2026-12-24\.0\.-\.0\.-\.[\w-]{43}; Path=\/; Max-Age=34560000; SameSite=Lax; Secure$/,
     )
   })
 })
