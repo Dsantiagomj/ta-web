@@ -9,11 +9,13 @@ import config from '@payload-config'
 import { down, up } from '@/migrations/20261223_120000_legal_texts'
 import { up as upBoard } from '@/migrations/20261223_184500_legal_texts_board'
 import { up as upReports } from '@/migrations/20261224_000500_legal_texts_board_reports'
+import { up as upTrades } from '@/migrations/20261224_001500_legal_texts_trades'
 import { BOARD_TEXTS } from '@/lib/legal-texts/board'
 import { BOARD_REPORTS_TEXTS } from '@/lib/legal-texts/board-reports'
 import { LEGAL_PAGES, LEGAL_TEXTS } from '@/lib/legal-texts/content'
 import { colombiaDate } from '@/lib/legal-texts/plan'
 import { publishLegalTexts } from '@/lib/legal-texts/publish'
+import { TRADES_TEXTS } from '@/lib/legal-texts/trades'
 import type { Page } from '@/payload-types'
 
 import { createHtmlToLexical } from '../../scripts/import/rich-text'
@@ -742,6 +744,177 @@ describe('lo que se dice de los reportes del tablero', () => {
     await upReports(args)
     expect(content((await read(privacy.id)).body)).toEqual(
       edited(privacy.body, colombiaDate(new Date())),
+    )
+  })
+})
+
+// El intercambio de almas, sobre lo que publicaron las dos migraciones del tablero.
+describe('los textos de los intercambios', () => {
+  /** Lo que aprobó el dueño, escrito aparte de lo que publica la migración. */
+  const SECTION = `<h3>Si cambias almas</h3>
+<p>Cambiar almas es opcional. Mientras no ofrezcas tus repetidas, no sales en la lista de nadie.</p>
+<p>Si las <strong>ofreces</strong>, quienes tienen cuenta y un personaje en tu mismo servidor ven el nombre, la clase y el servidor de tu personaje, qué almas repetidas das y cuántas, <strong>qué almas te faltan</strong> de las que esa persona tiene repetidas, y si entraste hoy o esta semana. No mostramos nunca tu correo ni el nombre de tu cuenta. Puedes dejar de ofrecerlas cuando quieras. Si pasas 14 días sin entrar, dejas de salir hasta que vuelvas.</p>
+<p>Un <strong>intercambio</strong> y su conversación los leen solo las dos personas que lo hacen. Si ofreces un cambio a alguien, esa persona ve tu personaje y las almas que propones, aunque no publiques tus repetidas. Un mensaje enviado no se puede borrar suelto: se borra con el intercambio o con tu cuenta, o si lo borra un moderador.</p>
+<p>Cuando confirmas un cambio, actualizamos las almas de tu lista del Ocre. Guardamos cuántas tenías antes para que puedas deshacerlo.</p>
+<p>Los moderadores no leen las conversaciones. Si alguien reporta un mensaje, ven ese mensaje, los dos anteriores y los dos siguientes. Si reporta a una persona, ven los últimos cuatro mensajes. No les decimos quién hizo el reporte, pero en un intercambio, al ser solo dos personas, pueden deducirlo. Si bloqueas a alguien, no se lo decimos.</p>
+<p>No compartas en una conversación tu contraseña ni datos personales, tuyos o de otras personas.</p>
+`
+  /** Lo que cambia en una frase o en una celda, de una página o de la otra. */
+  const CHANGED: [string, string][] = [
+    [
+      'de los comentarios y del tablero son',
+      'de los comentarios, del tablero y de los intercambios son',
+    ],
+    [
+      'En el tablero de anuncios se escriben',
+      'En el tablero de anuncios y en los intercambios de almas se escriben',
+    ],
+    ['si usas el tablero, decir', 'si usas el tablero o cambias almas, decir'],
+    [
+      'Personas que bloqueas en el tablero y la fecha',
+      'Personas que bloqueas en el tablero o en un intercambio y la fecha',
+    ],
+    ['un anuncio o un mensaje: cuál', 'un anuncio, un mensaje o una persona: cuál'],
+    [
+      '"Moderar los comentarios y el tablero"',
+      '"Moderar los comentarios, el tablero y los intercambios"',
+    ],
+    [
+      'Moderar los comentarios y el tablero:',
+      'Moderar los comentarios, el tablero y los intercambios:',
+    ],
+    [
+      'para comentar y para publicar y responder en el tablero, si',
+      'para comentar, para publicar y responder en el tablero y para cambiar almas, si',
+    ],
+    [
+      'para comentar y para publicar y responder en el tablero, y',
+      'para comentar, para publicar y responder en el tablero y para cambiar almas, y',
+    ],
+    [
+      'mensajes del tablero, aunque',
+      'mensajes del tablero y tus intercambios con su conversación, aunque',
+    ],
+    ['"Personas que bloqueas en el tablero"', '"Personas que bloqueas"'],
+    ['solo si escribes en el tablero"', 'solo si escribes en el tablero o en un intercambio"'],
+    [
+      'Solo si escribes en el tablero de anuncios.',
+      'Solo si escribes en el tablero de anuncios o en un intercambio.',
+    ],
+  ]
+  /** Las filas nuevas de cada tabla, detrás de la que se dice. */
+  const ADDED: Record<string, [after: string, count: number][]> = {
+    [PRIVACY]: [
+      ['Conversaciones del tablero en las que estás y cuándo leíste cada una por última vez', 4],
+      ['Publicar tus anuncios del tablero y hacer llegar tus mensajes', 1],
+      ['Anuncios y mensajes del tablero reportados', 3],
+      ['ta-web:tablero-aviso', 2],
+    ],
+    [COOKIES]: [['ta-web:tablero-aviso', 2]],
+  }
+
+  /**
+   * Las dos páginas con lo del tablero ya publicado. Lo de los reportes sale en `reportsAt`, solo en
+   * la privacidad: desde ahí cada página lleva una fecha.
+   */
+  async function published(reportsAt = '2026-12-24T12:00:00.000Z') {
+    const pages = await createBoth()
+    const at = (iso: string, texts: typeof BOARD_TEXTS) =>
+      publishLegalTexts({ db: payload.db.drizzle, logger, now: new Date(iso), texts })
+    await at('2026-12-23T12:50:00.000Z', LEGAL_TEXTS)
+    await at('2026-12-23T22:00:00.000Z', BOARD_TEXTS)
+    await at(reportsAt, BOARD_REPORTS_TEXTS)
+    vi.clearAllMocks()
+    return { privacy: await read(pages.privacy.id), cookies: await read(pages.cookies.id) }
+  }
+  const publish = (now = NOW) =>
+    publishLegalTexts({ db: payload.db.drizzle, logger, now, texts: TRADES_TEXTS })
+  /** El texto seguido, con una línea por párrafo, por título y por fila. */
+  const lines = (body: Page['body']): string[] => {
+    const text = (node: { text?: string; children?: object[] }): string =>
+      node.text ?? (node.children ?? []).map(text).join('')
+    return content(body).flatMap((block) =>
+      block.blockType === 'table'
+        ? block.rows!.map(({ cells }) => JSON.stringify(cells!.map((cell) => cell.text)))
+        : (block as { content: { root: { children: object[] } } }).content.root.children.map(text),
+    )
+  }
+
+  it.each([
+    ['días después de lo de los reportes', undefined],
+    ['justo después, en el mismo release', NOW.toISOString()],
+  ])('salen con cada cosa en su sitio y sin tocar nada más: %s', async (_, reportsAt) => {
+    const { privacy, cookies } = await published(reportsAt)
+    expect(JSON.stringify(privacy.body)).toContain('No les decimos quién lo reportó')
+    expect(JSON.stringify(cookies.body)).toContain('23 de diciembre de 2026')
+
+    await publish()
+
+    for (const page of [privacy, cookies]) {
+      const changed = lines(page.body).map((line) =>
+        CHANGED.reduce(
+          (now, [from, to]) => now.replace(from, to),
+          line.replace(/^(Última actualización: ).*/, `$1${TODAY}`),
+        ),
+      )
+      const after = lines((await read(page.id)).body)
+      const rest = [...after]
+      for (const [row, count] of ADDED[page.slug]!) {
+        const at = rest.findIndex((line) => line.startsWith(`["${row}"`))
+        expect(at).toBeGreaterThan(-1)
+        expect(rest.splice(at + 1, count)).toHaveLength(count)
+      }
+      if (page.slug === PRIVACY) {
+        const section = lines(bodyOf(SECTION))
+        const at = rest.indexOf(section[0]!)
+        expect(rest[at + section.length]).toBe('Panel de administración')
+        expect(rest.splice(at, section.length)).toEqual(section)
+      }
+      expect(rest).toEqual(changed)
+      expect(rest).not.toEqual(lines(page.body))
+    }
+    const bold = JSON.stringify((await read(privacy.id)).body).match(
+      /\{[^{}]*"format":1\b[^{}]*\}/g,
+    )
+    expect(bold!.join()).toContain('qué almas te faltan')
+    expect(logger.warn).not.toHaveBeenCalled()
+    expect(logger.error).not.toHaveBeenCalled()
+  })
+
+  it('la segunda vez no hace nada', async () => {
+    const { privacy, cookies } = await published()
+    await publish()
+    const first = await everything(privacy.id, cookies.id)
+    await publish(new Date('2027-02-01T12:00:00.000Z'))
+    expect(await everything(privacy.id, cookies.id)).toBe(first)
+    expect(logger.warn).not.toHaveBeenCalled()
+  })
+
+  it('si Torre cambió una de esas tablas, no toca ninguna de las dos y lo avisa', async () => {
+    const { privacy, cookies } = await published()
+    await payload.update({
+      collection: 'pages',
+      id: privacy.id,
+      data: {
+        body: JSON.parse(
+          JSON.stringify(privacy.body).replace('Dejarte deshacer una', 'Deshacer una'),
+        ) as Body,
+        _status: 'published',
+      },
+      overrideAccess: true,
+    })
+    const before = await everything(privacy.id, cookies.id)
+    await publish()
+    expect(await everything(privacy.id, cookies.id)).toBe(before)
+    expect(warned()).toContain('la tabla de «Si creas una cuenta» no es la que se publicó')
+  })
+
+  it('la migración los publica después de la de los reportes', async () => {
+    const { cookies } = await published()
+    const args = { db: payload.db.drizzle, payload, req: {} } as unknown as Parameters<typeof up>[0]
+    await upTrades(args)
+    expect(JSON.stringify((await read(cookies.id)).body)).toContain(
+      'ta-web:tablero-intercambios-vuelta (almacenamiento de la pestaña)',
     )
   })
 })

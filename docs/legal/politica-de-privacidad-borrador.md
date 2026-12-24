@@ -14,6 +14,8 @@
 
 **Approved by the owner on 2026-12-24:** in «Si usas el tablero de anuncios», who can work out who filed a report. The migration `20261224_000500_legal_texts_board_reports` publishes it with the next release, on its own: it does not wait for the soul trades. It does not run again.
 
+**Approved by the owner on 2026-12-23, and on 2026-12-24 the sentence about who filed a report:** the soul trades (C2), in sections 2, 3, 6, 8 and 9. The migration `20261224_001500_legal_texts_trades` publishes it with the release that carries the soul trades. They are turned on (`TRADES_ENABLED`) only after the public page shows it. The migration does not run again.
+
 Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-de-privacidad`. Publish it together with the terms (`terminos-borrador.md`, slug `terminos`) before beta testers give us their email, and before publishing the Google OAuth consent screen. Everything below the horizontal rule is the page copy, in Spanish.
 
 ## Note for Torre
@@ -66,6 +68,16 @@ Added for the notice board. Grounded in `src/lib/board/` and the `member_post*` 
 - **Minors:** accounts start at 14, so members who write to each other can be minors. Section 9 says it, and reporting and blocking ship with the first version.
 - **Browser storage:** `ta-web:tablero-borradores` and `ta-web:tablero-vuelta` (`sessionStorage`), `ta-web:tablero-aviso` (`localStorage`). Signing out clears the three. They are also proposed for the cookies page.
 - **Export:** the account export includes the member's posts, messages, conversations, reports and blocked people, never what others wrote.
+
+### Soul trades (C2)
+
+Added for the soul trades. Grounded in `src/lib/trades/` and its member tables:
+
+- **Data:** whether a character offers its spare souls and how many it keeps, the trades with each offer, their messages, and what a confirmed trade changed in the Ocre list (kept so it can be undone).
+- **Who reads what:** signed-in accounts with a character on the same server see what a character gives and, of the souls they have to spare, which ones it is missing. Nobody is listed before offering. Only the two sides read a trade.
+- **Moderation:** the same panel permission as the comments and the board. For a message, the two before and the two after; for a person, the last four messages. The queue never says who filed the report, but a trade has only two people, so a moderator can work it out.
+- **Retention:** 3 days to answer an offer, 7 to confirm an accepted one, 7 more to read a finished one. What waits for a review stays up to 30 more days, only for moderators. Deleting the account deletes it all at once.
+- **Browser storage:** `ta-web:tablero-intercambios-vuelta` (`sessionStorage`) and `ta-web:tablero-intercambios-aviso` (`localStorage`). Signing out clears both.
 
 ### Published values
 
@@ -141,7 +153,7 @@ Guardamos en nuestra base de datos:
 | Registros con correo que no crean una cuenta nueva: una huella cifrada del código de `ta-device`, otra del correo que escribiste y la fecha en que termina el plazo | Limitar cuántos registros se hacen desde un mismo navegador y frenar abusos |
 | Códigos de verificación y de cambio de clave o de correo, con su caducidad | Verificar el correo y recuperar la cuenta |
 | Contadores de límite de uso (IP y ruta, o una huella cifrada de tu correo) | Frenar el abuso del registro y de los correos |
-| Personajes: nombre y, si los eliges, clase, sexo, servidor y nivel | Organizar tu progreso y, si usas el tablero, decir con quién juegas |
+| Personajes: nombre y, si los eliges, clase, sexo, servidor y nivel | Organizar tu progreso y, si usas el tablero o cambias almas, decir con quién juegas |
 | Estado de Premium: origen, plan, estado y fin del periodo | Activar las funciones de Premium |
 | Progreso: misiones, pasos, objetos y almas, con la fecha de cada cambio | Sincronizar tus checklists entre dispositivos |
 | Planificador: los Dofus que eliges, las mazmorras que ya hiciste y los objetos que ya tienes, por personaje, con la fecha de cada cambio | Sincronizar el planificador entre dispositivos |
@@ -153,9 +165,13 @@ Guardamos en nuestra base de datos:
 | Anuncios del tablero: para qué buscas gente y cuánta falta, el texto, el personaje con el que publicas, quién se sumó y las fechas | Mostrarlos a quienes tienen cuenta, para que encuentres con quién jugar |
 | Mensajes del tablero: el texto, el personaje con el que escribes y la fecha | Mostrarlos a quienes están en esa conversación |
 | Conversaciones del tablero en las que estás y cuándo leíste cada una por última vez | Avisarte de las respuestas nuevas |
-| Personas que bloqueas en el tablero y la fecha | Que no veas lo suyo ni esa persona lo tuyo |
-| Reportes que haces de un comentario, un anuncio o un mensaje: cuál, el motivo y la fecha | Moderar los comentarios y el tablero |
-| Bloqueo para comentar y para publicar y responder en el tablero, si un moderador lo decide | Impedir que vuelvas a hacerlo |
+| Almas que ofreces para cambiar: si publicas tus repetidas, desde cuándo y cuántas te guardas | Mostrarlas, con las que te faltan, a quienes tienen cuenta y un personaje en tu servidor, para que encuentres con quién cambiar |
+| Intercambios de almas: con quién, qué da cada uno en cada oferta, en qué va, las fechas y cuándo lo leíste por última vez | Hacer el intercambio y avisarte de lo nuevo |
+| Mensajes de un intercambio: el texto, el personaje con el que escribes y la fecha | Mostrarlos a la otra persona del intercambio |
+| Lo que cambió en tus almas al confirmar un intercambio: cuántas tenías y cuántas quedaron | Dejarte deshacerlo |
+| Personas que bloqueas en el tablero o en un intercambio y la fecha | Que no veas lo suyo ni esa persona lo tuyo |
+| Reportes que haces de un comentario, un anuncio, un mensaje o una persona: cuál, el motivo y la fecha | Moderar los comentarios, el tablero y los intercambios |
+| Bloqueo para comentar, para publicar y responder en el tablero y para cambiar almas, si un moderador lo decide | Impedir que vuelvas a hacerlo |
 | Bloqueo de la cuenta, si lo decidimos por un abuso | Impedir que se vuelva a entrar con ella |
 
 ### Si comentas en una guía
@@ -174,9 +190,23 @@ Los moderadores no leen las conversaciones. Solo ven lo que alguien reporta y, s
 
 No compartas en el tablero tu contraseña ni datos personales, tuyos o de otras personas: teléfono, dirección, redes o lugar de estudio o trabajo.
 
+### Si cambias almas
+
+Cambiar almas es opcional. Mientras no ofrezcas tus repetidas, no sales en la lista de nadie.
+
+Si las **ofreces**, quienes tienen cuenta y un personaje en tu mismo servidor ven el nombre, la clase y el servidor de tu personaje, qué almas repetidas das y cuántas, **qué almas te faltan** de las que esa persona tiene repetidas, y si entraste hoy o esta semana. No mostramos nunca tu correo ni el nombre de tu cuenta. Puedes dejar de ofrecerlas cuando quieras. Si pasas 14 días sin entrar, dejas de salir hasta que vuelvas.
+
+Un **intercambio** y su conversación los leen solo las dos personas que lo hacen. Si ofreces un cambio a alguien, esa persona ve tu personaje y las almas que propones, aunque no publiques tus repetidas. Un mensaje enviado no se puede borrar suelto: se borra con el intercambio o con tu cuenta, o si lo borra un moderador.
+
+Cuando confirmas un cambio, actualizamos las almas de tu lista del Ocre. Guardamos cuántas tenías antes para que puedas deshacerlo.
+
+Los moderadores no leen las conversaciones. Si alguien reporta un mensaje, ven ese mensaje, los dos anteriores y los dos siguientes. Si reporta a una persona, ven los últimos cuatro mensajes. No les decimos quién hizo el reporte, pero en un intercambio, al ser solo dos personas, pueden deducirlo. Si bloqueas a alguien, no se lo decimos.
+
+No compartas en una conversación tu contraseña ni datos personales, tuyos o de otras personas.
+
 ### Panel de administración
 
-Quienes editan el contenido tienen un usuario con nombre, correo y clave cifrada. Es un acceso aparte del de los miembros. Los moderadores de los comentarios y del tablero son usuarios del panel con ese permiso.
+Quienes editan el contenido tienen un usuario con nombre, correo y clave cifrada. Es un acceso aparte del de los miembros. Los moderadores de los comentarios, del tablero y de los intercambios son usuarios del panel con ese permiso.
 
 ### Errores técnicos
 
@@ -190,7 +220,8 @@ Usamos Sentry para saber cuándo falla algo en el servidor. Configuramos Sentry 
 | Seguridad: límites de uso, protección contra bots, registro de sesiones, detección de errores | Interés legítimo en proteger el sitio y las cuentas (art. 6.1.f) |
 | Publicar tus comentarios en la guía | Ejecución del servicio que pides (art. 6.1.b) |
 | Publicar tus anuncios del tablero y hacer llegar tus mensajes | Ejecución del servicio que pides (art. 6.1.b) |
-| Moderar los comentarios y el tablero: revisar reportes, ocultar o borrar lo reportado y bloquear cuentas | Interés legítimo en mantener un sitio respetuoso y libre de abusos (art. 6.1.f) |
+| Mostrar las almas que ofreces y las que te faltan, y hacer llegar tus ofertas y mensajes | Ejecución del servicio que pides (art. 6.1.b) |
+| Moderar los comentarios, el tablero y los intercambios: revisar reportes, ocultar o borrar lo reportado y bloquear cuentas | Interés legítimo en mantener un sitio respetuoso y libre de abusos (art. 6.1.f) |
 | Estadísticas de visitas y de uso sin cookies | Interés legítimo en saber qué páginas sirven (art. 6.1.f) |
 | Mostrar y medir anuncios, y personalizarlos | Tu consentimiento, que te pide el mensaje de Google en el EEE, el Reino Unido y Suiza (art. 6.1.a) |
 | Cargar el reproductor de YouTube | Tu consentimiento al pulsar reproducir (art. 6.1.a) |
@@ -222,14 +253,17 @@ Nuestros servidores en Railway están en Estados Unidos, y varios proveedores (C
 
 | Dato | Plazo |
 |---|---|
-| Datos de la cuenta, personajes, imagen, progreso, planificador, notas, guías guardadas y grupos | Mientras tengas la cuenta. Si la borras, se borran en ese momento, también tus anuncios y mensajes del tablero, aunque estén reportados |
+| Datos de la cuenta, personajes, imagen, progreso, planificador, notas, guías guardadas y grupos | Mientras tengas la cuenta. Si la borras, se borran en ese momento, también tus anuncios y mensajes del tablero y tus intercambios con su conversación, aunque estén reportados |
 | Importaciones de progreso | 30 días, mientras puedes deshacerlas. Después se borran |
 | Comentarios | Hasta que los borres tú o un moderador, o borres tu cuenta |
 | Anuncios del tablero y sus conversaciones | Un anuncio dura 3 días desde que lo publicas o lo renuevas. Su conversación se puede leer 7 días más y después se borra todo. Si borras el anuncio, se borra en ese momento con su conversación, salvo que haya algo reportado sin revisar |
 | Anuncios y mensajes del tablero reportados | Hasta que un moderador los revise y, como mucho, 30 días más del plazo anterior, aunque quien publicó el anuncio lo borre. Mientras tanto, si ya se borró o terminó, solo los ven los moderadores |
-| Personas que bloqueas en el tablero | Hasta que las desbloqueas, o una de las dos cuentas se borra |
+| Almas que ofreces para cambiar | Hasta que dejes de ofrecerlas, o borres el personaje o la cuenta |
+| Intercambios de almas y sus conversaciones | Hay 3 días para contestar cada oferta y 7 para confirmar un cambio aceptado. Cuando termina, se puede leer 7 días más y después se borra todo |
+| Intercambios reportados | Hasta que un moderador los revise y, como mucho, 30 días más del plazo anterior. Durante ese tiempo solo los ven los moderadores, y no salen en la descarga de tus datos |
+| Personas que bloqueas | Hasta que las desbloqueas, o una de las dos cuentas se borra |
 | Reportes que haces | Hasta que se borra lo reportado o tu cuenta |
-| Bloqueo para comentar y para publicar y responder en el tablero, y bloqueo de la cuenta | Mientras exista tu cuenta |
+| Bloqueo para comentar, para publicar y responder en el tablero y para cambiar almas, y bloqueo de la cuenta | Mientras exista tu cuenta |
 | Sesiones | Hasta que cierras sesión o caducan (30 días desde tu último uso) |
 | Navegadores desde los que entras | Mientras tengas la cuenta |
 | Registros con correo que no crean una cuenta nueva | 30 días. Después se borran. Se borran antes si ese correo crea su cuenta desde el mismo navegador o si borras la cuenta que lo usa |
@@ -282,9 +316,11 @@ Estas son las cookies y los datos que guarda el propio sitio. Las redes de publi
 | `ta-web:character`, `ta-web:recent-characters` | Almacenamiento local, solo si inicias sesión | Recordar tus personajes (nombre, servidor y clase), con cuál estás y los últimos que usaste | Hasta que cierras sesión |
 | `ta-web:resume` | Almacenamiento local, solo si tienes Premium | Recordar la última página y el paso de cada personaje, para «Seguir donde ibas» | Hasta que cierras sesión |
 | `ta-encima:tamano` y `ta-encima:` con el nombre de la guía | Almacenamiento local, solo si usas «Encima del juego» | Recordar el tamaño de la letra y el paso en el que quedaste en cada guía | Hasta que cierras sesión |
-| `ta-web:tablero-borradores` | Almacenamiento de la pestaña, solo si escribes en el tablero | Guardar lo que escribes y aún no envías | Hasta que lo envías, cierras la pestaña o cierras sesión |
+| `ta-web:tablero-borradores` | Almacenamiento de la pestaña, solo si escribes en el tablero o en un intercambio | Guardar lo que escribes y aún no envías | Hasta que lo envías, cierras la pestaña o cierras sesión |
 | `ta-web:tablero-vuelta` | Almacenamiento de la pestaña, solo si abres el tablero desde un paso o una guía | Recordar el sitio exacto del que venías, para volver a él | Hasta que vuelves, cierras la pestaña o cierras sesión |
 | `ta-web:tablero-aviso` | Almacenamiento local, solo si alguien te responde en el tablero | Recordar la última respuesta de la que te avisamos, para no repetir el aviso | Hasta que cierras sesión |
+| `ta-web:tablero-intercambios-vuelta` | Almacenamiento de la pestaña, solo si abres los intercambios desde la lista del Ocre | Recordar el sitio exacto del que venías, para volver a él | Hasta que vuelves, cierras la pestaña o cierras sesión |
+| `ta-web:tablero-intercambios-aviso` | Almacenamiento local, solo si hay algo nuevo en un intercambio tuyo | Recordar lo último de lo que te avisamos, para no repetir el aviso | Hasta que cierras sesión |
 | `ta-web:offline` | Almacenamiento local, solo si guardas guías sin conexión | Recordar qué guías tiene guardadas este dispositivo | Hasta que cierras sesión o las quitas |
 | `ta-offline-pages-v1`, `ta-offline-assets-v1` | Caché del navegador, solo si guardas guías sin conexión | Guardar esas guías y sus imágenes, para leerlas sin conexión. No contienen datos de tu cuenta | Hasta que cierras sesión o las quitas |
 | `ta-panel-nav-folds` | Almacenamiento local, solo para quienes editan en el panel | Recordar qué grupos del menú del panel dejaron plegados | Hasta que lo borren |
@@ -296,7 +332,7 @@ Las cookies de sesión son estrictamente necesarias para el servicio que pides, 
 
 Para crear una cuenta hay que tener **14 años o más**. Si eres menor de esa edad, pídele a tu madre, padre o tutor que lo gestione. Si descubrimos una cuenta de alguien menor de 14 años, la borramos. Si eres madre, padre o tutor y quieres que borremos datos de un menor, escríbenos.
 
-En el tablero de anuncios se escriben miembros que no se conocen, y algunos pueden ser menores. Si alguien te incomoda o te pide datos personales, repórtalo y bloquéalo desde el menú de su mensaje.
+En el tablero de anuncios y en los intercambios de almas se escriben miembros que no se conocen, y algunos pueden ser menores. Si alguien te incomoda o te pide datos personales, repórtalo y bloquéalo desde el menú de su mensaje.
 
 ## 10. Seguridad
 
