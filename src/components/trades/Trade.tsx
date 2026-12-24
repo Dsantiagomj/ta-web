@@ -143,8 +143,16 @@ export function Trade({ env }: TradeProps) {
   // Un temporizador del navegador: al vencer se relee, una vez, y lo que ya no se puede hacer se va.
   useEffect(() => {
     if (!ends) return
-    const timer = setTimeout(end, Math.max(0, Date.parse(ends) - Date.now()) + 1000)
-    return () => clearTimeout(timer)
+    const due = () => {
+      if (document.visibilityState === 'visible') return end()
+      // Tapada no se lee nada: se relee al volver.
+      document.addEventListener('visibilitychange', due, { once: true })
+    }
+    const timer = setTimeout(due, Math.max(0, Date.parse(ends) - Date.now()) + 1000)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', due)
+    }
   }, [ends])
 
   // Sincroniza el desplazamiento con lo recién pintado: al llegar, lo nuevo, salvo que toque decidir,

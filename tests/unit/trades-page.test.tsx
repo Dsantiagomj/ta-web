@@ -433,6 +433,28 @@ describe('un intercambio', () => {
     await says('La oferta caducó', '.tb-swap')
   })
 
+  it('al vencer con la pestaña tapada, no se relee ni se da nada por leído hasta volver', async () => {
+    const soon = tradeDetail({ expiresAt: new Date(Date.now() + 200).toISOString() })
+    answers.set('GET /api/intercambios/t1', json({ trade: soon }))
+    await mount({ href: '/intercambios?ver=mios&cambio=t1' })
+    await says('Te toca responder', '.tb-swap')
+    const page = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+    const at = new Date().toISOString()
+    const events = [...soon.events, { ...soon.events.at(-1)!, id: 'tapado', at }]
+    const expired = { ...soon, state: 'expired' as const, turn: null, unread: true, events }
+    answers.set('GET /api/intercambios/t1', json({ trade: expired }))
+    const read = () => sent.filter(([what]) => what === 'POST /api/intercambios/t1/visto')
+    const before = read().length
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 1500)))
+    expect($('.tb-swap')!.textContent).toContain('Te toca responder')
+    expect(read()).toHaveLength(before)
+
+    page.mockReturnValue('visible')
+    await act(async () => void document.dispatchEvent(new Event('visibilitychange')))
+    await says('La oferta caducó', '.tb-swap')
+    await until(() => expect(read().at(-1)![1]).toEqual({ until: at }))
+  })
+
   it('el tope de reportes dice que es de la última hora, no de un minuto', async () => {
     await mount({ href: '/intercambios?ver=mios&cambio=t1' })
     await says('Te toca responder', '.tb-swap')
