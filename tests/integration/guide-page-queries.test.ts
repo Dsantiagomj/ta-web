@@ -19,8 +19,19 @@ describe('consultas de la página de guía', () => {
   let previousQuest: Quest
   let draftOnlyQuest: Quest
 
+  /** También antes de empezar: otra prueba puede haber dejado un objeto con el mismo ID. */
+  async function cleanUp() {
+    await payload.delete({ collection: 'quest-guides', where: { id: { exists: true } } })
+    await payload.delete({ collection: 'quests', where: { id: { exists: true } } })
+    await payload.delete({ collection: 'items', where: { id: { exists: true } } })
+    await payload.delete({ collection: 'monsters', where: { id: { exists: true } } })
+    await payload.delete({ collection: 'npcs', where: { id: { exists: true } } })
+    await payload.delete({ collection: 'media', where: { gameAsset: { exists: true } } })
+  }
+
   beforeAll(async () => {
     payload = await startPayload()
+    await cleanUp()
     editor = await createPanelUser(payload)
 
     const beakIcon = await payload.create({
@@ -128,12 +139,7 @@ describe('consultas de la página de guía', () => {
   })
 
   afterAll(async () => {
-    await payload.delete({ collection: 'quest-guides', where: { id: { exists: true } } })
-    await payload.delete({ collection: 'quests', where: { id: { exists: true } } })
-    await payload.delete({ collection: 'items', where: { id: { exists: true } } })
-    await payload.delete({ collection: 'monsters', where: { id: { exists: true } } })
-    await payload.delete({ collection: 'npcs', where: { id: { exists: true } } })
-    await payload.delete({ collection: 'media', where: { gameAsset: { exists: true } } })
+    await cleanUp()
     await payload.destroy()
   })
 
