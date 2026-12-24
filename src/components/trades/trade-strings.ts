@@ -29,6 +29,7 @@ export const tradeDetailStrings = {
     missing: 'te vuelve a faltar',
     counts: (before: number, after: number) => `${before} → ${after}`,
     free: 'Las que das siguen marcadas: sin Premium no se cuentan las repetidas.',
+    final: 'Cuando confirmen los dos, ya no se puede deshacer.',
   },
   buttons: {
     accept: 'Aceptar',

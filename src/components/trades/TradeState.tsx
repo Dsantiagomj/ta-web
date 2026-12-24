@@ -157,7 +157,7 @@ const effectText = ({ before, after }: SoulChange): string =>
       ? s.effects.marked
       : s.effects.counts(before, after)
 
-/** Cómo queda la lista del Ocre al confirmar. */
+/** Cómo queda la lista del Ocre al confirmar, y hasta cuándo se puede deshacer. */
 export const Effects = ({ trade, env }: { trade: TradeDetail; env: TradeEnv }) => (
   <>
     {trade.changes.length > 0 && (
@@ -171,5 +171,6 @@ export const Effects = ({ trade, env }: { trade: TradeDetail; env: TradeEnv }) =
       </ul>
     )}
     {!env.premium && <p className="tb-quiet">{s.effects.free}</p>}
+    <p className="tb-quiet">{s.effects.final}</p>
   </>
 )
