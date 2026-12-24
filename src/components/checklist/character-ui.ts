@@ -80,6 +80,7 @@ export function startCharacterUi({
         })
         .catch((error: unknown) => {
           loading = false
+          if (stopped) return
           console.error(error)
           // Sin conexión, llegará cuando vuelva. Con ella no (un despliegue nuevo ya no tiene ese
           // trozo): fuera su sitio. `onLine` puede mentir, así que `online` prueba otra vez igual.

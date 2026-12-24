@@ -62,6 +62,8 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
   let errorCode: string | null = null
   let onlyMissing = false
   let busy = false
+  /** Se pulsó el botón y el panel aún baja; seguir con otra cosa lo cancela. */
+  let opening = false
   let ticket = 0
   let copiedTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -176,13 +178,18 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
   function openPanel() {
     layer.closePop(false)
     if (panelPart.now) return showPanel()
+    opening = true
     panelPart.load().then(
-      () => root.isConnected && showPanel(),
-      () => showToast(s.openFailed),
+      () => opening && root.isConnected && showPanel(),
+      () => {
+        if (opening) showToast(s.openFailed)
+        opening = false
+      },
     )
   }
 
   function showPanel() {
+    opening = false
     created = false
     confirm = null
     errorCode = null
@@ -193,6 +200,7 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
   }
 
   function closePanel(focus: boolean) {
+    opening = false
     if (!isOpen()) return
     setOpen(false)
     confirm = null
@@ -397,7 +405,7 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
     if (!target || inPanel.has(event)) return
     if (target.closest('[data-gr-btn]')) {
       layer.closePop(false)
-      return isOpen() ? closePanel(false) : openPanel()
+      return isOpen() || opening ? closePanel(false) : openPanel()
     }
     const stack = target.closest<HTMLElement>('.gr-stack')
     if (stack) {
@@ -410,8 +418,8 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
       return refilter()
     }
     if (target.closest('[data-gr-pop]')) return
-    // Fuera del panel (en el escritorio; en el móvil lo hace el telón) se cierra.
-    if (isOpen() && !small() && !target.closest('.gr')) closePanel(false)
+    // Fuera del panel (en el escritorio; en el móvil lo hace el telón, que aún no está si baja).
+    if ((opening || !small()) && !target.closest('.gr')) closePanel(false)
     if (layer.popOpen() && !small()) layer.closePop(false)
   }
   scrim.addEventListener('click', () => closePanel(true))
@@ -420,7 +428,7 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
   function onKeyDown(event: KeyboardEvent) {
     if (event.key !== 'Escape') return
     if (layer.popOpen()) return layer.closePop(true)
-    if (isOpen()) closePanel(true)
+    closePanel(true)
   }
 
   const onVisible = () => {
@@ -462,6 +470,7 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
       if (data?.group) paintAll()
     },
     destroy() {
+      opening = false
       stopProgress()
       document.removeEventListener('click', onClick)
       document.removeEventListener('keydown', onKeyDown)

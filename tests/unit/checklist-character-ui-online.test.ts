@@ -50,6 +50,16 @@ it('si la página se cerró, volver la conexión no pide nada', async () => {
   expect(chip()).toBeNull()
 })
 
+it('si la página se cerró antes de que fallara, no deja nada esperando la conexión', async () => {
+  const listen = vi.spyOn(window, 'addEventListener')
+  const ui = start()
+  ui.destroy()
+  await vi.waitFor(() => expect(net.asked).toBe(1))
+  await settled()
+  expect(listen).not.toHaveBeenCalledWith('online', expect.anything(), expect.anything())
+  expect(logged).not.toHaveBeenCalled()
+})
+
 it('si falla con conexión no va a llegar: el sitio se quita y no se pide a cada cambio', async () => {
   connected(true)
   const ui = start()
