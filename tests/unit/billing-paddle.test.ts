@@ -130,6 +130,7 @@ describe('paddle parseEvent', () => {
     ['subscription.updated', { scheduled_change: { action: 'cancel' } }, 'canceled'],
     ['subscription.canceled', { status: 'canceled' }, 'revoked'],
     ['subscription.paused', { status: 'paused' }, 'revoked'],
+    ['subscription.trialing', { status: 'trialing' }, 'active'],
   ])('%s → %s', (type, data, status) => {
     expect(adapter().parseEvent(sub(type, data), 'ignorado')).toEqual({
       kind: 'subscription',
@@ -233,6 +234,33 @@ describe('paddle parseEvent', () => {
     })
   })
 
+  it('un ajuste que no es un reembolso, o sin suscripción, no quita el acceso', () => {
+    const adj = (data: Record<string, unknown>) =>
+      JSON.stringify({
+        event_id: 'e',
+        event_type: 'adjustment.created',
+        data: { action: 'refund', status: 'approved', type: 'full', subscription_id: 's', ...data },
+      })
+    for (const data of [{ action: 'credit' }, { subscription_id: null }]) {
+      expect(adapter().parseEvent(adj(data), null)).toEqual({
+        kind: 'ignored',
+        eventId: 'e',
+        reason: 'unknown_event',
+      })
+    }
+  })
+
+  it('un estado que aún no conocemos no concede ni quita nada', () => {
+    expect(adapter().parseEvent(sub('subscription.updated', { status: 'inactive' }), null)).toEqual(
+      { kind: 'ignored', eventId: 'evt_1', reason: 'unsupported_status' },
+    )
+  })
+
+  it('sin event_id en el cuerpo usa el que ya comprobó verifyWebhook', () => {
+    const body = sub('subscription.activated').replace('"event_id":"evt_1",', '')
+    expect(adapter().parseEvent(body, 'evt_firma')).toMatchObject({ eventId: 'evt_firma' })
+  })
+
   it('un JSON roto o una suscripción sin id se ignora sin lanzar', () => {
     expect(adapter().parseEvent('no es json', null)).toMatchObject({
       kind: 'ignored',
@@ -294,6 +322,15 @@ describe('paddle peticiones', () => {
     expect(url).toBe('https://sandbox-api.paddle.com/subscriptions/sub_1/cancel')
     expect(init.method).toBe('POST')
     expect(JSON.parse(init.body as string)).toEqual({ effective_from: 'next_billing_period' })
+  })
+
+  it('una respuesta 2xx sin la URL esperada, o que no es JSON, también es un error', async () => {
+    for (const response of [json({ data: {} }), new Response('<html>')]) {
+      const a = adapter(vi.fn(async () => response) as unknown as typeof fetch)
+      await expect(a.createCheckout({ memberId: 'm', priceId: 'p' })).rejects.toThrow(
+        'paddle no devolvió la URL esperada',
+      )
+    }
   })
 
   it('una respuesta no 2xx lanza un error sin el cuerpo ni la clave', async () => {

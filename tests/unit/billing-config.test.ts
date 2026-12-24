@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { getBilling } from '@/lib/billing'
 
@@ -47,5 +47,20 @@ describe('getBilling', () => {
       provider: 'paddle',
       missing: ['PADDLE_WEBHOOK_SECRET'],
     })
+  })
+
+  // Un despliegue de pruebas que cobrara de verdad, o al revés, no daría ningún error.
+  it.each([
+    [polarEnv, 'https://api.polar.sh'],
+    [{ ...polarEnv, POLAR_SERVER: ' Sandbox ' }, 'https://sandbox-api.polar.sh'],
+    [{ ...polarEnv, POLAR_SERVER: 'otra cosa' }, 'https://api.polar.sh'],
+    [paddleEnv, 'https://api.paddle.com'],
+    [{ ...paddleEnv, PADDLE_ENVIRONMENT: ' Sandbox ' }, 'https://sandbox-api.paddle.com'],
+  ])('con %j las peticiones van a %s', async (env, origin) => {
+    const fetchImpl = vi.fn(async (_url: string) => new Response('{}'))
+    const result = getBilling(env, fetchImpl as unknown as typeof fetch)
+    if (result.state !== 'ready') throw new Error(result.state)
+    await result.adapter.cancel({ subscriptionId: 'sub_1' })
+    expect(new URL(fetchImpl.mock.calls[0]![0]).origin).toBe(origin)
   })
 })
