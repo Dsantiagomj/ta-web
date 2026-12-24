@@ -91,11 +91,6 @@ body:has(.tb-page) .kofi-dock {
   opacity: 1;
 }
 
-.tb-find input:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-}
-
 .tb-find svg {
   position: absolute;
   top: 50%;
@@ -200,11 +195,6 @@ body:has(.tb-page) .kofi-dock {
 
 .tb-ret:hover {
   background: var(--color-raised);
-}
-
-.tb-ret:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
 }
 
 .tb-ret svg {

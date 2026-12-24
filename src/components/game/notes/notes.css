@@ -78,8 +78,6 @@
 }
 .nt__acts button:focus-visible,
 .nt__add:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 0.1875rem;
   border-radius: 0.25rem;
 }
 .nt__acts .nt__del {
@@ -96,10 +94,7 @@
   color: var(--color-ink);
   font: 400 var(--text-base) / 1.5 var(--font-body);
 }
-.nt textarea:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
-}
+
 .nt__foot {
   display: flex;
   flex-wrap: wrap;
@@ -145,11 +140,7 @@
 .nt__cancel:hover {
   background: var(--color-chip-hi);
 }
-.nt__save:focus-visible,
-.nt__cancel:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-}
+
 .nt__hint {
   margin: 0;
   color: var(--color-muted);
@@ -179,10 +170,7 @@
 .nt__ro button:hover {
   background: var(--color-chip);
 }
-.nt__ro button:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 0.1875rem;
-}
+
 .nt__ro button svg {
   width: 1rem;
   height: 1rem;
@@ -280,7 +268,6 @@
   color: var(--color-ink);
 }
 .nt__pen:focus-visible {
-  outline: 2px solid var(--color-ink);
   outline-offset: -2px;
 }
 /* La nota de un paso: una línea fina bajo su texto, con el lápiz, la nota y sus acciones. El
@@ -343,4 +330,27 @@
 .nt__acts button,
 .nt__ro button {
   position: relative;
+}
+
+/* Con el dedo, 44px (DESIGN.md, Accessibility). */
+@media (pointer: coarse) {
+  .nt__pen.hit-target::after {
+    inset-inline: -0.25rem;
+  }
+
+  /* El área crece por fuera: el botón se dibuja igual. */
+  .nt__save,
+  .nt__cancel {
+    position: relative;
+  }
+
+  .nt__save::after,
+  .nt__cancel::after {
+    position: absolute;
+    top: 50%;
+    height: 2.75rem;
+    content: '';
+    transform: translateY(-50%);
+    inset-inline: 0;
+  }
 }

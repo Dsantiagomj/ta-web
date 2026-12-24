@@ -41,19 +41,6 @@
   stroke-linejoin: round;
 }
 
-:is(
-  .tb-btn,
-  .tb-ib,
-  .tb-seg__b,
-  .tb-step button,
-  .tb-menu button,
-  .tb-sel select,
-  .tb-th__w a
-):focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-}
-
 /* ---------- el panel ---------- */
 
 .tb-panel {
@@ -384,7 +371,7 @@ html[data-board-moving]::view-transition-old(tb-panel):only-child {
 }
 
 .tb-ad__in:has(.tb-ad__t:focus-visible) {
-  outline: 2px solid var(--color-ink);
+  outline: var(--focus-width) solid var(--color-ink);
   outline-offset: -2px;
 }
 
@@ -964,11 +951,6 @@ html[data-board-moving]::view-transition-old(tb-panel):only-child {
   opacity: 1;
 }
 
-.tb-input:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-}
-
 :is(.tb-input, .tb-sel select)[aria-invalid] {
   border-color: var(--color-danger);
 }
@@ -1209,7 +1191,7 @@ html[data-board-moving]::view-transition-old(tb-panel):only-child {
 }
 
 .tb-opt:has(input:focus-visible) {
-  outline: 2px solid var(--color-ink);
+  outline: var(--focus-width) solid var(--color-ink);
   outline-offset: 2px;
 }
 

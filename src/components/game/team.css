@@ -380,11 +380,6 @@
   }
 }
 
-:is(.tm-stack, .tm-pj, .tm-pop button, .tm-filter__b, .tm-all):focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-}
-
 @media (max-width: 39.99rem) {
   .tm-scrim {
     background: rgb(0 0 0 / 0.45);

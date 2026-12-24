@@ -114,6 +114,11 @@ export const E2E_PANEL_USER_13 = {
   password: 'e2e-clave-solo-local-13',
   role: 'admin' as const,
 }
+export const E2E_PANEL_USER_14 = {
+  email: 'e2e-toques@torrentearcano.test',
+  password: 'e2e-clave-solo-local-14',
+  role: 'admin' as const,
+}
 
 export const seedGuide = {
   slug: 'seis-pies-bajo-tierra',
@@ -411,6 +416,7 @@ export async function seedGuides(payload: Payload): Promise<void> {
     E2E_PANEL_USER_11,
     E2E_PANEL_USER_12,
     E2E_PANEL_USER_13,
+    E2E_PANEL_USER_14,
   ]) {
     const users = await payload.count({
       collection: 'users',

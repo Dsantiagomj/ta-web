@@ -37,8 +37,10 @@
     font-synthesis: none;
   }
 
+  /* El anillo de foco de toda la web (DESIGN.md, Accessibility). Los componentes no lo repiten:
+     solo cambian el color en los controles del acento, o la separación. */
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: var(--focus-width) solid var(--color-ink);
     outline-offset: 2px;
   }
 
@@ -250,7 +252,6 @@ html:active-view-transition-type(pagina)::view-transition-new(root) {
 }
 
 .toast__act:focus-visible {
-  outline: 2px solid var(--color-ink);
   outline-offset: -2px;
 }
 

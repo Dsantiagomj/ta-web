@@ -16,6 +16,7 @@
   --text-base: 0.9375rem;
   --text-sm: 0.8125rem;
   --text-xs: 0.72rem;
+  --ck-iconbtn: 2.5rem;
   padding: 1rem var(--frame-pad) 4rem;
   font-size: var(--text-base);
 }
@@ -253,11 +254,6 @@
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
 }
 
-.ck-seg__b:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
 .ck-badge {
   display: inline-grid;
   place-items: center;
@@ -307,7 +303,6 @@
 
 .ck-search input:focus-visible {
   border-color: transparent;
-  outline: 2px solid var(--color-accent);
   outline-offset: 0;
 }
 
@@ -413,7 +408,6 @@ html:not([data-js]) .ck-panel + .ck-panel {
 }
 
 .ck-row__b:focus-visible {
-  outline: 2px solid var(--color-ink);
   outline-offset: 0;
 }
 
@@ -1246,8 +1240,6 @@ a.ck-q__t:hover {
 
 a.ck-q__t:focus-visible {
   border-radius: 0.1875rem;
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
 }
 
 .ck-q__m {
@@ -1527,7 +1519,7 @@ a.ck-q__t:focus-visible {
 }
 
 .ck-pre:has(.ck-pre__box:focus-visible) {
-  outline: 2px solid var(--color-ink);
+  outline: var(--focus-width) solid var(--color-ink);
   outline-offset: 2px;
 }
 
@@ -1764,10 +1756,10 @@ a.ck-q__t:focus-visible {
     padding: 0.625rem 0.75rem;
   }
 
-  /* El buscador en su propia fila, con «Más opciones» (2.5rem y el hueco de la fila) a su
-     lado: a todo el ancho, el botón bajaba solo a otra fila. */
+  /* El buscador en su propia fila, con «Más opciones» y el hueco de la fila a su lado: a todo
+     el ancho, el botón bajaba solo a otra fila. */
   .ck-search {
-    flex-basis: calc(100% - 3.5rem);
+    flex-basis: calc(100% - var(--ck-iconbtn) - 1rem);
     max-width: none;
   }
 
@@ -2014,11 +2006,6 @@ html[data-js] .ck-nojs {
   transform: scale(0.96);
 }
 
-.ck-btn:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-}
-
 /* Reiniciar: el secundario con el texto en el color de peligro (4,5:1 sobre raised). */
 .ck-btn--danger {
   color: var(--color-danger);
@@ -2067,10 +2054,6 @@ html[data-js] .ck-nojs {
   background: var(--color-btn-hi);
 }
 
-.ck-btn:is(.ck-next, .ck-complete):focus-visible {
-  outline-color: var(--color-ink);
-}
-
 .ck-btn:is(.ck-next, .ck-complete):active {
   transform: scale(0.97);
 }
@@ -2101,8 +2084,8 @@ html[data-js] .ck-nojs {
   position: relative;
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: var(--ck-iconbtn);
+  height: var(--ck-iconbtn);
   border-radius: var(--radius-pill);
   color: var(--color-ink-2);
   cursor: pointer;
@@ -2118,11 +2101,6 @@ html[data-js] .ck-nojs {
 .ck-iconbtn[aria-expanded='true'] {
   background: var(--color-raised);
   color: var(--color-ink);
-}
-
-.ck-iconbtn:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
 }
 
 .ck-more {
@@ -2238,7 +2216,7 @@ html[data-js] .ck-row {
 
 .ck-q__row:has(.ck-q__hit:focus-visible) {
   border-radius: 0.8125rem;
-  outline: 2px solid var(--color-ink);
+  outline: var(--focus-width) solid var(--color-ink);
   outline-offset: -2px;
 }
 
@@ -2513,11 +2491,6 @@ html[data-js] .ck-row {
   color: var(--color-accent);
 }
 
-.ck-cat:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
 .ck-switch {
   position: relative;
   display: inline-flex;
@@ -2658,7 +2631,7 @@ html[data-js] .ck-slot:not([data-owned], [data-used]) .ck-slot__w img {
 }
 
 .ck-file:focus-within {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-width) solid var(--color-ink);
   outline-offset: 2px;
 }
 
@@ -2843,11 +2816,6 @@ html:not([data-js]) .sl-panel + .sl-panel {
 
 .sl-st:active {
   transform: scale(0.96);
-}
-
-.sl-st:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
 }
 
 .sl-st[aria-current='true'] {
@@ -3250,11 +3218,6 @@ html:not([data-js]) .sl-panel + .sl-panel {
   transform: scale(0.97);
 }
 
-.sl-pn__b:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
 .sl-pn__b svg {
   flex: none;
   width: 1rem;
@@ -3344,8 +3307,7 @@ html:not([data-js]) .sl-panel + .sl-panel {
 }
 
 .sl-soul__copy:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  outline-color: var(--color-accent);
 }
 
 .sl-soul__copy svg {
@@ -3517,11 +3479,6 @@ html[data-js] .sl-soul:not([data-owned]) .sl-soul__img img {
 
 .sl-cnt__b:active {
   transform: scale(0.92);
-}
-
-.sl-cnt__b:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
 }
 
 .sl-cnt__b[aria-disabled='true'] {
@@ -3940,11 +3897,6 @@ html[data-js] [data-road-hero]:not([data-road-ready]) :is(.ck-egg--road, .ck-hea
   background: var(--color-raised);
 }
 
-.ck-road__a:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
-}
-
 .ck-road__eggs {
   display: flex;
 }
@@ -4053,4 +4005,28 @@ html[data-ck-ro]
   opacity: 0.45;
   filter: grayscale(1);
   cursor: not-allowed;
+}
+
+/* Con el dedo, 44px (DESIGN.md, Accessibility). */
+@media (pointer: coarse) {
+  .ck-seg__b,
+  .ck-btn,
+  .ck-more .ck-ghost,
+  .ck-cat,
+  .ck-switch {
+    min-height: 2.75rem;
+  }
+
+  .ck {
+    --ck-iconbtn: 2.75rem;
+  }
+
+  .ck .checkbox::before,
+  .ck-dlg .checkbox::before {
+    inset: -0.8125rem;
+  }
+
+  .sl-soul__copy::before {
+    inset: -0.4375rem;
+  }
 }

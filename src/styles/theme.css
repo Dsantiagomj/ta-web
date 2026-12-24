@@ -175,6 +175,10 @@
   --z-menu: 60;
   --z-toast: 90;
 
+  /* El grosor del anillo de foco. El color no va aquí: una variable de :root se quedaría con el
+     de Amakna dentro de otro tema. */
+  --focus-width: 2px;
+
   --duration-press: 100ms;
   --duration-exit: 150ms;
   --duration-fast: 160ms;
