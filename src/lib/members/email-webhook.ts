@@ -3,6 +3,7 @@ import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
 import { sql } from '@payloadcms/db-postgres/drizzle'
 
 import { readTextLimited } from '@/lib/http/body'
+import { reply } from '@/lib/http/reply'
 import { alertSentry, type OperationalAlert } from '@/lib/monitoring/alert'
 
 import { memberRateLimit } from './schema'
@@ -15,14 +16,9 @@ import { memberDb } from './viewer'
 type Env = Record<string, string | undefined>
 
 const TOLERANCE_MS = 5 * 60 * 1000
-const NO_STORE = 'private, no-store'
 const MAX_BODY_BYTES = 256 * 1024
 /** Cuánto recuerda la base una entrega: los reintentos de Resend llegan en minutos u horas. */
 const DELIVERY_MEMORY_MS = 60 * 60 * 1000
-
-function reply(status: number): Response {
-  return new Response(null, { status, headers: { 'Cache-Control': NO_STORE } })
-}
 
 export interface VerifyInput {
   secret: string
