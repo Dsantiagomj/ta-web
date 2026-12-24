@@ -74,7 +74,11 @@ export function DeleteAccount({ email, board = false }: { email: string; board?:
   }
 
   return (
-    <Card as="section" className="mb-card mb-acc-card" aria-labelledby="priv-borrar">
+    <Card
+      as="section"
+      className="mb-card mb-acc-card mb-acc-card--danger"
+      aria-labelledby="priv-borrar"
+    >
       <h2 className="mb-h2" id="priv-borrar">
         {s.title}
       </h2>

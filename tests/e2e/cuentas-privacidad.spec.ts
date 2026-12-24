@@ -80,6 +80,48 @@ test('la pestaña enseña la sesión actual y no tiene errores de accesibilidad,
   await expect(page.getByRole('button', { name: 'Eliminar mi cuenta…' })).toBeFocused()
 })
 
+test('las secciones son tarjetas con aire y «Eliminar la cuenta» lleva el borde de peligro', async ({
+  context,
+  page,
+  playwright,
+}) => {
+  await signedInMember(playwright, context)
+  await page.goto(privacidadUrl)
+  const look = (name: string) =>
+    page.getByRole('region', { name }).evaluate((card) => {
+      const { paddingTop, rowGap, borderTopLeftRadius, borderTopColor } = getComputedStyle(card)
+      const root = parseFloat(getComputedStyle(document.documentElement).fontSize)
+      const rem = (size: string) => Number((parseFloat(size) / root).toFixed(3))
+      return {
+        padding: rem(paddingTop),
+        gap: rem(rowGap),
+        radius: rem(borderTopLeftRadius),
+        border: borderTopColor,
+      }
+    })
+
+  const sessions = await look('Sesiones abiertas')
+  const danger = await look('Eliminar la cuenta')
+  for (const card of [sessions, danger]) {
+    expect(card).toMatchObject({ padding: 1.5, gap: 1.25, radius: 1.25 })
+  }
+  expect(danger.border).not.toBe(sessions.border)
+
+  // «Tus datos»: el botón no va pegado al texto, y el aviso vacío no deja un hueco debajo.
+  const data = page.getByRole('region', { name: 'Tus datos' })
+  const gaps = await data.evaluate((card) => {
+    const button = card.querySelector('button')!.getBoundingClientRect()
+    const hint = card.querySelector('.mb-field__hint')!.getBoundingClientRect()
+    const root = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    return {
+      above: (button.top - hint.bottom) / root,
+      below: (card.getBoundingClientRect().bottom - button.bottom) / root,
+    }
+  })
+  expect(gaps.above).toBeCloseTo(1, 1)
+  expect(gaps.below).toBeLessThan(1.7)
+})
+
 test('«Descargar mis datos» baja un JSON con los datos del miembro y ningún secreto', async ({
   context,
   page,
