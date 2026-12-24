@@ -388,7 +388,9 @@ describe('la lista de compras', () => {
     plus().click()
     expect(owned()).toEqual({ '10': 2 })
     expect(row(10).querySelector<HTMLInputElement>('.shop-qty__in')!.value).toBe('2')
-    expect(row(10).querySelector('.shop-bar span')!.getAttribute('style')).toBe('--p:40%')
+    expect(row(10).querySelector('.shop-bar .progress__fill')!.getAttribute('style')).toBe(
+      '--ratio:0.4',
+    )
     // El foco se queda en el botón que se usó.
     expect(document.activeElement).toBe(plus())
     minus().click()

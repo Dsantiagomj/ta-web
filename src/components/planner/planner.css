@@ -656,15 +656,9 @@ html:active-view-transition-type(planificador)::view-transition-new(*.plan-stop)
   margin-top: 0.375rem;
   border-radius: var(--radius-pill);
   background: var(--color-slot);
-  overflow: hidden;
 }
-.shop-bar span {
-  display: block;
-  width: var(--p);
-  height: 100%;
-  border-radius: inherit;
+.shop-bar .progress__fill {
   background: var(--color-success);
-  transition: width var(--duration-base) var(--ease-out);
 }
 .shop-qty {
   display: inline-flex;

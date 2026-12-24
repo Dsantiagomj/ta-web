@@ -806,8 +806,8 @@ export function startPlanner(
         partial &&
           h(
             'div',
-            { class: 'shop-bar', 'aria-hidden': 'true' },
-            h('span', { style: `--p:${Math.round((row.have / row.need) * 100)}%` }),
+            { class: 'progress shop-bar', 'aria-hidden': 'true' },
+            h('span', { class: 'progress__fill', style: `--ratio:${row.have / row.need}` }),
           ),
       ),
       row.need > 1 ? stepper(row) : null,
