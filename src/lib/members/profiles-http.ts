@@ -5,9 +5,10 @@
 // sin servidor (400 `missing_server`; en el POST, antes del límite) o límite de personajes (403
 // `profile_limit`, o `premium_profile_limit` con Premium). Ninguna respuesta se guarda en una caché.
 
-import { readTextLimited } from '@/lib/http/body'
+import { readJsonBody } from '@/lib/http/json'
+import { originIsOurs } from '@/lib/http/origin'
+import { reply } from '@/lib/http/reply'
 
-import { memberAuthOptions } from './auth'
 import { isBreedId, isGender } from './breeds'
 import { membersEnabled } from './flags'
 import { replyToFailure } from './gone'
@@ -34,20 +35,12 @@ export type ProfilesDeps = {
   env?: Env
 }
 
-const NO_STORE = 'private, no-store'
 /**
  * Un cuerpo válido es `{"name":"…","breedId":4,"gender":"f","server":"Tal Kasha"}`: 40
  * caracteres de nombre caben de sobra en 1 KiB.
  */
 const MAX_BODY_BYTES = 1024
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-function reply(status: number, body?: unknown, extra: Record<string, string> = {}): Response {
-  const headers = { 'Cache-Control': NO_STORE, ...extra }
-  return body === undefined
-    ? new Response(null, { status, headers })
-    : Response.json(body, { status, headers })
-}
 
 /** Lo que el cliente ve de un personaje. */
 const view = ({ id, name, isDefault, breedId, gender, server }: Profile) => ({
@@ -58,13 +51,6 @@ const view = ({ id, name, isDefault, breedId, gender, server }: Profile) => ({
   gender,
   server,
 })
-
-/** Un POST o PATCH vale solo si su Origin es el del sitio: sin Origin o con otro, no (CSRF). */
-function originIsOurs(request: Request, env: Env): boolean {
-  const origin = request.headers.get('origin')
-  if (origin === null) return false
-  return origin === new URL(memberAuthOptions(env).baseURL ?? request.url).origin
-}
 
 const FIELDS = ['name', 'breedId', 'gender', 'server'] as const
 
@@ -98,28 +84,11 @@ async function prepare(
   const badId = options.checkId?.()
   if (badId) return badId
 
-  if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
-    return reply(415)
-  }
-  const text = await readTextLimited(request, MAX_BODY_BYTES)
-  if (text === null) return reply(413, { error: 'too_large' })
-  let body: unknown
-  try {
-    body = JSON.parse(text)
-  } catch {
-    return reply(400, { error: 'invalid_json' })
-  }
-  if (typeof body !== 'object' || body === null || Array.isArray(body)) {
-    return reply(400, { error: 'invalid_body' })
-  }
-  const keys = Object.keys(body)
-  if (keys.some((key) => !(FIELDS as readonly string[]).includes(key))) {
-    return reply(400, { error: 'invalid_body' })
-  }
-  const fields = body as { name?: unknown; breedId?: unknown; gender?: unknown; server?: unknown }
+  const fields = await readJsonBody(request, { maxBytes: MAX_BODY_BYTES, keys: FIELDS })
+  if (fields instanceof Response) return fields
   const changes: ProfileChanges = {}
   // Un PATCH vacío se trata como un nombre que falta: así responde igual que antes.
-  if (options.requireName || 'name' in fields || keys.length === 0) {
+  if (options.requireName || 'name' in fields || Object.keys(fields).length === 0) {
     const name = parseProfileName(fields.name)
     if (name === null) return reply(400, { error: 'invalid_name' })
     changes.name = name
