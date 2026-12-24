@@ -1,0 +1,567 @@
+/* ---------- una checklist de almas (el Ocre) ----------
+   Las almas como cromos que se marcan: una columna en el móvil y tantas como quepan después.
+   Va dentro de checklist.css, que la ruta ya carga: una hoja más pasaría de las cuatro. */
+.sl-intro {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 72ch;
+  margin: 0 0 1rem;
+}
+
+.sl-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--color-well-line);
+}
+
+/* Al elegir una etapa con la lista ya pasada, se vuelve aquí: debajo de la cabecera fija. */
+.sl-tools {
+  scroll-margin-top: 4.5rem;
+}
+
+/*
+ * El buscador pide sitio para su texto de ayuda entero («Alma, mazmorra, zona, región o nivel»):
+ * si no cabe al lado de los filtros, baja a su propia fila. La ayuda va un punto más pequeña;
+ * el texto que se escribe no, para que iOS no amplíe la página al tocarlo.
+ */
+.sl-find {
+  flex: 1 1 20rem;
+}
+
+.sl-find input::placeholder {
+  font-size: var(--text-sm);
+}
+
+/* En los móviles más estrechos (360px) la ayuda entera solo cabe con la letra de las líneas
+   pequeñas de las tarjetas y la lupa más cerca del borde. */
+@media (width < 26rem) {
+  .sl-find svg {
+    left: 0.625rem;
+  }
+
+  .sl-find input {
+    padding: 0 0.5rem 0 2.25rem;
+  }
+
+  .sl-find input::placeholder {
+    font-size: var(--text-xs);
+  }
+}
+
+.sl-groups {
+  padding: 0.75rem;
+}
+
+/* Las dos vistas están en el HTML; se ve la que la isla pone en .sl-win y, sin ella, por etapa. */
+.sl-win[data-sl-shown='region'] [data-sl-view='stage'],
+.sl-win:not([data-sl-shown='region']) [data-sl-view='region'] {
+  display: none;
+}
+
+/* Sin JavaScript, por etapa, todas seguidas. */
+html:not([data-js]) .sl-panel + .sl-panel {
+  margin-top: 2rem;
+}
+
+/* ---------- la vista: la lista al lado (desde 1024px) o una fila encima, y una etapa ---------- */
+
+.sl-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.sl-nav__k {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * position: relative en la fila y en cada botón: el texto solo para lectores de pantalla
+ * (.sr-only) va en absoluto y, sin un contenedor posicionado dentro, escapaba del recorte de la
+ * fila y ensanchaba la página hasta el último botón.
+ */
+.sl-nav__l {
+  position: relative;
+  display: flex;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0.25rem 0.125rem 0.5rem;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.sl-nav__l > li {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+/* Por debajo de 1024px la fila de chips llega hasta el borde de la ventana: recortada en el
+   relleno de .sl-groups, el último chip se cortaba a 0,75rem del borde. El relleno lateral
+   pasa de .sl-groups a lo que hay dentro, y la fila lo lleva dentro de su desplazamiento. */
+@media (width < 64rem) {
+  .sl-groups {
+    padding-inline: 0;
+  }
+
+  .sl-view > :not(.sl-nav) {
+    padding-inline: 0.75rem;
+  }
+
+  .sl-nav__l {
+    padding-inline: 0.75rem;
+    scroll-padding-inline: 0.75rem;
+  }
+}
+
+.sl-st {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem 0 0.375rem;
+  border: 1px solid var(--color-well-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-raised);
+  color: var(--color-ink-2);
+  font: 600 var(--text-xs) / 1.2 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-press) var(--ease-out);
+}
+
+/* Las regiones no llevan número. */
+.sl-st:not(:has(.sl-st__n)) {
+  padding-left: 0.875rem;
+}
+
+.sl-st:hover {
+  color: var(--color-ink);
+}
+
+.sl-st:active {
+  transform: scale(0.96);
+}
+
+.sl-st[aria-current='true'] {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 14%, var(--color-raised));
+  color: var(--color-ink);
+}
+
+/* Buscando, ninguna está elegida: se enseñan todas las que coinciden. */
+.sl-win[data-sl-searching] .sl-st[aria-current='true'] {
+  border-color: var(--color-well-line);
+  background: var(--color-raised);
+}
+
+.sl-st__n {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1.5px solid var(--color-muted);
+  border-radius: 50%;
+  color: var(--color-ink);
+  font: 600 var(--text-sm) / 1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.sl-st[aria-current='true'] .sl-st__n {
+  border-color: var(--color-accent);
+}
+
+.sl-st__c {
+  color: var(--color-ink-2);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.sl-st[data-complete] .sl-st__n {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+
+.sl-st[data-complete] .sl-st__c {
+  color: var(--color-accent);
+}
+
+/* La barra de cada una: solo en la columna. */
+.sl-st__bar {
+  display: none;
+}
+
+@media (width >= 64rem) {
+  .sl-view {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .sl-nav {
+    position: sticky;
+    top: 5rem;
+    max-height: calc(100dvh - 6rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .sl-nav__k {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    margin: 0.25rem 0 0.625rem 0.75rem;
+    color: var(--color-ink-2);
+    font: var(--text-eyebrow--font-weight) var(--text-eyebrow) / var(--text-eyebrow--line-height)
+      var(--font-body);
+    letter-spacing: var(--text-eyebrow--letter-spacing);
+    text-transform: uppercase;
+  }
+
+  .sl-nav__l {
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .sl-st {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'n k c' 'n bar bar';
+    gap: 0.375rem 0.625rem;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border-color: transparent;
+    border-radius: var(--radius-md);
+    background: transparent;
+    font-size: var(--text-sm);
+    text-align: left;
+    white-space: normal;
+  }
+
+  .sl-st:not(:has(.sl-st__n)) {
+    grid-template-areas: 'k k c' 'bar bar bar';
+    padding-left: 0.75rem;
+  }
+
+  .sl-st:hover {
+    background: var(--color-raised);
+  }
+
+  .sl-st__n {
+    grid-area: n;
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .sl-st__k {
+    grid-area: k;
+  }
+
+  .sl-st__c {
+    grid-area: c;
+  }
+
+  .sl-st__bar {
+    position: relative;
+    grid-area: bar;
+    display: block;
+    height: 0.25rem;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: var(--progress-track);
+    box-shadow: inset 0 0 0 1px var(--progress-hairline);
+  }
+
+  .sl-st__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--color-accent);
+    transform: scaleX(var(--ratio, 0));
+    transform-origin: left;
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+}
+
+/* ---------- el panel: una etapa o una región ---------- */
+
+.sl-panels {
+  min-width: 0;
+}
+
+/* Al cambiar de etapa o región entra desde su lado; al cambiar de vista o de tipo, un fundido. */
+.sl-panel[data-enter] {
+  animation: sl-enter-fade var(--duration-enter) var(--ease-out);
+}
+
+.sl-panel[data-enter='next'] {
+  animation-name: sl-enter-next;
+}
+
+.sl-panel[data-enter='prev'] {
+  animation-name: sl-enter-prev;
+}
+
+@keyframes sl-enter-fade {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes sl-enter-next {
+  from {
+    opacity: 0;
+    transform: translateX(1.25rem);
+  }
+}
+
+@keyframes sl-enter-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-1.25rem);
+  }
+}
+
+/* Buscando, cada etapa que coincide sale con su título, sin anillo ni anterior y siguiente. */
+.sl-win[data-sl-searching] .sl-panel + .sl-panel {
+  margin-top: 1.75rem;
+}
+
+.sl-results {
+  margin: 0 0 1rem;
+}
+
+.sl-results[hidden] {
+  display: none;
+}
+
+.sl-results__t {
+  margin: 0;
+  color: var(--color-ink);
+  font: 700 var(--text-xl) / 1.2 var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.sl-results__c {
+  margin: 0.25rem 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.sl-ph {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin: 0 0 1rem;
+}
+
+/* El número grande de la etapa, como en la herramienta de Torre: desde la tableta. */
+.sl-ph__n {
+  display: none;
+  color: var(--color-accent);
+  font: 400 3.25rem / 0.9 var(--font-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (width >= 48rem) {
+  .sl-ph__n {
+    display: block;
+  }
+}
+
+.sl-ph__x {
+  flex: 1;
+  min-width: 0;
+}
+
+.sl-ph__t {
+  margin: 0;
+  color: var(--color-ink);
+  font: 700 var(--text-2xl) / 1.1 var(--font-ui);
+  letter-spacing: var(--text-2xl--letter-spacing);
+  text-wrap: balance;
+}
+
+.sl-ph__t:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.sl-ph__m {
+  margin: 0.25rem 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.sl-ph__m b {
+  color: var(--color-ink);
+}
+
+.sl-panel[data-complete] .sl-ph__m b {
+  color: var(--color-accent);
+}
+
+/* El anillo: el progreso de la etapa, de 0 a 100 en su contorno (pathLength=100). */
+.sl-ring {
+  position: relative;
+  flex: none;
+  width: 3.75rem;
+  height: 3.75rem;
+}
+
+.sl-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.sl-ring circle {
+  fill: none;
+  stroke-width: 5;
+}
+
+.sl-ring__t {
+  stroke: var(--color-raised);
+}
+
+.sl-ring__f {
+  stroke: var(--color-accent);
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - 100 * var(--ratio, 0));
+  /* Con 0, ni la raya que deja el redondeo del contorno. */
+  stroke-opacity: clamp(0, calc(var(--ratio, 0) * 1000), 1);
+  transition: stroke-dashoffset var(--duration-slow) var(--ease-out);
+}
+
+.sl-ring__v {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-ink);
+  font: 700 var(--text-xs) / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sl-panel[data-complete] .sl-ring__v {
+  color: var(--color-accent);
+}
+
+.sl-win[data-sl-searching] .sl-ring,
+.sl-win[data-sl-searching] .sl-ph__n {
+  display: none;
+}
+
+/* Una región, por mazmorra y por subzona: un título con lo que se tiene y un filete. */
+.sl-sub + .sl-sub {
+  margin-top: 1.5rem;
+}
+
+.sl-sh {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 0.625rem;
+  color: var(--color-ink);
+  font: 600 var(--text-base) / 1.3 var(--font-ui);
+}
+
+.sl-sh::after {
+  content: '';
+  flex: 1;
+  align-self: center;
+  min-width: 1rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.sl-sh__c {
+  color: var(--color-ink-2);
+  font: 500 var(--text-sm) / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.sl-sub[data-complete] .sl-sh__c {
+  color: var(--color-accent);
+}
+
+/* Anterior y siguiente, al final del panel. */
+.sl-pn {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.sl-pn[hidden],
+.sl-pn__b[hidden] {
+  display: none;
+}
+
+.sl-pn__b {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3rem;
+  padding: 0.375rem 1rem;
+  border: 1px solid var(--color-well-line);
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  color: var(--color-ink);
+  font: 600 var(--text-sm) / 1.25 var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-press) var(--ease-out);
+}
+
+.sl-pn__b--next {
+  margin-left: auto;
+  text-align: right;
+}
+
+.sl-pn__b:hover {
+  border-color: var(--color-accent);
+}
+
+.sl-pn__b:active {
+  transform: scale(0.97);
+}
+
+.sl-pn__b svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-accent);
+}
+
+.sl-pn__k {
+  display: block;
+  color: var(--color-ink-2);
+  font: 500 var(--text-xs) / 1.3 var(--font-body);
+}
