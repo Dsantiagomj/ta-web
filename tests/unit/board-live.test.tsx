@@ -238,7 +238,7 @@ describe('con la conversación abierta', () => {
     // Los reintentos, sin esperar segundos de verdad.
     const real = globalThis.setTimeout
     vi.spyOn(globalThis, 'setTimeout').mockImplementation(((run: () => void, ms = 0, ...rest: []) =>
-      real(run, ms === 5000 ? 60 : ms, ...rest)) as typeof setTimeout)
+      real(run, ms === 5000 ? 200 : ms, ...rest)) as typeof setTimeout)
     await openThread()
     await start()
     answers.set(POST, json({ error: 'x' }, 500))
