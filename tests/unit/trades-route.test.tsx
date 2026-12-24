@@ -9,7 +9,7 @@ const requireMember = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/members/require-member', () => ({ requireMember }))
 const TradesPage = vi.hoisted(() => vi.fn(() => null))
 vi.mock('@/components/trades/TradesPage', () => ({ TradesPage }))
-const readTradeSoulViews = vi.hoisted(() => vi.fn(async () => []))
+const readTradeSoulViews = vi.hoisted(() => vi.fn(async () => ({ href: '/las-almas', souls: [] })))
 vi.mock('@/lib/trades/souls-cache', () => ({ readTradeSoulViews }))
 
 const page = async (search: Record<string, string | string[]> = {}) =>
@@ -29,7 +29,7 @@ describe('/intercambios', () => {
     await page({ ver: 'mios', cambio: 't1', otra: 'cosa' })
     expect(requireMember).toHaveBeenCalledWith('/intercambios?ver=mios&cambio=t1')
     expect(TradesPage).toHaveBeenCalledWith(
-      { premium: true, news: trades, profiles: [], catalog: [] },
+      { premium: true, news: trades, profiles: [], catalog: [], listHref: '/las-almas' },
       undefined,
     )
     expect(metadata.robots).toEqual({ index: false, follow: false })

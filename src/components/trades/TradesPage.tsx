@@ -43,6 +43,8 @@ export type TradesPageProps = {
   news: News
   profiles: MeProfile[]
   catalog: Omit<Soul, 'search'>[]
+  /** La lista de almas publicada, de donde salen. */
+  listHref?: string
 }
 
 /** Con quién se cambia: con varios que guardan progreso, se elige aquí también. */
@@ -123,6 +125,7 @@ function Window({
   premium,
   news,
   catalog,
+  listHref,
   character,
   active,
   others,
@@ -215,6 +218,7 @@ function Window({
     mine,
     view,
     version,
+    listHref,
     first,
     changed: () => {
       setVersion((before) => before + 1)

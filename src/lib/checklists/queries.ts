@@ -688,10 +688,13 @@ export type TradeSoulView = Pick<SoulView, 'id' | 'name' | 'level' | 'stage'> & 
   image: string | null
 }
 
-export async function readTradeCatalog(payload: Payload): Promise<TradeSoulView[]> {
+/** La checklist de almas publicada, para esa página: su dirección (sin ella, no hay) y sus almas. */
+export async function readTradeCatalog(
+  payload: Payload,
+): Promise<{ href?: string; souls: TradeSoulView[] }> {
   const ocre = await readOcre(payload, { published: true })
-  if (!ocre) return []
-  return ocre.souls.map((soul) => ({
+  if (!ocre) return { souls: [] }
+  const souls = ocre.souls.map((soul) => ({
     id: soul.id,
     name: soul.name,
     place: soulPlace(soul) ?? '',
@@ -700,6 +703,7 @@ export async function readTradeCatalog(payload: Payload): Promise<TradeSoulView[
     // Se ve pequeña: vale el ancho más estrecho.
     image: soul.image?.srcSet?.[0]?.src ?? soul.image?.src ?? null,
   }))
+  return { href: `/${ocre.checklist.slug}`, souls }
 }
 
 /**

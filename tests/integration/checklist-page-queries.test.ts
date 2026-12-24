@@ -2,7 +2,12 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { checklistView } from '@/lib/checklists/page'
-import { readChecklist, readChecklistDetails, readSoulIds } from '@/lib/checklists/queries'
+import {
+  readChecklist,
+  readChecklistDetails,
+  readSoulIds,
+  readTradeCatalog,
+} from '@/lib/checklists/queries'
 import type { Checklist, User } from '@/payload-types'
 
 import { loadCaptures } from '../../scripts/import/checklists/load-captures'
@@ -375,6 +380,11 @@ describe('las almas del Ocre en los pasos', () => {
     // Otra que va delante y sigue sin publicar no la tapa.
     await change(SOULS.onlyMissing, { order: -2000, state: 'preparing' })
     expect(await readSoulIds(payload)).toEqual([MONSTERS.boss])
+    // La página de los intercambios enlaza a esa misma lista, no a otra.
+    expect(await readTradeCatalog(payload)).toMatchObject({
+      href: `/${PREFIX}-almas-${SOULS.quest}`,
+      souls: [{ id: MONSTERS.boss, name: 'Mob Lasponja' }],
+    })
     await change(SOULS.onlyMissing, { order: 92, state: 'published' })
 
     await change(SOULS.quest, { state: 'preparing' })

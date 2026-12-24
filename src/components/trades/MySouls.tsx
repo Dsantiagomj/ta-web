@@ -31,26 +31,39 @@ function useHolds(
   reload: () => void,
 ) {
   const [chosen, setChosen] = useState<Record<number, number>>({})
-  const waiting = useRef(new Map<number, { quantity: number; timer: number }>())
+  /** Lo pulsado que aún no salió; sin `timer`, ya le toca. */
+  const waiting = useRef(new Map<number, { quantity: number; timer?: number }>())
+  const sending = useRef(false)
 
-  const send = async (monsterId: number, quantity: number) => {
-    waiting.current.delete(monsterId)
-    const { status, data } = await saveList(list.profileId, { hold: { monsterId, quantity } })
-    // Se volvió a pulsar mientras contestaba: manda lo último.
-    if (waiting.current.has(monsterId)) return
-    setChosen(({ [monsterId]: _sent, ...rest }) => rest)
-    if (status !== 200 || !data) {
-      env.say(errorText(status, data?.error))
-      return reload()
+  /** De una en una: dos a la vez podrían llegar cambiadas y dejar guardada la cantidad vieja. */
+  const send = async () => {
+    if (sending.current) return
+    sending.current = true
+    for (;;) {
+      const next = [...waiting.current].find(([, { timer }]) => !timer)
+      if (!next) break
+      const [monsterId, { quantity }] = next
+      waiting.current.delete(monsterId)
+      const { status, data } = await saveList(list.profileId, { hold: { monsterId, quantity } })
+      // Se volvió a pulsar mientras contestaba: manda lo último.
+      if (waiting.current.has(monsterId)) continue
+      setChosen(({ [monsterId]: _sent, ...rest }) => rest)
+      if (status === 200 && data) {
+        setList(data)
+        env.changed()
+      } else {
+        env.say(errorText(status, data?.error))
+        reload()
+      }
     }
-    setList(data)
-    env.changed()
+    sending.current = false
   }
   const sendAll = useEffectEvent(() => {
     for (const [monsterId, { quantity, timer }] of waiting.current) {
       clearTimeout(timer)
-      void send(monsterId, quantity)
+      waiting.current.set(monsterId, { quantity })
     }
+    void send()
   })
   // Al cerrar con algo recién pulsado, se guarda ya: el temporizador del navegador no llegaría.
   useEffect(() => () => sendAll(), [])
@@ -60,7 +73,10 @@ function useHolds(
   const hold = (id: number, quantity: number) => {
     clearTimeout(waiting.current.get(id)?.timer)
     setChosen((before) => ({ ...before, [id]: quantity }))
-    const timer = window.setTimeout(() => void send(id, quantity), PAUSE_MS)
+    const timer = window.setTimeout(() => {
+      waiting.current.set(id, { quantity })
+      void send()
+    }, PAUSE_MS)
     waiting.current.set(id, { quantity, timer })
   }
   return { heldOf, hold }
@@ -211,9 +227,9 @@ function Offered({
   )
 }
 
-/** `onList`: cierra el panel, que ya está sobre la lista del Ocre; en la página, un enlace a ella. */
+/** `onList`: cierra el panel, que ya está sobre la lista de almas; en la página, un enlace a ella. */
 export function MySouls({ env, onList }: { env: TradeEnv; onList?: () => void }) {
-  const { premium, character, version, go } = env
+  const { premium, character, version, listHref, go } = env
   const [list, setList, reload] = useList(premium ? character.id : '', version)
   return (
     <div className="it-mine">
@@ -242,11 +258,12 @@ export function MySouls({ env, onList }: { env: TradeEnv; onList?: () => void })
               {s.souls.seeList}
             </button>
           ) : (
-            // Navegación completa: next/link no está en el trozo del panel.
-            // eslint-disable-next-line @next/next/no-html-link-for-pages
-            <a className="tb-btn" href="/lista-ocre">
-              {s.souls.toList}
-            </a>
+            listHref && (
+              // Navegación completa: next/link no está en el trozo del panel.
+              <a className="tb-btn" href={listHref}>
+                {s.souls.toList}
+              </a>
+            )
           )}
         </div>
       </section>

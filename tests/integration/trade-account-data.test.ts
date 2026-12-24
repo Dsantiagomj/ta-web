@@ -21,7 +21,7 @@ import { CLOSED_TRADE_MS, tradeRateKeys } from '@/lib/trades/rules'
 import { tradeFixtures, type Trader } from './fixtures/trades'
 import { startPayload } from './payload'
 
-// El intercambio de fixtures (C2) en «Descargar mis datos» y al eliminar la cuenta: sale todo lo del
+// Los intercambios de almas (C2) en «Descargar mis datos» y al eliminar la cuenta: sale todo lo del
 // miembro y nada que diga quién es la otra persona ni qué escribió, y borrar la cuenta o el personaje
 // borra sus intercambios sin tocar lo que tiene la otra persona.
 const NOW = new Date('2027-01-15T12:00:00.000Z')

@@ -10,5 +10,5 @@ const TAGS = [CHECKLISTS_TAG, CHECKLIST_POSTER_TAG, dataTag('checklists')]
 /** Sus ids de DofusDB, en el orden de la lista. Caduca con las checklists y los datos del juego. */
 export const readTradeSouls: () => Promise<number[]> = cachedList('trade-souls', TAGS, readSoulIds)
 
-/** Su nombre, su sitio y su imagen, para la página de los intercambios. */
+/** Esa checklist, con el nombre, el sitio y la imagen de cada una, para la página de los intercambios. */
 export const readTradeSoulViews = cachedList('trade-soul-views', TAGS, readTradeCatalog)
