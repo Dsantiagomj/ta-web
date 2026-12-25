@@ -21,10 +21,6 @@ import { markRead, useUnread } from './news'
 import { useBoardMember } from './use-member'
 import { keepView, useWay } from './way-back'
 
-import './board-button.css'
-import './board.css'
-import './board-page.css'
-
 // La página del tablero (C1; DESIGN.md, Notice board): todos los anuncios y los propios, con el que
 // se elige al lado; en el móvil, en su lugar. Qué se ve va en la dirección (board-url.ts).
 
@@ -396,3 +392,6 @@ export function BoardPage({
     </main>
   )
 }
+
+// Para `React.lazy`.
+export default BoardPage

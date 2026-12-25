@@ -32,6 +32,8 @@ const PUBLIC: Stop[] = [
   [checklist, press('Más opciones'), 'más opciones'],
   ['/novedades'],
   ['/planificador'],
+  ['/tablero'],
+  ['/intercambios'],
   ['/buscar?q=paso'],
   ['/entrar'],
   ['/premium'],

@@ -215,6 +215,7 @@ The folders without a row of their own in the table.
 
 - `achievement-admin/`, `checklist-admin/`, `dofus-admin/`, `game-data-admin/`, `metalogro-admin/`, `page-admin/`, `quest-guide-admin/`: the panel components of one collection each (fills from DofusDB, previews, «Dónde se usa»). What several collections share is in `admin/`
 - `board/`: the notice board, its page, its panel in the checklists and guides, and the lazy chunks they load
+- `community/`: what `/tablero` and `/intercambios` show without an account, with an invented example
 - `live/`: the browser side of the live channel shared by the board and the soul trades, downloaded as one chunk by `AccountButton`
 - `members/`: the account pages, one folder per tab or page (`entrar/`, `perfil/`, `personaje/`, `grupo/`, `premium/`, `privacidad/`, `suscripcion/`), and the member's identity in `identity/`
 - `mode-toggle/` and `theme-picker/`: light or dark mode, and the class themes
