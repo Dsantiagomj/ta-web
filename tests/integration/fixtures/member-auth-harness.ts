@@ -2,7 +2,7 @@ import { createHash, randomInt, randomUUID } from 'node:crypto'
 
 import { testUtils } from 'better-auth/plugins'
 import type { Payload } from 'payload'
-import { vi } from 'vitest'
+import { expect, vi } from 'vitest'
 
 import { createMemberAuth, settleMemberBackgroundTasks } from '@/lib/members/auth'
 import {
@@ -50,11 +50,12 @@ export function authFor(
 export type HarnessAuth = ReturnType<typeof authFor>
 
 /**
- * Una IP al azar de 10.0.0.0/8 (16 millones de valores): cada prueba cuenta sus propios
- * límites y la tabla conserva los contadores de las ejecuciones anteriores.
+ * Una IP al azar de casi todo IPv4 (3700 millones): cada prueba cuenta sus propios límites, la
+ * tabla conserva los contadores de las anteriores y una red repetida ya no es nueva para la
+ * reserva del día (sign-up-cap.ts). Dentro de 10.0.0.0/8 podía repetirse alguna.
  */
 export function freshIp(): string {
-  return `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}`
+  return `${randomInt(1, 224)}.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}`
 }
 
 export function freshEmail(): string {
@@ -206,6 +207,13 @@ export function signUp(
   const { acceptTerms: given, ...rest } = options ?? {}
   const acceptTerms = options && 'acceptTerms' in options ? given : true
   return postJson(auth, '/sign-up/email', { email, password, name: 'Miembro', acceptTerms }, rest)
+}
+
+/** Comprueba el estado; si es otro, el fallo enseña también el cuerpo, que dice quién rechazó. */
+export async function expectStatus(pending: Response | Promise<Response>, status: number) {
+  const response = await pending
+  const body = response.status === status ? undefined : await response.clone().text()
+  expect(response.status, body).toBe(status)
 }
 
 export function signIn(

@@ -19,6 +19,7 @@ import {
   SECRET,
   authFor,
   cookieFrom,
+  expectStatus,
   fakeNetwork,
   freshEmail,
   freshIp,
@@ -79,7 +80,7 @@ describe('tope diario de registros con correo y contraseña', () => {
     const today = await emailSignUpsToday(payload.db.drizzle)
     const auth = capAt(today + 1)
     const first = freshEmail()
-    expect((await signUp(auth, first)).status).toBe(200)
+    await expectStatus(signUp(auth, first), 200)
     expect(mail.to(first, 'verification')).toHaveLength(1)
     expect(await emailSignUpsToday(payload.db.drizzle)).toBe(today + 1)
 
@@ -145,7 +146,7 @@ describe('tope diario de registros con correo por IP (S4)', () => {
     const auth = perIp(2)
     const ip = freshIp()
     for (let i = 0; i < 2; i++) {
-      expect((await signUp(auth, freshEmail(), undefined, { ip })).status).toBe(200)
+      await expectStatus(signUp(auth, freshEmail(), undefined, { ip }), 200)
     }
 
     const email = freshEmail()
@@ -156,7 +157,7 @@ describe('tope diario de registros con correo por IP (S4)', () => {
     expect(mail.to(email)).toHaveLength(0)
 
     const other = freshEmail()
-    expect((await signUp(auth, other, undefined, { ip: freshIp() })).status).toBe(200)
+    await expectStatus(signUp(auth, other, undefined, { ip: freshIp() }), 200)
     expect(await memberCount(other)).toBe(1)
   })
 
@@ -164,11 +165,9 @@ describe('tope diario de registros con correo por IP (S4)', () => {
     const auth = perIp(1)
     const ip = freshIp()
     // Sin los términos el servidor rechaza antes de crear nada.
-    expect((await signUp(auth, freshEmail(), undefined, { ip, acceptTerms: false })).status).toBe(
-      400,
-    )
-    expect((await signUp(auth, freshEmail(), undefined, { ip })).status).toBe(200)
-    expect((await signUp(auth, freshEmail(), undefined, { ip })).status).toBe(403)
+    await expectStatus(signUp(auth, freshEmail(), undefined, { ip, acceptTerms: false }), 400)
+    await expectStatus(signUp(auth, freshEmail(), undefined, { ip }), 200)
+    await expectStatus(signUp(auth, freshEmail(), undefined, { ip }), 403)
   })
 
   it('Google no cuenta contra ninguna IP', async () => {
@@ -210,7 +209,7 @@ describe('reserva del cupo para redes nuevas (SA-09)', () => {
   async function halfFull() {
     // La base puede empezar el día vacía: con dos registros, la reserva tiene al menos dos sitios.
     for (let i = 0; i < 2; i++) {
-      expect((await signUp(capAt(1_000_000), freshEmail())).status).toBe(200)
+      await expectStatus(signUp(capAt(1_000_000), freshEmail()), 200)
     }
     return capAt((await used()) * 2)
   }
@@ -252,7 +251,7 @@ describe('reserva del cupo para redes nuevas (SA-09)', () => {
   it('sin IP conocida entra en la primera mitad, nunca en la reserva', async () => {
     // Directo: sin IP, Better Auth junta todas las peticiones en su propio límite de 3.
     const db = payload.db.drizzle
-    expect((await signUp(capAt(1_000_000), freshEmail())).status).toBe(200)
+    await expectStatus(signUp(capAt(1_000_000), freshEmail()), 200)
     const before = await used()
     const keys = signUpKeys(SECRET, null, Date.now())
 
@@ -296,7 +295,7 @@ describe('registros a la vez (SA-09)', () => {
   })
 
   it('desde una red nueva, en la reserva entra uno', async () => {
-    expect((await signUp(capAt(1_000_000), freshEmail())).status).toBe(200)
+    await expectStatus(signUp(capAt(1_000_000), freshEmail()), 200)
     const auth = capAt((await emailSignUpsToday(payload.db.drizzle)) * 2)
     const ip = freshIp()
 
@@ -347,7 +346,7 @@ describe('el cupo de un registro que no crea la cuenta (SA-09)', () => {
     expect(mail.to(email)).toHaveLength(0)
     expect(await used()).toBe(before)
     // El único hueco de la IP sigue libre.
-    expect((await signUp(auth, freshEmail(), undefined, { ip })).status).toBe(200)
+    await expectStatus(signUp(auth, freshEmail(), undefined, { ip }), 200)
     expect(await used()).toBe(before + 1)
   })
 
@@ -356,16 +355,16 @@ describe('el cupo de un registro que no crea la cuenta (SA-09)', () => {
     const ip = freshIp()
     const before = await used()
 
-    expect((await signUp(auth, freshEmail(), BREACHED_PASSWORD, { ip })).status).toBe(400)
+    await expectStatus(signUp(auth, freshEmail(), BREACHED_PASSWORD, { ip }), 400)
 
     expect(await used()).toBe(before)
-    expect((await signUp(auth, freshEmail(), undefined, { ip })).status).toBe(200)
+    await expectStatus(signUp(auth, freshEmail(), undefined, { ip }), 200)
   })
 
   it('si la base no deja devolverlo, la respuesta es la misma y queda en Sentry', async () => {
     const auth = capAt(1_000_000)
     const email = freshEmail()
-    expect((await signUp(auth, email)).status).toBe(200)
+    await expectStatus(signUp(auth, email), 200)
     // Solo devolver el cupo baja un contador del registro.
     const restore = await failOn(
       'update',
@@ -373,7 +372,7 @@ describe('el cupo de un registro que no crea la cuenta (SA-09)', () => {
       "new.key like 'signup-day:%' and new.count < old.count",
     )
     try {
-      expect((await signUp(auth, email)).status).toBe(200)
+      await expectStatus(signUp(auth, email), 200)
     } finally {
       await restore()
     }
@@ -385,7 +384,7 @@ describe('el cupo de un registro que no crea la cuenta (SA-09)', () => {
 
   it('borrar la cuenta no devuelve el cupo: su correo ya salió', async () => {
     const email = freshEmail()
-    expect((await signUp(capAt(1_000_000), email)).status).toBe(200)
+    await expectStatus(signUp(capAt(1_000_000), email), 200)
     const before = await used()
 
     await payload.db.drizzle.execute(sql`delete from member where email = ${email}`)
@@ -424,7 +423,7 @@ describe('un correo ya registrado o fuera de la beta (SA-09)', () => {
 
   async function registered() {
     const email = freshEmail()
-    expect((await signUp(capAt(1_000_000), email)).status).toBe(200)
+    await expectStatus(signUp(capAt(1_000_000), email), 200)
     mail.messages.length = 0
     return email
   }
@@ -460,10 +459,10 @@ describe('un correo ya registrado o fuera de la beta (SA-09)', () => {
     const known = await registered()
     const before = await used()
     const auth = capAt(before + 1)
-    expect((await signUp(auth, known)).status).toBe(200)
+    await expectStatus(signUp(auth, known), 200)
 
     expect(await used()).toBe(before)
-    expect((await signUp(auth, freshEmail())).status).toBe(200)
+    await expectStatus(signUp(auth, freshEmail()), 200)
   })
 
   it('varios a la vez desde una red nueva: en la reserva responde bien uno', async () => {
