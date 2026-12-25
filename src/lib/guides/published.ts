@@ -10,6 +10,7 @@ import {
   prerequisiteQuestIds,
   questGiverId,
 } from '@/lib/guides/page'
+import { compactGuidePage } from '@/lib/guides/page-entry'
 import {
   findGuideBySlug,
   findNextQuest,
@@ -48,7 +49,7 @@ export async function readGuide(slug: string, options: PreviewOptions = {}) {
   const marks = quest?.dofusId == null ? null : guideQuestIds(quest.dofusId, shared)
   // unstable_cache guarda JSON: los jefes y los objetos de las notas van como pares y se
   // vuelven a juntar al pintar.
-  return {
+  return compactGuidePage({
     guide,
     links,
     giver,
@@ -58,7 +59,7 @@ export async function readGuide(slug: string, options: PreviewOptions = {}) {
     noteItems: [...noteItems],
     zoneBackground,
     ...(marks?.allQuests && { sharedQuests: marks.questIds }),
-  }
+  })
 }
 
 // Lo publicado se guarda en caché con la etiqueta de la propia guía y la de los datos de todas
@@ -68,7 +69,7 @@ const readPublishedGuide = cachedDoc({
   collection: 'quest-guides',
   area: 'guias',
   label: 'La guía',
-  trimIn: 'src/lib/guides/queries.ts',
+  trimIn: 'src/lib/guides/page-entry.ts',
   read: readGuide,
 })
 

@@ -5,57 +5,19 @@
 // jefe, banner y PNJ. Código puro: se prueba con datos sueltos
 // (tests/unit/checklist-compact.test.ts).
 //
-// - Media: solo lo que leen mediaImageAsset y el texto alternativo (src/lib/media/image-asset.ts),
-//   y de sus tamaños solo los que tienen archivo.
-// - Una corrección de Torre vacía no corrige nada (src/lib/game-data/correction.ts): se quita.
+// - Media recortado y sin correcciones vacías, como toda lectura en caché
+//   (src/lib/site/compact-value.ts).
 // - importSnapshot es de la importación, no de la página.
 // - De las misiones donde para un «Detente aquí», solo el tipo y el texto de sus objetivos.
 // - Las misiones de una fila de Necesitarás, solo por su ID: la página no las pinta.
 // - Los iconos de los logros que citan los prerrequisitos: Media recortado, como el resto.
+import { compactValue } from '@/lib/site/compact-value'
 import type { Checklist, Quest } from '@/payload-types'
 
 import type { ChecklistData } from './page'
 import { relationId } from './relations'
 
 type ReadData = Omit<ChecklistData, 'siteUrl'>
-
-type Size = { url?: string | null; width?: number | null; height?: number | null }
-
-/** Un documento de Media poblado: los únicos con nombre de archivo y tipo MIME. */
-const isMedia = (value: object): value is Record<string, unknown> =>
-  'filename' in value && 'mimeType' in value && 'url' in value
-
-function compactMedia(media: Record<string, unknown>) {
-  const sizes = Object.entries((media.sizes ?? {}) as Record<string, Size | null>).flatMap(
-    ([name, size]) =>
-      size?.url ? [[name, { url: size.url, width: size.width, height: size.height }] as const] : [],
-  )
-  return {
-    id: media.id,
-    alt: media.alt,
-    url: media.url,
-    width: media.width,
-    height: media.height,
-    sizes: Object.fromEntries(sizes),
-  }
-}
-
-const isEmptyCorrection = (value: unknown) =>
-  Boolean(value) &&
-  typeof value === 'object' &&
-  Object.values(value as object).every((field) => field === null || field === undefined)
-
-/** El valor con cada documento de Media recortado y sin las correcciones vacías. */
-function compactValue(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(compactValue)
-  if (!value || typeof value !== 'object') return value
-  if (isMedia(value)) return compactMedia(value)
-  return Object.fromEntries(
-    Object.entries(value).flatMap(([key, field]) =>
-      key === 'correction' && isEmptyCorrection(field) ? [] : [[key, compactValue(field)]],
-    ),
-  )
-}
 
 type Need = { quests?: unknown[] | null }
 
@@ -73,7 +35,7 @@ function compactChecklist(checklist: Checklist): Checklist {
       prerequisites: { ...rest.prerequisites, needs: needQuestIds(rest.prerequisites.needs) },
     }),
   }
-  return compactValue(lighter) as Checklist
+  return compactValue(lighter)
 }
 
 type Stages = NonNullable<Quest['stages']>
@@ -97,9 +59,9 @@ export function compactChecklistData<T extends ReadData>(data: T): T {
     ...data,
     checklist: compactChecklist(data.checklist),
     stopQuests: compactStops(data.stopQuests),
-    ...(data.souls && { souls: compactValue(data.souls) as T['souls'] }),
+    ...(data.souls && { souls: compactValue(data.souls) }),
     ...(data.achievementIcons && {
-      achievementIcons: compactValue(data.achievementIcons) as T['achievementIcons'],
+      achievementIcons: compactValue(data.achievementIcons),
     }),
   }
 }

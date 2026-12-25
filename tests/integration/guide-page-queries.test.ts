@@ -26,6 +26,7 @@ describe('consultas de la página de guía', () => {
     await payload.delete({ collection: 'items', where: { id: { exists: true } } })
     await payload.delete({ collection: 'monsters', where: { id: { exists: true } } })
     await payload.delete({ collection: 'npcs', where: { id: { exists: true } } })
+    await payload.delete({ collection: 'pages', where: { slug: { equals: 'prueba-enlazada' } } })
     await payload.delete({ collection: 'media', where: { gameAsset: { exists: true } } })
   }
 
@@ -228,6 +229,85 @@ describe('consultas de la página de guía', () => {
       expect(giver).toMatchObject({ name: 'Hupe Esse', renderRight: { id: render.id } })
       expect(await findQuestGiver(payload, 999_999)).toBeNull()
       expect(await findQuestGiver(payload, null)).toBeNull()
+    })
+  })
+
+  describe('las páginas que enlaza un texto', () => {
+    it('traen solo lo de su enlace, no su cuerpo ni lo que enlazan a su vez', async () => {
+      const words = {
+        type: 'text',
+        version: 1,
+        text: 'Un texto largo',
+        format: 0,
+        detail: 0,
+        mode: 'normal',
+        style: '',
+      }
+      const text = (children: unknown[]) => {
+        const node = { type: 'paragraph', version: 1, direction: null, format: '', indent: 0 }
+        const root = {
+          ...node,
+          type: 'root',
+          children: [{ ...node, children: [...children, words] }],
+        }
+        return { blockType: 'richText', content: { root } }
+      }
+      const link = (relationTo: string, value: number) => ({
+        type: 'link',
+        version: 3,
+        fields: { linkType: 'internal', newTab: false, doc: { relationTo, value } },
+        children: [words],
+        direction: null,
+        format: '',
+        indent: 0,
+      })
+      const create = (collection: 'pages' | 'quest-guides', slug: string, children: unknown[]) =>
+        payload.create({
+          collection,
+          data: {
+            title: slug,
+            slug,
+            _status: 'published',
+            ...(collection === 'pages' && { state: 'published' }),
+            body: [text(children)],
+          } as never,
+        })
+      const page = await create('pages', 'prueba-enlazada', [])
+      const linked = await create('quest-guides', 'guia-enlazada', [link('pages', page.id)])
+      const quest = await payload.create({
+        collection: 'quests',
+        data: { dofusId: 1979, name: 'Con enlaces', achievement: { dofusId: 1673, position: 2 } },
+      })
+      const from = await create('quest-guides', 'guia-con-enlaces', [
+        link('quest-guides', linked.id),
+        link('pages', page.id),
+      ])
+      await payload.update({
+        collection: 'quest-guides',
+        id: from.id,
+        data: { quest: quest.id, _status: 'published' },
+      })
+
+      const values = (guide: unknown) =>
+        (
+          guide as { body: { content: { root: { children: { children: LinkNode[] }[] } } }[] }
+        ).body[0]!.content.root.children[0]!.children.flatMap((node) =>
+          node.fields ? [node.fields.doc.value] : [],
+        )
+      type LinkNode = { fields?: { doc: { value: unknown } } }
+      const expected = [
+        { id: linked.id, slug: 'guia-enlazada' },
+        { id: page.id, slug: 'prueba-enlazada', state: 'published' },
+      ]
+      const next = await findNextQuest(payload, { dofusId: 1673, position: 1 })
+      expect(values(await findGuideBySlug(payload, 'guia-con-enlaces'))).toMatchObject(expected)
+      expect(values(next?.guide)).toMatchObject(expected)
+      for (const value of [
+        ...values(await findGuideBySlug(payload, 'guia-con-enlaces')),
+        ...values(next?.guide),
+      ]) {
+        expect(value).not.toHaveProperty('body')
+      }
     })
   })
 

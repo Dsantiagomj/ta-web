@@ -3,6 +3,7 @@ import type { Payload } from 'payload'
 import { readNoteItems, readSharedQuests } from '@/lib/achievements/queries'
 import { readDungeonBosses } from '@/lib/guides/dungeon-bosses'
 import { isGuideSlug } from '@/lib/guides/slug'
+import { LINKED_PAGES } from '@/lib/site/linked-pages'
 import { readAccess, VISITOR, type PreviewOptions } from '@/lib/site/read-access'
 
 import { dofusEgg } from './egg'
@@ -149,8 +150,8 @@ export async function readDofusList(payload: Payload): Promise<DofusListDoc[]> {
     // página de logro enlazada entera, con su media (~5 700 filas de media por llamada, y el
     // menú de Dofus lo lee en cada página).
     populate: {
+      ...LINKED_PAGES,
       items: { image: true, correction: true },
-      'quest-guides': { slug: true },
       'achievement-pages': { quests: true },
     },
     depth: 2,
@@ -230,9 +231,9 @@ export async function readDofusGuide(
     // leen aparte, con lo que hace falta de cada uno. El slug y el estado, para los enlaces
     // del texto (src/lib/guides/rich-links.ts).
     populate: {
+      ...LINKED_PAGES,
       items: { name: true, image: true, correction: true },
-      'achievement-pages': { name: true, slug: true, state: true },
-      'quest-guides': { slug: true },
+      'achievement-pages': { name: true, ...LINKED_PAGES['achievement-pages'] },
     },
     depth: 2,
     limit: 1,
@@ -253,6 +254,7 @@ export async function readDofusGuide(
             // Sin select: con él, Payload no puebla las relaciones de dentro del array de
             // misiones. populate limita lo que trae de cada logro y cada misión.
             populate: {
+              ...LINKED_PAGES,
               achievements: { icon: true, correction: true },
               quests: {
                 name: true,

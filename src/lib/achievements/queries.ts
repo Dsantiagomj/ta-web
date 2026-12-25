@@ -9,6 +9,7 @@ import { nameKey } from '@/lib/game-data/name-key'
 import { readDungeonBosses } from '@/lib/guides/dungeon-bosses'
 import { needKey } from '@/lib/guides/need-notes'
 import { isGuideSlug } from '@/lib/guides/slug'
+import { LINKED_PAGES } from '@/lib/site/linked-pages'
 import { readAccess, VISITOR, type PreviewOptions } from '@/lib/site/read-access'
 import { achievementZoneQuest, type ZoneQuest } from '@/lib/zones/background'
 import { readZoneBackground } from '@/lib/zones/read'
@@ -56,7 +57,8 @@ export async function readAchievementPage(
       ...(!preview && { state: { equals: 'published' } }),
     },
     // Del metalogro solo el nombre y el slug: entero trae sus guías sueltas con cada bloque.
-    populate: { 'achievement-groups': { name: true, slug: true } },
+    // De las páginas que enlazan sus textos, y las guías de sus filas, lo de su enlace.
+    populate: { ...LINKED_PAGES, 'achievement-groups': { name: true, slug: true } },
     depth: 2,
     limit: 1,
     pagination: false,
@@ -75,6 +77,7 @@ export async function readAchievementPage(
           // Sin select: con él, Payload no trae las relaciones de dentro del array. populate
           // limita lo que trae de cada logro y cada misión.
           populate: {
+            ...LINKED_PAGES,
             // Los objetivos: el anterior y el siguiente sin misiones dicen cuántos tienen.
             achievements: { icon: true, correction: true, objectives: true },
             quests: { levelMin: true, correction: true },
@@ -238,6 +241,8 @@ export async function findGuideAchievement(
     collection: 'achievement-pages',
     where: { 'quests.quests': { in: [questId] } },
     sort: ['order', 'name'],
+    // De las misiones de sus filas, solo cuáles son.
+    populate: { ...LINKED_PAGES, quests: { dofusId: true } },
     depth: 1,
     limit: 1,
     pagination: false,
@@ -280,8 +285,8 @@ export async function readSharedQuests(
       quests: { dofusId: true, correction: true },
       'achievement-groups': { slug: true },
       // Lo que esta lectura no usa, lo mínimo.
+      ...LINKED_PAGES,
       items: { dofusId: true },
-      'quest-guides': { slug: true },
     },
     depth: 2,
     ...visitor,
