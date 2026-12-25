@@ -9,7 +9,7 @@ runs:
       with:
         node-version-file: .nvmrc
         # Sin esto, setup-node usa el Node 24 que traiga la imagen del runner, que puede
-        # ser anterior a engines.node (>=24.22.1, versión de seguridad).
+        # ser anterior a engines.node (>=24.22.3, el mínimo de Payload).
         check-latest: true
         cache: pnpm
 

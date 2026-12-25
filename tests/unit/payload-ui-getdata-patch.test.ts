@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-// patches/@payloadcms__ui@3.92.1.patch: el getData del formulario (useForm().getData) aplanaba y
+// patches/@payloadcms__ui@3.97.0.patch: el getData del formulario (useForm().getData) aplanaba y
 // rearmaba todo el formulario en cada llamada, y cada campo montado lo llama al validarse. Con una
 // checklist de 200 pasos eso son miles de llamadas sobre ~18 mil campos al abrir un paso. El parche
 // guarda el resultado por estado del formulario. El panel usa el bundle minificado; si una
@@ -21,9 +21,9 @@ const read = (file: string) => readFileSync(join(uiDir, file), 'utf8')
 describe('@payloadcms/ui: getData una vez por estado del formulario', () => {
   it('el bundle del panel guarda getData por estado', () => {
     const bundle = read('dist/exports/client/index.js')
-    expect(bundle).not.toContain('De=Wo(()=>hy(H.current.fields,!0),[])')
+    expect(bundle).not.toContain('Fe=zo(()=>f0(U.current.fields,!0),[])')
     expect(bundle).toContain(
-      'De=Wo(()=>{let f=H.current.fields;return H.taData?.fields===f?H.taData.data:(H.taData={fields:f,data:hy(f,!0)}).data},[])',
+      'Fe=zo(()=>{let f=U.current.fields;return U.taData?.fields===f?U.taData.data:(U.taData={fields:f,data:f0(f,!0)}).data},[])',
     )
   })
 
@@ -39,7 +39,7 @@ describe('@payloadcms/ui: getData una vez por estado del formulario', () => {
     const bundle = read('dist/exports/client/index.js')
     expect(bundle).toContain("import { rowLabelData as taRowLabelData } from 'payload/shared';")
     expect(bundle).toContain(
-      'Qb=({children:t,path:e,rowNumber:o})=>{let c=qb.useRef(null),l=Mt(([f])=>taRowLabelData(f,e,c)),a=qb.useMemo(()=>({data:l,path:e,rowNumber:o}),[l,e,o]);return AL(r2,{value:a,children:t})}',
+      'Yb=({children:t,path:e,rowNumber:o})=>{let c=Xb.useRef(null),l=Nt(([f])=>taRowLabelData(f,e,c)),a=Xb.useMemo(()=>({data:l,path:e,rowNumber:o}),[l,e,o]);return xL(i2,{value:a,children:t})}',
     )
   })
 
@@ -51,9 +51,9 @@ describe('@payloadcms/ui: getData una vez por estado del formulario', () => {
 
   it('una fila de array plegada no monta sus campos hasta abrirla', () => {
     const bundle = read('dist/exports/client/index.js')
-    expect(bundle).toContain('w6=t=>{let taOpened=qb.useRef(!1),e=jX(41),')
+    expect(bundle).toContain('dP=t=>{let taOpened=Xb.useRef(!1),e=IX(41),')
     expect(bundle).toContain(
-      'children:L?Ti(Et,{}):x.collapsed&&!taOpened.current?null:(taOpened.current=!0,Ti(ko,{className:`${qd}__fields`,fields:a,forceRender:E,',
+      'children:N?wi(Pt,{}):w.collapsed&&!taOpened.current?null:(taOpened.current=!0,wi(Lo,{className:`${Jd}__fields`,fields:a,forceRender:P,',
     )
     // Un registro global se compartiría entre peticiones en el servidor y rompería la hidratación.
     expect(bundle).not.toContain('taOpenedRows')

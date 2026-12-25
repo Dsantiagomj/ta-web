@@ -92,7 +92,7 @@ export default defineRailway((ctx) => {
     },
     env: {
       // Node 24, como .nvmrc y engines.
-      RAILPACK_NODE_VERSION: '24.22.2',
+      RAILPACK_NODE_VERSION: '24.22.3',
       // glibc crea hasta ocho arenas de malloc por núcleo y no devuelve al sistema lo que
       // queda suelto en cada una: el proceso de Next ocupaba 970 MB con 160-310 MB de heap.
       MALLOC_ARENA_MAX: '2',
@@ -197,7 +197,7 @@ export default defineRailway((ctx) => {
       restartPolicyType: 'NEVER',
     },
     env: {
-      RAILPACK_NODE_VERSION: '24.22.2',
+      RAILPACK_NODE_VERSION: '24.22.3',
       DATABASE_URL: ref(postgres, 'DATABASE_URL'),
       PAYLOAD_SECRET: web.env.PAYLOAD_SECRET,
       NEXT_PUBLIC_SITE_URL: web.env.NEXT_PUBLIC_SITE_URL,
