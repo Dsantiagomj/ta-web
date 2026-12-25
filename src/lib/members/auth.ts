@@ -211,8 +211,9 @@ function memberName(): BetterAuthPlugin {
   }
 }
 
-/** Las opciones que no dependen de la base. */
 /**
+ * Las opciones que no dependen de la base.
+ *
  * `testers` es la lista de la beta del panel (beta-testers.ts); sin ella, solo cuenta la del
  * entorno. Las rutas que solo leen `baseURL` o `secret` no la necesitan.
  */
@@ -250,6 +251,10 @@ export function memberAuthOptions(env: Env, testers: BetaTesters = NO_PANEL_TEST
       },
     },
     socialProviders: memberSocialProviders(env),
+    // Adónde va un callback de Google o Discord cuyo `state` ya no existe (caducó o se abrió dos
+    // veces): con él se pierde la `errorCallbackURL` del botón. Sin esto, Better Auth manda a la
+    // portada con `?error=`, que allí no dice nada; /entrar sí avisa (`noticeOf`).
+    onAPIError: { errorURL: '/entrar' },
     emailAndPassword: {
       enabled: true,
       // Sin correo verificado no hay sesión, y registrarse tampoco abre una.
