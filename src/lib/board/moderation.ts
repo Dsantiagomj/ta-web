@@ -5,7 +5,17 @@ import { and, count, eq, inArray, isNull, sql } from '@payloadcms/db-postgres/dr
 import { alias, unionAll } from '@payloadcms/db-postgres/drizzle/pg-core'
 
 import type { ReportReason } from '@/lib/comments/rules'
-import { blockedByPanel, countsSince } from '@/lib/comments/store'
+import { blockedByPanel, countsSince, tally, type ModerationAction } from '@/lib/comments/store'
+import {
+  beside,
+  bothSides,
+  NEWEST_FIRST,
+  queueItems,
+  queueRow,
+  type Near,
+  type PrivateTab,
+  type QueuePage,
+} from '@/lib/conversations/moderation'
 import { headOf } from '@/lib/members/groups'
 import { retryDeadlocks } from '@/lib/members/locks'
 import { isUuid } from '@/lib/members/page-cursor'
@@ -23,9 +33,6 @@ import { postPhase } from './rules'
 import { awaitsReview, messageAwaits, postAwaits } from './write'
 
 export type BoardItemKind = 'post' | 'message'
-/** Sin «Todos»: lo que nadie reportó son conversaciones privadas. */
-export type BoardModerationTab = 'reported' | 'hidden'
-export type BoardModerationAction = 'hide' | 'show' | 'keep' | 'delete'
 
 export type BoardModerationItem = {
   kind: BoardItemKind
@@ -47,13 +54,10 @@ export type BoardModerationItem = {
   reasons: Partial<Record<ReportReason, number>>
   authorBlocked: boolean
   /** De un mensaje, los de justo antes y justo después, en orden. */
-  around: { id: string; name: string; body: string; after: boolean }[]
+  around: Near[]
 }
 
-/** Cuántos mensajes de contexto se enseñan a cada lado del reportado. */
-const AROUND = 2
-
-const wanted = (tab: BoardModerationTab) =>
+const wanted = (tab: PrivateTab) =>
   tab === 'reported'
     ? { posts: postAwaits, messages: messageAwaits }
     : {
@@ -64,42 +68,25 @@ const wanted = (tab: BoardModerationTab) =>
 /** La cola del tablero: anuncios y mensajes juntos, del más nuevo al más viejo. */
 export async function listBoardModeration(
   db: Drizzle,
-  tab: BoardModerationTab,
+  tab: PrivateTab,
   now: number,
-  options: { limit?: number; offset?: number } = {},
+  { limit = 50, offset = 0 }: QueuePage = {},
 ): Promise<BoardModerationItem[]> {
   const where = wanted(tab)
   const found = await unionAll(
+    db.select(queueRow<BoardItemKind>('post', memberPost)).from(memberPost).where(where.posts),
     db
-      .select({
-        kind: sql<BoardItemKind>`'post'`.as('kind'),
-        id: memberPost.id,
-        at: memberPost.createdAt,
-      })
-      .from(memberPost)
-      .where(where.posts),
-    db
-      .select({
-        kind: sql<BoardItemKind>`'message'`.as('kind'),
-        id: memberPostMessage.id,
-        at: memberPostMessage.createdAt,
-      })
+      .select(queueRow<BoardItemKind>('message', memberPostMessage))
       .from(memberPostMessage)
       .where(where.messages),
   )
-    // Por número de columna, que es lo que admite una unión: `at` y, a la misma hora, `id`.
-    .orderBy(sql`3 desc`, sql`2 desc`)
-    .limit(options.limit ?? 50)
-    .offset(options.offset ?? 0)
-  const idsOf = (kind: BoardItemKind) =>
-    found.filter((item) => item.kind === kind).map((item) => item.id)
-  const [posts, messages] = await Promise.all([
-    postItems(db, idsOf('post'), now),
-    messageItems(db, idsOf('message'), now),
-  ])
-  const byId = new Map([...posts, ...messages].map((item) => [`${item.kind}:${item.id}`, item]))
-  // Lo borrado entre las dos lecturas ya no está.
-  return found.flatMap((item) => byId.get(`${item.kind}:${item.id}`) ?? [])
+    .orderBy(...NEWEST_FIRST)
+    .limit(limit)
+    .offset(offset)
+  return queueItems<BoardItemKind, BoardModerationItem>(found, {
+    post: (ids) => postItems(db, ids, now),
+    message: (ids) => messageItems(db, ids, now),
+  })
 }
 
 type PostRow = Pick<typeof memberPost.$inferSelect, 'hiddenBy' | 'expiresAt'>
@@ -215,42 +202,25 @@ async function messageItems(
 const writerOf = (message: typeof memberPostMessage) =>
   and(eq(memberPostPerson.postId, message.postId), eq(memberPostPerson.memberId, message.memberId))
 
-function tally(reports: { id: string; reason: string; n: number }[], id: string) {
-  const mine = reports.filter((report) => report.id === id)
-  return {
-    reports: mine.reduce((sum, report) => sum + report.n, 0),
-    reasons: Object.fromEntries(mine.map((report) => [report.reason, report.n])),
-  }
-}
-
 /** Los mensajes de justo antes y justo después de cada uno, también los ocultos. */
-async function messagesAround(db: Drizzle, ids: string[]) {
+function messagesAround(db: Drizzle, ids: string[]) {
   const about = alias(memberPostMessage, 'about')
-  const near = (after: boolean) => {
-    const side = after ? sql`>` : sql`<`
-    const order = after ? sql`asc` : sql`desc`
-    return db
+  return bothSides((after) =>
+    db
       .select({
         about: about.id,
         after: sql<boolean>`${after}::boolean`,
         id: memberPostMessage.id,
         name: memberProfile.name,
         body: memberPostMessage.body,
-        at: memberPostMessage.createdAt,
       })
       .from(about)
-      .innerJoin(
-        memberPostMessage,
-        // Lo primero acota a su conversación: sin ello se mirarían todos los mensajes guardados.
-        sql`${memberPostMessage.postId} = ${about.postId} and ${memberPostMessage.id} in (select m.id from ${memberPostMessage} m where m.post_id = ${about.postId} and (m.created_at, m.id) ${side} (${about.createdAt}, ${about.id}) order by m.created_at ${order}, m.id ${order} limit ${AROUND})`,
-      )
+      .innerJoin(memberPostMessage, beside(memberPostMessage, about, 'postId', after))
       .innerJoin(memberPostPerson, writerOf(memberPostMessage))
       .innerJoin(memberProfile, eq(memberProfile.id, memberPostPerson.profileId))
       .where(inArray(about.id, ids))
-      .orderBy(memberPostMessage.createdAt, memberPostMessage.id)
-  }
-  const [before, after] = await Promise.all([near(false), near(true)])
-  return [...before, ...after]
+      .orderBy(memberPostMessage.createdAt, memberPostMessage.id),
+  )
 }
 
 /** Cuántos anuncios y mensajes esperan al panel (se suma al número del menú). */
@@ -274,7 +244,7 @@ export async function pendingBoardModeration(db: Drizzle): Promise<number> {
 export async function moderateBoard(
   db: Drizzle,
   item: { kind: BoardItemKind; id: string },
-  action: BoardModerationAction,
+  action: ModerationAction,
   clock: () => number,
 ): Promise<'done' | 'post_deleted' | 'missing'> {
   if (!isUuid(item.id)) return 'missing'

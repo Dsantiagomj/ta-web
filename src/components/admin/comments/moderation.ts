@@ -11,9 +11,7 @@ import {
   moderateBoard,
   pendingBoardModeration,
   type BoardItemKind,
-  type BoardModerationAction,
   type BoardModerationItem,
-  type BoardModerationTab,
 } from '@/lib/board/moderation'
 import {
   blockMember,
@@ -26,6 +24,7 @@ import {
   type ModerationItem,
   type ModerationTab,
 } from '@/lib/comments/store'
+import type { PrivateTab } from '@/lib/conversations/moderation'
 import { member } from '@/lib/members/schema'
 import type { Drizzle } from '@/lib/members/viewer'
 import { tradesEnabled } from '@/lib/trades/flag'
@@ -34,9 +33,7 @@ import {
   moderateTrade,
   pendingTradeModeration,
   type TradeItemKind,
-  type TradeModerationAction,
   type TradeModerationItem,
-  type TradeModerationTab,
 } from '@/lib/trades/moderation'
 
 /** Quien pide la operación: el usuario del panel que Payload saca de la cookie, o nadie. */
@@ -69,8 +66,7 @@ export const MODERATION_TABS = [
   'all',
 ] as const satisfies readonly ModerationTab[]
 /** Las del tablero y los intercambios: sin «Todos», que serían conversaciones que nadie reportó. */
-export const PRIVATE_TABS = ['reported', 'hidden'] as const satisfies readonly (BoardModerationTab &
-  TradeModerationTab)[]
+export const PRIVATE_TABS = ['reported', 'hidden'] as const satisfies readonly PrivateTab[]
 
 export const isModerationAction = (value: unknown): value is ModerationAction =>
   MODERATION_ACTIONS.includes(value as ModerationAction)
@@ -125,7 +121,7 @@ export async function pendingFor(
 export async function boardQueueFor(
   db: Drizzle,
   actor: Moderator,
-  tab: BoardModerationTab,
+  tab: PrivateTab,
   options: { limit?: number; offset?: number } = {},
 ): Promise<BoardModerationItem[]> {
   requireModerator(actor)
@@ -139,7 +135,7 @@ export async function boardQueueFor(
 export async function moderateBoardAs(
   db: Drizzle,
   actor: Moderator,
-  input: { kind: BoardItemKind; id: string; action: BoardModerationAction },
+  input: { kind: BoardItemKind; id: string; action: ModerationAction },
   env: Env = process.env,
 ): Promise<{ postDeleted: boolean }> {
   requireModerator(actor)
@@ -158,7 +154,7 @@ export async function moderateBoardAs(
 export async function tradeQueueFor(
   db: Drizzle,
   actor: Moderator,
-  tab: TradeModerationTab,
+  tab: PrivateTab,
   options: { limit?: number; offset?: number } = {},
 ): Promise<TradeModerationItem[]> {
   requireModerator(actor)
@@ -169,7 +165,7 @@ export async function tradeQueueFor(
 export async function moderateTradeAs(
   db: Drizzle,
   actor: Moderator,
-  input: { kind: TradeItemKind; id: string; action: TradeModerationAction },
+  input: { kind: TradeItemKind; id: string; action: ModerationAction },
   env: Env = process.env,
 ): Promise<void> {
   requireModerator(actor)

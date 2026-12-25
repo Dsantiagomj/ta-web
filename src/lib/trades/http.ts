@@ -7,8 +7,14 @@ import { eq } from '@payloadcms/db-postgres/drizzle'
 import { captureException } from '@sentry/nextjs'
 
 import { readJson } from '@/lib/comments/http'
-import { badRequest, conversationRoute, notFound } from '@/lib/conversations/http'
-import { parseMessageBody, parseUntil } from '@/lib/conversations/rules'
+import {
+  badRequest,
+  conversationRoute,
+  notFound,
+  readReport,
+  readSeen,
+} from '@/lib/conversations/http'
+import { parseMessageBody } from '@/lib/conversations/rules'
 import { reply } from '@/lib/http/reply'
 import { decodeCursor, isUuid } from '@/lib/members/page-cursor'
 import { profileOf, type Profile } from '@/lib/members/profiles'
@@ -455,15 +461,13 @@ export function handleTradeSeen(
   id: string,
   deps: TradeDeps = {},
 ): Promise<Response> {
-  return guarded(request, deps, async (context) => {
-    const fields = await readJson(request, ['until'])
-    if (fields instanceof Response) return fields
-    const until = parseUntil(fields.until)
-    if (until === null) return badRequest()
-    const refused = await spendsEdit(context)
-    if (refused) return refused
+  return guarded(request, deps, (context) => {
     const { db, memberId, now } = context
-    return (await markRead(db, memberId, id, until, now.getTime())) ? reply(204) : notFound()
+    return readSeen(
+      request,
+      () => spendsEdit(context),
+      (until) => markRead(db, memberId, id, until, now.getTime()),
+    )
   })
 }
 
@@ -476,17 +480,12 @@ export function handleTradeReport(
   id: string,
   deps: TradeDeps = {},
 ): Promise<Response> {
-  return guarded(request, deps, async ({ db, memberId, now, clock }) => {
-    const fields = await readJson(request, ['reason', 'eventId'])
-    if (fields instanceof Response) return fields
-    const { reason, eventId } = fields
-    if (!isTradeReportReason(reason) || (eventId !== undefined && typeof eventId !== 'string')) {
-      return badRequest()
-    }
-    const refused = await overLimit(db, memberId, REPORTS, now.getTime())
-    if (refused) return refused
-    const result = await reportTrade(db, memberId, { tradeId: id, eventId, reason }, clock)
-    if (result === 'own') return reply(403, { error: 'own' })
-    return result === 'ok' ? reply(204) : notFound()
-  })
+  return guarded(request, deps, ({ db, memberId, now, clock }) =>
+    readReport(
+      request,
+      { part: 'eventId', isReason: isTradeReportReason },
+      () => overLimit(db, memberId, REPORTS, now.getTime()),
+      (reason, eventId) => reportTrade(db, memberId, { tradeId: id, eventId, reason }, clock),
+    ),
+  )
 }

@@ -10,10 +10,9 @@ import { type QueueItem } from '@/lib/admin/comments-queue'
 import { navStrings } from '@/lib/admin/nav-strings'
 import { panelStrings, relativeTime } from '@/lib/admin/strings'
 import { boardEnabled } from '@/lib/board/flag'
-import type { BoardModerationTab } from '@/lib/board/moderation'
 import type { ModerationTab } from '@/lib/comments/store'
+import type { PrivateTab } from '@/lib/conversations/moderation'
 import { tradesEnabled } from '@/lib/trades/flag'
-import type { TradeModerationTab } from '@/lib/trades/moderation'
 
 import { CommentsQueue } from './CommentsQueue'
 import {
@@ -86,7 +85,7 @@ async function commentItems(req: Req, tab: ModerationTab, page: Page): Promise<Q
 }
 
 /** Los anuncios y los mensajes del tablero de una pestaña (C1). */
-async function boardItems(req: Req, tab: BoardModerationTab, page: Page): Promise<QueueItem[]> {
+async function boardItems(req: Req, tab: PrivateTab, page: Page): Promise<QueueItem[]> {
   const rows = await boardQueueFor(req.payload.db.drizzle, req.user, tab, page)
   return rows.map((row) => ({
     id: row.id,
@@ -106,7 +105,7 @@ async function boardItems(req: Req, tab: BoardModerationTab, page: Page): Promis
 }
 
 /** Las personas y los mensajes de los intercambios de almas de una pestaña (C2). */
-async function tradeItems(req: Req, tab: TradeModerationTab, page: Page): Promise<QueueItem[]> {
+async function tradeItems(req: Req, tab: PrivateTab, page: Page): Promise<QueueItem[]> {
   const rows = await tradeQueueFor(req.payload.db.drizzle, req.user, tab, page)
   return rows.map((row) => ({
     id: row.id,

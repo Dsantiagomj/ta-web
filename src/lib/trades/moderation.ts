@@ -5,7 +5,18 @@
 import { and, count, eq, inArray, isNotNull, isNull, sql } from '@payloadcms/db-postgres/drizzle'
 import { alias, unionAll } from '@payloadcms/db-postgres/drizzle/pg-core'
 
-import { blockedByPanel } from '@/lib/comments/store'
+import { blockedByPanel, type ModerationAction } from '@/lib/comments/store'
+import {
+  AROUND,
+  beside,
+  bothSides,
+  NEWEST_FIRST,
+  queueItems,
+  queueRow,
+  type Near,
+  type PrivateTab,
+  type QueuePage,
+} from '@/lib/conversations/moderation'
 import { headOf } from '@/lib/members/groups'
 import { retryDeadlocks } from '@/lib/members/locks'
 import { isUuid } from '@/lib/members/page-cursor'
@@ -22,11 +33,7 @@ import { tradePhase, type TradeReportReason } from './rules'
 
 /** `person`: la otra persona del intercambio, no algo que escribió. Su `id` es el del reporte. */
 export type TradeItemKind = 'person' | 'message'
-/** Sin «Todos»: lo que nadie reportó son conversaciones privadas. */
-export type TradeModerationTab = 'reported' | 'hidden'
-export type TradeModerationAction = 'hide' | 'show' | 'keep' | 'delete'
 
-type Near = { id: string; name: string; body: string; after: boolean }
 export type TradeModerationItem = {
   kind: TradeItemKind
   id: string
@@ -49,9 +56,6 @@ export type TradeModerationItem = {
   around: Near[]
 }
 
-/** Cuántos mensajes de contexto se enseñan a cada lado del reportado. */
-const AROUND = 2
-
 const pending = isNull(memberTradeReport.reviewedAt)
 const reportedEvent = sql`exists (select 1 from ${memberTradeReport}
   where ${memberTradeReport.eventId} = ${memberTradeEvent.id} and ${pending})`
@@ -60,41 +64,27 @@ const reportedPerson = and(isNull(memberTradeReport.eventId), pending)
 /** La cola: personas y mensajes juntos, de lo más nuevo a lo más viejo. */
 export async function listTradeModeration(
   db: Drizzle,
-  tab: TradeModerationTab,
+  tab: PrivateTab,
   now: number,
-  { limit = 50, offset = 0 }: { limit?: number; offset?: number } = {},
+  { limit = 50, offset = 0 }: QueuePage = {},
 ): Promise<TradeModerationItem[]> {
   const messages = db
-    .select({
-      kind: sql<TradeItemKind>`'message'`.as('kind'),
-      id: memberTradeEvent.id,
-      at: memberTradeEvent.createdAt,
-    })
+    .select(queueRow<TradeItemKind>('message', memberTradeEvent))
     .from(memberTradeEvent)
     .where(tab === 'reported' ? reportedEvent : isNotNull(memberTradeEvent.hiddenBy))
   const people = db
-    .select({
-      kind: sql<TradeItemKind>`'person'`.as('kind'),
-      id: memberTradeReport.id,
-      at: memberTradeReport.createdAt,
-    })
+    .select(queueRow<TradeItemKind>('person', memberTradeReport))
     .from(memberTradeReport)
     .where(reportedPerson)
   const all = tab === 'reported' ? unionAll(messages, people) : messages
-  // Por número de columna, que es lo que admite una unión: la hora y, a la misma, el `id`.
   const found = await all
-    .orderBy(sql`3 desc`, sql`2 desc`)
+    .orderBy(...NEWEST_FIRST)
     .limit(limit)
     .offset(offset)
-  const idsOf = (kind: TradeItemKind) =>
-    found.filter((item) => item.kind === kind).map((item) => item.id)
-  const items = await Promise.all([
-    messageItems(db, idsOf('message'), now),
-    personItems(db, idsOf('person'), now),
-  ])
-  const byId = new Map(items.flat().map((item) => [item.id, item]))
-  // Lo borrado entre las dos lecturas ya no está.
-  return found.flatMap((item) => byId.get(item.id) ?? [])
+  return queueItems<TradeItemKind, TradeModerationItem>(found, {
+    message: (ids) => messageItems(db, ids, now),
+    person: (ids) => personItems(db, ids, now),
+  })
 }
 
 const author = alias(memberProfile, 'author')
@@ -244,29 +234,18 @@ const writer = sql`${memberProfile.id} = case when ${memberTradeEvent.memberId} 
   then ${fromProfileId} else ${toProfileId} end`
 
 /** Los textos de justo antes y justo después de cada uno, también los ocultos. */
-async function messagesAround(db: Drizzle, ids: string[]) {
+function messagesAround(db: Drizzle, ids: string[]) {
   const about = alias(memberTradeEvent, 'about')
-  const near = (after: boolean) => {
-    const side = after ? sql`>` : sql`<`
-    const order = after ? sql`asc` : sql`desc`
-    return db
+  return bothSides((after) =>
+    db
       .select({ about: about.id, after: sql<boolean>`${after}::boolean`, ...written })
       .from(about)
-      .innerJoin(
-        memberTradeEvent,
-        // Lo primero acota a su conversación: sin ello se mirarían todas las guardadas.
-        sql`${memberTradeEvent.tradeId} = ${about.tradeId} and ${memberTradeEvent.id} in (
-          select e.id from ${memberTradeEvent} e
-          where e.trade_id = ${about.tradeId} and e.body is not null
-            and (e.created_at, e.id) ${side} (${about.createdAt}, ${about.id})
-          order by e.created_at ${order}, e.id ${order} limit ${AROUND})`,
-      )
+      .innerJoin(memberTradeEvent, beside(memberTradeEvent, about, 'tradeId', after))
       .innerJoin(memberTrade, eq(memberTrade.id, memberTradeEvent.tradeId))
       .innerJoin(memberProfile, writer)
       .where(inArray(about.id, ids))
-      .orderBy(memberTradeEvent.createdAt, memberTradeEvent.id)
-  }
-  return (await Promise.all([near(false), near(true)])).flat()
+      .orderBy(memberTradeEvent.createdAt, memberTradeEvent.id),
+  )
 }
 
 /** Cuántas personas y mensajes esperan al panel (se suma al número del menú). */
@@ -284,7 +263,7 @@ export async function pendingTradeModeration(db: Drizzle): Promise<number> {
 export async function moderateTrade(
   db: Drizzle,
   { kind, id }: { kind: TradeItemKind; id: string },
-  action: TradeModerationAction,
+  action: ModerationAction,
   clock: () => number,
 ): Promise<'done' | 'missing'> {
   if (!isUuid(id)) return 'missing'

@@ -155,6 +155,11 @@ export async function listGuideComments(
  */
 export async function takeTurn(tx: Tx, memberId: string): Promise<boolean> {
   if (!(await holdMember(tx, memberId))) throw new MemberGoneError()
+  return takeHeldTurn(tx, memberId)
+}
+
+/** Lo mismo con la cuenta ya sujeta (`holdMember`), para quien necesita algo más entre medias. */
+export async function takeHeldTurn(tx: Tx, memberId: string): Promise<boolean> {
   await lockMemberComments(tx, memberId)
   return !(await isBarred(tx, memberId))
 }
@@ -388,7 +393,7 @@ export async function listModeration(
       ? []
       : await db
           .select({
-            commentId: memberCommentReport.commentId,
+            id: memberCommentReport.commentId,
             reason: memberCommentReport.reason,
             n: sql<number>`count(*)::int`,
           })
@@ -396,24 +401,29 @@ export async function listModeration(
           .innerJoin(memberComment, eq(memberComment.id, memberCommentReport.commentId))
           .where(and(inArray(memberCommentReport.commentId, ids), activeReport))
           .groupBy(memberCommentReport.commentId, memberCommentReport.reason)
-  return rows.map((row) => {
-    const mine = reports.filter((report) => report.commentId === row.id)
-    return {
-      id: row.id,
-      memberId: row.memberId,
-      // El panel necesita distinguir a quien no tiene personaje.
-      author: toAuthor(row, row.accountName),
-      guideId: row.guideId,
-      body: row.body,
-      status: row.status as CommentStatus,
-      hiddenBy: (row.hiddenBy as HiddenBy | null) ?? null,
-      createdAt: row.createdAt.toISOString(),
-      editedAt: row.editedAt ? row.editedAt.toISOString() : null,
-      reports: mine.reduce((sum, report) => sum + report.n, 0),
-      reasons: Object.fromEntries(mine.map((report) => [report.reason, report.n])),
-      authorBlocked: Boolean(row.blocked),
-    }
-  })
+  return rows.map((row) => ({
+    id: row.id,
+    memberId: row.memberId,
+    // El panel necesita distinguir a quien no tiene personaje.
+    author: toAuthor(row, row.accountName),
+    guideId: row.guideId,
+    body: row.body,
+    status: row.status as CommentStatus,
+    hiddenBy: (row.hiddenBy as HiddenBy | null) ?? null,
+    createdAt: row.createdAt.toISOString(),
+    editedAt: row.editedAt ? row.editedAt.toISOString() : null,
+    ...tally(reports, row.id),
+    authorBlocked: Boolean(row.blocked),
+  }))
+}
+
+/** Los reportes de una cosa, contados por motivo: cuántos son y de qué. */
+export function tally(reports: { id: string; reason: string; n: number }[], id: string) {
+  const mine = reports.filter((report) => report.id === id)
+  return {
+    reports: mine.reduce((sum, report) => sum + report.n, 0),
+    reasons: Object.fromEntries(mine.map((report) => [report.reason, report.n])),
+  }
 }
 
 /** Cuántos comentarios esperan al panel (el número del menú). */
