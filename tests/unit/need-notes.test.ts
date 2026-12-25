@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 
 import {
   isDungeonNoteIn,
-  livePicks,
   needKey,
   noteItemNames,
   noteKey,
@@ -44,13 +43,6 @@ describe('los demás usos de la clave siguen casando', () => {
     expect(isDungeonNoteIn('Mazmorra Dragon Pig', notes)).toBe(true)
     expect(isDungeonNoteIn('Combate (solo)', notes)).toBe(false)
     expect(isDungeonNoteIn('Mazmorra Otra', notes)).toBe(false)
-  })
-
-  it('livePicks: las elecciones cuya nota sigue en Notas son live y las demás stale', () => {
-    const picks = [{ note: 'Mazmorra Kumijo' }, { note: 'Mazmorra Borrada' }, { note: null }]
-    const { live, stale } = livePicks(picks, '1 x Mazmorra Kumijo.')
-    expect(live).toEqual([{ note: 'Mazmorra Kumijo' }])
-    expect(stale).toEqual([{ note: 'Mazmorra Borrada' }, { note: null }])
   })
 })
 

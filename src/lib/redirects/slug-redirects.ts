@@ -48,7 +48,7 @@ export function redirectTarget(rows: ReadonlyMap<string, string>, slug: string):
 }
 
 /**
- * redirectTarget como lo pide siteLinkHref (src/lib/site/site-links.ts): el slug final;
+ * redirectTarget como lo pide resolveSiteLink (src/lib/site/site-links.ts): el slug final;
  * `undefined` si /<slug> no tiene fila; `null` si la tiene pero la cadena da la vuelta.
  */
 export function redirectResolver(

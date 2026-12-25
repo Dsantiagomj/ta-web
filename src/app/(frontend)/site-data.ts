@@ -108,7 +108,7 @@ export async function loadTitleLinks(): Promise<TitleLinks> {
 
 /**
  * Si /<slug> es una página que el sitio enseña, leído una vez por petición. Lleva también las
- * direcciones cambiadas (siteLinkHref las sigue hasta la página final): se leen de la misma
+ * direcciones cambiadas (resolveSiteLink las sigue hasta la página final): se leen de la misma
  * caché que usa el proxy, sin otra consulta.
  */
 export async function loadLiveSlug(): Promise<LiveSlug> {

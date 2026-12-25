@@ -89,8 +89,6 @@ export interface SummaryValues {
   startY: number | null
 }
 
-export type SummaryField = keyof SummaryValues
-
 /** Lo que DofusDB da para cada campo del resumen. */
 export function summaryFromQuest(quest: LinkedQuest | null | undefined): SummaryValues {
   // DofusDB puede dar varias posiciones de inicio, una por clase: vale la primera.
