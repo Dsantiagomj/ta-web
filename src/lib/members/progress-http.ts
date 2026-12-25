@@ -27,6 +27,8 @@ import {
 import { SHARED_LIMIT } from './rate-limit'
 import { memberRoute, type RouteDeps } from './route'
 import { memberImportOffer } from './schema'
+import { sweepSessions } from './session-cleanup'
+import type { Drizzle } from './viewer'
 
 export type ProgressDeps = RouteDeps
 
@@ -34,6 +36,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 const READ = { limit: SHARED_LIMIT }
 const WRITE = { origin: true, limit: SHARED_LIMIT }
+
+/** La limpieza de lo vencido de todas las cuentas: sin esperarla, como mucho una vez por hora. */
+function runCleanups(db: Drizzle, now: number): void {
+  runAfterResponse(sweepExpiredImports(db, now))
+  runAfterResponse(sweepSessions(db, now))
+}
 
 export function handleProgressGet(request: Request, deps: ProgressDeps = {}): Promise<Response> {
   const params = new URL(request.url).searchParams
@@ -52,7 +60,7 @@ export function handleProgressGet(request: Request, deps: ProgressDeps = {}): Pr
 
     const from = since === null ? undefined : Number(since)
     const entries = await readEntries(db, profile.id, from, kind ?? undefined)
-    runAfterResponse(sweepExpiredImports(db, now))
+    runCleanups(db, now)
     return reply(200, { profile: profile.id, now, entries })
   })
 }
@@ -96,7 +104,7 @@ export function handleProgressPost(request: Request, deps: ProgressDeps = {}): P
     // entró. El cliente deja de enviar en vez de reintentar (progress-sync/transport.ts).
     if (full)
       return reply(413, { error: 'profile_full', ...result, limit: MAX_ROWS_PER_PROFILE, now })
-    runAfterResponse(sweepExpiredImports(db, now))
+    runCleanups(db, now)
     return reply(200, { ...result, now })
   })
 }

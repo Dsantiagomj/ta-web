@@ -1,7 +1,8 @@
 // LOCK-4 (S21): por qué se cerró una sesión que el navegador aún cree abierta. El recorte del
 // límite de dispositivos (session-limit.ts) apunta las que cierra; /entrar lee el token de la
-// cookie que quedó en el navegador y, si el límite la cerró, lo cuenta. Solo se guarda un
-// SHA-256 del token: con la tabla no se puede abrir ninguna sesión.
+// cookie que quedó en el navegador y, si el límite la cerró, lo cuenta. Los viejos de todas las
+// cuentas los borra session-cleanup.ts. Solo se guarda un SHA-256 del token: con la tabla no se
+// puede abrir ninguna sesión.
 import { createHash } from 'node:crypto'
 
 import { and, eq, lt } from '@payloadcms/db-postgres/drizzle'
