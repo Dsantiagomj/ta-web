@@ -5,7 +5,8 @@ export const membersStrings = {
   entrarTitle: 'Entrar',
   tabsLabel: 'Secciones de tu cuenta',
   tabs: [
-    { href: '/cuenta', label: 'Perfil' },
+    { href: '/cuenta', label: 'Resumen' },
+    { href: '/cuenta/perfil', label: 'Perfil' },
     { href: '/cuenta/personaje', label: 'Personajes' },
     { href: '/cuenta/suscripcion', label: 'Suscripción' },
     { href: '/cuenta/privacidad', label: 'Privacidad' },

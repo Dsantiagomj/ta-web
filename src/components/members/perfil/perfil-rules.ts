@@ -62,7 +62,7 @@ export function errorText(code: string | undefined, status: number): string {
   return (code && perfilErrorByCode[code]) || messageFor(code, status)
 }
 
-/** El texto de `?error=` cuando el proveedor devuelve al miembro a /cuenta sin vincular. */
+/** El texto de `?error=` cuando el proveedor devuelve al miembro a /cuenta/perfil sin vincular. */
 export function linkReturnError(code: string | undefined): string | null {
   if (!code) return null
   return s.linkFailedReturn[code] ?? s.linkFailedGeneric

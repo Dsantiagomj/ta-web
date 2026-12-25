@@ -54,6 +54,7 @@ test('con sesión, Apariencia vive en Mi cuenta: ni engranaje ni Apariencia en e
   await expect(menu(page)).not.toContainText('Apariencia')
   await expect(menu(page).getByRole('radio')).toHaveCount(0)
   await menu(page).getByRole('link', { name: 'Mi cuenta' }).click()
+  await page.getByRole('main').getByRole('link', { name: 'Perfil', exact: true }).click()
   await expect(page.getByRole('region', { name: 'Apariencia' })).toBeVisible()
   await context.close()
 })

@@ -82,6 +82,7 @@ test.describe('cabeceras de caché', () => {
     // esqueleto de carga (loading.tsx): su 404 sale antes de empezar la respuesta (SA-08).
     for (const path of [
       '/cuenta',
+      '/cuenta/perfil',
       '/cuenta/personaje',
       '/guardadas',
       '/planificador',

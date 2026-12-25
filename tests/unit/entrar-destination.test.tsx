@@ -35,6 +35,7 @@ describe('a dónde iba quien llega a /entrar', () => {
     ['/grupo/Ab3-x', 'grupo'],
     ['/guardadas', 'guardadas'],
     ['/cuenta', 'cuenta'],
+    ['/cuenta/perfil', 'cuenta'],
     ['/cuenta/privacidad', 'cuenta'],
     ['/seis-pies?x=1#comentarios', 'comentarios'],
   ])('%s es «%s»', (next, key) => {

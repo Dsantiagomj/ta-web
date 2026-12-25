@@ -66,6 +66,7 @@ describe('classifyPath', () => {
     for (const path of [
       '/entrar',
       '/cuenta',
+      '/cuenta/perfil',
       '/cuenta/personaje',
       '/premium',
       '/compacto/seis-pies',

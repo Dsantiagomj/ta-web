@@ -10,7 +10,7 @@ const HOUR = 60 * 60_000
 const DAY = 24 * HOUR
 
 /** Lo que queda, en corto («3 días», «5 h»), y si se dice en singular («Queda 1 día»). */
-function leftOf(until: string, now: number): { text: string; one: boolean } {
+export function leftOf(until: string, now: number): { text: string; one: boolean } {
   const left = Date.parse(until) - now
   if (left < HOUR) return { text: s.left.soon, one: true }
   const inDays = left >= DAY

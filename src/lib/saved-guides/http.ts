@@ -11,6 +11,7 @@
 import { guideLevel, guideZone, type GuideDoc } from '@/lib/guides/page'
 import { reply } from '@/lib/http/reply'
 import { memberRoute, type RouteDeps } from '@/lib/members/route'
+import type { Drizzle } from '@/lib/members/viewer'
 import { VISITOR } from '@/lib/site/read-access'
 
 import { markSeen, removeGuide, saveGuide, savedGuidesKey, savedGuidesOf } from './store'
@@ -83,6 +84,40 @@ async function publishedGuides(ids: number[]): Promise<SavedGuideInfo[]> {
   })
 }
 
+export type SavedGuide = Omit<SavedGuideInfo, 'contentUpdatedAt'> & {
+  savedAt: string
+  updatedAt: string | null
+  /** Con Premium, Torre la cambió después de la última vez que la abrió. */
+  updated: boolean
+}
+
+/** Las guías guardadas publicadas de un miembro, la más reciente primero. */
+export async function listSavedGuides(
+  db: Drizzle,
+  { memberId, premium }: { memberId: string; premium: boolean },
+  guidesOf = publishedGuides,
+): Promise<SavedGuide[]> {
+  const rows = await savedGuidesOf(db, memberId)
+  const info = await guidesOf(rows.map((row) => row.guideId))
+  const byId = new Map(info.map((guide) => [guide.id, guide]))
+  return rows.flatMap((row) => {
+    const guide = byId.get(row.guideId)
+    if (!guide) return []
+    const changedAt = guide.contentUpdatedAt ? new Date(guide.contentUpdatedAt) : null
+    const updated = premium && changedAt !== null && changedAt > row.seenAt
+    const { contentUpdatedAt, changeNote, ...shown } = guide
+    return [
+      {
+        ...shown,
+        savedAt: row.savedAt.toISOString(),
+        updatedAt: contentUpdatedAt,
+        updated,
+        changeNote: updated ? changeNote : null,
+      },
+    ]
+  })
+}
+
 /**
  * GET /api/guardadas: el plan, las guías guardadas publicadas, la más reciente primero, y la clave
  * de esa lista, la misma que da /api/me.
@@ -92,25 +127,7 @@ export function handleSavedGuidesGet(
   deps: SavedGuidesDeps = {},
 ): Promise<Response> {
   return memberRoute(request, deps, {}, async ({ db, viewer }) => {
-    const rows = await savedGuidesOf(db, viewer.memberId)
-    const info = await (deps.guides ?? publishedGuides)(rows.map((row) => row.guideId))
-    const byId = new Map(info.map((guide) => [guide.id, guide]))
-    const guides = rows.flatMap((row) => {
-      const guide = byId.get(row.guideId)
-      if (!guide) return []
-      const changedAt = guide.contentUpdatedAt ? new Date(guide.contentUpdatedAt) : null
-      const updated = viewer.premium && changedAt !== null && changedAt > row.seenAt
-      const { contentUpdatedAt, changeNote, ...shown } = guide
-      return [
-        {
-          ...shown,
-          savedAt: row.savedAt.toISOString(),
-          updatedAt: contentUpdatedAt,
-          updated,
-          changeNote: updated ? changeNote : null,
-        },
-      ]
-    })
+    const guides = await listSavedGuides(db, viewer, deps.guides)
     return reply(200, { plan: viewer.plan, key: savedGuidesKey(guides), guides })
   })
 }

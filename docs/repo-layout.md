@@ -198,7 +198,7 @@ The folders without a row of their own in the table.
 - `board/`: the notice board, its page, its panel in the checklists and guides, and the lazy chunks they load
 - `community/`: what `/tablero` and `/intercambios` show without an account, with an invented example
 - `live/`: the browser side of the live channel shared by the board and the soul trades, downloaded as one chunk by `AccountButton`
-- `members/`: the account pages, one folder per tab or page (`entrar/`, `perfil/`, `personaje/`, `grupo/`, `premium/`, `privacidad/`, `suscripcion/`), and the member's identity in `identity/`
+- `members/`: the account pages, one folder per tab or page (`entrar/`, `resumen/`, `perfil/`, `personaje/`, `grupo/`, `premium/`, `privacidad/`, `suscripcion/`), and the member's identity in `identity/`
 - `mode-toggle/` and `theme-picker/`: light or dark mode, and the class themes
 - `offline/`: «Guardar» on a guide, the live part of `/guardadas` and the list of `/sin-conexion`
 - `planner/`: the island of `/planificador`

@@ -53,6 +53,7 @@ const MEMBER: Stop[] = [
   ['/tablero'],
   ['/intercambios'],
   ['/cuenta'],
+  ['/cuenta/perfil'],
   ['/cuenta/personaje'],
   ['/cuenta/personaje', press('Editar personaje'), 'editar personaje'],
   ['/cuenta/suscripcion'],

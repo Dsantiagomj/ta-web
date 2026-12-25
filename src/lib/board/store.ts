@@ -554,21 +554,27 @@ export type LatestAdded = {
 /** Lo último que alguien le escribió y no ha leído; su `id` es el del mensaje. */
 export type LatestReply = LatestAdded & { body: string }
 
-async function latestReply(
+const newestFirst = <T extends { id: string; at: Date }>(rows: T[]): T[] =>
+  rows.sort((a, b) => b.at.getTime() - a.at.getTime() || (a.id < b.id ? 1 : -1))
+
+/** Lo último sin leer de cada conversación, lo más nuevo primero; `profile`, el de quien escribió. */
+export async function unreadReplies(
   db: Drizzle,
   viewerId: string,
   now: number,
-): Promise<LatestReply | null> {
+): Promise<(LatestReply & { profile: string; at: string })[]> {
   const author = alias(memberPostPerson, 'author')
-  const [row] = await db
-    .select({
+  const rows = await db
+    .selectDistinctOn([memberPost.id], {
       id: memberPostMessage.id,
       post: memberPost.id,
       target: memberPost.targetName,
+      profile: memberProfile.id,
       name: memberProfile.name,
       breedId: memberProfile.breedId,
       gender: memberProfile.gender,
       body: memberPostMessage.body,
+      at: memberPostMessage.createdAt,
     })
     .from(memberPost)
     .innerJoin(memberPostPerson, joinMe(viewerId))
@@ -586,23 +592,24 @@ async function latestReply(
         gt(memberPostMessage.createdAt, memberPostPerson.lastReadAt),
       ),
     )
-    .orderBy(desc(memberPostMessage.createdAt), desc(memberPostMessage.id))
-    .limit(1)
-  if (!row) return null
-  const { breedId, gender, ...reply } = row
-  return { ...reply, head: headOf(breedId, gender) }
+    .orderBy(memberPost.id, desc(memberPostMessage.createdAt), desc(memberPostMessage.id))
+  return newestFirst(rows).map(({ breedId, gender, at, ...reply }) => ({
+    ...reply,
+    head: headOf(breedId, gender),
+    at: at.toISOString(),
+  }))
 }
 
 /** El autor lo sumó a su grupo y aún no ha abierto la conversación (la fila de joinMe). */
 const addedUnseen = gt(memberPostPerson.joinedAt, memberPostPerson.lastReadAt)
 
-/** El último grupo al que lo sumaron sin que lo haya visto, con quien lo sumó. */
-async function latestAdded(
+/** Los grupos a los que lo sumaron sin que lo haya visto, el último primero, con quien lo sumó. */
+export async function unseenGroups(
   db: Drizzle,
   viewerId: string,
   now: number,
-): Promise<LatestAdded | null> {
-  const [row] = await db
+): Promise<(LatestAdded & { at: string })[]> {
+  const rows = await db
     .select({
       post: memberPost.id,
       target: memberPost.targetName,
@@ -616,12 +623,23 @@ async function latestAdded(
     .innerJoin(memberProfile, eq(memberProfile.id, memberPost.profileId))
     .where(and(allowed(viewerId), readable(now), addedUnseen))
     .orderBy(desc(memberPostPerson.joinedAt), desc(memberPost.id))
-    .limit(1)
-  if (!row) return null
-  const { breedId, gender, at, ...added } = row
-  // Si lo quita y lo vuelve a sumar, es otro aviso.
-  return { id: `${row.post}:${at!.getTime()}`, ...added, head: headOf(breedId, gender) }
+  return rows.map(({ breedId, gender, at, ...added }) => ({
+    // Si lo quita y lo vuelve a sumar, es otro aviso.
+    id: `${added.post}:${at!.getTime()}`,
+    ...added,
+    head: headOf(breedId, gender),
+    at: at!.toISOString(),
+  }))
 }
+
+/** De eso, solo lo que dice el aviso: viaja en /api/me. */
+const inNotice = ({ id, post, target, name, head }: LatestAdded): LatestAdded => ({
+  id,
+  post,
+  target,
+  name,
+  head,
+})
 
 /** Lo que falta por saber, como lo lleva /api/me. Casi nadie tiene nada: lo último solo si lo hay. */
 export async function boardNews(
@@ -638,11 +656,15 @@ export async function boardNews(
     .innerJoin(memberPostPerson, joinMe(viewerId))
     .where(and(allowed(viewerId), readable(now)))
   const { unread, added: wasAdded } = row ?? { unread: 0, added: false }
-  const [latest, added] = await Promise.all([
-    unread > 0 ? latestReply(db, viewerId, now) : null,
-    wasAdded ? latestAdded(db, viewerId, now) : null,
+  const [[reply], [group]] = await Promise.all([
+    unread > 0 ? unreadReplies(db, viewerId, now) : [],
+    wasAdded ? unseenGroups(db, viewerId, now) : [],
   ])
-  return { unread, ...(latest && { latest }), ...(added && { added }) }
+  return {
+    unread,
+    ...(reply && { latest: { ...inNotice(reply), body: reply.body } }),
+    ...(group && { added: inNotice(group) }),
+  }
 }
 
 /** El servidor del personaje principal de un miembro; `null` si no lo dijo. */
