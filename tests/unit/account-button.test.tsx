@@ -626,6 +626,18 @@ describe('AccountButton', () => {
     expect(trigger()?.getAttribute('aria-label')).toBe('Tu cuenta: Mariana')
   })
 
+  it('el punto sale con lo que dice /api/me, sin esperar a la lista de guardadas', async () => {
+    await mount(member({ plan: 'premium', saved: { key: 'a', updated: true } }))
+    expect(host.querySelector('.acct-btn .acct-dot')).not.toBeNull()
+    // La lista que llega después manda: ya se vio.
+    await act(async () => {
+      window.dispatchEvent(
+        new CustomEvent('ta-web:offline-changed', { detail: { saved: [{ id: 1 }] } }),
+      )
+    })
+    expect(host.querySelector('.acct-dot')).toBeNull()
+  })
+
   describe('«Seguir donde ibas» (PREM-8)', () => {
     const lin = { id: 'p1', name: 'Kiwi', server: 'Draconiros', head: null, readOnly: false }
     const last = (n: number, ago: number) => ({

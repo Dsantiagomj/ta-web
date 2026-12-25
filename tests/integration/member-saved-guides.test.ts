@@ -5,6 +5,7 @@ import { testUtils } from 'better-auth/plugins'
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
+import { getAccount } from '@/lib/members/account'
 import { exportAccountData } from '@/lib/members/account-data'
 import { createMemberAuth } from '@/lib/members/auth'
 import {
@@ -170,6 +171,7 @@ describe('GET /api/guardadas', () => {
     expect(response.headers.get('cache-control')).toBe('private, no-store')
     expect(body).toEqual({
       plan: 'premium',
+      key: expect.any(String),
       guides: [
         {
           id: 103,
@@ -285,6 +287,82 @@ describe('las guías de Payload', () => {
         await payload.delete({ collection: 'quest-guides', id, overrideAccess: true })
       }
     }
+  })
+})
+
+describe('lo que dice /api/me de las guardadas', () => {
+  const saved = async (who: { headers: Headers }) => {
+    const account = await getAccount(who.headers, {
+      auth,
+      db: payload.db.drizzle,
+      now: new Date(NOW),
+      env: ENV,
+    })
+    if (!account.signedIn) throw new Error('debería haber sesión')
+    return account.saved
+  }
+  const guide = (_status: 'published' | 'draft') => {
+    const slug = `aviso-${randomUUID().slice(0, 8)}`
+    return payload.create({
+      collection: 'quest-guides',
+      data: { title: slug, slug, _status },
+      draft: _status === 'draft',
+      overrideAccess: true,
+    })
+  }
+  const keep = (memberId: string, guideId: number, seenAt: string) =>
+    payload.db.drizzle.execute(sql`
+      INSERT INTO member_saved_guide (member_id, guide_id, saved_at, seen_at)
+      VALUES (${memberId}, ${guideId}, ${seenAt}, ${seenAt})`)
+  const changedAt = (guideId: number, at: string) =>
+    payload.db.drizzle.execute(
+      sql`UPDATE quest_guides SET content_updated_at = ${at} WHERE id = ${guideId}`,
+    )
+
+  it('si alguna publicada cambió desde la última visita, y otra clave con otra lista', async () => {
+    const me = await newMember()
+    const other = await newMember()
+    const [one, two, draft] = [
+      await guide('published'),
+      await guide('published'),
+      await guide('draft'),
+    ]
+    const SEEN = '2026-12-01T00:00:00.000Z'
+    try {
+      expect(await saved(me)).toEqual({ key: '', updated: false })
+
+      await changedAt(one.id, '2026-11-01T00:00:00.000Z')
+      await keep(me.id, one.id, SEEN)
+      const first = await saved(me)
+      // La lista dice la misma clave: así el dispositivo sabe si está al día.
+      const listed = await handleSavedGuidesGet(request('GET', '/api/guardadas', me.headers), {
+        ...deps(),
+        guides: undefined,
+      })
+      expect(await listed.json()).toMatchObject({ key: first!.key })
+      expect(first).toEqual({ key: expect.stringMatching(/^[\w-]{16}$/), updated: false })
+
+      // Un borrador no se enseña: ni avisa ni cambia la lista.
+      await changedAt(draft.id, '2026-12-20T00:00:00.000Z')
+      await keep(me.id, draft.id, SEEN)
+      expect(await saved(me)).toEqual(first)
+
+      await changedAt(one.id, '2026-12-20T00:00:00.000Z')
+      expect(await saved(me)).toEqual({ key: first!.key, updated: true })
+
+      await keep(me.id, two.id, SEEN)
+      expect((await saved(me))!.key).not.toBe(first!.key)
+      expect(await saved(other)).toEqual({ key: '', updated: false })
+    } finally {
+      for (const { id } of [one, two, draft]) {
+        await payload.delete({ collection: 'quest-guides', id, overrideAccess: true })
+      }
+    }
+  })
+
+  it('sin Premium no dice nada', async () => {
+    expect(await saved(await newMember('free'))).toBeUndefined()
+    expect(await saved(await newMember('lapsed'))).toBeUndefined()
   })
 })
 

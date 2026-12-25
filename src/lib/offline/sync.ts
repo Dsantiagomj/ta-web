@@ -43,6 +43,17 @@ export async function forgetOffline(deps: SyncDeps): Promise<void> {
 const stale = (at: number, deps: SyncDeps) => deps.now() - at > REFRESH_MS
 
 /**
+ * Si este dispositivo ya tiene lo que debe con la lista `list` de la cuenta (`saved.key` de
+ * /api/me): todas las copias, ninguna vieja. Con las copias apagadas no le falta nada.
+ */
+export function upToDate(list: string, deps: SyncDeps): boolean {
+  const device = readDevice(deps.storage)
+  if (!device.on) return true
+  const copies = [device.shell, ...Object.values(device.guides)]
+  return device.list === list && copies.every((copy) => copy && !stale(copy.at, deps))
+}
+
+/**
  * Si el dispositivo sigue queriendo copias: otra pestaña pudo apagar el interruptor o salir de
  * la cuenta mientras esta bajaba una. Entonces se para y se vuelve a borrar lo que bajó.
  */
@@ -57,6 +68,8 @@ export async function syncDevice(
   guides: SavedGuideRef[],
   deps: SyncDeps,
   progress: SyncProgress = () => {},
+  /** La clave de `guides`: con todo bajado se apunta (ver `upToDate`). */
+  list?: string,
 ): Promise<OfflineDevice> {
   if (plan !== 'premium') {
     await forgetOffline(deps)
@@ -64,6 +77,7 @@ export async function syncDevice(
   }
   const device = readDevice(deps.storage)
   if (!device.on || !deps.online()) return device
+  delete device.list
 
   await deps.register()
   // Desde aquí el dispositivo consta como encendido: si otra pestaña lo borra, stillWanted lo ve.
@@ -96,6 +110,7 @@ export async function syncDevice(
 
   const wanted = new Set(guides.map((guide) => String(guide.id)))
   for (const id of Object.keys(device.guides)) if (!wanted.has(id)) delete device.guides[id]
+  if (guides.every(({ id, slug }) => device.guides[id]?.slug === slug)) device.list = list
   writeDevice(deps.storage, device)
 
   const copies = Object.values(device.guides)

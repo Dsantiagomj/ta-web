@@ -1,5 +1,7 @@
 // La lista de guías guardadas de un miembro (PREM-14, S25). Solo la base: quién puede guardar lo
 // decide http.ts.
+import { createHash } from 'node:crypto'
+
 import { and, count, desc, eq, sql } from '@payloadcms/db-postgres/drizzle'
 
 import { memberSavedGuide } from '@/lib/members/schema'
@@ -21,6 +23,32 @@ export async function savedGuidesOf(db: Drizzle, memberId: string): Promise<Save
     .from(memberSavedGuide)
     .where(eq(memberSavedGuide.memberId, memberId))
     .orderBy(desc(memberSavedGuide.savedAt), desc(memberSavedGuide.guideId))
+}
+
+/** Una clave de la lista, que cambia si cambian sus guías o la dirección de alguna; vacía, ''. */
+export function savedGuidesKey(guides: { id: number; slug: string }[]): string {
+  if (guides.length === 0) return ''
+  const text = guides
+    .map(({ id, slug }) => `${id}:${slug}`)
+    .sort()
+    .join(' ')
+  return createHash('sha256').update(text).digest('base64url').slice(0, 16)
+}
+
+/**
+ * Lo que /api/me dice de las guardadas publicadas: la clave de la lista y si Torre cambió alguna
+ * desde la última visita (PREM-13).
+ */
+export async function savedGuidesNews(
+  db: Drizzle,
+  memberId: string,
+): Promise<{ key: string; updated: boolean }> {
+  const { rows } = await db.execute<{ id: number; slug: string; updated: boolean }>(sql`
+    SELECT g.id, g.slug, coalesce(g.content_updated_at > s.seen_at, false) AS updated
+    FROM member_saved_guide s
+    JOIN quest_guides g ON g.id = s.guide_id AND g._status = 'published'
+    WHERE s.member_id = ${memberId}`)
+  return { key: savedGuidesKey(rows), updated: rows.some((guide) => guide.updated) }
 }
 
 export type SaveOutcome = 'created' | 'exists' | 'limit'

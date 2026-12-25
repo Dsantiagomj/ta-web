@@ -13,7 +13,7 @@ import { reply } from '@/lib/http/reply'
 import { memberRoute, type RouteDeps } from '@/lib/members/route'
 import { VISITOR } from '@/lib/site/read-access'
 
-import { markSeen, removeGuide, saveGuide, savedGuidesOf } from './store'
+import { markSeen, removeGuide, saveGuide, savedGuidesKey, savedGuidesOf } from './store'
 
 /** Lo que la lista enseña de cada guía publicada. */
 export type SavedGuideInfo = {
@@ -83,7 +83,10 @@ async function publishedGuides(ids: number[]): Promise<SavedGuideInfo[]> {
   })
 }
 
-/** GET /api/guardadas: el plan y las guías guardadas publicadas, la más reciente primero. */
+/**
+ * GET /api/guardadas: el plan, las guías guardadas publicadas, la más reciente primero, y la clave
+ * de esa lista, la misma que da /api/me.
+ */
 export function handleSavedGuidesGet(
   request: Request,
   deps: SavedGuidesDeps = {},
@@ -108,7 +111,7 @@ export function handleSavedGuidesGet(
         },
       ]
     })
-    return reply(200, { plan: viewer.plan, guides })
+    return reply(200, { plan: viewer.plan, key: savedGuidesKey(guides), guides })
   })
 }
 

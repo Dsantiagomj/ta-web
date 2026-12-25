@@ -28,17 +28,20 @@ export type OfflineDevice = {
   /** La copia de /sin-conexion, la página que sale sin red cuando la guía no está guardada. */
   shell?: OfflineCopy
   guides: Record<string, OfflineGuideCopy>
+  /** La lista de la cuenta con la que quedó al día (`saved.key` de /api/me); sin ella, no se sabe. */
+  list?: string
 }
 
 const deviceKey: StoredKey<OfflineDevice> = {
   name: OFFLINE_KEY,
   parse: jsonText((raw) => {
     if (!raw || typeof raw !== 'object') return { on: true, guides: {} }
-    const { on, shell, guides } = raw as Partial<OfflineDevice>
+    const { on, shell, guides, list } = raw as Partial<OfflineDevice>
     return {
       on: on !== false,
       ...(shell ? { shell } : {}),
       guides: guides && typeof guides === 'object' ? guides : {},
+      ...(typeof list === 'string' ? { list } : {}),
     }
   }),
   text: JSON.stringify,

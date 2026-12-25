@@ -8,6 +8,7 @@ import { boardEnabled } from '../board/flag'
 import { boardNews, characterLevels } from '../board/store'
 import { barredByPanel } from '../comments/store'
 import { liveEnabled } from '../live/flag'
+import { savedGuidesNews } from '../saved-guides/store'
 import type { Me, MeProfile } from '../site/me'
 import { tradesEnabled } from '../trades/flag'
 import { tradeNews } from '../trades/news'
@@ -33,7 +34,7 @@ export async function getAccount(
   const db = deps.db ?? (await memberDb())
   const env = deps.env ?? process.env
   const now = deps.now ?? new Date()
-  const [rows, version, [since], writable, offered, board, trades] = await Promise.all([
+  const [rows, version, [since], writable, offered, saved, board, trades] = await Promise.all([
     db
       .select({
         id: memberProfile.id,
@@ -56,6 +57,7 @@ export async function getAccount(
       .select({ memberId: memberImportOffer.memberId })
       .from(memberImportOffer)
       .where(eq(memberImportOffer.memberId, viewer.memberId)),
+    viewer.premium ? savedGuidesNews(db, viewer.memberId) : null,
     boardEnabled(env)
       ? Promise.all([
           boardNews(db, viewer.memberId, now.getTime()),
@@ -96,6 +98,7 @@ export async function getAccount(
     plan: viewer.plan,
     profiles,
     importOffered: offered.length > 0,
+    ...(saved && { saved }),
     ...(board && {
       board: {
         ...board[0],

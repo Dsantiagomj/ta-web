@@ -69,6 +69,12 @@ export type Me =
        */
       importOffered: boolean
       /**
+       * Con Premium, las guías guardadas (PREM-13, PREM-14): si Torre cambió alguna desde la última
+       * visita, y una clave que cambia con la lista: con ella el dispositivo sabe si sus copias
+       * están al día sin pedir la lista (src/lib/offline/start.ts).
+       */
+      saved?: { key: string; updated: boolean }
+      /**
        * El tablero de anuncios, si está encendido: en cuántas conversaciones falta algo por leer,
        * lo último de ellas, el último grupo al que lo sumaron sin verlo y el nivel de cada personaje
        * que ya lo dijo, por su id. Con `live`, lo que cambie llega sin recargar
