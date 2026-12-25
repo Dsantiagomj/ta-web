@@ -458,7 +458,10 @@ export const memberProgressImport = pgTable(
     createdAt: moment('created_at').notNull().defaultNow(),
     undoneAt: moment('undone_at'),
   },
-  (table) => [index('member_progress_import_member_idx').on(table.memberId, table.createdAt)],
+  (table) => [
+    index('member_progress_import_member_idx').on(table.memberId, table.createdAt),
+    index('member_progress_import_profile_idx').on(table.profileId),
+  ],
 )
 
 export const memberProgressImportRow = pgTable(
@@ -517,6 +520,7 @@ export const memberPost = pgTable(
       table.expiresAt,
     ),
     index('member_post_member_id_idx').on(table.memberId),
+    index('member_post_profile_idx').on(table.profileId),
     // El tablero entero y la limpieza de lo viejo.
     index('member_post_expires_at_idx').on(table.expiresAt),
   ],
@@ -545,6 +549,7 @@ export const memberPostPerson = pgTable(
   (table) => [
     primaryKey({ columns: [table.postId, table.memberId] }),
     index('member_post_person_member_id_idx').on(table.memberId),
+    index('member_post_person_profile_idx').on(table.profileId),
   ],
 )
 
@@ -616,6 +621,7 @@ export const memberMute = pgTable(
   (table) => [
     primaryKey({ columns: [table.memberId, table.mutedId] }),
     index('member_mute_muted_id_idx').on(table.mutedId),
+    index('member_mute_profile_idx').on(table.profileId),
   ],
 )
 

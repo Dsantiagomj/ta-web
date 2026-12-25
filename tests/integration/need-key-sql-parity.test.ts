@@ -6,7 +6,7 @@ import { needKey } from '@/lib/guides/need-notes'
 
 import { startPayload } from './payload'
 
-// needKey (JS) y folded() (SQL de readNoteItems) tienen que dar la misma clave para el mismo
+// needKey (JS) y nameKey (SQL, src/lib/game-data/name-key.ts) tienen que dar la misma clave para el mismo
 // texto: si no, una nota casa en la página de la guía y no en el catálogo, o al revés.
 
 let payload: Payload

@@ -42,6 +42,7 @@ import { searchIndexEndpoint } from './endpoints/search-index'
 import { withPanelDescriptions } from './lib/admin/panel-guide'
 import { panelStrings } from './lib/admin/strings'
 import { resolveDatabaseUrl, shouldPushSchema } from './lib/db/database-url'
+import { withCatalogIndexes } from './lib/game-data/name-key'
 import { SITE_LOCALE } from './lib/site/locale'
 import { panelAuth } from './lib/site/panel-host'
 import { mediaStorage } from './lib/media/storage'
@@ -185,9 +186,13 @@ export default buildConfig({
     push: shouldPushSchema(process.env),
     // Las tablas de cuentas de miembros (src/lib/members/schema.ts) no son colecciones:
     // entran aquí para que el push y las migraciones las conozcan.
-    afterSchemaInit: [withMemberTables],
+    // Los índices del catálogo que Payload no pone (src/lib/game-data/name-key.ts), también.
+    afterSchemaInit: [withMemberTables, withCatalogIndexes],
     pool: {
       connectionString: resolveDatabaseUrl(process.env),
+      // Las que abre cada proceso, como mucho. Es lo que pg trae por defecto, escrito aquí para
+      // que se vea: durante un despliegue conviven dos webs, y game-data y el respaldo abren las suyas.
+      max: 10,
       // Conseguir una conexión nunca espera sin límite, aunque la base esté colgada
       connectionTimeoutMillis: 5000,
       // pg retira el manejador del pool mientras Drizzle tiene la conexión prestada.
