@@ -106,7 +106,7 @@ describe('classifyOldUrl', () => {
   })
 
   it('410 con su sección', () => {
-    expect(classifyOldUrl('/subscribe', site)).toEqual({ kind: 'gone', section: 'hubs' })
+    expect(classifyOldUrl('/cart', site)).toEqual({ kind: 'gone', section: 'hubs' })
     expect(classifyOldUrl('/frambuesa', site)).toEqual({ kind: 'gone', section: 'stubs' })
   })
 
@@ -146,7 +146,7 @@ describe('el mapa', () => {
       '/aprendizaje-escudero',
       '/dofus-ocre',
       '/home',
-      '/subscribe',
+      '/cart',
       '/clases-1',
       '/metalogro-krosmoz',
       '/hablar-con-volkaragnar',
@@ -190,7 +190,7 @@ describe('el mapa', () => {
     expect(md).toContain(`### ${BLOCKERS['delta-import'].en} (1)`)
     expect(md).toContain('| `/hablar-con-volkaragnar` | Missing |')
     expect(md).toContain('| `/home` | `/` | 301 | `hubs` |')
-    expect(md).toContain('| `/subscribe` | `hubs` |')
+    expect(md).toContain('| `/cart` | `hubs` |')
     expect(md).toContain('`/aprendizaje-escudero`')
     expect(md.endsWith('\n')).toBe(true)
   })

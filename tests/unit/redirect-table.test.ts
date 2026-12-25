@@ -168,11 +168,14 @@ describe('la tabla de legacy-urls.json', () => {
     expect(lookupLegacyUrl('/logros')).toEqual({ status: 301, to: '/metalogros' })
   })
 
-  it('B-06: las páginas de prueba, /cart y /subscribe dan 410', () => {
-    // /subscribe da 410 hasta que existan las cuentas de miembro (D-01); decisión del 2026-11-18.
-    for (const from of ['/wip', '/hielos-test', '/pruebas', '/cart', '/subscribe']) {
+  it('B-06: las páginas de prueba y /cart dan 410', () => {
+    for (const from of ['/wip', '/hielos-test', '/pruebas', '/cart']) {
       expect(lookupLegacyUrl(from), from).toEqual({ status: 410 })
     }
+  })
+
+  it('B-06: /subscribe, la suscripción de Squarespace, va a /premium', () => {
+    expect(lookupLegacyUrl('/subscribe')).toEqual({ status: 301, to: '/premium' })
   })
 
   it('B-06: las páginas -datos eran la checklist entera del embed: van a su checklist', () => {

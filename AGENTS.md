@@ -24,12 +24,12 @@ Every change: code, content model, migrations, data, docs, CI. Read this file be
 | App | Next.js App Router, TypeScript, React server components |
 | CMS | Payload CMS 3, inside the Next app |
 | Database | Postgres on Railway (`Postgres` in `.railway/railway.ts`); Payload's Postgres adapter; Drizzle for our own tables |
-| Members | Better Auth (Google, Discord, magic link; organizations and payments plugins later) |
+| Members | Better Auth (email and password, Google, Discord) |
 | Media | Cloudflare R2 through `@payloadcms/storage-s3`, served from a CDN domain |
 | Styles | Tailwind v4 with the tokens in `DESIGN.md` |
 | Motion | CSS; the Motion library only inside client islands |
 | Search | Planned: Postgres full text (`spanish` config plus `unaccent`). Today the header and home searches match titles in a JSON index (`GET /api/search/guides`, see Next rules) |
-| Hosting | one long-running Node container (Railway, Fly or a VPS) |
+| Hosting | One long-running Node container on Railway |
 
 ## Repo layout
 
