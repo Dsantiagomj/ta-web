@@ -14,53 +14,88 @@ const html = (node: React.ReactNode) => renderToStaticMarkup(node)
 const thin = '<span class="amount__th"> </span>'
 
 describe('Qué vas a encontrar', () => {
-  const markup = html(<Areas counts={{ guides: 1272, achievements: 214 }} />)
-  const titles = [
-    ...markup.matchAll(/<h3 class="area__t"><a[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a><\/h3>/g),
+  const counts = { guides: 1272, achievements: 214 }
+  const places = [
+    { name: 'Tablero', href: '/tablero' },
+    { name: 'Intercambio de almas', href: '/intercambios' },
   ]
+  const markup = html(<Areas counts={counts} planner places={places} />)
+  /** Las tarjetas en su orden: el título y adónde lleva, si es un enlace. */
+  const cards = (page: string) =>
+    [
+      ...page.matchAll(
+        /<h3 class="area__t">(?:<a[^>]*href="([^"]+)"[^>]*>)?([^<]+)(?:<\/a>)?<\/h3>/g,
+      ),
+    ].map((m) => [m[2], m[1]])
 
-  it('primero el cartel de las misiones y luego las cuatro tarjetas, con el título como enlace', () => {
+  it('el cartel de las misiones, dos tarjetas grandes y tres pequeñas; cada una va adonde el menú', () => {
     expect(markup).toMatch(/<h2[^>]*>Qué vas a encontrar<\/h2>/)
-    expect(titles.map((m) => m[2])).toEqual(['Misiones y logros', 'Guías de Dofus', 'Checklists'])
+    expect(cards(markup)).toEqual([
+      ['Misiones y logros', section('misiones').href],
+      ['Guías de Dofus', section('dofus').href],
+      ['Checklists', section('checklists').href],
+      ['Planificador', '/planificador'],
+      ['Juegos', section('juegos').href],
+      ['Comunidad', undefined],
+    ])
+    expect(markup.match(/<li class="area area--small/g)).toHaveLength(3)
   })
 
-  it('enlaza adonde enlaza el menú', () => {
-    expect(titles.map((m) => m[1])).toEqual(
-      (['misiones', 'dofus', 'checklists'] as const).map((key) => section(key).href),
-    )
+  it('sin cuentas no hay planificador que enseñar', () => {
+    expect(cards(html(<Areas counts={counts} places={places} />)).map(([name]) => name)).toEqual([
+      'Misiones y logros',
+      'Guías de Dofus',
+      'Checklists',
+      'Juegos',
+      'Comunidad',
+    ])
   })
 
-  it('Clases y Mazmorras son tarjetas apagadas, sin enlace, con «Próximamente»', () => {
-    for (const title of ['Clases', 'Mazmorras']) {
-      expect(markup).toContain(
-        `<h3 class="area__t">${title} <span class="soon">Próximamente</span></h3>`,
-      )
+  it('Comunidad enlaza sus sitios encendidos y el Discord de Torre, en otra pestaña', () => {
+    const links = (page: string) =>
+      [
+        ...page
+          .slice(page.indexOf('class="area__links"'))
+          .matchAll(/<a[^>]*href="([^"]+)"[^>]*>(?:<svg.*?<\/svg>)?([^<]+)/g),
+      ].map((m) => [m[2], m[1]])
+    expect(links(markup)).toEqual([
+      ['Tablero', '/tablero'],
+      ['Intercambio de almas', '/intercambios'],
+      ['Discord', social('discord').href],
+    ])
+    expect(markup).toContain('target="_blank" rel="noopener"')
+    expect(markup).toContain('(se abre en otra pestaña)')
+    const socials = {
+      ...resolveSiteSettings(null).socials,
+      discord: { url: 'https://discord.gg/otro', handle: '' },
     }
-    // Sin enlace no hay nada que desactivar: el «Próximamente» del título dice el estado.
-    expect(markup.match(/<li class="area area--soon"/g)).toHaveLength(2)
-    expect(markup).not.toContain(`href="${section('clases').href}"`)
-    expect(markup).not.toContain(`href="${section('mazmorras').href}"`)
+    expect(links(html(<Areas counts={counts} socials={socials} />))).toEqual([
+      ['Discord', 'https://discord.gg/otro'],
+    ])
   })
 
-  it('sigue la navegación de Torre: sin la sección oculta y con su «Próximamente»', () => {
+  it('lo que está «Próximamente» no sale: Clases y Mazmorras esperan a tener páginas', () => {
+    expect(markup).not.toContain('Próximamente')
+    expect(markup).not.toContain('Clases')
+    expect(markup).not.toContain('Mazmorras<')
+  })
+
+  it('sigue la navegación de Torre: sin la sección oculta y con la que ya abrió', () => {
     const { sections } = resolveNavigation({
       sections: [
         { key: 'dofus', visible: false },
+        { key: 'comunidad', visible: false },
         { key: 'clases', soon: false },
       ],
     })
-    const custom = html(<Areas counts={{ guides: 2, achievements: 1 }} sections={sections} />)
-    expect(custom).not.toContain('Guías de Dofus')
-    expect(custom).toContain(`href="${section('clases').href}"`)
-    expect(custom.match(/<li class="area area--soon"/g)).toHaveLength(1)
-    expect(
-      html(
-        <Areas
-          counts={{ guides: 2, achievements: 1 }}
-          sections={resolveNavigation(null).sections}
-        />,
-      ),
-    ).toBe(html(<Areas counts={{ guides: 2, achievements: 1 }} />))
+    const custom = cards(html(<Areas counts={counts} sections={sections} />))
+    expect(custom).toContainEqual(['Clases', section('clases').href])
+    for (const name of ['Guías de Dofus', 'Comunidad', 'Mazmorras']) {
+      expect(custom.map(([title]) => title)).not.toContain(name)
+    }
+    expect(html(<Areas counts={counts} sections={resolveNavigation(null).sections} />)).toBe(
+      html(<Areas counts={counts} />),
+    )
   })
 
   it('las cifras del cartel salen del servidor, con el espacio fino de los miles', () => {
@@ -81,7 +116,7 @@ describe('Qué vas a encontrar', () => {
     for (const id of markup.matchAll(/aria-describedby="([^"]+)"/g)) {
       expect(markup).toContain(`id="${id[1]}"`)
     }
-    expect(markup.match(/aria-describedby=/g)).toHaveLength(3)
+    expect(markup.match(/aria-describedby=/g)).toHaveLength(5)
   })
 })
 

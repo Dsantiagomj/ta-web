@@ -4,9 +4,9 @@
 
 import type { ImageAsset } from '@/components/ui/types'
 
-/** Un arte con sus anchos en public/img/inicio, en AVIF y WebP; la proporción da el alto. */
-function art(name: string, widths: number[], ratio: number): ImageAsset {
-  const at = (width: number, ext: string) => `/img/inicio/${name}-${width}.${ext}`
+/** Un arte con sus anchos en public/img, en AVIF y WebP; la proporción da el alto. */
+function art(name: string, widths: number[], ratio: number, folder = 'inicio'): ImageAsset {
+  const at = (width: number, ext: string) => `/img/${folder}/${name}-${width}.${ext}`
   const widest = widths.at(-1)!
   return {
     src: at(widest, 'webp'),
@@ -49,6 +49,24 @@ export const CAST = [
 export const DOFUS_TRIO = ['dofawa', 'dosaurio', 'dofus-abisal'].map(
   (slug) => `/img/game/dofus/${slug}.webp`,
 )
+
+/** Los tres Dofus de la ruta dibujada en la tarjeta del planificador. */
+export const ROUTE_EGGS = ['dofus-esmeralda', 'dofus-ocre', 'dofus-turquesa'].map(
+  (slug) => `/img/game/dofus/${slug}.webp`,
+)
+
+/** El mapa del reto de los juegos (public/img/juegos): detrás de la silueta del Crunchidor. */
+export const GAME_MAP = art('mapa', [480, 800, 1200], 800 / 382, 'juegos')
+
+/** Seis personajes alrededor del tablero, con las cabezas de los anuncios (64px). */
+export const CREW = [
+  'ocra-mujer',
+  'yopuka-hombre',
+  'aniripsa-mujer',
+  'pandawa-hombre',
+  'sram-hombre',
+  'feca-hombre',
+].map((slug) => `/img/game/cabezas/${slug}.webp`)
 
 /** Seis cabezas de clase, como las pinta el panel de Clases (64px). */
 export const CLASS_HEADS = ['yopuka', 'feca', 'ocra', 'aniripsa', 'sram', 'zurcarak'].map(

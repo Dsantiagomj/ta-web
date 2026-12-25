@@ -143,7 +143,7 @@ export interface NavSectionRow {
    */
   description: string
   visible: boolean
-  /** Aún sin páginas: solo sale en la portada, apagada y con «Próximamente». */
+  /** Aún sin páginas: no sale en la web hasta que Torre le quite «Próximamente». */
   soon: boolean
 }
 

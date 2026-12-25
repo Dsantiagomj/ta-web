@@ -486,20 +486,6 @@ body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .
   color: var(--color-section);
 }
 
-.soon {
-  display: inline-flex;
-  align-items: center;
-  height: 1.25rem;
-  margin-left: 0.5rem;
-  padding: 0 0.4375rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-raised);
-  color: var(--color-ink-2);
-  font: 600 0.625rem/1 var(--font-body);
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-
 .np__i {
   flex: none;
   width: 1.375rem;

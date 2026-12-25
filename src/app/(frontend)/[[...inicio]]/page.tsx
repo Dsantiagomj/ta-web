@@ -7,6 +7,7 @@ import { GuideTour } from '@/components/home/GuideTour'
 import { Hero } from '@/components/home/Hero'
 import { LiveStrip } from '@/components/home/LiveStrip'
 import { JsonLd } from '@/components/site/JsonLd'
+import { communityPlaces, plannerOpen } from '@/components/site/own-pages'
 import { visibleNotice } from '@/lib/site-copy/notice'
 import { websiteJsonLd } from '@/lib/seo/json-ld'
 import { SITE_URL } from '@/lib/site/origin'
@@ -65,7 +66,14 @@ export default async function HomePage({ params }: { params: IndexParams }) {
       />
       <LiveStrip live={live} twitch={socials.twitch} />
       <Hero texts={home} notice={visibleNotice(settings.notice, new Date())} />
-      <Areas counts={counts} texts={home.areas} sections={nav.sections} />
+      <Areas
+        counts={counts}
+        texts={home.areas}
+        sections={nav.sections}
+        planner={plannerOpen(process.env)}
+        places={communityPlaces(process.env)}
+        socials={socials}
+      />
       <GuideTour texts={home.tour} />
       <ChecklistsSection checklists={checklists} texts={home.checklists} />
       <Author live={live} texts={home.author} socials={socials} />
