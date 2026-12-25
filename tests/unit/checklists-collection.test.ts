@@ -400,7 +400,7 @@ describe('colección checklists', () => {
 })
 
 // La tarjeta del índice /checklists (DESIGN.md, Checklists index): Torre cambia su arte en el
-// panel; la importación de las tarjetas (pnpm import:checklist-cards) trae el del hub antiguo.
+// panel.
 describe('checklists: la tarjeta del índice', () => {
   const card = field(Checklists.fields, 'card') as GroupField
 

@@ -538,7 +538,7 @@ export const QuestGuides = publishedCollection({
       },
     },
     pageBackgroundField,
-    // La de `pnpm import:guides`.
+    // La de la importación de Squarespace, que ya no se repite.
     importSnapshotField(),
     {
       // Columna «Logro» de la lista (S6): logro, paso y vía de la misión. No guarda nada.

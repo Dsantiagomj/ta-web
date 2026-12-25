@@ -10,7 +10,7 @@ import { createPanelUser, startPayload } from './payload'
 
 // «Actualizado el» (backlog D-03, AGENTS.md, Content date): contentUpdatedAt solo cambia
 // cuando una persona del panel publica un cambio del contenido. Los scripts (las
-// importaciones, pnpm guides:rewards, los rellenos) publican sin persona y no la mueven.
+// importaciones, los rellenos) publican sin persona y no la mueven.
 
 let payload: Payload
 let torre: User

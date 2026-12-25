@@ -30,7 +30,7 @@ export const seedAchievement = {
   background: { alt: 'Paisaje de Anutropía', file: 'tests/fixtures/zones/anutropia.jpg' },
   next: { name: 'La gran biblioteca', slug: 'la-gran-biblioteca' },
   countsFor: { name: 'Periplo astrubiense', points: 20, achievements: 6 },
-  // La prosa de Torre, como la deja pnpm import:achievement-prose: la entrada antes de las
+  // La prosa de Torre: la entrada antes de las
   // misiones y el cierre con un vídeo entre dos párrafos, con su portada en Media.
   intro: 'Solo hay que hacer estas tres misiones para completar el logro.',
   outro: {

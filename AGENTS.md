@@ -13,7 +13,7 @@ Every change: code, content model, migrations, data, docs, CI. Read this file be
 1. One branch per change, in a worktree under `../ta-web-worktrees/<name>`.
 2. Strict TDD: write or adjust the test, watch it fail, then implement.
 3. Schema change: generate and commit the migration in the same branch.
-4. Run lint, format check, types, unit, integration and import locally before each push. Locally, E2E runs only the specs that cover what changed (the specs you added or edited, and those for the pages and components you touched), once before opening the PR and again after a fix that touches them; never the full suite. Run the dev gate suite only when the change touches the dev gate (`src/lib/dev-gate/`, `src/proxy.ts`, `robots.txt`, response headers). CI runs every suite on every push to a PR that changes the site, and that run is the full check (see Testing). Report failures verbatim. The pre-commit hook runs Prettier, ESLint and the `gga` review on staged files. The review runs on Sonnet 5.5 (`claude-sonnet-5-5`; `GGA_CLAUDE_MODEL` overrides it), whatever Claude Code's default model is. Do not skip the hook (`--no-verify`, `LEFTHOOK=0`, `LEFTHOOK_EXCLUDE`) unless the user asks.
+4. Run lint, format check, types, unit and integration locally before each push. Locally, E2E runs only the specs that cover what changed (the specs you added or edited, and those for the pages and components you touched), once before opening the PR and again after a fix that touches them; never the full suite. Run the dev gate suite only when the change touches the dev gate (`src/lib/dev-gate/`, `src/proxy.ts`, `robots.txt`, response headers). CI runs every suite on every push to a PR that changes the site, and that run is the full check (see Testing). Report failures verbatim. The pre-commit hook runs Prettier, ESLint and the `gga` review on staged files. The review runs on Sonnet 5.5 (`claude-sonnet-5-5`; `GGA_CLAUDE_MODEL` overrides it), whatever Claude Code's default model is. Do not skip the hook (`--no-verify`, `LEFTHOOK=0`, `LEFTHOOK_EXCLUDE`) unless the user asks.
 5. UI change: the layout lint passes (Workflow) and you review your own screenshots at 2560, 1440, 1024, 768 and 390 px (pages use the full width, so a wide screen shows what stretches), Amakna dark and light (plus any theme the change touches), in `tmp/shots/`, next to the approved mockup, before opening the PR.
 6. Open the PR: conventional commit title, Spanish body. Leave `openwiki/` alone; a daily task refreshes it (see Wiki). No auto-merge unless asked.
 
@@ -60,13 +60,12 @@ One line per folder. What each one holds, file by file, is in `docs/repo-layout.
 | `src/components/games/` | The games of `/juegos` (`DESIGN.md`, Games): the index and each game's page are server components, and the game itself (`GamePlay`) is downloaded only when someone plays. `/juegos` and `/juegos/[juego]` are two routes, so the index does not download the play island. `world-map.ts` draws the world map in a canvas outside React; its math is in `view.ts` |
 | `src/styles/` | `theme.css` with the `@theme` tokens, `globals.css`, `fonts.ts` (`next/font/local`), `fonts/` (the woff2 files, their OFL licenses and how to update them), `fonts-fallback.css` (the metric-adjusted fallback faces) |
 | `src/migrations/` | Payload and Drizzle migrations, committed |
-| `scripts/` | Development database, git hooks, CI helpers, imports from Squarespace and DofusDB, one-off content scripts and release tools |
+| `scripts/` | Development database, git hooks, CI helpers, the DofusDB refresh, the checklist imports, one-off content scripts and release tools |
 | `.railway/railway.ts` | Railway infrastructure as code, applied by hand with `railway config apply`; Railway does not read it on deploy. Secrets stay in Railway (`preserve()`) |
 | `.mcp.json` | Project MCP servers shared by every agent session: Neon, Cloudflare and `next-devtools` (reads errors, routes and logs from the running `pnpm dev`), pinned to an exact version |
 | `.claude/skills/` | Third-party agent skills, pinned by hash in `skills-lock.json`. Do not hand-edit; update them with `npx skills update`. Where a skill disagrees with this file, this file wins |
 | `tests/unit/` | Vitest |
 | `tests/integration/` | Vitest against real Payload and Postgres (`vitest.integration.config.mts`) |
-| `tests/import/` | Vitest over the golden pages of the Squarespace import (`vitest.import.config.mts`) |
 | `tests/e2e/` | Playwright |
 | `openwiki/` | Generated documentation (see Wiki) |
 | `docs/agents/` | The rules of each area and, in `design/`, of each screen (Rules by area) |
@@ -92,7 +91,7 @@ Spanish only at launch, ready for more: Payload localization is on with `es` as 
 |---|---|
 | One branch per change | Worktrees under `../ta-web-worktrees/<name>`, never inside the repo |
 | One concern per PR | Chain PRs when a change mixes concerns or passes about 400 changed lines |
-| Suites before push | Lint, format check, types, unit, integration and import before each push. Locally, only the E2E specs for what changed, never the full suite; the dev gate only when the change touches it. CI runs everything. See Testing. Re-run a suspected flake alone (`--retries 0`) before calling it a flake |
+| Suites before push | Lint, format check, types, unit and integration before each push. Locally, only the E2E specs for what changed, never the full suite; the dev gate only when the change touches it. CI runs everything. See Testing. Re-run a suspected flake alone (`--retries 0`) before calling it a flake |
 | Auto-merge | Only when the user asks |
 | Ask, do not guess | A blocked decision gets one question, then stop |
 | Screenshots | `tmp/shots/`, 2560, 1440, 1024, 768 and 390 px wide, Amakna dark and light. The author looks at every one before opening the PR |
@@ -119,7 +118,7 @@ The rules below are the ones every change needs. The rest live in `docs/agents/`
 | `.railway/`, a release, `src/proxy.ts`, a scheduled service, an environment variable | `docs/agents/deploys.md` | Deploys; Secrets and environment |
 | `src/collections/`, `src/globals/`, `src/blocks/`, the panel, imports, game data, a migration | `docs/agents/payload.md` | Payload rules |
 | A route, a layout, cached reads, response headers, header search, themes, fonts | `docs/agents/nextjs.md` | Next rules: Static pages, Revalidate on publish, Guide URLs, Loading and error boundaries… |
-| Share cards, structured data, the «Actualizado el» date, the sitemap, old URLs, the delta import | `docs/agents/seo-redirects.md` | SEO; Redirects; Cutover day; Delta import |
+| Share cards, structured data, the «Actualizado el» date, the sitemap, old URLs | `docs/agents/seo-redirects.md` | SEO; Redirects |
 | Uploads and image variants, Umami, ads | `docs/agents/media-analytics-ads.md` | Media; Analytics; Ads |
 | Member accounts, sign-in, sessions, devices, member routes, export and deletion | `docs/agents/members.md` and the threat model in `docs/legacy/security.md` | Members and progress: accounts |
 | Checklist progress, the sync, imports of progress, characters, quests done | `docs/agents/members-progress.md` | Members and progress: progress |
@@ -160,7 +159,7 @@ Mockups first, the user picks, then implement. Details and screenshot rules are 
 
 ## Related repo
 
-`silvestre-checklist` keeps serving the Squarespace embeds until the cutover. Read it for reference (the checklist app, its tests, the data pipeline); do not import from it at runtime. No new embed work after phase 2a starts.
+`silvestre-checklist` served the Squarespace embeds until the cutover (2026-12-02). Read it for reference (the checklist app, its tests, the data pipeline); do not import from it at runtime.
 
 ## Wiki
 

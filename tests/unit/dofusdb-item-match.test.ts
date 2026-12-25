@@ -1,19 +1,13 @@
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { itemNamePattern, onlyItem, singularForms } from '@/lib/dofusdb/item-match'
-import { parseDofusGuide, type DofusGuideSource } from '../../scripts/import/dofus-guides/parse'
 import type { RawItem } from '@/lib/dofusdb/types'
 
 // Una fila de Necesitarás sin cantidad es un objeto solo si un único objeto del juego se llama
 // así, sin mirar mayúsculas ni tildes. Con ninguno o con varios se queda como nota.
 
-const cacao = parseDofusGuide(
-  readFileSync(new URL('../fixtures/dofus-guides/dofus-cacao.html', import.meta.url), 'utf8'),
-) as DofusGuideSource
-const varita = cacao
-  .needs!.groups.flatMap((group) => group.rows)
-  .find((row) => row.text === 'Varita pitusa.')!
+/** Como la escribe Torre en la guía del Dofus Cacao, sin «1 x». */
+const VARITA = 'Varita pitusa'
 
 const item = (id: number, name: string, typeId = 1): RawItem => ({ id, name: { es: name }, typeId })
 
@@ -25,8 +19,8 @@ const search = (name: string | string[], items: RawItem[]) => {
 
 describe('onlyItem', () => {
   it('casa la Varita pitusa del Cacao, sin «1 x», con el único objeto que se llama así', () => {
-    const rows = search(varita.name!, [item(8102, 'Varita pitusa'), item(8103, 'Varita pitusa+')])
-    expect(onlyItem(varita.name!, rows)).toEqual(item(8102, 'Varita pitusa'))
+    const rows = search(VARITA, [item(8102, 'Varita pitusa'), item(8103, 'Varita pitusa+')])
+    expect(onlyItem(VARITA, rows)).toEqual(item(8102, 'Varita pitusa'))
   })
 
   it('no mira mayúsculas ni tildes', () => {
@@ -43,9 +37,9 @@ describe('onlyItem', () => {
   })
 
   it('con varios objetos del mismo nombre no adivina: nada', () => {
-    const rows = search(varita.name!, [item(8102, 'Varita pitusa'), item(19001, 'Varita Pitusa')])
+    const rows = search(VARITA, [item(8102, 'Varita pitusa'), item(19001, 'Varita Pitusa')])
     expect(rows).toHaveLength(2)
-    expect(onlyItem(varita.name!, rows)).toBeNull()
+    expect(onlyItem(VARITA, rows)).toBeNull()
   })
 
   it('el patrón casa el nombre entero, con sus signos tal cual', () => {

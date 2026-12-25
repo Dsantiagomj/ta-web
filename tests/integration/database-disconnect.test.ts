@@ -2,10 +2,10 @@ import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { expect, it } from 'vitest'
 
-it('sobrevive a la pérdida real de una conexión del importador y reconcilia la siguiente carga', async () => {
+it('sobrevive a la pérdida real de una conexión prestada y la siguiente transacción guarda', async () => {
   const { stdout } = await promisify(execFile)(
     'corepack',
-    ['pnpm', 'payload', 'run', 'tests/integration/fixtures/import-disconnect.ts'],
+    ['pnpm', 'payload', 'run', 'tests/integration/fixtures/database-disconnect.ts'],
     {
       env: {
         ...process.env,
@@ -28,7 +28,7 @@ it.each([
     await expect(
       promisify(execFile)(
         'corepack',
-        ['pnpm', 'payload', 'run', 'tests/integration/fixtures/import-disconnect.ts'],
+        ['pnpm', 'payload', 'run', 'tests/integration/fixtures/database-disconnect.ts'],
         {
           env: { ...process.env, DATABASE_URL: url, TA_WEB_INTEGRATION: suite },
           timeout: 25_000,

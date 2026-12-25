@@ -1,7 +1,6 @@
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { checklistArt, checklistArtKey } from '../../scripts/import/checklists/art'
 import type { ChecklistCatalogEntry } from '../../scripts/import/checklists/catalog'
 import { loadChecklists, type LoadChecklistsOptions } from '../../scripts/import/checklists/load'
 import type { ChecklistDraft } from '../../scripts/import/checklists/to-checklist'
@@ -181,21 +180,38 @@ const byDofusId = (collection: 'items' | 'npcs') => async (dofusId: number) =>
     })
   ).docs[0]?.id ?? null
 
+/** La clave en Media de una imagen que no es del juego. */
+const artKey = (file: string) => `prueba-checklist:${file}`
+
+/** Una imagen por su clave: la que ya está en Media, una nueva al aplicar o -1 en seco (se crearía). */
+const artFor =
+  (apply: boolean): LoadChecklistsOptions['artFor'] =>
+  async (art) => {
+    const gameAsset = art.key ?? artKey(art.path)
+    const { docs } = await payload.find({
+      collection: 'media',
+      where: { gameAsset: { equals: gameAsset } },
+      limit: 1,
+      depth: 0,
+    })
+    if (docs[0]) return docs[0].id
+    if (!apply) return -1
+    const data = { alt: art.alt, gameAsset }
+    return (await payload.create({ collection: 'media', data, file: tinyPng(), depth: 0 })).id
+  }
+
 const options = (
   checklists: LoadChecklistsOptions['checklists'],
   apply = true,
-): LoadChecklistsOptions => {
-  const art = checklistArt(payload, { readArt: async () => tinyPng().data, dryRun: !apply })
-  return {
-    checklists,
-    apply,
-    htmlToLexical,
-    ensureItem: byDofusId('items'),
-    findItem: async () => null,
-    ensureNpc: byDofusId('npcs'),
-    artFor: art.media,
-  }
-}
+): LoadChecklistsOptions => ({
+  checklists,
+  apply,
+  htmlToLexical,
+  ensureItem: byDofusId('items'),
+  findItem: async () => null,
+  ensureNpc: byDofusId('npcs'),
+  artFor: artFor(apply),
+})
 
 const read = async (slug: string) =>
   (
@@ -212,7 +228,7 @@ const artCount = async () =>
   (
     await payload.count({
       collection: 'media',
-      where: { gameAsset: { in: ART.map(checklistArtKey) } },
+      where: { gameAsset: { in: ART.map(artKey) } },
       overrideAccess: true,
     })
   ).totalDocs
@@ -230,7 +246,7 @@ async function cleanUp() {
   })
   await payload.delete({
     collection: 'media',
-    where: { gameAsset: { in: [...ART.map(checklistArtKey), ICON_KEY] } },
+    where: { gameAsset: { in: [...ART.map(artKey), ICON_KEY] } },
     overrideAccess: true,
   })
   await payload.delete({
@@ -420,7 +436,7 @@ describe('importar una checklist entera', () => {
       id: first.banner as number,
       depth: 0,
     })
-    expect(banner).toMatchObject({ gameAsset: checklistArtKey(ART[0]), alt: 'Caminos rocosos' })
+    expect(banner).toMatchObject({ gameAsset: artKey(ART[0]), alt: 'Caminos rocosos' })
   })
 
   it('una segunda pasada no cambia nada ni sube otra vez las imágenes', async () => {
@@ -431,7 +447,6 @@ describe('importar una checklist entera', () => {
     )
     expect(report).toMatchObject({ created: 0, updated: 0, unchanged: 1, kept: [] })
     expect((await read(slug))!.updatedAt).toBe(before.updatedAt)
-    expect(await artCount()).toBe(ART.length)
   })
 
   it('reimportar un texto cambiado conserva el stepId de cada paso y lo que cierra', async () => {

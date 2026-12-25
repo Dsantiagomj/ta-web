@@ -259,7 +259,7 @@ export const AchievementPages = publishedCollection({
         },
       ],
     },
-    // La de la prosa de Torre en la entrada y el cierre (scripts/import/achievements/load-prose.ts).
+    // La de la prosa de Torre en la entrada y el cierre, que ya no se repite.
     importSnapshotField(),
     {
       // Columna «Misiones con guía» de la lista (S6): no guarda nada ni sale en el formulario.
