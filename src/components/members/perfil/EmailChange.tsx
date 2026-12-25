@@ -5,6 +5,7 @@ import { useId, useState, type FormEvent } from 'react'
 import { authPost } from '@/lib/members/client/auth-api'
 
 import { LineIcon, MailIcon } from '@/components/members/row-icons'
+import { ScriptForm, SubmitButton } from '@/components/ui/ScriptForm'
 
 import { Feedback } from './Feedback'
 import { checkNewEmail, errorText } from './perfil-rules'
@@ -74,7 +75,7 @@ export function EmailChange({ email }: { email: string }) {
         {serverError ?? (sentTo ? s.emailPending(email, sentTo) : null)}
       </Feedback>
       {open && (
-        <form id={`${id}-form`} className="mb-form mb-reveal" onSubmit={submit} noValidate>
+        <ScriptForm id={`${id}-form`} className="mb-form mb-reveal" onSubmit={submit} noValidate>
           <div className="mb-field">
             <label className="mb-label" htmlFor={id}>
               {s.emailNewLabel}
@@ -99,11 +100,11 @@ export function EmailChange({ email }: { email: string }) {
             )}
           </div>
           <div className="mb-actions">
-            <button className="mb-btn mb-btn--primary" type="submit" aria-disabled={pending}>
+            <SubmitButton className="mb-btn mb-btn--primary" aria-disabled={pending}>
               {pending ? s.emailSending : s.emailSend}
-            </button>
+            </SubmitButton>
           </div>
-        </form>
+        </ScriptForm>
       )}
     </div>
   )

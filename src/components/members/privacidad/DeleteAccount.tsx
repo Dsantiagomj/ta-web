@@ -9,6 +9,7 @@ import { apiFetch } from '@/lib/site/api-fetch'
 
 import { CodeField, useAccountCode } from './AccountCode'
 import { Dialog } from '@/components/ui/Dialog'
+import { ScriptForm, SubmitButton } from '@/components/ui/ScriptForm'
 import { privacidadStrings, type RemoveErrorCode, type Written } from './strings'
 
 const s = privacidadStrings.remove
@@ -94,7 +95,7 @@ export function DeleteAccount({ email, ...written }: { email: string } & Written
       </div>
 
       <Dialog open={open} onClose={close} titleId={`${id}-t`} busy={pending}>
-        <form className="dlg__in mb-dialog__in mb-form" onSubmit={submit} noValidate>
+        <ScriptForm className="dlg__in mb-dialog__in mb-form" onSubmit={submit} noValidate>
           <h2 className="mb-dialog__title" id={`${id}-t`}>
             {s.dialogTitle}
           </h2>
@@ -151,16 +152,15 @@ export function DeleteAccount({ email, ...written }: { email: string } & Written
             >
               {s.cancel}
             </button>
-            <button
-              type="submit"
+            <SubmitButton
               className="mb-btn mb-btn--secondary mb-btn--danger"
               disabled={!ready || pending}
               aria-busy={pending}
             >
               {pending ? s.pending : s.confirm}
-            </button>
+            </SubmitButton>
           </div>
-        </form>
+        </ScriptForm>
       </Dialog>
     </Card>
   )

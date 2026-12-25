@@ -97,7 +97,7 @@ export function PostForm({
   }
 
   return (
-    <form className="tb-form" ref={form} onSubmit={submit} noValidate>
+    <form method="post" className="tb-form" ref={form} onSubmit={submit} noValidate>
       <fieldset className="tb-field">
         <legend>{s.what}</legend>
         <div className="tb-opts" data-many={targets.length > 4 ? '' : undefined}>

@@ -6,6 +6,7 @@ import { useRef, useState, type FormEvent } from 'react'
 
 import { PremiumLock } from '@/components/members/premium/PremiumLock'
 import { authStrings } from '@/lib/members/client/auth-strings'
+import { ScriptForm, SubmitButton } from '@/components/ui/ScriptForm'
 
 import { destinationOf } from './destination'
 import { postAuth, type LastMethod, type Provider } from './entrar-api'
@@ -129,7 +130,12 @@ export function SignInForm({
         termsHref={termsHref}
         lastMethod={lastMethod}
       />
-      <form ref={form} className="mb-form" noValidate onSubmit={(event) => void submit(event)}>
+      <ScriptForm
+        ref={form}
+        className="mb-form"
+        noValidate
+        onSubmit={(event) => void submit(event)}
+      >
         {failure ? <FormAlert message={failure} /> : null}
         <Field
           id="entrar-email"
@@ -140,7 +146,7 @@ export function SignInForm({
           inputMode="email"
           placeholder={s.emailPlaceholder}
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          onValue={setEmail}
           error={errors.email}
         />
         <PasswordField
@@ -149,7 +155,7 @@ export function SignInForm({
           name="password"
           autoComplete="current-password"
           value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          onValue={setPassword}
           error={errors.password}
         />
         <p className="mb-small">
@@ -157,16 +163,15 @@ export function SignInForm({
             {s.signIn.forgot}
           </Link>
         </p>
-        <button
-          type="submit"
+        <SubmitButton
           className="mb-btn mb-btn--primary mb-btn--block"
           disabled={pending}
           aria-busy={pending}
         >
           {pending ? s.signIn.pending : s.signIn.submit}
           {lastMethod === 'email' && !pending ? <LastUsed /> : null}
-        </button>
-      </form>
+        </SubmitButton>
+      </ScriptForm>
       <p className="mb-alt">
         {s.signIn.noAccount}{' '}
         <Link className="mb-link" href={withNext(ENTRAR.signUp, carried)}>

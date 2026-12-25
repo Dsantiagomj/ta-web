@@ -44,7 +44,7 @@ export function ReportForm({
   }
 
   return (
-    <form className="dlg__in" onSubmit={send} aria-labelledby={titleId}>
+    <form method="post" className="dlg__in" onSubmit={send} aria-labelledby={titleId}>
       <h3 id={titleId} className="cmt-report__title">
         {s.report.title}
       </h3>

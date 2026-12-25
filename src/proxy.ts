@@ -19,6 +19,7 @@ import { snapshotAnswer } from '@/lib/redirects/slug-snapshot'
 import { lookupLegacyUrl } from '@/lib/redirects/table'
 import { canonicalHostRedirect, requestHost } from '@/lib/site/canonical-host'
 import { CSP_HEADER, carriesCsp, contentSecurityPolicy } from '@/lib/site/csp'
+import { formFieldsRedirect } from '@/lib/site/form-fields'
 import { siteUrl } from '@/lib/site/origin'
 import {
   PANEL_COOKIE,
@@ -33,7 +34,7 @@ import { MODE_COOKIE, THEME_COOKIE, isFreeTheme, resolveMode } from '@/lib/theme
 
 // Proxy de Next (antes middleware), en el runtime de Node: lee el entorno en cada
 // petición, no al compilar. Sin matcher, para cubrir también los estáticos, la API y el
-// panel. Diez cosas:
+// panel. Once cosas:
 // - Con PANEL_URL, el panel vive en su propio host (src/lib/site/panel-host.ts): en el del
 //   sitio, /admin y /vista-previa van al panel (308), la API REST de Payload (sus rutas de
 //   acceso, /api/users/…, incluidas) responde 404 salvo lo que usan las páginas, y la cookie
@@ -41,6 +42,9 @@ import { MODE_COOKIE, THEME_COOKIE, isFreeTheme, resolveMode } from '@/lib/theme
 //   el del panel, solo se sirve el panel, su API y los estáticos, todo con noindex, y solo a
 //   lo que pasó por Cloudflare (x-ta-edge): el origen de Railway no se salta Access. Es lo
 //   primero: ni los anuncios del sitio pueden usar una sesión del panel.
+// - Una petición de página que trae campos de los formularios de la cuenta, que solo leen las
+//   rutas de la API, vuelve a la página sin ellos (src/lib/site/form-fields.ts). Antes que las
+//   demás redirecciones, que conservan la consulta.
 // - Los rastreadores de BLOCKED_CRAWLERS (src/lib/dev-gate/robots.ts) reciben 403 en todo
 //   salvo robots.txt: robots.txt solo frena a los que lo respetan.
 // - Con MEDIA_BASE_URL, /api/media/file/<nombre> responde 301 al archivo en el dominio de R2
@@ -68,6 +72,7 @@ export async function proxy(request: NextRequest) {
   const response =
     blockedCrawlerResponse(request) ??
     hostResponse(routing) ??
+    formFieldsResponse(request, routing) ??
     mediaFileResponse(request) ??
     canonicalHostResponse(request) ??
     publicQueryResponse(request, routing) ??
@@ -139,6 +144,23 @@ function blockedCrawlerResponse(request: NextRequest): NextResponse | null {
   if (request.nextUrl.pathname === '/robots.txt') return null
   if (!isBlockedCrawler(request.headers.get('user-agent'))) return null
   return new NextResponse(null, { status: 403, headers: { 'Cache-Control': NO_STORE } })
+}
+
+/** Solo las páginas del sitio: ni el panel ni la API, que leen sus propios campos. */
+function formFieldsResponse(request: NextRequest, routing: HostRouting): NextResponse | null {
+  const { pathname, search, origin } = request.nextUrl
+  if (routing.surface === 'panel' || pathname.startsWith('/admin') || !carriesCsp(pathname)) {
+    return null
+  }
+  const target = formFieldsRedirect(
+    { method: request.method, pathname, search, action: request.headers.has('next-action') },
+    siteUrl(process.env, origin),
+  )
+  if (!target) return null
+  return NextResponse.redirect(target.to, {
+    status: target.status,
+    headers: { 'Cache-Control': NO_STORE },
+  })
 }
 
 /** Solo las lecturas: el panel sigue escribiendo y borrando por la API de Payload. */

@@ -45,7 +45,7 @@ export function ServerForm({ env: { character, say, changed } }: { env: TradeEnv
   }
 
   return (
-    <form className="it-form it-srv" onSubmit={save} noValidate>
+    <form method="post" className="it-form it-srv" onSubmit={save} noValidate>
       <div className="tb-field">
         <label htmlFor={id}>{s.label(character.name)}</label>
         <span className="tb-sel">

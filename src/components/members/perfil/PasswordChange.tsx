@@ -5,6 +5,7 @@ import { useId, useState, type FormEvent } from 'react'
 import { authPost } from '@/lib/members/client/auth-api'
 
 import { LineIcon, LockIcon } from '@/components/members/row-icons'
+import { ScriptForm, SubmitButton } from '@/components/ui/ScriptForm'
 
 import { Feedback } from './Feedback'
 import { checkPasswords, errorText, type PasswordProblem } from './perfil-rules'
@@ -96,7 +97,7 @@ export function PasswordChange() {
         {serverError ?? s.passwordSaved}
       </Feedback>
       {open && (
-        <form id={`${id}-form`} className="mb-form mb-reveal" onSubmit={submit} noValidate>
+        <ScriptForm id={`${id}-form`} className="mb-form mb-reveal" onSubmit={submit} noValidate>
           <div className="mb-field">
             <label className="mb-label" htmlFor={`${id}-current`}>
               {s.passwordCurrent}
@@ -139,11 +140,11 @@ export function PasswordChange() {
             )}
           </div>
           <div className="mb-actions">
-            <button className="mb-btn mb-btn--primary" type="submit" aria-disabled={pending}>
+            <SubmitButton className="mb-btn mb-btn--primary" aria-disabled={pending}>
               {pending ? s.passwordSaving : s.passwordSave}
-            </button>
+            </SubmitButton>
           </div>
-        </form>
+        </ScriptForm>
       )}
     </div>
   )

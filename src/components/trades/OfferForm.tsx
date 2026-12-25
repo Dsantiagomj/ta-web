@@ -192,7 +192,7 @@ function Form({
   }
 
   return (
-    <form className="it-form" onSubmit={send} noValidate>
+    <form method="post" className="it-form" onSubmit={send} noValidate>
       <div className="it-who">
         <Face person={person} size="md" />
         <div>

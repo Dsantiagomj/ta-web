@@ -1,6 +1,7 @@
 import type { ChangeEvent } from 'react'
 
 import { Checkbox } from '@/components/ui/Checkbox'
+import { checkOf, useTypedBefore } from '@/components/ui/ScriptForm'
 
 import { accountStrings as s } from './account-strings'
 import { NEW_TAB, NewTabNote } from './NewTab'
@@ -29,6 +30,7 @@ export function SignUpConsent({
   error,
 }: SignUpConsentProps) {
   const c = s.consent
+  const box = useTypedBefore(checked ?? false, checkOf, (now) => onChange?.(now))
   const controlled = onChange
     ? {
         checked: checked ?? false,
@@ -39,6 +41,7 @@ export function SignUpConsent({
     <>
       <label className="signup-consent mb-check">
         <Checkbox
+          ref={box}
           name="acceptTerms"
           id="acceptTerms"
           required

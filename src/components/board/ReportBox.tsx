@@ -61,7 +61,7 @@ export function ReportBox<Reason extends string>({
         onClose()
       }}
     >
-      <form className="dlg__in" onSubmit={send}>
+      <form method="post" className="dlg__in" onSubmit={send}>
         <h3 id={titleId}>{title}</h3>
         {quote && <p className="tb-dlg__q">{quote}</p>}
         <fieldset>

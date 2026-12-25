@@ -46,7 +46,7 @@ export function TradeSay({
   }
 
   return (
-    <form className="tb-say it-say" onSubmit={send} noValidate>
+    <form method="post" className="tb-say it-say" onSubmit={send} noValidate>
       <label className="sr-only" htmlFor={id}>
         {s.say.label}
       </label>
