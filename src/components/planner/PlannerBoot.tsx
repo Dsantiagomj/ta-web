@@ -8,8 +8,8 @@ import { startPlanner } from './planner-island'
 
 /**
  * Arranca la isla del Planificador con los datos que el servidor le da a un miembro con Premium
- * y deja el hueco donde dibuja la ruta. Solo existe en la página de Premium: a los demás no les
- * llega ni el componente ni los datos.
+ * y deja el hueco donde dibuja la ruta. Se carga con MemberPlanner, solo en la página de Premium: a
+ * los demás no les llega ni este código ni los datos.
  */
 export function PlannerBoot({
   data,
@@ -27,3 +27,5 @@ export function PlannerBoot({
   }, [data, characters])
   return <div ref={out} data-plan-out="" />
 }
+
+export default PlannerBoot

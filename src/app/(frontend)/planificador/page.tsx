@@ -7,9 +7,10 @@ import '@/components/achievement/achievement.css'
 import '@/components/game/game.css'
 import '@/components/members/members.css'
 import { PremiumLock } from '@/components/members/premium/PremiumLock'
-import { PlannerBoot } from '@/components/planner/PlannerBoot'
+import { MemberPlanner } from '@/components/planner/MemberPlanner'
 import { PlannerCards } from '@/components/planner/PlannerCards'
 import '@/components/planner/planner.css'
+import { SampleRoute } from '@/components/planner/SampleRoute'
 import { pageSection } from '@/components/site/nav'
 import { cachedList } from '@/lib/site/cached-read'
 import { DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
@@ -23,8 +24,8 @@ import { readPlannerData } from '@/lib/planner/queries'
 // Planificador de Dofus (PREM-10; DESIGN.md, Dofus planner): por petición, sin indexar y 404 con
 // las cuentas apagadas. Quien tiene Premium vigente recibe los datos de la ruta en la propia
 // página (los decide el servidor, como /api/planificador) y la isla los pinta; los demás (sin
-// sesión, gratis o con el Premium terminado) ven las mismas tarjetas inertes y el candado, y
-// ni los datos ni la isla viajan en su respuesta.
+// sesión, gratis o con el Premium terminado) ven las mismas tarjetas inertes, el candado y una
+// ruta de ejemplo escrita a mano (AU-34), y ni los datos ni la isla viajan en su respuesta.
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
@@ -54,35 +55,36 @@ export default async function PlannerPage() {
           <p>{s.lead}</p>
         </div>
       </header>
-      <section className="plan-pick" aria-labelledby="plan-pick-h">
-        <div className="plan-sec">
-          <h2 className="lq__h" id="plan-pick-h">
-            {s.pick.title}
-          </h2>
-          {premium && <p className="plan-who" data-plan-who="" hidden />}
-        </div>
-        {/* Sin Premium las tarjetas parecen elegibles y no lo son: el candado que lo explica va
-            antes de ellas, a la vista en el móvil sin desplazarse (UX-15). */}
-        {premium ? <p className="plan-hint">{s.pick.hint}</p> : <PremiumLock>{s.lock}</PremiumLock>}
-        <PlannerCards cards={cards} locked={!premium} />
-      </section>
-      <section className="plan-route" aria-labelledby="plan-route-h">
-        <div className="plan-sec">
-          {/* Con Premium, las pestañas de la isla («Tu ruta», «Lista de compras») hacen de título. */}
-          <h2 className={data ? 'plan-sr' : 'lq__h'} id="plan-route-h">
-            {s.route.title}
-          </h2>
-        </div>
-        {data ? (
-          <PlannerBoot data={data} characters={characters} />
-        ) : (
-          <ol className="plan-ghost" aria-hidden="true">
-            <li />
-            <li />
-            <li />
-          </ol>
-        )}
-      </section>
+      <div className={premium ? undefined : 'plan-locked'}>
+        {!premium && <SampleRoute />}
+        <section className="plan-pick" aria-labelledby="plan-pick-h">
+          <div className="plan-sec">
+            <h2 className="lq__h" id="plan-pick-h">
+              {s.pick.title}
+            </h2>
+            {premium && <p className="plan-who" data-plan-who="" hidden />}
+          </div>
+          {/* Sin Premium las tarjetas parecen elegibles y no lo son: el candado que lo explica va
+              antes de ellas (UX-15). */}
+          {premium ? (
+            <p className="plan-hint">{s.pick.hint}</p>
+          ) : (
+            <PremiumLock>{s.lock}</PremiumLock>
+          )}
+          <PlannerCards cards={cards} locked={!premium} />
+        </section>
+      </div>
+      {data && (
+        <section className="plan-route" aria-labelledby="plan-route-h">
+          <div className="plan-sec">
+            {/* Las pestañas de la isla («Tu ruta», «Lista de compras») hacen de título. */}
+            <h2 className="plan-sr" id="plan-route-h">
+              {s.route.title}
+            </h2>
+          </div>
+          <MemberPlanner data={data} characters={characters} />
+        </section>
+      )}
     </main>
   )
 }

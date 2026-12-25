@@ -4,6 +4,8 @@ import { ORIGIN, memberCookies, newClient } from './fixtures/cuentas-api'
 import { DEFAULT_CHARACTER, signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
 import { farFromFooter } from './fixtures/kofi'
+import { scriptKb, scripts } from './fixtures/peso'
+import { formatDefects, lintLayout } from './layout-lint.ts'
 import { seedDofus } from './seed/dofus-guides'
 import { seedGuide, sharedDungeonGuide } from './seed/guides'
 
@@ -11,7 +13,8 @@ import { seedGuide, sharedDungeonGuide } from './seed/guides'
 // falta. En la semilla, «Esto hace aguas» y «Ecos bajo Kumijo» piden la misma
 // mazmorra (la de Kumijo) y ninguna depende de la otra: van juntas y la mazmorra se hace una
 // vez. «Seis pies bajo tierra» también la pide, pero depende de «Esto hace aguas»: va después,
-// en su zona. Sin Premium, las tarjetas sin pulsar y el candado; los datos no salen.
+// en su zona. Sin Premium, las tarjetas sin pulsar, el candado y una ruta de ejemplo escrita a
+// mano (AU-34); los datos no salen.
 
 const PLANNER = '/planificador'
 const OCRE = seedDofus.ocre
@@ -23,6 +26,7 @@ const DUNGEON = seedGuide.dungeon.name
 const NOTE_ITEM = 'Pico de tofu'
 
 const card = (page: Page) => page.getByRole('button', { name: new RegExp(OCRE.name) })
+const sample = (page: Page) => page.getByRole('region', { name: 'Así se ve una ruta' })
 const route = (page: Page) => page.getByRole('region', { name: 'Tu ruta' })
 const stored = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('ta-web:progress') ?? 'null'))
@@ -310,6 +314,17 @@ test('lo que se marca se ve en otro navegador, y al cerrar sesión se va de este
   await context.close()
 })
 
+/** La respuesta de la página no trae ninguna misión ni mazmorra de la ruta, ni en el HTML ni en RSC. */
+async function expectNoData(page: Page) {
+  for (const RSC of ['', '1']) {
+    const headers = RSC ? { RSC } : undefined
+    const body = await (await page.request.get(PLANNER, { headers })).text()
+    expect(body).toContain('La tierra banquisa')
+    for (const secret of [seedGuide.title, sharedDungeonGuide.title, DUNGEON])
+      expect(body).not.toContain(secret)
+  }
+}
+
 test('con cuenta gratis, las tarjetas sin pulsar, el candado y sin datos', async ({
   playwright,
   browser,
@@ -317,13 +332,16 @@ test('con cuenta gratis, las tarjetas sin pulsar, el candado y sin datos', async
   const { context, page } = await signedInBrowser(playwright, browser)
   await page.goto(`${PLANNER}?dofus=${OCRE.slug}`)
   await expect(page.getByText(LOCK)).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Ver Premium' })).toHaveAttribute('href', '/premium')
+  for (const link of await page.getByRole('link', { name: 'Ver Premium' }).all())
+    await expect(link).toHaveAttribute('href', '/premium')
+  await expect(sample(page)).toContainText(TOGETHER)
   // Las tarjetas están, pero inertes: sin elegir y sin la cuenta de lo que falta.
   await expect(page.locator('[data-plan-grid]')).toHaveAttribute('inert', '')
   await expect(card(page)).toHaveAttribute('aria-pressed', 'false')
   await expect(page.getByText(/Te faltan \d+ de \d+/)).toHaveCount(0)
   await expect(page.getByRole('tab')).toHaveCount(0)
-  await expect(page.getByText(TOGETHER)).toHaveCount(0)
+  await expect(route(page)).toHaveCount(0)
+  await expectNoData(page)
   expect((await page.request.get('/api/planificador')).status()).toBe(403)
   await context.close()
 })
@@ -331,7 +349,9 @@ test('con cuenta gratis, las tarjetas sin pulsar, el candado y sin datos', async
 test('sin sesión, el candado; los datos piden sesión', async ({ page }) => {
   await page.goto(PLANNER)
   await expect(page.getByText(LOCK)).toBeVisible()
-  await expect(page.getByText(TOGETHER)).toHaveCount(0)
+  await expect(sample(page)).toContainText(TOGETHER)
+  await expect(route(page)).toHaveCount(0)
+  await expectNoData(page)
   expect((await page.request.get('/api/planificador')).status()).toBe(401)
   expect(await page.locator('meta[name="robots"]').getAttribute('content')).toContain('noindex')
 })
@@ -357,20 +377,51 @@ test('el Ko-fi flotante no sale: tapaba los controles de la derecha (UX-10)', as
   await expect(page.locator('.kofi-fab')).toBeHidden()
 })
 
-test('sin Premium, en el móvil, el candado sale antes que las tarjetas (UX-15)', async ({
-  playwright,
-  browser,
+test('sin Premium, el ejemplo va antes de las tarjetas en el móvil y a su lado en el escritorio (AU-34)', async ({
+  page,
 }) => {
-  const { context, page } = await signedInBrowser(playwright, browser)
+  const box = async (selector: string) => (await page.locator(selector).boundingBox())!
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(PLANNER)
-  // Las tarjetas parecen elegibles y no lo son: lo que explica por qué se ve sin desplazarse,
-  // y antes de ellas.
-  const lock = page.getByText(LOCK)
-  await expect(lock).toBeInViewport({ ratio: 1 })
-  const lockBox = (await lock.boundingBox())!
-  const grid = (await page.locator('[data-plan-grid]').boundingBox())!
-  expect(lockBox.y + lockBox.height).toBeLessThanOrEqual(grid.y)
+  // Las tarjetas parecen elegibles y no lo son: el ejemplo asoma sin desplazarse y el candado
+  // que lo explica sigue antes de ellas (UX-15).
+  await expect(page.getByRole('heading', { name: 'Así se ve una ruta' })).toBeInViewport()
+  const example = await box('.plan-ex')
+  const lock = await box('.mb-lock')
+  expect(example.y + example.height).toBeLessThanOrEqual(lock.y)
+  expect(lock.y + lock.height).toBeLessThanOrEqual((await box('[data-plan-grid]')).y)
+
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const cards = await box('.plan-pick')
+  expect((await box('.plan-ex')).x).toBeGreaterThanOrEqual(cards.x + cards.width)
+  // Con las tarjetas a medio bajar, el ejemplo sigue a la vista con su botón entero.
+  await page.evaluate(() => {
+    const pick = document.querySelector<HTMLElement>('.plan-pick')!
+    pick.style.minHeight = '200rem'
+    window.scrollTo({ top: 900, behavior: 'instant' })
+  })
+  await expect(page.locator('.plan-ex .mb-btn')).toBeInViewport({ ratio: 1 })
+})
+
+test('sin Premium, nada se corta en ningún ancho y el código de la ruta no viaja (AU-34)', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ serviceWorkers: 'block' })
+  const page = await context.newPage()
+  await page.goto(PLANNER, { waitUntil: 'networkidle' })
+  expect(await scriptKb(page)).toBeLessThanOrEqual(155)
+  const code = await Promise.all(
+    (await scripts(page)).map(async ({ name }) => (await page.request.get(name)).text()),
+  )
+  expect(code.filter((one) => one.includes('Ya hechas de estos Dofus'))).toEqual([])
+  // El ejemplo se corta a propósito, con un fundido: entero, se mira todo lo que lleva.
+  await page.addStyleTag({ content: '.plan-ex__cut { max-height: none !important }' })
+  for (const width of [390, 768, 1024, 1440, 2560]) {
+    await page.setViewportSize({ width, height: 900 })
+    expect(formatDefects(await lintLayout(page, 'main')), `a ${width}`).toBe('')
+    const example = (await page.locator('.plan-ex').boundingBox())!
+    expect(example.width, `a ${width}`).toBeGreaterThan(340)
+  }
   await context.close()
 })
 

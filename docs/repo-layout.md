@@ -220,7 +220,7 @@ The folders without a row of their own in the table.
 - `members/`: the account pages, one folder per tab or page (`entrar/`, `perfil/`, `personaje/`, `grupo/`, `premium/`, `privacidad/`, `suscripcion/`), and the member's identity in `identity/`
 - `mode-toggle/` and `theme-picker/`: light or dark mode, and the class themes
 - `offline/`: «Guardar» on a guide, the live part of `/guardadas` and the list of `/sin-conexion`
-- `planner/`: the island of `/planificador`
+- `planner/`: the island of `/planificador` and the sample route of its locked view
 - `premium/`: the page `/premium`
 - `trades/`: the soul trades: the button and marks on the Ocre list (`TradeSlot.tsx`), the panel (`TradePanel.tsx`) and the page `/intercambios` (`TradesPage.tsx`), built from the pieces of `board/`
 - `progress-sync/`: the import dialog and the sign-out step that keeps unsent progress
