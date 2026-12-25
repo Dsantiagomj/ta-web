@@ -152,6 +152,7 @@ export function CatalogSection({ theme, mode }: { theme: Theme; mode: Mode }) {
                 sectionKey="dofus"
                 dofus={s.demo.dofusNav}
                 checklists={s.demo.checklistNav}
+                planner
               />
             </div>
             <div className="w-full">

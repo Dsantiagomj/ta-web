@@ -89,20 +89,15 @@ test.describe('cabecera', () => {
     await expect(page.locator('#menu-misiones')).toBeHidden()
   })
 
-  test('el panel de Dofus lleva al Planificador y, con el botón relleno, a todas las guías', async ({
-    page,
-  }) => {
+  test('el panel de Dofus lleva, con el botón relleno, a todas las guías', async ({ page }) => {
     await open(page)
     await page.locator('.np[aria-controls="menu-dofus"]').click()
     const panel = page.locator('#menu-dofus')
     const guides = panel.getByRole('link', { name: 'Ver todas las guías de Dofus' })
-    const planner = panel.getByRole('link', { name: 'Planificador' })
-    await expect(planner).toHaveAttribute('href', '/planificador')
-    await expect(planner.locator('img')).toHaveCount(3)
+    await expect(guides).toHaveAttribute('href', '/guias-dofus')
     await expectFilledButton(guides)
-    const a = (await planner.boundingBox())!
-    const b = (await guides.boundingBox())!
-    expect(b.y - a.y - a.height).toBeGreaterThanOrEqual(8)
+    // Sin cuentas en este servidor, el Planificador no sale (cuentas-cabecera).
+    await expect(panel.getByRole('link', { name: 'Planificador' })).toHaveCount(0)
   })
 
   test('Comunidad abre el Discord en otra pestaña, y pasa axe', async ({ page }) => {
@@ -734,24 +729,6 @@ test.describe('cabecera en una pantalla baja', () => {
     await last.scrollIntoViewIfNeeded()
     await expect(last).toBeInViewport()
   })
-
-  test('el botón del panel de Dofus se ve sin desplazarlo, y no tapa el Planificador', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 400 })
-    await open(page)
-    await page.getByRole('button', { name: 'Dofus', exact: true }).click()
-    const panel = page.locator('#menu-dofus')
-    expect(await panel.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThan(40)
-    const guides = panel.getByRole('link', { name: 'Ver todas las guías de Dofus' })
-    await expect(guides).toBeInViewport({ ratio: 1 })
-    // Con el teclado, lo que recibe el foco no queda debajo de él.
-    const planner = panel.getByRole('link', { name: 'Planificador' })
-    await planner.focus()
-    const [card, button] = [(await planner.boundingBox())!, (await guides.boundingBox())!]
-    expect(card.y + card.height).toBeLessThanOrEqual(button.y)
-    await expect(guides).toBeInViewport({ ratio: 1 })
-  })
 })
 
 test.describe('cabecera en el móvil', () => {
@@ -819,32 +796,6 @@ test.describe('cabecera en el móvil', () => {
     await page.keyboard.press('Escape')
     await expect(sheet).toBeHidden()
     await expect(burger).toBeFocused()
-  })
-
-  test('al abrir Dofus en el menú, las guías y el Planificador ya se ven', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 340 })
-    await open(page)
-    await page.getByRole('button', { name: 'Menú' }).click()
-    const sheet = page.getByRole('dialog', { name: 'Menú' })
-    await sheet.getByRole('button', { name: /^Dofus/ }).click()
-    const guides = sheet.getByRole('link', { name: 'Ver todas las guías de Dofus' })
-    const planner = sheet.getByRole('link', { name: 'Planificador' })
-    await expect(guides).toBeInViewport({ ratio: 1 })
-    await expect(planner).toBeInViewport({ ratio: 1 })
-    // Pegados al borde cuando la tarjeta termina de abrirse: nada asoma por debajo.
-    const row = sheet.locator('.dofus-actions')
-    await expect
-      .poll(async () => {
-        const box = (await row.boundingBox())!
-        return Math.round(box.y + box.height)
-      })
-      .toBe(340)
-    // Al bajar siguen ahí, debajo del último Dofus.
-    const egg = sheet.locator('.art-grid > li').last()
-    await egg.scrollIntoViewIfNeeded()
-    await expect(planner).toBeInViewport({ ratio: 1 })
-    const [last, button] = [(await egg.boundingBox())!, (await planner.boundingBox())!]
-    expect(last.y + last.height).toBeLessThanOrEqual(button.y)
   })
 
   test('al cerrarse la sección de arriba, el botón que se pulsó sigue a la vista', async ({

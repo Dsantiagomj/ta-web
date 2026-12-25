@@ -24,7 +24,14 @@ import { NEW_TAB } from './NewTab'
 import { siteShellStrings as s } from './strings'
 import { Well } from './Well'
 
-function SheetBody({ sec, dofus, checklists, places, socials }: MenuData & { sec: PanelSection }) {
+function SheetBody({
+  sec,
+  dofus,
+  checklists,
+  places,
+  planner,
+  socials,
+}: MenuData & { sec: PanelSection }) {
   switch (sec.key) {
     case 'misiones':
       return <MisionesBody />
@@ -32,7 +39,7 @@ function SheetBody({ sec, dofus, checklists, places, socials }: MenuData & { sec
       return (
         <>
           <EggGrid dofus={dofus} />
-          <DofusActions href={section('dofus').href} />
+          <DofusActions href={section('dofus').href} planner={planner} />
         </>
       )
     case 'checklists':

@@ -50,7 +50,7 @@ export function DofusHeader({
   view: DofusGuideView
   /** La fecha en que Torre cambió la guía: «Actualizado el …» bajo el subtítulo. */
   updated?: string | null
-  /** El slug de la guía: con él, el enlace «Planificar este Dofus» (PREM-10). */
+  /** El slug de la guía: con él, el enlace «Planificar este Dofus» (PREM-10). Sin él, no sale. */
   slug?: string
 }) {
   return (

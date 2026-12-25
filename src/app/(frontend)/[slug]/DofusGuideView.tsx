@@ -13,6 +13,7 @@ import { GuideRichText } from '@/components/game/GuideRichText'
 import { PageEnhancements } from '@/components/game/PageEnhancements'
 import { Breadcrumb } from '@/components/site/Breadcrumb'
 import { pageSection } from '@/components/site/nav'
+import { plannerOpen } from '@/components/site/own-pages'
 import { dofusGuideView, type DofusGuideData } from '@/lib/dofus-guides/page'
 
 import { LivePreviewRefresh } from './LivePreviewRefresh'
@@ -39,7 +40,7 @@ export function DofusGuideView({ data, preview }: { data: DofusGuideData; previe
           <Breadcrumb {...view.breadcrumb} />
           <DofusHeader
             view={view}
-            slug={data.guide.slug}
+            slug={plannerOpen(process.env) ? data.guide.slug : undefined}
             updated={contentDate(data.guide).modified}
           />
           <DofusSheet view={view} />
