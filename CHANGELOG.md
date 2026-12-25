@@ -6,6 +6,56 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ## Sin publicar
 
+## v1.32.0 (2026-12-25)
+
+### Nuevo
+
+- **Premium (`/premium`):** mientras dura el regalo de Navidad, la primera tarjeta depende de quién mira: crear la cuenta sin sesión, la fecha del regalo con Premium ([#705](https://github.com/Dsantiagomj/ta-web/pull/705)).
+- **Comentarios:** para comentar hace falta un personaje y se firma con su nombre. Sin personaje, `POST /api/comentarios` responde 409 `character_required`, y los comentarios anteriores se firman «Miembro» ([#721](https://github.com/Dsantiagomj/ta-web/pull/721)).
+- **Buscar** encuentra también las páginas propias de la web, y Entrar y Crear cuenta dicen a dónde se vuelve, desde una lista cerrada de destinos ([#716](https://github.com/Dsantiagomj/ta-web/pull/716)). Lo de las cuentas se busca solo cuando están abiertas a todos ([#735](https://github.com/Dsantiagomj/ta-web/pull/735)).
+- **Comunidad:** sin cuenta, `/tablero` e `/intercambios` explican qué son, con un ejemplo inventado, en vez de mandar a Entrar ([#737](https://github.com/Dsantiagomj/ta-web/pull/737)).
+- **Planificador:** sin Premium se ven los Dofus y una ruta de ejemplo, sin descargar el planificador entero ([#738](https://github.com/Dsantiagomj/ta-web/pull/738)).
+- **Mi cuenta:** `/cuenta` abre en «Resumen», con lo que espera respuesta y lo último de cada sección, hecho en el servidor y sin JavaScript nuevo. Perfil pasa a `/cuenta/perfil` ([#740](https://github.com/Dsantiagomj/ta-web/pull/740)).
+- **Navegación:** la cabecera, la hoja del móvil y el pie llevan los mismos sitios, con Checklists y Comunidad. Dos migraciones añaden «Comunidad» a la sección «Navegación» del panel ([#736](https://github.com/Dsantiagomj/ta-web/pull/736)).
+- **Menú de cuenta:** va por grupos y dice con palabras lo que espera respuesta ([#739](https://github.com/Dsantiagomj/ta-web/pull/739)).
+- **Portada:** tarjetas de Planificador, Juegos y Comunidad en lugar de las apagadas, y el texto del buscador de la cabecera ya no sale cortado ([#746](https://github.com/Dsantiagomj/ta-web/pull/746)).
+
+### Mejoras
+
+- **Datos:** los objetos se buscan por nombre con dos índices de expresión de `items_locales`, con los mismos resultados ([#707](https://github.com/Dsantiagomj/ta-web/pull/707)).
+- **Guías:** la entrada de cada guía en la caché lleva solo lo que pinta, y ninguna pasa del límite de 2 MB de Next ([#711](https://github.com/Dsantiagomj/ta-web/pull/711)).
+- **API:** una ruta pública pedida con un parámetro que no lee responde 307 a la dirección ya guardada en la CDN ([#715](https://github.com/Dsantiagomj/ta-web/pull/715)).
+- **Cuentas:** las sesiones vencidas y los avisos de cierre de más de 30 días se borran solos ([#712](https://github.com/Dsantiagomj/ta-web/pull/712)), y las claves de Google y Discord se guardan cifradas ([#717](https://github.com/Dsantiagomj/ta-web/pull/717)).
+- **Textos:** `/premium` dice qué es gratis en el tablero, los intercambios y los juegos, `/compacto/<guía>` sin Premium lleva a la guía completa y la checklist del Ocre tiene su propio título ([#722](https://github.com/Dsantiagomj/ta-web/pull/722)).
+- **Guías guardadas:** `/api/me` dice si una guía guardada cambió, y la lista se pide solo donde hace falta ([#731](https://github.com/Dsantiagomj/ta-web/pull/731)).
+
+### Arreglos
+
+- **Comunidad:** comentarios, tablero y conversaciones siguen la misma regla de cuenta bloqueada que los intercambios ([#709](https://github.com/Dsantiagomj/ta-web/pull/709)).
+- **Entrar:** un regreso de Google o Discord sin estado válido lleva a `/entrar` ([#710](https://github.com/Dsantiagomj/ta-web/pull/710)), y un Discord sin correo tiene su propio aviso ([#714](https://github.com/Dsantiagomj/ta-web/pull/714)).
+- **Navegación:** los botones del panel de Dofus y «Buscar» quedan siempre a la vista ([#713](https://github.com/Dsantiagomj/ta-web/pull/713)).
+- **Accesibilidad:** «Saltar al contenido» llega al contenido en todas las páginas ([#708](https://github.com/Dsantiagomj/ta-web/pull/708)).
+- **Premium:** las columnas de la tabla empiezan en el mismo sitio en cada fila, también a 320 px ([#728](https://github.com/Dsantiagomj/ta-web/pull/728)).
+- **CSP:** las páginas con anuncios no mandan avisos a Sentry; lo que se bloquea no cambia ([#706](https://github.com/Dsantiagomj/ta-web/pull/706)).
+- **Datos:** todo fallo del refresco semanal se avisa a Sentry, también antes de arrancar ([#730](https://github.com/Dsantiagomj/ta-web/pull/730)).
+- **Redirecciones:** `/subscribe` lleva a `/premium` ([#729](https://github.com/Dsantiagomj/ta-web/pull/729)).
+- **Comunidad:** en la beta cerrada de las cuentas, `/tablero` e `/intercambios` llevan a `/entrar` y no invitan a crear una cuenta ([#742](https://github.com/Dsantiagomj/ta-web/pull/742)).
+- **Mi cuenta:** el Resumen abre aunque no se pueda leer la imagen de una fila, y el fallo va a Sentry ([#744](https://github.com/Dsantiagomj/ta-web/pull/744)).
+- **Planificador:** el menú y las guías de Dofus solo lo enlazan con las cuentas abiertas a todos ([#748](https://github.com/Dsantiagomj/ta-web/pull/748)).
+- **Cuentas:** los formularios responden cuando la página está lista y conservan lo escrito antes ([#747](https://github.com/Dsantiagomj/ta-web/pull/747)).
+
+### Interno
+
+- **Dependencias:** Next 16.5.3 y sharp 0.35.6 ([#718](https://github.com/Dsantiagomj/ta-web/pull/718)), Payload 3.97.0, con Node 24.22.3 como mínimo y una migración que solo cambia nombres de claves externas ([#719](https://github.com/Dsantiagomj/ta-web/pull/719)), better-auth 1.7.32 y Sentry 11.29.0 ([#720](https://github.com/Dsantiagomj/ta-web/pull/720)), y la configuración de Renovate, con actualizaciones agrupadas ([#725](https://github.com/Dsantiagomj/ta-web/pull/725)).
+- **Migraciones:** el repositorio guarda solo la foto más nueva del esquema ([#723](https://github.com/Dsantiagomj/ta-web/pull/723)).
+- **CI:** Next se compila una sola vez y las E2E se reparten por lo que tardan ([#724](https://github.com/Dsantiagomj/ta-web/pull/724)). La subida de `media` se prueba también por la API de S3 ([#734](https://github.com/Dsantiagomj/ta-web/pull/734)).
+- **Documentación:** la analítica, el límite de la API y la protección de secretos ([#704](https://github.com/Dsantiagomj/ta-web/pull/704)); `AGENTS.md` y `DESIGN.md`, más cortos, con el detalle en `docs/agents` ([#726](https://github.com/Dsantiagomj/ta-web/pull/726)).
+- **Conversaciones:** comentarios, tablero e intercambios comparten la base de las colas de moderación, de leer y de reportar ([#732](https://github.com/Dsantiagomj/ta-web/pull/732)).
+- **Payload:** GraphQL queda apagado, porque nada lo usa. La copia diaria de la base usa una imagen fijada, que se aplica en Railway a mano ([#727](https://github.com/Dsantiagomj/ta-web/pull/727)).
+- **Importador:** se retira el de la web anterior, con sus pruebas y su trabajo de CI ([#733](https://github.com/Dsantiagomj/ta-web/pull/733)).
+- **Pruebas:** la del panel de grupo de las checklists espera a la descarga, no a un tiempo fijo ([#741](https://github.com/Dsantiagomj/ta-web/pull/741)).
+- **Pruebas:** las IP de prueba del registro no se repiten, y si se rechaza uno se ve por qué ([#743](https://github.com/Dsantiagomj/ta-web/pull/743)).
+
 ## v1.31.0 (2026-12-24)
 
 ### Nuevo
