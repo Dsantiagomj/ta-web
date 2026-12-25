@@ -63,6 +63,14 @@ describe('/intercambios', () => {
     expect(await page()).not.toContain('/tablero')
   })
 
+  it('en la beta cerrada, sin sesión se va a entrar: no invita a crear una cuenta', async () => {
+    vi.stubEnv('MEMBERS_BETA', '1')
+    requireMember.mockRejectedValue(new Error('NEXT_REDIRECT'))
+    await expect(page()).rejects.toThrow('NEXT_REDIRECT')
+    expect(requireMember).toHaveBeenCalledWith('/intercambios')
+    expect(currentAccount).not.toHaveBeenCalled()
+  })
+
   it('apagado es un 404 sin mirar la sesión', async () => {
     vi.stubEnv('TRADES_ENABLED', '')
     await expect(page()).rejects.toThrow()

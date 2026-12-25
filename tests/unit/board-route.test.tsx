@@ -58,6 +58,14 @@ describe('/tablero', () => {
     expect(await page()).not.toContain('/intercambios')
   })
 
+  it('en la beta cerrada, sin sesión se va a entrar: no invita a crear una cuenta', async () => {
+    vi.stubEnv('MEMBERS_BETA', '1')
+    requireMember.mockRejectedValue(new Error('NEXT_REDIRECT'))
+    await expect(page()).rejects.toThrow('NEXT_REDIRECT')
+    expect(requireMember).toHaveBeenCalledWith('/tablero')
+    expect(currentAccount).not.toHaveBeenCalled()
+  })
+
   it('a una cuenta sin tablero, un 404', async () => {
     currentAccount.mockResolvedValue({ ...account, board: undefined })
     await expect(page()).rejects.toThrow()
