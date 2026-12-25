@@ -5,7 +5,7 @@ import { type ReactNode, useEffect, useEffectEvent, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { MODES, type Game, type Mode } from '@/lib/games/rules'
 
-import { startGame, type Started } from './api'
+import type { Started } from './api'
 import { Choices } from './Choices'
 import type { GamePlay } from './GamePlay'
 import { gameStrings as s } from './strings'
@@ -41,7 +41,7 @@ export function GameEntry({
   async function play(mode: Mode) {
     setState({ at: 'loading' })
     try {
-      const { GamePlay: Play } = await import('./GamePlay')
+      const { GamePlay: Play, startGame } = await import('./GamePlay')
       const started = await startGame(game, mode)
       setState({ at: 'play', mode, turn: (turns += 1), started, Play })
       window.scrollTo(0, 0)

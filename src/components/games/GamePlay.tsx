@@ -23,6 +23,9 @@ import { focus, type Row } from './round'
 import { gameStrings as s, monthText, points } from './strings'
 import { loadLadder, useLadder } from './use-ladder'
 
+// GameEntry la recibe de aquí: así lo que habla con /api/juegos baja con la partida, no con la página.
+export { startGame }
+
 type Props = {
   game: Game
   mode: Mode

@@ -1,39 +1,26 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
 
-import { GamePage, GamesPage } from '@/components/games/GamesPage'
-import { gameStrings } from '@/components/games/strings'
-import { GAMES, type Game } from '@/lib/games/rules'
+import { GamesPage } from '@/components/games/GamesPage'
+import { gamePageStrings } from '@/components/games/page-strings'
 import { indexMetadata } from '@/lib/site-copy/metadata'
 
-import { type IndexParams, noStaticIndex } from '../../index-route'
+import { type IndexParams, noStaticIndex, onlyIndex } from '../../index-route'
 import { loadSiteSettings } from '../../site-data'
 
-// /juegos, /juegos/mapa y /juegos/monstruo. La misma página para todos (ISR): la
-// clasificación, lo jugado hoy y la partida los pide el navegador a /api/juegos. De captura opcional, como los
-// índices (src/app/(frontend)/index-route.ts).
+// /juegos. La misma página para todos (ISR): la clasificación y lo jugado hoy los pide el
+// navegador a /api/juegos. De captura opcional, como los índices
+// (src/app/(frontend)/index-route.ts). Cada juego tiene su ruta (../[juego]), para que la isla de
+// la partida no baje aquí.
 export const revalidate = 86400
 
 export const generateStaticParams = noStaticIndex
 
-/** El juego de la dirección, o `null` en la entrada; otra dirección es 404. */
-async function gameOf(params: IndexParams): Promise<Game | null> {
-  const { ruta = [] } = await params
-  if (ruta.length === 0) return null
-  const game = GAMES.find((one) => one === ruta[0])
-  if (!game || ruta.length > 1) notFound()
-  return game
-}
-
 export async function generateMetadata({ params }: { params: IndexParams }): Promise<Metadata> {
-  const game = await gameOf(params)
-  const path = game ? `/juegos/${game}` : '/juegos'
-  return indexMetadata(path, gameStrings.seo[game ?? 'juegos'], await loadSiteSettings())
+  await onlyIndex(params)
+  return indexMetadata('/juegos', gamePageStrings.seo.juegos, await loadSiteSettings())
 }
 
 export default async function GamesRoute({ params }: { params: IndexParams }) {
-  const game = await gameOf(params)
-  if (!game) return <GamesPage />
-  const files = process.env.MEDIA_BASE_URL?.trim().replace(/\/+$/, '') ?? ''
-  return <GamePage game={game} media={`${files}/juegos`} />
+  await onlyIndex(params)
+  return <GamesPage />
 }

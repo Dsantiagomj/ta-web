@@ -1,6 +1,6 @@
-// Los textos de los juegos que van en el HTML: la entrada y la página de cada uno. Los de una
-// partida en marcha, que solo bajan al jugar, están en play-strings.ts.
-import { ROUND_POINTS, ROUND_SECONDS, ROUNDS, type Game } from '@/lib/games/rules'
+// Los textos de los juegos que usa el navegador al abrir la página. Los que solo pinta el servidor
+// están en page-strings.ts, y los de una partida en marcha, que bajan al jugar, en play-strings.ts.
+import type { Game } from '@/lib/games/rules'
 import { formatAmount } from '@/lib/guides/display'
 
 /** Unos puntos: 1 000. */
@@ -17,17 +17,8 @@ const name: Record<Game, string> = {
   monstruo: 'Adivina el monstruo',
 }
 
-const what: Record<Game, string> = {
-  mapa: 'Ves una captura del Mundo de los Doce y marcas en el mapamundi dónde es. Cuanto más cerca, más puntos.',
-  monstruo: `Un monstruo pixelado se va aclarando durante ${ROUND_SECONDS.monstruo} segundos. Escribe su nombre antes de que se vea del todo.`,
-}
-
 export const gameStrings = {
-  title: 'Juegos',
-  lead: 'Pon a prueba cuánto conoces el Mundo de los Doce. El reto del día es igual para todos, se juega con cuenta y suma en la clasificación del mes. Las partidas libres salen al azar: juega las que quieras, sin cuenta.',
   name,
-  what,
-  rounds: `Son ${ROUNDS} rondas de hasta ${points(ROUND_POINTS)} puntos.`,
   all: 'Todos los juegos',
   daily: 'Jugar el reto de hoy',
   dailyOn: 'Seguir con el reto de hoy',
@@ -59,23 +50,6 @@ export const gameStrings = {
       before: 'Para salir en la clasificación, ',
       link: 'crea tu personaje',
       after: '. Los puntos que ya tienes cuentan.',
-    },
-  },
-  seo: {
-    juegos: {
-      title: 'Juegos de Dofus',
-      description:
-        'Dos juegos de Dofus en español: adivina en qué mapa del Mundo de los Doce estás y adivina el monstruo pixelado. Un reto nuevo cada día y una clasificación cada mes.',
-    },
-    mapa: {
-      title: 'Adivina el mapa de Dofus',
-      description:
-        'Ves una captura de Dofus y marcas en el mapamundi dónde es. Juega sin cuenta las partidas que quieras, o el reto de cada día.',
-    },
-    monstruo: {
-      title: 'Adivina el monstruo de Dofus',
-      description:
-        'Un monstruo de Dofus pixelado se va aclarando: escribe su nombre antes de que se vea del todo. Juega sin cuenta las partidas que quieras, o el reto de cada día.',
     },
   },
 } as const
