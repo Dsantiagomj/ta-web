@@ -540,3 +540,56 @@ describe('registros a la vez desde un mismo navegador', () => {
     await fillDevice(id)
   })
 })
+
+// La sesión se borra al caducar: la última visita de la cuenta queda en su dispositivo.
+describe('la última visita', () => {
+  const OLD = '2026-01-01T00:00:00.000Z'
+  const rowsOf = async (email: string) =>
+    (
+      await payload.db.drizzle.execute(sql`
+        SELECT d.last_seen_at > now() - interval '1 minute' AS today FROM member_device d
+        JOIN member m ON m.id = d.member_id WHERE m.email = ${email}`)
+    ).rows
+
+  /** Una sesión abierta en un navegador hace tiempo; `due`, si ya le toca renovarse. */
+  async function session(due: boolean) {
+    const email = freshEmail()
+    const id = randomBytes(32).toString('base64url')
+    await registerVerified(auth, mail, email)
+    await payload.db.drizzle.execute(sql`
+      DELETE FROM member_device WHERE member_id = (SELECT id FROM member WHERE email = ${email})`)
+    const response = await signIn(auth, email, undefined, {
+      headers: { cookie: `${DEVICE_COOKIE}=${id}` },
+    })
+    await payload.db.drizzle.execute(sql`
+      UPDATE member_device SET last_seen_at = ${OLD}
+      WHERE member_id = (SELECT id FROM member WHERE email = ${email})`)
+    if (due) {
+      await payload.db.drizzle.execute(sql`
+        UPDATE member_session SET expires_at = now() + interval '10 days'
+        WHERE user_id = (SELECT id FROM member WHERE email = ${email})`)
+    }
+    return { email, id, cookie: cookieFrom(response, MEMBER_SESSION_COOKIE)! }
+  }
+  const visit = (cookie: string) => auth.api.getSession({ headers: new Headers({ cookie }) })
+
+  it('se apunta al renovarse la sesión, en el dispositivo desde el que se visita', async () => {
+    const { email, id, cookie } = await session(true)
+    expect(await visit(`${cookie}; ${DEVICE_COOKIE}=${id}`)).not.toBeNull()
+    expect(await rowsOf(email)).toEqual([{ today: true }])
+  })
+
+  it('sin renovarse no escribe nada', async () => {
+    const { email, id, cookie } = await session(false)
+    expect(await visit(`${cookie}; ${DEVICE_COOKIE}=${id}`)).not.toBeNull()
+    expect(await rowsOf(email)).toEqual([{ today: false }])
+  })
+
+  it('desde un navegador sin marca, o con otra, no apunta ni estrena un dispositivo', async () => {
+    for (const other of ['', `; ${DEVICE_COOKIE}=${randomBytes(32).toString('base64url')}`]) {
+      const { email, cookie } = await session(true)
+      expect(await visit(`${cookie}${other}`)).not.toBeNull()
+      expect(await rowsOf(email)).toEqual([{ today: false }])
+    }
+  })
+})

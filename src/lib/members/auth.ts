@@ -563,6 +563,7 @@ function memberDatabaseHooks(
           }
         },
       },
+      update: { after: devices.afterSessionRefresh },
       // Salir, cerrar otros dispositivos o cambiar la contraseña: sus avisos en vivo se cortan ya.
       delete: {
         after: async (session: { id: string }) => endSession(session.id),

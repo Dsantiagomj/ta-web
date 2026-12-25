@@ -9,9 +9,10 @@ import { memberClosedSession, memberSession } from './schema'
 import { sweeper } from './sweeper'
 import type { Drizzle } from './viewer'
 
-/** Lo que otra transacción tiene bloqueado se salta: se lo lleva la siguiente limpieza. */
-async function sweep(db: Drizzle, now: number): Promise<void> {
-  await db.delete(memberSession).where(
+// Lo que otra transacción tiene bloqueado se salta: se lo lleva la siguiente limpieza. Van por
+// separado: si una falla, la otra limpia igual.
+const sweepExpired = sweeper('sessions-sweep', (db, now) =>
+  db.delete(memberSession).where(
     inArray(
       memberSession.id,
       db
@@ -20,8 +21,11 @@ async function sweep(db: Drizzle, now: number): Promise<void> {
         .where(lt(memberSession.expiresAt, new Date(now)))
         .for('update', { skipLocked: true }),
     ),
-  )
-  await db.delete(memberClosedSession).where(
+  ),
+)
+
+const sweepClosed = sweeper('closed-sessions-sweep', (db, now) =>
+  db.delete(memberClosedSession).where(
     inArray(
       memberClosedSession.tokenHash,
       db
@@ -30,7 +34,10 @@ async function sweep(db: Drizzle, now: number): Promise<void> {
         .where(lt(memberClosedSession.closedAt, new Date(now - CLOSED_SESSION_KEEP_MS)))
         .for('update', { skipLocked: true }),
     ),
-  )
-}
+  ),
+)
 
-export const sweepSessions = sweeper('sessions-sweep', sweep)
+export async function sweepSessions(db: Drizzle, now: number): Promise<void> {
+  await sweepExpired(db, now)
+  await sweepClosed(db, now)
+}
