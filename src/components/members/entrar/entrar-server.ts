@@ -115,6 +115,9 @@ export function noticeOf(verified: string | undefined, error: string | undefined
     // Auth solo llega a ese gancho con el correo verificado por el proveedor; sin verificar,
     // el código es otro y el aviso sigue siendo el genérico.
     if (error === 'unable_to_link_account') return 'linked'
+    // El proveedor no mandó ningún correo: una cuenta de Discord creada solo con el teléfono.
+    // No dice nada de si hay cuenta aquí: sin correo no hay a quién buscar.
+    if (error === 'email_not_found') return 'noEmail'
     // Los de verificación caducada o usada; cualquier otro es de un proveedor (Google, Discord).
     return error === 'INVALID_TOKEN' || error === 'TOKEN_EXPIRED' ? 'link' : 'provider'
   }

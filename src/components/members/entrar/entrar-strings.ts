@@ -19,6 +19,9 @@ export const entrarStrings = {
   // Discord con el correo de una cuenta que ya existe: no se une solo (social.ts).
   linkedNotice:
     'Ya tienes una cuenta con ese correo. Entra como lo haces siempre y vincula Discord desde tu perfil, en «Cuentas vinculadas».',
+  // Una cuenta de Discord sin correo; Google siempre manda uno.
+  noEmailNotice:
+    'Tu cuenta de Discord no tiene un correo, así que no hemos podido entrar con ella. Añade un correo en Discord y verifícalo, o entra con Google o con tu correo y tu contraseña.',
   // LOCK-4: en el navegador cuya sesión cerró el límite de la cuenta gratis (prototipo
   // premium-bloqueos). `devices` viene de la configuración (`freeSessionLimit`).
   closedNotice: {

@@ -169,6 +169,10 @@ describe('SignInForm', () => {
     expect(q('.mb-alert')!.textContent).toBe(
       'Ya tienes una cuenta con ese correo. Entra como lo haces siempre y vincula Discord desde tu perfil, en «Cuentas vinculadas».',
     )
+    await mount(<SignInForm {...props} notice="noEmail" />)
+    expect(q('.mb-alert')!.textContent).toBe(
+      'Tu cuenta de Discord no tiene un correo, así que no hemos podido entrar con ella. Añade un correo en Discord y verifícalo, o entra con Google o con tu correo y tu contraseña.',
+    )
   })
 
   it('el aviso de una sesión cerrada por el límite: el número de la configuración y el candado a /premium', async () => {
