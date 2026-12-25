@@ -11,6 +11,9 @@ import { HERO_SEARCH_ID as ID, heroSearchStrings as s, optionId } from './hero-s
 
 type Results = typeof import('./HeroResults')
 
+/** Lo que ocupa el Ko-fi flotante desde el borde de abajo, con el área segura del móvil. */
+const KOFI_ROOM = 104
+
 /** El alto máximo del panel: lo que queda hasta el final de lo visible (el teclado en el móvil). */
 function fit(bar: HTMLElement | null, panel: HTMLElement | null) {
   if (!bar || !panel) return
@@ -42,6 +45,8 @@ export function HeroSearch({ icon, arrow }: { icon: ReactNode; arrow: ReactNode 
   const [ranked, setRanked] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
+  // El campo ya va por encima del sitio del Ko-fi flotante, que en el móvil lo espera (site.css).
+  const [past, setPast] = useState(false)
   const [search, setSearch] = useState<{
     guides: GuidesState
     run?: Results
@@ -200,6 +205,20 @@ export function HeroSearch({ icon, arrow }: { icon: ReactNode; arrow: ReactNode 
     }
   }, [])
 
+  // Sigue el desplazamiento de la página (IntersectionObserver): el campo cuenta como pasado desde
+  // que su borde de abajo queda por encima del Ko-fi flotante, también fuera de la pantalla.
+  useEffect(() => {
+    if (!bar.current) return
+    // Casi entero y no 1: las medidas con decimales a veces no llegan.
+    const threshold = 0.95
+    const observer = new IntersectionObserver(
+      ([entry]) => setPast(entry.intersectionRatio >= threshold),
+      { rootMargin: `100000px 0px -${KOFI_ROOM}px`, threshold },
+    )
+    observer.observe(bar.current)
+    return () => observer.disconnect()
+  }, [])
+
   // Anuncia el estado al lector de pantalla (la región role="status") cuando se deja de
   // escribir; la línea visible se cambia al momento y está oculta para el lector.
   useEffect(() => {
@@ -210,7 +229,7 @@ export function HeroSearch({ icon, arrow }: { icon: ReactNode; arrow: ReactNode 
   }, [status])
 
   return (
-    <div className="ask__field">
+    <div className="ask__field" data-past={past || undefined}>
       <div className="ask__bar" ref={bar}>
         {icon}
         <input

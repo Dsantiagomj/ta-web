@@ -375,6 +375,15 @@ html {
   }
 }
 
+/* En la portada del móvil espera a que la búsqueda quede por encima (HeroSearch, data-past): su
+   sitio es el del botón «Buscar» y lo tapaba. Sin JavaScript, ahí solo queda el del pie. */
+@media (max-width: 39.99rem) {
+  body:has(.ask__field:not([data-past])) .kofi-fab {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 /* Con la lista de resultados de la búsqueda de la portada abierta, se aparta: no tapa ninguno. */
 body:has(.ask__field > .cbx:not([hidden])) .kofi-dock {
   display: none;
@@ -513,6 +522,8 @@ body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .
   /* En una pantalla baja el panel se desplaza por dentro: la cabecera no se mueve. */
   max-height: calc(100dvh - 4rem - 1.875rem);
   overflow: hidden auto;
+  /* Lo que recibe el foco no queda debajo del pie pegado (.panel__foot). */
+  scroll-padding-bottom: 4.5rem;
   overscroll-behavior: contain;
   border: 1px solid color-mix(in srgb, var(--color-section) 35%, var(--color-well-line));
   border-radius: var(--radius-lg);
@@ -622,6 +633,35 @@ body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .
 .panel__body {
   min-width: 0;
   padding: 1rem;
+}
+
+/* El pie de cada columna del panel de Dofus: sus botones quedan pegados abajo mientras lo demás
+   se desplaza por dentro, así que se ven en cualquier alto de pantalla. */
+.panel--dofus > .panel__tile,
+.panel--dofus > .panel__body {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+
+.panel__foot {
+  position: sticky;
+  bottom: 0;
+  margin: auto -1rem 0;
+  padding: 0.625rem 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-section) 22%, var(--color-line));
+  background: var(--color-surface);
+}
+
+.panel__tile .panel__foot {
+  display: grid;
+  margin-inline: -0.875rem;
+  padding-inline: 0.875rem;
+  background: var(--color-bg);
+}
+
+.panel__tile .panel__foot .all-link {
+  align-self: auto;
 }
 
 .panel__body > .panel__h {
@@ -794,10 +834,6 @@ body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .
   .dofus-actions__guides:hover {
     text-decoration-thickness: 2px;
   }
-}
-
-.panel__body .dofus-actions {
-  margin-top: 0.75rem;
 }
 
 /* La guía de los Dofus, destacada en el panel compartido. */
@@ -1050,6 +1086,8 @@ body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .
   align-content: start;
   gap: 1rem;
   overflow-y: auto;
+  /* Lo que recibe el foco no queda debajo de los botones pegados de Dofus. */
+  scroll-padding-bottom: 4.5rem;
   padding: 0.75rem 1rem 2rem;
 }
 
@@ -1062,7 +1100,8 @@ body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .
 }
 
 .stile {
-  overflow: hidden;
+  /* clip y no hidden: los botones de Dofus se pegan al borde de abajo del menú. */
+  overflow: clip;
   border-color: color-mix(in srgb, var(--color-section) 30%, var(--color-line));
 }
 
@@ -1135,7 +1174,8 @@ body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .
 }
 
 .stile__p {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 0.5rem;
   padding: 0.25rem 0.625rem 0.75rem;
   transition:
@@ -1167,9 +1207,23 @@ body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-/* Los «Ver…» del menú del móvil son botones rellenos de su ancho, no de toda la tarjeta. */
-.stile__p .all-link {
-  justify-self: start;
+/* Los «Ver…» del menú del móvil son botones rellenos de su ancho, no de toda la tarjeta
+   (align-self: start, de .all-link). Los de Dofus, en una fila pegada abajo mientras la tarjeta
+   está en pantalla: se ven al abrirla, sin bajar por todos los Dofus. */
+.stile__p .dofus-actions {
+  position: sticky;
+  /* El borde del menú: lo pegado cuenta desde dentro del relleno de .sheet__body. */
+  bottom: -2rem;
+  flex-wrap: nowrap;
+  margin: 0.25rem -0.625rem -0.75rem;
+  padding: 0.625rem 0.75rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-section) 22%, var(--color-line));
+  background: var(--color-surface);
+}
+
+.stile__p .dofus-actions .all-link {
+  flex: none;
+  align-self: auto;
 }
 
 .sheet__soc {

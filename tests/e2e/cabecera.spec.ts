@@ -726,6 +726,28 @@ test.describe('cabecera en una pantalla baja', () => {
     await last.scrollIntoViewIfNeeded()
     await expect(last).toBeInViewport()
   })
+
+  test('los botones del panel de Dofus se ven sin desplazarlo, y no tapan lo último', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 400 })
+    await open(page)
+    await page.getByRole('button', { name: 'Dofus', exact: true }).click()
+    const panel = page.locator('#menu-dofus')
+    expect(await panel.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThan(40)
+    const buttons = [
+      'Ver todas las checklists',
+      'Ver todas las guías de Dofus',
+      'Planificador',
+    ].map((name) => panel.getByRole('link', { name }))
+    for (const button of buttons) await expect(button).toBeInViewport({ ratio: 1 })
+    // Con el teclado, lo que recibe el foco no queda debajo de ellos.
+    const eggs = panel.locator('.art-grid a')
+    await eggs.last().focus()
+    const [egg, planner] = [(await eggs.last().boundingBox())!, (await buttons[2].boundingBox())!]
+    expect(egg.y + egg.height).toBeLessThanOrEqual(planner.y)
+    for (const button of buttons) await expect(button).toBeInViewport({ ratio: 1 })
+  })
 })
 
 test.describe('cabecera en el móvil', () => {
@@ -790,6 +812,27 @@ test.describe('cabecera en el móvil', () => {
     await page.keyboard.press('Escape')
     await expect(sheet).toBeHidden()
     await expect(burger).toBeFocused()
+  })
+
+  test('al abrir Dofus en el menú, las guías y el Planificador ya se ven', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 560 })
+    await open(page)
+    await page.getByRole('button', { name: 'Menú' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Menú' })
+    await sheet.getByRole('button', { name: /Dofus y checklists/ }).click()
+    const guides = sheet.getByRole('link', { name: 'Ver todas las guías de Dofus' })
+    const planner = sheet.getByRole('link', { name: 'Planificador' })
+    await expect(guides).toBeInViewport({ ratio: 1 })
+    await expect(planner).toBeInViewport({ ratio: 1 })
+    // Pegados al borde: nada asoma por debajo.
+    const row = (await sheet.locator('.dofus-actions').boundingBox())!
+    expect(row.y + row.height).toBeCloseTo(560, 0)
+    // Al bajar siguen ahí, debajo del último Dofus.
+    const egg = sheet.locator('.art-grid > li').last()
+    await egg.scrollIntoViewIfNeeded()
+    await expect(planner).toBeInViewport({ ratio: 1 })
+    const [last, button] = [(await egg.boundingBox())!, (await planner.boundingBox())!]
+    expect(last.y + last.height).toBeLessThanOrEqual(button.y)
   })
 
   test('la búsqueda abierta desde el menú devuelve el foco a la hamburguesa', async ({ page }) => {

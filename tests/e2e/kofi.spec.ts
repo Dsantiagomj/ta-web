@@ -132,9 +132,32 @@ test.describe('el Ko-fi flotante', () => {
     expect(hit).toBe(false)
   })
 
+  test('en la portada, en el móvil, espera a que pase la búsqueda: nunca tapa «Buscar»', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/')
+    const fab = page.locator('.kofi-fab')
+    const go = page.locator('.ask__go')
+    // Una pantalla en la que «Buscar» cae justo donde flota el botón, sea cual sea el alto de
+    // la portada de prueba.
+    const box = (await go.boundingBox())!
+    await page.setViewportSize({ width: 390, height: Math.round(box.y + box.height + 24) })
+    await expect(go).toBeInViewport({ ratio: 1 })
+    await expect(fab).toBeHidden()
+    // Con la búsqueda más arriba, sale; también al llegar de un salto.
+    await page.evaluate(() => scrollTo({ top: 200, behavior: 'instant' }))
+    await expect(fab).toBeVisible()
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+    await expect(fab).toBeHidden()
+    await page.evaluate(() => scrollTo({ top: 1200, behavior: 'instant' }))
+    await expect(fab).toBeVisible()
+  })
+
   test('con la búsqueda de la portada abierta, se aparta', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
+    await page.evaluate(() => scrollTo({ top: 200, behavior: 'instant' }))
     await expect(page.locator('.kofi-fab')).toBeVisible()
     await page.getByRole('combobox').fill('seis')
     await expect(page.locator('.ask .cbx')).toBeVisible()
