@@ -9,6 +9,7 @@ import { setMemberEmailTransport } from '@/lib/members/email'
 
 import {
   GOOD_PASSWORD,
+  ORIGIN,
   authFor,
   cookieFrom,
   fakeNetwork,
@@ -108,6 +109,28 @@ const profile = (email: string | null, verified: boolean, id = freshAccountId())
   id,
   email,
   verified,
+})
+
+// Volver de Google o Discord sin un `state` que el servidor reconozca: tardar más de diez minutos,
+// volver atrás o abrir dos veces el enlace de vuelta. Con el `state` se pierde también la URL de
+// error del botón; el aviso lo da /entrar (`noticeOf`, entrar-server.ts), no la portada.
+describe('un callback sin estado conocido acaba en /entrar', () => {
+  const callback = '/api/auth/callback'
+
+  it.each([
+    [`${callback}/google?code=x&state=no-existe`, 'state_mismatch'],
+    [`${callback}/discord?code=x&state=no-existe`, 'state_mismatch'],
+    [`${callback}/google?code=x`, 'state_not_found'],
+    // La página de error de Better Auth, si alguien llega a ella por otro camino.
+    ['/api/auth/error?error=state_mismatch', 'state_mismatch'],
+  ])('%s', async (path, code) => {
+    const response = await follow(auth, `${ORIGIN}${path}`)
+    expect(response.status).toBe(302)
+    const target = redirectOf(response)
+    expect(target?.pathname).toBe('/entrar')
+    expect(target?.searchParams.get('error')).toBe(code)
+    expect(cookieFrom(response, MEMBER_SESSION_COOKIE)).toBeUndefined()
+  })
 })
 
 describe('Google (AUTH-4)', () => {
