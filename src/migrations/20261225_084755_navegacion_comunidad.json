@@ -53544,6 +53544,7 @@
         "misiones",
         "dofus",
         "checklists",
+        "comunidad",
         "juegos",
         "clases",
         "mazmorras"
@@ -53592,6 +53593,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "18642533-6484-42ef-bcf5-84dc3a9cc11d",
+  "id": "cc2edceb-646b-46b4-830e-664c67015a3b",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
