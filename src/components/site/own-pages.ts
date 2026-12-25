@@ -8,7 +8,7 @@ import { premiumStrings } from '@/components/premium/premium-strings'
 import { tradesPageStrings } from '@/components/trades/page-strings'
 import { boardEnabled } from '@/lib/board/flag'
 import { GAMES_PATH } from '@/lib/games/path'
-import { membersEnabled } from '@/lib/members/flags'
+import { membersMode } from '@/lib/members/flags'
 import { NEWS_PATH } from '@/lib/news/path'
 import type { PageNavItem } from '@/lib/pages/page'
 import { PLANNER_HREF, plannerStrings } from '@/lib/planner/client/strings'
@@ -21,13 +21,17 @@ type Env = Record<string, string | undefined>
 
 const page = (name: string, href: string): PageNavItem => ({ name, slug: href.slice(1), href })
 
-/** Con su título de siempre; lo que está apagado en este entorno no se nombra. */
+/**
+ * Con su título de siempre; lo que está apagado en este entorno no se nombra. La búsqueda es
+ * pública, así que lo de las cuentas sale solo cuando están abiertas a todos, nunca en la beta.
+ */
 export function ownPages(env: Env): PageNavItem[] {
+  const open = membersMode(env) === 'on'
   return [
     ...Object.entries(gameStrings.name).map(([game, name]) => page(name, `${GAMES_PATH}/${game}`)),
-    ...(membersEnabled(env) ? [page(plannerStrings.title, PLANNER_HREF)] : []),
-    ...(boardEnabled(env) ? [page(boardPageStrings.title, BOARD)] : []),
-    ...(tradesEnabled(env) ? [page(tradesPageStrings.title, TRADES)] : []),
+    ...(open ? [page(plannerStrings.title, PLANNER_HREF)] : []),
+    ...(open && boardEnabled(env) ? [page(boardPageStrings.title, BOARD)] : []),
+    ...(open && tradesEnabled(env) ? [page(tradesPageStrings.title, TRADES)] : []),
     page(premiumStrings.title, '/premium'),
     page(newsStrings.title, NEWS_PATH),
   ]

@@ -53,6 +53,11 @@ describe('las páginas propias en la búsqueda', () => {
     expect(hrefs({ MEMBERS_ENABLED: '1' })).not.toContain('/tablero')
   })
 
+  it('en la beta de las cuentas tampoco: la búsqueda es pública', () => {
+    const beta = hrefs({ ...ALL, MEMBERS_BETA: '1' })
+    expect(beta).toEqual(hrefs({}))
+  })
+
   it('las secciones, con el nombre de «Navegación» y sin las que aún no tienen páginas', () => {
     const [first, ...rest] = SECTIONS
     const pages = sectionPages([{ ...first, title: 'Todas las guías' }, ...rest])
