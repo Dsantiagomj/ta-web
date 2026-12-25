@@ -84,6 +84,8 @@ sources:
     resource: repo://tests/e2e/cuentas-grupo.spec.ts
   - id: openwiki-source-c50a57513f59b2880d73a4d2
     resource: repo://tests/e2e/cuentas-guardadas.spec.ts
+  - id: openwiki-source-88de730f47aa0410d59ba408
+    resource: repo://tests/e2e/cuentas-juegos.spec.ts
   - id: openwiki-source-64ba0d3d13170eb61d9608c9
     resource: repo://tests/e2e/cuentas-menu.spec.ts
   - id: openwiki-source-94b7923d9685dbbf54dd463f
@@ -526,10 +528,10 @@ sources:
     resource: repo://vitest.import.config.mts
   - id: openwiki-source-57da85ca1bb457973a5594ff
     resource: repo://vitest.integration.config.mts
-generated: { by: "claude-code", at: "2026-12-24T13:59:38.334Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T13:59:38.334Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Test suites
@@ -653,6 +655,8 @@ Real Payload (`getPayload`) against a real Postgres with the committed migration
 
 There are three Playwright projects. `chromium` runs everything else in Desktop Chrome. Specs whose file name matches `panel(-…)?.spec.ts` run in the `panel` project, also Desktop Chrome, with one worker even locally: Payload locks a document an account has open, so two files opening the same panel document with different accounts at once would hit «Documento bloqueado». Specs matching `cuentas(-…)?.spec.ts` run in the `cuentas` project against the members server: the email flows through the HTTP API (`request`), and the `/entrar` screens, the `/cuenta` tabs, the header's account entry and the comments in a browser. With `SMOKE_BASE_URL` every project, `cuentas` included, points at that URL. `tests/unit/playwright-projects.test.ts` pins the split and that every project uses `SMOKE_BASE_URL` with no local server, after a project fixed to its own localhost failed every deploy's smoke in v1.14.0.
 
+In CI the suite runs in four parts ("E2E 1/4" to "4/4" in `.github/workflows/ci.yml`), each with its own empty Postgres service and one worker, on the Build job's `.next`, which the `.github/actions/next-build` composite action unpacks (`E2E_SKIP_BUILD=1`), so the run builds once. Playwright's `--shard` splits by test count, and the account specs, which come last, take about four times longer per test, so `PWTEST_SHARD_WEIGHTS=41:33:16:10` gives each part its share of the tests; without the weights the last part took three times as long as the second. The dev-gate suite runs only in the first part. `cuentas-juegos.spec.ts` (project `cuentas`) plays the map's daily challenge with mouse and keyboard and finds the account on the ladder, checks that without an account the challenge asks to sign in while free games stay open, and that a round's answer never reaches the browser before it answers (see [Games and monthly ladder](../members/games-and-ladder.md)).
+
 In CI both Playwright configs add `tests/e2e/flaky-reporter.ts` to the GitHub and HTML reporters, labelled «E2E», «Smoke» or «Modo dev». Playwright retries a failed test once in CI, so a flaky test would pass unseen; the reporter writes to the run's summary a table of every test that passed only on retry, with its file and line, how many times it failed and its first error, or a line saying none needed a retry. It never changes the result (`tests/unit/flaky-reporter.test.ts`).
 
 The members server also turns on the notice board and the soul trades (`BOARD_ENABLED=1`, `TRADES_ENABLED=1`), which stay off on the other servers, and sets `MEMBERS_GIFT_DISABLED=1`, so a new account is free whatever the date instead of getting the Christmas Premium gift.
@@ -715,7 +719,7 @@ When the panel has its own host (`PANEL_URL`), `SMOKE_PANEL_URL` names it: `smok
 
 ## Budgets
 
-`pnpm test:lhci` runs Lighthouse CI against the production path on its own `ta_web_lhci` database, three mobile runs per page against the `DESIGN.md` budgets (LCP, CLS, compressed JavaScript, image size and format). In CI it runs in its own four-part job (`LHCI_SHARD`), each part building on the cached `.next`. See [Performance budgets](performance-budgets.md).
+`pnpm test:lhci` runs Lighthouse CI against the production path on its own `ta_web_lhci` database, three mobile runs per page against the `DESIGN.md` budgets (LCP, CLS, compressed JavaScript, image size and format). In CI it runs in its own four-part job (`LHCI_SHARD`), each part on the Build job's `.next`. See [Performance budgets](performance-budgets.md).
 
 ## Fixtures
 

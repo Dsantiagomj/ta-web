@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9b26d90fafd5d2d3d007b407d196b2b1bcf5b66eb45b724d4cf14e3db3454273",
+  "pageVersion": "sha256:2851bc02a2d83f08b98126ffdde7d511d869cdaf887dc0f03492f31936d7cbc7",
   "claims": [
     {
       "id": "claim_b0331e8760f94b068d11341a79205b04",
@@ -175,8 +175,8 @@
           "version": "repo-lines-v1:sha256:911ef726055323bac0ec93caa72d62d9d4f43098794cbff8f35d9d416991c50c:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTYzNDMzZmYzNGMzN2M2ZGYxODg4NDFjZTRiNTQ5ZmUyMjhiNGM2YjczYmQ3ZjEzMjk0NjFlZGIzZjdkMDBkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWZhMGFjOWFiNzk5NWNkNTZjODU5NzRiNDc4ODNjMDM0NDk3ZjQ0ZjI0ZTExMGFhMjAwMjFiYTRjYzA5YzIyZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjMzMzMwMjYyYjNkY2MwNGJlNWU3MWU2OGRkYzNmOTI4MmIyYTVlMTI3YmJlMGNhZGE1NjFhYmEwY2U1ODcwOCJ9"
         },
         {
-          "resource": "repo://src/components/checklist/group-ui.ts#L438-L482",
-          "version": "repo-lines-v1:sha256:79c58559c836ba5e6c6d9713d9a30036ea1c347c354c78bb72decfa491e2746a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3NTljMDE1MTE4MmNhNzQ0NTljYmJjMmQ3MDY4M2JiZGUxNWNiNjYzNTQ0ZDhlZTNjZjM4YmVhNTJmOTk1ZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjlmNGQzOGMwYzQzMzc2NjBiMDNlNWY5NzkyMDUyZmJmNGE0NWQ4YzhmZjUyNmExM2EwYzVkODNhNzlkZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlNThjMmUyOWEyMzg0MWYyMzJmY2MyNzRlMWFmMjhhZTVkZjNjOTdhNmE0OTQwMjQ3OTE2YjAwODE5ZTMxOTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4YTFjYzY5YzY5YjY0MTZmMzE1NjFhZDM2YWI0OTZhMjU1NTIwODQ5MjI5Y2FiMWU1ODc4MGEyZjU4YTYwMWMifQ"
+          "resource": "repo://src/components/checklist/group-ui.ts#L441-L488",
+          "version": "repo-lines-v1:sha256:4dfed34235811f1294134043375a151b548de2d91fa407afc9ad614ba34279ee:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1MTBjM2RhOGY4YzU3MDFkZGQwNDBkYTZjM2MyZGM4NDg2ZTY3NGQ0ZGM4NmNiYjZlM2Q2NDgwYTlmODg3MzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNzY4MDNmYjhmNjY2NDcyOWJhOTY0OWI1ODFhYTUwNTA2NWM3Y2ZhZmU5MTBkNzVmYzg5N2Q1Nzk4OTJhYjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjYzc1YjExZTQwNjhlMWUxYzE4OTU4ZDU3NTkyODRlNTUyYzc4MTI4Nzc4ZmVjNjFiMDNiY2I0YzQ2NTI0NDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkNGQxMzlmNGZmNWI4MWU0ODgwMzA4NGUxNGI5ZGM5ZGI5Yjk4ZmE1NTAyNTA0MTVmNWVlYWI2NTQ3MDU2N2MifQ"
         },
         {
           "resource": "repo://tests/unit/group-ui.test.ts#L176-L389",
@@ -211,18 +211,22 @@
           "version": "repo-lines-v1:sha256:fc15a5f070ade9d15e70ec49b8f6dd2011790cbfdfa2948eaa909bdb5968aa38:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTU3OWZjZWExNjliOWY5OTRiYmFiOWZlMmE4MmVhODZhNDBiNzhhNjhmYWQ4NjMyMjE0Y2U4Mzk5MjRlYjRjNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIzNTI1ODljMzRkM2M2MDY4NTkzMWI2ZWNjNGQ1MDk5MWE3YzU2YzhmYmEyODk0MTE0NjU3NjkwMjcyY2FjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDhhOTEwYTllMjk0MzVhZmMxZGI0YzY0NTA0YWE1OGFlOTc2YTBhNDgxNTdmZmZjZjcyNzIyM2QyNTExMWNjYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjU5ZGJkMmM3OWI5NGRlZjhhM2I0YTgzNzdiNTdmNWJhOWQ3MWJjNmNmYmU3NjRlNDAwNzE3ZmJmNmMwMzE1YiJ9"
         },
         {
-          "resource": "repo://src/components/checklist/group-ui.ts#L469-L471",
+          "resource": "repo://src/components/checklist/group-ui.ts#L477-L479",
           "version": "repo-lines-v1:sha256:e247411c72c4c76d475b4565bf441406ffce9b31ab95a95ddf06be7e3e33998a:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWVjNmI5YTljODc4Y2RiNTI4YzkwN2VlMzYwMzk3ZWRhZTNmNTUxNTkzMjVjNGZkYjg5ODgwOGFmNmJkY2Q2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDYyYjdhYTViZjBiMGVjOGMyMTg1OWJlYWY1MTAwNjdjNTRmYjRjNDEzMjUxODFkZmYwYWJmNmNkMGNlZTc5OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDZkNGY0ZjhmZWQxYTEyZDZjNGZlMDViMjBiMTBjZGNmYjUwYjk1ODRkZTRhOGEwYWM4ZDc5ZmEwNmU0MGExYSJ9"
         }
       ]
     },
     {
       "id": "claim_1239d3794d214149a31271ce130ddba4",
-      "statement": "The group panel and its texts are a separate chunk loaded through onDemand: pointer entry or focus on the group button starts the download, a click while it loads opens the panel when it arrives unless the member pressed again or clicked elsewhere, and a failed load shows a toast.",
+      "statement": "The group panel and its texts are a separate chunk loaded through onDemand: pointer entry or focus on the group button starts the download, a click while it loads opens the panel when it arrives unless the member pressed again, clicked anywhere else or moved focus elsewhere, and a failed load shows a toast.",
       "evidence": [
         {
           "resource": "repo://src/components/checklist/group-ui.ts#L177-L199",
           "version": "repo-lines-v1:sha256:22e81702dfc81a5d37f58a3186e40a839df7ac488eff1535e672b709e9ff4a64:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNTg1YTg2NDIxNjg0MmY4MTdmNzA1M2QzMjU4MWI2MzFjN2I2OTc2YzY2ZDEzMzA3NDI2ZGFkMjI0ZWFiYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhZGVjMTgzZDU3MzY1MjJjZWExNmUyNGRhMDc4Yjk0NjY5YmJiNmE1N2QzOTIyMzEwYzhhZGVhODViZDI0MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2YzdhOGUyYTQ5MTMyNjY1NTQyMmQzMzJhOTM0ZjMxNmYyNTVlNzQwZWU0M2E0Yzc0YzQyNTkwNTc3NmUyZDEifQ"
+        },
+        {
+          "resource": "repo://src/components/checklist/group-ui.ts#L404-L433",
+          "version": "repo-lines-v1:sha256:9f0b9ad20d7eb0956b2ff0f531a10b43e819273108f4ef0eec04c7149ea8311e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlNzU0ZjVmNzJiNGM5OTRhY2M5OTBhN2E5MTg1ZWU4ZDgxZWFjN2ZkZWEwYmYxMjEzODVlZjgzNmY4M2VhZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmZjZhZGM4OWUyMDk4ZmM5NTJjZTY5NWRmNDAzNWI2YWI1MGRlYTA5MmE1ZTRiYzVkYTdmYTAyYTFlNTFjM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwY2QwYWVjMGFkMjdjNzlkNDZlNTcwZjU5MTZhOGEyMzJjNmE4NzVlMGE5MmEzNWE0MTczODMzOGI5Yzc3YTcifQ"
         },
         {
           "resource": "repo://src/components/checklist/group-ui.ts#L51-L52",
@@ -251,6 +255,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-25T09:00:32.948Z"
   }
 }

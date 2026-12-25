@@ -28,8 +28,12 @@ sources:
     resource: repo://scripts/backfill-summary-text.ts
   - id: openwiki-source-df920c845ac739b66691fa24
     resource: repo://scripts/build-block-thumbnails.ts
+  - id: openwiki-source-a9a5246828020bff813ba3c3
+    resource: repo://scripts/build-game-images.ts
   - id: openwiki-source-b90748180e499c1a3cece1bd
     resource: repo://scripts/changelog.ts
+  - id: openwiki-source-9e9b5d590910f91687420cd8
+    resource: repo://scripts/create-migration.ts
   - id: openwiki-source-71c840280649a7620f8e010f
     resource: repo://scripts/db-dev.ts
   - id: openwiki-source-b086b6b1802f507b0e5a4c8f
@@ -70,6 +74,8 @@ sources:
     resource: repo://scripts/links-audit.ts
   - id: openwiki-source-52bd7f492006181f268b8ce3
     resource: repo://scripts/media-sizes.ts
+  - id: openwiki-source-daca0c6ab730b2b5e2b2ff66
+    resource: repo://scripts/migration-snapshots.ts
   - id: openwiki-source-7ad9a198e69c253980868284
     resource: repo://scripts/redirects/build-stub-redirects.ts
   - id: openwiki-source-13a4a70459b559cdd8e4d8fd
@@ -104,17 +110,17 @@ sources:
     resource: repo://tests/unit/stale-pages-notice.test.ts
   - id: openwiki-source-5aa24ca81d57174a70968ace
     resource: repo://tests/unit/start-script.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Local development
 
 ## Prerequisites
 
-- Node 24, at least 24.22.1 (`engines.node` is `>=24.22.1 <25`; `.nvmrc` says `24`).
+- Node 24, at least 24.22.3 (`engines.node` is `>=24.22.3 <25`; `.nvmrc` says `24`).
 - pnpm 11 (`packageManager` pins `pnpm@11.24.0`; `corepack enable` picks it up).
 - No Docker and no local Postgres: `pnpm db:dev` runs Postgres 17 from the `embedded-postgres` package.
 - Optional, for the AI review in the pre-commit hook: `gga` and a logged-in Claude Code CLI. Without `gga` the hook warns and continues.
@@ -192,8 +198,9 @@ Commit both with the change. CI fails when `src/payload-types.ts` is stale. Afte
 | `pnpm guides:summary-text <dir> [--apply] [--remote] [--production]` | Rewrites the summary text (Prerrequisitos, Necesitarás, Recompensas) of guides imported before two importer fixes, only where a field still holds what the last import wrote. Dry run without `--apply`. See [Squarespace import](../data/squarespace-import.md) |
 | `pnpm guides:backfill <dir> [--apply] [--remote] [--production]` | Brings guides imported before two importer changes up to date: restores the closing sentence from the cached Squarespace page and turns monster lists into fight blocks. Dry run without `--apply`; run after `pnpm data:quests`. See [Squarespace import](../data/squarespace-import.md#bringing-imported-guides-up-to-date) |
 | `pnpm media:sizes [--remote] [--production]` | Generates the missing AVIF/WebP sizes of `media` files uploaded before Payload generated them; safe to rerun. Against a non-local database it needs `--remote`, in production `--production`. See [Media storage](../media/storage.md#backfilling-missing-sizes-pnpm-mediasizes) |
+| `pnpm games:images [--upload]` | Prepares the `/juegos` games from DofusDB, once and by hand: refreshes the map and monster catalogs in `src/lib/games/`, writes the game images to `tmp/juegos/` and, with `--upload`, uploads the missing ones to the R2 bucket of the `S3_*` variables under `juegos/`. The site never calls DofusDB during play. See [Games and ladder](../members/games-and-ladder.md) |
 | `pnpm zones:backgrounds [--apply] [--remote] [--production]` | Fetches from DofusDB the zone background of every subarea that published quest guides and achievement pages use and that has none yet; without `--apply` it only lists them. Run it after the `zone_backgrounds` migration and a `pnpm data:refresh`. Against a non-local database it needs `--remote`, in production `--production`. See [Zone background](../frontend/zone-background.md#pnpm-zonesbackgrounds) |
-| `pnpm migrate:create <name>` | Writes a new migration |
+| `pnpm migrate:create <name>` | Runs `payload migrate:create` through `scripts/create-migration.ts`, then deletes every schema snapshot (`.json`) in `src/migrations/` except the newest, the only one Payload reads to compute the next migration |
 | `pnpm changelog [<version>]` | Adds to «Sin publicar» in `CHANGELOG.md` the PRs merged into `origin/main` since the last release that the file does not name yet, one draft line each; with a version, that section becomes the version's and the approved news for readers move to it (see [News page](../pages/news-page.md)). Safe to repeat; needs `gh` signed in. Normal PRs never edit `CHANGELOG.md`. See [Deployment and releases](../operations/deployment.md) |
 | `pnpm review:release [--since <ref>] [--dry-run]` | AI review of everything between the last release tag and `origin/main`, run by hand before `release.yml`; needs the `claude` CLI. See [Release review](release-review.md) |
 | `pnpm generate:types`, `pnpm generate:importmap` | Regenerate Payload's types and admin import map |

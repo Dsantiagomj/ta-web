@@ -24,6 +24,10 @@ sources:
     resource: repo://src/components/members/premium/PremiumLock.tsx
   - id: openwiki-source-d93ff663569ecbe6cd53bbf8
     resource: repo://src/components/members/suscripcion/PlanCard.tsx
+  - id: openwiki-source-c01ef43dae269cd4f82d8603
+    resource: repo://src/components/premium/GiftWindow.tsx
+  - id: openwiki-source-170fa2f906d0899a3adc46d8
+    resource: repo://src/components/premium/premium-page.css
   - id: openwiki-source-dc5329e7e86b7a74872c49ca
     resource: repo://src/components/premium/premium-strings.ts
   - id: openwiki-source-a7f9524df4d6d73cb0557551
@@ -68,10 +72,10 @@ sources:
     resource: repo://tests/integration/member-list.test.ts
   - id: openwiki-source-0f56d070a52aeec9d627f3ad
     resource: repo://tests/unit/member-viewer-isr.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Premium entitlements and billing
@@ -104,7 +108,7 @@ Public pages are cached once for everyone (see [Request pipeline](../architectur
 Premium surfaces never say how Premium was obtained or how to pay: there is no checkout yet, so every call to action points to `/premium`.
 
 - **`PremiumLock` and `PlanTag`** (`src/components/members/premium/PremiumLock.tsx`) are stateless and render on server or client. The lock is a sentence naming what is locked, a lock icon in the Premium colour and a «Ver Premium» link to `/premium`, never the colour alone. The `inline` variant sits next to the locked control; the `slot` variant is a dashed card where the Premium action would go, with «Ver Premium» as a secondary button. `PlanTag` names the plan from `/api/me` in words: «Premium» in the Premium tone, «Cuenta gratis» and «Premium terminado» neutral.
-- **`/premium`** (`src/app/(frontend)/premium/[[...ruta]]/page.tsx`) is one page for everyone: ISR with `revalidate = 3600` (so the Christmas gift line goes away on its own within the hour) or regenerated when the site settings are saved, never reading the session or entitlements, so there is no «already Premium» variant. It gets the Discord link from the site settings and the free device count from `freeSessionLimit`. Its title and description come from `indexMetadata` with its own texts (`premiumStrings.seo` in `premium-strings.ts`, which holds the page's copy), because it is shared and listed in the sitemap like an index. While the gift is open (`giftOpen`) it adds a line saying every account has Premium until 31 December. `PremiumPage` shows a «Muy pronto» block with a Discord button, a Free vs Premium comparison table (characters, «Hasta 99» with Premium from `PREMIUM_PROFILE_LIMIT`, devices at once, ads, then one row per Premium tool), what Premium includes, a note on the free device limit, what stays free, and an FAQ that says extra characters are kept read-only after Premium ends. The sitemap (`src/app/sitemap.xml/route.ts`) adds `/premium` and `/novedades` explicitly because no panel document backs them.
+- **`/premium`** (`src/app/(frontend)/premium/[[...ruta]]/page.tsx`) is one page for everyone: ISR with `revalidate = 3600` or regenerated when the site settings are saved, never reading the session or entitlements. It gets the Discord link from the site settings and the free device count from `freeSessionLimit`. Its title and description come from `indexMetadata` with its own texts (`premiumStrings.seo` in `premium-strings.ts`, which holds the page's copy), because it is shared and listed in the sitemap like an index. While the gift is open and accounts are fully on (`giftOpen` and `membersMode` `on`, because the gift asks the visitor to create an account) it passes `GIFT_ENDS`, and `PremiumPage` renders three cards inside `GiftWindow`: one inviting a signed-out visitor to create an account or sign in (both returning to `/premium`), one telling a Premium member they already have it, and the usual «Muy pronto» card. CSS picks the card from the `data-premium` and `data-member` attributes the theme script sets on `<html>` (see [Theme and mode](../frontend/theme-and-mode.md)), and `GiftWindow` sets `data-over` at the gift's end by the browser clock, so a cached copy from before stops offering it. Without the gift the page shows only the «Muy pronto» block with a Discord button. Then come a Free vs Premium comparison table (characters, «Hasta 99» with Premium from `PREMIUM_PROFILE_LIMIT`, devices at once, ads, then one row per Premium tool), what Premium includes, a note on the free device limit, what stays free, and an FAQ that says extra characters are kept read-only after Premium ends. Comparison rows whose values are words shrink their text on phones, and below 24rem the row name takes the full width with the two values under it. The sitemap (`src/app/sitemap.xml/route.ts`) adds `/premium`, `/juegos` with each game and `/novedades` explicitly because no panel document backs them.
 - **«Suscripción»** (`/cuenta/suscripcion`, force-dynamic) renders `PlanCard` from `account.plan` and the configured device limit. Free shows 1 character, the device limit and ads, with a «Ver Premium» primary button; Premium shows up to `PREMIUM_PROFILE_LIMIT` (99) characters, all devices and no ads, with an «Activo» tag; lapsed shows that extra characters can be seen but not edited, the device limit and «Volver a Premium». The card shows no end date, because the account does not store one for the member yet.
 - **Themes**: Bonta, Brâkmar and Ocre are Premium-only; see [Theme and mode](../frontend/theme-and-mode.md#premium-themes-and-the-hint).
 
@@ -131,7 +135,7 @@ Grants without payments are made from the «Cuentas de la web» view at `/admin/
 
 ## Christmas gift
 
-Every account created before 2026-12-31 23:59:59.999 in Spain (`GIFT_ENDS` in `src/lib/members/gift.ts`) is born with Premium until that moment: `giveSignUpGift` (`sign-up-gift.ts`) inserts a `manual` row with plan `navidad-2026`, status `active` and that end, the same plan the existing accounts received by hand, so the panel lists and revokes it like any grant. `MEMBERS_GIFT_DISABLED=1` turns it off early, and past the end everything stops on its own. The sign-up screens, `/cuenta/bienvenida` and `/premium` show a gift line while it is open (see [Member accounts and sign-in](accounts-and-auth.md#christmas-gift)).
+Every account created before 2026-12-31 23:59:59.999 in Spain (`GIFT_ENDS` in `src/lib/members/gift.ts`) is born with Premium until that moment: `giveSignUpGift` (`sign-up-gift.ts`) inserts a `manual` row with plan `navidad-2026`, status `active` and that end, the same plan the existing accounts received by hand, so the panel lists and revokes it like any grant. `MEMBERS_GIFT_DISABLED=1` turns it off early, and past the end everything stops on its own. The sign-up screens and `/cuenta/bienvenida` show a gift line while it is open, and `/premium` its gift cards (see [Member accounts and sign-in](accounts-and-auth.md#christmas-gift)).
 
 ## Billing adapter
 

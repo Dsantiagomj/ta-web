@@ -18,6 +18,8 @@ sources:
     resource: repo://src/components/mode-toggle/ModeToggle.tsx
   - id: openwiki-source-494435f3df1838e49db8671d
     resource: repo://src/components/mode-toggle/strings.ts
+  - id: openwiki-source-170fa2f906d0899a3adc46d8
+    resource: repo://src/components/premium/premium-page.css
   - id: openwiki-source-07f81967fe216b5934ba29f8
     resource: repo://src/components/site/AccountSlot.tsx
   - id: openwiki-source-46dd74b36a0234facf9d5720
@@ -66,10 +68,10 @@ sources:
     resource: repo://tests/unit/theme-picker.test.tsx
   - id: openwiki-source-ca22a46c7864184d49dc01b8
     resource: repo://tests/unit/theme.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Theme and mode
@@ -120,7 +122,7 @@ Because the script may change `data-mode`, `data-theme` and add `data-js`, `data
 
 ## Premium themes and the hint
 
-Public pages are stored once for everyone and the server reads no cookies, so before first paint the head script only has the hint to decide whether a Premium theme may show. The hint is not a check. The check is `applyPremium` in `src/components/theme-picker/picker-ui.ts`: `AccountSlot` calls it with every `/api/me` answer `getMe` gives it, which exist only when a session hint cookie, such as this Premium hint, made the browser ask (see [Site header, footer and search](site-shell-and-search.md#account-slot)). An answer without a boolean `signedIn` (a failed or odd response) changes nothing. Otherwise it writes the hint for one year when the answer says `premium: true` or deletes it, toggles `data-premium` on `<html>`, and sets `data-theme` to `resolveTheme` of the saved `ta-theme` cookie with that entitlement, syncing the gear's name even while the menu is closed. It never rewrites `ta-theme`. A signed-out answer also deletes this device's leftover offline copies, checked with the shared `OFFLINE_KEY` (see [Saved guides and offline](../members/saved-guides-and-offline.md)). An answer without Premium also removes the «Seguir donde ibas» record (`RESUME_KEY`), since the privacy policy says that key is used only with Premium, and dispatches `NO_PREMIUM_EVENT` so whatever the page still holds lets it go. `applyPremium` lives in `picker-ui.ts`, not in a module of its own, so `AccountSlot` reuses that chunk instead of adding another `import()` to the guide's JavaScript.
+Public pages are stored once for everyone and the server reads no cookies, so before first paint the head script only has the hint to decide whether a Premium theme may show. The hint is not a check. The check is `applyPremium` in `src/components/theme-picker/picker-ui.ts`: `AccountSlot` calls it with every `/api/me` answer `getMe` gives it, which exist only when a session hint cookie, such as this Premium hint, made the browser ask (see [Site header, footer and search](site-shell-and-search.md#account-slot)). An answer without a boolean `signedIn` (a failed or odd response) changes nothing. Otherwise it writes the hint for one year when the answer says `premium: true` or deletes it, toggles `data-premium` on `<html>`, toggles `data-member` with `signedIn` (since 2026-12-24, so `/premium` stops inviting someone who already has an account to create one; see [Premium and billing](../members/premium-and-billing.md)), and sets `data-theme` to `resolveTheme` of the saved `ta-theme` cookie with that entitlement, syncing the gear's name even while the menu is closed. It never rewrites `ta-theme`. A signed-out answer also deletes this device's leftover offline copies, checked with the shared `OFFLINE_KEY` (see [Saved guides and offline](../members/saved-guides-and-offline.md)). An answer without Premium also removes the «Seguir donde ibas» record (`RESUME_KEY`), since the privacy policy says that key is used only with Premium, and dispatches `NO_PREMIUM_EVENT` so whatever the page still holds lets it go. `applyPremium` lives in `picker-ui.ts`, not in a module of its own, so `AccountSlot` reuses that chunk instead of adding another `import()` to the guide's JavaScript.
 
 ## Client modules: mode-client and mode-system
 

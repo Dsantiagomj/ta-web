@@ -10,6 +10,8 @@ sources:
     resource: repo://src/components/admin/devices/DevicesView.tsx
   - id: openwiki-source-481d464f7eef8aafdc744a0f
     resource: repo://src/components/members/entrar/entrar-server.ts
+  - id: openwiki-source-c3290456d3cb09cb7509ab79
+    resource: repo://src/lib/comments/store.ts
   - id: openwiki-source-061aa56473c897f733632192
     resource: repo://src/lib/members/auth.ts
   - id: openwiki-source-b5f27e3b24f020fe430aa8be
@@ -26,6 +28,10 @@ sources:
     resource: repo://src/lib/members/sign-up-cap.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
+  - id: openwiki-source-d0e416580d80f9f5758252a2
+    resource: repo://tests/integration/board-safety-http.test.ts
+  - id: openwiki-source-82ff428f808895a93fe4d76d
+    resource: repo://tests/integration/board-write-http.test.ts
   - id: openwiki-source-2ebdf2cdfcaf612b2db594f1
     resource: repo://tests/integration/member-device-report.test.ts
   - id: openwiki-source-1a8353b6ee6aa5a97eb938bf
@@ -34,10 +40,10 @@ sources:
     resource: repo://tests/integration/member-signup-cap.test.ts
   - id: openwiki-source-552fc3e3e43b89814ea48a83
     resource: repo://tests/integration/trade-safety-http.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Sign-up limits and account blocks
@@ -110,7 +116,7 @@ The day has two halves. The first is open to anyone up to the per-IP cap. The se
 - OAuth callbacks come back as `?error=MEMBER_BLOCKED` on `/entrar`.
 - The verification link would otherwise answer the error as JSON to a browser, because `autoSignInAfterVerification` asks for a session; the `memberBlocks` plugin turns that response on `/verify-email` into a 302 to `/entrar?error=MEMBER_BLOCKED`.
 
-`blockMember` holds the member row (doing nothing for a deleted member), takes the member's comment lock, inserts the block (repeating it is a no-op), deletes the member's sessions and cancels their soul trades in progress in one transaction, retried on a deadlock because trades cross the other person's account deletion; then it ends the member's live connections (`endMember`). The session cookie cache can keep an open tab alive for at most 5 more minutes. `unblockMember` deletes the row, and the member can sign in again.
+`blockMember` holds the member row (doing nothing for a deleted member), takes the member's comment lock, inserts the block (repeating it is a no-op), deletes the member's sessions and cancels their soul trades in progress in one transaction, retried on a deadlock because trades cross the other person's account deletion; then it ends the member's live connections (`endMember`). The session cookie cache can keep an open tab alive for at most 5 more minutes, so the community features do not rely on the session alone: comments, the notice board and soul trades ask `barredByPanel` and `isBarred` (`src/lib/comments/store.ts`), which count an account block like a comments block, so nothing the blocked member wrote is shown and they cannot write during those minutes (see [Quest comments](quest-comments.md) and [Notice board](notice-board.md)). `unblockMember` deletes the row, and the member can sign in again.
 
 ## The /admin/dispositivos report
 
@@ -122,5 +128,6 @@ The buttons are server actions. Each call reads the panel user again from Payloa
 
 - `tests/integration/member-devices.test.ts`: the cookie is identical for new, existing and out-of-beta emails, IPs are stored as HMACs, the fourth sign-up from one browser is a 403 that creates nothing, sign-ups older than 30 days stop counting, an email sign-up counts once whether or not it creates an account while a failed one does not, Google counts only created accounts, Google is refused from a full browser, and simultaneous sign-ups from one browser (email, Google and Discord mixed) never pass the limit, with the same email sent twice taking one place.
 - `tests/integration/member-signup-cap.test.ts`: the daily cap and `0`, `emailSignUpOpen` matching the server, the same answer inside and outside the beta, Google unaffected, the per-IP cap, the network reserve (one per new network, the IPv6 /48, no reserve without an IP), concurrent sign-ups at the last slot, and the slot returned whole on a rejection, partly on a 200 without an account, and not at all when the account is later deleted.
+- `tests/integration/board-write-http.test.ts`, `board-safety-http.test.ts`, `member-comments.test.ts` and `member-comments-http.test.ts` repeat their panel-block cases for a whole-account block with the session still alive.
 - `tests/integration/trade-safety-http.test.ts` also checks that an account block, like a comment block, cancels the member's trades in progress.
 - `tests/integration/member-device-report.test.ts`: the shared-browser report and its ordering, blocking that ends sessions and refuses email, Google and the verification link, idempotent block and unblock, and the administrator-only check.

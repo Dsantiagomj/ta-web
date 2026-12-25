@@ -36,10 +36,10 @@ sources:
     resource: repo://tests/unit/start-script.test.ts
   - id: openwiki-source-3cc3bac17c893a0f803fb3a1
     resource: repo://tests/unit/wait-for-database.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Deployment and releases
@@ -62,7 +62,7 @@ The service is described as code with `railway/iac`. Railway does not read this 
 
 | Setting | Value |
 |---|---|
-| Builder | Railpack, `RAILPACK_NODE_VERSION=24.22.2` |
+| Builder | Railpack, `RAILPACK_NODE_VERSION=24.22.3` |
 | Build | `pnpm build` |
 | Start | `node --no-deprecation --max-semi-space-size=16 node_modules/next/dist/bin/next start`: Next without pnpm in front, because with `pnpm start` the pnpm process stayed alive only to launch it, 0.14 GB that Railway bills. The flags are those of `pnpm start` in `package.json`: no deprecation warnings and V8's new-object space capped at 16 MB |
 | Memory | `MALLOC_ARENA_MAX=2`: glibc creates up to eight malloc arenas per core and never returns what is left loose in each, so the Next process took 970 MB with a 160-310 MB heap (measured in production on 2026-12-03) |
@@ -89,7 +89,7 @@ Only `production` declares the `game-data` service (`resources: [postgres, web, 
 | Setting | Value |
 |---|---|
 | Source | None: the release workflow deploys it with the web |
-| Build | Railpack with `RAILPACK_NODE_VERSION=24.22.2`; the build command only echoes, because `payload run` transpiles the script and the Next build is not needed |
+| Build | Railpack with `RAILPACK_NODE_VERSION=24.22.3`; the build command only echoes, because `payload run` transpiles the script and the Next build is not needed |
 | Start | `pnpm data:refresh --schedule` |
 | Cron | `0 5 * * 3`: Wednesdays at 05:00 UTC (midnight in Colombia), after Ankama's usual Tuesday patch and half an hour before the `db-backup` dump at 05:30 UTC |
 | Restart policy | `NEVER`: each DofusDB request already retries for about 2 minutes; a run that still fails is not restarted and stays in «Refrescos de datos» until next week or the panel's «Traer ahora» |

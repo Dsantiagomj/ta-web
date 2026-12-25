@@ -36,6 +36,8 @@ sources:
     resource: repo://src/lib/planner/client/strings.ts
   - id: openwiki-source-fab989e861c1d7f1b4d790cd
     resource: repo://src/lib/site/cached-read.ts
+  - id: openwiki-source-ce29dd4e64286822b1a3eb97
+    resource: repo://src/lib/site/linked-pages.ts
   - id: openwiki-source-4ce53faeba840c49a0c7717e
     resource: repo://src/lib/site/read-access.ts
   - id: openwiki-source-0541138ab33ba7b069dd2d9c
@@ -46,10 +48,10 @@ sources:
     resource: repo://tests/unit/dofus-guide-page.test.ts
   - id: openwiki-source-e5664fd020f70db255ed74ad
     resource: repo://tests/unit/dofus-sheet.test.tsx
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Dofus guide page
@@ -74,7 +76,7 @@ A guide in state `preparing` has no page: the query filters it out for visitors,
 `readDofusGuide` (`src/lib/dofus-guides/queries.ts`) always runs with the viewer's permissions (`overrideAccess: false`), taking them from `readAccess` and `VISITOR` (`src/lib/site/read-access.ts`):
 
 1. Return null for a reserved or malformed slug (`isGuideSlug`), before any query.
-2. Find the guide by slug at depth 2, populating only the Dofus item's name and image and the Necesitarás items. A visitor gets `draft: false` and `state: published` only; a preview reads drafts as the panel user.
+2. Find the guide by slug at depth 2, populating only the Dofus item's name and image and the Necesitarás items, and of every page a rich text links only what its link needs (`LINKED_PAGES` in `src/lib/site/linked-pages.ts`: slug, and state or legacy link where the collection has one), so a linked guide never comes whole with its body and screenshots. A visitor gets `draft: false` and `state: published` only; a preview reads drafts as the panel user.
 3. Collect the IDs of the achievement pages and quest guides its parts link, including the guides of Torre's own quest rows, and load them **as a visitor**, even in preview: an unpublished achievement page or quest guide does not appear. Achievement pages come with their quests (name, minimum level, start positions, DofusDB ID) and the achievement icon; quest guides with their slug, title and quest (with the same quest fields).
 4. Find the published quest guide of every quest of those achievements, keyed by quest.
 5. Load the NPCs that start those quests, and the quests of loose quest guides, for their right-facing render.
@@ -83,7 +85,7 @@ A guide in state `preparing` has no page: the query filters it out for visitors,
 8. Find the first published checklist (in Torre's order) whose `dofusGuide` is this guide, for the checklist card.
 9. Read the game items that the lines of «Recompensas» name (`readNoteItems` with `dofusRewardNames`, the same reader the achievement page uses for its notes).
 
-`readDofusList` returns every Dofus guide a visitor can read, sorted by `order` then `name`, with the Dofus item's image (the egg) and counts of achievements and quests. Its parts are populated with only what the counts need (each linked quest guide's `slug`, each achievement page's `quests`): at depth 2 they used to bring every linked guide and page whole with its media, about 5,700 media rows per call, and the Dofus menu reads the list on every page. The counts only include what a visitor can read: an achievement page counts when it has a published version, with its number of quest rows, and a loose quest counts when its guide has one. The index and the header menu use the same list (see [Dofus guides index and menu](dofus-guides-index.md)).
+`readDofusList` returns every Dofus guide a visitor can read, sorted by `order` then `name`, with the Dofus item's image (the egg) and counts of achievements and quests. Its parts are populated with only what the counts need (`LINKED_PAGES` for linked pages, each achievement page's `quests`): at depth 2 they used to bring every linked guide and page whole with its media, about 5,700 media rows per call, and the Dofus menu reads the list on every page. The counts only include what a visitor can read: an achievement page counts when it has a published version, with its number of quest rows, and a loose quest counts when its guide has one. The index and the header menu use the same list (see [Dofus guides index and menu](dofus-guides-index.md)).
 
 ## View model
 

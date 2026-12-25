@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:67de3a5a835c0bd7210174782a05cafdcbdd62a065d7a7628a33c285e25133bb",
+  "pageVersion": "sha256:fe4c6c4deb0019ffbf2e6e62e49d9d262fb410031a21279222fe6c8d38e3ed5d",
   "claims": [
     {
       "id": "claim_0247357b3c684808a9b2deb68e08b516",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://src/lib/news/news.json#L1-L40",
-          "version": "repo-lines-v1:sha256:aa1d79e6b02393604e94ae7ff5d8bc311208734540f88b9f3d8c63d78a7acf7e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2OTcyMmZkMWE4MzQ5M2Q0MGMzNWEwNjllOGRmNzk4ZTA5NzQ4ZTRhMTE3YmFiN2QyZDBjYTg5ZjhjM2RjYjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0ZmE4MDFkZmI0NmQ1NDM5OTU4NmUzMGNhYmM5YzFkZGM4NDA3YmQxZWVhNmMxNTNkNDI5ZDEzMTAwYTllN2IifQ"
+          "version": "repo-lines-v1:sha256:15f309455952df8c45f2a5c4e2107f8bf83aa9882dc11479b1f5c5e9e80c9d3f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2OTcyMmZkMWE4MzQ5M2Q0MGMzNWEwNjllOGRmNzk4ZTA5NzQ4ZTRhMTE3YmFiN2QyZDBjYTg5ZjhjM2RjYjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0ZmE4MDFkZmI0NmQ1NDM5OTU4NmUzMGNhYmM5YzFkZGM4NDA3YmQxZWVhNmMxNTNkNDI5ZDEzMTAwYTllN2IifQ"
         },
         {
           "resource": "repo://src/lib/news/news.ts#L1-L53",
@@ -42,11 +42,11 @@
     },
     {
       "id": "claim_7906e48dabeb4adfa389e2a07616b8b1",
-      "statement": "AGENTS.md requires a PR that adds something readers notice to write it in next with approved false, in player language without versions, PRs, technical words, counts, switched-off features or ads, and only the owner's approval of the texts allows approved true.",
+      "statement": "The deploy rules require a PR that adds something readers notice to write it in next with approved false, in player language without versions, PRs, technical words, counts, switched-off features or ads, and only the owner's approval of the texts allows approved true.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L142-L142",
-          "version": "repo-lines-v1:sha256:e2a9b63d3e766d784edfed5bd5d26dbd905478923590e3f0f0310fda668da856:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTJhOWI2M2QzZTc2NmQ3ODRlZGZlZDViZDVkMjZkYmQ5MDU0Nzg5MjM1OTBlM2YwZjAzMTBmZGE2NjhkYTg1NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTJhOWI2M2QzZTc2NmQ3ODRlZGZlZDViZDVkMjZkYmQ5MDU0Nzg5MjM1OTBlM2YwZjAzMTBmZGE2NjhkYTg1NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODdmYmY5YmY4Y2VlMzIyNzU1NTU2NmYwMmVhZjUzMjY3YzdjMGI0NGU4YjI1NmYyZjFkMzQzMzEyOTQ3OTcyZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmJlMTk0MTlmNDIzZGNiYWRkMmM1MzIyOTNjYWNhYzQwNjIyZDcwOWFjOWZiZjFlNTJhYTA2ZDVmYjMxYzE4ZCJ9"
+          "resource": "repo://docs/agents/deploys.md#L14-L14",
+          "version": "repo-lines-v1:sha256:e2a9b63d3e766d784edfed5bd5d26dbd905478923590e3f0f0310fda668da856:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTJhOWI2M2QzZTc2NmQ3ODRlZGZlZDViZDVkMjZkYmQ5MDU0Nzg5MjM1OTBlM2YwZjAzMTBmZGE2NjhkYTg1NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTJhOWI2M2QzZTc2NmQ3ODRlZGZlZDViZDVkMjZkYmQ5MDU0Nzg5MjM1OTBlM2YwZjAzMTBmZGE2NjhkYTg1NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjlkMWEzMTY1M2UzZWM3OTIyN2U0ZmIzZTJlYjFjZDczOGVhMGJjODJkYTcyZTNhN2E4ODVhMTYzMTQyMDg3OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmJlMTk0MTlmNDIzZGNiYWRkMmM1MzIyOTNjYWNhYzQwNjIyZDcwOWFjOWZiZjFlNTJhYTA2ZDVmYjMxYzE4ZCJ9"
         }
       ]
     },
@@ -123,23 +123,23 @@
       "statement": "The footer links /novedades through NEWS_PATH, the sitemap appends it with lastModified from the newest day, and novedades is a reserved slug and one of the proxy's own routes.",
       "evidence": [
         {
-          "resource": "repo://src/app/sitemap.xml/route.ts#L42-L48",
-          "version": "repo-lines-v1:sha256:b2418c2c3c2b75838be6caeae9e400b01786042d85761d558c0bb48f7fc5e6cc:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVkMzdkMDVhMTIyNDE2Y2U1MTgwNDgwYTBkN2YxZGVlOTUzNTFiZWFmOGQwYzBjOTZmMjEwMGJmZDE3ZDFlNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzA2NDhmNzdmZDVhOWM2M2IzY2RkMGFmNDlkYWExMjk5MjIwYjc1NDFlODhjYTE3ZWZlMWE2YTExNGI5ZmYyYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWY2MDRhNmE5ODc4YjU4N2YzYzRmZDk2NDllNjA1ZGI1NzAzMjJlNjZhMzM3OTVhNDE0ZGM1YTJmMjQ3Zjg4OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmVlNTVhMDljYzY0YjA1NDEzMTljZWY5NTAyMmQyZGIxNmU1ZDhjMmU0YTIwYWQ4MDIyNTkwNzc4ZDVmNzI4OSJ9"
+          "resource": "repo://src/app/sitemap.xml/route.ts#L44-L52",
+          "version": "repo-lines-v1:sha256:0249c638568607f03313d51533d215ff15e63a4ecdb8decd505354b2c8ffd08b:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVkMzdkMDVhMTIyNDE2Y2U1MTgwNDgwYTBkN2YxZGVlOTUzNTFiZWFmOGQwYzBjOTZmMjEwMGJmZDE3ZDFlNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWY2MDRhNmE5ODc4YjU4N2YzYzRmZDk2NDllNjA1ZGI1NzAzMjJlNjZhMzM3OTVhNDE0ZGM1YTJmMjQ3Zjg4OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODNlY2RmYWM2OTQ2NTU1OWU5MDkxYmFjMTNlYmNiNTY3MzFjN2Y3ZDhhYmRhNDk3ZjZkOWRmMDZkMjY0ZTY4YSJ9"
         },
         {
           "resource": "repo://src/components/site/SiteFooter.tsx#L99-L99",
           "version": "repo-lines-v1:sha256:c3e92eb222484128c4a2eecb6712da92df7cbc45abfa871ec64b773fa9e104e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzNlOTJlYjIyMjQ4NDEyOGM0YTJlZWNiNjcxMmRhOTJkZjdjYmM0NWFiZmE4NzFlYzY0Yjc3M2ZhOWUxMDRlMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzNlOTJlYjIyMjQ4NDEyOGM0YTJlZWNiNjcxMmRhOTJkZjdjYmM0NWFiZmE4NzFlYzY0Yjc3M2ZhOWUxMDRlMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWVmZjVjMGUyMjliZjNhMzdmZTM3ODNhNzYzM2VlYmYwN2Q5NmNkZjFkY2NjMDk5MTA4ODRlYjk3ZjZkNDk3NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTgxNDkzMTI2NDBjMWMyNDZjZjhhOTgyYjZiYjFiNDMyMDUzY2VlMTI4ZGIzNTRmNWUwYmQ4ZGM3MmJkMmYxYyJ9"
         },
         {
-          "resource": "repo://src/lib/guides/slug.ts#L37-L38",
-          "version": "repo-lines-v1:sha256:1816b2b235b7669434c7ebd5b6f76c41da2dea7636c055e8b90f373276d15336:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTRlYTRiNGYxNzg4ZjAzNTg1YWRmM2VlMWIyZTU1ZGQyNjdiNDIyZWNmYTk3Y2ZhYmY5NzliMzNhM2Q3YThlZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTRiZWJkNGFmNTY5YTA4MjY1OWY2OTMyMjA4MzE5NTdhMGY0ODRmNTk3MTAxOGEwZGNkNzY1MjY4ZWQxOWMxOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzJkZjg5YzA1MWQ3MGZhY2Q4YmQ1NTFlNTBjNDU1YjYxN2U0NmE0NmViNjEzYzJjOGY0MDA5Mjc1MWRhMGZlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmRlYjIwODM4ZDJmYWM1NWIyMGM1ZTQwOTJkMDY5YTMwM2IwZjBkODFkYzg4ODg3ZjM5MWNhMzc3NDA1ZmExZCJ9"
+          "resource": "repo://src/lib/guides/slug.ts#L39-L40",
+          "version": "repo-lines-v1:sha256:1816b2b235b7669434c7ebd5b6f76c41da2dea7636c055e8b90f373276d15336:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTRlYTRiNGYxNzg4ZjAzNTg1YWRmM2VlMWIyZTU1ZGQyNjdiNDIyZWNmYTk3Y2ZhYmY5NzliMzNhM2Q3YThlZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTRiZWJkNGFmNTY5YTA4MjY1OWY2OTMyMjA4MzE5NTdhMGY0ODRmNTk3MTAxOGEwZGNkNzY1MjY4ZWQxOWMxOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjRiYThkNGMzYzE2ZGJmNWQwODQ2MTc1NjdjZGUxNDAxNGRlMDhlNDUxNDdhNTkzMjhhNjYzN2E0OWIwODExMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmRlYjIwODM4ZDJmYWM1NWIyMGM1ZTQwOTJkMDY5YTMwM2IwZjBkODFkYzg4ODg3ZjM5MWNhMzc3NDA1ZmExZCJ9"
         },
         {
           "resource": "repo://src/lib/news/path.ts#L1-L2",
           "version": "repo-lines-v1:sha256:953beceb44d1cc20c65a05519aedb30ca5db5cfb9d21cc2e80c5c25c97c61317:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjAxZDYxZGZlOThmYzQzNmJlMDEzNzFhYjc4NDRhMWY5ZjY4NWU2NTI5MTFhY2UwZDExOTdkOWUyN2Q0YjhjOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTExYWNkMGM2ZDgwODAzYzJkOTE2ZDdkYzg3NWViMWZhNmQ5MzAyZjJmOTdhZDE4MTQzOTc1Yzg3MmVlNDQ5ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
-          "resource": "repo://src/lib/redirects/known-slugs.ts#L145-L145",
+          "resource": "repo://src/lib/redirects/known-slugs.ts#L147-L147",
           "version": "repo-lines-v1:sha256:9fa35b64d8cfe65981c32884fb989da0027b05782bc10f20d30ebed3f931e33b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWZhMzViNjRkOGNmZTY1OTgxYzMyODg0ZmI5ODlkYTAwMjdiMDU3ODJiYzEwZjIwZDMwZWJlZDNmOTMxZTMzYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWZhMzViNjRkOGNmZTY1OTgxYzMyODg0ZmI5ODlkYTAwMjdiMDU3ODJiYzEwZjIwZDMwZWJlZDNmOTMxZTMzYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDVmYTVmZDc1Zjk5ZDQwZTZhMTE5ODFjYTE2YTJiNTgwMDdmNzE3MTMzODU5YmExNTE0NmRkY2JmNTJlZGVlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjYyNDFkMGJjZjQxOWRjZTA1ZmU5MDA2YzIwNWI0NjFiMDA1MzU4M2E0YmU1ZTY3YzA0NDkwMjg4NzZjMzM2NyJ9"
         }
       ]
@@ -157,6 +157,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-25T09:00:32.948Z"
   }
 }

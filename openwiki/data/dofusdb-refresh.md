@@ -40,6 +40,8 @@ sources:
     resource: repo://src/lib/achievements/dungeon-report.ts
   - id: openwiki-source-cccb36aaa2b11479c43f1674
     resource: repo://src/lib/achievements/ensure-pages.ts
+  - id: openwiki-source-e73131df56ebe53f18c77bc5
+    resource: repo://src/lib/achievements/queries.ts
   - id: openwiki-source-6fb0b5f4df5054d4e6c27dc0
     resource: repo://src/lib/concurrency.ts
   - id: openwiki-source-2ad419cae2f45e97a3ca23d7
@@ -130,10 +132,10 @@ sources:
     resource: repo://tests/unit/refresh-row-failures.test.ts
   - id: openwiki-source-5db8a19b61baf85b34ca8da2
     resource: repo://tests/unit/stale-pages-notice.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # DofusDB game data refresh
@@ -368,7 +370,7 @@ After the NPCs, `ensureAchievementPages` creates a metalogro for each category u
 
 ### Game images
 
-Then `gameImageTargets(payload)` collects the items and monsters some page shows: items in quest rewards (level tiers included) and needs, in achievement rewards, in achievement page rewards, in guide needs lists and in a guide's reward items and level tiers; monsters in quest needs, in guide fight blocks (also inside steps), a metalogro's representative when it is a monster, and every dungeon boss (about 140), so a dungeon note shows its boss whichever guide names it. It also walks every document, drafts included, of the collections Torre links game data in by hand and no hook imports (`HAND_LINKED`: Dofus guides, checklists, standalone pages, class pages and dungeon pages): `collectGameLinks` takes any `item` (Necesitarás rows), any `monster` (fight blocks, also inside steps, and souls) and any checklist step's `bosses`, at any depth, skipping `importSnapshot`, plus a Dofus guide's own Dofus item. So what Torre links by hand has its image before he publishes. Drafts count. It also imports the icons of items a note only names, which the pages draw with their icon although nothing links them: the item names in a quest guide's «Necesitarás» notes (`noteItemNames`, with or without a detail in brackets), in its «Otras recompensas» and rewards text (`rewardNoteNames`), and in a Dofus guide's rewards text (`dofusRewardNames`), resolved to stored items by `readNoteItems`. The whole catalog is tens of thousands of items, so only these are imported. It reads every collection page by page (`allDocs`, 100 documents a page sorted by id, `pageSize` overridable in tests) rather than in one unpaginated query, because the guides carry their whole body and together take a lot of memory.
+Then `gameImageTargets(payload)` collects the items and monsters some page shows: items in quest rewards (level tiers included) and needs, in achievement rewards, in achievement page rewards, in guide needs lists and in a guide's reward items and level tiers; monsters in quest needs, in guide fight blocks (also inside steps), a metalogro's representative when it is a monster, and every dungeon boss (about 140), so a dungeon note shows its boss whichever guide names it. It also walks every document, drafts included, of the collections Torre links game data in by hand and no hook imports (`HAND_LINKED`: Dofus guides, checklists, standalone pages, class pages and dungeon pages): `collectGameLinks` takes any `item` (Necesitarás rows), any `monster` (fight blocks, also inside steps, and souls) and any checklist step's `bosses`, at any depth, skipping `importSnapshot`, plus a Dofus guide's own Dofus item. So what Torre links by hand has its image before he publishes. Drafts count. It also imports the icons of items a note only names, which the pages draw with their icon although nothing links them: the item names in a quest guide's «Necesitarás» notes (`noteItemNames`, with or without a detail in brackets), in its «Otras recompensas» and rewards text (`rewardNoteNames`), and in a Dofus guide's rewards text (`dofusRewardNames`), resolved to stored items by `readNoteItems`, which looks the names up through the name-key indexes of `items_locales` (see [Achievement page](../achievements/achievement-page.md)). The whole catalog is tens of thousands of items, so only these are imported. It reads every collection page by page (`allDocs`, 100 documents a page sorted by id, `pageSize` overridable in tests) rather than in one unpaginated query, because the guides carry their whole body and together take a lot of memory.
 
 `refreshGameImages` (`src/lib/dofusdb/game-images.ts`) then imports their art into `media`, four at a time:
 
@@ -401,7 +403,7 @@ The steps stay in the same order as before: items and monsters finish before any
 
 The limit comes from `options.concurrency`, which defaults to `DEFAULT_WRITE_CONCURRENCY` (8). `pnpm data:refresh` sets it from `DOFUSDB_WRITE_CONCURRENCY` through `writeConcurrencyFromEnv`: empty or unset gives 8, and anything that is not an integer of at least 1 throws before Payload starts. See [Environment configuration](../architecture/configuration.md#dofusdb-write-concurrency).
 
-Each concurrent write holds one connection from the Postgres pool. `src/payload.config.ts` sets no `max` on the pool, so pg's default of 10 applies; 8 leaves room for the reads the refresh also makes, and `.env.example` advises not going above 9.
+Each concurrent write holds one connection from the Postgres pool. `src/payload.config.ts` sets the pool's `max` to 10, pg's default written out; 8 leaves room for the reads the refresh also makes, and `.env.example` advises not going above 9.
 
 Measured locally, the write phase took 8.3 s with 1 write at a time and 4.5 s with 8. Local writes are CPU-bound, so the gain there is modest. Against a deployed database each write waits on network round trips, so the gain should be larger, but it has not been measured on Railway's Postgres yet.
 

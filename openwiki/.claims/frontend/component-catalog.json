@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3b3a02fd0b6b98edd7eaec624a0d7af7f2830672b57ed987b14357afb2a2a19d",
+  "pageVersion": "sha256:a7e009bf5a63401170ce06c8f60c9f35283e02543b4b8f5cafb765732ebc0ad0",
   "claims": [
     {
       "id": "claim_f3ff1b5273ca4d9da69117d030c9914e",
@@ -132,11 +132,11 @@
     },
     {
       "id": "claim_f154317670f740e493112640a67ecef0",
-      "statement": "lighthouserc.cjs measures the home page, the seeded quest guide, the seeded achievement page, /metalogros, /guias-dofus, /checklists, the seeded Dofus guide, the seeded checklist and /novedades, so /sistema is not part of the Lighthouse CI budgets.",
+      "statement": "lighthouserc.cjs measures the home page, the seeded quest guide, the seeded achievement page, /metalogros, /guias-dofus, /checklists, the seeded Dofus guide, the seeded checklist, /novedades and /juegos, so /sistema is not part of the Lighthouse CI budgets.",
       "evidence": [
         {
-          "resource": "repo://lighthouserc.cjs#L16-L29",
-          "version": "repo-lines-v1:sha256:d9df8aaa770de16ef85c3e7df8b3b862e676b68513c3225d7c01e3462db27779:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNWNkNjdjM2JkM2IxNGIyMDE2Mjg2ODQ3YWYxNjRlNDlhMGZjZDEyNTNmOGNiYTg1MzhlNzI0NmMxMjVhNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4YTM0OWRlN2U0NGY0MjY3Yjc4M2I4ZGMxMjRjOTgyZmM3ZWUxOTkxNjFhZWRlM2JkOTUzNzk1MTYyN2NmY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1Yjg5YzA4ODBmNDQ0MDU4M2MyYjNhYzE2OWRjNGM0MGQ0Yzk1MTI1NTY1ZTFhM2UzOTE0ZDk3ZDlkMjA4NWUifQ"
+          "resource": "repo://lighthouserc.cjs#L16-L30",
+          "version": "repo-lines-v1:sha256:59780c27adc71529df7c04be4c95513970b9f094fe739f949042460dd201cd0d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNWNkNjdjM2JkM2IxNGIyMDE2Mjg2ODQ3YWYxNjRlNDlhMGZjZDEyNTNmOGNiYTg1MzhlNzI0NmMxMjVhNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4YTM0OWRlN2U0NGY0MjY3Yjc4M2I4ZGMxMjRjOTgyZmM3ZWUxOTkxNjFhZWRlM2JkOTUzNzk1MTYyN2NmY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1Yjg5YzA4ODBmNDQ0MDU4M2MyYjNhYzE2OWRjNGM0MGQ0Yzk1MTI1NTY1ZTFhM2UzOTE0ZDk3ZDlkMjA4NWUifQ"
         }
       ]
     },
@@ -371,6 +371,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-25T09:00:32.948Z"
   }
 }

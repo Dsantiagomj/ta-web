@@ -8,10 +8,10 @@ sources:
     resource: repo://.gga
   - id: openwiki-source-50a18d054b596a7ed0eeffb0
     resource: repo://next.config.ts
-  - id: openwiki-source-b1bc2291357c00cbd2100149
-    resource: repo://patches/%40payloadcms__ui%403.92.1.patch
-  - id: openwiki-source-1f1fccc1624794a21587226f
-    resource: repo://patches/payload%403.92.1.patch
+  - id: openwiki-source-48ee205dc1922f5fc46dd343
+    resource: repo://patches/%40payloadcms__ui%403.97.0.patch
+  - id: openwiki-source-2ee21185abc5673b03ea1b3c
+    resource: repo://patches/payload%403.97.0.patch
   - id: openwiki-source-40275cb92c3610938f16ade3
     resource: repo://pnpm-workspace.yaml
   - id: openwiki-source-f360caa73852aff62a028b6d
@@ -40,6 +40,8 @@ sources:
     resource: repo://src/endpoints/zone-background.ts
   - id: openwiki-source-2ad419cae2f45e97a3ca23d7
     resource: repo://src/lib/db/database-url.ts
+  - id: openwiki-source-4b5d5f535aba77bcb5a09fa3
+    resource: repo://src/lib/game-data/name-key.ts
   - id: openwiki-source-47a80445306e82d0ef444872
     resource: repo://src/lib/media/storage.ts
   - id: openwiki-source-0d30456024aefaadb609beee
@@ -56,10 +58,10 @@ sources:
     resource: repo://tests/unit/payload-ui-getdata-patch.test.ts
   - id: openwiki-source-98d5ddb014a0fd4d678f6f2a
     resource: repo://tsconfig.json
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Payload CMS configuration
@@ -87,7 +89,7 @@ Payload 3 runs inside the Next.js process. There is one config, `src/payload.con
 | `typescript.outputFile` | `src/payload-types.ts` | Generated types, committed |
 | `db` | `postgresAdapter` | See below |
 | `onInit` | Pool error listener | See below |
-| `sharp` | `sharp` | Reads image dimensions and generates the image sizes on upload. A pnpm patch (`patches/payload@3.92.1.patch`, listed under `patchedDependencies` in `pnpm-workspace.yaml`; see [Patches to Payload](#patches-to-payload)) makes Payload skip the AVIF sizes of an animated GIF, WebP or TIFF; see [Media storage](../media/storage.md) |
+| `sharp` | `sharp` | Reads image dimensions and generates the image sizes on upload. A pnpm patch (`patches/payload@3.97.0.patch`, listed under `patchedDependencies` in `pnpm-workspace.yaml`; see [Patches to Payload](#patches-to-payload)) makes Payload skip the AVIF sizes of an animated GIF, WebP or TIFF; see [Media storage](../media/storage.md) |
 | `plugins` | `[mediaStorage()]` | The S3/R2 storage adapter for `media` |
 
 ### Database adapter
@@ -95,8 +97,8 @@ Payload 3 runs inside the Next.js process. There is one config, `src/payload.con
 The Postgres adapter takes its migration directory (`src/migrations`), whether to push the schema, and pool options from two resolver functions:
 
 - `push: shouldPushSchema(process.env)` is true only when `NODE_ENV` is `development`, which means only under `next dev`. Payload would otherwise push by default whenever `NODE_ENV` is not `production`, including when it is unset.
-- `afterSchemaInit: [withMemberTables]` adds the member tables of `src/lib/members/schema.ts` (accounts, sessions, profiles, progress, entitlements, avatars, comments with their reports and blocks, the shared rate-limit counter, the browsers each account used (`member_device`), blocked accounts (`member_block`), the hashed tokens of sessions closed by the free-account session limit (`member_closed_session`), per-account step notes (`member_note`), the old per-character notes it replaced, kept one more release for a rollback (`member_step_note`), saved guides (`member_saved_guide`) checklist groups with their members (`member_group`, `member_group_member`), the once-per-account import offer answer (`member_import_offer`) and the undoable progress import batches with their rows (`member_progress_import`, `member_progress_import_row`), the notice board's posts with their people, messages and reports and each member's board blocks (`member_post`, `member_post_person`, `member_post_message`, `member_post_report`, `member_mute`; see [Notice board](../members/notice-board.md)), and the soul trades' offering characters, held-back souls, trades with their items per round, events, reports and undoable counter changes (`member_trade_list`, `member_trade_hold`, `member_trade`, `member_trade_item`, `member_trade_event`, `member_trade_report`, `member_trade_change`; see [Soul trades](../members/soul-trades.md))), which are not Payload collections, to the Drizzle schema so the dev push and the migrations know them (see [Member accounts and sign-in](../members/accounts-and-auth.md)).
-- `pool.connectionString: resolveDatabaseUrl(process.env)`, with `connectionTimeoutMillis: 5000` so acquiring a connection never waits forever on a stuck database.
+- `afterSchemaInit: [withMemberTables, withCatalogIndexes]` adds the member tables of `src/lib/members/schema.ts` (accounts, sessions, profiles, progress, entitlements, avatars, comments with their reports and blocks, the shared rate-limit counter, the browsers each account used (`member_device`), blocked accounts (`member_block`), the hashed tokens of sessions closed by the free-account session limit (`member_closed_session`), per-account step notes (`member_note`), the old per-character notes it replaced, kept one more release for a rollback (`member_step_note`), saved guides (`member_saved_guide`) checklist groups with their members (`member_group`, `member_group_member`), the once-per-account import offer answer (`member_import_offer`) and the undoable progress import batches with their rows (`member_progress_import`, `member_progress_import_row`), the notice board's posts with their people, messages and reports and each member's board blocks (`member_post`, `member_post_person`, `member_post_message`, `member_post_report`, `member_mute`; see [Notice board](../members/notice-board.md)), and the soul trades' offering characters, held-back souls, trades with their items per round, events, reports and undoable counter changes (`member_trade_list`, `member_trade_hold`, `member_trade`, `member_trade_item`, `member_trade_event`, `member_trade_report`, `member_trade_change`; see [Soul trades](../members/soul-trades.md)), and each member's daily challenge rounds (`member_game`; see [Games and monthly ladder](../members/games-and-ladder.md))), which are not Payload collections, to the Drizzle schema so the dev push and the migrations know them (see [Member accounts and sign-in](../members/accounts-and-auth.md)). `withCatalogIndexes` (`src/lib/game-data/name-key.ts`) adds the catalog indexes Payload does not declare: the two name-key indexes of `items_locales` (DofusDB name and Torre's corrected name) that the lookup of items by name uses, and one on `monsters_numbers.parent_id`.
+- `pool.connectionString: resolveDatabaseUrl(process.env)`, with `max: 10` (pg's default, written out because during a deploy two webs share the database with `game-data` and the backup) and `connectionTimeoutMillis: 5000` so acquiring a connection never waits forever on a stuck database.
 - `pool.onConnect` attaches an `error` listener to every new client. While Drizzle has a client checked out, `pg` removes the pool's own listener from it, so without this one a connection lost mid-transaction would crash the process. The listener only logs (`Conexión de Postgres prestada perdida`); the code that owns the transaction gets the failure, nothing retries the transaction, and `pg` discards the dead client when it is released.
 
 `onInit` attaches an `error` listener to the `pg` pool. An idle connection can drop (a database restart or a network cut); without the listener, an error on an idle client would crash the Node process. With it, the error is logged (`Conexión de Postgres perdida en el pool`) and the pool replaces the client.
@@ -105,10 +107,10 @@ Details are in [Database and migrations](../data/database.md).
 
 ### Patches to Payload
 
-Two pnpm patches, registered under `patchedDependencies` in `pnpm-workspace.yaml`, change Payload 3.92.1. `pnpm install` fails when a patch no longer applies after an upgrade; redo it with `pnpm patch <package>@<version>`, or drop it if Payload fixed the problem.
+Two pnpm patches, registered under `patchedDependencies` in `pnpm-workspace.yaml`, change Payload 3.97.0. `pnpm install` fails when a patch no longer applies after an upgrade; redo it with `pnpm patch <package>@<version>`, or drop it if Payload fixed the problem.
 
-- `patches/payload@3.92.1.patch` makes `createImageSizes` skip the AVIF sizes of an animated upload (see [Media storage](../media/storage.md)). It also makes `getSiblingData` and `getDataByPath` index the form keys once per form state (`formFieldKeys`) instead of scanning every key on each call, and adds `rowLabelData` to `payload/shared`, which returns the same object while none of a row's fields changed.
-- `patches/@payloadcms__ui@3.92.1.patch` caches the form's `getData()` per form state, makes each array row label (`RowLabelProvider`) read only its own row through `useFormFields` and `rowLabelData`, and makes `ArrayRow` mount a collapsed row's fields only after the row was opened once. The client bundle is minified, so each hunk there is one long line.
+- `patches/payload@3.97.0.patch` makes `createImageSizes` skip the AVIF sizes of an animated upload (see [Media storage](../media/storage.md)). It also makes `getSiblingData` and `getDataByPath` index the form keys once per form state (`formFieldKeys`) instead of scanning every key on each call, and adds `rowLabelData` to `payload/shared`, which returns the same object while none of a row's fields changed.
+- `patches/@payloadcms__ui@3.97.0.patch` caches the form's `getData()` per form state, makes each array row label (`RowLabelProvider`) read only its own row through `useFormFields` and `rowLabelData`, and makes `ArrayRow` mount a collapsed row's fields only after the row was opened once. The client bundle is minified, so each hunk there is one long line.
 
 Payload's form reducer returns a new state object on every change and never mutates the old one, so the state object works as the cache key. Together with the project's `perFormState` selectors (see [Panel editing aids](panel-editing-aids.md)), this took a 200-step checklist (about 18,000 form fields) from minutes to open a step to about a second. Client-side validation now runs only for rows that were opened; the server still validates everything on save. `tests/unit/payload-form-helpers-patch.test.ts` compares the patched helpers with a copy of the original code, and `tests/unit/payload-ui-getdata-patch.test.ts` fails if an upgrade drops the ui patch.
 
@@ -146,7 +148,7 @@ The quest guide components are client components (`'use client'`) that read the 
 
 ## Next.js integration
 
-`next.config.ts` wraps the Next config with `withPayload(nextConfig, { devBundleServerPackages: false })`, then with Sentry's `withSentryConfig`. It also sets a webpack `extensionAlias` so `.js` imports resolve to `.ts`/`.tsx` sources, and pins the Turbopack root to the repo directory. `experimental.serverActions.bodySizeLimit` is `10mb`: the panel saves each document with a Server Action, and a long checklist goes past Next's 1 MB default. It turns on `experimental.globalNotFound`, so a path no route owns gets the site's Spanish 404 (`src/app/global-not-found.tsx`) rather than Next's English one, a risk with two root layouts. It also reads `distDir` from `NEXT_DIST_DIR` and adds the `Cache-Control` headers of `/img/*` and `/buscar` (see [Request pipeline](../architecture/request-pipeline.md#build-level-settings-that-affect-requests)).
+`next.config.ts` wraps the Next config with `withPayload(nextConfig, { devBundleServerPackages: false })`, then with Sentry's `withSentryConfig`. It also sets a webpack `extensionAlias` so `.js` imports resolve to `.ts`/`.tsx` sources, and pins the Turbopack root to the repo directory. `experimental.serverActions.bodySizeLimit` is `10mb`: the panel saves each document with a Server Action, and a long checklist goes past Next's 1 MB default. `experimental.turbopackMinifyBeforeChunking` is `false`: Next 16.5 minifies each module before joining them into chunks, which added about 600 bytes gzip to every page, and pages sit close to their budgets (see [Performance budgets](../testing/performance-budgets.md)). It turns on `experimental.globalNotFound`, so a path no route owns gets the site's Spanish 404 (`src/app/global-not-found.tsx`) rather than Next's English one, a risk with two root layouts. It also reads `distDir` from `NEXT_DIST_DIR` and adds the `Cache-Control` headers of `/img/*` and `/buscar` (see [Request pipeline](../architecture/request-pipeline.md#build-level-settings-that-affect-requests)).
 
 ## Extending the CMS
 

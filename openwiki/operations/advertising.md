@@ -38,10 +38,10 @@ sources:
     resource: repo://tests/unit/ad-networks.test.ts
   - id: openwiki-source-6fae1772cb09867ac07a4ac6
     resource: repo://tests/unit/ads.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Advertising
@@ -96,7 +96,7 @@ Administrators can paste the whole `<script>` tag a network gives them. A `befor
 
 ## Content Security Policy
 
-`src/lib/site/csp.ts` adds the `https:` scheme to `script-src`, `style-src`, `img-src`, `font-src`, `connect-src` and `frame-src` only when `adsEnabled` and `servesAds(pathname)` are both true. AdSense does not support an origin allowlist because its ad domains change without notice, and Seedtag brings its own buyers. `http:` is never allowed, the other directives stay unchanged, and the panel, `/entrar` and `/cuenta` keep their closed policy (see [Security headers and CSP](security-headers-and-csp.md)).
+`src/lib/site/csp.ts` adds the `https:` scheme to `script-src`, `style-src`, `img-src`, `font-src`, `connect-src` and `frame-src` only when `adsEnabled` and `servesAds(pathname)` are both true. AdSense does not support an origin allowlist because its ad domains change without notice, and Seedtag brings its own buyers. `http:` is never allowed, the other directives stay unchanged, and the panel, `/entrar` and `/cuenta` keep their closed policy (see [Security headers and CSP](security-headers-and-csp.md)). Documents that serve ads also drop `report-uri`: what the CSP blocks there is attempted by the networks' own scripts (`eval`, video from `blob:`) on every visit with nothing to fix in the site, and those reports buried real errors in Sentry. Only the reporting changes; the same things are blocked with or without it.
 
 ## Tests
 

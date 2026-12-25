@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c59872d858e98902bf424ec28917a0a677ceb2bb7a27304a5fa990cbbdeafe42",
+  "pageVersion": "sha256:a1b6247024a4ed06da0f518084d9157590d9f14ccba6e9282437364fc06bd762",
   "claims": [
     {
       "id": "claim_93262fb2f5024ce793cdd746a57b16e6",
@@ -69,8 +69,8 @@
       "statement": "readAchievementPage runs with overrideAccess false, returns null for slugs that are not guide slugs, and for visitors only returns pages with draft false and state published, so a preparing page has no public page.",
       "evidence": [
         {
-          "resource": "repo://src/lib/achievements/queries.ts#L43-L62",
-          "version": "repo-lines-v1:sha256:ef4dab4ae44c9c87320da598b4e9e5549fa3ac42ae42bc86445895fabd84cfe0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4OTZlZWE1MDVlYmU1NzdiOWY0YTVjYjRkMmIwMGFkMDJiOGZlYjhjZDViNjg5N2EyYWIwNjIwM2NjYTQzODMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4MGQ0YTIyZWVhOGJmNTZiZTc4ZjQyNzcyYTY4MWNlNzNmODA4NDFhZjIwMWU3N2E3ZDBjM2VjMThlYTllOGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhNzgyYmFmNWZiNmMxNTUwOThhOWQxYTdiMGZlOWFhMzFlZjVmNzI5OTIxZDM0ZTdmYTNiOGFjNzBiNzEwZTQifQ"
+          "resource": "repo://src/lib/achievements/queries.ts#L46-L67",
+          "version": "repo-lines-v1:sha256:79cfdb8b8b8819c0493e856df10e092b3c2cb08416984a57d05c0ec0b4ec0103:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiYmI4OTY1ZWJhMmU3ODE5ZWY4YmVlMzJkNGU2N2EyMzI1N2U3ZWQ3OGIzNGZkYTAzNzYyZTg4ZDY1OGNiMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2NGEyZDA1NTQwNjUzOTc1ZGQyZWQzNGMzMWRjNGU2M2NkODlmOGNmNjExOTA0ZmQ0YmQxMDEwNjU0NWU4MTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1YjI1YjkwNWExMTg0NjNlNjg2MjRjZTc1ODI4ZmNmNmM0OTZlNjVkNGM0NGU2MDE3NjkxOWQ2NjZmZTNkYTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3OTdhN2Y3YTY3NGFlZjBiMWM3NDA0ODY0MTFmMmE0OTc1ZDgyYmUxMjI3MTljYTYyYjU1Yjg0OTFjNTRkYzYifQ"
         },
         {
           "resource": "repo://src/lib/site/read-access.ts#L4-L17",
@@ -83,8 +83,8 @@
       "statement": "readAchievementPage also loads the sibling pages of the same metalogro sorted by order then name, the published guides of the page's quests and their prerequisites, and the NPCs that start each quest.",
       "evidence": [
         {
-          "resource": "repo://src/lib/achievements/queries.ts#L62-L135",
-          "version": "repo-lines-v1:sha256:5c6f733a2ad731191f40b46271690b58515258318dc56beba2d1738295c7af35:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4OTZlZWE1MDVlYmU1NzdiOWY0YTVjYjRkMmIwMGFkMDJiOGZlYjhjZDViNjg5N2EyYWIwNjIwM2NjYTQzODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YjE5ODJlOGRkNzQ4MTE4MTQ2YjM5YTJkMDA2MmY0MDgxZTM0Nzc5Yjg2NzVjMjM0YzRmYjEyNGRjMzkzOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBiZmNjZGMxNDljZDYxMzY4MThiMTYyMWY0OGU1Yjc2NjUxMTNlYzRjOTkzNGE5MGEwYTgxOWQ3NWE3OTEyZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwOTg5MzcxZjNlYTQ3ZGRiOGFlNDk5MjBmOTE2NzAwNDEyZmYyYTk5ZGNkZjk1YzdkOTczODYzYjk5NWZiYWIifQ"
+          "resource": "repo://src/lib/achievements/queries.ts#L71-L143",
+          "version": "repo-lines-v1:sha256:1fab47ec2c184903fea590a3367cf847c3bf636b116f6cf938409dff4b833099:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhMjc2MjlhMGE1ZDI0MmQwMTlkYzZiZTgyZWEyYjI1MjlkNWFhN2MwOTk1Y2MxOTI0ZGVjOTZlMjdkNDliMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MjM3NWIxZmY2NWUwZTJjYzZkY2QwMmM3ZWM5M2U4NTgxZTcwODEwMGQyOTRjYmJhOWY1YTNkNTUxZjcxZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3OTdhN2Y3YTY3NGFlZjBiMWM3NDA0ODY0MTFmMmE0OTc1ZDgyYmUxMjI3MTljYTYyYjU1Yjg0OTFjNTRkYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4YzcxYTM5YzdkNmRmMzI3OGQwNGM5NDA3Y2RmMmNiOWFlZTUwNDZiMzA2MTU5MGUyMWJiNjI1ODAzYTgzYTQifQ"
         }
       ]
     },
@@ -125,8 +125,8 @@
           "version": "repo-lines-v1:sha256:9d7e6066c3ff66432a4c763fc45d953aeb9d424ac98417216bb873ea88556cd4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlNTM0ZGZhNGIxMmQwMzJiYzE3MmQ4ZTljNDliNjRkOTcxYzYyMTdiYTgzMzM0MjJiMmNiNGU1ZWU5NGY0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkNDVjNzE3OTU1YzZmNjhjYmM1MmZiZDE5M2UyNmQ3ZDkxNmEyNTNiMjY0OGQ0MWIxOTFhNDVmZmJlZDAzMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyMDgwYjQ1ODE1N2Y0MjM2OTFlM2U3Y2M0ODM3MDg3MzJjYWQyNTAwNWU5MjNjZjVlZmJkMDE1ODI5ZDY3ZjIifQ"
         },
         {
-          "resource": "repo://src/lib/guides/need-notes.ts#L104-L113",
-          "version": "repo-lines-v1:sha256:c08d5ac5b411966e14ef661acf6a53abee7d579822d14ac71fbd7bf4bc325f75:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkMjVmNTFiMmUyYzA2MzcwZWZkM2RmOTE1NTJmMjg2ZTRhZjAwNzdjYTNhODJkOWQzNDllNjNlZDVhMjY1NTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2M2YzOWRjYjliYzUyYzBiN2I3NWVjMTNjZTI3NmQwY2JiM2M1ZTEwMTZiYzExZjcyZjZlOTQxOWY1ZDZhYmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1MTUzODc0Zjk4ZWJjMjU2Y2M2NjJhMzU5ZjBiZmQ3ZDA5YjkyNjM5OWZkYzEwZjdjZTg4ZGEzOTc2OTAxNWYifQ"
+          "resource": "repo://src/lib/guides/need-notes.ts#L105-L115",
+          "version": "repo-lines-v1:sha256:79f7c84d3b38902a9081e81d4e1b1a133e66ded7f8ff0a9734792e27c91b7021:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhMTMyNDhlYzdhM2Q1MTFlZmM5OTZmZWRlMjIyNDg4ZmYzNDY5MDE2NzJhZGVlZTYwNmFkM2IwZjcyNmU3NmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmMDFjMzYwMWMzYzdkZGEzODMyNGFiMDI3ODNkOWFmNjBjYzI1MGY5NTQ2ZmZlNGVjMDdiNzhjNWM4NzgxZjIifQ"
         },
         {
           "resource": "repo://src/lib/guides/need-notes.ts#L52-L81",
@@ -177,8 +177,8 @@
       "statement": "findGuideAchievement returns the first published achievement page (by order then name) containing the guide's quest, with its metalogro, the row position and the row count, which the guide uses for its breadcrumb and 'Misión N de M'.",
       "evidence": [
         {
-          "resource": "repo://src/lib/achievements/queries.ts#L200-L233",
-          "version": "repo-lines-v1:sha256:4ee63b32142427bc282e1ec586d724b732638adf4ff09a874a4127383e479d8e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmMTJiODFhZGEyODNlOWEzOTlkYjMxZjMyODEwNWE5Y2YwZGQ0OTU1ZmVhOTQzNmFiZjgxNTNhNDQ4NTI1YzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiMjQ5Y2MxNmU5M2YyNGRhZTU3YWU4MmRkYWVmYjI2YjhkYzU2NWM1OWEyMjNiMmViNzVkMTZhYWZkYjNhODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiNTVjMGQ2YmVkMDU4Nzc0OWRlNmQ4N2QyYzI2ZGEyNTgzNTJlYzRiY2YxZTFjNmJlMjgyNWQzMTI3NzFlMDgifQ"
+          "resource": "repo://src/lib/achievements/queries.ts#L235-L268",
+          "version": "repo-lines-v1:sha256:3989061eb45877ed3d7f4ebcdc8a37ef6cd791ddf5118f84332f66e29f8d5891:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDUzMmMzMzkyOTc0Y2E2YTljYWVjN2I3YmUyOTQ4MTM5ZjgyNDEyZmQ0NmYwMDgxYWU3NGNlN2YyMTY2OWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmY2JlOTUzMDMxYzQwYWY2NTg0M2VkMDE4NDFmY2M5NTg1ZTZkMzZmNzQzZjdkNWFkMjY3MDI5Y2E2ZGViMjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiOWVmMDdkM2JhODVjMWFiMjU1Mjg3YjgwMjI4YWEwMDI4MmZjZjI0ZDA1N2RmNGNhMWQ2OWRjODJjYWQyOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3MDkzY2FmNzE2NTQ3OWMxNmNkZTZhYzA3NzZhZWVkZjYyOWIxMjI1ZDYxMzExZTBhZWIzY2NjZDU3OWEyNWYifQ"
         }
       ]
     },
@@ -249,8 +249,8 @@
       "statement": "readAchievementPage reads the game items whose exact name a guide note uses and the boss image of each dungeon note, passing Torre's dungeon picks.",
       "evidence": [
         {
-          "resource": "repo://src/lib/achievements/queries.ts#L133-L139",
-          "version": "repo-lines-v1:sha256:f9fde7f00b3ecec42a8dff7f19a96700285cd6bf8fda1b52532b528eae6784a8:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmYyMmM3MWExYjQ5MzY4NGExYThhNjlhM2IyMmY1NTgyOTIyYzRkNDk4YWFhMTk2ZjA3ZjQ0Yjc0ZmY4NWY0OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTkyMzc1YjFmZjY1ZTBlMmNjNmRjZDAyYzdlYzkzZTg1ODFlNzA4MTAwZDI5NGNiYmE5ZjVhM2Q1NTFmNzFlYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDg3MjRlZTg0N2Q5YzMxODEyM2RlOTA3MWQ4YTM2MzExMDNiMGZhOTVhMGRmYzc3NDYyMmM4MWJkYjBiZjdjNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjhjNzFhMzljN2Q2ZGYzMjc4ZDA0Yzk0MDdjZGYyY2I5YWVlNTA0NmIzMDYxNTkwZTIxYmI2MjU4MDNhODNhNCJ9"
+          "resource": "repo://src/lib/achievements/queries.ts#L145-L150",
+          "version": "repo-lines-v1:sha256:1f58d07c6d7b2824b988ad5ce74a5d3210b83f5f0937a96d9d0c75384b1ecbb3:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTI4YmFkN2E2NjU0ODYwNjA5NjBlMDhhZmUyMzRmZmQ2YWUzZTVjNmNiMWYyZTlhYjk0YzMzNDI4MGExNjM1OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTg0Mzk1NmE1ODBjNzkzNmY4ZTk4ZTZmODFiMTY3M2JmODI2Mzk1NmM3ODU3Nzc0NTMxMjhlNjBjNmVjM2ZhMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTA2NjM5NmI2YmYwZTIxYjI0YjYxMGFjYzM1NWVjMDliNjRmNGUwZWZiNDc1MWZlYmE2ZGI4ZTZlNGU5M2ZkZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjFlZDkzNjcxZWNmYjdmMjNiOWRlZTkyYzk5NzM4ZDFmODYwZmVkYmJjMzU5NTMyOWIzMWVkOWE2NjJiYzAyNyJ9"
         }
       ]
     },
@@ -399,8 +399,8 @@
       "statement": "An achievement page's zone background is resolved inside the cached read by readZoneBackground, from the page's own background or else the subarea of the first quest in its quest list.",
       "evidence": [
         {
-          "resource": "repo://src/lib/achievements/queries.ts#L140-L144",
-          "version": "repo-lines-v1:sha256:46ce1a55e636a8f5d891a04ab93902ceb3cd8c7835a04316909442f04938a0c3:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjRjZDc1YmJlMWViYjQ0ZDQ5YzQyOTBiYWJhN2Y4Yzk5M2I4OTVmNDM1NDNhOTY5NzhiNjg3MzJjYTc3ODY2NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIzNTI1ODljMzRkM2M2MDY4NTkzMWI2ZWNjNGQ1MDk5MWE3YzU2YzhmYmEyODk0MTE0NjU3NjkwMjcyY2FjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjBkMDk5MTU4ZDgwNzFiZjkxOGY2MjBmYjQ0Y2M5NjBkYjFjM2YxMzNlMzFjMWI3ZWNhMzllMTIxMzFiODg5NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWU1YmY2NWFiYTQzNDhiN2IyZDU5OGM0ODBmNjkyNWZiMDEzMjI2NzdjYmFkMDdkOWU3MTZjYjRlYzBlYTdmZSJ9"
+          "resource": "repo://src/lib/achievements/queries.ts#L151-L155",
+          "version": "repo-lines-v1:sha256:dfb863aa7c6f8a7687fb272c0ecd1bb3d8f6517bd6a67f7499c92a9d0d57f4e9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTNkZjZjM2YwNzhmN2I0NjRkNDdmMTQ2YWY5MGNjMjc5MThiMTk1MGIzMTY5MGFiMTgyYTAyZGQ4NjQwYjdmNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDk1ZmEwZjExMTdiNWVhNDA0MzQxNDBkZGUxYTM0MGM3MjBkZGJmMzI2MjEyZTE5MTgzOGQ0YjE1NmQzMTZiYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTNmZjYzZWE2ZjA4ZWE2ODU3N2QwYTY4NzNkMjFhYmI5Mzg1NzFjNzA3MmRjZDkxNmJmZmRjYmMzODUyZDdlNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTYwOGZlYzZkZGQxNzA1MjBiOWU1ZWUwMzdmZjY2NWFmMTBiMGIzOTI1NTgwZWY0ODBhOTMzYWVlZDhlMWQ2NyJ9"
         },
         {
           "resource": "repo://src/lib/zones/background.ts#L37-L47",
@@ -472,11 +472,11 @@
         },
         {
           "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L152-L226",
-          "version": "repo-lines-v1:sha256:fefaa8161693cf8d5fd8e92514c812cb98838daee5c284a25706ed4cde7858eb:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MDE1YTM0NGZmZTNlYTVjZDVlOGFiMmU1ZTcxMzNkZjMxMWIxYWE5MThlZjYzZDMyOGEwYzdlY2Q3MGM5N2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzNGFlYTNhOTMxNTEzM2M2ZTAxMzhhM2U1ZDg3ODcwM2RkOWVjYTA5MDE4N2FkOGE0MWQ3ODFlNTQwNTNjYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3ODNjMGVhNTllZTVjM2QxMzc2MjM0YzczMjYyMDE1NjM2MTg1OTkyNTI4MDg5MTI3ZmM3ZjFkYTk2YzczMWEifQ"
+          "version": "repo-lines-v1:sha256:39dd09eb3e260847eb93fba16e7715dc27a3e957b6ed376a199e8639fa617b02:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1ZWRmZWMwNjlhYjAyMWEyZjMwYmUyMGEzMGViOWYyZWQxZGU3NzIxNWZmMjI2NzE5NTE1NDI0MDc3NWY2MGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlNGZkYWNhNjdkNjVjZmQwZDU0NjI1MTBmODFmNDYwODkzNmRhZDAyYjg3ODBlNWFhNTc5YjliYWMyN2YyMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjMmJlNGYzYTc1ZTNlOTRiNTFhZmRjYjRkNTQ0YzcyODllNWFkNzE2YzIyZTQ1Njk3ZjU2MjNlOTgwMzE5MjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5ZGI1MWRkZTQ5MmE3MTU5OWYzOGIxODFlZjM1MGJiNzAyMjRhNzc0Yzg0NTFiZTA1OWQ0MTFkNDQyMWRjNGMifQ"
         },
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L80-L119",
-          "version": "repo-lines-v1:sha256:6bea2ecff8918815f36e46e71889abb3c155f985ce379833ba94b3f42fb9175c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwNzcyYThkYzU3NDIzM2ZiODY3MTVjYTYwOGQ0OTFlYTM1NmMwYjlkMGEwMTYzM2MxMzUwMjI2NjAxYjVmOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5MGYxNmFhNmRjZWEwYWZkZWUxMGY5ZjYyNTFmYzBjNTFlZGZiZWM0NDYwYmQxMjg2MWY0YTVmNjcyN2ZhZjYifQ"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L80-L114",
+          "version": "repo-lines-v1:sha256:8f956f1419ad97c18e2347389242501f547f133c1d586233b7e1bf9e023250c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwNzcyYThkYzU3NDIzM2ZiODY3MTVjYTYwOGQ0OTFlYTM1NmMwYjlkMGEwMTYzM2MxMzUwMjI2NjAxYjVmOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5MGYxNmFhNmRjZWEwYWZkZWUxMGY5ZjYyNTFmYzBjNTFlZGZiZWM0NDYwYmQxMjg2MWY0YTVmNjcyN2ZhZjYifQ"
         }
       ]
     },
@@ -715,10 +715,20 @@
           "version": "repo-lines-v1:sha256:6de3be4aca375d5fc355352076022017d1ea04eb3b1ddbfd9e88eb799602cf30:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1YThmNWZkYTg4NjgxYTNmODAzOGUyMjg1YmExMDA2YmE3ZDZiYWZjY2Q0NzUzZDQzNTllYWI3NWJhODZlZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_17791ecef9464e119ae93d70e652eacd",
+      "statement": "readNoteItems finds the item IDs through itemIdsByNameKey, which compares nameKey of the DofusDB name and of Torre's corrected name against the notes' needKey values, a query the two catalog name indexes answer.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/achievements/queries.ts#L171-L201",
+          "version": "repo-lines-v1:sha256:8baa3a02dcfadb085864724316945257981a59a4a783cc6d03f9424dcc200c4d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2NTNiZDZlMDg1YjAyYjQyZWNiZjIzY2Q3Mjk3OGJjN2ZlY2FiN2RlN2Q2M2VhZWQxZmY2ZDE0ZTc5MmVjMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2OWY1ZWRkMDg4MjExMjFhY2EyNzRmNGRjNDM3YTczNDZlMjgyN2NiYjhkMzc2MjA3NzMyMjZhOTM2YmQyYTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmZjYyMzZlYzc0NjM2ZDhiNTZiZTIzMTE3NjNkMzI1MDQ0MmIwMmIzNzkyNzVmZjVlYTMwZDk4NWQxYWE2MDYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-25T09:00:32.948Z"
   }
 }

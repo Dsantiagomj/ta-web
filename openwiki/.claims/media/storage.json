@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b71145da29f380599c10ee7a060179ba0b9b82724e4baee495450ed082ec74c9",
+  "pageVersion": "sha256:11bd27d9a6519acec89e00cce2911f628b177ff3e7c9502caa763c6c0483e073",
   "claims": [
     {
       "id": "claim_7ea7c2a578564a0784fd3a8664a2173a",
@@ -11,7 +11,7 @@
           "version": "repo-lines-v1:sha256:3202c34bd79c019c13528c4d9d5a5c6cadc799fe6eb367dd89ab3b9d90387c1c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExN2QwYTIxOTJhMjQ1MjQ0OTI2Mjg4ODlmNDVlM2Q2MTlhODA2M2NlZjE5NzllNDZiZTE4Zjk0NTEwNDI5NzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/payload.config.ts#L211-L211",
+          "resource": "repo://src/payload.config.ts#L216-L216",
           "version": "repo-lines-v1:sha256:b105a65af4c5e414afc188892061d1304c333e291cae423b479a91a40f8d3da8:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjEwNWE2NWFmNGM1ZTQxNGFmYzE4ODg5MjA2MWQxMzA0YzMzM2UyOTFjYWU0MjNiNDc5YTkxYTQwZjhkM2RhOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjEwNWE2NWFmNGM1ZTQxNGFmYzE4ODg5MjA2MWQxMzA0YzMzM2UyOTFjYWU0MjNiNDc5YTkxYTQwZjhkM2RhOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2I1MDI5ZWFiNGVlYjRmMmZlZDMzZTQ1MTcxNTE4MWIyOWJmODU2NmRhM2NiYzAwNTgyMGMzYzljNTBmODVjMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODU4MGI3NjUxOGRhZTk3OWZhZWJkMDIzNjdhMjkyOTJhNTBkOTc2MDkyMjUxYTM4YTZjZTMwODgwYmE0MjgyNSJ9"
         }
       ]
@@ -150,7 +150,7 @@
         },
         {
           "resource": "repo://src/lib/media/sizes.ts#L62-L96",
-          "version": "repo-lines-v1:sha256:dedf4adc58c6b1e7ebd932625e0a890e220ce2760e452acb1f620e2c5a4c5aab:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5YWYxOTNiOTJkYWJhNzFjYTEzMzM0YmEwNmE5NDEyMTBmNzY5YTE1ZTA5NmM3ODM0OTkzMzBiN2IwMWJmZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllN2UwMWRkZTEzZTlmM2NlZGFkNGFhMzgyNDI1OTkzMTZjNTEyNGU2NmZkYWUyMjNjMjMwNjcwZjE2MmUxZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:48f3e40826ace0fd1dd393d4752f3aa0acdafc9d1577a3d8fd1f6d87a7ce6be3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5YWYxOTNiOTJkYWJhNzFjYTEzMzM0YmEwNmE5NDEyMTBmNzY5YTE1ZTA5NmM3ODM0OTkzMzBiN2IwMWJmZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllN2UwMWRkZTEzZTlmM2NlZGFkNGFhMzgyNDI1OTkzMTZjNTEyNGU2NmZkYWUyMjNjMjMwNjcwZjE2MmUxZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -228,15 +228,15 @@
     },
     {
       "id": "claim_594bdf92268b4eda9e4b732355ccb3a4",
-      "statement": "A pnpm patch of Payload 3.92.1, applied through patchedDependencies, makes createImageSizes skip the AVIF sizes of a GIF, WebP or TIFF with more than one frame, because sharp's AVIF encoder would stack the frames into one strip, while the WebP sizes stay animated.",
+      "statement": "A pnpm patch of Payload 3.97.0, applied through patchedDependencies, makes createImageSizes skip the AVIF sizes of a GIF, WebP or TIFF with more than one frame, because sharp's AVIF encoder would stack the frames into one strip, while the WebP sizes stay animated.",
       "evidence": [
         {
-          "resource": "repo://patches/payload%403.92.1.patch#L27-L44",
+          "resource": "repo://patches/payload%403.97.0.patch#L27-L44",
           "version": "repo-lines-v1:sha256:f6f4027994dba9c5f173d99d4e60e02b3784d602732f08898c203cd536fa910c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiYmFlZWQ3MGU4YjRjNDUyODk2ZmQ5OGY4ODIxMGIzMDg3NWNkNzU0NThmZWRkMjYxZjY3MzM1NDVjNzVkNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjZjA3NDg2Y2FlNmI5NThlYWFlMTdiM2NmYzQyNmVlNGU0NzEyNDY2MTJiODA4YjNlYmFhYTQ3MDczNGVhOGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5ZjA4MmZjMWY1MzQ3MjNkOTEzZjU3ZTFlMWRiYWM1ZGVlOWI3ZTVkNTBlZDI0NWZhOTIxMzljNDI2MDE4Y2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllM2E2NTMyYjdjY2NkYmQyZWIzZGU2ZWUzZTYwYzdkNzMyMjczMmIyMGVhYTk5MWIwZTNiMzRjODcwZDcyYTEifQ"
         },
         {
           "resource": "repo://pnpm-workspace.yaml#L29-L37",
-          "version": "repo-lines-v1:sha256:c1fa33348ecc6f6406614ae49b4cc7fb455f17ba2c5da95ba6f88e58ec5ab7d5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODIzMjEyNzZjMzE1MDM0ZWI5NTEyY2UwMTg4OWU3MjU3NzI4YzdlODNkNGUzMDE0Yzg5Y2Y0ODJiOTkzNjYxNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjU4ZjhiZDVjNmFjNjdkY2VmNTEyOTFiMTM3ZWExYTQ5MjYwZTE1Nzk0MmMwOWNhNDY1ZDFmYjI5MDc0NjVlNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI1NDRmNTZiOWE4Mjg3MTZmNjQ4NmM1ODlkNDdjNDJiOTdmOTZiYThlMzlmYzU5NzJjNWQ1NmE5MTc2OWQzNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "version": "repo-lines-v1:sha256:c975d65123660db217a421058ba6bd1a566f9a64df8e4f38b28d6b9def4ec3e3:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODIzMjEyNzZjMzE1MDM0ZWI5NTEyY2UwMTg4OWU3MjU3NzI4YzdlODNkNGUzMDE0Yzg5Y2Y0ODJiOTkzNjYxNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGE4M2Y2ZDYzYjVmZTY2ZTM2MWFkNzJlOGNjNTRiNzU4MWU5N2RmNDE1OGNkMDM2OTBkOTA4YjAxOGQ3ZDI0NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI1NDRmNTZiOWE4Mjg3MTZmNjQ4NmM1ODlkNDdjNDJiOTdmOTZiYThlMzlmYzU5NzJjNWQ1NmE5MTc2OWQzNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
           "resource": "repo://tests/integration/media-sizes.test.ts#L110-L152",
@@ -254,7 +254,7 @@
         },
         {
           "resource": "repo://src/lib/media/sizes.ts#L62-L96",
-          "version": "repo-lines-v1:sha256:dedf4adc58c6b1e7ebd932625e0a890e220ce2760e452acb1f620e2c5a4c5aab:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5YWYxOTNiOTJkYWJhNzFjYTEzMzM0YmEwNmE5NDEyMTBmNzY5YTE1ZTA5NmM3ODM0OTkzMzBiN2IwMWJmZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllN2UwMWRkZTEzZTlmM2NlZGFkNGFhMzgyNDI1OTkzMTZjNTEyNGU2NmZkYWUyMjNjMjMwNjcwZjE2MmUxZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:48f3e40826ace0fd1dd393d4752f3aa0acdafc9d1577a3d8fd1f6d87a7ce6be3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5YWYxOTNiOTJkYWJhNzFjYTEzMzM0YmEwNmE5NDEyMTBmNzY5YTE1ZTA5NmM3ODM0OTkzMzBiN2IwMWJmZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllN2UwMWRkZTEzZTlmM2NlZGFkNGFhMzgyNDI1OTkzMTZjNTEyNGU2NmZkYWUyMjNjMjMwNjcwZjE2MmUxZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://tests/integration/media-regenerate.test.ts#L113-L145",
@@ -339,8 +339,8 @@
           "version": "repo-lines-v1:sha256:2883c395aeaf884eff421e2c293c1dde66908a4ddd12caa1c5f5494d04cf1e20:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliYjI4ZTI2ZGYyN2ExOGQxZWZlZDg0OTU0N2QwNTQxOTZiYjE1MmZkZjczYzUwYTdkMmQ4ZmE5YWYxMWJmY2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/proxy.ts#L140-L145",
-          "version": "repo-lines-v1:sha256:4c66139475de9ed3eccd4f19931f78341eca52f16a8ef3e43794e013455db8a5:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTJmNGFhZDNlZWY5NGMyM2E0YTFkZWFlYzJkNjJjYmI4Y2Q2YmFkOGQ5YTRiZjIyYWYyMmI0ZjE1OTJmZjc2ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODgwYzUxZTViZTMyYjVmYjBkMThjNDhmMjQwZDJiOTY0YzVmZDAyZDZkZDhiZjczYzcwYjk2OWYxYWExZDE2NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjI2NzUxYjg4ZDViMDJjMmY3ZWRiNDM1MzRlZTgwYWFkZmE3NTZiMDQxZjI2NjQzOWY4NjU5MGM3OGEzYTdlMCJ9"
+          "resource": "repo://src/proxy.ts#L145-L149",
+          "version": "repo-lines-v1:sha256:3fb53e3e4e68e573899da3565e1bbd910195ec016a4bad971e38328a6964754d:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODFiOTFlZWIxNDYzZTg2ODJlNzNkNDZhOGVmNzhiZjk1MTlmMzI0YWMyNTM3N2VkODc5OWIxYTcyYzc1MjljZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGRkMzRmNGZiMTUzMWU1Y2U3NDk4MjA3M2UxMTY5MzJlNDM3YTU5N2FlZDZjNWI2NmQ1Y2FjNjRhMjI5MjdhYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjI2NzUxYjg4ZDViMDJjMmY3ZWRiNDM1MzRlZTgwYWFkZmE3NTZiMDQxZjI2NjQzOWY4NjU5MGM3OGEzYTdlMCJ9"
         },
         {
           "resource": "repo://tests/unit/media-file-redirect.test.ts#L14-L82",
@@ -384,7 +384,7 @@
     },
     {
       "id": "claim_adf0885165464fe898764b2c99a26d51",
-      "statement": "The game image refresh also imports icons for items named in Necesitarás notes, quest reward notes and Dofus guide Recompensas, resolving the names to catalog items with readNoteItems.",
+      "statement": "The game image refresh also imports icons for items named in Necesitás notes, quest reward notes and Dofus guide Recompensas, resolving the names to catalog items with readNoteItems.",
       "evidence": [
         {
           "resource": "repo://src/lib/dofusdb/game-images.ts#L366-L390",
@@ -427,6 +427,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-25T09:00:32.948Z"
   }
 }

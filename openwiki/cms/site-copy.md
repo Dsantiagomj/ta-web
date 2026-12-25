@@ -50,6 +50,12 @@ sources:
     resource: repo://src/lib/site/data-cache.ts
   - id: openwiki-source-63e66eb6851e06d87751a13b
     resource: repo://src/migrations/20261209_191407_home_notice.ts
+  - id: openwiki-source-5d236399122d426024c3c919
+    resource: repo://src/migrations/20261224_180000_navegacion_juegos.ts
+  - id: openwiki-source-952f6415ff61932455a88a64
+    resource: repo://src/migrations/20261224_180100_navegacion_juegos_fila.ts
+  - id: openwiki-source-2c52f2852bd8ee553aeace46
+    resource: repo://src/migrations/20261225_033107_textos_por_defecto_indices.ts
   - id: openwiki-source-45d3a3fa020aa956d217eed4
     resource: repo://tests/e2e/panel-textos.spec.ts
   - id: openwiki-source-6d5181f8350df174de7a3fa0
@@ -66,10 +72,10 @@ sources:
     resource: repo://tests/unit/site-copy-seed.test.ts
   - id: openwiki-source-a725082c4dfc2b9a4d985fd5
     resource: repo://tests/unit/site-copy.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Site settings, index texts and navigation
@@ -99,7 +105,7 @@ Every text field comes from `copyField(name, label, default)`: a localized `text
 «Portada e índices» has one named tab per page:
 
 - `home`: eyebrow, title, lead and question of the hero, the «Áreas» texts (quests, Dofus, checklists, classes, dungeons), the guided tour's title, lead, steps and «more» link, the checklists section and the author section (see [Home page](../frontend/home-page.md)). Each of the areas, tour, checklists and author groups carries a help line that says which part of the home page it writes.
-- `metalogros`: title, lead and an `seo` group (title and description).
+- `metalogros`: title, lead and an `seo` group (title and description). The built-in title is «Misiones y logros» (SEO title «Misiones y logros de Dofus»); the `20261225_033107_textos_por_defecto_indices` migration changed only the columns' default, so text Torre already saved stays.
 - `dofusGuides`: eyebrow, title and `seo`.
 - `checklists`: eyebrow, title, lead, the message shown with no checklist, and `seo`.
 
@@ -129,9 +135,9 @@ So clearing a field in the panel brings back the built-in text rather than an em
 
 ## «Navegación»: the menu sections and the featured Dofus
 
-«Navegación» decides what the header, the mobile sheet, the footer's «Explorar» column and the home page's areas show of the five site sections (`NAV_SECTION_KEYS`: `misiones`, `dofus`, `checklists`, `clases`, `mazmorras`). It holds Torre's choices only; each section's address, icon and color stay in code (`SECTION_CODE` in `src/components/site/nav.ts`), because they depend on routes and on the design's colors.
+«Navegación» decides what the header, the mobile sheet, the footer's «Explorar» column and the home page's areas show of the six site sections (`NAV_SECTION_KEYS`: `misiones`, `dofus`, `checklists`, `juegos`, `clases`, `mazmorras`). It holds Torre's choices only; each section's address, icon and color stay in code (`SECTION_CODE` in `src/components/site/nav.ts`), because they depend on routes and on the design's colors.
 
-- **`sections`**: an array with exactly one row per section (`minRows` and `maxRows` both five, starting from `navigationDefaults.sections`). Each row has a read-only `key`, the localized `label` (the menu button), `title` (the full name, used in the footer, the menu panel, the mobile sheet and search) and `description` (the short phrase under the name in the menu panel and the sheet), a «Sale en la web» checkbox (`visible`) and a «Próximamente» checkbox (`soon`). Checklists has no menu button or phrase of its own, so its `label` and `description` are hidden in the panel. Dragging the rows sets the order. `validateNavSections` refuses a save with a section missing or repeated; a section is hidden by unticking «Sale en la web», not by deleting its row.
+- **`sections`**: an array with exactly one row per section (`minRows` and `maxRows` both equal to the number of sections, starting from `navigationDefaults.sections`). Each row has a read-only `key`, the localized `label` (the menu button), `title` (the full name, used in the footer, the menu panel, the mobile sheet and search) and `description` (the short phrase under the name in the menu panel and the sheet), a «Sale en la web» checkbox (`visible`) and a «Próximamente» checkbox (`soon`). Checklists has no menu button or phrase of its own, so its `label` and `description` are hidden in the panel. Dragging the rows sets the order. `validateNavSections` refuses a save with a section missing or repeated; a section is hidden by unticking «Sale en la web», not by deleting its row.
 - **`featuredDofus`**: up to three Dofus guides (`relationTo: 'dofus-guides'`, no creating from the picker). `validateFeaturedDofus` accepts three or none.
 
 `resolveNavigation(stored)` (`src/lib/site-copy/navigation.ts`, pure code) turns the stored global into what the site renders:
@@ -140,7 +146,7 @@ So clearing a field in the panel brings back the built-in text rather than an em
 - An empty text or an unset checkbox takes the built-in value from `navigationDefaults`. Hidden sections are dropped, and each remaining row becomes a `Section` through `navSection`, which adds the code-owned address, icon and accent.
 - The featured eggs come from the chosen guides as a visitor sees them: an unpublished guide, or one without an egg (Torre's or its item's, with its correction), is dropped, and with none left the menu shows the three default eggs (`DOFUS_FEATURED`).
 
-`readNavigation` reads the global with `draft: false` and `overrideAccess: false`, populating only the guide's name, egg and item at `depth: 3`. `loadNavigation` caches it under both the `site-copy` tag (saving the global expires it) and the `dofus-guides` tag (a featured guide or its egg changing expires it). With the built-in values, the site renders the same menu as before the global existed; Clases and Mazmorras start as «Próximamente». The delete guard refuses to delete a Dofus guide the global features. The schema arrived in the `20261116_115937_navigation` migration. How the shell uses the result is in [Site header, footer and search](../frontend/site-shell-and-search.md) and [Home page](../frontend/home-page.md).
+`readNavigation` reads the global with `draft: false` and `overrideAccess: false`, populating only the guide's name, egg and item at `depth: 3`. `loadNavigation` caches it under both the `site-copy` tag (saving the global expires it) and the `dofus-guides` tag (a featured guide or its egg changing expires it). With the built-in values, the site renders the same menu as before the global existed, plus Juegos (the games under `/juegos`, see [Games and ladder](../members/games-and-ladder.md)) after Checklists; Clases and Mazmorras start as «Próximamente». The delete guard refuses to delete a Dofus guide the global features. The schema arrived in the `20261116_115937_navigation` migration. The Juegos section came later in two migrations, because Postgres does not let a transaction use an enum value it just added: `20261224_180000_navegacion_juegos` adds `juegos` to the key enum before `clases`, and `20261224_180100_navegacion_juegos_fila` inserts its row, with the built-in texts, into a «Navegación» Torre already saved. The row goes before the first «Próximamente» section, or last when none is left, and only where no `juegos` row exists, so running it twice adds nothing. Without that row the site would still show Juegos (a missing section is appended), but the panel would refuse every save for a missing section. How the shell uses the result is in [Site header, footer and search](../frontend/site-shell-and-search.md) and [Home page](../frontend/home-page.md).
 
 ## Seeding the built-in text
 

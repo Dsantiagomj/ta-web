@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d41c14b25a30340534c1f7fd145af1a8734ac03ae98f2448649cf08443ea20f6",
+  "pageVersion": "sha256:ac5b090f110b7d9163219009faff75029ad0b21c97296b575b86cb7fdd87dfaa",
   "claims": [
     {
       "id": "claim_1aedcda54a494729a6a49b80fbec5b97",
@@ -113,7 +113,7 @@
       "statement": "The layout renders the inline ads script in head only when adsEnabled and at least one live network exist, asking /api/me only when accounts are not off.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/layout.tsx#L60-L87",
+          "resource": "repo://src/app/(frontend)/layout.tsx#L61-L88",
           "version": "repo-lines-v1:sha256:6cf04302806007abfac21f2958839145b7f4631748e79c1f18cc94a6de588ebe:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MTE5OTU5Njg0ODk2MmFhZTExNmFkZTJhOWFjZTlhNDAyYThiMGQ0OWY3NjhiYzA4MjZlNjhiYjczMTllZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2OTAzNTFjY2FhNjhkYWUzZDEyMTgyNDYxMTc2ZTkwMGY2YTZiMDNlZGZkMzllMDRjOTkzMDY5YjU3Y2VkNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5MjJlYzNjZjU4ZDQyMDQ0Nzk4MTI0YzAzZWE4OWQ5YzI5NTIyY2VmMzMxZDE4YzA5YmJmYTkxNjdmZDY2NGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyM2MzNjA2ZmE1MDQ3MGZiYzA0ZDdhZDg1ZDcxMGJmNDAwNjc2ZGUwNTk3ZTA4MjJkMDJiMGFmMDZmYTk4YzIifQ"
         }
       ]
@@ -181,8 +181,8 @@
       "statement": "The ads script writes the height of a bottom-anchored AdSense ad to --ads-bottom on html, which the body padding, the Ko-fi button and the toasts add to their bottom offset.",
       "evidence": [
         {
-          "resource": "repo://src/components/site/site.css#L334-L339",
-          "version": "repo-lines-v1:sha256:eae6dd3681a51f4b9e7250c099885ab8da33c7eeb9b360bea9a73856536f3051:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmI3MjBhOWI5YWI2MmQyYjcwYWEzMGQ2YjI1NTU0NTlmMGM3YmJlY2RlZTIxZjBkOWI3YzljNTE5ZjVjMTI3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTc3MWEyMjJlYTYzYjk3ODMzNjYwMTMzY2EwZDc1NTUxN2EyY2Y3NzczZmVmOWQxZDgxMGZlY2U2NWQyYzE2ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjBjYzE2MmUyZDNlYzYwYTFmNDJlNTQ2NWRiYTUyNTRjYmM0OTJjNGQwNTI3NjExNzgxMmRiZTMyZmNmYmIyZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTFjM2M4ODFkYTNjZjZiMjNkZGU2ODM2MjY0YWY0NzkxNTlmMTU3ZThhZjY5MzU0MWQ2OGJkMGZjYjg0ZjA5YSJ9"
+          "resource": "repo://src/components/site/site.css#L341-L345",
+          "version": "repo-lines-v1:sha256:35061b7be958a5f4981fc593e0ee460d71403be2bf57f17aa5c4bd11248d712b:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmI3MjBhOWI5YWI2MmQyYjcwYWEzMGQ2YjI1NTU0NTlmMGM3YmJlY2RlZTIxZjBkOWI3YzljNTE5ZjVjMTI3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGFiMWY3NWQ4MGI4ZGIxZTM4YTJhMjE0YTE0YjBlNDk3YmU2MjljOWJkMWY2OTk3NWE3OTRiYjI0OWVkMDQ3YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjBjYzE2MmUyZDNlYzYwYTFmNDJlNTQ2NWRiYTUyNTRjYmM0OTJjNGQwNTI3NjExNzgxMmRiZTMyZmNmYmIyZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWM2MDY3NzkxMGU5ZmJkMTY5N2E4OTUxZDQyMTQ2ODcxYTQzYjRkM2VhMzFhM2ZiZDdjN2ViZGI2ZWM3ZWMyMiJ9"
         },
         {
           "resource": "repo://src/lib/ads/ads.ts#L87-L89",
@@ -217,18 +217,32 @@
       "statement": "The CSP adds the https: scheme to script, style, img, font, connect and frame sources only when ads are enabled and the path serves ads, never http:, and the panel and account screens keep their closed policy.",
       "evidence": [
         {
-          "resource": "repo://src/lib/site/csp.ts#L136-L180",
-          "version": "repo-lines-v1:sha256:ba6648e507517a4015577c0617a50ccbb1388a850f568f70649093cca72571f4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4NGE3MGZlZGViYWY5ZmI0OTYwMGNmMWU5ODZlNWZhOWJhNDM5MjljYTc3M2Y4MWQ1MjYxOWM2NWM4MmU3YjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmMjdlYjBlMmQ2NTZiMTAyNmUxNDY4YmI5ZTMyZDMzNjI5MjAzOGY5ZGRlY2E2OGFjZTE0MjdkYmYzMDkyZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxZjEyMzJiMTczYjkyN2VmYzZlMzVhZTc3NzNjNTMzYTJkNTM3ZmFhNzgzMmNiMDRjNzIyMTFmYjEwNDNmMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwMmYzZTFhYmY0Zjk1M2YxNTAxYzgzNTc3NTczODg4ZGZjMTQxYjdjMDdiMGE3NTcxMDdlZDg4N2Q4MWY2OGUifQ"
+          "resource": "repo://src/lib/site/csp.ts#L141-L186",
+          "version": "repo-lines-v1:sha256:55ab6e47de70038df1454bf1e8b8569568b507724b48dc1ab51202b4722ff1fb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4NGE3MGZlZGViYWY5ZmI0OTYwMGNmMWU5ODZlNWZhOWJhNDM5MjljYTc3M2Y4MWQ1MjYxOWM2NWM4MmU3YjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmMjdlYjBlMmQ2NTZiMTAyNmUxNDY4YmI5ZTMyZDMzNjI5MjAzOGY5ZGRlY2E2OGFjZTE0MjdkYmYzMDkyZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxZjEyMzJiMTczYjkyN2VmYzZlMzVhZTc3NzNjNTMzYTJkNTM3ZmFhNzgzMmNiMDRjNzIyMTFmYjEwNDNmMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwMmYzZTFhYmY0Zjk1M2YxNTAxYzgzNTc3NTczODg4ZGZjMTQxYjdjMDdiMGE3NTcxMDdlZDg4N2Q4MWY2OGUifQ"
         },
         {
-          "resource": "repo://src/lib/site/csp.ts#L95-L105",
-          "version": "repo-lines-v1:sha256:507f03fb4b91152fb611c06933dbf8636baabcb2f53ac494f39376d6777b79d7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkNTc3OTA0NGYzOTVmMGU3Y2E3NWI1MTc2YjMzYTI1MmRkNjU2ZWE5OTJhMzQ3ZjY3YjhhZjllYzc3ZDk5Y2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzNGY3MmI5ZWUwMGNmOWMyOTdjZjRmODc2NjJlM2E2ZGY4ZTE3NDk2NzU5NDY1YjY4NmM4ZTFlYTZlZmQ4MzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxMGM2NWIyOWM2YmRlNmJiYWI0M2FhODExZTMwNTlmMGE2ODRkZWI2ZjY2ZGI4ODMyN2QzZjM2NDEyZGZjMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1NWU3ODZmYjEzZDZmOTg2MjAyNTcxMWQyNDMyNDExOWI1ZGNlNzRkOWNmMmRiNWI4MzA5OGRmNWJkYTgyZGMifQ"
+          "resource": "repo://src/lib/site/csp.ts#L96-L104",
+          "version": "repo-lines-v1:sha256:d0fb3ce5eff9963d40401072bf263534a65e03797aba76e610097504207ce838:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGQ1Nzc5MDQ0ZjM5NWYwZTdjYTc1YjUxNzZiMzNhMjUyZGQ2NTZlYTk5MmEzNDdmNjdiOGFmOWVjNzdkOTljYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTE4ZTg2NmQ1YTkxNzc1MzZmNWFmYmIzNjAxMzExOGZkNjI1ZWQ4OTI5ZWFkMWUxY2FmYTIyNzVjMWQ2ODlhZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzEwYzY1YjI5YzZiZGU2YmJhYjQzYWE4MTFlMzA1OWYwYTY4NGRlYjZmNjZkYjg4MzI3ZDNmMzY0MTJkZmMyYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2ZjODJlMTFmZDMzMGQzNDJhZjZlOWY4ZGZjOGM2NTQ3ZTYzOTJiMGU3Y2E5YWQ1ODI0YWFjMWUwOThmM2ExYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7106b20e3b324fb79b2a5c796f0e89ce",
+      "statement": "Documents that serve ads carry no report-uri, so violations caused by the ad networks' scripts are still blocked but no longer reported to Sentry.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/site/csp.ts#L105-L108",
+          "version": "repo-lines-v1:sha256:b453155cd104ee9375e0994bee9a27ad3e4582f10d14dae02115c8dce2b271e7:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDFmNjgwYTBlMTE3ZWU1ZTk5ODMwMzc2MmMyMWQyYmQ1NTE1YTM0MzRhNjI5N2NmY2VkMWQyZDc2NGNiM2MwMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmE2NTc1YWJjNjllYjNiNjczMDk5YjI5YjI1ZjlhNjhlOGJhODUxNDZjMmYwZmY4MDEyZTlhODIzZTgxNjRmZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDcwNTNkMzk4ODdjYjg5NjUwOGUzOTlmZjBiNWVjOGI4MDllMGI4MzViMmEzYjIzOGM3ODAzZDY3ZDE4ZGVkMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmFiMTk4MWMxOTQ4MjRkNmFkNDBhMjY2OGI1YzQ5OTkxOTI5MzBjMzU5NTVmM2VkZDQ2YzdmMDBiNDZlMGI5YSJ9"
+        },
+        {
+          "resource": "repo://src/lib/site/csp.ts#L141-L146",
+          "version": "repo-lines-v1:sha256:edd61a6a9a836cb247d44c3d926f219c9e60d9d00cdc25d710082075fb1b4a61:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjg0YTcwZmVkZWJhZjlmYjQ5NjAwY2YxZTk4NmU1ZmE5YmE0MzkyOWNhNzczZjgxZDUyNjE5YzY1YzgyZTdiMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzFmMTIzMmIxNzNiOTI3ZWZjNmUzNWFlNzc3M2M1MzNhMmQ1MzdmYWE3ODMyY2IwNGM3MjIxMWZiMTA0M2YxNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTNhYjYwM2NlY2UxNzQwZDAyOTBkZDNjZjc2ZTE1YTY4YTE5YTU5ZDBmOGZhNTdlNTQ4ZjljNGMwZjcwYzZlZiJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-25T09:00:32.948Z"
   }
 }

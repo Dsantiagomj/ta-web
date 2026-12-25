@@ -4,6 +4,8 @@ title: Performance budgets (Lighthouse CI)
 description: How pnpm test:lhci builds and starts the app on the production path, which DESIGN.md budgets lighthouserc.cjs asserts and how runs are aggregated, why LCP uses the best of three runs, and how CI runs it inside the E2E job and keeps the reports.
 tags: [performance, lighthouse, ci, budgets, testing]
 sources:
+  - id: openwiki-source-1f1c0a11ec18da8a9442b5d2
+    resource: repo://.github/actions/next-build/action.yml
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
   - id: openwiki-source-ea70eb6c045047448e446296
@@ -76,10 +78,10 @@ sources:
     resource: repo://tests/unit/lighthouse-ci.test.ts
   - id: openwiki-source-bcfda738f2b44be0563b6b07
     resource: repo://tests/unit/site-search.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Performance budgets (Lighthouse CI)
@@ -97,9 +99,9 @@ DESIGN.md sets the JavaScript limit for guide pages; every page measured is held
 
 ## The page list
 
-`lighthouserc.cjs` keeps one line per page in `PAGES`, measured against `http://localhost:3110`, or the port `LHCI_PORT` names, so two worktrees can measure at once (`baseUrlFor`, which throws on a value that is not a port). Today it holds nine pages: the home page (`/`); a quest guide, `/seis-pies-bajo-tierra`, and an achievement page, `/la-ocasion-hace-al-ladron`, which `scripts/seed-e2e.ts` seeds from `tests/e2e/seed/`; the metalogros index, `/metalogros`; the Dofus guides index, `/guias-dofus`; the checklists index, `/checklists`; a Dofus guide, `/dofus-ocre`; a checklist, `/checklist-nebuloso`, all seeded the same way; and the news page, `/novedades`, which reads the repo's `news.json` (see [News page](../pages/news-page.md)).
+`lighthouserc.cjs` keeps one line per page in `PAGES`, measured against `http://localhost:3110`, or the port `LHCI_PORT` names, so two worktrees can measure at once (`baseUrlFor`, which throws on a value that is not a port). Today it holds ten pages: the home page (`/`); a quest guide, `/seis-pies-bajo-tierra`, and an achievement page, `/la-ocasion-hace-al-ladron`, which `scripts/seed-e2e.ts` seeds from `tests/e2e/seed/`; the metalogros index, `/metalogros`; the Dofus guides index, `/guias-dofus`; the checklists index, `/checklists`; a Dofus guide, `/dofus-ocre`; a checklist, `/checklist-nebuloso`, all seeded the same way; the news page, `/novedades`, which reads the repo's `news.json` (see [News page](../pages/news-page.md)); and the games page, `/juegos` (see [Games and monthly ladder](../members/games-and-ladder.md)).
 
-CI splits the list into parts that run in parallel. `pagesForShard(pages, shard)` reads `LHCI_SHARD` as `part/total` (`1/4`): each part is a contiguous slice, the sizes differ by at most one page and the larger parts come first (three, two, two and two with nine pages), so no part is empty; more parts than pages, or a malformed value, throws. Without `LHCI_SHARD` every page is measured. The module exports `pages` and `pagesForShard` so the tests can check that the parts together cover every page once. The `/sistema` component catalog is deliberately not measured. See [Component catalog (/sistema)](../frontend/component-catalog.md).
+CI splits the list into parts that run in parallel. `pagesForShard(pages, shard)` reads `LHCI_SHARD` as `part/total` (`1/4`): each part is a contiguous slice, part `i` runs from `ceil((i-1)·n/total)` to `ceil(i·n/total)`, so the sizes differ by at most one page (three, two, three and two with ten pages; with two parts and an odd count the first takes the extra page) and no part is empty; more parts than pages, or a malformed value, throws. Without `LHCI_SHARD` every page is measured. The module exports `pages` and `pagesForShard` so the tests can check that the parts together cover every page once. The `/sistema` component catalog is deliberately not measured. See [Component catalog (/sistema)](../frontend/component-catalog.md).
 
 ## Assertions
 
@@ -132,7 +134,7 @@ Reports go to `.lighthouseci/reports/` on disk only (`upload.target: 'filesystem
 
 ## In CI
 
-The budgets run in their own job, "Presupuestos (Lighthouse CI) 1/4" to "4/4" in `.github/workflows/ci.yml`, a four-part matrix (`fail-fast: false`) that runs in parallel with the E2E jobs when the change scope selects it, without waiting for the install job. Each part sets `LHCI_SHARD`, gets an empty Postgres 17 service through `DATABASE_URL`, restores the `.next/cache` the Build job saved in an earlier run (with an exact hit, for a PR that does not touch `src/`, the build takes about 10 s), installs Chromium through the `.github/actions/chromium` composite action and runs `pnpm test:lhci`, which builds, migrates and seeds.
+The budgets run in their own job, "Presupuestos (Lighthouse CI) 1/4" to "4/4" in `.github/workflows/ci.yml`, a four-part matrix (`fail-fast: false`) that runs in parallel with the E2E jobs when the change scope selects it, after the Build job. The Build job is the run's only `pnpm build`: it restores `.next/cache`, builds and uploads `.next` as the `next-build` artifact. Each Lighthouse part sets `LHCI_SHARD` and `E2E_SKIP_BUILD=1`, gets an empty Postgres 17 service through `DATABASE_URL`, unpacks that build into `.next` through the `.github/actions/next-build` composite action, installs Chromium through `.github/actions/chromium` and runs `pnpm test:lhci`, which migrates and seeds without building.
 
 The "Informes de Lighthouse" step runs unless the workflow was cancelled and uploads `.lighthouseci/reports/` and `.lighthouseci/assertion-results.json` as the `lighthouse-<part>` artifact, kept 7 days. See [CI and quality gates](../workflows/ci-and-quality-gates.md).
 
@@ -174,7 +176,7 @@ What keeps those limits: what a member only sees after pressing a button loads w
 - the performance score is not asserted;
 - reports stay on disk and never use the temporary public storage;
 - `lhciEnv` uses its own embedded database without `DATABASE_URL`, points the direct URL at the same database, sets the public origin to the measured app, and starts without the dev mode and without R2;
-- `pagesForShard` measures every page without `LHCI_SHARD`, splits contiguous, even parts with the larger first, fails clearly with more parts than pages, and CI's four parts together cover the whole list.
+- `pagesForShard` measures every page without `LHCI_SHARD`, splits contiguous parts whose sizes differ by at most one, gives the first of two parts the extra page of an odd list, fails clearly with more parts than pages, and the configuration's list split in two is covered whole.
 
 `tests/unit/dofus-index-island.test.ts` guards the `/guias-dofus` island's import graph, and `tests/e2e/hojas-de-estilo.spec.ts` the stylesheet count per page.
 

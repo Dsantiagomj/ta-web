@@ -16,6 +16,10 @@ sources:
     resource: repo://src/app/(frontend)/entrar/page.tsx
   - id: openwiki-source-af1b36147b93bb86b523cca5
     resource: repo://src/collections/BetaTesters.ts
+  - id: openwiki-source-481d464f7eef8aafdc744a0f
+    resource: repo://src/components/members/entrar/entrar-server.ts
+  - id: openwiki-source-6c1602b875c4421fc4031660
+    resource: repo://src/components/members/entrar/entrar-strings.ts
   - id: openwiki-source-7b84bed9921ce13073986ad4
     resource: repo://src/components/progress-sync/prepareSignOut.tsx
   - id: openwiki-source-0ebfb54fe4d367f0fc663c82
@@ -46,6 +50,8 @@ sources:
     resource: repo://src/lib/members/blocks.ts
   - id: openwiki-source-cff37b4ebb9dae3adf3c091e
     resource: repo://src/lib/members/client-ip.ts
+  - id: openwiki-source-457fabaadd14c1a96558af3a
+    resource: repo://src/lib/members/devices.ts
   - id: openwiki-source-3ecceaa51d1174812c5f55b1
     resource: repo://src/lib/members/email-quota.ts
   - id: openwiki-source-8652e8e9298827fb967735bf
@@ -60,10 +66,16 @@ sources:
     resource: repo://src/lib/members/flags.ts
   - id: openwiki-source-b28aa05db6178a52e6ca44a1
     resource: repo://src/lib/members/gift.ts
+  - id: openwiki-source-e7325bc699490ae33cd7cdc6
+    resource: repo://src/lib/members/oauth-tokens.ts
   - id: openwiki-source-f2e464bcebd581e2e8c68943
     resource: repo://src/lib/members/profiles.ts
+  - id: openwiki-source-be7025e282742e7c1dcc0033
+    resource: repo://src/lib/members/progress-http.ts
   - id: openwiki-source-0d30456024aefaadb609beee
     resource: repo://src/lib/members/schema.ts
+  - id: openwiki-source-72fcd1351e3e2f1f3e4546fa
+    resource: repo://src/lib/members/session-cleanup.ts
   - id: openwiki-source-80ba04709082377b53070c67
     resource: repo://src/lib/members/session-hint.ts
   - id: openwiki-source-74f660aa202d66dce680d99a
@@ -76,26 +88,36 @@ sources:
     resource: repo://src/lib/members/sign-up-gift.ts
   - id: openwiki-source-eb5616af87a3f76ccfc3760e
     resource: repo://src/lib/members/social.ts
+  - id: openwiki-source-9cd5f0e549014efee2aaf040
+    resource: repo://src/lib/members/sweeper.ts
   - id: openwiki-source-b79f869191b3d0278e65cae1
     resource: repo://src/lib/members/viewer.ts
   - id: openwiki-source-3c45f2c1d9f1867911bfdd04
     resource: repo://src/lib/site/me.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
+  - id: openwiki-source-1a8353b6ee6aa5a97eb938bf
+    resource: repo://tests/integration/member-devices.test.ts
+  - id: openwiki-source-347c944d8655a306c0784af4
+    resource: repo://tests/integration/member-oauth-tokens.test.ts
   - id: openwiki-source-a6fc980e1dee623f31cc5e1a
     resource: repo://tests/integration/member-panel-separation.test.ts
   - id: openwiki-source-fc03eedcb3da8703ef0d9fc4
     resource: repo://tests/integration/member-rate-limits.test.ts
+  - id: openwiki-source-9c96c7362adf294c34762561
+    resource: repo://tests/integration/member-session-cleanup.test.ts
   - id: openwiki-source-18d00d0b64af61374e5b8010
     resource: repo://tests/integration/member-sessions.test.ts
+  - id: openwiki-source-89966f8ccf6159b14feb371e
+    resource: repo://tests/integration/member-social.test.ts
   - id: openwiki-source-71cf8dcde9e313198306fb33
     resource: repo://tests/unit/member-api-reserved.test.ts
   - id: openwiki-source-48d812c498c4fd635b24b4dd
     resource: repo://tests/unit/member-email-resend.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Member accounts and sign-in
@@ -154,7 +176,7 @@ Before anything else the route reads the body through `withBoundedBody` (`auth-b
 
 ISR pages never read the session: the same HTML is cached for everyone. Only dynamic route handlers and pages import `getViewer` or `getAccount`, and the `member-viewer-isr` unit test walks the import graph of each route to enforce it.
 
-The member pages live under `/entrar` (sign in, sign up, password reset, new password, «Revisa tu correo») and `/cuenta` (welcome, profile, character, privacy); see [Member screens](member-screens.md). The slugs `entrar`, `cuenta`, `premium` and `compacto` are reserved so no guide takes the address, and the redirect layer treats them as own routes.
+The member pages live under `/entrar` (sign in, sign up, password reset, new password, «Revisa tu correo») and `/cuenta` (welcome, profile, character, privacy); see [Member screens](member-screens.md). The slugs `entrar`, `cuenta`, `premium`, `compacto` and `juegos` are reserved so no guide takes the address, and the redirect layer treats them as own routes.
 
 ## Instance and storage
 
@@ -165,7 +187,8 @@ Signing up creates no profile: the member creates a character at `/cuenta/bienve
 ## Sessions and cookies
 
 - The session cookie is `ta-session` (`__Secure-ta-session` over https); Better Auth's helper cookies use the same `ta-` prefix. No `domain` is set, so the cookie belongs to this host only. HttpOnly and SameSite=Lax are Better Auth defaults.
-- A session lasts 30 days and each day of use extends it another 30.
+- A session lasts 30 days and each day of use extends it another 30. Each renewal (at most once a day) also writes today as the browser's last visit on its existing `member_device` row (`afterSessionRefresh`, the `session.update.after` hook; a page view never creates a device row), so the last visit stays there after the session expires and is deleted (since 2026-12-24).
+- Expired sessions and closed-session records older than 30 days (`CLOSED_SESSION_KEEP_MS`) are deleted for every account, with or without Premium, by `sweepSessions` (`src/lib/members/session-cleanup.ts`, since 2026-12-24), matching the privacy policy. It runs after the response of a progress read or save, at most once an hour per process (`sweeper`, `src/lib/members/sweeper.ts`), skips rows another transaction has locked (`FOR UPDATE SKIP LOCKED`) and never touches a live session; the two deletes run separately, and a failure goes to Sentry without changing the response.
 - The cookie cache trusts the cookie for 5 minutes without reading the database, so a closed session lasts at most that long.
 - A free account keeps a limited number of open sessions (devices). The `session.create.after` hook calls `trimFreeSessions` (`src/lib/members/session-limit.ts`, SESS-1) after recording the device: without Premium it keeps the member's `freeSessionLimit` newest live sessions (`MEMBERS_FREE_SESSIONS`, an integer from 1, default 2), the one just opened winning a tie, and deletes the rest, expired ones included, so the newest sign-in always wins and is never refused. Trims of one member take turns under a per-member advisory lock inside the transaction, so two sign-ins at once never delete each other's session. Sessions that were still live are recorded in `member_closed_session` so `/entrar` can tell that browser why it was signed out (see [Premium and billing](premium-and-billing.md)); that record runs in a savepoint and a failure there loses only the notice. If the trim fails the sign-in still succeeds and Sentry gets the error tagged `session-limit-trim`.
 - Deleting a session, whether by signing out, closing other devices, changing the password or the free-account trim, calls `endSession` on the live hub, so that session's live notices stop at once (see [Live channel and shared conversations](../architecture/live-channel.md)). `getViewer` takes `fresh` to skip the cookie cache and read the session from the database, which `memberRoute` asks for with `freshSession`.
@@ -204,6 +227,10 @@ After the beta, `memberBlocks` handles accounts blocked from the panel's «Cuent
 ## Google and Discord
 
 Each provider turns on only when both its client id and secret are set; without them only email and password remain. Callbacks are `<origin>/api/auth/callback/google` and `/callback/discord`. Discord's scope is pinned to `identify email` so an upgrade cannot widen it. Both providers require a verified email before opening a session, and both set `disableIdTokenSignIn`, so a provider ID token posted straight to Better Auth gets a 404: sign-in happens only through the provider's page and its callback, where the verified-email and per-browser rules apply.
+
+A callback whose OAuth `state` no longer exists (expired, or the page opened twice) loses the button's `errorCallbackURL`, so `onAPIError.errorURL` sends it to `/entrar` instead of the home page, where `noticeOf` shows the provider notice (since 2026-12-24). A Discord account with no email at all (created with a phone number) comes back with `email_not_found`, which `/entrar` turns into its own notice (`noEmail`): add and verify an email in Discord, or sign in with Google or with email and password. It says nothing about whether an account exists here.
+
+The tokens Google and Discord return are stored encrypted (since 2026-12-24). `account.encryptOAuthTokens` makes Better Auth encrypt the access and refresh tokens with `BETTER_AUTH_SECRET`; `src/lib/members/oauth-tokens.ts` adds the ID token, which carries the name and email, through the `account.create.before` and `account.update.before` hooks (`withSealedIdToken`), in the same format. Rows saved in clear before the change are sealed by `sealStoredTokens` after any sign-in, at most once an hour per process: 200 rows at a time, each written only if its columns still match what was read (compared by SHA-256, so a failed query never carries a token into Sentry), so a sign-in by the owner at the same moment wins. Sign-in never reads the stored tokens (the account is found by provider and provider id), and the routes that would return them decrypted (`/get-access-token`, `/refresh-token`, `/account-info`) are disabled.
 
 Account linking is on with an empty `trustedProviders` list, so no provider links an unverified email. Two database hooks add rules Better Auth cannot express (`social.ts`):
 
@@ -255,7 +282,7 @@ The integration test `member-panel-separation` proves both directions: a member 
 ## Tests
 
 - Unit: `member-flags`, `member-beta-testers`, `member-auth-options`, `member-auth-api`, `member-auth-cache`, `member-auth-route`, `member-client-ip`, `member-social`, `member-email`, `member-email-resend`, `member-email-outbox`, `member-email-e2e-projects`, `correo-quota`, `correo-webhook`, `member-me-route`, `member-api-reserved`, `member-viewer-isr`, `session-hint`, `me`, `account-slot`, `account-button`, `sign-up-consent`.
-- Integration, against Postgres: `member-panel-separation`, `member-beta`, `member-beta-panel`, `member-signup-terms`, `member-name-rules`, `member-last-method`, `member-email-password`, `member-oauth-session`, `member-social`, `member-sessions`, `member-session-hint`, `member-signup-atomic`, `member-rate-limits`, `member-auth-route`, `member-account`, `member-viewer`, `member-schema`, `correo-alertas`.
+- Integration, against Postgres: `member-oauth-tokens` (tokens sealed for Google and Discord, old rows sealed without changing their value, a concurrent sign-in winning, a failure keeping tokens out of Sentry, at most once an hour), `member-session-cleanup` (expired sessions and old closed records deleted on a progress read or save, a session used yesterday still valid, locked rows skipped, at most once an hour), `member-devices` (the last visit on renewal), `member-panel-separation`, `member-beta`, `member-beta-panel`, `member-signup-terms`, `member-name-rules`, `member-last-method`, `member-email-password`, `member-oauth-session`, `member-social`, `member-sessions`, `member-session-hint`, `member-signup-atomic`, `member-rate-limits`, `member-auth-route`, `member-account`, `member-viewer`, `member-schema`, `correo-alertas`.
 - E2E: the `cuentas` Playwright project runs against a third server with `MEMBERS_ENABLED=1` and the email outbox. Some specs go through the HTTP API (`cuentas-correo.spec.ts`), others drive the screens in a browser (`cuentas-entrar`, `cuentas-cabecera`, `cuentas-menu`, `cuentas-perfil`, `cuentas-personaje`, `cuentas-privacidad`, `cuentas-comentarios`, `cuentas-csp`).
 
 ## Related pages

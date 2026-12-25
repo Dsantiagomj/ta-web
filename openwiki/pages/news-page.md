@@ -3,12 +3,9 @@ type: feature
 title: News page (/novedades)
 description: How /novedades tells readers what changed on the site, from the news.json file in the repo, what each entry holds, how its captures are served, and how `pnpm changelog` and `pnpm review:release` move the approved proposal onto the release that carries it.
 tags: [pages, news, release, changelog, frontend]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
 sources:
-  - id: openwiki-source-8037e2358a2c4f9b2c722a11
-    resource: repo://AGENTS.md
+  - id: openwiki-source-ce0f5ad4034d438230e9fb52
+    resource: repo://docs/agents/deploys.md
   - id: openwiki-source-b90748180e499c1a3cece1bd
     resource: repo://scripts/changelog.ts
   - id: openwiki-source-c6accef26762d43f8fdc8568
@@ -41,7 +38,10 @@ sources:
     resource: repo://tests/unit/news-plan.test.ts
   - id: openwiki-source-ac7a4d17f6e88d8fea72df4f
     resource: repo://tests/unit/news.test.tsx
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # News page (/novedades)
@@ -64,7 +64,7 @@ The address itself is `NEWS_PATH` in `src/lib/news/path.ts`, kept apart from the
 
 ## Writing an entry
 
-AGENTS.md sets the rule: a PR that adds something readers notice writes it in `next` with `approved: false`, as an item or a line in `small`. Texts are written for players: no versions, PRs or technical words, no counts, nothing still switched off and nothing about ads. The owner approves the texts with each release, and only then is `approved` set to `true`.
+The deploy rules (`docs/agents/deploys.md`, linked from AGENTS.md) set it: a PR that adds something readers notice writes it in `next` with `approved: false`, as an item or a line in `small`. Texts are written for players: no versions, PRs or technical words, no counts, nothing still switched off and nothing about ads. The owner approves the texts with each release, and only then is `approved` set to `true`.
 
 Captures go in `public/img/novedades/<name>-dark.webp` and `<name>-light.webp`, both the same size, at most 800 px wide, and with no personal data or test account in sight. The item's `image` gives the `name`, an `alt` text and the `width` and `height`.
 

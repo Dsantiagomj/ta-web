@@ -32,6 +32,8 @@ sources:
     resource: repo://src/components/site/Breadcrumb.tsx
   - id: openwiki-source-2527b990816180ac80987e20
     resource: repo://src/components/site/site.css
+  - id: openwiki-source-f25b5fdf49e0879a6c35a45e
+    resource: repo://src/components/site/SiteHeader.tsx
   - id: openwiki-source-fe1bd8873af1f9d4d4f79523
     resource: repo://src/components/ui/toast.ts
   - id: openwiki-source-8f0ef4d5ed917e5396cdb8e2
@@ -56,6 +58,8 @@ sources:
     resource: repo://tests/e2e/fonts.spec.ts
   - id: openwiki-source-f2beaf80b1decf5de1f10e4c
     resource: repo://tests/e2e/hojas-de-estilo.spec.ts
+  - id: openwiki-source-9484de14d1905b6558564507
+    resource: repo://tests/e2e/maquetacion.spec.ts
   - id: openwiki-source-0d3ca97f277fd81c10735a75
     resource: repo://tests/e2e/movimiento.spec.ts
   - id: openwiki-source-3406b948c35715146f1380ae
@@ -66,14 +70,16 @@ sources:
     resource: repo://tests/unit/fonts.test.ts
   - id: openwiki-source-ae95a44d13d5389ffb191459
     resource: repo://tests/unit/print-css.test.ts
+  - id: openwiki-source-2ea90095def9c179163fb3d5
+    resource: repo://tests/unit/skip-link-target.test.ts
   - id: openwiki-source-058129a0b4275cdaafea29f9
     resource: repo://tests/unit/theme-css.test.ts
   - id: openwiki-source-a6bbe9fe2145f44825758407
     resource: repo://tests/unit/view-transition.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Styles, tokens and site shell
@@ -103,7 +109,7 @@ A page loads at most three stylesheets. Each one blocks the first paint, and ove
 1. **`@theme static`: scales.** It first resets Tailwind's defaults (`--color-*: initial`, `--font-*`, `--text-*`, `--radius-*`, `--shadow-*`, `--ease-*`, `--breakpoint-*`), so only our tokens exist and a stray `bg-blue-500` does not compile to anything. Then it defines `--spacing`, the type scale (`--text-hero` down to `--text-micro`, with line height, weight and tracking per step; the display steps are weight 600 with no extra tracking), radii (`--radius-xs` … `--radius-pill`, including `--radius-card`), easings (`--ease-out`, `--ease-in`, `--ease-standard` and `--ease-in-out`) and breakpoints (`sm` 40rem, `md` 48rem, `lg` 64rem, `xl` 80rem). `--color-section` defaults to the theme accent; each section root will set it to its own accent.
 2. **`@theme static inline`: semantic tokens.** `--color-bg`, `--color-surface`, `--color-ink`, `--color-accent` and the rest point at raw `--t-*` variables. Option D of the color design added roles: `--color-btn`, `--color-btn-hi` and `--color-btn-ink` (the filled primary button, its hover and its text), `--color-chip` and `--color-chip-hi` (pills such as the header search), `--color-bar` (the header and footer bar), the footer brand colors `--color-discord*` and `--color-kofi*` (the same in every theme), the live strip's `--color-twitch`, `--color-twitch-hi` and `--color-twitch-ink` (Twitch violet with white text at 4.64:1, a deeper violet on hover at 6.34:1) and `--color-live` (the red of its ring and dot, with no text on it), the same in both modes, the city colors `--color-city-bonta` (blue) and `--color-city-brakmar` (red) for the Bonta and Brâkmar mission list panels (the same in every theme, per mode, each at 4.5:1 on `bg`, `surface` and `raised` of every theme in its mode), and eight item hues, `--color-hue-1` to `--color-hue-8`, with `--color-on-hue` for text on a hue fill. Each list item, tile or header part takes one hue through `--v`; the hues are vivid in dark mode and deep in light mode, each at 4.5:1 on `bg`, `surface` and `raised` of every theme in its mode (`tests/unit/theme-css.test.ts`). Checklists never use them. Fonts (`--font-display`, `--font-body`, `--font-title`, `--font-ui`, `--font-accent`) point at the `next/font` variables (`--font-montserrat` for display and body, `--font-rowdies` for page titles, `--font-lexend` for the interface, `--font-lilita-one` for the accent), then the Linux fallback faces, then the family names. The icon well and slot colors (`--color-well`, `--color-slot` and their lines) point at `--t-well` and `--t-slot`. `--color-scrim`, the veil behind dialogs and sheets, is the theme background at 78 percent. Shadows are built from per-mode alpha variables. Because these are `inline`, utilities like `bg-surface` resolve to `var(--t-surface)` at use time, so switching a palette is just changing which `--t-*` values apply.
 3. **`:root` plain variables** for things Tailwind has no namespace for: `--z-*` layers, `--focus-width` (2px, the focus ring's width; its color stays out of `:root`, where it would keep Amakna's inside another theme), the `--duration-*` steps (`--duration-press` 100 ms, `--duration-exit` 150 ms for exits, `--duration-fast` 160 ms, `--duration-base` 220 ms, `--duration-slow` 320 ms, `--duration-enter` 400 ms and `--duration-art` 600 ms), the widths and the page frame. Pages use the full width, left aligned (DESIGN.md, Layout), so the widths are measures for what sits inside a page: `--measure` (75ch, running text), `--width-prose` (50rem), `--width-shot` (36rem, a lone step screenshot, 634px with the 110 percent root), `--width-shot-max` (40rem, the widest step screenshot), `--width-guide` (two shots and a gap, 73rem: where checklist quest rows and the previous and next cards stop), `--width-video` (two widest shots and a gap) and `--width-media` (55rem, loose prose screenshots). The frame: `--gutter` is the side margin, 1rem on phones, 1.5rem from 40rem and from 64rem `clamp(3rem, 5vw, 8rem)` (72px at 1440px, 128px at 2560px); `--frame-max` (110rem, 1936px with the 110 percent root) caps the content, which is centered beyond it; `--frame-pad`, `max(var(--gutter), (100% - var(--frame-max)) / 2)`, is the side padding of every full-width box (the header bar, the footer, each page's `<main>`, the Ko-fi dock), so its background still runs edge to edge. `--frame-pad` resolves against the box it pads, so only edge-to-edge boxes use it; anything that bleeds inside a page uses `--gutter`.
-4. **Palettes.** One selector per theme and mode, `[data-theme='…'][data-mode='…']`, for the five themes `amakna`, `arcano`, `bonta`, `brakmar` and `ocre`. Amakna, Arcano, Bonta and Brâkmar carry option D's colors; Ocre, free since 2026-12-02, keeps its earlier palette. Amakna dark, the default theme, is also the `:root` value, so a page with missing or unknown attributes still renders correctly. Status colors, the six section accents (`misiones`, `logros`, `dofus`, `checklists`, `clases`, `mazmorras`), the brand colors, the city colors and the hues depend only on the mode. Shadow alphas are halved in light mode. The game icon wells also depend only on the mode: in dark mode a well is a mix of background and surface; in light mode the well is the raised color. The slot behind a game icon takes the well's colors in both modes (`--t-slot: var(--t-well)`), so it is light in light mode: the game's icons carry an outline and read on a light background.
+4. **Palettes.** One selector per theme and mode, `[data-theme='…'][data-mode='…']`, for the five themes `amakna`, `arcano`, `bonta`, `brakmar` and `ocre`. Amakna, Arcano, Bonta and Brâkmar carry option D's colors; Ocre, free since 2026-12-02, keeps its earlier palette. Amakna dark, the default theme, is also the `:root` value, so a page with missing or unknown attributes still renders correctly. Status colors, the seven section accents (`misiones`, `logros`, `dofus`, `checklists`, `juegos`, `clases`, `mazmorras`; `juegos` since 2026-12-24, pink, `#f29ac0` dark and `#9c2f68` light, the light one also forced in print), the brand colors, the city colors and the hues depend only on the mode. Shadow alphas are halved in light mode. The game icon wells also depend only on the mode: in dark mode a well is a mix of background and surface; in light mode the well is the raised color. The slot behind a game icon takes the well's colors in both modes (`--t-slot: var(--t-well)`), so it is light in light mode: the game's icons carry an outline and read on a light background.
 
 The same names work as Tailwind utilities and in hand-written CSS (`var(--color-surface)`), which the ModeToggle stylesheet, `ui.css`, `game.css`, `site.css`, `home.css`, the achievement, Dofus guide and checklist stylesheets rely on.
 
@@ -181,6 +187,8 @@ Components animate their own entries and exits with CSS: menu panels and the sea
 - renders `<html lang="es">` with `data-theme` and `data-mode` set to the defaults (Amakna, dark), `data-scroll-behavior`, the font variables and `suppressHydrationWarning` (the inline script sets the visitor's `data-theme` and `data-mode` and `data-js` before hydration);
 - injects the mode script into `<head>`, marked `data-mode-script` so the header island can run it again on an error page, then the Umami script when analytics are configured and the ads loader when ads are enabled and «Publicidad» has live networks;
 - loads in parallel the header counts (`loadSiteCounts()`), the Dofus of the menu (`loadDofusNav()`), the checklists (`loadChecklistNav()`), the standalone pages (`loadPageNav()`), the site settings (`loadSiteSettings()`), «Navegación» (`loadNavigation()`) and the class and dungeon pages (`loadSectionNav()`), and renders `SiteHeader` (the Sello lockup, the section menus, the search, the theme picker with the mode switch and the account slot), the page, the floating Ko-fi (`KofiFloat`), `SiteFooter` and the site's `Ambience`, with the `arriba` anchor on `<body>`. See [Site header, footer and search](site-shell-and-search.md).
+
+The header opens with «Saltar al contenido» (`a.skip-link`, `href="#contenido"`), so every page's `<main>` carries `id="contenido"`, also a component rendered `as="main"`. Since 2026-12-24 `tests/unit/skip-link-target.test.ts` parses every `.tsx` under `src/` with the TypeScript compiler and fails on a `<main>` without that id, so a new page cannot miss it, and `tests/e2e/maquetacion.spec.ts` checks each page it visits has exactly one `main#contenido` and one `#contenido`.
 
 ### Ambience
 

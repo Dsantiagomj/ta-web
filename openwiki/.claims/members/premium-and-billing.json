@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:aa2fece7b421350179b94e78d9943848929dd360698945dbf0addd39715d55e1",
+  "pageVersion": "sha256:e38435207a80f698b4baa409e25622c734c6e323c5bf77a9fe951267dd598887",
   "claims": [
     {
       "id": "claim_5e7e0562c46f41a8a82b6da8431f43d6",
@@ -187,18 +187,18 @@
       "statement": "PremiumLock renders a sentence naming what is locked with a lock icon and a «Ver Premium» link to /premium, in an inline variant or a dashed slot variant with a secondary button; PlanTag names free, premium and lapsed plans in words, with only premium in the Premium tone.",
       "evidence": [
         {
-          "resource": "repo://src/components/members/premium/PremiumLock.tsx#L11-L60",
-          "version": "repo-lines-v1:sha256:5f9efb89ec5d10ce126802536527de5bbda42bdf97c82edd69ffb292a8bfacba:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjZmM2MzQwYjQ2ZDhmNjkwZGU0M2JhZmI1N2FkOGJlOGNhNDE2YjY3YjYwOTViMzVmZThjOGQ0YWIxZWRlN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1ODE1NzViZWQ3ODUxNzhmNjlhNjE1NWJiYjkyNTI3N2ZmZDMxOGJlNzRiM2E0Yjk5MTMyM2ViZTY3ZmFlZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/components/members/premium/PremiumLock.tsx#L11-L63",
+          "version": "repo-lines-v1:sha256:65fdb1f52ab112677ee99d9deb45e6baf93514e31ac7b23a0e7f097034be71ac:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjZmM2MzQwYjQ2ZDhmNjkwZGU0M2JhZmI1N2FkOGJlOGNhNDE2YjY3YjYwOTViMzVmZThjOGQ0YWIxZWRlN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1ODE1NzViZWQ3ODUxNzhmNjlhNjE1NWJiYjkyNTI3N2ZmZDMxOGJlNzRiM2E0Yjk5MTMyM2ViZTY3ZmFlZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_3d359a2704ed477fb1cc02405d9fa229",
-      "statement": "The /premium page is ISR with a one-hour revalidate, never reads the session or entitlements, and passes PremiumPage the Discord URL from site settings, the free device limit from freeSessionLimit and whether the Christmas gift is open.",
+      "statement": "The /premium page is ISR with a one-hour revalidate, never reads the session or entitlements, and passes PremiumPage the Discord URL from site settings, the free device limit from freeSessionLimit and the gift's end only while the Christmas gift is open and accounts are fully on.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/premium/%5B%5B...ruta%5D%5D/page.tsx#L1-L35",
-          "version": "repo-lines-v1:sha256:d7585fca64567ca17f323d46ec469e3898d827d2813ff01d3977060ec4778d55:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/premium/%5B%5B...ruta%5D%5D/page.tsx#L1-L39",
+          "version": "repo-lines-v1:sha256:8a1ebb72eb57950227c40a18bfb99a2c8a381cd7c70a047286a1b6c18c0caa25:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -207,22 +207,22 @@
       "statement": "PremiumPage shows a «Muy pronto» block with a Discord button, a Free vs Premium comparison table whose device row uses the configured free limit, a device-limit note, what stays free and an FAQ, without any payment wording.",
       "evidence": [
         {
-          "resource": "repo://src/components/premium/PremiumPage.tsx#L32-L123",
-          "version": "repo-lines-v1:sha256:d539ff91ecc385c3ec17d7d817dad5053e00f13edf0851f4a4e9e157b35ae023:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1Mzc1M2U0NDJjOTI4MjQ0NDNhNzViMmIxOGE1ODMxYjc3OTNjNGNhMTBhYzgyYjM0NzNlMGFhMzNhOTRiNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViMzUyNWVhZjRiNGU2MGRkMjI3MGUwYmMwZmMzYmY1OWJlOTY3NWY3NWEwYWE1ZGY1ZWMzMjA5ZTNlMmE5NDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxOWRmMTIwOTJjM2IxODYyMjFjZDE5ZjY1MjNjOWJkZTE2NzEwYjk0Y2RjODc4NGYwYjdmNzIwNTdlMTFkZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwZmIwZmM4ZDEzMDAwNDAyNjg4N2RmYmE3OTI4NzIwODk5Y2M5NWQ4MjM1YjViOTc4MmM5NTA5M2Y3YTQxMTcifQ"
+          "resource": "repo://src/components/premium/PremiumPage.tsx#L30-L199",
+          "version": "repo-lines-v1:sha256:95d3efda1fdf6f54e4ac9798f80b1f8c7576dd9bfaddc13d3f30b276d1afbccd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2ZjA5NjAxODhkNjYwZWFlYTRiYzI3YjJhNDFiOTAyN2RkNmNmNGU0ZGQ0NTQ4N2I0YWY2NTYyMTIwYTdjZDhjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzNDBjNWQzZGMzYTc3MzA3OTNjODkyNzk0OGI1NTk2NjQyMDdmNzliYTg3NzczYzIxNTAwNDQzMTk2MmZkNDg4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://src/components/premium/premium-strings.ts#L1-L147",
-          "version": "repo-lines-v1:sha256:8d599f5dbdf40c945ec187a7965379592581a4da56b7e6906ebbe486bf56a49c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzODdjYjA0ZTQyNTJjZTJmOTZhNTc2MzNkMGQ0ZjliZmQ2NWE1ODdiMjhmYzE0NTc0YmRjYzExYmMyNzFlYWJkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzNzVlZDk1MjQxOTljZmNkYzIyMjNmODU3MzdkNjZjYWJhMjRjNjllOGNlNzlhMDE2NTVhNmY1ZGJkNWQ5ZTY2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/components/premium/premium-strings.ts#L1-L177",
+          "version": "repo-lines-v1:sha256:4d73d1bcee950b0046c041bbec8b08165948e14f5373c08d3ee1f82c11c5c7c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzODdjYjA0ZTQyNTJjZTJmOTZhNTc2MzNkMGQ0ZjliZmQ2NWE1ODdiMjhmYzE0NTc0YmRjYzExYmMyNzFlYWJkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzNzVlZDk1MjQxOTljZmNkYzIyMjNmODU3MzdkNjZjYWJhMjRjNjllOGNlNzlhMDE2NTVhNmY1ZGJkNWQ5ZTY2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
     {
       "id": "claim_429884792c224410b9b29b97aecdc48c",
-      "statement": "The sitemap appends /premium and /novedades explicitly because no panel document produces them.",
+      "statement": "The sitemap appends /premium, /juegos with each game and /novedades explicitly because no panel document produces them.",
       "evidence": [
         {
-          "resource": "repo://src/app/sitemap.xml/route.ts#L36-L52",
-          "version": "repo-lines-v1:sha256:0a31506ba707148a8bfa54f35ab20602dee142c8cbec217e8ad9805ce2e8fb6a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1MGRkMmJjNGFlYWRjYjcyYTMyZTcwMmViZjgxMzA5MzI0OTE4YzQ5ZDZlNDE4Yjk4OTYwY2VjOWQxOGVjZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkMTA3NjdlMWExMDkxNzBlZmVjMmRhZDFiMjg4N2M0NWE2OThkNmQwNWFlMzU4ZTJiMTcxMjFjODE3NWE0MmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://src/app/sitemap.xml/route.ts#L38-L55",
+          "version": "repo-lines-v1:sha256:cd39ead48f5f241cde2ebe1adfa45a88e7a3f630171adb44d3ec278ef48f9a3f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1MGRkMmJjNGFlYWRjYjcyYTMyZTcwMmViZjgxMzA5MzI0OTE4YzQ5ZDZlNDE4Yjk4OTYwY2VjOWQxOGVjZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlZDlmMzVlNDVkYzYyOTk5MGNlNDIxNzgyOWViODI1M2QwOTI1NWJhYzAwMzJkYjE1YzE5MzViOGYzMWVmM2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkMTA3NjdlMWExMDkxNzBlZmVjMmRhZDFiMjg4N2M0NWE2OThkNmQwNWFlMzU4ZTJiMTcxMjFjODE3NWE0MmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwMmZlOWU5ZGRlMDE4ZWRlZGI5NGQ2OWI4MmU4YjIzZDFiNjYzY2U3ZjY2NmY1MGQzYWE0MGFiYmRkZDMzZmIifQ"
         }
       ]
     },
@@ -255,8 +255,8 @@
       "statement": "trimFreeSessions, called from the session.create.after hook, skips Premium members and otherwise, under a per-member advisory transaction lock, keeps the newest live sessions up to the limit and deletes the rest, so the newest sign-in always wins.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/auth.ts#L517-L559",
-          "version": "repo-lines-v1:sha256:511fcc757bb2ac8804211d25be3b3990de5e562741621f670a41044dd09b68a2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjZWE2Yzg2M2MyODhiNmM1MTcwMzgyZDZjZWM1ODc0MWM4NTU5ZWE1NDQ4Yjg1ZDNhMGI1ZjIzNmY0NDlmMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNjczYWJkNDU3YTk3ZWVhMTdhNjAwNjJlYjBmYWVhNmJkZjA5NDg2OGNjNmI4ZjhjMGViZGEyZjYxZWQ0MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2ZjkzZDU4MTM2OGQ2MGM3YmFmMDU0YThhMGY2NmEzNzhkYjQ3YzJiMDkwOTkyNzRjNjczZjlkZDg2YWMxZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViNzZmNzY2YjYzYmNkMjllOTQxY2IyMWM5N2NjZWM5ZjIwMTcxOGFjYTYwYjRmNjY1MTA1ZWQwYmM2YjI4ODEifQ"
+          "resource": "repo://src/lib/members/auth.ts#L559-L581",
+          "version": "repo-lines-v1:sha256:24f8e925c35167de1d1a8e040d7a7daaa9e62691a2cb1a90447577273c47d596:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZTExNWI3OGI3NGFhNzI5ODczYjQwYzRkY2Q1YmExODVhYjdkYTZhODUyNDQyYjc1MmI4Zjg4ODdkZTlkNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNjczYWJkNDU3YTk3ZWVhMTdhNjAwNjJlYjBmYWVhNmJkZjA5NDg2OGNjNmI4ZjhjMGViZGEyZjYxZWQ0MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmNjdmM2FhZmI0NjJjNTU2NDM0ZmRjNDQ0YWEzYTU5YWNmMDRjZjcwNzdiMDU2ZDRhNzQ4M2YzNjkxNGU1NzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjYWNlOGFmOTc5ODE2OWQ1Y2Y1NWVhZTFmMTdlODZiZTkyNjNlZTAxN2UyYTA2MzYxOWM2YzViMzBiZDFhYmUifQ"
         },
         {
           "resource": "repo://src/lib/members/session-limit.ts#L16-L82",
@@ -309,22 +309,22 @@
       "statement": "/premium takes its title and description from indexMetadata with its own premiumStrings.seo texts, like an index page.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/premium/%5B%5B...ruta%5D%5D/page.tsx#L20-L23",
+          "resource": "repo://src/app/(frontend)/premium/%5B%5B...ruta%5D%5D/page.tsx#L22-L25",
           "version": "repo-lines-v1:sha256:b2e1d2a73ea4574ba6add89043e64183c89522ed00d7355e7e82077a2fa273f6:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjU5MTE1ZThlZmMxOWRlZjk2MmNkYmJlYjJmZTY5YjEyMjhlNzZlODk5ZjY3ZjY5ZjNhNWY2OTdiMTM1MGQ3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODdhMGUzMzVmYzU3N2M2N2VmMWIyMzNiM2I3YzViMjEyY2UwMzAzODU4NjgyNjc2NDdjZTY3MTc5YmEwNmU5ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDg0NDc2MTNjN2ExNmMwNmY3MjIzMWM2MzQ0NGRlYTMyNDI3ZjE2MzI0NDkyOGM3Mjk4ZTlkOTQ4NTczNzFiZSJ9"
         },
         {
-          "resource": "repo://src/components/premium/premium-strings.ts#L5-L11",
-          "version": "repo-lines-v1:sha256:55fcc56354cc4b4bcb0cecd04b07bf34f3032e81f1726602445a5422542445bd:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2NmYzYzNDBiNDZkOGY2OTBkZTQzYmFmYjU3YWQ4YmU4Y2E0MTZiNjdiNjA5NWIzNWZlOGM4ZDRhYjFlZGU3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODE4YjYzOGY5YWQ3YzM4NWRmNWYyNGQ4MjAwZDNkOGIyNGFjYjZiYWY2MWU5MmU3NDYxYjZkNzBjZWEyNjFmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGJmNjgwN2EzZjA2NmExMTIyOWNhMDI4OWRkMzU1NDlhNWNjZGI5ZjYxNjJlMjQwZGVkYzg5ZjhiNzJiNjkzYyJ9"
+          "resource": "repo://src/components/premium/premium-strings.ts#L14-L18",
+          "version": "repo-lines-v1:sha256:7e5432fbca7c2fa3c2870ac3c1d55df31af1677d6ad3cdac28d0aae5ae5e34ff:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGNkOTFjOGZmZjNlN2M3MGJjNWRmNWJlNzY4MzA0OTAyNjljODA3ZWU2NzdkMDRhNTZjYmRiYjRkNDQ5YmQ3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzViOGFjMWI5ZjY1ZWI5MzZlNTk1NjI1ODJmMDg0NGNjNWYwNWRhNjVmMzFiZmU0MTNhZThlMDcxMTVjZGM3YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGJmNjgwN2EzZjA2NmExMTIyOWNhMDI4OWRkMzU1NDlhNWNjZGI5ZjYxNjJlMjQwZGVkYzg5ZjhiNzJiNjkzYyJ9"
         }
       ]
     },
     {
       "id": "claim_fb0eb20a19a34dfca9121152244165b6",
-      "statement": "Every account created before the end of 31 December 2026 in Spain receives a manual navidad-2026 entitlement active until that moment, MEMBERS_GIFT_DISABLED=1 turns it off early, and /premium shows a gift line while it is open.",
+      "statement": "Every account created before the end of 31 December 2026 in Spain receives a manual navidad-2026 entitlement active until that moment, MEMBERS_GIFT_DISABLED=1 turns it off early, and /premium shows gift cards while it is open.",
       "evidence": [
         {
-          "resource": "repo://src/components/premium/PremiumPage.tsx#L32-L66",
-          "version": "repo-lines-v1:sha256:c80ccc73f6ef2413eeb9aa6918f1f5550f2c368330a54c64aae3ffab3d5ff983:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1Mzc1M2U0NDJjOTI4MjQ0NDNhNzViMmIxOGE1ODMxYjc3OTNjNGNhMTBhYzgyYjM0NzNlMGFhMzNhOTRiNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2Y2Q3NzIzZjgwNDI3MDQwOTBmOGM3NmQyZWMyZWNmMjEzMDQyYWNhMWFlNjI0ODY1OTNmZTJhZjNjMzAxMmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxOWRmMTIwOTJjM2IxODYyMjFjZDE5ZjY1MjNjOWJkZTE2NzEwYjk0Y2RjODc4NGYwYjdmNzIwNTdlMTFkZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjN2U5ZGI5ZDg0NTJjMjE3ZmQ5NTkwMWY4MzE2NTRjNGYxZmFjNzczY2E5Y2U5OWM2NjJiOWJjNzI0N2QzODAifQ"
+          "resource": "repo://src/components/premium/PremiumPage.tsx#L49-L116",
+          "version": "repo-lines-v1:sha256:8ce9858718abc32b05a2f64cab536ac1153a31269b2cff822838fe80b6c88bf1:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhYTk3ZDQyN2VhZTMwNTZiZTA5NDM3M2I0MWQxMGViZDcxMGMwZTUzN2NhZjc2MTkzMjUxMTE0MGQ1OTI5ZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YjhjMTA4NWY5NWExYWZhYmU1ZDE1MmFkNThkYjlkYzI2MzM2YzEyMThlMmI4NDBhZTdhZDgyNmEwZDU3NDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmYWMyMjY3YmYwYzdlNzQ1MDkwMzA1Y2I3YWY3NTA5YzI1ZWFhYTEyZDhkZDc2ZWRjYWRmODQ0ZTFiYmIzM2EifQ"
         },
         {
           "resource": "repo://src/lib/members/gift.ts#L1-L21",
@@ -373,10 +373,28 @@
           "version": "repo-lines-v1:sha256:7a1938d318bac5014a8d3f40500e7370b2133744c0ebc249e8fc469484231cab:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwN2UxMmJiM2Y0OTA3Mjg5NTk2MjEwNDIxMzhlZjI2ZTVhMjEwMzU1ZDE3M2U3MDk0ODllZTAzNDA3NzMzMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1OWI4ODhjMjljYzhmOTVmOTFiNzRjMjA1ZmY5OGY0YjE3MmZhYWNlOTgyODdjYWYxZGE5NWI1ZmYzMTM2ZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_0614e390a6134fb7bdd7d975b57fa9e4",
+      "statement": "While the gift is open, /premium renders a sign-up card for visitors, an already-yours card for Premium members and the «Muy pronto» card, CSS shows the one that fits from the data-premium and data-member attributes on html, and GiftWindow marks data-over at the gift's end by the browser clock so a cached copy stops offering it.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/premium/GiftWindow.tsx#L1-L24",
+          "version": "repo-lines-v1:sha256:c558c7f65d02fe3688301bff8005227070814f4e85dfaeef516d880e928912ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/premium/PremiumPage.tsx#L49-L116",
+          "version": "repo-lines-v1:sha256:8ce9858718abc32b05a2f64cab536ac1153a31269b2cff822838fe80b6c88bf1:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhYTk3ZDQyN2VhZTMwNTZiZTA5NDM3M2I0MWQxMGViZDcxMGMwZTUzN2NhZjc2MTkzMjUxMTE0MGQ1OTI5ZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YjhjMTA4NWY5NWExYWZhYmU1ZDE1MmFkNThkYjlkYzI2MzM2YzEyMThlMmI4NDBhZTdhZDgyNmEwZDU3NDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmYWMyMjY3YmYwYzdlNzQ1MDkwMzA1Y2I3YWY3NTA5YzI1ZWFhYTEyZDhkZDc2ZWRjYWRmODQ0ZTFiYmIzM2EifQ"
+        },
+        {
+          "resource": "repo://src/components/premium/premium-page.css#L115-L130",
+          "version": "repo-lines-v1:sha256:8b51ef0b8b143a17ce576bd627afd933de42dc79bbff9278260019025c011f5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5M2M2ODc4M2UyMDlkYTQ1ZGJhY2M1NmJlNzlhODk4ODU4ZDRjMGQzMDJmZWNmMGViYWVhOTMzNDg4MGM5NDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhZGZjNTg1ZDJkNDFlZmI1ZTAyYjY2OTQ3MDAwNTI1YzFjMjQ1NmQxYmUwYTFiMDM0ODEyZDU4YWIzYjZhZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyNjU0ZmVjYWRhODg1NTE5MTg3NTJlM2Y1YzMyMTNhZGZhYThhZTFkNjJhZWVlM2RkNmFhMTUzMmExNzczMDEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-25T09:00:32.948Z"
   }
 }

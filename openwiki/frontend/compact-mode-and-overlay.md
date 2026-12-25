@@ -1,7 +1,7 @@
 ---
 type: feature
 title: Compact mode and the in-game overlay
-description: The Premium compact quest guide at /compacto/<slug>, no longer linked from the full guide - the view switch on the compact guide, the per-request route that decides on the server who sees the guide, the lock for everyone else, folded screenshots with «Abrir todas las capturas», and «Encima del juego», the small window that shows the guide one step at a time over the game, opened from the full guide's header for Premium members, and its checklist version, which walks a checklist one quest at a time.
+description: The Premium compact quest guide at /compacto/<slug>, no longer linked from the full guide - the view switch on the compact guide, the per-request route that decides on the server who sees the guide and sends everyone else to the full guide, folded screenshots with «Abrir todas las capturas», and «Encima del juego», the small window that shows the guide one step at a time over the game, opened from the full guide's header for Premium members, and its checklist version, which walks a checklist one quest at a time.
 tags: [frontend, guides, premium, members, overlay, checklists]
 sources:
   - id: openwiki-source-04ac5a05fe6bcbe380470ddf
@@ -12,8 +12,6 @@ sources:
     resource: repo://src/app/(frontend)/compacto/layout.tsx
   - id: openwiki-source-c05a919766447a21a1f351a7
     resource: repo://src/components/checklist/step-loader.ts
-  - id: openwiki-source-a124930b2083afde71a653d6
-    resource: repo://src/components/game/compact/CompactLock.tsx
   - id: openwiki-source-ea933ab235df2da8348e53aa
     resource: repo://src/components/game/compact/ShotsToggleAll.tsx
   - id: openwiki-source-14a42937e4b81401fbe9cbee
@@ -62,16 +60,14 @@ sources:
     resource: repo://tests/e2e/cuentas-encima.spec.ts
   - id: openwiki-source-23b0194389ae97f53b5c35d3
     resource: repo://tests/unit/checklist-overlay.test.tsx
-  - id: openwiki-source-200c2af537f0f960837d45a9
-    resource: repo://tests/unit/compact-mode.test.tsx
   - id: openwiki-source-b7edf0af4f4ea6c94570e1ca
     resource: repo://tests/unit/guide-overlay-slot.test.tsx
   - id: openwiki-source-ae1f21cda3a3ab5155b7eb55
     resource: repo://tests/unit/guide-overlay.test.tsx
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Compact mode and the in-game overlay
@@ -86,9 +82,9 @@ The full guide at `/<slug>` is ISR and the same HTML for everyone (see [Public q
 
 `seesCompact` (`src/lib/guides/compact.ts`) decides: only a signed-in member with Premium now sees the compact guide. `compact.ts` never reads the session itself, because the ISR pages import it for the switch; it takes the shape of the viewer as an argument.
 
-## The lock
+## Everyone else goes to the full guide
 
-Everyone else (no account, a free account, a Premium that ended) gets `CompactLock`: the guide's title, its subtitle (`questGuideMeta`), the switch and the page lock with «Ver Premium» and «Ver la guía completa». Without an account it adds «Entra con tu cuenta», a link to `/entrar` that returns to the compact guide. The component only receives the title and the subtitle, so the steps, screenshots and header never reach that visitor's HTML or RSC payload.
+Everyone else (no account, a free account, a Premium that ended) is redirected with a 307 to `/<slug>`, private and `no-store` like the rest of the route. The site no longer offers compact mode, so it does not sell it either: there is no lock page, and the redirect's body carries none of the guide's steps or screenshots. (Until 2026-12-24 a `CompactLock` page showed the title, «Ver Premium» and a sign-in link.)
 
 ## The compact guide
 
@@ -133,9 +129,9 @@ The big button depends on the quest. «Hecha» clicks the quest's ✓ on the pag
 
 ## Tests
 
-- `tests/unit/compact-mode.test.tsx`: `compactHref`, `compactNextHref` and `seesCompact`; the switch's two links and current page; the compact header without render or date; folded screenshots without priority; the lock's title, buttons, the sign-in link without an account, and that the lock receives no steps or screenshots.
+- `tests/unit/compact-mode.test.tsx`: `compactHref`, `compactNextHref` and `seesCompact`; the switch's two links and current page; the compact header without render or date; folded screenshots without priority.
 - `tests/unit/guide-overlay.test.tsx`: `readGuide` (steps without screenshots, absolute URLs, coordinates kept, Necesitarás), the saved step, and the window: opening on top with the first step, next and the arrow keys saving and marking the step, `/travel` copy, screenshots, closing and reopening at the same step, the popup fallback warning and the blocked message; `bigSize` and `shotPlacement`; the large screenshot in its own window, reused for another screenshot, closed by Escape, a click, closing the small window or leaving the page, shown inside when blocked; and a window closed grown opening once at its own size.
 - `tests/unit/guide-overlay-slot.test.tsx`: the header renders the empty slot only for a guide, the account button fills it for Premium and not for a free account or an ended Premium, and the full guide's steps and screenshots read the same as the compact ones.
 - `tests/unit/checklist-overlay.test.tsx`: the strip's empty slot; the account button fills it for Premium and not for a free account or an ended Premium; what the window reads (steps, quests, how each is marked, done, waiting and locked from the island); `nextInStep`, `nextStep` and `startAt`; and the window: opening at the open step's pending quest marked on the page, the quest's own guide instead of DofusDB objectives, «Hecha» moving on, quests only picked up or left halfway, a guide that fails or does not exist, completing the step and a step without quests, unmarking, locks, a read-only character, clearing the marks on close and the popup warning; and with the other steps not loaded: the next step requested ahead, a step that is loading or failed with «Reintentar», its first pending quest (or the last when moving back) once it arrives, a failed prefetch requested again, and no waiting when nothing on the page answers.
 - `tests/e2e/cuentas-encima.spec.ts`: with Premium, a checklist opens in a window one quest at a time with each quest's guide; a free account's checklist has no «Encima del juego».
-- `tests/e2e/cuentas-compacto.spec.ts`: the full guide shows no switch and no link to compact mode; the lock without an account (no guide in the HTML, per request, not indexed) and with a free account; the compact guide for Premium; «Encima del juego» absent without Premium and from the lock; with Premium it opens the full guide in a window one step at a time, a large screenshot opens in its own window and Escape closes it, and Torre's tip fits the 320 × 440 window; a free account's full guide has no «Encima del juego»; 404 for an address that is not a quest guide.
+- `tests/e2e/cuentas-compacto.spec.ts`: the full guide shows no switch and no link to compact mode; without an account a private, `no-store` 307 to the full guide with no guide content in its body, and the same full guide for a free account; the compact guide for Premium; «Encima del juego» absent from the full guide without Premium; with Premium it opens the full guide in a window one step at a time, a large screenshot opens in its own window and Escape closes it, and Torre's tip fits the 320 × 440 window; a free account's full guide has no «Encima del juego»; 404 for an address that is not a quest guide.

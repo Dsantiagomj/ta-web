@@ -8,12 +8,16 @@ sources:
     resource: repo://.railway/railway.ts
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
+  - id: openwiki-source-9e9b5d590910f91687420cd8
+    resource: repo://scripts/create-migration.ts
   - id: openwiki-source-71c840280649a7620f8e010f
     resource: repo://scripts/db-dev.ts
   - id: openwiki-source-79d3d2760afd733db53a957b
     resource: repo://scripts/dev-database-process.ts
   - id: openwiki-source-95f46342bb37caacc4ce1dbc
     resource: repo://scripts/lhci.ts
+  - id: openwiki-source-daca0c6ab730b2b5e2b2ff66
+    resource: repo://scripts/migration-snapshots.ts
   - id: openwiki-source-3fe9a34acf3018511853df91
     resource: repo://scripts/reset-dev-database.ts
   - id: openwiki-source-b8d2cb44b5c8224f8b87d0ce
@@ -166,6 +170,14 @@ sources:
     resource: repo://src/migrations/20261223_232320_member_trade_reviews.ts
   - id: openwiki-source-b6c11c2f734d854dfd099563
     resource: repo://src/migrations/20261224_001500_legal_texts_trades.ts
+  - id: openwiki-source-072b0b114bd0eebafd80853f
+    resource: repo://src/migrations/20261224_155607_member_game.ts
+  - id: openwiki-source-025ecfce2772417069c15209
+    resource: repo://src/migrations/20261224_181000_legal_texts_games.ts
+  - id: openwiki-source-c53da01655d99cfdafd52910
+    resource: repo://src/migrations/20261225_012045_indices_nombres_y_personajes.ts
+  - id: openwiki-source-1d760aa113f18f27738e4ff7
+    resource: repo://src/migrations/20261225_022234_nombres_claves_externas.ts
   - id: openwiki-source-c306fbe28866186a2df852b4
     resource: repo://src/migrations/index.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
@@ -176,6 +188,8 @@ sources:
     resource: repo://tests/integration/global-setup.ts
   - id: openwiki-source-8f0065e4504cfadc651f72a5
     resource: repo://tests/integration/guide-single-quest-migration.test.ts
+  - id: openwiki-source-3a4de3f9f0b55505ef7f20ec
+    resource: repo://tests/integration/migration-snapshot.test.ts
   - id: openwiki-source-a6cdaab0cfeb9dcfe8511d62
     resource: repo://tests/integration/migrations.test.ts
   - id: openwiki-source-5753af90697570a0ebcd954f
@@ -184,14 +198,16 @@ sources:
     resource: repo://tests/unit/database-url.test.ts
   - id: openwiki-source-da43a4e7d1afe009d8ad52b0
     resource: repo://tests/unit/migration-needs-group-select.test.ts
+  - id: openwiki-source-4718105fd6758f00202e364c
+    resource: repo://tests/unit/migration-snapshots.test.ts
   - id: openwiki-source-6d7290acd85912e8a5ebb6cc
     resource: repo://tests/unit/railway-config.test.ts
   - id: openwiki-source-3cc3bac17c893a0f803fb3a1
     resource: repo://tests/unit/wait-for-database.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Database and migrations
@@ -260,7 +276,7 @@ This means E2E and CI exercise the same path as production: an empty database pl
 
 ## Migrations
 
-Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`) and a `.json` snapshot Payload uses to compute the next diff. There are eighty-nine today:
+Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`). Payload also writes a `.json` snapshot of the schema next to each new migration, but it only reads the newest one to compute the next diff, so the repository keeps only that one: `pnpm migrate:create` (`scripts/create-migration.ts`) runs `payload migrate:create` and then `pruneMigrationSnapshots` (`scripts/migration-snapshots.ts`) deletes every older snapshot. `tests/unit/migration-snapshots.test.ts` fails with more than one snapshot (two branches that each created a migration: the second drops its own, rebases and creates it again), and `tests/integration/migration-snapshot.test.ts` runs the same Drizzle Kit diff as `migrate:create` between the snapshot and the code's schema and expects it to be empty. There are ninety-six migrations today:
 
 - `20261103_030359_initial` creates the `users`, `users_sessions`, `media`, `media_variants`, `media_locales` and Payload system tables (`payload_kv`, `payload_locked_documents`, `payload_preferences`, `payload_migrations` and their relation tables).
 - `20261104_070541_quests` adds the [quests collection](../cms/collections.md): `quests` with a unique index on `dofus_id`, `quests_locales`, `quests_rels` (for `prerequisites`), `quests_start_positions` and `quests_start_positions_locales`, plus a `quests_id` column on `payload_locked_documents_rels`. Its `down` drops all of them. It does not drop the `payload_locked_documents_rels_quests_fk` constraint separately, because `DROP TABLE "quests" CASCADE` already removes it and a second drop would make the rollback fail.
@@ -337,6 +353,12 @@ Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`
   - `20261223_121728_member_board` and `20261223_152221_member_board_left`: the notice board tables described below, then `member_post_person.left_at`.
   - `20261223_131211_member_level`: the nullable `level` column on `member_profile`.
   - `20261223_211341_member_soul_trades` and `20261223_232320_member_trade_reviews`: the soul trade tables described below, then `member_trade_report.reviewed_at` with a partial index on the reports not yet reviewed, dropping `member_trade_event.reports_cleared_at`.
+  - `20261224_155607_member_game`: the `member_game` table described below; its `down` drops it.
+  - `20261224_180000_navegacion_juegos` and `20261224_180100_navegacion_juegos_fila`: the Juegos menu section. The first adds `juegos` to the `navigation_sections` key enum; the second, separate because Postgres does not let a transaction use an enum value it just added, inserts the Juegos row into a «Navegación» already saved (see [Site settings, index texts and navigation](../cms/site-copy.md)).
+  - `20261224_181000_legal_texts_games`: content only, like the other legal text migrations, with the games' privacy and cookie texts.
+  - `20261225_012045_indices_nombres_y_personajes`: indexes Payload and the member tables did not have: the two name-key expression indexes on `items_locales` (DofusDB name and Torre's corrected name, see [Payload configuration](../cms/payload-config.md)), `monsters_numbers.parent_id`, and `profile_id` on `member_progress_import`, `member_post`, `member_post_person` and `member_mute`, the foreign keys that had no index.
+  - `20261225_022234_nombres_claves_externas`: renames foreign keys whose names passed 63 characters. Postgres used to cut them; since Payload 3.94 Payload shortens them itself with a hash suffix. The migration only renames them, instead of dropping and recreating each key as the generated migration did, so the deploy does not check every row again.
+  - `20261225_033107_textos_por_defecto_indices`: the new column defaults of the `/metalogros` title and SEO title; text already saved stays.
 
 ### Member account tables
 
@@ -360,6 +382,7 @@ Member accounts are not Payload collections. Their tables are Drizzle definition
 - `member_import_offer`: one row per account that answered the first-sign-in import dialog («Importar lo seleccionado» or «No importar») on any device, keyed by `member_id` (cascading with the member) with `answered_at`; with a row, no browser opens the dialog on its own again (UX-01).
 - `member_progress_import`: one undoable progress import batch (UX-02), with its member and target profile (both cascading), `created_at` and `undone_at`, indexed by (`member_id`, `created_at`). `member_progress_import_row` holds, per batch, `kind` and `key` (the composite primary key with `import_id`, cascading with the batch), the `member_progress` row as it was before the batch first changed it (`prev_value`, `prev_at`, `prev_removed`, all null when there was no row) and the `new_at` the batch left; undoing restores only rows that still carry that `new_at`. See [Progress sync](../members/progress-sync.md).
 - `member_post`: one notice board post, deleted with its member and character, with its target (`target_kind`, `target_ref`, and `target_name` as it was when posted), the character's `server` and `level`, how many people it `needed`, `body`, `status` (`open` or `full`), `hidden_by` (`reports`, `moderator` or `author`) and `expires_at`, after which it is gone with no job. `member_post_person` lists who is in a post's conversation (the author and those who answered, each with the character they write as) with `joined_at` and `left_at`; `member_post_message` holds the messages; `member_post_report` one report per person and post or message; `member_mute` the people each member blocked on the board, by the character they were blocked through. See [Notice board](../members/notice-board.md).
+- `member_game`: one row per member, game and day (the composite primary key), cascading with the member, with the daily challenge's `round`, `misses`, `points`, whether it is still `open` and `moved_at`; the index on `day` serves the monthly ladder. See [Games and ladder](../members/games-and-ladder.md).
 - `member_trade_list`: one row per character that offers its duplicate souls on its server, with no copy of the list (it comes from the `soul` counters in `member_progress`); `member_trade_hold` the duplicates a character keeps back. `member_trade` is one trade between two characters (`status`, whose `turn` it is, the current `round`, `expires_at` and `closed_at`); `member_trade_item` what each side gives in each round, earlier rounds kept; `member_trade_event` the conversation and each step; `member_trade_report` one report per person and trade or message, with `reviewed_at` once the panel looked at it; `member_trade_change` each soul counter change a confirmation made on the member's own character, so it can be undone. See [Soul trades](../members/soul-trades.md).
 
 Every migration must roll back cleanly: if a `down` fails, a bad deploy has no way back. `tests/integration/migrations.test.ts` checks this. It runs the Payload CLI, `pnpm payload migrate:down` and then `pnpm payload migrate`, against the integration database with `DATABASE_CONNECTION=direct`. `migrate:down` reverts the last batch, which in the test database is every migration, newest first, and `migrate` applies them again, so the database ends as it started; the test asserts the output names the latest migration (the last entry in `src/migrations/index.ts`). Before rolling back it saves a checklist with a segment and an achievement row that use enum values added by later migrations (a «Nota» segment, an achievement «Hasta una misión»), because reverting the migration that added a value must not fail on rows that use it. It uses the CLI because Payload imports migration files with Node, not Vitest. It avoids `migrate:refresh`, which in Payload 3.92 rolls back oldest first and fails. When a command fails, the test rethrows with the CLI's stdout and stderr so the Postgres error is visible. Starting the CLI twice can pass the suite's 30 s default on a loaded machine, so this test has its own 180 s timeout.
@@ -379,7 +402,7 @@ In deployed environments, Railway runs `pnpm migrate:deploy` as the pre-deploy c
 
 ## Connection resilience
 
-- The pool's `connectionTimeoutMillis` is 5000, so acquiring a connection gives up instead of hanging.
+- The pool's `connectionTimeoutMillis` is 5000, so acquiring a connection gives up instead of hanging, and `max` is 10 connections per process, `pg`'s default written out because two web processes share the database during a deploy, with the game-data and backup tasks opening their own.
 - Pages read Postgres through `unstable_cache`, and every data cache lasts `DATA_CACHE_REVALIDATE` (`src/lib/site/data-cache.ts`), one day. A page regenerating once a day reads that cache, not the database, so while nobody publishes the database gets no queries. Panel saves expire the cache tags; writes from outside the server (imports, the DofusDB refresh run as a script, `pnpm seed:site-copy`) show within a day or at the next deploy, which starts with an empty cache. See [Request pipeline](../architecture/request-pipeline.md).
 - An `error` listener on the pool, attached in Payload's `onInit`, logs idle-connection failures (a database restart or a network cut) so they do not crash the process.
 - `pg` takes the pool's listener off a client while it is checked out, so `pool.onConnect` gives every client its own `error` listener. A connection lost in the middle of a transaction is logged (`Conexión de Postgres prestada perdida`) instead of crashing the process. The code that owns the transaction gets the error and releases the client, `pg` drops a client that can no longer run queries, and nothing retries the transaction. `tests/integration/import-disconnect.test.ts` proves this against a real backend kill; see [Squarespace import](squarespace-import.md).

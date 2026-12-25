@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:81ffec813b18adee69216ec9bd3be3710c88e61e24cb4bf505dada82dce7c6fc",
+  "pageVersion": "sha256:99fabf84cd4ce464317628fd4d381e699c910f733fac120595fbd5df89971a46",
   "claims": [
     {
       "id": "claim_b87b4ebd2889476a94142d23c55927f8",
-      "statement": "/compacto/<slug> is force-dynamic, answers 404 while accounts are off, is noindex with a canonical pointing at /<slug>, loads the published quest guide and the viewer in parallel, and shows the compact guide only when seesCompact finds a signed-in member with Premium.",
+      "statement": "/compacto/<slug> is force-dynamic, answers 404 while accounts are off, is noindex with a canonical pointing at /<slug>, loads the published quest guide and the viewer in parallel, and shows the compact guide only when seesCompact finds a signed-in member with Premium, redirecting everyone else to /<slug>.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/compacto/%5Bslug%5D/page.tsx#L21-L68",
-          "version": "repo-lines-v1:sha256:2cffcfb6bd768c4c690751f5de8460398cf47c231914eb698a04c6c3f73ce90a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmNmRkZTIyNjA4ZDljZDZjNWEzY2ZjODdiOGM1MGRjNWMyNmRjNGQwZWZjYjNhNGNjYTJiOTUyNDBmNTJjYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlNTNkYjQ3Y2RhY2JkMmZmMDk5NTJiMTE3ZWVkOGQyODMwNWNkMzIxY2ZmOTdkOTBlMDQzZDYzY2ExY2U5YzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/compacto/%5Bslug%5D/page.tsx#L16-L53",
+          "version": "repo-lines-v1:sha256:719bd63bb0e21a46be247047380bb54acb42df6e8d94cb30f2b483588041e71f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwNzJlYTg4NjcwNTIyZmYzMjRjMjFjOWUwNjM3YWRkNDI3MzkyNDk0YjdmOWMxMmRjMGZmNjIzYzg1ZGY2NWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/app/(frontend)/compacto/layout.tsx#L1-L17",
@@ -16,21 +16,7 @@
         },
         {
           "resource": "repo://src/lib/guides/compact.ts#L22-L28",
-          "version": "repo-lines-v1:sha256:6646535abb5f898e8a3671d814e9b0de42c6a99cd1ff4890d1fa597746c00b24:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTFmNDE2Njc1ZGYyZmI5NDVjMjQ1YTE0YTc4ZjRjMjQzNWVlNmRlNDM5MmI3NjBlZThlZmRkNWZjMWNjMjQ2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTcyNmYwNzY0YTZmNzVlODQ3MzMzYzhjODg2MWMxYjFjMDdmM2YxMTVkM2FlYTEyZDE4MmExMDUyMzIxZjlmMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
-        }
-      ]
-    },
-    {
-      "id": "claim_aef9ebdb19014399a83dea5f82dc6d8d",
-      "statement": "CompactLock receives only the guide's slug, title and subtitle, so the steps and screenshots never reach a visitor without Premium; it shows the view switch, links to Premium and the full guide, and for a visitor without an account a sign-in link that returns to the compact guide.",
-      "evidence": [
-        {
-          "resource": "repo://src/components/game/compact/CompactLock.tsx#L13-L62",
-          "version": "repo-lines-v1:sha256:698ba53a82b0335c22b391fe9ecee02df597de39b72d38fb9711790042f53cbd:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmNjdjMDgxODA5NTk3MTllOGRiYzI1ZWJiMjc2MWUwNzQzZTM4MGQ0ZWQ1MjQ5MjQzNGQxMTg2ODBlZmNjYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        },
-        {
-          "resource": "repo://tests/unit/compact-mode.test.tsx#L194-L219",
-          "version": "repo-lines-v1:sha256:cd54d9a68f4f730d8771eb1fe61de73f8f74e48089e655f4a265dff0a300010b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyZmVmYTM2NTVmYjYwOWFjOWRlZjNiZmI2ZmQyOGZmNzdiYzExMDdhMDE2ZDg2NTEyM2YwMDRiZjc4YzZiNWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM4MjZjNjZkNWQwMGFkZWFmMjQ2ZjVmOTBmNTZjYTQ3YzczMDNkNTdkMjA1NTI0MWE3MDg2MTU4ZjYxNDU3ZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:0186816cb2d38bebabd9629c4d8ce5e6dd0f64e5b228531496999a556b824613:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTFmNDE2Njc1ZGYyZmI5NDVjMjQ1YTE0YTc4ZjRjMjQzNWVlNmRlNDM5MmI3NjBlZThlZmRkNWZjMWNjMjQ2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTcyNmYwNzY0YTZmNzVlODQ3MzMzYzhjODg2MWMxYjFjMDdmM2YxMTVkM2FlYTEyZDE4MmExMDUyMzIxZjlmMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
     },
@@ -76,11 +62,11 @@
       "evidence": [
         {
           "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L245-L256",
-          "version": "repo-lines-v1:sha256:f6010a1bb78b48293dc90133256d958cc5c4a225df234953ab604dda768d54c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5YjM1OTE2ZDVhZTZhOTBkOGRmNDkzOWRiOWYxMDNiNWE4NmRhY2Q5NWZhOTMxY2NkZGUwMTM5NmI1NmU1YjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlNzExMjdmN2Y1ZjE3MTdiOTZlN2U5NzY5MGE3ZDE4MWE1MDcyMzdmY2FkMTg4NDBiYmIwOTM0MDIyYTkyMGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmNGE2YTExNTRjNjFiM2RhZGNiMDBkYTYxNDUxZmE4NTFjODY5YjZjNzljZTQzY2E3M2JkMTIxYzczNjY5YTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5Zjg4YzAwYWU3ZWMwY2Y5OWYxMzdjZjA4YTM1YzhjZDBhMTA1ZDQ1ODAyMWM1NzRlMDcxNjdiYTA2M2IzZDMifQ"
+          "version": "repo-lines-v1:sha256:c431122343356cfba1336225d9c7db048a4d6b8c316356da61d722a24cb0c0c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0ZjYyMjM3NjExNGVmMDAzZjFmNWJiMzAwNDYwMjhlNTY3ZDBmNjYzOGQyMzYzOGMxZDk4MmRiZmM5NzFlNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYzIxYTg0YzE2MjBlNThmMzVhZTc1ZTA4MmRmMDc5MzM3YTk2NGI2NmY5NzcxZGU3MDM3ZjE5OTQ2Yzg5ODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiZDNjOTM4ZDlhNmYyMWFlZDE4NWUxZTRmYmE5MDU1NWZiYjBiMGI4MTliM2E3NDllOWJlMGM3NWRmOTc4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2ZmMyNDIxZmNjMmY3NDc0ZjJjZGNkZTQzODcwZGE1NDM3MDZkOGQxODJkMDYzZTUyNmJiNjgyMzQyYjE2NWUifQ"
         },
         {
-          "resource": "repo://src/app/(frontend)/compacto/%5Bslug%5D/page.tsx#L60-L67",
-          "version": "repo-lines-v1:sha256:b58d0ad6bd216fa7a5ee5b4cc0099ce4e1f44063b19fccbe9466e15b297438f2:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTcyMTZlOGU5YzBhMWE2OGQwNmMyZmJhYTVmZDIxMzk0ODJiOGVmZDBhMTkzMTViOTE1ZTZjY2U4NDlkODlkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTYyNjc5MzVmYzYzMzQ2NWQ4NDhiNDBhNGVkNjk2N2U3YjdhMzIzZjgxY2Q1M2MxMTBhZTIxMDI5Njg3YWExMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDllZmEwMjBkMzhkNWMwMGE3NjMwODM5MThjYzI2Mjg4NTA4OWU3ZTE2NzlmZDgyYjA1NmRiYjg2ZDI2YjhjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
+          "resource": "repo://src/app/(frontend)/compacto/%5Bslug%5D/page.tsx#L44-L51",
+          "version": "repo-lines-v1:sha256:11c49378b51b4de6fd4f511332e03f296e8383cc09c6616ec07827d92f64a328:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzRiMDg3NzgzYzM1YTI1ZDc4N2M0MDEzMzIzYTBlY2ZmNjg4ZjVjNWUyZTAyZGRjZjkyYzBhNWE0ZDY2MzZmMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdhZDZhN2JhYWRiNzA4MDM0NTc0ZWUwNDBjYjhmMDVlNzk5NWNlNTA0OTRlMjJmNTIwNmU5YTBhMTY3ZmJkZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTI4ZjJkMzEzNDY3ZjM2NDQzZmVlODE2MGFiYWNmODVlMzIxZDc1MzdiMGJmZmQ4YTdlYzgyYzgwMTA3MjM0NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2YxMzE1MGQyMWM2YzY2NTRiNzk1YWQ2MjBmZjdmZGJkNDVhNDU5NWMyMjg3MzJhZjRiNzdjZjAwNTU2NDYwYSJ9"
         },
         {
           "resource": "repo://src/components/game/compact/ShotsToggleAll.tsx#L9-L44",
@@ -160,11 +146,11 @@
     },
     {
       "id": "claim_2398982e19b3448e80a4f4f7ac06e1ac",
-      "statement": "The compact-mode E2E spec checks that the full guide has no switch or compact link, the lock without an account and with a free account, the compact guide for Premium, the overlay's absence without Premium and from the lock, opening the full guide in the overlay one step at a time for Premium with a large screenshot in its own window that Escape closes, no overlay for a free account, and 404 for an address that is not a quest guide.",
+      "statement": "The compact-mode E2E spec checks that the full guide has no switch or compact link, the private no-store redirect to the full guide without an account and the same full guide for a free account, the compact guide for Premium, no overlay on the full guide without Premium, opening the full guide in the overlay one step at a time for Premium with a large screenshot in its own window that Escape closes, no overlay for a free account, and 404 for an address that is not a quest guide.",
       "evidence": [
         {
-          "resource": "repo://tests/e2e/cuentas-compacto.spec.ts#L29-L236",
-          "version": "repo-lines-v1:sha256:cbef5b4a64c026576f30f739a7c69d48b784afa645321633e90987331a899d5d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjA4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkZTQyMDc3ZjQwZGI4Nzg2ZjA0M2I5OTUxOTBiMGExZDI4MDRkNWY4YzhhYjI2NDE3N2EzZmJkODNkNzcxNzlhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiZmY0YmUzMmJhYWE3ZjViZTBlMWI3OWRjMDVjYzc2NGZmMjQ1YTUyMjE5MjhlZjE5NjQ1Mzk0NWM2Y2ZlOTU2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2ODRjOTcyYTQwZDFmN2Y5Y2FlZDAxNWQ0ZjcxNTYyNWExYmJjYTY3NjI3NDVjZDg0ZmRmM2M0YzZmODQ2MjExIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiY2NkYzUyODk1MDE4MDU3ODNkZjg1NTMxZjIwYjk0MTA5MTFjOGExMjZjMDc0YjZiNTg3NjUwNTNkNjE4MThkIn0"
+          "resource": "repo://tests/e2e/cuentas-compacto.spec.ts#L29-L226",
+          "version": "repo-lines-v1:sha256:9bc00362447e8525dc5556187febc86ea573c0968aeafe9ee2e43321e964270a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTk4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0YWE5YTY4ZTRhYTFkNTkwODc5ZTM5NjMzYTg0MTc2ZTNlMGQ2OTA3ZGRmYTMzM2NjNzk2NDkxMGQ2MzE3OGJiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmNTc1YzA4MmIxZjAyYzc5NzU1NDJlYjUwMzlkODc1YTA5NTAzZGRiYTM1NDdkZDU1NDRlYTMyNzBmNzI0NDAxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -399,10 +385,24 @@
           "version": "repo-lines-v1:sha256:0e84c2281ac74065ef457bd194c8373bfc7ff91057859278c509e7a67024de98:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4NjQ1NDlkYTMxZmFlYzViNWVhMDA2OGY1NmM0ODQ2Yjc0MDdlN2Q5ZGViYTllMDY1ZDZkOTQ4NjVhN2EyNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5Mjg2ZDljOTFjNzc4ZmIwYWIwMDQ0N2U3NTBmNDFkY2JlZGI2ZGQxOTk5MTQxZGJkZTI2NDY4YTdhOTg0YTEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_89a24544da6b4cdeb3700bede65f3cf4",
+      "statement": "A visitor without Premium on /compacto/<slug> gets a private, no-store 307 to /<slug> whose body carries none of the guide's content; there is no lock page.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/compacto/%5Bslug%5D/page.tsx#L36-L44",
+          "version": "repo-lines-v1:sha256:81af83125b6ac13a9d83a5785106a27689ad69fec5e348b74b1ff924a15c5847:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzViMDI0NGJiZjU4MjhiNzY5MTY1YzVjZWY1MGZhY2RjNDg4NDRmOThjNzIxYzBjNDZkYWQ3MTIwMTA0MmMyYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzRiMDg3NzgzYzM1YTI1ZDc4N2M0MDEzMzIzYTBlY2ZmNjg4ZjVjNWUyZTAyZGRjZjkyYzBhNWE0ZDY2MzZmMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI1ODBlOTY0ZjgzYTQ3M2Y0M2Q0NDM4NDYyOTQ5ZDY4YjU2MDBmZGE3ODdmMTYzNzQ1ZDAwZGU4OWNiZjM2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjAzNDNjOTY0N2VhZTlhNjNmODUwNDU5M2QwYWI5MjlmOGJkOTAzMjBlNzBiMDIwNTZhMjFiODdjOGI0YmE0YyJ9"
+        },
+        {
+          "resource": "repo://tests/e2e/cuentas-compacto.spec.ts#L36-L57",
+          "version": "repo-lines-v1:sha256:3a30cce48faf65150a1a29bd51541e783c2c6ba516d1b6ca9a4d1f67e9d828fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxYmQ4YTk1YWM2OTk4NzRhZDBkYTY4MGVmNjFlMWQ3NDJhN2I3YjQwMWM2NTgwODM3ZDI4NDVlYzc2NTE1ZGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2ODg2NGIyYWY2MmEwNGU0ZjEyOTg3ZTk4YzI2MTcxMjFiMTQyMzdjZTk0NWU5MWVjNjFjZjM2YzM3NDRjZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0YmJkY2ViMzMzYjBhMDYxYTg5MzU0NmQxMDAzMWE0MjRiMjVhYjUxMjJmOTBhM2M1MmYxZWRiYmUwYTgyMTkifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-25T09:00:32.948Z"
   }
 }

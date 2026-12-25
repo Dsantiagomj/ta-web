@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:892deefd91a7fbcfe31d977e07b819edbbc9c7a002f1ebcda866605d58b8633b",
+  "pageVersion": "sha256:8ce8af97e398423873de4f49e3dd3e133e5cdaff36ed7a14aa152a1a4b375eb0",
   "claims": [
     {
       "id": "claim_d126db27b5074cfcafc8c6c0f8ae0195",
@@ -21,7 +21,7 @@
       "statement": "readMetalogrosIndex reads as a visitor: published metalogros with their representative's image, published achievement pages with a metalogro sorted by order then name, and every published quest guide's title and slug sorted by title.",
       "evidence": [
         {
-          "resource": "repo://src/lib/achievements/queries.ts#L321-L383",
+          "resource": "repo://src/lib/achievements/queries.ts#L324-L386",
           "version": "repo-lines-v1:sha256:65f3abca64e4b864167b8a86c15ced73437e6e1942d9a85d27db6193393b3e4f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3NTRhNmQ5ZmJlYjMzNGQyNTYyYTZhNWFmN2VjYTMxMWRkMjFlOTU0ZTc4ZWFhZGE5MzZjN2FhNGE2MWYwM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxMGM4OWY0OWMwYWJkYTI3MmI0MzEzNGZlNGFhOTJmY2JjMGVkZDk3NjUxODcyODU1YTc3ODI0OTMxN2M1NzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -119,8 +119,8 @@
       "statement": "Lighthouse CI includes /metalogros among its audited URLs.",
       "evidence": [
         {
-          "resource": "repo://lighthouserc.cjs#L22-L22",
-          "version": "repo-lines-v1:sha256:6f150b04656a644bd341640c786f9ffc47ef8bf615f21ef9e73d6e689d364671:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmYxNTBiMDQ2NTZhNjQ0YmQzNDE2NDBjNzg2ZjlmZmM0N2VmOGJmNjE1ZjIxZWY5ZTczZDZlNjg5ZDM2NDY3MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmYxNTBiMDQ2NTZhNjQ0YmQzNDE2NDBjNzg2ZjlmZmM0N2VmOGJmNjE1ZjIxZWY5ZTczZDZlNjg5ZDM2NDY3MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2YyMmUyZGRjYjZkYjIxZWIzYTc1YzI2YTlkZjNkZTI2OTBhN2ZiZjJkM2M4ZTFjZjRiMjQ5MWRhZDhhZjk0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmM1OGYxMWQ5Mjg1Njg5NjRjMTc1NDQwNGFiNjUzNzNkYmRlZWJkNmFiZTk5NGI4NGZlNGYzMmRmMzliN2RhOCJ9"
+          "resource": "repo://lighthouserc.cjs#L23-L23",
+          "version": "repo-lines-v1:sha256:86f1e49310bd73a7e2622cab12a7b2f110c82686a48589fdc74ef8182301d67d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODZmMWU0OTMxMGJkNzNhN2UyNjIyY2FiMTJhN2IyZjExMGM4MjY4NmE0ODU4OWZkYzc0ZWY4MTgyMzAxZDY3ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODZmMWU0OTMxMGJkNzNhN2UyNjIyY2FiMTJhN2IyZjExMGM4MjY4NmE0ODU4OWZkYzc0ZWY4MTgyMzAxZDY3ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzY2YTA4NDcxNDA1OTEyZGNiMjUzMzMwNGE0MGIyNGRiYWY2YTdlMGNiNjRjMThlNDc2M2UxZWVkNWVmZjNmMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGNiZDk0ZDgxYWRlYzE4ZGM4YjYyYmZhN2I4OGYzZmU2ODNjODMyN2ZkZDRmM2JhYTRhMTk4OGE5Y2YwM2I1NyJ9"
         }
       ]
     },
@@ -129,8 +129,8 @@
       "statement": "The metalogros E2E spec covers the tile panel and hash, the flat panel, the panel's achievements as a one- or two-column list, tiles per row at 1024 and 1440px, the icon inside its diamond, the tile tilt with its foil and its absence on off tiles and under reduced motion, hue borders, dimmed metalogros, search with unselectable preparing items, hash on arrival, no-JavaScript links and axe in both modes.",
       "evidence": [
         {
-          "resource": "repo://tests/e2e/metalogros.spec.ts#L16-L284",
-          "version": "repo-lines-v1:sha256:23ddf80efa2740a09a53dd20db6e9c253d9989a886fc495276b4b1bcdc42e3d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjY5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5ZTYwYTgyMzBkNjkyNzJlOWQ1ODJkZjIzNGY2Njc0NGY4NDIxNzdhNDU5MGI5MjA3NDI5YTAzZDIzOTA0ZGE0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxNTQxMTg2NDE3ZmQ2MDkwYTg3OTg1YWY1YTg3M2VmYjQzODE4NmExMjAzOTUyYzZhNmE5NTI2Mjg4YWYzMWVjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1In0"
+          "resource": "repo://tests/e2e/metalogros.spec.ts#L16-L283",
+          "version": "repo-lines-v1:sha256:52f342f9a1c7ae84e922e8cdc74a018f0452519ce3d1fe0161421fa5dbd5d7d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjY4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5ZTYwYTgyMzBkNjkyNzJlOWQ1ODJkZjIzNGY2Njc0NGY4NDIxNzdhNDU5MGI5MjA3NDI5YTAzZDIzOTA0ZGE0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxNTQxMTg2NDE3ZmQ2MDkwYTg3OTg1YWY1YTg3M2VmYjQzODE4NmExMjAzOTUyYzZhNmE5NTI2Mjg4YWYzMWVjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -139,8 +139,8 @@
       "statement": "The site-wide search index reuses the metalogros view's search rows: achievementSearchRows drops off rows and keeps achievements as name, slug, metalogro and quest count and metalogros as name, anchor and counts.",
       "evidence": [
         {
-          "resource": "repo://src/lib/search/read-index.ts#L62-L82",
-          "version": "repo-lines-v1:sha256:5c15dc2817d24ffde7ead161467056f3f68a99305a99bbdb190a3f8169f7f2b2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZWMzNjg3OTNlYjY5ZDgxMzhmM2QwYTk0MDhiODVjZjM2MzRiZDViOTI1ODVmY2NmYWYyNGJjOTNjYjMzNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3ZTllYzlhYzkzMDAyNGU4MjU0YjFhNzMxMGY4YmFkNjVjYzk3NTIyNTQ0NWNjNzAwNmZlNDBiZTBmYTBjM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzNjQ5MDk2YTEzOGE0Mzc4ZWM0MWI4MDk5MDQwNTVlMTYyNjk2NDZmNmY4MjViYTc3NjE5NDY3MjkwNGFlYzIifQ"
+          "resource": "repo://src/lib/search/read-index.ts#L64-L75",
+          "version": "repo-lines-v1:sha256:5a4a8193f5a5b12b400643c6cc5aedbd85ed2e0f6b435517680eda70dc27e1c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZWMzNjg3OTNlYjY5ZDgxMzhmM2QwYTk0MDhiODVjZjM2MzRiZDViOTI1ODVmY2NmYWYyNGJjOTNjYjMzNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3ZTllYzlhYzkzMDAyNGU4MjU0YjFhNzMxMGY4YmFkNjVjYzk3NTIyNTQ0NWNjNzAwNmZlNDBiZTBmYTBjM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmMjQyNzA4OTdmYzRkMTZjNzI0M2NkNmNmMzI2YTg4Y2Q3NmZiYjc3ZmZmOTU1MzExZGM0MGYwYjVmMGY3N2IifQ"
         },
         {
           "resource": "repo://tests/integration/achievement-page-queries.test.ts#L251-L262",
@@ -293,7 +293,7 @@
       "statement": "The metalogros index read populates each metalogro's loose guides with only their slug and reads the titles and slugs of all published guides in one separate query.",
       "evidence": [
         {
-          "resource": "repo://src/lib/achievements/queries.ts#L321-L383",
+          "resource": "repo://src/lib/achievements/queries.ts#L324-L386",
           "version": "repo-lines-v1:sha256:65f3abca64e4b864167b8a86c15ced73437e6e1942d9a85d27db6193393b3e4f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3NTRhNmQ5ZmJlYjMzNGQyNTYyYTZhNWFmN2VjYTMxMWRkMjFlOTU0ZTc4ZWFhZGE5MzZjN2FhNGE2MWYwM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxMGM4OWY0OWMwYWJkYTI3MmI0MzEzNGZlNGFhOTJmY2JjMGVkZDk3NjUxODcyODU1YTc3ODI0OTMxN2M1NzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -401,6 +401,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-25T09:00:32.948Z"
   }
 }

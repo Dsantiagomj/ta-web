@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7a1919462b90a5b764d3837c1bb5df3739f093eaa36676a9d2a03b1dedeec6a0",
+  "pageVersion": "sha256:82d4575d3b8b5874d942447a14493e67c2aa7668dfa07d7c5fb8ab3c70141e59",
   "claims": [
     {
       "id": "claim_92ab8b9517774c839722914f676295d4",
@@ -49,7 +49,7 @@
       "statement": "The frontend layout reads no cookies and always renders the default theme and mode (Amakna dark); the E2E test checks the server renders Amakna dark even with cookies for another theme.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/layout.tsx#L68-L76",
+          "resource": "repo://src/app/(frontend)/layout.tsx#L69-L77",
           "version": "repo-lines-v1:sha256:c5f4e4edceeed0b54c3816e7defb80b92a5b9ad0c4f501ff841e19ef7afd683d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTcyMTZlOGU5YzBhMWE2OGQwNmMyZmJhYTVmZDIxMzk0ODJiOGVmZDBhMTkzMTViOTE1ZTZjY2U4NDlkODlkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjkwNmM4MTJlZGEwMTdlZTAzNzA2Y2ZmNDQ3Y2YyODZiZjMxOWQ4YzNhMThlMGU3OGU3MjgyYWM2NjczOTgxOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDNlZDk4ZjkwN2ZmYzBhZGUwMjg0MWY4MmVkOWVkMWM4MDc3MzdhOTJlYTU1YjdjMGJlMjFkNjdmYWQ4MDE3MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTQzNjIwMTk3ZDM0Yzk2MTM0NzJjNjE4ODYzOTdlZDk0ZTgxY2QwZTM0MWU3YWQwOGY1NDUyM2U0NDk4OTMzNyJ9"
         },
         {
@@ -207,7 +207,7 @@
       "statement": "The layout's generateViewport returns the header bar color of the default theme and mode as the theme color, and ModeToggle updates the theme-color meta from --color-bar on mount and whenever data-theme or data-mode changes.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/layout.tsx#L37-L42",
+          "resource": "repo://src/app/(frontend)/layout.tsx#L38-L43",
           "version": "repo-lines-v1:sha256:cb11be0a8c80d0a921303e688aa13bd3365831f0bc99e5b758d19cd345113a17:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY2ZTliZjIwMzM3NzgyOGFiOTAxNWJlZDlmZjcwYzMzZjcxZGMwMTc0ZGRmNWY5ODMzMmRhNDQ0MTM4YzE1NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWMxZTdmNDVkNmY1YTNmN2NiOGE3ZTk0YmU1YWY5MGY0YjNlMDRiNjNhODlkYTFmNTUyYWRjN2VjNzFhZWMxOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjcxNDYxNzAyMWEzY2JlZjBhMmFmNTk0MDg4NDg2YjI0Zjk4MWIwM2Q3ODlhYjc4ODdlZmVlNzkzZmZiNzY3NCJ9"
         },
         {
@@ -307,7 +307,7 @@
       "statement": "Signed-in members do not see the header's «Apariencia» control: CSS hides it when the header actions contain the account button, whose menu carries the mode switch instead.",
       "evidence": [
         {
-          "resource": "repo://src/components/site/site.css#L2203-L2206",
+          "resource": "repo://src/components/site/site.css#L2266-L2269",
           "version": "repo-lines-v1:sha256:5cf7f41d6eac822c45e2756fd6571e77ab03c527025e1702c30cf6c8e20105f5:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTRhOTE3NTNlYjVhNWY4NjhkZGNiOWFjMzc1NDI0MWQ2MTAwYTc2NjQ5NzYzNjIzNGVmMzBiZWMxMTI0OTg2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWEzNzA4YzhhMGMwY2RkNDNjNDcxY2FjZWNjYmVhZGE4ZDEyMTExMzAyYWM1MWVjOTRhYWM3YjUyZDJjMGJiMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTc2OTAwMzA3MzkxNmZkOWZiN2M0NzcwZGQ0N2Y3NjAzMzE3Y2NkOTdlMjlhN2IyZTFmYTBiOTIyNjJmOTQ1MyJ9"
         }
       ]
@@ -350,15 +350,15 @@
     },
     {
       "id": "claim_bfe211397bad44dc917e0657a3e1bb94",
-      "statement": "applyPremium, called by AccountSlot with each /api/me answer that has a boolean signedIn, writes the ta-premium hint for a year when the answer says premium or deletes it, toggles data-premium on html, and sets data-theme to resolveTheme of the saved ta-theme cookie with that entitlement without rewriting the cookie.",
+      "statement": "applyPremium, called by AccountSlot with each /api/me answer that has a boolean signedIn, writes the ta-premium hint for a year when the answer says premium or deletes it, toggles data-premium and data-member on html, and sets data-theme to resolveTheme of the saved ta-theme cookie with that entitlement without rewriting the cookie.",
       "evidence": [
         {
           "resource": "repo://src/components/site/AccountSlot.tsx#L32-L37",
           "version": "repo-lines-v1:sha256:6cfdd9f10cebff503191c4bb6532c8c6c780cdb2f1a755fa68138fce425449df:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmRkZTgxZDU5OTljNzE5YjA2YzAxMGYxNzA5NzI1OWRiNDM3ZGIzMGEzZDliMzBhNjRkZjVhODQzYjI0NGY5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjNlMjU2ZWEwYzI4MmU1MGQ0M2YxZTliYzE1YTE4ZTFiYmI4MzhkNjI4MTUwZGYwNjJkM2I4MDQ1NWZhMDdmMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2ViY2VhYWU1ZGNjZDM3ZWRhNTNhZTllNTk5YjIwZGYyMGFlZWQxNDY5M2UxM2Q1ZGZiNTNhNTU4MWFhZDBkNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDFlMGQwODM4NjBhYzI0MDYyNmUzNDNkMDFhY2ZiNjJkNmU2MGUzYjk3ZDBkZmY2NDE0YWI5ODEyYzExZTYxNyJ9"
         },
         {
-          "resource": "repo://src/components/theme-picker/picker-ui.ts#L166-L192",
-          "version": "repo-lines-v1:sha256:4ec5f22f1d75c54932cf4dd90b448617893e20f7e9fb7a886bc6332172ba41cf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiY2JlMmZkNzc2Njg0YWFiOThiYTIyYTFmY2NjZWZjYWFmYjQwOTg5NzA4YThiOThlZTkyNmFmMGZjMDg2YzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/components/theme-picker/picker-ui.ts#L166-L194",
+          "version": "repo-lines-v1:sha256:8470d36685333fcb1d4ef1ffffa2732820dc723c8ba7d05373502e322ba51625:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiY2JlMmZkNzc2Njg0YWFiOThiYTIyYTFmY2NjZWZjYWFmYjQwOTg5NzA4YThiOThlZTkyNmFmMGZjMDg2YzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/lib/theme/premium-themes.ts#L11-L20",
@@ -371,8 +371,8 @@
       "statement": "The proxy's 410 page reads the theme cookie and draws Amakna or Arcano, falling back to Amakna for a Premium or unknown theme because it cannot know whether the visitor is Premium.",
       "evidence": [
         {
-          "resource": "repo://src/proxy.ts#L241-L248",
-          "version": "repo-lines-v1:sha256:e7fb84ee9420381acc07911ef0e6a5f819c9baf2ad6299543593c7a4c4654705:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQwM2Y2MGVlMWUyOTA2YWE2Y2RiZWQxZWFjNzNjZjZjMmQxYzRmNWViYjJiZGU4ZGVmYTczNTI2NWE5NTU1YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIzNTI1ODljMzRkM2M2MDY4NTkzMWI2ZWNjNGQ1MDk5MWE3YzU2YzhmYmEyODk0MTE0NjU3NjkwMjcyY2FjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmIyNThkMjU0ZGI3MDJhNWY0MjBiOTcyNTcyMzMyMDllNGZmOTU0M2NiMGE3ZTAyMTdlMTJmMWY2Y2VmYWU5MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
+          "resource": "repo://src/proxy.ts#L258-L262",
+          "version": "repo-lines-v1:sha256:2478eea2586d316d2e659a4c1c2298d36065c4125e551ca07694a8b2a6961c6d:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQwM2Y2MGVlMWUyOTA2YWE2Y2RiZWQxZWFjNzNjZjZjMmQxYzRmNWViYjJiZGU4ZGVmYTczNTI2NWE5NTU1YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTZmODNlZGQ3ZjA2ZjEwMTFkZmYzY2FjMTFmMjhhY2RmOTU5NjM3ZGY2MzlhZWIzMGUyZjIyYmUwNzBjNzU4NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmIyNThkMjU0ZGI3MDJhNWY0MjBiOTcyNTcyMzMyMDllNGZmOTU0M2NiMGE3ZTAyMTdlMTJmMWY2Y2VmYWU5MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTIwMzk3YjI2MWQ4ZDI2ZGFmNzFhODBkZjc0MjJhMjMyN2NiMGQ2MDk3YTFkNjQzYjI4ZWY5NmE1ZjMxZjViOCJ9"
         }
       ]
     },
@@ -381,8 +381,8 @@
       "statement": "applyPremium removes the «Seguir donde ibas» record and dispatches NO_PREMIUM_EVENT for any answer without Premium, and a signed-out answer also deletes the device's leftover offline copies when the OFFLINE_KEY entry exists.",
       "evidence": [
         {
-          "resource": "repo://src/components/theme-picker/picker-ui.ts#L157-L184",
-          "version": "repo-lines-v1:sha256:478298b450bab4ea373313d2045526fb84e06891b9ab41640ca046a4be3f0f08:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmYWJmMGQxN2RkYmM5MjZmNDJmZDBmMDdiMDgwYzI5NDdjYzJlZmI5ZjRiZmZkOGEyMmNmZTYwMjFhNjIxMWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlNmEyMzQzODE2NWRmMjVlZDU2NTVmMTEwODNmMTFkN2EzNmRmNmI1NzJiZjExMjk5OGQ5YmY3MWUyMWQ4ZGEifQ"
+          "resource": "repo://src/components/theme-picker/picker-ui.ts#L157-L186",
+          "version": "repo-lines-v1:sha256:5713c341236268d67ea2fc0c6afa483cb9a1cca47be87b55de46db102b9f6524:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmYWJmMGQxN2RkYmM5MjZmNDJmZDBmMDdiMDgwYzI5NDdjYzJlZmI5ZjRiZmZkOGEyMmNmZTYwMjFhNjIxMWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlNmEyMzQzODE2NWRmMjVlZDU2NTVmMTEwODNmMTFkN2EzNmRmNmI1NzJiZjExMjk5OGQ5YmY3MWUyMWQ4ZGEifQ"
         },
         {
           "resource": "repo://src/components/theme-picker/picker-ui.ts#L37-L45",
@@ -399,7 +399,7 @@
       "statement": "runModeScript runs the head's mode script again when html lacks data-js, because on an error or 404 page React paints the layout in the browser, where the drawn script never runs and the page stayed Amakna dark.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/layout.tsx#L78-L78",
+          "resource": "repo://src/app/(frontend)/layout.tsx#L79-L79",
           "version": "repo-lines-v1:sha256:656791bb3a720b0fac79f2b3ca34aba4d8b4b80d615eb86b82408f3de4dcb9b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjU2NzkxYmIzYTcyMGIwZmFjNzlmMmIzY2EzNGFiYTRkOGI0YjgwZDYxNWViODZiODI0MDhmM2RlNGRjYjliNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjU2NzkxYmIzYTcyMGIwZmFjNzlmMmIzY2EzNGFiYTRkOGI0YjgwZDYxNWViODZiODI0MDhmM2RlNGRjYjliNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDI1YzljOGRmMWEwNWYxNDE5Yjc4NWZjOWE3OTcyODcyMWU0OTBjNjFjMDAzZWU0NjcwZmZmYmY2ZjU4NTc2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTlmMDU2Njc0YzAyMWY4NWMwODk2ZjJkNTU3NmYwMWQ3ZjgxZjVhMDIxYWI3MzgyNDEwZjkzMDI4ZmY4MDI2ZSJ9"
         },
         {
@@ -411,10 +411,24 @@
           "version": "repo-lines-v1:sha256:cc96f92d87aadd8a4f8f4bfa8b3c6fe6a2350b71413d9354b194381c9f398fd7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_dc242278966642178141ce69468bbc30",
+      "statement": "/premium's offer card uses data-member from applyPremium: with a session but no Premium it shows the coming-soon card instead of the invitation to create an account.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/premium/premium-page.css#L115-L128",
+          "version": "repo-lines-v1:sha256:d7e74ed58cd824eac0d43b2dcd593f5a7bbe1ad02076119e2052f765d77f1460:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5M2M2ODc4M2UyMDlkYTQ1ZGJhY2M1NmJlNzlhODk4ODU4ZDRjMGQzMDJmZWNmMGViYWVhOTMzNDg4MGM5NDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxYjFlZTEyOWY1ODU1NDJlMGIxNTg3OGMxZmFlMjA1ZjgyNWU3MzgyNmQ0NGY0M2E5MzRhNmI3MmJkM2E4ZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhZGZjNTg1ZDJkNDFlZmI1ZTAyYjY2OTQ3MDAwNTI1YzFjMjQ1NmQxYmUwYTFiMDM0ODEyZDU4YWIzYjZhZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5MWEwOWQ4MmUyNjUyOWFjZDkyZWIzOTI4YmE1ZWI1ZDk1M2QxNDYwYzQ5OTEwNzQ5NzI0NjViYmIzNGUwMzAifQ"
+        },
+        {
+          "resource": "repo://src/components/theme-picker/picker-ui.ts#L183-L185",
+          "version": "repo-lines-v1:sha256:acb163a2ece123c190ced27052007d445945becb0687ee1bb9001b73027fc3eb:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzRjYjMwMGJiYWNkYTBkZGEzMGE1YmNhODY5OGMxYjc2YmI3ZGZiYzJjNzJhNzE1ZTBiZGEyNzNlNWUxOTEwZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWFlMGYzODFlYWMxMWFiOTAyNzVmMDMzOGNjZjc1N2U1ZmE1MTYwMDJjM2Q3YjU2NTQ1NWY5M2RmNjk0OWQ2MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmE4OTZkMDgwZjIzZmZmYWVkYWI2ZjQ0YzM5ZGYxMmQzMzAyMDEwMzdmOTllMDU1ZDk2N2FjMTM3YTFiOTQ2NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjZiNDZmYjdmNDA1ZDMzYzc2MjY5ZDE4N2Y1ODk3OWVjZTMyY2U2OWUzZmMxM2Q4OTJiMjQzMjlhZjhlN2M4YyJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-25T09:00:32.948Z"
   }
 }

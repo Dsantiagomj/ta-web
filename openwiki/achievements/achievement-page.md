@@ -88,10 +88,10 @@ sources:
     resource: repo://tests/unit/achievement-page.test.ts
   - id: openwiki-source-11e7656b6f45e0df5e5226e7
     resource: repo://tests/unit/alignment-quest-numbers.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Achievement page
@@ -178,7 +178,7 @@ Every game record the view model reads (quests, the achievement icon, NPC render
 
 `totalNeeds` and `guideItemNeeds` share one counter, `countNeeds`. `guideItemNeeds` returns the «Objetos» rows of a single guide, counted exactly as «Necesitarás en total» counts that guide alone, and adds to each row its Payload item ID and `held` (whether only the largest ask counts, see below). The [Dofus planner](../members/dofus-planner.md) uses it to build its shopping list from the quests of a route.
 
-Notes with a quantity ("1 x Combate (solo).") are summed by their normalised label; notes without one ("Hechizo Captura de almas.") show once even when several guides repeat them, so nothing Torre wrote is lost. A note with and without a quantity are separate rows. Matching uses `needKey` (`src/lib/guides/need-notes.ts`), which ignores case, accents, punctuation and extra spaces, and happens after every guide is read, so the result does not depend on the order of the guides. The SQL of `readNoteItems` folds catalog names to the same key, so a note finds its item in the database the same way (`tests/integration/need-key-sql-parity.test.ts`).
+Notes with a quantity ("1 x Combate (solo).") are summed by their normalised label; notes without one ("Hechizo Captura de almas.") show once even when several guides repeat them, so nothing Torre wrote is lost. A note with and without a quantity are separate rows. Matching uses `needKey` (`src/lib/guides/need-notes.ts`), which ignores case, accents, punctuation and extra spaces, and happens after every guide is read, so the result does not depend on the order of the guides. `readNoteItems` finds the item IDs with `itemIdsByNameKey`, which compares `nameKey` (`src/lib/game-data/name-key.ts`, the same key in SQL) of the DofusDB name and of Torre's corrected name against the notes' keys; the two catalog name indexes answer that query, so a note finds its item in the database the same way (`tests/integration/need-key-sql-parity.test.ts`, `tests/integration/item-name-index.test.ts`).
 
 Notes inside a block never become items (`noteLines`). A note ending in «:» opens a block: with a quantity («1 x Varita ósea (o la receta):») it is a recipe and the block runs to the end, so the ingredients stay with it; without one («Ten preparado esto:») it only introduces a list and the block ends at the first line with a quantity. Block notes stay as text rows, together and in order.
 
