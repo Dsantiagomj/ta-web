@@ -69,14 +69,8 @@
   line-height: 1.5;
 }
 
-.cm-tag b {
-  display: inline-block;
+.cm-tag .sample-tag {
   margin-right: 0.375rem;
-  padding: 0.125rem 0.625rem;
-  border: 1px dashed var(--color-accent);
-  border-radius: var(--radius-pill);
-  color: var(--color-ink);
-  font: 700 var(--text-xs) / 1.5 var(--font-ui);
 }
 
 .cm-win .it-gh {

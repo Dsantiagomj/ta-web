@@ -23,7 +23,7 @@ export function SampleWindow({
     <section className="tb-win cm-win" aria-label={label}>
       <h2 className="sr-only">{label}</h2>
       <p className="cm-tag">
-        <b>{s.sample}</b> {note}
+        <b className="sample-tag">{s.sample}</b> {note}
       </p>
       <div className="tb-panes">
         <div className="tb-panes__l">{list}</div>

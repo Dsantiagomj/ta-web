@@ -95,7 +95,7 @@ function QuestList({ quests }: { quests: SampleQuest[] }) {
 export function SampleRoute() {
   return (
     <section className="plan-ex" aria-labelledby="plan-sample-h">
-      <p className="plan-ex__tag">{strings.tag}</p>
+      <p className="sample-tag">{strings.tag}</p>
       <h2 className="lq__h" id="plan-sample-h">
         {strings.title}
       </h2>
