@@ -1,11 +1,13 @@
 import { randomInt, randomUUID } from 'node:crypto'
+import { inspect } from 'node:util'
 
-import { and, eq } from '@payloadcms/db-postgres/drizzle'
+import { and, eq, sql, type SQL } from '@payloadcms/db-postgres/drizzle'
 import { symmetricDecrypt } from 'better-auth/crypto'
 import type { Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { MEMBER_SESSION_COOKIE, settleMemberBackgroundTasks } from '@/lib/members/auth'
+import { sealStoredTokens } from '@/lib/members/oauth-tokens'
 import { member, memberAccount } from '@/lib/members/schema'
 
 import {
@@ -138,7 +140,7 @@ describe('al entrar', () => {
 
     const saved = await accountOf(who.email, 'discord')
     expect(saved.accessToken).toMatch(/^[0-9a-f]+$/)
-    expect(await open(saved.accessToken)).toMatch(/\S/)
+    expect(await open(saved.accessToken)).toMatch(/^[0-9a-f-]{36}$/)
     expect(saved.idToken).toBeNull()
   })
 
@@ -195,6 +197,55 @@ describe('las que ya estaban guardadas en claro', () => {
     await enter(newAuth(), 'discord', profile())
 
     expect(await accountOf(who.email, 'google')).toEqual(once)
+  })
+
+  it('si su dueño entra a la vez, queda lo que guardó la entrada', async () => {
+    const { who, saved } = await withPlainTokens()
+    const newer = { accessToken: 'ab12', refreshToken: 'cd34', idToken: 'ef56' }
+    const racing = new Proxy(db(), {
+      get(target, key) {
+        const value = Reflect.get(target, key) as unknown
+        if (key !== 'update') {
+          return typeof value === 'function' ? (value as () => unknown).bind(target) : value
+        }
+        return (table: typeof memberAccount) => ({
+          set: (values: Partial<Tokens>) => ({
+            where: async (condition: SQL) => {
+              await store(saved.id, newer)
+              return target.update(table).set(values).where(condition)
+            },
+          }),
+        })
+      },
+    })
+
+    await sealStoredTokens(racing, SECRET)
+
+    expect(await accountOf(who.email, 'google')).toMatchObject(newer)
+  })
+
+  it('si guardar falla, se entra igual y lo que llega a Sentry no lleva ninguna clave', async () => {
+    const { who, tokens, saved } = await withPlainTokens()
+    await db().execute(
+      sql.raw(`create or replace function sin_cambios() returns trigger language plpgsql as
+        $$ begin if new.id = '${saved.id}' then raise exception 'no se puede'; end if; return new; end $$`),
+    )
+    await db().execute(
+      sql.raw(`create or replace trigger sin_cambios before update on member_account
+        for each row execute function sin_cambios()`),
+    )
+    try {
+      expect(await enter(newAuth(), 'discord', profile())).toBeDefined()
+    } finally {
+      await db().execute(sql.raw('drop function sin_cambios() cascade'))
+    }
+
+    expect(captureException).toHaveBeenCalledExactlyOnceWith(expect.any(Error), {
+      tags: { operation: 'oauth-tokens-seal' },
+    })
+    const sent = inspect(captureException.mock.calls, { depth: 10, maxStringLength: null })
+    for (const token of Object.values(tokens)) expect(sent).not.toContain(token)
+    expect(await accountOf(who.email, 'google')).toMatchObject(tokens)
   })
 
   it('como mucho una vez por hora', async () => {
