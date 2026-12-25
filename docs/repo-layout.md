@@ -156,6 +156,7 @@ The Dofus guides from `DESIGN.md` (Dofus guides components): the guide page part
 ## `scripts/`
 
 - `db-dev.ts` (embedded Postgres for `pnpm db:dev`)
+- `create-migration.ts` (`pnpm migrate:create <name>`: Payload's command, then deletes every schema snapshot but the newest) and `migration-snapshots.ts` (lists and deletes them)
 - `hooks/` (git hook scripts run by `lefthook.yml`)
 - `import/` (the Squarespace import pipeline, phase 1)
   - `refresh-golden.ts` is `pnpm import:golden-refresh`: re-downloads the golden pages of `pnpm test:import` and prints how their converted output changed, see Testing
