@@ -9,58 +9,28 @@
 // semanal de Railway pasa --schedule (.railway/railway.ts). Escribe en la base de
 // DATABASE_URL (vacía: la de pnpm db:dev). DOFUSDB_WRITE_CONCURRENCY fija cuántas
 // escrituras van a la vez (por defecto 8). Sale con 1 si el refresco falla o alguna fila no
-// se pudo guardar; con 0 si ya había otro en marcha. En producción, ese fallo llega
-// también a Sentry (src/lib/monitoring/script-errors.ts).
+// se pudo guardar; con 0 si ya había otro en marcha. En producción, todo fallo llega
+// también a Sentry (src/lib/monitoring/script-errors.ts), y si el refresco anterior se cortó
+// sin acabar, también. Por eso la tarea (refresh-game-data-task.ts) se carga dentro.
 // Corre con `payload run`, que carga .env y transpila TypeScript; el script arranca
 // Payload por su cuenta.
 import { getPayload } from 'payload'
 
-import config from '@payload-config'
-import { dungeonNoteReport } from '@/lib/achievements/dungeon-report'
-import { dungeonReportLines } from '@/lib/achievements/dungeon-report-lines'
-import { refreshGameData } from '@/lib/dofusdb/refresh-game-data'
-import { writeConcurrencyFromEnv } from '@/lib/dofusdb/refresh-quests'
-import { triggerFromArgs } from '@/lib/game-data/refresh-run-values'
-import { startGameDataRefresh } from '@/lib/game-data/refresh-runs'
 import { scriptErrorReporter } from '@/lib/monitoring/script-errors'
 
 import { runPayloadScript } from './payload-script'
 import { noticeStalePagesOnExit } from './stale-pages-notice'
 
-// Antes de arrancar Payload: un valor mal escrito falla en el acto.
-const concurrency = writeConcurrencyFromEnv(process.env)
-const trigger = triggerFromArgs(process.argv.slice(2))
-const started = Date.now()
-const log = (message: string) => console.log(message)
+const report = scriptErrorReporter('data:refresh')
+const loadTask = () => import('./refresh-game-data-task')
 noticeStalePagesOnExit()
 
 await runPayloadScript(
-  () => getPayload({ config }),
-  async (payload) => {
-    const start = await startGameDataRefresh(payload, {
-      trigger,
-      log,
-      refresh: (write) => refreshGameData(payload, { concurrency, log: write }),
-    })
-    if (start.status === 'busy') {
-      console.log(`Ya hay un refresco en marcha desde ${start.running.startedAt}; no empiezo otro.`)
-      return
-    }
-
-    const run = await start.done
-    console.log(`Acabó en ${((Date.now() - started) / 1000).toFixed(1)} s.`)
-    if (run.report) console.log(run.report)
-    if (run.status === 'failed') throw new Error(run.error ?? 'el refresco falló')
-
-    // Las filas de mazmorra de las páginas de logro, guías de Dofus y guías de misión
-    // publicadas, clasificadas como las pinta cada página. Las demás llevan el icono
-    // genérico hasta que Torre escriba la mazmorra con su nombre o el de su jefe, o la
-    // elija a mano en la guía («Mazmorras de las notas», en Necesitarás).
-    for (const line of dungeonReportLines(await dungeonNoteReport(payload))) console.log(line)
-
-    if (run.status === 'partial') {
-      throw new Error('Algunas filas no se pudieron guardar; mira el registro.')
-    }
+  async () => {
+    await loadTask()
+    const { default: config } = await import('@payload-config')
+    return getPayload({ config })
   },
-  { label: 'El refresco de los datos del juego', report: scriptErrorReporter('data:refresh') },
+  async (payload) => (await loadTask()).refreshTask(payload, report ?? (async () => {})),
+  { label: 'El refresco de los datos del juego', report },
 )
