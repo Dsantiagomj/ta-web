@@ -89,6 +89,8 @@ describe('classifyPath', () => {
   // la mandaría a la 404.
   it('cada página y ruta de src/app pasa o se pregunta, nunca se da por inexistente', () => {
     const root = 'src/app'
+    // Los parámetros que solo admiten ciertos valores: con otro, la página es una 404.
+    const sample: Record<string, string> = { '[n]': '1', '[juego]': 'mapa' }
     const routes = (readdirSync(root, { recursive: true }) as string[])
       .filter((file) => /(^|\/)(page\.tsx|route\.tsx?)$/.test(file))
       .map((file) => {
@@ -96,11 +98,12 @@ describe('classifyPath', () => {
           .split('/')
           .slice(0, -1)
           .filter((segment) => !/^\(.*\)$/.test(segment) && !segment.startsWith('[[...'))
-          .map((segment) => (segment === '[n]' ? '1' : segment.replace(/^\[(\.\.\.)?.*\]$/, 'uno')))
+          .map((segment) => sample[segment] ?? segment.replace(/^\[(\.\.\.)?.*\]$/, 'uno'))
         return `/${segments.join('/')}`
       })
     expect(routes).toContain('/cuenta/personaje')
     expect(routes).toContain('/uno/paso/1')
+    expect(routes).toContain('/juegos/mapa')
     const lost = routes.filter((path) => classifyPath(path, () => false).kind === 'missing')
     expect(lost).toEqual([])
   })
