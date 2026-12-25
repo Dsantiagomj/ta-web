@@ -26,6 +26,7 @@ import {
   memberProgressImport,
   memberProgressImportRow,
   memberRateLimit,
+  memberSession,
 } from '@/lib/members/schema'
 
 import { untilSomeoneWaits } from './fixtures/locks'
@@ -67,6 +68,11 @@ async function newMember(premium = false) {
       .values({ memberId: saved.id, source: 'manual', plan: 'beta', status: 'active' })
   }
   const headers = await test.getAuthHeaders({ userId: saved.id })
+  // Las pruebas adelantan el reloj meses: su sesión sigue viva, y la limpieza no se la lleva.
+  await payload.db.drizzle
+    .update(memberSession)
+    .set({ expiresAt: new Date(NOW + 400 * DAY) })
+    .where(eq(memberSession.userId, saved.id))
   const main = await ensureDefaultProfile(saved.id, payload.db.drizzle)
   return { id: saved.id, headers, main: main.id }
 }
@@ -838,7 +844,8 @@ describe('las importaciones vencidas', () => {
     )
     expect(response.status).toBe(200)
     expect(await rowsOf(me.main)).toHaveProperty('904')
-    expect(captureException).toHaveBeenCalledExactlyOnceWith(failure)
+    // La otra limpieza que va con la sincronización, la de las sesiones, se apunta aparte.
+    expect(captureException.mock.calls.filter(([, context]) => !context)).toEqual([[failure]])
     expect(await ids(me.id)).toHaveLength(1)
 
     await at(start + HOUR - 1, () => push(me.headers, { entries: [quest('905', NOW)] }))

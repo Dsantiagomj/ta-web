@@ -85,7 +85,7 @@ const EMAIL_IP_LIMIT = { window: 60 * 60, max: 10 } as const
 
 // Lo que Better Auth deja para después de responder (sobre todo, enviar correos). Esperarlo
 // haría que la respuesta tardara más con un correo que existe: el tiempo delataría la cuenta.
-// También va aquí la limpieza de las importaciones vencidas (progress-http.ts).
+// También va aquí la limpieza de las importaciones y las sesiones vencidas (progress-http.ts).
 const backgroundTasks = new Set<Promise<unknown>>()
 
 /** No espera a la tarea; si falla, lo apunta en Sentry. */
