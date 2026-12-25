@@ -3,7 +3,9 @@
 // con el nombre y el correo) y las filas de antes: de eso se ocupa este módulo, con la misma clave
 // (BETTER_AUTH_SECRET) y el mismo formato. Entrar no lee nunca lo guardado: la cuenta se busca por
 // el proveedor y su número.
-import { and, eq, or, sql, type SQL } from '@payloadcms/db-postgres/drizzle'
+import { createHash } from 'node:crypto'
+
+import { and, eq, isNull, or, sql, type AnyColumn, type SQL } from '@payloadcms/db-postgres/drizzle'
 import type { AuthContext } from 'better-auth'
 import { symmetricEncrypt } from 'better-auth/crypto'
 
@@ -34,6 +36,13 @@ export async function withSealedIdToken<Account extends { idToken?: string | nul
 }
 
 /**
+ * Que la columna siga como se leyó, comparando su SHA-256: una consulta que falla lleva sus valores
+ * en el error, que acaba en Sentry.
+ */
+const isStill = (column: AnyColumn, token: string): SQL =>
+  sql`encode(sha256(convert_to(${column}, 'UTF8')), 'hex') = ${createHash('sha256').update(token).digest('hex')}`
+
+/**
  * Cifra lo que quede en claro, sin cambiar su valor. Cada fila se guarda solo si sigue como se
  * leyó: si su dueño entra a la vez, gana lo que acaba de guardar la entrada, que ya va cifrado.
  */
@@ -60,7 +69,9 @@ export async function sealStoredTokens(db: Drizzle, key: TokenKey): Promise<void
       const same: SQL[] = []
       for (const name of TOKENS) {
         const token = row[name]
-        same.push(sql`${memberAccount[name]} is not distinct from ${token}`)
+        same.push(
+          token === null ? isNull(memberAccount[name]) : isStill(memberAccount[name], token),
+        )
         if (token) sealed[name] = await seal(token, key)
       }
       await db
