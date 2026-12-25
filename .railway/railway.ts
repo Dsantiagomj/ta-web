@@ -18,6 +18,9 @@ import {
 // crea nada, así que hay que crearlos en el panel. Toda variable de Railway se declara
 // aquí antes de crearla: `railway config apply` borra las que no estén (docs/legacy/infra.md,
 // sección 9).
+//
+// La versión de Node sale de .nvmrc, igual que en la CI. No se declara RAILPACK_NODE_VERSION:
+// Railpack la lee, pero después .nvmrc la sustituye.
 
 const REPO = 'Dsantiagomj/ta-web'
 // US East (Virginia).
@@ -91,8 +94,6 @@ export default defineRailway((ctx) => {
       ...(dev ? { sleepApplication: true } : {}),
     },
     env: {
-      // Node 24, como .nvmrc y engines.
-      RAILPACK_NODE_VERSION: '24.22.3',
       // glibc crea hasta ocho arenas de malloc por núcleo y no devuelve al sistema lo que
       // queda suelto en cada una: el proceso de Next ocupaba 970 MB con 160-310 MB de heap.
       MALLOC_ARENA_MAX: '2',
@@ -197,7 +198,6 @@ export default defineRailway((ctx) => {
       restartPolicyType: 'NEVER',
     },
     env: {
-      RAILPACK_NODE_VERSION: '24.22.3',
       DATABASE_URL: ref(postgres, 'DATABASE_URL'),
       PAYLOAD_SECRET: web.env.PAYLOAD_SECRET,
       NEXT_PUBLIC_SITE_URL: web.env.NEXT_PUBLIC_SITE_URL,

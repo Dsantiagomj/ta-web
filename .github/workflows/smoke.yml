@@ -8,7 +8,7 @@ on:
   workflow_call:
     inputs:
       base_url:
-        description: URL del entorno, sin barra final (https://dev.torrentearcano.com)
+        description: URL del entorno, sin barra final (https://ta-web-dev.up.railway.app)
         required: true
         type: string
       panel_url:
@@ -28,7 +28,7 @@ on:
   workflow_dispatch:
     inputs:
       base_url:
-        description: URL del entorno, sin barra final (https://dev.torrentearcano.com)
+        description: URL del entorno, sin barra final (https://ta-web-dev.up.railway.app)
         required: true
         type: string
       panel_url:

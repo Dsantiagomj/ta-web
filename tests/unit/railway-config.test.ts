@@ -68,8 +68,7 @@ describe.each(['dev', 'production'])('servicio web en %s', (environment) => {
       'node --no-deprecation --max-semi-space-size=16 node_modules/next/dist/bin/next start',
     )
     expect(web.variables.MALLOC_ARENA_MAX).toEqual({ type: 'literal', value: '2' })
-    // Node 24, el de .nvmrc y engines; explícito para que Railpack no elija otro.
-    expect(web.variables.RAILPACK_NODE_VERSION).toEqual({ type: 'literal', value: '24.22.3' })
+    expect(web.variables).not.toHaveProperty('RAILPACK_NODE_VERSION')
   })
 
   it('migra antes de cada despliegue, con plazo, tras esperar a la base', async () => {
@@ -292,7 +291,7 @@ describe.each(['production'])('tarea semanal de los datos del juego en %s', (env
 
     expect(job.build.builder).toBe('RAILPACK')
     expect(job.build.buildCommand).not.toMatch(/pnpm build/)
-    expect(job.variables.RAILPACK_NODE_VERSION).toEqual({ type: 'literal', value: '24.22.3' })
+    expect(job.variables).not.toHaveProperty('RAILPACK_NODE_VERSION')
     expect(job.deploy.multiRegionConfig).toEqual({ 'us-east4-eqdc4a': { numReplicas: 1 } })
   })
 
