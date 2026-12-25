@@ -18,6 +18,14 @@ export const premiumStrings = {
     text: 'Premium está por llegar. El día que abra lo anunciamos en Discord y podrás activarlo desde esta página.',
     cta: 'Unirme al Discord',
   },
+  // Mientras dura el regalo de Navidad; su línea, con la fecha, es de src/lib/members/gift.ts.
+  gift: {
+    new: 'Crea tu cuenta y estrena Premium',
+    mine: 'Tu cuenta ya tiene Premium',
+    signUp: 'Crear cuenta',
+    signIn: 'Entrar',
+    later: 'Después del regalo, el día que Premium abra lo anunciamos en Discord.',
+  },
   compare: {
     title: 'Gratis y Premium',
     label: 'Qué tiene cada plan',

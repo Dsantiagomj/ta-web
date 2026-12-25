@@ -181,6 +181,8 @@ export function applyPremium(me: Me): void {
     ? `${PREMIUM_HINT_COOKIE}=1; ${MODE_COOKIE_ATTRIBUTES}`
     : `${PREMIUM_HINT_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`
   root.toggleAttribute('data-premium', premium)
+  // Que hay sesión, con o sin Premium: /premium no pide crear una cuenta a quien ya la tiene.
+  root.toggleAttribute('data-member', me.signedIn)
   if (!premium) forgetResume()
   const saved = new RegExp(`(?:^|; )${THEME_COOKIE}=([^;]*)`).exec(document.cookie)?.[1]
   const theme = resolveTheme(saved, { premium })

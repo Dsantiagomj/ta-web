@@ -2,11 +2,14 @@
    de Next (como la columna de arte de /entrar) */
 import { Card } from '@/components/ui/Card'
 import astrub from '@/components/members/entrar/art/astrub-1200.webp'
+import { ENTRAR, withNext } from '@/components/members/entrar/links'
+import { PREMIUM_HREF } from '@/components/members/premium/PremiumLock'
 import { NEW_TAB, NewTabNote } from '@/components/site/NewTab'
 import { Disclosure } from '@/components/ui/Disclosure'
 import { PREMIUM_PROFILE_LIMIT } from '@/lib/members/client/character'
 import { giftStrings } from '@/lib/members/gift'
 
+import { GiftWindow } from './GiftWindow'
 import './premium-page.css'
 import { premiumStrings as s } from './premium-strings'
 
@@ -24,20 +27,71 @@ function Tick({ label }: { label?: string }) {
   )
 }
 
+/** «Muy pronto», hasta que haya cobros: lo que dice la página sin regalo. */
+function SoonCard({ discordUrl }: { discordUrl: string }) {
+  return (
+    <Card as="section" className="pr__soon" aria-labelledby="soon-t">
+      <div className="pr__soon-head">
+        <h2 id="soon-t">{s.soon.title}</h2>
+        <span className="pr__tag">{s.soon.tag}</span>
+      </div>
+      <p>{s.soon.text}</p>
+      <div className="pr__actions">
+        <a className="pr__btn" href={discordUrl} {...NEW_TAB}>
+          {s.soon.cta}
+          <NewTabNote />
+        </a>
+      </div>
+    </Card>
+  )
+}
+
+/** El regalo de Navidad: `new` a quien no ha entrado, `mine` a quien ya tiene Premium. */
+function GiftCard({ who, discordUrl }: { who: 'new' | 'mine'; discordUrl: string }) {
+  const id = `gift-${who}-t`
+  return (
+    <Card as="section" className={`pr__soon pr__soon--${who}`} aria-labelledby={id}>
+      <div className="pr__soon-head">
+        <h2 id={id}>{s.gift[who]}</h2>
+      </div>
+      <p className="pr__gift">
+        <strong>{giftStrings.label}</strong> {giftStrings.premium}
+      </p>
+      {who === 'new' && (
+        <div className="pr__actions">
+          <a className="pr__btn" href={withNext(ENTRAR.signUp, PREMIUM_HREF)}>
+            {s.gift.signUp}
+          </a>
+          <a className="pr__btn2" href={withNext(ENTRAR.signIn, PREMIUM_HREF)}>
+            {s.gift.signIn}
+          </a>
+        </div>
+      )}
+      <p className="pr__later">
+        {s.gift.later}{' '}
+        <a href={discordUrl} {...NEW_TAB}>
+          {s.soon.cta}
+          <NewTabNote />
+        </a>
+      </p>
+    </Card>
+  )
+}
+
 /**
- * /premium (DESIGN.md, Account and Premium components). Es la misma para todos (ISR): nunca
- * sabe quién mira, así que no hay variante «Ya eres Premium». `freeDevices` y `discordUrl`
- * llegan de la configuración y de los ajustes del sitio.
+ * /premium (DESIGN.md, Account and Premium components). Es la misma para todos (ISR): el servidor
+ * nunca sabe quién mira. Con el regalo de Navidad abierto lleva las tres tarjetas, y el CSS enseña
+ * la que toca. `freeDevices` y `discordUrl` llegan de la configuración y de los ajustes del sitio.
  */
 export function PremiumPage({
   discordUrl,
   freeDevices,
-  gift = false,
+  giftEnds,
 }: {
   discordUrl: string
   freeDevices: number
-  /** El regalo de Navidad sigue abierto (src/lib/members/gift.ts). */
-  gift?: boolean
+  /** El fin del regalo de Navidad, si sigue abierto (src/lib/members/gift.ts). */
+  giftEnds?: Date
 }) {
   return (
     <main className="pr" id="contenido" aria-labelledby="pr-title">
@@ -51,24 +105,15 @@ export function PremiumPage({
         </h1>
         <p className="pr__lead">{s.lead}</p>
 
-        <Card as="section" className="pr__soon" aria-labelledby="soon-t">
-          <div className="pr__soon-head">
-            <h2 id="soon-t">{s.soon.title}</h2>
-            <span className="pr__tag">{s.soon.tag}</span>
-          </div>
-          {gift && (
-            <p className="pr__gift">
-              <strong>{giftStrings.label}</strong> {giftStrings.premium}
-            </p>
-          )}
-          <p>{s.soon.text}</p>
-          <div className="pr__actions">
-            <a className="pr__btn" href={discordUrl} {...NEW_TAB}>
-              {s.soon.cta}
-              <NewTabNote />
-            </a>
-          </div>
-        </Card>
+        {giftEnds ? (
+          <GiftWindow endsAt={giftEnds.toISOString()}>
+            <GiftCard who="new" discordUrl={discordUrl} />
+            <GiftCard who="mine" discordUrl={discordUrl} />
+            <SoonCard discordUrl={discordUrl} />
+          </GiftWindow>
+        ) : (
+          <SoonCard discordUrl={discordUrl} />
+        )}
 
         <section className="pr__sec" aria-labelledby="cmp-t">
           <h2 className="pr__h2" id="cmp-t">
