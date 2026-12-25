@@ -267,29 +267,64 @@ h3.plan-stop__t > .plan-stop__n {
   opacity: 0.6;
 }
 
-/* ---------- sin Premium: el candado y la ruta de mentira ---------- */
-.plan-route .mb-lock {
-  margin-top: 1rem;
-  max-width: 40rem;
+/* ---------- sin Premium: la ruta de ejemplo (AU-34) ---------- */
+/* En el móvil, antes de las tarjetas; desde 64rem, a su derecha y a la vista mientras bajan. */
+.plan-locked {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: 2.5rem;
 }
-.plan-ghost {
+.plan-locked > .plan-pick {
+  margin-top: 0;
+}
+.plan-ex__tag {
+  width: fit-content;
+  margin-bottom: 0.25rem;
+  padding: 0.125rem 0.625rem;
+  border: 1px dashed var(--color-accent);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  font: 700 var(--text-xs) / 1.5 var(--font-ui);
+}
+.plan-ex__cut {
+  max-height: 26rem;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 72%, transparent);
+}
+.plan-ex__foot {
   display: grid;
   gap: 0.75rem;
-  margin-top: 1rem;
-  padding: 0;
-  list-style: none;
+  justify-items: start;
+  margin-top: 0.5rem;
+  color: var(--color-ink);
+  font-weight: 600;
 }
-.plan-ghost li {
-  height: 4.75rem;
-  border-radius: var(--radius-card);
-  background: var(--color-well);
-  opacity: 0.6;
+@media (min-width: 64rem) {
+  .plan-locked {
+    grid-template-columns: minmax(0, 39rem) minmax(24rem, 1fr);
+    gap: clamp(1.5rem, 3vw, 3rem);
+    align-items: start;
+  }
+  .plan-locked > .plan-pick {
+    grid-area: 1 / 1;
+  }
+  .plan-ex {
+    position: sticky;
+    top: 5rem;
+    grid-area: 1 / 2;
+  }
+  /* 20rem: la cabecera del sitio, el título y el pie del ejemplo. Así «Ver Premium» no queda
+     por debajo de la pantalla mientras el ejemplo está fijo. */
+  .plan-ex__cut {
+    max-height: clamp(18rem, 100dvh - 20rem, 46rem);
+  }
 }
-.plan-ghost li:nth-child(2) {
-  opacity: 0.4;
-}
-.plan-ghost li:nth-child(3) {
-  opacity: 0.2;
+
+/* Aquí el ejemplo deja a las tarjetas menos sitio del que piden tres por fila. */
+@media (min-width: 64rem) and (max-width: 74.99rem) {
+  .plan-locked .plan-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* ---------- mazmorras ---------- */
