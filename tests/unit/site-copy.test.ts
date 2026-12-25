@@ -98,8 +98,8 @@ describe('Portada e índices', () => {
       'Misiones, logros y Dofus explicados paso a paso, con capturas y coordenadas para copiar en el chat.',
     )
     expect(texts.home.tour.step1.title).toBe('Lo que hace falta, arriba del todo')
-    expect(texts.metalogros.title).toBe('Todos los metalogros')
-    expect(texts.metalogros.seo.title).toBe('Todos los metalogros de Dofus')
+    expect(texts.metalogros.title).toBe('Misiones y logros')
+    expect(texts.metalogros.seo.title).toBe('Misiones y logros de Dofus')
     expect(texts.dofusGuides.eyebrow).toBe('Misiones y logros de cada Dofus')
     expect(texts.checklists.empty).toBe(
       'Todavía no hay checklists publicadas. Vuelve pronto: Torre está preparando la primera.',

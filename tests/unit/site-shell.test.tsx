@@ -478,7 +478,7 @@ describe('SiteHeader', () => {
     expect(sheet).toContain(
       '<a class="dofus-actions__guides" href="/guias-dofus">Ver todas las guías de Dofus</a>',
     )
-    expect(sheet).toContain('Las guías de Dofus y los checklists para conseguirlos.')
+    expect(sheet).toContain('Las guías de Dofus y las checklists para conseguirlos.')
     expect(sheet).not.toMatch(/\b(19|21|30) (guías|Dofus)/)
   })
 
