@@ -945,6 +945,24 @@ test.describe('pie', () => {
     expect(hrefs.join(' ')).not.toMatch(/instagram/i)
   })
 
+  test('Explorar y Comunidad son títulos iguales, a la misma altura', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await open(page)
+    const [explore, community] = await Promise.all(
+      ['Explorar', 'Comunidad'].map((name) =>
+        page
+          .getByRole('contentinfo')
+          .getByRole('heading', { name, exact: true })
+          .evaluate((el) => {
+            const { color, font, letterSpacing, textTransform } = getComputedStyle(el)
+            const top = Math.round(el.getBoundingClientRect().top)
+            return { color, font, letterSpacing, textTransform, top }
+          }),
+      ),
+    )
+    expect(community).toEqual(explore)
+  })
+
   for (const mode of MODES) {
     test(`el pie va en la barra (oscuro) o en raised (claro), con Discord y Ko-fi rellenos, en Amakna ${mode}`, async ({
       page,
