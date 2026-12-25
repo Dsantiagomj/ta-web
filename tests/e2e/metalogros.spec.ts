@@ -18,9 +18,7 @@ test.describe('índice de metalogros', () => {
     page,
   }) => {
     await page.goto(url)
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Todos los metalogros' }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Misiones y logros' })).toBeVisible()
     const tile = page.locator('button.vd-tile[data-zone="astrub"]')
     await expect(tile).toHaveAttribute('aria-expanded', 'false')
     await tile.click()

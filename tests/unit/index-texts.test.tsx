@@ -91,12 +91,12 @@ describe('los metadatos', () => {
   it('los de un índice: su título y su descripción, con el nombre del sitio y su imagen', () => {
     const seo = resolveIndexTexts(null).metalogros.seo
     expect(indexMetadata('/metalogros', seo, withImage)).toEqual({
-      title: 'Todos los metalogros de Dofus',
+      title: 'Misiones y logros de Dofus',
       description: seo.description,
       alternates: { canonical: '/metalogros' },
       openGraph: {
         type: 'website',
-        title: 'Todos los metalogros de Dofus',
+        title: 'Misiones y logros de Dofus',
         description: seo.description,
         url: '/metalogros',
         siteName: 'Torre Arcana',

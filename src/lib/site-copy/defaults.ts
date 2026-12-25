@@ -83,10 +83,10 @@ export const indexTextDefaults = {
     },
   },
   metalogros: {
-    title: 'Todos los metalogros',
+    title: 'Misiones y logros',
     lead: 'Busca una zona, un logro o una misión, o elige una zona para ver sus logros.',
     seo: {
-      title: 'Todos los metalogros de Dofus',
+      title: 'Misiones y logros de Dofus',
       description:
         'Los metalogros de Dofus por zona, con sus logros y sus misiones en orden. Busca una ' +
         'zona, un logro o una misión.',
@@ -161,7 +161,7 @@ export const navigationDefaults = {
   sections: [
     navRow('misiones', 'Misiones', 'Misiones y logros'),
     navRow('dofus', 'Dofus', 'Dofus', {
-      description: 'Las guías de Dofus y los checklists para conseguirlos.',
+      description: 'Las guías de Dofus y las checklists para conseguirlos.',
     }),
     navRow('checklists', 'Checklists', 'Checklists'),
     navRow('juegos', 'Juegos', 'Juegos', {

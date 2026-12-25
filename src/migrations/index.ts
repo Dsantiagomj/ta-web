@@ -93,6 +93,7 @@ import * as migration_20261224_180100_navegacion_juegos_fila from './20261224_18
 import * as migration_20261224_181000_legal_texts_games from './20261224_181000_legal_texts_games';
 import * as migration_20261225_012045_indices_nombres_y_personajes from './20261225_012045_indices_nombres_y_personajes';
 import * as migration_20261225_022234_nombres_claves_externas from './20261225_022234_nombres_claves_externas';
+import * as migration_20261225_033107_textos_por_defecto_indices from './20261225_033107_textos_por_defecto_indices';
 
 export const migrations = [
   {
@@ -568,6 +569,11 @@ export const migrations = [
   {
     up: migration_20261225_022234_nombres_claves_externas.up,
     down: migration_20261225_022234_nombres_claves_externas.down,
-    name: '20261225_022234_nombres_claves_externas'
+    name: '20261225_022234_nombres_claves_externas',
+  },
+  {
+    up: migration_20261225_033107_textos_por_defecto_indices.up,
+    down: migration_20261225_033107_textos_por_defecto_indices.down,
+    name: '20261225_033107_textos_por_defecto_indices'
   },
 ];
