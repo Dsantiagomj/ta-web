@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent } from 'react'
 
 import { DOWN, Stroke } from '@/components/board/icons'
 import { call } from '@/components/game/comments/call'
+import { ScriptForm, SubmitButton, useTypedBefore } from '@/components/ui/ScriptForm'
 import { SERVERS } from '@/lib/members/servers'
 import { accountChanged } from '@/lib/site/me'
 
@@ -10,6 +11,8 @@ import { tradeStrings } from './strings'
 
 const s = tradeStrings.server
 
+const pickedIn = (field: HTMLSelectElement) => field.value
+
 /**
  * Sin servidor no hay con quién cambiar: se pregunta una vez y queda en el personaje. La lista sale en
  * cuanto la cuenta lo cuenta (`accountChanged`).
@@ -17,6 +20,7 @@ const s = tradeStrings.server
 export function ServerForm({ env: { character, say, changed } }: { env: TradeEnv }) {
   const id = useId()
   const [server, setServer] = useState('')
+  const field = useTypedBefore(server, pickedIn, setServer)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -45,11 +49,16 @@ export function ServerForm({ env: { character, say, changed } }: { env: TradeEnv
   }
 
   return (
-    <form method="post" className="it-form it-srv" onSubmit={save} noValidate>
+    <ScriptForm className="it-form it-srv" onSubmit={save} noValidate>
       <div className="tb-field">
         <label htmlFor={id}>{s.label(character.name)}</label>
         <span className="tb-sel">
-          <select id={id} value={server} onChange={(event) => setServer(event.target.value)}>
+          <select
+            ref={field}
+            id={id}
+            value={server}
+            onChange={(event) => setServer(event.target.value)}
+          >
             <option value="" disabled>
               {s.pick}
             </option>
@@ -67,16 +76,15 @@ export function ServerForm({ env: { character, say, changed } }: { env: TradeEnv
         </p>
       )}
       <div>
-        <button
-          type="submit"
+        <SubmitButton
           className="tb-btn"
           data-tone="primary"
           disabled={!server}
           aria-disabled={busy}
         >
           {busy ? s.saving : s.save}
-        </button>
+        </SubmitButton>
       </div>
-    </form>
+    </ScriptForm>
   )
 }

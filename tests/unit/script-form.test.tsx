@@ -104,15 +104,14 @@ function tagsOf(source: string): Tag[] {
   return tags
 }
 
-/** Los que nacen al pulsar algo, con la página ya lista: les basta su método. */
-const AFTER_A_CLICK = [
+/** Los que salen tras un clic o una respuesta de la API, con la página lista: les basta su método. */
+const NEVER_FROM_THE_SERVER = [
   'src/components/board/Composer.tsx',
   'src/components/board/PostForm.tsx',
   'src/components/board/ReportBox.tsx',
   'src/components/game/comments/Composer.tsx',
   'src/components/game/comments/ReportForm.tsx',
   'src/components/trades/OfferForm.tsx',
-  'src/components/trades/ServerForm.tsx',
   'src/components/trades/TradeSay.tsx',
 ]
 
@@ -126,7 +125,7 @@ function missing(file: string, source: string): string[] {
     // el de un diálogo solo lo cierra.
     if (attributes.has('action') || attributes.get('role') === 'search') continue
     if (attributes.get('method') === 'dialog') continue
-    if (!AFTER_A_CLICK.includes(file)) out.push('un <form> que no es ScriptForm')
+    if (!NEVER_FROM_THE_SERVER.includes(file)) out.push('un <form> que no es ScriptForm')
     else if (attributes.get('method') !== 'post') out.push('un <form> sin método')
   }
   if (!tags.some(({ name }) => name === 'ScriptForm') && !file.includes('components/members/')) {
