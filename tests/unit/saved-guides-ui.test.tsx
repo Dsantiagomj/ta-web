@@ -19,10 +19,12 @@ const state = vi.hoisted(() => ({
   supported: true,
 }))
 const switchOffline = vi.hoisted(() => vi.fn(async () => {}))
+const wantSavedGuides = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/offline/start', () => ({
   offlineSnapshot: () => state.snapshot,
   offlineSupported: () => state.supported,
   switchOffline,
+  wantSavedGuides,
 }))
 const saveToAccount = vi.hoisted(() =>
   vi.fn(async (): Promise<'saved' | 'limit' | 'premium' | 'failed'> => 'saved'),

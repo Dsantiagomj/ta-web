@@ -1,7 +1,9 @@
 // Las guías sin conexión en el navegador (PREM-14, S25). Lo arranca el botón de la cuenta
 // (AccountButton), que solo existe con sesión, en su propio trozo: quien no tiene cuenta nunca
-// baja este código. Con Premium pide la lista a /api/guardadas y sincroniza las copias; sin él
-// borra lo que hubiera en el dispositivo. Vuelve a sincronizar al recuperar la red, al volver a
+// baja este código. Con Premium sincroniza las copias con la lista de /api/guardadas; sin él borra
+// lo que hubiera en el dispositivo. Al cargar la página la lista solo se pide si alguien la enseña
+// (`wantSavedGuides`) o si a este dispositivo le falta algo: /api/me ya dice si alguna guía cambió y
+// si la lista es otra. Vuelve a sincronizar al recuperar la red, al volver a
 // la pestaña tras un rato y cuando alguien lo pide con OFFLINE_SYNC_EVENT (guardar, quitar,
 // el interruptor).
 import { apiFetch } from '@/lib/site/api-fetch'
@@ -20,6 +22,7 @@ import {
   forgetOffline,
   switchDevice,
   syncDevice,
+  upToDate,
   type OfflinePlan,
   type SavedGuideRef,
   type SyncDeps,
@@ -115,6 +118,8 @@ function exclusive(run: () => Promise<void>): Promise<void> {
 }
 
 let plan: OfflinePlan = 'free'
+/** Si la página abierta enseña la lista. */
+let wanted = false
 let running = false
 let again = false
 let lastRun = 0
@@ -142,7 +147,9 @@ async function run(): Promise<void> {
       if (leftovers) await forgetOffline(deps)
       return
     }
-    const { ok, data } = await apiFetch<{ plan?: unknown; guides?: SavedGuide[] }>('/api/guardadas')
+    const { ok, data } = await apiFetch<{ plan?: unknown; key?: string; guides?: SavedGuide[] }>(
+      '/api/guardadas',
+    )
     // Sin una respuesta entera no se sabe qué tiene guardado: no se toca nada.
     if (!ok || !data) return
     plan = planOf(data.plan)
@@ -150,8 +157,13 @@ async function run(): Promise<void> {
     publish({ ...current(), saved, syncing: true })
     if (!offlineSupported()) return
     await exclusive(async () => {
-      await syncDevice(plan, saved, deps, (device, downloading) =>
-        publish({ plan, saved, device: structuredClone(device), downloading, syncing: true }),
+      await syncDevice(
+        plan,
+        saved,
+        deps,
+        (device, downloading) =>
+          publish({ plan, saved, device: structuredClone(device), downloading, syncing: true }),
+        data.key,
       )
     })
   } catch {
@@ -168,10 +180,21 @@ async function run(): Promise<void> {
 
 let listening = false
 
+/** Si no hace falta pedir la lista: con Premium, y a este dispositivo no le falta ninguna copia. */
+const upToDateWith = (key: string | undefined): boolean =>
+  plan === 'premium' && key !== undefined && (!offlineSupported() || upToDate(key, browserDeps()))
+
+/** La página abierta enseña la lista de guardadas: se pide, si aún no llegó. */
+export function wantSavedGuides(): void {
+  wanted = true
+  if (listening && !running && plan === 'premium' && !snapshot?.saved) void run()
+}
+
 /** Arranca (o actualiza con un plan nuevo) las guías sin conexión del miembro de la sesión. */
-export function startOffline(member: { plan?: unknown }): void {
+export function startOffline(member: { plan?: unknown; saved?: { key: string } }): void {
   plan = planOf(member.plan)
-  void run()
+  lastRun = Date.now()
+  if (wanted || !upToDateWith(member.saved?.key)) void run()
   if (listening) return
   listening = true
   window.addEventListener('online', () => void run())

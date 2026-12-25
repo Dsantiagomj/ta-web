@@ -58,8 +58,10 @@ export function AccountButton({ member }: { member: Member }) {
   const [overlay, setOverlay] = useState<ReactNode>(null)
   const [characters, setCharacters] = useState<Characters | null>(null)
   const [switching, setSwitching] = useState(false)
-  // Avisos de guías (PREM-13): Torre cambió una guía guardada después de la última visita.
-  const [updated, setUpdated] = useState(false)
+  // Avisos de guías (PREM-13): Torre cambió una guía guardada después de la última visita. Lo dice
+  // /api/me, y lo corrige la lista de guardadas si esta página la pide.
+  const [listed, setListed] = useState<boolean>()
+  const updated = listed ?? member.saved?.updated ?? false
   // Respuestas sin leer en el tablero (C1): lo dijo /api/me, y cambia al leerlas en esta página o
   // cuando llega algo.
   const replied = useUnread(member.board?.unread ?? 0)
@@ -81,7 +83,7 @@ export function AccountButton({ member }: { member: Member }) {
   useEffect(() => {
     const onChange = (event: Event) => {
       const saved = (event as CustomEvent<OfflineSnapshot | undefined>).detail?.saved
-      if (saved) setUpdated(saved.some((guide) => guide.updated))
+      if (saved) setListed(saved.some((guide) => guide.updated === true))
     }
     window.addEventListener(OFFLINE_CHANGED_EVENT, onChange)
     return () => window.removeEventListener(OFFLINE_CHANGED_EVENT, onChange)

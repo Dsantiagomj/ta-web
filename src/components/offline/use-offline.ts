@@ -1,9 +1,9 @@
 'use client'
 
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 
 import { OFFLINE_CHANGED_EVENT } from '@/lib/offline/device'
-import { offlineSnapshot, type OfflineSnapshot } from '@/lib/offline/start'
+import { offlineSnapshot, wantSavedGuides, type OfflineSnapshot } from '@/lib/offline/start'
 
 function subscribe(onChange: () => void) {
   window.addEventListener(OFFLINE_CHANGED_EVENT, onChange)
@@ -12,5 +12,7 @@ function subscribe(onChange: () => void) {
 
 /** El estado de las guías sin conexión de start.ts (la lista, el dispositivo, la descarga). */
 export function useOfflineSnapshot(): OfflineSnapshot | null {
+  // Pide la lista de la cuenta, que en las demás páginas no hace falta.
+  useEffect(() => wantSavedGuides(), [])
   return useSyncExternalStore(subscribe, offlineSnapshot, () => null)
 }

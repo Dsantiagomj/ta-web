@@ -122,8 +122,18 @@ test('Premium: una guía guardada que Torre cambió avisa hasta que se abre', as
     [email],
   )
 
-  await page.goto('/guardadas')
+  // En una página que no enseña la lista basta con /api/me: con las copias al día no se pide nada
+  // más. La primera página tras guardar aún puede ponerse al día.
   const avatar = page.getByRole('button', { name: /^Tu cuenta:/ })
+  await page.goto('/checklists', { waitUntil: 'networkidle' })
+  const asked: string[] = []
+  page.on('request', (request) => asked.push(new URL(request.url()).pathname))
+  await page.goto('/checklists', { waitUntil: 'networkidle' })
+  await expect(avatar).toHaveAccessibleName(/Torre actualizó guías que guardaste$/)
+  expect(asked).toContain('/api/me')
+  expect(asked).not.toContain('/api/guardadas')
+
+  await page.goto('/guardadas')
   await expect(avatar).toHaveAccessibleName(/Torre actualizó guías que guardaste$/)
   await expect(page.locator('.acct-btn .acct-dot')).toBeVisible()
   await expect(page.locator('.mb-line').first()).toContainText('Actualizada')
