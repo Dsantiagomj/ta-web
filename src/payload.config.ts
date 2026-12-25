@@ -178,6 +178,8 @@ export default buildConfig({
   },
   ...(serverURL ? { serverURL, csrf } : {}),
   secret: process.env.PAYLOAD_SECRET || '',
+  // Nada lo usa (el panel va por REST y acciones de servidor): sus rutas responden 404.
+  graphQL: { disable: true },
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
