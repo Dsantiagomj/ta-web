@@ -824,9 +824,14 @@ test.describe('cabecera en el móvil', () => {
     const planner = sheet.getByRole('link', { name: 'Planificador' })
     await expect(guides).toBeInViewport({ ratio: 1 })
     await expect(planner).toBeInViewport({ ratio: 1 })
-    // Pegados al borde: nada asoma por debajo.
-    const row = (await sheet.locator('.dofus-actions').boundingBox())!
-    expect(row.y + row.height).toBeCloseTo(560, 0)
+    // Pegados al borde cuando la tarjeta termina de abrirse: nada asoma por debajo.
+    const row = sheet.locator('.dofus-actions')
+    await expect
+      .poll(async () => {
+        const box = (await row.boundingBox())!
+        return Math.round(box.y + box.height)
+      })
+      .toBe(560)
     // Al bajar siguen ahí, debajo del último Dofus.
     const egg = sheet.locator('.art-grid > li').last()
     await egg.scrollIntoViewIfNeeded()
