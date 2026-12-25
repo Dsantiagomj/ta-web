@@ -1,18 +1,11 @@
 import { PREMIUM_HREF, premiumStrings } from '@/components/members/premium/PremiumLock'
+import { sampleStrings as strings } from '@/components/planner/sample-strings'
 import { StaticImg } from '@/components/site/StaticImg'
 import { Card } from '@/components/ui/Card'
 import { plannerStrings } from '@/lib/planner/client/strings'
 
 const r = plannerStrings.route
 const IMG = '/img/planificador'
-
-const strings = {
-  tag: 'Ejemplo',
-  title: 'Así se ve una ruta',
-  picked: 'Con Dofus de los Hielos y Dofus Ébano elegidos.',
-  once: 'Se hacen una sola vez',
-  foot: 'Con Premium, la tuya lleva solo lo que le falta a tu personaje.',
-}
 
 interface SampleQuest {
   title: string

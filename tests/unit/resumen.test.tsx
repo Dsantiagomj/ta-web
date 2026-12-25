@@ -12,10 +12,26 @@ const { redirect, requireMember } = vi.hoisted(() => ({
   }),
   requireMember: vi.fn(),
 }))
-vi.mock('next/navigation', () => ({ redirect, notFound: vi.fn() }))
+const { readMemberSummary, readPlaces, captureException } = vi.hoisted(() => ({
+  readMemberSummary: vi.fn(),
+  readPlaces: vi.fn(),
+  captureException: vi.fn(),
+}))
+vi.mock('next/navigation', () => ({ redirect, notFound: vi.fn(), unstable_rethrow: vi.fn() }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
 vi.mock('@/lib/members/require-member', () => ({ requireMember }))
-vi.mock('@/app/(frontend)/site-data', () => ({ loadChecklists: vi.fn() }))
+vi.mock('@/app/(frontend)/site-data', () => ({ loadChecklists: vi.fn(async () => []) }))
+vi.mock('@/lib/members/summary', async (original) => ({
+  ...(await original<typeof import('@/lib/members/summary')>()),
+  readMemberSummary,
+}))
+vi.mock('@/lib/members/viewer', () => ({
+  getViewer: async () => ({ signedIn: true, memberId: 'm', premium: true }),
+  memberDb: async () => ({}),
+}))
+vi.mock('@/lib/board/places-cache', () => ({ readPlaces }))
+vi.mock('@/lib/trades/souls-cache', () => ({ readTradeSoulViews: async () => null }))
+vi.mock('@sentry/nextjs', () => ({ captureException }))
 beforeEach(() => vi.clearAllMocks())
 
 const NOW = Date.parse('2027-01-15T12:00:00.000Z')
@@ -157,6 +173,17 @@ describe('/cuenta', () => {
     )
     expect(requireMember).not.toHaveBeenCalled()
   }, 60_000)
+
+  it('si no se pueden leer las imágenes, se ve igual con el icono y se avisa', async () => {
+    const failure = new Error('sin destinos')
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    requireMember.mockResolvedValue({ profiles: [] })
+    readMemberSummary.mockResolvedValue(ACTIVE)
+    readPlaces.mockRejectedValue(failure)
+    const page = renderToStaticMarkup(await open({}))
+    expect(page).toContain('Rey Nidas')
+    expect(captureException).toHaveBeenCalledWith(failure, { tags: { area: 'resumen' } })
+  })
 
   it('sin sesión, vuelve aquí después de entrar', async () => {
     requireMember.mockRejectedValue(new Error('REDIRECT /entrar'))
