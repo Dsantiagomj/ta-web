@@ -52,7 +52,7 @@ export default async function ChecklistTotalsPage(props: Props) {
   }
   return (
     <div className="[--color-section:var(--color-sec-checklists)]" style={eggStyle(view.color)}>
-      <main id="contenido" className="ck ck-solo" {...pageSection('dofus')}>
+      <main id="contenido" className="ck ck-solo" {...pageSection('checklists')}>
         <Breadcrumb {...totalsBreadcrumb(view, SITE_URL)} />
         <h1 className="ck-head__t ck-solo__t">{view.title}</h1>
         <section className="ck-win" aria-label={s.windowLabel}>

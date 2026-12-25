@@ -96,13 +96,10 @@ html {
   min-width: 0;
 }
 
-/* Desde 768px entra la píldora. --hdr-side es lo que mide el lado más ancho, medido en el
-   navegador con las cuentas encendidas: de 768 a 1199px, las acciones (11,3rem: «Apariencia»,
-   «Entrar» y el menú; el logo mide 7,6rem); desde 1200px, el logo y el menú con sus tres
-   secciones (29,3rem en macOS, unos 29,9rem en el Chromium de Linux de CI, que pinta el texto
-   más ancho; las acciones, 8,2rem). Con otra sección en el menú hay que volver a medirlo.
-   Con él, la píldora mide lo que cabe sin pisarlo, entre 20 y 30rem (100cqw es el ancho útil
-   de la barra). */
+/* Desde 768px entra la píldora, centrada. --hdr-side es lo que mide el lado más ancho, medido
+   en el navegador con las cuentas encendidas: las acciones (11,3rem: «Apariencia», «Entrar» y
+   el menú; el logo mide 7,6rem). Con él, la píldora mide lo que cabe sin pisarlo, entre 20 y
+   30rem (100cqw es el ancho útil de la barra). */
 @media (min-width: 48rem) {
   .site-hdr__in {
     --hdr-gap: 1rem;
@@ -119,9 +116,16 @@ html {
   }
 }
 
+/* Desde 1200px, el menú entero no deja centrar la píldora: va junto a las acciones y mide lo
+   que sobra, hasta 30rem. Cede antes el menú, sin sus dibujos hasta 1400px. */
 @media (min-width: 75rem) {
   .site-hdr__in {
-    --hdr-side: 30rem;
+    --hdr-gap: 0.875rem;
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+  }
+
+  .site-hdr__c {
+    justify-content: flex-end;
   }
 }
 
@@ -173,8 +177,9 @@ html {
   height: 1.25rem;
 }
 
-/* La píldora de búsqueda, en el centro de la barra: 44px de alto y entre 20 y 30rem de ancho
-   (lo que cabe sin pisar el lado más ancho, --hdr-side), con Ctrl K al final. */
+/* La píldora de búsqueda: 44px de alto y hasta 30rem de ancho, con Ctrl K al final. De 768 a
+   1199px, al menos 20rem y lo que cabe centrada (--hdr-side); desde 1200px, el hueco entre el
+   menú y las acciones. */
 .spill {
   display: none;
   align-items: center;
@@ -204,7 +209,7 @@ html {
   white-space: nowrap;
 }
 
-/* La píldora mide lo que cabe centrado, así que su texto nunca se corta: si la pista no cabe
+/* La píldora mide lo que cabe, así que su texto nunca se corta: si la pista no cabe
    entera junto a «Ctrl K», se va y queda «Buscar». La consulta mide la caja sin el relleno:
    la pista entera pide 21,2rem de caja (15,5rem de texto junto a la lupa y «Ctrl K»). */
 .spill {
@@ -267,6 +272,13 @@ html {
 
   .sbtn {
     display: none;
+  }
+}
+
+@media (min-width: 75rem) {
+  .spill {
+    width: 100%;
+    max-width: 30rem;
   }
 }
 
@@ -457,29 +469,21 @@ body:has(main.ck, main.plan, main.quest--compact) .kofi-dock {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .np:not(.np--soon):hover {
+  .np:hover {
     background: var(--color-raised);
     color: var(--color-section);
   }
 }
 
 /* La sección de la página (pageSection en su <main>) lleva su color en el menú: las guías
-   de misión y los logros, Misiones; las guías de Dofus y las checklists, Dofus; los juegos,
-   Juegos. */
+   de misión y los logros, Misiones; las guías de Dofus y el planificador, Dofus; las
+   checklists, Checklists; el tablero y los intercambios, Comunidad; los juegos, Juegos. */
 body:has(main[data-section='misiones']) .site-nav__item[data-section='misiones'] > .np,
 body:has(main[data-section='dofus']) .site-nav__item[data-section='dofus'] > .np,
+body:has(main[data-section='checklists']) .site-nav__item[data-section='checklists'] > .np,
+body:has(main[data-section='comunidad']) .site-nav__item[data-section='comunidad'] > .np,
 body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .np {
   color: var(--color-section);
-}
-
-/* Clases y Mazmorras, aún sin páginas: el nombre con «Próximamente», sin panel ni enlace. */
-.np--soon {
-  cursor: default;
-}
-
-.np--soon .np__i {
-  filter: grayscale(1);
-  opacity: 0.55;
 }
 
 .soon {
@@ -501,6 +505,12 @@ body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .
   width: 1.375rem;
   height: 1.375rem;
   object-fit: contain;
+}
+
+@media (min-width: 75rem) and (max-width: 87.49rem) {
+  .np__i {
+    display: none;
+  }
 }
 
 .np__c {
@@ -596,6 +606,11 @@ body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .
   grid-template-columns: 16.75rem minmax(0, 1fr);
 }
 
+.panel--checklists,
+.panel--comunidad {
+  --panel-w: 46rem;
+}
+
 .panel__tile {
   display: flex;
   flex-direction: column;
@@ -603,11 +618,6 @@ body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .
   padding: 1.375rem 1.25rem 1.125rem;
   border-right: 1px solid color-mix(in srgb, var(--color-section) 22%, var(--color-line));
   background: var(--color-bg);
-}
-
-.panel__tile--hub {
-  gap: 0.5rem;
-  padding: 1rem 0.875rem;
 }
 
 .panel__t {
@@ -626,10 +636,6 @@ body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .
   color: var(--color-ink);
 }
 
-.panel__tile .all-link {
-  margin-top: auto;
-}
-
 .panel__h {
   margin: 0.25rem 0.25rem 0;
   color: var(--color-accent);
@@ -643,32 +649,23 @@ body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .
   padding: 1rem;
 }
 
-/* El pie de cada columna del panel de Dofus: sus botones quedan pegados abajo mientras lo demás
-   se desplaza por dentro, así que se ven en cualquier alto de pantalla. */
-.panel--dofus > .panel__tile,
-.panel--dofus > .panel__body {
-  display: flex;
-  flex-direction: column;
+/* El botón de la ficha de Dofus queda pegado abajo mientras lo demás se desplaza por dentro, así
+   que se ve en cualquier alto de pantalla. */
+.panel--dofus > .panel__tile {
   padding-bottom: 0;
 }
 
 .panel__foot {
   position: sticky;
   bottom: 0;
-  margin: auto -1rem 0;
-  padding: 0.625rem 1rem;
-  border-top: 1px solid color-mix(in srgb, var(--color-section) 22%, var(--color-line));
-  background: var(--color-surface);
-}
-
-.panel__tile .panel__foot {
   display: grid;
-  margin-inline: -0.875rem;
-  padding-inline: 0.875rem;
+  margin: auto -1.25rem 0;
+  padding: 0.625rem 1.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-section) 22%, var(--color-line));
   background: var(--color-bg);
 }
 
-.panel__tile .panel__foot .all-link {
+.panel__foot .all-link {
   align-self: auto;
 }
 
@@ -844,11 +841,11 @@ body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .
   }
 }
 
-/* La guía de los Dofus, destacada en el panel compartido. */
+/* El Planificador, destacado en la ficha de Dofus. */
 .feat {
   display: grid;
   gap: 0.625rem;
-  margin-bottom: 0.375rem;
+  margin-block: 0.25rem 0.375rem;
   padding: 0.875rem;
   border-radius: var(--radius-card);
   background: var(--color-well);
@@ -891,17 +888,12 @@ body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .
   line-height: 1.35;
 }
 
-.chk,
-.chk-mini {
+.chk {
   display: grid;
   gap: 0.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.chk-mini {
-  gap: 0.25rem;
 }
 
 .chk__c {
@@ -933,6 +925,23 @@ body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .
   filter: none;
 }
 
+/* El Discord en Comunidad: su logo en el color de la marca, del tamaño de los otros dibujos. */
+.chk__dc {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 0.75rem;
+  background: var(--color-discord);
+  color: var(--color-discord-ink);
+}
+
+.chk__dc svg {
+  width: 1.875rem;
+  height: 1.875rem;
+}
+
 /* Una checklist En preparación sin enlace: apagada, como los Dofus sin guía. */
 .chk__off img {
   filter: grayscale(1);
@@ -942,39 +951,6 @@ body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .
 .chk__t {
   display: block;
   font: 700 1.0625rem/1.2 var(--font-ui);
-}
-
-.chk-mini .chk__c {
-  gap: 0.625rem;
-  min-height: 3.25rem;
-  padding: 0.25rem 0.625rem 0.25rem 0.375rem;
-  border: 0;
-  border-radius: 0.75rem;
-  background: var(--color-well);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .chk-mini a:hover {
-    background: var(--color-raised);
-  }
-}
-
-.chk-mini img,
-.chk-mini .chk__none {
-  flex: none;
-  width: 1.875rem;
-  height: 1.875rem;
-}
-
-.chk-mini .chk__t {
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.chk-mini .chk__d {
-  margin-top: 2px;
-  font-size: 0.75rem;
-  line-height: 1.3;
 }
 
 .scta {
@@ -1023,8 +999,9 @@ body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .
   line-height: 1.35;
 }
 
-/* «Ver todo» bajo la búsqueda: el botón relleno, como los del panel de Dofus. */
-.scta + .all-link {
+/* «Ver todo» bajo la búsqueda o las checklists: el botón relleno, como el del panel de Dofus. */
+.scta + .all-link,
+.panel__body > .chk + .all-link {
   margin-top: 1rem;
 }
 
@@ -1130,20 +1107,6 @@ body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .
 
 .stile__b[aria-expanded='true'] {
   background: var(--color-raised);
-}
-
-.stile__b--soon {
-  cursor: default;
-}
-
-.stile__b--soon .stile__t {
-  display: flex;
-  align-items: center;
-}
-
-.stile__b--soon .site-well img {
-  filter: grayscale(1);
-  opacity: 0.55;
 }
 
 .stile__x {
@@ -1553,11 +1516,6 @@ mark.hit {
   --emblem-cut: var(--color-raised);
 }
 
-/* La píldora «Próximamente» es raised, como el pie claro: ahí va en la superficie. */
-[data-mode='light'] .site-ft .soon {
-  background: var(--color-surface);
-}
-
 .site-ft__in,
 .site-ft__legal {
   padding-inline: var(--frame-pad);
@@ -1798,14 +1756,6 @@ mark.hit {
   list-style: none;
 }
 
-.ft-soon {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.5rem;
-  color: var(--color-ink-2);
-  font: 600 1rem/1.2 var(--font-ui);
-}
-
 .ft-explore a {
   display: inline-flex;
   align-items: center;
@@ -1816,7 +1766,7 @@ mark.hit {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .ft-explore a:hover {
+  :is(.ft-explore, .ft-places) a:hover {
     text-decoration: underline;
   }
 }
@@ -1825,6 +1775,31 @@ mark.hit {
   display: grid;
   align-content: start;
   gap: 0.625rem;
+}
+
+/* El Tablero y el Intercambio de almas, encima del Discord. */
+.ft-places {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 0.375rem;
+  padding: 0;
+  list-style: none;
+}
+
+.ft-places a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  color: var(--color-ink);
+  font: 600 1rem/1.2 var(--font-ui);
+  text-decoration: none;
+}
+
+.ft-places img {
+  width: 1.75rem;
+  height: 1.75rem;
+  object-fit: contain;
 }
 
 .ft-h {

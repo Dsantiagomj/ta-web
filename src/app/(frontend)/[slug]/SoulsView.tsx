@@ -36,7 +36,7 @@ export function SoulsView({ data, preview }: { data: ChecklistData; preview: boo
     <div className="[--color-section:var(--color-sec-checklists)]" style={eggStyle(view.color)}>
       {/* Dentro, para que herede el color del Dofus (--egg). */}
       <Ambience fx={checklistAmbience(data.checklist.ambience)} />
-      <main id="contenido" className="ck sl" {...pageSection('dofus')}>
+      <main id="contenido" className="ck sl" {...pageSection('checklists')}>
         <Breadcrumb {...view.breadcrumb} />
         <ChecklistHeader view={view} />
         <SoulsIntro view={view} />

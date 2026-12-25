@@ -55,7 +55,7 @@ export const catalogStrings = {
       'Lo que pinta una página mientras llega: la pestaña de la cuenta y el planificador. Entra tras una pausa breve y late; quieto con movimiento reducido.',
     brand:
       'El emblema a 16, 30, 36 y 64 px; a 16 px, la versión simplificada. Después, el logo Sello de la cabecera y del pie: pasa el ratón y el sombrero se inclina. Toma los colores del tema y el modo de la sección.',
-    site: 'El panel de Dofus y checklists del menú, abierto y quieto, y el pie del sitio.',
+    site: 'El panel de Dofus del menú, abierto y quieto, y el pie del sitio.',
     premium:
       'El candado de Premium en línea (la frase con su enlace «Ver Premium») y en su hueco discontinuo, y la etiqueta del plan: Premium en su color; gratis y terminado, neutros. Nunca solo color: siempre una palabra.',
     kofi: 'El botón flotante, que en el sitio va abajo a la derecha y se va al llegar al pie. En el móvil es solo la taza. La cabecera ya no lleva Ko-fi.',

@@ -135,7 +135,7 @@ describe('seedSiteCopy con la navegación', () => {
       { path: 'sections.dofus.title', value: 'Dofus' },
       {
         path: 'sections.dofus.description',
-        value: 'Las guías de Dofus y las checklists para conseguirlos.',
+        value: 'Las guías de cada Dofus y la ruta para conseguirlos.',
       },
     ])
     const data = updateGlobal.mock.calls[0]![0].data as {
@@ -147,7 +147,7 @@ describe('seedSiteCopy con la navegación', () => {
       key: 'dofus',
       label: 'Huevos',
       title: 'Dofus',
-      description: 'Las guías de Dofus y las checklists para conseguirlos.',
+      description: 'Las guías de cada Dofus y la ruta para conseguirlos.',
       visible: false,
       soon: false,
     })

@@ -213,7 +213,7 @@ export function ChecklistsIndex({
   texts?: IndexTexts['checklists']
 }) {
   return (
-    <main id="contenido" className="ck-index" {...pageSection('dofus')}>
+    <main id="contenido" className="ck-index" {...pageSection('checklists')}>
       <header className="ck-hero">
         <p className="ck-eyebrow">{texts.eyebrow}</p>
         <h1 className="ck-h1">{texts.title}</h1>

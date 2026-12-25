@@ -150,7 +150,6 @@ export function CatalogSection({ theme, mode }: { theme: Theme; mode: Mode }) {
             <div className="w-full overflow-x-auto">
               <MenuPanelPreview
                 sectionKey="dofus"
-                counts={s.demo.siteCounts}
                 dofus={s.demo.dofusNav}
                 checklists={s.demo.checklistNav}
               />

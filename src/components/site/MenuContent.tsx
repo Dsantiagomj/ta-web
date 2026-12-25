@@ -1,19 +1,23 @@
 import type { ReactNode } from 'react'
 
-import { Amount } from '@/components/ui/Amount'
 import { Card } from '@/components/ui/Card'
 import { PLANNER_HREF } from '@/lib/planner/client/strings'
+import type { SiteSocials } from '@/lib/site-copy/defaults'
 
-import { ArrowIcon, SearchIcon } from './icons'
+import { ArrowIcon, SearchIcon, SocialIcon } from './icons'
 import type { SiteCounts } from './menu-sections'
 import {
   type ChecklistNavItem,
   CLASSES,
   type DofusNavItem,
   DUNGEONS,
+  featuredChecklists,
+  type NavLink,
   type Section,
   section,
+  social,
 } from './nav'
+import { NEW_TAB, NewTabNote } from './NewTab'
 import { StaticImg } from './StaticImg'
 import { siteShellStrings as s } from './strings'
 
@@ -56,19 +60,12 @@ export function EggGrid({ dofus: list }: { dofus: DofusNavItem[] }) {
 
 /**
  * Las checklists de su colección, en el orden de Torre (loadChecklistNav). Una En preparación
- * enlaza a Squarespace y lo dice al lector de pantalla; sin enlace, sale apagada. Sin
- * ninguna, el panel y el móvil no pintan el bloque. Exportada para probar sus claves.
+ * enlaza a Squarespace y lo dice al lector de pantalla; sin enlace, sale apagada. Exportada
+ * para probar sus claves.
  */
-export function ChecklistCards({
-  checklists,
-  compact = false,
-}: {
-  checklists: ChecklistNavItem[]
-  compact?: boolean
-}) {
-  const px = compact ? 30 : 60
+export function ChecklistCards({ checklists }: { checklists: ChecklistNavItem[] }) {
   return (
-    <ul className={compact ? 'chk-mini' : 'chk'} role="list">
+    <ul className="chk" role="list">
       {checklists.map((c) => (
         <li key={c.slug}>
           <Card
@@ -79,7 +76,7 @@ export function ChecklistCards({
             className={c.href ? 'chk__c' : 'chk__c chk__off'}
           >
             {c.image ? (
-              <StaticImg src={c.image.src} width={px} height={px} alt="" loading="lazy" />
+              <StaticImg src={c.image.src} width={60} height={60} alt="" loading="lazy" />
             ) : (
               <span className="chk__none" aria-hidden="true" />
             )}
@@ -132,7 +129,56 @@ export function MisionesBody() {
   )
 }
 
-function Blurb({ parts, value }: { parts: readonly [string, string, ...string[]]; value: string }) {
+/** Las primeras checklists de Torre; las demás, tras «Ver todas las checklists». */
+export function ChecklistsBody({ checklists }: { checklists: ChecklistNavItem[] }) {
+  const shown = featuredChecklists(checklists)
+  return (
+    <>
+      {shown.length > 0 && <ChecklistCards checklists={shown} />}
+      <AllLink href={section('checklists').href}>{p.checklistsSeeAll}</AllLink>
+    </>
+  )
+}
+
+/** Los sitios de Comunidad: los de esta web que estén encendidos y el Discord de Torre. */
+export function CommunityBody({
+  places = [],
+  socials,
+}: {
+  places?: NavLink[]
+  socials?: SiteSocials
+}) {
+  const discord = social('discord', socials)
+  return (
+    <ul className="chk" role="list">
+      {places.map(({ name, href, image, description }) => (
+        <li key={href}>
+          <Card variant="row" as="span" href={href} className="chk__c">
+            {image && <StaticImg src={image.src} width={60} height={60} alt="" loading="lazy" />}
+            <span>
+              <span className="chk__t">{name}</span>
+              <span className="chk__d">{description}</span>
+            </span>
+          </Card>
+        </li>
+      ))}
+      <li>
+        <a className="card card--row chk__c" href={discord.href} {...NEW_TAB}>
+          <span className="chk__dc" aria-hidden="true">
+            <SocialIcon name="discord" />
+          </span>
+          <span>
+            <span className="chk__t">{discord.name}</span>
+            <span className="chk__d">{s.community.discord}</span>
+            <NewTabNote />
+          </span>
+        </a>
+      </li>
+    </ul>
+  )
+}
+
+function Blurb({ parts, value }: { parts: readonly [string, string]; value: string }) {
   return (
     <>
       {parts[0]}
@@ -142,28 +188,10 @@ function Blurb({ parts, value }: { parts: readonly [string, string, ...string[]]
   )
 }
 
-function MisionesBlurb({ counts }: { counts: SiteCounts }) {
-  const [middle, end] = p.misionesBlurb(counts.guides, counts.achievements)
-  return (
-    <>
-      <b>
-        <Amount value={counts.guides} />
-      </b>
-      {middle}
-      <b>
-        <Amount value={counts.achievements} />
-      </b>
-      {end}
-    </>
-  )
-}
-
-/** La frase de Torre bajo el nombre; sin ella, la cifra de la sección. */
-export function sectionBlurb(sec: Section, counts: SiteCounts): ReactNode {
+/** La frase de Torre bajo el nombre; sin ella, la cifra de Clases o de Mazmorras. */
+export function sectionBlurb(sec: Section, counts: SiteCounts = {}): ReactNode {
   if (sec.description) return sec.description
   switch (sec.key) {
-    case 'misiones':
-      return <MisionesBlurb counts={counts} />
     case 'clases':
       return <Blurb parts={p.clasesBlurb} value={String(counts.classes ?? CLASSES.length)} />
     case 'mazmorras':

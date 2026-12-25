@@ -20,15 +20,13 @@ import { SiteFooter } from '@/components/site/SiteFooter'
 import { ChecklistCards } from '@/components/site/MenuContent'
 import { SiteHeader } from '@/components/site/SiteHeader'
 import { Well } from '@/components/site/Well'
+import { communityPlaces } from '@/components/site/own-pages'
 import { searchNav } from '@/components/site/search'
 import { LEGACY_SITE_ORIGIN } from '@/lib/site/legacy'
 import { resolveNavigation } from '@/lib/site-copy/navigation'
 import { resolveSiteSettings } from '@/lib/site-copy/resolve'
 
 const html = (node: React.ReactNode) => renderToStaticMarkup(node)
-const counts = { guides: 1272, achievements: 274 }
-/** Una cifra sin miles, como la pinta Amount. */
-const n = (value: number) => `<span class="amount">${value}</span>`
 /** Unos Dofus como los da la colección de guías de Dofus (loadDofusNav), en su orden. */
 const egg = (slug: string) => ({ src: `/media/${slug}.webp`, size: 128 })
 const DOFUS: DofusNavItem[] = [
@@ -63,9 +61,20 @@ const CHECKLISTS: ChecklistNavItem[] = [
   },
   { name: 'Dofus Púrpura', slug: 'checklist-purpura' },
 ]
+/** Los sitios de Comunidad, como los da el entorno (communityPlaces). */
+const PLACES = communityPlaces({ MEMBERS_ENABLED: '1', BOARD_ENABLED: '1', TRADES_ENABLED: '1' })
 const header = () =>
-  html(<SiteHeader counts={counts} dofus={DOFUS} checklists={CHECKLISTS} initialMode="dark" />)
+  html(<SiteHeader dofus={DOFUS} checklists={CHECKLISTS} places={PLACES} initialMode="dark" />)
 const footer = () => html(<SiteFooter year={2026} />)
+/** Un trozo de la cabecera: el panel de una sección, o su tarjeta del menú del móvil. */
+const part = (markup: string, id: string, end: string) => {
+  const from = markup.indexOf(`id="${id}"`)
+  expect(from, id).toBeGreaterThan(-1)
+  return markup.slice(from, markup.indexOf(end, from))
+}
+const panelOf = (markup: string, key: string) =>
+  part(markup, `menu-${key}`, '</li><li class="site-nav')
+const sheetOf = (markup: string, key: string) => part(markup, `sheet-${key}`, 'stile"')
 const hrefs = (markup: string) => [...markup.matchAll(/href="([^"]+)"/g)].map((m) => m[1])
 
 /** Los Dofus sin guía publicada: salen apagados y sin enlace. */
@@ -79,7 +88,7 @@ describe('los datos del menú', () => {
     const withCounts = (extra: { classes?: number; dungeons?: number }) =>
       html(
         <SiteHeader
-          counts={{ ...counts, ...extra }}
+          counts={extra}
           dofus={DOFUS}
           checklists={CHECKLISTS}
           initialMode="dark"
@@ -131,15 +140,20 @@ describe('los datos del menú', () => {
     expect(SECTIONS.filter((s) => s.soon).map((s) => s.key)).toEqual(['clases', 'mazmorras'])
   })
 
-  it('las secciones son seis y Checklists va dentro de Dofus en el menú', () => {
+  it('las secciones, en el orden del menú', () => {
     expect(SECTIONS.map((s) => s.key)).toEqual([
       'misiones',
       'dofus',
       'checklists',
+      'comunidad',
       'juegos',
       'clases',
       'mazmorras',
     ])
+  })
+
+  it('Comunidad es la única sin página propia: solo reúne sus sitios', () => {
+    expect(SECTIONS.filter((s) => !s.href).map((s) => s.key)).toEqual(['comunidad'])
   })
 
   it('Juegos lleva a los juegos desde la cabecera, el menú del móvil y el pie, sin panel', () => {
@@ -161,13 +175,7 @@ describe('los datos del menú', () => {
 describe('el botón de cuenta (AUTH-10, OPS-3)', () => {
   const withAccounts = (accounts?: 'off' | 'beta' | 'on') =>
     html(
-      <SiteHeader
-        counts={counts}
-        dofus={DOFUS}
-        checklists={CHECKLISTS}
-        initialMode="dark"
-        accounts={accounts}
-      />,
+      <SiteHeader dofus={DOFUS} checklists={CHECKLISTS} initialMode="dark" accounts={accounts} />,
     )
 
   it('con las cuentas apagadas no sale: ni «Entrar» ni enlace a /entrar', () => {
@@ -202,7 +210,9 @@ describe('la búsqueda del menú', () => {
     // El checklist del Silvestre sí se encuentra; su Dofus, aún sin guía, no.
     const dofus = index.filter((e) => e.type === 'dofus').map((e) => e.name)
     for (const name of PREPARING) expect(dofus).not.toContain(name)
-    for (const name of ['Clases', 'Mazmorras']) expect(index.map((e) => e.name)).not.toContain(name)
+    // Comunidad no tiene página: se buscan sus sitios, que llegan con las páginas propias.
+    for (const name of ['Clases', 'Mazmorras', 'Comunidad'])
+      expect(index.map((e) => e.name)).not.toContain(name)
   })
 
   it('no distingue tildes ni mayúsculas y agrupa por tipo', () => {
@@ -241,10 +251,10 @@ describe('SiteHeader', () => {
     expect(markup).not.toContain('Entrar')
   })
 
-  it('tiene dos desplegables, Misiones y Dofus; Clases y Mazmorras no salen en la cabecera', () => {
+  it('un desplegable por sección menos Juegos; Clases y Mazmorras no salen en la cabecera', () => {
     const markup = header()
     const buttons = [...markup.matchAll(/aria-controls="(menu-[a-z]+)"/g)].map((m) => m[1])
-    expect(buttons).toEqual(['menu-misiones', 'menu-dofus'])
+    expect(buttons).toEqual(['menu-misiones', 'menu-dofus', 'menu-checklists', 'menu-comunidad'])
     for (const id of buttons) expect(markup).toMatch(new RegExp(`id="${id}"[^>]*hidden`))
     const nav = markup.slice(markup.indexOf('aria-label="Principal"'), markup.indexOf('</nav>'))
     for (const name of ['Clases', 'Mazmorras']) expect(nav).not.toContain(name)
@@ -255,7 +265,13 @@ describe('SiteHeader', () => {
   it('cada elemento del menú dice su sección, para pintar la de la página en su color', () => {
     const nav = header().slice(0, header().indexOf('</nav>'))
     const items = [...nav.matchAll(/<li class="site-nav__item" data-section="([a-z]+)"/g)]
-    expect(items.map((m) => m[1])).toEqual(['misiones', 'dofus', 'juegos'])
+    expect(items.map((m) => m[1])).toEqual([
+      'misiones',
+      'dofus',
+      'checklists',
+      'comunidad',
+      'juegos',
+    ])
   })
 
   it('una página marca su sección en su <main> con pageSection', () => {
@@ -271,63 +287,48 @@ describe('SiteHeader', () => {
     expect(markup).not.toContain('Ir a la Crocantería')
   })
 
-  it('el panel de Dofus une los Dofus de la colección, en su orden, y los checklists, sin cifras', () => {
-    const markup = header()
-    const panel = markup.slice(markup.indexOf('id="menu-dofus"'), markup.indexOf('</nav>'))
-    for (const c of CHECKLISTS.slice(0, 3)) {
-      expect(panel).toContain(`<span class="chk__t">${c.name}</span>`)
-    }
+  it('el panel de Dofus: los Dofus de la colección, en su orden, el planificador y todas las guías', () => {
+    const panel = panelOf(header(), 'dofus')
     for (const d of READY) expect(panel).toContain(`href="${d.href}"`)
     const order = DOFUS.map((d) => panel.indexOf(`<span>${d.name}</span>`))
     expect(order).toEqual([...order].sort((a, b) => a - b))
-    expect(panel).toContain('Checklists')
-    expect(panel).toContain('Guías de Dofus')
     expect(panel).toContain('Todos los Dofus')
+    expect(panel).toMatch(/<a class="feat" href="\/planificador">/)
+    expect(panel).toContain('Elige varios Dofus y sale una sola ruta.')
+    expect(panel).toContain(
+      '<a class="all-link" href="/guias-dofus">Ver todas las guías de Dofus<svg',
+    )
+    // Las checklists tienen su botón.
+    expect(panel).not.toContain('checklist')
     // Torre suma Dofus con el tiempo: ningún texto los cuenta.
     expect(panel).not.toMatch(/\b(19|21|30) (guías|Dofus)/)
   })
 
-  it('el panel de Dofus enlaza todas las guías con «Ver todas las guías de Dofus»', () => {
+  it('el panel y el móvil de Checklists: las tres primeras de Torre y «Ver todas las checklists»', () => {
     const markup = header()
-    const panel = markup.slice(markup.indexOf('id="menu-dofus"'), markup.indexOf('</nav>'))
-    expect(panel).toMatch(
-      new RegExp(
-        `<a class="dofus-actions__guides" href="/guias-dofus">Ver todas las guías de Dofus</a>`,
-      ),
-    )
-  })
-
-  it('las tres primeras checklists de su colección, en su orden, con «Ver todas las checklists»', () => {
-    const markup = header()
-    const panel = markup.slice(markup.indexOf('id="menu-dofus"'), markup.indexOf('</nav>'))
-    const order = CHECKLISTS.slice(0, 3).map((c) =>
-      panel.indexOf(`<span class="chk__t">${c.name}</span>`),
-    )
-    expect(order.every((i) => i > 0)).toBe(true)
-    expect(order).toEqual([...order].sort((a, b) => a - b))
-    // La cuarta solo está en el índice, tras «Ver todas las checklists».
-    expect(panel).not.toContain('Dofus Púrpura')
-    expect(panel).toContain('href="/checklist-nebuloso"')
-    expect(panel).toMatch(
-      new RegExp(`<a class="all-link" href="/checklists">Ver todas las checklists<svg`),
-    )
+    for (const box of [panelOf(markup, 'checklists'), sheetOf(markup, 'checklists')]) {
+      const order = CHECKLISTS.slice(0, 3).map((c) =>
+        box.indexOf(`<span class="chk__t">${c.name}</span>`),
+      )
+      expect(order.every((i) => i > 0)).toBe(true)
+      expect(order).toEqual([...order].sort((a, b) => a - b))
+      // La cuarta solo está en el índice, tras «Ver todas las checklists».
+      expect(box).not.toContain('Dofus Púrpura')
+      expect(box).toContain('href="/checklist-nebuloso"')
+      expect(box).toContain('<a class="all-link" href="/checklists">Ver todas las checklists<svg')
+      // Ninguna frase cuenta pasos ni checklists.
+      expect(box).not.toMatch(/\d+ (pasos|almas|checklists)/)
+    }
     // Lo que ya vive aquí no lleva a la web de siempre; el índice tampoco.
     expect(markup).not.toContain(`${LEGACY_SITE_ORIGIN}/checklist-nebuloso`)
     expect(markup).not.toContain(`${LEGACY_SITE_ORIGIN}/checklists`)
-    // Ninguna frase cuenta pasos ni checklists.
-    expect(panel).not.toMatch(/\d+ (pasos|almas|checklists)/)
   })
 
   it('una checklist En preparación avisa de que abre la web anterior; sin enlace, sale apagada', () => {
-    const markup = html(
-      <SiteHeader
-        counts={counts}
-        dofus={DOFUS}
-        checklists={CHECKLISTS.slice(2)}
-        initialMode="dark"
-      />,
+    const panel = panelOf(
+      html(<SiteHeader dofus={DOFUS} checklists={CHECKLISTS.slice(2)} initialMode="dark" />),
+      'checklists',
     )
-    const panel = markup.slice(markup.indexOf('id="menu-dofus"'), markup.indexOf('</nav>'))
     expect(panel).toMatch(
       new RegExp(
         `<a (?:class="[^"]*" )?href="${LEGACY_SITE_ORIGIN}/lista-ocre">.*?Almas del Ocre</span><span class="sr-only"> \\(en preparación: se abre en la web anterior\\)</span>`,
@@ -338,29 +339,46 @@ describe('SiteHeader', () => {
     )
   })
 
-  it('el menú del móvil lista las mismas tres checklists y enlaza su índice', () => {
-    const markup = header()
-    const sheet = markup.slice(markup.indexOf('id="sheet-dofus"'))
-    for (const c of CHECKLISTS.slice(0, 3)) {
-      expect(sheet).toContain(`<span class="chk__t">${c.name}</span>`)
+  it('sin checklists que listar, su panel y su tarjeta solo enlazan el índice', () => {
+    const markup = html(<SiteHeader dofus={DOFUS} checklists={[]} initialMode="dark" />)
+    for (const box of [panelOf(markup, 'checklists'), sheetOf(markup, 'checklists')]) {
+      expect(box).not.toContain('class="chk"')
+      expect(hrefs(box)).toEqual(['/checklists'])
     }
-    expect(sheet).not.toContain('Dofus Púrpura')
-    expect(sheet).toContain('<a class="all-link" href="/checklists">Ver todas las checklists<svg')
   })
 
-  it('sin checklists que listar, ni el panel ni el móvil enseñan el bloque de checklists', () => {
+  it('Comunidad reúne el Tablero, el Intercambio de almas y el Discord de Torre', () => {
+    const socials = resolveSiteSettings({
+      socials: { discord: { url: 'https://discord.gg/otro' } },
+    }).socials
     const markup = html(
-      <SiteHeader counts={counts} dofus={DOFUS} checklists={[]} initialMode="dark" />,
+      <SiteHeader
+        dofus={DOFUS}
+        checklists={CHECKLISTS}
+        places={PLACES}
+        socials={socials}
+        initialMode="dark"
+      />,
     )
-    const panel = markup.slice(markup.indexOf('id="menu-dofus"'), markup.indexOf('</nav>'))
-    const sheet = markup.slice(markup.indexOf('id="sheet-dofus"'))
-    for (const part of [panel, sheet]) {
-      expect(part).not.toContain('Ver todas las checklists')
-      expect(part).not.toMatch(/class="chk(-mini)?"/)
+    for (const box of [panelOf(markup, 'comunidad'), sheetOf(markup, 'comunidad')]) {
+      expect(hrefs(box)).toEqual(['/tablero', '/intercambios', 'https://discord.gg/otro'])
+      for (const text of [
+        'Encuentra gente para una mazmorra, una misión o un paso.',
+        'Cambia los archimonstruos y jefes que te sobran.',
+        'Pregunta, comparte y juega con la comunidad.',
+      ])
+        expect(box).toContain(text)
+      expect(box).toMatch(/target="_blank" rel="noopener".*\(se abre en otra pestaña\)/)
     }
-    expect(panel).not.toContain('<p class="panel__h">Checklists</p>')
-    // Los Dofus siguen ahí.
-    expect(panel).toContain('Todos los Dofus')
+  })
+
+  it('lo que está apagado en este entorno no se enlaza: en Comunidad queda el Discord', () => {
+    expect(communityPlaces({})).toEqual([])
+    expect(
+      communityPlaces({ MEMBERS_ENABLED: '1', BOARD_ENABLED: '1' }).map((p) => p.href),
+    ).toEqual(['/tablero'])
+    const markup = html(<SiteHeader dofus={DOFUS} checklists={CHECKLISTS} initialMode="dark" />)
+    expect(hrefs(panelOf(markup, 'comunidad'))).toEqual([SOCIALS.at(-1)!.href])
   })
 
   it('cada fila de checklist lleva su slug como clave, no el nombre', () => {
@@ -376,7 +394,7 @@ describe('SiteHeader', () => {
 
   it('los Dofus en preparación salen sin enlace, apagados y avisados', () => {
     const markup = header()
-    const panel = markup.slice(markup.indexOf('id="menu-dofus"'), markup.indexOf('</nav>'))
+    const panel = panelOf(markup, 'dofus')
     for (const name of PREPARING) {
       expect(panel).toMatch(
         new RegExp(
@@ -387,47 +405,14 @@ describe('SiteHeader', () => {
     expect(panel).not.toContain('href="/jyfus"')
   })
 
-  it('cuenta las guías y los logros con el espacio de miles', () => {
+  it('cada sección lleva su frase, sin cifras', () => {
     const markup = header()
-    expect(markup).toContain(
-      '<b><span class="amount">1<span class="amount__th">\u202F</span>272</span></b>',
-    )
-    expect(markup).toContain('<b><span class="amount">274</span></b>')
-  })
-
-  it('con una sola guía o un solo logro, en singular', () => {
-    const markup = html(
-      <SiteHeader
-        counts={{ guides: 1, achievements: 1 }}
-        dofus={DOFUS}
-        checklists={[]}
-        initialMode="dark"
-      />,
-    )
-    expect(markup).toContain(`<b>${n(1)}</b> misión paso a paso, en <b>${n(1)}</b> logro.`)
-  })
-
-  it('el singular y el plural de cada cifra van por separado', () => {
-    const markup = html(
-      <SiteHeader
-        counts={{ guides: 3, achievements: 1 }}
-        dofus={DOFUS}
-        checklists={[]}
-        initialMode="dark"
-      />,
-    )
-    expect(markup).toContain(`<b>${n(3)}</b> misiones paso a paso, en <b>${n(1)}</b> logro.`)
-    const other = html(
-      <SiteHeader
-        counts={{ guides: 1, achievements: 2 }}
-        dofus={DOFUS}
-        checklists={[]}
-        initialMode="dark"
-      />,
-    )
-    expect(other).toContain(
-      `<b>${n(1)}</b> misión paso a paso, ordenada en sus <b>${n(2)}</b> logros.`,
-    )
+    for (const sec of SECTIONS.filter((s) => !s.soon)) {
+      expect(sec.description, sec.key).toMatch(/^[A-ZÁ][^\d]+\.$/)
+      // En su ficha del panel (las que lo tienen) y en el menú del móvil.
+      expect(markup).toContain(`<span class="stile__d">${sec.description}</span>`)
+    }
+    expect(markup).toContain('<p class="panel__d">Todas las misiones, ordenadas por logro.</p>')
   })
 
   it('el panel de Misiones tiene Buscar y un solo «Ver todo», hacia /metalogros', () => {
@@ -466,7 +451,8 @@ describe('SiteHeader', () => {
     const markup = header()
     expect(markup).toContain('aria-controls="site-sheet"')
     expect(markup).toMatch(/<dialog [^>]*id="site-sheet"/)
-    expect(markup).toContain('Dofus y checklists')
+    for (const sec of SECTIONS.filter((s) => !s.soon))
+      expect(markup).toContain(`<span class="stile__t">${sec.title}</span>`)
   })
 
   it('en el móvil, Clases y Mazmorras («Próximamente») tampoco salen', () => {
@@ -478,7 +464,7 @@ describe('SiteHeader', () => {
     expect(sheet).toContain(
       '<a class="dofus-actions__guides" href="/guias-dofus">Ver todas las guías de Dofus</a>',
     )
-    expect(sheet).toContain('Las guías de Dofus y las checklists para conseguirlos.')
+    expect(sheet).toContain('Las guías de cada Dofus y la ruta para conseguirlos.')
     expect(sheet).not.toMatch(/\b(19|21|30) (guías|Dofus)/)
   })
 
@@ -515,7 +501,8 @@ describe('SiteFooter', () => {
     const markup = footer()
     expect(markup).toContain('Juega a Dofus en directo y escribe todas las guías de esta web.')
     expect(markup).toContain('Explorar')
-    for (const s of SECTIONS.filter((s) => !s.soon)) expect(markup).toContain(`>${s.title}</a>`)
+    for (const s of SECTIONS.filter((s) => s.href && !s.soon))
+      expect(markup).toContain(`<a href="${s.href}">${s.title}</a>`)
     expect(markup).toContain('Únete al Discord')
     expect(markup).toContain('Apoya en Ko-fi')
     expect(markup).toContain('Sigue a Torre')
@@ -528,14 +515,59 @@ describe('SiteFooter', () => {
     expect(markup).toContain('no está afiliada ni asociada con Ankama')
   })
 
-  it('Clases y Mazmorras salen en Explorar como próximamente, sin enlace', () => {
+  it('Clases y Mazmorras no salen hasta que tengan páginas', () => {
     const markup = footer()
     for (const s of SECTIONS.filter((s) => s.soon)) {
-      expect(markup).toContain(
-        `<span class="ft-soon" aria-disabled="true">${s.title} <span class="soon">Próximamente</span></span>`,
-      )
+      expect(markup).not.toContain(s.title)
       expect(markup).not.toContain(`href="${s.href}"`)
     }
+    expect(markup).not.toContain('Próximamente')
+  })
+
+  const explored = (markup: string) =>
+    hrefs(markup.slice(markup.indexOf('ft-explore'), markup.indexOf('</nav>')))
+
+  it('Explorar suma el Planificador, tras las checklists, y Premium', () => {
+    const markup = html(<SiteFooter year={2026} planner places={PLACES} />)
+    expect(explored(markup)).toEqual([
+      '/metalogros',
+      '/guias-dofus',
+      '/checklists',
+      '/planificador',
+      '/juegos',
+      '/premium',
+      '/novedades',
+    ])
+    // Con las cuentas apagadas no hay planificador.
+    expect(footer()).not.toContain('/planificador')
+  })
+
+  it('sin Checklists, el Planificador va tras Dofus; sin ninguna, tras las demás', () => {
+    const only = (...keys: string[]) =>
+      explored(
+        html(
+          <SiteFooter
+            year={2026}
+            planner
+            sections={SECTIONS.filter((s) => keys.includes(s.key))}
+          />,
+        ),
+      )
+    expect(only('dofus', 'juegos').slice(0, 3)).toEqual([
+      '/guias-dofus',
+      '/planificador',
+      '/juegos',
+    ])
+    expect(only('juegos').slice(0, 2)).toEqual(['/juegos', '/planificador'])
+  })
+
+  it('la columna Comunidad enlaza sus sitios; si Torre oculta la sección, no', () => {
+    const column = (sections?: typeof SECTIONS) => {
+      const markup = html(<SiteFooter year={2026} places={PLACES} sections={sections} />)
+      return hrefs(markup.slice(markup.indexOf('ft-com"'))).slice(0, 3)
+    }
+    expect(column()).toEqual(['/tablero', '/intercambios', SOCIALS.at(-1)!.href])
+    expect(column(SECTIONS.filter((s) => s.key !== 'comunidad'))[0]).toBe(SOCIALS.at(-1)!.href)
   })
 
   it('las novedades se enlazan una vez, las últimas de Explorar, aunque Torre cambie las secciones', () => {
@@ -559,7 +591,9 @@ describe('SiteFooter', () => {
   })
 
   it('no repite ningún enlace y no enlaza Instagram', () => {
-    const links = hrefs(footer()).filter((h) => h !== '#' && h !== '/')
+    const links = hrefs(html(<SiteFooter year={2026} planner places={PLACES} />)).filter(
+      (h) => h !== '#' && h !== '/',
+    )
     expect(new Set(links).size).toBe(links.length)
     expect(footer()).not.toMatch(/instagram/i)
   })
@@ -595,7 +629,6 @@ describe('SiteFooter con los Ajustes del sitio', () => {
   it('el menú del móvil enlaza las mismas redes', () => {
     const sheet = html(
       <SiteHeader
-        counts={counts}
         dofus={DOFUS}
         checklists={CHECKLISTS}
         initialMode="dark"
@@ -627,7 +660,6 @@ describe('la navegación de Torre (global Navegación)', () => {
   const custom = () =>
     html(
       <SiteHeader
-        counts={counts}
         dofus={DOFUS}
         checklists={CHECKLISTS}
         initialMode="dark"
@@ -642,7 +674,7 @@ describe('la navegación de Torre (global Navegación)', () => {
     })
     const markup = html(
       <SiteHeader
-        counts={{ ...counts, classes: 18, dungeons: 9 }}
+        counts={{ classes: 18, dungeons: 9 }}
         dofus={DOFUS}
         checklists={CHECKLISTS}
         initialMode="dark"
@@ -662,9 +694,9 @@ describe('la navegación de Torre (global Navegación)', () => {
     expect(
       html(
         <SiteHeader
-          counts={counts}
           dofus={DOFUS}
           checklists={CHECKLISTS}
+          places={PLACES}
           initialMode="dark"
           sections={none.sections}
           featured={none.featured}
@@ -697,13 +729,20 @@ describe('la navegación de Torre (global Navegación)', () => {
     expect(markup).not.toContain('Mazmorras <span class="soon">')
   })
 
-  it('en el móvil se abre la primera sección con panel', () => {
-    const sheet = custom().slice(custom().indexOf('id="site-sheet"'))
-    expect(sheet).toMatch(/aria-expanded="true" aria-controls="sheet-dofus"/)
-    expect(sheet).toMatch(/aria-expanded="false" aria-controls="sheet-misiones"/)
+  it('en el móvil llega abierta Comunidad; sin ella, la primera sección con panel', () => {
+    const expanded = (sections: typeof SECTIONS) => {
+      const markup = html(
+        <SiteHeader dofus={DOFUS} checklists={CHECKLISTS} initialMode="dark" sections={sections} />,
+      )
+      return [...markup.matchAll(/aria-expanded="true" aria-controls="(sheet-[a-z]+)"/g)].map(
+        (m) => m[1],
+      )
+    }
+    expect(expanded(nav.sections)).toEqual(['sheet-comunidad'])
+    expect(expanded(nav.sections.filter((s) => s.key !== 'comunidad'))).toEqual(['sheet-dofus'])
   })
 
-  it('la tarjeta de Dofus pinta los tres huevos elegidos', () => {
+  it('la tarjeta del Planificador pinta los tres huevos elegidos', () => {
     const markup = custom()
     const art = markup.slice(markup.indexOf('feat__art'), markup.indexOf('feat__t'))
     expect([...art.matchAll(/src="([^"]+)"/g)].map((m) => m[1])).toEqual(
@@ -711,18 +750,15 @@ describe('la navegación de Torre (global Navegación)', () => {
     )
   })
 
-  // Checklists va dentro del panel de Dofus: oculta o «Próximamente» en «Navegación», ni el
-  // panel ni el menú del móvil pintan sus tarjetas ni «ver todas», como el pie.
   it.each([
     ['oculta', { visible: false }],
     ['«Próximamente»', { soon: true }],
-  ])('Checklists %s no sale en el panel de Dofus ni en el móvil', (_, extra) => {
+  ])('Checklists %s no sale ni en la cabecera ni en el móvil', (_, extra) => {
     const hidden = resolveNavigation({
       sections: [row('misiones'), row('dofus'), row('checklists', extra)],
     })
     const markup = html(
       <SiteHeader
-        counts={counts}
         dofus={DOFUS}
         checklists={CHECKLISTS}
         initialMode="dark"
@@ -730,13 +766,11 @@ describe('la navegación de Torre (global Navegación)', () => {
         featured={hidden.featured}
       />,
     )
-    const panel = markup.slice(markup.indexOf('id="menu-dofus"'), markup.indexOf('</nav>'))
-    const sheet = markup.slice(markup.indexOf('id="sheet-dofus"'))
-    for (const part of [panel, sheet]) {
-      expect(part).toContain('href="/dofawa"')
-      expect(part).not.toContain('href="/checklist-nebuloso"')
-      expect(part).not.toContain(`href="${section('checklists').href}"`)
-    }
+    expect(markup).toContain('href="/dofawa"')
+    expect(markup).not.toContain('menu-checklists')
+    expect(markup).not.toContain('sheet-checklists')
+    expect(markup).not.toContain('href="/checklist-nebuloso"')
+    expect(markup).not.toContain(`href="${section('checklists').href}"`)
   })
 
   it('el pie y la búsqueda siguen la misma navegación', () => {
@@ -746,6 +780,7 @@ describe('la navegación de Torre (global Navegación)', () => {
     expect(explore).toContain(`<a href="${section('mazmorras').href}">Mazmorras</a>`)
     expect(explore.indexOf('Dofus')).toBeLessThan(explore.indexOf('Todas las guías'))
     const sections = searchIndex([], [], [], nav.sections).filter((e) => e.type === 'seccion')
+    // Comunidad no tiene página: no se busca.
     expect(sections.map((e) => e.name)).toEqual([
       'Dofus',
       'Todas las guías',
@@ -770,7 +805,6 @@ describe('el Ko-fi y la cabecera', () => {
     const settings = resolveSiteSettings({ socials: { kofi: { url: 'https://ko-fi.com/otro' } } })
     const markup = html(
       <SiteHeader
-        counts={counts}
         dofus={DOFUS}
         checklists={CHECKLISTS}
         initialMode="dark"

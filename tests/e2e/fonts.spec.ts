@@ -128,9 +128,15 @@ test('los títulos de las tarjetas, los botones y los antetítulos van en Lexend
   }
   expect(await family('.spec__t'), '.spec__t').toBe('Rowdies')
   await page.locator('.np[aria-controls="menu-dofus"]').click()
-  for (const selector of ['#menu-dofus .panel__h', '#menu-dofus .feat__t', '#menu-dofus .chk__t']) {
+  for (const selector of [
+    '#menu-dofus .panel__t',
+    '#menu-dofus .panel__h',
+    '#menu-dofus .feat__t',
+  ]) {
     expect(await family(selector), selector).toBe('Lexend')
   }
+  await page.locator('.np[aria-controls="menu-checklists"]').click()
+  expect(await family('#menu-checklists .chk__t')).toBe('Lexend')
   await page.goto(`/${seedChecklists.nebuloso.slug}`)
   for (const selector of ['.ck-seg__b', '.ck-btn']) {
     expect(await family(selector), selector).toBe('Lexend')

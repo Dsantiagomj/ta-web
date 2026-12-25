@@ -462,14 +462,10 @@ test('a 1024px el texto de ayuda del buscador cabe entero', async ({ page }) => 
 test.describe('portada: las secciones', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  test('el cartel de las misiones cuenta lo mismo que la cabecera', async ({ page }) => {
+  test('el cartel de las misiones cuenta las guías y sus logros', async ({ page }) => {
     await open(page)
-    const header = (await page.locator('#menu-misiones .panel__d').textContent())!
-    const [guides, achievements] = header.match(/\d[\d\u202f]*/g)!
     const banner = page.locator('.areas__big .area__d')
-    await expect(banner).toHaveText(
-      new RegExp(`^${guides} misi(ón|ones) en ${achievements} logros?\\.`),
-    )
+    await expect(banner).toHaveText(/^[1-9][\d\u202f]* misi(ón|ones) en [1-9][\d\u202f]* logros?\./)
     // Los miles con el espacio fino que no se parte, nunca con punto.
     expect(await banner.textContent()).not.toMatch(/\d\.\d{3}/)
   })
@@ -488,8 +484,9 @@ test.describe('portada: las secciones', () => {
     const footerLinks = page.getByRole('navigation', { name: 'Explorar' }).getByRole('link')
     const menu = await footerLinks.evaluateAll((as) => as.map((a) => a.getAttribute('href')))
     const cards = await links.evaluateAll((as) => as.map((a) => a.getAttribute('href')))
-    // Las tarjetas son las guías: los juegos no tienen, ni «Novedades», que cierra Explorar.
-    expect([...cards, '/juegos', '/novedades']).toEqual(menu)
+    // Las tarjetas son las guías: los juegos no tienen, ni Premium ni «Novedades», que cierran
+    // Explorar.
+    expect([...cards, '/juegos', '/premium', '/novedades']).toEqual(menu)
     // El enlace cubre la tarjeta: un clic en el arte la abre.
     await expect(links.nth(1)).toHaveAccessibleDescription(/Lo que pide cada Dofus/)
   })

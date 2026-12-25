@@ -40,7 +40,7 @@ export const siteShellStrings = {
     discord: 'Discord',
     kofi: 'Ko-fi',
   },
-  /** La etiqueta de lo que aún no tiene página: Clases y Mazmorras. */
+  /** La etiqueta de lo que aún no tiene página, en la portada: Clases y Mazmorras. */
   soon: 'Próximamente',
   /** Lo que lee un lector de pantalla tras el nombre de un Dofus que Torre aún no tiene escrito. */
   preparing: ' (en preparación)',
@@ -71,40 +71,31 @@ export const siteShellStrings = {
   /** Lo que lee un lector de pantalla tras un enlace que se abre en otra pestaña. */
   newTab: ' (se abre en otra pestaña)',
   panels: {
-    misionesBlurb: (guides: number, achievements: number) =>
-      [
-        (guides === 1 ? ' misión paso a paso' : ' misiones paso a paso') +
-          (achievements === 1
-            ? ', en '
-            : guides === 1
-              ? ', ordenada en sus '
-              : ', ordenadas en sus '),
-        achievements === 1 ? ' logro.' : ' logros.',
-      ] as const,
     misionesSearch: 'Buscar una misión',
     misionesSearchHint: 'También un Dofus o una checklist.',
     misionesAll: 'Ver todo',
-    dofusFeatured: 'Guías por Dofus',
-    // Sin cifras: Torre suma Dofus con el tiempo.
-    dofusFeaturedTitle: 'Guías de Dofus',
-    dofusFeaturedText: 'Lo que pide cada huevo y el logro que lo da.',
     dofusAll: 'Todos los Dofus',
     dofusSeeAll: 'Ver todas las guías de Dofus',
     dofusPlanner: 'Planificador',
-    checklists: 'Checklists',
+    dofusPlannerText: 'Elige varios Dofus y sale una sola ruta.',
     // Sin cifras: Torre suma checklists con el tiempo.
     checklistsSeeAll: 'Ver todas las checklists',
     clasesBlurb: ['Las ', ' clases con sus equipos de PvM y PvP.'] as const,
     mazmorrasBlurb: ['Las ', ' mazmorras: monstruos, sinergias y cómo vencer al jefe.'] as const,
   },
-  sheet: {
-    dofusTitle: 'Dofus y checklists',
+  /** Lo que se hace en cada sitio de Comunidad, en el menú y en el móvil. */
+  community: {
+    board: 'Encuentra gente para una mazmorra, una misión o un paso.',
+    trades: 'Cambia los archimonstruos y jefes que te sobran.',
+    discord: 'Pregunta, comparte y juega con la comunidad.',
   },
   // Los textos del pie que son de Torre (su frase, los directos, Discord, Ko-fi y el aviso)
   // están en «Ajustes del sitio» (src/lib/site-copy/defaults.ts); aquí, los rótulos.
   footer: {
     torre: 'Torre',
     explore: 'Explorar',
+    planner: 'Planificador',
+    premium: 'Premium',
     news: 'Novedades',
     community: 'Comunidad',
     follow: 'Sigue a Torre',

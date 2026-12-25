@@ -123,6 +123,7 @@ export const NAV_SECTION_KEYS = [
   'misiones',
   'dofus',
   'checklists',
+  'comunidad',
   'juegos',
   'clases',
   'mazmorras',
@@ -137,12 +138,12 @@ export interface NavSectionRow {
   /** El nombre completo: el pie, el panel del menú, el móvil y la búsqueda. */
   title: string
   /**
-   * La frase bajo el nombre en el panel del menú y en el móvil. Vacía, la web pone la cifra de
-   * guías (Misiones), de clases o de mazmorras.
+   * La frase bajo el nombre en el panel del menú y en el móvil. Vacía, la web pone la de siempre;
+   * Clases y Mazmorras no tienen y sale su cifra.
    */
   description: string
   visible: boolean
-  /** Aún sin páginas: sale con «Próximamente», sin enlace ni panel. */
+  /** Aún sin páginas: solo sale en la portada, apagada y con «Próximamente». */
   soon: boolean
 }
 
@@ -159,11 +160,18 @@ const navRow = (
  */
 export const navigationDefaults = {
   sections: [
-    navRow('misiones', 'Misiones', 'Misiones y logros'),
-    navRow('dofus', 'Dofus', 'Dofus', {
-      description: 'Las guías de Dofus y las checklists para conseguirlos.',
+    navRow('misiones', 'Misiones', 'Misiones y logros', {
+      description: 'Todas las misiones, ordenadas por logro.',
     }),
-    navRow('checklists', 'Checklists', 'Checklists'),
+    navRow('dofus', 'Dofus', 'Dofus', {
+      description: 'Las guías de cada Dofus y la ruta para conseguirlos.',
+    }),
+    navRow('checklists', 'Checklists', 'Checklists', {
+      description: 'Márcalas paso a paso y retoma donde ibas.',
+    }),
+    navRow('comunidad', 'Comunidad', 'Comunidad', {
+      description: 'Encuentra con quién jugar y habla con los demás.',
+    }),
     navRow('juegos', 'Juegos', 'Juegos', {
       description: 'Adivina el mapa y adivina el monstruo, con un reto nuevo cada día.',
     }),
