@@ -21,7 +21,14 @@ export function scriptErrorReporter(
 ): ((error: unknown) => Promise<void>) | undefined {
   const options = sentryServerOptions(env)
   if (!options) return undefined
-  Sentry.init(options)
+  const { beforeSend } = options
+  Sentry.init({
+    ...options,
+    // Si la base no contesta, Payload rechaza además una promesa suya con `undefined`: un aviso
+    // sin nada dentro, al lado del que lleva la causa.
+    beforeSend: (event, hint) =>
+      hint.originalException === undefined ? null : (beforeSend?.(event, hint) ?? null),
+  })
   return async (error) => {
     Sentry.captureException(error, { tags: { script } })
     await Sentry.flush(FLUSH_MS)

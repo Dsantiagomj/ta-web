@@ -78,7 +78,7 @@ describe('«Traer ahora»', () => {
 
     const response = await gameDataRefreshResponse({
       user: { id: 1, role: 'admin' },
-      start: async () => ({ status: 'started', run, done }),
+      start: async () => ({ status: 'started', run, done, cut: false }),
       afterResponse: (work) => later.push(work),
     })
 
@@ -95,7 +95,7 @@ describe('«Traer ahora»', () => {
     const later: Array<() => Promise<void>> = []
     await gameDataRefreshResponse({
       user: { id: 1, role: 'admin' },
-      start: async () => ({ status: 'busy', running: run }),
+      start: async () => ({ status: 'busy', running: run, cut: false }),
       afterResponse: (work) => later.push(work),
     })
     expect(later).toEqual([])

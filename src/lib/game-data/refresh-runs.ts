@@ -34,9 +34,11 @@ export interface StartRefreshOptions {
   now?: () => Date
 }
 
-export type StartRefreshResult =
+/** `cut`: había uno en marcha desde hace horas, cortado, y se acaba de cerrar. */
+export type StartRefreshResult = { cut: boolean } & (
   | { status: 'busy'; running: GameDataRefresh }
   | { status: 'started'; run: GameDataRefresh; done: Promise<GameDataRefresh> }
+)
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
@@ -65,7 +67,7 @@ export async function startGameDataRefresh(
     ((write: (message: string) => void) => refreshGameData(payload, { log: write }))
 
   // Uno que lleva horas «en marcha» se cortó: se cierra para que no bloquee para siempre.
-  await payload.update({
+  const closed = await payload.update({
     collection: COLLECTION,
     where: {
       lock: { equals: REFRESH_LOCK },
@@ -79,6 +81,7 @@ export async function startGameDataRefresh(
     },
     depth: 0,
   })
+  const cut = closed.docs.length > 0
 
   let run: GameDataRefresh
   try {
@@ -96,7 +99,7 @@ export async function startGameDataRefresh(
   } catch (error) {
     // `lock` es único: si otro lo tiene, la base rechaza esta fila.
     const running = await runningRefresh(payload)
-    if (running) return { status: 'busy', running }
+    if (running) return { status: 'busy', running, cut }
     throw error
   }
 
@@ -129,7 +132,7 @@ export async function startGameDataRefresh(
     }
   })()
 
-  return { status: 'started', run, done }
+  return { status: 'started', run, done, cut }
 }
 
 /** El último refresco que empezó, o null si nunca hubo uno. */

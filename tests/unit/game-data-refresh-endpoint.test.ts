@@ -43,7 +43,7 @@ describe('gameDataRefreshResponse', () => {
       user: ADMIN,
       start: async (userId) => {
         requested.push(userId)
-        return { status: 'started', run: run(), done: new Promise(() => {}) }
+        return { status: 'started', run: run(), done: new Promise(() => {}), cut: false }
       },
     })
 
@@ -56,7 +56,7 @@ describe('gameDataRefreshResponse', () => {
   it('con otro en marcha, 409 y desde cuándo', async () => {
     const response = await gameDataRefreshResponse({
       user: ADMIN,
-      start: async () => ({ status: 'busy', running: run() }),
+      start: async () => ({ status: 'busy', running: run(), cut: false }),
     })
 
     expect(response.status).toBe(409)

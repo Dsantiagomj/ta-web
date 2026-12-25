@@ -149,7 +149,7 @@ describe('startGameDataRefresh', () => {
       trigger: 'panel',
       refresh: async () => summary(),
     })
-    expect(start.status).toBe('started')
+    expect(start).toMatchObject({ status: 'started', cut: true })
     if (start.status === 'started') await start.done
 
     const cut = await payload.findByID({ collection: 'game-data-refreshes', id: old.id })
