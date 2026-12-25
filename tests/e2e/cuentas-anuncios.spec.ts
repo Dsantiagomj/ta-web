@@ -56,7 +56,7 @@ test('en pantalla ancha, la lista y el anuncio a la vez, los filtros y la respue
   // Se llega por el menú de la cuenta.
   await page.goto('/')
   await page.locator('.acct-btn').click()
-  await page.getByRole('link', { name: 'Tablero' }).click()
+  await page.locator('.acct-menu').getByRole('link', { name: 'Tablero' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Tablero' })).toBeVisible()
   await expect(page).toHaveURL(`/tablero?anuncio=${id}`)
   await expect(page.locator('.tb-panes__r')).toContainText('A las nueve.')
