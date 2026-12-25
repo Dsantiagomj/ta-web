@@ -35,7 +35,8 @@ function SectionTile({ sec, counts }: { sec: Section; counts: SiteCounts }) {
 
 /**
  * Dofus y checklists en un solo panel: la guía de los Dofus, las checklists y el enlace a su
- * índice a la izquierda; todos los huevos y el enlace a todas las guías a la derecha.
+ * índice a la izquierda; todos los huevos y el enlace a todas las guías a la derecha. Los botones
+ * van en el pie de cada columna, siempre a la vista aunque el panel se desplace por dentro.
  */
 function DofusPanel({
   dofus: list,
@@ -73,14 +74,18 @@ function DofusPanel({
           <>
             <p className="panel__h">{p.checklists}</p>
             <ChecklistCards checklists={checklists} compact />
-            <AllLink href={section('checklists').href}>{p.checklistsSeeAll}</AllLink>
+            <div className="panel__foot">
+              <AllLink href={section('checklists').href}>{p.checklistsSeeAll}</AllLink>
+            </div>
           </>
         )}
       </div>
       <div className="panel__body">
         <p className="panel__h">{p.dofusAll}</p>
         <EggGrid dofus={list} />
-        <DofusActions href={dofus.href} />
+        <div className="panel__foot">
+          <DofusActions href={dofus.href} />
+        </div>
       </div>
     </>
   )
