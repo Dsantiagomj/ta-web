@@ -45,7 +45,8 @@ export { isMember } from './account-member'
 // es el progreso de este navegador, y este botón hace el cambio también cuando lo pide una
 // checklist (PICK_CHARACTER_EVENT). Sin imagen subida, el avatar es la cabeza del activo. El menú
 // enseña solo el activo; la lista (`CharacterPicker`) entra en el mismo panel al pulsar «Cambiar»,
-// así que mide lo mismo con dos personajes que con cien (2026-12-22).
+// así que mide lo mismo con dos personajes que con cien (2026-12-22). Desde el 2026-12-25 el menú va
+// por grupos (prototipo navegacion, AU-31): tu actividad, tus herramientas y mi cuenta.
 
 /** El menú, en su trozo: en casi ninguna visita se abre. */
 const menu = onDemand(() => import('./AccountMenu').then((m) => m.AccountMenu))
@@ -177,8 +178,8 @@ export function AccountButton({ member }: { member: Member }) {
         className="acct-btn"
         aria-label={[
           s.label(member.name),
-          replied && s.board.label,
-          due && s.trades.label,
+          replied && s.replied,
+          due && s.traded,
           updated && offlineStrings.updatedLabel,
         ]
           .filter(Boolean)
