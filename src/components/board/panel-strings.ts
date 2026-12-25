@@ -1,5 +1,9 @@
 // Los textos que solo dice el panel lateral del tablero, no su página.
 export const panelStrings = {
+  title: 'Buscar gente',
+  /** Dónde se está: el paso de una checklist o la guía. */
+  step: (step: number, name: string) => `Paso ${step} · ${name}`,
+  server: (name: string | null) => (name ? `En ${name}` : 'En todos los servidores'),
   all: 'Ver todos los anuncios',
   /** Cómo se llama en la página del tablero la vuelta al sitio del panel. */
   backTo: {

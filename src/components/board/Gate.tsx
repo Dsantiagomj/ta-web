@@ -1,6 +1,7 @@
 import { Lock } from './icons'
 import { placeText } from './logic'
 import { TargetArt } from './PostRow'
+import { gateStrings as g } from './publish-strings'
 import { boardStrings as s } from './strings'
 import type { PlaceView } from './types'
 
@@ -26,16 +27,16 @@ export function Gate({ place, onList }: { place?: PlaceView | null; onList?: () 
       <div className="tb-gate">
         <Lock />
         <div>
-          <h3>{s.gate.title}</h3>
-          <p>{s.gate.text}</p>
+          <h3>{g.title}</h3>
+          <p>{g.text}</p>
           <div className="tb-acts">
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- carga entera a propósito (DESIGN.md, Motion) */}
             <a className="tb-btn" data-tone="primary" href={PREMIUM_HREF}>
-              {s.gate.premium}
+              {g.premium}
             </a>
             {onList && (
               <button type="button" className="tb-btn" onClick={onList}>
-                {s.gate.list}
+                {g.list}
               </button>
             )}
           </div>

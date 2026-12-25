@@ -7,7 +7,8 @@ import type { MeProfile } from '@/lib/site/me'
 import { boardHref, type BoardView } from './board-url'
 import { Gate } from './Gate'
 import { Lock } from './icons'
-import { PostForm, Thread } from './later'
+import { lazyPart } from './lazy-part'
+import { Thread, waitTexts } from './later'
 import { panelStrings as p } from './panel-strings'
 import { NoneMine, PostList } from './PostList'
 import { say } from './say'
@@ -19,6 +20,11 @@ import { saveWay, type WayBack } from './way-back'
 
 // El panel lateral del tablero (C1; DESIGN.md, Notice board): los anuncios del paso o de la guía
 // donde se abrió y los propios, cada anuncio con su conversación, y publicar uno nuevo.
+
+const PostForm = lazyPart(
+  () => import('./PostForm').then((module) => module.PostForm),
+  waitTexts(s.form.loading),
+)
 
 export type BoardPanelProps = {
   place: BoardPlace
@@ -191,10 +197,10 @@ export function BoardPanel(props: BoardPanelProps) {
     <SidePanel
       dialog={dialog}
       title={title}
-      label={s.title}
+      label={p.title}
       heading={
         view.kind === 'list'
-          ? s.title
+          ? p.title
           : view.kind === 'form'
             ? s.open.form
             : view.inside
@@ -246,8 +252,8 @@ export function BoardPanel(props: BoardPanelProps) {
               tab === 'here' &&
               at && (
                 <p className="tb-ctx">
-                  <b>{at.kind === 'step' ? s.step(at.step, at.name) : at.name}</b>
-                  <span>{s.server(server)}</span>
+                  <b>{at.kind === 'step' ? p.step(at.step, at.name) : at.name}</b>
+                  <span>{p.server(server)}</span>
                 </p>
               )
             }

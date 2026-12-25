@@ -1,23 +1,22 @@
 'use client'
 
 import { useSearchParams } from 'next/navigation'
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 import { StaticImg } from '@/components/site/StaticImg'
 import { isServer, SERVERS } from '@/lib/members/servers'
 import type { MeProfile } from '@/lib/site/me'
 
-import { boardHref, BOARD_PATH, viewOf, type BoardView } from './board-url'
+import { boardHref, viewOf, type BoardView } from './board-url'
 import { BACK, DOWN, Lock, SEARCH, Stroke } from './icons'
 import { boardPageStrings as p } from './page-strings'
-import { Gate } from './Gate'
-import { PostForm, Thread } from './later'
+import { lazyPart } from './lazy-part'
+import { Thread, waitTexts } from './later'
 import { NoneMine, PostList } from './PostList'
 import { SearchBox } from './SearchBox'
 import { say } from './say'
 import { boardStrings as s } from './strings'
-import { TargetPicker } from './TargetPicker'
-import type { BoardPage as Page, BoardTarget, PlaceView, PostDetail, WriteAnswer } from './types'
+import type { BoardPage as Page, BoardTarget, PostDetail, WriteAnswer } from './types'
 import { markRead, useUnread } from './news'
 import { useBoardMember } from './use-member'
 import { keepView, useWay } from './way-back'
@@ -28,6 +27,12 @@ import './board-page.css'
 
 // La página del tablero (C1; DESIGN.md, Notice board): todos los anuncios y los propios, con el que
 // se elige al lado; en el móvil, en su lugar. Qué se ve va en la dirección (board-url.ts).
+
+/** El candado, para qué y el formulario: casi nadie llega para publicar. */
+const Publish = lazyPart(
+  () => import('./Publish').then((module) => module.Publish),
+  waitTexts(s.form.loading),
+)
 
 /** Desde aquí caben la lista y el anuncio (board-page.css). */
 const WIDE = '(min-width: 64rem)'
@@ -63,14 +68,6 @@ function Select({
     </span>
   )
 }
-
-/** Un destino elegido a mano, como si fuera un sitio donde solo se puede buscar para él. */
-const placeOf = (target: BoardTarget): PlaceView => ({
-  kind: 'guide',
-  name: target.name,
-  href: BOARD_PATH,
-  targets: [target],
-})
 
 export function BoardPage({
   premium,
@@ -163,6 +160,11 @@ export function BoardPage({
     awaiting.current = null
     go({ mine: tab, para: '', form: false, post: '' }, { quiet: true })
   }
+  /** Los de cualquier sitio. El botón que lo pide desaparece: el foco va a «Todos». */
+  const showAll = () => {
+    go({ para: '' })
+    win.current?.querySelector<HTMLElement>('.tb-seg__b')?.focus()
+  }
   const changed = () => setVersion((before) => before + 1)
   /** Lo que cambia un filtro: la próxima lista decide qué queda al lado. */
   const filter =
@@ -196,33 +198,21 @@ export function BoardPage({
     setTarget(null)
     heading.current?.focus({ preventScroll: true })
   }
-  const postForm = (at: PlaceView) => (
-    <PostForm
-      key={at.targets.length === 1 ? at.targets[0]!.ref : at.href}
-      place={at}
+  const writing = (
+    <Publish
+      premium={premium}
+      place={place}
+      waiting={para !== ''}
+      target={target}
+      onTarget={setTarget}
+      onOther={pickAgain}
+      onList={page && page.posts.length > 0 ? toList : undefined}
       mine={page?.posts.filter((one) => one.mine) ?? []}
       member={member}
       onOpen={(id) => go({ form: false, post: id })}
       onPublished={published}
-      onOther={at === place ? undefined : pickAgain}
     />
   )
-  const writing = (): ReactNode => {
-    if (!premium) {
-      return <Gate place={place} onList={page && page.posts.length > 0 ? toList : undefined} />
-    }
-    if (place) return postForm(place)
-    // Falta saber para qué se puede buscar en ese sitio.
-    if (para) {
-      return (
-        <p className="tb-quiet tb-wait" role="status">
-          {s.loading}
-        </p>
-      )
-    }
-    if (!target) return <TargetPicker onPick={setTarget} />
-    return postForm(placeOf(target))
-  }
 
   const tab = (own: boolean) => (
     <button
@@ -300,15 +290,7 @@ export function BoardPage({
                 ? p.only.step(place.step, place.checklist, place.name)
                 : p.only.guide(place.name)}
             </p>
-            <button
-              type="button"
-              className="tb-btn"
-              data-tone="ghost"
-              onClick={() => {
-                go({ para: '' })
-                win.current?.querySelector<HTMLElement>('.tb-seg__b')?.focus()
-              }}
-            >
+            <button type="button" className="tb-btn" data-tone="ghost" onClick={showAll}>
               {p.only.all}
             </button>
           </div>
@@ -357,8 +339,7 @@ export function BoardPage({
                           filter(setKind)('')
                           setSearch('')
                           setCleared(cleared + 1)
-                          go({ para: '' })
-                          win.current?.querySelector<HTMLElement>('.tb-seg__b')?.focus()
+                          showAll()
                         }}
                       >
                         {p.none.clear}
@@ -381,12 +362,11 @@ export function BoardPage({
                 </h2>
                 <div key={detail} className="tb-swap">
                   {form ? (
-                    writing()
+                    writing
                   ) : (
                     <Thread
                       id={post}
                       first={first?.post.id === post ? first : undefined}
-                      here={undefined}
                       member={member}
                       onShown={({ conversation }) => setInside(conversation !== null)}
                       onRead={() => {
@@ -399,7 +379,6 @@ export function BoardPage({
                         changed()
                         toList()
                       }}
-                      onFollow={() => {}}
                       say={say}
                     />
                   )}
