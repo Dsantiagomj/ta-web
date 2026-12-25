@@ -36,13 +36,11 @@ type CardProps = {
   title: string
   text: ReactNode
   art: ReactNode
-  /** «big» es el cartel de arriba; «small», las tarjetas de tres en fila. */
-  size?: 'big' | 'small'
+  /** El cartel de arriba, a todo el ancho. */
+  big?: boolean
   /** Lo que va debajo de la frase: los sitios de Comunidad. */
   children?: ReactNode
 }
-
-const SIZE_CLASS = { big: ' areas__big', small: ' area--small' }
 
 /**
  * Una tarjeta: el enlace es el texto de su h3, así que su nombre es el título; la frase la
@@ -57,13 +55,13 @@ function Card({
   title,
   text,
   art,
-  size,
+  big,
   children,
 }: CardProps & { name: string; accent: string; href?: string }) {
   const id = `area-${name}`
   return (
     <li
-      className={`area${size ? SIZE_CLASS[size] : ''} area--${name}`}
+      className={`area${big ? ' areas__big' : ''} area--${name}`}
       style={{ '--color-section': accent } as React.CSSProperties}
     >
       <span className="area__art">{art}</span>
@@ -103,9 +101,10 @@ const lazyImg = { loading: 'lazy', width: 128, height: 128 } as const
 /**
  * «Qué vas a encontrar» (DESIGN.md, Home): primero el cartel de las misiones a todo el ancho,
  * cuatro PNJ en la plaza de Astrub con las cifras de las guías publicadas y de sus logros;
- * después Guías de Dofus y Checklists, y debajo, de tres en fila, Planificador, Juegos y
- * Comunidad. En el móvil van de dos en dos con solo el título, y Comunidad en su fila con sus
- * enlaces. Clases y Mazmorras esperan a que Torre les quite «Próximamente». Las cifras son las
+ * después Guías de Dofus y Checklists, y debajo Planificador, Juegos y, al final, Comunidad.
+ * Clases y Mazmorras van antes que Comunidad cuando Torre les quite «Próximamente». Sea cual sea
+ * el número, las filas se llenan (home.css). En el móvil van de dos en dos con solo el título, y
+ * Comunidad en su fila con sus enlaces. Las cifras son las
  * de la cabecera (loadSiteCounts), así que nunca discrepan. Los textos de Torre son de «Portada
  * e índices» y qué tarjetas salen es de «Navegación», como en el menú; el orden es el del diseño.
  */
@@ -137,7 +136,7 @@ export function Areas({
         <ul className="areas" role="list">
           <Area
             sections={sections}
-            size="big"
+            big
             sectionKey="misiones"
             title={s.quests}
             text={s.questsText(
@@ -220,7 +219,6 @@ export function Areas({
               name="planificador"
               accent={section('dofus').accent}
               href={PLANNER_HREF}
-              size="small"
               title={s.planner}
               text={s.plannerText}
               art={
@@ -247,7 +245,6 @@ export function Areas({
           <Area
             sections={sections}
             sectionKey="juegos"
-            size="small"
             title={s.games}
             text={s.gamesText}
             art={
@@ -266,8 +263,43 @@ export function Areas({
           />
           <Area
             sections={sections}
+            sectionKey="clases"
+            title={s.classes}
+            text={texts.classesText}
+            art={
+              <span className="area__zone area__zone--plain">
+                <span className="heads">
+                  {CLASS_HEADS.map((src) => (
+                    <span key={src} className="heads__slot">
+                      <StaticImg src={src} loading="lazy" width={64} height={64} />
+                    </span>
+                  ))}
+                </span>
+              </span>
+            }
+          />
+          <Area
+            sections={sections}
+            sectionKey="mazmorras"
+            title={s.dungeons}
+            text={texts.dungeonsText}
+            art={
+              <>
+                <span className="area__zone">
+                  <Picture
+                    image={CROCANTERIA}
+                    alt=""
+                    className="area__scene"
+                    sizes="(min-width: 64rem) 416px, calc(50vw - 22px)"
+                  />
+                </span>
+                <Picture image={CRUNCHIDOR} alt="" className="area__fig" />
+              </>
+            }
+          />
+          <Area
+            sections={sections}
             sectionKey="comunidad"
-            size="small"
             title={s.community}
             text={s.communityText}
             art={
@@ -302,44 +334,6 @@ export function Areas({
               </a>
             </p>
           </Area>
-          <Area
-            sections={sections}
-            sectionKey="clases"
-            size="small"
-            title={s.classes}
-            text={texts.classesText}
-            art={
-              <span className="area__zone area__zone--plain">
-                <span className="heads">
-                  {CLASS_HEADS.map((src) => (
-                    <span key={src} className="heads__slot">
-                      <StaticImg src={src} loading="lazy" width={64} height={64} />
-                    </span>
-                  ))}
-                </span>
-              </span>
-            }
-          />
-          <Area
-            sections={sections}
-            sectionKey="mazmorras"
-            size="small"
-            title={s.dungeons}
-            text={texts.dungeonsText}
-            art={
-              <>
-                <span className="area__zone">
-                  <Picture
-                    image={CROCANTERIA}
-                    alt=""
-                    className="area__scene"
-                    sizes="(min-width: 64rem) 416px, calc(50vw - 22px)"
-                  />
-                </span>
-                <Picture image={CRUNCHIDOR} alt="" className="area__fig" />
-              </>
-            }
-          />
         </ul>
       </div>
     </section>

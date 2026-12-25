@@ -28,7 +28,7 @@ describe('Qué vas a encontrar', () => {
       ),
     ].map((m) => [m[2], m[1]])
 
-  it('el cartel de las misiones, dos tarjetas grandes y tres pequeñas; cada una va adonde el menú', () => {
+  it('el cartel de las misiones y las tarjetas; cada una va adonde el menú', () => {
     expect(markup).toMatch(/<h2[^>]*>Qué vas a encontrar<\/h2>/)
     expect(cards(markup)).toEqual([
       ['Misiones y logros', section('misiones').href],
@@ -38,7 +38,7 @@ describe('Qué vas a encontrar', () => {
       ['Juegos', section('juegos').href],
       ['Comunidad', undefined],
     ])
-    expect(markup.match(/<li class="area area--small/g)).toHaveLength(3)
+    expect(markup.match(/areas__big/g)).toHaveLength(1)
   })
 
   it('sin cuentas no hay planificador que enseñar', () => {
@@ -78,6 +78,23 @@ describe('Qué vas a encontrar', () => {
     expect(markup).not.toContain('Próximamente')
     expect(markup).not.toContain('Clases')
     expect(markup).not.toContain('Mazmorras<')
+  })
+
+  it('Clases y Mazmorras, ya abiertas, van antes que Comunidad, que cierra con sus enlaces', () => {
+    const { sections } = resolveNavigation({
+      sections: [
+        { key: 'clases', soon: false },
+        { key: 'mazmorras', soon: false },
+      ],
+    })
+    const open = cards(html(<Areas counts={counts} planner sections={sections} />))
+    expect(open.map(([name]) => name).slice(3)).toEqual([
+      'Planificador',
+      'Juegos',
+      'Clases',
+      'Mazmorras',
+      'Comunidad',
+    ])
   })
 
   it('sigue la navegación de Torre: sin la sección oculta y con la que ya abrió', () => {
