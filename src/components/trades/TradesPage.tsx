@@ -29,9 +29,6 @@ import { useSummary } from './use-summary'
 import { useTrades } from './use-trades'
 import { keepView, useWay } from './way-back'
 
-import '@/components/board/board-page.css'
-import './trades-page.css'
-
 // La página de los intercambios (C2; DESIGN.md, Soul trades): la lista y, al lado, el cambio o la
 // oferta que se arma; en el móvil, en su lugar. Qué se ve va en la dirección (trades-url.ts).
 
@@ -281,3 +278,6 @@ function Window({
     </>
   )
 }
+
+// Para `React.lazy`.
+export default TradesPage

@@ -56,7 +56,8 @@ export function PostRow({
   /** La lista mezcla servidores: cada uno dice el suyo. */
   server?: boolean
   now: number
-  onOpen: (post: BoardPost) => void
+  /** Sin ella (el ejemplo de quien no tiene cuenta, que pinta el servidor), del botón se ocupa quien pone la lista. */
+  onOpen?: (post: BoardPost) => void
 }) {
   const { author, target } = post
   const left = leftText(post, now)
@@ -71,7 +72,7 @@ export function PostRow({
               type="button"
               className="tb-ad__t"
               aria-current={current || undefined}
-              onClick={() => onOpen(post)}
+              onClick={onOpen && (() => onOpen(post))}
             >
               {wide ? target.name : author.name}
             </button>

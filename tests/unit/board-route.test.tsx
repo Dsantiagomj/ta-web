@@ -3,12 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import TableroPage, { metadata } from '@/app/(frontend)/tablero/page'
 
-// /tablero (C1): por petición, con sesión y solo con el tablero encendido.
+// /tablero (C1): por petición y solo con el tablero encendido. Con sesión, el tablero; sin ella, qué es
+// (AU-32), y lo que pide algo concreto pasa antes por /entrar.
 
 const requireMember = vi.hoisted(() => vi.fn())
-vi.mock('@/lib/members/require-member', () => ({ requireMember }))
-const BoardPage = vi.hoisted(() => vi.fn(() => null))
-vi.mock('@/components/board/BoardPage', () => ({ BoardPage }))
+const currentAccount = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/members/require-member', () => ({ requireMember, currentAccount }))
+const MemberBoard = vi.hoisted(() => vi.fn(() => null))
+vi.mock('@/components/board/MemberBoard', () => ({ MemberBoard }))
 
 const page = async (search: Record<string, string | string[]> = {}) =>
   renderToStaticMarkup(await TableroPage({ searchParams: Promise.resolve(search) }))
@@ -17,7 +19,10 @@ const account = { signedIn: true, plan: 'premium', profiles: [], board: { unread
 beforeEach(() => {
   vi.stubEnv('MEMBERS_ENABLED', '1')
   vi.stubEnv('BOARD_ENABLED', '1')
+  vi.stubEnv('TRADES_ENABLED', '1')
   requireMember.mockReset().mockResolvedValue(account)
+  currentAccount.mockReset().mockResolvedValue(account)
+  MemberBoard.mockClear()
 })
 afterEach(() => vi.unstubAllEnvs())
 
@@ -25,16 +30,43 @@ describe('/tablero', () => {
   it('pide la sesión volviendo a lo que se quería ver, y no se indexa', async () => {
     await page({ ver: 'mios', anuncio: 'a1', otra: 'cosa' })
     expect(requireMember).toHaveBeenCalledWith('/tablero?ver=mios&anuncio=a1')
-    expect(BoardPage).toHaveBeenCalledWith(
+    expect(MemberBoard).toHaveBeenCalledWith(
       { premium: true, unread: 2, profiles: [], levels: {} },
       undefined,
     )
     expect(metadata.robots).toEqual({ index: false, follow: false })
   })
 
+  it('con sesión y sin pedir nada concreto, abre el tablero de siempre', async () => {
+    await page({ otra: 'cosa' })
+    expect(requireMember).not.toHaveBeenCalled()
+    expect(MemberBoard).toHaveBeenCalledOnce()
+  })
+
+  it('sin sesión cuenta qué es, y sus botones vuelven aquí', async () => {
+    currentAccount.mockResolvedValue({ signedIn: false })
+    const html = await page()
+    expect(MemberBoard).not.toHaveBeenCalled()
+    expect(html).toContain('href="/entrar/registro?next=%2Ftablero"')
+    expect(html).toContain('href="/entrar?next=%2Ftablero"')
+    expect(html).toContain('href="/intercambios"')
+  })
+
+  it('sin sesión no nombra los intercambios si están apagados', async () => {
+    vi.stubEnv('TRADES_ENABLED', '')
+    currentAccount.mockResolvedValue({ signedIn: false })
+    expect(await page()).not.toContain('/intercambios')
+  })
+
+  it('a una cuenta sin tablero, un 404', async () => {
+    currentAccount.mockResolvedValue({ ...account, board: undefined })
+    await expect(page()).rejects.toThrow()
+  })
+
   it('apagado es un 404 sin mirar la sesión', async () => {
     vi.stubEnv('BOARD_ENABLED', '')
     await expect(page()).rejects.toThrow()
     expect(requireMember).not.toHaveBeenCalled()
+    expect(currentAccount).not.toHaveBeenCalled()
   })
 })

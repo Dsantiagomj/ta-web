@@ -25,7 +25,7 @@ This file has what every interface change needs. The rest is in `docs/agents/des
 | `/checklists` and every checklist | `docs/agents/design/checklists.md` | Layout: Checklists index, Dofus checklist, Souls checklist |
 | A quest guide, its blocks, compact mode, the game overlay, notes, comments | `docs/agents/design/guide-page.md` | Layout: Quest guide; Updated date, Quest guide components (Quest header, Steps, Table block, Item chip…), Compact mode, Game overlay, Quest notes, Quest comments |
 | Achievement pages, `/metalogros`, `/guias-dofus`, a Dofus guide | `docs/agents/design/achievements-dofus.md` | Layout: Achievement page, Metalogros index, Dofus guides index, Dofus guide page; their components |
-| `/tablero`, `/intercambios`, `/juegos` | `docs/agents/design/community.md` | Notice board, Soul trades, Games |
+| `/tablero`, `/intercambios`, `/juegos` | `docs/agents/design/community.md` | Notice board, Soul trades, Community landings, Games |
 | `/entrar`, `/cuenta`, the account button, characters, the import dialog | `docs/agents/design/accounts.md` | First sign-in import dialog; Account and Premium components: Shared rules, Header account button, Character switcher, Privacidad… |
 | Quests done, team, groups, planner, locks, `/guardadas`, `/premium`, checkout | `docs/agents/design/premium.md` | Account and Premium components: Quest done control, Team, Checklists en grupo, Dofus planner, Premium lock, Saved guides, `/premium` |
 | The panel | `docs/agents/design/panel.md` | Panel components |
@@ -246,6 +246,7 @@ From `docs/legacy/plan.md` section 7, enforced by Lighthouse CI on every PR (`pn
 | JavaScript on guide pages, the home, the index pages and «Novedades» | under 155 KB compressed (150 KB until 2026-12-22) |
 | JavaScript on checklist pages | under 180 KB compressed, the island about 25 KB |
 | JavaScript on a signed-in page, free / Premium | the home 177 / 183 KB, a guide 190 / 207 KB, a checklist 215 / 225 KB compressed, just above what they measure (`cuentas-peso.spec.ts`) |
+| JavaScript on `/tablero` or `/intercambios` signed out | under 155 KB compressed, with none of the members' code (`cuentas-comunidad.spec.ts`) |
 | JavaScript `/tablero` or `/intercambios` adds to a signed-in page | under 20 KB compressed (approved by the owner 2026-12-23; Lighthouse has no account, so `cuentas-tablero.spec.ts` and `cuentas-intercambios.spec.ts` check them) |
 | Images | every image has explicit size and an AVIF or WebP source |
 

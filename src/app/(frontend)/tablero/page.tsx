@@ -1,14 +1,24 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
-import { BoardPage } from '@/components/board/BoardPage'
-import { boardHref, viewOf } from '@/components/board/board-url'
+import { MemberBoard } from '@/components/board/MemberBoard'
+import { BOARD_PATH, boardHref, viewOf } from '@/components/board/board-url'
 import { boardPageStrings } from '@/components/board/page-strings'
+import { BoardLanding } from '@/components/community/Landing'
 import { boardEnabled } from '@/lib/board/flag'
-import { requireMember } from '@/lib/members/require-member'
+import { giftOpen } from '@/lib/members/gift'
+import { currentAccount, requireMember } from '@/lib/members/require-member'
+import { tradesEnabled } from '@/lib/trades/flag'
+
+// Los estilos de la página van aquí y no con su componente, que llega aparte: sin ellos se vería un
+// instante sin formato.
+import '@/components/board/board-button.css'
+import '@/components/board/board.css'
+import '@/components/board/board-page.css'
 
 // El tablero de anuncios en su propia página (C1; DESIGN.md, Notice board): por petición, sin indexar
-// y 404 si no está encendido. Sin sesión lleva a /entrar y vuelve a lo mismo.
+// y 404 si no está encendido. Sin sesión, qué es, con un ejemplo inventado (AU-32; DESIGN.md, Community
+// landings); quien pedía un anuncio o una vista concreta pasa por /entrar y vuelve a lo mismo.
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
@@ -27,10 +37,17 @@ export default async function TableroPage({ searchParams }: { searchParams: Prom
       return typeof value === 'string' ? value : null
     },
   })
-  const { plan, profiles, board } = await requireMember(boardHref(view))
+  const href = boardHref(view)
+  const account = href === BOARD_PATH ? await currentAccount() : await requireMember(href)
+  if (!account.signedIn) {
+    return (
+      <BoardLanding other={tradesEnabled(process.env)} gift={giftOpen(process.env, new Date())} />
+    )
+  }
+  const { plan, profiles, board } = account
   if (!board) notFound()
   return (
-    <BoardPage
+    <MemberBoard
       premium={plan === 'premium'}
       unread={board.unread}
       profiles={profiles}

@@ -1,15 +1,27 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
+import { TradesLanding } from '@/components/community/Landing'
+import { MemberTrades } from '@/components/trades/MemberTrades'
 import { tradesPageStrings } from '@/components/trades/page-strings'
-import { TradesPage } from '@/components/trades/TradesPage'
-import { tradesHref, viewOf } from '@/components/trades/trades-url'
-import { requireMember } from '@/lib/members/require-member'
+import { TRADES_PATH, tradesHref, viewOf } from '@/components/trades/trades-url'
+import { boardEnabled } from '@/lib/board/flag'
+import { giftOpen } from '@/lib/members/gift'
+import { currentAccount, requireMember } from '@/lib/members/require-member'
 import { tradesEnabled } from '@/lib/trades/flag'
 import { readTradeSoulViews } from '@/lib/trades/souls-cache'
 
+// Los estilos de la página van aquí y no con su componente, que llega aparte: sin ellos se vería un
+// instante sin formato.
+import '@/components/board/board-button.css'
+import '@/components/board/board.css'
+import '@/components/trades/trades.css'
+import '@/components/board/board-page.css'
+import '@/components/trades/trades-page.css'
+
 // Los intercambios de almas en su propia página (C2; DESIGN.md, Soul trades): por petición, sin indexar
-// y 404 si no están encendidos. Sin sesión lleva a /entrar y vuelve a lo mismo.
+// y 404 si no están encendidos. Sin sesión, qué son, con un ejemplo inventado (AU-32; DESIGN.md, Community
+// landings); quien pedía un cambio o una vista concreta pasa por /entrar y vuelve a lo mismo.
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
@@ -32,16 +44,23 @@ export default async function IntercambiosPage({
       return typeof value === 'string' ? value : null
     },
   })
-  const { plan, profiles, trades } = await requireMember(tradesHref(view))
+  const href = tradesHref(view)
+  const account = href === TRADES_PATH ? await currentAccount() : await requireMember(href)
+  if (!account.signedIn) {
+    return (
+      <TradesLanding other={boardEnabled(process.env)} gift={giftOpen(process.env, new Date())} />
+    )
+  }
+  const { plan, profiles, trades } = account
   if (!trades) notFound()
-  const { href, souls } = await readTradeSoulViews()
+  const { href: listHref, souls } = await readTradeSoulViews()
   return (
-    <TradesPage
+    <MemberTrades
       premium={plan === 'premium'}
       news={trades}
       profiles={profiles}
       catalog={souls}
-      listHref={href}
+      listHref={listHref}
     />
   )
 }
