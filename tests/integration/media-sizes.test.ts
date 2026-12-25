@@ -10,8 +10,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { mediaImageSizes } from '@/lib/media/sizes'
 import type { Media } from '@/payload-types'
 
-import { mediaByUrl } from '../../scripts/import/media-by-url'
-
 import { startPayload } from './payload'
 
 // Sin R2 (tests/integration/env.ts), Payload guarda el original y sus variantes en ./media.
@@ -147,16 +145,6 @@ describe('variantes de media', () => {
       })
       expect(size(media, 'avif-480').width).toBe(40)
       expect(size(media, 'webp-480').width).toBe(40)
-    })
-
-    it('las importaciones los suben igual (mediaByUrl)', async () => {
-      const url = `https://images.squarespace-cdn.com/hechizo-${randomUUID()}.gif`
-      const mediaFor = mediaByUrl(payload, async () => animatedGif())
-      const id = await mediaFor(url, 'Hechizo importado', { upload: true })
-      const media = await payload.findByID({ collection: 'media', id: id! })
-      expect(media.originalUrl).toBe(url)
-      expect(variantNames(media, 'avif')).toEqual([])
-      expect(variantNames(media, 'webp')).toEqual(['webp-480'])
     })
   })
 })

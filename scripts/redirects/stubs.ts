@@ -1,6 +1,6 @@
 // Los esbozos vacíos de Squarespace (backlog B-04). El rastreo del 2026-11-02 encontró 166
 // (silvestre-checklist, out/pages.csv, tipo empty_stub), con el título de cada página. Torre
-// fue llenando algunos después: esos son guías de misión, se importan con pnpm import:delta y
+// fue llenando algunos después: esos son guías de misión y
 // no son esbozos (FILLED_STUBS). Los demás no se importaron: build-stub-redirects.ts los lleva
 // a su página de logro o les da 410.
 
@@ -198,8 +198,7 @@ export const CRAWLED_STUBS: readonly LegacyStub[] = [
 
 /**
  * Los esbozos que Torre llenó después del rastreo, ya como guías de misión: los inventarios del
- * 2026-11-18 y del 2026-11-30 (pnpm import:inventory). Cuando un inventario nuevo encuentre otro esbozo lleno,
- * va aquí y se importa con pnpm import:delta.
+ * 2026-11-18 y del 2026-11-30.
  */
 export const FILLED_STUBS: readonly string[] = [
   'a-contrapelo',

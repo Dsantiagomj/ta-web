@@ -45,7 +45,7 @@ const USAGE =
   'Uso: pnpm import:checklist-progresion [--from <archivo.md>] [--numbering <archivo.json>] [--apply] [--remote] [--production]'
 const DEFAULT_FROM = 'docs/research/checklist-progresion-1-200.md'
 const DEFAULT_NUMBERING = 'docs/research/checklist-progresion-numeracion.json'
-/** La escena de su tarjeta: una de las zonas que ya subió pnpm import:checklist-cards. */
+/** La escena de su tarjeta: una de las zonas que ya están en Media. */
 const CARD_SCENE = 'checklist-zones-torres-de-la-hermandad.jpg'
 const CROWN_SIZE = 6
 

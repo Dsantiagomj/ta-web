@@ -113,17 +113,6 @@ jobs:
           include-hidden-files: true
           retention-days: 1
 
-  # Las 30 páginas de oro de la importación de Squarespace (backlog S-15): sin base ni red.
-  import:
-    name: Importación
-    needs: changes
-    if: contains(fromJSON(needs.changes.outputs.jobs), 'import')
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup
-      - run: pnpm test:import
-
   # El único build de la ejecución: las E2E y Lighthouse lo descargan (.github/actions/next-build).
   build:
     name: Build
@@ -354,8 +343,7 @@ jobs:
   pruebas:
     name: Pruebas
     if: always()
-    needs:
-      [changes, install, lint, typecheck, unit, integration, import, build, e2e, lighthouse, audit]
+    needs: [changes, install, lint, typecheck, unit, integration, build, e2e, lighthouse, audit]
     runs-on: ubuntu-latest
     steps:
       # Pasa si cada job que pide `changes` pasó y ninguno falló ni se canceló. Un job

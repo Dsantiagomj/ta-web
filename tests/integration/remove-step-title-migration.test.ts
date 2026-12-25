@@ -6,7 +6,6 @@ import { down, up } from '@/migrations/20261107_143215_remove_step_title'
 import type { QuestGuide } from '@/payload-types'
 
 import { createHtmlToLexical } from '../../scripts/import/rich-text'
-import { stepTitleBlock } from '../../scripts/import/squarespace/to-quest-guide'
 import { startPayload } from './payload'
 
 const SLUG = 'safari-almas-migracion'
@@ -42,7 +41,7 @@ const stepsOf = (body: Body | null | undefined) =>
   (body ?? []).filter((block): block is Step => block.blockType === 'step')
 
 // La migración que quita el título del bloque Paso no lo pierde: cada título no vacío pasa
-// a ser el primer bloque de texto del paso, en negrita, como lo deja hoy el importador, en
+// a ser el primer bloque de texto del paso, en negrita, en
 // la guía y en sus versiones, y los bloques que ya tenía el paso bajan un puesto. Se llaman
 // down y up de esta migración sobre la base de pruebas, ya migrada del todo.
 describe('migración que quita el título del paso', () => {
@@ -115,11 +114,7 @@ describe('migración que quita el título del paso', () => {
     }
 
     const toLexical = await createHtmlToLexical(payload.config)
-    const bold = (title: string) => {
-      const block = stepTitleBlock(title)
-      if (block.blockType !== 'richText') throw new Error('el título no es texto')
-      return toLexical(block.html)
-    }
+    const bold = (html: string) => toLexical(`<p><strong>${html}</strong></p>`)
     const expectMoved = (body: Body | null | undefined) => {
       const [first, second, third] = stepsOf(body)
       expect(first?.body?.map((block) => block.blockType)).toEqual([
@@ -128,12 +123,14 @@ describe('migración que quita el título del paso', () => {
         'callout',
         'video',
       ])
-      // El mismo Lexical que da el importador con una marca «ETAPA n:».
       expect(first?.body?.[0]).toMatchObject({ content: bold('El safari de las almas ancebas') })
       expect(first?.body?.[1]).toMatchObject({ content: richText('Captura las almas.') })
       expect(first).toMatchObject({ x: -47, y: 42 })
       expect(second?.body).toEqual([
-        expect.objectContaining({ blockType: 'richText', content: bold('Almas <raras> & jaras') }),
+        expect.objectContaining({
+          blockType: 'richText',
+          content: bold('Almas &lt;raras&gt; &amp; jaras'),
+        }),
       ])
       expect(third?.body).toEqual([
         expect.objectContaining({ blockType: 'richText', content: richText('Sin título.') }),

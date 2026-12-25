@@ -111,7 +111,6 @@ Decided 2026-11-06 with guide v5: a fight is a list of rows like the header's, n
 
 - **Fight block** (`fight`, "Combate" in the panel, allowed in the body and inside a step): monsters from the Monsters collection, each with a quantity (at least 1). The intro line stays in the text before it ("Vas a empezar una lucha contra:").
 - **Anatomy**: a `<ul>` that wraps (8px row gap, 28px column gap). Each monster is a row: a 52px slot (`--color-slot`, 10px radius, like Icon slots) with the monster image at 42px, never upscaled, then "**1 ×** Ramán famélico" in `--color-ink`, the quantity in 800 with tabular figures. No level. A monster without an imported image leaves its slot empty.
-- **From the import**: `pnpm import:guides` turns a list right after a paragraph ending in "lucha contra:" into the block when every row reads "N x Name" and every name matches a monster in DofusDB's Spanish names (case, extra spaces and a final period ignored; the lowest DofusDB ID wins a tie). One unmatched name keeps the whole list as text and is reported as an oddity ("Monstruo sin casar en un combate: …"). Guides imported before the block existed are converted by `pnpm guides:backfill` (`scripts/backfill-guides.ts`, shared code in `src/lib/guides/fight-lists.ts`).
 - **States**: static. **Accessibility**: the list is a list; images have `alt=""`, since the name is text. **Motion**: none.
 
 #### Coordinates chip
@@ -138,7 +137,7 @@ Decided 2026-11-05 (guide v4), revised 2026-11-06 (guide v5): the section is cal
 
 - **Callout** ("¡Importante!", "¡Alto!"): as the Callout row of the components table, 18px from the blocks around it inside a step.
 - **Torre's tips** (`TorreTips`): the tip callout of a guide is Torre speaking. His avatar in a 72px circle (2px `--color-well-line` ring, `alt=""`, lazy), then a speech bubble 18px away: `--color-surface`, a 2px border in hue 6 (option D, 2026-11-16), 8px radius, `18px 22px 20px` padding, with a caret pointing at the avatar. The caret (`::before`) is a 16px square turned 45 degrees with the same 2px border on its two outer sides, its center on the middle of the box's border (`calc(-0.5rem - 1px)`), so its fill covers the box border inside it and the outline is never cut. Inside, the heading "Recomendaciones de Torre" (Montserrat 600, 1.25rem, `--color-ink`) and the text in `--color-ink`; its lists have hollow circle markers in `--color-accent`, items 10px apart. Inside a step it sits 32px under the block above it. An `<aside>` named by that heading. Under 640px the avatar (56px) sits above the bubble and the caret points up, at the same offset from the top.
-- The importer turns "NOTA" paragraphs and Torre's "RECOMENDACIONES" sections into tips (`README.md`, Guide import notes).
+- The Squarespace import turned "NOTA" paragraphs and Torre's "RECOMENDACIONES" sections into tips.
 
 #### Table block
 

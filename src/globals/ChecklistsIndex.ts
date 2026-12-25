@@ -75,9 +75,8 @@ export const ChecklistsIndex: GlobalConfig = {
       ],
     },
     {
-      // Lo último que escribió la importación de las tarjetas (pnpm import:checklist-cards): al
-      // repetirla, lo que ya no coincide lo cambió Torre y no se toca.
-      // Ni en el panel ni en la API pública: solo la lee la importación (showHiddenFields).
+      // Lo último que escribió la importación de las tarjetas, que ya no se repite: lo que no
+      // coincide lo cambió Torre. Oculto en el panel y en la API pública.
       name: 'importSnapshot',
       type: 'json',
       access: importMarkerAccess,

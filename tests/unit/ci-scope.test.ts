@@ -19,33 +19,22 @@ describe('ciScope', () => {
   })
 
   it.each([
-    [['scripts/import/import-dofus-guides.ts']],
-    [['scripts/import/dofus-guides/catalog.ts', 'tests/unit/import-dofus-guide-parse.test.ts']],
-    [['scripts/refresh-game-data.ts', 'tests/integration/import-achievements.test.ts']],
+    [['scripts/import/import-checklist-captures.ts']],
+    [['scripts/refresh-game-data.ts', 'tests/integration/refresh-achievements.test.ts']],
     [['scripts/dungeon-notes.ts', 'scripts/payload-script.ts']],
     [['scripts/hooks/gga-review.sh', 'tests/unit/gga-review-hook.test.ts']],
     [['scripts/review-release.ts', 'scripts/review-release-plan.ts']],
     [['scripts/changelog.ts', 'scripts/changelog-plan.ts', 'scripts/changelog-prs.ts']],
     [['scripts/redirects/build-stub-redirects.ts', 'scripts/redirects/stub-map.ts']],
-    [['scripts/backfill-guides.ts', 'scripts/media-sizes.ts', 'scripts/build-icons.ts']],
-    [['scripts/backfill-shown-items.ts']],
-    [['scripts/backfill-guide-rewards.ts']],
-    [['scripts/fix-reward-typos.ts']],
-    [['scripts/prefer-dofusdb-rewards.ts']],
-    [['scripts/backfill-summary-text.ts', 'scripts/import/backfill-summary-text.ts']],
+    [['scripts/media-sizes.ts', 'scripts/build-icons.ts']],
     [['scripts/seed-site-copy.ts']],
     [['scripts/zone-backgrounds.ts']],
     [['scripts/stale-pages-notice.ts']],
-    [['scripts/links-legacy.ts', 'scripts/legacy-links/collect.ts']],
-    [['scripts/url-map.ts', 'scripts/legacy-links/url-map.ts']],
     [['tests/fixtures/dofusdb/quest.json']],
     [['lefthook.yml', '.gga', 'vitest.config.mts', 'eslint.config.mjs']],
     [['vitest.coverage.mts']],
     [['renovate.json']],
     [['scripts/import/x.ts', 'AGENTS.md']],
-    [['scripts/import/refresh-golden.ts', 'scripts/import/golden/catalog.ts']],
-    [['tests/import/golden-pages.test.ts', 'vitest.import.config.mts']],
-    [['tests/fixtures/import-golden/pages/x.html', 'tests/fixtures/import-golden/expected/x.json']],
   ])('no toca el sitio compilado: %j', (files) => {
     expect(ciScope(files)).toBe('offline')
   })
@@ -53,7 +42,7 @@ describe('ciScope', () => {
   it.each([
     [['src/app/(frontend)/page.tsx']],
     [['src/collections/DofusGuides.ts', 'AGENTS.md']],
-    [['scripts/import/x.ts', 'src/lib/guides/backfill-fights.ts']],
+    [['scripts/import/x.ts', 'src/lib/guides/format.ts']],
     [['package.json']],
     [['pnpm-lock.yaml']],
     [['.github/workflows/ci.yml']],
@@ -115,7 +104,6 @@ describe('jobsFor', () => {
       'typecheck',
       'unit',
       'integration',
-      'import',
       'audit',
     ])
   })
@@ -127,7 +115,6 @@ describe('jobsFor', () => {
       'typecheck',
       'unit',
       'integration',
-      'import',
       'build',
       'e2e',
       'lighthouse',

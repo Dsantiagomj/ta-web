@@ -1,5 +1,5 @@
 // Cuándo cambió el contenido de una página (backlog D-03, AGENTS.md, Content date). updatedAt
-// cambia con cualquier escritura, también las de los scripts (pnpm guides:rewards, las
+// cambia con cualquier escritura, también las de los scripts (las
 // importaciones, los rellenos), así que «Actualizado el» lee contentUpdatedAt, que solo se mueve
 // cuando una persona del panel publica un cambio de lo que la página enseña. Código puro.
 

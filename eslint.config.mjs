@@ -32,7 +32,7 @@ export default defineConfig([
     'playwright-report/**',
     'test-results/**',
     '.lighthouseci/**',
-    // Copias tal cual de silvestre-checklist: la importación de las checklists las lee así
+    // Copias tal cual de silvestre-checklist: las pruebas las leen así
     'tests/fixtures/silvestre-checklist/**',
   ]),
 ])

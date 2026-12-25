@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs'
-import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { mapItem, mapMonster } from '@/lib/dofusdb/map-items-monsters'
@@ -22,8 +20,6 @@ import {
   type LinkedQuest,
 } from '@/lib/guides/summary'
 
-import { parsePage } from '../../scripts/import/squarespace/parse-page'
-import { toQuestGuide } from '../../scripts/import/squarespace/to-quest-guide'
 import items from '../fixtures/dofusdb/items.json'
 import mapPositions from '../fixtures/dofusdb/map-positions.json'
 import monsters from '../fixtures/dofusdb/monsters.json'
@@ -77,12 +73,6 @@ function linkedQuest(dofusId: number): LinkedQuest {
   }
 }
 
-/** El resumen que la importación sacó de la página de Torre en Squarespace. */
-function torreSummary(slug: string) {
-  const html = readFileSync(path.join(__dirname, '../fixtures/squarespace', `${slug}.html`), 'utf8')
-  return toQuestGuide(parsePage(html), { slug, questDofusIds: [1] }).guide.summary
-}
-
 describe('formatThousands', () => {
   it('separa los miles con un espacio normal, como Torre', () => {
     expect(formatThousands(552)).toBe('552')
@@ -96,16 +86,12 @@ describe('rewardsText', () => {
     expect(rewardsText(linkedQuest(1977).rewards)).toBe(
       '24 316 XP.\n552 kamas.\n2 x Cuero de miserata strubiense.\n2 x Colmillos de ratas.',
     )
-    expect(rewardsText(linkedQuest(1977).rewards)).toBe(torreSummary('el-cazador-cazado').rewards)
   })
 
   it('Seis pies bajo tierra (1976) da las mismas líneas que la guía de Torre', () => {
     expect(rewardsText(linkedQuest(1976).rewards)).toBe(
       '16 380 XP.\n390 kamas.\n1 x Pico de tofu.\n1 x Intestino de araknáusea.\n' +
         '1 x Pelos de arakna enferma.\n1 x Ojo de arakmutada.',
-    )
-    expect(rewardsText(linkedQuest(1976).rewards)).toBe(
-      torreSummary('seis-pies-bajo-tierra').rewards,
     )
   })
 
@@ -149,15 +135,10 @@ describe('requiredLevel', () => {
 describe('prerequisitesText', () => {
   it('El cazador cazado (1977): la misión anterior, como la escribe Torre', () => {
     expect(prerequisitesText(linkedQuest(1977))).toBe('Seis pies bajo tierra.')
-    expect(prerequisitesText(linkedQuest(1977))).toBe(
-      torreSummary('el-cazador-cazado').prerequisites,
-    )
   })
 
   it('Intoxicación profunda (1433): el nivel mínimo, como lo escribe Torre', () => {
-    expect(prerequisitesText(linkedQuest(1433))).toBe(
-      torreSummary('intoxicacion-profunda').prerequisites,
-    )
+    expect(prerequisitesText(linkedQuest(1433))).toBe('Nivel mínimo 180.')
   })
 
   it('pone el nivel delante de las misiones y salta las que no están pobladas', () => {
