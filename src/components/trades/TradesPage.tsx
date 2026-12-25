@@ -95,7 +95,11 @@ export function TradesPage(props: TradesPageProps) {
   const character = active ?? own.first
   const open = detailOf(viewOf(useSearchParams()))
   return (
-    <main className="tb-page it-page" data-detail={character && open ? '' : undefined}>
+    <main
+      id="contenido"
+      className="tb-page it-page"
+      data-detail={character && open ? '' : undefined}
+    >
       <header className="tb-hero">
         {way && (
           <a className="tb-ret" href={way.href}>

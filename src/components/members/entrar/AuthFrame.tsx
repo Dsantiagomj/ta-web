@@ -15,13 +15,13 @@ type Props = { children: ReactNode } & (
 export function AuthFrame({ art, narrow, children }: Props) {
   if (!art) {
     return (
-      <main className={`mb-auth mb-auth--single mb-auth--${narrow}`}>
+      <main id="contenido" className={`mb-auth mb-auth--single mb-auth--${narrow}`}>
         <div className="mb-auth__col">{children}</div>
       </main>
     )
   }
   return (
-    <main className="mb-auth">
+    <main id="contenido" className="mb-auth">
       <div className="mb-auth__col">{children}</div>
       <EntrarArt variant={art} />
     </main>

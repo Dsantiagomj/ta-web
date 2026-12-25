@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 export default async function SinConexionPage({ params }: { params: IndexParams }) {
   await onlyIndex(params)
   return (
-    <main className="mb-frame sv-page">
+    <main id="contenido" className="mb-frame sv-page">
       <header className="mb-head">
         <p className="mb-eyebrow">{s.eyebrow}</p>
         <h1 className="mb-title">{s.title}</h1>

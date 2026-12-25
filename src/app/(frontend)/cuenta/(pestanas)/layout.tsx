@@ -18,7 +18,7 @@ export default async function CuentaPestanasLayout({ children }: { children: Rea
   if (!membersEnabled(process.env)) notFound()
   const account = await currentAccount()
   return (
-    <main className="mb-frame mb-account">
+    <main id="contenido" className="mb-frame mb-account">
       {account.signedIn && (
         <IdentityCard
           name={account.name}
