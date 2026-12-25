@@ -67,9 +67,7 @@ test('una dirección que Torre cambió da un 308 a la nueva, que abre su página
   await expect(page.getByRole('heading', { level: 1, name: seedGuide.title })).toBeVisible()
 })
 
-test('una URL retirada da 410 con una página corta en español', async ({ page, request }) => {
-  // /subscribe también, hasta que existan las cuentas de miembro (D-01): decisión del 2026-11-18.
-  expect((await request.get('/subscribe', { maxRedirects: 0 })).status()).toBe(410)
+test('una URL retirada da 410 con una página corta en español', async ({ page }) => {
   const response = await page.goto('/cart')
 
   expect(response?.status()).toBe(410)

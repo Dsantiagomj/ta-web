@@ -101,9 +101,9 @@ Railway holds every secret on the `web` service, one value per environment; noth
 | `RESEND_API_KEY` | set (`ta-web-dev`) | set (`ta-web-prod`) | Resend, sending-only keys restricted to `torrentearcano.com` |
 | `MEMBER_EMAIL_FROM` | unset | unset | defaults to `Torrente Arcano <cuentas@torrentearcano.com>` |
 | `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | set (widget `ta-web-dev`) | set (widget `ta-web-prod`) | Cloudflare Turnstile, one managed widget per hostname |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | unset | unset | waiting for the Google OAuth app |
-| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | unset | unset | waiting for the Discord OAuth app |
-| `MEMBERS_ENABLED` | unset | unset | not a secret; `1` turns accounts on |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional | set | Google Cloud, OAuth client; without them that button does not exist |
+| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | optional | set | Discord developer portal; without them that button does not exist |
+| `MEMBERS_ENABLED` | optional | set | not a secret; `1` turns accounts on |
 
 The payment keys arrive with phase 5. To rotate a secret, set the new value and redeploy. A new `BETTER_AUTH_SECRET` signs everyone out. A new `EDGE_SECRET` must reach the Transform Rule in the same step, or `/api/auth` falls back to Railway's `X-Real-IP`.
 
