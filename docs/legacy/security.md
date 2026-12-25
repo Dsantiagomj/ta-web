@@ -119,9 +119,24 @@ None since 2026-12-23: `pnpm audit` reports nothing. The last ones left the list
 
 A new row needs the advisory, its severity, where the package comes from, why we accept it and what lets us drop it.
 
+### Dependency updates
+
+`renovate.json` configures Renovate. It works only once the owner installs the Renovate GitHub App on this repo; until then nothing reads it. Check a change to the file with `npx renovate-config-validator --strict renovate.json`.
+
+| Update | What Renovate does |
+|---|---|
+| Minor and patch, `dependencies` | One grouped PR |
+| Minor and patch, `devDependencies` and `packageManager` | One grouped PR |
+| GitHub Actions | One grouped PR; keeps the full commit SHA and its version comment |
+| Major versions | No PR until someone ticks it in the dependency dashboard issue |
+| Next, Payload, Better Auth, Postgres (`embedded-postgres` and the CI image) | By hand: listed in the dashboard, no PR until someone ticks it. Payload carries our own patches (`patches/`), and Postgres follows production's version |
+| `overrides` in `pnpm-workspace.yaml`, `happy-dom` (pinned there too), Node and `engines` | Nothing: they change with the advisory or the framework that asks for them |
+
+It runs on Monday mornings, opens at most two PRs, waits until a version is 14 days old (our two-week rule) and never merges. Security alerts stay with Dependabot (`vulnerabilityAlerts` is off here), so an urgent fix does not wait for those 14 days.
+
 ### GitHub Actions
 
-Every third-party action is pinned to a full commit SHA, with its version in a comment (`uses: actions/checkout@<sha> # v7.0.1`): a tag can be moved to other code, and `release.yml` holds `RAILWAY_TOKEN`. `tests/unit/actions-pinned.test.ts` fails on a tag or branch reference. To update an action, resolve the new tag to its commit (`gh api repos/<owner>/<repo>/git/ref/tags/<tag>`, then the tag object's commit if it is annotated) and change the SHA and the comment together.
+Every third-party action is pinned to a full commit SHA, with its version in a comment (`uses: actions/checkout@<sha> # v7.0.1`): a tag can be moved to other code, and `release.yml` holds `RAILWAY_TOKEN`. `tests/unit/actions-pinned.test.ts` fails on a tag or branch reference. Renovate updates the SHA and the comment together. To update an action by hand, resolve the new tag to its commit (`gh api repos/<owner>/<repo>/git/ref/tags/<tag>`, then the tag object's commit if it is annotated) and change the SHA and the comment together.
 
 ### CI rule
 
