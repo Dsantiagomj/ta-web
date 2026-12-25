@@ -105,7 +105,7 @@ Spanish only at launch, ready for more: Payload localization is on with `es` as 
 3. Run the suite the test belongs to, then the push suites (Workflow). E2E waits until the PR is about to open.
 4. A refactor PR never edits assertions.
 
-The browser storage rule (Members and progress) and the imagery rules (`DESIGN.md`, Imagery) apply to app code. Tests may touch storage directly if they handle the failure with a clear message.
+The browser storage rule (Core rules) and the imagery rules (`DESIGN.md`, Imagery) apply to app code. Tests may touch storage directly if they handle the failure with a clear message.
 
 Access control and entitlements are tested at the data layer, in `tests/integration/`: a test calls the Payload local API as an anonymous user, a free member and a premium member, and asserts what each one receives.
 
