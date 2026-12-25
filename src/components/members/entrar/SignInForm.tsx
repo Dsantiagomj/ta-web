@@ -16,7 +16,16 @@ import { LastUsed, Providers } from './providers'
 import { currentPasswordError, emailError } from './validation'
 
 export type SignInNotice =
-  'verified' | 'link' | 'provider' | 'linked' | 'beta' | 'device' | 'blocked' | 'closed' | null
+  | 'verified'
+  | 'link'
+  | 'provider'
+  | 'linked'
+  | 'noEmail'
+  | 'beta'
+  | 'device'
+  | 'blocked'
+  | 'closed'
+  | null
 
 interface SignInFormProps {
   /** A dónde se vuelve tras entrar; ya pasó por `safeNextPath`. */
@@ -107,6 +116,7 @@ export function SignInForm({
       {notice === 'blocked' ? <FormAlert message={authStrings.memberBlocked} /> : null}
       {notice === 'link' ? <FormAlert message={authStrings.invalidToken} /> : null}
       {notice === 'linked' ? <FormAlert message={s.linkedNotice} /> : null}
+      {notice === 'noEmail' ? <FormAlert message={s.noEmailNotice} /> : null}
       {notice === 'provider' ? (
         <FormAlert message={s.providerFailed + (beta ? authStrings.betaSuffix : '')} />
       ) : null}

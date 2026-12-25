@@ -105,6 +105,8 @@ describe('decisiones del servidor', () => {
     // El correo del proveedor ya es de un miembro con otra forma de entrar (social.ts,
     // allowAccountCreate): solo Google se enlaza solo.
     expect(noticeOf(undefined, 'unable_to_link_account')).toBe('linked')
+    // Una cuenta de Discord sin correo (solo teléfono): ahí sí hay algo que la persona puede hacer.
+    expect(noticeOf(undefined, 'email_not_found')).toBe('noEmail')
     expect(noticeOf(undefined, 'account_not_linked')).toBe('provider')
     expect(noticeOf(undefined, 'access_denied')).toBe('provider')
   })

@@ -279,6 +279,16 @@ describe('Discord (AUTH-5)', () => {
     expect(await providersOf(email)).toEqual(['credential'])
   })
 
+  it('un Discord sin correo no crea cuenta ni sesión: /entrar recibe email_not_found', async () => {
+    const id = freshAccountId()
+    const response = await oauthCallback(auth, network, 'discord', profile(null, false, id))
+    expect(cookieFrom(response, MEMBER_SESSION_COOKIE)).toBeUndefined()
+    // El código que noticeOf (entrar-server.ts) traduce a «añade un correo en Discord».
+    expect(redirectOf(response)?.searchParams.get('error')).toBe('email_not_found')
+    const accounts = await rows(sql`SELECT 1 FROM member_account WHERE account_id = ${id}`)
+    expect(accounts).toEqual([])
+  })
+
   it('sin verificar, el código es otro: el aviso de /entrar no confirma que el correo tenga cuenta', async () => {
     const email = freshEmail()
     await passwordMember(email)
