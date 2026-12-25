@@ -20,7 +20,7 @@ import { SiteFooter } from '@/components/site/SiteFooter'
 import { ChecklistCards } from '@/components/site/MenuContent'
 import { SiteHeader } from '@/components/site/SiteHeader'
 import { Well } from '@/components/site/Well'
-import { communityPlaces } from '@/components/site/own-pages'
+import { communityPlaces, plannerOpen } from '@/components/site/own-pages'
 import { searchNav } from '@/components/site/search'
 import { LEGACY_SITE_ORIGIN } from '@/lib/site/legacy'
 import { resolveNavigation } from '@/lib/site-copy/navigation'
@@ -377,6 +377,11 @@ describe('SiteHeader', () => {
     expect(
       communityPlaces({ MEMBERS_ENABLED: '1', BOARD_ENABLED: '1' }).map((p) => p.href),
     ).toEqual(['/tablero'])
+    // En la beta el servidor no pinta nada de las cuentas: el menú es igual para todos.
+    const beta = { MEMBERS_ENABLED: '1', MEMBERS_BETA: '1', BOARD_ENABLED: '1' }
+    expect(communityPlaces(beta)).toEqual([])
+    expect(plannerOpen(beta)).toBe(false)
+    expect(plannerOpen({ MEMBERS_ENABLED: '1' })).toBe(true)
     const markup = html(<SiteHeader dofus={DOFUS} checklists={CHECKLISTS} initialMode="dark" />)
     expect(hrefs(panelOf(markup, 'comunidad'))).toEqual([SOCIALS.at(-1)!.href])
   })

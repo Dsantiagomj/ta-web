@@ -1,6 +1,7 @@
 // Las páginas propias de la web que no salen de una colección: las de la búsqueda (DESIGN.md,
-// Layout: Search) y los sitios de Comunidad (Layout: Header). Son los juegos, el planificador, Premium, las novedades, el tablero y los
-// intercambios. Solo lo usa el servidor: la cabecera las recibe ya en su índice.
+// Layout: Search) y los sitios de Comunidad (Layout: Header). Son los juegos, el planificador,
+// Premium, las novedades, el tablero y los intercambios. Solo lo usa el servidor: la cabecera
+// las recibe ya en su índice.
 import { boardPageStrings } from '@/components/board/page-strings'
 import { gameStrings } from '@/components/games/strings'
 import { newsStrings } from '@/components/news/strings'
@@ -20,6 +21,12 @@ import { siteShellStrings } from './strings'
 
 type Env = Record<string, string | undefined>
 
+/**
+ * La cabecera, el pie y la portada son iguales para todos, así que lo de las cuentas se enlaza
+ * solo cuando están abiertas a todos, nunca en la beta (docs/agents/members.md, Modes).
+ */
+export const plannerOpen = (env: Env) => membersMode(env) === 'on'
+
 const page = (name: string, href: string): PageNavItem => ({ name, slug: href.slice(1), href })
 
 /**
@@ -27,7 +34,7 @@ const page = (name: string, href: string): PageNavItem => ({ name, slug: href.sl
  * pública, así que lo de las cuentas sale solo cuando están abiertas a todos, nunca en la beta.
  */
 export function ownPages(env: Env): PageNavItem[] {
-  const open = membersMode(env) === 'on'
+  const open = plannerOpen(env)
   return [
     ...Object.entries(gameStrings.name).map(([game, name]) => page(name, `${GAMES_PATH}/${game}`)),
     ...(open ? [page(plannerStrings.title, PLANNER_HREF)] : []),
@@ -50,6 +57,7 @@ export const sectionPages = (sections: Section[]): PageNavItem[] =>
  * encendidos en este entorno. El Discord va aparte: su enlace es de «Ajustes del sitio».
  */
 export function communityPlaces(env: Env): NavLink[] {
+  if (membersMode(env) !== 'on') return []
   const { board, trades } = siteShellStrings.community
   return [
     ...(boardEnabled(env)
