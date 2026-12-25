@@ -115,13 +115,22 @@ const NEVER_FROM_THE_SERVER = [
   'src/components/trades/TradeSay.tsx',
 ]
 
+const PANEL = 'src/components/admin/'
+
+/** Si `action` o `formAction` es una función y no una dirección. */
+const isFunction = (value: string | null | undefined) => /^\{(?!\s*[`'"])/.test(value ?? '')
+
 /** Qué le falta a un archivo con formularios que envía JavaScript. */
 function missing(file: string, source: string): string[] {
   const tags = tagsOf(source)
   const out: string[] = []
   for (const { name, attributes } of tags) {
+    // El navegador la envía sin la cabecera `next-action` si la página no está lista, y el proxy
+    // devuelve ese envío a su página (src/lib/site/form-fields.ts): solo en el panel.
+    const acts = isFunction(attributes.get(name === 'form' ? 'action' : 'formAction'))
+    if (acts && !file.startsWith(PANEL)) out.push(`un <${name}> con una acción de servidor`)
     if (name !== 'form') continue
-    // Con `action`, a su página o a una acción de servidor. Un buscador solo lleva la búsqueda, y
+    // Con `action`, a una dirección o, en el panel, a una acción de servidor. Un buscador solo lleva la búsqueda, y
     // el de un diálogo solo lo cierra.
     if (attributes.has('action') || attributes.get('role') === 'search') continue
     if (attributes.get('method') === 'dialog') continue
@@ -164,15 +173,27 @@ describe('todos los formularios del sitio', () => {
     ['un <button> sin tipo', '<ScriptForm><button>Ir</button></ScriptForm>'],
     ['un <input> que envía', '<ScriptForm><input type="submit" /></ScriptForm>'],
     ['otro botón que envía', '<ScriptForm><Button type="submit">Ir</Button></ScriptForm>'],
+    ['una acción de servidor', '<form action={guardar}><button>Ir</button></form>'],
+    ['una acción de servidor en un buscador', '<form role="search" action={guardar} />'],
+    [
+      'una acción de servidor en un botón',
+      '<form action="/x"><button formAction={guardar} /></form>',
+    ],
   ])('avisa de %s', (_, code) => {
     expect(missing('src/components/x/Nuevo.tsx', `export const N = () => ${code}`)).toHaveLength(1)
   })
 
-  it('deja un ScriptForm con su botón, un buscador y una acción de servidor', () => {
+  it('en el panel, deja una acción de servidor', () => {
+    const code = 'export const N = () => <form action={guardar}><button>Ir</button></form>'
+    expect(missing('src/components/admin/x/Nuevo.tsx', code)).toEqual([])
+  })
+
+  it('deja un ScriptForm con su botón, un buscador y uno que va a una dirección', () => {
     for (const code of [
       '<ScriptForm onSubmit={x}><button type="button" /><SubmitButton>Ir</SubmitButton></ScriptForm>',
       '<form role="search" onSubmit={x} />',
-      '<form action={guardar}><button>Ir</button></form>',
+      '<form action="/buscar"><button>Ir</button></form>',
+      '<form method="get" action={`/${slug}`}><button>Ir</button></form>',
     ]) {
       expect(missing('src/components/x/Nuevo.tsx', `export const N = () => ${code}`)).toEqual([])
     }
