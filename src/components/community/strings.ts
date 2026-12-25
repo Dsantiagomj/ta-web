@@ -52,7 +52,7 @@ export const communityStrings = {
     free: [
       'Ver quién tiene las almas que te faltan',
       'Proponer un cambio a cualquiera',
-      'Aceptar o cambiar las ofertas que te lleguen',
+      'Aceptar o cambiar lo que te respondan',
     ],
     premium: [
       'Ofrecer tus almas repetidas',
