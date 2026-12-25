@@ -1,7 +1,7 @@
 import { getDataByPath, getSiblingData, rowLabelData, unflatten } from 'payload/shared'
 import { describe, expect, it } from 'vitest'
 
-// patches/payload@3.92.1.patch: getSiblingData y getDataByPath recorrían todos los campos del
+// patches/payload@3.97.0.patch: getSiblingData y getDataByPath recorrían todos los campos del
 // formulario en cada llamada. El panel las llama una vez por fila de array (la etiqueta de la
 // fila) y por campo al validar, así que con una checklist de 200 pasos el coste crecía con el
 // cuadrado de los pasos. El parche indexa las claves una vez por estado del formulario y debe
@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 
 type Fields = Record<string, { value?: unknown; rows?: unknown[]; disableFormData?: boolean }>
 
-// Una copia del código original de payload@3.92.1 (dist/utilities), para comparar. Al actualizar
+// Una copia del código original de payload@3.97.0 (dist/utilities), para comparar. Al actualizar
 // Payload, cópialo de nuevo de la versión nueva antes de rehacer el parche.
 
 function originalGetDataByPath(fields: Fields, path: string) {

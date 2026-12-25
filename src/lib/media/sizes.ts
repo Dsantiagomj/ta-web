@@ -60,7 +60,7 @@ export interface MediaFileRecord {
 }
 
 // Los tipos que Payload lee con todos sus fotogramas (isAnimatedImage de Payload). Con más de
-// uno, el parche de Payload (patches/payload@3.92.1.patch) no genera sus AVIF: sharp los
+// uno, el parche de Payload (patches/payload@3.97.0.patch) no genera sus AVIF: sharp los
 // apilaría en una tira. Sus WebP sí salen animados.
 const ANIMATABLE_MIME_TYPES = ['image/gif', 'image/webp', 'image/tiff']
 

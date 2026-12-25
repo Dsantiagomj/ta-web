@@ -1,8 +1,8 @@
 diff --git a/dist/exports/shared.d.ts b/dist/exports/shared.d.ts
-index 046a93276d97ee03ec44f35cba2ac807b38a7927..c6198ca7553b126b87cb81a8c04052b98a4da950 100644
+index 387b54fd340a7e3a2eeb72077f6bd6b4747b7231..0814eb2c18ce8454278b65bd22c632f4caf55f3d 100644
 --- a/dist/exports/shared.d.ts
 +++ b/dist/exports/shared.d.ts
-@@ -38,6 +38,8 @@ export { getObjectDotNotation } from '../utilities/getObjectDotNotation.js';
+@@ -39,6 +39,8 @@ export { getObjectDotNotation } from '../utilities/getObjectDotNotation.js';
  export { getSafeRedirect } from '../utilities/getSafeRedirect.js';
  export { getSelectMode } from '../utilities/getSelectMode.js';
  export { getSiblingData } from '../utilities/getSiblingData.js';
@@ -12,10 +12,10 @@ index 046a93276d97ee03ec44f35cba2ac807b38a7927..c6198ca7553b126b87cb81a8c04052b9
  export { getAutosaveInterval, getVersionsMax, hasAutosaveEnabled, hasDraftsEnabled, hasDraftValidationEnabled, hasLocalizeStatusEnabled, hasScheduledPublishEnabled, } from '../utilities/getVersionsConfig.js';
  export { isNextBuild } from '../utilities/isNextBuild.js';
 diff --git a/dist/exports/shared.js b/dist/exports/shared.js
-index b633f9827cdf43e7e09ddb18a070b4b535ca6d53..8d2115a89fba558b4207060927e16fb4ecfabfb2 100644
+index 9b709b1b67b2c6cbd628b6d88038977f26b98a99..cf4ca31869dec6f0b1e64ed4221257bb7662b5c3 100644
 --- a/dist/exports/shared.js
 +++ b/dist/exports/shared.js
-@@ -36,6 +36,8 @@ export { getObjectDotNotation } from '../utilities/getObjectDotNotation.js';
+@@ -37,6 +37,8 @@ export { getObjectDotNotation } from '../utilities/getObjectDotNotation.js';
  export { getSafeRedirect } from '../utilities/getSafeRedirect.js';
  export { getSelectMode } from '../utilities/getSelectMode.js';
  export { getSiblingData } from '../utilities/getSiblingData.js';
