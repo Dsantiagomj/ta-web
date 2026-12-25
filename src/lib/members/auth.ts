@@ -32,6 +32,7 @@ import { isBlocked, MEMBER_BLOCKED, memberBlocks } from './blocks'
 import { memberDevices } from './devices'
 import { sendMemberEmail, type MemberEmail } from './email'
 import { membersMode } from './flags'
+import { sealStoredTokens, withSealedIdToken, type TokenKey } from './oauth-tokens'
 import { member, memberTables } from './schema'
 import { freeSessionLimit, trimFreeSessions } from './session-limit'
 import { memberSignUpAtomic, signUpAttempts } from './sign-up-attempt'
@@ -43,6 +44,7 @@ import {
   allowAccountCreate,
   allowUserCreate,
 } from './social'
+import { sweeper } from './sweeper'
 
 type Env = Record<string, string | undefined>
 type Drizzle = Awaited<ReturnType<typeof getPayload>>['db']['drizzle']
@@ -85,7 +87,8 @@ const EMAIL_IP_LIMIT = { window: 60 * 60, max: 10 } as const
 
 // Lo que Better Auth deja para después de responder (sobre todo, enviar correos). Esperarlo
 // haría que la respuesta tardara más con un correo que existe: el tiempo delataría la cuenta.
-// También va aquí la limpieza de las importaciones y las sesiones vencidas (progress-http.ts).
+// También va aquí la limpieza de las importaciones y las sesiones vencidas (progress-http.ts), y
+// cifrar las claves de Google y Discord guardadas en claro.
 const backgroundTasks = new Set<Promise<unknown>>()
 
 /** No espera a la tarea; si falla, lo apunta en Sentry. */
@@ -289,7 +292,14 @@ export function memberAuthOptions(env: Env, testers: BetaTesters = NO_PANEL_TEST
       updateAge: SESSION_UPDATE_AGE_SECONDS,
       cookieCache: { enabled: true, maxAge: SESSION_COOKIE_CACHE_SECONDS },
     },
-    account: { modelName: 'member_account', accountLinking: memberAccountLinking },
+    account: {
+      modelName: 'member_account',
+      accountLinking: memberAccountLinking,
+      // La clave de acceso y la de renovación de Google y Discord; el resto, oauth-tokens.ts.
+      encryptOAuthTokens: true,
+    },
+    // El sitio no usa esas claves: ninguna ruta las devuelve descifradas.
+    disabledPaths: ['/get-access-token', '/refresh-token', '/account-info'],
     verification: { modelName: 'member_verification' },
     // En la base y encendidos en todos los entornos (Better Auth los apaga fuera de
     // producción). La clave de cada contador es IP + ruta; el límite por correo del reinicio
@@ -495,6 +505,10 @@ function memberDatabaseHooks(
   signUpAtomic: ReturnType<typeof memberSignUpAtomic>,
   now: () => Date,
 ) {
+  // Las claves guardadas en claro se cifran al entrar cualquiera, como mucho una vez por hora.
+  const sealTokens = sweeper('oauth-tokens-seal', (base, _now, key: TokenKey) =>
+    sealStoredTokens(base, key),
+  )
   return {
     user: {
       create: {
@@ -547,6 +561,9 @@ function memberDatabaseHooks(
           context: GenericEndpointContext | null,
         ) => {
           await devices.afterSessionCreate(session, context)
+          if (context) {
+            runAfterResponse(sealTokens(db, now().getTime(), context.context.secretConfig))
+          }
           // Una cuenta gratis conserva sus sesiones más nuevas (session-limit.ts). Si la base
           // falla, la entrada sigue: el límite se aplica en la siguiente.
           try {
@@ -573,11 +590,20 @@ function memberDatabaseHooks(
     account: {
       create: {
         before: async (
-          account: { userId: string; providerId: string },
+          account: { userId: string; providerId: string; idToken?: string | null },
           context: GenericEndpointContext | null,
-        ) => ((await allowAccountCreate(account, context)) ? undefined : false),
+        ) =>
+          (await allowAccountCreate(account, context))
+            ? withSealedIdToken(account, context?.context.secretConfig)
+            : false,
         // El registro está completo (sign-up-attempt.ts).
         after: async () => signUpAtomic.afterAccountCreate(),
+      },
+      update: {
+        before: async (
+          account: { idToken?: string | null },
+          context: GenericEndpointContext | null,
+        ) => withSealedIdToken(account, context?.context.secretConfig),
       },
     },
   } satisfies BetterAuthOptions['databaseHooks']
