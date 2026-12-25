@@ -3,9 +3,8 @@
 // las dos, o si el panel bloqueó a la otra, tampoco existe. Todo se dice desde quien mira: `gives` es
 // lo que da y `gets` lo que recibe.
 import { and, asc, desc, eq, inArray, or, sql, type SQL } from '@payloadcms/db-postgres/drizzle'
-import { alias, type PgColumn } from '@payloadcms/db-postgres/drizzle/pg-core'
+import { alias } from '@payloadcms/db-postgres/drizzle/pg-core'
 
-import { accountBlocked } from '@/lib/comments/store'
 import { olderThan, reachable } from '@/lib/conversations/store'
 import { premiumOf } from '@/lib/members/groups'
 import { encodeCursor, isUuid } from '@/lib/members/page-cursor'
@@ -93,16 +92,12 @@ export type TradeDetail = TradeCard & {
 export const readableAt = (now: Date): SQL =>
   sql`coalesce(${memberTrade.closedAt}, ${memberTrade.expiresAt}) > ${new Date(now.getTime() - CLOSED_TRADE_MS).toISOString()}::timestamptz`
 
-/** Que quien mira pueda ver a la otra persona; tampoco si el panel bloqueó su cuenta. */
-const visible = (memberId: string, other: PgColumn) =>
-  and(reachable(memberId, other), sql`not ${accountBlocked(other)}`)
-
 /** Los intercambios que un miembro puede leer. */
 export const mineAt = (memberId: string, now: Date): SQL =>
   and(
     or(
-      and(eq(memberTrade.fromMemberId, memberId), visible(memberId, memberTrade.toMemberId)),
-      and(eq(memberTrade.toMemberId, memberId), visible(memberId, memberTrade.fromMemberId)),
+      and(eq(memberTrade.fromMemberId, memberId), reachable(memberId, memberTrade.toMemberId)),
+      and(eq(memberTrade.toMemberId, memberId), reachable(memberId, memberTrade.fromMemberId)),
     ),
     readableAt(now),
   )!

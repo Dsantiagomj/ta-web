@@ -1,8 +1,8 @@
 // Lo que un miembro cambia en el tablero (C1). Cada escritura es una transacción con el mismo
 // orden de cerrojos, para que ninguna espere a otra que la espera a ella (members/locks.ts):
 //   1. la cuenta (`holdMember`): borrarla espera, o esto encuentra que ya no está;
-//   2. el turno de la cuenta (`lockMemberComments`), el mismo del bloqueo del panel: sus anuncios
-//      se cuentan de uno en uno, y nada suyo sale mientras la bloquean;
+//   2. el turno de la cuenta (`takeTurn`, que toma los dos), el mismo del bloqueo del panel: sus
+//      anuncios se cuentan de uno en uno, y nada suyo sale mientras la bloquean;
 //   3. el anuncio (`for update`): dos respuestas a la vez van en fila.
 // La hora se lee con los cerrojos ya puestos: quien esperó no escribe en un anuncio que caducó
 // mientras tanto.
@@ -19,12 +19,10 @@ import {
   sql,
 } from '@payloadcms/db-postgres/drizzle'
 
-import { countsSince, isBlocked, lockMemberComments } from '@/lib/comments/store'
+import { countsSince, takeTurn } from '@/lib/comments/store'
 import { awaitsPanel, reachable, readUntil } from '@/lib/conversations/store'
 import { takeLimit } from '@/lib/members/rate-limit'
-import { MemberGoneError } from '@/lib/members/gone'
 import { premiumOf } from '@/lib/members/groups'
-import { holdMember } from '@/lib/members/locks'
 import { isUuid } from '@/lib/members/page-cursor'
 import {
   memberPost,
@@ -73,13 +71,6 @@ export type Outcome = { ok: true; id: string } | { ok: false; error: Refusal; id
 
 const no = (error: Refusal, id?: string): Outcome => ({ ok: false, error, ...(id && { id }) })
 const done = (id: string): Outcome => ({ ok: true, id })
-
-/** La cuenta y su turno (los cerrojos 1 y 2); `false` si el panel la bloqueó. */
-async function takeTurn(tx: Tx, memberId: string): Promise<boolean> {
-  if (!(await holdMember(tx, memberId))) throw new MemberGoneError()
-  await lockMemberComments(tx, memberId)
-  return !(await isBlocked(tx, memberId))
-}
 
 /** El personaje con el que se escribe: suyo y con clase; sin decir cuál, el principal. */
 async function characterOf(tx: Tx, memberId: string, profileId: string | undefined) {

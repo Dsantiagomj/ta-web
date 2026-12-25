@@ -5,7 +5,7 @@
 import { and, desc, eq, inArray, isNotNull, isNull, or, sql } from '@payloadcms/db-postgres/drizzle'
 
 import { AUTO_HIDE_REPORTS, type ReportReason } from '@/lib/comments/rules'
-import { blockedByPanel, countsSince, reporterOldEnough } from '@/lib/comments/store'
+import { barredByPanel, countsSince, reporterOldEnough } from '@/lib/comments/store'
 import { MemberGoneError } from '@/lib/members/gone'
 import { holdMember } from '@/lib/members/locks'
 import { isUuid } from '@/lib/members/page-cursor'
@@ -75,7 +75,7 @@ export function report(
         and(
           eq(memberPost.id, postId),
           isNull(memberPost.hiddenBy),
-          sql`not ${blockedByPanel(memberPost.memberId)}`,
+          sql`not ${barredByPanel(memberPost.memberId)}`,
         ),
       )
     const now = clock()
@@ -98,7 +98,7 @@ export function report(
             eq(memberPostMessage.id, messageId),
             eq(memberPostMessage.postId, postId),
             isNull(memberPostMessage.hiddenBy),
-            sql`not ${blockedByPanel(memberPostMessage.memberId)}`,
+            sql`not ${barredByPanel(memberPostMessage.memberId)}`,
           ),
         )
         // Si su autor está borrando la cuenta, espera aquí y ya no lo encuentra.

@@ -22,6 +22,7 @@ import { getAccount } from '@/lib/members/account'
 import { deleteAccountData } from '@/lib/members/account-data'
 import { createMemberAuth } from '@/lib/members/auth'
 import {
+  memberBlock,
   memberCommentBlock,
   memberEntitlement,
   memberMute,
@@ -169,8 +170,15 @@ const levelOf = async (who: Person) =>
   (await db().select().from(memberProfile).where(eq(memberProfile.id, who.profile)))[0]?.level
 const mute = (who: Person, other: Person) =>
   db().insert(memberMute).values({ memberId: who.id, mutedId: other.id, profileId: other.profile })
-const panelBlock = (who: Person) =>
-  db().insert(memberCommentBlock).values({ memberId: who.id, blockedBy: 'prueba' })
+// Solo el bloqueo, con la sesión aún viva: la cookie de una cerrada vale unos minutos más.
+const PANEL_BLOCKS = [
+  ['los comentarios', memberCommentBlock],
+  ['la cuenta', memberBlock],
+] as const
+const panelBlock = async (who: Person, table: (typeof PANEL_BLOCKS)[number][1]) => {
+  await headersOf(who)
+  await db().insert(table).values({ memberId: who.id, blockedBy: 'prueba' })
+}
 const endPremium = (who: Person) =>
   db()
     .update(memberEntitlement)
@@ -267,10 +275,11 @@ describe('publicar', () => {
     }
   })
 
-  it('alguien bloqueado por el panel no publica', async () => {
+  it.each(PANEL_BLOCKS)('con un bloqueo del panel en %s no publica', async (_, table) => {
     const lin = await premium()
-    await panelBlock(lin)
+    await panelBlock(lin, table)
     expect(await publish(lin)).toMatchObject({ status: 403, error: 'blocked' })
+    expect(await postsOf(lin)).toEqual([])
   })
 
   it('hace falta un personaje suyo, con clase y servidor', async () => {
@@ -391,6 +400,21 @@ describe('lo que hace su autor', () => {
       expect((await remove(kiwi, id)).status).toBe(404)
     }
     expect(await postsOf(lin)).toEqual([post])
+  })
+
+  it.each(PANEL_BLOCKS)('con un bloqueo del panel en %s solo lo borra', async (_, table) => {
+    const lin = await premium()
+    const post = await board.post(lin)
+    await panelBlock(lin, table)
+    for (const action of ['renew', 'full', 'reopen']) {
+      expect(await change(lin, post.id, { action })).toMatchObject({
+        status: 403,
+        error: 'blocked',
+      })
+    }
+    expect(await postsOf(lin)).toEqual([post])
+    expect((await remove(lin, post.id)).status).toBe(204)
+    expect(await postsOf(lin)).toEqual([])
   })
 
   it('renovar da 3 días desde ahora, también recién caducado, y pide Premium', async () => {
@@ -734,10 +758,10 @@ describe('responder', () => {
     expect(await messagesIn(hidden.id)).toEqual([])
   })
 
-  it('alguien bloqueado por el panel no responde', async () => {
+  it.each(PANEL_BLOCKS)('con un bloqueo del panel en %s no responde', async (_, table) => {
     const [lin, kiwi] = [await premium(), await board.person('Kiwi')]
     const post = await board.post(lin)
-    await panelBlock(kiwi)
+    await panelBlock(kiwi, table)
     expect(await say(kiwi, post.id)).toMatchObject({ status: 403, error: 'blocked' })
     expect(await peopleIn(post.id)).toHaveLength(1)
   })

@@ -5,21 +5,29 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { exportAccountData } from '@/lib/members/account-data'
+import {
+  blockMember as blockAccount,
+  unblockMember as unblockAccount,
+} from '@/lib/members/device-report'
 import { EDIT_WINDOW_MS, MIN_REPORTER_AGE_MS } from '@/lib/comments/rules'
 import {
   blockMember,
   commentAuthor,
-  createComment,
+  createComment as saveComment,
   deleteOwnComment,
   editComment,
-  isBlocked,
+  isBarred,
   listGuideComments,
   listModeration,
+  lockMemberComments,
   moderateComment,
   pendingModeration,
   reportComment,
 } from '@/lib/comments/store'
+import { memberBlock, memberCommentBlock } from '@/lib/members/schema'
 
+import { createComment } from './fixtures/comments'
+import { untilSomeoneWaits } from './fixtures/locks'
 import { startPayload } from './payload'
 
 // D-16 (S20). Los comentarios viven en tablas de miembros (Drizzle), así que el acceso se
@@ -322,7 +330,7 @@ describe('panel (S20.7)', () => {
     await blockMember(db(), a, 'panel-1')
     await blockMember(db(), a, 'panel-1')
 
-    expect(await isBlocked(db(), a)).toBe(true)
+    expect(await isBarred(db(), a)).toBe(true)
     expect((await listGuideComments(db(), g, { now: 2 })).comments).toHaveLength(0)
     const hidden = (await listModeration(db(), 'hidden')).filter((i) => i.memberId === a)
     expect(hidden.map((i) => i.hiddenBy)).toEqual(['block', 'block'])
@@ -338,6 +346,103 @@ describe('panel (S20.7)', () => {
     expect(await pendingModeration(db())).toBe(before + 1)
     await moderateComment(db(), c.id, 'keep', 2)
     expect(await pendingModeration(db())).toBe(before)
+  })
+})
+
+describe('una cuenta bloqueada entera', () => {
+  const ADMIN = { id: 1, role: 'admin' } as never
+
+  it('lo suyo no se ve mientras dure, y vuelve al desbloquearla menos lo que ya estaba oculto', async () => {
+    const g = guide()
+    const [a, other] = [await newMember(), await newMember()]
+    const seen = await createComment(db(), { memberId: a, guideId: g, body: 'De A' }, 1_000)
+    const hidden = await createComment(db(), { memberId: a, guideId: g, body: 'Oculto' }, 2_000)
+    await createComment(db(), { memberId: other, guideId: g, body: 'De otro' }, 3_000)
+    await moderateComment(db(), hidden.id, 'hide', 4_000)
+    const bodies = async (viewerId?: string) =>
+      (await listGuideComments(db(), g, { viewerId, now: 5_000 })).comments.map((c) => c.body)
+    const report = { commentId: seen.id, reporterId: other, reason: 'spam' } as const
+
+    await blockAccount(db(), ADMIN, { memberId: a })
+    expect(await bodies()).toEqual(['De otro'])
+    expect(await bodies(other)).toEqual(['De otro'])
+    // Tampoco su autor, como en los intercambios y en el tablero.
+    expect(await bodies(a)).toEqual(['De otro'])
+    expect(await reportComment(db(), report, 5_000)).toBe('not_found')
+    const exported = await exportAccountData(db(), a, new Date(0))
+    expect(exported?.comments.map((one) => one.status)).toEqual(['hidden', 'hidden'])
+
+    await unblockAccount(db(), ADMIN, { memberId: a })
+    expect(await bodies()).toEqual(['De otro', 'De A'])
+    expect(await reportComment(db(), report, 5_000)).toBe('ok')
+  })
+
+  it('lo oculto no ocupa sitio en la página: el cursor sigue por lo que se ve', async () => {
+    const g = guide()
+    const [a, other] = [await newMember(), await newMember()]
+    for (let i = 1; i <= 4; i++) {
+      const memberId = i % 2 === 0 ? a : other
+      await createComment(db(), { memberId, guideId: g, body: `c${i}` }, i * 1_000)
+    }
+    await blockAccount(db(), ADMIN, { memberId: a })
+    const page = await listGuideComments(db(), g, { limit: 1, now: 9_000 })
+    expect(page.comments.map((c) => c.body)).toEqual(['c3'])
+    const next = await listGuideComments(db(), g, { limit: 1, before: page.next, now: 9_000 })
+    expect(next.comments.map((c) => c.body)).toEqual(['c1'])
+    expect(next.next).toBeNull()
+  })
+
+  it('no publica ni edita; borrar lo suyo, sí', async () => {
+    const g = guide()
+    const a = await newMember()
+    const mine = await createComment(db(), { memberId: a, guideId: g, body: 'Antes' }, 0)
+    await blockAccount(db(), ADMIN, { memberId: a })
+    expect(await saveComment(db(), { memberId: a, guideId: g, body: 'Otro' }, 1)).toBeNull()
+    expect(await editComment(db(), { commentId: mine.id, memberId: a, body: 'Después' }, 1)).toBe(
+      'blocked',
+    )
+    const { rows } = await db().execute(sql`SELECT body FROM member_comment WHERE member_id = ${a}`)
+    expect(rows).toEqual([{ body: 'Antes' }])
+    expect(await deleteOwnComment(db(), { commentId: mine.id, memberId: a })).toBe(true)
+  })
+})
+
+describe('publicar o editar mientras el panel bloquea', () => {
+  // El bloqueo guardado a medias, con el turno de la cuenta, y la escritura esperando a que acabe.
+  async function whileBlocking<T>(
+    memberId: string,
+    table: typeof memberBlock | typeof memberCommentBlock,
+    write: () => Promise<T>,
+  ): Promise<T> {
+    let answer!: Promise<T>
+    await db().transaction(async (tx) => {
+      await lockMemberComments(tx, memberId)
+      await tx.insert(table).values({ memberId })
+      answer = write()
+      await untilSomeoneWaits(tx)
+    })
+    return answer
+  }
+
+  it.each([
+    ['de la cuenta', memberBlock],
+    ['de los comentarios', memberCommentBlock],
+  ])('con el bloqueo %s a medias, no entra nada', async (_, table) => {
+    const g = guide()
+    const [a, b] = [await newMember(), await newMember()]
+    expect(
+      await whileBlocking(a, table, () =>
+        saveComment(db(), { memberId: a, guideId: g, body: 'Tarde' }, 1),
+      ),
+    ).toBeNull()
+    const mine = await createComment(db(), { memberId: b, guideId: g, body: 'Antes' }, 0)
+    expect(
+      await whileBlocking(b, table, () =>
+        editComment(db(), { commentId: mine.id, memberId: b, body: 'Tarde' }, 1),
+      ),
+    ).toBe('blocked')
+    const { rows } = await db().execute(sql`SELECT body FROM member_comment WHERE guide_id = ${g}`)
+    expect(rows).toEqual([{ body: 'Antes' }])
   })
 })
 

@@ -13,15 +13,10 @@ import {
   pendingFor,
   queueFor,
 } from '@/components/admin/comments/moderation'
-import {
-  createComment,
-  isBlocked,
-  listModeration,
-  lockMemberComments,
-  reportComment,
-} from '@/lib/comments/store'
+import { isBarred, listModeration, lockMemberComments, reportComment } from '@/lib/comments/store'
 import type { User } from '@/payload-types'
 
+import { createComment } from './fixtures/comments'
 import { createPanelUser, startPayload } from './payload'
 
 // CMT-4 (S20.2). Moderar los comentarios es de un administrador o de una cuenta del panel con
@@ -138,7 +133,7 @@ describe('las acciones del panel vuelven a comprobar el permiso', () => {
     // Nada cambió.
     const all = await listModeration(db(), 'all', { limit: 500 })
     expect(all.find((item) => item.id === id)?.status).toBe('published')
-    expect(await isBlocked(db(), memberId)).toBe(false)
+    expect(await isBarred(db(), memberId)).toBe(false)
   })
 
   it('un editor con el permiso y un administrador moderan: ocultar, mostrar, dejar, borrar', async () => {
@@ -173,7 +168,7 @@ describe('las acciones del panel vuelven a comprobar el permiso', () => {
   it('bloquear oculta sus comentarios y queda a nombre de quien bloqueó', async () => {
     const { id, memberId } = await newComment()
     await blockAs(db(), moderator, { memberId })
-    expect(await isBlocked(db(), memberId)).toBe(true)
+    expect(await isBarred(db(), memberId)).toBe(true)
     const item = (await listModeration(db(), 'hidden', { limit: 500 })).find((i) => i.id === id)
     expect(item).toMatchObject({ hiddenBy: 'block', authorBlocked: true })
     const { rows } = await db().execute(
@@ -227,7 +222,7 @@ describe('las acciones del panel vuelven a comprobar el permiso', () => {
     await blockAs(db(), moderator, { memberId })
     await unblockAs(db(), moderator, { memberId })
 
-    expect(await isBlocked(db(), memberId)).toBe(false)
+    expect(await isBarred(db(), memberId)).toBe(false)
     const all = await listModeration(db(), 'all', { limit: 500 })
     expect(all.find((i) => i.id === kept)).toMatchObject({
       status: 'published',

@@ -17,6 +17,7 @@ import {
 import { commentRateKeys, EDIT_LIMIT, EDIT_WINDOW_MS } from '@/lib/comments/rules'
 import { blockMember, moderateComment } from '@/lib/comments/store'
 import { createMemberAuth } from '@/lib/members/auth'
+import { memberBlock } from '@/lib/members/schema'
 import { overLimit, SHARED_LIMIT } from '@/lib/members/rate-limit'
 
 import { startPayload } from './payload'
@@ -342,6 +343,27 @@ describe('POST /api/comentarios', () => {
     expect(response.status).toBe(403)
     expect(await response.json()).toEqual({ error: 'blocked' })
     expect((await (await mine(PUBLISHED, me.headers)).json()).viewer.canWrite).toBe(false)
+  })
+
+  // La cookie de una sesión cerrada aún vale unos minutos: aquí, el bloqueo con la sesión viva.
+  it('con la cuenta bloqueada entera, tampoco comenta ni edita', async () => {
+    const me = await newMember()
+    const guide = nextGuide++
+    const id = await publish(me.headers, guide)
+    await payload.db.drizzle.insert(memberBlock).values({ memberId: me.id })
+
+    const refused = [
+      await post(me.headers, { guideId: guide, body: 'hola' }),
+      await patch(me.headers, id, { body: 'Otra cosa' }),
+    ]
+
+    for (const response of refused) {
+      expect(response.status).toBe(403)
+      expect(await response.json()).toEqual({ error: 'blocked' })
+    }
+    const { comments, viewer } = await (await mine(guide, me.headers)).json()
+    expect(viewer.canWrite).toBe(false)
+    expect(comments).toEqual([])
   })
 })
 

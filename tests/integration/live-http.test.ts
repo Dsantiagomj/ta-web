@@ -6,6 +6,7 @@ import { testUtils } from 'better-auth/plugins'
 import type { Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { announce } from '@/lib/board/announce'
 import {
   handleBoardChange,
   handleBoardDelete,
@@ -26,6 +27,7 @@ import { blockMember } from '@/lib/members/device-report'
 import {
   memberAccount,
   memberBlock,
+  memberCommentBlock,
   memberMute,
   memberPost,
   memberPostMessage,
@@ -281,6 +283,24 @@ describe('bloqueos', () => {
     expect(await mute(kiwi, lin)).toBe(204)
     expect([author.told(), guest.told()]).toEqual([[], []])
     expect([author.seen.ended, guest.seen.ended]).toEqual([false, false])
+  })
+
+  it.each([
+    ['los comentarios', memberCommentBlock],
+    ['la cuenta', memberBlock],
+  ])('con su autor bloqueado por el panel en %s, un anuncio no avisa', async (_, table) => {
+    const [kiwi, lin] = [await board.person('Kiwi'), await board.person('Lin')]
+    const { id } = await board.post(kiwi)
+    await board.message(id, lin, 'Voy.')
+    const guest = await tab(lin)
+    // Lo que hace el panel con un mensaje sí se le dice a quien lo escribió.
+    await announce(db(), { postId: id, by: lin.id, moderated: true })
+    await settled()
+    expect(guest.told()).toEqual([id])
+    await db().insert(table).values({ memberId: kiwi.id })
+    await announce(db(), { postId: id, by: lin.id, moderated: true })
+    await settled()
+    expect(guest.told()).toEqual([id])
   })
 
   it('un anuncio oculto no avisa a nadie', async () => {
