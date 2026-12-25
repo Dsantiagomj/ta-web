@@ -111,7 +111,7 @@ test('en el móvil se vuelve con el foco en el botón del paso, también con la 
   // Desde el menú de la cuenta no se viene de ningún paso.
   await page.keyboard.press('Escape')
   await page.locator('.acct-btn').click()
-  await page.getByRole('link', { name: 'Tablero' }).click()
+  await page.locator('.acct-menu').getByRole('link', { name: 'Tablero' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Tablero' })).toBeVisible()
   await expect(page.getByRole('link', { name: LABEL })).toHaveCount(0)
   await context.close()
