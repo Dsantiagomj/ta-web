@@ -166,16 +166,21 @@ export const boardStrings = {
     reply: (name: string) => `${name} lo verá al entrar en la web. Te avisamos cuando conteste.`,
   },
   say: {
-    label: 'Tu mensaje',
-    replyLabel: 'Tu respuesta',
-    placeholder: 'Escribe un mensaje',
-    replyPlaceholder: 'O escribe cuándo puedes y con qué clase vas',
+    /** La primera vez que se escribe en un anuncio, y las demás. */
+    first: {
+      label: 'Tu respuesta',
+      placeholder: 'O escribe cuándo puedes y con qué clase vas',
+      as: 'Respondes como',
+      send: 'Responder',
+    },
+    next: {
+      label: 'Tu mensaje',
+      placeholder: 'Escribe un mensaje',
+      as: 'Escribes como',
+      send: 'Enviar',
+    },
     join: 'Quiero unirme',
     joinHint: (author: string) => `Si ${author} te suma, ocupas una plaza del grupo.`,
-    as: 'Escribes como',
-    replyAs: 'Respondes como',
-    send: 'Enviar',
-    reply: 'Responder',
     sending: 'Enviando…',
   },
   report: {

@@ -46,13 +46,9 @@ function Select({
   options: readonly (readonly [value: string, name: string])[]
   onChange: (value: string) => void
 }) {
-  const id = useId()
   return (
     <span className="tb-sel">
-      <label className="sr-only" htmlFor={id}>
-        {label}
-      </label>
-      <select id={id} value={value} onChange={(event) => onChange(event.target.value)}>
+      <select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
         <option value="">{any}</option>
         {options.map(([one, name]) => (
           <option key={one} value={one}>
