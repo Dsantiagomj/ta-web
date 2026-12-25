@@ -48,44 +48,42 @@ export type HiddenBy = 'reports' | 'moderator' | 'block'
 
 export const isCommentId = isUuid
 
-// El autor firma con su personaje por defecto (nombre y cabeza de clase). Publicar pide tener uno;
-// el nombre de la cuenta solo sale en los comentarios de antes de pedirlo.
+/** Con qué nombre sale lo publicado antes de pedir un personaje, mientras su autor no tenga uno. */
+const NO_CHARACTER = 'Miembro'
+
+/** Tiene un personaje: el provisional sin clase no cuenta (`hasCharacter`). */
+const hasCharacter = (memberId: PgColumn): SQL<boolean> =>
+  sql<boolean>`exists (select 1 from ${memberProfile} as made where made.member_id = ${memberId} and made.breed_id is not null)`
+
+// El autor firma con su personaje por defecto (nombre y cabeza de clase); `profileName` es `null` si
+// no tiene. El nombre de la cuenta no se lee aquí: solo lo pide el panel (`listModeration`).
 const authorColumns = {
-  accountName: member.name,
-  profileName: memberProfile.name,
+  profileName: sql<
+    string | null
+  >`case when ${hasCharacter(member.id)} then ${memberProfile.name} end`,
   breedId: memberProfile.breedId,
   gender: memberProfile.gender,
 }
 const profileJoin = and(eq(memberProfile.memberId, member.id), eq(memberProfile.isDefault, true))
 
-function toAuthor(row: {
-  accountName: string
-  profileName: string | null
-  breedId: number | null
-  gender: string | null
-}): CommentAuthor {
+function toAuthor(
+  row: { profileName: string | null; breedId: number | null; gender: string | null },
+  noCharacter = NO_CHARACTER,
+): CommentAuthor {
   const breed = breedById(row.breedId)
   return {
-    name: row.profileName ?? row.accountName,
+    name: row.profileName ?? noCharacter,
     head: breed ? breedImage(breed, isGender(row.gender) ? row.gender : null) : null,
   }
 }
 
-/**
- * Con qué nombre y cabeza firma un miembro lo que publique, o `null` si aún no tiene personaje: el
- * provisional sin clase no cuenta (`hasCharacter`).
- */
+/** Con qué nombre y cabeza firma un miembro lo que publique, o `null` si aún no tiene personaje. */
 export async function commentAuthor(db: Drizzle, memberId: string): Promise<CommentAuthor | null> {
   const [row] = await db
     .select(authorColumns)
     .from(member)
     .innerJoin(memberProfile, profileJoin)
-    .where(
-      and(
-        eq(member.id, memberId),
-        sql`exists (select 1 from ${memberProfile} as made where made.member_id = ${memberId} and made.breed_id is not null)`,
-      ),
-    )
+    .where(and(eq(member.id, memberId), hasCharacter(member.id)))
   return row ? toAuthor(row) : null
 }
 
@@ -374,6 +372,7 @@ export async function listModeration(
       createdAt: memberComment.createdAt,
       editedAt: memberComment.editedAt,
       blocked: sql<boolean>`${authorBlocked}`,
+      accountName: member.name,
       ...authorColumns,
     })
     .from(memberComment)
@@ -402,7 +401,8 @@ export async function listModeration(
     return {
       id: row.id,
       memberId: row.memberId,
-      author: toAuthor(row),
+      // El panel necesita distinguir a quien no tiene personaje.
+      author: toAuthor(row, row.accountName),
       guideId: row.guideId,
       body: row.body,
       status: row.status as CommentStatus,
