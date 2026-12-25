@@ -4,12 +4,9 @@
 // relativo y, si la ruta pasa por una redirección que conocemos (la tabla de URL antiguas o una
 // dirección cambiada), va directo a la página final. Si no la sirve no hay enlace: desde el
 // cambio de dominio, Squarespace es esta misma web y llevaría a un 404 de aquí, así que se pinta
-// el texto sin enlace. Lo usan las páginas, el importador (scripts/import/dofus-guides/site-links.ts)
-// y el informe de enlaces (pnpm links:legacy). Código puro.
+// el texto sin enlace. Código puro.
 import { isReservedSlug } from '@/lib/guides/slug'
 import { lookupLegacyUrl } from '@/lib/redirects/table'
-
-import { LEGACY_SITE_ORIGIN } from './legacy'
 
 /** Si /<slug> es una página que el sitio enseña (o una dirección cambiada que lleva a una). */
 export type LiveSlug = (slug: string) => boolean
@@ -31,7 +28,7 @@ export type SlugRedirect = (slug: string) => string | null | undefined
 /** Un LiveSlug que además sabe a dónde llevan las direcciones cambiadas. */
 export type LiveSlugWithRedirects = LiveSlug & { redirect?: SlugRedirect }
 
-/** El mismo LiveSlug con las redirecciones de dirección cambiada, para siteLinkHref. */
+/** El mismo LiveSlug con las redirecciones de dirección cambiada, para resolveSiteLink. */
 export function withRedirects(live: LiveSlug, redirect: SlugRedirect): LiveSlugWithRedirects {
   return Object.assign((slug: string) => live(slug), { redirect })
 }
@@ -124,20 +121,6 @@ export function resolveSiteLink(
   return null
 }
 
-/**
- * resolveSiteLink para lo que aún mira a Squarespace, el importador y el informe de pnpm
- * links:legacy: lo que no lleva a nada se queda con su dirección de la web de siempre (un
- * absoluto tal cual, uno relativo pasado a absoluto), y el informe lo cuenta como por
- * resolver. Las páginas pintan resolveSiteLink: sin enlace.
- */
-export function siteLinkHref(href: string, live: LiveSlug, redirect?: SlugRedirect): string {
-  const path = ownSitePath(href)
-  const subroute = path !== null && splitPath(path).pathname.slice(1).includes('/')
-  const resolved = subroute ? null : resolveSiteLink(href, live, redirect)
-  if (resolved !== null) return resolved
-  return href.startsWith('/') ? `${LEGACY_SITE_ORIGIN}${href}` : href
-}
-
 /** La ruta sin consulta ni ancla y el ancla («#x», o «» si no tiene). */
 function splitPath(path: string): { pathname: string; hash: string } {
   const hashAt = path.indexOf('#')
@@ -170,7 +153,7 @@ function linkUrl(node: Json): string | null {
 
 /**
  * Los mismos datos con cada enlace de texto rico (nodos `link` y `autolink` de Lexical) pasado
- * por siteLinkHref, estén donde estén: el cuerpo, los pasos, los bloques. Un enlace que no lleva
+ * por resolveSiteLink, estén donde estén: el cuerpo, los pasos, los bloques. Un enlace que no lleva
  * a nada se sustituye por su texto. No toca el original (puede venir de la caché) y devuelve el
  * mismo objeto donde nada cambia.
  */

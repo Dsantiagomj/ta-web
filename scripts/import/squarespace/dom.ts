@@ -39,8 +39,3 @@ export function parseHtml(html: string): Document {
   const parser = new (sharedWindow().DOMParser)()
   return parser.parseFromString(html, 'text/html') as unknown as Document
 }
-
-/** Texto visible de un nodo con los espacios (también los no separables) colapsados. */
-export function normalizedText(node: Node): string {
-  return (node.textContent ?? '').replace(/\s+/g, ' ').trim()
-}

@@ -1,7 +1,6 @@
 // Los grupos de Necesitarás de las guías de Dofus: una lista fija, en el orden de las guías
 // que Torre tiene bien ordenadas (Domakuro, Moteado, Vulbis: combates, mazmorras, recursos y
-// lo demás). El panel la ofrece para elegir, la página pinta los grupos en este orden y la
-// importación (scripts/import/dofus-guides/normalize-needs.ts) reparte las filas en ella.
+// lo demás). El panel la ofrece para elegir y la página pinta los grupos en este orden.
 // Código puro.
 import { dofusNeedGroupLabels } from './strings'
 
@@ -33,35 +32,6 @@ export const byNeedGroup = (a: { name: NeedGroup }, b: { name: NeedGroup }) =>
 
 export const isNeedGroup = (value: unknown): value is NeedGroup =>
   NEED_GROUPS.includes(value as NeedGroup)
-
-/** Sin mayúsculas, tildes, cantidad («1 x») ni signos: para comparar títulos. */
-function headingKey(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLocaleLowerCase('es')
-    .replace(/^\s*\d+\s*[x×]\s+/u, '')
-    .replace(/[^a-z\s]+/g, ' ')
-    .trim()
-    .replace(/\s+/g, ' ')
-}
-
-// Cada grupo por su nombre y su singular: «Mazmorra» también es «Mazmorras».
-const BY_HEADING = new Map<string, NeedGroup>(
-  NEED_GROUPS.flatMap((group) => {
-    const key = headingKey(needGroupLabel(group))
-    return [key, key.replace(/s$/, '')].map((form) => [form, group] as const)
-  }),
-)
-
-/**
- * El grupo que nombra un título de Torre («Combates», «1 x Mazmorra:»), o null si no es uno
- * de la lista: «Recursos y otras movidas» mezcla varios.
- */
-export function headingGroup(heading: string | null | undefined): NeedGroup | null {
-  if (!heading?.trim()) return null
-  return BY_HEADING.get(headingKey(heading)) ?? null
-}
 
 // Los supertipos de objeto de DofusDB (item-super-types).
 const RESOURCES = new Set([9])

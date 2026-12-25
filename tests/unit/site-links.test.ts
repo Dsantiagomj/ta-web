@@ -7,7 +7,6 @@ import {
   ownSitePath,
   servedPath,
   resolveSiteLink,
-  siteLinkHref,
   withRedirects,
   withSiteLinks,
 } from '@/lib/site/site-links'
@@ -100,24 +99,6 @@ describe('resolveSiteLink', () => {
     for (const href of ['https://www.youtube.com/watch?v=x', '#arriba', 'mailto:a@b.es']) {
       expect(resolveSiteLink(href, live)).toBe(href)
     }
-  })
-})
-
-describe('siteLinkHref (importador e informe)', () => {
-  it('lo que no lleva a nada conserva su dirección de la web de siempre, para contarlo', () => {
-    expect(siteLinkHref('/emote-bailar?a=1', live)).toBe(
-      'https://www.torrentearcano.com/emote-bailar?a=1',
-    )
-    expect(siteLinkHref('https://www.torrentearcano.com/cart', live)).toBe(
-      'https://www.torrentearcano.com/cart',
-    )
-  })
-
-  it('lo que el sitio sirve va relativo, y por su destino si pasa por una redirección', () => {
-    expect(siteLinkHref('https://www.torrentearcano.com/la-eterna-cosecha', live)).toBe(
-      '/la-eterna-cosecha',
-    )
-    expect(siteLinkHref('/metalogro-alineamiento', live)).toBe('/metalogros#alineamiento')
   })
 })
 

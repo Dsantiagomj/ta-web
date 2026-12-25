@@ -21,7 +21,6 @@ import {
   withoutDeletedDungeons,
 } from '@/collections/QuestGuides'
 import { fillFromQuest } from '@/collections/quest-guide-autofill'
-import { livePicks } from '@/lib/guides/need-notes'
 import { guideStrings } from '@/lib/guides/strings'
 import { panelStrings } from '@/lib/admin/strings'
 
@@ -318,17 +317,6 @@ describe('colección quest-guides', () => {
       ]
       expect(call(value, stored)).toEqual(value)
       expect(call(value, undefined)).toEqual(value)
-    })
-  })
-
-  it('livePicks separa las elecciones cuya nota sigue en Notas de las que ya no', () => {
-    const picks = [
-      { note: '1 x Mazmorra Ben Ripata.', dungeon: 7 },
-      { note: 'Mazmorra Kumijo', dungeon: 8 },
-    ]
-    expect(livePicks(picks, '2 x Mazmorra ben ripata\n1 x Combate (solo).')).toEqual({
-      live: [picks[0]],
-      stale: [picks[1]],
     })
   })
 

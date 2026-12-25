@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  NEED_GROUPS,
-  byNeedGroup,
-  headingGroup,
-  itemGroup,
-  needGroupLabel,
-} from '@/lib/dofus-guides/need-groups'
+import { NEED_GROUPS, byNeedGroup, itemGroup, needGroupLabel } from '@/lib/dofus-guides/need-groups'
 
 // Los grupos de Necesitarás de las guías de Dofus: una lista fija, en el orden de las guías
 // que Torre tiene bien ordenadas (Domakuro, Moteado, Vulbis), con los nombres en español.
@@ -47,25 +41,6 @@ describe('NEED_GROUPS', () => {
       'recursos',
       'otros',
     ])
-  })
-})
-
-describe('headingGroup', () => {
-  it('el título de Torre que ya es un grupo, sin mayúsculas, tildes, cantidad ni «:»', () => {
-    expect(headingGroup('Combates')).toBe('combates')
-    expect(headingGroup('MAZMORRAS:')).toBe('mazmorras')
-    expect(headingGroup('1 x Mazmorra')).toBe('mazmorras')
-    expect(headingGroup('Recursos')).toBe('recursos')
-    expect(headingGroup('Oficios')).toBe('oficios')
-    expect(headingGroup('Emotes')).toBe('emotes')
-    expect(headingGroup('Otros')).toBe('otros')
-  })
-
-  it('un título que mezcla varias cosas no es ningún grupo', () => {
-    expect(headingGroup('Recursos y otras movidas')).toBeNull()
-    expect(headingGroup('Otros detalles y oficios')).toBeNull()
-    expect(headingGroup('Dependiendo de tu nivel')).toBeNull()
-    expect(headingGroup(null)).toBeNull()
   })
 })
 
