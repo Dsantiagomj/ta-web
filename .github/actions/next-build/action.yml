@@ -1,0 +1,14 @@
+name: El build de Next
+description: >-
+  Descarga el build que hizo el job Build de esta misma ejecución y lo deja en .next. El
+  entorno no cambia lo compilado: cada servidor lo lee al arrancar.
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: next-build
+
+    - name: Dejarlo en .next
+      shell: bash
+      run: tar --zstd -xf next-build.tar.zst && rm next-build.tar.zst
