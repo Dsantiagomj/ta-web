@@ -5,11 +5,11 @@ import type {
   PayloadRequest,
 } from 'payload'
 
-// Topes de la API REST de Payload (y de GraphQL) para quien lee sin cuenta del panel. En
-// producción el host del sitio ya no sirve esa API (src/lib/site/panel-host.ts); esto cubre los
-// hosts que sí: el del panel y dev, que es público. Las cuentas del panel no tienen tope (sus
-// campos de relación piden de una vez todos los documentos que tienen elegidos) y el local API,
-// con el que se pintan las páginas, tampoco.
+// Topes de la API REST de Payload para quien lee sin cuenta del panel (y de GraphQL, por si
+// vuelve: está apagado en src/payload.config.ts). En producción el host del sitio ya no sirve
+// esa API (src/lib/site/panel-host.ts); esto cubre los hosts que sí: el del panel y dev, que es
+// público. Las cuentas del panel no tienen tope (sus campos de relación piden de una vez todos
+// los documentos que tienen elegidos) y el local API, con el que se pintan las páginas, tampoco.
 
 /** La profundidad cuando la petición no la pide. */
 export const REST_DEFAULT_DEPTH = 1

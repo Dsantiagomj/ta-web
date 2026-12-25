@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import { REST_GET } from '@payloadcms/next/routes'
+import { GRAPHQL_POST, REST_GET } from '@payloadcms/next/routes'
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -142,5 +142,20 @@ describe('la API REST con una cuenta del panel', () => {
     const response = await restGet('/quests', 'limit=500', await panelCookie())
     expect(response.status).toBe(200)
     expect(((await response.json()) as { limit: number }).limit).toBe(500)
+  })
+})
+
+// Nada usa GraphQL: ni las páginas ni el panel, que va por REST y acciones de servidor.
+describe('GraphQL', () => {
+  it('no responde, ni sin cuenta ni con una del panel', async () => {
+    const query = (headers: Headers) => {
+      headers.set('content-type', 'application/json')
+      const body = JSON.stringify({ query: '{ __typename }' })
+      return GRAPHQL_POST(config)(
+        new Request(`${ORIGIN}/api/graphql`, { method: 'POST', headers, body }),
+      )
+    }
+    expect((await query(new Headers())).status).toBe(404)
+    expect((await query(new Headers(await panelCookie()))).status).toBe(404)
   })
 })
