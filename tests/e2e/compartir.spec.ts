@@ -166,3 +166,26 @@ test('/premium lleva su descripción, su canónica y la tarjeta del sitio; una d
   expect((await page.goto('/premium/otra-cosa'))?.status()).toBe(404)
   await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/)
 })
+
+// Las filas que dicen con palabras qué es gratis y qué es Premium caben en sus columnas del móvil.
+test('en el móvil, la tabla de /premium no junta los textos de una columna con la otra', async ({
+  page,
+}) => {
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('/premium')
+    const rows = page.locator('.pr__row')
+    expect(await rows.count()).toBeGreaterThan(3)
+    const overflows = await rows.evaluateAll((all) =>
+      all.flatMap((row) =>
+        [...row.children].flatMap((cell) => {
+          const text = document.createRange()
+          text.selectNodeContents(cell)
+          const spill = text.getBoundingClientRect().right - cell.getBoundingClientRect().right
+          return spill > 1 ? [`${cell.textContent}: ${Math.round(spill)}px`] : []
+        }),
+      ),
+    )
+    expect(overflows, `a ${width}px`).toEqual([])
+  }
+})

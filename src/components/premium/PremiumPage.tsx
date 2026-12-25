@@ -128,7 +128,11 @@ export function PremiumPage({
               </span>
             </div>
             {s.compare.rows(freeDevices, PREMIUM_PROFILE_LIMIT).map((row) => (
-              <div className="pr__row" role="row" key={row.name}>
+              <div
+                className={row.words ? 'pr__row pr__row--words' : 'pr__row'}
+                role="row"
+                key={row.name}
+              >
                 <span role="rowheader">
                   <strong>{row.name}</strong>
                   {row.hint && <small>{row.hint}</small>}

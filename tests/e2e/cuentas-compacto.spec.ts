@@ -1,14 +1,15 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
 import { ORIGIN } from './fixtures/cuentas-api'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
 import { farFromFooter } from './fixtures/kofi'
+import { locationOf } from './location'
 import { seedGuide } from './seed/guides'
 
 // El modo compacto (PREM-2, DESIGN.md, Compact mode) contra el servidor con las cuentas
-// encendidas. /compacto/<slug> decide en el servidor: con Premium, la guía compacta; sin él, el
-// candado, y la guía no viaja ni en el HTML ni en el RSC (cuentas-premium S2).
+// encendidas. /compacto/<slug> decide en el servidor: con Premium, la guía compacta; sin él, a
+// la guía completa, y la compacta no viaja (cuentas-premium S2).
 const COMPACT = `/compacto/${seedGuide.slug}`
 
 // Lo que solo está en la guía: el texto de dos pasos, el consejo de Torre, la entrada, el
@@ -23,8 +24,6 @@ const GUIDE_ONLY = [
   seedGuide.image.alt,
 ]
 
-const lock = (page: Page) => page.getByRole('region', { name: 'El modo compacto es de Premium' })
-
 // La guía completa ya no ofrece el modo compacto (guia-propuesta-d, S2): la página sigue
 // existiendo y se prueba aquí, pero nada de la web lleva a ella.
 test('la guía completa no enseña el selector ni enlaza al modo compacto', async ({ page }) => {
@@ -34,46 +33,26 @@ test('la guía completa no enseña el selector ni enlaza al modo compacto', asyn
   await expect(page.locator('a[href^="/compacto"]')).toHaveCount(0)
 })
 
-test('sin cuenta: el candado, sin la guía, por petición y sin indexar', async ({ page }) => {
-  const response = await page.goto(`${ORIGIN}${COMPACT}`)
-  expect(response!.status()).toBe(200)
-  expect(response!.headers()['cache-control']).toMatch(/private/)
-  expect(response!.headers()['cache-control']).toMatch(/no-store/)
-  // El HTML lleva también el RSC de la página: nada de la guía en ninguno de los dos.
-  const body = await response!.text()
+test('sin cuenta: lleva a la guía completa, sin guardarse en ninguna caché', async ({ page }) => {
+  const response = await page.request.get(`${ORIGIN}${COMPACT}`, { maxRedirects: 0 })
+  expect(response.status()).toBe(307)
+  expect(locationOf(response.headers())).toBe(`/${seedGuide.slug}`)
+  expect(response.headers()['cache-control']).toMatch(/private/)
+  expect(response.headers()['cache-control']).toMatch(/no-store/)
+  // Quien no tiene el derecho no recibe la guía compacta, tampoco en el cuerpo de la redirección.
+  const body = await response.text()
   for (const text of GUIDE_ONLY) expect(body).not.toContain(text)
 
+  await page.goto(`${ORIGIN}${COMPACT}`)
+  await expect(page).toHaveURL(`${ORIGIN}/${seedGuide.slug}`)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(seedGuide.title)
-  await expect(lock(page)).toBeVisible()
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-    'href',
-    new RegExp(`/${seedGuide.slug}$`),
-  )
-  await expect(lock(page).getByRole('link', { name: 'Ver Premium' })).toHaveAttribute(
-    'href',
-    '/premium',
-  )
-  await expect(lock(page).getByRole('link', { name: 'Ver la guía completa' })).toHaveAttribute(
-    'href',
-    `/${seedGuide.slug}`,
-  )
-  await expect(lock(page).getByRole('link', { name: 'Entra con tu cuenta' })).toHaveAttribute(
-    'href',
-    `/entrar?next=${encodeURIComponent(COMPACT)}`,
-  )
 })
 
-test('con cuenta gratis: el mismo candado, sin «Entra con tu cuenta»', async ({
-  playwright,
-  browser,
-}) => {
+test('con cuenta gratis: también a la guía completa', async ({ playwright, browser }) => {
   const { context, page } = await signedInBrowser(playwright, browser)
-  const response = await page.goto(COMPACT)
-  const body = await response!.text()
-  for (const text of GUIDE_ONLY) expect(body).not.toContain(text)
-  await expect(lock(page)).toBeVisible()
-  await expect(lock(page).getByRole('link', { name: 'Entra con tu cuenta' })).toHaveCount(0)
+  await page.goto(COMPACT)
+  await expect(page).toHaveURL(new RegExp(`//[^/]+/${seedGuide.slug}$`))
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(seedGuide.title)
   await context.close()
 })
 
@@ -84,11 +63,10 @@ test('con Premium: la guía compacta, sin fondo ni render, con las capturas pleg
   const { context, page, email } = await signedInBrowser(playwright, browser)
   await grantPremium(email)
   const response = await page.goto(COMPACT)
-  // El control de las pruebas del candado: con Premium, todo eso sí está.
+  // El control de la prueba de arriba: con Premium, todo eso sí está.
   const body = await response!.text()
   for (const text of GUIDE_ONLY) expect(body).toContain(text)
 
-  await expect(lock(page)).toHaveCount(0)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(seedGuide.title)
   await expect(page.getByText(STEP_3)).toBeVisible()
   const views = page.getByRole('navigation', { name: 'Vista de la guía' })
@@ -123,14 +101,9 @@ test('con Premium: la guía compacta, sin fondo ni render, con las capturas pleg
 // /compacto, que sigue en el código).
 const OVERLAY = 'Abrir la guía en una ventana pequeña encima del juego'
 
-test('«Encima del juego» no está en la guía completa sin Premium ni en el candado', async ({
-  page,
-}) => {
+test('«Encima del juego» no está en la guía completa sin Premium', async ({ page }) => {
   await page.goto(`${ORIGIN}/${seedGuide.slug}`)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(seedGuide.title)
-  await expect(page.getByRole('button', { name: OVERLAY })).toHaveCount(0)
-  await page.goto(`${ORIGIN}${COMPACT}`)
-  await expect(lock(page)).toBeVisible()
   await expect(page.getByRole('button', { name: OVERLAY })).toHaveCount(0)
 })
 
@@ -237,10 +210,17 @@ test('una dirección que no es una guía de misión es 404', async ({ page }) =>
   await expect(page.locator('main').getByRole('searchbox')).toBeVisible()
 })
 
-test('el Ko-fi flotante no sale: tapaba los controles de la derecha (UX-10)', async ({ page }) => {
+test('el Ko-fi flotante no sale: tapaba los controles de la derecha (UX-10)', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
   await page.setViewportSize({ width: 390, height: 640 })
-  await page.goto(`${ORIGIN}${COMPACT}`)
+  await page.goto(COMPACT)
+  await expect(page).toHaveURL(new RegExp(`${COMPACT}$`))
   await expect(page.locator('.kofi-dock')).toHaveCount(1)
   await farFromFooter(page)
   await expect(page.locator('.kofi-fab')).toBeHidden()
+  await context.close()
 })

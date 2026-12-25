@@ -80,7 +80,7 @@ function Start({ giver }: { giver: GiverData }) {
  * El subtítulo: «Misión de Astrub - Nivel 20 - Misión 2 de 3». El logro va en las migas. En
  * el móvil se parte entre sus partes, nunca con el guion al empezar la línea (MetaParts).
  */
-export function QuestSubtitle({ meta }: { meta: QuestHeaderData['meta'] }) {
+function QuestSubtitle({ meta }: { meta: QuestHeaderData['meta'] }) {
   const parts: string[] = []
   if (meta.zone) parts.push(s.zone(meta.zone))
   if (meta.level) parts.push(s.level(meta.level))

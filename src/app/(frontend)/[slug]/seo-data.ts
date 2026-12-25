@@ -115,8 +115,8 @@ export async function slugSeo(
   const found = await source.checklist(slug)
   if (found && checklistRoute(found.checklist, found.preview, SITE_URL).kind === 'page') {
     const { name, description, kind } = found.checklist
-    // Una checklist de almas se llama por su nombre («Almas del Ocre»).
-    const title = kind === 'souls' ? name : checklistPageStrings.title(name)
+    const title =
+      kind === 'souls' ? checklistPageStrings.soulsTitle(name) : checklistPageStrings.title(name)
     return pageSeo(found.checklist, {
       title,
       description: description || checklistPageStrings.seoDescription(name),

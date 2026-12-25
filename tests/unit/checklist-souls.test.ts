@@ -281,4 +281,10 @@ describe('soulsView', () => {
     })
     expect(view.breadcrumb.parents.at(-1)).toEqual({ name: 'Dofus Ocre', href: '/dofus-ocre' })
   })
+
+  it('con el nombre de su Dofus, el título dice que es la checklist; el nombre no cambia', () => {
+    const { checklist, ...rest } = data()
+    const view = soulsView({ ...rest, checklist: { ...checklist, name: 'Dofus Ocre' } })
+    expect(view).toMatchObject({ title: 'Checklist del Dofus Ocre', name: 'Dofus Ocre' })
+  })
 })

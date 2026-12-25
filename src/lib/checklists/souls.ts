@@ -240,7 +240,7 @@ export function soulsView(data: SoulsData): SoulsView {
   const guide = populated(checklist.dofusGuide)
   const publishedGuide = guide?.state === 'published' ? guide : null
   const egg = image(dofusEgg(guide))
-  const title = checklist.name
+  const title = s.soulsTitle(checklist.name)
   return {
     id: checklist.id,
     slug: checklist.slug,

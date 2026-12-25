@@ -99,11 +99,6 @@ async function ArticleData({ slug, source }: { slug: string; source: SlugSource 
   )
 }
 
-/**
- * Una guía, un logro, una guía de Dofus, una página suelta o una checklist; si no hay nada
- * con ese slug, lo que diga `missing`: en la página pública, un 308 a su dirección nueva si
- * Torre la cambió, o 404 (redirectOrNotFound); en la vista previa, 404.
- */
 /** Los enlaces de Torre a su propia web, relativos donde este sitio sirve la ruta. */
 async function linked<T>(data: T): Promise<T> {
   return withSiteLinks(data, await loadLiveSlug())
@@ -144,11 +139,11 @@ export function questGuideHasShots(page: QuestGuidePage): boolean {
   )
 }
 
-/** Solo el subtítulo de la guía: lo que el candado de /compacto enseña de ella. */
-export function questGuideMeta(page: QuestGuidePage) {
-  return questGuideHeader(page).meta
-}
-
+/**
+ * Una guía, un logro, una guía de Dofus, una página suelta o una checklist; si no hay nada
+ * con ese slug, lo que diga `missing`: en la página pública, un 308 a su dirección nueva si
+ * Torre la cambió, o 404 (redirectOrNotFound); en la vista previa, 404.
+ */
 export async function SlugContent({
   slug,
   source,

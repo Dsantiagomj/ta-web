@@ -82,7 +82,7 @@ export const siteShellStrings = {
         achievements === 1 ? ' logro.' : ' logros.',
       ] as const,
     misionesSearch: 'Buscar una misión',
-    misionesSearchHint: 'También un Dofus o un checklist.',
+    misionesSearchHint: 'También un Dofus o una checklist.',
     misionesAll: 'Ver todo',
     dofusFeatured: 'Guías por Dofus',
     // Sin cifras: Torre suma Dofus con el tiempo.

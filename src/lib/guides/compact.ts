@@ -22,7 +22,7 @@ export function compactNextHref(href: string): string {
 /** Lo que hace falta saber de quien mira: lo da `getViewer` (src/lib/members/viewer.ts). */
 type ViewerPremium = { signedIn: false } | { signedIn: true; premium: boolean }
 
-/** Solo un miembro con Premium ahora ve la guía compacta; el resto, el candado. */
+/** Solo un miembro con Premium ahora ve la guía compacta; el resto va a la completa. */
 export function seesCompact(viewer: ViewerPremium): boolean {
   return viewer.signedIn && viewer.premium
 }

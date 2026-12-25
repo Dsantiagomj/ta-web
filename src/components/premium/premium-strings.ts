@@ -1,6 +1,13 @@
 // Los textos de /premium, copiados del prototipo premium-bloqueos. Ni una palabra sobre cobros
 // ni sobre cómo se concedió Premium: todavía no se puede pagar y la página es la misma para todos.
-type CompareRow = { name: string; hint?: string; free: string; premium?: string }
+type CompareRow = {
+  name: string
+  hint?: string
+  free: string
+  premium?: string
+  /** Dice qué se puede hacer, con palabras: en el móvil va más pequeño para caber en su columna. */
+  words?: true
+}
 
 export const premiumStrings = {
   // Lo que enseñan los buscadores y la vista previa al compartir.
@@ -103,6 +110,18 @@ export const premiumStrings = {
         free: '—',
       },
       {
+        name: 'Tablero de anuncios',
+        free: 'Responder',
+        premium: 'Publicar y responder',
+        words: true,
+      },
+      {
+        name: 'Intercambio de almas',
+        free: 'Proponer cambios',
+        premium: 'Proponer y ofrecer tus repetidas',
+        words: true,
+      },
+      {
         name: 'Temas Premium',
         hint: 'Bonta, Brâkmar y Ocre para la web, además de Amakna y Arcano.',
         free: '—',
@@ -133,6 +152,9 @@ export const premiumStrings = {
       'Todas las guías, completas.',
       'Las checklists, con tu progreso guardado en tu cuenta.',
       'Comentar en las guías.',
+      'Responder a los anuncios del tablero.',
+      'Proponer intercambios de almas.',
+      'Los juegos y su clasificación.',
     ],
   },
   faq: {
