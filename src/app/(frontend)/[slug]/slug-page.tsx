@@ -225,7 +225,7 @@ export async function SlugContent({
  * cabecera (el PNJ que da la misión, el título, el subtítulo y Prerrequisitos, Necesitarás
  * y Recompensas, con los objetos en la bolsa), la entrada, los pasos separados por una
  * línea y el cierre. Lo que la guía no guarda no se pinta. Una sola isla de cliente; la de
- * la vista previa solo en draft mode. La guía no ofrece el modo compacto: en ella, «Encima del
+ * la vista previa solo en /vista-previa/<slug>. La guía no ofrece el modo compacto: en ella, «Encima del
  * juego» (PREM-5) llega con la cuenta, en un hueco de la cabecera.
  *
  * `compact` es /compacto/<slug> (DESIGN.md, Compact mode), que sigue en el código pero ya no se

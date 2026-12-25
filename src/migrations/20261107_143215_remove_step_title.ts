@@ -4,8 +4,8 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
 // El bloque Paso pierde su título opcional: la página nunca lo enseñó y nada lo lee. Antes
 // de borrar las tablas, cada título no vacío pasa a ser el primer bloque de texto de su paso,
-// un párrafo con el título en negrita, como lo deja el importador con las marcas «ETAPA n:»
-// (stepTitleBlock en scripts/import/squarespace/to-quest-guide.ts). Los bloques del paso
+// un párrafo con el título en negrita, como lo dejaba el importador con las marcas «ETAPA n:»
+// (retirado en 2026-12). Los bloques del paso
 // bajan un puesto. Se hace en la guía y en todas sus versiones; el bloque nuevo de un paso
 // lleva el mismo ID en la guía y en sus versiones, como uno guardado desde el panel.
 //

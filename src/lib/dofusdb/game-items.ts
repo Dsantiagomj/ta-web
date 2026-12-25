@@ -1,7 +1,7 @@
 // Los objetos del juego que piden las guías, las checklists y el panel: el propio Dofus, las
 // filas de Necesitarás y lo que Torre elige en el selector de objetos. La base solo tiene los
 // objetos que usan las misiones (pnpm data:quests); lo que falta se trae de DofusDB una vez, con
-// su icono en Media, igual que hace ese refresco. Lo comparten la importación (scripts/import) y
+// su icono en Media, igual que hace ese refresco. Lo comparten la importación de checklists (scripts/import) y
 // el selector del panel (item-picker.ts), para que traigan un objeto igual.
 import type { Payload } from 'payload'
 

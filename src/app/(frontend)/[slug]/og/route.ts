@@ -18,7 +18,7 @@ export function generateStaticParams() {
 
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const found = await slugSeo((await params).slug)
-  // Un borrador nunca llega aquí: force-static no tiene draft mode.
+  // Un borrador nunca llega aquí: solo la vista previa del panel lee borradores.
   if (!found) return new Response(null, { status: 404 })
   const { art } = found.card
   const file = art ? await readShareArt(art.src) : null

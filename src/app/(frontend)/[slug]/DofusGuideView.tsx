@@ -24,7 +24,7 @@ import { LivePreviewRefresh } from './LivePreviewRefresh'
  * y el Dofus anterior y el siguiente. La ficha (Prerrequisitos, Necesitarás y Recompensas) es
  * una columna a la derecha desde 64rem; en el móvil va entre la cabecera y lo demás, plegada.
  * Todo sale de la colección. La única isla es la de las guías (copiar objetos, el vídeo, las
- * capturas y la ficha abierta desde 64rem); la de la vista previa, solo en draft mode.
+ * capturas y la ficha abierta desde 64rem); la de la vista previa, solo en /vista-previa/<slug>.
  */
 export function DofusGuideView({ data, preview }: { data: DofusGuideData; preview: boolean }) {
   const view = dofusGuideView(data)

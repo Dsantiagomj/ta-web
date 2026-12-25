@@ -25,7 +25,7 @@ import { LivePreviewRefresh } from './LivePreviewRefresh'
  * siguiente. En el escritorio la ficha es una columna a la derecha y las misiones van justo
  * debajo del título (logro--sheet); en el móvil, la ficha va entre la cabecera y lo demás.
  * La única isla es la de la guía, para la bolsa de recompensas y la ficha abierta desde
- * 64rem; la de la vista previa, solo en draft mode.
+ * 64rem; la de la vista previa, solo en /vista-previa/<slug>.
  */
 export function AchievementView({
   data,

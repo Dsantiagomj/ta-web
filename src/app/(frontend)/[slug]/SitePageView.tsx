@@ -14,7 +14,7 @@ import { LivePreviewRefresh } from './LivePreviewRefresh'
  * Una página suelta (DESIGN.md, Site page): la página plana de las guías de misión, con las
  * migas, el título y el cuerpo con los mismos bloques, sin cabecera de misión. La única isla
  * es la de las guías (copiar coordenadas, el vídeo y las capturas); la de la vista previa,
- * solo en draft mode.
+ * solo en /vista-previa/<slug>.
  */
 export function SitePageView({ page, preview }: { page: SitePageDoc; preview: boolean }) {
   return (
