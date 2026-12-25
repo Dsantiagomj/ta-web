@@ -116,12 +116,15 @@ const NEVER_FROM_THE_SERVER = [
 ]
 
 const PANEL = 'src/components/admin/'
+const MEMBERS = 'components/members/'
 
 /** Si `action` o `formAction` es una función y no una dirección. */
 const isFunction = (value: string | null | undefined) => /^\{(?!\s*[`'"])/.test(value ?? '')
 
 /** Qué le falta a un archivo con formularios que envía JavaScript. */
 function missing(file: string, source: string): string[] {
+  // Leer el árbol es lo que tarda: solo el de los archivos que pueden tener algo que mirar.
+  if (!/<form\b|<ScriptForm\b|\bformAction\b/.test(source) && !file.includes(MEMBERS)) return []
   const tags = tagsOf(source)
   const out: string[] = []
   for (const { name, attributes } of tags) {
@@ -137,7 +140,7 @@ function missing(file: string, source: string): string[] {
     if (!NEVER_FROM_THE_SERVER.includes(file)) out.push('un <form> que no es ScriptForm')
     else if (attributes.get('method') !== 'post') out.push('un <form> sin método')
   }
-  if (!tags.some(({ name }) => name === 'ScriptForm') && !file.includes('components/members/')) {
+  if (!tags.some(({ name }) => name === 'ScriptForm') && !file.includes(MEMBERS)) {
     return out
   }
   for (const { name, attributes } of tags) {
