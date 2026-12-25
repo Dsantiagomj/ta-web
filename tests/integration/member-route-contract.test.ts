@@ -499,6 +499,7 @@ const ROUTES: Route[] = [
     method: 'POST',
     limit: { key: 'comments', max: 5, windowMs: HOUR },
     body: { guideId: GUIDE, body: 'Hola' },
+    character: true,
     field: { guideId: 'x' },
     maxBytes: 8 * KB,
     steps: [

@@ -131,6 +131,11 @@ export function useComments(guideId: number) {
       showToast(s.published)
       return null
     }
+    // Se quedó sin personaje desde que abrió la guía: sale el aviso para crearlo.
+    if (r.status === 409 && r.data?.error === 'character_required') {
+      setViewer((v) => (v?.signedIn ? { ...v, author: null } : v))
+      return null
+    }
     const failed = errorMessage('post', r.status, r.data?.error)
     if (failed.blocked) {
       setViewer((v) => (v?.signedIn ? { ...v, canWrite: false } : v))

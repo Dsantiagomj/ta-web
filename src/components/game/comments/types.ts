@@ -15,9 +15,12 @@ export type PublicComment = {
   reported: boolean
 }
 
-/** Quien lee el hilo: sin sesión, o con ella y con permiso o no para escribir. */
+/**
+ * Quien lee el hilo: sin sesión, o con ella y con permiso o no para escribir. `author` es `null` si
+ * aún no tiene personaje: antes de comentar lo crea.
+ */
 export type CommentViewer =
-  { signedIn: false } | { signedIn: true; canWrite: boolean; author: CommentAuthor }
+  { signedIn: false } | { signedIn: true; canWrite: boolean; author: CommentAuthor | null }
 
 /** `i` es el sitio del comentario en su tanda: escalona la entrada, hasta seis. */
 export type CommentEntry = { c: PublicComment; i: number }

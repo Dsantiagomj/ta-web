@@ -106,7 +106,7 @@ export async function handleCommentsGet(
 /**
  * GET /api/comentarios/miembro?guide=<id>&before=<cursor>: el mismo hilo como lo ve quien ha
  * entrado, sin pasar por ninguna caché: cuáles son suyos y puede editar, cuáles reportó, con qué
- * nombre firma y si puede escribir. Sin sesión, 401.
+ * nombre firma (`null` si le falta el personaje) y si puede escribir. Sin sesión, 401.
  */
 export function handleMemberCommentsGet(
   request: Request,
@@ -129,7 +129,10 @@ export function handleMemberCommentsGet(
   })
 }
 
-/** POST /api/comentarios `{guideId, body}`: publica al momento (S20.1). */
+/**
+ * POST /api/comentarios `{guideId, body}`: publica al momento (S20.1), con el nombre del personaje.
+ * Sin personaje, 409 `character_required`, como el tablero y los intercambios.
+ */
 export function handleCommentsPost(request: Request, deps: CommentsDeps = {}): Promise<Response> {
   return memberRoute(request, deps, WRITE, async ({ db, memberId, now }) => {
     const fields = await readJson(request, ['guideId', 'body'])
@@ -139,21 +142,20 @@ export function handleCommentsPost(request: Request, deps: CommentsDeps = {}): P
     const body = parseCommentBody(fields.body)
     if (body === null) return reply(400, { error: 'invalid_body' })
     if (await isBarred(db, memberId)) return reply(403, { error: 'blocked' })
+    const author = await commentAuthor(db, memberId)
+    if (!author) return reply(409, { error: 'character_required' })
     // El límite antes de preguntar a Payload: ids inventados no dan consultas sin tope.
     const refused = await overLimit(db, memberId, WRITES, now)
     if (refused) return refused
     if (!(await (deps.guidePublished ?? guidePublishedInPayload)(guideId))) {
       return reply(404, { error: 'unknown_guide' })
     }
-    const [row, author] = await Promise.all([
-      createComment(db, { memberId, guideId, body }, now),
-      commentAuthor(db, memberId),
-    ])
+    const row = await createComment(db, { memberId, guideId, body }, now)
     // Lo bloquearon después de mirarlo.
     if (!row) return reply(403, { error: 'blocked' })
     const comment: PublicComment = {
       id: row.id,
-      author: author ?? { name: '', head: null },
+      author,
       body,
       createdAt: row.createdAt.toISOString(),
       editedAt: null,

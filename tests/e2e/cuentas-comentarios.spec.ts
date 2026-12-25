@@ -150,6 +150,34 @@ test.describe('comentarios en la guía', () => {
   })
 
   // SA-13: la CDN guarda el hilo público un minuto y no mira la cookie.
+  test('sin personaje lo crea, vuelve a la guía y comenta con su nombre', async ({
+    playwright,
+    browser,
+  }) => {
+    const { context, page } = await signedInBrowser(playwright, browser, { character: null })
+    await open(page)
+    await expect(section(page).getByLabel('Tu comentario')).toHaveCount(0)
+    await expect(section(page)).toContainText(
+      'Crea tu personaje para comentar. Tus comentarios salen con su nombre, no con el de tu cuenta.',
+    )
+    expect((await scan(page)).violations).toEqual([])
+
+    await section(page).getByRole('link', { name: 'Crear mi personaje' }).click()
+    await page.getByLabel('Nombre del personaje').fill('Aria')
+    await page.getByLabel('Servidor').selectOption('Salar')
+    await page.getByTitle('Mujer').click()
+    await page.getByText('Belíade', { exact: true }).click()
+    await page.getByRole('button', { name: 'Crear personaje' }).click()
+
+    await expect(page).toHaveURL(new RegExp(`${GUIDE}#comentarios$`))
+    const text = unique('Con personaje')
+    await section(page).getByLabel('Tu comentario').fill(text)
+    await expect(section(page)).toContainText('Comentas como Aria')
+    await section(page).getByRole('button', { name: 'Publicar' }).click()
+    await expect(entryOf(page, text)).toContainText('Aria (tú)')
+    await context.close()
+  })
+
   test('el hilo público es el mismo con y sin sesión, y el del miembro nunca se guarda', async ({
     playwright,
     browser,

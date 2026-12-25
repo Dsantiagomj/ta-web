@@ -17,6 +17,11 @@ export const commentStrings = {
   loadingMore: 'Cargando…',
   retry: 'Reintentar',
   gate: { lead: 'Entra para comentar.', rest: ' Leer no necesita cuenta.', enter: 'Entrar' },
+  character: {
+    lead: 'Crea tu personaje para comentar.',
+    rest: ' Tus comentarios salen con su nombre, no con el de tu cuenta.',
+    create: 'Crear mi personaje',
+  },
   blocked: 'No puedes comentar en Torrente Arcano.',
   composer: {
     label: 'Tu comentario',

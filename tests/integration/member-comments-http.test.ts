@@ -17,7 +17,7 @@ import {
 import { commentRateKeys, EDIT_LIMIT, EDIT_WINDOW_MS } from '@/lib/comments/rules'
 import { blockMember, moderateComment } from '@/lib/comments/store'
 import { createMemberAuth } from '@/lib/members/auth'
-import { memberBlock } from '@/lib/members/schema'
+import { memberBlock, memberProfile } from '@/lib/members/schema'
 import { overLimit, SHARED_LIMIT } from '@/lib/members/rate-limit'
 
 import { startPayload } from './payload'
@@ -48,7 +48,10 @@ const deps = (env: Record<string, string> = ENV): CommentsDeps => ({
   guidePublished: async (id) => id === PUBLISHED || id >= 800_000,
 })
 
-async function newMember() {
+/** Un miembro con su personaje, «Lirelle»; `character: null`, sin él. */
+async function newMember({
+  character = { name: 'Lirelle', breedId: 12, gender: 'f' },
+}: { character?: { name: string; breedId?: number; gender?: string } | null } = {}) {
   const { test } = await auth.$context
   const id = randomUUID()
   const saved = await test.saveUser(
@@ -61,6 +64,11 @@ async function newMember() {
     }),
   )
   created.push(saved.id)
+  if (character) {
+    await payload.db.drizzle
+      .insert(memberProfile)
+      .values({ memberId: saved.id, isDefault: true, ...character })
+  }
   return { id: saved.id, headers: await test.getAuthHeaders({ userId: saved.id }) }
 }
 
@@ -209,17 +217,17 @@ describe('GET /api/comentarios: el hilo público (SA-13)', () => {
 
   it('un cursor o una guía hostiles nunca dan 500 (verificación de CMT-2)', async () => {
     const uuid = '00000000-0000-0000-0000-000000000000'
-    for (const query of [
-      `guide=${PUBLISHED}&before=999999999999999_${uuid}`,
-      `guide=${PUBLISHED}&before=0_${uuid}`,
-      `guide=${PUBLISHED}&before=1'%3B--_${uuid}`,
-      `guide=${PUBLISHED}&before=${'9'.repeat(400)}`,
-      `guide=99999999999`,
-      `guide=-1`,
-    ]) {
+    for (const [query, status] of [
+      [`guide=${PUBLISHED}&before=999999999999999_${uuid}`, 200],
+      [`guide=${PUBLISHED}&before=0_${uuid}`, 200],
+      [`guide=${PUBLISHED}&before=1'%3B--_${uuid}`, 200],
+      [`guide=${PUBLISHED}&before=${'9'.repeat(400)}`, 200],
+      [`guide=99999999999`, 400],
+      [`guide=-1`, 400],
+    ] as const) {
       const response = await handleCommentsGet(request('GET', `/api/comentarios?${query}`), deps())
-      expect([query, [200, 400].includes(response.status)]).toEqual([query, true])
-      expect(response.headers.get('cache-control')).toBe(response.status === 200 ? EDGE : PRIVATE)
+      expect([query, response.status]).toEqual([query, status])
+      expect(response.headers.get('cache-control')).toBe(status === 200 ? EDGE : PRIVATE)
     }
   })
 })
@@ -235,7 +243,23 @@ describe('GET /api/comentarios/miembro: el hilo de quien ha entrado (SA-13)', ()
     expect((await response.json()).viewer).toEqual({
       signedIn: true,
       canWrite: true,
-      author: { name: 'Aventurera', head: null },
+      author: { name: 'Lirelle', head: '/img/game/cabezas/pandawa-mujer.webp' },
+    })
+  })
+
+  it.each([
+    ['sin personaje', null],
+    ['con el provisional sin clase', { name: 'Principal' }],
+  ])('%s, lee y dice que aún no puede firmar, sin el nombre de la cuenta', async (_, character) => {
+    const me = await newMember({ character })
+
+    const response = await mine(nextGuide++, me.headers)
+
+    expect(await response.clone().text()).not.toContain('Aventurera')
+    expect((await response.json()).viewer).toEqual({
+      signedIn: true,
+      canWrite: true,
+      author: null,
     })
   })
 
@@ -275,6 +299,38 @@ describe('POST /api/comentarios', () => {
     const page = await (await mine(guide, me.headers)).json()
     expect(page.comments).toMatchObject([{ mine: true, editable: true }])
     expect(page.comments.map((c: { id: string }) => c.id)).toEqual([comment.id])
+  })
+
+  it('sale con el nombre del personaje, nunca con el de la cuenta', async () => {
+    const me = await newMember()
+    const guide = nextGuide++
+
+    const response = await post(me.headers, { guideId: guide, body: 'Llevad pan.' })
+
+    const author = { name: 'Lirelle', head: '/img/game/cabezas/pandawa-mujer.webp' }
+    expect((await response.json()).comment.author).toEqual(author)
+    const thread = await list(guide)
+    expect(await thread.clone().text()).not.toContain('Aventurera')
+    expect((await thread.json()).comments).toMatchObject([{ author }])
+  })
+
+  it.each([
+    ['sin personaje', null],
+    ['con el provisional sin clase', { name: 'Principal' }],
+  ])('%s, 409 character_required y no guarda nada; al crearlo, publica', async (_, character) => {
+    const me = await newMember({ character })
+    const guide = nextGuide++
+
+    const refused = await post(me.headers, { guideId: guide, body: 'Llevad pan.' })
+
+    expect(refused.status).toBe(409)
+    expect(await refused.json()).toEqual({ error: 'character_required' })
+    expect((await (await list(guide)).json()).comments).toEqual([])
+
+    await payload.db.drizzle
+      .insert(memberProfile)
+      .values({ memberId: me.id, name: 'Lin', breedId: 12, gender: 'f', isDefault: !character })
+    expect((await post(me.headers, { guideId: guide, body: 'Llevad pan.' })).status).toBe(201)
   })
 
   it('pide Origin del sitio (403) y sesión (401)', async () => {
