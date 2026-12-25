@@ -4,7 +4,7 @@ Share cards, structured data, dates, the sitemap, old URLs and the import from S
 
 ## SEO
 
-What search engines and link previews read, all rendered on the server. `/sitemap.xml` and `robots.txt` are in Redirects and Dev gate.
+What search engines and link previews read, all rendered on the server. `/sitemap.xml` is under Sitemap, and the `robots.txt` of dev is in `deploys.md` («Dev is public, never indexed»).
 
 | Rule | Detail |
 |---|---|
