@@ -1,0 +1,94 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Actualizaciones agrupadas, una vez por semana y sin unión automática. Las reglas y sus motivos: docs/legacy/security.md, Dependency updates",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "timezone": "America/Bogota",
+  "schedule": ["before 6am on monday"],
+  "prConcurrentLimit": 2,
+  "branchConcurrentLimit": 2,
+  "rangeStrategy": "pin",
+  "minimumReleaseAge": "14 days",
+  "automerge": false,
+  "vulnerabilityAlerts": { "enabled": false },
+  "dependencyDashboard": { "title": "Actualizaciones de dependencias" },
+  "semanticCommits": "enabled",
+  "semanticCommitType": "chore",
+  "semanticCommitScope": "deps",
+  "commitMessageAction": "actualiza",
+  "commitMessageTopic": "{{depName}}",
+  "commitMessageExtra": "a {{newVersion}}",
+  "group": { "commitMessageTopic": "{{{groupName}}}", "commitMessageExtra": "" },
+  "packageRules": [
+    {
+      "description": "Parches y menores de lo que corre en producción, en un solo PR",
+      "matchDepTypes": ["dependencies"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "las dependencias de producción"
+    },
+    {
+      "description": "Parches y menores de las herramientas de desarrollo, en un solo PR",
+      "matchDepTypes": ["devDependencies", "packageManager"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "las herramientas de desarrollo"
+    },
+    {
+      "description": "Las acciones de GitHub, fijadas por su commit, en un solo PR",
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action"],
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest", "pinDigest"],
+      "groupName": "las acciones de GitHub"
+    },
+    {
+      "description": "Una versión mayor solo abre PR si se marca en el panel de dependencias",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Next, a mano",
+      "matchPackageNames": ["next", "eslint-config-next", "@next/**"],
+      "groupName": "Next",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Payload, a mano: payload y @payloadcms/ui llevan parches propios que hay que rehacer (patches/)",
+      "matchPackageNames": ["payload", "@payloadcms/**"],
+      "groupName": "Payload",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Better Auth, a mano",
+      "matchPackageNames": ["better-auth", "@better-auth/**"],
+      "groupName": "Better Auth",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Postgres, a mano: el de CI y el embebido van con la versión de producción",
+      "matchPackageNames": ["postgres", "embedded-postgres"],
+      "groupName": "Postgres",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Las sustituciones de pnpm-workspace.yaml son arreglos de seguridad: se cambian con su aviso. happy-dom está también ahí, con la misma versión",
+      "matchDepTypes": ["pnpm-workspace.overrides"],
+      "enabled": false
+    },
+    {
+      "matchPackageNames": ["happy-dom"],
+      "enabled": false
+    },
+    {
+      "description": "Node y los rangos de engines los marca el mínimo de Payload",
+      "matchPackageNames": ["node"],
+      "enabled": false
+    },
+    {
+      "matchDepTypes": ["engines"],
+      "enabled": false
+    },
+    {
+      "description": "Los tipos de Node, de la versión de Node que usamos",
+      "matchPackageNames": ["@types/node"],
+      "allowedVersions": "<25"
+    }
+  ]
+}

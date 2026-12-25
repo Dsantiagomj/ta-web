@@ -42,7 +42,7 @@ const OFFLINE: RegExp[] = [
   /^vitest(\.integration|\.import)?\.config\.mts$/,
   /^vitest\.coverage\.mts$/,
   /^(eslint\.config\.mjs|lefthook\.yml|\.gga|\.prettierrc\.json|\.prettierignore)$/,
-  /^(\.mcp\.json|skills-lock\.json|\.env\.example)$/,
+  /^(\.mcp\.json|skills-lock\.json|renovate\.json|\.env\.example)$/,
   /^\.claude\//,
   /^\.railway\//,
 ]
