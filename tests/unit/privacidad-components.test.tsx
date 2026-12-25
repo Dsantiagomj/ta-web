@@ -8,6 +8,7 @@ import { DeleteAccount, errorCodeFor } from '@/components/members/privacidad/Del
 import { ExportCard } from '@/components/members/privacidad/ExportCard'
 import { SessionsCard, type SessionRow } from '@/components/members/privacidad/SessionsCard'
 import { privacidadStrings } from '@/components/members/privacidad/strings'
+import { DIALOG_EXIT_MS } from '@/components/ui/wire-dialog'
 
 // PROG-7 al cerrar sesión en todos; clearLocalProgress al borrar la cuenta (AUTH-11); el código
 // del correo antes de exportar o borrar (SA-03).
@@ -159,6 +160,9 @@ describe('SessionsCard', () => {
     await vi.waitFor(() => expect(question()).not.toBeNull())
     await click(byText('Salir y borrarlo'))
     expect(question()!.open).toBe(false)
+    // Se quita al acabar su salida: sin esperarla, ese reloj saltaba con la prueba ya terminada.
+    await act(() => new Promise((done) => setTimeout(done, DIALOG_EXIT_MS)))
+    expect(question()).toBeNull()
     expect(replace).toHaveBeenCalledWith('/')
   })
 
