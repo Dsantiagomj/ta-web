@@ -351,6 +351,7 @@ describe('los colores compartidos de theme.css', () => {
     'logros',
     'dofus',
     'checklists',
+    'comunidad',
     'juegos',
     'clases',
     'mazmorras',

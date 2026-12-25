@@ -94,6 +94,8 @@ import * as migration_20261224_181000_legal_texts_games from './20261224_181000_
 import * as migration_20261225_012045_indices_nombres_y_personajes from './20261225_012045_indices_nombres_y_personajes';
 import * as migration_20261225_022234_nombres_claves_externas from './20261225_022234_nombres_claves_externas';
 import * as migration_20261225_033107_textos_por_defecto_indices from './20261225_033107_textos_por_defecto_indices';
+import * as migration_20261225_084755_navegacion_comunidad from './20261225_084755_navegacion_comunidad';
+import * as migration_20261225_084800_navegacion_comunidad_fila from './20261225_084800_navegacion_comunidad_fila';
 
 export const migrations = [
   {
@@ -574,6 +576,16 @@ export const migrations = [
   {
     up: migration_20261225_033107_textos_por_defecto_indices.up,
     down: migration_20261225_033107_textos_por_defecto_indices.down,
-    name: '20261225_033107_textos_por_defecto_indices'
+    name: '20261225_033107_textos_por_defecto_indices',
+  },
+  {
+    up: migration_20261225_084755_navegacion_comunidad.up,
+    down: migration_20261225_084755_navegacion_comunidad.down,
+    name: '20261225_084755_navegacion_comunidad'
+  },
+  {
+    up: migration_20261225_084800_navegacion_comunidad_fila.up,
+    down: migration_20261225_084800_navegacion_comunidad_fila.down,
+    name: '20261225_084800_navegacion_comunidad_fila'
   },
 ];

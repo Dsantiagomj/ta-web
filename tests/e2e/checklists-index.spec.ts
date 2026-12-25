@@ -311,17 +311,17 @@ test.describe('checklists en el menú', () => {
   test.describe('escritorio', () => {
     test.use({ viewport: { width: 1440, height: 900 } })
 
-    test('el panel de Dofus lista las tres primeras checklists y lleva a su índice', async ({
+    test('el panel de Checklists lista las tres primeras checklists y lleva a su índice', async ({
       page,
     }) => {
       await ready(page, '/')
       await page
         .getByRole('navigation', { name: 'Principal' })
-        .getByRole('button', { name: 'Dofus', exact: true })
+        .getByRole('button', { name: 'Checklists', exact: true })
         .click()
-      const panel = page.locator('#menu-dofus')
+      const panel = page.locator('#menu-checklists')
       // Las tres primeras del menú (por orden y nombre): Silvestre, Almas del Ocre e Hielos.
-      await expect(panel.locator('.chk-mini > li')).toHaveCount(3)
+      await expect(panel.locator('.chk > li')).toHaveCount(3)
       await expect(
         panel.getByRole('link', { name: new RegExp(menuPublished.name) }),
       ).toHaveAttribute('href', `/${menuPublished.slug}`)
@@ -338,7 +338,7 @@ test.describe('checklists en el menú', () => {
       // Nebuloso y Jyfus van después: solo en el índice.
       await expect(panel).not.toContainText(cl.published.name)
       await expect(panel).not.toContainText(cl.preparing.name)
-      expect(await axe(page, '#menu-dofus')).toEqual([])
+      expect(await axe(page, '#menu-checklists')).toEqual([])
 
       await panel.getByRole('link', { name: 'Ver todas las checklists' }).click()
       await expect(page).toHaveURL(/\/checklists$/)
@@ -349,11 +349,13 @@ test.describe('checklists en el menú', () => {
       await ready(page, '/')
       await page
         .getByRole('navigation', { name: 'Principal' })
-        .getByRole('button', { name: 'Dofus', exact: true })
+        .getByRole('button', { name: 'Checklists', exact: true })
         .click()
       await followToChecklist(
         page,
-        page.locator('#menu-dofus').getByRole('link', { name: new RegExp(menuPublished.name) }),
+        page
+          .locator('#menu-checklists')
+          .getByRole('link', { name: new RegExp(menuPublished.name) }),
         menuPublished,
       )
     })
@@ -377,8 +379,8 @@ test.describe('checklists en el menú', () => {
       await ready(page, '/')
       await page.getByRole('button', { name: 'Menú' }).click()
       const sheet = page.getByRole('dialog', { name: 'Menú' })
-      await sheet.getByRole('button', { name: /Dofus y checklists/ }).click()
-      await expect(sheet.locator('#sheet-dofus .chk > li')).toHaveCount(3)
+      await sheet.getByRole('button', { name: /^Checklists/ }).click()
+      await expect(sheet.locator('#sheet-checklists .chk > li')).toHaveCount(3)
       await expect(
         sheet.getByRole('link', { name: new RegExp(menuPublished.name) }),
       ).toHaveAttribute('href', `/${menuPublished.slug}`)

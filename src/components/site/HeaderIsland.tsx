@@ -20,22 +20,21 @@ const openers: { sheet: HTMLElement | null; search: HTMLElement | null } = {
 /** El selector de tema (picker-ui.ts): se carga la primera vez que se usa su botón. */
 const themePicker = () => import('../theme-picker/picker-ui')
 
-function closePanels(except?: HTMLButtonElement, restore = false) {
-  for (const button of document.querySelectorAll<HTMLButtonElement>('.np[aria-expanded="true"]')) {
-    if (button === except) continue
-    button.setAttribute('aria-expanded', 'false')
-    document.getElementById(button.getAttribute('aria-controls') ?? '')?.setAttribute('hidden', '')
-    if (restore) button.focus()
-  }
+/** Abre o cierra lo que manda un botón: el panel del menú o la sección del menú del móvil. */
+function setOpen(button: Element, open: boolean) {
+  button.setAttribute('aria-expanded', String(open))
+  document
+    .getElementById(button.getAttribute('aria-controls') ?? '')
+    ?.toggleAttribute('hidden', !open)
 }
 
-function togglePanel(button: HTMLButtonElement) {
-  const open = button.getAttribute('aria-expanded') !== 'true'
-  closePanels(button)
-  button.setAttribute('aria-expanded', String(open))
-  const panel = document.getElementById(button.getAttribute('aria-controls') ?? '')
-  if (open) panel?.removeAttribute('hidden')
-  else panel?.setAttribute('hidden', '')
+/** Cierra los abiertos de ese tipo de botón (los del menú, si no se dice) menos `except`. */
+function closePanels(except?: Element, restore = false, kind = 'np') {
+  for (const button of document.querySelectorAll<HTMLElement>(`.${kind}[aria-expanded="true"]`)) {
+    if (button === except) continue
+    setOpen(button, false)
+    if (restore) button.focus()
+  }
 }
 
 const PANEL_KEYS = ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End']
@@ -147,9 +146,12 @@ export function HeaderIsland({ index }: { index: SearchEntry[] }) {
 
     const onClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement
-      // Solo los botones: Clases y Mazmorras, aún sin páginas, llevan la misma clase sin serlo.
-      const panelButton = target.closest<HTMLButtonElement>('button.np')
-      if (panelButton) return togglePanel(panelButton)
+      // Solo los botones: Juegos es un enlace con la misma clase. Abrir uno cierra los demás.
+      const toggle = target.closest('button.np, button.stile__b')
+      if (toggle) {
+        closePanels(toggle, false, toggle.classList[0])
+        return setOpen(toggle, toggle.getAttribute('aria-expanded') !== 'true')
+      }
       const search = target.closest<HTMLElement>('[data-open-search]')
       if (search) return openSearch(search)
       const picker = target.closest<HTMLElement>('.tp-btn')?.parentElement
@@ -167,15 +169,6 @@ export function HeaderIsland({ index }: { index: SearchEntry[] }) {
       // navegar con Next y el diálogo se quedaría abierto sobre la página nueva.
       if (target.closest('#site-sheet a')) return sheet?.close()
       if (target.closest('#buscar a')) return dialog.current?.close()
-      const fold = target.closest<HTMLButtonElement>('button.stile__b')
-      if (fold) {
-        const open = fold.getAttribute('aria-expanded') !== 'true'
-        fold.setAttribute('aria-expanded', String(open))
-        document
-          .getElementById(fold.getAttribute('aria-controls') ?? '')
-          ?.toggleAttribute('hidden', !open)
-        return
-      }
       if (!target.closest('.panel')) closePanels()
     }
 

@@ -85,8 +85,8 @@ export const siteCopyStrings = {
     label: 'Navegación',
     intro:
       'Las secciones del menú de arriba, del menú del móvil, del pie y de la portada: su ' +
-      'nombre, su frase, su orden y si salen. También los tres Dofus de la tarjeta de las guías ' +
-      'de Dofus del menú. Si dejas un nombre vacío, la web pone el de siempre.',
+      'nombre, su frase, su orden y si salen. También los tres Dofus de la tarjeta del ' +
+      'planificador del menú. Si dejas un nombre vacío, la web pone el de siempre.',
     sections: {
       label: 'Secciones',
       singular: 'Sección',
@@ -107,8 +107,8 @@ export const siteCopyStrings = {
     description: {
       label: 'Frase corta',
       description:
-        'Bajo el nombre, en el menú. Si la dejas vacía, sale la cifra de guías, de clases o de ' +
-        'mazmorras.',
+        'Bajo el nombre, en el menú. Si la dejas vacía, sale la de siempre; en Clases y ' +
+        'Mazmorras, cuántas hay.',
     },
     visible: {
       label: 'Sale en la web',
@@ -117,12 +117,12 @@ export const siteCopyStrings = {
     soon: {
       label: 'Próximamente',
       description:
-        'Sale apagada, con «Próximamente» y sin enlace: para lo que aún no tiene páginas.',
+        'Para lo que aún no tiene páginas: solo sale en la portada, apagado y sin enlace.',
     },
     featured: {
       label: 'Dofus destacados',
       description:
-        'Los tres huevos de la tarjeta «Guías de Dofus» del menú de arriba, en este orden. ' +
+        'Los tres huevos de la tarjeta «Planificador» del menú de arriba, en este orden. ' +
         'Elige tres guías publicadas, o ninguna para dejar los de siempre.',
     },
     errors: {

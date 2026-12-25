@@ -5,6 +5,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { DOFUS_FEATURED, SECTIONS } from '@/components/site/nav'
 import { navigationDefaults } from '@/lib/site-copy/defaults'
 import { ADD_GAMES_ROW } from '@/migrations/20261224_180100_navegacion_juegos_fila'
+import {
+  ADD_COMMUNITY_ROW,
+  RESTORE_DOFUS_TEXT,
+  UPDATE_DOFUS_TEXT,
+} from '@/migrations/20261225_084800_navegacion_comunidad_fila'
 import { readNavigation } from '@/lib/site-copy/queries'
 import { seedSiteCopy } from '@/lib/site-copy/seed'
 import type { User } from '@/payload-types'
@@ -147,6 +152,7 @@ describe('lo que lee la web', () => {
       'dofus',
       'misiones',
       'checklists',
+      'comunidad',
       'juegos',
       'mazmorras',
     ])
@@ -201,29 +207,58 @@ describe('pnpm seed:site-copy', () => {
   })
 })
 
-describe('la fila de Juegos en lo que Torre ya guardó', () => {
-  const keysAfter = async (order: string[], changes: Parameters<typeof rows>[0] = {}) => {
-    const bySection = new Map(rows(changes).map((row) => [row.key as string, row]))
-    await payload.updateGlobal({
-      slug: 'navigation',
-      data: { sections: order.map((key) => bySection.get(key)!) },
-      overrideAccess: true,
-    })
-    await payload.db.drizzle.execute(sql`DELETE FROM "navigation_sections" WHERE "key" = 'juegos'`)
-    await payload.db.drizzle.execute(ADD_GAMES_ROW)
-    await payload.db.drizzle.execute(ADD_GAMES_ROW)
-    const { sections } = await payload.findGlobal({ slug: 'navigation', overrideAccess: true })
-    return sections!
-  }
+/** Guarda las secciones en ese orden y vuelve a poner con su migración la fila de `key`. */
+async function readded(
+  key: string,
+  migration: typeof ADD_GAMES_ROW,
+  order: string[],
+  changes: Parameters<typeof rows>[0] = {},
+) {
+  const bySection = new Map(rows(changes).map((row) => [row.key as string, row]))
+  await payload.updateGlobal({
+    slug: 'navigation',
+    data: { sections: order.map((name) => bySection.get(name)!) },
+    overrideAccess: true,
+  })
+  const { drizzle } = payload.db
+  await drizzle.execute(sql`DELETE FROM "navigation_sections" WHERE "key"::text = ${key}`)
+  await drizzle.execute(migration)
+  await drizzle.execute(migration)
+  const { sections } = await payload.findGlobal({ slug: 'navigation', overrideAccess: true })
+  return sections!
+}
+
+const OPEN = { clases: { soon: false }, mazmorras: { soon: false } }
+
+describe.each([
+  {
+    key: 'juegos',
+    migration: ADD_GAMES_ROW,
+    place: 'delante de las que aún no tienen página',
+    order: ['dofus', 'misiones', 'checklists', 'comunidad', 'juegos', 'clases', 'mazmorras'],
+    last: ['misiones', 'dofus', 'checklists', 'comunidad', 'clases', 'mazmorras', 'juegos'],
+  },
+  {
+    key: 'comunidad',
+    migration: ADD_COMMUNITY_ROW,
+    place: 'delante de Juegos',
+    order: ['dofus', 'comunidad', 'juegos', 'misiones', 'checklists', 'clases', 'mazmorras'],
+    last: undefined,
+  },
+])('la fila de $key en lo que Torre ya guardó', ({ key, migration, place, order, last }) => {
   afterAll(reset)
 
-  it('entra una vez, delante de las que aún no tienen página, y el panel deja guardar', async () => {
-    const order = ['dofus', 'misiones', 'checklists', 'juegos', 'clases', 'mazmorras']
-    const sections = await keysAfter(order, { misiones: { label: 'Guías' } })
-    expect(sections.map(({ key }) => key)).toEqual(order)
-    expect(sections[1]!.label).toBe('Guías')
-    const { id: _, ...games } = sections[3]!
-    expect(games).toEqual(navigationDefaults.sections.find(({ key }) => key === 'juegos'))
+  it(`entra una vez, ${place}, y el panel deja guardar`, async () => {
+    const sections = await readded(key, migration, order, {
+      misiones: { label: 'Guías' },
+      checklists: { visible: false },
+    })
+    expect(sections.map((row) => row.key)).toEqual(order)
+    // Lo que Torre cambió en las demás se queda.
+    expect(sections.find((row) => row.key === 'misiones')!.label).toBe('Guías')
+    expect(sections.find((row) => row.key === 'checklists')!.visible).toBe(false)
+    const { id: _, ...added } = sections.find((row) => row.key === key)!
+    expect(added).toEqual(navigationDefaults.sections.find((row) => row.key === key))
     await expect(
       payload.updateGlobal({
         slug: 'navigation',
@@ -234,9 +269,37 @@ describe('la fila de Juegos en lo que Torre ya guardó', () => {
     ).resolves.toBeTruthy()
   })
 
-  it('sin ninguna próxima, va al final', async () => {
-    const order = ['misiones', 'dofus', 'checklists', 'clases', 'mazmorras', 'juegos']
-    const open = { clases: { soon: false }, mazmorras: { soon: false } }
-    expect((await keysAfter(order, open)).map(({ key }) => key)).toEqual(order)
+  it.each(last ? [last] : [])('sin ninguna próxima, va al final', async (...last) => {
+    const sections = await readded(key, migration, last, OPEN)
+    expect(sections.map((row) => row.key)).toEqual(last)
+  })
+})
+
+describe('la frase de Dofus en lo que Torre ya guardó', () => {
+  const OLD = 'Las guías de Dofus y las checklists para conseguirlos.'
+  const after = async (description: string, migration: typeof UPDATE_DOFUS_TEXT) => {
+    await payload.updateGlobal({
+      slug: 'navigation',
+      data: { sections: rows({ dofus: { description }, misiones: { description } }) },
+      overrideAccess: true,
+    })
+    await payload.db.drizzle.execute(migration)
+    const { sections } = await payload.findGlobal({ slug: 'navigation', overrideAccess: true })
+    const text = (key: string) => sections!.find((row) => row.key === key)!.description
+    // Solo se toca la fila de Dofus.
+    expect(text('misiones')).toBe(description)
+    return text('dofus')
+  }
+  afterAll(reset)
+
+  it('la de siempre pasa a la nueva, y vuelve al deshacer', async () => {
+    const now = navigationDefaults.sections.find((row) => row.key === 'dofus')!.description
+    expect(await after(OLD, UPDATE_DOFUS_TEXT)).toBe(now)
+    expect(await after(now, RESTORE_DOFUS_TEXT)).toBe(OLD)
+  })
+
+  it.each(['Todo sobre los Dofus.', `${OLD} `])('la de Torre se queda: «%s»', async (text) => {
+    expect(await after(text, UPDATE_DOFUS_TEXT)).toBe(text)
+    expect(await after(text, RESTORE_DOFUS_TEXT)).toBe(text)
   })
 })

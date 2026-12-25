@@ -89,7 +89,6 @@ describe('los enlaces a otras webs se abren en otra pestaña', () => {
   it('la cabecera, con las redes y el Ko-fi de la hoja del móvil', () => {
     expectNewTabRule(
       <SiteHeader
-        counts={{ guides: 10, achievements: 2 }}
         dofus={DOFUS}
         checklists={[
           {

@@ -5,9 +5,9 @@ import { Ambience } from '@/components/site/Ambience'
 import { KofiFloat } from '@/components/site/Kofi'
 import { SiteFooter } from '@/components/site/SiteFooter'
 import { classLinks, dungeonLinks, legalLinks, TOP_ANCHOR } from '@/components/site/nav'
-import { ownPages } from '@/components/site/own-pages'
+import { communityPlaces, ownPages } from '@/components/site/own-pages'
 import { SiteHeader } from '@/components/site/SiteHeader'
-import { membersMode } from '@/lib/members/flags'
+import { membersEnabled, membersMode } from '@/lib/members/flags'
 import { adsEnabled, adsScript } from '@/lib/ads/ads'
 import { loadAdsSettings } from '@/lib/ads/load'
 import { liveNetworks } from '@/lib/ads/networks'
@@ -26,7 +26,6 @@ import {
   loadNavigation,
   loadPageNav,
   loadSectionNav,
-  loadSiteCounts,
   loadSiteSettings,
 } from './site-data'
 
@@ -43,8 +42,7 @@ export function generateViewport(): Viewport {
 }
 
 export default async function FrontendLayout({ children }: { children: ReactNode }) {
-  const [counts, dofus, checklists, pages, settings, nav, sectionNav] = await Promise.all([
-    loadSiteCounts(),
+  const [dofus, checklists, pages, settings, nav, sectionNav] = await Promise.all([
     loadDofusNav(),
     loadChecklistNav(),
     loadPageNav(),
@@ -54,6 +52,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   ])
   // Las listas de clases y mazmorras: de momento el menú solo enseña cuántas hay.
   const classes = classLinks(sectionNav.classes)
+  const places = communityPlaces(process.env)
   // La analítica sin cookies (Umami), leída del entorno al generar la página: sin UMAMI_HOST y
   // UMAMI_WEBSITE_ID, o en el entorno dev, no se pinta nada.
   const analytics = umamiConfig(process.env)
@@ -88,9 +87,10 @@ export default async function FrontendLayout({ children }: { children: ReactNode
       </head>
       <body id={TOP_ANCHOR}>
         <SiteHeader
-          counts={{ ...counts, classes: classes.length, dungeons: dungeons.length }}
+          counts={{ classes: classes.length, dungeons: dungeons.length }}
           dofus={dofus}
           checklists={checklists}
+          places={places}
           pages={[...ownPages(process.env), ...pages]}
           initialMode={DEFAULT_MODE}
           initialTheme={DEFAULT_THEME}
@@ -108,6 +108,8 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           legal={legalLinks(pages)}
           settings={settings}
           sections={nav.sections}
+          places={places}
+          planner={membersEnabled(process.env)}
         />
         <Ambience />
       </body>

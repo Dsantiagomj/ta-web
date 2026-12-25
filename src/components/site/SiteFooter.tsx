@@ -4,12 +4,20 @@ import { Lockup } from '@/components/brand/Lockup'
 
 import { SocialIcon, UpIcon } from './icons'
 import { NEWS_PATH } from '@/lib/news/path'
+import { PLANNER_HREF } from '@/lib/planner/client/strings'
 import { resolveSiteSettings, type SiteSettings } from '@/lib/site-copy/resolve'
 
-import { LEGAL_LINKS, type NavLink, type Section, SECTIONS, social, TOP_ANCHOR } from './nav'
+import {
+  LEGAL_LINKS,
+  type NavLink,
+  openSections,
+  type Section,
+  SECTIONS,
+  social,
+  TOP_ANCHOR,
+} from './nav'
 import { footerLiveScript, liveCardHtml } from './footer-live'
 import { NEW_TAB, NewTabNote } from './NewTab'
-import { Soon } from './Soon'
 import { StaticImg } from './StaticImg'
 import { siteShellStrings } from './strings'
 import './site.css'
@@ -21,31 +29,57 @@ const newTab = siteShellStrings.newTab
 const CHANNELS = ['twitch', 'kick', 'youtube'] as const
 
 /**
+ * Los enlaces de Explorar: las secciones con página, en el orden de «Navegación», con el
+ * Planificador tras Dofus y Checklists (son sus herramientas), y al final las páginas que no
+ * son una sección del panel: Premium y Novedades.
+ */
+function exploreLinks(sections: Section[], planner: boolean): NavLink[] {
+  const open = openSections(sections)
+  const links: NavLink[] = open.map(({ title, href }) => ({ name: title, href }))
+  if (planner) {
+    const after = Math.max(
+      ...['dofus', 'checklists'].map((key) => open.findIndex((sec) => sec.key === key)),
+    )
+    const at = after < 0 ? links.length : after + 1
+    links.splice(at, 0, { name: s.planner, href: PLANNER_HREF })
+  }
+  return [...links, { name: s.premium, href: '/premium' }, { name: s.news, href: NEWS_PATH }]
+}
+
+/**
  * El pie de todo el sitio (DESIGN.md, Layout: Footer). Arriba, tres columnas: Torre con
- * los directos; Explorar, con las secciones; y Comunidad, con el Discord, Ko-fi y
- * los canales de Torre en casillas de inventario. Abajo, la banda legal. Cada enlace sale
+ * los directos; Explorar, con las secciones, el Planificador, Premium y Novedades; y
+ * Comunidad, con el Tablero, el Intercambio de almas, el Discord, Ko-fi y los canales de Torre
+ * en casillas de inventario. Abajo, la banda legal. Cada enlace sale
  * una sola vez: Discord y Ko-fi van en sus tarjetas y las casillas son los tres canales.
  * La tarjeta de Torre dice dónde emite; un script inline (footer-live.ts) la cambia en el
  * navegador si Torre está emitiendo. Los
  * enlaces legales llegan de la colección pages (legalLinks); sin ellos, van a Squarespace.
  * Los textos, el nombre del © y las redes son de «Ajustes del sitio» (loadSiteSettings); las
  * secciones de Explorar, en su orden y sin las ocultas, de «Navegación» (loadNavigation).
- * «Novedades» cierra siempre Explorar: es del repo, no una sección del panel.
+ * Si Torre oculta Comunidad ahí, su columna se queda sin el Tablero ni el Intercambio.
  */
 export function SiteFooter({
   year,
   legal = LEGAL_LINKS,
   settings = DEFAULT_SETTINGS,
   sections = SECTIONS,
+  places = [],
+  planner = false,
 }: {
   year: number
   legal?: NavLink[]
   settings?: SiteSettings
   sections?: Section[]
+  /** Los sitios de Comunidad que están encendidos en este entorno (communityPlaces). */
+  places?: NavLink[]
+  /** El Planificador necesita las cuentas encendidas. */
+  planner?: boolean
 }) {
   // Ids propios: el catálogo /sistema pinta el pie una vez por tema y modo.
   const id = useId()
   const f = settings.footer
+  const community = sections.some((sec) => sec.key === 'comunidad' && !sec.soon) ? places : []
   const channels = CHANNELS.map((key) => social(key, settings.socials))
   return (
     <footer className="site-ft">
@@ -84,20 +118,11 @@ export function SiteFooter({
             {s.explore}
           </h2>
           <ul role="list">
-            {sections.map((sec) => (
-              <li key={sec.key}>
-                {sec.soon ? (
-                  <span className="ft-soon" aria-disabled="true">
-                    {sec.title} <Soon />
-                  </span>
-                ) : (
-                  <a href={sec.href}>{sec.title}</a>
-                )}
+            {exploreLinks(sections, planner).map(({ name, href }) => (
+              <li key={href}>
+                <a href={href}>{name}</a>
               </li>
             ))}
-            <li>
-              <a href={NEWS_PATH}>{s.news}</a>
-            </li>
           </ul>
         </nav>
 
@@ -105,6 +130,20 @@ export function SiteFooter({
           <h2 className="ft-h" id={`${id}-ft-com`}>
             {s.community}
           </h2>
+          {community.length > 0 && (
+            <ul className="ft-places" role="list">
+              {community.map(({ name, href, image }) => (
+                <li key={href}>
+                  <a href={href}>
+                    {image && (
+                      <StaticImg src={image.src} width={28} height={28} alt="" loading="lazy" />
+                    )}
+                    {name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
           <a className="ft-join" href={social('discord', settings.socials).href} {...NEW_TAB}>
             <span className="ft-join__i" aria-hidden="true">
               <SocialIcon name="discord" />

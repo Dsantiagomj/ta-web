@@ -328,6 +328,7 @@ Decided 2026-11-02: each section gets a subtle accent of its own. It is used onl
 | Logros | `--color-sec-logros` | `#f0b45a` | 7.85 | `#8f560a` | 4.67 |
 | Guías de Dofus | `--color-sec-dofus` | `#b7dc69` | 9.28 | `#4b6e12` | 4.62 |
 | Checklists | `--color-sec-checklists` | `#7fd6c2` | 8.48 | `#17695a` | 5.11 |
+| Comunidad | `--color-sec-comunidad` | `#8fb8f5` | 7.13 | `#2a5ba8` | 5.17 |
 | Juegos | `--color-sec-juegos` | `#f29ac0` | 7.00 | `#9c2f68` | 5.42 |
 | Clases | `--color-sec-clases` | `#ef8a6a` | 5.87 | `#a23c22` | 5.10 |
 | Mazmorras | `--color-sec-mazmorras` | `#b99af2` | 6.18 | `#6a43b8` | 5.27 |

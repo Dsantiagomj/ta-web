@@ -10,21 +10,17 @@ import { revalidateSiteCopyAfterChange } from './site-copy-fields'
 const s = siteCopyStrings.navigation
 const rows = navigationDefaults.sections
 
-/** Checklists no tiene botón en el menú de arriba ni frase: va dentro del panel de Dofus. */
-const notChecklists = (_: unknown, sibling: { key?: string } | undefined) =>
-  sibling?.key !== 'checklists'
-
 /** Un texto de Torre: vacío, la web pone el de siempre de esa sección (navigationDefaults). */
 const text = (
   name: string,
   { label, description }: { label: string; description: string },
-  { long = false, hideForChecklists = false } = {},
+  { long = false } = {},
 ): Field => {
   const base = {
     name,
     label,
     localized: true,
-    admin: { description, ...(hideForChecklists && { condition: notChecklists }) },
+    admin: { description },
   }
   return long ? { ...base, type: 'textarea' } : { ...base, type: 'text' }
 }
@@ -38,9 +34,9 @@ const sectionFields: Field[] = [
     options: rows.map(({ key, title }) => ({ value: key, label: title })),
     admin: { readOnly: true },
   },
-  text('label', s.menuLabel, { hideForChecklists: true }),
+  text('label', s.menuLabel),
   text('title', s.title),
-  text('description', s.description, { long: true, hideForChecklists: true }),
+  text('description', s.description, { long: true }),
   {
     name: 'visible',
     label: s.visible.label,

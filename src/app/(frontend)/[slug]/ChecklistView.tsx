@@ -60,7 +60,7 @@ export function ChecklistView({
     <div className="[--color-section:var(--color-sec-checklists)]" style={eggStyle(view.color)}>
       {/* Dentro, para que herede el color del Dofus (--egg). */}
       <Ambience fx={checklistAmbience(data.checklist.ambience)} />
-      <main id="contenido" className="ck" {...pageSection('dofus')}>
+      <main id="contenido" className="ck" {...pageSection('checklists')}>
         <Breadcrumb {...view.breadcrumb} />
         <ChecklistHeader view={view} updated={contentDate(data.checklist).modified} />
         <section className="ck-win" aria-label={s.windowLabel}>

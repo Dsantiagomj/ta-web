@@ -4122,7 +4122,7 @@ export interface IndexText {
   createdAt?: string | null;
 }
 /**
- * Las secciones del menú de arriba, del menú del móvil, del pie y de la portada: su nombre, su frase, su orden y si salen. También los tres Dofus de la tarjeta de las guías de Dofus del menú. Si dejas un nombre vacío, la web pone el de siempre.
+ * Las secciones del menú de arriba, del menú del móvil, del pie y de la portada: su nombre, su frase, su orden y si salen. También los tres Dofus de la tarjeta del planificador del menú. Si dejas un nombre vacío, la web pone el de siempre.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "navigation".
@@ -4134,7 +4134,7 @@ export interface Navigation {
    */
   sections?:
     | {
-        key: 'misiones' | 'dofus' | 'checklists' | 'juegos' | 'clases' | 'mazmorras';
+        key: 'misiones' | 'dofus' | 'checklists' | 'comunidad' | 'juegos' | 'clases' | 'mazmorras';
         /**
          * El botón del menú de arriba, en el ordenador. Mejor corto.
          */
@@ -4144,7 +4144,7 @@ export interface Navigation {
          */
         title?: string | null;
         /**
-         * Bajo el nombre, en el menú. Si la dejas vacía, sale la cifra de guías, de clases o de mazmorras.
+         * Bajo el nombre, en el menú. Si la dejas vacía, sale la de siempre; en Clases y Mazmorras, cuántas hay.
          */
         description?: string | null;
         /**
@@ -4152,14 +4152,14 @@ export interface Navigation {
          */
         visible?: boolean | null;
         /**
-         * Sale apagada, con «Próximamente» y sin enlace: para lo que aún no tiene páginas.
+         * Para lo que aún no tiene páginas: solo sale en la portada, apagado y sin enlace.
          */
         soon?: boolean | null;
         id?: string | null;
       }[]
     | null;
   /**
-   * Los tres huevos de la tarjeta «Guías de Dofus» del menú de arriba, en este orden. Elige tres guías publicadas, o ninguna para dejar los de siempre.
+   * Los tres huevos de la tarjeta «Planificador» del menú de arriba, en este orden. Elige tres guías publicadas, o ninguna para dejar los de siempre.
    */
   featuredDofus?: (number | DofusGuide)[] | null;
   updatedAt?: string | null;

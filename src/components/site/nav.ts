@@ -10,6 +10,8 @@
 //   (dofusdude/dofus3-main 3.7.13.17, class_head_images_64): 64px.
 // - jefes/crunchidor.webp: el Crunchidor de DofusDB, reducido a 120px de ancho. Las otras
 //   siete mazmorras aún no tienen el arte de su jefe y llevan el icono de una puerta.
+// - tablero.webp y piedras-de-alma/gigantesca.webp: los del Tablero y del Intercambio de almas
+//   (64px), en Comunidad.
 // - public/img/juegos/ficha.webp: un objeto de DofusDB, el icono de Juegos (pnpm games:images).
 
 import { GAME_ICONS } from '@/components/game/game-icons'
@@ -51,15 +53,22 @@ export interface Section {
   label: string
   /** El nombre completo, el del pie y la ficha del panel. */
   title: string
-  /** La frase bajo el nombre en el panel y el móvil; vacía, la cifra de la sección. */
+  /** La frase bajo el nombre en el panel y el móvil; vacía, la cifra de Clases o de Mazmorras. */
   description: string
-  href: string
+  /** Su página. Comunidad no tiene: solo reúne sus sitios (communityPlaces). */
+  href?: string
   icon: GameImage
   /** El acento de la sección (DESIGN.md, Section accents). */
   accent: string
-  /** Aún sin páginas: sale con «Próximamente», sin enlace ni panel. */
+  /** Aún sin páginas: solo sale en la portada, apagada y con «Próximamente». */
   soon?: true
 }
+
+export type SectionWithPage = Section & { href: string }
+
+/** Las secciones que se abren: con página propia y sin «Próximamente». */
+export const openSections = (sections: Section[]) =>
+  sections.filter((sec): sec is SectionWithPage => !!sec.href && !sec.soon)
 
 const egg = (slug: string): GameImage => ({ src: `/img/game/dofus/${slug}.webp`, size: 128 })
 const head = (slug: string): GameImage => ({ src: `/img/game/clases/${slug}.webp`, size: 64 })
@@ -75,7 +84,7 @@ export interface DofusNavItem {
 }
 
 /**
- * Los tres huevos de siempre de la tarjeta de las guías de Dofus del menú, mientras Torre no
+ * Los tres huevos de siempre de la tarjeta del Planificador del menú, mientras Torre no
  * elija otros en «Navegación» (resolveNavigation).
  */
 export const DOFUS_FEATURED: GameImage[] = navigationDefaults.featuredDofus.map(egg)
@@ -96,7 +105,7 @@ export interface ChecklistNavItem {
 }
 
 /**
- * Las checklists a la vista en la portada y en el panel de Dofus: las primeras del menú, en el
+ * Las checklists a la vista en la portada y en el panel de Checklists: las primeras del menú, en el
  * orden de Torre, así que él elige cuáles al ordenarlas. Las demás están en /checklists, el pie
  * y la búsqueda.
  */
@@ -147,7 +156,7 @@ export const dungeonLinks = (docs: SectionNavDoc[] = []): SectionLink[] =>
   sectionNavLinks(DUNGEONS, docs)
 
 /** Lo que va en el código de cada sección: su dirección, su icono y su color. */
-const SECTION_CODE: Record<SectionKey, Pick<Section, 'href' | 'icon' | 'accent'>> = {
+const SECTION_CODE = {
   misiones: { href: '/metalogros', icon: GAME_ICONS.quest, accent: 'var(--color-sec-misiones)' },
   dofus: {
     href: DOFUS_INDEX_PATH,
@@ -158,6 +167,10 @@ const SECTION_CODE: Record<SectionKey, Pick<Section, 'href' | 'icon' | 'accent'>
     href: CHECKLISTS_INDEX_PATH,
     icon: { src: '/img/game/checklists/silvestre.webp', size: 200 },
     accent: 'var(--color-sec-checklists)',
+  },
+  comunidad: {
+    icon: { src: '/img/game/tablero.webp', size: 64 },
+    accent: 'var(--color-sec-comunidad)',
   },
   juegos: {
     href: GAMES_PATH,
@@ -174,7 +187,7 @@ const SECTION_CODE: Record<SectionKey, Pick<Section, 'href' | 'icon' | 'accent'>
     icon: DUNGEONS[1].image!,
     accent: 'var(--color-sec-mazmorras)',
   },
-}
+} satisfies Record<SectionKey, Pick<Section, 'href' | 'icon' | 'accent'>>
 
 /**
  * Una sección con lo que Torre escribe en «Navegación» (los nombres, la frase, si está
@@ -197,17 +210,18 @@ export function navSection({
 }
 
 // Las secciones de siempre, en su orden: las del menú mientras Torre no guarde «Navegación».
-// Clases y Mazmorras aún no tienen páginas aquí: salen con «Próximamente» y sin enlace en el
-// menú, el móvil, el pie y la portada. Sus listas siguen aquí para cuando lleguen.
+// Clases y Mazmorras aún no tienen páginas aquí: solo salen en la portada, apagadas,
+// hasta que Torre les quite «Próximamente». Sus listas siguen aquí para cuando lleguen.
 export const SECTIONS: Section[] = navigationDefaults.sections.map(navSection)
 
-export const section = (key: SectionKey) => SECTIONS.find((s) => s.key === key)!
+export const section = <K extends SectionKey>(key: K) =>
+  SECTIONS.find((s) => s.key === key) as K extends 'comunidad' ? Section : SectionWithPage
 
 /**
  * La sección de una página, en su <main>: la cabecera pinta el botón de esa sección en su
- * color (site.css). Las checklists van dentro de Dofus en el menú, así que marcan «dofus».
+ * color (site.css).
  */
-export const pageSection = (key: Extract<SectionKey, 'misiones' | 'dofus'>) =>
+export const pageSection = (key: Exclude<SectionKey, 'clases' | 'mazmorras'>) =>
   ({ 'data-section': key }) as const
 
 export type SocialKey = 'twitch' | 'kick' | 'youtube' | 'discord'
@@ -318,7 +332,8 @@ export const TOP_ANCHOR = 'arriba'
  * Lo que enlaza el menú, para la búsqueda de la cabecera. Las misiones llegan aparte. Lo que
  * aún no tiene página (Clases, Mazmorras, los Dofus en preparación) no se encuentra; una
  * checklist En preparación, solo si enlaza a Squarespace, como en el menú. Las páginas
- * sueltas (loadPageNav), solo las que se abren aquí. Las secciones, las de «Navegación».
+ * sueltas (loadPageNav), solo las que se abren aquí. Las secciones, las de «Navegación» con
+ * página: los sitios de Comunidad llegan con las páginas propias (ownPages).
  */
 export function searchIndex(
   dofus: DofusNavItem[] = [],
@@ -327,14 +342,12 @@ export function searchIndex(
   sections: Section[] = SECTIONS,
 ): SearchEntry[] {
   return [
-    ...sections
-      .filter((sec) => !sec.soon)
-      .map(({ title, href, icon }) => ({
-        type: 'seccion' as const,
-        name: title,
-        href,
-        image: icon,
-      })),
+    ...openSections(sections).map(({ title, href, icon }) => ({
+      type: 'seccion' as const,
+      name: title,
+      href,
+      image: icon,
+    })),
     ...dofus.flatMap(({ name, href, image }) =>
       href ? [{ type: 'dofus' as const, name, href, image }] : [],
     ),
