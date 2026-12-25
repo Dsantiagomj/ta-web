@@ -368,5 +368,30 @@ export function memberDevices(db: Drizzle, env: Env, attempts: SignUpAttempts) {
       record(user.id, ctx, true),
     afterSessionCreate: (session: { userId: string }, ctx: GenericEndpointContext | null) =>
       record(session.userId, ctx, false),
+    /**
+     * La sesión se renueva con el uso, como mucho una vez al día: el navegador se vio hoy. Así la
+     * última visita queda aquí cuando la sesión caduque y se borre (session-cleanup.ts). Solo toca
+     * una fila que ya existe: quien solo lee una página no estrena un dispositivo.
+     */
+    async afterSessionRefresh(
+      session: { userId: string } | null,
+      ctx: GenericEndpointContext | null,
+    ): Promise<void> {
+      const id = ctx && deviceIdFrom(header(ctx, 'cookie'))
+      if (!session || !id) return
+      try {
+        await db
+          .update(memberDevice)
+          .set({ lastSeenAt: new Date() })
+          .where(
+            and(
+              eq(memberDevice.memberId, session.userId),
+              eq(memberDevice.deviceHash, deviceHmac(ctx.context.secret, 'device', id)),
+            ),
+          )
+      } catch (error) {
+        console.error(`No se pudo guardar la visita del dispositivo (${errorName(error)})`)
+      }
+    },
   }
 }

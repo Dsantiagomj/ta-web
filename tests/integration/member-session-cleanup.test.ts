@@ -245,16 +245,18 @@ describe('la limpieza de las sesiones', () => {
     expect(await sessionsOf(owner)).toEqual([busy])
   })
 
-  it('si falla, la respuesta es la misma y se apunta', async () => {
+  it('si falla, la respuesta es la misma, se apunta y los avisos se limpian igual', async () => {
     const owner = await newMember()
     const headers = await visitor()
     const expired = await session(owner, start - 1)
+    await notice(owner, start - CLOSED_SESSION_KEEP_MS - 1)
     const failure = new Error('sin base')
     const broken = new Proxy(payload.db.drizzle, {
       get(target, key) {
         if (key === 'delete') {
-          return () => {
-            throw failure
+          return (table: typeof memberSession) => {
+            if (table === memberSession) throw failure
+            return target.delete(table)
           }
         }
         const value = Reflect.get(target, key) as unknown
@@ -268,6 +270,7 @@ describe('la limpieza de las sesiones', () => {
       tags: { operation: 'sessions-sweep' },
     })
     expect(await sessionsOf(owner)).toEqual([expired])
+    expect(await noticesOf(owner)).toEqual([])
   })
 })
 
