@@ -8,6 +8,53 @@
   ],
   "days": [
     {
+      "date": "2026-12-25",
+      "versions": ["v1.32.0"],
+      "items": [
+        {
+          "icon": "game/tablero.webp",
+          "title": "Checklists y Comunidad, en el menú",
+          "text": "En Comunidad tienes juntos el tablero, el intercambio de almas y el Discord. El tablero y los intercambios se pueden abrir sin cuenta, para ver cómo funcionan.",
+          "href": "/tablero",
+          "link": "Abrir el tablero"
+        },
+        {
+          "icon": "game/cabezas/sacrogrito-mujer.webp",
+          "title": "Comenta con el nombre de tu personaje",
+          "text": "Tus comentarios en las guías salen con el nombre de tu personaje, no con el de tu cuenta. Si aún no tienes uno, créalo y vuelves a la misma guía para comentar.",
+          "href": "/cuenta/personaje",
+          "link": "Ir a Personaje"
+        },
+        {
+          "icon": "game/mision.webp",
+          "title": "Buscar encuentra toda la web",
+          "text": "Escribe «juegos», «tablero» o «planificador» y Buscar te lleva a esa página, igual que a las guías.",
+          "href": "/buscar",
+          "link": "Buscar"
+        }
+      ],
+      "small": [
+        { "text": "Sin Premium, el planificador te enseña una ruta de ejemplo." },
+        {
+          "text": "Tu cuenta se abre en «Resumen», con lo que espera tu respuesta en el tablero, los intercambios y tus guías guardadas."
+        },
+        {
+          "text": "El menú de tu cuenta va por grupos y dice con palabras lo que te espera: «Te respondieron» o «Te toca»."
+        },
+        { "text": "La portada enseña también el planificador, los juegos y la comunidad." },
+        {
+          "text": "Los comentarios antiguos de quien aún no tiene personaje aparecen firmados como «Miembro»."
+        },
+        {
+          "text": "La página de Premium dice qué es gratis y qué es Premium en el tablero y en el intercambio de almas."
+        },
+        { "text": "Si una página te pide entrar, «Entrar» te dice a dónde vas a volver después." },
+        {
+          "text": "Los botones del menú de Dofus quedan siempre a la vista, también en pantallas bajas."
+        }
+      ]
+    },
+    {
       "date": "2026-12-24",
       "versions": ["v1.31.0", "v1.30.0"],
       "items": [
