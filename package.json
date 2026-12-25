@@ -61,7 +61,7 @@
     "zones:backgrounds": "NODE_OPTIONS=--no-deprecation payload run scripts/zone-backgrounds.ts --",
     "migrate": "NODE_OPTIONS=--no-deprecation DATABASE_CONNECTION=direct payload migrate",
     "migrate:deploy": "node scripts/wait-for-db.ts && pnpm migrate",
-    "migrate:create": "NODE_OPTIONS=--no-deprecation payload migrate:create",
+    "migrate:create": "node scripts/create-migration.ts",
     "payload": "NODE_OPTIONS=--no-deprecation payload",
     "generate:types": "NODE_OPTIONS=--no-deprecation payload generate:types",
     "generate:importmap": "NODE_OPTIONS=--no-deprecation payload generate:importmap",
