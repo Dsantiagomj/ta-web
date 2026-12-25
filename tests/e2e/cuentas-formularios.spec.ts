@@ -98,6 +98,25 @@ test('entrar funciona con lo que se rellenó antes de cargar', async ({ browser 
   await context.close()
 })
 
+test('en el registro, la casilla marcada antes de cargar cuenta como marcada', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ baseURL: ORIGIN })
+  const page = await context.newPage()
+  const { release } = await openHeld(page, '/entrar/registro')
+  const email = freshEmail()
+  await page.getByLabel('Correo').fill(email)
+  await page.locator('main form input[name="password"]').fill('una-clave-larga-de-prueba')
+  await page.locator('main form input[name="acceptTerms"]').check({ force: true })
+  release()
+  const [request] = await Promise.all([
+    page.waitForRequest('**/api/auth/sign-up/email'),
+    page.locator('main form button[type="submit"]').click(),
+  ])
+  expect(request.postDataJSON()).toMatchObject({ email, acceptTerms: true })
+  await context.close()
+})
+
 test('en Perfil, el nombre escrito antes de cargar es el que se guarda', async ({
   playwright,
   browser,
