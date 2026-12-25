@@ -30,9 +30,14 @@ const other = (memberId: string) =>
   sql`${memberProfile.id} = case when ${memberTrade.fromMemberId} = ${memberId}
     then ${memberTrade.toProfileId} else ${memberTrade.fromProfileId} end`
 
-async function latestTrade(db: Drizzle, memberId: string, now: Date): Promise<LatestTrade | null> {
-  const [row] = await db
-    .select({
+/** Lo último sin ver de cada intercambio, lo más nuevo primero. */
+export async function unseenTrades(
+  db: Drizzle,
+  memberId: string,
+  now: Date,
+): Promise<(LatestTrade & { at: string })[]> {
+  const rows = await db
+    .selectDistinctOn([memberTrade.id], {
       id: memberTradeEvent.id,
       trade: memberTrade.id,
       kind: memberTradeEvent.kind,
@@ -43,16 +48,20 @@ async function latestTrade(db: Drizzle, memberId: string, now: Date): Promise<La
       body: sql<
         string | null
       >`case when ${memberTradeEvent.hiddenBy} is null then ${memberTradeEvent.body} end`,
+      at: memberTradeEvent.createdAt,
     })
     .from(memberTrade)
     .innerJoin(memberTradeEvent, unseenBy(memberId))
     .innerJoin(memberProfile, other(memberId))
     .where(mineAt(memberId, now))
-    .orderBy(desc(memberTradeEvent.createdAt), desc(memberTradeEvent.id))
-    .limit(1)
-  if (!row) return null
-  const { breedId, gender, ...latest } = row
-  return { ...latest, head: headOf(breedId, gender) }
+    .orderBy(memberTrade.id, desc(memberTradeEvent.createdAt), desc(memberTradeEvent.id))
+  return rows
+    .sort((a, b) => b.at.getTime() - a.at.getTime() || (a.id < b.id ? 1 : -1))
+    .map(({ breedId, gender, at, ...latest }) => ({
+      ...latest,
+      head: headOf(breedId, gender),
+      at: at.toISOString(),
+    }))
 }
 
 export async function tradeNews(db: Drizzle, memberId: string, now: Date): Promise<TradeNews> {
@@ -64,8 +73,10 @@ export async function tradeNews(db: Drizzle, memberId: string, now: Date): Promi
     .from(memberTrade)
     .where(mineAt(memberId, now))
   const { unread, turns } = row ?? { unread: 0, turns: 0 }
-  const latest = unread > 0 ? await latestTrade(db, memberId, now) : null
-  return { unread, turns, ...(latest && { latest }) }
+  const [last] = unread > 0 ? await unseenTrades(db, memberId, now) : []
+  if (!last) return { unread, turns }
+  const { at: _at, ...latest } = last
+  return { unread, turns, latest }
 }
 
 /** Cuántas ofertas esperan su respuesta, con cualquiera de sus personajes, y las caras de unas pocas. */

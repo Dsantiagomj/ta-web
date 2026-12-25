@@ -13,7 +13,7 @@ const DESTINATIONS = [
     key: 'cuenta',
     // La bienvenida no: quien va a ella acaba de crear la cuenta.
     matches: (path: string) =>
-      path === '/cuenta' || /^\/cuenta\/(personaje|suscripcion|privacidad)$/.test(path),
+      path === '/cuenta' || /^\/cuenta\/(perfil|personaje|suscripcion|privacidad)$/.test(path),
   },
 ] as const satisfies { key: string; matches: (path: string, hash: string) => boolean }[]
 

@@ -33,7 +33,7 @@ export function EmailChange({ email }: { email: string }) {
     setPending(true)
     const result = await authPost('/change-email', {
       newEmail: checked.value,
-      callbackURL: '/cuenta',
+      callbackURL: '/cuenta/perfil',
     })
     setPending(false)
     if (!result.ok) {

@@ -5,19 +5,22 @@ import { useNews } from '@/components/board/use-news'
 import { useTradeNews } from '@/components/trades/use-news'
 
 import type { Member } from './account-member'
-import { BOARD, TRADES } from './account-links'
+import { BOARD, SUMMARY, TRADES } from './account-links'
 
-/** Los avisos de lo último sin ver, del tablero y de los intercambios, en cualquier página. */
+/**
+ * Los avisos de lo último sin ver, del tablero y de los intercambios, en cualquier página menos en
+ * las que ya lo enseñan: la suya y «Resumen» («Pendiente de ti»).
+ */
 export function useNotices(member: Member): ReactNode {
   const pathname = usePathname()
-  // «Bruma te respondió» (C1): la última respuesta sin leer, en cualquier página menos el tablero.
+  // «Bruma te respondió» (C1): la última respuesta sin leer.
   const [reply, setReply] = useState<ReactNode>(null)
-  // «Bruma aceptó tu oferta» (C2): en cualquier página menos la de los intercambios.
+  // «Bruma aceptó tu oferta» (C2).
   const [traded, setTraded] = useState<ReactNode>(null)
 
-  // Baja el aviso de lo último sin ver del tablero: solo si hay algo, y no en el propio tablero.
+  // Baja el aviso de lo último sin ver del tablero: solo si hay algo.
   const { latest, added } = useNews(member.board) ?? {}
-  const boarding = pathname === BOARD
+  const boarding = pathname === BOARD || pathname === SUMMARY
   useEffect(() => {
     if (!(latest || added) || boarding) return
     let alive = true
@@ -29,9 +32,9 @@ export function useNotices(member: Member): ReactNode {
     }
   }, [latest, added, boarding])
 
-  // Baja el aviso de lo último sin ver de los intercambios, y no en su propia página.
+  // Baja el aviso de lo último sin ver de los intercambios.
   const trade = useTradeNews(member.trades)?.latest
-  const trading = pathname === TRADES
+  const trading = pathname === TRADES || pathname === SUMMARY
   useEffect(() => {
     if (!trade || trading) return
     let alive = true

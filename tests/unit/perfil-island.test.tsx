@@ -222,7 +222,7 @@ describe('correo', () => {
     await submit(field(s.emailNewLabel).form)
     expect(calls.find((c) => c.path === '/change-email')?.body).toEqual({
       newEmail: 'nueva@ejemplo.test',
-      callbackURL: '/cuenta',
+      callbackURL: '/cuenta/perfil',
     })
     // El primer enlace va al correo de ahora: el mensaje manda a mirar ese buzón.
     expect(host.textContent).toContain(s.emailPending('mariana@ejemplo.test', 'nueva@ejemplo.test'))
@@ -319,7 +319,7 @@ describe('cuentas vinculadas', () => {
     await click(button(s.link('Discord')))
     expect(calls.find((c) => c.path === '/link-social')?.body).toMatchObject({
       provider: 'discord',
-      callbackURL: '/cuenta',
+      callbackURL: '/cuenta/perfil',
     })
     expect(navigate).toHaveBeenCalledWith('https://discord.com/oauth2/authorize?x=1')
   })

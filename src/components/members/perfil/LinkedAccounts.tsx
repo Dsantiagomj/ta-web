@@ -51,8 +51,8 @@ export function LinkedAccounts({
     setDone(null)
     const result = await authPost<{ url?: string }>('/link-social', {
       provider,
-      callbackURL: '/cuenta',
-      errorCallbackURL: '/cuenta',
+      callbackURL: '/cuenta/perfil',
+      errorCallbackURL: '/cuenta/perfil',
     })
     if (!result.ok || !result.data?.url) {
       setBusy(null)

@@ -9,7 +9,7 @@
 // índices únicos, que también cierran las carreras.
 import { randomBytes } from 'node:crypto'
 
-import { and, asc, eq, inArray, sql } from '@payloadcms/db-postgres/drizzle'
+import { and, asc, desc, eq, inArray, sql } from '@payloadcms/db-postgres/drizzle'
 
 import { breedById, breedImage, isGender } from './breeds'
 import { isPremium } from './entitlements'
@@ -451,6 +451,19 @@ export async function readInvitation(
     joinedAs: mine?.name ?? null,
   }
 }
+
+/** Los grupos de una cuenta, con cualquiera de sus personajes; el último en que entró, primero. */
+export const groupsOfMember = (
+  db: Drizzle,
+  memberId: string,
+  limit: number,
+): Promise<{ groupId: string; checklistId: number }[]> =>
+  db
+    .select({ groupId: memberGroupMember.groupId, checklistId: memberGroupMember.checklistId })
+    .from(memberGroupMember)
+    .where(eq(memberGroupMember.memberId, memberId))
+    .orderBy(desc(memberGroupMember.joinedAt), desc(memberGroupMember.groupId))
+    .limit(limit)
 
 /** Los grupos del miembro para la exportación de su cuenta: nada de los demás miembros. */
 export async function groupsForExport(

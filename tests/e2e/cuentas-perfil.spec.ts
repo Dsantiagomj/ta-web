@@ -6,20 +6,20 @@ import { signedInMember } from './fixtures/cuentas-perfil'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { formatDefects, lintLayout } from './layout-lint'
 
-// UX-3, Perfil (S1, S3, S4): la pestaña /cuenta de un miembro, en un navegador contra el
+// UX-3, Perfil (S1, S3, S4): la pestaña /cuenta/perfil de un miembro, en un navegador contra el
 // servidor de producción con las cuentas encendidas. El miembro y su sesión salen de la API
 // HTTP; el correo es el transporte falso (la carpeta del servidor). Sin proveedores OAuth en
 // este servidor, la sección de cuentas vinculadas no sale: su lógica está en
 // tests/unit/perfil-island.test.tsx y su frontera con Better Auth en
 // tests/integration/member-perfil.test.ts.
-test('sin sesión, /cuenta manda a /entrar con la vuelta a /cuenta', async ({ page }) => {
-  await page.goto('/cuenta')
-  await expect(page).toHaveURL(/\/entrar\?next=%2Fcuenta$/)
+test('sin sesión, manda a /entrar con la vuelta a Perfil', async ({ page }) => {
+  await page.goto('/cuenta/perfil')
+  await expect(page).toHaveURL(/\/entrar\?next=%2Fcuenta%2Fperfil$/)
 })
 
 test('cambiar el nombre se guarda y sigue ahí tras recargar', async ({ playwright, browser }) => {
   const { context, page } = await signedInMember(playwright, browser)
-  await page.goto('/cuenta')
+  await page.goto('/cuenta/perfil')
   const name = page.getByLabel('Nombre visible')
   await expect(name).toHaveValue('Aventurera de pruebas')
   // El aviso que aún no dice nada no deja un hueco bajo el botón: solo el relleno (1,5rem).
@@ -44,7 +44,7 @@ test('un nombre vacío se corrige en el campo, sin salir al servidor', async ({
   browser,
 }) => {
   const { context, page } = await signedInMember(playwright, browser)
-  await page.goto('/cuenta')
+  await page.goto('/cuenta/perfil')
   await page.getByLabel('Nombre visible').fill('   ')
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.getByLabel('Nombre visible')).toHaveAttribute('aria-invalid', 'true')
@@ -57,7 +57,7 @@ test('con la contraseña actual equivocada, el cambio muestra el error en su cam
   browser,
 }) => {
   const { context, page } = await signedInMember(playwright, browser)
-  await page.goto('/cuenta')
+  await page.goto('/cuenta/perfil')
   await page.getByRole('button', { name: 'Cambiar contraseña' }).click()
   await page.getByLabel('Contraseña actual').fill('no-es-la-que-es-123')
   await page.getByLabel('Contraseña nueva').fill('una-clave-nueva-larga-9z')
@@ -74,7 +74,7 @@ test('el cambio de correo pide primero el correo de ahora y después confirma el
 }) => {
   const { context, page, email } = await signedInMember(playwright, browser)
   const newEmail = freshEmail()
-  await page.goto('/cuenta')
+  await page.goto('/cuenta/perfil')
   await page.getByRole('button', { name: 'Cambiar correo' }).click()
   await page.getByLabel('Correo nuevo').fill(newEmail)
   await page.getByRole('button', { name: 'Enviar enlace' }).click()
@@ -94,7 +94,7 @@ test('el cambio de correo pide primero el correo de ahora y después confirma el
   await page.goto(confirm.url)
   const verify = await mailFor(newEmail, 'change-email')
   await page.goto(verify.url)
-  await page.goto('/cuenta')
+  await page.goto('/cuenta/perfil')
   await expect(page.locator('.mb-perfil').getByText(newEmail, { exact: true })).toBeVisible()
   await context.close()
 })
@@ -104,7 +104,7 @@ test('la pestaña Perfil pasa axe (WCAG 2.2 AA) con y sin formularios abiertos',
   browser,
 }) => {
   const { context, page } = await signedInMember(playwright, browser)
-  await page.goto('/cuenta')
+  await page.goto('/cuenta/perfil')
   await expect(page.getByRole('heading', { name: 'Acceso' })).toBeVisible()
   await page.getByRole('button', { name: 'Cambiar correo' }).click()
   await page.getByRole('button', { name: 'Cambiar contraseña' }).click()
@@ -141,7 +141,7 @@ test('la imagen de la cuenta: la cabeza del personaje, subir una propia y volver
   browser,
 }) => {
   const { context, page } = await signedInBrowser(playwright, browser)
-  await page.goto('/cuenta')
+  await page.goto('/cuenta/perfil')
   const card = page.getByRole('complementary', { name: 'Tu tarjeta' })
   const header = page.getByRole('button', { name: /^Tu cuenta:/ })
   await expect(card.locator('img')).toHaveAttribute('src', HEAD)
@@ -169,7 +169,7 @@ test('un archivo que no es imagen se rechaza sin salir al servidor', async ({
   browser,
 }) => {
   const { context, page } = await signedInBrowser(playwright, browser)
-  await page.goto('/cuenta')
+  await page.goto('/cuenta/perfil')
   const card = page.getByRole('complementary', { name: 'Tu tarjeta' })
   await card
     .locator('input[type="file"]')
@@ -206,7 +206,7 @@ test('Apariencia: el modo y el tema se aplican, se guardan y Sistema sigue al di
 }) => {
   const { context, page } = await signedInMember(playwright, browser)
   await page.emulateMedia({ colorScheme: 'light' })
-  await page.goto('/cuenta')
+  await page.goto('/cuenta/perfil')
   const html = page.locator('html')
   const card = page.getByRole('region', { name: 'Apariencia' })
 
@@ -237,7 +237,7 @@ test('a 390 px las filas de acceso dejan el correo y la ayuda enteros (UX-09)', 
 }) => {
   const { context, page } = await signedInMember(playwright, browser)
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/cuenta')
+  await page.goto('/cuenta/perfil')
   await expect(page.getByRole('button', { name: 'Cambiar contraseña' })).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
 
@@ -269,7 +269,7 @@ test('a 390 px las pestañas de la cuenta avisan de que hay más y enseñan la a
   const tabs = page.getByRole('navigation', { name: 'Secciones de tu cuenta' })
 
   // En Perfil, «Privacidad» queda fuera: el borde de la derecha se desvanece; el de la izquierda, no.
-  await page.goto('/cuenta')
+  await page.goto('/cuenta/perfil')
   await expect(tabs).toHaveAttribute('data-more', 'end')
   expect(await tabs.evaluate((el) => getComputedStyle(el).maskImage)).toContain('gradient')
 
@@ -294,14 +294,14 @@ test('un nombre visible de cuarenta caracteres ocupa dos líneas en la tarjeta (
   const name = 'Aventurera Legendaria de los Doce Dioses'
   expect(name).toHaveLength(40)
   const { context, page } = await signedInMember(playwright, browser)
-  await page.goto('/cuenta')
+  await page.goto('/cuenta/perfil')
   await page.getByLabel('Nombre visible').fill(name)
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Nombre guardado.' })).toBeVisible()
 
   for (const width of [390, 1024]) {
     await page.setViewportSize({ width, height: 844 })
-    await page.goto('/cuenta')
+    await page.goto('/cuenta/perfil')
     const card = page.locator('.mb-id__name')
     await expect(card).toHaveText(name)
     // Dos líneas como mucho, con el nombre entero en el title.

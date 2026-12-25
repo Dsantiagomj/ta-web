@@ -23,6 +23,7 @@ const FRONTEND = 'src/app/(frontend)'
 
 const PAGES = {
   '/cuenta': () => import('@/app/(frontend)/cuenta/(pestanas)/page'),
+  '/cuenta/perfil': () => import('@/app/(frontend)/cuenta/(pestanas)/perfil/page'),
   '/cuenta/personaje': () => import('@/app/(frontend)/cuenta/(pestanas)/personaje/page'),
   '/cuenta/suscripcion': () => import('@/app/(frontend)/cuenta/(pestanas)/suscripcion/page'),
   '/cuenta/privacidad': () => import('@/app/(frontend)/cuenta/(pestanas)/privacidad/page'),

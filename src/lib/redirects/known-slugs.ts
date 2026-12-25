@@ -126,7 +126,7 @@ const OWN_ROUTES = new Map<string, 'any' | 'one' | 'optional' | readonly string[
   ['vista-previa', 'optional'],
   // Las cuentas de miembros (AUTH-9).
   ['entrar', ['registro', 'restablecer', 'revisa-tu-correo', 'nueva-clave']],
-  ['cuenta', ['personaje', 'suscripcion', 'privacidad', 'bienvenida']],
+  ['cuenta', ['perfil', 'personaje', 'suscripcion', 'privacidad', 'bienvenida']],
   ['compacto', 'one'],
   // La invitación a un grupo de checklist, /grupo/<código> (PREM-7).
   ['grupo', 'one'],
