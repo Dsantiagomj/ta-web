@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { act, useState } from 'react'
 import { hydrateRoot, type Root } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
+import ts from 'typescript'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ScriptForm, SubmitButton, textOf, useTypedBefore } from '@/components/ui/ScriptForm'
@@ -78,18 +79,68 @@ describe('ScriptForm', () => {
   })
 })
 
-/** Las etiquetas de apertura `<tag …>` de un archivo, con sus atributos. */
-function openings(source: string, tag: string): string[] {
-  const code = source.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '')
-  return [...code.matchAll(new RegExp(`<${tag}(?=[\\s>])`, 'g'))].map(({ index }) => {
-    let depth = 0
-    for (let end = index; end < code.length; end++) {
-      if (code[end] === '{') depth++
-      else if (code[end] === '}') depth--
-      else if (code[end] === '>' && depth === 0) return code.slice(index, end + 1)
+type Tag = { name: string; attributes: Map<string, string | null> }
+
+/** Las etiquetas JSX de un archivo. Un atributo con una expresión sale con su código. */
+function tagsOf(source: string): Tag[] {
+  const file = ts.createSourceFile('a.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const tags: Tag[] = []
+  const visit = (node: ts.Node) => {
+    if (ts.isJsxOpeningLikeElement(node)) {
+      const attributes = new Map<string, string | null>()
+      for (const one of node.attributes.properties) {
+        if (!ts.isJsxAttribute(one)) continue
+        const value = one.initializer
+        attributes.set(
+          one.name.getText(),
+          value ? (ts.isStringLiteral(value) ? value.text : value.getText()) : null,
+        )
+      }
+      tags.push({ name: node.tagName.getText(), attributes })
     }
-    return code.slice(index)
-  })
+    ts.forEachChild(node, visit)
+  }
+  visit(file)
+  return tags
+}
+
+/** Los que nacen al pulsar algo, con la página ya lista: les basta su método. */
+const AFTER_A_CLICK = [
+  'src/components/board/Composer.tsx',
+  'src/components/board/PostForm.tsx',
+  'src/components/board/ReportBox.tsx',
+  'src/components/game/comments/Composer.tsx',
+  'src/components/game/comments/ReportForm.tsx',
+  'src/components/trades/OfferForm.tsx',
+  'src/components/trades/ServerForm.tsx',
+  'src/components/trades/TradeSay.tsx',
+]
+
+/** Qué le falta a un archivo con formularios que envía JavaScript. */
+function missing(file: string, source: string): string[] {
+  const tags = tagsOf(source)
+  const out: string[] = []
+  for (const { name, attributes } of tags) {
+    if (name !== 'form') continue
+    // Con `action`, a su página o a una acción de servidor. Un buscador solo lleva la búsqueda, y
+    // el de un diálogo solo lo cierra.
+    if (attributes.has('action') || attributes.get('role') === 'search') continue
+    if (attributes.get('method') === 'dialog') continue
+    if (!AFTER_A_CLICK.includes(file)) out.push('un <form> que no es ScriptForm')
+    else if (attributes.get('method') !== 'post') out.push('un <form> sin método')
+  }
+  if (!tags.some(({ name }) => name === 'ScriptForm') && !file.includes('components/members/')) {
+    return out
+  }
+  for (const { name, attributes } of tags) {
+    const type = attributes.get('type')
+    const sends =
+      name === 'button'
+        ? type !== 'button'
+        : name !== 'SubmitButton' && (type === 'submit' || type === 'image')
+    if (sends) out.push(`un <${name}> que envía y no es SubmitButton`)
+  }
+  return out
 }
 
 describe('todos los formularios del sitio', () => {
@@ -98,25 +149,33 @@ describe('todos los formularios del sitio', () => {
     .map((file) => join('src', file))
     .map((file) => ({ file, source: readFileSync(file, 'utf8') }))
 
-  it('los que envía JavaScript llevan método', () => {
-    const loose = files.flatMap(({ file, source }) =>
-      openings(source, 'form')
-        // Con `action`, a su página o a una acción de servidor. Un buscador solo lleva la búsqueda.
-        .filter((tag) => !/\saction=|\smethod="(post|dialog)"|\srole="search"/.test(tag))
-        .map((tag) => `${file}: ${tag}`),
-    )
-    expect(loose).toEqual([])
+  it('los que envía JavaScript son ScriptForm con SubmitButton', () => {
+    expect(files.filter(({ source }) => source.includes('<ScriptForm')).length).toBeGreaterThan(5)
+    expect(
+      files.flatMap(({ file, source }) => missing(file, source).map((what) => `${file}: ${what}`)),
+    ).toEqual([])
   })
 
-  it('los de la cuenta son ScriptForm con SubmitButton', () => {
-    const members = files.filter(({ file }) => file.includes('components/members/'))
-    expect(members.filter(({ source }) => source.includes('<ScriptForm')).length).toBeGreaterThan(5)
-    const raw = members.flatMap(({ file, source }) =>
-      [
-        ...openings(source, 'form'),
-        ...openings(source, 'button').filter((tag) => !/\stype="button"/.test(tag)),
-      ].map((tag) => `${file}: ${tag}`),
-    )
-    expect(raw).toEqual([])
+  it.each([
+    [
+      'un <form method="post"> nuevo',
+      '<form method="post" onSubmit={x}><button>Ir</button></form>',
+    ],
+    ['un <form> tras un accept', '<><input accept="image/*" /><form onSubmit={x} />{/* a */}</>'],
+    ['un <button> sin tipo', '<ScriptForm><button>Ir</button></ScriptForm>'],
+    ['un <input> que envía', '<ScriptForm><input type="submit" /></ScriptForm>'],
+    ['otro botón que envía', '<ScriptForm><Button type="submit">Ir</Button></ScriptForm>'],
+  ])('avisa de %s', (_, code) => {
+    expect(missing('src/components/x/Nuevo.tsx', `export const N = () => ${code}`)).toHaveLength(1)
+  })
+
+  it('deja un ScriptForm con su botón, un buscador y una acción de servidor', () => {
+    for (const code of [
+      '<ScriptForm onSubmit={x}><button type="button" /><SubmitButton>Ir</SubmitButton></ScriptForm>',
+      '<form role="search" onSubmit={x} />',
+      '<form action={guardar}><button>Ir</button></form>',
+    ]) {
+      expect(missing('src/components/x/Nuevo.tsx', `export const N = () => ${code}`)).toEqual([])
+    }
   })
 })
