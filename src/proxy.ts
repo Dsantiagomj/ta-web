@@ -28,11 +28,12 @@ import {
   stripPanelCookie,
   type HostRouting,
 } from '@/lib/site/panel-host'
+import { publicQuery } from '@/lib/site/public-query'
 import { MODE_COOKIE, THEME_COOKIE, isFreeTheme, resolveMode } from '@/lib/theme/theme'
 
 // Proxy de Next (antes middleware), en el runtime de Node: lee el entorno en cada
 // petición, no al compilar. Sin matcher, para cubrir también los estáticos, la API y el
-// panel. Nueve cosas:
+// panel. Diez cosas:
 // - Con PANEL_URL, el panel vive en su propio host (src/lib/site/panel-host.ts): en el del
 //   sitio, /admin y /vista-previa van al panel (308), la API REST de Payload (sus rutas de
 //   acceso, /api/users/…, incluidas) responde 404 salvo lo que usan las páginas, y la cookie
@@ -46,6 +47,8 @@ import { MODE_COOKIE, THEME_COOKIE, isFreeTheme, resolveMode } from '@/lib/theme
 //   (src/lib/media/file-redirect.ts): ni Payload ni la base ven la petición.
 // - El dominio sin www (torrentearcano.com) responde 301 a la misma ruta en www, el host
 //   canónico de NEXT_PUBLIC_SITE_URL.
+// - Una ruta pública de /api que guarda la CDN, pedida con parámetros que no lee, responde 307 a
+//   la misma sin ellos (src/lib/site/public-query.ts): la CDN guarda una copia por dirección.
 // - Las URL antiguas de Squarespace (src/lib/redirects/table.ts): redirección directa a la
 //   página nueva (301, o 307 en una sección que aún cambia) o 410. La tabla es un Map en
 //   memoria: una búsqueda por petición, sin base.
@@ -67,6 +70,7 @@ export async function proxy(request: NextRequest) {
     hostResponse(routing) ??
     mediaFileResponse(request) ??
     canonicalHostResponse(request) ??
+    publicQueryResponse(request, routing) ??
     legacyResponse(request) ??
     (await unknownSlugResponse(request, routing)) ??
     NextResponse.next(forwarded(request, routing))
@@ -152,6 +156,19 @@ function canonicalHostResponse(request: NextRequest): NextResponse | null {
     siteUrl(process.env, request.nextUrl.origin),
   )
   return target ? NextResponse.redirect(target, 301) : null
+}
+
+/** Solo en el sitio: el panel no pasa por la CDN. */
+function publicQueryResponse(request: NextRequest, routing: HostRouting): NextResponse | null {
+  if (routing.surface === 'panel') return null
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null
+  const query = publicQuery(request.nextUrl.pathname, request.nextUrl.search)
+  if (query === null) return null
+  const target = new URL(siteUrl(process.env, request.nextUrl.origin))
+  target.pathname = request.nextUrl.pathname
+  target.search = query
+  // 307 y sin guardar: un parámetro que una versión nueva sí lea no puede seguir redirigido.
+  return NextResponse.redirect(target, { status: 307, headers: { 'Cache-Control': NO_STORE } })
 }
 
 /**

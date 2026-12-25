@@ -91,7 +91,7 @@ export type HostResponse =
 export type HostRouting = { surface: 'off' | 'site' | 'panel'; response?: HostResponse }
 
 /** La ruta sin trampas para comparar: un solo %-escape resuelto, sin barras repetidas y en minúsculas. */
-function comparable(pathname: string): string {
+export function comparablePath(pathname: string): string {
   let path = pathname
   try {
     path = decodeURIComponent(pathname)
@@ -177,7 +177,7 @@ export function routeByHost(input: {
 }): HostRouting {
   const { panelOrigin: panel, siteOrigin, host, pathname, search, isStaticFile, viaEdge } = input
   if (!panel) return { surface: 'off' }
-  const path = comparable(pathname)
+  const path = comparablePath(pathname)
 
   if (host === new URL(panel).host.toLowerCase()) {
     // Railway enruta por Host: «Host: panel…» en su origen se salta Cloudflare Access.
