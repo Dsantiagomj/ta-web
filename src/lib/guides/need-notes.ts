@@ -106,7 +106,7 @@ export function noteItemNames(notes: string | null | undefined): string[] {
  * Para casar una nota con otra o con un objeto: sin mayúsculas, tildes, puntuación ni espacios
  * de más. Torre escribe «Tejido de rata kekomepoko-» y «N’yalg» donde el juego dice «Tejido de
  * rata kekomepoko» y «N'yalg». Dobla igual que titleKey (src/lib/site/title-links.ts): lo que
- * no es letra ni número pasa a un espacio. El SQL de readNoteItems (folded) da la misma clave.
+ * no es letra ni número pasa a un espacio. nameKey (src/lib/game-data/name-key.ts) da la misma clave en SQL.
  */
 export function needKey(label: string): string {
   return fold(label)

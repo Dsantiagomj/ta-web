@@ -5,6 +5,7 @@
 import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 
+import { nameKey } from '@/lib/game-data/name-key'
 import { readDungeonBosses } from '@/lib/guides/dungeon-bosses'
 import { needKey } from '@/lib/guides/need-notes'
 import { isGuideSlug } from '@/lib/guides/slug'
@@ -164,15 +165,15 @@ interface ReadAccess {
   overrideAccess?: boolean
 }
 
-// needKey en SQL: sin mayúsculas, tildes, puntuación ni espacios de más. translate quita las
-// tildes (también de las mayúsculas, así lower no depende del locale de la base). La clase
-// POSIX y no «\W»: en un template literal «\W» llega a Postgres como una «W». Lo que no es
-// letra ni número pasa a un espacio, como en needKey (JS).
-// Más el macrón y el caron que trae el catálogo («chafer Rōnin», «Dǒulì»).
-const ACCENTED = 'ÁÀÄÂÉÈËÊÍÌÏÎÓÒÖÔÚÙÜÛÑÇáàäâéèëêíìïîóòöôúùüûñçŌōǑǒ'
-const PLAIN = 'aaaaeeeeiiiioooouuuunc'.repeat(2) + 'oooo'
-const folded = (column: string) =>
-  sql`lower(trim(regexp_replace(translate(${sql.identifier(column)}, ${ACCENTED}, ${PLAIN}), '[^[:alnum:]]+', ' ', 'g')))`
+/**
+ * Los IDs de los objetos que se llaman como alguna de estas claves (needKey), por su nombre de
+ * DofusDB o por el que le dio Torre. Lo contestan los dos índices de withCatalogIndexes.
+ */
+export const itemIdsByNameKey = (keys: string[]) => sql`
+    SELECT DISTINCT "_parent_id" AS "id" FROM "items_locales"
+    WHERE ${nameKey(sql.identifier('name'))} IN ${keys}
+      OR ${nameKey(sql.identifier('correction_name'))} IN ${keys}
+  `
 
 /**
  * Las notas de Necesitarás que nombran un objeto del juego: la página las pinta como ese
@@ -194,10 +195,7 @@ export async function readNoteItems(
   // Payload, con los permisos de quien lee.
   const { rows } = await (payload.db as unknown as PostgresAdapter).drizzle.execute<{
     id: number
-  }>(sql`
-    SELECT DISTINCT "_parent_id" AS "id" FROM "items_locales"
-    WHERE ${folded('name')} IN ${keys} OR ${folded('correction_name')} IN ${keys}
-  `)
+  }>(itemIdsByNameKey(keys))
   if (rows.length === 0) return noteItems
   const { docs } = await payload.find({
     collection: 'items',

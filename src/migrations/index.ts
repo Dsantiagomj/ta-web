@@ -91,6 +91,7 @@ import * as migration_20261224_155607_member_game from './20261224_155607_member
 import * as migration_20261224_180000_navegacion_juegos from './20261224_180000_navegacion_juegos';
 import * as migration_20261224_180100_navegacion_juegos_fila from './20261224_180100_navegacion_juegos_fila';
 import * as migration_20261224_181000_legal_texts_games from './20261224_181000_legal_texts_games';
+import * as migration_20261225_012045_indices_nombres_y_personajes from './20261225_012045_indices_nombres_y_personajes';
 
 export const migrations = [
   {
@@ -556,6 +557,11 @@ export const migrations = [
   {
     up: migration_20261224_181000_legal_texts_games.up,
     down: migration_20261224_181000_legal_texts_games.down,
-    name: '20261224_181000_legal_texts_games'
+    name: '20261224_181000_legal_texts_games',
+  },
+  {
+    up: migration_20261225_012045_indices_nombres_y_personajes.up,
+    down: migration_20261225_012045_indices_nombres_y_personajes.down,
+    name: '20261225_012045_indices_nombres_y_personajes'
   },
 ];

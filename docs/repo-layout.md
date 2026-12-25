@@ -79,7 +79,7 @@ Payload custom endpoints, mounted under `/api` by Payload's catch-all route (`se
 - `resume/` (the last place of each character, for the «Seguir donde ibas» card)
 - `planner/` (the Dofus planner: its queries, its entries in the account and the logic of its island in `client/`)
 - `news/` (`news.json`, what `/novedades` tells, and its types)
-- `game-data/` (the panel side of the DofusDB data: Torre's corrections, the refresh runs and their status line)
+- `game-data/` (the panel side of the DofusDB data: Torre's corrections, the refresh runs and their status line; and `name-key.ts`: how an item name is normalized in SQL, with the catalog indexes that answer that search. The query and the index must use the same expression, so a change to it needs a migration)
 - `site-pages/` (the panel editor and previews shared by site, class and dungeon pages)
 - `text/` (text helpers with no dependencies: folding for search, edit distance, whether a member's text shows anything)
 
