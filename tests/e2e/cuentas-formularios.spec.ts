@@ -67,7 +67,8 @@ for (const { path, fields } of [
     const page = await context.newPage()
     const { release, loads } = await openHeld(page, path)
     const typed = freshEmail()
-    const boxes = page.locator('main form input:not([type="checkbox"])')
+    // Al cargar, Turnstile añade al formulario un campo oculto: no es de los que se escriben.
+    const boxes = page.locator('main form input:not([type="checkbox"], [type="hidden"])')
     await expect(boxes).toHaveCount(fields.length)
     for (const box of await boxes.all()) await box.fill(typed)
     await expectWaiting(page)
