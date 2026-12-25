@@ -168,9 +168,12 @@ test('/premium lleva su descripción, su canónica y la tarjeta del sitio; una d
 })
 
 // Las filas que dicen con palabras qué es gratis y qué es Premium caben en sus columnas del móvil.
+// Sin las fuentes de la web: el texto se pinta primero con la de respaldo, que es más ancha, y
+// cada sistema tiene la suya. Por eso cada celda guarda además un margen.
 test('en el móvil, la tabla de /premium no junta los textos de una columna con la otra', async ({
   page,
 }) => {
+  await page.route(/\.woff2/, (route) => route.abort())
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 })
     await page.goto('/premium')
@@ -182,7 +185,9 @@ test('en el móvil, la tabla de /premium no junta los textos de una columna con 
           const text = document.createRange()
           text.selectNodeContents(cell)
           const spill = text.getBoundingClientRect().right - cell.getBoundingClientRect().right
-          return spill > 1 ? [`${cell.textContent}: ${Math.round(spill)}px`] : []
+          // La primera columna ajusta el texto en varias líneas; las otras dos son fijas.
+          const margin = cell === row.firstElementChild ? -1 : 4
+          return spill > -margin ? [`${cell.textContent}: ${Math.round(spill)}px`] : []
         }),
       ),
     )
