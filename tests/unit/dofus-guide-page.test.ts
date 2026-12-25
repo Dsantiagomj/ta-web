@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { DofusGuideView } from '@/app/(frontend)/[slug]/DofusGuideView'
 import type { NoteItemDoc } from '@/lib/achievements/page'
 import {
   countParts,
@@ -1255,5 +1258,24 @@ describe('dofusGuideView: las recompensas con objetos', () => {
     const result = dofusGuideView({ ...data({ rewards: own }) })
     expect(result.rewardItems).toEqual([])
     expect(result.rewards).toBe(own)
+  })
+})
+
+describe('«Planificar este Dofus» en la guía', () => {
+  afterEach(() => vi.unstubAllEnvs())
+
+  // La guía es la misma para todos: enlaza el planificador como el menú y el pie.
+  it.each([
+    ['apagadas', '', '', false],
+    ['en beta', '1', '1', false],
+    ['abiertas a todos', '1', '', true],
+  ])('con las cuentas %s', (_, enabled, beta, shown) => {
+    vi.stubEnv('MEMBERS_ENABLED', enabled)
+    vi.stubEnv('MEMBERS_BETA', beta)
+    const html = renderToStaticMarkup(
+      createElement(DofusGuideView, { data: data(), preview: false }),
+    )
+    expect(html).toContain('Dofus Abisal')
+    expect(html.includes('/planificador?dofus=dofus-abisal')).toBe(shown)
   })
 })

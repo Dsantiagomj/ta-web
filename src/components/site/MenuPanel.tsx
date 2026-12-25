@@ -55,11 +55,11 @@ function PanelBody({ sec, dofus, checklists, places, socials }: PanelProps) {
 
 /**
  * La ficha de la sección a la izquierda (icono, nombre y frase) y su contenido a la derecha. La
- * de Dofus lleva también el Planificador y el enlace a todas las guías, en un pie siempre a la
+ * de Dofus lleva también el Planificador (si las cuentas están abiertas) y el enlace a todas las guías, en un pie siempre a la
  * vista aunque el panel se desplace por dentro.
  */
 function PanelContent(props: PanelProps) {
-  const { sec, counts, featured } = props
+  const { sec, counts, featured, planner } = props
   return (
     <>
       <div className="panel__tile">
@@ -68,7 +68,7 @@ function PanelContent(props: PanelProps) {
         <p className="panel__d">{sectionBlurb(sec, counts)}</p>
         {sec.key === 'dofus' && (
           <>
-            <PlannerCard featured={featured} />
+            {planner && <PlannerCard featured={featured} />}
             <div className="panel__foot">
               <AllLink href={section('dofus').href}>{p.dofusSeeAll}</AllLink>
             </div>

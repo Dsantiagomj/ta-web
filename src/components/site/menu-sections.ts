@@ -38,6 +38,8 @@ export interface MenuData {
   checklists: ChecklistNavItem[]
   /** Los sitios de Comunidad que están encendidos en este entorno (communityPlaces). */
   places?: NavLink[]
+  /** El Planificador necesita las cuentas abiertas a todos (plannerOpen). */
+  planner?: boolean
   socials?: SiteSocials
   /** Los huevos de la tarjeta del Planificador, de «Navegación». */
   featured?: GameImage[]

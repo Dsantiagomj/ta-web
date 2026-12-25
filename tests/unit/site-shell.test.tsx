@@ -64,7 +64,15 @@ const CHECKLISTS: ChecklistNavItem[] = [
 /** Los sitios de Comunidad, como los da el entorno (communityPlaces). */
 const PLACES = communityPlaces({ MEMBERS_ENABLED: '1', BOARD_ENABLED: '1', TRADES_ENABLED: '1' })
 const header = () =>
-  html(<SiteHeader dofus={DOFUS} checklists={CHECKLISTS} places={PLACES} initialMode="dark" />)
+  html(
+    <SiteHeader
+      dofus={DOFUS}
+      checklists={CHECKLISTS}
+      places={PLACES}
+      planner={plannerOpen({ MEMBERS_ENABLED: '1' })}
+      initialMode="dark"
+    />,
+  )
 const footer = () => html(<SiteFooter year={2026} />)
 /** Un trozo de la cabecera: el panel de una sección, o su tarjeta del menú del móvil. */
 const part = (markup: string, id: string, end: string) => {
@@ -302,6 +310,27 @@ describe('SiteHeader', () => {
     expect(panel).not.toContain('checklist')
     // Torre suma Dofus con el tiempo: ningún texto los cuenta.
     expect(panel).not.toMatch(/\b(19|21|30) (guías|Dofus)/)
+  })
+
+  it.each([
+    ['apagadas', {}, false],
+    ['en beta', { MEMBERS_ENABLED: '1', MEMBERS_BETA: '1' }, false],
+    ['abiertas a todos', { MEMBERS_ENABLED: '1' }, true],
+  ])('con las cuentas %s, el Planificador del panel y del móvil de Dofus', (_, env, shown) => {
+    const markup = html(
+      <SiteHeader
+        dofus={DOFUS}
+        checklists={CHECKLISTS}
+        planner={plannerOpen(env)}
+        initialMode="dark"
+      />,
+    )
+    for (const box of [panelOf(markup, 'dofus'), sheetOf(markup, 'dofus')]) {
+      expect(hrefs(box).includes('/planificador')).toBe(shown)
+      expect(box.includes('Planificador')).toBe(shown)
+      // Las guías se enlazan siempre.
+      expect(hrefs(box)).toContain('/guias-dofus')
+    }
   })
 
   it('el panel y el móvil de Checklists: las tres primeras de Torre y «Ver todas las checklists»', () => {
@@ -667,6 +696,7 @@ describe('la navegación de Torre (global Navegación)', () => {
       <SiteHeader
         dofus={DOFUS}
         checklists={CHECKLISTS}
+        planner
         initialMode="dark"
         sections={nav.sections}
         featured={featured}
@@ -702,6 +732,7 @@ describe('la navegación de Torre (global Navegación)', () => {
           dofus={DOFUS}
           checklists={CHECKLISTS}
           places={PLACES}
+          planner
           initialMode="dark"
           sections={none.sections}
           featured={none.featured}

@@ -102,13 +102,13 @@ export function AllLink({ href, children }: { href: string; children: ReactNode 
   )
 }
 
-export function DofusActions({ href }: { href: string }) {
+export function DofusActions({ href, planner }: { href: string; planner?: boolean }) {
   return (
     <div className="dofus-actions">
       <a className="dofus-actions__guides" href={href}>
         {p.dofusSeeAll}
       </a>
-      <AllLink href={PLANNER_HREF}>{p.dofusPlanner}</AllLink>
+      {planner && <AllLink href={PLANNER_HREF}>{p.dofusPlanner}</AllLink>}
     </div>
   )
 }

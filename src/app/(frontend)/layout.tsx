@@ -53,6 +53,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   // Las listas de clases y mazmorras: de momento el menú solo enseña cuántas hay.
   const classes = classLinks(sectionNav.classes)
   const places = communityPlaces(process.env)
+  const planner = plannerOpen(process.env)
   // La analítica sin cookies (Umami), leída del entorno al generar la página: sin UMAMI_HOST y
   // UMAMI_WEBSITE_ID, o en el entorno dev, no se pinta nada.
   const analytics = umamiConfig(process.env)
@@ -91,6 +92,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           dofus={dofus}
           checklists={checklists}
           places={places}
+          planner={planner}
           pages={[...ownPages(process.env), ...pages]}
           initialMode={DEFAULT_MODE}
           initialTheme={DEFAULT_THEME}
@@ -109,7 +111,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           settings={settings}
           sections={nav.sections}
           places={places}
-          planner={plannerOpen(process.env)}
+          planner={planner}
         />
         <Ambience />
       </body>
