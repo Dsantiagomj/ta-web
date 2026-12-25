@@ -1911,6 +1911,13 @@ mark.hit {
   list-style: none;
 }
 
+/* Tres columnas en un pie estrecho: con menos hueco, «@TorrenteArcano» cabe en una línea. */
+@media (min-width: 70rem) and (max-width: 87.49rem) {
+  .slots {
+    column-gap: 0.5rem;
+  }
+}
+
 .slot {
   display: grid;
   justify-items: center;
