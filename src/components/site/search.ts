@@ -354,7 +354,7 @@ export function highlight(name: string, terms: string[]): HighlightPart[] {
 
 /**
  * Lo que encontró, en la línea de estado: las misiones, los logros, los metalogros y, en el
- * diálogo, lo del menú. Sin misiones ni logros, lo del menú va tras «Ninguna misión».
+ * diálogo, lo del menú. Sin nada de eso, dice que no encontró lo buscado.
  */
 function questStatus(
   query: string,
@@ -377,7 +377,7 @@ function questStatus(
     part(totals.checklist ?? 0, s.checklists),
     part(totals.pagina ?? 0, s.pages),
   ].filter(Boolean)
-  if (parts.length === 0) return nav ? s.noneWithNav(nav) : s.none(query.trim())
+  if (parts.length === 0) return navCount ? s.navOnly(navCount) : s.none(query.trim())
   const found = parts.join(' · ') + (more ? s.keepTyping : '')
   const line = [found.charAt(0).toUpperCase() + found.slice(1), nav].filter(Boolean)
   return line.join(' · ')

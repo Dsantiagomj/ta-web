@@ -64,7 +64,7 @@ const lists: Entry[] = [
   { key: ['live-slugs'], tags: [...EVERY_PAGE, 'redirects'] },
   { key: ['slug-lookup'], tags: [...EVERY_PAGE, 'redirects'] },
   { key: ['slug-redirects'], tags: ['redirects'] },
-  { key: ['site-search-index', 'content'], tags: EVERY_PAGE },
+  { key: ['site-search-index', 'own-pages'], tags: [...EVERY_PAGE, 'site-copy'] },
   { key: ['sitemap'], tags: [...EVERY_PAGE, 'sitemap'] },
   { key: ['ads'], tags: ['ads'] },
   { key: ['metalogros-index'], tags: ['achievement-pages'] },

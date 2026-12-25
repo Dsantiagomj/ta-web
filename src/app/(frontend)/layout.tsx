@@ -5,6 +5,7 @@ import { Ambience } from '@/components/site/Ambience'
 import { KofiFloat } from '@/components/site/Kofi'
 import { SiteFooter } from '@/components/site/SiteFooter'
 import { classLinks, dungeonLinks, legalLinks, TOP_ANCHOR } from '@/components/site/nav'
+import { ownPages } from '@/components/site/own-pages'
 import { SiteHeader } from '@/components/site/SiteHeader'
 import { membersMode } from '@/lib/members/flags'
 import { adsEnabled, adsScript } from '@/lib/ads/ads'
@@ -90,7 +91,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           counts={{ ...counts, classes: classes.length, dungeons: dungeons.length }}
           dofus={dofus}
           checklists={checklists}
-          pages={pages}
+          pages={[...ownPages(process.env), ...pages]}
           initialMode={DEFAULT_MODE}
           initialTheme={DEFAULT_THEME}
           socials={settings.socials}

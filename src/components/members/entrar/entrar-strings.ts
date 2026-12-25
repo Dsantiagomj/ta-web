@@ -1,6 +1,19 @@
+import type { Destination } from './destination'
+
 // Los textos de las pantallas de /entrar (DESIGN.md, Account and Premium components). Los de
 // los errores de /api/auth/* viven en src/lib/members/client/auth-strings.ts. «Tú», frases
 // cortas, sin cifras de guías ni promesas de lo que aún no existe.
+/** Para qué se entra, según de dónde se viene (destination.ts). */
+const purpose: Record<Destination, string> = {
+  comentarios: 'comentar',
+  tablero: 'ver el tablero',
+  intercambios: 'ver los intercambios de almas',
+  juegos: 'salir en la clasificación de los juegos',
+  grupo: 'unirte al grupo',
+  guardadas: 'ver tus guías guardadas',
+  cuenta: 'ver tu cuenta',
+}
+
 export const entrarStrings = {
   eyebrow: 'Tu cuenta',
   email: 'Correo',
@@ -51,6 +64,7 @@ export const entrarStrings = {
   signIn: {
     title: 'Entrar',
     lead: 'Guarda tu progreso y llévalo a cualquier navegador. Todo lo que ya usas sigue siendo gratis.',
+    leadFor: (to: Destination) => `Entra para ${purpose[to]}. Después sigues donde ibas.`,
     submit: 'Entrar',
     pending: 'Entrando…',
     forgot: '¿Olvidaste tu contraseña?',
@@ -61,6 +75,8 @@ export const entrarStrings = {
   signUp: {
     title: 'Crear cuenta',
     lead: 'Es gratis. Con ella guardas tu progreso fuera de este navegador.',
+    leadFor: (to: Destination) =>
+      `Crea tu cuenta para ${purpose[to]}. Es gratis, y después sigues donde ibas.`,
     submit: 'Crear cuenta',
     pending: 'Creando tu cuenta…',
     haveAccount: '¿Ya tienes cuenta?',

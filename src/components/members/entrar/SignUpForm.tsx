@@ -9,6 +9,7 @@ import { SignUpConsent } from '@/components/site/SignUpConsent'
 import { track } from '@/lib/analytics/track'
 import { authStrings } from '@/lib/members/client/auth-strings'
 
+import { destinationOf } from './destination'
 import { postAuth, verifiedCallback, type Provider } from './entrar-api'
 import { entrarStrings as s } from './entrar-strings'
 import { Field, FormAlert, PasswordField, StatusNote, focusFirstInvalid } from './fields'
@@ -56,6 +57,9 @@ export function SignUpForm({
   const [pending, setPending] = useState(false)
   const [checking, setChecking] = useState(false)
   const carried = hasNext ? next : undefined
+  // Una cuenta recién creada no tiene guías guardadas ni nada que ver en Mi cuenta.
+  const asked = hasNext ? destinationOf(next) : null
+  const destination = asked === 'guardadas' || asked === 'cuenta' ? null : asked
   // El tope también se puede llenar con la pantalla abierta: lo dice el servidor al enviar.
   const [closedNow, setClosedNow] = useState(false)
   const closed = emailClosed || closedNow
@@ -123,7 +127,7 @@ export function SignUpForm({
         <h1 className="mb-title" tabIndex={-1}>
           {s.signUp.title}
         </h1>
-        <p className="mb-lead">{s.signUp.lead}</p>
+        <p className="mb-lead">{destination ? s.signUp.leadFor(destination) : s.signUp.lead}</p>
         {gift ? <GiftLine where="signUp" /> : null}
       </header>
       {beta ? <StatusNote>{s.betaNotice}</StatusNote> : null}

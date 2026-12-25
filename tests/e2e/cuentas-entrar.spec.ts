@@ -160,8 +160,12 @@ test.describe('entrar', () => {
     await client.dispose()
 
     const { page, close } = await newPage(browser)
-    // Venir de una página protegida no pinta ningún aviso: el título «Entrar» ya lo dice.
-    await page.goto('/entrar?next=/cuenta/privacidad')
+    // Venir de una página protegida no pinta ningún aviso: la entradilla dice para qué se entra.
+    await page.goto('/cuenta/privacidad')
+    await expect(page).toHaveURL(/\/entrar\?next=/)
+    await expect(
+      page.getByText('Entra para ver tu cuenta. Después sigues donde ibas.'),
+    ).toBeVisible()
     await expect(page.getByRole('status')).toHaveCount(0)
     await signInThroughUi(page, email, GOOD_PASSWORD, '/entrar?next=/cuenta/privacidad')
     await expect(page.locator('.mb-alert')).toHaveCount(0)

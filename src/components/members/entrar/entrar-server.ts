@@ -101,7 +101,7 @@ export function parseNext(value: SearchValue): { next: string; hasNext: boolean;
 
 /**
  * Lo que la URL cuenta al llegar: qué pasó con un enlace o con un proveedor. Venir de una
- * página protegida (`?next=`) no pide aviso: el título «Entrar» ya lo dice.
+ * página protegida (`?next=`) no pide aviso: lo dice la entradilla (destination.ts).
  */
 export function noticeOf(verified: string | undefined, error: string | undefined): SignInNotice {
   if (error) {
