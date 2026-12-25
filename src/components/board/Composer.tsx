@@ -37,6 +37,7 @@ export function Composer({
   const field = useRef<HTMLTextAreaElement>(null)
 
   const first = !conversation
+  const t = s.say[first ? 'first' : 'next']
   const character = first ? chosenOf(member.characters, draft) : undefined
   if (first && !character) return <NoCharacter />
   const writer = character ?? writerOf(post, conversation!, member.characters)
@@ -89,7 +90,7 @@ export function Composer({
         <span>
           {writer && (
             <>
-              {first ? s.say.replyAs : s.say.as} <b>{writer.name}</b>
+              {t.as} <b>{writer.name}</b>
             </>
           )}
         </span>
@@ -105,7 +106,7 @@ export function Composer({
       disabled={!draft.body.trim()}
       aria-disabled={busy}
     >
-      {busy ? s.say.sending : first ? s.say.reply : s.say.send}
+      {busy ? s.say.sending : t.send}
     </button>
   )
 
@@ -146,16 +147,13 @@ export function Composer({
           )}
         </>
       )}
-      <label className="sr-only" htmlFor={`${id}-b`}>
-        {first ? s.say.replyLabel : s.say.label}
-      </label>
       <textarea
-        id={`${id}-b`}
+        aria-label={t.label}
         ref={field}
         className="tb-input"
         rows={2}
         maxLength={MESSAGE_MAX_CHARS}
-        placeholder={first ? s.say.replyPlaceholder : s.say.placeholder}
+        placeholder={t.placeholder}
         value={draft.body}
         onChange={(event) => change({ body: event.target.value })}
       />

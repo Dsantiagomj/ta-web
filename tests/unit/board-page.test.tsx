@@ -58,9 +58,7 @@ const button = (name: string, within = '.tb-win') =>
     (one.getAttribute('aria-label') ?? one.textContent)!.startsWith(name),
   )!
 const select = (label: string) =>
-  document.getElementById(
-    [...document.querySelectorAll('label')].find((one) => one.textContent === label)!.htmlFor,
-  )!
+  document.querySelector<HTMLSelectElement>(`select[aria-label="${label}"]`)!
 /** Espera a que se cumpla, dejando que se pinte entre un intento y otro. */
 const until = (check: () => void) =>
   vi.waitFor(async () => {
