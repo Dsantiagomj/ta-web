@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b16f3427a7501f6d66d47d91cec7399921d2d3daa042c510475ce6cfa6640e1c",
+  "pageVersion": "sha256:7f7dba8e6f9d83074c0c8760ec5aa32e5b972ae03f3b6889437fd83aa334a1b3",
   "claims": [
     {
       "id": "claim_9e98356e44ae477fb68a857ff8cd7f97",
@@ -154,7 +154,7 @@
       "evidence": [
         {
           "resource": "repo://src/lib/board/announce.ts#L1-L28",
-          "version": "repo-lines-v1:sha256:317572ade2d823aed6570579eaa961c8fdb7fbdb7b0b79a4fcc826f52606de94:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyOTRlNDcwMmZmYWYwNTFiOGY3MGEzYzYxYTA2ODM3NTY4MWEzYWEwYWVhMTQ0OWRiZTc3ZWRmMDQ4MjgzZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4ZjZhMGVkNDk4ODMxMTg5OTcwZmNiMDJhYWY4OGMyYzQzMjJlNzg4NDNjYjYyNjg2MDIyZGU4YTRkY2U2ZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmNTFmYzIwZDM5NWFlYjQ5MTdlYzg5OWZhYjZmN2RlNjA4OGMxZmI5YzlmZGE0OGVlZmQ4MWYwNmJlZWZjM2UifQ"
+          "version": "repo-lines-v1:sha256:fe27d056d0354ab40abf4bfe2f1b9ae43ddf4c21d39b6600d27a40002082a113:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyOTRlNDcwMmZmYWYwNTFiOGY3MGEzYzYxYTA2ODM3NTY4MWEzYWEwYWVhMTQ0OWRiZTc3ZWRmMDQ4MjgzZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4ZjZhMGVkNDk4ODMxMTg5OTcwZmNiMDJhYWY4OGMyYzQzMjJlNzg4NDNjYjYyNjg2MDIyZGU4YTRkY2U2ZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmNTFmYzIwZDM5NWFlYjQ5MTdlYzg5OWZhYjZmN2RlNjA4OGMxZmI5YzlmZGE0OGVlZmQ4MWYwNmJlZWZjM2UifQ"
         }
       ]
     },
@@ -224,11 +224,15 @@
     },
     {
       "id": "claim_82511c5261fd4654aae816e58423d1b1",
-      "statement": "A block between two members applies on both the board and the trades, written content is visible only when not hidden and with neither a panel block nor a mute between viewer and author, and marking read never moves backwards or past now.",
+      "statement": "A block between two members applies on both the board and the trades, written content is visible only when not hidden and with neither a panel block (a comment block or a whole-account block) nor a mute between viewer and author, and marking read never moves backwards or past now.",
       "evidence": [
         {
+          "resource": "repo://src/lib/comments/store.ts#L232-L248",
+          "version": "repo-lines-v1:sha256:313ef3eefc6a3d56d3961fcc08c84c8c416c5fe5705fdb1b54298f3992252f5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliOTFlZTlmYzQwYzE5YjRiODk0MDc2ODk3ZDg3MzE5YTg2NmQ1YzA2MzdjZmVmMDBiYjIyYmMyYzhjMDIyNmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM4MzhmMzY2NWI2MTcwYWVmMDMxMzAwMjFkMDRlYjAxM2JhYjJjMGY2NTJkOTM3N2FiZWZlYjZlMjI2Yjk3NDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlODZlMjczN2U2MDI5YmNjMTllYTg3ZjgyY2M1ZjY0ODQ0N2QxOGQ4MmU0NDQ5NzQ3MWE1NGJjNTQwMGRmZWIifQ"
+        },
+        {
           "resource": "repo://src/lib/conversations/store.ts#L20-L48",
-          "version": "repo-lines-v1:sha256:82cc2657763f2c8c75e713206ed4dd552d9a06a5e67b0877d714e1ee5a875658:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkY2NlYzQzMzE5MGZjODY0NjhmMWMyNzY2MDI2Nzk5OGM0Y2JmYTlkZjI2M2Y4YzVlMWNkNWVjNTdmNTE0MGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyODFjNmVlYTVhZTJmNDJlNTlkMmRmZDJiZjBmMjhlNzQ4ZGY2MzJmNzU4MWEwZjlhNTc2YjIwNmRmNjczM2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0NzkxNjk1NjBkNGNjNjRhNzg5YzRhMTUxNTZjYTkzNGRlYmQ0NjFiYjdmYjVkM2U1ZTgwMWYwNTEwMmE5ODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmZjNmYTYxZGU1MzM5MWM5ZjU0MTBhMThiZDAyYmZjNjJhMGRmZTRmMWE5NGFmYmYyNjNjOTAxZjMxZThlYjkifQ"
+          "version": "repo-lines-v1:sha256:4c12775f2441c0c8dc712cc2f86c8bfe65eaaee4d96a36ae50accb0ee9e79863:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkY2NlYzQzMzE5MGZjODY0NjhmMWMyNzY2MDI2Nzk5OGM0Y2JmYTlkZjI2M2Y4YzVlMWNkNWVjNTdmNTE0MGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyODFjNmVlYTVhZTJmNDJlNTlkMmRmZDJiZjBmMjhlNzQ4ZGY2MzJmNzU4MWEwZjlhNTc2YjIwNmRmNjczM2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0NzkxNjk1NjBkNGNjNjRhNzg5YzRhMTUxNTZjYTkzNGRlYmQ0NjFiYjdmYjVkM2U1ZTgwMWYwNTEwMmE5ODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmZjNmYTYxZGU1MzM5MWM5ZjU0MTBhMThiZDAyYmZjNjJhMGRmZTRmMWE5NGFmYmYyNjNjOTAxZjMxZThlYjkifQ"
         }
       ]
     },
@@ -237,14 +241,18 @@
       "statement": "conversationRoute wraps memberRoute with the feature switch, checks the origin on non-GET requests and runs the feature's sweeper at most once an hour per process, without a failed sweep breaking the request.",
       "evidence": [
         {
-          "resource": "repo://src/lib/conversations/http.ts#L17-L52",
-          "version": "repo-lines-v1:sha256:0b33fc9efe9c6911fb5e67d8cf4f879835362791134e8fbf89d905676e4088dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxODRmYjFmNjI5ZGU1NjZkNzkxYTM4ZjQyYjA4OWY2ZTY4NDQ0MDg1Y2E2MmFiODAzMzZlNzUxMTI3ZGQyOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5NzJiMDUyOWM1M2M4Yzk4Y2NmNDc4ZjhlNTIzZmY2OTJhNjIxZjcwMWFkOTM4NjAwN2Q3ZDc2MDMwMDhjMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/conversations/http.ts#L14-L27",
+          "version": "repo-lines-v1:sha256:b477b22acd1c9b08d2a9f42991b9146b1e5a90e07a0383e9e52d71951ff5aa38:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMjk5MDdjN2FiMzE0ZWIyMGI2YWM3MDFmZTYyYWYyYmJjYmMyM2QwM2VhZGI3NmYxY2Q2YjEyY2VmM2RiZjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhNDBhMjA2NWEzNTA0YmFjYjllNzJmYWZkMzkwNmRhZDA0YjE5NmI4MGRiOGY3NWYyMTZiZDA5MWVhNjVlNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/sweeper.ts#L1-L27",
+          "version": "repo-lines-v1:sha256:6e6890a3340f428e655f9daf6aaffbd7c56e10dc1d15c47e3e67acd8c90caf9a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4MGUwNWU5NzFlN2RlM2YwMjhlYTFiODBiMzg2NTlhMGU1ODE4ZTRlNTI5NmNiOTg5MjUzYWU4NTcwZTk1ODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-25T09:00:32.948Z"
   }
 }

@@ -3,9 +3,6 @@ type: architecture
 title: Live channel and shared conversations
 description: How the Server-Sent Events channel at /api/en-vivo tells signed-in tabs that a notice-board or soul-trade conversation changed, and the conversation core both features share.
 tags: [architecture, live, sse, conversations, board, trades]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
 sources:
   - id: openwiki-source-d60a6f0f1e9b6eab797ff859
     resource: repo://.railway/railway.ts
@@ -45,9 +42,14 @@ sources:
     resource: repo://src/lib/members/account.ts
   - id: openwiki-source-061aa56473c897f733632192
     resource: repo://src/lib/members/auth.ts
+  - id: openwiki-source-9cd5f0e549014efee2aaf040
+    resource: repo://src/lib/members/sweeper.ts
   - id: openwiki-source-9b0b1e3df71f4544f70e1451
     resource: repo://tests/unit/live-hub.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Live channel and shared conversations
@@ -99,8 +101,8 @@ Writers call `announcer` (`src/lib/conversations/announce.ts`) after their write
 `src/lib/conversations/` holds what the board and the trades must agree on:
 
 - `rules.ts` and `limits.ts`: messages of 1 to 500 characters, at most 30 messages per member per hour in each place, and reported content waits up to 30 more days for review before it is deleted anyway;
-- `store.ts`: the SQL conditions for visibility. A block between two members applies on the board and in the trades alike; written content is visible only when not hidden and when neither a panel block nor a mute stands between viewer and author; marking read never moves backwards nor past now;
-- `http.ts`: `conversationRoute` wraps `memberRoute` with the feature switch, checks the origin on non-GET requests, and runs the feature's `sweeper` before handling the request, at most once an hour per process, so expired content is deleted without a separate service and a failed sweep never breaks the request.
+- `store.ts`: the SQL conditions for visibility. A block between two members applies on the board and in the trades alike; written content is visible only when not hidden and when neither a panel block nor a mute stands between viewer and author. A panel block is either a comment block or a whole-account block (`barredByPanel` in `src/lib/comments/store.ts`), the same rule comments, the board and the trades use; marking read never moves backwards nor past now;
+- `http.ts`: `conversationRoute` wraps `memberRoute` with the feature switch, checks the origin on non-GET requests, and runs the feature's sweep before handling the request through `sweeper` (`src/lib/members/sweeper.ts`, shared with the session cleanup), at most once an hour per process, so expired content is deleted without a separate service and a failed sweep never breaks the request.
 
 ## Tests
 

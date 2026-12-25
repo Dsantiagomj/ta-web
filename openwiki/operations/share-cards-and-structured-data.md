@@ -16,6 +16,8 @@ sources:
     resource: repo://src/collections/content-date.ts
   - id: openwiki-source-1db4b916866998b5e5a79c8b
     resource: repo://src/components/site/JsonLd.tsx
+  - id: openwiki-source-08cbe0247863351418b06e35
+    resource: repo://src/lib/checklists/strings.ts
   - id: openwiki-source-6c0a1d7da5ae3b7b9951765f
     resource: repo://src/lib/content-date/format.ts
   - id: openwiki-source-355927ee171fe71b0786ac63
@@ -42,10 +44,10 @@ sources:
     resource: repo://tests/unit/share-card-image.test.ts
   - id: openwiki-source-83e585f1b55d4116590df9be
     resource: repo://tests/unit/share-card.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Share cards, JSON-LD and update dates
@@ -57,7 +59,7 @@ Three pieces of backlog S-19 and D-03 make a shared link and a search result loo
 A link pasted in WhatsApp or Discord shows the page's own card, 1200 × 630 (`SHARE_CARD_SIZE`), drawn in the default theme's colors (Amakna dark, `SHARE_CARD_COLORS`, which `tests/unit/share-card.test.ts` compares with `theme.css`).
 
 - **What it shows** (`ShareCard` in `src/lib/seo/share-card.ts`): the kind of page («Misión», «Logro», «Guía de Dofus», «Checklist», «Página», from `shareStrings` in `src/lib/seo/strings.ts`), the title in Rowdies capitals and the site's lockup. A quest guide or achievement page puts its zone landscape behind, under a flat veil of the background color at 74 percent, lighter than the page's own veil because the text is large and short and still passes 4.5:1 over a white map. A Dofus guide puts its egg beside the title. The title takes the largest size, of 88, 76, 66 and 56 px, that keeps it within three lines (`shareTitleSize`), narrower with the egg.
-- **Where the data comes from**: `slugSeo` (`src/app/(frontend)/[slug]/seo-data.ts`), the same read the page and its metadata use. It takes a `source` (the published loaders by default, the preview's draft loaders for `/vista-previa/<slug>`). Every page kind goes through one mold, `pageSeo`, which builds the address, the dates (`contentDate`), the card with the visible title and whether the page carries an Article (all but checklists). Quest guides and achievement pages pass their zone background's URL, Dofus guides their egg (`dofusEgg`), and standalone pages and checklists none.
+- **Where the data comes from**: `slugSeo` (`src/app/(frontend)/[slug]/seo-data.ts`), the same read the page and its metadata use. It takes a `source` (the published loaders by default, the preview's draft loaders for `/vista-previa/<slug>`). Every page kind goes through one mold, `pageSeo`, which builds the address, the dates (`contentDate`), the card with the visible title and whether the page carries an Article (all but checklists). Quest guides and achievement pages pass their zone background's URL, Dofus guides their egg (`dofusEgg`), and standalone pages and checklists none. A soul checklist's title is `soulsTitle`: its name, or «Checklist del <name>» when the name starts with «Dofus».
 - **Drawing it** (`src/lib/seo/share-card-image.tsx`): `next/og` renders the card on the server with Rowdies and Lexend TTF files from `src/styles/fonts/share-card/` (it cannot read woff2). `readShareArt` (`src/lib/seo/share-card-art.ts`) fetches the landscape or egg file wherever Media keeps it (public URL, bucket or disk, through the media regeneration's `originalReader`) and waits at most 5 seconds; a missing or slow file gives the plain card, so a page never loses its image. A card with a landscape is a JPEG, at the best quality of 82, 74, 66 or 58 that stays under 200 KB; a plain card or one with an egg is a palette PNG. Its inline styles are the one exception to the "inline styles only pass data" rule (see [Design system components](../frontend/design-system-components.md)), because `next/og` has no stylesheets.
 - **Routes**: `/<slug>/og` (`src/app/(frontend)/[slug]/og/route.ts`) is `force-static` with `revalidate = 3600`: it is drawn on the first request and kept as a static page, which Railway's CDN keeps for an hour. Its reads are the page's, with the page's cache tags, so a publish in the panel expires the tag and the next request draws it again, while writes outside the panel show within a day, the data cache's lifetime (`src/lib/site/data-cache.ts`). No card is built at build time (`generateStaticParams` returns none, the build has no database). A draft never reaches it, since it calls `slugSeo` without a source and so reads only what is published, and a slug with no page answers 404. `/og` (`src/app/(frontend)/og/route.ts`) is the brand card («Torrente Arcano» and «Guías de Dofus en español»), drawn at build time without reading the database. `og` is a reserved slug.
 - **URLs**: `shareCardImage` gives a page's `og:image` as `/<slug>/og?v=<version>`, relative so `metadataBase` makes it absolute, with its alt text and type. The version is a short hash of the card's kind, title, art and content date (`shareCardVersion`), because WhatsApp and Discord keep an image by its URL: when what the card draws changes, the URL changes and they fetch the new one.

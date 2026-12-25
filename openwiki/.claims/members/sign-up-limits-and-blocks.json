@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e1974d24a840ec580c5afd7ee18434ebc1e150d03fbd04b9f95ae4e5d3e8ab86",
+  "pageVersion": "sha256:2c66d3c36ddc33c96a3831a274498533275cb02bdf6845e04d88f320f9c08b95",
   "claims": [
     {
       "id": "claim_d5861b1f4fb6442d9d5c64bfa55f72d7",
       "statement": "The email sign-up cap, the per-device limit and the atomic sign-up are Better Auth plugins passed as guards that run after the terms and name checks and before the closed beta, so emails on and off the beta list get the same 403; auth.handler is wrapped so each guard settles its part of the attempt when the response is ready.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/auth.ts#L436-L458",
+          "resource": "repo://src/lib/members/auth.ts#L451-L473",
           "version": "repo-lines-v1:sha256:7c8867a840ee97a2874bbd7c245b2ad78d60f76002ab42f5f6eb2704912a2e28:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2M2E1OTI0N2Q5Y2VjZDc2ZDIyZjlkMDNhZmZjNDcxYjJiMTc1NGNkMTE2NTY4OTM4NThlOWVjOTYzYmZhMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyNjc5MGYxZGFmNmY3YzliYmY1Y2ZlN2VjYTU5NDNjZmFlYjYxNzBjZTFmODIyNmY3ZGI4NzFkMGVkMDhkYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhOTliZTg1MTMwMzUxZWQ2ZDQwYmMyZmMyNjlkMDYyNjA1MjE0Yjk1OTNlNzVlNGY5YWExODNjOWZiMjZiYTIifQ"
         },
         {
-          "resource": "repo://src/lib/members/auth.ts#L581-L606",
-          "version": "repo-lines-v1:sha256:5b8c365582a4eb8a355096dcd33674c1b2abada25b908898189e6ad84b5dd52f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4YjJiMzRiZGZlNjM2NmIyNzcwMTczOGZlYTA4ZGIxMzQ3N2JiZmYwMTY4ZmJmMzY5MmQ4Mjg3ZDdlN2E5ZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwY2YxNmNlZDVlYTBjNWMwOTE3NDg0YTkxYmM2NDZmYmI5NTc1ZWQwMTNlMTI2ZGM4Y2Y2ZTZhMjk0MzhmMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2MWEzM2QxMDA2YWIzNDFjN2M5ZTJlNDEzM2Q3NWIzMzFkNzc2OWUxMTFiZGVjYWE1ZmYwMjQ3OGY3OGQ1ZWUifQ"
+          "resource": "repo://src/lib/members/auth.ts#L612-L638",
+          "version": "repo-lines-v1:sha256:e951d76ad7c888505e57a580b99bbf27f9afae3f0f93e9e4e50c17ac0f0f0510:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0MDU2OWMwNWZkMDBiZDI1NDZjNzM4NmVhYjVkNWJmOTM5NGY1Zjk2YjVkMTkzY2VkODRlMjdlNWFlOWMzMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxMTdkNDlkYTQ2ZWQ2MDdhZWQ3Yjg0ZThjNjM1NjBlZjRiY2I1YTg0MDU3YmU0MDBjOWExY2FjMjgwZDdkNjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2MWEzM2QxMDA2YWIzNDFjN2M5ZTJlNDEzM2Q3NWIzMzFkNzc2OWUxMTFiZGVjYWE1ZmYwMjQ3OGY3OGQ1ZWUifQ"
         },
         {
           "resource": "repo://src/lib/members/sign-up-attempt.ts#L1-L64",
@@ -55,7 +55,7 @@
           "version": "repo-lines-v1:sha256:b27e86292b2559e6b89cfa7c0399178d9da24fecd5524ba0879b388187683068:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTg3Nzc3N2E1MGFjZDgzNDc1OTA5NTA5ZGY2MDliNmEyMTM1NzUzYzdlODk3NWJmNDdiZDBkMWIxZmNhYWQ0NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTVlMTUxNzM4ZWJmOTIwOGE5MDYzZDMyYzkzN2U4MjQyMGRhZTQ4YTdmNWEyZDUyNjcyZjIwMzExZGJiMmVkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGJjZjIxOWU2ZDBiZGEzZDYwY2E3MTg4MTc5YzU3OTNjODA5OTRlYjY1YjE1YmMwZTIzN2I2MGY2Yjc1N2MzYSJ9"
         },
         {
-          "resource": "repo://src/lib/members/schema.ts#L274-L294",
+          "resource": "repo://src/lib/members/schema.ts#L275-L295",
           "version": "repo-lines-v1:sha256:8ac3975e8846828491910820263dec656380759ce3f7974a2dbe0c8f8caf82bf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyODhmYjcxYjYzNTFiMzVhNzU5YzczZjBiMGI0NDE4ZDQ2ZTY1NWIyNTVjMjQ4ZDJmMWU3MThiZDM3NWQxNjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlNDdhODQ1NDNiZDU4Yzg2OGNmZGYzNDU1ZjQ0NjMxZGVjNjE1Mjc3NDM0NzlhZjcwN2Y5NGY2ZjE1YmZkMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlYWE0MjlmOTMwZDY1NmRiNjk1NzAxYmYyOGFmMTk0Y2M4M2MxN2ZjYzYwOTVhNjIzNmU0ODhiYTVjNjQ1NTAifQ"
         }
       ]
@@ -141,7 +141,7 @@
       "statement": "A member in member_block cannot open any session: session.create.before throws 403 MEMBER_BLOCKED, and the memberBlocks plugin turns that error on /verify-email into a redirect to /entrar?error=MEMBER_BLOCKED.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/auth.ts#L517-L539",
+          "resource": "repo://src/lib/members/auth.ts#L536-L558",
           "version": "repo-lines-v1:sha256:e81217eb4e9464d45c420c3c45275cc2ed34de399d5eb881d3d6436e3c14c069:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjZWE2Yzg2M2MyODhiNmM1MTcwMzgyZDZjZWM1ODc0MWM4NTU5ZWE1NDQ4Yjg1ZDNhMGI1ZjIzNmY0NDlmMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNjczYWJkNDU3YTk3ZWVhMTdhNjAwNjJlYjBmYWVhNmJkZjA5NDg2OGNjNmI4ZjhjMGViZGEyZjYxZWQ0MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2ZjkzZDU4MTM2OGQ2MGM3YmFmMDU0YThhMGY2NmEzNzhkYjQ3YzJiMDkwOTkyNzRjNjczZjlkZDg2YWMxZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxYjVlYTUxNDllMGI3MGUxNWYzYmQyNjlhYzE3NDdlM2RhNzRhODE1YWRmNDNhMjBmNDM5YjMzMmFlM2Y1MTAifQ"
         },
         {
@@ -149,7 +149,7 @@
           "version": "repo-lines-v1:sha256:359c08fd29c69f98f269928e47e581b7078192a72961c46823cd8a07157e7c0f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxOGI0MDVmMTM4NTAzMTkxMzI3MTFmMjk3ODdmMzVhZTcwYWY4YzBhMjgzMjAxNzJlODY3Y2M0YzM4NzBkZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/lib/members/schema.ts#L296-L303",
+          "resource": "repo://src/lib/members/schema.ts#L297-L304",
           "version": "repo-lines-v1:sha256:a82520758219748141c80b995736dde371bf360a61350098eae1abc0140e31ee:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDE2MWZjYzA0M2YwZWVmM2Q0YWY2NjM3YzRiYzMyNDQ4ODRlYzNkZDExZjQ3ZmU1OWU2MDU2NGQ1NGQwNjZhYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODU4MGI3NjUxOGRhZTk3OWZhZWJkMDIzNjdhMjkyOTJhNTBkOTc2MDkyMjUxYTM4YTZjZTMwODgwYmE0MjgyNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTk1ZWVlYzgyZGEwZmNhN2IyMTJkNGIzMTJkYWQ5ZTQ5ODcwYWU1MTZlN2NlYTU4MzU3YzdkYjcwMGJkNTcyOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTc2MjNjOGI1MDJkM2ViMGY4OWY3MjY4YmI1ZmQ3Y2VhYzg4NzIzMmRhMzI3MmNhYmNmNTdhOWIzNzA1YWZiNSJ9"
         }
       ]
@@ -209,8 +209,8 @@
       "statement": "After every new session the session.create.after hook records the device and trims a free account's older sessions to the configured device limit, reporting a database failure to Sentry without blocking the sign-in.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/auth.ts#L540-L559",
-          "version": "repo-lines-v1:sha256:5c04a07d4eb15031afaebe597090f0d713855e25bc60417a8a3bf4492d9df91f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZTExNWI3OGI3NGFhNzI5ODczYjQwYzRkY2Q1YmExODVhYjdkYTZhODUyNDQyYjc1MmI4Zjg4ODdkZTlkNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNjczYWJkNDU3YTk3ZWVhMTdhNjAwNjJlYjBmYWVhNmJkZjA5NDg2OGNjNmI4ZjhjMGViZGEyZjYxZWQ0MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmNjdmM2FhZmI0NjJjNTU2NDM0ZmRjNDQ0YWEzYTU5YWNmMDRjZjcwNzdiMDU2ZDRhNzQ4M2YzNjkxNGU1NzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViNzZmNzY2YjYzYmNkMjllOTQxY2IyMWM5N2NjZWM5ZjIwMTcxOGFjYTYwYjRmNjY1MTA1ZWQwYmM2YjI4ODEifQ"
+          "resource": "repo://src/lib/members/auth.ts#L559-L581",
+          "version": "repo-lines-v1:sha256:24f8e925c35167de1d1a8e040d7a7daaa9e62691a2cb1a90447577273c47d596:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZTExNWI3OGI3NGFhNzI5ODczYjQwYzRkY2Q1YmExODVhYjdkYTZhODUyNDQyYjc1MmI4Zjg4ODdkZTlkNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNjczYWJkNDU3YTk3ZWVhMTdhNjAwNjJlYjBmYWVhNmJkZjA5NDg2OGNjNmI4ZjhjMGViZGEyZjYxZWQ0MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmNjdmM2FhZmI0NjJjNTU2NDM0ZmRjNDQ0YWEzYTU5YWNmMDRjZjcwNzdiMDU2ZDRhNzQ4M2YzNjkxNGU1NzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjYWNlOGFmOTc5ODE2OWQ1Y2Y1NWVhZTFmMTdlODZiZTkyNjNlZTAxN2UyYTA2MzYxOWM2YzViMzBiZDFhYmUifQ"
         }
       ]
     },
@@ -249,10 +249,28 @@
           "version": "repo-lines-v1:sha256:64b6307c2524ce76796615f0204331bd349834da63e28c4549f03517a215608c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlYWIzMTZiNGUxMjU2MjA4NzNmYjk4MGIyZmRkZmU4OWJmZjM2NGFkMzhlZjI5Mzc0NDNlNmU2NjU4OGFlOWEyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxZWYwYjlkYzJiNWUxYjlhYmVjYmYyZjEwMTVhNDUyM2NiMmE3NTFlZWQ4MjQ0MmEwYTcwODgwZmZjYWY5YmZmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
+    },
+    {
+      "id": "claim_3689db9322494cc2a4ee280aeda60c83",
+      "statement": "Comments, the notice board and soul trades treat an account block like a comments block through barredByPanel and isBarred, so a blocked member can neither be seen nor write there while a closed session's cookie still works.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/comments/store.ts#L236-L260",
+          "version": "repo-lines-v1:sha256:79370b5251cee9d02c763f0e9674cd81940061d1774fa10a345d8705aa7c3372:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiZDIyZTUyNDkwZDg1YmEyNzI0NTQ0YjhkNjE2MTEzODk5NmFjOTQwMjY5ZjdhZmMzZGZiMzc2OWIzYjkzM2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjOWIyZmJlNWU4YWQwNTMyY2Y1MWExMGRiMmM3ZWJlYTZkZWUwYjYwMjNmOTMyMDgwMzFlOTAxZGRhMjQ2NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkNjc3ZTk3NGY2ZTY4Y2IxNmI1OTgzNGFiM2Y5ZTZjYzUwYmQ2ZTYyZTM2ZDQxOTRhYTIyNDYwMjIwN2EzNzEifQ"
+        },
+        {
+          "resource": "repo://tests/integration/board-safety-http.test.ts#L603-L620",
+          "version": "repo-lines-v1:sha256:8470e1544e60c4d57960d032a2fc99f838e81a30b8cc93a2376152ff3b611de1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkMjI2OTMyNzYzNDQwNWRlYTlkZDRiYjM3NzY3MmU1ZTM5ZTE3OGUwYWUxOWNhNTIyZTJkMDQ4MzMwMmI0YzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmODFkMTI5NDVlYTJiYzU0YzkxMzJhOTRlYjU2N2RkNWZkYWExNmY0NTliOTRmYWVhMjE4NzliMzE2MzZiNTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzNTRhMjMyZjJmN2ZmMTU3OTMxZTkwMTUzZDRkYjYzZjBiMmYyNTcwMTRkYzRiOTIxMzdlNmQyMTE0ZDJkMGIifQ"
+        },
+        {
+          "resource": "repo://tests/integration/board-write-http.test.ts#L173-L181",
+          "version": "repo-lines-v1:sha256:5370101d4e8092060707fdd03219b558b23de344d86d947d16b3b21a2514aaa8:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjgyNjJlYzU1MDQ0NTAyMWRkMzZjZTZlYzUzYWMxOWUwODA4MmMzMzI2NWY3OTEyYWFhYTFlZTQ5Y2EzMWU3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWE3MjQwYzVmYmE4YmIyY2M5YmY3OTJjYmZjNTA5NjcyYjY2YzViMDc3NGJiZjNjOWU1N2NlN2YxZDE0ZmY4MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjNmNWY0N2UwNjQ2MmQ0ODI0ZTY1NTQwZDgzNGJhOGE0ZmYzZjYwMmUzNDY5ZWE1MDBmNWY3ZDc3OTk2ZTRhZiJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-25T09:00:32.948Z"
   }
 }

@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:d0bc50b372203326d2b0fc382affe1bdfbd0182f6f354ed5a10b6626ef419249",
+  "claims": [
+    {
+      "id": "claim_57971957a9d04e739c660d787e98731d",
+      "statement": "Each game has five rounds worth up to 1000 points; map rounds last 90 seconds and score round(1000·e^(−distance/22)) with 0 for no pin, and monster rounds last 30 seconds and score from 1000 down by 800 over the round, rounded to tens, minus 50 per wrong name and never below 100.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/games/rules.ts#L1-L48",
+          "version": "repo-lines-v1:sha256:6a796ccb264b78758f04fe3ec7e42e129534f570c90662f9b4a281c1fd60bcf8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzYmY1Y2Q1ZWM0OGExYTI5YTFlNjdiNmYzMWFkZGM0ODljYTQzOWFkZTliYzE1MWVjOTU5MmZmZGEzZGY4NjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/games-rules.test.ts#L8-L42",
+          "version": "repo-lines-v1:sha256:5cb42ccdb0e6b636631e8f13629a523237b6e4b339b1fe1602215313189dd791:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyYjk2NzBiMjVkZDMzOWUyODc1ODRmMjIyNDE3YWMzYjRlZGYxMGE2ODUwOGY5YTI5Y2RhNjdhODQ2ZmZjOGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlY2MyYjE0NGQ2OTUxODc5MzUwNDAzMGIwMzE1YTUzMmQ2ZmU2NjNmNzE4MGIxZmViNWYxYzA2NWM5OGNjZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1NjBmZDY4YmY4ZTkzZjFlOTdlNzMxMjM4NDc3NDdhMzA5OTY2NzYxMDgyZmQyNTM0NWY0MjhhNzdlY2ZmNmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7f8f61ef8f6a456e9c1ff26ec7da6773",
+      "statement": "The game day changes at midnight in Europe/Madrid, and the daily challenge's rounds come from an HMAC of the game and day with the auth secret, so they are the same for everyone that day while free games deal five distinct random positions.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/content-date/time-zone.ts#L5-L5",
+          "version": "repo-lines-v1:sha256:4bef99651865878a66da159a17d2d73517af34c8de76c2cf8023cc1d75f5698f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGJlZjk5NjUxODY1ODc4YTY2ZGExNTlhMTdkMmQ3MzUxN2FmMzRjOGRlNzZjMmNmODAyM2NjMWQ3NWY1Njk4ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGJlZjk5NjUxODY1ODc4YTY2ZGExNTlhMTdkMmQ3MzUxN2FmMzRjOGRlNzZjMmNmODAyM2NjMWQ3NWY1Njk4ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWMzYTg0M2Y5YWIzZTUyYWFlMmQ5YjdjMmI4MDhkOTgxYzMwOTUzZGU1NTE0NTQyMWFlZTRkYzg5NTllODZkMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/lib/games/day.ts#L1-L11",
+          "version": "repo-lines-v1:sha256:094a4f3882922a8d7fb65050f123c8c302114084a9fa80d04b2890b43a61a246:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzZmExNjQ3YTQ4YmMyYzM0NDg1MDE1YTJmNmE4NTY2N2FiNTYzNGQwZGQ4ZGMyZjI5MmRiODM1M2VlZGQwOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwNDQ2Y2UxYmZkMWI1ZTdmNDU4MDQ5YzY0NzE5YzQzMDQ4MmU5NjA4ODM2OWJmZTdhMmQ0OWNmYTc2YWM0MTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/games/deal.ts#L1-L26",
+          "version": "repo-lines-v1:sha256:5122b9be88903881918acede1ea7bf678b9d83616cc59f1bed513e1b40500e7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1MGZhZDZmMjBjNDg1NGMyMjU3MTkwZDFmOTUxYTRlOWYwYzRiNzZkYTU0NDVhYmU0MzkzODc2MTY4ODAxMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/games-rules.test.ts#L44-L71",
+          "version": "repo-lines-v1:sha256:0e23e4d0804b596ac2c135e9cf34a0ab94aae9160f743ceac3cc98d65cd7b62d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmMTY3YzIzNTFjZDcxNjdhOGE5NzQ1MDNhMzMyZTI0MzM5ODk1MDg4MTViY2I2ZGY5ZjY5M2MyMjFjMzI1MDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExYzNjZDJjNTgxM2JhNWI1NjI3NjRkNGE0ZWE5ZmU4MTI3MGVhNmM4NWZmMzVkYWMwYzkxNjM2YmVmNzE0MDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_29848cd240404e09b185762143d8b710",
+      "statement": "A free game is never stored: its state travels in an AES-256-GCM token keyed by HKDF from BETTER_AUTH_SECRET, so the browser cannot read coming rounds or set points, and a tampered or foreign token is refused.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/games/http.ts#L38-L49",
+          "version": "repo-lines-v1:sha256:c5f1402ac1e499aebc63d7a64c4f496a844d7f645c4d8298e7ff34ed5cb6b89a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlOTg2Mjg2ZDY4ZDkwOWQ0YjVlNzJkOTcxMzljYTA3MjgyMDkzOTdlNTJkNDA2Njk1YjU1M2ZjNzk1MDQ2MzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5YWUyM2VkODY2YjdlYWJlMWU5NzhhMTY2YWE3YjFlOTlmOGNlM2RmNGMxODkzYzhhM2YzMGQwZWYwYzljN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNjI3ODg2ZmEwZDE0ZTVkOTg4MmNhNzE5ZTkzMjY5NjNlMDY2NDFkOGI0NDE4ZDE4MjZlNTBlMjZmNTNmZmYifQ"
+        },
+        {
+          "resource": "repo://src/lib/games/token.ts#L1-L48",
+          "version": "repo-lines-v1:sha256:da5553ab32e5588f55dedcd535bc596c90bc682cc81047a7601eeb0686c9ed47:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzZGVjODVlZTgzZTI3ZTZhNWY5NmI2OTU2MWQyZTQxZjFmMjlhZDk4Njc1NmFkNjg2YmEyMDMwYWI5ZTY3NWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/games-http.test.ts#L142-L170",
+          "version": "repo-lines-v1:sha256:cf0bb44be9c936389b187add036c3b490fdceddbe0bc975608b3dd2fcaaab684:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiNjRlM2YzMTdlOGVjMjFhOWNlYTcxYmRiMzdiMTZhN2I0YzEzNDUwNTUxMjMxZTk0YjNmOWVmMjIzNWMxYmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_92fd6f81ce3140028dcdab0167f39d5a",
+      "statement": "The free routes /api/juegos/partida and /api/juegos/respuesta need no account, only a same-site Origin and a JSON body of at most 4096 bytes with the expected keys; a wrong monster name answers ok false with a new token, and a challenge token is refused on the free route because it would reveal the answer.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/games/http.ts#L67-L177",
+          "version": "repo-lines-v1:sha256:4b5867edd7245c25545f57fc1a2f0af1f81481aa7a02b50dae27dd30143b6691:eyJzZWxlY3RlZExpbmVDb3VudCI6MTExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjZjExZmU5ZWZhZDAwYTk4ODhiNTdhZDVjNmFkMzM2NWU3ZDcyMjhlMjI3MjRlMDIyMTNiYjZkY2JkZGM0M2Q1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjM2Y0NDhjZDUwMzM3NWU5YTlmYmE1NTU4OGZlMzBmNjBkYWE1ZmE2M2VmNWMxYWQ5YzQ5ZjUwOWMxNmMyZjQ2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1ZjhhOTVkMzg5ODUwNzZkMmJhNjlhMTNjNDU3MDA3NmRjOWZkN2YzYmI0ODcwN2IwNTFmMTY3MjU3NGM4N2RjIn0"
+        },
+        {
+          "resource": "repo://tests/unit/games-http.test.ts#L56-L141",
+          "version": "repo-lines-v1:sha256:ff46fae86c306f77cd0b315bdb8f027db06e8bafabdfdb53d8bbefe38442a9ae:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiYjk2MTUyYTU4OWUxYTg1YjkyOGE5MGM1OTg0MjU3ODEyYWQ3Nzg2MmJkNzUxOGJmODE2NWRjZGRkZDA1NmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwMWMyOTZkMzQ2ZDhlZjU2MjI3ZWFhNzAwNGUxNTAyOGY0OGI1Yjk0MzQ1Mzg4YWMwN2YwY2U3ZmNmYmZhNDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_29bc856e4e8e418faf0282aa00dc8af8",
+      "statement": "Round image names are a truncated SHA-256 under juegos/mapas, juegos/monstruos or juegos/pixeles and never include the DofusDB ID, and the map and monster catalogs are read only on the server.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/games/images.ts#L1-L18",
+          "version": "repo-lines-v1:sha256:03c01c7fbdc6daf0eedfc487c17abcbda1f4291caea91ce963edfd3cc6e2f76b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NGIxODNjZGFkOTRiNGNiN2FjNzExZTBkMjVlYjdkODM1N2JkYTg1N2NmOTUwMDNmMWJkNDhiMWU1YzAyMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyN2E0MzVmMmNlYjhjMzMwNTMyN2YxNjVlNWEwNjdiYWRiZGIzOWJlYzBjOWZlNTlhMjQyZDc4MWMwMjc0YzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/games/pool.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:7af69c7b29d4fe08a42e3d2150fd44682368b13237bb68ae0b7c6b8848267b3b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxODhkMWYxNzllYTIyNDU0NTgzNjcwOTQ5YTE1OWEwN2JmOTYyZTNhYjZiMDc5YmU2NTFmNmNiYzVjYzZiOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjMTcxNDY5MGQ1NGI1NWQwNWZkMWM5MjdhYTAwMmE2ODM3ZDRlZjY1MThhZTczYTNhMzU1Zjg3OGIxNzk2ZmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/games-pool.test.ts#L30-L38",
+          "version": "repo-lines-v1:sha256:3f03c37346457224d66ea687c59272be6faf300bc96534352c93f3620fce0d46:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ3MThmMDA4NzMzY2Y4ZjEzNDg5ZmUzN2MwOGU4ZDYwMGQyZjAxNDkxNWIxMWIzMDgyMGQ2NTVhZWNhMzJhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODU4MGI3NjUxOGRhZTk3OWZhZWJkMDIzNjdhMjkyOTJhNTBkOTc2MDkyMjUxYTM4YTZjZTMwODgwYmE0MjgyNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDQ5M2NhZDI4NGViMmEwZmQzOWU2NzhhYTQyYjJkZWMxOWM2N2VjMjEyMDg2YTE5M2NiNTZiNjExYzYwMjhjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_483bda9159b147dc989c2e8b8c1c4798",
+      "statement": "The daily challenge needs a session, a same-site Origin and the games rate limit of 120 requests a minute, and its member_game row is the source of truth: a played challenge answers 409 played, a round is answered once under a FOR UPDATE lock (409 stale otherwise), and a challenge started before midnight can continue for 10 minutes after its last move.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/games/challenge.ts#L1-L114",
+          "version": "repo-lines-v1:sha256:db6cfd8d99a2f9f830c3d497fb58d65a8f0568e5be9280841d2ca6bb6277fae8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkMDJiODQwOGRiMTBmNTgxNWM5YWJmZDdjNDU5ZWFhNThiYmYwNzdhM2EwM2U4ODRkZWUzNmUzMjE2MDcyOGJmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxOTFlMzBjZDFhMGQwZmVhZjJjMjY1YWYwZDFkN2Q4MjIyZTZjOGQ0N2VkNjYzYTlmY2FjZjM3MjRiNGQ5NzVmIn0"
+        },
+        {
+          "resource": "repo://src/lib/games/http.ts#L179-L203",
+          "version": "repo-lines-v1:sha256:eb1d613404c9d4f198d3d778619e5baa5622022e65e4da5b7a1f189c88f8f383:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2ZTIzNjY2ODk5MjYzYjY5NDg3MjUyMDUzMTU2OGYwMzE3M2RiNDlhZjdlYjU0YWU2NDU1MmNkYmI0YTRlNzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkMDk0M2ZjMWE1NDM3Mzc5MzA2YTFlNGM4ZjllYjg0ZTM2NGE2NmRhMWM5MjAxOGM3ZDhmNGZkZTAyYzc2MDUifQ"
+        },
+        {
+          "resource": "repo://src/lib/games/http.ts#L81-L104",
+          "version": "repo-lines-v1:sha256:bb06d6f32c36bf2fd287c6ff1a35aff5574077effd3fda2b1a883661ea67b5ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxNjBiZTNlYzI1NzNiMzQxOWE1YmFhNDU5ZTUxYmE3Njk2NTI4MjJkN2U2ZGRmOGQ3MDQ4MDE2NzE5NzBmMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhNDU1MThhYTliYzA3MTAxOWZhYzU2NDUyMGYxN2FjMTJjNjgyOWRhMzJkOWY0NGRlYWQzNDYwYzczMWYwMTYifQ"
+        },
+        {
+          "resource": "repo://tests/integration/games-challenge.test.ts#L145-L302",
+          "version": "repo-lines-v1:sha256:fae9c4a13ee98abb5ea04a56f6b9ef7b25678a436e296b02165cf5153b0626c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjZTc1ODhhMTRkZWY4YWNmMTRkMTNmZjAwYmQ4ZDdjNzU2YWIwYmExOWE0MjRkYjNlZjMwNjc0YzI3NjYzZjM1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiOGQ1NTdkMjUwODQwMWI1MjI3ZmI4NjBmYmNkOTU3YTQyYmFjZmJlZjhlZmZhMjdlMzE3MWVkODY3OTlmNGMyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwMTg2YzEzOWEwYTljMDRlZGZmZGNjNTQyMmExYjc2OGFjMmE1NGMyMzlkYWIyMzNjNzYzNmY5MjJmODJjODczIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_1b8bf5b2d5ec4341b0f1bbb4985abe54",
+      "statement": "In the challenge the seconds used are the larger of the browser's and the server's minus a 5-second grace, and an answer arriving after the round length plus the grace plus 5 seconds of travel scores as no answer.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/games/http.ts#L184-L203",
+          "version": "repo-lines-v1:sha256:61a42c4a2d3bcfa8375e909b3036a0ed22d5f5ccd27d00a8b5080dfe11b2728f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjZGEwYjExYzE1OGU1MDhiMjk3YjE5MzM5YTUzYzI0NWIxODk3ZTY2ZjY1NDM1YzhkNzdkNDZiYjIyZmQyMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiYjU1YTVjOTkwZTNhYmU2ZTk5NDdkZmVhNjYyMGNmNjllZmNjNDc5ZTJlY2Q5ZTM1YTE2MzhiNTliOTJmZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkMDk0M2ZjMWE1NDM3Mzc5MzA2YTFlNGM4ZjllYjg0ZTM2NGE2NmRhMWM5MjAxOGM3ZDhmNGZkZTAyYzc2MDUifQ"
+        },
+        {
+          "resource": "repo://src/lib/games/http.ts#L26-L28",
+          "version": "repo-lines-v1:sha256:adf15796e4162cc99f4e909ad79033ce147a60e3ef311bcf815024905808e621:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDkyY2M2YjUyNjYxNjMwZGYxYzkxNzI4ZjgyN2M0MDhjM2Q3Y2Y3ZWY2Y2UxNmZhODRiZGRjMGQ0M2UyYjU4ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2ExNzNjMTgyZWY0OTVhOGYyMjhmMGExZjIyNjk2NGEyZTEyMTM1ZDYzMzlkY2UyNTFlNTUyZjUwOTZiODMwNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWNkOGQzMjJmZmE4ZWZmZGM4NmI0MTQyODY3MjIxYTkwOTY5NGEwNmQxYmE3NWVkMWM5NTYzN2JjNzhmOGRjZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTE4OWM3NWI0ZDA3Y2FlMDBhMmQyMTc2NjA4Yjg1NDQ4ZDA1YzBiOWMwZDkwZTgyNDk2MTA4ZjI0NDRhZjVmOCJ9"
+        },
+        {
+          "resource": "repo://src/lib/games/rules.ts#L16-L20",
+          "version": "repo-lines-v1:sha256:fc2a5002857e0e34bfd112f33360b2692cd06c396da43872c726189c02a57592:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGYwZGExN2ZmOGFkMjIyNDJlYTM3NDY2Y2FkMTFkZDdhN2RkMjg2YzA5M2M0NWZiZTlkYmQ0NDg5MDMxNWYwZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjAyYzY3MzE0NGZiNzI2MDM5M2E1YjVmNzY0ZWUxYjU5Yzk4MjU2ODUwNjEyZDdkOWEzOGM3MmZiMDliZDM1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzEyZjg1NmI0NDU1MTYwZTc3YTlmZjljZWJlOWI4ZWVlNzZiNDJjYjQ3MzU2NWI4ZTQyZmY3MDMyYjkxOTA0ZiJ9"
+        },
+        {
+          "resource": "repo://tests/integration/games-challenge.test.ts#L225-L258",
+          "version": "repo-lines-v1:sha256:871b33cbdc5ba295ce111a60be4b95587911a0131016fc49c0c6e9cb1d475dc2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwM2UwOGFiZmYyMzRjMThiMjc1ZjY1ZGFkY2MyNDVlYzU4ZDFiZGM4MzdlOGI0YTQ0MmY4MWYxZGJlOGY2OGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkNmE5NWJjZjQ2NTIyZjIxMDIxMTk2MThiZmQ2ZWMwMjI4NTNiOWJlNmRkNjkzNTk5MGI2ZDBiNDc2NzFiMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyNDBhMTBlY2Q1NmQ5ZDViNGViMzUyNDE3OGQ1YjZkMTk5MDBiOGU5YTQ3OGViYjFkODQ0ZmFjMDhiZTA1YmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5a1b58c449264e08b291f745b20508e8",
+      "statement": "member_game has one row per member, game and day with round, misses, points, open and moved_at, a day index and a cascading member foreign key; the account export lists each challenge's game, day, rounds and points.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/games/challenge.ts#L116-L127",
+          "version": "repo-lines-v1:sha256:f5cb56d148ae4c5505bf04eb9df6e13d6302521f3f04830fa8806d2e045c4deb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxNGJhYjEzNGFmOWU4ODlkYTRkOTkwYTAzYmUxNTQzZTI5MGU2MDc1ZDg0ZDZjZDhiNTM0MjYwYmIyZTczNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkYmEyNmRlNGQ4MWFjYjgxZTQyMDZiYWFhZTJlZTdkYzUzYzZjMjlmNTIyYWRjNjRlNjU4YWNhZDAyMmZlYTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/schema.ts#L797-L820",
+          "version": "repo-lines-v1:sha256:d3eb7f32c0d42a9139259e49e7753be026553540c8c302e76ef1bf0f7a56bead:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhY2ViNGNmNmQzZDRjZGEyYjBiODcwN2I3MThiODIwYTNmMWFiNTZiZmNkZjQxMGYwN2VlMzFhNzVlNWM2OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlYTMwZWJlMTkxYWMzY2JlNjFjYjg1YWE4MjZkNzAwMjVlOGZmOTNmODQzZjEwM2M4YTExYzU2YjU4MjAyYjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkMWQxZDk3NzVmMWViYzhmYjE1YjMxNjg2OTQ0MTk5OTE4MzlkNDdkMjNkNzViODA4MTUzNTkxYzliZGM3MjkifQ"
+        },
+        {
+          "resource": "repo://src/migrations/20261224_155607_member_game.ts#L1-L24",
+          "version": "repo-lines-v1:sha256:5d5cb61f71d36388a02aa26f73cdab3ea4c443c3a7354c2cbba9bac76a8cc379:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1NWQxYTdmNDMwNmVmNTVlMDVjZjAyMzBlNjQwZjVjZTFlN2MzYTU3MDMwMzBmMjQ1YjE3M2U4ZmE3ODc3NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/integration/games-challenge.test.ts#L388-L402",
+          "version": "repo-lines-v1:sha256:b9758d8974eaec3df75747877c5b28e46f60805c342fdf15d6eeefe1f5d42efe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmOGI2ZWQwYWZjZTAxMTY5NmEwN2JlZDA5YjZjODA2NWRmOTIxZWNmN2VkOTVlY2Q0MzFhMGUyYzczYjRjY2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_562cc254a1dd48fcae75ca07cb188956",
+      "statement": "The monthly ladder sums each member's challenge points of the current Madrid month per game, shows the default character with a class and never the account, leaves out members without one or barred from the panel, shares places on equal points with fewer challenges first, and lists the top 10 plus the viewer's own line.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/games/ladder.ts#L1-L116",
+          "version": "repo-lines-v1:sha256:c9267a8f933cf06689297efcc731b945169a96b9d2d113bdbe719baeeee0e64c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhNjlmOTY0NTUzODM5NzA0MzJhNWMzYzBkMDMxOWIyOTE4ZDY2YTRlMzM4NWUzNDBhZWFjMzkzY2I0NDg1MzA2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/integration/games-challenge.test.ts#L304-L387",
+          "version": "repo-lines-v1:sha256:cd91becb07691de3690a8924191aaeefa2b8eb1539be1949b0e68ae7147657b3:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmYWRlOWJjOTFiMzMyZGYyOWRmNzVkMjc3YWU0NTAwYjU5YjE3Njc5MzU4ZmUxY2U5YTQ3ZmY3MTgzNzgyZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2NWMwOGVmMmU4OGU0OGEzNGJjMzg2OTA0ZDFjZDYyMjIzNzM2NTczYTgzZGEyMTU3NzYwNDMyYjU1YTBmMDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0d232c2297e046bc9889e73dcbe81d7f",
+      "statement": "GET /api/juegos/clasificacion answers 404 unless accounts are fully on and otherwise a shared ladder cached one minute at the CDN; the member route adds whether the viewer has a character and today's progress, and /api/juegos/nombres is static with an hour of browser cache.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/api/juegos/nombres/route.ts#L1-L9",
+          "version": "repo-lines-v1:sha256:5871eb6e79b56277d768e4c14befdfc7d4d17630f609f0271637b06f091ad1c5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzRkNGU4MDFkODNmOTNlN2M1MWQ4YTRmMjdlMGExNGUwMzkwY2QwZTM0NGYyZjE2NDcxYjg4NzY5NTg1NTViYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/lib/games/http.ts#L205-L221",
+          "version": "repo-lines-v1:sha256:efcee1235f82a52876d72ea5b08f1655787735397ad79136fb81e8f1cd52e944:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkMjkzZGRmYThlNjEzOGI2ODRjNzlmMWVlYTI0ZTI4ZDVkZTY5ODQzMjk5ZTc3NDBkODEwMDNmMWRkNzc5YWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/games/http.ts#L29-L30",
+          "version": "repo-lines-v1:sha256:47102bd39042249d07b63081e8eeb29e815d6af7230065f0efae0d070afbdfd1:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGUwNzRhZGFhMzdmYzgxNzdkNWFhNzY3YjEzMDQwOGFhNTE3Y2Q0YzRmOGU3YTA5YWZhMGZhZDFkZDAzNGU4OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTU0MWIzNzYyNmE1YzVmYWY2YmZlZjM3MWYzMmY2MGZjZjljODdmYmM5ZDZjNjU3ZGFkNTA5YzI1ZWYzNWI5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWRmMTU3OTZlNDE2MmNjOTlmNGU5MDlhZDc5MDMzY2UxNDdhNjBlM2VmMzExYmNmODE1MDI0OTA1ODA4ZTYyMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODA0NzY2YTBjODBmZGJjN2Y1ZDVlOTU0ZTNiM2UyYTdmYzRmOGUxYjA4Y2JlMTBiZGQ0ZGQ3NmVjYjJkZGI4ZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_085d17714d6b4cbbb122223102874c21",
+      "statement": "/juegos and the game pages are ISR pages that fetch the ladder and the game from the browser; the game island downloads only when a mode is chosen, a ?modo= link starts it and is removed from the address, and with accounts off the challenge and ladder disappear while free play stays.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/juegos/%5B%5B...ruta%5D%5D/page.tsx#L1-L26",
+          "version": "repo-lines-v1:sha256:830c79f4c7cfe3c82931f3a9a8096d5bfe739f62bf32ba64cb2617ae85944244:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/juegos/%5Bjuego%5D/page.tsx#L1-L37",
+          "version": "repo-lines-v1:sha256:f6565bd3682fff8a69658e45ac629eba913f7880af2aaea44a94ade54696133c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/games/Choices.tsx#L13-L49",
+          "version": "repo-lines-v1:sha256:8d5a3a8f188bd5a5629070447fe7f2c5186ba1ab59405a1fd3ed9c68cc993c31:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxYTFmYWZmNTEwZTRkZTUyZjc5MGNiZDhmYTk3MzRkODNjOThkOGFjMzQ4NWUxZWU1ZTdjYmRjYzBhZjJkNjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://src/components/games/GameEntry.tsx#L21-L62",
+          "version": "repo-lines-v1:sha256:192a42a6630b0d4322b8f99d5f2d3998544f62ef00e4644132d5470fbb56b456:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5MjkzNzYzOGY5MTBhOTkxNjk3YmQ0NjQ2NTljMjlmNWMzMjkwZDQzYjU0NDM0MGVlZTQ2NjhkYzM0ZmY3ZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhY2Y1Yzg1ZjNmM2VkYWMzMDEwOGUxNGMzNDA4MzQ3NzBiOWUwNWExMmZkOTlmY2NlM2FkNjcxN2NiMWJhZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3MzhhMTE4MDIzNDg4OWQ5MzQ2NjY4ZWQzNmNlZDhlMGE1NDFiOTNhOGQ1OWEyYTdlNzM1M2NlNzUwNjRmNTQifQ"
+        },
+        {
+          "resource": "repo://src/components/games/use-ladder.ts#L28-L41",
+          "version": "repo-lines-v1:sha256:7c3a4f841b61bb1e3df6036819c3b36830abee9e0a98ebe64c8f27d526c6e884:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjMzdmODQyM2E5MTVhNTQ3Zjg5Yjc1MWMxOTExZTgyYWI1YmEzYTcxZjAzYmU4ZDhhZWEzMWQyODQ0MjhiYzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyNGQ2N2QzNmQ2NzBiNGJjOGM1YzJiMmY5YjliZTEzNTUzYzQyZDdkYmMzYTlmYTBiOGVmYTk3Yjk3NGEyNTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkNThmOTIyNDBjNmJlMDE5ZmZiNmZjOTRhNDlhZmUwZmE1MjcyYWJlMWM1YmM1MWY1OGQyMDI0YTlhMDBkZDYifQ"
+        },
+        {
+          "resource": "repo://tests/unit/games-pages.test.tsx#L56-L95",
+          "version": "repo-lines-v1:sha256:314599cfea5c03bb6291c12c7d003b09a31cbea3c8b095a1337f294c7264fe72:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmZTJmMjBiODdjZjQxNzQ4NGZjYzc2Y2RlZTEyNDdjODgxMzg2MmI0YzA1NjczY2Y0MDMwZGU3ZDRiMmQxYzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExNmIyZjcxOTJhMDdmOGNjMDVmYzQ0NDU2OTZjNTU4YWU1ZDNjZWIyN2M3YjM4Y2FmMzA1NDYxYmY2NmM4YmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1Y2I0NjNkYjQ1ZmM0MzM4NmQ4YzlmOTg2Mzc5OWQ2YzFlOWM5MWMxZjhlNWJkMWFiMDM5ZmM2ZjY0YTA2ZGEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f9cddb2c99f045189548a225eb05dc05",
+      "statement": "During a challenge the client treats a 409 or 401 answer as MovedOn and resumes from the server, and the browser keeps each game's best total in local storage under ta-web:juegos.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/games/api.ts#L6-L42",
+          "version": "repo-lines-v1:sha256:b8f6d45bd89a8f1ee49d8d249c54f5e832718a52583dc323508b38e1320fca7a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0NWYxZjExOWMyNGY3NmQzNTEzZTBlODI3MTRhN2QxOWY3NzE0MzQ0NGRlM2M5MTRkYjhkYzdhOWFhMTdmMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxMTM5MDE3MDc1MTE5MDA3NzVhYzQzZmVkODE3MWZjYzBkMzg2N2ZlZGJhNWIxYjM0NmVhZDIyNDU2YzY2NTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2ODlhNjJlMTI0M2E2ODE0YmZlNGY2MzAxODgzYzcyYzA1OWJhYjkxNTI5OGFmYjk3MjY0YzcyODZhYmNlNTYifQ"
+        },
+        {
+          "resource": "repo://src/components/games/best.ts#L1-L29",
+          "version": "repo-lines-v1:sha256:023e9b01b44ac1e5a67973ac4bf2bf1a0e85ddb253cf2d479bbd36f133fd6f05:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4MmRlZDJiYTliZjg4ZDdkZmViNTcxN2RhMzI1MjYzNTkwNmNmNTE3YjZhMmQ3YmYwYzFhNTUzODk5MTE5ZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/browser-storage/keys.ts#L66-L66",
+          "version": "repo-lines-v1:sha256:bfda3d940ab1910db59a6adf2e04060d0c851b5278ef22c61672f7e26bcd0c9c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmZkYTNkOTQwYWIxOTEwZGI1OWE2YWRmMmUwNDA2MGQwYzg1MWI1Mjc4ZWYyMmM2MTY3MmY3ZTI2YmNkMGM5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmZkYTNkOTQwYWIxOTEwZGI1OWE2YWRmMmUwNDA2MGQwYzg1MWI1Mjc4ZWYyMmM2MTY3MmY3ZTI2YmNkMGM5YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGE3YTY5MzZkNmJmMjdjYTIzZmU2Njg1YjVhOGNhZjNmZTI0MDY5MjQ0ZDYyZTdhYzMwYjhlYzBlN2IyMzMwMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjY2N2Q4NWQ4YWUwNmU4NDRiNDc2NTlmOTQzODFkMGRmMGQ1NGVkODBjZmZlYWY4OWU3MjBhMzMyMWY5MGVhZSJ9"
+        },
+        {
+          "resource": "repo://tests/unit/games-round.test.tsx#L88-L110",
+          "version": "repo-lines-v1:sha256:d72520cf79a6003587e06da90bd1ad1fc36cb2b1051ca31905a98f47c52435e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwZTkwNmVlMTY1MzI1YzhmYzM0MTZlMzUwODJhYzZjMjFhN2YyYjg2YWFhMWZiNGU4MGQyYWExYjVjZGJlMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzYWMzOTliYzJjNDIxNjcxODljNWM1YmVlMWE3ODE5MWEyMjE0MTdlY2RjMTI0NWM5NjVlZmI2OWIzMzdhZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4NmZjNTJjMjYwY2NlMzdiZTBlOWJlMjcxNjRkNjllOTk4NjA1NzA1Mjk1ZmI0NzAzOWMyYzNlMDhlY2VjNTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_52b68cae9ec9437cab29def8abd9ef49",
+      "statement": "pnpm games:images builds the catalogs and round images from DofusDB by hand, uploads them with --upload to the R2 bucket under juegos/ skipping existing ones, and writes the entry art to public/img/juegos, so the site never calls DofusDB during play.",
+      "evidence": [
+        {
+          "resource": "repo://package.json#L58-L58",
+          "version": "repo-lines-v1:sha256:4dc8cfacd54b23c640d8adf4dca2f1aa4a26ef27f6ae8e4a3b4dab3d11e406ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRjOGNmYWNkNTRiMjNjNjQwZDhhZGY0ZGNhMmYxYWE0YTI2ZWYyN2Y2YWU4ZTRhM2I0ZGFiM2QxMWU0MDZhYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRjOGNmYWNkNTRiMjNjNjQwZDhhZGY0ZGNhMmYxYWE0YTI2ZWYyN2Y2YWU4ZTRhM2I0ZGFiM2QxMWU0MDZhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmJjM2E3N2ZjZGMyMzliODZjYjU2YzgwOTUxODA5NmYwODY3NjJmMTBiZTgxODRkZDY3YTBjNmM5OGU5ODcyYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzM2MDJlZGIwM2VjYWEzZDk2YmQ5NDBiOTQxNjQwY2IxZDcwZDQ1MDhiNzQ1NGVjYjI3MjA2N2NhYjkyMzA5YiJ9"
+        },
+        {
+          "resource": "repo://scripts/build-game-images.ts#L1-L12",
+          "version": "repo-lines-v1:sha256:be1e45d59b3a8aa589440d74f513ff51d3583f77b7b6bfdcbf9784cbf2f18cf0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllYjk4ZmM3OTgxMjJiMDRhMDNjMWYwYzQ4N2E3MzU1OTE5MzA5M2FkYmFlNmQzY2ExMWQxNzMzMmRkODZjNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMmQ1MWVkMmM2MzllNDEwYWY5NjZlZmU2MWVhMTQ2MjQyN2ZjOGQxYTlhZTg0YTM2NjQ5NjEwN2I1MjgzZjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwNzMwYjg2OGVjNDkzYWY1MDljZDQ3NTUyNGJhMTdlZmQ3OWFhMjQ3NTcwYmM0ZWNkMjcxN2QxMThlMzg0YmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3dd3c8baac814e67a91c7c57d5446a4b",
+      "statement": "The privacy texts say the ladder is public and shows the main character, class image, server, points and number of challenges but never the email or account name, and that free games are not stored.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/legal-texts/games.ts#L1-L4",
+          "version": "repo-lines-v1:sha256:dd865f59c88aa2cb9f78854d399414bfdc1f2c3721a7bbc1f4ca28e970c31880:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWZjYjU4ODc2M2RhMjExMGE1YzU5ZTEwNGNjNTI4ZDlkNTNmNjIwODQxODBjZGRjNzNiNjJlNDEyOTRkMTNlMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzcxZDM1MDVhZmE0MGI0MGMwMzMwNDhlZGI0ZWNhZDdiNmM2ZjQ0YzNmMTFiN2Y1Yjg5MzExODVjY2Y0OTNkYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjg3NThmNmIzNTNlNDUxZTJmMTY4MzE3ZTQwMjk2ZGM3ZGM3YzczZjUwOGNmMjEyNGE3ZWYwNGE2NzdjNjM4ZSJ9"
+        },
+        {
+          "resource": "repo://src/lib/legal-texts/games.ts#L39-L60",
+          "version": "repo-lines-v1:sha256:7bc568a33c5c91fb11814ad8a4e8e6ce56d2d2fa966cc34374811568ea3d3c10:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkOGZkNDM1MDg2MzRmYmIyMTI3OTU1YjI0NzgyYzQxY2YzYWNiOWU5M2NjMWFiNTI3MzcxZDMyMmZjZTRhMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5NDE5MTE5Nzk5YTUwNDVmOWY5OTkxY2YxZjkxMGE0OGZjYmNlNDU4MmRlMDE3NmM4MzJhNjRhYmM3ZmYzNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3MjE2MmE0NzM0ZDc3ZTNlN2JmNzNhZDA1NjQ5ZGQ2NGFjN2JjNmI4ZjU2MDA1NWQyMzRjN2Y1NzU0YmMyNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkMTkxZTI3MDMxNGNkYzg4NjE3ZjgzNmY4NThlMTg2NDFjNWY1N2JkYzY1NWU3Y2ZhMDA1ZDA3OWE1NzQwYmIifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.4.3",
+    "at": "2026-12-25T09:00:32.948Z"
+  }
+}

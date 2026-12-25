@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6192e2fe952ddfa43bc0315b78fbd083a388afe7a2c0ee51e987568676e0c71c",
+  "pageVersion": "sha256:02e835bdd370111f38cfe5e8b216b37e1cd1e0c7b59eddf7eb4ebd4639506402",
   "claims": [
     {
       "id": "claim_ef4f404736644b89ae37b4f3e616fbb9",
@@ -12,7 +12,7 @@
         },
         {
           "resource": "repo://tests/unit/railway-config.test.ts#L60-L99",
-          "version": "repo-lines-v1:sha256:0051c72ce5cf1b7181720ed202cb8bf928648715b424b07f8f52f511a9934040:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNDRmNWY0NTFjZDViMWM1NjQ2MjRiNDE3ZmJhYjQ2ZjE0Nzg1ZjFkYjIwMjU0MGM3ODE0M2NlODE1ZDkwMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0MzlhNWFiMDZlZDExNTA1YjliYzk3YWQzMzRkYmY4NzE5Mzg0ZTA4MWNhNWMxNzM4ZDkwNjY4YTkyYjIwZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlNDE0MGViZDIzMjU3ZTg3YTYyMDcxNGNlNmMxMjc4OTY3NDdkZjQ0MDkzN2QyN2Y3MmFiZTY5MTNlNDUzZWMifQ"
+          "version": "repo-lines-v1:sha256:0250a9ca27234dda16906c76ee35ae1f60905a26b01943a0c324cb7c3be1e561:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNDRmNWY0NTFjZDViMWM1NjQ2MjRiNDE3ZmJhYjQ2ZjE0Nzg1ZjFkYjIwMjU0MGM3ODE0M2NlODE1ZDkwMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0MzlhNWFiMDZlZDExNTA1YjliYzk3YWQzMzRkYmY4NzE5Mzg0ZTA4MWNhNWMxNzM4ZDkwNjY4YTkyYjIwZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlNDE0MGViZDIzMjU3ZTg3YTYyMDcxNGNlNmMxMjc4OTY3NDdkZjQ0MDkzN2QyN2Y3MmFiZTY5MTNlNDUzZWMifQ"
         }
       ]
     },
@@ -137,15 +137,15 @@
       "statement": "Dev stopped waiting for GitHub checks on 2026-11-04 because each PR already passed Pruebas before its rebase merge, and because Railway waited for every check on the commit so an unrelated failed Dependabot job skipped the deploy.",
       "evidence": [
         {
-          "resource": "repo://docs/legacy/infra.md#L102-L102",
+          "resource": "repo://docs/legacy/infra.md#L103-L103",
           "version": "repo-lines-v1:sha256:15f7acb4dffe5464cbfec7a2ac1009255a35ea6ac93484812145ecab74731025:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTVmN2FjYjRkZmZlNTQ2NGNiZmVjN2EyYWMxMDA5MjU1YTM1ZWE2YWM5MzQ4NDgxMjE0NWVjYWI3NDczMTAyNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTVmN2FjYjRkZmZlNTQ2NGNiZmVjN2EyYWMxMDA5MjU1YTM1ZWE2YWM5MzQ4NDgxMjE0NWVjYWI3NDczMTAyNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDRjNWM5OGFhOTE0NmIxMmYzZDJmYjkzNzhlNmRiNzAyN2Q0MzE3NDE3NTI2NjIwYjNhMWMxY2ViMTBjYzAyNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjFkNmVjOWZiNjZiNWE5NzM0MWQ1NWVjMjc4MDU3NGY4M2U5NzE0MDE1NjYzNGUxNTJhNmY1NDk3MjI3M2NiZCJ9"
         },
         {
-          "resource": "repo://docs/legacy/infra.md#L209-L209",
+          "resource": "repo://docs/legacy/infra.md#L210-L210",
           "version": "repo-lines-v1:sha256:8962c1291526e2f514ed7cd87a354ca1ab1767e6ef687d5e3763486a8ddf63d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODk2MmMxMjkxNTI2ZTJmNTE0ZWQ3Y2Q4N2EzNTRjYTFhYjE3NjdlNmVmNjg3ZDVlMzc2MzQ4NmE4ZGRmNjNkMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODk2MmMxMjkxNTI2ZTJmNTE0ZWQ3Y2Q4N2EzNTRjYTFhYjE3NjdlNmVmNjg3ZDVlMzc2MzQ4NmE4ZGRmNjNkMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYThlMWViMjkzYzY4MTIyNTFlZjc5NTMxYzJjODUxYjRmN2M1OTYxNTZhM2U3Mjk0N2E0OGZmN2Y0MmJkNTg5YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDhmZGQ3YWEwNDViZTZkNWZiMTAzYjczZDRmMmY5NDlhY2JiNGRjYWVlZjc1NjIyYzNiMzAyNGYzZmUzZDUzMyJ9"
         },
         {
-          "resource": "repo://docs/legacy/infra.md#L65-L65",
+          "resource": "repo://docs/legacy/infra.md#L66-L66",
           "version": "repo-lines-v1:sha256:5772fe140198ffdfe64241a34020eb5dcffec322fe439556f1d00a781dd1c8a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc3MmZlMTQwMTk4ZmZkZmU2NDI0MWEzNDAyMGViNWRjZmZlYzMyMmZlNDM5NTU2ZjFkMDBhNzgxZGQxYzhhNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc3MmZlMTQwMTk4ZmZkZmU2NDI0MWEzNDAyMGViNWRjZmZlYzMyMmZlNDM5NTU2ZjFkMDBhNzgxZGQxYzhhNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTcxNmEyZWViMzNlOGFiMThhYTFiMmQ4YTkzMjYxMTY4OWJkNzE3NTEzMTAwZjhiYTMwNmRhNmMyNjRhNDA4MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGJkMzdmYWIzM2QwM2FkYWM2ZGQ1ZTRlZmFmOWY3OGZkNTc5YTE3ZmQwMWMxMzMwOWIzMWU1MDY5Y2FlNGE5ZSJ9"
         }
       ]
@@ -163,7 +163,7 @@
           "version": "repo-lines-v1:sha256:0285e906e58e66b200fdcb2b9842f92d7debd198b89f8d1d6cd4a0454d3d87dd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiOTc3MjZmZGYwNmYyNTM2NzhmNDVmZjkzYWY0ZjU0MTM0N2U1ODkyOTVkODdlNzgwMjkyYjQxYTZhYTI3MzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMThkNWU2Yzc4NzQ4ZDU5ZWMyMTdjNTE2YzU4MzYyM2FiOTAyZDBmMTI3N2E0ZDRmZDBhODNmMDJiNWNhNDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhNWY1NjQ1MTZiNzQyOWU2MWFhNTI2OWI4ZDI1ZDgwOGFkNTY3ODZjMGY1NDIzOTU5YzEzOGFiZjlhOGU5ZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhYTMzM2MxNGYxNDJmNDhiYzQxODcyYmU0NmM0NzI2YzNjZmE4MDBiZWZmN2I4MDhkNWJmMmE5MGM3Y2MyYzMifQ"
         },
         {
-          "resource": "repo://docs/legacy/infra.md#L205-L205",
+          "resource": "repo://docs/legacy/infra.md#L206-L206",
           "version": "repo-lines-v1:sha256:0eef1e7abc4b0d6f0794289b1c54dde370acea035063493bb7e2602ca607bdd9:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVlZjFlN2FiYzRiMGQ2ZjA3OTQyODliMWM1NGRkZTM3MGFjZWEwMzUwNjM0OTNiYjdlMjYwMmNhNjA3YmRkOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVlZjFlN2FiYzRiMGQ2ZjA3OTQyODliMWM1NGRkZTM3MGFjZWEwMzUwNjM0OTNiYjdlMjYwMmNhNjA3YmRkOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGM3NThkOWRjZjM2MWQ1NTVjNGQwMGExZWMyNDEwODAxZGUzZGNkOGE1YzIyMDZhMDgyZDE1NDJhYzE1MDhmMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYThlMWViMjkzYzY4MTIyNTFlZjc5NTMxYzJjODUxYjRmN2M1OTYxNTZhM2U3Mjk0N2E0OGZmN2Y0MmJkNTg5YSJ9"
         }
       ]
@@ -208,7 +208,7 @@
       "evidence": [
         {
           "resource": "repo://.railway/railway.ts#L170-L215",
-          "version": "repo-lines-v1:sha256:cc34b01013ea9d885a6c5d2bcacc6c6ee50e398d7f20bddcb241b905bb55d4e9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MDdiZDRiNGZlOTBkMWZhOTdhNDNlMDNlOWQ3YTAyZGY4MDI1OGY0OTMxNWU5Mzg5OWUxNjIxYmQ1MjlhOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NTJiNWI5N2M1M2MxOTBjN2Y4ZmJhYjA4ZTRhNzJlNjMzOTdkNjFhNzA3MzZiNDUyYjNjMWRiYTA0ZWM1ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmOGMxYzljZTMzNGQ4NTgxYTExYzgxODE0ZjY2NjliNzdhOTE3Yzg0MDg2OTUwMzc0NTY5OWM2ZTM5MzRkNTIifQ"
+          "version": "repo-lines-v1:sha256:a2eb5e1cfb0046b14f7a83b154eda75fe8865eca80ee397b965f0e0d550765d1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MDdiZDRiNGZlOTBkMWZhOTdhNDNlMDNlOWQ3YTAyZGY4MDI1OGY0OTMxNWU5Mzg5OWUxNjIxYmQ1MjlhOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NTJiNWI5N2M1M2MxOTBjN2Y4ZmJhYjA4ZTRhNzJlNjMzOTdkNjFhNzA3MzZiNDUyYjNjMWRiYTA0ZWM1ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmOGMxYzljZTMzNGQ4NTgxYTExYzgxODE0ZjY2NjliNzdhOTE3Yzg0MDg2OTUwMzc0NTY5OWM2ZTM5MzRkNTIifQ"
         },
         {
           "resource": "repo://tests/unit/railway-config.test.ts#L187-L196",
@@ -216,7 +216,7 @@
         },
         {
           "resource": "repo://tests/unit/railway-config.test.ts#L272-L346",
-          "version": "repo-lines-v1:sha256:df6cf0f914390b18295fb9596cc96702097ca7aea1d7c71c505f14c6d541eabd:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmYzQ3ZGU0ODRjMTkxMzMxMmJlN2E2OTc0MGM5MGQ1MmI0ZTI3ZTg0ZWEyYTg5YTljZGM2NDIwMjg4OWE3MDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxYjY0ZGNjOTI5N2M0NmU5YzYxMDMyM2VlMGNmZGEyMWJkYWExYTdhN2NmN2ExM2RkODBiYTk4ZWRkMjZkMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0MjRkZThkODkzNmE0N2EyNWFiZjRiMzVhNmU4YTg4NDJjODA5ZDA3MDlkOWFlYjgzNmNmNzMxNWQ2MDQ1ZmYifQ"
+          "version": "repo-lines-v1:sha256:73a639366a2b8f6721dd3bc8157f8c273455d9027f5b0e35f1da37627fcdfdb4:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmYzQ3ZGU0ODRjMTkxMzMxMmJlN2E2OTc0MGM5MGQ1MmI0ZTI3ZTg0ZWEyYTg5YTljZGM2NDIwMjg4OWE3MDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxYjY0ZGNjOTI5N2M0NmU5YzYxMDMyM2VlMGNmZGEyMWJkYWExYTdhN2NmN2ExM2RkODBiYTk4ZWRkMjZkMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0MjRkZThkODkzNmE0N2EyNWFiZjRiMzVhNmU4YTg4NDJjODA5ZDA3MDlkOWFlYjgzNmNmNzMxNWQ2MDQ1ZmYifQ"
         }
       ]
     },
@@ -347,7 +347,7 @@
           "version": "repo-lines-v1:sha256:da2c20eb823e9f45a9a09248ced77aeb0dbea4eedbd38e3f9eeb547675e687df:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkOWYxNDA4MTU4NDUyZWVlMGJiYTJhNGVhNjhiODY0Nzk5ZjE3OTkzZjQ3YjgxMmIxNWU2MmIxNjkwZjYwNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiZWM0MGI1ZjRlNTZmN2M2NmUyMTMxMzIzODM1MTVkNWFlNWM2ZjhmOWYyYWI4NzA2MDg5YTFjZWUxODJjZDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjMTZkODA1Yjc1NDYyOTVlZDRjNzgwMDU1ZDJlZDJmYzZiZDJmZDk5YjVkNzUwOTYzMDdjOGM4OTAzNmY3YjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://docs/legacy/infra.md#L112-L117",
+          "resource": "repo://docs/legacy/infra.md#L113-L118",
           "version": "repo-lines-v1:sha256:0c2642c68e164e5e4a87e79f37f69995fb85d5b42c206e6391d5561ba6c05c48:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzcxOTQwN2IyOTliODMwMGExY2VjODM5Yzc2OWEzOTE3ZTFmYjk1MTRiNjE5YTQzODEzODdiYTExYTcyMDYwMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWZiYTliYjhlMDJiNjYwZDEwOWIyODVhMGI5MzYxN2RjNjcyODAwMzljNzliMGFiOWRhOGZjOTEwMzAxZDUzNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzJlMGE4MWRiNjhlOTJhNDJhYmFjOTU3YzQ4YjM2ODk1ZTNiZTA0MThhNDM3NzU3YjgyMjdhZTRmZjIzMzlmMCJ9"
         },
         {
@@ -375,8 +375,8 @@
       "statement": "The pre-deploy pnpm migrate:deploy runs scripts/wait-for-db.ts, which probes the database with SELECT 1 every 3 seconds for up to 2 minutes through waitForDatabase, before running pnpm migrate, because dev's sleeping database used to make the migration give up before it was ready.",
       "evidence": [
         {
-          "resource": "repo://package.json#L61-L62",
-          "version": "repo-lines-v1:sha256:a2f44815a54fe671fc380a201e33a73ac5af13681d121bc8d667dc7d010d2ca8:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2JkNTM4ZDIwNmViYzhiZjMzN2E1M2I4NGQwNDdkZWU4ZWI4YzRhMjBkZTM2ZjRmNDY1ODFmYzg4NWIyN2NmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjg4MGE0OTkyZDljMDEzYzM1NTkyZTdmYjRhMWViOWNkZmI2OTNmNzA1NjYzMGI5MWE3YzZlMTBhOTUzMzU3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzM2MDJlZGIwM2VjYWEzZDk2YmQ5NDBiOTQxNjQwY2IxZDcwZDQ1MDhiNzQ1NGVjYjI3MjA2N2NhYjkyMzA5YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDQxZjI2ZGI3MjIxNzBkMmNiYzc4N2ZlMDk0ZGE2MWFkMzc4MjYyNjdkOTdmODhmMWVmMmI1MDNhYTBkZWJkZiJ9"
+          "resource": "repo://package.json#L62-L63",
+          "version": "repo-lines-v1:sha256:a2f44815a54fe671fc380a201e33a73ac5af13681d121bc8d667dc7d010d2ca8:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2JkNTM4ZDIwNmViYzhiZjMzN2E1M2I4NGQwNDdkZWU4ZWI4YzRhMjBkZTM2ZjRmNDY1ODFmYzg4NWIyN2NmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjg4MGE0OTkyZDljMDEzYzM1NTkyZTdmYjRhMWViOWNkZmI2OTNmNzA1NjYzMGI5MWE3YzZlMTBhOTUzMzU3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzM2MDJlZGIwM2VjYWEzZDk2YmQ5NDBiOTQxNjQwY2IxZDcwZDQ1MDhiNzQ1NGVjYjI3MjA2N2NhYjkyMzA5YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWI5NWU1NmYzMWJkMTBlYzdkMWU1OGVjMjdhY2UwNGJkN2NlN2VmYTkyN2NkNjE5OWM4ZTg5NTFlZGU5NjAxMSJ9"
         },
         {
           "resource": "repo://scripts/wait-for-db.ts#L1-L33",
@@ -433,7 +433,7 @@
       "statement": "A restore drill on 2026-12-07 restored the latest production dump into a local Postgres 17 without touching the production database, and docs/legacy/infra.md sets an RPO of 24 hours and an RTO of about 10 minutes for a restore into production.",
       "evidence": [
         {
-          "resource": "repo://docs/legacy/infra.md#L123-L131",
+          "resource": "repo://docs/legacy/infra.md#L124-L132",
           "version": "repo-lines-v1:sha256:8f6bb049abffe25fab18f8f7ba804181716a2c0ddc350a2b60ce42d5ab2413d3:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWQyZjcyZjg4YWE5ZTJiYjljYzc1NWMwNmQ1YjBkNDE4N2U1YzBjNTEyNmQyNmExZTU1Zjk1OTczN2EyNzNkMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDA4YzhkM2Y4NTExOTBkYmUyZWM2ZWFmZDRlNjQ4MjQzYzY3YzUxNmU5YTgyMTA4MjI5ZDY0ZTlkN2FhNDBiOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDhkYTdiYzYwOWE1ZmQ2YmJmMWY5Nzg1NDkyMTBmMGI5MmIyMTViNGVhYjJkMmNmZTA3YThkM2E2MGRmNTc3ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWQwYTc5NTcwNWNmNTdmNDIwZDBiYzYyYTExOGUyMjg3NzdmZWVlMWNiMGRjZDE4ZDU0MWU5YjU5ZjE0NmIxOCJ9"
         }
       ]
@@ -497,11 +497,11 @@
       "statement": "Database dumps uploaded to the R2 bucket are covered by a 30-day bucket lock and a 30-day lifecycle rule, so they also survive losing the Railway volume, project or account; a restore from R2 was drilled into a scratch local Postgres 17 on 2026-12-22.",
       "evidence": [
         {
-          "resource": "repo://docs/legacy/infra.md#L116-L116",
+          "resource": "repo://docs/legacy/infra.md#L117-L117",
           "version": "repo-lines-v1:sha256:3cb453b6a79da2375cabeba5e4cd87ddbc2f1a301730197b4138fea58fa91d4d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2NiNDUzYjZhNzlkYTIzNzVjYWJlYmE1ZTRjZDg3ZGRiYzJmMWEzMDE3MzAxOTdiNDEzOGZlYTU4ZmE5MWQ0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2NiNDUzYjZhNzlkYTIzNzVjYWJlYmE1ZTRjZDg3ZGRiYzJmMWEzMDE3MzAxOTdiNDEzOGZlYTU4ZmE5MWQ0ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzEyYzJlODkwMTRlZDkwYzJiMTVlZjcxYTEyZDI0ZTM4ODI1ZDdiZGI2ODhjMGFkMTFhMjdiNjdlYjY3MjViMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTIxMGZlZTUwNDlmZTM3ZTYwMWY1YzdmOTUxMzc5ZDY4NTM1YzNiZjJlODE2ZTAzYTM1NGMwYTI1MzI4Njk0ZCJ9"
         },
         {
-          "resource": "repo://docs/legacy/infra.md#L132-L134",
+          "resource": "repo://docs/legacy/infra.md#L133-L135",
           "version": "repo-lines-v1:sha256:ad0a795705cf57f420d0bc62a118e228777feee1cb0dcd18d541e9b59f146b18:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDA2NTRhMzY1MGQ0YzZkYzFkMjMyMTZkNjQ2ZGRlMTI1ZTE5ZjAzODcxZWYyMGMxY2EzMjAxZWJiYjUzZDQxOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGJmMDUxZGU4Zjk4NTM0MjExNmRmNzBmYzc0MWUzMzUxZGE3YTcwOWY5MjNmMzQ2ODViZDMxMjBlMWM1YWNjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTJkMGRmZjdhODUxZjA0MDA5NWUxYmRlODg0MDFmYWNhNzY5YWU1NzAxZDYxNzQzZDE5ZTIxOWM0MDFiZTFiYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjMwNjY3YjIwY2EzODBkYzBjNmY0YmI4MTNmZGQ2M2YzNzdlMTExY2Q2ZWY5YzViZDMwNTViMDdhYjZiNDJhNCJ9"
         }
       ]
@@ -557,6 +557,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-25T09:00:32.948Z"
   }
 }

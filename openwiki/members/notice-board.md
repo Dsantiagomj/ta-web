@@ -3,9 +3,6 @@ type: feature
 title: Notice board (/tablero)
 description: The members notice board (C1) behind BOARD_ENABLED, where a Premium member posts that they look for people for a dungeon, a quest or a checklist step, any member answers in a private conversation, and the panel moderates reports; its places, rules, visibility, blocks, live notices and UI.
 tags: [members, board, premium, moderation, conversations]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
 sources:
   - id: openwiki-source-65709a1f57b9ac8db2dae8db
     resource: repo://src/app/(frontend)/tablero/page.tsx
@@ -53,8 +50,8 @@ sources:
     resource: repo://src/lib/board/write.ts
   - id: openwiki-source-50b71163e62fbd03a17544c8
     resource: repo://src/lib/comments/rules.ts
-  - id: openwiki-source-821693dfe791c2e90541636c
-    resource: repo://src/lib/conversations/http.ts
+  - id: openwiki-source-c3290456d3cb09cb7509ab79
+    resource: repo://src/lib/comments/store.ts
   - id: openwiki-source-51c3acfc9719306008e72eb6
     resource: repo://src/lib/conversations/limits.ts
   - id: openwiki-source-f102629e9b5368baebfaebdb
@@ -65,6 +62,8 @@ sources:
     resource: repo://src/lib/members/account-data.ts
   - id: openwiki-source-99fc711bf9f63598f31ac500
     resource: repo://src/lib/members/account.ts
+  - id: openwiki-source-9cd5f0e549014efee2aaf040
+    resource: repo://src/lib/members/sweeper.ts
   - id: openwiki-source-b9cf70c13d0a8ebcf648ba27
     resource: repo://tests/integration/board-moderation.test.ts
   - id: openwiki-source-45ba2545627bd89ca262dcb2
@@ -81,7 +80,10 @@ sources:
     resource: repo://tests/unit/board-slots.test.tsx
   - id: openwiki-source-6cff1121d71d69e7570fef7d
     resource: repo://tests/unit/board-url.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Notice board (/tablero)
@@ -133,7 +135,7 @@ Messages, the report wait and the visibility conditions are shared with soul tra
 `store.ts` decides visibility in the queries' conditions; `http.ts` filters nothing after reading:
 
 - any account sees a post while it has not expired; an expired one exists only for its people, for 7 days;
-- anything hidden (`hidden_by`) and anything by an account the panel blocked is seen by nobody, its author included;
+- anything hidden (`hidden_by`) and anything by an account the panel blocked is seen by nobody, its author included; a panel block is either a comments block (`member_comment_block`) or a whole-account block (`member_block`), both checked through `barredByPanel` in `src/lib/comments/store.ts`, because a closed session's cookie still works for a few minutes;
 - between two people with a block in either direction (`member_mute`), neither sees anything of the other;
 - the messages are read only by the people of the conversation (`member_post_person`).
 
@@ -141,7 +143,7 @@ A post that is hidden, expired for the viewer or by someone blocked answers exac
 
 ## Writing
 
-Each write in `write.ts` is one transaction with the same lock order, so none waits for another that waits for it (see `src/lib/members/locks.ts`): the account (`holdMember`, so a deletion waits or the write finds it gone), the account's turn (`lockMemberComments`, the same one the panel's block takes, so posts are counted one at a time and nothing of theirs goes out while they are being blocked), then the post (`for update`). The time is read after the locks.
+Each write in `write.ts` is one transaction with the same lock order, so none waits for another that waits for it (see `src/lib/members/locks.ts`): the account (`holdMember`, so a deletion waits or the write finds it gone), the account's turn (`lockMemberComments`, the same one the panel's block takes, so posts are counted one at a time and nothing of theirs goes out while they are being blocked), then the post (`for update`). The first two come from the shared `takeTurn` in `src/lib/comments/store.ts`, which answers `false` for an account barred by the panel: such an account cannot publish, change or answer (403 `blocked`) and can only delete its posts. The time is read after the locks.
 
 - **Publish** (`createPost`): Premium only, with a character that has a class and a server on the list. The level is asked once and kept on the character; a character without one answers `level_required`. A second visible post for the same target and server answers `already_posted` with its id, and a sixth open one `too_many_open`. The daily publish limit is spent last, so a refused post does not count. The author joins their own conversation.
 - **Change** (`changePost`), author only: `renew` (Premium, also for an expired post, if it fits among the open ones), `full`, `reopen` (with every place taken it opens one more, up to a group of 8), and `join` or `remove` with the character of someone who answered: adding the last missing person marks the post full; removing someone does not reopen it.
@@ -149,7 +151,7 @@ Each write in `write.ts` is one transaction with the same lock order, so none wa
 - **Mark as read** (`markRead`): up to the `createdAt` of the last message shown, never backwards and never past now, so what arrived in between stays unread.
 - **Delete** (`deletePost`): the author deletes the post with its conversation. If something in it awaits review, it is hidden by `author` instead, so the evidence stays until it is reviewed or swept.
 
-`sweep` deletes in batches of 200 what nobody reads any more: posts 7 days past expiry, or, if they await review, at most 30 days later (`REPORTED_WAIT_MS`). It runs with use, at most once an hour per process, before a board request (`sweeper` in `src/lib/conversations/http.ts`); a failure goes to Sentry and does not spoil the request.
+`sweep` deletes in batches of 200 what nobody reads any more: posts 7 days past expiry, or, if they await review, at most 30 days later (`REPORTED_WAIT_MS`). It runs with use, at most once an hour per process, before a board request (the shared `sweeper` in `src/lib/members/sweeper.ts`); a failure goes to Sentry and does not spoil the request.
 
 ## API
 

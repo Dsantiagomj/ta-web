@@ -38,6 +38,8 @@ sources:
     resource: repo://src/lib/members/route.ts
   - id: openwiki-source-0d30456024aefaadb609beee
     resource: repo://src/lib/members/schema.ts
+  - id: openwiki-source-72fcd1351e3e2f1f3e4546fa
+    resource: repo://src/lib/members/session-cleanup.ts
   - id: openwiki-source-4681e029674bd3ce07fd51bd
     resource: repo://src/lib/progress-sync/account-traces.ts
   - id: openwiki-source-1065f3f5c014f9982196acf9
@@ -64,10 +66,10 @@ sources:
     resource: repo://tests/integration/member-progress-imports.test.ts
   - id: openwiki-source-5af8c64c4d5681273193dfa3
     resource: repo://tests/unit/progress-sync-full.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Account progress sync
@@ -125,7 +127,7 @@ The rate limit is `SHARED_LIMIT` in `src/lib/members/rate-limit.ts`: one counter
 Every upload of a browser's progress into an account goes into an import batch that the member can undo for 30 days from `/cuenta/personaje` (see [Characters](characters.md#cuentapersonaje)). `src/lib/members/progress-imports.ts` owns the batches, stored in `member_progress_import` and `member_progress_import_row` (see [Database and migrations](../data/database.md)):
 
 - **POST** `/api/progress/imports` `{ profile? }` starts a batch on that character (the default without one) and answers 201 `{ id, profile }`; the character must be the member's (404) and writable (403 `profile_read_only`). `createImport` holds the member row and then the character (`holdMember`, the lock order of `src/lib/members/locks.ts`, throwing `MemberGoneError` if the account was deleted meanwhile), takes a per-member advisory lock, deletes batches older than 30 days, and keeps at most 10 batches with rows and 10 empty ones per member, skipping a batch another request is filling or undoing (`FOR UPDATE SKIP LOCKED`).
-- Expired batches of every account are also swept by `sweepExpiredImports`, which a progress GET or POST schedules after its response (`runAfterResponse`): at most once an hour per process, even when it fails, with the same 30-day cutoff as undo, skipping batches another transaction has locked. There is no scheduled job, so without any sync they wait for the next one.
+- Expired batches of every account are also swept by `sweepExpiredImports`, which a progress GET or POST schedules after its response (`runAfterResponse`): at most once an hour per process, even when it fails, with the same 30-day cutoff as undo, skipping batches another transaction has locked. There is no scheduled job, so without any sync they wait for the next one. The same step (`runCleanups`) also schedules `sweepSessions`, which deletes expired member sessions and old closed-session records (see [Member accounts and sign-in](accounts-and-auth.md#sessions-and-cookies)).
 - **GET** `/api/progress/imports` lists the member's batches of the last 30 days that changed something, newest first, with the character's name, `createdAt`, `undoneAt` and `changed`.
 - **POST** `/api/progress/imports/:id/undo` answers 404 for a batch that is not the member's or is over 30 days old, 409 `already_undone`, 403 `profile_read_only` when the character no longer saves, and otherwise 200 `{ restored, kept, now }`.
 

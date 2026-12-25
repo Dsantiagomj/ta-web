@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a72735c953180e83b403c1aeb6c593c9b9782f336021ba3587f1eec8983a6389",
+  "pageVersion": "sha256:76a99019eb114b447ffeeb789da8d547ae0fd557d7eb9f2d5d751d1caf50cc6f",
   "claims": [
     {
       "id": "claim_685bcfe3a19741d7a516302d001cb6fe",
-      "statement": "lighthouserc.cjs measures the home page, the seeded quest guide, the seeded achievement page, /metalogros, /guias-dofus, /checklists, the seeded Dofus guide, the seeded checklist and /novedades on localhost port 3110 or the port LHCI_PORT names, three runs per page with real DevTools throttling.",
+      "statement": "lighthouserc.cjs measures the home page, the seeded quest guide, the seeded achievement page, /metalogros, /guias-dofus, /checklists, the seeded Dofus guide, the seeded checklist, /novedades and /juegos on localhost port 3110 or the port LHCI_PORT names, three runs per page with real DevTools throttling.",
       "evidence": [
         {
-          "resource": "repo://lighthouserc.cjs#L1-L92",
-          "version": "repo-lines-v1:sha256:1aa860b61be071211e2143a64183fecc68cc2d08d383d3e1d8314a69361ce916:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkYTI5NTk1MjM3MTQzMTQ1MmExZTA3ODVjYjUxOWE4MWM4NjcwMGI0MzRhYmMzYzExYTViMGUzZmYxYjNhYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1ZDBmZjEzYWEyZGYyZmJjYzJlMGRiNTkwNjQ1NjY0NTc4ZDNiNDNhMGEwMTY2MTYzNzY0N2E5NTc1MDNhYjUifQ"
+          "resource": "repo://lighthouserc.cjs#L1-L93",
+          "version": "repo-lines-v1:sha256:1920aed4dbb6597f962129ac7a44153c3ac5f8b08cbf9a19e08566d70dd4c0d7:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkYTI5NTk1MjM3MTQzMTQ1MmExZTA3ODVjYjUxOWE4MWM4NjcwMGI0MzRhYmMzYzExYTViMGUzZmYxYjNhYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1ZDBmZjEzYWEyZGYyZmJjYzJlMGRiNTkwNjQ1NjY0NTc4ZDNiNDNhMGEwMTY2MTYzNzY0N2E5NTc1MDNhYjUifQ"
         },
         {
           "resource": "repo://tests/unit/lighthouse-ci.test.ts#L32-L74",
@@ -21,7 +21,7 @@
       "statement": "LCP fails when the best of the three runs exceeds 2500 ms and only warns when the median does.",
       "evidence": [
         {
-          "resource": "repo://lighthouserc.cjs#L93-L137",
+          "resource": "repo://lighthouserc.cjs#L94-L138",
           "version": "repo-lines-v1:sha256:7464232f81787194486c009f76e9ccc977ece87c98a866f9e136cbe7f6299ea9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjNjI2YjVlZmRmMGU0ODQ1NWYzYzgyMGMyNDY0N2JkYzk1YmIxY2Y5OTA5MDcwOTliYmRkNmY0MTc1ZmU4Y2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4MDU3OTM4NDY2M2ZiMzZhZWNiMjYwNTE5M2YyYzMyNzJkMTcxNTUyNjcyY2UzYjQ1MDViMmQxZTAzOGM4ZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlMTE3MTY2NDRhOTE3ZTE4ZjQ4NzMxODA4MDIyOWJhOTQxOWEwNzEwY2I2YWEzMzIzZWVmYTAzZThjODVjZTIifQ"
         },
         {
@@ -35,7 +35,7 @@
       "statement": "CLS over 0.1, script transfer size over 155000 bytes on non-checklist pages or 180000 bytes on checklist pages, and unsized images fail on the median of the runs, image-delivery-insight below 1 only warns, and the performance score is not asserted.",
       "evidence": [
         {
-          "resource": "repo://lighthouserc.cjs#L93-L137",
+          "resource": "repo://lighthouserc.cjs#L94-L138",
           "version": "repo-lines-v1:sha256:7464232f81787194486c009f76e9ccc977ece87c98a866f9e136cbe7f6299ea9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjNjI2YjVlZmRmMGU0ODQ1NWYzYzgyMGMyNDY0N2JkYzk1YmIxY2Y5OTA5MDcwOTliYmRkNmY0MTc1ZmU4Y2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4MDU3OTM4NDY2M2ZiMzZhZWNiMjYwNTE5M2YyYzMyNzJkMTcxNTUyNjcyY2UzYjQ1MDViMmQxZTAzOGM4ZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlMTE3MTY2NDRhOTE3ZTE4ZjQ4NzMxODA4MDIyOWJhOTQxOWEwNzEwY2I2YWEzMzIzZWVmYTAzZThjODVjZTIifQ"
         },
         {
@@ -49,7 +49,7 @@
       "statement": "Lighthouse CI writes reports only to .lighthouseci/reports on disk and never uploads to temporary public storage.",
       "evidence": [
         {
-          "resource": "repo://lighthouserc.cjs#L138-L142",
+          "resource": "repo://lighthouserc.cjs#L139-L143",
           "version": "repo-lines-v1:sha256:1cc16c2c208eefae4e9e00a24f65866d546a13c75cb4e6645c8d4e89bcd25c48:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2JjZWFiYjBiZjg1ZTg1ZDdhNjQ1MDk2N2RlYjAxOGEwNDk5YTYwMDMyOGZmOTViYmI0NzMxNGE4YzY0MDdjYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWQ2NmNkYTRlNjI1Yzg0ZGRlOGM0MWVlN2VlZGU1NTNlYTJkMjBlODZiZWZkODhmZjM1MTY1NTNhYTczOWI2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODBlZDRkYWQyMWU1ZTFjOGZkZjcyNmM0MzA0OGQ2YWRkNzkzN2E2NzllZjU1MzIyNDk4NWM4ODg0NTVlMmY0NyJ9"
         },
         {
@@ -112,11 +112,19 @@
     },
     {
       "id": "claim_3831a34cbf2e4a17ad90b75d5bf8a187",
-      "statement": "CI runs pnpm test:lhci in its own four-part Lighthouse job, each part with LHCI_SHARD, an empty Postgres service and the restored .next cache, and uploads each part's reports and assertion results as an artifact.",
+      "statement": "CI runs pnpm test:lhci in its own four-part Lighthouse job after the Build job, each part with LHCI_SHARD, E2E_SKIP_BUILD=1, an empty Postgres service and the Build job's .next unpacked from the next-build artifact, and uploads each part's reports and assertion results as an artifact.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L265-L324",
-          "version": "repo-lines-v1:sha256:4ae65e21a38c2a0231ffcf35d10eb1b2de8e35e76b4dff9db5593ca9b7ae4800:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4MTY4OTY2ZDE1NjA3ODk1ZDcyYjFjYmFlN2FkZGI1ODYyNTE5NDdlNmI4MWJhZWE3M2JkOGUzYzgzNGI3MDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZjQ1ZDJiYzIxMDg5NWU2N2JkMWQyMGRhYWFjMWI1OTgyYTc2NjQwODI5ZmQxZjFiYjRhNjk5NTUyOTI5NDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5NDE4NzgzNDZmMDY3MzZjZDI3NTBjMjkyYWNkOWVjODQ1N2RlOTg0NzllYzg2MzhlZjRhYmE5NGY0NjI2ZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlODE1ZDcxMDllZWVlZDlhYTE1YzY3NTcyYTI4MWNlMWI3MDgwYzY3NThjZTM1ZGZhOTliMDhiMjhlYTIxMTkifQ"
+          "resource": "repo://.github/actions/next-build/action.yml",
+          "version": "repo-file-v1:sha256:3a322e72832b30eb4d2db2e1a184883464c3a1ed0685e30dcdc0d41736365623"
+        },
+        {
+          "resource": "repo://.github/workflows/ci.yml#L127-L153",
+          "version": "repo-lines-v1:sha256:648c57645175e8c0043c978c94d7f99753c43bfec3ee199b1b51c7c0a335de84:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlNWU4M2RhNGNjMmQ2NTY3MGFlMGU3YWY4ZTI2ZTlmZDEwOTE2MzM1YWVlM2M3MDNmZTM4ZmJhMTM2NDhiYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkMzJhYzIwODBhMTM0NWM2NDY4ZDBlMGUwOWE0OTMyMDE1MTc2NzQzZjkyYTUyNTM1NWNmZGZkNTg5N2NmZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0MWQ1ZDJiZGNmZTg5MWQ0NmJjYTEwZTBkMDc4MjEwZjMwY2JmNzA5YTc2MzAwYmRjMmY5MTI0ODA5OWE5OTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiNTM5ZmQ1MTYyMDRlMWIxZWM2YWZjMGRhZjI0NzY2MGNhMjEyMjhjYTg0YjBlM2JmMDBmODYyMmVmM2Q4NDgifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/ci.yml#L273-L326",
+          "version": "repo-lines-v1:sha256:d9b08b4004e3eb39b09a371e860ce7db807b2bf4007f1dfa87cb4039878ff240:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjNWE4OTM2ZTk5MTM1OGU0YmY5ODM4NDliODE2YzkzYTUwZjRhNWU2MTMxZWUyZTg2ZWE0N2FmNWNiZGQyOGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0YjllNjQ2ZjIxZjM4MjIzODkwNWRlMzQ4NjNkZWY0YTY5ZjhjZWM3OTQ0ZWRkNjJmNDhmMWM3ZWIyZjVjYWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkNDM0YjBkOGQ3ZGVlY2JmOTAwZjMyYTRiZTYwYmMxNjZmNDM5NTA1MGMxNjljZjdiNDdlODEzYzAzOTU0NGEifQ"
         }
       ]
     },
@@ -172,11 +180,11 @@
     },
     {
       "id": "claim_a6b22b534f6047afafa9c1baafa71429",
-      "statement": "pagesForShard splits the page list into contiguous parts whose sizes differ by at most one, larger parts first, measures every page without LHCI_SHARD, and throws on a malformed value or more parts than pages.",
+      "statement": "pagesForShard splits the page list into contiguous parts whose sizes differ by at most one, measures every page without LHCI_SHARD, and throws on a malformed value or more parts than pages.",
       "evidence": [
         {
-          "resource": "repo://lighthouserc.cjs#L37-L64",
-          "version": "repo-lines-v1:sha256:bf989837fc4dca5e4dea489fca770f5038fb9f21bebb061dab9490ed20eb44c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMTMwMGFlZTZmYzNhZDg2MjkyNDdmY2EwOGY0M2EzNWIyYzRmNWViMjNhZjBiZmYzYjE0OTMzMmQzZTI3YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1YTk2ZDlkODAwZWI1ZDNkMTY3ZGVjNmNiZTQ5MjA4MjYzMzc1NTFiMDJiMTNmYTI2NGVhZDVmNGZjZmZiMTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1Mzk5M2VlZGFjOTE2YjJhYmJlNDk2Y2U3Njc1NzFmOGZmMTE0YmY1OGYzOTFmNmFmMzFmOTNiOWMyMmIxMjYifQ"
+          "resource": "repo://lighthouserc.cjs#L38-L57",
+          "version": "repo-lines-v1:sha256:2ccbffd65e13f7074fb5d8b63881ba30a1e02095e83063243781f73aebef826f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkZjA0NzY5YzQ0NTQ4ZjMyYTM2MzE5ZWNhMjdjYWIyMGJmOTliM2E1ZmM2ODEyODM2ZDM3ZGUyMTBiOTA3NmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1YTk2ZDlkODAwZWI1ZDNkMTY3ZGVjNmNiZTQ5MjA4MjYzMzc1NTFiMDJiMTNmYTI2NGVhZDVmNGZjZmZiMTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmNWJkZmM0MDk3YzBmMWU0MTdmYjdiM2YxMTlkYmMyNmUwNTA5NDg2Mzg3MWFkNjczZDc5YmIyMjkyZDYzMzQifQ"
         },
         {
           "resource": "repo://tests/unit/lighthouse-ci.test.ts#L214-L259",
@@ -287,8 +295,8 @@
       "statement": "The /_next/static chunks carry only X-Content-Type-Options and no Content-Security-Policy, because each extra header added about 200 bytes to every script and the script budget counts transferred bytes, headers included.",
       "evidence": [
         {
-          "resource": "repo://src/lib/site/csp.ts#L131-L140",
-          "version": "repo-lines-v1:sha256:3a96d8ea892c119c39ee94de50097dfbc3d55ad9dc3f4f78e6e362d3b2c64bce:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhNWIwMzAwNzYzZjY5NjA2MzA3MDgyNGQyMDY0ZThmZTc1YzhhZjU0NmQyNmRmYTc0NWM0NmJjMjBlMDJkN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhOTMwNTdlMzk4MDZlNjZiY2YwZTVkMTE3MWRlYTkwNzY2MjM4YzViZTU2MDkyN2JhNzYwMjhlZGQ2MTgxNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzYWI2MDNjZWNlMTc0MGQwMjkwZGQzY2Y3NmUxNWE2OGExOWE1OWQwZjhmYTU3ZTU0OGY5YzRjMGY3MGM2ZWYifQ"
+          "resource": "repo://src/lib/site/csp.ts#L194-L203",
+          "version": "repo-lines-v1:sha256:bb7cdb6e45cec25b20d474963dcc7174f8a2e09d713d5a56d3631c57046f62c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0ODhkMzMzMDNhMTQyNDYyOGMyYzQxZWU0MzMyYTA5N2U2YzQ1Y2E5MmFlY2RhMzViM2MxOTViOWM2NWQ5NmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzNjcwMjA4NjQ3MTNlOGQzMGIzMjNiOTc2OGQxYTllZmU1MzQzYmM1ZmRkYWIwZTQ5YmVmNDcxZTcyMWIxNjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiODI5Y2IwMDQ3YzhiZTQyODQ0YzgwNGExM2Y2NzRlNjA4NDMyZTZhODJlOTc4MjJmMmIzZDFiNmI3YWQxYjEifQ"
         },
         {
           "resource": "repo://src/lib/site/security-headers.ts#L12-L32",
@@ -301,7 +309,7 @@
       "statement": "The footer's live card is an inline script without React rather than an island or an import() from the header, because the guide pages and /metalogros sat a few bytes under the then 150 KB script budget and those pushed them over.",
       "evidence": [
         {
-          "resource": "repo://lighthouserc.cjs#L93-L137",
+          "resource": "repo://lighthouserc.cjs#L94-L138",
           "version": "repo-lines-v1:sha256:7464232f81787194486c009f76e9ccc977ece87c98a866f9e136cbe7f6299ea9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjNjI2YjVlZmRmMGU0ODQ1NWYzYzgyMGMyNDY0N2JkYzk1YmIxY2Y5OTA5MDcwOTliYmRkNmY0MTc1ZmU4Y2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4MDU3OTM4NDY2M2ZiMzZhZWNiMjYwNTE5M2YyYzMyNzJkMTcxNTUyNjcyY2UzYjQ1MDViMmQxZTAzOGM4ZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlMTE3MTY2NDRhOTE3ZTE4ZjQ4NzMxODA4MDIyOWJhOTQxOWEwNzEwY2I2YWEzMzIzZWVmYTAzZThjODVjZTIifQ"
         },
         {
@@ -325,12 +333,12 @@
       "statement": "Every page except the checklists has a 155 KB script budget because the error view and the global error page, which Next loads on every page, left the guides, the home page and the indexes about 2 KB under the earlier 150 KB.",
       "evidence": [
         {
-          "resource": "repo://lighthouserc.cjs#L113-L121",
+          "resource": "repo://lighthouserc.cjs#L114-L122",
           "version": "repo-lines-v1:sha256:a3dbf567a2cf8a90ad21962b7c0671f5792a3eee73f0569227dcc9eaac352fd8:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzExZTFlZDgwZDJhMjU0NmQwODlhNjZiMjY0MTVkMGEyYzVlOWNiYjkwODY2ZmVlZmEzMmQ1Y2ZlOWM2NTc5MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzExZTFlZDgwZDJhMjU0NmQwODlhNjZiMjY0MTVkMGEyYzVlOWNiYjkwODY2ZmVlZmEzMmQ1Y2ZlOWM2NTc5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTc0NzZkYmU3OWU0ZTFhMTdjMDRlYmIwNTc3NWQ1ZThhNDhjYmEyZmE2ZDk4MTYxMmY5NGFkMGNjNTNmYWMxZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGExOWZmMjBhNjU4ODQ2ZWZhODMxY2E4NzQwYzdiZGFjYzViMGY3MDAxYTc5NTc5MDcyMzJkNmY4N2JjZDkyYyJ9"
         },
         {
-          "resource": "repo://lighthouserc.cjs#L29-L35",
-          "version": "repo-lines-v1:sha256:1b156ca8f075e401d5c74ebd479eceb794bc561c420eba8eafc3bdfb85d00c06:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjk0MTZlMDlmNzhiYTMxNmMwMzI1NjgyMTNiODU1ZWU3NTZlNDE1NjVkOTE4ZjA5NTE5YzgxZmQ2MjBmNDA2MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDg3MTY3MTM4YjQyNGJlNWJhMWM4MTc1YTA0MDBiNzJlNDUyY2RmZGI3ZDU5MTVhM2QwMzNlNzRmMDBhNTYzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTU1NTE5MjQ5NzRmNmY3MTljMjZkOTI1YWY0MzE5MTYwNmI5MzVjMTY1NWE3Y2FkYjhlN2NiMTI3YzRiMTViOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTVjMmQ2YWM1YzJlODMwMWE4NjkyMGFkZDYxYjY3NjI1OGYzMzFiZGYyZTI4NWExZGE1ZjMyZjc5MTE5YWQxOCJ9"
+          "resource": "repo://lighthouserc.cjs#L30-L36",
+          "version": "repo-lines-v1:sha256:1b156ca8f075e401d5c74ebd479eceb794bc561c420eba8eafc3bdfb85d00c06:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjk0MTZlMDlmNzhiYTMxNmMwMzI1NjgyMTNiODU1ZWU3NTZlNDE1NjVkOTE4ZjA5NTE5YzgxZmQ2MjBmNDA2MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDg3MTY3MTM4YjQyNGJlNWJhMWM4MTc1YTA0MDBiNzJlNDUyY2RmZGI3ZDU5MTVhM2QwMzNlNzRmMDBhNTYzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGM3NjNmYTYzMDE0YmUxZWIyMmM3OWVlNmFkNTU1NDZmMjM1NWM5OTg4NDg5MmRjZWVkOWM1NzYwNzc3MWQ3ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTVjMmQ2YWM1YzJlODMwMWE4NjkyMGFkZDYxYjY3NjI1OGYzMzFiZGYyZTI4NWExZGE1ZjMyZjc5MTE5YWQxOCJ9"
         },
         {
           "resource": "repo://src/app/global-error.tsx#L1-L32",
@@ -348,11 +356,11 @@
       "evidence": [
         {
           "resource": "repo://docs/legacy/security.md#L102-L119",
-          "version": "repo-lines-v1:sha256:048a51fb36192298ebdaa03452b8c9ccdd445f632a3417438668ea40a2dbe597:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiNThhYWIyZTJkMTFlYTg0MWM3MGJmOWFkZjFiODIxYTY0ZGQyYjMzZjNhNWYxYWJmZWY1ZjAxMmNlYWJhNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmYmYzYmFmYjc1NWZmYTdlYmQ0OGUxNzVjMzlmYTM3OGFiY2NhNzE3ODFmMzc2NWEzOWZmOTEwYmU3YjBjMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiMDllOTU3N2ZjYWYwYWU4ZmIwMjYwNjE0NTE5YmM5YjcyZmE0MzE2MGM3OGFhZDk5ZmJlYzE2NzFjZDRlOWEifQ"
+          "version": "repo-lines-v1:sha256:048a51fb36192298ebdaa03452b8c9ccdd445f632a3417438668ea40a2dbe597:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiNThhYWIyZTJkMTFlYTg0MWM3MGJmOWFkZjFiODIxYTY0ZGQyYjMzZjNhNWYxYWJmZWY1ZjAxMmNlYWJhNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmYmYzYmFmYjc1NWZmYTdlYmQ0OGUxNzVjMzlmYTM3OGFiY2NhNzE3ODFmMzc2NWEzOWZmOTEwYmU3YjBjMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxOTNjZTIyNjRlZDBhMTY2YjA4MTllNzBjOWQ4YjUyMDE4MzgyNDU2NDBmOWQyZTAyY2UzMjNkNzdlNzVkMzUifQ"
         },
         {
-          "resource": "repo://package.json#L1-L117",
-          "version": "repo-lines-v1:sha256:d713e16c387365cfb58d45f5f00083c0b0f215919f7b7b307094656e6932661a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhNmZiMDhmZGExYWNiOTU3YjYxMTZiZDM3ODExYTFmZTQxYTAxNjExYzA2MzFlZGJmNzg2ZDY4ODlhMjdhNTVjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://package.json#L1-L118",
+          "version": "repo-lines-v1:sha256:05d435eebe09d92833632a8fe0691bb9970d0b52e387e6af5e31142b0b87acb0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhNmZiMDhmZGExYWNiOTU3YjYxMTZiZDM3ODExYTFmZTQxYTAxNjExYzA2MzFlZGJmNzg2ZDY4ODlhMjdhNTVjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -361,7 +369,7 @@
       "statement": "Signed-in pages have their own JavaScript limits, the home page 177 KB free and 183 KB Premium, a guide 190 and 207 KB and a checklist 215 and 225 KB, which an E2E spec checks with a signed-in browser for a free and a Premium account, counting encoded script sizes plus 300 bytes of headers as Lighthouse does and failing a measurement of 150 KB or less.",
       "evidence": [
         {
-          "resource": "repo://DESIGN.md#L1389-L1389",
+          "resource": "repo://DESIGN.md#L248-L248",
           "version": "repo-lines-v1:sha256:c30831fb845b94b55ae45b152e53a60f01f36b7202af65688572f93fcc05e457:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzMwODMxZmI4NDViOTRiNTVhZTQ1YjE1MmU1M2E2MGYwMWYzNmI3MjAyYWY2NTY4ODU3MmY5M2ZjYzA1ZTQ1NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzMwODMxZmI4NDViOTRiNTVhZTQ1YjE1MmU1M2E2MGYwMWYzNmI3MjAyYWY2NTY4ODU3MmY5M2ZjYzA1ZTQ1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjFlMzVjY2E5MjMzMDhjZTZiMTI4MTlkYmRkZjMyMjU0NDBlYWIwZjI1Zjc0OWM3YzNjMTg4MTVkNDk4ZWJjNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTY0MGI3NGU4ZTIwZWU0MDU4NTNkZDU2YjU3OTQ4NDk3NmEzYmI5MDc0Y2VhMmJmYzI1YmNjMDY4YWZkM2M1NCJ9"
         },
         {
@@ -393,7 +401,7 @@
       "statement": "Parts a member only sees after pressing a button load through onDemand when the pointer or focus nears the button, asking once and again only after a failure, and the quest done and team islands wait with whenFound until the page has quests.",
       "evidence": [
         {
-          "resource": "repo://DESIGN.md#L1395-L1395",
+          "resource": "repo://DESIGN.md#L254-L254",
           "version": "repo-lines-v1:sha256:d8c7f6bfab82c156a565a248b6b7b3a051beda8099c0f49adf5d287b3cb3b0a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDhjN2Y2YmZhYjgyYzE1NmE1NjVhMjQ4YjZiN2IzYTA1MWJlZGE4MDk5YzBmNDlhZGY1ZDI4N2IzY2IzYjBhMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDhjN2Y2YmZhYjgyYzE1NmE1NjVhMjQ4YjZiN2IzYTA1MWJlZGE4MDk5YzBmNDlhZGY1ZDI4N2IzY2IzYjBhMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjNiMTNjOWJkOTVlOTQ3NmFkYzNmZDIzNTExMzEyMGRmYjJhYjkzYzZjMjBhOTU5YmY2YWNlNjI3YmY3OGYyZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWIwZTQzYmM0ZDUxMjYxMGE4ZDZhY2UwYmM5M2VkYWMzYWU3OTZmNWQzZGFkODlhMmUyNDQ3NmY3NDEzMGRjNCJ9"
         },
         {
@@ -409,6 +417,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-25T09:00:32.948Z"
   }
 }

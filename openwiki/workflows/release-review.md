@@ -18,10 +18,10 @@ sources:
     resource: repo://tests/unit/changelog.test.ts
   - id: openwiki-source-2611e2e323e5d7a70b803425
     resource: repo://tests/unit/review-release.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Release review
@@ -67,7 +67,7 @@ With `--dry-run` the script prints each batch with its files and sizes and stops
 
 ## The reviewer
 
-The script adds a detached worktree of `origin/main` next to the repo, in `<parent>/<repo>-worktrees/revision-release-<run id>`. The run id makes each run's folder its own, so two reviews never share or delete each other's worktree; an existing folder with that name is an error. The rules come from `AGENTS.md` as it is in `origin/main`.
+The script adds a detached worktree of `origin/main` next to the repo, in `<parent>/<repo>-worktrees/revision-release-<run id>`. The run id makes each run's folder its own, so two reviews never share or delete each other's worktree; an existing folder with that name is an error. The rules are `AGENTS.md` and every Markdown file under `docs/agents/`, as they are in `origin/main`, joined in one block.
 
 Each batch runs `claude --print` in that worktree, with:
 
@@ -75,7 +75,7 @@ Each batch runs `claude --print` in that worktree, with:
 - only the `Read`, `Grep` and `Glob` tools, with `Bash`, `Edit`, `Write`, `NotebookEdit`, `WebFetch`, `WebSearch`, `Agent` and `Task` also denied explicitly;
 - `--strict-mcp-config`, so no MCP server and no external service, and `--no-session-persistence`.
 
-The prompt (`buildReviewPrompt`) gives the range, the batch number, the files and the diff, says the working directory is exactly what ships, and asks only for real defects the diff introduces or exposes: bugs, security, data loss, broken contracts and violations of `AGENTS.md`, not style. The answer must start with exactly `STATUS: PASSED` or `STATUS: FAILED`, then one finding per line as `path:line - severity - what and why`, in Spanish.
+The prompt (`buildReviewPrompt`) gives the range, the batch number, the files and the diff, says the working directory is exactly what ships, and asks only for real defects the diff introduces or exposes: bugs, security, data loss, broken contracts and violations of `AGENTS.md` and `docs/agents/`, not style. The answer must start with exactly `STATUS: PASSED` or `STATUS: FAILED`, then one finding per line as `path:line - severity - what and why`, in Spanish.
 
 Batches run `RELEASE_REVIEW_JOBS` at a time (3 by default) through `mapWithConcurrency`. Each has `RELEASE_REVIEW_TIMEOUT_MINUTES` (20 by default); at the limit the process gets `SIGTERM` and, 10 seconds later, `SIGKILL`. A batch counts as an error when it times out, when `claude` exits with a non-zero code, or when the first non-empty line of its answer is not an exact `STATUS` line (`parseReviewStatus`).
 

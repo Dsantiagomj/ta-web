@@ -28,10 +28,10 @@ sources:
     resource: repo://tests/e2e/sistema.spec.ts
   - id: openwiki-source-6da55c25d9257d55461d50ff
     resource: repo://tests/unit/design-catalog.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Component catalog (/sistema)
@@ -54,7 +54,7 @@ Anything else gets a 404, including production, `NODE_ENV=test`, and `E2E_DESIGN
 
 The page is `force-dynamic`, so it is never rendered at build time, and calls `await connection()` before reading the environment, so the decision is made on every request and never baked in at build time. That is what lets one `pnpm build` serve both the E2E run (catalog on) and a production start (catalog off). The page metadata also sets `robots: { index: false, follow: false }`.
 
-`/sistema` is not in the Lighthouse CI page list (`lighthouserc.cjs` measures the home page, the seeded guide `/seis-pies-bajo-tierra`, the seeded achievement page `/la-ocasion-hace-al-ladron`, `/metalogros`, `/guias-dofus`, `/checklists`, the seeded Dofus guide `/dofus-ocre`, the seeded checklist `/checklist-nebuloso` and `/novedades`). See [Performance budgets](../testing/performance-budgets.md).
+`/sistema` is not in the Lighthouse CI page list (`lighthouserc.cjs` measures the home page, the seeded guide `/seis-pies-bajo-tierra`, the seeded achievement page `/la-ocasion-hace-al-ladron`, `/metalogros`, `/guias-dofus`, `/checklists`, the seeded Dofus guide `/dofus-ocre`, the seeded checklist `/checklist-nebuloso`, `/novedades` and `/juegos`). See [Performance budgets](../testing/performance-budgets.md).
 
 ## Page structure
 

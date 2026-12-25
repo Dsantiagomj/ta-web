@@ -74,6 +74,8 @@ sources:
     resource: repo://src/lib/site/doc-tag.ts
   - id: openwiki-source-fb8279296835a1a58ec3f427
     resource: repo://src/lib/site/legacy.ts
+  - id: openwiki-source-ce29dd4e64286822b1a3eb97
+    resource: repo://src/lib/site/linked-pages.ts
   - id: openwiki-source-4ce53faeba840c49a0c7717e
     resource: repo://src/lib/site/read-access.ts
   - id: openwiki-source-d33df43572e5728236d37447
@@ -84,10 +86,10 @@ sources:
     resource: repo://tests/unit/section-pages-panel.test.ts
   - id: openwiki-source-3f13270d4d1458e3fe94d56d
     resource: repo://tests/unit/site-pages-preview.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Standalone pages
@@ -121,7 +123,7 @@ Hooks, all from `publishedCollection`: `trackSlugMove('pages')` and `applySlugMo
 
 `SlugContent` (`src/app/(frontend)/[slug]/slug-page.tsx`), which the public ISR page and the preview share, tries, in order, a quest guide, an achievement page, a Dofus guide, a standalone page and a checklist (see [Request pipeline](../architecture/request-pipeline.md)). For a page:
 
-1. `loadSitePage` (`src/lib/pages/published.ts`) reads it once per request and never reads the request: it reads the published version through `cachedDoc` (`src/lib/site/cached-read.ts`), keyed by slug, under that page's own tag (`docTag('pages', slug)`) and `dataTag('pages')` (`src/lib/site/doc-tag.ts`) for a day (`DATA_CACHE_REVALIDATE`), and warns in the log before the cached value nears the 2 MB Next stops storing. The `pages` tag (`PAGES_TAG`, `src/lib/pages/cache.ts`) marks only the lists (the footer, the search, the slugs). The preview route reads the latest draft as the panel user, uncached (`readPage(slug, { preview: { user } })` in `vista-previa/[slug]/preview-data.ts`). `readSitePage` (`src/lib/pages/queries.ts`) always reads with `overrideAccess: false` (`readAccess` from `src/lib/site/read-access.ts`: the visitor's published read, or the panel user's draft in preview), returns a page in any state, and populates only the title, slug, state and `legacyHref` of the parent and of the pages its text links to, which the breadcrumb and the links need (an internal link to a page «En preparación» goes to its `legacyHref`).
+1. `loadSitePage` (`src/lib/pages/published.ts`) reads it once per request and never reads the request: it reads the published version through `cachedDoc` (`src/lib/site/cached-read.ts`), keyed by slug, under that page's own tag (`docTag('pages', slug)`) and `dataTag('pages')` (`src/lib/site/doc-tag.ts`) for a day (`DATA_CACHE_REVALIDATE`), and warns in the log before the cached value nears the 2 MB Next stops storing. The `pages` tag (`PAGES_TAG`, `src/lib/pages/cache.ts`) marks only the lists (the footer, the search, the slugs). The preview route reads the latest draft as the panel user, uncached (`readPage(slug, { preview: { user } })` in `vista-previa/[slug]/preview-data.ts`). `readSitePage` (`src/lib/pages/queries.ts`) always reads with `overrideAccess: false` (`readAccess` from `src/lib/site/read-access.ts`: the visitor's published read, or the panel user's draft in preview), returns a page in any state, and populates only what the breadcrumb and the links need: the parent's title, and for every page its text links to the fields of `LINKED_PAGES` (`src/lib/site/linked-pages.ts`: the slug, plus the state and `legacyHref` where the collection has them), so a linked document never arrives whole (an internal link to a page «En preparación» goes to its `legacyHref`).
 2. `sitePageRoute` applies `legacyRoute` (`src/lib/site/legacy.ts`), the same rule as checklists: a published page, or any page in preview, renders; a page «En preparación» redirects to its `legacyHref`, unless that link is missing, invalid or points at this same site, which answers 404.
 3. `SitePageView` renders the quest guide's reading column: the breadcrumb, the title as the `h1` with the «Actualizado el» date under it (`UpdatedDate`), and the body through `GuideSections`, with `PageEnhancements` as the only client island and the live preview refresh in draft mode (the preview bar comes from the layout, above the header). No quest header, next quest card or progress. Before it renders, `SlugContent` passes the page through `withSiteLinks` and then `withTitleLinks`, so Torre's links to his own site go straight to the final page (or become text when they lead nowhere) and a paragraph that is exactly the title of another published page links to it (see [Published-title links and links audit](../frontend/title-links.md)).
 

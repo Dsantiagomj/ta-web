@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:59e80957ce8a13dd4ba2ed3a1430848ee7b3446d52409dc8fd3188b5668f4573",
+  "pageVersion": "sha256:332b9a5f645de9a003064a8fcb0540e8fcdb824753b7d7885deac1ea3242de02",
   "claims": [
     {
       "id": "claim_6299139e25f242d498d2e198fe5b22d6",
@@ -262,7 +262,7 @@
       "evidence": [
         {
           "resource": "repo://src/components/game/QuestHeader.tsx#L41-L169",
-          "version": "repo-lines-v1:sha256:337221613e5013753e610f999b87b91d698d10f6ff4229ea575e643755873e9b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYmMyN2U3MzRjOTg5MWIyMWQxNTNkZDZlNDFkYjlhMTliZGJiNTkwY2M5ZjM1OWZkYWViNjI2MDI1MzE2YjNlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiZjZlNWZiMDNkMGM0MDNhMzgxM2FlYTI3MDI1MjhkOTUyNjQxNDA5Y2Y0MDM1YTY5Zjk1ZTI0MmQ0ZGE0MjYyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "version": "repo-lines-v1:sha256:5610292a1ed743f9b4fdccea3a81968f332b13dc2728b03edf12ef7a828c7ab5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYmMyN2U3MzRjOTg5MWIyMWQxNTNkZDZlNDFkYjlhMTliZGJiNTkwY2M5ZjM1OWZkYWViNjI2MDI1MzE2YjNlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiZjZlNWZiMDNkMGM0MDNhMzgxM2FlYTI3MDI1MjhkOTUyNjQxNDA5Y2Y0MDM1YTY5Zjk1ZTI0MmQ0ZGE0MjYyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://tests/unit/game-components.test.tsx#L203-L251",
@@ -643,8 +643,8 @@
       "statement": "MetaParts renders each part as an inline-block with the separator at the end of the previous part, so a line breaks between parts and never starts with the separator; the quest header subtitle uses it.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/QuestHeader.tsx#L79-L93",
-          "version": "repo-lines-v1:sha256:b9fc6232cdbd40da5f8908211f9a813a83aa0a3d9e069cc296b83e3c2596a8e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+          "resource": "repo://src/components/game/QuestHeader.tsx#L80-L93",
+          "version": "repo-lines-v1:sha256:3b9287de1b442b5f2497716983531ee5ea970690669b23e85b0184335b238e3a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiMjgxYmQ1ZGY1ZWQzMmU0YzQ4MDgyMTcwMDRjODc5YTZiZmFjMDhmMmZjZDkxMTdmMTNkMzNkOWMwZjRmNzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
         },
         {
           "resource": "repo://src/components/ui/MetaParts.tsx#L1-L17",
@@ -1139,6 +1139,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-25T09:00:32.948Z"
   }
 }

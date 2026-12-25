@@ -78,6 +78,8 @@ sources:
     resource: repo://src/lib/members/flags.ts
   - id: openwiki-source-b28aa05db6178a52e6ca44a1
     resource: repo://src/lib/members/gift.ts
+  - id: openwiki-source-e7325bc699490ae33cd7cdc6
+    resource: repo://src/lib/members/oauth-tokens.ts
   - id: openwiki-source-c9f06609350d992abb6b4550
     resource: repo://src/lib/members/sign-up-cap.ts
   - id: openwiki-source-eb5616af87a3f76ccfc3760e
@@ -114,10 +116,10 @@ sources:
     resource: repo://tests/unit/dofusdb-write-concurrency.test.ts
   - id: openwiki-source-6d7290acd85912e8a5ebb6cc
     resource: repo://tests/unit/railway-config.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Environment configuration
@@ -142,7 +144,7 @@ Each group of variables has one small resolver function that takes an `env` reco
 | `TRADES_ENABLED` | `tradesEnabled` (`src/lib/trades/flag.ts`): the soul trades exist only with accounts on and `TRADES_ENABLED=1`, the same way (see [Soul trades](../members/soul-trades.md)) | Railway web service, `preserve()` |
 | `LIVE_DISABLED` | `liveEnabled` (`src/lib/live/flag.ts`): the live channel exists while the board or the trades do, and `LIVE_DISABLED=1` turns off only the channel; both features keep working and catch up on reload (see [Live channel](live-channel.md)) | Railway web service, `preserve()` |
 | `MEMBERS_GIFT_DISABLED` | `giftOpen` (`src/lib/members/gift.ts`): `1` ends before its date the Christmas gift of Premium that new accounts get until 2026-12-31, and the lines that announce it; accounts that already got it keep it | Railway web service, `preserve()` |
-| `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | `src/lib/members/auth.ts`: the secret signs the session cookies (32 characters or more, required in production); the URL is the public origin and falls back to `NEXT_PUBLIC_SITE_URL` | Railway `web`, one secret per environment; a new secret signs everyone out |
+| `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | `src/lib/members/auth.ts`: the secret signs the session cookies (32 characters or more, required in production) and encrypts the Google and Discord tokens stored with each account (`src/lib/members/oauth-tokens.ts`), so it needs no extra key; the URL is the public origin and falls back to `NEXT_PUBLIC_SITE_URL` | Railway `web`, one secret per environment; a new secret signs everyone out |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | `memberSocialProviders` (`src/lib/members/social.ts`): each provider turns on only with both values of its pair | Not set yet in either environment |
 | `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | The Turnstile captcha on sign-up, password reset and verification resend: the server checks with the secret (`src/lib/members/auth.ts`), required in production, and outside it no secret means no Turnstile; the `/entrar` screens draw the widget with the public site key | Railway `web`, one widget per hostname |
 | `EDGE_SECRET` | `edgeSecretFrom`, `cameThroughEdge` and `withTrustedClientIp` (`src/lib/members/client-ip.ts`): `/api/auth` trusts `cf-connecting-ip` only when the `x-ta-edge` header carries this value, otherwise it uses Railway's `X-Real-IP`; with `PANEL_URL` the panel host answers only requests that carry it; required in production | Railway `web` and the Cloudflare Transform Rule that adds `x-ta-edge`, changed in the same step |
@@ -159,7 +161,7 @@ Each group of variables has one small resolver function that takes an `env` reco
 | `ADS_ENABLED` | `adsEnabled` (`src/lib/ads/ads.ts`): `1` loads the ad networks of the «Publicidad» global on the public site, except for premium members, and opens `https:` in the CSP of the pages that may carry ads; never on the dev environment. Read on each request. See [Advertising](../operations/advertising.md) | Railway production only, set by hand once AdSense's consent message is published; the test and Lighthouse servers blank it |
 | `CDN_PURGE_TOKEN` | `cdnPurgeConfig` (`src/lib/site/cdn-purge.ts`): a Railway project token of the production environment with which every panel save purges the CDN's HTML, together with the `RAILWAY_SERVICE_ID` and `RAILWAY_ENVIRONMENT_ID` Railway injects; without it nothing is purged and published changes show within a day. See [Cache revalidation](cache-revalidation.md) | Railway production only (dev has no CDN) |
 | `NEXT_DIST_DIR` | `next.config.ts` `distDir`; `.next` when empty | Only `analyticsWebServer` (`tests/e2e/app-server.ts`), which runs on a copy of the build in `.next-analytics`: stored ISR pages carry the environment they were generated with, so two servers with different environments cannot share one build folder |
-| `SENTRY_DSN` | `sentryServerOptions` (`src/lib/monitoring/sentry.ts`); `sentryReportUri` in `src/lib/site/csp.ts` derives from it the CSP `report-uri`, under the same conditions | Railway |
+| `SENTRY_DSN` | `sentryServerOptions` (`src/lib/monitoring/sentry.ts`); `sentryReportUri` in `src/lib/site/csp.ts` derives from it the CSP `report-uri`, under the same conditions, and leaves it out of documents that serve ads | Railway |
 | `SENTRY_AUTH_TOKEN` | `next.config.ts`, at build time | Railway (declared, not yet populated) |
 | `DOFUSDB_WRITE_CONCURRENCY` | `writeConcurrencyFromEnv` (`src/lib/dofusdb/refresh-quests.ts`), only for `pnpm data:refresh` (alias `pnpm data:quests`) | `.env` or the shell; empty means 8 |
 | `GIT_COMMIT_SHA` | `deployedCommit` (`src/lib/deploy/commit.ts`) | The release workflow, for production |
@@ -219,7 +221,7 @@ Each group of variables has one small resolver function that takes an `env` reco
 
 ### DofusDB write concurrency
 
-`writeConcurrencyFromEnv` reads `DOFUSDB_WRITE_CONCURRENCY` for `pnpm data:refresh` (`scripts/refresh-game-data.ts`; `pnpm data:quests` is an alias). Empty or unset gives `DEFAULT_WRITE_CONCURRENCY`, 8. Any value that is not a whole number of at least 1 (`0`, `-2`, `1.5`, `ocho`) throws instead of falling back to the default. The script reads it before starting Payload, so a typo fails at once. Each concurrent write holds one connection from the Postgres pool, which keeps pg's default of 10, so `.env.example` advises staying at 9 or below. See [DofusDB game data refresh](../data/dofusdb-refresh.md#write-concurrency).
+`writeConcurrencyFromEnv` reads `DOFUSDB_WRITE_CONCURRENCY` for `pnpm data:refresh` (`scripts/refresh-game-data.ts`; `pnpm data:quests` is an alias). Empty or unset gives `DEFAULT_WRITE_CONCURRENCY`, 8. Any value that is not a whole number of at least 1 (`0`, `-2`, `1.5`, `ocho`) throws instead of falling back to the default. The script reads it before starting Payload, so a typo fails at once. Each concurrent write holds one connection from the Postgres pool, whose `max` is 10 (pg's default, written out in `src/payload.config.ts` because during a deploy two webs share the database with `game-data` and the backup), so `.env.example` advises staying at 9 or below. See [DofusDB game data refresh](../data/dofusdb-refresh.md#write-concurrency).
 
 ## Railway variable declarations
 

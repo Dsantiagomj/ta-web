@@ -25,10 +25,10 @@ sources:
     resource: repo://tests/unit/dev-gate.test.ts
   - id: openwiki-source-299f708a96902b808ff05ee6
     resource: repo://tests/unit/robots.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 
@@ -36,7 +36,7 @@ verified:
 
 The `dev` deployment runs the same build as production with `APP_ENV=dev` (or Railway's `RAILWAY_ENVIRONMENT_NAME=dev`). Since 2026-11-05 it is public: nothing asks for credentials. It is kept out of search engines instead. Until that date the same proxy put the whole site behind basic auth; it was dropped once Torre had his own panel account (`docs/legacy/infra.md`, sections 1 and 7).
 
-The code lives in `src/lib/dev-gate/` and `src/proxy.ts`. In production, locally and in CI none of it changes anything. In every environment the proxy also runs a chain of answers, first match wins: a 403 for the crawlers in `BLOCKED_CRAWLERS` on anything but `robots.txt`, then, with `PANEL_URL` set, the panel-host answers (see [Panel host](panel-host.md)), a 301 from `/api/media/file/<name>` to the CDN domain when `MEDIA_BASE_URL` is set (see [Media storage](../media/storage.md)), then it redirects the bare domain to `www`, answers old Squarespace URLs with a redirect or a 410, answers an address Torre changed with one 308 to the new one, and sends unknown addresses to an uncached 404 (see [Request pipeline](../architecture/request-pipeline.md)); the redirects are described in [Legacy redirects and SEO](redirects-and-seo.md). The `noindex` header goes on top of whichever response the proxy returns; the panel's own host gets it in every environment. After it, documents that are not a redirect or a crawler's 403 also get the blocking Content-Security-Policy (see [Security headers and CSP](security-headers-and-csp.md)).
+The code lives in `src/lib/dev-gate/` and `src/proxy.ts`. In production, locally and in CI none of it changes anything. In every environment the proxy also runs a chain of answers, first match wins: a 403 for the crawlers in `BLOCKED_CRAWLERS` on anything but `robots.txt`, then, with `PANEL_URL` set, the panel-host answers (see [Panel host](panel-host.md)), a 301 from `/api/media/file/<name>` to the CDN domain when `MEDIA_BASE_URL` is set (see [Media storage](../media/storage.md)), then it redirects the bare domain to `www`, answers a CDN-cached public `/api` route asked with parameters it does not read with an uncached 307 to the same route without them (`publicQuery` in `src/lib/site/public-query.ts`, site host only), answers old Squarespace URLs with a redirect or a 410, answers an address Torre changed with one 308 to the new one, and sends unknown addresses to an uncached 404 (see [Request pipeline](../architecture/request-pipeline.md)); the redirects are described in [Legacy redirects and SEO](redirects-and-seo.md). The `noindex` header goes on top of whichever response the proxy returns; the panel's own host gets it in every environment. After it, documents that are not a redirect or a crawler's 403 also get the blocking Content-Security-Policy (see [Security headers and CSP](security-headers-and-csp.md)).
 
 ## Detecting dev
 

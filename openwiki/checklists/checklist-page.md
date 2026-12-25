@@ -104,6 +104,8 @@ sources:
     resource: repo://src/lib/site/cache-size.ts
   - id: openwiki-source-fab989e861c1d7f1b4d790cd
     resource: repo://src/lib/site/cached-read.ts
+  - id: openwiki-source-c85d129e18c768b2d3178f2a
+    resource: repo://src/lib/site/compact-value.ts
   - id: openwiki-source-01f990e0303471b855257171
     resource: repo://src/lib/site/data-cache.ts
   - id: openwiki-source-fb8279296835a1a58ec3f427
@@ -126,10 +128,10 @@ sources:
     resource: repo://tests/unit/checklist-prerequisite-card.test.ts
   - id: openwiki-source-61555a7ba595ee970c5606d9
     resource: repo://tests/unit/checklist-road-ui.test.tsx
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Checklist page
@@ -158,7 +160,7 @@ Before storing, `cachedDoc` passes every page read through `warnNearCacheLimit` 
 
 `readChecklist` (`src/lib/checklists/queries.ts`) loads the checklist with its quests (name and level), the «Necesitarás» items, achievements, figures, bosses and images, its Dofus guide with the egg, and the slugs of the published quest guides and achievement pages it links. Linked guides and pages are always read as a visitor would, so an unpublished one never becomes a link. It also reads the stages of every quest a step stops in (including «Más paradas»), with the names of the NPCs, items and monsters their objectives mention (`readObjectiveNames`), so the page can print the objectives as text. `readQuestGraph` adds what the progress engine needs: each quest's objectives, start criteria and prerequisites, following prerequisites outside the checklist to the end of the chain. It reads only those quests by ID, one query per level of the chain, each quest once; it used to read the whole quests table (almost 2,000 rows) to follow the chain in memory. `readMentions` resolves the names quoted in the steps' text and in the prerequisite rows (below); for the achievements the prerequisites quote, it also reads the achievement's icon (Torre's corrected one first) into `achievementIcons`, keyed by the quoted name, from the first achievement with that name. A souls checklist skips all of this and reads its souls instead.
 
-Both branches return through `compactChecklistData` (`src/lib/checklists/compact.ts`), which keeps the same shape but drops what the page never renders: every populated Media document is cut to its id, alt text, URL, size and the image sizes that have a file (what `mediaImageAsset` reads); an empty Torre correction is removed; `importSnapshot` is left out; the quests of a «Necesitarás» row are kept only by id; and the quests a step stops in keep only the kind and text of their objectives. The achievement icons of the prerequisites are cut like any other Media. Next does not store an `unstable_cache` entry over 2 MB and keeps serving the old one, and with whole Media documents repeated on every item, boss, banner and NPC the progression checklist reached 2.9 MB. `tests/unit/checklist-compact.test.ts` builds a 300-step checklist and fails when the compacted data passes 1.5 MB (three quarters of the limit) or when the page renders differently from the full data.
+Both branches return through `compactChecklistData` (`src/lib/checklists/compact.ts`), which keeps the same shape but drops what the page never renders: every populated Media document is cut to its id, alt text, URL, size and the image sizes that have a file (what `mediaImageAsset` reads) and an empty Torre correction is removed, both through `compactValue` (`src/lib/site/compact-value.ts`), which other cached reads share; `importSnapshot` is left out; the quests of a «Necesitarás» row are kept only by id; and the quests a step stops in keep only the kind and text of their objectives. The achievement icons of the prerequisites are cut like any other Media. Next does not store an `unstable_cache` entry over 2 MB and keeps serving the old one, and with whole Media documents repeated on every item, boss, banner and NPC the progression checklist reached 2.9 MB. `tests/unit/checklist-compact.test.ts` builds a 300-step checklist and fails when the compacted data passes 1.5 MB (three quarters of the limit) or when the page renders differently from the full data.
 
 A checklist's own save expires its `docTag` when only its own fields changed, and `data:checklists` for any other published change; a shared change of a quest guide, achievement page or Dofus guide expires `data:checklists` too, and changing or deleting a media file expires every checklist (see [Cache revalidation on publish](../architecture/cache-revalidation.md)). The `checklists` collection tag now marks only the shared lists (the index, the menu and search). Quests and subareas change only through `pnpm data:refresh`, outside the request that renders the page, so they show within the one-day `DATA_CACHE_REVALIDATE` or at the next deploy, and the script warns on exit that stored pages keep the old data.
 

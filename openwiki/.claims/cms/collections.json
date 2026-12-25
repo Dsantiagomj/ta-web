@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8c944b8fe0aa5339eab1beb4f522079d0da556c3fbcb5f549f703dea66946caf",
+  "pageVersion": "sha256:2a88a265553bd699ed3746f34e688af4ea000156ad482b99f21655fa1bf080ca",
   "claims": [
     {
       "id": "claim_8f222a8a3ed24bea93d7a2b89fa079b5",
       "statement": "The Payload config registers twenty-one collections in menu order: QuestGuides, AchievementPages, AchievementGroups, DofusGuides, Checklists, Pages, ClassPages, DungeonPages, Media, Quests, Items, Monsters, Dungeons, Npcs, SubAreas, AchievementCategories, Achievements, GameDataRefreshes, Redirects, Users and BetaTesters, plus the DofusGuidesIndex, ChecklistsIndex, SiteSettings, IndexTexts, Navigation and Ads globals.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L112-L145",
+          "resource": "repo://src/payload.config.ts#L113-L146",
           "version": "repo-lines-v1:sha256:6f9c48f96ace861a9cd81d30c325fbf5e2ca76ed6573871652b5fe211fc06d2d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YzlmMjhkYmRjYjk3NGNhZWZlZjljNjU2OWEwOWUwOTNlODgxOWIyNWZlMGJiOWZjNTdkMTA3YTczYzRmYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2YjBjYmM0YjAwODFiMzhlYzg4MDBhYzFlZjE1YWI5NDEzZmQ0ODYxYmUwNjY5MTViOWJjN2E4NGVlNTEzM2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxNTg3MTYzNjNiZDkyNzMyYWY3OTRlMmJkYWJjMjJjMzc0OGYwMGIyYWIyNmRmNTFkN2EwNDgxMzMxNDBmNDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjZGJkMzM5MGZlYmZjODk5MTMyMzhhMzczZTQzY2JhZDgwYjhkMjU2YzM4ZmI3MDJmYTJhYzIyZjBlY2U3OGMifQ"
         }
       ]
@@ -111,7 +111,7 @@
       "statement": "Spanish is the only configured locale and translatable fields are marked localized so a second language becomes a translation rather than a rewrite.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L171-L177",
+          "resource": "repo://src/payload.config.ts#L172-L178",
           "version": "repo-lines-v1:sha256:1a14ad3bcdd79b2a5cf6c1283d4fd8ce7b28c0e9848c699fd2a7c037e026692c:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTIxMDQ2MTQxMTM0MjVlOWRjYTViODUwMTE3YzNjOWFiMjQ1OTdiMDYyZWNkMDJlZTc5MmRiOTI0YjIwNTFiZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjhmZThjMTBkODdhNmYxYWIzNGM4YjcxMGI2N2VjZjM2YWZlZWVkNDMwMjA0MTg2NDZmMjRlZDI1YTljYjRlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGY1NmFiOGU2ZTRjNmI4MmYyYWIxYTEzODkxOTE0ZDZhNDBlNzYyYTU4NjA4ZmUzMzdkOTQ0YjM3YmMwNGQ4MSJ9"
         }
       ]
@@ -321,8 +321,8 @@
           "version": "repo-lines-v1:sha256:6ddc6992e9a23ebf71d35b69e3e815e663410b3d96e0df36f3bba9295553f307:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExOWNjMWQ2Mjg5NGQzZDgyMTEwOGM0YWYyMmJhOGIzOTg1M2I1ZTg0NjFmNzZjZmY1ZGVjNTE3MTU2N2Y0YTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3YjE2Y2YwNDY5M2Y4NjI4NTg1MzM1OWEzNWEyZTMzYWM2MWQzMTM4MTQ5MDgyOTViOWUwZTYyMDI3Yzc4M2IifQ"
         },
         {
-          "resource": "repo://src/lib/guides/slug.ts#L1-L52",
-          "version": "repo-lines-v1:sha256:a74fb33b0ca5fbc2917007147bad1fa3742c7c2a8af683420f2a92e67b6d02d8:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmODNiZWU2ZTBhMzY2ZWM5ZmYwYWU5ZWUzYzY0OWY2ZmE5ZTYxOWY5NjNkYmNhNWU5MjJiZDAyMTExZGIyN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiOWI3YTEzNWE2NDk4MDUwYTEyMWRkZDQ3ODZkNGJhNTllZjRjNzIwMWVkNTg2MmIzYTQ2Nzg3NTUyNTI2YWQifQ"
+          "resource": "repo://src/lib/guides/slug.ts#L1-L59",
+          "version": "repo-lines-v1:sha256:c40474542630c0b8f1e54d9a2044b79967e66e6932cef66f03fb66b42b59457c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmODNiZWU2ZTBhMzY2ZWM5ZmYwYWU5ZWUzYzY0OWY2ZmE5ZTYxOWY5NjNkYmNhNWU5MjJiZDAyMTExZGIyN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -1127,7 +1127,7 @@
           "version": "repo-lines-v1:sha256:4a9d3472ba22bdd026968491dce4ac6eb644bae14e3b1fe6548865dcaa1adb39:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjI2MzAxODk0NzgyZDJmNGY0NjExZTg5MTA1OTBhYWI2NDI4ODVlNDBmZjc4YTZkYmNkYTVlY2QwZTk1MmRlMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjM0NzEzMjkwMDA2NzlkOWZhMjRhNjg4ODZkNGNkOWFjYTRiMzllNTlmZWYwMDZiMTEzMDgyODEzOThjNzQ1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2ExYmI0NmRjOWYzMmQ2NDEwYmEwYTQyM2M1NjFhNzcwMTFkNGU4M2UzNmJmYjJhNjAxNDk2ZTc1Y2M5OGMwZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjM4MGE4NzYwOGQwYjM2ZTc5YjIyYmFmZjBjMWM4NjMwNjI3ZDIwOWI1YTFhZjgxNmUzMGEyZDBkZjNiNDYyYSJ9"
         },
         {
-          "resource": "repo://src/payload.config.ts#L145-L145",
+          "resource": "repo://src/payload.config.ts#L146-L146",
           "version": "repo-lines-v1:sha256:56b0cbc4b0081b38ec8800ac1ef15ab9413fd4861be066915b9bc7a84ee5133f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTZiMGNiYzRiMDA4MWIzOGVjODgwMGFjMWVmMTVhYjk0MTNmZDQ4NjFiZTA2NjkxNWI5YmM3YTg0ZWU1MTMzZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTZiMGNiYzRiMDA4MWIzOGVjODgwMGFjMWVmMTVhYjk0MTNmZDQ4NjFiZTA2NjkxNWI5YmM3YTg0ZWU1MTMzZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzYxYjdmOTk4MmUwNjFiMGZlYjU0MjlhMzk2ZGNlNWQwZGU2YTExNThiZTM3YzFkMjAxZjdlYzljNGJhZDZlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGNkYmQzMzkwZmViZmM4OTkxMzIzOGEzNzNlNDNjYmFkODBiOGQyNTZjMzhmYjcwMmZhMmFjMjJmMGVjZTc4YyJ9"
         }
       ]
@@ -1173,7 +1173,7 @@
           "version": "repo-lines-v1:sha256:7d8ae3fe0d63645f0087de4a9f4a6e11e9fa6690e442aec8e5ba5d4f0a37b6e5:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyMDhjMWU4YjFiMDMxMWRiNmNjMWVmZTcxZmIzMmRiOWQ2MjllNzk1MDViOTAxYzI1OGQ0NDFmZGNlZWQwY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyNmJmYmU1NGE4ZTE3Y2ZmYWI5ZGViOGJmNTI4ZGViZDU3MjNlYjE2MWI2NzQ5ZWM3ODU0ZmI5YjI4YzNkNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/payload.config.ts#L115-L117",
+          "resource": "repo://src/payload.config.ts#L116-L118",
           "version": "repo-lines-v1:sha256:4b1f5e1ec4b487e9152b8109d5d56913da551943e75c7c3373882f79b22f76d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDFjZjVlNDQxNTNhYTA2NDQ4MjFkMzMyZTcwZTA5NWU4NDYxMThjNDRjOGM0MjMzMzg2NzdiYjA2M2FmMDY0ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDY5ZDc4NDRjOGMyMmUzZDg0N2JlOGQzZTYzNDZiNWM4YmNkZGVhN2NjNmFjODgxNjliOGFkNjQxNDM0NzcyMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjQ0MDhiNTA4NjM4ZDBmMjM0NjBhOTUzYTU0MGM5NWMwYjY2N2JmOWVlZjAxNzIxMmEwYmRmMGEwMTBmNjc1YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTNiMGVlZDUxOGM5NGY5OGU2NjIzZWQ4ZWM5MDk3NzhiZTYwMjdmMWYzYjZlY2I3ODE1ZmM1NzJiMzQxOGI0OCJ9"
         }
       ]
@@ -1183,7 +1183,7 @@
       "statement": "The Payload config sets maxDepth to 3 for every read, local API included.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L142-L144",
+          "resource": "repo://src/payload.config.ts#L143-L145",
           "version": "repo-lines-v1:sha256:361b7f9982e061b0feb5429a396dce5d0de6a1158be37c1d201f7ec9c4bad6e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWMyZmE4YmM3NWY1ZmY2OWI4ZDE4NzI3NDZkODY3OWU2OTYwOTRkNThkZjg0NWJiMTE0OWUzNjMyYmVlZTYxYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTk2ZjBmYTRhYzUzMmNlNTFlMTM2ZTNhZjg1NDU0NmU4OWJiN2ZjYmIxNzM3NDljZWU0NWViYjEzNjIxMjRmMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDJkOWNhMjJlZThmNTYxMjdkZTJlYWJkNzNmYjQxZmQ4MjQ3MDI0YTg3NjIxOGVjMzBiNTVlNTMzYjc4MjUyZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDk0MjlmZTdhNDc2YzAyNjM2YTRkNDUwZmNmMzc1OWFkNDIxNzcwNzI4NDc5NDQ3MzQzNjdkMmY2NDM2OTIxMCJ9"
         }
       ]
@@ -1223,6 +1223,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-25T09:00:32.948Z"
   }
 }

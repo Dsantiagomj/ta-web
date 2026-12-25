@@ -46,6 +46,8 @@ sources:
     resource: repo://src/lib/guides/city-lists.ts
   - id: openwiki-source-78db5ac3e6e2f889c846f969
     resource: repo://src/lib/guides/need-notes.ts
+  - id: openwiki-source-9f70274a1ac569334b33eaff
+    resource: repo://src/lib/guides/page-entry.ts
   - id: openwiki-source-09ec39f59a9916ea0a2bf2d6
     resource: repo://src/lib/guides/page.ts
   - id: openwiki-source-4816d0085d52caa629c733e4
@@ -64,6 +66,8 @@ sources:
     resource: repo://src/lib/redirects/slug-snapshot.ts
   - id: openwiki-source-fab989e861c1d7f1b4d790cd
     resource: repo://src/lib/site/cached-read.ts
+  - id: openwiki-source-ce29dd4e64286822b1a3eb97
+    resource: repo://src/lib/site/linked-pages.ts
   - id: openwiki-source-4ce53faeba840c49a0c7717e
     resource: repo://src/lib/site/read-access.ts
   - id: openwiki-source-e8f899e04122bc971bcfbf9a
@@ -80,16 +84,18 @@ sources:
     resource: repo://tests/unit/guide-body.test.tsx
   - id: openwiki-source-d0bb03e37a11a0837dbc448a
     resource: repo://tests/unit/guide-page-data.test.ts
+  - id: openwiki-source-c7e2a7c36a8d4839af506c59
+    resource: repo://tests/unit/guide-page-entry.test.tsx
   - id: openwiki-source-aa555d49f397d3197f9524fc
     resource: repo://tests/unit/guide-step-nav.test.ts
   - id: openwiki-source-bf9fb1ff7357ca38b1ad1283
     resource: repo://tests/unit/revalidate-guides.test.ts
   - id: openwiki-source-8ee204bac961797c52d4814a
     resource: repo://tests/unit/shot-coordinates.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-25T09:00:32.948Z
 ---
 
 # Public quest guide page
@@ -103,7 +109,7 @@ GET /<slug>
             └─ readPublishedGuide(slug)   cachedDoc (unstable_cache), docTag + dataTag
 GET /vista-previa/<slug>          same SlugContent with previewSource (force-dynamic)
        └─ readGuide(slug, { preview: { user } })   no cache, needs a panel session
-                 findGuideBySlug         depth 2, readAccess / VISITOR (overrideAccess false)
+                 findGuideBySlug         depth 3, readAccess / VISITOR (overrideAccess false)
                  then, in parallel:
                  findPublishedGuideLinks prerequisites that have a published guide
                  findQuestGiver          npcs by DofusDB ID, renders populated
@@ -120,13 +126,13 @@ GET /vista-previa/<slug>          same SlugContent with previewSource (force-dyn
 
 `src/lib/guides/queries.ts` holds the guide's Payload local API queries. All of them pass `overrideAccess: false`, through the shared `VISITOR` options or `readAccess(preview)` (`src/lib/site/read-access.ts`), so they run with the viewer's permissions and an anonymous visitor only ever receives published guides (see [Collections and access](../cms/collections.md#quest-guides-editorial-guides-with-drafts)).
 
-- `findGuideBySlug(payload, slug, { preview })` returns `null` for anything that is not a guide slug (`isGuideSlug`: the slug format and not a reserved route), and otherwise finds the guide at depth 2: the guide, its quest, and what hangs off the quest (items and prerequisite quests). With `preview` (`PreviewOptions`) `readAccess` asks for the latest draft with that user; without it, `draft: false`.
+- `findGuideBySlug(payload, slug, { preview })` returns `null` for anything that is not a guide slug (`isGuideSlug`: the slug format and not a reserved route), and otherwise finds the guide at depth 3 (`GUIDE_DEPTH`): the guide, its quest, what hangs off the quest (items and prerequisite quests) and those items' icons; the monsters of its fight blocks come with their image. The pages its rich text links are populated with `LINKED_PAGES` (`src/lib/site/linked-pages.ts`), only the fields a link needs (slug, state, legacy URL), instead of each linked document whole. With `preview` (`PreviewOptions`) `readAccess` asks for the latest draft with that user; without it, `draft: false`.
 - `findPublishedGuideLinks(payload, questIds)` returns `{ questId, slug }` for the published guides of the prerequisite quests, so prerequisites with a guide become links.
 - `findQuestGiver(payload, npcDofusId)` finds the NPC by its DofusDB ID at depth 1, so both renders come populated. The ID is the `npcId` of the quest's first start position that has one (`questGiverId`).
-- `findNextQuest(payload, achievement)` finds the quest at the next position of the same DofusDB achievement (the order stored on each quest) and its published guide at depth 1, so the guide's images come populated. Without an achievement or a next quest it returns `null`.
+- `findNextQuest(payload, achievement)` finds the quest at the next position of the same DofusDB achievement (the order stored on each quest) and its published guide at depth 1, so the guide's images come populated, again with `LINKED_PAGES` for the pages it links. Without an achievement or a next quest it returns `null`.
 - `findGuideAchievement(payload, questId)` (`src/lib/achievements/queries.ts`) finds the published achievement page that lists the guide's quest, with its metalogro, the quest's row and the number of rows. See [Achievement page](../achievements/achievement-page.md#a-guides-achievement).
 
-`readGuide` (`src/lib/guides/published.ts`, moved from `[slug]/data.ts`) runs the last four in parallel once the guide is found, together with the dungeon bosses of the needs notes (`readDungeonBosses`, with Torre's picks) the zone background (`readZoneBackground` with the guide's own `background` as override and its quest) and the game items its notes name (`readNoteItems` over `guideNoteNames`: the Necesitarás note lines outside a block and the reward lines, each with and without its parenthesis), and the quests the game asks for together with this one that only this guide explains (`readSharedQuests` over the guide's quest, then `guideQuestIds`): when they all share this one guide, the result carries their DofusDB ids as `sharedQuests`. All of them travel inside the cached read (the maps as pairs), so a visit costs no extra query; a cache entry stored before a field existed renders without it (the generic dungeon icon, no landscape, notes as text). `QuestGuideView` renders `ZoneBackground` first inside the page wrapper, and its `<main>` carries `pageSection('misiones')` so the header marks «Misiones» as current.
+`readGuide` (`src/lib/guides/published.ts`, moved from `[slug]/data.ts`) runs the last four in parallel once the guide is found, together with the dungeon bosses of the needs notes (`readDungeonBosses`, with Torre's picks) the zone background (`readZoneBackground` with the guide's own `background` as override and its quest) and the game items its notes name (`readNoteItems` over `guideNoteNames`: the Necesitarás note lines outside a block and the reward lines, each with and without its parenthesis), and the quests the game asks for together with this one that only this guide explains (`readSharedQuests` over the guide's quest, then `guideQuestIds`): when they all share this one guide, the result carries their DofusDB ids as `sharedQuests`. All of them travel inside the cached read (the maps as pairs), so a visit costs no extra query; a cache entry stored before a field existed renders without it (the generic dungeon icon, no landscape, notes as text). Before returning, `readGuide` passes everything through `compactGuidePage` (`src/lib/guides/page-entry.ts`), so the cached entry keeps the shape Payload returned but holds only what the page paints: media trimmed and empty corrections dropped (`compactValue`), the quest without its game needs (Necesitarás comes from the guide's summary) or stages, its prerequisite quests reduced to id, DofusDB id and name, and the next quest reduced to what its card shows, with only the first screenshot of its guide. Next refuses to store an entry over 2 MB and recomputes it on every request, so a long guide whose quest asks for hundreds of items must still fit. `QuestGuideView` renders `ZoneBackground` first inside the page wrapper, and its `<main>` carries `pageSection('misiones')` so the header marks «Misiones» as current.
 
 `loadGuidePage(slug)` in `src/lib/guides/published.ts` is wrapped in React's `cache`, so the page and its metadata share one load per request. It never reads the request: it reads the published guide through `cachedDoc` and marks the result `preview: false`. The draft comes only from the preview route (below), whose loader in `vista-previa/[slug]/preview-data.ts` calls `readGuide(slug, { preview: { user } })` without any cache and marks the result `preview: true`.
 
@@ -227,6 +233,7 @@ There is no draft mode and no exit route: leaving the preview is just opening th
 
 - `tests/unit/guide-page-data.test.ts` covers `guideLevel`, `questHeaderProps` (subtitle parts with "Misión k de n" from the achievement page or DofusDB, the giver's renders and name, prerequisite rows and links, needs items and notes, a note repeating an item with its quantity left out, the XP range, Torre's zone, level and rewards winning field by field, a 0 removing a figure, level tiers, Torre's reward lines as a fallback; notes that name a game item becoming item rows with their quantity and parenthesis, blocks opened by a colon keeping their notes, quest items without copy, hidden items and conflicting notes staying as notes, title links on prerequisites and notes; reward lines that name an item becoming reward items, merged or added, in tiers too, and linked to the page with their name), `questGiverId`, `prerequisiteQuestIds`, `guideContent` with and without steps (order, loose blocks, fight blocks, image priority in document order, skipped images, video titles, `srcset`), `nextQuestCard` and `guideSeo`.
 - `tests/unit/guide-step-nav.test.ts` covers stable anchors and the pin rule.
+- `tests/unit/guide-page-entry.test.tsx` checks that the compacted entry paints the same page, that a long guide whose quest asks for hundreds of items fits the cache easily, and the cases without a quest, without a next quest or with a next guide without screenshots.
 - `tests/unit/guide-slug.test.ts`, `tests/unit/guide-preview.test.ts` and `tests/unit/revalidate-guides.test.ts` cover reserved slugs, preview URLs and origins, and the revalidation hooks.
 - `tests/integration/guide-page-queries.test.ts` runs the queries against Postgres: the published guide with its quest and rewards populated; no draft-only guide for a visitor; no result for unknown, malformed or reserved slugs; the latest draft in preview with a user and none without; links only to published prerequisite guides; the NPC with its renders; the next quest and its published guide.
 - `tests/e2e/guia.spec.ts` runs against the seeded guides (`pnpm seed:e2e`, `tests/e2e/seed/guides.ts`): the header with NPC, subtitle and columns; Prerrequisitos and Necesitarás side by side with Recompensas below, stacked on mobile; Necesitarás notes read top to bottom in their columns with every note's text starting at the same offset; the left-facing NPC with «Empieza con» under the title and the one-crumb breadcrumb on mobile; «Empieza con» with the name and coordinates and no NPC column when there is no render; a dungeon note with the boss it names or the dungeon icon; a note naming a game item the guide does not link («1 x Pico de tofu.») shown with the items, with its icon and a copyable name, and not as a note; everything 10 percent bigger from 1024px; introduction, steps without numbers, titles or checkboxes, and closing; the fight block; the next quest card only when its guide is published; one left-aligned, full-width column with the steps separated by a line; a pair of step screenshots at 634px each at most in 17:10 from 1440px up to 2560px, leaving the end of the row empty, one per row on mobile; a group of three or more filling the row without passing 40rem; and a lone one under the text at 634px at most; a tall screenshot shown whole at its row's height; each coordinate at the end of the text over its screenshot, in a row on the desktop and next to its own on a phone; the subtitle breaking between its parts on a phone, never starting a line with the dash; the header hues, the diamond wells and Torre's speech bubble at each width; the rewards bag with the keyboard (Enter opens, Esc and tabbing out close), open in the page on mobile, visible without JavaScript, without horizontal scroll at any width and inside the window after a resize; a guide without steps read as prose; SEO, canonical and Open Graph; 404 with `noindex`; site routes winning over `/[slug]`; the fullscreen viewer showing the original, enlarged without cropping; the video facade at 390 px; copying a coordinates chip; axe WCAG 2.2 AA in Arcano dark and light with the bag open and closed; and preview (inactive without a session, the draft never on the public page even with a session, the preview never stored with `s-maxage`, the draft with `noindex` and an exit button with one, no preview JavaScript for visitors).

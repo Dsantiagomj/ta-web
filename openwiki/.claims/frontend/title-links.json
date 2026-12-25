@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:41f10cbdc10ce965e71da54f27823e44836dde5b1347c0b5004a053bc86ef6c0",
+  "pageVersion": "sha256:f35fd4b825384c286ccabede99748422c358dd2455dcaff41ea267be60c427ee",
   "claims": [
     {
       "id": "claim_68b7ddd1b03b41999477e195024246b4",
@@ -93,8 +93,8 @@
       "statement": "SlugContent loads the published titles once and passes each quest guide, achievement page, standalone page, checklist and Dofus guide through withSiteLinks and then withTitleLinks with the page's own path excluded, handing the titles to the views.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L107-L226",
-          "version": "repo-lines-v1:sha256:bfcf1668b13df402f45d510498e9ca2791135d14e2999b046699651de38c39d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMjM0ODlhOTFiNmI0YTQ3YTY3OTUyZjgxN2EwMWVjOTk2ZTJkMTY3NzVlOWU4ZmFiMWE3NTRjNTk4MGE2NGFjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2ZDQ5YzczNWYzNzhkN2E2OTY0ZjUwMDY5MWQxYWRkNDAzZWEyOTMyNDJlOTMxNjg1MzY5NmExMmU5N2E2YTM5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjNzgzYzBlYTU5ZWU1YzNkMTM3NjIzNGM3MzI2MjAxNTYzNjE4NTk5MjUyODA4OTEyN2ZjN2YxZGE5NmM3MzFhIn0"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L102-L221",
+          "version": "repo-lines-v1:sha256:3182629e97f107bae2234873eb939822f6e5b973134fb1155f98b537dba59a79:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMjM0ODlhOTFiNmI0YTQ3YTY3OTUyZjgxN2EwMWVjOTk2ZTJkMTY3NzVlOWU4ZmFiMWE3NTRjNTk4MGE2NGFjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzNDBjNWQzZGMzYTc3MzA3OTNjODkyNzk0OGI1NTk2NjQyMDdmNzliYTg3NzczYzIxNTAwNDQzMTk2MmZkNDg4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjNzgzYzBlYTU5ZWU1YzNkMTM3NjIzNGM3MzI2MjAxNTYzNjE4NTk5MjUyODA4OTEyN2ZjN2YxZGE5NmM3MzFhIn0"
         }
       ]
     },
@@ -237,6 +237,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-25T09:00:32.948Z"
   }
 }

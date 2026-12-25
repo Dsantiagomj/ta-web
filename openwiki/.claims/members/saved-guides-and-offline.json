@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c96afa1b6bd741039820dfcfc4f6e959401328318dc70b5755143cc717aac44b",
+  "pageVersion": "sha256:e1f44a8060ed361b7133a4e32fc78dd1a26b5d7e65363ef6b9c3b05b963f6ddd",
   "claims": [
     {
       "id": "claim_5e18b24c9a80457ebf65084cbe2aacae",
       "statement": "member_saved_guide has one row per member and guide with saved_at and seen_at, a composite primary key, an index on member and saved_at, and cascade delete with the member.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/schema.ts#L362-L378",
+          "resource": "repo://src/lib/members/schema.ts#L363-L379",
           "version": "repo-lines-v1:sha256:a4d7205e392b783df1e6de4f1acee3ceb9e2836d113556ec9f1e2256af11c115:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmZTI3NGU5M2ZhYzM5NzE5NjY4N2U4MmUyOTRmMjY5NDYxNjMxMjZlZTI3ZGNiMWUyN2NmMzkzYWI0NjZkMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2NjlhZDdhMDIyZjQxZmZiNTU1NzFjOGUzYjFiNGI0ZGYzZGQwZjQyYWYyZDdiNjljMDVmYTM5MGJmNDk1YzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkYWY0NWJmOTE1NjM1MDk2Mjg0N2FmZmVlODg3MTI1MzQwOWFkMWE4MDM4NTMxODM1MTNjODhmY2MzMTMwNzEifQ"
         }
       ]
@@ -122,7 +122,7 @@
       "evidence": [
         {
           "resource": "repo://src/app/(frontend)/guardadas/page.tsx#L1-L47",
-          "version": "repo-lines-v1:sha256:823e9dbc0a696ec0a0910f88a070f3d49ea3574c11474b23ac36a1feb72959ad:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:ffb6c9afe5af60b2274cd22795bc139bfccfc828d2ffd2d0abd9e24b7897f710:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/components/offline/SavedGuidesIsland.tsx#L9-L157",
@@ -188,7 +188,7 @@
       "evidence": [
         {
           "resource": "repo://src/app/(frontend)/sin-conexion/%5B%5B...ruta%5D%5D/page.tsx#L1-L36",
-          "version": "repo-lines-v1:sha256:a80a6a382b5266b7c6f0c5dae3e13217740e28ab65d7998766565d95c57dc8b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:cf68ec83ecec92766ba6f899ddefde48b8fd81c6892a796279f133384127c272:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/components/offline/OfflineFallback.tsx#L1-L30",
@@ -201,15 +201,15 @@
       "statement": "The member data export includes saved guides with their saved and seen dates.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/account-data.ts#L275-L278",
-          "version": "repo-lines-v1:sha256:9f38d87f8ff39adcbe159df5d65715017ce773be3345cbea305631d494b65492:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTViNjUwODU4MTk1NmUzMWUxMDM4YWUxYzYwYmYyYjhmNWU0MmRiYWE4MDRjODkxOGU1YmE5NTIzODQ3YjBjZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmZjOGFiZjcwOWE3NWM0NWY4YWVmYzc0NWJkMDY2NDExZDU3OGNjMzY5MGI3MzFiZWYwOWFmZjRiMzc4ZTNkNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTI3NmUwNDg5MDE0MmIxMzYzYjIxM2MwMjZlNTQ4MjliOTA2ZDQwNzliMDQxMDg1MjQxMjg3NjAwOTExMjhlOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjg4ZDBiZmRkYjE0M2ZjZDliMjVkNzQ3MTAyNzQ1NjE2MDZjY2E2YjEzYzMwOGJmZjZkNTUwNDdlMDE2OGY3MyJ9"
+          "resource": "repo://src/lib/members/account-data.ts#L278-L281",
+          "version": "repo-lines-v1:sha256:0b68e89c426c1e940c7141b32399d14903bcb9c2b8d01455fdcf6e2c5f2806c7:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmRiNDA0NzQxZmZkODUxNDc4OTVkNTQxNjhjYTYzYjQ0ZWZiMDg1MTY5ZWU4ZjJiZjg2NmZiM2NjZDVkZDcxOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmZjOGFiZjcwOWE3NWM0NWY4YWVmYzc0NWJkMDY2NDExZDU3OGNjMzY5MGI3MzFiZWYwOWFmZjRiMzc4ZTNkNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTI3NmUwNDg5MDE0MmIxMzYzYjIxM2MwMjZlNTQ4MjliOTA2ZDQwNzliMDQxMDg1MjQxMjg3NjAwOTExMjhlOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzRhZWExYWU5MjA4MzM5NTZkN2JiNjcyY2FiYjNlYTBlMmJjMDA5OTEzZTEyYTE3NTFmYjkwNmI5ODEwNGQ3ZiJ9"
         },
         {
-          "resource": "repo://src/lib/members/account-data.ts#L356-L360",
+          "resource": "repo://src/lib/members/account-data.ts#L360-L364",
           "version": "repo-lines-v1:sha256:a64e1c9c55924fa5c4cfc0ccaa842a2ebc563da414d393b6c60709822bdfe8c8:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzk1NjAzNGM3ODM1OTMwMGQ4YWRhMjQ4MGRkNjg1NjdmM2ZmZmIxMDBmM2JmMmE0NTgyNWI0NWRhMTA4YmYzNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2RiY2FjZDZlZTk3OTE2ZmZiMTg0ZmZjZTI1NDgwMDAyZjE1MzNkYzAyYzU0M2QzOTIxMTczOGFmM2I2MTNjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWFmNTY3M2U1Yjg5Y2RlYjdmY2NhYzZiZmMxYjY2ODNhY2M4NjYwOGNkODNmYjdkMzkwYjU5YmRjNjU0MDAyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzMzMWJjM2IyZmU2MWYyOTc4YWFiMzkxOTFjNjY4NjIwNDFkNmM3NmRmYTIyYzcxOGFiZTE5OGM0ODYxZWM2OSJ9"
         },
         {
-          "resource": "repo://src/lib/members/account-data.ts#L98-L98",
+          "resource": "repo://src/lib/members/account-data.ts#L99-L99",
           "version": "repo-lines-v1:sha256:259f2aa8e0d55786242db716cb53e222b29905aed661024376ac8bfae4fbabc0:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjU5ZjJhYThlMGQ1NTc4NjI0MmRiNzE2Y2I1M2UyMjJiMjk5MDVhZWQ2NjEwMjQzNzZhYzhiZmFlNGZiYWJjMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjU5ZjJhYThlMGQ1NTc4NjI0MmRiNzE2Y2I1M2UyMjJiMjk5MDVhZWQ2NjEwMjQzNzZhYzhiZmFlNGZiYWJjMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTQ2ODUxNzRkYmU1Mzc5ZGEyNzgwZDMxNTNlMWNjMzZmNGM4ZjYyYTg0ZDJjYzMzMGNmZmVlNDI1Y2U2ZjQ3MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTAzOGYwNTExODllYmExNWMwMjkwNDgzZWZmMjU5MGEwYTMwOThkODQwZWRkZWFhZTc3NDEyNjYxZDhjMjk3ZCJ9"
         }
       ]
@@ -217,6 +217,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-25T09:00:32.948Z"
   }
 }
