@@ -194,3 +194,23 @@ test('en el móvil, la tabla de /premium no junta los textos de una columna con 
     expect(overflows, `a ${width}px`).toEqual([])
   }
 })
+
+// Cada fila es una rejilla propia: una palabra larga en la primera columna no mueve las otras dos.
+test('en el móvil, las columnas de la tabla de /premium empiezan en el mismo sitio en cada fila', async ({
+  page,
+}) => {
+  for (const width of [390, 360, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('/premium')
+    const starts = await page
+      .locator('.pr__row')
+      .evaluateAll((rows) =>
+        [1, 2].map((column) => [
+          ...new Set(
+            rows.map((row) => Math.round(row.children[column].getBoundingClientRect().left)),
+          ),
+        ]),
+      )
+    expect(starts, `a ${width}px`).toEqual([[expect.any(Number)], [expect.any(Number)]])
+  }
+})
