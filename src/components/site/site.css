@@ -1736,6 +1736,11 @@ mark.hit {
   text-transform: uppercase;
 }
 
+/* En Comunidad, la separación la pone la rejilla. */
+.ft-com .ft-eyebrow {
+  margin-bottom: 0 !important;
+}
+
 .ft-explore ul {
   display: grid;
   gap: 2px;
@@ -1788,12 +1793,6 @@ mark.hit {
   width: 1.75rem;
   height: 1.75rem;
   object-fit: contain;
-}
-
-.ft-h {
-  margin-bottom: 2px !important;
-  color: var(--color-ink);
-  font: 700 1rem/1.2 var(--font-ui);
 }
 
 /* Discord y Ko-fi, rellenos con su color de marca (theme.css), como los botones. */

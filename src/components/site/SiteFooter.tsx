@@ -127,7 +127,7 @@ export function SiteFooter({
         </nav>
 
         <section className="ft-com" aria-labelledby={`${id}-ft-com`}>
-          <h2 className="ft-h" id={`${id}-ft-com`}>
+          <h2 className="ft-eyebrow" id={`${id}-ft-com`}>
             {s.community}
           </h2>
           {community.length > 0 && (

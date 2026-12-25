@@ -116,14 +116,7 @@ test('los títulos de las tarjetas, los botones y los antetítulos van en Lexend
       .evaluate((el) => getComputedStyle(el).fontFamily.split(',')[0].replaceAll('"', ''))
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
-  for (const selector of [
-    '.tour__step h3',
-    '.trio__t',
-    '.join__t',
-    '.ask__q',
-    '.ft-h',
-    '.ft-eyebrow',
-  ]) {
+  for (const selector of ['.tour__step h3', '.trio__t', '.join__t', '.ask__q', '.ft-eyebrow']) {
     expect(await family(selector), selector).toBe('Lexend')
   }
   expect(await family('.spec__t'), '.spec__t').toBe('Rowdies')
