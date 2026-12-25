@@ -16,7 +16,7 @@ import path from 'node:path'
 import { createRailwayContext, project, type RailwayContextInput } from 'railway/iac'
 import { describe, expect, it } from 'vitest'
 
-import railway, { DB_BACKUP_SCRIPT } from '../../.railway/railway'
+import railway, { DB_BACKUP_IMAGE, DB_BACKUP_SCRIPT } from '../../.railway/railway'
 
 /** La limpieza de db-backup: deja las 13 copias más nuevas, que con la de hoy son 14. */
 const RETENTION = 'ls -1t /backups/ta-web-*.dump 2>/dev/null | tail -n +14 | xargs -r rm -f'
@@ -409,7 +409,10 @@ describe('copias de la base', () => {
     const job = await backupService('production')
 
     expect(job, 'falta el servicio db-backup').toBeDefined()
-    expect(job?.source).toMatchObject({ type: 'image', image: 'postgres:17' })
+    // La imagen va fijada por su resumen y trae curl: la copia no instala nada en cada corrida.
+    expect(job?.source).toMatchObject({ type: 'image', image: DB_BACKUP_IMAGE })
+    expect(DB_BACKUP_IMAGE).toMatch(/^[\w./-]+:17-[\w.-]+@sha256:[0-9a-f]{64}$/)
+    expect(DB_BACKUP_SCRIPT).not.toContain('apt-get')
     expect(job?.deploy.cronSchedule).toBe('30 5 * * *')
     expect(job?.deploy.restartPolicyType).toBe('NEVER')
     // El script va entre comillas simples: dentro no puede haber ninguna.
@@ -472,7 +475,7 @@ describe('copias de la base', () => {
       BACKUP_S3_SECRET_ACCESS_KEY: 'key-secret',
     }
 
-    // Corre el script con apt-get, pg_dump y curl falsos, que anotan sus argumentos. `earlier`
+    // Corre el script con pg_dump y curl falsos, que anotan sus argumentos. `earlier`
     // son copias que ya estaban en el volumen, por días de antigüedad; `stored`, las que ya
     // están en R2. `codes` es lo que contesta R2 a cada intento de subida (el último se repite):
     // un código HTTP, o `000` si se corta sin respuesta.
@@ -481,7 +484,7 @@ describe('copias de la base', () => {
       fail: {
         dump?: boolean
         codes?: string[]
-        install?: boolean
+        curl?: boolean
         firstHead?: boolean
         find?: boolean
       } = {},
@@ -505,7 +508,6 @@ describe('copias de la base', () => {
       }
       if (fail.find) stub('find', 'exit 1')
       stub('sleep', `echo "sleep $*" >> "${log}"`)
-      stub('apt-get', `echo "apt-get $*" >> "${log}"\nexit ${fail.install ? 100 : 0}`)
       stub(
         'pg_dump',
         [
@@ -518,6 +520,7 @@ describe('copias de la base', () => {
       stub(
         'curl',
         [
+          fail.curl ? 'exit 127' : '',
           `printf "curl" >> "${log}"; for a in "$@"; do printf " [%s]" "$a" >> "${log}"; done; echo >> "${log}"`,
           // La pregunta por una copia (HEAD) contesta su código, como `-w "%{http_code}"`.
           // Con `firstHead`, la primera pregunta no obtiene respuesta y las siguientes sí.
@@ -627,8 +630,8 @@ describe('copias de la base', () => {
       expect(statuses(calls)).toEqual(['in_progress', 'error'])
     })
 
-    it('si no se puede instalar curl, la copia del volumen ya está hecha', () => {
-      const { status, stderr, calls, files } = run(ENV, { install: true })
+    it('si curl no funciona, la copia del volumen ya está hecha', () => {
+      const { status, stderr, calls, files } = run(ENV, { curl: true })
 
       expect(status).not.toBe(0)
       expect(files).toHaveLength(1)

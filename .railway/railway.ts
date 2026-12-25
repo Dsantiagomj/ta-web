@@ -217,14 +217,13 @@ export default defineRailway((ctx) => {
   // Copias de la base: en Hobby, Railway no copia los volúmenes (las copias son del plan
   // Pro). Cada día a las 05:30 UTC esta tarea guarda un pg_dump de la base en su propio
   // volumen, se queda con las 14 más nuevas y sube cada una a un bucket de R2 fuera de
-  // Railway; al empezar a subir y al terminar avisa a un monitor de crons de Sentry (DB_BACKUP_SCRIPT, abajo). La
-  // imagen oficial de Postgres 17 trae el pg_dump de la versión de la base. Restaurar:
-  // docs/legacy/infra.md («Database backups»).
+  // Railway; al empezar a subir y al terminar avisa a un monitor de crons de Sentry (DB_BACKUP_SCRIPT, abajo).
+  // Restaurar: docs/legacy/infra.md («Database backups»).
   // 5000 MB, el tamaño que Railway le dio al crearlo: sin él, cada `railway config plan`
   // proponía cambiarlo a null.
   const backups = volume('db-backups', { region: REGION, sizeMB: 5000 })
   const dbBackup = service('db-backup', {
-    source: image('postgres:17'),
+    source: image(DB_BACKUP_IMAGE),
     start: `sh -c '${DB_BACKUP_SCRIPT}'`,
     replicas: { [REGION]: 1 },
     deploy: { cronSchedule: DB_BACKUP_CRON, restartPolicyType: 'NEVER' },
@@ -250,10 +249,19 @@ export default defineRailway((ctx) => {
 const DB_BACKUP_CRON = '30 5 * * *'
 
 /**
+ * La imagen de db-backup: la oficial de Postgres 17 (el pg_dump de la versión de la base) con
+ * curl. De ella solo se usan esos dos programas: el comando de arranque sustituye al suyo. El
+ * resumen (sha256) la deja fija: nadie puede cambiar lo que corre con las credenciales de la
+ * base. Cómo cambiarla: docs/legacy/infra.md («Database backups»).
+ */
+export const DB_BACKUP_IMAGE =
+  'prodrigestivill/postgres-backup-local:17-debian-8cdc61e@sha256:a45a0dde69308e0d0934806699989779182d8c3d13a7416aa12350e39fdd0ca7'
+
+/**
  * El script de db-backup. Va dentro de `sh -c '...'`, así que no puede llevar comillas
- * simples. La imagen de Postgres no trae curl: se instala en cada corrida (unos segundos).
+ * simples.
  *
- * - La copia del volumen va primero: ni instalar curl ni las variables de R2 pueden impedirla.
+ * - La copia del volumen va primero: ni la red ni las variables de R2 pueden impedirla.
  * - Limpia antes de volcar: un volumen lleno no puede bloquear las copias siguientes, y un
  *   volcado fallido no deja su .part. Borra por número y no por fecha: si pg_dump falla días
  *   seguidos, no llega ninguna copia nueva y no se borra ninguna de las buenas.
@@ -263,7 +271,7 @@ const DB_BACKUP_CRON = '30 5 * * *'
  *   reintenta, y una parada un minuto se corta. Si aun así falla, la del volumen queda y lo
  *   intentan las dos corridas siguientes.
  * - Avisa a Sentry dos veces: `in_progress` tras volcar y, al salir, `ok` si todo salió bien o
- *   `error` si algo falló. Si la tarea ni arranca (o no llega a instalar curl), el monitor da
+ *   `error` si algo falló. Si la tarea ni arranca, el monitor da
  *   la corrida por perdida a los 60 minutos; si se corta a medias, por colgada a los 240 del
  *   primer aviso: la corrida más larga, con cuatro copias por subir y R2 muy lento, ronda los
  *   150. Sentry avisa en los dos casos. El aviso final no lleva `check_in_id`: sin él, Sentry
@@ -272,15 +280,11 @@ const DB_BACKUP_CRON = '30 5 * * *'
  */
 export const DB_BACKUP_SCRIPT = [
   'set -eu',
-  'export DEBIAN_FRONTEND=noninteractive',
   'f=/backups/ta-web-$(date -u +%Y%m%dT%H%MZ).dump',
-  // Instala curl una sola vez; si falla, el aviso final lo vuelve a intentar.
-  'net() { [ -n "${net_ok:-}" ] || { apt-get -o Acquire::Retries=3 update -qq > /dev/null && ' +
-    'apt-get -o Acquire::Retries=3 install -y -qq --no-install-recommends curl ca-certificates > /dev/null && net_ok=1; }; }',
   // Sentry recibe los check-ins de crons en su endpoint de ingesta, con la clave pública del
   // DSN (https://<clave>@<host>/<proyecto>).
   'checkin() { [ -n "${SENTRY_DSN:-}" ] || return 0; k=${SENTRY_DSN#*://}; k=${k%%@*}; h=${SENTRY_DSN#*@}; ' +
-    'net && curl -fsS -m 30 --retry 3 -o /dev/null -X POST -H "Content-Type: application/json" ' +
+    'curl -fsS -m 30 --retry 3 -o /dev/null -X POST -H "Content-Type: application/json" ' +
     `--data "{\\"status\\":\\"$1\\",\\"environment\\":\\"production\\",\\"monitor_config\\":{\\"schedule\\":{\\"type\\":\\"crontab\\",\\"value\\":\\"${DB_BACKUP_CRON}\\"},\\"checkin_margin\\":60,\\"max_runtime\\":240,\\"timezone\\":\\"UTC\\",\\"failure_issue_threshold\\":1,\\"recovery_threshold\\":1}}" ` +
     '"https://${h%%/*}/api/${h##*/}/cron/db-backup/$k/" || echo "No se pudo avisar a Sentry" >&2; }',
   'finish() { rc=$?; rm -f "$f.part"; if [ "$rc" -eq 0 ]; then checkin ok; else checkin error; fi; exit "$rc"; }',
@@ -293,7 +297,6 @@ export const DB_BACKUP_SCRIPT = [
   'ls -lh /backups',
   'checkin in_progress',
   '[ -n "${BACKUP_S3_ENDPOINT:-}" ] && [ -n "${BACKUP_S3_BUCKET:-}" ] && [ -n "${BACKUP_S3_ACCESS_KEY_ID:-}" ] && [ -n "${BACKUP_S3_SECRET_ACCESS_KEY:-}" ] || { echo "Faltan las variables BACKUP_S3_* del bucket de R2" >&2; exit 1; }',
-  'net',
   'r2() { curl -sS --connect-timeout 30 --aws-sigv4 aws:amz:auto:s3 --user "$BACKUP_S3_ACCESS_KEY_ID:$BACKUP_S3_SECRET_ACCESS_KEY" "$@"; }',
   // Si no se sabe si una copia está en R2, se sube: el candado del bucket no deja pisarla. Por
   // eso, tras una subida fallida se vuelve a preguntar: puede que ya estuviera.
