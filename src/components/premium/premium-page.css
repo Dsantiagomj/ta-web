@@ -112,6 +112,35 @@
   color: var(--color-accent-2);
 }
 
+/* Con el regalo de Navidad abierto, el HTML (el mismo para todos) lleva tres tarjetas y se ve una:
+   la de crear la cuenta; con Premium (data-premium), la de «ya lo tienes»; con sesión y sin Premium
+   (data-member) o pasado el fin (data-over, GiftWindow), «Muy pronto». */
+.pr__now > :not(.pr__soon--new),
+html[data-premium] .pr__now > .pr__soon--new,
+html[data-member] .pr__now > .pr__soon--new,
+.pr__now[data-over] > .pr__soon--new {
+  display: none;
+}
+
+html[data-premium] .pr__now:not([data-over]) > .pr__soon--mine,
+html[data-member]:not([data-premium]) .pr__now > .pr__soon:last-child,
+.pr__now[data-over] > .pr__soon:last-child {
+  display: block;
+}
+
+.pr__now .pr__gift {
+  font-size: 1.0625rem;
+}
+
+.pr__now .pr__actions {
+  margin-block: 1rem;
+}
+
+.pr__now .pr__later {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
 .pr__tag {
   display: inline-flex;
   align-items: center;
@@ -151,6 +180,30 @@
 }
 
 .pr__btn:active {
+  transform: scale(0.97);
+}
+
+.pr__btn2 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-raised);
+  color: var(--color-ink);
+  font: 700 var(--text-sm) / 1 var(--font-ui);
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-press) var(--ease-standard);
+}
+
+.pr__btn2:hover {
+  background: color-mix(in srgb, var(--color-raised) 85%, var(--color-ink));
+}
+
+.pr__btn2:active {
   transform: scale(0.97);
 }
 
