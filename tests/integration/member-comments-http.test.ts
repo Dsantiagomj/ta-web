@@ -15,7 +15,7 @@ import {
   type CommentsDeps,
 } from '@/lib/comments/http'
 import { commentRateKeys, EDIT_LIMIT, EDIT_WINDOW_MS } from '@/lib/comments/rules'
-import { blockMember, moderateComment } from '@/lib/comments/store'
+import { blockMember, createComment, moderateComment } from '@/lib/comments/store'
 import { createMemberAuth } from '@/lib/members/auth'
 import { memberBlock, memberProfile } from '@/lib/members/schema'
 import { overLimit, SHARED_LIMIT } from '@/lib/members/rate-limit'
@@ -283,6 +283,37 @@ describe('GET /api/comentarios/miembro: el hilo de quien ha entrado (SA-13)', ()
     expect(response.status).toBe(200)
     expect((await response.json()).viewer.signedIn).toBe(true)
   })
+})
+
+describe('comentarios de antes, de una cuenta sin personaje', () => {
+  it.each([
+    ['sin personaje', null],
+    ['con el provisional sin clase', { name: 'Principal' }],
+  ])(
+    '%s: ni el hilo público ni el del miembro llevan el nombre de la cuenta',
+    async (_, character) => {
+      const author = await newMember({ character })
+      const reader = await newMember()
+      const guide = nextGuide++
+      await createComment(
+        payload.db.drizzle,
+        { memberId: author.id, guideId: guide, body: 'De antes' },
+        NOW,
+      )
+
+      for (const response of [
+        await list(guide),
+        await mine(guide, reader.headers),
+        await mine(guide, author.headers),
+      ]) {
+        const text = await response.text()
+        expect(text).not.toContain('Aventurera')
+        expect(JSON.parse(text).comments).toMatchObject([
+          { body: 'De antes', author: { name: 'Miembro', head: null } },
+        ])
+      }
+    },
+  )
 })
 
 describe('POST /api/comentarios', () => {

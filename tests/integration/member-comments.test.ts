@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 
 import { sql } from '@payloadcms/db-postgres'
+import { eq } from '@payloadcms/db-postgres/drizzle'
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -24,7 +25,7 @@ import {
   pendingModeration,
   reportComment,
 } from '@/lib/comments/store'
-import { memberBlock, memberCommentBlock } from '@/lib/members/schema'
+import { memberBlock, memberComment, memberCommentBlock, memberProfile } from '@/lib/members/schema'
 
 import { createComment } from './fixtures/comments'
 import { untilSomeoneWaits } from './fixtures/locks'
@@ -87,14 +88,51 @@ describe('autor', () => {
     expect(await commentAuthor(db(), unfinished)).toBeNull()
   })
 
-  it('lo publicado antes de pedir un personaje conserva el nombre con el que salió', async () => {
+  it('lo publicado antes de pedir un personaje sale como «Miembro» hasta que lo crea, sin tocar lo guardado', async () => {
     const id = await newMember()
     const guideId = guide()
-    await createComment(db(), { memberId: id, guideId, body: 'De antes' }, 1_000)
+    const { id: commentId } = await createComment(
+      db(),
+      { memberId: id, guideId, body: 'De antes' },
+      1_000,
+    )
+    const saved = () => db().select().from(memberComment).where(eq(memberComment.id, commentId))
+    const before = await saved()
+    const read = async () => (await listGuideComments(db(), guideId, { now: 1_000 })).comments
 
-    const { comments } = await listGuideComments(db(), guideId, { now: 1_000 })
+    expect(await read()).toMatchObject([
+      { body: 'De antes', author: { name: 'Miembro', head: null } },
+    ])
 
-    expect(comments).toMatchObject([{ body: 'De antes', author: { name: 'Cuenta', head: null } }])
+    const profile = await db()
+      .insert(memberProfile)
+      .values({ memberId: id, name: 'Principal', isDefault: true })
+      .returning()
+    expect(await read()).toMatchObject([{ author: { name: 'Miembro', head: null } }])
+
+    await db()
+      .update(memberProfile)
+      .set({ name: 'Lirelle', breedId: 12, gender: 'f' })
+      .where(eq(memberProfile.id, profile[0]!.id))
+    expect(await read()).toMatchObject([
+      { author: { name: 'Lirelle', head: '/img/game/cabezas/pandawa-mujer.webp' } },
+    ])
+    expect(await saved()).toEqual(before)
+  })
+
+  it('el panel sigue viendo el nombre de la cuenta de quien no tiene personaje', async () => {
+    const id = await newMember()
+    const { id: commentId } = await createComment(
+      db(),
+      { memberId: id, guideId: guide(), body: 'De antes' },
+      1_000,
+    )
+
+    const item = (await listModeration(db(), 'all', { limit: 500 })).find(
+      (row) => row.id === commentId,
+    )
+
+    expect(item?.author).toEqual({ name: 'Cuenta', head: null })
   })
 })
 
