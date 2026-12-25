@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
 import { searchIndex, type SearchEntry } from '@/components/site/nav'
+import { ownPages, sectionPages } from '@/components/site/own-pages'
 import { metalogrosIndexView, type IndexView } from '@/lib/achievements/metalogros'
 import { readMetalogrosIndex } from '@/lib/achievements/queries'
 import { checklistEntries, checklistNavItems } from '@/lib/checklists/list'
@@ -10,6 +11,7 @@ import { readDofusList } from '@/lib/dofus-guides/queries'
 import { corrected } from '@/lib/game-data/correction'
 import { pageNavItems } from '@/lib/pages/page'
 import { readPageNav } from '@/lib/pages/queries'
+import { readNavigation } from '@/lib/site-copy/queries'
 
 import {
   CONTENT_TYPES,
@@ -86,19 +88,24 @@ export function contentRows(entries: SearchEntry[]): ContentIndexRow[] {
     .map(({ type, name, href, image }) => [type, name, href, image?.src ?? null])
 }
 
-/** Lo que enlaza el menú, leído como lo ve un visitante anónimo. */
+/**
+ * Lo que enlaza el menú, leído como lo ve un visitante anónimo, y las páginas propias de la web
+ * (own-pages.ts). Las secciones van como páginas: la portada y /buscar no tienen el menú.
+ */
 async function readContentRows(payload: Payload): Promise<ContentIndexRow[]> {
-  const [dofus, checklists, pages] = await Promise.all([
+  const [dofus, checklists, pages, { sections }] = await Promise.all([
     readDofusList(payload),
     readChecklists(payload),
     readPageNav(payload),
+    readNavigation(payload),
   ])
   return contentRows(
-    searchIndex(
-      dofusNavItems(dofus),
-      checklistNavItems(checklistEntries(checklists)),
-      pageNavItems(pages),
-    ),
+    searchIndex(dofusNavItems(dofus), checklistNavItems(checklistEntries(checklists)), [
+      // Las de Torre, primero: `tests/e2e/published-paths.ts` toma la primera como página suelta.
+      ...pageNavItems(pages),
+      ...sectionPages(sections),
+      ...ownPages(process.env),
+    ]),
   )
 }
 

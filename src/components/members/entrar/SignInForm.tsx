@@ -7,6 +7,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { PremiumLock } from '@/components/members/premium/PremiumLock'
 import { authStrings } from '@/lib/members/client/auth-strings'
 
+import { destinationOf } from './destination'
 import { postAuth, type LastMethod, type Provider } from './entrar-api'
 import { entrarStrings as s } from './entrar-strings'
 import { Field, FormAlert, PasswordField, StatusNote, focusFirstInvalid } from './fields'
@@ -65,6 +66,7 @@ export function SignInForm({
   const [failure, setFailure] = useState<string>()
   const [pending, setPending] = useState(false)
   const carried = hasNext ? next : undefined
+  const destination = hasNext ? destinationOf(next) : null
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -101,7 +103,7 @@ export function SignInForm({
         <h1 className="mb-title" tabIndex={-1}>
           {s.signIn.title}
         </h1>
-        <p className="mb-lead">{s.signIn.lead}</p>
+        <p className="mb-lead">{destination ? s.signIn.leadFor(destination) : s.signIn.lead}</p>
       </header>
       {notice === 'verified' ? <StatusNote>{s.verifiedNotice}</StatusNote> : null}
       {notice === 'closed' ? (

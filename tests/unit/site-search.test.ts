@@ -246,7 +246,7 @@ describe('los logros y los metalogros', () => {
     expect(hero.items.map((e) => e.name)).toEqual(['Ocre de ámbar', 'Hablar de ocre y de ámbar'])
     expect(hero.status).toBe('1 misión · 1 logro')
     expect(heroResults(found, 'zzzz').status).toBe(
-      'Ninguna misión se llama «zzzz». Prueba con otra palabra.',
+      'No encontramos nada con «zzzz». Prueba con otra palabra.',
     )
   })
 })
@@ -409,22 +409,22 @@ describe('la línea de estado de la búsqueda', () => {
   })
 
   it('suma lo que encontró en el menú', () => {
-    expect(status({ navCount: 1 })).toBe('3 misiones · 1 resultado del menú')
-    expect(status({ questTotal: 1, navCount: 2 })).toBe('1 misión · 2 resultados del menú')
+    expect(status({ navCount: 1 })).toBe('3 misiones · 1 resultado más')
+    expect(status({ questTotal: 1, navCount: 2 })).toBe('1 misión · 2 resultados más')
   })
 
-  it('sin misiones dice cuál buscó, o lo que hay en el menú', () => {
+  it('sin nada dice qué buscó; solo con lo del menú, cuánto hay', () => {
     expect(status({ questTotal: 0 })).toBe(
-      'Ninguna misión se llama «pies». Prueba con otra palabra.',
+      'No encontramos nada con «pies». Prueba con otra palabra.',
     )
-    expect(status({ questTotal: 0, navCount: 2 })).toBe('Ninguna misión; 2 resultados del menú.')
+    expect(status({ questTotal: 0, navCount: 2 })).toBe('2 resultados')
   })
 
   it('suma los logros y los metalogros, con o sin misiones', () => {
     expect(status({ logros: 2, metalogros: 1 })).toBe('3 misiones · 2 logros · 1 metalogro')
     expect(status({ questTotal: 0, logros: 1 })).toBe('1 logro')
     expect(status({ questTotal: 0, metalogros: 2, navCount: 1 })).toBe(
-      '2 metalogros · 1 resultado del menú',
+      '2 metalogros · 1 resultado más',
     )
   })
 
@@ -433,10 +433,10 @@ describe('la línea de estado de la búsqueda', () => {
       'Más de 50 logros: sigue escribiendo',
     )
     expect(status({ questTotal: 2, metalogros: MANY_QUESTS + 1, navCount: 1 })).toBe(
-      '2 misiones · más de 50 metalogros: sigue escribiendo · 1 resultado del menú',
+      '2 misiones · más de 50 metalogros: sigue escribiendo · 1 resultado más',
     )
     expect(status({ questTotal: MANY_QUESTS + 1, navCount: 1 })).toBe(
-      'Más de 50 misiones: sigue escribiendo · 1 resultado del menú',
+      'Más de 50 misiones: sigue escribiendo · 1 resultado más',
     )
   })
 

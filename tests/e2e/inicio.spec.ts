@@ -90,8 +90,9 @@ test.describe('portada', () => {
     await expect(list(page)).toBeHidden()
     await field(page).fill('es')
     // También las checklists y las páginas que lo llevan dentro (Emotes, la política de cookies y
-    // «Familiares para empezar», el tutorial de la tabla); las misiones van primero.
-    await expect(shown(page)).toHaveText('2 misiones · 1 checklist · 3 páginas')
+    // «Familiares para empezar», el tutorial de la tabla), la sección «Misiones» y Novedades; las
+    // misiones van primero.
+    await expect(shown(page)).toHaveText('2 misiones · 1 checklist · 5 páginas')
     const options = list(page).getByRole('group', { name: 'Misiones' }).getByRole('option')
     await expect(options).toHaveCount(2)
     await expect(options.nth(0)).toContainText('Esto hace aguas')
@@ -99,10 +100,10 @@ test.describe('portada', () => {
     await expect(field(page)).toHaveAttribute('aria-expanded', 'true')
     // El lector de pantalla lo oye en la región de estado, cuando se deja de escribir.
     await expect(page.locator('.ask [role="status"]')).toHaveText(
-      '2 misiones · 1 checklist · 3 páginas',
+      '2 misiones · 1 checklist · 5 páginas',
     )
     await field(page).fill('zzzz')
-    await expect(shown(page)).toHaveText('Ninguna misión se llama «zzzz». Prueba con otra palabra.')
+    await expect(shown(page)).toHaveText('No encontramos nada con «zzzz». Prueba con otra palabra.')
   })
 
   test('abrir el panel, escribir y no encontrar nada no mueve la página', async ({ page }) => {
@@ -342,7 +343,7 @@ test.describe('portada', () => {
     await expect(logros.getByRole('option')).toContainText('Astrub · 3 misiones')
     // Lo que está En preparación no se busca.
     await field(page).fill('biblioteca')
-    await expect(shown(page)).toHaveText(/^Ninguna misión se llama «biblioteca»/)
+    await expect(shown(page)).toHaveText(/^No encontramos nada con «biblioteca»/)
     // Las flechas pasan de un grupo al otro; Intro abre la página del logro. Antes, se deja
     // ordenar lo escrito (90 ms), como en «↓↓ e Intro abren la segunda».
     await field(page).fill('hace')
@@ -371,7 +372,7 @@ test.describe('portada: todo el contenido y el teclado', () => {
     await expect(list(page).getByRole('option')).toHaveText(['Dofus Ocre'])
     // Lo que está En preparación no se busca.
     await field(page).fill('jyfus')
-    await expect(shown(page)).toHaveText(/^Ninguna misión se llama «jyfus»/)
+    await expect(shown(page)).toHaveText(/^No encontramos nada con «jyfus»/)
     // Intro abre la página.
     await field(page).fill('emotes')
     await expect(list(page).getByRole('option')).toHaveText(['Emotes'])

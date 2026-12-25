@@ -47,6 +47,21 @@ test.describe('/buscar', () => {
     await expect(page.locator('main mark.hit').first()).toHaveText(/emote/i)
   })
 
+  test('encuentra las páginas propias de la web, y sin resultados no habla de misiones', async ({
+    page,
+  }) => {
+    await page.goto('/buscar?q=premium')
+    await expect(
+      page.locator('main').getByRole('link', { name: 'Premium', exact: true }),
+    ).toHaveAttribute('href', '/premium')
+    await page.goto('/buscar?q=adivina')
+    await expect(page.locator('main a[href^="/juegos/"]')).not.toHaveCount(0)
+    await page.goto('/buscar?q=zzzz')
+    await expect(page.getByRole('status')).toHaveText(
+      'No encontramos nada con «zzzz». Prueba con otra palabra.',
+    )
+  })
+
   test('sin texto o con una letra: un aviso corto y el campo, sin lista', async ({ page }) => {
     await page.goto('/buscar')
     await expect(page.getByRole('heading', { level: 1, name: 'Buscar' })).toBeVisible()

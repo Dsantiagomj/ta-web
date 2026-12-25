@@ -168,7 +168,7 @@ test.describe('cabecera', () => {
     await page.keyboard.type('d')
     await expect(dialog.getByRole('status')).toHaveText('Escribe una letra más para buscar.')
     await page.keyboard.type('ofawa')
-    await expect(dialog.getByRole('status')).toHaveText('Ninguna misión; 1 resultado del menú.')
+    await expect(dialog.getByRole('status')).toHaveText('1 resultado')
     await expect(dialog.getByRole('link', { name: 'Dofawa' })).toBeVisible()
     await page.keyboard.press('ArrowDown')
     await expect(dialog.getByRole('link', { name: 'Dofawa' })).toBeFocused()
@@ -203,7 +203,7 @@ test.describe('cabecera', () => {
 
     // Un borrador no sale nunca.
     await box.fill(draftGuide.title)
-    await expect(dialog.getByRole('status')).toHaveText(/^Ninguna misión se llama «/)
+    await expect(dialog.getByRole('status')).toHaveText(/^No encontramos nada con «/)
     await expect(dialog.getByRole('region', { name: 'Misiones' })).toHaveCount(0)
 
     // Cerrar y abrir no lo pide otra vez.
