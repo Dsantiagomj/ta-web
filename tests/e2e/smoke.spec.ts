@@ -140,8 +140,11 @@ test('el panel de Payload hidrata el formulario de inicio de sesión sin errores
   await page.goto('/admin/login')
   await expect(page.locator('input[name="email"]')).toBeVisible()
 
-  // La validación del formulario vacío corre en el cliente: solo aparece si React
-  // hidrató el panel.
+  // La validación del formulario vacío corre en el cliente: solo aparece si React hidrató el
+  // panel. Se espera a que lo haga: un clic anterior no lo oye nadie y no vuelve a salir.
+  await page.waitForFunction(() =>
+    Object.keys(document.querySelector('form')!).some((key) => key.startsWith('__reactProps')),
+  )
   await page.getByRole('button', { name: 'Iniciar sesión' }).click()
 
   await expect(page.getByText('Por favor, introduce un correo electrónico válido.')).toBeVisible()
