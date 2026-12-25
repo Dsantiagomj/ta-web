@@ -28,7 +28,13 @@ import { blockMember, unblockMember } from '@/lib/comments/store'
 import { deleteAccountData } from '@/lib/members/account-data'
 import { createMemberAuth } from '@/lib/members/auth'
 import {
+  blockMember as blockAccount,
+  unblockMember as unblockAccount,
+} from '@/lib/members/device-report'
+import {
   member,
+  memberBlock,
+  memberCommentBlock,
   memberMute,
   memberPost,
   memberPostMessage,
@@ -594,7 +600,21 @@ describe('bloquear a alguien', () => {
   })
 })
 
-describe('bloqueado por el panel', () => {
+const ADMIN = { id: 1, role: 'admin' } as never
+describe.each([
+  {
+    which: 'los comentarios',
+    table: memberCommentBlock,
+    block: (id: string) => blockMember(db(), id, 'prueba'),
+    unblock: (id: string) => unblockMember(db(), id),
+  },
+  {
+    which: 'la cuenta',
+    table: memberBlock,
+    block: (id: string) => blockAccount(db(), ADMIN, { memberId: id }),
+    unblock: (id: string) => unblockAccount(db(), ADMIN, { memberId: id }),
+  },
+])('bloqueado por el panel, $which', ({ table, block, unblock }) => {
   it('nada suyo se ve mientras dure, y vuelve al desbloquearlo menos lo ya oculto', async () => {
     const [lin, kiwi] = await Promise.all([board.person('Lin'), board.person('Kiwi')])
     const fromKiwi = await board.post(kiwi)
@@ -605,7 +625,7 @@ describe('bloqueado por el panel', () => {
     await board.message(fromKiwi.id, lin, 'Hola')
     expect(await boardNews(db(), lin.id, Date.now())).toMatchObject({ unread: 1 })
 
-    await blockMember(db(), kiwi.id, 'prueba')
+    await block(kiwi.id)
     expect(await listed(lin)).not.toContain(fromKiwi.id)
     expect(await mine(lin)).not.toContain(fromKiwi.id)
     expect((await read(lin, fromKiwi.id)).status).toBe(404)
@@ -620,7 +640,7 @@ describe('bloqueado por el panel', () => {
       true,
     ])
 
-    await unblockMember(db(), kiwi.id)
+    await unblock(kiwi.id)
     expect(await listed(lin)).toContain(fromKiwi.id)
     expect(await listed(lin)).not.toContain(hidden.id)
     expect((await read(lin, fromLin.id)).conversation?.messages).toHaveLength(1)
@@ -636,21 +656,23 @@ describe('bloqueado por el panel', () => {
     await board.message(post.id, kiwi, 'Voy')
     await board.message(post.id, nox, 'Y yo')
     await join(lin, post.id, kiwi)
-    await blockMember(db(), kiwi.id, 'prueba')
-    await blockMember(db(), nox.id, 'prueba')
+    await block(kiwi.id)
+    await block(nox.id)
     expect((await join(lin, post.id, nox)).status).toBe(404)
     for (const who of [lin, eka]) {
       expect((await read(who, post.id)).post).toMatchObject({ missing: 2, joined: [] })
     }
     expect((await read(lin, post.id)).conversation?.joined).toEqual([])
-    await unblockMember(db(), kiwi.id)
+    await unblock(kiwi.id)
     expect((await read(eka, post.id)).post?.joined).toMatchObject([{ name: 'Kiwi' }])
   })
 
   it('aún puede reportar y bloquear, como en los comentarios', async () => {
     const [lin, kiwi] = await Promise.all([board.person('Lin'), board.person('Kiwi')])
     const post = await board.post(lin)
-    await blockMember(db(), kiwi.id, 'prueba')
+    // Solo el bloqueo: la cookie de su sesión cerrada aún vale unos minutos.
+    await headersOf(kiwi)
+    await db().insert(table).values({ memberId: kiwi.id })
     expect((await report(kiwi, post.id)).status).toBe(204)
     expect((await mute(kiwi, lin.profile)).status).toBe(204)
     expect(await mutes(kiwi)).toHaveLength(1)
@@ -667,7 +689,7 @@ describe('bloqueado por el panel', () => {
     await board.message(older.id, kiwi, 'Yo', at(2))
     await board.message(older.id, nox, 'Y yo', at(1))
     expect(await mine(lin)).toEqual([older.id, newer.id])
-    await blockMember(db(), kiwi.id, 'prueba')
+    await block(kiwi.id)
     await mute(lin, nox.profile)
     expect(await mine(lin)).toEqual([newer.id, older.id])
   })

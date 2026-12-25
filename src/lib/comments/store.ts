@@ -5,6 +5,7 @@ import type { PgColumn } from '@payloadcms/db-postgres/drizzle/pg-core'
 
 import { endMember } from '@/lib/live/hub'
 import { breedById, breedImage, isGender } from '@/lib/members/breeds'
+import { MemberGoneError } from '@/lib/members/gone'
 import { holdMember, retryDeadlocks } from '@/lib/members/locks'
 import { decodeCursor, encodeCursor, isUuid } from '@/lib/members/page-cursor'
 import {
@@ -25,6 +26,8 @@ import {
   canEdit,
   type ReportReason,
 } from './rules'
+
+type Tx = Parameters<Parameters<Drizzle['transaction']>[0]>[0]
 
 export type CommentAuthor = { name: string; head: string | null }
 
@@ -78,16 +81,10 @@ export async function commentAuthor(db: Drizzle, memberId: string): Promise<Comm
   return row ? toAuthor(row) : null
 }
 
-/** Si el panel bloqueó al miembro (S20.7). */
-export async function isBlocked(db: Drizzle, memberId: string): Promise<boolean> {
-  const rows = await db
-    .select({ id: memberCommentBlock.memberId })
-    .from(memberCommentBlock)
-    .where(eq(memberCommentBlock.memberId, memberId))
-  return rows.length > 0
-}
-
-/** Una página de comentarios publicados de una guía, del más nuevo al más viejo (S20.6). */
+/**
+ * Una página de comentarios publicados de una guía, del más nuevo al más viejo (S20.6). Los de
+ * alguien bloqueado por el panel no los ve nadie, tampoco su autor.
+ */
 export async function listGuideComments(
   db: Drizzle,
   guideId: number,
@@ -115,6 +112,7 @@ export async function listGuideComments(
       and(
         eq(memberComment.guideId, guideId),
         eq(memberComment.status, 'published'),
+        sql`not ${barredByPanel(memberComment.memberId)}`,
         cursor
           ? or(
               lt(memberComment.createdAt, cursor.at),
@@ -145,18 +143,34 @@ export async function listGuideComments(
   }
 }
 
-/** Guarda un comentario ya validado (rules.ts) y lo devuelve como lo ve su autor. */
-export async function createComment(
+/**
+ * El turno de una cuenta para publicar algo suyo: `false` si el panel la bloqueó. Bloquear toma el
+ * mismo turno, así que nada sale mientras la bloquean.
+ */
+export async function takeTurn(tx: Tx, memberId: string): Promise<boolean> {
+  if (!(await holdMember(tx, memberId))) throw new MemberGoneError()
+  await lockMemberComments(tx, memberId)
+  return !(await isBarred(tx, memberId))
+}
+
+/**
+ * Guarda un comentario ya validado (rules.ts) y lo devuelve como lo ve su autor; `null` si el panel
+ * bloqueó a quien escribe.
+ */
+export function createComment(
   db: Drizzle,
   input: { memberId: string; guideId: number; body: string },
   now: number,
-): Promise<{ id: string; createdAt: Date }> {
-  const [row] = await db
-    .insert(memberComment)
-    .values({ ...input, createdAt: new Date(now) })
-    .returning({ id: memberComment.id, createdAt: memberComment.createdAt })
-  if (!row) throw new Error('member_comment insert returned no row')
-  return row
+): Promise<{ id: string; createdAt: Date } | null> {
+  return db.transaction(async (tx) => {
+    if (!(await takeTurn(tx, input.memberId))) return null
+    const [row] = await tx
+      .insert(memberComment)
+      .values({ ...input, createdAt: new Date(now) })
+      .returning({ id: memberComment.id, createdAt: memberComment.createdAt })
+    if (!row) throw new Error('member_comment insert returned no row')
+    return row
+  })
 }
 
 /** El autor cambia el texto de su comentario publicado dentro de los 15 minutos (S20.4). */
@@ -164,25 +178,30 @@ export async function editComment(
   db: Drizzle,
   input: { commentId: string; memberId: string; body: string },
   now: number,
-): Promise<'ok' | 'not_found' | 'too_late'> {
+): Promise<'ok' | 'not_found' | 'too_late' | 'blocked'> {
   if (!isCommentId(input.commentId)) return 'not_found'
-  const [row] = await db
-    .select({ createdAt: memberComment.createdAt })
-    .from(memberComment)
-    .where(
-      and(
-        eq(memberComment.id, input.commentId),
-        eq(memberComment.memberId, input.memberId),
-        eq(memberComment.status, 'published'),
-      ),
-    )
-  if (!row) return 'not_found'
-  if (!canEdit(row.createdAt, now)) return 'too_late'
-  await db
-    .update(memberComment)
-    .set({ body: input.body, editedAt: new Date(now) })
-    .where(eq(memberComment.id, input.commentId))
-  return 'ok'
+  return db.transaction(async (tx) => {
+    if (!(await takeTurn(tx, input.memberId))) return 'blocked'
+    // FOR UPDATE: si lo ocultan a la vez, uno espera al otro y no se edita algo oculto.
+    const [row] = await tx
+      .select({ createdAt: memberComment.createdAt })
+      .from(memberComment)
+      .where(
+        and(
+          eq(memberComment.id, input.commentId),
+          eq(memberComment.memberId, input.memberId),
+          eq(memberComment.status, 'published'),
+        ),
+      )
+      .for('update')
+    if (!row) return 'not_found'
+    if (!canEdit(row.createdAt, now)) return 'too_late'
+    await tx
+      .update(memberComment)
+      .set({ body: input.body, editedAt: new Date(now) })
+      .where(eq(memberComment.id, input.commentId))
+    return 'ok'
+  })
 }
 
 /** El autor borra su comentario cuando quiera (S20.4). `false` si no era suyo o ya no está. */
@@ -204,15 +223,21 @@ export async function deleteOwnComment(
 export const countsSince = (reportedAt: PgColumn, clearedAt: PgColumn): SQL<boolean> =>
   sql<boolean>`${reportedAt} > coalesce(${clearedAt}, 'epoch'::timestamptz)`
 
-/** El panel bloqueó a ese miembro: ni escribe ni se ve nada suyo. */
+/**
+ * El panel lo bloqueó en los comentarios. Solo para la cola del panel, que es donde se quita: qué se
+ * ve y quién escribe se pregunta siempre con `barredByPanel` o `isBarred`.
+ */
 export const blockedByPanel = (memberId: PgColumn): SQL<boolean> =>
   sql<boolean>`exists (select 1 from ${memberCommentBlock} where ${memberCommentBlock.memberId} = ${memberId})`
 
 /** El panel bloqueó su cuenta entera (/admin/dispositivos): no entra. */
-export const accountBlocked = (memberId: PgColumn): SQL<boolean> =>
+const accountBlocked = (memberId: PgColumn): SQL<boolean> =>
   sql<boolean>`exists (select 1 from ${memberBlock} where ${memberBlock.memberId} = ${memberId})`
 
-/** Cualquiera de los dos. Anidados: Drizzle quita la tabla a una columna suelta de un `select`. */
+/**
+ * Cualquiera de los dos: ni escribe ni se ve nada suyo. Anidados: Drizzle quita la tabla a una
+ * columna suelta de un `select`.
+ */
 export const barredByPanel = (memberId: PgColumn): SQL<boolean> =>
   sql<boolean>`(${accountBlocked(memberId)} or ${blockedByPanel(memberId)})`
 
@@ -254,7 +279,13 @@ export async function reportComment(
     const [target] = await tx
       .select({ memberId: memberComment.memberId })
       .from(memberComment)
-      .where(and(eq(memberComment.id, input.commentId), eq(memberComment.status, 'published')))
+      .where(
+        and(
+          eq(memberComment.id, input.commentId),
+          eq(memberComment.status, 'published'),
+          sql`not ${barredByPanel(memberComment.memberId)}`,
+        ),
+      )
       .for('update')
     if (!target) return 'not_found'
     if (target.memberId === input.reporterId) return 'own'
@@ -423,8 +454,6 @@ export async function moderateComment(
   return changed.length > 0 ? 'done' : 'missing'
 }
 
-type Tx = Parameters<Parameters<Drizzle['transaction']>[0]>[0]
-
 /**
  * Bloquear, desbloquear y volver a mostrar se turnan por miembro: sin esto, un «Volver a
  * mostrar» que llega mientras otro bloquea no ve el bloqueo aún sin confirmar y publica el
@@ -511,7 +540,7 @@ export async function commentsForExport(db: Drizzle, memberId: string) {
       id: memberComment.id,
       guideId: memberComment.guideId,
       body: memberComment.body,
-      status: memberComment.status,
+      status: sql<CommentStatus>`case when ${barredByPanel(memberComment.memberId)} then 'hidden' else ${memberComment.status} end`,
       createdAt: memberComment.createdAt,
       editedAt: memberComment.editedAt,
     })

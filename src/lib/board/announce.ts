@@ -4,7 +4,7 @@
 import { and, eq, isNull, ne, sql } from '@payloadcms/db-postgres/drizzle'
 import { alias } from '@payloadcms/db-postgres/drizzle/pg-core'
 
-import { blockedByPanel } from '@/lib/comments/store'
+import { barredByPanel } from '@/lib/comments/store'
 import { announcer } from '@/lib/conversations/announce'
 import { mutedWith } from '@/lib/conversations/store'
 import { memberPost, memberPostPerson } from '@/lib/members/schema'
@@ -43,7 +43,7 @@ async function audienceOf(
         eq(memberPostPerson.postId, postId),
         moderated ? undefined : ne(memberPostPerson.memberId, by),
         isNull(memberPost.hiddenBy),
-        sql`not ${blockedByPanel(memberPost.memberId)}`,
+        sql`not ${barredByPanel(memberPost.memberId)}`,
         sql`not ${mutedWith(memberPost.memberId, memberPostPerson.memberId)}`,
         sql`not ${mutedWith(by, memberPostPerson.memberId)}`,
         sql`not ${mutedWith(about.memberId, memberPostPerson.memberId)}`,

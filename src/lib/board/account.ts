@@ -2,7 +2,7 @@
 // permitidos: lo que escribieron los demás, quién lo reportó y quién lo bloqueó no salen nunca.
 import { asc, eq, isNotNull, sql } from '@payloadcms/db-postgres/drizzle'
 
-import { blockedByPanel } from '@/lib/comments/store'
+import { barredByPanel } from '@/lib/comments/store'
 import {
   memberMute,
   memberPost,
@@ -27,7 +27,7 @@ export async function boardForExport(db: Drizzle, memberId: string) {
         needed: memberPost.needed,
         body: memberPost.body,
         status: memberPost.status,
-        hidden: sql<boolean>`(${isNotNull(memberPost.hiddenBy)} or ${blockedByPanel(memberPost.memberId)})`,
+        hidden: sql<boolean>`(${isNotNull(memberPost.hiddenBy)} or ${barredByPanel(memberPost.memberId)})`,
         createdAt: memberPost.createdAt,
         expiresAt: memberPost.expiresAt,
       })
@@ -50,7 +50,7 @@ export async function boardForExport(db: Drizzle, memberId: string) {
         id: memberPostMessage.id,
         postId: memberPostMessage.postId,
         body: memberPostMessage.body,
-        hidden: sql<boolean>`(${isNotNull(memberPostMessage.hiddenBy)} or ${blockedByPanel(memberPostMessage.memberId)})`,
+        hidden: sql<boolean>`(${isNotNull(memberPostMessage.hiddenBy)} or ${barredByPanel(memberPostMessage.memberId)})`,
         createdAt: memberPostMessage.createdAt,
       })
       .from(memberPostMessage)

@@ -23,7 +23,7 @@ import {
 } from '@payloadcms/db-postgres/drizzle'
 import { alias } from '@payloadcms/db-postgres/drizzle/pg-core'
 
-import { blockedByPanel } from '@/lib/comments/store'
+import { barredByPanel } from '@/lib/comments/store'
 import { mutedWith, olderThan, reachable, visibleTo } from '@/lib/conversations/store'
 import { breedById } from '@/lib/members/breeds'
 import { headOf } from '@/lib/members/groups'
@@ -288,7 +288,7 @@ async function joinedOf(db: Drizzle, viewerId: string, postIds: string[]) {
     .select({
       postId: memberPostPerson.postId,
       at: memberPostPerson.joinedAt,
-      unseen: sql<boolean>`(${mutedWith(viewerId, memberPostPerson.memberId)} or ${blockedByPanel(memberPostPerson.memberId)})`,
+      unseen: sql<boolean>`(${mutedWith(viewerId, memberPostPerson.memberId)} or ${barredByPanel(memberPostPerson.memberId)})`,
       ...personColumns,
     })
     .from(memberPostPerson)

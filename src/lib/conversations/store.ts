@@ -13,7 +13,7 @@ import {
 } from '@payloadcms/db-postgres/drizzle'
 import type { PgColumn } from '@payloadcms/db-postgres/drizzle/pg-core'
 
-import { blockedByPanel } from '@/lib/comments/store'
+import { barredByPanel } from '@/lib/comments/store'
 import { decodeCursor } from '@/lib/members/page-cursor'
 import { memberMute } from '@/lib/members/schema'
 
@@ -23,7 +23,7 @@ export const mutedWith = (viewerId: string | PgColumn, other: PgColumn): SQL<boo
 
 /** Que quien mira pueda ver a esa persona: sin un bloqueo entre las dos ni del panel a ella. */
 export const reachable = (viewerId: string, other: PgColumn) =>
-  and(sql`not ${blockedByPanel(other)}`, sql`not ${mutedWith(viewerId, other)}`)
+  and(sql`not ${barredByPanel(other)}`, sql`not ${mutedWith(viewerId, other)}`)
 
 /** Las columnas de algo que escribió un miembro y que el panel puede ocultar. */
 type Written = { memberId: PgColumn; hiddenBy: PgColumn }

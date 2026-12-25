@@ -28,7 +28,7 @@ import {
   createComment,
   deleteOwnComment,
   editComment,
-  isBlocked,
+  isBarred,
   isCommentId,
   listGuideComments,
   reportComment,
@@ -123,7 +123,7 @@ export function handleMemberCommentsGet(
         now,
       }),
       commentAuthor(db, memberId),
-      isBlocked(db, memberId),
+      isBarred(db, memberId),
     ])
     return reply(200, { ...page, viewer: { signedIn: true, canWrite: !blocked, author } })
   })
@@ -138,7 +138,7 @@ export function handleCommentsPost(request: Request, deps: CommentsDeps = {}): P
     if (guideId === null) return reply(400, { error: 'invalid_guide' })
     const body = parseCommentBody(fields.body)
     if (body === null) return reply(400, { error: 'invalid_body' })
-    if (await isBlocked(db, memberId)) return reply(403, { error: 'blocked' })
+    if (await isBarred(db, memberId)) return reply(403, { error: 'blocked' })
     // El límite antes de preguntar a Payload: ids inventados no dan consultas sin tope.
     const refused = await overLimit(db, memberId, WRITES, now)
     if (refused) return refused
@@ -149,6 +149,8 @@ export function handleCommentsPost(request: Request, deps: CommentsDeps = {}): P
       createComment(db, { memberId, guideId, body }, now),
       commentAuthor(db, memberId),
     ])
+    // Lo bloquearon después de mirarlo.
+    if (!row) return reply(403, { error: 'blocked' })
     const comment: PublicComment = {
       id: row.id,
       author: author ?? { name: '', head: null },
@@ -179,6 +181,7 @@ export function handleCommentPatch(
     if (body === null) return reply(400, { error: 'invalid_body' })
     const result = await editComment(db, { commentId: id, memberId, body }, now)
     if (result === 'not_found') return reply(404)
+    if (result === 'blocked') return reply(403, { error: 'blocked' })
     if (result === 'too_late') return reply(409, { error: 'edit_window_closed' })
     return reply(200, { comment: { id, body, editedAt: new Date(now).toISOString() } })
   })
