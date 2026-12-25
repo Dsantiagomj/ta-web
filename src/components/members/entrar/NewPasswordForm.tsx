@@ -3,6 +3,8 @@
 import Link from 'next/link'
 import { useRef, useState, type FormEvent } from 'react'
 
+import { ScriptForm, SubmitButton } from '@/components/ui/ScriptForm'
+
 import { postAuth } from './entrar-api'
 import { entrarStrings as s } from './entrar-strings'
 import { FormAlert, PasswordField, focusFirstInvalid, useSwap } from './fields'
@@ -61,7 +63,12 @@ export function NewPasswordForm({ token }: NewPasswordFormProps) {
             </h1>
             <p className="mb-lead">{s.newPassword.lead}</p>
           </header>
-          <form ref={form} className="mb-form" noValidate onSubmit={(event) => void submit(event)}>
+          <ScriptForm
+            ref={form}
+            className="mb-form"
+            noValidate
+            onSubmit={(event) => void submit(event)}
+          >
             {failure ? <FormAlert message={failure} /> : null}
             <PasswordField
               id="nueva-password"
@@ -69,7 +76,7 @@ export function NewPasswordForm({ token }: NewPasswordFormProps) {
               name="password"
               autoComplete="new-password"
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onValue={setPassword}
               error={errors.password}
               rule
             />
@@ -79,18 +86,17 @@ export function NewPasswordForm({ token }: NewPasswordFormProps) {
               name="password2"
               autoComplete="new-password"
               value={repeat}
-              onChange={(event) => setRepeat(event.target.value)}
+              onValue={setRepeat}
               error={errors.repeat}
             />
-            <button
-              type="submit"
+            <SubmitButton
               className="mb-btn mb-btn--primary mb-btn--block"
               disabled={pending}
               aria-busy={pending}
             >
               {pending ? s.newPassword.pending : s.newPassword.submit}
-            </button>
-          </form>
+            </SubmitButton>
+          </ScriptForm>
         </div>
       ) : null}
       {swap.state === 'done' ? (

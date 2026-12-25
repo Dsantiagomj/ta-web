@@ -9,6 +9,7 @@ import { SERVERS } from '@/lib/members/servers'
 import { apiFetch } from '@/lib/site/api-fetch'
 
 import { StaticImg } from '@/components/site/StaticImg'
+import { ScriptForm, SubmitButton, useTypedBefore } from '@/components/ui/ScriptForm'
 
 import { personajeStrings as s } from './personaje-strings'
 
@@ -98,6 +99,21 @@ async function saveCharacter(
   )
   if (ok && data) return { character: data.profile }
   return { failure: failureOf(status, data) }
+}
+
+/** Lo que dicen los campos de la página; el mismo `draft` si no cambia nada. */
+function draftIn(form: HTMLFormElement, draft: CharacterDraft): CharacterDraft {
+  const picked = (kind: string) =>
+    form.querySelector<HTMLInputElement>(`input[name$="-${kind}"]:checked`)?.value
+  const breed = picked('breed')
+  const now: CharacterDraft = {
+    name: form.querySelector<HTMLInputElement>('input[id$="-name"]')?.value ?? draft.name,
+    server: form.querySelector('select')?.value ?? draft.server,
+    gender: picked('gender') === 'f' ? 'f' : 'm',
+    breedId: breed === undefined ? null : Number(breed),
+  }
+  const keys = Object.keys(now) as (keyof CharacterDraft)[]
+  return keys.every((key) => now[key] === draft[key]) ? draft : now
 }
 
 /** La cabeza de la clase y el sexo en su aro; sin clase, un «?». */
@@ -191,6 +207,12 @@ export function CharacterForm({
     if (failure) setFailure(null)
   }
 
+  const form = useTypedBefore<CharacterDraft, HTMLFormElement>(
+    draft,
+    (now) => draftIn(now, draft),
+    change,
+  )
+
   function focusField(target: Field | undefined) {
     if (target === 'name') nameRef.current?.focus()
     if (target === 'server') serverRef.current?.focus()
@@ -237,7 +259,7 @@ export function CharacterForm({
     undefined
 
   return (
-    <form className="mb-form mb-char-form" onSubmit={submit} noValidate>
+    <ScriptForm ref={form} className="mb-form mb-char-form" onSubmit={submit} noValidate>
       <div className="mb-field">
         <label className="mb-label" htmlFor={`${id}-name`}>
           {s.nameLabel}
@@ -351,9 +373,9 @@ export function CharacterForm({
       )}
 
       <div className="mb-char-form__actions">
-        <button type="submit" className="mb-btn mb-btn--primary" disabled={pending}>
+        <SubmitButton className="mb-btn mb-btn--primary" disabled={pending}>
           {pending ? (creating ? s.creating : s.saving) : creating ? s.create : s.save}
-        </button>
+        </SubmitButton>
         {onCancel && (
           <button
             type="button"
@@ -366,6 +388,6 @@ export function CharacterForm({
         )}
         {secondary}
       </div>
-    </form>
+    </ScriptForm>
   )
 }

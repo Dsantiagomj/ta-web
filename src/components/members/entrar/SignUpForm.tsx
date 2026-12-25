@@ -8,6 +8,7 @@ import { GiftLine } from '@/components/members/premium/GiftLine'
 import { SignUpConsent } from '@/components/site/SignUpConsent'
 import { track } from '@/lib/analytics/track'
 import { authStrings } from '@/lib/members/client/auth-strings'
+import { ScriptForm, SubmitButton } from '@/components/ui/ScriptForm'
 
 import { destinationOf } from './destination'
 import { postAuth, verifiedCallback, type Provider } from './entrar-api'
@@ -141,7 +142,12 @@ export function SignUpForm({
         divider={!closed}
       />
       {closed ? null : (
-        <form ref={form} className="mb-form" noValidate onSubmit={(event) => void submit(event)}>
+        <ScriptForm
+          ref={form}
+          className="mb-form"
+          noValidate
+          onSubmit={(event) => void submit(event)}
+        >
           {failure ? <FormAlert message={failure} /> : null}
           <Field
             id="registro-email"
@@ -152,7 +158,7 @@ export function SignUpForm({
             inputMode="email"
             placeholder={s.emailPlaceholder}
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onValue={setEmail}
             error={errors.email}
           />
           <PasswordField
@@ -161,7 +167,7 @@ export function SignUpForm({
             name="password"
             autoComplete="new-password"
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onValue={setPassword}
             error={errors.password}
             rule
           />
@@ -180,15 +186,14 @@ export function SignUpForm({
               {s.checkingHuman}
             </p>
           ) : null}
-          <button
-            type="submit"
+          <SubmitButton
             className="mb-btn mb-btn--primary mb-btn--block"
             disabled={pending}
             aria-busy={pending}
           >
             {pending ? s.signUp.pending : s.signUp.submit}
-          </button>
-        </form>
+          </SubmitButton>
+        </ScriptForm>
       )}
       <p className="mb-alt">
         {s.signUp.haveAccount}{' '}

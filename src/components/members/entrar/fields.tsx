@@ -6,16 +6,32 @@
 // el cambio de estado en el sitio (el viejo se desvanece, el nuevo sube y su h1 recibe el foco).
 import { useCallback, useEffect, useId, useRef, useState, type InputHTMLAttributes } from 'react'
 
+import { textOf, useTypedBefore } from '@/components/ui/ScriptForm'
+
 import { entrarStrings as s } from './entrar-strings'
 import { meetsLength, splitLead } from './validation'
 
-interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'className'> {
+interface FieldProps extends Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  'id' | 'className' | 'value' | 'onChange'
+> {
   id: string
   label: string
+  value: string
+  onValue: (value: string) => void
   error?: string
 }
 
-export function Field({ id, label, error, 'aria-describedby': describedBy, ...input }: FieldProps) {
+export function Field({
+  id,
+  label,
+  error,
+  value,
+  onValue,
+  'aria-describedby': describedBy,
+  ...input
+}: FieldProps) {
+  const ref = useTypedBefore(value, textOf, onValue)
   const errorId = `${id}-error`
   const described = [describedBy, error ? errorId : undefined].filter(Boolean).join(' ')
   return (
@@ -25,7 +41,10 @@ export function Field({ id, label, error, 'aria-describedby': describedBy, ...in
       </label>
       <input
         {...input}
+        ref={ref}
         id={id}
+        value={value}
+        onChange={(event) => onValue(event.target.value)}
         className="mb-input"
         aria-invalid={error ? true : undefined}
         aria-describedby={described || undefined}
@@ -50,13 +69,15 @@ export function PasswordField({
   error,
   rule,
   value,
+  onValue,
   'aria-describedby': describedBy,
   ...input
 }: PasswordFieldProps) {
+  const ref = useTypedBefore(value, textOf, onValue)
   const [shown, setShown] = useState(false)
   const ruleId = `${id}-rule`
   const errorId = `${id}-error`
-  const met = meetsLength(String(value ?? ''))
+  const met = meetsLength(value)
   const described = [describedBy, rule ? ruleId : undefined, error ? errorId : undefined]
     .filter(Boolean)
     .join(' ')
@@ -68,8 +89,10 @@ export function PasswordField({
       <div className="mb-pass">
         <input
           {...input}
+          ref={ref}
           id={id}
           value={value}
+          onChange={(event) => onValue(event.target.value)}
           type={shown ? 'text' : 'password'}
           className="mb-input"
           aria-invalid={error ? true : undefined}

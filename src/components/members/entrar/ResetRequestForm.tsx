@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRef, useState, type FormEvent } from 'react'
 
 import { authStrings } from '@/lib/members/client/auth-strings'
+import { ScriptForm, SubmitButton } from '@/components/ui/ScriptForm'
 
 import { postAuth } from './entrar-api'
 import { entrarStrings as s } from './entrar-strings'
@@ -70,7 +71,12 @@ export function ResetRequestForm({ siteKey, next, hasNext }: ResetRequestFormPro
             </h1>
             <p className="mb-lead">{s.reset.lead}</p>
           </header>
-          <form ref={form} className="mb-form" noValidate onSubmit={(event) => void submit(event)}>
+          <ScriptForm
+            ref={form}
+            className="mb-form"
+            noValidate
+            onSubmit={(event) => void submit(event)}
+          >
             {failure ? <FormAlert message={failure} /> : null}
             <Field
               id="restablecer-email"
@@ -81,19 +87,18 @@ export function ResetRequestForm({ siteKey, next, hasNext }: ResetRequestFormPro
               inputMode="email"
               placeholder={s.emailPlaceholder}
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onValue={setEmail}
               error={error}
             />
             {captcha.widget}
-            <button
-              type="submit"
+            <SubmitButton
               className="mb-btn mb-btn--primary mb-btn--block"
               disabled={pending}
               aria-busy={pending}
             >
               {pending ? s.reset.pending : s.reset.submit}
-            </button>
-          </form>
+            </SubmitButton>
+          </ScriptForm>
           <p className="mb-alt">
             <Link className="mb-link" href={withNext(ENTRAR.signIn, carried)}>
               {s.reset.back}

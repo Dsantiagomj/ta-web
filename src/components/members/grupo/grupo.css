@@ -264,7 +264,7 @@
   transform: scale(0.97);
 }
 
-.gp-b:disabled {
+.gp-b:disabled:not([data-waiting]) {
   opacity: 0.4;
   pointer-events: none;
 }

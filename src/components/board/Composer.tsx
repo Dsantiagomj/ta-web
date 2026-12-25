@@ -111,6 +111,7 @@ export function Composer({
 
   return (
     <form
+      method="post"
       className="tb-say"
       data-first={first ? '' : undefined}
       ref={form}

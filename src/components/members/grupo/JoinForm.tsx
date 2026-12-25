@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react'
 
 import { StaticImg } from '@/components/site/StaticImg'
 import { apiFetch } from '@/lib/site/api-fetch'
+import { ScriptForm, SubmitButton, useTypedBefore } from '@/components/ui/ScriptForm'
 
 import { grupoStrings as s } from './grupo-strings'
 
@@ -13,6 +14,10 @@ type ErrorKey = keyof typeof s.errors
 
 /** Los errores que el servidor ya sabe pintar como estado de la página: se recarga. */
 const REDRAW = new Set(['expired', 'full', 'paused', 'member', 'not_found'])
+
+/** El personaje marcado en la página; siempre hay uno. */
+const checkedIn = (group: HTMLDivElement) =>
+  group.querySelector<HTMLInputElement>('input:checked')?.value ?? ''
 
 /**
  * Entrar al grupo (S5): el personaje con el que entra la cuenta, «Unirme al grupo» y «Ahora no».
@@ -30,6 +35,7 @@ export function JoinForm({
   characters: JoinCharacter[]
 }) {
   const [picked, setPicked] = useState(characters[0]?.id ?? '')
+  const options = useTypedBefore(picked, checkedIn, setPicked)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<ErrorKey | null>(null)
 
@@ -58,10 +64,10 @@ export function JoinForm({
   }
 
   return (
-    <form className="gp-join" onSubmit={join}>
+    <ScriptForm className="gp-join" onSubmit={join}>
       <fieldset className="gp-join__set">
         <legend className="gp-q">{s.open.question}</legend>
-        <div className="gp-chars" role="radiogroup">
+        <div ref={options} className="gp-chars" role="radiogroup">
           {characters.map((character) => (
             <label key={character.id} className="gp-opt">
               <input
@@ -101,13 +107,13 @@ export function JoinForm({
         </p>
       )}
       <div className="gp-acts">
-        <button type="submit" className="gp-b gp-b--solid" disabled={sending || !picked}>
+        <SubmitButton className="gp-b gp-b--solid" disabled={sending || !picked}>
           {sending ? s.open.joining : s.open.join}
-        </button>
+        </SubmitButton>
         <a className="gp-b gp-b--ghost" href={checklistHref}>
           {s.open.notNow}
         </a>
       </div>
-    </form>
+    </ScriptForm>
   )
 }

@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { cx } from './cx'
 
@@ -10,7 +10,7 @@ export function Checkbox({
   label,
   className,
   ...props
-}: { label?: ReactNode } & Omit<ComponentPropsWithoutRef<'input'>, 'type'>) {
+}: { label?: ReactNode } & Omit<ComponentProps<'input'>, 'type'>) {
   const box = <input type="checkbox" className={cx('checkbox', className)} {...props} />
   if (label === undefined) return box
   return (

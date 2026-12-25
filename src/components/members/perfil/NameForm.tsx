@@ -9,6 +9,7 @@ import { AvatarReset } from '@/components/members/identity/AvatarReset'
 import { identityStrings as idS } from '@/components/members/identity/identity-strings'
 import { authPost } from '@/lib/members/client/auth-api'
 import { isCharacterHead } from '@/lib/site/character-head'
+import { ScriptForm, SubmitButton, textOf, useTypedBefore } from '@/components/ui/ScriptForm'
 
 import { Feedback } from './Feedback'
 import { NAME_MAX, checkName, errorText } from './perfil-rules'
@@ -27,6 +28,7 @@ export function NameForm({ name, avatar, avatarUploaded, hasCharacter }: NameFor
   const router = useRouter()
   const id = useId()
   const [value, setValue] = useState(name)
+  const field = useTypedBefore(value, textOf, setValue)
   const [fieldError, setFieldError] = useState<string | null>(null)
   const [serverError, setServerError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
@@ -77,12 +79,13 @@ export function NameForm({ name, avatar, avatarUploaded, hasCharacter }: NameFor
         </div>
       </div>
       <div className="mb-who">
-        <form className="mb-form mb-who__form" onSubmit={submit} noValidate>
+        <ScriptForm className="mb-form mb-who__form" onSubmit={submit} noValidate>
           <div className="mb-field">
             <label className="mb-label" htmlFor={id}>
               {s.nameLabel}
             </label>
             <input
+              ref={field}
               id={id}
               className="mb-input"
               type="text"
@@ -106,14 +109,14 @@ export function NameForm({ name, avatar, avatarUploaded, hasCharacter }: NameFor
             )}
           </div>
           <div className="mb-actions">
-            <button className="mb-btn mb-btn--secondary" type="submit" aria-disabled={pending}>
+            <SubmitButton className="mb-btn mb-btn--secondary" aria-disabled={pending}>
               {pending ? s.nameSaving : s.nameSave}
-            </button>
+            </SubmitButton>
           </div>
           <Feedback kind={serverError ? 'error' : saved ? 'ok' : null}>
             {serverError ?? s.nameSaved}
           </Feedback>
-        </form>
+        </ScriptForm>
       </div>
     </Card>
   )

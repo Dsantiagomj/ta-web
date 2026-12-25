@@ -33,7 +33,7 @@ export function Composer({
   }
 
   return (
-    <form className="cmt-compose" onSubmit={submit} noValidate>
+    <form method="post" className="cmt-compose" onSubmit={submit} noValidate>
       <CommentHead author={author} />
       <div className="cmt-compose__main">
         <label className="cmt-sr" htmlFor={inputId}>

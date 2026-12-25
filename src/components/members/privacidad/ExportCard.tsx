@@ -1,6 +1,7 @@
 'use client'
 
 import { Card } from '@/components/ui/Card'
+import { ScriptForm, SubmitButton } from '@/components/ui/ScriptForm'
 import { useId, useState, type FormEvent } from 'react'
 
 import { CodeField, useAccountCode } from './AccountCode'
@@ -89,7 +90,7 @@ export function ExportCard({ email, ...written }: { email: string } & Written) {
         {s.title}
       </h2>
       <p className="mb-copy">{s.intro(written)}</p>
-      <form className="mb-form" onSubmit={download} noValidate>
+      <ScriptForm className="mb-form" onSubmit={download} noValidate>
         <CodeField
           id={id}
           email={email}
@@ -100,17 +101,16 @@ export function ExportCard({ email, ...written }: { email: string } & Written) {
         />
         {code.sent && (
           <div className="mb-actions">
-            <button
-              type="submit"
+            <SubmitButton
               className="mb-btn mb-btn--secondary"
               disabled={!code.ready || pending}
               aria-busy={pending}
             >
               {pending ? s.pending : s.download}
-            </button>
+            </SubmitButton>
           </div>
         )}
-      </form>
+      </ScriptForm>
       <p className="mb-copy" role="status">
         {phase === 'done' ? s.done : ''}
       </p>
