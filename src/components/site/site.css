@@ -202,9 +202,11 @@ html {
   height: 1.125rem;
 }
 
+/* Con la línea de 1 de la píldora, el recorte se llevaría la cola de la «g» y la «j». */
 .spill > span {
   flex: 1;
   overflow: hidden;
+  line-height: 1.5;
   text-align: left;
   white-space: nowrap;
 }
