@@ -27,7 +27,7 @@ export default async function BienvenidaPage({ searchParams }: Props) {
   const [profile] = account.profiles
   const gift = await hasSignUpGift(await memberDb(), account.email, new Date())
   return (
-    <main className="mb-frame mb-welcome">
+    <main id="contenido" className="mb-frame mb-welcome">
       <header className="mb-welcome__intro">
         <StaticImg
           className="mb-welcome__torre"

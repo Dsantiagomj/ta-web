@@ -157,6 +157,9 @@ async function ready(page: Page) {
 async function open(page: Page, path: string) {
   const response = await page.goto(path)
   expect(response?.status(), path).toBeLessThan(400)
+  // Adonde lleva «Saltar al contenido», una sola vez en cada página.
+  await expect(page.locator('main#contenido'), path).toHaveCount(1)
+  await expect(page.locator('#contenido'), path).toHaveCount(1)
   await ready(page)
 }
 

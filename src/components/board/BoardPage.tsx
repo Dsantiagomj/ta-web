@@ -237,7 +237,7 @@ export function BoardPage({
   )
 
   return (
-    <main className="tb-page" data-detail={detail ? '' : undefined}>
+    <main id="contenido" className="tb-page" data-detail={detail ? '' : undefined}>
       <header className="tb-hero">
         {way && (
           <a className="tb-ret" href={way.href}>
