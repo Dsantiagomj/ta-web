@@ -6,6 +6,7 @@ import { BOARD_PATH, boardHref, viewOf } from '@/components/board/board-url'
 import { boardPageStrings } from '@/components/board/page-strings'
 import { BoardLanding } from '@/components/community/Landing'
 import { boardEnabled } from '@/lib/board/flag'
+import { membersMode } from '@/lib/members/flags'
 import { giftOpen } from '@/lib/members/gift'
 import { currentAccount, requireMember } from '@/lib/members/require-member'
 import { tradesEnabled } from '@/lib/trades/flag'
@@ -38,7 +39,10 @@ export default async function TableroPage({ searchParams }: { searchParams: Prom
     },
   })
   const href = boardHref(view)
-  const account = href === BOARD_PATH ? await currentAccount() : await requireMember(href)
+  // Qué es, con «Crear cuenta gratis» y el regalo, solo si cualquiera puede crear una: en la beta cerrada
+  // se pasa por /entrar, como antes.
+  const landing = href === BOARD_PATH && membersMode(process.env) === 'on'
+  const account = landing ? await currentAccount() : await requireMember(href)
   if (!account.signedIn) {
     return (
       <BoardLanding other={tradesEnabled(process.env)} gift={giftOpen(process.env, new Date())} />

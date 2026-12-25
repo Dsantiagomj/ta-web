@@ -55,6 +55,7 @@ What `/tablero` and `/intercambios` show to someone without an account (approved
 - **Example.** The page's own window, with the real pieces (`PostRow`, `Face`, the conversation) and invented content written by hand in `sample-data.ts`. The first line of the window says «Ejemplo» and that the people in it are invented. They have no name, only their class («Una ocra»), so none can be taken for a member; dungeons, quests and monsters are the game's. Nothing in it can be written, sent or filtered.
 - **Choosing a row** shows its own detail and moves the focus to its title, as on the board. Under 64rem the detail is under the list, and the page scrolls to it (at once with reduced motion).
 - **Concrete addresses** (`?anuncio=`, `?cambio=`, `?ver=`…) do not show the landing: they go to `/entrar` and come back to what was asked for.
+- **Closed beta.** They exist only when anyone can create an account (`membersMode(env) === 'on'`); in `beta` both pages send a signed-out visitor to `/entrar`.
 
 ### Games
 
