@@ -5,6 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { boardRateKeys } from '@/lib/board/rules'
 import { deleteAccountData, exportAccountData } from '@/lib/members/account-data'
 import {
+  memberBlock,
+  memberCommentBlock,
   memberMute,
   memberPost,
   memberPostMessage,
@@ -144,6 +146,26 @@ describe('exportAccountData con el tablero', () => {
     expect(text).not.toContain(kiwi.profile)
     expect(text).not.toContain('Cuenta de Kiwi')
   })
+
+  it.each([
+    ['los comentarios', memberCommentBlock],
+    ['la cuenta', memberBlock],
+  ] as const)(
+    'con un bloqueo del panel en %s, su anuncio y su mensaje salen como ocultos',
+    async (_, table) => {
+      const lin = await board.person('Lin')
+      const kiwi = await board.person('Kiwi')
+      await board.post(lin)
+      const theirs = await board.post(kiwi)
+      await board.message(theirs.id, lin, 'Yo puedo el sábado')
+      await db().insert(table).values({ memberId: lin.id, blockedBy: 'prueba' })
+
+      const data = await exportAccountData(db(), lin.id, NOW)
+
+      expect(data?.board.posts).toMatchObject([{ hidden: true }])
+      expect(data?.board.messages).toMatchObject([{ hidden: true }])
+    },
+  )
 })
 
 describe('deleteAccountData con el tablero', () => {
