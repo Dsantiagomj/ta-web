@@ -7,8 +7,15 @@ import { captureException } from '@sentry/nextjs'
 
 import { readJson } from '@/lib/comments/http'
 import { isReportReason } from '@/lib/comments/rules'
-import { badRequest, conversationRoute, notFound } from '@/lib/conversations/http'
-import { parseMessageBody, parseUntil } from '@/lib/conversations/rules'
+import {
+  badRequest,
+  conversationRoute,
+  notFound,
+  readReport,
+  readSeen,
+  settled,
+} from '@/lib/conversations/http'
+import { parseMessageBody } from '@/lib/conversations/rules'
 import { reply } from '@/lib/http/reply'
 import { decodeCursor, isUuid } from '@/lib/members/page-cursor'
 import { overLimit, rateLimited } from '@/lib/members/rate-limit'
@@ -394,15 +401,13 @@ export function handleBoardSeen(
   id: string,
   deps: BoardDeps = {},
 ): Promise<Response> {
-  return guarded(request, deps, async (context) => {
-    const fields = await readJson(request, ['until'])
-    if (fields instanceof Response) return fields
-    const until = parseUntil(fields.until)
-    if (until === null) return badRequest()
-    const refused = await spendsEdit(context)
-    if (refused) return refused
+  return guarded(request, deps, (context) => {
     const { db, memberId, now } = context
-    return (await markRead(db, memberId, id, until, now)) ? reply(204) : notFound()
+    return readSeen(
+      request,
+      () => spendsEdit(context),
+      (until) => markRead(db, memberId, id, until, now),
+    )
   })
 }
 
@@ -415,21 +420,15 @@ export function handleBoardReport(
   id: string,
   deps: BoardDeps = {},
 ): Promise<Response> {
-  return guarded(request, deps, async ({ db, memberId, now, clock }) => {
-    const fields = await readJson(request, ['reason', 'messageId'])
-    if (fields instanceof Response) return fields
-    const { reason } = fields
-    const messageId = optional(fields.messageId, asText)
-    if (!isReportReason(reason) || messageId === null) return badRequest()
-    const refused = await overLimit(db, memberId, REPORTS, now)
-    if (refused) return refused
-    return settled(await report(db, memberId, { postId: id, messageId, reason }, clock))
-  })
+  return guarded(request, deps, ({ db, memberId, now, clock }) =>
+    readReport(
+      request,
+      { part: 'messageId', isReason: isReportReason },
+      () => overLimit(db, memberId, REPORTS, now),
+      (reason, messageId) => report(db, memberId, { postId: id, messageId, reason }, clock),
+    ),
+  )
 }
-
-/** Reportar o bloquear: hecho (sin decir si ya lo estaba), nada que hacerse a uno mismo, o nadie. */
-const settled = (result: 'ok' | 'own' | 'not_found') =>
-  result === 'ok' ? reply(204) : result === 'own' ? reply(403, { error: 'own' }) : notFound()
 
 /** Un bloqueo entre dos personas vale en el tablero y en los intercambios: basta con uno encendido. */
 const mutesEnabled: typeof boardEnabled = (env) => boardEnabled(env) || tradesEnabled(env)

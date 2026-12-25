@@ -11,14 +11,11 @@ import {
   pendingFor,
   tradeQueueFor,
 } from '@/components/admin/comments/moderation'
+import type { ModerationAction } from '@/lib/comments/store'
 import { deleteAccountData } from '@/lib/members/account-data'
 import { memberTrade, memberTradeEvent, memberTradeReport } from '@/lib/members/schema'
 import { readTrade } from '@/lib/trades/mine'
-import {
-  listTradeModeration,
-  moderateTrade,
-  type TradeModerationAction,
-} from '@/lib/trades/moderation'
+import { listTradeModeration, moderateTrade } from '@/lib/trades/moderation'
 import { CLOSED_TRADE_MS, type TradeReportReason } from '@/lib/trades/rules'
 import { reportTrade } from '@/lib/trades/safety'
 import type { User } from '@/payload-types'
@@ -64,7 +61,7 @@ afterAll(() => payload?.destroy())
 
 const queue = (tab: 'reported' | 'hidden' = 'reported', options = {}) =>
   listTradeModeration(db(), tab, NOW.getTime(), { limit: 500, ...options })
-const act = (kind: 'message' | 'person', id: string, action: TradeModerationAction) =>
+const act = (kind: 'message' | 'person', id: string, action: ModerationAction) =>
   moderateTrade(db(), { kind, id }, action, () => NOW.getTime())
 const say = async (
   who: Trader,

@@ -21,7 +21,7 @@ import {
   type SQL,
 } from '@payloadcms/db-postgres/drizzle'
 
-import { isBarred, lockMemberComments } from '@/lib/comments/store'
+import { isBarred, lockMemberComments, takeHeldTurn } from '@/lib/comments/store'
 import { REPORTED_WAIT_MS } from '@/lib/conversations/rules'
 import { takeLimit } from '@/lib/members/rate-limit'
 import { MemberGoneError } from '@/lib/members/gone'
@@ -212,8 +212,7 @@ export function makeOffer(
       .where(eq(memberProfile.id, to))
     // Si se está borrando, espera aquí, antes de tener ninguna fila que ese borrado necesite.
     const there = person !== undefined && (await holdMember(tx, person.memberId))
-    await lockMemberComments(tx, memberId)
-    if (await isBarred(tx, memberId)) return no('blocked')
+    if (!(await takeHeldTurn(tx, memberId))) return no('blocked')
     const pair = await lockPair(tx, profileId, to)
     const mine = pair.get(profileId)
     if (mine?.memberId !== memberId) return no('not_found')
