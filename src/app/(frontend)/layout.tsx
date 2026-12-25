@@ -5,9 +5,9 @@ import { Ambience } from '@/components/site/Ambience'
 import { KofiFloat } from '@/components/site/Kofi'
 import { SiteFooter } from '@/components/site/SiteFooter'
 import { classLinks, dungeonLinks, legalLinks, TOP_ANCHOR } from '@/components/site/nav'
-import { communityPlaces, ownPages } from '@/components/site/own-pages'
+import { communityPlaces, ownPages, plannerOpen } from '@/components/site/own-pages'
 import { SiteHeader } from '@/components/site/SiteHeader'
-import { membersEnabled, membersMode } from '@/lib/members/flags'
+import { membersMode } from '@/lib/members/flags'
 import { adsEnabled, adsScript } from '@/lib/ads/ads'
 import { loadAdsSettings } from '@/lib/ads/load'
 import { liveNetworks } from '@/lib/ads/networks'
@@ -109,7 +109,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           settings={settings}
           sections={nav.sections}
           places={places}
-          planner={membersEnabled(process.env)}
+          planner={plannerOpen(process.env)}
         />
         <Ambience />
       </body>
