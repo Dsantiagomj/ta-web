@@ -16,15 +16,5 @@ export const compactStrings = {
     openAll: 'Abrir todas las capturas',
     closeAll: 'Plegar todas las capturas',
   },
-  /** La página del candado de /compacto/<slug> para quien no tiene Premium. */
-  lock: {
-    metaTitle: (title: string) => `${title} · Modo compacto`,
-    title: 'El modo compacto es de Premium',
-    body: 'Es la misma guía en menos espacio: la cabecera en unas líneas, los pasos numerados y seguidos, y las capturas a mano solo cuando las necesitas.',
-    free: 'La guía completa sigue siendo gratis para todo el mundo.',
-    seePremium: 'Ver Premium',
-    seeFull: 'Ver la guía completa',
-    signInBefore: '¿Ya tienes Premium? ',
-    signIn: 'Entra con tu cuenta',
-  },
+  metaTitle: (title: string) => `${title} · Modo compacto`,
 } as const

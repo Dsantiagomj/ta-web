@@ -840,6 +840,27 @@ test.describe('cabecera en el móvil', () => {
     expect(last.y + last.height).toBeLessThanOrEqual(button.y)
   })
 
+  test('en una pantalla táctil, el menú no enseña el atajo de teclado', async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({
+      baseURL,
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    })
+    const touch = await context.newPage()
+    await open(touch)
+    await touch.getByRole('button', { name: 'Menú' }).click()
+    const search = touch
+      .getByRole('dialog', { name: 'Menú' })
+      .getByRole('button', { name: /Buscar una misión/ })
+    await expect(search).toBeVisible()
+    await expect(search.locator('kbd')).toBeHidden()
+    await context.close()
+  })
+
   test('la búsqueda abierta desde el menú devuelve el foco a la hamburguesa', async ({ page }) => {
     await open(page)
     const burger = page.getByRole('button', { name: 'Menú' })

@@ -324,6 +324,11 @@ export const checklistPageStrings = {
   },
   /** «Checklist del Dofus Nebuloso»; un nombre que ya empieza por «Checklist» va tal cual. */
   title: (name: string) => (/^checklist\b/i.test(name.trim()) ? name : `Checklist del ${name}`),
+  /**
+   * Una checklist de almas se llama por su nombre («Almas del Ocre»), salvo con el de su Dofus:
+   * «Checklist del Dofus Ocre», para no llamarse como la guía de ese Dofus.
+   */
+  soulsTitle: (name: string) => (/^dofus\b/i.test(name.trim()) ? `Checklist del ${name}` : name),
   lead: 'La guía de Torrente Arcano, paso a paso, con sus misiones y objetivos.',
   index: 'Guías de Dofus',
   windowLabel: 'Checklist',

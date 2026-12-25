@@ -200,6 +200,14 @@ describe('slugSeo', () => {
     })
   })
 
+  it('con el nombre de su Dofus no se confunde con la guía de Dofus', async () => {
+    const souls = { ...checklist, kind: 'souls', name: 'Dofus Ocre' }
+    expect(await slugSeo('x', source({ checklist: { checklist: souls } }))).toMatchObject({
+      title: 'Checklist del Dofus Ocre',
+      headline: 'Checklist del Dofus Ocre',
+    })
+  })
+
   it.each([
     ['sitePage', { page: { ...sitePage, state: 'prep' } }],
     ['checklist', { checklist: { ...checklist, state: 'prep' } }],

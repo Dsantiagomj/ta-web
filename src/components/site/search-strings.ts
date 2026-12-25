@@ -4,7 +4,7 @@
 // descarga entero con la isla, y la de la cabecera pesa en todas las páginas de guía.
 export const searchDialogStrings = {
   label: 'Buscar en el sitio',
-  input: 'Buscar una misión, un Dofus, una clase, una mazmorra o un checklist',
+  input: 'Buscar una misión, un Dofus, una clase, una mazmorra o una checklist',
   placeholder: 'Busca una misión, un Dofus o una clase',
   close: 'Esc',
   hint: 'Escribe una letra más para buscar.',

@@ -42,6 +42,8 @@ const ROWS = [
   'Guía encima del juego',
   'Archimonstruos',
   'Checklists en grupo',
+  'Tablero de anuncios',
+  'Intercambio de almas',
   'Temas Premium',
 ]
 
@@ -71,6 +73,27 @@ describe('PremiumPage', () => {
   it('las filas de Premium llevan una marca «Incluido», nunca «En camino»', () => {
     expect(host.querySelectorAll('[aria-label="Incluido"]')).toHaveLength(12)
     expect(host.textContent).not.toContain('En camino')
+  })
+
+  it('el tablero y los intercambios dicen qué se puede hacer gratis', () => {
+    const row = (name: string) =>
+      [...host.querySelectorAll('[role="row"]')]
+        .find((el) => el.querySelector('strong')?.textContent === name)!
+        .querySelectorAll('[role="cell"]')
+    const cells = (name: string) => [...row(name)].map((cell) => cell.textContent)
+    expect(cells('Tablero de anuncios')).toEqual(['Responder', 'Publicar y responder'])
+    expect(cells('Intercambio de almas')).toEqual([
+      'Proponer cambios',
+      'Proponer y ofrecer tus repetidas',
+    ])
+    const free = [...host.querySelectorAll('.pr__ticks li')].map((item) => item.textContent)
+    expect(free).toEqual(
+      expect.arrayContaining([
+        'Responder a los anuncios del tablero.',
+        'Proponer intercambios de almas.',
+        'Los juegos y su clasificación.',
+      ]),
+    )
   })
 
   it('Personajes dice el tope de Premium (SA-10)', () => {

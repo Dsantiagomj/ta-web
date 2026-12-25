@@ -2925,69 +2925,6 @@ html:not([data-premium]) .qdock {
   padding-top: 0.75rem;
 }
 
-/* ---------- el candado de /compacto (DESIGN.md, Premium lock, Page) ---------- */
-.qhead--locked {
-  border-bottom: 0;
-  grid-template-areas: 'title views' 'meta views';
-}
-
-@media (max-width: 47.99rem) {
-  .qhead--locked {
-    grid-template-areas: 'title' 'meta' 'views';
-  }
-}
-
-.cmp-lock {
-  display: grid;
-  justify-items: start;
-  gap: 0.75rem;
-  max-width: 40rem;
-  margin-top: 0.5rem;
-  padding: 1.75rem 1.75rem 1.5rem;
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-}
-
-.cmp-lock__icon {
-  display: inline-flex;
-  width: 2rem;
-  height: 2rem;
-  color: var(--color-accent-2);
-}
-
-.cmp-lock__icon svg {
-  width: 100%;
-  height: 100%;
-}
-
-.cmp-lock h2 {
-  margin: 0;
-  color: var(--color-ink);
-  font: 700 1.375rem / 1.25 var(--font-ui);
-}
-
-.cmp-lock p {
-  max-width: 34rem;
-  margin: 0;
-  color: var(--color-ink-2);
-}
-
-.cmp-lock__acts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.625rem;
-  margin-top: 0.5rem;
-}
-
-.cmp-lock .cmp-lock__in {
-  font-size: var(--text-sm);
-}
-
-.cmp-lock__in a {
-  color: var(--color-accent-2);
-  font-weight: 700;
-}
-
 /* Puntero grueso: 44px para el selector de vista y los botones de las capturas. */
 @media (pointer: coarse) {
   .vsw a,

@@ -244,6 +244,14 @@ html {
   white-space: nowrap;
 }
 
+/* Con el dedo no hay teclado: el atajo sobra. */
+@media (pointer: coarse) {
+  .site-hdr .spill kbd,
+  .scta kbd {
+    display: none;
+  }
+}
+
 @media (min-width: 75rem) {
   .burger {
     display: none;

@@ -99,7 +99,7 @@ export const entrarStrings = {
       alt: 'Torre, que te da la bienvenida',
       title: 'Tu progreso te sigue',
       lines: [
-        'Marca una misión en el ordenador y sigue desde el móvil.',
+        'Marca una misión en el computador y sigue desde el celular.',
         'Si ya tienes progreso en este navegador, te dejamos traerlo.',
         'Las guías y las checklists siguen abiertas para todos.',
       ],

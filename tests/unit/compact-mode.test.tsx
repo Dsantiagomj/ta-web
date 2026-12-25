@@ -1,8 +1,6 @@
-import { isValidElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { CompactLock } from '@/components/game/compact/CompactLock'
 import { GuideViewSwitch } from '@/components/game/GuideViewSwitch'
 import { GuideSteps } from '@/components/game/GuideBody'
 import { QuestHeader } from '@/components/game/QuestHeader'
@@ -79,7 +77,6 @@ describe('quién ve el modo compacto', () => {
   it('solo un miembro con Premium ahora', () => {
     expect(seesCompact(viewer('premium'))).toBe(true)
     expect(seesCompact(viewer('free'))).toBe(false)
-    // Premium terminado: el mismo candado, sin decir por qué.
     expect(seesCompact(viewer('lapsed'))).toBe(false)
     expect(seesCompact({ signedIn: false })).toBe(false)
   })
@@ -177,43 +174,5 @@ describe('GuideSteps con las capturas plegadas', () => {
     const markup = html(<GuideSteps steps={steps} />)
     expect(markup).not.toContain('<details')
     expect(markup).toContain('<div class="figs">')
-  })
-})
-
-describe('el candado de /compacto', () => {
-  const lock = (signedIn: boolean) =>
-    html(
-      <CompactLock
-        slug="un-hierro-particular"
-        title="Un hierro particular"
-        meta={{ zone: 'Brakmar', level: 172 }}
-        signedIn={signedIn}
-      />,
-    )
-
-  it('el título de la guía, la frase del candado y sus dos botones', () => {
-    const markup = lock(true)
-    expect(markup).toContain('<h1 class="qhead__title">Un hierro particular</h1>')
-    expect(markup).toContain('Misión de Brakmar')
-    expect(markup).toContain('El modo compacto es de Premium')
-    expect(markup).toContain('La guía completa sigue siendo gratis para todo el mundo.')
-    expect(markup).toContain('href="/premium"')
-    expect(markup).toMatch(
-      /<a class="mb-btn mb-btn--secondary" href="\/un-hierro-particular">Ver la guía completa<\/a>/,
-    )
-    expect(markup).toContain('aria-current="page">Modo compacto')
-  })
-
-  it('sin cuenta, además «Entra con tu cuenta», que vuelve a la guía compacta', () => {
-    expect(lock(false)).toContain(
-      `href="/entrar?next=${encodeURIComponent('/compacto/un-hierro-particular')}">Entra con tu cuenta</a>`,
-    )
-    expect(lock(true)).not.toContain('Entra con tu cuenta')
-  })
-
-  it('es un componente de servidor sin la guía: no recibe pasos ni capturas', () => {
-    const element = <CompactLock slug="x" title="x" meta={{}} signedIn={false} />
-    expect(isValidElement(element)).toBe(true)
-    expect(Object.keys(element.props).sort()).toEqual(['meta', 'signedIn', 'slug', 'title'])
   })
 })
