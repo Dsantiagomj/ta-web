@@ -1,4 +1,4 @@
-# Gentleman Guardian Angel: revisión con IA de los archivos del commit contra AGENTS.md.
+# Gentleman Guardian Angel: revisión con IA de los archivos del commit contra AGENTS.md y docs/agents/.
 # https://github.com/Gentleman-Programming/gentleman-guardian-angel
 #
 # Proveedor: el CLI de Claude Code. GGA_PROVIDER lo sustituye en una ejecución sin
@@ -16,7 +16,9 @@ FILE_PATTERNS="*.ts,*.tsx,*.js,*.mjs,*.css,*.md"
 # completa.
 EXCLUDE_PATTERNS="pnpm-lock.yaml,payload-types.ts,payload-generated-schema.ts,importMap.js,src/migrations/*,next-env.d.ts,*.d.ts,*.min.js,*.min.css,.next/*,.claude/skills/*,docs/research/url-map.md"
 
-RULES_FILE="AGENTS.md"
+# Las reglas van repartidas entre AGENTS.md y docs/agents/: el hook las junta en un archivo y lo
+# pasa en GGA_RULES (scripts/hooks/gga-review.sh). Un `gga run` a mano lee solo AGENTS.md.
+RULES_FILE="${GGA_RULES:-AGENTS.md}"
 
 # Una respuesta ambigua del modelo cuenta como fallo.
 STRICT_MODE="true"

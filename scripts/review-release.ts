@@ -330,7 +330,11 @@ try {
   if (existsSync(paths.worktree)) throw new Error(`${paths.worktree} ya existe; no la toco.`)
   git(['worktree', 'add', '--detach', paths.worktree, sha], repoRoot)
   created = true
-  rules = git(['show', `${sha}:AGENTS.md`])
+  // Las reglas del repositorio: AGENTS.md y el archivo de cada área.
+  const ruleFiles = git(['ls-tree', '--name-only', sha, 'AGENTS.md', 'docs/agents/'])
+    .split('\n')
+    .filter((file) => file.endsWith('.md'))
+  rules = ruleFiles.map((file) => git(['show', `${sha}:${file}`])).join('\n\n')
   console.log(`Revisando ${batches.length} tandas con ${model}, ${jobs} a la vez…`)
   results = await mapWithConcurrency(batches, jobs, reviewBatch)
 } finally {
