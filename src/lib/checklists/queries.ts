@@ -6,6 +6,7 @@ import type { Checklist, Media, QuestGuide } from '@/payload-types'
 
 import { torreLevel } from '@/lib/derive/weights'
 import { SITE_LOCALE } from '@/lib/site/locale'
+import { LINKED_PAGES } from '@/lib/site/linked-pages'
 import { readAccess, VISITOR, type PreviewOptions } from '@/lib/site/read-access'
 
 import { compactChecklistData } from './compact'
@@ -416,6 +417,8 @@ export async function readChecklist(
   { preview }: PreviewOptions = {},
 ): Promise<Omit<ChecklistData, 'siteUrl'> | null> {
   const checklist = await findChecklist(payload, slug, preview, 3, {
+    // Las páginas que enlazan sus textos y la guía de un tramo: lo de su enlace.
+    ...LINKED_PAGES,
     quests: { dofusId: true, name: true, levelMin: true },
     // Con la corrección de Torre de cada dato del juego (src/lib/game-data/correction.ts).
     items: { dofusId: true, name: true, image: true, correction: true },
@@ -423,8 +426,6 @@ export async function readChecklist(
     npcs: { name: true, renderRight: true, correction: true },
     monsters: { dofusId: true, name: true, image: true, correction: true },
     'dofus-guides': { name: true, slug: true, state: true, color: true, dofus: true, egg: true },
-    // La guía que enlaza un tramo: solo su slug, no el documento entero.
-    'quest-guides': { slug: true },
   })
   if (!checklist) return null
   // Una checklist de almas (el Ocre) no tiene pasos: sus almas salen de su misión.

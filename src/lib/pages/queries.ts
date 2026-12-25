@@ -5,6 +5,7 @@
 import type { Payload } from 'payload'
 
 import { isGuideSlug } from '@/lib/guides/slug'
+import { LINKED_PAGES } from '@/lib/site/linked-pages'
 import { readAccess, VISITOR, type PreviewOptions } from '@/lib/site/read-access'
 import type { Page } from '@/payload-types'
 
@@ -24,7 +25,7 @@ export async function readSitePage(
   const { docs } = await payload.find({
     collection: 'pages',
     where: { slug: { equals: slug } },
-    populate: { pages: { title: true, slug: true, state: true, legacyHref: true } },
+    populate: { ...LINKED_PAGES, pages: { title: true, ...LINKED_PAGES.pages } },
     depth: 2,
     limit: 1,
     pagination: false,

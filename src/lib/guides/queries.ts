@@ -3,6 +3,7 @@
 
 import type { Payload } from 'payload'
 
+import { LINKED_PAGES } from '@/lib/site/linked-pages'
 import { readAccess, VISITOR, type PreviewOptions } from '@/lib/site/read-access'
 import type { Npc, Quest, QuestGuide } from '@/payload-types'
 
@@ -23,6 +24,7 @@ export async function findGuideBySlug(
   const { docs } = await payload.find({
     collection: 'quest-guides',
     where: { slug: { equals: slug } },
+    populate: LINKED_PAGES,
     depth: GUIDE_DEPTH,
     limit: 1,
     pagination: false,
@@ -82,6 +84,7 @@ export async function findNextQuest(
   const guides = await payload.find({
     collection: 'quest-guides',
     where: { quest: { equals: quest.id } },
+    populate: LINKED_PAGES,
     depth: 1,
     limit: 1,
     pagination: false,
