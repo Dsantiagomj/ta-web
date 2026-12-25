@@ -4,7 +4,7 @@ Share cards, structured data, dates, the sitemap and old URLs. A rule that names
 
 ## SEO
 
-What search engines and link previews read, all rendered on the server. `/sitemap.xml` is under Sitemap, and the `robots.txt` of dev is in `deploys.md` («Dev is public, never indexed»).
+What search engines and link previews read, all rendered on the server. `/sitemap.xml` is at the end of Redirects, and the `robots.txt` of dev is in `deploys.md` («Dev is public, never indexed»).
 
 | Rule | Detail |
 |---|---|
