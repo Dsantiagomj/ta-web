@@ -618,6 +618,55 @@ test.describe('portada en el móvil: las secciones', () => {
   })
 })
 
+// Qué tarjetas salen lo deciden «Navegación» (ocultar una sección, quitarle «Próximamente») y las
+// cuentas (el planificador): sea cual sea el grupo, ninguna fila se queda con huecos.
+for (const width of [390, 768, 1024, 1440]) {
+  test(`a ${width}px las tarjetas de «Qué vas a encontrar» llenan sus filas, salgan las que salgan`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    const gaps = await page.locator('.areas').evaluate((list) => {
+      const names = [
+        'misiones',
+        'dofus',
+        'checklists',
+        'planificador',
+        'juegos',
+        'clases',
+        'mazmorras',
+        'comunidad',
+      ]
+      // Las que esta base no pinta (el planificador, Clases y Mazmorras) son copias de Juegos.
+      const card = (name: string) => {
+        const own = list.querySelector(`.area--${name}`)
+        if (own) return own
+        const copy = list.querySelector('.area--juegos')!.cloneNode(true) as Element
+        copy.classList.replace('area--juegos', `area--${name}`)
+        return copy
+      }
+      const cards = names.map(card)
+      const found: string[] = []
+      for (let mask = 1; mask < 2 ** cards.length; mask++) {
+        list.replaceChildren(...cards.filter((_, i) => mask & (2 ** i)))
+        const box = list.getBoundingClientRect()
+        const gap = parseFloat(getComputedStyle(list).columnGap)
+        const rows = new Map<number, number>()
+        for (const item of list.children) {
+          const { top, width } = item.getBoundingClientRect()
+          const row = Math.round(top)
+          rows.set(row, (rows.get(row) ?? -gap) + width + gap)
+        }
+        if ([...rows.values()].some((filled) => Math.abs(filled - box.width) > 1)) {
+          found.push(names.filter((_, i) => mask & (2 ** i)).join(', '))
+        }
+      }
+      return found
+    })
+    expect(gaps).toEqual([])
+  })
+}
+
 // El hero no se mueve mientras llega el HTML. La cabecera bloquea el analizador hasta que
 // cargan las hojas (su script de modo va detrás de ellas); luego Chrome analiza el resto y
 // puede pintar con el hero a medias. Si el texto iba antes que la isla en el HTML y la isla

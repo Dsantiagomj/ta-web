@@ -943,7 +943,7 @@
   transform: translateX(0.25rem);
 }
 
-/* ---------- Qué vas a encontrar: el cartel, dos tarjetas grandes y tres pequeñas ---------- */
+/* ---------- Qué vas a encontrar: el cartel y las tarjetas ---------- */
 .areas {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -964,13 +964,20 @@
   }
 }
 
-/* Comunidad lleva sus propios enlaces: en dos columnas, su fila es entera. */
+/* Qué tarjetas salen lo decide Torre en «Navegación»: con cualquier número, las filas se llenan.
+   En dos columnas, Comunidad lleva su propia fila (tiene sus enlaces y va la última); si las
+   demás son impares, la última de ellas también. */
 @media (max-width: 63.99rem) {
-  .area--comunidad {
+  .area--comunidad,
+  .area:nth-child(odd of .area:not(.areas__big, .area--comunidad)):nth-last-child(
+      1 of .area:not(.areas__big, .area--comunidad)
+    ) {
     grid-column: 1 / -1;
   }
 }
 
+/* Desde 1024px van de dos en dos; si son impares, las tres últimas comparten fila, y una sola
+   la ocupa entera. */
 @media (min-width: 64rem) {
   .areas {
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -980,14 +987,13 @@
     grid-column: span 3;
   }
 
-  .area.area--small {
+  .area:nth-child(odd of .area:not(.areas__big)):nth-last-child(3),
+  .area:nth-child(odd of .area:not(.areas__big)):nth-last-child(3) ~ .area {
     grid-column: span 2;
   }
 
-  /* Si solo quedan dos pequeñas (sin cuentas no hay planificador), a media fila cada una. */
-  .area:not(.area--small) + .area--small:nth-last-child(2),
-  .area:not(.area--small) + .area--small:nth-last-child(2) + .area--small {
-    grid-column: span 3;
+  .area:nth-child(1 of .area:not(.areas__big)):last-child {
+    grid-column: 1 / -1;
   }
 }
 
@@ -1187,7 +1193,13 @@
     display: none;
   }
 
-  .areas > li.area--comunidad .area__art {
+  /* La que ocupa una fila entera, apaisada: cuadrada llenaría la pantalla. */
+  .areas > li.area--comunidad .area__art,
+  .areas
+    > li:nth-child(odd of .area:not(.areas__big, .area--comunidad)):nth-last-child(
+      1 of .area:not(.areas__big, .area--comunidad)
+    )
+    .area__art {
     aspect-ratio: 2.2;
   }
 }
