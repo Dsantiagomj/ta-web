@@ -35,6 +35,7 @@ export function PremiumLock({
           </span>
           <span>{children}</span>
         </p>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- carga entera a propósito (DESIGN.md, Motion) */}
         <a className="mb-btn mb-btn--secondary" href={PREMIUM_HREF}>
           {premiumStrings.seePremium}
         </a>
@@ -47,7 +48,9 @@ export function PremiumLock({
         <LockIcon />
       </span>
       <span>
-        {children} <a href={PREMIUM_HREF}>{premiumStrings.seePremium}</a>
+        {children}{' '}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- carga entera a propósito (DESIGN.md, Motion) */}
+        <a href={PREMIUM_HREF}>{premiumStrings.seePremium}</a>
       </span>
     </p>
   )
