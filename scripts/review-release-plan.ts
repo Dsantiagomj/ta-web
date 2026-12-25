@@ -231,7 +231,7 @@ export function releasePaths(repoRoot: string, since: string, shortSha: string, 
   }
 }
 
-/** El prompt de una tanda: las reglas de AGENTS.md, qué revisar, el formato y el diff. */
+/** El prompt de una tanda: las reglas de AGENTS.md y docs/agents/, qué revisar, el formato y el diff. */
 export function buildReviewPrompt(input: {
   rules: string
   range: string
@@ -256,7 +256,7 @@ Report only real defects introduced or exposed by this diff:
 - security problems (auth, access control, injection, secrets, data exposure)
 - data loss or corruption (migrations, writes, deletes, imports)
 - broken contracts between modules, APIs, the database and the UI
-- violations of the coding standards below (AGENTS.md)
+- violations of the coding standards below (AGENTS.md and docs/agents/)
 Ignore style nits, naming preferences and anything already wrong before this diff unless the
 diff makes it worse.
 
@@ -266,7 +266,7 @@ consciously accepted before release. After the status line, list each finding as
 \`path:line - severity (critical, high, medium, low) - what is wrong and why\`. Write the
 findings in Spanish. With no findings, write one line saying so.
 
-## Coding standards (AGENTS.md)
+## Coding standards (AGENTS.md and docs/agents/)
 
 ${input.rules.trim()}
 

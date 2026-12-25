@@ -12,4 +12,9 @@ fi
 # GGA_CLAUDE_MODEL lo cambia.
 export ANTHROPIC_MODEL="${GGA_CLAUDE_MODEL:-claude-sonnet-5-5}"
 
+# Todas las reglas en un archivo: gga solo lee uno (.gga). Va dentro de .git, sin versionar.
+GGA_RULES="$(git rev-parse --absolute-git-dir)/gga-rules.md"
+cat AGENTS.md docs/agents/*.md >"$GGA_RULES" || exit 1
+export GGA_RULES
+
 exec gga run
