@@ -323,7 +323,12 @@ test.describe('cabecera', () => {
     await expect(page.locator('.spill kbd')).toBeVisible()
     // La pista sale solo si cabe entera junto a «Ctrl K»; si no, queda «Buscar», nunca cortada.
     const hint = page.locator('.spill__hint')
-    const fits = () => page.$eval('.spill > span', (span) => span.scrollWidth <= span.clientWidth)
+    // Ni por los lados ni por abajo, donde se perdería la cola de la «g».
+    const fits = () =>
+      page.$eval(
+        '.spill > span',
+        (span) => span.scrollWidth <= span.clientWidth && span.scrollHeight <= span.clientHeight,
+      )
     await page.setViewportSize({ width: 1728, height: 900 })
     await expect(hint).toBeVisible()
     await expect(pill).toHaveText(/^Buscar misiones, logros, Dofus/)
