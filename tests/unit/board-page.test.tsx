@@ -57,8 +57,12 @@ const button = (name: string, within = '.tb-win') =>
   [...document.querySelectorAll<HTMLButtonElement>(`${within} button`)].find((one) =>
     (one.getAttribute('aria-label') ?? one.textContent)!.startsWith(name),
   )!
+/** El campo que se llama así, por `aria-label` o por su etiqueta. */
 const select = (label: string) =>
-  document.querySelector<HTMLSelectElement>(`select[aria-label="${label}"]`)!
+  document.querySelector<HTMLElement>(`select[aria-label="${label}"]`) ??
+  document.getElementById(
+    [...document.querySelectorAll('label')].find((one) => one.textContent === label)!.htmlFor,
+  )!
 /** Espera a que se cumpla, dejando que se pinte entre un intento y otro. */
 const until = (check: () => void) =>
   vi.waitFor(async () => {
