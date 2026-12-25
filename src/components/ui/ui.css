@@ -464,3 +464,13 @@ dialog[open]::backdrop {
     opacity: 0.5;
   }
 }
+
+/* «Ejemplo»: lo que se enseña de una parte de la web a quien todavía no la usa. */
+.sample-tag {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border: 1px dashed var(--color-accent);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  font: 700 var(--text-xs) / 1.5 var(--font-ui);
+}

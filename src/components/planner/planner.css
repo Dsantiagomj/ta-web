@@ -277,14 +277,9 @@ h3.plan-stop__t > .plan-stop__n {
 .plan-locked > .plan-pick {
   margin-top: 0;
 }
-.plan-ex__tag {
+.plan-ex .sample-tag {
   width: fit-content;
   margin-bottom: 0.25rem;
-  padding: 0.125rem 0.625rem;
-  border: 1px dashed var(--color-accent);
-  border-radius: var(--radius-pill);
-  color: var(--color-ink);
-  font: 700 var(--text-xs) / 1.5 var(--font-ui);
 }
 .plan-ex__cut {
   max-height: 26rem;
