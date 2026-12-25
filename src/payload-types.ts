@@ -4152,7 +4152,7 @@ export interface Navigation {
          */
         visible?: boolean | null;
         /**
-         * Para lo que aún no tiene páginas: solo sale en la portada, apagado y sin enlace.
+         * Para lo que aún no tiene páginas: no sale en la web hasta que quites la marca.
          */
         soon?: boolean | null;
         id?: string | null;

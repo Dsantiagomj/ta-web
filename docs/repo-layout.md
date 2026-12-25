@@ -22,7 +22,7 @@ What each folder of the table in `AGENTS.md` (Repo layout) holds, file by file. 
 - Their fields start with today's text, which lives in `src/lib/site-copy/defaults.ts` (`navigationDefaults` for the menu); an empty field shows that text on the site (`resolveSiteSettings`, `resolveIndexTexts`, `resolveNavigation` in `navigation.ts`, which also drops unknown, repeated or missing rows back to today's menu).
 - A section's key, address, icon and accent stay in code (`SECTION_CODE` in `src/components/site/nav.ts`).
 - The order and visibility apply to the header, the phone menu, the footer and the header search; the home cards follow visibility and «Próximamente» but keep their designed order.
-- A section flagged «Próximamente» shows only on the home page, as a disabled card. Of the rest, Misiones, Dofus, Checklists and Comunidad open a panel and any other is a plain link to its page. Comunidad has no page: it gathers the notice board, the soul trades and Torre's Discord.
+- A section flagged «Próximamente» shows nowhere on the site. Of the rest, Misiones, Dofus, Checklists and Comunidad open a panel and any other is a plain link to its page. Comunidad has no page: it gathers the notice board, the soul trades and Torre's Discord.
 - Button labels, screen reader text and error pages stay in each feature's strings module
 
 ## `src/blocks/`

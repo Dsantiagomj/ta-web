@@ -60,7 +60,7 @@ export interface Section {
   icon: GameImage
   /** El acento de la sección (DESIGN.md, Section accents). */
   accent: string
-  /** Aún sin páginas: solo sale en la portada, apagada y con «Próximamente». */
+  /** Aún sin páginas: no sale en la web hasta que Torre le quite «Próximamente». */
   soon?: true
 }
 
@@ -210,8 +210,8 @@ export function navSection({
 }
 
 // Las secciones de siempre, en su orden: las del menú mientras Torre no guarde «Navegación».
-// Clases y Mazmorras aún no tienen páginas aquí: solo salen en la portada, apagadas,
-// hasta que Torre les quite «Próximamente». Sus listas siguen aquí para cuando lleguen.
+// Clases y Mazmorras aún no tienen páginas aquí: no salen en la web hasta que Torre
+// les quite «Próximamente». Sus listas siguen aquí para cuando lleguen.
 export const SECTIONS: Section[] = navigationDefaults.sections.map(navSection)
 
 export const section = <K extends SectionKey>(key: K) =>

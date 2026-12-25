@@ -116,8 +116,7 @@ export const siteCopyStrings = {
     },
     soon: {
       label: 'Próximamente',
-      description:
-        'Para lo que aún no tiene páginas: solo sale en la portada, apagado y sin enlace.',
+      description: 'Para lo que aún no tiene páginas: no sale en la web hasta que quites la marca.',
     },
     featured: {
       label: 'Dofus destacados',

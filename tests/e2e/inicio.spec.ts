@@ -470,25 +470,29 @@ test.describe('portada: las secciones', () => {
     expect(await banner.textContent()).not.toMatch(/\d\.\d{3}/)
   })
 
-  test('cada tarjeta es un solo enlace, su título, y va adonde va el menú', async ({ page }) => {
+  test('cada tarjeta va adonde va el menú; Comunidad, a sus sitios', async ({ page }) => {
     await open(page)
     const section = page.getByRole('region', { name: 'Qué vas a encontrar' })
-    const links = section.getByRole('link')
-    await expect(links).toHaveText(['Misiones y logros', 'Guías de Dofus', 'Checklists'])
-    // Clases y Mazmorras aún no tienen páginas: salen apagadas, sin enlace.
-    for (const name of ['Clases', 'Mazmorras']) {
-      const card = section.locator('.area--soon', { hasText: name })
-      await expect(card).toContainText('Próximamente')
-      await expect(card.getByRole('link')).toHaveCount(0)
-    }
+    // Clases y Mazmorras esperan a tener páginas. Aquí las cuentas están apagadas: ni el
+    // planificador ni los sitios de Comunidad salen, solo el Discord de Torre.
+    await expect(section.getByRole('heading', { level: 3 })).toHaveText([
+      'Misiones y logros',
+      'Guías de Dofus',
+      'Checklists',
+      'Juegos',
+      'Comunidad',
+    ])
+    await expect(section).not.toContainText('Próximamente')
+    const titles = section.getByRole('heading', { level: 3 }).getByRole('link')
     const footerLinks = page.getByRole('navigation', { name: 'Explorar' }).getByRole('link')
     const menu = await footerLinks.evaluateAll((as) => as.map((a) => a.getAttribute('href')))
-    const cards = await links.evaluateAll((as) => as.map((a) => a.getAttribute('href')))
-    // Las tarjetas son las guías: los juegos no tienen, ni Premium ni «Novedades», que cierran
-    // Explorar.
-    expect([...cards, '/juegos', '/premium', '/novedades']).toEqual(menu)
+    const cards = await titles.evaluateAll((as) => as.map((a) => a.getAttribute('href')))
+    // Premium y «Novedades», que cierran Explorar, no tienen tarjeta.
+    expect([...cards, '/premium', '/novedades']).toEqual(menu)
     // El enlace cubre la tarjeta: un clic en el arte la abre.
-    await expect(links.nth(1)).toHaveAccessibleDescription(/Lo que pide cada Dofus/)
+    await expect(titles.nth(1)).toHaveAccessibleDescription(/Lo que pide cada Dofus/)
+    const discord = section.getByRole('link', { name: 'Discord (se abre en otra pestaña)' })
+    await expect(discord).toHaveAttribute('target', '_blank')
   })
 
   test('al señalar un punto de la guía, su parte se enmarca; los números no tapan texto', async ({
@@ -593,11 +597,22 @@ test.describe('portada: las secciones', () => {
 test.describe('portada en el móvil: las secciones', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  test('las cuatro tarjetas van en 2 × 2 con solo el título', async ({ page }) => {
+  test('las tarjetas van de dos en dos con solo el título, y Comunidad en su fila', async ({
+    page,
+  }) => {
     await open(page)
     const cards = page.locator('.areas > li:not(.areas__big)')
-    const boxes = await cards.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left))
-    expect(new Set(boxes.map(Math.round)).size).toBe(2)
+    const boxes = await cards.evaluateAll((els) =>
+      els.map((e) => {
+        const { left, width } = e.getBoundingClientRect()
+        return { left: Math.round(left), width: Math.round(width) }
+      }),
+    )
+    expect(new Set(boxes.map((box) => box.left)).size).toBe(2)
+    expect(boxes.at(-1)!.width).toBeGreaterThan(boxes[0]!.width * 2)
+    // Su dibujo es apaisado: cuadrado llenaría la pantalla entera.
+    const art = (await cards.last().locator('.area__art').boundingBox())!
+    expect(art.width).toBeGreaterThan(art.height * 2)
     await expect(cards.first().locator('.area__d')).toBeHidden()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   })

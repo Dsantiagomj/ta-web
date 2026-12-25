@@ -943,7 +943,7 @@
   transform: translateX(0.25rem);
 }
 
-/* ---------- Qué vas a encontrar: el cartel y cuatro tarjetas, cada una un solo enlace ---------- */
+/* ---------- Qué vas a encontrar: el cartel, dos tarjetas grandes y tres pequeñas ---------- */
 .areas {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -964,9 +964,35 @@
   }
 }
 
+/* Comunidad lleva sus propios enlaces: en dos columnas, su fila es entera. */
+@media (max-width: 63.99rem) {
+  .area--comunidad {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 64rem) {
+  .areas {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .area:not(.areas__big) {
+    grid-column: span 3;
+  }
+
+  .area.area--small {
+    grid-column: span 2;
+  }
+
+  /* Si solo quedan dos pequeñas (sin cuentas no hay planificador), a media fila cada una. */
+  .area:not(.area--small) + .area--small:nth-last-child(2),
+  .area:not(.area--small) + .area--small:nth-last-child(2) + .area--small {
+    grid-column: span 3;
+  }
+}
+
 @media (min-width: 80rem) {
   .areas {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 3.5rem 1.75rem;
     margin-top: 3.5rem;
   }
@@ -1007,20 +1033,6 @@
 
 .area__t {
   font: 700 1.5rem/1.2 var(--font-ui);
-}
-
-/* Clases y Mazmorras, aún sin páginas: el arte apagado, sin enlace ni efecto al pasar. */
-.area--soon .area__t {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  row-gap: 0.25rem;
-  color: var(--color-ink-2);
-}
-
-.area--soon .area__art {
-  filter: grayscale(1);
-  opacity: 0.55;
 }
 
 .area__d {
@@ -1118,7 +1130,48 @@
     drop-shadow(0 0.25rem 0.5rem rgb(0 0 0 / 0.18));
 }
 
-/* Móvil: 2 × 2 de arte cuadrado con solo el título; la frase sigue siendo la descripción. */
+/* El monstruo por adivinar: solo su silueta, con un halo que la separa del mapa. */
+.area__fig--shade {
+  height: 82%;
+  filter: brightness(0) drop-shadow(0 0 0.5rem rgb(255 255 255 / 0.55));
+}
+
+[data-mode='light'] .area__fig--shade {
+  filter: brightness(0) drop-shadow(0 0 0.5rem rgb(255 255 255 / 0.9));
+}
+
+/* Los sitios de Comunidad, bajo la frase. */
+.area__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.area__links a {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  font: 600 0.9375rem/1.1 var(--font-ui);
+  text-decoration: none;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.area__links a:hover {
+  border-color: var(--color-section);
+}
+
+.area__links svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* Móvil: de dos en dos, arte cuadrado y solo el título; la frase sigue siendo la descripción. */
 @media (max-width: 39.99rem) {
   .areas > li:not(.areas__big) .area__art {
     height: auto;
@@ -1132,6 +1185,10 @@
 
   .areas > li:not(.areas__big) .area__d {
     display: none;
+  }
+
+  .areas > li.area--comunidad .area__art {
+    aspect-ratio: 2.2;
   }
 }
 
@@ -1248,6 +1305,131 @@
 [data-mode='light'] .trio-eggs img {
   filter: drop-shadow(0 0 0.625rem color-mix(in srgb, var(--color-section) 35%, transparent))
     drop-shadow(0 0.25rem 0.5rem rgb(0 0 0 / 0.18));
+}
+
+/* Planificador: tres Dofus y las paradas de su ruta, en orden. */
+.route {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 0.375rem;
+  color: var(--color-ink);
+  font: 600 0.9375rem/1.2 var(--font-ui);
+}
+
+.route__eggs {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.375rem;
+}
+
+.route__eggs img {
+  width: 3rem;
+  height: 3rem;
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.route__stop {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  padding: 0.25rem 0.875rem 0.25rem 0.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-raised);
+  white-space: nowrap;
+}
+
+.route__n {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-bg);
+  font: 700 0.75rem/1 var(--font-ui);
+}
+
+@media (max-width: 39.99rem) {
+  .route {
+    gap: 0.25rem;
+    font-size: clamp(0.625rem, 3.2vw, 0.8125rem);
+  }
+
+  .route__eggs {
+    margin-bottom: 0.125rem;
+  }
+
+  .route__eggs img {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .route__stop {
+    gap: 0.375rem;
+    padding: 0.1875rem 0.5rem 0.1875rem 0.1875rem;
+  }
+
+  .route__n {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+/* Comunidad: seis personajes alrededor del tablero. */
+.crew {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  place-content: center;
+  gap: 0.625rem 5.5rem;
+}
+
+.crew__face {
+  overflow: hidden;
+  width: 3rem;
+  height: 3rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, var(--color-raised), var(--color-well) 70%);
+}
+
+.crew__face img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.crew__face:nth-child(3) {
+  translate: -1.5rem 0;
+}
+
+.crew__face:nth-child(4) {
+  translate: 1.5rem 0;
+}
+
+.crew__board {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4rem;
+  height: 4rem;
+  translate: -50% -50%;
+}
+
+@media (max-width: 39.99rem) {
+  .crew__face {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .crew__board {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
 }
 
 /* Clases: seis cabezas en casillas redondas, dos filas de tres. */
@@ -1394,30 +1576,34 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .area:not(.area--soon) .area__scene {
+  .area:has(.area__a) .area__scene {
     transform: scale(1.04);
   }
 
-  .area:not(.area--soon):hover .area__scene {
+  .area:has(.area__a):hover .area__scene {
     transform: none;
   }
 
-  .area:not(.area--soon):hover .area__zone::after {
+  .area:has(.area__a):hover .area__zone::after {
     box-shadow:
       inset 0 0 0 2px var(--color-section),
       0 0 0 0.25rem color-mix(in srgb, var(--color-section) 22%, transparent);
   }
 
-  .area:not(.area--soon):hover .area__fig,
-  .area:not(.area--soon):hover .cast__p {
+  .area:has(.area__a):hover .area__fig,
+  .area:has(.area__a):hover .cast__p {
     transform: translateY(-0.375rem) scale(1.03);
   }
 
-  .area:not(.area--soon):hover .trio-eggs img {
+  .area:has(.area__a):hover .route__eggs img {
+    transform: translateY(-0.25rem);
+  }
+
+  .area:has(.area__a):hover .trio-eggs img {
     transform: translateY(-0.375rem) rotate(-6deg);
   }
 
-  .area:not(.area--soon):hover .heads__slot img {
+  .area:has(.area__a):hover .heads__slot img {
     transform: scale(1.08);
   }
 

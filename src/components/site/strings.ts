@@ -40,8 +40,6 @@ export const siteShellStrings = {
     discord: 'Discord',
     kofi: 'Ko-fi',
   },
-  /** La etiqueta de lo que aún no tiene página, en la portada: Clases y Mazmorras. */
-  soon: 'Próximamente',
   /** Lo que lee un lector de pantalla tras el nombre de un Dofus que Torre aún no tiene escrito. */
   preparing: ' (en preparación)',
   /** Lo que lee un lector de pantalla tras una checklist que aún enlaza a Squarespace. */
