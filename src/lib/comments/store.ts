@@ -48,8 +48,8 @@ export type HiddenBy = 'reports' | 'moderator' | 'block'
 
 export const isCommentId = isUuid
 
-// El autor firma con su personaje por defecto (nombre y cabeza de clase); sin personaje, con
-// el nombre de la cuenta.
+// El autor firma con su personaje por defecto (nombre y cabeza de clase). Publicar pide tener uno;
+// el nombre de la cuenta solo sale en los comentarios de antes de pedirlo.
 const authorColumns = {
   accountName: member.name,
   profileName: memberProfile.name,
@@ -71,13 +71,21 @@ function toAuthor(row: {
   }
 }
 
-/** Con qué nombre y cabeza firma un miembro, o `null` si ya no existe. */
+/**
+ * Con qué nombre y cabeza firma un miembro lo que publique, o `null` si aún no tiene personaje: el
+ * provisional sin clase no cuenta (`hasCharacter`).
+ */
 export async function commentAuthor(db: Drizzle, memberId: string): Promise<CommentAuthor | null> {
   const [row] = await db
     .select(authorColumns)
     .from(member)
-    .leftJoin(memberProfile, profileJoin)
-    .where(eq(member.id, memberId))
+    .innerJoin(memberProfile, profileJoin)
+    .where(
+      and(
+        eq(member.id, memberId),
+        sql`exists (select 1 from ${memberProfile} as made where made.member_id = ${memberId} and made.breed_id is not null)`,
+      ),
+    )
   return row ? toAuthor(row) : null
 }
 

@@ -40,7 +40,7 @@ const created: string[] = []
 let nextGuide = 900_000 + Math.floor(Math.random() * 90_000)
 const guide = () => nextGuide++
 
-async function newMember(profile?: { name: string; breedId: number; gender: 'm' | 'f' }) {
+async function newMember(profile?: { name: string; breedId?: number; gender?: 'm' | 'f' }) {
   const id = randomUUID()
   created.push(id)
   await db().execute(sql`
@@ -48,7 +48,7 @@ async function newMember(profile?: { name: string; breedId: number; gender: 'm' 
   if (profile) {
     await db().execute(sql`
       INSERT INTO member_profile (member_id, name, is_default, breed_id, gender)
-      VALUES (${id}, ${profile.name}, true, ${profile.breedId}, ${profile.gender})`)
+      VALUES (${id}, ${profile.name}, true, ${profile.breedId ?? null}, ${profile.gender ?? null})`)
   }
   return id
 }
@@ -79,10 +79,22 @@ describe('autor', () => {
     })
   })
 
-  it('sin personaje, con el nombre de la cuenta y sin cabeza', async () => {
-    const id = await newMember()
+  it('sin personaje, o con el provisional sin clase, no firma nadie', async () => {
+    const nobody = await newMember()
+    const unfinished = await newMember({ name: 'Principal' })
 
-    expect(await commentAuthor(db(), id)).toEqual({ name: 'Cuenta', head: null })
+    expect(await commentAuthor(db(), nobody)).toBeNull()
+    expect(await commentAuthor(db(), unfinished)).toBeNull()
+  })
+
+  it('lo publicado antes de pedir un personaje conserva el nombre con el que salió', async () => {
+    const id = await newMember()
+    const guideId = guide()
+    await createComment(db(), { memberId: id, guideId, body: 'De antes' }, 1_000)
+
+    const { comments } = await listGuideComments(db(), guideId, { now: 1_000 })
+
+    expect(comments).toMatchObject([{ body: 'De antes', author: { name: 'Cuenta', head: null } }])
   })
 })
 

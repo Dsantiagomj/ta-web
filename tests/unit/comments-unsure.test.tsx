@@ -55,6 +55,44 @@ afterEach(async () => {
   host.remove()
 })
 
+describe('un miembro sin personaje', () => {
+  const nobody = page({ signedIn: true, canWrite: true, author: null }, false)
+  const link = () => host.querySelector<HTMLAnchorElement>('.cmt-gate a')
+
+  it('lee los comentarios y, en vez de la caja, ve cómo crearlo y volver aquí', async () => {
+    history.replaceState(null, '', '/pan-de-trigo')
+    answers = { [OWN]: nobody }
+    await open()
+    expect(text()).toContain('Comentario c1')
+    expect(host.querySelector('textarea')).toBeNull()
+    expect(host.querySelector('.cmt-gate')?.textContent).toBe(
+      'Crea tu personaje para comentar. Tus comentarios salen con su nombre, no con el de tu cuenta.Crear mi personaje',
+    )
+    expect(link()?.getAttribute('href')).toBe(
+      '/cuenta/bienvenida?next=%2Fpan-de-trigo%23comentarios',
+    )
+  })
+
+  it('si se queda sin él con la guía abierta, al publicar sale el mismo aviso', async () => {
+    answers = {
+      [OWN]: own,
+      '/api/comentarios': { status: 409, data: { error: 'character_required' } },
+    }
+    await open()
+    const field = host.querySelector('textarea')!
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(
+        field,
+        'Llevad pan.',
+      )
+      field.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await press('Publicar')
+    expect(host.querySelector('textarea')).toBeNull()
+    expect(link()?.textContent).toBe('Crear mi personaje')
+  })
+})
+
 describe('si falla lo del miembro', () => {
   it('se leen los comentarios y la caja dice que no se comprobó la cuenta', async () => {
     answers = { [OWN]: failed, [PUBLIC]: page({ signedIn: false }, false) }

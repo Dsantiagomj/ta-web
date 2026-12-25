@@ -2,12 +2,14 @@
 
 // La isla de comentarios de una guía de misión (DESIGN.md, Quest comments). La guía sigue
 // siendo ISR; esto lo carga PageEnhancements con `import()` cuando el lector se acerca a la
-// sección y lo pinta con un portal. React y fetch, sin librerías, y nada de src/components/ui/
-// ni de react-dom/client: las guías viven cerca del presupuesto de 155 KB de JavaScript.
+// sección y lo pinta con un portal. React y fetch, sin librerías ni react-dom/client: las guías
+// viven cerca del presupuesto de 155 KB de JavaScript. De src/components/ui/ solo entran el
+// diálogo y el aviso, que son uno para toda la web.
 import { useId, useRef, useState } from 'react'
 
 import { Dialog } from '@/components/ui/Dialog'
 import { showToast } from '@/components/ui/toast'
+import { welcomeHref } from '@/lib/members/client/character'
 import { entrarHref } from '@/lib/members/client/next-path'
 
 import { CommentItem } from './CommentItem'
@@ -49,7 +51,7 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
   const opened = useRef(0)
 
   const signedIn = viewer?.signedIn === true
-  const entrar = () => entrarHref(`${location.pathname}${location.search}#comentarios`)
+  const here = () => `${location.pathname}${location.search}#comentarios`
 
   return (
     <div className="cmts-island" aria-busy={state === 'loading' || checking}>
@@ -73,12 +75,25 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
             <strong>{s.gate.lead}</strong>
             {s.gate.rest}
           </p>
-          <a className="cmt-btn" data-tone="primary" href={entrar()}>
+          <a className="cmt-btn" data-tone="primary" href={entrarHref(here())}>
             {s.gate.enter}
           </a>
         </div>
       )}
-      {viewer?.signedIn && viewer.canWrite && <Composer author={viewer.author} onPost={post} />}
+      {viewer?.signedIn && viewer.canWrite && viewer.author && (
+        <Composer author={viewer.author} onPost={post} />
+      )}
+      {viewer?.signedIn && viewer.canWrite && !viewer.author && (
+        <div className="card cmt-gate">
+          <p>
+            <strong>{s.character.lead}</strong>
+            {s.character.rest}
+          </p>
+          <a className="cmt-btn" data-tone="primary" href={welcomeHref(here())}>
+            {s.character.create}
+          </a>
+        </div>
+      )}
       {viewer?.signedIn && !viewer.canWrite && (
         <p className="card cmt-gate cmt-gate--note">{s.blocked}</p>
       )}

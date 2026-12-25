@@ -20,7 +20,7 @@ import {
   handleProgressGet,
   handleProgressPost,
 } from '@/lib/members/progress-http'
-import { member, memberEntitlement } from '@/lib/members/schema'
+import { member, memberEntitlement, memberProfile } from '@/lib/members/schema'
 import { handleSavedGuidePut } from '@/lib/saved-guides/http'
 
 import { startPayload } from './payload'
@@ -88,6 +88,10 @@ async function newMember(prefix = 'borrada') {
     status: 'active',
     currentPeriodEnd: new Date(Date.now() + 86_400_000),
   })
+  // Con personaje: comentar lo pide.
+  await payload.db.drizzle
+    .insert(memberProfile)
+    .values({ memberId: id, name: 'Lin', breedId: 12, gender: 'f', isDefault: true })
   return { id, headers: await test.getAuthHeaders({ userId: id }) }
 }
 
