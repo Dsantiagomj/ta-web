@@ -144,14 +144,16 @@ test('en una pantalla baja se llega al final del menú y de la lista de personaj
     await page.locator('.acct-btn').click()
     const change = menu.locator('.acct-now')
     await expect(change).toBeVisible()
+    // Entera, salvo la fracción de píxel que deja el redondeo del desplazamiento.
+    const whole = { ratio: 0.99 }
     const bottom = () => menu.evaluate((el) => el.getBoundingClientRect().bottom)
     await expect.poll(bottom).toBeLessThanOrEqual(viewport.height)
     for (const row of [
-      menu.getByRole('link', { name: 'Mi cuenta' }),
+      menu.getByRole('link', { name: 'Resumen y ajustes' }),
       menu.getByRole('button', { name: 'Cerrar sesión' }),
     ]) {
       await row.scrollIntoViewIfNeeded()
-      await expect(row).toBeInViewport({ ratio: 1 })
+      await expect(row).toBeInViewport(whole)
     }
 
     await change.click()
@@ -162,7 +164,7 @@ test('en una pantalla baja se llega al final del menú y de la lista de personaj
       menu.getByRole('link', { name: 'Tus personajes' }),
     ]) {
       await row.scrollIntoViewIfNeeded()
-      await expect(row).toBeInViewport({ ratio: 1 })
+      await expect(row).toBeInViewport(whole)
     }
   }
   await context.close()

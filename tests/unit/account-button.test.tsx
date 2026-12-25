@@ -212,9 +212,10 @@ describe('AccountButton', () => {
     expect(open.querySelector('.acct-menu__char')?.textContent).toBe('Kiwi · Draconiros')
     expect(open.textContent).not.toContain('mariana@ejemplo.test')
     expect(links()).toEqual([
-      ['Cuenta gratisVer Premium', '/cuenta/suscripcion'],
-      ['Guías guardadas', '/guardadas'],
-      ['Mi cuenta', '/cuenta'],
+      ['Planificador Premium', '/planificador'],
+      ['Guías guardadas Premium', '/guardadas'],
+      ['Resumen y ajustes', '/cuenta'],
+      ['Cuenta gratis Ver Premium', '/cuenta/suscripcion'],
     ])
 
     await act(async () => {
@@ -230,9 +231,10 @@ describe('AccountButton', () => {
     expect(menu()!.querySelector('.acct-menu__char')?.textContent).toBe('Aún sin personaje')
     expect(links()).toEqual([
       ['Crea tu personajeTu progreso se guarda con él.', '/cuenta/bienvenida'],
-      ['Cuenta gratisVer Premium', '/cuenta/suscripcion'],
-      ['Guías guardadas', '/guardadas'],
-      ['Mi cuenta', '/cuenta'],
+      ['Planificador Premium', '/planificador'],
+      ['Guías guardadas Premium', '/guardadas'],
+      ['Resumen y ajustes', '/cuenta'],
+      ['Cuenta gratis Ver Premium', '/cuenta/suscripcion'],
     ])
   })
 
@@ -252,7 +254,7 @@ describe('AccountButton', () => {
       })
     }
     window.removeEventListener('click', spy)
-    expect(prevented).toEqual([false, false, false, false])
+    expect(prevented).toEqual([false, false, false, false, false])
     expect(push).not.toHaveBeenCalled()
   })
 
@@ -265,7 +267,7 @@ describe('AccountButton', () => {
       expect(row.getAttribute('href')).toBe('/cuenta/suscripcion')
       expect(row.querySelector('svg')).not.toBeNull()
       expect(row.firstElementChild?.tagName).toBe('svg')
-      expect(row.textContent).toBe('Cuenta gratisVer Premium')
+      expect(row.textContent).toBe('Cuenta gratis Ver Premium')
       expect(row.querySelector('.acct-menu__more')?.textContent).toBe('Ver Premium')
       expect(row.classList.contains('acct-menu__row--prem')).toBe(false)
       expect(host.querySelector('a[href="/premium"]')).toBeNull()
@@ -292,13 +294,13 @@ describe('AccountButton', () => {
       expect(trigger()!.querySelector('.acct-av--ring')).toBeNull()
       await act(async () => trigger()!.click())
       expect(menu()!.querySelector('a.acct-menu__row--plan')?.textContent).toBe(
-        'Cuenta gratisVer Premium',
+        'Cuenta gratis Ver Premium',
       )
       await act(async () => root.unmount())
     }
   })
 
-  it('del aspecto solo el modo: los temas siguen en Mi cuenta, y las filas son el plan, las guías guardadas, Mi cuenta y Cerrar sesión', async () => {
+  it('del aspecto solo el modo: los temas siguen en Mi cuenta, y las filas son las herramientas, el resumen, el plan y Cerrar sesión', async () => {
     await mount(member({ profiles: [kiwi] }))
     await act(async () => trigger()!.click())
     expect(menu()!.textContent).not.toContain('Apariencia')
@@ -306,11 +308,47 @@ describe('AccountButton', () => {
     expect(menu()!.querySelectorAll('[role="switch"]')).toHaveLength(1)
     const rows = [...menu()!.querySelectorAll('.acct-menu__row')].map((row) => row.textContent)
     expect(rows).toEqual([
-      'Cuenta gratisVer Premium',
-      'Guías guardadas',
-      'Mi cuenta',
+      'Planificador Premium',
+      'Guías guardadas Premium',
+      'Resumen y ajustes',
+      'Cuenta gratis Ver Premium',
       'Cerrar sesión',
     ])
+  })
+
+  /** Cada grupo del menú, con su título y sus filas («Modo» es el interruptor). */
+  const groups = () =>
+    [...menu()!.querySelectorAll('[role="group"]')].map((group) => [
+      document.getElementById(group.getAttribute('aria-labelledby')!)?.textContent,
+      ...[...group.querySelectorAll('.acct-menu__row, .acct-mode b')].map((row) => row.textContent),
+    ])
+
+  it('va por grupos: tu actividad, tus herramientas y mi cuenta (AU-31)', async () => {
+    await mount(
+      member({
+        plan: 'premium',
+        profiles: [kiwi],
+        board: { unread: 1, levels: {} },
+        trades: { unread: 0, turns: 1 },
+      }),
+    )
+    await act(async () => trigger()!.click())
+    expect(groups()).toEqual([
+      ['Tu actividad', 'Tablero Te respondieron', 'Intercambio de almas Te toca'],
+      ['Tus herramientas', 'Planificador', 'Guías guardadas'],
+      ['Mi cuenta', 'Resumen y ajustes', 'Cuenta Premium', 'Modo', 'Cerrar sesión'],
+    ])
+  })
+
+  it('sin el tablero ni los intercambios no hay grupo de actividad, y con uno solo va ese', async () => {
+    await mount(member({ profiles: [kiwi] }))
+    await act(async () => trigger()!.click())
+    expect(groups().map(([title]) => title)).toEqual(['Tus herramientas', 'Mi cuenta'])
+    await act(async () => root.unmount())
+
+    await mount(member({ profiles: [kiwi], board: { unread: 0, levels: {} } }))
+    await act(async () => trigger()!.click())
+    expect(groups()[0]).toEqual(['Tu actividad', 'Tablero'])
   })
 
   it('el interruptor de huevos cambia el modo de la página y el nombre lo sigue', async () => {
@@ -418,7 +456,9 @@ describe('AccountButton', () => {
 
   it('sin el tablero encendido no hay fila; encendido, lleva a él y avisa de las respuestas hasta leerlas (C1)', async () => {
     const row = () =>
-      [...menu()!.querySelectorAll('.acct-menu__row')].find((r) => r.textContent === 'Tablero')
+      [...menu()!.querySelectorAll('.acct-menu__row')].find((r) =>
+        r.textContent!.startsWith('Tablero'),
+      )
     await mount(member())
     await act(async () => trigger()!.click())
     expect(row()).toBeUndefined()
@@ -431,13 +471,14 @@ describe('AccountButton', () => {
     )
     await act(async () => trigger()!.click())
     expect(row()!.getAttribute('href')).toBe('/tablero?ver=mios')
-    expect(row()!.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(
-      'Respuestas nuevas',
-    )
+    // Se lee con palabras; el punto es solo para la vista.
+    expect(row()!.textContent).toBe('Tablero Te respondieron')
+    expect(row()!.querySelector('.acct-menu__dot')?.getAttribute('aria-hidden')).toBe('true')
 
     await act(async () => markRead())
     expect(host.querySelector('.acct-btn .acct-dot')).toBeNull()
     expect(row()!.getAttribute('href')).toBe('/tablero')
+    expect(row()!.textContent).toBe('Tablero')
   })
 
   it('se conecta en vivo solo si el servidor avisa, y lo deja al irse (C1)', async () => {
@@ -514,8 +555,8 @@ describe('AccountButton', () => {
       body: null,
     }
     const row = () =>
-      [...menu()!.querySelectorAll('.acct-menu__row')].find(
-        (one) => one.textContent === 'Intercambio de almas',
+      [...menu()!.querySelectorAll('.acct-menu__row')].find((one) =>
+        one.textContent!.startsWith('Intercambio de almas'),
       )
 
     it('apagados no hay fila; encendidos, lleva a ellos, y con algo por mirar, a los propios', async () => {
@@ -538,7 +579,14 @@ describe('AccountButton', () => {
       )
       await act(async () => trigger()!.click())
       expect(row()!.getAttribute('href')).toBe('/intercambios?ver=mios')
-      expect(row()!.querySelector('[role="img"]')).not.toBeNull()
+      expect(row()!.textContent).toBe('Intercambio de almas Te toca')
+      expect(row()!.querySelector('.acct-menu__dot')).not.toBeNull()
+      await act(async () => root.unmount())
+
+      // Algo sin leer que no espera respuesta suya.
+      await mount(member({ trades: { unread: 1, turns: 0 } }))
+      await act(async () => trigger()!.click())
+      expect(row()!.textContent).toBe('Intercambio de almas Algo nuevo')
     })
 
     it('el botón de la lista del Ocre baja solo con su hueco y con los intercambios encendidos', async () => {
