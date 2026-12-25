@@ -1,5 +1,6 @@
+import * as Sentry from '@sentry/nextjs'
 import { headers } from 'next/headers'
-import { redirect } from 'next/navigation'
+import { redirect, unstable_rethrow } from 'next/navigation'
 
 import { loadChecklists } from '@/app/(frontend)/site-data'
 import { accountTabMetadata } from '@/components/members/account-tab-metadata'
@@ -16,12 +17,24 @@ export const dynamic = 'force-dynamic'
 
 export const metadata = accountTabMetadata('/cuenta')
 
+/** Una imagen que no se puede leer no tumba la página: su fila lleva el icono y el fallo va a Sentry. */
+async function orNoImage<T>(read: Promise<T>): Promise<T | null> {
+  try {
+    return await read
+  } catch (error) {
+    unstable_rethrow(error)
+    console.error(error)
+    Sentry.captureException(error, { tags: { area: 'resumen' } })
+    return null
+  }
+}
+
 /** Lo publicado que ponen imagen a las filas; de cada parte, solo si hay algo suyo. */
 async function artOf({ board, trades, groups }: MemberSummary): Promise<SummaryArt> {
   const [places, catalog, checklists] = await Promise.all([
-    board?.posts.length ? readPlaces() : null,
-    trades?.trades.length ? readTradeSoulViews() : null,
-    groups.length > 0 ? loadChecklists() : [],
+    board?.posts.length ? orNoImage(readPlaces()) : null,
+    trades?.trades.length ? orNoImage(readTradeSoulViews()) : null,
+    groups.length > 0 ? orNoImage(loadChecklists()) : null,
   ])
   return {
     targets: new Map(
@@ -34,7 +47,9 @@ async function artOf({ board, trades, groups }: MemberSummary): Promise<SummaryA
     souls: new Map(
       (catalog?.souls ?? []).flatMap(({ id, image }) => (image ? [[id, image] as const] : [])),
     ),
-    checklists: new Map(checklists.flatMap(({ slug, egg }) => (egg ? [[slug, egg] as const] : []))),
+    checklists: new Map(
+      (checklists ?? []).flatMap(({ slug, egg }) => (egg ? [[slug, egg] as const] : [])),
+    ),
   }
 }
 
