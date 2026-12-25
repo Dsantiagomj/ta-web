@@ -77,10 +77,8 @@ describe('los scripts que arrancan Payload', () => {
   // Solo leen, o (seed-e2e) escriben en una base de pruebas antes de arrancar el servidor.
   const WITHOUT_NOTICE = [
     'scripts/dungeon-notes.ts',
-    'scripts/links-legacy.ts',
     'scripts/redirects/build-stub-redirects.ts',
     'scripts/seed-e2e.ts',
-    'scripts/url-map.ts',
   ]
   const scripts = readdirSync('scripts', { recursive: true, encoding: 'utf8' })
     .map((file) => join('scripts', file))
