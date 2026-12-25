@@ -262,7 +262,7 @@ function prerequisiteNotes(legacy: LegacyChecklist): { title: string; text: stri
 
 /**
  * `alternatives` son las misiones de cada fila genérica, por su id antiguo («clase»,
- * «alt:607:1568»; generic.ts): la fila va con la primera y las demás también valen. Una fila
+ * «alt:607:1568»): la fila va con la primera y las demás también valen. Una fila
  * genérica sin ellas se queda fuera y el informe la nombra.
  */
 export function toChecklistDraft(
