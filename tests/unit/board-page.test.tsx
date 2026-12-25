@@ -95,6 +95,8 @@ describe('la página del tablero', () => {
     expect($('[data-post="a1"] [aria-current="true"]')).not.toBeNull()
     expect(document.activeElement).toBe(document.body)
     expect(entries).toHaveLength(1)
+    // La cabecera pinta «Comunidad» en su color (site.css).
+    expect(document.querySelector('main')!.dataset.section).toBe('comunidad')
   })
 
   it('en el móvil enseña la lista; al abrir uno, el botón de atrás vuelve a ella con el foco en él', async () => {

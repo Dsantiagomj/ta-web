@@ -95,6 +95,7 @@ export function TradesPage(props: TradesPageProps) {
     <main
       id="contenido"
       className="tb-page it-page"
+      data-section="comunidad"
       data-detail={character && open ? '' : undefined}
     >
       <header className="tb-hero">

@@ -5,6 +5,7 @@ import { Stroke } from '@/components/board/icons'
 import { boardPageStrings } from '@/components/board/page-strings'
 import { ENTRAR, withNext } from '@/components/members/entrar/links'
 import { GiftLine } from '@/components/members/premium/GiftLine'
+import { pageSection } from '@/components/site/nav'
 import { StaticImg } from '@/components/site/StaticImg'
 import { tradesPageStrings } from '@/components/trades/page-strings'
 import { TRADES_PATH } from '@/components/trades/trades-url'
@@ -82,7 +83,7 @@ function Landing({
   const text = s[which]
   const more = PAGES[which === 'board' ? 'trades' : 'board']
   return (
-    <main id="contenido" className="cm-page">
+    <main id="contenido" className="cm-page" {...pageSection('comunidad')}>
       <header className="cm-hero">
         <StaticImg src={art} width={64} height={64} />
         <h1>{title}</h1>

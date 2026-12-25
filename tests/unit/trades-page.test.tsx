@@ -111,6 +111,8 @@ describe('la página de los intercambios', () => {
     expect(address()).toBe('/intercambios?cambio=n1')
     expect(asked).not.toContain('/api/intercambios/n1')
     await says('Oferta enviada. Te avisamos cuando Kiwi conteste.', '.toast')
+    // La cabecera pinta «Comunidad» en su color (site.css).
+    expect(document.querySelector('main')!.dataset.section).toBe('comunidad')
   })
 
   it('en el móvil, lo que se abre tapa la lista y «Volver» deja el foco en la fila', async () => {

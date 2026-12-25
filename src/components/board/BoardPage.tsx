@@ -223,7 +223,13 @@ export function BoardPage({
   )
 
   return (
-    <main id="contenido" className="tb-page" data-detail={detail ? '' : undefined}>
+    // data-section a mano: pageSection traería al navegador las secciones con sus textos.
+    <main
+      id="contenido"
+      className="tb-page"
+      data-section="comunidad"
+      data-detail={detail ? '' : undefined}
+    >
       <header className="tb-hero">
         {way && (
           <a className="tb-ret" href={way.href}>

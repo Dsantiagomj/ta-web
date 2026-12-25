@@ -40,6 +40,10 @@ describe.each(PAGES)('sin cuenta, $name', ({ Landing, rows }) => {
     )
   })
 
+  it('la cabecera la marca como Comunidad', () => {
+    expect(box.querySelector('main')!.dataset.section).toBe('comunidad')
+  })
+
   it('avisa de que es un ejemplo y enseña abierto el primero', () => {
     const sample = box.querySelector('section[aria-label^="Ejemplo"]')!
     expect(sample.querySelector('.cm-tag b')?.textContent).toBe('Ejemplo')
