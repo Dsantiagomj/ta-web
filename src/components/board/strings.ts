@@ -1,7 +1,6 @@
 // Los textos del tablero de anuncios (DESIGN.md, Notice board). Un segundo idioma sería traducir
 // este módulo y los demás `*-strings.ts`, que van aparte porque se bajan solo donde se usan.
 export const boardStrings = {
-  title: 'Buscar gente',
   back: 'Volver a los anuncios',
   cancel: 'Cancelar',
   open: { form: 'Nuevo anuncio', post: 'Anuncio', inside: 'Conversación' },
@@ -11,10 +10,7 @@ export const boardStrings = {
     mine: 'Los míos',
     unread: 'Con respuestas nuevas',
   },
-  /** Dónde se está: el paso de una checklist o la guía. */
-  step: (step: number, name: string) => `Paso ${step} · ${name}`,
   stepOf: (checklist: string, step: number) => `${checklist}, paso ${step}`,
-  server: (name: string | null) => (name ? `En ${name}` : 'En todos los servidores'),
   kinds: { dungeon: 'Mazmorra', quest: 'Misión', step: 'Paso' },
   level: (level: number) => `Niv. ${level}`,
   /** Quién busca, en corto: «Lin, Ocra 200». */
@@ -49,13 +45,6 @@ export const boardStrings = {
   failed: 'No se pudieron cargar los anuncios.',
   retry: 'Reintentar',
 
-  /** Publicar con una cuenta gratis. */
-  gate: {
-    title: 'Publicar anuncios es de Premium',
-    text: 'Con Premium publicas el tuyo y te avisamos cuando alguien responda. Con tu cuenta gratis puedes responder a los de los demás.',
-    premium: 'Ver Premium',
-    list: 'Ver quién busca gente',
-  },
   /** El formulario trae los suyos: form-strings.ts. */
   form: {
     loading: 'Abriendo el formulario…',

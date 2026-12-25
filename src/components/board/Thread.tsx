@@ -56,8 +56,8 @@ function Places({
   /** Lo que se busca: su guía se llama igual, y repetirlo no diría nada. */
   name: string
   places: PlaceLink[]
-  here: string | undefined
-  onFollow: () => void
+  here?: string
+  onFollow?: () => void
 }) {
   const shown = [...places]
     .sort((a, b) => Number(b.href === here) - Number(a.href === here))
@@ -76,7 +76,7 @@ function Places({
             {place.href === here ? (
               text
             ) : (
-              <a href={place.href} data-pick={pick} onClick={() => pick && onFollow()}>
+              <a href={place.href} data-pick={pick} onClick={() => pick && onFollow?.()}>
                 {text}
               </a>
             )}
@@ -110,7 +110,7 @@ export type ThreadProps = {
   /** Recién publicado: el servidor ya lo mandó entero. */
   first?: PostDetail
   /** La dirección del sitio abierto. */
-  here: string | undefined
+  here?: string
   member: BoardMember
   /** Cada vez que se sabe algo nuevo del anuncio. */
   onShown: (detail: PostDetail) => void
@@ -121,7 +121,7 @@ export type ThreadProps = {
   /** Ya no hay nada que enseñar aquí: vuelve a la lista y lo dice. */
   onLeave: (text: string) => void
   /** Se siguió un enlace a otro paso de la página. */
-  onFollow: () => void
+  onFollow?: () => void
   say: (text: string) => void
 }
 

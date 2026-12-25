@@ -29,12 +29,4 @@ export const boardPageStrings = {
     premium: 'Publica el tuyo y te avisamos cuando alguien responda.',
     free: 'Vuelve más tarde: los anuncios cambian cada día.',
   },
-  /** Para qué se publica, cuando no se viene de ningún paso. */
-  target: {
-    label: 'Para qué',
-    placeholder: 'Busca una mazmorra, una misión o un paso',
-    none: 'No hay nada con ese nombre.',
-    failed: 'No se pudo buscar. Prueba otra vez.',
-    results: 'Resultados',
-  },
 } as const

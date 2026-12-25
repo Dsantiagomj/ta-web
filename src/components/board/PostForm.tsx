@@ -13,7 +13,7 @@ import { chosenOf, settleWho, type Who, type WhoError } from './who'
 import { NoCharacter, WhoFields } from './WhoFields'
 
 // Publicar un anuncio (C1; DESIGN.md, Notice board): para qué, cuánta gente falta, el nivel y el
-// mensaje. Se baja al ir a publicar (later.tsx).
+// mensaje. Se baja al ir a publicar.
 
 const keyOf = ({ kind, ref }: Pick<BoardTarget, 'kind' | 'ref'>) => `${kind}:${ref}`
 

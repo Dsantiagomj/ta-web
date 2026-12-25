@@ -4,8 +4,8 @@ import { call } from '@/components/game/comments/call'
 
 import { SEARCH } from './icons'
 import { targetText } from './logic'
-import { boardPageStrings as s } from './page-strings'
 import { TargetArt } from './PostRow'
+import { targetStrings as s } from './publish-strings'
 import { SearchBox } from './SearchBox'
 import type { BoardTarget } from './types'
 
@@ -28,18 +28,18 @@ export function TargetPicker({ onPick }: { onPick: (target: BoardTarget) => void
   return (
     <div className="tb-form">
       <div className="tb-field">
-        <label htmlFor={id}>{s.target.label}</label>
-        <SearchBox id={id} icon={SEARCH} placeholder={s.target.placeholder} onSearch={search} />
+        <label htmlFor={id}>{s.label}</label>
+        <SearchBox id={id} icon={SEARCH} placeholder={s.placeholder} onSearch={search} />
       </div>
       <div role="status">
         {found === 'error' ? (
-          <p className="tb-err">{s.target.failed}</p>
+          <p className="tb-err">{s.failed}</p>
         ) : (
-          found?.length === 0 && <p className="tb-quiet">{s.target.none}</p>
+          found?.length === 0 && <p className="tb-quiet">{s.none}</p>
         )}
       </div>
       {Array.isArray(found) && found.length > 0 && (
-        <ul className="tb-opts tb-found" aria-label={s.target.results}>
+        <ul className="tb-opts tb-found" aria-label={s.results}>
           {found.map((target) => (
             <li key={`${target.kind}:${target.ref}`}>
               <button type="button" className="tb-opt" onClick={() => onPick(target)}>
