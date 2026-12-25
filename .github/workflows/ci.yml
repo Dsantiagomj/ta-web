@@ -124,6 +124,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm test:import
 
+  # El único build de la ejecución: las E2E y Lighthouse lo descargan (.github/actions/next-build).
   build:
     name: Build
     needs: changes
@@ -132,14 +133,24 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      # El único job que guarda la caché de .next. E2E y Lighthouse compilan con otro entorno
-      # y solo la restauran: así no compiten por guardar la misma clave a la vez.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .next/cache
           key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**') }}
           restore-keys: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
       - run: pnpm build
+      # En un .tar: .next lleva enlaces simbólicos a node_modules que upload-artifact no conserva.
+      - name: Empaquetar el build
+        run: tar --zstd --exclude=.next/cache -cf next-build.tar.zst .next
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: next-build
+          path: next-build.tar.zst
+          compression-level: 0
+          # Volver a lanzar el job reemplaza el build de la misma ejecución.
+          overwrite: true
+          # Lo que GitHub deja repetir solo los jobs que fallaron: 30 días.
+          retention-days: 30
 
   # En tres partes (vitest --shard reparte los archivos), cada una con su Postgres: dentro
   # de una parte los archivos siguen yendo de uno en uno, porque comparten la base.
@@ -203,11 +214,11 @@ jobs:
           merge-multiple: true
       - run: pnpm coverage:report
 
-  # En cuatro partes (playwright --shard reparte los archivos), cada una con su build, su
-  # Postgres y un worker. La suite del modo dev solo corre en la primera.
+  # En cuatro partes (playwright --shard reparte los archivos), cada una con su Postgres y un
+  # worker, sobre el build del job Build. La suite del modo dev solo corre en la primera.
   e2e:
     name: E2E ${{ matrix.part }}/4
-    needs: changes
+    needs: [changes, build]
     if: contains(fromJSON(needs.changes.outputs.jobs), 'e2e')
     runs-on: ubuntu-latest
     strategy:
@@ -229,30 +240,28 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      # Base vacía: Playwright compila, aplica las migraciones con `pnpm migrate` y
-      # arranca `pnpm start`, como en producción. Sin push de esquema.
+      # Base vacía: Playwright aplica las migraciones con `pnpm migrate` y arranca
+      # `pnpm start`, como en producción. Sin push de esquema.
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/ta_web
+      # Sobre el build del job Build, que deja .github/actions/next-build.
+      E2E_SKIP_BUILD: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      # Solo restaura la caché de .next que guarda el job Build (de una ejecución anterior:
-      # Build corre a la vez).
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .next/cache
-          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**') }}
-          restore-keys: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
-
+      - uses: ./.github/actions/next-build
       - uses: ./.github/actions/chromium
         timeout-minutes: 20
 
+      # Playwright reparte por número de pruebas, y las de cuentas, que van al final, tardan
+      # cuatro veces más: sin pesos, la última parte duraba el triple que la segunda. El peso es
+      # el porcentaje de las pruebas de cada parte; si una parte se alarga, se ajusta aquí.
       - run: pnpm test:e2e --shard=${{ matrix.part }}/4
+        env:
+          PWTEST_SHARD_WEIGHTS: '41:33:16:10'
 
       # La app en modo dev (pública, con noindex), sobre el mismo build.
       - run: pnpm test:e2e:dev-gate
         if: matrix.part == 1
-        env:
-          E2E_SKIP_BUILD: '1'
 
       - name: Informe de Playwright
         if: failure()
@@ -263,13 +272,11 @@ jobs:
           retention-days: 7
 
   # Los presupuestos de DESIGN.md con Lighthouse CI, en paralelo con las E2E y partidos en
-  # cuatro: cada parte mide un trozo de las páginas de lighthouserc.cjs (LHCI_SHARD). Cada una
-  # compila en su job, con el entorno de pnpm test:lhci (scripts/lhci-env.ts), sobre la
-  # caché de .next que guardó el Build de una ejecución anterior. Con la caché exacta (un PR
-  # que no toca src/) el build tarda unos 10 s.
+  # cuatro: cada parte mide un trozo de las páginas de lighthouserc.cjs (LHCI_SHARD), sobre
+  # el build del job Build y con el entorno de pnpm test:lhci (scripts/lhci-env.ts).
   lighthouse:
     name: Presupuestos (Lighthouse CI) ${{ matrix.part }}/4
-    needs: changes
+    needs: [changes, build]
     if: contains(fromJSON(needs.changes.outputs.jobs), 'lighthouse')
     runs-on: ubuntu-latest
     strategy:
@@ -291,20 +298,16 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      # Base vacía: pnpm test:lhci compila, aplica las migraciones, siembra las guías de
-      # prueba y arranca `pnpm start`.
+      # Base vacía: pnpm test:lhci aplica las migraciones, siembra las guías de prueba y
+      # arranca `pnpm start`.
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/ta_web
+      # Sobre el build del job Build, que deja .github/actions/next-build.
+      E2E_SKIP_BUILD: '1'
       LHCI_SHARD: ${{ matrix.part }}/4
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      # Solo restaura la caché de .next que guarda el job Build (de una ejecución anterior:
-      # Build corre a la vez).
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .next/cache
-          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**') }}
-          restore-keys: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+      - uses: ./.github/actions/next-build
       - uses: ./.github/actions/chromium
         timeout-minutes: 20
 
