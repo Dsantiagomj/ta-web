@@ -7,6 +7,7 @@ type Env = Record<string, string | undefined>
 /**
  * La política bloquea (SEC-2b): el navegador no carga lo que no abre y lo avisa a report-uri.
  * Antes fue Report-Only (SEC-2) hasta que los informes solo traían extensiones del navegador.
+ * Las páginas con anuncios bloquean igual, pero no avisan (ver contentSecurityPolicy).
  */
 export const CSP_HEADER = 'Content-Security-Policy'
 
@@ -101,6 +102,10 @@ function sentryReportUri(env: Env): string | undefined {
  *   propios compradores. Solo esquemas https: nada de http:, y el resto de directivas
  *   (object-src, base-uri, form-action, frame-ancestors) siguen igual. El panel, /entrar y
  *   /cuenta nunca los tienen: su política sigue cerrada a terceros.
+ * - report-uri: falta en los documentos con anuncios. Lo que ahí se bloquea lo intentan los
+ *   scripts de las redes (eval, vídeo desde blob:), en cada visita y sin nada que arreglar en
+ *   la web, y esos avisos no dejan ver los errores de verdad. Solo cambia adónde se avisa: lo
+ *   que se bloquea es lo mismo con report-uri y sin él.
  */
 // Los iconos de objetos que el buscador del panel enseña antes de guardarlos en Media
 // (src/lib/dofusdb/game-images.ts).
@@ -135,8 +140,9 @@ export function contentSecurityPolicy(env: Env, pathname = ''): string {
   const umamiOrigin = umami ? originOf(umami.host) : undefined
   // next dev recarga con eval y un websocket; nada de esto llega a producción ni a los tests.
   const development = env.NODE_ENV === 'development'
-  const reportUri = sentryReportUri(env)
-  const ads = adsEnabled(env) && servesAds(pathname) ? [ADS] : []
+  const withAds = adsEnabled(env) && servesAds(pathname)
+  const ads = withAds ? [ADS] : []
+  const reportUri = withAds ? undefined : sentryReportUri(env)
 
   const directives: [string, string[]][] = [
     ['default-src', [SELF]],

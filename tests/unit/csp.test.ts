@@ -393,8 +393,44 @@ describe('contentSecurityPolicy con anuncios (ADS_ENABLED=1)', () => {
     }
     expect(open.get('object-src')).toBe("'none'")
     expect(open.get('base-uri')).toBe("'self'")
-    expect(open.get('report-uri')).toBe(closed.get('report-uri'))
   })
+
+  it('la política completa de una página con anuncios, sin report-uri', () => {
+    expect(contentSecurityPolicy(ADS, '/seis-pies-bajo-tierra')).toBe(
+      [
+        "default-src 'self'",
+        "script-src 'self' 'unsafe-inline' https:",
+        "style-src 'self' 'unsafe-inline' https://www.gstatic.com https:",
+        "img-src 'self' https://media.torrentearcano.com https://api.dofusdb.fr https://lh3.googleusercontent.com https://cdn.discordapp.com https://translate.google.com https://www.gstatic.com data: blob: https:",
+        "font-src 'self' https:",
+        "connect-src 'self' https://media.torrentearcano.com https://umami.torrentearcano.com https:",
+        "frame-src 'self' https://www.youtube-nocookie.com https://challenges.cloudflare.com https:",
+        "frame-ancestors 'self'",
+        "form-action 'self' https://accounts.google.com https://discord.com",
+        "base-uri 'self'",
+        "object-src 'none'",
+      ].join('; '),
+    )
+  })
+
+  // Sentry solo decide adónde se avisa, nunca qué se bloquea.
+  it.each(['/', '/buscar', '/seis-pies-bajo-tierra'])(
+    'con anuncios (%s) la política es la misma con Sentry y sin él',
+    (path) => {
+      expect(contentSecurityPolicy(ADS, path)).toBe(
+        contentSecurityPolicy({ ...ADS, SENTRY_DSN: undefined }, path),
+      )
+    },
+  )
+
+  it.each(['/entrar', '/cuenta', '/admin', '/vista-previa/el-cazador-cazado'])(
+    'donde no hay anuncios (%s) las infracciones siguen llegando a Sentry',
+    (path) => {
+      expect(directives(contentSecurityPolicy(ADS, path)).get('report-uri')).toMatch(
+        /^https:\/\/o0\.ingest\.us\.sentry\.io\/api\/4510\/security\//,
+      )
+    },
+  )
 
   it('nunca abre http:', () => {
     expect(contentSecurityPolicy(ADS, '/')).not.toMatch(/\bhttp:/)
