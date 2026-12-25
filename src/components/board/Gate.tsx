@@ -29,6 +29,7 @@ export function Gate({ place, onList }: { place?: PlaceView | null; onList?: () 
           <h3>{s.gate.title}</h3>
           <p>{s.gate.text}</p>
           <div className="tb-acts">
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- carga entera a propósito (DESIGN.md, Motion) */}
             <a className="tb-btn" data-tone="primary" href={PREMIUM_HREF}>
               {s.gate.premium}
             </a>

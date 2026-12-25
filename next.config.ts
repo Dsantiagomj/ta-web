@@ -52,6 +52,9 @@ const nextConfig: NextConfig = {
     // El panel guarda cada documento con una Server Action; una checklist larga (200 pasos)
     // pasa del límite de 1 MB de Next y el guardado falla. /admin va tras Cloudflare Access.
     serverActions: { bodySizeLimit: '10mb' },
+    // Next 16.5 minifica cada módulo por su cuenta antes de juntarlos en trozos: aquí suma unos
+    // 600 bytes gzip a todas las páginas, que van pegadas a su presupuesto (lighthouserc.cjs).
+    turbopackMinifyBeforeChunking: false,
   },
 }
 

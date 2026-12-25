@@ -109,6 +109,7 @@ const CLASS_HREF = '/cuenta/personaje'
 export const NoCharacter = () => (
   <div className="tb-note">
     <p>{s.who.none}</p>
+    {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- carga entera a propósito (DESIGN.md, Motion) */}
     <a className="tb-btn" href={CLASS_HREF}>
       {s.who.pickClass}
     </a>
