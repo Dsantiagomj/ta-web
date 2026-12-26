@@ -6,6 +6,29 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ## Sin publicar
 
+## v1.33.0 (2026-12-26)
+
+### Nuevo
+
+- **Encima del juego:** un engranaje con los ajustes de la ventana, que son capturas, tamaño de letra, modo y qué hace «Hecha». Se guardan en el navegador (`ta-encima-ajustes`), y una migración lo añade a la política de privacidad y a la de cookies ([#765](https://github.com/Dsantiagomj/ta-web/pull/765), [#769](https://github.com/Dsantiagomj/ta-web/pull/769)).
+- **Encima del juego:** el último paso de la guía marca la misión como hecha, igual que el botón de la página ([#766](https://github.com/Dsantiagomj/ta-web/pull/766)).
+- **Encima del juego:** en las checklists se ve «Necesitarás», el del paso y el de cada misión ([#768](https://github.com/Dsantiagomj/ta-web/pull/768), [#770](https://github.com/Dsantiagomj/ta-web/pull/770)).
+- **Buscadores:** el Planificador, el Tablero y el Intercambio dejan de llevar `noindex` y entran en el sitemap ([#760](https://github.com/Dsantiagomj/ta-web/pull/760)).
+
+### Arreglos
+
+- **Versiones:** al volver a una pestaña tras una hora o más, la página pregunta a `/api/health` qué versión hay y se recarga si es otra. No lo hace con algo escrito, un formulario tocado, algo abierto o una partida ([#757](https://github.com/Dsantiagomj/ta-web/pull/757)), ni con la ventana «Encima del juego» abierta en un navegador sin Picture-in-Picture ([#764](https://github.com/Dsantiagomj/ta-web/pull/764)).
+- **Caché:** la misma consulta escrita de otra forma va a la dirección ya guardada en la CDN ([#758](https://github.com/Dsantiagomj/ta-web/pull/758)).
+- **Entrar y Crear cuenta:** el botón flotante de Ko-fi no sale en esas páginas. En `/premium`, el enlace al Discord va subrayado ([#761](https://github.com/Dsantiagomj/ta-web/pull/761)).
+- **Reportes:** en los comentarios y el tablero, los de una cuenta bloqueada por el panel se guardan y se ven en su cola, pero no suman para ocultar ([#763](https://github.com/Dsantiagomj/ta-web/pull/763)).
+- **Iconos:** `/favicon.ico` y `/apple-touch-icon*.png` responden también en su dirección de siempre ([#759](https://github.com/Dsantiagomj/ta-web/pull/759)).
+
+### Interno
+
+- **Datos:** una migración borra la tabla `member_step_note`, que ya no se usaba ([#756](https://github.com/Dsantiagomj/ta-web/pull/756)).
+- **Mi cuenta:** la sesión se lee una sola vez por página ([#759](https://github.com/Dsantiagomj/ta-web/pull/759)).
+- **CI:** cada job tiene un tope de tiempo ([#759](https://github.com/Dsantiagomj/ta-web/pull/759)).
+
 ## v1.32.1 (2026-12-26)
 
 ### Arreglos
