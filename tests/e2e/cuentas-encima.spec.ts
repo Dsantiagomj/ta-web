@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
+import { expectFocusInSettings } from './fixtures/encima'
 import { seedChecklists } from './seed/checklists'
 import { seedGuide } from './seed/guides'
 
@@ -50,6 +51,12 @@ test('con Premium: la checklist en una ventana, misión a misión, con la guía 
   await expect(needs.locator('summary')).toContainText('1 de 3')
   await expect(page.locator('article#paso-1 [data-own]').first()).toBeChecked()
   await expect(overlay.locator('.ovm__needs')).toContainText(seedGuide.needsItems[0]!.name)
+
+  // Con los ajustes abiertos, el teclado no llega a lo que tapan.
+  await overlay.getByRole('button', { name: 'Ajustes de la ventana' }).click()
+  await expectFocusInSettings(overlay)
+  await overlay.keyboard.press('Escape')
+  await expect(overlay.getByRole('button', { name: 'Ajustes de la ventana' })).toBeFocused()
 
   // «Hecha» la marca en la página; era la única del paso, que se completa, y sigue el 2.
   await overlay.getByRole('button', { name: 'Hecha', exact: true }).click()

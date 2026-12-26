@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 import { ORIGIN } from './fixtures/cuentas-api'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
+import { expectFocusInSettings } from './fixtures/encima'
 import { farFromFooter } from './fixtures/kofi'
 import { locationOf } from './location'
 import { seedGuide } from './seed/guides'
@@ -230,6 +231,7 @@ test('los ajustes de «Encima del juego» y «Marcar como hecha» en el último 
   await panel.getByRole('radio', { name: 'Claro' }).click()
   await expect(overlay.locator('html')).toHaveAttribute('data-mode', 'light')
   expect(await panel.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
+  await expectFocusInSettings(overlay)
   await overlay.keyboard.press('Escape')
   await expect(panel).toHaveCount(0)
   await expect(overlay.getByRole('button', { name: 'Ajustes de la ventana' })).toBeFocused()

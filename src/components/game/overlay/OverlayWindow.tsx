@@ -89,7 +89,7 @@ export function OverlayWindow({
 
   return (
     <div className="ov" data-size={size} onClick={onClick}>
-      <header className="ov__top">
+      <header className="ov__top" inert={settings.isOpen}>
         <div className="ov__head">
           <p className="ov__title">{title}</p>
           <p className="ov__where">
@@ -108,7 +108,7 @@ export function OverlayWindow({
         </div>
       </header>
       {guide.needs.length > 0 && (
-        <details className="fold ov__needs">
+        <details className="fold ov__needs" inert={settings.isOpen}>
           <summary className="fold__s">
             <Chevron dir="down" className="fold__c" />
             <span>{s.needs}</span>
@@ -122,10 +122,10 @@ export function OverlayWindow({
           </ul>
         </details>
       )}
-      <div className="ov__steps" ref={stepsRef}>
+      <div className="ov__steps" ref={stepsRef} inert={settings.isOpen}>
         {current && <Step key={step} step={current} back={back} onBig={showBig} />}
       </div>
-      <footer className="ov__nav">
+      <footer className="ov__nav" inert={settings.isOpen}>
         {kind === 'popup' && <p className="ov__warn">{s.notOnTop}</p>}
         <button
           type="button"
