@@ -1,0 +1,236 @@
+/* ---------- los ajustes de la checklist (DESIGN.md, Checklist settings) ---------- */
+
+/* La lista compacta y el tamaño van en <html> desde antes del primer pintado (early-settings.ts). */
+html[data-ck-list='compact'] :is(.ck-row__z, .ck-row__rel, .ck-tramo__intro) {
+  display: none;
+}
+
+html[data-ck-list='compact'] .ck-row__b {
+  min-height: 2.25rem;
+  padding-block: 0.1875rem;
+}
+
+html[data-ck-list='compact'] .ck-row__t {
+  font-size: var(--text-sm);
+}
+
+/* El tamaño: la lista, el paso (también en la hoja del móvil), los prerrequisitos y los objetos. Con
+   zoom y no con la letra: iconos y casillas crecen con el texto y las filas no se descuadran. */
+html[data-ck-size='1'] :is(.ck-list > .ck-rows, .ck-tramo, .ck-step__scroll, .ck-pad) {
+  zoom: 0.9;
+}
+
+html[data-ck-size='3'] :is(.ck-list > .ck-rows, .ck-tramo, .ck-step__scroll, .ck-pad) {
+  zoom: 1.15;
+}
+
+/* El panel: en el escritorio, una tarjeta a la derecha que no tapa la lista. */
+.ckset {
+  --ckset-away: translateX(1rem);
+  position: fixed;
+  inset: auto 1rem 1rem auto;
+  z-index: var(--z-menu);
+  display: none;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 27rem;
+  max-width: none;
+  max-height: calc(100dvh - 6rem);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-well-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-float);
+  opacity: 0;
+  pointer-events: none;
+  transform: var(--ckset-away);
+  transition:
+    opacity var(--duration-exit) var(--ease-standard),
+    transform var(--duration-exit) var(--ease-standard),
+    overlay var(--duration-exit) allow-discrete,
+    display var(--duration-exit) allow-discrete;
+}
+
+/* Abierta la pone el panel en las dos formas, tarjeta y hoja (settings-panel.ts). */
+.ckset[data-open] {
+  display: grid;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  transition-duration: var(--duration-slow);
+  transition-timing-function: var(--ease-out);
+}
+
+@starting-style {
+  .ckset[data-open] {
+    opacity: 0;
+    transform: var(--ckset-away);
+  }
+}
+
+.ckset__top {
+  --ck-iconbtn: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.5rem 0.5rem 1.125rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.ckset__top h2 {
+  margin: 0;
+  font: 700 1.0625rem / 1.25 var(--font-ui);
+}
+
+.ckset__body {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: 0.75rem 1.125rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ckset__h {
+  margin: 0 0 0.125rem;
+  color: var(--color-muted);
+  font: 600 var(--text-xs) / 1.3 var(--font-ui);
+}
+
+.ckset__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14.25rem;
+  align-items: center;
+  column-gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.1875rem 0;
+  border: 0;
+}
+
+.ckset__name {
+  font: 600 var(--text-sm) / 1.3 var(--font-ui);
+  text-wrap: balance;
+}
+
+.ckset__seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding: 0.1875rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-raised);
+}
+
+.ckset__seg label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 2rem;
+  padding: 0 0.25rem;
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-2);
+  font: 600 0.8125rem / 1.15 var(--font-ui);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.ckset__seg input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ckset__seg label:hover {
+  color: var(--color-ink);
+}
+
+.ckset__seg label:has(:checked) {
+  background: var(--color-surface);
+  color: var(--color-accent);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+}
+
+.ckset__seg label:has(:focus-visible) {
+  outline: var(--focus-width) solid var(--color-ink);
+  outline-offset: -2px;
+}
+
+.ckset__hint {
+  grid-column: 1 / -1;
+  margin: 0.125rem 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+}
+
+.ckset__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem 0.625rem 1.125rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.ckset__foot p {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+}
+
+.ckset__foot .ck-ghost:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* En el móvil, una hoja modal abajo. */
+@media (max-width: 63.99rem) {
+  .ckset {
+    --ckset-away: translateY(2rem);
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 88dvh;
+    border-width: 1px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: var(--shadow-dialog);
+  }
+
+  .ckset__seg label {
+    min-height: 2.5rem;
+  }
+}
+
+@media (max-width: 26rem) {
+  .ckset__row {
+    grid-template-columns: minmax(0, 1fr) 12.5rem;
+  }
+
+  .ckset__seg label {
+    font-size: 0.75rem;
+  }
+}
+
+@media (pointer: coarse) {
+  html[data-ck-list='compact'] .ck-row__b,
+  .ckset__seg label {
+    min-height: 2.75rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .ckset__seg label:has(:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

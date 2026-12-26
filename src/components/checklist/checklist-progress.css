@@ -179,6 +179,8 @@ html[data-js] .ck-nojs {
 
 .ck-tools {
   position: relative;
+  display: flex;
+  gap: 2px;
   margin-left: auto;
 }
 

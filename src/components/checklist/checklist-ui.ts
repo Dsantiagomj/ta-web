@@ -2,9 +2,10 @@
 // import(): la ruta /<slug> lleva sus islas a las guías de misión, de logro y de Dofus, que van
 // justas de presupuesto (como souls-ui.ts).
 
-import { localStore } from '@/lib/browser-storage/storage'
+import { localStore, safeStorage } from '@/lib/browser-storage/storage'
 import type { ChecklistIslandData } from '@/lib/checklists/page'
 import { onCharacterChange, readCharacters } from '@/lib/checklists/progress/character'
+import { readProgress } from '@/lib/checklists/progress/store'
 import { checklistTotalsUrl, stepOrder } from '@/lib/checklists/step-url'
 import { fold } from '@/lib/text/fold'
 
@@ -12,6 +13,9 @@ import type { GroupUi } from './group-ui'
 import { checklistIslandStrings as s } from './island-strings'
 import type { ProgressUi } from './progress-ui'
 import { followSteps } from './resume-step'
+import { checklistSettings, onSettingsChange } from './settings'
+import type { SettingsPanel } from './settings-panel'
+import { clearSettings, paintSettings, relist, rowOffset } from './settings-view'
 import { StaleFragment } from './fragment'
 import { createStepLoader, stepAfter } from './step-loader'
 import { createTotalsLoader } from './totals-loader'
@@ -50,6 +54,8 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
   let ready = false
   let progress: ProgressUi | null = null
   let group: GroupUi | null = null
+  let settings: SettingsPanel | null = null
+  paintSettings()
   const version = {
     slug: latest().slug,
     stamp: latest().stamp ?? '',
@@ -178,7 +184,7 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
   }
   const pick = (
     n: number,
-    { reveal = false, sheetOk = true, keepTab = false, hash = true } = {},
+    { reveal = false, sheetOk = true, keepTab = false, hash = true, instant = false } = {},
   ) => {
     if (!$(`.ck-row[data-n="${n}"]`)) return
     if (tab !== 'diario' && !keepTab) selectTab('diario')
@@ -186,6 +192,8 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
     for (const row of $$('.ck-row')) {
       row.setAttribute('aria-current', String(Number(row.dataset.n) === n))
     }
+    // Con los pasos hechos ocultos, el que se deja de leer ya puede irse de la lista.
+    if (progress && checklistSettings().done === 'hide') filter()
     clearTimeout(hold)
     const step = loader.get(n)
     if (step) {
@@ -195,8 +203,8 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
     if (hash) history.replaceState(null, '', `#paso-${n}`)
     const row = $(`.ck-row[data-n="${n}"]`)
     if (reveal && row && wide.matches) {
-      const top = row.offsetTop - list.offsetTop - list.clientHeight / 3
-      list.scrollTo({ top, behavior: 'smooth' })
+      const top = list.scrollTop + rowOffset(list, row)
+      list.scrollTo({ top, behavior: instant ? 'instant' : 'smooth' })
     }
   }
 
@@ -227,11 +235,28 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
     timer = setTimeout(filter, 140)
   }
 
+  /** Abre o cierra el panel de los ajustes, que baja la primera vez. */
+  const toggleSettings = (button: HTMLElement) => {
+    if (settings) return settings.toggle()
+    import('./settings-panel')
+      .then(({ createSettingsPanel }) => {
+        if (stopped || settings) return
+        settings = createSettingsPanel(button)
+        settings.toggle()
+      })
+      .catch((error: unknown) => console.error(error))
+  }
+
   const onClick = (event: MouseEvent) => {
     const target = event.target instanceof Element ? event.target : null
     if (!target) return
     if (target.closest('[data-ck-close]')) {
       sheet.close()
+      return
+    }
+    const settingsButton = target.closest<HTMLElement>('[data-ck-settings]')
+    if (settingsButton) {
+      toggleSettings(settingsButton)
       return
     }
     if (target.closest('[data-ck-retry]')) {
@@ -315,18 +340,43 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
   const onWide = () => current && pick(current, { sheetOk: false })
 
   // La dirección manda: #paso-N abre ese paso y #ck-p-… esa pestaña. En el escritorio, el
-  // Diario tiene siempre un paso abierto, el primero si no dice otro.
+  // Diario tiene siempre un paso abierto: si no dice otro, el siguiente por hacer o el primero,
+  // según los ajustes. Cuál es el siguiente lo sabe el progreso, que llega aparte; con el primero
+  // sin hacer es él, y no hay nada que esperar.
   const fromHash = Number(/^#paso-(\d+)$/.exec(location.hash)?.[1])
   const hashTab = /^#ck-p-([a-z]+)$/.exec(location.hash)?.[1]
-  if ($(`.ck-row[data-n="${fromHash}"]`)) pick(fromHash, { reveal: true })
+  const asked = Boolean($(`.ck-row[data-n="${fromHash}"]`))
+  const toNext = !asked && checklistSettings().open === 'next' && firstStepDone(latest())
+  if (asked) pick(fromHash, { reveal: true })
   else {
-    if (wide.matches) pick(1, { keepTab: true, hash: false })
+    if (wide.matches) {
+      if (!toNext) pick(1, { keepTab: true, hash: false })
+      else if (placeholder) show(placeholder, false)
+    }
     if (hashTab && tabs.some((link) => link.dataset.tab === hashTab)) selectTab(hashTab)
   }
   // Hasta aquí el CSS enseñaba lo que pide la dirección (:target, checklist.css); desde ahora
   // manda la isla, que ya abrió eso mismo: nada cambia en la pantalla.
   root?.setAttribute('data-ck-ready', '')
   ready = true
+  /** Abre el siguiente paso por hacer, si nadie eligió otro mientras llegaba el progreso. */
+  const openNext = (next: number) => {
+    if (!toNext || current) return
+    if (wide.matches) {
+      pick(next || 1, { reveal: true, keepTab: true, hash: false, instant: true })
+    } else if (next > 1 && tab === 'diario' && window.scrollY === 0) {
+      // En el móvil no se abre la hoja sola: la lista llega a la altura de ese paso.
+      const row = $(`.ck-row[data-n="${next}"]`)
+      row?.scrollIntoView({ block: 'center', behavior: 'instant' })
+    }
+  }
+  const offSettings = onSettingsChange((changed) => {
+    if (!changed.some((name) => name === 'done' || name === 'list' || name === 'size')) return
+    relist(list, () => {
+      paintSettings()
+      if (changed.includes('done')) progress?.followDone()
+    })
+  })
 
   // El progreso guardado en el navegador: las casillas, la franja y los filtros. Se carga
   // aparte: la isla va también en las demás páginas de /<slug>, que no lo necesitan.
@@ -343,9 +393,15 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
           pick(n, { reveal: true })
         },
         refilter: filter,
+        current: () => current,
       })
+      openNext(progress.next())
     })
-    .catch((error: unknown) => console.error(error))
+    .catch((error: unknown) => {
+      console.error(error)
+      // Sin progreso no hay siguiente: el primero, que la página ya lleva.
+      if (!stopped) openNext(1)
+    })
 
   // El grupo (PREM-7): solo con sesión, o sea, cuando la cuenta ya apuntó sus personajes en
   // `ta-web:character` (puede ser ahora o cuando termine de arrancar). Quien no entró no
@@ -400,6 +456,9 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
     stopped = true
     progress?.destroy()
     group?.destroy()
+    settings?.destroy()
+    offSettings()
+    clearSettings()
     offCharacter()
     offSteps()
     clearTimeout(timer)
@@ -418,6 +477,10 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
     fit?.disconnect()
   }
 }
+
+/** Si el primer paso de la checklist está hecho: entonces el siguiente por hacer es otro. */
+const firstStepDone = ({ steps }: ChecklistIslandData) =>
+  readProgress(safeStorage).steps[steps[0]?.[0] ?? '']?.done === true
 
 /**
  * El texto de ejemplo largo del buscador («Buscar paso por número o texto») si cabe en el campo;

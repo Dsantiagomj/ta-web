@@ -12,6 +12,7 @@ import { TradeNotice } from '@/components/trades/TradeNotice'
 import { LIST } from '@/components/trades/view'
 import * as tradesWay from '@/components/trades/way-back'
 import { createBackup } from '@/components/checklist/progress-shared'
+import { setSettings } from '@/components/checklist/settings'
 import { bestOf, noteGame } from '@/components/games/best'
 import { savedStep, saveStep } from '@/components/game/overlay/read-guide'
 import { takeGrown } from '@/components/game/overlay/grown'
@@ -281,6 +282,14 @@ describe('lo escogido en este navegador', () => {
       'ta-encima-ajustes': '{"shots":"wide","size":"1","mode":"page","after":"next"}',
     })
     expect(host.textContent).toBe('1')
+  })
+
+  it('ta-web:checklist-settings', () => {
+    setSettings({ done: 'hide' })
+    expect(all()).toEqual({
+      'ta-web:checklist-settings':
+        '{"open":"next","after":"next","done":"hide","list":"full","size":"2"}',
+    })
   })
 
   it('ta-encima-agrandada: se lee una vez y se quita', () => {

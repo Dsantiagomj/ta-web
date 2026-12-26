@@ -25,6 +25,7 @@ const TRACES = {
   'ta-encima:tamano': '2',
   'ta-encima-ajustes': '{"shots":"wide"}',
   'ta-encima:una-guia': '4',
+  'ta-web:checklist-settings': '{"size":"3"}',
   'ta-web:offline': '{"on":true,"guides":{}}',
 }
 const leaveTraces = (page: Page) =>

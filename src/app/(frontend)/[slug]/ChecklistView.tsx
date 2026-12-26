@@ -12,6 +12,7 @@ import { StepPlaceholder } from '@/components/checklist/StepPlaceholder'
 import { StepSheet } from '@/components/checklist/StepSheet'
 import { TotalsPlaceholder } from '@/components/checklist/Totals'
 import { earlyPickScript } from '@/components/checklist/early-pick'
+import { earlySettingsScript } from '@/components/checklist/early-settings'
 import { PageEnhancements } from '@/components/game/PageEnhancements'
 import { Ambience } from '@/components/site/Ambience'
 import { checklistAmbience } from '@/components/site/ambience-data'
@@ -58,6 +59,7 @@ export function ChecklistView({
   const stamp = contentStamp(deployedCommit(process.env), view.steps, details)
   return (
     <div className="[--color-section:var(--color-sec-checklists)]" style={eggStyle(view.color)}>
+      {first && <script dangerouslySetInnerHTML={{ __html: earlySettingsScript(first.stepId) }} />}
       {/* Dentro, para que herede el color del Dofus (--egg). */}
       <Ambience fx={checklistAmbience(data.checklist.ambience)} />
       <main id="contenido" className="ck" {...pageSection('checklists')}>

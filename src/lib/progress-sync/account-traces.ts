@@ -1,12 +1,13 @@
 // Lo que una cuenta deja en el navegador además de su progreso (signout.ts): por dónde iba cada
-// personaje, el paso y la letra de «Encima del juego», lo que se escribía en el tablero, el correo que
-// esperaba verificarse y las guías sin conexión. En un ordenador compartido lo leería la siguiente persona, así que se borra
-// en cada salida que elige el miembro. Las tres pasan por signout.ts, para que ninguna se quede
+// personaje, el paso y la letra de «Encima del juego», los ajustes de las checklists, lo que se
+// escribía en el tablero, el correo que esperaba verificarse y las guías sin conexión. En un
+// ordenador compartido lo leería la siguiente persona, así que se borra en cada salida que elige el miembro. Las tres pasan por signout.ts, para que ninguna se quede
 // corta, y si ese código no carga llaman a esto, que va con el botón. Si la sesión caduca sola,
 // nadie eligió salir y aquí no se llega; pulsar «Cerrar sesión» con ella caducada sí es elegirlo
 // (AGENTS.md, Members and progress).
 import {
   BOARD_PREFIX,
+  CHECKLIST_SETTINGS_KEY,
   OVERLAY_PREFIX,
   PENDING_EMAIL_KEY,
   RESUME_KEY,
@@ -17,7 +18,12 @@ import { localStore, removeKey, sessionStore, storedKeys } from '@/lib/browser-s
 export async function forgetAccountTraces(): Promise<void> {
   const storage = localStore()
   for (const key of storedKeys(storage)) {
-    if (key === RESUME_KEY || key.startsWith(OVERLAY_PREFIX) || key.startsWith(BOARD_PREFIX)) {
+    if (
+      key === RESUME_KEY ||
+      key === CHECKLIST_SETTINGS_KEY ||
+      key.startsWith(OVERLAY_PREFIX) ||
+      key.startsWith(BOARD_PREFIX)
+    ) {
       removeKey(storage, key)
     }
   }

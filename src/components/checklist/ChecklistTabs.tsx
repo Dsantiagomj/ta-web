@@ -1,7 +1,7 @@
 import type { ChecklistView } from '@/lib/checklists/page'
 import { checklistPageStrings as s } from '@/lib/checklists/strings'
 
-import { DOTS, SEARCH_ICON } from './icons'
+import { DOTS, SEARCH_ICON, SLIDERS } from './icons'
 import { progressStrings as p } from './progress-strings'
 
 /** Las pestañas: sin JavaScript son enlaces a cada parte, que se ven una debajo de otra. */
@@ -32,6 +32,19 @@ export function ChecklistTabs({ view }: { view: ChecklistView }) {
         />
       </label>
       <div className="ck-tools ck-js">
+        <button
+          type="button"
+          className="ck-iconbtn"
+          aria-label={p.settings}
+          title={p.settings}
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          data-ck-settings
+          disabled
+          data-ck-wait
+        >
+          {SLIDERS}
+        </button>
         <button
           type="button"
           className="ck-iconbtn"

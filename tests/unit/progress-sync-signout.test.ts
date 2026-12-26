@@ -402,6 +402,7 @@ describe('los rastros de la cuenta', () => {
     'ta-encima:cazador-de-serpientes': '4',
     'ta-encima-agrandada': '1',
     'ta-web:tablero-aviso': 'm1',
+    'ta-web:checklist-settings': '{"size":"3"}',
   }
   const device = {
     'ta-theme': 'amakna',
