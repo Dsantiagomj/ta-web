@@ -14,7 +14,7 @@
 
 **Approved by the owner on 2026-12-24:** the browser storage of the games (`ta-web:juegos`). The migration `20261224_181000_legal_texts_games` publishes it with the release that links the games from the menu. It does not run again.
 
-**Proposed on 2026-12-26, waiting for the owner's approval of the text:** the settings of «Encima del juego» (`ta-encima-ajustes`), in the row that already named its text size and step. The migration `20261226_194500_legal_texts_overlay_settings` publishes it with the release that carries the settings. It does not run again.
+**Approved by the owner on 2026-12-26:** the settings of «Encima del juego» (`ta-encima-ajustes`), in the row that already named its text size and step. The migration `20261226_194500_legal_texts_overlay_settings` publishes it with the release that carries the settings. It does not run again.
 
 Target: the Payload page with slug `politica-de-cookies`. The controller's name stays as a placeholder here because the repository is public; the published page carries it. Everything below the horizontal rule is the page copy, in Spanish.
 
