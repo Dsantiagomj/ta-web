@@ -134,6 +134,7 @@ describe('fuera de src/lib/browser-storage', () => {
     expect(written.sort()).toEqual([
       'src/components/game/overlay/open-window.ts',
       'src/lib/legal-texts/board.ts',
+      'src/lib/legal-texts/checklist-settings.ts',
       'src/lib/legal-texts/content.ts',
       'src/lib/legal-texts/games.ts',
       'src/lib/legal-texts/trades.ts',
