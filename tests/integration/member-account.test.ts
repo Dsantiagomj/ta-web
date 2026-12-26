@@ -9,6 +9,7 @@ import { getAccount } from '@/lib/members/account'
 import { createMemberAuth } from '@/lib/members/auth'
 import { saveAvatar } from '@/lib/members/avatar'
 import { member, memberEntitlement, memberProfile } from '@/lib/members/schema'
+import { getViewer } from '@/lib/members/viewer'
 
 import { startPayload } from './payload'
 
@@ -66,6 +67,23 @@ describe('getAccount', () => {
     expect(await getAccount(new Headers(), deps)).toEqual({ signedIn: false })
     const junk = new Headers({ cookie: 'better-auth.session_token=basura.firma' })
     expect(await getAccount(junk, deps)).toEqual({ signedIn: false })
+  })
+
+  it('con quién mira ya leído, no vuelve a buscar la sesión', async () => {
+    const { auth, headers } = await memberWithSession()
+    const db = payload.db.drizzle
+    const viewer = await getViewer(headers, { auth, db })
+    const again: typeof auth = {
+      ...auth,
+      api: new Proxy(auth.api, {
+        get() {
+          throw new Error('la sesión se leyó otra vez')
+        },
+      }),
+    }
+    expect(await getAccount(headers, { auth: again, db, viewer })).toEqual(
+      await getAccount(headers, { auth, db }),
+    )
   })
 
   it('un miembro sin derechos recién creado: cuenta gratis y sin personaje', async () => {

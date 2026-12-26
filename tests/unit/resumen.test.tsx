@@ -19,16 +19,16 @@ const { readMemberSummary, readPlaces, captureException } = vi.hoisted(() => ({
 }))
 vi.mock('next/navigation', () => ({ redirect, notFound: vi.fn(), unstable_rethrow: vi.fn() }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
-vi.mock('@/lib/members/require-member', () => ({ requireMember }))
+vi.mock('@/lib/members/require-member', () => ({
+  requireMember,
+  currentViewer: async () => ({ signedIn: true, memberId: 'm', premium: true }),
+}))
 vi.mock('@/app/(frontend)/site-data', () => ({ loadChecklists: vi.fn(async () => []) }))
 vi.mock('@/lib/members/summary', async (original) => ({
   ...(await original<typeof import('@/lib/members/summary')>()),
   readMemberSummary,
 }))
-vi.mock('@/lib/members/viewer', () => ({
-  getViewer: async () => ({ signedIn: true, memberId: 'm', premium: true }),
-  memberDb: async () => ({}),
-}))
+vi.mock('@/lib/members/viewer', () => ({ memberDb: async () => ({}) }))
 vi.mock('@/lib/board/places-cache', () => ({ readPlaces }))
 vi.mock('@/lib/trades/souls-cache', () => ({ readTradeSoulViews: async () => null }))
 vi.mock('@sentry/nextjs', () => ({ captureException }))

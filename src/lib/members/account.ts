@@ -16,7 +16,7 @@ import { avatarUrl, avatarVersionOf } from './avatar'
 import { breedById, breedImage, isGender } from './breeds'
 import { writableProfileId } from './profiles'
 import { member, memberImportOffer, memberProfile } from './schema'
-import { getViewer, memberDb, type ViewerDeps } from './viewer'
+import { getViewer, memberDb, type Viewer, type ViewerDeps } from './viewer'
 
 export type AccountProfile = MeProfile
 
@@ -26,9 +26,13 @@ export type Account = Me
 /** La cuenta de la sesión de estas cabeceras. Sin sesión válida, `{ signedIn: false }`. */
 export async function getAccount(
   headers: Headers,
-  deps: ViewerDeps & { env?: Record<string, string | undefined> } = {},
+  deps: ViewerDeps & {
+    env?: Record<string, string | undefined>
+    /** Quién mira, si ya se leyó en esta petición: la sesión no se busca otra vez. */
+    viewer?: Viewer
+  } = {},
 ): Promise<Account> {
-  const viewer = await getViewer(headers, deps)
+  const viewer = deps.viewer ?? (await getViewer(headers, deps))
   if (!viewer.signedIn) return { signedIn: false }
 
   const db = deps.db ?? (await memberDb())

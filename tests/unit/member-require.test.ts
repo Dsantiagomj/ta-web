@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { redirect, notFound, getAccount } = vi.hoisted(() => ({
+const { redirect, notFound, getAccount, getViewer } = vi.hoisted(() => ({
   redirect: vi.fn((to: string) => {
     throw new Error(`REDIRECT ${to}`)
   }),
@@ -8,10 +8,12 @@ const { redirect, notFound, getAccount } = vi.hoisted(() => ({
     throw new Error('NOT_FOUND')
   }),
   getAccount: vi.fn(),
+  getViewer: vi.fn(),
 }))
 vi.mock('next/navigation', () => ({ redirect, notFound }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
 vi.mock('@/lib/members/account', () => ({ getAccount }))
+vi.mock('@/lib/members/viewer', () => ({ getViewer }))
 
 import { redirectIfSignedIn, requireMember } from '@/lib/members/require-member'
 
@@ -25,6 +27,7 @@ const signedIn = {
 beforeEach(() => {
   redirect.mockClear()
   getAccount.mockReset()
+  getViewer.mockReset()
   vi.unstubAllEnvs()
   vi.stubEnv('MEMBERS_ENABLED', '1')
 })
@@ -34,12 +37,14 @@ describe('con las cuentas apagadas', () => {
     vi.stubEnv('MEMBERS_ENABLED', '')
     await expect(requireMember('/cuenta')).rejects.toThrow('NOT_FOUND')
     expect(getAccount).not.toHaveBeenCalled()
+    expect(getViewer).not.toHaveBeenCalled()
   })
 
   it('redirectIfSignedIn responde 404 sin leer la sesión', async () => {
     vi.stubEnv('MEMBERS_ENABLED', '')
     await expect(redirectIfSignedIn('/cuenta')).rejects.toThrow('NOT_FOUND')
     expect(getAccount).not.toHaveBeenCalled()
+    expect(getViewer).not.toHaveBeenCalled()
   })
 })
 
@@ -58,8 +63,12 @@ describe('requireMember', () => {
   })
 
   it('con sesión devuelve la cuenta', async () => {
+    const viewer = { signedIn: true, memberId: 'm1' }
+    getViewer.mockResolvedValue(viewer)
     getAccount.mockResolvedValue(signedIn)
     await expect(requireMember('/cuenta')).resolves.toBe(signedIn)
+    // La sesión ya leída pasa a la cuenta, que no la lee otra vez.
+    expect(getAccount).toHaveBeenCalledWith(expect.any(Headers), { viewer })
     expect(redirect).not.toHaveBeenCalled()
   })
 })

@@ -1,5 +1,4 @@
 import * as Sentry from '@sentry/nextjs'
-import { headers } from 'next/headers'
 import { redirect, unstable_rethrow } from 'next/navigation'
 
 import { loadChecklists } from '@/app/(frontend)/site-data'
@@ -8,9 +7,9 @@ import { Resumen, type SummaryArt } from '@/components/members/resumen/Resumen'
 import { readPlaces } from '@/lib/board/places-cache'
 import { targetKey } from '@/lib/board/places'
 import { entrarHref } from '@/lib/members/client/next-path'
-import { requireMember } from '@/lib/members/require-member'
+import { currentViewer, requireMember } from '@/lib/members/require-member'
 import { readMemberSummary, type MemberSummary } from '@/lib/members/summary'
-import { getViewer, memberDb } from '@/lib/members/viewer'
+import { memberDb } from '@/lib/members/viewer'
 import { readTradeSoulViews } from '@/lib/trades/souls-cache'
 
 export const dynamic = 'force-dynamic'
@@ -63,7 +62,7 @@ export default async function CuentaPage({
   // Vincular una cuenta volvía aquí cuando aquí estaba Perfil: el motivo se lee allí.
   if (error) redirect(`/cuenta/perfil?${new URLSearchParams({ error: String(error) })}`)
   const account = await requireMember('/cuenta')
-  const viewer = await getViewer(await headers())
+  const viewer = await currentViewer()
   if (!viewer.signedIn) redirect(entrarHref('/cuenta'))
   const now = new Date()
   const summary = await readMemberSummary(await memberDb(), viewer, now)
