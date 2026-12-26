@@ -53,6 +53,7 @@ import {
   safeStorage,
 } from './progress-shared'
 import { startCharacterUi } from './character-ui'
+import { checklistSettings, setSettings } from './settings'
 import { counterMode, createCounters, isPremium, isSignedIn } from './souls-counter'
 import { progressStrings as s } from './progress-strings'
 
@@ -132,7 +133,10 @@ export function startSouls(data: SoulsIslandData): () => void {
   const hashed = fromHash()
   const search = document.querySelector<HTMLInputElement>('[data-sl-q]')
   let query = soulQuery(search?.value ?? '')
-  let hide = document.querySelector<HTMLInputElement>('[data-sl-hide]')?.checked ?? false
+  const hideBox = document.querySelector<HTMLInputElement>('[data-sl-hide]')
+  // Se recuerda, como los ajustes de las demás checklists.
+  let hide = Boolean(hideBox?.checked) || checklistSettings().ocre === 'hide'
+  if (hideBox) hideBox.checked = hide
   let warned = false
   /** Almas recién marcadas con «Ocultar las que tengo»: se ven un momento antes de irse. */
   const lingering = new Set<number>()
@@ -641,6 +645,7 @@ export function startSouls(data: SoulsIslandData): () => void {
     if (box.dataset.slOwn) return mark(Number(box.dataset.slOwn), box.checked)
     if (box.hasAttribute('data-sl-hide')) {
       hide = box.checked
+      setSettings({ ocre: hide ? 'hide' : 'show' })
       if (!hide) return refilter()
       // Las que se tienen se van juntas y después el panel cierra los huecos.
       return leave(
