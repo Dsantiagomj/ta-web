@@ -18,6 +18,8 @@ env:
   PAYLOAD_SECRET: ci-payload-secret-no-es-secreto
   NEXT_TELEMETRY_DISABLED: '1'
 
+# Cada job lleva su tope, unas tres veces lo que tarda: sin él, uno colgado ocupa su sitio 6 horas
+# (tests/unit/ci-timeouts.test.ts).
 jobs:
   # Qué jobs corre este cambio (scripts/ci/ci-scope.ts): solo documentación, solo lo que
   # no entra en el sitio (importadores, hooks, pruebas unitarias) o todo. Un push a main
@@ -25,6 +27,7 @@ jobs:
   changes:
     name: Cambios
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       scope: ${{ steps.scope.outputs.scope }}
       jobs: ${{ steps.scope.outputs.jobs }}
@@ -64,6 +67,7 @@ jobs:
   install:
     name: Instalación
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -73,6 +77,7 @@ jobs:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.jobs), 'lint')
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -84,6 +89,7 @@ jobs:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.jobs), 'typecheck')
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -98,6 +104,7 @@ jobs:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.jobs), 'unit')
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -119,6 +126,7 @@ jobs:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.jobs), 'build')
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -148,6 +156,7 @@ jobs:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.jobs), 'integration')
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -193,6 +202,7 @@ jobs:
     if: contains(fromJSON(needs.changes.outputs.jobs), 'unit')
     continue-on-error: true
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -210,6 +220,7 @@ jobs:
     needs: [changes, build]
     if: contains(fromJSON(needs.changes.outputs.jobs), 'e2e')
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -268,6 +279,7 @@ jobs:
     needs: [changes, build]
     if: contains(fromJSON(needs.changes.outputs.jobs), 'lighthouse')
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -321,6 +333,7 @@ jobs:
   audit:
     name: Auditoría
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
@@ -345,6 +358,7 @@ jobs:
     if: always()
     needs: [changes, install, lint, typecheck, unit, integration, build, e2e, lighthouse, audit]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       # Pasa si cada job que pide `changes` pasó y ninguno falló ni se canceló. Un job
       # saltado solo vale si `changes` no lo pedía; si `changes` falla, todo falla.
