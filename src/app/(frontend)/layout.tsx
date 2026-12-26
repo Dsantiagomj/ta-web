@@ -15,6 +15,7 @@ import { umamiConfig, umamiScript } from '@/lib/analytics/umami'
 import { modeScript } from '@/lib/theme/mode-script'
 import { themeViewport } from '@/lib/theme/theme-color'
 import { DEFAULT_MODE, DEFAULT_THEME } from '@/lib/theme/theme'
+import { freshScript } from '@/lib/site/fresh-script'
 import { SITE_URL } from '@/lib/site/origin'
 import { siteMetadata } from '@/lib/site-copy/metadata'
 import { fontVariables } from '@/styles/fonts'
@@ -57,6 +58,8 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   // La analítica sin cookies (Umami), leída del entorno al generar la página: sin UMAMI_HOST y
   // UMAMI_WEBSITE_ID, o en el entorno dev, no se pinta nada.
   const analytics = umamiConfig(process.env)
+  // Pone al día una pestaña que se quedó en una versión anterior (src/lib/site/fresh-script.ts).
+  const fresh = freshScript(process.env)
   const dungeons = dungeonLinks(sectionNav.dungeons)
   // Los anuncios: ADS_ENABLED (del entorno) los permite y «Publicidad» (el panel) dice qué
   // redes cargan. El script decide en el navegador, tras preguntar a /api/me, si el visitante es
@@ -77,6 +80,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
     >
       <head>
         <script data-mode-script="" dangerouslySetInnerHTML={{ __html: modeScript }} />
+        {fresh && <script dangerouslySetInnerHTML={{ __html: fresh }} />}
         {analytics && <script dangerouslySetInnerHTML={{ __html: umamiScript(analytics) }} />}
         {adNetworks.length > 0 && (
           <script
