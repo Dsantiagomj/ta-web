@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import TableroPage, { metadata } from '@/app/(frontend)/tablero/page'
+import TableroPage, { generateMetadata } from '@/app/(frontend)/tablero/page'
 
 // /tablero (C1): por petición y solo con el tablero encendido. Con sesión, el tablero; sin ella, qué es
 // (AU-32), y lo que pide algo concreto pasa antes por /entrar.
@@ -11,6 +11,10 @@ const currentAccount = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/members/require-member', () => ({ requireMember, currentAccount }))
 const MemberBoard = vi.hoisted(() => vi.fn(() => null))
 vi.mock('@/components/board/MemberBoard', () => ({ MemberBoard }))
+
+vi.mock('@/app/(frontend)/site-data', () => ({
+  loadSiteSettings: async () => ({ name: 'Torrente Arcano', description: '', ogImage: null }),
+}))
 
 const page = async (search: Record<string, string | string[]> = {}) =>
   renderToStaticMarkup(await TableroPage({ searchParams: Promise.resolve(search) }))
@@ -27,14 +31,25 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs())
 
 describe('/tablero', () => {
-  it('pide la sesión volviendo a lo que se quería ver, y no se indexa', async () => {
+  it('se indexa con su dirección limpia, y en la beta no', async () => {
+    const open = await generateMetadata()
+    expect(open).toMatchObject({
+      title: 'Tablero: encuentra grupo en Dofus',
+      alternates: { canonical: '/tablero' },
+    })
+    expect(open.robots).toBeUndefined()
+
+    vi.stubEnv('MEMBERS_BETA', '1')
+    expect((await generateMetadata()).robots).toEqual({ index: false, follow: false })
+  })
+
+  it('pide la sesión volviendo a lo que se quería ver', async () => {
     await page({ ver: 'mios', anuncio: 'a1', otra: 'cosa' })
     expect(requireMember).toHaveBeenCalledWith('/tablero?ver=mios&anuncio=a1')
     expect(MemberBoard).toHaveBeenCalledWith(
       { premium: true, unread: 2, profiles: [], levels: {} },
       undefined,
     )
-    expect(metadata.robots).toEqual({ index: false, follow: false })
   })
 
   it('con sesión y sin pedir nada concreto, abre el tablero de siempre', async () => {

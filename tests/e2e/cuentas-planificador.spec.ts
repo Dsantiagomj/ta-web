@@ -353,7 +353,8 @@ test('sin sesión, el candado; los datos piden sesión', async ({ page }) => {
   await expect(route(page)).toHaveCount(0)
   await expectNoData(page)
   expect((await page.request.get('/api/planificador')).status()).toBe(401)
-  expect(await page.locator('meta[name="robots"]').getAttribute('content')).toContain('noindex')
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/planificador$/)
 })
 
 test('se llega desde el menú de Dofus y desde la guía de cada Dofus', async ({ page }) => {
