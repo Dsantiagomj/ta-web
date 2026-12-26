@@ -6,7 +6,7 @@ import NotFound from './(frontend)/not-found'
 import { notFoundStrings as s } from './(frontend)/strings'
 
 // Dinámica a propósito: el build no tiene base de datos y el menú la lee, y así la respuesta no
-// se guarda, ni en disco ni en la CDN, por muchas direcciones distintas que se pidan.
+// se guarda, ni en el servidor ni en la CDN, por muchas direcciones distintas que se pidan.
 export const dynamic = 'force-dynamic'
 
 export { generateViewport }

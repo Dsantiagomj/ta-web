@@ -25,6 +25,12 @@ const nextConfig: NextConfig = {
   },
   // Sin `X-Powered-By`: ni el de Next ni el que añade withPayload. No dice a nadie qué hay detrás.
   poweredByHeader: false,
+  // Las páginas guardadas (ISR) y la caché de datos viven en memoria, comprimidas, y no en .next
+  // (isrFlushToDisk, abajo): cada archivo que Next escribe cuenta como memoria del contenedor. El
+  // tope es para todo lo guardado; lo que no cabe se vuelve a generar al pedirlo
+  // (docs/agents/nextjs.md, Page storage).
+  cacheHandler: path.resolve(dirname, 'src/lib/site/compressed-cache.ts'),
+  cacheMaxMemorySize: 192 * 1024 * 1024,
   // Las cabeceras de seguridad en todas las rutas (src/lib/site/security-headers.ts),
   // public/img cacheada en el navegador y en la CDN (src/lib/site/public-image-headers.ts) y
   // /buscar cacheada en la CDN (src/lib/site/edge-cache.ts).
@@ -49,6 +55,8 @@ const nextConfig: NextConfig = {
     // La 404 de lo que no es de ninguna ruta (src/app/global-not-found.tsx). Sin ella, con dos
     // layouts raíz (el sitio y el panel), Next enseña la suya, en inglés.
     globalNotFound: true,
+    // Sin copia en disco de lo que guarda el cacheHandler de arriba.
+    isrFlushToDisk: false,
     // El panel guarda cada documento con una Server Action; una checklist larga (200 pasos)
     // pasa del límite de 1 MB de Next y el guardado falla. /admin va tras Cloudflare Access.
     serverActions: { bodySizeLimit: '10mb' },

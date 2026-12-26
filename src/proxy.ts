@@ -61,7 +61,7 @@ import { MODE_COOKIE, THEME_COOKIE, isFreeTheme, resolveMode } from '@/lib/theme
 //   Location (ver unknownSlugResponse).
 // - Una dirección que no es de ninguna página ni de ninguna ruta va a la 404 del sitio
 //   (NOT_FOUND_PATH, src/app/global-not-found.tsx), que no se guarda: /[slug] es ISR y Next
-//   guardaría una entrada en disco por cada dirección inventada (classifyPath, en
+//   guardaría una entrada por cada dirección inventada (classifyPath, en
 //   src/lib/redirects/known-slugs.ts).
 // - En el entorno dev, que es público pero no se indexa: noindex en cada respuesta.
 // - La Content-Security-Policy que bloquea (src/lib/site/csp.ts) en los documentos: aquí y

@@ -10,7 +10,7 @@ type WebServer = Extract<PlaywrightTestConfig['webServer'], unknown[]>[number]
 // El servidor de las pruebas E2E de cuentas (tests/e2e/cuentas-*.spec.ts). El resto de la suite
 // espera las cuentas apagadas (por ejemplo, tests/e2e/cache-paginas.spec.ts espera que /api/me
 // sea un 404), así que MEMBERS_ENABLED=1 vive solo aquí: otro servidor, en su puerto y con su
-// copia del build (las páginas ISR se guardan en disco con el entorno con el que se generaron).
+// copia del build (las páginas ISR llevan el entorno con el que se generaron).
 // Arranca después del principal, sobre su misma base ya migrada.
 
 /** Valores de prueba: ningún secreto real, y solo este servidor los lee. */
