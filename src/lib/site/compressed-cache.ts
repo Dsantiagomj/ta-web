@@ -49,6 +49,9 @@ interface Entry extends Omit<CacheHandlerValue, 'value'> {
  */
 const OPEN_SHARE = 1 / 4
 
+/** Como mucho un aviso de caché llena por hora: que se repita dice que el tope se quedó corto. */
+const WARN_EVERY_MS = 60 * 60_000
+
 /**
  * Los valores guardados, del que hace más que no se usa al más reciente, comprimidos con zstd.
  * `serialize` de V8 devuelve lo mismo que entró: textos, Buffer, Map y `undefined`.
@@ -59,7 +62,8 @@ export class CompressedStore {
   private readonly open = new Map<string, Entry>()
   private readonly maxBytes: number
   private readonly maxOpenBytes: number
-  private warnedFull = false
+  private warnedAt = -Infinity
+  private evicted = 0
   private bytes = 0
   private openBytes = 0
 
@@ -202,12 +206,15 @@ export class CompressedStore {
     for (const key of this.entries.keys()) {
       if (this.bytes <= this.maxBytes) return
       this.remove(key)
-      if (this.warnedFull) continue
-      this.warnedFull = true
+      this.evicted++
+      if (now() - this.warnedAt < WARN_EVERY_MS) continue
       console.warn(
-        'La caché de páginas y datos ha llegado a su tope: lo que sale se genera de nuevo al ' +
-          'pedirlo. Si se repite, sube cacheMaxMemorySize (next.config.ts).',
+        `La caché de páginas y datos ha llegado a su tope: ${this.evicted} entradas fuera desde el ` +
+          'último aviso, que se generan de nuevo al pedirlas. Si se repite, sube cacheMaxMemorySize ' +
+          '(next.config.ts).',
       )
+      this.warnedAt = now()
+      this.evicted = 0
     }
   }
 }

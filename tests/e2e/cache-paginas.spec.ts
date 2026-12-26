@@ -196,12 +196,15 @@ test.describe('lo guardado vive en memoria', () => {
     request,
   }) => {
     for (const path of ['/', `/${seedGuide.slug}`, '/metalogros', `/${seedGuide.slug}/og`]) {
-      const first = await (await request.get(path)).body()
-      const again = await request.get(path)
-      expect(again.status(), path).toBe(200)
-      // La portada dura un minuto: puede tocar justo cuando se renueva.
-      expect(again.headers()['x-nextjs-cache'], path).toMatch(/^(HIT|STALE)$/)
-      expect((await again.body()).length, path).toBe(first.length)
+      // Otra prueba puede publicar entre las dos visitas: entonces se repite.
+      await expect(async () => {
+        const first = await (await request.get(path)).body()
+        const again = await request.get(path)
+        expect(again.status(), path).toBe(200)
+        // La portada dura un minuto: puede tocar justo cuando se renueva.
+        expect(again.headers()['x-nextjs-cache'], path).toMatch(/^(HIT|STALE)$/)
+        expect((await again.body()).length, path).toBe(first.length)
+      }).toPass({ timeout: 10_000 })
     }
     expect(STORED_ON_DISK.flatMap(storedFiles)).toEqual([])
   })
