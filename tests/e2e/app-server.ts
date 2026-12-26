@@ -62,8 +62,8 @@ export const ANALYTICS_DIST_DIR = '.next-analytics'
  * Un segundo servidor con Umami encendido (tests/e2e/analitica.spec.ts), para que la suite
  * principal siga sin analítica. Arranca el build y la base que deja listos appWebServers,
  * así que va después de él en la configuración: Playwright los arranca en orden. Las páginas
- * se guardan en disco con el entorno con el que se generaron (ISR), así que no comparte la
- * carpeta del build: trabaja sobre una copia sin las páginas que el principal ya guardó.
+ * guardadas (ISR) llevan el entorno con el que se generaron, así que no comparte la carpeta del
+ * build: trabaja sobre una copia sin páginas guardadas (scripts/copy-build.ts).
  */
 export function analyticsWebServer({ port }: { port: number }): WebServer {
   return {
