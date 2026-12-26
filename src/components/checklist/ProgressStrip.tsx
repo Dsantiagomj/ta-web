@@ -5,7 +5,7 @@ import { checklistPageStrings as s } from '@/lib/checklists/strings'
 
 import { eggStyle } from './egg-style'
 import { chevron } from './icons'
-import { progressStrings as p } from './progress-strings'
+import { pageStrings as p } from './page-strings'
 
 /** «Dofus del camino»: los Dofus que dan sus pasos, con su paso; la isla enciende los conseguidos. */
 function RoadRow({ road }: { road: RoadStopView[] }) {

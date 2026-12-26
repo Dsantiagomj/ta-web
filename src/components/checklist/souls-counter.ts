@@ -8,9 +8,7 @@ import { soulCount } from '@/lib/checklists/progress/souls'
 import { SOUL_COUNT_MAX, type Progress } from '@/lib/checklists/progress/store'
 
 import { safeStorage } from './progress-shared'
-import { progressStrings } from './progress-strings'
-
-const s = progressStrings.counter
+import { counterStrings as s } from './counter-strings'
 
 /** Qué se ve junto a cada alma: los botones, solo el número, la línea del candado o nada. */
 export type CounterMode = 'edit' | 'show' | 'lock' | 'none'

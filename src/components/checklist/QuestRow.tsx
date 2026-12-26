@@ -6,7 +6,7 @@ import type { QuestPlaces } from '@/lib/checklists/places'
 import { checklistPageStrings as s } from '@/lib/checklists/strings'
 
 import { CHECK, GameIcon } from './icons'
-import { progressStrings as p } from './progress-strings'
+import { pageStrings as p } from './page-strings'
 
 /** «Entrégale a Wello: 3 x Muestra» con la cantidad en negrita, como el juego. */
 function ObjectiveText({ text }: { text: string }) {

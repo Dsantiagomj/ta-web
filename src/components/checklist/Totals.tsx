@@ -11,7 +11,7 @@ import { fold } from '@/lib/text/fold'
 
 import { needName, NeedOptions, needOptions, soleCopyhost } from './Needs'
 import { GameIcon, SEARCH_ICON } from './icons'
-import { progressStrings as p } from './progress-strings'
+import { pageStrings as p } from './page-strings'
 
 function TotalSlot({ row, category }: { row: TotalRowView; category: string }) {
   const file = row.kind === 'label' ? labelIcon(row.name, category) : undefined

@@ -7,7 +7,7 @@ import { checklistPageStrings as s } from '@/lib/checklists/strings'
 
 import { NeedGroups } from './Needs'
 import { CHECK, GameIcon } from './icons'
-import { progressStrings as p } from './progress-strings'
+import { pageStrings as p } from './page-strings'
 
 /** El icono de un prerrequisito: su logro, su misión, hasta cuatro oficios o su hechizo. */
 function PrerequisiteIcons({ icon }: { icon: PrerequisiteRowView['icon'] }) {
