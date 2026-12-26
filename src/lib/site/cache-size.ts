@@ -1,7 +1,8 @@
 // Lo que pesa lo que guarda la caché de una lectura (la página de cada documento, el índice de
-// metalogros, los sitios del tablero). Next no guarda una entrada de unstable_cache de más de 2 MB (la deja pasar, sirve la
-// vieja y recalcula en cada petición), y solo lo dice en un log. Aquí se mide como lo mide Next y
-// se avisa antes de llegar.
+// metalogros, los sitios del tablero). Cada visita que genera una página la abre y la lee entera,
+// así que se avisa si crece demasiado. El límite es el de la caché de Next, 2 MB por entrada: la
+// nuestra (./compressed-cache.ts) no lo tiene, pero si se vuelve a la suya, una entrada mayor no se
+// guarda y se recalcula en cada petición. Aquí se mide como lo mide Next.
 import * as Sentry from '@sentry/nextjs'
 
 /** El límite de Next para una entrada de la caché de datos. */
@@ -33,7 +34,7 @@ type Report = (message: string, info: { area: string; slug: string; size: number
 
 /**
  * Al log y a Sentry (sin SDK iniciado, local y CI, no envía nada), un aviso por entrada
- * (fingerprint) para enterarse antes de que Next deje de guardarla.
+ * (fingerprint) para recortarla antes de que llegue.
  */
 const reportNearLimit: Report = (message, { area, slug, size }) => {
   console.warn(message)

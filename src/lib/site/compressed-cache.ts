@@ -1,0 +1,266 @@
+// Dónde guarda Next las páginas (ISR), las rutas guardadas (/og) y la caché de datos
+// (unstable_cache): en la memoria del proceso, comprimidas y con un tope
+// (docs/agents/nextjs.md, Page storage). Es el `cacheHandler` de next.config.ts.
+//
+// Las últimas usadas siguen además sin comprimir: abrirlas en cada visita gasta 2 ms de procesador.
+//
+// Es el manejador de Next con otro almacén: las etiquetas que caducan, lo «stale» y los archivos
+// que deja el build siguen siendo su código. Lo que cambia es su LRU en memoria
+// (`FileSystemCache.memoryCache`), que guarda los valores sin comprimir. Es una pieza interna:
+// tests/unit/compressed-cache.test.ts falla si una versión de Next la mueve.
+//
+// Next lo carga con import(), sin pasar por su compilador: solo sintaxis que Node sabe quitar, sin
+// alias (`@/`) ni más dependencias que las de Node y Next.
+import { createRequire } from 'node:module'
+import { promisify } from 'node:util'
+import { deserialize, serialize } from 'node:v8'
+import { constants, zstdCompress, zstdDecompress, zstdDecompressSync } from 'node:zlib'
+import type {
+  CacheHandler,
+  CacheHandlerContext,
+  CacheHandlerValue,
+} from 'next/dist/server/lib/incremental-cache/index.js'
+
+type NextCacheHandler = (new (ctx: CacheHandlerContext) => CacheHandler) & {
+  memoryCache?: CompressedStore
+}
+
+// Con require: es CommonJS, y así llega igual a Node y a las pruebas.
+const { default: FileSystemCache } = createRequire(import.meta.url)(
+  'next/dist/server/lib/incremental-cache/file-system-cache.js',
+) as { default: NextCacheHandler }
+
+/** El reloj con el que Next compara cuándo se guardó algo y cuándo caducó su etiqueta. */
+const now = () => Math.floor(performance.timeOrigin + performance.now())
+
+interface Entry extends Omit<CacheHandlerValue, 'value'> {
+  /** El valor tal cual: mientras se comprime y mientras está entre los más recientes. */
+  value?: CacheHandlerValue['value']
+  packed?: Uint8Array
+  /** Lo que ocupa sin comprimir. */
+  rawSize: number
+  /** Lo que cuenta para el tope. */
+  size: number
+}
+
+/**
+ * La parte del tope para valores ya abiertos. Abrir una página crea cerca de 1 MB en cada visita:
+ * las más vistas se quedan abiertas, como en Next, que guarda así 50 MB.
+ */
+const OPEN_SHARE = 1 / 4
+
+/**
+ * Los valores guardados, del que hace más que no se usa al más reciente, comprimidos con zstd.
+ * `serialize` de V8 devuelve lo mismo que entró: textos, Buffer, Map y `undefined`.
+ */
+export class CompressedStore {
+  private readonly entries = new Map<string, Entry>()
+  /** Las entradas comprimidas que además conservan su valor, en el mismo orden. */
+  private readonly open = new Map<string, Entry>()
+  private readonly maxBytes: number
+  private readonly maxOpenBytes: number
+  private warnedFull = false
+  private bytes = 0
+  private openBytes = 0
+
+  constructor(maxBytes: number, maxOpenBytes = maxBytes * OPEN_SHARE) {
+    this.maxBytes = maxBytes
+    this.maxOpenBytes = maxOpenBytes
+  }
+
+  get size() {
+    return this.entries.size
+  }
+
+  get currentSize() {
+    return this.bytes
+  }
+
+  /** Síncrono, como lo espera Next. Lo que no se puede abrir cuenta como que no está. */
+  get(key: string): CacheHandlerValue | undefined {
+    const entry = this.entries.get(key)
+    if (!entry) return undefined
+    const { lastModified, cacheControl, packed } = entry
+    try {
+      let { value } = entry
+      if (value === undefined) value = packed ? unpack(packed, entry.rawSize) : null
+      this.touch(key, entry)
+      if (packed) this.keepOpen(key, entry, value)
+      return { value, lastModified, cacheControl }
+    } catch (error) {
+      console.error('No se pudo abrir una entrada de la caché; se genera de nuevo:', error)
+      this.remove(key)
+      return undefined
+    }
+  }
+
+  /**
+   * Abre en otro hilo lo que se va a leer, para no parar mientras a las demás peticiones. Si falla
+   * no pasa nada: `get` lo intenta de nuevo y decide.
+   */
+  async prepare(key: string): Promise<void> {
+    const entry = this.entries.get(key)
+    if (!entry?.packed || entry.value !== undefined || entry.rawSize > this.maxOpenBytes) return
+    try {
+      const raw = await decompress(entry.packed, { chunkSize: entry.rawSize + 64 })
+      if (this.entries.get(key) !== entry || entry.value !== undefined) return
+      const value = deserialize(raw)
+      // Antes de abrirla: con la caché llena saldría ella misma, por ser la más antigua.
+      this.touch(key, entry)
+      this.keepOpen(key, entry, value)
+    } catch {
+      // Lo intenta `get`.
+    }
+  }
+
+  /**
+   * Se puede leer en el acto, sin comprimir. La compresión va en otro hilo y no la espera nadie;
+   * si falla, la entrada se tira.
+   */
+  set(key: string, { value, lastModified, cacheControl }: CacheHandlerValue): void {
+    this.remove(key)
+    let raw: Buffer
+    try {
+      raw = serialize(value)
+    } catch (error) {
+      console.error('No se pudo guardar una entrada en la caché:', error)
+      return
+    }
+    const size = key.length + raw.length
+    // Más grande que el tope: echaría a todas las demás y tampoco cabría.
+    if (size > this.maxBytes) return
+    const entry: Entry = { value, lastModified, cacheControl, rawSize: raw.length, size }
+    this.entries.set(key, entry)
+    this.bytes += size
+    pack(raw, (error, packed) => {
+      // Mientras tanto se pudo guardar otra versión, o salir por el tope.
+      if (this.entries.get(key) !== entry) return
+      if (error) {
+        console.error('No se pudo comprimir una entrada de la caché:', error)
+        this.remove(key)
+        return
+      }
+      entry.packed = packed
+      entry.value = undefined
+      this.resize(entry, key.length + packed.length)
+      this.keepOpen(key, entry, value)
+    })
+    this.evict()
+  }
+
+  /** Cambia cuándo se guardó. */
+  stamp(key: string, lastModified: number): void {
+    const entry = this.entries.get(key)
+    if (entry) entry.lastModified = lastModified
+  }
+
+  /** Pasa a ser la más reciente. */
+  private touch(key: string, entry: Entry): void {
+    this.entries.delete(key)
+    this.entries.set(key, entry)
+  }
+
+  private resize(entry: Entry, size: number): void {
+    this.bytes += size - entry.size
+    entry.size = size
+  }
+
+  /** Deja abierta la entrada recién usada y cierra las que hace más que no se usan. */
+  private keepOpen(key: string, entry: Entry, value: CacheHandlerValue['value']): void {
+    if (this.open.delete(key)) {
+      this.open.set(key, entry)
+      return
+    }
+    if (entry.rawSize > this.maxOpenBytes) return
+    for (const [oldKey, old] of this.open) {
+      if (this.openBytes + entry.rawSize <= this.maxOpenBytes) break
+      this.close(oldKey, old)
+    }
+    entry.value = value
+    this.open.set(key, entry)
+    this.openBytes += entry.rawSize
+    this.resize(entry, entry.size + entry.rawSize)
+    this.evict()
+  }
+
+  private close(key: string, entry: Entry): void {
+    if (!this.open.delete(key)) return
+    entry.value = undefined
+    this.openBytes -= entry.rawSize
+    this.resize(entry, entry.size - entry.rawSize)
+  }
+
+  private remove(key: string): void {
+    const entry = this.entries.get(key)
+    if (!entry) return
+    this.close(key, entry)
+    this.entries.delete(key)
+    this.bytes -= entry.size
+  }
+
+  private evict(): void {
+    for (const key of this.entries.keys()) {
+      if (this.bytes <= this.maxBytes) return
+      this.remove(key)
+      if (this.warnedFull) continue
+      this.warnedFull = true
+      console.warn(
+        'La caché de páginas y datos ha llegado a su tope: lo que sale se genera de nuevo al ' +
+          'pedirlo. Si se repite, sube cacheMaxMemorySize (next.config.ts).',
+      )
+    }
+  }
+}
+
+const decompress = promisify(zstdDecompress)
+
+function pack(raw: Buffer, done: (error: Error | null, packed: Uint8Array) => void): void {
+  const params = { [constants.ZSTD_c_compressionLevel]: 3 }
+  zstdCompress(raw, { params, pledgedSrcSize: raw.length }, (error, packed) => {
+    // Una copia justa: zlib entrega un trozo de un bloque de 16 KB, que se quedaría entero.
+    done(error, error ? packed : Uint8Array.prototype.slice.call(packed))
+  })
+}
+
+function unpack(packed: Uint8Array, rawSize: number): CacheHandlerValue['value'] {
+  // De una vez: con el bloque de 16 KB de zlib, una página son decenas de trozos que juntar.
+  return deserialize(zstdDecompressSync(packed, { chunkSize: rawSize + 64 }))
+}
+
+/** Más de lo que tarda en generarse una página. */
+const GENERATION_MS = 60_000
+
+/** Next crea uno por petición; lo guardado es de todos (`FileSystemCache.memoryCache`). */
+export default class CompressedCache extends FileSystemCache {
+  private readonly createdAt = now()
+  private readonly askedAt = new Map<string, number>()
+
+  constructor(ctx: CacheHandlerContext) {
+    if (ctx.maxMemoryCacheSize) {
+      FileSystemCache.memoryCache ??= new CompressedStore(ctx.maxMemoryCacheSize)
+    }
+    super(ctx)
+  }
+
+  override async get(...args: Parameters<CacheHandler['get']>) {
+    const [key] = args
+    const asked = this.askedAt.get(key)
+    if (asked === undefined || now() - asked > GENERATION_MS) this.askedAt.set(key, now())
+    await FileSystemCache.memoryCache?.prepare(key)
+    return super.get(...args)
+  }
+
+  /**
+   * Next fecha lo guardado al acabar de generarlo. Lo que se publica entretanto queda entonces como
+   * anterior, y la página, hecha con lo viejo, pasa por buena hasta un día. Aquí la fecha es la de
+   * cuando se pidió: una publicación posterior siempre la caduca. Lo que Next guarda sin pedirlo
+   * antes (un unstable_cache dentro de otro) cuenta desde que empezó la petición.
+   */
+  override set(...args: Parameters<CacheHandler['set']>) {
+    const [key] = args
+    const stored = super.set(...args)
+    const asked = this.askedAt.get(key) ?? Math.max(this.createdAt, now() - GENERATION_MS)
+    FileSystemCache.memoryCache?.stamp(key, asked)
+    return stored
+  }
+}

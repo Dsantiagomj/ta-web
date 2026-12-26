@@ -1,6 +1,6 @@
 import { readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { expect, test } from '@playwright/test'
+import { type APIRequestContext, expect, test } from '@playwright/test'
 
 import { pageContent } from './same-content'
 import { indexChecklists } from './seed/checklists-index'
@@ -8,15 +8,15 @@ import { draftGuide, E2E_PANEL_USER_6, seedGuide, sharedDungeonGuide } from './s
 import { seedRedirect } from './seed/redirects'
 
 // Las páginas públicas se guardan una vez (ISR) y la CDN las guarda: lo que no puede pasar es
-// que un borrador entre en una página guardada, que cada dirección inventada deje una entrada en
-// disco, ni que lo publicado tarde en verse. Cuenta propia: cada inicio de sesión reescribe las
-// sesiones de la cuenta.
+// que un borrador entre en una página guardada, que cada dirección inventada deje una entrada, ni
+// que lo publicado tarde en verse. Cuenta propia: cada inicio de sesión reescribe las sesiones de
+// la cuenta.
 
 // Las cookies de un miembro (src/lib/members/auth.ts y session-hint.ts), con y sin https.
 const MEMBER_COOKIES =
   'ta-session=sesion.falsa; __Secure-ta-session=sesion.falsa; ta-member=1; ta-last-method=email'
 
-async function login(request: import('@playwright/test').APIRequestContext) {
+async function login(request: APIRequestContext) {
   const response = await request.post('/api/users/login', { data: E2E_PANEL_USER_6 })
   expect(response.ok()).toBe(true)
 }
@@ -171,6 +171,42 @@ test.describe('el borrador no entra en una página guardada', () => {
   })
 })
 
+/** Donde Next escribiría las páginas guardadas y la caché de datos (docs/agents/nextjs.md). */
+const STORED_ON_DISK = [
+  join('.next', 'server', 'route-cache'),
+  join('.next', 'cache', 'fetch-cache'),
+]
+
+function storedFiles(dir: string): string[] {
+  try {
+    return readdirSync(dir).flatMap((name) => {
+      const path = join(dir, name)
+      return statSync(path).isDirectory() ? storedFiles(path) : [path]
+    })
+  } catch {
+    return []
+  }
+}
+
+test.describe('lo guardado vive en memoria', () => {
+  test.skip(!!process.env.SMOKE_BASE_URL, 'Mira el disco del servidor local')
+
+  // Lo que se escribe en disco cuenta como memoria del contenedor (src/lib/site/compressed-cache.ts).
+  test('las páginas, las tarjetas y los datos se guardan sin escribir nada en disco', async ({
+    request,
+  }) => {
+    for (const path of ['/', `/${seedGuide.slug}`, '/metalogros', `/${seedGuide.slug}/og`]) {
+      const first = await (await request.get(path)).body()
+      const again = await request.get(path)
+      expect(again.status(), path).toBe(200)
+      // La portada dura un minuto: puede tocar justo cuando se renueva.
+      expect(again.headers()['x-nextjs-cache'], path).toMatch(/^(HIT|STALE)$/)
+      expect((await again.body()).length, path).toBe(first.length)
+    }
+    expect(STORED_ON_DISK.flatMap(storedFiles)).toEqual([])
+  })
+})
+
 test.describe('lo publicado se ve en la siguiente visita', () => {
   test.skip(!!process.env.SMOKE_BASE_URL, 'Escribe en la base local')
 
@@ -190,14 +226,18 @@ test.describe('lo publicado se ve en la siguiente visita', () => {
       data: (text: string | null) => ({ prerequisites: { intro: text } }),
     },
   ]) {
-    test(`${name}, dos veces seguidas`, async ({ request }) => {
-      await login(request)
+    const publisher = async (request: APIRequestContext) => {
       const found = await request.get(`/api/${collection}?depth=0&where[slug][equals]=${slug}`)
       const { docs } = (await found.json()) as { docs: { id: number }[] }
-      const publish = (text: string | null) =>
+      return (text: string | null) =>
         request.patch(`/api/${collection}/${docs[0]!.id}`, {
           data: { ...data(text), _status: 'published' },
         })
+    }
+
+    test(`${name}, dos veces seguidas`, async ({ request }) => {
+      await login(request)
+      const publish = await publisher(request)
       const visit = async () => (await request.get(`/${slug}`)).text()
       try {
         for (const text of ['Primera versión publicada.', 'Segunda versión publicada.']) {
@@ -210,30 +250,42 @@ test.describe('lo publicado se ve en la siguiente visita', () => {
         await publish(null)
       }
     })
+
+    // La visita que coincide con la publicación puede haber leído lo de antes: no puede quedarse
+    // guardada (src/lib/site/compressed-cache.ts).
+    test(`${name}, aunque se publique mientras se genera`, async ({ request }) => {
+      await login(request)
+      const publish = await publisher(request)
+      try {
+        for (let round = 0; round < 6; round++) {
+          const text = `Publicada en la vuelta ${round}.`
+          await publish(`Antes de la vuelta ${round}.`)
+          const published = publish(text)
+          const during = [0, 15, 30, 60].map(async (wait) => {
+            await new Promise((resolve) => setTimeout(resolve, wait))
+            await request.get(`/${slug}`)
+          })
+          await Promise.all([published, ...during])
+          expect((await published).ok()).toBe(true)
+          expect(await (await request.get(`/${slug}`)).text()).toContain(text)
+        }
+      } finally {
+        await publish(null)
+      }
+    })
   }
 })
 
-const ROUTE_CACHE = join('.next', 'server', 'route-cache')
-
-function storedFiles(dir: string): string[] {
-  try {
-    return readdirSync(dir).flatMap((name) => {
-      const path = join(dir, name)
-      return statSync(path).isDirectory() ? storedFiles(path) : [path]
-    })
-  } catch {
-    return []
-  }
-}
-
-// Otras pruebas, en paralelo, guardan páginas de verdad: se miran las rutas guardadas, no su
-// número. Todas las direcciones de abajo llevan esta marca.
+// Todas las direcciones inventadas de abajo llevan esta marca.
 const MARK = 'zzq'
 
 test.describe('direcciones desconocidas', () => {
-  test.skip(!!process.env.SMOKE_BASE_URL, 'Mira la caché en disco del servidor local')
+  test.skip(!!process.env.SMOKE_BASE_URL, 'Escribe en la base local')
 
-  test('cada una es un 404 que no se guarda, ni en disco ni en la CDN', async ({ request }) => {
+  // Next marca con x-nextjs-cache todo lo que guarda, también la primera vez (MISS).
+  test('cada una es un 404 que no se guarda, ni en el servidor ni en la CDN', async ({
+    request,
+  }) => {
     // Una primera de cada forma para que el layout y sus lecturas ya estén en caché.
     const shapes = [
       (n: string) => `/${MARK}-azar-${n}`,
@@ -257,7 +309,6 @@ test.describe('direcciones desconocidas', () => {
         expect(response.headers()['x-nextjs-cache'], path).toBeUndefined()
       }
     }
-    expect(storedFiles(ROUTE_CACHE).filter((file) => file.toLowerCase().includes(MARK))).toEqual([])
   })
 
   test('la consulta del proxy no responde a quien no lleva su contraseña', async ({ request }) => {
