@@ -30,6 +30,7 @@ import {
   type HostRouting,
 } from '@/lib/site/panel-host'
 import { publicQuery } from '@/lib/site/public-query'
+import { RAW_QUERY_HEADER } from '@/lib/site/raw-query'
 import { MODE_COOKIE, THEME_COOKIE, isFreeTheme, resolveMode } from '@/lib/theme/theme'
 
 // Proxy de Next (antes middleware), en el runtime de Node: lee el entorno en cada
@@ -184,7 +185,9 @@ function canonicalHostResponse(request: NextRequest): NextResponse | null {
 function publicQueryResponse(request: NextRequest, routing: HostRouting): NextResponse | null {
   if (routing.surface === 'panel') return null
   if (request.method !== 'GET' && request.method !== 'HEAD') return null
-  const query = publicQuery(request.nextUrl.pathname, request.nextUrl.search)
+  // Como llegó: nextUrl.search ya viene escrita de nuevo por Next (src/lib/site/raw-query.ts).
+  const search = request.headers.get(RAW_QUERY_HEADER) ?? request.nextUrl.search
+  const query = publicQuery(request.nextUrl.pathname, search)
   if (query === null) return null
   const target = new URL(siteUrl(process.env, request.nextUrl.origin))
   target.pathname = request.nextUrl.pathname

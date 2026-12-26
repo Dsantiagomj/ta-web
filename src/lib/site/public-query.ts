@@ -41,21 +41,31 @@ const ROUTES: [path: RegExp, params: Params][] = [
   ].map((path): [RegExp, Params] => [new RegExp(`^${path}$`), NONE]),
 ]
 
+const routeParams = (pathname: string): Params | undefined => {
+  const path = comparablePath(pathname)
+  return ROUTES.find(([route]) => route.test(path))?.[1]
+}
+
+/** Si es una de las rutas públicas de arriba. */
+export const isPublicQueryRoute = (pathname: string): boolean => routeParams(pathname) !== undefined
+
 /**
  * Los parámetros con los que hay que volver a pedir una ruta pública («» si ninguno), o null si
- * los que trae ya valen o la ruta no es de estas. De uno repetido queda el primero que vale.
+ * los que trae ya valen y están escritos igual, o la ruta no es de estas. De uno repetido queda
+ * el primero que vale.
  */
 export function publicQuery(pathname: string, search: string): string | null {
   if (!search) return null
-  const path = comparablePath(pathname)
-  const params = ROUTES.find(([route]) => route.test(path))?.[1]
+  const params = routeParams(pathname)
   if (!params) return null
-  const asked = new URLSearchParams(search)
   const kept = new URLSearchParams()
-  for (const [name, value] of asked) {
+  for (const [name, value] of new URLSearchParams(search)) {
     if (Object.hasOwn(params, name) && !kept.has(name) && params[name]!(value)) {
       kept.append(name, value)
     }
   }
-  return kept.size === asked.size ? null : kept.toString()
+  // Se compara el texto, no la cantidad: «?&» o «?guide=%37» no traen nada de más y aun así son
+  // otra dirección para la CDN.
+  const query = kept.toString()
+  return query && search === `?${query}` ? null : query
 }

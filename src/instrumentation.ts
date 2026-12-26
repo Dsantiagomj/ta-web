@@ -14,6 +14,9 @@ export async function register() {
   // (src/lib/site/error-cache.ts). Lo primero: vale para cualquier respuesta del proceso.
   const { neverCacheErrors } = await import('./lib/site/error-cache')
   neverCacheErrors()
+  // El proxy ve la consulta como llegó en las rutas públicas de la CDN (src/lib/site/raw-query.ts).
+  const { keepRawQuery } = await import('./lib/site/raw-query')
+  keepRawQuery()
   // Import dinámico: la puerta de dev usa node:crypto y no debe entrar en otro runtime.
   const { sentryServerOptions } = await import('./lib/monitoring/sentry')
   const options = sentryServerOptions(process.env)

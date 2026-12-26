@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { checklistStepUrl, checklistTotalsUrl } from '@/lib/checklists/step-url'
+import { RAW_QUERY_HEADER } from '@/lib/site/raw-query'
 import { contentStamp } from '@/lib/checklists/stamp'
 import { encodeCursor } from '@/lib/members/page-cursor'
 import { proxy } from '@/proxy'
@@ -40,12 +41,43 @@ describe('proxy y los parámetros de las rutas públicas', () => {
     ['/api/objetos/nebuloso?vista-previa=0', '/api/objetos/nebuloso'],
     ['/api/juegos/clasificacion?constructor=1', '/api/juegos/clasificacion'],
     ['/api/juegos/clasificaci%6Fn?x=1', '/api/juegos/clasificaci%6Fn'],
+    // La misma consulta escrita de otra forma también es otra copia en la CDN.
+    ['/api/juegos/clasificacion?&', '/api/juegos/clasificacion'],
+    ['/api/juegos/clasificacion?&&', '/api/juegos/clasificacion'],
+    ['/api/comentarios?guide=7&', '/api/comentarios?guide=7'],
+    ['/api/comentarios?&guide=7', '/api/comentarios?guide=7'],
+    ['/api/comentarios?guide=%37', '/api/comentarios?guide=7'],
+    ['/api/objetos/nebuloso?&vista%2Dprevia=1', '/api/objetos/nebuloso?vista-previa=1'],
   ])('%s va a %s', async (asked, target) => {
     const response = await ask(asked)
     expect(response.status).toBe(307)
     expect(response.headers.get('location')).toBe(`${SITE}${target}`)
     // Un parámetro que mañana sí se lea no puede quedarse en la caché de nadie como redirección.
     expect(response.headers.get('cache-control')).toContain('no-store')
+  })
+
+  it('cuenta la consulta como llegó, no como la vuelve a escribir Next', async () => {
+    const raw = (query: string) => ({ headers: { [RAW_QUERY_HEADER]: query } })
+    for (const query of ['?&', '?']) {
+      const response = await ask('/api/directo', raw(query))
+      expect(response.status).toBe(307)
+      expect(response.headers.get('location')).toBe(`${SITE}/api/directo`)
+    }
+    const same = await ask('/api/comentarios?guide=7', raw('?guide=7'))
+    expect(same.headers.get('location')).toBeNull()
+  })
+
+  it('la dirección de destino ya no se redirige: no hay bucle', async () => {
+    for (const path of [
+      '/api/juegos/clasificacion?&',
+      `/api/comentarios?before=${cursor}&&guide=%37`,
+      `/api/pasos/nebuloso/abc?&v=${stamp}&vista%2Dprevia=1`,
+    ]) {
+      const location = (await ask(path)).headers.get('location')
+      expect(location).not.toBeNull()
+      const { pathname, search } = new URL(location!)
+      expect((await ask(`${pathname}${search}`)).headers.get('location')).toBeNull()
+    }
   })
 
   it('con HEAD, igual', async () => {
