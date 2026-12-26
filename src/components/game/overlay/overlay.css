@@ -224,6 +224,11 @@ html.ov-doc body {
   gap: 0.5rem;
   min-height: 1.75rem;
 }
+/* Lo que se pulsa para copiar un objeto mide su fila: los 40px de la página pisarían las filas
+   vecinas, que aquí son de 28px. */
+.ov__needs .copyname[role='button']::after {
+  height: 100%;
+}
 /* Los huecos de los iconos (objetos, monstruos), más pequeños que en la página: en la ventana
    cada línea cuenta. */
 .ov :is(.ov__needs, .ov__text) .well {
@@ -245,7 +250,14 @@ html.ov-doc body {
   gap: 0.25rem 1rem;
 }
 
-/* El paso. */
+/* El paso. Con su fila fija: una guía sin Necesitarás no tiene la segunda, y el paso se quedaba
+   sin altura propia. */
+.ov:not(.ovm-doc) > .ov__steps {
+  grid-row: 3;
+}
+.ov:not(.ovm-doc) > .ov__nav {
+  grid-row: 4;
+}
 .ov__steps {
   min-height: 0;
   overflow: auto;

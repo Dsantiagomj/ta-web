@@ -292,6 +292,14 @@ describe('«Encima del juego» en /compacto', () => {
     expect((inWindow('.ov__prev') as HTMLButtonElement).disabled).toBe(true)
   })
 
+  it('cada fila de Necesitarás contiene la capa que copia su objeto: sin ella, taparía la ventana', async () => {
+    await openWithPip()
+    const [row] = pip.querySelectorAll('.ov__needs li')
+    expect(row!.classList.contains('copyhost')).toBe(true)
+    await act(async () => inWindow('.ov__needs [data-copy]')!.click())
+    expect(writeText).toHaveBeenCalledWith('Hierro')
+  })
+
   it('una coordenada se copia como /travel con el portapapeles de la ventana', async () => {
     await openWithPip()
     await act(async () => inWindow('.ov__coords [data-copy]')!.click())

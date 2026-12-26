@@ -84,11 +84,13 @@ export function OverlayWindow({
         <details className="fold ov__needs">
           <summary className="fold__s">
             <Chevron dir="down" className="fold__c" />
-            {s.needs}
+            <span>{s.needs}</span>
           </summary>
           <ul role="list">
             {guide.needs.map((row, index) => (
-              <li key={index} dangerouslySetInnerHTML={{ __html: row }} />
+              // `copyhost` contiene la capa que hace clicable la fila (.copyname::after): sin ella
+              // cubría la ventana entera y nada más respondía.
+              <li key={index} className="copyhost" dangerouslySetInnerHTML={{ __html: row }} />
             ))}
           </ul>
         </details>
