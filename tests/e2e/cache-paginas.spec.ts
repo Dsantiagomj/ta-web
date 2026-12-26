@@ -4,12 +4,13 @@ import { expect, test } from '@playwright/test'
 
 import { pageContent } from './same-content'
 import { indexChecklists } from './seed/checklists-index'
-import { draftGuide, E2E_PANEL_USER_6, seedGuide } from './seed/guides'
+import { draftGuide, E2E_PANEL_USER_6, seedGuide, sharedDungeonGuide } from './seed/guides'
 import { seedRedirect } from './seed/redirects'
 
 // Las páginas públicas se guardan una vez (ISR) y la CDN las guarda: lo que no puede pasar es
-// que un borrador entre en una página guardada, ni que cada dirección inventada deje una
-// entrada en disco. Cuenta propia: cada inicio de sesión reescribe las sesiones de la cuenta.
+// que un borrador entre en una página guardada, que cada dirección inventada deje una entrada en
+// disco, ni que lo publicado tarde en verse. Cuenta propia: cada inicio de sesión reescribe las
+// sesiones de la cuenta.
 
 // Las cookies de un miembro (src/lib/members/auth.ts y session-hint.ts), con y sin https.
 const MEMBER_COOKIES =
@@ -168,6 +169,48 @@ test.describe('el borrador no entra en una página guardada', () => {
     expect(response.headers()['cache-control']).toMatch(/no-store/)
     expect(await response.text()).not.toContain(draftGuide.body)
   })
+})
+
+test.describe('lo publicado se ve en la siguiente visita', () => {
+  test.skip(!!process.env.SMOKE_BASE_URL, 'Escribe en la base local')
+
+  // Solo campos propios, que caducan una página y no las que miran otras pruebas a la vez.
+  // «Navegación» la mira tests/e2e/panel-navegacion.spec.ts; las direcciones, el bloque de abajo.
+  for (const { name, collection, slug, data } of [
+    {
+      name: 'una guía',
+      collection: 'quest-guides',
+      slug: sharedDungeonGuide.slug,
+      data: (text: string | null) => ({ seo: { metaDescription: text } }),
+    },
+    {
+      name: 'una checklist',
+      collection: 'checklists',
+      slug: indexChecklists.soulsPublished.slug,
+      data: (text: string | null) => ({ prerequisites: { intro: text } }),
+    },
+  ]) {
+    test(`${name}, dos veces seguidas`, async ({ request }) => {
+      await login(request)
+      const found = await request.get(`/api/${collection}?depth=0&where[slug][equals]=${slug}`)
+      const { docs } = (await found.json()) as { docs: { id: number }[] }
+      const publish = (text: string | null) =>
+        request.patch(`/api/${collection}/${docs[0]!.id}`, {
+          data: { ...data(text), _status: 'published' },
+        })
+      const visit = async () => (await request.get(`/${slug}`)).text()
+      try {
+        for (const text of ['Primera versión publicada.', 'Segunda versión publicada.']) {
+          await visit()
+          expect(await visit()).not.toContain(text)
+          expect((await publish(text)).ok()).toBe(true)
+          expect(await visit()).toContain(text)
+        }
+      } finally {
+        await publish(null)
+      }
+    })
+  }
 })
 
 const ROUTE_CACHE = join('.next', 'server', 'route-cache')
