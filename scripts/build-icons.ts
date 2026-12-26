@@ -1,7 +1,7 @@
 // Genera el favicon y el icono de iOS desde el dibujo del emblema y los colores del tema por
 // defecto (Amakna) en theme.css (DESIGN.md, Brand). Next los enlaza solos por su nombre (convenciones icon y
 // apple-icon del App Router). Uso: node scripts/build-icons.ts
-import { readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
 
@@ -44,4 +44,19 @@ await sharp(
 )
   .png({ compressionLevel: 9 })
   .toFile(path.resolve('public/img/marca/logo.png'))
-console.log('Favicon, icono de iOS y logo listos en src/app/(frontend) y public/img/marca.')
+// Quien no lee los enlaces del <head> los pide por su dirección de siempre. Un .ico admite un PNG
+// entero detrás de una cabecera de 22 bytes: tipo icono, una imagen, 32 × 32, 1 plano, 32 bits.
+const favicon = readFileSync(path.join(dir, 'icon1.png'))
+const head = Buffer.alloc(22)
+head.writeUInt16LE(1, 2)
+head.writeUInt16LE(1, 4)
+head.writeUInt8(32, 6)
+head.writeUInt8(32, 7)
+head.writeUInt16LE(1, 10)
+head.writeUInt16LE(32, 12)
+head.writeUInt32LE(favicon.length, 14)
+head.writeUInt32LE(head.length, 18)
+writeFileSync(path.resolve('public/favicon.ico'), Buffer.concat([head, favicon]))
+for (const name of ['apple-touch-icon.png', 'apple-touch-icon-precomposed.png'])
+  copyFileSync(path.join(dir, 'apple-icon.png'), path.resolve('public', name))
+console.log('Favicon, icono de iOS y logo listos en src/app/(frontend), public y public/img/marca.')

@@ -42,6 +42,18 @@ test.describe('marca', () => {
     expect(order.indexOf('image/svg+xml')).toBeGreaterThan(order.indexOf('image/png'))
   })
 
+  test('los iconos también están en su dirección de siempre', async ({ request }) => {
+    for (const path of [
+      '/favicon.ico',
+      '/apple-touch-icon.png',
+      '/apple-touch-icon-precomposed.png',
+    ]) {
+      const response = await request.get(path)
+      expect(response.status(), path).toBe(200)
+      expect(response.headers()['content-type'], path).toMatch(/^image\//)
+    }
+  })
+
   test('la cabecera lleva el emblema a la izquierda del nombre, con los colores del tema', async ({
     page,
   }) => {
