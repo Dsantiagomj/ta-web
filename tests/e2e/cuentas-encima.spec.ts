@@ -59,6 +59,15 @@ test('con Premium: la checklist en una ventana, misión a misión, con la guía 
   await expect(overlay.locator('.ovm__stop')).toContainText(neb.steps.stop)
   await expect(page.getByRole('checkbox', { name: 'Paso 1 hecho' })).toBeChecked()
 
+  // De vuelta en el paso 1, ya hecho: sus objetos están gastados y no se cambian.
+  await overlay.getByRole('button', { name: 'Misión anterior' }).click()
+  await expect(overlay.locator('.ov__where')).toHaveText('Paso 1 de 3')
+  await expect(needs.locator('summary')).toContainText('3 de 3')
+  await needs.locator('summary').click()
+  for (const box of await needs.getByRole('checkbox').all()) await expect(box).toBeDisabled()
+  await overlay.getByRole('button', { name: 'Misión siguiente' }).click()
+  await expect(overlay.locator('.ov__where')).toHaveText('Paso 2 de 3')
+
   // La que se deja a medias pasa sin marcarla: completar el paso la deja en su parada.
   await overlay.getByRole('button', { name: 'Llegué hasta aquí' }).click()
   await expect(overlay.locator('.toast[data-visible]')).toHaveText('Paso 2 hecho. Ahora el 3.')

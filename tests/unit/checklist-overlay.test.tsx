@@ -152,17 +152,33 @@ const guidePage = (text: string) => {
   return `<!doctype html><html><body><h1>${text}</h1><ul class="needs__items"><li class="row"><span>1 × Combate de ${text}</span></li></ul>${renderToStaticMarkup(<GuideSteps steps={guide} />)}</body></html>`
 }
 
+/** Lo que hace progress-ui.ts al arrancar: enciende los controles (data-ck-wait se queda) y pinta. */
+function wake(root: ParentNode) {
+  for (const node of root.querySelectorAll<HTMLButtonElement | HTMLInputElement>(
+    '[data-ck-wait]',
+  )) {
+    node.disabled = false
+  }
+  for (const row of root.querySelectorAll<HTMLElement>('.ck-q')) row.dataset.state ??= 'todo'
+}
+
+/** Una misión con candado, como la pinta progress-ui.ts: hecha, apagada y con su motivo. */
+function lockQuest(row: HTMLElement, why: string) {
+  row.dataset.state = 'done'
+  const hit = row.querySelector<HTMLButtonElement>('[data-q-hit]')!
+  hit.setAttribute('aria-pressed', 'true')
+  hit.disabled = true
+  const lock = row.querySelector<HTMLElement>('[data-ck-lock]')!
+  lock.textContent = why
+  lock.hidden = false
+}
+
 /**
  * La isla de la checklist, en pequeño: marca y desmarca misiones y pasos como progress-ui.ts.
  * Un personaje de solo lectura no cambia nada.
  */
 function fakeIsland({ readOnly = false } = {}) {
-  for (const node of document.querySelectorAll<HTMLButtonElement | HTMLInputElement>(
-    '[data-ck-wait]',
-  )) {
-    node.disabled = false
-    node.removeAttribute('data-ck-wait')
-  }
+  wake(document)
   const onClick = (event: MouseEvent) => {
     const target = event.target as Element
     const hit = target.closest<HTMLButtonElement>('[data-q-hit]')
@@ -279,16 +295,20 @@ describe('lo que la ventana lee de la checklist', () => {
     expect(readStepHtml(document, 9)).toBe('')
   })
 
+  it('antes de que la isla arranque todo está apagado, pero nada tiene candado', () => {
+    const [first] = readChecklist(document)
+    expect(first!.quests.map((one) => one.locked)).toEqual([false, false, false, false])
+    expect(first!.needs.map((one) => one.locked)).toEqual([false, false])
+  })
+
   it('lo hecho, lo que espera y el candado salen de lo que pintó la isla', () => {
     const rows = document.querySelectorAll<HTMLElement>('.ck-q')
+    wake(document)
     rows[0]!.dataset.state = 'done'
-    const lock = rows[3]!.querySelector<HTMLElement>('[data-ck-lock]')!
-    lock.hidden = false
-    lock.textContent = 'Hecha en el paso 9'
-    rows[3]!.querySelector<HTMLButtonElement>('[data-q-hit]')!.removeAttribute('data-ck-wait')
+    lockQuest(rows[3]!, 'Hecha en el paso 9')
     document.querySelector('.ck-row[data-n="2"]')!.setAttribute('data-done', '')
     const read = readChecklist(document)
-    expect(read[0]!.quests[0]!.state).toBe('done')
+    expect(read[0]!.quests[0]).toMatchObject({ state: 'done', locked: false })
     expect(read[0]!.quests[3]).toMatchObject({ lock: 'Hecha en el paso 9', locked: true })
     expect(read[1]!.done).toBe(true)
   })
@@ -531,8 +551,10 @@ describe('«Encima del juego» en la checklist, misión a misión', () => {
   })
 
   it('lo gastado (el paso ya hecho) no se cambia desde la ventana', async () => {
+    // Como lo pinta progress-ui.ts: gastado es conseguido y apagado.
     pageBox('Ganzúa').checked = true
     pageBox('Ganzúa').disabled = true
+    pageBox('Ganzúa').closest('.ck-need')!.toggleAttribute('data-owned', true)
     await open()
     expect(ownBox('Ganzúa').disabled).toBe(true)
     expect(ownBox('Hierro').disabled).toBe(false)
@@ -595,13 +617,22 @@ describe('«Encima del juego» en la checklist, misión a misión', () => {
   })
 
   it('una con candado no se marca: dice por qué', async () => {
-    const lock = pageQuest(11).querySelector<HTMLElement>('[data-ck-lock]')!
-    lock.hidden = false
-    lock.textContent = 'Hecha en el paso 9'
-    pageQuest(11).querySelector<HTMLButtonElement>('[data-q-hit]')!.disabled = true
+    lockQuest(pageQuest(11), 'Hecha en el paso 9')
     await open()
+    await act(async () => pip.querySelectorAll<HTMLElement>('.ovm__dots button')[0]!.click())
+    expect(title()).toBe('Sangre fría')
     expect(main().disabled).toBe(true)
     expect(inWindow('.ovm__lock')!.textContent).toBe('Hecha en el paso 9')
+  })
+
+  it('una a medias con candado deja seguir: su botón no la marca, solo pasa a la siguiente', async () => {
+    lockQuest(pageQuest(13), 'Hecha en el paso 9')
+    await open()
+    await act(async () => pip.querySelectorAll<HTMLElement>('.ovm__dots button')[2]!.click())
+    expect(title()).toBe('A medias')
+    expect(main().disabled).toBe(false)
+    await act(async () => main().click())
+    expect(title()).toBe('El último hierro')
   })
 
   it('si la página no la marca (un personaje de solo lectura), lo dice y no avanza', async () => {
@@ -626,10 +657,7 @@ describe('«Encima del juego» en la checklist, misión a misión', () => {
       act(async () => {
         const box = document.createElement('div')
         box.innerHTML = stepHtml(steps[n - 1]!)
-        for (const node of box.querySelectorAll<HTMLButtonElement>('[data-ck-wait]')) {
-          node.disabled = false
-          node.removeAttribute('data-ck-wait')
-        }
+        wake(box)
         const article = box.firstElementChild as HTMLElement
         prepare?.(article)
         document.body.append(article)
