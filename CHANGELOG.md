@@ -6,6 +6,16 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ## Sin publicar
 
+## v1.33.1 (2026-12-26)
+
+### Mejoras
+
+- **Caché:** las páginas guardadas, las tarjetas para compartir y la caché de datos viven en la memoria del proceso, comprimidas con zstd y con un tope de 192 MB, y ya no se escriben en `.next` ([#762](https://github.com/Dsantiagomj/ta-web/pull/762)).
+
+### Arreglos
+
+- **Caché:** si se publica mientras se genera una página, la versión anterior ya no se queda guardada hasta un día ([#762](https://github.com/Dsantiagomj/ta-web/pull/762)).
+
 ## v1.33.0 (2026-12-26)
 
 ### Nuevo
