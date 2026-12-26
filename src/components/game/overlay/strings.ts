@@ -86,6 +86,10 @@ export const checklistOverlayStrings = {
   stepFailed: 'No se pudo cargar el paso.',
   retry: 'Reintentar',
   noQuests: 'Este paso no tiene misiones: complétalo cuando lo termines.',
+  stepNeeds: 'Necesitarás en este paso',
+  /** Lo que ya se tiene de la lista del paso. */
+  owned: (have: number, total: number) => `${have} de ${total}`,
+  questNeeds: 'Necesitarás',
   dots: 'Misiones del paso',
   dot: (name: string, done: boolean) => (done ? `${name} (hecha)` : name),
   stepDoneStay: (n: number) => `Paso ${n} hecho.`,

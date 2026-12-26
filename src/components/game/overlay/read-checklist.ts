@@ -6,7 +6,7 @@
 
 import { STEP_REQUEST } from '@/lib/checklists/step-url'
 
-import { absolutize, readGuide, type OverlayStep } from './read-guide'
+import { absolutize, readGuide, type OverlayGuide } from './read-guide'
 
 /** Lo que pintó la isla en la fila (`data-state`): hecha, esperando a sus hijas, a medias o no. */
 export type QuestState = 'done' | 'wait' | 'stop' | 'todo'
@@ -54,6 +54,33 @@ export interface ChecklistStep {
    */
   load: 'ready' | 'loading' | 'error' | 'stale'
   quests: ChecklistQuest[]
+  /** Su Necesitarás: los objetos de todas sus misiones, con lo que ya se tiene. */
+  needs: ChecklistNeed[]
+}
+
+export interface ChecklistNeed {
+  /** Su casilla en la página (`data-own`). */
+  id: string
+  /** «Ya tengo Ganzúa», el nombre de la casilla. */
+  label: string
+  /** El icono y el nombre, en HTML con las URL absolutas. */
+  html: string
+  owned: boolean
+  /** Gastado: el paso ya está hecho. */
+  locked: boolean
+}
+
+function readNeed(box: HTMLInputElement): ChecklistNeed {
+  const row = box.closest('.ck-need')!.cloneNode(true) as Element
+  row.querySelector('[data-own]')?.remove()
+  absolutize(row)
+  return {
+    id: box.dataset.own ?? '',
+    label: box.getAttribute('aria-label') ?? '',
+    html: row.innerHTML.trim(),
+    owned: box.checked,
+    locked: box.disabled && !box.hasAttribute('data-ck-wait'),
+  }
 }
 
 /**
@@ -113,6 +140,9 @@ export function readChecklist(root: ParentNode): ChecklistStep[] {
       done: row.hasAttribute('data-done'),
       load: article ? 'ready' : loadOf(row),
       quests: [...(article?.querySelectorAll<HTMLElement>('.ck-q[data-q]') ?? [])].map(readQuest),
+      needs: [...(article?.querySelectorAll<HTMLInputElement>('.ck-need [data-own]') ?? [])].map(
+        readNeed,
+      ),
     }
   })
 }
@@ -217,12 +247,12 @@ export function startAt(steps: ChecklistStep[], open: number | null): OverlayPos
  * guía lee la suya (readGuide). Con `<base>`, las imágenes y los enlaces relativos de esa página
  * salen en URL absolutas de esa página.
  */
-export async function loadQuestGuide(href: string): Promise<OverlayStep[]> {
+export async function loadQuestGuide(href: string): Promise<OverlayGuide> {
   const response = await fetch(href, { credentials: 'same-origin' })
   if (!response.ok) throw new Error(`La guía respondió ${response.status}`)
   const doc = new DOMParser().parseFromString(await response.text(), 'text/html')
   const base = doc.createElement('base')
   base.href = href
   doc.head.prepend(base)
-  return readGuide(doc).steps
+  return readGuide(doc)
 }

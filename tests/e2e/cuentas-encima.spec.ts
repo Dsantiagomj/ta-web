@@ -41,6 +41,16 @@ test('con Premium: la checklist en una ventana, misión a misión, con la guía 
   )
   await expect(giver).toHaveAttribute('data-overlay-here', 'En la ventana')
 
+  // Necesitarás del paso, con sus casillas (las de la página), y el de la guía de la misión.
+  const needs = overlay.locator('.ovm__stepneeds')
+  await expect(needs.locator('summary')).toHaveText('Necesitarás en este paso0 de 3')
+  await needs.locator('summary').click()
+  const item = needs.getByRole('checkbox').first()
+  await item.check()
+  await expect(needs.locator('summary')).toContainText('1 de 3')
+  await expect(page.locator('article#paso-1 [data-own]').first()).toBeChecked()
+  await expect(overlay.locator('.ovm__needs')).toContainText(seedGuide.needsItems[0]!.name)
+
   // «Hecha» la marca en la página; era la única del paso, que se completa, y sigue el 2.
   await overlay.getByRole('button', { name: 'Hecha', exact: true }).click()
   await expect(giver).toHaveAttribute('data-state', 'done')
