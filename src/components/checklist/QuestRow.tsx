@@ -7,6 +7,7 @@ import { checklistPageStrings as s } from '@/lib/checklists/strings'
 
 import { CHECK, GameIcon } from './icons'
 import { pageStrings as p } from './page-strings'
+import { stepSettingsStrings } from './step-settings-strings'
 
 /** «Entrégale a Wello: 3 x Muestra» con la cantidad en negrita, como el juego. */
 function ObjectiveText({ text }: { text: string }) {
@@ -126,7 +127,7 @@ export function QuestRow({
           {/* Con la misión hecha y plegada (step-settings.ts), sus objetivos se piden aquí. */}
           {quest.route && (
             <button type="button" className="ck-hid__b hit-target" data-ck-peek hidden>
-              {p.step.objectives}
+              {stepSettingsStrings.objectives}
             </button>
           )}
         </span>

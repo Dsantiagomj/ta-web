@@ -33,7 +33,7 @@ The checklists index, a Dofus checklist and the souls checklist. A reference tha
     - **Al completar un paso** «Ir al siguiente» (default) or «Quedarme».
     - **Pasos hechos** «Mostrar» (default) or «Ocultar»: the same choice as the Todos and Pendientes filters, so each changes the other. «Hechos» is for the moment and is not saved. The step being read stays in the list until another one opens.
     - **Cada paso** «Completo» (default) or «Compacto»: only number and name.
-    - **Inside the step** (`step-settings.ts`, in the progress chunk). The server renders the whole step with the pieces these settings need, `hidden`; the island only shows and hides them. A step cached before them stays whole.
+    - **Inside the step** (`step-settings.ts`, loaded only once one of these four settings is not the default, so nobody else pays for it in the 180 KB budget). The server renders the whole step with the pieces these settings need, `hidden`; the island only shows and hides them. A step cached before them stays whole.
       - **Objetos que ya tienes** «Mostrar» (default) or «Ocultar». An item just ticked keeps its tick for 650ms and leaves; a group with nothing left goes with it. A line says «Ya tienes 2 objetos más de este paso.» (or «Ya tienes todo lo de este paso.») with «Mostrar», which shows them in that step only. Keyboard focus moves to the next item, or to that button.
       - **Misiones hechas** «Completas» (default) or «Plegadas»: a done quest keeps its name and tick, and «Ver objetivos» when it has a route.
       - **Misiones opcionales** «Mostrar» (default) or «Ocultar», with the line «1 misión opcional oculta.» and «Mostrar».

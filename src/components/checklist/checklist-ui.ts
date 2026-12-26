@@ -16,6 +16,7 @@ import { followSteps } from './resume-step'
 import { checklistSettings, onSettingsChange } from './settings'
 import type { SettingsPanel } from './settings-panel'
 import { clearSettings, paintSettings, relist, rowOffset } from './settings-view'
+import { stepSettingsPart, stepSettingsWanted } from './step-settings-part'
 import { StaleFragment } from './fragment'
 import { createStepLoader, stepAfter } from './step-loader'
 import { createTotalsLoader } from './totals-loader'
@@ -380,6 +381,8 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
 
   // El progreso guardado en el navegador: las casillas, la franja y los filtros. Se carga
   // aparte: la isla va también en las demás páginas de /<slug>, que no lo necesitan.
+  // Los ajustes de dentro del paso, si los hay, bajan a la vez: los arranca el progreso.
+  if (stepSettingsWanted()) stepSettingsPart.prepare()
   import('./progress-ui')
     .then(({ startProgress }) => {
       if (stopped) return

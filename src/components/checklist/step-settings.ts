@@ -2,8 +2,8 @@
 // las misiones hechas, las opcionales y las almas del Ocre. El servidor pinta el paso entero, con lo
 // que piden estos ajustes oculto (StepDetail); aquí solo se oculta y se enseña. Un paso guardado de
 // antes, sin esas piezas, se queda entero.
-import { progressStrings as s } from './progress-strings'
 import { checklistSettings, onSettingsChange } from './settings'
+import { stepSettingsStrings as s } from './step-settings-strings'
 
 /** Lo que tarda en irse lo que se oculta: `--duration-exit` (theme.css). */
 const EXIT_MS = 150
@@ -55,7 +55,7 @@ export function startStepSettings(): StepSettings {
         )
       }
       hidden.set(needs, !on || !have.length)
-      lines.push([needs, s.step.owned(have.length, have.length === rows.length), open])
+      lines.push([needs, s.owned(have.length, have.length === rows.length), open])
     }
 
     const optional = lineOf('optional')
@@ -68,7 +68,7 @@ export function startStepSettings(): StepSettings {
       const none = on && !open && rows.length === $$('.ck-q', list).length
       for (const part of $$('.ck-q__howto, .ck-qs', list)) hidden.set(part, none)
       hidden.set(optional, !on)
-      lines.push([optional, s.step.optional(rows.length), open])
+      lines.push([optional, s.optional(rows.length), open])
     }
 
     // Los jefes de las almas no se repiten en «Jefes»: sin las almas, salen ahí.
@@ -88,10 +88,10 @@ export function startStepSettings(): StepSettings {
     const peek = row.querySelector<HTMLElement>('[data-ck-peek]')
     const route = row.querySelector<HTMLElement>('.ck-route')
     if (!peek || !route) return
-    const text = open ? s.step.hideObjectives : s.step.objectives
+    const text = open ? s.hideObjectives : s.objectives
     peek.hidden = !fold
     peek.textContent = text
-    peek.setAttribute('aria-label', s.step.objectivesOf(text, row.dataset.qName ?? ''))
+    peek.setAttribute('aria-label', s.objectivesOf(text, row.dataset.qName ?? ''))
     peek.setAttribute('aria-expanded', String(open))
     route.hidden = fold && !open
   }
@@ -141,7 +141,7 @@ export function startStepSettings(): StepSettings {
       for (const [line, text, open] of lines) {
         const [label, button] = line.children
         label!.textContent = text
-        button!.textContent = open ? s.step.hide : s.step.show
+        button!.textContent = open ? s.hide : s.show
         button!.setAttribute('aria-expanded', String(open))
       }
       for (const row of $$('.ck-q', step)) {
