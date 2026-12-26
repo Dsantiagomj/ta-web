@@ -208,13 +208,13 @@ describe.each<Handler>(['el de Next', 'el nuestro', 'el nuestro sin nada abierto
       await saveData(request(handler), 'luego', '1', [tag])
       await packed()
       await tick()
-      await request(handler).revalidateTag([tag], { expire: 0.05 })
+      await request(handler).revalidateTag([tag], { expire: 0.5 })
       expect(await readPage(request(handler), '/luego')).toMatchObject({
         isStale: true,
         value: { html: 'vieja' },
       })
       expect(await readData(request(handler), 'luego', [tag])).toMatchObject({ isStale: true })
-      await new Promise((resolve) => setTimeout(resolve, 60))
+      await new Promise((resolve) => setTimeout(resolve, 520))
       expect(await readPage(request(handler), '/luego')).toBeNull()
       expect(await readData(request(handler), 'luego', [tag])).toBeNull()
     })
@@ -461,9 +461,15 @@ describe('el almacén comprimido', () => {
     expect(await readData(request(), 'b')).toBeNull()
     expect(await readData(request(), 'a')).not.toBeNull()
     expect(await readData(request(), 'c')).not.toBeNull()
-    // Avisa una sola vez.
+    // Avisa como mucho una vez por hora, con las que han salido desde el último aviso.
     await save('d')
+    await save('e')
     expect(warn).toHaveBeenCalledTimes(1)
+    const later = performance.now() + 60 * 60_000
+    vi.spyOn(performance, 'now').mockReturnValue(later)
+    await save('f')
+    expect(warn).toHaveBeenCalledTimes(2)
+    expect(warn).toHaveBeenLastCalledWith(expect.stringContaining('3 entradas fuera'))
   })
 
   it('con la caché llena, abrir una entrada echa a otras y no a ella', async () => {
