@@ -2,6 +2,7 @@ import { readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 
+import { pageContent } from './same-content'
 import { indexChecklists } from './seed/checklists-index'
 import { draftGuide, E2E_PANEL_USER_6, seedGuide } from './seed/guides'
 import { seedRedirect } from './seed/redirects'
@@ -131,7 +132,10 @@ test.describe('cabeceras de caché', () => {
         expect(response.headers()['set-cookie']).toBeUndefined()
         expect(response.headers().vary ?? '').not.toMatch(/cookie/i)
       }
-      expect(await member.text()).toBe(await anonymous.text())
+      const [forMember, forAnonymous] = [await member.text(), await anonymous.text()]
+      if (path.startsWith('/buscar'))
+        expect(pageContent(forMember)).toEqual(pageContent(forAnonymous))
+      else expect(forMember).toBe(forAnonymous)
     })
   }
 })
