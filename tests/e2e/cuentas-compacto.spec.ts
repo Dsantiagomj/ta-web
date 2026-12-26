@@ -131,6 +131,17 @@ test('con Premium: «Encima del juego» abre la guía completa en una ventana, u
   const first = (await steps.nth(0).locator('.qstep__body > p').first().innerText()).trim()
   await expect(overlay.locator('.ov__text')).toContainText(first.slice(0, 40))
 
+  // Con Necesitarás abierto, el resto de la ventana sigue respondiendo: la capa que copia cada
+  // objeto se queda en su fila.
+  const needs = overlay.locator('.ov__needs')
+  await needs.locator('summary').click()
+  await expect(needs.getByText(seedGuide.needsItems[0]!.name)).toBeVisible()
+  await overlay.getByRole('button', { name: 'Siguiente' }).click()
+  await expect(overlay.getByText(`Paso 2 de ${total}`)).toBeVisible()
+  await overlay.getByRole('button', { name: 'Anterior' }).click()
+  await needs.locator('summary').click()
+  await expect(needs).not.toHaveAttribute('open')
+
   // La captura grande se abre en su propia ventana y Escape la cierra: la pequeña no cambia.
   // Dónde se coloca lo prueba guide-overlay.test.tsx: aquí Picture-in-Picture llega como una
   // página del tamaño de la pantalla, no como la ventana pequeña.
@@ -188,6 +199,34 @@ test('con Premium: «Encima del juego» abre la guía completa en una ventana, u
     page.getByRole('button', { name: OVERLAY }).click(),
   ])
   await expect(again.getByText(`Paso 3 de ${total}`)).toBeVisible()
+  await context.close()
+})
+
+test('una guía sin Necesitarás: el paso llena la ventana entre la cabecera y los botones', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  await page.goto(`/${seedGuide.slug}`)
+  await expect(page.getByRole('button', { name: OVERLAY })).toBeVisible()
+  // La ventana lee la guía de la página: sin estas listas es una guía sin Necesitarás.
+  await page.locator('.needs__items, .needs__notes').evaluateAll((lists) => {
+    for (const list of lists) list.remove()
+  })
+  const [overlay] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('button', { name: OVERLAY }).click(),
+  ])
+  await overlay.setViewportSize({ width: 320, height: 440 })
+  await expect(overlay.locator('.ov__text')).toBeVisible()
+  await expect(overlay.locator('.ov__needs')).toHaveCount(0)
+  await expect
+    .poll(() => overlay.locator('.ov__steps').evaluate((el) => el.clientHeight))
+    .toBeGreaterThan(250)
+  await expect
+    .poll(() => overlay.locator('.ov__nav').evaluate((el) => el.clientHeight))
+    .toBeLessThan(80)
   await context.close()
 })
 
