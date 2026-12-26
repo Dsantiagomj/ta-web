@@ -81,8 +81,9 @@ test('con Premium, marcar en la guía sale hecha en la checklist, el logro y los
   )
   await expect(card.locator('.dcard__done-p')).not.toHaveText('0 %')
 
-  // Al revés: desmarcada en la checklist, la guía vuelve a «Marcar como hecha».
-  await page.goto(CHECKLIST)
+  // Al revés: desmarcada en la checklist, la guía vuelve a «Marcar como hecha». Con el paso 1 hecho,
+  // la checklist se abre en el siguiente: se pide el 1 por su dirección.
+  await page.goto(`${CHECKLIST}#paso-1`)
   await checklistQuest(page).click()
   await expect(checklistQuest(page)).toHaveAttribute('aria-pressed', 'false')
   await page.goto(GUIDE)
