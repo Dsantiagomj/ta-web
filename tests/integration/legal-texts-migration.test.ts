@@ -11,10 +11,12 @@ import { up as upBoard } from '@/migrations/20261223_184500_legal_texts_board'
 import { up as upReports } from '@/migrations/20261224_000500_legal_texts_board_reports'
 import { up as upTrades } from '@/migrations/20261224_001500_legal_texts_trades'
 import { up as upGames } from '@/migrations/20261224_181000_legal_texts_games'
+import { up as upOverlay } from '@/migrations/20261226_194500_legal_texts_overlay_settings'
 import { BOARD_TEXTS } from '@/lib/legal-texts/board'
 import { BOARD_REPORTS_TEXTS } from '@/lib/legal-texts/board-reports'
 import { LEGAL_PAGES, LEGAL_TEXTS } from '@/lib/legal-texts/content'
 import { GAMES_TEXTS } from '@/lib/legal-texts/games'
+import { OVERLAY_SETTINGS_TEXTS } from '@/lib/legal-texts/overlay-settings'
 import { colombiaDate } from '@/lib/legal-texts/plan'
 import { publishLegalTexts } from '@/lib/legal-texts/publish'
 import { TRADES_TEXTS } from '@/lib/legal-texts/trades'
@@ -974,6 +976,45 @@ describe('los textos de los juegos', () => {
 
     const first = await everything(...ids)
     await publishLegalTexts({ db: payload.db.drizzle, logger, texts: GAMES_TEXTS })
+    expect(await everything(...ids)).toBe(first)
+    expect(logger.warn).not.toHaveBeenCalled()
+  })
+})
+
+describe('los textos de los ajustes de «Encima del juego»', () => {
+  it('cambian su fila en las dos páginas y nada más, y solo una vez', async () => {
+    const pages = await createBoth()
+    for (const [day, texts] of [
+      ['2026-12-23', LEGAL_TEXTS],
+      ['2026-12-23', BOARD_TEXTS],
+      ['2026-12-24', BOARD_REPORTS_TEXTS],
+      ['2026-12-24', TRADES_TEXTS],
+      ['2026-12-24', GAMES_TEXTS],
+    ] as const) {
+      const now = new Date(`${day}T15:00:00.000Z`)
+      await publishLegalTexts({ db: payload.db.drizzle, logger, now, texts })
+    }
+    const ids = [pages.privacy.id, pages.cookies.id]
+    const rowsOf = async (id: number) =>
+      content((await read(id)).body)
+        .flatMap((block) => (block.blockType === 'table' ? block.rows! : []))
+        .map(({ cells }) => cells!.map(({ text }) => text!))
+    const before = await Promise.all(ids.map(rowsOf))
+
+    const args = { db: payload.db.drizzle, payload, req: {} } as unknown as Parameters<typeof up>[0]
+    await upOverlay(args)
+
+    for (const [index, id] of ids.entries()) {
+      const rows = await rowsOf(id)
+      expect(rows).toHaveLength(before[index]!.length)
+      const changed = rows.filter((row, at) => row.join() !== before[index]![at]!.join())
+      expect(changed).toHaveLength(1)
+      expect(changed[0]![0]).toMatch(/^ta-encima-ajustes, ta-encima:tamano y /)
+      expect(changed[0]!.join()).toContain('cómo quieres ver la ventana')
+    }
+
+    const first = await everything(...ids)
+    await publishLegalTexts({ db: payload.db.drizzle, logger, texts: OVERLAY_SETTINGS_TEXTS })
     expect(await everything(...ids)).toBe(first)
     expect(logger.warn).not.toHaveBeenCalled()
   })
