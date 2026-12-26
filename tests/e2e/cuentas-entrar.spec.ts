@@ -12,6 +12,7 @@ import {
   signIn,
 } from './fixtures/cuentas-api'
 import { fillField, registerVerified, stubTurnstile } from './fixtures/cuentas-entrar'
+import { farFromFooter } from './fixtures/kofi'
 
 // UX-3 (S1, S3, S4, S11, S14): las pantallas de /entrar en un servidor de producción con las
 // cuentas encendidas. El correo es el transporte falso (la carpeta de MEMBER_EMAIL_OUTBOX) y
@@ -33,6 +34,23 @@ async function newPage(
   await stubTurnstile(page)
   return { page, close: () => context.close() }
 }
+
+test('el Ko-fi flotante no sale: en un teléfono tapaba el formulario', async ({ browser }) => {
+  const { page, close } = await newPage(browser)
+  for (const viewport of [
+    { width: 390, height: 640 },
+    { width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport)
+    for (const path of ['/entrar', '/entrar/registro', '/entrar/restablecer']) {
+      await page.goto(path)
+      await expect(page.locator('.kofi-dock'), path).toHaveCount(1)
+      await farFromFooter(page)
+      await expect(page.locator('.kofi-fab'), path).toBeHidden()
+    }
+  }
+  await close()
+})
 
 const heading = (page: Page) => page.getByRole('heading', { level: 1 })
 
