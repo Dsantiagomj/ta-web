@@ -1,11 +1,12 @@
 // Lo que protege a la gente en el tablero (C1): reportar un anuncio o un mensaje y bloquear a
 // alguien. Los cerrojos van en el orden de write.ts, las cuentas y después los anuncios, sin el turno
 // de la cuenta (`lockMemberComments`): aquí no se publica nada suyo que contar ni que ocultar, y
-// alguien bloqueado por el panel también puede reportar y bloquear, como en los comentarios.
+// alguien bloqueado por el panel también puede reportar y bloquear, como en los comentarios; su
+// reporte no suma para ocultar (`reporterCounts`).
 import { and, desc, eq, inArray, isNotNull, isNull, or, sql } from '@payloadcms/db-postgres/drizzle'
 
 import { AUTO_HIDE_REPORTS, type ReportReason } from '@/lib/comments/rules'
-import { barredByPanel, countsSince, reporterOldEnough } from '@/lib/comments/store'
+import { barredByPanel, countsSince, reporterCounts } from '@/lib/comments/store'
 import { MemberGoneError } from '@/lib/members/gone'
 import { holdMember } from '@/lib/members/locks'
 import { isUuid } from '@/lib/members/page-cursor'
@@ -41,7 +42,7 @@ async function counted(tx: Tx, postId: string, messageId: string | undefined): P
         eq(memberPostReport.postId, postId),
         messageId ? eq(memberPostReport.messageId, messageId) : isNull(memberPostReport.messageId),
         countsSince(memberPostReport.createdAt, clearedAt),
-        reporterOldEnough(memberPostReport.createdAt),
+        reporterCounts(memberPostReport.createdAt),
       ),
     )
   return row?.n ?? 0

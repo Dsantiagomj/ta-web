@@ -41,6 +41,9 @@ const created: string[] = []
 let nextGuide = 900_000 + Math.floor(Math.random() * 90_000)
 const guide = () => nextGuide++
 
+/** Quien bloquea desde el panel. */
+const ADMIN = { id: 1, role: 'admin' } as never
+
 async function newMember(profile?: { name: string; breedId?: number; gender?: 'm' | 'f' }) {
   const id = randomUUID()
   created.push(id)
@@ -287,6 +290,24 @@ describe('reportes (S20.1)', () => {
     expect(item).toMatchObject({ status: 'published', hiddenBy: null, reports: 3 })
   })
 
+  it('los reportes de una cuenta bloqueada por el panel se guardan, pero no suman', async () => {
+    const g = guide()
+    const author = await newMember()
+    const c = await createComment(db(), { memberId: author, guideId: g, body: 'Bien' }, 0)
+    const [quiet, out, fine] = [await agedMember(), await agedMember(), await agedMember()]
+    await blockMember(db(), quiet, 'panel-1')
+    await blockAccount(db(), ADMIN, { memberId: out })
+    for (const reporterId of [quiet, out, fine]) {
+      expect(await reportComment(db(), { commentId: c.id, reporterId, reason: 'spam' }, 1)).toBe(
+        'ok',
+      )
+    }
+
+    expect((await listGuideComments(db(), g, { now: 1 })).comments).toHaveLength(1)
+    const [item] = (await listModeration(db(), 'reported')).filter((i) => i.id === c.id)
+    expect(item).toMatchObject({ status: 'published', hiddenBy: null, reports: 3 })
+  })
+
   it('una cuenta de justo 3 días sí cuenta, y con dos que cuentan y una nueva no se oculta (S5)', async () => {
     const g = guide()
     const author = await newMember()
@@ -400,8 +421,6 @@ describe('panel (S20.7)', () => {
 })
 
 describe('una cuenta bloqueada entera', () => {
-  const ADMIN = { id: 1, role: 'admin' } as never
-
   it('lo suyo no se ve mientras dure, y vuelve al desbloquearla menos lo que ya estaba oculto', async () => {
     const g = guide()
     const [a, other] = [await newMember(), await newMember()]
