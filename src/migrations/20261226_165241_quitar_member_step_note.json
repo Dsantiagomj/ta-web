@@ -50506,73 +50506,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.member_step_note": {
-      "name": "member_step_note",
-      "schema": "",
-      "columns": {
-        "profile_id": {
-          "name": "profile_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "guide_id": {
-          "name": "guide_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "step": {
-          "name": "step",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "text": {
-          "name": "text",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp (3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "member_step_note_profile_id_member_profile_id_fk": {
-          "name": "member_step_note_profile_id_member_profile_id_fk",
-          "tableFrom": "member_step_note",
-          "tableTo": "member_profile",
-          "columnsFrom": [
-            "profile_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "member_step_note_profile_id_guide_id_step_pk": {
-          "name": "member_step_note_profile_id_guide_id_step_pk",
-          "columns": [
-            "profile_id",
-            "guide_id",
-            "step"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.member_saved_guide": {
       "name": "member_saved_guide",
       "schema": "",
@@ -53593,6 +53526,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "cc2edceb-646b-46b4-830e-664c67015a3b",
+  "id": "fd1b6a40-6b2e-46bd-958a-b5f619a75b5e",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

@@ -340,23 +340,6 @@ export const memberNote = pgTable(
   (table) => [primaryKey({ columns: [table.memberId, table.guideId, table.step] })],
 )
 
-// Las notas de antes, por personaje. Ya nada la lee ni la escribe: la migración de `member_note` la
-// copió. Sigue aquí un release más porque la versión anterior la usa en `/api/notas` y en «Descargar
-// mis datos», y convive con esta durante el despliegue o tras una vuelta atrás. El siguiente la borra.
-export const memberStepNote = pgTable(
-  'member_step_note',
-  {
-    profileId: uuid('profile_id')
-      .notNull()
-      .references(() => memberProfile.id, { onDelete: 'cascade' }),
-    guideId: integer('guide_id').notNull(),
-    step: text('step').notNull(),
-    text: text('text').notNull(),
-    updatedAt: moment('updated_at').notNull().defaultNow(),
-  },
-  (table) => [primaryKey({ columns: [table.profileId, table.guideId, table.step] })],
-)
-
 // Las guías que un miembro guardó para leerlas sin conexión (PREM-14): una fila por (miembro,
 // guía). La lista vive en la cuenta; cada dispositivo descarga su propia copia. `guide_id` es el
 // id de la guía de Payload, sin clave ajena: una guía despublicada sigue en la lista.
@@ -380,7 +363,7 @@ export const memberSavedGuide = pgTable(
 
 // Checklists en grupo (PREM-7). Un grupo es de un personaje (el del dueño) en una checklist:
 // `checklist_id` es el id de la checklist de Payload (sin clave ajena, como `guide_id` de
-// `member_step_note`). `invite_code` son 16 caracteres seguros para una URL y caduca en
+// `member_note`). `invite_code` son 16 caracteres seguros para una URL y caduca en
 // `invite_expires_at`; «Cambiar el enlace» pone otro código y otra fecha. Borrar la cuenta o el
 // personaje del dueño borra el grupo.
 export const memberGroup = pgTable(
@@ -836,7 +819,6 @@ export const memberTables = {
   member_block: memberBlock,
   member_closed_session: memberClosedSession,
   member_note: memberNote,
-  member_step_note: memberStepNote,
   member_saved_guide: memberSavedGuide,
   member_group: memberGroup,
   member_group_member: memberGroupMember,

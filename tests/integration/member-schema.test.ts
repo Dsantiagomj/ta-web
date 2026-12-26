@@ -38,7 +38,6 @@ const MEMBER_TABLES = [
   'member_rate_limit',
   'member_saved_guide',
   'member_session',
-  'member_step_note',
   'member_trade',
   'member_trade_change',
   'member_trade_event',
@@ -364,13 +363,6 @@ describe('tablas de miembros', () => {
     expect(byTable.member_note).toEqual([
       'guide_id integer',
       'member_id text',
-      'step text',
-      'text text',
-      'updated_at timestamp with time zone',
-    ])
-    expect(byTable.member_step_note).toEqual([
-      'guide_id integer',
-      'profile_id uuid',
       'step text',
       'text text',
       'updated_at timestamp with time zone',
