@@ -413,9 +413,10 @@ body:has(.ask__field > .cbx:not([hidden])) .kofi-dock {
 
 /* En las páginas de herramienta (las checklists, las almas, el planificador y el modo compacto)
    no sale: sus casillas y controles van a la derecha y el botón los tapaba al desplazarse; en
-   una checklist de escritorio tapaba también el pie de la ventana del diario. Queda solo el del
-   pie (UX-10). */
-body:has(main.ck, main.plan, main.quest--compact) .kofi-dock {
+   una checklist de escritorio tapaba también el pie de la ventana del diario. Tampoco al entrar o
+   crear la cuenta: en un teléfono tapaba campos y botones del formulario. Queda solo el del pie
+   (UX-10). */
+body:has(main.ck, main.plan, main.quest--compact, main.mb-auth) .kofi-dock {
   display: none;
 }
 
