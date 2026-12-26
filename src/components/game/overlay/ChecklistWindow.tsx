@@ -260,6 +260,8 @@ function MainButton({
   onAct: () => void
 }) {
   const done = quest?.mark === 'quest' && quest.state === 'done'
+  // El candado solo apaga lo que marcaría la misión: en las demás el botón pasa a la siguiente.
+  const held = quest?.mark === 'quest' && quest.locked
   const label =
     step.load !== 'ready'
       ? c.markDone
@@ -278,7 +280,7 @@ function MainButton({
       className="ov__next ovm__main"
       data-done={done ? '' : undefined}
       aria-pressed={quest?.mark === 'quest' ? done : undefined}
-      disabled={step.load !== 'ready' || (quest ? quest.locked : step.done)}
+      disabled={step.load !== 'ready' || (quest ? held : step.done)}
       onClick={onAct}
     >
       {label}

@@ -79,7 +79,8 @@ function readNeed(box: HTMLInputElement): ChecklistNeed {
     label: box.getAttribute('aria-label') ?? '',
     html: row.innerHTML.trim(),
     owned: box.checked,
-    locked: box.disabled && !box.hasAttribute('data-ck-wait'),
+    // La isla pinta lo gastado conseguido y apagado; antes de que arranque está apagado sin más.
+    locked: box.disabled && box.closest('.ck-need')!.hasAttribute('data-owned'),
   }
 }
 
@@ -110,8 +111,9 @@ function readQuest(row: HTMLElement): ChecklistQuest {
       .map(text)
       .filter(Boolean),
     lock: lock && !lock.hidden ? text(lock) : '',
-    // Antes de que la isla arranque, todos los ✓ esperan apagados: eso no es un candado.
-    locked: Boolean(hit?.disabled && !hit.hasAttribute('data-ck-wait')),
+    // Antes de que la isla arranque, todos los ✓ esperan apagados: eso no es un candado. La fila
+    // tiene `data-state` desde que la isla la pinta.
+    locked: Boolean(hit?.disabled && state),
     state: state === 'done' || state === 'wait' || state === 'stop' ? state : 'todo',
     mark: !hit ? 'take' : row.querySelector('.ck-line--stop') ? 'stop' : 'quest',
     lines: [...row.querySelectorAll('.ck-line')].map(text).filter(Boolean),
