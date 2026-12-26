@@ -150,8 +150,10 @@ describe('SessionsCard', () => {
     expect(fetchMock).not.toHaveBeenCalled()
 
     // Se cierra ya y se quita de la página cuando ha terminado de salir.
-    await click(question()!.querySelector('button')!)
-    expect(question()!.open).toBe(false)
+    // Con la máquina cargada puede haberse ido ya: se mira el mismo diálogo, no se busca otra vez.
+    const dialog = question()!
+    await click(dialog.querySelector('button')!)
+    expect(dialog.open).toBe(false)
     await vi.waitFor(() => expect(question()).toBeNull())
     expect(fetchMock).not.toHaveBeenCalled()
     expect(replace).not.toHaveBeenCalled()
