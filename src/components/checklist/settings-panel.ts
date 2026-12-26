@@ -10,6 +10,7 @@ import {
   type SettingName,
 } from './settings'
 import { settingsPanelStrings as t } from './settings-strings'
+import { stepSettingsPart } from './step-settings-part'
 
 /** Los nombres de los radios empiezan así: solo tienen que ser únicos en la página. */
 const FIELD = 'ckset-'
@@ -53,6 +54,8 @@ export function createSettingsPanel(button: HTMLElement): SettingsPanel {
   const closer = panel.querySelector<HTMLElement>('[data-ckset-close]')!
   const reset = panel.querySelector<HTMLButtonElement>('[data-ckset-reset]')!
   let open = false
+  // Con el panel a la vista, el primer cambio de dentro del paso ya no espera a la red.
+  stepSettingsPart.prepare()
 
   function paint() {
     const now = checklistSettings()

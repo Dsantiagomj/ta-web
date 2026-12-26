@@ -97,20 +97,6 @@ export const progressStrings = {
   resetDone: 'Progreso reiniciado.',
   notSaved: 'Este navegador no deja guardar el progreso: se perderá al cerrar la página.',
   closedPending: (n: number) => `El paso ${n} sigue pendiente: le faltan misiones.`,
-  /** Lo que los ajustes ocultan dentro de un paso (DESIGN.md, Checklist settings). */
-  step: {
-    owned: (n: number, all: boolean) =>
-      all
-        ? 'Ya tienes todo lo de este paso.'
-        : `Ya tienes ${n} ${n === 1 ? 'objeto' : 'objetos'} más de este paso.`,
-    optional: (n: number) =>
-      n === 1 ? '1 misión opcional oculta.' : `${n} misiones opcionales ocultas.`,
-    show: 'Mostrar',
-    hide: 'Ocultar',
-    objectives: 'Ver objetivos',
-    hideObjectives: 'Ocultar objetivos',
-    objectivesOf: (text: string, quest: string) => `${text} de «${quest}»`,
-  },
   /** El personaje cuyo progreso se ve (PREM-1; DESIGN.md, Character switcher). */
   character: {
     label: 'Progreso de',

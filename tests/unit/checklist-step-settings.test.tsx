@@ -1,12 +1,13 @@
 // @vitest-environment happy-dom
 import { renderToStaticMarkup } from 'react-dom/server'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ChecklistTabs } from '@/components/checklist/ChecklistTabs'
 import { StepDetail } from '@/components/checklist/StepDetail'
 import { StepList } from '@/components/checklist/StepList'
 import { startProgress, type ProgressUi } from '@/components/checklist/progress-ui'
 import { type ChecklistSettings, setSettings } from '@/components/checklist/settings'
+import { stepSettingsPart } from '@/components/checklist/step-settings-part'
 import type { ChecklistIslandData, ChecklistView, StepView } from '@/lib/checklists/page'
 
 // Los ajustes del paso abierto (DESIGN.md, Checklist settings): los objetos que ya tienes, las
@@ -102,6 +103,8 @@ function start(settings: Partial<ChecklistSettings> = {}, one = step) {
   ui = startProgress(island(one), { pick: vi.fn(), refilter: vi.fn(), current: () => 1 })
 }
 
+// Ya bajado, los ajustes se aplican al momento. Cuándo baja: checklist-step-settings-load.test.tsx.
+beforeAll(() => stepSettingsPart.load())
 beforeEach(() => {
   vi.useFakeTimers()
   localStorage.clear()

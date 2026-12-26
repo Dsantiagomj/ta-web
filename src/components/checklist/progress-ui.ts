@@ -47,8 +47,9 @@ import {
 import { startCharacterUi } from './character-ui'
 import { progressStrings as s } from './progress-strings'
 import { startRoad } from './road-ui'
-import { checklistSettings, setSettings } from './settings'
-import { startStepSettings } from './step-settings'
+import { checklistSettings, onSettingsChange, setSettings } from './settings'
+import type { StepSettings } from './step-settings'
+import { stepSettingsPart, stepSettingsWanted } from './step-settings-part'
 
 type Filter = 'todo' | 'done' | 'all'
 
@@ -120,7 +121,20 @@ export function startProgress(
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   // El camino de Dofus del rush; null en una checklist de un solo Dofus.
   const road = startRoad()
-  const inStep = startStepSettings()
+  let inStep: StepSettings | null = null
+  let stopped = false
+  /** Pone en marcha los ajustes de dentro del paso con el primero que haga falta. */
+  function startStepPart(animate: boolean) {
+    if (inStep || !stepSettingsWanted()) return
+    const start = (part: NonNullable<typeof stepSettingsPart.now>) => {
+      if (stopped || inStep) return
+      inStep = part.startStepSettings()
+      inStep.paint(animate)
+    }
+    if (stepSettingsPart.now) start(stepSettingsPart.now)
+    else stepSettingsPart.load().then(start, (error: unknown) => console.error(error))
+  }
+  const offSettings = onSettingsChange(() => startStepPart(true))
 
   /** Marca aquí los pasos que otra checklist dejó con todo terminado (markFinishedSteps). */
   function settle() {
@@ -396,7 +410,7 @@ export function startProgress(
       const index = m.index.get(stepId)
       return index !== undefined && stepDone(progress, m, index)
     }, animate)
-    inStep.paint(animate)
+    inStep?.paint(animate)
   }
 
   // ---------- la copia de seguridad y el reinicio ----------
@@ -667,6 +681,7 @@ export function startProgress(
   resetDialog?.addEventListener('close', onResetClose)
   settle()
   render()
+  startStepPart(false)
   if (filter !== 'all') setFilter(filter)
   migrateLegacyKeys()
 
@@ -717,7 +732,9 @@ export function startProgress(
       hush()
       who.destroy()
       road?.destroy()
-      inStep.destroy()
+      stopped = true
+      offSettings()
+      inStep?.destroy()
       document.removeEventListener('click', onClick)
       clearTimeout(itemTimer)
       document.removeEventListener('change', onChange)
