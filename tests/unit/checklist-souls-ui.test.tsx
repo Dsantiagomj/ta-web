@@ -472,6 +472,24 @@ describe('la isla del Ocre', () => {
     expect(visible()).toEqual(['Pikopi', 'Arakna Maja'])
   })
 
+  it('«Ocultar las que tengo» sigue puesto al volver, y al quitarlo también se recuerda', () => {
+    owning(928)
+    stop = startSouls(view.island)
+    hideOwned()
+    stop()
+    const box = $<HTMLInputElement>('[data-sl-hide]')
+    box.checked = false
+    stop = startSouls(view.island)
+    expect(box.checked).toBe(true)
+    click(stage('1'))
+    expect(visible()).toEqual([])
+    box.click()
+    expect(visible()).toEqual(['Mob Lasponja'])
+    stop()
+    stop = startSouls(view.island)
+    expect(box.checked).toBe(false)
+  })
+
   it('sin JavaScript no salen los controles que no hacen nada', () => {
     expect($('[data-sl-q]').closest('.ck-js')).not.toBeNull()
     expect($('[data-sl-hide]').closest('.ck-js')).not.toBeNull()

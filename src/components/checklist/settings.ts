@@ -20,6 +20,8 @@ export const SETTING_VALUES = {
   /** Las almas del Dofus Ocre; sin ellas, sus jefes salen en «Jefes». */
   souls: ['show', 'hide'],
   size: ['1', '2', '3'],
+  /** «Ocultar las que tengo» del Ocre: se escoge en su lista (souls-ui.ts), no en el panel. */
+  ocre: ['show', 'hide'],
 } as const
 
 export type SettingName = keyof typeof SETTING_VALUES
@@ -35,6 +37,7 @@ export const DEFAULT_SETTINGS: ChecklistSettings = {
   optional: 'show',
   souls: 'show',
   size: '2',
+  ocre: 'show',
 }
 const NAMES = Object.keys(SETTING_VALUES) as SettingName[]
 

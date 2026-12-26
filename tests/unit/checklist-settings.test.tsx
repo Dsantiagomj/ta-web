@@ -441,6 +441,17 @@ describe('el panel', () => {
     expect(html.dataset.ckList).toBeUndefined()
   })
 
+  it('«Restablecer» no toca lo que recuerda la lista del Ocre, que no está en el panel', async () => {
+    save({ ocre: 'hide' })
+    await start()
+    await press()
+    const reset = panel()!.querySelector<HTMLButtonElement>('[data-ckset-reset]')!
+    expect(reset.disabled).toBe(true)
+    choose('list', 'compact')
+    reset.click()
+    expect(stored()).toMatchObject({ list: 'full', ocre: 'hide' })
+  })
+
   it('«Pendientes» cambia «Pasos hechos» con el panel abierto', async () => {
     await start()
     await press()

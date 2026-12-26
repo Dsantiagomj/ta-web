@@ -5,7 +5,6 @@ import {
   checklistSettings,
   DEFAULT_SETTINGS,
   onSettingsChange,
-  SETTING_VALUES,
   setSettings,
   type SettingName,
 } from './settings'
@@ -14,6 +13,9 @@ import { stepSettingsPart } from './step-settings-part'
 
 /** Los nombres de los radios empiezan así: solo tienen que ser únicos en la página. */
 const FIELD = 'ckset-'
+/** Los ajustes del panel: «Restablecer» no toca los demás. */
+const NAMES = t.groups.flatMap(({ rows }) => rows.map(({ name }) => name))
+const USUAL = Object.fromEntries(NAMES.map((name) => [name, DEFAULT_SETTINGS[name]]))
 
 export interface SettingsPanel {
   toggle(): void
@@ -62,8 +64,7 @@ export function createSettingsPanel(button: HTMLElement): SettingsPanel {
     for (const input of panel.querySelectorAll<HTMLInputElement>('input')) {
       input.checked = now[input.name.slice(FIELD.length) as SettingName] === input.value
     }
-    const names = Object.keys(SETTING_VALUES) as SettingName[]
-    reset.disabled = names.every((name) => now[name] === DEFAULT_SETTINGS[name])
+    reset.disabled = NAMES.every((name) => now[name] === USUAL[name])
   }
 
   function show() {
@@ -93,7 +94,7 @@ export function createSettingsPanel(button: HTMLElement): SettingsPanel {
     if (target.closest('[data-ckset-reset]')) {
       // El botón se apaga al pulsarlo: sin esto, el foco se perdería.
       closer.focus({ preventScroll: true })
-      return setSettings(DEFAULT_SETTINGS)
+      return setSettings(USUAL)
     }
     // Un clic en el propio <dialog> fuera de su rectángulo es en su fondo.
     if (target !== panel || !panel.open) return
