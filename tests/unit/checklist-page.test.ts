@@ -8,6 +8,8 @@ import {
   stopQuestIds,
   type ChecklistData,
 } from '@/lib/checklists/page'
+import type { SearchIndex } from '@/lib/search/guide-index'
+import { titleLinks } from '@/lib/site/title-links'
 import type { Checklist, Media } from '@/payload-types'
 
 // Lo que pinta la página de una checklist sale de la checklist guardada y de lo que enlaza:
@@ -577,6 +579,48 @@ describe('checklistView: las misiones', () => {
     ])
     expect(view.steps[0].quests[1]).not.toHaveProperty('href')
     expect(view.steps[0].quests[1]).not.toHaveProperty('level')
+  })
+
+  describe('una fila genérica («Misión de clase»)', () => {
+    const titles = titleLinks({
+      guides: [['Misión de clase', 'mision-de-clase', null, 20]],
+      achievements: [['Consejo de clase', 'consejo-de-clase', 'Astrub', 10]],
+    } as SearchIndex)
+    const rowOf = (label: string | null, linked: Partial<Omit<ChecklistData, 'checklist'>>) =>
+      checklistView(
+        data(
+          [
+            step('a', {
+              quests: [
+                {
+                  quest: quest(1, 'El legado de Yopuka', 20),
+                  kind: 'mandatory',
+                  label,
+                  alternatives: [quest(2, 'El legado de Ocra', 20)],
+                },
+              ],
+            }),
+          ],
+          {},
+          linked,
+        ),
+      ).steps[0].quests[0]
+
+    it('enlaza la guía de misión que se llama como ella', () => {
+      expect(rowOf('Misión de clase', { titles })).toMatchObject({
+        name: 'Misión de clase',
+        href: '/mision-de-clase',
+        anyOf: 2,
+      })
+    })
+
+    it('sin una guía de misión con su nombre va sin enlace, tampoco el de su primera misión', () => {
+      const questGuides = { 1: 'el-legado-de-yopuka' }
+      expect(rowOf('Recolección', { titles, questGuides })).not.toHaveProperty('href')
+      expect(rowOf(null, { titles, questGuides })).not.toHaveProperty('href')
+      // Un logro que se llama igual no es la guía de la misión.
+      expect(rowOf('Consejo de clase', { titles, questGuides })).not.toHaveProperty('href')
+    })
   })
 
   it('en la misión donde para, enseña sus objetivos con la línea roja de Torre en el objetivo de parada', () => {
