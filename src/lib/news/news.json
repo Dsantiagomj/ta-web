@@ -8,6 +8,18 @@
   ],
   "days": [
     {
+      "date": "2026-12-26",
+      "versions": ["v1.32.1"],
+      "items": [],
+      "small": [
+        {
+          "text": "La guía encima del juego ya no se bloquea al abrir «Necesitarás».",
+          "premium": true
+        },
+        { "text": "En la Checklist Silvestre, «Misión de clase» abre su guía." }
+      ]
+    },
+    {
       "date": "2026-12-25",
       "versions": ["v1.32.0"],
       "items": [

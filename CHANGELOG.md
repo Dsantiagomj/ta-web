@@ -6,6 +6,21 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ## Sin publicar
 
+## v1.32.1 (2026-12-26)
+
+### Arreglos
+
+- **Encima del juego:** la ventana responde con «Necesitarás» abierto, y sin «Necesitarás» el paso la llena entera ([#753](https://github.com/Dsantiagomj/ta-web/pull/753)).
+- **Checklists:** una fila que vale con varias misiones enlaza la guía publicada que se llama como ella, como «Misión de clase» ([#753](https://github.com/Dsantiagomj/ta-web/pull/753)).
+- **Portada:** las tarjetas llenan sus filas con cualquier combinación de secciones ([#750](https://github.com/Dsantiagomj/ta-web/pull/750)).
+- **Pie:** «Comunidad» es un título como «Explorar» ([#750](https://github.com/Dsantiagomj/ta-web/pull/750)).
+
+### Interno
+
+- **Railway:** la versión de Node sale solo de `.nvmrc` ([#751](https://github.com/Dsantiagomj/ta-web/pull/751)).
+- **Formularios:** una prueba impide acciones de servidor en los formularios de las páginas públicas ([#752](https://github.com/Dsantiagomj/ta-web/pull/752)).
+- **Caché:** `/buscar` se compara por su contenido, y dos pruebas comprueban que lo publicado se ve en la siguiente visita ([#754](https://github.com/Dsantiagomj/ta-web/pull/754)).
+
 ## v1.32.0 (2026-12-25)
 
 ### Nuevo
