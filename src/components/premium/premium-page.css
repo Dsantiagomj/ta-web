@@ -141,6 +141,11 @@ html[data-member]:not([data-premium]) .pr__now > .pr__soon:last-child,
   font-size: 0.9375rem;
 }
 
+/* Dentro de una frase, el color solo no basta para ver que es un enlace. */
+.pr__later a {
+  text-decoration: underline;
+}
+
 .pr__tag {
   display: inline-flex;
   align-items: center;
