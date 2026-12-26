@@ -200,7 +200,11 @@ export function useWindowTools(win: Window, title: string) {
   return { size, big, showBig, closeBig, say, onClick }
 }
 
-/** El engranaje y su panel. Mientras está abierto, lo de debajo no responde (`inert`). */
+/**
+ * El engranaje y su panel. Mientras está abierto (`isOpen`), la ventana pone `inert` en lo de debajo:
+ * lo que el panel tapa no se marca con el teclado. Deja de estarlo en cuanto el panel empieza a irse,
+ * para que el foco pueda volver al engranaje.
+ */
 export function useSettingsPanel(win: Window, checklist = false) {
   const [state, setState] = useState<'closed' | 'open' | 'leaving'>('closed')
   const gear = useRef<HTMLButtonElement>(null)

@@ -582,6 +582,16 @@ describe('«Encima del juego» en la checklist, misión a misión', () => {
     expect(inWindow('.ovset')!.textContent).toContain(o.afterOptions.stay)
   })
 
+  it('con los ajustes abiertos, lo que tapan no responde', async () => {
+    await open()
+    const under = () => [...inWindow('.ov')!.children].filter((one) => !one.matches('.ovset'))
+    expect(under().filter((one) => one.hasAttribute('inert'))).toEqual([])
+    await act(async () => inWindow(`button[aria-label="${o.open}"]`)!.click())
+    expect(under().filter((one) => !one.hasAttribute('inert'))).toEqual([])
+    await act(async () => inWindow(`button[aria-label="${o.close}"]`)!.click())
+    expect(under().filter((one) => one.hasAttribute('inert'))).toEqual([])
+  })
+
   it('una hecha se puede desmarcar, y se queda en ella', async () => {
     pageQuest(11).dataset.state = 'done'
     pageQuest(11).querySelector('[data-q-hit]')!.setAttribute('aria-pressed', 'true')

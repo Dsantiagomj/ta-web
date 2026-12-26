@@ -421,6 +421,19 @@ describe('«Encima del juego» en /compacto', () => {
     expect(inWindow('.ov__where')!.textContent).toBe(s.step(2, 2))
   })
 
+  it('con los ajustes abiertos, lo que tapan no responde; al cerrarlos, el foco vuelve al engranaje', async () => {
+    await openWithPip()
+    const under = () => [...inWindow('.ov')!.children].filter((one) => !one.matches('.ovset'))
+    await act(async () => gear().click())
+    expect(under().filter((one) => !one.hasAttribute('inert'))).toEqual([])
+    // El foco vuelve en cuanto el panel empieza a irse: para entonces ya no puede estar inerte.
+    let inert: boolean | undefined
+    gear().addEventListener('focus', () => (inert = Boolean(gear().closest('[inert]'))))
+    await press('Escape')
+    expect(inert).toBe(false)
+    expect(under().filter((one) => one.hasAttribute('inert'))).toEqual([])
+  })
+
   // ---------- «Marcar como hecha» en el último paso ----------
   /** El botón del final de la guía, con la isla en pequeño: marca salvo que no pueda. */
   async function withQuest({ who = 'Lin', saves = true } = {}) {

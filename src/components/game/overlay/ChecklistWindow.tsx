@@ -473,7 +473,7 @@ export function ChecklistWindow({
 
   return (
     <div className="ov ovm-doc" data-size={tools.size} onClick={tools.onClick}>
-      <header className="ov__top">
+      <header className="ov__top" inert={settings.isOpen}>
         <div className="ov__head">
           <p className="ov__title">{title}</p>
           <p className="ov__where">{c.where(step.n, steps.length)}</p>
@@ -483,7 +483,7 @@ export function ChecklistWindow({
           <i style={{ '--p': pct / 100 } as CSSProperties} />
         </div>
       </header>
-      <div className="ov__steps" ref={bodyRef}>
+      <div className="ov__steps" ref={bodyRef} inert={settings.isOpen}>
         <details className="fold ovm__step">
           <summary className="fold__s">
             <Chevron dir="down" className="fold__c" />
@@ -531,7 +531,7 @@ export function ChecklistWindow({
           <p className="empty ovm__none">{c.noQuests}</p>
         )}
       </div>
-      <footer className="ov__nav ovm__nav">
+      <footer className="ov__nav ovm__nav" inert={settings.isOpen}>
         {kind === 'popup' && <p className="ov__warn">{s.notOnTop}</p>}
         <button
           type="button"
