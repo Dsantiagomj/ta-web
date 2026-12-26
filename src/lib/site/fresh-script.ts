@@ -31,7 +31,7 @@ export function freshScript(env: Record<string, string | undefined>): string | u
   function free() {
     var overlay = window.documentPictureInPicture;
     return !document.hidden && !typed && location.pathname.indexOf('${GAMES_PATH}/') !== 0 &&
-      !(overlay && overlay.window) && !document.querySelector('dialog[open], iframe[src*="youtube"]');
+      !(overlay && overlay.window) && !document.querySelector('dialog[open], .enc-open[data-open], iframe[src*="youtube"]');
   }
   function check() {
     if (busy || !free()) return;
