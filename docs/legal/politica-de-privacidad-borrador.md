@@ -20,7 +20,7 @@ Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-
 
 **Approved by the owner on 2026-12-24:** the games' daily challenge and its public monthly ladder, in sections 2, 3, 6 and 8. The migration `20261224_181000_legal_texts_games` publishes it with the release that links the games from the menu. It does not run again.
 
-**Proposed on 2026-12-26, waiting for the owner's approval of the text:** the settings of «Encima del juego» (`ta-encima-ajustes`), in the row that already named its text size and step (section 8). The migration `20261226_194500_legal_texts_overlay_settings` publishes it with the release that carries the settings. It does not run again.
+**Approved by the owner on 2026-12-26:** the settings of «Encima del juego» (`ta-encima-ajustes`), in the row that already named its text size and step (section 8). The migration `20261226_194500_legal_texts_overlay_settings` publishes it with the release that carries the settings. It does not run again.
 
 ## Note for Torre
 
