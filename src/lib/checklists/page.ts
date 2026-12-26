@@ -17,7 +17,13 @@ import { fold } from '@/lib/text/fold'
 import type { Checklist, DofusGuide, Media, Quest } from '@/payload-types'
 
 import type { TitleLinks } from '@/lib/site/title-links'
-import { guideParts, mentionParts, type MentionPart, type MentionTarget } from './mentions'
+import {
+  guideParts,
+  mentionParts,
+  titlePage,
+  type MentionPart,
+  type MentionTarget,
+} from './mentions'
 import { openStops } from './open-stops'
 import {
   prerequisiteLook,
@@ -644,14 +650,17 @@ export function checklistView(data: ChecklistData): ChecklistView {
       )
       const key = questRowKey(row) ?? quest.dofusId
       const generic = key < 0
+      // La guía de su primera misión no es la de todas: una fila genérica enlaza la guía de misión
+      // que se llama como ella («Misión de clase»), si la hay.
+      const named = generic && row.label ? titlePage(row.label, titleFallback) : undefined
+      const href = generic ? named?.kind === 'quest' && named.href : slug && `/${slug}`
       return [
         {
           dofusId: key,
           name: row.label || quest.name,
           // Con nombre pero sin más misiones, no hay «cualquiera» que decir.
           ...(generic && row.alternatives?.length && { anyOf: 1 + row.alternatives.length }),
-          // La guía de su primera misión no es la de todas: una fila genérica no la enlaza.
-          ...(slug && !generic && { href: `/${slug}` }),
+          ...(href && { href }),
           ...(quest.levelMin != null && { level: quest.levelMin }),
           kind: row.kind,
           ...(row.note && { note: row.note }),
