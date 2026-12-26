@@ -30,6 +30,17 @@ export const DOTS = (
   </svg>
 )
 
+/** Los ajustes de la checklist. No es un engranaje: ese es el de Apariencia, en la cabecera. */
+export const SLIDERS = (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+      <path d="M4 7h8M18 7h2M4 17h2M12 17h8" />
+      <circle cx="15" cy="7" r="2.6" />
+      <circle cx="9" cy="17" r="2.6" />
+    </g>
+  </svg>
+)
+
 export function GameIcon({ file, px }: { file: { src: string }; px: number }) {
   // eslint-disable-next-line @next/next/no-img-element -- archivo estático ya en WebP
   return <img src={file.src} width={px} height={px} alt="" loading="lazy" decoding="async" />

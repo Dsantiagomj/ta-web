@@ -35,6 +35,8 @@ test.describe('los tramos de la lista de pasos', () => {
     await expect(page.locator('.ck-prog__s')).toHaveText('1/3 pasos')
 
     await page.getByRole('button', { name: /^Pendientes/ }).click()
+    // El paso abierto se va de la lista al abrir otro.
+    await page.locator('.ck-row[data-n="2"] .ck-row__b').click()
     await expect(rows(page)).toHaveCount(2)
     await expect(heading(page, first.title)).toBeHidden()
     await expect(heading(page, second.title)).toBeVisible()

@@ -47,6 +47,7 @@ import {
 import { startCharacterUi } from './character-ui'
 import { progressStrings as s } from './progress-strings'
 import { startRoad } from './road-ui'
+import { checklistSettings, setSettings } from './settings'
 
 type Filter = 'todo' | 'done' | 'all'
 
@@ -57,6 +58,10 @@ export interface ProgressUi {
   matches(n: number): boolean
   /** Lo que dice la lista vacía por el filtro, o null con Todos. */
   emptyText(): string | null
+  /** El primer paso sin hacer, o 0 si no queda ninguno. */
+  next(): number
+  /** El ajuste «Pasos hechos» cambió: la lista lo sigue. */
+  followDone(): void
   /** Un paso que acaba de llegar del servidor: enciende sus controles y pinta lo guardado. */
   adopt(step: HTMLElement): void
   destroy(): void
@@ -67,6 +72,8 @@ interface Options {
   pick(n: number): void
   /** Vuelve a aplicar el buscador y el filtro a la lista. */
   refilter(): void
+  /** El paso abierto. */
+  current?(): number
 }
 
 /** Lo que dura el destello de una misión recién marcada (`ck-q-flash`, checklist.css). */
@@ -76,13 +83,17 @@ const $$ = <T extends Element = HTMLElement>(selector: string, root: ParentNode 
   ...root.querySelectorAll<T>(selector),
 ]
 
-export function startProgress(data: ChecklistIslandData, { pick, refilter }: Options): ProgressUi {
+export function startProgress(
+  data: ChecklistIslandData,
+  { pick, refilter, current: opened }: Options,
+): ProgressUi {
   const m = checklistModel(data)
   // Lo que no cabe en el navegador sigue a la vista mientras la página esté abierta.
   const live = followProgress(progressStorage, reload, { keepUnsaved: true })
   /** El progreso que hay pintado. */
   let shown: Progress | null = null
-  let filter: Filter = 'all'
+  const settingFilter = (): Filter => (checklistSettings().done === 'hide' ? 'todo' : 'all')
+  let filter: Filter = settingFilter()
   let category = ''
   let warned = false
   // El 0 son los prerrequisitos: su parte de lo conseguido es «#pre».
@@ -462,6 +473,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
       const at = m.index.get(closed)
       if (at !== undefined && !stepDone(live.progress, m, at)) toast(s.closedPending(at + 1))
     }
+    if (checklistSettings().after === 'stay') return
     // Hecho el paso, se abre el siguiente pendiente después de él, con su fila a la vista.
     if (filter === 'done') setFilter('all')
     const after = m.steps.findIndex((_, at) => at > index && !stepDone(live.progress, m, at))
@@ -522,7 +534,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
       return
     }
     const filterButton = target.closest<HTMLElement>('[data-ck-f]')
-    if (filterButton) return setFilter(filterButton.dataset.ckF as Filter)
+    if (filterButton) return chooseFilter(filterButton.dataset.ckF as Filter)
     const pre = target.closest<HTMLElement>('[data-ck-pre]')
     if (pre) {
       const on = pre.dataset.ckPre === 'all'
@@ -602,6 +614,15 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     }
   }
 
+  /**
+   * «Pendientes» y «Todos» son el ajuste «Pasos hechos»: escogerlos lo cambia, y la isla llama a
+   * followDone. «Hechos» es de un momento.
+   */
+  function chooseFilter(next: Filter) {
+    if (next !== 'done') setSettings({ done: next === 'todo' ? 'hide' : 'show' })
+    if (filter !== next) setFilter(next)
+  }
+
   function setFilter(next: Filter) {
     filter = next
     for (const button of $$('[data-ck-f]')) {
@@ -643,6 +664,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
   resetDialog?.addEventListener('close', onResetClose)
   settle()
   render()
+  if (filter !== 'all') setFilter(filter)
   migrateLegacyKeys()
 
   /**
@@ -675,7 +697,13 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
   }
 
   return {
-    matches: (n) => filter === 'all' || (filter === 'done') === stepDone(live.progress, m, n - 1),
+    next: () => nextPending(live.progress, m) + 1,
+    followDone: () => setFilter(settingFilter()),
+    matches: (n) =>
+      filter === 'all' ||
+      // El que se está leyendo no se va de la lista al completarlo.
+      (filter === 'todo' && n === opened?.()) ||
+      (filter === 'done') === stepDone(live.progress, m, n - 1),
     emptyText: () => (filter === 'all' ? null : s.filterEmpty[filter]),
     adopt(step) {
       enable(step)

@@ -288,7 +288,8 @@ test.describe('progreso de una checklist', () => {
     await page.goto(url)
     await expect(stepBox(page, 1)).toBeChecked()
 
-    await page.goto(`/${seedChecklists.hielos.slug}`)
+    // Con su paso en la dirección: sin él, abriría el siguiente por hacer.
+    await page.goto(`/${seedChecklists.hielos.slug}#paso-1`)
     await questButton(page, 1, seedGuide.title).click()
     await expect(questButton(page, 1, seedGuide.title)).toHaveAttribute('aria-pressed', 'false')
     await page.goto(url)
@@ -303,6 +304,9 @@ test.describe('progreso de una checklist', () => {
     await page.getByRole('button', { name: /^Hechos/ }).click()
     await expect(rows).toHaveCount(1)
     await page.getByRole('button', { name: /^Pendientes/ }).click()
+    // El que se está leyendo sigue en la lista hasta abrir otro.
+    await expect(rows).toHaveCount(3)
+    await page.locator('.ck-row[data-n="2"] .ck-row__b').click()
     await expect(rows).toHaveCount(2)
     await page.getByRole('button', { name: /^Todos/ }).click()
     await expect(rows).toHaveCount(3)

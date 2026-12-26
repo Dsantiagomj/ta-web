@@ -106,6 +106,7 @@ export const progressStrings = {
   categories: 'Categoría',
   allCategories: 'Todo',
   more: 'Más opciones',
+  settings: 'Ajustes de la checklist',
   backup: 'Copia de seguridad',
   backupIntro:
     'Tu progreso se guarda solo en este navegador. Si borras sus datos o cambias de equipo, se pierde. Descarga una copia de vez en cuando.',

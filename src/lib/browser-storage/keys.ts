@@ -40,6 +40,9 @@ export const OFFLINE_KEY = 'ta-web:offline'
 /** El correo que espera verificarse; en `sessionStorage`, solo esta pestaña. */
 export const PENDING_EMAIL_KEY = 'ta-web:entrar-correo'
 
+/** Los ajustes de las checklists (components/checklist/settings.ts). */
+export const CHECKLIST_SETTINGS_KEY = 'ta-web:checklist-settings'
+
 /** El último aviso de la portada que se cerró. */
 export const NOTICE_CLOSED_KEY = 'ta-web:notice-closed'
 

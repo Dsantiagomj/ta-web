@@ -105,10 +105,10 @@ describe('una clave con su formato', () => {
 
 describe('fuera de src/lib/browser-storage', () => {
   /**
-   * El único que lo toca: mode-script.ts es un texto que corre en el <head>, antes que ningún
-   * módulo, y no puede importar nada.
+   * Los únicos que lo tocan: textos que corren en línea antes que ningún módulo, y no pueden
+   * importar nada. mode-script.ts, en el <head>; early-settings.ts, antes de la checklist.
    */
-  const ALLOWED = ['src/lib/theme/mode-script.ts']
+  const ALLOWED = ['src/lib/theme/mode-script.ts', 'src/components/checklist/early-settings.ts']
   const files = readdirSync('src', { recursive: true, encoding: 'utf8' })
     .map((file) => join('src', file))
     .filter((file) => /\.tsx?$/.test(file) && !file.startsWith('src/lib/browser-storage/'))
