@@ -20,6 +20,8 @@ Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-
 
 **Approved by the owner on 2026-12-24:** the games' daily challenge and its public monthly ladder, in sections 2, 3, 6 and 8. The migration `20261224_181000_legal_texts_games` publishes it with the release that links the games from the menu. It does not run again.
 
+**Proposed on 2026-12-26, waiting for the owner's approval of the text:** the settings of «Encima del juego» (`ta-encima-ajustes`), in the row that already named its text size and step (section 8). The migration `20261226_194500_legal_texts_overlay_settings` publishes it with the release that carries the settings. It does not run again.
+
 ## Note for Torre
 
 ### What changes against the published policy
@@ -328,7 +330,7 @@ Estas son las cookies y los datos que guarda el propio sitio. Las redes de publi
 | `dofus-checklists:shared`, las que acaban en `_clean_v` y un número (por ejemplo, `dofus_nebuloso_clean_v1`) y las que empiezan por el nombre de una checklist antigua (`silvestre:`, `hielos:`, `global:`, `nebuloso:`, `todos:` o `cosecha:`) | Almacenamiento local, solo si usaste las checklists de nuestra web anterior en este navegador | Guardar lo que marcaste en ellas. Esta web solo las lee, para pasar ese avance a tu progreso: no las crea, no las cambia y no las borra, tampoco al cerrar sesión | Hasta que las borres en tu navegador |
 | `ta-web:character`, `ta-web:recent-characters` | Almacenamiento local, solo si inicias sesión | Recordar tus personajes (nombre, servidor y clase), con cuál estás y los últimos que usaste | Hasta que cierras sesión |
 | `ta-web:resume` | Almacenamiento local, solo si tienes Premium | Recordar la última página y el paso de cada personaje, para «Seguir donde ibas» | Hasta que cierras sesión |
-| `ta-encima:tamano` y `ta-encima:` con el nombre de la guía | Almacenamiento local, solo si usas «Encima del juego» | Recordar el tamaño de la letra y el paso en el que quedaste en cada guía | Hasta que cierras sesión |
+| `ta-encima-ajustes`, `ta-encima:tamano` y `ta-encima:` con el nombre de la guía | Almacenamiento local, solo si usas «Encima del juego» | Recordar cómo quieres ver la ventana (las capturas, el tamaño de la letra, el modo y qué hace al marcar una misión) y el paso en el que quedaste en cada guía | Hasta que cierras sesión |
 | `ta-web:tablero-borradores` | Almacenamiento de la pestaña, solo si escribes en el tablero o en un intercambio | Guardar lo que escribes y aún no envías | Hasta que lo envías, cierras la pestaña o cierras sesión |
 | `ta-web:tablero-vuelta` | Almacenamiento de la pestaña, solo si abres el tablero desde un paso o una guía | Recordar el sitio exacto del que venías, para volver a él | Hasta que vuelves, cierras la pestaña o cierras sesión |
 | `ta-web:tablero-aviso` | Almacenamiento local, solo si alguien te responde en el tablero | Recordar la última respuesta de la que te avisamos, para no repetir el aviso | Hasta que cierras sesión |

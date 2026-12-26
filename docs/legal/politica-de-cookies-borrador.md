@@ -14,6 +14,8 @@
 
 **Approved by the owner on 2026-12-24:** the browser storage of the games (`ta-web:juegos`). The migration `20261224_181000_legal_texts_games` publishes it with the release that links the games from the menu. It does not run again.
 
+**Proposed on 2026-12-26, waiting for the owner's approval of the text:** the settings of «Encima del juego» (`ta-encima-ajustes`), in the row that already named its text size and step. The migration `20261226_194500_legal_texts_overlay_settings` publishes it with the release that carries the settings. It does not run again.
+
 Target: the Payload page with slug `politica-de-cookies`. The controller's name stays as a placeholder here because the repository is public; the published page carries it. Everything below the horizontal rule is the page copy, in Spanish.
 
 The site's own items need no consent: each is strictly necessary for a service the person asks for (signing in, syncing progress) or remembers a choice of the person. Advertising cookies do need it in the EEA, the UK and Switzerland. The consent banner there is Google's certified message (AdSense, Privacy & messaging), which Torre publishes in AdSense. The site adds no banner of its own, and with Auto ads Google shows the revocation link by itself (support.google.com/admanager/answer/10114217).
@@ -83,7 +85,7 @@ Estos datos se guardan en tu navegador. Si no tienes cuenta, no se envían al se
 | ta-web:tablero-intercambios-vuelta (almacenamiento de la pestaña) | Solo si abres los intercambios desde la lista del Ocre. Recuerda el sitio exacto del que venías, para volver a él | Hasta que vuelves, cierras la pestaña o cierras sesión |
 | ta-web:tablero-intercambios-aviso | Solo si hay algo nuevo en un intercambio tuyo. Recuerda lo último de lo que te avisamos, para no repetir el aviso | Hasta que cierras sesión |
 | ta-web:juegos | Solo si juegas a uno de los juegos. Recuerda tu mejor partida de cada uno. No te identifica | Hasta que lo borres |
-| ta-encima:tamano y ta-encima: con el nombre de la guía | Solo si usas «Encima del juego». Recuerdan el tamaño de la letra y el paso en el que quedaste en cada guía | Hasta que cierras sesión |
+| ta-encima-ajustes, ta-encima:tamano y ta-encima: con el nombre de la guía | Solo si usas «Encima del juego». Recuerdan cómo quieres ver la ventana (las capturas, el tamaño de la letra, el modo y qué hace al marcar una misión) y el paso en el que quedaste en cada guía | Hasta que cierras sesión |
 | ta-web:offline | Solo si guardas guías sin conexión. Recuerda qué guías tiene guardadas este dispositivo | Hasta que cierras sesión o las quitas |
 | ta-offline-pages-v1 y ta-offline-assets-v1 (caché del navegador) | Solo si guardas guías sin conexión. Guardan esas guías y sus imágenes, para leerlas sin conexión. No contienen datos de tu cuenta | Hasta que cierras sesión o las quitas |
 | ta-panel-nav-folds | Recuerda qué grupos del menú del panel dejaron plegados quienes editan el sitio. Los visitantes no lo reciben | Hasta que lo borren |

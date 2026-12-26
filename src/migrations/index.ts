@@ -97,6 +97,7 @@ import * as migration_20261225_033107_textos_por_defecto_indices from './2026122
 import * as migration_20261225_084755_navegacion_comunidad from './20261225_084755_navegacion_comunidad';
 import * as migration_20261225_084800_navegacion_comunidad_fila from './20261225_084800_navegacion_comunidad_fila';
 import * as migration_20261226_165241_quitar_member_step_note from './20261226_165241_quitar_member_step_note';
+import * as migration_20261226_194500_legal_texts_overlay_settings from './20261226_194500_legal_texts_overlay_settings';
 
 export const migrations = [
   {
@@ -592,6 +593,11 @@ export const migrations = [
   {
     up: migration_20261226_165241_quitar_member_step_note.up,
     down: migration_20261226_165241_quitar_member_step_note.down,
-    name: '20261226_165241_quitar_member_step_note'
+    name: '20261226_165241_quitar_member_step_note',
+  },
+  {
+    up: migration_20261226_194500_legal_texts_overlay_settings.up,
+    down: migration_20261226_194500_legal_texts_overlay_settings.down,
+    name: '20261226_194500_legal_texts_overlay_settings'
   },
 ];
