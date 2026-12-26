@@ -54,15 +54,13 @@ export const pageAdminStrings = {
     },
     classPage: {
       kind: 'Clase',
-      where:
-        'Sus builds y, si quieres, una guía. Su página en esta web llega más adelante: de ' +
-        'momento el menú lleva a Squarespace.',
+      where: 'Sus builds y, si quieres, una guía. Su página en esta web llega más ' + 'adelante.',
     },
     dungeonPage: {
       kind: 'Mazmorra',
       where:
         'Los monstruos, el jefe y las recomendaciones. Su página en esta web llega más ' +
-        'adelante: de momento el menú lleva a Squarespace.',
+        'adelante.',
     },
   },
 } as const
