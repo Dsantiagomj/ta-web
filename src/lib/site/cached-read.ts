@@ -34,8 +34,8 @@ interface CachedDoc<T> extends Pick<CachedRead, 'area' | 'trimIn'> {
 
 /**
  * Lo publicado de la página de un documento, con la etiqueta del propio documento y la de los
- * datos de todos los de su tipo (./doc-tag.ts). Avisa antes de llegar a los 2 MB, donde Next deja
- * de guardarla sin decirlo.
+ * datos de todos los de su tipo (./doc-tag.ts). Avisa antes de llegar a los 2 MB
+ * (./cache-size.ts).
  */
 export function cachedDoc<T>({ key, collection, label, area, trimIn, read }: CachedDoc<T>) {
   return (slug: string): Promise<T> =>

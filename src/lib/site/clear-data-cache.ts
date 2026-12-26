@@ -1,13 +1,12 @@
-// Vacía lo que Next guarda de las lecturas y las páginas: la caché de datos
-// (.next/cache/fetch-cache), donde unstable_cache guarda las guías leídas de Postgres
-// (src/lib/guides/cache.ts), y las páginas que se guardaron al pedirlas (ISR,
+// Borra las carpetas del build donde Next escribe las lecturas y las páginas guardadas: la caché
+// de datos (.next/cache/fetch-cache) y las páginas que se guardaron al pedirlas (ISR,
 // .next/server/route-cache). Nada de eso hace falta para servir: se vuelve a generar al pedirlo.
 //
-// El servidor de producción lo vacía en cada arranque (src/instrumentation.ts). Next apunta en la
-// memoria del proceso qué etiquetas caducaron y lo pierde al reiniciar, pero el disco del
-// contenedor conserva las páginas: volvía la versión anterior a lo último publicado, hasta un día.
-// Así un reinicio arranca como un contenedor nuevo. Las E2E y Lighthouse CI lo vacían además
-// después de sembrar (scripts/clear-data-cache.ts).
+// Hoy no escribe ninguna: lo guardado vive en memoria (./compressed-cache.ts). Pero
+// si encuentra una página ahí, la sirve, y las etiquetas que caducaron se pierden con el proceso:
+// una carpeta que quedara de otra versión devolvería páginas viejas hasta un día. Por eso el
+// servidor de producción las borra en cada arranque (src/instrumentation.ts), y las E2E y
+// Lighthouse CI después de sembrar (scripts/clear-data-cache.ts).
 import { rmSync } from 'node:fs'
 import { join } from 'node:path'
 
