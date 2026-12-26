@@ -7,6 +7,7 @@ import './overlay.css'
 import { localStore } from '@/lib/browser-storage/storage'
 import { onDemand } from '@/lib/site/on-demand'
 
+import { usePageDone } from './page-done'
 import type { OverlayGuide } from './read-guide'
 import { overlayStrings as s } from './strings'
 import { OpenButton, useOverlayWindow } from './use-overlay-window'
@@ -24,6 +25,7 @@ export function GuideOverlay({ slug, title }: { slug: string; title: string }) {
   const { opened, inside, blocked, open } = useOverlayWindow(title, content)
   const [guide, setGuide] = useState<OverlayGuide | null>(null)
   const [step, setStep] = useState(0)
+  const done = usePageDone()
 
   async function start() {
     const loaded = await open()
@@ -72,6 +74,7 @@ export function GuideOverlay({ slug, title }: { slug: string; title: string }) {
             guide={guide}
             step={step}
             onGo={go}
+            done={done}
           />,
           opened.win.document.body,
         )}

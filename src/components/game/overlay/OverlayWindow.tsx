@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
 import type { OverlayKind } from './open-window'
+import type { PageDone } from './page-done'
 import type { OverlayGuide, OverlayStep } from './read-guide'
 import { overlayStrings as s } from './strings'
 import {
@@ -14,6 +15,21 @@ import {
   WindowLayers,
   type OnBig,
 } from './window-parts'
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        d="M3.5 8.5l3 3 6-7"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
 
 /** Un paso: su texto y, plegadas, sus capturas. Va con key del paso: al cambiar, empieza cerrado. */
 function Step({ step, back, onBig }: { step: OverlayStep; back: boolean; onBig: OnBig }) {
@@ -39,6 +55,7 @@ export function OverlayWindow({
   guide,
   step,
   onGo,
+  done,
 }: {
   win: Window
   kind: OverlayKind
@@ -46,9 +63,11 @@ export function OverlayWindow({
   guide: OverlayGuide
   step: number
   onGo: (step: number) => void
+  /** La misión de la guía con el personaje activo; null si la guía no tiene misión que marcar. */
+  done: PageDone | null
 }) {
   const total = guide.steps.length
-  const { size, big, showBig, closeBig, onClick } = useWindowTools(win, title)
+  const { size, big, showBig, closeBig, say, onClick } = useWindowTools(win, title)
   const settings = useSettingsPanel(win)
   useArrowKeys(win, settings.isOpen, (delta) => onGo(step + delta))
   // Hacia dónde se movió, para la entrada del paso: se compara con el anterior al cambiar.
@@ -73,7 +92,15 @@ export function OverlayWindow({
       <header className="ov__top">
         <div className="ov__head">
           <p className="ov__title">{title}</p>
-          <p className="ov__where">{s.step(step + 1, total)}</p>
+          <p className="ov__where">
+            {s.step(step + 1, total)}
+            {done?.is && (
+              <>
+                {' · '}
+                <b>{s.isDone}</b>
+              </>
+            )}
+          </p>
         </div>
         {settings.button}
         <div className="ov__bar" aria-hidden="true">
@@ -110,22 +137,39 @@ export function OverlayWindow({
           <Chevron dir="prev" />
           {s.prev}
         </button>
-        <button
-          type="button"
-          className="ov__next"
-          title={s.keys}
-          disabled={atEnd}
-          onClick={() => onGo(step + 1)}
-        >
-          {atEnd ? (
-            s.last
-          ) : (
-            <>
-              {s.next}
-              <Chevron dir="next" />
-            </>
-          )}
-        </button>
+        {atEnd && done ? (
+          <button
+            type="button"
+            className="ov__next ov__done"
+            aria-pressed={done.is}
+            data-done={done.is ? '' : undefined}
+            disabled={done.locked}
+            onClick={() => {
+              if (!done.toggle()) say(s.notMarked)
+              else say(done.is ? s.undoneFor(done.who) : s.doneFor(done.who))
+            }}
+          >
+            {!done.is && <CheckIcon />}
+            {done.is ? s.undo : s.markDone}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="ov__next"
+            title={s.keys}
+            disabled={atEnd}
+            onClick={() => onGo(step + 1)}
+          >
+            {atEnd ? (
+              s.last
+            ) : (
+              <>
+                {s.next}
+                <Chevron dir="next" />
+              </>
+            )}
+          </button>
+        )}
       </footer>
       {settings.panel}
       <WindowLayers big={big} onCloseBig={closeBig} />

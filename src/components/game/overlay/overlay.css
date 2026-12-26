@@ -671,13 +671,21 @@ html.ov-doc .toast {
   color: var(--color-ink);
 }
 
-/* ---------- Ajustes ---------- */
+/* ---------- Ajustes y «Marcar como hecha» ---------- */
 .ov {
   position: relative;
 }
 .ov__tool svg {
   width: 1.25rem;
   height: 1.25rem;
+}
+.ov__where b {
+  color: var(--color-success);
+}
+.ov__done[data-done] {
+  border: 1px solid var(--color-line);
+  background: transparent;
+  color: var(--color-ink);
 }
 
 /* Dos columnas no se leen en 320px: una por fila y entera, con su proporción. */
