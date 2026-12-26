@@ -24,6 +24,67 @@ html[data-ck-size='3'] :is(.ck-list > .ck-rows, .ck-tramo, .ck-step__scroll, .ck
   zoom: 1.15;
 }
 
+/* Dentro del paso (step-settings.ts). Lo que se oculta se va con un fundido y lo demás va hasta su
+   sitio con transform. */
+.ck-step [data-leave] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-exit) var(--ease-in);
+}
+
+.ck-needs__g[hidden] + .ck-needs__g {
+  margin-top: 0;
+}
+
+.ck-hid {
+  margin: 0.75rem 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.ck-qs[hidden] + .ck-hid {
+  margin-top: 0;
+}
+
+.ck-hid__b {
+  position: relative;
+  padding: 0;
+  color: var(--color-accent);
+  font: 600 var(--text-sm) / 1.4 var(--font-ui);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.ck-hid__b:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Una misión hecha y plegada: su nombre, su ✓ y, si los tiene, «Ver objetivos». */
+.ck-q[data-fold] .ck-q__row {
+  min-height: 2.5rem;
+  padding-block: 0.1875rem;
+}
+
+.ck-q[data-fold] .ck-q__m,
+.ck-q[data-fold] .ck-q__side > * {
+  display: none;
+}
+
+.ck-q[data-fold] .ck-q__x {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.75rem;
+}
+
+/* Por encima de la fila entera, que marca la misión. */
+.ck-q .ck-hid__b {
+  z-index: 1;
+  font-size: var(--text-xs);
+}
+
 /* El panel: en el escritorio, una tarjeta a la derecha que no tapa la lista. */
 .ckset {
   --ckset-away: translateX(1rem);

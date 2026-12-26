@@ -13,6 +13,15 @@ import { QuestRow } from './QuestRow'
 import { chevron } from './icons'
 import { pageStrings as p } from './page-strings'
 
+/** Lo que un ajuste ocultó en el paso, y el botón que lo enseña: lo rellena step-settings.ts. */
+function HiddenLine({ kind }: { kind: 'needs' | 'optional' }) {
+  return (
+    <p className="ck-hid" data-ck-line={kind} hidden>
+      <span /> <button type="button" className="ck-hid__b hit-target" />
+    </p>
+  )
+}
+
 /**
  * Un paso entero. La página lleva el primero; los demás llegan a la isla al abrirlos.
  * `details`: quién da cada misión y dónde está cada cosa. `hrefOf`: a dónde llevan sus enlaces a
@@ -144,11 +153,17 @@ export function StepDetail({
               {s.needs}
             </h3>
             <NeedGroups groups={step.needs} heading={4} stepId={step.stepId} />
+            <HiddenLine kind="needs" />
           </section>
         )}
         {step.captures && <Captures captures={step.captures} id={id('al')} />}
-        {step.bosses.length > 0 && (
-          <section className="ck-sec" aria-labelledby={id('je')}>
+        {/* Los jefes de las almas salen aquí solo si las almas se ocultan (step-settings.ts). */}
+        {(step.bosses.length > 0 || step.captures) && (
+          <section
+            className="ck-sec"
+            aria-labelledby={id('je')}
+            {...(step.bosses.length === 0 && { 'data-ck-bosses': 'souls', hidden: true })}
+          >
             <h3 className="ck-h3" id={id('je')}>
               {s.bosses}
             </h3>
@@ -157,6 +172,12 @@ export function StepDetail({
                 <li key={boss.name} className="row">
                   {boss.image ? <IconWell image={boss.image} /> : <IconWell icon="combat" />}
                   <span>{boss.name}</span>
+                </li>
+              ))}
+              {step.captures?.souls.map((soul) => (
+                <li key={soul.id} className="row" data-ck-soul-boss hidden>
+                  {soul.image ? <IconWell image={soul.image} /> : <IconWell icon="combat" />}
+                  <span>{soul.name}</span>
                 </li>
               ))}
             </ul>
@@ -179,6 +200,9 @@ export function StepDetail({
                   <QuestRow key={quest.dofusId} quest={quest} n={step.n} places={places(quest)} />
                 ))}
               </ol>
+              {step.quests.some((quest) => quest.kind === 'optional') && (
+                <HiddenLine kind="optional" />
+              )}
             </>
           ) : (
             <p className="ck-muted">{s.noQuests}</p>

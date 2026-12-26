@@ -95,6 +95,7 @@ export function QuestRow({
       data-q-step={n}
       data-q-name={quest.name}
       {...(quest.route && { 'data-routed': '' })}
+      {...(quest.kind === 'optional' && { 'data-optional': '' })}
     >
       <div className="ck-q__row">
         <span className="ck-q__mark" aria-hidden="true">
@@ -122,6 +123,12 @@ export function QuestRow({
               distinguirse de él. */}
           {quest.note && <span className="ck-q__m ck-q__note">{quest.note}</span>}
           <span className="ck-q__m ck-q__lock" data-ck-lock hidden />
+          {/* Con la misión hecha y plegada (step-settings.ts), sus objetivos se piden aquí. */}
+          {quest.route && (
+            <button type="button" className="ck-hid__b hit-target" data-ck-peek hidden>
+              {p.step.objectives}
+            </button>
+          )}
         </span>
         <span className="ck-q__side">
           <span data-ck-start>{places?.start && <CoordinatesChip {...places.start} />}</span>

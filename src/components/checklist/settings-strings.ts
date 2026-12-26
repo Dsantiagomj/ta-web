@@ -60,6 +60,44 @@ export const settingsPanelStrings = {
       ],
     },
     {
+      title: 'Dentro del paso',
+      rows: [
+        row({
+          name: 'owned',
+          label: 'Objetos que ya tienes',
+          options: [
+            ['show', 'Mostrar'],
+            ['hide', 'Ocultar'],
+          ],
+        }),
+        row({
+          name: 'quests',
+          label: 'Misiones hechas',
+          options: [
+            ['full', 'Completas'],
+            ['fold', 'Plegadas'],
+          ],
+        }),
+        row({
+          name: 'optional',
+          label: 'Misiones opcionales',
+          options: [
+            ['show', 'Mostrar'],
+            ['hide', 'Ocultar'],
+          ],
+        }),
+        row({
+          name: 'souls',
+          label: 'Almas para el Dofus Ocre',
+          hint: 'Sin ellas, sus jefes salen en «Jefes».',
+          options: [
+            ['show', 'Mostrar'],
+            ['hide', 'Ocultar'],
+          ],
+        }),
+      ],
+    },
+    {
       title: 'Lectura',
       rows: [
         row({
