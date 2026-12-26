@@ -19,6 +19,7 @@ import {
 } from '@/components/game/overlay/read-checklist'
 import {
   checklistOverlayStrings as c,
+  overlaySettingsStrings as o,
   overlayStrings as s,
 } from '@/components/game/overlay/strings'
 import { AccountButton } from '@/components/site/AccountButton'
@@ -478,6 +479,30 @@ describe('«Encima del juego» en la checklist, misión a misión', () => {
     expect(main().textContent).toBe(c.completeStep(3))
     await act(async () => main().click())
     expect(document.querySelector('[data-complete="3"]')!.getAttribute('aria-pressed')).toBe('true')
+  })
+
+  it('con «Quedarme», «Hecha» marca y no se mueve; la última completa el paso y tampoco', async () => {
+    localStorage.setItem('ta-encima-ajustes', '{"after":"stay"}')
+    for (const id of [12, 13]) pageQuest(id).dataset.state = 'done'
+    await open()
+    await act(async () => main().click())
+    expect(pageQuest(11).dataset.state).toBe('done')
+    await new Promise((resolve) => setTimeout(resolve, 450))
+    expect(title()).toBe('Sangre fría')
+    await act(async () => pip.querySelectorAll<HTMLElement>('.ovm__dots button')[3]!.click())
+    await act(async () => main().click())
+    await vi.waitFor(() =>
+      expect(inWindow('.toast[data-visible]')!.textContent).toBe(c.stepDoneStay(1)),
+    )
+    expect(document.querySelector('[data-complete="1"]')!.getAttribute('aria-pressed')).toBe('true')
+    expect(title()).toBe('El último hierro')
+  })
+
+  it('sus ajustes traen uno más: qué pasa al marcar «Hecha»', async () => {
+    await open()
+    await act(async () => inWindow(`button[aria-label="${o.open}"]`)!.click())
+    expect(inWindow('.ovset')!.textContent).toContain(o.after)
+    expect(inWindow('.ovset')!.textContent).toContain(o.afterOptions.stay)
   })
 
   it('una hecha se puede desmarcar, y se queda en ella', async () => {

@@ -20,7 +20,7 @@ import {
   SHOT_WINDOW,
   shotPlacement,
 } from '@/components/game/overlay/shot-window'
-import { overlayStrings as s } from '@/components/game/overlay/strings'
+import { overlaySettingsStrings as o, overlayStrings as s } from '@/components/game/overlay/strings'
 import type { GuideStep, RichTextState } from '@/lib/guides/page'
 
 // PREM-5 (cuentas-premium S8, L124): «Encima del juego», la guía de /compacto en una ventana
@@ -298,6 +298,126 @@ describe('«Encima del juego» en /compacto', () => {
     expect(row!.classList.contains('copyhost')).toBe(true)
     await act(async () => inWindow('.ov__needs [data-copy]')!.click())
     expect(writeText).toHaveBeenCalledWith('Hierro')
+  })
+
+  // ---------- Los ajustes (el engranaje) ----------
+  const settingsKey = 'ta-encima-ajustes'
+  const save = (value: object) => localStorage.setItem(settingsKey, JSON.stringify(value))
+  const gear = () => inWindow(`button[aria-label="${o.open}"]`) as HTMLButtonElement
+  const option = (label: string) =>
+    [...pip.querySelectorAll('.ovset label')]
+      .find((one) => one.textContent === label)!
+      .querySelector('input')!
+  const press = (key: string) =>
+    act(async () => {
+      pip.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+    })
+
+  it('de fábrica: capturas ocultas, letra mediana y el modo de la web', async () => {
+    await openWithPip()
+    expect(inWindow('.ov')!.dataset.size).toBe('2')
+    expect(inWindow('.ov__shots')).toBeNull()
+    await act(async () => gear().click())
+    expect(inWindow('.ovset')!.getAttribute('role')).toBe('dialog')
+    for (const label of [o.shotsOptions.hidden, o.sizeOptions[2], o.modeOptions.page]) {
+      expect(option(label).checked).toBe(true)
+    }
+    // Lo de «Al marcar Hecha» es de la checklist.
+    expect(inWindow('.ovset')!.textContent).not.toContain(o.after)
+  })
+
+  it('escoger capturas las abre al momento, se guarda, y cada paso se puede ocultar a mano', async () => {
+    await openWithPip()
+    await act(async () => gear().click())
+    await act(async () => option(o.shotsOptions.wide).click())
+    expect(inWindow('.ov__shots')!.dataset.wide).toBe('')
+    // Con sus medidas: guardan el sitio mientras baja la captura.
+    const [img] = pip.querySelectorAll('.ov__shots img')
+    expect([img!.getAttribute('width'), img!.getAttribute('height')]).toEqual(['800', '470'])
+    expect(JSON.parse(localStorage.getItem(settingsKey)!)).toEqual({
+      shots: 'wide',
+      size: '2',
+      mode: 'page',
+      after: 'next',
+    })
+    await act(async () => option(o.shotsOptions.small).click())
+    expect(inWindow('.ov__shots')!.dataset.wide).toBeUndefined()
+
+    await act(async () => inWindow('.ov__shots-btn')!.click())
+    expect(inWindow('.ov__shots')).toBeNull()
+    // Lo de a mano es de ese paso: al volver a él, otra vez lo que dice el ajuste.
+    await press('Escape')
+    await press('ArrowRight')
+    await press('ArrowLeft')
+    expect(inWindow('.ov__shots')).not.toBeNull()
+  })
+
+  it('la siguiente ventana se abre con lo guardado, también la letra que se escogió con «Aa»', async () => {
+    save({ shots: 'small', mode: 'light' })
+    localStorage.setItem('ta-encima:tamano', '3')
+    await openWithPip()
+    expect(inWindow('.ov')!.dataset.size).toBe('3')
+    expect(inWindow('.ov__shots')).not.toBeNull()
+    expect(pip.documentElement.dataset.mode).toBe('light')
+  })
+
+  it('con algo guardado que no se entiende, lo de fábrica', async () => {
+    localStorage.setItem(settingsKey, '{"shots":"todas","size":9')
+    await openWithPip()
+    expect(inWindow('.ov')!.dataset.size).toBe('2')
+    expect(inWindow('.ov__shots')).toBeNull()
+  })
+
+  it('sin almacenamiento, el ajuste vale mientras la página esté abierta', async () => {
+    await openWithPip()
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('bloqueado')
+    })
+    await act(async () => gear().click())
+    await act(async () => option(o.sizeOptions[3]).click())
+    expect(inWindow('.ov')!.dataset.size).toBe('3')
+    full.mockRestore()
+    // La siguiente prueba empieza de cero: al volver a poder guardar, manda lo guardado.
+    await act(async () => option(o.sizeOptions[1]).click())
+    expect(inWindow('.ov')!.dataset.size).toBe('1')
+  })
+
+  it('el modo de la ventana puede ser siempre uno, aunque la página cambie; «Como la web» la sigue', async () => {
+    const page = document.documentElement
+    page.dataset.mode = 'dark'
+    page.style.colorScheme = 'dark'
+    await openWithPip()
+    expect(pip.documentElement.dataset.mode).toBe('dark')
+    await act(async () => gear().click())
+    await act(async () => option(o.modeOptions.light).click())
+    expect(pip.documentElement.dataset.mode).toBe('light')
+    expect(pip.documentElement.style.colorScheme).toBe('light')
+
+    // La página cambia de tema: la ventana lo copia y conserva su modo.
+    await act(async () => {
+      page.dataset.theme = 'bonta'
+    })
+    await vi.waitFor(() => expect(pip.documentElement.dataset.theme).toBe('bonta'))
+    expect(pip.documentElement.dataset.mode).toBe('light')
+
+    await act(async () => option(o.modeOptions.page).click())
+    expect(pip.documentElement.dataset.mode).toBe('dark')
+    delete page.dataset.mode
+    delete page.dataset.theme
+    page.removeAttribute('style')
+  })
+
+  it('con los ajustes abiertos las flechas no cambian de paso, y Escape los cierra', async () => {
+    await openWithPip()
+    await act(async () => gear().click())
+    expect(gear().getAttribute('aria-expanded')).toBe('true')
+    await press('ArrowRight')
+    expect(inWindow('.ov__where')!.textContent).toBe(s.step(1, 2))
+    await press('Escape')
+    expect(gear().getAttribute('aria-expanded')).toBe('false')
+    await vi.waitFor(() => expect(inWindow('.ovset')).toBeNull())
+    await press('ArrowRight')
+    expect(inWindow('.ov__where')!.textContent).toBe(s.step(2, 2))
   })
 
   it('una coordenada se copia como /travel con el portapapeles de la ventana', async () => {

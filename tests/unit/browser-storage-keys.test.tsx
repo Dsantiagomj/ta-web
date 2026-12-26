@@ -15,7 +15,7 @@ import { createBackup } from '@/components/checklist/progress-shared'
 import { bestOf, noteGame } from '@/components/games/best'
 import { savedStep, saveStep } from '@/components/game/overlay/read-guide'
 import { takeGrown } from '@/components/game/overlay/grown'
-import { useWindowTools } from '@/components/game/overlay/window-parts'
+import { setSetting, useOverlaySettings } from '@/components/game/overlay/settings'
 import { NoticeClose } from '@/components/home/NoticeClose'
 import { recalledEmail, rememberEmail } from '@/components/members/entrar/pending-email'
 import { BOARD_WAY_BACK_KEY } from '@/lib/browser-storage/keys'
@@ -267,17 +267,20 @@ describe('lo escogido en este navegador', () => {
     expect(savedStep(() => storage, 'una-guia', 5)).toBe(3)
   })
 
-  it('ta-encima:tamano', async () => {
+  it('ta-encima-ajustes, y el tamaño de ta-encima:tamano hasta que se cambia algo', async () => {
     function Size() {
-      const { size, changeSize } = useWindowTools(window, '')
-      return <button onClick={changeSize}>{size}</button>
+      const { size } = useOverlaySettings()
+      return <button onClick={() => setSetting('shots', 'wide')}>{size}</button>
     }
     storage.setItem('ta-encima:tamano', '1')
     const host = mount(<Size />)
     expect(host.textContent).toBe('1')
+    expect(all()).toEqual({ 'ta-encima:tamano': '1' })
     await click(host)
-    await click(host)
-    expect(all()).toEqual({ 'ta-encima:tamano': '3' })
+    expect(all()).toEqual({
+      'ta-encima-ajustes': '{"shots":"wide","size":"1","mode":"page","after":"next"}',
+    })
+    expect(host.textContent).toBe('1')
   })
 
   it('ta-encima-agrandada: se lee una vez y se quita', () => {

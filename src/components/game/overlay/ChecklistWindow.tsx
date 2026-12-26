@@ -19,11 +19,13 @@ import {
   type OverlayPosition,
 } from './read-checklist'
 import type { OverlayStep } from './read-guide'
+import { useOverlaySettings } from './settings'
 import { checklistOverlayStrings as c, overlayStrings as s } from './strings'
 import {
   Chevron,
   StepText,
   useArrowKeys,
+  useSettingsPanel,
   useWindowTools,
   WindowLayers,
   type OnBig,
@@ -56,7 +58,7 @@ const questAt = (step: ChecklistStep | undefined, at: OverlayPosition) =>
  * La checklist y la posición de la ventana, y lo que hace con la página: la vuelve a leer cada
  * vez que la isla la pinta, marca en ella dónde está la ventana y pulsa sus botones.
  */
-function useChecklist(say: (text: string) => void) {
+function useChecklist(say: (text: string) => void, stay: boolean) {
   const [steps, setSteps] = useState(() => readChecklist(document))
   const [at, setAt] = useState<OverlayPosition>(() => startAt(steps, openStep()))
   const [pct, setPct] = useState(() => readPct(document))
@@ -150,6 +152,8 @@ function useChecklist(say: (text: string) => void) {
     }
     setSteps(read)
     if (!read[from.step]!.done) return say(c.notMarked)
+    // Quedarse: el paso se completa igual, pero la ventana no se mueve.
+    if (stay && read[from.step]!.quests.length > 0) return say(c.stepDoneStay(n))
     const next = nextStep(read, from.step)
     if (next < 0) return say(c.allDone)
     say(c.stepDone(n, read[next]!.n))
@@ -185,6 +189,10 @@ function useChecklist(say: (text: string) => void) {
     if (!now || (now.state === 'done') === was) return say(c.notMarked)
     if (was) return
     const from = at
+    if (stay) {
+      if (nextInStep(read[from.step]!, questIndex(from)) < 0) finishStep(from)
+      return
+    }
     setTimeout(() => {
       if (atRef.current === from) advance(from)
     }, ADVANCE_MS)
@@ -376,8 +384,10 @@ export function ChecklistWindow({
   title: string
 }) {
   const tools = useWindowTools(win, title)
-  const checklist = useChecklist(tools.say)
-  useArrowKeys(win, checklist.move)
+  const { after } = useOverlaySettings()
+  const checklist = useChecklist(tools.say, after === 'stay')
+  const settings = useSettingsPanel(win, true)
+  useArrowKeys(win, settings.isOpen, checklist.move)
   const { steps, at, pct } = checklist
   // Hacia dónde se movió, para la entrada de la misión: se compara con la anterior al cambiar.
   const [shown, setShown] = useState(at)
@@ -420,14 +430,7 @@ export function ChecklistWindow({
           <p className="ov__title">{title}</p>
           <p className="ov__where">{c.where(step.n, steps.length)}</p>
         </div>
-        <button
-          type="button"
-          className="ov__tool"
-          aria-label={s.textSize}
-          onClick={tools.changeSize}
-        >
-          Aa
-        </button>
+        {settings.button}
         <div className="ov__bar" aria-hidden="true">
           <i style={{ '--p': pct / 100 } as CSSProperties} />
         </div>
@@ -501,6 +504,7 @@ export function ChecklistWindow({
           <Chevron dir="next" />
         </button>
       </footer>
+      {settings.panel}
       <WindowLayers big={tools.big} onCloseBig={tools.closeBig} />
     </div>
   )

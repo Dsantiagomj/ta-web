@@ -12,7 +12,6 @@ export const overlayStrings = {
   /** La marca del paso en el que está la ventana, sobre ese paso de la página. */
   here: 'En la ventana',
   step: (n: number, total: number) => `Paso ${n} de ${total}`,
-  textSize: 'Cambiar el tamaño del texto',
   needs: 'Necesitarás',
   prev: 'Anterior',
   next: 'Siguiente',
@@ -29,6 +28,23 @@ export const overlayStrings = {
   copyFailed: (text: string) => `No se pudo copiar. Escribe: ${text}`,
   notOnTop:
     'En este navegador la ventana no se queda encima del juego: ponla al lado. En Chrome o Edge sí se queda encima.',
+}
+
+/** Los ajustes de la ventana (el engranaje). */
+export const overlaySettingsStrings = {
+  open: 'Ajustes de la ventana',
+  title: 'Ajustes',
+  close: 'Cerrar los ajustes',
+  shots: 'Capturas',
+  shotsHint: 'En cada paso puedes abrirlas u ocultarlas.',
+  shotsOptions: { hidden: 'Ocultas', small: 'Miniaturas', wide: 'A lo ancho' },
+  size: 'Tamaño de letra',
+  sizeOptions: { 1: 'Pequeña', 2: 'Mediana', 3: 'Grande' },
+  mode: 'Modo',
+  modeOptions: { page: 'Como la web', light: 'Claro', dark: 'Oscuro' },
+  after: 'Al marcar «Hecha»',
+  afterOptions: { next: 'Ir a la siguiente', stay: 'Quedarme' },
+  saved: 'Se guardan en este navegador.',
 }
 
 /**
@@ -64,6 +80,7 @@ export const checklistOverlayStrings = {
   noQuests: 'Este paso no tiene misiones: complétalo cuando lo termines.',
   dots: 'Misiones del paso',
   dot: (name: string, done: boolean) => (done ? `${name} (hecha)` : name),
+  stepDoneStay: (n: number) => `Paso ${n} hecho.`,
   stepDone: (n: number, next: number) => `Paso ${n} hecho. Ahora el ${next}.`,
   allDone: '¡Checklist completa!',
   notMarked: 'No se pudo marcar. Mira la checklist.',

@@ -23,6 +23,7 @@ test('sin sesión, /cuenta/privacidad lleva a /entrar con el destino de vuelta',
 const TRACES = {
   'ta-web:resume': '{"v":1,"by":{}}',
   'ta-encima:tamano': '2',
+  'ta-encima-ajustes': '{"shots":"wide"}',
   'ta-encima:una-guia': '4',
   'ta-web:offline': '{"on":true,"guides":{}}',
 }
