@@ -98,6 +98,7 @@ import * as migration_20261225_084755_navegacion_comunidad from './20261225_0847
 import * as migration_20261225_084800_navegacion_comunidad_fila from './20261225_084800_navegacion_comunidad_fila';
 import * as migration_20261226_165241_quitar_member_step_note from './20261226_165241_quitar_member_step_note';
 import * as migration_20261226_194500_legal_texts_overlay_settings from './20261226_194500_legal_texts_overlay_settings';
+import * as migration_20261227_000500_legal_texts_checklist_settings from './20261227_000500_legal_texts_checklist_settings';
 
 export const migrations = [
   {
@@ -598,6 +599,11 @@ export const migrations = [
   {
     up: migration_20261226_194500_legal_texts_overlay_settings.up,
     down: migration_20261226_194500_legal_texts_overlay_settings.down,
-    name: '20261226_194500_legal_texts_overlay_settings'
+    name: '20261226_194500_legal_texts_overlay_settings',
+  },
+  {
+    up: migration_20261227_000500_legal_texts_checklist_settings.up,
+    down: migration_20261227_000500_legal_texts_checklist_settings.down,
+    name: '20261227_000500_legal_texts_checklist_settings'
   },
 ];
