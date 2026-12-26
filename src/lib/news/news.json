@@ -9,9 +9,26 @@
   "days": [
     {
       "date": "2026-12-26",
-      "versions": ["v1.32.1"],
-      "items": [],
+      "versions": ["v1.33.0", "v1.32.1"],
+      "items": [
+        {
+          "icon": "game/mision.webp",
+          "title": "Encima del juego, a tu manera",
+          "text": "Escoge si las capturas salen ocultas, en miniatura o a lo ancho, el tamaño de la letra y si la ventana va en claro o en oscuro. Y en el último paso, marca la misión como hecha sin volver a la página.",
+          "href": "/premium",
+          "link": "Ver Premium",
+          "premium": true
+        }
+      ],
       "small": [
+        {
+          "text": "Las checklists encima del juego también enseñan lo que necesitarás.",
+          "premium": true
+        },
+        {
+          "text": "Si vuelves a una página que dejaste abierta y la web cambió, se actualiza sola. Nunca mientras escribes."
+        },
+        { "text": "El botón de Ko-fi ya no tapa los formularios para entrar y crear cuenta." },
         {
           "text": "La guía encima del juego ya no se bloquea al abrir «Necesitarás».",
           "premium": true
