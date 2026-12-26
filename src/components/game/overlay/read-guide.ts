@@ -10,6 +10,9 @@ export interface OverlayShot {
   full: string
   /** La pequeña, la de la rejilla del paso. */
   thumb: string
+  /** Las medidas que dice la página, para guardarle el sitio mientras baja. */
+  width?: string
+  height?: string
 }
 
 export interface OverlayStep {
@@ -47,7 +50,12 @@ export function readGuide(root: ParentNode): OverlayGuide {
     const shots = [...body.querySelectorAll<HTMLAnchorElement>('a[data-image-viewer]')].map(
       (link) => {
         const img = link.querySelector('img')
-        return { full: link.href, thumb: img?.src || link.href }
+        return {
+          full: link.href,
+          thumb: img?.src || link.href,
+          width: img?.getAttribute('width') ?? undefined,
+          height: img?.getAttribute('height') ?? undefined,
+        }
       },
     )
     // Las capturas van aparte («Ver capturas» de la ventana). Las coordenadas que llevaban

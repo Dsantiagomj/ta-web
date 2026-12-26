@@ -45,7 +45,9 @@ export const NOTICE_CLOSED_KEY = 'ta-web:notice-closed'
 
 /** «Encima del juego»: todas sus claves empiezan así. */
 export const OVERLAY_PREFIX = 'ta-encima'
-/** El tamaño del texto de la ventana, de 1 a 3. */
+/** Los ajustes de la ventana. Con guion: con dos puntos sería el paso de una guía. */
+export const OVERLAY_SETTINGS_KEY = `${OVERLAY_PREFIX}-ajustes`
+/** Hasta que hubo ajustes, el tamaño del texto, de 1 a 3: se lee y se quita al guardarlos. */
 export const OVERLAY_SIZE_KEY = `${OVERLAY_PREFIX}:tamano`
 /** El paso de la ventana de cada guía. */
 export const overlayStepKey = (slug: string) => `${OVERLAY_PREFIX}:${slug}`

@@ -202,6 +202,43 @@ test('con Premium: «Encima del juego» abre la guía completa en una ventana, u
   await context.close()
 })
 
+test('los ajustes de «Encima del juego»', async ({ playwright, browser }) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  await page.goto(`/${seedGuide.slug}`)
+  const openOverlay = async () => {
+    const [overlay] = await Promise.all([
+      context.waitForEvent('page'),
+      page.getByRole('button', { name: OVERLAY }).click(),
+    ])
+    await overlay.setViewportSize({ width: 320, height: 440 })
+    return overlay
+  }
+  const overlay = await openOverlay()
+  await expect(overlay.locator('.ov__shots')).toHaveCount(0)
+
+  // Cada ajuste se aplica al momento; el panel cabe a lo ancho en la ventana pequeña.
+  await overlay.getByRole('button', { name: 'Ajustes de la ventana' }).click()
+  const panel = overlay.getByRole('dialog', { name: 'Ajustes' })
+  await panel.getByRole('radio', { name: 'A lo ancho' }).click()
+  await panel.getByRole('radio', { name: 'Grande' }).click()
+  await panel.getByRole('radio', { name: 'Claro' }).click()
+  await expect(overlay.locator('html')).toHaveAttribute('data-mode', 'light')
+  expect(await panel.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
+  await overlay.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+  await expect(overlay.getByRole('button', { name: 'Ajustes de la ventana' })).toBeFocused()
+  await expect(overlay.locator('.ov__shots[data-wide] img').first()).toBeVisible()
+
+  // Cerrarla, recargar y volver a abrirla: lo escogido sigue, aunque la página se recargue.
+  await overlay.close()
+  await page.reload()
+  const again = await openOverlay()
+  await expect(again.locator('html')).toHaveAttribute('data-mode', 'light')
+  await expect(again.locator('.ov')).toHaveAttribute('data-size', '3')
+  await context.close()
+})
+
 test('una guía sin Necesitarás: el paso llena la ventana entre la cabecera y los botones', async ({
   playwright,
   browser,

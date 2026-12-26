@@ -5,14 +5,24 @@ import { useEffect, useRef, useState } from 'react'
 import { showToast } from '@/components/ui/toast'
 import type { OnDemand } from '@/lib/site/on-demand'
 
+import { overlaySettings, onSettingsChange } from './settings'
 import { copyLook, dressWindow, openOverlayWindow, type OpenedOverlay } from './open-window'
 import { overlayStrings as s } from './strings'
+
+/** La página viste la ventana; el modo escogido en sus ajustes manda sobre el de la página. */
+function wearLook(win: Window) {
+  copyLook(document, win.document)
+  const { mode } = overlaySettings()
+  if (mode === 'page') return
+  win.document.documentElement.dataset.mode = mode
+  win.document.documentElement.style.colorScheme = mode
+}
 
 /**
  * La ventana de «Encima del juego» desde la página (DESIGN.md, Game overlay): abrirla vestida
  * como la página, o traerla delante si ya está abierta; avisar si el navegador la bloquea; y
- * olvidarla cuando se cierra. El tema y el modo de la página la siguen mientras está abierta, y
- * salir de la página la cierra: ya no tendría lo que enseña.
+ * olvidarla cuando se cierra. El tema de la página la sigue mientras está abierta, y su modo
+ * también salvo que los ajustes escojan otro; salir de la página la cierra: ya no tendría lo que enseña.
  *
  * `part` es lo de dentro de la ventana, que baja aparte: casi nadie la abre en cada visita.
  */
@@ -37,6 +47,7 @@ export function useOverlayWindow<T extends object>(title: string, part: OnDemand
     }
     setBlocked(false)
     dressWindow(document, result.win.document, s.windowTitle(title))
+    wearLook(result.win)
     openedRef.current = result
     setOpened(result)
     // La ventana se abre ya, con el gesto del clic: esperar antes a la red podía bloquearla.
@@ -63,13 +74,15 @@ export function useOverlayWindow<T extends object>(title: string, part: OnDemand
     win.addEventListener('pagehide', closed)
     // Una ventana aparte no siempre avisa al cerrarse: se mira cada medio segundo.
     const poll = kind === 'popup' ? setInterval(() => win.closed && closed(), 500) : undefined
-    const look = new MutationObserver(() => copyLook(document, win.document))
+    const look = new MutationObserver(() => wearLook(win))
     look.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['class', 'data-theme', 'data-mode', 'style'],
     })
+    const stopSettings = onSettingsChange(() => wearLook(win))
     return () => {
       win.removeEventListener('pagehide', closed)
+      stopSettings()
       clearInterval(poll)
       look.disconnect()
     }

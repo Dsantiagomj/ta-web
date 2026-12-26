@@ -9,6 +9,7 @@ import {
   Chevron,
   StepText,
   useArrowKeys,
+  useSettingsPanel,
   useWindowTools,
   WindowLayers,
   type OnBig,
@@ -47,8 +48,9 @@ export function OverlayWindow({
   onGo: (step: number) => void
 }) {
   const total = guide.steps.length
-  const { size, changeSize, big, showBig, closeBig, onClick } = useWindowTools(win, title)
-  useArrowKeys(win, (delta) => onGo(step + delta))
+  const { size, big, showBig, closeBig, onClick } = useWindowTools(win, title)
+  const settings = useSettingsPanel(win)
+  useArrowKeys(win, settings.isOpen, (delta) => onGo(step + delta))
   // Hacia dónde se movió, para la entrada del paso: se compara con el anterior al cambiar.
   const [shown, setShown] = useState(step)
   const [back, setBack] = useState(false)
@@ -73,9 +75,7 @@ export function OverlayWindow({
           <p className="ov__title">{title}</p>
           <p className="ov__where">{s.step(step + 1, total)}</p>
         </div>
-        <button type="button" className="ov__tool" aria-label={s.textSize} onClick={changeSize}>
-          Aa
-        </button>
+        {settings.button}
         <div className="ov__bar" aria-hidden="true">
           <i style={{ '--p': total ? (step + 1) / total : 0 } as CSSProperties} />
         </div>
@@ -127,6 +127,7 @@ export function OverlayWindow({
           )}
         </button>
       </footer>
+      {settings.panel}
       <WindowLayers big={big} onCloseBig={closeBig} />
     </div>
   )

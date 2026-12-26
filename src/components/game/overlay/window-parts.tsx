@@ -1,20 +1,21 @@
 'use client'
 
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 
 import { copyText } from '@/components/ui/copy-text'
 import { prepareToast, showToast } from '@/components/ui/toast'
-import { OVERLAY_SIZE_KEY } from '@/lib/browser-storage/keys'
-import { localStore, readText, writeText } from '@/lib/browser-storage/storage'
 
 import type { OverlayShot, OverlayStep } from './read-guide'
+import { GearIcon, SettingsPanel } from './SettingsPanel'
+import { useOverlaySettings } from './settings'
 import { openShotWindow } from './shot-window'
-import { overlayStrings as s } from './strings'
+import { overlaySettingsStrings, overlayStrings as s } from './strings'
 
 // Lo que comparten las dos ventanas de «Encima del juego» (DESIGN.md, Game overlay): la de la
 // guía (OverlayWindow) y la de la checklist (ChecklistWindow).
 
-const SIZES = 3
+/** Lo que tarda en irse el panel de ajustes: `--duration-exit`. */
+const LEAVE_MS = 150
 
 export function Chevron({ dir, className }: { dir: 'down' | 'prev' | 'next'; className?: string }) {
   const d = { down: 'M4 6l4 4 4-4', prev: 'M10 3.5 5.5 8l4.5 4.5', next: 'M6 3.5 10.5 8 6 12.5' }[
@@ -39,7 +40,10 @@ export type OnBig = (src: string, ratio?: number) => void
 
 /** Las capturas de un paso, plegadas tras «Ver capturas». Una se abre grande en su ventana. */
 export function StepShots({ shots, onBig }: { shots: OverlayShot[]; onBig: OnBig }) {
-  const [open, setOpen] = useState(false)
+  const { shots: setting } = useOverlaySettings()
+  // Lo que se abrió u ocultó a mano en este paso vale hasta que cambia el ajuste.
+  const [own, setOwn] = useState<{ setting: string; open: boolean } | null>(null)
+  const open = own?.setting === setting ? own.open : setting !== 'hidden'
   if (shots.length === 0) return null
   return (
     <>
@@ -47,14 +51,14 @@ export function StepShots({ shots, onBig }: { shots: OverlayShot[]; onBig: OnBig
         type="button"
         className="ov__shots-btn"
         aria-expanded={open}
-        onClick={() => setOpen(!open)}
+        onClick={() => setOwn({ setting, open: !open })}
       >
         <Chevron dir="down" />
         <span>{open ? s.shotsClose : s.shotsOpen}</span>
         <b>{shots.length}</b>
       </button>
       {open && (
-        <div className="ov__shots">
+        <div className="ov__shots" data-wide={setting === 'wide' ? '' : undefined}>
           {shots.map((shot) => (
             <button
               key={shot.full}
@@ -69,7 +73,7 @@ export function StepShots({ shots, onBig }: { shots: OverlayShot[]; onBig: OnBig
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- la URL ya optimizada que la página usó */}
-              <img src={shot.thumb} alt="" loading="lazy" />
+              <img src={shot.thumb} width={shot.width} height={shot.height} alt="" loading="lazy" />
             </button>
           ))}
         </div>
@@ -89,13 +93,14 @@ export function StepText({ step, onBig }: { step: OverlayStep; onBig: OnBig }) {
 }
 
 /** Con la ventana delante, las flechas ← y → (fuera de un campo de texto) llaman a `onArrow`. */
-export function useArrowKeys(win: Window, onArrow: (delta: 1 | -1) => void) {
+export function useArrowKeys(win: Window, off: boolean, onArrow: (delta: 1 | -1) => void) {
   // El teclado de la ventana: las flechas cambian de paso.
   useEffect(() => {
     const doc = win.document
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as Element | null
       if (target?.closest?.('input, textarea, select')) return
+      if (off) return
       if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
       event.preventDefault()
       onArrow(event.key === 'ArrowRight' ? 1 : -1)
@@ -113,11 +118,7 @@ export function useArrowKeys(win: Window, onArrow: (delta: 1 | -1) => void) {
  * Escape cierra la captura grande y Enter o Espacio copian.
  */
 export function useWindowTools(win: Window, title: string) {
-  const [size, setSize] = useState(() => {
-    // Sin almacenamiento: el tamaño de siempre.
-    const n = Number(readText(localStore(win), OVERLAY_SIZE_KEY))
-    return Number.isInteger(n) && n >= 1 && n <= SIZES ? n : 2
-  })
+  const { size } = useOverlaySettings()
   const [big, setBig] = useState<string | null>(null)
   const say = (text: string) => void showToast(text, { doc: win.document })
   // La ventana de la captura grande, para cerrarla con Escape aquí o al cerrar esta.
@@ -196,14 +197,41 @@ export function useWindowTools(win: Window, title: string) {
     }
   }
 
-  const changeSize = () => {
-    const next = (size % SIZES) + 1
-    setSize(next)
-    // Sin almacenamiento: el tamaño dura lo que la ventana.
-    writeText(localStore(win), OVERLAY_SIZE_KEY, String(next))
-  }
+  return { size, big, showBig, closeBig, say, onClick }
+}
 
-  return { size, changeSize, big, showBig, closeBig, say, onClick }
+/** El engranaje y su panel. Mientras está abierto, lo de debajo no responde (`inert`). */
+export function useSettingsPanel(win: Window, checklist = false) {
+  const [state, setState] = useState<'closed' | 'open' | 'leaving'>('closed')
+  const gear = useRef<HTMLButtonElement>(null)
+  const isOpen = state === 'open'
+  const close = useCallback(() => setState((now) => (now === 'open' ? 'leaving' : now)), [])
+  // La salida animada, y el foco de vuelta al engranaje.
+  useEffect(() => {
+    if (state !== 'leaving') return
+    gear.current?.focus()
+    const timer = setTimeout(() => setState('closed'), LEAVE_MS)
+    return () => clearTimeout(timer)
+  }, [state])
+  return {
+    isOpen,
+    button: (
+      <button
+        type="button"
+        className="ov__tool"
+        aria-label={overlaySettingsStrings.open}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        ref={gear}
+        onClick={() => setState('open')}
+      >
+        <GearIcon />
+      </button>
+    ),
+    panel: state !== 'closed' && (
+      <SettingsPanel win={win} checklist={checklist} leaving={!isOpen} onClose={close} />
+    ),
+  }
 }
 
 /** Cierra una ventana si sigue abierta. */
