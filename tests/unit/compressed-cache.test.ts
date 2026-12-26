@@ -416,11 +416,13 @@ describe('el almacén comprimido', () => {
   it('lo cerrado se abre en otro hilo, y si eso falla, al leerlo', async () => {
     const cache = () => request('el nuestro', 100_000)
     await saveThree(cache)
+    vi.mocked(zstdDecompress).mockClear()
     vi.mocked(zstdDecompressSync).mockClear()
     const a = { value: { data: { body: 'a'.repeat(10_000) } } }
     // Dos a la vez, y «b» se cierra para abrir «a».
     const both = await Promise.all([readData(cache(), 'a'), readData(cache(), 'a')])
     expect(both).toMatchObject([a, a])
+    expect(zstdDecompress).toHaveBeenCalledTimes(1)
     expect(zstdDecompressSync).toHaveBeenCalledTimes(0)
 
     vi.mocked(zstdDecompress).mockImplementationOnce(((
@@ -432,6 +434,17 @@ describe('el almacén comprimido', () => {
       value: { data: { body: 'b'.repeat(10_000) } },
     })
     expect(zstdDecompressSync).toHaveBeenCalledTimes(1)
+  })
+
+  it('una página reabierta no retiene lo descomprimido entero', async () => {
+    const cache = () => request('el nuestro sin nada abierto')
+    await savePage(cache(), '/grande', { ...page(HTML), rscData: Buffer.alloc(50_000, 1) })
+    await packed()
+    const { value } = (await readPage(cache(), '/grande')) as unknown as {
+      value: { rscData: Buffer }
+    }
+    expect(value.rscData).toEqual(Buffer.alloc(50_000, 1))
+    expect(value.rscData.buffer.byteLength).toBeLessThan(HTML.length)
   })
 
   it('lo que se guarda mientras se abre la versión anterior es lo que se lee', async () => {
@@ -469,7 +482,7 @@ describe('el almacén comprimido', () => {
     vi.spyOn(performance, 'now').mockReturnValue(later)
     await save('f')
     expect(warn).toHaveBeenCalledTimes(2)
-    expect(warn).toHaveBeenLastCalledWith(expect.stringContaining('3 entradas fuera'))
+    expect(warn).toHaveBeenLastCalledWith(expect.stringContaining('Han salido 3 entradas'))
   })
 
   it('con la caché llena, abrir una entrada echa a otras y no a ella', async () => {

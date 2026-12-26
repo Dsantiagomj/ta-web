@@ -13,7 +13,7 @@
 // alias (`@/`) ni más dependencias que las de Node y Next.
 import { createRequire } from 'node:module'
 import { promisify } from 'node:util'
-import { deserialize, serialize } from 'node:v8'
+import { DefaultDeserializer, serialize } from 'node:v8'
 import { constants, zstdCompress, zstdDecompress, zstdDecompressSync } from 'node:zlib'
 import type {
   CacheHandler,
@@ -37,6 +37,8 @@ interface Entry extends Omit<CacheHandlerValue, 'value'> {
   /** El valor tal cual: mientras se comprime y mientras está entre los más recientes. */
   value?: CacheHandlerValue['value']
   packed?: Uint8Array
+  /** La apertura en marcha, de todas las peticiones que la esperan. */
+  opening?: Promise<void>
   /** Lo que ocupa sin comprimir. */
   rawSize: number
   /** Lo que cuenta para el tope. */
@@ -105,8 +107,13 @@ export class CompressedStore {
   async prepare(key: string): Promise<void> {
     const entry = this.entries.get(key)
     if (!entry?.packed || entry.value !== undefined || entry.rawSize > this.maxOpenBytes) return
+    entry.opening ??= this.openAway(key, entry, entry.packed)
+    await entry.opening
+  }
+
+  private async openAway(key: string, entry: Entry, packed: Uint8Array): Promise<void> {
     try {
-      const raw = await decompress(entry.packed, { chunkSize: entry.rawSize + 64 })
+      const raw = await decompress(packed, inOneChunk(entry.rawSize))
       if (this.entries.get(key) !== entry || entry.value !== undefined) return
       const value = deserialize(raw)
       // Antes de abrirla: con la caché llena saldría ella misma, por ser la más antigua.
@@ -114,6 +121,8 @@ export class CompressedStore {
       this.keepOpen(key, entry, value)
     } catch {
       // Lo intenta `get`.
+    } finally {
+      entry.opening = undefined
     }
   }
 
@@ -204,18 +213,18 @@ export class CompressedStore {
 
   private evict(): void {
     for (const key of this.entries.keys()) {
-      if (this.bytes <= this.maxBytes) return
+      if (this.bytes <= this.maxBytes) break
       this.remove(key)
       this.evicted++
-      if (now() - this.warnedAt < WARN_EVERY_MS) continue
-      console.warn(
-        `La caché de páginas y datos ha llegado a su tope: ${this.evicted} entradas fuera desde el ` +
-          'último aviso, que se generan de nuevo al pedirlas. Si se repite, sube cacheMaxMemorySize ' +
-          '(next.config.ts).',
-      )
-      this.warnedAt = now()
-      this.evicted = 0
     }
+    if (!this.evicted || now() - this.warnedAt < WARN_EVERY_MS) return
+    console.warn(
+      `La caché de páginas y datos ha llegado a su tope. Han salido ${this.evicted} entradas desde ` +
+        'el último aviso, y se generan de nuevo al pedirlas. Si se repite, sube cacheMaxMemorySize ' +
+        '(next.config.ts).',
+    )
+    this.warnedAt = now()
+    this.evicted = 0
   }
 }
 
@@ -230,8 +239,35 @@ function pack(raw: Buffer, done: (error: Error | null, packed: Uint8Array) => vo
 }
 
 function unpack(packed: Uint8Array, rawSize: number): CacheHandlerValue['value'] {
-  // De una vez: con el bloque de 16 KB de zlib, una página son decenas de trozos que juntar.
-  return deserialize(zstdDecompressSync(packed, { chunkSize: rawSize + 64 }))
+  return deserialize(zstdDecompressSync(packed, inOneChunk(rawSize)))
+}
+
+/**
+ * De una vez: con el bloque de 16 KB de zlib, una página son decenas de trozos que juntar. Con el
+ * tamaño justo zlib pide otro bloque para ver que ha acabado: de ahí los 64 bytes de más.
+ */
+const inOneChunk = (rawSize: number) => ({ chunkSize: rawSize + 64 })
+
+// Está en la documentación de Node para sobrescribirlo, pero no en sus tipos.
+const HostDeserializer = DefaultDeserializer as unknown as new (
+  raw: Buffer,
+) => DefaultDeserializer & { _readHostObject(): unknown }
+
+/**
+ * `deserialize` de V8 devuelve cada Buffer como una vista de `raw`, que se quedaría entero en
+ * memoria mientras la página siga abierta: aquí cada uno es una copia de lo suyo.
+ */
+class CopyingDeserializer extends HostDeserializer {
+  override _readHostObject(): unknown {
+    const value = super._readHostObject()
+    return Buffer.isBuffer(value) ? Buffer.from(value) : value
+  }
+}
+
+function deserialize(raw: Buffer): CacheHandlerValue['value'] {
+  const reader = new CopyingDeserializer(raw)
+  reader.readHeader()
+  return reader.readValue()
 }
 
 /** Más de lo que tarda en generarse una página. */
@@ -265,6 +301,8 @@ export default class CompressedCache extends FileSystemCache {
    */
   override set(...args: Parameters<CacheHandler['set']>) {
     const [key] = args
+    // Next la deja en `memoryCache` en el acto, antes de su primer await. Si un día no lo hace, las
+    // pruebas de «publicar mientras se genera» fallan.
     const stored = super.set(...args)
     const asked = this.askedAt.get(key) ?? Math.max(this.createdAt, now() - GENERATION_MS)
     FileSystemCache.memoryCache?.stamp(key, asked)
