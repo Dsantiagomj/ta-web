@@ -1,3 +1,4 @@
+import { communityPlaces, plannerOpen } from '@/components/site/own-pages'
 import { cachedList } from '@/lib/site/cached-read'
 import { ACHIEVEMENT_PAGES_TAG } from '@/lib/achievements/cache'
 import { CHECKLISTS_TAG } from '@/lib/checklists/cache'
@@ -8,6 +9,7 @@ import { GUIDE_PAGES_TAG } from '@/lib/guides/cache'
 import { newsDays } from '@/lib/news/news'
 import { NEWS_PATH } from '@/lib/news/path'
 import { PAGES_TAG } from '@/lib/pages/cache'
+import { PLANNER_HREF } from '@/lib/planner/client/strings'
 import { readSitemapData } from '@/lib/seo/read-sitemap'
 import { sitemapEntries, sitemapXml } from '@/lib/seo/sitemap'
 import { SITEMAP_TAG } from '@/lib/site/doc-tag'
@@ -37,7 +39,8 @@ const readData = cachedList(
 
 export async function GET(): Promise<Response> {
   // /premium, los juegos y /novedades son páginas públicas sin documento en el panel: no salen de la
-  // lectura. Las novedades cambian con la última publicada.
+  // lectura. Las novedades cambian con la última publicada. El planificador, el tablero y los
+  // intercambios entran solo con las cuentas abiertas a todos, como se indexan (`placeMetadata`).
   const origin = SITE_URL.replace(/\/+$/, '')
   const entries = sitemapEntries(await readData(), SITE_URL)
   const known = new Set(entries.map((entry) => entry.url))
@@ -50,6 +53,10 @@ export async function GET(): Promise<Response> {
       url: `${origin}${NEWS_PATH}`,
       lastModified: new Date(`${newsDays()[0].date}T00:00:00Z`),
     },
+    ...[
+      ...(plannerOpen(process.env) ? [PLANNER_HREF] : []),
+      ...communityPlaces(process.env).map(({ href }) => href),
+    ].map((path) => ({ url: `${origin}${path}` })),
   ]
   const all = [...entries, ...own.filter((entry) => !known.has(entry.url))]
   return new Response(sitemapXml(all), {

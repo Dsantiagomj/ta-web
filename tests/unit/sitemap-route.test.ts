@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { newsDays } from '@/lib/news/news'
 import { SITEMAP_CACHE_CONTROL } from '@/lib/site/edge-cache'
@@ -24,6 +24,7 @@ const DATA = {
 beforeEach(() => {
   readSitemapData.mockReset()
 })
+afterEach(() => vi.unstubAllEnvs())
 
 describe('GET /sitemap.xml', () => {
   it('responde el XML con la cabecera para la CDN', async () => {
@@ -41,6 +42,28 @@ describe('GET /sitemap.xml', () => {
     expect(xml).toContain(
       `/novedades</loc>\n<lastmod>${newsDays()[0].date}T00:00:00.000Z</lastmod>`,
     )
+  })
+
+  it('lo de las cuentas entra solo encendido y abierto a todos', async () => {
+    const PLACES = ['/planificador', '/tablero', '/intercambios']
+    const listed = async () => {
+      readSitemapData.mockResolvedValue(DATA)
+      const xml = await (await GET()).text()
+      return PLACES.filter((path) => xml.includes(`${path}</loc>`))
+    }
+    vi.stubEnv('MEMBERS_ENABLED', '')
+    vi.stubEnv('BOARD_ENABLED', '1')
+    vi.stubEnv('TRADES_ENABLED', '1')
+    expect(await listed()).toEqual([])
+
+    vi.stubEnv('MEMBERS_ENABLED', '1')
+    expect(await listed()).toEqual(PLACES)
+
+    vi.stubEnv('TRADES_ENABLED', '')
+    expect(await listed()).toEqual(['/planificador', '/tablero'])
+
+    vi.stubEnv('MEMBERS_BETA', '1')
+    expect(await listed()).toEqual([])
   })
 
   // Con la cabecera en next.config, un 500 salía con s-maxage y la CDN lo guardaba una hora.

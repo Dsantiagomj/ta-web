@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import IntercambiosPage, { metadata } from '@/app/(frontend)/intercambios/page'
+import IntercambiosPage, { generateMetadata } from '@/app/(frontend)/intercambios/page'
 
 // /intercambios (C2): por petición y solo con los intercambios encendidos. Con sesión, los intercambios;
 // sin ella, qué son (AU-32), y lo que pide algo concreto pasa antes por /entrar.
@@ -13,6 +13,10 @@ const MemberTrades = vi.hoisted(() => vi.fn(() => null))
 vi.mock('@/components/trades/MemberTrades', () => ({ MemberTrades }))
 const readTradeSoulViews = vi.hoisted(() => vi.fn(async () => ({ href: '/las-almas', souls: [] })))
 vi.mock('@/lib/trades/souls-cache', () => ({ readTradeSoulViews }))
+
+vi.mock('@/app/(frontend)/site-data', () => ({
+  loadSiteSettings: async () => ({ name: 'Torrente Arcano', description: '', ogImage: null }),
+}))
 
 const page = async (search: Record<string, string | string[]> = {}) =>
   renderToStaticMarkup(await IntercambiosPage({ searchParams: Promise.resolve(search) }))
@@ -31,14 +35,25 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs())
 
 describe('/intercambios', () => {
-  it('pide la sesión volviendo a lo que se quería ver, y no se indexa', async () => {
+  it('se indexa con su dirección limpia, y en la beta no', async () => {
+    const open = await generateMetadata()
+    expect(open).toMatchObject({
+      title: 'Intercambio de almas de Dofus',
+      alternates: { canonical: '/intercambios' },
+    })
+    expect(open.robots).toBeUndefined()
+
+    vi.stubEnv('MEMBERS_BETA', '1')
+    expect((await generateMetadata()).robots).toEqual({ index: false, follow: false })
+  })
+
+  it('pide la sesión volviendo a lo que se quería ver', async () => {
     await page({ ver: 'mios', cambio: 't1', otra: 'cosa' })
     expect(requireMember).toHaveBeenCalledWith('/intercambios?ver=mios&cambio=t1')
     expect(MemberTrades).toHaveBeenCalledWith(
       { premium: true, news: trades, profiles: [], catalog: [], listHref: '/las-almas' },
       undefined,
     )
-    expect(metadata.robots).toEqual({ index: false, follow: false })
   })
 
   it('con sesión y sin pedir nada concreto, abre los intercambios de siempre', async () => {

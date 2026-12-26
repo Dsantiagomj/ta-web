@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import { membersMode } from '../members/flags'
 import { siteShareImage } from '../seo/share-card'
 import type { IndexSeo } from './defaults'
 import type { SiteSettings } from './resolve'
@@ -47,5 +48,22 @@ export function indexMetadata(path: string, seo: IndexSeo, settings: SiteSetting
       images,
     },
     twitter,
+  }
+}
+
+/**
+ * Los de una página de las cuentas que sin sesión cuenta qué es (/tablero, /intercambios,
+ * /planificador). Se indexa solo con las cuentas abiertas a todos, como se enlaza: en la beta, quien
+ * busca no podría usarla. Las vistas con consulta apuntan a la dirección limpia.
+ */
+export function placeMetadata(
+  path: string,
+  seo: IndexSeo,
+  settings: SiteSettings,
+  env: Record<string, string | undefined>,
+): Metadata {
+  return {
+    ...indexMetadata(path, seo, settings),
+    ...(membersMode(env) !== 'on' && { robots: { index: false, follow: false } }),
   }
 }

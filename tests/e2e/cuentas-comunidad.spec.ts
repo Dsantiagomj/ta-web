@@ -93,7 +93,12 @@ for (const { path, title, sample } of PAGES) {
     page.on('request', (request) => asked.push(new URL(request.url()).pathname))
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+    // Se indexa con su dirección limpia: sin sesión cuenta qué es.
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      new RegExp(`${path}$`),
+    )
     // En la cabecera, «Comunidad» va en el color de su sección y las demás en tinta.
     const colored = await page.locator('.site-nav__item').evaluateAll((items) =>
       items

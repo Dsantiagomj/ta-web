@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import sharp from 'sharp'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import PlannerPage from '@/app/(frontend)/planificador/page'
+import PlannerPage, { generateMetadata } from '@/app/(frontend)/planificador/page'
 
 // /planificador (PREM-10, AU-34): los datos de la ruta solo se leen con Premium; sin él, las
 // tarjetas inertes, el candado y una ruta de ejemplo escrita a mano.
@@ -15,6 +15,9 @@ const currentAccount = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/members/require-member', () => ({ currentAccount }))
 const readPlannerData = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/planner/queries', () => ({ readPlannerData }))
+vi.mock('@/app/(frontend)/site-data', () => ({
+  loadSiteSettings: async () => ({ name: 'Torrente Arcano', description: '', ogImage: null }),
+}))
 vi.mock('@/lib/site/cached-read', () => ({ cachedList: () => async () => [] }))
 vi.mock('@/components/planner/MemberPlanner', () => ({
   MemberPlanner: () => <div data-boot="" />,
@@ -33,6 +36,18 @@ beforeEach(() => {
   readPlannerData.mockReset().mockResolvedValue({})
 })
 afterEach(() => vi.unstubAllEnvs())
+
+it('/planificador se indexa con su dirección limpia, y en la beta no', async () => {
+  const open = await generateMetadata()
+  expect(open).toMatchObject({
+    title: 'Planificador de Dofus',
+    alternates: { canonical: '/planificador' },
+  })
+  expect(open.robots).toBeUndefined()
+
+  vi.stubEnv('MEMBERS_BETA', '1')
+  expect((await generateMetadata()).robots).toEqual({ index: false, follow: false })
+})
 
 describe.each([
   ['sin sesión', { signedIn: false }],
