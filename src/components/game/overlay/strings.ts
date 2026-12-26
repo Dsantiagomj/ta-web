@@ -16,6 +16,14 @@ export const overlayStrings = {
   prev: 'Anterior',
   next: 'Siguiente',
   last: 'Último paso',
+  /** El último paso, en una guía cuya misión se puede marcar. */
+  markDone: 'Marcar como hecha',
+  undo: 'Hecha · deshacer',
+  isDone: 'Hecha',
+  /** Con el personaje activo; sin sincronizar no hay nombre que decir. */
+  doneFor: (name: string) => (name ? `Misión hecha con ${name}` : 'Misión hecha'),
+  undoneFor: (name: string) => (name ? `Misión sin hacer con ${name}` : 'Misión sin hacer'),
+  notMarked: 'No se pudo marcar. Mira la guía.',
   keys: 'También con las flechas ← y → del teclado',
   shotsOpen: 'Ver capturas',
   shotsClose: 'Ocultar capturas',

@@ -202,10 +202,15 @@ test('con Premium: «Encima del juego» abre la guía completa en una ventana, u
   await context.close()
 })
 
-test('los ajustes de «Encima del juego»', async ({ playwright, browser }) => {
+test('los ajustes de «Encima del juego» y «Marcar como hecha» en el último paso', async ({
+  playwright,
+  browser,
+}) => {
   const { context, page, email } = await signedInBrowser(playwright, browser)
   await grantPremium(email)
   await page.goto(`/${seedGuide.slug}`)
+  const pageButton = page.locator('.qd__btn--on')
+  await expect(pageButton).toBeEnabled()
   const openOverlay = async () => {
     const [overlay] = await Promise.all([
       context.waitForEvent('page'),
@@ -230,12 +235,22 @@ test('los ajustes de «Encima del juego»', async ({ playwright, browser }) => {
   await expect(overlay.getByRole('button', { name: 'Ajustes de la ventana' })).toBeFocused()
   await expect(overlay.locator('.ov__shots[data-wide] img').first()).toBeVisible()
 
-  // Cerrarla, recargar y volver a abrirla: lo escogido sigue, aunque la página se recargue.
+  // El último paso marca la misión en la página, con el personaje activo.
+  const total = await page.locator('.qstep').count()
+  for (let i = 1; i < total; i++) await overlay.keyboard.press('ArrowRight')
+  await overlay.getByRole('button', { name: 'Marcar como hecha' }).click()
+  await expect(pageButton).toHaveAttribute('aria-pressed', 'true')
+  await expect(overlay.locator('.ov__where')).toHaveText(`Paso ${total} de ${total} · Hecha`)
+
+  // Cerrarla, recargar y volver a abrirla: lo escogido sigue, y la misión también.
   await overlay.close()
   await page.reload()
+  await expect(pageButton).toHaveAttribute('aria-pressed', 'true')
   const again = await openOverlay()
   await expect(again.locator('html')).toHaveAttribute('data-mode', 'light')
   await expect(again.locator('.ov')).toHaveAttribute('data-size', '3')
+  await again.getByRole('button', { name: 'Hecha · deshacer' }).click()
+  await expect(pageButton).toHaveAttribute('aria-pressed', 'false')
   await context.close()
 })
 

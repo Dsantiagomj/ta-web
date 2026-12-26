@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { GuideSteps } from '@/components/game/GuideBody'
+import { QuestDoneControl } from '@/components/game/QuestDone'
 import { GuideOverlay } from '@/components/game/overlay/GuideOverlay'
 import { OVERLAY_SIZE } from '@/components/game/overlay/open-window'
 import {
@@ -418,6 +419,70 @@ describe('«Encima del juego» en /compacto', () => {
     await vi.waitFor(() => expect(inWindow('.ovset')).toBeNull())
     await press('ArrowRight')
     expect(inWindow('.ov__where')!.textContent).toBe(s.step(2, 2))
+  })
+
+  // ---------- «Marcar como hecha» en el último paso ----------
+  /** El botón del final de la guía, con la isla en pequeño: marca salvo que no pueda. */
+  async function withQuest({ who = 'Lin', saves = true } = {}) {
+    const end = document.createElement('div')
+    end.innerHTML = renderToStaticMarkup(<QuestDoneControl id={7} />)
+    document.body.append(end)
+    const pageButton = end.querySelector<HTMLButtonElement>('.qd__btn--on')!
+    pageButton.addEventListener('click', () => {
+      if (!saves) return
+      const on = pageButton.getAttribute('aria-pressed') !== 'true'
+      pageButton.setAttribute('aria-pressed', String(on))
+    })
+    await openWithPip()
+    await act(async () => inWindow('.ov__next')!.click())
+    const wake = () =>
+      act(async () => {
+        pageButton.disabled = false
+        const chip = end.querySelector<HTMLElement>('.qd__who')!
+        chip.hidden = !who
+        chip.innerHTML = who && `<img alt=""><span>${who}</span>`
+      })
+    return { pageButton, wake }
+  }
+  const markButton = () => inWindow('.ov__done') as HTMLButtonElement
+  const toast = () => inWindow('.toast[data-visible]')!.textContent
+
+  it('el último paso marca la misión en la página, y la deshace', async () => {
+    const { pageButton, wake } = await withQuest()
+    // Hasta que la isla de la página sabe con qué personaje, no se puede pulsar.
+    expect(markButton().textContent).toBe(s.markDone)
+    expect(markButton().disabled).toBe(true)
+    await wake()
+    await vi.waitFor(() => expect(markButton().disabled).toBe(false))
+
+    await act(async () => markButton().click())
+    expect(pageButton.getAttribute('aria-pressed')).toBe('true')
+    expect(toast()).toBe(s.doneFor('Lin'))
+    await vi.waitFor(() => expect(markButton().textContent).toBe(s.undo))
+    expect(markButton().getAttribute('aria-pressed')).toBe('true')
+    expect(inWindow('.ov__where')!.textContent).toBe(`${s.step(2, 2)} · ${s.isDone}`)
+
+    await act(async () => markButton().click())
+    expect(pageButton.getAttribute('aria-pressed')).toBe('false')
+    expect(toast()).toBe(s.undoneFor('Lin'))
+    await vi.waitFor(() => expect(markButton().textContent).toBe(s.markDone))
+  })
+
+  it('sin personaje sincronizado, el aviso no nombra a nadie', async () => {
+    const { wake } = await withQuest({ who: '' })
+    await wake()
+    await vi.waitFor(() => expect(markButton().disabled).toBe(false))
+    await act(async () => markButton().click())
+    expect(toast()).toBe('Misión hecha')
+  })
+
+  it('si la página no la pudo guardar, la ventana lo dice y no la da por hecha', async () => {
+    const { wake } = await withQuest({ saves: false })
+    await wake()
+    await vi.waitFor(() => expect(markButton().disabled).toBe(false))
+    await act(async () => markButton().click())
+    expect(toast()).toBe(s.notMarked)
+    expect(markButton().textContent).toBe(s.markDone)
   })
 
   it('una coordenada se copia como /travel con el portapapeles de la ventana', async () => {
