@@ -21,6 +21,11 @@ test.afterEach(async ({ page }) => {
 
 test('la frase de Dofus del menú del móvil se cambia en «Navegación»', async ({ page }) => {
   const text = 'Todos los huevos, paso a paso.'
+  // La portada ya está guardada: el cambio tiene que tirarla.
+  await page.request.get('/')
+  const stored = await page.request.get('/')
+  expect(stored.headers()['x-nextjs-cache']).toMatch(/^(HIT|STALE)$/)
+  expect(await stored.text()).not.toContain(text)
   try {
     await page.goto('/admin/globals/navigation')
     // «Navegación» está en el pliegue «Ajustes» del menú, que se abre solo al estar dentro.
