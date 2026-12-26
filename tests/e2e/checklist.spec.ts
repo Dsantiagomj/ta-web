@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import sharp from 'sharp'
 
 import { MODES } from '../../src/lib/theme/theme.ts'
@@ -432,6 +432,30 @@ test.describe('página de una checklist', () => {
     await expect(page).toHaveURL(/#ck-p-obj$/)
     await page.getByRole('tab', { name: 'Diario' }).click()
     await expect(step(page, 1)).toBeVisible()
+  })
+
+  test('en el móvil, el banner del paso lleva en la hoja su fondo y su borde', async ({ page }) => {
+    // Los mismos que al lado de la lista: la hoja va fuera de .ck, que era quien daba el color.
+    const look = (banner: Locator) =>
+      banner.evaluate((el) => {
+        const { backgroundImage, borderTopColor } = getComputedStyle(el)
+        return { backgroundImage, borderTopColor }
+      })
+    for (const mode of ['dark', 'light']) {
+      await page.setViewportSize({ width: 1280, height: 844 })
+      await page.goto(`${url}#paso-2`)
+      await page.evaluate((value) => (document.documentElement.dataset.mode = value), mode)
+      const beside = page.locator('[data-ck-pane] .ck-step[data-open][data-step="2"] .ck-dh__ban')
+      await expect(beside).toBeVisible()
+      const wanted = await look(beside)
+      expect(wanted.backgroundImage).toContain('gradient')
+
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.getByRole('list', { name: 'Pasos' }).getByRole('link', { name: /^2/ }).click()
+      const inSheet = page.locator('[data-ck-sheet][open] .ck-dh__ban')
+      await expect(inSheet).toBeVisible()
+      expect(await look(inSheet)).toEqual(wanted)
+    }
   })
 
   test('en el móvil, un toque dentro de la hoja no la cierra; uno fuera, sí', async ({ page }) => {

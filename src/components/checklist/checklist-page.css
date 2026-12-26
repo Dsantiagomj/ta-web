@@ -6,21 +6,27 @@
    El color del Dofus (--egg, de su guía) es solo una capa de identidad: brillos, bordes y
    el fondo del banner. Los textos usan los tokens, que pasan AA en todos los temas. */
 
+/* También en la hoja del móvil, que va fuera de .ck: sin él, el banner del paso se quedaba sin
+   fondo y con el borde del color del texto. */
+.ck,
+.ck-sheet {
+  --dofus: var(--egg, var(--color-section));
+}
+
+[data-mode='light'] :is(.ck, .ck-sheet) {
+  --dofus: color-mix(in srgb, var(--egg, var(--color-section)) 65%, #000);
+}
+
 /* A todo el ancho del marco y a la izquierda (DESIGN.md, Layout). */
 /* Torre pidió la letra de la checklist un punto más pequeña (2026-12-02): la página baja un
    paso sus tres tamaños de texto, y lo que hereda el tamaño del cuerpo baja con ellos. */
 .ck {
-  --dofus: var(--egg, var(--color-section));
   --text-base: 0.9375rem;
   --text-sm: 0.8125rem;
   --text-xs: 0.72rem;
   --ck-iconbtn: 2.5rem;
   padding: 1rem var(--frame-pad) 4rem;
   font-size: var(--text-base);
-}
-
-[data-mode='light'] .ck {
-  --dofus: color-mix(in srgb, var(--egg, var(--color-section)) 65%, #000);
 }
 
 @media (min-width: 64rem) {
