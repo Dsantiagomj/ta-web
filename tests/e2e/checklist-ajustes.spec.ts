@@ -7,6 +7,7 @@ import { seedChecklists } from './seed/checklists.ts'
 // tiene tres pasos.
 
 const url = `/${seedChecklists.nebuloso.slug}`
+const rushUrl = `/${seedChecklists.rush.slug}`
 const KEY = 'ta-web:checklist-settings'
 
 const panel = (page: Page) => page.getByRole('dialog', { name: 'Ajustes de la checklist' })
@@ -115,6 +116,61 @@ test('Escape lo cierra y devuelve el foco; la página sigue viva detrás', async
   await page.keyboard.press('Escape')
   await expect(panel(page)).toBeHidden()
   await expect(page.getByRole('button', { name: 'Ajustes de la checklist' })).toBeFocused()
+})
+
+test('los objetos que ya tienes se van tras su ✓ y el aviso los devuelve', async ({ page }) => {
+  await page.goto(`${url}#paso-1`)
+  await openPanel(page)
+  await choose(page, 'Objetos que ya tienes', 'Ocultar')
+  await page.keyboard.press('Escape')
+  const step = open(page, 1)
+  const rows = step.locator('.ck-need:visible')
+  const total = await rows.count()
+  await rows.first().getByRole('checkbox').check()
+  await expect(rows).toHaveCount(total - 1)
+  await expect(step.getByText('Ya tienes 1 objeto más de este paso.')).toBeVisible()
+  // Al volver ya no está, sin verse un momento.
+  await page.reload()
+  await expect(step.getByText('Ya tienes 1 objeto más de este paso.')).toBeVisible()
+  await expect(rows).toHaveCount(total - 1)
+  await step.getByRole('button', { name: 'Mostrar' }).click()
+  await expect(rows).toHaveCount(total)
+  expect(await violations(page)).toEqual([])
+})
+
+test('una misión hecha se pliega, y «Ver objetivos» no la desmarca', async ({ page }) => {
+  await page.goto(`${url}#paso-1`)
+  await openPanel(page)
+  await choose(page, 'Al completar un paso', 'Quedarme')
+  await choose(page, 'Misiones hechas', 'Plegadas')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Completar paso 1' }).click()
+  await row(page, 2).locator('.ck-row__b').click()
+  const step = open(page, 2)
+  const quest = step.locator('.ck-q')
+  const height = () => quest.evaluate((el) => el.getBoundingClientRect().height)
+  await expect(quest).toBeVisible()
+  const full = await height()
+  await page.getByRole('button', { name: 'Completar paso 2' }).click()
+  await expect(quest).toHaveAttribute('data-fold')
+  await settled(page)
+  expect(await height()).toBeLessThan(full)
+  expect(await violations(page)).toEqual([])
+  await quest.getByRole('button', { name: /^Ver objetivos de/ }).click()
+  await expect(quest.locator('.ck-route')).toBeVisible()
+  await expect(quest).toHaveAttribute('data-state', 'done')
+})
+
+test('sin las almas del Ocre, su jefe sale en «Jefes»', async ({ page }) => {
+  await page.goto(`${rushUrl}#paso-1`)
+  const souls = open(page, 1).getByRole('region', { name: 'Almas para el Dofus Ocre' })
+  const boss = await souls.locator('.ck-need__t > span').first().textContent()
+  const bosses = open(page, 1).getByRole('region', { name: 'Jefes' })
+  await expect(bosses.getByText(boss!)).toHaveCount(0)
+  await openPanel(page)
+  await choose(page, 'Almas para el Dofus Ocre', 'Ocultar')
+  await expect(souls).toBeHidden()
+  await expect(bosses.getByText(boss!)).toBeVisible()
 })
 
 for (const width of [1440, 1024, 768, 390]) {

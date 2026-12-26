@@ -48,6 +48,7 @@ import { startCharacterUi } from './character-ui'
 import { progressStrings as s } from './progress-strings'
 import { startRoad } from './road-ui'
 import { checklistSettings, setSettings } from './settings'
+import { startStepSettings } from './step-settings'
 
 type Filter = 'todo' | 'done' | 'all'
 
@@ -119,6 +120,7 @@ export function startProgress(
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   // El camino de Dofus del rush; null en una checklist de un solo Dofus.
   const road = startRoad()
+  const inStep = startStepSettings()
 
   /** Marca aquí los pasos que otra checklist dejó con todo terminado (markFinishedSteps). */
   function settle() {
@@ -394,6 +396,7 @@ export function startProgress(
       const index = m.index.get(stepId)
       return index !== undefined && stepDone(progress, m, index)
     }, animate)
+    inStep.paint(animate)
   }
 
   // ---------- la copia de seguridad y el reinicio ----------
@@ -714,6 +717,7 @@ export function startProgress(
       hush()
       who.destroy()
       road?.destroy()
+      inStep.destroy()
       document.removeEventListener('click', onClick)
       clearTimeout(itemTimer)
       document.removeEventListener('change', onChange)

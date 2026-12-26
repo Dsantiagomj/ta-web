@@ -12,6 +12,13 @@ export const SETTING_VALUES = {
   done: ['show', 'hide'],
   /** Cada paso de la lista: con su zona y lo que cierra, o solo número y nombre. */
   list: ['full', 'compact'],
+  /** Dentro del paso (step-settings.ts): lo que ya tienes de «Necesitarás». */
+  owned: ['show', 'hide'],
+  /** Las misiones hechas: enteras, o solo su nombre y su ✓. */
+  quests: ['full', 'fold'],
+  optional: ['show', 'hide'],
+  /** Las almas del Dofus Ocre; sin ellas, sus jefes salen en «Jefes». */
+  souls: ['show', 'hide'],
   size: ['1', '2', '3'],
 } as const
 
@@ -23,6 +30,10 @@ export const DEFAULT_SETTINGS: ChecklistSettings = {
   after: 'next',
   done: 'show',
   list: 'full',
+  owned: 'show',
+  quests: 'full',
+  optional: 'show',
+  souls: 'show',
   size: '2',
 }
 const NAMES = Object.keys(SETTING_VALUES) as SettingName[]

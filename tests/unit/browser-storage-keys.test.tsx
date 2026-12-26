@@ -288,7 +288,8 @@ describe('lo escogido en este navegador', () => {
     setSettings({ done: 'hide' })
     expect(all()).toEqual({
       'ta-web:checklist-settings':
-        '{"open":"next","after":"next","done":"hide","list":"full","size":"2"}',
+        '{"open":"next","after":"next","done":"hide","list":"full","owned":"show",' +
+        '"quests":"full","optional":"show","souls":"show","size":"2"}',
     })
   })
 
