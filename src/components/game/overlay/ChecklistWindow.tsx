@@ -14,11 +14,12 @@ import {
   requestStep,
   settle,
   startAt,
+  type ChecklistNeed,
   type ChecklistQuest,
   type ChecklistStep,
   type OverlayPosition,
 } from './read-checklist'
-import type { OverlayStep } from './read-guide'
+import type { OverlayGuide } from './read-guide'
 import { useOverlaySettings } from './settings'
 import { checklistOverlayStrings as c, overlayStrings as s } from './strings'
 import {
@@ -34,7 +35,7 @@ import {
 /** Lo que tarda en pasar a la siguiente después de «Hecha»: se ve el ✓ antes de cambiar. */
 const ADVANCE_MS = 350
 
-type GuideLoad = OverlayStep[] | 'loading' | 'error'
+type GuideLoad = OverlayGuide | 'loading' | 'error'
 
 /** El ✓ de una misión en la página: la ventana marca con él, como si se pulsara allí. */
 const pageHit = (n: number, id: string) =>
@@ -94,6 +95,7 @@ function useChecklist(say: (text: string) => void, stay: boolean) {
         'data-ck-load',
         'aria-pressed',
         'disabled',
+        'data-owned',
         'hidden',
         'aria-valuenow',
       ],
@@ -198,7 +200,13 @@ function useChecklist(say: (text: string) => void, stay: boolean) {
     }, ADVANCE_MS)
   }
 
-  return { steps, at, pct, go, move, act }
+  /** Marca en la página un objeto de Necesitarás como conseguido, o lo quita. */
+  function own(id: string) {
+    document.querySelector<HTMLInputElement>(`[data-own="${CSS.escape(id)}"]`)?.click()
+    setSteps(readChecklist(document))
+  }
+
+  return { steps, at, pct, go, move, act, own }
 }
 
 /** El paso que se ve todavía no está en la página: viene de camino, o no llegó. */
@@ -235,7 +243,7 @@ function useQuestGuide(href: string | null): GuideLoad | null {
     if (!href || asked.current.has(href)) return
     asked.current.add(href)
     loadQuestGuide(href).then(
-      (steps) => setGuides((all) => ({ ...all, [href]: steps })),
+      (read) => setGuides((all) => ({ ...all, [href]: read })),
       () => setGuides((all) => ({ ...all, [href]: 'error' })),
     )
   }, [href])
@@ -288,23 +296,63 @@ function QuestGuide({ quest, onBig }: { quest: ChecklistQuest; onBig: OnBig }) {
       </p>
       {guide === 'loading' ? (
         <p className="ovm__wait">{c.loading}</p>
-      ) : guide === 'error' || !guide?.length ? (
+      ) : guide === 'error' || !guide?.steps.length ? (
         <p className="ovm__wait">{c.guideFailed}</p>
       ) : (
-        <ol className="ovg" role="list">
-          {guide.map((one, index) => (
-            <li key={index} className="ovg__step">
-              <span className="ovg__n" aria-hidden="true">
-                {index + 1}
-              </span>
-              <div className="ovg__body">
-                <StepText step={one} onBig={onBig} />
-              </div>
-            </li>
-          ))}
-        </ol>
+        <>
+          {guide.needs.length > 0 && (
+            <div className="ovm__needs">
+              <h3>{c.questNeeds}</h3>
+              <ul role="list">
+                {guide.needs.map((row, index) => (
+                  <li key={index} className="copyhost" dangerouslySetInnerHTML={{ __html: row }} />
+                ))}
+              </ul>
+            </div>
+          )}
+          <ol className="ovg" role="list">
+            {guide.steps.map((one, index) => (
+              <li key={index} className="ovg__step">
+                <span className="ovg__n" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <div className="ovg__body">
+                  <StepText step={one} onBig={onBig} />
+                </div>
+              </li>
+            ))}
+          </ol>
+        </>
       )}
     </div>
+  )
+}
+
+/** Necesitarás del paso, plegado: los objetos de todas sus misiones y cuáles ya se tienen. */
+function StepNeeds({ needs, onOwn }: { needs: ChecklistNeed[]; onOwn: (id: string) => void }) {
+  return (
+    <details className="fold ov__needs ovm__stepneeds">
+      <summary className="fold__s">
+        <Chevron dir="down" className="fold__c" />
+        <span>{c.stepNeeds}</span>
+        <small>{c.owned(needs.filter((need) => need.owned).length, needs.length)}</small>
+      </summary>
+      <ul role="list">
+        {needs.map((need) => (
+          <li key={need.id} data-owned={need.owned ? '' : undefined}>
+            <input
+              type="checkbox"
+              className="checkbox"
+              aria-label={need.label}
+              checked={need.owned}
+              disabled={need.locked}
+              onChange={() => onOwn(need.id)}
+            />
+            <div className="copyhost" dangerouslySetInnerHTML={{ __html: need.html }} />
+          </li>
+        ))}
+      </ul>
+    </details>
   )
 }
 
@@ -447,6 +495,9 @@ export function ChecklistWindow({
           </summary>
           <div className="ovm__text" dangerouslySetInnerHTML={{ __html: stepHtml }} />
         </details>
+        {step.needs.length > 0 && (
+          <StepNeeds key={step.n} needs={step.needs} onOwn={checklist.own} />
+        )}
         {!ready ? (
           <StepWait step={step} win={win} />
         ) : step.quests.length > 0 ? (

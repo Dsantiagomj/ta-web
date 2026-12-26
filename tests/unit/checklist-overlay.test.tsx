@@ -23,7 +23,7 @@ import {
   overlayStrings as s,
 } from '@/components/game/overlay/strings'
 import { AccountButton } from '@/components/site/AccountButton'
-import type { ChecklistView, QuestRowView, StepView } from '@/lib/checklists/page'
+import type { ChecklistView, NeedRowView, QuestRowView, StepView } from '@/lib/checklists/page'
 import { STEP_REQUEST } from '@/lib/checklists/step-url'
 import type { GuideStep, RichTextState } from '@/lib/guides/page'
 
@@ -89,6 +89,22 @@ const steps: StepView[] = [
   step(3, 'Sin misiones', []),
 ]
 
+const need = (key: string, name: string, extra: Partial<NeedRowView> = {}): NeedRowView => ({
+  key,
+  name,
+  quantity: 2,
+  kind: 'item',
+  icon: { src: `/icons/${key}.webp`, width: 64, height: 64 },
+  ...extra,
+})
+steps[0]!.needs = [
+  {
+    category: 'resources',
+    title: 'Recursos',
+    rows: [need('ganzua', 'Ganzúa'), need('hierro', 'Hierro')],
+  },
+] as StepView['needs']
+
 /** La página de la checklist como la pinta el servidor: la lista de pasos y cada paso. */
 const pageHtml = (loaded = steps.map((one) => one.n)) =>
   renderToStaticMarkup(<StepList steps={steps} slug="dofus-nebuloso" />) +
@@ -133,7 +149,7 @@ const guidePage = (text: string) => {
     },
     { key: 'p2', blocks: [{ kind: 'richText', key: 't2', content: paragraph('Vuelve.') }] },
   ]
-  return `<!doctype html><html><body><h1>${text}</h1>${renderToStaticMarkup(<GuideSteps steps={guide} />)}</body></html>`
+  return `<!doctype html><html><body><h1>${text}</h1><ul class="needs__items"><li class="row"><span>1 × Combate de ${text}</span></li></ul>${renderToStaticMarkup(<GuideSteps steps={guide} />)}</body></html>`
 }
 
 /**
@@ -141,7 +157,9 @@ const guidePage = (text: string) => {
  * Un personaje de solo lectura no cambia nada.
  */
 function fakeIsland({ readOnly = false } = {}) {
-  for (const node of document.querySelectorAll<HTMLButtonElement>('[data-ck-wait]')) {
+  for (const node of document.querySelectorAll<HTMLButtonElement | HTMLInputElement>(
+    '[data-ck-wait]',
+  )) {
     node.disabled = false
     node.removeAttribute('data-ck-wait')
   }
@@ -161,8 +179,18 @@ function fakeIsland({ readOnly = false } = {}) {
       row?.toggleAttribute('data-done', on)
     }
   }
+  const onChange = (event: Event) => {
+    const box = event.target as HTMLInputElement
+    if (!box.matches('[data-own]')) return
+    if (readOnly) box.checked = !box.checked
+    box.closest('.ck-need')!.toggleAttribute('data-owned', box.checked)
+  }
   document.addEventListener('click', onClick)
-  return () => document.removeEventListener('click', onClick)
+  document.addEventListener('change', onChange)
+  return () => {
+    document.removeEventListener('click', onClick)
+    document.removeEventListener('change', onChange)
+  }
 }
 
 // En la web baja al acercarse al botón, antes del clic.
@@ -479,6 +507,55 @@ describe('«Encima del juego» en la checklist, misión a misión', () => {
     expect(main().textContent).toBe(c.completeStep(3))
     await act(async () => main().click())
     expect(document.querySelector('[data-complete="3"]')!.getAttribute('aria-pressed')).toBe('true')
+  })
+
+  const ownBox = (name: string) =>
+    pip.querySelector<HTMLInputElement>(`.ovm__stepneeds input[aria-label="Ya tengo ${name}"]`)!
+  const pageBox = (name: string) =>
+    document.querySelector<HTMLInputElement>(`.ck-step [aria-label="Ya tengo ${name}"]`)!
+
+  it('Necesitarás del paso, plegado, con sus casillas: marcan las de la página', async () => {
+    await open()
+    const fold = inWindow('.ovm__stepneeds') as HTMLDetailsElement
+    expect(fold.open).toBe(false)
+    expect(fold.querySelector('summary')!.textContent).toBe(`${c.stepNeeds}${c.owned(0, 2)}`)
+    expect(fold.querySelector('img')!.getAttribute('src')).toMatch(/^https?:/)
+    await act(async () => ownBox('Ganzúa').click())
+    expect(pageBox('Ganzúa').checked).toBe(true)
+    expect(ownBox('Ganzúa').checked).toBe(true)
+    expect(fold.querySelector('summary small')!.textContent).toBe(c.owned(1, 2))
+
+    // Marcarla en la página también llega a la ventana.
+    await act(async () => pageBox('Hierro').click())
+    await vi.waitFor(() => expect(ownBox('Hierro').checked).toBe(true))
+  })
+
+  it('lo gastado (el paso ya hecho) no se cambia desde la ventana', async () => {
+    pageBox('Ganzúa').checked = true
+    pageBox('Ganzúa').disabled = true
+    await open()
+    expect(ownBox('Ganzúa').disabled).toBe(true)
+    expect(ownBox('Hierro').disabled).toBe(false)
+  })
+
+  it('un paso que no pide nada no enseña Necesitarás', async () => {
+    document.querySelector('.ck-row[data-n="1"]')!.setAttribute('data-done', '')
+    for (const row of document.querySelectorAll('.ck-need')) row.remove()
+    await open()
+    expect(inWindow('.ovm__stepneeds')).toBeNull()
+  })
+
+  it('cada misión trae el Necesitarás de su guía, antes de sus pasos', async () => {
+    await open()
+    await vi.waitFor(() =>
+      expect(inWindow('.ovm__needs')!.textContent).toBe(
+        `${c.questNeeds}1 × Combate de sangre-fria`,
+      ),
+    )
+    expect(
+      inWindow('.ovm__needs')!.compareDocumentPosition(inWindow('.ovg')!) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
   })
 
   it('con «Quedarme», «Hecha» marca y no se mueve; la última completa el paso y tampoco', async () => {
