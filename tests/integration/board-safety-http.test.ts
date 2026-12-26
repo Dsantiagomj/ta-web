@@ -334,6 +334,18 @@ describe('reportar', () => {
     expect((await report(lin, post.id, { messageId: message.id })).status).toBe(404)
   })
 
+  it('los de una cuenta que el panel bloqueó en los comentarios se guardan, pero no suman', async () => {
+    const people = await veterans()
+    const post = await board.post(await board.person('Lin'))
+    await blockMember(db(), people[0]!.id, 'panel-1')
+    for (const who of people) expect((await report(who, post.id)).status).toBe(204)
+    expect(await reportsOf(post.id)).toHaveLength(3)
+    expect(await hiddenBy(post.id)).toBeNull()
+
+    await report(await veteran('Cuatro'), post.id)
+    expect(await hiddenBy(post.id)).toBe('reports')
+  })
+
   it('los que el panel ya descartó no suman', async () => {
     const people = await veterans()
     const post = await board.post(await board.person('Lin'))

@@ -266,10 +266,11 @@ export async function isBarred(db: Drizzle, memberId: string): Promise<boolean> 
 
 /**
  * Para el auto-ocultado, el reporte de una cuenta (`member`) con al menos `MIN_REPORTER_AGE_MS`
- * de vida al reportar: tres cuentas nuevas no esconden lo de nadie.
+ * de vida al reportar, para que tres cuentas nuevas no escondan lo de nadie, y que el panel no
+ * tenga bloqueada: su reporte se guarda y el panel lo ve, como el de una cuenta nueva.
  */
-export const reporterOldEnough = (reportedAt: PgColumn): SQL<boolean> =>
-  sql<boolean>`${member.createdAt} <= ${reportedAt} - ${MIN_REPORTER_AGE_MS} * interval '1 millisecond'`
+export const reporterCounts = (reportedAt: PgColumn): SQL<boolean> =>
+  sql<boolean>`(${member.createdAt} <= ${reportedAt} - ${MIN_REPORTER_AGE_MS} * interval '1 millisecond' and not ${barredByPanel(member.id)})`
 
 const activeReport = countsSince(memberCommentReport.createdAt, memberComment.reportsClearedAt)
 const authorBlocked = blockedByPanel(memberComment.memberId)
@@ -277,7 +278,8 @@ const authorBlocked = blockedByPanel(memberComment.memberId)
 /**
  * Un miembro reporta un comentario publicado de otro (S20.1). Con el tercer reporte que
  * cuenta, el comentario se oculta solo (`hidden_by = reports`) hasta que el panel lo mire. Un
- * reporte de una cuenta de menos de 3 días se guarda y el panel lo ve, pero no suma a ese tercero.
+ * reporte de una cuenta de menos de 3 días, o bloqueada por el panel, se guarda y el panel lo ve,
+ * pero no suma a ese tercero.
  */
 export async function reportComment(
   db: Drizzle,
@@ -315,7 +317,7 @@ export async function reportComment(
         and(
           eq(memberCommentReport.commentId, input.commentId),
           activeReport,
-          reporterOldEnough(memberCommentReport.createdAt),
+          reporterCounts(memberCommentReport.createdAt),
         ),
       )
     if ((count?.n ?? 0) >= AUTO_HIDE_REPORTS) {
