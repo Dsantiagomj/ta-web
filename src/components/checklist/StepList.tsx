@@ -7,7 +7,7 @@ import { stepSections } from '@/lib/checklists/page'
 import { stepPagePath } from '@/lib/checklists/step-url'
 import { checklistPageStrings as s } from '@/lib/checklists/strings'
 
-import { progressStrings as p } from './progress-strings'
+import { pageStrings as p } from './page-strings'
 
 const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 

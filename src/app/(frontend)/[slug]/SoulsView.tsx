@@ -1,7 +1,7 @@
 import { ChecklistHeader } from '@/components/checklist/ChecklistHeader'
 import { eggStyle } from '@/components/checklist/egg-style'
 import { ProgressDialogs } from '@/components/checklist/ProgressDialogs'
-import { progressStrings as p } from '@/components/checklist/progress-strings'
+import { pageStrings as p } from '@/components/checklist/page-strings'
 import { SoulsIntro, SoulsList, SoulsStrip, SoulsTools } from '@/components/checklist/SoulsParts'
 import { SoulsIsland } from '@/components/checklist/SoulsIsland'
 import { Ambience } from '@/components/site/Ambience'

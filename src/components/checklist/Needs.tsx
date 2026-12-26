@@ -6,7 +6,7 @@ import type { NeedGroupView, NeedOptionView, NeedRowView } from '@/lib/checklist
 import { checklistPageStrings as s } from '@/lib/checklists/strings'
 import { formatAmount } from '@/lib/guides/display'
 
-import { progressStrings as p } from './progress-strings'
+import { pageStrings as p } from './page-strings'
 
 /** Las opciones de una fila, la primera y las demás: «Pandaburg o Pandapils». */
 export const needOptions = (row: NeedRowView): NeedOptionView[] => [

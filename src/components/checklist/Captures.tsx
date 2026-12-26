@@ -7,7 +7,7 @@ import type { StepView } from '@/lib/checklists/page'
 import { checklistPageStrings as s } from '@/lib/checklists/strings'
 
 import { GameIcon } from './icons'
-import { progressStrings as p } from './progress-strings'
+import { pageStrings as p } from './page-strings'
 
 /**
  * Las almas que se capturan en el paso para el Dofus Ocre: cada jefe con su piedra de alma y la

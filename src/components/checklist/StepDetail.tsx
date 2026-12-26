@@ -11,7 +11,7 @@ import { GuideText } from './GuideText'
 import { NeedGroups } from './Needs'
 import { QuestRow } from './QuestRow'
 import { chevron } from './icons'
-import { progressStrings as p } from './progress-strings'
+import { pageStrings as p } from './page-strings'
 
 /**
  * Un paso entero. La página lleva el primero; los demás llegan a la isla al abrirlos.

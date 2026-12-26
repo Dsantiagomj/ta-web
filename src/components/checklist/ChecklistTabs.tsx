@@ -2,7 +2,7 @@ import type { ChecklistView } from '@/lib/checklists/page'
 import { checklistPageStrings as s } from '@/lib/checklists/strings'
 
 import { DOTS, SEARCH_ICON, SLIDERS } from './icons'
-import { progressStrings as p } from './progress-strings'
+import { pageStrings as p } from './page-strings'
 
 /** Las pestañas: sin JavaScript son enlaces a cada parte, que se ven una debajo de otra. */
 export function ChecklistTabs({ view }: { view: ChecklistView }) {

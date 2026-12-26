@@ -1,7 +1,7 @@
 import { CloseIcon } from '@/components/game/icons'
 import { Checkbox } from '@/components/ui/Checkbox'
 
-import { progressStrings as p } from './progress-strings'
+import { pageStrings as p } from './page-strings'
 
 /** Lo que se puede reiniciar de una checklist de pasos. */
 const STEP_RESETS = [
