@@ -8,16 +8,18 @@ import { pullEntries, type FetchLike } from '@/lib/progress-sync/transport'
 export interface Unfinished {
   importId: string
   profile: string
-  /** Las que ya tenía antes de empezar: al reintentar, las que sí subieron también salen hechas. */
-  had: ReadonlySet<string>
+  /** Sus misiones antes de empezar: al reintentar, las que sí subieron también salen hechas. */
+  before: ReadonlyMap<string, SyncEntry>
+  /** Las que se mandaron y con qué hora: si se desmarcan antes de reintentar, se quitan. */
+  sent: ReadonlyMap<string, number>
 }
 
 export type SaveResult =
   | { status: 'ok'; added: number; already: number }
   | { status: Exclude<UploadResult, 'ok'>; unfinished?: Unfinished }
 
-const isDone = ({ kind, removed, value }: SyncEntry) =>
-  kind === 'quest' && !removed && (value as { o?: unknown } | undefined)?.o === 'done'
+const isDone = (entry: SyncEntry | undefined) =>
+  (entry?.value as { o?: unknown } | undefined)?.o === 'done'
 
 export async function saveQuests(
   quests: readonly number[],
@@ -32,14 +34,29 @@ export async function saveQuests(
   if (now.status === 'unauthorized') return { status: 'session' }
   if (now.status !== 'ok') return { status: 'failed', ...(open && { unfinished: open }) }
   // Las que ya tenía se quedan como están: con su fecha y con la checklist que las marcó.
-  const done = new Set(now.entries.filter(isDone).map(({ key }) => key))
-  const entries = quests.flatMap((id): SyncEntry[] => {
-    const key = String(id)
-    return done.has(key) ? [] : [{ kind: 'quest', key, at: now.now, value: { o: 'done' } }]
-  })
-  const had = open?.had ?? done
-  const already = quests.filter((id) => had.has(String(id))).length
-  const saved = { added: quests.length - already, already }
+  const current = new Map(
+    now.entries.filter(({ kind, removed }) => kind === 'quest' && !removed).map((e) => [e.key, e]),
+  )
+  const before = open?.before ?? current
+  const wanted = new Set(quests.map(String))
+  const added = [...wanted]
+    .filter((key) => !isDone(current.get(key)))
+    .map((key): SyncEntry => ({ kind: 'quest', key, at: now.now, value: { o: 'done' } }))
+  // Lo que subió el intento anterior y ya no se quiere vuelve a como estaba, si nadie lo tocó.
+  const dropped = [...(open?.sent ?? [])]
+    .filter(([key, at]) => !wanted.has(key) && current.get(key)?.at === at)
+    .map(([key]): SyncEntry => {
+      const prior = before.get(key)
+      return {
+        kind: 'quest',
+        key,
+        at: now.now,
+        ...(prior ? { value: prior.value } : { removed: true }),
+      }
+    })
+  const entries = [...dropped, ...added]
+  const already = [...wanted].filter((key) => isDone(before.get(key))).length
+  const saved = { added: wanted.size - already, already }
   if (entries.length === 0) return { status: 'ok', ...saved }
 
   let importId = open?.importId
@@ -50,8 +67,7 @@ export async function saveQuests(
   }
   const uploaded = await uploadImport(entries, { fetcher, importId, profile })
   if (uploaded === 'ok') return { status: 'ok', ...saved }
-  return {
-    status: uploaded,
-    ...(uploaded !== 'closed' && { unfinished: { importId, profile, had } }),
-  }
+  if (uploaded === 'closed') return { status: uploaded }
+  const sent = new Map([...(open?.sent ?? []), ...added.map(({ key, at }) => [key, at] as const)])
+  return { status: uploaded, unfinished: { importId, profile, before, sent } }
 }
