@@ -314,14 +314,14 @@ describe('una imagen dentro del texto', () => {
 })
 
 describe('el arte del juego', () => {
-  it('una imagen que trajo DofusDB no se borra desde el panel', async () => {
+  it('una imagen que trajo el refresco del juego no se borra desde el panel', async () => {
     const art = await payload.create({
       collection: 'media',
       data: { alt: `${PREFIX} render`, gameAsset: `${PREFIX}-npc-render` },
       file: tinyPng(),
     })
     expect(await refusal('media', art.id)).toBe(
-      'Esta imagen es arte del juego: la trae DofusDB y la usan sus datos (misiones, objetos, ' +
+      'Esta imagen es arte del juego: llega sola y la usan sus datos (misiones, objetos, ' +
         'monstruos, PNJ y logros). No se borra desde el panel.',
     )
   })
