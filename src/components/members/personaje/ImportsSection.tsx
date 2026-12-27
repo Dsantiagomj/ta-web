@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Dialog } from '@/components/ui/Dialog'
 import { PROGRESS_EVENT } from '@/lib/browser-storage/keys'
 import { localStore } from '@/lib/browser-storage/storage'
+import { hasCharacter } from '@/lib/members/client/character'
 import { boundProfile, pullIfBound } from '@/lib/progress-sync/bound'
 import { toEntries } from '@/lib/progress-sync/entries'
 import { readGuest, settleGuest } from '@/lib/progress-sync/guest'
@@ -17,11 +18,12 @@ import {
 } from '@/lib/progress-sync/imports'
 import type { FetchLike } from '@/lib/progress-sync/transport'
 
+import { PremiumLock } from '../premium/PremiumLock'
 import { personajeStrings } from './personaje-strings'
 
 const s = personajeStrings.imports
 
-type Profile = { id: string; name: string; readOnly?: boolean }
+type Profile = { id: string; name: string; breedId: number | null; readOnly?: boolean }
 type Notice = { kind: 'ok' | 'error'; text: string } | null
 
 const fetcher: FetchLike = (input, init) => fetch(input, init)
@@ -46,11 +48,12 @@ const stashPresent = () => {
 }
 
 /**
- * Las importaciones (UX-02, DESIGN.md, Account and Premium components): cada una de los últimos
- * 30 días con «Deshacer la importación», y el progreso que se apartó en este navegador al entrar
- * (guest.ts) para llevarlo a un personaje. Sin nada de eso no pinta nada.
+ * Las importaciones (UX-02, DESIGN.md, Account and Premium components): la entrada a «Importar
+ * desde Dofus» (con su candado sin Premium), cada importación de los últimos 30 días con «Deshacer
+ * la importación», y el progreso que se apartó en este navegador al entrar (guest.ts) para
+ * llevarlo a un personaje. Sin personaje creado no hay a dónde importar.
  */
-export function ImportsSection({ profiles }: { profiles: Profile[] }) {
+export function ImportsSection({ profiles, premium }: { profiles: Profile[]; premium: boolean }) {
   const [imports, setImports] = useState<ImportSummary[]>([])
   // Importado aquí, lo apartado ya no está (y `storage` no avisa a la misma pestaña).
   const [settled, setSettled] = useState(false)
@@ -146,14 +149,28 @@ export function ImportsSection({ profiles }: { profiles: Profile[] }) {
     void refresh()
   }
 
-  if (imports.length === 0 && !hasStash && !notice) return null
+  const created = hasCharacter(profiles)
+  if (!created && imports.length === 0 && !hasStash && !notice) return null
 
   return (
     <section className="mb-imports" aria-labelledby="pj-imports">
       <h3 className="mb-imports__title" id="pj-imports">
         {s.title}
       </h3>
-      <p className="mb-copy">{s.lead}</p>
+      {created && premium && (
+        <div className="mb-session">
+          <span className="mb-session__main">
+            <strong>{s.fromDofus}</strong>
+            <span>{s.fromDofusText}</span>
+          </span>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- carga entera a propósito (DESIGN.md, Motion) */}
+          <a className="mb-btn mb-btn--secondary" href="/cuenta/importar" aria-label={s.fromDofus}>
+            {s.fromDofusGo}
+          </a>
+        </div>
+      )}
+      {created && !premium && <PremiumLock>{s.fromDofusLock}</PremiumLock>}
+      {imports.length > 0 && <p className="mb-copy">{s.lead}</p>}
       {notice && (
         <p
           className={notice.kind === 'ok' ? 'mb-note mb-note--ok' : 'mb-alert'}

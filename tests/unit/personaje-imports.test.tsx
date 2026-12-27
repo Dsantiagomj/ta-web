@@ -17,9 +17,9 @@ vi.mock('@/lib/progress-sync/start', () => ({ activeSync: () => ({ pull }) }))
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const ID = '0f8b1c2d-3e4f-4a5b-8c6d-7e8f9a0b1c2d'
-const MARIANA = { id: 'p1', name: 'Mariana', readOnly: false }
-const ANA = { id: 'p2', name: 'Ana Lucía de los Montes Azules', readOnly: false }
-const DRACONA = { id: 'p3', name: 'Dracona', readOnly: true }
+const MARIANA = { id: 'p1', name: 'Mariana', breedId: 4, readOnly: false }
+const ANA = { id: 'p2', name: 'Ana Lucía de los Montes Azules', breedId: 9, readOnly: false }
+const DRACONA = { id: 'p3', name: 'Dracona', breedId: 2, readOnly: true }
 
 const summary = (over: Record<string, unknown> = {}) => ({
   id: ID,
@@ -69,8 +69,9 @@ afterEach(() => {
 const settle = async () => {
   for (let i = 0; i < 6; i++) await act(async () => void (await Promise.resolve()))
 }
-async function mount(profiles = [MARIANA, ANA, DRACONA]) {
-  await act(async () => root.render(<ImportsSection profiles={profiles} />))
+type Props = Parameters<typeof ImportsSection>[0]
+async function mount(profiles: Props['profiles'] = [MARIANA, ANA, DRACONA], premium = true) {
+  await act(async () => root.render(<ImportsSection profiles={profiles} premium={premium} />))
   await settle()
 }
 const button = (label: string) =>
@@ -86,10 +87,24 @@ const stash = () => {
 }
 
 describe('la sección de importaciones', () => {
-  it('sin importaciones ni nada apartado no enseña nada', async () => {
-    await mount()
+  it('sin personaje, ni importaciones, ni nada apartado no enseña nada', async () => {
+    await mount([])
     expect(calls).toEqual([{ url: '/api/progress/imports', method: 'GET' }])
     expect(host.textContent).toBe('')
+  })
+
+  it('con Premium siempre está la entrada a «Importar desde Dofus»', async () => {
+    await mount()
+    const link = host.querySelector('a[href="/cuenta/importar"]')
+    expect(link?.getAttribute('aria-label')).toBe('Importar desde Dofus')
+    expect(host.textContent).not.toContain('Puedes deshacerlo durante 30 días')
+  })
+
+  it('sin Premium, en su sitio va el candado', async () => {
+    await mount([MARIANA], false)
+    expect(host.querySelector('a[href="/cuenta/importar"]')).toBeNull()
+    expect(host.textContent).toContain('Importar tus misiones desde Dofus es de Premium.')
+    expect(host.querySelector('a[href="/premium"]')).not.toBeNull()
   })
 
   it('lista cada importación con su personaje, su fecha y «Deshacer la importación»', async () => {
@@ -177,10 +192,10 @@ describe('el progreso apartado en este navegador', () => {
     p.quests['1203'] = { o: 'done', at: 100 }
     window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(p))
     await mount()
-    expect(host.textContent).toBe('')
+    expect(host.textContent).not.toContain('Progreso de este navegador')
     await act(async () => void stashGuest(window.localStorage))
     await settle()
-    expect(host.textContent).not.toBe('')
+    expect(host.textContent).toContain('Progreso de este navegador')
   })
 
   it('se ofrece para importarlo a un personaje que guarda', async () => {

@@ -60,6 +60,11 @@ export const premiumStrings = {
         free: '—',
       },
       {
+        name: 'Importar desde Dofus',
+        hint: 'Sube capturas de tus misiones terminadas y las marcamos en tu personaje.',
+        free: '—',
+      },
+      {
         name: 'Seguir donde ibas',
         hint: 'Desde el menú de tu cuenta, vuelve a la guía o checklist que dejaste, en el paso exacto.',
         free: '—',

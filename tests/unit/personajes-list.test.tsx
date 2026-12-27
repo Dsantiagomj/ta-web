@@ -92,6 +92,40 @@ describe('PersonajesList gratis', () => {
   })
 })
 
+describe('el primer personaje, creado desde aquí', () => {
+  const assign = vi.fn()
+
+  async function createFirst(premium: boolean) {
+    assign.mockReset()
+    vi.stubGlobal('location', { ...window.location, assign })
+    await render({ initial: [], premium, lapsed: false, writableId: null })
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ profile: LIN }), {
+        status: 201,
+        headers: { 'content-type': 'application/json' },
+      }),
+    )
+    const form = $<HTMLFormElement>('form')!
+    await setValue(form.querySelector('input.mb-input')!, 'Lin')
+    await setValue(form.querySelector('select')!, 'Tal Kasha')
+    await click(form.querySelector('input[type="radio"][name$="-breed"]'))
+    await act(async () => {
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+    })
+  }
+
+  it('con Premium pasa por la oferta de importar y vuelve aquí', async () => {
+    await createFirst(true)
+    expect(assign).toHaveBeenCalledWith('/cuenta/bienvenida?importar=a&next=%2Fcuenta%2Fpersonaje')
+  })
+
+  it('sin Premium se queda en la lista', async () => {
+    await createFirst(false)
+    expect(assign).not.toHaveBeenCalled()
+    expect($('.mb-char__name')?.textContent).toBe('Lin')
+  })
+})
+
 describe('PersonajesList con Premium', () => {
   const premium = {
     initial: [LIN, MULA, TOFU],

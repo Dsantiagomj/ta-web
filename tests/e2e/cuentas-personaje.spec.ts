@@ -245,7 +245,7 @@ test.describe('/cuenta/personaje', () => {
   }) => {
     const { context, page } = await signedInBrowser(playwright, browser)
     await page.goto('/cuenta/personaje')
-    await expect(main(page).getByRole('heading', { level: 3 })).toBeVisible()
+    await expect(main(page).getByRole('heading', { level: 3, name: 'Lin' })).toBeVisible()
     expect((await scan(page)).violations).toEqual([])
     await page.getByRole('button', { name: 'Editar personaje' }).click()
     await expect(page.getByLabel('Nombre del personaje')).toBeVisible()

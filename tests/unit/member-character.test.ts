@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { hasCharacter, signupMethod, welcomeHref } from '@/lib/members/client/character'
+import {
+  afterFirstCharacter,
+  hasCharacter,
+  importHref,
+  signupMethod,
+  welcomeHref,
+} from '@/lib/members/client/character'
 
 // S3. Un miembro sin personaje (o con el provisional sin clase) pasa por /cuenta/bienvenida.
 describe('hasCharacter', () => {
@@ -26,6 +32,26 @@ describe('welcomeHref con alta (ANA-1)', () => {
     expect(welcomeHref('/premium', 'discord')).toBe(
       '/cuenta/bienvenida?next=%2Fpremium&alta=discord',
     )
+  })
+})
+
+describe('importar desde Dofus', () => {
+  it('lleva al importador con el personaje elegido y adónde seguir', () => {
+    expect(importHref('p1')).toBe('/cuenta/importar?personaje=p1')
+    expect(importHref('p1', '/guias?x=1')).toBe(
+      '/cuenta/importar?personaje=p1&next=%2Fguias%3Fx%3D1',
+    )
+  })
+
+  it('con Premium, el primer personaje pasa por la oferta', () => {
+    expect(afterFirstCharacter('p1', '/guias', true)).toBe(
+      '/cuenta/bienvenida?importar=p1&next=%2Fguias',
+    )
+  })
+
+  it('sin Premium, o si ya iba a importar, sigue a su destino', () => {
+    expect(afterFirstCharacter('p1', '/guias', false)).toBe('/guias')
+    expect(afterFirstCharacter('p1', '/cuenta/importar', true)).toBe('/cuenta/importar')
   })
 })
 

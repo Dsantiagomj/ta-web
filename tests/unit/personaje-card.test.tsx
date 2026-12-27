@@ -303,10 +303,10 @@ describe('WelcomeEditor y el alta (ANA-1)', () => {
     window.taTrack = taTrack
     window.history.replaceState(null, '', '/cuenta/bienvenida?next=%2Fguias&alta=discord')
     await act(async () =>
-      root.render(<WelcomeEditor initial={null} next="/guias" signup="discord" />),
+      root.render(<WelcomeEditor initial={null} next="/guias" premium={false} signup="discord" />),
     )
     await act(async () =>
-      root.render(<WelcomeEditor initial={null} next="/guias" signup="discord" />),
+      root.render(<WelcomeEditor initial={null} next="/guias" premium={false} signup="discord" />),
     )
     expect(taTrack.mock.calls).toEqual([['signup_done', { method: 'discord' }]])
     expect(window.location.search).toBe('?next=%2Fguias')
@@ -316,7 +316,9 @@ describe('WelcomeEditor y el alta (ANA-1)', () => {
   it('sin alta no cuenta nada', async () => {
     const taTrack = vi.fn()
     window.taTrack = taTrack
-    await act(async () => root.render(<WelcomeEditor initial={null} next="/guias" />))
+    await act(async () =>
+      root.render(<WelcomeEditor initial={null} next="/guias" premium={false} />),
+    )
     expect(taTrack).not.toHaveBeenCalled()
     delete window.taTrack
   })
@@ -331,7 +333,9 @@ describe('WelcomeEditor (S3)', () => {
   })
 
   it('la vista previa sigue al formulario en vivo', async () => {
-    await act(async () => root.render(<WelcomeEditor initial={null} next="/guias" />))
+    await act(async () =>
+      root.render(<WelcomeEditor initial={null} next="/guias" premium={false} />),
+    )
     expect($('.mb-editor__name')?.textContent).toBe('Tu personaje')
     expect($('.mb-editor__preview .mb-face')?.hasAttribute('data-empty')).toBe(true)
 
@@ -348,7 +352,9 @@ describe('WelcomeEditor (S3)', () => {
   })
 
   it('«Más tarde» lleva a next; «Crear personaje» lo crea y sigue a next', async () => {
-    await act(async () => root.render(<WelcomeEditor initial={PLACEHOLDER} next="/guias" />))
+    await act(async () =>
+      root.render(<WelcomeEditor initial={PLACEHOLDER} next="/guias" premium={false} />),
+    )
     const later = [...host.querySelectorAll('a')].find((a) => a.textContent === 'Más tarde')!
     expect(later.getAttribute('href')).toBe('/guias')
 
@@ -362,6 +368,18 @@ describe('WelcomeEditor (S3)', () => {
     expect(url).toBe(`/api/personajes/${PLACEHOLDER.id}`)
     expect(init.method).toBe('PATCH')
     expect(window.location.assign).toHaveBeenCalledWith('/guias')
+  })
+
+  it('con Premium, crearlo pasa por la oferta de importar sus misiones', async () => {
+    await act(async () => root.render(<WelcomeEditor initial={null} next="/guias" premium />))
+    await setValue(nameInput(), 'Aria')
+    await setValue(serverSelect(), 'Salar')
+    await click(radio('Ocra'))
+    reply(201, { profile: { ...PLACEHOLDER, id: 'p9', name: 'Aria', server: 'Salar', breedId: 9 } })
+    await submit()
+    expect(window.location.assign).toHaveBeenCalledWith(
+      '/cuenta/bienvenida?importar=p9&next=%2Fguias',
+    )
   })
 })
 

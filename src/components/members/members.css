@@ -1695,9 +1695,12 @@
 }
 
 /* ── Primera vez (/cuenta/bienvenida) ── */
+/* Lleva --gutter y no --frame-pad: el 100 % de --frame-pad es el ancho de la página, y en una
+   caja más estrecha se comería el contenido en las pantallas grandes. */
 .mb-welcome {
-  max-inline-size: 52rem;
+  max-inline-size: calc(44rem + 2 * var(--gutter));
   margin-inline: auto;
+  padding-inline: var(--gutter);
 }
 
 .mb-welcome__intro {
@@ -1763,6 +1766,18 @@
   .mb-editor__form {
     padding: 1.75rem;
   }
+}
+
+.mb-offer {
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+}
+
+.mb-offer__act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
 }
 
 @media (max-width: 40rem) {
