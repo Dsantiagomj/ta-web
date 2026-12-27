@@ -433,16 +433,24 @@ function totalNeeds(
   return { ...needs, items: rows.map(({ id: _id, held: _held, ...row }) => row) }
 }
 
-/** Los objetos de DofusDB que una misión se queda: los de sus objetivos «bring». */
-export const broughtItems = (
-  stages:
-    { objectives?: { kind?: string | null; itemId?: number | null }[] | null }[] | null | undefined,
-): number[] =>
+type ItemStages =
+  { objectives?: { kind?: string | null; itemId?: number | null }[] | null }[] | null | undefined
+
+const objectiveItems = (stages: ItemStages, kind: string): number[] =>
   (stages ?? []).flatMap((stage) =>
     (stage.objectives ?? []).flatMap((objective) =>
-      objective.kind === 'bring' && objective.itemId != null ? [objective.itemId] : [],
+      objective.kind === kind && objective.itemId != null ? [objective.itemId] : [],
     ),
   )
+
+/** Los objetos de DofusDB que una misión se queda: los de sus objetivos «bring». */
+export const broughtItems = (stages: ItemStages) => objectiveItems(stages, 'bring')
+
+/** Los que solo hay que enseñar: los de sus objetivos «show» que ninguno «bring» se queda. */
+export function shownItems(stages: ItemStages): number[] {
+  const brought = new Set(broughtItems(stages))
+  return objectiveItems(stages, 'show').filter((item) => !brought.has(item))
+}
 
 /** Un objeto de «Necesitarás» con su ID de Payload y si basta con tenerlo (onlyHeld). */
 export type GuideItemNeed = NeedItem & { id: number; held: boolean }

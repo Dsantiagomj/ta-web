@@ -2,7 +2,13 @@
 // total» cuenta cada guía sola (guideItemNeeds): lo que juntan los pasos (guide-needs.ts).
 import type { Payload } from 'payload'
 
-import { broughtItems, guideItemNeeds, noteLabels, type GuideRef } from '@/lib/achievements/page'
+import {
+  broughtItems,
+  guideItemNeeds,
+  noteLabels,
+  shownItems,
+  type GuideRef,
+} from '@/lib/achievements/page'
 import { readNoteItems } from '@/lib/achievements/queries'
 import { VISITOR } from '@/lib/site/read-access'
 import type { Item } from '@/payload-types'
@@ -68,17 +74,23 @@ export async function readGuideNeeds(
       if (item && typeof item === 'object') docs.set(item.id, item)
     }
   }
-  const broughtBy = new Map(quests.docs.map((quest) => [quest.id, broughtItems(quest.stages)]))
+  const stagesOf = new Map(quests.docs.map((quest) => [quest.id, quest.stages]))
 
   return new Map(
-    refs.map((ref) => [
-      ref.questId,
-      guideItemNeeds(ref, noteItems, new Set(broughtBy.get(ref.questId))).flatMap((need) => {
-        const item = docs.get(need.id)
-        return item && isGathered(item)
-          ? [{ itemId: need.id, item, quantity: need.quantity ?? 1, held: need.held }]
-          : []
-      }),
-    ]),
+    refs.map((ref) => {
+      const stages = stagesOf.get(ref.questId)
+      // Lo que solo se enseña no se gasta, sea del tipo que sea: la piedra de alma, una flauta.
+      const onlyShown = new Set(shownItems(stages))
+      const needs = guideItemNeeds(ref, noteItems, new Set(broughtItems(stages)))
+      return [
+        ref.questId,
+        needs.flatMap((need) => {
+          const item = docs.get(need.id)
+          if (!item || !isGathered(item)) return []
+          const held = need.held || onlyShown.has(item.dofusId)
+          return [{ itemId: need.id, item, quantity: need.quantity ?? 1, held }]
+        }),
+      ]
+    }),
   )
 }

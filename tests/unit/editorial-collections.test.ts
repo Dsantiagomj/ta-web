@@ -235,7 +235,7 @@ const PINNED: Record<string, Pinned> = {
     importSnapshot: CLEARED_ON_DUPLICATE,
     // Una copia compartiría el progreso con la original: no se duplica.
     extra: { defaultSort: 'order', disableDuplicate: true },
-    endpoints: ['/poster-progress'],
+    endpoints: ['/poster-progress', '/guide-needs'],
     contentDate: true,
   },
   pages: {

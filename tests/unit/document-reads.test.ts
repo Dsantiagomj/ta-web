@@ -182,6 +182,9 @@ const EXPECTED: Record<keyof SlugSource, { own: [string, number][]; linked: [str
         ['achievements', 0],
         ['quest-guides', 0],
         ['checklists', 1],
+        // Lo que piden las guías de sus misiones, para «Necesitarás».
+        ['quest-guides', 2],
+        ['quests', 0],
         ['quests', 0],
         ['quests', 0],
         ['quest-guides', 0],
@@ -190,6 +193,7 @@ const EXPECTED: Record<keyof SlugSource, { own: [string, number][]; linked: [str
         ['monsters', 1],
         ['subareas', 0],
         ['dungeons', 0],
+        ['items', 1],
         ['npcs', 0],
       ],
     },

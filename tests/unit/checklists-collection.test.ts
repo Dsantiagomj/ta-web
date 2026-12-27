@@ -1,4 +1,4 @@
-import type { ArrayField, Field, GroupField, SelectField } from 'payload'
+import type { NumberField, ArrayField, Field, GroupField, SelectField } from 'payload'
 import type { Access as AccessFn } from 'payload'
 import { describe, expect, it } from 'vitest'
 
@@ -54,9 +54,10 @@ describe('colección checklists', () => {
     expect(Checklists.admin?.preview).toBeTypeOf('function')
   })
 
-  it('sirve lo que pide el porcentaje de los carteles del índice, solo con progreso guardado', () => {
+  it('sirve el porcentaje de los carteles del índice y, al panel, lo que piden las guías', () => {
     expect(Checklists.endpoints).toEqual([
       expect.objectContaining({ path: '/poster-progress', method: 'get' }),
+      expect.objectContaining({ path: '/guide-needs', method: 'get' }),
     ])
   })
 
@@ -235,7 +236,7 @@ describe('colección checklists', () => {
     ).toEqual([
       ['Texto', false, ['title', 'section', 'zone', 'segments', 'note']],
       ['Misiones y logros', false, ['quests', 'achievements', 'bosses', 'captures', 'dofus']],
-      ['Necesitarás', false, ['needs']],
+      ['Necesitarás', false, ['guideNeeds', 'needs']],
       ['Relación con otros pasos', false, ['relationNote', 'closes', 'updates']],
       ['Imágenes', false, ['banner', 'icon', 'figure']],
     ])
@@ -306,7 +307,12 @@ describe('colección checklists', () => {
     expect(item.relationTo).toBe('items')
     expect(item.required).toBeFalsy()
     expect(field(needs.fields, 'label')).toMatchObject({ type: 'text', localized: true })
-    expect(field(needs.fields, 'quantity')).toMatchObject({ type: 'number', required: true })
+    // Vacía es la de las guías: ni obligatoria ni con un 1 de entrada.
+    const quantity = field(needs.fields, 'quantity') as NumberField
+    expect(quantity).toMatchObject({ type: 'number', min: 1 })
+    expect(quantity.required).toBeFalsy()
+    expect(quantity.defaultValue).toBeUndefined()
+    expect(field(needs.fields, 'hidden')).toMatchObject({ type: 'checkbox' })
     expect((field(needs.fields, 'category') as SelectField).options).toEqual([
       { value: 'resources', label: 'Recursos' },
       { value: 'consumables', label: 'Consumibles' },
