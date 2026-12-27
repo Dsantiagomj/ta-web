@@ -13,8 +13,15 @@
   "days": [
     {
       "date": "2026-12-26",
-      "versions": ["v1.33.0", "v1.32.1"],
+      "versions": ["v1.34.0", "v1.33.0", "v1.32.1"],
       "items": [
+        {
+          "icon": "game/mision.webp",
+          "title": "Las checklists, a tu manera",
+          "text": "Un botón nuevo abre los ajustes de la checklist: qué paso se abre, si se esconden los pasos hechos, los objetos que ya tienes o las misiones opcionales, pasos más compactos y el tamaño de la letra. Y una checklist empezada ya abre en tu siguiente paso, no en el primero.",
+          "href": "/checklist-progresion",
+          "link": "Abrir la checklist del 1 al 200"
+        },
         {
           "icon": "game/mision.webp",
           "title": "Encima del juego, a tu manera",
@@ -25,6 +32,10 @@
         }
       ],
       "small": [
+        {
+          "text": "En la checklist del Dofus Ocre, «Ocultar las que tengo» se queda como lo dejaste."
+        },
+        { "text": "En el móvil, el paso abierto de una checklist recupera su banner." },
         {
           "text": "Las checklists encima del juego también enseñan lo que necesitarás.",
           "premium": true
