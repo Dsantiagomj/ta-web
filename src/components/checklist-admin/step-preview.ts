@@ -3,6 +3,7 @@
 // está en el formulario; no pide nada a la red.
 import { perFormState } from '@/lib/admin/per-form-state'
 import { relationId } from '@/lib/admin/row-labels'
+import { stepName } from '@/lib/checklists/step-name'
 import { checklistStrings } from '@/lib/checklists/strings'
 
 type FormFields = Record<string, { value?: unknown } | undefined>
@@ -18,6 +19,8 @@ export type PreviewPiece = {
 
 export type StepPreviewModel = {
   number: number
+  /** El título como saldrá en la web: el de Torre o el que sale del texto. Null sin ninguno. */
+  title: string | null
   zone: string | null
   pieces: PreviewPiece[]
   quests: { quest: number | null; kind: string }[]
@@ -30,7 +33,7 @@ export function segmentKindHelp(kind: unknown) {
 }
 
 const FIELD =
-  /^steps\.(\d+)\.(?:(stepId|zone|closes)|segments\.(\d+)\.(kind|text|quest|closes)|quests\.(\d+)\.(quest|kind))$/
+  /^steps\.(\d+)\.(?:(stepId|title|zone|closes)|segments\.(\d+)\.(kind|text|quest|closes)|quests\.(\d+)\.(quest|kind))$/
 
 const str = (value: unknown) => (typeof value === 'string' && value.trim() ? value : null)
 const ids = (value: unknown) =>
@@ -38,6 +41,7 @@ const ids = (value: unknown) =>
 
 type Raw = {
   stepId: string | null
+  title: string | null
   zone: string | null
   closes: string[]
   segments: Map<number, Record<string, unknown>>
@@ -53,6 +57,7 @@ const readSteps = perFormState((fields: FormFields): Raw[] => {
   if (!Number.isInteger(count) || count <= 0) return []
   const steps: Raw[] = Array.from({ length: count }, () => ({
     stepId: null,
+    title: null,
     zone: null,
     closes: [],
     segments: new Map(),
@@ -64,6 +69,7 @@ const readSteps = perFormState((fields: FormFields): Raw[] => {
     if (!match || !step) continue
     const value = field?.value
     if (match[2] === 'stepId') step.stepId = str(value)
+    else if (match[2] === 'title') step.title = str(value)
     else if (match[2] === 'zone') step.zone = str(value)
     else if (match[2] === 'closes') step.closes = ids(value)
     else if (match[3] !== undefined) {
@@ -101,8 +107,12 @@ export function stepPreview(fields: FormFields, index: number): StepPreviewModel
   const step = steps[index]
   if (!step) return null
   const closesAt = closingStep(steps, index)
+  const segments = inOrder(step.segments).map(({ text }) => ({
+    text: typeof text === 'string' ? text : '',
+  }))
   return {
     number: index + 1,
+    title: stepName({ title: step.title, segments }) || null,
     zone: step.zone,
     pieces: inOrder(step.segments)
       .filter((segment) => segment.kind !== undefined || str(segment.text))

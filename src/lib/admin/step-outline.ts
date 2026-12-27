@@ -17,7 +17,8 @@ export interface OutlineRow {
   section?: string
 }
 
-const STEP_FIELD = /^steps\.(\d+)\.(?:(id|stepId|zone)|segments\.(\d+)\.text|(section)\.title)$/
+const STEP_FIELD =
+  /^steps\.(\d+)\.(?:(id|stepId|title|zone)|segments\.(\d+)\.text|(section)\.title)$/
 
 const text = (value: unknown) => (typeof value === 'string' && value ? value : null)
 
@@ -31,6 +32,7 @@ export function outlineRows(fields: FormFields): OutlineRow[] {
   const rows = Array.from({ length: count }, () => ({
     id: null as unknown,
     stepId: null as unknown,
+    title: null as unknown,
     zone: null as unknown,
     section: null as unknown,
     segments: [] as { at: number; text: unknown }[],
@@ -39,7 +41,7 @@ export function outlineRows(fields: FormFields): OutlineRow[] {
     const match = STEP_FIELD.exec(path)
     const row = match ? rows[Number(match[1])] : undefined
     if (!match || !row) continue
-    if (match[2]) row[match[2] as 'id' | 'stepId' | 'zone'] = field?.value
+    if (match[2]) row[match[2] as 'id' | 'stepId' | 'title' | 'zone'] = field?.value
     else if (match[4]) row.section = field?.value
     else row.segments.push({ at: Number(match[3]), text: field?.value })
   }
@@ -52,6 +54,7 @@ export function outlineRows(fields: FormFields): OutlineRow[] {
       label: stepRowLabel(
         {
           segments: row.segments.sort((a, b) => a.at - b.at).map(({ text }) => ({ text })),
+          title: row.title,
           zone: row.zone,
         },
         index,

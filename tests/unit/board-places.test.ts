@@ -105,6 +105,14 @@ describe('para qué se puede buscar gente en cada sitio', () => {
 })
 
 describe('lo que se enseña de un sitio', () => {
+  it('un paso con título propio sale por él, como en su checklist', () => {
+    const [checklist] = source.checklists
+    const [first, ...rest] = checklist.steps!
+    const steps = [{ ...first, title: 'La sala del trono' }, ...rest]
+    const titled = buildPlaces({ ...source, checklists: [{ ...checklist, steps }] })
+    expect(titled.steps[STEP]?.name).toBe('La sala del trono')
+  })
+
   it('un paso dice su checklist, su número y sus destinos, en su orden', () => {
     const view = placeView(places, { kind: 'step', ref: STEP })
     expect(view).toMatchObject({

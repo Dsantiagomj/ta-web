@@ -4,7 +4,8 @@
 // lo rompe. Código puro: lo que lee Payload está en places-cache.ts.
 import type { ImageAsset } from '@/components/ui/types'
 import { dungeonPicks } from '@/lib/achievements/page'
-import { questRowKey, stepLabel } from '@/lib/checklists/page'
+import { questRowKey } from '@/lib/checklists/page'
+import { stepName } from '@/lib/checklists/step-name'
 import { populated, relationId, shown, type Relation } from '@/lib/checklists/relations'
 import { dungeonChooser } from '@/lib/guides/dungeons'
 import { needKey } from '@/lib/guides/need-notes'
@@ -119,7 +120,7 @@ export function buildPlaces({ checklists, guides, dungeons }: PlacesSource): Boa
         return quest && (questRowKey(row) ?? 0) > 0 ? [quest] : []
       })
       const levels = quests.flatMap((quest) => quest.levelMin ?? [])
-      const label = stepLabel((step.segments ?? []).map((segment) => segment.text).join(' '))
+      const label = stepName(step)
       const targets = [
         ...(step.bosses ?? []).flatMap((boss) =>
           (byBoss.get(relationId(boss) ?? 0) ?? []).map(addDungeon),

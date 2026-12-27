@@ -35,6 +35,7 @@ import { soulStone, type SoulStone } from './soul-stones'
 import type { SoulsReadData } from './souls'
 import { objectiveText, type ObjectiveNames } from './objective-text'
 import { populated, relationId, shown, type Relation } from './relations'
+import { stepName, stepText } from './step-name'
 import { stepPagePath, totalsPagePath } from './step-url'
 import { checklistPageStrings as s, checklistStrings } from './strings'
 
@@ -385,17 +386,6 @@ const CATEGORIES = Object.keys(checklistStrings.needCategories) as NeedCategory[
 
 const image = (value: Relation<Media>) => mediaImageAsset(populated(value)) ?? undefined
 
-// El logro citado, entre comillas rectas (las checklists portadas) o latinas (la de progresión).
-const ACHIEVEMENT_QUOTE = /Logro (?:"([^"]+)"|«([^»]+)»)/
-
-/** El nombre del paso en la lista: el logro que cita o su primera frase. */
-export function stepLabel(text: string): string {
-  const match = ACHIEVEMENT_QUOTE.exec(text)
-  const quoted = match?.[1] ?? match?.[2]
-  if (quoted) return quoted
-  return text.split('. ')[0].replace(/\.$/, '').trim()
-}
-
 type NeedOption = Pick<Need, 'item' | 'label' | 'quantity'>
 
 /**
@@ -614,7 +604,6 @@ export function checklistView(data: ChecklistData): ChecklistView {
     const section = sectionOf(step)
     if (section) currentSection = section
     const segments = step.segments ?? []
-    const text = segments.map((segment) => segment.text).join(' ')
     // El primer «detente aquí» con misión: uno que solo avisa no para ninguna.
     const stop = segments.find((segment) => segment.kind === 'stop' && segment.quest != null)
     const resolve = segments.find((segment) => segment.kind === 'resolve')
@@ -694,7 +683,7 @@ export function checklistView(data: ChecklistData): ChecklistView {
     return {
       stepId: step.stepId ?? '',
       n,
-      label: stepLabel(text),
+      label: stepName(step),
       ...(step.zone && { zone: step.zone }),
       ...(section && { section }),
       // Cada misión y logro citados, con su tipo y su enlace, en cualquier tramo.
@@ -747,7 +736,8 @@ export function checklistView(data: ChecklistData): ChecklistView {
           n,
           ...(currentSection ? [currentSection.title] : []),
           step.zone ?? '',
-          text,
+          ...(step.title ? [step.title] : []),
+          stepText(step),
           ...(step.quests ?? []).flatMap((row) => [
             row.label ?? '',
             populated(row.quest)?.name ?? '',

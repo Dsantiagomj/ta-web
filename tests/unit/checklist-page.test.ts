@@ -553,6 +553,23 @@ describe('checklistView: el texto de cada paso', () => {
       'Misión: Hablar con el dios Anutrof',
     ])
   })
+
+  it('el título que escribe Torre gana al que sale del texto, y el texto no cambia', () => {
+    const segments = [{ kind: 'plain', text: 'Logro "Favores encadenados". Completo.' }]
+    const steps = [
+      step('a', { title: '  La cueva del Trankitronko ', segments }),
+      step('b', { title: '   ', segments }),
+    ]
+    const view = checklistView(data(steps))
+
+    expect(view.steps.map((s) => s.label)).toEqual([
+      'La cueva del Trankitronko',
+      'Favores encadenados',
+    ])
+    expect(view.steps[0].segments).toEqual(view.steps[1].segments)
+    // El buscador de la lista lo encuentra por su título.
+    expect(view.steps[0].search).toContain('la cueva del trankitronko')
+  })
 })
 
 describe('checklistView: las misiones', () => {

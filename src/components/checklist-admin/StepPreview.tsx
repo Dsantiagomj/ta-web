@@ -83,7 +83,7 @@ function Piece({ piece, name }: { piece: PreviewPiece; name: (id: number) => str
 }
 
 /**
- * «Así se verá» del paso abierto: sus tramos por tipo, la línea «se cierra en el N» y sus
+ * «Así se verá» del paso abierto: su título, sus tramos por tipo, la línea «se cierra en el N» y sus
  * misiones, como en la web (odd/tasks/panel-escritura.md, S4). Lee solo el formulario: el
  * componente se suscribe a lo que pinta (stepPreviewSignature), no a cada tecla de otros campos.
  * Es un campo `ui` dentro del paso: no guarda nada.
@@ -107,6 +107,7 @@ export function StepPreview({ path }: { path: string }) {
   )
   const name = useQuestNames(ids)
   if (!model) return null
+  const under = [model.title ? t.step(model.number) : null, model.zone].filter(Boolean).join(' · ')
   const written = model.pieces.some((piece) => piece.text)
 
   return (
@@ -115,8 +116,8 @@ export function StepPreview({ path }: { path: string }) {
       <div className="ta-sp__top">
         <span className="ta-sp__ban">{model.number}</span>
         <span>
-          <strong>{t.step(model.number)}</strong>
-          {model.zone ? <small>{model.zone}</small> : null}
+          <strong>{model.title ?? t.step(model.number)}</strong>
+          {under ? <small>{under}</small> : null}
         </span>
       </div>
       {written ? (

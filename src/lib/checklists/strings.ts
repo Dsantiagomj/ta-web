@@ -301,6 +301,10 @@ export const checklistStrings = {
     stepDofusDescription:
       'Los Dofus que se consiguen al completar este paso, por su guía. Forman el camino de Dofus de la checklist.',
     bannerDescription: 'La imagen de cabecera del paso, normalmente el mapa donde empieza.',
+    stepTitleDescription:
+      'Opcional: el nombre del paso en la lista y arriba del paso. Vacío, sale solo del texto: el ' +
+      'nombre del logro que cita o, si no cita ninguno, su primera frase. Escribirlo aquí no ' +
+      'cambia el texto.',
     zoneDescription:
       'La zona del paso en la lista, como «Anutropía». Agrupa los pasos: no tiene por qué ser donde empiezan sus misiones.',
     sectionDescription:

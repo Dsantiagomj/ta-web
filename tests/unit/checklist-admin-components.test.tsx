@@ -245,6 +245,19 @@ describe('StepPreview', () => {
     expect(text).toContain('Solo tomarla')
   })
 
+  it('arriba va el título del paso, como en la web; sin él, solo su número', () => {
+    form.values = { ...steps }
+    render()
+    const heading = () => host.querySelector('.ta-sp__top strong')?.textContent
+    expect(heading()).toBe('Habla con el Abuelo')
+    form.values = { ...steps, 'steps.0.title': 'La casa del Abuelo' }
+    render()
+    expect(heading()).toBe('La casa del Abuelo')
+    form.values = { steps: 1, 'steps.0.stepId': 'a' }
+    render()
+    expect(heading()).toBe('Paso 1')
+  })
+
   it('una misión sin nombre cargado sale por su id; con nombre, por él', async () => {
     form.values = { ...steps }
     titles.fetch.mockImplementation(async (_api: string, _rel: string, id: number) =>

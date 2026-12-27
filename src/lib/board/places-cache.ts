@@ -37,6 +37,7 @@ export async function readPlacesSource(payload: Payload): Promise<PlacesSource> 
         name: true,
         steps: {
           stepId: true,
+          title: true,
           bosses: true,
           segments: { text: true },
           quests: { quest: true, label: true, alternatives: true },

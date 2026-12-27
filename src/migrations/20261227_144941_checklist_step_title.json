@@ -20525,6 +20525,12 @@
       "name": "checklists_steps_locales",
       "schema": "",
       "columns": {
+        "title": {
+          "name": "title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "section_title": {
           "name": "section_title",
           "type": "varchar",
@@ -24285,6 +24291,12 @@
       "name": "_checklists_v_version_steps_locales",
       "schema": "",
       "columns": {
+        "title": {
+          "name": "title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "section_title": {
           "name": "section_title",
           "type": "varchar",
@@ -53526,6 +53538,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "fd1b6a40-6b2e-46bd-958a-b5f619a75b5e",
+  "id": "825deb54-c3d9-4a5f-8e59-7928c3555baf",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
