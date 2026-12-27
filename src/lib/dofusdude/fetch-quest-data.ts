@@ -20,8 +20,6 @@ import type { DofusdudeClient, GameFile } from './release'
 
 // Las filas de items.json que son objetos; las demás son sus efectos.
 const ITEM_CLASSES = ['ItemData', 'WeaponData']
-/** El supertipo de los objetos de misión. */
-const QUEST_ITEM_SUPER_TYPE = 14
 
 // Los bits de m_flags de un monstruo.
 const BOSS_FLAG = 1 << 2
@@ -125,7 +123,7 @@ export async function fetchDofusdudeData(
     ITEM_CLASSES,
   )
   const itemsById = byId(items)
-  const isQuestItem = (id: number) => itemsById.get(id)?.type?.superTypeId === QUEST_ITEM_SUPER_TYPE
+  const superTypeOf = (id: number) => itemsById.get(id)?.type?.superTypeId
 
   const recipes: Recipes = new Map(
     await read('recipes', ['resultId', 'ingredientIds', 'quantities'], (row) => [
@@ -204,7 +202,7 @@ export async function fetchDofusdudeData(
         categoryId: row.categoryId,
         startCriterion: row.startCriterion,
         startPosition: row.startPosition.Array,
-        need: questNeed(questSteps, row.startCriterion, recipes, isQuestItem),
+        need: questNeed(questSteps, row.startCriterion, recipes, superTypeOf),
         steps: questSteps,
       }
     },
