@@ -13,6 +13,7 @@ import type {
   RawQuestReward,
   RawQuestStep,
 } from '../dofusdb/types'
+import { ARCHMONSTER_FLAG, BOSS_FLAG } from './monster-flags'
 import { gameRows, gameTexts, type GameRow } from './game-rows'
 import { questNeed, type Recipes } from './quest-need'
 import { questObjective } from './quest-objectives'
@@ -20,10 +21,6 @@ import type { DofusdudeClient, GameFile } from './release'
 
 // Las filas de items.json que son objetos; las demás son sus efectos.
 const ITEM_CLASSES = ['ItemData', 'WeaponData']
-
-// Los bits de m_flags de un monstruo.
-const BOSS_FLAG = 1 << 2
-const ARCHMONSTER_FLAG = 1 << 3
 
 // Qué parte de las filas de una tabla puede venir sin nombre. En 2026-12 lo traen todas: si
 // faltan muchos, los textos no casan y el refresco cambiaría los nombres por «Objeto 123».

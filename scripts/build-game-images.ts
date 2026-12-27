@@ -1,5 +1,6 @@
-// Prepara los juegos (/juegos) desde DofusDB, una vez y a mano: la web nunca le pide nada a
-// DofusDB mientras se juega.
+// Prepara los juegos (/juegos), una vez y a mano: la web no pide nada fuera mientras se juega. Los
+// datos y los dibujos de monstruos y objetos salen de la última versión de dofusdude; las capturas
+// de los mapas y el mapamundi, de DofusDB.
 //
 // - El catálogo: src/lib/games/map-pool.json y monster-pool.json. Los mapas se eligieron a ojo,
 //   uno o dos por zona y que se reconozcan: el script respeta esa lista y solo pone al día su
@@ -16,6 +17,9 @@ import path from 'node:path'
 import { ListObjectsV2Command, PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import sharp, { type OverlayOptions } from 'sharp'
 
+import { ARCHMONSTER_FLAG, BOSS_FLAG, QUEST_MONSTER_FLAG } from '../src/lib/dofusdude/monster-flags'
+import { gameRows, gameTexts, type GameRow } from '../src/lib/dofusdude/game-rows'
+import { createDofusdudeClient, type GameFile } from '../src/lib/dofusdude/release'
 import { WORLD } from '../src/lib/games/geometry'
 import { gameImage } from '../src/lib/games/images'
 import { PIXEL_STEPS } from '../src/lib/games/rules'
@@ -25,19 +29,9 @@ const API = 'https://api.dofusdb.fr'
 const OUT = path.resolve('tmp/juegos')
 const POOL = path.resolve('src/lib/games')
 
-type Text = { es?: string }
-type MapRow = { id: number; posX: number; posY: number; subAreaId: number }
-type Area = { id: number; name: Text; areaId: number }
-type Monster = {
-  gfxId: number
-  name: Text
-  isBoss: boolean
-  isMiniBoss: boolean
-  isQuestMonster: boolean
-  subareas: number[]
-}
+type Monster = { gfxId: number; name: string; flags: number; subAreaIds: number[] }
 
-/** Una petición a DofusDB, con tres intentos; null si no existe. */
+/** Una imagen de DofusDB, con tres intentos; null si no existe. */
 async function get(url: string, attempt = 1): Promise<Response | null> {
   const response = await fetch(`${API}/${url}`, { signal: AbortSignal.timeout(60_000) }).catch(
     () => null,
@@ -47,18 +41,6 @@ async function get(url: string, attempt = 1): Promise<Response | null> {
   if (attempt === 3) throw new Error(`DofusDB no responde a ${url}: ${response?.status ?? 'red'}`)
   await new Promise((done) => setTimeout(done, 1500 * attempt))
   return get(url, attempt + 1)
-}
-
-async function all<Row>(collection: string, query = ''): Promise<Row[]> {
-  const rows: Row[] = []
-  for (let total = 1; rows.length < total;) {
-    const response = await get(`${collection}?$limit=50&$skip=${rows.length}${query}`)
-    const page = (await response!.json()) as { total: number; data: Row[] }
-    if (page.data.length === 0) break
-    rows.push(...page.data)
-    total = page.total
-  }
-  return rows
 }
 
 /** `work` sobre cada elemento, de ocho en ocho. */
@@ -88,8 +70,19 @@ const writePool = (name: string, rows: unknown[][]) =>
     `[\n${rows.map((row) => `  [${row.map((value) => JSON.stringify(value)).join(', ')}]`).join(',\n')}\n]\n`,
   )
 
-const subAreas = new Map((await all<Area>('subareas')).map((row) => [row.id, row]))
-const areas = new Map((await all<Area>('areas')).map((row) => [row.id, row.name.es ?? '']))
+const dofusdude = createDofusdudeClient({ log: console.log })
+const version = await dofusdude.latestVersion()
+const text = gameTexts(await dofusdude.file(version, 'es'))
+const nameOf = (row: GameRow) => text(row.nameId)?.es?.trim() ?? ''
+const table = async (name: GameFile, fields: string[]) =>
+  gameRows(name, await dofusdude.file(version, name), ['id', 'nameId', ...fields])
+
+const areas = new Map<number, string>()
+for (const row of await table('areas', [])) areas.set(row.id, nameOf(row))
+const subAreas = new Map<number, { name: string; area: string }>()
+for (const row of await table('subareas', ['areaId'])) {
+  subAreas.set(row.id, { name: nameOf(row), area: areas.get(row.areaId) ?? '' })
+}
 
 /** La captura de un mapa (1432 × 727) sin la franja de abajo, donde va la marca de DofusDB. */
 async function capture(id: number) {
@@ -102,19 +95,14 @@ async function buildMaps() {
   const pool = JSON.parse(await readFile(path.join(POOL, 'map-pool.json'), 'utf8')) as [number][]
   const ids = [...new Set(pool.map(([id]) => id))].sort((a, b) => a - b)
   const rows: unknown[][] = []
-  for (let from = 0; from < ids.length; from += 50) {
-    const query = ids
-      .slice(from, from + 50)
-      .map((id) => `&id[$in][]=${id}`)
-      .join('')
-    for (const map of await all<MapRow>('map-positions', query)) {
-      const subArea = subAreas.get(map.subAreaId)
-      rows.push([map.id, map.posX, map.posY, subArea?.name.es, areas.get(subArea?.areaId ?? -1)])
-    }
+  for (const map of await table('maps_information', ['posX', 'posY', 'subAreaId'])) {
+    if (!ids.includes(map.id)) continue
+    const subArea = subAreas.get(map.subAreaId)
+    rows.push([map.id, map.posX, map.posY, subArea?.name, subArea?.area])
   }
   const known = new Set(rows.map(([id]) => id))
   const lost = ids.filter((id) => !known.has(id))
-  if (lost.length > 0) throw new Error(`DofusDB no tiene estos mapas: ${lost.join(', ')}`)
+  if (lost.length > 0) throw new Error(`El juego ya no tiene estos mapas: ${lost.join(', ')}`)
   await writePool(
     'map-pool.json',
     rows.sort((a, b) => Number(a[0]) - Number(b[0])),
@@ -169,37 +157,43 @@ async function pixelStrip(drawing: Buffer) {
 
 async function buildMonsters() {
   const drawings = new Map<number, Monster[]>()
-  for (const monster of await all<Monster>('monsters')) {
-    const name = monster.name.es?.trim() ?? ''
+  for (const row of await table('monsters', ['gfxId', 'm_flags', 'subareas'])) {
+    const name = nameOf(row)
+    const subAreaIds: number[] = row.subareas.Array
     // Fuera lo que nadie ve en el juego: sin zona, sin nombre o con el de una prueba.
-    if (!name || /^[[!]|\d/.test(name) || monster.subareas.length === 0) continue
-    drawings.set(monster.gfxId, [...(drawings.get(monster.gfxId) ?? []), monster])
+    if (!name || /^[[!]|\d/.test(name) || subAreaIds.length === 0) continue
+    const monster = { gfxId: row.gfxId, name, flags: row.m_flags, subAreaIds }
+    drawings.set(row.gfxId, [...(drawings.get(row.gfxId) ?? []), monster])
   }
   const names = new Set<string>()
   const rows: [number, string, 0 | 1, string][] = []
   for (const [gfxId, all] of [...drawings].sort(([a], [b]) => a - b)) {
     // El archimonstruo comparte el dibujo del monstruo corriente: vale el nombre corriente.
-    const monsters = all.filter((monster) => !monster.isMiniBoss)
+    const monsters = all.filter((monster) => !(monster.flags & ARCHMONSTER_FLAG))
     const [first] = monsters
-    const name = first?.name.es?.trim()
-    if (!first || !name || new Set(monsters.map((other) => other.name.es?.trim())).size > 1) {
-      continue
-    }
-    if (all.every((monster) => monster.isQuestMonster) || names.has(name)) continue
+    if (!first || new Set(monsters.map((other) => other.name)).size > 1) continue
+    const { name } = first
+    if (all.every((monster) => monster.flags & QUEST_MONSTER_FLAG) || names.has(name)) continue
     names.add(name)
-    rows.push([gfxId, name, first.isBoss ? 1 : 0, subAreas.get(first.subareas[0]!)?.name.es ?? ''])
+    // Sale en varias zonas: la pista es la de menor ID.
+    const subArea = subAreas.get(Math.min(...first.subAreaIds))
+    rows.push([gfxId, name, first.flags & BOSS_FLAG ? 1 : 0, subArea?.name ?? ''])
   }
 
-  const blank = new Set<number>()
+  const images = await dofusdude.images(
+    version,
+    'monster',
+    rows.map(([gfxId]) => gfxId),
+  )
   await each(rows, async ([gfxId]) => {
     const full = path.join(OUT, `${gameImage('monstruo', gfxId)}.webp`)
     if (await exists(full)) return
-    const source = await original(`img/monsters/${gfxId}.png`)
-    if (!source) return void blank.add(gfxId)
+    const source = images.get(gfxId)
+    if (!source) return
     await writeFile(path.join(OUT, `${gameImage('pixeles', gfxId)}.png`), await pixelStrip(source))
     await sharp(source).webp({ quality: 90 }).toFile(full)
   })
-  const drawn = rows.filter(([gfxId]) => !blank.has(gfxId))
+  const drawn = rows.filter(([gfxId]) => images.has(gfxId))
   await writePool('monster-pool.json', drawn)
   return drawn.length
 }
@@ -248,7 +242,7 @@ async function buildArt() {
       .webp({ quality: 76 })
       .toFile(path.join(art, `mapa-${width}.webp`))
   }
-  const monster = (await original('img/monsters/74.png'))!
+  const monster = (await dofusdude.images(version, 'monster', [74])).get(74)!
   const step = PIXEL_STEPS.indexOf(16)
   await sharp(await pixelStrip(monster))
     .extract({
@@ -259,9 +253,8 @@ async function buildArt() {
     })
     .png({ compressionLevel: 9 })
     .toFile(path.join(art, 'monstruo.png'))
-  // La «Ficha de la Feria del Trool», el icono de la sección.
-  const token = (await (await get('items/15737'))!.json()) as { iconId: number }
-  await sharp((await original(`img/items/${token.iconId}.png`))!)
+  // La «Ficha de la Feria del Trool» (objeto 15737, icono 1262), el icono de la sección.
+  await sharp((await dofusdude.images(version, 'item', [1262])).get(1262)!)
     .resize(96)
     .webp({ quality: 90 })
     .toFile(path.join(art, 'ficha.webp'))
