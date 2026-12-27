@@ -12,10 +12,12 @@ import { up as upReports } from '@/migrations/20261224_000500_legal_texts_board_
 import { up as upTrades } from '@/migrations/20261224_001500_legal_texts_trades'
 import { up as upGames } from '@/migrations/20261224_181000_legal_texts_games'
 import { up as upChecklist } from '@/migrations/20261227_000500_legal_texts_checklist_settings'
+import { up as upChecklistRow } from '@/migrations/20261227_013000_legal_texts_checklist_settings_row'
 import { up as upOverlay } from '@/migrations/20261226_194500_legal_texts_overlay_settings'
 import { BOARD_TEXTS } from '@/lib/legal-texts/board'
 import { BOARD_REPORTS_TEXTS } from '@/lib/legal-texts/board-reports'
 import { CHECKLIST_SETTINGS_TEXTS } from '@/lib/legal-texts/checklist-settings'
+import { CHECKLIST_SETTINGS_ROW_TEXTS } from '@/lib/legal-texts/checklist-settings-row'
 import { LEGAL_PAGES, LEGAL_TEXTS } from '@/lib/legal-texts/content'
 import { GAMES_TEXTS } from '@/lib/legal-texts/games'
 import { OVERLAY_SETTINGS_TEXTS } from '@/lib/legal-texts/overlay-settings'
@@ -1056,6 +1058,56 @@ describe('los textos de los ajustes de las checklists', () => {
 
     const first = await everything(...ids)
     await publishLegalTexts({ db: payload.db.drizzle, logger, texts: CHECKLIST_SETTINGS_TEXTS })
+    expect(await everything(...ids)).toBe(first)
+    expect(logger.warn).not.toHaveBeenCalled()
+  })
+})
+
+describe('la fila corregida de los ajustes de las checklists', () => {
+  it('cambia esa fila en las dos páginas y nada más, y solo una vez', async () => {
+    const pages = await createBoth()
+    for (const [day, texts] of [
+      ['2026-12-23', LEGAL_TEXTS],
+      ['2026-12-23', BOARD_TEXTS],
+      ['2026-12-24', BOARD_REPORTS_TEXTS],
+      ['2026-12-24', TRADES_TEXTS],
+      ['2026-12-24', GAMES_TEXTS],
+      ['2026-12-26', OVERLAY_SETTINGS_TEXTS],
+      ['2026-12-26', CHECKLIST_SETTINGS_TEXTS],
+    ] as const) {
+      const now = new Date(`${day}T15:00:00.000Z`)
+      await publishLegalTexts({ db: payload.db.drizzle, logger, now, texts })
+    }
+    const ids = [pages.privacy.id, pages.cookies.id]
+    const rowsOf = async (id: number) =>
+      content((await read(id)).body)
+        .flatMap((block) => (block.blockType === 'table' ? block.rows! : []))
+        .map(({ cells }) => cells!.map(({ text }) => text!))
+    const before = await Promise.all(ids.map(rowsOf))
+
+    const args = { db: payload.db.drizzle, payload, req: {} } as unknown as Parameters<typeof up>[0]
+    await upChecklistRow(args)
+
+    const [privacy, cookies] = await Promise.all(ids.map(rowsOf))
+    const row = (rows: string[][]) => rows.find(([key]) => key === 'ta-web:checklist-settings')!
+    expect(row(privacy!)).toEqual([
+      'ta-web:checklist-settings',
+      'Almacenamiento local, solo si cambias los ajustes de una checklist, su filtro de pasos o «Ocultar las que tengo» en la del Dofus Ocre',
+      'Recordar cómo quieres usar las checklists (qué paso se abre, qué se enseña en la lista y en cada paso, y el tamaño de la letra)',
+      'Hasta que lo borres o cierres sesión',
+    ])
+    expect(row(cookies!)).toEqual([
+      'ta-web:checklist-settings',
+      'Solo si cambias los ajustes de una checklist, su filtro de pasos o «Ocultar las que tengo» en la del Dofus Ocre. Recuerda cómo quieres usar las checklists (qué paso se abre, qué se enseña en la lista y en cada paso, y el tamaño de la letra). No te identifica',
+      'Hasta que lo borres o cierres sesión',
+    ])
+    for (const [index, rows] of [privacy!, cookies!].entries()) {
+      const other = (all: string[][]) => all.filter(([key]) => key !== 'ta-web:checklist-settings')
+      expect(other(rows)).toEqual(other(before[index]!))
+    }
+
+    const first = await everything(...ids)
+    await publishLegalTexts({ db: payload.db.drizzle, logger, texts: CHECKLIST_SETTINGS_ROW_TEXTS })
     expect(await everything(...ids)).toBe(first)
     expect(logger.warn).not.toHaveBeenCalled()
   })
