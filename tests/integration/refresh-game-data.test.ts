@@ -1,14 +1,20 @@
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import type { QuestData } from '@/lib/dofusdb/fetch-quest-data'
 import {
   GAME_DATA_COLLECTIONS,
   refreshGameData,
   rowFailures,
   type GameDataSummary,
 } from '@/lib/dofusdb/refresh-game-data'
-import type { RawAchievement, RawAchievementCategory, RawNpc, RawQuest } from '@/lib/dofusdb/types'
+import type {
+  QuestData,
+  RawAchievement,
+  RawAchievementCategory,
+  RawNpc,
+  RawQuest,
+} from '@/lib/dofusdb/types'
+import { fetchLatestGameData } from '@/lib/dofusdude/fetch-quest-data'
 import type { User } from '@/payload-types'
 
 import categories from '../fixtures/dofusdb/achievement-categories.json'
@@ -18,6 +24,7 @@ import mapPositions from '../fixtures/dofusdb/map-positions.json'
 import monsters from '../fixtures/dofusdb/monsters.json'
 import npcs from '../fixtures/dofusdb/npcs.json'
 import quests from '../fixtures/dofusdb/quests-steps.json'
+import { fixtureClient } from '../fixtures/dofusdude/client'
 
 import { createPanelUser, startPayload } from './payload'
 
@@ -159,5 +166,55 @@ describe('refreshGameData', () => {
     }
     const after = await payload.findByID({ collection: 'achievement-pages', id: page.id })
     expect(after.name).toBe('El nombre que eligió Torre')
+  })
+
+  it('si los datos nuevos no traen casi nada de lo guardado, no guarda nada', async () => {
+    const before = await payload.count({ collection: 'items' })
+    const other = dofusDb()
+    other.items = other.items.map((item) => ({ ...item, id: item.id + 5_000_000 }))
+
+    await expect(refresh(other)).rejects.toThrow(/objetos: faltan/)
+    expect(await payload.count({ collection: 'items' })).toEqual(before)
+  })
+
+  it('lo que ya faltaba en el refresco anterior no vuelve a contar', async () => {
+    const other = dofusDb()
+    const kept = other.items.length - 6
+    other.items = other.items.slice(0, kept)
+    await expect(refresh(other)).rejects.toThrow(/objetos: faltan 6/)
+
+    const run = await payload.create({
+      collection: 'game-data-refreshes',
+      data: {
+        trigger: 'script',
+        status: 'ok',
+        startedAt: new Date().toISOString(),
+        summary: { lost: { items: 4 } },
+      },
+    })
+    const summary = await refresh(other)
+    await payload.delete({ collection: 'game-data-refreshes', id: run.id })
+
+    expect(summary.lost).toMatchObject({ items: 6, quests: 0 })
+  })
+
+  it('guarda una versión de dofusdude y dice cuál es', async () => {
+    await cleanUp()
+    const summary = await refresh(await fetchLatestGameData(fixtureClient()))
+
+    expect(summary.version).toBe('3.8.4.9')
+    expect(rowFailures(summary)).toBe(0)
+    const { docs } = await payload.find({
+      collection: 'quests',
+      where: { dofusId: { equals: 2176 } },
+      depth: 1,
+    })
+    expect(docs[0]).toMatchObject({ name: 'Gobstinación groblin', levelMin: expect.any(Number) })
+    const needs = docs[0]!.needs!.items!.map(({ item, quantity }) => [
+      typeof item === 'object' ? item!.name : item,
+      quantity,
+    ])
+    expect(needs).toContainEqual(['Jabón groblin', 30])
+    expect(needs).toContainEqual(['Petaca de azufre', 30])
   })
 })

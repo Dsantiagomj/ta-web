@@ -172,7 +172,7 @@ export default defineRailway((ctx) => {
   // puede crear media: la tarea semanal solo existe en producción.
   if (dev) return project('ta-web', { resources: [postgres, web] })
 
-  // La tarea semanal que trae de DofusDB los datos del juego (pnpm data:refresh, que deja su
+  // La tarea semanal que trae los datos del juego de la última versión de dofusdude (pnpm data:refresh, que deja su
   // fila en «Refrescos de datos»). Railway arranca el contenedor a su hora, corre el comando y
   // lo apaga: entre una vez y otra no gasta nada, y la base no recibe consultas. No tiene fuente de
   // GitHub: el workflow de release sube el mismo commit que a la web con
@@ -192,7 +192,7 @@ export default defineRailway((ctx) => {
       // Ankama suele parchear el martes. Una vez por semana. Media hora antes del pg_dump de
       // db-backup (05:30 UTC); el volcado es una foto coherente aunque el refresco siga.
       cronSchedule: '0 5 * * 3',
-      // Cada petición a DofusDB se reintenta unos 2 minutos (REFRESH_DOFUSDB_RETRIES); si aun
+      // Cada descarga se reintenta alrededor de un minuto (src/lib/dofusdude/release.ts); si aun
       // así falla, el contenedor no se reinicia: queda en «Refrescos de datos» y lo repite la
       // semana siguiente o el botón del panel.
       restartPolicyType: 'NEVER',

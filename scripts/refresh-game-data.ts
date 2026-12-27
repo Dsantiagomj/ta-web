@@ -1,4 +1,4 @@
-// Refresca todos los datos del juego desde DofusDB (src/lib/dofusdb/refresh-game-data.ts):
+// Refresca todos los datos del juego  de la última versión de dofusdude (src/lib/dofusdb/refresh-game-data.ts):
 // misiones, objetos, monstruos, mazmorras, subzonas, logros y PNJ, con sus imágenes, y crea
 // los metalogros y páginas de logro que falten. Solo escribe lo que cambia y nunca toca la
 // «Corrección de Torre» ni lo que Torre escribió. Deja su fila en «Refrescos de datos»

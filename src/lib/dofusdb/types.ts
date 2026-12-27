@@ -215,6 +215,26 @@ export interface RawAchievementCategory {
   order?: number | null
 }
 
+/** Los datos del juego que guarda el refresco (refresh-game-data.ts). */
+export interface QuestData {
+  /** La versión de los datos, como «3.8.4.9». */
+  version?: string
+  quests: RawQuest[]
+  npcs: RawNpc[]
+  mapPositions: RawMapPosition[]
+  items: RawItem[]
+  monsters: RawMonster[]
+  /** Todas las subzonas y áreas: la zona de la misión y la de cada objetivo. */
+  subAreas?: RawSubArea[]
+  areas?: RawArea[]
+  /** Todos los logros: de ellos sale el logro de cada misión y su posición. */
+  achievements?: RawAchievement[]
+  /** Todas las categorías de logros: las zonas y grupos de los metalogros. */
+  achievementCategories?: RawAchievementCategory[]
+  /** Todas las mazmorras, con sus jefes: «Necesitarás en total» pinta el jefe. */
+  dungeons?: RawDungeon[]
+}
+
 /** Un logro del juego que pide este, directamente o a través de otro. */
 export interface MappedMetaAchievement {
   dofusId: number

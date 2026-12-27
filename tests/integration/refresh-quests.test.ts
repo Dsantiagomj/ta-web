@@ -1,10 +1,9 @@
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import type { QuestData } from '@/lib/dofusdb/fetch-quest-data'
 import { questStages } from '@/lib/dofusdb/quest-stages'
 import { refreshQuests } from '@/lib/dofusdb/refresh-quests'
-import type { RawQuest } from '@/lib/dofusdb/types'
+import type { QuestData, RawQuest } from '@/lib/dofusdb/types'
 import type { Dungeon, Item, Monster, Quest } from '@/payload-types'
 
 import unreferencedItems from '../fixtures/dofusdb/items-unreferenced.json'

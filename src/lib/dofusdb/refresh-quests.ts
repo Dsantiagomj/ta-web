@@ -3,7 +3,6 @@ import type { Payload } from 'payload'
 
 import type { Dungeon, Item, Monster, Quest } from '../../payload-types'
 import { mapWithConcurrency } from '../concurrency'
-import type { QuestData } from './fetch-quest-data'
 import { mapDungeon, mapItem, mapMonster } from './map-items-monsters'
 import { indexLookups, mapQuest } from './map-quest'
 import type {
@@ -14,6 +13,7 @@ import type {
   MappedQuestStage,
   QuantityByDofusId,
   QuestAchievement,
+  QuestData,
 } from './types'
 
 export interface UpsertCounts {

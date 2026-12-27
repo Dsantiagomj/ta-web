@@ -92,7 +92,7 @@ export const panelStrings = {
     ),
     achievements: correctable('Los logros de DofusDB. Cada página de logro enlaza uno.'),
     'game-data-refreshes':
-      'Cada vez que se trajeron de DofusDB los datos del juego: cuándo, quién y cómo acabó.',
+      'Cada vez que se trajeron los datos del juego: cuándo, quién y cómo acabó.',
     redirects:
       'Las direcciones viejas que llevan a la nueva. Se crean solas cuando publicas una ' +
       'página con otra dirección.',
@@ -728,7 +728,7 @@ export const panelStrings = {
     pages: { subject: 'Esta página', feminine: true },
   },
   /** «Corrección de Torre» en los datos de DofusDB (src/collections/torre-correction.ts). */
-  /** «Refrescos de datos»: traer de DofusDB los datos del juego (refresh-runs.ts). */
+  /** «Refrescos de datos»: traer los datos del juego (refresh-runs.ts). */
   gameDataRefresh: {
     singular: 'Refresco de datos',
     plural: 'Refrescos de datos',
@@ -754,7 +754,7 @@ export const panelStrings = {
     stale:
       'Se cortó antes de acabar (el proceso se paró). El siguiente refresco sigue donde se quedó.',
     // El recuadro de arriba de la lista (src/components/admin/GameDataRefresh.tsx).
-    title: 'Traer los datos de DofusDB',
+    title: 'Traer los datos del juego',
     help:
       'Los datos del juego se ponen al día solos una vez por semana. Si Ankama sacó algo ' +
       'nuevo y no quieres esperar, tráelos ahora: tarda unos minutos y tu «Corrección de ' +

@@ -2,10 +2,9 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import type { DofusDbClient } from '@/lib/dofusdb/client'
-import type { QuestData } from '@/lib/dofusdb/fetch-quest-data'
 import { importPickedItem } from '@/lib/dofusdb/item-picker'
 import { refreshGameData } from '@/lib/dofusdb/refresh-game-data'
-import type { RawItem, RawQuest } from '@/lib/dofusdb/types'
+import type { QuestData, RawItem, RawQuest } from '@/lib/dofusdb/types'
 
 import items from '../fixtures/dofusdb/items.json'
 import mapPositions from '../fixtures/dofusdb/map-positions.json'

@@ -28,7 +28,7 @@ export interface StartRefreshOptions {
   trigger: RefreshTrigger
   /** La cuenta del panel que lo lanzó. El refresco escribe sin cuenta igualmente. */
   requestedBy?: number
-  /** El refresco en sí; por defecto, el de verdad contra DofusDB. */
+  /** El refresco en sí; por defecto, el de verdad. */
   refresh?: (log: (message: string) => void) => Promise<GameDataSummary>
   log?: (message: string) => void
   now?: () => Date

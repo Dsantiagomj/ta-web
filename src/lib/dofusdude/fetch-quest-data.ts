@@ -1,10 +1,10 @@
 // Los datos del juego de una versión de dofusdude, con la forma que guarda el refresco
 // (src/lib/dofusdb/refresh-game-data.ts). Los archivos se descargan de uno en uno y de cada
 // fila se guardan solo los campos que se usan: juntos pesan unos 200 MB.
-import type { QuestData } from '../dofusdb/fetch-quest-data'
 import { objectiveNpcIds } from '../dofusdb/quest-stages'
 import type {
   LocalizedText,
+  QuestData,
   RawAchievementObjective,
   RawAchievementReward,
   RawMapPosition,
@@ -317,4 +317,10 @@ export async function fetchDofusdudeData(
       optimalPlayerLevel: row.optimalPlayerLevel,
     })),
   }
+}
+
+/** Los datos de la versión más nueva que está completa. */
+export async function fetchLatestGameData(client: DofusdudeClient): Promise<QuestData> {
+  const version = await client.latestVersion()
+  return { version, ...(await fetchDofusdudeData(client, version)) }
 }
