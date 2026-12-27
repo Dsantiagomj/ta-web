@@ -22040,8 +22040,7 @@
           "name": "needs_from_guides",
           "type": "boolean",
           "primaryKey": false,
-          "notNull": false,
-          "default": true
+          "notNull": false
         },
         "legacy_prefix": {
           "name": "legacy_prefix",
@@ -25866,8 +25865,7 @@
           "name": "version_needs_from_guides",
           "type": "boolean",
           "primaryKey": false,
-          "notNull": false,
-          "default": true
+          "notNull": false
         },
         "version_legacy_prefix": {
           "name": "version_legacy_prefix",

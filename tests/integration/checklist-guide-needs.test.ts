@@ -1,3 +1,4 @@
+import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 
@@ -127,6 +128,25 @@ it('una checklist nueva saca los objetos de las guías publicadas y les suma sus
     ['consumables', [['Pan de prueba', 2, undefined, undefined]]],
     ['equipment', [['Dofus de prueba', 1, undefined, true]]],
   ])
+})
+
+it('una fila escrita por el código anterior, sin el interruptor, cuenta como apagada', async () => {
+  const doc = await payload.create({
+    collection: 'checklists',
+    data: {
+      name: 'vieja',
+      slug: `${PREFIX}-vieja`,
+      order: 96,
+      state: 'published',
+      steps,
+      _status: 'published',
+    },
+  })
+  await payload.db.drizzle.execute(
+    sql`UPDATE checklists SET needs_from_guides = NULL WHERE id = ${doc.id}`,
+  )
+  const read = await readChecklist(payload, doc.slug)
+  expect(read!.checklist.steps![0].needs).toHaveLength(2)
 })
 
 it('con el interruptor apagado solo salen las filas guardadas', async () => {

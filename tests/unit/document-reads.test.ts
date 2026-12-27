@@ -102,6 +102,7 @@ const checklist = {
   id: 1,
   slug: 'pagina',
   name: 'La checklist',
+  needsFromGuides: true,
   state: 'published',
   kind: 'steps',
   soulsQuest: 1,

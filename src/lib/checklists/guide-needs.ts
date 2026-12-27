@@ -28,13 +28,17 @@ export interface QuestNeed<Item extends ItemKind = ItemKind> {
 }
 
 /** Las misiones de un paso que piden sus objetos en él: no las que solo se aceptan. */
-const doneQuests = (step: Step) =>
-  (step.quests ?? []).flatMap((row) => {
+function doneQuests(step: Step) {
+  const done = new Map<number, boolean>()
+  for (const row of step.quests ?? []) {
     const id = relationId(row.quest)
     // Una fila que vale por varias misiones («Misión de clase») no lleva: cada una pide otra cosa.
-    if (id === null || row.kind === 'take' || row.alternatives?.length) return []
-    return [{ id, optional: row.kind === 'optional' }]
-  })
+    if (id === null || row.kind === 'take' || row.alternatives?.length) continue
+    // Una misión repetida en el paso cuenta una vez, y obligatoria si lo es en alguna fila.
+    done.set(id, row.kind === 'optional' && done.get(id) !== false)
+  }
+  return [...done].map(([id, optional]) => ({ id, optional }))
+}
 
 const withoutKind = ({ typeId: _type, superTypeId: _superType, ...item }: ItemKind) => item
 
@@ -44,59 +48,73 @@ const claimKey = (item: number, quest: number) => `${item}#${quest}`
 const KEY_TYPE = 84
 const isKey = (ask: QuestNeed) => ask.item.typeId === KEY_TYPE
 
-/** Cuánto suman varias misiones: lo que no se gasta con cada una se lleva una sola vez. */
+/** Lo que no se gasta con cada misión se lleva una sola vez. */
+const onlyOnce = (asks: QuestNeed[]) => asks.every((ask) => ask.held || isKey(ask))
+const onlyHeld = (asks: QuestNeed[]) => asks.length > 0 && asks.every((ask) => ask.held)
+
+/** Cuánto suman varias misiones. */
 const total = (asks: QuestNeed[]) =>
-  asks.every((ask) => ask.held || isKey(ask))
+  onlyOnce(asks)
     ? Math.max(...asks.map((ask) => ask.quantity))
     : asks.reduce((sum, ask) => sum + ask.quantity, 0)
 
-/** En qué pasos sale lo que pide cada misión: los suyos, el primero obligatorio y el último. */
+/**
+ * En qué pasos sale lo que pide cada misión: el primero que la hace, el primero que la obliga y el
+ * último (de los que la obligan, si hay alguno).
+ */
 function questSteps(quests: { id: number; optional: boolean }[][]) {
   const places = new Map<number, { first: number; main?: number; last: number }>()
   quests.forEach((rows, n) => {
     for (const { id, optional } of rows) {
       const place = places.get(id) ?? { first: n, last: n }
       places.set(id, place)
-      place.last = n
+      if (!optional || place.main === undefined) place.last = n
       if (!optional) place.main ??= n
     }
   })
   return places
 }
 
+/** Una fila y si su objeto se lleva una sola vez, lo pida quien lo pida. */
+type Row = { need: Need; once: boolean }
+
 /**
  * Las filas de las guías y las guardadas de un paso. Un objeto sale una vez: una fila guardada del
  * mismo, sin otras opciones ni apartado (que tienen su propia marca), se suma a la de las guías.
  */
-function mergeRows(fromGuides: Need[], saved: Need[]): Need[] {
+function mergeRows(fromGuides: Row[], saved: Row[]): Need[] {
   const rows = [...fromGuides]
-  for (const need of saved) {
+  for (const added of saved) {
+    const { need } = added
     const item = relationId(need.item)
     const at = rows.findIndex(
       (row, n) =>
         n < fromGuides.length &&
         item !== null &&
-        relationId(row.item) === item &&
+        relationId(row.need.item) === item &&
         !need.alternatives?.length &&
-        !need.group &&
-        (row.countsInTotal === false) === (need.countsInTotal === false),
+        !need.group,
     )
     if (at < 0) {
-      rows.push(need)
+      rows.push(added)
       continue
     }
-    const row = rows[at]
+    const row = rows[at].need
+    const once = rows[at].once && added.once
     const [a, b] = [row.quantity ?? 1, need.quantity ?? 1]
-    const kept = Boolean(row.reusable && need.reusable)
     rows[at] = {
-      ...row,
-      quantity: kept ? Math.max(a, b) : a + b,
-      reusable: kept || undefined,
-      ...(need.note && { note: need.note }),
-      quests: [...(row.quests ?? []), ...(need.quests ?? [])],
+      once,
+      need: {
+        ...row,
+        quantity: once ? Math.max(a, b) : a + b,
+        countsInTotal: row.countsInTotal !== false || need.countsInTotal !== false,
+        reusable: (row.reusable && need.reusable) || undefined,
+        ...(need.note && { note: need.note }),
+        quests: [...(row.quests ?? []), ...(need.quests ?? [])],
+      },
     }
   }
-  return rows
+  return rows.map(({ need }) => need)
 }
 
 /** Las filas de «Necesitarás» de cada paso, en su orden: lo de las guías y las excepciones. */
@@ -112,7 +130,7 @@ export function stepsWithGuideNeeds(
   const claimed = new Set<string>()
   const questsOf = (need: Need, n: number) => {
     const own = (need.quests ?? []).flatMap((quest) => relationId(quest) ?? [])
-    return own.length ? own : quests[n].map(({ id }) => id)
+    return own.length ? [...new Set(own)] : quests[n].map(({ id }) => id)
   }
   steps.forEach((step, n) => {
     for (const need of step.needs ?? []) {
@@ -139,21 +157,34 @@ export function stepsWithGuideNeeds(
         if (!optional) row.optional = false
       }
     }
-    const fromGuides = [...rows.values()].map(({ asks, quests: ids, optional }): Need => ({
-      // Sin su tipo: solo dice en qué grupo va, y la página se guarda en una caché con tope.
-      item: withoutKind(asks[0].item) as Need['item'],
-      quantity: total(asks),
-      category: needCategory(asks[0].item),
-      countsInTotal: !optional,
-      ...(asks.every((ask) => ask.held) && { reusable: true }),
-      quests: ids,
+    const fromGuides = [...rows.values()].map(({ asks, quests: ids, optional }): Row => ({
+      once: onlyOnce(asks),
+      need: {
+        // Sin su tipo: solo dice en qué grupo va, y la página se guarda en una caché con tope.
+        item: withoutKind(asks[0].item) as Need['item'],
+        quantity: total(asks),
+        category: needCategory(asks[0].item),
+        countsInTotal: !optional,
+        ...(onlyHeld(asks) && { reusable: true }),
+        quests: ids,
+      },
     }))
-    const saved = (step.needs ?? []).flatMap((need): Need[] => {
+    const saved = (step.needs ?? []).flatMap((need): Row[] => {
       if (need.hidden) return []
-      if (need.quantity != null) return [need]
       const item = relationId(need.item)
       const asks = item === null ? [] : askedBy(item, questsOf(need, n))
-      return [{ ...need, quantity: asks.length ? total(asks) : 1 }]
+      // Mover un objeto a otro paso no cambia que se conserve ni que baste con uno.
+      const reusable = need.reusable || onlyHeld(asks)
+      return [
+        {
+          once: reusable || (asks.length > 0 && onlyOnce(asks)),
+          need: {
+            ...need,
+            quantity: need.quantity ?? (asks.length ? total(asks) : 1),
+            ...(reusable && { reusable }),
+          },
+        },
+      ]
     })
     return { ...step, needs: mergeRows(fromGuides, saved) }
   })

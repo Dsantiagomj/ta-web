@@ -160,6 +160,10 @@ export const checklistStrings = {
     },
     guideNeeds: {
       title: 'Lo que piden las guías',
+      automatic:
+        'Sale solo en la página. Añade una fila solo para cambiarlo: otro paso, otra cantidad, una nota, otra opción, algo que ninguna guía pide o algo que no debe salir.',
+      byHand:
+        'En esta checklist todavía no sale solo: añade una fila por cada objeto, con su cantidad.',
       noQuests: 'Añade misiones en «Misiones y logros» y aquí verás lo que piden sus guías.',
       loading: 'Cargando lo que piden las guías…',
       noGuide: 'Sin guía publicada',
@@ -283,9 +287,9 @@ export const checklistStrings = {
     needQuestsDescription: 'Las misiones que piden este objeto.',
     stepNeedQuestsDescription:
       'Las misiones que piden este objeto. Vacío: las del paso. Lo que diga esta fila vale en lugar de lo que piden sus guías.',
-    stepNeedsDescription:
-      'Lo que piden las guías de las misiones del paso sale solo. Añade una fila solo para cambiarlo: otro paso, otra cantidad, una nota, otra opción, algo que ninguna guía pide o algo que no debe salir.',
-    needQuantityDescription: 'Vacía: la que piden las guías de sus misiones.',
+    stepNeedsDescription: 'Los objetos que escribes tú. Arriba se ve lo que piden las guías.',
+    needQuantityDescription:
+      'Vacía: la que piden las guías de sus misiones, si salen solas en esta checklist; si no, una.',
     needHiddenDescription: 'Márcalo para que el objeto no salga, aunque lo pida la guía.',
     needItemDescription:
       'El objeto del juego. Si no es un objeto (kamas, un hechizo), deja el texto.',

@@ -513,7 +513,7 @@ export async function readChecklist(
     readSegmentGuides(payload, steps),
     readCaptures(payload, steps),
     // Con el interruptor apagado, sus filas guardadas son todavía la lista entera.
-    checklist.needsFromGuides === false ? new Map() : readGuideNeeds(payload, questIds),
+    checklist.needsFromGuides ? readGuideNeeds(payload, questIds) : new Map(),
   ])
   const linked = withSegmentGuides(checklist, segmentGuides)
 

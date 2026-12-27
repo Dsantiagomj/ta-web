@@ -21,6 +21,8 @@ type Loaded = { key: string; quests: QuestNeeds[] | null }
 export function StepGuideNeeds({ path }: { path: string }) {
   // Las misiones del paso como texto: el componente solo se pinta cuando cambian.
   const key = useFormFields(([fields]) => doneQuestIds(fields, path).join(','))
+  // Las checklists de antes todavía guardan la lista entera (src/collections/Checklists.ts).
+  const automatic = useFormFields(([fields]) => fields.needsFromGuides?.value === true)
   const apiUrl = useApiUrl()
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -45,6 +47,7 @@ export function StepGuideNeeds({ path }: { path: string }) {
   return (
     <div className="ta-gn">
       <p className="ta-gn__title">{t.title}</p>
+      <p>{automatic ? t.automatic : t.byHand}</p>
       <div role="status">
         {!key ? (
           <p>{t.noQuests}</p>
