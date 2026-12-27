@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d71d05162c813df0c1a8ae12b4393d4ec763f6bf487985bfa2740bb957759de4",
+  "pageVersion": "sha256:37002a58cfcf402e52dea2ff8d809588acb8697cd372c4f2b940def5445f863b",
   "claims": [
     {
       "id": "claim_e97b7faae96347829651241253151df3",
       "statement": "pnpm import:checklist-progresion reads the progression route from docs/research/checklist-progresion-1-200.md and the step numbering from docs/research/checklist-progresion-numeracion.json by default, refuses remote or production databases without their flags, and writes nothing without --apply.",
       "evidence": [
         {
-          "resource": "repo://package.json#L41-L41",
-          "version": "repo-lines-v1:sha256:77af08e6ab470c36090c0d122ec0c91d5c04646bdda7a2766675811fa1e22d2c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdhZjA4ZTZhYjQ3MGMzNjA5MGMwZDEyMmVjMGM5MWQ1YzA0NjQ2YmRkYTdhMjc2NjY3NTgxMWZhMWUyMmQyYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdhZjA4ZTZhYjQ3MGMzNjA5MGMwZDEyMmVjMGM5MWQ1YzA0NjQ2YmRkYTdhMjc2NjY3NTgxMWZhMWUyMmQyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTZmNzFlOGEzOWRlMTgyZjJkZDNjMDJmM2NkZjE2MGU2MWRmNmQ0YzdiMjFhOWFkMTY3NzFjMmZhMWZjY2MyMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODc3OGI1ZTc2N2JkMjE3OGVmODhjNTk1NGYyNmQyYjI1ZDI0ZDBhZTBkMWE5ZWFiZWFiMWQzZTc5NjFiMzVkYSJ9"
+          "resource": "repo://package.json#L35-L35",
+          "version": "repo-lines-v1:sha256:77af08e6ab470c36090c0d122ec0c91d5c04646bdda7a2766675811fa1e22d2c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdhZjA4ZTZhYjQ3MGMzNjA5MGMwZDEyMmVjMGM5MWQ1YzA0NjQ2YmRkYTdhMjc2NjY3NTgxMWZhMWUyMmQyYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdhZjA4ZTZhYjQ3MGMzNjA5MGMwZDEyMmVjMGM5MWQ1YzA0NjQ2YmRkYTdhMjc2NjY3NTgxMWZhMWUyMmQyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjg0ZjQ4NzYyOTNiNDZkMjViMThlODk2OTYwYTAxMzA5NDEwYTI1ODFmN2ZkMjI4MmNhNjg2ZmM5Y2VlMDU5YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTEyZDczYWVlOWQ2ZGVjZjE0YjY3ZGMyYzg3MDg1NTdmNWYxMTAxNzkwNGExODIwOTYzNWYzZTUyN2EwZmE2MCJ9"
         },
         {
           "resource": "repo://scripts/import/import-checklist-progression.ts#L1-L17",
@@ -16,7 +16,7 @@
         },
         {
           "resource": "repo://scripts/import/import-checklist-progression.ts#L43-L72",
-          "version": "repo-lines-v1:sha256:656a693d4956c9a64d186cdb477bc80e82f5d46b5db0b64bc198552c4e4eb619:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5OGNhM2ZlY2FmZTVjNzE5ZTg5OGNjZDMyN2E3MjM3MjIwNjBkZGVjM2ZkY2M0NDYwZmZhYWFlOTFhOWFiNDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmNzY4YjJjZmI3YjM4MWE4ZWEzMDYyMTgxMDQ2NWVlNGM4MmZjNDNiNGVkMzdlNGMyNDM2ZGM0NWU2ODdmMDYifQ"
+          "version": "repo-lines-v1:sha256:45586a52ea687a7a2269bec34a9c6415e96a07a55ecafda816a48c4216637671:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5OGNhM2ZlY2FmZTVjNzE5ZTg5OGNjZDMyN2E3MjM3MjIwNjBkZGVjM2ZkY2M0NDYwZmZhYWFlOTFhOWFiNDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmNzY4YjJjZmI3YjM4MWE4ZWEzMDYyMTgxMDQ2NWVlNGM4MmZjNDNiNGVkMzdlNGMyNDM2ZGM0NWU2ODdmMDYifQ"
         }
       ]
     },
@@ -187,8 +187,8 @@
       "statement": "pnpm import:checklist-captures runs scripts/import/import-checklist-captures.ts, which refuses remote or production databases without their flags and writes nothing without --apply; loadCaptures refuses a missing checklist or one with unpublished changes, writes the route change and the souls in one published save, and the script exits 1 listing the problems when there are any.",
       "evidence": [
         {
-          "resource": "repo://package.json#L40-L40",
-          "version": "repo-lines-v1:sha256:8b8e430f89e07b36e6674e4ad523ace2a6e45ba0e62e37ea567a99919c5357ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGI4ZTQzMGY4OWUwN2IzNmU2Njc0ZTRhZDUyM2FjZTJhNmU0NWJhMGU2MmUzN2VhNTY3YTk5OTE5YzUzNTdhZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGI4ZTQzMGY4OWUwN2IzNmU2Njc0ZTRhZDUyM2FjZTJhNmU0NWJhMGU2MmUzN2VhNTY3YTk5OTE5YzUzNTdhZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2M0ZTU5ZjdjYzk4M2I3NzEwZDViMzZkZDVkNDc0YTc1NGE1YTc5MzBhODFhZDkwYTkzMGE0ZTRiMDdjZThhNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmM2MGEyMGI4YTgyMmVlYzBkYzE4MmQyNzBiMmQwYjYwNjkyMmIxY2VhYzliNTBjMzU5N2M4OWY1NmE1ZjY3MiJ9"
+          "resource": "repo://package.json#L34-L34",
+          "version": "repo-lines-v1:sha256:8b8e430f89e07b36e6674e4ad523ace2a6e45ba0e62e37ea567a99919c5357ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGI4ZTQzMGY4OWUwN2IzNmU2Njc0ZTRhZDUyM2FjZTJhNmU0NWJhMGU2MmUzN2VhNTY3YTk5OTE5YzUzNTdhZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGI4ZTQzMGY4OWUwN2IzNmU2Njc0ZTRhZDUyM2FjZTJhNmU0NWJhMGU2MmUzN2VhNTY3YTk5OTE5YzUzNTdhZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzMwNDUzOTRkZDgyNGVkMjgwYTRjMDEzMzk2ZmQ0MTQ3MjUzYjM2MDBiYWRjZWYxM2FiODc4OWZmNTRkN2M1NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODY0NWNmOTAwZTlkMzY4NDM1NjgwZjI1MTRlZjc2M2YxN2Y3ZDNjNDE2MjcyZTllMjM4MDJmMGU3YWI5MTYwOSJ9"
         },
         {
           "resource": "repo://scripts/import/checklists/load-captures.ts#L19-L76",
@@ -260,7 +260,7 @@
         },
         {
           "resource": "repo://scripts/import/import-checklist-progression.ts#L42-L70",
-          "version": "repo-lines-v1:sha256:04d4939f930b4debf458339507e714f3d966c993d68a90daccd449f2fda47539:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0YzNmYmM5ZWJhNjM0ODQ3YWUyZTg0MWM2ZmQ0NjA4ZmJiODQ4MmUwYjRlNWVhMzA4ZjRkYmU2YTQ4MmFmMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5MjlkMzdlZjc5YTVkODc0MTBiYzhjNTIxMzE3NGEzNjRjZjgxYjFhYTVhMmQ5NWNiMjc5M2I2NzdkYTc5YTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiOThkYTFhYmIzYmM3NzAyN2YyMmY1OTI1OTY5Mjg3OTMzY2JlMDQ2MjlkYWI3Y2UwZjNhYzc2YTQ4YTZmNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjODU1OTI1ODA3ZWIxMDljNDBjYWMxYzVmOGRhNDk1ZGNiMjYwMjVjMjc0NTc3MTg3NjJlN2FiMGQ0NDRkN2YifQ"
+          "version": "repo-lines-v1:sha256:73879875f4fe18749f6e3a41aa06a121456b06111f733deece22ec03c64e4c57:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0YzNmYmM5ZWJhNjM0ODQ3YWUyZTg0MWM2ZmQ0NjA4ZmJiODQ4MmUwYjRlNWVhMzA4ZjRkYmU2YTQ4MmFmMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5MjlkMzdlZjc5YTVkODc0MTBiYzhjNTIxMzE3NGEzNjRjZjgxYjFhYTVhMmQ5NWNiMjc5M2I2NzdkYTc5YTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiOThkYTFhYmIzYmM3NzAyN2YyMmY1OTI1OTY5Mjg3OTMzY2JlMDQ2MjlkYWI3Y2UwZjNhYzc2YTQ4YTZmNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjODU1OTI1ODA3ZWIxMDljNDBjYWMxYzVmOGRhNDk1ZGNiMjYwMjVjMjc0NTc3MTg3NjJlN2FiMGQ0NDRkN2YifQ"
         },
         {
           "resource": "repo://scripts/stale-pages-notice.ts#L17-L28",
@@ -271,6 +271,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-27T09:00:26.865Z"
   }
 }

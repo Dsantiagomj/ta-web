@@ -1,11 +1,13 @@
 ---
 type: feature
 title: Member screens and account APIs
-description: The /entrar sign-in screens, the /cuenta tabs (Perfil, Personajes, Suscripción, Privacidad) and /cuenta/bienvenida, their guards and return paths, and the account APIs for the uploaded picture, characters, data export and account deletion.
+description: The /entrar sign-in screens, the /cuenta tabs (Resumen, Perfil, Personajes, Suscripción, Privacidad) and /cuenta/bienvenida, their guards and return paths, and the account APIs for the uploaded picture, characters, data export and account deletion.
 tags: [members, auth, account, privacy, ui]
 sources:
   - id: openwiki-source-32882daed4626a54a797b411
     resource: repo://src/app/(frontend)/cuenta/(pestanas)/layout.tsx
+  - id: openwiki-source-246060189f8afd4f26fb2d73
+    resource: repo://src/app/(frontend)/cuenta/(pestanas)/page.tsx
   - id: openwiki-source-39605bea5327164f6d86bdfa
     resource: repo://src/app/(frontend)/cuenta/(pestanas)/privacidad/page.tsx
   - id: openwiki-source-f6f8150bc9f7d5fc013cfd0d
@@ -60,6 +62,12 @@ sources:
     resource: repo://src/components/members/privacidad/BlockedCard.tsx
   - id: openwiki-source-484571243775bb9eedd961a5
     resource: repo://src/components/members/privacidad/SessionsCard.tsx
+  - id: openwiki-source-dccc1892a7d90c67c2f50b1b
+    resource: repo://src/components/members/resumen/Resumen.tsx
+  - id: openwiki-source-02e7bf32fd36d3f7fc6fb30f
+    resource: repo://src/components/members/resumen/rows.ts
+  - id: openwiki-source-f95386bbe614a73a928fcae6
+    resource: repo://src/components/ui/ScriptForm.tsx
   - id: openwiki-source-ac51b82b5b28292b2fe4793a
     resource: repo://src/lib/board/safety.ts
   - id: openwiki-source-97f564d33e5af3b713724937
@@ -90,14 +98,20 @@ sources:
     resource: repo://src/lib/members/require-member.ts
   - id: openwiki-source-c3f60a6b629325f1b9a3fbce
     resource: repo://src/lib/members/servers.ts
+  - id: openwiki-source-55a33bc05ac9a9e853ca925e
+    resource: repo://src/lib/members/summary.ts
   - id: openwiki-source-510d0101925e2f32bf4e5ebb
     resource: repo://tests/unit/blocked-card.test.tsx
   - id: openwiki-source-357bd6a5f5e4cdd5afdd32fd
     resource: repo://tests/unit/entrar-destination.test.tsx
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+  - id: openwiki-source-a26b8db1b8cc1f00e8e778ce
+    resource: repo://tests/unit/resumen.test.tsx
+  - id: openwiki-source-8aab273c584e9be4973438d3
+    resource: repo://tests/unit/script-form.test.tsx
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Member screens and account APIs
@@ -111,7 +125,7 @@ The member account system (see [Member accounts and sign-in](accounts-and-auth.m
                                                            ▼
                               no character? ─► /cuenta/bienvenida ─► next
                                                            │
-/cuenta (Perfil) · /cuenta/personaje · /cuenta/suscripcion · /cuenta/privacidad ◄┘
+/cuenta (Resumen) · /cuenta/perfil · /cuenta/personaje · /cuenta/suscripcion · /cuenta/privacidad ◄┘
 ```
 
 ## Guards and return paths
@@ -119,7 +133,7 @@ The member account system (see [Member accounts and sign-in](accounts-and-auth.m
 Both layouts (`src/app/(frontend)/entrar/layout.tsx`, `src/app/(frontend)/cuenta/layout.tsx`) are `force-dynamic`, set `robots: { index: false, follow: false }` and call `notFound()` unless `membersEnabled`. Next renders layouts and pages at once, so the guards in `src/lib/members/require-member.ts` repeat the 404 check before touching the session:
 
 - `requireMember(nextPath)` returns the signed-in account or redirects to `/entrar?next=<nextPath>`. Every `/cuenta` page calls it with its own path, so the member returns there after signing in.
-- `currentAccount` wraps `getAccount` in React's `cache`, so the tabs layout and the page read the account once per request.
+- `currentViewer` wraps `getViewer` and `currentAccount` wraps `getAccount` in React's `cache`, and `currentAccount` hands `getAccount` the viewer already read, so the tabs layout and the page read the session (one session query and one Premium query) once per request; `requireMember` goes through `currentAccount` too.
 - `redirectIfSignedIn(next)` runs on the `/entrar` screens: a signed-in member goes to `next` (or `/cuenta`), or first to `/cuenta/bienvenida` when no character exists yet.
 
 `safeNextPath` (`src/lib/members/client/next-path.ts`) accepts only a relative path on this site: no other origin, no `//host` or `/\host` (also when percent-encoded), no backslashes, controls or spaces, and nothing pointing back to `/entrar`, which would loop. Anything else falls back to `/cuenta`, so `/entrar` cannot act as an open redirect.
@@ -133,6 +147,8 @@ Each page decides on the server what its client form needs and passes it as valu
 - **Revisa tu correo** (`/entrar/revisa-tu-correo`): reads the address from `sessionStorage` (never the URL) and offers a resend that asks for Turnstile and waits 20 seconds between sends; the server also limits per email and per IP.
 - **Restablecer** (`/entrar/restablecer`) asks for the reset link and then shows «Revisa tu correo» in place; **Nueva clave** (`/entrar/nueva-clave`) holds the new password form, «Contraseña cambiada» and «Este enlace ya no sirve».
 
+The sign-in, sign-up, reset and profile forms are `ScriptForm`s (`src/components/ui/ScriptForm.tsx`): their `SubmitButton` stays disabled, without looking disabled, until React has hydrated, so Enter cannot post the form natively, and `useTypedBefore` copies whatever was typed or autofilled before hydration into the form's state.
+
 The Turnstile widget (`turnstile.tsx`) loads Cloudflare's script only when one of these forms mounts and only with a site key. Without a key (development) it sends no token, which the server accepts when it has no secret.
 
 ## /cuenta/bienvenida
@@ -141,9 +157,10 @@ The first stop after a new account signs in. `requireMember` guards it with its 
 
 ## /cuenta tabs
 
-`src/app/(frontend)/cuenta/(pestanas)/layout.tsx` frames the four tabs, Perfil, Personajes, Suscripción and Privacidad: the identity card on the left (Astrub banner, the account picture as an upload button, name (two lines at most, the full name as `title`; UX-12), the plan as a `PlanTag`, email and «Miembro desde…» from `memberSince`) and on the right the title, `AccountTabs` and the open tab. The tabs are real links with `aria-current="page"`, not a tablist, and one absolute indicator slides between them. When they do not fit (on a phone) the row scrolls sideways: `AccountTabs` sets `data-more` (`start`, `end` or `both`) so the side with more tabs fades out with a mask, and brings the active tab into view, at once on load and smoothly on a tab change unless reduced motion is on; only the row scrolls, never the page (UX-11). A `template.tsx` remounts the panel on each tab change so it enters with the `rise` animation. While a tab's link is pending, `AccountTabsFrame` swaps the panel for `AccountPanelSkeleton` (`useLinkStatus` inside each link, SA-08); it is a client decision rather than a `loading.tsx`, because a Suspense boundary would answer 200 before the tab asks for the session and the redirect to `/entrar` would stop being a 307. Each tab sets its own title through `accountTabMetadata` («Personajes · Tu cuenta»), so screen readers announce the change and history tells the tabs apart.
+`src/app/(frontend)/cuenta/(pestanas)/layout.tsx` frames the five tabs, Resumen, Perfil, Personajes, Suscripción and Privacidad: the identity card on the left (Astrub banner, the account picture as an upload button, name (two lines at most, the full name as `title`; UX-12), the plan as a `PlanTag`, email and «Miembro desde…» from `memberSince`) and on the right the title, `AccountTabs` and the open tab. The tabs are real links with `aria-current="page"`, not a tablist, and one absolute indicator slides between them. When they do not fit (on a phone) the row scrolls sideways: `AccountTabs` sets `data-more` (`start`, `end` or `both`) so the side with more tabs fades out with a mask, and brings the active tab into view, at once on load and smoothly on a tab change unless reduced motion is on; only the row scrolls, never the page (UX-11). A `template.tsx` remounts the panel on each tab change so it enters with the `rise` animation. While a tab's link is pending, `AccountTabsFrame` swaps the panel for `AccountPanelSkeleton` (`useLinkStatus` inside each link, SA-08); it is a client decision rather than a `loading.tsx`, because a Suspense boundary would answer 200 before the tab asks for the session and the redirect to `/entrar` would stop being a 307. Each tab sets its own title through `accountTabMetadata` («Personajes · Tu cuenta»), so screen readers announce the change and history tells the tabs apart.
 
-- **Perfil** (`/cuenta`): «Tú» (the account picture and the display name through `/api/auth/update-user`), the email row (`/api/auth/change-email`: the first link goes to the current address and, once opened, a second one to the new address; the pending message names both), the password row (`/api/auth/change-password`, only when the account has a password), linked Google and Discord accounts with link and unlink (when a row is too narrow, its buttons drop below the text, measured by a container query on the list; UX-09), and the Apariencia card (see [Theme and mode](../frontend/theme-and-mode.md#account-apariencia-card)). The page reads the theme and mode cookies for that card, resolving the theme with the account's Premium entitlement.
+- **Resumen** (`/cuenta`, since 2026-12-25): rendered entirely on the server with no client JavaScript. `readMemberSummary` (`src/lib/members/summary.ts`) runs the same reads as each feature's own page, with their visibility rules: the board's own posts, unread replies and unseen groups (when the board is on), the soul trades and their news (when trades are on), up to three checklist groups with the other members and the step the viewer is on, and the saved guides for Premium. `Resumen` (`src/components/members/resumen/`) draws «Pendiente de ti» (at most `SUMMARY_ROWS`, three, rows from each part, with a «Hay más…» link for a part that has more; «Todo al día…» when nothing waits) and then the cards «Tablero», «Intercambio de almas» (each only when that feature is on), «Grupos» and «Guías guardadas», each with an empty state and a link to its page. Without Premium the board and groups cards add a `PremiumLock` line and the saved guides card shows only the lock. Row images (board targets, souls, checklist eggs) come from the published caches, read only for parts that have rows; a read that fails gives the row the quest icon and goes to Sentry instead of breaking the page. A `?error` on `/cuenta` (provider linking used to return there) redirects to `/cuenta/perfil` with the same error.
+- **Perfil** (`/cuenta/perfil`): «Tú» (the account picture and the display name through `/api/auth/update-user`), the email row (`/api/auth/change-email`: the first link goes to the current address and, once opened, a second one to the new address; the pending message names both), the password row (`/api/auth/change-password`, only when the account has a password), linked Google and Discord accounts with link and unlink (when a row is too narrow, its buttons drop below the text, measured by a container query on the list; UX-09), and the Apariencia card (see [Theme and mode](../frontend/theme-and-mode.md#account-apariencia-card)). The page reads the theme and mode cookies for that card, resolving the theme with the account's Premium entitlement.
 - **Personajes** (`/cuenta/personaje`): one card per character, with name, server, sex and class, grouped by server when the characters play on more than one. The card shows the class head, name and server and one «Editar personaje» that opens the full form below; without a real character (none, or the provisional one without class) the form starts open. A free member can edit only the writable character and sees a Premium slot for more; a Premium member can create more. Saving dispatches `ACCOUNT_CHANGED_EVENT` (`announceAccountChange`) so the header's account menu fetches `/api/me` again and shows the new character or drops «Crea tu personaje». See [Characters and the active character](characters.md).
 - **Suscripción** (`/cuenta/suscripcion`): `PlanCard` with the account's plan (free, Premium or lapsed) and what it includes, among it the devices at once, read from `freeSessionLimit` for the free plan (see [Premium and billing](premium-and-billing.md)).
 - **Privacidad** (`/cuenta/privacidad`): open sessions, the people the member blocked (only when there are any), data download and account deletion. The page reads the sessions on the server with only the columns it shows (device from the user agent, last activity, which one is current), so a session token never reaches the browser. «Cerrar sesión en todos» calls `/api/auth/revoke-sessions` after a confirmation, first handing over to progress sync like the header's sign-out (`prepareSignOut`, whose question about progress left out of the account appears above the confirmation); there is no per-session sign-out. The card also states the device limit: a free account sees how many devices it may keep signed in (`freeSessionLimit`; signing in on another closes the oldest) and a `PremiumLock` line, a Premium account that it has no limit. With the notice board or soul trades on, the page reads `mutedPeople` and `BlockedCard` lists each blocked person with the character name and head they saw and the date; «Desbloquear» calls `DELETE /api/tablero/bloqueos/<id>` (see [Notice board](notice-board.md) and [Soul trades](soul-trades.md)). The export and deletion cards name what the board and the trades add to the file and to what is deleted, only for the features that are on.
@@ -183,7 +200,7 @@ In the Privacidad tab, `useAccountCode` (`AccountCode.tsx`) drives this for both
 
 ## Tests
 
-- Unit: `member-require`, `member-next-path`, `member-layouts`, `member-character`, `appearance-card`, `account-tabs-pending` (the panel skeleton while a tab is pending), `privacidad-components` (the code field and the export and delete cards), `blocked-card` (the blocked people and unblocking), `entrar-destination` (the destination lead on sign-in and sign-up).
+- Unit: `resumen` and `resumen-rows` (the Resumen cards, rows, locks and a failed image read), `script-form` (every form without `action` goes through `ScriptForm`), `member-require`, `member-next-path`, `member-layouts`, `member-character`, `appearance-card`, `account-tabs-pending` (the panel skeleton while a tab is pending), `privacidad-components` (the code field and the export and delete cards), `blocked-card` (the blocked people and unblocking), `entrar-destination` (the destination lead on sign-in and sign-up).
 - Integration, against Postgres: `member-perfil`, `member-personaje`, `member-profiles`, `member-avatar`, `member-account-data`, `member-account`, `member-deletion-races` (deleting an account while its data is being written), `member-gone` (routes answering 401 for an account deleted mid-request), `member-entrar-links`, `member-access-matrix`.
 - E2E (`cuentas` project): `cuentas-entrar`, `cuentas-perfil`, `cuentas-personaje`, `cuentas-privacidad`, `cuentas-metadatos` (noindex on every member screen and the tab titles), `cuentas-menu`, `cuentas-cabecera`.
 

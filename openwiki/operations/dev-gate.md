@@ -15,6 +15,10 @@ sources:
     resource: repo://src/lib/dev-gate/dev-gate.ts
   - id: openwiki-source-2ce84534e6026072681beb8b
     resource: repo://src/lib/dev-gate/robots.ts
+  - id: openwiki-source-516f97ca8da44864fbc5a19e
+    resource: repo://src/lib/site/form-fields.ts
+  - id: openwiki-source-2cfe7f970166452219059a29
+    resource: repo://src/lib/site/raw-query.ts
   - id: openwiki-source-f34ac1e549d94dc3ac475ae4
     resource: repo://src/proxy.ts
   - id: openwiki-source-92d3ab1ac58352db5a7208ba
@@ -23,12 +27,18 @@ sources:
     resource: repo://tests/e2e-dev-gate/gate.spec.ts
   - id: openwiki-source-cd6d0cbf6430870fd37a8762
     resource: repo://tests/unit/dev-gate.test.ts
+  - id: openwiki-source-65c1e3ca9e289757d9958014
+    resource: repo://tests/unit/form-fields.test.ts
+  - id: openwiki-source-bb7ca71e42e4e2f0997a796e
+    resource: repo://tests/unit/proxy-form-fields.test.ts
+  - id: openwiki-source-bced2b29d231e34fb902625b
+    resource: repo://tests/unit/raw-query.test.ts
   - id: openwiki-source-299f708a96902b808ff05ee6
     resource: repo://tests/unit/robots.test.ts
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 
@@ -36,7 +46,7 @@ verified:
 
 The `dev` deployment runs the same build as production with `APP_ENV=dev` (or Railway's `RAILWAY_ENVIRONMENT_NAME=dev`). Since 2026-11-05 it is public: nothing asks for credentials. It is kept out of search engines instead. Until that date the same proxy put the whole site behind basic auth; it was dropped once Torre had his own panel account (`docs/legacy/infra.md`, sections 1 and 7).
 
-The code lives in `src/lib/dev-gate/` and `src/proxy.ts`. In production, locally and in CI none of it changes anything. In every environment the proxy also runs a chain of answers, first match wins: a 403 for the crawlers in `BLOCKED_CRAWLERS` on anything but `robots.txt`, then, with `PANEL_URL` set, the panel-host answers (see [Panel host](panel-host.md)), a 301 from `/api/media/file/<name>` to the CDN domain when `MEDIA_BASE_URL` is set (see [Media storage](../media/storage.md)), then it redirects the bare domain to `www`, answers a CDN-cached public `/api` route asked with parameters it does not read with an uncached 307 to the same route without them (`publicQuery` in `src/lib/site/public-query.ts`, site host only), answers old Squarespace URLs with a redirect or a 410, answers an address Torre changed with one 308 to the new one, and sends unknown addresses to an uncached 404 (see [Request pipeline](../architecture/request-pipeline.md)); the redirects are described in [Legacy redirects and SEO](redirects-and-seo.md). The `noindex` header goes on top of whichever response the proxy returns; the panel's own host gets it in every environment. After it, documents that are not a redirect or a crawler's 403 also get the blocking Content-Security-Policy (see [Security headers and CSP](security-headers-and-csp.md)).
+The code lives in `src/lib/dev-gate/` and `src/proxy.ts`. In production, locally and in CI none of it changes anything. In every environment the proxy also runs a chain of answers, first match wins: a 403 for the crawlers in `BLOCKED_CRAWLERS` on anything but `robots.txt`, then, with `PANEL_URL` set, the panel-host answers (see [Panel host](panel-host.md)), then a site page request carrying account form fields goes back to the same page without them (`formFieldsRedirect` in `src/lib/site/form-fields.ts`: a 303 for a plain POST to `/entrar`, `/cuenta` or `/grupo`, a 307 for an address with `password` fields or, on those pages, `email`, `acceptTerms` or `profile`), a 301 from `/api/media/file/<name>` to the CDN domain when `MEDIA_BASE_URL` is set (see [Media storage](../media/storage.md)), then it redirects the bare domain to `www`, answers a CDN-cached public `/api` route asked with parameters it does not read with an uncached 307 to the same route without them (`publicQuery` in `src/lib/site/public-query.ts`, site host only, reading the query as it arrived from the `x-ta-raw-query` header that `src/lib/site/raw-query.ts` copies before Next rewrites it), answers old Squarespace URLs with a redirect or a 410, answers an address Torre changed with one 308 to the new one, and sends unknown addresses to an uncached 404 (see [Request pipeline](../architecture/request-pipeline.md)); the redirects are described in [Legacy redirects and SEO](redirects-and-seo.md). The `noindex` header goes on top of whichever response the proxy returns; the panel's own host gets it in every environment. After it, documents that are not a redirect or a crawler's 403 also get the blocking Content-Security-Policy (see [Security headers and CSP](security-headers-and-csp.md)).
 
 ## Detecting dev
 

@@ -6,8 +6,8 @@ tags: [frontend, theming, entitlements, client-island, accessibility]
 sources:
   - id: openwiki-source-baf8ef0ad43916de8d10e9b0
     resource: repo://scripts/build-mode-eggs.ts
-  - id: openwiki-source-246060189f8afd4f26fb2d73
-    resource: repo://src/app/(frontend)/cuenta/(pestanas)/page.tsx
+  - id: openwiki-source-479aa96a55ae0e1b0d2a193e
+    resource: repo://src/app/(frontend)/cuenta/(pestanas)/perfil/page.tsx
   - id: openwiki-source-7a2845694b67f1018000b585
     resource: repo://src/app/(frontend)/layout.tsx
   - id: openwiki-source-d622899b4a386bcb78708a5f
@@ -68,10 +68,10 @@ sources:
     resource: repo://tests/unit/theme-picker.test.tsx
   - id: openwiki-source-ca22a46c7864184d49dc01b8
     resource: repo://tests/unit/theme.test.ts
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Theme and mode
@@ -154,7 +154,7 @@ Styles live in `theme-picker.css`, imported by `site.css`.
 
 ## Account Apariencia card
 
-`AppearanceCard` (`src/components/members/perfil/AppearanceCard.tsx`, on the `/cuenta` profile tab) offers the same two settings to a signed-in member, saved on the device with the same cookies. The mode is a radio group of Claro, Oscuro and Sistema, each with a thumbnail of the home page (Sistema shows both halves); the themes are swatches with the emblem, the free ones and then the Premium ones, in the header's order. The Premium themes always show, so a free member sees what they look like, but without Premium their radios are disabled with a lock and a `PremiumLock` line («Estos temas son de Premium.») linking to `/premium`. The page reads the saved cookies for the initial values: `resolveModePreference` for the mode and `resolveTheme` with the account's entitlement for the theme, so a free member's card starts on Amakna. `useAppearance` (`src/components/theme-picker/use-appearance.ts`) applies a choice with `applyModePreference` or `changeTheme` and watches `data-mode`, `data-mode-pref` and `data-theme` on `<html>`, so a change made elsewhere shows in the card; it reads a Premium theme on `<html>` as Amakna without the entitlement (a stale or forged hint), and the swatches paint in the mode actually shown. See [Member screens](../members/member-screens.md).
+`AppearanceCard` (`src/components/members/perfil/AppearanceCard.tsx`, on the Perfil tab at `/cuenta/perfil`, since «Resumen» took `/cuenta` on 2026-12-25) offers the same two settings to a signed-in member, saved on the device with the same cookies. The mode is a radio group of Claro, Oscuro and Sistema, each with a thumbnail of the home page (Sistema shows both halves); the themes are swatches with the emblem, the free ones and then the Premium ones, in the header's order. The Premium themes always show, so a free member sees what they look like, but without Premium their radios are disabled with a lock and a `PremiumLock` line («Estos temas son de Premium.») linking to `/premium`. The page reads the saved cookies for the initial values: `resolveModePreference` for the mode and `resolveTheme` with the account's entitlement for the theme, so a free member's card starts on Amakna. `useAppearance` (`src/components/theme-picker/use-appearance.ts`) applies a choice with `applyModePreference` or `changeTheme` and watches `data-mode`, `data-mode-pref` and `data-theme` on `<html>`, so a change made elsewhere shows in the card; it reads a Premium theme on `<html>` as Amakna without the entitlement (a stale or forged hint), and the swatches paint in the mode actually shown. See [Member screens](../members/member-screens.md).
 
 ## Browser bar color
 

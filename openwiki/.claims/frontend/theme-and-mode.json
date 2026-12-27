@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:82d4575d3b8b5874d942447a14493e67c2aa7668dfa07d7c5fb8ab3c70141e59",
+  "pageVersion": "sha256:357f7552f494378397a3932820209633986cd050001d6d5469c756763e36842b",
   "claims": [
     {
       "id": "claim_92ab8b9517774c839722914f676295d4",
@@ -49,8 +49,8 @@
       "statement": "The frontend layout reads no cookies and always renders the default theme and mode (Amakna dark); the E2E test checks the server renders Amakna dark even with cookies for another theme.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/layout.tsx#L69-L77",
-          "version": "repo-lines-v1:sha256:c5f4e4edceeed0b54c3816e7defb80b92a5b9ad0c4f501ff841e19ef7afd683d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTcyMTZlOGU5YzBhMWE2OGQwNmMyZmJhYTVmZDIxMzk0ODJiOGVmZDBhMTkzMTViOTE1ZTZjY2U4NDlkODlkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjkwNmM4MTJlZGEwMTdlZTAzNzA2Y2ZmNDQ3Y2YyODZiZjMxOWQ4YzNhMThlMGU3OGU3MjgyYWM2NjczOTgxOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDNlZDk4ZjkwN2ZmYzBhZGUwMjg0MWY4MmVkOWVkMWM4MDc3MzdhOTJlYTU1YjdjMGJlMjFkNjdmYWQ4MDE3MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTQzNjIwMTk3ZDM0Yzk2MTM0NzJjNjE4ODYzOTdlZDk0ZTgxY2QwZTM0MWU3YWQwOGY1NDUyM2U0NDk4OTMzNyJ9"
+          "resource": "repo://src/app/(frontend)/layout.tsx#L72-L80",
+          "version": "repo-lines-v1:sha256:c5f4e4edceeed0b54c3816e7defb80b92a5b9ad0c4f501ff841e19ef7afd683d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTcyMTZlOGU5YzBhMWE2OGQwNmMyZmJhYTVmZDIxMzk0ODJiOGVmZDBhMTkzMTViOTE1ZTZjY2U4NDlkODlkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjkwNmM4MTJlZGEwMTdlZTAzNzA2Y2ZmNDQ3Y2YyODZiZjMxOWQ4YzNhMThlMGU3OGU3MjgyYWM2NjczOTgxOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDNlZDk4ZjkwN2ZmYzBhZGUwMjg0MWY4MmVkOWVkMWM4MDc3MzdhOTJlYTU1YjdjMGJlMjFkNjdmYWQ4MDE3MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWY2MzVlNTJhNmYzYmQwY2E0NjYxNmNkYjdjYThlNzljODZlNDFkMmZhMWQxYzEyNDk2YTU1ZjZlYjExYjdlOCJ9"
         },
         {
           "resource": "repo://tests/e2e/temas.spec.ts#L36-L54",
@@ -143,7 +143,7 @@
       "statement": "The site header renders the «Apariencia» ThemePicker, which contains the ModeToggle island, so the mode switch is on every public page.",
       "evidence": [
         {
-          "resource": "repo://src/components/site/SiteHeader.tsx#L154-L154",
+          "resource": "repo://src/components/site/SiteHeader.tsx#L115-L115",
           "version": "repo-lines-v1:sha256:ee841a6faa22e1c221b7762312514e42847aa7649242d4a836dfb59926d153a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWU4NDFhNmZhYTIyZTFjMjIxYjc3NjIzMTI1MTRlNDI4NDdhYTc2NDkyNDJkNGE4MzZkZmI1OTkyNmQxNTNhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWU4NDFhNmZhYTIyZTFjMjIxYjc3NjIzMTI1MTRlNDI4NDdhYTc2NDkyNDJkNGE4MzZkZmI1OTkyNmQxNTNhNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTkzNmI0NGFmZWE4MTMyODc3NzYwNGNkYzcyMjk5OTU1NjIzNGE1NTc5NGM1Y2Y2ZDc4OTFjZGQ0NTlmZDg1OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGMyZjVmZDEzN2E3NDFhNzAzOGZmZjkyNDEyNWFjZjE2Y2RkYmU4Yzg1OTI2YmI5YmJmZDlkZWIyMDU2NzYwNyJ9"
         },
         {
@@ -307,7 +307,7 @@
       "statement": "Signed-in members do not see the header's «Apariencia» control: CSS hides it when the header actions contain the account button, whose menu carries the mode switch instead.",
       "evidence": [
         {
-          "resource": "repo://src/components/site/site.css#L2266-L2269",
+          "resource": "repo://src/components/site/site.css#L2236-L2239",
           "version": "repo-lines-v1:sha256:5cf7f41d6eac822c45e2756fd6571e77ab03c527025e1702c30cf6c8e20105f5:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTRhOTE3NTNlYjVhNWY4NjhkZGNiOWFjMzc1NDI0MWQ2MTAwYTc2NjQ5NzYzNjIzNGVmMzBiZWMxMTI0OTg2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWEzNzA4YzhhMGMwY2RkNDNjNDcxY2FjZWNjYmVhZGE4ZDEyMTExMzAyYWM1MWVjOTRhYWM3YjUyZDJjMGJiMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTc2OTAwMzA3MzkxNmZkOWZiN2M0NzcwZGQ0N2Y3NjAzMzE3Y2NkOTdlMjlhN2IyZTFmYTBiOTIyNjJmOTQ1MyJ9"
         }
       ]
@@ -317,8 +317,8 @@
       "statement": "The account's AppearanceCard offers Claro, Oscuro and Sistema plus the free and then the Premium themes, starting from the saved cookies with the theme resolved by the account's entitlement; without Premium the Premium themes show disabled with a lock and a PremiumLock line, and useAppearance applies choices with applyModePreference or changeTheme while observing data-mode, data-mode-pref and data-theme so changes made elsewhere show in the card.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/cuenta/(pestanas)/page.tsx#L26-L34",
-          "version": "repo-lines-v1:sha256:e279cb9abd17fa2a33afbcbe6e7274708aaf3dd7dc636747e51c8b371977a327:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTkyNzYxZGQzOWU5YjA4ZWNjMmE4MjQ0N2EwNDMzN2MzMTkzOGEzMTE2MjYzNTI1NTNiMjA1ZjNlMGRkMWIzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdhZDZhN2JhYWRiNzA4MDM0NTc0ZWUwNDBjYjhmMDVlNzk5NWNlNTA0OTRlMjJmNTIwNmU5YTBhMTY3ZmJkZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjkxNzg0MjU2MmQ0ZTNjN2ZjZmFhMDk3YWI4N2Q5M2NiZDFhNTI1ODU2OGQ4ODMyNDQ2ZWM2NTI4M2RjYTllNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWQ5Y2ZjOTVmZGRmYzc5YzIwNzE2NGE4MzlkNmFmNDg5ZjMwYzI2MjAwZmMwMzM3YmUzYjk4OTg5N2Q0ZjA2YSJ9"
+          "resource": "repo://src/app/(frontend)/cuenta/(pestanas)/perfil/page.tsx#L26-L35",
+          "version": "repo-lines-v1:sha256:87eb035983cbeb861ca956ee98073e9ce23cd44614a73b477ac5fef02df77da1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5Mjc2MWRkMzllOWIwOGVjYzJhODI0NDdhMDQzMzdjMzE5MzhhMzExNjI2MzUyNTUzYjIwNWYzZTBkZDFiM2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwNTcyYWZkZWRjN2ViZTA1MmZkYmZmZmFhZTdlMjkwNzYyNWU1MmM3M2YzMDIwMWM3OGExM2E3MTcyNjUzY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1MWFiNDcxZTc4MTYzZjg0Y2MzODk1NzE3NDAwNmQ2YzczOTE4OGVlMWNkZDgzODRlMzA1NTFiZDU5M2VjZmYifQ"
         },
         {
           "resource": "repo://src/components/members/perfil/AppearanceCard.tsx#L22-L136",
@@ -371,7 +371,7 @@
       "statement": "The proxy's 410 page reads the theme cookie and draws Amakna or Arcano, falling back to Amakna for a Premium or unknown theme because it cannot know whether the visitor is Premium.",
       "evidence": [
         {
-          "resource": "repo://src/proxy.ts#L258-L262",
+          "resource": "repo://src/proxy.ts#L283-L287",
           "version": "repo-lines-v1:sha256:2478eea2586d316d2e659a4c1c2298d36065c4125e551ca07694a8b2a6961c6d:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQwM2Y2MGVlMWUyOTA2YWE2Y2RiZWQxZWFjNzNjZjZjMmQxYzRmNWViYjJiZGU4ZGVmYTczNTI2NWE5NTU1YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTZmODNlZGQ3ZjA2ZjEwMTFkZmYzY2FjMTFmMjhhY2RmOTU5NjM3ZGY2MzlhZWIzMGUyZjIyYmUwNzBjNzU4NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmIyNThkMjU0ZGI3MDJhNWY0MjBiOTcyNTcyMzMyMDllNGZmOTU0M2NiMGE3ZTAyMTdlMTJmMWY2Y2VmYWU5MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTIwMzk3YjI2MWQ4ZDI2ZGFmNzFhODBkZjc0MjJhMjMyN2NiMGQ2MDk3YTFkNjQzYjI4ZWY5NmE1ZjMxZjViOCJ9"
         }
       ]
@@ -399,11 +399,11 @@
       "statement": "runModeScript runs the head's mode script again when html lacks data-js, because on an error or 404 page React paints the layout in the browser, where the drawn script never runs and the page stayed Amakna dark.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/layout.tsx#L79-L79",
-          "version": "repo-lines-v1:sha256:656791bb3a720b0fac79f2b3ca34aba4d8b4b80d615eb86b82408f3de4dcb9b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjU2NzkxYmIzYTcyMGIwZmFjNzlmMmIzY2EzNGFiYTRkOGI0YjgwZDYxNWViODZiODI0MDhmM2RlNGRjYjliNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjU2NzkxYmIzYTcyMGIwZmFjNzlmMmIzY2EzNGFiYTRkOGI0YjgwZDYxNWViODZiODI0MDhmM2RlNGRjYjliNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDI1YzljOGRmMWEwNWYxNDE5Yjc4NWZjOWE3OTcyODcyMWU0OTBjNjFjMDAzZWU0NjcwZmZmYmY2ZjU4NTc2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTlmMDU2Njc0YzAyMWY4NWMwODk2ZjJkNTU3NmYwMWQ3ZjgxZjVhMDIxYWI3MzgyNDEwZjkzMDI4ZmY4MDI2ZSJ9"
+          "resource": "repo://src/app/(frontend)/layout.tsx#L82-L82",
+          "version": "repo-lines-v1:sha256:656791bb3a720b0fac79f2b3ca34aba4d8b4b80d615eb86b82408f3de4dcb9b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjU2NzkxYmIzYTcyMGIwZmFjNzlmMmIzY2EzNGFiYTRkOGI0YjgwZDYxNWViODZiODI0MDhmM2RlNGRjYjliNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjU2NzkxYmIzYTcyMGIwZmFjNzlmMmIzY2EzNGFiYTRkOGI0YjgwZDYxNWViODZiODI0MDhmM2RlNGRjYjliNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDI1YzljOGRmMWEwNWYxNDE5Yjc4NWZjOWE3OTcyODcyMWU0OTBjNjFjMDAzZWU0NjcwZmZmYmY2ZjU4NTc2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzBjOWFjMmNlZmE5ODUwZGVjODBlZGFlYTJhZTllN2I0NmJiOWM1OGNkMjdmNDBlM2M0YTFiMjQ2MzVlMWU2NyJ9"
         },
         {
-          "resource": "repo://src/components/site/HeaderIsland.tsx#L97-L98",
+          "resource": "repo://src/components/site/HeaderIsland.tsx#L96-L97",
           "version": "repo-lines-v1:sha256:0dc47ee3cd765e44bfbeb0cb554c04688e7d084253c5ac93820f54eb964a5b9e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjk1MDExYTE5NjExMTA5ZDZjZDBlYjk5ZTRiOWFkM2FkYWVlZDU4YWE0MzlhYTM4MjhlNGIxYzBiODI5NzBkNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZlMjRmNmM0ZmUyMTI4MGZmNTBhZjZiNWEwZjZhYzE5NzVlYWU4NGJjNTFmMDkxZDdlNjVlZWRhNjcwM2U4NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzMzNjRjMWE2MThlMWRlMzk5NGE0NDcxYWQwNDczMTBmN2Y0MTNkMjQ2ZWU2YTAwYjljNzJlZDRjODVlYTIzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODMzMTJiMDJjNDZjOTY2Y2ZlNjVmMjlkZmZjMzcxMzgyZTBkZGUxYTlhYWY2NTliZmUyY2NkNmFiODkwMmI2MyJ9"
         },
         {
@@ -429,6 +429,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-25T09:00:32.948Z"
+    "at": "2026-12-27T09:00:26.865Z"
   }
 }

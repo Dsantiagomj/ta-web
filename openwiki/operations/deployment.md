@@ -10,6 +10,8 @@ sources:
     resource: repo://.github/workflows/release.yml
   - id: openwiki-source-42271e2e50bb89647a0cb594
     resource: repo://.github/workflows/smoke.yml
+  - id: openwiki-source-7c03237a6b57ffb3e526a51b
+    resource: repo://.nvmrc
   - id: openwiki-source-d60a6f0f1e9b6eab797ff859
     resource: repo://.railway/railway.ts
   - id: openwiki-source-2615540ec7553288b52f775d
@@ -36,10 +38,10 @@ sources:
     resource: repo://tests/unit/start-script.test.ts
   - id: openwiki-source-3cc3bac17c893a0f803fb3a1
     resource: repo://tests/unit/wait-for-database.test.ts
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Deployment and releases
@@ -62,7 +64,7 @@ The service is described as code with `railway/iac`. Railway does not read this 
 
 | Setting | Value |
 |---|---|
-| Builder | Railpack, `RAILPACK_NODE_VERSION=24.22.3` |
+| Builder | Railpack, with Node taken from `.nvmrc` (the `24` line), as in CI. `RAILPACK_NODE_VERSION` is not declared: Railpack applies it and then replaces it with what mise reads from `.nvmrc`, so it had no effect (`docs/legacy/infra.md`, checked with `railpack info` on 2026-12-25) |
 | Build | `pnpm build` |
 | Start | `node --no-deprecation --max-semi-space-size=16 node_modules/next/dist/bin/next start`: Next without pnpm in front, because with `pnpm start` the pnpm process stayed alive only to launch it, 0.14 GB that Railway bills. The flags are those of `pnpm start` in `package.json`: no deprecation warnings and V8's new-object space capped at 16 MB |
 | Memory | `MALLOC_ARENA_MAX=2`: glibc creates up to eight malloc arenas per core and never returns what is left loose in each, so the Next process took 970 MB with a 160-310 MB heap (measured in production on 2026-12-03) |
@@ -89,7 +91,7 @@ Only `production` declares the `game-data` service (`resources: [postgres, web, 
 | Setting | Value |
 |---|---|
 | Source | None: the release workflow deploys it with the web |
-| Build | Railpack with `RAILPACK_NODE_VERSION=24.22.3`; the build command only echoes, because `payload run` transpiles the script and the Next build is not needed |
+| Build | Railpack with Node from `.nvmrc`; the build command only echoes, because `payload run` transpiles the script and the Next build is not needed |
 | Start | `pnpm data:refresh --schedule` |
 | Cron | `0 5 * * 3`: Wednesdays at 05:00 UTC (midnight in Colombia), after Ankama's usual Tuesday patch and half an hour before the `db-backup` dump at 05:30 UTC |
 | Restart policy | `NEVER`: each DofusDB request already retries for about 2 minutes; a run that still fails is not restarted and stays in «Refrescos de datos» until next week or the panel's «Traer ahora» |
@@ -100,18 +102,18 @@ Railway starts the container at the scheduled time, runs the command and stops i
 
 ### Database backups
 
-Railway copies volumes only on the Pro plan, so production has a `db-backup` cron service. It runs the official `postgres:17` image, which ships the `pg_dump` of the database's version, with a volume `db-backups` mounted at `/backups`, `DATABASE_URL` as a reference to the project's `Postgres`, the four `BACKUP_S3_*` variables of an R2 bucket set by hand (`preserve()`), and `SENTRY_DSN` as the web's own value.
+Railway copies volumes only on the Pro plan, so production has a `db-backup` cron service. It runs `DB_BACKUP_IMAGE`, `prodrigestivill/postgres-backup-local` pinned by its sha256 digest: the official Debian `postgres:17` (the `pg_dump` of the database's version) plus `curl`, so a run installs nothing. The start command replaces the image's own, so its backup scripts and scheduler never run; `docs/legacy/infra.md` records the file-by-file comparison with `postgres:17.12` made before pinning it (2026-12-25) and asks to repeat it before moving the digest. The service has a volume `db-backups` mounted at `/backups`, `DATABASE_URL` as a reference to the project's `Postgres`, the four `BACKUP_S3_*` variables of an R2 bucket set by hand (`preserve()`), and `SENTRY_DSN` as the web's own value.
 
 | Setting | Value |
 |---|---|
-| Source | Image `postgres:17` |
+| Source | Image `DB_BACKUP_IMAGE` (`postgres-backup-local:17-debian` pinned by digest) |
 | Cron | `30 5 * * *`: every day at 05:30 UTC |
 | Restart policy | `NEVER` |
 | Start | `sh -c` with `DB_BACKUP_SCRIPT`: removes any leftover `.part`, deletes all but the 13 newest `ta-web-*.dump` files, dumps with `pg_dump "$DATABASE_URL" -Fc --no-owner --no-privileges` into `ta-web-<UTC timestamp>.dump.part` and renames it on success, then uploads to R2 and reports to Sentry; an exit `trap` removes the `.part` and sends the check-in |
 
 It cleans up before dumping, so a full volume cannot block the next runs, and keeps 14 dumps with the new one. It deletes by count, not by age: when `pg_dump` fails several days in a row, no new dump arrives and none of the good ones is deleted.
 
-The dump on the volume comes first, so neither installing `curl` nor missing R2 variables can prevent it. Then the run installs `curl` (the image has none) and uploads today's dump to the R2 bucket, outside Railway, with curl's SigV4 signing, followed by any dump under three days old that never arrived, even when today's `pg_dump` failed. A `HEAD` request says whether a file is already there; older dumps are not uploaded, because R2 keeps each object 30 days from its upload and the privacy policy promises a maximum. An upload stalled for a minute is cut. A transient failure (no answer, 408, 429 or 5xx) is retried up to six times with a doubling wait, within half an hour in total, while an R2 refusal (any other 3xx or 4xx, such as a missing permission or the lock of a dump already there) is not repeated, because every attempt uploads the whole dump; curl's own `--retry-all-errors` could not tell the two apart. The first failure ends the run, leaving the dump on the volume for the next two runs to try. The bucket's lock keeps every object for 30 days, so a leaked token cannot delete or overwrite one.
+The dump on the volume comes first, so neither the network nor missing R2 variables can prevent it. Then the run uploads today's dump to the R2 bucket, outside Railway, with curl's SigV4 signing, followed by any dump under three days old that never arrived, even when today's `pg_dump` failed. A `HEAD` request says whether a file is already there; older dumps are not uploaded, because R2 keeps each object 30 days from its upload and the privacy policy promises a maximum. An upload stalled for a minute is cut. A transient failure (no answer, 408, 429 or 5xx) is retried up to six times with a doubling wait, within half an hour in total, while an R2 refusal (any other 3xx or 4xx, such as a missing permission or the lock of a dump already there) is not repeated, because every attempt uploads the whole dump; curl's own `--retry-all-errors` could not tell the two apart. The first failure ends the run, leaving the dump on the volume for the next two runs to try. The bucket's lock keeps every object for 30 days, so a leaked token cannot delete or overwrite one.
 
 Every run sends two check-ins to the Sentry cron monitor `db-backup` on the ingest endpoint derived from `SENTRY_DSN`: `in_progress` right after the dump, and at the end `ok` when the dump and the uploads worked or `error` when anything failed, including missing `BACKUP_S3_*` variables. The final check-in carries no `check_in_id`, so Sentry closes the monitor's latest `in_progress`. Each check-in carries the monitor's configuration (the same `DB_BACKUP_CRON` schedule, a 60-minute margin, a 240-minute maximum runtime, UTC), so the first call creates the monitor: a run that never starts is marked missed after 60 minutes, and one cut halfway is marked timed out 240 minutes after its first check-in (the longest run, with four dumps to upload and a very slow R2, takes about 150). Dev has no backups, because its database is a copy of production. The volume is declared with `sizeMB: 5000`, the size Railway gave it when it was created; without it every production `railway config plan` proposed changing it to `null`.
 

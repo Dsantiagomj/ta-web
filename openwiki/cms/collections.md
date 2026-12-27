@@ -8,10 +8,8 @@ sources:
     resource: repo://.github/workflows/ci.yml
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
-  - id: openwiki-source-3fc9f0484081f9ab441d6219
-    resource: repo://scripts/import/load-quest-guides.ts
-  - id: openwiki-source-13a4a70459b559cdd8e4d8fd
-    resource: repo://scripts/refresh-game-data.ts
+  - id: openwiki-source-79bd1fcbc3a1d0c1d9f5aa2d
+    resource: repo://scripts/refresh-game-data-task.ts
   - id: openwiki-source-af1b36147b93bb86b523cca5
     resource: repo://src/collections/BetaTesters.ts
   - id: openwiki-source-bace80e7330972a9373885ea
@@ -116,8 +114,6 @@ sources:
     resource: repo://src/payload.config.ts
   - id: openwiki-source-46cbabf1b3d2b7c36423da7e
     resource: repo://tests/integration/game-data-access.test.ts
-  - id: openwiki-source-5cd8fc4d5a65c01359ed92e2
-    resource: repo://tests/integration/import-quest-guides.test.ts
   - id: openwiki-source-393bf97b0253eba009444ab4
     resource: repo://tests/integration/media-access.test.ts
   - id: openwiki-source-7b27bf36255a812248aa50e8
@@ -138,10 +134,10 @@ sources:
     resource: repo://tests/unit/quest-guides-collection.test.ts
   - id: openwiki-source-6678095e74d244708e64ddd4
     resource: repo://tests/unit/quests-collection.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Collections and access
@@ -157,7 +153,7 @@ Payload collections live one per file in `src/collections/` and are registered i
 
 The config also registers six globals: `dofus-guides-index`, the intro of the `/guias-dofus` index, `checklists-index`, the «???» teaser poster of `/checklists` (see [Checklists index](../checklists/checklists-index.md)), and `site-settings` («Ajustes del sitio»), `index-texts` («Portada e índices») and `navigation` («Navegación»), the site-wide copy and the menu sections (see [Site settings and index texts](site-copy.md)), and `ads` («Publicidad»), the ad switch and networks, which only admins can read or update because a network script runs on every page (see [Advertising](../operations/advertising.md)). Each collection's list shows a one-line description from `withPanelDescriptions` (see [Panel dashboard and editing aids](panel-editing-aids.md)).
 
-The whole list is also wrapped in `withRestLimits` (`src/collections/rest-limits.ts`), which adds a `beforeOperation` hook to every collection. For a REST or GraphQL read without a panel account it caps `depth` (1 when absent, never above 2), caps `limit` at the collection's maximum (10 for checklists, 25 for the other editorial collections, 100 for the rest; `0` becomes that maximum) and turns pagination back on. Panel accounts and the local API the pages render with are not capped. The site host already answers 404 to the REST API in production, so this covers the panel host and dev. Separately, `maxDepth: 3` in the config caps every read, local API included.
+The whole list is also wrapped in `withRestLimits` (`src/collections/rest-limits.ts`), which adds a `beforeOperation` hook to every collection. For a REST or GraphQL read without a panel account (GraphQL itself is disabled in the config, see [Payload config](payload-config.md)) it caps `depth` (1 when absent, never above 2), caps `limit` at the collection's maximum (10 for checklists, 25 for the other editorial collections, 100 for the rest; `0` becomes that maximum) and turns pagination back on. Panel accounts and the local API the pages render with are not capped. The site host already answers 404 to the REST API in production, so this covers the panel host and dev. Separately, `maxDepth: 3` in the config caps every read, local API included.
 
 The eight game data collections are copies of DofusDB that only the refresh writes; six of them (quests, items, monsters, dungeons, NPCs and achievements) let a panel account edit a «Corrección de Torre» group on top, and subareas and achievement categories are fully read-only. The four achievement collections are described in [Achievement data model](../achievements/achievement-data.md), the Dofus guides in [Dofus guide data model](../dofus-guides/dofus-guide-data.md) and the checklists in [Checklist data and import](../checklists/checklist-data.md). Roles, delete protection and locked fields, which cut across the editorial collections, are in [Admin panel](admin-panel.md). Standalone pages are in [Standalone pages](../pages/standalone-pages.md), and the class and dungeon pages in [Class and dungeon pages](../pages/class-and-dungeon-pages.md).
 
@@ -183,8 +179,8 @@ The dev panel is public (dev has no basic auth), so an account locks for ten min
 |---|---|---|
 | `alt` | text | Optional, localized. Describing every screenshot slowed down uploading a guide, so since the `media_alt_optional` migration it can stay empty; a guide image then uses its caption or the guide title as alt text |
 | `credits` | text | Localized |
-| `gameAsset` | text | Unique, indexed, read-only in the panel and shown only when set. Set only on art imported from DofusDB (NPC renders, achievement icons, item icons, monster images, dungeon bosses) or from the old checklist; the refresh and the imports look files up by it so they never upload one twice |
-| `originalUrl` | text | «Dirección en Squarespace», only on migrated images, read-only and hidden when empty (`originalUrlAdmin`); validated by `validateOptionalUrl`. The import looks images up by it so each one is stored once. Only panel accounts read it (`access.read: isPanelUserField`), so the public API neither returns it nor filters by it |
+| `gameAsset` | text | Unique, indexed, read-only in the panel and shown only when set. Set only on art imported from DofusDB (NPC renders, achievement icons, item icons, monster images, dungeon bosses) or from the old checklist; the refresh (and the retired imports) look files up by it so they never upload one twice |
+| `originalUrl` | text | «Dirección en Squarespace», only on migrated images, read-only and hidden when empty (`originalUrlAdmin`); validated by `validateOptionalUrl`. The retired Squarespace import looked images up by it so each one was stored once. Only panel accounts read it (`access.read: isPanelUserField`), so the public API neither returns it nor filters by it |
 
 Upload settings are `staticDir: mediaStaticDir()` (`media`, or the folder `MEDIA_STATIC_DIR` names, which the E2E and Lighthouse servers set per database), `mimeTypes` limited to raster images (PNG, JPEG, WebP, GIF and AVIF, so an SVG or HTML file that would run code from the files' domain is refused), `imageSizes: mediaImageSizes` and the narrowest WebP size as the admin thumbnail. `modifyResponseHeaders` sets `Cache-Control` to `MEDIA_CACHE_CONTROL` (`public, max-age=86400, stale-while-revalidate=604800`), so the browser and Railway's CDN keep each file a day. Payload records the original's width and height and generates the AVIF and WebP sizes on upload (panel or import), never on request. See [Media storage](../media/storage.md).
 
@@ -243,7 +239,7 @@ The item and monster rows point at Payload IDs, so a guide can show names and ic
 
 ### How quests are filled
 
-Apart from Torre's correction, the only writer is the DofusDB refresh, `pnpm data:refresh` (`scripts/refresh-game-data.ts`, with `pnpm data:quests` kept as an alias). It downloads every quest from the public DofusDB API, looks up the start NPCs, maps, sub-areas, areas, achievements and the monsters the quests name, downloads the whole item catalog, and upserts each quest by `dofusId` with `refreshQuests` from `src/lib/dofusdb/refresh-quests.ts`. Items and monsters are written first, because rewards and needs point at their Payload IDs. A first pass over the quests creates or updates the quest fields; a second pass links `prerequisites` once every quest has a Payload ID. A rerun with the same data writes nothing, a row that fails to save is counted and skipped, and the refresh never deletes a quest. The pipeline, the prerequisite rule and how to run it safely are in [DofusDB game data refresh](../data/dofusdb-refresh.md).
+Apart from Torre's correction, the only writer is the DofusDB refresh, `pnpm data:refresh` (`scripts/refresh-game-data.ts`, which loads its task from `scripts/refresh-game-data-task.ts`, with `pnpm data:quests` kept as an alias). It downloads every quest from the public DofusDB API, looks up the start NPCs, maps, sub-areas, areas, achievements and the monsters the quests name, downloads the whole item catalog, and upserts each quest by `dofusId` with `refreshQuests` from `src/lib/dofusdb/refresh-quests.ts`. Items and monsters are written first, because rewards and needs point at their Payload IDs. A first pass over the quests creates or updates the quest fields; a second pass links `prerequisites` once every quest has a Payload ID. A rerun with the same data writes nothing, a row that fails to save is counted and skipped, and the refresh never deletes a quest. The pipeline, the prerequisite rule and how to run it safely are in [DofusDB game data refresh](../data/dofusdb-refresh.md).
 
 `tests/unit/quests-collection.test.ts` pins the slug, the field shapes (the `rewards` and `needs` groups included) and the access functions. `tests/integration/quests-access.test.ts` checks the rules at runtime: an anonymous request can `find` and `findByID`; a panel user gets `Forbidden` on create and delete; a create with `overrideAccess: true` stores prerequisites, start positions and `refreshedAt`. `tests/integration/torre-corrections.test.ts` checks that a panel update changes only the correction and a refresh never touches it.
 
@@ -320,10 +316,10 @@ The fields. `quest`, `title` and `slug` sit above three unnamed tabs: «Contenid
 | `summary` | group | `prerequisites` (localized textarea), `needs` (group, below), the rewards (below), `startNpc` (localized text), `startX`, `startY` (numbers), and `zone` (localized text) and `level` (number), which override DofusDB's in the guide's subtitle, search and quest card when set |
 | `body` | blocks | Rich text, image, video, callout, fight, table and step blocks; see [Guide body blocks](blocks.md) |
 | `seo` | group | `metaTitle` (localized text) and `metaDescription` (localized textarea, at most 160 characters) |
-| `originalUrl` | text | The guide's Squarespace URL, set by the import; read-only and hidden when empty; validated by `validateOptionalUrl`, the same validator `media` uses; in the sidebar. Only an admin can change it and only a panel account can read it (`importMarkerAccess`), so the public API never shows it to a visitor. A duplicate drops it (`clearOnDuplicate`) |
+| `originalUrl` | text | The guide's Squarespace URL, set by the retired Squarespace import; read-only and hidden when empty; validated by `validateOptionalUrl`, the same validator `media` uses; in the sidebar. Only an admin can change it and only a panel account can read it (`importMarkerAccess`), so the public API never shows it to a visitor. A duplicate drops it (`clearOnDuplicate`) |
 | `changeNote` | textarea, optional | «Qué cambió», localized, at most 200 characters, in the sidebar. Members who saved the guide see it next to the notice that the guide changed (see [Saved guides and offline copies](../members/saved-guides-and-offline.md)). The `trackContentDate` hook clears it on the next content update that leaves it untouched (`changeNoteOnSave` in `src/lib/content-date/rule.ts`), so an old note never describes a newer change. A duplicate drops it |
 | `background` | upload to `media`, optional | «Fondo de la página», in the sidebar (`pageBackgroundField` in `src/collections/zone-background-field.ts`, shared with achievement pages). It replaces the zone background of the guide's subarea |
-| `importSnapshot` | json, hidden | What `pnpm import:guides` last wrote, field by field, so a rerun leaves alone what Torre changed. Only an admin can change it and only a panel account can read it (`importMarkerAccess`). A duplicate drops it |
+| `importSnapshot` | json, hidden | What the retired `pnpm import:guides` last wrote, field by field; nothing writes it now. Only an admin can change it and only a panel account can read it (`importMarkerAccess`). A duplicate drops it |
 | `contentUpdatedAt` | date, hidden | When a panel user last published a content change (`contentDateField` and the `trackContentDate` hook in `src/collections/content-date.ts`); the page's «Actualizado el» date and the JSON-LD `dateModified`. Scripts and imports never move it, and a duplicate starts without it. Achievement pages, Dofus guides, checklists and standalone pages carry the same field; see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md) |
 
 ### The summary and its needs list
@@ -348,9 +344,9 @@ The collection's `beforeValidate` hook is `fillFromQuest` (`src/collections/ques
 
 The title and slug validators follow from that. `validateGuideTitle` accepts an empty title when the guide has a quest, and `validateGuideSlug` accepts an empty slug in the same case and otherwise defers to `validateSlug`. With neither a title nor a quest, the title validator returns the Spanish message "Escribe un título o elige una misión de DofusDB para sacarlo de ella." Payload skips field validation when saving a draft, so the hook also throws a `ValidationError` with that message on the `title` path when the title is still empty after the fill; a draft without title and quest is rejected too.
 
-### Filled by the Squarespace import
+### Left by the Squarespace import
 
-`pnpm import:guides --apply` writes `title`, `slug`, `originalUrl`, `summary`, `quest` and `body` through the local API with `overrideAccess: true`, always as a draft, and records what it wrote in `importSnapshot`, so a rerun skips any field Torre changed since: it finds an existing guide by `originalUrl` first and then by `slug`, drafts included, skips a hand-made guide that already uses the slug, and never publishes. It links a quest only when the page names exactly one DofusDB ID; with several it links none and records an oddity so Torre picks one in the panel. The Squarespace "Necesitarás" text goes to `summary.needs.notes`. It sends every `summary` field, `null` for any the page no longer has, and then fills the empty ones from the linked quest exactly as the hook would, so a value removed from Squarespace is replaced by DofusDB's value, or cleared when DofusDB gives none, and a rerun compares equal and saves no new version. A published guide gets a new draft and stays published as it was until someone publishes that draft in the panel. Each image becomes a `media` record with `alt` and `originalUrl` and no `variants`. `seo` is left to the hook. Without `--apply` the import only counts the guides and images it would create or update. See [Squarespace import](../data/squarespace-import.md#loading-into-payload).
+Torre's guides came from his Squarespace site through `pnpm import:guides`, removed with the other one-off importers in commit `95a95917c`. What it left stays in the data: `originalUrl` holds the Squarespace address of a migrated guide (and of its migrated images), and `importSnapshot` what the import last wrote. Nothing writes either field now; they keep their meaning for the delete rule below, which lets an editor delete only a guide without a Squarespace URL.
 
 `validateSlug` accepts only plain ASCII: lowercase letters and digits in runs joined by single hyphens, with no hyphen at either end (`aprendizaje-escudero`, `dofus-ocre-2`). Accents, `ñ`, capitals, spaces, doubled or edge hyphens and empty values return a Spanish error, so a guide's URL never needs percent-encoding. It also rejects the reserved slugs in `src/lib/guides/slug.ts` (`admin`, `api`, `sistema`, `vista-previa`, `metalogros`, `guias-dofus`, `checklists`, `buscar`, the member pages `entrar`, `cuenta`, `premium` and `compacto`, `guardadas`, `sin-conexion`, `planificador`, `grupo`, `og`, `slug-conocido`): those top-level routes win over `/[slug]`, so a guide with one of them would never be reachable. Each new top-level route is added to that list.
 
@@ -419,7 +415,6 @@ See [Database and migrations](../data/database.md) and [Test suites](../testing/
 - [Writing a quest guide](guide-authoring.md)
 - [Guide body blocks](blocks.md)
 - [Achievement data model](../achievements/achievement-data.md)
-- [Squarespace import](../data/squarespace-import.md)
 - [DofusDB game data refresh](../data/dofusdb-refresh.md)
 - [Database and migrations](../data/database.md)
 - [Test suites](../testing/test-suites.md)

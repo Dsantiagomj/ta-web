@@ -56,6 +56,10 @@ sources:
     resource: repo://src/migrations/20261224_180100_navegacion_juegos_fila.ts
   - id: openwiki-source-2c52f2852bd8ee553aeace46
     resource: repo://src/migrations/20261225_033107_textos_por_defecto_indices.ts
+  - id: openwiki-source-9abf411fee941bfaae1c2e94
+    resource: repo://src/migrations/20261225_084755_navegacion_comunidad.ts
+  - id: openwiki-source-67c618e7108362294a9a4ec9
+    resource: repo://src/migrations/20261225_084800_navegacion_comunidad_fila.ts
   - id: openwiki-source-45d3a3fa020aa956d217eed4
     resource: repo://tests/e2e/panel-textos.spec.ts
   - id: openwiki-source-6d5181f8350df174de7a3fa0
@@ -72,10 +76,10 @@ sources:
     resource: repo://tests/unit/site-copy-seed.test.ts
   - id: openwiki-source-a725082c4dfc2b9a4d985fd5
     resource: repo://tests/unit/site-copy.test.ts
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Site settings, index texts and navigation
@@ -86,7 +90,7 @@ Three Payload globals hold the copy that used to be hard-coded in the frontend's
 |---|---|---|---|
 | `SiteSettings` (`src/globals/SiteSettings.ts`) | «Ajustes del sitio» | `site-settings` | What every page shows: the site name and description, the share image, the footer copy and the social links |
 | `IndexTexts` (`src/globals/IndexTexts.ts`) | «Portada e índices» | `index-texts` | The home page copy and the title, lead and SEO text of `/metalogros`, `/guias-dofus` and `/checklists` |
-| `Navigation` (`src/globals/Navigation.ts`) | «Navegación» | `navigation` | The menu sections (order, names, short phrase, shown or hidden, «Próximamente») and the three featured Dofus of the menu's Dofus card |
+| `Navigation` (`src/globals/Navigation.ts`) | «Navegación» | `navigation` | The menu sections (order, names, short phrase, shown or hidden, «Próximamente») and the three featured Dofus of the Planificador card in the menu's Dofus panel |
 
 All three sit in the panel's «Ajustes» group, which the panel menu shows as the «Ajustes» fold in its footer (see [Admin panel](admin-panel.md#the-menu-by-task)). Anyone reads them, because the site reads them as a visitor; a panel account updates them. Each one's `afterChange` hook (`revalidateSiteCopyAfterChange` in `src/globals/site-copy-fields.ts`) expires the `site-copy` cache tag, so the next visit reads the new text.
 
@@ -131,22 +135,23 @@ So clearing a field in the panel brings back the built-in text rather than an em
 - The frontend layout's `generateMetadata` returns `metadataBase` plus `siteMetadata(settings)`: title, description, Open Graph with the site name and `es_ES`, and a `summary_large_image` Twitter card. Their image is Torre's `ogImage` when he uploaded one and otherwise the brand card `/og` (`siteShareImage`, see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)); `indexMetadata` gives the three indexes the same image (`src/lib/site-copy/metadata.ts`). The layout passes `settings.socials` to the header and the whole settings object to the footer (see [Site shell and search](../frontend/site-shell-and-search.md)).
 - Every `/<slug>` page spreads `openGraphDefaults(settings)` into its Open Graph data, so guides, achievement pages, Dofus guides, standalone pages and checklists share the site name and locale. Their image is their own card (`/<slug>/og`), never the settings image.
 - The three indexes build their metadata with `indexMetadata(path, texts.<index>.seo, settings)`: title, description, canonical path and Open Graph. Their components take the index texts as a prop and fall back to `indexTextDefaults` when rendered without them (in tests and the component catalog). See [Metalogros index](../achievements/metalogros-index.md), [Dofus guides index](../dofus-guides/dofus-guides-index.md) and [Checklists index](../checklists/checklists-index.md).
+- The account pages that explain themselves without a session (`/tablero`, `/intercambios`, `/planificador`) build theirs with `placeMetadata`: `indexMetadata` plus `noindex, nofollow` unless member accounts are open to everyone (`membersMode` is `on`), as the sitemap lists them.
 - The home page reads `texts.home` for its hero, areas, tour, checklists and author sections, and passes `visibleNotice(settings.notice, now)` to the hero, which shows it as Torre's speech bubble above his question (see [Home page](../frontend/home-page.md)).
 
 ## «Navegación»: the menu sections and the featured Dofus
 
-«Navegación» decides what the header, the mobile sheet, the footer's «Explorar» column and the home page's areas show of the six site sections (`NAV_SECTION_KEYS`: `misiones`, `dofus`, `checklists`, `juegos`, `clases`, `mazmorras`). It holds Torre's choices only; each section's address, icon and color stay in code (`SECTION_CODE` in `src/components/site/nav.ts`), because they depend on routes and on the design's colors.
+«Navegación» decides what the header, the mobile sheet, the footer's «Explorar» column and the home page's areas show of the seven site sections (`NAV_SECTION_KEYS`: `misiones`, `dofus`, `checklists`, `comunidad`, `juegos`, `clases`, `mazmorras`). It holds Torre's choices only; each section's address, icon and color stay in code (`SECTION_CODE` in `src/components/site/nav.ts`), because they depend on routes and on the design's colors. Comunidad has no page of its own: its panel only gathers the community places (the board, the soul trades), so its `href` is unset, and `openSections` keeps only the sections with a page and without «Próximamente».
 
-- **`sections`**: an array with exactly one row per section (`minRows` and `maxRows` both equal to the number of sections, starting from `navigationDefaults.sections`). Each row has a read-only `key`, the localized `label` (the menu button), `title` (the full name, used in the footer, the menu panel, the mobile sheet and search) and `description` (the short phrase under the name in the menu panel and the sheet), a «Sale en la web» checkbox (`visible`) and a «Próximamente» checkbox (`soon`). Checklists has no menu button or phrase of its own, so its `label` and `description` are hidden in the panel. Dragging the rows sets the order. `validateNavSections` refuses a save with a section missing or repeated; a section is hidden by unticking «Sale en la web», not by deleting its row.
+- **`sections`**: an array with exactly one row per section (`minRows` and `maxRows` both equal to the number of sections, starting from `navigationDefaults.sections`). Each row has a read-only `key`, the localized `label` (the menu button), `title` (the full name, used in the footer, the menu panel, the mobile sheet and search) and `description` (the short phrase under the name in the menu panel and the sheet), a «Sale en la web» checkbox (`visible`) and a «Próximamente» checkbox (`soon`). Every section, Checklists included, has its own menu button and phrase. A section with «Próximamente» does not show on the site until Torre unticks it. Dragging the rows sets the order. `validateNavSections` refuses a save with a section missing or repeated; a section is hidden by unticking «Sale en la web», not by deleting its row.
 - **`featuredDofus`**: up to three Dofus guides (`relationTo: 'dofus-guides'`, no creating from the picker). `validateFeaturedDofus` accepts three or none.
 
 `resolveNavigation(stored)` (`src/lib/site-copy/navigation.ts`, pure code) turns the stored global into what the site renders:
 
 - Rows follow Torre's order; the first row of each key counts, unknown or repeated keys are ignored, and a missing section is appended in the usual order.
 - An empty text or an unset checkbox takes the built-in value from `navigationDefaults`. Hidden sections are dropped, and each remaining row becomes a `Section` through `navSection`, which adds the code-owned address, icon and accent.
-- The featured eggs come from the chosen guides as a visitor sees them: an unpublished guide, or one without an egg (Torre's or its item's, with its correction), is dropped, and with none left the menu shows the three default eggs (`DOFUS_FEATURED`).
+- The featured eggs come from the chosen guides as a visitor sees them: an unpublished guide, or one without an egg (Torre's or its item's, with its correction), is dropped, and with none left the Planificador card of the menu's Dofus panel shows the three default eggs (`DOFUS_FEATURED`).
 
-`readNavigation` reads the global with `draft: false` and `overrideAccess: false`, populating only the guide's name, egg and item at `depth: 3`. `loadNavigation` caches it under both the `site-copy` tag (saving the global expires it) and the `dofus-guides` tag (a featured guide or its egg changing expires it). With the built-in values, the site renders the same menu as before the global existed, plus Juegos (the games under `/juegos`, see [Games and ladder](../members/games-and-ladder.md)) after Checklists; Clases and Mazmorras start as «Próximamente». The delete guard refuses to delete a Dofus guide the global features. The schema arrived in the `20261116_115937_navigation` migration. The Juegos section came later in two migrations, because Postgres does not let a transaction use an enum value it just added: `20261224_180000_navegacion_juegos` adds `juegos` to the key enum before `clases`, and `20261224_180100_navegacion_juegos_fila` inserts its row, with the built-in texts, into a «Navegación» Torre already saved. The row goes before the first «Próximamente» section, or last when none is left, and only where no `juegos` row exists, so running it twice adds nothing. Without that row the site would still show Juegos (a missing section is appended), but the panel would refuse every save for a missing section. How the shell uses the result is in [Site header, footer and search](../frontend/site-shell-and-search.md) and [Home page](../frontend/home-page.md).
+`readNavigation` reads the global with `draft: false` and `overrideAccess: false`, populating only the guide's name, egg and item at `depth: 3`. `loadNavigation` caches it under both the `site-copy` tag (saving the global expires it) and the `dofus-guides` tag (a featured guide or its egg changing expires it). With the built-in values, the site renders the same menu as before the global existed, plus Comunidad and Juegos (the games under `/juegos`, see [Games and ladder](../members/games-and-ladder.md)) after Checklists; Clases and Mazmorras start as «Próximamente» and stay off the site. The delete guard refuses to delete a Dofus guide the global features. The schema arrived in the `20261116_115937_navigation` migration. The Juegos section came later in two migrations, because Postgres does not let a transaction use an enum value it just added: `20261224_180000_navegacion_juegos` adds `juegos` to the key enum before `clases`, and `20261224_180100_navegacion_juegos_fila` inserts its row, with the built-in texts, into a «Navegación» Torre already saved. The row goes before the first «Próximamente» section, or last when none is left, and only where no `juegos` row exists, so running it twice adds nothing. Without that row the site would still show Juegos (a missing section is appended), but the panel would refuse every save for a missing section. Comunidad followed the same way: `20261225_084755_navegacion_comunidad` adds the key, and `20261225_084800_navegacion_comunidad_fila` inserts its row before Juegos (or before the first «Próximamente» section, or last) and rewrites the built-in Dofus phrase, which no longer names the checklists, only where Torre had not changed it. How the shell uses the result is in [Site header, footer and search](../frontend/site-shell-and-search.md) and [Home page](../frontend/home-page.md).
 
 ## Seeding the built-in text
 

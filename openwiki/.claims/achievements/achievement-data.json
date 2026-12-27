@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:dc835356fb871143e91a54921530ac304c44afcb21edf118a67519a4ef6345e6",
+  "pageVersion": "sha256:52735b21401f75a7352fa5c6d7f67a37c2ab9ac98b393a9ec0cbe093e9876563",
   "claims": [
     {
       "id": "claim_a1f066f59b4545ba84536e9305fee505",
@@ -282,7 +282,7 @@
     },
     {
       "id": "claim_554d9851f7184cd3a5a472ce4a29bf52",
-      "statement": "An achievement page's intro and outro use the shared prose editor that accepts a YouTube video block, and a hidden importSnapshot field, which only an admin can change and only panel accounts can read, records what the prose import last wrote so reruns skip fields Torre changed.",
+      "statement": "An achievement page's intro and outro use the shared prose editor that accepts a YouTube video block, and a hidden importSnapshot field left from the retired prose import, which only an admin can change and only panel accounts can read, is no longer written by anything.",
       "evidence": [
         {
           "resource": "repo://src/collections/AchievementPages.ts#L194-L218",
@@ -290,15 +290,15 @@
         },
         {
           "resource": "repo://src/collections/AchievementPages.ts#L262-L263",
-          "version": "repo-lines-v1:sha256:b2b80f62f5612d21a1eb8be729f310d368b5053718e8e0a717a796ea5ab6d64e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTcyYjRmY2I5NGZlMTJmYzYxYjQ5YzMxOTJlNjZhNDNkMTZiNGVhZjA4MmFhZjQ2YjA4YjAwYzU5MDU5YjkzZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzA1NzFkYzJhOWY5MWU3MzVmMzg3ZDcxOGJhMmIyMDBlZjE1ZmJlODA1MGQyZDI4M2EwNjkxMzEwMjU3NDMxOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWQ2NmNkYTRlNjI1Yzg0ZGRlOGM0MWVlN2VlZGU1NTNlYTJkMjBlODZiZWZkODhmZjM1MTY1NTNhYTczOWI2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmU2YWQ2MDNkOTgxYjA1NTY2NDg5ZjgxYjY2MDIxOGI1MDA0OGZhM2ZmNzc2NmJjNWFiYjRkZjc5MWYxZWJkMCJ9"
+          "version": "repo-lines-v1:sha256:80d58c0b1eb742f586cca75b9e6918be0adfc810ac366601d11f4198591bf791:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjUxMzJiODBhNmEyYjdhOTVjZjJiOTNlOWQ1OTdkNDcyNDk4YTBmNGY3OTBhNzY5ZTgyMWMwZWJiY2NlNDdlYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzA1NzFkYzJhOWY5MWU3MzVmMzg3ZDcxOGJhMmIyMDBlZjE1ZmJlODA1MGQyZDI4M2EwNjkxMzEwMjU3NDMxOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWQ2NmNkYTRlNjI1Yzg0ZGRlOGM0MWVlN2VlZGU1NTNlYTJkMjBlODZiZWZkODhmZjM1MTY1NTNhYTczOWI2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmU2YWQ2MDNkOTgxYjA1NTY2NDg5ZjgxYjY2MDIxOGI1MDA0OGZhM2ZmNzc2NmJjNWFiYjRkZjc5MWYxZWJkMCJ9"
         },
         {
           "resource": "repo://src/collections/editorial-access.ts#L59-L73",
           "version": "repo-lines-v1:sha256:5951e8b3451f853865f124b17536afa88f00ae1d933f562d191ba77e25955b9b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMzVjNjVkYmM5YjcyZjczZDIwODU1NTQ3YzA1MDc0NjE5MGQ5NDM4ZjBjZTk2NjI2ZDRmZWU5ZWFmZTlkZjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzYjFmODAwOGZkM2ZmNjcxMWI0ZjU5MWNjN2JkYjViNTU5Y2FhYWE2MmM4MjEyNmFhYTI4YTdiOWYzOTk3ZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkOGVmYTRkOGIyZGYzNGUxN2E1ODNhMTVhNmNjNTQzNWIzNmMwNDA5N2FkMWMzOGNmMmJkOGMyYTUwNzc3ZjQifQ"
         },
         {
-          "resource": "repo://src/collections/published-collection.ts#L94-L105",
-          "version": "repo-lines-v1:sha256:6125e3272c5a421faf11c73b45eb537aff9f77f6c8c5019cf76b48f91a89ea81:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/collections/published-collection.ts#L99-L105",
+          "version": "repo-lines-v1:sha256:5cab57628f0fc0818c70d0b68f02a24b10ab543c48214530e437bec8ce76c722:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDhlZGVlM2VkNGFkMjAwYmJkZDQ4NmY0MTFmODkwNmQ2NDhiNDlhOGYzZjM3MWNkNzFlOWNiNDM3MjgwYTA3NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODU4MGI3NjUxOGRhZTk3OWZhZWJkMDIzNjdhMjkyOTJhNTBkOTc2MDkyMjUxYTM4YTZjZTMwODgwYmE0MjgyNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzI2YzFmMTAyMDNhZTk0ODMxZmUxZjQzNTEwZjgzOGFlZWVlYzlkZDg0NmVjYzc4YTlmYjIwOGZjOTM0MDY0NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
     },
@@ -393,8 +393,8 @@
           "version": "repo-lines-v1:sha256:9d99f60bb6e44bfab7070f1911643ddb5b4095d7133f5dc6979749c53c80e33c:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmI2MWYzNDU2NmZiZDMxZjhlYWU0ZWFmOGZmZTdhMDE4NTdjN2JkZGFmNDQxZGZmOGYyOGVmN2YzYjU5MWQ5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTNhMjI3MWE0ZjhjOWYzMzMxZTc5OTNhMTM5NWJhNmE5MDE2YmZhYmY3MzE0YzViMjZmNDA4OThjZDUzMjFjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWI1ODI4ZDVkZjg4YTgwNGY4YWFiODcxOTRhYmM3NDc1OWUwNmY1YWViNjhhZmRlYzYxMzY1YmEzOTA1NDY5MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmI3YmY3MDdkN2Y1ZTVkY2ZhNjcxNzM4ZTYxMWNmOTA3OWQ0MDc5NTgyNDdmMmM3NzcxNGI1NDlkYjA4YzFiYyJ9"
         },
         {
-          "resource": "repo://scripts/refresh-game-data.ts#L54-L60",
-          "version": "repo-lines-v1:sha256:069120734f77d9fb09b2fd85aed33b8cbaa84f4de2baccfafc90a2fba035494e:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzBhYTA5MGFhODFkYzZkYjk5NGY3ZmJiMmVmMDE3ZTZjYTYxNjQwNmU0YTllNDIwMjQ1MTE2MzJhNDA2MGQxOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjk0NTQ5ODNjOWJlMmM0NmY3OTAxMjk4MGE2ZDk5OTMzYTc2M2U1YzE2ZWYyNWQ4YzU3ZjgzNGJjYjU3NGQ5MiJ9"
+          "resource": "repo://scripts/refresh-game-data-task.ts#L39-L43",
+          "version": "repo-lines-v1:sha256:7ff210989bb057b0bef3db1534d0b841bfb8c9bcb01133334463e585c83bc256:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmNjYzk3YTE0NjQ0MWRiNzU1Y2I1MjI3ODgzMzViZDUyZjU2MDgzZDhmZTQwZDk2YWNiNGQ1Y2I4ODYwZGE4MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGEzYzE5YTE4ZjZiNmZkMmIzZWExMmM4ZmJmMjcyMGQxNjBkNjRjNGQ3ZTBjYWQ1MjY0NzM3Y2I5NWQ1ZWU1NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTg4YjljNTYxNDBhNzhlNGYwNjBjNzAyMDg0MDQ5NjllNmJmZmVjOTIxMmEwYWIxNzdhOTI0NTY4MmMxZTIwOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDUxMTU1MzQ4YzBmNjIwOTZhMjUyNzI1MDliMWZlZmU3ZWY5YTM3NjUyYjliYzJhOWJhZDM3MWE0MDYxM2Y3YyJ9"
         },
         {
           "resource": "repo://src/lib/achievements/dungeon-report.ts#L1-L60",
@@ -605,6 +605,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-27T09:00:26.865Z"
   }
 }

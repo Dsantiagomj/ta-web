@@ -14,16 +14,20 @@ sources:
     resource: repo://src/app/(frontend)/planificador/page.tsx
   - id: openwiki-source-4d5101e22a43d90e5f3610c9
     resource: repo://src/components/dofus/DofusGuideParts.tsx
+  - id: openwiki-source-a9a2eed5a0c835fbb0db1deb
+    resource: repo://src/components/planner/MemberPlanner.tsx
   - id: openwiki-source-a476ac31f26f5ebf318f57fa
     resource: repo://src/components/planner/planner-island.ts
   - id: openwiki-source-14594b4be3fb6931e6d9fc4f
     resource: repo://src/components/planner/planner.css
-  - id: openwiki-source-8a79b0a0d60a06f8e7237cae
-    resource: repo://src/components/planner/PlannerBoot.tsx
   - id: openwiki-source-286a9d83c0f7edd744344f92
     resource: repo://src/components/planner/PlannerCards.tsx
+  - id: openwiki-source-de7318ebf8199a5a52c77234
+    resource: repo://src/components/planner/SampleRoute.tsx
   - id: openwiki-source-2cc8eb0a6e64c06ca79b4ada
     resource: repo://src/components/site/MenuContent.tsx
+  - id: openwiki-source-6b6e580c1a038dee5598f21f
+    resource: repo://src/components/site/own-pages.ts
   - id: openwiki-source-5a93f606f735d1df6d429aa5
     resource: repo://src/components/ui/copy-text.ts
   - id: openwiki-source-66d7fca83a6f05e9ffb3f658
@@ -58,6 +62,8 @@ sources:
     resource: repo://src/lib/progress-sync/start.ts
   - id: openwiki-source-b8d4f279e5701176cf6805d4
     resource: repo://src/lib/redirects/known-slugs.ts
+  - id: openwiki-source-70a68757393f697687fb55e0
+    resource: repo://src/lib/site-copy/metadata.ts
   - id: openwiki-source-17425ab399fd9cea386720ae
     resource: repo://tests/e2e/cuentas-planificador.spec.ts
   - id: openwiki-source-978e127c73376b1f1968f44a
@@ -72,10 +78,10 @@ sources:
     resource: repo://tests/unit/planner-shopping.test.ts
   - id: openwiki-source-97fca34519140d91c84e5046
     resource: repo://tests/unit/planner-sync.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Dofus planner
@@ -86,18 +92,18 @@ verified:
 
 `PLANNER_HREF` (`/planificador`, in `src/lib/planner/client/strings.ts`) is linked from:
 
-- the header's Dofus panel and the phone sheet, as the filled «Planificador» button next to the «Ver todas las guías de Dofus» text link (see [Site header, footer and search](../frontend/site-shell-and-search.md));
+- the header's Dofus panel and the phone sheet, as the «Planificador» link next to the «Ver todas las guías de Dofus» text link, drawn by `DofusActions` only when `planner` is set, which `plannerOpen` (`src/components/site/own-pages.ts`) allows only with accounts open to everyone (`membersMode` `on`); the footer's Explorar column follows the same rule (see [Site header, footer and search](../frontend/site-shell-and-search.md));
 - each Dofus guide's header, as «Planificar este Dofus» with `?dofus=<slug>` (see [Dofus guide page](../dofus-guides/dofus-guide-page.md)).
 
 The slug `planificador` is reserved for guides and listed among the proxy's known first-level paths (`src/lib/guides/slug.ts`, `src/lib/redirects/known-slugs.ts`).
 
 ## The page
 
-`src/app/(frontend)/planificador/page.tsx` is `force-dynamic` and `noindex, nofollow`. With member accounts off, `layout.tsx` answers 404 before anything is sent: the page checks it too, but it renders inside the `loading.tsx` skeleton (`PlannerSkeleton`, SA-08), whose response has already started with a 200. The page reads the account through `currentAccount` (`src/lib/members/require-member.ts`) and passes the ids of the viewer's characters to the island:
+`src/app/(frontend)/planificador/page.tsx` is `force-dynamic`. Its metadata comes from `placeMetadata` (`src/lib/site-copy/metadata.ts`) with the `planificador` entry of `placeSeo`: the page is indexable only when accounts are open to everyone, and `noindex, nofollow` in beta, where a searcher could not use it. With member accounts off, `layout.tsx` answers 404 before anything is sent: the page checks it too, but it renders inside the `loading.tsx` skeleton (`PlannerSkeleton`, SA-08), whose response has already started with a 200. The page reads the account through `currentAccount` (`src/lib/members/require-member.ts`) and passes the ids of the viewer's characters to the island:
 
 - The cards come from a cached read of the published Dofus guides (`unstable_cache`, key `planner-cards`, the Dofus guides tag and lifetime) rendered by `PlannerCards`: the index's card markup inside a button with `aria-pressed`, one per published Dofus.
-- A member with current Premium also receives the planner data, read on the server, and `PlannerBoot` starts the island on it.
-- Everyone else (no session, free or lapsed) sees the same cards inside an `inert` list, with the `PremiumLock` line in place of the hint and before the cards, so a phone shows why they cannot be picked without scrolling (UX-15), and a ghost route; neither the data nor the island travels in their response.
+- A member with current Premium also receives the planner data, read on the server, and `MemberPlanner` lazy-loads `PlannerBoot` with `React.lazy` (so visitors download none of the island's code) to start the island on it.
+- Everyone else (no session, free or lapsed) sees the same cards inside an `inert` list, with the `PremiumLock` line in place of the hint and before the cards (UX-15). Above them `SampleRoute` (AU-34) draws a hand-written example route, tagged «Ejemplo» and titled «Así se ve una ruta», as if Dofus de los Hielos and Dofus Ébano were picked: two stops (Llanuras de Cania, then the Morsagüino Real dungeon run once for two quests) with real NPC and boss art from `/img/planificador`, and a footer linking to Premium. It reads no planner data; neither the data nor the island travels in their response, and the route section is not rendered at all.
 
 The page imports `achievement.css`, `game.css` and `members.css` itself, because it reuses the rows, done circles and list titles of the achievement and Dofus guides and does not go through `/[slug]`.
 

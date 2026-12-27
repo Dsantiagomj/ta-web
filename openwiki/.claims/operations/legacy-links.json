@@ -1,138 +1,68 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c0b9822619adfa476e4d7f8a34a4bcbe14530f8508d10ef99e2dd6627b749507",
+  "pageVersion": "sha256:5a17ec975df41352331a5c956cb58335bdb15c3eb6b1b680e0048fc7c59f3750",
   "claims": [
     {
-      "id": "claim_d09e1d7a85224f71ab290ba809d0d338",
-      "statement": "readSiteIndex reads, without writing, every published document of the collections with their own page at /<slug>, marking those in preparation, and the slugs Torre changed; both reports use it.",
-      "evidence": [
-        {
-          "resource": "repo://scripts/legacy-links/site-index.ts#L1-L51",
-          "version": "repo-lines-v1:sha256:8bce2ac967c705d2a8f1b0e021bb364ce9dbcd3518e2c3f464f448014aecb536:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjNWJjMTEwMzYyNWM4ZjU5NTUxODI5N2JjNmZhY2MyMGM5OWQ5ZmI5NGVkNGVjMDM1ZDBjOTU0YTQ5ZDdiNDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_79060817854042b5a5af3dacccd784ee",
-      "statement": "pnpm urls:map reads Squarespace's sitemap or a saved copy and the database, never writes to the database, prints a Spanish summary and with --write rewrites docs/research/url-map.md in English.",
-      "evidence": [
-        {
-          "resource": "repo://scripts/url-map.ts#L1-L85",
-          "version": "repo-lines-v1:sha256:0f8d9c5a52445eca965c10d2b3695a70750373d389da5a63eb79bb4e9822c0d0:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhZGY4N2EzMDA3MjVjYjFiYjMzYTI4YTI1NzcxM2JlYjRkYzMwY2VmY2I2ZmE1ODdmNjhmMDc3MzFhMWQxYjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_07d0adbbf32948f39932ac961d67eb17",
-      "statement": "classifyOldUrl gives an old URL its fate in the order the site answers: a redirect table row (redirect or 410, with its section), the home page or an own route, a published document with the same slug (in preparation with its blocker), a slug Torre changed as a 308, the deferred classes, dungeons and tools, and otherwise missing with its blocker and note.",
-      "evidence": [
-        {
-          "resource": "repo://scripts/legacy-links/url-map.ts#L58-L130",
-          "version": "repo-lines-v1:sha256:7db48d6d519151aef275526359f068b57adb601ee48c883534da7213c2e6fa29:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyMWExNjcxODBmMDU5MjRjZDNiMzgxMWFjNjZlNjk1MzlkMDY1ODc3ZWU1OTEyMDhhZTc3YzUwODIyMTNkZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwMjYwNGZmNWEyOGYyODlmZDk1ZDNkOTE3MjRiNmExNTQzYzVhYzExNDY3YjNjZWIxNjQ4OTQ3ZjJjMDMzMTEifQ"
-        },
-        {
-          "resource": "repo://tests/unit/url-map.test.ts#L19-L197",
-          "version": "repo-lines-v1:sha256:2b39285525d9731e6a6436f1bdceae409ed1f953f8906636b923ecda027df892:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxNWZmOWI4NTdhZjgwYWQzNWU0YWYxNjg2NTNlNzU1YTM0OTYyM2M4MTQyZjM4N2EyOWIzMGZjZjVhMjZkMzVmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwYWFjYzcxMjg2NGYxNzczZjRlNTdkNjc4NzdlYTczNDFmMTY3MTIxYmZlYmMxMzJjYTBkMjgzNGMyZTFlNDZkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
-        }
-      ]
-    },
-    {
-      "id": "claim_75ca3802c1e743908bd376b49968447c",
-      "statement": "pnpm links:legacy is read-only and lists every link the site would render to Squarespace or to a path that answers 410, from code (menu sections, footer legal links), from Torre's content in published documents in the Publicada state, and from the legacyHref of what is in preparation.",
-      "evidence": [
-        {
-          "resource": "repo://scripts/legacy-links/collect.ts#L1-L30",
-          "version": "repo-lines-v1:sha256:51d10064b8038624c9ba96d104be5abf7a19944d71bda8aac7f56e76be381499:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmZWIyMGM2YWFkZjViYzQ5OGM3NDZmMTBiNWQ0OTkxMWZkZWNlM2VkNGZlOTM5Y2I5ZTMyZDYzNzYyZDYzNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MzdiMTg5MGNjZTA3MGYxZTEzMTQyOTQzZmQ5NDM5ZThiODZlZGE3ZDllOTNhZmQ0OWM2MDM4YjQ0M2Y4YzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhN2Y1ZmY1NjQyZmVlZjk1NzIxNjU0YmZhNTc3NzMyM2YzYzg3ZTE3OWIyNGU2MDEwNWU3ODdkMDUxNzc1YWEifQ"
-        },
-        {
-          "resource": "repo://scripts/legacy-links/collect.ts#L92-L110",
-          "version": "repo-lines-v1:sha256:702eff20577d62a37188e2aab99a215b6216b08b562e51a4bb1067b7c3b26d22:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhNTYzZGM2MjkxZGFiMWQ3YTNkZGRmMWYzZDFlMzExYjgxY2Q4YjMxMzliMTFhMGEzY2NjN2VjNjc3ZmY2YTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3YTI5ODhiYmQwZDA2NGRhOWJlY2IwNTE2MmZlY2FjOTU2MTFjMTY2NjI3ODQ4ZjAzZWQ0YmJlMzcxOGIwYjYifQ"
-        },
-        {
-          "resource": "repo://scripts/links-legacy.ts#L1-L35",
-          "version": "repo-lines-v1:sha256:a0299e831c65e5cfb75ab2b9578f52edb376d04952a0a55e7a7bd8ab9534b44e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjOWZkYWQ3MDI1ZDAwMjgwYWNhZmYyZDc2MGJjNWQ2MTk1YzA2MmYzY2Y1NzJjNjEwODgxMTBkY2U3MDRiYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_a9b8d32f4fbb4b648788a23e8957520c",
-      "statement": "scanLinks walks a document by its collection's schema and takes the link and autolink nodes of every rich text and the url, link, href and legacyHref text fields, ignoring other URLs such as an imported guide's originalUrl.",
-      "evidence": [
-        {
-          "resource": "repo://scripts/legacy-links/scan.ts#L1-L60",
-          "version": "repo-lines-v1:sha256:ae569a176d477e7eff88ce0e65bdc022834147c9d0e3ab0bd201fc7c3b75bb2d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5ZThlN2VmYzlmYmJjMjRmNTBlNTNiMmVlZGE5ZTEwMjM2MjA3NDVlOTU4MTIyMTE4OWQwOTkyNzc2ZmY5N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5ZjZkYThmNzM1Mjc3Zjk2MjEwY2IzMGYxMDA5ZWJjZTU4Mzg0MDZiYzU5YTBkMGNlYzNlOGNmYTRiNzY2OTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3NWMxOWM4YjY0NDkwMzZkZmM5ZWE2MWI3NzVmMzc2YzlkYjUyZTI3Y2NhNTdkMzNiMmY2MjcwMGRiNzhiM2MifQ"
-        },
-        {
-          "resource": "repo://tests/unit/legacy-links.test.ts#L58-L90",
-          "version": "repo-lines-v1:sha256:6cadd30f8d2b1d0d817fb5d5549c1e80d98d9601bd22bb70c4f34932dadd1601:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlM2Q4NjMxNmEwZjI0MWY0MWQzODZmMDA1MTdhY2VlNDA3YmEzMGY2OTlhNTYwNjYxZWViYWNhYjA3NzZjOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0NmJlN2NiNTU4NjRiOGJkNzk5YWZjODkzNGQ1YWU0YzFkMjNjNDExZmIyYTgxMWFkYjE2ZmU4OTg5NDI4MjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1MmI0MjIyMWZhNGJkY2YyMjJiMWRlMTg5N2I0YmQyNjQzMjE3ZDUxZDZkNjcxYTJkMGQ4YTlkNmExMWM4YTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxMWIwNDQxYjQzODlmYjQzNjI2ZWE2NDU3ZmJmMThlMTkyYWMwMzY1MDQzNjZkMDhhYTJmYjEwYTI0NzVhZTkifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_fecb1fa01d09459392b035cd43606bae",
-      "statement": "A link that already goes to this site is only counted; one to Squarespace or to a 410 path is listed with where it is, its source and what this site will answer there after the cutover.",
-      "evidence": [
-        {
-          "resource": "repo://scripts/legacy-links/report.ts#L1-L60",
-          "version": "repo-lines-v1:sha256:2dd39f76f2247625991ce1461862e0195b06a37cd611f8b345d1867b113a181c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkMDBlOTU5NjIxY2MyOTEzMDUxZDA4NTU2YmNmMzFhZjZmZDVlMzdmOTRmNjdiNmQxNTU5Y2I3NWFhNTM1Y2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2MDEyMDgzYmY3NGQ4YjE4ODcyNzM2MzRhMjZkYzJhMjJhYjViMGMxZGUzN2IxYWQwODEzODEyZTIxMDExMmUifQ"
-        },
-        {
-          "resource": "repo://tests/unit/legacy-links.test.ts#L91-L172",
-          "version": "repo-lines-v1:sha256:153f80cc3bc2e50d4e17e6ca65e76ce8fd5b4b0819493bde3680da349b8480f5:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyMTMxYmFiZTZmNmVlN2EzZGMwMjI4Y2JhMDk0MDU5NmYzMjNkNzNiNTM3YzFlYzFkNDE4NWI3YzZiMTkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiMTcxMTI5MTE1Y2UxNzBiOTU5MThmZjhmYTE4ZDMwYzVkYjk4ODAwOGVlNWVmYjhmN2QyZTM5ZDc5MzAzMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_1fcb1c7cc490494ea9986c600168cfec",
-      "statement": "typoTarget treats an undecided link's slug as a typo of a served page only with the same number of hyphen-separated words, at most one edit per five letters of the longer slug, and a single closest page, and the report then names the page it meant.",
-      "evidence": [
-        {
-          "resource": "repo://scripts/legacy-links/typos.ts#L1-L45",
-          "version": "repo-lines-v1:sha256:4c18836e8998af0953d0b426b681c9b8ec2dc2693037cbc57a13c172e51fd732:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZWNiZTRlZTI2MzM5YjkyNzQxMzhkMjNiN2VhZjRlZGZmZTg5NTNjZmYwODJiYjJlZDAxZjNhNGEyY2E1ZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        },
-        {
-          "resource": "repo://tests/unit/legacy-link-typos.test.ts#L19-L86",
-          "version": "repo-lines-v1:sha256:e7130053c0a9569418b66951873afb6c01d396e2e31af1392c9595b975b37738:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzYWE1YWYzMjMwODg1MzI3NTk2NmFhNTA0MjZkMDE5ZTc3MzM5NTI1ZTk0Yjc0OGVmN2U1NzFkNjdlYmY0OTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzNjJkMTNjYzAxYWZhYjIwMjVkYmI3OTMwNDBlOGU2NDViMTgxOWExNjI4YzhlZTg1NTYxMTZlYzc1MDM1MTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_91a758153b1a401ead24efa2ab1f84f1",
-      "statement": "Both reports group what is left by blocker in the cutover order: deferred classes, dungeons and tools, backlog rows, Torre publishing what is in preparation, the delta import, stubs waiting for their achievement page, Torre's edits, typos and undecided, each with a Spanish and an English text.",
-      "evidence": [
-        {
-          "resource": "repo://scripts/legacy-links/blockers.ts#L1-L110",
-          "version": "repo-lines-v1:sha256:e1c15f815fa6c9cc95960e065e5a0c3b43fc9eb1860f9124bd4be4b0de0fd021:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNWEwNzQwODdmYWI5OTQ5NjBhZTM2ZGVlYTQwYjBkYzcxZWJhMzQyYjE5YmE3NTgxMTYyMzc2Y2E5OGEzZDMwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3MmYyYTQ2YzdlNmRlODZiOTRjZjVmYTY1Yzg4MGNjYmM3MTQ3NDlhZWY5ODI3NzVlOGI4ZTQwYjRiYWU2N2VhIn0"
-        },
-        {
-          "resource": "repo://tests/unit/legacy-blockers.test.ts#L12-L78",
-          "version": "repo-lines-v1:sha256:73accc3c7f48c6f750aae42e40999dc5dfdc7de52a52bf6bcb9d948e56ce2959:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllYmZiMzkxZjZlMjIwMDllMjEyNGI2Njc3N2MxMzdmYzRmM2YwZmRhMzk5Y2MwNDQ4YWFkNjgxZDZhMjRmMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1MTgyOTE1ZTljMmY0MGVhMWVlYmViNjcwZDI5MTkzYzUwNThkMDZkYTQ0NGQ4NmZkOGE1YzBmYzViMTE4OWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        }
-      ]
-    },
-    {
       "id": "claim_19331bbc47844786a3bbc2f1791a4680",
-      "statement": "The GGA review excludes docs/research/url-map.md, which pnpm urls:map writes.",
+      "statement": "The GGA review excludes docs/research/url-map.md, the record of the domain change.",
       "evidence": [
         {
-          "resource": "repo://.gga#L11-L17",
-          "version": "repo-lines-v1:sha256:9cd1511003a812df0e7335e3d26e04dcc33c69d657c7127ece63a9f9edb4ab92:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjM3ZWNhYmRhNzEzOTU1N2E1MDAwZGRlMjliZDFjYTlhNjU0ZWJhOTBhYTFhOWM4MjdlMGQwNTk3ZjRkY2M3MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzk5Yzk1ZDI0OTlmNTk5MjYxNTJhN2E5MDAzMjZlYzc3OWY0Y2RiYTc1OTU1MjlkYWExMjdkZDhlYWFlMjIyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDRhMzE1NTE2M2E2OWE5MDc1Zjk2NzE4NDc3MTEzMzU1NzY4NzI0NTBjOWQwZDUxMjYwOGU0ZDA0MmU0ZjQ0YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDQwYzM5YmM2ZDlhNDc4NmM1NmNmNzYxOTlmMzc3N2ZkYzRlOGVlN2JlMDA5NDg0ZWNkMjA0NGE4YzUzOTk2MCJ9"
+          "resource": "repo://.gga#L13-L17",
+          "version": "repo-lines-v1:sha256:e997f47da2dd6b4f8094038e57869ae6b44291788733cd00e7ab91f6fa60c7c4:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2VmOWY2YjVmMzhjOTNiYzM3ODgwYTcxYjRjNmVjZmIyNDg4N2YzZjAwODdkNDk4ZjkxNzhhMjhhMmZjOTQzNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzk5Yzk1ZDI0OTlmNTk5MjYxNTJhN2E5MDAzMjZlYzc3OWY0Y2RiYTc1OTU1MjlkYWExMjdkZDhlYWFlMjIyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2M0NTRiNjQ2MDlmNTdiZWM4M2FjZGU4ZThlM2YyOTA5NmU5NmVmOGRkMDhhN2ZiOGYwOTJlMTMzN2U5MjMxMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTBmZjUwN2Y1MjE1M2JiMDIxNTQ3ZTQ1MTExYTgyNTQzZWQ3Y2VmYmNhZDBhYjI1MDlhNWUwMGViZWQxM2Y2NyJ9"
         }
       ]
     },
     {
       "id": "claim_98162c5cc83141c48547c8cf436fa0de",
-      "statement": "The committed URL map was generated by pnpm urls:map --write on 2026-12-01 from Squarespace's sitemap against the production database.",
+      "statement": "The committed URL map was generated by pnpm urls:map --write on 2026-12-01 from Squarespace's sitemap against the production database, the command was retired afterwards, and one row was moved by hand on 2026-12-25 so /subscribe goes to /premium.",
       "evidence": [
         {
           "resource": "repo://docs/research/url-map.md#L1-L5",
-          "version": "repo-lines-v1:sha256:ecae68b47c7be3c2778c737e6f01393bbac4be38a9d2d4a17b644af955ebcd8d:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjkwZmQ2YTM3M2JlYjhlZGI5Nzc3YzZiOTUzMTYyNDhlNzdiNmMyY2M5ZWIxYTYwNmYwODExNmRmNzAyMGE1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTg1Yjk1YmQ3NWMwNTA3MmM4NGY3Zjk5YmE0OGUyMWYzODI1ODE1MmEzZDg3MmFlZmI1ZWMwNzMyNjM4OGE4MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzhiNWNjZjI0NTVjMDgwZGNjMTQyMGRkNWVkNTJjMDU2ZDU0Mjk0NzE4OGMzYWM2NTUzZTJkOGQwZGEzZTIwMiJ9"
+          "version": "repo-lines-v1:sha256:a6731b2ee423a16292dfc46d338b2e68b777eee89757cf544cbc9220751b30d9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjkwZmQ2YTM3M2JlYjhlZGI5Nzc3YzZiOTUzMTYyNDhlNzdiNmMyY2M5ZWIxYTYwNmYwODExNmRmNzAyMGE1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTg1Yjk1YmQ3NWMwNTA3MmM4NGY3Zjk5YmE0OGUyMWYzODI1ODE1MmEzZDg3MmFlZmI1ZWMwNzMyNjM4OGE4MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzhiNWNjZjI0NTVjMDgwZGNjMTQyMGRkNWVkNTJjMDU2ZDU0Mjk0NzE4OGMzYWM2NTUzZTJkOGQwZGEzZTIwMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0a5abfcf50da48b3a46c1e4e950ddd8e",
+      "statement": "pnpm urls:map, pnpm links:legacy and scripts/legacy-links were retired in 2026-12 with the Squarespace importer, and commit f861d3e0 still has them.",
+      "evidence": [
+        {
+          "resource": "repo://docs/repo-layout.md#L164-L164",
+          "version": "repo-lines-v1:sha256:9265e018cfe4241a37c7d6c814c337d8a522cca7b79486e7a1ec70829c09dbab:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTI2NWUwMThjZmU0MjQxYTM3YzdkNmM4MTRjMzM3ZDhhNTIyY2NhN2I3OTQ4NmU3YTFlYzcwODI5YzA5ZGJhYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTI2NWUwMThjZmU0MjQxYTM3YzdkNmM4MTRjMzM3ZDhhNTIyY2NhN2I3OTQ4NmU3YTFlYzcwODI5YzA5ZGJhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTg3YjJhMGJiZTRkNjhmNjYyZjMyMjhmNTFiZDVhYmUyMDBlNDhhZmEyNTU4NDRhNmMwODIwYTkzNTMzNTdmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjM5YWUyZjY3NDY3NzBjMWEwNzc4OTZmNWYyNTE2YTgyMTU4NTE5OGFiZGJlMjg2NTNjNDM2ZDQwNzNhYjE5YiJ9"
+        },
+        {
+          "resource": "repo://docs/research/cutover.md#L3-L3",
+          "version": "repo-lines-v1:sha256:29b2a39cf2f6c910ce952c084330ccfff3dbc8ae771643d19d34c1043457ff96:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjliMmEzOWNmMmY2YzkxMGNlOTUyYzA4NDMzMGNjZmZmM2RiYzhhZTc3MTY0M2QxOWQzNGMxMDQzNDU3ZmY5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjliMmEzOWNmMmY2YzkxMGNlOTUyYzA4NDMzMGNjZmZmM2RiYzhhZTc3MTY0M2QxOWQzNGMxMDQzNDU3ZmY5NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjZhZjNhODRjNWRiZGI0ODZjMGFiYTExY2RhZDgwNWEzZTU1MTZkYjg4MWRlNjdlMGYzNjk3OTUwMDdiMzY2ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDU0ZDFiZWI3N2MzNzIxYTkyNjVjMTg1ZjVkZTUxMDJjODNmYjBmMzY4OGRhNzE3ODczMzAyZWRmYzUwNDE1ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f18ad891c789471682efd1dc53a4e148",
+      "statement": "The URL map gives every old Squarespace URL one of five fates: served by the same slug, redirected by a legacy-urls.json row or a changed slug, gone with a 410, deferred, or missing with its blocker.",
+      "evidence": [
+        {
+          "resource": "repo://docs/research/url-map.md#L5-L17",
+          "version": "repo-lines-v1:sha256:d61baf8cf1d4cc8cb3e70533e77c8004454c8cf852fc5333007d00e8c97a1323:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4NWI5NWJkNzVjMDUwNzJjODRmN2Y5OWJhNDhlMjFmMzgyNTgxNTJhM2Q4NzJhZWZiNWVjMDczMjYzODhhODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzZTU5YTUyMjg4YjQ4ZjQwM2Q3MjIxYzJlMjYxODM1MWQ4NzM4NDNlM2RhNzRjMDk4YWJiOWJmODc1OWUyMDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3Mzg4M2Q2Mjk1Yjc0ZjZmYWYzNjFiYjQxZjhhMjA1ODAzZDA5ODY1MzdlYTM5NmFiNTM4MWIxNGRmMTlmNjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2MDI3NTYyNWU1MTBjYjJmNzM0ZTljZWExNDE4MzliMjdmZmQ3ZDRhNjUwZGJlYmQ4NzJhNDgxMGFmYzZlZGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_53de238f14254f74b2c421e1b1ac1d77",
+      "statement": "/subscribe is a 301 to /premium in the hubs section of the hand-kept redirect table, and the URL map row matches it.",
+      "evidence": [
+        {
+          "resource": "repo://docs/research/url-map.md#L272-L272",
+          "version": "repo-lines-v1:sha256:f23e16bcd2ef2c274a046d3e16514f0d68506a3cbbf810347def433345ec5eee:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjIzZTE2YmNkMmVmMmMyNzRhMDQ2ZDNlMTY1MTRmMGQ2ODUwNmEzY2JiZjgxMDM0N2RlZjQzMzM0NWVjNWVlZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjIzZTE2YmNkMmVmMmMyNzRhMDQ2ZDNlMTY1MTRmMGQ2ODUwNmEzY2JiZjgxMDM0N2RlZjQzMzM0NWVjNWVlZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzIxZTVhZjk2NWE3OTliNTE1YTFjYTNmYTEzMGJkODBjNGI5MWNkNjhlZjBmMjgxODdhNGQ1ZjI5NTI3NDQ3NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDJiYzk0ODFmYTdjYTgxNzM2MmQ5Y2E0NWZjOTY2YTI3YzVjODU3ZTU0MjJmODFiZGZlMTQxODBhMzUyNjllYiJ9"
+        },
+        {
+          "resource": "repo://src/lib/redirects/legacy-urls.json#L1-L12",
+          "version": "repo-lines-v1:sha256:1d2bacb58db28d11b9363814be9c04b488d89a14a7704c6c81832e15264c6cb6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjODU1ZjU3MDkzNDQ0YzQxYjAwNmE4YTdjMTg1ZjY2NjQxODFlODk3ODY4Zjk3ODgwYWU1OTVkN2UzZmNiMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmYTBjOWNmZjI3ZGZhNzVkZDY5ODlmZDllODljZTRjNGFhZTI5MzQyNDk3ZjhhODQwZTFiZWRkYzUzOTBhMDEifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-27T09:00:26.865Z"
   }
 }

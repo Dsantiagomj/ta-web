@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ac5b090f110b7d9163219009faff75029ad0b21c97296b575b86cb7fdd87dfaa",
+  "pageVersion": "sha256:c0fe2aac6b962d42138a4c75941d87ae34b5d0377e9ad93448ec9d0593e6857d",
   "claims": [
     {
       "id": "claim_1aedcda54a494729a6a49b80fbec5b97",
@@ -113,8 +113,8 @@
       "statement": "The layout renders the inline ads script in head only when adsEnabled and at least one live network exist, asking /api/me only when accounts are not off.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/layout.tsx#L61-L88",
-          "version": "repo-lines-v1:sha256:6cf04302806007abfac21f2958839145b7f4631748e79c1f18cc94a6de588ebe:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MTE5OTU5Njg0ODk2MmFhZTExNmFkZTJhOWFjZTlhNDAyYThiMGQ0OWY3NjhiYzA4MjZlNjhiYjczMTllZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2OTAzNTFjY2FhNjhkYWUzZDEyMTgyNDYxMTc2ZTkwMGY2YTZiMDNlZGZkMzllMDRjOTkzMDY5YjU3Y2VkNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5MjJlYzNjZjU4ZDQyMDQ0Nzk4MTI0YzAzZWE4OWQ5YzI5NTIyY2VmMzMxZDE4YzA5YmJmYTkxNjdmZDY2NGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyM2MzNjA2ZmE1MDQ3MGZiYzA0ZDdhZDg1ZDcxMGJmNDAwNjc2ZGUwNTk3ZTA4MjJkMDJiMGFmMDZmYTk4YzIifQ"
+          "resource": "repo://src/app/(frontend)/layout.tsx#L64-L92",
+          "version": "repo-lines-v1:sha256:26ba945fa724fe6affb45ab6b80373b1460dadb191e7d5ea94ea322b37ce23fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MTE5OTU5Njg0ODk2MmFhZTExNmFkZTJhOWFjZTlhNDAyYThiMGQ0OWY3NjhiYzA4MjZlNjhiYjczMTllZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2OTAzNTFjY2FhNjhkYWUzZDEyMTgyNDYxMTc2ZTkwMGY2YTZiMDNlZGZkMzllMDRjOTkzMDY5YjU3Y2VkNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliYjk3YTdjNjk3Y2VmZjZkMzY2MjNmYWIxZmM4MDAyZTQxYTgxN2ViYWUyMWNmNTBmMmQzMmY2MDkzYmFlY2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4ZGY1YzdmZjI3NTFlNDQwMDIxNDczNTIwNWVhNWU5YTc4N2QyOGQ4ZDAyYmZlOGU4ODViZDBhZDM2YzFhY2UifQ"
         }
       ]
     },
@@ -181,7 +181,7 @@
       "statement": "The ads script writes the height of a bottom-anchored AdSense ad to --ads-bottom on html, which the body padding, the Ko-fi button and the toasts add to their bottom offset.",
       "evidence": [
         {
-          "resource": "repo://src/components/site/site.css#L341-L345",
+          "resource": "repo://src/components/site/site.css#L355-L359",
           "version": "repo-lines-v1:sha256:35061b7be958a5f4981fc593e0ee460d71403be2bf57f17aa5c4bd11248d712b:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmI3MjBhOWI5YWI2MmQyYjcwYWEzMGQ2YjI1NTU0NTlmMGM3YmJlY2RlZTIxZjBkOWI3YzljNTE5ZjVjMTI3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGFiMWY3NWQ4MGI4ZGIxZTM4YTJhMjE0YTE0YjBlNDk3YmU2MjljOWJkMWY2OTk3NWE3OTRiYjI0OWVkMDQ3YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjBjYzE2MmUyZDNlYzYwYTFmNDJlNTQ2NWRiYTUyNTRjYmM0OTJjNGQwNTI3NjExNzgxMmRiZTMyZmNmYmIyZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWM2MDY3NzkxMGU5ZmJkMTY5N2E4OTUxZDQyMTQ2ODcxYTQzYjRkM2VhMzFhM2ZiZDdjN2ViZGI2ZWM3ZWMyMiJ9"
         },
         {
@@ -243,6 +243,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-25T09:00:32.948Z"
+    "at": "2026-12-27T09:00:26.865Z"
   }
 }

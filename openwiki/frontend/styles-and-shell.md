@@ -8,8 +8,6 @@ sources:
     resource: repo://postcss.config.mjs
   - id: openwiki-source-5d69c4cb9b57f0cabb257677
     resource: repo://scripts/build-icons.ts
-  - id: openwiki-source-8b054a832ae70e24221792f3
-    resource: repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx
   - id: openwiki-source-7a2845694b67f1018000b585
     resource: repo://src/app/(frontend)/layout.tsx
   - id: openwiki-source-0391870516225da61a963c2c
@@ -40,6 +38,8 @@ sources:
     resource: repo://src/components/ui/ui.css
   - id: openwiki-source-2f580cf8b5193905cc52f99b
     resource: repo://src/components/ui/view-transition.ts
+  - id: openwiki-source-5984a331e92c34aa479ce9c5
+    resource: repo://src/lib/site/fresh-script.ts
   - id: openwiki-source-ebaecf0b9cf2bccc008459f4
     resource: repo://src/lib/theme/palette.ts
   - id: openwiki-source-00e98c80a081b2d7e398f66d
@@ -76,10 +76,10 @@ sources:
     resource: repo://tests/unit/theme-css.test.ts
   - id: openwiki-source-a6bbe9fe2145f44825758407
     resource: repo://tests/unit/view-transition.test.ts
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Styles, tokens and site shell
@@ -185,8 +185,8 @@ Components animate their own entries and exits with CSS: menu panels and the sea
 - builds its metadata in `generateMetadata`: `metadataBase` from `NEXT_PUBLIC_SITE_URL`, and the title, description and Open Graph share image from «Ajustes del sitio» (`siteMetadata`, see [Site settings and index texts](../cms/site-copy.md));
 - builds its viewport in `generateViewport`: the `themeColor` of the header bar in the default theme and mode, which the mode script updates to the visitor's, so a phone browser's bar matches the header (see [Theme and mode](theme-and-mode.md)); the layout reads no cookies, so ISR pages can be stored once for everyone;
 - renders `<html lang="es">` with `data-theme` and `data-mode` set to the defaults (Amakna, dark), `data-scroll-behavior`, the font variables and `suppressHydrationWarning` (the inline script sets the visitor's `data-theme` and `data-mode` and `data-js` before hydration);
-- injects the mode script into `<head>`, marked `data-mode-script` so the header island can run it again on an error page, then the Umami script when analytics are configured and the ads loader when ads are enabled and «Publicidad» has live networks;
-- loads in parallel the header counts (`loadSiteCounts()`), the Dofus of the menu (`loadDofusNav()`), the checklists (`loadChecklistNav()`), the standalone pages (`loadPageNav()`), the site settings (`loadSiteSettings()`), «Navegación» (`loadNavigation()`) and the class and dungeon pages (`loadSectionNav()`), and renders `SiteHeader` (the Sello lockup, the section menus, the search, the theme picker with the mode switch and the account slot), the page, the floating Ko-fi (`KofiFloat`), `SiteFooter` and the site's `Ambience`, with the `arriba` anchor on `<body>`. See [Site header, footer and search](site-shell-and-search.md).
+- injects the mode script into `<head>`, marked `data-mode-script` so the header island can run it again on an error page, then the fresh-version script (`freshScript`, `src/lib/site/fresh-script.ts`, which reloads a tab left on an older deploy after asking `/api/health` for the deployed commit) when there is a commit to compare, the Umami script when analytics are configured, and the ads loader when ads are enabled and «Publicidad» has live networks;
+- loads in parallel the Dofus of the menu (`loadDofusNav()`), the checklists (`loadChecklistNav()`), the standalone pages (`loadPageNav()`), the site settings (`loadSiteSettings()`), «Navegación» (`loadNavigation()`) and the class and dungeon pages (`loadSectionNav()`), and renders `SiteHeader` (the Sello lockup, the section menus with the class and dungeon counts and the community places, the search, the theme picker with the mode switch and the account slot), the page, the floating Ko-fi (`KofiFloat`), `SiteFooter` and the site's `Ambience`, with the `arriba` anchor on `<body>`. See [Site header, footer and search](site-shell-and-search.md).
 
 The header opens with «Saltar al contenido» (`a.skip-link`, `href="#contenido"`), so every page's `<main>` carries `id="contenido"`, also a component rendered `as="main"`. Since 2026-12-24 `tests/unit/skip-link-target.test.ts` parses every `.tsx` under `src/` with the TypeScript compiler and fails on a `<main>` without that id, so a new page cannot miss it, and `tests/e2e/maquetacion.spec.ts` checks each page it visits has exactly one `main#contenido` and one `#contenido`.
 
@@ -200,7 +200,7 @@ The header opens with «Saltar al contenido» (`a.skip-link`, `href="#contenido"
 - **Checklists.** A checklist page renders its own `Ambience fx` (`snow`, `forest` or `egg`, from the checklist's «Ambiente» field through `checklistAmbience`, with `theme` keeping the site's) inside the page so it inherits the Dofus color; `body:has(.amb--page)` then hides the site's layer. See [Checklist page](../checklists/checklist-page.md).
 - **Catalog.** `demo` boxes the layer inside its container for `/sistema`.
 
-The favicon and the iOS icon are files in `src/app/(frontend)/` that Next links by name: `icon2.svg` (the simple emblem on a tile of the default theme, Amakna, dark, and light under a light color scheme), `icon1.png` (a 32 px fallback) and `apple-icon.png` (180 px, the full emblem on a square tile). `node scripts/build-icons.ts` generates them from the emblem drawing in `src/components/brand/emblem-art.ts` and the colors of `DEFAULT_THEME` (Amakna) read from `theme.css` by `readPalette` (`src/lib/theme/palette.ts`). `tests/unit/emblem.test.tsx` checks that the committed `icon2.svg` matches what the script generates. See [Design system components](design-system-components.md#brand-srccomponentsbrand).
+The favicon and the iOS icon are files in `src/app/(frontend)/` that Next links by name: `icon2.svg` (the simple emblem on a tile of the default theme, Amakna, dark, and light under a light color scheme), `icon1.png` (a 32 px fallback) and `apple-icon.png` (180 px, the full emblem on a square tile). `node scripts/build-icons.ts` generates them from the emblem drawing in `src/components/brand/emblem-art.ts` and the colors of `DEFAULT_THEME` (Amakna) read from `theme.css` by `readPalette` (`src/lib/theme/palette.ts`). The script also writes `public/favicon.ico` (the 32 px PNG behind a 22-byte icon header) and copies the iOS icon to `public/apple-touch-icon.png` and `public/apple-touch-icon-precomposed.png`, for clients that ask for those addresses without reading the `<head>` links. `tests/unit/emblem.test.tsx` checks that the committed `icon2.svg` matches what the script generates. See [Design system components](design-system-components.md#brand-srccomponentsbrand).
 
 Quest guides render at `/<slug>`; see [Public quest guide page](guide-page.md). Achievement pages share that route and `/metalogros` lists them; see [Achievement page](../achievements/achievement-page.md). A missing page renders the Spanish 404 in `not-found.tsx`, and an error inside a page renders `error.tsx` with the same look (see [Standalone pages](../pages/standalone-pages.md)). `src/app/(frontend)/[[...inicio]]/page.tsx` is the home page, with the hero search and its sections; see [Home page](home-page.md).
 

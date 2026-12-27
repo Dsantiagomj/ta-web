@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a1b6247024a4ed06da0f518084d9157590d9f14ccba6e9282437364fc06bd762",
+  "pageVersion": "sha256:504d01815f913c2e229c02b238b846fc03175ee926d1ab43dc6db4df971b8963",
   "claims": [
     {
       "id": "claim_93262fb2f5024ce793cdd746a57b16e6",
@@ -52,7 +52,7 @@
         },
         {
           "resource": "repo://src/lib/site/cached-read.ts#L35-L51",
-          "version": "repo-lines-v1:sha256:f0de77b57e9d1173d490b807bb498deb384587fac8bb6e2218540a7ecb580806:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhZDQ1M2IzMzM0ZjJmYTI3Mzk2OTM2YTcwY2M1N2U5NmMxNjc2ZWE5NDk2MjVlYjhlOTU3YzAxMjlmYWJiMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjZjg1MzQwYmQxYjQ2ZDcyYjA3YWJmY2M2MmUzNGM4NjEwMjJhNjM0YjQyNTJjMmE5MjZjMWM4NTliZDUyMjAifQ"
+          "version": "repo-lines-v1:sha256:20ed743df5c115c30303028de22a6c04eff75f22f119bbe814ef17a0a367dd22:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhZDQ1M2IzMzM0ZjJmYTI3Mzk2OTM2YTcwY2M1N2U5NmMxNjc2ZWE5NDk2MjVlYjhlOTU3YzAxMjlmYWJiMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjZjg1MzQwYmQxYjQ2ZDcyYjA3YWJmY2M2MmUzNGM4NjEwMjJhNjM0YjQyNTJjMmE5MjZjMWM4NTliZDUyMjAifQ"
         },
         {
           "resource": "repo://src/lib/site/data-cache.ts#L1-L11",
@@ -198,7 +198,7 @@
       "evidence": [
         {
           "resource": "repo://src/app/(frontend)/%5Bslug%5D/AchievementView.tsx#L21-L86",
-          "version": "repo-lines-v1:sha256:bcabc10bc5306027cb081795a0a0c49d5109a3bfecfe09177fff721fdaf9c3ea:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2NWE3NTE2ODk4Y2U0NmViZDU3ODllMjA5MGExOTMwM2Q4NDBiNmFjNmNlY2IzZTQxNTZmNmZmMTkzYTUzODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:61ab5e9a5b57deff20e4dbaedae062d4cd34adbb93b6d4b048b034c49e4322f7:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2NWE3NTE2ODk4Y2U0NmViZDU3ODllMjA5MGExOTMwM2Q4NDBiNmFjNmNlY2IzZTQxNTZmNmZmMTkzYTUzODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -218,7 +218,7 @@
       "evidence": [
         {
           "resource": "repo://src/app/(frontend)/%5Bslug%5D/AchievementView.tsx#L21-L86",
-          "version": "repo-lines-v1:sha256:bcabc10bc5306027cb081795a0a0c49d5109a3bfecfe09177fff721fdaf9c3ea:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2NWE3NTE2ODk4Y2U0NmViZDU3ODllMjA5MGExOTMwM2Q4NDBiNmFjNmNlY2IzZTQxNTZmNmZmMTkzYTUzODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:61ab5e9a5b57deff20e4dbaedae062d4cd34adbb93b6d4b048b034c49e4322f7:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2NWE3NTE2ODk4Y2U0NmViZDU3ODllMjA5MGExOTMwM2Q4NDBiNmFjNmNlY2IzZTQxNTZmNmZmMTkzYTUzODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -541,58 +541,6 @@
       ]
     },
     {
-      "id": "claim_8e47d40f263549dab960d557c572fbbe",
-      "statement": "ALIGNMENT_FIRST_NUMBER maps each of the ten alignment rank page slugs to the number of its first quest (1 to 91 in steps of ten), the same on the Bonta and Brakmar sides.",
-      "evidence": [
-        {
-          "resource": "repo://scripts/alignment/quest-numbers.ts#L1-L26",
-          "version": "repo-lines-v1:sha256:15816f19aefc7af1b52427c31a192777eea0e35855725154df806c1a85bef26d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhN2M3YjQ2Y2QyMWZiNmZhOTFlNmI5ZjE1N2M2ODlkZWQxN2ZjNGEyNTQ0ZTg4MDlkODAzZGNmOWUwYjJlNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzNTFkZGIyN2UxNjBiYjFiNTI5N2Y4ZmQ4ZDRmNWFiNjc5MDZkYmEwNWE1OWFlOTUxMTVlNDg2NWE5ZjY0MDMifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_d1ee8aab07fb49f582b06d22fa80e16e",
-      "statement": "numberAlignmentLists rewrites only a bullet list of eleven items whose first item is just «Bonta:» or «Brakmar:», turning it into that label as a paragraph and an ordered list starting at the page's first number with each item's value set; any other list is left unchanged, so a second pass changes nothing.",
-      "evidence": [
-        {
-          "resource": "repo://scripts/alignment/quest-numbers.ts#L39-L101",
-          "version": "repo-lines-v1:sha256:fa1195c363ff462db84fd521461b95b8ad6ebabf3bd56a88b6f247e138bac927:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4YTcyZmZiOWUzZGJiODk2NzNjYWE2NWNhYjMwMTkyZjM2ZWM1YzI2OTdlOWRjOWEwOWExNTFiYThmZDY5ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwOGQ0OWNiZjIyODY4MzFlYjJmZDk5MDhjOWZjYzA2MTQ5ZTQ0MTJhNmUyYzRlM2ExNWQzYTRiNTE4M2UxNzUifQ"
-        },
-        {
-          "resource": "repo://tests/unit/alignment-quest-numbers.test.ts#L68-L130",
-          "version": "repo-lines-v1:sha256:8af1a23f1061d81d7a8885d204d1809785df8edb1b3c85368153aa64b6e6b513:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyNzFhZGUxMjlmNDE3ZTY5YmZjMzM2ODVkNTlkOTIwYzQ5ZjhlNWRhMDQzMzE2ZTAxNDU1Nzk5ODJlMmUzZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmZGU5YWM2YzNiMjkzM2YxMzkxOGVkNmViMTliNTY5M2JjYjE5OGIwZTVmNzIzNTZiZDkwZTA1ZTg5MzQxYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyYjRmOWQ4ZTU5MGU1YzFlMTY2MzllZjhhMjI5Y2E3YTg3NmVmZmI3YmY2NTY0NzIzODExMjg1YTRjODQ4MzMifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_980d1a5a3ed447b7863daec557ed2e0e",
-      "statement": "fixAlignmentNumbers only reports without apply; with apply it saves a page whose latest version is published as published, changes only the draft when a draft is pending, and leaves a never-published page alone.",
-      "evidence": [
-        {
-          "resource": "repo://scripts/alignment/quest-numbers.ts#L141-L189",
-          "version": "repo-lines-v1:sha256:20771f3ec9905b23f32de4209978efd96184a40250ca4f2f0114fd2a14d19b31:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiNGRmODkwMTBmZGYwNjQ3MzJkM2VmYjkzYWJkZTA2ODExNzFmNzg1NTAwYjI3ZDI5ZmRjMGRhNzJmZDdhYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNjhjMjU0NzY5MzVmMjYzMzBiNWRlZTM2MDNiNDY2MmE3NTIzNWM1ZWI5OTZkZWYxZTdiZjk1NDg4YjliODQifQ"
-        },
-        {
-          "resource": "repo://tests/integration/alignment-numbers.test.ts#L122-L155",
-          "version": "repo-lines-v1:sha256:6dc06d0f839bcb3d560bfadc51c0c9d458a171ed112b2d19071b432474378645:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2NDhkMTBkMWVkYzU3MzliNTkzOTM1MGQ1Yzg1NWRmODBkMGVhYjA3MGYxNzUxOGQzZmJkNTU3MjljZjkyYjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1YmM0MjA1Y2M5OTE5MjFjNGU4ZDBhZjZhYzc3OTc0Zjc5ZTExNzdiMzI4Yjg3Njg1ZTM4NzQzY2FmYzc4ZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_984275cd589f4f718550534a259a03b1",
-      "statement": "pnpm alignment:numbers refuses a remote or production database without the matching flag through databaseScriptRefusal before starting Payload.",
-      "evidence": [
-        {
-          "resource": "repo://package.json#L72-L72",
-          "version": "repo-lines-v1:sha256:1830397faa0e62dd15f36b48040c695958e61136fe88fa1d63a12ec4ae6d2ac4:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTgzMDM5N2ZhYTBlNjJkZDE1ZjM2YjQ4MDQwYzY5NTk1OGU2MTEzNmZlODhmYTFkNjNhMTJlYzRhZTZkMmFjNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTgzMDM5N2ZhYTBlNjJkZDE1ZjM2YjQ4MDQwYzY5NTk1OGU2MTEzNmZlODhmYTFkNjNhMTJlYzRhZTZkMmFjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmY3Nzg5ZTE3NzAwN2JjMWQ0Mzg0ZDk4Zjk0YTQ2YjA3Mzg5Zjc5NTQyYmE0Y2EwNjY5M2Y4M2JhMGY0ZjRkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjEzZmQ3MDU4MDM2ZWM3MTllMjI3NGMyMTA5YTVlY2FkZTgzNjg2N2U1ZTMyNTdiYmUyNzBmOGU2YzgyMWVlMSJ9"
-        },
-        {
-          "resource": "repo://scripts/fix-alignment-numbers.ts#L1-L34",
-          "version": "repo-lines-v1:sha256:f01bf2d93da4b8f093d8573e85b14cae15fb1bab892eeb97035797a32abbd566:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3YmRjY2IzNjU5MTFkYzQ4MDUyMDlmYjUyNWY0ZWEzOGNjMDg1YmUxZTEzN2YyNDFjMjM5OGI4MWI2M2IzYzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        }
-      ]
-    },
-    {
       "id": "claim_6ffd632fdde44851b187f83a1d1887b4",
       "statement": "A quest card without a link takes the link of the published quest guide whose title matches it, never an achievement or Dofus guide of the same name and never the page itself.",
       "evidence": [
@@ -729,6 +677,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-25T09:00:32.948Z"
+    "at": "2026-12-27T09:00:26.865Z"
   }
 }

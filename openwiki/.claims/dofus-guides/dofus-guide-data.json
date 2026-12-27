@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b4080fcbd72074617c2d388823ba919b7d5f962bfbf872a7958586c364d2e7e0",
+  "pageVersion": "sha256:e6b664ab93b09ec17471f3885624efbb967ad41307531a897daeee80d8ee68e0",
   "claims": [
     {
       "id": "claim_a8a2dc96072746c7b9eae417993922de",
@@ -254,11 +254,15 @@
     },
     {
       "id": "claim_2e568918ea774bcdb605285f1c4472b3",
-      "statement": "The fixed Necesitás groups are combates, mazmorras, recursos, equipables, consumibles, oficios, emotes, logros and otros in that order; headingGroup reads a group from a heading in singular or plural, and itemGroup maps DofusDB item supertypes to recursos, consumibles or equipables.",
+      "statement": "The fixed Necesitás groups are combates, mazmorras, recursos, equipables, consumibles, oficios, emotes, logros and otros in that order, and itemGroup maps DofusDB item supertypes to recursos, consumibles or equipables.",
       "evidence": [
         {
-          "resource": "repo://src/lib/dofus-guides/need-groups.ts#L1-L80",
-          "version": "repo-lines-v1:sha256:92a21e08c43655f08a007aeee20421dd45ccb1275ed3f8f9b5d99df2e8388662:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1NzkzN2JjODg2MmEwY2Q1ZDZjMTllYzYzOTA0MTU0MmQ2YzYxNjU3Nzg5MDZiYTc2ZWY1MDI5Njc3Mzk1YTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/dofus-guides/need-groups.ts#L1-L50",
+          "version": "repo-lines-v1:sha256:0ddc3ad2a5803e975165fad72f0fee50703c126ef6a18c25020fe7e42852780e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1NzkzN2JjODg2MmEwY2Q1ZDZjMTllYzYzOTA0MTU0MmQ2YzYxNjU3Nzg5MDZiYTc2ZWY1MDI5Njc3Mzk1YTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/dofus-need-groups.test.ts#L47-L62",
+          "version": "repo-lines-v1:sha256:cfe70cfb46646c7f081f42b4892fb34733b18579f70c2d202187875684d6e729:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjNGQ2MzcwNzFiYzM0N2NiZDJmZjYyM2M2NmNiN2E4OTE4MmI3ZjVmODkwNDA3OWE5MmQ5M2UwZDFiOGNkYjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkNGQ2ZmEwNzliOTk1MjJjNTMxMDhkMTJjYTAyZTQ1NTM2MTc4YjE5ZTRmMDhkMGEzYThiNjY2NDk5ZThmYmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1YTcxYzZhMTdjZGM1ZTI4ZmJkNDg5NTE0YjdmN2ZiZTE5ODgwNjUxZGEwYmU1ZGQ1MjI2ZGIxM2FlZmM1N2QifQ"
         }
       ]
     },
@@ -429,6 +433,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-25T09:00:32.948Z"
+    "at": "2026-12-27T09:00:26.865Z"
   }
 }

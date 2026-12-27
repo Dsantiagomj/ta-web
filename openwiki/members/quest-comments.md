@@ -52,10 +52,10 @@ sources:
     resource: repo://tests/unit/comments-thread.test.ts
   - id: openwiki-source-5a812dc081a23fe7de2e691c
     resource: repo://tests/unit/comments-unsure.test.tsx
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Quest guide comments and moderation
@@ -104,7 +104,7 @@ A comment is signed with the author's default character (its name and class head
 - **`POST /api/comentarios`** `{ guideId, body }` publishes. After validation it refuses members barred by the panel (403 `blocked`) and members without a character (409 `character_required`, like the notice board and soul trades), takes the hourly limit before asking Payload anything (so invented ids cannot cause unbounded queries), checks that the guide exists and is published (404 `unknown_guide`; `guidePublishedInPayload` is shared with the step-notes API, see [Step notes](step-notes.md)) and answers 201 with the comment. The insert runs in a transaction that first takes the account's turn (`takeTurn`: hold the member row, then the per-member comment lock that blocking also takes, then re-check the block), so a block that lands between the check and the insert still answers 403 `blocked`.
 - **`PATCH /api/comentarios/[id]`** `{ body }` edits the author's own published comment inside the window (409 `edit_window_closed` after it), under the same turn and with the comment row locked `FOR UPDATE` so a comment hidden at the same moment is not edited; a barred member gets 403 `blocked`, but can still delete their own comments.
 - **`DELETE /api/comentarios/[id]`** deletes the author's own comment (204, or 404).
-- **`POST /api/comentarios/[id]/reporte`** `{ reason }` reports someone else's published comment (403 `own_comment` for one's own). Repeating a report counts once and answers the same 204. The report runs in a transaction that locks the comment row, so two simultaneous reports cannot skip the threshold; when 3 active reports come from accounts that were at least 3 days old when they reported (`MIN_REPORTER_AGE_MS`), the comment becomes `hidden` with `hidden_by = reports`. Reports from newer accounts are still stored and shown to the panel, but they do not count toward the threshold, so three fresh accounts cannot hide anyone's comment.
+- **`POST /api/comentarios/[id]/reporte`** `{ reason }` reports someone else's published comment (403 `own_comment` for one's own). Repeating a report counts once and answers the same 204. The report runs in a transaction that locks the comment row, so two simultaneous reports cannot skip the threshold; when 3 active reports come from accounts that were at least 3 days old when they reported (`MIN_REPORTER_AGE_MS`) and are not barred by the panel, the comment becomes `hidden` with `hidden_by = reports`. A report also stops counting while its reporter is barred by the panel. Both conditions live in `reporterCounts`, which the notice board uses too. Reports from newer or barred accounts are still stored and shown to the panel, but they do not count toward the threshold, so three fresh accounts cannot hide anyone's comment.
 
 ## The guide island
 

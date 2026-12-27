@@ -44,10 +44,10 @@ sources:
     resource: repo://tests/unit/share-card-image.test.ts
   - id: openwiki-source-83e585f1b55d4116590df9be
     resource: repo://tests/unit/share-card.test.ts
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Share cards, JSON-LD and update dates
@@ -76,11 +76,11 @@ Every `/<slug>` page uses its own card for Open Graph and a `summary_large_image
 
 ## «Actualizado el»: the content date
 
-`updatedAt` moves on every write, scripts and imports included, so it cannot say when Torre changed what a page shows. Quest guides, achievement pages, Dofus guides, checklists and standalone pages carry a hidden `contentUpdatedAt` date (`contentDateField` in `src/collections/content-date.ts`) that only a person moves:
+`updatedAt` moves on every write, scripts included, so it cannot say when Torre changed what a page shows. Quest guides, achievement pages, Dofus guides, checklists and standalone pages carry a hidden `contentUpdatedAt` date (`contentDateField` in `src/collections/content-date.ts`) that only a person moves:
 
 - `trackContentDate`, a `beforeChange` hook on each of the five collections, runs only on a save with `_status: published`; a draft changes nothing the site shows.
 - It compares the published row before the save with the document after it, through `editorialFingerprint` (`src/lib/content-date/rule.ts`), which ignores the dates, the status, `importSnapshot`, the slug, the SEO and a quest guide's «Qué cambió» note (`changeNote`), treats an empty value like a missing one, and counts a populated relation as its ID.
-- A save by a panel user (`req.user`) sets the date to now when the content changed or the document is published for the first time, and keeps the published date otherwise. A save with no user (a script, an import, the seed) never moves it, except when it writes the date on purpose while creating a document (the E2E seed).
+- A save by a panel user (`req.user`) sets the date to now when the content changed or the document is published for the first time, and keeps the published date otherwise. A save with no user (a script or the seed) never moves it, except when it writes the date on purpose while creating a document (the E2E seed).
 - A duplicate starts without the date and takes its own when published.
 - Quest guides also carry `changeNote`, Torre's short note on what changed, shown to Premium members who saved the guide (see [Saved guides and offline copies](../members/saved-guides-and-offline.md#update-alerts)). Writing the note alone does not move the date. When a publication moves the date and the note arrives unchanged, `changeNoteOnSave` clears it, because it described an earlier update.
 

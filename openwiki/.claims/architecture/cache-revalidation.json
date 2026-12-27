@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:24ab9737b4175f09f00c15411c9d04849fd278bb3614109fd16863767f743ea7",
+  "pageVersion": "sha256:15742c6414619caeffdc94729ca006b547b16477c0502989a1e69c06a8a7fadb",
   "claims": [
     {
       "id": "claim_0afb31c62a2144dbb3f099027e579f1d",
@@ -12,7 +12,7 @@
         },
         {
           "resource": "repo://src/lib/site/cached-read.ts#L35-L51",
-          "version": "repo-lines-v1:sha256:f0de77b57e9d1173d490b807bb498deb384587fac8bb6e2218540a7ecb580806:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhZDQ1M2IzMzM0ZjJmYTI3Mzk2OTM2YTcwY2M1N2U5NmMxNjc2ZWE5NDk2MjVlYjhlOTU3YzAxMjlmYWJiMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjZjg1MzQwYmQxYjQ2ZDcyYjA3YWJmY2M2MmUzNGM4NjEwMjJhNjM0YjQyNTJjMmE5MjZjMWM4NTliZDUyMjAifQ"
+          "version": "repo-lines-v1:sha256:20ed743df5c115c30303028de22a6c04eff75f22f119bbe814ef17a0a367dd22:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhZDQ1M2IzMzM0ZjJmYTI3Mzk2OTM2YTcwY2M1N2U5NmMxNjc2ZWE5NDk2MjVlYjhlOTU3YzAxMjlmYWJiMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjZjg1MzQwYmQxYjQ2ZDcyYjA3YWJmY2M2MmUzNGM4NjEwMjJhNjM0YjQyNTJjMmE5MjZjMWM4NTliZDUyMjAifQ"
         },
         {
           "resource": "repo://src/lib/site/doc-tag.ts#L1-L27",
@@ -325,8 +325,8 @@
       "statement": "Every script that writes public content calls noticeStalePagesOnExit before starting Payload, which prints at exit that already cached pages keep the old content until the web service restarts or a day passes, only when the run saved something public that it could not expire.",
       "evidence": [
         {
-          "resource": "repo://scripts/refresh-game-data.ts#L28-L35",
-          "version": "repo-lines-v1:sha256:dda1adbb20d4bfc79d931b83f2b9b0505e8162bd7f9d56498b6e7b12db75f7d5:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjQ4ZjcyNDIyOTIxZGQ2N2E4YWNjNjZmOTAxMGU4YTRlYjc2MDAxOWI2MDU4OGIwMDQ1MWJlNTkwNzhmNzA2NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTkyOWQzN2VmNzlhNWQ4NzQxMGJjOGM1MjEzMTc0YTM2NGNmODFiMWFhNWEyZDk1Y2IyNzkzYjY3N2RhNzlhMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTIzZjllYTM0YjMzMzgxMWIyZDg0YjM0N2FhNzc0MjcwM2MyODYwMDYyZDIxOGVlZTM2MDdhYzc4NWQ0MWJjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTZjOTM3MWNkZTc2OThjZDU3ZWIwZjUzMjI2MGE3Y2MxMWFiZDUyNjE3YWNkY2RmYTg1ZjdiNjczZmZkOGE0ZiJ9"
+          "resource": "repo://scripts/refresh-game-data.ts#L22-L26",
+          "version": "repo-lines-v1:sha256:7bbd83bb0a10b51baeab9d42d5f54c6d6e26ee42d2df91e169d767a0abbeb021:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjQ4ZjcyNDIyOTIxZGQ2N2E4YWNjNjZmOTAxMGU4YTRlYjc2MDAxOWI2MDU4OGIwMDQ1MWJlNTkwNzhmNzA2NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTkyOWQzN2VmNzlhNWQ4NzQxMGJjOGM1MjEzMTc0YTM2NGNmODFiMWFhNWEyZDk1Y2IyNzkzYjY3N2RhNzlhMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTIzZjllYTM0YjMzMzgxMWIyZDg0YjM0N2FhNzc0MjcwM2MyODYwMDYyZDIxOGVlZTM2MDdhYzc4NWQ0MWJjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDVhYTJmN2Q4MTk3YzgxZjE3NTg5NWZhZDczYzViMWY0MDVmOGVjYWJmYjgxOTNhN2RkNDIyOTFmOWE1N2QzNiJ9"
         },
         {
           "resource": "repo://scripts/stale-pages-notice.ts#L1-L28",
@@ -347,10 +347,66 @@
           "version": "repo-lines-v1:sha256:ad4d2703e5cd2be6841f0e4acd415f9c71d5d74f22663771ddfa84a886167048:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1Y2ZkNGVjNjI3NWM1N2UxMDQzODhmYjg0MTU1MzFhZDg5M2JkYmZjODFmZGI5MTczOTRiMGEzZDIxZjY5ZTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyNzAzMzU1MzQ0YmNjODkzMWI5YzU2OTlkZjNkNGEwMjA1OWY2NjNkYjc1ZjIyOTZhNDdhODg3YzI1NWI0ZDEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_3eb4da75d5f84286a47e60e071b00323",
+      "statement": "next.config.ts sets cacheHandler to src/lib/site/compressed-cache.ts with a 192 MB cacheMaxMemorySize and turns off experimental.isrFlushToDisk, so stored pages, share cards and the data cache live only in the server's memory.",
+      "evidence": [
+        {
+          "resource": "repo://next.config.ts#L32-L33",
+          "version": "repo-lines-v1:sha256:e83bfe76757ece43e87ee312341ac0a92c661f9af6fcf86da06f4f49286fe913:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjlmNDU2MDgxMTE3NGY0NDEzYTFkNmU2M2RlYzVhYmVkY2Q0MmVjNDUwNTQzOTgxYmUzNDRmZDQ0M2NhOWZiZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWEyYmFkMzFjODRlYmQ4OWNlMmZiZTdkZjU2Nzk1YTIwZDIzNTExMDVkYzFhN2E4MmQ0MjY5NjNkYjRlODA0NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWUzMGVmMDgzNmM1ZWFhNzE5OTc0NGQ5MGYzYTgwMWVlNjUyMGIxNWRmNzE2ODA5MDQ1NDc1NmFlMjI0ZDdkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjRhMzMyOWM2NzEwZDI4M2ExYzJhZGUzYTFlZTk3MmIyNDA0ZDY5YjY5NGYzNjA5YTA5ODZhODA2MGJiNjEzYiJ9"
+        },
+        {
+          "resource": "repo://next.config.ts#L58-L59",
+          "version": "repo-lines-v1:sha256:ddf2d8023e65e48bb672e3be7a4d67c026fd92a17434fd334b811946a822cb19:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmQ3M2NhNDdhYmI0MWNhMjA1NWM4NWQ0OTAwNWUxMDQwYWZiYTU4ODM2YjE3MjAxZGZmMzE3Nzk4YWUyMjg3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDBjYThmNjRhYTk4MmYzMDcwY2RlZmFlYmQ3MzczY2VmMDUyNzExODNkMWQzMWM3ZTUwMWRkOTViNTk2YTRmMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2Q3NmIwNDM5YzE2ZTdjYmViY2JjZTFjMzRhMzVmNDI5ZWJhZTE1YWE0YjQ5ZTQzNTc1MzU4Mjk5NDZjOTExOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODllZGI4OGZmY2Y1MzYzMjY3ZGRmZjZiZjEzYjcxZmNlMDE0YjJmMjhkNmIzMjkwY2U3ZDU0Mjg5MDIxNWVhYyJ9"
+        },
+        {
+          "resource": "repo://src/lib/site/compressed-cache.ts#L1-L13",
+          "version": "repo-lines-v1:sha256:5f8fdae7a4050b99b45c23e48a7ebdd8b99ad6a6a1ff4371b92578909f3255b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMDBjMzA0NWFjODI5MTU1NzFjNTA2ODdjNzgxYWQ1YmZiMzVmY2ViZmY3ODQwYTEzNjExZjA5OWI0MzliOTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxODcwYzJiY2UzZDJiNzQyNDg2MzBiMWY1NTU3ZjRiODQ0MDZmYWVhYTM5MTQ3NTk4NjcxYWU3MzM2MDAzOTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2NjM3OTIzNDk1ZmIyOGM2YTMzODhmODFkNmJlNWU3Zjk2NzU0M2RhMzMyNzllNWI0Y2U0OTJkMGU4ODE1YmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_052313b32fc945bba1fe91832f666d98",
+      "statement": "The compressed cache handler extends Next's FileSystemCache and replaces only its in-memory LRU with a CompressedStore that keeps entries compressed with zstd and keeps the most recently used ones also uncompressed up to a quarter of the cap.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/site/compressed-cache.ts#L277-L286",
+          "version": "repo-lines-v1:sha256:eaee7a0429be3e89245a03bd730970bcfaa35cd5749cb376934da6c0577fb00b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyYjkxZGZjOGNmMGM0NTQzOWU5MWI4MTk5YmFiZjlkNWExYTMwMTUyZjYyMmZkYWQ2MjNmZDBhMDk5YTg2NjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhZWYyZTVjNTI2ZDUzODk1OWEzNzJiNmMwMDMxZDE0OWVkZDE5MzljOWVkMDhjNjExNjhhMGJhYzRmNjQxNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmYjhmNjk5NTZlN2RlY2Y4NGJlMTJjOTYxMGVjMzU1MTEwOGYwOTE0NjcxODA4YTk5NjVkNDhiZDRmZDBlNmYifQ"
+        },
+        {
+          "resource": "repo://src/lib/site/compressed-cache.ts#L48-L75",
+          "version": "repo-lines-v1:sha256:7440f535d4addfd4c5f95dd4a315e491a816672e699c674ebd28eadd2e8e8f6c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxZjI5ZTQ0NDBmMTJkOWU2ZWFiNTlkZjdkMDQ0Zjc5NjVhZTZiYTM4OWVlOGE3NDJiMGM5NzlkY2I2MGIzNTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2OGRkMjliNDAzNTZlNDRkYjY2N2Y4NjIwZTdiZmUyNWMyNzQ4NjJhMmNhZjRiNWM3YmY1ZDZmMDRjZjMwMjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9b2f2b9a2acf44ae8f7c645356f163db",
+      "statement": "When the cap is reached CompressedStore evicts the least recently used entries and logs at most one warning per hour saying how many entries left since the last warning.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/site/compressed-cache.ts#L214-L228",
+          "version": "repo-lines-v1:sha256:0dedc88de2f4af680ea54304c35e05384bfac24df4827d8ef29cacd27d6b529d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxM2RhMmM0YWY1NzI1ZjExYTJhYzYxY2EwOTE2MDMxYTlmYjQ3MTEzMDI1YjU5NGEwNTBlOGM2M2FlMjhlYTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwMzA5Y2MzNTBiZjQyZmNiNGI1NDA5YzAyYjIyZjAyZjYzYmQ0Mjg1OWZiZTdjZjg0ZmZkYzgwOWNlNDVmMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlNDZkMTU1YzZmMGE0NDFhYzNhNTk0ZDZiYTc3ZTc0MDQ3YzBmZGU0Nzk0ZTJmYWM5YWI3YzliZTcyOGUzMmYifQ"
+        },
+        {
+          "resource": "repo://src/lib/site/compressed-cache.ts#L54-L55",
+          "version": "repo-lines-v1:sha256:e3093883c7711944044d2e54075f5e82d2773c44f8dd359d9ea591fa184f20cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWEzMWI1ODcyYmMyNWViYzQwNzExMjFiZjdmN2JkYzY0NGI3YjM3YWU2MjBkYTU1M2YyZDM4MjdmOGZhMDMzNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmY4OGFhODZkZTliMjVmZmFmNjQyYmMwMmI4OTdkNmUyODljZTNlMjEzYTZlZWEyMWU3YzYyZGMyZmRhYjEyMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWQwN2M5M2FhMjY0Y2FhZDdiZTZiNDdlZTRlNDA1MmZhMDBkOWZmMjUwYzBjZjVmM2MzYmM3YzcwNmVjNWI3OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjk5NDRlOGQzODZlOGQ5ZTNmOTJhNTM5NDBiYmFhNmVkMTZhNWZhMmFkOTRhZTlmYzE1ZjJiY2U1MzQwNzkxZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8e90a536f2ae440b8209b1b865c8e12b",
+      "statement": "The handler dates a stored entry from when it was asked for rather than when it finished generating, so content published while a page is being generated expires that page.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/site/compressed-cache.ts#L288-L311",
+          "version": "repo-lines-v1:sha256:d1a55b660dd5673d453177f70082c05b74368992f9483a4c56d09dd8bb2ffaf6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyZDA5OWVlYmM4NjA2NGJlOTdkY2ZmNzdiMWY1YzI4ZjdhMDQ2OWVjNjg5MjVlN2M1ODE3YjVhNTIxNDlkNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiY2Y5OWUyZTI4YzdiYmI5MzFkNDZlNTQzYjlhYWE2YzA2ZTcxYTFkYTJkNzgzNGVjNTc0ODA5MDBlMzlhZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-27T09:00:26.865Z"
   }
 }

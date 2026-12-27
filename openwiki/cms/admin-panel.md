@@ -92,10 +92,10 @@ sources:
     resource: repo://src/payload.config.ts
   - id: openwiki-source-af04d6dd2bdf9fdf9c68bf97
     resource: repo://tests/integration/panel-roles.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Admin panel for editors
@@ -183,7 +183,7 @@ Panel accounts (`src/collections/Users.ts`) have a `role`, `admin` or `editor` (
 | Give the «Moderar comentarios» permission | No | Yes |
 | Moderate comments | Only with «Moderar comentarios» | Yes |
 
-`adminOrNotImported(marker)` builds the delete rule for collections that imports also fill: an admin deletes anything; an editor gets a `where` that matches only documents whose marker is empty (a blank `originalUrl` counts as empty). A duplicate drops the marker (`clearOnDuplicate`, a `beforeDuplicate` field hook that returns `null`, so Payload does not keep the value), so the copy belongs to the editor who made it; the same hook clears a link field that only one document may hold (`unique`), which the copy could not save otherwise. An account without a role, such as a session from before roles, is not an admin (`isAdminUser`).
+`adminOrNotImported(marker)` builds the delete rule for collections whose documents can carry an import marker (written by the Squarespace imports, retired in commit `95a95917c`, and still by the checklist loader): an admin deletes anything; an editor gets a `where` that matches only documents whose marker is empty (a blank `originalUrl` counts as empty). A duplicate drops the marker (`clearOnDuplicate`, a `beforeDuplicate` field hook that returns `null`, so Payload does not keep the value), so the copy belongs to the editor who made it; the same hook clears a link field that only one document may hold (`unique`), which the copy could not save otherwise. An account without a role, such as a session from before roles, is not an admin (`isAdminUser`).
 
 The markers themselves are guarded by `importMarkerAccess` (`{ read: isPanelUserField, update: isAdminField }`): only an admin can change `originalUrl` or `importSnapshot`, and only a panel account can read them, so the public API neither returns them to a visitor nor filters by them (the server still reads them without an account for the import and the hooks). An editor who emptied one through the API could otherwise delete what the import created, or make the next import treat the document as if it had no snapshot. Payload keeps the saved value when an editor sends another. The import writes without an account, and a copy still loses the marker through `clearOnDuplicate`. Quest guides, Dofus guides, checklists, achievement pages, standalone pages, class and dungeon pages and the checklists-index global all use it.
 

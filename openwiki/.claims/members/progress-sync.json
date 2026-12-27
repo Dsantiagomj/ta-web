@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:df5a3f230be37f785fe6576295dd83a7fc6d8f5a10ea5d4a2e54c0e2dfaa660c",
+  "pageVersion": "sha256:21f4786e1dd7313f637ae24b860c62d1dd3a49518ff01e509631e0dd31fbd9ce",
   "claims": [
     {
       "id": "claim_e023be0462824761a0a28dfb987f95df",
@@ -458,15 +458,15 @@
     },
     {
       "id": "claim_3d92002df8ed4858ab50255b4651abd9",
-      "statement": "Every sign-out the member chooses, including one with an expired session, ends with forgetAccountTraces, which removes the resume record, the overlay keys, the pending verification email and this device's offline guides; prepareSignOut runs beforeSignOut for the header and the sign-out-everywhere button and, if that code fails to load, still forgets the traces and signs out.",
+      "statement": "Every sign-out the member chooses, including one with an expired session, ends with forgetAccountTraces, which removes the resume record, the checklist settings, the overlay keys, the board drafts, the pending verification email and this device's offline guides; prepareSignOut runs beforeSignOut for the header and the sign-out-everywhere button and, if that code fails to load, still forgets the traces and signs out.",
       "evidence": [
         {
           "resource": "repo://src/components/progress-sync/prepareSignOut.tsx#L1-L41",
           "version": "repo-lines-v1:sha256:530541ee4e4e0ffb96603a909d985c74fff972c2844458c65e80e16bb95d14f8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3Y2U2MjRmYzU2NzRlZGVlN2ViYjc4OWFlMGZlZWI0NTc0MzIwMDRlOWIyOTRiNzY0MzljMmIzNDU3YzlmNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/lib/progress-sync/account-traces.ts#L1-L29",
-          "version": "repo-lines-v1:sha256:6ea4210b95e1e3c37c60374209447e70f68b6a4939fe215315569773584b3373:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkOGIwMjc5MTJlZGE1NmIxODRiZDcxOWM5NzBhMTViZmQ4ODgzZWMyZWMwZDVlYjVkMTlhODUxNGQ0YThmZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/progress-sync/account-traces.ts#L1-L35",
+          "version": "repo-lines-v1:sha256:5dc3ebbac7a91f168808bb04eaa122d748df3b65e29abaa2beeda9ec94a43808:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkOGIwMjc5MTJlZGE1NmIxODRiZDcxOWM5NzBhMTViZmQ4ODgzZWMyZWMwZDVlYjVkMTlhODUxNGQ0YThmZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/lib/progress-sync/signout.ts#L49-L64",
@@ -583,6 +583,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-25T09:00:32.948Z"
+    "at": "2026-12-27T09:00:26.865Z"
   }
 }

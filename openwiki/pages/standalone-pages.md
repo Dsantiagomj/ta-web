@@ -1,23 +1,11 @@
 ---
 type: feature
 title: Standalone pages
-description: The `pages` collection for Torre's loose pages (emotes, how-tos, the legal pages), how `/<slug>` renders them or sends an «En preparación» page to Squarespace, their SEO, breadcrumb, cache and footer links, and `pnpm import:pages`, which brings them from Squarespace.
-tags: [pages, payload, frontend, squarespace, import, seo]
+description: The `pages` collection for Torre's loose pages (emotes, how-tos, the legal pages), how `/<slug>` renders them or sends an «En preparación» page to Squarespace, and their SEO, breadcrumb, cache and footer links.
+tags: [pages, payload, frontend, squarespace, seo]
 sources:
   - id: openwiki-source-50a18d054b596a7ed0eeffb0
     resource: repo://next.config.ts
-  - id: openwiki-source-5b54a58d1b51cd490b0e7162
-    resource: repo://package.json
-  - id: openwiki-source-8d7caf59736b532597a45b23
-    resource: repo://scripts/import/import-pages.ts
-  - id: openwiki-source-6a5170585430535d3f294553
-    resource: repo://scripts/import/pages/catalog.ts
-  - id: openwiki-source-6cbfecb8c24fef3368e51d8e
-    resource: repo://scripts/import/pages/convert.ts
-  - id: openwiki-source-88197bfd87b02251ea3cb861
-    resource: repo://scripts/import/pages/load.ts
-  - id: openwiki-source-7295db4ccc1c910ecc16cce8
-    resource: repo://scripts/import/section-pages/load.ts
   - id: openwiki-source-033c6b075349ca47608b1252
     resource: repo://src/app/(frontend)/%5Bslug%5D/SitePageView.tsx
   - id: openwiki-source-04ac5a05fe6bcbe380470ddf
@@ -86,10 +74,10 @@ sources:
     resource: repo://tests/unit/section-pages-panel.test.ts
   - id: openwiki-source-3f13270d4d1458e3fe94d56d
     resource: repo://tests/unit/site-pages-preview.test.ts
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Standalone pages
@@ -123,9 +111,9 @@ Hooks, all from `publishedCollection`: `trackSlugMove('pages')` and `applySlugMo
 
 `SlugContent` (`src/app/(frontend)/[slug]/slug-page.tsx`), which the public ISR page and the preview share, tries, in order, a quest guide, an achievement page, a Dofus guide, a standalone page and a checklist (see [Request pipeline](../architecture/request-pipeline.md)). For a page:
 
-1. `loadSitePage` (`src/lib/pages/published.ts`) reads it once per request and never reads the request: it reads the published version through `cachedDoc` (`src/lib/site/cached-read.ts`), keyed by slug, under that page's own tag (`docTag('pages', slug)`) and `dataTag('pages')` (`src/lib/site/doc-tag.ts`) for a day (`DATA_CACHE_REVALIDATE`), and warns in the log before the cached value nears the 2 MB Next stops storing. The `pages` tag (`PAGES_TAG`, `src/lib/pages/cache.ts`) marks only the lists (the footer, the search, the slugs). The preview route reads the latest draft as the panel user, uncached (`readPage(slug, { preview: { user } })` in `vista-previa/[slug]/preview-data.ts`). `readSitePage` (`src/lib/pages/queries.ts`) always reads with `overrideAccess: false` (`readAccess` from `src/lib/site/read-access.ts`: the visitor's published read, or the panel user's draft in preview), returns a page in any state, and populates only what the breadcrumb and the links need: the parent's title, and for every page its text links to the fields of `LINKED_PAGES` (`src/lib/site/linked-pages.ts`: the slug, plus the state and `legacyHref` where the collection has them), so a linked document never arrives whole (an internal link to a page «En preparación» goes to its `legacyHref`).
+1. `loadSitePage` (`src/lib/pages/published.ts`) reads it once per request and never reads the request: it reads the published version through `cachedDoc` (`src/lib/site/cached-read.ts`), keyed by slug, under that page's own tag (`docTag('pages', slug)`) and `dataTag('pages')` (`src/lib/site/doc-tag.ts`) for a day (`DATA_CACHE_REVALIDATE`), and warns before the cached value nears 2 MB per entry, Next's own cache limit, which the compressed cache handler does not have but which would apply again if the site went back to Next's handler (`src/lib/site/cache-size.ts`). The `pages` tag (`PAGES_TAG`, `src/lib/pages/cache.ts`) marks only the lists (the footer, the search, the slugs). The preview route reads the latest draft as the panel user, uncached (`readPage(slug, { preview: { user } })` in `vista-previa/[slug]/preview-data.ts`). `readSitePage` (`src/lib/pages/queries.ts`) always reads with `overrideAccess: false` (`readAccess` from `src/lib/site/read-access.ts`: the visitor's published read, or the panel user's draft in preview), returns a page in any state, and populates only what the breadcrumb and the links need: the parent's title, and for every page its text links to the fields of `LINKED_PAGES` (`src/lib/site/linked-pages.ts`: the slug, plus the state and `legacyHref` where the collection has them), so a linked document never arrives whole (an internal link to a page «En preparación» goes to its `legacyHref`).
 2. `sitePageRoute` applies `legacyRoute` (`src/lib/site/legacy.ts`), the same rule as checklists: a published page, or any page in preview, renders; a page «En preparación» redirects to its `legacyHref`, unless that link is missing, invalid or points at this same site, which answers 404.
-3. `SitePageView` renders the quest guide's reading column: the breadcrumb, the title as the `h1` with the «Actualizado el» date under it (`UpdatedDate`), and the body through `GuideSections`, with `PageEnhancements` as the only client island and the live preview refresh in draft mode (the preview bar comes from the layout, above the header). No quest header, next quest card or progress. Before it renders, `SlugContent` passes the page through `withSiteLinks` and then `withTitleLinks`, so Torre's links to his own site go straight to the final page (or become text when they lead nowhere) and a paragraph that is exactly the title of another published page links to it (see [Published-title links and links audit](../frontend/title-links.md)).
+3. `SitePageView` renders the quest guide's reading column: the breadcrumb, the title as the `h1` with the «Actualizado el» date under it (`UpdatedDate`), and the body through `GuideSections`, with `PageEnhancements` as the only client island and the live preview refresh only at `/vista-previa/<slug>` (the preview bar comes from the layout, above the header). No quest header, next quest card or progress. Before it renders, `SlugContent` passes the page through `withSiteLinks` and then `withTitleLinks`, so Torre's links to his own site go straight to the final page (or become text when they lead nowhere) and a paragraph that is exactly the title of another published page links to it (see [Published-title links and links audit](../frontend/title-links.md)).
 
 `sitePageSeo` (`src/lib/pages/page.ts`) gives the metadata through the shared `seoOf` (`src/lib/seo/seo-texts.ts`): Torre's SEO title and description when written; otherwise the page title, and the first text of the body (rich text, callout or a step's text) clipped at a word to 160 characters, or the title when the body has no text. Open Graph adds the site name from «Ajustes del sitio» (see [Site settings and index texts](../cms/site-copy.md)) and the page's own share card, `/<slug>/og`, and the page renders an Article JSON-LD (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)). Torre's links to his own site become relative where this site serves the path (`withSiteLinks`). A draft in preview is never indexed.
 
@@ -150,18 +138,9 @@ The 410 page for old Squarespace URLs is written by the proxy outside Next, with
 
 `/sitemap.xml` lists the published pages (see [Legacy redirects, sitemap and robots.txt](../operations/redirects-and-seo.md)).
 
-## Importing from Squarespace: `pnpm import:pages`
+## Where the content came from
 
-`scripts/import/import-pages.ts` brings the pages in `scripts/import/pages/catalog.ts` into the collection: the emotes index and two emote pages under it, the Wukin and Wukang access page, «Camino a Stim Power», the Weyes Magos gift page, and the three legal pages. The legal pages arrive «En preparación», because they mention ads and a cookie banner that no longer apply and Torre rewrites them. The «Dar un beso» emote is not in the catalog: it is already a quest guide.
-
-`pnpm import:pages [--from <dir>] [--apply] [--remote] [--production]`:
-
-- It downloads each page from the Squarespace site, or reads `<dir>/<slug>.html` with `--from`.
-- `convertPage` (`pages/convert.ts`) keeps Torre's text, screenshots and videos in his order and drops empty spacer paragraphs. The first heading becomes the title only when the catalog title is that heading with other capitals; otherwise the heading stays in the body and is reported. Links to his own site stay relative only where this site serves the path. The Squarespace SEO title and description are kept when he wrote them. An image piece also keeps the link Torre put on it, which the class pages' builds use.
-- `loadSitePages` (`pages/load.ts`) creates the missing pages in the catalog's state (the legal pages with their `legacyHref`), never changes `state`, rewrites only a field that still holds what the last import wrote (`importSnapshot`), leaves alone a page with an unpublished draft, and skips a slug another collection already uses. Screenshots go to Media once, reused by their source URL.
-- Without `--apply` it only counts and reports. It refuses a remote database without `--remote` and production without `--production`. At exit it prints the stale-pages notice when it saved something visitors see (`noticeStalePagesOnExit`, `scripts/stale-pages-notice.ts`).
-
-The class and dungeon import reuses this conversion and the loader's helpers (`buildBody`, `same`, `isEmpty`, `slugRejected` and `takenElsewhere`, which takes the importing collection so it checks every other root collection). See [Class and dungeon pages](class-and-dungeon-pages.md).
+Torre's loose pages were brought from Squarespace before the cutover by `pnpm import:pages`: the emotes index and two emote pages under it, the Wukin and Wukang access page, «Camino a Stim Power», the Weyes Magos gift page, and the three legal pages, which arrived «En preparación» because Torre rewrites them. That script, its catalog, its converter and their tests were retired on 2026-12-25 with the rest of the Squarespace importer (commit `f861d3e0` is the last one that has them). The hidden `importSnapshot` it wrote stays on each page and still decides who can delete it.
 
 ## Tests
 
@@ -170,6 +149,5 @@ The class and dungeon import reuses this conversion and the loader's helpers (`b
 - `tests/unit/section-pages-panel.test.ts`: the shared editor for pages, classes and dungeons (the context card, the three tabs with their help lines, the Squarespace link folded in «Datos técnicos», slug and state in the sidebar, the same stored fields, «Va dentro de», the classes' «Builds» tab).
 - `tests/unit/site-pages-preview.test.ts` and `tests/unit/page-admin.test.tsx`: `searchResult`, `breadcrumbPreview` and `parentId`, and the rendered `SearchPreview`, `WherePreview` (parent published or not, menu entry) and `CopyDefaultDescription`.
 - `tests/unit/error-pages.test.tsx`: the error page shows the page title and the sentence without the error, retries with the primary button and goes home with the secondary one, moves focus to the title, links the saved guides only offline with guides saved in this browser (only the retry button otherwise), changes its text as the connection comes and goes, and the global error page is a whole Spanish document that reloads.
-- `tests/unit/import-pages-convert.test.ts`: the conversion, with fixtures in `tests/fixtures/pages/`.
-- `tests/integration/pages.test.ts` and `tests/integration/import-pages.test.ts`: reads and the import against a real database.
+- `tests/integration/pages.test.ts`: reads against a real database.
 - `tests/e2e/paginas.spec.ts`: the rendered page, Torre's SEO and the fallback, the redirect of a page «En preparación», the footer links, the header search, the sitemap and axe WCAG 2.2 AA, with seed data in `tests/e2e/seed/pages.ts`.

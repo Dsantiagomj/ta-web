@@ -34,6 +34,8 @@ sources:
     resource: repo://src/lib/site/cached-read.ts
   - id: openwiki-source-0f1fe37abb9a05d37158df2b
     resource: repo://src/lib/site/cdn-purge.ts
+  - id: openwiki-source-dd7966cbccb2cc8cad3d17bb
+    resource: repo://src/lib/site/compressed-cache.ts
   - id: openwiki-source-0fa0f0f5e78cf27e39bf0e1c
     resource: repo://src/lib/site/doc-tag.ts
   - id: openwiki-source-2637012080c19560cf6fc4aa
@@ -50,10 +52,10 @@ sources:
     resource: repo://tests/unit/public-change.test.ts
   - id: openwiki-source-5db8a19b61baf85b34ca8da2
     resource: repo://tests/unit/stale-pages-notice.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Cache revalidation on publish
@@ -110,7 +112,13 @@ The lookups run with `payload.find` without passing `req`, so they run outside t
 
 Collections without this classification keep whole-tag expiry: changing or deleting a `media` file expires every guide, achievement page, Dofus guide, checklist and standalone page (a new upload shows nowhere yet, so it expires nothing); a Torre correction saved in the panel and the «Traer ahora» refresh expire all game-data pages through `revalidateGameData`; redirects and site copy expire their own tags, and the «Publicidad» global expires `ADS_TAG` (`ads`) through `revalidateAds` (see [Advertising](../operations/advertising.md)).
 
-Every expiry goes through `expire(tag)`, which calls `revalidateTag(tag, { expire: 0 })` and ignores only Next's «static generation store missing» invariant, raised when a script, the import or a test writes outside a Next request. When the tag is one of `SLUG_LOOKUP_TAGS` (the lists the address lookup reads), `expire` also drops the proxy's in-memory slug snapshot with `dropSlugSnapshot` (see [Request pipeline](request-pipeline.md)). Writes made outside the server cannot expire anything and show within the one-day data cache or when the web service restarts. In that case `expire` records it with `noteStalePages` (`src/lib/site/stale-pages.ts`), and every script that writes public content calls `noticeStalePagesOnExit` (`scripts/stale-pages-notice.ts`) before starting Payload, so it prints at exit that the pages already cached still show the old content; `tests/unit/stale-pages-notice.test.ts` fails if a new script forgets it.
+Every expiry goes through `expire(tag)`, which calls `revalidateTag(tag, { expire: 0 })` and ignores only Next's «static generation store missing» invariant, raised when a script or a test writes outside a Next request. When the tag is one of `SLUG_LOOKUP_TAGS` (the lists the address lookup reads), `expire` also drops the proxy's in-memory slug snapshot with `dropSlugSnapshot` (see [Request pipeline](request-pipeline.md)). Writes made outside the server cannot expire anything and show within the one-day data cache or when the web service restarts. In that case `expire` records it with `noteStalePages` (`src/lib/site/stale-pages.ts`), and every script that writes public content calls `noticeStalePagesOnExit` (`scripts/stale-pages-notice.ts`) before starting Payload, so it prints at exit that the pages already cached still show the old content; `tests/unit/stale-pages-notice.test.ts` fails if a new script forgets it.
+
+## Where stored pages live
+
+Stored pages (ISR), share cards and the data cache (`unstable_cache`) live only in the server's memory. `next.config.ts` sets `cacheHandler` to `src/lib/site/compressed-cache.ts`, caps it with `cacheMaxMemorySize` (192 MB) and turns off `experimental.isrFlushToDisk`, because files Next writes under `.next` count as container memory. The handler extends Next's own `FileSystemCache` and swaps only its in-memory LRU (`FileSystemCache.memoryCache`) for a `CompressedStore`, so expired tags, stale entries and the files the build leaves behave as in Next.
+
+`CompressedStore` keeps every entry compressed with zstd, least recently used first. An entry can be read as soon as it is saved and is compressed in another thread; reading it opens it in another thread first (`prepare`, called from the handler's `get`). The most recently used entries also stay uncompressed, up to a quarter of the cap (`OPEN_SHARE`), because opening a page allocates about 1 MB per visit. An entry that cannot be compressed or opened counts as not stored and is generated again, never a 500. When the cap is reached the oldest entries leave and the server logs one warning per hour at most, with how many left since the last one, so a repeated warning means the cap is too small. The handler also dates an entry from when it was asked for rather than when it was finished (`set` stamps the time `get` recorded), so content published while a page is being generated expires that page instead of leaving it stale for a day. `tests/unit/compressed-cache.test.ts` runs the same cases against Next's handler and this one and fails if a Next upgrade moves the internal pieces it uses.
 
 ## Purging Railway's CDN
 

@@ -82,10 +82,10 @@ sources:
     resource: repo://tests/unit/progress-follow.test.ts
   - id: openwiki-source-364d198df331ea82d52f0ae7
     resource: repo://tests/unit/quest-mark.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Checklist progress engine
@@ -176,7 +176,7 @@ Two more ways make a quest finished without being stored:
 
 **Reset.** `resetChecklist` erases only what the visitor picks for this checklist (its steps and the quests it finished, its prerequisites, its items) and never touches other checklists. Resetting the steps deletes each step entry, as if never touched, and leaves a tombstone for every step of the checklist, marked here or not, so a step marked on another device that this browser has not fetched yet is erased by the merge too; the reset then runs `markFinishedSteps`, so a step whose mandatory quests were all finished in another checklist comes back marked (`auto: true`) right away. A step marked by hand here goes back to unmarked. Which items belong to this checklist is `ownedInChecklist`: an item marked for one of its steps, or an item of its «Objetos» totals (`wholeKeys`) marked whole or for its prerequisites (`#pre`). Before 2026-11-29 the prerequisites' items survived a reset of the items; the reset dialog's count uses the same function, so it matches what is erased.
 
-**On the page.** `startProgress` (`src/components/checklist/progress-ui.ts`) paints the engine's state on every render. In «Prerrequisitos» it fills each group heading's count with the ticked rows of that group («3/11») and sets the tab badge to the pending ones. In «Objetos», `renderItems` marks each row owned or used, moves it to «Tus próximos pasos», «Más adelante» or «Ya utilizados», and hides the rows outside the chosen category or without every word of the search field («Buscar objeto»), folded without accents or case and matched against the row's `data-search`. The search waits 140 ms after the last keystroke, like the Diario's, then says how many items it found in a hidden status line for screen readers and shows «Ningún objeto tiene «…».» when none is left. Every render then repaints the Dofus road when the page has one, and the «Almas para el Ocre» boxes of the loaded steps (`[data-ck-soul]`) from `souls`: a box is the same soul as in the Ocre checklist, so ticking it here (`setSoul`) ticks it there, and it counts neither for the step nor for the percentage.
+**On the page.** `startProgress` (`src/components/checklist/progress-ui.ts`) paints the engine's state on every render. In «Prerrequisitos» it fills each group heading's count with the ticked rows of that group («3/11») and sets the tab badge to the pending ones. In «Objetos», `renderItems` marks each row owned or used, moves it to «Tus próximos pasos», «Más adelante» or «Ya utilizados», and hides the rows outside the chosen category or without every word of the search field («Buscar objeto»), folded without accents or case and matched against the row's `data-search`. The search waits 140 ms after the last keystroke, like the Diario's, then says how many items it found in a hidden status line for screen readers and shows «Ningún objeto tiene «…».» when none is left. Every render then repaints the Dofus road when the page has one, and the «Almas para el Ocre» boxes of the loaded steps (`[data-ck-soul]`) from `souls`: a box is the same soul as in the Ocre checklist, so ticking it here (`setSoul`) ticks it there, and it counts neither for the step nor for the percentage. The reader settings feed it too (see [Checklist page](checklist-page.md)): «Pasos hechos» decides whether the remembered filter is «Pendientes» or «Todos», and completing a step opens the next pending one after 260 ms unless «Al completar un paso» says to stay.
 
 ## Quest done outside a checklist
 

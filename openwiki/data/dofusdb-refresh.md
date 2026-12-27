@@ -18,6 +18,8 @@ sources:
     resource: repo://scripts/dungeon-notes.ts
   - id: openwiki-source-fca54d456ab0ce8df7083ec2
     resource: repo://scripts/payload-script.ts
+  - id: openwiki-source-79bd1fcbc3a1d0c1d9f5aa2d
+    resource: repo://scripts/refresh-game-data-task.ts
   - id: openwiki-source-13a4a70459b559cdd8e4d8fd
     resource: repo://scripts/refresh-game-data.ts
   - id: openwiki-source-8092c7bdb3b37e9aac9fb6ad
@@ -132,10 +134,10 @@ sources:
     resource: repo://tests/unit/refresh-row-failures.test.ts
   - id: openwiki-source-5db8a19b61baf85b34ca8da2
     resource: repo://tests/unit/stale-pages-notice.test.ts
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # DofusDB game data refresh
@@ -157,6 +159,7 @@ Three things start a refresh, and all of them go through `startGameDataRefresh` 
 ```
 pnpm data:refresh [--schedule]        POST /api/game-data/refresh (admin)
   └─ scripts/refresh-game-data.ts     └─ src/endpoints/game-data-refresh.ts
+     (refresh-game-data-task.ts)
        DOFUSDB_WRITE_CONCURRENCY,
        triggerFromArgs, exit code
           └──────────── startGameDataRefresh ────────────┘   src/lib/game-data/refresh-runs.ts
@@ -196,6 +199,7 @@ pnpm data:refresh [--schedule]        POST /api/game-data/refresh (admin)
 
 - `fetchAll(collection, { select })` requests pages of 50 (DofusDB never returns more per request) until `skip + 50` reaches the reported `total`. An empty page also stops the loop, whatever the total says. With `select`, each page request adds one Feathers `$select[]=<field>` per field, so DofusDB returns only those fields instead of the whole row.
 - `fetchByIds(collection, ids)` drops duplicate IDs and requests them in chunks of 40 with `id[$in][]=…` filters, which keeps URLs short and each answer inside one page. IDs that do not exist simply do not come back.
+<!-- openwiki: broken internal link [dofus-guides-import.md] file "dofus-guides-import.md" does not exist. Fix the href or restore the target, then delete this comment. -->
 - `fetchWhere(collection, query, { select })` returns only the first page (50 rows) of the rows that match a Feathers query such as `{ 'name.es': 'Pepita' }`, with each value URL-encoded. It is for searching, not for walking a collection: the [Dofus guides import](dofus-guides-import.md) uses it to find a Necesitarás item by name, and the panel's [DofusDB item picker](../cms/dofusdb-item-picker.md) to search items, reading `DOFUSDB_PAGE_SIZE` (50) to tell Torre when a full page may have left a match out.
 - It waits 50 ms between requests, so it does not load a free API, and sends a generic `User-Agent: ta-web/datos-del-juego`.
 - Each request has a 30 s timeout (`AbortSignal.timeout`), so a hung connection fails instead of waiting for minutes.
@@ -384,7 +388,7 @@ Achievement icons go through the same importer with the `achievement` kind.
 
 ### Dungeon report
 
-After the refresh, `scripts/refresh-game-data.ts` prints `dungeonNoteReport` (`src/lib/achievements/dungeon-report.ts`), which classifies the dungeon rows of published pages: «Necesitarás en total» on achievement pages, Necesitarás on Dofus guides and the quest guide header. It runs the same functions as each page, page by page, so it reports exactly what a visitor sees: a boss without an image in `media` counts as the generic icon. Each row carries how its note matched (`NoteMatch`): picked by hand, by name, by boss, or not at all, with the candidates when the matcher had a doubt.
+After the refresh, `scripts/refresh-game-data-task.ts` prints `dungeonNoteReport` (`src/lib/achievements/dungeon-report.ts`), which classifies the dungeon rows of published pages: «Necesitarás en total» on achievement pages, Necesitarás on Dofus guides and the quest guide header. It runs the same functions as each page, page by page, so it reports exactly what a visitor sees: a boss without an image in `media` counts as the generic icon. Each row carries how its note matched (`NoteMatch`): picked by hand, by name, by boss, or not at all, with the candidates when the matcher had a doubt.
 
 `dungeonReportLines` (`src/lib/achievements/dungeon-report-lines.ts`) turns it into text: one count line (rows with their boss, rows with the generic icon, and how many were picked by hand in the panel), then each note once, with all its pages, grouped as «Por nombre», «Por jefe», «A mano en el panel» and «Sin mazmorra, icono genérico». A matched row names its dungeon, the boss it matched by and «nombre parecido» for an approximate match, and says when the boss has no image; an unmatched row lists the dungeons it hesitated between. Torre fixes a row by writing the dungeon or boss name in the note, or by picking the dungeon in the guide (see [Guide authoring](../cms/guide-authoring.md)). The matching rules are in [Achievement page](../achievements/achievement-page.md).
 
@@ -414,7 +418,9 @@ pnpm data:refresh             # by hand: trigger «script»
 pnpm data:refresh --schedule  # what the weekly Railway task runs: trigger «schedule»
 ```
 
-`package.json` runs `payload run scripts/refresh-game-data.ts --`, which loads `.env` and transpiles TypeScript; `pnpm data:quests` is kept as an alias. The script reads `DOFUSDB_WRITE_CONCURRENCY` and its arguments before anything else (`triggerFromArgs` accepts only `--schedule` and throws on any other option), so a bad value fails at once. Then it starts Payload and calls `startGameDataRefresh` with the real `refreshGameData`, logging to the console.
+`package.json` runs `payload run scripts/refresh-game-data.ts --`, which loads `.env` and transpiles TypeScript; `pnpm data:quests` is kept as an alias. The entry script only sets up the error report and the stale pages notice, then loads the task, `scripts/refresh-game-data-task.ts`, inside `runPayloadScript`, so a failure while loading the config or reading the options also reaches the report. The task reads `DOFUSDB_WRITE_CONCURRENCY` and its arguments when it loads, before Payload starts (`triggerFromArgs` accepts only `--schedule` and throws on any other option), so a bad value fails at once. Then `refreshTask` calls `startGameDataRefresh` with the real `refreshGameData`, logging to the console.
+
+- **A run cut short**: when `startGameDataRefresh` reports `cut` (it just closed a run stuck as «running», whose process died without reporting), the task sends «El refresco anterior se cortó sin acabar» to the report, so in production the next run tells Sentry about the one that could not.
 
 - **Already running**: if another refresh holds the lock, the script prints when that one started and exits 0 without starting a second.
 - **Output**: progress lines from each step (downloads, catalog progress every 2,000 rows, quests every 250, retries), the total time, the run's report (one line per collection with created, updated, unchanged and failed rows, then images imported, reused and missing, metalogros and achievement pages created «en preparación», and skipped references), then the dungeon report.
@@ -432,7 +438,7 @@ A full run downloads about 2,000 quests, the whole monster catalog of about 5,00
 
 `game-data-refreshes` («Refrescos de datos», in «Datos del juego») keeps one row per run: `trigger`, `requestedBy` (the panel account, for the button), `startedAt`, `finishedAt`, `status` and, when it ends, the text `report` and the JSON `summary`, or the `error`. Panel accounts read it; nobody writes it through the API (see [Collections and access](../cms/collections.md#game-data-refreshes)).
 
-`startGameDataRefresh` first closes any run that has been «running» for more than `STALE_AFTER_MS` (two hours) as failed, because its process died without recording the end (a deploy, a restart). Then it creates the new row as `running` with `lock: 'running'`. `lock` is unique in the database, so a second refresh cannot start while another holds it, even from another process: the weekly task runs in its own container and the button in the web's. If the create fails because the lock is taken, it returns `busy` with the running row. Otherwise it returns `started` at once with a `done` promise that runs the refresh and closes the row, clearing `lock`: `ok`, `partial` when `rowFailures(summary)` counts failed rows (a missing image does not count), or `failed` with the error. `done` never rejects; if even closing the row fails, the row stays «running» and is closed as stale later.
+`startGameDataRefresh` first closes any run that has been «running» for more than `STALE_AFTER_MS` (two hours) as failed, because its process died without recording the end (a deploy, a restart). Then it creates the new row as `running` with `lock: 'running'`. `lock` is unique in the database, so a second refresh cannot start while another holds it, even from another process: the weekly task runs in its own container and the button in the web's. If the create fails because the lock is taken, it returns `busy` with the running row. Both answers carry `cut`, true when that first step closed a stuck run. Otherwise it returns `started` at once with a `done` promise that runs the refresh and closes the row, clearing `lock`: `ok`, `partial` when `rowFailures(summary)` counts failed rows (a missing image does not count), or `failed` with the error. `done` never rejects; if even closing the row fails, the row stays «running» and is closed as stale later.
 
 ### The panel button
 
@@ -482,4 +488,3 @@ The unit and integration tests share real DofusDB rows saved in `tests/fixtures/
 - [Database and migrations](database.md)
 - [Test suites](../testing/test-suites.md)
 - [Local development](../workflows/local-development.md)
-- [Squarespace import](squarespace-import.md)

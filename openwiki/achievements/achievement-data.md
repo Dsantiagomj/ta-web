@@ -5,12 +5,12 @@ description: The four achievement collections (DofusDB achievements and categori
 tags: [achievements, payload, collections, dofusdb, autofill, slugs]
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-27T09:00:26.865Z
 sources:
   - id: openwiki-source-b086b6b1802f507b0e5a4c8f
     resource: repo://scripts/dungeon-notes.ts
-  - id: openwiki-source-13a4a70459b559cdd8e4d8fd
-    resource: repo://scripts/refresh-game-data.ts
+  - id: openwiki-source-79bd1fcbc3a1d0c1d9f5aa2d
+    resource: repo://scripts/refresh-game-data-task.ts
   - id: openwiki-source-33faba74e5e6f56a08fcb35f
     resource: repo://src/collections/achievement-autofill.ts
   - id: openwiki-source-44aeca5f08eb84b9d5189371
@@ -89,7 +89,7 @@ sources:
     resource: repo://tests/unit/achievement-route-model.test.ts
   - id: openwiki-source-cbf5c4f18a579bd2ca1d824f
     resource: repo://tests/unit/dofusdb-map-achievement.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 ---
 
 # Achievement data model
@@ -144,7 +144,7 @@ The editor picks quests through `QuestPicker` (`src/components/admin/quest-picke
 
 The page form arranges its fields in three unnamed tabs (A-22): «Misiones» (metalogro, order, the route editor and prerequisites), «Texto» (intro and outro) and «Recompensas» (points and rewards; each reward item row has the «Buscar en DofusDB» picker, see [DofusDB item picker](../cms/dofusdb-item-picker.md)). Unnamed tabs only order the form; the data is stored exactly as before. The quest rows start collapsed and show the quest's name as their label, and the form shows the one-line publish status like every editorial collection (see [Panel dashboard and editing aids](../cms/panel-editing-aids.md)).
 
-`intro` and `outro` use the shared prose editor (`src/collections/prose-editor.ts`), which adds a YouTube «Vídeo» block (`ProseVideoBlock`) to the rich text toolbar; the page renders it as the video facade. A hidden `importSnapshot` JSON field keeps what `pnpm import:achievement-prose` last wrote into those two fields, so a rerun leaves alone any field Torre changed since (see [Achievement prose import](../data/achievement-prose-import.md)). Only an admin can change `importSnapshot` and only panel accounts read it (`importMarkerAccess` in `src/collections/editorial-access.ts`): an editor who emptied it through the API would make the next import treat Torre's edits as its own, and the public API neither returns it nor filters by it.
+`intro` and `outro` use the shared prose editor (`src/collections/prose-editor.ts`), which adds a YouTube «Vídeo» block (`ProseVideoBlock`) to the rich text toolbar; the page renders it as the video facade. A hidden `importSnapshot` JSON field (`importSnapshotField` in `src/collections/published-collection.ts`) is left from the retired Squarespace prose import, which recorded there what it last wrote into those two fields; nothing writes it any more. Only an admin can change `importSnapshot` and only panel accounts read it (`importMarkerAccess` in `src/collections/editorial-access.ts`), so the public API neither returns it nor filters by it.
 
 `achievement-groups` (`src/collections/AchievementGroups.ts`) is a metalogro: a game zone or story that groups achievements, shown on the [Metalogros index](metalogros-index.md). It links one DofusDB category (`category`, unique, optional) and carries `name`, `slug`, `state`, `section` (`stories`, `zones` or `seasonal`), `order`, `representative`, `intro` and `guides`. A metalogro without a category (temple quests) is written by hand; `guides` lists quest guides that belong to no achievement, so a metalogro can hold only guides.
 
@@ -215,11 +215,11 @@ Both collections expire cached pages through `achievementPagesRevalidation` and 
 1. `refreshAchievements` (`src/lib/dofusdb/refresh-achievements.ts`) upserts every category, then sets parents in a second pass because they need every Payload ID. It upserts the achievements of the categories under Misiones and Eventos (`QUEST_ROOT_CATEGORIES = [8, 9]`), so a new zone or achievement there arrives with the next refresh. It imports achievement icons to Media once, links quests and items already stored, counts the ones DofusDB names but the database lacks, writes only what changed, and never deletes. Each row's write goes through `rowGuard`: a row that fails to save is logged and counted as `failed`, and the refresh goes on unless more than 20 rows of the collection fail (a category that failed skips its parent pass).
 2. After NPCs, `ensureAchievementPages` (`src/lib/achievements/ensure-pages.ts`) creates a metalogro for each category under those roots with none, and an achievement page for each achievement with at least one quest and no page. It creates them as `state: preparing` and lets the fill hooks copy the rest. It never changes or deletes an existing one. A metalogro or page that fails to save is counted in `failed` and logged, and the rest are still created, through the same `rowGuard` as the refresh rows (more than 20 failures in one collection still stops the run). The refresh summary reports how many could not be created. It runs after NPCs because the default representative is an NPC.
 
-Torre's existing pages and states come from his site through a separate import (see [Importing Torre's achievement pages](../data/achievements-import.md)).
+Torre's existing pages and states were copied from his old Squarespace site by a one-off import that has since been removed from the repo; today he edits them in the panel.
 
 ## Dungeon report
 
-`dungeonNoteReport` (`src/lib/achievements/dungeon-report.ts`) lists the dungeon rows of published pages: «Necesitarás en total» on achievement pages, Necesitarás on Dofus guides and the quest guide header. It splits them into rows that show their dungeon's boss and rows that fall back to the generic icon, with how each note matched. It classifies through the same functions the pages use, so it reports what readers see. `pnpm data:refresh` prints it after the refresh, and `pnpm data:dungeon-notes` prints it alone.
+`dungeonNoteReport` (`src/lib/achievements/dungeon-report.ts`) lists the dungeon rows of published pages: «Necesitarás en total» on achievement pages, Necesitarás on Dofus guides and the quest guide header. It splits them into rows that show their dungeon's boss and rows that fall back to the generic icon, with how each note matched. It classifies through the same functions the pages use, so it reports what readers see. `pnpm data:refresh` prints it after the refresh (`scripts/refresh-game-data-task.ts`), and `pnpm data:dungeon-notes` prints it alone.
 
 ## Tests
 
