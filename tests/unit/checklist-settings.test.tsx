@@ -334,6 +334,40 @@ describe('los pasos hechos', () => {
     expect(shown()).toEqual([3, 4])
   })
 
+  it('ocultos, tampoco salen si la dirección ya pide un paso', async () => {
+    done(1, 2)
+    save({ done: 'hide' })
+    history.replaceState(null, '', '/checklist-x#paso-4')
+    await start()
+    expect(open()).toEqual(['paso-4'])
+    expect(pressed()).toBe('todo')
+    expect(shown()).toEqual([3, 4])
+  })
+
+  it('ocultos, al abrirla en el paso 1 solo se ve el que se está leyendo', async () => {
+    done(1, 2)
+    save({ done: 'hide', open: 'first' })
+    await start()
+    expect(shown()).toEqual([1, 3, 4])
+  })
+
+  it('ocultos, tampoco salen en el móvil', async () => {
+    wide(false)
+    done(1, 2)
+    save({ done: 'hide' })
+    await start()
+    expect(shown()).toEqual([3, 4])
+  })
+
+  it('ocultos, tampoco salen si se eligió un paso antes de que llegara el progreso', async () => {
+    done(1, 2)
+    save({ done: 'hide' })
+    stop = startChecklist(() => data)
+    pickRow(4)
+    await vi.dynamicImportSettled()
+    expect(shown()).toEqual([3, 4])
+  })
+
   it('«Pendientes» y «Todos» son el ajuste; «Hechos», solo un momento', async () => {
     done(1)
     await start()
