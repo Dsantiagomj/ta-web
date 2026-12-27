@@ -71,6 +71,7 @@ const lists: Entry[] = [
   { key: ['dofus-guides-index'], tags: ['dofus-guides'] },
   { key: ['planner-cards'], tags: ['dofus-guides'] },
   { key: ['planner-data'], tags: ['dofus-guides', 'guide-pages', 'achievement-pages'] },
+  { key: ['dofus-import-data'], tags: ['guide-pages', 'achievement-pages'] },
   { key: ['board-places'], tags: ['checklists', 'checklist-poster', 'data:checklists'] },
   { key: ['trade-souls'], tags: ['checklists', 'checklist-poster', 'data:checklists'] },
   { key: ['trade-soul-views'], tags: ['checklists', 'checklist-poster', 'data:checklists'] },
@@ -107,6 +108,7 @@ describe('las claves y las etiquetas de la caché de datos', () => {
         import('@/lib/board/places-cache'),
         import('@/lib/trades/souls-cache'),
         import('@/lib/planner/queries'),
+        import('@/lib/dofus-import/queries'),
       ])
     for (const read of Object.values(publishedSource)) await read(PAGE)
     await redirectOrNotFound(PAGE).catch(() => {})
