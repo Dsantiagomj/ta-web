@@ -12,6 +12,33 @@
   ],
   "days": [
     {
+      "date": "2026-12-27",
+      "versions": ["v1.35.0"],
+      "items": [
+        {
+          "icon": "game/mision.webp",
+          "title": "Trae tus misiones desde Dofus",
+          "text": "Sube capturas de tus ventanas de Misiones y de Logros y la web marca en tu personaje las que ya terminaste. Las revisas antes de guardar y puedes deshacerlo después. Las capturas se leen en tu navegador y no se envían a ningún sitio.",
+          "href": "/cuenta/importar",
+          "link": "Importar mis misiones",
+          "premium": true
+        },
+        {
+          "icon": "game/combate.webp",
+          "title": "Minimiza la guía en combate",
+          "text": "La ventana encima del juego tiene un botón que la encoge hasta su título, para que no estorbe en combate o al mirar el mapa. Con otro clic vuelve a su tamaño.",
+          "href": "/premium",
+          "link": "Ver Premium",
+          "premium": true
+        }
+      ],
+      "small": [
+        {
+          "text": "En «Necesitarás», más objetos salen con su icono y su nombre se copia con un clic."
+        }
+      ]
+    },
+    {
       "date": "2026-12-26",
       "versions": ["v1.34.0", "v1.33.0", "v1.32.1"],
       "items": [

@@ -6,6 +6,19 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ## Sin publicar
 
+## v1.35.0 (2026-12-27)
+
+### Nuevo
+
+- **Importar desde Dofus** (Premium): `/cuenta/importar` lee capturas de las ventanas de Misiones y de Logros y marca las misiones terminadas en el personaje elegido. La lectura se hace en el navegador, con tesseract.js servido desde nuestro dominio (`public/lector/`), y las imágenes no se suben. Antes de guardar se revisa lo encontrado; guardar es una importación más, así que no toca lo ya hecho y se deshace desde Cuenta › Personajes ([#783](https://github.com/Dsantiagomj/ta-web/pull/783), [#784](https://github.com/Dsantiagomj/ta-web/pull/784), [#785](https://github.com/Dsantiagomj/ta-web/pull/785)).
+- **Importar desde Dofus:** se ofrece a las cuentas con Premium tras crear el primer personaje, queda siempre en Cuenta › Personajes y sale en `/premium`. La bienvenida ya no se queda en una columna estrecha en pantallas muy anchas ([#786](https://github.com/Dsantiagomj/ta-web/pull/786)).
+- **Encima del juego:** un botón encoge la ventana hasta su cabecera y la devuelve al alto que tenía, en guías y checklists ([#787](https://github.com/Dsantiagomj/ta-web/pull/787)).
+- **Panel:** cada paso de una checklist tiene un «Título del paso» opcional, y «Así se verá» enseña el título real. Una migración añade la columna `title`, vacía, a los pasos y a sus versiones ([#789](https://github.com/Dsantiagomj/ta-web/pull/789)).
+
+### Arreglos
+
+- **Guías:** una nota de Necesitarás con la cantidad en «X» mayúscula («1 X Polvos mágicos») sale como su objeto, con icono y copia ([#788](https://github.com/Dsantiagomj/ta-web/pull/788)).
+
 ## v1.34.0 (2026-12-26)
 
 ### Nuevo
