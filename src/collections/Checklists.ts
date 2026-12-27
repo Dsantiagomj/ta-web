@@ -1,6 +1,7 @@
 import type { CollectionBeforeValidateHook, Condition, Field, NumberField } from 'payload'
 
 import { checklistPosterProgressEndpoint } from '../endpoints/checklist-poster-progress'
+import { stepGuideNeedsEndpoint } from '../endpoints/step-guide-needs'
 import { validateColor } from '../lib/dofus-guides/color'
 import { checklistStrings } from '../lib/checklists/strings'
 import { assignStepIds, type StepIdentity } from '../lib/checklists/step-ids'
@@ -69,6 +70,7 @@ const STEP_REF_FIELD = '/components/admin/StepRefField#StepRefField'
 const STOP_OBJECTIVE_FIELD = '/components/admin/StopObjectiveField#StopObjectiveField'
 const SEGMENT_KIND_HELP = '/components/checklist-admin/SegmentKindHelp#SegmentKindHelp'
 const STEP_PREVIEW = '/components/checklist-admin/StepPreview#StepPreview'
+const STEP_GUIDE_NEEDS = '/components/checklist-admin/StepGuideNeeds#StepGuideNeeds'
 const CARD_PREVIEW = '/components/checklist-admin/CardPreview#CardPreview'
 const NPC_SLIDER = '/components/checklist-admin/NpcSlider#NpcSlider'
 const OPTION_CARDS = '/components/admin/OptionCards#OptionCards'
@@ -458,6 +460,12 @@ const stepFieldList: Field[] = [
       },
     ],
   },
+  {
+    // Lo que sale solo en «Necesitarás», a la vista encima de las excepciones.
+    name: 'guideNeeds',
+    type: 'ui',
+    admin: { components: { Field: STEP_GUIDE_NEEDS } },
+  },
   // Lo que piden las guías de las misiones no se guarda aquí: se lee de ellas al pintar la página
   // (src/lib/checklists/guide-needs.ts). Estas filas son las excepciones del paso.
   needsField('needs', {
@@ -569,7 +577,7 @@ const stepFields: Field[] = [
   placeInTabs(visibleStepFields, [
     { label: tabsOf.text, names: ['title', 'section', 'zone', 'segments', 'note'] },
     { label: tabsOf.quests, names: ['quests', 'achievements', 'bosses', 'captures', 'dofus'] },
-    { label: tabsOf.needs, names: ['needs'] },
+    { label: tabsOf.needs, names: ['guideNeeds', 'needs'] },
     {
       label: ui.stepRelationTab,
       description: ui.stepRelationDescription,
@@ -663,7 +671,7 @@ export const Checklists = publishedCollection({
     // La vista previa abre la página de la checklist con el último borrador (/vista-previa).
     ...pagePreview,
   },
-  endpoints: [checklistPosterProgressEndpoint],
+  endpoints: [checklistPosterProgressEndpoint, stepGuideNeedsEndpoint],
   // Lo importado solo lo borra un administrador (docs/research/backlog.md, A-15).
   canDelete: adminOrNotImported('importSnapshot'),
   // Una copia se llevaría los stepId de sus pasos: dos checklists compartirían progreso.

@@ -55,6 +55,7 @@ import { SegmentKindHelp as SegmentKindHelp_2b9291bd6cc58a6e9eeedefe889d688a } f
 import { StopObjectiveField as StopObjectiveField_9a31fb6f80c594e3c26d352bbdafd9df } from '../../../components/admin/StopObjectiveField'
 import { StepRefField as StepRefField_b4f72202da0f71cbbe3433493efa450e } from '../../../components/admin/StepRefField'
 import { SegmentLabel as SegmentLabel_a30613d846a340cabc3fc2ee7ca0f9f2 } from '../../../components/admin/RowLabels'
+import { StepGuideNeeds as StepGuideNeeds_803d9133fb01e6f55986bd38893a64cc } from '../../../components/checklist-admin/StepGuideNeeds'
 import { CopyValueDescription as CopyValueDescription_2baecbdeb96cc0bdee0814f26368c33f } from '../../../components/admin/CopyValueDescription'
 import { ChecklistStepLabel as ChecklistStepLabel_a30613d846a340cabc3fc2ee7ca0f9f2 } from '../../../components/admin/RowLabels'
 import { LockedOnceSavedText as LockedOnceSavedText_e39bb667d9a84b668538928625e25395 } from '../../../components/admin/LockedOnceSavedText'
@@ -144,6 +145,7 @@ export const importMap = {
   "/components/admin/StopObjectiveField#StopObjectiveField": StopObjectiveField_9a31fb6f80c594e3c26d352bbdafd9df,
   "/components/admin/StepRefField#StepRefField": StepRefField_b4f72202da0f71cbbe3433493efa450e,
   "/components/admin/RowLabels#SegmentLabel": SegmentLabel_a30613d846a340cabc3fc2ee7ca0f9f2,
+  "/components/checklist-admin/StepGuideNeeds#StepGuideNeeds": StepGuideNeeds_803d9133fb01e6f55986bd38893a64cc,
   "/components/admin/CopyValueDescription#CopyValueDescription": CopyValueDescription_2baecbdeb96cc0bdee0814f26368c33f,
   "/components/admin/RowLabels#ChecklistStepLabel": ChecklistStepLabel_a30613d846a340cabc3fc2ee7ca0f9f2,
   "/components/admin/LockedOnceSavedText#LockedOnceSavedText": LockedOnceSavedText_e39bb667d9a84b668538928625e25395,

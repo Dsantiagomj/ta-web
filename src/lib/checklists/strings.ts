@@ -158,6 +158,19 @@ export const checklistStrings = {
       must: 'Hay que hacerlo.',
       includes: 'Incluye:',
     },
+    guideNeeds: {
+      title: 'Lo que piden las guías',
+      noQuests: 'Añade misiones en «Misiones y logros» y aquí verás lo que piden sus guías.',
+      loading: 'Cargando lo que piden las guías…',
+      noGuide: 'Sin guía publicada',
+      nothing: 'No pide objetos',
+      item: (quantity: number, name: string, held: boolean) =>
+        `${quantity} × ${name}${held ? ' (se conserva)' : ''}`,
+      retry: 'Reintentar',
+      signIn: 'Inicia sesión en el panel.',
+      invalid: 'Esas misiones no valen.',
+      failed: 'No se pudo cargar lo que piden las guías.',
+    },
   },
   admin: {
     nameDescription: 'El nombre de la checklist, como sale en su página y en el menú.',
