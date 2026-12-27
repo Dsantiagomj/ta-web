@@ -27,7 +27,7 @@ This file has what every interface change needs. The rest is in `docs/agents/des
 | Achievement pages, `/metalogros`, `/guias-dofus`, a Dofus guide | `docs/agents/design/achievements-dofus.md` | Layout: Achievement page, Metalogros index, Dofus guides index, Dofus guide page; their components |
 | `/tablero`, `/intercambios`, `/juegos` | `docs/agents/design/community.md` | Notice board, Soul trades, Community landings, Games |
 | `/entrar`, `/cuenta`, the account button, characters, the import dialog | `docs/agents/design/accounts.md` | First sign-in import dialog; Account and Premium components: Shared rules, Header account button, Character switcher, Privacidad… |
-| Quests done, team, groups, planner, locks, `/guardadas`, `/premium`, checkout | `docs/agents/design/premium.md` | Account and Premium components: Quest done control, Team, Checklists en grupo, Dofus planner, Premium lock, Saved guides, `/premium` |
+| Quests done, team, groups, planner, Dofus import, locks, `/guardadas`, `/premium`, checkout | `docs/agents/design/premium.md` | Account and Premium components: Quest done control, Team, Checklists en grupo, Dofus planner, Dofus import, Premium lock, Saved guides, `/premium` |
 | The panel | `docs/agents/design/panel.md` | Panel components |
 
 A new rule goes in the file of its screen. It goes in this file only if it applies to several.
