@@ -55,6 +55,7 @@ Payload custom endpoints, mounted under `/api` by Payload's catch-all route (`se
 - `pages/` (the site pages: their cache tag, queries, route, SEO, breadcrumb and the links the footer and the search take from them)
 - `section-pages/` (class and dungeon pages: their panel strings, the menu lists' merge in `nav.ts`, their read and cache tag)
 - `achievements/` (what DofusDB gives for achievement pages and metalogros, the panel notes, the pages the refresh creates)
+- `dofusdude/` (the game data releases of [dofusdude](https://github.com/dofusdude/dofus3-main/releases): the newest complete version and its files in `release.ts`, and the row by row reader of its Unity tables in `game-rows.ts`)
 - `dofus-guides/` (the Dofus guides' cache tag and panel strings)
 - `dofus-import/` (what «Importar desde Dofus» reads in a screenshot of the game: `prepare.ts` readies the pixels, `read.ts` turns the text lines into quests and achievements, `combine.ts` joins the captures, `queries.ts` builds the catalogue they are matched against; `client/` is what runs in the browser: the text reader, the list of captures and saving the result)
 - `guides/` (quest guide pages, and what quest guides, achievement pages and Dofus guides share: the Necesitarás notes in `need-notes.ts`, the dungeon a note names in `dungeons.ts` and its boss image in `dungeon-bosses.ts`; `page-entry.ts` is what the cache keeps of a guide page)
