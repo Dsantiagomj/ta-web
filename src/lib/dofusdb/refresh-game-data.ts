@@ -1,4 +1,5 @@
-// El refresco entero de los datos del juego desde DofusDB, en el orden en que se necesitan:
+// El refresco entero de los datos del juego, de la última versión de dofusdude
+// (src/lib/dofusdude/), en el orden en que se necesitan:
 // objetos, monstruos, mazmorras y misiones; subzonas; logros; PNJ; los metalogros y páginas
 // de logro que falten, y las imágenes que pinta alguna guía. Lo corren `pnpm data:refresh`,
 // la tarea programada de Railway y el botón del panel (src/lib/game-data/refresh-runs.ts).
@@ -7,20 +8,15 @@
 import type { Payload } from 'payload'
 
 import { ensureAchievementPages, type EnsurePagesCounts } from '../achievements/ensure-pages'
-import { createDofusDbClient, type SkippedDofusDbRow } from './client'
-import { fetchQuestData, type QuestData } from './fetch-quest-data'
+import { fetchLatestGameData } from '../dofusdude/fetch-quest-data'
+import { createDofusdudeClient } from '../dofusdude/release'
+import { checkLostRows, type LostRows } from '../game-data/lost-rows'
 import { type FetchImage, gameImageTargets, refreshGameImages } from './game-images'
 import { refreshAchievements } from './refresh-achievements'
 import { refreshNpcs } from './refresh-npcs'
 import { DEFAULT_WRITE_CONCURRENCY, refreshQuests, type UpsertCounts } from './refresh-quests'
 import { refreshSubAreas } from './refresh-subareas'
-
-/**
- * Reintentos de cada petición a DofusDB en un refresco: 8, con esperas de 0,5 s a 64 s, unos
- * 2 minutos en total. Nadie espera delante (la tarea semanal o el botón del panel, que corre
- * en segundo plano), así que aguanta un tropiezo de DofusDB en vez de perder la semana.
- */
-export const REFRESH_DOFUSDB_RETRIES = 8
+import type { QuestData } from './types'
 
 /** Las colecciones que escribe el refresco, en su orden. */
 export const GAME_DATA_COLLECTIONS = [
@@ -36,12 +32,16 @@ export const GAME_DATA_COLLECTIONS = [
 export type GameDataCollection = (typeof GAME_DATA_COLLECTIONS)[number]
 
 export interface GameDataSummary {
+  /** La versión de los datos; falta en los resúmenes de antes de 2026-12-27. */
+  version?: string
+  /** Lo guardado que ya no viene en los datos; el siguiente refresco lo descuenta. */
+  lost?: LostRows
   collections: Record<GameDataCollection, UpsertCounts>
-  /** Iconos, renders e imágenes: subidos, encontrados ya en Media y que DofusDB no sirvió. */
+  /** Iconos, renders e imágenes: subidos, encontrados ya en Media y que no se pudieron descargar. */
   images: { imported: number; reused: number; failed: number }
   /** Metalogros y páginas de logro creados «En preparación». */
   newPages: EnsurePagesCounts
-  /** Referencias de DofusDB a filas que no existen; se omiten. */
+  /** Referencias a filas que no existen; se omiten. */
   missing: {
     prerequisites: number
     items: number
@@ -49,15 +49,10 @@ export interface GameDataSummary {
     bosses: number
     quests: number
   }
-  /**
-   * Filas que DofusDB no pudo servir ni solas: se dejaron fuera y lo guardado de ellas no se
-   * tocó. Falta en los resúmenes de antes del 2026-12-09.
-   */
-  unavailable?: SkippedDofusDbRow[]
 }
 
 export interface RefreshGameDataOptions {
-  /** De dónde salen los datos; por defecto, la API pública de DofusDB. */
+  /** De dónde salen los datos; por defecto, la última versión de dofusdude. */
   fetchData?: () => Promise<QuestData>
   /** Descarga de iconos, renders e imágenes; por defecto, de DofusDB. */
   fetchImage?: FetchImage
@@ -67,9 +62,10 @@ export interface RefreshGameDataOptions {
 }
 
 /**
- * Refresca todos los datos del juego y devuelve lo que hizo en cada colección. Lanza si
- * DofusDB no responde, la base falla o demasiadas filas de una colección no se guardan;
- * lo ya guardado se queda y el siguiente refresco sigue desde ahí.
+ * Refresca todos los datos del juego y devuelve lo que hizo en cada colección. Lanza si no
+ * hay de dónde descargarlos, si no traen mucho de lo que ya hay (checkLostRows), si la base
+ * falla o si demasiadas filas de una colección no se guardan; lo ya guardado se queda y el
+ * siguiente refresco sigue desde ahí.
  */
 export async function refreshGameData(
   payload: Payload,
@@ -78,27 +74,13 @@ export async function refreshGameData(
   const log = options.log ?? (() => {})
   const concurrency = options.concurrency ?? DEFAULT_WRITE_CONCURRENCY
   const now = options.now ?? new Date()
-  const unavailable: SkippedDofusDbRow[] = []
-  const fetchData =
-    options.fetchData ??
-    (() =>
-      fetchQuestData(
-        createDofusDbClient({
-          log,
-          retries: REFRESH_DOFUSDB_RETRIES,
-          onSkippedRow: (row) => {
-            unavailable.push(row)
-            log(
-              `DofusDB no sirve la fila ${row.position} de ${row.collection}` +
-                `${row.id === null ? '' : ` (ID ${row.id})`}; se deja como estaba: ${row.error}`,
-            )
-          },
-        }),
-      ))
+  const fetchData = options.fetchData ?? (() => fetchLatestGameData(createDofusdudeClient({ log })))
   const write = { concurrency, log, now }
 
-  log('Descargando los datos de DofusDB…')
+  log('Descargando los datos del juego…')
   const data = await fetchData()
+  if (data.version) log(`Versión ${data.version} del juego.`)
+  const lost = await checkLostRows(payload, data)
 
   log('Guardando objetos, monstruos, mazmorras y misiones…')
   const quests = await refreshQuests(payload, data, write)
@@ -136,6 +118,8 @@ export async function refreshGameData(
   })
 
   return {
+    version: data.version,
+    lost,
     collections: {
       quests: quests.quests,
       items: quests.items,
@@ -159,7 +143,6 @@ export async function refreshGameData(
       bosses: quests.missingBosses,
       quests: achievements.missingQuests,
     },
-    unavailable,
   }
 }
 
@@ -197,7 +180,8 @@ export function summaryLines(summary: GameDataSummary): string[] {
       `${unchanged} sin cambios, ${failed} fallid${ending}.`
     )
   })
-  const { images, newPages, missing } = summary
+  const { images, newPages, missing, version } = summary
+  if (version) lines.unshift(`Datos de la versión ${version} del juego.`)
   lines.push(
     `Imágenes: ${images.imported} importadas, ${images.reused} recuperadas de Media y ` +
       `${images.failed} sin imagen.`,
@@ -208,16 +192,5 @@ export function summaryLines(summary: GameDataSummary): string[] {
       `${missing.monsters} monstruos, ${missing.quests} misiones y ${missing.bosses} jefes ` +
       `que no existen.`,
   )
-  const unavailable = summary.unavailable ?? []
-  if (unavailable.length > 0) {
-    const names = unavailable.map(({ collection, position, id }) =>
-      id === null ? `${collection} (posición ${position})` : `${collection} ${id}`,
-    )
-    lines.push(
-      `DofusDB no pudo servir ${unavailable.length} ` +
-        `${unavailable.length === 1 ? 'fila; se dejó como estaba' : 'filas; se dejaron como estaban'}: ` +
-        `${names.join(', ')}.`,
-    )
-  }
   return lines
 }

@@ -2327,7 +2327,7 @@ export interface Subarea {
   createdAt: string;
 }
 /**
- * Cada vez que se trajeron de DofusDB los datos del juego: cuándo, quién y cómo acabó.
+ * Cada vez que se trajeron los datos del juego: cuándo, quién y cómo acabó.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "game-data-refreshes".

@@ -1,10 +1,9 @@
 import { Forbidden, type Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import type { QuestData } from '@/lib/dofusdb/fetch-quest-data'
 import { refreshNpcs } from '@/lib/dofusdb/refresh-npcs'
 import { refreshQuests } from '@/lib/dofusdb/refresh-quests'
-import type { RawNpc, RawQuest } from '@/lib/dofusdb/types'
+import type { QuestData, RawNpc, RawQuest } from '@/lib/dofusdb/types'
 import type { User } from '@/payload-types'
 
 import items from '../fixtures/dofusdb/items.json'

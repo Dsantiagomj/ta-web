@@ -45,24 +45,10 @@ describe('summaryLines', () => {
     expect(text).not.toMatch('no se pudieron crear')
   })
 
-  it('nombra las filas que DofusDB no pudo servir y que se dejaron como estaban', () => {
-    const text = summaryLines({
-      ...summary(),
-      unavailable: [
-        { collection: 'achievements', position: 2816, id: 9107, error: 'DofusDB respondió 500' },
-        { collection: 'quests', position: 12, id: null, error: 'DofusDB respondió 500' },
-      ],
-    }).join('\n')
-
-    expect(text).toMatch(
-      'DofusDB no pudo servir 2 filas; se dejaron como estaban: achievements 9107, quests ' +
-        '(posición 12).',
+  it('empieza por la versión de los datos, si se sabe', () => {
+    expect(summaryLines({ ...summary(), version: '3.8.4.9' })[0]).toBe(
+      'Datos de la versión 3.8.4.9 del juego.',
     )
-  })
-
-  it('no habla de filas sin servir si no hubo ninguna', () => {
-    expect(summaryLines(summary()).join('\n')).not.toMatch('no pudo servir')
-    expect(summaryLines({ ...summary(), unavailable: [] }).join('\n')).not.toMatch('no pudo servir')
   })
 
   it('dice cuántos metalogros y páginas de logro no se pudieron crear', () => {
@@ -85,7 +71,7 @@ describe('rowFailures', () => {
     expect(rowFailures(summary(1, 2))).toBe(3)
   })
 
-  it('una imagen que DofusDB no sirve no cuenta como fallo', () => {
+  it('una imagen que no se puede descargar no cuenta como fallo', () => {
     expect(summary().images.failed).toBeGreaterThan(0)
     expect(rowFailures(summary())).toBe(0)
   })
