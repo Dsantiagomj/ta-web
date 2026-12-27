@@ -33,7 +33,7 @@ test('sin sesión, cada pantalla de /entrar y cada dirección de /cuenta respond
     expect((await page.goto(path))?.status(), path).toBe(200)
     await expectNoindex(page, path)
   }
-  for (const path of [...TABS.map((tab) => tab.href), '/cuenta/bienvenida']) {
+  for (const path of [...TABS.map((tab) => tab.href), '/cuenta/bienvenida', '/cuenta/importar']) {
     await page.goto(path)
     await expect(page, path).toHaveURL(/\/entrar\?next=/)
     await expectNoindex(page, path)

@@ -1,0 +1,120 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+
+import { questJournal } from './fixtures/captura-dofus'
+import { newClient } from './fixtures/cuentas-api'
+import { signedInBrowser } from './fixtures/cuentas-personaje'
+import { grantPremium } from './fixtures/cuentas-premium'
+import { scripts } from './fixtures/peso'
+import { seedGuide, sharedDungeonGuide } from './seed/guides'
+
+// «Importar desde Dofus» (/cuenta/importar): con Premium, una captura de las misiones terminadas se
+// lee en el navegador y las marca en el personaje elegido. Sin Premium, el candado y nada más.
+
+const IMPORT = '/cuenta/importar'
+const ROWS = [
+  { name: seedGuide.title, level: seedGuide.level },
+  { name: sharedDungeonGuide.title, level: sharedDungeonGuide.level },
+]
+/** Las dos de la captura y «Esto hace aguas», que hacía falta para la primera. */
+const DONE = ['1975', '1976', String(sharedDungeonGuide.dofusId)]
+
+const files = (page: Page) => page.locator('.imp input[type=file]')
+const captures = (page: Page) => page.getByRole('region', { name: 'Tus capturas' })
+
+async function scan(page: Page) {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished),
+    ),
+  )
+  return new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+}
+
+test('con Premium, las misiones de la captura quedan hechas en el personaje elegido y en ningún otro', async ({
+  playwright,
+  browser,
+}) => {
+  test.slow()
+  const { context, page, email, cookie } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  const client = await newClient(playwright, { cookie })
+  const other = { name: 'Aria', server: 'Salar', gender: 'f', breedId: 21 }
+  expect((await client.post('/api/personajes', { data: other })).status()).toBe(201)
+  const { profiles } = (await (await client.get('/api/me')).json()) as {
+    profiles: { id: string; name: string }[]
+  }
+  const idOf = (name: string) => profiles.find((profile) => profile.name === name)!.id
+  const questsOf = async (name: string) => {
+    const response = await client.get(`/api/progress?profile=${idOf(name)}`)
+    const { entries } = (await response.json()) as { entries: { kind: string; key: string }[] }
+    return entries.filter(({ kind }) => kind === 'quest').map(({ key }) => key)
+  }
+  // Ninguna imagen sale del navegador.
+  const sent: string[] = []
+  page.on('request', (request) => {
+    if (request.method() !== 'GET') sent.push(`${request.url()} ${request.postData() ?? ''}`)
+  })
+
+  await page.goto(`${IMPORT}?personaje=${idOf('Aria')}&next=/guardadas`)
+  await expect(page.getByRole('radio', { name: /Aria/ })).toBeChecked()
+  expect((await scan(page)).violations).toEqual([])
+
+  await files(page).setInputFiles([
+    await questJournal(browser, { rows: ROWS }),
+    await questJournal(browser, { rows: [{ name: 'Otra', level: 10 }], tab: 'En proceso' }),
+  ])
+  const submit = page.getByRole('button', { name: 'Importar 3 misiones' })
+  await expect(submit).toBeEnabled({ timeout: 45_000 })
+  await expect(captures(page)).toContainText('2 misiones leídas')
+  await expect(page.getByText('2 leídas, 1 anterior a otras.')).toBeVisible()
+  await expect(captures(page)).toContainText('Son misiones en proceso')
+  await expect(page.getByText('En «Aria». Podrás deshacerlo.')).toBeVisible()
+  expect((await scan(page)).violations).toEqual([])
+
+  await submit.click()
+  const dialog = page.getByRole('dialog', { name: '3 misiones marcadas' })
+  await expect(dialog).toBeVisible()
+  expect((await questsOf('Aria')).sort()).toEqual(DONE)
+  expect(await questsOf('Lin')).toEqual([])
+  expect(sent.filter((request) => /image|PNG|base64/i.test(request))).toEqual([])
+
+  await dialog.getByRole('link', { name: 'Continuar' }).click()
+  await expect(page).toHaveURL(/\/guardadas$/)
+
+  // Se deshace como cualquier importación.
+  await page.goto('/cuenta/personaje')
+  const imports = page.getByRole('region', { name: 'Importaciones' })
+  await expect(imports.getByRole('listitem')).toContainText('En «Aria»')
+  await imports.getByRole('button', { name: 'Deshacer la importación' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Deshacer', exact: true }).click()
+  await expect(imports).toContainText('Importación deshecha.')
+  await client.dispose()
+  await context.close()
+})
+
+test('sin Premium sale el candado, y ni el catálogo ni el lector viajan', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page } = await signedInBrowser(playwright, browser, { serviceWorkers: 'block' })
+  await page.goto(IMPORT, { waitUntil: 'networkidle' })
+  await expect(page.getByText('Importar tu progreso desde Dofus es de Premium.')).toBeVisible()
+  await expect(page.getByRole('main').getByRole('link', { name: 'Ver Premium' })).toBeVisible()
+  await expect(files(page)).toHaveCount(0)
+  // «Ecos bajo Kumijo» está en el catálogo y en ningún otro sitio de la página.
+  expect(await page.content()).not.toContain(sharedDungeonGuide.title)
+  expect((await scripts(page)).filter(({ name }) => name.includes('/lector/'))).toEqual([])
+  expect((await scan(page)).violations).toEqual([])
+  await context.close()
+})
+
+test('sin personaje, primero se crea', async ({ playwright, browser }) => {
+  const { context, page } = await signedInBrowser(playwright, browser, { character: null })
+  await page.goto(IMPORT)
+  await expect(page).toHaveURL(/\/cuenta\/bienvenida\?next=%2Fcuenta%2Fimportar$/)
+  await context.close()
+})
