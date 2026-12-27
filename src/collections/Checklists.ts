@@ -1029,10 +1029,11 @@ export const Checklists = publishedCollection({
     {
       // Si «Necesitarás» de los pasos sale de las guías de sus misiones. Las que ya existían van
       // sin él (la migración 20261227_*_needs_from_guides) hasta que sus filas guardadas sean solo
-      // las excepciones; una nueva nace con él.
+      // las excepciones; una nueva nace con él. Con una función, el valor no pasa a la base: una
+      // fila que escriba el código anterior durante el despliegue queda vacía, que es apagado.
       name: 'needsFromGuides',
       type: 'checkbox',
-      defaultValue: true,
+      defaultValue: () => true,
       admin: { hidden: true },
     },
     {

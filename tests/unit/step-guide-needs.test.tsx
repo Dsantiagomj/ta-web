@@ -100,6 +100,14 @@ describe('StepGuideNeeds', () => {
   })
   const render = () => act(async () => root.render(<StepGuideNeeds path={PATH} />))
 
+  it('dice si la checklist lo saca sola o si hay que escribirlo', async () => {
+    await render()
+    expect(host.textContent).toContain('todavía no sale solo')
+    form.values = { needsFromGuides: true }
+    await act(async () => root.render(<StepGuideNeeds key="otra" path={PATH} />))
+    expect(host.textContent).toContain('Sale solo en la página')
+  })
+
   it('sin misiones lo dice y no pide nada', async () => {
     const fetched = vi.fn()
     vi.stubGlobal('fetch', fetched)

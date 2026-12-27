@@ -80,6 +80,17 @@ describe('lo que piden las guías', () => {
     expect(rows(steps, needsOf)).toEqual([[[WHEAT, 5, [10]]], [[KEY, 1, [10, 11]]]])
   })
 
+  it('la llave de una misión obligatoria no pasa a un paso donde es opcional', () => {
+    const steps = [step([quest(10)]), step([quest(10, { kind: 'optional' })])]
+    const shown = stepsWithGuideNeeds(steps, asks({ 10: [ask(KEY, 1)] }))
+    expect(shown.map((one) => one.needs?.map((need) => need.countsInTotal))).toEqual([[true], []])
+  })
+
+  it('una misión repetida en el paso cuenta una vez', () => {
+    const steps = [step([quest(10, { kind: 'optional' }), quest(10)])]
+    expect(rows(steps, asks({ 10: [ask(WHEAT, 5)] }))).toEqual([[[WHEAT, 5, [10]]]])
+  })
+
   it('una misión opcional que luego es obligatoria sale en los dos pasos y cuenta en el segundo', () => {
     const steps = [step([quest(10, { kind: 'optional' })]), step([quest(10)])]
     const shown = stepsWithGuideNeeds(steps, asks({ 10: [ask(WHEAT, 5)] }))
@@ -134,6 +145,36 @@ describe('las excepciones guardadas en el paso', () => {
     const steps = [step([quest(10)], [{ item: WHEAT, quests: [11], note: 'Para luego' }])]
     expect(stepsWithGuideNeeds(steps, needsOf)[0].needs).toMatchObject([
       { quantity: 12, note: 'Para luego', quests: [10, 11] },
+    ])
+  })
+
+  it('lo que solo hay que tener, movido a un paso que ya lo pide, sigue siendo uno', () => {
+    const steps = [step([quest(10)], [{ item: DOFUS, quests: [11] }]), step([quest(11)])]
+    const held = asks({ 10: [ask(DOFUS, 1, true)], 11: [ask(DOFUS, 1, true)] })
+    expect(stepsWithGuideNeeds(steps, held).map((one) => one.needs)).toMatchObject([
+      [{ quantity: 1, reusable: true, quests: [10, 11] }],
+      [],
+    ])
+  })
+
+  it('una llave movida a un paso que ya la pide sigue siendo una', () => {
+    const steps = [step([quest(10)], [{ item: KEY, quests: [11] }]), step([quest(11)])]
+    const keys = asks({ 10: [ask(KEY, 1)], 11: [ask(KEY, 1)] })
+    expect(rows(steps, keys)).toEqual([[[KEY, 1, [10, 11]]], []])
+  })
+
+  it('un objeto movido a otro paso se sigue conservando', () => {
+    const steps = [step([], [{ item: DOFUS, quests: [10] }]), step([quest(10)])]
+    const held = asks({ 10: [ask(DOFUS, 1, true)] })
+    expect(stepsWithGuideNeeds(steps, held)[0].needs).toMatchObject([
+      { quantity: 1, reusable: true },
+    ])
+  })
+
+  it('una fila que no cuenta en el total se junta con la de la guía, que sí cuenta', () => {
+    const steps = [step([quest(10)], [{ item: WHEAT, quests: [12], countsInTotal: false }])]
+    expect(stepsWithGuideNeeds(steps, needsOf)[0].needs).toMatchObject([
+      { quantity: 6, countsInTotal: true },
     ])
   })
 

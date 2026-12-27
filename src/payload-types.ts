@@ -1774,7 +1774,7 @@ export interface Checklist {
          */
         dofus?: (number | DofusGuide)[] | null;
         /**
-         * Lo que piden las guías de las misiones del paso sale solo. Añade una fila solo para cambiarlo: otro paso, otra cantidad, una nota, otra opción, algo que ninguna guía pide o algo que no debe salir.
+         * Los objetos que escribes tú. Arriba se ve lo que piden las guías.
          */
         needs?:
           | {
@@ -1787,7 +1787,7 @@ export interface Checklist {
                */
               label?: string | null;
               /**
-               * Vacía: la que piden las guías de sus misiones.
+               * Vacía: la que piden las guías de sus misiones, si salen solas en esta checklist; si no, una.
                */
               quantity?: number | null;
               /**
