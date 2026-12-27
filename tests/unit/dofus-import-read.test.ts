@@ -241,9 +241,14 @@ describe('juntar las capturas', () => {
 
 describe('preparar la imagen', () => {
   it('amplía hasta 4000 px y nunca más de 3,5 veces', () => {
-    expect(scaleFor(2000)).toBe(2)
-    expect(scaleFor(800)).toBe(3.5)
-    expect(scaleFor(5000)).toBe(0.8)
+    expect(scaleFor(2000, 1000)).toBe(2)
+    expect(scaleFor(800, 600)).toBe(3.5)
+    expect(scaleFor(5000, 1400)).toBe(0.8)
+  })
+
+  it('una captura muy alta no pasa de lo que un móvil puede pintar', () => {
+    const scale = scaleFor(1000, 8000)
+    expect(1000 * scale * 8000 * scale).toBeCloseTo(16_000_000, -2)
   })
 
   it('deja el texto oscuro sobre blanco, también en la fila seleccionada', () => {

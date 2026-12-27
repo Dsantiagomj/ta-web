@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Dialog } from '@/components/ui/Dialog'
 import { PROGRESS_EVENT } from '@/lib/browser-storage/keys'
 import { localStore } from '@/lib/browser-storage/storage'
+import { boundProfile, pullIfBound } from '@/lib/progress-sync/bound'
 import { toEntries } from '@/lib/progress-sync/entries'
 import { readGuest, settleGuest } from '@/lib/progress-sync/guest'
 import {
@@ -14,7 +15,6 @@ import {
   uploadImport,
   type ImportSummary,
 } from '@/lib/progress-sync/imports'
-import { readState } from '@/lib/progress-sync/queue'
 import type { FetchLike } from '@/lib/progress-sync/transport'
 
 import { personajeStrings } from './personaje-strings'
@@ -27,12 +27,6 @@ type Notice = { kind: 'ok' | 'error'; text: string } | null
 const fetcher: FetchLike = (input, init) => fetch(input, init)
 const dateOf = (iso: string) =>
   new Intl.DateTimeFormat('es', { dateStyle: 'long', timeStyle: 'short' }).format(new Date(iso))
-
-/** El personaje de este navegador (el que tiene atado la sincronización), si lo hay. */
-const boundProfile = (): string | undefined => {
-  const storage = localStore()
-  return storage ? readState(storage).profile : undefined
-}
 
 /**
  * Si hay algo apartado en este navegador; en el servidor, nada. Aquí, apartarlo o traerlo cambia el
@@ -103,9 +97,7 @@ export function ImportsSection({ profiles }: { profiles: Profile[] }) {
         ),
       )
       // Lo devuelto lleva la hora de ahora: este navegador lo trae y gana a lo importado.
-      if (item.profile.id === boundProfile()) {
-        void import('@/lib/progress-sync/start').then(({ activeSync }) => activeSync()?.pull())
-      }
+      pullIfBound(item.profile.id)
       setNotice({ kind: 'ok', text: result.status === 'ok' ? s.undoneOk : s.undoGone })
     } else if (result.status === 'not-found') {
       setNotice({ kind: 'error', text: s.undoGone })

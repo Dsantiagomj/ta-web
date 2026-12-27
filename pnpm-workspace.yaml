@@ -9,6 +9,8 @@ allowBuilds:
   '@embedded-postgres/linux-arm64': true
   '@embedded-postgres/linux-x64': true
   '@embedded-postgres/windows-x64': true
+  # Su script solo pide un donativo.
+  tesseract.js: false
 
 # Parches de seguridad de dependencias transitivas sin arreglo en el paquete que las trae
 # (pnpm 11 ya no lee `pnpm.overrides` de package.json). Ver docs/legacy/security.md.

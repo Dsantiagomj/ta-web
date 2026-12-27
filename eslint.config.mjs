@@ -34,5 +34,7 @@ export default defineConfig([
     '.lighthouseci/**',
     // Copias tal cual de silvestre-checklist: las pruebas las leen así
     'tests/fixtures/silvestre-checklist/**',
+    // El lector de texto de tesseract.js, copiado tal cual de su paquete
+    'public/lector/**',
   ]),
 ])

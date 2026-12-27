@@ -1,8 +1,12 @@
 // De los píxeles de una captura a la imagen que mejor lee Tesseract. Sin DOM: corre en un worker
 // (prepare.worker.ts) y en las pruebas.
 
+/** Safari en el iPhone no pinta un canvas más grande. */
+const MAX_PIXELS = 16_000_000
+
 /** Cuánto se amplía una captura: la letra del juego queda en unos 40 px. */
-export const scaleFor = (width: number): number => Math.min(3.5, 4000 / width)
+export const scaleFor = (width: number, height: number): number =>
+  Math.min(3.5, 4000 / width, Math.sqrt(MAX_PIXELS / (width * height)))
 
 /** El lado del bloque con el que se mide el fondo, ya ampliado: algo más que una fila de la lista. */
 const BLOCK = 56
