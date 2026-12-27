@@ -17,15 +17,16 @@ import {
   TOP_ANCHOR,
 } from './nav'
 import { footerLiveScript, liveCardHtml } from './footer-live'
-import { NEW_TAB, NewTabNote } from './NewTab'
+import { NEW_TAB, NewTabNote, SiteOrWebLink } from './NewTab'
 import { StaticImg } from './StaticImg'
-import { siteShellStrings } from './strings'
+import { gameDataCredit, siteShellStrings } from './strings'
 import './site.css'
 
 const DEFAULT_SETTINGS = resolveSiteSettings(null)
 
 const s = siteShellStrings.footer
 const newTab = siteShellStrings.newTab
+const { dofusdude, dofusDb } = gameDataCredit.sources
 const CHANNELS = ['twitch', 'kick', 'youtube'] as const
 
 /**
@@ -195,6 +196,11 @@ export function SiteFooter({
         </nav>
         <p className="ft-copy">{s.copyright(year, settings.name)}</p>
         <p className="ft-disc">{f.disclaimer}</p>
+        <p className="ft-disc ft-credit">
+          {gameDataCredit.text}{' '}
+          <SiteOrWebLink href={dofusdude.href}>{dofusdude.name}</SiteOrWebLink> {gameDataCredit.and}{' '}
+          <SiteOrWebLink href={dofusDb.href}>{dofusDb.name}</SiteOrWebLink>.
+        </p>
       </div>
     </footer>
   )
