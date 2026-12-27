@@ -22,7 +22,7 @@ Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-
 
 **Approved by the owner on 2026-12-26:** the settings of «Encima del juego» (`ta-encima-ajustes`), in the row that already named its text size and step (section 8). The migration `20261226_194500_legal_texts_overlay_settings` publishes it with the release that carries the settings. It does not run again.
 
-**Waiting for the owner's approval (2026-12-26):** the settings of the checklists (`ta-web:checklist-settings`), a new row in section 8. The migration `20261227_000500_legal_texts_checklist_settings` publishes it with the release that carries the settings.
+**Approved by the owner on 2026-12-26:** the settings of the checklists (`ta-web:checklist-settings`), a new row in section 8. The migration `20261227_000500_legal_texts_checklist_settings` publishes it with the release that carries the settings.
 
 ## Note for Torre
 
