@@ -18,7 +18,7 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 ### Arreglos
 
 - **Guías:** una nota de Necesitarás con la cantidad en «X» mayúscula («1 X Polvos mágicos») sale como su objeto, con icono y copia ([#788](https://github.com/Dsantiagomj/ta-web/pull/788)).
-- **Importar desde Dofus:** al entrar con la sesión caducada se conservan el personaje y el destino, y las misiones desmarcadas o dudosas ya no salen de más ni se quedan marcadas tras un reintento ([#791](https://github.com/Dsantiagomj/ta-web/pull/791), [#792](https://github.com/Dsantiagomj/ta-web/pull/792)).
+- **Importar desde Dofus:** al entrar con la sesión caducada se conservan el personaje y el destino, y las misiones desmarcadas o dudosas ya no salen de más ni se quedan marcadas tras un reintento, que sigue en la misma importación aunque caduque la sesión ([#791](https://github.com/Dsantiagomj/ta-web/pull/791), [#792](https://github.com/Dsantiagomj/ta-web/pull/792), [#793](https://github.com/Dsantiagomj/ta-web/pull/793)).
 
 ## v1.34.0 (2026-12-26)
 
