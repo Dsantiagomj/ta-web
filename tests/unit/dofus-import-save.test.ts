@@ -41,6 +41,7 @@ describe('saveQuests', () => {
       status: 'ok',
       added: 3,
       already: 1,
+      changed: true,
     })
     expect(calls).toEqual([
       { route: `GET /api/progress?profile=${PROFILE}` },
@@ -69,6 +70,7 @@ describe('saveQuests', () => {
       status: 'ok',
       added: 0,
       already: 1,
+      changed: false,
     })
     expect(calls).toHaveLength(1)
   })
@@ -95,12 +97,12 @@ describe('saveQuests', () => {
     expect(first).toEqual({ status: 'failed', unfinished })
     fail = false
     const second = await saveQuests([9, 10, 11], { fetcher, profile: PROFILE, unfinished })
-    expect(second).toEqual({ status: 'ok', added: 2, already: 1 })
+    expect(second).toEqual({ status: 'ok', added: 2, already: 1, changed: true })
     expect(calls.filter(({ route }) => route.endsWith('/imports'))).toHaveLength(1)
 
     // Entre un intento y otro se puede cambiar la lista: se cuenta la que se guarda.
     const fewer = await saveQuests([10, 11, 12], { fetcher, profile: PROFILE, unfinished })
-    expect(fewer).toEqual({ status: 'ok', added: 3, already: 0 })
+    expect(fewer).toEqual({ status: 'ok', added: 3, already: 0, changed: true })
 
     // En otro personaje empieza otra.
     const other = '22222222-2222-4222-8222-222222222222'
@@ -132,6 +134,7 @@ describe('saveQuests', () => {
       status: 'ok',
       added: 1,
       already: 0,
+      changed: true,
     })
     expect(calls.at(-1)?.body).toEqual({
       profile: PROFILE,
@@ -140,6 +143,41 @@ describe('saveQuests', () => {
         { kind: 'quest', key: '10', at: LATER, removed: true },
         { kind: 'quest', key: '11', at: LATER, value: { o: 'stop' } },
       ],
+    })
+  })
+
+  it('si la sesión caduca al reintentar, la importación a medias sigue abierta', async () => {
+    const { fetcher } = server({ 'GET /api/progress': { status: 401 } })
+    const unfinished = {
+      importId: 'lote',
+      profile: PROFILE,
+      before: new Map(),
+      sent: new Map([['10', NOW]]),
+    }
+    expect(await saveQuests([10], { fetcher, profile: PROFILE, unfinished })).toEqual({
+      status: 'session',
+      unfinished,
+    })
+  })
+
+  it('un reintento que solo quita también cambia el personaje', async () => {
+    const done = (key: string, at: number) => ({ kind: 'quest', key, at, value: { o: 'done' } })
+    const { fetcher } = server({
+      'GET /api/progress': progress([done('9', 5), done('10', NOW - 5)]),
+      'POST /api/progress': { body: { now: NOW } },
+    })
+    const had: SyncEntry = { kind: 'quest', key: '9', at: 5, value: { o: 'done' } }
+    const unfinished = {
+      importId: 'lote',
+      profile: PROFILE,
+      before: new Map([['9', had]]),
+      sent: new Map([['10', NOW - 5]]),
+    }
+    expect(await saveQuests([9], { fetcher, profile: PROFILE, unfinished })).toEqual({
+      status: 'ok',
+      added: 0,
+      already: 1,
+      changed: true,
     })
   })
 

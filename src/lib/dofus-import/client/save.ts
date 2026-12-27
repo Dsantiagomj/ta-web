@@ -15,7 +15,8 @@ export interface Unfinished {
 }
 
 export type SaveResult =
-  | { status: 'ok'; added: number; already: number }
+  /** `changed`: si se escribió algo; un reintento puede solo quitar, con `added` a cero. */
+  | { status: 'ok'; added: number; already: number; changed: boolean }
   | { status: Exclude<UploadResult, 'ok'>; unfinished?: Unfinished }
 
 const isDone = (entry: SyncEntry | undefined) =>
@@ -31,8 +32,10 @@ export async function saveQuests(
 ): Promise<SaveResult> {
   const open = unfinished?.profile === profile ? unfinished : undefined
   const now = await pullEntries(fetcher, undefined, profile)
-  if (now.status === 'unauthorized') return { status: 'session' }
-  if (now.status !== 'ok') return { status: 'failed', ...(open && { unfinished: open }) }
+  if (now.status !== 'ok') {
+    const status = now.status === 'unauthorized' ? 'session' : 'failed'
+    return { status, ...(open && { unfinished: open }) }
+  }
   // Las que ya tenía se quedan como están: con su fecha y con la checklist que las marcó.
   const current = new Map(
     now.entries.filter(({ kind, removed }) => kind === 'quest' && !removed).map((e) => [e.key, e]),
@@ -56,7 +59,7 @@ export async function saveQuests(
     })
   const entries = [...dropped, ...added]
   const already = [...wanted].filter((key) => isDone(before.get(key))).length
-  const saved = { added: wanted.size - already, already }
+  const saved = { added: wanted.size - already, already, changed: entries.length > 0 }
   if (entries.length === 0) return { status: 'ok', ...saved }
 
   let importId = open?.importId

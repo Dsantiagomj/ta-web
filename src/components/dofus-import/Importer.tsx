@@ -123,7 +123,7 @@ export function Importer({
     setSaving(false)
     if (outcome.status === 'ok') {
       unfinished.current = undefined
-      if (outcome.added > 0) pullIfBound(id)
+      if (outcome.changed) pullIfBound(id)
       setSaved({ ...outcome, name })
       setDone(true)
       return
