@@ -33,6 +33,9 @@
 //
 // Los recursos recolectables son el icono que eligió la checklist antigua (items/164832 de
 // DofusDB), de 128px reducido a 64px.
+//
+// Los iconos de objetos que dicen DofusDB son los mismos que publica dofusdude
+// (items_images_128, versión 3.8.4.9): uno nuevo se saca de ahí.
 
 import type { PrerequisiteJob, PrerequisiteSpell } from '@/lib/checklists/prerequisite-card'
 import type { SoulStoneId } from '@/lib/checklists/soul-stones'
