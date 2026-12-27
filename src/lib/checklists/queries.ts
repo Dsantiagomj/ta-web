@@ -11,8 +11,10 @@ import { readAccess, VISITOR, type PreviewOptions } from '@/lib/site/read-access
 
 import { compactChecklistData } from './compact'
 import { checklistDetails, type ChecklistDetails, type DetailsQuest } from './details'
+import { stepsWithGuideNeeds } from './guide-needs'
 import type { ChecklistDoc, ChecklistTeaserDoc } from './list'
 import { quotedNames, type MentionTarget } from './mentions'
+import { readGuideNeeds } from './read-guide-needs'
 import { relationId, shown } from './relations'
 import { soulPlace, soulsView, type SoulsReadData, type SoulView } from './souls'
 import {
@@ -459,52 +461,64 @@ export async function readChecklist(
     (step.segments ?? []).map((segment) => segment.text ?? ''),
   )
 
-  const [guides, pages, stops, questGraph, checklists, mentions, segmentGuides, captures] =
-    await Promise.all([
-      questIds.length
-        ? payload.find({
-            collection: 'quest-guides',
-            where: { quest: { in: questIds } },
-            select: { slug: true, quest: true, summary: { prerequisites: true } },
-            depth: 0,
-            pagination: false,
-            ...VISITOR,
-          })
-        : { docs: [] },
-      achievementIds.length
-        ? payload.find({
-            collection: 'achievement-pages',
-            // Una página En preparación no tiene página: no se enlaza.
-            where: { achievement: { in: achievementIds }, state: { equals: 'published' } },
-            select: { slug: true, achievement: true },
-            depth: 0,
-            pagination: false,
-            ...VISITOR,
-          })
-        : { docs: [] },
-      stopIds.length
-        ? payload.find({
-            collection: 'quests',
-            where: { id: { in: stopIds } },
-            select: { stages: true, startPositions: true },
-            depth: 0,
-            pagination: false,
-            ...VISITOR,
-          })
-        : { docs: [] },
-      readQuestGraph(payload, questIds),
-      readChecklistNames(payload),
-      readMentions(
-        payload,
-        [...stepTexts, ...prerequisiteTexts],
-        new Set(quotedNames(prerequisiteTexts)),
-      ),
-      readSegmentGuides(payload, steps),
-      readCaptures(payload, steps),
-    ])
+  const [
+    guides,
+    pages,
+    stops,
+    questGraph,
+    checklists,
+    mentions,
+    segmentGuides,
+    captures,
+    guideNeeds,
+  ] = await Promise.all([
+    questIds.length
+      ? payload.find({
+          collection: 'quest-guides',
+          where: { quest: { in: questIds } },
+          select: { slug: true, quest: true, summary: { prerequisites: true } },
+          depth: 0,
+          pagination: false,
+          ...VISITOR,
+        })
+      : { docs: [] },
+    achievementIds.length
+      ? payload.find({
+          collection: 'achievement-pages',
+          // Una página En preparación no tiene página: no se enlaza.
+          where: { achievement: { in: achievementIds }, state: { equals: 'published' } },
+          select: { slug: true, achievement: true },
+          depth: 0,
+          pagination: false,
+          ...VISITOR,
+        })
+      : { docs: [] },
+    stopIds.length
+      ? payload.find({
+          collection: 'quests',
+          where: { id: { in: stopIds } },
+          select: { stages: true, startPositions: true },
+          depth: 0,
+          pagination: false,
+          ...VISITOR,
+        })
+      : { docs: [] },
+    readQuestGraph(payload, questIds),
+    readChecklistNames(payload),
+    readMentions(
+      payload,
+      [...stepTexts, ...prerequisiteTexts],
+      new Set(quotedNames(prerequisiteTexts)),
+    ),
+    readSegmentGuides(payload, steps),
+    readCaptures(payload, steps),
+    // Con el interruptor apagado, sus filas guardadas son todavía la lista entera.
+    checklist.needsFromGuides === false ? new Map() : readGuideNeeds(payload, questIds),
+  ])
+  const linked = withSegmentGuides(checklist, segmentGuides)
 
   return compactChecklistData({
-    checklist: withSegmentGuides(checklist, segmentGuides),
+    checklist: { ...linked, steps: stepsWithGuideNeeds(linked.steps ?? [], guideNeeds) },
     questGuides: slugsBy(guides.docs, 'quest'),
     torreLevels: Object.fromEntries(
       guides.docs.flatMap((guide) => {

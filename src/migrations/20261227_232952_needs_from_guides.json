@@ -20075,8 +20075,7 @@
           "name": "quantity",
           "type": "numeric",
           "primaryKey": false,
-          "notNull": false,
-          "default": 1
+          "notNull": false
         },
         "category": {
           "name": "category",
@@ -20095,6 +20094,12 @@
         },
         "reusable": {
           "name": "reusable",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hidden": {
+          "name": "hidden",
           "type": "boolean",
           "primaryKey": false,
           "notNull": false
@@ -22031,6 +22036,13 @@
           "notNull": false,
           "default": "'preparing'"
         },
+        "needs_from_guides": {
+          "name": "needs_from_guides",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
         "legacy_prefix": {
           "name": "legacy_prefix",
           "type": "varchar",
@@ -23829,8 +23841,7 @@
           "name": "quantity",
           "type": "numeric",
           "primaryKey": false,
-          "notNull": false,
-          "default": 1
+          "notNull": false
         },
         "category": {
           "name": "category",
@@ -23849,6 +23860,12 @@
         },
         "reusable": {
           "name": "reusable",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hidden": {
+          "name": "hidden",
           "type": "boolean",
           "primaryKey": false,
           "notNull": false
@@ -25844,6 +25861,13 @@
           "primaryKey": false,
           "notNull": false,
           "default": "'preparing'"
+        },
+        "version_needs_from_guides": {
+          "name": "version_needs_from_guides",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
         },
         "version_legacy_prefix": {
           "name": "version_legacy_prefix",
@@ -53544,6 +53568,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "31eead3d-3fdf-44cd-8b90-379d300f25c0",
+  "id": "fa5c4e8b-86c7-42b8-ab14-cf78ac061c9a",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

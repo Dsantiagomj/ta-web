@@ -268,6 +268,12 @@ export const checklistStrings = {
     completedByByDescription: 'Las misiones que, terminadas todas, terminan esta.',
     optionalDoneByDescription: 'El paso que termina esta misión opcional, si la termina otro paso.',
     needQuestsDescription: 'Las misiones que piden este objeto.',
+    stepNeedQuestsDescription:
+      'Las misiones que piden este objeto. Vacío: las del paso. Lo que diga esta fila vale en lugar de lo que piden sus guías.',
+    stepNeedsDescription:
+      'Lo que piden las guías de las misiones del paso sale solo. Añade una fila solo para cambiarlo: otro paso, otra cantidad, una nota, otra opción, algo que ninguna guía pide o algo que no debe salir.',
+    needQuantityDescription: 'Vacía: la que piden las guías de sus misiones.',
+    needHiddenDescription: 'Márcalo para que el objeto no salga, aunque lo pida la guía.',
     needItemDescription:
       'El objeto del juego. Si no es un objeto (kamas, un hechizo), deja el texto.',
     needLabelDescription:

@@ -5,7 +5,13 @@
 import type { Payload } from 'payload'
 
 import { ACHIEVEMENT_PAGES_TAG } from '@/lib/achievements/cache'
-import { dungeonPicks, guideItemNeeds, noteLabels, type GuideRef } from '@/lib/achievements/page'
+import {
+  broughtItems,
+  dungeonPicks,
+  guideItemNeeds,
+  noteLabels,
+  type GuideRef,
+} from '@/lib/achievements/page'
 import { readNoteItems, readSharedQuests } from '@/lib/achievements/queries'
 import { DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
 import { dungeonNeedEntries, type DofusGuideDoc } from '@/lib/dofus-guides/page'
@@ -295,13 +301,7 @@ export async function buildPlannerData(payload: Payload): Promise<PlannerData> {
     const giver = small(npc?.renderRight)
     // Los objetos que la misión se queda (objetivo «bring»): esos se gastan; el resto de
     // equipables solo hay que tenerlos.
-    const brought = new Set(
-      (raw.stages ?? []).flatMap((stage) =>
-        (stage.objectives ?? []).flatMap((objective) =>
-          objective.kind === 'bring' && objective.itemId != null ? [objective.itemId] : [],
-        ),
-      ),
-    )
+    const brought = new Set(broughtItems(raw.stages))
     const guideRef = guideRefs.get(id)
     const needs = (guideRef ? guideItemNeeds(guideRef, noteItems, brought) : []).map(
       ({ id: itemId, item, quantity, detail, quest, held }) => {
