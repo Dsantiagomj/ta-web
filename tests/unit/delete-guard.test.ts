@@ -1,7 +1,13 @@
 import type { PayloadRequest } from 'payload'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { GLOBAL_REFERRERS, REFERRERS, refuseReferencedDelete } from '@/collections/delete-guard'
+
+// Las imágenes de dentro de un texto se buscan en la base (tests/integration/delete-references).
+vi.mock('@/collections/text-images', async (original) => ({
+  ...(await original<typeof import('@/collections/text-images')>()),
+  textImageUses: async () => [],
+}))
 
 /** La configuración de cada colección: el guardián mira si tiene borradores. */
 const collections = Object.fromEntries(
@@ -31,10 +37,11 @@ describe('refuseReferencedDelete', () => {
 
     const hook = refuseReferencedDelete('media')
     const done = hook({ id: 1, req } as never)
-    await Promise.resolve()
+    await vi.waitFor(() => expect(calls).not.toHaveLength(0))
 
-    // Lo publicado y el último borrador de cada colección que puede usar la imagen.
-    expect(calls).toHaveLength(REFERRERS.media.length * 2)
+    // Lo publicado y el último borrador de cada colección que puede usar la imagen en un campo.
+    const withPaths = REFERRERS.media.filter(({ paths }) => paths.length > 0)
+    expect(calls).toHaveLength(withPaths.length * 2)
     for (const call of calls) {
       expect(call.limit).toBe(10)
       expect(call.pagination).not.toBe(false)
@@ -127,6 +134,8 @@ describe('las imágenes de un global', () => {
         title: 'Ajustes del sitio',
         paths: ['ogImage'],
       }),
+      // Solo tiene un texto.
+      { global: 'dofus-guides-index', title: 'Índice de guías de Dofus', paths: [] },
     ])
   })
 

@@ -1,6 +1,8 @@
-import { APIError, type CollectionSlug, type Payload } from 'payload'
+import { APIError, traverseFields, type CollectionSlug, type Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { GLOBAL_REFERRERS, REFERRERS } from '@/collections/delete-guard'
+import { tableOf, textRoots } from '@/collections/text-images'
 import type { User } from '@/payload-types'
 
 import { createPanelUser, startPayload, tinyPng } from './payload'
@@ -310,6 +312,137 @@ describe('una imagen dentro del texto', () => {
 
     expect(await refusal('media', screenshot.id)).toContain('«Logro anidado»')
     expect(await refusal('media', poster.id)).toContain('«Logro anidado»')
+  })
+})
+
+describe('una imagen dentro de cualquier otro texto', () => {
+  const upload = (id: number) => ({
+    type: 'upload',
+    version: 3,
+    format: '',
+    id: 'n1',
+    fields: null,
+    relationTo: 'media',
+    value: id,
+  })
+  const text = (id: number) => lexical([upload(id)]) as never
+
+  it('de una guía de misión: en un paso o en un aviso, suelto o dentro de un paso', async () => {
+    for (const block of [
+      (id: number) => ({ blockType: 'richText', content: text(id) }),
+      (id: number) => ({ blockType: 'callout', variant: 'tip', content: text(id) }),
+      (id: number) => ({
+        blockType: 'step',
+        title: 'Un paso',
+        body: [{ blockType: 'callout', variant: 'tip', content: text(id) }],
+      }),
+    ]) {
+      const media = await image()
+      await payload.create({
+        collection: 'quest-guides',
+        data: { title: 'Guía con captura', slug: slug(), body: [block(media.id)] } as never,
+      })
+      expect(await refusal('media', media.id)).toBe(
+        'Esta imagen sale en 1 guía: «Guía con captura». Quítala de ella antes de borrarla.',
+      )
+    }
+  })
+
+  it('de un metalogro', async () => {
+    const media = await image()
+    await payload.create({
+      collection: 'achievement-groups',
+      data: { name: 'Metalogro con captura', slug: slug(), intro: text(media.id) } as never,
+    })
+    expect(await refusal('media', media.id)).toContain('«Metalogro con captura»')
+  })
+
+  it('del índice de guías de Dofus', async () => {
+    const media = await image()
+    const { intro } = await payload.findGlobal({ slug: 'dofus-guides-index', depth: 0 })
+    await payload.updateGlobal({ slug: 'dofus-guides-index', data: { intro: text(media.id) } })
+    try {
+      expect(await refusal('media', media.id)).toContain('«Índice de guías de Dofus»')
+    } finally {
+      await payload.updateGlobal({ slug: 'dofus-guides-index', data: { intro: intro ?? null } })
+    }
+    await deletes('media', media.id)
+  })
+
+  it('cuenta en un borrador aunque no esté publicado, y deja de contar al quitarla', async () => {
+    const media = await image()
+    const guide = await payload.create({
+      collection: 'quest-guides',
+      data: { title: 'Guía publicada', slug: slug(), _status: 'published' },
+    })
+    const save = (body: unknown[]) =>
+      payload.update({
+        collection: 'quest-guides',
+        id: guide.id,
+        data: { body } as never,
+        draft: true,
+      })
+    await save([{ blockType: 'richText', content: text(media.id) }])
+    expect(await refusal('media', media.id)).toContain('«Guía publicada»')
+    await save([])
+    await deletes('media', media.id)
+  })
+
+  it('el ID de una fila de lista no cuenta como imagen', async () => {
+    const media = await image()
+    await payload.create({
+      collection: 'quest-guides',
+      data: {
+        title: 'Guía con lista',
+        slug: slug(),
+        body: [
+          {
+            blockType: 'richText',
+            content: lexical([
+              {
+                type: 'list',
+                listType: 'number',
+                tag: 'ol',
+                start: 1,
+                format: '',
+                indent: 0,
+                version: 1,
+                direction: null,
+                children: [{ ...listItem([]), value: media.id }],
+              },
+            ]),
+          },
+        ],
+      } as never,
+    })
+    await deletes('media', media.id)
+  })
+
+  it('todo lo que tiene textos está entre lo que se mira', async () => {
+    const known = [
+      ...REFERRERS.media.map(({ collection }) => collection),
+      ...GLOBAL_REFERRERS.media!.map(({ global }) => global),
+    ].map(tableOf)
+    const tables = await textRoots(payload.db.drizzle)
+    expect(tables).toContain('quest_guides')
+    expect(tables.filter((table) => !known.includes(table))).toEqual([])
+  })
+
+  it('todos los textos del editor se traducen: la búsqueda solo mira las tablas «_locales»', () => {
+    const loose: string[] = []
+    let texts = 0
+    for (const { slug, fields } of [...payload.config.collections, ...payload.config.globals]) {
+      traverseFields({
+        fields,
+        callback: ({ field }) => {
+          if (field.type !== 'richText') return
+          texts += 1
+          if (!field.localized) loose.push(`${slug}: ${field.name}`)
+        },
+      })
+    }
+    expect(texts).toBeGreaterThan(0)
+    expect(loose).toEqual([])
   })
 })
 
