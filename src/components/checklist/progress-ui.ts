@@ -191,7 +191,11 @@ export function startProgress(
     return saved
   }
 
+  /** Los Dofus del camino y los pasos que los dan: hecho uno, sale conseguido sin marcarlo. */
+  const givenIn = new Map(data.items?.map(([key, , , , steps]) => [key, steps]))
+  const given = (key: string) => givenIn.get(key)?.some((n) => used(n)) ?? false
   const ownedKey = (key: string, stepId?: string) =>
+    given(key) ||
     Boolean(live.progress.owned[key] || (stepId && live.progress.owned[`${key}#${stepId}`]))
 
   /** Los pasos que piden un objeto (0: los prerrequisitos), estén o no en la página. */
@@ -275,7 +279,7 @@ export function startProgress(
           ? used(0, box.dataset.pre)
           : stepDone(live.progress, m, m.index.get(stepId ?? '') ?? -1)
       box.checked = spent || ownedKey(key, stepId)
-      box.disabled = spent
+      box.disabled = spent || given(key)
       box.closest('.ck-need')?.toggleAttribute('data-owned', box.checked)
     }
     // Objetos: cada objeto sumado, en su grupo.
@@ -314,7 +318,7 @@ export function startProgress(
       const box = slot.querySelector<HTMLInputElement>('input')
       if (box) {
         box.checked = have
-        box.disabled = spent
+        box.disabled = spent || given(key)
       }
       slot.toggleAttribute('data-owned', have)
       slot.toggleAttribute('data-used', spent)

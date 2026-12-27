@@ -14,6 +14,8 @@ import { emptyProgress, PROGRESS_KEY } from '@/lib/checklists/progress/store'
 // casi nadie abre. Lo que la isla cuenta (la pestaña, «Reiniciar») sale de los datos, así que no
 // depende de que esté en la página.
 
+// Un Dofus que da el paso 1 y pide el 2.
+const DOFUS = { key: '10', kind: 'item', name: 'Dofus', quantity: 1, givenIn: 1 } as const
 const step = (n: number): StepView => ({
   stepId: `id-${n}`,
   n,
@@ -26,7 +28,7 @@ const step = (n: number): StepView => ({
   updates: [],
   resumedIn: [],
   quests: [],
-  needs: [],
+  needs: n === 2 ? [{ title: 'Equipo', category: 'equipment', rows: [DOFUS] }] : [],
   bosses: [],
   note: null,
   search: '',
@@ -43,10 +45,11 @@ const view = {
       rows: [
         { key: '7', kind: 'item', name: 'Pico', quantity: 2, steps: [1, 2] },
         { key: '8', kind: 'item', name: 'Hongo', quantity: 1, steps: [2] },
+        { ...DOFUS, steps: [2] },
       ],
     },
   ],
-  totalsCount: 2,
+  totalsCount: 3,
   soonSteps: [1, 2],
 } as unknown as ChecklistView
 const data = {
@@ -71,6 +74,7 @@ const data = {
   items: [
     ['7', [1, 2], [], []],
     ['8', [2], [], []],
+    ['10', [2], [], [], [1]],
     // Solo hace falta tenerlo: no se suma en Objetos ni cuenta en su pestaña.
     ['9', [], [], [1]],
   ],
@@ -152,7 +156,7 @@ describe('Objetos llega al abrir su pestaña', () => {
     expect(asked.map((one) => one.url)).toEqual(['/api/objetos/checklist-x?v=sello'])
     expect(q('[data-ck-totals-status]')?.textContent).toBe('Cargando los objetos…')
     await asked[0].answer(fragment())
-    expect(slots().sort()).toEqual(['7', '8'])
+    expect(slots().sort()).toEqual(['10', '7', '8'])
     expect(q('[data-ck-totals]')).toBeNull()
     expect(q('[data-ck-slot="8"]')?.hasAttribute('data-owned')).toBe(true)
     expect(q<HTMLInputElement>('[data-ck-slot="7"] input')?.disabled).toBe(false)
@@ -160,6 +164,31 @@ describe('Objetos llega al abrir su pestaña', () => {
     q('[data-tab="diario"]')!.click()
     q('[data-tab="obj"]')!.click()
     expect(asked).toHaveLength(1)
+  })
+
+  it('un Dofus sale conseguido al hacer el paso que lo da, y vuelve a faltar al desmarcarlo', async () => {
+    await start()
+    q('[data-tab="obj"]')!.click()
+    await asked[0].answer(fragment())
+    const boxes = () =>
+      [
+        q<HTMLInputElement>('[data-own="10#id-2"]')!,
+        q<HTMLInputElement>('[data-ck-slot="10"] input')!,
+      ].map(({ checked, disabled }) => ({ checked, disabled }))
+    const missing = { checked: false, disabled: false }
+    expect(boxes()).toEqual([missing, missing])
+    expect(badge().textContent).toBe('3')
+    expect(q('[data-own="10#id-2"]')?.closest('.ck-need')?.textContent).toContain(
+      'Lo consigues en el paso 1',
+    )
+    const stepOne = q<HTMLInputElement>('[data-step-check="1"]')!
+    stepOne.click()
+    const ready = { checked: true, disabled: true }
+    expect(boxes()).toEqual([ready, ready])
+    // Lo guardado no cambia: sale del paso hecho.
+    expect(JSON.parse(localStorage.getItem(PROGRESS_KEY)!).owned ?? {}).toEqual({})
+    stepOne.click()
+    expect(boxes()).toEqual([missing, missing])
   })
 
   it('con #ck-p-obj en la dirección se pide al arrancar', async () => {
@@ -171,11 +200,11 @@ describe('Objetos llega al abrir su pestaña', () => {
   it('la pestaña cuenta lo que falta sin tener Objetos en la página', async () => {
     own({ '7#id-1': 1, '7#id-2': 1 })
     await start()
-    expect(badge().textContent).toBe('1')
+    expect(badge().textContent).toBe('2')
   })
 
   it('con todo conseguido, la pestaña lleva su ✓', async () => {
-    own({ '7': 1, '8': 1 })
+    own({ '7': 1, '8': 1, '10': 1 })
     await start()
     expect(badge().textContent).toBe('✓')
   })
@@ -191,7 +220,7 @@ describe('Objetos llega al abrir su pestaña', () => {
     expect(q('[data-ck-totals]')?.hasAttribute('data-error')).toBe(false)
     expect(asked).toHaveLength(2)
     await asked[1].answer(fragment())
-    expect(slots()).toHaveLength(2)
+    expect(slots()).toHaveLength(3)
   })
 
   it('con otro orden de pasos no entra: sus números serían de otros, y «Reintentar» recarga', async () => {

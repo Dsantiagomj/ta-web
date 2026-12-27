@@ -100,6 +100,16 @@ describe('lo que piden las guías', () => {
     ])
   })
 
+  it('lo de una misión opcional sale en la fila de la obligatoria sin contar en el total', () => {
+    const steps = [step([quest(10, { kind: 'optional' }), quest(11)]), step([quest(10)])]
+    const shown = stepsWithGuideNeeds(steps, asks({ 10: [ask(WHEAT, 5)], 11: [ask(WHEAT, 7)] }))
+    expect(shown.map((one) => one.needs)).toMatchObject([
+      [{ quantity: 12, countsInTotal: true, countedQuantity: 7 }],
+      [{ quantity: 5, countsInTotal: true }],
+    ])
+    expect(shown[1].needs?.[0]).not.toHaveProperty('countedQuantity')
+  })
+
   it('una fila que vale por varias misiones no lleva nada: cada una pide otra cosa', () => {
     const steps = [step([quest(10, { alternatives: [11] })])]
     expect(rows(steps, asks({ 10: [ask(WHEAT, 5)] }))).toEqual([[]])
@@ -171,10 +181,10 @@ describe('las excepciones guardadas en el paso', () => {
     ])
   })
 
-  it('una fila que no cuenta en el total se junta con la de la guía, que sí cuenta', () => {
+  it('una fila que no cuenta en el total se junta con la de la guía: solo cuenta lo de la guía', () => {
     const steps = [step([quest(10)], [{ item: WHEAT, quests: [12], countsInTotal: false }])]
     expect(stepsWithGuideNeeds(steps, needsOf)[0].needs).toMatchObject([
-      { quantity: 6, countsInTotal: true },
+      { quantity: 6, countsInTotal: true, countedQuantity: 5 },
     ])
   })
 

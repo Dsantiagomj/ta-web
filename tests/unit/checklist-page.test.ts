@@ -1748,6 +1748,34 @@ describe('revisión de #119', () => {
     expect(total([soul(1), soul(2, true)])).toBe(2)
   })
 
+  it('en los totales, de una fila con misiones opcionales solo cuenta lo de las obligatorias', () => {
+    const needs = [{ item: item(15, 'Trigo'), quantity: 12, countedQuantity: 7 }]
+    const view = checklistView(data([step('a', { needs })]))
+    expect(view.steps[0].needs[0].rows[0].quantity).toBe(12)
+    expect(view.totals[0].rows[0].quantity).toBe(7)
+  })
+
+  it('un Dofus que da un paso lo dice en los pasos siguientes, y la isla sabe cuál lo da', () => {
+    const dofus = item(20, 'Dofus Esmeralda')
+    const guide = { id: 1, name: 'Dofus Esmeralda', slug: 'dofus-esmeralda', dofus }
+    const needs = [{ item: dofus, quantity: 1, reusable: true }]
+    const view = checklistView(
+      data([
+        step('a', { needs }),
+        step('b', { dofus: [guide] }),
+        step('c', { needs: [...needs, { item: item(15, 'Trigo'), quantity: 2 }] }),
+      ]),
+    )
+    const given = view.steps.map(({ needs }) =>
+      needs.flatMap((group) => group.rows.map((row) => row.givenIn)),
+    )
+    expect(given).toEqual([[undefined], [], [2, undefined]])
+    expect(view.island.items).toEqual([
+      ['5020', [1, 3], [], [], [2]],
+      ['5015', [3], [], []],
+    ])
+  })
+
   it('la isla lleva cada «detente aquí» con misión, no solo el primero', () => {
     const { island } = checklistView(
       data([

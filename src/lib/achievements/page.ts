@@ -389,6 +389,9 @@ function guideAsks(tally: ItemTally): number[] {
   return [...guides].map((guide) => tally.noted.get(guide) ?? tally.linked.get(guide) ?? 0)
 }
 
+/** Objetos que no son equipo y tampoco se gastan al usarlos: la cuerda de escalada. */
+const KEPT_ITEMS = new Set([9935])
+
 /**
  * Si un objeto solo hay que tenerlo: un equipable de DofusDB (equipo, mascota, Dofus o trofeo)
  * que ninguna misión del logro pide entregar. Las misiones que piden un Dofus Turquesa
@@ -401,11 +404,8 @@ function guideAsks(tally: ItemTally): number[] {
  * (objetivo «show»), así que cuenta una vez.
  */
 function onlyHeld(tally: ItemTally, brought: Set<number>): boolean {
-  return (
-    itemGroup(tally.superTypeId) === 'equipables' &&
-    tally.dofusId != null &&
-    !brought.has(tally.dofusId)
-  )
+  if (tally.dofusId == null || brought.has(tally.dofusId)) return false
+  return KEPT_ITEMS.has(tally.dofusId) || itemGroup(tally.superTypeId) === 'equipables'
 }
 
 /**

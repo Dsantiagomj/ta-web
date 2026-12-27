@@ -85,6 +85,7 @@ function NeedRow({
       <span className="ck-need__t">
         <NeedOptions row={row} amounts="shown" />
         {row.note && <span className="ck-item__r">{row.note}</span>}
+        {row.givenIn && <span className="ck-item__r">{s.givenIn(row.givenIn)}</span>}
         {row.prerequisiteText && (
           <span className="ck-item__r">{s.prerequisiteFor(row.prerequisiteText)}</span>
         )}
