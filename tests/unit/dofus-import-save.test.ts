@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { saveQuests } from '@/lib/dofus-import/client/save'
+import type { SyncEntry } from '@/lib/progress-sync/entries'
 
 // Guardar lo leído: las misiones van al personaje elegido, en una importación que se puede
 // deshacer, y sin reescribir las que ya tenía hechas.
@@ -74,7 +75,7 @@ describe('saveQuests', () => {
 
   it('el reintento sigue en la importación que quedó a medias', async () => {
     let fail = true
-    const had = { kind: 'quest', key: '9', at: 5, value: { o: 'done' } }
+    const had: SyncEntry = { kind: 'quest', key: '9', at: 5, value: { o: 'done' } }
     const { calls, fetcher } = server({
       // Al reintentar, la 10 ya subió: no cuenta como una que ya tenía.
       'GET /api/progress': () => progress(fail ? [had] : [had, { ...had, key: '10' }]),
@@ -82,7 +83,15 @@ describe('saveQuests', () => {
       'POST /api/progress': () => (fail ? { status: 404 } : { body: { now: NOW } }),
     })
     const first = await saveQuests([9, 10, 11], { fetcher, profile: PROFILE })
-    const unfinished = { importId: 'lote', profile: PROFILE, had: new Set(['9']) }
+    const unfinished = {
+      importId: 'lote',
+      profile: PROFILE,
+      before: new Map([['9', had]]),
+      sent: new Map([
+        ['10', NOW],
+        ['11', NOW],
+      ]),
+    }
     expect(first).toEqual({ status: 'failed', unfinished })
     fail = false
     const second = await saveQuests([9, 10, 11], { fetcher, profile: PROFILE, unfinished })
@@ -97,6 +106,41 @@ describe('saveQuests', () => {
     const other = '22222222-2222-4222-8222-222222222222'
     await saveQuests([11], { fetcher, profile: other, unfinished })
     expect(calls.filter(({ route }) => route.endsWith('/imports'))).toHaveLength(2)
+  })
+
+  it('al reintentar, lo que ya subió y se desmarcó vuelve a como estaba', async () => {
+    const LATER = NOW + 60_000
+    const done = (key: string, at: number) => ({ kind: 'quest', key, at, value: { o: 'done' } })
+    const stopped: SyncEntry = { kind: 'quest', key: '11', at: 5, value: { o: 'stop' } }
+    const { calls, fetcher } = server({
+      // La 13 no llegó a subir; la 12 la volvió a marcar otro navegador.
+      'GET /api/progress': {
+        body: {
+          now: LATER,
+          entries: [done('10', NOW), done('11', NOW), done('12', NOW + 5), done('14', NOW)],
+        },
+      },
+      'POST /api/progress': { body: { now: LATER } },
+    })
+    const unfinished = {
+      importId: 'lote',
+      profile: PROFILE,
+      before: new Map([['11', stopped]]),
+      sent: new Map(['10', '11', '12', '13', '14'].map((key) => [key, NOW])),
+    }
+    expect(await saveQuests([14], { fetcher, profile: PROFILE, unfinished })).toEqual({
+      status: 'ok',
+      added: 1,
+      already: 0,
+    })
+    expect(calls.at(-1)?.body).toEqual({
+      profile: PROFILE,
+      import: 'lote',
+      entries: [
+        { kind: 'quest', key: '10', at: LATER, removed: true },
+        { kind: 'quest', key: '11', at: LATER, value: { o: 'stop' } },
+      ],
+    })
   })
 
   it('dice por qué no pudo: sesión, solo lectura, lleno', async () => {
