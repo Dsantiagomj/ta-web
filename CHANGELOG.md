@@ -13,7 +13,7 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 - **Checklists:** un panel «Ajustes de la checklist», gratis y el mismo para todas: qué paso se abre, qué pasa al completar uno, mostrar u ocultar los pasos hechos (los filtros Todos y Pendientes ahora se recuerdan), cada paso completo o compacto y el tamaño de la letra. Una checklist empezada abre en el siguiente paso por hacer; una dirección con `#paso-N` sigue mandando ([#774](https://github.com/Dsantiagomj/ta-web/pull/774), [#780](https://github.com/Dsantiagomj/ta-web/pull/780)).
 - **Checklists:** dentro de cada paso se pueden ocultar los objetos que ya tienes, las misiones opcionales y las almas del Dofus Ocre, y plegar las misiones hechas. El paso avisa de lo oculto con un botón «Mostrar» ([#775](https://github.com/Dsantiagomj/ta-web/pull/775)).
 - **Dofus Ocre:** «Ocultar las que tengo» se recuerda al recargar la página ([#777](https://github.com/Dsantiagomj/ta-web/pull/777)).
-- **Legal:** una migración añade `ta-web:checklist-settings`, donde se guardan esos ajustes en el navegador hasta cerrar sesión, a la política de privacidad y a la de cookies ([#778](https://github.com/Dsantiagomj/ta-web/pull/778)).
+- **Legal:** una migración añade `ta-web:checklist-settings`, donde se guardan esos ajustes en el navegador, a la política de privacidad y a la de cookies ([#778](https://github.com/Dsantiagomj/ta-web/pull/778)), y otra corrige su fila: también la escriben el filtro de pasos y «Ocultar las que tengo» del Dofus Ocre, y dura hasta que la borres o cierres sesión ([#781](https://github.com/Dsantiagomj/ta-web/pull/781)).
 
 ### Arreglos
 
