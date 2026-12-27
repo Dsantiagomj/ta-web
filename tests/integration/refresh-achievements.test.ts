@@ -1,7 +1,7 @@
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { gameImageKey } from '@/lib/dofusdb/game-images'
+import { gameImageKey, oldGameImageKey, type GameImageKind } from '@/lib/dofusdb/game-images'
 import { refreshAchievements } from '@/lib/dofusdb/refresh-achievements'
 import type { RawAchievement, RawAchievementCategory } from '@/lib/dofusdb/types'
 
@@ -28,9 +28,9 @@ function images() {
   const calls: string[] = []
   return {
     calls,
-    fetchImage: async (url: string) => {
-      calls.push(url)
-      return tinyPng().data
+    fetchImages: async (kind: GameImageKind, ids: number[]) => {
+      calls.push(`${kind} ${[...ids].sort((a, b) => a - b).join(',')}`)
+      return new Map(ids.map((id) => [id, tinyPng().data]))
     },
   }
 }
@@ -44,7 +44,7 @@ async function cleanUp() {
   await payload.delete({ collection: 'items', where: { dofusId: { in: ITEMS } } })
   await payload.delete({
     collection: 'media',
-    where: { gameAsset: { like: 'dofusdb-achievement-image' } },
+    where: { gameAsset: { like: '-achievement-image' } },
   })
 }
 
@@ -80,7 +80,7 @@ describe('refresco de logros desde DofusDB', () => {
     const fetcher = images()
     const counts = await refreshAchievements(payload, data(), {
       now: first,
-      fetchImage: fetcher.fetchImage,
+      fetchImages: fetcher.fetchImages,
     })
 
     expect(counts.categories).toEqual({ created: 6, updated: 0, unchanged: 0, failed: 0 })
@@ -88,7 +88,7 @@ describe('refresco de logros desde DofusDB', () => {
     expect(counts.achievements).toEqual({ created: 5, updated: 0, unchanged: 0, failed: 0 })
     // Los iconos 203, 82, 458 y 459, una vez cada uno: 982 comparte uno de ellos.
     expect(counts.icons).toEqual({ imported: 4, reused: 0, failed: 0 })
-    expect(new Set(fetcher.calls).size).toBe(fetcher.calls.length)
+    expect(fetcher.calls).toEqual(['achievement 82,203,458,459'])
 
     const { docs } = await payload.find({
       collection: 'achievement-categories',
@@ -140,7 +140,7 @@ describe('refresco de logros desde DofusDB', () => {
     const fetcher = images()
     const counts = await refreshAchievements(payload, data(), {
       now: new Date('2026-02-01T10:00:00.000Z'),
-      fetchImage: fetcher.fetchImage,
+      fetchImages: fetcher.fetchImages,
     })
     expect(counts.categories).toEqual({ created: 0, updated: 0, unchanged: 6, failed: 0 })
     expect(counts.achievements).toEqual({ created: 0, updated: 0, unchanged: 5, failed: 0 })
@@ -152,7 +152,9 @@ describe('refresco de logros desde DofusDB', () => {
   it('actualiza lo que cambia en DofusDB', async () => {
     const changed = data()
     changed.achievements.find((raw) => raw.id === 1671)!.points = 15
-    const counts = await refreshAchievements(payload, changed, { fetchImage: images().fetchImage })
+    const counts = await refreshAchievements(payload, changed, {
+      fetchImages: images().fetchImages,
+    })
     expect(counts.achievements).toEqual({ created: 0, updated: 1, unchanged: 4, failed: 0 })
     expect((await achievement(1671))!.points).toBe(15)
   })
@@ -162,7 +164,7 @@ describe('refresco de logros desde DofusDB', () => {
     withAlignment.categories.push({ id: 43, name: { es: 'Alineamiento' }, parentId: 8, order: 3 })
     withAlignment.achievements.push(...(alignmentAchievements as RawAchievement[]))
     const counts = await refreshAchievements(payload, withAlignment, {
-      fetchImage: images().fetchImage,
+      fetchImages: images().fetchImages,
     })
     expect(counts.achievements).toMatchObject({ created: 2, failed: 0 })
     const doc = await achievement(1394)
@@ -180,13 +182,42 @@ describe('refresco de logros desde DofusDB', () => {
 
     // Una segunda pasada igual no cambia nada; una descripción nueva, sí.
     const again = await refreshAchievements(payload, withAlignment, {
-      fetchImage: images().fetchImage,
+      fetchImages: images().fetchImages,
     })
     expect(again.achievements).toMatchObject({ created: 0, updated: 0, unchanged: 7 })
     const changed = structuredClone(withAlignment)
     changed.achievements.find((raw) => raw.id === 1394)!.description = { es: 'Otra cosa.' }
-    const updated = await refreshAchievements(payload, changed, { fetchImage: images().fetchImage })
+    const updated = await refreshAchievements(payload, changed, {
+      fetchImages: images().fetchImages,
+    })
     expect(updated.achievements).toMatchObject({ updated: 1, unchanged: 6 })
     expect((await achievement(1394))!.description).toBe('Otra cosa.')
+  })
+
+  it('si los iconos de dofusdude no llegan, los logros se quedan con el de DofusDB', async () => {
+    const { docs } = await payload.find({
+      collection: 'media',
+      where: { gameAsset: { equals: gameImageKey('achievement', 203) } },
+    })
+    const id = docs[0]!.id
+    const rename = (gameAsset: string) =>
+      payload.update({ collection: 'media', id, data: { gameAsset } })
+    await rename(oldGameImageKey('achievement', 203))
+
+    const counts = await refreshAchievements(payload, data(), {
+      fetchImages: async () => {
+        throw new Error('GitHub respondió 503')
+      },
+    })
+
+    expect(counts.icons).toEqual({ imported: 0, reused: 3, failed: 1 })
+    expect((await achievement(1671))!.icon).toMatchObject({ id })
+
+    // Cuando llegan, el logro pasa al nuevo y el viejo sigue en Media.
+    await refreshAchievements(payload, data(), { fetchImages: images().fetchImages })
+    expect((await achievement(1671))!.icon).toMatchObject({
+      gameAsset: gameImageKey('achievement', 203),
+    })
+    expect(await payload.findByID({ collection: 'media', id })).toMatchObject({ id })
   })
 })

@@ -2,13 +2,19 @@ import type { Payload } from 'payload'
 import sharp from 'sharp'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { gameImageKey, gameImageTargets, refreshGameImages } from '@/lib/dofusdb/game-images'
+import {
+  gameImageKey,
+  gameImageTargets,
+  oldGameImageKey,
+  refreshGameImages,
+  type GameImageKind,
+} from '@/lib/dofusdb/game-images'
 import type { Item, Media, Monster } from '@/payload-types'
 
-import { startPayload } from './payload'
+import { startPayload, tinyPng } from './payload'
 
 // Los iconos de objetos y las imágenes de monstruos: se importan a Media una sola vez, con
-// su clave, y se enlazan desde el objeto o el monstruo. DofusDB se sustituye por una
+// su clave, y se enlazan desde el objeto o el monstruo. dofusdude se sustituye por una
 // función que pinta un PNG de 128px.
 
 const ITEM_IDS = [990_001, 990_002, 990_003]
@@ -17,10 +23,10 @@ const MONSTER_IDS = [990_101]
 function imageFetcher() {
   const calls: string[] = []
   let failing = false
-  const fetchImage = async (url: string) => {
-    calls.push(url)
+  const fetchImages = async (kind: GameImageKind, ids: number[]) => {
+    calls.push(`${kind} ${ids.join(',')}`)
     if (failing) throw new Error('HTTP 503')
-    return sharp({
+    const png = await sharp({
       create: {
         width: 128,
         height: 128,
@@ -30,10 +36,12 @@ function imageFetcher() {
     })
       .png()
       .toBuffer()
+    // El 0 no está en dofusdude.
+    return new Map(ids.filter((id) => id !== 0).map((id) => [id, png]))
   }
   return {
     calls,
-    fetchImage,
+    fetchImages,
     fail: (value: boolean) => {
       failing = value
     },
@@ -47,7 +55,7 @@ let monster: Monster
 async function cleanUp() {
   await payload.delete({ collection: 'items', where: { dofusId: { in: ITEM_IDS } } })
   await payload.delete({ collection: 'monsters', where: { dofusId: { in: MONSTER_IDS } } })
-  await payload.delete({ collection: 'media', where: { gameAsset: { like: 'dofusdb-' } } })
+  await payload.delete({ collection: 'media', where: { gameAsset: { like: '-image:' } } })
 }
 
 async function reload<T extends 'items' | 'monsters'>(collection: T, id: number) {
@@ -57,7 +65,7 @@ async function reload<T extends 'items' | 'monsters'>(collection: T, id: number)
 async function imageMedia(): Promise<Media[]> {
   const { docs } = await payload.find({
     collection: 'media',
-    where: { gameAsset: { like: 'dofusdb-' } },
+    where: { gameAsset: { like: '-image:' } },
     pagination: false,
     depth: 0,
   })
@@ -96,14 +104,11 @@ describe('refreshGameImages', () => {
     const counts = await refreshGameImages(payload, {
       items: items.map((item) => item.id),
       monsters: [monster.id],
-      fetchImage: images.fetchImage,
+      fetchImages: images.fetchImages,
     })
 
     expect(counts).toEqual({ imported: 2, reused: 0, linked: 3, unchanged: 0, failed: 0 })
-    expect(images.calls.sort()).toEqual([
-      'https://api.dofusdb.fr/img/items/47037.png',
-      'https://api.dofusdb.fr/img/monsters/241.png',
-    ])
+    expect(images.calls).toEqual(['item 47037', 'monster 241'])
     const first = (await reload('items', items[0]!.id)).image as Media
     const second = (await reload('items', items[1]!.id)).image as Media
     expect(first.gameAsset).toBe(gameImageKey('item', 47037))
@@ -118,11 +123,11 @@ describe('refreshGameImages', () => {
 
   it('repetirlo no descarga ni sube nada', async () => {
     const options = { items: items.map((item) => item.id), monsters: [monster.id] }
-    await refreshGameImages(payload, { ...options, fetchImage: imageFetcher().fetchImage })
+    await refreshGameImages(payload, { ...options, fetchImages: imageFetcher().fetchImages })
     const before = await imageMedia()
 
     const again = imageFetcher()
-    const counts = await refreshGameImages(payload, { ...options, fetchImage: again.fetchImage })
+    const counts = await refreshGameImages(payload, { ...options, fetchImages: again.fetchImages })
 
     expect(counts).toEqual({ imported: 0, reused: 0, linked: 0, unchanged: 3, failed: 0 })
     expect(again.calls).toEqual([])
@@ -132,38 +137,90 @@ describe('refreshGameImages', () => {
   it('reutiliza un archivo ya subido con su clave aunque el objeto no lo enlace', async () => {
     await refreshGameImages(payload, {
       items: [items[0]!.id],
-      fetchImage: imageFetcher().fetchImage,
+      fetchImages: imageFetcher().fetchImages,
     })
     await payload.update({ collection: 'items', id: items[0]!.id, data: { image: null } })
 
     const again = imageFetcher()
     const counts = await refreshGameImages(payload, {
       items: [items[0]!.id],
-      fetchImage: again.fetchImage,
+      fetchImages: again.fetchImages,
     })
 
     expect(counts).toMatchObject({ imported: 0, reused: 1, linked: 1 })
     expect(again.calls).toEqual([])
   })
 
-  it('si DofusDB falla, no enlaza nada y el siguiente refresco lo reintenta', async () => {
+  it('si no se puede descargar, no enlaza nada y el siguiente refresco lo reintenta', async () => {
     const images = imageFetcher()
     images.fail(true)
     const counts = await refreshGameImages(payload, {
       monsters: [monster.id],
-      fetchImage: images.fetchImage,
+      fetchImages: images.fetchImages,
     })
 
     expect(counts).toMatchObject({ imported: 0, linked: 0, failed: 1 })
     expect((await reload('monsters', monster.id)).image).toBeFalsy()
     images.fail(false)
     expect(
-      await refreshGameImages(payload, { monsters: [monster.id], fetchImage: images.fetchImage }),
+      await refreshGameImages(payload, { monsters: [monster.id], fetchImages: images.fetchImages }),
     ).toMatchObject({ imported: 1, linked: 1 })
+  })
+
+  it('una imagen que dofusdude no trae no impide las demás', async () => {
+    await payload.update({ collection: 'items', id: items[0]!.id, data: { iconId: 0 } })
+    const counts = await refreshGameImages(payload, {
+      items: items.map((item) => item.id),
+      fetchImages: imageFetcher().fetchImages,
+    })
+
+    expect(counts).toMatchObject({ imported: 1, linked: 1, failed: 1 })
+    expect((await reload('items', items[0]!.id)).image).toBeFalsy()
+  })
+
+  it('cambia la que vino de DofusDB por la de dofusdude, y si falla deja la que había', async () => {
+    const old = await payload.create({
+      collection: 'media',
+      data: { alt: 'Pico de tofu', gameAsset: oldGameImageKey('item', 47037) },
+      file: tinyPng(),
+    })
+    await payload.update({ collection: 'items', id: items[0]!.id, data: { image: old.id } })
+    const images = imageFetcher()
+    const options = { items: [items[0]!.id], fetchImages: images.fetchImages }
+
+    images.fail(true)
+    expect(await refreshGameImages(payload, options)).toMatchObject({ linked: 0, failed: 1 })
+    expect((await reload('items', items[0]!.id)).image).toMatchObject({ id: old.id })
+
+    images.fail(false)
+    expect(await refreshGameImages(payload, options)).toMatchObject({ imported: 1, linked: 1 })
+    expect((await reload('items', items[0]!.id)).image).toMatchObject({
+      gameAsset: gameImageKey('item', 47037),
+    })
   })
 })
 
 describe('gameImageTargets', () => {
+  it('un objeto o un monstruo que nadie enlaza, si aún lleva la imagen de DofusDB', async () => {
+    const [icon, art] = await Promise.all(
+      [oldGameImageKey('item', 47037), oldGameImageKey('monster', 241)].map((gameAsset) =>
+        payload.create({
+          collection: 'media',
+          data: { alt: 'De DofusDB', gameAsset },
+          file: tinyPng(),
+        }),
+      ),
+    )
+    await payload.update({ collection: 'items', id: items[0]!.id, data: { image: icon!.id } })
+    await payload.update({ collection: 'monsters', id: monster.id, data: { image: art!.id } })
+
+    const targets = await gameImageTargets(payload)
+
+    expect(targets.items).toContain(items[0]!.id)
+    expect(targets.items).not.toContain(items[1]!.id)
+    expect(targets.monsters).toContain(monster.id)
+  })
+
   it('los objetos de recompensas y requisitos de las misiones y los monstruos de sus requisitos', async () => {
     const quest = await payload.create({
       collection: 'quests',

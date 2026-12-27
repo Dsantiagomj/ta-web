@@ -9,11 +9,13 @@ import type { Payload } from 'payload'
 
 import { ensureAchievementPages, type EnsurePagesCounts } from '../achievements/ensure-pages'
 import { fetchLatestGameData } from '../dofusdude/fetch-quest-data'
+import { releaseImages } from '../dofusdude/images'
 import { createDofusdudeClient } from '../dofusdude/release'
 import { checkLostRows, type LostRows } from '../game-data/lost-rows'
-import { type FetchImage, gameImageTargets, refreshGameImages } from './game-images'
+import { refreshChecklistIcons } from './checklist-icons'
+import { type FetchGameImages, gameImageTargets, refreshGameImages } from './game-images'
 import { refreshAchievements } from './refresh-achievements'
-import { refreshNpcs } from './refresh-npcs'
+import { type FetchRender, refreshNpcs } from './refresh-npcs'
 import { DEFAULT_WRITE_CONCURRENCY, refreshQuests, type UpsertCounts } from './refresh-quests'
 import { refreshSubAreas } from './refresh-subareas'
 import type { QuestData } from './types'
@@ -54,8 +56,10 @@ export interface GameDataSummary {
 export interface RefreshGameDataOptions {
   /** De dónde salen los datos; por defecto, la última versión de dofusdude. */
   fetchData?: () => Promise<QuestData>
-  /** Descarga de iconos, renders e imágenes; por defecto, de DofusDB. */
-  fetchImage?: FetchImage
+  /** Los iconos de objetos, monstruos y logros; por defecto, los de esa misma versión. */
+  fetchImages?: FetchGameImages
+  /** Descarga de los renders de los PNJ; por defecto, de DofusDB. */
+  fetchRender?: FetchRender
   concurrency?: number
   log?: (message: string) => void
   now?: Date
@@ -74,12 +78,14 @@ export async function refreshGameData(
   const log = options.log ?? (() => {})
   const concurrency = options.concurrency ?? DEFAULT_WRITE_CONCURRENCY
   const now = options.now ?? new Date()
-  const fetchData = options.fetchData ?? (() => fetchLatestGameData(createDofusdudeClient({ log })))
+  const dofusdude = createDofusdudeClient({ log })
+  const fetchData = options.fetchData ?? (() => fetchLatestGameData(dofusdude))
   const write = { concurrency, log, now }
 
   log('Descargando los datos del juego…')
   const data = await fetchData()
   if (data.version) log(`Versión ${data.version} del juego.`)
+  const fetchImages = options.fetchImages ?? releaseImages(dofusdude, data.version)
   const lost = await checkLostRows(payload, data)
 
   log('Guardando objetos, monstruos, mazmorras y misiones…')
@@ -96,14 +102,14 @@ export async function refreshGameData(
   const achievements = await refreshAchievements(
     payload,
     { achievements: data.achievements ?? [], categories: data.achievementCategories ?? [] },
-    { ...write, fetchImage: options.fetchImage },
+    { ...write, fetchImages },
   )
 
   log('Guardando los PNJ e importando sus renders…')
   const npcs = await refreshNpcs(payload, data.npcs, {
     log,
     now,
-    fetchRender: options.fetchImage,
+    fetchRender: options.fetchRender,
   })
 
   // Después de los PNJ: el representante por defecto de un metalogro es quien da la primera
@@ -113,10 +119,18 @@ export async function refreshGameData(
   log('Importando los iconos de los objetos y las imágenes de los monstruos…')
   const images = await refreshGameImages(payload, {
     ...(await gameImageTargets(payload)),
-    fetchImage: options.fetchImage,
+    fetchImages,
     log,
   })
 
+  // Al final: casi todos son de objetos y monstruos que ya tienen el suyo.
+  const checklistIcons = await refreshChecklistIcons(payload, { fetchImages, log })
+
+  const total = (count: keyof GameDataSummary['images']) =>
+    [achievements.icons, npcs.renders, images, checklistIcons].reduce(
+      (sum, counts) => sum + counts[count],
+      0,
+    )
   return {
     version: data.version,
     lost,
@@ -131,9 +145,9 @@ export async function refreshGameData(
       npcs: npcs.npcs,
     },
     images: {
-      imported: achievements.icons.imported + npcs.renders.imported + images.imported,
-      reused: achievements.icons.reused + npcs.renders.reused + images.reused,
-      failed: achievements.icons.failed + npcs.renders.failed + images.failed,
+      imported: total('imported'),
+      reused: total('reused'),
+      failed: total('failed'),
     },
     newPages,
     missing: {

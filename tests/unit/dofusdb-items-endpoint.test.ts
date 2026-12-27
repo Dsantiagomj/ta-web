@@ -11,7 +11,7 @@ const found = [
     type: 'Piel',
     iconId: 59042,
     id: null,
-    iconUrl: 'https://api.dofusdb.fr/img/items/59042.png',
+    iconUrl: 'https://api.dofusdu.de/dofus3/v1/img/item/59042-128.png',
   },
 ]
 

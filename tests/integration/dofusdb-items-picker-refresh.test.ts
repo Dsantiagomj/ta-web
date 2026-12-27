@@ -2,6 +2,7 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import type { DofusDbClient } from '@/lib/dofusdb/client'
+import type { FetchGameImages } from '@/lib/dofusdb/game-images'
 import { importPickedItem } from '@/lib/dofusdb/item-picker'
 import { refreshGameData } from '@/lib/dofusdb/refresh-game-data'
 import type { QuestData, RawItem, RawQuest } from '@/lib/dofusdb/types'
@@ -27,7 +28,8 @@ const PICKED: RawItem = {
 }
 const QUEST_IDS = (questsWithSteps as RawQuest[]).map((quest) => quest.id)
 const PNG = tinyPng().data
-const fetchImage = async () => PNG
+const fetchImages: FetchGameImages = async (_kind, ids) => new Map(ids.map((id) => [id, PNG]))
+const fetchRender = async () => PNG
 
 const client: DofusDbClient = {
   fetchAll: async () => [],
@@ -53,7 +55,7 @@ async function cleanUp() {
   await payload.delete({ collection: 'items', where: { dofusId: { equals: PICKED.id } } })
   await payload.delete({
     collection: 'media',
-    where: { gameAsset: { like: 'dofusdb-item-image:962' } },
+    where: { gameAsset: { like: 'dofusdude-item-image:962' } },
   })
 }
 
@@ -78,12 +80,12 @@ const picked = () =>
 
 describe('el refresco de DofusDB y los objetos del selector', () => {
   it('no borra ni cambia un objeto que no baja, ni le quita el icono', async () => {
-    const imported = await importPickedItem(payload, PICKED.id, { client, fetchImage })
+    const imported = await importPickedItem(payload, PICKED.id, { client, fetchImages })
     const before = (await picked()).docs[0]!
     expect(before.image).toBeTruthy()
 
-    await refreshGameData(payload, { fetchData: async () => stepData(), fetchImage })
-    await refreshGameData(payload, { fetchData: async () => stepData(), fetchImage })
+    await refreshGameData(payload, { fetchData: async () => stepData(), fetchImages, fetchRender })
+    await refreshGameData(payload, { fetchData: async () => stepData(), fetchImages, fetchRender })
 
     const { docs } = await picked()
     expect(docs).toHaveLength(1)
@@ -108,7 +110,11 @@ describe('el refresco de DofusDB y los objetos del selector', () => {
     })
 
     const renamed: RawItem = { ...PICKED, name: { es: 'Fibra del selector (nueva)' }, level: 34 }
-    await refreshGameData(payload, { fetchData: async () => stepData([renamed]), fetchImage })
+    await refreshGameData(payload, {
+      fetchData: async () => stepData([renamed]),
+      fetchImages,
+      fetchRender,
+    })
 
     const { docs } = await picked()
     expect(docs).toHaveLength(1)

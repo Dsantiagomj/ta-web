@@ -495,11 +495,11 @@ export interface Item {
    */
   superTypeId?: number | null;
   /**
-   * ID de la imagen en DofusDB; el icono importado va en Icono.
+   * ID de la imagen en el juego; el icono importado va en Icono.
    */
   iconId?: number | null;
   /**
-   * Importada una vez de DofusDB a Media al refrescar los datos del juego.
+   * Importada una vez de dofusdude a Media al refrescar los datos del juego.
    */
   image?: (number | null) | Media;
   /**
@@ -649,11 +649,11 @@ export interface Monster {
   dofusId: number;
   name: string;
   /**
-   * ID de la imagen en DofusDB (gfxId).
+   * ID de la imagen en el juego (gfxId).
    */
   iconId?: number | null;
   /**
-   * Importada una vez de DofusDB a Media al refrescar los datos del juego.
+   * Importada una vez de dofusdude a Media al refrescar los datos del juego.
    */
   image?: (number | null) | Media;
   /**

@@ -5,6 +5,7 @@ import { dofusDbItemImportEndpoint, dofusDbItemSearchEndpoint } from '@/endpoint
 import type { DofusDbClient } from '@/lib/dofusdb/client'
 import { importPickedItem, searchItemsForPicker } from '@/lib/dofusdb/item-picker'
 import type { RawItem } from '@/lib/dofusdb/types'
+import { itemIcons } from '@/lib/dofusdude/images'
 
 import { startPayload, tinyPng } from './payload'
 
@@ -50,10 +51,10 @@ function fakeClient() {
 }
 
 const downloaded: string[] = []
-const fetchImage = async (url: string) => {
+const fetchImages = itemIcons(async (url) => {
   downloaded.push(url)
   return PNG
-}
+})
 
 const count = async (collection: 'items' | 'media', where: Where) =>
   (await payload.count({ collection, where, overrideAccess: true })).totalDocs
@@ -62,7 +63,7 @@ async function cleanUp() {
   await payload.delete({ collection: 'items', where: { dofusId: { in: RAW_IDS } } })
   await payload.delete({
     collection: 'media',
-    where: { gameAsset: { like: 'dofusdb-item-image:961' } },
+    where: { gameAsset: { like: 'dofusdude-item-image:961' } },
   })
 }
 
@@ -83,7 +84,7 @@ afterAll(async () => {
 describe('traer un objeto de DofusDB desde el panel', () => {
   it('lo guarda con sus datos y su icono en Media', async () => {
     const { client } = fakeClient()
-    const imported = await importPickedItem(payload, 961001, { client, fetchImage })
+    const imported = await importPickedItem(payload, 961001, { client, fetchImages })
     expect(imported).toMatchObject({ dofusId: 961001, name: 'Fibra de prueba' })
 
     const doc = await payload.findByID({
@@ -100,13 +101,15 @@ describe('traer un objeto de DofusDB desde el panel', () => {
       superTypeId: 9,
       iconId: 961501,
     })
-    expect(typeof doc.image === 'object' && doc.image?.gameAsset).toBe('dofusdb-item-image:961501')
-    expect(downloaded).toEqual(['https://api.dofusdb.fr/img/items/961501.png'])
+    expect(typeof doc.image === 'object' && doc.image?.gameAsset).toBe(
+      'dofusdude-item-image:961501',
+    )
+    expect(downloaded).toEqual(['https://api.dofusdu.de/dofus3/v1/img/item/961501-128.png'])
   })
 
   it('un objeto sin icono se guarda sin descargar nada', async () => {
     const { client } = fakeClient()
-    const imported = await importPickedItem(payload, 961003, { client, fetchImage })
+    const imported = await importPickedItem(payload, 961003, { client, fetchImages })
     const doc = await payload.findByID({ collection: 'items', id: imported!.id, depth: 0 })
     expect(doc.image ?? null).toBeNull()
     expect(downloaded).toEqual([])
@@ -114,14 +117,14 @@ describe('traer un objeto de DofusDB desde el panel', () => {
 
   it('el que ya estaba se reutiliza: ni otro objeto, ni otro archivo, ni otra pregunta a DofusDB', async () => {
     const first = fakeClient()
-    const one = await importPickedItem(payload, 961001, { client: first.client, fetchImage })
+    const one = await importPickedItem(payload, 961001, { client: first.client, fetchImages })
     const second = fakeClient()
-    const two = await importPickedItem(payload, 961001, { client: second.client, fetchImage })
+    const two = await importPickedItem(payload, 961001, { client: second.client, fetchImages })
 
     expect(two?.id).toBe(one?.id)
     expect(second.asked).toEqual([])
     expect(await count('items', { dofusId: { equals: 961001 } })).toBe(1)
-    expect(await count('media', { gameAsset: { equals: 'dofusdb-item-image:961501' } })).toBe(1)
+    expect(await count('media', { gameAsset: { equals: 'dofusdude-item-image:961501' } })).toBe(1)
     expect(downloaded).toHaveLength(1)
   })
 
@@ -131,29 +134,31 @@ describe('traer un objeto de DofusDB desde el panel', () => {
       data: { dofusId: 961004, name: 'Fibra ya guardada', level: 7, iconId: 961504 },
     })
     const { client, asked } = fakeClient()
-    const imported = await importPickedItem(payload, 961004, { client, fetchImage })
+    const imported = await importPickedItem(payload, 961004, { client, fetchImages })
 
     expect(imported?.id).toBe(stored.id)
     expect(asked).toEqual([])
     expect(await count('items', { dofusId: { equals: 961004 } })).toBe(1)
     const doc = await payload.findByID({ collection: 'items', id: stored.id, depth: 1 })
-    expect(typeof doc.image === 'object' && doc.image?.gameAsset).toBe('dofusdb-item-image:961504')
+    expect(typeof doc.image === 'object' && doc.image?.gameAsset).toBe(
+      'dofusdude-item-image:961504',
+    )
   })
 
   it('un objeto que DofusDB no conoce no crea nada', async () => {
     const { client } = fakeClient()
-    expect(await importPickedItem(payload, 961999, { client, fetchImage })).toBeNull()
+    expect(await importPickedItem(payload, 961999, { client, fetchImages })).toBeNull()
     expect(await count('items', { dofusId: { equals: 961999 } })).toBe(0)
   })
 
   it('dos clics a la vez sobre el mismo objeto dejan uno solo, con su icono', async () => {
     const [one, two] = await Promise.all([
-      importPickedItem(payload, 961002, { client: fakeClient().client, fetchImage }),
-      importPickedItem(payload, 961002, { client: fakeClient().client, fetchImage }),
+      importPickedItem(payload, 961002, { client: fakeClient().client, fetchImages }),
+      importPickedItem(payload, 961002, { client: fakeClient().client, fetchImages }),
     ])
     expect(one?.id).toBe(two?.id)
     expect(await count('items', { dofusId: { equals: 961002 } })).toBe(1)
-    expect(await count('media', { gameAsset: { equals: 'dofusdb-item-image:961502' } })).toBe(1)
+    expect(await count('media', { gameAsset: { equals: 'dofusdude-item-image:961502' } })).toBe(1)
     const doc = await payload.findByID({ collection: 'items', id: one!.id, depth: 0 })
     expect(doc.image).toBeTruthy()
   })
@@ -162,7 +167,7 @@ describe('traer un objeto de DofusDB desde el panel', () => {
 describe('buscar objetos en el selector', () => {
   it('dice cuáles ya están en la base y cómo se ve cada uno', async () => {
     const { client } = fakeClient()
-    const kept = await importPickedItem(payload, 961001, { client, fetchImage })
+    const kept = await importPickedItem(payload, 961001, { client, fetchImages })
     const { items: found, more } = await searchItemsForPicker(payload, client, 'fibra')
     expect(more).toBe(false)
 
@@ -175,7 +180,7 @@ describe('buscar objetos en el selector', () => {
     // El que no está, todavía se enseña con el PNG de DofusDB, solo para el panel.
     expect(byId.get(961002)).toMatchObject({
       id: null,
-      iconUrl: 'https://api.dofusdb.fr/img/items/961502.png',
+      iconUrl: 'https://api.dofusdu.de/dofus3/v1/img/item/961502-128.png',
     })
     expect(byId.get(961003)).toMatchObject({ id: null, iconUrl: null })
   })

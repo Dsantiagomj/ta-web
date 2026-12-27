@@ -229,12 +229,12 @@ describe('lo demás de cada paso', () => {
     expect(step(4).icon).toEqual({
       path: 'items/23020.png',
       alt: 'Dofus de los vigilantes',
-      key: 'dofusdb-item-image:23020',
+      key: 'dofusdude-item-image:23020',
     })
     expect(step(1).icon).toEqual({
       path: 'achievements/459.png',
       alt: 'De un mundo al otro',
-      key: 'dofusdb-achievement-image:459',
+      key: 'dofusdude-achievement-image:459',
     })
     expect(step(12).icon).toBeNull()
   })

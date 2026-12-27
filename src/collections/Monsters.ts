@@ -31,7 +31,7 @@ export const Monsters: CollectionConfig = withTorreCorrection(
         type: 'number',
         admin: {
           // DofusDB lo llama gfxId. Nada se carga de DofusDB ni de Ankama al servir la web.
-          description: 'ID de la imagen en DofusDB (gfxId).',
+          description: 'ID de la imagen en el juego (gfxId).',
         },
       },
       {
@@ -40,7 +40,7 @@ export const Monsters: CollectionConfig = withTorreCorrection(
         type: 'upload',
         relationTo: 'media',
         admin: {
-          description: 'Importada una vez de DofusDB a Media al refrescar los datos del juego.',
+          description: 'Importada una vez de dofusdude a Media al refrescar los datos del juego.',
         },
       },
       {

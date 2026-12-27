@@ -1,7 +1,7 @@
-// Los iconos de los objetos y las imágenes de los monstruos (DESIGN.md, Imagery): DofusDB los
-// sirve como PNG de 128px. Se importan una vez a Media al refrescar los datos del juego, con
-// una clave por imagen (media.gameAsset), y el objeto o el monstruo enlaza el archivo. La web
-// nunca los pide a DofusDB al servir una página.
+// Los iconos de los objetos y de los logros y las imágenes de los monstruos (DESIGN.md,
+// Imagery): salen de dofusdude (src/lib/dofusdude/images.ts). Se importan una vez a Media al
+// refrescar los datos del juego, con una clave por imagen (media.gameAsset), y el objeto, el
+// monstruo o el logro enlaza el archivo. La web nunca los pide fuera al servir una página.
 import type { Payload } from 'payload'
 
 import type { Media } from '../../payload-types'
@@ -10,37 +10,40 @@ import { mapWithConcurrency } from '../concurrency'
 import { dofusRewardNames } from '../dofus-guides/page'
 import { noteItemNames } from '../guides/need-notes'
 import { rewardNoteNames, type RichTextState } from '../guides/page'
-import { fetchRenderFromDofusDb } from './refresh-npcs'
 
 export type GameImageKind = 'item' | 'monster' | 'achievement'
 
-const IMAGES = 'https://api.dofusdb.fr/img'
-const FOLDER: Record<GameImageKind, string> = {
-  item: 'items',
-  monster: 'monsters',
-  achievement: 'achievements',
-}
 const COLLECTION = { item: 'items', monster: 'monsters' } as const
 const DEFAULT_CONCURRENCY = 4
 
-/** El PNG de DofusDB: el iconId de un objeto o el gfxId de un monstruo. */
-export function gameImageUrl(kind: GameImageKind, imageId: number): string {
-  return `${IMAGES}/${FOLDER[kind]}/${imageId}.png`
-}
-
 /** La clave del archivo en Media: una por imagen, así que los objetos que la comparten usan el mismo. */
 export function gameImageKey(kind: GameImageKind, imageId: number): string {
+  return `dofusdude-${kind}-image:${imageId}`
+}
+
+/**
+ * La clave de esa imagen cuando venía de DofusDB, hasta 2026-12. Se sigue usando mientras no se
+ * pueda traer la de dofusdude.
+ */
+export function oldGameImageKey(kind: GameImageKind, imageId: number): string {
   return `dofusdb-${kind}-image:${imageId}`
 }
 
-/** Descarga una imagen de DofusDB; lanza si no llega una imagen. */
-export type FetchImage = (url: string) => Promise<Buffer>
+/**
+ * Descarga las imágenes con esos IDs (el iconId de un objeto o de un logro, el gfxId de un
+ * monstruo), todas de una vez. Las que no existan faltan en el resultado; lanza si no hay de
+ * dónde traerlas.
+ */
+export type FetchGameImages = (
+  kind: GameImageKind,
+  imageIds: number[],
+) => Promise<Map<number, Buffer>>
 
 export interface RefreshGameImagesOptions {
   /** IDs (de Payload) de los objetos y monstruos cuyas imágenes se importan. */
   items?: number[]
   monsters?: number[]
-  fetchImage?: FetchImage
+  fetchImages: FetchGameImages
   log?: (message: string) => void
   concurrency?: number
 }
@@ -52,7 +55,7 @@ export interface GameImageCounts {
   /** Objetos y monstruos enlazados ahora a su imagen, o que ya la tenían. */
   linked: number
   unchanged: number
-  /** Imágenes que DofusDB no sirvió: el siguiente refresco las reintenta. */
+  /** Imágenes que no se pudieron traer: el siguiente refresco las reintenta. */
   failed: number
 }
 
@@ -62,21 +65,21 @@ type Row = { id: number; name: string; iconId?: number | null; image?: number | 
 export type ImportCounts = Pick<GameImageCounts, 'imported' | 'reused' | 'failed'>
 
 /**
- * El archivo de Media de una imagen de DofusDB: lo busca por su clave y, si no está, lo
- * descarga y lo sube. Devuelve su ID, o null si DofusDB no la sirve (el siguiente refresco
- * lo reintenta). Una misma imagen pedida dos veces se sube una sola vez.
+ * Los archivos de Media de unas imágenes del juego: los busca por su clave y descarga y sube los
+ * que falten. `media` recibe el ID de cada imagen con su texto alternativo y devuelve el ID de su
+ * archivo; si no se pudo traer (el siguiente refresco lo reintenta), el de la que vino de
+ * DofusDB, o null. Una misma imagen pedida dos veces se sube una sola vez.
  */
 export function gameImageImporter(
   payload: Payload,
-  options: { fetchImage?: FetchImage; log?: (message: string) => void },
+  options: { fetchImages: FetchGameImages; log?: (message: string) => void },
 ) {
-  const fetchImage = options.fetchImage ?? fetchRenderFromDofusDb
   const log = options.log ?? (() => {})
   const counts: ImportCounts = { imported: 0, reused: 0, failed: 0 }
   // Una promesa por clave: dos objetos con el mismo icono no lo suben dos veces a la vez.
   const byKey = new Map<string, Promise<number | null>>()
   // Las subidas van de una en una: dos a la vez pueden elegir el mismo nombre de archivo
-  // libre y chocar con el índice único de media.filename. Las descargas sí van a la vez.
+  // libre y chocar con el índice único de media.filename.
   let uploads: Promise<unknown> = Promise.resolve()
   const serially = <T>(task: () => Promise<T>): Promise<T> => {
     const run = uploads.then(task, task)
@@ -85,61 +88,98 @@ export function gameImageImporter(
     return run
   }
 
-  function media(kind: GameImageKind, imageId: number, alt: string) {
+  /** Los archivos que ya hay en Media con esas claves. */
+  async function stored(keys: string[]): Promise<Map<string, number>> {
+    const { docs } = await payload.find({
+      collection: 'media',
+      where: { gameAsset: { in: keys } },
+      select: { gameAsset: true },
+      pagination: false,
+      depth: 0,
+      overrideAccess: true,
+    })
+    return new Map(docs.map((doc) => [doc.gameAsset!, doc.id]))
+  }
+
+  async function upload(kind: GameImageKind, imageId: number, alt: string, data: Buffer) {
     const key = gameImageKey(kind, imageId)
-    const known = byKey.get(key)
-    if (known) return known
-    const pending = (async () => {
-      const { docs } = await payload.find({
-        collection: 'media',
-        where: { gameAsset: { equals: key } },
-        limit: 1,
-        depth: 0,
-        overrideAccess: true,
-      })
-      if (docs[0]) {
-        counts.reused += 1
-        return docs[0].id
-      }
-      try {
-        const data = await fetchImage(gameImageUrl(kind, imageId))
-        const created = await serially(() =>
-          payload.create({
-            collection: 'media',
-            data: { alt, gameAsset: key },
-            file: {
-              data,
-              mimetype: 'image/png',
-              name: `${kind}-${imageId}.png`,
-              size: data.length,
-            },
-            depth: 0,
-            overrideAccess: true,
-          }),
-        )
-        counts.imported += 1
-        return created.id
-      } catch (error) {
-        // La clave es única: si otra petición subió la misma imagen a la vez (dos clics en el
-        // panel), se usa su archivo en lugar de dar la imagen por perdida.
-        const raced = await payload.find({
+    try {
+      const created = await serially(() =>
+        payload.create({
           collection: 'media',
-          where: { gameAsset: { equals: key } },
-          limit: 1,
+          data: { alt, gameAsset: key },
+          file: { data, mimetype: 'image/png', name: `${kind}-${imageId}.png`, size: data.length },
           depth: 0,
           overrideAccess: true,
-        })
-        if (raced.docs[0]) {
-          counts.reused += 1
-          return raced.docs[0].id
+        }),
+      )
+      counts.imported += 1
+      return created.id
+    } catch (error) {
+      // La clave es única: si otra petición subió la misma imagen a la vez (dos clics en el
+      // panel), se usa su archivo en lugar de dar la imagen por perdida.
+      const raced = (await stored([key])).get(key)
+      if (raced === undefined) throw error
+      counts.reused += 1
+      return raced
+    }
+  }
+
+  async function bring(kind: GameImageKind, images: Map<number, string>) {
+    const found = new Map<number, number | null>()
+    const ids = [...images.keys()]
+    const files = await stored(
+      ids.flatMap((id) => [gameImageKey(kind, id), oldGameImageKey(kind, id)]),
+    )
+    const missing: number[] = []
+    for (const id of ids) {
+      const file = files.get(gameImageKey(kind, id))
+      if (file === undefined) missing.push(id)
+      else found.set(id, file)
+    }
+    counts.reused += found.size
+    if (missing.length === 0) return found
+
+    let downloaded = new Map<number, Buffer>()
+    try {
+      downloaded = await options.fetchImages(kind, missing)
+    } catch (error) {
+      log(`No se pudieron traer ${missing.length} imágenes (${kind}): ${String(error)}`)
+    }
+    await Promise.all(
+      missing.map(async (id) => {
+        const data = downloaded.get(id)
+        try {
+          if (!data) throw new Error('no ha llegado')
+          found.set(id, await upload(kind, id, images.get(id)!, data))
+        } catch (error) {
+          counts.failed += 1
+          log(`Imagen ${kind} ${id} no disponible: ${String(error)}`)
+          found.set(id, files.get(oldGameImageKey(kind, id)) ?? null)
         }
-        counts.failed += 1
-        log(`Imagen de DofusDB ${kind} ${imageId} no disponible: ${String(error)}`)
-        return null
+      }),
+    )
+    return found
+  }
+
+  async function media(
+    kind: GameImageKind,
+    images: Map<number, string>,
+  ): Promise<Map<number, number | null>> {
+    const fresh = new Map([...images].filter(([id]) => !byKey.has(gameImageKey(kind, id))))
+    if (fresh.size > 0) {
+      const batch = bring(kind, fresh)
+      for (const id of fresh.keys()) {
+        byKey.set(
+          gameImageKey(kind, id),
+          batch.then((found) => found.get(id) ?? null),
+        )
       }
-    })()
-    byKey.set(key, pending)
-    return pending
+    }
+    const ids = await Promise.all(
+      [...images.keys()].map(async (id) => [id, await byKey.get(gameImageKey(kind, id))!] as const),
+    )
+    return new Map(ids)
   }
 
   return { media, counts }
@@ -148,8 +188,9 @@ export function gameImageImporter(
 /**
  * Importa y enlaza las imágenes de esos objetos y monstruos. Cada archivo se busca por su
  * clave antes de descargar nada, así que repetirlo no duplica archivos aunque una pasada
- * anterior se cortara a medias. Sin iconId no hay imagen; si DofusDB falla, el objeto se
- * queda sin ella (la página deja el hueco vacío) y el siguiente refresco lo reintenta.
+ * anterior se cortara a medias. Sin iconId no hay imagen; si no se puede traer, el objeto se
+ * queda con la que tenía, o sin ella (la página deja el hueco vacío), y el siguiente refresco lo
+ * reintenta.
  */
 export async function refreshGameImages(
   payload: Payload,
@@ -159,7 +200,6 @@ export async function refreshGameImages(
   const importer = gameImageImporter(payload, options)
   let linked = 0
   let unchanged = 0
-  const mediaFor = importer.media
 
   for (const kind of ['item', 'monster'] as const) {
     const ids = [...new Set(kind === 'item' ? (options.items ?? []) : (options.monsters ?? []))]
@@ -172,15 +212,18 @@ export async function refreshGameImages(
       depth: 1,
       overrideAccess: true,
     })
-    await mapWithConcurrency(docs as Row[], concurrency, async (doc) => {
-      if (doc.iconId == null) return
-      const key = gameImageKey(kind, doc.iconId)
-      if (typeof doc.image === 'object' && doc.image?.gameAsset === key) {
-        unchanged += 1
-        return
-      }
-      const mediaId = await mediaFor(kind, doc.iconId, doc.name)
-      if (mediaId == null) return
+    const pending: (Row & { iconId: number })[] = []
+    for (const { iconId, ...doc } of docs as Row[]) {
+      if (iconId == null) continue
+      const key = gameImageKey(kind, iconId)
+      if (typeof doc.image === 'object' && doc.image?.gameAsset === key) unchanged += 1
+      else pending.push({ ...doc, iconId })
+    }
+    const files = await importer.media(kind, new Map(pending.map((doc) => [doc.iconId, doc.name])))
+    await mapWithConcurrency(pending, concurrency, async (doc) => {
+      const mediaId = files.get(doc.iconId) ?? null
+      const current = typeof doc.image === 'object' ? doc.image?.id : doc.image
+      if (mediaId === null || mediaId === current) return
       await payload.update({
         collection,
         id: doc.id,
@@ -397,6 +440,21 @@ export async function gameImageTargets(
       if (collection === 'dofus-guides') addRelation(items, (doc as { dofus?: unknown }).dofus)
       collectGameLinks(doc, items, monsters)
     }
+  }
+  // Y los que ya nadie enlaza, pero aún llevan la imagen que vino de DofusDB.
+  for (const [kind, ids] of [
+    ['item', items],
+    ['monster', monsters],
+  ] as const) {
+    const { docs } = await payload.find({
+      collection: COLLECTION[kind],
+      where: { 'image.gameAsset': { like: oldGameImageKey(kind, 0).slice(0, -1) } },
+      select: {},
+      pagination: false,
+      depth: 0,
+      overrideAccess: true,
+    })
+    for (const { id } of docs) ids.add(id)
   }
   return { items: [...items], monsters: [...monsters] }
 }

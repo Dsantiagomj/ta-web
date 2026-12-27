@@ -77,7 +77,7 @@ function sentryReportUri(env: Env): string | undefined {
  * usa de verdad:
  * - media: el dominio de los archivos (MEDIA_BASE_URL); /api/media/file/<nombre> responde 301
  *   allí (src/lib/media/file-redirect.ts) y la redirección también cuenta como imagen.
- *   blob: son las vistas previas de las subidas del panel. api.dofusdb.fr: los iconos del
+ *   blob: son las vistas previas de las subidas del panel. api.dofusdu.de: los iconos del
  *   buscador de objetos del panel que aún no están en Media.
  * - connect-src: lo propio (la API, el índice de búsqueda, el panel), el dominio de los
  *   archivos (el panel los lee con fetch al editar un documento con imágenes; Sentry TA-WEB-P)
@@ -108,8 +108,8 @@ function sentryReportUri(env: Env): string | undefined {
  *   que se bloquea es lo mismo con report-uri y sin él.
  */
 // Los iconos de objetos que el buscador del panel enseña antes de guardarlos en Media
-// (src/lib/dofusdb/game-images.ts).
-const DOFUSDB_IMAGES = 'https://api.dofusdb.fr'
+// (src/lib/dofusdude/images.ts).
+const DOFUSDUDE_IMAGES = 'https://api.dofusdu.de'
 
 // Las fotos de perfil que Google y Discord devuelven al entrar con ellos (cuentas, UX-3).
 const AVATAR_ORIGINS = ['https://lh3.googleusercontent.com', 'https://cdn.discordapp.com']
@@ -162,7 +162,7 @@ export function contentSecurityPolicy(env: Env, pathname = ''): string {
       [
         SELF,
         ...(media ? [media] : []),
-        DOFUSDB_IMAGES,
+        DOFUSDUDE_IMAGES,
         ...AVATAR_ORIGINS,
         ...TRANSLATE_IMAGES,
         'data:',
