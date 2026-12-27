@@ -12,6 +12,8 @@ export const overlayStrings = {
   /** La marca del paso en el que está la ventana, sobre ese paso de la página. */
   here: 'En la ventana',
   step: (n: number, total: number) => `Paso ${n} de ${total}`,
+  minimize: 'Minimizar la ventana',
+  restore: 'Agrandar la ventana',
   needs: 'Necesitarás',
   prev: 'Anterior',
   next: 'Siguiente',

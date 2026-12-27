@@ -25,6 +25,7 @@ export async function signedInBrowser(
   {
     character = DEFAULT_CHARACTER,
     serviceWorkers,
+    viewport,
   }: {
     character?: Record<string, unknown> | null
     /**
@@ -34,6 +35,8 @@ export async function signedInBrowser(
      * da el service worker cuenta como 0 KB.
      */
     serviceWorkers?: 'allow' | 'block'
+    /** `null` si la prueba mira el tamaño de una ventana: el simulado no cambia con `resizeTo`. */
+    viewport?: null
   } = {},
 ): Promise<{ context: BrowserContext; page: Page; email: string; cookie: string }> {
   const client = await newClient(playwright)
@@ -48,7 +51,7 @@ export async function signedInBrowser(
     if (created.status() !== 201) throw new Error(`No se creó el personaje: ${created.status()}`)
   }
 
-  const context = await browser.newContext({ baseURL: ORIGIN, serviceWorkers })
+  const context = await browser.newContext({ baseURL: ORIGIN, serviceWorkers, viewport })
   await context.addCookies(memberCookies(pair))
   return { context, page: await context.newPage(), email, cookie: pair }
 }

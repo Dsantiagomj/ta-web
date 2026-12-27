@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 
+import { useMinimize } from './minimize'
 import type { OverlayKind } from './open-window'
 import {
   loadQuestGuide,
@@ -437,6 +438,7 @@ export function ChecklistWindow({
   const { after } = useOverlaySettings()
   const checklist = useChecklist(tools.say, after === 'stay')
   const settings = useSettingsPanel(win, true)
+  const minimize = useMinimize(win)
   useArrowKeys(win, settings.isOpen, checklist.move)
   const { steps, at, pct } = checklist
   // Hacia dónde se movió, para la entrada de la misión: se compara con la anterior al cambiar.
@@ -474,13 +476,23 @@ export function ChecklistWindow({
   const end = at.step === steps.length - 1 && index >= step.quests.length - 1
 
   return (
-    <div className="ov ovm-doc" data-size={tools.size} onClick={tools.onClick}>
+    <div
+      className="ov ovm-doc"
+      data-size={tools.size}
+      data-min={minimize.isMin ? '' : undefined}
+      onClick={tools.onClick}
+    >
       <header className="ov__top" inert={settings.isOpen}>
         <div className="ov__head">
-          <p className="ov__title">{title}</p>
+          <p className="ov__title" title={title}>
+            {title}
+          </p>
           <p className="ov__where">{c.where(step.n, steps.length)}</p>
         </div>
-        {settings.button}
+        <div className="ov__tools">
+          {!minimize.isMin && settings.button}
+          {minimize.button}
+        </div>
         <div className="ov__bar" aria-hidden="true">
           <i style={{ '--p': pct / 100 } as CSSProperties} />
         </div>

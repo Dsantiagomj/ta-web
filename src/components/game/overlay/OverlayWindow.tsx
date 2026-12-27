@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
+import { useMinimize } from './minimize'
 import type { OverlayKind } from './open-window'
 import type { PageDone } from './page-done'
 import type { OverlayGuide, OverlayStep } from './read-guide'
@@ -69,6 +70,7 @@ export function OverlayWindow({
   const total = guide.steps.length
   const { size, big, showBig, closeBig, say, onClick } = useWindowTools(win, title)
   const settings = useSettingsPanel(win)
+  const minimize = useMinimize(win)
   useArrowKeys(win, settings.isOpen, (delta) => onGo(step + delta))
   // Hacia dónde se movió, para la entrada del paso: se compara con el anterior al cambiar.
   const [shown, setShown] = useState(step)
@@ -88,10 +90,17 @@ export function OverlayWindow({
   const atEnd = step >= total - 1
 
   return (
-    <div className="ov" data-size={size} onClick={onClick}>
+    <div
+      className="ov"
+      data-size={size}
+      data-min={minimize.isMin ? '' : undefined}
+      onClick={onClick}
+    >
       <header className="ov__top" inert={settings.isOpen}>
         <div className="ov__head">
-          <p className="ov__title">{title}</p>
+          <p className="ov__title" title={title}>
+            {title}
+          </p>
           <p className="ov__where">
             {s.step(step + 1, total)}
             {done?.is && (
@@ -102,7 +111,10 @@ export function OverlayWindow({
             )}
           </p>
         </div>
-        {settings.button}
+        <div className="ov__tools">
+          {!minimize.isMin && settings.button}
+          {minimize.button}
+        </div>
         <div className="ov__bar" aria-hidden="true">
           <i style={{ '--p': total ? (step + 1) / total : 0 } as CSSProperties} />
         </div>
