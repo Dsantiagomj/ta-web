@@ -14,7 +14,7 @@ let payload: Payload
 
 const PREFIX = 'prueba-cgn'
 const QUESTS = { published: 990_501, draft: 990_502 }
-const ITEMS = { wheat: 990_511, dofus: 990_512, given: 990_513, extra: 990_514 }
+const ITEMS = { wheat: 990_511, dofus: 990_512, given: 990_513, extra: 990_514, shown: 990_515 }
 
 async function cleanUp() {
   for (const [collection, where] of [
@@ -44,8 +44,16 @@ beforeAll(async () => {
   // Un objeto de misión: la misión lo da, no se junta.
   const given = await item(ITEMS.given, 'Muestra de prueba', 80, 6)
   const extra = await item(ITEMS.extra, 'Pan de prueba', 33, 6)
+  // Un recurso que la misión solo pide enseñar: se conserva.
+  const shown = await item(ITEMS.shown, 'Flauta de prueba', 34, 9)
+  const objectives = [{ dofusId: 1, kind: 'show' as const, itemId: ITEMS.shown }]
   const quest = async (dofusId: number, name: string) =>
-    (await payload.create({ collection: 'quests', data: { dofusId, name } })).id
+    (
+      await payload.create({
+        collection: 'quests',
+        data: { dofusId, name, stages: [{ dofusId: 1, objectives }] },
+      })
+    ).id
   const published = await quest(QUESTS.published, 'Con guía de prueba')
   const draft = await quest(QUESTS.draft, 'Con borrador de prueba')
   const guide = (slug: string, questId: number, _status: 'published' | 'draft') =>
@@ -60,6 +68,7 @@ beforeAll(async () => {
             items: [
               { item: dofus, quantity: 1 },
               { item: given, quantity: 1 },
+              { item: shown, quantity: 1 },
             ],
             notes: '12 x Trigo de prueba.\n1 x Combate solitario.',
           },
@@ -108,7 +117,13 @@ const needsOf = async (slug: string, data: Partial<Checklist>) => {
 
 it('una checklist nueva saca los objetos de las guías publicadas y les suma sus excepciones', async () => {
   expect(await needsOf('nueva', {})).toEqual([
-    ['resources', [['Trigo de prueba', 12, 'Para el pan', undefined]]],
+    [
+      'resources',
+      [
+        ['Flauta de prueba', 1, undefined, true],
+        ['Trigo de prueba', 12, 'Para el pan', undefined],
+      ],
+    ],
     ['consumables', [['Pan de prueba', 2, undefined, undefined]]],
     ['equipment', [['Dofus de prueba', 1, undefined, true]]],
   ])

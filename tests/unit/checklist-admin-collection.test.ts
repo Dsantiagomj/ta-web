@@ -115,6 +115,7 @@ describe('checklists: la pantalla', () => {
         'card',
         'prerequisites',
         'steps',
+        'needsFromGuides',
         'completedBy',
         'legacy',
         'importSnapshot',
