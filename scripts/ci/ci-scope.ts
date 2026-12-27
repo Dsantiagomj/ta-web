@@ -31,7 +31,7 @@ const OFFLINE: RegExp[] = [
   /^scripts\/hooks\//,
   /^scripts\/redirects\//,
   /^scripts\/links-audit\//,
-  /^scripts\/(review-release|review-release-plan|changelog|changelog-plan|changelog-prs|news-plan|seed-site-copy|refresh-game-data|dungeon-notes|links-audit|payload-script|media-sizes|zone-backgrounds|create-migration|migration-snapshots|stale-pages-notice)\.ts$/,
+  /^scripts\/(review-release|review-release-plan|changelog|changelog-plan|changelog-prs|news-plan|seed-site-copy|refresh-game-data|dungeon-notes|links-audit|payload-script|media-sizes|old-game-images|zone-backgrounds|create-migration|migration-snapshots|stale-pages-notice)\.ts$/,
   /^scripts\/build-[\w-]+\.ts$/,
   /^tests\/(unit|integration)\//,
   // Salvo los fondos de zona, que siembran las E2E y Lighthouse (tests/e2e/seed/).
