@@ -136,7 +136,8 @@ afterEach(() => {
   localStorage.clear()
   window.dispatchEvent(new StorageEvent('storage', { key: null }))
   history.replaceState(null, '', '/')
-  for (const name of ['data-ck-list', 'data-ck-size', 'data-ck-next']) html.removeAttribute(name)
+  for (const name of ['data-ck-list', 'data-ck-size', 'data-ck-opens-next'])
+    html.removeAttribute(name)
   vi.useRealTimers()
   vi.unstubAllGlobals()
 })
@@ -189,7 +190,11 @@ describe('lo guardado', () => {
 
 describe('antes del primer pintado', () => {
   const run = () => new Function(earlySettingsScript('id-1'))()
-  const marks = () => [html.dataset.ckList, html.dataset.ckSize, html.hasAttribute('data-ck-next')]
+  const marks = () => [
+    html.dataset.ckList,
+    html.dataset.ckSize,
+    html.hasAttribute('data-ck-opens-next'),
+  ]
 
   it('sin ajustes ni progreso no marca nada', () => {
     run()
@@ -212,11 +217,11 @@ describe('antes del primer pintado', () => {
     done(1)
     save({ open: 'first' })
     run()
-    expect(html.hasAttribute('data-ck-next')).toBe(false)
+    expect(html.hasAttribute('data-ck-opens-next')).toBe(false)
     save({})
     history.replaceState(null, '', '/checklist-x#paso-3')
     run()
-    expect(html.hasAttribute('data-ck-next')).toBe(false)
+    expect(html.hasAttribute('data-ck-opens-next')).toBe(false)
   })
 
   it('con el almacenamiento bloqueado o roto no lanza', () => {

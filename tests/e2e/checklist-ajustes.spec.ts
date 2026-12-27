@@ -61,6 +61,24 @@ test('al volver abre tu siguiente paso, y con «El paso 1», el primero', async 
   await expect(open(page, 3)).toBeVisible()
 })
 
+test('al volver en tu siguiente paso, la lista y los filtros siguen respondiendo', async ({
+  page,
+}) => {
+  await page.goto(url)
+  await stepBox(page, 1).check()
+  await page.goto(url)
+  await expect(open(page, 2)).toBeVisible()
+  await row(page, 3).click()
+  await expect(open(page, 3)).toBeVisible()
+  await expect(row(page, 3)).toHaveAttribute('aria-current', 'true')
+  await page.getByRole('button', { name: /^Hechos/ }).click()
+  await expect(page.getByRole('button', { name: /^Hechos/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(row(page, 2)).toBeHidden()
+})
+
 test('con «Quedarme», completar un paso no cambia de paso', async ({ page }) => {
   await page.goto(url)
   await openPanel(page)
@@ -206,4 +224,33 @@ test('en el móvil es una hoja: un toque fuera la cierra', async ({ page }) => {
   await settled(page)
   await page.mouse.click(195, 40)
   await expect(panel(page)).toBeHidden()
+})
+
+test('en el móvil, si el navegador cierra la hoja sin Escape, un toque la vuelve a abrir', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(url)
+  await openPanel(page)
+  // Así la cierra el gesto o el botón «atrás» de Android: sin keydown de Escape.
+  await page.evaluate(() => document.querySelector<HTMLDialogElement>('dialog.ckset')?.close())
+  await expect(panel(page)).toBeHidden()
+  const button = page.getByRole('button', { name: 'Ajustes de la checklist' })
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+  await openPanel(page)
+})
+
+test('con un diálogo de la página encima, Escape cierra ese diálogo y no el panel', async ({
+  page,
+}) => {
+  await page.goto(url)
+  await openPanel(page)
+  // El panel tapa «⋯» a la derecha: se llega con el teclado, como haría quien no usa ratón.
+  await page.getByRole('button', { name: 'Más opciones' }).press('Enter')
+  await page.getByRole('button', { name: 'Copia de seguridad' }).press('Enter')
+  const backup = page.getByRole('dialog', { name: 'Copia de seguridad' })
+  await expect(backup).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(backup).toBeHidden()
+  await expect(panel(page)).toBeVisible()
 })

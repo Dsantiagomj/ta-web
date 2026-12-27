@@ -19,12 +19,12 @@ html[data-js] .ck:not([data-ck-ready]) :is(.ck-row, .ck-step):target {
 
 @media (min-width: 64rem) {
   html[data-js] .ck:not([data-ck-ready]) .ck-diary:has(.ck-row:target) .ck-step,
-  html[data-ck-next] .ck:not([data-ck-ready]) .ck-step {
+  html[data-ck-opens-next] .ck:not([data-ck-ready]) .ck-step {
     display: none;
   }
 
   html[data-js] .ck:not([data-ck-ready]) .ck-diary:has(.ck-row:target) .ck-hold,
-  html[data-ck-next] .ck:not([data-ck-ready]) .ck-hold {
+  html[data-ck-opens-next] .ck:not([data-ck-ready]) .ck-hold {
     display: grid;
   }
 }

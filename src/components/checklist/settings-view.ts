@@ -13,7 +13,8 @@ export function paintSettings(): void {
 }
 
 export function clearSettings(): void {
-  for (const name of ['data-ck-list', 'data-ck-size', 'data-ck-next']) html().removeAttribute(name)
+  for (const name of ['data-ck-list', 'data-ck-size', 'data-ck-opens-next'])
+    html().removeAttribute(name)
 }
 
 /** Cuánto baja el paso elegido desde el borde de la lista al llevarlo a la vista. */
