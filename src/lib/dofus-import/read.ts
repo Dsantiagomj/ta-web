@@ -21,6 +21,12 @@ export type Pixel = readonly [red: number, green: number, blue: number]
 /** El color de la captura en ese punto. */
 export type PixelAt = (x: number, y: number) => Pixel
 
+export interface Crop {
+  src: string
+  width: number
+  height: number
+}
+
 export interface QuestRow {
   /** La misión que parece ser; sin ella, no se sabe. */
   id?: number
@@ -30,8 +36,10 @@ export interface QuestRow {
   level: number | null
   /** Cuánto se parece a su nombre, de 0 a 1. */
   score: number
-  /** Dónde está la fila, para enseñar el recorte si hay que preguntar. */
+  /** Dónde está la fila en la captura. */
   box: Box
+  /** Su recorte, si hay que preguntar: lo pone el navegador (client/engine.ts). */
+  crop?: Crop
 }
 export interface AchievementRow {
   id: number

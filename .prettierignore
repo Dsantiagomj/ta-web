@@ -28,3 +28,6 @@ tests/fixtures/silvestre-checklist/
 
 # Skills de terceros: se copian tal cual y skills-lock.json fija su hash
 .claude/skills/
+
+# El lector de texto de tesseract.js, copiado tal cual de su paquete
+public/lector/

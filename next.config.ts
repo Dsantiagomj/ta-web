@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url'
 
 import { searchPageHeaders } from './src/lib/site/edge-cache'
 import { publicImageHeaders } from './src/lib/site/public-image-headers'
+import { readerHeaders } from './src/lib/site/reader-headers'
 import { securityHeaders } from './src/lib/site/security-headers'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -32,11 +33,12 @@ const nextConfig: NextConfig = {
   cacheHandler: path.resolve(dirname, 'src/lib/site/compressed-cache.ts'),
   cacheMaxMemorySize: 192 * 1024 * 1024,
   // Las cabeceras de seguridad en todas las rutas (src/lib/site/security-headers.ts),
-  // public/img cacheada en el navegador y en la CDN (src/lib/site/public-image-headers.ts) y
-  // /buscar cacheada en la CDN (src/lib/site/edge-cache.ts).
+  // public/img cacheada en el navegador y en la CDN (src/lib/site/public-image-headers.ts), el
+  // lector de capturas guardado para siempre (src/lib/site/reader-headers.ts) y /buscar cacheada en la CDN (src/lib/site/edge-cache.ts).
   headers: async () => [
     ...(await securityHeaders()),
     ...(await publicImageHeaders()),
+    ...(await readerHeaders()),
     ...(await searchPageHeaders()),
   ],
   webpack: (webpackConfig) => {
