@@ -1,6 +1,6 @@
 // `pnpm zones:backgrounds` (scripts/zone-backgrounds.ts): las subzonas que usan las guías de
 // misión y las páginas de logro publicadas y aún no tienen fondo, y, con apply, su fondo
-// traído de DofusDB (fillZoneBackground). Una página con fondo propio no necesita el de su
+// traído (fillZoneBackground). Una página con fondo propio no necesita el de su
 // subzona. Solo escribe lo que falta: repetirlo no hace nada.
 import type { Payload } from 'payload'
 
@@ -20,7 +20,7 @@ export interface PendingZone {
 export interface ZoneBackfillResult {
   pending: PendingZone[]
   filled: (PendingZone & { mapId: number })[]
-  /** Sin mapas en DofusDB, o DofusDB falló: el motivo. */
+  /** Sin mapas en el juego, o falló una descarga: el motivo. */
   failed: (PendingZone & { reason: string })[]
 }
 
@@ -113,7 +113,7 @@ export async function fillMissingZoneBackgrounds(
         result.filled.push({ ...zone, mapId: filled.mapId })
         log(`${zone.name}: mapa ${filled.mapId}${filled.reused ? ' (ya estaba en Media)' : ''}`)
       } else {
-        result.failed.push({ ...zone, reason: 'DofusDB no da mapas de esta subzona' })
+        result.failed.push({ ...zone, reason: 'el juego no tiene mapas de esta subzona' })
       }
     } catch (error) {
       result.failed.push({

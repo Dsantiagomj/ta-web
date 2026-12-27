@@ -206,13 +206,13 @@ describe('fillMissingZoneBackgrounds', () => {
     expect(empty.failed).toEqual([
       expect.objectContaining({
         dofusId: GUIDED,
-        reason: 'DofusDB no da mapas de esta subzona',
+        reason: 'el juego no tiene mapas de esta subzona',
       }),
     ])
     expect(await backgrounds()).toEqual([null, ACHIEVED * 10])
     const report = zoneBackgroundReport(empty, true)
     expect(report).toContain(
-      `Sin fondo: Zona ${GUIDED} [${GUIDED}]: DofusDB no da mapas de esta subzona`,
+      `Sin fondo: Zona ${GUIDED} [${GUIDED}]: el juego no tiene mapas de esta subzona`,
     )
     expect(report.at(-1)).toBe('1 fondos traídos, 1 fallidos.')
   })

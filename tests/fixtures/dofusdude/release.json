@@ -880,7 +880,9 @@
       "nameId": 0,
       "posX": -36,
       "posY": -89,
-      "subAreaId": 757
+      "subAreaId": 757,
+      "worldMap": 1,
+      "m_flags": 78763167
     },
     {
       "class": "MapInformationData",
@@ -888,7 +890,9 @@
       "nameId": 0,
       "posX": 0,
       "posY": 0,
-      "subAreaId": 10
+      "subAreaId": 10,
+      "worldMap": -1,
+      "m_flags": 85054719
     },
     {
       "class": "MapInformationData",
@@ -896,7 +900,9 @@
       "nameId": 0,
       "posX": 27,
       "posY": -30,
-      "subAreaId": 942
+      "subAreaId": 942,
+      "worldMap": 1,
+      "m_flags": 87160063
     },
     {
       "class": "MapInformationData",
@@ -904,7 +910,9 @@
       "nameId": 3989,
       "posX": -36,
       "posY": -89,
-      "subAreaId": 759
+      "subAreaId": 759,
+      "worldMap": -1,
+      "m_flags": 67230864
     },
     {
       "class": "MapInformationData",
@@ -912,7 +920,9 @@
       "nameId": 0,
       "posX": -25,
       "posY": 33,
-      "subAreaId": 977
+      "subAreaId": 977,
+      "worldMap": -1,
+      "m_flags": 68273180
     },
     {
       "class": "MapInformationData",
@@ -920,7 +930,9 @@
       "nameId": 967390,
       "posX": 5,
       "posY": -8,
-      "subAreaId": 339
+      "subAreaId": 339,
+      "worldMap": -1,
+      "m_flags": 67230937
     },
     {
       "class": "MapInformationData",
@@ -928,7 +940,9 @@
       "nameId": 610102,
       "posX": 7,
       "posY": -3,
-      "subAreaId": 853
+      "subAreaId": 853,
+      "worldMap": 16,
+      "m_flags": 67230864
     },
     {
       "class": "MapInformationData",
@@ -936,7 +950,9 @@
       "nameId": 3960,
       "posX": -64,
       "posY": -55,
-      "subAreaId": 618
+      "subAreaId": 618,
+      "worldMap": -1,
+      "m_flags": 67230937
     },
     {
       "class": "MapInformationData",
@@ -944,7 +960,9 @@
       "nameId": 0,
       "posX": 5,
       "posY": 2,
-      "subAreaId": 856
+      "subAreaId": 856,
+      "worldMap": 16,
+      "m_flags": 68279320
     },
     {
       "class": "MapInformationData",
@@ -952,7 +970,9 @@
       "nameId": 0,
       "posX": 34,
       "posY": -40,
-      "subAreaId": 952
+      "subAreaId": 952,
+      "worldMap": 1,
+      "m_flags": 87160063
     },
     {
       "class": "MapInformationData",
@@ -960,7 +980,9 @@
       "nameId": 666656,
       "posX": -53,
       "posY": 20,
-      "subAreaId": 463
+      "subAreaId": 463,
+      "worldMap": -1,
+      "m_flags": 67230937
     },
     {
       "class": "MapInformationData",
@@ -968,7 +990,9 @@
       "nameId": 0,
       "posX": -29,
       "posY": 36,
-      "subAreaId": 982
+      "subAreaId": 982,
+      "worldMap": -1,
+      "m_flags": 68277279
     },
     {
       "class": "MapInformationData",
@@ -976,7 +1000,9 @@
       "nameId": 752765,
       "posX": 2,
       "posY": -19,
-      "subAreaId": 95
+      "subAreaId": 95,
+      "worldMap": -1,
+      "m_flags": 68277405
     },
     {
       "class": "MapInformationData",
@@ -984,7 +1010,9 @@
       "nameId": 610097,
       "posX": 7,
       "posY": -3,
-      "subAreaId": 853
+      "subAreaId": 853,
+      "worldMap": 16,
+      "m_flags": 67230937
     },
     {
       "class": "MapInformationData",
@@ -992,7 +1020,9 @@
       "nameId": 0,
       "posX": -28,
       "posY": 33,
-      "subAreaId": 982
+      "subAreaId": 982,
+      "worldMap": -1,
+      "m_flags": 68279320
     },
     {
       "class": "MapInformationData",
@@ -1000,7 +1030,9 @@
       "nameId": 847316,
       "posX": 14,
       "posY": -32,
-      "subAreaId": 949
+      "subAreaId": 949,
+      "worldMap": -1,
+      "m_flags": 67230937
     },
     {
       "class": "MapInformationData",
@@ -1008,7 +1040,9 @@
       "nameId": 0,
       "posX": 7,
       "posY": -16,
-      "subAreaId": 95
+      "subAreaId": 95,
+      "worldMap": -1,
+      "m_flags": 68277405
     }
   ],
   "npcs": [

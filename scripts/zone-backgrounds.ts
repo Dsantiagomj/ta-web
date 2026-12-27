@@ -1,6 +1,6 @@
-// Trae de DofusDB el fondo de cada subzona que usan las guías de misión y las páginas de
-// logro publicadas y aún no lo tiene (src/lib/zones/backfill.ts): el render de un mapa de la
-// subzona, sin la marca de DofusDB, en Media, como el botón «Traer fondo de DofusDB» del
+// Trae el fondo de cada subzona que usan las guías de misión y las páginas de
+// logro publicadas y aún no lo tiene (src/lib/zones/backfill.ts): el render de DofusDB de un
+// mapa de la subzona, sin su marca, en Media, como el botón «Traer fondo de DofusDB» del
 // panel. Una página con fondo propio no cuenta. Solo rellena lo vacío, así que repetirlo no
 // cambia nada. Va después de la migración zone_backgrounds y de un `pnpm data:refresh`, que
 // guarda la subzona de los mapas de inicio de cada misión.
