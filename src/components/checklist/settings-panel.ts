@@ -101,12 +101,16 @@ export function createSettingsPanel(button: HTMLElement): SettingsPanel {
     const box = panel.getBoundingClientRect()
     if (event.clientY < box.top || event.clientX < box.left || event.clientX > box.right) hide()
   })
+  // El gesto o el botón «atrás» de Android cierran la hoja sin Escape: el estado sigue al <dialog>.
+  panel.addEventListener('close', () => hide())
   panel.addEventListener('change', ({ target }) => {
     if (!(target instanceof HTMLInputElement)) return
     setSettings({ [target.name.slice(FIELD.length)]: target.value })
   })
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key !== 'Escape' || !open) return
+    // Un diálogo de la página abierto encima (copia de seguridad, reiniciar) se cierra primero.
+    if ([...document.querySelectorAll('dialog[open]')].some((dialog) => dialog !== panel)) return
     // Lo cierra hide(), que apaga también el botón y devuelve el foco.
     event.preventDefault()
     hide()
