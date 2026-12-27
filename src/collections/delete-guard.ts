@@ -14,6 +14,7 @@ import {
 } from '../lib/admin/references'
 import { panelStrings } from '../lib/admin/strings'
 import { pagesDeletedTogether } from './bulk-delete'
+import { tableOf, textImageUses, type TextImageUse } from './text-images'
 
 // Borrar algo que sale en una guía deja un hueco sin aviso (docs/research/backlog.md, A-17).
 // Antes de borrar, se buscan las guías que lo usan y, si hay alguna, el panel se niega y las
@@ -34,26 +35,9 @@ interface Referrer {
  */
 const bodyImages = ['body.image']
 
-/** Cuántos niveles de nodos se miran bajo la raíz de un texto de Lexical. */
-export const PROSE_DEPTH = 6
-
 /**
- * En un texto de Lexical, las capturas son nodos de imagen (`value`) y las portadas, el campo
- * `poster` de un bloque de vídeo, a cualquier nivel: sueltos, o dentro de una lista o una cita.
- * Payload no consulta un árbol entero, así que se pregunta por cada nivel hasta PROSE_DEPTH
- * (una lista dentro de otra lista ya son cuatro).
- */
-function prosePaths(fields: string[]): string[] {
-  return fields.flatMap((field) =>
-    Array.from({ length: PROSE_DEPTH }, (_, depth) => {
-      const node = `${field}.root${'.children'.repeat(depth + 1)}`
-      return [`${node}.value`, `${node}.fields.poster`]
-    }).flat(),
-  )
-}
-
-/**
- * Quién apunta a qué. El arte del juego que usan sus datos va aparte (refuseGameAssetDelete).
+ * Quién apunta a qué. Las imágenes de dentro de un texto no tienen camino: las encuentra
+ * text-images.ts, y aquí solo consta la colección. El arte del juego que usan sus datos va aparte (refuseGameAssetDelete).
  */
 export const REFERRERS: Record<ReferencedCollection, Referrer[]> = {
   media: [
@@ -67,8 +51,9 @@ export const REFERRERS: Record<ReferencedCollection, Referrer[]> = {
     {
       collection: 'achievement-pages',
       title: 'name',
-      paths: ['background', ...prosePaths(['intro', 'outro'])],
+      paths: ['background'],
     },
+    { collection: 'achievement-groups', title: 'name', paths: [] },
     { collection: 'pages', title: 'title', paths: bodyImages },
     {
       collection: 'class-pages',
@@ -132,6 +117,7 @@ export const GLOBAL_REFERRERS: Partial<Record<ReferencedCollection, GlobalReferr
       paths: ['teaser.scene', 'teaser.egg'],
     },
     { global: 'site-settings', title: 'Ajustes del sitio', paths: ['ogImage'] },
+    { global: 'dofus-guides-index', title: 'Índice de guías de Dofus', paths: [] },
   ],
   // Los huevos de la tarjeta de las guías de Dofus del menú.
   'dofus-guides': [{ global: 'navigation', title: 'Navegación', paths: ['featuredDofus'] }],
@@ -154,9 +140,12 @@ async function globalReferences(
   target: ReferencedCollection,
   id: number | string,
   req: Parameters<CollectionBeforeDeleteHook>[0]['req'],
+  inTexts: TextImageUse[],
 ) {
   const names = await Promise.all(
     (GLOBAL_REFERRERS[target] ?? []).map(async ({ global, title, paths }) => {
+      if (inTexts.some(({ table }) => table === tableOf(global))) return [title]
+      if (paths.length === 0) return []
       const doc = await req.payload.findGlobal({
         slug: global,
         depth: 0,
@@ -192,21 +181,30 @@ export function refuseReferencedDelete(target: ReferencedCollection): Collection
   return async ({ id, req }) => {
     // Las páginas de dentro que se borran en el mismo lote no cuentan (bulk-delete.ts).
     const together = target === 'pages' ? pagesDeletedTogether(req) : []
+    const inTexts = target === 'media' ? await textImageUses(id, req) : []
     const results = await Promise.all(
       REFERRERS[target].map(async ({ collection, title, paths }) => {
-        const using: Where = { or: paths.map((path) => ({ [path]: { equals: id } })) }
-        const uses: Where =
-          together.length > 0 && collection === target
-            ? { and: [using, { id: { not_in: together } }] }
-            : using
-        const onlyPublished: Where = hasDrafts(req.payload, collection)
-          ? { and: [uses, { _status: { not_equals: 'draft' } }] }
-          : uses
+        const drafts = hasDrafts(req.payload, collection)
+        const own = inTexts.filter(({ table }) => table === tableOf(collection))
+        if (paths.length === 0 && own.length === 0) return { names: [], total: 0 }
+        /** Los que lo usan en un campo, o dentro de un texto de su fila o de su última versión. */
+        const using = (latest: boolean): Where => {
+          const ids = own.filter((use) => use.latest === latest).map((use) => use.id)
+          const where: Where = {
+            or: [...paths.map((path) => ({ [path]: { equals: id } })), { id: { in: ids } }],
+          }
+          return together.length > 0 && collection === target
+            ? { and: [where, { id: { not_in: together } }] }
+            : where
+        }
+        const onlyPublished: Where = drafts
+          ? { and: [using(false), { _status: { not_equals: 'draft' } }] }
+          : using(false)
         const [published, latest] = await Promise.all(
           [false, true].map((draft) =>
             req.payload.find({
               collection,
-              where: draft ? uses : onlyPublished,
+              where: draft ? using(drafts) : onlyPublished,
               draft,
               depth: 0,
               limit: NAMED_PER_REFERRER,
@@ -230,7 +228,7 @@ export function refuseReferencedDelete(target: ReferencedCollection): Collection
         return { names: [...names.values()], total }
       }),
     )
-    const globals = await globalReferences(target, id, req)
+    const globals = await globalReferences(target, id, req, inTexts)
     const total = results.reduce((sum, result) => sum + result.total, 0) + globals.length
     if (total === 0) return
     const names = [...results.flatMap((result) => result.names), ...globals]
