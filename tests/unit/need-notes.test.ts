@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   isDungeonNoteIn,
   needKey,
+  needNote,
   noteItemNames,
   noteKey,
   noteLines,
@@ -108,5 +109,20 @@ describe('noteItemNames con bloques sin cantidad', () => {
     expect(noteItemNames('50 x Arroz.\n1 x Varita ósea (o la receta):\n2 x Ámbar gris.')).toEqual([
       'Arroz',
     ])
+  })
+})
+
+describe('la cantidad se lee con «x», «×» o «X»', () => {
+  it.each(['1 x Polvos mágicos', '1 × Polvos mágicos', '1 X Polvos mágicos', '1X Polvos mágicos.'])(
+    '«%s»',
+    (line) => {
+      expect(needNote(line)).toEqual({ quantity: 1, label: 'Polvos mágicos', combat: false })
+      expect(noteItemNames(line)).toEqual(['Polvos mágicos'])
+    },
+  )
+
+  it('una X que es parte del nombre no es la cantidad', () => {
+    expect(needNote('Xelor nivel 200')).toEqual({ label: 'Xelor nivel 200', combat: false })
+    expect(needNote('2 Xelores')).toEqual({ label: '2 Xelores', combat: false })
   })
 })

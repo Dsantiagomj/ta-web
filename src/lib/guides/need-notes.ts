@@ -10,7 +10,8 @@ export function rowText(line: string): string {
 }
 
 // «1 x Combate (solo).»: la cantidad va aparte, en negrita, como en el juego.
-const QUANTITY_NOTE = /^(\d+)\s*[x×]\s+(.+)$/u
+// Torre también escribe «1 X Polvos mágicos».
+const QUANTITY_NOTE = /^(\d+)\s*[xX×]\s+(.+)$/u
 
 /** Una nota de Necesitarás. combat: es un combate, y lleva el icono del juego. */
 export interface NeedNote {

@@ -548,6 +548,17 @@ describe('Necesitarás: cada mazmorra con su jefe', () => {
     expect(rows[0]).toMatchObject({ quantity: 1, text: text('Mazmorra Wey Wabbit.') })
   })
 
+  it('la cantidad también se lee con «X» mayúscula', () => {
+    const [group] = viewOf(
+      [{ name: 'combates', rows: [note('1 X Mazmorra Kumijo.')] }],
+      [['mazmorra kumijo', media(33, 'kumijo')]],
+    )
+    expect(group!.parts[0]!.rows[0]).toMatchObject({
+      quantity: 1,
+      text: text('Mazmorra Kumijo.'),
+    })
+  })
+
   it('en «Combates» solo va como mazmorra una nota que dice «mazmorra»', () => {
     const [group] = viewOf(
       [{ name: 'combates', rows: [note('2 x combates (solo).'), note('1 x Mazmorra Kumijo.')] }],

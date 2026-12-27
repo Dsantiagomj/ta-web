@@ -587,7 +587,7 @@ function prerequisiteLines(state: RichTextState | null | undefined): Prerequisit
 }
 
 // «3 x combates (solo).»: la cantidad, aparte, como en «Necesitarás en total».
-const NOTE_QUANTITY = /^(\d+)\s*[x×]\s+/u
+const NOTE_QUANTITY = /^(\d+)\s*[xX×]\s+/u
 
 /** La nota de Torre sin el «3 x» del principio, y esa cantidad. Sin él, la nota tal cual. */
 function noteQuantity(state: RichTextState): { quantity?: number; text: RichTextState } {
