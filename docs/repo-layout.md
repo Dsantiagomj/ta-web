@@ -56,6 +56,7 @@ Payload custom endpoints, mounted under `/api` by Payload's catch-all route (`se
 - `section-pages/` (class and dungeon pages: their panel strings, the menu lists' merge in `nav.ts`, their read and cache tag)
 - `achievements/` (what DofusDB gives for achievement pages and metalogros, the panel notes, the pages the refresh creates)
 - `dofus-guides/` (the Dofus guides' cache tag and panel strings)
+- `dofus-import/` (what «Importar desde Dofus» reads in a screenshot of the game: `prepare.ts` readies the pixels, `read.ts` turns the text lines into quests and achievements, `combine.ts` joins the captures, `queries.ts` builds the catalogue they are matched against; the text recognition itself runs in the browser)
 - `guides/` (quest guide pages, and what quest guides, achievement pages and Dofus guides share: the Necesitarás notes in `need-notes.ts`, the dungeon a note names in `dungeons.ts` and its boss image in `dungeon-bosses.ts`; `page-entry.ts` is what the cache keeps of a guide page)
 - `media/` (storage, image sizes, media to `ImageAsset`, size regeneration; animated images get no AVIF, see Media)
 - `search/` (the index of the header and home searches, and `cached-index.ts`, its cached read, shared by the endpoint and `/buscar`)
