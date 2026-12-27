@@ -20,7 +20,6 @@ import path from 'node:path'
 import { getPayload, type Payload } from 'payload'
 
 import config from '@payload-config'
-import { createDofusDbClient } from '@/lib/dofusdb/client'
 import { databaseScriptRefusal } from '@/lib/db/script-guard'
 import { corrected } from '@/lib/game-data/correction'
 
@@ -37,7 +36,7 @@ import { gameData, type GameData, type GameDocs } from './checklists/progression
 import { linkProgression, type LinkReport, type NameIndex } from './checklists/progression-links'
 import { overridesByStep, parseNumbering } from './checklists/progression-numbering'
 import { PROGRESSION_STOPS } from './checklists/progression-stops'
-import { gameItems } from '@/lib/dofusdb/game-items'
+import { gameItems } from '@/lib/game-data/game-items'
 import { createHtmlToLexical } from './rich-text'
 import { noticeStalePagesOnExit } from '../stale-pages-notice'
 
@@ -291,7 +290,7 @@ try {
   )
 
   const log = (message: string) => console.log(message)
-  const items = gameItems(payload, { client: createDofusDbClient({ log }), log, dryRun: !apply })
+  const items = gameItems(payload, { log, dryRun: !apply })
   const npcIds = async (dofusId: number) => {
     const { docs: found } = await payload.find({
       collection: 'npcs',

@@ -101,6 +101,7 @@ import * as migration_20261226_194500_legal_texts_overlay_settings from './20261
 import * as migration_20261227_000500_legal_texts_checklist_settings from './20261227_000500_legal_texts_checklist_settings';
 import * as migration_20261227_013000_legal_texts_checklist_settings_row from './20261227_013000_legal_texts_checklist_settings_row';
 import * as migration_20261227_144941_checklist_step_title from './20261227_144941_checklist_step_title';
+import * as migration_20261227_203638_items_type_name from './20261227_203638_items_type_name';
 
 export const migrations = [
   {
@@ -616,6 +617,11 @@ export const migrations = [
   {
     up: migration_20261227_144941_checklist_step_title.up,
     down: migration_20261227_144941_checklist_step_title.down,
-    name: '20261227_144941_checklist_step_title'
+    name: '20261227_144941_checklist_step_title',
+  },
+  {
+    up: migration_20261227_203638_items_type_name.up,
+    down: migration_20261227_203638_items_type_name.down,
+    name: '20261227_203638_items_type_name'
   },
 ];

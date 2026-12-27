@@ -20,6 +20,16 @@ const PLAIN = 'aaaaeeeeiiiioooouuuunc'.repeat(2) + 'oooo'
 export const nameKey = (column: SQLWrapper): SQL =>
   sql`lower(trim(regexp_replace(translate(${column}, ${sql.raw(`'${ACCENTED}'`)}, ${sql.raw(`'${PLAIN}'`)}), '[^[:alnum:]]+', ' ', 'g')))`
 
+/**
+ * Los IDs de los objetos que se llaman como alguna de estas claves (needKey), por su nombre de
+ * DofusDB o por el que le dio Torre. Lo contestan los dos índices de withCatalogIndexes.
+ */
+export const itemIdsByNameKey = (keys: string[]) => sql`
+    SELECT DISTINCT "_parent_id" AS "id" FROM "items_locales"
+    WHERE ${nameKey(sql.identifier('name'))} IN ${keys}
+      OR ${nameKey(sql.identifier('correction_name'))} IN ${keys}
+  `
+
 type Columns = Record<string, AnyPgColumn>
 type Indexes = Record<string, ReturnType<ReturnType<typeof index>['on']>>
 type SchemaLike = { tables: Record<string, unknown> }

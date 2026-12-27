@@ -42689,6 +42689,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "type_name": {
+          "name": "type_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "super_type_id": {
           "name": "super_type_id",
           "type": "numeric",
@@ -53538,6 +53544,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "825deb54-c3d9-4a5f-8e59-7928c3555baf",
+  "id": "31eead3d-3fdf-44cd-8b90-379d300f25c0",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

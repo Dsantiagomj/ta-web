@@ -13,7 +13,10 @@
     "typeId": 6,
     "iconId": 6007,
     "type": {
-      "superTypeId": 2
+      "superTypeId": 2,
+      "name": {
+        "es": "Espada"
+      }
     }
   },
   {

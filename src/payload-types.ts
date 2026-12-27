@@ -491,6 +491,10 @@ export interface Item {
   level?: number | null;
   typeId?: number | null;
   /**
+   * Qué es: «Piel», «Sombrero». Distingue objetos con el mismo nombre.
+   */
+  typeName?: string | null;
+  /**
    * 14 son los objetos de misión.
    */
   superTypeId?: number | null;
@@ -3592,6 +3596,7 @@ export interface ItemsSelect<T extends boolean = true> {
   name?: T;
   level?: T;
   typeId?: T;
+  typeName?: T;
   superTypeId?: T;
   iconId?: T;
   image?: T;

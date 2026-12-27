@@ -2,7 +2,7 @@ import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { itemIdsByNameKey } from '@/lib/achievements/queries'
+import { itemIdsByNameKey } from '@/lib/game-data/name-key'
 
 import { startPayload } from './payload'
 

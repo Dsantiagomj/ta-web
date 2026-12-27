@@ -3,10 +3,14 @@
 import { useConfig } from '@payloadcms/ui'
 import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 
-import { itemDetail, itemImportUrl, itemSearchUrl } from '@/lib/admin/item-picker'
+import {
+  itemDetail,
+  itemPickUrl,
+  itemSearchUrl,
+  MIN_ITEM_SEARCH_LETTERS,
+} from '@/lib/admin/item-picker'
 import { itemPickerStrings as t } from '@/lib/admin/item-picker-strings'
-import type { PickerItem } from '@/lib/dofusdb/item-picker'
-import { MIN_ITEM_SEARCH_LETTERS } from '@/lib/dofusdb/item-search'
+import type { PickedItem, PickerItem } from '@/lib/game-data/item-picker'
 
 import { PickerDialog, PickerSearch } from '../picker/PickerDialog'
 import { matchRange } from '../quest-picker/quest-search'
@@ -15,8 +19,7 @@ const SEARCH_DELAY_MS = 300
 
 export interface ItemPickerProps {
   open: boolean
-  /** Se llama con el objeto ya guardado en la base: su ID en Payload y su nombre. */
-  onPick: (item: { id: number; name: string }) => void
+  onPick: (item: PickedItem) => void
   onClose: () => void
 }
 
@@ -24,12 +27,12 @@ export interface ItemPickerProps {
 type Answer = { query: string; items: PickerItem[] | null; more: boolean }
 
 /**
- * El selector de objetos de DofusDB: busca por nombre en español (sin tildes ni mayúsculas) y
- * enseña de cada objeto su icono, su nombre, su nivel y qué es. Al elegir uno, el servidor lo
- * guarda en la base con su icono y el selector devuelve su ID.
+ * El selector de objetos del juego: busca por nombre en español (sin tildes ni mayúsculas) y
+ * enseña de cada objeto su icono, su nombre, su nivel y qué es. Al elegir uno, el servidor trae
+ * su icono si no lo tenía y el selector devuelve su ID.
  */
 export function ItemPicker({ open, onPick, onClose }: ItemPickerProps) {
-  // El guardado en curso: cerrar lo corta, para que un DofusDB colgado no deje el diálogo abierto.
+  // El guardado en curso: cerrar lo corta, para que un icono que no llega no deje el diálogo abierto.
   const importRef = useRef<AbortController | null>(null)
   return (
     <PickerDialog
@@ -56,7 +59,7 @@ function ItemSearch({
   const [answer, setAnswer] = useState<Answer | null>(null)
   // La fila que Torre eligió con el ratón o las flechas; sin elegir, la primera.
   const [chosen, setChosen] = useState(0)
-  // El objeto que se está guardando (ID de DofusDB) y si falló.
+  // El objeto que se está guardando y si falló.
   const [saving, setSaving] = useState<number | null>(null)
   const [saveFailed, setSaveFailed] = useState(false)
   const ids = useId()
@@ -106,24 +109,23 @@ function ItemSearch({
   // Petición del navegador: si el selector se desmonta a medio guardar, se corta.
   useEffect(() => () => importRef.current?.abort(), [importRef])
 
-  // Pide al servidor que guarde el objeto (si no estaba) y devuelve su ID en Payload.
+  // Pide al servidor el icono del objeto (si no lo tenía) antes de elegirlo.
   const pick = async (item: PickerItem | undefined) => {
     if (!item || busy) return
     const controller = new AbortController()
     importRef.current = controller
-    setSaving(item.dofusId)
+    setSaving(item.id)
     setSaveFailed(false)
     try {
-      const response = await fetch(itemImportUrl(apiUrl), {
+      const response = await fetch(itemPickUrl(apiUrl), {
         method: 'POST',
         credentials: 'include',
         signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dofusId: item.dofusId }),
+        body: JSON.stringify({ id: item.id }),
       })
       if (!response.ok) throw new Error(String(response.status))
-      const saved = (await response.json()) as { id: number; name: string }
-      onPick({ id: saved.id, name: saved.name })
+      onPick((await response.json()) as PickedItem)
     } catch {
       if (!controller.signal.aborted) setSaveFailed(true)
     } finally {
@@ -145,7 +147,7 @@ function ItemSearch({
   return (
     <>
       <PickerSearch
-        activeId={items[chosen] ? `${ids}-${items[chosen].dofusId}` : undefined}
+        activeId={items[chosen] ? `${ids}-${items[chosen].id}` : undefined}
         label={t.searchLabel}
         listId={`${ids}-list`}
         onChange={setQuery}
@@ -176,13 +178,13 @@ function ItemSearch({
         {items.map((item, index) => (
           <ItemRow
             active={index === chosen}
-            id={`${ids}-${item.dofusId}`}
+            id={`${ids}-${item.id}`}
             item={item}
-            key={item.dofusId}
+            key={item.id}
             onHover={() => setChosen(index)}
             onPick={() => void pick(item)}
             query={debounced}
-            saving={saving === item.dofusId}
+            saving={saving === item.id}
           />
         ))}
         {current?.more && items.length > 0 ? <p className="ta-picker__more">{t.more}</p> : null}
@@ -246,11 +248,7 @@ function ItemRow({
         </strong>
         <small>{itemDetail(item)}</small>
       </span>
-      {saving ? (
-        <span className="ta-pill ta-pill--off">{t.saving}</span>
-      ) : item.id !== null ? (
-        <span className="ta-pill ta-pill--ok">{t.stored}</span>
-      ) : null}
+      {saving ? <span className="ta-pill ta-pill--off">{t.saving}</span> : null}
     </div>
   )
 }

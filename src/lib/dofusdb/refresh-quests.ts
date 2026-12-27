@@ -127,6 +127,7 @@ function storedItem(doc: Item) {
     name: doc.name,
     level: doc.level ?? null,
     typeId: doc.typeId ?? null,
+    typeName: doc.typeName ?? null,
     superTypeId: doc.superTypeId ?? null,
     iconId: doc.iconId ?? null,
   }

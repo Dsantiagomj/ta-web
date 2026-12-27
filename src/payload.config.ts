@@ -28,7 +28,7 @@ import { withRestLimits } from './collections/rest-limits'
 import { Quests } from './collections/Quests'
 import { Users } from './collections/Users'
 import { BetaTesters } from './collections/BetaTesters'
-import { dofusDbItemImportEndpoint, dofusDbItemSearchEndpoint } from './endpoints/dofusdb-items'
+import { gameItemPickEndpoint, gameItemSearchEndpoint } from './endpoints/game-items'
 import { dofusDbValuesEndpoint } from './endpoints/dofusdb-values'
 import { gameDataRefreshEndpoint } from './endpoints/game-data-refresh'
 import { panelSearchEndpoint } from './endpoints/panel-search'
@@ -149,15 +149,15 @@ export default buildConfig({
   // Payload no se inicia con la base caída y tienen que responder también entonces.
   // GET /api/search/guides, el índice de la búsqueda de la cabecera.
   // GET /api/dofusdb-values/…, lo que da DofusDB para las notas del panel de logros.
-  // GET /api/dofusdb-items/search?q= y POST /api/dofusdb-items/import, el selector de objetos
-  // de DofusDB de los campos de objeto del panel (solo cuentas del panel).
+  // GET /api/game-items/search?q= y POST /api/game-items/pick, el selector de los campos de objeto
+  // del panel (solo cuentas del panel).
   // POST /api/game-data/refresh, el botón «Traer ahora» de «Refrescos de datos».
   // GET /api/panel-search?q=, el buscador del menú del panel (solo cuentas del panel).
   endpoints: [
     searchIndexEndpoint,
     dofusDbValuesEndpoint,
-    dofusDbItemSearchEndpoint,
-    dofusDbItemImportEndpoint,
+    gameItemSearchEndpoint,
+    gameItemPickEndpoint,
     gameDataRefreshEndpoint,
     panelSearchEndpoint,
   ],
