@@ -394,12 +394,13 @@ type NeedOption = Pick<Need, 'item' | 'label' | 'quantity'>
  * para no cambiar la de las demás opciones. Null solo sin objeto ni texto.
  */
 function needOption(option: NeedOption): NeedOptionView | null {
+  const quantity = option.quantity ?? 1
   // Un objeto que Torre ocultó no sale.
   if (hiddenByTorre(option.item)) return null
   const item = shown(option.item)
   const stored = relationId(option.item ?? null)
   if (!item?.name && stored !== null) {
-    return { kind: 'label', key: `item:${stored}`, name: s.unknownItem, quantity: option.quantity }
+    return { kind: 'label', key: `item:${stored}`, name: s.unknownItem, quantity }
   }
   if (item?.name) {
     const icon = image(item.image)
@@ -408,12 +409,12 @@ function needOption(option: NeedOption): NeedOptionView | null {
       key: String(item.dofusId),
       name: item.name,
       ...(icon && { icon }),
-      quantity: option.quantity,
+      quantity,
     }
   }
   if (option.label) {
     const key = `x:${option.label.toLocaleLowerCase('es')}`
-    return { kind: 'label', key, name: option.label, quantity: option.quantity }
+    return { kind: 'label', key, name: option.label, quantity }
   }
   return null
 }

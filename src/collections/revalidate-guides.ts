@@ -366,6 +366,7 @@ const CHECKLIST_LIST_FIELDS = [
 // Los que solo enseña su página. Sus pasos los lee también el porcentaje de los carteles.
 const CHECKLIST_OWN_FIELDS = [
   'steps',
+  'needsFromGuides',
   'completedBy',
   'prerequisites',
   'ambience',

@@ -1773,6 +1773,9 @@ export interface Checklist {
          * Los Dofus que se consiguen al completar este paso, por su guía. Forman el camino de Dofus de la checklist.
          */
         dofus?: (number | DofusGuide)[] | null;
+        /**
+         * Lo que piden las guías de las misiones del paso sale solo. Añade una fila solo para cambiarlo: otro paso, otra cantidad, una nota, otra opción, algo que ninguna guía pide o algo que no debe salir.
+         */
         needs?:
           | {
               /**
@@ -1783,7 +1786,10 @@ export interface Checklist {
                * Lo que se necesita, cuando no es un objeto del juego: «Kama», un hechizo…
                */
               label?: string | null;
-              quantity: number;
+              /**
+               * Vacía: la que piden las guías de sus misiones.
+               */
+              quantity?: number | null;
               /**
                * Otras opciones que valen en lugar de esta, cada una con su cantidad: «Pandaburg o Pandapils».
                */
@@ -1819,7 +1825,11 @@ export interface Checklist {
                */
               reusable?: boolean | null;
               /**
-               * Las misiones que piden este objeto.
+               * Márcalo para que el objeto no salga, aunque lo pida la guía.
+               */
+              hidden?: boolean | null;
+              /**
+               * Las misiones que piden este objeto. Vacío: las del paso. Lo que diga esta fila vale en lugar de lo que piden sus guías.
                */
               quests?: (number | Quest)[] | null;
               id?: string | null;
@@ -2046,6 +2056,7 @@ export interface Checklist {
    * Publicada: se ve y se puede abrir. En preparación: sale en el menú sin página propia y enlaza a la checklist de Squarespace. Lo decides tú; la importación no lo cambia. Además, pulsa «Publicar cambios» arriba para que lo que cambies salga en la web.
    */
   state: 'published' | 'preparing';
+  needsFromGuides?: boolean | null;
   legacy?: {
     prefix?: string | null;
     classicKeys?:
@@ -3117,6 +3128,7 @@ export interface ChecklistsSelect<T extends boolean = true> {
               group?: T;
               countsInTotal?: T;
               reusable?: T;
+              hidden?: T;
               quests?: T;
               id?: T;
             };
@@ -3220,6 +3232,7 @@ export interface ChecklistsSelect<T extends boolean = true> {
   legacyHref?: T;
   slug?: T;
   state?: T;
+  needsFromGuides?: T;
   legacy?:
     | T
     | {

@@ -193,7 +193,14 @@ export async function readNoteItems(
   const { docs } = await payload.find({
     collection: 'items',
     where: { id: { in: rows.map((row) => row.id) } },
-    select: { name: true, dofusId: true, superTypeId: true, image: true, correction: true },
+    select: {
+      name: true,
+      dofusId: true,
+      typeId: true,
+      superTypeId: true,
+      image: true,
+      correction: true,
+    },
     sort: 'dofusId',
     depth: 1,
     pagination: false,

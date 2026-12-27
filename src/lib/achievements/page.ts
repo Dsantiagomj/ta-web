@@ -303,6 +303,7 @@ export type NoteItemDoc = {
   name: string
   image?: Media | number | null
   dofusId?: number | null
+  typeId?: number | null
   superTypeId?: number | null
   correction?: Correction | null
 }
@@ -431,6 +432,17 @@ function totalNeeds(
   const { needs, rows } = countNeeds(guides, noteItems, dungeonBosses, brought)
   return { ...needs, items: rows.map(({ id: _id, held: _held, ...row }) => row) }
 }
+
+/** Los objetos de DofusDB que una misión se queda: los de sus objetivos «bring». */
+export const broughtItems = (
+  stages:
+    { objectives?: { kind?: string | null; itemId?: number | null }[] | null }[] | null | undefined,
+): number[] =>
+  (stages ?? []).flatMap((stage) =>
+    (stage.objectives ?? []).flatMap((objective) =>
+      objective.kind === 'bring' && objective.itemId != null ? [objective.itemId] : [],
+    ),
+  )
 
 /** Un objeto de «Necesitarás» con su ID de Payload y si basta con tenerlo (onlyHeld). */
 export type GuideItemNeed = NeedItem & { id: number; held: boolean }
@@ -765,15 +777,7 @@ function rowsNeeds(
   const single = rows.flatMap((row) => (row.quests.length === 1 ? [row.quests[0]!] : []))
   // Los objetos que alguna de esas misiones se queda (objetivo «bring» de DofusDB). Los que
   // solo se enseñan («show») no cuentan: el PNJ los devuelve.
-  const brought = new Set(
-    single.flatMap((quest) =>
-      (quest.stages ?? []).flatMap((stage) =>
-        (stage.objectives ?? []).flatMap((objective) =>
-          objective.kind === 'bring' && objective.itemId != null ? [objective.itemId] : [],
-        ),
-      ),
-    ),
-  )
+  const brought = new Set(single.flatMap((quest) => broughtItems(quest.stages)))
   return totalNeeds(
     single.flatMap((quest) => guideByQuest.get(quest.id) ?? []),
     data.noteItems,

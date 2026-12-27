@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { needCategory, stepNeeds } from '../../scripts/import/checklists/progression-needs'
+import { stepNeeds } from '../../scripts/import/checklists/progression-needs'
 import type { GameData, GameQuest } from '../../scripts/import/checklists/progression-game'
+import { needCategory } from '../../src/lib/checklists/need-category'
 
 // «Necesitarás» de cada paso de la checklist de progresión: lo que piden los objetivos de DofusDB
 // de las misiones que el paso hace, con su cantidad y su categoría, sin repetir objeto.
@@ -57,13 +58,13 @@ function game(quests: GameQuest[]): GameData {
 
 describe('needCategory', () => {
   it('por el supertipo de DofusDB, como las de Torre', () => {
-    expect(needCategory({ name: 'Salvia', typeId: 38, superTypeId: 9 })).toBe('resources')
-    expect(needCategory({ name: 'Pan', typeId: 33, superTypeId: 6 })).toBe('consumables')
-    expect(needCategory({ name: 'Alma capturada: X', typeId: 327, superTypeId: 6 })).toBe('souls')
-    expect(needCategory({ name: 'Piedra de alma', typeId: 83, superTypeId: 70 })).toBe('souls')
-    expect(needCategory({ name: 'Dragopavo', typeId: 331, superTypeId: 12 })).toBe('creatures')
-    expect(needCategory({ name: 'Corona', typeId: 16, superTypeId: 10 })).toBe('equipment')
-    expect(needCategory({ name: 'Daga', typeId: 251, superTypeId: 22 })).toBe('cosmetics')
+    expect(needCategory({ typeId: 38, superTypeId: 9 })).toBe('resources') // Salvia
+    expect(needCategory({ typeId: 33, superTypeId: 6 })).toBe('consumables') // Pan
+    expect(needCategory({ typeId: 327, superTypeId: 6 })).toBe('souls') // Alma capturada: X
+    expect(needCategory({ typeId: 83, superTypeId: 70 })).toBe('souls') // Piedra de alma
+    expect(needCategory({ typeId: 331, superTypeId: 12 })).toBe('creatures') // Dragopavo
+    expect(needCategory({ typeId: 16, superTypeId: 10 })).toBe('equipment') // Corona
+    expect(needCategory({ typeId: 251, superTypeId: 22 })).toBe('cosmetics') // Daga
   })
 })
 

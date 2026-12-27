@@ -1,4 +1,4 @@
-import type { CollectionBeforeValidateHook, Condition, Field } from 'payload'
+import type { CollectionBeforeValidateHook, Condition, Field, NumberField } from 'payload'
 
 import { checklistPosterProgressEndpoint } from '../endpoints/checklist-poster-progress'
 import { validateColor } from '../lib/dofus-guides/color'
@@ -201,7 +201,10 @@ const technicalFields: Field = {
   ],
 }
 
-const needItemFields: Field[] = [
+const needQuantity = (field: Partial<NumberField>): Field =>
+  ({ name: 'quantity', label: 'Cantidad', type: 'number', min: 1, ...field }) as Field
+
+const needItem = (quantity: Field): Field[] => [
   {
     name: 'item',
     label: 'Objeto',
@@ -211,15 +214,9 @@ const needItemFields: Field[] = [
     admin: { description: s.needItemDescription, components: itemPickerComponents },
   },
   localizedText('label', 'Texto', s.needLabelDescription),
-  {
-    name: 'quantity',
-    label: 'Cantidad',
-    type: 'number',
-    required: true,
-    min: 1,
-    defaultValue: 1,
-  },
+  quantity,
 ]
+const needItemFields = needItem(needQuantity({ required: true, defaultValue: 1 }))
 
 /**
  * Una lista de «Necesitarás»: la de un paso o la de los prerrequisitos. Cada fila es un objeto
@@ -227,7 +224,19 @@ const needItemFields: Field[] = [
  */
 function needsField(
   name: string,
-  { description, dbName, extra = [] }: { description?: string; dbName?: string; extra?: Field[] },
+  {
+    description,
+    dbName,
+    item = needItemFields,
+    questsDescription = s.needQuestsDescription,
+    extra = [],
+  }: {
+    description?: string
+    dbName?: string
+    item?: Field[]
+    questsDescription?: string
+    extra?: Field[]
+  },
 ): Field {
   return {
     name,
@@ -246,7 +255,7 @@ function needsField(
       }),
     },
     fields: [
-      ...needItemFields,
+      ...item,
       {
         name: 'alternatives',
         label: 'O también',
@@ -290,7 +299,7 @@ function needsField(
         type: 'relationship',
         relationTo: 'quests',
         hasMany: true,
-        admin: { description: s.needQuestsDescription },
+        admin: { description: questsDescription },
       },
     ],
   }
@@ -449,7 +458,21 @@ const stepFieldList: Field[] = [
       },
     ],
   },
-  needsField('needs', {}),
+  // Lo que piden las guías de las misiones no se guarda aquí: se lee de ellas al pintar la página
+  // (src/lib/checklists/guide-needs.ts). Estas filas son las excepciones del paso.
+  needsField('needs', {
+    description: s.stepNeedsDescription,
+    questsDescription: s.stepNeedQuestsDescription,
+    item: needItem(needQuantity({ admin: { description: s.needQuantityDescription } })),
+    extra: [
+      {
+        name: 'hidden',
+        label: 'No mostrar',
+        type: 'checkbox',
+        admin: { description: s.needHiddenDescription },
+      },
+    ],
+  }),
   {
     name: 'figure',
     label: 'Figura',
@@ -995,6 +1018,15 @@ export const Checklists = publishedCollection({
     ]),
     // El estado y «En la web» se quedan en la barra lateral, a la vista en todas las pestañas.
     { ...stateField, admin: { ...stateField.admin, description: s.stateDescription } },
+    {
+      // Si «Necesitarás» de los pasos sale de las guías de sus misiones. Las que ya existían van
+      // sin él (la migración 20261227_*_needs_from_guides) hasta que sus filas guardadas sean solo
+      // las excepciones; una nueva nace con él.
+      name: 'needsFromGuides',
+      type: 'checkbox',
+      defaultValue: true,
+      admin: { hidden: true },
+    },
     {
       // Lo que necesita la migración del progreso guardado en la checklist antigua: el
       // prefijo de sus claves, las del checklist clásico, la versión de la guía, la
