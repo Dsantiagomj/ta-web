@@ -18,6 +18,7 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 ### Arreglos
 
 - **Guías:** una nota de Necesitarás con la cantidad en «X» mayúscula («1 X Polvos mágicos») sale como su objeto, con icono y copia ([#788](https://github.com/Dsantiagomj/ta-web/pull/788)).
+- **Importar desde Dofus:** al entrar con la sesión caducada se conservan el personaje y el destino, y las misiones desmarcadas o dudosas ya no salen de más ([#791](https://github.com/Dsantiagomj/ta-web/pull/791)).
 
 ## v1.34.0 (2026-12-26)
 
