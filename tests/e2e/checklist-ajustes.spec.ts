@@ -103,6 +103,21 @@ test('los pasos hechos siguen ocultos al volver, también con el filtro', async 
   await expect(row(page, 1)).toBeVisible()
 })
 
+test('los pasos hechos siguen ocultos al recargar con un paso en la dirección', async ({
+  page,
+}) => {
+  await page.goto(url)
+  await stepBox(page, 1).check()
+  await page.getByRole('button', { name: /^Pendientes/ }).click()
+  await row(page, 3).locator('.ck-row__b').click()
+  await expect(page).toHaveURL(/#paso-3$/)
+  await page.reload()
+  await expect(open(page, 3)).toBeVisible()
+  await expect(row(page, 1)).toBeHidden()
+  await expect(row(page, 2)).toBeVisible()
+  await expect(row(page, 3)).toBeInViewport()
+})
+
 test('la lista compacta y el tamaño se ven al momento y desde el primer pintado', async ({
   page,
 }) => {

@@ -398,6 +398,8 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
         refilter: filter,
         current: () => current,
       })
+      // Al arrancar, el progreso filtra antes de que `progress` exista y todo pasa: se filtra ya aquí.
+      if (checklistSettings().done === 'hide') relist(list, filter)
       openNext(progress.next())
     })
     .catch((error: unknown) => {
