@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { createDofusdudeClient, GAME_FILES } from '@/lib/dofusdude/release'
+import {
+  createDofusdudeClient,
+  GAME_FILES,
+  type DofusdudeClientOptions,
+} from '@/lib/dofusdude/release'
 
 const FEED = 'https://github.com/dofusdude/dofus3-main/releases.atom'
 const file = (version: string, name: string) =>
@@ -17,11 +21,15 @@ const feed = (...versions: string[]) =>
 type Answer = () => Response
 
 /** Un GitHub falso: cada dirección responde lo suyo, en orden; lo que no conoce es un 404. */
-function fakeGitHub(answers: Record<string, Answer | Answer[]>) {
+function fakeGitHub(
+  answers: Record<string, Answer | Answer[]>,
+  options: DofusdudeClientOptions = {},
+) {
   const calls: string[] = []
   const sleeps: number[] = []
   const logs: string[] = []
   const client = createDofusdudeClient({
+    ...options,
     fetch: async (url, init) => {
       calls.push(`${init?.method ?? 'GET'} ${url}`)
       const answer = answers[url]
@@ -117,5 +125,14 @@ describe('un archivo de dofusdude', () => {
     })
     await expect(down.client.file('3.8.4.9', 'quests')).rejects.toThrow(/503/)
     expect(down.calls.length).toBeGreaterThan(1)
+  })
+
+  it('con `retries`, se rinde tras esos reintentos', async () => {
+    const down = fakeGitHub(
+      { [file('3.8.4.9', 'quests')]: () => new Response(null, { status: 503 }) },
+      { retries: 2 },
+    )
+    await expect(down.client.file('3.8.4.9', 'quests')).rejects.toThrow(/503/)
+    expect(down.calls).toHaveLength(3)
   })
 })

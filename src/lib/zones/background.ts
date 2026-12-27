@@ -46,7 +46,7 @@ export function achievementZoneQuest<Q extends object>(
   return null
 }
 
-/** Un mapa de la subzona, como lo da DofusDB en map-positions. */
+/** Un mapa de la subzona (src/lib/dofusdude/zone-maps.ts). */
 export interface ZoneMap {
   id: number
   outdoor?: boolean | null

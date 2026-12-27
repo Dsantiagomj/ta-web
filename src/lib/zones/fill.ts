@@ -1,11 +1,12 @@
-// Trae el fondo de una subzona de DofusDB: elige un mapa (pickBackgroundMap), descarga su
-// render, le quita la marca de DofusDB y lo guarda en Media una sola vez por mapa
+// Trae el fondo de una subzona: elige un mapa (pickBackgroundMap), descarga su render de
+// DofusDB, le quita la marca de DofusDB y lo guarda en Media una sola vez por mapa
 // (media.gameAsset). Lo usan el botón «Traer fondo de DofusDB» del panel
 // (src/endpoints/zone-background.ts) y `pnpm zones:backgrounds`. La web nunca llama a DofusDB.
 import sharp from 'sharp'
 import type { Payload } from 'payload'
 
-import { createDofusDbClient, type DofusDbClient } from '../dofusdb/client'
+import { createDofusdudeClient, type DofusdudeClient } from '../dofusdude/release'
+import { zoneMaps } from '../dofusdude/zone-maps'
 import {
   pickBackgroundMap,
   watermarkCrop,
@@ -17,7 +18,7 @@ import {
 
 /** De dónde salen los mapas y sus renders; en las pruebas, simulado. */
 export interface ZoneSource {
-  /** Los mapas de una subzona, por su ID de DofusDB. */
+  /** Los mapas de una subzona, por su ID del juego. */
   maps(subAreaDofusId: number): Promise<ZoneMap[]>
   /** El render de un mapa (JPEG). */
   render(mapId: number): Promise<Buffer>
@@ -25,21 +26,17 @@ export interface ZoneSource {
 
 const USER_AGENT = 'ta-web/fondos-de-zona'
 
-/** DofusDB de verdad: los mapIds de la subzona y su posición, y el render a escala 1. */
-export function dofusDbZoneSource(client: DofusDbClient = createDofusDbClient()): ZoneSource {
+/** La de verdad: los mapas, de la última versión de dofusdude; el render a escala 1, de DofusDB. */
+export function gameZoneSource(
+  // Pocos reintentos: quien pulsa el botón del panel está esperando.
+  client: DofusdudeClient = createDofusdudeClient({ retries: 2 }),
+): ZoneSource {
+  // La tabla trae los mapas de todas las subzonas: se descarga una vez.
+  let zones: ReturnType<typeof zoneMaps> | undefined
   return {
     async maps(subAreaDofusId) {
-      const [subArea] = await client.fetchWhere<{ mapIds?: number[] | null }>(
-        'subareas',
-        { id: subAreaDofusId },
-        { select: ['id', 'mapIds'] },
-      )
-      const ids = subArea?.mapIds ?? []
-      if (ids.length === 0) return []
-      const maps = await client.fetchByIds<ZoneMap>('map-positions', ids)
-      // En el orden de la subzona, que fetchByIds no garantiza.
-      const order = new Map(ids.map((id, index) => [id, index]))
-      return maps.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
+      zones ??= zoneMaps(client)
+      return (await zones).get(subAreaDofusId) ?? []
     },
     async render(mapId) {
       const response = await fetch(ZONE_RENDER_URL(mapId), {
@@ -133,12 +130,12 @@ export type FillZoneResult =
 /**
  * Pone el fondo de una subzona (por su ID de Payload): el render del mapa `mapId`, el de su
  * backgroundMapId o el que elige pickBackgroundMap, y guarda los dos campos. Lanza si
- * DofusDB falla; la subzona se queda como estaba.
+ * una descarga falla; la subzona se queda como estaba.
  */
 export async function fillZoneBackground(
   payload: Payload,
   subAreaId: number,
-  { mapId, source = dofusDbZoneSource() }: { mapId?: number | null; source?: ZoneSource } = {},
+  { mapId, source = gameZoneSource() }: { mapId?: number | null; source?: ZoneSource } = {},
 ): Promise<FillZoneResult> {
   const subArea = await payload.findByID({
     collection: 'subareas',

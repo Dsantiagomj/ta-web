@@ -1,20 +1,13 @@
 import sharp from 'sharp'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { DofusDbClient } from '@/lib/dofusdb/client'
 import { watermarkCrop } from '@/lib/zones/background'
-import { cropZoneRender, dofusDbZoneSource } from '@/lib/zones/fill'
+import { cropZoneRender, gameZoneSource } from '@/lib/zones/fill'
 
-// De dónde salen los mapas y los renders de un fondo de zona, con DofusDB simulado: lo que se
-// pide y lo que se rechaza antes de guardar nada en Media.
+import { fixtureClient, releaseFixture } from '../fixtures/dofusdude/client'
 
-const client = (over: Partial<DofusDbClient>) =>
-  ({
-    fetchAll: vi.fn(),
-    fetchByIds: vi.fn(),
-    fetchWhere: vi.fn(),
-    ...over,
-  }) as unknown as DofusDbClient
+// De dónde salen los mapas y los renders de un fondo de zona, sin red: lo que se lee de la
+// versión de dofusdude y lo que se rechaza antes de guardar nada en Media.
 
 const jpeg = (width: number, height: number) =>
   sharp({ create: { width, height, channels: 3, background: { r: 30, g: 90, b: 140 } } })
@@ -24,27 +17,35 @@ const jpeg = (width: number, height: number) =>
 afterEach(() => vi.unstubAllGlobals())
 
 describe('los mapas de una subzona', () => {
-  it('vuelven en el orden de la subzona, aunque DofusDB los dé en otro', async () => {
-    const source = dofusDbZoneSource(
-      client({
-        fetchWhere: vi.fn(async () => [{ mapIds: [30, 10, 20] }]) as never,
-        fetchByIds: vi.fn(async () => [{ id: 10 }, { id: 20 }, { id: 30 }]) as never,
-      }),
-    )
-    expect((await source.maps(7)).map((map) => map.id)).toEqual([30, 10, 20])
+  it('trae los suyos con su posición, su mundo y si son de exterior', async () => {
+    const source = gameZoneSource(fixtureClient())
+    expect(await source.maps(757)).toEqual([
+      { id: 66192641, posX: -36, posY: -89, worldMap: 1, outdoor: true },
+    ])
+    // Una sala de mazmorra, con más bits en m_flags que muchos exteriores.
+    expect(await source.maps(977)).toEqual([expect.objectContaining({ outdoor: false })])
   })
 
-  it.each([[[]], [[{ mapIds: null }]], [[{ mapIds: [] }]]])(
-    'sin la subzona o sin mapas (%j) no hay ninguno y no se piden posiciones',
-    async (rows) => {
-      const fetchByIds = vi.fn()
-      const source = dofusDbZoneSource(
-        client({ fetchWhere: vi.fn(async () => rows) as never, fetchByIds }),
-      )
-      expect(await source.maps(7)).toEqual([])
-      expect(fetchByIds).not.toHaveBeenCalled()
-    },
-  )
+  it('van por ID, aunque la tabla los traiga en otro orden', async () => {
+    const release = releaseFixture()
+    const [room] = release.maps_information.filter((map) => map.subAreaId === 757)
+    release.maps_information = [30, 10, 20].map((id) => ({ ...room!, id }))
+    const maps = await gameZoneSource(fixtureClient(release)).maps(757)
+    expect(maps.map((map) => map.id)).toEqual([10, 20, 30])
+  })
+
+  it('una subzona sin mapas no tiene ninguno', async () => {
+    expect(await gameZoneSource(fixtureClient()).maps(7)).toEqual([])
+  })
+
+  it('la tabla se descarga una sola vez para todas las subzonas', async () => {
+    const client = fixtureClient()
+    const file = vi.spyOn(client, 'file')
+    const source = gameZoneSource(client)
+    await Promise.all([source.maps(757), source.maps(977)])
+    await source.maps(757)
+    expect(file.mock.calls).toEqual([['3.8.4.9', 'maps_information']])
+  })
 })
 
 describe('el render de un mapa', () => {
@@ -57,7 +58,7 @@ describe('el render de un mapa', () => {
   it('trae los bytes de la imagen', async () => {
     const image = await jpeg(4, 4)
     answer(new Response(new Uint8Array(image), { headers: { 'content-type': 'image/jpeg' } }))
-    expect((await dofusDbZoneSource(client({})).render(123)).equals(image)).toBe(true)
+    expect((await gameZoneSource(fixtureClient()).render(123)).equals(image)).toBe(true)
     expect(fetch).toHaveBeenCalledWith(
       'https://api.dofusdb.fr/img/maps/1/123.jpg',
       expect.anything(),
@@ -66,14 +67,14 @@ describe('el render de un mapa', () => {
 
   it('una respuesta que no es 2xx es un error con el mapa', async () => {
     answer(new Response('no', { status: 404 }))
-    await expect(dofusDbZoneSource(client({})).render(123)).rejects.toThrow(
+    await expect(gameZoneSource(fixtureClient()).render(123)).rejects.toThrow(
       'DofusDB respondió 404 al render 123',
     )
   })
 
   it('una página de error con un 200 no pasa por imagen', async () => {
     answer(new Response('<html>', { headers: { 'content-type': 'text/html' } }))
-    await expect(dofusDbZoneSource(client({})).render(123)).rejects.toThrow('no es una imagen')
+    await expect(gameZoneSource(fixtureClient()).render(123)).rejects.toThrow('no es una imagen')
   })
 })
 
