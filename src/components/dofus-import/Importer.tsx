@@ -177,7 +177,6 @@ export function Importer({
             <ImportResult
               result={result}
               catalog={catalog}
-              choices={choices}
               reading={pending > 0}
               disabled={saving}
               onChoose={(id, on) => setChoices((now) => new Map(now).set(id, on))}

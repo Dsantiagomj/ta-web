@@ -10,6 +10,8 @@ export type Reason = 'read' | 'group' | 'achievement' | 'before'
 
 export interface Combined {
   quests: Map<number, Reason>
+  /** Las que se marcarían si el jugador no las hubiera desmarcado. */
+  unticked: Set<number>
   /** Filas que se parecen a una misión sin seguridad: el jugador decide. */
   doubts: Map<number, QuestRow & { id: number }>
   /** Filas de las que no se sabe qué misión son. */
@@ -32,16 +34,17 @@ export function combine(
   choices: ReadonlyMap<number, boolean> = new Map(),
 ): Combined {
   const quests: Combined['quests'] = new Map()
+  const unticked: Combined['unticked'] = new Set()
   const doubts: Combined['doubts'] = new Map()
   const unnamed: QuestRow[] = []
   const groups: Combined['groups'] = new Map()
   const achievements = new Set<number>()
   let total: number | null = null
 
-  const mark = (id: number, reason: Reason): boolean => {
-    if (choices.get(id) === false || quests.has(id) || !catalog.quest.has(id)) return false
-    quests.set(id, reason)
-    return true
+  const mark = (id: number, reason: Reason) => {
+    if (!catalog.quest.has(id)) return
+    if (choices.get(id) === false) unticked.add(id)
+    else if (!quests.has(id)) quests.set(id, reason)
   }
 
   for (const read of reads) {
@@ -61,8 +64,6 @@ export function combine(
         if (read.complete.includes(category)) achievements.add(id)
     }
   }
-  // Dudosa en una captura y clara en otra: está leída.
-  for (const id of quests.keys()) doubts.delete(id)
 
   for (const { id, category } of catalog.quest.values())
     if (groups.get(category) === catalog.totals.get(category)) mark(id, 'group')
@@ -76,6 +77,8 @@ export function combine(
   }
   for (const id of quests.keys())
     for (const before of catalog.quest.get(id)!.before) mark(before, 'before')
+  // Dudosa en una captura y segura por otra razón: no hay nada que revisar.
+  for (const id of [...quests.keys(), ...unticked]) doubts.delete(id)
 
-  return { quests, doubts, unnamed, groups, total, achievements }
+  return { quests, unticked, doubts, unnamed, groups, total, achievements }
 }

@@ -96,7 +96,7 @@ describe('describeCapture', () => {
 
 describe('resultView', () => {
   const view = (reads: CaptureRead[], choices = new Map<number, boolean>()) =>
-    resultView(combine(reads, catalog, choices), catalog, choices)
+    resultView(combine(reads, catalog, choices), catalog)
 
   it('ordena los grupos de mayor a menor y las misiones por nivel, con su porqué', () => {
     const { count, reasons, groups, achievements } = view([
@@ -133,6 +133,18 @@ describe('resultView', () => {
       [2, 'read'],
       [1, undefined],
     ])
+  })
+
+  it('la desmarcada se va con la captura que la traía', () => {
+    const { groups } = view([quests({ rows: [row(2)] })], new Map([[1, false]]))
+    expect(groups[0]!.lines.map((line) => line.quest.id)).toEqual([2])
+  })
+
+  it('la dudosa que se marcó y se desmarcó solo está entre las que hay que revisar', () => {
+    const choices = new Map([[1, false]])
+    const result = combine([quests({ rows: [row(1, false)] })], catalog, choices)
+    expect([...result.doubts.keys()]).toEqual([1])
+    expect(resultView(result, catalog).groups).toEqual([])
   })
 
   it('dice cuántas faltan por grupo y cuántas hay en los que no se vieron', () => {

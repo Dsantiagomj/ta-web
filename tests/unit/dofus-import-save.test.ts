@@ -82,12 +82,16 @@ describe('saveQuests', () => {
       'POST /api/progress': () => (fail ? { status: 404 } : { body: { now: NOW } }),
     })
     const first = await saveQuests([9, 10, 11], { fetcher, profile: PROFILE })
-    const unfinished = { importId: 'lote', profile: PROFILE, already: 1 }
+    const unfinished = { importId: 'lote', profile: PROFILE, had: new Set(['9']) }
     expect(first).toEqual({ status: 'failed', unfinished })
     fail = false
     const second = await saveQuests([9, 10, 11], { fetcher, profile: PROFILE, unfinished })
     expect(second).toEqual({ status: 'ok', added: 2, already: 1 })
     expect(calls.filter(({ route }) => route.endsWith('/imports'))).toHaveLength(1)
+
+    // Entre un intento y otro se puede cambiar la lista: se cuenta la que se guarda.
+    const fewer = await saveQuests([10, 11, 12], { fetcher, profile: PROFILE, unfinished })
+    expect(fewer).toEqual({ status: 'ok', added: 3, already: 0 })
 
     // En otro personaje empieza otra.
     const other = '22222222-2222-4222-8222-222222222222'

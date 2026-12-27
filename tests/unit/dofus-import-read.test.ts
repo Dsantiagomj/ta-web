@@ -226,6 +226,16 @@ describe('juntar las capturas', () => {
     expect(after.doubts.size).toBe(0)
   })
 
+  it('una dudosa que se marca por otra razón no hay que revisarla, tampoco al desmarcarla', () => {
+    const captures = [quests({ rows: [read(1, false)], groups: [{ category: KROSMOZ, count: 4 }] })]
+    const marked = combine(captures, catalog)
+    expect(marked.quests.get(1)).toBe('group')
+    expect(marked.doubts.size).toBe(0)
+    const unticked = combine(captures, catalog, new Map([[1, false]]))
+    expect(unticked.doubts.size).toBe(0)
+    expect([...unticked.unticked]).toEqual([1])
+  })
+
   it('lo que el jugador desmarca no vuelve por otra razón, ni trae lo de antes', () => {
     const result = combine(
       [

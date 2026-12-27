@@ -18,20 +18,18 @@ type Choose = (id: number, on: boolean) => void
 export function ImportResult({
   result,
   catalog,
-  choices,
   reading,
   disabled,
   onChoose,
 }: {
   result: Combined
   catalog: Catalog
-  choices: ReadonlyMap<number, boolean>
   /** Aún quedan capturas: lo que falta no se sabe todavía. */
   reading: boolean
   disabled: boolean
   onChoose: Choose
 }) {
-  const view = resultView(result, catalog, choices)
+  const view = resultView(result, catalog)
   const { total, doubts, unnamed } = result
   return (
     <fieldset className="imp-res" disabled={disabled} aria-labelledby="imp-res-h">
