@@ -633,6 +633,15 @@ describe('SiteFooter', () => {
   })
 })
 
+describe('de dónde salen los datos del juego', () => {
+  it('el pie nombra y enlaza a dofusdude y a DofusDB', () => {
+    expect(footer()).toMatch(
+      /Datos e imágenes del juego, a través de <a href="https:\/\/github\.com\/dofusdude"[^>]*>dofusdude/,
+    )
+    expect(footer()).toMatch(/ y <a href="https:\/\/dofusdb\.fr"[^>]*>DofusDB/)
+  })
+})
+
 // Ajustes del sitio (src/globals/SiteSettings.ts): lo que Torre escribe en el panel sale en el pie.
 describe('SiteFooter con los Ajustes del sitio', () => {
   const settings = resolveSiteSettings({

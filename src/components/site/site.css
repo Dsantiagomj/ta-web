@@ -2029,6 +2029,17 @@ mark.hit {
   line-height: 1.55;
 }
 
+.ft-credit a {
+  color: var(--color-ink-2);
+  text-decoration: underline;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ft-credit a:hover {
+    color: var(--color-ink);
+  }
+}
+
 @media (pointer: coarse) {
   .sdlg__x,
   .np,
