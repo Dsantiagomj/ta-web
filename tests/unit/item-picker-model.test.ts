@@ -4,7 +4,7 @@ import {
   itemDetail,
   itemPickerComponents,
   itemSearchUrl,
-  itemImportUrl,
+  itemPickUrl,
 } from '@/lib/admin/item-picker'
 
 describe('lo que enseña el selector de objetos', () => {
@@ -15,12 +15,12 @@ describe('lo que enseña el selector de objetos', () => {
     expect(itemDetail({ level: null, type: null })).toBe('')
   })
 
-  it('busca y trae por los endpoints del servidor, con el texto escapado', () => {
+  it('busca y elige por los endpoints del servidor, con el texto escapado', () => {
     expect(itemSearchUrl('http://localhost:3000/api', 'piel de rojiva')).toBe(
-      'http://localhost:3000/api/dofusdb-items/search?q=piel+de+rojiva',
+      'http://localhost:3000/api/game-items/search?q=piel+de+rojiva',
     )
-    expect(itemSearchUrl('/api', 'a&b=c')).toBe('/api/dofusdb-items/search?q=a%26b%3Dc')
-    expect(itemImportUrl('/api')).toBe('/api/dofusdb-items/import')
+    expect(itemSearchUrl('/api', 'a&b=c')).toBe('/api/game-items/search?q=a%26b%3Dc')
+    expect(itemPickUrl('/api')).toBe('/api/game-items/pick')
   })
 
   it('el botón de los campos de objeto es un solo componente del panel', () => {

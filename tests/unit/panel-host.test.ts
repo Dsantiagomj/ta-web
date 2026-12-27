@@ -162,7 +162,7 @@ describe('routeByHost', () => {
         '/api/usersx',
         '/api/subareas/12/zone-background',
         '/api/panel-search',
-        '/api/dofusdb-items/search',
+        '/api/game-items/search',
         '/api/game-data/refresh',
         '/api/searchx',
         '/api/mex',

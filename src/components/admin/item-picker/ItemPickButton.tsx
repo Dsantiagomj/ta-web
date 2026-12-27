@@ -11,9 +11,9 @@ import { ItemPicker } from './ItemPicker'
 type Props = Pick<RelationshipFieldClientProps, 'field' | 'path' | 'readOnly'>
 
 /**
- * Debajo de un campo de objeto (`afterInput`): «Buscar en DofusDB» abre el selector que busca
- * cualquier objeto del juego por su nombre. Al elegirlo, el servidor lo guarda con su icono (si
- * no estaba) y el campo apunta a él. No guarda el documento: eso lo hace Torre, como siempre.
+ * Debajo de un campo de objeto (`afterInput`): «Buscar un objeto» abre el selector que busca
+ * cualquier objeto del juego por su nombre. Al elegirlo, el servidor trae su icono (si no lo
+ * tenía) y el campo apunta a él. No guarda el documento: eso lo hace Torre, como siempre.
  */
 export function ItemPickButton({ field, path, readOnly }: Props) {
   const { setValue, disabled } = useField<number | null>({ path: path ?? field.name })

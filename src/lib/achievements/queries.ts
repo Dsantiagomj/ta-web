@@ -2,10 +2,10 @@
 // quien mira (AGENTS.md, Payload rules): un visitante solo recibe lo publicado, y un logro
 // En preparación no tiene página. La vista previa del panel enseña el último borrador.
 
-import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
+import type { PostgresAdapter } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 
-import { nameKey } from '@/lib/game-data/name-key'
+import { itemIdsByNameKey } from '@/lib/game-data/name-key'
 import { readDungeonBosses } from '@/lib/guides/dungeon-bosses'
 import { needKey } from '@/lib/guides/need-notes'
 import { isGuideSlug } from '@/lib/guides/slug'
@@ -167,16 +167,6 @@ export async function readAchievementPage(
 interface ReadAccess {
   overrideAccess?: boolean
 }
-
-/**
- * Los IDs de los objetos que se llaman como alguna de estas claves (needKey), por su nombre de
- * DofusDB o por el que le dio Torre. Lo contestan los dos índices de withCatalogIndexes.
- */
-export const itemIdsByNameKey = (keys: string[]) => sql`
-    SELECT DISTINCT "_parent_id" AS "id" FROM "items_locales"
-    WHERE ${nameKey(sql.identifier('name'))} IN ${keys}
-      OR ${nameKey(sql.identifier('correction_name'))} IN ${keys}
-  `
 
 /**
  * Las notas de Necesitarás que nombran un objeto del juego: la página las pinta como ese

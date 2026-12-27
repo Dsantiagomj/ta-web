@@ -509,6 +509,7 @@ describe('catálogo completo de objetos', () => {
       name: 'Espada de maderucha',
       level: 7,
       typeId: 6,
+      typeName: 'Espada',
       superTypeId: 2,
       iconId: 6007,
       refreshedAt: firstRun.toISOString(),

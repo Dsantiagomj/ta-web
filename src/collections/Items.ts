@@ -27,6 +27,14 @@ export const Items: CollectionConfig = withTorreCorrection(
       { name: 'level', label: 'Nivel', type: 'number' },
       { name: 'typeId', label: 'ID de tipo en DofusDB', type: 'number' },
       {
+        name: 'typeName',
+        label: 'Tipo',
+        type: 'text',
+        admin: {
+          description: 'Qué es: «Piel», «Sombrero». Distingue objetos con el mismo nombre.',
+        },
+      },
+      {
         name: 'superTypeId',
         label: 'ID de supertipo en DofusDB',
         type: 'number',

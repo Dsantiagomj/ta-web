@@ -358,6 +358,8 @@ export interface MappedItem {
   name: string
   level: number | null
   typeId: number | null
+  /** Qué es: «Piel», «Sombrero». */
+  typeName: string | null
   /** 14 son los objetos de misión. */
   superTypeId: number | null
   iconId: number | null

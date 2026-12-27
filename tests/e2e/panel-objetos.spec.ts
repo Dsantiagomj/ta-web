@@ -4,11 +4,10 @@ import { expect, test, type Page } from '@playwright/test'
 import { docId, logInPanel, openTab, releaseLocks, WCAG } from './panel-helpers.ts'
 import { E2E_PANEL_USER_7, seedGuide } from './seed/guides.ts'
 
-// El selector de objetos de DofusDB del panel: bajo un campo de objeto, «Buscar en DofusDB»
-// busca cualquier objeto del juego por su nombre y, al elegirlo, el campo apunta a él. DofusDB
-// y el servidor se sustituyen en el navegador (las pruebas no salen a la red); lo que se
-// comprueba es lo que ve y hace Torre. El servidor, con su base, está en
-// tests/integration/dofusdb-items-picker.test.ts. No guarda ningún documento.
+// El selector de objetos del panel: bajo un campo de objeto, «Buscar un objeto» busca cualquier
+// objeto del juego por su nombre y, al elegirlo, el campo apunta a él. El servidor se sustituye
+// en el navegador; lo que se comprueba es lo que ve y hace Torre. El servidor, con su base, está en
+// tests/integration/item-picker.test.ts. No guarda ningún documento.
 
 let userId: number
 
@@ -20,27 +19,23 @@ test.afterEach(async ({ page }) => {
   await releaseLocks(page, userId)
 })
 
-// Un PNG de 1×1 px: el icono que el servidor daría, sin pedir nada a DofusDB.
+// Un PNG de 1×1 px: el icono que el servidor daría, sin pedir nada a la red.
 const ICON =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
 
 const FOUND = [
   {
-    dofusId: 7298,
+    id: 4,
     name: 'Piel de rojiva',
     level: 140,
     type: 'Piel',
-    iconId: 1,
-    id: null,
     iconUrl: ICON,
   },
   {
-    dofusId: 7299,
+    id: 5,
     name: 'Piel de rojiva roja',
     level: 12,
     type: null,
-    iconId: 2,
-    id: 5,
     iconUrl: ICON,
   },
 ]
@@ -51,8 +46,8 @@ async function openPicker(page: Page) {
   await page.goto(`/admin/collections/quest-guides/${id}`)
   await openTab(page.locator('.tabs-field__tab-button', { hasText: 'Resumen' }))
   await page.getByRole('button', { name: 'Añadir Objeto' }).first().click()
-  await page.getByRole('button', { name: 'Buscar en DofusDB' }).first().click()
-  return page.getByRole('dialog', { name: 'Buscar un objeto de DofusDB' })
+  await page.getByRole('button', { name: 'Buscar un objeto' }).first().click()
+  return page.getByRole('dialog', { name: 'Buscar un objeto del juego' })
 }
 
 test('busca por nombre, elige con el teclado y el campo apunta al objeto guardado', async ({
@@ -61,14 +56,14 @@ test('busca por nombre, elige con el teclado y el campo apunta al objeto guardad
   const items = await (await page.request.get('/api/items?limit=1&depth=0')).json()
   const stored = items.docs[0] as { id: number; name: string }
   const searches: string[] = []
-  const imports: unknown[] = []
-  await page.route('**/api/dofusdb-items/search*', (route) => {
+  const picks: unknown[] = []
+  await page.route('**/api/game-items/search*', (route) => {
     searches.push(new URL(route.request().url()).searchParams.get('q') ?? '')
     return route.fulfill({ json: { items: FOUND } })
   })
-  await page.route('**/api/dofusdb-items/import', (route) => {
-    imports.push(route.request().postDataJSON())
-    return route.fulfill({ json: { id: stored.id, dofusId: 7299, name: stored.name } })
+  await page.route('**/api/game-items/pick', (route) => {
+    picks.push(route.request().postDataJSON())
+    return route.fulfill({ json: { id: stored.id, name: stored.name } })
   })
 
   // El reloj de la página, instalado antes de cargarla, para no esperar el plazo de la búsqueda.
@@ -92,7 +87,6 @@ test('busca por nombre, elige con el teclado y el campo apunta al objeto guardad
   await expect(first).toContainText('Piel de rojiva')
   await expect(first).toContainText('Nivel 140 · Piel')
   await expect(dialog.locator('img.ta-picker__thumb')).toHaveCount(2)
-  await expect(dialog.getByRole('option').nth(1)).toContainText('Ya está')
 
   // El diálogo y sus filas entran con una transición de opacidad: el contraste se mide en reposo.
   await expect
@@ -106,41 +100,41 @@ test('busca por nombre, elige con el teclado y el campo apunta al objeto guardad
   const axe = await new AxeBuilder({ page }).include('dialog[open]').withTags(WCAG).analyze()
   expect(axe.violations).toEqual([])
 
-  // Flecha abajo y Enter: elige el segundo; el servidor recibe su ID de DofusDB.
+  // Flecha abajo y Enter: elige el segundo; el servidor recibe su ID.
   await search.press('ArrowDown')
   await expect(dialog.getByRole('option').nth(1)).toHaveAttribute('aria-selected', 'true')
   await search.press('Enter')
   await expect(dialog).toBeHidden()
-  expect(imports).toEqual([{ dofusId: 7299 }])
+  expect(picks).toEqual([{ id: 5 }])
 
   // El campo apunta al objeto que devolvió el servidor, sin guardar la guía.
   await expect(page.getByText(`Objeto 1: ${stored.name}`)).toBeVisible()
 })
 
-test('si no se puede guardar el objeto, lo dice y el selector sigue abierto', async ({ page }) => {
-  await page.route('**/api/dofusdb-items/search*', (route) =>
+test('si no se puede elegir el objeto, lo dice y el selector sigue abierto', async ({ page }) => {
+  await page.route('**/api/game-items/search*', (route) =>
     route.fulfill({ json: { items: FOUND } }),
   )
-  await page.route('**/api/dofusdb-items/import', (route) =>
+  await page.route('**/api/game-items/pick', (route) =>
     route.fulfill({
-      status: 502,
-      json: { error: 'No se pudo guardar el objeto. Prueba otra vez.' },
+      status: 500,
+      json: { error: 'No se pudo elegir el objeto. Prueba otra vez.' },
     }),
   )
   const dialog = await openPicker(page)
   await dialog.getByRole('combobox', { name: 'Nombre del objeto' }).fill('piel')
   await dialog.getByRole('option').first().click()
-  await expect(dialog.getByRole('alert')).toHaveText('No se pudo traer el objeto. Prueba otra vez.')
+  await expect(dialog.getByRole('alert')).toHaveText(
+    'No se pudo elegir el objeto. Prueba otra vez.',
+  )
   await expect(dialog).toBeVisible()
 })
 
-test('si DofusDB no responde, el selector lo dice sin romperse; Esc lo cierra', async ({
-  page,
-}) => {
-  await page.route('**/api/dofusdb-items/search*', (route) =>
+test('si la búsqueda falla, el selector lo dice sin romperse; Esc lo cierra', async ({ page }) => {
+  await page.route('**/api/game-items/search*', (route) =>
     route.fulfill({
-      status: 502,
-      json: { error: 'DofusDB no responde. Prueba otra vez en un momento.' },
+      status: 500,
+      json: { error: 'No se pudo buscar. Prueba otra vez en un momento.' },
     }),
   )
   const dialog = await openPicker(page)
@@ -150,14 +144,14 @@ test('si DofusDB no responde, el selector lo dice sin romperse; Esc lo cierra', 
   await expect(dialog).toBeHidden()
 })
 
-test('con la página de DofusDB llena pide afinar; cerrar corta un guardado que no acaba', async ({
+test('con más objetos de los que caben pide afinar; cerrar corta un guardado que no acaba', async ({
   page,
 }) => {
-  await page.route('**/api/dofusdb-items/search*', (route) =>
+  await page.route('**/api/game-items/search*', (route) =>
     route.fulfill({ json: { items: FOUND, more: true } }),
   )
-  // Un DofusDB colgado: el guardado nunca responde.
-  await page.route('**/api/dofusdb-items/import', () => {})
+  // El icono no llega: el guardado nunca responde.
+  await page.route('**/api/game-items/pick', () => {})
   const dialog = await openPicker(page)
   await dialog.getByRole('combobox', { name: 'Nombre del objeto' }).fill('piel')
   await expect(
