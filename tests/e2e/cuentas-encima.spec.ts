@@ -88,6 +88,35 @@ test('con Premium: la checklist en una ventana, misión a misión, con la guía 
   await context.close()
 })
 
+test('«Minimizar» encoge la ventana hasta su cabecera, y «Agrandar» la devuelve', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser, { viewport: null })
+  await grantPremium(email)
+  await page.goto(`/${neb.slug}`)
+  const [overlay] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('button', { name: OPEN }).click(),
+  ])
+  await expect(overlay.locator('.ovg')).toContainText(GUIDE_STEP)
+
+  // Minimizada solo se ve la cabecera, sin moverse de sitio; al agrandarla vuelve como estaba.
+  const box = () => overlay.evaluate(() => ({ x: screenX, y: screenY, tall: innerHeight }))
+  const before = await box()
+  await overlay.getByRole('button', { name: 'Minimizar la ventana' }).click()
+  await expect(overlay.getByRole('button', { name: 'Hecha', exact: true })).toBeHidden()
+  await expect(overlay.locator('.ov__where')).toBeInViewport({ ratio: 1 })
+  const small = await box()
+  // Chrome no la deja bajar de 100px con su marco; sin marco, como aquí, ese es el alto de dentro.
+  expect(small.tall).toBeLessThanOrEqual(100)
+  expect([small.x, small.y]).toEqual([before.x, before.y])
+  await overlay.getByRole('button', { name: 'Agrandar la ventana' }).click()
+  await expect(overlay.getByRole('button', { name: 'Hecha', exact: true })).toBeInViewport()
+  expect(Math.abs((await box()).tall - before.tall)).toBeLessThanOrEqual(2)
+  await context.close()
+})
+
 test('con cuenta gratis, la checklist no trae «Encima del juego»', async ({
   playwright,
   browser,

@@ -164,6 +164,10 @@ html.ov-doc body {
   color: var(--color-ink-2);
   font: 600 var(--text-xs) / 1.3 var(--font-ui);
 }
+.ov__tools {
+  display: flex;
+  gap: 0.25rem;
+}
 .ov__tool {
   display: grid;
   place-items: center;
@@ -190,6 +194,17 @@ html.ov-doc body {
   transform: scaleX(var(--p, 0));
   transform-origin: left;
   transition: transform var(--duration-base) var(--ease-standard);
+}
+
+/* Minimizada (minimize.tsx) solo se ve la cabecera. Lo demás sigue en su sitio, para volver a la
+   misma altura del texto, pero el teclado no llega a ello; al agrandarla entra con un fundido. */
+.ov > :not(.ov__top, .ovset) {
+  transition: opacity var(--duration-enter) var(--ease-out);
+}
+.ov[data-min] > :not(.ov__top, .ovset) {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
 }
 
 /* Necesitarás, plegado: lo que falta se mira una vez, no en cada paso. */

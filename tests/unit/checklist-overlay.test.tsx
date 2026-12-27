@@ -614,6 +614,22 @@ describe('«Encima del juego» en la checklist, misión a misión', () => {
     expect(under().filter((one) => one.hasAttribute('inert'))).toEqual([])
   })
 
+  it('«Minimizar» deja solo la cabecera, con el paso de la checklist', async () => {
+    const resizeTo = vi.fn((width: number, height: number) => {
+      Object.assign(fakeWin, { outerWidth: width, innerHeight: height - 30, outerHeight: height })
+      listeners.get('resize')?.()
+    })
+    Object.assign(fakeWin, { outerWidth: 320, innerHeight: 440, outerHeight: 470, resizeTo })
+    await open()
+    const where = inWindow('.ov__where')!.textContent
+    await act(async () => inWindow(`button[aria-label="${s.minimize}"]`)!.click())
+    expect(inWindow('.ov')!.dataset.min).toBe('')
+    expect(inWindow('.ov__where')!.textContent).toBe(where)
+    await act(async () => inWindow(`button[aria-label="${s.restore}"]`)!.click())
+    expect(resizeTo).toHaveBeenLastCalledWith(320, 470)
+    expect(inWindow('.ov')!.dataset.min).toBeUndefined()
+  })
+
   it('una hecha se puede desmarcar, y se queda en ella', async () => {
     pageQuest(11).dataset.state = 'done'
     pageQuest(11).querySelector('[data-q-hit]')!.setAttribute('aria-pressed', 'true')

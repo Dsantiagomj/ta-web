@@ -434,6 +434,68 @@ describe('«Encima del juego» en /compacto', () => {
     expect(under().filter((one) => one.hasAttribute('inert'))).toEqual([])
   })
 
+  // ---------- Minimizar (Discord, 2026-12-27: en combate la ventana estorba) ----------
+  /** La ventana cambia de alto: con `resizeTo`, o arrastrando su borde. */
+  const setHeight = (inner: number) =>
+    act(async () => {
+      Object.assign(fakeWin, { innerHeight: inner, outerHeight: inner + 30 })
+      listeners.get('resize')?.()
+    })
+  const minimize = () => inWindow(`button[aria-label="${s.minimize}"]`)
+  const restore = () => inWindow(`button[aria-label="${s.restore}"]`)
+  const letItResize = () =>
+    vi.mocked(fakeWin.resizeTo).mockImplementation((width, height) => {
+      Object.assign(fakeWin, { innerWidth: width, innerHeight: height! - 30, outerHeight: height })
+      listeners.get('resize')?.()
+    })
+
+  it('«Minimizar» deja solo la cabecera, con su paso, y el mismo botón la devuelve a su alto', async () => {
+    await openWithPip()
+    await act(async () => inWindow('.ov__next')!.click())
+    await setHeight(600)
+    letItResize()
+    expect(inWindow('.ov')!.dataset.min).toBeUndefined()
+    const header = inWindow('.ov__top')!
+    Object.defineProperty(header, 'offsetHeight', { value: 62 })
+    const button = minimize()!
+    await act(async () => button.click())
+    // El alto de la cabecera y el marco de la ventana (30px); el ancho no cambia.
+    expect(fakeWin.resizeTo).toHaveBeenLastCalledWith(320, 92)
+    expect(inWindow('.ov')!.dataset.min).toBe('')
+    expect(inWindow('.ov__where')!.textContent).toBe(s.step(2, 2))
+    // Los ajustes no caben: su botón no sale. El de agrandar es el mismo, y no pierde el foco.
+    expect(gear()).toBeNull()
+    expect(restore()).toBe(button)
+
+    await act(async () => button.click())
+    expect(fakeWin.resizeTo).toHaveBeenLastCalledWith(320, 630)
+    expect(inWindow('.ov')!.dataset.min).toBeUndefined()
+    expect(gear()).not.toBeNull()
+  })
+
+  it('encogida a mano también queda minimizada, y «Agrandar» la abre a su alto de siempre', async () => {
+    await openWithPip()
+    letItResize()
+    await setHeight(70)
+    expect(inWindow('.ov')!.dataset.min).toBe('')
+    await act(async () => restore()!.click())
+    expect(fakeWin.resizeTo).toHaveBeenLastCalledWith(320, OVERLAY_SIZE.height + 30)
+    // Estirada a mano, deja de estarlo.
+    await setHeight(70)
+    await setHeight(300)
+    expect(inWindow('.ov')!.dataset.min).toBeUndefined()
+  })
+
+  it('si el navegador no deja cambiar su tamaño, la ventana se queda como estaba', async () => {
+    await openWithPip()
+    vi.mocked(fakeWin.resizeTo).mockImplementation(() => {
+      throw new DOMException('resizeTo() requires user activation', 'NotAllowedError')
+    })
+    await act(async () => minimize()!.click())
+    expect(inWindow('.ov')!.dataset.min).toBeUndefined()
+    expect(inWindow('.ov__text')).not.toBeNull()
+  })
+
   // ---------- «Marcar como hecha» en el último paso ----------
   /** El botón del final de la guía, con la isla en pequeño: marca salvo que no pueda. */
   async function withQuest({ who = 'Lin', saves = true } = {}) {
