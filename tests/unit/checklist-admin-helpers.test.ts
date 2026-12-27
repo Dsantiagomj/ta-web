@@ -69,6 +69,7 @@ describe('stepPreview', () => {
   it('lee el número, la zona, los tramos en su orden y las misiones del paso', () => {
     expect(stepPreview(fields, 1)).toEqual({
       number: 2,
+      title: 'Habla con el Abuelo',
       zone: 'Anutropía',
       pieces: [
         { kind: 'plain', text: 'Habla con el Abuelo.', quest: null, closesAt: null },
@@ -80,6 +81,15 @@ describe('stepPreview', () => {
         { quest: 43, kind: 'take' },
       ],
     })
+  })
+
+  it('el título es el que escribió Torre o, vacío, el que saldrá del texto', () => {
+    const own = { ...fields, ...f({ 'steps.1.title': 'La casa del Abuelo' }) }
+    expect(stepPreview(own, 1)?.title).toBe('La casa del Abuelo')
+    expect(stepPreview({ ...fields, ...f({ 'steps.1.title': ' ' }) }, 1)?.title).toBe(
+      'Habla con el Abuelo',
+    )
+    expect(stepPreview(fields, 0)?.title).toBeNull()
   })
 
   it('«se cierra en el N»: el primer paso que lo termina, también con un tramo de terminar', () => {

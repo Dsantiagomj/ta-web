@@ -166,6 +166,32 @@ test.describe('el panel para Torre', () => {
     ).toBeVisible()
   })
 
+  test('el título de un paso se escribe aparte de su texto y se ve al momento', async () => {
+    const nebuloso = seedChecklists.nebuloso
+    const id = await docId(page, 'checklists', nebuloso.slug)
+    await page.goto(`/admin/collections/checklists/${id}`)
+
+    const first = page.locator('#steps-row-0')
+    const title = first.locator('#field-steps__0__title')
+    const preview = first.locator('.ta-sp')
+    await openUntil(first.locator('> .collapsible'), preview)
+    await page.waitForLoadState('networkidle')
+    // Payload recuerda la pestaña que dejó abierta otra prueba.
+    await first.getByRole('button', { name: 'Texto', exact: true }).click()
+    const shown = preview.locator('.ta-sp__top strong')
+    const fromText = await shown.innerText()
+    expect(fromText).not.toBe('Paso 1')
+
+    await title.fill('La cueva del Trankitronko')
+    await expect(shown).toHaveText('La cueva del Trankitronko')
+    await expect(first.getByText('Paso 1: La cueva del Trankitronko')).toBeVisible()
+    await expect(preview).toContainText(nebuloso.steps.first)
+
+    // Vacío, vuelve el que sale del texto. No se guarda nada.
+    await title.fill('')
+    await expect(shown).toHaveText(fromText)
+  })
+
   test('el orden de los pasos se cambia con sus flechas y con el teclado (A-18)', async () => {
     const nebuloso = seedChecklists.nebuloso
     const id = await docId(page, 'checklists', nebuloso.slug)

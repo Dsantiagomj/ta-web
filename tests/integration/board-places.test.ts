@@ -72,6 +72,7 @@ beforeAll(async () => {
         state: 'published',
         steps: [
           {
+            title: 'La sala del trono',
             segments: [{ kind: 'plain', text: 'Mata al rey.' }],
             bosses: [boss.id],
             quests: [{ quest: quest.id, kind: 'mandatory' }],
@@ -118,6 +119,8 @@ describe('los sitios del tablero, leídos de Payload', () => {
     const [step] = places.checklists[`${PREFIX}-pasos`]!.steps
     expect(places.steps[step!]).toMatchObject({
       n: 1,
+      // El título que escribió Torre, no la primera frase del texto.
+      name: 'La sala del trono',
       targets: [`dungeon:${DUNGEONS.seen}`, `quest:${QUEST}`, `step:${step}`],
     })
     expect(places.targets[`dungeon:${DUNGEONS.seen}`]).toEqual({

@@ -1619,6 +1619,10 @@ export interface Checklist {
     | {
         legacyNumber?: number | null;
         /**
+         * Opcional: el nombre del paso en la lista y arriba del paso. Vacío, sale solo del texto: el nombre del logro que cita o, si no cita ninguno, su primera frase. Escribirlo aquí no cambia el texto.
+         */
+        title?: string | null;
+        /**
          * Si con este paso empieza un tramo de la lista, como «Nivel 1 a 20 · Incarnam», escribe su título. Los pasos siguientes van en ese tramo hasta el próximo paso con título. Si mueves el paso, su tramo empieza donde lo dejes. Vacío: el paso sigue en el tramo de antes.
          */
         section?: {
@@ -3035,6 +3039,7 @@ export interface ChecklistsSelect<T extends boolean = true> {
     | T
     | {
         legacyNumber?: T;
+        title?: T;
         section?:
           | T
           | {

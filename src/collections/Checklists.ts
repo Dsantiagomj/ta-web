@@ -507,6 +507,7 @@ const stepFieldList: Field[] = [
     relationTo: 'media',
     admin: { description: s.bannerDescription },
   },
+  localizedText('title', 'Título del paso', s.stepTitleDescription),
   localizedText('zone', 'Zona', s.zoneDescription),
   {
     // El tramo que abre el paso en la lista («Nivel 1 a 20 · Incarnam»): va en el paso, así que
@@ -543,7 +544,7 @@ const stepFields: Field[] = [
     admin: { components: { Field: STEP_PREVIEW } },
   },
   placeInTabs(visibleStepFields, [
-    { label: tabsOf.text, names: ['section', 'zone', 'segments', 'note'] },
+    { label: tabsOf.text, names: ['title', 'section', 'zone', 'segments', 'note'] },
     { label: tabsOf.quests, names: ['quests', 'achievements', 'bosses', 'captures', 'dofus'] },
     { label: tabsOf.needs, names: ['needs'] },
     {

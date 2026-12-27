@@ -45,6 +45,11 @@ describe('outlineRows', () => {
     expect(rows[2]).not.toHaveProperty('section')
   })
 
+  it('el paso con título propio sale por él, no por su texto', () => {
+    const rows = outlineRows({ ...form, 'steps.2.title': { value: 'La cueva' } })
+    expect(rows[2]).toMatchObject({ label: 'Paso 3: La cueva' })
+  })
+
   it('sin pasos, nada', () => {
     expect(outlineRows({})).toEqual([])
   })

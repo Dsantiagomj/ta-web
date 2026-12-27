@@ -80,6 +80,14 @@ describe('stepRowLabel', () => {
     )
   })
 
+  it('con título propio, por él', () => {
+    const segments = [{ text: 'Habla con Ganymede.' }]
+    expect(stepRowLabel({ title: 'La torre', segments, zone: 'Astrub' }, 0)).toBe(
+      'Paso 1: La torre',
+    )
+    expect(stepRowLabel({ title: '  ', segments }, 0)).toBe('Paso 1: Habla con Ganymede.')
+  })
+
   it('sin texto, por su zona; sin zona, solo el número', () => {
     expect(stepRowLabel({ segments: [], zone: 'Anutropía' }, 1)).toBe('Paso 2: Anutropía')
     expect(stepRowLabel({}, 1)).toBe('Paso 2')

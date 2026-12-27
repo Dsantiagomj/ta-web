@@ -12,11 +12,11 @@ type Row = Record<string, unknown> | undefined
 const text = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() ? value : undefined
 
-/** Un paso de una checklist: el texto de su primer tramo con texto, o su zona. */
+/** Un paso de una checklist: su título, el texto de su primer tramo con texto o su zona. */
 export function stepRowLabel(data: Row, rowIndex?: number): string {
   const segments = Array.isArray(data?.segments) ? (data.segments as Row[]) : []
   const first = segments.map((segment) => text(segment?.text)).find(Boolean)
-  return rowLabelText(r.step, rowIndex, first ?? text(data?.zone))
+  return rowLabelText(r.step, rowIndex, text(data?.title) ?? first ?? text(data?.zone))
 }
 
 const SPECIAL_KINDS = ['stop', 'resolve'] as const

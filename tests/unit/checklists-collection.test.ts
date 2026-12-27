@@ -233,7 +233,7 @@ describe('colección checklists', () => {
         tab.fields.map((f) => ('name' in f ? f.name : f.type)),
       ]),
     ).toEqual([
-      ['Texto', false, ['section', 'zone', 'segments', 'note']],
+      ['Texto', false, ['title', 'section', 'zone', 'segments', 'note']],
       ['Misiones y logros', false, ['quests', 'achievements', 'bosses', 'captures', 'dofus']],
       ['Necesitarás', false, ['needs']],
       ['Relación con otros pasos', false, ['relationNote', 'closes', 'updates']],
