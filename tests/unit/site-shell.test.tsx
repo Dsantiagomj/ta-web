@@ -634,11 +634,10 @@ describe('SiteFooter', () => {
 })
 
 describe('de dónde salen los datos del juego', () => {
-  it('el pie nombra y enlaza a dofusdude y a DofusDB', () => {
+  it('el pie nombra y enlaza a dofusdude', () => {
     expect(footer()).toMatch(
-      /Datos e imágenes del juego, a través de <a href="https:\/\/github\.com\/dofusdude"[^>]*>dofusdude/,
+      /Datos e iconos del juego, a través de <a href="https:\/\/github\.com\/dofusdude"[^>]*>dofusdude/,
     )
-    expect(footer()).toMatch(/ y <a href="https:\/\/dofusdb\.fr"[^>]*>DofusDB/)
   })
 })
 

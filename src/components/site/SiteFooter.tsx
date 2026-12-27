@@ -26,7 +26,6 @@ const DEFAULT_SETTINGS = resolveSiteSettings(null)
 
 const s = siteShellStrings.footer
 const newTab = siteShellStrings.newTab
-const { dofusdude, dofusDb } = gameDataCredit.sources
 const CHANNELS = ['twitch', 'kick', 'youtube'] as const
 
 /**
@@ -198,8 +197,10 @@ export function SiteFooter({
         <p className="ft-disc">{f.disclaimer}</p>
         <p className="ft-disc ft-credit">
           {gameDataCredit.text}{' '}
-          <SiteOrWebLink href={dofusdude.href}>{dofusdude.name}</SiteOrWebLink> {gameDataCredit.and}{' '}
-          <SiteOrWebLink href={dofusDb.href}>{dofusDb.name}</SiteOrWebLink>.
+          <SiteOrWebLink href={gameDataCredit.source.href}>
+            {gameDataCredit.source.name}
+          </SiteOrWebLink>
+          .
         </p>
       </div>
     </footer>

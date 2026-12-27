@@ -412,7 +412,7 @@ export const checklistPageStrings = {
   /** Lo que nombra un objetivo de DofusDB cuando no tenemos su nombre. */
   unnamed: objectiveStrings.unnamed,
   credit:
-    'Guía original de Torrente Arcano. Texto reproducido tal cual; misiones e imágenes vía dofusdude y DofusDB.',
+    'Guía original de Torrente Arcano. Texto reproducido tal cual; misiones e iconos vía dofusdude.',
   seoDescription: (name: string) =>
     `La checklist del ${name}: los pasos de la guía de Torre con sus misiones y objetivos y lo que necesitas.`,
 } as const

@@ -108,12 +108,8 @@ export const siteShellStrings = {
   },
 }
 
-/** De dónde salen los datos y el arte del juego, en el pie. Aparte: la cabecera no lo descarga. */
+/** De dónde salen los datos y los iconos del juego, en el pie. Aparte: la cabecera no lo descarga. */
 export const gameDataCredit = {
-  text: 'Datos e imágenes del juego, a través de',
-  and: 'y',
-  sources: {
-    dofusdude: { name: 'dofusdude', href: 'https://github.com/dofusdude' },
-    dofusDb: { name: 'DofusDB', href: 'https://dofusdb.fr' },
-  },
+  text: 'Datos e iconos del juego, a través de',
+  source: { name: 'dofusdude', href: 'https://github.com/dofusdude' },
 }
