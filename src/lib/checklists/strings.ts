@@ -396,6 +396,8 @@ export const checklistPageStrings = {
   prerequisiteLevel: (level: string) => `Nivel ${level}`,
   /** Para qué prerrequisito es un objeto de los prerrequisitos. */
   prerequisiteFor: (text: string) => `Para «${text}»`,
+  /** Un Dofus que da un paso anterior. */
+  givenIn: (step: number) => `Lo consigues en el paso ${step}`,
   /** Una opción de «Necesitarás» cuyo objeto se borró de la base. */
   unknownItem: 'Un objeto que ya no existe',
   bosses: 'Jefes',

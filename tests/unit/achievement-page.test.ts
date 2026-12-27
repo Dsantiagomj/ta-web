@@ -384,6 +384,12 @@ describe('achievementPageView', () => {
       expect(totals(guides)).toEqual([['Trigo', 15]])
     })
 
+    it('la cuerda de escalada no se gasta: una para todas las misiones', () => {
+      const cuerda = { id: 24, dofusId: 9935, name: 'Cuerda de escalada', superTypeId: 9 }
+      const guides = [2, 3].map((id) => guide(id, { items: [{ item: cuerda, quantity: 1 }] }))
+      expect(totals(guides)).toEqual([['Cuerda de escalada', 1]])
+    })
+
     it('un Dofus que una misión pide entregar: la suma', () => {
       // Una misión que se queda el Dofus: un objetivo «bring» con su ID de DofusDB.
       const bring = { stages: [{ objectives: [{ kind: 'bring', itemId: 21186 }] }] }

@@ -14,7 +14,7 @@ import { hiddenByTorre } from '@/lib/game-data/correction'
 import { mediaImageAsset } from '@/lib/media/image-asset'
 import { legacyRoute, type LegacyRoute } from '@/lib/site/legacy'
 import { fold } from '@/lib/text/fold'
-import type { Checklist, DofusGuide, Media, Quest } from '@/payload-types'
+import type { Checklist, DofusGuide, Item, Media, Quest } from '@/payload-types'
 
 import type { TitleLinks } from '@/lib/site/title-links'
 import {
@@ -24,6 +24,7 @@ import {
   type MentionPart,
   type MentionTarget,
 } from './mentions'
+import type { CountedNeed } from './guide-needs'
 import { openStops } from './open-stops'
 import {
   prerequisiteLook,
@@ -166,6 +167,8 @@ export type NeedRowView = NeedOptionView & {
   group?: string
   /** Se conserva al usarla: en los totales cuenta la mayor cantidad, no la suma. */
   reusable?: true
+  /** Un Dofus que da un paso anterior: su número. Hecho ese paso, sale conseguido. */
+  givenIn?: number
 }
 
 export interface NeedGroupView<Row = NeedRowView> {
@@ -324,9 +327,10 @@ export interface ChecklistIslandData {
   names: Record<number, string>
   /**
    * Lo que piden los pasos y los prerrequisitos, por su clave: [clave, los pasos que cuentan en
-   * Objetos (0: los prerrequisitos), los prerrequisitos que lo gastan, los pasos que no cuentan].
+   * Objetos (0: los prerrequisitos), los prerrequisitos que lo gastan, los pasos que no cuentan,
+   * los pasos que lo dan si es un Dofus del camino: hecho uno, sale conseguido].
    */
-  items: [string, number[], string[], number[]][]
+  items: [string, number[], string[], number[], number[]?][]
 }
 
 /** Un Dofus del camino: su huevo, su color y su guía si está publicada. */
@@ -455,6 +459,26 @@ function needRow(need: NeedLike): NeedRowView | null {
     ...(need.reusable && { reusable: true as const }),
   }
 }
+
+/** Los Dofus del camino, por su ID de DofusDB: los pasos que los dan. */
+function givenDofus(steps: Step[]): Map<string, number[]> {
+  const given = new Map<string, number[]>()
+  steps.forEach((step, index) => {
+    for (const relation of step.dofus ?? []) {
+      const guide = populated(relation as Relation<DofusGuide>)
+      const id = populated(guide?.dofus as Relation<Item>)?.dofusId
+      if (id != null) given.set(String(id), [...(given.get(String(id)) ?? []), index + 1])
+    }
+  })
+  return given
+}
+
+/** Los pasos que dan alguna de las opciones de una fila de Necesitarás, por su clave. */
+const givenSteps = (key: string, given: Map<string, number[]>) =>
+  key
+    .split('@')[0]
+    .split('|')
+    .flatMap((option) => given.get(option) ?? [])
 
 /** El prerrequisito de un objeto de los prerrequisitos, si es uno de los que hay. */
 const prerequisiteOf = (need: Need | PrerequisiteNeed, known: Set<string>) =>
@@ -586,6 +610,7 @@ export function checklistView(data: ChecklistData): ChecklistView {
   const titleFallback = { titles: data.titles, except: `/${checklist.slug}` }
   const island = islandData(data)
   const rawSteps = checklist.steps ?? []
+  const given = givenDofus(rawSteps)
   const numberOf = new Map(rawSteps.map((step, index) => [step.stepId ?? '', index + 1]))
   const closedBy = new Map<string, number>()
   const resumedIn = new Map<string, number[]>()
@@ -664,7 +689,9 @@ export function checklistView(data: ChecklistData): ChecklistView {
     const needs = byCategory(
       (step.needs ?? []).flatMap((need) => {
         const row = needRow(need)
-        return row ? [{ category: need.category ?? null, row }] : []
+        if (!row) return []
+        const givenIn = givenSteps(row.key, given).find((from) => from <= index)
+        return [{ category: need.category ?? null, row: { ...row, ...(givenIn && { givenIn }) } }]
       }),
       true,
     )
@@ -880,12 +907,14 @@ function itemSteps(
       if (pre) item.pre.add(pre)
     }
   })
-  return [...items].map(([key, { counted, pre, apart }]) => [
-    key,
-    [...counted],
-    [...pre],
-    [...apart].filter((n) => !counted.has(n)),
-  ])
+  const dofus = givenDofus(steps)
+  return [...items].map(([key, { counted, pre, apart }]): ChecklistIslandData['items'][number] => {
+    const given = givenSteps(key, dofus)
+    const uncounted = [...apart].filter((n) => !counted.has(n))
+    return given.length
+      ? [key, [...counted], [...pre], uncounted, given]
+      : [key, [...counted], [...pre], uncounted]
+  })
 }
 
 /** Lo que piden los prerrequisitos y todos los pasos, sumado por objeto (o por texto) y grupo. */
@@ -908,7 +937,10 @@ function totalRows(steps: Step[], prerequisiteNeeds: PrerequisiteNeed[], known: 
       // casilla, aunque cambie de grupo o de mayúsculas entre pasos. Va en el grupo del primero.
       const key = row.key
       const seen = rows.get(key)
-      const quantities = [row, ...(row.alternatives ?? [])].map((option) => option.quantity)
+      const quantities = [
+        (need as CountedNeed).countedQuantity ?? row.quantity,
+        ...(row.alternatives ?? []).map((option) => option.quantity),
+      ]
       if (seen) {
         seen.parts.push(quantities)
         if (row.reusable) seen.row.reusable = true

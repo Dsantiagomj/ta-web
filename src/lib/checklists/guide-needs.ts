@@ -4,7 +4,8 @@
 // página, los totales, el progreso, los carteles) sigue igual. Código puro, sin Payload.
 //
 // - Lo que pide una misión va en el primer paso que la hace (no en el que solo la acepta). Si antes
-//   sale como opcional, también allí, sin contar en el total.
+//   sale como opcional, también allí, sin contar en el total (`countedQuantity`, si comparte fila
+//   con lo que sí cuenta).
 // - La llave de una mazmorra va en el último paso que la hace, que es donde se vence, y es una sola
 //   aunque la pidan varias misiones del paso.
 // - Una fila guardada con un objeto manda sobre lo que piden de él sus misiones: sale en el paso
@@ -17,7 +18,12 @@ import { relationId } from './relations'
 import type { Checklist } from '@/payload-types'
 
 type Step = NonNullable<Checklist['steps']>[number]
-type Need = NonNullable<Step['needs']>[number]
+type Need = NonNullable<Step['needs']>[number] & CountedNeed
+
+/** Lo que cuenta en Objetos de una fila que junta misiones obligatorias y opcionales. */
+export interface CountedNeed {
+  countedQuantity?: number
+}
 
 /** Lo que la guía de una misión pide de un objeto; `held`: basta con tenerlo, no se gasta. */
 export interface QuestNeed<Item extends ItemKind = ItemKind> {
@@ -75,6 +81,17 @@ function questSteps(quests: { id: number; optional: boolean }[][]) {
   return places
 }
 
+/** Lo que una fila suma en Objetos. */
+const counted = (need: Need) =>
+  need.countsInTotal === false ? 0 : (need.countedQuantity ?? need.quantity ?? 1)
+
+/** La cantidad de una fila y lo que cuenta de ella en Objetos, si no es toda. */
+const amounts = (quantity: number, inTotal: number) => ({
+  quantity,
+  countsInTotal: inTotal > 0,
+  ...(inTotal > 0 && inTotal < quantity && { countedQuantity: inTotal }),
+})
+
 /** Una fila y si su objeto se lleva una sola vez, lo pida quien lo pida. */
 type Row = { need: Need; once: boolean }
 
@@ -101,13 +118,13 @@ function mergeRows(fromGuides: Row[], saved: Row[]): Need[] {
     }
     const row = rows[at].need
     const once = rows[at].once && added.once
-    const [a, b] = [row.quantity ?? 1, need.quantity ?? 1]
+    const join = (a: number, b: number) => (once ? Math.max(a, b) : a + b)
+    const { countedQuantity: _counted, ...rest } = row
     rows[at] = {
       once,
       need: {
-        ...row,
-        quantity: once ? Math.max(a, b) : a + b,
-        countsInTotal: row.countsInTotal !== false || need.countsInTotal !== false,
+        ...rest,
+        ...amounts(join(row.quantity ?? 1, need.quantity ?? 1), join(counted(row), counted(need))),
         reusable: (row.reusable && need.reusable) || undefined,
         ...(need.note && { note: need.note }),
         quests: [...(row.quests ?? []), ...(need.quests ?? [])],
@@ -144,27 +161,26 @@ export function stepsWithGuideNeeds(
 
   const places = questSteps(quests)
   return steps.map((step, n) => {
-    const rows = new Map<number, { asks: QuestNeed[]; quests: number[]; optional: boolean }>()
+    const rows = new Map<number, { asks: QuestNeed[]; must: QuestNeed[]; quests: number[] }>()
     for (const { id, optional } of quests[n]) {
       const { first, main, last } = places.get(id)!
       for (const ask of needsOf.get(id) ?? []) {
         if (isKey(ask) ? n !== last : n !== first && n !== main) continue
         if (claimed.has(claimKey(ask.itemId, id))) continue
-        const row = rows.get(ask.itemId) ?? { asks: [], quests: [], optional: true }
+        const row = rows.get(ask.itemId) ?? { asks: [], must: [], quests: [] }
         rows.set(ask.itemId, row)
         row.asks.push(ask)
         row.quests.push(id)
-        if (!optional) row.optional = false
+        if (!optional) row.must.push(ask)
       }
     }
-    const fromGuides = [...rows.values()].map(({ asks, quests: ids, optional }): Row => ({
+    const fromGuides = [...rows.values()].map(({ asks, must, quests: ids }): Row => ({
       once: onlyOnce(asks),
       need: {
         // Sin su tipo: solo dice en qué grupo va, y la página se guarda en una caché con tope.
         item: withoutKind(asks[0].item) as Need['item'],
-        quantity: total(asks),
+        ...amounts(total(asks), must.length ? total(must) : 0),
         category: needCategory(asks[0].item),
-        countsInTotal: !optional,
         ...(onlyHeld(asks) && { reusable: true }),
         quests: ids,
       },
