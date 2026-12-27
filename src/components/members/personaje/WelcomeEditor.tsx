@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { track } from '@/lib/analytics/track'
-import type { SignupMethod } from '@/lib/members/client/character'
+import { afterFirstCharacter, type SignupMethod } from '@/lib/members/client/character'
 
 import { CharacterForm, CharacterHead, draftOf, type Character } from './CharacterForm'
 import { personajeStrings as s } from './personaje-strings'
@@ -11,17 +11,20 @@ import { personajeStrings as s } from './personaje-strings'
 /**
  * La primera vez (S3): la vista previa del personaje, que cambia en vivo con el formulario, y
  * el formulario con «Crear personaje» y «Más tarde». Las dos acciones siguen a `next` con una
- * navegación completa, para que la cabecera pinte ya la cabeza del personaje. Con `signup`, la
+ * navegación completa, para que la cabecera pinte ya la cabeza del personaje; con Premium, crearlo
+ * pasa antes por la oferta de importar sus misiones. Con `signup`, la
  * cuenta se acaba de crear con Google o Discord: se cuenta en Umami una vez y `alta` sale de la
  * URL, para que recargar no la cuente otra vez (ANA-1).
  */
 export function WelcomeEditor({
   initial,
   next,
+  premium,
   signup = null,
 }: {
   initial: Character | null
   next: string
+  premium: boolean
   signup?: SignupMethod | null
 }) {
   const [draft, setDraft] = useState(() => draftOf(initial))
@@ -50,7 +53,7 @@ export function WelcomeEditor({
           initial={initial}
           creating
           onDraft={setDraft}
-          onSaved={() => window.location.assign(next)}
+          onSaved={({ id }) => window.location.assign(afterFirstCharacter(id, next, premium))}
           secondary={
             <a className="mb-btn mb-btn--ghost" href={next}>
               {s.welcome.later}

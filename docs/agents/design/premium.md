@@ -31,6 +31,7 @@ Quests done, team, groups, the planner, the Dofus import, the lock, saved guides
   - **With screenshots**: «Tus capturas» (22rem, its own scroll from 64rem) lists each one with its thumbnail and what was read. One that does not count says why and what to do in `--color-warning`: quests in progress, the achievements of the whole account, not recognised, not read («Reintentar»). When the open tab does not show, the row asks («¿Son misiones terminadas?») and «Sí» accepts it. «Lo que vamos a marcar» gives the number, where it comes from, and a bar against the total the game shows.
   - **Nothing is guessed in silence**: a quest that was not read well goes to «Revisa estas» with the crop of its row and an unticked checkbox. «Lo que falta por leer» lists the groups with quests still missing. «Todas las misiones» holds every quest by group, with why it is there when it was not read («por un logro», «grupo completo», «anterior»), and each can be unticked.
   - **Bottom bar**: «En «X». Podrás deshacerlo.» and «Importar N misiones», disabled while something is being read. The dialog says how many were marked, how many were done already, and where to undo it.
+  - **Where it is offered**: after the first character (`docs/agents/design/accounts.md`, First visit) and, always, in «Importaciones» of `/cuenta/personaje`; `/premium` has its row.
   - **Without Premium**: the Premium lock in the slot size and the same three steps. Neither the catalogue nor the reader is sent.
 
 **Premium lock**

@@ -4,7 +4,11 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 
 import { Card } from '@/components/ui/Card'
-import { hasCharacter, PREMIUM_PROFILE_LIMIT } from '@/lib/members/client/character'
+import {
+  afterFirstCharacter,
+  hasCharacter,
+  PREMIUM_PROFILE_LIMIT,
+} from '@/lib/members/client/character'
 
 import { PremiumLock } from '../premium/PremiumLock'
 import { LockIcon } from '../row-icons'
@@ -14,6 +18,8 @@ import { personajeStrings as s } from './personaje-strings'
 import { regroup, useActiveId } from './regroup'
 import { serverGroups } from './server-groups'
 import './personajes.css'
+
+const HERE = '/cuenta/personaje'
 
 type Row = {
   character: Character | null
@@ -139,6 +145,12 @@ export function PersonajesList({
   }
 
   function saved(previous: Character | null, next: Character, card: SavedCard) {
+    // El primero: con Premium, la bienvenida ofrece traer sus misiones y vuelve aquí.
+    const offer = created ? HERE : afterFirstCharacter(next.id, HERE, premium)
+    if (offer !== HERE) {
+      window.location.assign(offer)
+      return
+    }
     if (previous === null) setBornHere(next.id)
     show(
       (all) => (previous === null ? [next] : all.map((c) => (c.id === next.id ? next : c))),

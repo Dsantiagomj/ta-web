@@ -40,6 +40,16 @@ export const personajeStrings = {
     lead: 'Es tu cara en la Torre: sale en tu cuenta y, más adelante, junto a tu progreso. Puedes cambiarlo cuando quieras.',
     later: 'Más tarde',
   },
+  /** Con Premium, después del primer personaje: traer sus misiones (/cuenta/importar). */
+  offer: {
+    eyebrow: 'Personaje creado',
+    title: '¿Ya tienes misiones hechas?',
+    lead: (name: string) =>
+      `Sube capturas de tus misiones terminadas en Dofus y las marcamos en «${name}».`,
+    whenever: 'También puedes hacerlo otro día, desde Cuenta › Personajes.',
+    go: 'Importar desde Dofus',
+    later: 'Más tarde',
+  },
   errors: {
     invalid_name: 'El nombre debe tener entre 1 y 40 caracteres, sin saltos de línea.',
     missing_server: 'Escoge el servidor de tu personaje.',
@@ -58,7 +68,11 @@ export const personajeStrings = {
   /** UX-02: las importaciones que se pueden deshacer y lo apartado en este navegador. */
   imports: {
     title: 'Importaciones',
-    lead: 'Lo que trajiste de un navegador a tus personajes. Puedes deshacerlo durante 30 días; lo que cambiaste después se queda.',
+    fromDofus: 'Importar desde Dofus',
+    fromDofusText: 'Sube capturas de tus misiones terminadas y las marcamos en tu personaje.',
+    fromDofusGo: 'Importar',
+    fromDofusLock: 'Importar tus misiones desde Dofus es de Premium.',
+    lead: 'Lo que trajiste a tus personajes. Puedes deshacerlo durante 30 días; lo que cambiaste después se queda.',
     listLabel: 'Importaciones recientes',
     into: (name: string) => `En «${name}»`,
     when: (date: string) => `Importado el ${date}`,

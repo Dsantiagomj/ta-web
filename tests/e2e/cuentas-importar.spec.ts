@@ -96,6 +96,38 @@ test('con Premium, las misiones de la captura quedan hechas en el personaje eleg
   await context.close()
 })
 
+test('con Premium, después del primer personaje se ofrece importar; «Más tarde» sigue, y la entrada queda en Personajes', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser, { character: null })
+  await grantPremium(email)
+  await page.goto('/cuenta/bienvenida?next=/guardadas')
+  await page.getByLabel('Nombre del personaje').fill('Aria')
+  await page.getByLabel('Servidor').selectOption('Salar')
+  await page.getByRole('main').getByText('Belíade', { exact: true }).click()
+  await page.getByRole('button', { name: 'Crear personaje' }).click()
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('¿Ya tienes misiones hechas?')
+  await expect(page.getByRole('main')).toContainText('las marcamos en «Aria»')
+  expect((await scan(page)).violations).toEqual([])
+  const offer = page.url()
+
+  await page.getByRole('link', { name: 'Más tarde' }).click()
+  await expect(page).toHaveURL(/\/guardadas$/)
+
+  await page.goto(offer)
+  await page.getByRole('link', { name: 'Importar desde Dofus' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Importar desde Dofus')
+  await expect(page.locator('.imp-who')).toContainText('Aria')
+  await expect(page.getByRole('link', { name: 'Más tarde' })).toHaveAttribute('href', '/guardadas')
+
+  await page.goto('/cuenta/personaje')
+  await page.getByRole('link', { name: 'Importar desde Dofus' }).click()
+  await expect(page).toHaveURL(/\/cuenta\/importar$/)
+  await context.close()
+})
+
 test('sin Premium sale el candado, y ni el catálogo ni el lector viajan', async ({
   playwright,
   browser,
@@ -109,6 +141,13 @@ test('sin Premium sale el candado, y ni el catálogo ni el lector viajan', async
   expect(await page.content()).not.toContain(sharedDungeonGuide.title)
   expect((await scripts(page)).filter(({ name }) => name.includes('/lector/'))).toEqual([])
   expect((await scan(page)).violations).toEqual([])
+
+  // Ni la oferta de la bienvenida: con su dirección, sigue a su destino.
+  const { profiles } = await (await context.request.get('/api/me')).json()
+  await page.goto(`/cuenta/bienvenida?importar=${profiles[0].id}&next=/guardadas`)
+  await expect(page).toHaveURL(/\/guardadas$/)
+  await page.goto('/cuenta/personaje')
+  await expect(page.getByText('Importar tus misiones desde Dofus es de Premium.')).toBeVisible()
   await context.close()
 })
 

@@ -15,7 +15,7 @@ export const metadata = accountTabMetadata('/cuenta/personaje')
 /**
  * Personaje (PROG-9, S1-S5, S23, S24): los personajes del miembro, cada uno con su tarjeta y su
  * formulario. Sin Premium solo uno se edita (el más antiguo, por la misma regla que las rutas).
- * Debajo, las importaciones que se pueden deshacer (UX-02).
+ * Debajo, importar desde Dofus y las importaciones que se pueden deshacer (UX-02).
  */
 export default async function PersonajePage() {
   const account = await requireMember('/cuenta/personaje')
@@ -33,8 +33,9 @@ export default async function PersonajePage() {
         lapsed={account.plan === 'lapsed'}
         writableId={writableId}
       />
-      {/* UX-02: las importaciones que se pueden deshacer y lo apartado en este navegador. */}
-      <ImportsSection profiles={account.profiles} />
+      {/* Importar desde Dofus, y UX-02: las importaciones que se pueden deshacer y lo apartado en
+          este navegador. */}
+      <ImportsSection profiles={account.profiles} premium={account.premium} />
     </>
   )
 }

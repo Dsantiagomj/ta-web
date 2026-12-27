@@ -22,6 +22,23 @@ export function welcomeHref(next: string | null | undefined, alta?: SignupMethod
   return alta ? `${href}&alta=${alta}` : href
 }
 
+const IMPORT_PATH = '/cuenta/importar'
+
+/** «Importar desde Dofus» con ese personaje ya elegido; al acabar, o al dejarlo, sigue a `next`. */
+export function importHref(characterId: string, next?: string): string {
+  const query = new URLSearchParams({ personaje: characterId, ...(next && { next }) })
+  return `${IMPORT_PATH}?${query}`
+}
+
+/**
+ * Adónde va quien acaba de crear su primer personaje. Con Premium, la bienvenida le ofrece traer
+ * sus misiones de Dofus antes de seguir a `next`, salvo que ya fuera a importarlas.
+ */
+export function afterFirstCharacter(characterId: string, next: string, premium: boolean): string {
+  if (!premium || next.startsWith(IMPORT_PATH)) return next
+  return `/cuenta/bienvenida?${new URLSearchParams({ importar: characterId, next })}`
+}
+
 /** El `?alta=` de la URL, solo si es un proveedor conocido; cualquier otra cosa es nada. */
 export function signupMethod(raw: string | string[] | null | undefined): SignupMethod | null {
   const value = Array.isArray(raw) ? raw[0] : raw
