@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9730dcf26b29a22f37d656e7017eeb6c5b9419374d1c4c898de9a001f86ec653",
+  "pageVersion": "sha256:127e37cd30dbab7af90dee41d338aeeebcbac48cc56342951c26a191ff18cdfe",
   "claims": [
     {
       "id": "claim_134d750f53304994b06f1c1fbfaa71d8",
@@ -96,14 +96,14 @@
       "evidence": [
         {
           "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L307-L307",
-          "version": "repo-lines-v1:sha256:a8256367a2c79781a5f42e9ef0b7fbb89f564bab47a5e1aa4509448763a9f804:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgyNTYzNjdhMmM3OTc4MWE1ZjQyZTllZjBiN2ZiYjg5ZjU2NGJhYjQ3YTVlMWFhNDUwOTQ0ODc2M2E5ZjgwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgyNTYzNjdhMmM3OTc4MWE1ZjQyZTllZjBiN2ZiYjg5ZjU2NGJhYjQ3YTVlMWFhNDUwOTQ0ODc2M2E5ZjgwNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTVjOWU4MDg1M2ZmY2Q2M2MxMjQ0N2JhMWY0MDZmNTU0ZTQ3M2U5OWI3N2VkNGFlMWRkZjg2YzdmYWVhYzI1NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDJiZTljOGQyMjc3MGZjOWRkMzUxYzFiMGM5MDQzNjQyMDI0NTliNjI3Mjg0OTQwZTI2NmE0YzY1ZWFiNWI2OSJ9"
+          "version": "repo-lines-v1:sha256:1a92845a78d0d3cfd0b59a74684d3e380b1be61417758240b80550ee72c09055:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWE5Mjg0NWE3OGQwZDNjZmQwYjU5YTc0Njg0ZDNlMzgwYjFiZTYxNDE3NzU4MjQwYjgwNTUwZWU3MmMwOTA1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWE5Mjg0NWE3OGQwZDNjZmQwYjU5YTc0Njg0ZDNlMzgwYjFiZTYxNDE3NzU4MjQwYjgwNTUwZWU3MmMwOTA1NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWZkZjc1ZWEzZmY2NmM2NTFhNDk5YjhlM2YwN2FlOWYzZTlkNGIyYTFiYTMyMGEwMjQzMzFhMzliYzE1MmZkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWEyMTdiZjY4NjVlNzIyOTRkZmIzNmQyNTU4OTg3YzJkZDJlNTE5N2RkN2JhZmNkYTljMGM2ZmFlNzdlMjczOSJ9"
         },
         {
           "resource": "repo://src/components/game/QuestSteps.tsx#L47-L47",
           "version": "repo-lines-v1:sha256:9bac9168d403c90f49aa932646b8eda1fb18bdffc337bbefd9291dd90671a6e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWJhYzkxNjhkNDAzYzkwZjQ5YWE5MzI2NDZiOGVkYTFmYjE4YmRmZmMzMzdiYmVmZDkyOTFkZDkwNjcxYTZlMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWJhYzkxNjhkNDAzYzkwZjQ5YWE5MzI2NDZiOGVkYTFmYjE4YmRmZmMzMzdiYmVmZDkyOTFkZDkwNjcxYTZlMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2JlNzRiZDBmNjVlODA4NGRjNmQ0OGJjNWQ1NzZmNTUyODU4OTVlZmEzZWQ1OTdiZWZkZDBlMTFhOTdhMmRkZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGFkYzY0MWFjMDIyYTNmYjlmNGY1ZTljOGMzYjNlNzIwMjAxZWE3Y2E3MTE4OGM0ODk0OWExNjI0MTkzNDQwMSJ9"
         },
         {
-          "resource": "repo://src/components/site/AccountButton.tsx#L76-L76",
+          "resource": "repo://src/components/site/AccountButton.tsx#L79-L79",
           "version": "repo-lines-v1:sha256:2f3a1f84d604f16ab38af6b6fcd74130a27228ef21b5b98ec8ab8fb41a6492db:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmYzYTFmODRkNjA0ZjE2YWIzOGFmNmI2ZmNkNzQxMzBhMjcyMjhlZjIxYjViOThlYzhhYjhmYjQxYTY0OTJkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmYzYTFmODRkNjA0ZjE2YWIzOGFmNmI2ZmNkNzQxMzBhMjcyMjhlZjIxYjViOThlYzhhYjhmYjQxYTY0OTJkYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDEyYWVkYzE1ODJhYTQxMGRhYmVmZDhiNjZjNTdhMjlmN2JkNDMzNWI4OGM4MDA5NTgyNTUwMDY3NTA0OWNjNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDNjNTMyODhmNmM0ZjE2NmE3YTY4M2Y4ZTY4YjdlYjg0NmJkYzFkNTMzNjM1MjM2ZTZiNTc2ZjhiNmU0NmUxYSJ9"
         },
         {
@@ -154,25 +154,25 @@
     },
     {
       "id": "claim_350f133e7702494d997ea99b9559f6ac",
-      "statement": "The member_note migration copies each character's member_step_note rows into the account, joining notes of the same member, guide and step newest first without repeating equal texts, only inserting missing rows; member_step_note stays unused for one release for rollback.",
+      "statement": "The member_note migration copied each character's member_step_note rows into the account, joining notes of the same member, guide and step newest first without repeating equal texts and only inserting missing rows; a later migration moves notes written to member_step_note after that copy into the account and drops the table, recreating it empty on down.",
       "evidence": [
-        {
-          "resource": "repo://src/lib/members/schema.ts#L342-L357",
-          "version": "repo-lines-v1:sha256:06e76639d5b3f52f490c9f06671c8184b1d52c02d22699cd50958da8503e5443:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmOTE1NzM3YWU5OWQ1YzJkYTljY2FkZGE1ZmVkMmNkODBjNTQyMmY0MzIxOGRmODA1Y2RhZWE5NGM5YTc3NmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyZjNlMTE0MTE2ZDI4ZmFlMDU5NTRkOTAwOTM3ZDhlNzE3Y2FiMjVkNTQ3NjE2YTU0NjhiYjAzNzBhY2E0ZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1YjAyYWQ3NjRmZjUyZTAxZWE3MGIyNWJmMmIyNjAzZjBlNjU0ZWI4MDY3MTYwOWY5NDM5NGIyZGEwMTMwMzcifQ"
-        },
         {
           "resource": "repo://src/migrations/20261223_024321_member_note.ts#L1-L25",
           "version": "repo-lines-v1:sha256:896e03715752931c982ffdd30ffcefdd97d4d3f05d678481b93bca9c9f262610:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1NWQxYTdmNDMwNmVmNTVlMDVjZjAyMzBlNjQwZjVjZTFlN2MzYTU3MDMwMzBmMjQ1YjE3M2U4ZmE3ODc3NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2MDAzZGYzZGUwZTQ3ZTQwOWY5NjkzMWU5NzBiNGY2Y2I3MDY4ZTBiMWE5M2JjMzBmMGE0NjZkYTgzNjg5YzIifQ"
         },
         {
-          "resource": "repo://tests/integration/member-note-migration.test.ts#L78-L201",
-          "version": "repo-lines-v1:sha256:196dd352d4faacbc9037c11edf0c92ca1b3ef4cf0afb73123975021939801621:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyOTQwNGQwMmExNmI1YjEyYTFiYmZjNjc1NTUwZGJlYWNjMzFmZWVmOTgyYTk0YzZiNDkyNjYyZGZjYzZjMDJjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5NTE3MDA3YjU4NGUzODVlYjg2YWNiNjEyZjRhMmM3NDY0YzUzNWQwYWNmZGUzNzM2ZGMwMjgxOGFhODQ5Mzk0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/migrations/20261226_165241_quitar_member_step_note.ts#L1-L59",
+          "version": "repo-lines-v1:sha256:cce9a88c74a07a33c88d7a4c8a43efa29de9ead54ac946e604b2adcd1be37ba6:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1NWQxYTdmNDMwNmVmNTVlMDVjZjAyMzBlNjQwZjVjZTFlN2MzYTU3MDMwMzBmMjQ1YjE3M2U4ZmE3ODc3NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/integration/member-step-note-drop.test.ts#L79-L146",
+          "version": "repo-lines-v1:sha256:163445792563d83300bef405f5f87c58ab2fb6cf915dd0d9b10b88d839a8d0d3:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0ZjkzOGQyY2M3MGY1ZmQ0ZGY5NWQ2MzI1YTJiODA1ZWViNGMzZWM5YTZiMjc1NTcyNDA2ZWNlMzk1NmVlZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2YTY3Y2NmOGYwYjZhODZlMDdmMGUyMjVkMzY3NjlmYjNiOWM2OGFmMjEyMTAwYzgzODdkOGI5M2EwODYwMGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-27T09:00:26.865Z"
   }
 }

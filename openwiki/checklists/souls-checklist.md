@@ -6,6 +6,8 @@ tags: [checklists, souls, ocre, dofusdb, monsters, progress]
 sources:
   - id: openwiki-source-a5251f065f03f989aa14ef87
     resource: repo://src/app/(frontend)/%5Bslug%5D/SoulsView.tsx
+  - id: openwiki-source-0b49d10b582c68042070e4cc
+    resource: repo://src/components/checklist/settings.ts
   - id: openwiki-source-592fdca49326612b18dabf53
     resource: repo://src/components/checklist/souls-counter.ts
   - id: openwiki-source-d6f80588b0c529412fb9c0ec
@@ -32,10 +34,10 @@ sources:
     resource: repo://src/lib/checklists/souls.ts
   - id: openwiki-source-1addf1a05f8d53fe7dea95d6
     resource: repo://src/lib/dofusdb/map-items-monsters.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Souls checklist (Ocre)
@@ -85,7 +87,7 @@ The view also counts bosses and archmonsters, takes Torre's intro and callouts f
 - a window with `SoulsStrip` (percentage, bar and souls owned), `SoulsTools` (group by stage or region, the type filter, the search, «hide the ones I have» and the «⋯» menu with backup and reset) and `SoulsList`;
 - the progress dialogs, with a reset that removes only the souls.
 
-The `<main>` (`ck sl`) carries `pageSection('dofus')`, so the header marks the Dofus section as current. In preview, the draft notice comes from the layout's `PreviewBar` above the header, as on every page, and the view adds only `LivePreviewRefresh`. Each render of the island writes `data-ck-state` on the `<main>` (`paintProgressState`), so the header egg lights up only when every soul is owned, as on a steps checklist (see [Checklist progress engine](progress.md)).
+The `<main>` (`ck sl`) carries `pageSection('checklists')`, so the header marks the Checklists section as current. In preview, the draft notice comes from the layout's `PreviewBar` above the header, as on every page, and the view adds only `LivePreviewRefresh`. Each render of the island writes `data-ck-state` on the `<main>` (`paintProgressState`), so the header egg lights up only when every soul is owned, as on a steps checklist (see [Checklist progress engine](progress.md)).
 
 `SoulsList` renders both views whole, and CSS shows the one the island names in `data-sl-shown` on the window. Each view (`View`) is a list of its stages or regions, each with the souls owned and a bar, and one panel per group (`Panel`): a stage with its big number, the souls owned, a ring and its cards; a region with its cards split by dungeon and subarea. The island shows one panel at a time, with «Anterior» and «Siguiente» at the end. The list is a column beside the panel from 1024px and a scrolling row above it on narrow screens. Without JavaScript every stage shows in a row, with no list, no ticks and no controls, since they would do nothing.
 
@@ -101,7 +103,7 @@ Each soul card (`Soul`), modelled on Torre's tool, has the large image, the name
 - the chosen view, stage or region and type filter, kept in attributes on `.sl-win` that React does not render, so a live preview refresh keeps them, and in the URL hash (`#etapa=3&tipo=jefes`, `#region=Amakna`), written with `history.replaceState` so it survives a reload and works as a link; a hash that is not the island's own (`#contenido`) says nothing (`soulsHash` and `readSoulsHash` in `src/lib/checklists/souls-nav.ts`);
 - the group list: each group's tally counts only the souls of the chosen type, groups with none of that type are hidden, a requested group that is hidden falls back to the first shown one, and «Anterior» and «Siguiente» move between the shown groups, the panel sliding in from that side (a fade for another view or type);
 - while searching, the search runs over every soul, with a count of matches above the panels, and screen readers hear how many souls are shown only when that changes, not on each tick;
-- the search, «hide owned», backup and reset;
+- the search, «hide owned», backup and reset; «Ocultar las que tengo» is remembered in the browser with the checklist reader settings (the `ocre` value, see [Checklist page](checklist-page.md)), so it is still on at the next visit;
 - an animation when a soul is ticked and a celebration when a stage, or the whole list, is complete, none of it under reduced motion.
 
 React owns every node; the UI never moves one. It reads and writes souls through a progress view (`followProgress`, see [Checklist progress engine](progress.md#reading-and-writing-through-a-view)), so what another tab, island or the sync saves repaints the list without a reload, and on every render it hands the souls it shows to `showSouls` (`src/lib/checklists/progress/souls-shown.ts`), which «Cambiar almas» reads instead of loading the progress code again (see [Soul trades](../members/soul-trades.md)); the progress strip ends with the empty `.it-mount[data-trades]` slot the header account button fills for a member. On first run it brings over the old Ocre's `cosecha:done` once (`migrateSouls`); like the steps checklists, it skips that while the active character is read-only or a member session holds old progress for another character (`legacyHeld`, see [Checklist progress](progress.md)). With a member session it also starts the character picker in the header, as the steps checklists do (see [Checklist page](checklist-page.md#whose-progress)).

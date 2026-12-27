@@ -12,6 +12,10 @@ sources:
     resource: repo://src/components/board/board-url.ts
   - id: openwiki-source-bce4dab277c0a02b36b06803
     resource: repo://src/components/board/BoardSlots.tsx
+  - id: openwiki-source-3fa19bf94edc9c68a0784094
+    resource: repo://src/components/board/MemberBoard.tsx
+  - id: openwiki-source-f2c35de1bfb2609b9a84916a
+    resource: repo://src/components/board/Publish.tsx
   - id: openwiki-source-b2f4b54beac399156b4cf73e
     resource: repo://src/components/board/return-way.ts
   - id: openwiki-source-e1dafb3a9ad3a6bdfcc7e9cc
@@ -20,6 +24,10 @@ sources:
     resource: repo://src/components/board/way-back.ts
   - id: openwiki-source-1bb161f85ea719b632a53099
     resource: repo://src/components/checklist/StepDetail.tsx
+  - id: openwiki-source-73a46622f11c4690e0a65b0d
+    resource: repo://src/components/community/BoardSample.tsx
+  - id: openwiki-source-d58eca813254ff8a783c195d
+    resource: repo://src/components/community/Landing.tsx
   - id: openwiki-source-231761ea7db75e92c98c9a96
     resource: repo://src/components/game/QuestHeader.tsx
   - id: openwiki-source-89adbedeb13374903e7f2cfe
@@ -54,6 +62,8 @@ sources:
     resource: repo://src/lib/comments/store.ts
   - id: openwiki-source-51c3acfc9719306008e72eb6
     resource: repo://src/lib/conversations/limits.ts
+  - id: openwiki-source-a2075b440c1d4dc420acc3fa
+    resource: repo://src/lib/conversations/moderation.ts
   - id: openwiki-source-f102629e9b5368baebfaebdb
     resource: repo://src/lib/conversations/rules.ts
   - id: openwiki-source-b9b96d8f2017fd2d89120ea5
@@ -64,6 +74,8 @@ sources:
     resource: repo://src/lib/members/account.ts
   - id: openwiki-source-9cd5f0e549014efee2aaf040
     resource: repo://src/lib/members/sweeper.ts
+  - id: openwiki-source-70a68757393f697687fb55e0
+    resource: repo://src/lib/site-copy/metadata.ts
   - id: openwiki-source-b9cf70c13d0a8ebcf648ba27
     resource: repo://tests/integration/board-moderation.test.ts
   - id: openwiki-source-45ba2545627bd89ca262dcb2
@@ -80,10 +92,10 @@ sources:
     resource: repo://tests/unit/board-slots.test.tsx
   - id: openwiki-source-6cff1121d71d69e7570fef7d
     resource: repo://tests/unit/board-url.test.ts
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Notice board (/tablero)
@@ -177,13 +189,13 @@ A write that succeeded answers with the post read back; if that reread fails it 
 
 ## Reports and blocks
 
-`safety.ts` follows the comments' rules (see [Quest comments](quest-comments.md)): one report per person, and the third report that counts hides the post or message (`hidden_by: 'reports'`) until the panel looks at it. Anyone can report a live post; an expired post and the messages, only its people. A block between the two does not prevent reporting, or blocking someone would be enough to stop them reporting what they already read. An account blocked by the panel can still report and block.
+`safety.ts` follows the comments' rules (see [Quest comments](quest-comments.md)): one report per person, and the third report that counts hides the post or message (`hidden_by: 'reports'`) until the panel looks at it. A report counts under the same `reporterCounts` condition as comments: its reporter's account was at least 3 days old when reporting and is not barred by the panel; other reports are stored and the panel sees them. Anyone can report a live post; an expired post and the messages, only its people. A block between the two does not prevent reporting, or blocking someone would be enough to stop them reporting what they already read. An account blocked by the panel can still report and block, but its reports never count towards hiding.
 
 `mutePerson` blocks the person behind a character: neither sees the other's posts or messages and neither answers the other, and the blocked person is not told. Whoever was in a group of the other leaves it, and any soul trade they have running is cancelled (see [Soul trades](soul-trades.md)). Blocking and reporting send no live notice, since something vanishing at that moment would reveal the block. The Privacidad tab lists the blocks and undoes them (see [Member screens and account APIs](member-screens.md)); a block can be undone by its list id even after that character was deleted.
 
 ## Panel moderation
 
-Moderators with `moderateComments` see the board in the comments queue (`src/components/admin/comments/`), with two tabs, «Reportados» and «Ocultos», and no «All»: what nobody reported is a private conversation. `moderation.ts` shows what was reported and, for a message, two messages on each side, never the whole conversation. The actions are hide, show, keep (clears the reports, only while visible) and delete. A post its author deleted while it awaited review, or one past its readable week, can only be deleted; deleting a message of such a post also deletes the post once nothing else in it awaits review. `moderateBoardAs` refuses everything while the board is off.
+Moderators with `moderateComments` see the board in the comments queue (`src/components/admin/comments/`), with two tabs, «Reportados» and «Ocultos», and no «All»: what nobody reported is a private conversation. `moderation.ts` shows what was reported and, for a message, two messages on each side (`AROUND`), never the whole conversation. The queue tabs, the ordering, the surrounding messages, the write turn and the read and report route helpers are shared with the soul trades in `src/lib/conversations/` (`moderation.ts`, `http.ts`); what each item is and what an action does stays in each feature. The actions are hide, show, keep (clears the reports, only while visible) and delete. A post its author deleted while it awaited review, or one past its readable week, can only be deleted; deleting a message of such a post also deletes the post once nothing else in it awaits review. `moderateBoardAs` refuses everything while the board is off.
 
 ## Live notices and /api/me
 
@@ -192,10 +204,10 @@ After a confirmed change, message or deletion, `announce.ts` tells the conversat
 ## UI
 
 - **Page slots.** Checklist steps (`StepDetail.tsx`, `data-board-step`) and quest guides (`QuestHeader.tsx`, `data-board-guide`) are ISR and leave only an empty slot. `use-page-slots.tsx` downloads `BoardSlots` in its own chunk only when `/api/me` carries `board` and the page has a slot; it asks `/api/tablero/resumen` once for all the page's slots and draws «Buscar gente» with the count, and the side panel (`BoardPanel`, in `SidePanel`: beside the page on wide screens, over it on medium ones, a bottom sheet on phones) is downloaded on the first click.
-- **/tablero** (`src/app/(frontend)/tablero/page.tsx`): `force-dynamic`, never indexed, 404 while off, and `requireMember` with the current view as `next`. `BoardPage` shows all posts or the member's (`?ver=mios`), filtered by place (`?para=`), with the chosen post beside the list or, on a phone, in its place (`?anuncio=`) and the publish form (`?publicar=1`); `board-url.ts` keeps that state in the URL, never the server, search or text.
+- **/tablero** (`src/app/(frontend)/tablero/page.tsx`): `force-dynamic` and 404 while off. Its metadata comes from `placeMetadata` with `placeSeo.tablero`: indexable only while accounts are open to everyone (`membersMode` `on`), `noindex` in beta. With accounts open, a visitor without a session on plain `/tablero` gets `BoardLanding` (`src/components/community/Landing.tsx`, AU-32): what the board is, an interactive sample built from the real `PostRow` and thread parts over invented posts written in `src/components/community/sample-data.ts` (no member data is read), how it works, what a free account and Premium bring (with the `GiftLine` while the Christmas gift is open), «Crear cuenta gratis» and «Entrar» links back to `/tablero`, and a link to the soul trades when they are on; the page marks the `comunidad` section. A specific view (`?ver`, `?para`, `?anuncio`, `?publicar`), or any view in the closed beta, still goes through `requireMember` with the current view as `next`. The member board loads through `MemberBoard`, a `React.lazy` wrapper, so visitors download none of its code. `BoardPage` shows all posts or the member's (`?ver=mios`), filtered by place (`?para=`), with the chosen post beside the list or, on a phone, in its place (`?anuncio=`) and the publish form (`?publicar=1`); `board-url.ts` keeps that state in the URL, never the server, search or text.
 - **Way back.** «Ver en grande» from a panel goes to `/tablero` and remembers in `sessionStorage` which step or guide it came from and its scroll (`return-way.ts`, `way-back.ts`), so returning lands at the same place with the panel open; it is used once and cleared on sign-out (`forgetAccountTraces`).
 - **Drafts.** Half-written posts and messages survive closing the panel and the full navigations between panel and page (`use-draft.ts`, `sessionStorage`), and are cleared on sending and on sign-out.
-- The post form, threads and composer are separate chunks downloaded when used (`later.tsx`, `lazy-part.tsx`); a free account sees a Premium gate instead of the form (`Gate.tsx`).
+- The post form, threads and composer are separate chunks downloaded when used (`later.tsx`, `lazy-part.tsx`). «Publicar anuncio» downloads `Publish.tsx`, which bundles the Premium gate (`Gate.tsx`, shown to a free account instead of the form), the target picker and the form with their texts (`publish-strings.ts`).
 
 ## Data and the account
 
@@ -203,9 +215,9 @@ The tables are `member_post`, `member_post_person`, `member_post_message`, `memb
 
 ## Tests
 
-- Unit: `board-rules`, `board-logic`, `board-places`, `board-url`, `board-route`, `board-slots`, `board-panel`, `board-page`, `board-live`, `board-reply-notice`, `board-way-back`.
+- Unit: `community-landing` (the visitor page reads nothing from members), `board-rules`, `board-logic`, `board-places`, `board-url`, `board-route`, `board-slots`, `board-panel`, `board-page`, `board-live`, `board-reply-notice`, `board-way-back`.
 - Integration, against Postgres: `board-places`, `board-read-http`, `board-write-http`, `board-safety-http`, `board-moderation`, `board-account-data`, `admin-dashboard`.
-- E2E (`cuentas` project): `cuentas-tablero`.
+- E2E (`cuentas` project): `cuentas-tablero`, `cuentas-comunidad` (the visitor landings).
 
 ## Related pages
 

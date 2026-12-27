@@ -40,16 +40,18 @@ sources:
     resource: repo://src/components/checklist/ChecklistTabs.tsx
   - id: openwiki-source-0eba1826059e6302f0792d59
     resource: repo://src/components/checklist/early-pick.ts
+  - id: openwiki-source-ed4c88ad102f25abb94d9f87
+    resource: repo://src/components/checklist/early-settings.ts
   - id: openwiki-source-50f3f23d24047655b1540551
     resource: repo://src/components/checklist/fragment.ts
   - id: openwiki-source-01101066f54348836180c33c
     resource: repo://src/components/checklist/group-mount.ts
   - id: openwiki-source-94e50ccd1e864cd40f9c25a4
     resource: repo://src/components/checklist/GuideText.tsx
+  - id: openwiki-source-c508062fa0963be57dad20d6
+    resource: repo://src/components/checklist/page-strings.ts
   - id: openwiki-source-527f62ae4db1e905e6306191
     resource: repo://src/components/checklist/Prerequisites.tsx
-  - id: openwiki-source-d8923fbcfbb18e49399b9348
-    resource: repo://src/components/checklist/progress-strings.ts
   - id: openwiki-source-7d0703f319f0f8dba577fd0a
     resource: repo://src/components/checklist/progress-ui.ts
   - id: openwiki-source-632fc8d15a257767e2ed9b9f
@@ -58,8 +60,12 @@ sources:
     resource: repo://src/components/checklist/QuestRow.tsx
   - id: openwiki-source-3d2f7744bdd8a581e6cbd2c0
     resource: repo://src/components/checklist/road-ui.ts
+  - id: openwiki-source-0b49d10b582c68042070e4cc
+    resource: repo://src/components/checklist/settings.ts
   - id: openwiki-source-c05a919766447a21a1f351a7
     resource: repo://src/components/checklist/step-loader.ts
+  - id: openwiki-source-612b503fb884590b147d7da1
+    resource: repo://src/components/checklist/step-settings-part.ts
   - id: openwiki-source-c040d2514b2fad47703ab51f
     resource: repo://src/components/checklist/StepList.tsx
   - id: openwiki-source-0e76e64b6b4eeaf19ef49cd4
@@ -128,10 +134,10 @@ sources:
     resource: repo://tests/unit/checklist-prerequisite-card.test.ts
   - id: openwiki-source-61555a7ba595ee970c5606d9
     resource: repo://tests/unit/checklist-road-ui.test.tsx
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Checklist page
@@ -256,7 +262,7 @@ Without JavaScript, `/<slug>/paso/<n>` and `/<slug>/objetos` render the same par
 
 A step the page did not bring is loaded the first time it is needed by `createStepLoader` (`src/components/checklist/step-loader.ts`) and stays in its place in the pane; Objetos is loaded once, when its tab opens, by `totals-loader.ts`. Both go through `fetchFragment` (`fragment.ts`), which gives up after 15 seconds. While a step loads its list row carries `data-ck-load="loading"`, and `error` when it fails. A 404 means the checklist changed with the page open (`StaleFragment`): asking again would not help, so the island reloads the page, whose address already holds `#paso-N`. Another island (the «Encima del juego» window) can ask for a step without opening it through an event that carries its number. The coordinate chips inside a loaded step are copied by the guides' `PageEnhancements` island. The effect restarts only for another checklist or a new version, so a live preview refresh that brings the same data does not reset it. Its strings live in `island-strings.ts`, so it never pulls in the panel strings.
 
-The `/<slug>` route ships this island to quest guides, achievement pages and Dofus guides too, which sit close to their 155 KB JavaScript budget. So the island itself holds only the `import()` of `checklist-ui.ts`, and `checklist-ui.ts` in turn loads the progress UI (`progress-ui.ts`, with its strings in `progress-strings.ts`) with `import()`; both run only on a checklist page. See [Checklist progress engine](progress.md). Lighthouse CI gives checklist pages 180 KB of JavaScript instead of 155 KB (see [Performance budgets](../testing/performance-budgets.md)).
+The `/<slug>` route ships this island to quest guides, achievement pages and Dofus guides too, which sit close to their 155 KB JavaScript budget. So the island itself holds only the `import()` of `checklist-ui.ts`, and `checklist-ui.ts` in turn loads the progress UI (`progress-ui.ts`, with its strings in `progress-strings.ts`; the texts only the server renders live in `page-strings.ts`, which no island module imports) with `import()`; both run only on a checklist page. See [Checklist progress engine](progress.md). Lighthouse CI gives checklist pages 180 KB of JavaScript instead of 155 KB (see [Performance budgets](../testing/performance-budgets.md)).
 
 ### Whose progress
 
@@ -265,6 +271,19 @@ With a member session the progress UI also starts `character-ui.ts` («Progreso 
 ### The group
 
 With a member session, `checklist-ui.ts` also loads `group-ui.ts` with `import()` (PREM-7). It treats the account as signed in when `ta-web:character` holds the account's characters, checks again whenever the characters change (`onCharacterChange`: a `storage` event for that key, the same tab's change event, or a page restored from the back-forward cache), and destroys the group UI when the key goes away, so a visitor without an account downloads none of it. The group UI joins the step filter: a step shows only when the search, the progress filter and the group's own filter all match, and the empty-list message comes from the progress filter first and the group second. `group-mount.ts` places the group button inside «Progreso de» (`.ck-who`) when the character picker painted it, or in its own `.gr-who` box in the header otherwise, and watches the header so the button returns to its place when the picker appears or goes. See [Checklist groups](../members/checklist-groups.md).
+
+### Reader settings
+
+A button next to «⋯» in the tab bar (`data-ck-settings`) opens «Ajustes de la checklist». The settings are the same for every checklist and live only in the browser, under one `localStorage` key (`CHECKLIST_SETTINGS_KEY`, `src/components/checklist/settings.ts`), without an account; sign-out removes them with the rest of the account's traces. A saved value the code does not recognise falls back to its default, a value the browser refused to store holds while the page stays open, and `onSettingsChange` also reports changes made in another tab. The panel itself (`settings-panel.ts`) is downloaded with `import()` the first time the button is pressed: a card at the side on wide screens, so each change shows at once, and a modal sheet on phones. «Restablecer» resets only the panel's own settings.
+
+- **Al usarla.** «Al abrirla, ir a» the first pending step (default) or step 1; «Al completar un paso» opens the next pending one (default) or stays.
+- **Lista de pasos.** «Pasos hechos» shown or hidden, the same as the «Todos» and «Pendientes» filters, which are remembered; «Cada paso» full (zone and what it closes) or compact (number and name).
+- **Dentro del paso.** Owned «Necesitarás» items, done quests (full or folded to name and ✓), optional quests, and the Ocre souls (without them, their bosses show under «Jefes»). The server renders the whole step with these parts marked; `step-settings.ts` only hides and shows them, with a fade and the rest moving into place unless reduced motion is on. It is downloaded only when one of these four settings differs from its default (`stepSettingsWanted` in `step-settings-part.ts`), because checklists sit close to their JavaScript budget.
+- **Lectura.** «Tamaño de letra» in three sizes.
+
+The Ocre's «Ocultar las que tengo» is stored with the same settings but chosen in its own list (see [Souls checklist](souls-checklist.md)).
+
+So a returning reader does not see step 1 and then their own step a moment later, `ChecklistView` inlines `earlySettingsScript` (`early-settings.ts`), which runs before any module: it sets `data-ck-list` and `data-ck-size` on `<html>` and, when the checklist opens at the next step, the first step is done and the address names no step, `data-ck-opens-next`, so the CSS shows the step skeleton until the island opens the right step. On a phone the island does not open the sheet by itself; it scrolls the list to that step.
 
 ## Tests
 
@@ -275,5 +294,6 @@ With a member session, `checklist-ui.ts` also loads `group-ui.ts` with `import()
 - `tests/unit/checklist-prerequisite-card.test.ts`: how a prerequisite's text splits into zone, title, detail and optional, and which icon and link it gets.
 - `tests/integration/checklist-page-queries.test.ts`: the queries with real access rules.
 - `tests/unit/checklist-search-placeholder.test.ts` and the last test of `tests/e2e/checklist.spec.ts`: the search placeholder switches to «Buscar paso» at phone width and fits the field at both widths.
+- `tests/unit/checklist-settings.test.tsx`, `checklist-step-settings.test.tsx` and `checklist-step-settings-load.test.tsx`, with `tests/e2e/checklist-ajustes.spec.ts`: the reader settings, the in-step settings and when their code is downloaded.
 - `tests/e2e/checklist-tramos.spec.ts`: sections with their titles and steps numbered across the checklist, the filter and search hiding a section left without steps, the step title clear of the sheet's close button at phone width, and a checklist without sections keeping its plain list.
 - `tests/e2e/checklist.spec.ts`, `checklist-silvestre.spec.ts` and `checklist-hielos.spec.ts`: the seeded Nebuloso, Silvestre and Hielos pages, with axe; `checklist.spec.ts` also clicks a prerequisite card and checks its group count, and filters Objetos by name; `scripts/seed-e2e.ts` seeds them from `tests/e2e/seed/checklists.ts`.

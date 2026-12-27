@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:22f01a835e921c7f936cc78ab270a1ccc9ed842fee528562b08f0198fd17fd25",
+  "pageVersion": "sha256:8ec762ea4760d0dd466e72b1cf7089911eee2382ac7da787be662d07a6fee754",
   "claims": [
     {
       "id": "claim_7ef9fb6d389948debdeb5073fc758525",
@@ -218,11 +218,11 @@
     },
     {
       "id": "claim_90edab8d7a514f54a91efba778445adc",
-      "statement": "/api/me returns signedIn false or the member's name, email, avatar (uploaded picture, else the main character's class head, else the provider image), whether it was uploaded, the account creation date, Premium flag, plan, profiles ordered default first and importOffered, whether the member already answered the import offer, read through getViewer on every request.",
+      "statement": "/api/me returns signedIn false or the member's name, email, avatar (uploaded picture, else the main character's class head, else the provider image), whether it was uploaded, the account creation date, Premium flag, plan, profiles ordered default first and importOffered, whether the member already answered the import offer, read through getViewer on every request unless the caller passes a viewer it already read.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/account.ts#L19-L108",
-          "version": "repo-lines-v1:sha256:1c882bc9c0a220257b1f69fea200c5a3ceeac9ba48db89514f21128beee32adc:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzNDcyOGVmMzQ2MTQ3N2IwMzk3NTlmYTFjNTQyMDBlYTdlN2MwODA1NmY2MmJjZGM0OWE2ZjRmMWM2ZWQ3YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/members/account.ts#L20-L115",
+          "version": "repo-lines-v1:sha256:8b6d3197f8615622d61d5c03864edf987e463e146e02da79358e8b74cf12fc3a:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmMjBkZGM4ODdmZjM1YmZlMGEzNzNlMTBmOGYzN2JjMDQwZGRlMDU4MTI4NTY0OTgzYzAwYmNkMDc5NDI5ZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/lib/members/viewer.ts#L60-L99",
@@ -249,11 +249,11 @@
       "statement": "The member tables are not Payload collections; Payload receives them through afterSchemaInit so push and migrations know them.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/schema.ts#L871-L880",
+          "resource": "repo://src/lib/members/schema.ts#L853-L862",
           "version": "repo-lines-v1:sha256:d7213923c37fb31de88ad87e1a2d6cc30d19a89de97bffe098805b96106a7b8e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ZjJmZWM0Y2RjMGYzOWZkOWIyNDRlN2VhYmFmODFlMGYyMjA0ZDc5ZTU5MTVlOGVlZTZjYzI2MDEyODdjYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5YmJmN2JiNzlhN2UwYzhhNzMxZDkyMTdhMTViZmFhYzA0YmMyYWZkZTJkZTUxYWQ3ZDIyM2Y5M2ZhNThjODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/payload.config.ts#L186-L190",
+          "resource": "repo://src/payload.config.ts#L188-L192",
           "version": "repo-lines-v1:sha256:ef950b21b304ae21d07d92b560252ac1ae4dbfc393dd5f52b9ec0e52d2ac494c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzMxOTgxNmJjYzA4MGNmZjc1Y2RjZjg5YTExNzg4ZWVhNWY0YTEzMDJiNjI0NzE0ZTMwZTg1ZDA5ODk5NjkyMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTU1MzM4NmE4ZmVmNjYzZTk2MGFjZDVlNDg1OGQzMTYxYjZhMDZlNTI2MjM2NjkxNzAxNzYzODdkNmExMmEwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDJkZDk0OTVkYWNhZjRjODBhNTk5ZTg0YmVhZDc5NGU1NWM0YTVlMGNiYmNlZjkzN2ZiZGI4ZTI5NWZhNWQ3ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjEwMTZiNjc2ZjUwNjg2MzEwZGVmNjZjYzczNjIxNjZmMGE1MDVjMGI4YmU1NzM4NTFjMjk4YTMwOTBjZjhiYiJ9"
         }
       ]
@@ -281,7 +281,7 @@
           "version": "repo-lines-v1:sha256:72b82c73f913b4e92da0e421fa5db91a9f1a1664f246fe51e1b3ff32cd48b5cd:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwNTlkMzIzNzU0YWM3ZTMxZjFmM2RmYzNiZWMzMTdiODEzZjc3MzE2NGQ4YjgwNDE1NjgyZmU1OTczYzE3OWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyMTMyMGVlNDc3YjA3YTgyYTg5YTRmZGFjYTNlNzliN2RiZjhjZjgwNWY5NDBmZDdkYWUwMTA4ODJhM2Q3YjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/lib/site/me.ts#L95-L145",
+          "resource": "repo://src/lib/site/me.ts#L101-L151",
           "version": "repo-lines-v1:sha256:793069b0deef0aa7f3d0337217e842503c5db4c8d5e47e29c4d5cd1acb5fc713:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2OTMzOTNmYmQ3MjA0ZmUwMmY5MWIyYTg4Y2M3NDVmYjY5MDliMjE4ZDE2ZWM1ZGY2MGViNWJjMTEzMDlkMWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxZjI5NjZmYjQ1MGI3OTM4ZTlhZDFiNjc5NTE2MzQyYmFjOTQwMWJkMDVjY2UwYTY3ZjcyZTMyNzg0ODFjMmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -295,7 +295,7 @@
           "version": "repo-lines-v1:sha256:266865fc7cbca320f3c7388189ed56c4a828e1b569c9753395406bd0da9f4df3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/components/site/AccountButton.tsx#L159-L167",
+          "resource": "repo://src/components/site/AccountButton.tsx#L162-L170",
           "version": "repo-lines-v1:sha256:9f81a2ffdff2df11c5242dd9c862ca73543aae859806f218580059470e68c301:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQ4ZjljMmE3NjI2NDAyMmYzZDEyODU1M2UzMjRkY2Y3MjhlZGZjZTI5Y2NjMDVlNTJjYzI1NDRlNGYzYTZkOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ZjYTcxODQ0M2VmYWUwMTNmYzliYzUyMmYzNTg2ZWVkMjZjZTIxOWM3NzU4MmQxNjZlYzcyY2VmZGM0MzU5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWFlNDg1ZTAxYWI3MTk1NDg2MDY0NTE5ODkxMmZkNzg2MmJhYjc0ODEzMTliZDY1MjYxOTNkYTNmMGE1YWU4OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjMzMDJmYjk0MTFjNTg0ZWUwZTAwMDcwOWE3NjMwNjM1OTQzZGY4YTFjMzgyNjMwYWQ2MjUzOThhMDI0YmM5NCJ9"
         },
         {
@@ -316,11 +316,11 @@
     },
     {
       "id": "claim_b57b016d1f8f4c2f87caca5adabbd106",
-      "statement": "SignUpConsent is a required acceptTerms checkbox whose terms and privacy links open in a new tab.",
+      "statement": "SignUpConsent is a required acceptTerms checkbox whose terms and privacy links open in a new tab, and when controlled it copies a tick made before hydration into the state once through useTypedBefore.",
       "evidence": [
         {
-          "resource": "repo://src/components/site/SignUpConsent.tsx#L19-L61",
-          "version": "repo-lines-v1:sha256:ad85d3be7e849e943a39329be02ea3d8a0e7c5f810020fd3a05b371aa34ff10e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlMzRmMjQ4ZjczOTM0YjY4MTZhYWEzZjI2Y2IzNjg2NDJjZDNlMTZkNTk0MGMwM2E4NDAzOWFhOTc0NzkyY2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlZGFjOTk1NWM0NmQwYzkyZDQ4M2ExZjE5NjFlNTRjNzk5YTQ3MjQ0MDZkNjUxZjIyYzM2MDEyNjEyMGE5ZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1NGQ0ZGE2M2FlZDM4ZTQ3ZjNjMjY5YmUxYmZjZDdhNjY4ZDI5NDQ3MDc4ZDg2MzdlODcxYTVlYjRmODVmYWIifQ"
+          "resource": "repo://src/components/site/SignUpConsent.tsx#L20-L64",
+          "version": "repo-lines-v1:sha256:4b9d8c1872996dc2de08957bed4de88c59a26fcc0994b99ffb8cf65981f5f5e5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlMzRmMjQ4ZjczOTM0YjY4MTZhYWEzZjI2Y2IzNjg2NDJjZDNlMTZkNTk0MGMwM2E4NDAzOWFhOTc0NzkyY2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlZGFjOTk1NWM0NmQwYzkyZDQ4M2ExZjE5NjFlNTRjNzk5YTQ3MjQ0MDZkNjUxZjIyYzM2MDEyNjEyMGE5ZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1NGQ0ZGE2M2FlZDM4ZTQ3ZjNjMjY5YmUxYmZjZDdhNjY4ZDI5NDQ3MDc4ZDg2MzdlODcxYTVlYjRmODVmYWIifQ"
         }
       ]
     },
@@ -525,8 +525,8 @@
       "statement": "/api/me marks each character readOnly when the member lacks Premium and it is not the single writable one, the oldest created, and gives each its class head.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/account.ts#L31-L98",
-          "version": "repo-lines-v1:sha256:3075fcf25fcff742292cefacf35c68ced829ccd63c8bf79ecf812b00f17bdfe2:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2YjNhZTFlMDE3NDhlYWQ0ZTUyMDMwYjdkYjk3YzhmZDljOTI1MTU5Nzk1NGJhNDdkMWRkNTVjYWY1MzFmNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2OWM5MWY2M2I1ZGU5OWQ4NzcwNDljNmVjYzhmODcxNjgzYjA0YWYwNDMxZDhlODUyY2M4ZDliYThkODY2YjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2NzNjYTZjOTk2NDlkODNkNTA1ZjY2MjZkMjk5YTE2YmVlOWYwN2VlYjdkYzNjNTc4YTk3ZTYzODYzMTY1NjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlODdhYzRmZjM4MDcwODJjNDJhZWQ4ZTc5M2ZmY2NhMzE5NjNkMzlhZGY2NmJkNWJjNmU2M2EyNTkxNzRjOWYifQ"
+          "resource": "repo://src/lib/members/account.ts#L36-L104",
+          "version": "repo-lines-v1:sha256:629a7aa9e358075384e3309bc0c0d27ee163aa67485ec2a0c020f5785ea72072:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2YjNhZTFlMDE3NDhlYWQ0ZTUyMDMwYjdkYjk3YzhmZDljOTI1MTU5Nzk1NGJhNDdkMWRkNTVjYWY1MzFmNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2OWM5MWY2M2I1ZGU5OWQ4NzcwNDljNmVjYzhmODcxNjgzYjA0YWYwNDMxZDhlODUyY2M4ZDliYThkODY2YjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4ZDBhNTA2ZWM0Y2ZmNzY1OTkxMmY5YjEyOGY0YjY2OTAwM2E4NDAyZjY2ZjU1NmNjNmU0MzExY2RjYWVkN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI0NGI3YjA2OTA0MjliYzU3M2IwZjUwODJmM2JjYmYxYmM4NTI2ZDI3ZjIzZGNmZjAxYWUyMDU0MDdjMDk4NzYifQ"
         },
         {
           "resource": "repo://src/lib/members/profiles.ts#L104-L138",
@@ -565,7 +565,7 @@
           "version": "repo-lines-v1:sha256:cf9fee55362552961dc37c15f4d956974054cf37b2d66beb926cd9f1d8ea3b3d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5NDNlNGNjYjRlZmVhZTJmYTAwNGU2NDk1MmQzZGRhNmNlNGNiNDk4MTQwOWNjYjQxM2IwYjU1NTY4ZDIzYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/lib/site/me.ts#L113-L131",
+          "resource": "repo://src/lib/site/me.ts#L119-L137",
           "version": "repo-lines-v1:sha256:9932ec83d930e3cdf589f943f8cc020ef70ca51e49827ff6e67ee12190d397a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlMDVlMjIwOTZiZWY2NjAyNTE3YmQxODNkZjc1ZjdhODA5NzY2OTliMGY5ZjZkZGM0YjE4OGIyMThmNGYyMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyZmU1NmU2YWEyYzA5ZmRiYzNmZTkyMjM5ZTMxOWQwMDYwN2Q4NTU3MDFhOTAyOWU5ZDMyMzI2ODYwOTBjYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiMzc3YTE5NWRmYjRjN2FmNzkwNmI0ODNkM2YyMWI4Y2NiZWE0NWRjYTcyNWRhMWFjZjg5OGM5OTAzNGVkMDkifQ"
         }
       ]
@@ -645,8 +645,8 @@
       "statement": "/api/me adds board and trades summaries when those features are on, each marked live when the live channel is on and the panel has not barred the member.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/account.ts#L31-L108",
-          "version": "repo-lines-v1:sha256:3dc31ee8a09738bce6f5b14f274aec76bfea3a530bdd6218118a0be84e5c1100:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2YjNhZTFlMDE3NDhlYWQ0ZTUyMDMwYjdkYjk3YzhmZDljOTI1MTU5Nzk1NGJhNDdkMWRkNTVjYWY1MzFmNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2NzNjYTZjOTk2NDlkODNkNTA1ZjY2MjZkMjk5YTE2YmVlOWYwN2VlYjdkYzNjNTc4YTk3ZTYzODYzMTY1NjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/members/account.ts#L36-L115",
+          "version": "repo-lines-v1:sha256:ce8f4f043496e13e5002504a691f4861eab223b6f0851f531eb0f3e7054abc64:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2YjNhZTFlMDE3NDhlYWQ0ZTUyMDMwYjdkYjk3YzhmZDljOTI1MTU5Nzk1NGJhNDdkMWRkNTVjYWY1MzFmNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4ZDBhNTA2ZWM0Y2ZmNzY1OTkxMmY5YjEyOGY0YjY2OTAwM2E4NDAyZjY2ZjU1NmNjNmU0MzExY2RjYWVkN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/lib/site/me.ts#L1-L60",
@@ -745,10 +745,24 @@
           "version": "repo-lines-v1:sha256:962fdcb6ceaa680a678ab1d857647a6853d43d2ca4778b38a4651895e6f7c020:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2OWZkODdmMTVlNTRmZjJhZTNkZDg5MTQ0YmRiZTY5NmM4M2Q4YTY2YmVlZGMzMzlhNzVlNDQyMmE0OTA0NzI5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlNGQwYmY5NDUwNGFhZTFmMDYwMDA0ZWMyNWZiMmQ3YmUyYzBkYTk4YTE0NDZkYjRlZDdhNDczZThiZDE2ODkzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3MzU2NzJkMDgxYWM2YWIwNDQxODJiNzg2YjAzOTlmYmUzMGIwNWIzODQ1Yjk3Njg2YzNkYjExMDc3MGQ5YmE3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjZTY4OGZlZWE4NTBkZDQxMGYxYzJlODBkMGIwZDE5MGEyYTU1MmJiZjgxOWEyNGEwZGYzY2RkNGNkZWI2YjFjIn0"
         }
       ]
+    },
+    {
+      "id": "claim_addb708557504d3896ee411694fa3ba5",
+      "statement": "For a Premium member /api/me adds saved, a key of the member's saved published guides and whether any changed since the member last saw it, read by savedGuidesNews.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/account.ts#L64-L64",
+          "version": "repo-lines-v1:sha256:c1b790a47e3528f1572f4aa46df36757b1141b8cdff81e8b9ec9fd5bc37ffbfc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzFiNzkwYTQ3ZTM1MjhmMTU3MmY0YWE0NmRmMzY3NTdiMTE0MWI4Y2RmZjgxZThiOWVjOWZkNWJjMzdmZmJmYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzFiNzkwYTQ3ZTM1MjhmMTU3MmY0YWE0NmRmMzY3NTdiMTE0MWI4Y2RmZjgxZThiOWVjOWZkNWJjMzdmZmJmYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTU1MmFmYWNlM2ZmNjcyYTYwOGY0ODc5YzBjZWFhMzczYmM3ODAxMTMzNjIyZmI2ZDVjY2M5YzhkZjA2ZDkzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTBkZjYxZGI5NTYwYWJiMzU2ZGNjYjdjMGQ3ODIyNjJmMzk5NTI0MDg5MDY0ZjZhOWUxNTE2YTFmOTBmNmU0OCJ9"
+        },
+        {
+          "resource": "repo://src/lib/saved-guides/store.ts#L42-L52",
+          "version": "repo-lines-v1:sha256:07ee4640e860f45c127c311a488c002bdfa5961ff0b0ead0ff2b98238fb1a5fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzNDA4OTMzYjBhOWMwMjQwMTMwM2U5ZjMyZjIwY2I2YjM4MTJjYjEzMGE2Y2U5ZTUxMjY5NDdjZDY4Zjc5ZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkZWU4YmZlYWQwNTk2OTdmNjMwNGMwOTA2MjhiZmQwYTYwMWQ1MTg3NmE2Mjg2NmM4NzY3MWFiMWU1OTM3M2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4ZTA2NWQ3OWU0YTk0OTE0NTBiNDBmMzk0MTA1ZGNkYWE4MjJiMGYxYzg3ZDliMDRiMjlmYWY5YjM2OGMxMTYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-25T09:00:32.948Z"
+    "at": "2026-12-27T09:00:26.865Z"
   }
 }

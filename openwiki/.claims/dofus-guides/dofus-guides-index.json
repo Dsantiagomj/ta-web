@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6c59869248c6071ba110c3f44255e094d31c0a8eb63c6ac6dcb39a097cf0d284",
+  "pageVersion": "sha256:ca090724e3878a9f4a39e90367bebda7bc06d2b7cb9340aa568bdf2abcceacd4",
   "claims": [
     {
       "id": "claim_966f57c6a0e448e090e2394b90358acc",
@@ -113,12 +113,12 @@
       "statement": "The search index keeps only the Dofus that have a link, so a Dofus in preparation is never found, and the Dofus section links to /guias-dofus.",
       "evidence": [
         {
-          "resource": "repo://src/components/site/nav.ts#L148-L155",
-          "version": "repo-lines-v1:sha256:3e12748b005184622543cd82a66f772a3c43b93d2b7afdf4ddaa44f65dde4134:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGI2MGQ0YmJiYjRkZjUzODczYmNmZTQzZmJlYmU3MmVhODU3YTg4YTljM2EyNTk0M2ZjMzhkOTZkN2Q5M2VmNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDRhNzFlNmZlNzYxN2ZmOGMwYzRjODY5ZjFiMmEyNjJlZjYxZTA0YWMyNzZmZDFjOTEzNTY2ZDhkOGRmODI5YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2NiN2U5YTI5ZTUzZGQzMzA3MGMxZDMyNTFhNmIyODhmYjI0NThmZDlhYzVkMTU4ZGJiYjQxZjlhM2I2NmFmZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzVmNzU4NWNmYWRjYzNiNGZkNWZhZTlkYzcyODUwMTkyMGI4YTYzZmIwMjg2YWNlNmExOTk1Yjk4NzFiYjZkNiJ9"
+          "resource": "repo://src/components/site/nav.ts#L157-L164",
+          "version": "repo-lines-v1:sha256:54a5889e5922914f33da91ba9285585d8aed0647a7eff426dda6005c95571701:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTZlN2ZjYjc4NWJjZDFhNGEyZTdmOTFkOWIyMmU2NWVmZGQzMzFkNGE0Y2VjMGVhY2M5Y2QzOTc5OGY3NGNhMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjVhYzZhZjc0OWM4MjlmZmNjYjc5ZGExOWM0ODc4NTI2N2JmNTk0ZDBjYmQ3MDM0MzNiMTI5ZmU1NzIyMTZkMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTIzZDYzOGVlMDZkMDVkZDU0MzUzNGZkNGQ1NThjMDRhNTFiOGM1ZDNlYTBjOWEzOTY2OTA4YWJiZmFkOWRmYSJ9"
         },
         {
-          "resource": "repo://src/components/site/nav.ts#L303-L334",
-          "version": "repo-lines-v1:sha256:b5751e980a7d496bba6c6ece9e8bba8681ecb19cdd9611a056743200437f3e72:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNGQ2ZTA1ZmRhODQzMWFhN2VhZjQyZWZjNWIyZDk0YTYyYWMxYjE0YWYzNGNiYjU3NGYwMzkyOTEyZjhlNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4NTIyMTBhNmM2ZWI2OWYwYTk0MTA5MzVhMDlhNzk1NTNhYmY2YTVlZWRlMThiMzUxN2RlODA0YTZkOTgwNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1ODg4MjlmOWQ2MTlmY2ZhNmI5OTdiNzgzNWI3MzQxYjE0NTk0ZjFmYWZlYTMwZTg2MWVjNzAzN2I0OWUyZDgifQ"
+          "resource": "repo://src/components/site/nav.ts#L317-L344",
+          "version": "repo-lines-v1:sha256:9aa4da59b234f1ca0c87f03b7c0ce97888e98e811fb87a4bef5c42f1d33bf787:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4MjMwYTcyMGRkN2MzNTAzM2IxOTg4OGVjMGE1YWU3ZDdkNGFmZjM3MjkyMjVkYzFjZDM2YzA0M2NlZWUyMzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMGU0MDI0ZGMzMjVlMThiNzVlNTYwMTI4MDMwZmNkZjQxOTFmZmEyMTEwYzVhMzY2M2NkNTBjMmI2NTRjMzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyYzYyMzRjYzI5OGJmMjYxMjFjMTUyNTUzMTA5NTRmYzJmNzJkODQxNjE0YWU0NzdhMmFlYjkwY2NlYzBkZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyMmI2Y2MzMzQxZmE5YmYzYTczMTM1YzA5ZjJjNjMyMTIyY2VlMWEzYWQyMzY4ODIxOTBiYWIwOGJjNDE5NzcifQ"
         },
         {
           "resource": "repo://tests/e2e/guias-dofus.spec.ts#L711-L727",
@@ -168,11 +168,15 @@
     },
     {
       "id": "claim_97257267d10747ecaf729c5cca6600a5",
-      "statement": "The featured card of the menu's Dofus panel shows the eggs of the guides chosen in the Navegación global, falling back to the Turquesa, Esmeralda and Ocre eggs.",
+      "statement": "The Planificador card of the menu's Dofus panel, shown when the planner is open, carries the eggs of the guides chosen in the Navegación global, falling back to the Turquesa, Esmeralda and Ocre eggs.",
       "evidence": [
         {
-          "resource": "repo://src/components/site/nav.ts#L75-L79",
-          "version": "repo-lines-v1:sha256:feac3015dda721be25ec00abe8d6170690dae6978b416384f447ded15c0a9aa5:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzFiODRlZTQ5YjM0YjFhMjA4ZDM1ZjljNWI2NmU4NzhhMTRmYThkM2MzOTU1MGY5NTRjZWMxMzMxMjI0ZGU0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzZhZmY4ODczZjlhYTVkZDZjOWJkYjg3YzE0YTg4N2EwNzFhNmQ4YzJhNWVkNzc1MzUwMGI1M2EzOWZlNjVmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjJhMjAxNTA1YzVlYTdjYWYzYmJkMjdiNmE5MTI5OWQ4NjE2ZjU2ZDJlYTExYWUxZWFiMTA5MDQ0N2JhMGRlZiJ9"
+          "resource": "repo://src/components/site/MenuPanel.tsx#L22-L71",
+          "version": "repo-lines-v1:sha256:1d78aa4c4e55ea789331d1fe758ef41f6a0c691c3d13e6c61c949be1947f3d7f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmMTJkNmE1YzE0NzNlZjNhYmFlOGRiMDU5ZTgyZmM0OGExMzkyMzM1YTU2ZjgxMDNiOTE4NjIyMzBmOTgyYmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzNTU5OTVlYWUwMGJhODAyMTZhNWUwYmI5NWY4NTNlMGM5NWUyZjRhYjdmZTA5NTk4YmUyOGM1M2ViNjVjNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxMjQwNWU4MDU0MTE0M2I3MmZmZjYwY2MxZTJlYmRiOTc4MjQ4OTM0MzJkMjcxZWQzZDliMTRmNGRjYzBkMDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1NzI4YTIwZTVkYjc1MDFhZDEyZGQ3ZGQ5YWRiMWE5OTZmNzU2M2Y1OTdhODdjYjVhOGQxMzA3ZWEzNzI0YTQifQ"
+        },
+        {
+          "resource": "repo://src/components/site/nav.ts#L86-L90",
+          "version": "repo-lines-v1:sha256:7a5bef3715e385f8ed4c2a30c4846cd28e74a2631ca74522cc015f74cf47349e:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzFiODRlZTQ5YjM0YjFhMjA4ZDM1ZjljNWI2NmU4NzhhMTRmYThkM2MzOTU1MGY5NTRjZWMxMzMxMjI0ZGU0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzZhZmY4ODczZjlhYTVkZDZjOWJkYjg3YzE0YTg4N2EwNzFhNmQ4YzJhNWVkNzc1MzUwMGI1M2EzOWZlNjVmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjJhMjAxNTA1YzVlYTdjYWYzYmJkMjdiNmE5MTI5OWQ4NjE2ZjU2ZDJlYTExYWUxZWFiMTA5MDQ0N2JhMGRlZiJ9"
         },
         {
           "resource": "repo://src/lib/site-copy/navigation.ts#L86-L100",
@@ -327,6 +331,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-27T09:00:26.865Z"
   }
 }

@@ -80,10 +80,10 @@ sources:
     resource: repo://tests/unit/quest-guides-collection.test.ts
   - id: openwiki-source-d474a682c3ea9ebeaa53059c
     resource: repo://tests/unit/video-url.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Guide body blocks
@@ -132,6 +132,7 @@ The block is meant to be rendered by `VideoFacade`, which loads nothing from You
 
 ### Fight
 
+<!-- openwiki: broken internal link [../data/squarespace-import.md] file "../data/squarespace-import.md" does not exist. Fix the href or restore the target, then delete this comment. -->
 `FightBlock` is a fight in the guide (DESIGN.md, Monster chip and fight block): the DofusDB monsters you fight, each with a quantity. The sentence that introduces it ("Vas a empezar una lucha contra:") goes in the text block before it. The page renders the monsters with their images, which `pnpm data:quests` imports into Media for every monster a guide shows (see [DofusDB refresh](../data/dofusdb-refresh.md)). Imported guides turn their monster lists into fight blocks; see [Squarespace import](../data/squarespace-import.md).
 
 ### Table
@@ -148,7 +149,7 @@ On the page, `tableView` turns the stored block into what `GuideTable` (`src/com
 
 `StepBlock` is one step of the quest walkthrough (DESIGN.md, Steps). Its `body` offers rich text, image, video, callout, fight and table, but not another step, so steps never nest. A step has no title: the page never showed one. `x` and `y` are the step's main map position; when the step text does not already name them, they appear as a coordinates chip at the start of the step (`stepPin` in `src/lib/guides/step-nav.ts`). Coordinates the page moved from the prose onto one of the step's screenshots count as named, so the chip does not repeat them (see [Guide page](../frontend/guide-page.md)).
 
-The step title existed until the `20261107_143215_remove_step_title` migration. Before dropping the title tables, it moves every non-empty title into a new first text block of its step: a paragraph with the title in bold, the same shape the importer gives "ETAPA n:" markers. The step's other blocks move down one place. It does this in the guide and in all its versions, giving the new block the same ID in both.
+The step title existed until the `20261107_143215_remove_step_title` migration. Before dropping the title tables, it moves every non-empty title into a new first text block of its step: a paragraph with the title in bold, the same shape the Squarespace importer (retired in December 2026) gave "ETAPA n:" markers. The step's other blocks move down one place. It does this in the guide and in all its versions, giving the new block the same ID in both.
 
 A new quest guide does not start empty. The `body` field's `defaultValue` is `questStepTemplate` (`src/lib/guides/step-template.ts`): 15 steps (`TEMPLATE_STEP_COUNT`), each holding one rich text block and two image blocks, so Torre pastes the text and screenshots he prepared in advance, as he did on Squarespace. An `afterRead` hook returns a saved body with no blocks as an empty list, so the template only appears when a guide is created. The slots he does not fill go away on their own: the `dropEmptyStepsOnPublish` `beforeValidate` hook runs `withoutEmptySteps` on every write except a panel draft save, removing blank rich text (`isBlankRichText`: only empty paragraphs, line breaks or spaces) and images with no upload from each step, then any step left with no blocks and no coordinates. A step that was already empty and blocks outside steps stay as they are.
 

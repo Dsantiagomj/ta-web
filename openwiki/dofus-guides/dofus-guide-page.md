@@ -20,6 +20,8 @@ sources:
     resource: repo://src/components/game/game.css
   - id: openwiki-source-a19416c9f54c24ae8460b19b
     resource: repo://src/components/game/QuestDone.tsx
+  - id: openwiki-source-6b6e580c1a038dee5598f21f
+    resource: repo://src/components/site/own-pages.ts
   - id: openwiki-source-43a7e5a3bc1475d9018ffb02
     resource: repo://src/components/site/use-account-start.ts
   - id: openwiki-source-6c5141b803eb1f150eb8e36d
@@ -48,10 +50,10 @@ sources:
     resource: repo://tests/unit/dofus-guide-page.test.ts
   - id: openwiki-source-e5664fd020f70db255ed74ad
     resource: repo://tests/unit/dofus-sheet.test.tsx
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Dofus guide page
@@ -97,7 +99,7 @@ A guide in state `preparing` has no page: the query filters it out for visitors,
 - **Recompensas** (`rewardsView`, since 2026-12-07): every line of Torre's text that names a game item (`foldRewardNotes`) becomes that item, with its icon and quantity, linked to the published page with its name when there is one (`linkRewardItems`), and leaves the text; lists left empty are dropped, and when every line was an item no text remains. An item Torre hid stays in the text, and with no matching item the text is shown as is.
 - **Necesitarás** (`needsView`): groups with their rows. An item row takes the linked item's name and icon (with Torre's correction; a hidden item is dropped), or the typed name when no item is linked; a row with neither is dropped. A note row splits a leading «3 x» off Torre's text into `quantity` (`noteQuantity`), so the sheet draws it as «3 ×» in bold while the rest of the text stays as he wrote it. A note that is a dungeon note gets an icon slot with the boss of the dungeon it names, or the generic dungeon icon when it names no single one, as in «Necesitarás en total» on achievement pages; any other note of the «Combates» group is marked `combat`, for the combat icon. A note without quantity links the published page titles it names (several words only). A group with no rows is dropped, and with no groups the section is not rendered. The title is the guide's own or "Necesitarás", and the guide's `note` goes above the groups.
   - When every group has a group from the fixed list (see [Dofus guide data model](dofus-guide-data.md)), groups with the same group are merged and sorted in the list's order, each shown with its Spanish name. Inside a group, each part keeps Torre's subtitle above its rows, and loose rows of the same group run together. A subtitle that only repeats the group name («Combates» under Combates) is hidden; one like «1 x Mazmorra» shows as «1 × Mazmorra:». A lone «Otros» group without subtitles shows without a title.
-  - If any group has no fixed group (a migrated guide the import has not sorted yet), everything stays in its stored order, without moving rows.
+  - If any group has no fixed group (a migrated guide nobody has sorted yet), everything stays in its stored order, without moving rows.
 - **Parts**, in Torre's order:
   - An achievement shows its name, icon, a meta line (quests, level range, points) and its quest cards. With `pageQuests` checked, the cards come from the achievement page's `questRows` and `questCards` (see [Achievement page](../achievements/achievement-page.md)). With it unchecked (`hasOwnQuests`), they are Torre's rows (`torreRowCard`): his text as the title, linked to the row's visible guide with its giver and level; a row that links several guides («La fatalidad - El destino - La rivalidad») splits its text on « - », « o » or « / » and links each piece to its guide, with the lowest level and no NPC, or links the whole text to the first guide when the pieces do not match. A row Torre left without a link takes the link of the published page whose title is its text, never the guide itself (`withTitleLinks` with `linkCardTitles`). In a multi-guide row each link covers only its own text, not the whole row (no `::after`), so the link itself carries the keyboard focus ring, `--focus-width` (2px) in ink (WCAG 2.4.7). An achievement page that is not `published` is shown disabled with "En preparación"; its name links to Torre's old page when he gave a `link` (a site path, on his Squarespace origin), and otherwise has no link.
   - A metalogro is numbered ("Metalogro 1", in the order metalogros appear) and lists its achievements the same way.
@@ -115,7 +117,7 @@ A guide in state `preparing` has no page: the query filters it out for visitors,
 
 The parts are in `src/components/dofus/DofusGuideParts.tsx`. They reuse the achievement page's styles (`achievement.css`, classes `logro`, `lhead`, `lsheet`, `lneeds`, `lq`, `lnav`), two of its exported components (`SheetFold` and `NumberedQuests` from `AchievementParts.tsx`) and the guide components. What only the Dofus guide needs sits in the `dg-` rules of the same stylesheet, because the `/<slug>` route serves several page types and every extra stylesheet blocks the first paint.
 
-- `DofusHeader`: the achievement header (`lhead--logro`) with the egg in its slot on a glow in the Dofus color (`Picture` with `priority`, the LCP image), the title, the meta line with the tag pill and, on one row, the «Actualizado el» date (`UpdatedDate`, from `contentDate(guide).modified`) and the «Planificar este Dofus» button, a plain link to `/planificador?dofus=<slug>` (see [Dofus planner](../members/dofus-planner.md)). Nothing else goes in it.
+- `DofusHeader`: the achievement header (`lhead--logro`) with the egg in its slot on a glow in the Dofus color (`Picture` with `priority`, the LCP image), the title, the meta line with the tag pill and, on one row, the «Actualizado el» date (`UpdatedDate`, from `contentDate(guide).modified`) and the «Planificar este Dofus» button, a plain link to `/planificador?dofus=<slug>` (see [Dofus planner](../members/dofus-planner.md)). The view passes the slug, and so shows the button, only when the planner is open (`plannerOpen`, members mode on). Nothing else goes in it.
 - `DofusSheet`: the achievement sheet with Torre's parts. Prerrequisitos and Necesitarás are `SheetFold`s, closed in the HTML, open from 64rem through the CSS and the guides' island; Recompensas comes last, always visible. An empty part is not drawn.
   - Prerrequisitos: a `quest` line renders through the guide's `PrerequisiteRows` with the quest icon and its link; a `text` line is his rich text without a slot, in `--color-ink-2`.
   - Necesitarás: the guide's note, then one `DofusNeedGroup` per group (also drawn alone by the `/sistema` catalog for the panel thumbnails), its name as an `h3` and, per part, Torre's subtitle over one row per line. In each part the item rows go first (icon well, "N ×" in bold and the name as a `CopyName`, which copies it to search in the game, with Torre's remark after it) and the notes after them, each in Torre's order. A note row shows its quantity in bold and his text, its first paragraph on the same line; its slot is the dungeon boss (`kind="dungeon"`), the dungeon icon or the combat icon, and notes of other groups have no slot. On a tablet the folded sheet splits a list of seven rows or more into two columns, as on the achievement page.

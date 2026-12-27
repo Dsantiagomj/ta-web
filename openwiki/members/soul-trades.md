@@ -3,16 +3,17 @@ type: feature
 title: Soul trades (/intercambios)
 description: Soul trades (C2) behind TRADES_ENABLED, where members of one server swap the souls they have spare for the ones they lack through offers, counteroffers and a two-sided confirmation; its rules, timers, data, who is listed, API, lock order, blocks, reports, live notices and UI.
 tags: [members, trades, souls, premium, moderation, conversations]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
 sources:
   - id: openwiki-source-7fdb201877824d554f987403
     resource: repo://src/app/(frontend)/intercambios/page.tsx
   - id: openwiki-source-ea96e8aa8083836e01ca0041
     resource: repo://src/components/checklist/SoulsParts.tsx
+  - id: openwiki-source-d58eca813254ff8a783c195d
+    resource: repo://src/components/community/Landing.tsx
   - id: openwiki-source-89adbedeb13374903e7f2cfe
     resource: repo://src/components/site/use-page-slots.tsx
+  - id: openwiki-source-faeb43775665117dafa427eb
+    resource: repo://src/components/trades/MemberTrades.tsx
   - id: openwiki-source-ac51b82b5b28292b2fe4793a
     resource: repo://src/lib/board/safety.ts
   - id: openwiki-source-c3290456d3cb09cb7509ab79
@@ -25,6 +26,8 @@ sources:
     resource: repo://src/lib/members/device-report.ts
   - id: openwiki-source-0d30456024aefaadb609beee
     resource: repo://src/lib/members/schema.ts
+  - id: openwiki-source-55a33bc05ac9a9e853ca925e
+    resource: repo://src/lib/members/summary.ts
   - id: openwiki-source-50e9982f86ed137bcc82e82f
     resource: repo://src/lib/trades/account.ts
   - id: openwiki-source-faae5fec3eaf04df67aeb94a
@@ -71,7 +74,10 @@ sources:
     resource: repo://tests/integration/trade-safety-http.test.ts
   - id: openwiki-source-14323c41cf3df08ab3a420bc
     resource: repo://tests/unit/trades-route.test.tsx
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Soul trades (/intercambios)
@@ -159,7 +165,7 @@ Writes answer through `answer`: on success it tells the other person over the li
 
 ## Lock order
 
-Every write is one transaction that takes its locks in the same order as the board and account deletion (`src/lib/members/locks.ts`), so none waits for another that waits for it: the accounts (`holdMember`, own first), the member's comment turn (`lockMemberComments`, so their offers are counted one at a time and nothing of theirs goes out while the panel blocks them), the two characters by id (two trades that want the same last spare soul queue up), then the trade. Time, souls and blocks are read after the locks are held. Messages skip the characters, since they touch nobody's souls.
+Every write is one transaction that takes its locks in the same order as the board and account deletion (`src/lib/members/locks.ts`), so none waits for another that waits for it: the accounts (`holdMember`, own first), the member's comment turn (`takeTurn`/`takeHeldTurn` from `src/lib/comments/store.ts`, which take `lockMemberComments` and then check `isBarred`, so their offers are counted one at a time and nothing of theirs goes out while the panel blocks them), the two characters by id (two trades that want the same last spare soul queue up), then the trade. Time, souls and blocks are read after the locks are held. Messages skip the characters, since they touch nobody's souls.
 
 ## Blocks and reports
 
@@ -167,16 +173,16 @@ Every write is one transaction that takes its locks in the same order as the boa
 
 `mine.ts` shows a trade only to its two people; with a block between them, or the other person blocked by the panel, it does not exist for them. `reportTrade` (`safety.ts`) still works with a block between the two, so blocking someone does not stop a report of what was already read, and an account blocked by the panel can report too. One person can report only once, so nothing hides itself: the panel decides. Blocking a person from a trade uses the board's block route.
 
-The panel moderates trades in the comments queue (`/admin/comentarios?ver=intercambios`, see [Quest comments](quest-comments.md)): `moderation.ts` shows what was reported and a few surrounding messages, never the whole conversation or anything nobody reported.
+The panel moderates trades in the comments queue (`/admin/comentarios?ver=intercambios`, see [Quest comments](quest-comments.md)): `moderation.ts` shows what was reported and a few surrounding messages, never the whole conversation or anything nobody reported. The queue, the surrounding messages and the action types come from the shared helpers in `src/lib/conversations/moderation.ts`, the same the board uses; the seen and report routes parse their bodies through `readSeen` and `readReport` in `src/lib/conversations/http.ts`.
 
 ## Live notices and /api/me
 
-`announce.ts` tells the other person over the [live channel](../architecture/live-channel.md) (topic `intercambios`) after a confirmed write, only if they can still see the trade; blocks and reports send nothing. `announceModerated` tells both people when the panel hides, shows or deletes a message. `tradeNews` (`news.ts`: unread trades, turns waiting and the latest unseen step or message) travels in `/api/me` (`src/lib/members/account.ts`), so the account menu and the header's trade notice (`TradeNotice.tsx`, never shown on `/intercambios` and never at the same time as the board's) need no extra request.
+`announce.ts` tells the other person over the [live channel](../architecture/live-channel.md) (topic `intercambios`) after a confirmed write, only if they can still see the trade; blocks and reports send nothing. `announceModerated` tells both people when the panel hides, shows or deletes a message. `tradeNews` (`news.ts`: unread trades, turns waiting and the latest unseen step or message) travels in `/api/me` (`src/lib/members/account.ts`), so the account menu and the header's trade notice (`TradeNotice.tsx`, never shown on `/intercambios` and never at the same time as the board's) need no extra request. `unseenTrades` (the latest unseen step of each trade, newest first) also feeds the «Resumen» tab of `/cuenta` (`src/lib/members/summary.ts`).
 
 ## UI
 
 - **Souls checklist slot.** The souls checklist is ISR and leaves an empty `[data-trades]` slot (`SoulsParts.tsx`). `use-page-slots.tsx` downloads `TradeSlot` in its own chunk only when `/api/me` carries `trades` and the page has the slot. The button says what waits («Te toca responder», how many people fit, «Cambiar almas»); `marks.ts` paints «La ofrecen 3» on missing souls and «Ofreces 2» on spare ones on the checklist cards.
-- **Panel and page.** The side panel (`TradePanel`) and `/intercambios` (`TradesPage`) share the tabs «Gente», «Mis cambios» and «Mis almas», the offer form (`OfferForm.tsx`) and the trade view (`Trade.tsx`). `/intercambios` (`src/app/(frontend)/intercambios/page.tsx`) is `force-dynamic`, never indexed, 404 while off, and uses `requireMember` with the current view as `next`. «Ver en grande» and «Volver a la lista del Ocre» move between the two and keep the place (`way-back.ts`), as on the board.
+- **Panel and page.** The side panel (`TradePanel`) and `/intercambios` (`TradesPage`, loaded through the `React.lazy` wrapper `MemberTrades`) share the tabs «Gente», «Mis cambios» and «Mis almas», the offer form (`OfferForm.tsx`) and the trade view (`Trade.tsx`). `/intercambios` (`src/app/(frontend)/intercambios/page.tsx`) is `force-dynamic` and 404 while off. Its metadata comes from `placeMetadata` with `placeSeo.intercambios`: indexable only while accounts are open to everyone (`membersMode` `on`), `noindex` in beta. With accounts open, a visitor without a session on plain `/intercambios` gets `TradesLanding` (`src/components/community/Landing.tsx`, AU-32), which explains trades with an invented sample and links to the board when it is on; a specific view, or any view in the closed beta, goes through `requireMember` with the current view as `next`. «Ver en grande» and «Volver a la lista del Ocre» move between the two and keep the place (`way-back.ts`), as on the board.
 - `DESIGN.md` («Soul trades») holds the visual rules and copy.
 
 ## Data and the account
@@ -185,9 +191,9 @@ The panel moderates trades in the comments queue (`/admin/comentarios?ver=interc
 
 ## Tests
 
-- Unit: `trade-rules`, `trade-notice`, `trades-logic`, `trades-form`, `trades-route`, `trades-slot`, `trades-page`.
+- Unit: `trade-rules`, `trade-notice`, `trades-logic`, `trades-form`, `trades-route`, `trades-slot`, `trades-page`, `community-landing`.
 - Integration, against Postgres: `trade-match`, `trade-list-http`, `trade-offers-http`, `trade-confirm-http`, `trade-messages-http`, `trade-news`, `trade-safety-http`, `trade-moderation`, `trade-account-data`.
-- E2E (`cuentas` project): `cuentas-intercambios`.
+- E2E (`cuentas` project): `cuentas-intercambios`, `cuentas-comunidad` (the visitor landings).
 
 ## Related pages
 

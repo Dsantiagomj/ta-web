@@ -1,21 +1,9 @@
 ---
 type: feature
 title: Class and dungeon pages
-description: The `class-pages` and `dungeon-pages` collections where Torre edits his class builds and dungeon pages before they have a public page, how the menu's class and dungeon lists are built from them, and `pnpm import:section-pages`, which brings them from Squarespace.
-tags: [pages, payload, navigation, squarespace, import, classes, dungeons]
+description: The `class-pages` and `dungeon-pages` collections where Torre edits his class builds and dungeon pages before they have a public page, and how the menu's class and dungeon lists are built from them.
+tags: [pages, payload, navigation, squarespace, classes, dungeons]
 sources:
-  - id: openwiki-source-5b54a58d1b51cd490b0e7162
-    resource: repo://package.json
-  - id: openwiki-source-53ddc95dcdb8a37d238a41f3
-    resource: repo://scripts/import/import-section-pages.ts
-  - id: openwiki-source-f451bbab3eff1bfa322ae739
-    resource: repo://scripts/import/section-pages/catalog.ts
-  - id: openwiki-source-511b1e31acf93f80bd02f520
-    resource: repo://scripts/import/section-pages/convert.ts
-  - id: openwiki-source-7295db4ccc1c910ecc16cce8
-    resource: repo://scripts/import/section-pages/load.ts
-  - id: openwiki-source-8092c7bdb3b37e9aac9fb6ad
-    resource: repo://scripts/stale-pages-notice.ts
   - id: openwiki-source-e662deaf5fc4b6bc8b7128a5
     resource: repo://src/app/(frontend)/site-data.ts
   - id: openwiki-source-97b983a867f232780d665912
@@ -44,20 +32,16 @@ sources:
     resource: repo://src/lib/site/cached-read.ts
   - id: openwiki-source-01f990e0303471b855257171
     resource: repo://src/lib/site/data-cache.ts
-  - id: openwiki-source-0b53d378630fd717d81b69e3
-    resource: repo://tests/integration/import-section-pages.test.ts
   - id: openwiki-source-f388fec8a6ac97cf6b55ef10
     resource: repo://tests/integration/section-pages.test.ts
-  - id: openwiki-source-cbfdd601d5c8dfa2a2fbdf36
-    resource: repo://tests/unit/import-section-pages.test.ts
   - id: openwiki-source-bd71cec4b2724179748d174d
     resource: repo://tests/unit/section-nav.test.ts
   - id: openwiki-source-ead0a954a62073d6b4b2a256
     resource: repo://tests/unit/section-pages-collections.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Class and dungeon pages
@@ -97,23 +81,15 @@ The delete guard counts a class page's build images and body images, and a dunge
 
 `readSectionNav(payload, collection)` (`src/lib/section-pages/queries.ts`) reads as a visitor (`overrideAccess: false`, `draft: false`, `_status` published) only the fields the menu needs. The layout loads both collections through `loadSectionNav` in `src/app/(frontend)/site-data.ts`, through `cachedList` (`src/lib/site/cached-read.ts`) under the `section-pages` tag (`SECTION_PAGES_TAG`, `src/lib/section-pages/cache.ts`) for a day (`DATA_CACHE_REVALIDATE`); writes from outside the server, such as the import, show within that day or after a restart of the web service. Today the menu only shows how many classes and dungeons there are, in the Clases and Mazmorras phrases; the sections themselves start as «Próximamente» in «Navegación». See [Site header, footer and search](../frontend/site-shell-and-search.md) and [Site settings, index texts and navigation](../cms/site-copy.md).
 
-## Importing from Squarespace: `pnpm import:section-pages`
+## Where the content came from
 
-`pnpm import:section-pages [--from <folder>] [--apply] [--remote] [--production]` (`scripts/import/import-section-pages.ts`) brings Torre's class and dungeon pages into the two collections.
-
-- **Catalog.** `CLASS_CATALOG` and `DUNGEON_CATALOG` (`scripts/import/section-pages/catalog.ts`) list each page's Squarespace slug, its title and whether it starts in the menu. The two Nawidad bosses and the Palacio de Dientinea (Squarespace slug `pagina-nueva`) are imported out of the menu, as today's menu does not link them. The `/clases-1` index is not imported: it is an image grid that waits for the section's design.
-- **Reading.** Each page is downloaded from Torre's site with a 30-second timeout (a 404 counts as missing), or read from `<folder>/<slug>.html` with `--from`. `convertDungeonPage` reads a dungeon page like a standalone page: its text, screenshots and videos in order, with its heading as the title. `convertClassPage` does the same and then turns every image under a heading that is only «PVM» or «PVP» into a build with the link Torre put on the image (`parsePage` now keeps an image block's link, see [Squarespace import](../data/squarespace-import.md)). Text after the builds ends the list and stays in the text, and a video between builds goes to the text, both noted as oddities.
-- **Loading.** `loadSectionPages` (`scripts/import/section-pages/load.ts`) reuses the standalone pages loader's helpers. A missing page is created as a draft «En preparación» with its `legacyHref`, its catalog `inMenu` and an `importSnapshot`. A slug another collection or the redirect table already uses is reported and not created. On a rerun, each field (`title`, `body`, `seo`, `legacyHref` and, for classes, the builds) is rewritten only while it still matches the last snapshot; a field Torre changed is kept and reported. Every write is a draft, so nothing reaches the site until Torre publishes, and the state, «Sale en el menú» and «Nombre en el menú» are never touched after creation.
-- **Images.** Screenshots and builds go to Media once each, by their Squarespace URL. The loader first decides with what is already in Media and uploads only what it will write; a build image that cannot be downloaded is left out and noted.
-- **Safety.** Without `--apply` it only counts and reports. Before Payload starts, `databaseScriptRefusal` requires `--remote` for a non-local database and `--production` in production, and `noticeStalePagesOnExit` (`scripts/stale-pages-notice.ts`) arranges for the script to warn at exit, only when it saved something visitors see, that pages the site already stored keep the old content until the web service restarts or a day passes. The report lists, per collection, what was created, updated and unchanged, the images, the oddities, the fields Torre's edits kept, the pages missing from Squarespace and the slugs already taken.
+Torre's class and dungeon pages were brought from Squarespace before the cutover by `pnpm import:section-pages`, which created each one as a draft «En preparación» with its Squarespace link, its catalog «Sale en el menú» and the hidden `importSnapshot` that still guards deletion. That script, its catalog and its tests were retired on 2026-12-25 with the rest of the Squarespace importer (commit `f861d3e0` is the last one that has them); the pages are now edited only in the panel.
 
 ## Tests
 
 - `tests/unit/section-pages-collections.test.ts`: the panel group, drafts and versions, access, the shared slug space and redirects, cache expiry, the refused «Publicada», `legacyHref` only while preparing, the menu fields, the body blocks, SEO, the hidden snapshot, the builds and the DofusDB dungeon link.
 - `tests/unit/section-nav.test.ts`: `sectionNavLinks` with no documents, preparing and published documents, an entry taken out of the menu or renamed, and a new entry.
 - `tests/integration/section-pages.test.ts`: visitors read only published documents, the menu read, an editor not deleting imported pages, the shared slugs, and «Publicada» refused against a real database.
-- `tests/unit/import-section-pages.test.ts`: the catalog, image links, a builds page (title, PVM and PVP builds in order, a build without a link, text outside the builds) and a dungeon page, on fixtures in `tests/fixtures/section-pages/`, which Prettier ignores.
-- `tests/integration/import-section-pages.test.ts`: a dry run writing nothing, a class created with its builds and Squarespace link, a dungeon created out of the menu, an idempotent rerun, and Torre's edits surviving a reimport.
 
 ## Related pages
 
@@ -121,4 +97,3 @@ The delete guard counts a class page's build images and body images, and a dunge
 - [Collections and access](../cms/collections.md)
 - [Site header, footer and search](../frontend/site-shell-and-search.md)
 - [Site settings, index texts and navigation](../cms/site-copy.md)
-- [Squarespace import](../data/squarespace-import.md)

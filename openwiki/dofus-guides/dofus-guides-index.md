@@ -20,6 +20,8 @@ sources:
     resource: repo://src/components/dofus/index-island-strings.ts
   - id: openwiki-source-10b141fabd87c71d7f0b8fd3
     resource: repo://src/components/game/quest-done-island.ts
+  - id: openwiki-source-045fed3a1ba016ea0c5e122a
+    resource: repo://src/components/site/MenuPanel.tsx
   - id: openwiki-source-39afe86b52965c905da37bef
     resource: repo://src/components/site/nav.ts
   - id: openwiki-source-8ee08d6dad2de50091dcaa78
@@ -56,10 +58,10 @@ sources:
     resource: repo://tests/unit/dofus-index-view.test.ts
   - id: openwiki-source-b9fc2eac8ee9b162727decdc
     resource: repo://tests/unit/dofus-nav.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Dofus guides index and menu
@@ -105,7 +107,7 @@ The server renders every card with `data-search` and `data-tag`. On each change 
 
 The frontend layout loads `loadDofusNav` (`src/app/(frontend)/site-data.ts`) alongside the guide counts. It runs `readDofusList` and `dofusNavItems` (`src/lib/dofus-guides/nav.ts`) under the `dofus-guides` cache tag. Each item has the Dofus name, the egg at its 128 px size (it is drawn at 44 px at most), and a link to `/<slug>` only when the guide's state is `published`.
 
-- The Dofus section of the header links to `/guias-dofus`, and its panel shows every Dofus in Torre's order as an egg grid: published ones are links; the rest have no link, `aria-disabled` and a screen-reader "En preparación". "Ver todas las guías de Dofus" goes to the index. The panel's featured card shows three eggs chosen by Torre in the «Navegación» global (the published guides' eggs, falling back to Turquesa, Esmeralda and Ocre); see [Site settings, index texts and navigation](../cms/site-copy.md).
+- The Dofus section of the header links to `/guias-dofus`, and its panel shows every Dofus in Torre's order as an egg grid: published ones are links; the rest have no link, `aria-disabled` and a screen-reader "En preparación". "Ver todas las guías de Dofus" goes to the index. When the planner is open, the panel also shows the Planificador card (`PlannerCard` in `MenuPanel.tsx`) with three eggs chosen by Torre in the «Navegación» global (the published guides' eggs, falling back to Turquesa, Esmeralda and Ocre); see [Site settings, index texts and navigation](../cms/site-copy.md).
 - The site search index (`readSearchIndex`, `src/lib/search/read-index.ts`) passes the same `dofusNavItems` through `searchIndex` (`src/components/site/nav.ts`), which keeps only the Dofus with a link, so a Dofus in preparation is never found.
 
 See [Site header, footer and search](../frontend/site-shell-and-search.md).

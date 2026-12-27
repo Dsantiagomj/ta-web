@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4c47e978d88b32850ab8177640281b726bb9292182c482f46db3793ce7085856",
+  "pageVersion": "sha256:44fd522308eb7515184ffb7aa2e531159449742fa7bd9ad69181e04490c6c447",
   "claims": [
     {
       "id": "claim_b4362eed31424aac9b09224480f137a4",
@@ -127,62 +127,6 @@
       ]
     },
     {
-      "id": "claim_1edeea970fc8446e927267add41b7daf",
-      "statement": "pnpm import:section-pages reads each catalog page from Torre's site or from a --from folder, refuses remote or production databases without their flags, and without --apply only counts and reports.",
-      "evidence": [
-        {
-          "resource": "repo://package.json#L47-L47",
-          "version": "repo-lines-v1:sha256:785cb2105a5339ce273e41f28a639f2ef3bb0689a4822f825821e0ba1c450ec5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzg1Y2IyMTA1YTUzMzljZTI3M2U0MWYyOGE2MzlmMmVmM2JiMDY4OWE0ODIyZjgyNTgyMWUwYmExYzQ1MGVjNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzg1Y2IyMTA1YTUzMzljZTI3M2U0MWYyOGE2MzlmMmVmM2JiMDY4OWE0ODIyZjgyNTgyMWUwYmExYzQ1MGVjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTg2ZjYzNDE1OWViM2RlMmFjYThjY2FiMjE4M2ZkMjZiY2E5OTNhOGZkMTAzNTIwMmYwOTVhMzYyMzJhZGE1YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGExYmNmNjk3NTcwYTgxNzU4Y2Q3NWQ0NDZiYzY0YmE5ZGZkNzcxMzhiODg1MTM3Y2ExODU4NjI1MWM5NDNiZCJ9"
-        },
-        {
-          "resource": "repo://scripts/import/import-section-pages.ts#L1-L120",
-          "version": "repo-lines-v1:sha256:e082ca817ae50197a83a9a76a73113f662b77dc604617a14845ce933156d78fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmYzdkZGEyZmVlZmQxNTFjMTE2MjlkNmIxMmQ0NjBkZjM0NTBjMjEzZWNjZmU3YWNlNDEyZDkxZDczNTIxNGIwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
-        }
-      ]
-    },
-    {
-      "id": "claim_2111eb9845104d51b8f6bd1ed1f53e28",
-      "statement": "The catalog lists the 19 class pages with their Squarespace slugs and the dungeon pages, importing the two Nawidad bosses and the Palacio de Dientinea out of the menu.",
-      "evidence": [
-        {
-          "resource": "repo://scripts/import/section-pages/catalog.ts#L1-L56",
-          "version": "repo-lines-v1:sha256:9a582465d76b982ce76bbdda780bd1d4bb4b15a1008043fa0f5a25543c8d7774:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwNjRmODkyYzg4NDY5MDAxMTkyYmE0ZDM2YjIzMGZhYWY1YjA5MjZmZmNiYjkzZWNiNmI5MGExMGQ0ZDU3ZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        },
-        {
-          "resource": "repo://tests/unit/import-section-pages.test.ts#L30-L80",
-          "version": "repo-lines-v1:sha256:64b839c4d4fa56a019af73040f432527cd02c8601ae4e248183238816776220a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1NmIzYzNmZTM3NjdiMzc4OGQ3MWEzOWMzMjY2YjRmZTZhNjZmYmIwMzU0NTJiNDk1MzNkOTAyNjAzNWM2NDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhZTkzMjYyMmNhNmVkOWZhYzRhYjYzMjEwNzllOWMwYTkxMmE1NjE0ODQ2OTQyYjgxNTQ3MTI4YTg1NmY4YjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1N2E2ZjFkMDkzODk5YjM3NmRkYjFkOTA0ODVhMjJiOTM0MTZmYTQwOGYxOWYzMzYzMDBiYmUwODQ2MjcxNzYifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_4308cc343dff4278bbecd6ce6accfa44",
-      "statement": "convertClassPage turns each image under a heading that is only PVM or PVP into a build with the image's link, keeping text after the builds and videos between them in the body as oddities; convertDungeonPage reads a dungeon page like a standalone page.",
-      "evidence": [
-        {
-          "resource": "repo://scripts/import/section-pages/convert.ts#L1-L73",
-          "version": "repo-lines-v1:sha256:7b598ac49d7e6b365520b2b0f4a1e1f15d99c61fd32e2b9d31094103a75474df:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5ZDUzYjFjMDVlY2I1Zjk2OTUwM2MwMTJiZDU3NTQzZTIyYTIyNDMyNjI2NWUwMGFiYWYwYzNiYzFlMGFlNWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        },
-        {
-          "resource": "repo://tests/unit/import-section-pages.test.ts#L91-L150",
-          "version": "repo-lines-v1:sha256:b099e3836a8b4ec1418e95e9a33990128e33183603106856b39abcf92033d5a4:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZWI1MDZlZWQ1MzBjYTU1OTllZjFjN2MxOWMyM2FkN2NiY2Y1ZDU2M2U1MjhhYjY2YmU0ZjJmNTVmM2ExMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4NTRiY2EwOWYzYjU0ZDkxOTllNWY5MjU3YzJjZWFlYWZhYzc1Y2YyZTJiODE2MzdjZTRmZGMzODY5MDc0NTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiNDEwNTE3NmE2NDRiOGJlYzI4MTY3ZDQwMTc5NjZjY2FhNDVmMzAxZDRlNGVmOTRiMjNiYzA1MDM2ODBhY2YifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_74e78d481768424eab716af5a7d1912d",
-      "statement": "loadSectionPages creates a missing page as a draft En preparación with its Squarespace link, catalog inMenu and import snapshot, skips a slug another collection uses, and on a rerun rewrites only fields that still match the snapshot, keeping Torre's edits and never touching state or menu fields after creation.",
-      "evidence": [
-        {
-          "resource": "repo://scripts/import/section-pages/load.ts#L1-L225",
-          "version": "repo-lines-v1:sha256:ae686bf816f673eead125c9741e86b5ed3b1371d60be076cccd5746164b7c11e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjI1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4ZWE3M2E2NWJjMGI5YjdlMjgwN2Y2YzQ1YzkxY2M2MjczNzgxOThiNWM4ZDlmYWE5N2EyMzFiZGNkOTg4ZThjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
-        },
-        {
-          "resource": "repo://tests/integration/import-section-pages.test.ts#L108-L165",
-          "version": "repo-lines-v1:sha256:c882573859ac8d9fcd4c4047cdbe305f456563c38760d8238dfa1d634bccaa07:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0NDgxZjRlNTFmYTA0MjNhZWY4ODMwMDIxY2QxZjBlNTFjZGMwMDAwODljOWJiMmI4OTgyMTQ4Mjc2YTVkNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwYTI2ZjEzZjc2ZmE1OTM5MzkzZjg2ZWYyMzNlZTA0OWM1OWFjNzQ2ZTAxNTAxOTFiZDU2YmJlZmFiZWJkZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        }
-      ]
-    },
-    {
       "id": "claim_8864a104899e45dc98a43e62ebe12baa",
       "statement": "The class and dungeon page body offers the same blocks as quest guides, the table block included.",
       "evidence": [
@@ -205,24 +149,10 @@
           "version": "repo-lines-v1:sha256:d277578ea3fa833c91cb7b59ffd85f69b247aee7470d5f8878df3c67f881ae9a:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2ODA1NDJiMTYyODkyZmI2ZTA4MWRhNTc3NDk2Y2FhNThjODAwZTgwNmQ0ZTQwNDQwYWYxMDNkYzAwZTUxMzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxMGY1NDRiOTJjNDk1ZjFkNDcyYmE0MjUzNWM5MzhkZmNjZWY3ZjEzZTJhMTlmYjRmNjQ3ZDU5OTE2N2ZhZTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1MGE1ODliYmEzNjUzMjc1ZTBmYmFmYWFkN2NmYWZiYjFlMzA5MWEyOTlmZDdkOTNhY2E1YjgxNzhlNDdhMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxZjhhMDVkM2JiNmI3ZGU0OTBjMWQ4NThiNzA3OTlkMDAyNWZmNzMzYTY4ZmQxMzY2MDkzNmE5ODdmODBjMzUifQ"
         }
       ]
-    },
-    {
-      "id": "claim_8070a9c6627f4e8cbb48e9c52df9d6ef",
-      "statement": "pnpm import:section-pages calls noticeStalePagesOnExit before Payload starts, so at exit it warns that pages the site already stored keep the old content until the web service restarts or a day passes, only when it saved something visitors see.",
-      "evidence": [
-        {
-          "resource": "repo://scripts/import/import-section-pages.ts#L40-L46",
-          "version": "repo-lines-v1:sha256:119deed153f5b1a19f18541d67de6ba3d4bfc1f13bccd53e95e206f775d8dd30:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzE5OGU4ZmU5ZTgzZTI5OTUwYmFkZWYzNWQ2ZGQyZThkOGUzZGQyNDhlYWI5YTc3NWIzNjE3OTU3MTBhZDQyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjgyNGRkNzA2ZTdmNjM5YTAwZjczNGQ5NzFmZjY3NjA3YjZkODY5YTVkYjYyYzNlZWM3N2MwYzNlMTIyMWJmZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjRjNWY5ZmU0OTMxMzgyNWRlMDlkOWMyYzE1YzA3ZDc0ODQyZDNmNWJmMDIxYTc4NDA4NzIyN2NkODM2ZTc1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzJjNGNhYWRiZDM5MGFiMGVlOTQyNGY2MTFhY2I4YzU4ODU1NzhkNzdiMmQyNmJkODUwOWM5YmFiMzJiOWUyZSJ9"
-        },
-        {
-          "resource": "repo://scripts/stale-pages-notice.ts#L1-L28",
-          "version": "repo-lines-v1:sha256:bdb8638e12e199c7d990318823e88364b27e79f1ae40029b89805b4a6fe5987d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiMjYwZjRiODQ4MTAyOWExZTY5ZDJkYjkzMmJmYzQ4ZTIzYzVhNzM1YTYzMWViY2M4YWM2MDNlOWRlNWU2ZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        }
-      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-27T09:00:26.865Z"
   }
 }

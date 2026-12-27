@@ -54,10 +54,10 @@ sources:
     resource: repo://src/lib/saved-guides/http.ts
   - id: openwiki-source-8e3281e24ef5c9bb646bbcf3
     resource: repo://src/lib/saved-guides/store.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Saved guides and offline copies
@@ -67,7 +67,7 @@ A Premium member can save quest guides to their account (PREM-14). Each device t
 ```
 quest header slot ──► SaveGuide (portal) ──► PUT/DELETE /api/guardadas/[id] ──► member_saved_guide
                                                    │
-AccountButton ──► startOffline ──► GET /api/guardadas ──► syncDevice
+AccountButton ──► startOffline ──(list wanted or device behind)──► GET /api/guardadas ──► syncDevice
                                                    │        └─► saveCopy: fetch page (no cookies) ─► Cache Storage
                                                    ▼
                       navigation without network ──► public/sw.js ──► saved copy, or /sin-conexion
@@ -81,7 +81,7 @@ AccountButton ──► startOffline ──► GET /api/guardadas ──► sync
 
 | Route | Checks and answers |
 | --- | --- |
-| `GET /api/guardadas` | Accounts on (404), session (401). Returns `{ plan, guides }`: only guides still published in Payload, newest first, each with slug, title, zone, level, `savedAt`, `updatedAt`, `updated` and `changeNote`. |
+| `GET /api/guardadas` | Accounts on (404), session (401). Returns `{ plan, key, guides }`: only guides still published in Payload, newest first, each with slug, title, zone, level, `savedAt`, `updatedAt`, `updated` and `changeNote`, built by `listSavedGuides`; `key` is `savedGuidesKey` of that list, the same key `/api/me` carries. |
 | `PUT /api/guardadas/[id]` | Accounts on (404), same-site `Origin` (403), session (401), 60 changes per minute (429 with `Retry-After`), numeric id (404), Premium (403 `premium_required`), published guide (404 `unknown_guide`), cap (409 `saved_limit`). Answers 201 the first time and 200 when already saved. |
 | `DELETE /api/guardadas/[id]` | Same checks up to the id; no Premium needed, so a lapsed member can still empty their list. Answers 204, also when repeated. |
 | `POST /api/guardadas/[id]/visto` | Same checks up to the id; sets `seen_at` to now and answers 204. |
@@ -94,7 +94,7 @@ Saving is Premium; listing and removing are not, so the list stays in the accoun
 
 The alert shows in three places:
 
-- **Account menu**: `AccountButton` listens to the offline snapshot and shows a dot on its button and next to «Guías guardadas» when any saved guide is `updated` (see [Site shell and search](../frontend/site-shell-and-search.md)).
+- **Account menu**: `AccountButton` shows a dot on its button and next to «Guías guardadas» when any saved guide is `updated`: it takes that from `saved.updated` in `/api/me` (`savedGuidesNews`, Premium only) and lets the offline snapshot's list correct it once a page has fetched the list (see [Site shell and search](../frontend/site-shell-and-search.md)).
 - **`/guardadas`**: updated guides come first with an «Actualizada» tag.
 - **The guide**: below the Save button, «Torre actualizó esta guía el …, después de tu última visita» with the note if Torre wrote one. Seeing it posts `/visto` and asks for a new sync so the dot turns off; the note stays until the member leaves the page.
 
@@ -111,7 +111,7 @@ The ISR quest header only renders an empty slot, `[data-save-guide]` with the gu
 
 ## Offline copies on the device
 
-`src/lib/offline/start.ts` runs in the browser, started by `AccountButton`'s `useAccountStart` hook (`src/components/site/use-account-start.ts`) when the member has Premium or the device still holds offline state. A list request that does not come back whole changes nothing on the device. It re-syncs when the network returns, when the tab becomes visible after 30 minutes, and on `ta-web:offline-sync` (save, remove, the switch). Only one tab syncs at a time through the `ta-web:offline-sync` Web Lock, and a request during a run queues one more run. Each step publishes a snapshot on `ta-web:offline-changed` for the button, the menu and the list.
+`src/lib/offline/start.ts` runs in the browser, started by `AccountButton`'s `useAccountStart` hook (`src/components/site/use-account-start.ts`) when the member has Premium or the device still holds offline state. On page load it fetches `/api/guardadas` only when the open page shows the list (`/guardadas` and the Save button call `wantSavedGuides` through `useOfflineSnapshot`) or when this device is behind: `upToDate` compares the list key stored in `ta-web:offline` with `saved.key` from `/api/me` (a short SHA-256 of the saved guides' ids and slugs, empty for none) and checks that no copy is missing or stale, so most pages make no extra request. A list request that does not come back whole changes nothing on the device. It re-syncs when the network returns, when the tab becomes visible after 30 minutes, and on `ta-web:offline-sync` (save, remove, the switch). Only one tab syncs at a time through the `ta-web:offline-sync` Web Lock, and a request during a run queues one more run. Each step publishes a snapshot on `ta-web:offline-changed` for the button, the menu and the list.
 
 `syncDevice` (`src/lib/offline/sync.ts`):
 
@@ -119,7 +119,7 @@ The ISR quest header only renders an empty slot, `[data-save-guide]` with the gu
 2. With Premium it does nothing while the device switch is off or the browser is offline. Otherwise it registers `/sw.js` (scope `/`, `updateViaCache: 'none'`), refreshes the copy of `/sin-conexion` and of each saved guide that is missing, whose slug changed, or that is older than 6 hours (`REFRESH_MS`), and then prunes pages and assets no saved guide uses.
 3. After each download it checks the device still wants copies: another tab may have turned the switch off or signed out meanwhile, and then it clears what it just wrote.
 
-A failed guide keeps its previous copy and is retried on the next sync; a failed fallback page does not stop the guides. `ta-web:offline` records whether the switch is on and, per guide id (the slug can change), the slug, title, time and asset URLs of its copy.
+A failed guide keeps its previous copy and is retried on the next sync; a failed fallback page does not stop the guides. `ta-web:offline` records whether the switch is on, the list key it last finished downloading (set only when every saved guide has its copy) and, per guide id (the slug can change), the slug, title, time and asset URLs of its copy.
 
 `saveCopy` (`src/lib/offline/copies.ts`) fetches the public page with `credentials: 'omit'`, so a copy never contains account data, and fails without storing anything unless the answer is HTML. It reads the HTML and stylesheets with regular expressions (`src/lib/offline/assets.ts`): from the site it keeps scripts, styles, fonts and images, plus the fonts and backgrounds a stylesheet references; from other origins only images (Media), never a third-party script. Up to four files download at a time. Images from other origins are requested with CORS, falling back to an opaque response, and an opaque copy is replaced once CORS works. A file that fails or exceeds the quota is skipped. Guide copies get an «Sin conexión» strip as the first child of `<body>`, which React 19 leaves in place when hydrating. Pages go to `ta-offline-pages-v1` and files to `ta-offline-assets-v1`, the names `public/sw.js` also uses.
 

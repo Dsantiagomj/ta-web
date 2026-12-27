@@ -28,6 +28,8 @@ sources:
     resource: repo://scripts/lhci-env.ts
   - id: openwiki-source-95f46342bb37caacc4ce1dbc
     resource: repo://scripts/lhci.ts
+  - id: openwiki-source-79bd1fcbc3a1d0c1d9f5aa2d
+    resource: repo://scripts/refresh-game-data-task.ts
   - id: openwiki-source-13a4a70459b559cdd8e4d8fd
     resource: repo://scripts/refresh-game-data.ts
   - id: openwiki-source-b6d2ac28f484617caef7e1ad
@@ -116,10 +118,10 @@ sources:
     resource: repo://tests/unit/dofusdb-write-concurrency.test.ts
   - id: openwiki-source-6d7290acd85912e8a5ebb6cc
     resource: repo://tests/unit/railway-config.test.ts
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Environment configuration
@@ -221,7 +223,7 @@ Each group of variables has one small resolver function that takes an `env` reco
 
 ### DofusDB write concurrency
 
-`writeConcurrencyFromEnv` reads `DOFUSDB_WRITE_CONCURRENCY` for `pnpm data:refresh` (`scripts/refresh-game-data.ts`; `pnpm data:quests` is an alias). Empty or unset gives `DEFAULT_WRITE_CONCURRENCY`, 8. Any value that is not a whole number of at least 1 (`0`, `-2`, `1.5`, `ocho`) throws instead of falling back to the default. The script reads it before starting Payload, so a typo fails at once. Each concurrent write holds one connection from the Postgres pool, whose `max` is 10 (pg's default, written out in `src/payload.config.ts` because during a deploy two webs share the database with `game-data` and the backup), so `.env.example` advises staying at 9 or below. See [DofusDB game data refresh](../data/dofusdb-refresh.md#write-concurrency).
+`writeConcurrencyFromEnv` reads `DOFUSDB_WRITE_CONCURRENCY` for `pnpm data:refresh` (`scripts/refresh-game-data-task.ts`, which `scripts/refresh-game-data.ts` loads before it starts Payload; `pnpm data:quests` is an alias). Empty or unset gives `DEFAULT_WRITE_CONCURRENCY`, 8. Any value that is not a whole number of at least 1 (`0`, `-2`, `1.5`, `ocho`) throws instead of falling back to the default. The script reads it before starting Payload, so a typo fails at once. Each concurrent write holds one connection from the Postgres pool, whose `max` is 10 (pg's default, written out in `src/payload.config.ts` because during a deploy two webs share the database with `game-data` and the backup), so `.env.example` advises staying at 9 or below. See [DofusDB game data refresh](../data/dofusdb-refresh.md#write-concurrency).
 
 ## Railway variable declarations
 

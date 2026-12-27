@@ -4,10 +4,6 @@ title: Checklists index
 description: How /checklists renders every checklist as a row of posters (art from each checklist's index card, ink color checked for contrast, the «???» teaser from the checklists-index global), the one cached read it shares with the menu, and the island that tilts posters and loads the progress engine and the poster progress endpoint only when the browser has saved progress.
 tags: [checklists, index, posters, progress, island, performance]
 sources:
-  - id: openwiki-source-095e24824745f80306ff1562
-    resource: repo://scripts/import/checklists/cards.ts
-  - id: openwiki-source-36d8bf7e37d841ba67a15d0b
-    resource: repo://scripts/import/import-checklist-cards.ts
   - id: openwiki-source-8ef83526baab66750f3eb1a4
     resource: repo://src/app/(frontend)/checklists/%5B%5B...ruta%5D%5D/page.tsx
   - id: openwiki-source-93873b18f46661549e12a3c0
@@ -28,8 +24,8 @@ sources:
     resource: repo://src/components/checklists/posters-ui.ts
   - id: openwiki-source-228a8245f897217ca3242367
     resource: repo://src/components/home/ChecklistsSection.tsx
-  - id: openwiki-source-c14e2eaf43bf9b58d0d2bc3e
-    resource: repo://src/components/site/menu-sections.ts
+  - id: openwiki-source-2cc8eb0a6e64c06ca79b4ada
+    resource: repo://src/components/site/MenuContent.tsx
   - id: openwiki-source-39afe86b52965c905da37bef
     resource: repo://src/components/site/nav.ts
   - id: openwiki-source-6bf04cbb0aa0ee8a237c4b83
@@ -58,15 +54,15 @@ sources:
     resource: repo://tests/e2e/checklists-index.spec.ts
   - id: openwiki-source-bf0358ac0653930e90e96da5
     resource: repo://tests/unit/checklist-poster-progress-endpoint.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Checklists index
 
-`/checklists` lists every published checklist as a row of posters, in Torre's order, like the hub of his old Squarespace site. The header search finds every one of them; the header's Dofus panel, the phone menu and the home page show only the first three (`featuredChecklists` in `src/components/site/nav.ts`, `FEATURED_CHECKLISTS = 3`, decided 2026-11-30 so the panel stays short), so Torre picks which ones by ordering them, and «Ver todas las checklists» leads to the rest here. Each checklist's own page is covered in [Checklist page](checklist-page.md) and [Souls checklist](souls-checklist.md).
+`/checklists` lists every published checklist as a row of posters, in Torre's order, like the hub of his old Squarespace site. The header search finds every one of them; the header's Checklists panel, the phone menu and the home page show only the first three (`featuredChecklists` in `src/components/site/nav.ts`, `FEATURED_CHECKLISTS = 3`, decided 2026-11-30 so the panel stays short), so Torre picks which ones by ordering them, and «Ver todas las checklists» leads to the rest here. Each checklist's own page is covered in [Checklist page](checklist-page.md) and [Souls checklist](souls-checklist.md).
 
 ## One cached read
 
@@ -120,18 +116,14 @@ Each model also carries the `name` the menu shows for that checklist and its `eg
 
 `readPosterModels` (`src/lib/checklists/poster-models.ts`) builds them from `readPublishedChecklist`, the same cached read as the checklist page, so it repeats no work. The endpoint itself caches under the `checklists` tag, sends the JSON plain for Next to compress, and lets the browser keep it for five minutes, with an hour of `stale-while-revalidate`. `posterPct` (`src/lib/checklists/poster-progress.ts`) computes the percentage with `checklistModel` and `progressPct` for steps and `soulsPct` for souls (see [Checklist progress engine](progress.md)).
 
-## Card art import
+## Card art
 
-`pnpm import:checklist-cards --from <silvestre-checklist> [--apply] [--remote] [--production]` (`scripts/import/import-checklist-cards.ts`) brings the poster art of the old hub: the scene, NPC and framing of each catalog entry with a `card`, and the scene and egg of the teaser. It runs after `pnpm import:checklists`.
-
-`loadChecklistCards` (`scripts/import/checklists/cards.ts`) uploads each image to Media once (keyed through `media.gameAsset`, like the checklist art) and fills the card fields. It imports a card `color` only for an entry without a Dofus guide (the rush's gold); otherwise the color stays empty and the poster uses the Dofus guide's. It writes the `crown` as the catalog's Dofus guide slugs resolved to IDs in order; if any of them is missing, it writes no crown and reports the missing guides, since half a crown would move the eggs. Lists compare by content and order when deciding whether Torre changed a field. It also sets the hub's name («Dofus Ocre») when the stored name is still the one `pnpm import:checklists` wrote.
-
-Reruns follow the import rule: a field changes only while it still equals what the last import wrote (`importSnapshot`, `card` on the checklist and `teaser` on the global). A field that already had a value with nothing imported before is Torre's and stays. A checklist with a draft in progress is decided twice: the published version against the published values, and the draft against the draft, so Torre's unpublished edits are not published. To write both, `writeAroundDraft` restores the published version, publishes it with its changes and then saves the draft again, whole, so the draft stays the latest version. If a step fails halfway, it saves the draft again as it was, so it is still the latest, and the import fails; if even that fails, the error names the draft version to restore in the panel. Without `--apply` it only counts. It refuses remote and production databases without their flags.
+The poster art of the old hub (each card's scene, NPC and framing, the rush's gold `color` and crown, and the teaser's scene and egg) came over once through `pnpm import:checklist-cards`, which was removed with the other one-off importers (commit `95a95917c`). The card fields are now edited only in the panel. The `checklists-index` global keeps a hidden `importSnapshot` with what that import last wrote, written by nothing now; it uses `importMarkerAccess`, so only an admin can change it and only panel accounts can read it.
 
 ## Tests
 
 - `tests/unit/checklist-list.test.ts`, `checklist-poster-ink.test.ts` and `checklists-index.test.tsx`: the entries, the ink and the posters.
 - `tests/unit/checklists-posters-ui.test.ts`, `tilt.test.ts`, `checklist-poster-progress.test.ts` and `checklist-poster-progress-endpoint.test.ts`: tilt, `hasProgress`, painting, the models and the endpoint.
 - `tests/unit/checklists-index-global.test.ts`: the global.
-- `tests/integration/checklist-list-queries.test.ts` and `import-checklist-cards.test.ts`: the queries with real access rules and the card import.
+- `tests/integration/checklist-list-queries.test.ts`: the queries with real access rules.
 - `tests/e2e/checklists-index.spec.ts`: one poster per checklist in Torre's order with the teaser last, the card art and framing, color precedence, links, the dimmed poster, no gap above the footer, the footer portrait not being the phone LCP, priority loading, tilt and reduced motion, the percentage after ticking a step, axe in both modes, and the menu entries: the desktop panel and the phone menu list exactly the first three checklists (a published one among them opens its page, the fourth and fifth do not appear) and link «Ver todas las checklists», and the footer links the index.

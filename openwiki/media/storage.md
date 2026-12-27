@@ -12,8 +12,6 @@ sources:
     resource: repo://pnpm-workspace.yaml
   - id: openwiki-source-baf8ef0ad43916de8d10e9b0
     resource: repo://scripts/build-mode-eggs.ts
-  - id: openwiki-source-3fc9f0484081f9ab441d6219
-    resource: repo://scripts/import/load-quest-guides.ts
   - id: openwiki-source-52bd7f492006181f268b8ce3
     resource: repo://scripts/media-sizes.ts
   - id: openwiki-source-b8d2cb44b5c8224f8b87d0ce
@@ -66,10 +64,10 @@ sources:
     resource: repo://tests/unit/media-storage.test.ts
   - id: openwiki-source-6a2de9393b334cd05466e8f0
     resource: repo://tests/unit/public-image-headers.test.ts
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Media storage
@@ -120,7 +118,7 @@ The static images in `public/img` (the mode eggs, the game art, the home art) ge
 
 ## Image sizes: generated on upload, never on request
 
-The app does not optimize images when they are requested. `next.config.ts` sets `images.unoptimized: true`, so there is no Next image optimizer and no per-request resizing bill. Instead Payload generates the variants with `sharp` when a file is uploaded, from the panel or from the import, and stores them next to the original in R2 or on disk.
+The app does not optimize images when they are requested. `next.config.ts` sets `images.unoptimized: true`, so there is no Next image optimizer and no per-request resizing bill. Instead Payload generates the variants with `sharp` when a file is uploaded, from the panel or from a script, and stores them next to the original in R2 or on disk.
 
 `mediaImageSizes` (`src/lib/media/sizes.ts`) is the collection's `imageSizes`: every width in `IMAGE_WIDTHS` (480, 800, 1200 and 1600) in AVIF (quality 50) and WebP (quality 80), named `<format>-<width>` (`avif-480`, `webp-1600`). Only the width is fixed, so the height follows the original's proportions. Payload skips a size wider than the original; the 480 size sets `withoutEnlargement`, so even a 96px icon gets one AVIF and one WebP at its own width. The panel thumbnail is the narrowest WebP. Each size adds URL, width, height, MIME type, file size and filename columns on `media` (migration `20261105_103713_media_image_sizes`).
 
@@ -140,15 +138,15 @@ Files uploaded before Payload generated sizes have none. `pnpm media:sizes` (`sc
 - with R2 credentials but no `MEDIA_BASE_URL`, the URL is Payload's relative path, so it reads the object from the bucket with the AWS S3 SDK, using `s3ClientConfig` and the key `mediaObjectKey` computes the way `storage-s3` does (the record's prefix and `_objectKey`, sanitized); a failure names the bucket and key but never the credentials;
 - otherwise it reads `staticDir/<filename>` from disk, rejecting a filename that would leave that directory.
 
-Before Payload starts, `regenerationRefusal` stops the run in the wrong place. It delegates to `databaseScriptRefusal` (`src/lib/db/script-guard.ts`), the guard `pnpm import:achievements` and `pnpm guides:backfill` share: in production (`APP_ENV`, `RAILWAY_ENVIRONMENT_NAME` or `NODE_ENV` set to `production`) it requires `--production`, and against a `DATABASE_URL` whose host is not local it requires `--remote` (or `--production`), because a remote dev database cannot be told apart from production. An unreadable URL counts as remote. The package script ends in `--`, so `pnpm media:sizes --remote` reaches the script.
+Before Payload starts, `regenerationRefusal` stops the run in the wrong place. It delegates to `databaseScriptRefusal` (`src/lib/db/script-guard.ts`), the guard the other database scripts share (the checklist captures import, the zone backgrounds, the site copy seed): in production (`APP_ENV`, `RAILWAY_ENVIRONMENT_NAME` or `NODE_ENV` set to `production`) it requires `--production`, and against a `DATABASE_URL` whose host is not local it requires `--remote` (or `--production`), because a remote dev database cannot be told apart from production. An unreadable URL counts as remote. The package script ends in `--`, so `pnpm media:sizes --remote` reaches the script.
 
 ### Other generated images
 
 `scripts/build-mode-eggs.ts` turns the two PNG icons in `public/img/mode/` into AVIF (quality 70) and WebP (quality 85) at 28px and 56px for the mode toggle. `scripts/build-catalog-images.ts` produced the AVIF and WebP widths of the `/sistema` sample images, and `scripts/build-icons.ts` the favicon and iOS icon.
 
-## Images from the Squarespace import
+## Images from the old site
 
-`pnpm import:guides` stores each guide image as one `media` record holding the original file, with the block's alt text and `originalUrl` set to the image's Squarespace URL; Payload generates its sizes on that upload. Before downloading, the loader looks the URL up in `media`, so a re-run or a second guide using the same image reuses the record instead of uploading it again. The files go to whichever backend this page describes, local disk or R2. See [Squarespace import](../data/squarespace-import.md#loading-into-payload).
+The guide images brought over from Torre's Squarespace site are ordinary `media` records holding the original file, with `originalUrl` set to the image's old address. The importer that uploaded them, once each, was retired on 2026-12-25 with the rest of the one-off migration scripts; the records stay, with the sizes Payload generated on upload.
 
 ## Game art from DofusDB
 
@@ -177,6 +175,5 @@ The panel calls the collection «Imágenes» and lists the file name, alt text a
 
 - [Collections and access](../cms/collections.md)
 - [Environment configuration](../architecture/configuration.md)
-- [Squarespace import](../data/squarespace-import.md)
 - [DofusDB game data refresh](../data/dofusdb-refresh.md)
 - [Public quest guide page](../frontend/guide-page.md)

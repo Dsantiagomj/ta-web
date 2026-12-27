@@ -1,7 +1,7 @@
 ---
 type: concept
 title: Step notes
-description: Premium personal notes on quest guide steps and on the whole guide, one per account, guide and step, stored in member_note (copied from the per-character member_step_note), served by GET and PUT /api/notas with their checks and limits, and drawn on the ISR guide page by a notes island the account button mounts.
+description: Premium personal notes on quest guide steps and on the whole guide, one per account, guide and step, stored in member_note (the old per-character member_step_note was copied in and then dropped), served by GET and PUT /api/notas with their checks and limits, and drawn on the ISR guide page by a notes island the account button mounts.
 tags: [members, premium, quest-guides, notes, characters]
 sources:
   - id: openwiki-source-04ac5a05fe6bcbe380470ddf
@@ -36,12 +36,14 @@ sources:
     resource: repo://src/lib/members/schema.ts
   - id: openwiki-source-499dae74d8cdf0e5b45f6787
     resource: repo://src/migrations/20261223_024321_member_note.ts
-  - id: openwiki-source-26c175ac7473dcdb856e8678
-    resource: repo://tests/integration/member-note-migration.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+  - id: openwiki-source-0eeff596fad7eb32d72d486c
+    resource: repo://src/migrations/20261226_165241_quitar_member_step_note.ts
+  - id: openwiki-source-89dfd873787681d38c06ef6b
+    resource: repo://tests/integration/member-step-note-drop.test.ts
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Step notes
@@ -52,7 +54,9 @@ A Premium member can write a private note on any step of a quest guide, and one 
 
 `member_note` (migration `20261223_024321_member_note`) has one row per `(member_id, guide_id, step)`, which is also its primary key, with `text` and `updated_at`. Rows cascade with the member, so deleting a character keeps the account's notes and deleting the account removes them. `guide_id` is the Payload quest guide id, without a foreign key because that table is Payload's. `step` is the id of the step's block in Payload (`baseIDField`, 24 lowercase hex characters) or the reserved key `guia` for the guide note; a step position such as `paso-3` is never a key, so notes survive steps being reordered. The data export includes every note of the account (see [Member screens](member-screens.md)).
 
-Notes used to belong to a character in `member_step_note`. The migration creates `member_note` and copies those notes into it (`NOTES_TO_ACCOUNT`): notes of several characters on the same member, guide and step are joined into one, newest first and without repeating equal texts, so a joined note can be longer than 500 characters. It only adds rows and never overwrites a note the account already has; running it twice does not duplicate, but running it after the site writes `member_note` would bring back deleted notes. `member_step_note` stays in the schema, read and written by nothing, for one more release because the previous version still uses it during a deploy or a rollback; the next release drops it.
+Notes used to belong to a character in `member_step_note`. The migration `20261223_024321_member_note` created `member_note` and copied those notes into it (`NOTES_TO_ACCOUNT`): notes of several characters on the same member, guide and step were joined into one, newest first and without repeating equal texts, so a joined note can be longer than 500 characters. It only added rows and never overwrote a note the account already had.
+
+The migration `20261226_165241_quitar_member_step_note` then drops `member_step_note`. Before dropping it, it moves to the account the notes the previous version wrote there after that copy (`LATE_NOTES_TO_ACCOUNT`, with a one-minute margin before the copy was recorded): older rows are skipped, since a missing one means its owner deleted it, and late notes are joined with the account's note on that step, newest first, without repeating a text already there in full. Its `down` recreates the table empty; the rows are not recovered.
 
 `src/lib/members/notes.ts` holds the rules:
 
@@ -98,4 +102,4 @@ The guide page is ISR and never knows who reads it (see [Quest guide page](../fr
 ## Tests
 
 - Unit: `member-notes`, `member-notes-island`.
-- Integration, against Postgres: `member-notes`, and `member-note-migration` (one character's notes as they are, clashes joined newest first, equal texts once, joined notes over 500 characters kept whole, lapsed members included, idempotent, never overwriting an account note, and deleting a character keeping the account's notes).
+- Integration, against Postgres: `member-notes`, and `member-step-note-drop` (a note from before the copy does not come back, a later one reaches the account and is joined newest first with the account's note, a text already there is not repeated, a text found only inside another word does not count as repeated, notes written just before the copy was recorded still move, several characters on one step become one note, and deleting a character keeps the account's notes while deleting the account removes them).

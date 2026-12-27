@@ -20,10 +20,6 @@ sources:
     resource: repo://scripts/dungeon-notes.ts
   - id: openwiki-source-b93a596b572b2dc48a8b7bb3
     resource: repo://scripts/import/import-checklist-captures.ts
-  - id: openwiki-source-9e87f9929ce6181cecc80fe9
-    resource: repo://scripts/import/import-guides.ts
-  - id: openwiki-source-fd0bec8778f0f03626754905
-    resource: repo://scripts/import/squarespace/to-quest-guide.ts
   - id: openwiki-source-13a4a70459b559cdd8e4d8fd
     resource: repo://scripts/refresh-game-data.ts
   - id: openwiki-source-4a5208ee002f2e6da1e00546
@@ -122,15 +118,15 @@ sources:
     resource: repo://src/payload.config.ts
   - id: openwiki-source-f34ac1e549d94dc3ac475ae4
     resource: repo://src/proxy.ts
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Quickstart
 
-ta-web is the new torrentearcano.com: a Next.js 16 app with Payload CMS 3 inside it, Postgres, Cloudflare R2 and Railway. The skeleton, the site header and footer with search, the home page, quest guide pages, achievement pages, the metalogros index, the Dofus guides with their index, the checklists with their index, standalone pages, the editable site copy and menu navigation, the class and dungeon pages in the panel, Torre's corrections to DofusDB data, the legacy and changed-slug redirects, the sitemap, two free themes and three Premium ones with the header theme picker, the zone backgrounds of guides and achievement pages, the table block, the `/buscar` results page, share cards with JSON-LD, the «Actualizado el» date, Umami analytics, Torre's home notice, the readers' news page at `/novedades`, the free games at `/juegos` and the delta import from Squarespace are built. Member accounts with their sign-in screens at `/entrar` and account pages at `/cuenta`, synced checklist progress, quest guide comments and manual Premium grants exist behind `MEMBERS_ENABLED`, and `MEMBERS_BETA` can limit them to a closed beta. The members notice board at `/tablero` (`BOARD_ENABLED`) and the soul trades at `/intercambios` (`TRADES_ENABLED`) sit on top of the accounts, with private conversations and live updates in open tabs. Premium adds more characters, compact mode and the in-game overlay, saved guides read offline, step notes, «Mi equipo», the Dofus planner with its shopping list, checklist groups that any account joins by invitation and the Premium themes, and the `/premium` page explains the plan; payments are planned. Every document carries a blocking Content-Security-Policy. Start with the [Project overview](overview.md).
+ta-web is the new torrentearcano.com: a Next.js 16 app with Payload CMS 3 inside it, Postgres, Cloudflare R2 and Railway. The skeleton, the site header and footer with search, the home page, quest guide pages, achievement pages, the metalogros index, the Dofus guides with their index, the checklists with their index, standalone pages, the editable site copy and menu navigation, the class and dungeon pages in the panel, Torre's corrections to DofusDB data, the legacy and changed-slug redirects, the sitemap, two free themes and three Premium ones with the header theme picker, the zone backgrounds of guides and achievement pages, the table block, the `/buscar` results page, share cards with JSON-LD, the «Actualizado el» date, Umami analytics, Torre's home notice, the readers' news page at `/novedades`, and the free games at `/juegos` are built. Torre's Squarespace content was imported into the database and the importer retired on 2026-12-25; he edits everything in the panel now. Member accounts with their sign-in screens at `/entrar` and account pages at `/cuenta`, synced checklist progress, quest guide comments and manual Premium grants exist behind `MEMBERS_ENABLED`, and `MEMBERS_BETA` can limit them to a closed beta. The members notice board at `/tablero` (`BOARD_ENABLED`) and the soul trades at `/intercambios` (`TRADES_ENABLED`) sit on top of the accounts, with private conversations and live updates in open tabs. Premium adds more characters, compact mode and the in-game overlay, saved guides read offline, step notes, «Mi equipo», the Dofus planner with its shopping list, checklist groups that any account joins by invitation and the Premium themes, and the `/premium` page explains the plan; payments are planned. Every document carries a blocking Content-Security-Policy. Start with the [Project overview](overview.md).
 
 ## Run it
 
@@ -165,22 +161,22 @@ Node 24 (≥ 24.22.3) and pnpm 11. No Docker. Details in [Local development](wor
 | Let Torre bring any DofusDB item into an item field from the panel («Buscar en DofusDB»), or change the picker's search or its `/api/dofusdb-items` endpoints | [DofusDB item picker](cms/dofusdb-item-picker.md) |
 | Change how a published guide renders at `/<slug>`, its breadcrumb, header, steps or next quest card, or the draft preview at `/vista-previa/<slug>` | [Public quest guide page](frontend/guide-page.md) |
 | Change which cached pages a panel save expires: the per-document and data cache tags, the none/own/shared change rule, the lookups of the pages that show a document, or the CDN purge that makes a publish show in under a minute | [Cache revalidation on publish](architecture/cache-revalidation.md) |
-| Change a quest guide's reward fields (XP, kamas, items, level tiers, other rewards), how the header picks between them and DofusDB, or run the reward maintenance scripts (`pnpm guides:rewards`, `guides:rewards-dofusdb`, `guides:reward-typos`, `guides:shown-items`) | [Quest guide rewards](data/guide-rewards.md) |
+| Change a quest guide's reward fields (XP, kamas, items, level tiers, other rewards), how the header picks between them and DofusDB | [Quest guide rewards](data/guide-rewards.md) |
 | Change the readers' news page at `/novedades`, its entries in `src/lib/news/news.json` or how `pnpm changelog` moves the approved ones to a release | [News page (/novedades)](pages/news-page.md) |
-| Add or change a standalone page (emotes, how-tos, legal pages), how `/<slug>` renders it or sends it to Squarespace, import them (`pnpm import:pages`), or change the 404 and error pages | [Standalone pages](pages/standalone-pages.md) |
-| Change the class or dungeon pages in the panel (builds, «Sale en el menú»), the menu's class and dungeon lists, or import them (`pnpm import:section-pages`) | [Class and dungeon pages](pages/class-and-dungeon-pages.md) |
+| Add or change a standalone page (emotes, how-tos, legal pages), how `/<slug>` renders it or sends it to Squarespace, or change the 404 and error pages | [Standalone pages](pages/standalone-pages.md) |
+| Change the class or dungeon pages in the panel (builds, «Sale en el menú»), or the menu's class and dungeon lists | [Class and dungeon pages](pages/class-and-dungeon-pages.md) |
 | Change the site name, description, share image, footer, social links, the home and index copy or the menu sections and featured Dofus Torre edits in «Ajustes del sitio», «Portada e índices» and «Navegación», or seed them (`pnpm seed:site-copy`) | [Site settings, index texts and navigation](cms/site-copy.md) |
 | Change the achievement collections (DofusDB achievements, achievement pages and their paths («Vías»), metalogros, dungeons), the visual route editor of an achievement's quests, their fill from DofusDB and panel notes, or the shared root slug space | [Achievement data model](achievements/achievement-data.md) |
-| Change how an achievement page renders at `/<slug>`, including an achievement that splits into paths, or a guide's achievement breadcrumb and "Misión 2 de 3", or number the alignment quests again (`pnpm alignment:numbers`) | [Achievement page](achievements/achievement-page.md) |
+| Change how an achievement page renders at `/<slug>`, including an achievement that splits into paths, or a guide's achievement breadcrumb and "Misión 2 de 3" | [Achievement page](achievements/achievement-page.md) |
 | Change the metalogros index at `/metalogros` or its search | [Metalogros index](achievements/metalogros-index.md) |
 | Change the Dofus guides collection or the index global (fields, Necesitarás groups, achievement and quest parts, slugs, cache tag) | [Dofus guide data model](dofus-guides/dofus-guide-data.md) |
 | Change how a Dofus guide renders at `/<slug>` (header, Necesitarás, achievements and quests, video, previous and next) | [Dofus guide page](dofus-guides/dofus-guide-page.md) |
 | Change the `/guias-dofus` index, its search and filters, or the Dofus in the header menu | [Dofus guides index and menu](dofus-guides/dofus-guides-index.md) |
-| Change the checklists collection (steps or souls kind), its steps, their sections and their identifiers, or import Torre's checklists (`pnpm import:checklists`) | [Checklist data and import](checklists/checklist-data.md) |
+| Change the checklists collection (steps or souls kind), its steps, their sections and their identifiers, or the loader that brought Torre's checklists over | [Checklist data and import](checklists/checklist-data.md) |
 | Change the level 1 to 200 progression checklist, how it is anchored to DofusDB quests (`pnpm import:checklist-progresion`) or the Ocre souls captured in its steps (`pnpm import:checklist-captures`) | [Progression checklist import](data/progression-checklist-import.md) |
 | Change how a steps checklist renders at `/<slug>`: the route lines inside each quest, «Objetos», its island and details | [Checklist page](checklists/checklist-page.md) |
 | Change the souls checklist (the Ocre): souls derived from a quest and its monsters, stages, regions, the level search and its island | [Souls checklist (Ocre)](checklists/souls-checklist.md) |
-| Change the `/checklists` posters, their art (`pnpm import:checklist-cards`), the «???» teaser, the poster progress or the menu entries | [Checklists index](checklists/checklists-index.md) |
+| Change the `/checklists` posters, their art, the «???» teaser, the poster progress or the menu entries | [Checklists index](checklists/checklists-index.md) |
 | Change how checklist and souls progress is stored in the browser, or how the old app's progress is merged | [Checklist progress engine](checklists/progress.md) |
 | Change the site header, footer, menu links (the Dofus and the checklists come from their collections), the search dialog, the `/buscar` results page without JavaScript or the `/api/search/guides` index | [Site header, footer and search](frontend/site-shell-and-search.md) |
 | Change how the names of published pages Torre writes by hand become links, where his links to his own site lead, or run the production links audit (`pnpm links:audit`) | [Published-title links and links audit](frontend/title-links.md) |
@@ -205,12 +201,7 @@ Node 24 (≥ 24.22.3) and pnpm 11. No Docker. Details in [Local development](wor
 | Change the schema, connect to the Railway Postgres, find or restore a database backup, reset local data | [Database and migrations](data/database.md) |
 | Load or refresh DofusDB quests, the monster and item catalogs, achievements and the NPCs, import game images, change how quest rewards (including per level tier), needs, zone and achievement are computed, change how DofusDB requests are retried, or work on the refresh runs (the «Refrescos de datos» list, «Traer ahora», the weekly cron) (`pnpm data:refresh`); print how dungeon notes match (`pnpm data:dungeon-notes`) | [DofusDB game data refresh](data/dofusdb-refresh.md) |
 | Let Torre override a DofusDB name, level or image, or hide a record, and apply that on every page | [Torre corrections to DofusDB data](data/torre-corrections.md) |
-| Change how Squarespace pages become quest guides, import them (`pnpm import:guides`, a dry run without `--apply`) or bring imported guides up to date (`pnpm guides:backfill`, `pnpm guides:summary-text`) | [Squarespace import](data/squarespace-import.md) |
-| Import Torre's metalogros index onto the achievement pages (`pnpm import:achievements`) or apply targeted fixes afterwards (`pnpm fix:achievements`) | [Importing Torre's achievement pages](data/achievements-import.md) |
-| Import the prose of Torre's achievement pages (`pnpm import:achievement-prose`) or create the Alineamiento pages (`pnpm achievements:alineamiento`) | [Achievement prose import](data/achievement-prose-import.md) |
-| Import Torre's Dofus guides (`pnpm import:dofus-guides`) or change how a Dofus page becomes a guide | [Importing Torre's Dofus guides](data/dofus-guides-import.md) |
-| Download a new inventory of Torre's Squarespace site and bring what he changed there into ta-web without undoing his panel edits (`pnpm import:inventory`, `pnpm import:delta`) | [Inventory and delta import](data/delta-import.md) |
-| Check that a converter change or a Squarespace markup change does not alter imported content (`pnpm test:import`, `pnpm import:golden-refresh`) | [Import golden tests](testing/import-golden.md) |
+| Know where the content Torre had on Squarespace came from, now that the importer is gone | [Project overview](overview.md) |
 | Upload files, configure R2, serve images and their browser and CDN caching, backfill image sizes (`pnpm media:sizes`) | [Media storage](media/storage.md) |
 | Work on the themes (Amakna and Arcano free, Bonta, Brâkmar and Ocre for Premium, Amakna by default, the header theme picker), dark/light mode, the pre-paint script or the browser bar color | [Theme and mode](frontend/theme-and-mode.md) |
 | Change the zone landscape behind quest guides and achievement pages, a subarea's «Fondo de la zona», the «Traer fondo de DofusDB» button or `pnpm zones:backgrounds` | [Zone background](frontend/zone-background.md) |
@@ -223,8 +214,8 @@ Node 24 (≥ 24.22.3) and pnpm 11. No Docker. Details in [Local development](wor
 | Review everything entering a release with AI before releasing (`pnpm review:release`) | [Release review](workflows/release-review.md) |
 | Deploy to dev or release to production, including writing the release's `CHANGELOG.md` section with `pnpm changelog <version>` | [Deployment and releases](operations/deployment.md) |
 | Check or monitor app health (`/api/health`, `/api/ready`) | [Health and readiness endpoints](operations/health-check.md) |
-| Redirect or retire an old Squarespace URL, regenerate the stubs (`pnpm redirects:stubs`), fix the slugs that lost their «ñ» (`pnpm slugs:lost-letters`), change how a changed slug answers its old address, or change `/sitemap.xml` or `robots.txt` | [Legacy redirects, sitemap and robots.txt](operations/redirects-and-seo.md) |
-| List every link still pointing at Squarespace or what this site will answer on every old URL before the domain cutover (`pnpm links:legacy`, `pnpm urls:map`) | [Legacy link reports and URL map](operations/legacy-links.md) |
+| Redirect or retire an old Squarespace URL, regenerate the stubs (`pnpm redirects:stubs`), change how a changed slug answers its old address, or change `/sitemap.xml` or `robots.txt` | [Legacy redirects, sitemap and robots.txt](operations/redirects-and-seo.md) |
+| Look up the old Squarespace URL map kept from the 2026-12-01 domain cutover, or what the retired link reports did | [Legacy link reports and URL map](operations/legacy-links.md) |
 | Change a page's share image, the Article and WebSite JSON-LD, or the «Actualizado el» date (`contentUpdatedAt`) | [Share cards, JSON-LD and update dates](operations/share-cards-and-structured-data.md) |
 | Turn on or change page-view analytics (Umami) | [Analytics with Umami](operations/analytics.md) |
 | Turn ads on or off (`ADS_ENABLED`, the panel's «Publicidad» global), add an ad network, or change `/ads.txt` or which pages and members see ads | [Advertising](operations/advertising.md) |

@@ -36,10 +36,10 @@ sources:
     resource: repo://tests/unit/site-links.test.ts
   - id: openwiki-source-d06948302d69517a1c352582
     resource: repo://tests/unit/title-links.test.ts
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Published-title links and links audit
@@ -86,8 +86,7 @@ Both return the same object where nothing changes.
 - `ownSitePath(href)` returns the path of such a link, or `null` for another site, an anchor or something that is not an address.
 - `resolveSiteLink(href, live, redirect?)` is what pages render. A link to another site is returned unchanged, and so are a subroute (`/s/guia.pdf`, `/api/…`) and a root file (`/algo.pdf`), which are not site pages. Otherwise it follows the chain: an old URL from the redirects table goes to its target (taking the target's anchor, or keeping the link's), a changed slug from the `redirects` collection goes to the new slug, and it stops at a path this site serves (a published page, the home page or an own route). A link with no redirect in between stays exactly as Torre wrote it, query included; one that went through redirects points at the final page. A path that answers 410, a 404, a chain that loops or one longer than 8 hops returns `null`: there is no link. Since the domain moved, Squarespace is this same site, so a link there would only reach a 404 here.
 - `withSiteLinks(value, live, redirect?)` rewrites every Lexical `link` and `autolink` with a written URL (not an internal document link) through `resolveSiteLink`, and replaces a link that leads nowhere with its children, so its text and formatting remain.
-- `siteLinkHref` keeps the old behaviour for the importer and the `pnpm links:legacy` report: what leads nowhere keeps its address on the old site, absolute, so the report can count it as unresolved.
-- `isPlaceholderHref` spots the coordinates Squarespace linked to an empty `#` on the guide itself.
+- `isPlaceholderHref` spots the coordinates Torre's old pages linked to an empty `#` on the guide itself; `src/lib/guides/rich-links.ts` drops such links. `siteLinkHref`, which kept the old-site address for the retired importer and the `pnpm links:legacy` report, went with them on 2026-12-25.
 
 `loadLiveSlug()` gives the pages a `LiveSlug` (whether `/<slug>` is something the site shows) that also carries the changed-slug resolver (`withRedirects`), read from the same cache the proxy uses, so following redirects costs no extra query. The proxy itself answers a changed slug with one 308 and a single `Location` header, instead of letting the ISR page send it twice on its first render (see [Redirects and SEO](../operations/redirects-and-seo.md)).
 

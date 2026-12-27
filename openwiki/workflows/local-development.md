@@ -22,10 +22,6 @@ sources:
     resource: repo://pnpm-workspace.yaml
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-  - id: openwiki-source-9f5c4ea9e246f4ab67e69333
-    resource: repo://scripts/backfill-guides.ts
-  - id: openwiki-source-98e4c9799b74da3399687075
-    resource: repo://scripts/backfill-summary-text.ts
   - id: openwiki-source-df920c845ac739b66691fa24
     resource: repo://scripts/build-block-thumbnails.ts
   - id: openwiki-source-a9a5246828020bff813ba3c3
@@ -38,36 +34,10 @@ sources:
     resource: repo://scripts/db-dev.ts
   - id: openwiki-source-b086b6b1802f507b0e5a4c8f
     resource: repo://scripts/dungeon-notes.ts
-  - id: openwiki-source-bcacbc59a75c894fb379881b
-    resource: repo://scripts/fix-alignment-numbers.ts
-  - id: openwiki-source-82f1b32e478d5fc16ad98ce4
-    resource: repo://scripts/fix-lost-letter-slugs.ts
-  - id: openwiki-source-e83c2fdd2947ea7668ffa73d
-    resource: repo://scripts/import/fix-achievements.ts
-  - id: openwiki-source-5f5b0b3a227c3a5603a8af8f
-    resource: repo://scripts/import/import-achievement-prose.ts
-  - id: openwiki-source-97e144348afe72981f00c973
-    resource: repo://scripts/import/import-achievements.ts
-  - id: openwiki-source-64606d35f696cb9a48dee37d
-    resource: repo://scripts/import/import-alignment-achievements.ts
   - id: openwiki-source-b93a596b572b2dc48a8b7bb3
     resource: repo://scripts/import/import-checklist-captures.ts
-  - id: openwiki-source-36d8bf7e37d841ba67a15d0b
-    resource: repo://scripts/import/import-checklist-cards.ts
   - id: openwiki-source-e26df9e60d30615aa50a4aa6
     resource: repo://scripts/import/import-checklist-progression.ts
-  - id: openwiki-source-5e5a9deaf2d00890b3600afb
-    resource: repo://scripts/import/import-checklists.ts
-  - id: openwiki-source-d669905ebde3b9714d879fbc
-    resource: repo://scripts/import/import-dofus-guides.ts
-  - id: openwiki-source-9e87f9929ce6181cecc80fe9
-    resource: repo://scripts/import/import-guides.ts
-  - id: openwiki-source-8d7caf59736b532597a45b23
-    resource: repo://scripts/import/import-pages.ts
-  - id: openwiki-source-53ddc95dcdb8a37d238a41f3
-    resource: repo://scripts/import/import-section-pages.ts
-  - id: openwiki-source-1a0a7b490170f9adbc7441c8
-    resource: repo://scripts/import/refresh-golden.ts
   - id: openwiki-source-95f46342bb37caacc4ce1dbc
     resource: repo://scripts/lhci.ts
   - id: openwiki-source-3afed8861dcfde25369bd3e5
@@ -110,10 +80,10 @@ sources:
     resource: repo://tests/unit/stale-pages-notice.test.ts
   - id: openwiki-source-5aa24ca81d57174a70968ace
     resource: repo://tests/unit/start-script.test.ts
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Local development
@@ -164,7 +134,7 @@ Commit both with the change. CI fails when `src/payload-types.ts` is stale. Afte
 | `pnpm dev`, `pnpm build`, `pnpm start` | Next.js. All set `NODE_OPTIONS=--no-deprecation`; `build` also raises the heap to 8000 MB, and `start` caps V8's new-object space at 16 MB (`--max-semi-space-size=16`) and sets `MALLOC_ARENA_MAX=2`, the same options Railway passes when it starts Next without pnpm (see [Deployment and releases](../operations/deployment.md)) |
 | `pnpm lint`, `pnpm format`, `pnpm format:check` | ESLint and Prettier |
 | `pnpm typecheck` | `next typegen`, then `tsc --noEmit` |
-| `pnpm test`, `pnpm test:integration`, `pnpm test:import`, `pnpm test:e2e`, `pnpm test:e2e:dev-gate`, `pnpm test:smoke` | The test suites; see [Test suites](../testing/test-suites.md). With `COVERAGE` set, the unit and integration runs also measure coverage, and `pnpm coverage:report` merges the parts into a per-folder summary, as CI's informative coverage job does. `pnpm test:e2e` also starts a second server with Umami pointed at a fake host on `E2E_ANALYTICS_PORT` (default `E2E_PORT` + 2) |
+| `pnpm test`, `pnpm test:integration`, `pnpm test:e2e`, `pnpm test:e2e:dev-gate`, `pnpm test:smoke` | The test suites; see [Test suites](../testing/test-suites.md). With `COVERAGE` set, the unit and integration runs also measure coverage, and `pnpm coverage:report` merges the parts into a per-folder summary, as CI's informative coverage job does. `pnpm test:e2e` also starts a second server with Umami pointed at a fake host on `E2E_ANALYTICS_PORT` (default `E2E_PORT` + 2) |
 | `pnpm seed:e2e` | Seeds the E2E test guides, the test achievement page and metalogros (with two Alineamiento achievements without quests), the test Dofus guides with the index intro, the test checklists and extra `/checklists` index entries, the test standalone pages (one with a long table), a slug redirect, and the panel users (`tests/e2e/seed/`); refuses any database that is not local. The E2E and Lighthouse runs call it themselves |
 | `pnpm test:lhci` | Lighthouse CI against the `DESIGN.md` budgets on the production path (port 3110, or the one `LHCI_PORT` names so two checkouts can measure at once; its own `ta_web_lhci` database); needs Playwright's Chromium (`pnpm exec playwright install chromium`) or `CHROME_PATH`. See [Performance budgets](../testing/performance-budgets.md) |
 | `pnpm db:dev` | Embedded Postgres in the foreground; `--verbose` prints its log; Ctrl+C stops it |
@@ -172,31 +142,12 @@ Commit both with the change. CI fails when `src/payload-types.ts` is stale. Afte
 | `pnpm migrate:deploy` | Railway's pre-deploy command: `scripts/wait-for-db.ts` waits until the database answers (a `SELECT 1` every 3 seconds, failing after 2 minutes), then `pnpm migrate`. See [Deployment and releases](../operations/deployment.md) |
 | `pnpm data:refresh [--schedule]` (old name `pnpm data:quests`) | Downloads every quest from the public DofusDB API (about 2,000), the whole monster catalog (about 5,000) and the whole item catalog (about 21,500), and writes them to `quests`, `items` and `monsters` in the `DATABASE_URL` database (the `pnpm db:dev` one when empty). Then it saves every achievement category and the achievements under Misiones and Eventos with their icons, saves the quest-giving NPCs to `npcs` with their renders (the first run takes a while: two images per NPC), creates the missing metalogros and achievement pages «En preparación», saves the sub-areas with their areas and the dungeons with their bosses, and imports the images of the items and monsters some page shows, dungeon bosses included, into `media`. Monsters also get their grade levels, boss and archmonster flags and subarea, and dungeons their level, for the souls checklist. At the end it prints the dungeon report: how each dungeon note of the published achievement pages matched (by name, by boss, picked in the panel or not at all) and which rows still carry the generic icon. The quest download takes about two and a half minutes; writing takes seconds. Network errors and HTTP 429, 502, 503 and 504 are retried up to 4 times with doubling waits; a 500 is not, and a page DofusDB cannot serve because of one broken row is fetched row by row, leaving that row out. Writes 8 rows at a time; `DOFUSDB_WRITE_CONCURRENCY` changes that. It never touches Torre's corrections, leaves a row in the panel's «Refrescos de datos», does nothing when another refresh is running, ends with one line per collection, and exits 1 if the refresh failed or a row could not be saved; in production that failure also reaches Sentry. The weekly Railway cron passes `--schedule`. Never against production without the owner's yes; see [DofusDB game data refresh](../data/dofusdb-refresh.md) |
 | `pnpm data:dungeon-notes` | Prints only the dungeon report of `pnpm data:refresh`: no DofusDB download, no writes. Against dev: `railway run --service web --environment dev pnpm data:dungeon-notes`, to check how each «Necesitarás» dungeon note matches before or after a matcher change. See [DofusDB game data refresh](../data/dofusdb-refresh.md#dungeon-report) |
-| `pnpm import:guides <dir> [slug…] [--apply] [--remote] [--production]` | Imports Squarespace quest pages from the migration inventory folder into `quest-guides` as drafts, with their images in `media`; without slugs, the five demo guides. Without `--apply` it only counts what it would create, update and upload. Writes to the `DATABASE_URL` database (the `pnpm db:dev` one when empty); a remote database needs `--remote` and production `--production`. Run `pnpm data:quests` first so quests link. Never against production without the owner's yes; see [Squarespace import](../data/squarespace-import.md#running-it) |
-| `pnpm import:achievements <datos.json> [--apply] [--remote] [--production]` | Copies Torre's metalogros index (order, names, slugs, states, hand-picked representatives, loose guides) onto `achievement-groups` and `achievement-pages`. Dry run without `--apply`; run after `pnpm data:quests`. See [Importing Torre's achievement pages](../data/achievements-import.md) |
-| `pnpm fix:achievements [--apply] [--remote] [--production]` | Applies the targeted fixes in `TORRE_FIXES` to a database that already ran `pnpm import:achievements`, without running the import again: representatives, an achievement page's state, name, slug and position, loose guides. Skips anything with an unpublished draft; a second run changes nothing. Dry run without `--apply`. See [Importing Torre's achievement pages](../data/achievements-import.md#targeted-fixes) |
-| `pnpm import:dofus-guides [--from <dir>] [--apply] [--remote] [--production]` | Reads each Dofus page of Torre's site (or `<dir>/<slug>.html`) into `dofus-guides`, linking achievement pages, quest guides and items, fetching missing items from DofusDB and copying video posters to `media`. On a rerun it keeps what Torre changed in the panel. Dry run without `--apply`; run after `pnpm data:quests` and `pnpm import:achievements`. See [Importing Torre's Dofus guides](../data/dofus-guides-import.md) |
-| `pnpm import:checklists --from <silvestre-checklist> [--only <id>] [--apply] [--remote] [--production]` | Loads Torre's checklists from a copy of the old `silvestre-checklist` app into `checklists`: the ported ones (the Silvestre, the Hielos and the Nebuloso whole, the Ocre as a souls checklist built from its quest) as drafts «En preparación», the rest as «En preparación» cards linking to Squarespace. Run `pnpm data:quests` first on an environment refreshed before the monster game data existed, or the Ocre's souls are reported without it. A rerun keeps Torre's panel edits and each step's identifier. Fetches missing items and NPCs from DofusDB and uploads start maps and figures to `media`. Dry run without `--apply`. See [Checklist data and import](../checklists/checklist-data.md) |
-| `pnpm import:checklist-cards --from <silvestre-checklist> [--apply] [--remote] [--production]` | Brings the poster art of the old checklists hub: each checklist's scene, NPC and framing, and the scene and egg of the «???» teaser, uploaded to `media` once. Keeps what Torre changed in the panel. Run after `pnpm import:checklists`; dry run without `--apply`. See [Checklists index](../checklists/checklists-index.md#card-art-import) |
 | `pnpm import:checklist-captures [--apply] [--remote] [--production]` | Fills the «Almas para el Ocre» souls captured in each step of the progression checklist from `scripts/import/checklists/progression-captures.ts`, after bringing the saved checklist to the step order that makes them possible. A step that already has souls is left alone; a step that does not say what is expected, a missing monster or an unpublished draft writes nothing. Everything goes in one save, undone by restoring the previous version in the panel. Dry run without `--apply`. See [Checklist data and import](../checklists/checklist-data.md) |
 | `pnpm import:checklist-progresion [--from <file.md>] [--numbering <file.json>] [--apply] [--remote] [--production]` | Writes the level 1 to 200 progression checklist from `docs/research/checklist-progresion-1-200.md`, each step anchored to its DofusDB quests, stops and «Necesitarás»; refuses to write when a step does not hold together. Run after `pnpm data:refresh`; dry run without `--apply`. See [Progression checklist import](../data/progression-checklist-import.md) |
-| `pnpm import:achievement-prose [--from <dir>] [--apply] [--remote] [--production]` | Copies the prose of each achievement page's Squarespace page (introduction and closing, with screenshots and videos in place) onto the achievement pages, without overwriting what Torre wrote in the panel; `--from` reads cached `<dir>/<slug>.html`. Dry run without `--apply`. See [Achievement prose import](../data/achievement-prose-import.md) |
-| `pnpm import:pages [--from <dir>] [--apply] [--remote] [--production]` | Brings Torre's loose Squarespace pages (emotes, how-tos, the legal pages) into `pages`, creating the missing ones and, on a rerun, leaving alone what Torre changed. Dry run without `--apply`. See [Standalone pages](../pages/standalone-pages.md) |
-| `pnpm import:section-pages [--from <dir>] [--apply] [--remote] [--production]` | Brings Torre's class and dungeon pages from Squarespace into `class-pages` and `dungeon-pages` as drafts «En preparación», with the class builds and their links, and on a rerun leaves alone what Torre changed. Dry run without `--apply`. See [Class and dungeon pages](../pages/class-and-dungeon-pages.md) |
-| `pnpm guides:rewards`, `pnpm guides:rewards-dofusdb`, `pnpm guides:reward-typos`, `pnpm guides:shown-items` (each `[--apply] [--remote] [--production]`) | One-off maintenance of quest guides: fill the empty reward fields from Torre's text and DofusDB, prefer DofusDB's figure when Torre's is within 10 %, fix item-name typos in the rewards text, and correct «Necesitarás» lists that counted every «Enséñale» objective. Dry run without `--apply`; idempotent. See [Quest guide rewards](../data/guide-rewards.md) |
 | `pnpm seed:site-copy [--apply] [--remote] [--production]` | Writes the built-in site copy into every empty field of «Ajustes del sitio», «Portada e índices» and «Navegación» (and, with none chosen, the three default featured Dofus), never a field with a value. Dry run without `--apply`. See [Site settings, index texts and navigation](../cms/site-copy.md) |
 | `pnpm panel:block-thumbs [--url <origin>]` | Captures each frame of the «Bloques del panel» group of `/sistema` in Arcano dark as a 480 × 320 WebP in `public/img/panel/bloques`, the thumbnails of the panel's block picker. Needs `pnpm dev` running. See [Guide body blocks](../cms/blocks.md) |
 | `pnpm redirects:stubs [--from <origin> \| --database [--remote] [--production]] [--dry-run] [--cutover]` | Rewrites the `stubs` section of the legacy redirect table from what a visitor sees: a deployed site's public API (dev by default, or `--from`), or with `--database` the `DATABASE_URL` database through the local API, read only and refusing a remote or production database without its flag, because production does not serve that API on the site's host (`railway run -s web -e production -- pnpm redirects:stubs --database --production --cutover`). Each collection is read whole or the run fails without writing, and an empty database is refused. Always `--cutover` since the cutover (301). See [Legacy redirects, sitemap and robots.txt](../operations/redirects-and-seo.md#the-stubs-section) |
-| `pnpm slugs:lost-letters [--apply] [--only <slug,slug>] [--remote] [--production]` | Lists the slugs Squarespace left without their «ñ» (`/la-camarera-doa-claudia`) and, with `--apply`, fixes the published ones without a conflict, keeping the old address as a redirect. See [Redirects and SEO](../operations/redirects-and-seo.md#slugs-that-lost-a-letter) |
-| `pnpm alignment:numbers [--apply] [--remote] [--production]` | Numbers the alignment quests on the Alineamiento achievement pages as Squarespace's `/metalogro-alineamiento` did: on each rank page, «Bonta:» and «Brakmar:» become a label and their ten quests an ordered list starting at that page's number. Without `--apply` it only reports; it refuses a remote database without `--remote` and production without `--production`. See [Achievement page](../achievements/achievement-page.md#alignment-quest-numbers) |
-| `pnpm achievements:alineamiento [--from <dir>] [--apply] [--remote] [--production]` | Creates the Alineamiento achievement pages, which DofusDB gives without quests so the refresh never creates them, «En preparación» with Torre's slug and his prose. Run after `pnpm data:refresh`; dry run without `--apply`. See [Achievement prose import](../data/achievement-prose-import.md) |
-| `pnpm import:inventory --to <dir> [--previous <dir>] [--delay <ms>] [--refresh] [--compare-only]` | Downloads a new copy of Torre's Squarespace site, one page at a time, and reports what changed against the previous inventory. Resumable; exits 1 while any page failed. See [Inventory and delta import](../data/delta-import.md) |
-| `pnpm import:delta --from <dir> --previous <dir> [--apply] [--remote] [--production]` | Brings the changes between two inventories into ta-web (new quest guides, updated imported guides, achievement prose) without undoing Torre's panel edits, and reports metalogro differences. Dry run without `--apply`. See [Inventory and delta import](../data/delta-import.md#pnpm-importdelta) |
-| `pnpm import:golden-refresh` | Downloads the thirty golden pages of `pnpm test:import` again and prints how their converted output changed; writes only the saved pages. Run before a delta import, then review and accept with `pnpm test:import -u`. See [Import golden tests](../testing/import-golden.md) |
-| `pnpm links:legacy [--remote] [--production]`, `pnpm urls:map [--write] [--sitemap <url or file>] [--remote] [--production]` | Read-only cutover reports: every link the site would still render to Squarespace, and what this site will answer on every old Squarespace URL (`--write` rewrites `docs/research/url-map.md`). See [Legacy link reports and URL map](../operations/legacy-links.md) |
 | `pnpm links:audit [--base <url>] [--limit <n>] [--out <dir>] [--cache]` | Read-only crawl of a deployed site's sitemap (production by default) that writes `enlaces.csv` with prerequisite rows and page names left unlinked and own-site links that are broken or pass through a redirect; GET requests only, always exits 0, output in `tmp/links-audit/` outside git. See [Published-title links and links audit](../frontend/title-links.md#links-audit) |
-| `pnpm guides:summary-text <dir> [--apply] [--remote] [--production]` | Rewrites the summary text (Prerrequisitos, Necesitarás, Recompensas) of guides imported before two importer fixes, only where a field still holds what the last import wrote. Dry run without `--apply`. See [Squarespace import](../data/squarespace-import.md) |
-| `pnpm guides:backfill <dir> [--apply] [--remote] [--production]` | Brings guides imported before two importer changes up to date: restores the closing sentence from the cached Squarespace page and turns monster lists into fight blocks. Dry run without `--apply`; run after `pnpm data:quests`. See [Squarespace import](../data/squarespace-import.md#bringing-imported-guides-up-to-date) |
 | `pnpm media:sizes [--remote] [--production]` | Generates the missing AVIF/WebP sizes of `media` files uploaded before Payload generated them; safe to rerun. Against a non-local database it needs `--remote`, in production `--production`. See [Media storage](../media/storage.md#backfilling-missing-sizes-pnpm-mediasizes) |
 | `pnpm games:images [--upload]` | Prepares the `/juegos` games from DofusDB, once and by hand: refreshes the map and monster catalogs in `src/lib/games/`, writes the game images to `tmp/juegos/` and, with `--upload`, uploads the missing ones to the R2 bucket of the `S3_*` variables under `juegos/`. The site never calls DofusDB during play. See [Games and ladder](../members/games-and-ladder.md) |
 | `pnpm zones:backgrounds [--apply] [--remote] [--production]` | Fetches from DofusDB the zone background of every subarea that published quest guides and achievement pages use and that has none yet; without `--apply` it only lists them. Run it after the `zone_backgrounds` migration and a `pnpm data:refresh`. Against a non-local database it needs `--remote`, in production `--production`. See [Zone background](../frontend/zone-background.md#pnpm-zonesbackgrounds) |
@@ -208,7 +159,9 @@ Commit both with the change. CI fails when `src/payload-types.ts` is stale. Afte
 | `node scripts/build-mode-eggs.ts` | Regenerates the AVIF/WebP variants of the mode toggle icons |
 | `node scripts/build-icons.ts` | Regenerates the favicon and iOS icon from the emblem and the Arcano colors |
 
-Every script that writes public content (the imports, `pnpm data:refresh`, the `guides:*` and `fix:*` scripts, `pnpm seed:site-copy`, `pnpm media:sizes`, `pnpm zones:backgrounds`, `pnpm slugs:lost-letters`, `pnpm alignment:numbers`) prints on exit, only when it saved something a visitor sees, that the pages the server already stored keep the old content until the web service restarts or they expire in a day: a script cannot expire them (`scripts/stale-pages-notice.ts`; `tests/unit/stale-pages-notice.test.ts` fails when a new one does not call it).
+The Squarespace import commands (`import:guides`, `import:achievements`, `fix:achievements`, `import:dofus-guides`, `import:checklists`, `import:checklist-cards`, `import:achievement-prose`, `import:pages`, `import:section-pages`, `achievements:alineamiento`, `import:inventory`, `import:delta`, `import:golden-refresh`, `test:import`), the one-off guide fixes (`guides:backfill`, `guides:summary-text`, `guides:rewards*`, `guides:reward-typos`, `guides:shown-items`), `slugs:lost-letters`, `alignment:numbers` and the cutover reports `links:legacy` and `urls:map` left the repo with the importer on 2026-12-25: what they brought now lives in the database and Torre edits it in the panel. Only the two checklist imports above remain.
+
+Every script that writes public content (the two checklist imports, `pnpm data:refresh`, `pnpm seed:site-copy`, `pnpm media:sizes`, `pnpm zones:backgrounds`) prints on exit, only when it saved something a visitor sees, that the pages the server already stored keep the old content until the web service restarts or they expire in a day: a script cannot expire them (`scripts/stale-pages-notice.ts`; `tests/unit/stale-pages-notice.test.ts` fails when a new one does not call it).
 
 ## The component catalog
 
@@ -240,7 +193,7 @@ If `pnpm db:dev` fails to start after a hard shutdown, a stale `.postgres/data/p
 
 ## Before committing
 
-The pre-commit hook formats, lints and runs the AI review on staged files (with Sonnet 5.5, `claude-sonnet-5-5`, unless `GGA_CLAUDE_MODEL` says otherwise); the commit-msg hook enforces conventional commits without `Co-Authored-By`. Before each push, run lint, the format check, types, unit, integration and import tests locally. Locally, E2E runs only the specs that cover what changed, once before opening the PR and again after a fix that touches them, never the full suite; the dev environment suite runs only when the change touches the dev gate. CI runs every suite on every push to a PR that changes the site. Report failures verbatim. See [CI and quality gates](ci-and-quality-gates.md).
+The pre-commit hook formats, lints and runs the AI review on staged files (with Sonnet 5.5, `claude-sonnet-5-5`, unless `GGA_CLAUDE_MODEL` says otherwise); the commit-msg hook enforces conventional commits without `Co-Authored-By`. Before each push, run lint, the format check, types, unit and integration tests locally. Locally, E2E runs only the specs that cover what changed, once before opening the PR and again after a fix that touches them, never the full suite; the dev environment suite runs only when the change touches the dev gate. CI runs every suite on every push to a PR that changes the site. Report failures verbatim. See [CI and quality gates](ci-and-quality-gates.md).
 
 Feature branches do not touch `openwiki/`. A scheduled task outside the repo refreshes the wiki once a day and opens its own docs PR (AGENTS.md, Wiki).
 

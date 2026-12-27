@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2851bc02a2d83f08b98126ffdde7d511d869cdaf887dc0f03492f31936d7cbc7",
+  "pageVersion": "sha256:8ec52247c35d19cba3dcbb163416f87bd7260a356e0495ea4f140ba2fbdbcef2",
   "claims": [
     {
       "id": "claim_b0331e8760f94b068d11341a79205b04",
@@ -21,8 +21,8 @@
       "statement": "member_group stores the Payload checklist id without a foreign key, the owner's account and character, a unique invite code and its expiry; member_group_member has one row per group and character with unique indexes on group and account and on character and checklist, and every foreign key cascades on delete.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/schema.ts#L380-L432",
-          "version": "repo-lines-v1:sha256:cd44e2fa4bd79afe5ff2ddf1fdb2e61e9448fa7aa162aee8307aedca8772cf59:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5YTQzODA2YjlhOGI0NmQwZTAxZTA0NjBkZjdmZjdkZjFiNjgzODc5ODZjMjEyMjE1YjYxNzVlNTlkMDg2ZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlYTMwZWJlMTkxYWMzY2JlNjFjYjg1YWE4MjZkNzAwMjVlOGZmOTNmODQzZjEwM2M4YTExYzU2YjU4MjAyYjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhMzlhNjc1NDVhYTFhNTU4NjJiYTMwYzk4OGI1NzQ2M2M4ZTk2ZDgyZWJjYzAzM2ZiMDRlZTI5OWRmZTY0YTEifQ"
+          "resource": "repo://src/lib/members/schema.ts#L363-L415",
+          "version": "repo-lines-v1:sha256:97a8411e7275d2d1ed49b342a9ca6880f148aad00d47b79060e165a6abd6e173:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkZjFmN2I0N2MzMDk2M2U4NTVkOTVhNDAwZjIwYWNkMTgzY2U5MjkwYzI3ZmU3NGVmZjk0YzY1ZGJkMzBlMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1NDM2YzY2YjUwN2M4NWZiODI3MWJlMjg4YTA4MGQ3Y2ZiZGFlZDVkNjRjYTE5MWYyMGJkMzkwZGNlYTI5ODIifQ"
         },
         {
           "resource": "repo://src/migrations/20261219_180922_member_groups.ts#L5-L30",
@@ -190,11 +190,11 @@
       "evidence": [
         {
           "resource": "repo://src/lib/members/account-data.ts#L38-L38",
-          "version": "repo-lines-v1:sha256:3af8e57d5233b63c8fe8659ef2cffdd508059070accc3fcf43a187b8d6498473:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2FmOGU1N2Q1MjMzYjYzYzhmZTg2NTllZjJjZmZkZDUwODA1OTA3MGFjY2MzZmNmNDNhMTg3YjhkNjQ5ODQ3MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2FmOGU1N2Q1MjMzYjYzYzhmZTg2NTllZjJjZmZkZDUwODA1OTA3MGFjY2MzZmNmNDNhMTg3YjhkNjQ5ODQ3MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzIwYTFkMzc0YzM4ZmZkNTlkZmU1ZjZiNmVlZjhhMWUxZjU5ZDU0MGQzYjVkMjVjMWM3MjBlYmQ5NDZmMTVmMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2RhZjllNGI4Y2VkM2RjNjM4ZDIzZGY3YWFjZDI5NzM0YWEzN2Y5NTQ4ZjA1ZjA3ZmJlNzJhNzk0YzAzMTJmYSJ9"
+          "version": "repo-lines-v1:sha256:c5f161bf5fe1b0e60e17e9871502cdcb6aa00ab74b9dc4bbbc007b0b531f69e9:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzVmMTYxYmY1ZmUxYjBlNjBlMTdlOTg3MTUwMmNkY2I2YWEwMGFiNzRiOWRjNGJiYmMwMDdiMGI1MzFmNjllOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzVmMTYxYmY1ZmUxYjBlNjBlMTdlOTg3MTUwMmNkY2I2YWEwMGFiNzRiOWRjNGJiYmMwMDdiMGI1MzFmNjllOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTIyOWY2NGU4N2FiOTJjNzRiNDgyNjFjNjA4MmQ3NTM3OGI2MDE0OGY0MzZkYWNkNmY5NmRjODQwYjJhMGVkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGFhNTI3ZWJkYTAwZjZmOGRiM2VjNTZkYTA5ODUyYmE3YzFkMTgwMmU0N2UxMDQxNjAzYjIyNDA0YzQ3NGEyNyJ9"
         },
         {
-          "resource": "repo://src/lib/members/groups.ts#L455-L477",
-          "version": "repo-lines-v1:sha256:f10b4c77e2828dcb9c61bc60c7cf43211743d4a3420f9ba2d07a52b4932683f8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjN2E3MTM3NDkxNzczZjU2M2Q1MWZiZGJjZjk1NjI3YjI2MmM5NDg0NGEwN2JkYmM5OGQ3ZGU4NGY2OGVhOGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/members/groups.ts#L468-L490",
+          "version": "repo-lines-v1:sha256:f10b4c77e2828dcb9c61bc60c7cf43211743d4a3420f9ba2d07a52b4932683f8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjN2E3MTM3NDkxNzczZjU2M2Q1MWZiZGJjZjk1NjI3YjI2MmM5NDg0NGEwN2JkYmM5OGQ3ZGU4NGY2OGVhOGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxOTkxYjlmYjU1M2M2NDg1NjZiNjlhN2Y1MzEzZTM1Nzk1ZjAyNTY5OWQxZDllN2YyNDY0ZWYyNzU0MmZhZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://tests/integration/member-group-export.test.ts#L43-L93",
@@ -207,7 +207,7 @@
       "statement": "When the checklist loads a step lazily it calls the group layer's repaint, which repaints the group when one is shown so its counts include the new step.",
       "evidence": [
         {
-          "resource": "repo://src/components/checklist/checklist-ui.ts#L64-L72",
+          "resource": "repo://src/components/checklist/checklist-ui.ts#L71-L79",
           "version": "repo-lines-v1:sha256:fc15a5f070ade9d15e70ec49b8f6dd2011790cbfdfa2948eaa909bdb5968aa38:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTU3OWZjZWExNjliOWY5OTRiYmFiOWZlMmE4MmVhODZhNDBiNzhhNjhmYWQ4NjMyMjE0Y2U4Mzk5MjRlYjRjNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIzNTI1ODljMzRkM2M2MDY4NTkzMWI2ZWNjNGQ1MDk5MWE3YzU2YzhmYmEyODk0MTE0NjU3NjkwMjcyY2FjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDhhOTEwYTllMjk0MzVhZmMxZGI0YzY0NTA0YWE1OGFlOTc2YTBhNDgxNTdmZmZjZjcyNzIyM2QyNTExMWNjYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjU5ZGJkMmM3OWI5NGRlZjhhM2I0YTgzNzdiNTdmNWJhOWQ3MWJjNmNmYmU3NjRlNDAwNzE3ZmJmNmMwMzE1YiJ9"
         },
         {
@@ -255,6 +255,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-25T09:00:32.948Z"
+    "at": "2026-12-27T09:00:26.865Z"
   }
 }

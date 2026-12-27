@@ -52,17 +52,19 @@ sources:
     resource: repo://tests/unit/dofus-guides-collection.test.ts
   - id: openwiki-source-1e12278c7c763b31645f4aca
     resource: repo://tests/unit/dofus-guides-index-global.test.ts
+  - id: openwiki-source-558cf3dfa70f536c3db87b11
+    resource: repo://tests/unit/dofus-need-groups.test.ts
   - id: openwiki-source-bf9fb1ff7357ca38b1ad1283
     resource: repo://tests/unit/revalidate-guides.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Dofus guide data model
 
-Torre's Dofus guides say what each Dofus asks for and which achievements and quests give it. They live in the `dofus-guides` collection (`src/collections/DofusGuides.ts`, "Guías de Dofus" in the panel group «Contenido», searchable by name, slug and aliases), one document per Dofus. Each published guide renders at `/<slug>` (see [Dofus guide page](dofus-guide-page.md)), and every guide, published or not, has a card on `/guias-dofus` (see [Dofus guides index and menu](dofus-guides-index.md)). The [Dofus guides import](../data/dofus-guides-import.md) seeds them from Torre's current site.
+Torre's Dofus guides say what each Dofus asks for and which achievements and quests give it. They live in the `dofus-guides` collection (`src/collections/DofusGuides.ts`, "Guías de Dofus" in the panel group «Contenido», searchable by name, slug and aliases), one document per Dofus. Each published guide renders at `/<slug>` (see [Dofus guide page](dofus-guide-page.md)), and every guide, published or not, has a card on `/guias-dofus` (see [Dofus guides index and menu](dofus-guides-index.md)). The first guides came from Torre's old Squarespace site through a one-off import, since retired.
 
 An achievement in a Dofus guide shows either the quests of its achievement page, read at render time, or the quest rows Torre wrote for that guide, as his own text with the guides each row links (`pageQuests` and `ownQuests`, below). Loose quests point to quest guides or carry his own text and link.
 
@@ -71,7 +73,7 @@ An achievement in a Dofus guide shows either the quests of its achievement page,
 The collection is built with `publishedCollection` (`src/collections/published-collection.ts`), which gives every collection Torre edits and publishes at `/<slug>` the same drafts, access, shared slug check, slug redirects, «Actualizado el» date and cache hooks; `DofusGuides.ts` passes only its fields, its delete rule (`canDelete`), its revalidation hooks and its `beforeDelete` guard (see [Collections and access](../cms/collections.md)):
 
 - **Drafts** with up to 50 versions per document (`versions: { drafts: true, maxPerDoc: 50 }`).
-- **Access**: `readPublishedOrAll` (panel users read drafts, visitors only `_status: published`); create and update need a panel user. Delete is `adminOrNotImported('importSnapshot')`: an admin deletes any guide, an editor only one the import did not create; a duplicate drops `importSnapshot`, `originalUrl` and the Dofus item (`clearOnDuplicate`), so the copy is the editor's, and its slug gets a free «-copia» address (`copySlugOnDuplicate`). A `beforeDelete` hook (`refuseReferencedDelete('dofus-guides')`) refuses to delete a guide a checklist points at. See [Admin panel](../cms/admin-panel.md).
+- **Access**: `readPublishedOrAll` (panel users read drafts, visitors only `_status: published`); create and update need a panel user. Delete is `adminOrNotImported('importSnapshot')`: an admin deletes any guide, an editor only one without an import snapshot (the retired import created the first ones); a duplicate drops `importSnapshot`, `originalUrl` and the Dofus item (`clearOnDuplicate`), so the copy is the editor's, and its slug gets a free «-copia» address (`copySlugOnDuplicate`). A `beforeDelete` hook (`refuseReferencedDelete('dofus-guides')`) refuses to delete a guide a checklist points at. See [Admin panel](../cms/admin-panel.md).
 - **Locked fields**: the Dofus item (`dofus`) and `order` take `lockedOnceSet`: anyone fills them while empty, only an admin changes a saved value.
 - **Preview**: `pagePreview`, with the «Móvil», «Tableta» and «Escritorio» live preview sizes and `preview`, both through `guidePreviewUrl`, the same `/vista-previa` route as quest guides.
 - **Default order**: `order`. The default columns are name, order, state, status and updated date.
@@ -98,7 +100,7 @@ Two states matter and they are different things. `_status` (draft or published) 
 | `video` | text | Optional YouTube URL, validated like the video block (`validateOptionalVideoUrl`), in the browser too through `OptionalVideoUrlField` |
 | `videoPoster` | upload to `media` | The video's poster, stored in Media so the page never fetches it from YouTube |
 | `checklist` | group of `name` and `url` | The checklist card on the page; `url` is validated by `validateOptionalUrl` |
-| `importSnapshot` | json, hidden | What the import last wrote per field, so a rerun never overwrites Torre's edits (see [Dofus guides import](../data/dofus-guides-import.md)). Built by `importSnapshotField()`: only an admin can change it and only a panel account can read it (`importMarkerAccess`), so an editor cannot empty it to delete an imported guide and the public API never returns it |
+| `importSnapshot` | json, hidden | What the retired Squarespace import last wrote per field; it now only marks the guides that import created. Built by `importSnapshotField()`: only an admin can change it and only a panel account can read it (`importMarkerAccess`), so an editor cannot empty it to delete an imported guide and the public API never returns it |
 | `originalUrl` | text | The Squarespace URL, folded in «Datos técnicos: enlace antiguo» in the «Ajustes» tab. Only panel accounts read it (`access.read: isPanelUserField`): it belongs to the old site, so the public API does not return it |
 | `contentUpdatedAt` | date, hidden | When a panel user last published a content change (`trackContentDate`); the page's «Actualizado el» date (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)) |
 
@@ -115,14 +117,14 @@ An achievement part's «Qué misiones enseña» choice (`pageQuests`) is drawn w
 
 `needs.groups` is an array of groups, each with:
 
-- `name`: required, chosen from a fixed list (`NEED_GROUPS` in `src/lib/dofus-guides/need-groups.ts`): «Combates», «Mazmorras», «Recursos», «Equipables», «Consumibles», «Oficios», «Emotes», «Logros» and «Otros», the order of the guides Torre has well arranged. The page renders groups in that order, and a group added in the panel lands where an imported one would. The panel labels each row by its group («Grupo 3: Consumibles»).
+- `name`: required, chosen from a fixed list (`NEED_GROUPS` in `src/lib/dofus-guides/need-groups.ts`): «Combates», «Mazmorras», «Recursos», «Equipables», «Consumibles», «Oficios», «Emotes», «Logros» and «Otros», the order of the guides Torre has well arranged. The page renders groups in that order, and a group added in the panel lands in its place in that order. The panel labels each row by its group («Grupo 3: Consumibles»).
 - `subtitle`: optional, localized, shown under the group name above its rows, such as «1 x Mazmorra» or «Dependiendo de tu nivel».
 - `rows` of two block types:
 
 - `needItem`: an `item` relationship to `items`, a required `quantity` (at least 1, default 1), a localized `name` and a short `note` such as "(solo empezarla)". A row without a linked item must have a name (`validateNeedName`), or it would render empty. The `item` field carries «Buscar en DofusDB» (`itemPickerComponents`), so Torre can link any game item, not only those quests use (see [DofusDB item picker](../cms/dofusdb-item-picker.md)).
 - `needNote`: a required localized rich `text` for what is not an item, such as a job, a dungeon or kamas.
 
-Before migration `20261114_163904_needs_group_select` the group name was free text. The migration moved the old name to `subtitle` and derived the group from it (see [Database](../data/database.md)). `itemGroup` maps a DofusDB item supertype to «Recursos», «Consumibles» or «Equipables», and `headingGroup` reads a group from a heading of Torre's, singular or plural; the import uses both to place rows (see [Dofus guides import](../data/dofus-guides-import.md)).
+Before migration `20261114_163904_needs_group_select` the group name was free text. The migration moved the old name to `subtitle` and derived the group from it (see [Database](../data/database.md)). `itemGroup` maps a DofusDB item supertype to «Recursos», «Consumibles» or «Equipables»; the achievement page uses it to tell equipment apart.
 
 #### The dungeons a guide asks for
 
@@ -172,7 +174,7 @@ Dofus guide data is cached for a day, like all the data cache (`src/lib/site/dat
 | A checklist | `dataTag('dofus-guides')` (a Dofus guide links its checklist once it is published), except when the change touches only fields no Dofus guide reads: its own page's fields (`CHECKLIST_OWN_FIELDS`: steps, completedBy, prerequisites, ambience, import snapshot, content date) and the soul fields other checklists read (`CHECKLIST_SOUL_FIELDS`: kind, soulsQuest, soulOverrides) |
 | A changed or deleted Media file | Everything, because the file may be an icon or render on any page |
 
-A draft save, or a save of a guide that was never published, expires nothing (`src/collections/public-change.ts`); publishing, unpublishing and deleting always count as list changes. When a lookup inside a hook fails, the hook falls back to expiring everything the collection shows (`revalidateDofusGuides`, `revalidateGuidePages` and `revalidateChecklists` for a Dofus guide). Outside a Next request (the import, scripts, tests) `revalidateTag` throws a "static generation store missing" invariant; `expire` only records it with `noteStalePages` (`src/lib/site/stale-pages.ts`) so the script can warn on exit. Writes made outside the server, such as the import, show within a day or at the next deploy.
+A draft save, or a save of a guide that was never published, expires nothing (`src/collections/public-change.ts`); publishing, unpublishing and deleting always count as list changes. When a lookup inside a hook fails, the hook falls back to expiring everything the collection shows (`revalidateDofusGuides`, `revalidateGuidePages` and `revalidateChecklists` for a Dofus guide). Outside a Next request (scripts, tests) `revalidateTag` throws a "static generation store missing" invariant; `expire` only records it with `noteStalePages` (`src/lib/site/stale-pages.ts`) so the script can warn on exit. Writes made outside the server, such as a script, show within a day or at the next deploy.
 
 ## Migrations
 

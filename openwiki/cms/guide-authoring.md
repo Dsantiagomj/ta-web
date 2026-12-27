@@ -4,8 +4,6 @@ title: Writing a quest guide
 description: How Torre writes a quest guide in the Payload panel by picking the DofusDB quest first, which empty fields the quest fills (title, slug, SEO and the summary) and in which format, how the live form fill and the save hook share the same pure rules, what the note under each summary field says, and why the copied values do not follow later DofusDB changes.
 tags: [quest-guides, payload, admin, dofusdb, autofill, workflow]
 sources:
-  - id: openwiki-source-3fc9f0484081f9ab441d6219
-    resource: repo://scripts/import/load-quest-guides.ts
   - id: openwiki-source-55e66e24d582261478c4f2e5
     resource: repo://src/app/(frontend)/PreviewBar.tsx
   - id: openwiki-source-4bc03cfbb356f5cb5b290aa6
@@ -66,17 +64,17 @@ sources:
     resource: repo://tests/unit/guide-summary.test.ts
   - id: openwiki-source-1970468d3fcc651d5071b312
     resource: repo://tests/unit/quest-guides-collection.test.ts
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Writing a quest guide
 
 A quest guide starts from its DofusDB quest. `quest`, labelled "Misión de DofusDB", is the first data field of the guide form, in the main area under the card that says in which step and path of its achievement the quest goes (`QuestContext`), and above the title, the slug and the form's three tabs: «Contenido» (the body blocks), «Resumen» (the summary) and «SEO». The «Buscar la misión» button after the field (`QuestPickButton`) opens a quest picker that shows each quest's level, zone and achievement (see [Panel dashboard and editing aids](panel-editing-aids.md)). The tabs have no name, so they only arrange the form and the stored data keeps its paths. It is an optional single relationship to `quests`: a guide links one quest or none. Once Torre picks a quest, every empty field the quest can answer is filled: the title, the slug, the two SEO fields and the summary (prerequisites, the "Necesitarás" item list, the rewards, start NPC and coordinates). What is left to write is the guide itself: the body blocks, the "Necesitarás" notes, and anything DofusDB does not give.
 
-The fill uses one rule set in three places: live in the form when Torre picks another quest, on request with the «Rellenar desde DofusDB» button under the quest field, and on the server when a guide is created or its quest changes. All three fill only **empty** fields. A value that is already there, typed by Torre or brought by the Squarespace import, is never overwritten, and a field Torre empties later stays empty until he asks for the fill again (only the required title and slug come back on their own).
+The fill uses one rule set in three places: live in the form when Torre picks another quest, on request with the «Rellenar desde DofusDB» button under the quest field, and on the server when a guide is created or its quest changes. All three fill only **empty** fields. A value that is already there, typed by Torre or left by the retired Squarespace import, is never overwritten, and a field Torre empties later stays empty until he asks for the fill again (only the required title and slug come back on their own).
 
 The collection schema itself (field types, validators, access) is in [Collections and access](collections.md#quest-guides-editorial-guides-with-drafts).
 
@@ -87,16 +85,16 @@ The collection schema itself (field types, validators, access) is in [Collection
 3. Under each summary field, a note says where its value comes from (see [The notes under the summary](#the-notes-under-the-summary)). Torre edits whatever reads wrong; nothing typed is replaced later.
 4. Write the "Necesitarás" notes and, if a dungeon note shows the generic dungeon icon on the achievement page, pick its dungeon under «Mazmorras de las notas» (below). Then write the body. A new guide's body already holds 15 empty «Paso» blocks, each with one text block and two image blocks (`questStepTemplate` in `src/lib/guides/step-template.ts`), so Torre pastes the text and screenshots he prepared in advance; on publish the slots he left empty and the steps they leave with nothing are removed (`dropEmptyStepsOnPublish`), while a draft save keeps them for later. The body holds an introduction, the walkthrough as "Paso" blocks (each with optional X and Y and its own text, images, videos, callouts, fights and tables; a step has no title, so a heading goes in bold at the start of its text), "Combate" blocks for fights (monsters from DofusDB with their quantities, introduced by the text before them), "Tabla" blocks for tables (pasted from a spreadsheet with «Pegar desde una hoja de cálculo») and a closing. See [Guide body blocks](blocks.md).
 5. Check the draft with the panel's live preview (desktop or the 390 px "Móvil" breakpoint) or the preview button. Both open `/vista-previa?slug=…` (`guidePreviewUrl` in `src/lib/guides/preview.ts`), which checks the panel session and redirects to `/vista-previa/<slug>` (`previewPagePath`): the same page as `/<slug>`, rendered on every request from the latest draft, with a bar under the header whose button leaves for the public page. The public `/<slug>` never shows a draft. See [Public quest guide page](../frontend/guide-page.md#draft-preview).
-6. Save a draft or publish. On a guide's first save the hook fills anything still empty; later saves fill only an empty title or slug, so a field Torre cleared on purpose stays cleared. A save that changes the published guide expires its page and the pages that show it, so a published change shows on the next visit; a draft save expires nothing (see [Cache revalidation on publish](../architecture/cache-revalidation.md)). Publishing a content change also moves the guide's «Actualizado el» date (the hidden `contentUpdatedAt`); a save by a script or an import does not (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
+6. Save a draft or publish. On a guide's first save the hook fills anything still empty; later saves fill only an empty title or slug, so a field Torre cleared on purpose stays cleared. A save that changes the published guide expires its page and the pages that show it, so a published change shows on the next visit; a draft save expires nothing (see [Cache revalidation on publish](../architecture/cache-revalidation.md)). Publishing a content change also moves the guide's «Actualizado el» date (the hidden `contentUpdatedAt`); a save by a script does not (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
 7. To tell members who saved the guide what changed, write a short note in «Qué cambió» (`changeNote`, sidebar, at most 200 characters) before publishing the update. Members see it beside the "updated" alert of their saved guide (see [Saved guides and offline copies](../members/saved-guides-and-offline.md)). Writing the note alone does not count as a content change, so it does not move the date. The note clears itself: when a later publish moves the content date and the note arrives unchanged, `changeNoteOnSave` (`src/lib/content-date/rule.ts`) decides it belonged to the earlier update and `trackContentDate` empties it; a note Torre rewrites in the same publish stays.
 
-A guide links a single quest, and that quest feeds the fill and the notes. One quest per guide fits the existing content: of Torre's 1,272 Squarespace guides, 1,234 match exactly one DofusDB quest, 29 match none and 9 are ambiguous, and none matches more than one. The [Squarespace import](../data/squarespace-import.md#loading-into-payload) leaves a guide that names several quest IDs unlinked for Torre to choose.
+A guide links a single quest, and that quest feeds the fill and the notes. One quest per guide fits the existing content: of Torre's 1,272 Squarespace guides, 1,234 match exactly one DofusDB quest, 29 match none and 9 are ambiguous, and none matches more than one.
 
 A guide with neither a title nor a quest cannot be saved, not even as a draft. The panel shows "Escribe un título o elige una misión de DofusDB para sacarlo de ella."
 
 ## What the quest fills
 
-All rules are pure functions in `src/lib/guides/`, without Payload, so the server hook, the panel components and the importer share them:
+All rules are pure functions in `src/lib/guides/`, without Payload, so the server hook and the panel components share them:
 
 | Module | Role |
 |---|---|
@@ -139,7 +137,7 @@ A relation that is not populated has no name and is skipped rather than shown as
 
 "Empty" means `null`, `undefined`, or text with only spaces. `0` is a valid coordinate and counts as written. A list (`needs.items`, `rewardItems`, `rewardLevels`) counts as empty only when it has no rows; a list with any row is left alone. `rewardNotes` («Otras recompensas») is never filled. `needs.notes` is never filled: it holds what an item list cannot express, such as "1 x Combate (solo)" or "Literalmente nada".
 
-The output matches Torre's own pages. For El cazador cazado (1977) and Seis pies bajo tierra (1976), `rewardsText` gives exactly the rewards the Squarespace import read from Torre's guides, and the 1977 prerequisites and the 1433 minimum level match too. The unit tests compare against those parsed pages.
+The output matches Torre's own pages. For El cazador cazado (1977) and Seis pies bajo tierra (1976), `rewardsText` gives the same lines as Torre's guides, and the 1977 prerequisites and the 1433 minimum level match too; the unit tests pin those expected strings.
 
 ## Two places, one rule set
 
@@ -159,7 +157,7 @@ The quest the guide was opened with fills nothing on its own: only a change Torr
 
 ### On save: `fillFromQuest`
 
-`src/collections/quest-guide-autofill.ts` is the collection's `beforeValidate` hook. It runs on every create and update through any API, the importer included. It builds the current values from `data`, falling back to the saved document for fields `data` does not carry (an update may send only what changed; an explicit `null` in `data` wins). `fillsFromDofusDb(operation, sent, saved)` (`src/lib/guides/autofill.ts`) decides how far it goes: a full fill on create or when the request sends a different quest; otherwise only an empty title or slug. With a fill to do, it loads the linked quest with `payload.findByID` at `depth: 1`, fills the empty title and slug (and, on a full fill, the SEO fields), checks the slug with `isRootSlugTaken` (`src/collections/root-slug.ts`: the whole root slug space, stored or in the latest draft, the redirect table and reserved routes), and on a full fill merges the summary fill, rewards included, into the saved and sent summary, keeping the needs notes.
+`src/collections/quest-guide-autofill.ts` is the collection's `beforeValidate` hook. It runs on every create and update through any API. It builds the current values from `data`, falling back to the saved document for fields `data` does not carry (an update may send only what changed; an explicit `null` in `data` wins). `fillsFromDofusDb(operation, sent, saved)` (`src/lib/guides/autofill.ts`) decides how far it goes: a full fill on create or when the request sends a different quest; otherwise only an empty title or slug. With a fill to do, it loads the linked quest with `payload.findByID` at `depth: 1`, fills the empty title and slug (and, on a full fill, the SEO fields), checks the slug with `isRootSlugTaken` (`src/collections/root-slug.ts`: the whole root slug space, stored or in the latest draft, the redirect table and reserved routes), and on a full fill merges the summary fill, rewards included, into the saved and sent summary, keeping the needs notes.
 
 The hook is the backstop: it covers guides created outside the panel and a form where the client fill never ran. After the fill, if the title is still empty it throws a `ValidationError` on `title`, because Payload saves drafts without field validation.
 
@@ -185,20 +183,15 @@ An achievement page's «Necesitarás en total» shows the boss of the dungeon a 
 
 - `validatePickedDungeonNote` accepts only a dungeon note that appears in the guide's Notes, ignoring the quantity, case and accents (`isDungeonNoteIn` in `src/lib/guides/need-notes.ts`).
 - `withoutDeletedDungeons`, a `beforeValidate` field hook, drops rows whose dungeon was deleted (the foreign key left it null), so the guide still saves; a row Torre just emptied stays so the panel asks for it.
-- The Squarespace import keeps Torre's picks when it rewrites Notes, except a pick whose note is no longer there (`livePicks`), which it removes and reports as an oddity.
 - `pnpm data:refresh` ends with a report of the dungeon rows that still show the generic icon and counts the rows a pick resolved (see [DofusDB refresh](../data/dofusdb-refresh.md)).
 
 ## Trade-off: values are copied
 
-The fill copies values into the guide. Later changes to the quest in DofusDB, brought in by `pnpm data:refresh`, do not update existing guides on their own. That keeps Torre's edits safe and the guide stable, at the cost of drift: when DofusDB changes, the note under the affected field turns into "Cambiado. DofusDB da: …" and shows the new value, and Torre decides whether to take it. Emptying a field and pressing «Rellenar desde DofusDB» takes DofusDB's current value again. Maintenance scripts fill or correct rewards in bulk (see [Quest guide rewards](../data/guide-rewards.md)).
-
-## Importer
-
-The Squarespace importer runs the same `summaryToFill` and `applySummaryFill` before comparing a converted guide with the stored one, so the stored guide and the converted one compare equal and a rerun saves no new version. It records what it wrote in the hidden `importSnapshot` and leaves alone any field Torre changed since. Squarespace's "Necesitarás" text lands in `needs.notes`, and the dungeon picks whose notes are still there are kept. See [Squarespace import](../data/squarespace-import.md#loading-into-payload).
+The fill copies values into the guide. Later changes to the quest in DofusDB, brought in by `pnpm data:refresh`, do not update existing guides on their own. That keeps Torre's edits safe and the guide stable, at the cost of drift: when DofusDB changes, the note under the affected field turns into "Cambiado. DofusDB da: …" and shows the new value, and Torre decides whether to take it. Emptying a field and pressing «Rellenar desde DofusDB» takes DofusDB's current value again.
 
 ## Tests
 
-- `tests/unit/guide-summary.test.ts` builds linked quests from the real DofusDB fixtures through `mapQuest` and checks `formatThousands`, `rewardsText` and `prerequisitesText` against Torre's parsed Squarespace pages (1977, 1976, 1433), `requiredLevel` (including that a `PL>` among `|` alternatives gives no level), `neededItems` (quest items dropped by supertype 14 whatever their type, DofusDB order for quest 2420's six Primordial Dofus), `summaryToFill` (never touching written fields, `0` as a coordinate, a filled or empty needs list), `applySummaryFill` keeping the notes, and every `summaryNote` state for text fields and the list.
+- `tests/unit/guide-summary.test.ts` builds linked quests from the real DofusDB fixtures through `mapQuest` and checks `formatThousands`, `rewardsText` and `prerequisitesText` against the lines Torre's own guides print (1977, 1976, 1433), `requiredLevel` (including that a `PL>` among `|` alternatives gives no level), `neededItems` (quest items dropped by supertype 14 whatever their type, DofusDB order for quest 2420's six Primordial Dofus), `summaryToFill` (never touching written fields, `0` as a coordinate, a filled or empty needs list), `applySummaryFill` keeping the notes, and every `summaryNote` state for text fields and the list.
 - `tests/unit/guide-form-fill.test.ts` checks that `plannedFormFill` plans every empty field from quest 1977's data and nothing for fields already written, and that `stillEmpty` drops a title, a rewards text and a needs list Torre typed during the slug check while still filling the slug and the start NPC, treating whitespace-only text and a list with no rows as empty.
 - `tests/unit/guide-autofill.test.ts` covers `slugFromName` on Torre's slugs and odd names, `availableSlug` suffixes, `seoFromQuest` with and without level and XP and the 160-character cut, `autofillFromQuest` never touching written fields, and `linkedQuestId` reading an ID or a populated document and returning `null` without a quest.
 - `tests/unit/guide-slug.test.ts` checks that reserved slugs are rejected with their own message and count as taken, so `sistema` becomes `sistema-2`.
@@ -211,5 +204,4 @@ The Squarespace importer runs the same `summaryToFill` and `applySummaryFill` be
 - [Public quest guide page](../frontend/guide-page.md)
 - [Payload CMS configuration](payload-config.md)
 - [DofusDB game data refresh](../data/dofusdb-refresh.md)
-- [Squarespace import](../data/squarespace-import.md)
 - [Test suites](../testing/test-suites.md)

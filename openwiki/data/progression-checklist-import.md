@@ -48,10 +48,10 @@ sources:
     resource: repo://tests/unit/import-checklist-progression.test.ts
   - id: openwiki-source-77433b8352e76d85a831a9ba
     resource: repo://tests/unit/import-checklist-route.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-27T09:00:26.865Z
 ---
 
 # Progression checklist import (level 1-200)
@@ -119,7 +119,7 @@ The script prints what it anchored (quest rows by kind, stops, achievements, bos
 
 ## Ocre souls and the 2026-12-22 route change
 
-`pnpm import:checklist-captures` (`scripts/import/import-checklist-captures.ts`) fills a step's «Almas para el Ocre» (`captures`) on a checklist that is already stored. It follows the same database guard as the other imports (`--remote`, `--production`) and writes nothing without `--apply`. It prints the same stale pages notice on exit. `loadCaptures` (`checklists/load-captures.ts`) does everything in one published save, so restoring the previous version in the panel undoes it:
+`pnpm import:checklist-captures` (`scripts/import/import-checklist-captures.ts`) fills a step's «Almas para el Ocre» (`captures`) on a checklist that is already stored. It follows the same database guard as `pnpm import:checklist-progresion` (`--remote`, `--production`) and writes nothing without `--apply`. It prints the same stale pages notice on exit. `loadCaptures` (`checklists/load-captures.ts`) does everything in one published save, so restoring the previous version in the panel undoes it:
 
 - It refuses when the checklist is missing or has unpublished changes, since publishing on top would push Torre's half-finished draft to the site.
 - `planRoute` (`progression-route.ts`) first applies `PROGRESSION_ROUTE` to the stored steps: steps 26 to 40 are reordered by their `legacyNumber` keys so the Kwoknan, where Captura de Almas is learned, comes before the Ocre dungeons. Four step texts and one zone change. Each moved step keeps everything else it has. Running it again changes nothing. When the block is in neither the old nor the new order, or a text no longer says what it expects, it reports a problem. A zone Torre changed is left alone.
