@@ -7,7 +7,7 @@ import { withTorreCorrection } from './torre-correction'
 export const Items: CollectionConfig = withTorreCorrection(
   {
     slug: 'items',
-    labels: { singular: 'Objeto de DofusDB', plural: 'Objetos de DofusDB' },
+    labels: { singular: 'Objeto del juego', plural: 'Objetos del juego' },
     admin: {
       useAsTitle: 'name',
       group: panelStrings.groups.gameData,
@@ -17,7 +17,7 @@ export const Items: CollectionConfig = withTorreCorrection(
     fields: [
       {
         name: 'dofusId',
-        label: 'ID en DofusDB',
+        label: 'ID en el juego',
         type: 'number',
         required: true,
         unique: true,
@@ -25,7 +25,7 @@ export const Items: CollectionConfig = withTorreCorrection(
       },
       { name: 'name', label: 'Nombre', type: 'text', required: true, localized: true },
       { name: 'level', label: 'Nivel', type: 'number' },
-      { name: 'typeId', label: 'ID de tipo en DofusDB', type: 'number' },
+      { name: 'typeId', label: 'ID de tipo en el juego', type: 'number' },
       {
         name: 'typeName',
         label: 'Tipo',
@@ -36,7 +36,7 @@ export const Items: CollectionConfig = withTorreCorrection(
       },
       {
         name: 'superTypeId',
-        label: 'ID de supertipo en DofusDB',
+        label: 'ID de supertipo en el juego',
         type: 'number',
         admin: { description: '14 son los objetos de misión.' },
       },
@@ -55,7 +55,7 @@ export const Items: CollectionConfig = withTorreCorrection(
         type: 'upload',
         relationTo: 'media',
         admin: {
-          description: 'Importada una vez de dofusdude a Media al refrescar los datos del juego.',
+          description: 'La del juego, que se trae una vez al refrescar los datos.',
         },
       },
       {

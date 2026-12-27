@@ -100,7 +100,7 @@ describe('colección quest-guides', () => {
     const quest = field('quest')
     expect(quest).toMatchObject({
       type: 'relationship',
-      label: 'Misión de DofusDB',
+      label: 'Misión del juego',
       relationTo: 'quests',
       admin: { description: guideStrings.admin.questDescription },
     })
@@ -126,12 +126,12 @@ describe('colección quest-guides', () => {
     })
   })
 
-  it('la ayuda explica cuándo se rellena y el botón «Rellenar desde DofusDB»', () => {
+  it('la ayuda explica cuándo se rellena y el botón «Rellenar con datos del juego»', () => {
     for (const text of [
       guideStrings.admin.questDescription,
       guideStrings.admin.summaryDescription,
     ]) {
-      expect(text).toContain('«Rellenar desde DofusDB»')
+      expect(text).toContain('«Rellenar con datos del juego»')
     }
   })
 

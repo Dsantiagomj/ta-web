@@ -359,26 +359,26 @@ describe('summaryNote', () => {
   it('si el campo tiene lo que da DofusDB, avisa de dónde viene y de que se puede cambiar', () => {
     expect(summaryNote(ready, 'prerequisites', 'Seis pies bajo tierra.')).toBe(admin.fromDofusDb)
     expect(summaryNote(ready, 'startY', -17)).toBe(admin.fromDofusDb)
-    expect(admin.fromDofusDb).toBe('Viene de DofusDB. Puedes cambiarlo.')
+    expect(admin.fromDofusDb).toBe('Viene del juego. Puedes cambiarlo.')
   })
 
   it('si Torre lo cambió, muestra también lo que da DofusDB', () => {
     expect(summaryNote(ready, 'rewards', 'Lo que diga Torre.')).toBe(
-      'Cambiado. DofusDB da: 24 316 XP.\n552 kamas.\n2 x Cuero de miserata strubiense.\n' +
+      'Cambiado. El juego da: 24 316 XP.\n552 kamas.\n2 x Cuero de miserata strubiense.\n' +
         '2 x Colmillos de ratas.',
     )
-    expect(summaryNote(ready, 'startX', 0)).toBe('Cambiado. DofusDB da: 3')
+    expect(summaryNote(ready, 'startX', 0)).toBe('Cambiado. El juego da: 3')
   })
 
   it('vacío, dice lo que da DofusDB y que el botón lo copia', () => {
     expect(summaryNote(ready, 'startNpc', '')).toBe(
-      'Vacío. DofusDB da: Kerubim Crepin. «Rellenar desde DofusDB» lo copia aquí.',
+      'Vacío. El juego da: Kerubim Crepin. «Rellenar con datos del juego» lo copia aquí.',
     )
   })
 
   it('cuando DofusDB no da nada, pide escribirlo', () => {
     const empty = { status: 'ready', quest: { name: 'Sin datos' } } as const
-    expect(summaryNote(empty, 'startNpc', null)).toBe('DofusDB no da nada aquí; escríbelo tú.')
+    expect(summaryNote(empty, 'startNpc', null)).toBe('El juego no da nada aquí; escríbelo tú.')
     expect(summaryNote(empty, 'startNpc', 'Oto Mustam')).toBe(admin.dofusDbEmptyChanged)
   })
 

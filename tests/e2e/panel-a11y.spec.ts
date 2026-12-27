@@ -70,7 +70,7 @@ test.describe('el panel pasa axe sin excepciones', () => {
     },
     { name: 'la guía del panel', path: async () => '/admin/guia', ready: 'h1' },
     {
-      // Con su fondo de zona y el botón «Traer fondo de DofusDB».
+      // Con su fondo de zona y el botón «Traer fondo del juego».
       name: 'una subzona',
       path: async (p) => {
         const subAreaId = seedGuide.zoneBackground.subAreaId
@@ -80,7 +80,7 @@ test.describe('el panel pasa axe sin excepciones', () => {
         const { docs } = (await response.json()) as { docs: { id: number }[] }
         return `/admin/collections/subareas/${docs[0]!.id}`
       },
-      ready: 'button:has-text("Traer fondo de DofusDB")',
+      ready: 'button:has-text("Traer fondo del juego")',
     },
   ]
 

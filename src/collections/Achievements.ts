@@ -9,7 +9,7 @@ import { withTorreCorrection } from './torre-correction'
 export const Achievements: CollectionConfig = withTorreCorrection(
   {
     slug: 'achievements',
-    labels: { singular: 'Logro de DofusDB', plural: 'Logros de DofusDB' },
+    labels: { singular: 'Logro del juego', plural: 'Logros del juego' },
     admin: {
       useAsTitle: 'name',
       group: panelStrings.groups.gameData,
@@ -19,7 +19,7 @@ export const Achievements: CollectionConfig = withTorreCorrection(
     fields: [
       {
         name: 'dofusId',
-        label: 'ID en DofusDB',
+        label: 'ID en el juego',
         type: 'number',
         required: true,
         unique: true,
@@ -62,7 +62,7 @@ export const Achievements: CollectionConfig = withTorreCorrection(
         label: 'Descripción',
         type: 'textarea',
         localized: true,
-        admin: { description: 'Lo que pide el logro en el juego, como lo dice DofusDB.' },
+        admin: { description: 'Lo que pide el logro, como lo dice el juego.' },
       },
       {
         name: 'objectives',
@@ -111,7 +111,7 @@ export const Achievements: CollectionConfig = withTorreCorrection(
           description: 'Los logros del juego que lo piden, directamente o a través de otro.',
         },
         fields: [
-          { name: 'dofusId', label: 'ID en DofusDB', type: 'number' },
+          { name: 'dofusId', label: 'ID en el juego', type: 'number' },
           { name: 'name', label: 'Nombre', type: 'text', localized: true },
           { name: 'points', label: 'Puntos', type: 'number' },
           { name: 'achievements', label: 'Logros que pide', type: 'number' },

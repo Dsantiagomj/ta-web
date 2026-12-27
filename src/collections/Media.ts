@@ -88,7 +88,7 @@ export const Media: CollectionConfig = {
         readOnly: true,
         // Solo lo pone el refresco de DofusDB: en una imagen subida a mano no sale.
         condition: (data) => Boolean(data?.gameAsset),
-        description: 'Arte del juego que trajo DofusDB, como los renders de PNJ.',
+        description: 'Arte del juego que llegó con sus datos, como los renders de PNJ.',
       },
     },
     {

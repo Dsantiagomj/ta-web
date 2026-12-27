@@ -28,10 +28,10 @@ export const achievementStrings = {
     where:
       'Agrupa logros. No tiene página propia: en /metalogros es una tarjeta que abre un panel ' +
       'con sus logros.',
-    bannerTitle: 'El nombre y la sección vienen de DofusDB.',
+    bannerTitle: 'El nombre y la sección vienen del juego.',
     bannerText:
-      'Al crear el metalogro o cambiar su categoría, lo vacío se rellena con lo que da DofusDB; ' +
-      '«Rellenar desde DofusDB», bajo la categoría, vuelve a copiar solo lo vacío. Lo que ' +
+      'Al crear el metalogro o cambiar su categoría, lo vacío se rellena con lo que da el juego; ' +
+      '«Rellenar con datos del juego», bajo la categoría, vuelve a copiar solo lo vacío. Lo que ' +
       'corrijas no lo pisa ningún refresco y lo que vacíes se queda vacío.',
     readTitle: 'Lo que lee la gente',
     readHelp: 'Sale arriba del panel, antes de la lista de logros.',
@@ -39,7 +39,7 @@ export const achievementStrings = {
     cardHelp: 'La tarjeta del índice. Mira la vista de abajo.',
     technicalDetail: 'orden',
     sectionLabel: 'Sección del índice',
-    sectionDescription: 'Antes «Grupo del índice». De DofusDB.',
+    sectionDescription: 'Antes «Grupo del índice». Del juego.',
     sectionCards: {
       stories: { help: 'En el orden del juego.' },
       zones: { help: 'De la A a la Z, sola.' },
@@ -61,12 +61,12 @@ export const achievementStrings = {
     tabs: { quests: 'Misiones', text: 'Texto', rewards: 'Recompensas' },
     achievementDescription:
       'Al crear la página o cambiar de logro, lo vacío se rellena con sus datos. Lo que ' +
-      'cambies no lo pisa ningún refresco, y lo que vacíes se queda vacío; «Rellenar desde ' +
-      'DofusDB» vuelve a copiar lo vacío cuando quieras. Si el logro no está en DofusDB, ' +
+      'cambies no lo pisa ningún refresco, y lo que vacíes se queda vacío; «Rellenar con ' +
+      'datos del juego» vuelve a copiar lo vacío cuando quieras. Si el logro no está en el juego, ' +
       'déjalo vacío y escribe el nombre y lo demás a mano.',
     categoryDescription:
       'Sus logros son los de esta categoría. Al crear el metalogro o cambiar de categoría, lo ' +
-      'vacío se rellena con sus datos; «Rellenar desde DofusDB» vuelve a copiar lo vacío ' +
+      'vacío se rellena con sus datos; «Rellenar con datos del juego» vuelve a copiar lo vacío ' +
       'cuando quieras. Sin categoría (Misiones de templo), el metalogro tiene solo guías o ' +
       'ninguna página.',
     prerequisitesDescription:
@@ -80,13 +80,13 @@ export const achievementStrings = {
       'comunes. Vacío: el logro no se divide.',
     pathsTooFew: 'Escribe al menos dos vías, o deja la lista vacía si el logro no se divide.',
     pathsBlank: 'Escribe el nombre de cada vía.',
-    noAchievement: 'Sin logro de DofusDB: escribe tú este dato.',
-    nameRequired: 'Escribe un nombre o enlaza el dato de DofusDB.',
-    noCategory: 'Sin categoría de DofusDB: escribe tú este dato.',
+    noAchievement: 'Sin logro del juego: escribe tú este dato.',
+    nameRequired: 'Escribe un nombre o enlaza el dato del juego.',
+    noCategory: 'Sin categoría del juego: escribe tú este dato.',
     alternatives: (name: string, count: number) => `${name} (una de ${count})`,
     stateDescription:
       'Publicada: se ve y se puede abrir. En preparación: se ve apagada, sin enlace, con la ' +
-      'etiqueta «En preparación». Lo decides tú; el refresco de DofusDB no lo cambia. ' +
+      'etiqueta «En preparación». Lo decides tú; el refresco de los datos no lo cambia. ' +
       'Además, pulsa «Publicar cambios» arriba para que lo que cambies salga en la web.',
     slugTaken: (slug: string, owner: string) =>
       `/${slug} ya es la página de ${owner}: elige otra dirección.`,
@@ -177,7 +177,7 @@ export const achievementStrings = {
         alt2: 'La otra misión a elegir',
         more: 'Otra misión a elegir',
         fill: (path: string) => `Misión de la vía ${path}`,
-        guide: 'Misión de DofusDB',
+        guide: 'Misión del juego',
       },
       descriptions: {
         single: 'Se añade al final. Luego puedes subirla o bajarla.',

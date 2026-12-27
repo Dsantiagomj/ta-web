@@ -20,7 +20,7 @@ function typedMap(value: unknown): number | null {
 }
 
 /**
- * La ayuda de «Mapa del fondo» de una subzona, con el botón «Traer fondo de DofusDB»: el
+ * La ayuda de «Mapa del fondo» de una subzona, con el botón «Traer fondo del juego»: el
  * servidor trae el render del mapa escrito (o elige uno), lo guarda en Media sin la marca de
  * DofusDB y lo pone de fondo (src/endpoints/zone-background.ts). Solo un administrador lo ve.
  */

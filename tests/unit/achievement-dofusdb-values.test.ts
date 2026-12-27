@@ -222,6 +222,6 @@ describe('formFill', () => {
 describe('el texto de un campo vacío', () => {
   it('dice lo que da DofusDB y que el botón lo copia', () => {
     expect(admin.emptyCanFill('10')).toContain('10')
-    expect(admin.emptyCanFill('10')).toContain('«Rellenar desde DofusDB»')
+    expect(admin.emptyCanFill('10')).toContain('«Rellenar con datos del juego»')
   })
 })

@@ -75,13 +75,13 @@ describe.each([
     ])
   })
 
-  it('el enlace de DofusDB lleva el botón «Rellenar desde DofusDB» y su ayuda', () => {
+  it('el enlace de DofusDB lleva el botón «Rellenar con datos del juego» y su ayuda', () => {
     const admin = field(collection.fields, link).admin as {
       components?: { Description?: { path?: string; clientProps?: Record<string, unknown> } }
     }
     expect(admin.components?.Description).toMatchObject({
       path: '/components/achievement-admin/DofusDbFill#DofusDbFill',
-      clientProps: { source, description: expect.stringContaining('Rellenar desde DofusDB') },
+      clientProps: { source, description: expect.stringContaining('Rellenar con datos del juego') },
     })
   })
 

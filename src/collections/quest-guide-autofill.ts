@@ -25,7 +25,7 @@ function sent<T>(value: T | undefined, saved: T | undefined): T | undefined {
 /**
  * Rellena lo vacío desde la misión de DofusDB enlazada. El SEO y el resumen, solo al crear
  * la guía o al cambiar de misión: lo que Torre vacía después se queda vacío (el botón
- * «Rellenar desde DofusDB» lo rellena a petición). El título y el slug, siempre que estén
+ * «Rellenar con datos del juego» lo rellena a petición). El título y el slug, siempre que estén
  * vacíos, porque son obligatorios. Nunca cambia lo que ya hay: las guías importadas
  * conservan su slug y su resumen de Squarespace. Al editar, `data` puede venir a medias,
  * así que lo que falta se busca en el documento guardado.

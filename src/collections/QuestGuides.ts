@@ -416,7 +416,7 @@ export const QuestGuides = publishedCollection({
     {
       // Una sola misión por guía: es la que rellena el título, el slug, el SEO y el resumen.
       name: 'quest',
-      label: 'Misión de DofusDB',
+      label: 'Misión del juego',
       type: 'relationship',
       relationTo: 'quests',
       access: lockedOnceSet('quest'),

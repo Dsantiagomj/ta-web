@@ -70,7 +70,7 @@ test('el menú va por tareas y Ctrl K busca una guía y la abre con Enter', asyn
   const nav = page.getByRole('navigation', { name: 'Menú del panel' })
   await expect(nav.locator('.ta-nav__k')).toHaveText(['Escribir', 'Recursos'])
   await expect(nav.getByRole('link', { name: 'Guías de misiones' })).toBeVisible()
-  await expect(nav.getByRole('button', { name: 'Datos de DofusDB' })).toHaveAttribute(
+  await expect(nav.getByRole('button', { name: 'Datos del juego' })).toHaveAttribute(
     'aria-expanded',
     'false',
   )

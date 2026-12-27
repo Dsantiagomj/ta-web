@@ -9,7 +9,7 @@ import { withTorreCorrection } from './torre-correction'
 export const Npcs: CollectionConfig = withTorreCorrection(
   {
     slug: 'npcs',
-    labels: { singular: 'PNJ de DofusDB', plural: 'PNJ de DofusDB' },
+    labels: { singular: 'PNJ del juego', plural: 'PNJ del juego' },
     admin: {
       useAsTitle: 'name',
       group: panelStrings.groups.gameData,
@@ -19,7 +19,7 @@ export const Npcs: CollectionConfig = withTorreCorrection(
     fields: [
       {
         name: 'dofusId',
-        label: 'ID en DofusDB',
+        label: 'ID en el juego',
         type: 'number',
         required: true,
         unique: true,
@@ -30,7 +30,7 @@ export const Npcs: CollectionConfig = withTorreCorrection(
         name: 'look',
         label: 'Look',
         type: 'text',
-        admin: { description: 'Su apariencia en DofusDB, de la que sale el render.' },
+        admin: { description: 'Su apariencia en el juego, de la que sale el render.' },
       },
       {
         name: 'renderRight',

@@ -163,7 +163,7 @@ export const checklistStrings = {
     nameDescription: 'El nombre de la checklist, como sale en su página y en el menú.',
     soulOverridesDescription:
       'Opcional. Para un alma de esta lista con la mazmorra, la subzona o la región mal, o que ' +
-      'no debe salir. Lo que dejes vacío sale de DofusDB. El nombre, el nivel y la imagen se ' +
+      'no debe salir. Lo que dejes vacío sale de los datos del juego. El nombre, el nivel y la imagen se ' +
       'corrigen en el monstruo, en «Corrección de Torre».',
     ambienceDescription:
       'Las partículas detrás de la página. Vacío o sin tocar: motas del color de su Dofus.',
@@ -227,7 +227,7 @@ export const checklistStrings = {
       'logro o una página publicada sale con su enlace. Para enlazar una checklist, escribe ' +
       '«checklist» justo delante: checklist del «Dofus Ocre».',
     segmentGuideDescription:
-      'Para una misión que no está en DofusDB, como «Misión: Hablar con el dios Xelor»: el ' +
+      'Para una misión que no está en los datos del juego, como «Misión: Hablar con el dios Xelor»: el ' +
       'texto del tramo enlaza esta guía. Sin publicar, el texto sale sin enlace.',
     segmentQuestDescription:
       'La misión que se deja a medias. Déjala vacía si el tramo solo avisa y ninguna misión para aquí.',
@@ -247,7 +247,7 @@ export const checklistStrings = {
     stopObjectiveOutOfRange: (count: number) =>
       `Esta misión tiene ${count} objetivos: elige uno del 1 al ${count}`,
     questWithoutObjectives:
-      'Esta misión no tiene objetivos guardados todavía: refresca los datos de DofusDB',
+      'Esta misión no tiene objetivos guardados todavía: refresca los datos del juego',
     closesDescription: 'Los pasos cuyas misiones termina este tramo.',
     stepClosesDescription:
       'Los pasos cuyas misiones termina este paso sin un tramo «Terminar misiones pendientes». ' +
@@ -383,7 +383,7 @@ export const checklistPageStrings = {
   quests: 'Misiones',
   questsHowto:
     'El nombre de cada misión abre su guía de Torrente Arcano, con adónde ir y qué hacer.',
-  noQuests: 'Este paso no tiene misiones en DofusDB.',
+  noQuests: 'Este paso no tiene misiones.',
   questLevel: (level: number) => `Niv. ${level}`,
   questKinds: { optional: 'Opcional', take: 'Solo tomarla' },
   /** Una fila que vale con cualquiera de varias misiones («Misión de clase»). */
@@ -412,7 +412,7 @@ export const checklistPageStrings = {
   /** Lo que nombra un objetivo de DofusDB cuando no tenemos su nombre. */
   unnamed: objectiveStrings.unnamed,
   credit:
-    'Guía original de Torrente Arcano. Texto reproducido tal cual; misiones e imágenes vía DofusDB.',
+    'Guía original de Torrente Arcano. Texto reproducido tal cual; misiones e imágenes vía dofusdude y DofusDB.',
   seoDescription: (name: string) =>
     `La checklist del ${name}: los pasos de la guía de Torre con sus misiones y objetivos y lo que necesitas.`,
 } as const

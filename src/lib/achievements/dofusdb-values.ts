@@ -1,7 +1,7 @@
 // Lo que DofusDB da para cada campo de una página de logro o de un metalogro, el relleno
 // de los vacíos y la nota del panel. Como las guías con su misión (src/lib/guides/summary.ts):
 // Torre puede cambiarlo todo; lo vacío se rellena al crear el documento, al cambiar su enlace
-// o con el botón «Rellenar desde DofusDB», y lo escrito no se toca nunca.
+// o con el botón «Rellenar con datos del juego», y lo escrito no se toca nunca.
 // Código puro, sin Payload: lo usan los hooks, el endpoint y el panel.
 
 import { guideStrings } from '../guides/strings'
@@ -144,7 +144,7 @@ export interface ValuesFormFill {
 }
 
 /**
- * Lo que el botón «Rellenar desde DofusDB» copia en el formulario tal como está: lo vacío
+ * Lo que el botón «Rellenar con datos del juego» copia en el formulario tal como está: lo vacío
  * para lo que DofusDB da algo, nunca lo escrito. `read` lee un campo por su ruta; una lista
  * puede llegar como filas o como su número de filas, que es lo que guarda el formulario.
  */
@@ -229,7 +229,7 @@ function key(field: string, value: unknown): string {
 
 /**
  * La nota bajo un campo: si su valor es el de DofusDB, si Torre lo cambió (y qué da
- * DofusDB) o si está vacío (y qué copiaría el botón «Rellenar desde DofusDB»). Los textos son los de las guías.
+ * DofusDB) o si está vacío (y qué copiaría el botón «Rellenar con datos del juego»). Los textos son los de las guías.
  */
 export function dofusDbNote<S extends ValuesSource>(
   source: S,

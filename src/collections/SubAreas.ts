@@ -37,7 +37,7 @@ export const scopeSubAreaWrite: CollectionBeforeChangeHook = ({
 // Zone background) y el refresco nunca lo toca.
 export const SubAreas: CollectionConfig = {
   slug: 'subareas',
-  labels: { singular: 'Subzona de DofusDB', plural: 'Subzonas de DofusDB' },
+  labels: { singular: 'Subzona del juego', plural: 'Subzonas del juego' },
   admin: {
     useAsTitle: 'name',
     group: panelStrings.groups.gameData,
@@ -84,7 +84,7 @@ export const SubAreas: CollectionConfig = {
     },
     {
       name: 'dofusId',
-      label: 'ID en DofusDB',
+      label: 'ID en el juego',
       type: 'number',
       required: true,
       unique: true,
@@ -101,7 +101,7 @@ export const SubAreas: CollectionConfig = {
     },
     {
       name: 'areaDofusId',
-      label: 'ID del área en DofusDB',
+      label: 'ID del área en el juego',
       type: 'number',
       admin: { readOnly: true },
     },

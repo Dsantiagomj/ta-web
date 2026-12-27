@@ -371,7 +371,7 @@ export const DofusGuides = publishedCollection({
     },
     {
       name: 'dofus',
-      label: 'Dofus de DofusDB',
+      label: 'Dofus del juego',
       type: 'relationship',
       relationTo: 'items',
       unique: true,

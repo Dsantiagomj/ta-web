@@ -181,7 +181,7 @@ export const seedGuide = {
     boss: { dofusId: 6394, name: 'Kumijo', gfxId: 2097 },
   },
   // El fondo de zona (DESIGN.md, Zone background): la subzona del mapa de inicio, con el render
-  // del mapa del PNJ recortado como lo guarda «Traer fondo de DofusDB». La guía previa no
+  // del mapa del PNJ recortado como lo guarda «Traer fondo del juego». La guía previa no
   // tiene mapa de inicio, así que sale sin fondo.
   zoneBackground: {
     subAreaId: 95,

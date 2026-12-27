@@ -8,7 +8,7 @@ import { withTorreCorrection } from './torre-correction'
 export const Dungeons: CollectionConfig = withTorreCorrection(
   {
     slug: 'dungeons',
-    labels: { singular: 'Mazmorra de DofusDB', plural: 'Mazmorras de DofusDB' },
+    labels: { singular: 'Mazmorra del juego', plural: 'Mazmorras del juego' },
     admin: {
       useAsTitle: 'name',
       group: panelStrings.groups.gameData,
@@ -18,7 +18,7 @@ export const Dungeons: CollectionConfig = withTorreCorrection(
     fields: [
       {
         name: 'dofusId',
-        label: 'ID en DofusDB',
+        label: 'ID en el juego',
         type: 'number',
         required: true,
         unique: true,
@@ -31,13 +31,13 @@ export const Dungeons: CollectionConfig = withTorreCorrection(
         type: 'relationship',
         relationTo: 'monsters',
         hasMany: true,
-        admin: { description: 'En el orden de DofusDB; la página pinta el primero.' },
+        admin: { description: 'En el orden del juego; la página pinta el primero.' },
       },
       {
         name: 'level',
         label: 'Nivel',
         type: 'number',
-        admin: { description: 'El nivel de la mazmorra en DofusDB (optimalPlayerLevel).' },
+        admin: { description: 'El nivel de la mazmorra en el juego (optimalPlayerLevel).' },
       },
       {
         name: 'refreshedAt',

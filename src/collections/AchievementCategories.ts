@@ -7,7 +7,7 @@ import { panelStrings } from '../lib/admin/strings'
 // apunta a una; el refresco las trae todas.
 export const AchievementCategories: CollectionConfig = {
   slug: 'achievement-categories',
-  labels: { singular: 'Categoría de logros de DofusDB', plural: 'Categorías de logros de DofusDB' },
+  labels: { singular: 'Categoría de logros del juego', plural: 'Categorías de logros del juego' },
   admin: {
     useAsTitle: 'name',
     group: panelStrings.groups.gameData,
@@ -18,7 +18,7 @@ export const AchievementCategories: CollectionConfig = {
   fields: [
     {
       name: 'dofusId',
-      label: 'ID en DofusDB',
+      label: 'ID en el juego',
       type: 'number',
       required: true,
       unique: true,

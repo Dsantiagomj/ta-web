@@ -35,13 +35,13 @@ describe('la guía del panel', () => {
     }
   })
 
-  it('cubre borradores, publicar, En preparación, DofusDB, imágenes y versiones', () => {
+  it('cubre borradores, publicar, En preparación, los datos del juego, imágenes y versiones', () => {
     const text = allText()
     for (const topic of [
       'Guardar borrador',
       'Publicar cambios',
       'En preparación',
-      'DofusDB',
+      'Datos del juego',
       'texto alternativo',
       'Versiones',
       'Restaurar esta versión',

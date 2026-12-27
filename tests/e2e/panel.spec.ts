@@ -93,7 +93,7 @@ test.describe('el panel para Torre', () => {
       'Índice de guías de Dofus',
       'Índice de checklists',
     ])
-    await expect(nav.getByRole('button', { name: 'Datos de DofusDB' })).toBeVisible()
+    await expect(nav.getByRole('button', { name: 'Datos del juego' })).toBeVisible()
     await expect(
       nav.locator('.ta-nav__foot').getByRole('button', { name: 'Ajustes' }),
     ).toBeVisible()

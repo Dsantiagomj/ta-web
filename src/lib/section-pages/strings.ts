@@ -44,7 +44,7 @@ export const dungeonPageStrings = {
     'La de la página, la misma que en tu web: mazmorra-crunchidor. Si la cambias en una ' +
     'página publicada, los enlaces que la gente guardó dejan de funcionar.',
   dungeon: 'Mazmorra del juego',
-  dungeonDescription: 'Opcional: la mazmorra de DofusDB, con sus jefes y su nivel.',
+  dungeonDescription: 'Opcional: la mazmorra del juego, con sus jefes y su nivel.',
 } as const
 
 export type SectionPageStrings = typeof classPageStrings | typeof dungeonPageStrings

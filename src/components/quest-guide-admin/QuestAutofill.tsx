@@ -20,7 +20,7 @@ import { fetchLinkedQuest, slugTaken, useApiUrl, useSelectedQuestId } from './li
 /**
  * Descripción del campo de la misión. Al elegir otra misión, rellena en el formulario el
  * título, el slug, el SEO y el resumen que estén vacíos, sin esperar a guardar; el botón
- * «Rellenar desde DofusDB» hace lo mismo cuando Torre lo pide. Al guardar, el hook
+ * «Rellenar con datos del juego» hace lo mismo cuando Torre lo pide. Al guardar, el hook
  * fillFromQuest rellena en el servidor solo al crear la guía o al cambiar de misión: lo que
  * Torre vacía después se queda vacío.
  */
