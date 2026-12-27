@@ -157,3 +157,16 @@ test('sin personaje, primero se crea', async ({ playwright, browser }) => {
   await expect(page).toHaveURL(/\/cuenta\/bienvenida\?next=%2Fcuenta%2Fimportar$/)
   await context.close()
 })
+
+test('sin sesión, al entrar se vuelve con el personaje y el destino que se traían', async ({
+  page,
+}) => {
+  for (const href of [
+    `${IMPORT}?personaje=p1&next=%2Fguardadas`,
+    '/cuenta/bienvenida?importar=p1&next=%2Fguardadas',
+  ]) {
+    await page.goto(href)
+    await expect(page).toHaveURL(/\/entrar\?next=/)
+    expect(new URL(page.url()).searchParams.get('next')).toBe(href)
+  }
+})

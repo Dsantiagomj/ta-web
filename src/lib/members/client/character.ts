@@ -25,9 +25,17 @@ export function welcomeHref(next: string | null | undefined, alta?: SignupMethod
 const IMPORT_PATH = '/cuenta/importar'
 
 /** «Importar desde Dofus» con ese personaje ya elegido; al acabar, o al dejarlo, sigue a `next`. */
-export function importHref(characterId: string, next?: string): string {
-  const query = new URLSearchParams({ personaje: characterId, ...(next && { next }) })
-  return `${IMPORT_PATH}?${query}`
+export function importHref(characterId?: string, next?: string): string {
+  const query = new URLSearchParams({
+    ...(characterId && { personaje: characterId }),
+    ...(next && { next }),
+  })
+  return query.size > 0 ? `${IMPORT_PATH}?${query}` : IMPORT_PATH
+}
+
+/** La bienvenida que ofrece traer las misiones de Dofus a ese personaje antes de seguir a `next`. */
+export function importOfferHref(characterId: string, next: string): string {
+  return `/cuenta/bienvenida?${new URLSearchParams({ importar: characterId, next })}`
 }
 
 /**
@@ -36,7 +44,7 @@ export function importHref(characterId: string, next?: string): string {
  */
 export function afterFirstCharacter(characterId: string, next: string, premium: boolean): string {
   if (!premium || next.startsWith(IMPORT_PATH)) return next
-  return `/cuenta/bienvenida?${new URLSearchParams({ importar: characterId, next })}`
+  return importOfferHref(characterId, next)
 }
 
 /** El `?alta=` de la URL, solo si es un proveedor conocido; cualquier otra cosa es nada. */

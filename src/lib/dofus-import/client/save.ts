@@ -9,7 +9,7 @@ export interface Unfinished {
   importId: string
   profile: string
   /** Las que ya tenía antes de empezar: al reintentar, las que sí subieron también salen hechas. */
-  already: number
+  had: ReadonlySet<string>
 }
 
 export type SaveResult =
@@ -37,8 +37,9 @@ export async function saveQuests(
     const key = String(id)
     return done.has(key) ? [] : [{ kind: 'quest', key, at: now.now, value: { o: 'done' } }]
   })
-  const already = open?.already ?? quests.length - entries.length
-  const saved = { added: Math.max(0, quests.length - already), already }
+  const had = open?.had ?? done
+  const already = quests.filter((id) => had.has(String(id))).length
+  const saved = { added: quests.length - already, already }
   if (entries.length === 0) return { status: 'ok', ...saved }
 
   let importId = open?.importId
@@ -51,6 +52,6 @@ export async function saveQuests(
   if (uploaded === 'ok') return { status: 'ok', ...saved }
   return {
     status: uploaded,
-    ...(uploaded !== 'closed' && { unfinished: { importId, profile, already } }),
+    ...(uploaded !== 'closed' && { unfinished: { importId, profile, had } }),
   }
 }

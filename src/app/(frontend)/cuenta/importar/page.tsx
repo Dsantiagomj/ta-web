@@ -7,7 +7,7 @@ import { importStrings as s } from '@/components/dofus-import/import-strings'
 import { MemberImporter } from '@/components/dofus-import/MemberImporter'
 import { PremiumLock } from '@/components/members/premium/PremiumLock'
 import { readReadingData } from '@/lib/dofus-import/queries'
-import { hasCharacter, welcomeHref } from '@/lib/members/client/character'
+import { hasCharacter, importHref, welcomeHref } from '@/lib/members/client/character'
 import { safeNextPath } from '@/lib/members/client/next-path'
 import { requireMember } from '@/lib/members/require-member'
 
@@ -27,9 +27,10 @@ const one = (value: Param) => (Array.isArray(value) ? value[0] : value)
  */
 export default async function ImportarPage({ searchParams }: Props) {
   const params = await searchParams
-  const account = await requireMember('/cuenta/importar')
-  if (!hasCharacter(account.profiles)) redirect(welcomeHref('/cuenta/importar'))
+  const chosen = one(params.personaje)
   const next = safeNextPath(one(params.next), '') || undefined
+  const account = await requireMember(importHref(chosen, next))
+  if (!hasCharacter(account.profiles)) redirect(welcomeHref(importHref(undefined, next)))
   const data = account.premium ? await readReadingData() : null
   return (
     <main id="contenido" className="mb-frame imp">
@@ -45,7 +46,7 @@ export default async function ImportarPage({ searchParams }: Props) {
         <MemberImporter
           data={data}
           characters={account.profiles.filter((profile) => !profile.readOnly)}
-          chosen={one(params.personaje)}
+          chosen={chosen}
           next={next}
         />
       ) : (

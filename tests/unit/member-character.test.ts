@@ -4,9 +4,11 @@ import {
   afterFirstCharacter,
   hasCharacter,
   importHref,
+  importOfferHref,
   signupMethod,
   welcomeHref,
 } from '@/lib/members/client/character'
+import { safeNextPath } from '@/lib/members/client/next-path'
 
 // S3. Un miembro sin personaje (o con el provisional sin clase) pasa por /cuenta/bienvenida.
 describe('hasCharacter', () => {
@@ -41,6 +43,16 @@ describe('importar desde Dofus', () => {
     expect(importHref('p1', '/guias?x=1')).toBe(
       '/cuenta/importar?personaje=p1&next=%2Fguias%3Fx%3D1',
     )
+  })
+
+  it('sin personaje elegido, solo lleva adónde seguir', () => {
+    expect(importHref()).toBe('/cuenta/importar')
+    expect(importHref(undefined, '/guias')).toBe('/cuenta/importar?next=%2Fguias')
+  })
+
+  it('la oferta y el importador sirven para volver tras entrar', () => {
+    for (const href of [importHref('p1', '/guias?x=1'), importOfferHref('p1', '/guias?x=1')])
+      expect(safeNextPath(href)).toBe(href)
   })
 
   it('con Premium, el primer personaje pasa por la oferta', () => {

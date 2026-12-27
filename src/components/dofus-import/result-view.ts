@@ -32,9 +32,8 @@ export interface ResultView {
 const REASONS: Reason[] = ['read', 'achievement', 'group', 'before']
 
 export function resultView(
-  { quests, groups, total, achievements }: Combined,
+  { quests, unticked, groups, total, achievements }: Combined,
   catalog: Catalog,
-  choices: ReadonlyMap<number, boolean>,
 ): ResultView {
   const lines = new Map<number, QuestLine[]>()
   const add = (id: number, reason?: Reason) => {
@@ -46,7 +45,7 @@ export function resultView(
   }
   for (const [id, reason] of quests) add(id, reason)
   // La que se desmarcó sigue a la vista, para poder volver a marcarla.
-  for (const [id, on] of choices) if (!on) add(id)
+  for (const id of unticked) add(id)
 
   const markedIn = (category: number) =>
     (lines.get(category) ?? []).filter(({ reason }) => reason).length
