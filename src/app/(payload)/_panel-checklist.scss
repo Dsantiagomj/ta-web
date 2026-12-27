@@ -252,3 +252,40 @@
   font-size: 0.8125rem;
   font-weight: 600;
 }
+
+/* «Lo que piden las guías», encima de las excepciones de un paso. */
+.ta-gn {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 12px;
+  color: var(--theme-elevation-800);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.ta-gn p {
+  margin: 0;
+}
+
+.ta-gn__title {
+  color: var(--ta-ink);
+  font-weight: 600;
+}
+
+.ta-gn__list {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ta-gn__quest {
+  display: block;
+  color: var(--ta-ink);
+}
+
+.ta-gn .btn {
+  margin: 8px 0 0;
+}
