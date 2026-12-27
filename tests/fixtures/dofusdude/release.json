@@ -1,0 +1,1776 @@
+{
+  "es": {
+    "3011": "Amakna",
+    "3012": "Astrub",
+    "3014": "Brakmar",
+    "3043": "Isla de Nawidad",
+    "3960": "Excavación de Morsagüino Real - Sala 5",
+    "3989": "Cueva de Nawidad - Salida",
+    "4338": "Ciudad de Astrub",
+    "4491": "Tierra de Nawidad",
+    "4493": "Excavación de Morsagüino Real",
+    "4589": "Cueva de Nawidad",
+    "5573": "Morsagüino Real",
+    "6197": "Chanta Klaus",
+    "6948": "Arib Abá el de los 40",
+    "7235": "Tynril Pérfido",
+    "7875": "Héctor Nawidad",
+    "8303": "Fidji Merlín",
+    "8306": "Recaudador",
+    "8412": "Mulic Bere",
+    "29704": "Pandala",
+    "29711": "Astrub",
+    "29718": "Aceite",
+    "29720": "Polvo",
+    "29742": "Mineral",
+    "29750": "Piel",
+    "29789": "Isla de Nawidad",
+    "29799": "Alineamiento",
+    "40087": "Rascador para la espalda Spentox",
+    "40089": "Rascador para la espalda inacabado",
+    "40091": "Llaves de Mulic Bere",
+    "53541": "Hierro",
+    "53823": "Aceite de sésamo",
+    "54567": "Querido Chanta Klaus",
+    "55820": "Termina la segunda mazmorra de Nawidad",
+    "57886": "Que vuelas en tu trineo",
+    "78667": "Petaca de azufre",
+    "140357": "Laboratorio del Tynril",
+    "194810": "Isla de Frigost",
+    "194811": "Isla de Otomai",
+    "220624": "Cueva de Nawidad",
+    "272253": "Isla de Frigost",
+    "275326": "Objetos encontrados",
+    "275327": "Terminar las siguientes misiones.",
+    "310597": "Piel de Mob Lasponja",
+    "556980": "Pueblo de Amakna",
+    "556989": "Laboratorio del Tynril",
+    "565517": "Discípulo de Viti",
+    "574450": "La bendición de Viti",
+    "574471": "La bendición de Viti",
+    "581346": "Pikapiña",
+    "604987": "Zurcalia",
+    "605583": "Landa Peluda",
+    "605588": "Plataforma de Ush",
+    "610097": "Plataforma de Ush",
+    "610102": "Plataforma de Ush - Salida",
+    "612079": "Ush Galesh",
+    "612136": "Michogún",
+    "615710": "Rojo y negro",
+    "616130": "Plataforma de Ush - Salida",
+    "616145": "Rojo y negro",
+    "666656": "Laboratorio del Tynril - Sala 5",
+    "747070": "Peluka Diolobalgo",
+    "752765": "Peluquería",
+    "754171": "Par de tijeras de hierro",
+    "754525": "Los mechones de la gloria",
+    "754527": "Los mechones de la gloria",
+    "838339": "Ush Galesh",
+    "841671": "Plantala",
+    "842219": "Isla de Pandala",
+    "842220": "Fábrica de Fux Artificiales",
+    "842222": "Cementerio de Grobe",
+    "842242": "Isla de Grobe",
+    "843401": "Funoroshi",
+    "847316": "Fábrica de Fux Artificiales - Sala 5",
+    "856003": "Jabón groblin",
+    "856065": "Aceite de pischis",
+    "856066": "Picadillo de bruma",
+    "856257": "Groblin jardinero",
+    "856450": "Gobstinación groblin",
+    "856451": "Gobstinación groblin",
+    "888198": "Una grieta en su caparazón",
+    "888199": "Una grieta en su caparazón",
+    "899761": "¡Qué recuerdos!",
+    "899762": "Manitas genial",
+    "899763": "Cubo grande, cubo pequeño",
+    "899764": "Joyas de la familia",
+    "899765": "Obscurantismo",
+    "899766": "¿Monstruo o planta?",
+    "899767": "El trance del cristal",
+    "899768": "(Estaf-) Arte con nácar",
+    "899769": "Golosotonería",
+    "913876": "Oto Mustam",
+    "924586": "Yunque",
+    "924588": "Coraza",
+    "967390": "Guarida de Sfinter Cell - Sala 5",
+    "967395": "Guarida de Sfinter Cell",
+    "967417": "Consigue las llaves en la Guarida de Sfinter Cell",
+    "1141213": "Recurso variado",
+    "1203984": "Llévale los 20 mechones de pelo a Peluka Diolobalgo",
+    "1227777": "Asistir al despertar del poder antiguo y sumergirte en los recuerdos",
+    "1227786": "El despertar del poder antiguo",
+    "1229048": "Temporada Ébano: la sombra del dragón negro",
+    "1229170": "Tomar el portal situado en Amakna y descubrir la Fuente y sus secretos.",
+    "1229171": "Acudir a la Fuente"
+  },
+  "quests": [
+    {
+      "class": "QuestData",
+      "id": 309,
+      "nameId": 888198,
+      "levelMin": 155,
+      "levelMax": 155,
+      "categoryId": 10,
+      "startCriterion": "Ps=2&Pa=64&PL>149&Qf=308",
+      "startPosition": {
+        "Array": [
+          {
+            "mapId": 216530944,
+            "npcId": 6401
+          }
+        ]
+      },
+      "stepIds": {
+        "Array": [2306]
+      }
+    },
+    {
+      "class": "QuestData",
+      "id": 706,
+      "nameId": 54567,
+      "levelMin": 110,
+      "levelMax": 110,
+      "categoryId": 26,
+      "startCriterion": "PL>19&PO=9460",
+      "startPosition": {
+        "Array": [
+          {
+            "mapId": 66192641,
+            "npcId": 795
+          }
+        ]
+      },
+      "stepIds": {
+        "Array": [1322]
+      }
+    },
+    {
+      "class": "QuestData",
+      "id": 1660,
+      "nameId": 574450,
+      "levelMin": 140,
+      "levelMax": 150,
+      "categoryId": 4,
+      "startCriterion": "Qa=1657&Qo>10011",
+      "startPosition": {
+        "Array": [
+          {
+            "mapId": 205522437,
+            "npcId": 2980
+          }
+        ]
+      },
+      "stepIds": {
+        "Array": [2280]
+      }
+    },
+    {
+      "class": "QuestData",
+      "id": 1710,
+      "nameId": 615710,
+      "levelMin": 160,
+      "levelMax": 160,
+      "categoryId": 38,
+      "startCriterion": "Qf=1709",
+      "startPosition": {
+        "Array": [
+          {
+            "mapId": 163316736,
+            "npcId": 3107
+          }
+        ]
+      },
+      "stepIds": {
+        "Array": [2348]
+      }
+    },
+    {
+      "class": "QuestData",
+      "id": 1993,
+      "nameId": 754527,
+      "levelMin": 15,
+      "levelMax": 15,
+      "categoryId": 3,
+      "startCriterion": "PL>9",
+      "startPosition": {
+        "Array": [
+          {
+            "mapId": 192415752,
+            "npcId": 4339
+          }
+        ]
+      },
+      "stepIds": {
+        "Array": [2649]
+      }
+    },
+    {
+      "class": "QuestData",
+      "id": 2176,
+      "nameId": 856450,
+      "levelMin": 170,
+      "levelMax": 170,
+      "categoryId": 11,
+      "startCriterion": "PL>149&Qf=2149",
+      "startPosition": {
+        "Array": [
+          {
+            "mapId": 206831621,
+            "npcId": 5895
+          }
+        ]
+      },
+      "stepIds": {
+        "Array": [2832]
+      }
+    }
+  ],
+  "quest_steps": [
+    {
+      "class": "QuestStepData",
+      "id": 1322,
+      "nameId": 57886,
+      "optimalLevel": 110,
+      "duration": 2,
+      "rewardsIds": {
+        "Array": [349]
+      },
+      "objectiveIds": {
+        "Array": [4567, 4568]
+      }
+    },
+    {
+      "class": "QuestStepData",
+      "id": 2280,
+      "nameId": 574471,
+      "optimalLevel": 150,
+      "duration": 2,
+      "rewardsIds": {
+        "Array": [5440]
+      },
+      "objectiveIds": {
+        "Array": [10045, 10046, 10047, 10050]
+      }
+    },
+    {
+      "class": "QuestStepData",
+      "id": 2306,
+      "nameId": 888199,
+      "optimalLevel": 155,
+      "duration": 2,
+      "rewardsIds": {
+        "Array": [5771]
+      },
+      "objectiveIds": {
+        "Array": [1160, 2731, 10263, 2732, 10266, 10267]
+      }
+    },
+    {
+      "class": "QuestStepData",
+      "id": 2348,
+      "nameId": 616145,
+      "optimalLevel": 160,
+      "duration": 2,
+      "rewardsIds": {
+        "Array": [5508]
+      },
+      "objectiveIds": {
+        "Array": [10669, 10670, 10671]
+      }
+    },
+    {
+      "class": "QuestStepData",
+      "id": 2649,
+      "nameId": 754525,
+      "optimalLevel": 15,
+      "duration": 0.5,
+      "rewardsIds": {
+        "Array": [6626]
+      },
+      "objectiveIds": {
+        "Array": [14127, 14128]
+      }
+    },
+    {
+      "class": "QuestStepData",
+      "id": 2832,
+      "nameId": 856451,
+      "optimalLevel": 170,
+      "duration": 0.5,
+      "rewardsIds": {
+        "Array": [6902]
+      },
+      "objectiveIds": {
+        "Array": [16929]
+      }
+    }
+  ],
+  "quest_objectives": [
+    {
+      "class": "QuestObjectiveGoToNpcData",
+      "id": 1160,
+      "typeId": 1,
+      "parameters": {
+        "dungeonOnly": 0,
+        "numParams": 1,
+        "parameter0": 365,
+        "parameter1": 0,
+        "parameter2": 0,
+        "parameter3": 0,
+        "parameter4": 0
+      },
+      "mapId": 214435844,
+      "coords": {
+        "x": -2147483648,
+        "y": -2147483648
+      }
+    },
+    {
+      "class": "QuestObjectiveGoToNpcData",
+      "id": 2731,
+      "typeId": 1,
+      "parameters": {
+        "dungeonOnly": 0,
+        "numParams": 1,
+        "parameter0": 766,
+        "parameter1": 0,
+        "parameter2": 0,
+        "parameter3": 0,
+        "parameter4": 0
+      },
+      "mapId": 213649412,
+      "coords": {
+        "x": -2147483648,
+        "y": -2147483648
+      }
+    },
+    {
+      "class": "QuestObjectiveBringItemToNpcData",
+      "id": 2732,
+      "typeId": 3,
+      "parameters": {
+        "dungeonOnly": 0,
+        "numParams": 3,
+        "parameter0": 365,
+        "parameter1": 9971,
+        "parameter2": 1,
+        "parameter3": 0,
+        "parameter4": 0
+      },
+      "mapId": 214435844,
+      "coords": {
+        "x": -2147483648,
+        "y": -2147483648
+      }
+    },
+    {
+      "class": "QuestObjectiveFightMonsterData",
+      "id": 4567,
+      "typeId": 6,
+      "parameters": {
+        "dungeonOnly": 1,
+        "numParams": 3,
+        "parameter0": 872,
+        "parameter1": 1,
+        "parameter2": 0,
+        "parameter3": 0,
+        "parameter4": 0
+      },
+      "mapId": 0,
+      "coords": {
+        "x": -36,
+        "y": -89
+      }
+    },
+    {
+      "class": "QuestObjectiveDiscoverMapData",
+      "id": 4568,
+      "typeId": 4,
+      "parameters": {
+        "dungeonOnly": 0,
+        "numParams": 1,
+        "parameter0": 55820,
+        "parameter1": 0,
+        "parameter2": 0,
+        "parameter3": 0,
+        "parameter4": 0
+      },
+      "mapId": 66851840,
+      "coords": {
+        "x": -2147483648,
+        "y": -2147483648
+      }
+    },
+    {
+      "class": "QuestObjectiveFightMonsterData",
+      "id": 10045,
+      "typeId": 6,
+      "parameters": {
+        "dungeonOnly": 1,
+        "numParams": 4,
+        "parameter0": 6249,
+        "parameter1": 1,
+        "parameter2": 0,
+        "parameter3": 238,
+        "parameter4": 0
+      },
+      "mapId": 208408576,
+      "coords": {
+        "x": -2147483648,
+        "y": -2147483648
+      }
+    },
+    {
+      "class": "QuestObjectiveFightMonsterData",
+      "id": 10046,
+      "typeId": 6,
+      "parameters": {
+        "dungeonOnly": 1,
+        "numParams": 4,
+        "parameter0": 1086,
+        "parameter1": 1,
+        "parameter2": 0,
+        "parameter3": 239,
+        "parameter4": 0
+      },
+      "mapId": 89392130,
+      "coords": {
+        "x": -2147483648,
+        "y": -2147483648
+      }
+    },
+    {
+      "class": "QuestObjectiveFightMonsterData",
+      "id": 10047,
+      "typeId": 6,
+      "parameters": {
+        "dungeonOnly": 1,
+        "numParams": 4,
+        "parameter0": 2848,
+        "parameter1": 1,
+        "parameter2": 0,
+        "parameter3": 240,
+        "parameter4": 0
+      },
+      "mapId": 56102912,
+      "coords": {
+        "x": -2147483648,
+        "y": -2147483648
+      }
+    },
+    {
+      "class": "QuestObjectiveGoToNpcData",
+      "id": 10050,
+      "typeId": 9,
+      "parameters": {
+        "dungeonOnly": 0,
+        "numParams": 1,
+        "parameter0": 2980,
+        "parameter1": 0,
+        "parameter2": 0,
+        "parameter3": 0,
+        "parameter4": 0
+      },
+      "mapId": 205522437,
+      "coords": {
+        "x": -2147483648,
+        "y": -2147483648
+      }
+    },
+    {
+      "class": "QuestObjectiveFreeFormData",
+      "id": 10263,
+      "typeId": 0,
+      "parameters": {
+        "dungeonOnly": 0,
+        "numParams": 0,
+        "parameter0": 967417,
+        "parameter1": 0,
+        "parameter2": 0,
+        "parameter3": 0,
+        "parameter4": 0
+      },
+      "mapId": 102760963,
+      "coords": {
+        "x": -2147483648,
+        "y": -2147483648
+      }
+    },
+    {
+      "class": "QuestObjectiveCraftItemData",
+      "id": 10266,
+      "typeId": 17,
+      "parameters": {
+        "dungeonOnly": 0,
+        "numParams": 2,
+        "parameter0": 9977,
+        "parameter1": 1,
+        "parameter2": 0,
+        "parameter3": 0,
+        "parameter4": 0
+      },
+      "mapId": 214435844,
+      "coords": {
+        "x": -2147483648,
+        "y": -2147483648
+      }
+    },
+    {
+      "class": "QuestObjectiveBringItemToNpcData",
+      "id": 10267,
+      "typeId": 2,
+      "parameters": {
+        "dungeonOnly": 0,
+        "numParams": 3,
+        "parameter0": 6401,
+        "parameter1": 9977,
+        "parameter2": 1,
+        "parameter3": 0,
+        "parameter4": 0
+      },
+      "mapId": 216530944,
+      "coords": {
+        "x": -2147483648,
+        "y": -2147483648
+      }
+    },
+    {
+      "class": "QuestObjectiveFightMonstersOnMapData",
+      "id": 10669,
+      "typeId": 16,
+      "parameters": {
+        "dungeonOnly": 1,
+        "numParams": 4,
+        "parameter0": 4264,
+        "parameter1": 1,
+        "parameter2": 162004992,
+        "parameter3": 0,
+        "parameter4": 1137427
+      },
+      "mapId": 162004992,
+      "coords": {
+        "x": -2147483648,
+        "y": -2147483648
+      }
+    },
+    {
+      "class": "QuestObjectiveDiscoverMapData",
+      "id": 10670,
+      "typeId": 4,
+      "parameters": {
+        "dungeonOnly": 0,
+        "numParams": 1,
+        "parameter0": 616130,
+        "parameter1": 0,
+        "parameter2": 0,
+        "parameter3": 0,
+        "parameter4": 0
+      },
+      "mapId": 162006016,
+      "coords": {
+        "x": -2147483648,
+        "y": -2147483648
+      }
+    },
+    {
+      "class": "QuestObjectiveGoToNpcData",
+      "id": 10671,
+      "typeId": 1,
+      "parameters": {
+        "dungeonOnly": 0,
+        "numParams": 1,
+        "parameter0": 3173,
+        "parameter1": 0,
+        "parameter2": 0,
+        "parameter3": 0,
+        "parameter4": 0
+      },
+      "mapId": 162006016,
+      "coords": {
+        "x": -2147483648,
+        "y": -2147483648
+      }
+    },
+    {
+      "class": "QuestObjectiveCraftItemData",
+      "id": 14127,
+      "typeId": 17,
+      "parameters": {
+        "dungeonOnly": 0,
+        "numParams": 2,
+        "parameter0": 19740,
+        "parameter1": 1,
+        "parameter2": 0,
+        "parameter3": 0,
+        "parameter4": 0
+      },
+      "mapId": 192939010,
+      "coords": {
+        "x": -2147483648,
+        "y": -2147483648
+      }
+    },
+    {
+      "class": "QuestObjectiveFreeFormData",
+      "id": 14128,
+      "typeId": 0,
+      "parameters": {
+        "dungeonOnly": 0,
+        "numParams": 0,
+        "parameter0": 1203984,
+        "parameter1": 0,
+        "parameter2": 0,
+        "parameter3": 0,
+        "parameter4": 0
+      },
+      "mapId": 192415752,
+      "coords": {
+        "x": -2147483648,
+        "y": -2147483648
+      }
+    },
+    {
+      "class": "QuestObjectiveBringItemToNpcData",
+      "id": 16929,
+      "typeId": 3,
+      "parameters": {
+        "dungeonOnly": 0,
+        "numParams": 3,
+        "parameter0": 5895,
+        "parameter1": 23692,
+        "parameter2": 30,
+        "parameter3": 0,
+        "parameter4": 0
+      },
+      "mapId": 206831621,
+      "coords": {
+        "x": -2147483648,
+        "y": -2147483648
+      }
+    }
+  ],
+  "quest_step_rewards": [
+    {
+      "class": "QuestStepRewardData",
+      "id": 349,
+      "levelMin": -1,
+      "levelMax": -1,
+      "experienceRatio": 1.3,
+      "kamasRatio": 1,
+      "kamasScaleWithPlayerLevel": 0,
+      "itemsReward": {
+        "Array": [
+          {
+            "values": {
+              "Array": [27735, 1]
+            }
+          },
+          {
+            "values": {
+              "Array": [12151, 1]
+            }
+          }
+        ]
+      },
+      "emotesReward": {
+        "Array": []
+      },
+      "spellsReward": {
+        "Array": []
+      },
+      "titlesReward": {
+        "Array": []
+      },
+      "jobsReward": {
+        "Array": []
+      }
+    },
+    {
+      "class": "QuestStepRewardData",
+      "id": 5440,
+      "levelMin": -1,
+      "levelMax": -1,
+      "experienceRatio": 1.2,
+      "kamasRatio": 1.2,
+      "kamasScaleWithPlayerLevel": 0,
+      "itemsReward": {
+        "Array": [
+          {
+            "values": {
+              "Array": [7225, 10]
+            }
+          }
+        ]
+      },
+      "emotesReward": {
+        "Array": []
+      },
+      "spellsReward": {
+        "Array": []
+      },
+      "titlesReward": {
+        "Array": []
+      },
+      "jobsReward": {
+        "Array": []
+      }
+    },
+    {
+      "class": "QuestStepRewardData",
+      "id": 5508,
+      "levelMin": -1,
+      "levelMax": -1,
+      "experienceRatio": 1,
+      "kamasRatio": 1,
+      "kamasScaleWithPlayerLevel": 0,
+      "itemsReward": {
+        "Array": [
+          {
+            "values": {
+              "Array": [17619, 3]
+            }
+          },
+          {
+            "values": {
+              "Array": [15206, 30]
+            }
+          }
+        ]
+      },
+      "emotesReward": {
+        "Array": []
+      },
+      "spellsReward": {
+        "Array": []
+      },
+      "titlesReward": {
+        "Array": []
+      },
+      "jobsReward": {
+        "Array": []
+      }
+    },
+    {
+      "class": "QuestStepRewardData",
+      "id": 5771,
+      "levelMin": -1,
+      "levelMax": -1,
+      "experienceRatio": 1.2,
+      "kamasRatio": 0,
+      "kamasScaleWithPlayerLevel": 0,
+      "itemsReward": {
+        "Array": []
+      },
+      "emotesReward": {
+        "Array": []
+      },
+      "spellsReward": {
+        "Array": []
+      },
+      "titlesReward": {
+        "Array": []
+      },
+      "jobsReward": {
+        "Array": []
+      }
+    },
+    {
+      "class": "QuestStepRewardData",
+      "id": 6626,
+      "levelMin": -1,
+      "levelMax": -1,
+      "experienceRatio": 1,
+      "kamasRatio": 1,
+      "kamasScaleWithPlayerLevel": 0,
+      "itemsReward": {
+        "Array": [
+          {
+            "values": {
+              "Array": [6900, 4]
+            }
+          }
+        ]
+      },
+      "emotesReward": {
+        "Array": []
+      },
+      "spellsReward": {
+        "Array": []
+      },
+      "titlesReward": {
+        "Array": []
+      },
+      "jobsReward": {
+        "Array": []
+      }
+    },
+    {
+      "class": "QuestStepRewardData",
+      "id": 6902,
+      "levelMin": -1,
+      "levelMax": -1,
+      "experienceRatio": 1,
+      "kamasRatio": 1,
+      "kamasScaleWithPlayerLevel": 0,
+      "itemsReward": {
+        "Array": [
+          {
+            "values": {
+              "Array": [7379, 5]
+            }
+          },
+          {
+            "values": {
+              "Array": [7404, 5]
+            }
+          }
+        ]
+      },
+      "emotesReward": {
+        "Array": []
+      },
+      "spellsReward": {
+        "Array": []
+      },
+      "titlesReward": {
+        "Array": []
+      },
+      "jobsReward": {
+        "Array": []
+      }
+    }
+  ],
+  "recipes": [
+    {
+      "class": "RecipeData",
+      "resultId": 9977,
+      "ingredientIds": {
+        "Array": [9976, 8682]
+      },
+      "quantities": {
+        "Array": [1, 1]
+      }
+    },
+    {
+      "class": "RecipeData",
+      "resultId": 19740,
+      "ingredientIds": {
+        "Array": [312, 399]
+      },
+      "quantities": {
+        "Array": [5, 1]
+      }
+    },
+    {
+      "class": "RecipeData",
+      "resultId": 23692,
+      "ingredientIds": {
+        "Array": [1334, 23693, 23694]
+      },
+      "quantities": {
+        "Array": [1, 1, 1]
+      }
+    }
+  ],
+  "maps_information": [
+    {
+      "class": "MapInformationData",
+      "id": 66192641,
+      "nameId": 0,
+      "posX": -36,
+      "posY": -89,
+      "subAreaId": 757
+    },
+    {
+      "class": "MapInformationData",
+      "id": 0,
+      "nameId": 0,
+      "posX": 0,
+      "posY": 0,
+      "subAreaId": 10
+    },
+    {
+      "class": "MapInformationData",
+      "id": 205522437,
+      "nameId": 0,
+      "posX": 27,
+      "posY": -30,
+      "subAreaId": 942
+    },
+    {
+      "class": "MapInformationData",
+      "id": 66851840,
+      "nameId": 3989,
+      "posX": -36,
+      "posY": -89,
+      "subAreaId": 759
+    },
+    {
+      "class": "MapInformationData",
+      "id": 216530944,
+      "nameId": 0,
+      "posX": -25,
+      "posY": 33,
+      "subAreaId": 977
+    },
+    {
+      "class": "MapInformationData",
+      "id": 102760963,
+      "nameId": 967390,
+      "posX": 5,
+      "posY": -8,
+      "subAreaId": 339
+    },
+    {
+      "class": "MapInformationData",
+      "id": 162006016,
+      "nameId": 610102,
+      "posX": 7,
+      "posY": -3,
+      "subAreaId": 853
+    },
+    {
+      "class": "MapInformationData",
+      "id": 56102912,
+      "nameId": 3960,
+      "posX": -64,
+      "posY": -55,
+      "subAreaId": 618
+    },
+    {
+      "class": "MapInformationData",
+      "id": 163316736,
+      "nameId": 0,
+      "posX": 5,
+      "posY": 2,
+      "subAreaId": 856
+    },
+    {
+      "class": "MapInformationData",
+      "id": 206831621,
+      "nameId": 0,
+      "posX": 34,
+      "posY": -40,
+      "subAreaId": 952
+    },
+    {
+      "class": "MapInformationData",
+      "id": 89392130,
+      "nameId": 666656,
+      "posX": -53,
+      "posY": 20,
+      "subAreaId": 463
+    },
+    {
+      "class": "MapInformationData",
+      "id": 213649412,
+      "nameId": 0,
+      "posX": -29,
+      "posY": 36,
+      "subAreaId": 982
+    },
+    {
+      "class": "MapInformationData",
+      "id": 192415752,
+      "nameId": 752765,
+      "posX": 2,
+      "posY": -19,
+      "subAreaId": 95
+    },
+    {
+      "class": "MapInformationData",
+      "id": 162004992,
+      "nameId": 610097,
+      "posX": 7,
+      "posY": -3,
+      "subAreaId": 853
+    },
+    {
+      "class": "MapInformationData",
+      "id": 214435844,
+      "nameId": 0,
+      "posX": -28,
+      "posY": 33,
+      "subAreaId": 982
+    },
+    {
+      "class": "MapInformationData",
+      "id": 208408576,
+      "nameId": 847316,
+      "posX": 14,
+      "posY": -32,
+      "subAreaId": 949
+    },
+    {
+      "class": "MapInformationData",
+      "id": 192939010,
+      "nameId": 0,
+      "posX": 7,
+      "posY": -16,
+      "subAreaId": 95
+    }
+  ],
+  "npcs": [
+    {
+      "class": "NpcData",
+      "id": 1,
+      "nameId": 8306,
+      "look": "{714}"
+    },
+    {
+      "class": "NpcData",
+      "id": 365,
+      "nameId": 8412,
+      "look": "{6555}"
+    },
+    {
+      "class": "NpcData",
+      "id": 766,
+      "nameId": 8303,
+      "look": "{6557|||90}"
+    },
+    {
+      "class": "NpcData",
+      "id": 795,
+      "nameId": 7875,
+      "look": "{1|30,2044,452,182|5=#ffffff,2=#ffffce,4=#ffffff,1=#f3bc5e,3=#ff0000,6=#773F29|43}"
+    },
+    {
+      "class": "NpcData",
+      "id": 2980,
+      "nameId": 565517,
+      "look": "{1163}"
+    },
+    {
+      "class": "NpcData",
+      "id": 3107,
+      "nameId": 612136,
+      "look": "{3468}"
+    },
+    {
+      "class": "NpcData",
+      "id": 3173,
+      "nameId": 612079,
+      "look": "{3516|||130}"
+    },
+    {
+      "class": "NpcData",
+      "id": 4339,
+      "nameId": 747070,
+      "look": "{4975}"
+    },
+    {
+      "class": "NpcData",
+      "id": 5895,
+      "nameId": 856257,
+      "look": "{6243|3663|3=6060371,1=1080582}"
+    },
+    {
+      "class": "NpcData",
+      "id": 6401,
+      "nameId": 913876,
+      "look": "{6396|||100}"
+    }
+  ],
+  "items": [
+    {
+      "class": "ItemData",
+      "id": 312,
+      "nameId": 53541,
+      "level": 1,
+      "typeId": 39,
+      "iconId": 39024
+    },
+    {
+      "class": "ItemData",
+      "id": 399,
+      "nameId": 53823,
+      "level": 1,
+      "typeId": 60,
+      "iconId": 60071
+    },
+    {
+      "class": "ItemData",
+      "id": 1334,
+      "nameId": 78667,
+      "level": 1,
+      "typeId": 48,
+      "iconId": 48051
+    },
+    {
+      "class": "ItemData",
+      "id": 8682,
+      "nameId": 310597,
+      "level": 20,
+      "typeId": 59,
+      "iconId": 59628
+    },
+    {
+      "class": "ItemData",
+      "id": 9460,
+      "nameId": 581346,
+      "level": 1,
+      "typeId": 141,
+      "iconId": 24123
+    },
+    {
+      "class": "ItemData",
+      "id": 9971,
+      "nameId": 40091,
+      "level": 1,
+      "typeId": 129,
+      "iconId": 24061
+    },
+    {
+      "class": "ItemData",
+      "id": 9976,
+      "nameId": 40089,
+      "level": 1,
+      "typeId": 15,
+      "iconId": 15052
+    },
+    {
+      "class": "ItemData",
+      "id": 9977,
+      "nameId": 40087,
+      "level": 1,
+      "typeId": 129,
+      "iconId": 24745
+    },
+    {
+      "class": "ItemData",
+      "id": 19740,
+      "nameId": 754171,
+      "level": 1,
+      "typeId": 133,
+      "iconId": 24150
+    },
+    {
+      "class": "ItemData",
+      "id": 23692,
+      "nameId": 856003,
+      "level": 1,
+      "typeId": 144,
+      "iconId": 24862
+    },
+    {
+      "class": "ItemData",
+      "id": 23693,
+      "nameId": 856065,
+      "level": 140,
+      "typeId": 60,
+      "iconId": 176004
+    },
+    {
+      "class": "ItemData",
+      "id": 23694,
+      "nameId": 856066,
+      "level": 160,
+      "typeId": 15,
+      "iconId": 64406
+    }
+  ],
+  "item_types": [
+    {
+      "class": "ItemTypeData",
+      "id": 15,
+      "nameId": 1141213,
+      "superTypeId": 9
+    },
+    {
+      "class": "ItemTypeData",
+      "id": 39,
+      "nameId": 29742,
+      "superTypeId": 9
+    },
+    {
+      "class": "ItemTypeData",
+      "id": 48,
+      "nameId": 29720,
+      "superTypeId": 9
+    },
+    {
+      "class": "ItemTypeData",
+      "id": 59,
+      "nameId": 29750,
+      "superTypeId": 9
+    },
+    {
+      "class": "ItemTypeData",
+      "id": 60,
+      "nameId": 29718,
+      "superTypeId": 9
+    },
+    {
+      "class": "ItemTypeData",
+      "id": 129,
+      "nameId": 29799,
+      "superTypeId": 14
+    },
+    {
+      "class": "ItemTypeData",
+      "id": 133,
+      "nameId": 29711,
+      "superTypeId": 14
+    },
+    {
+      "class": "ItemTypeData",
+      "id": 141,
+      "nameId": 29789,
+      "superTypeId": 14
+    },
+    {
+      "class": "ItemTypeData",
+      "id": 144,
+      "nameId": 29704,
+      "superTypeId": 14
+    }
+  ],
+  "monsters": [
+    {
+      "class": "MonsterData",
+      "id": 872,
+      "nameId": 6197,
+      "gfxId": 487,
+      "m_flags": 139205,
+      "subareas": {
+        "Array": [759]
+      },
+      "grades": {
+        "Array": [
+          {
+            "level": 110
+          },
+          {
+            "level": 110
+          },
+          {
+            "level": 110
+          },
+          {
+            "level": 110
+          },
+          {
+            "level": 110
+          }
+        ]
+      }
+    },
+    {
+      "class": "MonsterData",
+      "id": 1086,
+      "nameId": 7235,
+      "gfxId": 596,
+      "m_flags": 139205,
+      "subareas": {
+        "Array": [463]
+      },
+      "grades": {
+        "Array": [
+          {
+            "level": 140
+          },
+          {
+            "level": 140
+          },
+          {
+            "level": 140
+          },
+          {
+            "level": 140
+          },
+          {
+            "level": 140
+          }
+        ]
+      }
+    },
+    {
+      "class": "MonsterData",
+      "id": 2276,
+      "nameId": 6948,
+      "gfxId": 56,
+      "m_flags": 139241,
+      "subareas": {
+        "Array": [69, 6]
+      },
+      "grades": {
+        "Array": [
+          {
+            "level": 34
+          },
+          {
+            "level": 36
+          },
+          {
+            "level": 38
+          },
+          {
+            "level": 40
+          },
+          {
+            "level": 42
+          },
+          {
+            "level": 42
+          }
+        ]
+      }
+    },
+    {
+      "class": "MonsterData",
+      "id": 2848,
+      "nameId": 5573,
+      "gfxId": 769,
+      "m_flags": 139237,
+      "subareas": {
+        "Array": [618]
+      },
+      "grades": {
+        "Array": [
+          {
+            "level": 140
+          },
+          {
+            "level": 140
+          },
+          {
+            "level": 140
+          },
+          {
+            "level": 140
+          },
+          {
+            "level": 140
+          }
+        ]
+      }
+    },
+    {
+      "class": "MonsterData",
+      "id": 4264,
+      "nameId": 838339,
+      "gfxId": 1346,
+      "m_flags": 171973,
+      "subareas": {
+        "Array": [853]
+      },
+      "grades": {
+        "Array": [
+          {
+            "level": 160
+          },
+          {
+            "level": 160
+          },
+          {
+            "level": 160
+          },
+          {
+            "level": 160
+          },
+          {
+            "level": 160
+          }
+        ]
+      }
+    },
+    {
+      "class": "MonsterData",
+      "id": 6249,
+      "nameId": 843401,
+      "gfxId": 2052,
+      "m_flags": 139205,
+      "subareas": {
+        "Array": [949]
+      },
+      "grades": {
+        "Array": [
+          {
+            "level": 140
+          },
+          {
+            "level": 140
+          },
+          {
+            "level": 140
+          },
+          {
+            "level": 140
+          },
+          {
+            "level": 140
+          },
+          {
+            "level": 140
+          }
+        ]
+      }
+    }
+  ],
+  "dungeons": [
+    {
+      "class": "DungeonData",
+      "id": 37,
+      "nameId": 220624,
+      "bosses": {
+        "Array": [872]
+      },
+      "optimalPlayerLevel": 110
+    },
+    {
+      "class": "DungeonData",
+      "id": 51,
+      "nameId": 140357,
+      "bosses": {
+        "Array": [1087, 1072, 1085, 1086]
+      },
+      "optimalPlayerLevel": 140
+    }
+  ],
+  "subareas": [
+    {
+      "class": "SubAreaData",
+      "id": 10,
+      "nameId": 556980,
+      "areaId": 0
+    },
+    {
+      "class": "SubAreaData",
+      "id": 95,
+      "nameId": 4338,
+      "areaId": 18
+    },
+    {
+      "class": "SubAreaData",
+      "id": 339,
+      "nameId": 967395,
+      "areaId": 0
+    },
+    {
+      "class": "SubAreaData",
+      "id": 463,
+      "nameId": 556989,
+      "areaId": 46
+    },
+    {
+      "class": "SubAreaData",
+      "id": 618,
+      "nameId": 4493,
+      "areaId": 48
+    },
+    {
+      "class": "SubAreaData",
+      "id": 757,
+      "nameId": 4491,
+      "areaId": 42
+    },
+    {
+      "class": "SubAreaData",
+      "id": 759,
+      "nameId": 4589,
+      "areaId": 42
+    },
+    {
+      "class": "SubAreaData",
+      "id": 853,
+      "nameId": 605588,
+      "areaId": 59
+    },
+    {
+      "class": "SubAreaData",
+      "id": 856,
+      "nameId": 605583,
+      "areaId": 59
+    },
+    {
+      "class": "SubAreaData",
+      "id": 942,
+      "nameId": 841671,
+      "areaId": 78
+    },
+    {
+      "class": "SubAreaData",
+      "id": 949,
+      "nameId": 842220,
+      "areaId": 78
+    },
+    {
+      "class": "SubAreaData",
+      "id": 952,
+      "nameId": 842222,
+      "areaId": 79
+    },
+    {
+      "class": "SubAreaData",
+      "id": 977,
+      "nameId": 924588,
+      "areaId": 11
+    },
+    {
+      "class": "SubAreaData",
+      "id": 982,
+      "nameId": 924586,
+      "areaId": 11
+    }
+  ],
+  "areas": [
+    {
+      "class": "AreaData",
+      "id": 0,
+      "nameId": 3011
+    },
+    {
+      "class": "AreaData",
+      "id": 11,
+      "nameId": 3014
+    },
+    {
+      "class": "AreaData",
+      "id": 18,
+      "nameId": 3012
+    },
+    {
+      "class": "AreaData",
+      "id": 42,
+      "nameId": 3043
+    },
+    {
+      "class": "AreaData",
+      "id": 46,
+      "nameId": 194811
+    },
+    {
+      "class": "AreaData",
+      "id": 48,
+      "nameId": 194810
+    },
+    {
+      "class": "AreaData",
+      "id": 59,
+      "nameId": 604987
+    },
+    {
+      "class": "AreaData",
+      "id": 78,
+      "nameId": 842219
+    },
+    {
+      "class": "AreaData",
+      "id": 79,
+      "nameId": 842242
+    }
+  ],
+  "achievements": [
+    {
+      "class": "AchievementData",
+      "id": 609,
+      "nameId": 275326,
+      "categoryId": 51,
+      "iconId": 203,
+      "points": 1,
+      "level": 190,
+      "order": 4,
+      "descriptionId": 275327,
+      "objectiveIds": {
+        "Array": [1588, 1589, 1590, 1591, 1592, 1593, 1594, 1595, 1596]
+      },
+      "rewardIds": {
+        "Array": [1204, 2707, 4314]
+      }
+    },
+    {
+      "class": "AchievementData",
+      "id": 8937,
+      "nameId": 1227786,
+      "categoryId": 196,
+      "iconId": 82,
+      "points": 0,
+      "level": 200,
+      "order": 0,
+      "descriptionId": 1229170,
+      "objectiveIds": {
+        "Array": [17973, 18012]
+      },
+      "rewardIds": {
+        "Array": [20429, 20491, 20706]
+      }
+    }
+  ],
+  "achievement_objectives": [
+    {
+      "class": "AchievementObjectiveData",
+      "id": 1588,
+      "nameId": 899761,
+      "order": 0,
+      "criterion": "(Qf=599)"
+    },
+    {
+      "class": "AchievementObjectiveData",
+      "id": 1589,
+      "nameId": 899762,
+      "order": 1,
+      "criterion": "(QF>600,0)"
+    },
+    {
+      "class": "AchievementObjectiveData",
+      "id": 1590,
+      "nameId": 899763,
+      "order": 2,
+      "criterion": "(QF>555,0)"
+    },
+    {
+      "class": "AchievementObjectiveData",
+      "id": 1591,
+      "nameId": 899764,
+      "order": 3,
+      "criterion": "(Qf=601)"
+    },
+    {
+      "class": "AchievementObjectiveData",
+      "id": 1592,
+      "nameId": 899765,
+      "order": 4,
+      "criterion": "(QF>602,0)"
+    },
+    {
+      "class": "AchievementObjectiveData",
+      "id": 1593,
+      "nameId": 899766,
+      "order": 5,
+      "criterion": "(Qf=603)"
+    },
+    {
+      "class": "AchievementObjectiveData",
+      "id": 1594,
+      "nameId": 899767,
+      "order": 6,
+      "criterion": "(Qf=604)"
+    },
+    {
+      "class": "AchievementObjectiveData",
+      "id": 1595,
+      "nameId": 899768,
+      "order": 7,
+      "criterion": "(Qf=605)"
+    },
+    {
+      "class": "AchievementObjectiveData",
+      "id": 1596,
+      "nameId": 899769,
+      "order": 8,
+      "criterion": "(QF>606,0)"
+    },
+    {
+      "class": "AchievementObjectiveData",
+      "id": 17973,
+      "nameId": 1229171,
+      "order": 0,
+      "criterion": "Ob=9097&Sc=710"
+    },
+    {
+      "class": "AchievementObjectiveData",
+      "id": 18012,
+      "nameId": 1227777,
+      "order": 1,
+      "criterion": "Qf=2552&Sc=710"
+    }
+  ],
+  "achievement_rewards": [
+    {
+      "class": "AchievementRewardData",
+      "id": 1204,
+      "criterions": "",
+      "kamasRatio": 0,
+      "experienceRatio": 0,
+      "itemsReward": {
+        "Array": [11938, 11920, 11885, 11336, 11325, 11315]
+      },
+      "itemsQuantityReward": {
+        "Array": [1, 1, 1, 1, 1, 1]
+      }
+    },
+    {
+      "class": "AchievementRewardData",
+      "id": 2707,
+      "criterions": "",
+      "kamasRatio": 0,
+      "experienceRatio": 0.2,
+      "itemsReward": {
+        "Array": []
+      },
+      "itemsQuantityReward": {
+        "Array": []
+      }
+    },
+    {
+      "class": "AchievementRewardData",
+      "id": 4314,
+      "criterions": "",
+      "kamasRatio": 0.1,
+      "experienceRatio": 0,
+      "itemsReward": {
+        "Array": []
+      },
+      "itemsQuantityReward": {
+        "Array": []
+      }
+    },
+    {
+      "class": "AchievementRewardData",
+      "id": 20429,
+      "criterions": "Ob!8937",
+      "kamasRatio": 0,
+      "experienceRatio": 0,
+      "itemsReward": {
+        "Array": [32501]
+      },
+      "itemsQuantityReward": {
+        "Array": [3]
+      }
+    },
+    {
+      "class": "AchievementRewardData",
+      "id": 20491,
+      "criterions": "",
+      "kamasRatio": 0,
+      "experienceRatio": 0,
+      "itemsReward": {
+        "Array": [32520]
+      },
+      "itemsQuantityReward": {
+        "Array": [10]
+      }
+    },
+    {
+      "class": "AchievementRewardData",
+      "id": 20706,
+      "criterions": "",
+      "kamasRatio": 0,
+      "experienceRatio": 0,
+      "itemsReward": {
+        "Array": []
+      },
+      "itemsQuantityReward": {
+        "Array": []
+      }
+    }
+  ],
+  "achievement_categories": [
+    {
+      "class": "AchievementCategoryData",
+      "id": 51,
+      "nameId": 272253,
+      "parentId": 8,
+      "order": 22
+    },
+    {
+      "class": "AchievementCategoryData",
+      "id": 196,
+      "nameId": 1229048,
+      "parentId": 184,
+      "order": 6
+    }
+  ]
+}
