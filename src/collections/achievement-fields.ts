@@ -24,7 +24,7 @@ export function dofusDbNote(source: ValuesSource, field: string, help?: string) 
 }
 
 /**
- * La ayuda del enlace de DofusDB con el botón «Rellenar desde DofusDB», que copia lo que da
+ * La ayuda del enlace de DofusDB con el botón «Rellenar con datos del juego», que copia lo que da
  * DofusDB en lo vacío del formulario (src/components/achievement-admin/DofusDbFill.tsx).
  */
 export function dofusDbFill(source: ValuesSource, description: string) {

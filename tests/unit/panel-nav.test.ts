@@ -29,14 +29,14 @@ const ALL: NavEntity[] = [
   collection('class-pages', 'Clases'),
   collection('dungeon-pages', 'Mazmorras'),
   collection('media', 'Imágenes'),
-  collection('quests', 'Misiones de DofusDB'),
-  collection('items', 'Objetos de DofusDB'),
-  collection('monsters', 'Monstruos de DofusDB'),
-  collection('dungeons', 'Mazmorras de DofusDB'),
-  collection('npcs', 'PNJ de DofusDB'),
-  collection('subareas', 'Subzonas de DofusDB'),
-  collection('achievement-categories', 'Categorías de logros de DofusDB'),
-  collection('achievements', 'Logros de DofusDB'),
+  collection('quests', 'Misiones del juego'),
+  collection('items', 'Objetos del juego'),
+  collection('monsters', 'Monstruos del juego'),
+  collection('dungeons', 'Mazmorras del juego'),
+  collection('npcs', 'PNJ del juego'),
+  collection('subareas', 'Subzonas del juego'),
+  collection('achievement-categories', 'Categorías de logros del juego'),
+  collection('achievements', 'Logros del juego'),
   collection('game-data-refreshes', 'Refrescos de datos'),
   collection('redirects', 'Redirecciones'),
   collection('users', 'Usuarios del panel'),
@@ -83,8 +83,8 @@ describe('buildPanelNav', () => {
     expect(fold(write, 'Más páginas')!.items.at(-1)?.path).toBe('/globals/checklists-index')
 
     const resources = nav.main[2]!.nodes
-    expect(labels(resources)).toEqual(['Imágenes', 'Datos de DofusDB'])
-    const gameData = fold(resources, 'Datos de DofusDB')!
+    expect(labels(resources)).toEqual(['Imágenes', 'Datos del juego'])
+    const gameData = fold(resources, 'Datos del juego')!
     expect(gameData.note).toBe('Vienen del juego. Solo corriges un nombre o un nivel.')
     expect(labels(gameData.items)).toEqual([
       'Misiones',
@@ -186,7 +186,7 @@ describe('buildPanelNav', () => {
       'Navegación',
       'Testers de la beta',
     ])
-    expect(labels(fold(nav.main[2]!.nodes, 'Datos de DofusDB')!.items)).not.toContain('Misiones')
+    expect(labels(fold(nav.main[2]!.nodes, 'Datos del juego')!.items)).not.toContain('Misiones')
 
     const bare = buildPanelNav([collection('quest-guides', 'Guías de misiones')])
     expect(bare.main.map((section) => section.label)).toEqual([undefined, 'Escribir'])

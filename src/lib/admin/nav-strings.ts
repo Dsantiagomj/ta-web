@@ -13,7 +13,7 @@ export const navStrings = {
     other: 'Otros',
   },
   more: 'Más páginas',
-  gameData: 'Datos de DofusDB',
+  gameData: 'Datos del juego',
   gameDataNote: 'Vienen del juego. Solo corriges un nombre o un nivel.',
   settings: 'Ajustes',
   /** Todas las cuentas de miembros, con su Premium (ENT-2); solo la ven los administradores. */

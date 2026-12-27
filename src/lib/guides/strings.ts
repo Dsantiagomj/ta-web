@@ -45,7 +45,7 @@ export const guideStrings = {
   admin: {
     /** Las pestañas del formulario (A-22). */
     tabs: { content: 'Contenido', summary: 'Resumen', seo: 'SEO' },
-    /** El botón junto a «Misión de DofusDB» que abre el selector de misiones (S4). */
+    /** El botón junto a «Misión del juego» que abre el selector de misiones (S4). */
     pickQuest: 'Buscar la misión',
     /** «Qué cambió»: la nota que ven los miembros que guardaron la guía (PREM-13). */
     changeNote: {
@@ -58,7 +58,7 @@ export const guideStrings = {
     context: {
       label: 'Dónde va esta misión',
       quest: (dofusId: number | null | undefined) =>
-        dofusId ? `Misión de DofusDB #${dofusId}` : 'Misión de DofusDB',
+        dofusId ? `Misión del juego #${dofusId}` : 'Misión del juego',
       level: (level: number) => `nivel ${level}`,
       step: (step: number) => `Es el paso ${step} de `,
       inPath: ', en la vía ',
@@ -72,27 +72,28 @@ export const guideStrings = {
       error: 'No se pudo saber en qué logro va. Recarga la página para probar otra vez.',
     },
     questDescription:
-      'Elige primero la misión de DofusDB de la guía, solo una: al elegirla se rellenan el ' +
+      'Elige primero la misión del juego de la guía, solo una: al elegirla se rellenan el ' +
       'título, la dirección, el SEO y el resumen que estén vacíos. Lo que vacíes después se ' +
-      'queda vacío; «Rellenar desde DofusDB» vuelve a copiar lo vacío cuando quieras. Cuando ' +
+      'queda vacío; «Rellenar con datos del juego» vuelve a copiar lo vacío cuando quieras. Cuando ' +
       'ya tiene una, solo un administrador puede cambiarla: otra misión mezclaría sus datos ' +
       'con los de esta.',
     titleDescription: 'Si lo dejas vacío, se usa el nombre de la misión.',
     slugDescription:
       'La de la guía, como aprendizaje-escudero. Si la dejas vacía, sale del nombre de la misión.',
     summaryDescription:
-      'Al elegir la misión, cada campo vacío se rellena con lo que da DofusDB. Cámbialo con ' +
+      'Al elegir la misión, cada campo vacío se rellena con lo que da el juego. Cámbialo con ' +
       'libertad: lo que escribas no se sobrescribe, y lo que vacíes se queda vacío. Para ' +
-      'volver a copiar lo vacío, pulsa «Rellenar desde DofusDB» bajo la misión.',
-    summaryPlaceholder: 'Se rellena con DofusDB al elegir la misión; si no da nada, escríbelo tú.',
+      'volver a copiar lo vacío, pulsa «Rellenar con datos del juego» bajo la misión.',
+    summaryPlaceholder:
+      'Se rellena con los datos del juego al elegir la misión; si no da nada, escríbelo tú.',
     zoneDescription:
-      'La zona del subtítulo de la guía, como «Astrub». Si la dejas vacía, sale la de DofusDB.',
+      'La zona del subtítulo de la guía, como «Astrub». Si la dejas vacía, sale la del juego.',
     levelDescription:
       'El nivel del subtítulo, de la búsqueda y de la tarjeta de la misión. Si lo dejas vacío, ' +
-      'sale el de DofusDB.',
+      'sale el del juego.',
     rewardsDescription:
       'Lo que sale en Recompensas, en la cabecera de la guía. Lo que escribas aquí gana a ' +
-      'DofusDB; lo que dejes vacío lo pone DofusDB, y un 0 quita la cifra. Con XP mínima, la ' +
+      'lo que da el juego; lo que dejes vacío lo pone el juego, y un 0 quita la cifra. Con XP mínima, la ' +
       'web enseña el rango «mínima a XP». «Por nivel» es solo para misiones que dan otra cosa ' +
       'según el nivel, como las de evento: un tramo por fila, con la XP y los kamas del nivel ' +
       'más alto del tramo. Con dos tramos o más, la web los enseña en vez de la XP, los kamas ' +
@@ -115,19 +116,19 @@ export const guideStrings = {
       'Se rellena desde la misión al elegirla, si está vacío. Puedes cambiarlo cuando quieras.',
     slugReserved: (slug: string) =>
       `/${slug} es una página del sitio: elige otra dirección para la guía.`,
-    titleRequired: 'Escribe un título o elige una misión de DofusDB para sacarlo de ella.',
-    fromDofusDb: 'Viene de DofusDB. Puedes cambiarlo.',
-    changed: (value: string) => `Cambiado. DofusDB da: ${value}`,
+    titleRequired: 'Escribe un título o elige una misión del juego para sacarlo de ella.',
+    fromDofusDb: 'Viene del juego. Puedes cambiarlo.',
+    changed: (value: string) => `Cambiado. El juego da: ${value}`,
     // Sin punto doble: las recompensas de DofusDB ya terminan en punto.
     emptyCanFill: (value: string) =>
-      `Vacío. DofusDB da: ${value.replace(/\.$/, '')}. «Rellenar desde DofusDB» lo copia aquí.`,
-    dofusDbEmpty: 'DofusDB no da nada aquí; escríbelo tú.',
-    dofusDbEmptyChanged: 'Escrito por ti: DofusDB no da nada aquí.',
-    sameAtEveryLevel: 'DofusDB da lo mismo a todos los niveles: déjalo vacío.',
-    sameAtEveryLevelChanged: 'Escrito por ti: DofusDB da lo mismo a todos los niveles.',
-    dofusDbLoading: 'Cargando los datos de DofusDB…',
-    dofusDbUnavailable: 'No se pudieron cargar los datos de DofusDB.',
-    noQuest: 'Sin misión de DofusDB: escribe tú este dato.',
+      `Vacío. El juego da: ${value.replace(/\.$/, '')}. «Rellenar con datos del juego» lo copia aquí.`,
+    dofusDbEmpty: 'El juego no da nada aquí; escríbelo tú.',
+    dofusDbEmptyChanged: 'Escrito por ti: el juego no da nada aquí.',
+    sameAtEveryLevel: 'El juego da lo mismo a todos los niveles: déjalo vacío.',
+    sameAtEveryLevelChanged: 'Escrito por ti: el juego da lo mismo a todos los niveles.',
+    dofusDbLoading: 'Cargando los datos del juego…',
+    dofusDbUnavailable: 'No se pudieron cargar los datos del juego.',
+    noQuest: 'Sin misión del juego: escribe tú este dato.',
     /** El bloque Combate del contenido (DESIGN.md, Monster chip and fight block). */
     fight: {
       singular: 'Combate',

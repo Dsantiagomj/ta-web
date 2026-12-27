@@ -70,27 +70,27 @@ export const panelStrings = {
     'dungeon-pages':
       'Una página por mazmorra: los monstruos, el jefe y tus consejos. Mientras no tenga ' +
       'página aquí, el menú lleva a tu web antigua.',
-    media: 'Todas las imágenes: las que subes tú y las del juego que trae DofusDB.',
+    media: 'Todas las imágenes: las que subes tú y las del juego, que llegan solas.',
     quests: correctable(
-      'Las misiones de DofusDB, con sus etapas y recompensas. Las eliges en tus guías.',
+      'Las misiones del juego, con sus etapas y recompensas. Las eliges en tus guías.',
     ),
     items: correctable(
-      'Los objetos de DofusDB, con su icono. Los eliges en «Necesitarás» y en los Dofus.',
+      'Los objetos del juego, con su icono. Los eliges en «Necesitarás» y en los Dofus.',
     ),
     monsters: correctable(
-      'Los monstruos de DofusDB, con su imagen. Los eliges en los bloques de combate.',
+      'Los monstruos del juego, con su imagen. Los eliges en los bloques de combate.',
     ),
     dungeons: correctable(
-      'Las mazmorras de DofusDB y sus jefes. Las eliges en las notas de las guías.',
+      'Las mazmorras del juego y sus jefes. Las eliges en las notas de las guías.',
     ),
-    npcs: correctable('Los PNJ de DofusDB que dan misiones o salen en ellas, con sus dibujos.'),
+    npcs: correctable('Los PNJ del juego que dan misiones o salen en ellas, con sus dibujos.'),
     subareas:
-      'Las zonas de DofusDB, con su área. Solo editas su fondo, que sale detrás de sus guías ' +
+      'Las zonas del juego, con su área. Solo editas su fondo, que sale detrás de sus guías ' +
       'y logros.',
     'achievement-categories': readOnly(
-      'Las categorías de logros de DofusDB, como «Astrub» o «Eventos».',
+      'Las categorías de logros del juego, como «Astrub» o «Eventos».',
     ),
-    achievements: correctable('Los logros de DofusDB. Cada página de logro enlaza uno.'),
+    achievements: correctable('Los logros del juego. Cada página de logro enlaza uno.'),
     'game-data-refreshes':
       'Cada vez que se trajeron los datos del juego: cuándo, quién y cómo acabó.',
     redirects:
@@ -205,20 +205,20 @@ export const panelStrings = {
       },
       {
         id: 'datos-del-juego',
-        title: 'Datos del juego: vienen de DofusDB',
+        title: 'Datos del juego: llegan solos',
         paragraphs: [
           'Las misiones, los objetos, los monstruos, las mazmorras, los PNJ, las zonas y los ' +
-            'logros vienen de DofusDB. No se escriben aquí: los eliges en los campos de tus guías.',
+            'logros vienen del juego. No se escriben aquí: los eliges en los campos de tus guías.',
           'Se ponen al día con un proceso aparte, no desde el panel. Si ves un dato mal (un ' +
             'nombre, un nivel o una imagen), búscalo por su nombre en su lista y corrígelo en ' +
             '«Corrección de Torre», arriba del todo. Lo que escribas gana en todas las páginas ' +
             'donde sale, y el proceso nunca lo toca. «Ocultar en la web» lo quita de todas.',
           'Para encontrar lo que ya corregiste, filtra la lista por «Corregido por Torre». El ' +
-            'resto del dato no se cambia: es el de DofusDB.',
-          'En las guías y los logros, lo vacío se rellena con DofusDB al crearlos o al cambiar ' +
+            'resto del dato no se cambia: es el del juego.',
+          'En las guías y los logros, lo vacío se rellena con los datos del juego al crearlos o al cambiar ' +
             'su misión o su logro. Lo que escribas tú no lo pisa nadie, y lo que vacíes se queda ' +
             'vacío. Una nota bajo el campo, o al principio del formulario, te dice de dónde viene.',
-          'Para volver a copiar lo vacío, pulsa «Rellenar desde DofusDB» bajo la misión o el ' +
+          'Para volver a copiar lo vacío, pulsa «Rellenar con datos del juego» bajo la misión o el ' +
             'logro y luego guarda. Solo rellena lo vacío: lo escrito se queda como está.',
         ],
       },
@@ -230,7 +230,7 @@ export const panelStrings = {
             'original: la web hace sola las versiones pequeñas y ligeras.',
           'Escribe siempre el texto alternativo: describe lo que se ve, para quien no puede ver ' +
             'la imagen y para Google. Sin «imagen de…».',
-          'Los iconos de objetos y los dibujos de monstruos y PNJ ya los trae DofusDB: no hace ' +
+          'Los iconos de objetos y los dibujos de monstruos y PNJ ya llegan solos: no hace ' +
             'falta subirlos.',
         ],
       },
@@ -253,7 +253,7 @@ export const panelStrings = {
         title: 'Qué hay en cada parte',
         paragraphs: [
           'El menú de la izquierda va por tareas: en «Escribir» está tu contenido (lo menos usado, ' +
-            'en «Más páginas»); en «Recursos», las imágenes y los datos de DofusDB, plegados; ' +
+            'en «Más páginas»); en «Recursos», las imágenes y los datos del juego, plegados; ' +
             'abajo, los ajustes y esta guía. Cada lista empieza con una línea que dice qué guarda.',
           'Pulsa «Buscar en el panel», arriba del menú, o Ctrl K (⌘ K en Mac) desde cualquier ' +
             'pantalla, y escribe parte del nombre: salen logros, guías, metalogros, guías de ' +
@@ -263,7 +263,7 @@ export const panelStrings = {
             'un logro nuevo.',
           'Hay dos tipos de cuenta. Editor: crea, edita y publica, y borra las guías que hizo a ' +
             'mano. Administrador: además borra lo importado y las imágenes, cambia el orden y los ' +
-            'enlaces con DofusDB, y gestiona las cuentas.',
+            'enlaces con los datos del juego, y gestiona las cuentas.',
         ],
       },
     ] satisfies { id: string; title: string; paragraphs: string[] }[],
@@ -686,7 +686,7 @@ export const panelStrings = {
     roles: { admin: 'Administrador', editor: 'Editor' },
     roleDescription:
       'Un editor crea, edita y publica, y borra las guías que hizo a mano. Un administrador, ' +
-      'además, borra lo importado y las imágenes, cambia el orden y los enlaces con DofusDB, ' +
+      'además, borra lo importado y las imágenes, cambia el orden y los enlaces con los datos del juego, ' +
       'y gestiona las cuentas.',
     moderateComments: 'Moderar comentarios',
     moderateCommentsDescription:
@@ -715,7 +715,7 @@ export const panelStrings = {
   },
   /** Una imagen que trajo DofusDB para sus datos: no se borra desde el panel (A-17). */
   gameAssetDelete:
-    'Esta imagen es arte del juego: la trae DofusDB y la usan sus datos (misiones, objetos, ' +
+    'Esta imagen es arte del juego: llega sola y la usan sus datos (misiones, objetos, ' +
     'monstruos, PNJ y logros). No se borra desde el panel.',
   /** Lo que se dice al negarse a borrar algo que sale en otras guías (A-17). */
   references: {
@@ -771,15 +771,15 @@ export const panelStrings = {
   correction: {
     label: 'Corrección de Torre',
     help:
-      'Si DofusDB se equivoca, corrígelo aquí: lo que escribas gana en todas las páginas ' +
-      'donde sale este dato. Lo que dejes vacío sigue siendo de DofusDB, y el refresco de ' +
+      'Si el dato del juego está mal, corrígelo aquí: lo que escribas gana en todas las páginas ' +
+      'donde sale este dato. Lo que dejes vacío sigue siendo del juego, y el refresco de ' +
       'los datos del juego nunca lo toca.',
     name: 'Nombre',
-    nameHelp: 'Cómo se llama en la web. Vacío: el de DofusDB.',
+    nameHelp: 'Cómo se llama en la web. Vacío: el del juego.',
     level: 'Nivel',
-    levelHelp: 'El nivel que enseña la web. Vacío: el de DofusDB.',
+    levelHelp: 'El nivel que enseña la web. Vacío: el del juego.',
     image: 'Imagen',
-    imageHelp: 'Sustituye la imagen de DofusDB en la web. Vacía: la de DofusDB.',
+    imageHelp: 'Sustituye la imagen del juego en la web. Vacía: la del juego.',
     hidden: 'Ocultar en la web',
     hiddenHelp:
       'No sale en ninguna página: ni en los combates, ni en «Necesitarás», ni en las ' +
@@ -792,16 +792,16 @@ export const panelStrings = {
     background: 'Fondo de la zona',
     backgroundHelp:
       'Sale detrás de las guías de misión y las páginas de logro de esta zona, bajo un velo ' +
-      'del color de la página. Puedes subir tu propia imagen o traerla de DofusDB.',
+      'del color de la página. Puedes subir tu propia imagen o traerla del juego.',
     mapId: 'Mapa del fondo',
     mapIdHelp:
-      'El número del mapa de DofusDB cuyo dibujo es el fondo. Escribe otro y pulsa el botón ' +
+      'El número del mapa del juego cuyo dibujo es el fondo. Escribe otro y pulsa el botón ' +
       'para cambiarlo; vacío, se elige uno solo.',
-    button: 'Traer fondo de DofusDB',
+    button: 'Traer fondo del juego',
     working: 'Trayendo el fondo…',
     done: 'Listo: el fondo ya sale en las guías y los logros de esta zona.',
-    error: 'No se pudo traer el fondo de DofusDB. Prueba otra vez o con otro mapa.',
-    noMaps: 'DofusDB no da ningún mapa para esta zona. Escribe uno en «Mapa del fondo».',
+    error: 'No se pudo traer el fondo del juego. Prueba otra vez o con otro mapa.',
+    noMaps: 'El juego no tiene ningún mapa de esta zona. Escribe uno en «Mapa del fondo».',
     forbidden: 'Solo una cuenta de administrador puede traer el fondo.',
     signIn: 'Inicia sesión en el panel.',
     invalid: 'Subzona o mapa no válidos.',
@@ -812,11 +812,11 @@ export const panelStrings = {
   },
   /** El botón que copia DofusDB en lo vacío, bajo el enlace de una guía o un logro. */
   dofusDbFill: {
-    button: 'Rellenar desde DofusDB',
+    button: 'Rellenar con datos del juego',
     working: 'Rellenando…',
     filled: 'Listo: se copió lo que estaba vacío. Guarda para conservarlo.',
-    nothing: 'No hay nada vacío que DofusDB pueda rellenar.',
-    error: 'No se pudieron cargar los datos de DofusDB. Prueba otra vez.',
+    nothing: 'No hay nada vacío que el juego pueda rellenar.',
+    error: 'No se pudieron cargar los datos del juego. Prueba otra vez.',
   },
   /** La tarjeta de arriba de un formulario (DocContext). */
   context: {

@@ -26,7 +26,7 @@ const note = (field: string) => dofusDbNote('achievement', field)
 
 // Las páginas de logro de Torre: cada una enlaza un logro de DofusDB (o ninguno, si DofusDB no
 // lo tiene) y copia lo que la página enseña. Lo vacío se rellena con DofusDB al crearla o al
-// cambiar de logro, y con el botón «Rellenar desde DofusDB»; lo escrito no se toca nunca,
+// cambiar de logro, y con el botón «Rellenar con datos del juego»; lo escrito no se toca nunca,
 // tampoco al refrescar los datos del juego (como las guías con su misión).
 export const AchievementPages = publishedCollection({
   slug: 'achievement-pages',
@@ -47,7 +47,7 @@ export const AchievementPages = publishedCollection({
   fields: [
     {
       name: 'achievement',
-      label: 'Logro de DofusDB',
+      label: 'Logro del juego',
       type: 'relationship',
       relationTo: 'achievements',
       // Opcional: un logro que DofusDB no tiene (el metalogro de Krosmoz) se escribe a mano,
@@ -81,7 +81,7 @@ export const AchievementPages = publishedCollection({
       hooks: { beforeDuplicate: [copySlugOnDuplicate] },
       admin: slugAdmin(
         'La del logro, la misma que en tu web: la-ocasion-hace-al-ladron. Si ya elegiste el ' +
-          'logro de DofusDB, puedes dejarla vacía: al guardar sale del nombre.',
+          'logro del juego, puedes dejarla vacía: al guardar sale del nombre.',
       ),
     },
     stateField,
@@ -132,7 +132,7 @@ export const AchievementPages = publishedCollection({
                 { name: 'name', label: 'Nombre', type: 'text', localized: true },
                 {
                   name: 'quests',
-                  label: 'Misiones de DofusDB',
+                  label: 'Misiones del juego',
                   type: 'relationship',
                   relationTo: 'quests',
                   hasMany: true,

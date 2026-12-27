@@ -27,7 +27,7 @@ export function linkedQuestId(quest: unknown): number | null {
 /**
  * Si guardar copia DofusDB en lo vacío: al crear el documento o al cambiar su enlace (la
  * misión, el logro o la categoría). Después, lo que Torre vacía se queda vacío; el botón
- * «Rellenar desde DofusDB» del panel lo rellena cuando él lo pide. `sent` es el enlace que
+ * «Rellenar con datos del juego» del panel lo rellena cuando él lo pide. `sent` es el enlace que
  * llega al guardar (undefined si no llega) y `saved`, el del documento guardado.
  */
 export function fillsFromDofusDb(

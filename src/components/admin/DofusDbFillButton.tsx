@@ -11,7 +11,7 @@ export type FillOutcome = 'filled' | 'nothing' | 'error'
 const t = panelStrings.dofusDbFill
 
 /**
- * «Rellenar desde DofusDB»: copia en el formulario lo vacío para lo que DofusDB da algo, sin
+ * «Rellenar con datos del juego»: copia en el formulario lo vacío para lo que DofusDB da algo, sin
  * guardar. Lo escrito no se toca. Bajo el enlace de una guía, un logro o un metalogro.
  */
 export function DofusDbFillButton({ onFill }: { onFill: () => Promise<FillOutcome> }) {

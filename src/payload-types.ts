@@ -178,7 +178,7 @@ export interface UserAuthOperations {
 export interface QuestGuide {
   id: number;
   /**
-   * Elige primero la misión de DofusDB de la guía, solo una: al elegirla se rellenan el título, la dirección, el SEO y el resumen que estén vacíos. Lo que vacíes después se queda vacío; «Rellenar desde DofusDB» vuelve a copiar lo vacío cuando quieras. Cuando ya tiene una, solo un administrador puede cambiarla: otra misión mezclaría sus datos con los de esta.
+   * Elige primero la misión del juego de la guía, solo una: al elegirla se rellenan el título, la dirección, el SEO y el resumen que estén vacíos. Lo que vacíes después se queda vacío; «Rellenar con datos del juego» vuelve a copiar lo vacío cuando quieras. Cuando ya tiene una, solo un administrador puede cambiarla: otra misión mezclaría sus datos con los de esta.
    */
   quest?: (number | null) | Quest;
   /**
@@ -188,7 +188,7 @@ export interface QuestGuide {
   slug: string;
   body?: (RichTextBlock | ImageBlock | VideoBlock | CalloutBlock | FightBlock | TableBlock | StepBlock)[] | null;
   /**
-   * Al elegir la misión, cada campo vacío se rellena con lo que da DofusDB. Cámbialo con libertad: lo que escribas no se sobrescribe, y lo que vacíes se queda vacío. Para volver a copiar lo vacío, pulsa «Rellenar desde DofusDB» bajo la misión.
+   * Al elegir la misión, cada campo vacío se rellena con lo que da el juego. Cámbialo con libertad: lo que escribas no se sobrescribe, y lo que vacíes se queda vacío. Para volver a copiar lo vacío, pulsa «Rellenar con datos del juego» bajo la misión.
    */
   summary?: {
     prerequisites?: string | null;
@@ -250,11 +250,11 @@ export interface QuestGuide {
     startX?: number | null;
     startY?: number | null;
     /**
-     * La zona del subtítulo de la guía, como «Astrub». Si la dejas vacía, sale la de DofusDB.
+     * La zona del subtítulo de la guía, como «Astrub». Si la dejas vacía, sale la del juego.
      */
     zone?: string | null;
     /**
-     * El nivel del subtítulo, de la búsqueda y de la tarjeta de la misión. Si lo dejas vacío, sale el de DofusDB.
+     * El nivel del subtítulo, de la búsqueda y de la tarjeta de la misión. Si lo dejas vacío, sale el del juego.
      */
     level?: number | null;
   };
@@ -292,7 +292,7 @@ export interface QuestGuide {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Las misiones de DofusDB, con sus etapas y recompensas. Las eliges en tus guías. Solo editas su «Corrección de Torre».
+ * Las misiones del juego, con sus etapas y recompensas. Las eliges en tus guías. Solo editas su «Corrección de Torre».
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "quests".
@@ -300,15 +300,15 @@ export interface QuestGuide {
 export interface Quest {
   id: number;
   /**
-   * Si DofusDB se equivoca, corrígelo aquí: lo que escribas gana en todas las páginas donde sale este dato. Lo que dejes vacío sigue siendo de DofusDB, y el refresco de los datos del juego nunca lo toca.
+   * Si el dato del juego está mal, corrígelo aquí: lo que escribas gana en todas las páginas donde sale este dato. Lo que dejes vacío sigue siendo del juego, y el refresco de los datos del juego nunca lo toca.
    */
   correction?: {
     /**
-     * Cómo se llama en la web. Vacío: el de DofusDB.
+     * Cómo se llama en la web. Vacío: el del juego.
      */
     name?: string | null;
     /**
-     * El nivel que enseña la web. Vacío: el de DofusDB.
+     * El nivel que enseña la web. Vacío: el del juego.
      */
     level?: number | null;
   };
@@ -334,7 +334,7 @@ export interface Quest {
     total?: number | null;
   };
   /**
-   * Para un personaje de nivel 200, como en las guías de Torre y en dofusdb.fr.
+   * Para un personaje de nivel 200, como en las guías de Torre.
    */
   rewards?: {
     experience?: number | null;
@@ -375,7 +375,7 @@ export interface Quest {
       | null;
   };
   /**
-   * Sacado de need.items y de los objetivos de las etapas en DofusDB.
+   * Sacado de need.items y de los objetivos de las etapas en el juego.
    */
   needs?: {
     items?:
@@ -398,7 +398,7 @@ export interface Quest {
     walksMaps?: boolean | null;
   };
   /**
-   * Las etapas de DofusDB con sus objetivos, en el orden del checklist. El progreso de una misión cuenta objetivos en este orden.
+   * Las etapas del juego con sus objetivos, en el orden del checklist. El progreso de una misión cuenta objetivos en este orden.
    */
   stages?:
     | {
@@ -410,7 +410,7 @@ export interface Quest {
               quantity?: number | null;
               dofusId: number;
               /**
-               * Tal cual lo da DofusDB, con marcas como {npc,2646} sin resolver.
+               * Tal cual lo da el juego, con marcas como {npc,2646} sin resolver.
                */
               text?: string | null;
               npcId?: number | null;
@@ -429,7 +429,7 @@ export interface Quest {
   dofusId: number;
   categoryId?: number | null;
   /**
-   * Criterio en bruto de DofusDB, como Ps=1&Pa=1&PL>29&Qf=55.
+   * Criterio en bruto del juego, como Ps=1&Pa=1&PL>29&Qf=55.
    */
   startCriterion?: string | null;
   startPositions?:
@@ -458,7 +458,7 @@ export interface Quest {
   createdAt: string;
 }
 /**
- * Los objetos de DofusDB, con su icono. Los eliges en «Necesitarás» y en los Dofus. Solo editas su «Corrección de Torre».
+ * Los objetos del juego, con su icono. Los eliges en «Necesitarás» y en los Dofus. Solo editas su «Corrección de Torre».
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "items".
@@ -466,19 +466,19 @@ export interface Quest {
 export interface Item {
   id: number;
   /**
-   * Si DofusDB se equivoca, corrígelo aquí: lo que escribas gana en todas las páginas donde sale este dato. Lo que dejes vacío sigue siendo de DofusDB, y el refresco de los datos del juego nunca lo toca.
+   * Si el dato del juego está mal, corrígelo aquí: lo que escribas gana en todas las páginas donde sale este dato. Lo que dejes vacío sigue siendo del juego, y el refresco de los datos del juego nunca lo toca.
    */
   correction?: {
     /**
-     * Cómo se llama en la web. Vacío: el de DofusDB.
+     * Cómo se llama en la web. Vacío: el del juego.
      */
     name?: string | null;
     /**
-     * El nivel que enseña la web. Vacío: el de DofusDB.
+     * El nivel que enseña la web. Vacío: el del juego.
      */
     level?: number | null;
     /**
-     * Sustituye la imagen de DofusDB en la web. Vacía: la de DofusDB.
+     * Sustituye la imagen del juego en la web. Vacía: la del juego.
      */
     image?: (number | null) | Media;
     /**
@@ -503,7 +503,7 @@ export interface Item {
    */
   iconId?: number | null;
   /**
-   * Importada una vez de dofusdude a Media al refrescar los datos del juego.
+   * La del juego, que se trae una vez al refrescar los datos.
    */
   image?: (number | null) | Media;
   /**
@@ -518,7 +518,7 @@ export interface Item {
   createdAt: string;
 }
 /**
- * Todas las imágenes: las que subes tú y las del juego que trae DofusDB.
+ * Todas las imágenes: las que subes tú y las del juego, que llegan solas.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
@@ -534,7 +534,7 @@ export interface Media {
    */
   credits?: string | null;
   /**
-   * Arte del juego que trajo DofusDB, como los renders de PNJ.
+   * Arte del juego que llegó con sus datos, como los renders de PNJ.
    */
   gameAsset?: string | null;
   /**
@@ -622,7 +622,7 @@ export interface Media {
   };
 }
 /**
- * Los monstruos de DofusDB, con su imagen. Los eliges en los bloques de combate. Solo editas su «Corrección de Torre».
+ * Los monstruos del juego, con su imagen. Los eliges en los bloques de combate. Solo editas su «Corrección de Torre».
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "monsters".
@@ -630,19 +630,19 @@ export interface Media {
 export interface Monster {
   id: number;
   /**
-   * Si DofusDB se equivoca, corrígelo aquí: lo que escribas gana en todas las páginas donde sale este dato. Lo que dejes vacío sigue siendo de DofusDB, y el refresco de los datos del juego nunca lo toca.
+   * Si el dato del juego está mal, corrígelo aquí: lo que escribas gana en todas las páginas donde sale este dato. Lo que dejes vacío sigue siendo del juego, y el refresco de los datos del juego nunca lo toca.
    */
   correction?: {
     /**
-     * Cómo se llama en la web. Vacío: el de DofusDB.
+     * Cómo se llama en la web. Vacío: el del juego.
      */
     name?: string | null;
     /**
-     * El nivel que enseña la web. Vacío: el de DofusDB.
+     * El nivel que enseña la web. Vacío: el del juego.
      */
     level?: number | null;
     /**
-     * Sustituye la imagen de DofusDB en la web. Vacía: la de DofusDB.
+     * Sustituye la imagen del juego en la web. Vacía: la del juego.
      */
     image?: (number | null) | Media;
     /**
@@ -657,11 +657,11 @@ export interface Monster {
    */
   iconId?: number | null;
   /**
-   * Importada una vez de dofusdude a Media al refrescar los datos del juego.
+   * La del juego, que se trae una vez al refrescar los datos.
    */
   image?: (number | null) | Media;
   /**
-   * El nivel de cada grado, en el orden de DofusDB.
+   * El nivel de cada grado, en el orden del juego.
    */
   levels?: number[] | null;
   boss?: boolean | null;
@@ -822,7 +822,7 @@ export interface StepBlock {
   blockType: 'step';
 }
 /**
- * Las mazmorras de DofusDB y sus jefes. Las eliges en las notas de las guías. Solo editas su «Corrección de Torre».
+ * Las mazmorras del juego y sus jefes. Las eliges en las notas de las guías. Solo editas su «Corrección de Torre».
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "dungeons".
@@ -830,19 +830,19 @@ export interface StepBlock {
 export interface Dungeon {
   id: number;
   /**
-   * Si DofusDB se equivoca, corrígelo aquí: lo que escribas gana en todas las páginas donde sale este dato. Lo que dejes vacío sigue siendo de DofusDB, y el refresco de los datos del juego nunca lo toca.
+   * Si el dato del juego está mal, corrígelo aquí: lo que escribas gana en todas las páginas donde sale este dato. Lo que dejes vacío sigue siendo del juego, y el refresco de los datos del juego nunca lo toca.
    */
   correction?: {
     /**
-     * Cómo se llama en la web. Vacío: el de DofusDB.
+     * Cómo se llama en la web. Vacío: el del juego.
      */
     name?: string | null;
     /**
-     * El nivel que enseña la web. Vacío: el de DofusDB.
+     * El nivel que enseña la web. Vacío: el del juego.
      */
     level?: number | null;
     /**
-     * Sustituye la imagen de DofusDB en la web. Vacía: la de DofusDB.
+     * Sustituye la imagen del juego en la web. Vacía: la del juego.
      */
     image?: (number | null) | Media;
     /**
@@ -853,11 +853,11 @@ export interface Dungeon {
   dofusId: number;
   name: string;
   /**
-   * En el orden de DofusDB; la página pinta el primero.
+   * En el orden del juego; la página pinta el primero.
    */
   bosses?: (number | Monster)[] | null;
   /**
-   * El nivel de la mazmorra en DofusDB (optimalPlayerLevel).
+   * El nivel de la mazmorra en el juego (optimalPlayerLevel).
    */
   level?: number | null;
   /**
@@ -883,7 +883,7 @@ export interface AchievementPage {
   name: string;
   slug: string;
   /**
-   * Publicada: se ve y se puede abrir. En preparación: se ve apagada, sin enlace, con la etiqueta «En preparación». Lo decides tú; el refresco de DofusDB no lo cambia. Además, pulsa «Publicar cambios» arriba para que lo que cambies salga en la web.
+   * Publicada: se ve y se puede abrir. En preparación: se ve apagada, sin enlace, con la etiqueta «En preparación». Lo decides tú; el refresco de los datos no lo cambia. Además, pulsa «Publicar cambios» arriba para que lo que cambies salga en la web.
    */
   state: 'published' | 'preparing';
   /**
@@ -987,7 +987,7 @@ export interface AchievementPage {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Los logros de DofusDB. Cada página de logro enlaza uno. Solo editas su «Corrección de Torre».
+ * Los logros del juego. Cada página de logro enlaza uno. Solo editas su «Corrección de Torre».
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "achievements".
@@ -995,19 +995,19 @@ export interface AchievementPage {
 export interface Achievement {
   id: number;
   /**
-   * Si DofusDB se equivoca, corrígelo aquí: lo que escribas gana en todas las páginas donde sale este dato. Lo que dejes vacío sigue siendo de DofusDB, y el refresco de los datos del juego nunca lo toca.
+   * Si el dato del juego está mal, corrígelo aquí: lo que escribas gana en todas las páginas donde sale este dato. Lo que dejes vacío sigue siendo del juego, y el refresco de los datos del juego nunca lo toca.
    */
   correction?: {
     /**
-     * Cómo se llama en la web. Vacío: el de DofusDB.
+     * Cómo se llama en la web. Vacío: el del juego.
      */
     name?: string | null;
     /**
-     * El nivel que enseña la web. Vacío: el de DofusDB.
+     * El nivel que enseña la web. Vacío: el del juego.
      */
     level?: number | null;
     /**
-     * Sustituye la imagen de DofusDB en la web. Vacía: la de DofusDB.
+     * Sustituye la imagen del juego en la web. Vacía: la del juego.
      */
     image?: (number | null) | Media;
     /**
@@ -1033,7 +1033,7 @@ export interface Achievement {
       }[]
     | null;
   /**
-   * Lo que pide el logro en el juego, como lo dice DofusDB.
+   * Lo que pide el logro, como lo dice el juego.
    */
   description?: string | null;
   /**
@@ -1084,7 +1084,7 @@ export interface Achievement {
   createdAt: string;
 }
 /**
- * Las categorías de logros de DofusDB, como «Astrub» o «Eventos». De solo lectura: lo pone al día un script.
+ * Las categorías de logros del juego, como «Astrub» o «Eventos». De solo lectura: lo pone al día un script.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "achievement-categories".
@@ -1138,7 +1138,7 @@ export interface AchievementGroup {
    */
   guides?: (number | QuestGuide)[] | null;
   /**
-   * Antes «Grupo del índice». De DofusDB.
+   * Antes «Grupo del índice». Del juego.
    */
   section?: ('stories' | 'zones' | 'seasonal') | null;
   /**
@@ -1159,7 +1159,7 @@ export interface AchievementGroup {
   order?: number | null;
   slug: string;
   /**
-   * Publicada: se ve y se puede abrir. En preparación: se ve apagada, sin enlace, con la etiqueta «En preparación». Lo decides tú; el refresco de DofusDB no lo cambia. Además, pulsa «Publicar cambios» arriba para que lo que cambies salga en la web.
+   * Publicada: se ve y se puede abrir. En preparación: se ve apagada, sin enlace, con la etiqueta «En preparación». Lo decides tú; el refresco de los datos no lo cambia. Además, pulsa «Publicar cambios» arriba para que lo que cambies salga en la web.
    */
   state: 'published' | 'preparing';
   updatedAt: string;
@@ -1167,7 +1167,7 @@ export interface AchievementGroup {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Los PNJ de DofusDB que dan misiones o salen en ellas, con sus dibujos. Solo editas su «Corrección de Torre».
+ * Los PNJ del juego que dan misiones o salen en ellas, con sus dibujos. Solo editas su «Corrección de Torre».
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "npcs".
@@ -1175,15 +1175,15 @@ export interface AchievementGroup {
 export interface Npc {
   id: number;
   /**
-   * Si DofusDB se equivoca, corrígelo aquí: lo que escribas gana en todas las páginas donde sale este dato. Lo que dejes vacío sigue siendo de DofusDB, y el refresco de los datos del juego nunca lo toca.
+   * Si el dato del juego está mal, corrígelo aquí: lo que escribas gana en todas las páginas donde sale este dato. Lo que dejes vacío sigue siendo del juego, y el refresco de los datos del juego nunca lo toca.
    */
   correction?: {
     /**
-     * Cómo se llama en la web. Vacío: el de DofusDB.
+     * Cómo se llama en la web. Vacío: el del juego.
      */
     name?: string | null;
     /**
-     * Sustituye la imagen de DofusDB en la web. Vacía: la de DofusDB.
+     * Sustituye la imagen del juego en la web. Vacía: la del juego.
      */
     image?: (number | null) | Media;
     /**
@@ -1194,7 +1194,7 @@ export interface Npc {
   dofusId: number;
   name: string;
   /**
-   * Su apariencia en DofusDB, de la que sale el render.
+   * Su apariencia en el juego, de la que sale el render.
    */
   look?: string | null;
   /**
@@ -1225,7 +1225,7 @@ export interface Npc {
 export interface DofusGuide {
   id: number;
   /**
-   * El objeto Dofus de DofusDB: de él sale el huevo de la tarjeta, del menú y de la página. Cuando ya tiene uno, solo un administrador puede cambiarlo: de él salen los datos que se rellenan solos, y cambiarlo los mezclaría con los de otro.
+   * El Dofus como objeto del juego: de él sale el huevo de la tarjeta, del menú y de la página. Cuando ya tiene uno, solo un administrador puede cambiarlo: de él salen los datos que se rellenan solos, y cambiarlo los mezclaría con los de otro.
    */
   dofus?: (number | null) | Item;
   /**
@@ -1233,7 +1233,7 @@ export interface DofusGuide {
    */
   name: string;
   /**
-   * Publicada: se ve y se puede abrir. En preparación: se ve apagada, sin enlace, con la etiqueta «En preparación». Lo decides tú; el refresco de DofusDB no lo cambia. Además, pulsa «Publicar cambios» arriba para que lo que cambies salga en la web.
+   * Publicada: se ve y se puede abrir. En preparación: se ve apagada, sin enlace, con la etiqueta «En preparación». Lo decides tú; el refresco de los datos no lo cambia. Además, pulsa «Publicar cambios» arriba para que lo que cambies salga en la web.
    */
   state: 'published' | 'preparing';
   /**
@@ -1281,7 +1281,7 @@ export interface DofusGuide {
     [k: string]: unknown;
   } | null;
   /**
-   * El nivel del Dofus en DofusDB.
+   * El nivel del Dofus en el juego.
    */
   level?: number | null;
   /**
@@ -1293,7 +1293,7 @@ export interface DofusGuide {
    */
   color?: string | null;
   /**
-   * Opcional. Si la subes, este huevo sale en la tarjeta del índice, el menú, el póster de su checklist y la cabecera de la guía, en lugar del de DofusDB.
+   * Opcional. Si la subes, este huevo sale en la tarjeta del índice, el menú, el póster de su checklist y la cabecera de la guía, en lugar del que trae el juego.
    */
   egg?: (number | null) | Media;
   /**
@@ -1651,7 +1651,7 @@ export interface Checklist {
               kind: 'plain' | 'stop' | 'resolve' | 'note' | 'tip' | 'must' | 'includes';
               text: string;
               /**
-               * Para una misión que no está en DofusDB, como «Misión: Hablar con el dios Xelor»: el texto del tramo enlaza esta guía. Sin publicar, el texto sale sin enlace.
+               * Para una misión que no está en los datos del juego, como «Misión: Hablar con el dios Xelor»: el texto del tramo enlaza esta guía. Sin publicar, el texto sale sin enlace.
                */
               guide?: (number | null) | QuestGuide;
               /**
@@ -2021,7 +2021,7 @@ export interface Checklist {
    */
   soulsQuest?: (number | null) | Quest;
   /**
-   * Opcional. Para un alma de esta lista con la mazmorra, la subzona o la región mal, o que no debe salir. Lo que dejes vacío sale de DofusDB. El nombre, el nivel y la imagen se corrigen en el monstruo, en «Corrección de Torre».
+   * Opcional. Para un alma de esta lista con la mazmorra, la subzona o la región mal, o que no debe salir. Lo que dejes vacío sale de los datos del juego. El nombre, el nivel y la imagen se corrigen en el monstruo, en «Corrección de Torre».
    */
   soulOverrides?:
     | {
@@ -2287,7 +2287,7 @@ export interface DungeonPage {
    */
   state: 'published' | 'preparing';
   /**
-   * Opcional: la mazmorra de DofusDB, con sus jefes y su nivel.
+   * Opcional: la mazmorra del juego, con sus jefes y su nivel.
    */
   dungeon?: (number | null) | Dungeon;
   importSnapshot?:
@@ -2304,7 +2304,7 @@ export interface DungeonPage {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Las zonas de DofusDB, con su área. Solo editas su fondo, que sale detrás de sus guías y logros.
+ * Las zonas del juego, con su área. Solo editas su fondo, que sale detrás de sus guías y logros.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "subareas".
@@ -2312,11 +2312,11 @@ export interface DungeonPage {
 export interface Subarea {
   id: number;
   /**
-   * Sale detrás de las guías de misión y las páginas de logro de esta zona, bajo un velo del color de la página. Puedes subir tu propia imagen o traerla de DofusDB.
+   * Sale detrás de las guías de misión y las páginas de logro de esta zona, bajo un velo del color de la página. Puedes subir tu propia imagen o traerla del juego.
    */
   background?: (number | null) | Media;
   /**
-   * El número del mapa de DofusDB cuyo dibujo es el fondo. Escribe otro y pulsa el botón para cambiarlo; vacío, se elige uno solo.
+   * El número del mapa del juego cuyo dibujo es el fondo. Escribe otro y pulsa el botón para cambiarlo; vacío, se elige uno solo.
    */
   backgroundMapId?: number | null;
   dofusId: number;
@@ -2374,7 +2374,7 @@ export interface User {
    */
   name?: string | null;
   /**
-   * Un editor crea, edita y publica, y borra las guías que hizo a mano. Un administrador, además, borra lo importado y las imágenes, cambia el orden y los enlaces con DofusDB, y gestiona las cuentas.
+   * Un editor crea, edita y publica, y borra las guías que hizo a mano. Un administrador, además, borra lo importado y las imágenes, cambia el orden y los enlaces con los datos del juego, y gestiona las cuentas.
    */
   role?: ('admin' | 'editor') | null;
   moderateComments?: boolean | null;

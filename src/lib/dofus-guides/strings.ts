@@ -11,14 +11,14 @@ export const dofusGuideStrings = {
   },
   admin: {
     dofusDescription:
-      'El objeto Dofus de DofusDB: de él sale el huevo de la tarjeta, del menú y de la página.',
+      'El Dofus como objeto del juego: de él sale el huevo de la tarjeta, del menú y de la página.',
     eggDescription:
       'Opcional. Si la subes, este huevo sale en la tarjeta del índice, el menú, el póster de ' +
-      'su checklist y la cabecera de la guía, en lugar del de DofusDB.',
+      'su checklist y la cabecera de la guía, en lugar del que trae el juego.',
     nameDescription: 'El nombre del Dofus, como sale en la tarjeta y en el título de la página.',
     slugDescription: 'La de la guía, la misma que en tu web: dofus-abisal.',
     orderDescription: 'Su lugar en la lista de guías: el 1 sale primero.',
-    levelDescription: 'El nivel del Dofus en DofusDB.',
+    levelDescription: 'El nivel del Dofus en el juego.',
     tagDescription:
       'La pastilla de la tarjeta y el filtro del índice. Vacío si no es primordial ni de evento.',
     colorDescription: 'El brillo del huevo y el tinte de la tarjeta, en hexadecimal (#2a5aaa).',

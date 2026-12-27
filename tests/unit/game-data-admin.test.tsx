@@ -57,7 +57,7 @@ describe('DofusDbSays', () => {
     form.values = { levelMin: 98, levelMax: 98 }
     render(<DofusDbSays field="level" help="El nivel que enseña la web." />)
     expect(host.textContent).toContain('El nivel que enseña la web.')
-    expect(host.textContent).toContain('DofusDB dice: 98')
+    expect(host.textContent).toContain('El juego dice: 98')
   })
 
   it('sin dato de DofusDB no enseña nada más que la ayuda', () => {
@@ -134,7 +134,7 @@ describe('colección quests', () => {
 
   it('lo en bruto va en un desplegable sin nombre, y «Dónde se usa» en el lateral', () => {
     const fold = Quests.fields.find((f) => f.type === 'collapsible')
-    expect(fold).toMatchObject({ label: 'Datos técnicos: datos en bruto de DofusDB' })
+    expect(fold).toMatchObject({ label: 'Datos técnicos: datos en bruto del juego' })
     const inFold = (fold as { fields: { name?: string }[] }).fields.map((f) => f.name)
     expect(inFold).toEqual(
       expect.arrayContaining([

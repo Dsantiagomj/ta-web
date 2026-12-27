@@ -28,7 +28,7 @@ const g = achievementStrings.groupPanel
 
 // Los metalogros del índice de Torre (/metalogros): una zona o historia del juego que agrupa
 // logros, casi siempre una categoría de DofusDB. Lo vacío se rellena con DofusDB al crearlo,
-// al cambiar de categoría o con el botón «Rellenar desde DofusDB».
+// al cambiar de categoría o con el botón «Rellenar con datos del juego».
 export const AchievementGroups: CollectionConfig = {
   slug: 'achievement-groups',
   labels: { singular: 'Metalogro', plural: 'Metalogros' },
@@ -92,7 +92,7 @@ export const AchievementGroups: CollectionConfig = {
     {
       // Lo primero de un metalogro nuevo: su categoría rellena el nombre y la sección.
       name: 'category',
-      label: 'Categoría de DofusDB',
+      label: 'Categoría del juego',
       type: 'relationship',
       relationTo: 'achievement-categories',
       unique: true,

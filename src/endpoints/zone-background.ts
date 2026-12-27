@@ -4,7 +4,7 @@ import { isAdminUser } from '../collections/editorial-access'
 import { panelStrings } from '../lib/admin/strings'
 import { fillZoneBackground, type FillZoneResult } from '../lib/zones/fill'
 
-// POST /api/subareas/:id/zone-background: el botón «Traer fondo de DofusDB» de una subzona.
+// POST /api/subareas/:id/zone-background: el botón «Traer fondo del juego» de una subzona.
 // Solo un administrador. Con { mapId }, trae el render de ese mapa; sin él, el del mapa del
 // fondo guardado o el que elige pickBackgroundMap. Guarda el fondo y responde con él.
 

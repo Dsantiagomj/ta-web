@@ -52,7 +52,7 @@ function dofusIds(name: string, label: string): Field {
 const questsWithCorrection: CollectionConfig = withTorreCorrection(
   {
     slug: 'quests',
-    labels: { singular: 'Misión de DofusDB', plural: 'Misiones de DofusDB' },
+    labels: { singular: 'Misión del juego', plural: 'Misiones del juego' },
     admin: {
       useAsTitle: 'name',
       group: panelStrings.groups.gameData,
@@ -92,7 +92,7 @@ const questsWithCorrection: CollectionConfig = withTorreCorrection(
         type: 'group',
         admin: { description: 'El logro de la misión y su posición en él.' },
         fields: [
-          { name: 'dofusId', label: 'ID en DofusDB', type: 'number' },
+          { name: 'dofusId', label: 'ID en el juego', type: 'number' },
           { name: 'name', label: 'Nombre', type: 'text', localized: true },
           { name: 'slug', label: 'Dirección del logro', type: 'text' },
           { name: 'position', label: 'Posición', type: 'number' },
@@ -104,8 +104,7 @@ const questsWithCorrection: CollectionConfig = withTorreCorrection(
         label: 'Recompensas',
         type: 'group',
         admin: {
-          description:
-            'Para un personaje de nivel 200, como en las guías de Torre y en dofusdb.fr.',
+          description: 'Para un personaje de nivel 200, como en las guías de Torre.',
         },
         fields: [
           { name: 'experience', label: 'Experiencia', type: 'number' },
@@ -147,7 +146,7 @@ const questsWithCorrection: CollectionConfig = withTorreCorrection(
         label: 'Necesitarás',
         type: 'group',
         admin: {
-          description: 'Sacado de need.items y de los objetivos de las etapas en DofusDB.',
+          description: 'Sacado de need.items y de los objetivos de las etapas en el juego.',
         },
         fields: [
           quantities('items', 'Objetos', 'item'),
@@ -166,12 +165,12 @@ const questsWithCorrection: CollectionConfig = withTorreCorrection(
         type: 'array',
         admin: {
           description:
-            'Las etapas de DofusDB con sus objetivos, en el orden del checklist. El progreso de una misión cuenta objetivos en este orden.',
+            'Las etapas del juego con sus objetivos, en el orden del checklist. El progreso de una misión cuenta objetivos en este orden.',
         },
         fields: [
           { name: 'name', label: 'Nombre', type: 'text', localized: true },
           rawFold(t.rawStage, [
-            { name: 'dofusId', label: 'ID en DofusDB', type: 'number', required: true },
+            { name: 'dofusId', label: 'ID en el juego', type: 'number', required: true },
           ]),
           {
             name: 'objectives',
@@ -195,14 +194,15 @@ const questsWithCorrection: CollectionConfig = withTorreCorrection(
               },
               { name: 'quantity', label: 'Cantidad', type: 'number' },
               rawFold(t.rawObjective, [
-                { name: 'dofusId', label: 'ID en DofusDB', type: 'number', required: true },
+                { name: 'dofusId', label: 'ID en el juego', type: 'number', required: true },
                 {
                   name: 'text',
                   label: 'Texto',
                   type: 'text',
                   localized: true,
                   admin: {
-                    description: 'Tal cual lo da DofusDB, con marcas como {npc,2646} sin resolver.',
+                    description:
+                      'Tal cual lo da el juego, con marcas como {npc,2646} sin resolver.',
                   },
                 },
                 { name: 'npcId', label: 'ID del PNJ', type: 'number' },
@@ -223,20 +223,20 @@ const questsWithCorrection: CollectionConfig = withTorreCorrection(
           [
             {
               name: 'dofusId',
-              label: 'ID en DofusDB',
+              label: 'ID en el juego',
               type: 'number',
               required: true,
               unique: true,
               index: true,
             },
-            { name: 'categoryId', label: 'ID de categoría en DofusDB', type: 'number' },
+            { name: 'categoryId', label: 'ID de categoría en el juego', type: 'number' },
             {
               name: 'startCriterion',
               label: 'Criterio de inicio',
               type: 'text',
               admin: {
                 // Se guarda tal cual para calcular datos derivados más adelante.
-                description: 'Criterio en bruto de DofusDB, como Ps=1&Pa=1&PL>29&Qf=55.',
+                description: 'Criterio en bruto del juego, como Ps=1&Pa=1&PL>29&Qf=55.',
               },
             },
             {

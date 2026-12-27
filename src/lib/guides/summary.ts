@@ -301,7 +301,7 @@ export type NotedValue = FillableValue | NeedRow[] | LevelRow[]
 
 /**
  * La nota bajo un campo del resumen: si su valor es el de DofusDB, si Torre lo cambió
- * (y qué da DofusDB) o si está vacío (y qué copiaría el botón «Rellenar desde DofusDB»).
+ * (y qué da DofusDB) o si está vacío (y qué copiaría el botón «Rellenar con datos del juego»).
  */
 export function summaryNote(
   state: LinkedQuestState,

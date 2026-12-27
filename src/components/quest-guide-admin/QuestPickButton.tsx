@@ -20,7 +20,7 @@ export function questFromSearch(param: string | null): number | null {
 }
 
 /**
- * Debajo de «Misión de DofusDB» (`afterInput`): «Buscar la misión» abre el selector que dice
+ * Debajo de «Misión del juego» (`afterInput`): «Buscar la misión» abre el selector que dice
  * nivel, zona y logro de cada misión (S4). Al crear una guía desde «Crear guía» de un logro,
  * elige sola la misión de la dirección; QuestAutofill rellena lo demás como si la eligiera Torre.
  * Con la misión ya fijada (lockedOnceSet) no aparece.

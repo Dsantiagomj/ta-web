@@ -3,16 +3,16 @@
 
 export const gameDataStrings = {
   quest: {
-    noteTitle: 'Todo esto lo trae DofusDB y se actualiza solo.',
+    noteTitle: 'Todo esto viene del juego y se actualiza solo.',
     noteText:
       'Lo único que escribes tú es la corrección de abajo. No hace falta crear ni borrar misiones.',
-    rawDetail: 'datos en bruto de DofusDB',
+    rawDetail: 'datos en bruto del juego',
     rawStage: 'Datos en bruto de esta etapa',
     rawObjective: 'Datos en bruto de este objetivo',
     rawRewards: 'IDs de la recompensa',
   },
   says: {
-    prefix: 'DofusDB dice:',
+    prefix: 'El juego dice:',
   },
   usage: {
     title: 'Dónde se usa',

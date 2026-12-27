@@ -324,7 +324,7 @@ describe('A-07: «Dirección en la web»', () => {
     const help = (adminOf(slug).components?.Description as { clientProps: { help: string } })
       .clientProps.help
     expect(help).toMatch(/vacía/)
-    expect(help).toMatch(/logro de DofusDB/)
+    expect(help).toMatch(/logro del juego/)
   })
 
   it('la de un metalogro se enseña como su panel del índice, que es donde se abre', () => {

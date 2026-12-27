@@ -8,7 +8,7 @@ import { withTorreCorrection } from './torre-correction'
 export const Monsters: CollectionConfig = withTorreCorrection(
   {
     slug: 'monsters',
-    labels: { singular: 'Monstruo de DofusDB', plural: 'Monstruos de DofusDB' },
+    labels: { singular: 'Monstruo del juego', plural: 'Monstruos del juego' },
     admin: {
       useAsTitle: 'name',
       group: panelStrings.groups.gameData,
@@ -18,7 +18,7 @@ export const Monsters: CollectionConfig = withTorreCorrection(
     fields: [
       {
         name: 'dofusId',
-        label: 'ID en DofusDB',
+        label: 'ID en el juego',
         type: 'number',
         required: true,
         unique: true,
@@ -40,7 +40,7 @@ export const Monsters: CollectionConfig = withTorreCorrection(
         type: 'upload',
         relationTo: 'media',
         admin: {
-          description: 'Importada una vez de dofusdude a Media al refrescar los datos del juego.',
+          description: 'La del juego, que se trae una vez al refrescar los datos.',
         },
       },
       {
@@ -48,13 +48,13 @@ export const Monsters: CollectionConfig = withTorreCorrection(
         label: 'Niveles de sus grados',
         type: 'number',
         hasMany: true,
-        admin: { description: 'El nivel de cada grado, en el orden de DofusDB.' },
+        admin: { description: 'El nivel de cada grado, en el orden del juego.' },
       },
       { name: 'boss', label: 'Jefe', type: 'checkbox' },
       { name: 'archmonster', label: 'Archimonstruo', type: 'checkbox' },
       {
         name: 'subAreaId',
-        label: 'ID de su subzona en DofusDB',
+        label: 'ID de su subzona en el juego',
         type: 'number',
         admin: { description: 'La primera subzona donde vive; su nombre y su área, en subareas.' },
       },

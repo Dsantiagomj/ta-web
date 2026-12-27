@@ -80,12 +80,12 @@ describe('applyPanelA11yFixes', () => {
     render(`
       <div class="field-type"><label class="field-label">Introducción<span class="required">*</span></label>
         <div class="ContentEditable__root" role="textbox"></div></div>
-      <div class="field-type"><label class="field-label">Misión de DofusDB</label>
+      <div class="field-type"><label class="field-label">Misión del juego</label>
         <input class="rs__input" id="rs"></div>
       <div class="ContentEditable__root" role="textbox" id="suelto"></div>
     `)
     expect($('.field-type .ContentEditable__root').getAttribute('aria-label')).toBe('Introducción')
-    expect($('#rs').getAttribute('aria-label')).toBe('Misión de DofusDB')
+    expect($('#rs').getAttribute('aria-label')).toBe('Misión del juego')
     expect($('#suelto').getAttribute('aria-label')).toBe('Texto')
   })
 

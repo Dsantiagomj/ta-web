@@ -1,6 +1,6 @@
 // Trae el fondo de una subzona: elige un mapa (pickBackgroundMap), descarga su render de
 // DofusDB, le quita la marca de DofusDB y lo guarda en Media una sola vez por mapa
-// (media.gameAsset). Lo usan el botón «Traer fondo de DofusDB» del panel
+// (media.gameAsset). Lo usan el botón «Traer fondo del juego» del panel
 // (src/endpoints/zone-background.ts) y `pnpm zones:backgrounds`. La web nunca llama a DofusDB.
 import sharp from 'sharp'
 import type { Payload } from 'payload'
