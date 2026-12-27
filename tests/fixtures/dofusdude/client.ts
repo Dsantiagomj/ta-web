@@ -30,5 +30,6 @@ export function fixtureClient(rows: Release = releaseFixture()): DofusdudeClient
             }
       return new TextEncoder().encode(JSON.stringify(content))
     },
+    images: async () => new Map(),
   }
 }

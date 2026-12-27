@@ -6,14 +6,15 @@ import type { Payload } from 'payload'
 
 import type { DofusDbClient } from './client'
 import { gameItems } from './game-items'
-import { gameImageUrl, type FetchImage } from './game-images'
+import { itemIconUrl } from '../dofusdude/images'
+import type { FetchGameImages } from './game-images'
 import { searchDofusDbItemsPage, type ItemSearchResult } from './item-search'
 
 /** Un resultado del selector: lo de DofusDB, y si el objeto ya está en la base, su ID en Payload. */
 export interface PickerItem extends ItemSearchResult {
   /** El ID del objeto en la colección `items`, o null si aún no se ha traído. */
   id: number | null
-  /** El icono: el de Media si el objeto ya lo tiene; si no, el PNG de DofusDB (solo el panel lo pide). */
+  /** El icono: el de Media si el objeto ya lo tiene; si no, el de dofusdude (solo el panel lo pide). */
   iconUrl: string | null
 }
 
@@ -42,7 +43,7 @@ export async function searchItemsForPicker(
   const items = found.map((item) => {
     const doc = stored.get(item.dofusId)
     const image = typeof doc?.image === 'object' ? doc.image : null
-    const remote = item.iconId == null ? null : gameImageUrl('item', item.iconId)
+    const remote = item.iconId == null ? null : itemIconUrl(item.iconId)
     return { ...item, id: doc?.id ?? null, iconUrl: image?.url ?? remote }
   })
   return { items, more }
@@ -62,7 +63,7 @@ export interface ImportedItem {
 export async function importPickedItem(
   payload: Payload,
   dofusId: number,
-  deps: { client: DofusDbClient; fetchImage?: FetchImage; log?: (message: string) => void },
+  deps: { client: DofusDbClient; fetchImages?: FetchGameImages; log?: (message: string) => void },
 ): Promise<ImportedItem | null> {
   const id = await gameItems(payload, deps).ensureItem(dofusId)
   if (id === null) return null

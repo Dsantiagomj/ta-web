@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { gameItems } from '@/lib/dofusdb/game-items'
 import type { DofusDbClient } from '@/lib/dofusdb/client'
 import type { RawItem } from '@/lib/dofusdb/types'
+import { itemIcons } from '@/lib/dofusdude/images'
 
 import { startPayload, tinyPng } from './payload'
 
@@ -63,10 +64,10 @@ function fakeClient() {
 }
 
 const fetched: string[] = []
-const fetchImage = async (url: string) => {
+const fetchImages = itemIcons(async (url) => {
   fetched.push(url)
   return PNG
-}
+})
 
 async function cleanUp() {
   await payload.delete({
@@ -75,7 +76,7 @@ async function cleanUp() {
   })
   await payload.delete({
     collection: 'media',
-    where: { gameAsset: { like: 'dofusdb-item-image:9' } },
+    where: { gameAsset: { like: 'dofusdude-item-image:9' } },
   })
 }
 
@@ -92,7 +93,7 @@ afterAll(async () => {
 describe('gameItems', () => {
   it('trae de DofusDB el Dofus que falta, con su icono, y la segunda vez lo reutiliza', async () => {
     const { client, asked } = fakeClient()
-    const items = gameItems(payload, { client, fetchImage })
+    const items = gameItems(payload, { client, fetchImages })
 
     const id = await items.ensureItem(918043)
     const item = await payload.findByID({ collection: 'items', id: id!, depth: 0 })
@@ -103,7 +104,7 @@ describe('gameItems', () => {
       iconId: 923023,
     })
     expect(item.image).toEqual(expect.any(Number))
-    expect(fetched).toEqual(['https://api.dofusdb.fr/img/items/923023.png'])
+    expect(fetched).toEqual(['https://api.dofusdu.de/dofus3/v1/img/item/923023-128.png'])
 
     expect(await items.ensureItem(918043)).toBe(id)
     expect(asked.filter((call) => call.startsWith('ids'))).toHaveLength(1)
@@ -111,7 +112,7 @@ describe('gameItems', () => {
 
   it('en seco busca pero no crea nada: lo que importaría tiene un ID negativo', async () => {
     const { client } = fakeClient()
-    const items = gameItems(payload, { client, fetchImage, dryRun: true })
+    const items = gameItems(payload, { client, fetchImages, dryRun: true })
     await payload.delete({ collection: 'items', where: { dofusId: { equals: 917298 } } })
 
     expect(await items.findItem('Piel de rojiva')).toBe(-917298)
@@ -129,14 +130,14 @@ describe('gameItems', () => {
     })
 
     // En seco no escribe: el objeto sigue sin imagen.
-    await gameItems(payload, { client, fetchImage, dryRun: true }).ensureItem(918043)
+    await gameItems(payload, { client, fetchImages, dryRun: true }).ensureItem(918043)
     const before = await payload.find({
       collection: 'items',
       where: { dofusId: { equals: 918043 } },
     })
     expect(before.docs[0]!.image).toBeFalsy()
 
-    const items = gameItems(payload, { client, fetchImage })
+    const items = gameItems(payload, { client, fetchImages })
     const id = await items.ensureItem(918043)
     const item = await payload.findByID({ collection: 'items', id: id!, depth: 0 })
     expect(item.image).toEqual(expect.any(Number))
@@ -155,12 +156,12 @@ describe('gameItems', () => {
 
   it('un ID que DofusDB no conoce no es un objeto', async () => {
     const { client } = fakeClient()
-    expect(await gameItems(payload, { client, fetchImage }).ensureItem(999999)).toBeNull()
+    expect(await gameItems(payload, { client, fetchImages }).ensureItem(999999)).toBeNull()
   })
 
   it('encuentra un objeto por su nombre: primero en la base, luego en DofusDB', async () => {
     const { client, asked } = fakeClient()
-    const items = gameItems(payload, { client, fetchImage })
+    const items = gameItems(payload, { client, fetchImages })
 
     const pepita = await items.findItem('Pepita')
     expect(pepita).toEqual(expect.any(Number))
@@ -176,7 +177,7 @@ describe('gameItems', () => {
 
   it('con cantidad o sin ella, la misma búsqueda: la base primero y DofusDB sin tildes ni mayúsculas', async () => {
     const { client, asked } = fakeClient()
-    const items = gameItems(payload, { client, fetchImage })
+    const items = gameItems(payload, { client, fetchImages })
 
     // Pepita está en la base: ni se pregunta a DofusDB.
     expect(await items.matchItem('Pepita')).toMatchObject({ name: 'Pepita', singular: false })
@@ -200,7 +201,7 @@ describe('gameItems', () => {
 
   it('repetidos: el de ID más bajo si son el mismo objeto (nombre y tipo); si no, nada', async () => {
     const { client } = fakeClient()
-    const items = gameItems(payload, { client, fetchImage })
+    const items = gameItems(payload, { client, fetchImages })
 
     const llave = await items.matchItem('Llave doble')
     const stored = await payload.findByID({ collection: 'items', id: llave!.id, depth: 0 })
@@ -220,7 +221,7 @@ describe('gameItems', () => {
   it('en seco no crea el objeto: su ID de DofusDB en negativo', async () => {
     const { client } = fakeClient()
     await payload.delete({ collection: 'items', where: { dofusId: { equals: 918102 } } })
-    const items = gameItems(payload, { client, fetchImage, dryRun: true })
+    const items = gameItems(payload, { client, fetchImages, dryRun: true })
     expect(await items.matchItem('Varita pitusa')).toEqual({
       id: -918102,
       name: 'Varita pitusa',
@@ -234,7 +235,7 @@ describe('gameItems', () => {
 
   it('un nombre en plural que no casa se prueba en singular, y se apunta para el informe', async () => {
     const { client } = fakeClient()
-    const items = gameItems(payload, { client, fetchImage })
+    const items = gameItems(payload, { client, fetchImages })
 
     // «8 x Bananaranjas»: la Bananaranja, y se sabe que casó en singular.
     const banana = await items.matchItem('Bananaranjas')

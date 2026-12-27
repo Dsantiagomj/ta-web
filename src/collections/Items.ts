@@ -38,7 +38,7 @@ export const Items: CollectionConfig = withTorreCorrection(
         type: 'number',
         admin: {
           // Nada se carga de DofusDB ni de Ankama al servir la web: solo se guarda el ID.
-          description: 'ID de la imagen en DofusDB; el icono importado va en Icono.',
+          description: 'ID de la imagen en el juego; el icono importado va en Icono.',
         },
       },
       {
@@ -47,7 +47,7 @@ export const Items: CollectionConfig = withTorreCorrection(
         type: 'upload',
         relationTo: 'media',
         admin: {
-          description: 'Importada una vez de DofusDB a Media al refrescar los datos del juego.',
+          description: 'Importada una vez de dofusdude a Media al refrescar los datos del juego.',
         },
       },
       {

@@ -91,7 +91,8 @@ async function cleanUp() {
 function refresh(data: QuestData): Promise<GameDataSummary> {
   return refreshGameData(payload, {
     fetchData: async () => data,
-    fetchImage: offline,
+    fetchImages: offline,
+    fetchRender: offline,
   })
 }
 

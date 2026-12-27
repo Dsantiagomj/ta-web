@@ -3,7 +3,7 @@ import type { Payload } from 'payload'
 
 import type { Achievement, AchievementCategory } from '../../payload-types'
 import { mapWithConcurrency } from '../concurrency'
-import { type FetchImage, gameImageImporter, type ImportCounts } from './game-images'
+import { type FetchGameImages, gameImageImporter, type ImportCounts } from './game-images'
 import { countsForIndex, mapAchievement, mapAchievementCategory } from './map-achievement'
 import {
   countStatuses,
@@ -33,7 +33,7 @@ export interface AchievementData {
 export interface RefreshAchievementsOptions {
   now?: Date
   log?: (message: string) => void
-  fetchImage?: FetchImage
+  fetchImages: FetchGameImages
   concurrency?: number
 }
 
@@ -194,7 +194,7 @@ function storedAchievement(doc: Achievement) {
 export async function refreshAchievements(
   payload: Payload,
   data: AchievementData,
-  options: RefreshAchievementsOptions = {},
+  options: RefreshAchievementsOptions,
 ): Promise<RefreshAchievementsCounts> {
   const refreshedAt = (options.now ?? new Date()).toISOString()
   const log = options.log ?? (() => {})
@@ -214,7 +214,7 @@ export async function refreshAchievements(
   const rows = [...mapped.values()]
 
   // Los iconos de los logros y de los que los piden, uno por archivo.
-  const importer = gameImageImporter(payload, { fetchImage: options.fetchImage, log })
+  const importer = gameImageImporter(payload, { fetchImages: options.fetchImages, log })
   const iconNames = new Map<number, string>()
   for (const row of rows) {
     if (row.iconId != null) iconNames.set(row.iconId, row.name)
@@ -222,10 +222,7 @@ export async function refreshAchievements(
       if (meta.iconId != null && !iconNames.has(meta.iconId)) iconNames.set(meta.iconId, meta.name)
     }
   }
-  const icons = new Map<number, number | null>()
-  await mapWithConcurrency([...iconNames], 4, async ([iconId, name]) => {
-    icons.set(iconId, await importer.media('achievement', iconId, name))
-  })
+  const icons = await importer.media('achievement', iconNames)
   const icon = (iconId: number | null) => (iconId == null ? null : (icons.get(iconId) ?? null))
 
   const quests = await payloadIds(

@@ -6,8 +6,10 @@
 import type { Payload } from 'payload'
 
 import type { DofusDbClient } from './client'
-import { gameImageImporter, type FetchImage } from './game-images'
+import { itemIcons } from '../dofusdude/images'
+import { gameImageImporter, type FetchGameImages } from './game-images'
 import { mapItem } from './map-items-monsters'
+import { fetchRenderFromDofusDb } from './refresh-npcs'
 import type { RawItem } from './types'
 
 import { fold } from './fold'
@@ -28,16 +30,19 @@ export function gameItems(
   payload: Payload,
   options: {
     client: DofusDbClient
-    fetchImage?: FetchImage
+    /** De dónde sale el icono; por defecto, de la API de dofusdude. */
+    fetchImages?: FetchGameImages
     log?: (message: string) => void
     /** En seco busca sin crear: lo que importaría devuelve su ID de DofusDB en negativo. */
     dryRun?: boolean
   },
 ) {
   const images = gameImageImporter(payload, {
-    fetchImage: options.fetchImage,
+    fetchImages: options.fetchImages ?? itemIcons(fetchRenderFromDofusDb),
     log: options.log,
   })
+  const icon = async (iconId: number, name: string) =>
+    (await images.media('item', new Map([[iconId, name]]))).get(iconId) ?? null
   // Una promesa por objeto: dos filas con el mismo objeto no lo crean dos veces.
   const byDofusId = new Map<number, Promise<number | null>>()
   const byName = new Map<string, Promise<ItemMatch | null>>()
@@ -57,7 +62,7 @@ export function gameItems(
    */
   async function withIcon(doc: StoredItem): Promise<number> {
     if (doc.image || doc.iconId == null || options.dryRun) return doc.id
-    const image = await images.media('item', doc.iconId, doc.name)
+    const image = await icon(doc.iconId, doc.name)
     if (image !== null) {
       await payload.update({
         collection: 'items',
@@ -91,7 +96,7 @@ export function gameItems(
       if (existing !== null) return existing
       if (options.dryRun) return -raw.id
       const item = mapItem(raw)
-      const image = item.iconId === null ? null : await images.media('item', item.iconId, item.name)
+      const image = item.iconId === null ? null : await icon(item.iconId, item.name)
       try {
         const created = await payload.create({
           collection: 'items',
