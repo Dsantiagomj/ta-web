@@ -476,6 +476,11 @@ describe('questHeaderProps', () => {
       })
     })
 
+    it('con «X» mayúscula también sale como ese objeto («La grafiosis», «1 X Polvos mágicos»)', () => {
+      expect(header('50 X Arroz.')).toEqual(header('50 x Arroz.'))
+      expect(header('50 X Arroz.').notes).toEqual([])
+    })
+
     it('con un paréntesis, casa por el nombre y el paréntesis va como detalle de su fila', () => {
       expect(header('1 x Varita pitusa (opcional).\n1 x Dofus Esmeralda (o la receta).')).toEqual({
         items: [
