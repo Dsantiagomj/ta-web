@@ -67,7 +67,9 @@ beforeEach(async () => {
   button().click()
   await asked
   expect(panel().hidden).toBe(true)
-})
+  // Con los módulos limpios, group-ui se importa entero otra vez: en CI, con toda la suite a la
+  // vez, eso pasó de los 10 s del hook por defecto (PR 821) sin que fallara nada de lo que se prueba.
+}, 30_000)
 afterEach(() => {
   ui.destroy()
   vi.doUnmock('@/components/checklist/group-panel')
