@@ -9,6 +9,7 @@ import { POSTER_PROGRESS_PATH } from '../lib/checklists/poster-progress-url'
 import { readChecklists } from '../lib/checklists/queries'
 import { DATA_CACHE_REVALIDATE } from '../lib/site/data-cache'
 import { dataTag } from '../lib/site/doc-tag'
+import { keyedRead, sharedRead } from '../lib/site/shared-read'
 
 // GET /api/checklists/poster-progress: lo que pide el motor del porcentaje de cada cartel del
 // índice /checklists, de cada checklist Publicada (src/lib/checklists/poster-models.ts), con el
@@ -35,15 +36,17 @@ export const POSTER_PROGRESS_TAGS = [CHECKLISTS_TAG, CHECKLIST_POSTER_TAG, dataT
 // No usa cachedList (src/lib/site/cached-read.ts), que abre su propio Payload: aquí lo da la petición.
 const readModels = (req: PayloadRequest) =>
   unstable_cache(
-    async () => {
-      const published = (await readChecklists(req.payload)).filter(
-        (doc) => doc.state === 'published',
-      )
-      const models = await readPosterModels(published.map((doc) => doc.slug))
-      // El nombre y el huevo de cada una van para el diálogo de importar, que no tiene los
-      // carteles. La clave cambió con el nombre (UX-14): lo guardado antes no lo tenía.
-      return withCardData(models, checklistEntries(published))
-    },
+    keyedRead(() =>
+      sharedRead('checklist-poster-models', async () => {
+        const published = (await readChecklists(req.payload)).filter(
+          (doc) => doc.state === 'published',
+        )
+        const models = await readPosterModels(published.map((doc) => doc.slug))
+        // El nombre y el huevo de cada una van para el diálogo de importar, que no tiene los
+        // carteles. La clave cambió con el nombre (UX-14): lo guardado antes no lo tenía.
+        return withCardData(models, checklistEntries(published))
+      }),
+    ),
     ['checklist-poster-models-2'],
     { tags: POSTER_PROGRESS_TAGS, revalidate: DATA_CACHE_REVALIDATE },
   )()

@@ -308,4 +308,11 @@ export default class CompressedCache extends FileSystemCache {
     FileSystemCache.memoryCache?.stamp(key, asked)
     return stored
   }
+
+  /** Lo que se está leyendo desde antes no vale para quien pida desde ahora (./shared-read.ts). */
+  override revalidateTag(...args: Parameters<CacheHandler['revalidateTag']>) {
+    const generations = globalThis as { __taCacheGeneration?: number }
+    generations.__taCacheGeneration = (generations.__taCacheGeneration ?? 0) + 1
+    return super.revalidateTag(...args)
+  }
 }
