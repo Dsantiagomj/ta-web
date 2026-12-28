@@ -6,6 +6,12 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ## Sin publicar
 
+## v1.36.1 (2026-12-28)
+
+### Arreglos
+
+- **Encima del juego:** la ventana de una guía recuerda el paso de cada personaje. Antes lo guardaba por guía, y una misión acabada con un personaje se abría en el último paso con los demás. Si se cambia de personaje con la ventana abierta, va al paso del nuevo ([#811](https://github.com/Dsantiagomj/ta-web/pull/811)).
+
 ## v1.36.0 (2026-12-27)
 
 ### Nuevo
