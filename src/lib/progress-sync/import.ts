@@ -7,7 +7,7 @@ import { localStore, removeKey, storedKeys, type StorageLike } from '@/lib/brows
 import type { ChecklistIslandData } from '@/lib/checklists/page'
 import { POSTER_PROGRESS_URL } from '@/lib/checklists/poster-progress-url'
 import type { PosterProgressModel } from '@/lib/checklists/poster-progress'
-import { legacySource } from '@/lib/checklists/progress/legacy-keys'
+import { legacySources } from '@/lib/checklists/progress/legacy-sources'
 import {
   ownedParts,
   readProgress,
@@ -34,17 +34,11 @@ export interface Findings {
 export const storageKeys = (): string[] => storedKeys(localStore())
 
 /**
- * De qué checklists antiguas son las claves de una (puede ser de más de una). `legacySource`
- * decide según cuál sea «la de esta página»; sin página, se prueba cada prefijo como si lo fuera,
- * así que se reconoce lo mismo que la migración de las páginas. Lo que otra página sacaría solo
- * de ahí (`<id>:quests`, sus misiones y objetos) no cuenta: lo completo es la propia.
+ * De qué checklists antiguas es una clave. Lo que otra página sacaría solo de ahí (`<id>:quests`,
+ * sus misiones y objetos) no cuenta: lo completo es la propia.
  */
-function sourcesOf(key: string): string[] {
-  const own = [null, key.split(':')[0], key.split('_')[1] ?? null]
-  return [...new Set(own.flatMap((candidate) => legacySource(key, candidate) ?? []))].filter(
-    (source) => !source.endsWith(':quests'),
-  )
-}
+const sourcesOf = (key: string) =>
+  legacySources(key).filter((source) => !source.endsWith(':quests'))
 
 /** Las checklists antiguas con claves sin migrar. */
 export function pendingLegacySources(keys: string[], migrated: Record<string, number>): string[] {

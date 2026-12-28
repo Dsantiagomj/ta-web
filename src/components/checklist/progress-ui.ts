@@ -6,10 +6,8 @@ import {
   checklistModel,
   markFinishedSteps,
   nextPending,
-  ownedInChecklist,
   progressPct,
   questState,
-  resetChecklist,
   setOwned,
   setPrereq,
   setQuest,
@@ -32,13 +30,15 @@ import { activeReadOnly, onCharacterChange } from '@/lib/checklists/progress/cha
 import { followProgress, type ProgressChange } from '@/lib/checklists/progress/follow'
 import { legacyHeld, pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
 import { setSoul } from '@/lib/checklists/progress/souls'
-import { undoTo } from '@/lib/checklists/progress/undo'
+import { restoreTo, undoTo } from '@/lib/checklists/progress/undo'
 import type { ChecklistIslandData } from '@/lib/checklists/page'
 import { fold } from '@/lib/text/fold'
 
 import {
   createBackup,
+  openReset,
   paintProgressState,
+  prepareReset,
   progressDialog,
   wireProgressDialogs,
   progressStorage,
@@ -428,39 +428,29 @@ export function startProgress(
     },
     save: (restored) => {
       warned = false
-      return save((_, now) => markFinishedSteps(restored, m, now))
+      return save((current, now) => restoreTo(current, markFinishedSteps(restored, m, now), now))
     },
     toast,
   })
 
-  const wholeKeys = () => totals.map(([key]) => key)
-
-  function openReset() {
-    const { progress } = live
-    const whole = new Set(wholeKeys())
-    const counts = {
-      steps: stepsDone(progress, m),
-      prereqs: Object.keys(progress.prereqs).filter((key) => key.startsWith(`${m.id}:`)).length,
-      owned: Object.keys(progress.owned).filter((key) => ownedInChecklist(key, m, whole)).length,
-    }
-    for (const el of $$('[data-ck-reset-count]')) {
-      el.textContent = s.resetCount(counts[el.dataset.ckResetCount as keyof typeof counts])
-    }
-    const reset = progressDialog('reset')
-    if (!reset) return
-    // Sin esto, cerrar con Escape o fuera del diálogo dejaría el «reset» de la vez anterior.
-    reset.returnValue = ''
-    reset.showModal()
-  }
-
-  function onResetClose(this: HTMLDialogElement) {
-    if (this.returnValue !== 'reset') return
-    const chosen = (key: string) =>
-      document.querySelector<HTMLInputElement>(`[data-ck-reset="${key}"]`)?.checked ?? false
-    const parts = { steps: chosen('steps'), prereqs: chosen('prereqs'), owned: chosen('owned') }
-    save((current, now) => resetChecklist(current, m, parts, wholeKeys(), now))
-    toast(s.resetDone)
-  }
+  const reset = () =>
+    openReset((part) => {
+      if (stopped) return
+      const page = {
+        progress: () => live.progress,
+        save: (change: ProgressChange) => {
+          warned = false
+          return save(change)
+        },
+        refuse,
+        toast,
+      }
+      part.openStepsReset(
+        page,
+        m,
+        totals.map(([key]) => key),
+      )
+    }, toast)
 
   // ---------- lo que hace quien lee ----------
   const menuButton = document.querySelector<HTMLElement>('[data-ck-more]')
@@ -572,11 +562,14 @@ export function startProgress(
       }
       return renderItems()
     }
-    if (target.closest('[data-ck-more]')) return setMenu(menu?.hidden ?? false)
+    if (target.closest('[data-ck-more]')) {
+      prepareReset()
+      return setMenu(menu?.hidden ?? false)
+    }
     const tool = target.closest<HTMLElement>('[data-ck-tool]')
     if (tool) {
       setMenu(false)
-      if (tool.dataset.ckTool === 'reset') return openReset()
+      if (tool.dataset.ckTool === 'reset') return reset()
       backup.state()
       return progressDialog('backup')?.showModal()
     }
@@ -675,14 +668,12 @@ export function startProgress(
     }
   }
   enable(document)
-  const resetDialog = progressDialog('reset')
   const unwireDialogs = wireProgressDialogs()
   document.addEventListener('click', onClick)
   document.addEventListener('change', onChange)
   document.addEventListener('input', onInput)
   document.addEventListener('keydown', onKeyDown)
   const offCharacter = onCharacterChange(() => who.refresh())
-  resetDialog?.addEventListener('close', onResetClose)
   settle()
   render()
   startStepPart(false)
@@ -745,7 +736,6 @@ export function startProgress(
       document.removeEventListener('input', onInput)
       document.removeEventListener('keydown', onKeyDown)
       offCharacter()
-      resetDialog?.removeEventListener('close', onResetClose)
       unwireDialogs()
     },
   }

@@ -339,7 +339,7 @@ export function questState(p: Progress, m: ChecklistModel, index: number, id: nu
 }
 
 // `gone` no se copia: `forget` lo sustituye, nunca lo toca.
-const copy = (p: Progress): Progress => ({
+export const copy = (p: Progress): Progress => ({
   ...p,
   quests: { ...p.quests },
   steps: { ...p.steps },
@@ -769,12 +769,6 @@ export function progressPct(p: Progress, m: ChecklistModel): number {
   return Math.min(99.9, Math.max(0.1, Math.round((points / m.total) * 1000) / 10))
 }
 
-export interface ResetChoice {
-  steps: boolean
-  prereqs: boolean
-  owned: boolean
-}
-
 /**
  * Lo conseguido es de esta checklist: lo de uno de sus pasos, o un objeto de sus Objetos
  * (`whole`) marcado entero o para sus prerrequisitos («#pre»).
@@ -783,45 +777,4 @@ export function ownedInChecklist(key: string, m: ChecklistModel, whole: Set<stri
   const [item, step] = ownedParts(key)
   if (step === PREREQUISITE_PART) return whole.has(item)
   return step ? m.index.has(step) : whole.has(key)
-}
-
-/**
- * Borra lo de esta checklist que se elija: sus pasos y las misiones que terminó, sus
- * prerrequisitos y los objetos de sus pasos y de sus prerrequisitos (`wholeKeys`: los de sus
- * Objetos). Lo de las demás checklists no se toca, así que los pasos con todo terminado en otra
- * siguen marcados.
- */
-export function resetChecklist(
-  p: Progress,
-  m: ChecklistModel,
-  choice: ResetChoice,
-  wholeKeys: string[],
-  now: number,
-): Progress {
-  const next = copy(p)
-  if (choice.steps) {
-    const route = new Set(m.steps.flatMap((step) => step.quests.map((quest) => String(quest.id))))
-    // Borrados, como nunca tocados: los que otra checklist dejó con todo terminado vuelven a
-    // quedar marcados (markFinishedSteps, al final).
-    const ids = [...m.index.keys()]
-    for (const id of ids) delete next.steps[id]
-    forget(next, 'steps', ids, now)
-    const left = Object.entries(next.quests)
-      .filter(([id, entry]) => (entry.by ? isSelf(m, entry.by.c) : route.has(id)))
-      .map(([id]) => id)
-    for (const id of left) delete next.quests[id]
-    forget(next, 'quests', left, now)
-  }
-  if (choice.prereqs) {
-    const left = Object.keys(next.prereqs).filter((key) => key.startsWith(`${m.id}:`))
-    for (const key of left) delete next.prereqs[key]
-    forget(next, 'prereqs', left, now)
-  }
-  if (choice.owned) {
-    const whole = new Set(wholeKeys)
-    const left = Object.keys(next.owned).filter((key) => ownedInChecklist(key, m, whole))
-    for (const key of left) delete next.owned[key]
-    forget(next, 'owned', left, now)
-  }
-  return choice.steps ? markFinishedSteps(next, m, now) : next
 }

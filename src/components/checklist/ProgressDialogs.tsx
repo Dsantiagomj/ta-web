@@ -54,7 +54,7 @@ export function ProgressDialogs({
             {p.reset}
           </h2>
           <p>{p.resetIntro}</p>
-          <fieldset className="ck-dlg__opts">
+          <fieldset className="ck-dlg__opts" data-ck-reset-parts>
             <legend className="sr-only">{p.resetWhat}</legend>
             {resets.map(([key, label]) => (
               <label key={key}>
@@ -65,12 +65,24 @@ export function ProgressDialogs({
               </label>
             ))}
           </fieldset>
+          <div className="ck-dlg__opts ck-dlg__all">
+            <label>
+              <Checkbox data-ck-reset-all aria-describedby="ck-reset-all-n" />
+              <span>{p.resetAll}</span>
+            </label>
+            <p className="ck-muted" id="ck-reset-all-n">
+              {p.resetAllNote} <span data-ck-reset-who />
+            </p>
+          </div>
+          <p>{p.resetWarn}</p>
+          <p className="ck-dlg__note" role="status" data-ck-reset-note />
           <div className="ck-dlg__act">
             <button type="submit" className="ck-ghost" value="cancel">
               {p.cancel}
             </button>
             <button type="submit" className="ck-btn ck-btn--danger" value="reset">
-              {p.resetConfirm}
+              <span className="ck-dlg__some">{p.resetConfirm}</span>
+              <span className="ck-dlg__every">{p.resetAllConfirm}</span>
             </button>
           </div>
         </form>

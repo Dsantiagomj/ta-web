@@ -8,7 +8,6 @@ import {
   questFinished,
   questState,
   ownedInChecklist,
-  resetChecklist,
   setOwned,
   setPrereq,
   setQuest,
@@ -17,6 +16,7 @@ import {
   stepDone,
   stepsDone,
 } from '@/lib/checklists/progress/engine'
+import { resetChecklist } from '@/lib/checklists/progress/reset'
 import {
   emptyProgress,
   parseBackup,
