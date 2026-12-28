@@ -908,3 +908,161 @@ html.ov-doc .toast {
 .ov :is(.ovm__needs, .ovm__stepneeds) .copyname[role='button']::after {
   height: 100%;
 }
+
+/* El buscador (SearchPanel.tsx): el mismo panel que los ajustes, con el campo arriba. */
+.ovs__top {
+  gap: 0.375rem;
+  padding-left: 0.5rem;
+}
+.ovs__field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  height: 2.5rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.ovs__field:focus-within {
+  outline: var(--focus-width) solid var(--color-ink);
+  outline-offset: 1px;
+}
+.ovs__field svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--color-ink-2);
+}
+.ovs__field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: 500 var(--text-sm) / 1.2 var(--font-ui);
+  outline: none;
+}
+.ovs__field input::-webkit-search-cancel-button {
+  display: none;
+}
+.ovs__field input::placeholder {
+  color: var(--color-ink-2);
+}
+.ovs .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.ovs__body {
+  gap: 0.375rem;
+  padding: 0.5rem 0.5rem 0.75rem;
+}
+.ovs__hint {
+  margin: 0.25rem 0.25rem 0.375rem;
+}
+.ovs__k {
+  margin: 0.25rem 0.25rem 0;
+  color: var(--color-ink-2);
+  font: 700 var(--text-xs) / 1.3 var(--font-ui);
+}
+.ovs__list {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ovs__list li {
+  display: grid;
+  gap: 0.125rem;
+  min-height: 2.75rem;
+  align-content: center;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.ovs__list li[aria-selected='true'] {
+  background: var(--color-chip);
+}
+.ovs__list li[aria-busy] {
+  cursor: progress;
+}
+.ovs__name {
+  font: 700 var(--text-sm) / 1.3 var(--font-ui);
+}
+/* Como la búsqueda de la web (mark.hit, DESIGN.md, Search). */
+.ovs__name mark {
+  background: none;
+  color: inherit;
+  font-weight: 800;
+  text-decoration: underline 2px var(--color-accent);
+  text-underline-offset: 0.18em;
+}
+.ovs__meta {
+  overflow: hidden;
+  color: var(--color-ink-2);
+  font: 500 var(--text-xs) / 1.3 var(--font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ovs__list li[data-here] .ovs__meta,
+.ovs__list li[aria-busy] .ovs__meta {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+.ovs__status {
+  margin: 0.25rem;
+  color: var(--color-ink-2);
+  font: 600 var(--text-sm) / 1.4 var(--font-ui);
+}
+.ovs__retry {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Una guía buscada encima de la checklist: tapa la ventana y la checklist espera debajo. */
+.ovd {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  animation: ovset-in var(--duration-enter) var(--ease-standard);
+}
+.ov[data-return] {
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+}
+.ov__return {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2rem;
+  padding: 0 0.75rem 0 0.5rem;
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-chip);
+  color: var(--color-ink);
+  font: 700 var(--text-xs) / 1.2 var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.ov__return svg {
+  width: 1rem;
+  height: 1rem;
+}
+.ov[data-return] > .ov__steps {
+  grid-row: 4;
+}
+.ov[data-return] > .ov__nav {
+  grid-row: 5;
+}

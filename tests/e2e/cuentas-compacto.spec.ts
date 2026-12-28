@@ -302,6 +302,40 @@ test('al acabar, la ventana sigue con la siguiente misión del logro sin cerrars
   await context.close()
 })
 
+test('la lupa abre otra guía en la misma ventana, y «Anterior» vuelve donde se dejó', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  await page.goto(`/${seedGuide.prerequisite.slug}`)
+  const [overlay] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('button', { name: OVERLAY }).click(),
+  ])
+  await overlay.setViewportSize({ width: 320, height: 440 })
+  if ((await stepCount(overlay)) > 1) await overlay.keyboard.press('ArrowRight')
+  const left = await overlay.locator('.ov__where').innerText()
+
+  await overlay.getByRole('button', { name: 'Buscar otra guía' }).click()
+  const field = overlay.getByRole('combobox')
+  await expect(field).toBeFocused()
+  await field.fill('seis pies')
+  await expect(overlay.getByRole('option').first()).toContainText(seedGuide.title)
+  await field.press('Enter')
+
+  // La ventana cambia de guía sin cerrarse; la página sigue en la suya.
+  await expect(overlay.locator('.ov__title')).toHaveText(seedGuide.title)
+  await expect(overlay.locator('.ov__where')).toContainText('Paso 1 de')
+  await expect(overlay.locator('.ovs')).toHaveCount(0)
+  await expect(page).toHaveURL(new RegExp(`/${seedGuide.prerequisite.slug}$`))
+
+  await overlay.getByRole('button', { name: 'Anterior' }).click()
+  await expect(overlay.locator('.ov__title')).toHaveText(seedGuide.prerequisite.title)
+  await expect(overlay.locator('.ov__where')).toHaveText(left)
+  await context.close()
+})
+
 test('una guía sin Necesitarás: el paso llena la ventana entre la cabecera y los botones', async ({
   playwright,
   browser,

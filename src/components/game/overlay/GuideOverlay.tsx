@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 
 import './overlay.css'
@@ -8,8 +8,8 @@ import { localStore, safeStorage } from '@/lib/browser-storage/storage'
 import { onCharacterChange, readCharacters } from '@/lib/checklists/progress/character'
 import { onDemand } from '@/lib/site/on-demand'
 
-import type { OverlayGuide } from './read-guide'
-import { overlayStrings as s } from './strings'
+import { guideUrl, trailOf, useGuideStack, type OpenedGuide } from './guide-stack'
+import { overlaySearchStrings as f, overlayStrings as s } from './strings'
 import { OpenButton, useOverlayWindow } from './use-overlay-window'
 
 /** El personaje con el que se juega ahora; vacío sin personajes. */
@@ -17,19 +17,6 @@ const playing = () => readCharacters(safeStorage)?.active ?? ''
 
 function nameWindow(win: Window, title: string) {
   win.document.title = s.windowTitle(title)
-}
-
-/** Una guía de la ventana: la de la página o una de las que le siguen en su logro. */
-interface Shown {
-  slug: string
-  title: string
-  guide: OverlayGuide
-}
-
-/** Lo que enseña la ventana: la última de `guides`, en `step`. La primera es la de la página. */
-interface Place {
-  guides: Shown[]
-  step: number
 }
 
 /** Lo de dentro de la ventana: leer la guía y pintarla. */
@@ -45,51 +32,37 @@ const content = onDemand(() => import('./guide-window'))
  */
 export function GuideOverlay({ slug, title }: { slug: string; title: string }) {
   const { opened, inside, blocked, open } = useOverlayWindow(title, content)
-  const [place, setPlace] = useState<Place | null>(null)
-  const shown = place?.guides.at(-1)
-  const step = place?.step ?? 0
+  const stack = useGuideStack(
+    inside && {
+      load: (at) => inside.loadQuestGuide(guideUrl(at)),
+      saved: (at, total) => inside.savedStep(localStore, at, playing(), total),
+      save: (at, step) => inside.saveStep(localStore, at, playing(), step),
+    },
+  )
+  const { place, shown, step, moveTo } = stack
+  // La primera es la de la página.
   const own = place?.guides.length === 1
 
   async function start() {
     const loaded = await open()
     if (!loaded) return
     const guide = loaded.readGuide(document)
-    setPlace({
+    stack.reset({
       guides: [{ slug, title, guide }],
       step: loaded.savedStep(localStore, slug, playing(), guide.steps.length),
     })
   }
 
-  function go(to: number) {
-    if (!inside || !place || !shown) return
-    if (to < 0) {
-      // Antes del primer paso está el último de la guía de la que se vino.
-      const guides = place.guides.slice(0, -1)
-      const last = guides.at(-1)
-      if (last) setPlace({ guides, step: Math.max(0, last.guide.steps.length - 1) })
-      return
-    }
-    if (to >= shown.guide.steps.length) return
-    setPlace({ ...place, step: to })
-    inside.saveStep(localStore, shown.slug, playing(), to)
+  /** Devuelve por qué no se pudo pasar a la siguiente, para decirlo; null si se pudo. */
+  function goNext(): Promise<string | null> {
+    const next = shown?.guide.next
+    if (!next) return Promise.resolve(s.nextFailed)
+    return stack.open(next, { failed: s.nextFailed, noSteps: s.nextNoSteps })
   }
 
-  /** Devuelve por qué no se pudo pasar a la siguiente, para decirlo; null si se pudo. */
-  async function goNext(): Promise<string | null> {
-    const next = shown?.guide.next
-    if (!inside || !place || !next) return s.nextFailed
-    const guide = await inside.loadQuestGuide(next.href).catch(() => null)
-    if (!guide) return s.nextFailed
-    if (guide.steps.length === 0) return s.nextNoSteps
-    const { guides } = place
-    const at = inside.savedStep(localStore, next.slug, playing(), guide.steps.length)
-    // Si mientras llegaba se cambió de paso o de guía, o se abrió otra ventana, ya no toca.
-    setPlace((now) =>
-      now?.guides === guides && now.step === place.step
-        ? { guides: [...guides, { slug: next.slug, title: next.title, guide }], step: at }
-        : now,
-    )
-    return null
+  /** Una guía del buscador: otra se abre encima; una que ya pasó, donde se dejó. */
+  function openGuide(guide: OpenedGuide) {
+    return stack.open(guide, { failed: f.openFailed, noSteps: f.noSteps })
   }
 
   // El título de la ventana (su documento), con la guía que enseña.
@@ -107,10 +80,9 @@ export function GuideOverlay({ slug, title }: { slug: string; title: string }) {
       const now = playing()
       if (now === who) return
       who = now
-      const step = inside.savedStep(localStore, at, now, guide.steps.length)
-      setPlace((current) => current && { ...current, step })
+      moveTo(inside.savedStep(localStore, at, now, guide.steps.length))
     })
-  }, [inside, shown])
+  }, [inside, shown, moveTo])
 
   // El paso de la ventana, marcado en la página («En la ventana»).
   useEffect(() => {
@@ -147,8 +119,9 @@ export function GuideOverlay({ slug, title }: { slug: string; title: string }) {
             step={step}
             own={own}
             first={own && step === 0}
-            onGo={go}
+            onGo={stack.go}
             onNext={goNext}
+            search={{ current: shown.slug, trail: trailOf(place), onOpen: openGuide }}
           />,
           opened.win.document.body,
         )}

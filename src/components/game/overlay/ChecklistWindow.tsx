@@ -2,6 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 
+import { localStore, safeStorage } from '@/lib/browser-storage/storage'
+import { readCharacters } from '@/lib/checklists/progress/character'
+
 import { useMinimize } from './minimize'
 import type { OverlayKind } from './open-window'
 import {
@@ -19,9 +22,16 @@ import {
   type ChecklistStep,
   type OverlayPosition,
 } from './read-checklist'
-import { loadQuestGuide, type OverlayGuide } from './read-guide'
+import { guideUrl, trailOf, useGuideStack, type OpenedGuide } from './guide-stack'
+import { OverlayWindow } from './OverlayWindow'
+import { loadQuestGuide, savedStep, saveStep, type OverlayGuide } from './read-guide'
+import { useSearchPanel } from './SearchPanel'
 import { useOverlaySettings } from './settings'
-import { checklistOverlayStrings as c, overlayStrings as s } from './strings'
+import {
+  checklistOverlayStrings as c,
+  overlaySearchStrings as f,
+  overlayStrings as s,
+} from './strings'
 import {
   Chevron,
   StepText,
@@ -54,6 +64,55 @@ const questIndex = (at: OverlayPosition) => (typeof at.quest === 'number' ? at.q
 
 const questAt = (step: ChecklistStep | undefined, at: OverlayPosition) =>
   step?.quests[questIndex(at)]
+
+/** El personaje con el que se juega ahora; vacío sin personajes. */
+const playing = () => readCharacters(safeStorage)?.active ?? ''
+
+const detourIO = {
+  load: (slug: string) => loadQuestGuide(guideUrl(slug)),
+  saved: (slug: string, total: number) => savedStep(localStore, slug, playing(), total),
+  save: (slug: string, step: number) => saveStep(localStore, slug, playing(), step),
+}
+
+/**
+ * Las guías buscadas encima de la checklist (encima-buscar): la ventana de una guía, con
+ * «Volver a la checklist» arriba. La checklist se queda debajo, en su paso y su misión; «Anterior»
+ * en el primer paso de la primera también vuelve a ella.
+ */
+function useDetour(win: Window, kind: OverlayKind) {
+  const stack = useGuideStack(detourIO)
+  const { place, shown, step } = stack
+  const close = () => stack.reset(null)
+  const onOpen = (guide: OpenedGuide) =>
+    stack.open(guide, { failed: f.openFailed, noSteps: f.noSteps })
+  const search = {
+    current: shown?.slug ?? '',
+    trail: trailOf(place),
+    hint: f.checklistHint,
+    onOpen,
+  }
+  const layer = shown && (
+    <OverlayWindow
+      win={win}
+      kind={kind}
+      key={shown.slug}
+      title={shown.title}
+      guide={shown.guide}
+      step={step}
+      own={false}
+      first={false}
+      onGo={(to) => (to < 0 && !stack.back() ? close() : stack.go(to))}
+      onNext={() => {
+        const next = shown.guide.next
+        if (!next) return Promise.resolve(s.nextFailed)
+        return stack.open(next, { failed: s.nextFailed, noSteps: s.nextNoSteps })
+      }}
+      search={search}
+      returnTo={{ label: f.returnTo, onReturn: close }}
+    />
+  )
+  return { search, layer }
+}
 
 /**
  * La checklist y la posición de la ventana, y lo que hace con la página: la vuelve a leer cada
@@ -437,8 +496,11 @@ export function ChecklistWindow({
   const { after } = useOverlaySettings()
   const checklist = useChecklist(tools.say, after === 'stay')
   const settings = useSettingsPanel(win, true)
+  const detour = useDetour(win, kind)
+  const finder = useSearchPanel(win, detour.search)
   const minimize = useMinimize(win)
-  useArrowKeys(win, settings.isOpen, checklist.move)
+  const covered = settings.isOpen || finder.isOpen || Boolean(detour.layer)
+  useArrowKeys(win, covered, checklist.move)
   const { steps, at, pct } = checklist
   // Hacia dónde se movió, para la entrada de la misión: se compara con la anterior al cambiar.
   const [shown, setShown] = useState(at)
@@ -481,7 +543,7 @@ export function ChecklistWindow({
       data-min={minimize.isMin ? '' : undefined}
       onClick={tools.onClick}
     >
-      <header className="ov__top" inert={settings.isOpen}>
+      <header className="ov__top" inert={covered}>
         <div className="ov__head">
           <p className="ov__title" title={title}>
             {title}
@@ -489,6 +551,7 @@ export function ChecklistWindow({
           <p className="ov__where">{c.where(step.n, steps.length)}</p>
         </div>
         <div className="ov__tools">
+          {!minimize.isMin && finder.button}
           {!minimize.isMin && settings.button}
           {minimize.button}
         </div>
@@ -496,7 +559,7 @@ export function ChecklistWindow({
           <i style={{ '--p': pct / 100 } as CSSProperties} />
         </div>
       </header>
-      <div className="ov__steps" ref={bodyRef} inert={settings.isOpen}>
+      <div className="ov__steps" ref={bodyRef} inert={covered}>
         <details className="fold ovm__step">
           <summary className="fold__s">
             <Chevron dir="down" className="fold__c" />
@@ -544,7 +607,7 @@ export function ChecklistWindow({
           <p className="empty ovm__none">{c.noQuests}</p>
         )}
       </div>
-      <footer className="ov__nav ovm__nav" inert={settings.isOpen}>
+      <footer className="ov__nav ovm__nav" inert={covered}>
         {kind === 'popup' && <p className="ov__warn">{s.notOnTop}</p>}
         <button
           type="button"
@@ -569,6 +632,8 @@ export function ChecklistWindow({
         </button>
       </footer>
       {settings.panel}
+      {finder.panel}
+      {detour.layer && <div className="ovd">{detour.layer}</div>}
       <WindowLayers big={tools.big} onCloseBig={tools.closeBig} />
     </div>
   )
