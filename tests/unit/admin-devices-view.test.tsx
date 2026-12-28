@@ -99,6 +99,7 @@ describe('DevicesView', () => {
             memberSince: day,
             signedUpHere: true,
             lastSeenAt: day,
+            lastVisitAt: new Date('2026-12-27T18:00:00Z'),
             blocked: false,
           },
           {
@@ -108,6 +109,7 @@ describe('DevicesView', () => {
             memberSince: day,
             signedUpHere: false,
             lastSeenAt: day,
+            lastVisitAt: day,
             blocked: true,
           },
         ],
@@ -121,6 +123,7 @@ describe('DevicesView', () => {
     expect(html).toContain('ana@example.com')
     expect(html).toContain('se registró aquí')
     expect(html).toContain('solo entró aquí')
+    expect(html).toContain('última visita el 27 de diciembre de 2026')
     expect(html).toContain('Bloquear cuenta')
     expect(html).toContain('Desbloquear')
     expect(html).toContain('Listo: la cuenta está bloqueada y sus sesiones se cerraron.')

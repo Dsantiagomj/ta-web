@@ -12,6 +12,7 @@ import { lockMemberComments } from '../comments/store'
 import { endMember } from '../live/hub'
 import { cancelTrades } from '../trades/cancel'
 import { GrantError, type GrantActor } from './grants'
+import { lastVisits } from './last-visit'
 import { holdMember, retryDeadlocks } from './locks'
 import { member, memberBlock, memberDevice, memberSession } from './schema'
 
@@ -29,7 +30,10 @@ export type DeviceMember = {
   memberSince: Date
   /** Si la cuenta se registró desde este navegador (y no solo entró). */
   signedUpHere: boolean
+  /** La última vez que se vio este navegador con esta cuenta. */
   lastSeenAt: Date
+  /** La última visita de la cuenta, desde este navegador o desde otro (last-visit.ts). */
+  lastVisitAt: Date
   blocked: boolean
 }
 
@@ -59,6 +63,7 @@ export async function sharedDevices(db: Drizzle, actor: GrantActor): Promise<Sha
     .limit(REPORT_LIMIT)
   if (devices.length === 0) return []
 
+  const { sessions, devices: visits, at: lastVisit } = lastVisits(db)
   const rows = await db
     .select({
       deviceHash: memberDevice.deviceHash,
@@ -68,11 +73,14 @@ export async function sharedDevices(db: Drizzle, actor: GrantActor): Promise<Sha
       memberSince: member.createdAt,
       signedUpHere: memberDevice.signedUp,
       lastSeenAt: memberDevice.lastSeenAt,
+      lastVisitAt: lastVisit,
       blockedAt: memberBlock.createdAt,
     })
     .from(memberDevice)
     .innerJoin(member, eq(member.id, memberDevice.memberId))
     .leftJoin(memberBlock, eq(memberBlock.memberId, member.id))
+    .leftJoin(sessions, eq(sessions.memberId, member.id))
+    .leftJoin(visits, eq(visits.memberId, member.id))
     .where(
       inArray(
         memberDevice.deviceHash,
@@ -87,7 +95,12 @@ export async function sharedDevices(db: Drizzle, actor: GrantActor): Promise<Sha
     lastSeenAt: new Date(device.lastSeen),
     members: rows
       .filter((row) => row.deviceHash === device.deviceHash)
-      .map(({ deviceHash: _hash, blockedAt, ...row }) => ({ ...row, blocked: blockedAt !== null })),
+      .map(({ deviceHash: _hash, blockedAt, lastVisitAt, ...row }) => ({
+        ...row,
+        // Con una fila en member_device, la última visita nunca es nula.
+        lastVisitAt: new Date(lastVisitAt ?? row.lastSeenAt),
+        blocked: blockedAt !== null,
+      })),
   }))
 }
 

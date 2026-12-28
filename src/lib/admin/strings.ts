@@ -542,6 +542,8 @@ export const panelStrings = {
     memberSince: (date: string) => `cuenta del ${date}`,
     signedUpHere: 'se registró aquí',
     onlySignedIn: 'solo entró aquí',
+    /** La última vez que se usó la cuenta, aquí o en otro navegador. */
+    lastVisit: (date: string) => `última visita el ${date}`,
     blocked: 'Bloqueada',
     block: 'Bloquear cuenta',
     unblock: 'Desbloquear',
