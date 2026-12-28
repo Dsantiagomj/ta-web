@@ -11,6 +11,12 @@ import { AsyncLocalStorage } from 'node:async_hooks'
  */
 export const MAX_DOCUMENT_READS = 3
 
+/**
+ * Lo que se espera a una lectura. La que tarda más (una consulta colgada) sigue para quien ya la
+ * esperaba, pero deja su sitio y quien pida lo mismo lee de nuevo: tres colgadas pararían las demás.
+ */
+export const READ_LIMIT_MS = 30_000
+
 interface Flight {
   /** Cuántas veces se había caducado algo al empezar. */
   generation: number
@@ -48,8 +54,18 @@ const shared: SharedReads = (store.__taSharedReads ??= {
  * El valor tiene que poder viajar en JSON, como en unstable_cache. Dentro de la lectura de un
  * documento no espera a nadie: esa otra lectura podría estar en la cola esperando este sitio.
  */
-export async function sharedRead<T>(id: string, read: () => Promise<T>): Promise<T> {
-  if (shared.inside.getStore()) return read()
+export function sharedRead<T>(id: string, read: () => Promise<T>): Promise<T> {
+  return share(id, (forget) => limited(read, forget))
+}
+
+/** Lo mismo para un documento, que además espera sitio para leerse, por orden de llegada. */
+export function sharedDocumentRead<T>(id: string, read: () => Promise<T>): Promise<T> {
+  return share(id, (forget) => inTurn(read, forget))
+}
+
+/** `start` lee, y llama a `forget` si nadie más debe esperar esa lectura. */
+async function share<T>(id: string, start: (forget: () => void) => Promise<T>): Promise<T> {
+  if (shared.inside.getStore()) return start(() => {})
   const generation = store.__taCacheGeneration ?? 0
   const current = shared.flights.get(id)
   if (current?.generation === generation) {
@@ -59,37 +75,58 @@ export async function sharedRead<T>(id: string, read: () => Promise<T>): Promise
   }
 
   const flight: Flight = { generation, joined: false, result: undefined as never }
+  // Solo la suya: tras una publicación puede haber otra en su lugar.
+  const forget = () => {
+    if (shared.flights.get(id) === flight) shared.flights.delete(id)
+  }
   // Antes de leer: una lectura que falle en el acto ya la encuentra para quitarla.
   shared.flights.set(id, flight)
   flight.result = (async () => {
     try {
-      const value = await read()
+      const value = await start(forget)
       return { value, text: flight.joined ? JSON.stringify(value) : undefined }
     } finally {
-      // Solo la suya: tras una publicación puede haber otra en su lugar.
-      if (shared.flights.get(id) === flight) shared.flights.delete(id)
+      forget()
     }
   })()
   return (await flight.result).value as T
 }
 
-/** Lo mismo para un documento, que además espera sitio para leerse, por orden de llegada. */
-export function sharedDocumentRead<T>(id: string, read: () => Promise<T>): Promise<T> {
-  return sharedRead(id, () => inTurn(read))
-}
-
-async function inTurn<T>(read: () => Promise<T>): Promise<T> {
+async function inTurn<T>(read: () => Promise<T>, forget: () => void): Promise<T> {
   // Lo que un documento lee por dentro va en su sitio.
   if (shared.inside.getStore()) return read()
   if (shared.reading < MAX_DOCUMENT_READS) shared.reading++
   // Quien acaba cede su sitio al siguiente, sin soltarlo.
   else await new Promise<void>((ready) => shared.queue.push(ready))
-  try {
-    return await shared.inside.run(true, read)
-  } finally {
+  let held = true
+  const leave = () => {
+    if (!held) return
+    held = false
     const next = shared.queue.shift()
     if (next) next()
     else shared.reading--
+  }
+  try {
+    return await limited(
+      () => shared.inside.run(true, read),
+      () => {
+        forget()
+        leave()
+      },
+    )
+  } finally {
+    leave()
+  }
+}
+
+/** Llama a `late` si la lectura pasa de READ_LIMIT_MS; no la corta. */
+async function limited<T>(read: () => Promise<T>, late: () => void): Promise<T> {
+  const timer = setTimeout(late, READ_LIMIT_MS)
+  timer.unref?.()
+  try {
+    return await read()
+  } finally {
+    clearTimeout(timer)
   }
 }
 
