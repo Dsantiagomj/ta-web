@@ -26,6 +26,11 @@ const nextConfig: NextConfig = {
   },
   // Sin `X-Powered-By`: ni el de Next ni el que añade withPayload. No dice a nadie qué hay detrás.
   poweredByHeader: false,
+  // En Railway y en GitHub Actions los tipos ya los comprobó el job Tipos del CI, obligatorio
+  // para fusionar y para lanzar un release. Repetirlo sumaba 80 segundos a cada despliegue.
+  typescript: {
+    ignoreBuildErrors: Boolean(process.env.RAILWAY_ENVIRONMENT_NAME || process.env.GITHUB_ACTIONS),
+  },
   // Las páginas guardadas (ISR) y la caché de datos viven en memoria, comprimidas, y no en .next
   // (isrFlushToDisk, abajo): cada archivo que Next escribe cuenta como memoria del contenedor. El
   // tope es para todo lo guardado; lo que no cabe se vuelve a generar al pedirlo
