@@ -25,6 +25,8 @@ export interface ResetPage {
   save(change: ProgressChange): boolean
   /** Con un personaje de solo ver lo dice y devuelve true: no hay nada que reiniciar. */
   refuse(): boolean
+  /** true cuando la isla ya se soltó: quien lee salió de la página y no hay que guardar nada. */
+  stopped(): boolean
   toast(text: string): void
 }
 
@@ -36,6 +38,9 @@ interface Parts {
   left(chosen: ReadonlySet<string>): number
 }
 
+/** Lo que se espera a la cuenta antes de decir que no se pudo leer. */
+const READ_MS = 15_000
+
 /** De quién es el progreso de este navegador: el personaje atado a la cuenta y el que se ve. */
 const owner = () =>
   `${readState(safeStorage).profile ?? ''} ${readCharacters(safeStorage)?.active ?? ''}`
@@ -44,10 +49,14 @@ const owner = () =>
  * Lo que tiene la cuenta, que otro aparato pudo cambiar: sin ello, lo que este navegador aún no ha
  * traído volvería tras borrar todo. Sin cuenta, nada; `null` si no se pudo leer.
  */
-async function inAccount(): Promise<Progress | null> {
+async function inAccount(signal: AbortSignal): Promise<Progress | null> {
   const { profile } = readState(safeStorage)
   if (!profile) return emptyProgress()
-  const pulled = await pullEntries((url, init) => fetch(url, init), undefined, profile)
+  const pulled = await pullEntries(
+    (url, init) => fetch(url, { ...init, signal }),
+    undefined,
+    profile,
+  )
   return pulled.status === 'ok' ? fromEntries(pulled.entries) : null
 }
 
@@ -70,6 +79,7 @@ function open(page: ResetPage, { counts, reset, left }: Parts) {
   const mine = owner()
   /** Guarda si el progreso sigue siendo el del personaje con el que se abrió. */
   const save = (change: ProgressChange) => {
+    if (page.stopped()) return false
     if (owner() === mine) return page.save(change)
     page.toast(s.switched)
     return false
@@ -77,26 +87,31 @@ function open(page: ResetPage, { counts, reset, left }: Parts) {
 
   // Borrar todo se elige cada vez: la casilla nunca sigue marcada de la vez anterior.
   all.checked = false
+  /** La lectura de la cuenta en curso, si la hay: desmarcar la casilla o cerrar la cancela. */
+  let reading: AbortController | null = null
+  const cancel = () => {
+    reading?.abort()
+    reading = null
+  }
   const paint = () => {
+    cancel()
     parts.disabled = all.checked
     note.textContent = ''
   }
   paint()
 
-  let closed = false
-  let busy = false
-  /** Borrar todo no cierra el diálogo hasta leer la cuenta: cerrarlo antes lo cancela. */
+  /** Borrar todo no cierra el diálogo hasta leer la cuenta. */
   const erase = async (event: Event) => {
-    if (busy) return event.preventDefault()
     if (!all.checked) return
     event.preventDefault()
-    busy = true
+    if (reading) return
+    const read = (reading = new AbortController())
     note.textContent = s.erasing
-    const account = await inAccount()
-    if (closed || !dialog.open) return
-    busy = false
-    // La casilla pudo desmarcarse mientras se leía.
-    if (!all.checked) return paint()
+    const late = setTimeout(() => read.abort(), READ_MS)
+    const account = await inAccount(read.signal)
+    clearTimeout(late)
+    if (reading !== read || !dialog.open || page.stopped()) return
+    reading = null
     if (!account) {
       note.textContent = s.unreachable
       return
@@ -114,7 +129,7 @@ function open(page: ResetPage, { counts, reset, left }: Parts) {
   dialog.addEventListener(
     'close',
     () => {
-      closed = true
+      cancel()
       all.removeEventListener('change', paint)
       go.removeEventListener('click', erase)
       if (dialog.returnValue !== 'reset') return

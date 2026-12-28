@@ -587,6 +587,7 @@ export function startSouls(data: SoulsIslandData): () => void {
           return save(change)
         },
         refuse,
+        stopped: () => stopped,
         toast,
       }
       part.openSoulsReset(page, data)

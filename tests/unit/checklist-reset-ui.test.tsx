@@ -273,6 +273,81 @@ describe('el de todo el progreso, con sesión', () => {
     expect(dialog().open).toBe(true)
   })
 
+  describe('mientras lee la cuenta', () => {
+    let answer: (r: Response) => void
+    const late = async () => {
+      answer(Response.json({ now: 1, entries: [] }))
+      await new Promise((resolve) => setTimeout(resolve, 20))
+    }
+    beforeEach(async () => {
+      vi.stubGlobal(
+        'fetch',
+        (_: string, init?: RequestInit) =>
+          new Promise<Response>((resolve, reject) => {
+            answer = resolve
+            init?.signal?.addEventListener('abort', () => reject(new Error('aborted')))
+          }),
+      )
+      save({ quests: { 11: here }, souls: { 500: 1 } })
+      steps()
+      await open()
+      check(all(), true)
+    })
+    afterEach(() => void vi.useRealTimers())
+
+    it('desmarcar la casilla lo cancela, y el reinicio normal responde enseguida', async () => {
+      go().click()
+      expect(note()).toBe('Borrando tu progreso…')
+      check(all(), false)
+      expect(note()).toBe('')
+      const press = new MouseEvent('click', { bubbles: true, cancelable: true })
+      go().dispatchEvent(press)
+      expect(press.defaultPrevented).toBe(false)
+      await late()
+      expect(saved().souls).toEqual({ 500: 1 })
+    })
+
+    it('salir de la página lo cancela, aunque el diálogo no se cierre', async () => {
+      const before = saved()
+      go().click()
+      stop?.()
+      stop = undefined
+      await late()
+      expect(saved()).toEqual(before)
+      expect(toast()).toBeUndefined()
+    })
+
+    it('si no responde a tiempo, lo dice y deja reintentar', async () => {
+      const before = saved()
+      vi.useFakeTimers()
+      go().click()
+      await vi.advanceTimersByTimeAsync(15_000)
+      expect(note()).toContain('No se borró nada')
+      expect(saved()).toEqual(before)
+      go().click()
+      expect(note()).toBe('Borrando tu progreso…')
+    })
+  })
+
+  it('lo antiguo que espera a otro personaje no se da por traído; lo de este sí', async () => {
+    serve(account({}))
+    localStorage.setItem('silvestre:done', '[1]')
+    steps()
+    for (const [importTarget, migrated] of [
+      ['k', []],
+      ['l', ['silvestre']],
+    ] as const) {
+      writeState(localStorage, { v: 1, profile: 'l', importTarget })
+      save({ quests: { 11: here } })
+      await open()
+      check(all(), true)
+      go().click()
+      await vi.waitFor(() => expect(toast()).toBe('Se borró todo tu progreso.'))
+      expect(Object.keys(saved().migrated)).toEqual(migrated)
+      document.querySelector('.toast')?.removeAttribute('data-visible')
+    }
+  })
+
   it('si el personaje cambió con el diálogo abierto, no se borra el del otro', async () => {
     serve(account({}))
     save({ quests: { 11: here } })
