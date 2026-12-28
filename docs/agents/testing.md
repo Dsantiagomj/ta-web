@@ -18,8 +18,8 @@ CI (`.github/workflows/ci.yml`) runs lint, types, unit, integration, build, E2E,
 
 | Files | Jobs |
 |---|---|
-| Docs only: `*.md` outside `src/` and `public/`, `docs/**`, `openwiki/**` | lint, format and audit |
-| The readers' news, with or without docs: `src/lib/news/news.json` (what a `docs(changelog)` PR touches) | plus types, unit, build and the E2E of `/novedades` alone |
+| Docs only: `*.md` outside `src/` and `public/`, `docs/**`, `openwiki/**` | lint, format, audit and unit (some unit tests read docs) |
+| The readers' news, with or without docs: `src/lib/news/news.json` (what a `docs(changelog)` PR touches) | plus types, build and the E2E of `/novedades` alone |
 | Nothing the site, E2E or budgets load: `scripts/import/**`, `scripts/hooks/**`, the one-off scripts listed in `ci-scope.ts`, `tests/unit/**`, `tests/integration/**`, `tests/fixtures/**` except `tests/fixtures/zones/` (the zone backgrounds the E2E and budget seeds upload), tool config | lint, format, audit, types, unit and integration |
 | Anything else, including `src/**`, `package.json`, `pnpm-lock.yaml`, `.github/**`, `tests/e2e/**`, an unknown or new path, and news together with the row above | all |
 

@@ -5,7 +5,8 @@
 // anterior al push>` saca los archivos de git (mainScope).
 //
 // Cuatro niveles; gana el más alto de los archivos tocados:
-// - docs: documentación. Lint y formato (Prettier también revisa el Markdown).
+// - docs: documentación. Lint, formato (Prettier también revisa el Markdown) y las unitarias, que
+//   leen algunos documentos.
 // - news: los textos de /novedades, que salen con el changelog de cada release. Compila el sitio
 //   y prueba esa página, sin integración, el resto de las E2E ni presupuestos.
 // - offline: lo que no entra en el build ni en los servidores de las E2E y de Lighthouse
@@ -93,7 +94,7 @@ export function mainScope(pushed: string[], history: Iterable<string[]>): CiScop
 }
 
 const JOBS: Record<CiScope, string[]> = {
-  docs: ['install', 'lint', 'audit'],
+  docs: ['install', 'lint', 'unit', 'audit'],
   // Las E2E, solo tests/e2e/novedades.spec.ts (ci.yml).
   news: ['install', 'lint', 'typecheck', 'unit', 'build', 'e2e', 'audit'],
   offline: ['install', 'lint', 'typecheck', 'unit', 'integration', 'audit'],

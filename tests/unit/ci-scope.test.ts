@@ -140,8 +140,9 @@ describe('mainScope (push a main)', () => {
 describe('jobsFor', () => {
   // La auditoría corre siempre: un aviso crítico nuevo bloquea todos los PR, también los
   // de documentación, y solo tarda unos 16 s.
-  it('documentación: lint, formato y auditoría', () => {
-    expect(jobsFor('docs')).toEqual(['install', 'lint', 'audit'])
+  // Varias unitarias leen documentos (docs/agents, docs/research).
+  it('documentación: lint, formato, unitarias y auditoría', () => {
+    expect(jobsFor('docs')).toEqual(['install', 'lint', 'unit', 'audit'])
   })
 
   it('novedades: compila el sitio y prueba solo su página', () => {
@@ -210,7 +211,7 @@ describe('scripts/ci/ci-scope.ts (CLI)', () => {
 
     expect(status).toBe(0)
     expect(output).toContain('scope=docs\n')
-    expect(output).toContain('jobs=["install","lint","audit"]\n')
+    expect(output).toContain('jobs=["install","lint","unit","audit"]\n')
   })
 
   it('en GitHub Actions sin GITHUB_OUTPUT falla en vez de no escribir nada', () => {
