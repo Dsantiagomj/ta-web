@@ -41,15 +41,13 @@ const stepsOf = (...texts: string[]): GuideStep[] =>
 const page = (...texts: string[]) => renderToStaticMarkup(<GuideSteps steps={stepsOf(...texts)} />)
 
 const RATS = 'Verdaderas ratas de biblioteca'
-const INDEX: SearchIndex = {
-  guides: [
-    ['Un hierro particular', 'un-hierro-particular', 'Forja', 20],
-    [RATS, 'verdaderas-ratas', 'Bibliotecas', 35],
-    ['Las ratas de Bonta', 'ratas-de-bonta', null, 60],
-    ['Otra cosa', 'otra-cosa', null, null],
-    ['Solo en prosa', 'solo-en-prosa', null, 10],
-  ],
-}
+const GUIDES: readonly GuideIndexRow[] = [
+  ['Un hierro particular', 'un-hierro-particular', 'Forja', 20],
+  [RATS, 'verdaderas-ratas', 'Bibliotecas', 35],
+  ['Las ratas de Bonta', 'ratas-de-bonta', null, 60],
+  ['Otra cosa', 'otra-cosa', null, null],
+  ['Solo en prosa', 'solo-en-prosa', null, 10],
+]
 
 const answer = (body: string, ok = true) => ({
   ok,
@@ -68,12 +66,15 @@ describe('el buscador de la ventana de una guía', () => {
   let fakeWin: Window
   let guideOk: boolean
   let indexOk: boolean
+  /** Lo que contesta /api/search/guides; cada prueba empieza con el suyo. */
+  let index: SearchIndex
 
   beforeEach(() => {
     localStorage.clear()
     resetEntries()
     guideOk = true
     indexOk = true
+    index = { guides: [...GUIDES] }
     document.body.innerHTML = page('Habla con Oto Mustam.', 'Ve a la forja.', 'Vuelve con él.')
     host = document.createElement('div')
     document.body.append(host)
@@ -99,7 +100,7 @@ describe('el buscador de la ventana de una guía', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string) => {
-        if (url === '/api/search/guides') return answer(JSON.stringify(INDEX), indexOk)
+        if (url === '/api/search/guides') return answer(JSON.stringify(index), indexOk)
         if (url.endsWith('/solo-en-prosa')) return answer('<p>Solo texto.</p>')
         if (url.endsWith('/verdaderas-ratas')) {
           return answer(page('Baja a la alcantarilla.', 'Lee el libro.'), guideOk)
@@ -186,21 +187,19 @@ describe('el buscador de la ventana de una guía', () => {
         null,
         1,
       ])
-    INDEX.guides.push(...many(51))
+    index = { guides: [...GUIDES, ...many(51)] }
     await open()
     await search('ratas')
     expect(options()).toHaveLength(20)
     expect(inWindow('.ovs [role="status"]')!.textContent).toBe(f.many)
 
-    INDEX.guides.splice(-51)
-    INDEX.guides.push(...many(18))
+    index = { guides: [...GUIDES, ...many(18)] }
     resetEntries()
     await act(async () => inWindow(`button[aria-label="${f.close}"]`)!.click())
     await vi.waitFor(() => expect(inWindow('.ovs')).toBeNull())
     await search('ratas')
     expect(options()).toHaveLength(20)
     expect(inWindow('.ovs [role="status"]')).toBeNull()
-    INDEX.guides.splice(-18)
   })
 
   it('sin ninguna, lo dice', async () => {
