@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ab49826d13f8c4ec542e551421ccd7f72d0e3665246209e520671e2846b53804",
+  "pageVersion": "sha256:cfdf552524749be2d629f4b515da8108f0eae9a054d11a921ec69e7d05f83950",
   "claims": [
     {
       "id": "claim_b918f6d1cc124cf385437a508e649e6b",
@@ -44,11 +44,11 @@
     },
     {
       "id": "claim_8571efb5af9941e49928afd36ba57734",
-      "statement": "The package scripts define dev, build, start, lint, format, typecheck, the test suites including test:lhci, changelog, review:release, seed:e2e, db:dev, data:refresh with data:quests as its alias, data:dungeon-notes, links:audit, the two checklist imports (import:checklist-captures and import:checklist-progresion), seed:site-copy, games:images, panel:block-thumbs, media:sizes, zones:backgrounds, migrate, migrate:deploy, migrate:create, payload, generate:types, generate:importmap, coverage:report and redirects:stubs, with build raising the Node heap to 8000 MB.",
+      "statement": "The package scripts define dev, build, start, lint, format, typecheck, the test suites including test:lhci, changelog, review:release, seed:e2e, db:dev, data:refresh with data:quests as its alias, data:dungeon-notes, links:audit, the two checklist imports (import:checklist-captures and import:checklist-progresion), seed:site-copy, games:images, panel:block-thumbs, media:sizes, media:old-icons, zones:backgrounds, migrate, migrate:deploy, migrate:create, payload, generate:types, generate:importmap, coverage:report and redirects:stubs, with build raising the Node heap to 8000 MB.",
       "evidence": [
         {
-          "resource": "repo://package.json#L12-L50",
-          "version": "repo-lines-v1:sha256:dc6c995badb8264dca1a81675d8cc8ee2d9815b924ab4edd853c5e0e086e4d04:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0ODMzZDU5NDljMDNhNDBjYTk1MjQ5MTYxMGE2NjU5NjQ0YjNhYTQ2NjM2MmY3OTkwMjBkYmYxOTgxNTQ3ZGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4Yzg4ZDNjM2FmYTI4NjkyNmI5NTE5NTAyYTIzZTA3Yzk0MTFmOWJhYWYxNjNmZjg4MmRiOGEyNzEwYTU4ZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxMzk4N2I0OWU4NmU1NTYwNGEwNTA3YTZjYzdiMGFlY2ViMzVhNmUwMjA5MjcxZmVhYTg5YTliNzIxMjIxZjAifQ"
+          "resource": "repo://package.json#L12-L51",
+          "version": "repo-lines-v1:sha256:4842aab1210e85befcc433e95894038a26f00690587d1af25e18cbf6b3c7d3de:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0ODMzZDU5NDljMDNhNDBjYTk1MjQ5MTYxMGE2NjU5NjQ0YjNhYTQ2NjM2MmY3OTkwMjBkYmYxOTgxNTQ3ZGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4Yzg4ZDNjM2FmYTI4NjkyNmI5NTE5NTAyYTIzZTA3Yzk0MTFmOWJhYWYxNjNmZjg4MmRiOGEyNzEwYTU4ZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxMzk4N2I0OWU4NmU1NTYwNGEwNTA3YTZjYzdiMGFlY2ViMzVhNmUwMjA5MjcxZmVhYTg5YTliNzIxMjIxZjAifQ"
         }
       ]
     },
@@ -88,25 +88,29 @@
     },
     {
       "id": "claim_5d746bb150be48988747c5610949d99e",
-      "statement": "pnpm data:refresh, with pnpm data:quests as its old name, runs the DofusDB refresh with payload run, writing quests, items, monsters, achievements, sub-areas, dungeons and NPCs with their images to the DATABASE_URL database, or the pnpm db:dev database when DATABASE_URL is empty, and ends with the dungeon report of how each dungeon note matched.",
+      "statement": "pnpm data:refresh, with pnpm data:quests as its old name, runs the game data refresh from the newest dofusdude release with payload run, writing quests, items, monsters, achievements, sub-areas, dungeons and NPCs with their images to the DATABASE_URL database, or the pnpm db:dev database when DATABASE_URL is empty, and ends with the dungeon report of how each dungeon note matched.",
       "evidence": [
         {
           "resource": "repo://package.json#L30-L31",
           "version": "repo-lines-v1:sha256:0f8fccc03b1e32ab4e10a2dc4d1d9a7fb2ae90cf298bcae7b35710cfdf2e27a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTkxZTA3MjQ2ODY2ZjYzNjE0ZTkwNDllOWRiMWM2ODgxMzE4Y2FjNTQyYjE5YzUyYTk3ZjJmODkyZWY3ZTlkMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYThmOGRjMGJlNjU1ZDQwZWY4OTQyZWZmNDMwZmRiNTk1ZmE0NTVmOTVmN2ZjMDY1ZTRiNmY3MGY1NzZmYzRkOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGQ5MDRlZTg3ZmU2ZTk1ODQ5M2RhZjVkNzg0YjYxNTQ3NjcyNmE1NGExZjk5ZGZlNjRhOGI2MjliOWUxM2I1NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjg0ZjQ4NzYyOTNiNDZkMjViMThlODk2OTYwYTAxMzA5NDEwYTI1ODFmN2ZkMjI4MmNhNjg2ZmM5Y2VlMDU5YiJ9"
         },
         {
-          "resource": "repo://scripts/refresh-game-data.ts#L1-L14",
-          "version": "repo-lines-v1:sha256:776d17f27ca87f2100dbd970e22f8eb41d0b89cca76d98638ba00441c8dd72df:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkNGFkNDYzYzdhNWM0MzE5ZDNiZTNiMTYzYzlmNWRmZDc4NTQ4MzZiNzZmYWY0ZDlkZDRlMzhkYzNlNjI1ODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NjVkZjNiMzY2ZDJjNDI0OTQ4M2QyYWMwZTYyNWU2NGNmNWZlYmY4MDE5NTEwYzI5ZWYxNDllMGRiY2VlMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhNGFhNWNhMzdlYjJkNzgzNWY1ZGFmNGYwYjI2ZGY0ODljMmIyOGQyN2I2ZDQwZTEzZTlkNjY1NzMxNWJiZWIifQ"
+          "resource": "repo://scripts/refresh-game-data.ts#L1-L16",
+          "version": "repo-lines-v1:sha256:ca911055cfe248d330f9af1db2e18db927f881f55166170ed5f638236ca0808f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwM2E3ZDc4OTEzOWE3ZjY1MGYzMTRjZWJhZWFjNGI0MjRhMzljNTg0YWRmYWE1M2ZlNjViYjU5YzBjMzdmZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYWZlNTUyZDM4NjAzOGI1Y2Y3NmQ0Njk4M2Y0YWM2ZDkyMDFhNTE1YzYwNjM0Nzk4MGZjNjg5ZTQ5YzZjNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5OWFjMGRlNmZmZjQxZWYwOGQzOWNhZGYwNTVlYzEyNmJkNGNiMTg4NzFkN2MyOGQ3MTQ0YzkzNGU5OTM1ODYifQ"
         }
       ]
     },
     {
       "id": "claim_4b14bae241a746a98b2ef78dc8cf7a42",
-      "statement": "A full pnpm data:refresh run brings about 2,000 quests, the whole monster catalog of about 5,000 and the whole item catalog of about 21,500 items.",
+      "statement": "A full pnpm data:refresh run takes from the dofusdude release about 2,000 quests, the whole monster catalog of about 5,000 and the whole item catalog of about 21,500 items, and writes nothing if the release lacks more than 2 percent of the rows already stored.",
       "evidence": [
         {
-          "resource": "repo://README.md#L127-L127",
-          "version": "repo-lines-v1:sha256:52c0aecf7d7632f0799c05c6fb7e0055bbb3d9524231a62e3275aabc13554148:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTJjMGFlY2Y3ZDc2MzJmMDc5OWMwNWM2ZmI3ZTAwNTViYmIzZDk1MjQyMzFhNjJlMzI3NWFhYmMxMzU1NDE0OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTJjMGFlY2Y3ZDc2MzJmMDc5OWMwNWM2ZmI3ZTAwNTViYmIzZDk1MjQyMzFhNjJlMzI3NWFhYmMxMzU1NDE0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjRkOTc4MDlhZmRmOTRiZTNjYmE0ZWZjMGQ3ZTFlNjJiNDVmNjQyNTQxNzJhZDNiNjYwOTI1MWEyZTAxZDYzNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTA5MDI0ZjZmZTQyZjY1YTQ1ZTUyOTQzOWEzZGU5MjAwYTE4YzgzNmE2MTc1NDY5OTc3ZjFlMDUzOTMwMGFhYiJ9"
+          "resource": "repo://README.md#L127-L128",
+          "version": "repo-lines-v1:sha256:4545add3970fbf07c320e46cf2f6276f1e55d83653d7bf905f89383f0b31cd50:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQ5MzExNzIzM2UyY2UyMTI4ZDhmZTEzMzIwYjE3YzBmZjRkZDZjOGY3NjVkNjk1OTI2MzkwYWJmMWZjMDNiNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjQ1OGY5YTkwMGVmZDY0ZGMxNDBiMzc0ZTExOWQyZDNkNDFlODY1NzBhZDQ3NzFlNTBkOTQwNWY2ZjJhODA3YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjRkOTc4MDlhZmRmOTRiZTNjYmE0ZWZjMGQ3ZTFlNjJiNDVmNjQyNTQxNzJhZDNiNjYwOTI1MWEyZTAxZDYzNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzFkMmE2YTJlYmEwYjJmMmFhMGYzYTE2N2E2ZWY0YTY2ZGU3NTEyZTkyZGQ1ZTY1YjYyOGM3OTM4YjQ5NDQ3ZiJ9"
+        },
+        {
+          "resource": "repo://src/lib/game-data/lost-rows.ts#L20-L42",
+          "version": "repo-lines-v1:sha256:c0fc939937916ff1dfc164a05ee3f8e0b2a05ce298a16eb1044be7425932470d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1ZjViYmRhOTlmM2M1M2M1OTNiZGYwMmI3MTJjNmFkNmRmYTMwYTJjZjZhOTI2YmI3YjY3MzY0NzQ3M2VlMjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0ZWU3YjA0N2Y3NzJkMTcxNTIzNjVjM2I0MWM3MzJjOWVmMWEwMDVjYzg1NzY4OGZjMGNjMjI5OTYxY2I2MzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3OTg5OTE4MDJhODg3NDIwM2QxNWZhYTZmMTIxY2I3YjE4M2U2MWNkYThiZjAwNWUyNDA3MjE5YTYyMDUyNWEifQ"
         }
       ]
     },
@@ -121,16 +125,6 @@
         {
           "resource": "repo://src/lib/dofusdb/refresh-quests.ts#L42-L49",
           "version": "repo-lines-v1:sha256:b36df1d501331b6f0d4851a891846c15feacda87875f9c7e71eeb9d4024cbe01:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjA3MWQ1NjNiNTk2MzE3MmY4MGYyMmIyNmMyNDczYzFkYmNjM2Q2M2EwOGJiMWViYmIwMmNjM2VkMDdkMDU2YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmZmYjViMzVhNWFjNDJjZTZjMmU3YmMyNTUxZjQ0MGE1MTRjOTIxODI4NDMzN2YyNjg5ZWVkZDc2ZmFkOTdmMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjFmOTcwOGNlNjI4NTk5ZTkxOTFlZTI0NmE2MjQ4YjkxNjU5NGVkZTQ5NTU4ZmZmYmJhYjg0NDBkNzhlNTA5NSJ9"
-        }
-      ]
-    },
-    {
-      "id": "claim_fb2f3b6516a340b581c9cf446b547fbf",
-      "statement": "The DofusDB client used by pnpm data:quests retries requests that fail with a network error or HTTP 429, 502, 503 or 504, by default up to 4 times, and does not retry a 500.",
-      "evidence": [
-        {
-          "resource": "repo://src/lib/dofusdb/client.ts#L72-L83",
-          "version": "repo-lines-v1:sha256:564c82a7e89c1fbdda4919ccd9330734382f9e856edfd2270b34e94bd5471a88:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4M2Q1ZTI0NTk5M2EyNTZhMDkwNGJiNTk4YjI0Y2IzNWRjMTY3ZDYxYjk4M2EzODEwOWI0OTJjN2MyMWRkZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjYTJjMzQ0YTM3ZDgyNGViZjNkOGZlYTUxNDMxZjQxMzk0YjEzNzQ1YTk2OGRjMzU4ODViNDVlNmY3MjFmMjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1YmNiZTdlMmU4NjNmMTcyMjg2ODFiOTQ2N2ZiMDUyMDdmNzI2MzM3N2I1ZDgxMjU1MmZlZDZhMTA3NzNkYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyMTdjZjliNTM5NjRlYmIxZWIyMWY0ZWI0OTliYWQzYWE1MTRjYTRkODg1ZDQ1YmM5Y2M5YzE1ZmYyNjg0MzcifQ"
         }
       ]
     },
@@ -227,7 +221,7 @@
       "statement": "pnpm redirects:stubs is a payload run script that passes its flags through and rewrites the stubs section of the legacy redirect table.",
       "evidence": [
         {
-          "resource": "repo://package.json#L49-L49",
+          "resource": "repo://package.json#L50-L50",
           "version": "repo-lines-v1:sha256:f88e416f20e843bbadf17567736b09ce1717388f906cef517b319ff73c10e127:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjg4ZTQxNmYyMGU4NDNiYmFkZjE3NTY3NzM2YjA5Y2UxNzE3Mzg4ZjkwNmNlZjUxN2IzMTlmZjczYzEwZTEyNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjg4ZTQxNmYyMGU4NDNiYmFkZjE3NTY3NzM2YjA5Y2UxNzE3Mzg4ZjkwNmNlZjUxN2IzMTlmZjczYzEwZTEyNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDlkZGM2OGFlODE3NGJjNjQ4YzQxZmZiMjAwZWM1ZmFmNzE5MWMzMzAxMDAyYWMzN2FmNzllMTRmZmU2OTA5NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjEzZmQ3MDU4MDM2ZWM3MTllMjI3NGMyMTA5YTVlY2FkZTgzNjg2N2U1ZTMyNTdiYmUyNzBmOGU2YzgyMWVlMSJ9"
         },
         {
@@ -238,15 +232,15 @@
     },
     {
       "id": "claim_ef50ae9d065b4c4b8270a63e41688138",
-      "statement": "pnpm data:dungeon-notes prints only the dungeon report, without DofusDB downloads or writes, and can run against dev through railway run.",
+      "statement": "pnpm data:dungeon-notes prints only the dungeon report, without downloads or writes, and can run against dev through railway run.",
       "evidence": [
         {
-          "resource": "repo://README.md#L128-L128",
-          "version": "repo-lines-v1:sha256:2247b08e885be7e79a55605dcb875235550d0e2722211f9956772e01c0cb4ab6:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjI0N2IwOGU4ODViZTdlNzlhNTU2MDVkY2I4NzUyMzU1NTBkMGUyNzIyMjExZjk5NTY3NzJlMDFjMGNiNGFiNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjI0N2IwOGU4ODViZTdlNzlhNTU2MDVkY2I4NzUyMzU1NTBkMGUyNzIyMjExZjk5NTY3NzJlMDFjMGNiNGFiNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWQxZjllNmM3NGM0M2Y3ODkzM2E1ZDkwM2ZjN2NlZDVkZjI0YTQyMWZjMmZkZWQ4ZTQxZWM3MDZhYjE1NTE5YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzExODMxNjY3MGU4NTIzZjBhY2IzZDkyZjdkMDQ4ZDkxMDM4ZDhkNzZkZGFkNjkyMGZkZWI5OTQzMzJkODIzMyJ9"
+          "resource": "repo://README.md#L128-L129",
+          "version": "repo-lines-v1:sha256:a1038ad3f5bd770e6ce8e588b62c6c3eb4749337abf4a42415f15f63c7b5e36e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjQ1OGY5YTkwMGVmZDY0ZGMxNDBiMzc0ZTExOWQyZDNkNDFlODY1NzBhZDQ3NzFlNTBkOTQwNWY2ZjJhODA3YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgzMjkyYmVmNzNiMWExOTZmZTg3MmY2M2NlNWVjN2U3YWMwODlhYjk4ZWMzZGU1YzBkZDg0ODRjY2U1MDA5OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGQ3MTY1NDdkOTgwZmFkYTU2ZTM3ZTk2Y2NjZTJhYzZkMmUyZTVmM2RhZTQ1OGU4Yjk1YWZjOTcwOGRlZWQxYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODhmNGNiNGUzZDAwODc3ZTk3MDZhMmUxYmM2ZTAzNzNmMzVmMWIyN2VlYWNkZWZmNGEyMjQyZjRmNWU5NDg5MiJ9"
         },
         {
           "resource": "repo://package.json#L32-L32",
-          "version": "repo-lines-v1:sha256:34394d3ffc26adcf2e6340307f918965e169e383164be0a998f5392fd0a2c949:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQzOTRkM2ZmYzI2YWRjZjJlNjM0MDMwN2Y5MTg5NjVlMTY5ZTM4MzE2NGJlMGE5OThmNTM5MmZkMGEyYzk0OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQzOTRkM2ZmYzI2YWRjZjJlNjM0MDMwN2Y5MTg5NjVlMTY5ZTM4MzE2NGJlMGE5OThmNTM5MmZkMGEyYzk0OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTJjODc1NjEzNmE0ZDAwZmVkMDhlM2ExZjMzMDNjMjE0YzQ5ZWQzNTRkNGJkZGM5NDA1ZjBiM2YzOThhNWMwNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTVjNDQzZTcxODY5N2Q2MWNkYWFhNzk1OTAzZjY2NzMxNTczMjRmYjM2NjU0M2JhMDljNWMyOGFhZWQwNmMxMiJ9"
+          "version": "repo-lines-v1:sha256:34394d3ffc26adcf2e6340307f918965e169e383164be0a998f5392fd0a2c949:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQzOTRkM2ZmYzI2YWRjZjJlNjM0MDMwN2Y5MTg5NjVlMTY5ZTM4MzE2NGJlMGE5OThmNTM5MmZkMGEyYzk0OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQzOTRkM2ZmYzI2YWRjZjJlNjM0MDMwN2Y5MTg5NjVlMTY5ZTM4MzE2NGJlMGE5OThmNTM5MmZkMGEyYzk0OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTJjODc1NjEzNmE0ZDAwZmVkMDhlM2ExZjMzMDNjMjE0YzQ5ZWQzNTRkNGJkZGM5NDA1ZjBiM2YzOThhNWMwNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWJhYTUyZTBmYjVmZGMwYzdkNGM4NTMzNDU4OGFiZmNhYmE2ZGZlMWVlOThiODViNzAwMTBlYjdlNGIzMmE0OSJ9"
         },
         {
           "resource": "repo://scripts/dungeon-notes.ts#L1-L6",
@@ -260,7 +254,7 @@
       "evidence": [
         {
           "resource": "repo://scripts/refresh-game-data.ts#L1-L14",
-          "version": "repo-lines-v1:sha256:776d17f27ca87f2100dbd970e22f8eb41d0b89cca76d98638ba00441c8dd72df:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkNGFkNDYzYzdhNWM0MzE5ZDNiZTNiMTYzYzlmNWRmZDc4NTQ4MzZiNzZmYWY0ZDlkZDRlMzhkYzNlNjI1ODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NjVkZjNiMzY2ZDJjNDI0OTQ4M2QyYWMwZTYyNWU2NGNmNWZlYmY4MDE5NTEwYzI5ZWYxNDllMGRiY2VlMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhNGFhNWNhMzdlYjJkNzgzNWY1ZGFmNGYwYjI2ZGY0ODljMmIyOGQyN2I2ZDQwZTEzZTlkNjY1NzMxNWJiZWIifQ"
+          "version": "repo-lines-v1:sha256:a09c93c4ad1307afce27c8fb3c799f8b250a01666b932ec5098e7193cc53753d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwM2E3ZDc4OTEzOWE3ZjY1MGYzMTRjZWJhZWFjNGI0MjRhMzljNTg0YWRmYWE1M2ZlNjViYjU5YzBjMzdmZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NjVkZjNiMzY2ZDJjNDI0OTQ4M2QyYWMwZTYyNWU2NGNmNWZlYmY4MDE5NTEwYzI5ZWYxNDllMGRiY2VlMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhNGFhNWNhMzdlYjJkNzgzNWY1ZGFmNGYwYjI2ZGY0ODljMmIyOGQyN2I2ZDQwZTEzZTlkNjY1NzMxNWJiZWIifQ"
         },
         {
           "resource": "repo://scripts/refresh-game-data.ts#L24-L35",
@@ -305,12 +299,12 @@
       "statement": "pnpm zones:backgrounds is a payload run script that lists the subareas published pages use without a background and fills them with --apply, refusing a remote database without --remote and production without --production.",
       "evidence": [
         {
-          "resource": "repo://package.json#L40-L40",
-          "version": "repo-lines-v1:sha256:91a7df78dc05e8aee5b45728c695f66f4e04b5da4d940c04ef41af39245d2a55:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTFhN2RmNzhkYzA1ZThhZWU1YjQ1NzI4YzY5NWY2NmY0ZTA0YjVkYTRkOTQwYzA0ZWY0MWFmMzkyNDVkMmE1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTFhN2RmNzhkYzA1ZThhZWU1YjQ1NzI4YzY5NWY2NmY0ZTA0YjVkYTRkOTQwYzA0ZWY0MWFmMzkyNDVkMmE1NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjgwYWYzN2RhMDkxYWE2ODkyYjBjYTllZDY4Zjc4OTBlMWEzZmRjMGY1ZDRhMGE4ODk4NjI4ZGI4YTZlYjZlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDI4NTNiNmFjYjk0NmJjYTA5YmEzM2JmODhhYmZhZDgwM2ViNmYyZmI5MzI0NWI1NjA4OTBjZmE4NGNiMzBkOSJ9"
+          "resource": "repo://package.json#L41-L41",
+          "version": "repo-lines-v1:sha256:91a7df78dc05e8aee5b45728c695f66f4e04b5da4d940c04ef41af39245d2a55:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTFhN2RmNzhkYzA1ZThhZWU1YjQ1NzI4YzY5NWY2NmY0ZTA0YjVkYTRkOTQwYzA0ZWY0MWFmMzkyNDVkMmE1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTFhN2RmNzhkYzA1ZThhZWU1YjQ1NzI4YzY5NWY2NmY0ZTA0YjVkYTRkOTQwYzA0ZWY0MWFmMzkyNDVkMmE1NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmQ4M2Y1MDM1NjZmYzVlMWU4NmYyMDMzZGE3ODgzM2UwZGI4NTYwZmRkM2JlYmRlMzk4ZmNlNGVlNWE0MGE4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDI4NTNiNmFjYjk0NmJjYTA5YmEzM2JmODhhYmZhZDgwM2ViNmYyZmI5MzI0NWI1NjA4OTBjZmE4NGNiMzBkOSJ9"
         },
         {
           "resource": "repo://scripts/zone-backgrounds.ts#L1-L42",
-          "version": "repo-lines-v1:sha256:dd89ab54bde10c4f69e5730f52bff44d4762acb5efab057e7e14a14a8aa36b1d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1OTI3ZGRlNDE5MzEyYzg5MzFmNGRlZTA1Mjg1YWRiZTdlZWRlODkzZTM5ODc0OTUyN2IyNDQxNmU4MzMzZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:898aa8e1367f01d1f6f47836d56562257d4aa57aa200cd18b1c03659b4231d83:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNzhmODYzNGE0YmNiYTFhZWM3MjQ0YjMyYmI1MzcyYzAxZDYzODU1YTU1YWQyZjM5ZTg2MzJjZjhhNzE0ZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -405,8 +399,8 @@
       "statement": "pnpm migrate:deploy runs scripts/wait-for-db.ts, which probes the database with SELECT 1 every 3 seconds for up to 2 minutes, and then pnpm migrate.",
       "evidence": [
         {
-          "resource": "repo://package.json#L42-L42",
-          "version": "repo-lines-v1:sha256:f880a4992d9c013c35592e7fb4a1eb9cdfb693f7056630b91a7c6e10a953357f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjg4MGE0OTkyZDljMDEzYzM1NTkyZTdmYjRhMWViOWNkZmI2OTNmNzA1NjYzMGI5MWE3YzZlMTBhOTUzMzU3ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjg4MGE0OTkyZDljMDEzYzM1NTkyZTdmYjRhMWViOWNkZmI2OTNmNzA1NjYzMGI5MWE3YzZlMTBhOTUzMzU3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmQ5NWVlNDY5YjE2Njk2NTViN2JjNjIxOTkwNTlmM2JmYTc5ZTY0OGJmZjdlZWM2MWI1YmZkMWZkZjQ2Y2M3OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWI5NWU1NmYzMWJkMTBlYzdkMWU1OGVjMjdhY2UwNGJkN2NlN2VmYTkyN2NkNjE5OWM4ZTg5NTFlZGU5NjAxMSJ9"
+          "resource": "repo://package.json#L43-L43",
+          "version": "repo-lines-v1:sha256:f880a4992d9c013c35592e7fb4a1eb9cdfb693f7056630b91a7c6e10a953357f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjg4MGE0OTkyZDljMDEzYzM1NTkyZTdmYjRhMWViOWNkZmI2OTNmNzA1NjYzMGI5MWE3YzZlMTBhOTUzMzU3ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjg4MGE0OTkyZDljMDEzYzM1NTkyZTdmYjRhMWViOWNkZmI2OTNmNzA1NjYzMGI5MWE3YzZlMTBhOTUzMzU3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmZjZjgwY2UyMWY1NDQ0ZjA0YzQwNDVmZDRmYzI5MGU5YzkxNzYwNjZiNTE0ZGVlMGYwZTViYmVhOTAwZmRiMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWI5NWU1NmYzMWJkMTBlYzdkMWU1OGVjMjdhY2UwNGJkN2NlN2VmYTkyN2NkNjE5OWM4ZTg5NTFlZGU5NjAxMSJ9"
         },
         {
           "resource": "repo://scripts/wait-for-db.ts",
@@ -615,7 +609,7 @@
       "statement": "pnpm migrate:create runs payload migrate:create through scripts/create-migration.ts and then deletes every schema snapshot in src/migrations/ except the newest, the only one Payload reads to compute the next migration.",
       "evidence": [
         {
-          "resource": "repo://package.json#L43-L43",
+          "resource": "repo://package.json#L44-L44",
           "version": "repo-lines-v1:sha256:3bce75838f8c34aa045849525f899d37446429f6eb2afa304810f4cf656a9a15:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2JjZTc1ODM4ZjhjMzRhYTA0NTg0OTUyNWY4OTlkMzc0NDY0MjlmNmViMmFmYTMwNDgxMGY0Y2Y2NTZhOWExNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2JjZTc1ODM4ZjhjMzRhYTA0NTg0OTUyNWY4OTlkMzc0NDY0MjlmNmViMmFmYTMwNDgxMGY0Y2Y2NTZhOWExNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDRmM2I3MjIwNzZlNjc1Njg3MjA3Mjc2OGY1MWQ0Y2NhMGRlNGNhYTBjYzU2NmFhNGNmY2YxYTZkMDFjYWMwMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODFlMTk0ODE1MTAwZjUzNjk5NDgzNDRkMWQwMzc2MGNkYTVlMGVkOGJjZGI2YzhkM2NiMzllZGM4MDkxYWUzNCJ9"
         },
         {
@@ -630,15 +624,15 @@
     },
     {
       "id": "claim_498dafbdde1a49ff8925ea2a552321fc",
-      "statement": "pnpm games:images prepares the /juegos games from DofusDB once and by hand, refreshing the map and monster catalogs, writing the game images to tmp/juegos/ and with --upload sending the missing ones to the R2 bucket under juegos/, so the site never calls DofusDB during play.",
+      "statement": "pnpm games:images prepares the /juegos games once and by hand, taking the data and the monster and item drawings from the newest dofusdude release and the map captures from DofusDB, refreshing the map and monster catalogs, writing the game images to tmp/juegos/ and with --upload sending the missing ones to the R2 bucket under juegos/, so the site calls nothing outside during play.",
       "evidence": [
         {
           "resource": "repo://package.json#L37-L37",
-          "version": "repo-lines-v1:sha256:4dc8cfacd54b23c640d8adf4dca2f1aa4a26ef27f6ae8e4a3b4dab3d11e406ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRjOGNmYWNkNTRiMjNjNjQwZDhhZGY0ZGNhMmYxYWE0YTI2ZWYyN2Y2YWU4ZTRhM2I0ZGFiM2QxMWU0MDZhYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRjOGNmYWNkNTRiMjNjNjQwZDhhZGY0ZGNhMmYxYWE0YTI2ZWYyN2Y2YWU4ZTRhM2I0ZGFiM2QxMWU0MDZhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWVmZjI1ZmZhMTZkNTE3MDU3YTI0N2ZjNDI0NTU3NTFmYWI3Y2M4MDY5MjY1ZmQ5NjMzYzYyNzFjNzhhZWYwMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzM2MDJlZGIwM2VjYWEzZDk2YmQ5NDBiOTQxNjQwY2IxZDcwZDQ1MDhiNzQ1NGVjYjI3MjA2N2NhYjkyMzA5YiJ9"
+          "version": "repo-lines-v1:sha256:4dc8cfacd54b23c640d8adf4dca2f1aa4a26ef27f6ae8e4a3b4dab3d11e406ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRjOGNmYWNkNTRiMjNjNjQwZDhhZGY0ZGNhMmYxYWE0YTI2ZWYyN2Y2YWU4ZTRhM2I0ZGFiM2QxMWU0MDZhYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRjOGNmYWNkNTRiMjNjNjQwZDhhZGY0ZGNhMmYxYWE0YTI2ZWYyN2Y2YWU4ZTRhM2I0ZGFiM2QxMWU0MDZhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWVmZjI1ZmZhMTZkNTE3MDU3YTI0N2ZjNDI0NTU3NTFmYWI3Y2M4MDY5MjY1ZmQ5NjMzYzYyNzFjNzhhZWYwMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmQ4M2Y1MDM1NjZmYzVlMWU4NmYyMDMzZGE3ODgzM2UwZGI4NTYwZmRkM2JlYmRlMzk4ZmNlNGVlNWE0MGE4ZSJ9"
         },
         {
-          "resource": "repo://scripts/build-game-images.ts#L1-L12",
-          "version": "repo-lines-v1:sha256:be1e45d59b3a8aa589440d74f513ff51d3583f77b7b6bfdcbf9784cbf2f18cf0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllYjk4ZmM3OTgxMjJiMDRhMDNjMWYwYzQ4N2E3MzU1OTE5MzA5M2FkYmFlNmQzY2ExMWQxNzMzMmRkODZjNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMmQ1MWVkMmM2MzllNDEwYWY5NjZlZmU2MWVhMTQ2MjQyN2ZjOGQxYTlhZTg0YTM2NjQ5NjEwN2I1MjgzZjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwNzMwYjg2OGVjNDkzYWY1MDljZDQ3NTUyNGJhMTdlZmQ3OWFhMjQ3NTcwYmM0ZWNkMjcxN2QxMThlMzg0YmIifQ"
+          "resource": "repo://scripts/build-game-images.ts#L1-L13",
+          "version": "repo-lines-v1:sha256:358634412fd3c03b98b5e7a91bdbb499c060dd6012295e883a55696f2a3a9577:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5ZjQ2Zjc2Njk1ZDcwNDI4ODhjN2NmYjgyNDY5OTk2MmIzMDcxNDI3YzZkOTYwMDgxMmY3MzA5YmU3MTFlZDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMmQ1MWVkMmM2MzllNDEwYWY5NjZlZmU2MWVhMTQ2MjQyN2ZjOGQxYTlhZTg0YTM2NjQ5NjEwN2I1MjgzZjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwNzMwYjg2OGVjNDkzYWY1MDljZDQ3NTUyNGJhMTdlZmQ3OWFhMjQ3NTcwYmM0ZWNkMjcxN2QxMThlMzg0YmIifQ"
         }
       ]
     },
@@ -651,10 +645,34 @@
           "version": "repo-lines-v1:sha256:1baa52e0fb5fdc0c7d4c85334588abfcaba6dfe1ee98b85b70010eb7e4b32a49:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTdlZjFjYjMxNDM3Y2RmNDFhMzdmYTNhZDY5MzQxOWNkOWU2MTVmNjFjZTlhNWRjZGJjYzhhMjFlYzc0ODdiNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdhZjA4ZTZhYjQ3MGMzNjA5MGMwZDEyMmVjMGM5MWQ1YzA0NjQ2YmRkYTdhMjc2NjY3NTgxMWZhMWUyMmQyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTM3MGI0NzM0MjlmNDkwNzUxNDc3ZDgzNmMwNGE2ZjVhY2U4ZDhiNGZlMzYxMjA4ODljYmJmMWJiMTE5MmJlZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTEyZDczYWVlOWQ2ZGVjZjE0YjY3ZGMyYzg3MDg1NTdmNWYxMTAxNzkwNGExODIwOTYzNWYzZTUyN2EwZmE2MCJ9"
         }
       ]
+    },
+    {
+      "id": "claim_f5eb37fa7c7545fd93db2ce4374401f1",
+      "statement": "The dofusdude release client used by pnpm data:refresh retries network cuts, HTTP 429 and 5xx answers up to 6 times with waits doubling from 1 second, about a minute in all, and does not retry a 404.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/dofusdude/release.ts#L59-L110",
+          "version": "repo-lines-v1:sha256:e3651443cbbfc35e6a9737b492204df3ba85f72e500970cfe9f02f665ac2afc0:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0MzVjYTc1NWQxYzA0ZThjMmRlNjQzZmUxMWM0NTk0MmVkMGVkMTdlMzY4YTA2Yjk2MTc1NzUxZDFjZWY5OTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4N2U5ZTZjYTAzYzFmZmVmZDQxZmQwNTIzNWFjMDI4YTliOGViMmU3YWVlZTBjYmM3ZmExYTYwZTI1YTNjM2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhNjM0YTg2Y2U3ZDgwODY5NzljYTQzZDljZWJmMjgzODU0NjI1MzlhNDgwMWQ0MGUwMWRiNmRiZmJlZWMwMzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_260b56cbef69438b91238f3730ff0b35",
+      "statement": "pnpm media:old-icons is a payload run script that deletes from Media the unused game icons that came from DofusDB, with their stored files, only counting without --apply and refusing a remote database without --remote and production without --production.",
+      "evidence": [
+        {
+          "resource": "repo://package.json#L40-L40",
+          "version": "repo-lines-v1:sha256:09f64b320ae4e2a13b269441d4c8211ec99309144060cbf688caa63636b750d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDlmNjRiMzIwYWU0ZTJhMTNiMjY5NDQxZDRjODIxMWVjOTkzMDkxNDQwNjBjYmY2ODhjYWE2MzYzNmI3NTBkMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDlmNjRiMzIwYWU0ZTJhMTNiMjY5NDQxZDRjODIxMWVjOTkzMDkxNDQwNjBjYmY2ODhjYWE2MzYzNmI3NTBkMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjgwYWYzN2RhMDkxYWE2ODkyYjBjYTllZDY4Zjc4OTBlMWEzZmRjMGY1ZDRhMGE4ODk4NjI4ZGI4YTZlYjZlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDRmM2I3MjIwNzZlNjc1Njg3MjA3Mjc2OGY1MWQ0Y2NhMGRlNGNhYTBjYzU2NmFhNGNmY2YxYTZkMDFjYWMwMiJ9"
+        },
+        {
+          "resource": "repo://scripts/old-game-images.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:0c5cdf5627aac96f37ac524cc660b058c48466383b4aa0df8f164773e8eb7837:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNDk0Y2VlZTM3ZjQzYjk3Nzk4ZDVkNDkzNTJjYzJiYjZmNWVmNTE1YTA0MDAyNDFlOTVhY2RhZmJjYjViYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5MjlkMzdlZjc5YTVkODc0MTBiYzhjNTIxMzE3NGEzNjRjZjgxYjFhYTVhMmQ5NWNiMjc5M2I2NzdkYTc5YTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2YzkzNzFjZGU3Njk4Y2Q1N2ViMGY1MzIyNjBhN2NjMTFhYmQ1MjYxN2FjZGNkZmE4NWY3YjY3M2ZmZDhhNGYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-27T09:00:26.865Z"
+    "at": "2026-12-28T09:00:29.921Z"
   }
 }

@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:45463e85c17e783abba93f903c38594dd4e376650b4c23c69b91488ff2ab32c0",
+  "claims": [
+    {
+      "id": "claim_3700eb3bcdde487a9db01f7dd9de00c3",
+      "statement": "/cuenta/importar requires a member, sends a member without a character to the welcome page first, and only for Premium reads the reading catalog and renders the Importer island, loaded with lazy() in its own chunk; without Premium it renders a PremiumLock and the how-to, and neither the catalog nor the reader is downloaded.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/cuenta/importar/page.tsx#L22-L60",
+          "version": "repo-lines-v1:sha256:cedf54234daf0fa22cd3ba98b45d0958117e20ed21cb5eec7369fd9363267706:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlMjI2NjNhOThjYjZlMjYyYTg1ODI0ODg5ZTdiYTIxZWIwZGY5NzA0YjRjOTQ2N2IyNmZmMTJjZDZhYjYzYjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/dofus-import/MemberImporter.tsx#L1-L21",
+          "version": "repo-lines-v1:sha256:1202da85188945c444b2cc5c65d37b1ecd52f3dd78c21e2f76291deb0773c777:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/e2e/cuentas-importar.spec.ts#L131-L160",
+          "version": "repo-lines-v1:sha256:505fc963498ebf68c7dbc4a24dc7f8176e7a0d05c768c0855804157a7a1eff8e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlYTdiMTk5YjU2NDk1YWM3NjM4ODhmODcyOWY3MTU4ZmI2ZWQwYWZiMzU0MDc5MDE0NTBlNTM0NDI0YjMxYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1M2RlODI0ZmE0ZWNlMDI5MjgyMjRiZTc2Y2E5ZTk2NDA2YWY4MWNjYWI4OGE2NjI1Y2M0MmNkMWZiM2ZiY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwMDI2ZjQ5OWE0OGQxNDliOTBkZTgxM2JjM2VhNjJkNDYxZDNmZDk2NDVhODUyZDFmNzhiZGQ5ZjY2MGY2NDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a6d5b7e18ab546ebaa885ea63820749c",
+      "statement": "buildReadingData sends every quest as an id, game name, category, minimum level and prerequisite tuple and every achievement under the game's Misiones category with its non-alternative quests and required achievements, read as a visitor with the game's names, and readReadingData caches it under the guide and achievement page tags.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/dofus-import/catalog.ts#L50-L82",
+          "version": "repo-lines-v1:sha256:5d9851c60bebb797137ade2acb90143f2e4c0e6d6071aba52967e8e49a3cfd52:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkYzczNzFmMTQ3ZGQ1NGM5MGVjNjJjYjNlZWQxMGU0M2UxNTc1YjE2YjQ2NGRkZGRjZmQyZjMyMGRmYzJhNDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExMmFiMDQzNjEwOTVmZDY1ZjQ3YWE4NTRlYTc2ZmFiYTdlZTRkYWI3ZDgzMDYyNzkzMTQ0ZWEzYzMzNzA4OTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/dofus-import/queries.ts#L13-L90",
+          "version": "repo-lines-v1:sha256:846e6e860b1bf4544f82265567953067c251e1ca41b86bf109d768750b4385d5:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5ZTdjYzkxNjQzMTRiZGI1YzI3OWUyNWU2MTlmYmE3NzY5OWZlZDY1MDNhMThhM2VlNzBmNWM0NzEwZDI5MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5YzUyOTA2ODhhZGY4NmRlZjVkMzA5OWQwOGMzOGVmZWVkNTgyZTJiYmU5OTAyZDA3MWYyMzc0M2M2OGUzY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/integration/dofus-import-queries.test.ts#L86-L106",
+          "version": "repo-lines-v1:sha256:7664b9a14842f912363d8d59f1f541b19086c174bf6e5c896923313bb4969096:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzY2UyOTZjNGIxMGVlMjFlY2QyZTlhNWI1Y2ViM2Y1Y2MxM2U1ZTVjODcyNGFiZTNmMTRmZjRkNTBlZTBmY2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlM2U1YjkyMmQyNzc1NjgyZDQ0YWZmOGM2MDA4ZmIyMzU0ZTJlNjYyY2Y1MmU5YjE3MmIyNTM5NjkzNDM5ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ec52ec13925340eba25aa4efb30f4e21",
+      "statement": "closest matches a read name against the game's names without accents, case or punctuation by Levenshtein similarity, returning a match only when the text has at least four characters, reaches the minimum score and beats the second-best name by more than 0.05.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/dofus-import/names.ts#L1-L70",
+          "version": "repo-lines-v1:sha256:d3af4b316834de418c03cbffd690b23725ce0f6419bab0f7fc9edcd4837af9c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3ZjE2NGQwOThlMjAzZGZkYmVhMDQzNDZhZjc1MjM3NmVjYWQ0MDRhYmFiNDBkMDEwY2FhZTZiYmI0ODJiNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e94bd3300b044728a03b293964b1c40c",
+      "statement": "The capture queue ignores non-images and files already added (same name, size and modification time), loads the reader on first use, fails the waiting captures and asks again when the reader cannot load, keeps reading past a failed capture, and frees the readers and thumbnails when the page closes it.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/dofus-import/client/captures.ts#L37-L131",
+          "version": "repo-lines-v1:sha256:253a5870c65f123eb298371e9e489ed1c3bd7db573fa31d6d96439d8657f8655:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2ZWE2ZGMzNzZkMTJkNGNlMDU1OTMwMzE1Y2FmZTUzOTMwNzljODgxZDAwYTE0YWI3ZGVhZDc0YzVmMzk0ZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4MTZlY2ZhNTM4Zjg1ZDQxYzEyODYxZmE3Y2VkZmYxNmEzNzhkMDU4YzMwNTNiMmMzZDdmN2IyZjY2NTZhYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://tests/unit/dofus-import-captures.test.ts#L45-L147",
+          "version": "repo-lines-v1:sha256:c0fddc93dc9288ab81eb784283028ba54d440ffd49728e50c65c554d8ff4e664:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlYTNhODFkMTIzZjc3ODhjNjQzYmU0MDIwYjQxMzc4M2RlYWNmZDg2OTE4OTIzMjJlMjZhNmM1MDVkYzEyMmE2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2NDI4NDM4MGYxOGUxZTgxNTExNWIwYWE1MzJkYmVkNWFjOWM1M2IwNTFiY2I0ODg2MWI5MTY3NzQwNjE2OTUwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_36bddced84694f009e82cc08c77baa45",
+      "statement": "The reader runs Tesseract with the Spanish LSTM model from public/lector/7.0.0, loading its worker from a full URL rather than a blob because the CSP forbids blob workers and caching nothing in IndexedDB, and uses two readers only on devices with six or more cores.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/dofus-import/client/engine.ts#L15-L31",
+          "version": "repo-lines-v1:sha256:6e6e0033851197a75e1e6257efd61c935a0e5e92fdf5701b6d27d5da658c336b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjYTdiODUxYmE4NTFlMTdkMjE2YzgyZTFkN2NlMTFkZTBkMjE5NGU3NDczYWY4NWQ2ZmU1MGQzYTI2OGM0MzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxOGEwNDhjYTVkODM3MWQ0NjUwOGZmMTgyOTYyN2VmN2Q4YWVlMmM1ZGM1MjkzMTMyZmE0M2E5ZmM0MzA1N2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhYzg3ZjgxNWQ2MzU1ZmFmZDA4NmEyMzE3NGYwZmYxMGVmMDczYWM1NmQxNzE5NTM5ZDM2ZjMyNWY5MmM4OWUifQ"
+        },
+        {
+          "resource": "repo://src/lib/dofus-import/client/engine.ts#L99-L101",
+          "version": "repo-lines-v1:sha256:96b95b18221eb0e97dcbea9685b0e41109608368c892c140e27ae32119551922:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDk1ZmEwZjExMTdiNWVhNDA0MzQxNDBkZGUxYTM0MGM3MjBkZGJmMzI2MjEyZTE5MTgzOGQ0YjE1NmQzMTZiYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGNiNjlkYzY2ZTc2YTllZDM3NDg1YTVkZTU0Y2JiZmViNTVhODgyY2ZhYzQzNzRjZGMyMWFiYjk0YTRlZGU5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmMyNThlMDE0N2QwOTI0NGE2YjlmMmU0OWMwNmE1NjQ0OWZmY2VlOWM5NzAyZjFiMGVlZGQ4NzUyNTcyNjVkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2JlOTc3MmI0OTcxYzFjNmQyNzRjMGNkZDcyYjVkZTViYmViYzBlZmNkZmM1MzE5ZjIyMGZjODJlNGY1ZWY0NyJ9"
+        },
+        {
+          "resource": "repo://src/lib/dofus-import/client/reader-files.ts#L1-L8",
+          "version": "repo-lines-v1:sha256:8335d6e680fcb0baaae9d50188e4ad9793d15f885ad3aca7244289c8d1e3f3df:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjgwYjkwNjI0MDdmMmZlZTY1NjljODA1ZjA5Zjc2YmFlNzI1ZjdlMzdiMjI4ZDhhNWIxNGRkNzcxZjk1YWIzYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzc1ZWQ5NTI0MTk5Y2ZjZGMyMjIzZjg1NzM3ZDY2Y2FiYTI0YzY5ZThjZTc5YTAxNjU1YTZmNWRiZDVkOWU2NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a55b91d589484187b57d89c04a93bdaf",
+      "statement": "next.config serves the versioned reader folder with Cache-Control public, max-age=31536000, immutable through readerHeaders.",
+      "evidence": [
+        {
+          "resource": "repo://next.config.ts#L39-L44",
+          "version": "repo-lines-v1:sha256:58d84660cc06fb9c118092241a3dc7af6a91d5d97ce77beb4f3713ec0ad79f35:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTlmNGIzZTk2YzZhNTY1ZjFmOGNlNzEzMzAyMTQ1ZWM3OTg1YWU3MTY3NjU0YmQxYWJhMGEzNGUyYzQyYjkzZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWZjZDYzODc2OWVlNjIxM2RmOWEzMGFkZTI4MjM1NzZlNWNmODQzZGU2ZWVlY2Y1ZTlhZjlkNDIwZmFkMjM5YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2E5YTI5OTllNDAwYzYxOWMyYWU3YTM4MWNiZTcwZWY5YjI2MWM5Y2VmMzRkMjkzZmRjZDlhMDlkNDQzYTllNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjZiMjQ1NzJhYWY2ZWYwMjFiOWQwYzJiNjc4ZWU5Mjg3YTE0MjQ1NTA4MTYwZjAzNDFkODczODE3NWYxZDE3ZiJ9"
+        },
+        {
+          "resource": "repo://src/lib/site/reader-headers.ts#L1-L14",
+          "version": "repo-lines-v1:sha256:3994245c027864be2bab5aad2e9f612181ebdad65467bd0c37b0abb6a01370a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0ZDVmZmFmMGQxNjMxMTkwNDgzZTY4N2Q0MWUxYTU2YmMzOGNiYzk0N2RiOTVmN2M0YmExZjg2MmMwYzE0ZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/dofus-import-assets.test.ts#L22-L55",
+          "version": "repo-lines-v1:sha256:d9889426eee6cc9a9ee2d02a3f6783e64ed415d463ce2822365c2000a394a546:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzYmM3NTc5MjhhNmViYzRlMTFhOTY3ZWRmNGQ5ZWM2NTcwYTM3NWZhZjQ2MmE3YjY2OTE1MDljNTgxYjJkMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxNjA5ZjUzNjhjNmJhNjc0ZWMwMDdiNDcwYWRjZmVlZmM3NDc4ZjQ0OGJhMGNmM2RhN2VhNmZiNjYyNzhjN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_334bc6ae16e24c5c815185dad52789c6",
+      "statement": "Each capture is prepared in a module worker: enlarged with a hand-written Mitchell-Netravali filter up to 3.5 times, 4000 px wide and 16 million pixels, turned grey, minus the interpolated mean grey of its 56 px blocks, and inverted with contrast 2.4.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/dofus-import/client/engine.ts#L103-L145",
+          "version": "repo-lines-v1:sha256:0f67faf247ea4f683471c9c978be79636fafb2052a7d50e64df28f7ce65a2d90:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkOTJlZDY1NDBjZTYxMzE4ZDhhNjMzMDYxNThkMTU2MzgyZWNjMzA4NmMzMmRkZWFjN2E5ZmUwNzBhMGJkZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmNTAzNDcwOTNhOGMzM2YyNjlhODhjMzI3N2RhN2E3YzU4ZWU1N2FhNjAzZmVhZDQ1MjY0Njc4YjNhY2NkMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkNzgwNjk3NGQ0OTA1ZjE4MjgyMjFlNzhlNmUzYTRjMmQxZWFlMWY2NWIzNjQxODE1NTBhN2QwMTNkN2IwNGQifQ"
+        },
+        {
+          "resource": "repo://src/lib/dofus-import/client/prepare.worker.ts#L1-L19",
+          "version": "repo-lines-v1:sha256:8a1759d8d4b2cabf189cc580a51bc31eab1f592ab477b14a7284ca5d20df1d0b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxYzdiZDM2MGE4OTA3N2I3MGI3YjQ4YjY2MWM4ZGI5NjVjOTJiYTJkMWQ2NmJmZDg5ZThkZjQ3ZjY5M2JlYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/dofus-import/prepare.ts#L1-L128",
+          "version": "repo-lines-v1:sha256:fe57fde31b308216968942c04252d4db51585b87351b83054d366aedc0a49c05:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyYjNmNTYyNWUyZDFkZjJhNDc1Y2ZjOTJhNTEwOTRmNTQ0YzZjNDAwMDYyZWQ1MDJlZTA1NDU0MzY2NzNmMTRiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_f624bab1b33d4406906611d7413ffdb0",
+      "statement": "readLines treats Niv. level words, a Terminadas tab or several closed group headers as the Quests window and Personaje, Recompensas or Logros as the Achievements window; a gold En proceso tab reads nothing, an unreadable tab or scope needs the member's confirmation, and the account-wide achievements view is refused.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/dofus-import/client/captures.ts#L25-L32",
+          "version": "repo-lines-v1:sha256:b3c237805cd2c44ecc7d4a545dee0309ee245da33d898ca3daf050c17cefbe94:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmY0MjZiM2UxMDgwOTViZTEzNTg3NjM4NTAyN2QwZDJhNmU3OTU5Y2ExZjgzY2Q5NzAyYzlhMjBjMDk3YjI0OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGVjZDk1MzJmN2JlN2QxNjA0YWQzYzY2MmQxYWJiY2NiYTUyNDY2Y2E0OWYxOTAwMGZhYmRlN2QxMGJlNTAzYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGE0MzQ5ZjkxYmI1MjNmZTY4ZDhiZDM1MjM4YjQzNDczZjZiMTdkNjYzYmIwNDU3ZjQzMGZhOTlhZjI2MWI2ZiJ9"
+        },
+        {
+          "resource": "repo://src/lib/dofus-import/read.ts#L141-L226",
+          "version": "repo-lines-v1:sha256:2206a083eadf7783f18f608297bf281f33140a342a0f27dd4a915d4743cdca34:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NWUxZTQ5YjZlMjc4YmYyNWQ5YTM1ZjViN2JkNjc1MmI2OGYyYzI3NjA2ZDUwMzViMzg2OGMzZDQzNjRjYWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmMDFhYmVmNjhmZDBjMWQ2OTdjMzcwZWMxMjkzMzk4MmYzM2RiODc0MTQ4MDhhZTc5MDlmNGQ2MDRkMmM1ODgifQ"
+        },
+        {
+          "resource": "repo://src/lib/dofus-import/read.ts#L291-L314",
+          "version": "repo-lines-v1:sha256:a82a6cb91e7ce6e91654515827c9bf7e498e32e3ef44746d6dbc93d456415216:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3OTU1NzQ3NzQzM2MzMzVhOWVhMzExYzQwN2JlNWFmODkxNTYzNDEzZTJkODdjYzJkODY3NWQwNzMzYWM4YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2ZmM3YmY0NTk2MDdjYmM5NzQ0MWViNjVmODk5M2E1ODY3ODk4NzU1Yjg4NjBmMmY1ODkzYjVlNGI1ZWFkMGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5MGUwNDMyYzMyYTE2YjNjMDYzOTZkNjYxZjJiMzY2NGQ2ZmVjMWJjMWY2MDY5ZDZiNzY4MDQ1MDljNjgxODkifQ"
+        },
+        {
+          "resource": "repo://tests/unit/dofus-import-read.test.ts#L89-L180",
+          "version": "repo-lines-v1:sha256:1e1665835b8fb55258ae8ae0ca42012571c7e507aaffc877506bbbd4bfadc34d:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZGUxZDI5NTA3ZTcxMDE5MGE5Mzk3YzY2OGQxMzY2NmViNmI3YWM5ZGY0N2Y0ODk4NTRiZjVhYTNhMzU2YWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwOWRkZjRhN2JlMTMxOGNlMGI2Yzc1MTliMGIxNDRlZDdiZDgyM2Y5ZjAyNzYyODU0YjBjNTM0M2FmOThjOWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a93da00886eb4c089455418dd3c45483",
+      "statement": "A quest row is the text between the group column and its level, so the quest tracker to its left is ignored; same-named quests are narrowed by group and level, and a row is sure at score 0.9, or 0.8 with the right level, otherwise it keeps a crop for the member to review.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/dofus-import/client/engine.ts#L141-L144",
+          "version": "repo-lines-v1:sha256:e475a75e066ad9951ebef093c38cdb8e47418451b41674ccbb788f1987dd9bc4:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWNhY2I0YzY2ZTg0MTU2YmZkZTdmZTdlMDUyNzc3MTk3ZjAxNzRlZmQyMmVkMzFmYzZjMmI2NzE2YmQ1OTFjOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWI2MjQ1YmI2ODBkNzY0OTlkMDBkOTI3YWQ3ZmM0ZGI1ODk5ZjgzODg2MmU5ZTU0ZWY0NzNkZDEwMzNkZmQ4MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTU1N2I2OTU5M2Y3ZDA3OTljZjllYmYxOTg4YjM2M2VlNTZiYmM1Y2M4NjlmNWFjMmY0MTRiMTljZGVjNjBmOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWI0MTI5NTdlZWM3ZTA1MDJmZmE3NjdlMzhhOTJlNTM0NDQxYTcxMzI2NmE3NWZjZjZkMmQyNDBjM2E2N2UwNSJ9"
+        },
+        {
+          "resource": "repo://src/lib/dofus-import/read.ts#L189-L289",
+          "version": "repo-lines-v1:sha256:68ee46af12091c8f31eeaaa9a3daf02fbf4ceb21a2cf4d2a5728a8d98e58e4a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMWQ4YjVmM2E4ZTJhYTY1YjIxZDg5MjQ1ZmM5MDc4YzI3NjdiODQyZGQwOTIzZDdkYmYyYjkxNGQzZmFmN2I2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmNGMyOWI4YzNmODRkMzkxNTcwZTE0ZTQzMzI1MmMyMzJiZTMwZTJjMmViNjA4ZTFmMWZjY2E0NWI2N2RhNmUyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiZGRhNDg2N2M2NTI4MmI4ZmZhMzdjMWMyMDFkNzQxMTE4NTllODU1ZTBjZGE2OWE1ZWQ4OTQzOWZiM2U4MTM4In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_272424b4eec34b159abd66a9aaf541f4",
+      "statement": "An achievement counts as done only when the background right of its name is the green of a completed card, and a category under MISIONES at 100 % in the left menu completes every achievement in it.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/dofus-import/read.ts#L303-L356",
+          "version": "repo-lines-v1:sha256:3af4615465dec6cddd12357310b57eb064773592e23d40f5c3b9205635626d56:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllMzEzYzg3Yjc4NDU0MjFiMzZmNGMwYjE5ZWM2ZDVhNjE0ZGFkZmE3MDgyODllMGZmZTYzNjk3ODhhNTcxY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjMWUwNjcyMGQyYTEyZDUyNjBlMGQ3OTY1MWFjZWYxY2NjZjNlZTEyMjE3OTljNWQ2ZTg1MWU4YTE3YmQwY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxODdiOGIwNDYxZjY5M2JjYTkzNWU3ZThhODhkZjBlMWVkYzc4ZDk3MTdmNjc4OWM4MGVhNjcwYzYwMDM0YTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ce2e6085a3cd46dca542902cd8eaba0c",
+      "statement": "combine marks quests that were read surely or ticked, every quest of a group whose game count equals the catalog's, the quests completed achievements require, transitively through required achievements, and the prerequisites of marked quests, while a quest the member unticked is never marked.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/dofus-import/combine.ts#L30-L84",
+          "version": "repo-lines-v1:sha256:ff3558fa7f4e4d7d2c4c81f64a6738b56ec744c0b8b85cadb1f2589046a2268a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NmEwOTgwYjhjMGYzZjI3YmY4ZjRiMTk0NGNkMmRkZDQ1NjZiNzE3NmI1OTVhNzBhMjc2YTY2NDNkOWY4ODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2MDdhNGUyN2JlZTM0OGY2Y2NhNGVhMzBjMjc5ZGQxODVmMmQ2OTcwMDg5ODQ1MTE3NzAzZjhjODJjZDdhZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/dofus-import-view.test.ts#L97-L172",
+          "version": "repo-lines-v1:sha256:959a62f1217f46828a21ca92bd22af9f045bc92de0e420187b50f68ba2268bef:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNjI3ZDBkOWExZDVhNjU5OTY2ZDFiNzdmNDg3NmIxY2RiMjhmZWNlODM2YjFjMjdmODM5NTg0ZWI3NGYzOGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5717fbf019ef42f5bc9b6c24c6bb567f",
+      "statement": "saveQuests pulls the character's entries, leaves quests already done untouched, creates no import when nothing changes, otherwise uploads one done entry per new quest at the server's time in one undoable import, and on a partial failure lets a retry on the same character continue that import, restoring quests unticked since.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/dofus-import/client/save.ts#L25-L76",
+          "version": "repo-lines-v1:sha256:100414f2a62ed68c4251024324f86974ee078eec9425d0e4d4b00c52c2d8049f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViZDUwODZhYWM3MWJmNGRiNGY3MGM2MDk3ZmNmZThmNzI2ZjUwYTExMDNjYWE5ZTY5NmU1M2JlOWEyZGNkNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwMDA3ZTA0N2Q0Njg5ZDk0ZjIwOWM1OGExMGYzNjM3YmJmYmVkZjUwMWY4YmM5MDY1MDVlYzkyYzBhNzI5NGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/dofus-import-save.test.ts#L28-L201",
+          "version": "repo-lines-v1:sha256:a9c11eb882d32e2a67f7ef67f13a479bcc0eeaa6e4ca871c0596feba22dde810:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ZGZkNDZkZGZjMWQwYmEwY2NlZjQxNzllYzI0MWM5MWQ3ZTVkNjM0MTEzOWJkNWU5YzEzYjQ3MGE3MDNmMjA4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwYTFkMWQ2MGRkMjFhNTgwZjZkNzA4ODdkYjhlZDQ4Y2U2OTZiZmUwMmI3MDdlNWZmYjVkNjMwOTJlOTk4ZmJjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_c1b5ceb6aff04819b765c03bdbffccc4",
+      "statement": "The importer saves into the character passed in personaje, else the browser's active one, else the default or first writable character, and after a save that changed something pulls that character again when this browser is bound to it.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/cuenta/importar/page.tsx#L47-L52",
+          "version": "repo-lines-v1:sha256:807d2425105c3e0a08a3d4d010e6a1f1dabeabbed8c085212d8fe41305c50ace:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjNlMTRkNDc3MmQ4ZmRjOGI0MjNjNGY5ZmNkZDYxM2EyM2U2ZmQyMDRiZWNlMDU2OTNiZDc0NGE1M2UwYzk3MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjFlYzNhYTBhZGY4YmVlYTZhOTkyZmZmZDgwN2ExNWM5NzNlZmM1MmZjZDY1MDU5ZmU1YjM1NThhMGRlY2Q1MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzg5YzEwZjU2YjVmMGU2NDRiNDJiMWFmZmFhNGZiOGIyOTY2MTllNDBlM2IwM2VlYWQxNzNjY2FkYWE2ZjI1NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTM1ZGRhNDUxMjhhMjM4NmRhNmUzMDVmNDUyODdhMTE3Y2U3YmNiZTRiNDhhODQ0YTkyNTY3MjA3YzY4Y2Q0MiJ9"
+        },
+        {
+          "resource": "repo://src/components/dofus-import/Importer.tsx#L71-L131",
+          "version": "repo-lines-v1:sha256:75f5bea4338621d8952d32d87f8b99dd892c33db0aec33ef3888b634d6143f9f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhZTYwNzM4NWNhZDRkZjI4NWM5MmNiNDQ5NWVhZGRjYzBkZjBlYWI3OGFmOTg4ZjEwODAzMDg4MmRlODdjODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5N2RkYjViZTlkMzk1YmQ3OGQ2NzhiZjc4YTYxZTg5MTljYjRkMzk4MDE5NGM4MjI2ZTFlZjYzYzI0NmYwNzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwMDQ0Mzg1ZjMzZTg0OGM0MDY0NTU3YzBmYmQyZjQ4MGViNjA4ZGJkMGQ3OGQ1YzE5ZjMzYzlkN2YyYTIzZTkifQ"
+        },
+        {
+          "resource": "repo://tests/e2e/cuentas-importar.spec.ts#L37-L98",
+          "version": "repo-lines-v1:sha256:3e9a250fd93c0b02f5dd6cbee875035464641d64e6c586fe5fa3f88047bd357a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3M2VhY2ZjNDdkOThhNTA5NmUzN2EzZWI1OWQzYmZhZWY1NWU4MmY2NWUwZGFhYzdkNTQ4NGI0YzZjN2I4ZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzZWE4YjA1YTMyYTg4OWVhNTkwYWM3MzIzMzNkNTkxOTkxZjUxODk5YjJkMzFhOWNkNDgyOTk3MzkzNDM1ZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkMWQ4ZjljMjU4NzM1ZjRlNmJjODgxODAxOTkxOThjYTA1ZDI1MDU0ODAxZTc5NzlmN2U1NGVkZThlZTE1ZWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d2ab9aecdab2409397c42b233b313097",
+      "statement": "After a Premium member's first character, the welcome page with importar shows ImportOffer for that new character, linking to /cuenta/importar with the character and next or continuing with «Más tarde»; for another character or without Premium it redirects to next.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/cuenta/bienvenida/page.tsx#L1-L60",
+          "version": "repo-lines-v1:sha256:7ae934efc749f0dc980c11223744a6909a9ef9ff9d320f2cdac2f0434c852461:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyYWQwYjBhMjU1ODEyZmY1MTc0MDVlNzIwNWViYjA4Njc3YWQ4OTk0ODY0NTZmNGM3YWE2ZTg0MThlZjM5M2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiMTA2M2M0ZGVhNjhhMzgxNjYxMTBiYWQyZDMzOGI0ZDcyZTAyZDM3YmUwODE1YTc4NDUxZTk5MzMyZDZkZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1MWYxZjVlOWQ0Y2ExZjEwNDNkNzdiMTZmM2ZkMmUxNzVlMWI1NTM5YzM4YTYyYTRlNzQ3YWZkMjBkMjU2NjcifQ"
+        },
+        {
+          "resource": "repo://src/components/members/personaje/ImportOffer.tsx#L1-L42",
+          "version": "repo-lines-v1:sha256:c5eb637c938152280bf45c6066ee493a68ea209b919a14b5d48c495ddc5f612f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlMjFkZmM1MjcwYzQyNTBmYzFjYzZmNGI3YjI5ZGNiMzdmYWIyZTkxMTllYjk2ZDY5ZGE4ODhhMDhhMjgxNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/client/character.ts#L13-L49",
+          "version": "repo-lines-v1:sha256:7c2ccf9bcdcd1141f5b1bc0cffe86a3e715d81a1db0ba0dd4b055c5cc9e83e92:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YzI5MTljZWMzMzQyMmJlYjI5ODMwYzgzZTg0Yzg2NzBjZGIxNmE1MTZlZmY4NTNmNmY4MWQ5ZDA4ZTlmYTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM3YjI0ODliM2VlYThhYzhjY2I3NDkwMTc2NTEzNTBmODU0OWQ4MDA1ZWMwYTU4ZjcwNGIwYTI1ZGE5MDVlZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ODIxYzcxNDJiYjQ3YTk5YzI3OGE2MGVmYjQ3NjczYzZkZDdhZWNmMjkzMjk0ODFlODk3NTRiZjNhZjkzZDMifQ"
+        },
+        {
+          "resource": "repo://tests/e2e/cuentas-importar.spec.ts#L99-L130",
+          "version": "repo-lines-v1:sha256:1872e20ddfcc3351ecb8921fe8841ee91689d091fbbeb14908d1684fdf65689b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkZjYwZWUxNjIxNWE0MTRlYTczOGY4MmI0ZWFjMTY1YmQ5Nzg4NGU1NWZhMDJmZjY4OTlkYjZmNzE2MzA0MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1M2RlODI0ZmE0ZWNlMDI5MjgyMjRiZTc2Y2E5ZTk2NDA2YWY4MWNjYWI4OGE2NjI1Y2M0MmNkMWZiM2ZiY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1YTAwZjlkNjc4YzM2YjYzMTM2MmE1YmM3NTljMGIzN2I5ODM0OTM0YWIxOWFlZDg1NGRkMmQyNzNjN2Q4MWUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.4.3",
+    "at": "2026-12-28T09:00:29.921Z"
+  }
+}

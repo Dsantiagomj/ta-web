@@ -78,12 +78,14 @@ sources:
     resource: repo://src/lib/admin/slug.ts
   - id: openwiki-source-355927ee171fe71b0786ac63
     resource: repo://src/lib/content-date/rule.ts
-  - id: openwiki-source-54227c78b7c2e57bc6f3d29b
-    resource: repo://src/lib/dofusdb/fetch-quest-data.ts
   - id: openwiki-source-1addf1a05f8d53fe7dea95d6
     resource: repo://src/lib/dofusdb/map-items-monsters.ts
+  - id: openwiki-source-09d6fe64c97ce6ea0a1d16e8
+    resource: repo://src/lib/dofusdb/refresh-game-data.ts
   - id: openwiki-source-4ce5bfd40fc86e2e8680d71f
     resource: repo://src/lib/dofusdb/refresh-quests.ts
+  - id: openwiki-source-6db3ccd18a59285a1de3186c
+    resource: repo://src/lib/dofusdude/fetch-quest-data.ts
   - id: openwiki-source-26f879dfb0558760e684c2f7
     resource: repo://src/lib/game-data/strings.ts
   - id: openwiki-source-4b87b2bd0648fe28c52dc5e5
@@ -134,10 +136,10 @@ sources:
     resource: repo://tests/unit/quest-guides-collection.test.ts
   - id: openwiki-source-6678095e74d244708e64ddd4
     resource: repo://tests/unit/quests-collection.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # Collections and access
@@ -155,7 +157,7 @@ The config also registers six globals: `dofus-guides-index`, the intro of the `/
 
 The whole list is also wrapped in `withRestLimits` (`src/collections/rest-limits.ts`), which adds a `beforeOperation` hook to every collection. For a REST or GraphQL read without a panel account (GraphQL itself is disabled in the config, see [Payload config](payload-config.md)) it caps `depth` (1 when absent, never above 2), caps `limit` at the collection's maximum (10 for checklists, 25 for the other editorial collections, 100 for the rest; `0` becomes that maximum) and turns pagination back on. Panel accounts and the local API the pages render with are not capped. The site host already answers 404 to the REST API in production, so this covers the panel host and dev. Separately, `maxDepth: 3` in the config caps every read, local API included.
 
-The eight game data collections are copies of DofusDB that only the refresh writes; six of them (quests, items, monsters, dungeons, NPCs and achievements) let a panel account edit a «Corrección de Torre» group on top, and subareas and achievement categories are fully read-only. The four achievement collections are described in [Achievement data model](../achievements/achievement-data.md), the Dofus guides in [Dofus guide data model](../dofus-guides/dofus-guide-data.md) and the checklists in [Checklist data and import](../checklists/checklist-data.md). Roles, delete protection and locked fields, which cut across the editorial collections, are in [Admin panel](admin-panel.md). Standalone pages are in [Standalone pages](../pages/standalone-pages.md), and the class and dungeon pages in [Class and dungeon pages](../pages/class-and-dungeon-pages.md).
+The eight game data collections are copies of the game's data that only the refresh writes; six of them (quests, items, monsters, dungeons, NPCs and achievements) let a panel account edit a «Corrección de Torre» group on top, and subareas and achievement categories are fully read-only. The four achievement collections are described in [Achievement data model](../achievements/achievement-data.md), the Dofus guides in [Dofus guide data model](../dofus-guides/dofus-guide-data.md) and the checklists in [Checklist data and import](../checklists/checklist-data.md). Roles, delete protection and locked fields, which cut across the editorial collections, are in [Admin panel](admin-panel.md). Standalone pages are in [Standalone pages](../pages/standalone-pages.md), and the class and dungeon pages in [Class and dungeon pages](../pages/class-and-dungeon-pages.md).
 
 ## Users: panel accounts
 
@@ -239,31 +241,32 @@ The item and monster rows point at Payload IDs, so a guide can show names and ic
 
 ### How quests are filled
 
-Apart from Torre's correction, the only writer is the DofusDB refresh, `pnpm data:refresh` (`scripts/refresh-game-data.ts`, which loads its task from `scripts/refresh-game-data-task.ts`, with `pnpm data:quests` kept as an alias). It downloads every quest from the public DofusDB API, looks up the start NPCs, maps, sub-areas, areas, achievements and the monsters the quests name, downloads the whole item catalog, and upserts each quest by `dofusId` with `refreshQuests` from `src/lib/dofusdb/refresh-quests.ts`. Items and monsters are written first, because rewards and needs point at their Payload IDs. A first pass over the quests creates or updates the quest fields; a second pass links `prerequisites` once every quest has a Payload ID. A rerun with the same data writes nothing, a row that fails to save is counted and skipped, and the refresh never deletes a quest. The pipeline, the prerequisite rule and how to run it safely are in [DofusDB game data refresh](../data/dofusdb-refresh.md).
+Apart from Torre's correction, the only writer is the game data refresh, `pnpm data:refresh` (`scripts/refresh-game-data.ts`, which loads its task from `scripts/refresh-game-data-task.ts`, with `pnpm data:quests` kept as an alias). It reads the newest complete dofusdude release of the game's data files (`fetchLatestGameData` in `src/lib/dofusdude/fetch-quest-data.ts`): every quest with its start NPCs, maps, sub-areas, areas and achievements, and the whole item and monster catalogs. The IDs are the game's own, the same DofusDB used, so `dofusId` keeps its name. It upserts each quest by `dofusId` with `refreshQuests` from `src/lib/dofusdb/refresh-quests.ts`. Items and monsters are written first, because rewards and needs point at their Payload IDs. A first pass over the quests creates or updates the quest fields; a second pass links `prerequisites` once every quest has a Payload ID. A rerun with the same data writes nothing, a row that fails to save is counted and skipped, and the refresh never deletes a quest. The pipeline, the prerequisite rule and how to run it safely are in [Game data refresh](../data/dofusdb-refresh.md).
 
 `tests/unit/quests-collection.test.ts` pins the slug, the field shapes (the `rewards` and `needs` groups included) and the access functions. `tests/integration/quests-access.test.ts` checks the rules at runtime: an anonymous request can `find` and `findByID`; a panel user gets `Forbidden` on create and delete; a create with `overrideAccess: true` stores prerequisites, start positions and `refreshedAt`. `tests/integration/torre-corrections.test.ts` checks that a panel update changes only the correction and a refresh never touches it.
 
-## Items and monsters: DofusDB catalog data
+## Items and monsters: game catalog data
 
-`src/collections/Items.ts` defines `items` and `src/collections/Monsters.ts` defines `monsters`. `items` holds the whole DofusDB item catalog (about 21,500 items), not only the ones quests name, so a guide can point at any item. `monsters` also holds the whole DofusDB monster catalog: the ones quests name and the ones a guide's fight blocks name. Both sit under "Datos del juego", use `name` as the title, are wrapped in `withTorreCorrection` (the panel edits only the correction, with name, level, image and «hidden» for both) and are otherwise written only by the refresh.
+`src/collections/Items.ts` defines `items` and `src/collections/Monsters.ts` defines `monsters`. `items` holds the whole item catalog of the game files (about 21,500 items; only `ItemData` and `WeaponData` rows of `items.json`), not only the ones quests name, so a guide can point at any item and the panel's item picker searches it (see [Item picker](dofusdb-item-picker.md)). `monsters` also holds the whole monster catalog: the ones quests name and the ones a guide's fight blocks name. Both sit under "Datos del juego", use `name` as the title, are wrapped in `withTorreCorrection` (the panel edits only the correction, with name, level, image and «hidden» for both) and are otherwise written only by the refresh.
 
 | Field | `items` | `monsters` | Notes |
 |---|---|---|---|
 | `dofusId` | yes | yes | Required, unique and indexed number |
 | `name` | yes | yes | Required, localized; the refresh falls back to French, then to `Objeto <id>` or `Monstruo <id>` |
 | `level` | yes | no | Optional number |
-| `typeId` | yes | no | Optional DofusDB item type ID. Quest items have their own types (in the fixtures, 129, 133 and 155) |
-| `superTypeId` | yes | no | Optional DofusDB item supertype ID, read from the `type` object DofusDB attaches to each item. Supertype 14 is quest items, the whole family those types belong to; the guide fill leaves them out of a guide's needs list |
-| `iconId` | yes | yes | Optional number. For items it is DofusDB's `iconId`; for monsters, DofusDB's `gfxId` |
+| `typeId` | yes | no | Optional game item type ID. Quest items have their own types (in the fixtures, 129, 133 and 155) |
+| `typeName` | yes | no | Optional localized type name («Piel», «Sombrero»), from the game's item types; the item picker shows it to tell apart items with the same name (migration `20261227_203638_items_type_name`) |
+| `superTypeId` | yes | no | Optional game item supertype ID, read from the item's type in the game's item types table. Supertype 14 is quest items, the whole family those types belong to; the guide fill leaves them out of a guide's needs list |
+| `iconId` | yes | yes | Optional number. For items it is the game's `iconId`; for monsters, its `gfxId` |
 | `image` | yes | yes | Upload to `media` ("Icono" for items, "Imagen" for monsters), imported once by the refresh |
-| `levels` | no | yes | The level of each grade, in DofusDB's order (`hasMany` number) |
-| `boss`, `archmonster` | no | yes | Checkboxes from DofusDB's `isBoss` and `isMiniBoss` |
+| `levels` | no | yes | The level of each grade, in the game's order (`hasMany` number) |
+| `boss`, `archmonster` | no | yes | Checkboxes from the monster's boss and archmonster flags (`m_flags`, `src/lib/dofusdude/monster-flags.ts`) |
 | `subAreaId` | no | yes | The first subarea the monster lives in; its name and area come from `subareas` |
 | `refreshedAt` | yes | yes | Optional date, set by the refresh |
 
 The four monster fields after `image` feed the souls checklist (see [Souls checklist](../checklists/souls-checklist.md)).
 
-The refresh imports into Media, once, the icons of the items and the images of the monsters that a quest, an achievement or a guide shows, keyed by `media.gameAsset`; `iconId` keeps the DofusDB ID it came from. Nothing is loaded from DofusDB or Ankama when the site serves a page (AGENTS.md). See [DofusDB refresh](../data/dofusdb-refresh.md).
+The refresh imports into Media, once, the icons of the items and the images of the monsters that a quest, an achievement or a guide shows, from the same dofusdude release, keyed by `media.gameAsset`; `iconId` keeps the game image ID it came from. Nothing is loaded from dofusdude, DofusDB or Ankama when the site serves a page (AGENTS.md). See [Game data refresh](../data/dofusdb-refresh.md).
 
 `tests/unit/game-data-collections.test.ts` pins both collections' slugs, titles, group, field shapes and the access object. `tests/integration/game-data-access.test.ts` checks the rules at runtime: an anonymous request can `find` and `findByID`, and a panel user cannot create or delete.
 
@@ -286,7 +289,7 @@ Two more game data collections, written by the same refresh:
 | `renderRight`, `renderLeft` | upload to `media` | The NPC render facing right (next to the guide title on desktop) and facing left (right of the title on mobile) |
 | `refreshedAt` | date | Set by the refresh |
 
-The renders are imported into `media` once, keyed by `gameAsset`; nothing is loaded from DofusDB when a page is served. A new look imports new renders and keeps the old ones. See [DofusDB game data refresh](../data/dofusdb-refresh.md).
+The renders are imported into `media` once, keyed by `gameAsset`; nothing is loaded from DofusDB when a page is served. A new look imports new renders and keeps the old ones. See [Game data refresh](../data/dofusdb-refresh.md).
 
 ## Editorial collections share one config
 
@@ -310,7 +313,7 @@ The fields. `quest`, `title` and `slug` sit above three unnamed tabs: «Contenid
 | Field | Type | Notes |
 |---|---|---|
 | `questContext` | `ui` | Stores nothing: the card at the top (`QuestContext`) that says in which step and path of its achievement the guide's quest goes (see [Panel dashboard and editing aids](panel-editing-aids.md)) |
-| `quest` | relationship to `quests` (single) | Optional; the one DofusDB quest the guide covers, labelled "Misión de DofusDB". In the main area (not the sidebar), right under the context card and above the tabs, with the `QuestAutofill` component as its description and the «Buscar la misión» button (`QuestPickButton`) after its input. Locked once set (`lockedOnceSet('quest')`): only an admin changes it |
+| `quest` | relationship to `quests` (single) | Optional; the one game quest the guide covers, labelled "Misión del juego". In the main area (not the sidebar), right under the context card and above the tabs, with the `QuestAutofill` component as its description and the «Buscar la misión» button (`QuestPickButton`) after its input. Locked once set (`lockedOnceSet('quest')`): only an admin changes it |
 | `title` | text | Required, localized; validated by `validateGuideTitle` |
 | `slug` | text | «Dirección en la web». Required, unique and indexed, not localized (the URL is the same in every language); validated by `validateGuideSlug`; in the sidebar with the full address shown live (`slugAdmin`) |
 | `summary` | group | `prerequisites` (localized textarea), `needs` (group, below), the rewards (below), `startNpc` (localized text), `startX`, `startY` (numbers), and `zone` (localized text) and `level` (number), which override DofusDB's in the guide's subtitle, search and quest card when set |
@@ -380,7 +383,7 @@ The `dofus-guides-index` global (`src/globals/DofusGuidesIndex.ts`) has one loca
 
 ## Checklists: editorial routes with drafts
 
-`checklists` (`src/collections/Checklists.ts`) holds Torre's step-by-step checklist for each Dofus, rendered at `/<slug>` and listed on `/checklists`. It shares the editorial read rules, drafts with up to 50 versions and live preview; delete uses `adminOrNotImported('importSnapshot')`, and the collection cannot be duplicated because a copy would share its step identifiers. It mounts only the `GET /api/checklists/poster-progress` endpoint; a checklist's steps and Objetos load through the site's own routes (see [Checklist page](../checklists/checklist-page.md)). A checklist is either a steps or a souls checklist (`kind`). Its steps, validation rules and import are in [Checklist data and import](../checklists/checklist-data.md).
+`checklists` (`src/collections/Checklists.ts`) holds Torre's step-by-step checklist for each Dofus, rendered at `/<slug>` and listed on `/checklists`. It shares the editorial read rules, drafts with up to 50 versions and live preview; delete uses `adminOrNotImported('importSnapshot')`, and the collection cannot be duplicated because a copy would share its step identifiers. It mounts two endpoints, `GET /api/checklists/poster-progress` for the index posters and `GET /api/checklists/guide-needs` for the panel's «Lo que piden las guías» (see [Step needs from quest guides](../checklists/needs-from-guides.md)); a checklist's steps and Objetos load through the site's own routes (see [Checklist page](../checklists/checklist-page.md)). A checklist is either a steps or a souls checklist (`kind`). Its steps, validation rules and import are in [Checklist data and import](../checklists/checklist-data.md).
 
 ## Standalone pages
 
@@ -392,7 +395,7 @@ The `dofus-guides-index` global (`src/globals/DofusGuidesIndex.ts`) has one loca
 
 ## Game data refreshes
 
-`game-data-refreshes` (`src/collections/GameDataRefreshes.ts`, «Refrescos de datos») is the log of every DofusDB refresh: `startedAt`, `finishedAt`, `status`, `trigger` (who started it), `requestedBy`, a text `report`, an `error` and a hidden JSON `summary`, all read-only. Panel accounts read it; nobody creates, updates or deletes it through the API, because only the refresh writes its rows. A running row also works as the lock that stops two refreshes at once. See [DofusDB game data refresh](../data/dofusdb-refresh.md).
+`game-data-refreshes` (`src/collections/GameDataRefreshes.ts`, «Refrescos de datos») is the log of every game data refresh: `startedAt`, `finishedAt`, `status`, `trigger` (who started it), `requestedBy`, a text `report`, an `error` and a hidden JSON `summary`, all read-only. Panel accounts read it; nobody creates, updates or deletes it through the API, because only the refresh writes its rows. A running row also works as the lock that stops two refreshes at once. See [DofusDB game data refresh](../data/dofusdb-refresh.md).
 
 ## Redirects
 
@@ -415,6 +418,6 @@ See [Database and migrations](../data/database.md) and [Test suites](../testing/
 - [Writing a quest guide](guide-authoring.md)
 - [Guide body blocks](blocks.md)
 - [Achievement data model](../achievements/achievement-data.md)
-- [DofusDB game data refresh](../data/dofusdb-refresh.md)
+- [Game data refresh](../data/dofusdb-refresh.md)
 - [Database and migrations](../data/database.md)
 - [Test suites](../testing/test-suites.md)

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d0bc50b372203326d2b0fc382affe1bdfbd0182f6f354ed5a10b6626ef419249",
+  "pageVersion": "sha256:63bd42ae53b19504b4ee5c48c9f2f092fcde8a3808678767cb4fea6a32a14670",
   "claims": [
     {
       "id": "claim_57971957a9d04e739c660d787e98731d",
@@ -240,15 +240,19 @@
     },
     {
       "id": "claim_52b68cae9ec9437cab29def8abd9ef49",
-      "statement": "pnpm games:images builds the catalogs and round images from DofusDB by hand, uploads them with --upload to the R2 bucket under juegos/ skipping existing ones, and writes the entry art to public/img/juegos, so the site never calls DofusDB during play.",
+      "statement": "pnpm games:images builds the catalogs and round images by hand, from the latest dofusdude release for the data and the monster and item drawings and from DofusDB for the map screenshots, uploads them with --upload to the R2 bucket under juegos/ skipping existing ones, and writes the entry art to public/img/juegos, so the site calls nothing outside during play.",
       "evidence": [
         {
-          "resource": "repo://package.json#L58-L58",
-          "version": "repo-lines-v1:sha256:4dc8cfacd54b23c640d8adf4dca2f1aa4a26ef27f6ae8e4a3b4dab3d11e406ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRjOGNmYWNkNTRiMjNjNjQwZDhhZGY0ZGNhMmYxYWE0YTI2ZWYyN2Y2YWU4ZTRhM2I0ZGFiM2QxMWU0MDZhYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRjOGNmYWNkNTRiMjNjNjQwZDhhZGY0ZGNhMmYxYWE0YTI2ZWYyN2Y2YWU4ZTRhM2I0ZGFiM2QxMWU0MDZhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmJjM2E3N2ZjZGMyMzliODZjYjU2YzgwOTUxODA5NmYwODY3NjJmMTBiZTgxODRkZDY3YTBjNmM5OGU5ODcyYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzM2MDJlZGIwM2VjYWEzZDk2YmQ5NDBiOTQxNjQwY2IxZDcwZDQ1MDhiNzQ1NGVjYjI3MjA2N2NhYjkyMzA5YiJ9"
+          "resource": "repo://package.json#L37-L37",
+          "version": "repo-lines-v1:sha256:4dc8cfacd54b23c640d8adf4dca2f1aa4a26ef27f6ae8e4a3b4dab3d11e406ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRjOGNmYWNkNTRiMjNjNjQwZDhhZGY0ZGNhMmYxYWE0YTI2ZWYyN2Y2YWU4ZTRhM2I0ZGFiM2QxMWU0MDZhYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRjOGNmYWNkNTRiMjNjNjQwZDhhZGY0ZGNhMmYxYWE0YTI2ZWYyN2Y2YWU4ZTRhM2I0ZGFiM2QxMWU0MDZhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWVmZjI1ZmZhMTZkNTE3MDU3YTI0N2ZjNDI0NTU3NTFmYWI3Y2M4MDY5MjY1ZmQ5NjMzYzYyNzFjNzhhZWYwMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmQ4M2Y1MDM1NjZmYzVlMWU4NmYyMDMzZGE3ODgzM2UwZGI4NTYwZmRkM2JlYmRlMzk4ZmNlNGVlNWE0MGE4ZSJ9"
         },
         {
-          "resource": "repo://scripts/build-game-images.ts#L1-L12",
-          "version": "repo-lines-v1:sha256:be1e45d59b3a8aa589440d74f513ff51d3583f77b7b6bfdcbf9784cbf2f18cf0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllYjk4ZmM3OTgxMjJiMDRhMDNjMWYwYzQ4N2E3MzU1OTE5MzA5M2FkYmFlNmQzY2ExMWQxNzMzMmRkODZjNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMmQ1MWVkMmM2MzllNDEwYWY5NjZlZmU2MWVhMTQ2MjQyN2ZjOGQxYTlhZTg0YTM2NjQ5NjEwN2I1MjgzZjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwNzMwYjg2OGVjNDkzYWY1MDljZDQ3NTUyNGJhMTdlZmQ3OWFhMjQ3NTcwYmM0ZWNkMjcxN2QxMThlMzg0YmIifQ"
+          "resource": "repo://scripts/build-game-images.ts#L1-L13",
+          "version": "repo-lines-v1:sha256:358634412fd3c03b98b5e7a91bdbb499c060dd6012295e883a55696f2a3a9577:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5ZjQ2Zjc2Njk1ZDcwNDI4ODhjN2NmYjgyNDY5OTk2MmIzMDcxNDI3YzZkOTYwMDgxMmY3MzA5YmU3MTFlZDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMmQ1MWVkMmM2MzllNDEwYWY5NjZlZmU2MWVhMTQ2MjQyN2ZjOGQxYTlhZTg0YTM2NjQ5NjEwN2I1MjgzZjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwNzMwYjg2OGVjNDkzYWY1MDljZDQ3NTUyNGJhMTdlZmQ3OWFhMjQ3NTcwYmM0ZWNkMjcxN2QxMThlMzg0YmIifQ"
+        },
+        {
+          "resource": "repo://scripts/build-game-images.ts#L73-L106",
+          "version": "repo-lines-v1:sha256:a968cd66e33d846a881841b5c53eb3e66cbc2f1a850fc8f8f918ae4a269a0000:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYzdlNzlhYzhmOTVlNDZlZGJlNWU5NDI0ZDkwMzYxZjk4ZGZlODIxYzBjZDdiZjRhOWRiNzYyNzkzMGIwZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmZjhiZTFmMmU5OWEwZTZjODg0ODliNTgyY2Y3ZGJiMjk3NTBjZDQzNmY1NDQ5Y2M5NWY3ZWU0YWViYWNjMzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwYzAyZGMzZTVlNjQ2ODI5NjAwNTNjODg4YjgzNTkzZDI2Yzk5NTAzZDI0ZWI4ODRmMjhhNmU1NTQ2Mjc1ZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxYmQ2MjBkNGIwMzFhNDdjZGFmYjViYWQ5NWI1ODM3N2JlYmEwYTAwOGFmMDYyMzAzYTBiY2ZhODQzZjgxZWIifQ"
         }
       ]
     },
@@ -269,6 +273,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-25T09:00:32.948Z"
+    "at": "2026-12-28T09:00:29.921Z"
   }
 }

@@ -10,6 +10,8 @@ sources:
     resource: repo://next.config.ts
   - id: openwiki-source-dca604e662a0d79c401fba6f
     resource: repo://src/lib/site/csp.ts
+  - id: openwiki-source-d135822e403979be6e0b4d35
+    resource: repo://src/lib/site/reader-headers.ts
   - id: openwiki-source-7f135c28b19dea5b6aa48c68
     resource: repo://src/lib/site/security-headers.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
@@ -32,10 +34,10 @@ sources:
     resource: repo://tests/unit/proxy-csp.test.ts
   - id: openwiki-source-a768e820e78cd4215f3d23bb
     resource: repo://tests/unit/security-headers.test.ts
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # Security headers and Content-Security-Policy
@@ -44,7 +46,7 @@ An external audit on 2026-12-07 found the site's responses without security head
 
 ## Fixed headers: `next.config.ts`
 
-`src/lib/site/security-headers.ts` defines them and `securityHeaders()` returns them as `next.config.ts` `headers()` rules, merged with the public image cache rules (`publicImageHeaders`) and the `/buscar` CDN cache rule (`searchPageHeaders`, `src/lib/site/edge-cache.ts`):
+`src/lib/site/security-headers.ts` defines them and `securityHeaders()` returns them as `next.config.ts` `headers()` rules, merged with the public image cache rules (`publicImageHeaders`), the screenshot reader rule (`readerHeaders`, `src/lib/site/reader-headers.ts`: the Tesseract files under `/lector/7.0.0`, a folder named after the tesseract.js version, are `public, max-age=31536000, immutable`, so the browser downloads those few megabytes once; see [Import from Dofus screenshots](../members/dofus-import.md)) and the `/buscar` CDN cache rule (`searchPageHeaders`, `src/lib/site/edge-cache.ts`):
 
 | Header | Value | Where |
 |---|---|---|
@@ -72,7 +74,7 @@ An external audit on 2026-12-07 found the site's responses without security head
 | `default-src` | `'self'` | Everything else falls back to the site itself |
 | `script-src` | `'self' 'unsafe-inline'`, plus `https://challenges.cloudflare.com` on `/entrar` and its sub-paths (`loadsTurnstile`), plus `'unsafe-eval'` only under `NODE_ENV=development` | Only the sign-up, resend and recovery screens load the Turnstile script (see [Member screens](../members/member-screens.md)); `next dev` reloads with `eval` |
 | `style-src` | `'self' 'unsafe-inline'`, `https://www.gstatic.com` | Next, Payload and components write `style="…"`; Chrome's page translator injects its styles |
-| `img-src` | `'self'`, the `MEDIA_BASE_URL` origin, `https://api.dofusdb.fr`, `https://lh3.googleusercontent.com`, `https://cdn.discordapp.com`, `https://translate.google.com`, `https://www.gstatic.com`, `data:`, `blob:` | Media files (the `/api/media/file/<name>` 301 lands there and counts as an image), the panel's item picker icons not yet in Media (see [DofusDB item picker](../cms/dofusdb-item-picker.md)), the profile pictures Google and Discord return at sign-in, the icons of Chrome's translator (visitors who do not read Spanish), upload previews in the panel |
+| `img-src` | `'self'`, the `MEDIA_BASE_URL` origin, `https://api.dofusdu.de`, `https://lh3.googleusercontent.com`, `https://cdn.discordapp.com`, `https://translate.google.com`, `https://www.gstatic.com`, `data:`, `blob:` | Media files (the `/api/media/file/<name>` 301 lands there and counts as an image), the panel's item picker icons not yet in Media (see [Item picker](../cms/dofusdb-item-picker.md)), the profile pictures Google and Discord return at sign-in, the icons of Chrome's translator (visitors who do not read Spanish), upload previews in the panel |
 | `font-src` | `'self'` | `next/font/local` |
 | `connect-src` | `'self'`, the `MEDIA_BASE_URL` origin, the Umami origin, plus `ws:` and `wss:` in development | The API, the search index and the panel are the site's own; the panel fetches media files when it edits a document with images; DofusDB and the Twitch worker are called by the server, not the browser |
 | `frame-src` | `'self'`, `https://www.youtube-nocookie.com`, `https://challenges.cloudflare.com` | The panel's live preview frames `/vista-previa`, the video facade embeds YouTube on click, Turnstile for member accounts |

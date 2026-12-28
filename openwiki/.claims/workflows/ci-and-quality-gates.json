@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:431a34c5486b1793282c3858439309a364629a369c17a26edab0b198f8c0a329",
+  "pageVersion": "sha256:af1b753d0504ff58fe46929ca3a2df6d4c94a65bcf1249d046ff5264c022fe4a",
   "claims": [
     {
       "id": "claim_cb74801dca844af99590395d68fa512d",
@@ -24,11 +24,11 @@
     },
     {
       "id": "claim_0bb8ceb92f7a4ada9d202131e09404e3",
-      "statement": "gga reviews code, styles and Markdown against AGENTS.md and the docs/agents/ area files with the Claude provider by default, excludes generated files, the third-party agent skills in .claude/skills/ and docs/research/url-map.md, and treats ambiguous verdicts as failures.",
+      "statement": "gga reviews code, styles and Markdown against AGENTS.md and the docs/agents/ area files with the Claude provider by default, excludes generated files, the third-party agent skills in .claude/skills/, the tesseract.js reader in public/lector/ and docs/research/url-map.md, and treats ambiguous verdicts as failures.",
       "evidence": [
         {
-          "resource": "repo://.gga#L1-L28",
-          "version": "repo-lines-v1:sha256:a036020b3569e2c0a80bc4b0958df107dac3a5ec11e9c1c0f78984326c0a2a42:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyN2NjYThkZjdhNWFlOTg2OGIyZGUzMzZmODc0MGQzNWQyYjQ0Yjc0M2E2NTc5ZWFiMmVhMmJjMDIzMzAzNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4NjE5ZmFmZDFhNDA0M2FmY2MyZWQzMzNiYzZhNDVkZDFmNjc0YjFjODUwODdlZTViNTA3MzRiNDg4MzVkZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://.gga#L1-L29",
+          "version": "repo-lines-v1:sha256:b2a5cbd3b81c90aaa34a343e6719e1ac944ded15437632b48654269aab51e83f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyN2NjYThkZjdhNWFlOTg2OGIyZGUzMzZmODc0MGQzNWQyYjQ0Yjc0M2E2NTc5ZWFiMmVhMmJjMDIzMzAzNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4NjE5ZmFmZDFhNDA0M2FmY2MyZWQzMzNiYzZhNDVkZDFmNjc0YjFjODUwODdlZTViNTA3MzRiNDg4MzVkZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -220,7 +220,7 @@
       "evidence": [
         {
           "resource": "repo://scripts/ci/ci-scope.ts#L1-L80",
-          "version": "repo-lines-v1:sha256:de2fa468f04fe2fdfde136f939a35d5b2dfa46bbc7a6e2b87136c2d87ea59d9f:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmMWE5YzFkNDAxNzY0NzAyYjY1MzgxOWVkNmUyZmI1NjQ5NDcwZGViYzc3MGIzMWU2MjY4MjljZDUzM2RmMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxNGFmZmQzM2U0OWY3NGQxNmM4NjY3MTIwZTk5ZGI0ZTA0NTkwOTIxZGNiYmI2OWI5ODZmNTMwZTYwN2JiNzUifQ"
+          "version": "repo-lines-v1:sha256:5ba84284abb7c6171c0aeea8c1260e053f2e27a002ad22bd47e1a26fc43af14c:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmMWE5YzFkNDAxNzY0NzAyYjY1MzgxOWVkNmUyZmI1NjQ5NDcwZGViYzc3MGIzMWU2MjY4MjljZDUzM2RmMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxNGFmZmQzM2U0OWY3NGQxNmM4NjY3MTIwZTk5ZGI0ZTA0NTkwOTIxZGNiYmI2OWI5ODZmNTMwZTYwN2JiNzUifQ"
         },
         {
           "resource": "repo://tests/unit/ci-scope.test.ts#L1-L170",
@@ -258,11 +258,11 @@
     },
     {
       "id": "claim_65a97e5bb9d841ca8304b8cee6e0825c",
-      "statement": "The offline scope lists scripts/import/, scripts/hooks/, scripts/redirects/ and scripts/links-audit/, the release review, changelog, news-plan, seed-site-copy, refresh-game-data, dungeon-notes, links-audit, payload-script, media-sizes, zone-backgrounds, create-migration, migration-snapshots and stale-pages-notice scripts, the build-* image scripts, vitest.coverage.mts with the Vitest configs, and renovate.json.",
+      "statement": "The offline scope lists scripts/import/, scripts/hooks/, scripts/redirects/ and scripts/links-audit/, the release review, changelog, news-plan, seed-site-copy, refresh-game-data, dungeon-notes, links-audit, payload-script, media-sizes, old-game-images, zone-backgrounds, create-migration, migration-snapshots and stale-pages-notice scripts, the build-* image scripts, vitest.coverage.mts with the Vitest configs, and renovate.json.",
       "evidence": [
         {
-          "resource": "repo://scripts/ci/ci-scope.ts#L29-L45",
-          "version": "repo-lines-v1:sha256:a41c95c08cdf452f999c6d6f2cb6427f6d7fa6b751e5fe24230a2b18ba269c52:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkYWM1MGFkZDBlNWJlMDUzMzA2ZTkwYTYyNmEzZmJlZTgzMGVhN2Y2MjQzM2IyZmM0N2I4YzIxNzc4ODI4YWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwOTNkMWUxYTdmMGFjZWU0YTNjZWU5OWVlZDZhZjc4N2IzZGRhMGU2NWQxMDdhMmY4ZjFiZjIyODA4ZGNhZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0ODQ2ODJmMzg0YjA0YzgwYWNhNmYzN2ViYzBlZTIyMjM1NmJlYTRiYjAwMWZhZDYxMDFmZGQ0MTE3ZDBjNmYifQ"
+          "resource": "repo://scripts/ci/ci-scope.ts#L29-L46",
+          "version": "repo-lines-v1:sha256:45eb4e3258668e6d6a769cc76977c98cc3f7bfab0513e7f0ede7eadb7f10c1c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkYWM1MGFkZDBlNWJlMDUzMzA2ZTkwYTYyNmEzZmJlZTgzMGVhN2Y2MjQzM2IyZmM0N2I4YzIxNzc4ODI4YWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwOTNkMWUxYTdmMGFjZWU0YTNjZWU5OWVlZDZhZjc4N2IzZGRhMGU2NWQxMDdhMmY4ZjFiZjIyODA4ZGNhZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwMjQ0MWE2YjI0YjIyZWFkYjAzYTY1ZWIwM2NkOGJkNDg2ZDE5NjA4MWU4MDRjMzFhZDQwYTliYTMxYzNjMjEifQ"
         }
       ]
     },
@@ -431,8 +431,8 @@
       "statement": "The gga hook concatenates AGENTS.md and every docs/agents/*.md file into gga-rules.md inside the git directory and exports its path as GGA_RULES, which .gga uses as RULES_FILE, so each commit is reviewed against every area's rules.",
       "evidence": [
         {
-          "resource": "repo://.gga#L19-L21",
-          "version": "repo-lines-v1:sha256:1af33efbfd11756ddef282e61d24965e8aafce5ac4d20bbcd89aa7758e9177db:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Y4MGM4YWMxOWQyMzU1NjFhYjlhZGYxMmM0NTJiMWNhNGZhMzQwNWU2MjI3Yzg3NmE0MWQyNTExOWJjMTMyOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzY3Njc4YTg2ZjQ2MWFkZjkyY2JiZWUyN2VjOTcwZGY3MDRiYjFmZTMyOTc5ZTg2YWIwNDI4NDY0MTExZGYzNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzdjZWRmMzUzYmQ0OTczMTYwYWJhNWJlNmRkYzExNTA2NmFiMzU3OTRjY2M1YzVkNTRlNTIwMmE1YTU4NDI3YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTUzN2ZiZTEwOGYzOTMwMDYxNmEzMDJkN2E5ODE2MTg3NTM3ZDUyOGYwYzZjYmRhM2VmZjVlNjJiN2YxMzQ0NCJ9"
+          "resource": "repo://.gga#L20-L22",
+          "version": "repo-lines-v1:sha256:1af33efbfd11756ddef282e61d24965e8aafce5ac4d20bbcd89aa7758e9177db:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Y4MGM4YWMxOWQyMzU1NjFhYjlhZGYxMmM0NTJiMWNhNGZhMzQwNWU2MjI3Yzg3NmE0MWQyNTExOWJjMTMyOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzY3Njc4YTg2ZjQ2MWFkZjkyY2JiZWUyN2VjOTcwZGY3MDRiYjFmZTMyOTc5ZTg2YWIwNDI4NDY0MTExZGYzNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTBhOTY4ODcwZjVlNDkyN2YyODMxMWZjNDI1ZTU0OTA5NTA0NDE0YzBmMTEwNGRmY2U1MmE5MjVlMTUwNzdhMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTUzN2ZiZTEwOGYzOTMwMDYxNmEzMDJkN2E5ODE2MTg3NTM3ZDUyOGYwYzZjYmRhM2VmZjVlNjJiN2YxMzQ0NCJ9"
         },
         {
           "resource": "repo://scripts/hooks/gga-review.sh#L15-L20",
@@ -475,6 +475,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-27T09:00:26.865Z"
+    "at": "2026-12-28T09:00:29.921Z"
   }
 }

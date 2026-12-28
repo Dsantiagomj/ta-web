@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5a17ec975df41352331a5c956cb58335bdb15c3eb6b1b680e0048fc7c59f3750",
+  "pageVersion": "sha256:fa44dfbaf8c3e6e49b27e4891629a6f53d1295add7ca3ef3bff641690dbdddeb",
   "claims": [
     {
       "id": "claim_19331bbc47844786a3bbc2f1791a4680",
       "statement": "The GGA review excludes docs/research/url-map.md, the record of the domain change.",
       "evidence": [
         {
-          "resource": "repo://.gga#L13-L17",
-          "version": "repo-lines-v1:sha256:e997f47da2dd6b4f8094038e57869ae6b44291788733cd00e7ab91f6fa60c7c4:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2VmOWY2YjVmMzhjOTNiYzM3ODgwYTcxYjRjNmVjZmIyNDg4N2YzZjAwODdkNDk4ZjkxNzhhMjhhMmZjOTQzNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzk5Yzk1ZDI0OTlmNTk5MjYxNTJhN2E5MDAzMjZlYzc3OWY0Y2RiYTc1OTU1MjlkYWExMjdkZDhlYWFlMjIyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2M0NTRiNjQ2MDlmNTdiZWM4M2FjZGU4ZThlM2YyOTA5NmU5NmVmOGRkMDhhN2ZiOGYwOTJlMTMzN2U5MjMxMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTBmZjUwN2Y1MjE1M2JiMDIxNTQ3ZTQ1MTExYTgyNTQzZWQ3Y2VmYmNhZDBhYjI1MDlhNWUwMGViZWQxM2Y2NyJ9"
+          "resource": "repo://.gga#L14-L18",
+          "version": "repo-lines-v1:sha256:905311bdf10bdbe90a0bfcf0fb3b736566ff473cbc222c50e1108c3b7df490aa:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODI0NzVkNDVlYTVhYTc2NDY3MjQ1YTNjYzVkOGJhNGU4ODNjNzQyZjVjNGU0MzE5NDBlYjY5NWI2OTNkZTRkNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjRhZGM1ZTQyZDBjOWQ2MmZmMmQxMTY3NDBmOGQ4MDkyMTVjM2Y2MDRmZjNhZjMyYTJmNzM2MTdiNjNmNjYzYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjRkOGRmZDRjMTdmZTg4MzdmYmVmMGZhMTI0OWI0MjU3NzY1ZDQ4YjVhNTMzOGRmYThiMDdjZmNhYTlhOTIxMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTBmZjUwN2Y1MjE1M2JiMDIxNTQ3ZTQ1MTExYTgyNTQzZWQ3Y2VmYmNhZDBhYjI1MDlhNWUwMGViZWQxM2Y2NyJ9"
         }
       ]
     },
@@ -63,6 +63,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-27T09:00:26.865Z"
+    "at": "2026-12-28T09:00:29.921Z"
   }
 }

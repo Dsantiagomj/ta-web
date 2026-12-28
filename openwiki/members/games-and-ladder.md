@@ -2,9 +2,6 @@
 type: "Reference"
 title: "Games and monthly ladder (/juegos)"
 openwiki_generated: true
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
 sources:
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
@@ -66,7 +63,10 @@ sources:
     resource: repo://tests/unit/games-round.test.tsx
   - id: openwiki-source-0a4646b23ae75a3860a48c2d
     resource: repo://tests/unit/games-rules.test.ts
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 
@@ -140,7 +140,7 @@ The privacy texts gained the challenge and ladder rows through migration `202612
 
 ## Images
 
-`scripts/build-game-images.ts` (`pnpm games:images [--upload]`) prepares the games once, by hand: the site never calls DofusDB while people play. It refreshes the map catalog's positions and zones (the maps themselves were chosen by hand), selects monsters with a single name excluding archmonsters and quest monsters, writes the round images to `tmp/juegos/` under their `gameImage` names, uploads them with `--upload` to the R2 bucket of the `S3_*` variables under `juegos/` (skipping those already there), and writes the entry art to `public/img/juegos/`.
+`scripts/build-game-images.ts` (`pnpm games:images [--upload]`) prepares the games once, by hand: the site calls nothing outside while people play. The data and the monster and item drawings come from the latest dofusdude release (its `maps_information`, `areas`, `subareas` and `monsters` tables and its icons, see [Game data refresh](../data/dofusdb-refresh.md)); the map screenshots and the world map still come from DofusDB. It refreshes the map catalog's positions and zones (the maps themselves were chosen by hand, and a map the game no longer has stops the script), selects monsters with a single name excluding archmonsters and quest monsters (by their `m_flags` bits), with the lowest-ID sub-area as the hint when a monster appears in several, writes the round images to `tmp/juegos/` under their `gameImage` names, uploads them with `--upload` to the R2 bucket of the `S3_*` variables under `juegos/` (skipping those already there), and writes the entry art to `public/img/juegos/`.
 
 ## Tests
 

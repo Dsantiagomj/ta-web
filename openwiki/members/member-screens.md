@@ -108,10 +108,10 @@ sources:
     resource: repo://tests/unit/resumen.test.tsx
   - id: openwiki-source-8aab273c584e9be4973438d3
     resource: repo://tests/unit/script-form.test.tsx
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # Member screens and account APIs
@@ -153,7 +153,7 @@ The Turnstile widget (`turnstile.tsx`) loads Cloudflare's script only when one o
 
 ## /cuenta/bienvenida
 
-The first stop after a new account signs in. `requireMember` guards it with its own `next`; a member who already has a character (a profile with a class) is redirected to `next` at once. Otherwise it shows Torre, a `GiftLine` when `hasSignUpGift` finds the account received the Christmas gift, a live character preview and the character form with «Crear personaje» and «Más tarde»; both continue to `next` with a full navigation so the header shows the new class head. When `?alta=` says the account was just created with Google or Discord, the sign-up is counted once in Umami and `alta` is removed from the URL so a reload does not count it again. This page has no tabs.
+The first stop after a new account signs in. `requireMember` guards it with its own `next`; a member who already has a character (a profile with a class) is redirected to `next` at once, except right after creating the first character: with `?importar=<character>` naming that character and a Premium account it shows `ImportOffer`, the offer to bring the character's quests in from Dofus screenshots on `/cuenta/importar` (see [Import from Dofus screenshots](dofus-import.md)). Otherwise it shows Torre, a `GiftLine` when `hasSignUpGift` finds the account received the Christmas gift, a live character preview and the character form with «Crear personaje» and «Más tarde»; both continue with a full navigation, to `next` or, when a Premium member creates the character, first to that import offer (`afterFirstCharacter`, skipped when `next` already is the import page), so the header shows the new class head. When `?alta=` says the account was just created with Google or Discord, the sign-up is counted once in Umami and `alta` is removed from the URL so a reload does not count it again. This page has no tabs.
 
 ## /cuenta tabs
 

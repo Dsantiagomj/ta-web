@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a1225f472c929a6eb3cb1715150e964adabdad9e4c64585dc2b3dfb4a540bde1",
+  "pageVersion": "sha256:7ffe9826674f6b92fcf13e902a8c96499ca74e794cdceed8634328b609d2319e",
   "claims": [
     {
       "id": "claim_0af932fbfb274b178987c452ca10c5c5",
@@ -1015,8 +1015,8 @@
       "statement": "next.config sends Cache-Control public, max-age=0, s-maxage=300 for /buscar through searchPageHeaders, so the CDN keeps each query's results page for five minutes.",
       "evidence": [
         {
-          "resource": "repo://next.config.ts#L36-L41",
-          "version": "repo-lines-v1:sha256:37fc3c51f36b611c057d2caf9c7f3e345dd5975be2e96484a7a8a0abdbcae9e5:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWViM2JjMTczYzA0ZTNkNzcyOTdlOWIyNzAxOWUyZGNlYWY2NDVlMGFkMWI1MDM1NTNmZGJkZjQzMzcyYWYxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY0ZDhjMDczNDI5ODkzMTAxNTc2ZDg4ZDk5MTI3ZTg5ZDY4OTFkM2IxN2U4OWRmMDJlYzlhZTcwNzA1ZDhiZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmM1YjgwYmFjODgxYTBhMTM0YzU2Nzc2NDkyYzBhNGJkOTA3MmJkNmI1ZTY0NzJlMGY1YzdhOTc2MTZlOGM5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjViZGJiMGEyYmM3ODVlMWVjODU4YWZkZjEzMWYxNGRhZWIzZmM2YzZhM2FkYzVlMWExN2NjNWU0OTJiMWMxMyJ9"
+          "resource": "repo://next.config.ts#L35-L43",
+          "version": "repo-lines-v1:sha256:73b4d23a9e88f258bcf3f2532a4394b89c17390a40bc7fd010049375d9673f16:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAyMDY5OTBiMDA5MGRhYzk2NWYwYTMwN2Y5NGEwM2RiMjIwMTY2NzQzOTU4NmI2ZjI0NjVjODY1N2Y5M2U2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY0ZDhjMDczNDI5ODkzMTAxNTc2ZDg4ZDk5MTI3ZTg5ZDY4OTFkM2IxN2U4OWRmMDJlYzlhZTcwNzA1ZDhiZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWYzNmIxOWZmMDcyNjJmZmMxYWQ4Y2VlMTNjNmIxMDk4MjUwMWJlYTRlNWFhOTAyZWQzZjQ5YzQyOGZiMWFkZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjViZGJiMGEyYmM3ODVlMWVjODU4YWZkZjEzMWYxNGRhZWIzZmM2YzZhM2FkYzVlMWExN2NjNWU0OTJiMWMxMyJ9"
         },
         {
           "resource": "repo://src/lib/site/edge-cache.ts#L1-L20",
@@ -1315,10 +1315,28 @@
           "version": "repo-lines-v1:sha256:72d0acd8e2458995a7e5d3be185114b136c17553ad10571b329f312fe8ea241a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkOWFhNjgwMzVmZjMxNjBkYmQ2NzI1Yzk1ZTM0ZTZhMDBhODQwMzU4NTQ1ZDlmYjlkMTAwMmUxZjUwYzQ0ZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5YzU1OTBjMDcwMmI0MjM0ODNjYTVlZWIzZWE5NzdiNzNlZmZmZDkwZThhNjM2YTM0N2Y0NjFmMGRhNTg1YTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhZDE3OGNjMzZiMmMyZDRiNmY5ZmY1OWY0Nzk0M2UzNDJhMzY3ZmU5YzVlMGY3Y2ExMzc1ZjA1NzM2MzZkZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxNDcwOGQxMWM4OTkxYjAxNWE4YzYwMGEwZGE5NmRiNGY1ZWNjZjA4OTk1NWIzODZkMWExYWJiYjEwZDM5MDMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_2880e7cfc1f74f0fbe8951cd2b0d0a61",
+      "statement": "The footer's legal band ends with the game data credit «Datos e iconos del juego, a través de dofusdude.», whose dofusdude links to its GitHub through SiteOrWebLink; the credit lives in gameDataCredit apart from the header strings.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/site/SiteFooter.tsx#L195-L205",
+          "version": "repo-lines-v1:sha256:3c897f2fceebe00d0565a2ffd7f140504398a28a3613ee4d2d91fefd23cee016:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzZjdkNTBmM2MzYThjM2QyMzRiOGRhZTRhYjc5OGNhNDY4NWJhY2QzOGI0ZDRlMTgzMzA4NzBkZGQ4ODE0YjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyZjNjZmQxMWRhNjE1MDE5N2FjZWVkMDg0MDZhYzY0YjA1MDM0MGRlN2JjMDQxMjRhNGNiN2VmYTY3MTM0MGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5NjhhMzQ5ZGE0MGMzNDU1ZTNjMGY4MDNhY2U2NWI0OGIyNzBmNWRhNWU5MGVkOTU5MTdiMmZmOGMzYmZkZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhNDgzYWM1NjI0OTNkMjE0YmZhNjdlNjg5MzA1Y2E4MDg3ZGYyYzBiYjRlNTBjMTYzYTY2NmYzNzhiZDIzOGMifQ"
+        },
+        {
+          "resource": "repo://src/components/site/strings.ts#L110-L115",
+          "version": "repo-lines-v1:sha256:b2cbc5f25c40f5d826429d19df5535e2406f3fb0d87ff5992a8b902610c7c559:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzFlMDQ4ZTczYjkzYzVlOTA4ZDJmOTZiN2JkYzUwZjgzODRiOWVkNzk1MmEzZmUzNTRjYjM5YzQ0MTFmNDU2MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://tests/unit/site-shell.test.tsx#L636-L642",
+          "version": "repo-lines-v1:sha256:b06b4e522f562f4fb309a82e2ee6440423db1607214456f81ed7324fa976e2cc:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQ5MDhiZGViODU4ZGRlMGM3ODAzZmJhYjYxYmVlM2RmMGJjMmU2MmUwYWIwY2M2YTE0MjYxZDM0ODVmNTI2OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODU4MGI3NjUxOGRhZTk3OWZhZWJkMDIzNjdhMjkyOTJhNTBkOTc2MDkyMjUxYTM4YTZjZTMwODgwYmE0MjgyNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWVmMGI5ZGMyYjVlMWI5YWJlY2JmMmYxMDE1YTQ1MjNjYjJhNzUxZWVkODI0NDJhMGE3MDg4MGZmY2FmOWJmZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjQwZjZjMjIyOTAzYmYyYTgzZDUxOGVhOWNkN2Q4MjVkZmE2NGZkYWQxNzBjNWQzZWU0ZTg0ZmFjYWE1MTUxNCJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-27T09:00:26.865Z"
+    "at": "2026-12-28T09:00:29.921Z"
   }
 }

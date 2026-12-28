@@ -14,16 +14,22 @@ sources:
     resource: repo://scripts/build-mode-eggs.ts
   - id: openwiki-source-52bd7f492006181f268b8ce3
     resource: repo://scripts/media-sizes.ts
+  - id: openwiki-source-33ad486717598ac43a299bf8
+    resource: repo://scripts/old-game-images.ts
   - id: openwiki-source-b8d2cb44b5c8224f8b87d0ce
     resource: repo://scripts/seed-e2e.ts
   - id: openwiki-source-153285322f1fa0bfb7572570
     resource: repo://src/collections/delete-guard.ts
   - id: openwiki-source-d58a4d3cf178bb2fa2e94831
     resource: repo://src/collections/Media.ts
+  - id: openwiki-source-e6cb636dcd28fbd601425b03
+    resource: repo://src/collections/text-images.ts
   - id: openwiki-source-7c66f643dce69fb67291a883
     resource: repo://src/lib/db/script-guard.ts
   - id: openwiki-source-35adf9ddd0461732aa114ae7
     resource: repo://src/lib/dofusdb/game-images.ts
+  - id: openwiki-source-f560034e1dcf5e1ba4cf9e19
+    resource: repo://src/lib/dofusdb/old-game-images.ts
   - id: openwiki-source-09ec39f59a9916ea0a2bf2d6
     resource: repo://src/lib/guides/page.ts
   - id: openwiki-source-238961e68d3c736e4d4da44e
@@ -52,6 +58,10 @@ sources:
     resource: repo://tests/integration/media-regenerate.test.ts
   - id: openwiki-source-4c9b27d1a40129a469ae6ca5
     resource: repo://tests/integration/media-sizes.test.ts
+  - id: openwiki-source-99afafbb003674aa11d4d977
+    resource: repo://tests/integration/old-game-images.test.ts
+  - id: openwiki-source-1d413a1c9f24b6810283a923
+    resource: repo://tests/integration/refresh-game-images.test.ts
   - id: openwiki-source-46725d1a0efabea76f3841c8
     resource: repo://tests/unit/media-collection.test.ts
   - id: openwiki-source-c27b276344b04dcf9b8e5864
@@ -64,10 +74,10 @@ sources:
     resource: repo://tests/unit/media-storage.test.ts
   - id: openwiki-source-6a2de9393b334cd05466e8f0
     resource: repo://tests/unit/public-image-headers.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # Media storage
@@ -148,21 +158,25 @@ Before Payload starts, `regenerationRefusal` stops the run in the wrong place. I
 
 The guide images brought over from Torre's Squarespace site are ordinary `media` records holding the original file, with `originalUrl` set to the image's old address. The importer that uploaded them, once each, was retired on 2026-12-25 with the rest of the one-off migration scripts; the records stay, with the sizes Payload generated on upload.
 
-## Game art from DofusDB
+## Game art
 
-`pnpm data:refresh` imports game art from DofusDB into `media`, each file once, keyed by the unique `gameAsset`, so the refresh looks the key up before downloading and never stores a file twice:
+`pnpm data:refresh` imports game art into `media`, each file once, keyed by the unique `gameAsset`, so the refresh looks the key up before downloading and never stores a file twice:
 
-- NPC renders, keyed by the NPC, the direction and a hash of its look. See [DofusDB game data refresh](../data/dofusdb-refresh.md#npcs-and-their-renders).
-- Achievement icons, item icons and monster images (including the bosses of every dungeon, which «Necesitarás en total» draws for a dungeon a note names), the 128 px PNGs DofusDB serves, keyed `dofusdb-<kind>-image:<id>`; items sharing an icon share the file. Since 2026-12-07 the items include those Torre names in his notes: Necesitarás notes and reward lines of quest guides and the Recompensas of Dofus guides, resolved to catalog items with `readNoteItems` (`gameImageTargets`, which reads each collection page by page, 100 documents at a time, because the guides together are too large for one response). `gameImageImporter` uploads one file at a time and, when two requests upload the same key at once (the panel's item picker), reuses the file the other one created instead of losing the image. See [DofusDB game data refresh](../data/dofusdb-refresh.md#game-images).
-- Zone backgrounds, the render of a DofusDB map with its watermark cropped off, keyed `dofusdb-map-render:{mapId}`. They are not brought by the refresh but by the panel's «Traer fondo de DofusDB» on a subarea and by `pnpm zones:backgrounds`, through the same look-up-then-upload rule (`fillZoneBackground` in `src/lib/zones/fill.ts`). See [Zone background](../frontend/zone-background.md).
+- NPC renders, keyed by the NPC, the direction and a hash of its look. See [Game data refresh](../data/dofusdb-refresh.md#npcs-and-their-renders).
+- Achievement icons, item icons and monster images (including the bosses of every dungeon, which «Necesitarás en total» draws for a dungeon a note names), the PNGs the dofusdude release publishes (128 px for items and monsters, about 58 px for achievements), keyed `dofusdude-<kind>-image:<id>` (`gameImageKey`); items sharing an icon share the file. Until 2026-12 they came from DofusDB under `dofusdb-<kind>-image:<id>` (`oldGameImageKey`): the importer looks up both keys and, while the new file cannot be brought, keeps the old one, which the next refresh replaces. Since 2026-12-07 the items include those Torre names in his notes: Necesitarás notes and reward lines of quest guides and the Recompensas of Dofus guides, resolved to catalog items with `readNoteItems` (`gameImageTargets`, which reads each collection page by page, 100 documents at a time, because the guides together are too large for one response). `gameImageImporter` uploads one file at a time and, when two requests upload the same key at once (the panel's item picker), reuses the file the other one created instead of losing the image. See [Game data refresh](../data/dofusdb-refresh.md#game-images).
+- Zone backgrounds, the render of a DofusDB map with its watermark cropped off, keyed `dofusdb-map-render:{mapId}`. They are not brought by the refresh but by the panel's «Traer fondo del juego» on a subarea and by `pnpm zones:backgrounds`, through the same look-up-then-upload rule (`fillZoneBackground` in `src/lib/zones/fill.ts`). See [Zone background](../frontend/zone-background.md).
 
 Payload generates their sizes on that upload like any other image.
 
 Media records also keep alt text and credits (both localized) and the original Squarespace URL. The alt text is optional since 2026-12-07 (describing every screenshot slowed Torre's uploads; the migration `20261207_205104_media_alt_optional` drops its `NOT NULL`): without it a guide image uses its caption or the guide title. The original URL is readable only by panel accounts (`access.read: isPanelUserField`), so the public API never returns it. Images come from the real game only; nothing loads from DofusDB or Ankama at runtime (AGENTS.md, Media).
 
+## Old game icons
+
+`pnpm media:old-icons` (`scripts/old-game-images.ts`, `src/lib/dofusdb/old-game-images.ts`) deletes the `dofusdb-<kind>-image:<id>` icons nothing uses any more, with their stored files. Deleting cannot be undone, so the script asks for a database and storage backup first and no refresh running. `findOldGameImages` finds every column that can point at Media itself (each foreign key to `media`, plus every `jsonb` column for images inside a text, in rows and in old versions alike), so a table added later is covered. An unused old icon is ready only once its `dofusdude-` replacement has been in Media for 30 days; the rest are counted as waiting or in use. Without `--apply` it only counts; with it, `deleteOldGameImages` deletes four at a time, keeps an icon whose delete the guard refuses with 409 (a page started using it meanwhile) and stops on any other error. It goes through `databaseScriptRefusal` and `noticeStalePagesOnExit` like the other scripts. `tests/integration/old-game-images.test.ts` covers it.
+
 ## In the panel
 
-The panel calls the collection «Imágenes» and lists the file name, alt text and last change, searchable by alt and file name. Any panel account can upload and edit; only an administrator can delete. Two `beforeDelete` guards from `src/collections/delete-guard.ts` refuse a delete even then: `refuseGameAssetDelete` keeps game art (a record with `gameAsset`), which only the DofusDB refresh and the zone background fill bring and game data links, from being deleted by any signed-in account, and `refuseReferencedDelete('media')` refuses while anything uses the image, in its published version or its latest draft: a quest guide's or achievement page's own zone background (`background`), a subarea's zone background, a quest guide's body image, a Dofus guide's video poster, egg or body image, a standalone page's body image, a class page's build or body image, a dungeon page's body image, the «Corrección de Torre» image of an NPC, monster, item, achievement or dungeon, a checklist step's figure, icon or banner, a checklist's index card scene or NPC, an image or video poster in achievement page prose, the scene or egg of the checklists index teaser, or the share image of «Ajustes del sitio». The `gameAsset` field shows only on game art, and `originalUrl` shows read-only only on imported records. See [Admin panel](../cms/admin-panel.md).
+The panel calls the collection «Imágenes» and lists the file name, alt text and last change, searchable by alt and file name. Any panel account can upload and edit; only an administrator can delete. Two `beforeDelete` guards from `src/collections/delete-guard.ts` refuse a delete even then: `refuseGameAssetDelete` keeps game art (a record with `gameAsset`), which only the game data refresh and the zone background fill bring and game data links, from being deleted by any signed-in account, and `refuseReferencedDelete('media')` refuses while anything uses the image, in its published version or its latest draft: a quest guide's or achievement page's own zone background (`background`), a subarea's zone background, a quest guide's body image, a Dofus guide's video poster, egg or body image, a standalone page's body image, a class page's build or body image, a dungeon page's body image, the «Corrección de Torre» image of an NPC, monster, item, achievement or dungeon, a checklist step's figure, icon or banner, a checklist's index card scene or NPC, the scene or egg of the checklists index teaser, or the share image of «Ajustes del sitio»; or an image node or video poster inside any rich text, at any depth, in a collection or a global (a quest guide, an achievement page's or metalogro's prose, the Dofus guides index). Payload cannot query a whole Lexical tree, so `textImageUses` (`src/collections/text-images.ts`) asks Postgres directly with a `jsonb_path_exists` over every rich-text column it finds in the `_locales` tables, including those added later, walking from a block's text up to its document or to that document's latest version, on the running request's own transaction. The `gameAsset` field shows only on game art, and `originalUrl` shows read-only only on imported records. See [Admin panel](../cms/admin-panel.md).
 
 ## Tests
 
@@ -175,5 +189,5 @@ The panel calls the collection «Imágenes» and lists the file name, alt text a
 
 - [Collections and access](../cms/collections.md)
 - [Environment configuration](../architecture/configuration.md)
-- [DofusDB game data refresh](../data/dofusdb-refresh.md)
+- [Game data refresh](../data/dofusdb-refresh.md)
 - [Public quest guide page](../frontend/guide-page.md)

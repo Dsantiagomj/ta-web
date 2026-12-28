@@ -38,6 +38,8 @@ sources:
     resource: repo://scripts/import/import-checklist-progression.ts
   - id: openwiki-source-8092c7bdb3b37e9aac9fb6ad
     resource: repo://scripts/stale-pages-notice.ts
+  - id: openwiki-source-33ccd9efd56dd9e73f2658c0
+    resource: repo://src/lib/checklists/need-category.ts
   - id: openwiki-source-1382709055f587d276bd6a96
     resource: repo://tests/integration/checklist-page-queries.test.ts
   - id: openwiki-source-33cc205dd0f04dac9491c11d
@@ -48,10 +50,10 @@ sources:
     resource: repo://tests/unit/import-checklist-progression.test.ts
   - id: openwiki-source-77433b8352e76d85a831a9ba
     resource: repo://tests/unit/import-checklist-route.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # Progression checklist import (level 1-200)
@@ -98,7 +100,7 @@ A quest goes whole in the last step that works on it. In earlier steps it carrie
 
 ## Necesitarás, bosses and NPCs
 
-`stepNeeds` (`progression-needs.ts`) builds each step's «Necesitarás» from the objectives of the part of each quest the step does: items delivered are added up, items shown count once at the largest quantity, souls carried become their «Alma capturada: …» item, and where the quest ends DofusDB's `need.items` summary adds what is crafted for it. Only what is gathered for the quest goes in (`isGathered`): quest items (super type 14, plus type 80, the quest items DofusDB files among consumables) are left out because the quest gives and spends them, and so are role bonuses such as blessings (super type 19) and followers (super type 20), which the quest grants or places rather than the player collecting them. Companions stay, since Torre lists them as equipment. A generic row brings none because each of its quests asks for something else. Each item appears once per step with the quests that ask for it, in the category its DofusDB type and super type give (`needCategory`). A quest with more than 20 souls (the Ocre's «La eterna cosecha») gets one text row, since the souls checklist is its full list.
+`stepNeeds` (`progression-needs.ts`) builds each step's «Necesitarás» from the objectives of the part of each quest the step does: items delivered are added up, items shown count once at the largest quantity, souls carried become their «Alma capturada: …» item, and where the quest ends the quest's `need.items` summary adds what is crafted for it. Only what is gathered for the quest goes in (`isGathered`, in `src/lib/checklists/need-category.ts`, shared with the checklist page's [needs from guides](../checklists/needs-from-guides.md)): quest items (super type 14, plus type 80, the quest items the game files among consumables) are left out because the quest gives and spends them, and so are role bonuses such as blessings (super type 19) and followers (super type 20), which the quest grants or places rather than the player collecting them. Companions stay, since Torre lists them as equipment. A generic row brings none because each of its quests asks for something else. Each item appears once per step with the quests that ask for it, in the category its type and super type give (`needCategory`, from the same shared module). A quest with more than 20 souls (the Ocre's «La eterna cosecha») gets one text row, since the souls checklist is its full list.
 
 `linkProgression` (`progression-links.ts`) matches what the text names against the database by exact name: bosses by the dungeon the text names or a name in parentheses, and the NPC the step talks to («con Ganymed»), which becomes the step's figure. Only a name that matches a single record is linked; the rest stays text and is reported. None of this changes the step text.
 

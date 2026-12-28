@@ -1,7 +1,7 @@
 ---
 type: concept
 title: Zone background
-description: The landscape of a quest guide's or achievement page's zone, fixed behind the whole page under a flat veil. Where the image comes from (the page's own upload or its subarea's, a cropped DofusDB map render), how the panel button and pnpm zones:backgrounds fill it, how pages read it inside their cached read, and the CSS that keeps text and rules readable over it.
+description: The landscape of a quest guide's or achievement page's zone, fixed behind the whole page under a flat veil. Where the image comes from (the page's own upload or its subarea's, a cropped DofusDB render of a map picked from the dofusdude release's map table), how the panel button and pnpm zones:backgrounds fill it, how pages read it inside their cached read, and the CSS that keeps text and rules readable over it.
 tags: [frontend, zone-background, subareas, dofusdb, media, accessibility, performance]
 sources:
   - id: openwiki-source-8092c7bdb3b37e9aac9fb6ad
@@ -18,6 +18,10 @@ sources:
     resource: repo://src/components/game/ZoneBackground.tsx
   - id: openwiki-source-273f067cfdf4642d554d72d2
     resource: repo://src/endpoints/zone-background.ts
+  - id: openwiki-source-589bfa7373a4546b25115691
+    resource: repo://src/lib/admin/strings.ts
+  - id: openwiki-source-993f2be073e0058b7aa7e145
+    resource: repo://src/lib/dofusdude/zone-maps.ts
   - id: openwiki-source-60e471d2f48d300cdb8293f0
     resource: repo://src/lib/zones/backfill.ts
   - id: openwiki-source-0ea598c55dee67445d1c39bb
@@ -36,12 +40,14 @@ sources:
     resource: repo://tests/unit/zone-background-layer.test.tsx
   - id: openwiki-source-54e102c54fd6743f9b6650d2
     resource: repo://tests/unit/zone-background.test.ts
+  - id: openwiki-source-2c325440aa1a80dc6e9da2e2
+    resource: repo://tests/unit/zone-source.test.ts
   - id: openwiki-source-4fa62811fc3dcaa57ade9b47
     resource: repo://tests/unit/zone-veil.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # Zone background
@@ -53,32 +59,32 @@ A quest guide or an achievement page shows the landscape of its zone behind the 
 `readZoneBackground(payload, { override, quest })` (`src/lib/zones/read.ts`) resolves it on the server:
 
 1. **The page's own image.** Quest guides and achievement pages share an optional sidebar upload, `background` («Fondo de la página», `pageBackgroundField` in `src/collections/zone-background-field.ts`). When it is set, it wins. If reading its Media fails, the page falls back to the subarea's image: a deleted or non-public file (404 or 403) is expected, and any other error is reported to Sentry (`missingImage`).
-2. **The subarea's image.** Otherwise the page uses its quest's subarea. `questSubAreaId` (`src/lib/zones/background.ts`) takes the `subAreaId` of the quest's first start position that has one (saved by `pnpm data:refresh` from DofusDB's map positions, see [DofusDB game data refresh](../data/dofusdb-refresh.md)), else the first objective's. An achievement page uses the first quest of its list (`achievementZoneQuest`). The query finds the `subareas` row with that `dofusId` and a `background`, as a visitor (`overrideAccess: false`).
+2. **The subarea's image.** Otherwise the page uses its quest's subarea. `questSubAreaId` (`src/lib/zones/background.ts`) takes the `subAreaId` of the quest's first start position that has one (saved by `pnpm data:refresh` from the release's map table, see [Game data refresh](../data/dofusdb-refresh.md)), else the first objective's. An achievement page uses the first quest of its list (`achievementZoneQuest`). The query finds the `subareas` row with that `dofusId` and a `background`, as a visitor (`overrideAccess: false`).
 3. **Nothing.** No override and no subarea with a background returns `null`, and the page renders no layer.
 
 Both readers call it inside their cached read: the quest guide's `readGuide` (`src/lib/guides/published.ts`, cached through `cachedDoc`) with the guide's `background` and quest, and `readAchievementPage` (`src/lib/achievements/queries.ts`) with the page's `background` and first quest. The result travels in the cached entry, so a visit costs no extra query; an entry stored before the field existed has no `zoneBackground` and renders without one. Saving a subarea expires the `guide-pages` and `achievement-pages` tags. See [Public quest guide page](guide-page.md) and [Achievement page](../achievements/achievement-page.md).
 
 ## Where the subarea's image comes from
 
-A subarea (`subareas`, see [Collections and access](../cms/collections.md)) is DofusDB data, read-only in the panel except two fields that belong to Torre: `background` («Fondo de la zona», an upload to `media`) and `backgroundMapId` («Mapa del fondo», the DofusDB map whose render it is). Only an admin updates a subarea, and `scopeSubAreaWrite` puts every other field back to its saved value on a panel save; the refresh writes without a user and sends only its own fields, so it never touches the background.
+A subarea (`subareas`, see [Collections and access](../cms/collections.md)) is DofusDB data, read-only in the panel except two fields that belong to Torre: `background` («Fondo de la zona», an upload to `media`) and `backgroundMapId` («Mapa del fondo», the game map whose render it is). Only an admin updates a subarea, and `scopeSubAreaWrite` puts every other field back to its saved value on a panel save; the refresh writes without a user and sends only its own fields, so it never touches the background.
 
-DofusDB has no art per zone, so the background is the render of one of the subarea's maps, `https://api.dofusdb.fr/img/maps/1/{mapId}.jpg` (`ZONE_RENDER_URL`, about 1910 × 970). `fillZoneBackground(payload, subAreaId, { mapId })` (`src/lib/zones/fill.ts`) does the work:
+The game has no art per zone, so the background is the render of one of the subarea's maps, taken from DofusDB, `https://api.dofusdb.fr/img/maps/1/{mapId}.jpg` (`ZONE_RENDER_URL`, about 1910 × 970). `fillZoneBackground(payload, subAreaId, { mapId })` (`src/lib/zones/fill.ts`) does the work:
 
-1. **Pick the map.** The `mapId` asked for, else the subarea's saved `backgroundMapId`, else `pickBackgroundMap` over the subarea's maps (`mapIds` from DofusDB's `subareas`, then their `map-positions`, kept in the subarea's order): an outdoor map where the quest of a published guide starts (`guideStartMaps`), then the outdoor map of the subarea's main world map (the one with most outdoor maps) nearest the center of the others, then the first map. Outdoor maps read as places; indoor ones are mostly black. No maps means `no-maps`.
+1. **Pick the map.** The `mapId` asked for, else the subarea's saved `backgroundMapId`, else `pickBackgroundMap` over the subarea's maps. Those come from `gameZoneSource` (`src/lib/zones/fill.ts`), which reads the `maps_information` table of the latest dofusdude release through `zoneMaps` (`src/lib/dofusdude/zone-maps.ts`, see [Game data refresh](../data/dofusdb-refresh.md)): each map's position, world map and whether it is outdoor (bit 21 of `m_flags`, undocumented, the only bit that reproduces the 217 backgrounds production had on 2026-12-27), grouped by subarea and sorted by ID, the order the existing backgrounds were picked in (in a dungeon every map sits at [0,0] and the first wins). The table holds every subarea's maps, so one source downloads it once and keeps it, forgetting it only when the download fails so the next subarea retries; the button's client retries only twice, since Torre is waiting. `pickBackgroundMap` then takes an outdoor map where the quest of a published guide starts (`guideStartMaps`), then the outdoor map of the subarea's main world map (the one with most outdoor maps) nearest the center of the others, then the first map. Outdoor maps read as places; indoor ones are mostly black. No maps means `no-maps`.
 2. **Store the render once per map.** `renderMedia` looks for a Media file whose `gameAsset` is `dofusdb-map-render:{mapId}` and reuses it; otherwise it downloads the render (30-second timeout, its own User-Agent, refusing a non-image response), crops it and uploads it. The «DofusDB» watermark sits 17 to 50 px above the bottom edge, so `watermarkCrop` drops the bottom 7 percent and the right 2 percent, proportionally, about 1872 × 902; `cropZoneRender` re-encodes the result as JPEG at quality 85, and Payload makes the usual AVIF and WebP sizes. The alt text is «Paisaje de {subzona}, en {área}», or without the area when it repeats the name (`zoneBackgroundAlt`).
-3. **Save both fields** on the subarea. If DofusDB fails, it throws and the subarea stays as it was.
+3. **Save both fields** on the subarea. If a download fails, it throws and the subarea stays as it was.
 
 Like other imported game art, the file carries a `gameAsset` key, so `refuseGameAssetDelete` keeps panel users from deleting it, and the delete guard refuses to delete a Media file a subarea, a quest guide or an achievement page uses as its background (see [Admin panel](../cms/admin-panel.md)).
 
 ### In the panel
 
-`ZoneBackgroundButton` (`src/components/admin/ZoneBackgroundButton.tsx`) is the description of «Mapa del fondo». For an admin on a saved subarea it adds «Traer fondo de DofusDB», which posts the typed map (or nothing) to `POST /api/subareas/:id/zone-background` and announces the result in a status line: working, done, DofusDB gave no map, not allowed, or failed. On success it puts the new Media and map into the form as their saved values, so the form does not look edited. To change the image, Torre types another map and presses again, or uploads his own image in «Fondo de la zona».
+`ZoneBackgroundButton` (`src/components/admin/ZoneBackgroundButton.tsx`) is the description of «Mapa del fondo». For an admin on a saved subarea it adds «Traer fondo del juego», which posts the typed map (or nothing) to `POST /api/subareas/:id/zone-background` and announces the result in a status line: working, done, the game has no map of this zone, not allowed, or failed. On success it puts the new Media and map into the form as their saved values, so the form does not look edited. To change the image, Torre types another map and presses again, or uploads his own image in «Fondo de la zona».
 
-The endpoint (`src/endpoints/zone-background.ts`, mounted by the `subareas` collection) answers 401 without a user, 403 for a non-admin, 400 for a non-numeric subarea or a map that is not a positive integer, 404 when DofusDB gives no map, 502 when the download or crop fails, and 200 with `{ mapId, mediaId }`; every answer is `Cache-Control: no-store`.
+The endpoint (`src/endpoints/zone-background.ts`, mounted by the `subareas` collection) answers 401 without a user, 403 for a non-admin, 400 for a non-numeric subarea or a map that is not a positive integer, 404 when the game has no map of the subarea, 502 when the download or crop fails, and 200 with `{ mapId, mediaId }`; every answer is `Cache-Control: no-store`.
 
 ### `pnpm zones:backgrounds`
 
-`scripts/zone-backgrounds.ts` fills the subareas that published pages use and that still have no background (`src/lib/zones/backfill.ts`). `pendingZones` collects the published quest guides and the published achievement pages in state `published` that have no background of their own, groups them by the subarea of their quest, and keeps the subareas without a background. Without `--apply` it only lists them, with the pages that use each one; with `--apply` it runs `fillZoneBackground` on each, and one failure does not stop the others. It only fills what is empty, so running it again changes nothing. It goes through `databaseScriptRefusal`, so a remote database needs `--remote` and production `--production`, and exits with an error when any subarea was left without a background. Like the other scripts that write public content it calls `noticeStalePagesOnExit`, so after `--apply` it warns that pages the server already cached keep the old look until the web service restarts or the one-day cache expires (see [Cache revalidation on publish](../architecture/cache-revalidation.md)). Run it after the `zone_backgrounds` migration and a `pnpm data:refresh`, which stores the subarea of each start map.
+`scripts/zone-backgrounds.ts` fills the subareas that published pages use and that still have no background (`src/lib/zones/backfill.ts`). `pendingZones` collects the published quest guides and the published achievement pages in state `published` that have no background of their own, groups them by the subarea of their quest, and keeps the subareas without a background. Without `--apply` it only lists them, with the pages that use each one; with `--apply` it runs `fillZoneBackground` on each with one shared `gameZoneSource`, so the map table is downloaded once for the whole run, and one failure (or a subarea the game has no maps for, «el juego no tiene mapas de esta subzona») does not stop the others. It only fills what is empty, so running it again changes nothing. It goes through `databaseScriptRefusal`, so a remote database needs `--remote` and production `--production`, and exits with an error when any subarea was left without a background. Like the other scripts that write public content it calls `noticeStalePagesOnExit`, so after `--apply` it warns that pages the server already cached keep the old look until the web service restarts or the one-day cache expires (see [Cache revalidation on publish](../architecture/cache-revalidation.md)). Run it after the `zone_backgrounds` migration and a `pnpm data:refresh`, which stores the subarea of each start map.
 
 ## The layer
 
@@ -98,7 +104,8 @@ The endpoint (`src/endpoints/zone-background.ts`, mounted by the `subareas` coll
 - `tests/unit/zone-background-fields.test.ts`: a background in use cannot be deleted.
 - `tests/unit/zone-veil.test.ts`: the veil is stronger than the prototype's; in every theme and mode each text color passes 4.5:1 over the veil on a white, a mid-grey and a black map, and the rules pass 3:1 over the veil and over the surface.
 - `tests/integration/zone-background.test.ts`: the endpoint without a session, as an editor and with a bad map; an admin bringing the cropped render and saving it; another map brought, and a repeat that neither downloads again nor duplicates; the refresh renaming a subarea without touching its background; a panel account changing only the background, and an editor not editing it; a published guide's start map chosen; a quest taking its start map's subarea background; the page's own image winning; no subarea background, no background.
-- `tests/integration/zone-backgrounds-script.test.ts`: a dry run lists the published pages' subareas without a background and fetches nothing; `--apply` fills them; a second run does nothing.
+- `tests/integration/zone-backgrounds-script.test.ts`: a dry run lists the published pages' subareas without a background and fetches nothing; `--apply` fills them; a second run does nothing; one subarea failing or without maps stops neither the others nor changes it; the map table downloaded once for every subarea.
+- `tests/unit/zone-source.test.ts`: a subarea's maps with their position, world map and outdoor flag, sorted by ID; a subarea without maps; the table downloaded once, and again after a failed download; the render's bytes, a non-2xx answer and a 200 error page refused; the crop without the DofusDB watermark band.
 - `tests/e2e/fondo-zona.spec.ts`: a seeded guide and achievement page with the landscape fixed behind the whole page and the title still the LCP element; the veil at 88 percent in both modes; the rules not falling back to `--color-line`; the disabled next-achievement card opaque over the landscape; light-mode hue text darkened over the veil; and a guide and an achievement without a zone rendering no layer.
 
 ## Related pages
@@ -106,5 +113,5 @@ The endpoint (`src/endpoints/zone-background.ts`, mounted by the `subareas` coll
 - [Public quest guide page](guide-page.md)
 - [Achievement page](../achievements/achievement-page.md)
 - [Collections and access](../cms/collections.md)
-- [DofusDB game data refresh](../data/dofusdb-refresh.md)
+- [Game data refresh](../data/dofusdb-refresh.md)
 - [Styles and layout shell](styles-and-shell.md)

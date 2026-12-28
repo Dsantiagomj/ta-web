@@ -1,11 +1,11 @@
 ---
 type: data model
 title: Achievement data model
-description: The four achievement collections (DofusDB achievements and categories, Torre's achievement pages and metalogros), the root slug space they share with the other page collections, how empty fields fill from DofusDB on create, link change or the fill button, the panel notes, how the DofusDB refresh creates missing pages, and the dungeon report.
+description: The four achievement collections (DofusDB achievements and categories, Torre's achievement pages and metalogros), the root slug space they share with the other page collections, how empty fields fill from the game data on create, link change or the fill button, the panel notes, how the game data refresh creates missing pages, and the dungeon report.
 tags: [achievements, payload, collections, dofusdb, autofill, slugs]
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-28T09:00:29.921Z
 sources:
   - id: openwiki-source-b086b6b1802f507b0e5a4c8f
     resource: repo://scripts/dungeon-notes.ts
@@ -89,7 +89,7 @@ sources:
     resource: repo://tests/unit/achievement-route-model.test.ts
   - id: openwiki-source-cbf5c4f18a579bd2ca1d824f
     resource: repo://tests/unit/dofusdb-map-achievement.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 ---
 
 # Achievement data model
@@ -98,10 +98,10 @@ Achievements come in two layers, the same split the quest guides use with their 
 
 | Layer | Collections | Owner | Editable in the panel |
 |---|---|---|---|
-| Game data | `achievements`, `achievement-categories` | DofusDB, written by `pnpm data:refresh` | Achievements: only the «Corrección de Torre» group. Categories: no. Menu group «Datos del juego» |
+| Game data | `achievements`, `achievement-categories` | Game data (dofusdude releases, DofusDB IDs), written by `pnpm data:refresh` | Achievements: only the «Corrección de Torre» group. Categories: no. Menu group «Datos del juego» |
 | Editorial | `achievement-pages` ("Logros"), `achievement-groups` ("Metalogros") | Torre | Yes, with drafts, menu group «Contenido» |
 
-Each editorial document links one game record and copies what its page shows. An empty field fills from DofusDB when the document is created, when its DofusDB link changes, or when Torre presses «Rellenar desde DofusDB»; a field Torre wrote is never overwritten, not by a later save and not by a refresh.
+Each editorial document links one game record and copies what its page shows. An empty field fills from DofusDB when the document is created, when its DofusDB link changes, or when Torre presses «Rellenar con datos del juego»; a field Torre wrote is never overwritten, not by a later save and not by a refresh.
 
 ## Game data collections
 
@@ -142,7 +142,7 @@ The «Misiones» and «Vías» fields are edited by one client component, `Quest
 
 The editor picks quests through `QuestPicker` (`src/components/admin/quest-picker/`, see [Panel dashboard and editing aids](../cms/panel-editing-aids.md)) and shows each quest's name, level and whether it has a published or draft guide (`useQuestInfo`, `useGuideInfo` in `route-data.ts`). The «Vías» switch and path names are `PathsEditor.tsx`.
 
-The page form arranges its fields in three unnamed tabs (A-22): «Misiones» (metalogro, order, the route editor and prerequisites), «Texto» (intro and outro) and «Recompensas» (points and rewards; each reward item row has the «Buscar en DofusDB» picker, see [DofusDB item picker](../cms/dofusdb-item-picker.md)). Unnamed tabs only order the form; the data is stored exactly as before. The quest rows start collapsed and show the quest's name as their label, and the form shows the one-line publish status like every editorial collection (see [Panel dashboard and editing aids](../cms/panel-editing-aids.md)).
+The page form arranges its fields in three unnamed tabs (A-22): «Misiones» (metalogro, order, the route editor and prerequisites), «Texto» (intro and outro) and «Recompensas» (points and rewards; each reward item row has the «Buscar un objeto» picker, see [Item picker](../cms/dofusdb-item-picker.md)). Unnamed tabs only order the form; the data is stored exactly as before. The quest rows start collapsed and show the quest's name as their label, and the form shows the one-line publish status like every editorial collection (see [Panel dashboard and editing aids](../cms/panel-editing-aids.md)).
 
 `intro` and `outro` use the shared prose editor (`src/collections/prose-editor.ts`), which adds a YouTube «Vídeo» block (`ProseVideoBlock`) to the rich text toolbar; the page renders it as the video facade. A hidden `importSnapshot` JSON field (`importSnapshotField` in `src/collections/published-collection.ts`) is left from the retired Squarespace prose import, which recorded there what it last wrote into those two fields; nothing writes it any more. Only an admin can change `importSnapshot` and only panel accounts read it (`importMarkerAccess` in `src/collections/editorial-access.ts`), so the public API neither returns it nor filters by it.
 
@@ -150,7 +150,7 @@ The page form arranges its fields in three unnamed tabs (A-22): «Misiones» (me
 
 `representative` («Personaje de la tarjeta» in the panel) is a polymorphic relationship to `npcs` or `monsters`: the art of the metalogro's index tile. By default it is the NPC who gives the first quest of the category's first achievement with quests; empty, the tile shows the first achievement's icon.
 
-The metalogro form is laid out for Torre rather than in storage order (all of it is `ui` fields and collapsibles, so the stored data did not change). From the top: `DocContext` says what a metalogro is and where it shows (it has no page of its own, only its tile on `/metalogros`); one `PanelNote` banner says once that the name and section come from DofusDB and that what Torre corrects or empties stays so, replacing the per-field DofusDB notes; then the `category` link; a collapsible «Lo que lee la gente» with `name`, `intro` and `guides`; a collapsible «Cómo sale en /metalogros» with `section` (picked through `OptionCards`, one card per section with how that section orders), `representative` and the `TilePreview` of the index tile; and `order` folded in the technical details collapsible (`foldTechnical`), with a placeholder saying it only counts in «Misiones generales e historias». `slug` and `state` stay in the sidebar. The strings are `achievementStrings.groupPanel` in `src/lib/achievements/strings.ts`; the shared pieces are described in [Panel dashboard and editing aids](../cms/panel-editing-aids.md). The tile preview picks the image with `src/components/metalogro-admin/preview-model.ts`, the same rule as the public tile: an NPC's right render or a monster's image, with Torre's correction applied and nothing when Torre hid the character.
+The metalogro form is laid out for Torre rather than in storage order (all of it is `ui` fields and collapsibles, so the stored data did not change). From the top: `DocContext` says what a metalogro is and where it shows (it has no page of its own, only its tile on `/metalogros`); one `PanelNote` banner says once that the name and section come from the game data and that what Torre corrects or empties stays so, replacing the per-field DofusDB notes; then the `category` link; a collapsible «Lo que lee la gente» with `name`, `intro` and `guides`; a collapsible «Cómo sale en /metalogros» with `section` (picked through `OptionCards`, one card per section with how that section orders), `representative` and the `TilePreview` of the index tile; and `order` folded in the technical details collapsible (`foldTechnical`), with a placeholder saying it only counts in «Misiones generales e historias». `slug` and `state` stay in the sidebar. The strings are `achievementStrings.groupPanel` in `src/lib/achievements/strings.ts`; the shared pieces are described in [Panel dashboard and editing aids](../cms/panel-editing-aids.md). The tile preview picks the image with `src/components/metalogro-admin/preview-model.ts`, the same rule as the public tile: an NPC's right render or a monster's image, with Torre's correction applied and nothing when Torre hid the character.
 
 Achievement pages are built with `publishedCollection` (`src/collections/published-collection.ts`), the helper every collection Torre publishes at `/<slug>` shares: it sets the read rules, drafts, the shared slug check, the slug redirects, the «Actualizado el» date and the cache hooks, and each collection adds its own fields and delete rule. Metalogros are not built with it, because their slug is an anchor of `/metalogros`, but they declare the same rules by hand. Both share their read rules with quest guides through `src/collections/editorial-access.ts`: panel users read everything including drafts; everyone else reads documents whose `_status` is `published`. Any panel account creates and updates, but only an `admin` deletes (`isAdmin`), because the refresh creates these documents (see [Admin panel](../cms/admin-panel.md) for the roles). A `beforeDelete` hook (`refuseReferencedDelete` from `src/collections/delete-guard.ts`) also refuses to delete an achievement page or metalogro that a guide still points at, naming the guides. Both keep up to 50 versions per document.
 
@@ -182,13 +182,13 @@ The fields an achievement page fills are name, metalogro (the one linked to the 
 
 The name and slug validators (`linkedNameValidator`, `linkedSlugValidator`) accept an empty value while a DofusDB record is linked, because the hook fills it on save.
 
-### «Rellenar desde DofusDB»
+### «Rellenar con datos del juego»
 
 The DofusDB link field's description is `DofusDbFill` (`src/components/achievement-admin/DofusDbFill.tsx`, mounted through `dofusDbFill` in `src/collections/achievement-fields.ts`). Its button reads the linked record's values and copies them into the form as it stands, without saving: `formFill` in `src/lib/achievements/dofusdb-values.ts` maps each value to its form path (rewards under `rewards.*`) and fills only empty fields, list fields (quests and reward items) row by row. The shared button is `src/components/admin/DofusDbFillButton.tsx`, also used by quest guides (see [Writing a quest guide](../cms/guide-authoring.md)).
 
 ## The panel notes
 
-On an achievement page each copied field shows a note under it (`dofusDbNote` in `src/collections/achievement-fields.ts` mounts `src/components/achievement-admin/DofusDbNote.tsx` as the field's description); a metalogro shows the single banner described above instead. The note says whether the value is DofusDB's, whether Torre changed it (and what DofusDB gives), or that it is empty and what «Rellenar desde DofusDB» would copy. The comparison is in `dofusDbNote` in `src/lib/achievements/dofusdb-values.ts`: relations compare by ID, reward items as a set, quest rows in order with their alternatives as a set.
+On an achievement page each copied field shows a note under it (`dofusDbNote` in `src/collections/achievement-fields.ts` mounts `src/components/achievement-admin/DofusDbNote.tsx` as the field's description); a metalogro shows the single banner described above instead. The note says whether the value is DofusDB's, whether Torre changed it (and what DofusDB gives), or that it is empty and what «Rellenar con datos del juego» would copy. The comparison is in `dofusDbNote` in `src/lib/achievements/dofusdb-values.ts`: relations compare by ID, reward items as a set, quest rows in order with their alternatives as a set.
 
 The client component reads the values through `GET /api/dofusdb-values/:source/:id` (`src/endpoints/dofusdb-values.ts`), where `source` is `achievement` or `group`. The endpoint returns 401 without a panel session, 400 for an unknown source or a non-numeric ID, 404 when the record does not exist, and always sends `Cache-Control: no-store`. It loads through the same `dofusdb-source.ts` functions as the hooks, so the note and the save never disagree.
 
@@ -210,9 +210,9 @@ Both collections expire cached pages through `achievementPagesRevalidation` and 
 
 ## What the refresh writes
 
-`pnpm data:refresh` (`scripts/refresh-game-data.ts` running `refreshGameData` in `src/lib/dofusdb/refresh-game-data.ts`, see [DofusDB refresh](../data/dofusdb-refresh.md)) writes achievements after quests, items and subareas:
+`pnpm data:refresh` (`scripts/refresh-game-data.ts` running `refreshGameData` in `src/lib/dofusdb/refresh-game-data.ts`, see [Game data refresh](../data/dofusdb-refresh.md)) writes achievements after quests, items and subareas:
 
-1. `refreshAchievements` (`src/lib/dofusdb/refresh-achievements.ts`) upserts every category, then sets parents in a second pass because they need every Payload ID. It upserts the achievements of the categories under Misiones and Eventos (`QUEST_ROOT_CATEGORIES = [8, 9]`), so a new zone or achievement there arrives with the next refresh. It imports achievement icons to Media once, links quests and items already stored, counts the ones DofusDB names but the database lacks, writes only what changed, and never deletes. Each row's write goes through `rowGuard`: a row that fails to save is logged and counted as `failed`, and the refresh goes on unless more than 20 rows of the collection fail (a category that failed skips its parent pass).
+1. `refreshAchievements` (`src/lib/dofusdb/refresh-achievements.ts`) upserts every category, then sets parents in a second pass because they need every Payload ID. It upserts the achievements of the categories under Misiones and Eventos (`QUEST_ROOT_CATEGORIES = [8, 9]`), so a new zone or achievement there arrives with the next refresh. It imports the achievement icons it lacks to Media in one batch from the same dofusdude release as the data (`fetchImages`), links quests and items already stored, counts the ones DofusDB names but the database lacks, writes only what changed, and never deletes. Each row's write goes through `rowGuard`: a row that fails to save is logged and counted as `failed`, and the refresh goes on unless more than 20 rows of the collection fail (a category that failed skips its parent pass).
 2. After NPCs, `ensureAchievementPages` (`src/lib/achievements/ensure-pages.ts`) creates a metalogro for each category under those roots with none, and an achievement page for each achievement with at least one quest and no page. It creates them as `state: preparing` and lets the fill hooks copy the rest. It never changes or deletes an existing one. A metalogro or page that fails to save is counted in `failed` and logged, and the rest are still created, through the same `rowGuard` as the refresh rows (more than 20 failures in one collection still stops the run). The refresh summary reports how many could not be created. It runs after NPCs because the default representative is an NPC.
 
 Torre's existing pages and states were copied from his old Squarespace site by a one-off import that has since been removed from the repo; today he edits them in the panel.

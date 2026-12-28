@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e6b664ab93b09ec17471f3885624efbb967ad41307531a897daeee80d8ee68e0",
+  "pageVersion": "sha256:b74af1e44edd1580279d4b7118a3c5b8f09f5c24a5f4e69cf50dd85ad6ac37ab",
   "claims": [
     {
       "id": "claim_a8a2dc96072746c7b9eae417993922de",
@@ -197,8 +197,8 @@
           "version": "repo-lines-v1:sha256:a9cbd1c10ea23e63be3561c9e408475e16ab7d0f5159b3e57ba2f4c892c0f044:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiMzI5OGY0MTVhNzQwYjdjMTQ1ZTg1YmI3ODdmNGY1NzM3MDIyMzczNzFkZGJiNGUyYWE4MGYyYWQxOTIwMjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViNDYzZTBlZWJlZjhkYzliOGRlMjRlNmExNTcyMmY1Yzg0ZGFlMzFlN2QzYjM1MmQ0NDE1M2M5ZDZmZTkzMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0ODBmMzAyZjgxMDg0ZGYyNWEyZDU2Y2VjODc3Y2M5YmM1NTcyNDVlN2JmNDhmYWFmZTkyODQxZTRkM2Q2MzgifQ"
         },
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L360-L394",
-          "version": "repo-lines-v1:sha256:1288e7c145239d65606f81b8be288cca8d385a8ebc56446df95ae424aad723de:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhNjAxMTcxMjNmMGQ1NzM3MTQ2YmY4YjA1NmExNWY3MzBkMDJhMDY3ZjhmMGZmMmUwNmVkYjE4ZjM5MDMzZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzNWIxNGVhMjM1NjBkNzA4YWY4MDU1MTg4NmIxOTAwZjg1MmFiYjgyNGZjZTk5NzI2MjFhODJjZWMwMjUwZDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4NTE5MTE5ZDBiMDJkMzcwOTg4MjVjNDI1MDJjYmIxNzU0NDU4OWQxNzRkYzYzMjY2MzVlNDIxODE2OGE5ZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwMDY2Yjk1ZjM0YmE5YWYwZWZlZTQ1MWJiOTczOTc3MWExOGQzNGMzYjQ5ZjRiNTU3YTA4NmYxOWQ5ZmEwMzkifQ"
+          "resource": "repo://src/collections/revalidate-guides.ts#L323-L407",
+          "version": "repo-lines-v1:sha256:ea0792a9d107a2adc87b4d7d22faf55d0eaaa1d885a4c98c2f3776d47545a8db:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhY2IwN2NmMjE0OGNkMjk3NmQyYmQzMDRiODk4NWIyNzIzMmFjM2I3YmUwZTc4MjI3ZjFmMjgwODRiNjhiZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5MmUyODJhNzE4MmMyNmEwN2E0OTVlNjk5Y2ZiMGE2NGE5MTlkNDA1OTMxOGU0OTA0ZTIzZDEwZDQ0NmU5NjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkYmNjMWY3MzIyMTlkZTA1NGIyZTRlZWVlOWVjYjAzYzJlODQ2NDMwNmJiYjFkMmZlZWMwZjZmOWQ1MzMyNzAifQ"
         },
         {
           "resource": "repo://tests/unit/revalidate-guides.test.ts#L350-L402",
@@ -230,7 +230,7 @@
         },
         {
           "resource": "repo://src/collections/DofusGuides.ts#L373-L381",
-          "version": "repo-lines-v1:sha256:ac80ea682eae51d7e59c54be9df946df8cd1e632bf54ebaf3c5bc6d9f7d7be75:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2UzNzEzOTZmYmQ0NmQwNzBkYjhiOWI5YjI1NDBjNzcyZDAxMDc5ODk0NGY3N2RlZjVhM2NmNjk0NDUyZDk4MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzA1ZWRkMDBkYzU2ZWIyYmYwZjQ4YzFlZDk5OTg5Y2IwNDQ3ZTRjNDRhZDE3NzE2Mjg4OTkzYjQ2ZDlkMDdkMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmQ0YWUyNTk4ZDg1NjE3ODNhZjcxZDMwY2Y3ZDU2N2IzOTlhNTMwOGZiN2RiMDkzOGJlMzFlYTcxMWVlZWJkMyJ9"
+          "version": "repo-lines-v1:sha256:c4d6f6aaa5c781816e9335a2b18061cc09e1baff10db85d90036e7356dfa4691:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2UzNzEzOTZmYmQ0NmQwNzBkYjhiOWI5YjI1NDBjNzcyZDAxMDc5ODk0NGY3N2RlZjVhM2NmNjk0NDUyZDk4MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzA1ZWRkMDBkYzU2ZWIyYmYwZjQ4YzFlZDk5OTg5Y2IwNDQ3ZTRjNDRhZDE3NzE2Mjg4OTkzYjQ2ZDlkMDdkMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmQ0YWUyNTk4ZDg1NjE3ODNhZjcxZDMwY2Y3ZDU2N2IzOTlhNTMwOGZiN2RiMDkzOGJlMzFlYTcxMWVlZWJkMyJ9"
         },
         {
           "resource": "repo://src/collections/delete-guard.ts#L111-L113",
@@ -244,7 +244,7 @@
       "evidence": [
         {
           "resource": "repo://src/collections/DofusGuides.ts#L350-L600",
-          "version": "repo-lines-v1:sha256:d533ad1f88c27f184ddfa08d1f001ab2b82e1ab5e5193a5c63e3ea765613902d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0ZDVjZDJmYjRmM2RmODg0NTE1MjU1YjM5NTIzZjJmOGI1NDcyYmVlYTlmNTY2ZmZjYTIwNGRiODAyNTYxMDQxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxZjBjZGI5NzJhN2JmYjdlZDI0NmY5ZmY2NzIzODVlNTVmNDk2OGZjMTEwNDNkYzViNjg0ZDUxZGZhMzFkYmNiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxZjEzNTA2ZDA1YmY5OWEzYjE3Njk2MzZhY2I2YzNlMjRkOWFhN2NkZGYzMDJiNjlkMzViMDBjNzFhNzcwNzk2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3YWM2NGQ2MDJiNWJiOWY3YTNhZjllOWQ0OGJhMTQ3YzM0NzkyMWUzZDJhN2ZiMzgzMzU3YmQzZjNhOTdhMDQzIn0"
+          "version": "repo-lines-v1:sha256:16f6c968f081c62c593867f9e9ea30295887d45d9a07cbde6ac1a18255e59a9f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0ZDVjZDJmYjRmM2RmODg0NTE1MjU1YjM5NTIzZjJmOGI1NDcyYmVlYTlmNTY2ZmZjYTIwNGRiODAyNTYxMDQxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxZjBjZGI5NzJhN2JmYjdlZDI0NmY5ZmY2NzIzODVlNTVmNDk2OGZjMTEwNDNkYzViNjg0ZDUxZGZhMzFkYmNiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxZjEzNTA2ZDA1YmY5OWEzYjE3Njk2MzZhY2I2YzNlMjRkOWFhN2NkZGYzMDJiNjlkMzViMDBjNzFhNzcwNzk2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3YWM2NGQ2MDJiNWJiOWY3YTNhZjllOWQ0OGJhMTQ3YzM0NzkyMWUzZDJhN2ZiMzgzMzU3YmQzZjNhOTdhMDQzIn0"
         },
         {
           "resource": "repo://src/lib/dofus-guides/strings.ts#L105-L118",
@@ -378,7 +378,7 @@
     },
     {
       "id": "claim_d9891f360960404992f761a3c60d509b",
-      "statement": "A Dofus guide's originalUrl is readable only by panel accounts, and a Necesitás item row's item field carries the DofusDB item picker.",
+      "statement": "A Dofus guide's originalUrl is readable only by panel accounts, and a Necesitás item row's item field carries the item picker.",
       "evidence": [
         {
           "resource": "repo://src/collections/DofusGuides.ts#L326-L336",
@@ -418,7 +418,7 @@
         },
         {
           "resource": "repo://src/collections/DofusGuides.ts#L373-L381",
-          "version": "repo-lines-v1:sha256:ac80ea682eae51d7e59c54be9df946df8cd1e632bf54ebaf3c5bc6d9f7d7be75:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2UzNzEzOTZmYmQ0NmQwNzBkYjhiOWI5YjI1NDBjNzcyZDAxMDc5ODk0NGY3N2RlZjVhM2NmNjk0NDUyZDk4MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzA1ZWRkMDBkYzU2ZWIyYmYwZjQ4YzFlZDk5OTg5Y2IwNDQ3ZTRjNDRhZDE3NzE2Mjg4OTkzYjQ2ZDlkMDdkMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmQ0YWUyNTk4ZDg1NjE3ODNhZjcxZDMwY2Y3ZDU2N2IzOTlhNTMwOGZiN2RiMDkzOGJlMzFlYTcxMWVlZWJkMyJ9"
+          "version": "repo-lines-v1:sha256:c4d6f6aaa5c781816e9335a2b18061cc09e1baff10db85d90036e7356dfa4691:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2UzNzEzOTZmYmQ0NmQwNzBkYjhiOWI5YjI1NDBjNzcyZDAxMDc5ODk0NGY3N2RlZjVhM2NmNjk0NDUyZDk4MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzA1ZWRkMDBkYzU2ZWIyYmYwZjQ4YzFlZDk5OTg5Y2IwNDQ3ZTRjNDRhZDE3NzE2Mjg4OTkzYjQ2ZDlkMDdkMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmQ0YWUyNTk4ZDg1NjE3ODNhZjcxZDMwY2Y3ZDU2N2IzOTlhNTMwOGZiN2RiMDkzOGJlMzFlYTcxMWVlZWJkMyJ9"
         },
         {
           "resource": "repo://src/collections/published-collection.ts#L99-L105",
@@ -433,6 +433,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-27T09:00:26.865Z"
+    "at": "2026-12-28T09:00:29.921Z"
   }
 }

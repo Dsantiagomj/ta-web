@@ -30,6 +30,8 @@ sources:
     resource: repo://src/components/site/own-pages.ts
   - id: openwiki-source-5a93f606f735d1df6d429aa5
     resource: repo://src/components/ui/copy-text.ts
+  - id: openwiki-source-6c5141b803eb1f150eb8e36d
+    resource: repo://src/lib/achievements/page.ts
   - id: openwiki-source-66d7fca83a6f05e9ffb3f658
     resource: repo://src/lib/guides/slug.ts
   - id: openwiki-source-455887abbc29d8d479ff740c
@@ -78,10 +80,10 @@ sources:
     resource: repo://tests/unit/planner-shopping.test.ts
   - id: openwiki-source-97fca34519140d91c84e5046
     resource: repo://tests/unit/planner-sync.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # Dofus planner
@@ -117,7 +119,7 @@ The page imports `achievement.css`, `game.css` and `members.css` itself, because
 - the published quest guide of each quest, for its slug and its «Necesitarás» dungeon notes; a quest whose guide is another quest's (the game asks for them together, `readSharedQuests` with `oneGuide`) links to that guide, and what the guide asks for counts once, in its own quest;
 - the dungeon each note names, chosen like the achievement page does (Torre's pick first, then a name or boss match through `dungeonChooser`), with the dungeon's own image or its boss's;
 - the start subarea's area name and the giver NPC's right-facing render;
-- the items each quest's guide asks for (PREM-11), counted by `guideItemNeeds` like that guide's own «Necesitarás en total» (see [Achievement page](../achievements/achievement-page.md)): the linked items and the notes that name a catalog item, read for every guide at once with `readNoteItems`, Torre's quantity winning over the linked one, with the note's parenthesis as `detail`. An item the quest keeps (a `bring` objective) is spent; any other equipment only has to be held (`held`). Each quest carries `needs` with the item's Payload ID, and the data carries one `items` record per item (name, icon without the original, and `quest` for a quest item, which cannot be bought).
+- the items each quest's guide asks for (PREM-11), counted by `guideItemNeeds` like that guide's own «Necesitarás en total» (see [Achievement page](../achievements/achievement-page.md)): the linked items and the notes that name a catalog item, read for every guide at once with `readNoteItems`, Torre's quantity winning over the linked one, with the note's parenthesis as `detail`. An item the quest keeps (a `bring` objective, collected by `broughtItems` from `src/lib/achievements/page.ts`) is spent; any other equipment only has to be held (`held`). Each quest carries `needs` with the item's Payload ID, and the data carries one `items` record per item (name, icon without the original, and `quest` for a quest item, which cannot be bought).
 
 Quests are keyed by their DofusDB ID, the same key as the browser's progress (`ta-web:progress`), and prerequisites are translated to DofusDB IDs. `readPlannerData` caches the result with `cachedList` (key `planner-data`, `src/lib/site/cached-read.ts`) under the Dofus guides, quest guides and achievement pages tags with the Dofus guides lifetime, so publishing a guide expires it; an integration test checks the payload fits well under Next's 2 MB cache limit.
 
