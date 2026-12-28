@@ -13,7 +13,7 @@ import {
 import { queryKind } from '@/components/site/search-query'
 
 import type { OpenedGuide } from './guide-stack'
-import { overlaySearchStrings as c } from './strings'
+import { overlaySearchStrings as c } from './search-strings'
 
 const LEAVE_MS = 150
 

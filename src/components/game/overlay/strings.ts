@@ -32,6 +32,10 @@ export const overlayStrings = {
   nextFailed: 'No se pudo cargar la siguiente guía. Inténtalo otra vez.',
   /** La siguiente es una guía de solo texto: la ventana va por pasos y no puede enseñarla. */
   nextNoSteps: 'La siguiente guía no va por pasos. Ábrela en la web.',
+  /** Una guía del buscador que no se pudo abrir (SearchPanel.tsx). */
+  openFailed: 'No se pudo abrir la guía. Inténtalo otra vez.',
+  /** Una guía de solo texto: la ventana va por pasos y no puede enseñarla. */
+  noSteps: 'Esta guía no va por pasos. Ábrela en la web.',
   keys: 'También con las flechas ← y → del teclado',
   shotsOpen: 'Ver capturas',
   shotsClose: 'Ocultar capturas',
@@ -104,35 +108,4 @@ export const checklistOverlayStrings = {
   stepDone: (n: number, next: number) => `Paso ${n} hecho. Ahora el ${next}.`,
   allDone: '¡Checklist completa!',
   notMarked: 'No se pudo marcar. Mira la checklist.',
-}
-
-/** El buscador de la ventana de la guía: abre otra guía en la misma ventana (SearchPanel.tsx). */
-export const overlaySearchStrings = {
-  open: 'Buscar otra guía',
-  title: 'Buscar una guía',
-  close: 'Cerrar el buscador',
-  label: 'Nombre de la misión',
-  placeholder: 'Nombre de la misión',
-  hint: 'Escribe el nombre de una misión: su guía se abre aquí mismo, sin cerrar la ventana.',
-  short: 'Escribe una letra más.',
-  loading: 'Cargando las guías…',
-  failed: 'No se pudieron cargar las guías.',
-  retry: 'Reintentar',
-  none: (query: string) => `Ninguna guía se llama «${query}».`,
-  many: 'Hay muchas más: sigue escribiendo.',
-  results: 'Guías',
-  /** Las guías que ya pasaron por la ventana, para volver a ellas. */
-  here: 'En esta ventana',
-  current: 'Abierta',
-  /** La guía por la que se abrió la ventana. */
-  page: 'La de la página',
-  opening: 'Abriendo…',
-  openFailed: 'No se pudo abrir la guía. Inténtalo otra vez.',
-  /** Una guía de solo texto: la ventana va por pasos y no puede enseñarla. */
-  noSteps: 'Esta guía no va por pasos. Ábrela en la web.',
-  back: 'En el paso 1, «Anterior» vuelve a la guía de antes.',
-  /** En la ventana de la checklist. */
-  checklistHint:
-    'Escribe el nombre de una misión: su guía se abre encima de la checklist, que te espera donde la dejaste.',
-  returnTo: 'Volver a la checklist',
 }
