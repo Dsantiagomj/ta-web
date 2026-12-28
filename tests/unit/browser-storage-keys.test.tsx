@@ -171,7 +171,7 @@ describe('el progreso', () => {
     vi.useFakeTimers({ now: 1_700_000_000_000 })
     clean.push(() => vi.useRealTimers())
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
-    createBackup({ get: emptyProgress, save: () => true, toast: () => {} }).download()
+    createBackup({ get: emptyProgress, toast: () => {} }).download()
     expect(all()).toEqual({ 'ta-web:backup-at': '1700000000000' })
   })
 })

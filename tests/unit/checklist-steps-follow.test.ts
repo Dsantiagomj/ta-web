@@ -3,14 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { startProgress, type ProgressUi } from '@/components/checklist/progress-ui'
 import type { ChecklistIslandData } from '@/lib/checklists/page'
+import { parseBackup } from '@/lib/checklists/progress/backup'
 import { markQuest } from '@/lib/checklists/progress/quest-done'
 import { setSoul } from '@/lib/checklists/progress/souls'
-import {
-  parseBackup,
-  PROGRESS_KEY,
-  readProgress,
-  type Progress,
-} from '@/lib/checklists/progress/store'
+import { PROGRESS_KEY, readProgress, type Progress } from '@/lib/checklists/progress/store'
 
 // Una checklist de pasos abierta mientras otra pestaña guarda: la siguiente marca parte
 // siempre de lo que hay guardado, así que no borra lo que llegó mientras tanto.

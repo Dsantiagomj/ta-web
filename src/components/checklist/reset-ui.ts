@@ -1,6 +1,6 @@
 // El diálogo «Reiniciar el progreso» de una checklist de pasos y de una de almas: cuenta lo que hay,
 // reinicia lo elegido de esta checklist o, con su casilla, borra todo el progreso, y dice lo que de
-// verdad pasó. Baja con import() al abrir el menú «⋯» (progress-shared.ts).
+// verdad pasó. Baja con import() al abrir el menú «⋯» (menu-tools.ts).
 import { localStore, storedKeys } from '@/lib/browser-storage/storage'
 import { activeCharacter, readCharacters } from '@/lib/checklists/progress/character'
 import { ownedInChecklist, stepsDone, type ChecklistModel } from '@/lib/checklists/progress/engine'
@@ -15,20 +15,8 @@ import { fromEntries } from '@/lib/progress-sync/entries'
 import { readState } from '@/lib/progress-sync/queue'
 import { pullEntries } from '@/lib/progress-sync/transport'
 
-import { progressDialog, safeStorage } from './progress-shared'
+import { progressDialog, safeStorage, type MenuPage } from './progress-shared'
 import { resetStrings as s } from './reset-strings'
-
-/** Lo que pone la isla de la página. */
-export interface ResetPage {
-  progress(): Progress
-  /** false si no se guardó; quien guarda ya dice por qué. */
-  save(change: ProgressChange): boolean
-  /** Con un personaje de solo ver lo dice y devuelve true: no hay nada que reiniciar. */
-  refuse(): boolean
-  /** true cuando la isla ya se soltó: quien lee salió de la página y no hay que guardar nada. */
-  stopped(): boolean
-  toast(text: string): void
-}
 
 /** Lo que cambia de una checklist a otra. */
 interface Parts {
@@ -60,7 +48,7 @@ async function inAccount(signal: AbortSignal): Promise<Progress | null> {
   return pulled.status === 'ok' ? fromEntries(pulled.entries) : null
 }
 
-function open(page: ResetPage, { counts, reset, left }: Parts) {
+function open(page: MenuPage, { counts, reset, left }: Parts) {
   const dialog = progressDialog('reset')
   const all = dialog?.querySelector<HTMLInputElement>('[data-ck-reset-all]')
   const parts = dialog?.querySelector<HTMLFieldSetElement>('[data-ck-reset-parts]')
@@ -150,7 +138,7 @@ function open(page: ResetPage, { counts, reset, left }: Parts) {
 }
 
 /** El de una checklist de pasos. `wholeKeys`: las claves de sus Objetos. */
-export function openStepsReset(page: ResetPage, m: ChecklistModel, wholeKeys: string[]) {
+export function openStepsReset(page: MenuPage, m: ChecklistModel, wholeKeys: string[]) {
   const progress = page.progress()
   const whole = new Set(wholeKeys)
   open(page, {
@@ -176,7 +164,7 @@ export function openStepsReset(page: ResetPage, m: ChecklistModel, wholeKeys: st
 }
 
 /** El de una checklist de almas. */
-export function openSoulsReset(page: ResetPage, data: SoulsIslandData) {
+export function openSoulsReset(page: MenuPage, data: SoulsIslandData) {
   open(page, {
     counts: { souls: soulsDone(page.progress(), data) },
     reset: (current, _, now) => resetSouls(current, data, now),

@@ -91,9 +91,7 @@ export const progressStrings = {
         ? 'Tu última copia es de ayer.'
         : `Tu última copia es de hace ${days} días.${days > 14 ? ' Descarga una nueva.' : ''}`,
   downloaded: 'Copia descargada.',
-  restored: 'Copia restaurada.',
-  badBackup: 'Ese archivo no es una copia del progreso de las checklists.',
-  resetFailed: 'No se pudo abrir el reinicio. Revisa tu conexión e inténtalo otra vez.',
+  menuFailed: 'No se pudo abrir. Revisa tu conexión e inténtalo otra vez.',
   notSaved: 'Este navegador no deja guardar el progreso: se perderá al cerrar la página.',
   closedPending: (n: number) => `El paso ${n} sigue pendiente: le faltan misiones.`,
   /** El personaje cuyo progreso se ve (PREM-1; DESIGN.md, Character switcher). */

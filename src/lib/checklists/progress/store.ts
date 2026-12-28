@@ -107,7 +107,7 @@ export const emptyProgress = (): Progress => ({
   migrated: {},
 })
 
-const isObject = (value: unknown): value is Record<string, unknown> =>
+export const isObject = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 const isTime = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value)
@@ -169,10 +169,10 @@ export function parseProgress(text: string | null): Progress {
   }
 }
 
-const BACKUP_APP = 'ta-web'
-const BACKUP_KIND = 'checklist-progress'
+export const BACKUP_APP = 'ta-web'
+export const BACKUP_KIND = 'checklist-progress'
 
-/** El archivo de una copia de seguridad (`backupFile`). */
+/** El archivo de una copia de seguridad; lo lee `parseBackup` (backup.ts). */
 export const backupFile = (progress: Progress, at: Date) => ({
   app: BACKUP_APP,
   kind: BACKUP_KIND,
@@ -180,42 +180,6 @@ export const backupFile = (progress: Progress, at: Date) => ({
   at: at.toISOString(),
   progress,
 })
-
-/**
- * El progreso de una copia de seguridad, o null si no es una copia válida: otra app, otra
- * versión, sin progreso o con alguna entrada que no se entiende. Una copia a medias no se
- * restaura nunca: borraría lo que hay.
- */
-export function parseBackup(text: string): Progress | null {
-  let raw: unknown
-  try {
-    raw = JSON.parse(text)
-  } catch {
-    return null
-  }
-  if (!isObject(raw) || raw.app !== BACKUP_APP || raw.kind !== BACKUP_KIND || raw.v !== 1) {
-    return null
-  }
-  const progress = raw.progress
-  if (!isObject(progress) || progress.v !== 1) return null
-  const parsed = parseProgress(JSON.stringify(progress))
-  const maps = ['quests', 'steps', 'prereqs', 'owned', 'migrated'] as const
-  const intact =
-    maps.every(
-      (name) =>
-        isObject(progress[name]) &&
-        Object.keys(progress[name] as object).length === Object.keys(parsed[name]).length,
-    ) &&
-    // Las almas llegaron después: una copia de antes no las lleva y vale igual.
-    (progress.souls === undefined ||
-      (isObject(progress.souls) &&
-        Object.keys(progress.souls).length === Object.keys(parsed.souls).length)) &&
-    // Los contadores, igual: sin ellos vale; con alguno que no se entiende, la copia no vale.
-    (progress.soulCounts === undefined ||
-      (isObject(progress.soulCounts) &&
-        Object.keys(progress.soulCounts).length === Object.keys(parsed.soulCounts ?? {}).length))
-  return intact ? parsed : null
-}
 
 /** El progreso tal como se guarda, en `ta-web:progress` y en lo apartado al entrar (guest.ts). */
 export const progressFormat = { parse: parseProgress, text: JSON.stringify } satisfies Omit<
