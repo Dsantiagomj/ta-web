@@ -9,6 +9,7 @@ import {
   SoulsTools,
 } from '@/components/checklist/SoulsParts'
 import { startSouls } from '@/components/checklist/souls-ui'
+import { onShownSouls, soulCards } from '@/lib/checklists/progress/souls-shown'
 import { soulsView, type SoulsData } from '@/lib/checklists/souls'
 import type { Checklist } from '@/payload-types'
 
@@ -179,6 +180,57 @@ describe('con Premium', () => {
     expect(shown()).toBe('region')
     const current = $('[data-sl-view="region"] [data-sl-at][aria-current="true"]')
     expect(current.dataset.slAt).toBe('Amakna')
+  })
+
+  it('al llegar avisa de sus tarjetas, para que «Cambiar almas» las pinte también', async () => {
+    stop = startSouls(view.island)
+    const before = soulCards()
+    let seen = 0
+    const off = onShownSouls(() => {
+      seen = $$('[data-sl-view="region"] .sl-soul').length
+    })
+    $('[data-sl-by="region"]').click()
+    await settle()
+    off()
+    expect(soulCards()).not.toBe(before)
+    expect(seen).toBeGreaterThan(0)
+  })
+
+  it.each([
+    ['otra etapa', () => $$('[data-sl-view="stage"] [data-sl-at]')[1]!.click()],
+    ['«Por etapa»', () => $('[data-sl-by="stage"]').click()],
+  ])('si mientras llega se elige %s, no salta a la región', async (_, leave) => {
+    stop = startSouls(view.island)
+    $('[data-sl-by="region"]').click()
+    leave()
+    await settle()
+    expect(shown()).toBe('stage')
+    expect(window.location.hash).not.toContain('region')
+    // Ya está en la página: elegirla otra vez la abre sin otra petición.
+    $('[data-sl-by="region"]').click()
+    await settle()
+    expect(shown()).toBe('region')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('un enlace que esperaba a Premium no salta si antes se eligió otra etapa', async () => {
+    premium(false)
+    window.history.replaceState(null, '', '/lista-ocre#region=Amakna')
+    stop = startSouls(view.island)
+    $$('[data-sl-view="stage"] [data-sl-at]')[1]!.click()
+    premium()
+    await settle()
+    expect(shown()).toBe('stage')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it.each([401, 403])('si el Premium ya no vale (%i), dice que es de Premium', async (status) => {
+    fetchMock.mockResolvedValue(new Response('', { status }))
+    stop = startSouls(view.island)
+    $('[data-sl-by="region"]').click()
+    await settle()
+    expect(shown()).toBe('stage')
+    expect($('.toast').textContent).toContain('La vista por región es de Premium.')
   })
 
   it('si no llega, se queda por etapa y lo dice', async () => {

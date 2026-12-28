@@ -10,7 +10,7 @@ import '@/components/trades/TradePanel'
 import { TradeSlot } from '@/components/trades/TradeSlot'
 import { followProgress, type ProgressView } from '@/lib/checklists/progress/follow'
 import { setSoul } from '@/lib/checklists/progress/souls'
-import { showSouls } from '@/lib/checklists/progress/souls-shown'
+import { showSouls, soulCardsAdded } from '@/lib/checklists/progress/souls-shown'
 import { updateProgress } from '@/lib/checklists/progress/store'
 
 import { answers, asked, json, press } from './board-harness'
@@ -109,6 +109,22 @@ describe('el botón y las tarjetas', () => {
     expect(document.querySelector('[data-it-mark]')).toBeNull()
     await act(async () => showSouls(island.progress))
     expect(mark(1)!.textContent).toBe('La ofrece 1')
+  })
+
+  it('las tarjetas que llegan después (la vista por región) dicen lo mismo', async () => {
+    const late = [1, 3].map((id) => {
+      const copy = document.createElement('li')
+      copy.className = 'sl-soul'
+      copy.dataset.soul = String(id)
+      return copy
+    })
+    await mount()
+    document.querySelector('.sl-win')!.append(...late)
+    await act(async () => soulCardsAdded())
+    expect(late.map((copy) => copy.querySelector('[data-it-mark]')?.textContent)).toEqual([
+      'La ofrece 1',
+      'Ofreces 1',
+    ])
   })
 
   it('al irse a otra página, las tarjetas quedan como las mandó el servidor', async () => {

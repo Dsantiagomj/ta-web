@@ -19,6 +19,17 @@ export function showSouls(souls: OwnedSouls | null): void {
 /** Lo que se ve, el mismo objeto mientras no cambie; `null` hasta que la isla pinta. */
 export const shownSouls = () => shown
 
+let cards = 0
+
+/** La isla puso tarjetas nuevas en la lista (la vista por región, que llega aparte). */
+export function soulCardsAdded(): void {
+  cards += 1
+  watching.forEach((run) => run())
+}
+
+/** Cambia cada vez que llegan tarjetas: quien escribe en ellas las repasa. */
+export const soulCards = () => cards
+
 export function onShownSouls(run: () => void): () => void {
   watching.add(run)
   return () => void watching.delete(run)
