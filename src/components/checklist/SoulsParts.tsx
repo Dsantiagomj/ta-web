@@ -52,6 +52,9 @@ export function SoulsStrip({ view }: { view: SoulsView }) {
           <b data-sl-done>0</b>/{view.counts.total} {o.unit}
         </span>
       </div>
+      {/* «Encima del juego» (ocre-encima-region): vacío en la página ISR; el botón de la cuenta lo
+          llena solo con Premium. */}
+      <span className="ck-encima" data-overlay-souls={view.slug} />
       {/* «Cambiar almas» (C2; DESIGN.md, Soul trades): vacío para todos; lo llena el botón de la cuenta. */}
       <div className="it-mount" data-trades="" />
     </div>

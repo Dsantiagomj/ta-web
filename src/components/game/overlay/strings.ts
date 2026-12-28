@@ -109,3 +109,8 @@ export const checklistOverlayStrings = {
   allDone: '¡Checklist completa!',
   notMarked: 'No se pudo marcar. Mira la checklist.',
 }
+
+/** El botón del Ocre (ocre-encima-region): lo de dentro de su ventana está en souls-strings.ts. */
+export const soulsOverlayStrings = {
+  openLabel: 'Abrir las almas en una ventana pequeña encima del juego',
+}

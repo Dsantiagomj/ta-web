@@ -119,6 +119,12 @@ export const E2E_PANEL_USER_14 = {
   password: 'e2e-clave-solo-local-14',
   role: 'admin' as const,
 }
+/** El Ocre en «Encima del juego» (cuentas-almas.spec.ts): su propia cuenta, como las de arriba. */
+export const E2E_PANEL_USER_15 = {
+  email: 'e2e-almas-encima@torrentearcano.test',
+  password: 'e2e-clave-solo-local-15',
+  role: 'admin' as const,
+}
 
 export const seedGuide = {
   slug: 'seis-pies-bajo-tierra',
@@ -417,6 +423,7 @@ export async function seedGuides(payload: Payload): Promise<void> {
     E2E_PANEL_USER_12,
     E2E_PANEL_USER_13,
     E2E_PANEL_USER_14,
+    E2E_PANEL_USER_15,
   ]) {
     const users = await payload.count({
       collection: 'users',
