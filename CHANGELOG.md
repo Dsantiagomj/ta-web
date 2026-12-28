@@ -6,6 +6,28 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ## Sin publicar
 
+## v1.38.0 (2026-12-28)
+
+### Nuevo
+
+- **Encima del juego:** la checklist del Dofus Ocre se abre en su propia ventana, con las almas por etapa o por región, la casilla y el contador de repetidas, el buscador y los mismos filtros que la página. Pulsa los controles de la página, así que el personaje, la sincronización y lo guardado no cambian ([#821](https://github.com/Dsantiagomj/ta-web/pull/821)).
+- **Encima del juego:** una lupa busca otra guía desde la ventana, con la misma búsqueda que la cabecera. En la de una guía se abre en la misma ventana, y en la de una checklist, encima, con «Volver a la checklist» ([#818](https://github.com/Dsantiagomj/ta-web/pull/818), [#822](https://github.com/Dsantiagomj/ta-web/pull/822)).
+- **Panel:** «Cuentas por dispositivo» dice la última visita de cada cuenta, calculada igual que en «Cuentas de la web» ([#819](https://github.com/Dsantiagomj/ta-web/pull/819)).
+
+### Mejoras
+
+- **Checklist del Ocre:** la vista «Por región» pasa a ser de Premium y sale del HTML de la página. Con Premium se pide a `GET /api/regiones/<slug>` al elegirla; sin Premium, el botón lleva un candado y la lista sigue por etapa ([#820](https://github.com/Dsantiagomj/ta-web/pull/820), [#822](https://github.com/Dsantiagomj/ta-web/pull/822)).
+
+### Arreglos
+
+- **Encima del juego:** al volver a una guía anterior, la ventana la abre en el paso en que se dejó, no en el último ([#818](https://github.com/Dsantiagomj/ta-web/pull/818)).
+
+### Interno
+
+- **Release:** el CI de cada commit de `main` corre sin esperar al anterior, Railway no repite la comprobación de tipos que ya hizo el CI y la tarea `game-data` se despliega a la vez que el smoke ([#823](https://github.com/Dsantiagomj/ta-web/pull/823)).
+- **CI:** un cambio que solo toca el changelog y las novedades corre lint, tipos, unitarias, build y las E2E de `/novedades`. El release exige que todo el código haya pasado el CI completo ([#824](https://github.com/Dsantiagomj/ta-web/pull/824)).
+- **Pruebas:** la de la espera del panel del grupo ya no se cuelga a ratos, y el índice del buscador no pasa de una prueba a otra ([#822](https://github.com/Dsantiagomj/ta-web/pull/822)).
+
 ## v1.37.0 (2026-12-28)
 
 ### Nuevo

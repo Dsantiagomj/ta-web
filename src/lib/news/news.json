@@ -14,8 +14,24 @@
   "days": [
     {
       "date": "2026-12-28",
-      "versions": ["v1.37.0"],
+      "versions": ["v1.38.0", "v1.37.0"],
       "items": [
+        {
+          "icon": "game/piedras-de-alma/gigantesca.webp",
+          "title": "Las almas del Ocre, encima del juego",
+          "text": "Abre la lista del Dofus Ocre en una ventana pequeña sobre el juego. Ahí marcas tus almas, cuentas las repetidas y pasas de etapa o de región sin volver a la página.",
+          "href": "/lista-ocre",
+          "link": "Abrir la lista del Ocre",
+          "premium": true
+        },
+        {
+          "icon": "game/mision.webp",
+          "title": "Busca otra guía sin cerrar la ventana",
+          "text": "La ventana encima del juego tiene una lupa. Escribe el nombre de una misión y su guía se abre ahí mismo. Cuando vuelves a la anterior, sigues en el paso en que la dejaste.",
+          "href": "/premium",
+          "link": "Ver Premium",
+          "premium": true
+        },
         {
           "icon": "game/combate.webp",
           "title": "Sigue con la siguiente misión sin cerrar la ventana",
@@ -33,6 +49,9 @@
         }
       ],
       "small": [
+        {
+          "text": "En la lista del Ocre, la vista por región pasa a Premium. La vista por etapa sigue gratis."
+        },
         { "text": "Al restaurar una copia de tu progreso, un reinicio anterior ya no la deshace." }
       ]
     },
