@@ -315,6 +315,16 @@ export function heroResults(entries: SiteEntries, query: string): HeroResults {
   }
 }
 
+/**
+ * Las guías de misiones que encajan, para el buscador de «Encima del juego»: las que se ven, en
+ * el orden de la búsqueda de la web, y cuántas encajan en total.
+ */
+export function searchQuests(entries: SiteEntries, query: string) {
+  if (queryKind(query) !== 'search') return { items: [], total: 0 }
+  const { items, total } = rank(entries.quests, query)
+  return { items, total }
+}
+
 /** Un trozo del nombre: lo que encaja va marcado (<mark>). */
 export interface HighlightPart {
   text: string

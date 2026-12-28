@@ -6,6 +6,7 @@ import { useMinimize } from './minimize'
 import type { OverlayKind } from './open-window'
 import { usePageDone } from './page-done'
 import type { OverlayGuide, OverlayNext, OverlayStep } from './read-guide'
+import { useSearchPanel, type SearchProps } from './SearchPanel'
 import { useStoredDone } from './stored-done'
 import { overlayStrings as s } from './strings'
 import {
@@ -91,6 +92,8 @@ export function OverlayWindow({
   first,
   onGo,
   onNext,
+  search,
+  returnTo,
 }: {
   win: Window
   kind: OverlayKind
@@ -104,6 +107,10 @@ export function OverlayWindow({
   onGo: (step: number) => void
   /** Pasa a la siguiente misión del logro; si no puede, devuelve el aviso que lo dice. */
   onNext: () => Promise<string | null>
+  /** El buscador: abre otra guía en esta ventana. */
+  search?: SearchProps
+  /** Abierta encima de la checklist: la línea de arriba vuelve a ella. */
+  returnTo?: { label: string; onReturn: () => void }
 }) {
   const total = guide.steps.length
   const onPage = usePageDone()
@@ -113,8 +120,10 @@ export function OverlayWindow({
   const [busy, setBusy] = useState(false)
   const { size, big, showBig, closeBig, say, onClick } = useWindowTools(win, title)
   const settings = useSettingsPanel(win)
+  const finder = useSearchPanel(win, search ?? null)
   const minimize = useMinimize(win)
-  useArrowKeys(win, settings.isOpen, (delta) => onGo(step + delta))
+  const covered = settings.isOpen || finder.isOpen
+  useArrowKeys(win, covered, (delta) => onGo(step + delta))
   // Hacia dónde se movió, para la entrada del paso: se compara con el anterior al cambiar.
   const [shown, setShown] = useState(step)
   const [back, setBack] = useState(false)
@@ -146,11 +155,18 @@ export function OverlayWindow({
   return (
     <div
       className="ov"
+      data-return={returnTo ? '' : undefined}
       data-size={size}
       data-min={minimize.isMin ? '' : undefined}
       onClick={onClick}
     >
-      <header className="ov__top" inert={settings.isOpen}>
+      {returnTo && (
+        <button type="button" className="ov__return" inert={covered} onClick={returnTo.onReturn}>
+          <Chevron dir="prev" />
+          {returnTo.label}
+        </button>
+      )}
+      <header className="ov__top" inert={covered}>
         <div className="ov__head">
           <p className="ov__title" title={title}>
             {title}
@@ -166,6 +182,7 @@ export function OverlayWindow({
           </p>
         </div>
         <div className="ov__tools">
+          {!minimize.isMin && finder.button}
           {!minimize.isMin && settings.button}
           {minimize.button}
         </div>
@@ -174,7 +191,7 @@ export function OverlayWindow({
         </div>
       </header>
       {guide.needs.length > 0 && (
-        <details className="fold ov__needs" inert={settings.isOpen}>
+        <details className="fold ov__needs" inert={covered}>
           <summary className="fold__s">
             <Chevron dir="down" className="fold__c" />
             <span>{s.needs}</span>
@@ -188,7 +205,7 @@ export function OverlayWindow({
           </ul>
         </details>
       )}
-      <div className="ov__steps" ref={stepsRef} inert={settings.isOpen}>
+      <div className="ov__steps" ref={stepsRef} inert={covered}>
         {current ? (
           <Step key={step} step={current} back={back} onBig={showBig}>
             {nextCard}
@@ -197,7 +214,7 @@ export function OverlayWindow({
           nextCard
         )}
       </div>
-      <footer className="ov__nav" data-next={three ? '' : undefined} inert={settings.isOpen}>
+      <footer className="ov__nav" data-next={three ? '' : undefined} inert={covered}>
         {kind === 'popup' && <p className="ov__warn">{s.notOnTop}</p>}
         <button
           type="button"
@@ -259,6 +276,7 @@ export function OverlayWindow({
         )}
       </footer>
       {settings.panel}
+      {finder.panel}
       <WindowLayers big={big} onCloseBig={closeBig} />
     </div>
   )

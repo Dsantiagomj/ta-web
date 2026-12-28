@@ -19,10 +19,12 @@ import {
 } from '@/components/game/overlay/read-checklist'
 import {
   checklistOverlayStrings as c,
+  overlaySearchStrings as f,
   overlaySettingsStrings as o,
   overlayStrings as s,
 } from '@/components/game/overlay/strings'
 import { AccountButton } from '@/components/site/AccountButton'
+import { resetEntries } from '@/components/site/search'
 import type { ChecklistView, NeedRowView, QuestRowView, StepView } from '@/lib/checklists/page'
 import { STEP_REQUEST } from '@/lib/checklists/step-url'
 import type { GuideStep, RichTextState } from '@/lib/guides/page'
@@ -612,6 +614,64 @@ describe('«Encima del juego» en la checklist, misión a misión', () => {
     expect(under().filter((one) => !one.hasAttribute('inert'))).toEqual([])
     await act(async () => inWindow(`button[aria-label="${o.close}"]`)!.click())
     expect(under().filter((one) => one.hasAttribute('inert'))).toEqual([])
+  })
+
+  // ---------- El buscador: otra guía encima de la checklist (encima-buscar) ----------
+  /** Abre el buscador y elige la primera guía de «ratas», que llega de la web. */
+  async function searchRats() {
+    resetEntries()
+    const index = { guides: [['Verdaderas ratas', 'verdaderas-ratas', 'Bibliotecas', 35]] }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        url === '/api/search/guides'
+          ? Response.json(index)
+          : (fetchMock as (url: string) => Promise<Response>)(url),
+      ),
+    )
+    await act(async () => inWindow(`button[aria-label="${f.open}"]`)!.click())
+    expect(inWindow('.ovs__hint')!.textContent).toBe(f.checklistHint)
+    const input = inWindow('.ovs input') as HTMLInputElement
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
+    await act(async () => {
+      set.call(input, 'ratas')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await vi.waitFor(() => expect(inWindow('.ovs [role="option"]')).not.toBeNull())
+    await act(async () => inWindow('.ovs [role="option"]')!.click())
+    await vi.waitFor(() =>
+      expect(inWindow('.ovd .ov__title')?.textContent).toBe('Verdaderas ratas'),
+    )
+  }
+
+  it('la lupa abre otra guía encima; la checklist espera debajo, donde estaba', async () => {
+    await open()
+    const before = { quest: title(), where: inWindow('.ov__where')!.textContent }
+    await searchRats()
+    expect(inWindow('.ovd .ov__text')!.textContent).toContain('verdaderas-ratas: habla con Oto.')
+    // Las flechas mueven la guía de encima, no la checklist.
+    await act(async () => {
+      pip.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    })
+    expect(inWindow('.ovd .ov__where')!.textContent).toBe(s.step(2, 2))
+    expect(title()).toBe(before.quest)
+    // Lo de la checklist, debajo, no se alcanza con el teclado.
+    expect(inWindow('.ovm__nav, .ov__nav')!.hasAttribute('inert')).toBe(true)
+
+    expect(inWindow('.ov__return')!.textContent).toBe(f.returnTo)
+    await act(async () => inWindow('.ov__return')!.click())
+    await vi.waitFor(() => expect(inWindow('.ovd')).toBeNull())
+    expect(title()).toBe(before.quest)
+    expect(inWindow('.ov__where')!.textContent).toBe(before.where)
+  })
+
+  it('«Anterior» en el primer paso de la guía buscada también vuelve a la checklist', async () => {
+    await open()
+    const before = title()
+    await searchRats()
+    await act(async () => inWindow('.ovd .ov__prev')!.click())
+    expect(inWindow('.ovd')).toBeNull()
+    expect(title()).toBe(before)
   })
 
   it('«Minimizar» deja solo la cabecera, con el paso de la checklist', async () => {
