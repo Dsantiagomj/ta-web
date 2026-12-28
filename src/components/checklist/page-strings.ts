@@ -36,13 +36,18 @@ export const pageStrings = {
   restore: 'Restaurar una copia',
   reset: 'Reiniciar el progreso',
   resetIntro:
-    'Elige qué borrar de esta checklist. Lo de las demás checklists no se toca. No se puede deshacer.',
+    'Elige qué borrar de esta checklist. Lo que hiciste en las demás no se toca y sigue hecho.',
   resetWhat: 'Qué borrar',
   resetSteps: 'Pasos y misiones',
   resetPrereqs: 'Prerrequisitos',
   resetOwned: 'Objetos',
   resetSouls: 'Las almas que tienes',
+  resetAll: 'Borrar absolutamente todo el progreso',
+  resetAllNote:
+    'También el de las demás checklists, con sus objetos y almas, y las misiones que marcaste en las guías.',
+  resetWarn: 'No se puede deshacer. Si dudas, descarga antes una copia de seguridad.',
   resetConfirm: 'Reiniciar',
+  resetAllConfirm: 'Borrar todo',
   cancel: 'Cancelar',
   close: 'Cerrar',
 }

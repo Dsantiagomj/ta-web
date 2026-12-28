@@ -93,8 +93,7 @@ export const progressStrings = {
   downloaded: 'Copia descargada.',
   restored: 'Copia restaurada.',
   badBackup: 'Ese archivo no es una copia del progreso de las checklists.',
-  resetCount: (count: number) => `(${count})`,
-  resetDone: 'Progreso reiniciado.',
+  resetFailed: 'No se pudo abrir el reinicio. Revisa tu conexión e inténtalo otra vez.',
   notSaved: 'Este navegador no deja guardar el progreso: se perderá al cerrar la página.',
   closedPending: (n: number) => `El paso ${n} sigue pendiente: le faltan misiones.`,
   /** El personaje cuyo progreso se ve (PREM-1; DESIGN.md, Character switcher). */

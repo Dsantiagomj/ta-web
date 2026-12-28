@@ -19,7 +19,6 @@ import { followProgress, type ProgressChange } from '@/lib/checklists/progress/f
 import { legacyHeld, pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
 import {
   migrateSouls,
-  resetSouls,
   setSoul,
   setSoulCount,
   soulCount,
@@ -28,6 +27,7 @@ import {
 } from '@/lib/checklists/progress/souls'
 import { showSouls } from '@/lib/checklists/progress/souls-shown'
 import { updateProgress, type Progress } from '@/lib/checklists/progress/store'
+import { restoreTo } from '@/lib/checklists/progress/undo'
 import type { SoulsIslandData } from '@/lib/checklists/souls'
 import {
   neighbours,
@@ -46,7 +46,9 @@ import { soulsStrings as o } from '@/lib/checklists/strings'
 
 import {
   createBackup,
+  openReset,
   paintProgressState,
+  prepareReset,
   progressDialog,
   wireProgressDialogs,
   progressStorage,
@@ -138,6 +140,7 @@ export function startSouls(data: SoulsIslandData): () => void {
   let hide = Boolean(hideBox?.checked) || checklistSettings().ocre === 'hide'
   if (hideBox) hideBox.checked = hide
   let warned = false
+  let stopped = false
   /** Almas recién marcadas con «Ocultar las que tengo»: se ven un momento antes de irse. */
   const lingering = new Set<number>()
   const timers = new Set<ReturnType<typeof setTimeout>>()
@@ -199,7 +202,7 @@ export function startSouls(data: SoulsIslandData): () => void {
     },
     save: (restored) => {
       warned = false
-      return save(() => restored)
+      return save((current, now) => restoreTo(current, restored, now))
     },
     toast,
   })
@@ -574,23 +577,20 @@ export function startSouls(data: SoulsIslandData): () => void {
     if (menu) menu.hidden = !open
   }
 
-  function openReset() {
-    const count = document.querySelector('[data-ck-reset-count="souls"]')
-    if (count) count.textContent = s.resetCount(soulsDone(live.progress, data))
-    const reset = progressDialog('reset')
-    if (!reset) return
-    // Sin esto, cerrar con Escape o fuera del diálogo dejaría el «reset» de la vez anterior.
-    reset.returnValue = ''
-    reset.showModal()
-  }
-
-  function onResetClose(this: HTMLDialogElement) {
-    if (this.returnValue !== 'reset') return
-    const chosen = document.querySelector<HTMLInputElement>('[data-ck-reset="souls"]')?.checked
-    if (!chosen) return
-    save((current, now) => resetSouls(current, data, now))
-    toast(s.resetDone)
-  }
+  const reset = () =>
+    openReset((part) => {
+      if (stopped) return
+      const page = {
+        progress: () => live.progress,
+        save: (change: ProgressChange) => {
+          warned = false
+          return save(change)
+        },
+        refuse,
+        toast,
+      }
+      part.openSoulsReset(page, data)
+    }, toast)
 
   function onClick(event: MouseEvent) {
     const target = event.target instanceof Element ? event.target : null
@@ -628,11 +628,14 @@ export function startSouls(data: SoulsIslandData): () => void {
     }
     const copyButton = target.closest<HTMLElement>('[data-sl-copy]')
     if (copyButton) return void copy(copyButton)
-    if (target.closest('[data-ck-more]')) return setMenu(menu?.hidden ?? false)
+    if (target.closest('[data-ck-more]')) {
+      prepareReset()
+      return setMenu(menu?.hidden ?? false)
+    }
     const tool = target.closest<HTMLElement>('[data-ck-tool]')
     if (tool) {
       setMenu(false)
-      if (tool.dataset.ckTool === 'reset') return openReset()
+      if (tool.dataset.ckTool === 'reset') return reset()
       backup.state()
       return progressDialog('backup')?.showModal()
     }
@@ -695,7 +698,6 @@ export function startSouls(data: SoulsIslandData): () => void {
   for (const control of $$<HTMLInputElement | HTMLButtonElement>('[data-ck-wait]')) {
     control.disabled = false
   }
-  const resetDialog = progressDialog('reset')
   const unwireDialogs = wireProgressDialogs()
   document.addEventListener('click', onClick)
   document.addEventListener('change', onChange)
@@ -704,7 +706,6 @@ export function startSouls(data: SoulsIslandData): () => void {
   window.addEventListener('hashchange', onHashChange)
   document.addEventListener('animationend', onAnimationDone)
   document.addEventListener('animationcancel', onAnimationDone)
-  resetDialog?.addEventListener('close', onResetClose)
   // data-premium llega con /api/me, a veces después de arrancar: el contador sigue al derecho.
   const premiumWatch = new MutationObserver(() => render())
   premiumWatch.observe(document.documentElement, {
@@ -740,6 +741,7 @@ export function startSouls(data: SoulsIslandData): () => void {
   }
 
   return () => {
+    stopped = true
     live.stop()
     showSouls(null)
     hush()
@@ -754,7 +756,6 @@ export function startSouls(data: SoulsIslandData): () => void {
     window.removeEventListener('hashchange', onHashChange)
     document.removeEventListener('animationend', onAnimationDone)
     document.removeEventListener('animationcancel', onAnimationDone)
-    resetDialog?.removeEventListener('close', onResetClose)
     unwireDialogs()
   }
 }

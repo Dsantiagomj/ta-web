@@ -423,6 +423,50 @@ test.describe('progreso de una checklist', () => {
     await expect(pct(page)).toHaveText(before ?? '')
   })
 
+  test('reiniciar respeta lo de otras checklists; con su casilla, borra todo el progreso', async ({
+    page,
+  }) => {
+    await page.goto(url)
+    await stepBox(page, 1).check()
+    // Algo de otra checklist y un alma del Ocre, que esta página no enseña.
+    await page.evaluate(() => {
+      const progress = JSON.parse(localStorage.getItem('ta-web:progress')!)
+      progress.quests['999999'] = { o: 'done', by: { c: 999, s: 'otro' }, at: 1 }
+      progress.souls['7'] = 1
+      localStorage.setItem('ta-web:progress', JSON.stringify(progress))
+    })
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('ta-web:progress')!))
+    const reset = page.getByRole('dialog', { name: 'Reiniciar el progreso' })
+    const open = async () => {
+      await page.getByRole('button', { name: 'Más opciones' }).click()
+      await page.getByRole('button', { name: 'Reiniciar el progreso' }).click()
+      await expect(reset).toBeVisible()
+    }
+    const all = reset.getByRole('checkbox', { name: 'Borrar absolutamente todo el progreso' })
+
+    await open()
+    await expect(all).not.toBeChecked()
+    await reset.getByRole('button', { name: 'Reiniciar', exact: true }).click()
+    await expect(stepBox(page, 1)).not.toBeChecked()
+    expect(await stored()).toMatchObject({ quests: { 999999: { o: 'done' } }, souls: { 7: 1 } })
+
+    await stepBox(page, 1).check()
+    await open()
+    await all.check()
+    await expect(reset.getByRole('checkbox', { name: 'Pasos y misiones' })).toBeDisabled()
+    await expect(reset.getByRole('button', { name: 'Reiniciar', exact: true })).toBeHidden()
+    await reset.getByRole('button', { name: 'Borrar todo' }).click()
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Se borró todo tu progreso.' }),
+    ).toBeVisible()
+    await expect(stepBox(page, 1)).not.toBeChecked()
+    await expect(pct(page)).toHaveText('0 %')
+    expect(await stored()).toMatchObject({ quests: {}, steps: {}, souls: {} })
+    // Al recargar no vuelve nada.
+    await page.reload()
+    await expect(pct(page)).toHaveText('0 %')
+  })
+
   test('un archivo que no es una copia no cambia nada', async ({ page }) => {
     await page.goto(url)
     await page.getByRole('button', { name: 'Más opciones' }).click()
@@ -645,6 +689,11 @@ test.describe('progreso de una checklist', () => {
     'con la copia de seguridad abierta': async (page: Page) => {
       await page.getByRole('button', { name: 'Más opciones' }).click()
       await page.getByRole('button', { name: 'Copia de seguridad' }).click()
+    },
+    'con el reinicio abierto, para borrar todo': async (page: Page) => {
+      await page.getByRole('button', { name: 'Más opciones' }).click()
+      await page.getByRole('button', { name: 'Reiniciar el progreso' }).click()
+      await page.getByRole('checkbox', { name: 'Borrar absolutamente todo el progreso' }).check()
     },
   }
   for (const [state, open] of Object.entries(states)) {

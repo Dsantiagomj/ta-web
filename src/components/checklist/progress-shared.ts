@@ -6,6 +6,7 @@ import { BACKUP_AT_KEY } from '@/lib/browser-storage/keys'
 import { pageStorage, safeStorage, writeText } from '@/lib/browser-storage/storage'
 import { backupFile, parseBackup, type Progress } from '@/lib/checklists/progress/store'
 import { progressState } from '@/lib/checklists/progress/state'
+import { onDemand } from '@/lib/site/on-demand'
 
 import { calendarDaysBetween, progressStrings as s } from './progress-strings'
 
@@ -76,6 +77,21 @@ export function createBackup(options: {
   }
 
   return { state, download, restore }
+}
+
+const resetPart = onDemand(() => import('./reset-ui'))
+/** Trae el reinicio al abrir el menú «⋯», para que su diálogo no espere. */
+export const prepareReset = resetPart.prepare
+
+/** Abre el diálogo de reiniciar con `open`; si su código no llega, lo dice. */
+export function openReset(
+  open: (part: NonNullable<typeof resetPart.now>) => void,
+  toast: (text: string) => void,
+) {
+  resetPart.load().then(open, (error: unknown) => {
+    console.error(error)
+    toast(s.resetFailed)
+  })
 }
 
 /** Los diálogos del progreso, cada uno con su clic fuera y su ×. Devuelve cómo soltarlos. */

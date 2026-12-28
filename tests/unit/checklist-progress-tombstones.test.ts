@@ -5,13 +5,13 @@ import {
   markFinishedSteps,
   progressPct,
   questFinished,
-  resetChecklist,
   setOwned,
   setPrereq,
   setQuest,
   setStep,
   stepsDone,
 } from '@/lib/checklists/progress/engine'
+import { resetChecklist } from '@/lib/checklists/progress/reset'
 import { migrateLegacy } from '@/lib/checklists/progress/legacy'
 import { mergeProgress } from '@/lib/checklists/progress/merge'
 import { resetSouls, setSoul } from '@/lib/checklists/progress/souls'

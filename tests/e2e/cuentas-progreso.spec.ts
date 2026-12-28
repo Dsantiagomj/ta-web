@@ -68,3 +68,63 @@ test('lo apartado al entrar no vuelve con la siguiente marca de una checklist qu
   await client.dispose()
   await context.close()
 })
+
+test('borrar todo el progreso borra también lo de la cuenta que este navegador no trajo, y una copia lo devuelve', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, cookie } = await signedInBrowser(playwright, browser)
+  const client = await newClient(playwright, { cookie })
+  /** Lo que la cuenta tiene marcado; lo borrado sigue ahí con `removed`. */
+  const marked = async () => {
+    const body = (await (await client.get('/api/progress')).json()) as {
+      entries: { kind: string; key: string; removed?: boolean }[]
+    }
+    return body.entries.filter((e) => !e.removed).map((e) => `${e.kind} ${e.key}`)
+  }
+  await page.goto(CHECKLIST)
+  await expect.poll(async () => (await stored(page, 'ta-web:progress-sync'))?.profile).toBeTruthy()
+  await quest(page).click()
+  await expect.poll(marked, { timeout: 15_000 }).toContain(`quest ${QUEST_ID}`)
+
+  await page.getByRole('button', { name: 'Más opciones' }).click()
+  await page.getByRole('button', { name: 'Copia de seguridad' }).click()
+  const backup = page.getByRole('dialog', { name: 'Copia de seguridad' })
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    backup.getByRole('button', { name: 'Descargar copia' }).click(),
+  ])
+  const file = await download.path()
+  await backup.getByRole('button', { name: 'Cerrar' }).click()
+
+  // Otro aparato marca un alma: esta página no se entera.
+  const soul = { kind: 'soul', key: '62', at: Date.now() }
+  expect((await client.post('/api/progress', { data: { entries: [soul] } })).ok()).toBe(true)
+
+  const reset = page.getByRole('dialog', { name: 'Reiniciar el progreso' })
+  await page.getByRole('button', { name: 'Más opciones' }).click()
+  await page.getByRole('button', { name: 'Reiniciar el progreso' }).click()
+  await reset.getByRole('checkbox', { name: 'Borrar absolutamente todo el progreso' }).check()
+
+  // Sin poder leer la cuenta no borra nada, y lo dice sin cerrarse.
+  await page.route('**/api/progress?*', (route) => route.abort())
+  await reset.getByRole('button', { name: 'Borrar todo' }).click()
+  await expect(reset.getByText(/No se borró nada/)).toBeVisible()
+  expect(await marked()).toEqual(expect.arrayContaining([`quest ${QUEST_ID}`, 'soul 62']))
+  await page.unroute('**/api/progress?*')
+
+  await reset.getByRole('button', { name: 'Borrar todo' }).click()
+  await expect(page.getByText('Se borró todo tu progreso.')).toBeVisible()
+  await expect.poll(marked, { timeout: 15_000 }).toEqual([])
+  await page.reload()
+  await expect(quest(page)).toHaveAttribute('aria-pressed', 'false')
+
+  await page.getByRole('button', { name: 'Más opciones' }).click()
+  await page.getByRole('button', { name: 'Copia de seguridad' }).click()
+  await page.locator('[data-ck-restore]').setInputFiles(file)
+  await expect.poll(marked, { timeout: 15_000 }).toContain(`quest ${QUEST_ID}`)
+  await page.reload()
+  await expect(quest(page)).toHaveAttribute('aria-pressed', 'true')
+  await client.dispose()
+  await context.close()
+})
