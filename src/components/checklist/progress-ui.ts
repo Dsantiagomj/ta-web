@@ -443,6 +443,7 @@ export function startProgress(
           return save(change)
         },
         refuse,
+        stopped: () => stopped,
         toast,
       }
       part.openStepsReset(
