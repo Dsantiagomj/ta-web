@@ -4,6 +4,7 @@ import { isWarmingUp } from '@/lib/deploy/warming'
 import { warmUp } from '@/lib/site/warm-up'
 
 const RAILWAY = { RAILWAY_ENVIRONMENT_ID: 'produccion', PORT: '8080' }
+const HEALTH = '/api/health'
 const POSTER = '/api/checklists/poster-progress'
 
 /** Un servidor de mentira: apunta lo que le piden y contesta lo que diga `answer`. */
@@ -24,7 +25,7 @@ const withChecklists = (path: string) =>
     : new Response('ok')
 
 describe('warmUp', () => {
-  afterEach(() => vi.useRealTimers())
+  afterEach(() => vi.restoreAllMocks())
 
   it('pide la portada, las listas y la página de cada checklist, y mientras se está preparando', async () => {
     let during = false
@@ -36,6 +37,7 @@ describe('warmUp', () => {
     await warmUp({ env: RAILWAY, fetch })
 
     expect(asked).toEqual([
+      HEALTH,
       '/',
       '/api/search/guides',
       POSTER,
@@ -64,7 +66,7 @@ describe('warmUp', () => {
 
     await warmUp({ env: RAILWAY, fetch, retryMs: 1 })
 
-    expect(asked.slice(0, 4)).toEqual(['/', '/', '/', '/api/search/guides'])
+    expect(asked.slice(0, 4)).toEqual([HEALTH, HEALTH, HEALTH, '/'])
     expect(asked.at(-1)).toBe('/lista-ocre')
   })
 
@@ -80,11 +82,18 @@ describe('warmUp', () => {
   })
 
   it('sin la lista de checklists, termina igual', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const { asked, fetch } = server(() => new Response(null, { status: 500 }))
 
     await warmUp({ env: RAILWAY, fetch })
 
-    expect(asked).toEqual(['/', '/api/search/guides', POSTER])
+    expect(asked).toEqual([HEALTH, '/', '/api/search/guides', POSTER])
+    // Lo que falla queda en el registro, también la portada.
+    expect(warn.mock.calls.map(([message]) => message)).toEqual([
+      'Caché de arranque: / respondió 500',
+      'Caché de arranque: /api/search/guides respondió 500',
+      `Caché de arranque: ${POSTER} respondió 500`,
+    ])
     expect(isWarmingUp()).toBe(false)
   })
 

@@ -16,6 +16,8 @@ export const WARM_UP_LIMIT_MS = 60_000
 
 const RETRY_MS = 250
 
+const HEALTH_PATH = '/api/health'
+
 interface WarmUpOptions {
   env: Record<string, string | undefined>
   fetch?: typeof globalThis.fetch
@@ -54,7 +56,12 @@ export async function warmUp({
   }
 
   const run = async () => {
-    await listening(() => fetch(origin + '/', { signal: limit.signal }), limit.signal, retryMs)
+    await listening(
+      () => fetch(origin + HEALTH_PATH, { signal: limit.signal }),
+      limit.signal,
+      retryMs,
+    )
+    await read('/')
     await read(GUIDE_SEARCH_INDEX_URL)
     for (const path of checklistPaths(await read(POSTER_PROGRESS_URL))) {
       if (limit.signal.aborted) return
@@ -81,7 +88,7 @@ export async function warmUp({
   }
 }
 
-/** Repite la primera petición hasta que el servidor escucha: el arranque la hace antes. */
+/** Pregunta hasta que el servidor escucha: el arranque va antes. Vale cualquier respuesta. */
 async function listening(
   ask: () => Promise<Response>,
   signal: AbortSignal,
