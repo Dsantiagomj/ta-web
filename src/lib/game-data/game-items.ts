@@ -34,7 +34,7 @@ export function gameItems(payload: Payload, options: GameItemsOptions = {}) {
     if (item.image || item.iconId == null || options.dryRun) return item.id
     const icons = await images.media('item', new Map([[item.iconId, item.name]]))
     const image = icons.get(item.iconId)
-    if (image === undefined) return item.id
+    if (image == null) return item.id
     await payload.update({
       collection: 'items',
       id: item.id,

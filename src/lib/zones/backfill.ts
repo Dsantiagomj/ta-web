@@ -5,7 +5,7 @@
 import type { Payload } from 'payload'
 
 import { achievementZoneQuest, questSubAreaId, type ZoneQuest } from './background'
-import { fillZoneBackground, type ZoneSource } from './fill'
+import { fillZoneBackground, gameZoneSource, type ZoneSource } from './fill'
 
 export interface PendingZone {
   /** El ID de Payload de la subzona. */
@@ -99,7 +99,8 @@ export async function fillMissingZoneBackgrounds(
   payload: Payload,
   {
     apply,
-    source,
+    // Una para toda la pasada: la tabla de mapas se descarga una vez.
+    source = gameZoneSource(),
     log = () => {},
   }: { apply: boolean; source?: ZoneSource; log?: (message: string) => void },
 ): Promise<ZoneBackfillResult> {

@@ -29,6 +29,14 @@ if (readS3Settings(process.env) && !args.includes('--remote') && !args.includes(
   )
   process.exit(1)
 }
+// Y al revés: sin ellas, una base remota perdería las filas y sus archivos se quedarían huérfanos.
+if (
+  !readS3Settings(process.env) &&
+  databaseScriptRefusal(process.env, [], 'borrar los iconos antiguos')
+) {
+  console.error('La base es remota y faltan las variables S3_* de su almacenamiento de archivos.')
+  process.exit(1)
+}
 noticeStalePagesOnExit()
 
 await runPayloadScript(

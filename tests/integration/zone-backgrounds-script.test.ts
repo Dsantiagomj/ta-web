@@ -1,12 +1,13 @@
 import sharp from 'sharp'
 import type { Payload } from 'payload'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { refreshSubAreas } from '@/lib/dofusdb/refresh-subareas'
 import { fillMissingZoneBackgrounds, zoneBackgroundReport } from '@/lib/zones/backfill'
 import { zoneRenderKey } from '@/lib/zones/background'
 import type { ZoneSource } from '@/lib/zones/fill'
 
+import { fixtureClient, releaseFixture } from '../fixtures/dofusdude/client'
 import { startPayload, tinyPng } from './payload'
 
 // `pnpm zones:backgrounds`: las subzonas de las guías y los logros publicados que aún no
@@ -18,6 +19,13 @@ const GUIDED = BASE + 1 // subzona de una guía publicada
 const ACHIEVED = BASE + 2 // subzona de la primera misión de un logro publicado
 const DRAFT = BASE + 3 // solo la usa un borrador
 const OWN = BASE + 4 // la guía que la usa lleva su propio fondo
+
+// La versión de dofusdude que descarga el script cuando nadie le da otra fuente.
+const download = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/dofusdude/release', async (original) => ({
+  ...(await original<typeof import('@/lib/dofusdude/release')>()),
+  createDofusdudeClient: download,
+}))
 
 let payload: Payload
 const renders: number[] = []
@@ -215,5 +223,28 @@ describe('fillMissingZoneBackgrounds', () => {
       `Sin fondo: Zona ${GUIDED} [${GUIDED}]: el juego no tiene mapas de esta subzona`,
     )
     expect(report.at(-1)).toBe('1 fondos traídos, 1 fallidos.')
+  })
+
+  it('descarga la tabla de mapas una sola vez para todas las subzonas', async () => {
+    await payload.update({
+      collection: 'subareas',
+      where: { dofusId: { in: [GUIDED, ACHIEVED] } },
+      data: { background: null, backgroundMapId: null },
+    })
+    const release = releaseFixture()
+    const [map] = release.maps_information
+    release.maps_information = [GUIDED, ACHIEVED].map((subAreaId) => ({
+      ...map!,
+      id: subAreaId * 10,
+      subAreaId,
+    }))
+    const file = vi.fn(fixtureClient(release).file)
+    download.mockImplementation(() => ({ ...fixtureClient(release), file }))
+
+    // Los renders de esos mapas ya están en Media: no hay nada más que descargar.
+    const result = await fillMissingZoneBackgrounds(payload, { apply: true })
+
+    expect(ours(result.filled)).toEqual([GUIDED, ACHIEVED])
+    expect(file).toHaveBeenCalledTimes(1)
   })
 })

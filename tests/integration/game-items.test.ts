@@ -87,13 +87,16 @@ describe('gameItems', () => {
   })
 
   it('si el icono no llega, el objeto vale igual', async () => {
+    const log: string[] = []
     const items = gameItems(payload, {
       fetchImages: async () => {
         throw new Error('sin red')
       },
+      log: (line) => log.push(line),
     })
     expect(await items.ensureItem(918043)).toBe(ids.get(918043))
     expect(await image(918043)).toBeFalsy()
+    expect(log.filter((line) => line.startsWith('Icono del objeto añadido'))).toEqual([])
   })
 
   it('lo encuentra por su nombre, sin mirar mayúsculas ni tildes, con su icono', async () => {
