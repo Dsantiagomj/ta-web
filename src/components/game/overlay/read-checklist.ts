@@ -6,7 +6,7 @@
 
 import { STEP_REQUEST } from '@/lib/checklists/step-url'
 
-import { absolutize, readGuide, type OverlayGuide } from './read-guide'
+import { absolutize } from './read-guide'
 
 /** Lo que pintó la isla en la fila (`data-state`): hecha, esperando a sus hijas, a medias o no. */
 export type QuestState = 'done' | 'wait' | 'stop' | 'todo'
@@ -242,19 +242,4 @@ export function startAt(steps: ChecklistStep[], open: number | null): OverlayPos
       steps.findIndex((one) => !one.done),
     )
   return settle(steps, { step, quest: 'pending' })
-}
-
-/**
- * La guía de Torrente Arcano de una misión: su página en la web, leída como la ventana de la
- * guía lee la suya (readGuide). Con `<base>`, las imágenes y los enlaces relativos de esa página
- * salen en URL absolutas de esa página.
- */
-export async function loadQuestGuide(href: string): Promise<OverlayGuide> {
-  const response = await fetch(href, { credentials: 'same-origin' })
-  if (!response.ok) throw new Error(`La guía respondió ${response.status}`)
-  const doc = new DOMParser().parseFromString(await response.text(), 'text/html')
-  const base = doc.createElement('base')
-  base.href = href
-  doc.head.prepend(base)
-  return readGuide(doc)
 }

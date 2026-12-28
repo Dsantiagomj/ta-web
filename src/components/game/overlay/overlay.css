@@ -680,6 +680,43 @@ html.ov-doc .toast {
 .ov__nav.ovm__nav {
   grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
 }
+/* La siguiente misión del logro, en el último paso: la tarjeta tras el texto y, con «Marcar como
+   hecha» en medio, su botón cuadrado abajo. */
+.ov__nav[data-next] {
+  grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
+}
+.ov__nextq {
+  display: grid;
+  gap: 0.125rem;
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+.ov__nextq:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ov__nextq:not(:disabled):hover {
+    border-color: var(--color-accent);
+  }
+}
+.ov__nextk,
+.ov__nextm {
+  color: var(--color-ink-2);
+  font: 500 var(--text-xs) / 1.4 var(--font-ui);
+}
+.ov__nextt {
+  font: 800 1.0625em / 1.25 var(--font-display);
+}
 .ovm__main[data-done] {
   border: 1px solid var(--color-line);
   background: transparent;

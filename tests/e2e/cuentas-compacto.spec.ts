@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 import { ORIGIN } from './fixtures/cuentas-api'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
@@ -101,6 +101,9 @@ test('con Premium: la guía compacta, sin fondo ni render, con las capturas pleg
 // «Encima del juego» (PREM-5, DESIGN.md, Game overlay): con Premium, en la guía completa (y en
 // /compacto, que sigue en el código).
 const OVERLAY = 'Abrir la guía en una ventana pequeña encima del juego'
+/** «Paso 1 de 3»: cuántos pasos tiene la guía de la ventana. */
+const stepCount = async (overlay: Page) =>
+  Number((await overlay.locator('.ov__where').innerText()).match(/de (\d+)/)![1])
 
 test('«Encima del juego» no está en la guía completa sin Premium', async ({ page }) => {
   await page.goto(`${ORIGIN}/${seedGuide.slug}`)
@@ -253,6 +256,49 @@ test('los ajustes de «Encima del juego» y «Marcar como hecha» en el último 
   await expect(again.locator('.ov')).toHaveAttribute('data-size', '3')
   await again.getByRole('button', { name: 'Hecha · deshacer' }).click()
   await expect(pageButton).toHaveAttribute('aria-pressed', 'false')
+  await context.close()
+})
+
+test('al acabar, la ventana sigue con la siguiente misión del logro sin cerrarse', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  await page.goto(`/${seedGuide.prerequisite.slug}`)
+  const [overlay] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('button', { name: OVERLAY }).click(),
+  ])
+  await overlay.setViewportSize({ width: 320, height: 440 })
+  const nav = overlay.locator('.ov__nav')
+  const fits = () => nav.evaluate((el) => el.scrollWidth - el.clientWidth)
+  /** Las líneas que ocupa el texto de «Marcar como hecha». */
+  const markLines = () =>
+    overlay.locator('.ov__done').evaluate((el) => {
+      const text = document.createRange()
+      text.selectNodeContents(el.lastChild!)
+      return text.getClientRects().length
+    })
+  await expect(overlay.locator('.ov__nextq')).toContainText(seedGuide.title)
+  expect(await fits()).toBe(0)
+  expect(await markLines()).toBe(1)
+  await overlay.locator('.ov__go').click()
+
+  // La ventana cambia de guía; la página sigue en la suya.
+  await expect(overlay.locator('.ov__title')).toHaveText(seedGuide.title)
+  await expect(overlay.locator('.ov__where')).toContainText('Paso 1 de')
+  await expect(page).toHaveURL(new RegExp(`/${seedGuide.prerequisite.slug}$`))
+  await expect(page.locator('[data-overlay-here]')).toHaveCount(0)
+
+  // Se marca hecha desde la ventana, y su página lo sabe.
+  for (let i = 1; i < (await stepCount(overlay)); i++) await overlay.keyboard.press('ArrowRight')
+  await overlay.getByRole('button', { name: 'Marcar como hecha' }).click()
+  await expect(overlay.locator('.ov__where')).toContainText('Hecha')
+  // La siguiente de esta solo tiene un borrador: aquí acaba.
+  await expect(overlay.locator('.ov__go')).toHaveCount(0)
+  await page.goto(`/${seedGuide.slug}`)
+  await expect(page.locator('.qd__btn--on')).toHaveAttribute('aria-pressed', 'true')
   await context.close()
 })
 

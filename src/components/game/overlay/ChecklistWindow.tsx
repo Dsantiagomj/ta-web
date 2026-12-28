@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useMinimize } from './minimize'
 import type { OverlayKind } from './open-window'
 import {
-  loadQuestGuide,
   nextInStep,
   nextStep,
   readChecklist,
@@ -20,7 +19,7 @@ import {
   type ChecklistStep,
   type OverlayPosition,
 } from './read-checklist'
-import type { OverlayGuide } from './read-guide'
+import { loadQuestGuide, type OverlayGuide } from './read-guide'
 import { useOverlaySettings } from './settings'
 import { checklistOverlayStrings as c, overlayStrings as s } from './strings'
 import {
