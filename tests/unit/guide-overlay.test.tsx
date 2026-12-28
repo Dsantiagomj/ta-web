@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { GuideSteps } from '@/components/game/GuideBody'
+import { NextQuestCard } from '@/components/game/NextQuestCard'
 import { QuestDoneControl } from '@/components/game/QuestDone'
 import { GuideOverlay } from '@/components/game/overlay/GuideOverlay'
 import { OVERLAY_SIZE } from '@/components/game/overlay/open-window'
@@ -24,6 +25,8 @@ import {
 import { overlaySettingsStrings as o, overlayStrings as s } from '@/components/game/overlay/strings'
 import { CHARACTER_EVENT } from '@/lib/browser-storage/keys'
 import { writeCharacters } from '@/lib/checklists/progress/character'
+import { isQuestDone } from '@/lib/checklists/progress/quest-done'
+import { readProgress } from '@/lib/checklists/progress/store'
 import type { GuideStep, RichTextState } from '@/lib/guides/page'
 
 // PREM-5 (cuentas-premium S8, L124): «Encima del juego», la guía de /compacto en una ventana
@@ -264,6 +267,7 @@ describe('«Encima del juego» en /compacto', () => {
     act(() => root.unmount())
     delete (window as { documentPictureInPicture?: unknown }).documentPictureInPicture
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
   })
 
   const button = () => host.querySelector<HTMLButtonElement>('.enc-open')!
@@ -599,6 +603,115 @@ describe('«Encima del juego» en /compacto', () => {
     await act(async () => markButton().click())
     expect(toast()).toBe(s.notMarked)
     expect(markButton().textContent).toBe(s.markDone)
+  })
+
+  // ---------- La siguiente misión del logro ----------
+  const nextCard = (title: string, href: string) =>
+    renderToStaticMarkup(
+      <NextQuestCard
+        card={{ title, href, level: 35, npc: 'Aisling', coordinates: { x: 7, y: -19 } }}
+      />,
+    )
+  const RATS = 'Verdaderas ratas de biblioteca'
+  /** La página de la siguiente guía: la misma con otros pasos, su misión (la 9) y otra detrás. */
+  const nextPage = () =>
+    pageHtml().replace('Habla con Oto Mustam.', 'Baja a la alcantarilla.') +
+    renderToStaticMarkup(<QuestDoneControl id={9} />) +
+    nextCard('La tercera', '/la-tercera')
+  const answer = (html: string, ok = true) => ({
+    ok,
+    status: ok ? 200 : 500,
+    text: async () => html,
+  })
+  const goNext = () => inWindow('.ov__go') as HTMLButtonElement
+
+  /** La ventana en el último paso de una guía con siguiente misión; `fetch` da su página. */
+  async function atLastStep(fetched: () => Promise<unknown>) {
+    vi.stubGlobal('fetch', vi.fn(fetched))
+    document.body.insertAdjacentHTML('beforeend', nextCard(RATS, '/verdaderas-ratas'))
+    await openWithPip()
+    expect(goNext()).toBeNull()
+    expect(inWindow('.ov__nextq')).toBeNull()
+    await act(async () => inWindow('.ov__next')!.click())
+  }
+
+  it('el último paso dice cuál es la siguiente misión, y al pulsarla sigue en la misma ventana', async () => {
+    await atLastStep(async () => answer(nextPage()))
+    const card = inWindow('.ov__nextq')!
+    expect(card.textContent).toContain(s.nextQuest)
+    expect(card.textContent).toContain(RATS)
+    expect(card.textContent).toContain('Nivel 35. Te la da Aisling [7,-19] al terminar esta.')
+
+    await act(async () => card.click())
+    expect(vi.mocked(fetch).mock.calls[0]![0]).toMatch(/\/verdaderas-ratas$/)
+    expect(inWindow('.ov__title')!.textContent).toBe(RATS)
+    expect(pip.title).toBe(s.windowTitle(RATS))
+    expect(inWindow('.ov__where')!.textContent).toBe(s.step(1, 2))
+    expect(inWindow('.ov__text')!.textContent).toContain('Baja a la alcantarilla.')
+    expect(fakeWin.close).not.toHaveBeenCalled()
+    // La página sigue siendo la de la otra guía: ninguno de sus pasos está en la ventana.
+    expect(marked()).toEqual(['', ''])
+
+    // Su paso se guarda en su guía, no en la de la página.
+    await act(async () => inWindow('.ov__next')!.click())
+    expect(savedStep(() => localStorage, 'verdaderas-ratas', '', 2)).toBe(1)
+    expect(inWindow('.ov__nextq')!.textContent).toContain('La tercera')
+  })
+
+  it('«Anterior» en el primer paso de la siguiente vuelve al último de la que se dejó', async () => {
+    await atLastStep(async () => answer(nextPage()))
+    await act(async () => goNext().click())
+    const prev = inWindow('.ov__prev') as HTMLButtonElement
+    expect(prev.disabled).toBe(false)
+    await act(async () => prev.click())
+    expect(inWindow('.ov__title')!.textContent).toBe('Un hierro particular')
+    expect(pip.title).toBe(s.windowTitle('Un hierro particular'))
+    expect(inWindow('.ov__where')!.textContent).toBe(s.step(2, 2))
+    expect(marked()).toEqual(['', s.here])
+  })
+
+  it('la siguiente se marca hecha desde la ventana, con el personaje activo, y se deshace', async () => {
+    writeCharacters(localStorage, {
+      v: 1,
+      active: 'ana',
+      list: [{ id: 'ana', name: 'Ana', server: null, head: null, readOnly: false }],
+    })
+    const isDone = () => isQuestDone(readProgress(localStorage), 9)
+    await atLastStep(async () => answer(nextPage()))
+    await act(async () => goNext().click())
+    await act(async () => inWindow('.ov__next')!.click())
+    expect(markButton().disabled).toBe(false)
+    await act(async () => markButton().click())
+    expect(isDone()).toBe(true)
+    expect(toast()).toBe(s.doneFor('Ana'))
+    expect(markButton().textContent).toBe(s.undo)
+    expect(inWindow('.ov__where')!.textContent).toBe(`${s.step(2, 2)} · ${s.isDone}`)
+    await act(async () => markButton().click())
+    expect(isDone()).toBe(false)
+    expect(markButton().textContent).toBe(s.markDone)
+  })
+
+  it('si la siguiente guía no llega, lo dice y se queda donde estaba, para probar otra vez', async () => {
+    let ok = false
+    await atLastStep(async () => answer(nextPage(), ok))
+    await act(async () => goNext().click())
+    expect(toast()).toBe(s.nextFailed)
+    expect(inWindow('.ov__title')!.textContent).toBe('Un hierro particular')
+    expect(goNext().disabled).toBe(false)
+    ok = true
+    await act(async () => goNext().click())
+    expect(inWindow('.ov__title')!.textContent).toBe(RATS)
+  })
+
+  it('si la ventana se cerró mientras llegaba, al abrirla otra vez sale la guía de la página', async () => {
+    let arrive = (_: unknown) => {}
+    await atLastStep(() => new Promise((resolve) => (arrive = resolve)))
+    await act(async () => goNext().click())
+    expect(goNext().disabled).toBe(true)
+    await act(async () => listeners.get('pagehide')!())
+    await act(async () => button().click())
+    await act(async () => arrive(answer(nextPage())))
+    expect(inWindow('.ov__title')!.textContent).toBe('Un hierro particular')
   })
 
   it('una coordenada se copia como /travel con el portapapeles de la ventana', async () => {

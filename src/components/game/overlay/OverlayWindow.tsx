@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { useMinimize } from './minimize'
 import type { OverlayKind } from './open-window'
-import type { PageDone } from './page-done'
-import type { OverlayGuide, OverlayStep } from './read-guide'
+import { usePageDone } from './page-done'
+import type { OverlayGuide, OverlayNext, OverlayStep } from './read-guide'
+import { useStoredDone } from './stored-done'
 import { overlayStrings as s } from './strings'
 import {
   Chevron,
@@ -33,20 +34,51 @@ function CheckIcon() {
 }
 
 /** Un paso: su texto y, plegadas, sus capturas. Va con key del paso: al cambiar, empieza cerrado. */
-function Step({ step, back, onBig }: { step: OverlayStep; back: boolean; onBig: OnBig }) {
+function Step({
+  step,
+  back,
+  onBig,
+  children,
+}: {
+  step: OverlayStep
+  back: boolean
+  onBig: OnBig
+  children?: ReactNode
+}) {
   // La dirección de la entrada se fija al montar: otro render no repite la animación.
   const [fromBack] = useState(back)
   return (
     <section className="ov__step" data-back={fromBack ? '' : undefined}>
       <StepText step={step} onBig={onBig} />
+      {children}
     </section>
+  )
+}
+
+/** La siguiente misión del logro, al final del último paso: la misma tarjeta que cierra la guía. */
+function NextCard({
+  next,
+  busy,
+  onNext,
+}: {
+  next: OverlayNext
+  busy: boolean
+  onNext: () => void
+}) {
+  return (
+    <button type="button" className="ov__nextq" disabled={busy} onClick={onNext}>
+      <span className="ov__nextk">{s.nextQuest}</span>
+      <span className="ov__nextt">{next.title}</span>
+      {next.meta && <span className="ov__nextm">{next.meta}</span>}
+    </button>
   )
 }
 
 /**
  * La guía dentro de la ventana (DESIGN.md, Game overlay): un paso a la vez (L124, opción A),
  * con «Anterior» y «Siguiente» y las flechas del teclado. Arriba el título, el paso y una barra
- * de progreso; Necesitarás plegado. Las coordenadas y los objetos se copian como en la página.
+ * de progreso; Necesitarás plegado. Las coordenadas y los objetos se copian como en la página. En
+ * el último paso, la siguiente misión del logro, que sigue en esta misma ventana.
  * Vive en la ventana (createPortal) pero el paso lo lleva GuideOverlay, en la página.
  */
 export function OverlayWindow({
@@ -55,19 +87,30 @@ export function OverlayWindow({
   title,
   guide,
   step,
+  own,
+  first,
   onGo,
-  done,
+  onNext,
 }: {
   win: Window
   kind: OverlayKind
   title: string
   guide: OverlayGuide
   step: number
+  /** Es la guía de la página: «Marcar como hecha» pulsa su botón. */
+  own: boolean
+  /** No hay nada antes: el primer paso de la guía por la que se abrió la ventana. */
+  first: boolean
   onGo: (step: number) => void
-  /** La misión de la guía con el personaje activo; null si la guía no tiene misión que marcar. */
-  done: PageDone | null
+  /** Pasa a la siguiente misión del logro; false si su guía no llegó. */
+  onNext: () => Promise<boolean>
 }) {
   const total = guide.steps.length
+  const onPage = usePageDone()
+  const stored = useStoredDone(own ? null : guide.mark)
+  // La misión de la guía con el personaje activo; null si la guía no tiene misión que marcar.
+  const done = own ? onPage : stored
+  const [busy, setBusy] = useState(false)
   const { size, big, showBig, closeBig, say, onClick } = useWindowTools(win, title)
   const settings = useSettingsPanel(win)
   const minimize = useMinimize(win)
@@ -88,6 +131,16 @@ export function OverlayWindow({
 
   const current = guide.steps[step]
   const atEnd = step >= total - 1
+  const next = atEnd ? guide.next : null
+
+  async function goNext() {
+    setBusy(true)
+    if (!(await onNext())) say(s.nextFailed)
+    setBusy(false)
+  }
+  // Con tres botones abajo, «Anterior» es solo su flecha: el del medio cabe en una línea.
+  const three = Boolean(next && done)
+  const nextCard = next && <NextCard next={next} busy={busy} onNext={() => void goNext()} />
 
   return (
     <div
@@ -135,19 +188,26 @@ export function OverlayWindow({
         </details>
       )}
       <div className="ov__steps" ref={stepsRef} inert={settings.isOpen}>
-        {current && <Step key={step} step={current} back={back} onBig={showBig} />}
+        {current ? (
+          <Step key={step} step={current} back={back} onBig={showBig}>
+            {nextCard}
+          </Step>
+        ) : (
+          nextCard
+        )}
       </div>
-      <footer className="ov__nav" inert={settings.isOpen}>
+      <footer className="ov__nav" data-next={three ? '' : undefined} inert={settings.isOpen}>
         {kind === 'popup' && <p className="ov__warn">{s.notOnTop}</p>}
         <button
           type="button"
           className="ov__prev"
           title={s.keys}
-          disabled={step === 0}
+          aria-label={three ? s.prev : undefined}
+          disabled={first}
           onClick={() => onGo(step - 1)}
         >
           <Chevron dir="prev" />
-          {s.prev}
+          {!three && s.prev}
         </button>
         {atEnd && done ? (
           <button
@@ -164,7 +224,7 @@ export function OverlayWindow({
             {!done.is && <CheckIcon />}
             {done.is ? s.undo : s.markDone}
           </button>
-        ) : (
+        ) : next ? null : (
           <button
             type="button"
             className="ov__next"
@@ -180,6 +240,20 @@ export function OverlayWindow({
                 <Chevron dir="next" />
               </>
             )}
+          </button>
+        )}
+        {next && (
+          <button
+            type="button"
+            className="ov__next ov__go"
+            title={next.title}
+            aria-label={s.nextQuestLabel(next.title)}
+            aria-busy={busy}
+            disabled={busy}
+            onClick={() => void goNext()}
+          >
+            {!done && s.nextQuest}
+            <Chevron dir="next" />
           </button>
         )}
       </footer>

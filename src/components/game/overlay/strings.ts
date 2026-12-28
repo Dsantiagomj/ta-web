@@ -26,6 +26,10 @@ export const overlayStrings = {
   doneFor: (name: string) => (name ? `Misión hecha con ${name}` : 'Misión hecha'),
   undoneFor: (name: string) => (name ? `Misión sin hacer con ${name}` : 'Misión sin hacer'),
   notMarked: 'No se pudo marcar. Mira la guía.',
+  /** La siguiente del logro, en el último paso: sigue en la misma ventana. */
+  nextQuest: 'Siguiente misión',
+  nextQuestLabel: (title: string) => `Siguiente misión: ${title}`,
+  nextFailed: 'No se pudo cargar la siguiente guía. Inténtalo otra vez.',
   keys: 'También con las flechas ← y → del teclado',
   shotsOpen: 'Ver capturas',
   shotsClose: 'Ocultar capturas',

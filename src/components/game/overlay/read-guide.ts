@@ -27,10 +27,23 @@ export interface OverlayStep {
   shots: OverlayShot[]
 }
 
+/** La siguiente misión del logro: lo que dice su tarjeta al final de la guía (NextQuestCard). */
+export interface OverlayNext {
+  slug: string
+  href: string
+  title: string
+  /** «Nivel 35. Te la da Aisling [7,-19] al terminar esta.», o lo que se sepa de ella. */
+  meta: string
+}
+
 export interface OverlayGuide {
   steps: OverlayStep[]
   /** Cada fila de Necesitarás (objetos y notas), en HTML. */
   needs: string[]
+  /** Lo que marca su «Marcar como hecha» (`data-qdone`); null si no tiene misión. */
+  mark: string | null
+  /** null si es la última del logro o la siguiente no tiene guía publicada. */
+  next: OverlayNext | null
 }
 
 /**
@@ -46,6 +59,18 @@ export function absolutize(node: Element) {
   for (const source of node.querySelectorAll('picture source')) source.remove()
   for (const link of node.querySelectorAll('a[href]')) {
     link.setAttribute('href', (link as HTMLAnchorElement).href)
+  }
+}
+
+function readNext(root: ParentNode): OverlayNext | null {
+  const card = root.querySelector<HTMLAnchorElement>('a.nextq')
+  if (!card) return null
+  const text = (part: string) => card.querySelector(part)?.textContent?.trim() ?? ''
+  return {
+    slug: new URL(card.href).pathname.split('/').at(-1)!,
+    href: card.href,
+    title: text('.nextq__t'),
+    meta: text('.nextq__m'),
   }
 }
 
@@ -82,7 +107,23 @@ export function readGuide(root: ParentNode): OverlayGuide {
     absolutize(copy)
     return copy.innerHTML.trim()
   })
-  return { steps, needs }
+  const mark = root.querySelector<HTMLElement>('.qd[data-qdone]')?.dataset.qdone ?? null
+  return { steps, needs, mark, next: readNext(root) }
+}
+
+/**
+ * La guía de Torrente Arcano de una misión: su página en la web, leída como la ventana de la
+ * guía lee la suya (readGuide). Con `<base>`, las imágenes y los enlaces relativos de esa página
+ * salen en URL absolutas de esa página.
+ */
+export async function loadQuestGuide(href: string): Promise<OverlayGuide> {
+  const response = await fetch(href, { credentials: 'same-origin' })
+  if (!response.ok) throw new Error(`La guía respondió ${response.status}`)
+  const doc = new DOMParser().parseFromString(await response.text(), 'text/html')
+  const base = doc.createElement('base')
+  base.href = href
+  doc.head.prepend(base)
+  return readGuide(doc)
 }
 
 export { overlayStepKey }
