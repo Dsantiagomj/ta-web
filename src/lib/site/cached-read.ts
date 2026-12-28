@@ -3,14 +3,17 @@
 // índice que sale en muchas páginas. Duran un día (./data-cache.ts); lo que las cambia antes es
 // su etiqueta, que caducan los hooks del panel.
 //
-// Next guarda por la clave y por el código de la función, que aquí es el mismo para todas: cada
-// lectura necesita su propia clave (tests/unit/cache-keys.test.ts).
+// Solo cuenta la clave, no el código de la función (keyedRead, ./shared-read.ts): cada lectura
+// necesita la suya (tests/unit/cache-keys.test.ts).
+//
+// Con la caché vacía, lo que varias peticiones piden a la vez se lee una sola vez (./shared-read.ts).
 import { unstable_cache } from 'next/cache'
 import type { Payload } from 'payload'
 
 import { warnNearCacheLimit, type CachedRead } from './cache-size'
 import { DATA_CACHE_REVALIDATE } from './data-cache'
 import { dataTag, docTag, type PageCollection } from './doc-tag'
+import { keyedRead, sharedDocumentRead, sharedRead } from './shared-read'
 
 /**
  * Payload con la configuración del sitio. Se carga al leer: importarla arriba haría un ciclo con
@@ -40,8 +43,11 @@ interface CachedDoc<T> extends Pick<CachedRead, 'area' | 'trimIn'> {
 export function cachedDoc<T>({ key, collection, label, area, trimIn, read }: CachedDoc<T>) {
   return (slug: string): Promise<T> =>
     unstable_cache(
-      async () =>
-        warnNearCacheLimit({ area, slug, label: `${label} ${slug}`, trimIn }, await read(slug)),
+      keyedRead(() =>
+        sharedDocumentRead(`${key}:${slug}`, async () =>
+          warnNearCacheLimit({ area, slug, label: `${label} ${slug}`, trimIn }, await read(slug)),
+        ),
+      ),
       [key, slug],
       {
         tags: [docTag(collection, slug), dataTag(collection)],
@@ -56,8 +62,12 @@ export function cachedList<T>(
   tags: string[],
   read: (payload: Payload) => Promise<T>,
 ): () => Promise<T> {
-  return unstable_cache(async () => read(await sitePayload()), [key], {
-    tags,
-    revalidate: DATA_CACHE_REVALIDATE,
-  })
+  return unstable_cache(
+    keyedRead(() => sharedRead(key, async () => read(await sitePayload()))),
+    [key],
+    {
+      tags,
+      revalidate: DATA_CACHE_REVALIDATE,
+    },
+  )
 }

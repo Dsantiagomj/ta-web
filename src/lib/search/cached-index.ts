@@ -8,6 +8,7 @@ import { GUIDE_PAGES_TAG } from '../guides/cache'
 import { PAGES_TAG } from '../pages/cache'
 import { SITE_COPY_TAG } from '../site-copy/cache'
 import { DATA_CACHE_REVALIDATE } from '../site/data-cache'
+import { keyedRead, sharedRead } from '../site/shared-read'
 import type { SearchIndex } from './guide-index'
 import { readSearchIndex } from './read-index'
 
@@ -23,15 +24,19 @@ import { readSearchIndex } from './read-index'
  * cachedList (src/lib/site/cached-read.ts), que abre su propio Payload: aquí lo da quien llama.
  */
 export function cachedSearchIndex(payload: Payload): Promise<SearchIndex> {
-  return unstable_cache(() => readSearchIndex(payload), ['site-search-index', 'own-pages'], {
-    tags: [
-      GUIDE_PAGES_TAG,
-      ACHIEVEMENT_PAGES_TAG,
-      DOFUS_GUIDES_TAG,
-      CHECKLISTS_TAG,
-      PAGES_TAG,
-      SITE_COPY_TAG,
-    ],
-    revalidate: DATA_CACHE_REVALIDATE,
-  })()
+  return unstable_cache(
+    keyedRead(() => sharedRead('site-search-index', () => readSearchIndex(payload))),
+    ['site-search-index', 'own-pages'],
+    {
+      tags: [
+        GUIDE_PAGES_TAG,
+        ACHIEVEMENT_PAGES_TAG,
+        DOFUS_GUIDES_TAG,
+        CHECKLISTS_TAG,
+        PAGES_TAG,
+        SITE_COPY_TAG,
+      ],
+      revalidate: DATA_CACHE_REVALIDATE,
+    },
+  )()
 }

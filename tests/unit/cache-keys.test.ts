@@ -6,10 +6,12 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 type Entry = { key: string[]; tags?: string[]; revalidate?: number | false }
 const seen = vi.hoisted(() => [] as { key: string[]; tags?: string[]; revalidate?: number }[])
+const code = vi.hoisted(() => new Map<string, string>())
 vi.mock('next/cache', () => ({
   // Sin leer nada: solo apunta con qué se guarda.
-  unstable_cache: (_read: unknown, key: string[], options: Omit<Entry, 'key'>) => {
+  unstable_cache: (read: unknown, key: string[], options: Omit<Entry, 'key'>) => {
     seen.push({ key, ...options } as never)
+    code.set(key.join(), String(read))
     return async () => []
   },
   revalidateTag: vi.fn(),
@@ -130,6 +132,14 @@ describe('las claves y las etiquetas de la caché de datos', () => {
   it('no hay más lecturas que estas, y ninguna comparte clave', () => {
     const all = [...Object.values(documents), ...lists, ...timed].map((entry) => entry.key.join())
     expect(seen.map((entry) => entry.key.join()).sort()).toEqual(all.sort())
+  })
+
+  // Next añade a la clave el código compilado de la función, que no es el mismo en una página que en
+  // una ruta de /api: cada checklist se leía y se guardaba dos veces.
+  it('la clave no depende de cómo se compile la lectura', () => {
+    for (const { key } of [...Object.values(documents), ...lists]) {
+      expect(code.get(key.join()), key.join()).toBe('ta-web')
+    }
   })
 
   it.each(timed)('$key caduca con el tiempo', (entry) => {
