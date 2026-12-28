@@ -14,6 +14,7 @@ import { queryKind } from '@/components/site/search-query'
 
 import type { OpenedGuide } from './guide-stack'
 import { overlaySearchStrings as c } from './search-strings'
+import { CloseIcon, SearchIcon } from './window-parts'
 
 const LEAVE_MS = 150
 
@@ -27,25 +28,6 @@ export interface SearchProps {
 
 /** Abre la guía de ese slug en la ventana; devuelve el aviso si no pudo, o null. */
 export type OnOpenGuide = (guide: OpenedGuide) => Promise<string | null>
-
-export function SearchIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor">
-      <g strokeWidth="2.2" strokeLinecap="round">
-        <circle cx="10.5" cy="10.5" r="6.5" />
-        <path d="M15.5 15.5L20.5 20.5" />
-      </g>
-    </svg>
-  )
-}
-
-function CloseIcon() {
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  )
-}
 
 type Load = { state: 'loading' } | { state: 'ready'; entries: SiteEntries } | { state: 'error' }
 
@@ -286,13 +268,13 @@ export function SearchPanel({
 /** La lupa de la cabecera de la ventana y su panel, como useSettingsPanel con el engranaje. */
 export function useSearchPanel(win: Window, props: SearchProps | null) {
   const [state, setState] = useState<'closed' | 'open' | 'leaving'>('closed')
-  const lupa = useRef<HTMLButtonElement>(null)
+  const magnifier = useRef<HTMLButtonElement>(null)
   const isOpen = state === 'open'
   const close = useCallback(() => setState((now) => (now === 'open' ? 'leaving' : now)), [])
   // La salida animada, y el foco de vuelta a la lupa.
   useEffect(() => {
     if (state !== 'leaving') return
-    lupa.current?.focus()
+    magnifier.current?.focus()
     const timer = setTimeout(() => setState('closed'), LEAVE_MS)
     return () => clearTimeout(timer)
   }, [state])
@@ -307,7 +289,7 @@ export function useSearchPanel(win: Window, props: SearchProps | null) {
         title={c.open}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        ref={lupa}
+        ref={magnifier}
         onClick={() => setState('open')}
       >
         <SearchIcon />

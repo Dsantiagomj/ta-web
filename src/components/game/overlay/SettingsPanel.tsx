@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 
 import { setSetting, useOverlaySettings, type OverlaySettings } from './settings'
 import { overlaySettingsStrings as c } from './strings'
@@ -61,12 +61,15 @@ function Group<K extends keyof OverlaySettings>({
 export function SettingsPanel({
   win,
   checklist,
+  souls,
   leaving,
   onClose,
 }: {
   win: Window
   /** La de la checklist tiene uno más: qué pasa al marcar «Hecha». */
   checklist?: boolean
+  /** Los del Ocre, arriba, en lugar de las capturas: sus almas no tienen. */
+  souls?: ReactNode
   leaving: boolean
   onClose: () => void
 }) {
@@ -112,13 +115,15 @@ export function SettingsPanel({
         </button>
       </header>
       <div className="ovset__body">
-        <Group
-          name="shots"
-          value={settings.shots}
-          legend={c.shots}
-          hint={c.shotsHint}
-          options={c.shotsOptions}
-        />
+        {souls ?? (
+          <Group
+            name="shots"
+            value={settings.shots}
+            legend={c.shots}
+            hint={c.shotsHint}
+            options={c.shotsOptions}
+          />
+        )}
         <Group name="size" value={settings.size} legend={c.size} options={c.sizeOptions} />
         <Group name="mode" value={settings.mode} legend={c.mode} options={c.modeOptions} />
         {checklist && (
