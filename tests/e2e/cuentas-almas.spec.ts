@@ -5,7 +5,7 @@ import { STATE_KEY } from '../../src/lib/progress-sync/queue'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
 import { indexChecklists } from './seed/checklists-index'
-import { E2E_PANEL_USER_12, E2E_PANEL_USER_13 } from './seed/guides'
+import { E2E_PANEL_USER_12, E2E_PANEL_USER_13, E2E_PANEL_USER_15 } from './seed/guides'
 
 // El contador de almas del Ocre (PREM-6; DESIGN.md, Souls checklist, Counter) contra el servidor
 // con las cuentas encendidas. El Ocre de pruebas solo se ve en la vista previa del panel (su ficha
@@ -102,5 +102,67 @@ test('con cuenta gratis: una línea con candado y la casilla de siempre, sin con
   await expect(card(page).getByRole('checkbox')).toBeChecked()
   await expect(counter(page)).toHaveCount(0)
   await expect(page.locator('[data-sl-step]')).toHaveCount(0)
+  await context.close()
+})
+
+// «Encima del juego» en el Ocre (ocre-encima-region S1; DESIGN.md, Game overlay, Ocre): la ventana
+// lee las almas de la página y pulsa sus controles.
+test('con Premium: el Ocre encima del juego, en filas, y lo que se marca allí sale en la página', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  await openOcre(page, E2E_PANEL_USER_15)
+
+  // Chromium tiene Document Picture-in-Picture: la ventana llega como otra página.
+  const [overlay] = await Promise.all([
+    context.waitForEvent('page'),
+    page
+      .getByRole('button', { name: 'Abrir las almas en una ventana pequeña encima del juego' })
+      .click(),
+  ])
+  const title = overlay.locator('.ov__title')
+  await expect(title).toHaveText('Etapa 1 · Jefes')
+  await expect(overlay.locator('.ovo-count')).toHaveText('0 de 1 almas')
+  await expect(overlay.locator('.ovo-row')).toHaveText([/Mob Lasponja.*Castillo de Arena/])
+
+  // La casilla marca en la página; con Premium sale el contador, que cuenta en la página.
+  await overlay.getByRole('checkbox', { name: `Tengo el alma de ${LASPONJA}` }).click()
+  await expect(card(page).getByRole('checkbox')).toBeChecked()
+  await expect(overlay.locator('.ovo-count')).toHaveText('1 de 1 almas')
+  await overlay.getByRole('button', { name: `Una piedra más de ${LASPONJA}` }).click()
+  await expect(counter(page).locator('output')).toHaveText('2')
+  await expect(overlay.locator('.ovo-cnt output')).toHaveText('2')
+
+  // ‹ › cambian la etapa de la ventana, no la de la página.
+  await overlay.getByRole('button', { name: 'Etapa siguiente' }).click()
+  await expect(title).toHaveText('Etapa 2 · Archis')
+  await expect(overlay.locator('.ovo-nav small')).toHaveText('Etapa 2 de 2')
+  await expect(page.locator('[data-sl-view="stage"] [data-sl-panel="1"]')).toBeVisible()
+
+  // Los ajustes del Ocre son los de la página: «Por región» la cambia también.
+  await overlay.getByRole('button', { name: 'Ajustes de la ventana' }).click()
+  await overlay.locator('.ovset label', { hasText: 'Por región' }).click()
+  await expect(page.getByRole('button', { name: /^Por región/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await overlay.keyboard.press('Escape')
+  await expect(title).toHaveText('Astrub')
+  await expect(overlay.locator('.ovo-group')).toHaveCount(2)
+  await expect(overlay.locator('.ovo-group').first()).toContainText('Castillo de Arena')
+
+  // La lupa lleva al alma, en su región.
+  await overlay.getByRole('button', { name: 'Buscar un alma' }).click()
+  await overlay.keyboard.type('pikopi')
+  await overlay.keyboard.press('Enter')
+  await expect(title).toHaveText('Amakna')
+  await expect(overlay.locator('.ovo-row[data-flash]')).toContainText('Pikopi')
+
+  const axe = await new AxeBuilder({ page: overlay })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+  expect(axe.violations).toEqual([])
   await context.close()
 })

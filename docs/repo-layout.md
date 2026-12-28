@@ -134,7 +134,7 @@ Payload custom endpoints, mounted under `/api` by Payload's catch-all route (`se
 
 Quest guide components from `DESIGN.md` (quest header with the quest giver, icon slots and the fixed game icons in `game-icons.ts`, item chip and slot, fight block, next quest card, coordinates chip, steps, Torre's tips, achievement chain, video facade), the end card of a guide (`QuestEnd` in `QuestDone.tsx`, `#fin`: «Marcar como hecha» with the active character for Premium, one Premium message for everyone else, the slot of the guide note and the next quest card) with its Premium-only mobile bar (`QuestDock`, hidden by `quest-dock.ts` at the end card or once done) and the «✓ Hecha» tag under the title, plus `PageEnhancements`, the one client island of guide pages: it copies coordinates, loads videos on click, opens guide images fullscreen, opens and closes the rewards bag and keeps the achievement sheet open from 64rem
 
-Its folders hold what loads apart: `comments/` (the comments: `CommentsIsland.tsx` with its data in `use-comments.ts`, `CommentItem.tsx`, `Composer.tsx` and `ReportForm.tsx`), `notes/` (the step notes), `overlay/` («Encima del juego», the window of a guide or a checklist) and `compact/` (the Premium compact view)
+Its folders hold what loads apart: `comments/` (the comments: `CommentsIsland.tsx` with its data in `use-comments.ts`, `CommentItem.tsx`, `Composer.tsx` and `ReportForm.tsx`), `notes/` (the step notes), `overlay/` («Encima del juego», the window of a guide, a checklist or the Ocre) and `compact/` (the Premium compact view)
 
 ## `src/components/achievement/`
 

@@ -1066,3 +1066,241 @@ html.ov-doc .toast {
 .ov[data-return] > .ov__nav {
   grid-row: 5;
 }
+
+/* El Ocre (ocre-encima-region; prototipo encima-ocre, opción A «Lista»): las almas de una etapa o
+   región en filas, y abajo ‹ «Etapa N de M» ›. */
+.ov.ovo-doc {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.ovo-count {
+  color: var(--color-ink-2);
+  font: 600 var(--text-xs) / 1.3 var(--font-ui);
+}
+.ovo-count b {
+  color: var(--color-ink);
+}
+.ovo-list {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.25rem 0.375rem 0.5rem;
+}
+.ovo-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ovo-group {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0.5rem 0.375rem 0.125rem;
+  color: var(--color-ink-2);
+  font: 700 var(--text-xs) / 1.3 var(--font-ui);
+}
+.ovo-row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  padding: 0.25rem 0.375rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-exit) var(--ease-standard),
+    transform var(--duration-exit) var(--ease-standard);
+}
+.ovo-row[data-owned] {
+  background: color-mix(in oklab, var(--color-accent) 9%, transparent);
+}
+.ovo-row[data-flash] {
+  border-color: var(--color-accent);
+}
+.ovo-row[data-leave] {
+  opacity: 0;
+  transform: translateX(0.75rem);
+}
+.ovo-row img,
+.ovo-row .ovo-noimg {
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: contain;
+  filter: grayscale(1);
+  opacity: 0.75;
+  transition:
+    filter var(--duration-base) var(--ease-standard),
+    opacity var(--duration-base) var(--ease-standard);
+}
+.ovo-row[data-owned] img {
+  filter: none;
+  opacity: 1;
+}
+.ovo-txt {
+  display: grid;
+  min-width: 0;
+}
+.ovo-name {
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: 700 var(--text-sm) / 1.25 var(--font-ui);
+  text-align: left;
+  text-decoration: underline dotted 1px var(--color-ink-2);
+  text-overflow: ellipsis;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+  cursor: copy;
+}
+.ovo-meta {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-ink-2);
+  font: 500 var(--text-xs) / 1.3 var(--font-ui);
+  white-space: nowrap;
+}
+/* La zona cede su sitio al nivel, que no se corta nunca (en las filas y en la lupa). */
+.ovo-hit .ovs__meta {
+  display: flex;
+  min-width: 0;
+}
+.ovo-zone {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ovo-lvl {
+  flex: none;
+  white-space: pre;
+}
+/* La casilla redonda, como en el prototipo: el círculo y, marcada, el ✓ en `--color-accent`. */
+.ovo-chk {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.ovo-chk::before {
+  content: '';
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--color-line);
+  border-radius: 50%;
+  background: var(--color-surface);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+.ovo-chk[aria-checked='true']::before {
+  border-color: var(--color-accent);
+  background: var(--color-accent)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+    center / 70% no-repeat;
+}
+.ovo-chk:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.ovo-chk[data-just]::before {
+  animation: ovo-pop var(--duration-slow) var(--ease-out);
+}
+@keyframes ovo-pop {
+  40% {
+    transform: scale(1.25);
+  }
+}
+/* El contador de piedras, el de la página en pequeño: −, el número y +. */
+.ovo-cnt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.125rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+.ovo-cnt button {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-ink);
+  font: 800 1rem / 1 var(--font-ui);
+  cursor: pointer;
+}
+.ovo-cnt output {
+  min-width: 1.25rem;
+  font: 800 var(--text-sm) / 1 var(--font-ui);
+  text-align: center;
+}
+.ovo-empty {
+  margin: 1.5rem 0.75rem;
+  color: var(--color-ink-2);
+  font: 600 var(--text-sm) / 1.45 var(--font-ui);
+  text-align: center;
+}
+.ov__nav.ovo-nav {
+  grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
+  align-items: center;
+}
+.ovo-nav p {
+  margin: 0;
+  overflow: hidden;
+  text-align: center;
+}
+.ovo-nav small {
+  color: var(--color-ink-2);
+  font: 600 var(--text-xs) / 1.3 var(--font-ui);
+}
+.ovo-tog {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  font: 600 var(--text-sm) / 1.3 var(--font-ui);
+  cursor: pointer;
+}
+.ovo-tog input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--color-accent);
+}
+/* La lupa del Ocre: cada resultado con su imagen. */
+.ovs__list li.ovo-hit {
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.5rem;
+}
+.ovo-hit img,
+.ovo-hit .ovo-noimg {
+  grid-row: span 2;
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
+}
+.ovo-hit__n {
+  min-width: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ovo-cnt button:hover {
+    background: var(--color-chip);
+  }
+  .ovo-chk:not(:disabled):hover::before {
+    border-color: var(--color-accent);
+  }
+}
