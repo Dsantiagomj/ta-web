@@ -1,6 +1,7 @@
 {
   "next": null,
   "quiet": [
+    { "version": "v1.36.1", "reason": "Un arreglo pequeño en la ventana «Encima del juego»" },
     {
       "version": "v1.33.1",
       "reason": "Un cambio interno en cómo se guardan las páginas, sin nada nuevo a la vista"
