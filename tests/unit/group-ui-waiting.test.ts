@@ -3,11 +3,46 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { startGroup, type GroupUi } from '@/components/checklist/group-ui'
 import { writeCharacters } from '@/lib/checklists/progress/character'
+import type * as OnDemand from '@/lib/site/on-demand'
 
-// El panel del grupo se descarga aparte (group-panel.ts). En su propio archivo: aquí la descarga
-// tarda a propósito, y un módulo ya cargado no vuelve a pedirse. Por eso cada prueba empieza con
-// los módulos limpios. Ninguna espera cuenta tiempo: con el ordenador cargado, la descarga
-// empieza y acaba más tarde.
+// El panel del grupo se descarga aparte (group-panel.ts), y aquí la descarga tarda a propósito. Cada
+// prueba empieza sin el panel bajado: `onDemand` es el de verdad, con una compuerta delante y
+// estrenado en cada prueba. Sin vi.resetModules ni vi.doMock: una descarga de la prueba anterior
+// que acababa tarde dejaba el panel ya bajado en la siguiente, y su preparación esperaba sin fin
+// una petición que nunca llegaba. Ninguna espera cuenta tiempo: con el ordenador cargado, la
+// descarga empieza y acaba más tarde.
+
+const download = vi.hoisted(() => ({
+  /** Hasta que se abre, nada termina de bajar. */
+  gate: Promise.resolve(),
+  /** Las descargas que se pidieron en esta prueba. */
+  asked: [] as Promise<unknown>[],
+  /** Dejan cada trozo como recién llegada la página. */
+  renew: [] as (() => void)[],
+}))
+
+vi.mock('@/lib/site/on-demand', async (original) => {
+  const { onDemand } = await original<typeof OnDemand>()
+  return {
+    onDemand<T>(get: () => Promise<T>): OnDemand.OnDemand<T> {
+      const fresh = () =>
+        onDemand(() => {
+          const load = download.gate.then(get)
+          download.asked.push(load)
+          return load
+        })
+      let part = fresh()
+      download.renew.push(() => (part = fresh()))
+      return {
+        get now() {
+          return part.now
+        },
+        load: () => part.load(),
+        prepare: () => part.prepare(),
+      }
+    },
+  }
+})
 
 /** Deja que el panel termine de bajar, y vuelve cuando la página ya reaccionó. */
 let arrive: () => Promise<void>
@@ -21,20 +56,13 @@ const panel = () => document.querySelector<HTMLElement>('#gr-panel')!
 const settled = () => new Promise((done) => setTimeout(done))
 
 beforeEach(async () => {
-  vi.resetModules()
-  let begin!: () => void
   let release!: () => void
-  const asked = new Promise<void>((done) => (begin = done))
-  const gate = new Promise<void>((done) => (release = done))
-  vi.doMock('@/components/checklist/group-panel', async (original) => {
-    begin()
-    await gate
-    return original()
-  })
+  download.gate = new Promise<void>((done) => (release = done))
+  download.asked = []
+  download.renew.forEach((renew) => renew())
   arrive = async () => {
     release()
-    // La misma descarga que espera la página, que la pidió antes.
-    await import('@/components/checklist/group-panel')
+    await Promise.all(download.asked)
     await settled()
   }
   localStorage.clear()
@@ -60,19 +88,14 @@ beforeEach(async () => {
     <div data-gr-pop><p id="burbuja">Quién lo tiene</p></div>
     <input id="buscador" />
   </main>`
-  const fresh = await import('@/components/checklist/group-ui')
-  const start: typeof startGroup = fresh.startGroup
-  ui = start({ checklistId: 7, stepIds: ['s1'], refilter() {} })
+  ui = startGroup({ checklistId: 7, stepIds: ['s1'], refilter() {} })
   await vi.waitFor(() => expect(button()).not.toBeNull())
   button().click()
-  await asked
+  expect(download.asked).toHaveLength(1)
   expect(panel().hidden).toBe(true)
-  // Con los módulos limpios, group-ui se importa entero otra vez: en CI, con toda la suite a la
-  // vez, eso pasó de los 10 s del hook por defecto (PR 821) sin que fallara nada de lo que se prueba.
-}, 30_000)
+})
 afterEach(() => {
   ui.destroy()
-  vi.doUnmock('@/components/checklist/group-panel')
   vi.unstubAllGlobals()
 })
 
@@ -91,6 +114,7 @@ it('otro clic mientras baja lo cancela, y uno más lo vuelve a pedir una sola ve
   button().click()
   await settled()
   expect(panel().hidden).toBe(false)
+  expect(download.asked).toHaveLength(1)
 })
 
 it('tres clics seguidos lo abren una vez', async () => {
@@ -100,6 +124,7 @@ it('tres clics seguidos lo abren una vez', async () => {
   await arrive()
   expect(panel().hidden).toBe(false)
   expect(reads).toBe(before + 1)
+  expect(download.asked).toHaveLength(1)
 })
 
 it.each([
