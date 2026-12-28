@@ -13,7 +13,7 @@ import { hasSavedWay } from '@/components/board/saved-way'
 import { StaticImg } from '@/components/site/StaticImg'
 import { showToast } from '@/components/ui/toast'
 import { TRADES_WAY_BACK_KEY } from '@/lib/browser-storage/keys'
-import { onShownSouls, shownSouls } from '@/lib/checklists/progress/souls-shown'
+import { onShownSouls, shownSouls, soulCards } from '@/lib/checklists/progress/souls-shown'
 
 import { tradeButtonStrings as s } from './button-strings'
 import { buttonText } from './button-text'
@@ -49,6 +49,7 @@ export function TradeSlot({
   const character = characters ? activeCharacter(characters) : undefined
   const [known, refresh] = useSummary(character?.id)
   const owned = useSyncExternalStore(onShownSouls, shownSouls, () => null)
+  const cards = useSyncExternalStore(onShownSouls, soulCards, () => 0)
   const due = useDue(news)
   const [Panel, setPanel] = useState<ComponentType<TradePanelProps> | null>(null)
   const [start, setStart] = useState<Start>({ view: LIST, still: false })
@@ -62,11 +63,12 @@ export function TradeSlot({
   const summary: TradeSummary | null = known !== null && typeof known === 'object' ? known : null
 
   const showSoul = useEffectEvent((soul: number) => void show({ ...LIST, soul }))
-  // Sincroniza con las tarjetas de la lista, que son HTML del servidor.
+  // Sincroniza con las tarjetas de la lista, que son HTML del servidor; `cards`, con las que llegan
+  // después.
   useEffect(() => {
     if (off) return clearMarks()
     paintMarks(summary, owned, premium, (soul) => showSoul(soul))
-  }, [off, summary, owned, premium])
+  }, [off, summary, owned, premium, cards])
   // Al irse a otra página, la lista queda como la mandó el servidor.
   useEffect(() => clearMarks, [])
 

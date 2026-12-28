@@ -25,7 +25,7 @@ import {
   soulsDone,
   soulsPct,
 } from '@/lib/checklists/progress/souls'
-import { showSouls } from '@/lib/checklists/progress/souls-shown'
+import { showSouls, soulCardsAdded } from '@/lib/checklists/progress/souls-shown'
 import { updateProgress, type Progress } from '@/lib/checklists/progress/store'
 import type { SoulsIslandData } from '@/lib/checklists/souls'
 import {
@@ -55,6 +55,7 @@ import {
   type MenuPage,
 } from './progress-shared'
 import { startCharacterUi } from './character-ui'
+import { counterStrings } from './counter-strings'
 import { checklistSettings, setSettings } from './settings'
 import { counterMode, createCounters, isPremium, isSignedIn } from './souls-counter'
 import { progressStrings as s } from './progress-strings'
@@ -142,6 +143,10 @@ export function startSouls(data: SoulsIslandData): () => void {
   let wantRegions = false
   /** La vista por región, mientras llega de /api/regiones; null si no se pidió o falló. */
   let regionsLoad: Promise<View | null> | null = null
+  /** Cuenta las veces que se pidió o se dejó de querer: solo la última petición abre la vista. */
+  let regionsAsk = 0
+  /** /api/regiones dijo que no es Premium (caducó con la página abierta). */
+  let regionsDenied = false
   const search = document.querySelector<HTMLInputElement>('[data-sl-q]')
   let query = soulQuery(search?.value ?? '')
   const hideBox = document.querySelector<HTMLInputElement>('[data-sl-hide]')
@@ -428,12 +433,19 @@ export function startSouls(data: SoulsIslandData): () => void {
     return true
   }
 
+  /** Se eligió otra cosa mientras llegaba la vista por región: ya no se abre sola. */
+  function dropRegions() {
+    regionsAsk += 1
+    wantRegions = false
+  }
+
   /** La vista por región de /api/regiones, detrás de la de etapa; null si no llega. */
   async function fetchRegions(): Promise<View | null> {
     try {
       const response = await fetch(`/api/regiones/${encodeURIComponent(data.slug)}`, {
         credentials: 'same-origin',
       })
+      regionsDenied = response.status === 401 || response.status === 403
       if (!response.ok) return null
       const html = await response.text()
       const stage = views.stage?.root
@@ -447,8 +459,11 @@ export function startSouls(data: SoulsIslandData): () => void {
       stage.after(root)
       views.region = readView('region')
       rows = $$<HTMLLIElement>('.sl-soul')
+      render()
+      soulCardsAdded()
       return views.region
     } catch {
+      regionsDenied = false
       return null
     }
   }
@@ -463,9 +478,11 @@ export function startSouls(data: SoulsIslandData): () => void {
   }
 
   async function openRegions() {
+    regionsAsk += 1
+    const ask = regionsAsk
     const view = await loadRegions()
-    if (stopped) return
-    if (!view) return toast(o.regionsFailed)
+    if (stopped || ask !== regionsAsk) return
+    if (!view) return toast(regionsDenied ? counterStrings.regionLock : o.regionsFailed)
     by = 'region'
     refilter('fade')
     writeHash()
@@ -476,6 +493,7 @@ export function startSouls(data: SoulsIslandData): () => void {
   function go(key: string, focus: boolean) {
     const view = views[by]
     if (!view) return
+    dropRegions()
     const keys = shownKeys(view.groups, type)
     const from = keys.indexOf(shown[by] ?? '')
     const to = keys.indexOf(key)
@@ -666,6 +684,7 @@ export function startSouls(data: SoulsIslandData): () => void {
     const byButton = target.closest<HTMLElement>('[data-sl-by]')
     if (byButton) {
       const next = pick(BYS, byButton.dataset.slBy, by)
+      dropRegions()
       if (next === by) return
       by = next
       if (holdRegions('click')) {
@@ -759,6 +778,7 @@ export function startSouls(data: SoulsIslandData): () => void {
   // Una dirección escrita a mano o un enlace a otra etapa en la misma página.
   function onHashChange() {
     if (!fromHash()) return
+    dropRegions()
     holdRegions('link')
     refilter('fade')
     // El router de Next no ve un cambio de la dirección hecho a mano: se le pasa, o al refrescar
