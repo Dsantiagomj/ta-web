@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { parseBackup } from '@/lib/checklists/progress/backup'
 import {
   checklistModel,
   markFinishedSteps,
@@ -19,7 +20,6 @@ import {
 import { resetChecklist } from '@/lib/checklists/progress/reset'
 import {
   emptyProgress,
-  parseBackup,
   parseProgress,
   PROGRESS_KEY,
   readProgress,

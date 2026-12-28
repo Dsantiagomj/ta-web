@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { parseBackup } from '@/lib/checklists/progress/backup'
 import {
   migrateSouls,
   resetSouls,
@@ -13,7 +14,6 @@ import {
   backupFile,
   emptyGone,
   emptyProgress,
-  parseBackup,
   parseProgress,
 } from '@/lib/checklists/progress/store'
 import { mergeProgress } from '@/lib/checklists/progress/merge'

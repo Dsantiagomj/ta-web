@@ -5,7 +5,7 @@ import { pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
 import { mergeProgress } from '@/lib/checklists/progress/merge'
 import { questsLeft, resetAll, resetChecklist } from '@/lib/checklists/progress/reset'
 import { emptyProgress, type Progress } from '@/lib/checklists/progress/store'
-import { restoreTo } from '@/lib/checklists/progress/undo'
+import { restoreTo } from '@/lib/checklists/progress/backup'
 import type { ChecklistIslandData } from '@/lib/checklists/page'
 import { changedEntries } from '@/lib/progress-sync/entries'
 

@@ -71,26 +71,3 @@ export function undoTo(current: Progress, snapshot: Progress, now: number): Prog
   }
   return next
 }
-
-/**
- * `current` como en la copia de seguridad `backup`, escrito en `now`: con sus horas viejas, una marca
- * de borrado ya sincronizada (la de un reinicio) le ganaría y la copia desaparecería de la cuenta.
- * Lleva también sus contadores de almas, que viajan con la hora de la suya. Lo que la copia no tiene
- * se va de este navegador sin marca de borrado: restaurar una copia vieja no borra nada de la cuenta.
- */
-export function restoreTo(current: Progress, backup: Progress, now: number): Progress {
-  const { soulCounts: _, gone: __, ...next } = undoTo(current, backup, now)
-  const counts = backup.soulCounts ?? {}
-  const souls = { ...next.souls }
-  for (const id of Object.keys(souls)) {
-    const same = ownEntry(current.soulCounts, id) === ownEntry(counts, id)
-    if (!same) putEntry(souls, id, Math.max(now, souls[id]!))
-  }
-  return {
-    ...next,
-    souls,
-    ...(current.gone && { gone: current.gone }),
-    ...(Object.keys(counts).length > 0 && { soulCounts: counts }),
-    migrated: backup.migrated,
-  }
-}

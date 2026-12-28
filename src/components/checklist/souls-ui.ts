@@ -27,7 +27,6 @@ import {
 } from '@/lib/checklists/progress/souls'
 import { showSouls } from '@/lib/checklists/progress/souls-shown'
 import { updateProgress, type Progress } from '@/lib/checklists/progress/store'
-import { restoreTo } from '@/lib/checklists/progress/undo'
 import type { SoulsIslandData } from '@/lib/checklists/souls'
 import {
   neighbours,
@@ -46,13 +45,14 @@ import { soulsStrings as o } from '@/lib/checklists/strings'
 
 import {
   createBackup,
-  openReset,
   paintProgressState,
-  prepareReset,
+  prepareMenu,
   progressDialog,
   wireProgressDialogs,
   progressStorage,
   safeStorage,
+  withMenu,
+  type MenuPage,
 } from './progress-shared'
 import { startCharacterUi } from './character-ui'
 import { checklistSettings, setSettings } from './settings'
@@ -199,10 +199,6 @@ export function startSouls(data: SoulsIslandData): () => void {
     get: () => {
       if (live.refresh()) render()
       return live.progress
-    },
-    save: (restored) => {
-      warned = false
-      return save((current, now) => restoreTo(current, restored, now))
     },
     toast,
   })
@@ -577,21 +573,20 @@ export function startSouls(data: SoulsIslandData): () => void {
     if (menu) menu.hidden = !open
   }
 
-  const reset = () =>
-    openReset((part) => {
-      if (stopped) return
-      const page = {
-        progress: () => live.progress,
-        save: (change: ProgressChange) => {
-          warned = false
-          return save(change)
-        },
-        refuse,
-        stopped: () => stopped,
-        toast,
-      }
-      part.openSoulsReset(page, data)
-    }, toast)
+  /** Lo que usan el reinicio y la restauración, que bajan con el menú «⋯». */
+  const menuPage: MenuPage = {
+    progress: () => live.progress,
+    save: (change) => {
+      warned = false
+      return save(change)
+    },
+    refuse,
+    stopped: () => stopped,
+    toast,
+  }
+  const reset = () => withMenu(menuPage, (tools) => tools.openSoulsReset(menuPage, data))
+  const restore = (file: File) =>
+    withMenu(menuPage, (tools) => void tools.restoreBackup(file, menuPage))
 
   function onClick(event: MouseEvent) {
     const target = event.target instanceof Element ? event.target : null
@@ -630,7 +625,7 @@ export function startSouls(data: SoulsIslandData): () => void {
     const copyButton = target.closest<HTMLElement>('[data-sl-copy]')
     if (copyButton) return void copy(copyButton)
     if (target.closest('[data-ck-more]')) {
-      prepareReset()
+      prepareMenu()
       return setMenu(menu?.hidden ?? false)
     }
     const tool = target.closest<HTMLElement>('[data-ck-tool]')
@@ -658,7 +653,7 @@ export function startSouls(data: SoulsIslandData): () => void {
       )
     }
     if (box.hasAttribute('data-ck-restore') && box.files?.[0]) {
-      void backup.restore(box.files[0])
+      restore(box.files[0])
       box.value = ''
     }
   }

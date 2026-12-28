@@ -30,19 +30,20 @@ import { activeReadOnly, onCharacterChange } from '@/lib/checklists/progress/cha
 import { followProgress, type ProgressChange } from '@/lib/checklists/progress/follow'
 import { legacyHeld, pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
 import { setSoul } from '@/lib/checklists/progress/souls'
-import { restoreTo, undoTo } from '@/lib/checklists/progress/undo'
+import { undoTo } from '@/lib/checklists/progress/undo'
 import type { ChecklistIslandData } from '@/lib/checklists/page'
 import { fold } from '@/lib/text/fold'
 
 import {
   createBackup,
-  openReset,
   paintProgressState,
-  prepareReset,
+  prepareMenu,
   progressDialog,
   wireProgressDialogs,
   progressStorage,
   safeStorage,
+  withMenu,
+  type MenuPage,
 } from './progress-shared'
 import { startCharacterUi } from './character-ui'
 import { progressStrings as s } from './progress-strings'
@@ -418,40 +419,40 @@ export function startProgress(
   }
 
   // ---------- la copia de seguridad y el reinicio ----------
-  // Una copia restaurada trae sus pasos como los dejó: los que otra checklist terminó se
-  // marcan ya, como al cargar.
   const backup = createBackup({
     get: () => {
       live.refresh()
       reload()
       return live.progress
     },
-    save: (restored) => {
-      warned = false
-      return save((current, now) => restoreTo(current, markFinishedSteps(restored, m, now), now))
-    },
     toast,
   })
 
+  /** Lo que usan el reinicio y la restauración, que bajan con el menú «⋯». */
+  const menuPage: MenuPage = {
+    progress: () => live.progress,
+    save: (change) => {
+      warned = false
+      return save(change)
+    },
+    refuse,
+    stopped: () => stopped,
+    toast,
+  }
   const reset = () =>
-    openReset((part) => {
-      if (stopped) return
-      const page = {
-        progress: () => live.progress,
-        save: (change: ProgressChange) => {
-          warned = false
-          return save(change)
-        },
-        refuse,
-        stopped: () => stopped,
-        toast,
-      }
-      part.openStepsReset(
-        page,
+    withMenu(menuPage, (tools) =>
+      tools.openStepsReset(
+        menuPage,
         m,
         totals.map(([key]) => key),
-      )
-    }, toast)
+      ),
+    )
+  // Una copia restaurada trae sus pasos como los dejó: los que otra checklist terminó se
+  // marcan ya, como al cargar.
+  const restore = (file: File) =>
+    withMenu(menuPage, (tools) =>
+      tools.restoreBackup(file, menuPage, (restored, now) => markFinishedSteps(restored, m, now)),
+    )
 
   // ---------- lo que hace quien lee ----------
   const menuButton = document.querySelector<HTMLElement>('[data-ck-more]')
@@ -564,7 +565,7 @@ export function startProgress(
       return renderItems()
     }
     if (target.closest('[data-ck-more]')) {
-      prepareReset()
+      prepareMenu()
       return setMenu(menu?.hidden ?? false)
     }
     const tool = target.closest<HTMLElement>('[data-ck-tool]')
@@ -624,7 +625,7 @@ export function startProgress(
     }
     if (box.hasAttribute('data-ck-pending')) return renderItems()
     if (box.hasAttribute('data-ck-restore') && box.files?.[0]) {
-      void backup.restore(box.files[0])
+      restore(box.files[0])
       box.value = ''
     }
   }

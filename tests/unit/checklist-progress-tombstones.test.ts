@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { parseBackup } from '@/lib/checklists/progress/backup'
 import {
   checklistModel,
   markFinishedSteps,
@@ -19,7 +20,6 @@ import { undoTo } from '@/lib/checklists/progress/undo'
 import {
   backupFile,
   emptyProgress,
-  parseBackup,
   parseProgress,
   PROGRESS_KEY,
   readProgress,

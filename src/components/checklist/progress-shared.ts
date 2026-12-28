@@ -4,7 +4,8 @@
 import { wireDialog } from '@/components/ui/wire-dialog'
 import { BACKUP_AT_KEY } from '@/lib/browser-storage/keys'
 import { pageStorage, safeStorage, writeText } from '@/lib/browser-storage/storage'
-import { backupFile, parseBackup, type Progress } from '@/lib/checklists/progress/store'
+import { backupFile, type Progress } from '@/lib/checklists/progress/store'
+import type { ProgressChange } from '@/lib/checklists/progress/follow'
 import { progressState } from '@/lib/checklists/progress/state'
 import { onDemand } from '@/lib/site/on-demand'
 
@@ -25,13 +26,8 @@ export { pageStorage as progressStorage, safeStorage }
 export const progressDialog = (name: string) =>
   document.querySelector<HTMLDialogElement>(`[data-ck-dialog="${name}"]`)
 
-/** La copia de seguridad: cuándo fue la última, descargarla y restaurarla. */
-export function createBackup(options: {
-  get: () => Progress
-  /** false si no se guardó; quien guarda ya dice por qué. */
-  save: (next: Progress) => boolean
-  toast: (text: string) => void
-}) {
+/** La copia de seguridad: cuándo fue la última y descargarla. Restaurarla, en restore-backup.ts. */
+export function createBackup(options: { get: () => Progress; toast: (text: string) => void }) {
   function state() {
     const el = document.querySelector<HTMLElement>('[data-ck-backup-state]')
     if (!el) return
@@ -62,36 +58,36 @@ export function createBackup(options: {
     options.toast(s.downloaded)
   }
 
-  async function restore(file: File) {
-    let restored: Progress | null = null
-    try {
-      restored = parseBackup(await file.text())
-    } catch {
-      restored = null
-    }
-    // Una copia que no se entiende entera no escribe nada.
-    if (!restored) return options.toast(s.badBackup)
-    // Antes de guardar: el aviso sale dentro del diálogo abierto y se iría con él.
-    progressDialog('backup')?.close()
-    if (options.save(restored)) options.toast(s.restored)
-  }
-
-  return { state, download, restore }
+  return { state, download }
 }
 
-const resetPart = onDemand(() => import('./reset-ui'))
-/** Trae el reinicio al abrir el menú «⋯», para que su diálogo no espere. */
-export const prepareReset = resetPart.prepare
+/** Lo que pone la isla de la página para lo que baja con el menú «⋯». */
+export interface MenuPage {
+  progress(): Progress
+  /** false si no se guardó; quien guarda ya dice por qué. */
+  save(change: ProgressChange): boolean
+  /** Con un personaje de solo ver lo dice y devuelve true: no hay nada que cambiar. */
+  refuse(): boolean
+  /** true cuando la isla ya se soltó: quien lee salió de la página y no hay que guardar nada. */
+  stopped(): boolean
+  toast(text: string): void
+}
 
-/** Abre el diálogo de reiniciar con `open`; si su código no llega, lo dice. */
-export function openReset(
-  open: (part: NonNullable<typeof resetPart.now>) => void,
-  toast: (text: string) => void,
-) {
-  resetPart.load().then(open, (error: unknown) => {
-    console.error(error)
-    toast(s.resetFailed)
-  })
+const menuTools = onDemand(() => import('./menu-tools'))
+/** Trae el reinicio y la restauración al abrir el menú «⋯», para que no esperen al pulsarlos. */
+export const prepareMenu = menuTools.prepare
+
+/** Usa el código del menú «⋯»; si no llega, lo dice, y si la isla ya se soltó, nada. */
+export function withMenu(page: MenuPage, use: (tools: NonNullable<typeof menuTools.now>) => void) {
+  menuTools.load().then(
+    (tools) => {
+      if (!page.stopped()) use(tools)
+    },
+    (error: unknown) => {
+      console.error(error)
+      page.toast(s.menuFailed)
+    },
+  )
 }
 
 /** Los diálogos del progreso, cada uno con su clic fuera y su ×. Devuelve cómo soltarlos. */
