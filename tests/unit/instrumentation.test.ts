@@ -8,8 +8,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const captureException = vi.fn()
 const flush = vi.fn(() => Promise.resolve(true))
 const scheduleCdnPurge = vi.fn()
+const warmUp = vi.fn(() => Promise.resolve())
 
 vi.mock('@/lib/site/cdn-purge', () => ({ scheduleCdnPurge: () => scheduleCdnPurge() }))
+
+vi.mock('@/lib/site/warm-up', () => ({ warmUp: () => warmUp() }))
 
 vi.mock('@sentry/nextjs', () => ({
   init: vi.fn(),
@@ -90,7 +93,23 @@ describe('register', () => {
     const { register } = await import('@/instrumentation')
 
     await register()
-    expect(scheduleCdnPurge).toHaveBeenCalledTimes(1)
+    await vi.waitFor(() => expect(scheduleCdnPurge).toHaveBeenCalledTimes(1))
+  })
+
+  // Hasta entonces responde la versión anterior: la CDN, recién vaciada, guardaría sus páginas.
+  it('la vacía después de preparar la caché, sin retener el arranque', async () => {
+    production()
+    let ready = () => {}
+    warmUp.mockReturnValueOnce(new Promise((resolve) => (ready = resolve)))
+    const { register } = await import('@/instrumentation')
+
+    await register()
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(warmUp).toHaveBeenCalled()
+    expect(scheduleCdnPurge).not.toHaveBeenCalled()
+
+    ready()
+    await vi.waitFor(() => expect(scheduleCdnPurge).toHaveBeenCalledTimes(1))
   })
 
   // Next guarda en memoria las etiquetas caducadas y las pierde al reiniciar, pero el disco del
@@ -117,7 +136,7 @@ describe('register', () => {
 
     await expect(register()).resolves.toBeUndefined()
     expect(captureException).toHaveBeenCalledWith(failure)
-    expect(scheduleCdnPurge).toHaveBeenCalledTimes(1)
+    await vi.waitFor(() => expect(scheduleCdnPurge).toHaveBeenCalledTimes(1))
   })
 
   it('en next dev no toca lo guardado', async () => {

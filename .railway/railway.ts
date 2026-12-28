@@ -70,7 +70,8 @@ export default defineRailway((ctx) => {
     // duerme con su web, y la migración la despertaba y se rendía antes de que arrancara
     // (scripts/wait-for-db.ts).
     preDeploy: 'pnpm migrate:deploy',
-    // /api/health solo dice que el proceso responde; nunca toca la base. Una base caída
+    // /api/health solo dice que el proceso responde y que ya preparó su caché, un minuto como
+    // mucho (src/lib/site/warm-up.ts); nunca toca la base. Una base caída
     // ya para el despliegue en el pre-deploy: `pnpm migrate:deploy` falla si la base no contesta en 2 minutos.
     healthcheck: '/api/health',
     healthcheckTimeout: 120,
