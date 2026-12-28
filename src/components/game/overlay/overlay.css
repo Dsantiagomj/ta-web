@@ -1,5 +1,5 @@
 /* ================= «Encima del juego» (PREM-5, DESIGN.md, Game overlay) =================
-   Solo lo importa la isla de /compacto (GuideOverlay): la guía ISR no carga estas reglas. La
+   Solo lo importan las islas GuideOverlay y ChecklistOverlay: la página ISR no carga estas reglas. La
    ventana copia las hojas de la página, así que la ventana usa estas mismas. */
 
 /* La columna de la vista en la cabecera: el selector y, debajo, el botón. */
