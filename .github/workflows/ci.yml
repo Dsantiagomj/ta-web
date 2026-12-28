@@ -22,9 +22,10 @@ env:
 # Cada job lleva su tope, unas tres veces lo que tarda: sin él, uno colgado ocupa su sitio 6 horas
 # (tests/unit/ci-timeouts.test.ts).
 jobs:
-  # Qué jobs corre este cambio (scripts/ci/ci-scope.ts): solo documentación, solo lo que
-  # no entra en el sitio (importadores, hooks, pruebas unitarias) o todo. Un push a main
-  # lo corre todo. Pruebas exige justo los jobs que dice `jobs`.
+  # Qué jobs corre este cambio (scripts/ci/ci-scope.ts): solo documentación, solo los textos de
+  # /novedades, solo lo que no entra en el sitio (importadores, hooks, pruebas unitarias) o todo.
+  # Un push a main lo corre todo salvo si solo trae documentación o novedades. Pruebas exige
+  # justo los jobs que dice `jobs`.
   changes:
     name: Cambios
     runs-on: ubuntu-latest
@@ -35,10 +36,11 @@ jobs:
     steps:
       # En un PR, HEAD es el merge del PR sobre su base y HEAD^1 esa base: con dos commits
       # de historia, git diff HEAD^1 HEAD son justo los archivos del PR. --no-renames: un
-      # archivo movido sale con su origen y su destino, no solo con el destino.
+      # archivo movido sale con su origen y su destino, no solo con el destino. En main, la
+      # historia que recorre `ci-scope.ts --main`.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 2
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 50 }}
       # El Node de .nvmrc, no el de la imagen: ci-scope.ts necesita import.meta.main y que
       # Node ejecute TypeScript.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -47,16 +49,19 @@ jobs:
           check-latest: true
       - name: Archivos cambiados y jobs
         id: scope
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
           if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
-            export CI_SCOPE_FULL=1
-          elif ! git diff --name-only --no-renames HEAD^1 HEAD > changed.txt; then
-            echo "::warning::No se pudo calcular el diff del PR; se corre todo."
-            export CI_SCOPE_FULL=1
+            node scripts/ci/ci-scope.ts --main "$BEFORE"
+          else
+            if ! git diff --name-only --no-renames HEAD^1 HEAD > changed.txt; then
+              echo "::warning::No se pudo calcular el diff del PR; se corre todo."
+              export CI_SCOPE_FULL=1
+            fi
+            echo "Archivos cambiados:" && cat changed.txt
+            node scripts/ci/ci-scope.ts < changed.txt
           fi
-          touch changed.txt
-          echo "Archivos cambiados:" && cat changed.txt
-          node scripts/ci/ci-scope.ts < changed.txt
           if ! grep -q '^jobs=\[' "$GITHUB_OUTPUT"; then
             echo "::error::ci-scope.ts no escribió los jobs."
             exit 1
@@ -215,9 +220,10 @@ jobs:
       - run: pnpm coverage:report
 
   # En cuatro partes (playwright --shard reparte los archivos), cada una con su Postgres y un
-  # worker, sobre el build del job Build. La suite del modo dev solo corre en la primera.
+  # worker, sobre el build del job Build. La suite del modo dev solo corre en la primera. Si solo
+  # cambian los textos de /novedades, una sola parte con las pruebas de esa página.
   e2e:
-    name: E2E ${{ matrix.part }}/4
+    name: E2E ${{ matrix.part }}${{ matrix.part != 'novedades' && '/4' || '' }}
     needs: [changes, build]
     if: contains(fromJSON(needs.changes.outputs.jobs), 'e2e')
     runs-on: ubuntu-latest
@@ -225,7 +231,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        part: ${{ fromJSON(needs.changes.outputs.scope == 'news' && '["novedades"]' || '[1, 2, 3, 4]') }}
     services:
       postgres:
         image: postgres:17.11
@@ -256,7 +262,7 @@ jobs:
       # Playwright reparte por número de pruebas, y las de cuentas, que van al final, tardan
       # cuatro veces más: sin pesos, la última parte duraba el triple que la segunda. El peso es
       # el porcentaje de las pruebas de cada parte; si una parte se alarga, se ajusta aquí.
-      - run: pnpm test:e2e --shard=${{ matrix.part }}/4
+      - run: pnpm test:e2e ${{ matrix.part == 'novedades' && 'tests/e2e/novedades.spec.ts' || format('--shard={0}/4', matrix.part) }}
         env:
           PWTEST_SHARD_WEIGHTS: '41:33:16:10'
 
@@ -388,3 +394,14 @@ jobs:
             fi
           done
           exit "$failed"
+
+  # Solo en main y solo si corrió todo: es lo que release.yml busca para saber qué commit pasó el
+  # CI completo (scripts/ci/release-gate.ts). Si Pruebas falla, se salta.
+  pruebas-completas:
+    name: Pruebas completas
+    needs: [changes, pruebas]
+    if: github.event_name == 'push' && needs.changes.outputs.scope == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "El CI completo pasó en $GITHUB_SHA."

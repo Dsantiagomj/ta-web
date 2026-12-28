@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest'
 type Step = {
   name?: string
   uses?: string
-  with?: Record<string, string | boolean>
+  with?: Record<string, string | boolean | number>
   env?: Record<string, string>
   run?: string
   'timeout-minutes'?: number
@@ -112,6 +112,19 @@ describe('release.yml despliega la tarea semanal con la web', () => {
       expect(job.steps[0].env?.TRIGGERING_ACTOR).toBe('${{ github.triggering_actor }}')
     },
   )
+})
+
+describe('release.yml solo etiqueta lo que pasó las pruebas', () => {
+  const release = workflow.jobs.release.steps
+  const find = (pattern: RegExp) => release.findIndex((step) => pattern.test(step.run ?? ''))
+
+  it('pasa la puerta antes de crear nada, con la historia que necesita', () => {
+    const checkout = release.findIndex((step) => step.uses?.startsWith('actions/checkout@'))
+    expect(release[checkout].with?.['fetch-depth']).toBe(50)
+    const gate = find(/node scripts\/ci\/release-gate\.ts "\$GITHUB_SHA"/)
+    expect(gate).toBeGreaterThan(checkout)
+    expect(gate).toBeLessThan(find(/gh release create/))
+  })
 })
 
 describe('release.yml publica la sección de CHANGELOG.md en las notas del release', () => {

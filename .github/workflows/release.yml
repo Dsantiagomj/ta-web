@@ -1,7 +1,7 @@
 name: Release
 
 # Despliegue a producción (docs/legacy/infra.md, sección 4). Se lanza a mano desde main con una
-# versión semver: comprueba que Pruebas pasó en ese commit, crea la etiqueta vX.Y.Z y su
+# versión semver: comprueba que ese commit pasó las pruebas, crea la etiqueta vX.Y.Z y su
 # release (con su sección de CHANGELOG.md y la lista de PR), despliega la etiqueta en Railway con la aprobación del entorno production de
 # GitHub y, con la web ya en marcha, pasa la suite smoke contra producción a la vez que
 # despliega la tarea semanal game-data.
@@ -76,29 +76,24 @@ jobs:
           core="${VERSION%%+*}"
           if [[ "$core" == *-* ]]; then echo "prerelease=true" >> "$GITHUB_OUTPUT"; else echo "prerelease=false" >> "$GITHUB_OUTPUT"; fi
 
-      - name: Comprobar que Pruebas pasó en el commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # La última ejecución de Pruebas en este commit (una re-ejecución sustituye a
-          # la anterior).
-          conclusion=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=Pruebas&filter=latest" \
-            --jq '.check_runs | sort_by(.started_at) | last | if . == null then "ninguna" else (.conclusion // .status) end')
-          if [ "$conclusion" != "success" ]; then
-            echo "::error title=Release::Pruebas no está en verde en $GITHUB_SHA (resultado: $conclusion)."
-            exit 1
-          fi
-          echo "Pruebas en verde en $GITHUB_SHA."
-
-      # Solo para leer CHANGELOG.md: la sección de la versión abre las notas del release.
+      # Para la puerta de abajo, que mira la historia de main, y para leer CHANGELOG.md: la sección
+      # de la versión abre las notas del release.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 50
           persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
+
+      # Un commit de changelog y novedades corre un CI reducido: además de Pruebas en verde en este
+      # commit, todo el código tiene que haber pasado el completo (scripts/ci/release-gate.ts).
+      - name: Comprobar que el commit pasó las pruebas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci/release-gate.ts "$GITHUB_SHA"
 
       # Sin la sección el release sale igual, solo con la lista de PR: un arreglo urgente no
       # espera al changelog. `pnpm review:release` ya avisó antes.
