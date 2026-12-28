@@ -109,7 +109,12 @@ export function GuideStackWindow({
       first={own && step === 0}
       onGo={stack.go}
       onNext={goNext}
-      search={{ current: shown.slug, trail: trailOf(place), onOpen: openGuide }}
+      search={{
+        current: shown.slug,
+        page: start.guide.slug,
+        trail: trailOf(place),
+        onOpen: openGuide,
+      }}
     />
   )
 }

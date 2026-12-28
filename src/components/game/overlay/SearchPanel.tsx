@@ -21,6 +21,8 @@ const LEAVE_MS = 150
 /** Lo que el buscador sabe de la ventana. */
 export interface SearchProps {
   current: string
+  /** El slug de la guía de la página; ninguno en la checklist, donde la página es ella. */
+  page?: string
   trail: OpenedGuide[]
   hint?: string
   onOpen: OnOpenGuide
@@ -74,6 +76,7 @@ function Name({ name, terms }: { name: string; terms: string[] }) {
 export function SearchPanel({
   win,
   current,
+  page,
   trail,
   hint = c.hint,
   leaving,
@@ -83,6 +86,7 @@ export function SearchPanel({
   win: Window
   /** El slug de la guía que enseña la ventana. */
   current: string
+  page?: string
   trail: OpenedGuide[]
   /** Lo que se explica con el campo vacío; el de la guía, si no. */
   hint?: string
@@ -217,7 +221,7 @@ export function SearchPanel({
                 const busy = opening === guide.slug
                 const detail =
                   kind === 'empty'
-                    ? guide.slug === trail[0]?.slug
+                    ? guide.slug === page
                       ? c.page
                       : undefined
                     : details.get(guide.slug)

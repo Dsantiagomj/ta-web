@@ -620,7 +620,12 @@ describe('«Encima del juego» en la checklist, misión a misión', () => {
   /** Abre el buscador y elige la primera guía de «ratas», que llega de la web. */
   async function searchRats() {
     resetEntries()
-    const index = { guides: [['Verdaderas ratas', 'verdaderas-ratas', 'Bibliotecas', 35]] }
+    const index = {
+      guides: [
+        ['Verdaderas ratas', 'verdaderas-ratas', 'Bibliotecas', 35],
+        ['Un gato encerrado', 'un-gato-encerrado', null, 20],
+      ],
+    }
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string) =>
@@ -663,6 +668,28 @@ describe('«Encima del juego» en la checklist, misión a misión', () => {
     await vi.waitFor(() => expect(inWindow('.ovd')).toBeNull())
     expect(title()).toBe(before.quest)
     expect(inWindow('.ov__where')!.textContent).toBe(before.where)
+  })
+
+  it('con dos guías buscadas, ninguna es «La de la página»: la página es la checklist', async () => {
+    await open()
+    await searchRats()
+    const detour = (selector: string) => inWindow(`.ovd ${selector}`)!
+    await act(async () => detour(`button[aria-label="${f.open}"]`).click())
+    const input = detour('.ovs input') as HTMLInputElement
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
+    await act(async () => {
+      set.call(input, 'gato')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await act(async () => detour('.ovs [role="option"]').click())
+    await vi.waitFor(() => expect(detour('.ov__title').textContent).toBe('Un gato encerrado'))
+
+    await act(async () => detour(`button[aria-label="${f.open}"]`).click())
+    const rows = [...pip.querySelectorAll('.ovd .ovs [role="option"]')]
+    expect(rows.map((row) => row.textContent)).toEqual([
+      `Un gato encerrado${f.current}`,
+      'Verdaderas ratas',
+    ])
   })
 
   it('«Anterior» en el primer paso de la guía buscada también vuelve a la checklist', async () => {
