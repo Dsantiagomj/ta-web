@@ -42,13 +42,14 @@ test('con Premium: la checklist en una ventana, misión a misión, con la guía 
   )
   await expect(giver).toHaveAttribute('data-overlay-here', 'En la ventana')
 
-  // Necesitarás del paso, con sus casillas (las de la página), y el de la guía de la misión.
+  // Necesitarás del paso, con sus casillas (las de la página): lo que guarda el paso y lo que
+  // pide la guía de su misión. Y el de la guía de la misión.
   const needs = overlay.locator('.ovm__stepneeds')
-  await expect(needs.locator('summary')).toHaveText('Necesitarás en este paso0 de 3')
+  await expect(needs.locator('summary')).toHaveText('Necesitarás en este paso0 de 5')
   await needs.locator('summary').click()
   const item = needs.getByRole('checkbox').first()
   await item.check()
-  await expect(needs.locator('summary')).toContainText('1 de 3')
+  await expect(needs.locator('summary')).toContainText('1 de 5')
   await expect(page.locator('article#paso-1 [data-own]').first()).toBeChecked()
   await expect(overlay.locator('.ovm__needs')).toContainText(seedGuide.needsItems[0]!.name)
 
@@ -69,7 +70,7 @@ test('con Premium: la checklist en una ventana, misión a misión, con la guía 
   // De vuelta en el paso 1, ya hecho: sus objetos están gastados y no se cambian.
   await overlay.getByRole('button', { name: 'Misión anterior' }).click()
   await expect(overlay.locator('.ov__where')).toHaveText('Paso 1 de 3')
-  await expect(needs.locator('summary')).toContainText('3 de 3')
+  await expect(needs.locator('summary')).toContainText('5 de 5')
   await needs.locator('summary').click()
   for (const box of await needs.getByRole('checkbox').all()) await expect(box).toBeDisabled()
   await overlay.getByRole('button', { name: 'Misión siguiente' }).click()
