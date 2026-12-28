@@ -30,6 +30,8 @@ export const overlayStrings = {
   nextQuest: 'Siguiente misión',
   nextQuestLabel: (title: string) => `Siguiente misión: ${title}`,
   nextFailed: 'No se pudo cargar la siguiente guía. Inténtalo otra vez.',
+  /** La siguiente es una guía de solo texto: la ventana va por pasos y no puede enseñarla. */
+  nextNoSteps: 'La siguiente guía no va por pasos. Ábrela en la web.',
   keys: 'También con las flechas ← y → del teclado',
   shotsOpen: 'Ver capturas',
   shotsClose: 'Ocultar capturas',

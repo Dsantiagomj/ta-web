@@ -703,6 +703,24 @@ describe('«Encima del juego» en /compacto', () => {
     expect(inWindow('.ov__title')!.textContent).toBe(RATS)
   })
 
+  it('si la siguiente guía no va por pasos, lo dice en vez de pedir que se intente otra vez', async () => {
+    await atLastStep(async () => answer(nextCard('La tercera', '/la-tercera')))
+    await act(async () => goNext().click())
+    expect(toast()).toBe(s.nextNoSteps)
+    expect(inWindow('.ov__title')!.textContent).toBe('Un hierro particular')
+  })
+
+  it('si se vuelve un paso atrás mientras llega la siguiente, la ventana se queda en ese paso', async () => {
+    let arrive = (_: unknown) => {}
+    await atLastStep(() => new Promise((resolve) => (arrive = resolve)))
+    await act(async () => goNext().click())
+    await act(async () => inWindow('.ov__prev')!.click())
+    await act(async () => arrive(answer(nextPage())))
+    expect(inWindow('.ov__title')!.textContent).toBe('Un hierro particular')
+    expect(inWindow('.ov__where')!.textContent).toBe(s.step(1, 2))
+    expect(inWindow('.toast[data-visible]')).toBeNull()
+  })
+
   it('si la ventana se cerró mientras llegaba, al abrirla otra vez sale la guía de la página', async () => {
     let arrive = (_: unknown) => {}
     await atLastStep(() => new Promise((resolve) => (arrive = resolve)))

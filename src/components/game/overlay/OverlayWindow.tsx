@@ -102,8 +102,8 @@ export function OverlayWindow({
   /** No hay nada antes: el primer paso de la guía por la que se abrió la ventana. */
   first: boolean
   onGo: (step: number) => void
-  /** Pasa a la siguiente misión del logro; false si su guía no llegó. */
-  onNext: () => Promise<boolean>
+  /** Pasa a la siguiente misión del logro; si no puede, devuelve el aviso que lo dice. */
+  onNext: () => Promise<string | null>
 }) {
   const total = guide.steps.length
   const onPage = usePageDone()
@@ -135,7 +135,8 @@ export function OverlayWindow({
 
   async function goNext() {
     setBusy(true)
-    if (!(await onNext())) say(s.nextFailed)
+    const problem = await onNext()
+    if (problem) say(problem)
     setBusy(false)
   }
   // Con tres botones abajo, «Anterior» es solo su flecha: el del medio cabe en una línea.
