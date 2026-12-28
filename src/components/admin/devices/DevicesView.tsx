@@ -94,7 +94,8 @@ function DeviceCard({ device }: { device: SharedDevice }) {
               </p>
               <p className="ta-devices__meta">
                 {found.email} · {t.memberSince(formatDay(found.memberSince))} ·{' '}
-                {found.signedUpHere ? t.signedUpHere : t.onlySignedIn}
+                {found.signedUpHere ? t.signedUpHere : t.onlySignedIn} ·{' '}
+                {t.lastVisit(formatDay(found.lastVisitAt))}
               </p>
             </div>
             <form action={found.blocked ? unblockMemberAction : blockMemberAction}>

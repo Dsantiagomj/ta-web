@@ -108,6 +108,24 @@ describe('el informe de dispositivos compartidos', () => {
     expect(report.some((entry) => entry.deviceHash === hashOf(lone))).toBe(false)
   })
 
+  it('cada cuenta trae su última visita, aunque fuera desde otro navegador', async () => {
+    const { device, a, b } = await twoOnOneDevice()
+    // `a` siguió usando su sesión (la de este navegador u otra) después; `b`, no.
+    const later = new Date('2030-01-02T15:00:00Z')
+    await db().execute(
+      sql`UPDATE member_session SET updated_at = ${later.toISOString()} WHERE user_id = ${await memberId(a)}`,
+    )
+
+    const report = await sharedDevices(db(), admin)
+    const found = report.find((entry) => entry.deviceHash === hashOf(device))!
+    const byEmail = new Map(found.members.map((m) => [m.email, m]))
+    expect(byEmail.get(a)!.lastVisitAt).toEqual(later)
+    expect(byEmail.get(a)!.lastSeenAt.getTime()).toBeLessThan(later.getTime())
+    expect(byEmail.get(b)!.lastVisitAt.getTime()).toBeGreaterThanOrEqual(
+      byEmail.get(b)!.lastSeenAt.getTime(),
+    )
+  })
+
   it('primero los navegadores con más cuentas', async () => {
     await twoOnOneDevice()
     const report = await sharedDevices(db(), admin)

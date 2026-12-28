@@ -8,16 +8,9 @@ import { isAdminUser } from '@/collections/editorial-access'
 
 import { isPremium, type EntitlementSource, type EntitlementStatus } from './entitlements'
 import { GrantError, type GrantActor } from './grants'
+import { lastVisits } from './last-visit'
 import { accessUntil } from './premium-sql'
-import {
-  member,
-  memberAccount,
-  memberBlock,
-  memberDevice,
-  memberEntitlement,
-  memberProfile,
-  memberSession,
-} from './schema'
+import { member, memberAccount, memberBlock, memberEntitlement, memberProfile } from './schema'
 
 type Drizzle = Awaited<ReturnType<typeof getPayload>>['db']['drizzle']
 
@@ -98,27 +91,10 @@ export async function listMembers(
     .from(memberEntitlement)
     .groupBy(memberEntitlement.memberId)
     .as('rights')
-  const sessions = db
-    .select({
-      memberId: memberSession.userId,
-      at: sql`max(${memberSession.updatedAt})`.as('session_at'),
-    })
-    .from(memberSession)
-    .groupBy(memberSession.userId)
-    .as('sessions')
-  const devices = db
-    .select({
-      memberId: memberDevice.memberId,
-      at: sql`max(${memberDevice.lastSeenAt})`.as('device_at'),
-    })
-    .from(memberDevice)
-    .groupBy(memberDevice.memberId)
-    .as('devices')
+  const { sessions, devices, at: lastSeen } = lastVisits(db)
 
   const premium = sql<boolean>`coalesce(${rights.until} > ${now.toISOString()}::timestamptz, false)`
   const blocked = sql<boolean>`${memberBlock.memberId} is not null`
-  // `greatest` no cuenta los nulos: con un solo rastro, vale ese.
-  const lastSeen = sql`greatest(${sessions.at}, ${devices.at})`
 
   const text = query.trim()
   const matching = and(
@@ -166,7 +142,7 @@ export async function listMembers(
       name: member.name,
       email: member.email,
       createdAt: member.createdAt,
-      lastSeenAt: sql<string | null>`${lastSeen}`,
+      lastSeenAt: lastSeen,
       blocked,
       premium,
       until: sql<string | null>`case when isfinite(${rights.until}) then ${rights.until} end`,
