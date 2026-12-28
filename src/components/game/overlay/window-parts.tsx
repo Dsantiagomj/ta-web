@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 
 import { copyText } from '@/components/ui/copy-text'
 import { prepareToast, showToast } from '@/components/ui/toast'
@@ -31,6 +31,26 @@ export function Chevron({ dir, className }: { dir: 'down' | 'prev' | 'next'; cla
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+    </svg>
+  )
+}
+
+/** La lupa de los buscadores de las ventanas. */
+export function SearchIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor">
+      <g strokeWidth="2.2" strokeLinecap="round">
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="M15.5 15.5L20.5 20.5" />
+      </g>
+    </svg>
+  )
+}
+
+export function CloseIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   )
 }
@@ -205,7 +225,7 @@ export function useWindowTools(win: Window, title: string) {
  * lo que el panel tapa no se marca con el teclado. Deja de estarlo en cuanto el panel empieza a irse,
  * para que el foco pueda volver al engranaje.
  */
-export function useSettingsPanel(win: Window, checklist = false) {
+export function useSettingsPanel(win: Window, checklist = false, souls?: ReactNode) {
   const [state, setState] = useState<'closed' | 'open' | 'leaving'>('closed')
   const gear = useRef<HTMLButtonElement>(null)
   const isOpen = state === 'open'
@@ -233,7 +253,13 @@ export function useSettingsPanel(win: Window, checklist = false) {
       </button>
     ),
     panel: state !== 'closed' && (
-      <SettingsPanel win={win} checklist={checklist} leaving={!isOpen} onClose={close} />
+      <SettingsPanel
+        win={win}
+        checklist={checklist}
+        souls={souls}
+        leaving={!isOpen}
+        onClose={close}
+      />
     ),
   }
 }
