@@ -1,5 +1,6 @@
 import packageJson from '../../../package.json'
 import { deployedCommit } from './commit'
+import { isWarmingUp } from './warming'
 
 // Comprobación de vida (GET /api/health): solo dice que el proceso responde, con la versión y
 // el commit desplegados. Nunca toca la base ni carga Payload, que sin base no se inicia. Los
@@ -7,13 +8,17 @@ import { deployedCommit } from './commit'
 // impedía que Neon escalara a cero: el 2026-11-13 agotó la cuota y tumbó dev y producción. La
 // comprobación de la base está en /api/ready (readiness.ts). Pública: no lleva autenticación,
 // así que nunca devuelve secretos, mensajes de error ni trazas.
+//
+// Un proceso recién arrancado responde 503 mientras prepara su caché (src/lib/site/warm-up.ts,
+// un minuto como mucho): Railway espera al 200 para darle las visitas.
 
 type DeployedInfo = { version: string; commit: string }
 
 export function checkLiveness({ version, commit }: DeployedInfo): Response {
+  const warming = isWarmingUp()
   return Response.json(
-    { status: 'ok', version, commit },
-    { status: 200, headers: { 'Cache-Control': 'no-store' } },
+    { status: warming ? 'starting' : 'ok', version, commit },
+    { status: warming ? 503 : 200, headers: { 'Cache-Control': 'no-store' } },
   )
 }
 

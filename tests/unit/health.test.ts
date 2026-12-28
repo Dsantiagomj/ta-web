@@ -3,6 +3,7 @@ import { dirname, join, relative } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { checkLiveness, resolveCommit, resolveVersion } from '@/lib/deploy/liveness'
+import { setWarmingUp } from '@/lib/deploy/warming'
 
 const ROOT = process.cwd()
 const ROUTE = 'src/app/(frontend)/api/health/route.ts'
@@ -53,6 +54,24 @@ describe('checkLiveness', () => {
   })
 })
 
+describe('mientras el proceso prepara su caché', () => {
+  afterEach(() => setWarmingUp(false))
+
+  it('responde 503 para que Railway no le dé visitas todavía, con el commit que arranca', async () => {
+    setWarmingUp(true)
+
+    const response = checkLiveness({ version: '1.2.3', commit: 'abc123' })
+
+    expect(response.status).toBe(503)
+    expect(response.headers.get('Cache-Control')).toBe('no-store')
+    expect(await response.json()).toEqual({
+      status: 'starting',
+      version: '1.2.3',
+      commit: 'abc123',
+    })
+  })
+})
+
 describe('GET /api/health', () => {
   afterEach(() => vi.unstubAllEnvs())
 
@@ -65,6 +84,7 @@ describe('GET /api/health', () => {
       ROUTE,
       'src/lib/deploy/commit.ts',
       'src/lib/deploy/liveness.ts',
+      'src/lib/deploy/warming.ts',
     ])
   })
 

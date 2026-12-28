@@ -46,10 +46,14 @@ export async function register() {
       Sentry.captureException(error)
     }
   }
+  // Lo más caro de leer se prepara antes de recibir visitas (src/lib/site/warm-up.ts). Sin await:
+  // se lo pide a este mismo servidor, que no escucha hasta que register() acaba.
+  const { warmUp } = await import('./lib/site/warm-up')
   // Un vaciado de la CDN programado, o el reintento de uno que falló, muere con su proceso: el
-  // que arranca vacía una vez, haya o no algo pendiente (src/lib/site/cdn-purge.ts).
+  // que arranca vacía una vez, haya o no algo pendiente (src/lib/site/cdn-purge.ts). Después de
+  // prepararse: hasta entonces responde la versión anterior, y la CDN guardaría sus páginas.
   const { scheduleCdnPurge } = await import('./lib/site/cdn-purge')
-  scheduleCdnPurge()
+  void warmUp({ env: process.env }).finally(scheduleCdnPurge)
   // Al apagarse, Next deja de admitir peticiones y espera a que acaben las que hay: los avisos en
   // vivo no acaban solos (src/lib/live/hub.ts). Aquí solo se cierran; del proceso se encarga Next.
   const { shutDown } = await import('./lib/live/hub')
