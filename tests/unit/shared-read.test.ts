@@ -1,10 +1,15 @@
 import { IncrementalCache } from 'next/dist/server/lib/incremental-cache/index.js'
 import { nodeFs } from 'next/dist/server/lib/node-fs-methods.js'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import CompressedCache from '@/lib/site/compressed-cache'
 import { cachedDoc, cachedList } from '@/lib/site/cached-read'
-import { MAX_DOCUMENT_READS, sharedRead } from '@/lib/site/shared-read'
+import {
+  MAX_DOCUMENT_READS,
+  READ_LIMIT_MS,
+  sharedDocumentRead,
+  sharedRead,
+} from '@/lib/site/shared-read'
 
 // Con la caché vacía (un arranque), unstable_cache llama a la lectura en cada petición: aquí,
 // siempre.
@@ -173,5 +178,49 @@ describe('las lecturas de documentos, de pocas en pocas', () => {
     expect(await cachedList('lista', [], async () => 'menú')()).toBe('menú')
     runs.forEach((run) => run.resolve('x'))
     await Promise.all(busy)
+  })
+})
+
+describe('una lectura que no acaba', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  it('deja su sitio a las demás y nadie más la espera', async () => {
+    let unblock = () => {}
+    const hung = Array.from({ length: MAX_DOCUMENT_READS }, (_, n) =>
+      sharedDocumentRead(
+        `colgada-${n}`,
+        () => new Promise<string>((resolve) => n === 0 && (unblock = () => resolve('tarde'))),
+      ),
+    )
+    const waiting = sharedDocumentRead('en-cola', async () => 'bien')
+
+    await vi.advanceTimersByTimeAsync(READ_LIMIT_MS)
+
+    await expect(waiting).resolves.toBe('bien')
+    await expect(sharedDocumentRead('colgada-0', async () => 'de nuevo')).resolves.toBe('de nuevo')
+    // Si al final contesta, quien la esperaba la recibe, y su sitio no se cede dos veces.
+    unblock()
+    await expect(hung[0]).resolves.toBe('tarde')
+    let reading = 0
+    let most = 0
+    const all = Array.from({ length: MAX_DOCUMENT_READS * 2 }, (_, n) =>
+      sharedDocumentRead(`después-${n}`, async () => {
+        most = Math.max(most, ++reading)
+        await new Promise((resolve) => setTimeout(resolve, 5))
+        reading--
+      }),
+    )
+    await vi.advanceTimersByTimeAsync(50)
+    await Promise.all(all)
+    expect(most).toBe(MAX_DOCUMENT_READS)
+  })
+
+  it('una lista tampoco: quien la pide después la lee de nuevo', async () => {
+    void sharedRead('lista-colgada', () => new Promise(() => {}))
+
+    await vi.advanceTimersByTimeAsync(READ_LIMIT_MS)
+
+    await expect(sharedRead('lista-colgada', async () => 'bien')).resolves.toBe('bien')
   })
 })
