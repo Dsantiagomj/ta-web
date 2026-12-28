@@ -13,6 +13,30 @@
   ],
   "days": [
     {
+      "date": "2026-12-28",
+      "versions": ["v1.37.0"],
+      "items": [
+        {
+          "icon": "game/combate.webp",
+          "title": "Sigue con la siguiente misión sin cerrar la ventana",
+          "text": "Al llegar al último paso de una guía encima del juego, te sale la siguiente misión del logro. Púlsala y se abre en la misma ventana, por el paso en que la dejaste. También puedes marcar como hecha la que terminas.",
+          "href": "/premium",
+          "link": "Ver Premium",
+          "premium": true
+        },
+        {
+          "icon": "game/mision.webp",
+          "title": "Reinicia una checklist o empieza de cero",
+          "text": "«Reiniciar el progreso» borra solo la checklist que tienes abierta y te avisa de las misiones que siguen hechas porque las terminaste en otro sitio. Si quieres empezar de cero, marca la casilla para borrar todo el progreso de tu personaje.",
+          "href": "/checklists",
+          "link": "Ver las checklists"
+        }
+      ],
+      "small": [
+        { "text": "Al restaurar una copia de tu progreso, un reinicio anterior ya no la deshace." }
+      ]
+    },
+    {
       "date": "2026-12-27",
       "versions": ["v1.36.0", "v1.35.0"],
       "items": [
