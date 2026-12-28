@@ -74,20 +74,22 @@ export function GuideOverlay({ slug, title }: { slug: string; title: string }) {
     inside.saveStep(localStore, shown.slug, playing(), to)
   }
 
-  async function goNext(): Promise<boolean> {
+  /** Devuelve por qué no se pudo pasar a la siguiente, para decirlo; null si se pudo. */
+  async function goNext(): Promise<string | null> {
     const next = shown?.guide.next
-    if (!inside || !place || !next) return false
+    if (!inside || !place || !next) return s.nextFailed
     const guide = await inside.loadQuestGuide(next.href).catch(() => null)
-    if (!guide?.steps.length) return false
+    if (!guide) return s.nextFailed
+    if (guide.steps.length === 0) return s.nextNoSteps
     const { guides } = place
     const at = inside.savedStep(localStore, next.slug, playing(), guide.steps.length)
-    // Si mientras llegaba se volvió atrás o se abrió otra ventana, ya no toca.
+    // Si mientras llegaba se cambió de paso o de guía, o se abrió otra ventana, ya no toca.
     setPlace((now) =>
-      now?.guides === guides
+      now?.guides === guides && now.step === place.step
         ? { guides: [...guides, { slug: next.slug, title: next.title, guide }], step: at }
         : now,
     )
-    return true
+    return null
   }
 
   // El título de la ventana (su documento), con la guía que enseña.
