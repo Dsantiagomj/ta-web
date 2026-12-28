@@ -224,6 +224,23 @@ describe('con Premium', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
+  // data-premium llega con /api/me, a veces después de arrancar.
+  it.each(['', '#region=Amakna'])(
+    'pulsar «Por región» justo antes de que llegue Premium la abre al llegar (enlace: «%s»)',
+    async (hash) => {
+      premium(false)
+      window.history.replaceState(null, '', `/lista-ocre${hash}`)
+      stop = startSouls(view.island)
+      $('[data-sl-by="region"]').click()
+      expect(shown()).toBe('stage')
+      premium()
+      await settle()
+      expect(shown()).toBe('region')
+      expect(lockLines()).toEqual([])
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+    },
+  )
+
   it.each([401, 403])('si el Premium ya no vale (%i), dice que es de Premium', async (status) => {
     fetchMock.mockResolvedValue(new Response('', { status }))
     stop = startSouls(view.island)

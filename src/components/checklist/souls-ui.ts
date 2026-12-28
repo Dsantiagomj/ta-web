@@ -422,14 +422,17 @@ export function startSouls(data: SoulsIslandData): () => void {
 
   /**
    * «Por región» sin su vista en la página (la pública no la trae: es de Premium). Con Premium se
-   * pide y se abre al llegar; sin Premium se sigue por etapa. true si hubo que quedarse por etapa.
+   * pide y se abre al llegar; sin Premium se sigue por etapa, y se abre si Premium llega después
+   * (data-premium viene con /api/me). true si hubo que quedarse por etapa.
    */
   function holdRegions(asked: 'click' | 'link'): boolean {
     if (by !== 'region' || views.region) return false
     by = 'stage'
     if (isPremium()) void openRegions()
-    else if (asked === 'click') regionLock = true
-    else wantRegions = true
+    else {
+      wantRegions = true
+      if (asked === 'click') regionLock = true
+    }
     return true
   }
 
