@@ -263,9 +263,12 @@ describe('lo escogido en este navegador', () => {
   })
 
   it('ta-encima:<guía>', () => {
-    saveStep(() => storage, 'una-guia', 3)
-    expect(all()).toEqual({ 'ta-encima:una-guia': '3' })
-    expect(savedStep(() => storage, 'una-guia', 5)).toBe(3)
+    saveStep(() => storage, 'una-guia', 'ana', 3)
+    expect(all()).toEqual({ 'ta-encima:una-guia': '{"ana":3}' })
+    expect(savedStep(() => storage, 'una-guia', 'ana', 5)).toBe(3)
+    // Hasta que cada personaje tuvo el suyo, el número solo.
+    storage.setItem('ta-encima:una-guia', '2')
+    expect(savedStep(() => storage, 'una-guia', 'ana', 5)).toBe(2)
   })
 
   it('ta-encima-ajustes, y el tamaño de ta-encima:tamano hasta que se cambia algo', async () => {

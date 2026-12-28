@@ -22,6 +22,8 @@ import {
   shotPlacement,
 } from '@/components/game/overlay/shot-window'
 import { overlaySettingsStrings as o, overlayStrings as s } from '@/components/game/overlay/strings'
+import { CHARACTER_EVENT } from '@/lib/browser-storage/keys'
+import { writeCharacters } from '@/lib/checklists/progress/character'
 import type { GuideStep, RichTextState } from '@/lib/guides/page'
 
 // PREM-5 (cuentas-premium S8, L124): «Encima del juego», la guía de /compacto en una ventana
@@ -166,20 +168,38 @@ describe('el paso guardado de cada guía', () => {
   const store = (value: string | null) => () => ({ getItem: () => value })
 
   it('vuelve al paso en el que se quedó, dentro de la guía', () => {
-    expect(savedStep(store('1'), 'g', 3)).toBe(1)
-    expect(savedStep(store('7'), 'g', 3)).toBe(2)
+    expect(savedStep(store('{"ana":1}'), 'g', 'ana', 3)).toBe(1)
+    expect(savedStep(store('{"ana":7}'), 'g', 'ana', 3)).toBe(2)
   })
 
   it('sin nada guardado, o con algo que no es un paso, empieza en el primero', () => {
-    expect(savedStep(store(null), 'g', 3)).toBe(0)
-    expect(savedStep(store('x'), 'g', 3)).toBe(0)
-    expect(savedStep(store('-2'), 'g', 3)).toBe(0)
+    for (const saved of [null, 'x', '-2', '[]', '{"ana":"1"}', '{"ana":-2}', '{"ana":1.5}'])
+      expect(savedStep(store(saved), 'g', 'ana', 3), String(saved)).toBe(0)
     // En modo privado estricto ya leer el almacenamiento lanza.
     const blocked = () => {
       throw new Error('bloqueado')
     }
-    expect(savedStep(blocked, 'g', 3)).toBe(0)
-    expect(() => saveStep(blocked, 'g', 1)).not.toThrow()
+    expect(savedStep(blocked, 'g', 'ana', 3)).toBe(0)
+    expect(() => saveStep(blocked, 'g', 'ana', 1)).not.toThrow()
+  })
+
+  it('cada personaje tiene el suyo: quien no la empezó, en el primero', () => {
+    saveStep(() => localStorage, 'g', 'ana', 2)
+    expect(savedStep(() => localStorage, 'g', 'beto', 3)).toBe(0)
+    saveStep(() => localStorage, 'g', 'beto', 1)
+    expect(savedStep(() => localStorage, 'g', 'ana', 3)).toBe(2)
+    expect(savedStep(() => localStorage, 'g', 'beto', 3)).toBe(1)
+  })
+
+  it('el de antes, sin personaje, vale hasta que uno avanza; en el último paso, no', () => {
+    localStorage.setItem(overlayStepKey('g'), '1')
+    expect(savedStep(() => localStorage, 'g', 'ana', 3)).toBe(1)
+    saveStep(() => localStorage, 'g', 'ana', 2)
+    expect(savedStep(() => localStorage, 'g', 'ana', 3)).toBe(2)
+    expect(savedStep(() => localStorage, 'g', 'beto', 3)).toBe(0)
+    // Una guía acabada, no se sabe con quién: es lo que vio quien avisó.
+    expect(savedStep(store('2'), 'g', 'ana', 3)).toBe(0)
+    expect(savedStep(store('2'), 'g', '', 3)).toBe(2)
   })
 })
 
@@ -279,7 +299,7 @@ describe('«Encima del juego» en /compacto', () => {
     await act(async () => inWindow('.ov__next')!.click())
     expect(inWindow('.ov__where')!.textContent).toBe(s.step(2, 2))
     expect(inWindow('.ov__text')!.textContent).toContain('Vuelve a la forja.')
-    expect(localStorage.getItem(overlayStepKey(slug))).toBe('1')
+    expect(savedStep(() => localStorage, slug, '', 2)).toBe(1)
     expect(marked()).toEqual(['', s.here])
     expect(document.querySelectorAll('.qstep')[1]!.getAttribute('aria-current')).toBe('step')
     const next = inWindow('.ov__next') as HTMLButtonElement
@@ -291,6 +311,27 @@ describe('«Encima del juego» en /compacto', () => {
     })
     expect(inWindow('.ov__where')!.textContent).toBe(s.step(1, 2))
     expect((inWindow('.ov__prev') as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('empieza por donde iba el personaje activo, no otro, y lo sigue si se cambia', async () => {
+    const one = (id: string) => ({ id, name: id, server: null, head: null, readOnly: false })
+    const play = (active: string) =>
+      writeCharacters(localStorage, { v: 1, active, list: [one('ana'), one('beto')] })
+    saveStep(() => localStorage, slug, 'ana', 1)
+    play('beto')
+    await openWithPip()
+    expect(inWindow('.ov__where')!.textContent).toBe(s.step(1, 2))
+
+    await act(async () => play('ana'))
+    expect(inWindow('.ov__where')!.textContent).toBe(s.step(2, 2))
+    await act(async () => inWindow('.ov__prev')!.click())
+    expect(savedStep(() => localStorage, slug, 'ana', 2)).toBe(0)
+
+    // Un aviso sin cambio de personaje no mueve la ventana.
+    await act(async () => inWindow('.ov__next')!.click())
+    localStorage.removeItem(overlayStepKey(slug))
+    await act(async () => window.dispatchEvent(new Event(CHARACTER_EVENT)))
+    expect(inWindow('.ov__where')!.textContent).toBe(s.step(2, 2))
   })
 
   it('cada fila de Necesitarás contiene la capa que copia su objeto: sin ella, taparía la ventana', async () => {

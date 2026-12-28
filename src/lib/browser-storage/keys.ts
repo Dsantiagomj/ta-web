@@ -52,7 +52,7 @@ export const OVERLAY_PREFIX = 'ta-encima'
 export const OVERLAY_SETTINGS_KEY = `${OVERLAY_PREFIX}-ajustes`
 /** Hasta que hubo ajustes, el tamaño del texto, de 1 a 3: se lee y se quita al guardarlos. */
 export const OVERLAY_SIZE_KEY = `${OVERLAY_PREFIX}:tamano`
-/** El paso de la ventana de cada guía. */
+/** El paso de la ventana en cada guía, de cada personaje (overlay/read-guide.ts). */
 export const overlayStepKey = (slug: string) => `${OVERLAY_PREFIX}:${slug}`
 /** Hasta v1.24.0, la ventana se cerró agrandada (shot-window.ts). */
 export const OVERLAY_GROWN_KEY = `${OVERLAY_PREFIX}-agrandada`
