@@ -46,6 +46,14 @@ describe('los mapas de una subzona', () => {
     await source.maps(757)
     expect(file.mock.calls).toEqual([['3.8.4.9', 'maps_information']])
   })
+
+  it('si la descarga falla, la siguiente subzona lo vuelve a intentar', async () => {
+    const client = fixtureClient()
+    vi.spyOn(client, 'file').mockRejectedValueOnce(new Error('GitHub respondió 503'))
+    const source = gameZoneSource(client)
+    await expect(source.maps(757)).rejects.toThrow('GitHub respondió 503')
+    expect(await source.maps(757)).toHaveLength(1)
+  })
 })
 
 describe('el render de un mapa', () => {

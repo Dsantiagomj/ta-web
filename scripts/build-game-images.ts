@@ -242,7 +242,12 @@ async function buildArt() {
       .webp({ quality: 76 })
       .toFile(path.join(art, `mapa-${width}.webp`))
   }
-  const monster = (await dofusdude.images(version, 'monster', [74])).get(74)!
+  const icon = async (kind: 'monster' | 'item', id: number) => {
+    const image = (await dofusdude.images(version, kind, [id])).get(id)
+    if (!image) throw new Error(`La versión ${version} de dofusdude no trae el icono ${kind} ${id}`)
+    return image
+  }
+  const monster = await icon('monster', 74)
   const step = PIXEL_STEPS.indexOf(16)
   await sharp(await pixelStrip(monster))
     .extract({
@@ -254,7 +259,7 @@ async function buildArt() {
     .png({ compressionLevel: 9 })
     .toFile(path.join(art, 'monstruo.png'))
   // La «Ficha de la Feria del Trool» (objeto 15737, icono 1262), el icono de la sección.
-  await sharp((await dofusdude.images(version, 'item', [1262])).get(1262)!)
+  await sharp(await icon('item', 1262))
     .resize(96)
     .webp({ quality: 90 })
     .toFile(path.join(art, 'ficha.webp'))

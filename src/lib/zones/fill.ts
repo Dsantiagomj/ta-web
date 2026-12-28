@@ -31,12 +31,17 @@ export function gameZoneSource(
   // Pocos reintentos: quien pulsa el botón del panel está esperando.
   client: DofusdudeClient = createDofusdudeClient({ retries: 2 }),
 ): ZoneSource {
-  // La tabla trae los mapas de todas las subzonas: se descarga una vez.
+  // La tabla trae los mapas de todas las subzonas: se descarga una vez, salvo que falle.
   let zones: ReturnType<typeof zoneMaps> | undefined
   return {
     async maps(subAreaDofusId) {
-      zones ??= zoneMaps(client)
-      return (await zones).get(subAreaDofusId) ?? []
+      const pending = (zones ??= zoneMaps(client))
+      try {
+        return (await pending).get(subAreaDofusId) ?? []
+      } catch (error) {
+        if (zones === pending) zones = undefined
+        throw error
+      }
     },
     async render(mapId) {
       const response = await fetch(ZONE_RENDER_URL(mapId), {
