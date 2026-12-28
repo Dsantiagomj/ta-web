@@ -1,7 +1,7 @@
 // El contador de almas del Ocre (PREM-6; DESIGN.md, Souls checklist, Counter). Lo pinta souls-ui
 // sobre el mismo HTML que sirve el servidor para todos (ISR): con Premium, «−», el número y «+» en
 // cada tarjeta que se tiene; sin Premium, lo que se contó se ve sin botones; con cuenta gratis,
-// una línea con candado. Vive en el trozo perezoso de souls-ui: nada de esto entra en los
+// una línea con candado, que dice también que la vista por región es de Premium. Vive en el trozo perezoso de souls-ui: nada de esto entra en los
 // compartidos. Aquí solo se pinta; guardar el número es de souls-ui (save, mark).
 import { readCharacters } from '@/lib/checklists/progress/character'
 import { soulCount } from '@/lib/checklists/progress/souls'
@@ -89,15 +89,21 @@ function readOnly(n: number): HTMLElement {
 }
 
 export interface Counters {
-  /** Pone el contador de cada tarjeta y la línea del candado según el modo. */
-  paint(mode: CounterMode, progress: Progress): void
+  /**
+   * Pone el contador de cada tarjeta y la línea del candado según el modo. `regionLock`: se pulsó
+   * «Por región» sin Premium; sin la línea de la cuenta gratis, sale la de la vista por región.
+   */
+  paint(mode: CounterMode, progress: Progress, regionLock?: boolean): void
+  /** La línea del candado parpadea: se pulsó otra vez lo que no se puede usar. */
+  flash(): void
 }
 
 /**
- * El contador sobre las tarjetas `rows`; la línea del candado va detrás de `.sl-tools`. Pinta en
- * su sitio: el botón que se pulsa sigue siendo el mismo y no pierde el foco.
+ * El contador sobre las tarjetas que da `rows` (cambian al llegar la vista por región); la línea
+ * del candado va detrás de `.sl-tools`, una sola. Pinta en su sitio: el botón que se pulsa sigue
+ * siendo el mismo y no pierde el foco.
  */
-export function createCounters(rows: HTMLElement[], reduce: () => boolean): Counters {
+export function createCounters(rows: () => HTMLElement[], reduce: () => boolean): Counters {
   let line: HTMLElement | null = null
   const painted = new Set<HTMLElement>()
 
@@ -142,19 +148,22 @@ export function createCounters(rows: HTMLElement[], reduce: () => boolean): Coun
     }
   }
 
-  function paintLine(on: boolean) {
-    if (!on) {
+  /** Lo que dice la línea que hay. */
+  let lineSaid: string | null = null
+
+  function paintLine(said: string | null) {
+    if (said !== lineSaid) {
       line?.remove()
       line = null
-      return
     }
+    lineSaid = said
     const tools = document.querySelector('.sl-tools')
-    if (!tools || line?.isConnected) return
+    if (!said || !tools || line?.isConnected) return
     line = el('p', 'sl-lock')
     line.dataset.slLock = ''
     line.innerHTML = LOCK
     const text = document.createElement('span')
-    text.append(`${s.lock} `)
+    text.append(`${said} `)
     const link = document.createElement('a')
     link.href = '/premium'
     link.textContent = s.seePremium
@@ -164,14 +173,21 @@ export function createCounters(rows: HTMLElement[], reduce: () => boolean): Coun
   }
 
   return {
-    paint(mode, progress) {
+    flash() {
+      if (!line || reduce() || typeof line.animate !== 'function') return
+      line.animate([{ opacity: 0.35 }, { opacity: 1 }], {
+        duration: 700,
+        easing: 'cubic-bezier(.23, 1, .32, 1)',
+      })
+    },
+    paint(mode, progress, regionLock = false) {
       document.querySelector('.sl-win')?.toggleAttribute('data-sl-counting', mode === 'edit')
-      paintLine(mode === 'lock')
+      paintLine(mode === 'lock' ? s.lock : regionLock ? s.regionLock : null)
       if (mode === 'lock' || mode === 'none') {
         for (const row of [...painted]) clear(row)
         return
       }
-      for (const row of rows) paintRow(row, mode, progress)
+      for (const row of rows()) paintRow(row, mode, progress)
     },
   }
 }

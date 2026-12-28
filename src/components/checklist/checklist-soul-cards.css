@@ -302,6 +302,32 @@ html[data-js] .sl-soul:not([data-owned]) .sl-soul__img img {
   font-weight: 600;
 }
 
+/*
+ * «Por región» es de Premium: sin Premium lleva un candado y «, de Premium» para los lectores de
+ * pantalla. La vista previa del panel (data-sl-regions) trae la vista entera: sin candado.
+ */
+.sl-by__lock,
+.sl-by__p {
+  display: none;
+}
+
+html:not([data-premium]) .sl-win:not([data-sl-regions]) .sl-by__lock {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin-inline-end: 0.375rem;
+  vertical-align: -0.125rem;
+  fill: none;
+  stroke: var(--color-accent-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+html:not([data-premium]) .sl-win:not([data-sl-regions]) .sl-by__p {
+  display: inline;
+}
+
 @keyframes sl-lock-in {
   from {
     opacity: 0;

@@ -93,7 +93,9 @@ test('con cuenta gratis: una línea con candado y la casilla de siempre, sin con
 
   const line = page.locator('[data-sl-lock]')
   await expect(line).toHaveCount(1)
-  await expect(line).toContainText('Lleva la cuenta de cuántas almas tienes de cada una.')
+  await expect(line).toContainText(
+    'Con Premium llevas la cuenta de cuántas almas tienes de cada una y las ves por región.',
+  )
   await expect(line.getByRole('link', { name: 'Ver Premium' })).toHaveAttribute('href', '/premium')
 
   await card(page).getByRole('checkbox').check()

@@ -116,7 +116,10 @@ export function startSouls(data: SoulsIslandData): () => void {
   /** El progreso que hay pintado. */
   let painted: Progress | null = null
   const win = document.querySelector<HTMLElement>('.sl-win')
-  const views = { stage: readView('stage'), region: readView('region') }
+  const views: Record<SoulsBy, View | null> = {
+    stage: readView('stage'),
+    region: readView('region'),
+  }
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
   // Lo ya elegido (en un arranque anterior); la dirección, si dice algo, gana.
   let by = pick(BYS, win?.dataset.slShown, 'stage')
@@ -133,6 +136,12 @@ export function startSouls(data: SoulsIslandData): () => void {
     return Object.keys(found).length > 0
   }
   const hashed = fromHash()
+  /** Se pulsó «Por región» sin Premium: la línea del candado lo dice (souls-counter). */
+  let regionLock = false
+  /** Un enlace (o la vista de antes) pedía la vista por región: se abre cuando llegue Premium. */
+  let wantRegions = false
+  /** La vista por región, mientras llega de /api/regiones; null si no se pidió o falló. */
+  let regionsLoad: Promise<View | null> | null = null
   const search = document.querySelector<HTMLInputElement>('[data-sl-q]')
   let query = soulQuery(search?.value ?? '')
   const hideBox = document.querySelector<HTMLInputElement>('[data-sl-hide]')
@@ -159,8 +168,12 @@ export function startSouls(data: SoulsIslandData): () => void {
   }
   // «Progreso de [personaje]» con varios personajes (PREM-1).
   const who = startCharacterUi({ onUnhandled: () => toast(s.character.signIn) })
-  const rows = $$<HTMLLIElement>('.sl-soul')
-  const counters = createCounters(rows, () => reduce.matches)
+  // Las tarjetas de las dos vistas; las de la vista por región entran al llegar (loadRegions).
+  let rows = $$<HTMLLIElement>('.sl-soul')
+  const counters = createCounters(
+    () => rows,
+    () => reduce.matches,
+  )
   const own = (id: number | string) => live.progress.souls[String(id)] !== undefined
   /** La etapa o región que se ve en cada vista, la del último render(). */
   const shown: Record<SoulsBy, string | null> = { stage: null, region: null }
@@ -247,6 +260,7 @@ export function startSouls(data: SoulsIslandData): () => void {
         progress,
       }),
       progress,
+      regionLock && !views.region && !isPremium(),
     )
     if (win) {
       win.dataset.slShown = by
@@ -399,6 +413,63 @@ export function startSouls(data: SoulsIslandData): () => void {
   function refilter(enter?: 'prev' | 'next' | 'fade') {
     render(enter)
     announce()
+  }
+
+  /**
+   * «Por región» sin su vista en la página (la pública no la trae: es de Premium). Con Premium se
+   * pide y se abre al llegar; sin Premium se sigue por etapa. true si hubo que quedarse por etapa.
+   */
+  function holdRegions(asked: 'click' | 'link'): boolean {
+    if (by !== 'region' || views.region) return false
+    by = 'stage'
+    if (isPremium()) void openRegions()
+    else if (asked === 'click') regionLock = true
+    else wantRegions = true
+    return true
+  }
+
+  /** La vista por región de /api/regiones, detrás de la de etapa; null si no llega. */
+  async function fetchRegions(): Promise<View | null> {
+    try {
+      const response = await fetch(`/api/regiones/${encodeURIComponent(data.slug)}`, {
+        credentials: 'same-origin',
+      })
+      if (!response.ok) return null
+      const html = await response.text()
+      const stage = views.stage?.root
+      if (stopped || !stage) return null
+      if (views.region) return views.region
+      const box = document.createElement('template')
+      box.innerHTML = html
+      const root = box.content.querySelector('[data-sl-view="region"]')
+      if (!root) return null
+      for (const control of $$<HTMLButtonElement>('[data-ck-wait]', root)) control.disabled = false
+      stage.after(root)
+      views.region = readView('region')
+      rows = $$<HTMLLIElement>('.sl-soul')
+      return views.region
+    } catch {
+      return null
+    }
+  }
+
+  /** Una vez: dos pulsaciones seguidas esperan la misma; si falla, la siguiente lo intenta otra vez. */
+  function loadRegions() {
+    regionsLoad ??= fetchRegions().then((view) => {
+      if (!view) regionsLoad = null
+      return view
+    })
+    return regionsLoad
+  }
+
+  async function openRegions() {
+    const view = await loadRegions()
+    if (stopped) return
+    if (!view) return toast(o.regionsFailed)
+    by = 'region'
+    refilter('fade')
+    writeHash()
+    scrollChip(view, 'auto')
   }
 
   /** Ir a otra etapa o región: se pinta desde su lado, se apunta y se deja a la vista. */
@@ -597,6 +668,10 @@ export function startSouls(data: SoulsIslandData): () => void {
       const next = pick(BYS, byButton.dataset.slBy, by)
       if (next === by) return
       by = next
+      if (holdRegions('click')) {
+        render()
+        return counters.flash()
+      }
       refilter('fade')
       writeHash()
       const view = views[by]
@@ -684,6 +759,7 @@ export function startSouls(data: SoulsIslandData): () => void {
   // Una dirección escrita a mano o un enlace a otra etapa en la misma página.
   function onHashChange() {
     if (!fromHash()) return
+    holdRegions('link')
     refilter('fade')
     // El router de Next no ve un cambio de la dirección hecho a mano: se le pasa, o al refrescar
     // la página (la vista previa del panel) volvería a la dirección sin lo elegido.
@@ -702,12 +778,20 @@ export function startSouls(data: SoulsIslandData): () => void {
   window.addEventListener('hashchange', onHashChange)
   document.addEventListener('animationend', onAnimationDone)
   document.addEventListener('animationcancel', onAnimationDone)
-  // data-premium llega con /api/me, a veces después de arrancar: el contador sigue al derecho.
-  const premiumWatch = new MutationObserver(() => render())
+  // data-premium llega con /api/me, a veces después de arrancar: el contador sigue al derecho, y
+  // un enlace por región que esperaba a Premium se abre.
+  const premiumWatch = new MutationObserver(() => {
+    if (wantRegions && isPremium()) {
+      wantRegions = false
+      void openRegions()
+    }
+    render()
+  })
   premiumWatch.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['data-premium'],
   })
+  holdRegions('link')
   render()
   // Un enlace con lo elegido: su dirección pasa también al router de Next (onHashChange).
   if (hashed) writeHash()

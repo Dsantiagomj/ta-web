@@ -95,7 +95,7 @@ describe('las almas del Ocre', () => {
           <section className="ck-win sl-win">
             <SoulsStrip view={view} />
             <SoulsTools view={view} />
-            <SoulsList view={view} />
+            <SoulsList view={view} regions />
           </section>
         </main>
       </>,
