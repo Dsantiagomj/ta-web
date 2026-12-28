@@ -73,6 +73,7 @@ import {
 } from '@/lib/members/schema'
 import { handleTeamGet } from '@/lib/members/team-http'
 import { handlePlannerGet } from '@/lib/planner/http'
+import { handleRegionsGet } from '@/lib/checklists/regions-http'
 import {
   handleSavedGuideDelete,
   handleSavedGuidePut,
@@ -441,6 +442,16 @@ const ROUTES: Route[] = [
   {
     name: 'GET /api/planificador',
     handler: route(handlePlannerGet),
+    steps: [OFF, SESSION, ['free', 403, 'premium_required']],
+    clean: [200],
+  },
+  {
+    name: 'GET /api/regiones/:slug',
+    handler: (request, _id, deps) =>
+      handleRegionsGet(request, 'lista-ocre', {
+        ...(deps as object),
+        render: async () => '<div data-sl-view="region"></div>',
+      }),
     steps: [OFF, SESSION, ['free', 403, 'premium_required']],
     clean: [200],
   },

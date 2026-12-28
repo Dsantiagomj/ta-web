@@ -93,7 +93,7 @@ beforeEach(() => {
         <section className="ck-win sl-win">
           <SoulsStrip view={view} />
           <SoulsTools view={view} />
-          <SoulsList view={view} />
+          <SoulsList view={view} regions />
         </section>
       </main>
     </>,
@@ -552,7 +552,7 @@ describe('los ids del HTML', () => {
       stages: [{ objectives: [bring(928)] }, { objectives: [bring(2), bring(501)] }],
       monsters: { ...data.monsters, 2: { name: 'Jalató', levels: [9], subAreaId: 2 } },
     })
-    document.body.innerHTML = renderToStaticMarkup(<SoulsList view={clash} />)
+    document.body.innerHTML = renderToStaticMarkup(<SoulsList view={clash} regions />)
     const ids = $$('[id]').map((el) => el.id)
     expect(ids.filter((id, at) => ids.indexOf(id) !== at)).toEqual([])
     for (const el of $$('[aria-labelledby]')) {

@@ -7,7 +7,9 @@ export const counterStrings = {
   /** Lo que se lee del «×3» de quien dejó de ser Premium. */
   stones: (n: number) => `${n} piedras`,
   times: (n: number) => `×${n}`,
-  /** La línea de la cuenta gratis, antes de «Ver Premium». */
-  lock: 'Lleva la cuenta de cuántas almas tienes de cada una.',
+  /** La línea de la cuenta gratis, antes de «Ver Premium»: el contador y la vista por región. */
+  lock: 'Con Premium llevas la cuenta de cuántas almas tienes de cada una y las ves por región.',
+  /** La línea de quien pulsa «Por región» sin Premium (sin cuenta, o con algo contado). */
+  regionLock: 'La vista por región es de Premium.',
   seePremium: 'Ver Premium',
 }

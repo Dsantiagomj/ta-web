@@ -174,8 +174,15 @@ async function lintOpenChecklist(page: Page, path: string) {
   const found = label(path, await lintLayout(page))
   // La de almas se conoce por sus casillas.
   if (await page.locator('[data-sl-own]').count()) {
-    // Por región también: otra lista al lado y sus almas por mazmorra y subzona.
+    // Por región también: otra lista al lado y sus almas por mazmorra y subzona. Es de Premium:
+    // sin la vista en la página (la pública, sin Premium), sale la línea del candado.
     await page.getByRole('button', { name: 'Por región' }).click()
+    if (!(await page.locator('[data-sl-view="region"]').count())) {
+      await expect(page.locator('[data-sl-lock]')).toBeVisible()
+      await settle(page)
+      found.push(...label(`${path} por región, de Premium`, await lintLayout(page)))
+      return found
+    }
     await expect(page.getByRole('navigation', { name: 'Regiones', exact: true })).toBeVisible()
     await settle(page)
     found.push(...label(`${path} por región`, await lintLayout(page)))

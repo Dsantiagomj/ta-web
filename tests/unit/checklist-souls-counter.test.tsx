@@ -89,7 +89,7 @@ beforeEach(() => {
         <section className="ck-win sl-win">
           <SoulsStrip view={view} />
           <SoulsTools view={view} />
-          <SoulsList view={view} />
+          <SoulsList view={view} regions />
         </section>
       </main>
     </>,
@@ -271,7 +271,7 @@ describe('cuenta gratis y sin cuenta', () => {
     const lines = $$('[data-sl-lock]')
     expect(lines).toHaveLength(1)
     expect(lines[0].textContent).toBe(
-      'Lleva la cuenta de cuántas almas tienes de cada una. Ver Premium',
+      'Con Premium llevas la cuenta de cuántas almas tienes de cada una y las ves por región. Ver Premium',
     )
     const link = lines[0].querySelector('a')!
     expect(link.getAttribute('href')).toBe('/premium')

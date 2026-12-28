@@ -12,9 +12,11 @@ import { pageStrings as p } from './page-strings'
 
 // La página de una checklist de almas (el Ocre), como la herramienta de Torre: las etapas (o las
 // regiones) al lado y una a la vez, con sus almas como cartas que se marcan. Todo se pinta en el
-// servidor, las dos vistas enteras; sin JavaScript se ven todas las etapas seguidas, sin lista,
-// casillas ni controles. La isla (SoulsIsland.tsx, souls-ui.ts) elige la vista, la etapa o la
-// región, filtra, busca, marca y guarda; nunca mueve lo que pinta React.
+// servidor; sin JavaScript se ven todas las etapas seguidas, sin lista, casillas ni controles. La
+// vista por región es de Premium: la página pública no la trae y la isla la pide a
+// /api/regiones/<slug> (SoulsRegionView); la vista previa del panel la trae entera. La isla
+// (SoulsIsland.tsx, souls-ui.ts) elige la vista, la etapa o la región, filtra, busca, marca y
+// guarda; nunca mueve lo que pinta React.
 
 /** Los avisos de Torre sobre la checklist (los de sus prerrequisitos), tal cual. */
 export function SoulsIntro({ view }: { view: SoulsView }) {
@@ -71,7 +73,16 @@ export function SoulsTools({ view }: { view: SoulsView }) {
             disabled
             data-ck-wait
           >
-            {by === 'stage' ? o.byStage : o.byRegion}
+            {by === 'stage' ? (
+              o.byStage
+            ) : (
+              <>
+                {/* El candado y «, de Premium» solo se ven sin Premium (checklist.css). */}
+                {LOCK_ICON}
+                {o.byRegion}
+                <span className="sr-only sl-by__p">{o.byRegionPremium}</span>
+              </>
+            )}
           </button>
         ))}
       </div>
@@ -130,6 +141,13 @@ export function SoulsTools({ view }: { view: SoulsView }) {
 
 /** Dónde se lucha el alma: su mazmorra o, si no es de mazmorra, su subzona. */
 type By = 'stage' | 'region'
+
+const LOCK_ICON = (
+  <svg className="sl-by__lock" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <rect x="5" y="10.5" width="14" height="9.5" rx="2.5" />
+    <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
+  </svg>
+)
 
 const COPY_ICON = (
   <svg
@@ -386,18 +404,29 @@ function View({
   )
 }
 
+const soulsById = (view: SoulsView) => new Map(view.souls.map((soul) => [soul.id, soul]))
+
 /**
- * Las almas por etapa, en el orden de la misión, y por región. Se ve una vista: la que dice
- * `data-sl-shown` en la ventana (`.sl-win`), que pone la isla; sin él, por etapa (checklist.css).
- * Mientras se busca, encima de los paneles de cada vista sale cuántas coinciden.
+ * Las almas por etapa, en el orden de la misión, y, con `regions` (la vista previa del panel), por
+ * región. Se ve una vista: la que dice `data-sl-shown` en la ventana (`.sl-win`), que pone la
+ * isla; sin él, por etapa (checklist.css). Mientras se busca, encima de los paneles de cada vista
+ * sale cuántas coinciden.
  */
-export function SoulsList({ view }: { view: SoulsView }) {
-  const souls = new Map(view.souls.map((soul) => [soul.id, soul]))
+export function SoulsList({ view, regions = false }: { view: SoulsView; regions?: boolean }) {
+  const souls = soulsById(view)
   return (
     <div className="sl-groups">
       <p className="sr-only" role="status" data-sl-status />
       <View by="stage" groups={view.stages} souls={souls} />
-      <View by="region" groups={view.regions} souls={souls} />
+      {regions && <View by="region" groups={view.regions} souls={souls} />}
     </div>
   )
+}
+
+/**
+ * La vista por región sola, la que manda /api/regiones/<slug> a quien tiene Premium: la isla la
+ * pone detrás de la de etapa, dentro de `.sl-groups`.
+ */
+export function SoulsRegionView({ view }: { view: SoulsView }) {
+  return <View by="region" groups={view.regions} souls={soulsById(view)} />
 }

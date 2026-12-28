@@ -17,14 +17,9 @@ import { LivePreviewRefresh } from './LivePreviewRefresh'
 // checklist.css va dentro de achievement.css: una hoja menos en /<slug>.
 import '@/components/achievement/achievement.css'
 
-/**
- * Una checklist de almas (el Ocre, «La eterna cosecha»): las migas, la cabecera con el huevo,
- * los avisos de Torre y la ventana con el progreso, las herramientas (agrupar por etapa o por
- * región, el tipo, el buscador y el menú «⋯») y las almas. Todo se pinta en el servidor, por
- * etapa; la isla marca, agrupa por región, filtra y guarda (souls-ui.ts).
- */
-export function SoulsView({ data, preview }: { data: ChecklistData; preview: boolean }) {
-  const view = soulsView({
+/** Lo que pinta una checklist de almas, la página y /api/regiones. */
+export function soulsPageView(data: ChecklistData) {
+  return soulsView({
     checklist: data.checklist,
     stages: data.souls?.stages ?? [],
     monsters: data.souls?.monsters ?? {},
@@ -32,6 +27,17 @@ export function SoulsView({ data, preview }: { data: ChecklistData; preview: boo
     dungeons: data.souls?.dungeons ?? [],
     siteUrl: data.siteUrl,
   })
+}
+
+/**
+ * Una checklist de almas (el Ocre, «La eterna cosecha»): las migas, la cabecera con el huevo,
+ * los avisos de Torre y la ventana con el progreso, las herramientas (agrupar por etapa o por
+ * región, el tipo, el buscador y el menú «⋯») y las almas. Todo se pinta en el servidor, por
+ * etapa; la isla marca, agrupa por región (con Premium la pide a /api/regiones), filtra y guarda
+ * (souls-ui.ts).
+ */
+export function SoulsView({ data, preview }: { data: ChecklistData; preview: boolean }) {
+  const view = soulsPageView(data)
   return (
     <div className="[--color-section:var(--color-sec-checklists)]" style={eggStyle(view.color)}>
       {/* Dentro, para que herede el color del Dofus (--egg). */}
@@ -40,10 +46,15 @@ export function SoulsView({ data, preview }: { data: ChecklistData; preview: boo
         <Breadcrumb {...view.breadcrumb} />
         <ChecklistHeader view={view} />
         <SoulsIntro view={view} />
-        <section className="ck-win sl-win" aria-label={o.listLabel}>
+        {/* La vista por región es de Premium: solo la vista previa del panel la trae en el HTML. */}
+        <section
+          className="ck-win sl-win"
+          aria-label={o.listLabel}
+          data-sl-regions={preview ? '' : undefined}
+        >
           <SoulsStrip view={view} />
           <SoulsTools view={view} />
-          <SoulsList view={view} />
+          <SoulsList view={view} regions={preview} />
         </section>
       </main>
       <ProgressDialogs resets={[['souls', p.resetSouls]]} />

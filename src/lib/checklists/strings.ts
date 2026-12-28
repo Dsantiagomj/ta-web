@@ -453,6 +453,10 @@ export const soulsStrings = {
   groupBy: 'Agrupar',
   byStage: 'Por etapa',
   byRegion: 'Por región',
+  /** Lo que se lee detrás de «Por región» sin Premium, junto a su candado. */
+  byRegionPremium: ', de Premium',
+  /** /api/regiones no contestó: se sigue por etapa. */
+  regionsFailed: 'No se pudo cargar la vista por región. Inténtalo otra vez.',
   typeLabel: 'Tipo de alma',
   types: { all: 'Todas', boss: 'Jefes', archi: 'Archis' },
   search: 'Alma, mazmorra, zona, región o nivel',

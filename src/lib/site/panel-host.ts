@@ -134,6 +134,7 @@ const SITE_API_ROUTES = [
   'planificador',
   'progress',
   'ready',
+  'regiones',
   'tablero',
 ].map((segment) => `/api/${segment}`)
 

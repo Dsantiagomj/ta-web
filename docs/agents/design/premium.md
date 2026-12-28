@@ -34,6 +34,8 @@ Quests done, team, groups, the planner, the Dofus import, the lock, saved guides
   - **Where it is offered**: after the first character (`docs/agents/design/accounts.md`, First visit) and, always, in «Importaciones» of `/cuenta/personaje`; `/premium` has its row.
   - **Without Premium**: the Premium lock in the slot size and the same three steps. Neither the catalogue nor the reader is sent.
 
+- **Ocre region view** (decided 2026-12-28): «Por región» on the souls checklist is Premium; the public HTML never carries it (`docs/agents/design/checklists.md`, Souls checklist).
+
 **Premium lock**
 
 - One sentence with a lock, never color alone: a 20px lock icon in `--color-accent-2` and a sentence in `--color-ink-2` at 0.9375rem, inline: «El modo compacto es de Premium. Ver Premium». The sentence names what is locked and ends with a link to `/premium`. Three sizes:
