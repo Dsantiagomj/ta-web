@@ -6,6 +6,24 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ## Sin publicar
 
+## v1.37.0 (2026-12-28)
+
+### Nuevo
+
+- **Encima del juego:** en el último paso, la ventana de una guía enseña la siguiente misión del logro y sigue con ella sin cerrarse, en el paso guardado del personaje activo. La misión que se termina se marca hecha desde ahí ([#815](https://github.com/Dsantiagomj/ta-web/pull/815)).
+- **Checklists:** «Reiniciar el progreso» borra por defecto solo la checklist abierta, y con la casilla «Borrar absolutamente todo el progreso», todo lo del personaje: checklists, misiones, objetos y almas ([#813](https://github.com/Dsantiagomj/ta-web/pull/813)).
+
+### Mejoras
+
+- **Checklists:** el aviso del reinicio dice cuántas misiones siguen hechas por haberse terminado fuera de esa checklist, y un personaje de solo lectura ve el motivo en vez del diálogo ([#813](https://github.com/Dsantiagomj/ta-web/pull/813)).
+- **Despliegues:** la versión nueva prepara su caché antes de recibir visitas: `/api/health` responde 503 hasta que acaba, un minuto como mucho, y mientras tanto atiende la anterior ([#814](https://github.com/Dsantiagomj/ta-web/pull/814)).
+
+### Arreglos
+
+- **Caché:** con la caché vacía, las visitas que piden lo mismo comparten una sola lectura, y se leen tres documentos a la vez como mucho. Antes cada visita lanzaba la suya, y un reinicio dejaba el sitio sin responder unos minutos ([#814](https://github.com/Dsantiagomj/ta-web/pull/814)).
+- **Caché:** las páginas y `/api` comparten la misma copia de cada checklist, que antes se leía y se guardaba dos veces ([#814](https://github.com/Dsantiagomj/ta-web/pull/814)).
+- **Checklists:** restaurar una copia de seguridad se guarda con la hora actual, así que un reinicio anterior ya no la deshace ([#813](https://github.com/Dsantiagomj/ta-web/pull/813)).
+
 ## v1.36.1 (2026-12-28)
 
 ### Arreglos
