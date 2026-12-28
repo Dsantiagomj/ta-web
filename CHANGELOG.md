@@ -10,7 +10,7 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ### Nuevo
 
-- **Encima del juego:** en el último paso, la ventana de una guía enseña la siguiente misión del logro y sigue con ella sin cerrarse, en el paso guardado del personaje activo. La misión que se termina se marca hecha desde ahí ([#815](https://github.com/Dsantiagomj/ta-web/pull/815)).
+- **Encima del juego:** en el último paso, la ventana de una guía enseña la siguiente misión del logro y sigue con ella sin cerrarse, en el paso guardado del personaje activo. La misión que se termina se marca hecha desde ahí ([#815](https://github.com/Dsantiagomj/ta-web/pull/815), [#817](https://github.com/Dsantiagomj/ta-web/pull/817)).
 - **Checklists:** «Reiniciar el progreso» borra por defecto solo la checklist abierta, y con la casilla «Borrar absolutamente todo el progreso», todo lo del personaje: checklists, misiones, objetos y almas ([#813](https://github.com/Dsantiagomj/ta-web/pull/813)).
 
 ### Mejoras
