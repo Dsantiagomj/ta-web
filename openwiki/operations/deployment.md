@@ -24,6 +24,8 @@ sources:
     resource: repo://scripts/wait-for-db.ts
   - id: openwiki-source-a41c2d29d2458115330bad58
     resource: repo://src/lib/db/wait-for-database.ts
+  - id: openwiki-source-afd568aad5a36487f9e5fdbc
+    resource: repo://src/lib/dofusdude/release.ts
   - id: openwiki-source-a691469d98d0246cdda073e4
     resource: repo://tests/e2e/cloudflare-access.ts
   - id: openwiki-source-8c939ecc0a193e86436aea76
@@ -38,15 +40,15 @@ sources:
     resource: repo://tests/unit/start-script.test.ts
   - id: openwiki-source-3cc3bac17c893a0f803fb3a1
     resource: repo://tests/unit/wait-for-database.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # Deployment and releases
 
-The app runs as one long-lived Node container per environment on Railway: service `web`, environments `dev` and `production`, next to the project's own `Postgres` service in each environment (the database moved there from Neon on 2026-12-04). Production also has two cron services: `game-data`, which refreshes the DofusDB data once a week, and `db-backup`, which dumps the database every day; dev has neither. The same build serves both; behavior that differs (the dev `noindex` header, robots, the `/sistema` catalog, the Sentry environment) is read from the environment at runtime.
+The app runs as one long-lived Node container per environment on Railway: service `web`, environments `dev` and `production`, next to the project's own `Postgres` service in each environment (the database moved there from Neon on 2026-12-04). Production also has two cron services: `game-data`, which refreshes the game data from the latest dofusdude release once a week, and `db-backup`, which dumps the database every day; dev has neither. The same build serves both; behavior that differs (the dev `noindex` header, robots, the `/sistema` catalog, the Sentry environment) is read from the environment at runtime.
 
 ```
 PR ──▶ CI (Pruebas required) ──▶ merge to main
@@ -94,11 +96,11 @@ Only `production` declares the `game-data` service (`resources: [postgres, web, 
 | Build | Railpack with Node from `.nvmrc`; the build command only echoes, because `payload run` transpiles the script and the Next build is not needed |
 | Start | `pnpm data:refresh --schedule` |
 | Cron | `0 5 * * 3`: Wednesdays at 05:00 UTC (midnight in Colombia), after Ankama's usual Tuesday patch and half an hour before the `db-backup` dump at 05:30 UTC |
-| Restart policy | `NEVER`: each DofusDB request already retries for about 2 minutes; a run that still fails is not restarted and stays in «Refrescos de datos» until next week or the panel's «Traer ahora» |
+| Restart policy | `NEVER`: each download already retries for about a minute (six retries with a doubling wait, `src/lib/dofusdude/release.ts`); a run that still fails is not restarted and stays in «Refrescos de datos» until next week or the panel's «Traer ahora» |
 | Replicas | 1, in the same region |
 | Variables | `DATABASE_URL` as a reference to the project's `Postgres`, references to the web's (`PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL`, the `S3_*` set, `MEDIA_BASE_URL`, `SENTRY_DSN`), plus `GIT_COMMIT_SHA` as a reference to the web's so the task's Sentry errors carry the release commit; no secret has to be created by hand |
 
-Railway starts the container at the scheduled time, runs the command and stops it, so it costs nothing between runs and the database gets no queries from it. It never migrates: the web's pre-deploy migration owns the schema. Production got the service on 2026-11-18, created once by hand with `railway config apply` with the owner's one-time yes; from then on each release deploys it. The refresh it runs, its run log and its lock against a concurrent panel run are in [DofusDB game data refresh](../data/dofusdb-refresh.md).
+Railway starts the container at the scheduled time, runs the command and stops it, so it costs nothing between runs and the database gets no queries from it. It never migrates: the web's pre-deploy migration owns the schema. Production got the service on 2026-11-18, created once by hand with `railway config apply` with the owner's one-time yes; from then on each release deploys it. The refresh it runs, its run log and its lock against a concurrent panel run are in [Game data refresh](../data/dofusdb-refresh.md).
 
 ### Database backups
 

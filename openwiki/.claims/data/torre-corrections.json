@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:63273b88b569dc8defc667e6e595cb7fab6ef8452fb5d997256cef10f3e17ea4",
+  "pageVersion": "sha256:bdbd576fec92d3687052e67af4aa80936a79213ed2933a91fc29837669dd0c24",
   "claims": [
     {
       "id": "claim_eccffb3ebcc84bb8964b0e0776f7288e",
@@ -132,7 +132,7 @@
     },
     {
       "id": "claim_22c15d62194b42dda170ab20f83b4321",
-      "statement": "On the quest form, the correction's name and level carry DofusDbSays, which repeats the field help and shows what DofusDB says: the trimmed name, or the level as levelMin or a min a max range.",
+      "statement": "On the quest form, the correction's name and level carry DofusDbSays, which repeats the field help and shows what the stored game data says under «El juego dice:»: the trimmed name, or the level as levelMin or a min a max range.",
       "evidence": [
         {
           "resource": "repo://src/collections/Quests.ts#L277-L316",
@@ -140,17 +140,21 @@
         },
         {
           "resource": "repo://src/components/game-data-admin/DofusDbSays.tsx#L1-L30",
-          "version": "repo-lines-v1:sha256:dca6fe0273021fb0bcc240e17a414d01cbe7975ec32af3e8b52832cb05453bf1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:d7c66b8c301439e2ef33534cfc1e216d6bca19492874ff2914f16a5dcef45845:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/lib/game-data/quest-admin.ts#L97-L105",
           "version": "repo-lines-v1:sha256:340fc8152eb248b7e883a4609160b6889b707b357e4f9ce6f5e3d94ce9e85b82:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWZiZDFkODljZmI5YzU2YzJjMmVmYjc5NGY1ZGVjZjZkZDQ4NDUyOTExNDg0OTVmOTFhNjMxYTc1YWU2NGMyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODBiYTQxMzJmNjA4ZGE2NDFjYzEzMTE5NmE3NmU0YzcyZTg2YzNmYjkxMTVhYWUyY2E4ZTgyMTI4YTI4ODgwYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/lib/game-data/strings.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:601a3604c82a11b94e5510020f9244892e79c7c50b13640682486f137e96aba1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwNzY4MmM5OTQ0MjEzNTM1NGZmNmM5NzgzMDM5OWJlYzgwZTVjMmI3NzVjMGQ5MzI3ZDUyYTlkZTRjZWM1OGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MmFlMzk0YzZjYjNlNTY1ZjFkNGEyNGIyODA5YmE0ZDc5ZGEyMzIyMzU3Yzg4ODg4OTgxNzhmNTgxMGEzNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2NTg3ZWQ3ZmZkMTg4M2FkZGZiMmEwYWI4NmE5NjljMmZmMWEwYmM5NDc3MjNjODVhMDcwMTRjZTNkZDAxNWEifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-28T09:00:29.921Z"
   }
 }

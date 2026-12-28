@@ -54,6 +54,8 @@ sources:
     resource: repo://src/lib/dofus-guides/page.ts
   - id: openwiki-source-d118161b5d38ff2095848286
     resource: repo://src/lib/game-data/correction.ts
+  - id: openwiki-source-4b5d5f535aba77bcb5a09fa3
+    resource: repo://src/lib/game-data/name-key.ts
   - id: openwiki-source-9e58d800f77e4c8aeaa3ca2e
     resource: repo://src/lib/guides/dungeon-bosses.ts
   - id: openwiki-source-e103be6c7e1a74cdcb0bea91
@@ -78,10 +80,10 @@ sources:
     resource: repo://tests/e2e/logro.spec.ts
   - id: openwiki-source-cc77052249edc8dcdc9064fb
     resource: repo://tests/unit/achievement-page.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # Achievement page
@@ -168,7 +170,7 @@ Every game record the view model reads (quests, the achievement icon, NPC render
 
 `totalNeeds` and `guideItemNeeds` share one counter, `countNeeds`. `guideItemNeeds` returns the «Objetos» rows of a single guide, counted exactly as «Necesitarás en total» counts that guide alone, and adds to each row its Payload item ID and `held` (whether only the largest ask counts, see below). The [Dofus planner](../members/dofus-planner.md) uses it to build its shopping list from the quests of a route.
 
-Notes with a quantity ("1 x Combate (solo).") are summed by their normalised label; notes without one ("Hechizo Captura de almas.") show once even when several guides repeat them, so nothing Torre wrote is lost. A note with and without a quantity are separate rows. Matching uses `needKey` (`src/lib/guides/need-notes.ts`), which ignores case, accents, punctuation and extra spaces, and happens after every guide is read, so the result does not depend on the order of the guides. `readNoteItems` finds the item IDs with `itemIdsByNameKey`, which compares `nameKey` (`src/lib/game-data/name-key.ts`, the same key in SQL) of the DofusDB name and of Torre's corrected name against the notes' keys; the two catalog name indexes answer that query, so a note finds its item in the database the same way (`tests/integration/need-key-sql-parity.test.ts`, `tests/integration/item-name-index.test.ts`).
+Notes with a quantity ("1 x Combate (solo).") are summed by their normalised label; notes without one ("Hechizo Captura de almas.") show once even when several guides repeat them, so nothing Torre wrote is lost. A note with and without a quantity are separate rows. Matching uses `needKey` (`src/lib/guides/need-notes.ts`), which ignores case, accents, punctuation and extra spaces, and happens after every guide is read, so the result does not depend on the order of the guides. `readNoteItems` finds the item IDs with `itemIdsByNameKey` (exported from `src/lib/game-data/name-key.ts`), which compares `nameKey` (`src/lib/game-data/name-key.ts`, the same key in SQL) of the DofusDB name and of Torre's corrected name against the notes' keys; the two catalog name indexes answer that query, so a note finds its item in the database the same way (`tests/integration/need-key-sql-parity.test.ts`, `tests/integration/item-name-index.test.ts`).
 
 Notes inside a block never become items (`noteLines`). A note ending in «:» opens a block: with a quantity («1 x Varita ósea (o la receta):») it is a recipe and the block runs to the end, so the ingredients stay with it; without one («Ten preparado esto:») it only introduces a list and the block ends at the first line with a quantity. Block notes stay as text rows, together and in order.
 
@@ -176,7 +178,7 @@ Item quantities are counted per guide first:
 
 - **Same guide, linked and noted.** When one guide links an item and also writes it in a note ("25 x Esquíritu majestuoso." in a guide that links 25), that is the same request: `guideAsks` takes Torre's note, larger or smaller than the linked quantity, never their sum, as the guide header does.
 - **Consumed items sum across guides.** Each guide's ask is added up.
-- **Items you only hold count once.** `onlyHeld` treats an item as held when DofusDB groups it as equipment (`itemGroup(superTypeId) === 'equipables'`: gear, pets, Dofus, trophies) and no single-quest row of the achievement has a `bring` objective for it. A quest that checks you own a Dofus Turquesa does not keep it, so the total takes the largest single ask instead of summing. A `show` objective («Enséñale») is not a `bring`: the NPC gives the item back, so it counts once too. An item without a DofusDB ID cannot be checked and sums as before. `achievementNeeds` builds the set of brought item IDs from the stored quest objectives.
+- **Items you only hold count once.** `onlyHeld` treats an item as held when DofusDB groups it as equipment (`itemGroup(superTypeId) === 'equipables'`: gear, pets, Dofus, trophies) or it is in `KEPT_ITEMS` (the climbing rope, 9935, which is not gear but is not used up either), and no single-quest row of the achievement has a `bring` objective for it. A quest that checks you own a Dofus Turquesa does not keep it, so the total takes the largest single ask instead of summing. A `show` objective («Enséñale») is not a `bring`: the NPC gives the item back, so it counts once too. An item without a DofusDB ID cannot be checked and sums as before. `achievementNeeds` builds the set of brought item IDs from the stored quest objectives through the exported `broughtItems`, which the planner also uses; `shownItems` returns the `show` items no `bring` objective keeps, which the checklist step needs use (see [Step needs from quest guides](../checklists/needs-from-guides.md)).
 
 A dungeon note's boss image comes from `chooseDungeonBosses` (`src/lib/guides/dungeon-bosses.ts`, shared with quest guides and Dofus guides). If Torre picked a dungeon for that note in a quest guide's summary (`needs.dungeons`, «Mazmorras de las notas», see [Guide authoring](../cms/guide-authoring.md)), the pick wins; `dungeonPicks` joins the picks across guides by note key and drops a note whose guides picked different dungeons. Otherwise `dungeonChooser` (`src/lib/guides/dungeons.ts`) asks `dungeonMatches`, which runs up to three passes and stops at the first that finds anything:
 

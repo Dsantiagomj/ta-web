@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:92a61db44c66fb91818f41a0d3bf57093a0641b916e988573b2df53c971ce723",
+  "claims": [
+    {
+      "id": "claim_efcf90be7b4d40b9b0290577094323e8",
+      "statement": "needsFromGuides is a hidden checklist checkbox whose default is a function returning true, so a new checklist builds its step needs from the guides while the migration sets it to false on every existing checklist and version, which keep their hand-written rows.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/Checklists.ts#L1029-L1038",
+          "version": "repo-lines-v1:sha256:fe69f4ad28ddb61fdbcdcaea0b6cd892fb679f7e49a8832aacc52456849a87b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5Y2E4OTFiZmY3YWMxZjdjZWFhZTQwZWYwNTEwNjZiZTllZmU0N2I0ZTQyODFlODZjMzE5YmUyYzU1ZWJjZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzN2ZjODJhMzFhOTBhOWQyYTViMTk4MDEyZGI5NTkyMmJmYWFmN2RkMDBkYmEwMzZlMTUyMzBlMzI1M2M3ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2M2Y0YmQzOWRkZjdlZmQ3ZjA1NjVhNDBiZDc0MWNjMjgxZDZmYzQyZmY0MGU1NzcxZjkxNzRlYzI0YmRlYjYifQ"
+        },
+        {
+          "resource": "repo://src/migrations/20261227_232952_needs_from_guides.ts#L3-L16",
+          "version": "repo-lines-v1:sha256:ec377b038510f43124b62aa8b23bfb9c8c6dd0c4e904ef1a542892c86df21478:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwMjRjMDc5NmMwNDAwOTU3YWM3ZDk5NmY1NDViYzdjNjViZjk5MzJkNzUzYjRlN2NhZGJjOTE2YWRhNTkyNjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5ZjMzOGZiMGIxYzNkOGU1NzcwYTU2MjQxYTU3NDc0NTA2MTM2YjM4MDM4ZjdlZTRiMTJiNjU1OTYyZWRkZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5MGFmNjc4ZWI0MzRiNTEyNmIyMjQ0NDhiNjExMTAxMjBhY2VlNjMxNmNiNjdhMmE5MjRiNzYyMTEyOTE4MmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ed4503480e044ab59407356c588a75fc",
+      "statement": "With needsFromGuides on, readChecklist reads the guides' needs for the checklist's quests and merges them into each step with stepsWithGuideNeeds; with it off the stored step rows are the whole list.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/checklists/queries.ts#L513-L522",
+          "version": "repo-lines-v1:sha256:282614e9609aec65aceca66ab5e98f2cc08fde13cc793d46eff9eb8ac2cb9006:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiYzkxM2Q4OGQ3NmE4ZWY3Yzk2MDA1YjUwMDZhODhmNWY1MjM5ZjI5MDZjOGQxZjhmZWZhMWE4YmIzMzE3OTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhYmU5YmRmNDAwYzA0YzNiMTNkNzkzNDBkYTFjNjVjYjFkYWRjMWY4NDExYzNlZjExZWU3ZTBhMzNkMDkyODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxODlhMGZjZjdkNjQ4ZmY2ZmU2NTc1MDhkMTBmYzdiYWNmNjI2NmVhNjYwOTliZjg1MGI4ZTk4YTdkOTdkYTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4ZjVkNjY4MzZmMTY3YjBiOGMyODg4MTYyM2FhMDFiYWEyMjYwN2ExNWY5ZGI4OGJkMWM2ZGIwZDU0ZjgyZTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_51cfca77407d4a78af08493cc234e778",
+      "statement": "readGuideNeeds reads the published quest guides of the given quests as a visitor and counts each like the guide's own needs total through guideItemNeeds, marking as held an item the quest only shows, and keeps only items gathered for a quest.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/checklists/read-guide-needs.ts#L27-L96",
+          "version": "repo-lines-v1:sha256:9e386eecd933ffc066961078608f7d7634ff50e426c78dbbafd5aa65330b73a7:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlYzU0ZjA5YTgwYzI5ODRlMThhMTAzOWFhN2NjYmUyYmRhYTUyNDhjZjYzYTMwNTBiZTNjZDViZTU3MGY3NGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmMTFiMzE0YWU4MWRkNmRhYzIyNzc5ZjQ4Y2EzZjUwYTA0MzQwNjUyMDY0NjMyZDMxZTk0YTgzYmU5NTlmNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_473949e8745e47028460bded5089e589",
+      "statement": "isGathered leaves out quest items, role bonuses and followers, and needCategory places an item in souls, creatures, equipment, cosmetics, consumables or resources by its game type and supertype; the progression import uses the same functions.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/import/checklists/progression-needs.ts#L10-L10",
+          "version": "repo-lines-v1:sha256:7ab226e98eba3f84d8e91d7b1554f748024ade33df736fd5d69e3b6c6ee1cd2d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2FiMjI2ZTk4ZWJhM2Y4NGQ4ZTkxZDdiMTU1NGY3NDgwMjRhZGUzM2RmNzM2ZmQ1ZDY5ZTNiNmM2ZWUxY2QyZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2FiMjI2ZTk4ZWJhM2Y4NGQ4ZTkxZDdiMTU1NGY3NDgwMjRhZGUzM2RmNzM2ZmQ1ZDY5ZTNiNmM2ZWUxY2QyZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWJhOTg5MzE4MTk5MjZhYmU5ZTRkYmI3NzY4YzgzNDM2NjgwOTEzNmM4YzE3Mzc2YzYzM2VhNWEyMGViOThjYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGZhNDY3ZDdjNTBjMDFlNTM2ZTg2NDkwY2NiZWZkMTZmOGI2M2UwOTdmNGQ5YTYwNzZjNjg1ODdhY2UxZTVjNSJ9"
+        },
+        {
+          "resource": "repo://src/lib/checklists/need-category.ts#L14-L50",
+          "version": "repo-lines-v1:sha256:952a0834b9e6f998889658da53cbfff19d7ba5cfd486979f133f9d28eaa34cb7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4MGNkM2QwM2RjMDhhZDQ2ZWNhODJjY2QxZjEyZTE3MzMxOWMyNTg1YWMxNzI1N2IwODE2NWE4NDNlOTIzNjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_28144176d0f849e4a0ed5893ee0efe2c",
+      "statement": "A quest's items go in the first step that does it (not one that only takes it, and not a row standing for several quests), also in the first step that requires it when an earlier step does it as optional, while a dungeon key goes in the last step and counts once; held items and keys take the largest request instead of the sum.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/checklists/guide-needs.ts#L137-L187",
+          "version": "repo-lines-v1:sha256:2a6e8b4fcc4410aa7cb58f404244a6d762e18fcf2b810739159c9087eb5764de:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZjY0ZGFiZmEyYjkxNzFmNzdjNmZmMjYzYTgxYmY5ZmNkM2I4MTViZDIxNjgxY2Y4NGU0ZDgxOWFlOWNlMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjY2NmMDdlODU4ODFlM2VjODBhOGFiNzc0ODQ4YzBmODc4NmViZmVhYzIxY2UxNDllMWI0NWUzODQxYzAxZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlZmE0ZDdiZGVkZWE2N2Y3ODEyOWI4NjU0MzFkYzNmYzYzNTA5MjIwYTZjYmYwNjhkNzU3YjgzMThkMjFmMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyNmI4NjgwNGU0MzUzYTY2OWQyYzJmYzlmNWE1MzEyMGI0MjgyZGZkNzZmMDNiNWY1Y2UwZWM0NjZmZTU3YzcifQ"
+        },
+        {
+          "resource": "repo://src/lib/checklists/guide-needs.ts#L36-L82",
+          "version": "repo-lines-v1:sha256:7bb1c03624c0ff12ed42ffc726476e685513337ccfd4c34c5d9f466a9c5acfa1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2OTgyMmFhMWRjMDkxNzljMjIzZTUwMzFjZTdiOTkwODVjODJjZjczZDM4MDhhY2YwY2Y5YzA2ZGJiMzFmODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyZGIxYzcyY2ZmMzYyN2U2ZmExMTYzN2QyOGM2OGE0MWYyYWJlNGNhOGQ2MzYyYzI1YjA3M2IzMTc5NTRiOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1YTY4ZDNmMDI3MjBiOGY0MWMxZGFhMGE2ZDllMTU5NDFhOTAwZmJjYmFlZTk3OGFhN2ZjMTZkN2MxZjc0ZGEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8cb6f82b1710497da6b3dd3d585d179d",
+      "statement": "An optional quest's request sharing a row with a required one shows the full quantity but counts only the required part in the totals through countedQuantity.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/checklists/guide-needs.ts#L177-L187",
+          "version": "repo-lines-v1:sha256:e7a2e5c3b4eeeffc18b437bf30837793fd412930856dd6d30ac70a63524fdab1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0MTA2YjE3NzQ4N2I5Nzc3MGE5YjliYmU4YzMxNTU5MTg2MzZiYzUyOWFkZmYxM2RiZDI2OWI2NzExNjg5MTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjY2NmMDdlODU4ODFlM2VjODBhOGFiNzc0ODQ4YzBmODc4NmViZmVhYzIxY2UxNDllMWI0NWUzODQxYzAxZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1YzE2OGVlNmZjZTJlYWVlYjZjZjMwMzNmYWNkOGJmMjcyZTdjZGI1YWZjYjM4ZmViN2NlMjJmZjMxNWViNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyNmI4NjgwNGU0MzUzYTY2OWQyYzJmYzlmNWE1MzEyMGI0MjgyZGZkNzZmMDNiNWY1Y2UwZWM0NjZmZTU3YzcifQ"
+        },
+        {
+          "resource": "repo://src/lib/checklists/guide-needs.ts#L84-L93",
+          "version": "repo-lines-v1:sha256:df9e95fba4bbd32dcebd052d7fffda8136dcb1146d1d367c8171bc9b582b1dd6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3NzdiOTc2ZDA4MDNiMmNlNTk4YzZjNDc1OTBhNTI3NmIyYmUwODZmOTAxZTVlN2M0YjI0NjdjNzM0OWY2ODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwZGI1ZTAyMWRlZjk1YTYyMWY2NzU0MzZiOWFjMTQ2OGNkZjYwYTZiNWY5MWI3NmE0ZTQ4NzVkNjRkOGFjM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyYjFhOGE0ZmMxMzQzMjZmYzVlNzk4NzhjMTlkNDY4ODUwMTlkYjk0NWY2ZTRkODY3MmMzZDExMzY2ZDg0NTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5a92495edbdc4c838434a5ccc3994eb8",
+      "statement": "A stored step need row claims what its quests (or the step's quests) ask of that item in any step, takes the guides' total when it has no quantity, merges into a guide row of the same item in the same step unless it has options or a sub-group, is added as is when no guide asks for it, and a hidden row removes that request from every step.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/checklists/guide-needs.ts#L146-L160",
+          "version": "repo-lines-v1:sha256:ce75f65b4df5f277dd7335c223c628453cff6458ad3e97f999f4f2ab1bf7dd66:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzMmJmZWQzOTliMWJjNzZlYTBlNmM2MzZhODY1MzNjNGY0OTE5MGFmZDJlNWM1NTA2MjViZmIzNDYyOTkwOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyM2JiNDhkNmFlZDc2NmQ1OGEzNWE2M2EwZDliNDVlNDYxOWM2YjkxNjcwMzg3ZGQ5MTE1OGE5YjYyYTU3ZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjMWIyOTcwOGU5ZDk5N2JmOWQyN2U2NzY4MTU5OWVmYTMxYWYwODVhNTA2OTNhNjkzMTE4YWViODM3NzhmNzgifQ"
+        },
+        {
+          "resource": "repo://src/lib/checklists/guide-needs.ts#L188-L206",
+          "version": "repo-lines-v1:sha256:6cc2e2c19bda9f3490cfa8d1265f50fc76c6ff8ffbbf666b87cd5ff0154b3af7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5ZWE5YjIyOTNmZGMzNmQ0MmQ4YmE4NjkyMzljOGI5ZDVkODliNDUyMzQzNDA5OWM2ODU1NTg5YTdkMTcwMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlNjdiZmMyYjg0MWRjNDUxMmNiMDhlNjk5OTE2YTE3YzY0Y2NhMWY3M2M0ZTQxODVhOWUyZjRjZjc4YTlhNzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://src/lib/checklists/guide-needs.ts#L98-L135",
+          "version": "repo-lines-v1:sha256:95a07d926ee19bb59d76951992e45a5f1a42f1bd186c41ac52dc835d21e7a0be:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5NTAwMDlkYWRhNzdjMTgwNDRiZGE5OTRiNTlmMDUzNzZmYjk4MDRkZWQ0OThkODliZWU0MTgxMmIzMDM0Y2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwZjAyMjcwMTY2YmYwMDUzZTViM2ZjN2NjNjI1Yzk0MGYxMmRjZGIxZmNiY2MyOTI3Yjk0YWRmMTRlZDM3YTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1d11e7d8a50d48f9b5cc2d40638287a9",
+      "statement": "The step's «Necesitarás» tab shows «Lo que piden las guías», a ui field that fetches the guide needs of the step's done quests whenever they change and lists each quest's items, a missing guide or nothing, with a retry button on failure.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/Checklists.ts#L465-L483",
+          "version": "repo-lines-v1:sha256:861816458c64e9579d4ea2577c0125b31d2c5fbcc69429efea0d439ef9c610bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzNTdhMGRjN2I3NzIzYjgwZjdiZmM3OGJlMWM1OGQyZTUzMGYxZjljMWEzYmEzMjNhNDVmNTgyYjAxNzc2YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyZTZmY2RkNGQ3Mjc0ODdlOGI4ZDdhNDM3N2YwNjJjZDFiY2U1OTQ0NGQ2ZDczYWE4OGNhNTg0OGY5NGI0ZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhMTJlZGRlNjIzMDM1NTUyNTM2YTY5ZWU1MDY1ZTIwN2Y1NmRjOTUzZTAwOWIwYzY2YmQ5YmJhZDZkNjkwMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmMTlhMWJlMjg3YmNjOTMzZGM2MGIxMWU1NTM0NGJkYjg0ZTg4Nzk3OWRiMjliY2Y2YTM2ZDEyNDkxY2ExYmMifQ"
+        },
+        {
+          "resource": "repo://src/components/checklist-admin/StepGuideNeeds.tsx#L21-L91",
+          "version": "repo-lines-v1:sha256:ab59aa6666857a3dd97bf592f6f13db3ad277911a1f07c5579543cbee981c9d7:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MDk4ZmYzMTg1ZDRjOTcyNDViNjMzYzQ1Mzk2MGQwNzRkZWUzMzZmY2Y5NDA2YmNlMjllOWI2Yjc2M2YzMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyOTQ0YzY2MWUzZTY3NjJlMDUyMDBhZmQ1ZWE0MWM0ZTU5NjRkOGZhZWM1YTY1NGU2MTZkZDViZTE3MWE3NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/checklists/strings.ts#L161-L177",
+          "version": "repo-lines-v1:sha256:b8702045d30ea2818d221c9efb196df1d8a8c65ae648922fa900b675f511a519:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwMzc4NjA0Yjk4MDBmZjQ2NmNmMWNkZWIzMDdkOWI1NDBlNDE4NzMyZGY3NWI1NWFjMDM4YmI5MzYzZTYxZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4ZGNkZDUyZTFlYzc1Y2ZlNDdiNmVhYmM0MjZmMTQ3NjBiMjYzOWU4ZWJiN2RjYmY5N2IxZjNkYTI4Y2ZlNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlMDkwMjBkN2JlZjNlMWZkOWUwMTFhYWRlYjRiMjEyMDk4MDgxZGE0NDg4ODk1YmM0ZGQ0Mjg1Y2JjNjJiOWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_39db5927a4e940239882cffc2a4d2fb1",
+      "statement": "GET /api/checklists/guide-needs answers 401 without a panel user, 400 unless quests is a comma list of up to 100 positive ids within the Postgres integer range, 500 with a logged error on failure, always with no-store, and returns the existing quests in the asked order with corrected names.",
+      "evidence": [
+        {
+          "resource": "repo://src/endpoints/step-guide-needs.ts#L10-L59",
+          "version": "repo-lines-v1:sha256:fa588944593020f7ffbe152a8ac4cc213322384f3507da14cec4db5346f6d805:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3ZmIzOGRkZDdmZWEyNGUyMjgyODk0YTMxODJlYzIwODQyMWJhN2Q2NzZkN2VhNjI4NmNkODVkZjZhN2VmZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5NGEwOWNkYjc4NDI0NDk0MDUwMDhkYmNlZTIwNDE0NjgyZjY1MjI2YzNhY2UxOTgxMGQzMWUzNDY4MzBmMzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/checklists/step-guide-needs.ts#L19-L46",
+          "version": "repo-lines-v1:sha256:e658ab9bbe2c3870a8d06bda6a80359858c3f131de5ef6ec9252aac62a4b674b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlY2ExYzliYTYwNDlhMjNmMzYxOTQyNzUwYTM0OTU5ZTEzMWMxM2MwZTkxMWY4NDYwZGVhNjZhZTFiNGQxNWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwYWFlZmE1NTI3ZjU2MjQ1MDQ3NjA3MWEwMDg1NGE0OTNjNThlYjYxY2EwNDQ3MGJhZGRjNGZiZWFlNmYxZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.4.3",
+    "at": "2026-12-28T09:00:29.921Z"
+  }
+}

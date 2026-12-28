@@ -56,10 +56,10 @@ sources:
     resource: repo://tests/unit/dofus-need-groups.test.ts
   - id: openwiki-source-bf9fb1ff7357ca38b1ad1283
     resource: repo://tests/unit/revalidate-guides.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # Dofus guide data model
@@ -84,7 +84,7 @@ Two states matter and they are different things. `_status` (draft or published) 
 
 | Field | Type | Notes |
 |---|---|---|
-| `dofus` | relationship to `items`, unique | The Dofus item in DofusDB. Its image, with Torre's correction, is the egg on the card, the header and the menu unless `egg` is set |
+| `dofus` | relationship to `items`, unique | The Dofus item of the game data, labelled «Dofus del juego» in the panel. Its image, with Torre's correction, is the egg on the card, the header and the menu unless `egg` is set |
 | `egg` | upload to `media` | «Huevo», optional: Torre's own egg, which wins over the Dofus item's image on the index card, the menu, the checklist poster and the guide header (`dofusEgg` in `src/lib/dofus-guides/egg.ts`) |
 | `name` | text, required, localized | The card and page title |
 | `slug` | text, required, unique, indexed, not localized | `/<slug>`, the same as on Torre's site (`dofus-abisal`). Validated by `validateSlug` from quest guides; in the sidebar |
@@ -121,7 +121,7 @@ An achievement part's «Qué misiones enseña» choice (`pageQuests`) is drawn w
 - `subtitle`: optional, localized, shown under the group name above its rows, such as «1 x Mazmorra» or «Dependiendo de tu nivel».
 - `rows` of two block types:
 
-- `needItem`: an `item` relationship to `items`, a required `quantity` (at least 1, default 1), a localized `name` and a short `note` such as "(solo empezarla)". A row without a linked item must have a name (`validateNeedName`), or it would render empty. The `item` field carries «Buscar en DofusDB» (`itemPickerComponents`), so Torre can link any game item, not only those quests use (see [DofusDB item picker](../cms/dofusdb-item-picker.md)).
+- `needItem`: an `item` relationship to `items`, a required `quantity` (at least 1, default 1), a localized `name` and a short `note` such as "(solo empezarla)". A row without a linked item must have a name (`validateNeedName`), or it would render empty. The `item` field carries «Buscar un objeto» (`itemPickerComponents`), so Torre can link any game item, not only those quests use (see [Item picker](../cms/dofusdb-item-picker.md)).
 - `needNote`: a required localized rich `text` for what is not an item, such as a job, a dungeon or kamas.
 
 Before migration `20261114_163904_needs_group_select` the group name was free text. The migration moved the old name to `subtitle` and derived the group from it (see [Database](../data/database.md)). `itemGroup` maps a DofusDB item supertype to «Recursos», «Consumibles» or «Equipables»; the achievement page uses it to tell equipment apart.

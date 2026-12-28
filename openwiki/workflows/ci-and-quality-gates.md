@@ -46,10 +46,10 @@ sources:
     resource: repo://tests/unit/commit-msg.test.ts
   - id: openwiki-source-ced3a64571b8d5ee005bfe33
     resource: repo://tests/unit/gga-review-hook.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # CI and quality gates
@@ -68,7 +68,7 @@ Runs in order (`piped: true`) and stops at the first failure:
 2. **lint**: `eslint --fix` on staged JS/TS files; fixes are re-staged.
 3. **gga**: `scripts/hooks/gga-review.sh` runs `gga run`, an AI review of the staged files against `AGENTS.md` and every area file in `docs/agents/`: gga reads one rules file, so the hook concatenates them into `gga-rules.md` inside the git directory (never committed) and passes its path as `GGA_RULES`, which `.gga` reads as `RULES_FILE` (a bare `gga run` falls back to `AGENTS.md` alone). If `gga` is not installed it prints a warning and lets the commit through. gga calls `claude --print` without a model, which would use Claude Code's default model, possibly an expensive one, so the hook exports `ANTHROPIC_MODEL` as `GGA_CLAUDE_MODEL` or `claude-sonnet-5-5`; an `ANTHROPIC_MODEL` already in the shell does not change it (`tests/unit/gga-review-hook.test.ts`).
 
-This hook is the only AI review: CI ran a second copy until 2026-11-13, which failed on Codex usage limits, so the review now happens once, before the commit. `.gga` configures it: provider `claude` (the Claude Code CLI), overridable per run with `GGA_PROVIDER` (`GGA_PROVIDER=codex git commit …`); it reviews `ts, tsx, js, mjs, css, md`; it excludes generated files (lockfile, Payload types and import map, migrations, `.d.ts`, minified files, `.next`) the third-party agent skills in `.claude/skills/`, which `skills-lock.json` pins by hash, and `docs/research/url-map.md`, which `pnpm urls:map` writes; `RULES_FILE` is `GGA_RULES` or else `AGENTS.md`; `STRICT_MODE` treats an ambiguous verdict as a failure; timeout 300 s; PR base branch `main`.
+This hook is the only AI review: CI ran a second copy until 2026-11-13, which failed on Codex usage limits, so the review now happens once, before the commit. `.gga` configures it: provider `claude` (the Claude Code CLI), overridable per run with `GGA_PROVIDER` (`GGA_PROVIDER=codex git commit …`); it reviews `ts, tsx, js, mjs, css, md`; it excludes generated files (lockfile, Payload types and import map, migrations, `.d.ts`, minified files, `.next`) the third-party agent skills in `.claude/skills/`, which `skills-lock.json` pins by hash, the tesseract.js reader copied into `public/lector/`, which a test compares with its package, and `docs/research/url-map.md`, which `pnpm urls:map` writes; `RULES_FILE` is `GGA_RULES` or else `AGENTS.md`; `STRICT_MODE` treats an ambiguous verdict as a failure; timeout 300 s; PR base branch `main`.
 
 `LEFTHOOK_EXCLUDE=gga git commit …` skips the review once. AGENTS.md forbids skipping hooks (`--no-verify`, `LEFTHOOK=0`, `LEFTHOOK_EXCLUDE`) unless the user asks.
 
@@ -118,7 +118,7 @@ The `changes` job decides which jobs a change needs. On a pull request it lists 
 | Scope | Files | Jobs |
 |---|---|---|
 | `docs` | `docs/`, `openwiki/`, and Markdown anywhere except `src/` and `public/` | `install`, `lint`, `audit` |
-| `offline` | What never enters the build or the E2E and Lighthouse servers: the checklist import scripts under `scripts/import/`, the redirect and links-audit scripts (`scripts/links-audit.ts` and everything under `scripts/links-audit/`), hooks and a few other scripts (the release review and its plan, `changelog` with its plan and PR helpers, `news-plan`, `stale-pages-notice`, `seed-site-copy`, `refresh-game-data`, `dungeon-notes`, `payload-script`, `media-sizes`, `zone-backgrounds`, `create-migration`, `migration-snapshots` and the `build-*` image scripts), `tests/unit`, `tests/integration`, fixtures except the zone backgrounds in `tests/fixtures/zones/` (the E2E and Lighthouse seeds use them, so they run the build, the E2E and the budgets), the Vitest configs (including `vitest.coverage.mts`), ESLint, lefthook, gga and Prettier configs, `.mcp.json`, `skills-lock.json`, `renovate.json`, `.env.example`, `.claude/`, `.railway/` | adds `typecheck`, `unit`, `integration` |
+| `offline` | What never enters the build or the E2E and Lighthouse servers: the checklist import scripts under `scripts/import/`, the redirect and links-audit scripts (`scripts/links-audit.ts` and everything under `scripts/links-audit/`), hooks and a few other scripts (the release review and its plan, `changelog` with its plan and PR helpers, `news-plan`, `stale-pages-notice`, `seed-site-copy`, `refresh-game-data`, `dungeon-notes`, `payload-script`, `media-sizes`, `old-game-images`, `zone-backgrounds`, `create-migration`, `migration-snapshots` and the `build-*` image scripts), `tests/unit`, `tests/integration`, fixtures except the zone backgrounds in `tests/fixtures/zones/` (the E2E and Lighthouse seeds use them, so they run the build, the E2E and the budgets), the Vitest configs (including `vitest.coverage.mts`), ESLint, lefthook, gga and Prettier configs, `.mcp.json`, `skills-lock.json`, `renovate.json`, `.env.example`, `.claude/`, `.railway/` | adds `typecheck`, `unit`, `integration` |
 | `full` | Everything else, including anything unrecognized | adds `build`, `e2e`, `lighthouse` |
 
 A push to `main`, an empty file list or a diff that cannot be computed runs everything (`CI_SCOPE_FULL=1`). The audit runs in every scope, so a new critical advisory blocks every PR. A new script under `scripts/` counts as `full` until it is added to the offline list. If the script writes no `jobs`, the job fails. `tests/unit/ci-scope.test.ts` covers the rules.

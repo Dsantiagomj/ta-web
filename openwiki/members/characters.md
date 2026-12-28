@@ -60,10 +60,10 @@ sources:
     resource: repo://tests/unit/personaje-imports.test.tsx
   - id: openwiki-source-ebec803370c0d09113c9d351
     resource: repo://tests/unit/progress-sync-switch.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # Characters and the active character
@@ -92,9 +92,9 @@ The Personaje tab (`src/app/(frontend)/cuenta/(pestanas)/personaje/page.tsx`, dy
 - the cards are grouped by server under a heading (`serverGroups` in `server-groups.ts`): first an old character created before the server was asked, which has none and whose card asks «Escoge el servidor de tu personaje.», then the active character's server, then the rest alphabetically, each keeping the account's order. When a save or a switch elsewhere moves a card to another group, `regroup` slides it there inside a «personajes» view transition;
 - for a free member, the cards other than the writable one render locked (`locked`): visible but not editable;
 - a lapsed member sees the note «Tu Premium terminó» naming the character that still saves progress;
-- a free member with a character sees a `PremiumLock` slot («Tener más de un personaje es de Premium.»), and a Premium member gets «Crear otro personaje», which opens a creation form and returns focus to the button once saved. At `PREMIUM_PROFILE_LIMIT` the button gives way to the same dashed slot without «Ver Premium», reading «Llegaste al máximo de 99 personajes.», and focus moves there after the last creation.
+- a free member with a character sees a `PremiumLock` slot («Tener más de un personaje es de Premium.»), and a Premium member gets «Crear otro personaje», which opens a creation form and returns focus to the button once saved. When a Premium member saves the first character, `afterFirstCharacter` (`src/lib/members/client/character.ts`) sends the page to the welcome offer `/cuenta/bienvenida?importar=<id>&next=/cuenta/personaje` («¿Ya tienes misiones hechas?», `ImportOffer`), which offers to bring that character's finished quests from Dofus screenshots before coming back; a free member, or one already heading to `/cuenta/importar`, just stays. At `PREMIUM_PROFILE_LIMIT` the button gives way to the same dashed slot without «Ver Premium», reading «Llegaste al máximo de 99 personajes.», and focus moves there after the last creation.
 
-Below the list, `ImportsSection` («Importaciones», a client component) lists the account's imports of browser progress from the last 30 days that changed something, newest first, each with «Deshacer la importación» behind a confirmation dialog; undoing an import into the character this browser is bound to pulls that character's progress again. It also shows the progress this browser set aside («Progreso de este navegador») with «Importar a un personaje», which uploads it to a writable character and clears the stash once it succeeds. The section renders nothing when there are no imports, no stash and no notice. See [Progress sync](progress-sync.md) for the import batches and the undo rule.
+Below the list, `ImportsSection` («Importaciones», a client component, given the account's `premium`) starts, once a character exists, with the entry to «Importar desde Dofus»: for Premium a row with a full-load «Importar» link to `/cuenta/importar`, without Premium a `PremiumLock` reading «Importar tus misiones desde Dofus es de Premium.» (see [Import from Dofus screenshots](dofus-import.md)). It then lists the account's imports of browser progress from the last 30 days that changed something, newest first, each with «Deshacer la importación» behind a confirmation dialog; undoing an import into the character this browser is bound to pulls that character's progress again. It also shows the progress this browser set aside («Progreso de este navegador») with «Importar a un personaje», which uploads it to a writable character and clears the stash once it succeeds. The 30-day undo sentence shows only when there are imports. The section renders nothing only when no character exists and there are no imports, no stash and no notice. See [Progress sync](progress-sync.md) for the import batches and the undo rule.
 
 See [Member screens](member-screens.md) for the rest of `/cuenta`.
 
@@ -128,3 +128,4 @@ On a checklist or the souls checklist, `character-ui.ts` (loaded by `progress-ui
 - [Member screens](member-screens.md)
 - [Premium and billing](premium-and-billing.md)
 - [Team progress](team-progress.md)
+- [Import from Dofus screenshots](dofus-import.md)

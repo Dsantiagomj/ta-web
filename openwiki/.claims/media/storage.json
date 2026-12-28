@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:02aa46c3e3a3443d39c1b0494fe9da4251b2db16b4877d8f1aac4b475c4f069e",
+  "pageVersion": "sha256:7f094439409933339e36f5e0105f4e8e4d3406b2da7cdc44ad336b9771422ad0",
   "claims": [
     {
       "id": "claim_7ea7c2a578564a0784fd3a8664a2173a",
@@ -178,37 +178,41 @@
     },
     {
       "id": "claim_babbbe69b4a84c538ee604f65f000b6e",
-      "statement": "The DofusDB refresh imports achievement icons, item icons and monster images, including every dungeon's bosses, into media once each, keyed dofusdb-<kind>-image:<id> in gameAsset.",
+      "statement": "The game data refresh imports achievement icons, item icons and monster images, including every dungeon's bosses, into media once each, keyed dofusdude-<kind>-image:<id> in gameAsset, and keeps the older dofusdb-<kind>-image:<id> file while the new one cannot be brought.",
       "evidence": [
         {
-          "resource": "repo://src/lib/dofusdb/game-images.ts#L1-L33",
-          "version": "repo-lines-v1:sha256:2251206dc0a7ced7358c89237f70d58c741e211033aebecbae08b736142f9f60:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0OTE4M2FiYjU5NTZlZDI5MjM4NDcyM2FjODdhZDhkZjNjYzY0OGZkMWI1MWM4MjM2YjNlNTZmZDYzY2FjZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NGI2OWNhYjg1ZTIzZGEzMDUyNTM2YTY5Y2JmMWJmNDY1Yjk4NDQ2YWFlMzBmYTkxMDUzNjY4NTI3YTZlYWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwZTQyMzJjNmY2NDE0MmU1ZmIzYTAzNmRjMDk5ZjhmZDhjZTA0Y2YzYjljZjVhNzlmODA5YTQ4OGZlYzkyNWEifQ"
+          "resource": "repo://src/lib/dofusdb/game-images.ts#L1-L35",
+          "version": "repo-lines-v1:sha256:6a3333456cf73d735a1052b7b85a4f4ad520e05581707d6766fdf56404a2a9f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3ZDU5MTY1NmYzM2FjODE2YmQwZTFlNjlkZjBkMGNhMmI4ZTA4YzE0NzliNjJiMWY3ZGIyZTgyYjM1YjNlMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2MTNhYTk4ZjcwNmM5MDUzNDFiM2NlZDk4NTI1NmViOTQxMGQ0OWIwMzVjNGQ4NmJhNDQxYTRjZmVhZWU1NzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4MDYxZWZhYTZhNDU2YzQ2ZmEzMWI1NzdkYTUzZGUyMzM3ZDg3ZWVlYjIwNDU1NzIyNGEwMjcwODJlYmRkYzMifQ"
         },
         {
-          "resource": "repo://src/lib/dofusdb/game-images.ts#L64-L143",
-          "version": "repo-lines-v1:sha256:f6b39f89ce3297539b3f4ef5bb0532d3416f2f89a56689606846959ac5a6eeff:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmNDUxY2VjODIwOTMyNzRkN2FlY2I0OTBhODc5MmVhYjg3OWY0Y2Y5MTQxMjJkYzVlNGI0ZWY0NDQ4YTA3MzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0ODAwZmRhM2FhNzE5NGMyZWUyMDc1M2VkMWRjNDBkMWFmZGI2ZTQxODMwYmM2YTgzMGY0YzA4YzZjMWZlM2UifQ"
+          "resource": "repo://src/lib/dofusdb/game-images.ts#L128-L161",
+          "version": "repo-lines-v1:sha256:bb75e971ded5d5f6a31bdbb02c87136dc79bd022f82605d1a153ab1765415dc0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmYTkzZWM0NmNlMjRkMTA2OTllY2Q0OGI1MDc5YTJjNWE1M2I0MzRhOTM1MWE0YzNmN2MwZWEwZTk1MTEzYjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI0ZmI2YTIxNmQ1ZTU3OGU5MjNjYzczNDQyOTg1Mjc1N2IwZmIwZjRlYmU2ZTU3ZDU4NDEyYzkzOTJmNjI5NzEifQ"
+        },
+        {
+          "resource": "repo://tests/integration/refresh-game-images.test.ts#L181-L203",
+          "version": "repo-lines-v1:sha256:1b9835c8139dc5a1fad254e40a24021e4df47f45b8457f889c439c1fec002d57:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkN2MyZmQ3MDRmNjcxYzhjODAwOWZlN2FiMTk4YjUxNjQ5ZDQ3NTZiYjJiYTg1Mjc3ZThiMTA5NGVkNmRjZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjMGQ2M2ZiMzZiYmMzZjdkNTY1NDQxMjFlMDk0N2VhMGE3N2FmMjU0ZmUwNjg4OGJjNDFjNzQ2ZDIyNmYzMGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1ZTliMmNjOGEwMjJlNWU0NzMwNjYyZDA5MWYxMzE2MTQxZWFiNWE0ZDZlYzViZmNhOGJiYTMxMzdlNzczYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkMjAzY2NkODZmMjM2M2IyODQyMDFjNWQzZTYwOTg2NjNkOWZmNTQ3MzhkNmMzMmM1YjY0ZTVlYTlmYTFlODIifQ"
         }
       ]
     },
     {
       "id": "claim_66408ab843c44cbc90697d5d1f6d0729",
-      "statement": "In the media collection any panel account can upload and edit, only an administrator can delete, and beforeDelete refuses to delete game art with a gameAsset key or an image that a guide, a standalone page, a class or dungeon page, a Torre correction, a checklist, achievement prose, a zone background, the checklists index teaser or the site settings share image uses.",
+      "statement": "In the media collection any panel account can upload and edit, only an administrator can delete, and beforeDelete refuses to delete game art with a gameAsset key or an image that a guide, a standalone page, a class or dungeon page, a Torre correction, a checklist, a zone background, the checklists index teaser or the site settings share image uses, or that sits inside any rich text of a collection or global, found by textImageUses with a Postgres jsonb path query.",
       "evidence": [
         {
           "resource": "repo://src/collections/Media.ts#L51-L62",
           "version": "repo-lines-v1:sha256:3f23b0562378a836ca458bb5745811c3384bfa8a50a06921227a9dc88366a3dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiNGU5NjcwOTJiNTEyMTZkOTQ4OTVjNGUwMTQ1Nzc2ZjdiMTUwMjM5ZTVmZjU1NjdkZjRmMWY4YWE4NzE2MTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkZmQwZDQ5NDM0NGQyZjhhZTQwZTAzMWY1ODIzMjNjZjk4YzcxOWQ1MmQyYmUyNWYzMTczNmUzYmQxNzJmZTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhYzAwYjgyYmY5NDdjNmVlNTIwMjI4MWY2OTVjOTI2NDlkN2YxY2QyNzllZDdlZTVmNGE4OGMyMzAzNTI5MjMifQ"
         },
         {
-          "resource": "repo://src/collections/delete-guard.ts#L126-L136",
-          "version": "repo-lines-v1:sha256:64cdf11a218864e2628c62ef9f114b5cc8b7ff4b69e901a38172ef88809b7c02:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxNzYyM2NjMTdhNjIxNDQ1NjdiNjZiMWFiZjYzZjBlMDE1ZDdkMjNkN2U3NDM4YTIxZmQxZmNlNmQ3Y2Q5MmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmNGEwNDc1NjkwNzMyMDcxMDM5YTc4ZGU1ZmY3NTQwYmQ3MzI1M2IwMTg0ZjFiY2ExMWU0ZDNkMjliNTFmN2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlNjBhMjk5M2E2MmYwMjhhMjJkZWFlZGIzMmVmODNkYjdlYzZhNTIyZjRlYjJhMjAzYTI1NTUzOTFjMTNjYjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5MGFmZjZkYTU1MGEyYzhiOGM5MzU2MTFkODJjZjlkZjEzZDdkNGEyMTdkMDE1ODk0M2M5YWM2NDFmZDk3ZTQifQ"
+          "resource": "repo://src/collections/delete-guard.ts#L180-L257",
+          "version": "repo-lines-v1:sha256:c5bcd0419ebb3ad755c5c3415241c2126f212708bc2ac64b870b4046b55f8b6a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NjI4OWM3Njk1NGI3MTg0OWVmZmM5NWI0YjljYzBhOWM4NWY5YTVlNTcyMjNkNGE5MzQ3Zjc0OTY4YjVkYWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlNGNiOTRlMDYwYWUyY2I1YmVjOGEzNzhjMjljYjEyODc4YTEzMjY1OWFiNGY5M2FlNmQ3NTdmZDQwYTlmMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/collections/delete-guard.ts#L243-L259",
-          "version": "repo-lines-v1:sha256:f36f15e86fff75e2aafa4f1564a8e20ab073fbda143856caab36e90015b84dc2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/collections/delete-guard.ts#L42-L124",
+          "version": "repo-lines-v1:sha256:6ab12b8ed3be455dd053f4b1ef23849ea61e2b2678188bf4f47d73e66ba20012:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZjdhM2ZmYTNjMjQ4YzlmZDgyNjJjZDQzMjBhYzAzMjI2Y2Q3MGZmZjIzMGEyMzM4ZjJmZjE1ZTUyNTA3ZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5ZTI1OTJiYmVkOWUwZjZkYWFkYjA1OGVmY2E0OTZkZWE5NWVlMTI3NDhmZmJjMGVjY2M4NDU0MWQwNmFiMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkOTg3M2MzMjFiZmRhZTU4MzMzMDI2Y2JhNzQwNTI1ZDA1MzA0MGQ4N2QxMDNkYTY3ODljMWUyYzUyM2YzOTYifQ"
         },
         {
-          "resource": "repo://src/collections/delete-guard.ts#L58-L87",
-          "version": "repo-lines-v1:sha256:8eb330b5d6c83c13834d21ad76c3d7bb9c5c791acff473097a2d101489a79c25:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZjdhM2ZmYTNjMjQ4YzlmZDgyNjJjZDQzMjBhYzAzMjI2Y2Q3MGZmZjIzMGEyMzM4ZjJmZjE1ZTUyNTA3ZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NGQ4YzA3MzQyOTg5MzEwMTU3NmQ4OGQ5OTEyN2U4OWQ2ODkxZDNiMTdlODlkZjAyZWM5YWU3MDcwNWQ4YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2ZmUwYTc0ZWQ4OGI0ZjE3MjY2YWZjNWU2YjMxNjMxOGQ0Yjc3N2JjMTMxMWU1YTJlZjUxODVlNWMyMGYzYjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyNjJkOTllNjk5MjU4MTA4NjE4OTMwNDQ2MWUyYWJhNzkwYmYyMjEyZDI3ZGFkMThhOWRiMDcwM2IxYzcyOTMifQ"
+          "resource": "repo://src/collections/text-images.ts#L69-L102",
+          "version": "repo-lines-v1:sha256:d1c4b7a68abd0e023729f692a2b97dd02b26ae365412bb01b0b68c22e972d83c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyNmFhNzhjZWU3NmQ5Y2JiYzBjMjYxNWI0ODRiNzU2N2UzMWU1MDFmNzk4MmI3NjhmZGUxODk1OWI1MDI0N2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -303,8 +307,8 @@
       "statement": "next.config.ts gives /img/* from public the same one-day, week-stale Cache-Control through publicImageHeaders because Next serves public with max-age=0, and it is not immutable because those names carry no hash.",
       "evidence": [
         {
-          "resource": "repo://next.config.ts#L34-L41",
-          "version": "repo-lines-v1:sha256:212fbb60442bd7ba0a57cd24aa8f4d18b67dec09b52515e11edc0f5a7b2641ac:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAyMDY5OTBiMDA5MGRhYzk2NWYwYTMwN2Y5NGEwM2RiMjIwMTY2NzQzOTU4NmI2ZjI0NjVjODY1N2Y5M2U2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY0ZDhjMDczNDI5ODkzMTAxNTc2ZDg4ZDk5MTI3ZTg5ZDY4OTFkM2IxN2U4OWRmMDJlYzlhZTcwNzA1ZDhiZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWYzNmIxOWZmMDcyNjJmZmMxYWQ4Y2VlMTNjNmIxMDk4MjUwMWJlYTRlNWFhOTAyZWQzZjQ5YzQyOGZiMWFkZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjViZGJiMGEyYmM3ODVlMWVjODU4YWZkZjEzMWYxNGRhZWIzZmM2YzZhM2FkYzVlMWExN2NjNWU0OTJiMWMxMyJ9"
+          "resource": "repo://next.config.ts#L35-L43",
+          "version": "repo-lines-v1:sha256:73b4d23a9e88f258bcf3f2532a4394b89c17390a40bc7fd010049375d9673f16:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAyMDY5OTBiMDA5MGRhYzk2NWYwYTMwN2Y5NGEwM2RiMjIwMTY2NzQzOTU4NmI2ZjI0NjVjODY1N2Y5M2U2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY0ZDhjMDczNDI5ODkzMTAxNTc2ZDg4ZDk5MTI3ZTg5ZDY4OTFkM2IxN2U4OWRmMDJlYzlhZTcwNzA1ZDhiZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWYzNmIxOWZmMDcyNjJmZmMxYWQ4Y2VlMTNjNmIxMDk4MjUwMWJlYTRlNWFhOTAyZWQzZjQ5YzQyOGZiMWFkZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjViZGJiMGEyYmM3ODVlMWVjODU4YWZkZjEzMWYxNGRhZWIzZmM2YzZhM2FkYzVlMWExN2NjNWU0OTJiMWMxMyJ9"
         },
         {
           "resource": "repo://src/lib/site/public-image-headers.ts#L1-L18",
@@ -363,8 +367,8 @@
       "statement": "When the unique gameAsset key collides because another request uploaded the same game image at once, gameImageImporter reuses that record instead of counting the image as failed.",
       "evidence": [
         {
-          "resource": "repo://src/lib/dofusdb/game-images.ts#L119-L141",
-          "version": "repo-lines-v1:sha256:0f185dbb1cec38753f553ed57197a3628ddb0ea0d05ba3ac130a84e90e18f554:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljODgyMGYzNzRmMjY1MzY2NzAyNzhjODgwZGI4OTgwMTY5YmZjNDIwNmVkNTM3YmI1M2NjMjJlZGY4NDVmYTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiNDkyOTViYWNmMjJmYzE0MjQ4MzMzMjkxNDVhYTBjYjFmZmQxMjQ5OTMwNDllZDBjYWE3YjYxODFiNTA5ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0ZTFiMmM2MzRkY2ExMjBjYTEwODQ0ZWU3NjY4YzE2NWEwNmFlNzA4Y2MwYzM5MDliNTNhN2M5NjE0MWVkZTgifQ"
+          "resource": "repo://src/lib/dofusdb/game-images.ts#L104-L126",
+          "version": "repo-lines-v1:sha256:40d3911c7eb2b28f5b47f22d42a25f47837bb0f26078f916c5b89835b186f3e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiYmIxYzcyN2QwYmYxMmJmNTIwYWRkZTMxZDVmMjg3MzU5OWRkNDAyYjFjZDc5YWFhODE1ZmE1YTc5NzRiMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmM2NkOTZiMDM1NDNkNDM5YThjMzY0N2ZjZmNiZjA5NTUwMjBiMjk3YmY4MzM5MmE3NzJmYWJhZjU0ODAyYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlNjk4YjgxMGY2NjIxZmQ0NTg1NDQ5M2Y5NjUxZjY5MTM2Nzk4MmMzNjA5NjhkZmQyMjdhZWMwNzcwZjNhMjcifQ"
         }
       ]
     },
@@ -373,8 +377,8 @@
       "statement": "The game image refresh also imports icons for items named in Necesitás notes, quest reward notes and Dofus guide Recompensas, resolving the names to catalog items with readNoteItems.",
       "evidence": [
         {
-          "resource": "repo://src/lib/dofusdb/game-images.ts#L366-L390",
-          "version": "repo-lines-v1:sha256:fe205debd5c1bbd1acb284c4d746b8aafcef3686ffdfd2b45571aa60f00c699e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljMmQ2ZTg2MDhiMjk5YzhiZDU2YjQ5ZWRjOTNhYzljODE2ODlhNmE2MjMxYzE0YzEyN2ZhOTYxOGY4MDkwZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5ZTRhNTM1NTZmYzI3MzRhMjk1MGE2NzM4MDI4YTM5NjJmODQ0MGZhMWRhYjAyMTQ4ZTMzNjllMTcwYTQyYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyZTUxMzViNGVhMDg4ZjUzMWVhNmYyMmJkZTY1MTMxNGIyZGZiZjY5OWMzZTY0MWJiOGYzY2Y5YTRlMDBlOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmNGQwMWY0ZjQ1MDZhMGM5ZWU3ODA5ZGFlZmMxYzU0ZTBjNjdiNzg0OWJlZjE2Mjc3YzU4MWUwZmYyZjljNjcifQ"
+          "resource": "repo://src/lib/dofusdb/game-images.ts#L392-L445",
+          "version": "repo-lines-v1:sha256:132acd8bf62373d2a42a4849b905619e8872a6fc14c72db2aa5ecff79ac16d9d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYmZhZTdjZGYzMzljMzZmMDAxZTI3MjVkNzkyZjgxMDI1OTM0MDlhMTI3YTE4ODZlZGFmMjRiZGI0MDY0NGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMzEyNGUyNmE4ODNhOTE0ZDc2ZjA1Nzc1ZTEzY2NmZjg2NjVhOWNmYTliOTg3Y2RjNzk5OGE3YTJkNGJmMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0OTk0NmU5OWJlMjk1OTk3MDFmYjVmZmE4Nzc2MmNiOWY3MDljNTAzNWVkNTQ4ZmI2MmE5ZjhkODA2ODIwNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5OTUwNjM4NmI2ODljNDU1YWRlYmFjN2ViY2JkZjFkZDliZmExODE1YmVjNjAwYzI3NWIxNjFjYzI2NGIzZTUifQ"
         }
       ]
     },
@@ -401,18 +405,36 @@
       "statement": "gameImageTargets reads quests, achievements, achievement pages and the other collections page by page, 100 documents at a time sorted by id through allDocs, instead of one unpaginated response.",
       "evidence": [
         {
-          "resource": "repo://src/lib/dofusdb/game-images.ts#L251-L271",
-          "version": "repo-lines-v1:sha256:8d195468ec0713cf392643c4bbfc7c4a81f6190f8bf354bfcfe5dbc194cebe2c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNjdmMjE2ZDczNjc3YWUxMmJmOGZiZDUyNjMxZjBhNTE0MmYyZTQ0NGYzNGRjNWQ2YTJkZDY5YTY4NDFhZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmMTVjMTAwNjQ0OGI1YjEwNmVkYTgyNTFkOTJmY2M5YjM3ZDQ0YTZlZTNhNTNhOTU0ODBlNTljMThjZGEyMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdjZTQxMjVlYjg0YmZiMDdlYzNmNDc0NzU0MDRkNzg2ZjJmMDZhODIwNmMxYjFjZGU0ZDRkMjMxMTY0YzA4MzUifQ"
+          "resource": "repo://src/lib/dofusdb/game-images.ts#L305-L325",
+          "version": "repo-lines-v1:sha256:85e4deab8d1dc6531e4f0af6654181b7c041cbcb0ae3576a93df6997363a06a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyZjE0ODk3NTM2ZWE0NmIwOWNjYTZiZTBkYTE2ZmU3NTMyZWE3YWUxM2Y4YzAyYzNlYmNiMWY1NzMxMjM3M2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxMTQ1YTE0OTA1M2I1ZDZkMDYyNTQ2OTc3ZjY0ZDVmNmZlNTU4MGUxMDBhMzdiOTIxNzFhNjljM2I0ZWFkMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViZjFlYmEyNzdhYjk2ZWE2NzJkNjYyM2IyZWM2MWVhMGE3MjY2MTI2OWM4ZWY2NTBiMzg5OTA5ODJiM2VhNjMifQ"
         },
         {
-          "resource": "repo://src/lib/dofusdb/game-images.ts#L283-L402",
-          "version": "repo-lines-v1:sha256:a41b6fe7b7ae5a5af458a6d19ca09f1dd4e816c7084558ab846cd5122fd67c3a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzYTBjOWRhYjMyOTNlMmE3N2I1MjZlNjk5OTRkMTQ5YzFlMDk5N2E0M2Y0Y2ViNzJlMDE3NmQ5MTBhMmUwYmQ0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4ZjU2MzE1ODIxYjc3Njk1NTRiYThmOGRkYWMzMjYxOGY5ODZjYjM3N2UyMDkwNjg5NTM1ZWRmYTNlYTFjM2JiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/lib/dofusdb/game-images.ts#L326-L460",
+          "version": "repo-lines-v1:sha256:cf22bfedca01fa6bd299f5f6c8c6f82bfb740951cdeb9c63860c4ef83df18c9e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzYTBjOWRhYjMyOTNlMmE3N2I1MjZlNjk5OTRkMTQ5YzFlMDk5N2E0M2Y0Y2ViNzJlMDE3NmQ5MTBhMmUwYmQ0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4ZjU2MzE1ODIxYjc3Njk1NTRiYThmOGRkYWMzMjYxOGY5ODZjYjM3N2UyMDkwNjg5NTM1ZWRmYTNlYTFjM2JiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_86f3181e574d45ba8d4ad0bb1fafd222",
+      "statement": "pnpm media:old-icons deletes the old dofusdb-<kind>-image icons that no foreign key or rich text uses, in rows or old versions, only once their dofusdude replacement has been in Media for 30 days; without --apply it only counts, and a delete the guard refuses with 409 keeps that icon while any other error stops the run.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/old-game-images.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:ff219fd0f082f6c513a21fa89d909316492145cb37dc935841a10516f2346612:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNDk0Y2VlZTM3ZjQzYjk3Nzk4ZDVkNDkzNTJjYzJiYjZmNWVmNTE1YTA0MDAyNDFlOTVhY2RhZmJjYjViYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0OTkxNGU4NDkxZjE1NGQ3NDA5ZmI4ZjMzNzA2MzUwNzE0ZDBjOTM2NmQyYzcyMGUxYjI4ZGZjOTYxNGZlNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzOGMzYTI5Zjk0ZTY2NjFkN2UwNzJiM2ZiYTM3MjBjMzExODI0NTcyZjZhZTU2MDg3MzIzNGJkMGVjZjk5MjEifQ"
+        },
+        {
+          "resource": "repo://src/lib/dofusdb/old-game-images.ts#L1-L126",
+          "version": "repo-lines-v1:sha256:bbcf908adc16b4c8ccdb39686f80902a357c512a825a4fdf51fa2ce43591717d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2NDczM2JiOTc0NDM3ZDMyN2U4Mjg4N2VmOWM4MzVmNzFhYzA4YjYwNWIxMWU2MWJlYmY1MjQwMjUyMzFhYjViIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/integration/old-game-images.test.ts#L134-L160",
+          "version": "repo-lines-v1:sha256:2921c09c9702d9be73e8f24fbfc7fe125475b15c3b032ac7409597b6bba0a0d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyMjk0NDhhOTE2ODVhNzBhNGYwYzlhMmUyOTFjNzMxOGQwZjljYjQ0OTY1NmFkODdmZjhmNmI5Y2MzMzUzNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0NzVlOTRhOTA0YWM0OWIzMTU0ZDQ2NzJhNjZlODYyOWI4NmRhYzc0ZTNlMjkzN2JlNjkyN2FlM2RhMTFjNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiNzZjOGFmMWU3NTg5ODgzNjBhYzA5MjE3MDU3MGQ3Mzc5ZTc3NWIxZjQ4MTU5ZGI4Y2YxZWVkNzMwZWRmM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmMjFhYTlhNWZjNjM1MTQwYzc1OGU4YmU5ZjllNzRlMjU5MTFmY2ZlZjkxMzdlOGJjODcxMDM4YTJlM2VmNjMifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-27T09:00:26.865Z"
+    "at": "2026-12-28T09:00:29.921Z"
   }
 }

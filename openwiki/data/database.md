@@ -180,6 +180,12 @@ sources:
     resource: repo://src/migrations/20261225_022234_nombres_claves_externas.ts
   - id: openwiki-source-0eeff596fad7eb32d72d486c
     resource: repo://src/migrations/20261226_165241_quitar_member_step_note.ts
+  - id: openwiki-source-7f3fe92b23a30e3f7b237eae
+    resource: repo://src/migrations/20261227_144941_checklist_step_title.ts
+  - id: openwiki-source-41d6afd2784d387a59f58b18
+    resource: repo://src/migrations/20261227_203638_items_type_name.ts
+  - id: openwiki-source-48464aecb777ee13d40d9c29
+    resource: repo://src/migrations/20261227_232952_needs_from_guides.ts
   - id: openwiki-source-c306fbe28866186a2df852b4
     resource: repo://src/migrations/index.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
@@ -206,10 +212,10 @@ sources:
     resource: repo://tests/unit/railway-config.test.ts
   - id: openwiki-source-3cc3bac17c893a0f803fb3a1
     resource: repo://tests/unit/wait-for-database.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # Database and migrations
@@ -278,11 +284,12 @@ This means E2E and CI exercise the same path as production: an empty database pl
 
 ## Migrations
 
-Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`). Payload also writes a `.json` snapshot of the schema next to each new migration, but it only reads the newest one to compute the next diff, so the repository keeps only that one: `pnpm migrate:create` (`scripts/create-migration.ts`) runs `payload migrate:create` and then `pruneMigrationSnapshots` (`scripts/migration-snapshots.ts`) deletes every older snapshot. `tests/unit/migration-snapshots.test.ts` fails with more than one snapshot (two branches that each created a migration: the second drops its own, rebases and creates it again), and `tests/integration/migration-snapshot.test.ts` runs the same Drizzle Kit diff as `migrate:create` between the snapshot and the code's schema and expects it to be empty. There are one hundred and two migrations today:
+Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`). Payload also writes a `.json` snapshot of the schema next to each new migration, but it only reads the newest one to compute the next diff, so the repository keeps only that one: `pnpm migrate:create` (`scripts/create-migration.ts`) runs `payload migrate:create` and then `pruneMigrationSnapshots` (`scripts/migration-snapshots.ts`) deletes every older snapshot. `tests/unit/migration-snapshots.test.ts` fails with more than one snapshot (two branches that each created a migration: the second drops its own, rebases and creates it again), and `tests/integration/migration-snapshot.test.ts` runs the same Drizzle Kit diff as `migrate:create` between the snapshot and the code's schema and expects it to be empty. There are one hundred and five migrations today:
 
 - `20261103_030359_initial` creates the `users`, `users_sessions`, `media`, `media_variants`, `media_locales` and Payload system tables (`payload_kv`, `payload_locked_documents`, `payload_preferences`, `payload_migrations` and their relation tables).
 - `20261104_070541_quests` adds the [quests collection](../cms/collections.md): `quests` with a unique index on `dofus_id`, `quests_locales`, `quests_rels` (for `prerequisites`), `quests_start_positions` and `quests_start_positions_locales`, plus a `quests_id` column on `payload_locked_documents_rels`. Its `down` drops all of them. It does not drop the `payload_locked_documents_rels_quests_fk` constraint separately, because `DROP TABLE "quests" CASCADE` already removes it and a second drop would make the rollback fail.
 - `20261104_124207_quest_guides` adds the [quest guides collection](../cms/collections.md): `quest_guides` with a unique index on `slug` and a `_status` enum defaulting to `draft`, `quest_guides_locales`, `quest_guides_rels` (for the guide's quests, later replaced by a single column), one table plus a `_locales` table per [body block](../cms/blocks.md) type (`quest_guides_blocks_rich_text`, `_image`, `_video`, `_callout`), and the matching version tables under `_quest_guides_v*`, plus a `quest_guides_id` column on `payload_locked_documents_rels`. Payload generated its `down` with the same redundant drop of `payload_locked_documents_rels_quest_guides_fk` as the quests migration; it was removed for the same reason, and a comment in the `down` records it.
+<!-- openwiki: broken internal link [../cms/collections.md#items-and-monsters-dofusdb-catalog-data] heading anchor "items-and-monsters-dofusdb-catalog-data" does not exist in "../cms/collections.md". Fix the href or restore the target, then delete this comment. -->
 - `20261104_174941_dofusdb_items_rewards` adds the [items and monsters collections](../cms/collections.md#items-and-monsters-dofusdb-catalog-data) and the quests' `rewards` and `needs` groups: `items` and `monsters`, each with a unique index on `dofus_id` and a `_locales` table for `name`; the array tables `quests_rewards_items`, `quests_needs_items` and `quests_needs_monsters`, whose `item_id` or `monster_id` references `items` or `monsters`; `quests_numbers`, where Payload stores the `hasMany` number fields (`emoteIds`, `spellIds`, `titleIds`, `jobIds`) keyed by `path`; and the columns `rewards_experience`, `rewards_kamas` and `needs_walks_maps` on `quests`, plus `items_id` and `monsters_id` on `payload_locked_documents_rels`. Payload generated its `down` with redundant drops of `payload_locked_documents_rels_items_fk` and `payload_locked_documents_rels_monsters_fk`; they were removed because `DROP TABLE "items" CASCADE` and `DROP TABLE "monsters" CASCADE` already remove them, and a comment in the `down` records it.
 - `20261104_192809_dofusdb_item_supertype` adds the nullable numeric `super_type_id` column to `items` for the items' DofusDB supertype; its `down` drops the column.
 - `20261104_195910_needs_list` turns a quest guide's "Necesitarás" from text into an item list plus notes (see [Collections and access](../cms/collections.md#the-summary-and-its-needs-list)). It creates `quest_guides_summary_needs_items` and its version twin `_quest_guides_v_version_summary_needs_items` (`_order`, `_parent_id`, `item_id` referencing `items` with `ON DELETE set null`, `quantity` defaulting to 1), and renames the localized text column instead of dropping it: `quest_guides_locales.summary_needs` becomes `summary_needs_notes` and `_quest_guides_v_locales.version_summary_needs` becomes `version_summary_needs_notes`. Existing guides and versions keep their text, per locale, as notes. Its `down` drops both list tables and renames the columns back, so the notes return to the old text column but **the item rows are lost**: the earlier schema has nowhere to store them. A comment at the top of the file says so.
@@ -365,6 +372,9 @@ Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`
   - `20261225_084755_navegacion_comunidad` and `20261225_084800_navegacion_comunidad_fila`: the Comunidad section of «Navegación», added in two steps like Juegos (see [Site settings, index texts and navigation](../cms/site-copy.md)).
   - `20261226_165241_quitar_member_step_note`: first copies into `member_note` the notes the previous version wrote to `member_step_note` after the `member_note` copy ran (`LATE_NOTES_TO_ACCOUNT`, joined with the account's note newest first, without repeating a text already there), then drops `member_step_note`. Its `down` recreates the table empty; the rows are not recovered.
   - `20261226_194500_legal_texts_overlay_settings`, `20261227_000500_legal_texts_checklist_settings` and `20261227_013000_legal_texts_checklist_settings_row`: content only, like the other legal text migrations, with the texts for the overlay and checklist settings stored in the browser.
+  - `20261227_144941_checklist_step_title`: the localized `title` column of a checklist step («Título del paso») in `checklists_steps_locales` and its version twin; its `down` drops both.
+  - `20261227_203638_items_type_name`: the nullable `items.type_name` column, the item type's name the game data refresh copies from the dofusdude release (see [Game data refresh](dofusdb-refresh.md)); its `down` drops it.
+  - `20261227_232952_needs_from_guides`: adds `checklists.needs_from_guides` and the step need rows' `hidden` flag («No mostrar»), with their version twins, drops the default of 1 from the need rows' `quantity`, and then sets `needs_from_guides` to false on every saved checklist and version, so the checklists that already store their whole list keep it until each one keeps only its exceptions (see [Needs from guides](../checklists/needs-from-guides.md)). Its `down` restores the default and drops the columns.
 
 ### Member account tables
 

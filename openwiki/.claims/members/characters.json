@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ce6438840a5234fc215cae2e6de8b5ae046f4d8ca370fddbb2394305deb746ea",
+  "pageVersion": "sha256:99459376a3ff733d685348661bb3ea6332ca5f62968b7eb6f8b91073e328c224",
   "claims": [
     {
       "id": "claim_38e6226d8ee0495fa417c4bec3107d25",
@@ -65,12 +65,12 @@
       "statement": "/cuenta/personaje renders one card per character, locks the cards other than the writable one for a free member, shows a «Tu Premium terminó» note naming the writable character to a lapsed member, a PremiumLock slot to a free member with a character, and «Crear otro personaje» to a Premium member, replaced by a cap notice at PREMIUM_PROFILE_LIMIT.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/cuenta/(pestanas)/personaje/page.tsx#L1-L40",
-          "version": "repo-lines-v1:sha256:2826f3cace387e82b512ca35dcd8e29ef1b5aac34ad684177250e616c700acf1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2MTU5MGE1ZGJiMDY0NGY2NDg5ZjFlYTU4ZGEzZDYyNjM1OGYxNTZhNGRiNzg1OTQxNGY2YmUzNjgzOWEyYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/cuenta/(pestanas)/personaje/page.tsx#L1-L41",
+          "version": "repo-lines-v1:sha256:881d4a35ce12743716dee316ef5cf7feb109018a6d998eb8a67a59dbca2a148a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2MTU5MGE1ZGJiMDY0NGY2NDg5ZjFlYTU4ZGEzZDYyNjM1OGYxNTZhNGRiNzg1OTQxNGY2YmUzNjgzOWEyYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/components/members/personaje/PersonajesList.tsx#L26-L227",
-          "version": "repo-lines-v1:sha256:42bed2fd281cd3accd31a754ab64148d3e8e3eaa0e3ec9c610ad502303ac9530:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlYWYyMmNmMDczMjU5MmMyNDcxNDFjYmU2MWVmYTExMDEyNjEyZjVhMzEyMmI5YWY5YmJhZjUyZjU3MjRkMTk0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiMjJiNzdjZDE5MzYxNTQ0MGFlZTI5ZDhiODg2Y2RhMGYxN2VjZGY0Y2IzMWNkMDBlMDJiNTljZDg3MjkxNTg5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/components/members/personaje/PersonajesList.tsx#L26-L239",
+          "version": "repo-lines-v1:sha256:7332baa2db797071f55b518f8f2b2e4d5b0f59d6f9c2f6809f407ef4efea8724:eyJzZWxlY3RlZExpbmVDb3VudCI6MjE0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzM2Q5YzI4MTk2ZDdhYWU3NmQxZjI3ODA2NWM5ZDAzNDJmZWJlYmMxNmM5NmE2NGU5ZGE0NWRlZDhhYmI2NzkzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxMDA1YjRkMDI4OGIwOWYwZDRiMmZkYWZkNTM2Mjg3NDJlZTc0OGMzM2M3M2FkM2RkZjdjZGYxZmMxNWE4OGE1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -148,19 +148,19 @@
     },
     {
       "id": "claim_c7c61f793cc44b5082627c7407eb1efa",
-      "statement": "Below the character list, ImportsSection lists the account's progress imports that changed something, newest first, offers «Deshacer la importación» behind a dialog (pulling the bound character again when the undone batch was imported into it), offers importing this browser's set-aside progress into a writable character, and renders nothing when there are no imports, no stash and no notice.",
+      "statement": "Below the character list, ImportsSection offers, once a character exists, «Importar desde Dofus» linking to /cuenta/importar for Premium or a PremiumLock without it, lists the account's progress imports that changed something, newest first, offers «Deshacer la importación» behind a dialog (pulling the bound character again when the undone batch was imported into it), offers importing this browser's set-aside progress into a writable character, and renders nothing only when there is no character, no import, no stash and no notice.",
       "evidence": [
         {
-          "resource": "repo://src/components/members/personaje/ImportsSection.tsx#L1-L303",
-          "version": "repo-lines-v1:sha256:9fd4b8d37883dcde3d26bdcd85afe1e04bd347b8ff145167f4e1e96b97cadb81:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkNjY0ZTAwZWE1N2VjMzlkODhmYzNmNjkzNGM0YjcwOTFkYjA1NmE2YzJkNWIxMWE5NzEyMzAwZDA2ZjhkMjNjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/components/members/personaje/ImportsSection.tsx#L1-L312",
+          "version": "repo-lines-v1:sha256:f510b5f70f85208281404e4a8aacb9640f281ca8349eec7b45a71edb6061a692:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkNjY0ZTAwZWE1N2VjMzlkODhmYzNmNjkzNGM0YjcwOTFkYjA1NmE2YzJkNWIxMWE5NzEyMzAwZDA2ZjhkMjNjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://src/lib/members/progress-imports.ts#L163-L200",
           "version": "repo-lines-v1:sha256:8f0c23f58d5574d0f8d0083213bad400619625b97c916ad4c95a340b11f3f2ef:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExMjU2MmE0YWI4ZjlmZjYxMDViOTRlMDVlZDFjMzY5ZDc0NDA3NDMwNzU4MjJiMWEyZDMyZjUwYmU5NmMwOGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5MThmZmMyZGI0NjU4NzQ2YjA5NTc4NWJhN2EzMjYyM2E3YmU5MDVlYjE5ZWQ1NWFmODU1OTA2YjI4MjQ5MmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiZjgxYjQxNjMxNTZmYmZiNjdmYTk2Mjk3ZGJjMmQwMGFkMDIxOTA5ZmUxZDk1YzE1MzMyODY4MTdjMmUxYzcifQ"
         },
         {
-          "resource": "repo://tests/unit/personaje-imports.test.tsx",
-          "version": "repo-file-v1:sha256:1ccd131aea2cb30cb2d4871829721bed37cd06b8634c595c03b6a528a1acc023"
+          "resource": "repo://tests/unit/personaje-imports.test.tsx#L80-L120",
+          "version": "repo-lines-v1:sha256:d962d7211621b4146e525b340a96d844561d0bf32956d385fb55408f8f710aa6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2YWI5MWRiMWE4YmQxYWViZTZmZDY0MWYzYmRlOTRiYzI2NDRlMDMwMDhiN2YyYmQwNjhjZjNmNzdhMTM5YzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzNTllMTI5YjcyOWEwZDA2MmQ3ZmJkOTE2MWMzMGZkOTcxMWQwOTc2YzIxZGQzYTdmM2I3MDNlMzA4NzZjZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0NmJhNDYzYWMwM2JmNmRjMWZlZTJkOWZmMmM3MjllMGIwNjBkMDEzNjc5MGQzNTgwMWQwM2Y1ODY0MGM3YmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkMTBjODQ2ZGVmMGQxM2QxMjAyNjQ1OTc0ODg3NTM2NDA2MjYwMjkyNGFlMTNlNWYyNWUxODQzODE5MGJjZmIifQ"
         }
       ]
     },
@@ -281,10 +281,24 @@
           "version": "repo-lines-v1:sha256:b2023efc21d764c4b18e1e3833fa4f07e5da4b8d15505efe30896ebad3a4a4a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0MjJlNjcxMmJmYTYwYzVhZjNjOGEyMGNlY2JlYzNmMjc2ODFmN2ZjNjFhYTJmMDhjYTZiOGEyYzZhMzMxMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1OTBlNjNlZDA4ZmE2MzNjNzgwNGU5ZTRmZDUyNmZmMDJlNzMxNzFiNzY1ZDNiMTg5Mzc0YmNjZjM5YTE4NjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjBlNmY2NTVmYzgzOGM1MzU0Y2Y2ZTljMDA1MWEyNmQ2Y2NlODUxYzNmZjgxYjUwN2RjZTE1MjM1ODFiN2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyNDA0OTAwMDA5NTZmYzg2ZGI3NzMxY2UwOGRmZjU0ZmMwYjVhM2IwYzllMjMwMDI5NzFjZjhkZjhiNjAxZTIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_72411313aa6c4388a93f7563444d2e35",
+      "statement": "When a Premium member saves the first character on /cuenta/personaje, afterFirstCharacter sends the page to /cuenta/bienvenida with importar set to that character and next back to /cuenta/personaje, offering to import its quests from Dofus; a free member, or one already heading to /cuenta/importar, stays.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/members/personaje/PersonajesList.tsx#L147-L153",
+          "version": "repo-lines-v1:sha256:a02b8d27602e3b0472aa09b40880a7eb2d31ffd9b4de3e2f42f1ca2554f4a96e:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQ3ODkxZGEzZmYyZjc2ZTM0NDdkMTkxN2MzNDQ2NTc2ZWNjZDczYzgzNDM3M2EzZDZjYmYyNjUzMmM1NTg4MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGJmMzlhODcyMzY3MGViMGExYWZiYTEzNmExOTBhMzcyNzM3NmMyYmZkMDExZjBmZWEyMTM1NzU1YjRmOGQ2MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDk2YTRhZDdiMDQ0OGRhYmEwYTFjYjVlMjAzNTIwN2UzY2EwMjQ5MDJmZmFlOTljMDk2ZDA1NDM4NzZmMzgwZSJ9"
+        },
+        {
+          "resource": "repo://src/lib/members/client/character.ts#L13-L49",
+          "version": "repo-lines-v1:sha256:7c2ccf9bcdcd1141f5b1bc0cffe86a3e715d81a1db0ba0dd4b055c5cc9e83e92:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YzI5MTljZWMzMzQyMmJlYjI5ODMwYzgzZTg0Yzg2NzBjZGIxNmE1MTZlZmY4NTNmNmY4MWQ5ZDA4ZTlmYTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM3YjI0ODliM2VlYThhYzhjY2I3NDkwMTc2NTEzNTBmODU0OWQ4MDA1ZWMwYTU4ZjcwNGIwYTI1ZGE5MDVlZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ODIxYzcxNDJiYjQ3YTk5YzI3OGE2MGVmYjQ3NjczYzZkZDdhZWNmMjkzMjk0ODFlODk3NTRiZjNhZjkzZDMifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-28T09:00:29.921Z"
   }
 }

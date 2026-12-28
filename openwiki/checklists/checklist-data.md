@@ -32,6 +32,8 @@ sources:
     resource: repo://src/components/checklist-admin/card-preview.ts
   - id: openwiki-source-32333eb2cc7b26611e0b6e10
     resource: repo://src/lib/checklists/step-ids.ts
+  - id: openwiki-source-992ddc3026bcb456bd713c77
+    resource: repo://src/lib/checklists/step-name.ts
   - id: openwiki-source-08cbe0247863351418b06e35
     resource: repo://src/lib/checklists/strings.ts
   - id: openwiki-source-a331719c7f25e94cf8d965c3
@@ -40,16 +42,20 @@ sources:
     resource: repo://src/migrations/20261203_145814_checklist_segment_guide.ts
   - id: openwiki-source-a84e51252454f3015198eb77
     resource: repo://src/migrations/20261221_140755_necesitaras_grupo_recursos.ts
+  - id: openwiki-source-7f3fe92b23a30e3f7b237eae
+    resource: repo://src/migrations/20261227_144941_checklist_step_title.ts
+  - id: openwiki-source-48464aecb777ee13d40d9c29
+    resource: repo://src/migrations/20261227_232952_needs_from_guides.ts
   - id: openwiki-source-7a4e3f6c5cd439edff79c99b
     resource: repo://tests/integration/import-checklists.test.ts
   - id: openwiki-source-1838dfcf9a1e322be50c043a
     resource: repo://tests/unit/checklists-collection.test.ts
   - id: openwiki-source-7b3622645d9508310c14db47
     resource: repo://tests/unit/next-config.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # Checklist data and import
@@ -83,6 +89,7 @@ Checklists live in the `checklists` collection (`src/collections/Checklists.ts`)
 | `steps` | The route itself (below) |
 | `completedBy` | «Misiones que se terminan solas»: quests the game completes on its own when all the listed quests are done («Bienvenido a Frigost»); they show as done without ticking |
 | `legacy` | Hidden: what the progress migration needs from the old checklist (key prefix, classic keys, guide version, old step numbering, item keys that moved, and `genericQuests`, which maps old generic rows to their first quest) |
+| `needsFromGuides` | Hidden: whether the steps' «Necesitarás» comes from the quests' guides. A new checklist gets it on (the default is a function, so a row written without it stays off); migration `20261227_232952_needs_from_guides` set it off on every checklist that already existed, which keep their full stored lists until their rows are cut down to the exceptions |
 | `importSnapshot` | Hidden: what the loader last wrote. Only an admin can change it and only panel accounts read it (`importMarkerAccess`) |
 
 The form is arranged for Torre (S4 of the panel writing work): `name` on top and `slug` in the sidebar stay always visible, and every other field sits in four unnamed tabs built by `documentTabs` with `placeInTabs`: «Pasos» (`stepOutline`, `steps`, `completedBy`), «Antes de empezar» (`prerequisites`), «Tarjeta del índice» (`card`) and «Ajustes» (`description`, `dofusGuide`, `kind`, `ambience`, `soulsQuest`, `soulOverrides`, `order`, and `legacyHref` folded by `foldTechnical`). Above them a `DocContext` field says what a checklist is and where it shows (its page `/<slug>`, the `/checklists` index and the Dofus menu). Tabs and collapsibles have no name, so the stored data is the same as before. The panel strings are `checklistStrings.panel` in `src/lib/checklists/strings.ts`.
@@ -97,9 +104,9 @@ A step's fields sit in five unnamed tabs (`placeInTabs` in `src/collections/fiel
 
 | Tab | Fields |
 |---|---|
-| «Texto» | `section`, `zone`, `segments`, `note` |
+| «Texto» | `title`, `section`, `zone`, `segments`, `note` |
 | «Misiones» | `quests`, `achievements`, `bosses`, `captures`, `dofus` |
-| «Necesitarás» | `needs` |
+| «Necesitarás» | `guideNeeds` (a `ui` field: what the guides of the step's quests ask for, read-only), `needs` |
 | «Relación con otros pasos» | a `PanelNote` explaining quests that go on in another step, `closes`, `updates` |
 | «Imágenes» | `banner`, `icon`, `figure` |
 
@@ -112,15 +119,18 @@ Above the tabs, «Así se verá» (`StepPreview`, a `ui` field that saves nothin
   - the guide's callouts: «Nota» (`note`), «Consejo» (`tip`), «Hay que hacerlo» (`must`) and «Incluye» (`includes`).
 - **`closes`** («También termina») and **`updates`** («Avanza los pasos»): steps whose quests this step finishes without a resolve segment, or advances without finishing (those steps show «Se retoma en el paso N»).
 - **`section`** («Empieza un tramo», 2026-11-29): an optional group with a localized `title` («Nivel 1 a 20 · Incarnam») and an optional `intro`. A step with a title opens a section of the step list, and the following steps stay in it until the next step with a title. The section lives on the step, so it moves with it when Torre reorders steps; an empty title leaves the step in the previous section (see [Checklist page](checklist-page.md)).
+- **`title`** («Título del paso», 2026-12-27, migration `20261227_144941_checklist_step_title`): optional, localized. `stepName` (`src/lib/checklists/step-name.ts`) gives the step's name in the list, the board and the panel's «Así se verá» from it; when it is empty, the name comes from the text: the achievement it quotes («Logro "…"» or «Logro «…»») or else its first sentence. Writing a title does not change the text.
 - **`zone`**: Torre's grouping in the step list («Anutropía»). It is not always where the step's quests start.
 - **`note`**: optional rich text.
 - **`achievements`**: achievements the step advances, whole («Completo»), only some of their quests («Solo algunas misiones») or up to one («Hasta una misión»), with the quest positions in `on`.
 - **`quests`**: the quests of the step, each «Obligatoria», «Opcional» or «Solo tomarla», with an optional `note`. A row that any of several quests satisfies (the class quest, one per alignment) has a `label` shown instead of the quest's name and the other quests in `alternatives`. An optional quest may name the step that finishes it (`optionalDoneBy`).
-- **`needs`** («Necesitarás»): rows that are a game `item` (with the «Buscar en DofusDB» picker under it, see [DofusDB item picker](../cms/dofusdb-item-picker.md)) or, when the thing is not an item (kamas, a spell), a text `label`, with a quantity and:
+- **`needs`** («Necesitarás»): rows that are a game `item` (with the «Buscar un objeto» picker under it, see [Item picker](../cms/dofusdb-item-picker.md)) or, when the thing is not an item (kamas, a spell), a text `label`, with a quantity and:
   - `alternatives` («O también»): other options with their own quantity («Pandaburg o Pandapils»);
   - a `note`, a `category` (`resources`, `consumables`, `equipment`, `souls`, `creatures`, `cosmetics`) and an optional `group` inside it («Misión opcional»). A new row starts in `resources` («Recursos»), in the steps and in the prerequisites alike: a row left without a category shows under «Otros», and Torre's new items kept landing there by accident. Migration `20261221_140755_necesitaras_grupo_recursos` sets the same column default on the four tables (`checklists_steps_needs`, `checklists_pre_needs` and their version tables);
   - `countsInTotal`, and `reusable` («Se conserva»: the totals take the largest quantity instead of the sum);
   - the `quests` that need it.
+
+  In a checklist with `needsFromGuides` on, a step's `needs` rows are only Torre's exceptions: what each quest asks for is read from the quest's published guide when the page is built, and the stored rows are merged on top (see [Step needs from quest guides](needs-from-guides.md)). For that, a step row has no default quantity and may leave it empty (the guides' quantity when its quests appear alone in this checklist, else one), its `quests` override what those quests' guides ask for that item, and a step row adds `hidden` («No mostrar»), which keeps the item out even when a guide asks for it. The prerequisite rows and the «O también» options keep a required quantity that defaults to 1. Above the rows, the `guideNeeds` field (`StepGuideNeeds`) shows what the guides ask for.
   The loader never drops a row: what does not match an item stays as text.
 - **`captures`** («Almas para el Ocre»): the bosses whose soul is captured in this step for the Dofus Ocre, set by hand rather than deduced from `bosses`, because many steps name a dungeon that is cleared in another one. The step shows the soul stone it needs (`src/lib/checklists/soul-stones.ts`) and a box that also ticks the soul in the Ocre checklist; a monster the Ocre does not ask for is not shown. It has no migration of its own: Payload stores it in `checklists_rels.monsters_id`, which `bosses` already uses, told apart by its path. `pnpm import:checklist-captures` fills it on the progression checklist (see [Progression checklist import](../data/progression-checklist-import.md)).
 - **`dofus`** («Dofus que da»): the Dofus guides of the Dofus the step gives. Together they are the checklist's Dofus road (the rush gives 26; one of its steps gives two).
@@ -162,7 +172,7 @@ A prerequisite row's `key` holds each member's tick for that row, so it never ch
 
 ## Migrations
 
-The schema arrived in several migrations: `20261113_151549_checklists` (the collection), `20261113_160051_checklist_needs` (label rows, group and totals), `20261113_175047_checklist_step_zone` (the step `zone`), `20261114_000512_checklist_owned_moves` (`legacy.ownedMoves`), `20261114_022136_checklist_silvestre` (what the Silvestre needs: callout segments, the «Hasta una misión» achievement mode, stop options and «Más paradas», «Necesitarás» alternatives and reusable rows, prerequisite callouts and needs), `20261114_022458_checklist_hielos` (generic rows and `completedBy`), `20261114_122659_checklist_ocre` (the souls kind and monster game data), `20261114_142119_checklist_cards` (the index card and the `checklists-index` global), `20261115_163339_checklist_step_dofus` (the step `dofus` road), `20261115_174248_checklist_figure_name` (the figure `name`) and `20261115_191357_editable_missing_fields` (among others, `ambience`, `soulOverrides` and the card `crown`) `20261129_164340_checklist_step_sections` (the step `section` title and intro, localized) and `20261221_140755_necesitaras_grupo_recursos` (the «Recursos» default of a «Necesitarás» row's category). See [Database](../data/database.md).
+The schema arrived in several migrations: `20261113_151549_checklists` (the collection), `20261113_160051_checklist_needs` (label rows, group and totals), `20261113_175047_checklist_step_zone` (the step `zone`), `20261114_000512_checklist_owned_moves` (`legacy.ownedMoves`), `20261114_022136_checklist_silvestre` (what the Silvestre needs: callout segments, the «Hasta una misión» achievement mode, stop options and «Más paradas», «Necesitarás» alternatives and reusable rows, prerequisite callouts and needs), `20261114_022458_checklist_hielos` (generic rows and `completedBy`), `20261114_122659_checklist_ocre` (the souls kind and monster game data), `20261114_142119_checklist_cards` (the index card and the `checklists-index` global), `20261115_163339_checklist_step_dofus` (the step `dofus` road), `20261115_174248_checklist_figure_name` (the figure `name`) and `20261115_191357_editable_missing_fields` (among others, `ambience`, `soulOverrides` and the card `crown`) `20261129_164340_checklist_step_sections` (the step `section` title and intro, localized) and `20261221_140755_necesitaras_grupo_recursos` (the «Recursos» default of a «Necesitarás» row's category), `20261227_144941_checklist_step_title` (the step `title`) and `20261227_232952_needs_from_guides` (the step row's `hidden`, no default quantity, and `needsFromGuides`, set to false on every existing checklist and version). See [Database](../data/database.md).
 
 ## The checklist loader
 

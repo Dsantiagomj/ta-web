@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0a9de19964c92745a57895b25eeae8301653b4e20229b533a688f029a54b4893",
+  "pageVersion": "sha256:84691b122416ec768804ddda846555ef884da6b95682e29ea1244cc6ddcbe2bb",
   "claims": [
     {
       "id": "claim_80f44a0473514a48b1dbc2f6fc7a5205",
@@ -64,21 +64,21 @@
     },
     {
       "id": "claim_99e46768f1e5427295654eca88021637",
-      "statement": "fillZoneBackground uses the given map, else the subarea's backgroundMapId, else pickBackgroundMap over the DofusDB maps, then saves the Media and the map on the subarea, and throws without changing the subarea when DofusDB fails.",
+      "statement": "fillZoneBackground uses the given map, else the subarea's backgroundMapId, else pickBackgroundMap over the subarea's game maps, then saves the Media and the map on the subarea, and throws without changing the subarea when a download fails.",
       "evidence": [
         {
-          "resource": "repo://src/lib/zones/fill.ts#L130-L170",
-          "version": "repo-lines-v1:sha256:954398b0a30577b53c0f32bac4ae398d55d1942309b211cd603ef5259510aee6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxZmM2ZDQ3NjA5OGFiMWU5N2QwNDAwOGE1YjNlNGU3MGFkMTI3YzE2MDRmNmY2Y2Y5YmIwMTk3NzRhZDhlZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5YzY5MWZlMDZlNjYzMTViNjI1NjMyYmMzYjkyODU4OWZhZGQ3MWQ1NjBkYzc2ZDFkN2VkZTFjZmYwNDI0NDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/zones/fill.ts#L132-L172",
+          "version": "repo-lines-v1:sha256:886834c610c943359a496943d933a3aafce01c7e55de23c0ac2669185bc25e4f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxZmM2ZDQ3NjA5OGFiMWU5N2QwNDAwOGE1YjNlNGU3MGFkMTI3YzE2MDRmNmY2Y2Y5YmIwMTk3NzRhZDhlZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5YzY5MWZlMDZlNjYzMTViNjI1NjMyYmMzYjkyODU4OWZhZGQ3MWQ1NjBkYzc2ZDFkN2VkZTFjZmYwNDI0NDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_4b9b1344915b43cd878bda7c0d33ebd0",
-      "statement": "POST /api/subareas/:id/zone-background answers 401 without a user, 403 for a non-admin, 400 for an invalid subarea or map ID, 404 when DofusDB gives no map, 502 on failure and 200 with the map and Media IDs, always with Cache-Control no-store.",
+      "statement": "POST /api/subareas/:id/zone-background answers 401 without a user, 403 for a non-admin, 400 for an invalid subarea or map ID, 404 when the game has no map of the subarea, 502 on failure and 200 with the map and Media IDs, always with Cache-Control no-store.",
       "evidence": [
         {
           "resource": "repo://src/endpoints/zone-background.ts#L1-L64",
-          "version": "repo-lines-v1:sha256:2992f53a3377f14ca1b6745e5a4f18550b4b6d10625cb1eaa629961fc99a1581:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwY2I4OTMxNTNkMDhkYTU1MzdmZjg5ZGY4MjQ4YTU4ZWZmMjlkMjkyZDhhOWQ3NjNiMTg2MzMxMmYxYThlMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:bf5ef6db518534eaa0d951da5e1c84f53822d83560f76862eea8b081a7b98299:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwY2I4OTMxNTNkMDhkYTU1MzdmZjg5ZGY4MjQ4YTU4ZWZmMjlkMjkyZDhhOWQ3NjNiMTg2MzMxMmYxYThlMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://tests/integration/zone-background.test.ts#L93-L150",
@@ -88,11 +88,15 @@
     },
     {
       "id": "claim_302a3ebced9e4b72858081f03037a1ba",
-      "statement": "ZoneBackgroundButton shows «Traer fondo de DofusDB» only to an admin on a saved subarea, posts the typed map, announces the result in a status line and puts the saved Media and map into the form as initial values.",
+      "statement": "ZoneBackgroundButton shows «Traer fondo del juego» only to an admin on a saved subarea, posts the typed map, announces the result in a status line and puts the saved Media and map into the form as initial values.",
       "evidence": [
         {
           "resource": "repo://src/components/admin/ZoneBackgroundButton.tsx#L1-L83",
-          "version": "repo-lines-v1:sha256:63ca45899087edfb0fba6076922392ef338c77a981d6190244e6432dfeffe7c0:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:f122bdb5d392cc15b33b67f915d3495a5b9a306a22be26f18c929318d02166b2:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/admin/strings.ts#L791-L807",
+          "version": "repo-lines-v1:sha256:ab92be7fb0695b589dea7825453949e698e30e05956ccf569b2e440e24165b0c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlZDc3OWIwMDQ4ZDdjYmFkMGUxY2Y3NTYzMzRlNDFkYzg4YzIxNWY2MDI2OTRjZTE0MzZmN2JkY2JiYjJlNDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxOThmZWI3YmM5NGI4YWY4YzcxNjIzMzI2OGQwNDdiZDYxOTYxYTQ2MzE3N2QxOTJjOTQ4MmE0OTk3NzhjYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2YjJhY2RhNTAwNmZkNTg3Yzc2MGQ1ZjQ1OTY2MWJjOTM0Yzg1NDQ5NTQ4ZWZkZTJmZGQ0MDhmNzk4MmJkODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0ZDIwMDU1N2ExNmY5NjBiNmZmOTFkN2NmMzQ3NGE5MGQ5ZDM1YjBmNjc4N2FmNzRkNWNlMDRhMzM3NjJiYzIifQ"
         }
       ]
     },
@@ -102,15 +106,15 @@
       "evidence": [
         {
           "resource": "repo://scripts/zone-backgrounds.ts#L1-L42",
-          "version": "repo-lines-v1:sha256:dd89ab54bde10c4f69e5730f52bff44d4762acb5efab057e7e14a14a8aa36b1d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1OTI3ZGRlNDE5MzEyYzg5MzFmNGRlZTA1Mjg1YWRiZTdlZWRlODkzZTM5ODc0OTUyN2IyNDQxNmU4MzMzZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:898aa8e1367f01d1f6f47836d56562257d4aa57aa200cd18b1c03659b4231d83:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNzhmODYzNGE0YmNiYTFhZWM3MjQ0YjMyYmI1MzcyYzAxZDYzODU1YTU1YWQyZjM5ZTg2MzJjZjhhNzE0ZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/lib/zones/backfill.ts#L1-L151",
-          "version": "repo-lines-v1:sha256:b72fe963372d9cfbe16d91fb377677e71644c0d74cdf3b11538890ddcc6636f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmYjcwMmVjM2U4MDIwY2UyYjVjMDQzOTdhY2Y1OGY1MmRhOGNkMGQzMWI0MjgwM2E5MzRkYTMwMzdhM2MyZjI1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/lib/zones/backfill.ts#L98-L132",
+          "version": "repo-lines-v1:sha256:e06734880ebf535237acde3abe000406fbce0fbe11f08824073d45486e965437:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmZDBmM2NkODEwZDYwMjQ5ZTY4YmM0ZTJiNWMxYzNlZDBmNjE2NjljNjM1NmY0YzM4MTNjYWEyZjVlZDMzODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyNTFlZjkwMzI2MmYzM2FiYzBjYzI2YjM0YjA1YTMyYWVlNTIyNjcxMTM0MjQxNGVlZDhlZWZiZjkzODM4MGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3MmJhNjVkNmJlMTkzYTI0YWFhMjEyNDc3OGViMzMzOTE0MDkzZGE2ZjBlMjI0NjcxNjIzZmMxOTYyYWQyODMifQ"
         },
         {
-          "resource": "repo://tests/integration/zone-backgrounds-script.test.ts#L134-L219",
-          "version": "repo-lines-v1:sha256:99c5804c30b1b02555ecff307f9a45279f3693bd633273d4ff2a3b2387b96c7e:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5MjVhNjBkMWE1ODFmYzg4Mjk1MWI2N2Y5ZWExNmFlYmRiM2M5NTg1ZTUyY2FkOGFlOTJiYTk5ZWQwYTU5ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiYTAzOTVmYTZmMzk3ZDYxODk0MmU1MjZiYmJkYWM1ZGY1MDc2NjkyMDZkMmZhYTg5MDJhMjQ0NTVjYmQ2YzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://tests/integration/zone-backgrounds-script.test.ts#L141-L250",
+          "version": "repo-lines-v1:sha256:d5ffba5a2b2cba42e9103f230d0a948520ec5c8c7c1b0d9fa6276aef4c746b51:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkMDQ3NDdlNTJkYWUyNjQ5MTViMTljNzljYTc5NjIyYjVhN2RlMzYzNTM2MDJlOGJmY2Y1ZGVkMmRjNDdkM2Q1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMzc1ZjQ4ZGFkODYxM2ViNzgxNDllMzkyYjAwYjE2Mzk2ZTU2YzAxMDZhODIyMWJkMWYwOWQzODJmOWVjYzQzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -189,10 +193,32 @@
           "version": "repo-lines-v1:sha256:466ed77e80dbeb8954273f5026f9a744ea72da618d4520b439dce1000bf8f3d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0OGY3MjQyMjkyMWRkNjdhOGFjYzY2ZjkwMTBlOGE0ZWI3NjAwMTliNjA1ODhiMDA0NTFiZTU5MDc4ZjcwNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5MjlkMzdlZjc5YTVkODc0MTBiYzhjNTIxMzE3NGEzNjRjZjgxYjFhYTVhMmQ5NWNiMjc5M2I2NzdkYTc5YTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhY2UzZmRlZGJmM2YzMjQ5MzI2YTExYWVhZTU5ZGNmMDkyYzFiOGYxZjQ4NGVjZGRjYzdmZDljOTZjYzZiM2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzNzY0MDU1ZGExYzk4MDE5OWNlZjZmN2M5NGNlZDYyMTJmMzI3MzlkMzk2MWM4ZGM0M2M0Mjk5ZjEzM2M1NTAifQ"
         }
       ]
+    },
+    {
+      "id": "claim_84c8e3c110f14f58baec3e229ae43e8e",
+      "statement": "gameZoneSource takes a subarea's maps from the maps_information table of the latest dofusdude release through zoneMaps, with position, world map and an outdoor flag from bit 21 of m_flags, sorted by ID; the table is downloaded once per source and forgotten only after a failed download, and pnpm zones:backgrounds shares one source for the whole run.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/dofusdude/zone-maps.ts#L1-L31",
+          "version": "repo-lines-v1:sha256:9cad1fed0a44d1da941f106f2d73cf0b837d3d1bc1463c82c8c2fb19dc890d15:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczMGRiOGE2YTJhNDMxMTExNmJjYjY0MDIwOWI2YTJiM2M4NDg4Mzc5NmYyYzI5NjBiYWIyY2ZiZmE0NzdhYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/zones/backfill.ts#L98-L106",
+          "version": "repo-lines-v1:sha256:1bb29ce557f6c96dea19dc5a5195159409162870e4bcc0b971bc1d4343772ab8:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWZkMGYzY2Q4MTBkNjAyNDllNjhiYzRlMmI1YzFjM2VkMGY2MTY2OWM2MzU2ZjRjMzgxM2NhYTJmNWVkMzM4NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2RkMDU5NTJlZWI5NDU1OWM1NDIyZmNjYjg5ODU3OTAyOWJmMDUyYmIxZTFmYzJmOGUyMzczOTY4NTYzNjYzNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDI1MWVmOTAzMjYyZjMzYWJjMGNjMjZiMzRiMDVhMzJhZWU1MjI2NzExMzQyNDE0ZWVkOGVlZmJmOTM4MzgwZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTRlNDhlOTA2OTkwMjQ1YWU2YTA3MjgyZTVhNDgxYzFmNjYzMDZkYzEwNjJmYjU2MWExMDAxODY2OTAxZGNlMCJ9"
+        },
+        {
+          "resource": "repo://src/lib/zones/fill.ts#L28-L57",
+          "version": "repo-lines-v1:sha256:898aadab117aa5ff0f8e94968b2fa1b7c7d5f8dbf50cf6d3c2cd5da07d8a5376:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzYTE5NTFmNjg5OTJjMDI0MGQ3OTRhMWJkODI1M2Y4ZGYxMmI0OTU4NjUxMDYxZTRjODMwYzkxOGU4NjM3MGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlNjA0MWVmNzA3NjY3ZTdjMzJhYzdiYjBjZmUyOTEzMTA5ZjYyOTc2ODM3NTg1OGU2MTU2OWI4MDk4NTBlZDMifQ"
+        },
+        {
+          "resource": "repo://tests/unit/zone-source.test.ts#L19-L57",
+          "version": "repo-lines-v1:sha256:d434d628a5f5e358772631985866b1537c34d45e09bb5c0458ed118f208db7a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0NjNkYzc3MjRjZDI4NjNhNmJkNDM5NTU1NDk3ZjA2ODVmZWE3NWE3YTVjMDk3OTRhNzYxOGM4YzQwODUyYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjMDhiOTllN2I5ZTg4MDEyODA5YTA1YzZlMTVkOTNhNDU0OTFmODYyYTljNmU2NzM5ZGE3YjkxNzAxMTQzNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM1MTkzZWU3ZWViYzcxZTZjNWViNzZlMWJlMjk1MDE1MDQzODM4MmMzM2I4OTVlODNjMWJjMTYyOWJiMzhkYTcifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-28T09:00:29.921Z"
   }
 }

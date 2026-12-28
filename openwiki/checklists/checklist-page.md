@@ -48,6 +48,8 @@ sources:
     resource: repo://src/components/checklist/group-mount.ts
   - id: openwiki-source-94e50ccd1e864cd40f9c25a4
     resource: repo://src/components/checklist/GuideText.tsx
+  - id: openwiki-source-7fd88c074806d24990a6f773
+    resource: repo://src/components/checklist/Needs.tsx
   - id: openwiki-source-c508062fa0963be57dad20d6
     resource: repo://src/components/checklist/page-strings.ts
   - id: openwiki-source-527f62ae4db1e905e6306191
@@ -100,6 +102,8 @@ sources:
     resource: repo://src/lib/checklists/road.ts
   - id: openwiki-source-ce1838c8237df05b5a0e096e
     resource: repo://src/lib/checklists/stamp.ts
+  - id: openwiki-source-992ddc3026bcb456bd713c77
+    resource: repo://src/lib/checklists/step-name.ts
   - id: openwiki-source-4b33b77992f54d4a635629f5
     resource: repo://src/lib/checklists/step-response.ts
   - id: openwiki-source-491d3486b0a295d720cc6bc4
@@ -134,10 +138,10 @@ sources:
     resource: repo://tests/unit/checklist-prerequisite-card.test.ts
   - id: openwiki-source-61555a7ba595ee970c5606d9
     resource: repo://tests/unit/checklist-road-ui.test.tsx
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # Checklist page
@@ -164,7 +168,7 @@ Who gives each quest and where, and every objective's coordinates and subarea, l
 
 Before storing, `cachedDoc` passes every page read through `warnNearCacheLimit` (`src/lib/site/cache-size.ts`, shared with the other page reads), which measures the entry the way Next does (`cacheEntrySize`) and, from three quarters of Next's 2 MB limit (`CACHE_ENTRY_WARN_AT`), logs a warning with the slug and size and sends it to Sentry as a `warning` message fingerprinted per read and slug (without an initialized SDK, locally and in CI, nothing is sent). Next only logs when it refuses an oversized entry and then keeps serving the old one, so the warning arrives before that happens.
 
-`readChecklist` (`src/lib/checklists/queries.ts`) loads the checklist with its quests (name and level), the «Necesitarás» items, achievements, figures, bosses and images, its Dofus guide with the egg, and the slugs of the published quest guides and achievement pages it links. Linked guides and pages are always read as a visitor would, so an unpublished one never becomes a link. It also reads the stages of every quest a step stops in (including «Más paradas»), with the names of the NPCs, items and monsters their objectives mention (`readObjectiveNames`), so the page can print the objectives as text. `readQuestGraph` adds what the progress engine needs: each quest's objectives, start criteria and prerequisites, following prerequisites outside the checklist to the end of the chain. It reads only those quests by ID, one query per level of the chain, each quest once; it used to read the whole quests table (almost 2,000 rows) to follow the chain in memory. `readMentions` resolves the names quoted in the steps' text and in the prerequisite rows (below); for the achievements the prerequisites quote, it also reads the achievement's icon (Torre's corrected one first) into `achievementIcons`, keyed by the quoted name, from the first achievement with that name. A souls checklist skips all of this and reads its souls instead.
+`readChecklist` (`src/lib/checklists/queries.ts`) loads the checklist with its quests (name and level), the «Necesitarás» items, achievements, figures, bosses and images, its Dofus guide with the egg, and the slugs of the published quest guides and achievement pages it links. Linked guides and pages are always read as a visitor would, so an unpublished one never becomes a link. It also reads the stages of every quest a step stops in (including «Más paradas»), with the names of the NPCs, items and monsters their objectives mention (`readObjectiveNames`), so the page can print the objectives as text. `readQuestGraph` adds what the progress engine needs: each quest's objectives, start criteria and prerequisites, following prerequisites outside the checklist to the end of the chain. It reads only those quests by ID, one query per level of the chain, each quest once; it used to read the whole quests table (almost 2,000 rows) to follow the chain in memory. `readMentions` resolves the names quoted in the steps' text and in the prerequisite rows (below); for the achievements the prerequisites quote, it also reads the achievement's icon (Torre's corrected one first) into `achievementIcons`, keyed by the quoted name, from the first achievement with that name. When the checklist has `needsFromGuides` on, it also reads the needs of the quest guides behind its quests (`readGuideNeeds`), and `stepsWithGuideNeeds` merges them into each step's «Necesitarás» before the data is compacted (see [Step needs from quest guides](needs-from-guides.md)); with the switch off, the step's stored rows are still the whole list. A souls checklist skips all of this and reads its souls instead.
 
 Both branches return through `compactChecklistData` (`src/lib/checklists/compact.ts`), which keeps the same shape but drops what the page never renders: every populated Media document is cut to its id, alt text, URL, size and the image sizes that have a file (what `mediaImageAsset` reads) and an empty Torre correction is removed, both through `compactValue` (`src/lib/site/compact-value.ts`), which other cached reads share; `importSnapshot` is left out; the quests of a «Necesitarás» row are kept only by id; and the quests a step stops in keep only the kind and text of their objectives. The achievement icons of the prerequisites are cut like any other Media. Next does not store an `unstable_cache` entry over 2 MB and keeps serving the old one, and with whole Media documents repeated on every item, boss, banner and NPC the progression checklist reached 2.9 MB. `tests/unit/checklist-compact.test.ts` builds a 300-step checklist and fails when the compacted data passes 1.5 MB (three quarters of the limit) or when the page renders differently from the full data.
 
@@ -208,12 +212,12 @@ Only typography separates sections, with no bars or chips. A step's search text 
 
 Each step (`StepDetail`) shows:
 
-- a banner header with the step number, its zone, the figure and the step icon, and its label (the achievement it quotes, in straight quotes as in the ported checklists or in «» as in the progression checklist, or else its first sentence);
+- a banner header with the step number, its zone, the figure and the step icon, and its label (`stepName` in `src/lib/checklists/step-name.ts`, the same name the panel and the dashboard show: Torre's `title`, else the achievement the text quotes, in straight quotes as in the ported checklists or in «» as in the progression checklist, else its first sentence). The step's search text adds the title before its text (`stepText`);
 - Torre's text as segments, with the red «detente aquí», the green «aquí se resuelve» and the callouts. Every name quoted in any segment («…» or "…") that is a quest or an achievement, by its game name or Torre's corrected one, is a mention (`src/lib/checklists/mentions.ts`): `readMentions` finds the quests and achievements with that name, skipping what Torre hid, and for each kind the slug of its published guide or achievement page, or none when there is no page or several with that name have different ones. `mentionParts` cuts the text, and `Mention` (`ChecklistParts.tsx`) renders the quest or achievement icon glued to the opening quote, the name linked when it has a page, and the type for screen readers unless the text already says it right before («Logro «…»», «la misión «…»»). A quoted name the read did not resolve to a page (no quest or achievement with that name, or one without a published guide) falls back to the published page with that exact title (`titlePage`, through the page's `titles`, never the checklist itself; see [Published-title links](../frontend/title-links.md)); when that page is neither a quest guide nor an achievement page (a Dofus guide, another checklist) the mention is kind `page` and renders only the linked name, without an icon. A segment that links a quest guide (`guide`, for a Torre quest that is not in DofusDB) skips the mention search: `guideParts` in the same file turns its text into one quest mention linking the guide, without the leading «Misión:» and the final period. `readChecklist` reads those guides' slugs separately (`readSegmentGuides`) as a visitor, also in the preview, and `withSegmentGuides` replaces each segment's link with the slug only when a visitor can see the guide, so an unpublished guide leaves the text unlinked. The achievements a step lists still link their quoted names;
 - tags that link related steps: «se cierra en el N» (the step that closes this one), «cierra el N», «avanza el N» and «se retoma en el N»;
 - its quests, each with who gives it and where (`questPlaces` in `src/lib/checklists/places.ts`, from the details), each linked to its published guide, which opens in a new tab so the checklist stays on its step. A generic row shows its label and how many quests satisfy it (`anyOf`). Each quest row is a grid with fixed columns (mark, name, level, the guide link and the checkbox); a quest without a checkbox («Solo tomarla») keeps the checkbox column, so levels and links line up down the list. Torre's note for a quest goes on its own line under the kind (`ck-q__note`) instead of being appended to it;
 - for every quest a step stops in, the route (`Route`): the quest's objectives as text, with their coordinate chips and subareas (an objective on the same map as the previous one does not repeat its coordinates, nor its subarea name), with Torre's line placed before the objective where it stops. `routeLines` follows the old checklist: without a green segment each stop is where to stop (red); with one, the red is where the quest resumes and the line is the green text (or `resumeLine`), except when another step closes this one and the green leaves no stop of its own. A stop after a green segment and a `later` stop stay red. Child quests of the same step that start inside the quest show at the objective where they start;
-- the note, the «Necesitarás» rows grouped by category and sub-group (with their alternatives, «Pandaburg o Pandapils»), and the bosses.
+- the note, the «Necesitarás» rows grouped by category and sub-group (with their alternatives, «Pandaburg o Pandapils»), and the bosses. A row for a Dofus that this step or an earlier one of the road gives (`givenDofus`, the steps whose `dofus` field names its guide) carries `givenIn` and reads «Lo consigues en el paso N».
 
 The step does not list its achievements.
 
@@ -233,7 +237,7 @@ Each group heading carries a count slot (`data-ck-pg-n`) that the progress islan
 
 The card's checkbox is invisible and covers the whole card, so a click anywhere ticks it, with Torre's full text as its accessible name; the label with the icon, zone, title and detail is hidden from assistive tech. «Opcional» and the ✓ sit at the top right, and the guide link sits above the checkbox.
 
-«Objetos» (`totalRows`) sums what the prerequisites (as step 0) and every step ask for, one row per item, or per text when the row is not an item, keyed like its tick. Rows with `countsInTotal` off are left out. A row marked reusable in any step takes the largest quantity of each option instead of the sum. Each row remembers the steps that ask for it and sits in the group of the first one. The server renders it in three groups: «Tus próximos pasos» (without progress, what the prerequisites and the first five steps that ask for something need), «Más adelante» and «Ya utilizados» (empty on the server). The island moves each row to its group from the saved progress and filters by category. A search field («Buscar objeto») above the categories filters rows by name: each row carries `data-search`, the names of all its options folded without accents or case, and the island keeps the rows that contain every typed word (see [Checklist progress](progress.md)).
+«Objetos» (`totalRows`) sums what the prerequisites (as step 0) and every step ask for, one row per item, or per text when the row is not an item, keyed like its tick. Rows with `countsInTotal` off are left out, and a row merged from a guide that counts only part of its quantity (`countedQuantity`) adds only that part. A row marked reusable in any step takes the largest quantity of each option instead of the sum. Each row remembers the steps that ask for it and sits in the group of the first one. The server renders it in three groups: «Tus próximos pasos» (without progress, what the prerequisites and the first five steps that ask for something need), «Más adelante» and «Ya utilizados» (empty on the server). The island moves each row to its group from the saved progress and filters by category. A search field («Buscar objeto») above the categories filters rows by name: each row carries `data-search`, the names of all its options folded without accents or case, and the island keeps the rows that contain every typed word (see [Checklist progress](progress.md)).
 
 ### What the island receives
 
@@ -244,6 +248,7 @@ The view hands the island only structure, never text (`ChecklistIslandData`):
 - the steps each one closes (its resolve segments and its `closes`), the optional quests each step finishes, the generic rows with every quest that satisfies them, and the quests that finish on their own (`completedBy`);
 - the prerequisite keys and the composite keys of rows with alternatives or a sub-group, which the migration needs;
 - the `legacy` migration data, the progress weights, each quest's objective count, prerequisites and parent quests;
+- the Objetos items, each with the steps that count it, its prerequisites, the steps that list it apart and, for a road Dofus, the steps that give it; once one of those is done the progress UI shows the Dofus obtained and locks its box (`given` in `progress-ui.ts`);
 - the names and old ids of every checklist.
 
 A generic row's progress key is the DofusDB id of its first quest, negated (`questRowKey`), so ticking it never marks one specific class quest as done.

@@ -34,6 +34,8 @@ sources:
     resource: repo://src/collections/prose-editor.ts
   - id: openwiki-source-7a2723ea85824e431ff5eb54
     resource: repo://src/collections/QuestGuides.ts
+  - id: openwiki-source-e6cb636dcd28fbd601425b03
+    resource: repo://src/collections/text-images.ts
   - id: openwiki-source-adf44973ef388bebd9654b5b
     resource: repo://src/components/admin/ValidatedTextField.tsx
   - id: openwiki-source-ec56bce7ef96d948368a9e58
@@ -80,10 +82,10 @@ sources:
     resource: repo://tests/unit/quest-guides-collection.test.ts
   - id: openwiki-source-d474a682c3ea9ebeaa53059c
     resource: repo://tests/unit/video-url.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # Guide body blocks
@@ -169,7 +171,7 @@ The images are screenshots, not drawings. `pnpm panel:block-thumbs [--url http:/
 
 The `20261104_124207_quest_guides` migration gives each block type its own table, named after the collection and the block slug: `quest_guides_blocks_rich_text`, `quest_guides_blocks_image`, `quest_guides_blocks_video` and `quest_guides_blocks_callout`. The `20261105_135506_guide_step_block` migration added `quest_guides_blocks_step` (with numeric `x` and `y`) and a `_locales` table for the title, which `20261107_143215_remove_step_title` drops. The `20261107_020402_guide_v5_game_images_fight` migration added `quest_guides_blocks_fight` and its `quest_guides_blocks_fight_monsters` rows, and `20261118_183424_table_block` added `quest_guides_blocks_table` with its `_columns`, `_rows` and `_rows_cells` tables (each with `_locales`), and the same tables for the other collections that offer the block. Each row carries `_order` (position in the list), `_parent_id` (the guide), `_path` (the field path, `body`), a string `id` and an optional `block_name`. Localized fields go to a matching `_locales` table keyed by `_locale`; rich text is stored there as `jsonb`.
 
-`quest_guides_blocks_image.image_id` references `media.id` with `ON DELETE set null`, so at the database level deleting a media file would leave the block in place with no image. In practice the panel refuses that delete: the media collection's delete guard finds body images (`body.image`, which also covers images inside steps) in published guides and drafts and names the guides (see [Admin panel](admin-panel.md)).
+`quest_guides_blocks_image.image_id` references `media.id` with `ON DELETE set null`, so at the database level deleting a media file would leave the block in place with no image. In practice the panel refuses that delete: the media collection's delete guard finds body images (`body.image`, which also covers images inside steps) in published guides and drafts and names the guides (see [Admin panel](admin-panel.md)). An image inside a rich text (an upload node in a text block, or a `ProseVideoBlock` poster) has no field path to query, so the guard finds it with `textImageUses` (`src/collections/text-images.ts`), which searches every localized editor text in Postgres at any depth, in the document row and its latest version.
 
 Because the collection has drafts and versions, every block table has a twin under `_quest_guides_v_blocks_*` that holds the body of each saved version. See [Collections and access](collections.md) and [Database and migrations](../data/database.md).
 

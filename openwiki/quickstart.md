@@ -12,6 +12,8 @@ sources:
     resource: repo://package.json
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
+  - id: openwiki-source-a9a5246828020bff813ba3c3
+    resource: repo://scripts/build-game-images.ts
   - id: openwiki-source-b90748180e499c1a3cece1bd
     resource: repo://scripts/changelog.ts
   - id: openwiki-source-71c840280649a7620f8e010f
@@ -42,6 +44,8 @@ sources:
     resource: repo://src/app/(frontend)/checklists/%5B%5B...ruta%5D%5D/page.tsx
   - id: openwiki-source-fc629d38e6f401fc62548b21
     resource: repo://src/app/(frontend)/compacto/%5Bslug%5D/page.tsx
+  - id: openwiki-source-9a16274111ee656fb3ed5c25
+    resource: repo://src/app/(frontend)/cuenta/importar/page.tsx
   - id: openwiki-source-3efcbf955d649eb4bf23be6c
     resource: repo://src/app/(frontend)/cuenta/layout.tsx
   - id: openwiki-source-b001e9a5e7c3624fe7a5f94c
@@ -90,6 +94,10 @@ sources:
     resource: repo://src/lib/ads/ads.ts
   - id: openwiki-source-391f2f14919e5cb5170f6c04
     resource: repo://src/lib/board/flag.ts
+  - id: openwiki-source-c2f3b095981496198fe4d21b
+    resource: repo://src/lib/checklists/read-guide-needs.ts
+  - id: openwiki-source-b1e76dc25fc3336d90771c64
+    resource: repo://src/lib/checklists/step-guide-needs.ts
   - id: openwiki-source-b8c0196aa6a9180282b357c4
     resource: repo://src/lib/games/rules.ts
   - id: openwiki-source-2f2b90aba3af4142e443ba84
@@ -118,10 +126,10 @@ sources:
     resource: repo://src/payload.config.ts
   - id: openwiki-source-f34ac1e549d94dc3ac475ae4
     resource: repo://src/proxy.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # Quickstart
@@ -156,9 +164,9 @@ Node 24 (≥ 24.22.3) and pnpm 11. No Docker. Details in [Local development](wor
 | Add or change a collection, or its access rules | [Collections and access](cms/collections.md) |
 | Change how the panel looks and behaves for Torre: labels, the menu by task and its Ctrl K search (`/api/panel-search`), list columns, the panel look, admin and editor roles, refused deletes, fields that lock once saved | [Admin panel](cms/admin-panel.md) |
 | Change the «Pendiente» dashboard, the quest picker, a guide's «Buscar la misión» button and its achievement context card, the panel guide, the «En la web» status line, the preview sizes, form tabs, row labels, the checklist step outline and pickers, the color picker or the accessible names added to Payload's controls | [Panel dashboard and editing aids](cms/panel-editing-aids.md) |
-| Write a quest guide in the panel, or change what its DofusDB quest fills in (title, slug, SEO, summary, the "Necesitarás" list), the 15-step template a new guide starts with, and the notes under each field | [Writing a quest guide](cms/guide-authoring.md) |
+| Write a quest guide in the panel, or change what its game quest («Misión del juego») fills in (title, slug, SEO, summary, the "Necesitarás" list), the 15-step template a new guide starts with, and the notes under each field | [Writing a quest guide](cms/guide-authoring.md) |
 | Add or change a block in a guide body (rich text, image, YouTube video, callout, fight, table, step) | [Guide body blocks](cms/blocks.md) |
-| Let Torre bring any DofusDB item into an item field from the panel («Buscar en DofusDB»), or change the picker's search or its `/api/dofusdb-items` endpoints | [DofusDB item picker](cms/dofusdb-item-picker.md) |
+| Let Torre point an item field at any game item from the panel («Buscar un objeto»), or change the picker's search or its `/api/game-items` endpoints | [Item picker](cms/dofusdb-item-picker.md) |
 | Change how a published guide renders at `/<slug>`, its breadcrumb, header, steps or next quest card, or the draft preview at `/vista-previa/<slug>` | [Public quest guide page](frontend/guide-page.md) |
 | Change which cached pages a panel save expires: the per-document and data cache tags, the none/own/shared change rule, the lookups of the pages that show a document, or the CDN purge that makes a publish show in under a minute | [Cache revalidation on publish](architecture/cache-revalidation.md) |
 | Change a quest guide's reward fields (XP, kamas, items, level tiers, other rewards), how the header picks between them and DofusDB | [Quest guide rewards](data/guide-rewards.md) |
@@ -174,6 +182,7 @@ Node 24 (≥ 24.22.3) and pnpm 11. No Docker. Details in [Local development](wor
 | Change the `/guias-dofus` index, its search and filters, or the Dofus in the header menu | [Dofus guides index and menu](dofus-guides/dofus-guides-index.md) |
 | Change the checklists collection (steps or souls kind), its steps, their sections and their identifiers, or the loader that brought Torre's checklists over | [Checklist data and import](checklists/checklist-data.md) |
 | Change the level 1 to 200 progression checklist, how it is anchored to DofusDB quests (`pnpm import:checklist-progresion`) or the Ocre souls captured in its steps (`pnpm import:checklist-captures`) | [Progression checklist import](data/progression-checklist-import.md) |
+| Change how a checklist step's «Necesitarás» rows come from the published guides of its quests, the exceptions Torre stores, or the panel tab that shows each step's guide needs | [Step needs from quest guides](checklists/needs-from-guides.md) |
 | Change how a steps checklist renders at `/<slug>`: the route lines inside each quest, «Objetos», its island and details | [Checklist page](checklists/checklist-page.md) |
 | Change the souls checklist (the Ocre): souls derived from a quest and its monsters, stages, regions, the level search and its island | [Souls checklist (Ocre)](checklists/souls-checklist.md) |
 | Change the `/checklists` posters, their art, the «???» teaser, the poster progress or the menu entries | [Checklists index](checklists/checklists-index.md) |
@@ -184,6 +193,7 @@ Node 24 (≥ 24.22.3) and pnpm 11. No Docker. Details in [Local development](wor
 | Work on member accounts: Better Auth at `/api/auth`, `MEMBERS_ENABLED` and the closed beta, email and password, Google and Discord, Turnstile, member mail, `/api/me` and the header's account entry | [Member accounts and sign-in](members/accounts-and-auth.md) |
 | Grant Premium by hand at `/admin/miembros`, change how entitlements are checked, the `/premium` page, the Premium lock and plan tags, the «Suscripción» card, the device limit on free accounts (`MEMBERS_FREE_SESSIONS`), or work on the Polar and Paddle billing adapters | [Premium entitlements and billing](members/premium-and-billing.md) |
 | Change how a member's checklist progress syncs through `/api/progress`, the import of browser progress on sign-in, switching the active character's progress, or what signing out asks | [Account progress sync](members/progress-sync.md) |
+| Change the Premium import from Dofus screenshots at `/cuenta/importar`: reading the Quests and Achievements windows in the browser with Tesseract, matching the text to quests and achievements, and the undoable import | [Import from Dofus screenshots](members/dofus-import.md) |
 | Work on the `/entrar` sign-in, sign-up and recovery screens, the `/cuenta` welcome step and tabs, the character, avatar uploads, the data export or account deletion | [Member screens](members/member-screens.md) |
 | Change quest guide comments: posting, editing, reports and auto-hiding, the comments island, or the moderation queue at `/admin/comentarios` | [Quest guide comments](members/quest-comments.md) |
 | Change the member's characters, the free one-character rule and the read-only lock, `/cuenta/personaje`, `/api/personajes` or the active character picker | [Characters and the active character](members/characters.md) |
@@ -199,12 +209,12 @@ Node 24 (≥ 24.22.3) and pnpm 11. No Docker. Details in [Local development](wor
 | Change checklist groups: `/api/grupos`, the invitation page at `/grupo/<código>`, the group layer on a checklist or the eight-member and seven-day rules | [Checklist groups](members/checklist-groups.md) |
 | Change the daily and per-IP email sign-up caps, the per-browser sign-up limit (`ta-device`), the browsers shared by several accounts at `/admin/dispositivos` or blocking a member | [Sign-up limits and account blocks](members/sign-up-limits-and-blocks.md) |
 | Change the schema, connect to the Railway Postgres, find or restore a database backup, reset local data | [Database and migrations](data/database.md) |
-| Load or refresh DofusDB quests, the monster and item catalogs, achievements and the NPCs, import game images, change how quest rewards (including per level tier), needs, zone and achievement are computed, change how DofusDB requests are retried, or work on the refresh runs (the «Refrescos de datos» list, «Traer ahora», the weekly cron) (`pnpm data:refresh`); print how dungeon notes match (`pnpm data:dungeon-notes`) | [DofusDB game data refresh](data/dofusdb-refresh.md) |
+| Load or refresh the game data from the newest dofusdude release (quests, the monster and item catalogs, achievements and the NPCs), import game images, change how quest rewards (including per level tier), needs, zone and achievement are computed, change how the release downloads are retried, or work on the refresh runs (the «Refrescos de datos» list, «Traer ahora», the weekly cron) (`pnpm data:refresh`); print how dungeon notes match (`pnpm data:dungeon-notes`) | [Game data refresh](data/dofusdb-refresh.md) |
 | Let Torre override a DofusDB name, level or image, or hide a record, and apply that on every page | [Torre corrections to DofusDB data](data/torre-corrections.md) |
 | Know where the content Torre had on Squarespace came from, now that the importer is gone | [Project overview](overview.md) |
 | Upload files, configure R2, serve images and their browser and CDN caching, backfill image sizes (`pnpm media:sizes`) | [Media storage](media/storage.md) |
 | Work on the themes (Amakna and Arcano free, Bonta, Brâkmar and Ocre for Premium, Amakna by default, the header theme picker), dark/light mode, the pre-paint script or the browser bar color | [Theme and mode](frontend/theme-and-mode.md) |
-| Change the zone landscape behind quest guides and achievement pages, a subarea's «Fondo de la zona», the «Traer fondo de DofusDB» button or `pnpm zones:backgrounds` | [Zone background](frontend/zone-background.md) |
+| Change the zone landscape behind quest guides and achievement pages, a subarea's «Fondo de la zona», the «Traer fondo del juego» button or `pnpm zones:backgrounds` | [Zone background](frontend/zone-background.md) |
 | Use design tokens and the item hues, rem units and the root size, the full-width page frame and its margins, fonts, the three-stylesheet limit, the page shell, the emblem or the favicon, print and forced colors, or change page transitions and motion | [Styles, tokens and site shell](frontend/styles-and-shell.md) |
 | Use or change a button, callout, figure, amount or a quest guide component (quest header, rewards bag, icon wells, fight block, steps, next quest card, Torre's tips, video), or the island that copies coordinates and item names, opens images fullscreen and opens the rewards bag | [Design system components](frontend/design-system-components.md) |
 | See every component in every theme, or add a new one to the catalog (`/sistema`) | [Component catalog (/sistema)](frontend/component-catalog.md) |

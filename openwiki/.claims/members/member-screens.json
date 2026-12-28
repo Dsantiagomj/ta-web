@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3e12b1397069a914c8ab5f5cffc7248268c6c4b281ac31fedf202a9002c57dbc",
+  "pageVersion": "sha256:8c2caa74c7900514e730df58f759af2129d21200903ea4db3565ec4473713762",
   "claims": [
     {
       "id": "claim_50e2c1999e734d728b33b5abdd0a4b79",
@@ -62,19 +62,19 @@
     },
     {
       "id": "claim_f80384e31a554dc1bbbb40dfc10d540b",
-      "statement": "/cuenta/bienvenida redirects a member who already has a character to next, otherwise shows the character form whose actions continue to next with a full navigation, counting a Google or Discord sign-up once in Umami.",
+      "statement": "/cuenta/bienvenida redirects a member who already has a character to next, unless ?importar= names the character just created and the account has Premium, in which case it shows the Dofus import offer; otherwise it shows the character form whose actions continue with a full navigation to next, or first to the import offer for a Premium member, counting a Google or Discord sign-up once in Umami.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/cuenta/bienvenida/page.tsx#L17-L49",
-          "version": "repo-lines-v1:sha256:086634b05235ffe46cc8f4c3708963855a117ed6104657d7da9727fa1fc8c1d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiNGRkYjU5OWI0YzNkZDUwOWVhYTUyMWVhMGQ4ZmE5OTZiNWQ1ZTFlNWNmMjkxYzI3MzdjYmZkZDZjZThkNzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/cuenta/bienvenida/page.tsx#L30-L60",
+          "version": "repo-lines-v1:sha256:8d2c868498e020f7ed84259f8f1e4ecad429911fcd99fd14eaab8a22b66cf645:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0YTk4OGVhZjMyNzQ3ZTRhYTVhNTFmYTJkNTg0NGE3MWQ1MjkzYmJlOTA1NWVmNjNkMzhlODdlMjY5MDA4ODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiMTA2M2M0ZGVhNjhhMzgxNjYxMTBiYWQyZDMzOGI0ZDcyZTAyZDM3YmUwODE1YTc4NDUxZTk5MzMyZDZkZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3MmM1ZDYyNjU3MTAzODI0OWNjNjJmNDZmNDI4Y2IzYzM4OTgyZjBlMDU0ODgzYmJlMDc0YTA3ZDM0YzQ3ZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1MWYxZjVlOWQ0Y2ExZjEwNDNkNzdiMTZmM2ZkMmUxNzVlMWI1NTM5YzM4YTYyYTRlNzQ3YWZkMjBkMjU2NjcifQ"
         },
         {
-          "resource": "repo://src/components/members/personaje/WelcomeEditor.tsx#L11-L17",
-          "version": "repo-lines-v1:sha256:f8d3755e1764fb432e21d69497ca5fe6a0939d662fc377c96858d198ac09fd20:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTcyYTQyOTM4MmIyZTE0NzE4ZTBlMzdiMDU3MGE4YTE3MDI5OTFmY2Q4NDk4Y2Q4NDA2MGE4YmY0ZjA1MDE3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTQwMmU3NTZjYjViMGZjODViZTk2ZTdkMzI3M2Y0NmNkZmVmZDFmYzE1NTYxOWMyYTM3Yzg0OTU0MGQwNDM1OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmUzNDkzNDM4MDFkMzhmZTRiYzVmMTE2YTEzNDFjYmM1OWM1OTU3MmY3ZWMyYTZmYmYwNzJmYjE1OWZiN2NhYiJ9"
+          "resource": "repo://src/components/members/personaje/WelcomeEditor.tsx#L11-L58",
+          "version": "repo-lines-v1:sha256:298bf1bf22349bf08579caab40d479cca388d02462ac4dc7759734ac890e2011:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlNTQ2YzU5NjZmMjI1N2FkMTI5ZjU3YjZlZTc3MmMyZTg3ZGYzZmQ4MDdiY2JkOTJkY2U3Y2QzNTMxYzI5MTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0MDJlNzU2Y2I1YjBmYzg1YmU5NmU3ZDMyNzNmNDZjZGZlZmQxZmMxNTU2MTljMmEzN2M4NDk1NDBkMDQzNTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllYzhjNjNmNGRkOGM0YWI1ZTJmMDIwYTA3YmViNzI2MmNmZDU3ZGQ3NGJlNzI3MjE3NGY5OTdiNGI3NjI3ZjQifQ"
         },
         {
-          "resource": "repo://src/lib/members/client/character.ts#L6-L23",
-          "version": "repo-lines-v1:sha256:c400318ef3a029cb1fb5b081a4785f0bab1013e22bb7b925840bef51279b2796:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmMTgzNzhlMThmNDVkNTEzMTZmNzUxZDBiOWIwYjQ1ZTJhNzYwZWE5Y2RiMDNiZTY0ZTQxNWJkYjkwY2NlNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxMGNjOTUzMjZlNTY4NDZjNGQwZTRjZjEwYTIyY2M2ZWJjNzNmYWRhNWFlYTRlMjMxMGM5YTIxNWIxNGI5NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2MTI3YmVlZmRkMzFlN2ZkMjI2YjE5MDgzM2FkOWJkYWRmYWU1OWI5NzgwMTkyMDc0MWY3MjJiNWMwYjhjMjQifQ"
+          "resource": "repo://src/lib/members/client/character.ts#L37-L54",
+          "version": "repo-lines-v1:sha256:3747f47832781894e8626bda9051689bd1b21542ddc7b835c79d908fffefb582:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzZDA4Y2QzMDM0Y2I1ZmQ4NGExYjUxZjhjNjViMDliNGUzZjcwZTdjYTIwNmM2YzNlMGQ4MzMxZGFjZWVlM2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3MDNlZTY4ZGQ0YWQzMjgyOGQ0ZTIwYTVkMjE5YjQzODlhODJlZjE0MTVjYTkzODY0MjY2YTBkODE0ZjNkMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -405,8 +405,8 @@
       "statement": "/entrar/registro shows a GiftLine while the Christmas gift is open, and /cuenta/bienvenida shows one when hasSignUpGift finds the account received it.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/cuenta/bienvenida/page.tsx#L5-L43",
-          "version": "repo-lines-v1:sha256:d337e6a1b2a22ac7d9d31da9d21881dcbce9135a5daa52dae345ac8b0994c167:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmMjkxYWI4MDQ4Njc0MjdiNGQwZGNmNTQzZTczZjNlZmFlOGJlMjg3NzlhNDNjNjdjODdkMGIwY2JhOGI3NWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiMDcyOWFjM2QwYTQwYTg1NjBkMzM0OGMwNWJhNWYzODlmM2JjMDBmNGNkYzJjNDAzNjM4MTRlODk2YzE5N2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1NjgxNDE4ZmZiMmM5YjM2NTk0ZjBhMDQwMTU0OTA2N2MyOWJmODk2ODk1ZDQyYjk5ZjU3ODk0MTQ2YmM2Y2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhYWNjZDY2OTA4MjFmZmQ5MzQyMjRkNjUwYWVmMTIzNjBiODAyZWEzZWZlZWZiYWFiY2ZlNTNlNGJiNjQ5YjEifQ"
+          "resource": "repo://src/app/(frontend)/cuenta/bienvenida/page.tsx#L42-L53",
+          "version": "repo-lines-v1:sha256:817638c54beb3c8b9942f04589760a0843a2a1c413fa92186970958b6c8d3c67:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkY2ZjODAxNmE1MTdmYjc0OWQ5ODE0OWNkMmM2ODg2YmMxNjc4MjM1ZjgyZmY2NzdhZjBlOTNkNDQ2MThiNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmMjE1ZmQwM2NmYzJiZWViZjgwNGExN2FjNWU5NDc5NTFmN2NkMmRjMDU2MDUyMjQ5OWM2MDZmZGJjZDcxODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3OWMzMWU1Y2RlNTM3YmVlOGQ1ODBiZTg4OTZiNDNkN2IwNjI0ODA2NTY4YjdjNTFjNDJkYWI4YzUxOGM5ZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwNjMyNTYxNDc2NDk0NTYzNmI1OTc0ZjQ1NGU3NjRkYjU0NzFjYjhjOTc4ZDI5ZmJmYzU0MzI0NWI4MmQ0MDQifQ"
         },
         {
           "resource": "repo://src/app/(frontend)/entrar/registro/page.tsx#L16-L46",
@@ -511,6 +511,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-27T09:00:26.865Z"
+    "at": "2026-12-28T09:00:29.921Z"
   }
 }

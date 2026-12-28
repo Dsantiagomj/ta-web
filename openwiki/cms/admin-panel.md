@@ -38,6 +38,8 @@ sources:
     resource: repo://src/collections/section-pages.ts
   - id: openwiki-source-4563c6781f32461806ff9616
     resource: repo://src/collections/SubAreas.ts
+  - id: openwiki-source-e6cb636dcd28fbd601425b03
+    resource: repo://src/collections/text-images.ts
   - id: openwiki-source-c46dfd6e94656494b7d9df7b
     resource: repo://src/collections/Users.ts
   - id: openwiki-source-7834544f2cfc329896de2899
@@ -90,12 +92,14 @@ sources:
     resource: repo://src/migrations/20261114_011851_users_roles.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
+  - id: openwiki-source-7da6adea234eeecb4f217f67
+    resource: repo://tests/integration/delete-references.test.ts
   - id: openwiki-source-af04d6dd2bdf9fdf9c68bf97
     resource: repo://tests/integration/panel-roles.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # Admin panel for editors
@@ -120,7 +124,7 @@ The Payload panel at `/admin` is where Torre, who came from Squarespace and is n
 |---|---|
 | (top) | «Pendiente», the dashboard, active only on `/admin` itself |
 | «Escribir» | quest guides, achievement pages, metalogros, Dofus guides and checklists, each with its icon, then «Comentarios» for accounts that moderate comments (with the number waiting for review), then the fold «Más páginas» (class pages, dungeon pages, standalone pages and the two index globals) |
-| «Recursos» | media, then the fold «Datos de DofusDB» (quests, achievements, items, monsters, dungeons, NPCs, subareas, achievement categories and «Refrescos de datos») |
+| «Recursos» | media, then the fold «Datos del juego» (quests, achievements, items, monsters, dungeons, NPCs, subareas, achievement categories and «Refrescos de datos») |
 | «Otros» | anything in no list, with Payload's name and in config order, so nothing is lost |
 | (footer) | the fold «Ajustes» (the three site globals, «Publicidad», redirects, panel accounts and «Testers de la beta», plus «Cuentas de la web» at `/admin/miembros` and «Cuentas por dispositivo» at `/admin/dispositivos` for admins only) and the panel guide at `/admin/guia` |
 
@@ -163,7 +167,7 @@ AGENTS.md prefers admin config over custom components. The custom ones live in `
 | `ColorField.tsx` | Color fields | A color picker in front of Payload's text field |
 | `DocContext.tsx`, `PanelNote.tsx`, `OptionCards.tsx` | The top of metalogro, Dofus guide, checklist, page and class/dungeon forms; banners; select fields | The shared writing kit: what the document is and where it shows (with links to its public addresses), a one-time note instead of a note under every field, and a select drawn as cards with one line of help each (see [Panel dashboard and editing aids](panel-editing-aids.md#the-writing-kit)) |
 | `PanelA11y.tsx` | Provider around the panel | Names for Payload controls that have none |
-| `item-picker/` | Under item relationship fields (quest guide rewards and needs, Dofus guide items, achievement page rewards, checklist needs) | «Buscar en DofusDB»: find an item by name and bring it into the database before picking it (see [DofusDB item picker](dofusdb-item-picker.md)) |
+| `item-picker/` | Under item relationship fields (quest guide rewards and needs, Dofus guide items, achievement page rewards, checklist needs) | «Buscar un objeto»: find an item of the stored game catalog by name and pick it (see [DofusDB item picker](dofusdb-item-picker.md)) |
 
 The dashboard, the panel guide, `PublishStatus`, the step fields, `ColorField` and `PanelA11y` are described in [Panel dashboard and editing aids](panel-editing-aids.md).
 
@@ -195,16 +199,16 @@ Deleting something a guide uses used to leave a hole with no warning (A-17). `re
 
 | Target | Referenced from |
 |---|---|
-| `media` | a quest guide's `background` and body images, an achievement page's `background`, a subarea's zone background (`subareas.background`), a Dofus guide's `videoPoster`, `egg` and body images, a standalone page's body images, a class page's PVM and PVP build images and body images, a dungeon page's body images, the `correction.image` of NPCs, monsters, items, achievements and dungeons, a checklist step's figure image, icon and banner, a checklist's index card scene and NPC, achievement page prose, the scene and egg of the checklists index teaser, and the «Ajustes del sitio» share image (`ogImage`) |
+| `media` | a quest guide's `background` and body images, an achievement page's `background`, a subarea's zone background (`subareas.background`), a Dofus guide's `videoPoster`, `egg` and body images, a standalone page's body images, a class page's PVM and PVP build images and body images, a dungeon page's body images, the `correction.image` of NPCs, monsters, items, achievements and dungeons, a checklist step's figure image, icon and banner, a checklist's index card scene and NPC, any image inside a rich text (below), the scene and egg of the checklists index teaser, and the «Ajustes del sitio» share image (`ogImage`) |
 | `achievement-pages` | Dofus guide achievement parts |
 | `quest-guides` | Dofus guide quest parts and the guides of their own quest rows (`parts.ownQuests.guides`, `parts.achievements.ownQuests.guides`), a metalogro's `guides`, an achievement page's `prerequisites.guide`, a checklist step segment's `guide` (`steps.segments.guide`) |
 | `achievement-groups` | an achievement page's `group` |
 | `dofus-guides` | a checklist's `dofusGuide`, its steps' `dofus` and its card's `crown`, and the featured Dofus of the «Navegación» global |
 | `pages` | a standalone page's `parent` («Va dentro de») |
 
-For every referrer it queries both the published documents and the latest drafts (a draft published later would leave the same hole), all at once, each limited to 10 names plus a total. In a collection with drafts the published query skips documents whose `_status` is still `draft`, because a never-published document's row keeps what it had when created and its later drafts live only in its versions. A guide in both lists counts once. When a page and the pages inside it are deleted in one bulk operation, the inner pages do not count against the outer one (`pagesDeletedTogether` in `src/collections/bulk-delete.ts`), and a refused page delete names the pages to move out first («Esta página tiene 2 páginas dentro: …»). Globals have no drafts and cannot be queried, so `GLOBAL_REFERRERS` lists their paths and the hook reads each global whole (today the `checklists-index` teaser's scene and egg, named «Índice de checklists», the `site-settings` share image, named «Ajustes del sitio», and the `navigation` featured Dofus guides, named «Navegación»). A path can hold a list, as `featuredDofus` does, and the hook compares every ID in it. If anything refers to the target, the hook throws a 409 with a message naming up to 10 guides or globals and the count («Esta imagen sale en 4 guías: …», `src/lib/admin/references.ts`).
+For every referrer it queries both the published documents and the latest drafts (a draft published later would leave the same hole), all at once, each limited to 10 names plus a total. In a collection with drafts the published query skips documents whose `_status` is still `draft`, because a never-published document's row keeps what it had when created and its later drafts live only in its versions. A guide in both lists counts once. When a page and the pages inside it are deleted in one bulk operation, the inner pages do not count against the outer one (`pagesDeletedTogether` in `src/collections/bulk-delete.ts`), and a refused page delete names the pages to move out first («Esta página tiene 2 páginas dentro: …»). Globals have no drafts and cannot be queried, so `GLOBAL_REFERRERS` lists their paths and the hook reads each global whole (today the `checklists-index` teaser's scene and egg, named «Índice de checklists», the `site-settings` share image, named «Ajustes del sitio», the `dofus-guides-index`, named «Índice de guías de Dofus», only through images in its texts, and the `navigation` featured Dofus guides, named «Navegación»). A path can hold a list, as `featuredDofus` does, and the hook compares every ID in it. If anything refers to the target, the hook throws a 409 with a message naming up to 10 guides or globals and the count («Esta imagen sale en 4 guías: …», `src/lib/admin/references.ts`).
 
-Achievement page prose is Lexical JSON, which Payload cannot query as a tree. `prosePaths` asks for upload nodes (`value`) and the `poster` of video blocks at each depth down to `PROSE_DEPTH` (6) levels. Images in other rich text are not counted. A new relationship or upload field that points at one of these collections must add its path to `REFERRERS`.
+Images inside rich text have no field path: Lexical JSON is a tree Payload cannot query, and in a blocks field Payload looks only at the first block that has the field. So for a media target `textImageUses` (`src/collections/text-images.ts`) asks Postgres directly. It finds every `jsonb` column of a `_locales` table (all editor texts are localized) and follows the foreign keys from a block up to its document or version, so a text column added later is found without changes; an integration test fails when a collection or global with texts is missing from `REFERRERS` or `GLOBAL_REFERRERS`, since only those are asked. One `jsonb_path_exists` query per column, joined with `union`, looks at any depth for an upload node pointing at the media id or a video block whose `poster` is it, in the document's own row or in its latest version, using the open transaction's connection when there is one. Each referrer then adds those document ids to its query (the row ids to the published query, the latest-version ids to the drafts query), a referrer with no paths (metalogros) is asked only about its texts, and a global counts when one of its texts holds the image. When no text column is found the hook fails rather than allowing the delete. A new relationship or upload field that points at one of these collections must add its path to `REFERRERS`.
 
 **Game art.** `refuseGameAssetDelete` refuses, for any request with a user, to delete media with `gameAsset` set: item and achievement icons, monster images and NPC renders that the DofusDB refresh imported and game data links. Trusted jobs without a user can still delete it.
 
@@ -220,7 +224,7 @@ Some fields break data when edited (A-23). Each says why in its help text (`pane
 
 - `tests/integration/panel-roles.test.ts` and `tests/integration/users-access.test.ts`: who can do what, the first-account and last-admin rules, and imported content.
 - `tests/integration/users-roles-migration.test.ts`: existing accounts become admins.
-- `tests/integration/delete-references.test.ts`: the delete guard across collections, drafts and prose.
+- `tests/integration/delete-references.test.ts`: the delete guard across collections and drafts, and images inside texts: a quest guide's steps and notices at any depth, a metalogro, the Dofus guides index, a draft that is not published, a list row id that is not an image, every collection with texts being searched, and only `_locales` tables.
 - `tests/integration/field-locks.test.ts`: `lockedOnceSet` and the prerequisite key.
 - `tests/unit/delete-guard.test.ts`, `admin-references.test.ts`, `admin-locked-row.test.ts`, `admin-row-labels.test.ts`, `admin-slug-problem.test.ts`, `admin-components.test.tsx` and `admin-panel-config.test.ts`: the pure pieces and the config.
 - `tests/unit/panel-nav.test.ts`, `tests/unit/panel-search.test.ts`, `tests/integration/panel-search.test.ts`, `tests/unit/list-columns.test.ts` and `tests/unit/list-cells.test.tsx`: the menu model, the search (including odd queries) and the list columns.

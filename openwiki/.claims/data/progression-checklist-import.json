@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:37002a58cfcf402e52dea2ff8d809588acb8697cd372c4f2b940def5445f863b",
+  "pageVersion": "sha256:88925d2991227d08d46d5550cdb3bec95607b6df18e0c8eacff6c3d41d0a74fa",
   "claims": [
     {
       "id": "claim_e97b7faae96347829651241253151df3",
@@ -106,19 +106,23 @@
     },
     {
       "id": "claim_28e8e98acf4f44828a610e04c3647efd",
-      "statement": "stepNeeds builds a step's Necesitás from the objectives of the part of each quest it does: delivered items add up, shown items count once at the largest quantity, carried souls become their «Alma capturada» item, the ending step adds DofusDB's need.items, and generic rows bring none; only gathered items count, so quest items (super type 14 or type 80), role bonuses (super type 19) and followers (super type 20) are left out while companions stay.",
+      "statement": "stepNeeds builds a step's Necesitás from the objectives of the part of each quest it does: delivered items add up, shown items count once at the largest quantity, carried souls become their «Alma capturada» item, the ending step adds the quest's need.items, and generic rows bring none; only gathered items count, so quest items (super type 14 or type 80), role bonuses (super type 19) and followers (super type 20) are left out while companions stay, using isGathered and needCategory from src/lib/checklists/need-category.ts, which the checklist page shares.",
       "evidence": [
         {
-          "resource": "repo://scripts/import/checklists/progression-needs.ts#L1-L35",
-          "version": "repo-lines-v1:sha256:dab86e7a09c103433ea1fb27f548fe0ea361e6ecec9bbcd8994f377b4a3512dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkODJmZjZmOWVlY2ZkZDIzYjA3ODIwNjdkNmZlMTNlZjBmYjRlOWUwZGQ5NjkyNjgyY2EyODAyN2Y1YzRhMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyNjVkYzBkMjBjNzI0NDM4NjJiMGRkMGVkNThiYzFlNzFiMzQ5ZmE4NmFmMTI1ZWYwMDY2YmM3N2I2ODE0MDcifQ"
+          "resource": "repo://scripts/import/checklists/progression-needs.ts#L1-L21",
+          "version": "repo-lines-v1:sha256:3bcba36391a5f55573a4e27c76a4d9d811cf45c1b99aafe3e2cd5783cecab649:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkODJmZjZmOWVlY2ZkZDIzYjA3ODIwNjdkNmZlMTNlZjBmYjRlOWUwZGQ5NjkyNjgyY2EyODAyN2Y1YzRhMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViZTFhODg5NGUwOTU1NGU2YmNmNjRhYjMyYTkxNjRkMWZmNzUxYzY3ZjNmOGEwOGI0YjZjY2FiYzIwZGE4ZjIifQ"
         },
         {
-          "resource": "repo://scripts/import/checklists/progression-needs.ts#L69-L90",
-          "version": "repo-lines-v1:sha256:55e24fa700235d9d5723b1f6cf62af29c6d65512c956fba9953516680e456f5f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5NDg4YzgzNzI1NzgxMTFjMzkxOGM5ZDY4ZjVlOTQ0ZTIzOWMwN2Y3ZjlmZTM3YzQwZDk4YzAwNjNkY2MyNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhMTZmYTM4NzE2NjhhYmQ2MjUzOWY4ZTZlZDE2NTlkODU4ZWQyNDM3MjUwZWIwNTg4YWQ3YjgyMWFjNjZlNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiZWUxNGI5MzZhYTkyMGVmNjM4MDliNGMxODcwY2ZlN2YyNTBhNDJiM2NjYTNjMDlkZWM4ODc0MDE1M2MwOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkOGIxNGY2NDZhODE4YzA5ZDc0OWUxOTYxZTM0NmE1N2E3YWM5MGJhNDM5MTI3NzBkN2ZmMDdlZWE3YTMwNzIifQ"
+          "resource": "repo://scripts/import/checklists/progression-needs.ts#L31-L50",
+          "version": "repo-lines-v1:sha256:487066dd8658e7d74f4859be6b09d0b7340bd9315904a00a754e549f2113f03b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5NDg4YzgzNzI1NzgxMTFjMzkxOGM5ZDY4ZjVlOTQ0ZTIzOWMwN2Y3ZjlmZTM3YzQwZDk4YzAwNjNkY2MyNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3MWY3YjI0MzBiNmUzNWViNTE3M2Q5Y2JhZTg4NjYwOGM1NzZiMGFiYjVlYzUyNjBmODkyMDZiZDUxY2U1NzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiZWUxNGI5MzZhYTkyMGVmNjM4MDliNGMxODcwY2ZlN2YyNTBhNDJiM2NjYTNjMDlkZWM4ODc0MDE1M2MwOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0ZGIzNDY4MmU1MWVhZWJhODFhNGI1NDNkNGZkYmIzMjY2NzI2ZTczYmNlYTkxMTRiMTFjZWU3NWU2M2E4YjAifQ"
+        },
+        {
+          "resource": "repo://src/lib/checklists/need-category.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:8840cd4c2608b2e004ff26b46662522625ad41cc989810a568db0f67c0486727:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyOTk1NzE0ZDJkYjVkOTc3MzRkNjczOWIxNTFlZTE3ZDZkZmM3N2NiMGM3OGIxOWNjMzM0NWVkOTNhZDkyNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MTk0MGMzMjhmOWE2NWY1YzJhN2NmZjAyMmE0ODc4MTNiZTUwOGE0NWEwODdjNDNkYjQ1ZjlmMWFmYTdmMzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmMjUxMjg1NjBjZjBmNjBlZjRlMjEzMjZiYTQ0ZDhlZDgwN2EzNmM1ZTVhNDIxMTRlZDY3NDhjMDliZmRhNzgifQ"
         },
         {
           "resource": "repo://tests/unit/import-checklist-progression-needs.test.ts#L111-L130",
-          "version": "repo-lines-v1:sha256:c1c7e869fd179bd74c532466b225f065e579e886f3106077039fe5a19def5839:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MzhkYTA5N2Y5OGI3ZDMwNmU0OTFkM2QzYzMxMzJmY2Y1Y2Y1ZTU0ZDY1MmJkZmQzMGIyYzcwYzBjY2MyODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4MzdkYzdhZWIyMDcwNzk1NTRlYTdiMDY1MzQ2OGY0Nzk5MjY2ZjE5Njc0ZGM2NzU0YTgwOGJiODc1YzIyYWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyYzNjODYzODkyNmRlMjhkMmUzNGZkOWFkNTdiZDRiMjllY2RhOTFhNTViNmU4NzNhODc4ZTI0MWNkZDMwNjQifQ"
+          "version": "repo-lines-v1:sha256:a534ee77c8b64cbb035a8968da0f36ed4ef406e60592241b15fc9e9f6305bcb8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1MDVhN2E4MGU4ZjlhMmNmZTk0MDY2OGQ3ZTkzNzJhZTZkNmE3NGRiOGFlNzdkYjhlZDc2NDczMjBjMTQ1NmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2ZDcxMDU3OTE2Mzc1NGEzOGRhMjJiMDllZWFjNDVmZjA2NDVjNTI5NjE2ZmU3NDUxYjAyZmQ2OTU5Y2ZjNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllMTI2YTk0YzhiZDMwY2Y0NjFlNTM5MTE0MmM0MWE4ZTVjNjdjNjAyMWI5YWFlMTdmZmU4MDU0MmQ2NjIyN2UifQ"
         }
       ]
     },
@@ -271,6 +275,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-27T09:00:26.865Z"
+    "at": "2026-12-28T09:00:29.921Z"
   }
 }

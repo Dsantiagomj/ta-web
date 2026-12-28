@@ -20,6 +20,8 @@ sources:
     resource: repo://src/lib/game-data/correction.ts
   - id: openwiki-source-ba136e9d1f1b3620a72f9cd8
     resource: repo://src/lib/game-data/quest-admin.ts
+  - id: openwiki-source-26f879dfb0558760e684c2f7
+    resource: repo://src/lib/game-data/strings.ts
   - id: openwiki-source-9e58d800f77e4c8aeaa3ca2e
     resource: repo://src/lib/guides/dungeon-bosses.ts
   - id: openwiki-source-09ec39f59a9916ea0a2bf2d6
@@ -34,10 +36,10 @@ sources:
     resource: repo://tests/unit/game-data-revalidate.test.ts
   - id: openwiki-source-d3f66a8f47751d0e40ab872b
     resource: repo://tests/unit/torre-correction.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # Torre corrections to DofusDB data
@@ -67,7 +69,7 @@ The wrapper:
 - sets `correctableAccess`: anyone reads, a panel account updates, nobody creates or deletes;
 - appends the `scopeCorrectionWrite` `beforeChange` hook and the `revalidateGameDataAfterCorrection` `afterChange` hook (see [How pages apply it](#how-pages-apply-it)).
 
-The quest form goes one step further, because a quest has the most DofusDB fields (`src/collections/Quests.ts`). A `PanelNote` at the top says everything comes from DofusDB and refreshes itself, and «Tu corrección» sits right under it. The correction's `name` and `level` fields get `DofusDbSays` (`src/components/game-data-admin/DofusDbSays.tsx`) as their description: it repeats the usual help and, under it, what DofusDB says for that field («DofusDB dice: …»), read from the form by `dofusSays` (`src/lib/game-data/quest-admin.ts`): the trimmed name, or the level as `levelMin`, or «min a max» when the range is wider. The raw DofusDB detail sits in closed «Datos técnicos» folds, and «Dónde se usa» (`WhereUsed`) in the sidebar lists the checklists, quest guides and achievement pages that name the quest (see [Panel dashboard and editing aids](../cms/panel-editing-aids.md#previews-per-collection)).
+The quest form goes one step further, because a quest has the most DofusDB fields (`src/collections/Quests.ts`). A `PanelNote` at the top says everything comes from the game and refreshes itself («Todo esto viene del juego y se actualiza solo.»), and «Tu corrección» sits right under it. The correction's `name` and `level` fields get `DofusDbSays` (`src/components/game-data-admin/DofusDbSays.tsx`) as their description: it repeats the usual help and, under it, what the stored game data says for that field («El juego dice: …»), read from the form by `dofusSays` (`src/lib/game-data/quest-admin.ts`): the trimmed name, or the level as `levelMin`, or «min a max» when the range is wider. The raw DofusDB detail sits in closed «Datos técnicos» folds, and «Dónde se usa» (`WhereUsed`) in the sidebar lists the checklists, quest guides and achievement pages that name the quest (see [Panel dashboard and editing aids](../cms/panel-editing-aids.md#previews-per-collection)).
 
 ## Who writes what
 

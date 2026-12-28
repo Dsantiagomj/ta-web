@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d9aa13d0c3904ec097f9a7cf4aeb15ea18a3ebe339d96a8a13a904afd6f7a445",
+  "pageVersion": "sha256:af5000ceb6ec2a8b0b3bbcc40a68f755e0e2b478a69eee367be8ad3770f7cf11",
   "claims": [
     {
       "id": "claim_491ead30b2eb476e9e26ffe386e8479b",
@@ -64,7 +64,7 @@
         },
         {
           "resource": "repo://src/lib/planner/queries.ts#L276-L388",
-          "version": "repo-lines-v1:sha256:f2c5647b9b3e0dd28b7b0818d6df2b44339791f7e8a2e0a97319728600eecd92:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3MDJjNDE0YjU0Y2Y4NmRmYjRmOTBkZmU3ZDdiZGJmYTY2NmI3ZGRkZDMyZjEyODZmMjMwYTViNTMyNDE4MThhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmYWZiYTA1MjdjMzk1M2M0YjZlMGU1YjU3MzliYTgzNjEyZjgwNTNiY2RjOTQ2NjczMDE5M2NkMWQ1OTBiNDA4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1MDNjY2U4YjM5Yjg5MzU5NTBkYjhmN2E3MTc4MmQxYmY1ZmI2ZTg3MjFmOTM2NDI0ZjMyYzY5OGM3YWE4YmM3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "version": "repo-lines-v1:sha256:12eb6210226ea4d52341a9eaf27ae2421b922ea983a440bebeb2d1821a029bad:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3MDJjNDE0YjU0Y2Y4NmRmYjRmOTBkZmU3ZDdiZGJmYTY2NmI3ZGRkZDMyZjEyODZmMjMwYTViNTMyNDE4MThhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmYWZiYTA1MjdjMzk1M2M0YjZlMGU1YjU3MzliYTgzNjEyZjgwNTNiY2RjOTQ2NjczMDE5M2NkMWQ1OTBiNDA4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1MDNjY2U4YjM5Yjg5MzU5NTBkYjhmN2E3MTc4MmQxYmY1ZmI2ZTg3MjFmOTM2NDI0ZjMyYzY5OGM3YWE4YmM3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://src/lib/planner/types.ts#L1-L97",
@@ -195,8 +195,12 @@
       "statement": "Each quest's planner needs come from guideItemNeeds over its guide, where an item the quest keeps through a bring objective is spent and other equipment only has to be held, and the data carries one items record per item with its icon without the original.",
       "evidence": [
         {
-          "resource": "repo://src/lib/planner/queries.ts#L276-L324",
-          "version": "repo-lines-v1:sha256:a1047a642ce7cf42429815c3b4f62460e88ecc5570d00ed239d50aa2d61537f9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmM0MTRiNTRjZjg2ZGZiNGY5MGRmZTdkN2JkYmZhNjY2YjdkZGRkMzJmMTI4NmYyMzBhNWI1MzI0MTgxOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2NDBmNjFjMjNjZGY0Y2EyMmMwNWNhM2U2YzUwOTE2NTJmZGI4YzI0N2I4ZjdmMWYyMTlkMDRmZmZmODc0YjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwM2NjZThiMzliODkzNTk1MGRiOGY3YTcxNzgyZDFiZjVmYjZlODcyMWY5MzY0MjRmMzJjNjk4YzdhYThiYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkMGNlMjQ0N2JlYzY3NGI5Zjk4YzJiOTM1MmJjMjFkMzc5NjkxOWVkOTU0MWM1ZmVjZTEyNzRmN2RhYTZjNmQifQ"
+          "resource": "repo://src/lib/achievements/page.ts#L440-L447",
+          "version": "repo-lines-v1:sha256:1b30cc417a1f2e6abd5e809be21e43cfb292f6eed4c77487e76bd61a4b7f7832:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjU3YTJjNzZiMzJiZWNkNmIyY2FlMmJjOWNmNzQ4OGJhYWYyZmY2NjdjYzc4NGU1ZTFlMGU4MTNiYzBlZjM2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTY2NDBlM2Y2MmQ0MDNhN2VjM2EzOGJmOWRkYmQ4ODQwMzU1NjQ4NWVhYjk5MmMxZjQ2YjM5ODI0OGE3MDYzYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjk0NjdkN2QyNTRkODE5ZDA4MjdkMDA1OTFiYjhjMDEwNDY3NDIzMWIwZjZhYzZmMTk0ZjM1NDI5ZTJiODdhNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGI0ZmE3NGI0MzVhY2ExMDZlNzZlNzM5MzdkMzM5NmY4NTZkMzAzZmY3YTNhMjBmYmQ0Yzc2MDExNDYwMDk4YiJ9"
+        },
+        {
+          "resource": "repo://src/lib/planner/queries.ts#L282-L330",
+          "version": "repo-lines-v1:sha256:584caf0e46bf8ca9c71010f60ccee5d0c06a515f771b49eb6e92f51ad88cdea6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmM0MTRiNTRjZjg2ZGZiNGY5MGRmZTdkN2JkYmZhNjY2YjdkZGRkMzJmMTI4NmYyMzBhNWI1MzI0MTgxOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1YjdmNDM5MmE0Y2FkYzcyMTFkOGRmMTZlOWFkNjlhMjljZDU1ZmI3YjE0ZDQwNThjZmJlZDI4MzIzMmI0ZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwM2NjZThiMzliODkzNTk1MGRiOGY3YTcxNzgyZDFiZjVmYjZlODcyMWY5MzY0MjRmMzJjNjk4YzdhYThiYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwYzZiOTBjMjI2MGNkYjVmMTg3NTg5MmE3ZjNhYmUxMzhiNWM2YjkyN2Y1YTQxZjllY2VkZDc2YTQwMmRhNTgifQ"
         },
         {
           "resource": "repo://src/lib/planner/types.ts#L26-L57",
@@ -379,6 +383,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-27T09:00:26.865Z"
+    "at": "2026-12-28T09:00:29.921Z"
   }
 }

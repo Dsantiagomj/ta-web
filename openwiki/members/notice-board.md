@@ -56,6 +56,8 @@ sources:
     resource: repo://src/lib/board/store.ts
   - id: openwiki-source-8a075b0b94ee775a58c998d6
     resource: repo://src/lib/board/write.ts
+  - id: openwiki-source-992ddc3026bcb456bd713c77
+    resource: repo://src/lib/checklists/step-name.ts
   - id: openwiki-source-50b71163e62fbd03a17544c8
     resource: repo://src/lib/comments/rules.ts
   - id: openwiki-source-c3290456d3cb09cb7509ab79
@@ -92,10 +94,10 @@ sources:
     resource: repo://tests/unit/board-slots.test.tsx
   - id: openwiki-source-6cff1121d71d69e7570fef7d
     resource: repo://tests/unit/board-url.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # Notice board (/tablero)
@@ -122,7 +124,7 @@ A post hangs from a **target** (`Target` in `src/lib/board/rules.ts`): `dungeon`
 
 A target appears in every **place** that asks for it. `buildPlaces` (`src/lib/board/places.ts`) is pure code over what a visitor sees:
 
-- each step of a published step checklist offers the dungeons whose bosses the step names, each quest of its rows (not a generic «any of these» row) and the step itself, named by its label and levelled by its highest quest;
+- each step of a published step checklist offers the dungeons whose bosses the step names, each quest of its rows (not a generic «any of these» row) and the step itself, named by `stepName` (the «Título del paso» Torre wrote, or else the achievement the text cites or its first sentence) and levelled by its highest quest;
 - each quest guide offers the dungeons its «Necesitarás» names, chosen as on the guide page (Torre's pick, otherwise the one that matches), and its quest.
 
 Nothing is copied into a post except the target's name at publish time (`targetName`), so editing a checklist does not break a post, and a target that disappears keeps that name. `readPlaces` (`places-cache.ts`) reads the published checklists, quest guides and dungeons with `VISITOR` access and Torre's corrections, builds the places and caches them through `cachedList('board-places', …)` under the checklist, checklist poster and checklist data tags, warning when the value nears the data cache limit (see [Cache and revalidation](../architecture/cache-revalidation.md)).

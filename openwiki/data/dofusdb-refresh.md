@@ -1,8 +1,8 @@
 ---
 type: workflow
-title: DofusDB game data refresh
-description: How pnpm data:refresh, the weekly Railway task and the panel's «Traer ahora» refresh every game data collection from the public DofusDB API in one logged, single-at-a-time run, how the client retries, how quests, prerequisites, level-200 rewards, level tiers and needs are derived, why a rerun changes nothing, how failed rows are counted, how writes run several at a time, and how to run it without touching production by accident.
-tags: [dofusdb, game-data, quests, items, monsters, rewards, payload, scripts, concurrency, retries]
+title: Game data refresh
+description: How pnpm data:refresh, the weekly Railway task and the panel's «Traer ahora» refresh every game data collection from the newest complete dofusdude release of the game files in one logged, single-at-a-time run, how the release client retries, how quests, needs, prerequisites, level-200 rewards and level tiers are derived, why a run that would lose stored rows writes nothing, why a rerun changes nothing, how icons come from the same release, and how to run it without touching production by accident.
+tags: [dofusdude, dofusdb, game-data, quests, items, monsters, rewards, payload, scripts, concurrency, retries]
 sources:
   - id: openwiki-source-5f5b95b3d6a215fa02ceb945
     resource: repo://.env.example
@@ -16,6 +16,8 @@ sources:
     resource: repo://README.md
   - id: openwiki-source-b086b6b1802f507b0e5a4c8f
     resource: repo://scripts/dungeon-notes.ts
+  - id: openwiki-source-33ad486717598ac43a299bf8
+    resource: repo://scripts/old-game-images.ts
   - id: openwiki-source-fca54d456ab0ce8df7083ec2
     resource: repo://scripts/payload-script.ts
   - id: openwiki-source-79bd1fcbc3a1d0c1d9f5aa2d
@@ -48,12 +50,10 @@ sources:
     resource: repo://src/lib/concurrency.ts
   - id: openwiki-source-2ad419cae2f45e97a3ca23d7
     resource: repo://src/lib/db/database-url.ts
-  - id: openwiki-source-7b3f34dd948192f72aa88058
-    resource: repo://src/lib/dofusdb/client.ts
+  - id: openwiki-source-c6bca9214a4cf51a8c746bfa
+    resource: repo://src/lib/dofusdb/checklist-icons.ts
   - id: openwiki-source-50dfb7dff241d2a5f45927cb
     resource: repo://src/lib/dofusdb/criterion.ts
-  - id: openwiki-source-54227c78b7c2e57bc6f3d29b
-    resource: repo://src/lib/dofusdb/fetch-quest-data.ts
   - id: openwiki-source-35adf9ddd0461732aa114ae7
     resource: repo://src/lib/dofusdb/game-images.ts
   - id: openwiki-source-849ba98bed9aabb2bf862269
@@ -64,6 +64,8 @@ sources:
     resource: repo://src/lib/dofusdb/map-quest.ts
   - id: openwiki-source-ed9a92056975b16479786c60
     resource: repo://src/lib/dofusdb/npc-render.ts
+  - id: openwiki-source-f560034e1dcf5e1ba4cf9e19
+    resource: repo://src/lib/dofusdb/old-game-images.ts
   - id: openwiki-source-be0176b7862d0ea0cc7e2df7
     resource: repo://src/lib/dofusdb/quest-needs.ts
   - id: openwiki-source-018693ba041711bee3e7aaeb
@@ -80,6 +82,20 @@ sources:
     resource: repo://src/lib/dofusdb/refresh-quests.ts
   - id: openwiki-source-d11abb61b5a8238b73d35352
     resource: repo://src/lib/dofusdb/refresh-subareas.ts
+  - id: openwiki-source-6db3ccd18a59285a1de3186c
+    resource: repo://src/lib/dofusdude/fetch-quest-data.ts
+  - id: openwiki-source-1af21b3bd4036376988e7d7a
+    resource: repo://src/lib/dofusdude/game-rows.ts
+  - id: openwiki-source-9f2945b34f3ea18750b440ea
+    resource: repo://src/lib/dofusdude/images.ts
+  - id: openwiki-source-ccfbd09a2b2824e0a62cd97f
+    resource: repo://src/lib/dofusdude/monster-flags.ts
+  - id: openwiki-source-da5a3435336e883d38fef416
+    resource: repo://src/lib/dofusdude/quest-need.ts
+  - id: openwiki-source-afd568aad5a36487f9e5fdbc
+    resource: repo://src/lib/dofusdude/release.ts
+  - id: openwiki-source-d9d18cd38a41b4aa7eba11eb
+    resource: repo://src/lib/game-data/lost-rows.ts
   - id: openwiki-source-163038e86b54f8d7813a51eb
     resource: repo://src/lib/game-data/refresh-run-values.ts
   - id: openwiki-source-cd29d8198da688bc7a189c53
@@ -98,8 +114,12 @@ sources:
     resource: repo://tests/fixtures/dofusdb/quests.json
   - id: openwiki-source-6e7179b9a85bcdbee371aa04
     resource: repo://tests/integration/game-data-refresh-runs.test.ts
+  - id: openwiki-source-99afafbb003674aa11d4d977
+    resource: repo://tests/integration/old-game-images.test.ts
   - id: openwiki-source-a1ceebf6ddd8d9e71ec23176
     resource: repo://tests/integration/refresh-achievements.test.ts
+  - id: openwiki-source-683747cab748221f70d87b6a
+    resource: repo://tests/integration/refresh-checklist-icons.test.ts
   - id: openwiki-source-6cef77982b159f9bf926dfcc
     resource: repo://tests/integration/refresh-game-data.test.ts
   - id: openwiki-source-1d413a1c9f24b6810283a923
@@ -112,12 +132,8 @@ sources:
     resource: repo://tests/integration/zone-background.test.ts
   - id: openwiki-source-3fc2c02c456e1e51768c4446
     resource: repo://tests/unit/concurrency.test.ts
-  - id: openwiki-source-1843fcebd4e1a5a852fbfef6
-    resource: repo://tests/unit/dofusdb-client.test.ts
   - id: openwiki-source-5abe1ccdc91bc1443cbb73d2
     resource: repo://tests/unit/dofusdb-criterion.test.ts
-  - id: openwiki-source-5c15ceedf8492ffd0f430eca
-    resource: repo://tests/unit/dofusdb-fetch-quest-data.test.ts
   - id: openwiki-source-1a4d893bc4ddfe68ab2aff11
     resource: repo://tests/unit/dofusdb-map-quest.test.ts
   - id: openwiki-source-5168230ef1521672cbb49873
@@ -126,6 +142,18 @@ sources:
     resource: repo://tests/unit/dofusdb-quest-rewards.test.ts
   - id: openwiki-source-e73350ef868f2379d51909ed
     resource: repo://tests/unit/dofusdb-write-concurrency.test.ts
+  - id: openwiki-source-44d0dc3d1e7e424e92b0e8a7
+    resource: repo://tests/unit/dofusdude-fetch-quest-data.test.ts
+  - id: openwiki-source-f03563f36bbb030d80e3b7f1
+    resource: repo://tests/unit/dofusdude-game-rows.test.ts
+  - id: openwiki-source-00e28b0c59cd1eb5b47d9ed7
+    resource: repo://tests/unit/dofusdude-images.test.ts
+  - id: openwiki-source-e2bea8dd8eb7fd37d785f910
+    resource: repo://tests/unit/dofusdude-quest-need.test.ts
+  - id: openwiki-source-f77cb11a8832f15f71885c51
+    resource: repo://tests/unit/dofusdude-release.test.ts
+  - id: openwiki-source-a0ad549c009cc357e9978812
+    resource: repo://tests/unit/game-data-lost-rows.test.ts
   - id: openwiki-source-b0c03f191207160d51c403df
     resource: repo://tests/unit/game-data-revalidate.test.ts
   - id: openwiki-source-90a6758868d3dc51a18e2373
@@ -134,17 +162,17 @@ sources:
     resource: repo://tests/unit/refresh-row-failures.test.ts
   - id: openwiki-source-5db8a19b61baf85b34ca8da2
     resource: repo://tests/unit/stale-pages-notice.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
-# DofusDB game data refresh
+# Game data refresh
 
-Game data in ta-web (quests, items, monsters, dungeons, quest-giver NPCs, sub-areas, achievements and achievement categories today; the rest later) comes from DofusDB and is refreshed by one job, `refreshGameData` (`src/lib/dofusdb/refresh-game-data.ts`). Torre picks it from guides through relationship fields (AGENTS.md). The refresh is the only writer of the DofusDB fields of the `quests`, `items`, `monsters`, `dungeons`, `npcs`, `subareas`, `achievements` and `achievement-categories` collections described in [Collections and access](../cms/collections.md#quests-dofusdb-game-data) and [Achievement data model](../achievements/achievement-data.md). In the panel those fields are read-only; on six of the collections Torre can edit only a «Corrección de Torre» group on top, which the refresh never writes because it writes without a user (see [Torre corrections to DofusDB data](torre-corrections.md)). The refresh also creates the metalogros and achievement pages that are missing, and never changes existing ones.
+Game data in ta-web (quests, items, monsters, dungeons, quest-giver NPCs, sub-areas, achievements and achievement categories today; the rest later) comes from the game's own data files, which [dofusdude](https://github.com/dofusdude/dofus3-main/releases) publishes for every Dofus version, and is refreshed by one job, `refreshGameData` (`src/lib/dofusdb/refresh-game-data.ts`). Torre picks it from guides through relationship fields (AGENTS.md). Until 2026-12 the job read the public DofusDB API; the code still lives under `src/lib/dofusdb/` and the stored fields are still called the DofusDB fields, but only the download changed: the new source is read into the same row shapes (`src/lib/dofusdude/`). The refresh is the only writer of the DofusDB fields of the `quests`, `items`, `monsters`, `dungeons`, `npcs`, `subareas`, `achievements` and `achievement-categories` collections described in [Collections and access](../cms/collections.md#quests-dofusdb-game-data) and [Achievement data model](../achievements/achievement-data.md). In the panel those fields are read-only; on six of the collections Torre can edit only a «Corrección de Torre» group on top, which the refresh never writes because it writes without a user (see [Torre corrections to DofusDB data](torre-corrections.md)). The refresh also creates the metalogros and achievement pages that are missing, and never changes existing ones.
 
-Nothing loads from DofusDB at runtime. The refresh copies the data into our Postgres; the site reads only that copy. The art the site shows is imported into `media` once by the refresh and served from there: NPC renders, achievement icons, and the icons of the items and the images of the monsters that some page shows. Each file has a `gameAsset` key, so reruns never upload one twice.
+Nothing loads game data from outside at runtime. The refresh copies the data into our Postgres; the site reads only that copy. The art the site shows is imported into `media` once by the refresh and served from there: NPC renders, achievement icons, and the icons of the items and the images of the monsters that some page shows. Each file has a `gameAsset` key, so reruns never upload one twice.
 
 Three things start a refresh, and all of them go through `startGameDataRefresh` (`src/lib/game-data/refresh-runs.ts`), which logs the run in «Refrescos de datos» and lets only one run at a time:
 
@@ -166,11 +194,13 @@ pnpm data:refresh [--schedule]        POST /api/game-data/refresh (admin)
                           row in game-data-refreshes (running, unique lock)
                           └─ refreshGameData(payload, { concurrency, log })
                                                        src/lib/dofusdb/refresh-game-data.ts
-       ├─ fetchQuestData(createDofusDbClient({ log }))   src/lib/dofusdb/fetch-quest-data.ts
-       │    quests (all pages) → NPCs named in start positions and objectives
-       │                       → maps named in start positions
-       │    sub-areas and areas, dungeons (with their bosses), achievements (with
-       │    objectives and rewards), achievement categories, items, monsters (all pages)
+       ├─ fetchLatestGameData(createDofusdudeClient({ log }))
+       │                                                 src/lib/dofusdude/fetch-quest-data.ts
+       │    newest complete release → one JSON table at a time: quests with steps,
+       │    objectives, rewards and needs; NPCs and maps quests name; every item,
+       │    monster, dungeon, sub-area, area, achievement and achievement category
+       ├─ checkLostRows(payload, data)                   src/lib/game-data/lost-rows.ts
+       │    throws, before any write, if the release lacks much of what is stored
        ├─ refreshQuests(payload, data, write)            src/lib/dofusdb/refresh-quests.ts
        │    items, then monsters, then dungeons: create/update by dofusId
        │    mapQuest per quest (questRewards, questNeeds, questStages)
@@ -184,44 +214,38 @@ pnpm data:refresh [--schedule]        POST /api/game-data/refresh (admin)
        │    per NPC: renders (right, left) → media, then create/update by dofusId
        ├─ ensureAchievementPages(payload)                src/lib/achievements/ensure-pages.ts
        │    missing metalogros and achievement pages, «En preparación»
-       └─ gameImageTargets → refreshGameImages           src/lib/dofusdb/game-images.ts
-            item icons and monster images some page shows, and every dungeon boss → media
-       → GameDataSummary: per-collection counts, images, new pages, missing references
+       ├─ gameImageTargets → refreshGameImages           src/lib/dofusdb/game-images.ts
+       │    item icons and monster images some page shows, and every dungeon boss → media
+       └─ refreshChecklistIcons                          src/lib/dofusdb/checklist-icons.ts
+            checklist step icons still on a DofusDB file → the release's file
+       → GameDataSummary: version, per-collection counts, images, new pages, missing
+                          references, rows the release lacks
                           row closed as ok, partial or failed, with its report
   (script only) dungeonNoteReport → printed       src/lib/achievements/dungeon-report.ts
 ```
 
-`src/lib/dofusdb/types.ts` types only the fields the pipeline reads from DofusDB rows (`RawQuest` with its `need` summary and `steps`, `RawQuestStep`, `RawQuestReward`, `RawQuestObjective`, `RawItem`, `RawMonster`, `RawNpc`, `RawMapPosition`, `RawSubArea`, `RawArea`, `RawAchievement`, `RawAchievementCategory`, and `LocalizedText` for the `{ es, fr, en, de, pt }` texts) and the `MappedQuest`, `MappedItem`, `MappedMonster`, `MappedAchievement` and `MappedAchievementCategory` shapes written to the collections.
+`src/lib/dofusdb/types.ts` types only the fields the pipeline reads from DofusDB rows (`RawQuest` with its `need` summary and `steps`, `RawQuestStep`, `RawQuestReward`, `RawQuestObjective`, `RawItem`, `RawMonster`, `RawNpc`, `RawMapPosition`, `RawSubArea`, `RawArea`, `RawAchievement`, `RawAchievementCategory`, and `LocalizedText` for the `{ es, fr, en, de, pt }` texts) and the `MappedQuest`, `MappedItem`, `MappedMonster`, `MappedAchievement` and `MappedAchievementCategory` shapes written to the collections. It also holds `QuestData`, the whole download with the release `version` (such as `3.8.4.9`), which both the old DofusDB fetch and the dofusdude reader produce, so the writers did not change with the source.
 
-### Client
+### Release client
 
-`createDofusDbClient` wraps the public API at `https://api.dofusdb.fr`, a Feathers API paged with `$limit` and `$skip`.
+`createDofusdudeClient` (`src/lib/dofusdude/release.ts`) downloads release assets of the GitHub repository `dofusdude/dofus3-main`: one JSON file per game table (`GAME_FILES`: the Spanish texts `es`, quests, quest steps, objectives and step rewards, recipes, map information, NPCs, items, item types, monsters, dungeons, sub-areas, areas, achievements with their objectives, rewards and categories) and three `.tar.gz` icon archives (128 px item and monster icons, achievement icons).
 
-- `fetchAll(collection, { select })` requests pages of 50 (DofusDB never returns more per request) until `skip + 50` reaches the reported `total`. An empty page also stops the loop, whatever the total says. With `select`, each page request adds one Feathers `$select[]=<field>` per field, so DofusDB returns only those fields instead of the whole row.
-- `fetchByIds(collection, ids)` drops duplicate IDs and requests them in chunks of 40 with `id[$in][]=…` filters, which keeps URLs short and each answer inside one page. IDs that do not exist simply do not come back.
-<!-- openwiki: broken internal link [dofus-guides-import.md] file "dofus-guides-import.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-- `fetchWhere(collection, query, { select })` returns only the first page (50 rows) of the rows that match a Feathers query such as `{ 'name.es': 'Pepita' }`, with each value URL-encoded. It is for searching, not for walking a collection: the [Dofus guides import](dofus-guides-import.md) uses it to find a Necesitarás item by name, and the panel's [DofusDB item picker](../cms/dofusdb-item-picker.md) to search items, reading `DOFUSDB_PAGE_SIZE` (50) to tell Torre when a full page may have left a match out.
-- It waits 50 ms between requests, so it does not load a free API, and sends a generic `User-Agent: ta-web/datos-del-juego`.
-- Each request has a 30 s timeout (`AbortSignal.timeout`), so a hung connection fails instead of waiting for minutes.
-- `fetch`, `sleep`, `baseUrl`, `log` and `random` are injectable, so the tests never reach the network or wait for real.
+- **Which version**: `latestVersion()` reads the repository's `releases.atom` feed rather than the GitHub API, because without an account the API allows 60 requests an hour per IP and Railway's outgoing IP is shared. The feed lists the latest releases, newest first. For each, it checks with a `HEAD` request that every file in `GAME_FILES` is there and returns the first complete one; an incomplete release is logged and skipped (3.8.3.7 was published with 15 of its 127 assets). With none complete it throws «dofusdude no tiene ninguna versión completa entre las últimas».
+- **Files**: `file(version, name)` returns the bytes of one table and throws «GitHub respondió 404: falta …» when it is missing. `images(version, kind, ids)` streams the kind's archive through `DecompressionStream` and the small tar reader in `tar-files.ts`, keeping only the requested IDs (files are named `<id>-128.png`), so one download gives every missing icon of a kind.
+- **Retries**: network errors, HTTP 429 and any 5xx are retried up to 6 times, waiting 1, 2, 4 … 32 s (about a minute in all), with one Spanish log line per retry. A 404 is not retried and comes back as `null`; any other status throws at once. Each request has a 180 s timeout (the largest table, `monsters.json`, is about 70 MB) and each archive 600 s (the item icons are 168 MB).
+- It sends a generic `User-Agent: ta-web/datos-del-juego`, and `fetch`, `sleep`, `retries` and `log` are injectable, so the tests never reach the network or wait for real (`tests/fixtures/dofusdude/client.ts` serves a trimmed real release).
 
-#### Retries
-
-A full run makes several hundred requests, mostly for the item catalog, and one network hiccup used to fail the whole run. Every request now goes through a retry loop in `get`:
-
-- **Retried**: network errors (the fetch throws, including a timeout or a failure while reading the body) and HTTP 429, 502, 503 and 504. These usually clear by themselves.
-- **Not retried**: any other non-2xx answer, such as 400, 404 or 500. It throws at once (a 500 in `fetchAll` is handled row by row, below).
-- **Up to 4 retries by default** (5 attempts in total), so the panel's item search never hangs; the refresh passes `retries: REFRESH_DOFUSDB_RETRIES` (8), about two minutes of waiting. The wait doubles from 0.5 s: 0.5, 1, 2, 4 s and so on, each plus up to 25 % random jitter so retries do not line up.
-- **`Retry-After`**: on a 429, a `Retry-After` header in seconds or as an HTTP date replaces the computed wait, capped at 60 s so an outsized value cannot stall the script. A missing or unreadable header falls back to the backoff.
-- **Final error**: after the last attempt, or on a non-retried status, the client throws `DofusDB respondió <status> <statusText> en <url> tras <n> intentos` or, for a network failure, `DofusDB no respondió en <url> tras <n> intentos: <error>` with the original error as `cause`. The message names the URL and the number of attempts.
-- **A row that breaks DofusDB**: a 500 is not retried because DofusDB returns it when one row breaks its server, and the same request always fails the same way (achievement 9107 in Dofus 3.8, 2026-12-09: «Cannot read properties of null (reading 'order')»). When a `fetchAll` page answers 500, `pageRowByRow` fetches that page's rows one at a time (`$limit=1`). A row that still fails alone is left out rather than saved half-filled, because saving it without a field would wipe what is stored for it; a probe with `$select[]=id` names it by ID when DofusDB at least gives that. Each skipped row goes to `onSkippedRow`. If no row of the page comes back, the problem is DofusDB itself and the page's error is thrown. `refreshGameData` collects the skipped rows as `unavailable`, logs each one, and `summaryLines` adds a line naming them («DofusDB no pudo servir N filas; se dejaron como estaban: …»), so the run continues and the stored data of those rows stays as it was.
-- **Logging**: the optional `log` callback gets one Spanish line per retry, such as `DofusDB respondió 503 … en <url>; reintento 1 de 4 en 0.6 s`. By default nothing is logged; `refreshGameData` passes its run log, so `pnpm data:refresh` prints each retry.
+`refreshGameData` creates the client with its run log, so `pnpm data:refresh` prints the version it took, each skipped release and each retry.
 
 ### Fetching
 
-`fetchQuestData` loads every quest, collects the distinct `npcId` and `mapId` values from their `startPosition` entries plus the NPCs their objectives name (`objectiveNpcIds`: the NPC parameter of the objective's class and any `{npc,<id>}` marker in its text, without the 0 DofusDB uses for none), and fetches only those NPCs (`npcs`) and maps (`map-positions`). It downloads **every** sub-area (`id`, `name`, `areaId`) and area (`id`, `name`), because objectives fall in sub-areas that are no start map's (about 570), and every dungeon (`id`, `name`, `bosses`), because Torre's notes can name any dungeon. It downloads every achievement with `fetchAll('achievements', { select })`, because a quest's achievement can only be found by looking through the achievements' quest lists. The select keeps `id`, `name`, `slug`, `need`, `categoryId`, `iconId`, `points`, `level` and `order`, plus `objectiveIds` and `rewardIds`, without which DofusDB does not attach the objectives and rewards the achievement pages need. It also downloads every achievement category (`id`, `name`, `parentId`, `order`). It returns `{ quests, npcs, mapPositions, items, monsters, subAreas, areas, dungeons, achievements, achievementCategories }`.
+The game files are Unity tables: rows sit in `references.RefIds`, each with its class and data, and texts are in `es.json` by ID. `gameRows` (`src/lib/dofusdude/game-rows.ts`) walks the rows one at a time instead of parsing the whole file, because the item and monster tables pass 50 MB; it throws when a table has no rows, a row lacks a requested field, or the file is cut short, since saving half the data would overwrite good rows. `gameTexts` resolves a text ID to its Spanish text.
 
-Items and monsters are different: `fetchQuestData` downloads the **whole item catalog** and the **whole monster catalog** with `fetchAll`, not only what quests name in rewards or needs, because Torre may name any item or monster in a guide, and fight blocks match monsters by name. Monsters keep only `id`, `name`, `gfxId`, `isBoss`, `isMiniBoss`, `subareas` and the level of each grade (`grades.level`, without the rest of the grade), which the souls checklist needs; dungeons keep `id`, `name`, `bosses` and `optimalPlayerLevel`. A full run brings about 2,000 quests, 5,000 monsters and 21,500 items (README). The select list is `id`, `name`, `level`, `typeId`, `iconId` and `type`: only the fields the collection stores, plus `type`, the item type object DofusDB attaches through `typeId`, which carries the supertype. The whole row is roughly eight times heavier; with the select a page of 50 items is about 44 KB instead of about 375 KB.
+`fetchDofusdudeData(client, version)` (`src/lib/dofusdude/fetch-quest-data.ts`) reads the files one at a time and keeps only the fields the collections use (together they weigh about 200 MB). It builds each quest with its steps, objectives (`questObjective` writes the objective text the way DofusDB did, such as «Ve a ver a {npc,2351}») and step rewards, and its `need` summary with `questNeed` (see [The need summary](#the-need-summary)). It keeps only the NPCs quests name, in start positions and objectives (`objectiveNpcIds`: the NPC parameter of the objective's class and any `{npc,<id>}` marker in its text, without the 0 that means none), and the map information of the maps they use. It takes **every** sub-area and area, because objectives fall in sub-areas that are no start map's (about 570), and every dungeon with its bosses and optimal level, because Torre's notes can name any dungeon. Every achievement comes with its objectives, rewards, description, points, level and order, and its `need.quests` built from the `Qf=<id>` terms of its objectives' criteria, since a quest's achievement can only be found by looking through the achievements' quest lists; every achievement category comes with its parent and order. `fetchLatestGameData(client)` asks for the newest complete version and returns `{ version, ...data }` in the `QuestData` shape.
+
+A table where more than 2 % of the rows have no name (`MAX_NAMELESS_SHARE`) throws «<table>.json: N de M filas no tienen nombre»: in 2026-12 every row has one, so many missing names mean the texts no longer match and the refresh would rename items to «Objeto 123».
+
+Items and monsters are different: the reader keeps the **whole item catalog** and the **whole monster catalog**, not only what quests name in rewards or needs, because Torre may name any item or monster in a guide, and fight blocks match monsters by name. Items are the `ItemData` and `WeaponData` rows of `items.json` (the other classes are their effects), each with its `level`, `typeId`, `iconId` and its type from `item_types.json` (`superTypeId` and Spanish name). Monsters keep their `gfxId`, sub-areas (sorted by ID), the level of each grade, and `isBoss` and `isMiniBoss` read from the bits of their flags (`BOSS_FLAG` and `ARCHMONSTER_FLAG` in `monster-flags.ts`, undocumented, checked against DofusDB on 2026-12-27), which the souls checklist needs. A full run brings about 2,000 quests, 5,000 monsters and 21,500 items (README).
 
 Because items no longer come from quest references, a reward or need item that is missing from the catalog is still dropped and counted as a missing item when quests are written.
 
@@ -235,12 +259,12 @@ There is no index on the item name. Picking an item by name in the panel runs a 
 - **Levels and category**: `levelMin`, `levelMax` and `categoryId` copied as is, `null` when absent.
 - **Start positions**: one entry per DofusDB start position with `npcId`, the NPC's Spanish (or French) name, `mapId`, the map's `posX`/`posY` as `x`/`y`, and the map's `subAreaId` from DofusDB's map positions. A missing NPC or map leaves those values `null`; mapping never fails over a missing lookup. The start map's `subAreaId` is what gives a quest guide its zone background (see [Zone background](../frontend/zone-background.md)); an environment refreshed before it existed keeps `null` there until the next `pnpm data:refresh`, and the zone falls back to the first objective's subarea.
 - **Zone**: the Spanish (or French) name of the area of the first start map whose sub-area and area are known, such as Astrub; `null` when none is.
-- **Achievement**: the achievement whose `need.quests` lists the quest, with its DofusDB ID, Spanish name, a slug (DofusDB's slug, or the name slugified without accents or signs when DofusDB has none), the quest's 1-based `position` in that list and the list's `total`. A quest in several achievements takes the one with the lowest ID, so the result does not depend on DofusDB's order. `null` when no achievement lists it.
+- **Achievement**: the achievement whose `need.quests` lists the quest, with its DofusDB ID, Spanish name, a slug (the source's slug, or the name slugified without accents or signs when it has none, which is always the case with dofusdude), the quest's 1-based `position` in that list and the list's `total`. A quest in several achievements takes the one with the lowest ID, so the result does not depend on DofusDB's order. `null` when no achievement lists it.
 - **`startCriterion`**: the raw DofusDB criterion string, stored unchanged (`null` when empty) so later derived data can reread it.
 - **`rewards` and `needs`**: computed by `questRewards` and `questNeeds`, described below. They carry DofusDB item and monster IDs; the refresh swaps them for Payload IDs when it writes.
 - **`stages`**: computed by `questStages`, described below.
 
-`mapItem` and `mapMonster` (`src/lib/dofusdb/map-items-monsters.ts`) do the same for the catalog rows: Spanish name with French fallback, then `Objeto <id>` or `Monstruo <id>`; an item's `level`, `typeId` and `iconId`, plus `superTypeId` read from `type.superTypeId` (`null` when DofusDB sends no type); a monster's `gfxId` stored as `iconId`, plus its grade `levels`, `boss` (`isBoss`), `archmonster` (`isMiniBoss`) and its first `subAreaId`. `mapDungeon` names a dungeon the same way (`Mazmorra <id>` as fallback), keeps `optimalPlayerLevel` as `level`, and swaps its boss DofusDB IDs for Payload monster IDs, counting the bosses missing from `monsters`. The monster and dungeon fields feed the souls checklist (see [Souls checklist](../checklists/souls-checklist.md)).
+`mapItem` and `mapMonster` (`src/lib/dofusdb/map-items-monsters.ts`) do the same for the catalog rows: Spanish name with French fallback, then `Objeto <id>` or `Monstruo <id>`; an item's `level`, `typeId` and `iconId`, plus `superTypeId` read from `type.superTypeId` and `typeName`, the type's Spanish name such as «Piel» (`null` when no type comes); a monster's `gfxId` stored as `iconId`, plus its grade `levels`, `boss` (`isBoss`), `archmonster` (`isMiniBoss`) and its first `subAreaId`. `mapDungeon` names a dungeon the same way (`Mazmorra <id>` as fallback), keeps `optimalPlayerLevel` as `level`, and swaps its boss DofusDB IDs for Payload monster IDs, counting the bosses missing from `monsters`. The monster and dungeon fields feed the souls checklist (see [Souls checklist](../checklists/souls-checklist.md)).
 
 ### Stages and objectives
 
@@ -306,7 +330,7 @@ Event quests give different rewards at different levels. `levelRewards` builds `
 
 ### Needs
 
-`questNeeds(raw)` (`src/lib/dofusdb/quest-needs.ts`) lists what a quest asks for: items, monsters, and whether you have to walk to new maps. It reads DofusDB's `need` summary and the objectives of every step. What each objective's `parameter0…parameter4` mean depends on its `className`:
+`questNeeds(raw)` (`src/lib/dofusdb/quest-needs.ts`) lists what a quest asks for: items, monsters, and whether you have to walk to new maps. It reads the quest's `need` summary, which `questNeed` builds from the game files (below), and the objectives of every step. What each objective's `parameter0…parameter4` mean depends on its `className`:
 
 | Objective `className` | Feeds | Parameters read |
 |---|---|---|
@@ -318,15 +342,30 @@ Event quests give different rewards at different levels. `levelRewards` builds `
 
 Monsters are summed by monster across all objectives and steps.
 
-**Items take the larger quantity, not the sum.** `need.items` (with `need.quantities` in the same order) is DofusDB's summary of the items a quest asks for, and it already includes the items you deliver. So `questNeeds` starts from `need.items` and, for each delivered item, keeps the larger of the two quantities instead of adding them. Quest 245 lists 2 × item 8993 in `need.items` and delivers 1 × 8993 in an objective: it needs 2, not 3. Deliveries of the same item in several objectives are summed among themselves first. A delivered item missing from `need.items` is appended.
+**Items take the larger quantity, not the sum.** `need.items` (with `need.quantities` in the same order) is the summary of the items a quest asks for, and it already includes the items you deliver. So `questNeeds` starts from `need.items` and, for each delivered item, keeps the larger of the two quantities instead of adding them. Quest 245 lists 2 × item 8993 in `need.items` and delivers 1 × 8993 in an objective: it needs 2, not 3. Deliveries of the same item in several objectives are summed among themselves first. A delivered item missing from `need.items` is appended.
 
-**Showing is not spending.** A "show" objective (`showsItem`: the bring class with `typeId` 2) hands the item back. DofusDB still adds it to `need.items` as if it were spent, so `questNeeds` subtracts that generated part (`need.generated` of the objective) from `need.items`, and the item then needs the larger of what is given and the largest single show, without summing them: an item shown and later given is the same item.
+**Showing is not spending.** A "show" objective (`showsItem`: the bring class with `typeId` 2) hands the item back. DofusDB added it to `need.items` as if it were spent, so `questNeeds` subtracts that generated part (`need.generated` of the objective) from `need.items`; the dofusdude objectives carry no `need.generated` and `questNeed` never counts shows, so nothing is subtracted now. Either way the item needs the larger of what is given and the largest single show, without summing them: an item shown and later given is the same item.
+
+#### The need summary
+
+DofusDB served each quest's `need.items` ready made; the game files do not have it, so `questNeed(steps, startCriterion, recipes, superTypeOf)` (`src/lib/dofusdude/quest-need.ts`) builds it:
+
+- a "bring" objective adds its item and quantity;
+- a "craft" objective adds the ingredients of the item's recipe (from `recipes.json`) times the quantity, skipping an ingredient the same quest also has you craft;
+- a quest item (supertype 14) that is brought or shown and has a recipe adds its ingredients too, because it cannot be bought, unless an objective already crafts it;
+- each `PO=<id>` term of the start criterion (holding an item to start) adds that item once, unless it is already listed or is one of the game's internal markers (supertype 26, «[!] Quête … objet …»).
+
+The result is `{ items, quantities }`; shown items are left to `questNeeds`, as above.
 
 #### What the refreshed data means for a guide
 
 A quest guide copies its summary from the linked quest when the guide's fields are empty (see [Writing a quest guide](../cms/guide-authoring.md)). The prerequisites come from `prerequisites` and the `PL>` level that `startCriterion` always requires, the rewards from `rewards`, the start point from the first `startPositions` entry, and the guide's "Necesitarás" item list from `needs.items`. Quest items are left out of that list: they carry their own item types (`typeId` 129, 133 and 155 in the fixtures), all under supertype 14, and the game hands them out during the quest, so the guide filters them by `superTypeId === 14`. About 3,900 of the catalog's items are quest items. Needed monsters and `walksMaps` do not fit an item list and are not copied.
 
-Torre's "Necesitarás" lines are partly editorial (which fights to expect, what to prepare), and that part goes to the guide's own `summary.needs.notes`, which the fill never touches. Because values are copied, a later refresh does not change existing guides; the note under each summary field shows when the guide and DofusDB differ.
+Torre's "Necesitarás" lines are partly editorial (which fights to expect, what to prepare), and that part goes to the guide's own `summary.needs.notes`, which the fill never touches. Because values are copied, a later refresh does not change existing guides; the note under each summary field shows when the guide and the game data differ.
+
+### Rows the release lacks
+
+The refresh only creates and updates, so a row that stops coming stays as it was. But when a release lacks much of what is stored, the data is half published or the IDs changed, and saving it would fill the collections with duplicate or empty rows. So before any write `checkLostRows(payload, data)` (`src/lib/game-data/lost-rows.ts`) counts, for quests, items, monsters, dungeons, sub-areas, achievement categories, achievements and NPCs, the stored rows whose `dofusId` the new data does not bring. It throws «Los datos nuevos no traen parte de lo guardado (…). No se guardó nada.» when one collection loses more than 2 % of its rows or more than 5, whichever is larger (Ankama removed 3 items and 1 NPC between 3.7 and 3.8). Rows that were already missing at the last refresh that ended (`summary.lost` of its run row) do not count again, so what Ankama retires does not pile up until every refresh stops. The counts go into the summary as `lost` for the next run.
 
 ### Writing: items and monsters first, then two passes over quests
 
@@ -334,7 +373,7 @@ Torre's "Necesitarás" lines are partly editorial (which fights to expect, what 
 
 Every row write goes through `rowGuard(label, log)`: a row that throws is counted as `failed`, the first five failures per collection are logged with their DofusDB ID and error, and the refresh goes on. More than `MAX_ROW_FAILURES` (20) failures in one collection stop the refresh, since that points at a real problem rather than one bad row.
 
-1. **Items, then monsters, then dungeons.** `refreshCatalog` maps the rows, keeps one per DofusDB ID, loads the existing rows in one query, creates the missing ones and updates an existing one only when its stored fields differ under a deep comparison. It returns the counts and a map from DofusDB ID to Payload ID that also covers rows from earlier runs that DofusDB no longer returned. This comes first because quest rewards and needs point at item and monster Payload IDs, and dungeons point at their boss monsters. Progress is logged every 2,000 rows (`Objetos guardados: <n> de <total>`), which matters for the item catalog of more than 20,000 rows.
+1. **Items, then monsters, then dungeons.** `refreshCatalog` maps the rows, keeps one per DofusDB ID, loads the existing rows in one query, creates the missing ones and updates an existing one only when its stored fields differ under a deep comparison. It returns the counts and a map from DofusDB ID to Payload ID that also covers rows from earlier runs that the game data no longer has. This comes first because quest rewards and needs point at item and monster Payload IDs, and dungeons point at their boss monsters. Progress is logged every 2,000 rows (`Objetos guardados: <n> de <total>`), which matters for the item catalog of more than 20,000 rows.
 2. It maps every quest, keeping one entry per DofusDB ID in case a quest repeats across pages, and loads all existing quests in one query. `linkRows` swaps each reward and need item or monster for its Payload ID; an ID with no stored row is dropped from the list and counted as a missing item or monster.
 3. **Pass 1** walks the mapped quests by `dofusId`. A missing quest is created. An existing one is updated only when its stored fields (name, levels, category, criterion, start positions, zone, achievement, rewards, needs and stages) differ from the mapped ones under a deep comparison; otherwise it is left alone. Progress is logged every 250 quests.
 4. **Pass 2** resolves each quest's prerequisite DofusDB IDs to Payload IDs, now that every quest exists. A prerequisite that is not in the collection is skipped and counted. The relationship is written only when the resolved list differs from the stored one; a quest unchanged in pass 1 then counts as updated.
@@ -342,9 +381,9 @@ Every row write goes through `rowGuard(label, log)`: a row that throws is counte
 
 Consequences:
 
-- **Idempotent**: a rerun with the same DofusDB data writes nothing and reports every quest, item and monster as unchanged.
-- **`refreshedAt`** is set to the run's time only on rows that were created or changed (fields or prerequisites), so it records when DofusDB last changed that row for us, not when the script last ran.
-- **Nothing is deleted.** A quest, item or monster that disappears from DofusDB stays in its collection, so relationships pointing at it keep working.
+- **Idempotent**: a rerun with the same game data writes nothing and reports every quest, item and monster as unchanged.
+- **`refreshedAt`** is set to the run's time only on rows that were created or changed (fields or prerequisites), so it records when the game data last changed that row for us, not when the script last ran.
+- **Nothing is deleted.** A quest, item or monster that disappears from the game data stays in its collection, so relationships pointing at it keep working.
 - A prerequisite that appears in a later run gets linked then: its quest is created in pass 1 and the dependent quest's relationship is filled in pass 2.
 
 ### Sub-areas
@@ -374,17 +413,21 @@ After the NPCs, `ensureAchievementPages` creates a metalogro for each category u
 
 ### Game images
 
-Then `gameImageTargets(payload)` collects the items and monsters some page shows: items in quest rewards (level tiers included) and needs, in achievement rewards, in achievement page rewards, in guide needs lists and in a guide's reward items and level tiers; monsters in quest needs, in guide fight blocks (also inside steps), a metalogro's representative when it is a monster, and every dungeon boss (about 140), so a dungeon note shows its boss whichever guide names it. It also walks every document, drafts included, of the collections Torre links game data in by hand and no hook imports (`HAND_LINKED`: Dofus guides, checklists, standalone pages, class pages and dungeon pages): `collectGameLinks` takes any `item` (Necesitarás rows), any `monster` (fight blocks, also inside steps, and souls) and any checklist step's `bosses`, at any depth, skipping `importSnapshot`, plus a Dofus guide's own Dofus item. So what Torre links by hand has its image before he publishes. Drafts count. It also imports the icons of items a note only names, which the pages draw with their icon although nothing links them: the item names in a quest guide's «Necesitarás» notes (`noteItemNames`, with or without a detail in brackets), in its «Otras recompensas» and rewards text (`rewardNoteNames`), and in a Dofus guide's rewards text (`dofusRewardNames`), resolved to stored items by `readNoteItems`, which looks the names up through the name-key indexes of `items_locales` (see [Achievement page](../achievements/achievement-page.md)). The whole catalog is tens of thousands of items, so only these are imported. It reads every collection page by page (`allDocs`, 100 documents a page sorted by id, `pageSize` overridable in tests) rather than in one unpaginated query, because the guides carry their whole body and together take a lot of memory.
+Then `gameImageTargets(payload)` collects the items and monsters some page shows: items in quest rewards (level tiers included) and needs, in achievement rewards, in achievement page rewards, in guide needs lists and in a guide's reward items and level tiers; monsters in quest needs, in guide fight blocks (also inside steps), a metalogro's representative when it is a monster, and every dungeon boss (about 140), so a dungeon note shows its boss whichever guide names it. It also walks every document, drafts included, of the collections Torre links game data in by hand and no hook imports (`HAND_LINKED`: Dofus guides, checklists, standalone pages, class pages and dungeon pages): `collectGameLinks` takes any `item` (Necesitarás rows), any `monster` (fight blocks, also inside steps, and souls) and any checklist step's `bosses`, at any depth, skipping `importSnapshot`, plus a Dofus guide's own Dofus item. So what Torre links by hand has its image before he publishes. Drafts count. It also imports the icons of items a note only names, which the pages draw with their icon although nothing links them: the item names in a quest guide's «Necesitarás» notes (`noteItemNames`, with or without a detail in brackets), in its «Otras recompensas» and rewards text (`rewardNoteNames`), and in a Dofus guide's rewards text (`dofusRewardNames`), resolved to stored items by `readNoteItems`, which looks the names up through the name-key indexes of `items_locales` (see [Achievement page](../achievements/achievement-page.md)). The whole catalog is tens of thousands of items, so only these are imported. It reads every collection page by page (`allDocs`, 100 documents a page sorted by id, `pageSize` overridable in tests) rather than in one unpaginated query, because the guides carry their whole body and together take a lot of memory. Last, it adds every item and monster that still links an image with an old DofusDB key, even if no page shows it any more, so each moves to the release's file and the old one can be cleaned up.
 
 `refreshGameImages` (`src/lib/dofusdb/game-images.ts`) then imports their art into `media`, four at a time:
 
 1. An item or monster without `iconId` has no image.
-2. If it already links a file with the right key (`dofusdb-<kind>-image:<id>`), it is unchanged.
-3. Otherwise `gameImageImporter` looks the key up in `media`; a match is reused without downloading.
-4. Otherwise it downloads the 128 px PNG from `https://api.dofusdb.fr/img/<items|monsters>/<id>.png` and uploads it with the name as `alt`. The key is per image, so items sharing an icon share the file. If the upload fails because another request uploaded the same key at the same moment (two clicks in the panel's item picker), it reuses that file instead of counting the image as missing.
-5. If DofusDB fails, nothing is linked and the next refresh tries again; the page leaves the slot empty.
+2. If it already links a file with the right key (`dofusdude-<kind>-image:<id>`), it is unchanged.
+3. Otherwise `gameImageImporter` looks the keys up in `media` in one query; a match is reused without downloading.
+4. The rest are fetched together, one archive download per kind (`releaseImages(client, version)` reads the same release as the data), and each is uploaded with the name as `alt`. The key is per image, so items sharing an icon share the file. If the upload fails because another request uploaded the same key at the same moment (two clicks in the panel's item picker), it reuses that file instead of counting the image as missing.
+5. If an image cannot be brought, it is counted as failed and the row keeps the file it had under the old DofusDB key (`dofusdb-<kind>-image:<id>`), or none; the page leaves the slot empty and the next refresh tries again.
 
-Achievement icons go through the same importer with the `achievement` kind.
+Achievement icons go through the same importer with the `achievement` kind. The panel's item picker, which brings one item at a time, uses `itemIcons`, which downloads single icons from the dofusdude API (`https://api.dofusdu.de/dofus3/v1/img/item/<id>-128.png`); the API has no monster or achievement images.
+
+Last, `refreshChecklistIcons` (`src/lib/dofusdb/checklist-icons.ts`) moves checklist steps whose icon is still a file with an old DofusDB key to the release's file, in the checklists and in their saved versions, so publishing an old draft does not bring the old icon back. A step whose icon cannot be brought stays as it was.
+
+The old DofusDB files are not deleted by the refresh. `pnpm media:old-icons` (`scripts/old-game-images.ts`, `src/lib/dofusdb/old-game-images.ts`) lists the ones nothing uses any more: no foreign key to `media` in any table and no image node or video poster in any JSON column, old versions included. Each waits until its replacement has been in `media` for 30 days. Without `--apply` it only counts; with it, it deletes them and their stored files, keeping any that Media refuses because a page started using it. It cannot be undone, so it needs a backup of the database and the storage first, refuses a remote database without `--remote` (and production without `--production`), and refuses S3 settings with a local database.
 
 ### Dungeon report
 
@@ -392,7 +435,7 @@ After the refresh, `scripts/refresh-game-data-task.ts` prints `dungeonNoteReport
 
 `dungeonReportLines` (`src/lib/achievements/dungeon-report-lines.ts`) turns it into text: one count line (rows with their boss, rows with the generic icon, and how many were picked by hand in the panel), then each note once, with all its pages, grouped as «Por nombre», «Por jefe», «A mano en el panel» and «Sin mazmorra, icono genérico». A matched row names its dungeon, the boss it matched by and «nombre parecido» for an approximate match, and says when the boss has no image; an unmatched row lists the dungeons it hesitated between. Torre fixes a row by writing the dungeon or boss name in the note, or by picking the dungeon in the guide (see [Guide authoring](../cms/guide-authoring.md)). The matching rules are in [Achievement page](../achievements/achievement-page.md).
 
-`pnpm data:dungeon-notes` (`scripts/dungeon-notes.ts`) prints only this report: no DofusDB download and no writes. Run against dev with `railway run --service web --environment dev pnpm data:dungeon-notes` to check how each note matches before or after a matcher change. It goes through `runPayloadScript` (`scripts/payload-script.ts`), which starts Payload, runs the task, shuts Payload down and exits with 1 when any of the three fails, because `payload run` exits 0 whenever a script returns. Its optional `report` callback is awaited on each failure before exiting; a failing report is only logged.
+`pnpm data:dungeon-notes` (`scripts/dungeon-notes.ts`) prints only this report: no download and no writes. Run against dev with `railway run --service web --environment dev pnpm data:dungeon-notes` to check how each note matches before or after a matcher change. It goes through `runPayloadScript` (`scripts/payload-script.ts`), which starts Payload, runs the task, shuts Payload down and exits with 1 when any of the three fails, because `payload run` exits 0 whenever a script returns. Its optional `report` callback is awaited on each failure before exiting; a failing report is only logged.
 
 ### Write concurrency
 
@@ -423,11 +466,11 @@ pnpm data:refresh --schedule  # what the weekly Railway task runs: trigger «sch
 - **A run cut short**: when `startGameDataRefresh` reports `cut` (it just closed a run stuck as «running», whose process died without reporting), the task sends «El refresco anterior se cortó sin acabar» to the report, so in production the next run tells Sentry about the one that could not.
 
 - **Already running**: if another refresh holds the lock, the script prints when that one started and exits 0 without starting a second.
-- **Output**: progress lines from each step (downloads, catalog progress every 2,000 rows, quests every 250, retries), the total time, the run's report (one line per collection with created, updated, unchanged and failed rows, then images imported, reused and missing, metalogros and achievement pages created «en preparación», and skipped references), then the dungeon report.
+- **Output**: progress lines from each step (the version taken, downloads, catalog progress every 2,000 rows, quests every 250, retries), the total time, the run's report (`Datos de la versión <version> del juego.`, then one line per collection with created, updated, unchanged and failed rows, then images imported, reused and missing, metalogros and achievement pages created «en preparación», and skipped references), then the dungeon report.
 - **Stale pages notice**: before starting Payload the script calls `noticeStalePagesOnExit()` (`scripts/stale-pages-notice.ts`). When the process exits, even after a failure, it prints a notice only if something visible on the site was saved: pages the server already cached keep the old content until the web service restarts or the one-day expiry, because a script cannot expire them. The «Traer ahora» button does not need this, since its endpoint revalidates after the run.
 - **Exit code**: 1 when the refresh failed or finished with failed rows (`partial`), through `runPayloadScript`, because `payload run` exits 0 whenever a script returns. The script passes `scriptErrorReporter('data:refresh')` (`src/lib/monitoring/script-errors.ts`) as the report, so in production that failure also reaches Sentry, tagged with the script name: `payload run` scripts skip `src/instrumentation.ts`, so the reporter starts the SDK itself with the web's server options and waits up to 5 seconds for the send. Locally, in CI or without `SENTRY_DSN` it reports nothing.
 
-A full run downloads about 2,000 quests, the whole monster catalog of about 5,000 and the whole item catalog of about 21,500 items. The download dominates the run time, and most of it is the item catalog; writing takes seconds locally, and a rerun that changes nothing writes nothing.
+A full run downloads about 200 MB of game tables, one at a time, plus the icon archives of the kinds that miss an image (the item one is 168 MB), and takes from them about 2,000 quests, the whole monster catalog of about 5,000 and the whole item catalog of about 21,500 items. Writing takes seconds locally, and a rerun that changes nothing writes nothing and downloads no archive.
 
 - **Write concurrency**: `DOFUSDB_WRITE_CONCURRENCY=4 pnpm data:refresh` (or the same line in `.env`) changes how many rows are written at once; empty means 8. See [Write concurrency](#write-concurrency).
 - **Target database**: whatever `DATABASE_URL` points to, or the `ta_web` database of `pnpm db:dev` when it is empty. See [Database and migrations](database.md).
@@ -454,7 +497,12 @@ The script writes to whatever database `DATABASE_URL` names, with no confirmatio
 
 | Test | What it pins |
 |---|---|
-| `tests/unit/dofusdb-client.test.ts` | Pages of 50 until the total, a 50 ms pause between pages and none after the last, stop on an empty page, `$select[]` fields in the URL, the User-Agent, deduplicated IDs in chunks of 40, no request for an empty ID list, the error message on a 404. Retries: a network error and 502, 503 and 504 retried with waits of 500, 1,000, 2,000 and 4,000 ms and one log line each, jitter between 500 and 750 ms with `random` 0.5, giving up after 5 attempts with the URL and attempt count in the error (for a status and for repeated network failures), no retry on 400 or 404, and a 429's `Retry-After: 7` waited as 7,000 ms |
+| `tests/unit/dofusdude-release.test.ts` | The newest release, skipping one published half-way (3.8.3.7) with a log line, failing with none complete or when GitHub fails while checking a file, files read from their version, a 503 and a network cut retried with growing waits, no retry on 404, and giving up after the retries |
+| `tests/unit/dofusdude-game-rows.test.ts` | Each row with its class, braces, brackets, quotes and backslashes inside texts, spaced files, filtering by class, and failures on a missing field, no rows, a non-table or a cut file; Spanish texts by ID |
+| `tests/unit/dofusdude-fetch-quest-data.test.ts` | Quests with name, levels, criterion and stages with rewards, objective texts with their markers in game order, crafting and quest-item recipes in the needs, held items from the criterion, only the NPCs and maps quests name, item types with supertype, boss and archmonster bits, achievements with objectives, rewards and `Qf=` quests, and the failure when many names are missing |
+| `tests/unit/dofusdude-quest-need.test.ts` | No ingredients for a piece the quest crafts, a held item that is also delivered counted once, and no internal markers |
+| `tests/unit/dofusdude-images.test.ts` | Only the requested icons from one archive download, a missing one absent, a cut tar failing, a cut download repeated, a missing archive named, and the API URL for single item icons |
+| `tests/unit/game-data-lost-rows.test.ts` | A few lost rows pass, more than 2 % stop with the count and the collection, up to 5 in a small collection, and rows already missing before do not count |
 | `tests/unit/dofusdb-map-quest.test.ts` | Spanish name with French fallback, every start position with NPC names and coordinates, `null`s for missing lookups, rewards and needs taken from the steps, the zone (the area of the start map's sub-area, `null` when unknown), the achievement (position in DofusDB order, the lowest ID when several, a slug from the name when DofusDB has none, `null` without one), and the prerequisite rule: `Qf=` joined by `&`, alternatives, `Qa=`, nested groups, unbalanced parentheses, duplicates and self-references |
 | `tests/unit/dofusdb-criterion.test.ts` | `requiredTerms`: terms joined by `&` in order, a level with `\|` giving nothing (`PL>189\|Qf=123` gives none, `(PL>50\|PL>60)&Qf=1` gives `Qf=1`), `&`-only brackets entered while `\|` groups are skipped, and no terms for a `null` or empty criterion |
 | `tests/unit/dofusdb-quest-rewards.test.ts` | Torre's and dofusdb.fr's figures for quests 1977 (24,316 XP, 552 kamas) and 1976, the 1.5 × optimum cap (332), the level-200 case (1433), the XP range of 1976 (9,800 to 16,380) and a minimum equal to the maximum for 1433, per-step flooring (241), items summed across steps, the last reward entry at level 200 (880), emote and title IDs, empty steps, and the level tiers: *La crisis de fe* (2056) with Torre's figures, the top tier equal to the level-200 figures, untiered rewards in every tier (2060), quantities per tier (1566), merged tiers (848) and no tiers when nothing differs (880) |
@@ -462,27 +510,31 @@ The script writes to whatever database `DATABASE_URL` names, with no confirmatio
 | `tests/unit/refresh-row-failures.test.ts` | A failed row is counted and logged while the others are saved, only the first failures are logged, and more than `MAX_ROW_FAILURES` stop the refresh |
 | `tests/unit/refresh-game-data-summary.test.ts` | `summaryLines`, `rowFailures` (a missing image is not a failure; a metalogro or achievement page that could not be created is), the «no se pudieron crear» line and `triggerFromArgs` |
 | `tests/unit/game-data-refresh-endpoint.test.ts` | The endpoint's 401, 403, 409 and 202 answers |
-| `tests/integration/refresh-game-data.test.ts` | `refreshGameData` saves every game data collection with its counts, a rerun changes nothing, and a change from DofusDB never touches Torre's correction or what Torre wrote |
+| `tests/integration/refresh-game-data.test.ts` | `refreshGameData` saves every game data collection with its counts, a rerun changes nothing, a change in the game data never touches Torre's correction or what Torre wrote, a release that lacks most stored rows saves nothing, rows already missing at the last refresh do not count again, and the summary names the dofusdude version |
 | `tests/integration/game-data-refresh-runs.test.ts` | The run row while running and when done, no second run while one runs, a failure recorded with its error and the lock released, `partial` with failed rows, a stale run closed, `lastGameDataRefresh`, and that panel accounts read the log but nobody writes it |
-| `tests/unit/dofusdb-fetch-quest-data.test.ts` | Only the NPCs and maps named in start positions are looked up by ID; the whole monster catalog and the whole item catalog, including items no quest names, come from `fetchAll` with their select lists; the sub-areas of the start maps and their areas are looked up by ID; every achievement comes from `fetchAll` with what its page needs, and every achievement category too |
 | `tests/unit/dofusdb-quest-stages.test.ts` | Stages and objectives in DofusDB order, the objective kinds and the parameters each names, 0 as none, the reordered Silvestre stages, and the NPCs objectives name |
 | `tests/integration/refresh-subareas.test.ts` | Sub-areas saved with their area name, an idempotent rerun, and changes applied |
 | `tests/integration/dungeon-report.test.ts` | The dungeon rows of published pages classified as each page shows them: with their boss, picked by hand, or generic |
 | `tests/unit/dofusdb-map-achievement.test.ts` | Objective quests and alternatives, no quests from other objectives, the description and every objective name (an «Alineamiento» achievement keeps «Rango 3», «Nivel 130»), the experience figures of Torre's pages, rewards for level 200 only, one row per quest objective in game order, alternatives counted as one quest, `countsFor` through another achievement, and category mapping |
 | `tests/integration/refresh-achievements.test.ts` | Every category and the achievements under Misiones and Eventos are saved; quests, category, items, icon and `countsFor` are linked; a missing quest is skipped and counted; a rerun changes and downloads nothing; DofusDB changes are applied |
-| `tests/unit/dofusdb-game-images.test.ts` | The 128 px PNG URL per kind and one key per image |
-| `tests/integration/refresh-game-images.test.ts` | Each icon is imported once with its key and the name as `alt`, and linked; a rerun downloads nothing; a file already in `media` is reused; a DofusDB failure links nothing and is retried; the items named in a quest guide's needs or rewards notes and in a Dofus guide's rewards text get their icon; `gameImageTargets` collects quest, achievement and achievement page items, a metalogro's monster, and what Torre links by hand in a Dofus guide (its Dofus, Necesitarás and fights) and a checklist (Necesitarás and step bosses); reading with one document a page finds what sits on the last page and gives the same targets as the default page size |
+| `tests/unit/dofusdb-game-images.test.ts` | One key per image, shared by items with the same icon, and the old DofusDB key unchanged |
+| `tests/integration/refresh-game-images.test.ts` | Each icon is imported once with its key and the name as `alt`, and linked; a rerun downloads nothing; a file already in `media` is reused; a failed download links nothing and is retried; the items named in a quest guide's needs or rewards notes and in a Dofus guide's rewards text get their icon; `gameImageTargets` collects quest, achievement and achievement page items, a metalogro's monster, and what Torre links by hand in a Dofus guide (its Dofus, Necesitarás and fights) and a checklist (Necesitarás and step bosses); reading with one document a page finds what sits on the last page and gives the same targets as the default page size |
+| `tests/integration/refresh-checklist-icons.test.ts` | Steps on a DofusDB icon move to the release's file in the checklist and its versions, others are untouched, steps stay when the icon cannot be brought, and a second run changes nothing |
+| `tests/integration/old-game-images.test.ts` | Only files nothing uses (no row, no text, no old version) can be deleted, each waits 30 days after its replacement, a failure other than «in use» stops the run, and one a page starts using in the meantime stays |
 | `tests/unit/dofusdb-npc-render.test.ts` | `npcRenderUrl` hex-encodes the look and asks for the full body facing right (1) or left (3), and gives no URL without a look; `npcRenderKey` changes with the look or the direction |
 | `tests/integration/refresh-npcs.test.ts` | Saves an NPC and imports its trimmed renders with the name as `alt`; a rerun downloads and uploads nothing; a render already in `media` but not linked is reused, not duplicated; a new look uploads new renders and keeps the old ones; no look means no renders and no request; a failing renderer saves the NPC without a render and retries next time |
 | `tests/unit/concurrency.test.ts` | `mapWithConcurrency` keeps input order when tasks finish out of order, never has more than `limit` tasks running, runs tasks one after another with `limit` 1, rejects with the first error once running tasks settle without starting more, returns an empty list without calling the function, and rejects a `limit` below 1 or not an integer |
 | `tests/unit/dofusdb-write-concurrency.test.ts` | `DOFUSDB_WRITE_CONCURRENCY`: unset or empty gives the default, which stays below pg's pool of 10; a positive integer (also with spaces) is read; `0`, `-2`, `1.5` and `ocho` throw |
 | `tests/integration/refresh-quests.test.ts` | Against real Payload and Postgres: the first run creates the quests and skips missing prerequisites; a second run changes nothing and keeps `refreshedAt`; a third run updates only the renamed quest and the one whose missing prerequisite now exists, and creates the new quest. A second block creates items and monsters and links rewards and needs by Payload ID, changes nothing on a rerun, and on a third run updates only the renamed item and the changed quest and skips an item DofusDB did not return. A third block runs the refresh over both fixtures with concurrency 1 and then, after deleting the rows, with concurrency 8, and expects equal counts and equal stored data, with relationships compared by DofusDB ID. A fourth block adds catalog items no quest names (a sword and two quest items): the refresh creates them all with `superTypeId`, and a second run with the same catalog writes no item and keeps `refreshedAt` |
 
-The unit and integration tests share real DofusDB rows saved in `tests/fixtures/dofusdb/`: `quests.json`, `npcs.json` and `map-positions.json` for the base quest fields, and `quests-steps.json` (nine quests with their steps), `items.json` and `monsters.json` for rewards and needs, and `items-unreferenced.json` with three items no fixture quest names, for the full-catalog cases. The integration test deletes its fixture rows before and after it runs. See [Test suites](../testing/test-suites.md).
+The dofusdude tests read a trimmed real release, 3.8.4.9 with six quests and two achievements and everything they name, through `tests/fixtures/dofusdude/client.ts`. The older unit and integration tests share real DofusDB rows saved in `tests/fixtures/dofusdb/`: `quests.json`, `npcs.json` and `map-positions.json` for the base quest fields, and `quests-steps.json` (nine quests with their steps), `items.json` and `monsters.json` for rewards and needs, and `items-unreferenced.json` with three items no fixture quest names, for the full-catalog cases. The integration test deletes its fixture rows before and after it runs. See [Test suites](../testing/test-suites.md).
 
 ## Related pages
 
 - [Collections and access](../cms/collections.md)
+- [Item picker](../cms/dofusdb-item-picker.md)
+- [Torre corrections to DofusDB data](torre-corrections.md)
+- [Zone background](../frontend/zone-background.md)
 - [Achievement data model](../achievements/achievement-data.md)
 - [Writing a quest guide](../cms/guide-authoring.md)
 - [Database and migrations](database.md)

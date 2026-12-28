@@ -8,6 +8,8 @@ sources:
     resource: repo://src/app/(payload)/custom.scss
   - id: openwiki-source-438bb70bf26a27989fd9c6f6
     resource: repo://src/blocks/TableBlock.ts
+  - id: openwiki-source-c74463529d89880b13383ea1
+    resource: repo://src/collections/Checklists.ts
   - id: openwiki-source-708be0163b21a8d064e79c3c
     resource: repo://src/collections/DofusGuides.ts
   - id: openwiki-source-233b23210c0976422cfcb8f0
@@ -48,6 +50,12 @@ sources:
     resource: repo://src/components/admin/ValidatedTextField.tsx
   - id: openwiki-source-018b45f50f5d8eb3d86afff7
     resource: repo://src/components/checklist-admin/step-preview.ts
+  - id: openwiki-source-fa2970af669e5576e268495b
+    resource: repo://src/components/checklist-admin/step-quests.ts
+  - id: openwiki-source-1bf3dc9e1a17428d234830e2
+    resource: repo://src/components/checklist-admin/StepGuideNeeds.tsx
+  - id: openwiki-source-09a4807b4193d3c90f45bac6
+    resource: repo://src/components/checklist-admin/StepPreview.tsx
   - id: openwiki-source-03c3a5f04c11ef281ccd09b3
     resource: repo://src/components/dofus-admin/DofusCardPreview.tsx
   - id: openwiki-source-d05afb9dde0cfad0f4a83a72
@@ -92,6 +100,8 @@ sources:
     resource: repo://src/lib/admin/strings.ts
   - id: openwiki-source-ba136e9d1f1b3620a72f9cd8
     resource: repo://src/lib/game-data/quest-admin.ts
+  - id: openwiki-source-26f879dfb0558760e684c2f7
+    resource: repo://src/lib/game-data/strings.ts
   - id: openwiki-source-597002e2a7fd35c193289d17
     resource: repo://src/lib/site-pages/preview.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
@@ -104,14 +114,18 @@ sources:
     resource: repo://tests/unit/admin-a11y-fixes.test.ts
   - id: openwiki-source-0163fd2129e243b29e46b99b
     resource: repo://tests/unit/admin-form-state-selectors.test.ts
+  - id: openwiki-source-8e6a224ded4d1ff53019cb40
+    resource: repo://tests/unit/admin-row-labels.test.ts
   - id: openwiki-source-13da69c9d02eeca5519249d5
     resource: repo://tests/unit/admin-step-outline.test.ts
   - id: openwiki-source-c37468b2cd395ca6f92ba8f6
     resource: repo://tests/unit/panel-writing-kit.test.tsx
-generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+  - id: openwiki-source-3bd92e4ffccd6212c8c9c7df
+    resource: repo://tests/unit/step-guide-needs.test.tsx
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # Panel dashboard and editing aids
@@ -133,7 +147,7 @@ It also has shortcuts to create a quest guide, a Dofus guide, an achievement pag
 
 ## The panel guide (A-14)
 
-`PanelGuide` is a custom admin view at `/admin/guia` (`PANEL_GUIDE_PATH`), linked from the footer of the panel menu (`PanelNav`, see [Admin panel](admin-panel.md#the-menu-by-task)). A custom view gets neither the panel template nor a session check on its own, so it adds both: without a user it redirects to the login. It says which role the account has and explains drafts, publishing, «Visible en la web» and «En preparación» (with how each collection shows a preparing document, from `preparingOnSite`), game data from DofusDB, images, versions as the undo button, the web address, and what is in each part of the panel. That last section lists only the collections this account can see, each with its description.
+`PanelGuide` is a custom admin view at `/admin/guia` (`PANEL_GUIDE_PATH`), linked from the footer of the panel menu (`PanelNav`, see [Admin panel](admin-panel.md#the-menu-by-task)). A custom view gets neither the panel template nor a session check on its own, so it adds both: without a user it redirects to the login. It says which role the account has and explains drafts, publishing, «Visible en la web» and «En preparación» (with how each collection shows a preparing document, from `preparingOnSite`), game data that arrives on its own («Datos del juego: llegan solos»), images, versions as the undo button, the web address, and what is in each part of the panel. That last section lists only the collections this account can see, each with its description.
 
 The same descriptions sit above each collection's list: `withPanelDescriptions` (`src/lib/admin/panel-guide.ts`) wraps the `collections` array in the Payload config and sets `admin.description` from `panelStrings.collections`.
 
@@ -162,21 +176,21 @@ Unsaved form changes add «Lo que acabas de cambiar aún no está guardado».
 Three shared components explain a form without changing what it stores. Each goes in as a `ui` field or a field component, so none of them adds a column.
 
 - `DocContext` (`src/components/admin/DocContext.tsx`) is the card at the top of a form: what the document is («Checklist», «Metalogro», «Página suelta»), an optional sentence on where it shows, and links to the public pages that show it, which open in a new tab. `contextShows` (`src/lib/admin/doc-context.ts`) resolves `{slug}` in each link path from the form's slug field and drops the links that need a slug while the document has none, so a new document never links to `/`. Checklists, metalogros, Dofus guides and the standalone, class and dungeon pages start with it.
-- `PanelNote` (`src/components/admin/PanelNote.tsx`) is a single `role="note"` line that says once what holds for a whole part of the form, such as «Todo esto lo trae DofusDB y se actualiza solo.» on the quest form, instead of repeating it on every field.
+- `PanelNote` (`src/components/admin/PanelNote.tsx`) is a single `role="note"` line that says once what holds for a whole part of the form, such as «Todo esto viene del juego y se actualiza solo.» on the quest form, instead of repeating it on every field.
 - `OptionCards` (`src/components/admin/OptionCards.tsx`) draws a select, radio or checkbox as a group of buttons with `aria-pressed`, each with a title, one line of help and, while Torre learns renamed options, the old name. It saves the same value as Payload's field. Checklist kind and ambience, the metalogro section and the Dofus guide's `pageQuests` checkbox use it.
 
-`foldTechnical` (`src/collections/field-tabs.ts`) puts what Torre rarely touches (order, address, old links, raw DofusDB data) in a closed collapsible at the end, labelled «Datos técnicos» or «Datos técnicos: <detail>». A collapsible only arranges the form.
+`foldTechnical` (`src/collections/field-tabs.ts`) puts what Torre rarely touches (order, address, old links, raw game data) in a closed collapsible at the end, labelled «Datos técnicos» or «Datos técnicos: <detail>». A collapsible only arranges the form.
 
 ## Previews per collection
 
 Each preview reads the unsaved form and stores nothing.
 
-- Checklists: `StepPreview` («Así se verá», the open step as on the site), `CardPreview` (the `/checklists` card) and `NpcSlider` (the NPC framing as sliders, which keeps the field empty until Torre moves it); `SegmentKindHelp` explains the chosen segment kind and its old name. See [Checklist data and import](../checklists/checklist-data.md).
+- Checklists: `StepPreview` («Así se verá», the open step as on the site, headed by the step title the site shows, `stepName`, with «Paso N» and the zone under it), `CardPreview` (the `/checklists` card) and `NpcSlider` (the NPC framing as sliders, which keeps the field empty until Torre moves it); `SegmentKindHelp` explains the chosen segment kind and its old name. See [Checklist data and import](../checklists/checklist-data.md).
 - Dofus guides: `DofusCardPreview`, the `/guias-dofus` card with the egg glow in the guide's color, its name, level and label.
 - Metalogros: `TilePreview`, the `/metalogros` tile (see [Achievement data model](../achievements/achievement-data.md)).
 - Standalone, class and dungeon pages: `WherePreview` («Dónde va», the breadcrumbs and full address, where a parent page shows only when it is published, plus the menu for class and dungeon pages) and `SearchPreview` («En Google», the search result built by `searchResult` from the slug, the SEO title or the title, and the SEO description).
 - Site copy: `CopyDefaultDescription` says under a text whether the site shows the default or Torre's text (see [Site settings and index texts](site-copy.md)).
-- Quests: `DofusDbSays` sits under the correction's name and level and shows what DofusDB says («DofusDB dice: 98»); `WhereUsed` («Dónde se usa», in the sidebar) asks the REST API, drafts included, for the checklists, quest guides and achievement pages that name the quest, shows up to five of each with a link to their form and counts the rest.
+- Quests: `DofusDbSays` sits under the correction's name and level and shows what the stored game data says («El juego dice: 98»); `WhereUsed` («Dónde se usa», in the sidebar) asks the REST API, drafts included, for the checklists, quest guides and achievement pages that name the quest, shows up to five of each with a link to their form and counts the rest.
 
 ## Tabs on long forms (A-18, A-22)
 
@@ -186,7 +200,7 @@ Long forms are split into unnamed tabs. An unnamed tab only arranges the form; t
 - achievement pages: «Misiones», «Texto», «Recompensas»;
 - Dofus guides: «Contenido», «Ficha y tarjeta», «Necesitarás», «Ajustes» (see [Dofus guide data model](../dofus-guides/dofus-guide-data.md));
 - checklists: «Pasos», «Antes de empezar», «Tarjeta del índice», «Ajustes»;
-- a checklist step: «Texto», «Misiones», «Necesitarás», «Relación con otros pasos», «Imágenes»;
+- a checklist step: «Texto», «Misiones y logros», «Necesitarás», «Relación con otros pasos», «Imágenes»;
 - standalone, class and dungeon pages: «Contenido», «Dónde va», «En Google» (`pageEditorTabs`), with «Builds» first on class pages.
 
 The checklist forms and the page editor use `placeInTabs` (`src/collections/field-tabs.ts`), which throws if a named field is missing from every tab, appears in two, or does not exist, and can give each tab a help line under its name. A field left out would silently drop from the schema, and the next migration would delete its column.
@@ -195,7 +209,7 @@ The checklist forms and the page editor use `placeInTabs` (`src/collections/fiel
 
 `RowLabels.tsx` labels array rows by their content instead of Payload's «Paso 01» (`src/lib/admin/row-labels.ts`):
 
-- a checklist step by the text of its first segment, or its zone;
+- a checklist step by its «Título del paso», else the text of its first segment, else its zone;
 - a segment by its text and, when it is not plain, its kind;
 - a Dofus guide «Necesitarás» group by its group («Grupo 3: Consumibles»);
 - a table row by its first cells with text, joined by a middle dot («Fila 3: Tofu · 12 · Astrub»), so Torre finds a row among a hundred without opening it (`tableRowLabel`);
@@ -209,11 +223,13 @@ The «Tabla» block carries a «Pegar desde una hoja de cálculo» box (`TablePa
 
 ## Checklist step tools (A-18, A-19)
 
-- **Step outline.** `StepOutline` is a UI field above the steps: one line per step with buttons to move it up or down, and Alt with the arrow keys (or Home and End) when it has focus. It moves the form rows like the drag handle does, so each step keeps its stepId and nothing changes until saving. After a move the step keeps the focus at its new place, set in an effect once the list shows the new order, so it can be moved again with the keyboard. It reads the steps from Payload's form state (`src/lib/admin/step-outline.ts`) and re-renders only when what it shows changes. A step that opens a section of the step list shows the section title in bold above its name, and the line's accessible name starts with it, so Torre sees where each section starts while reordering (see [Checklist data](../checklists/checklist-data.md)).
+- **Step outline.** `StepOutline` is a UI field above the steps: one line per step with buttons to move it up or down, and Alt with the arrow keys (or Home and End) when it has focus. It moves the form rows like the drag handle does, so each step keeps its stepId and nothing changes until saving. After a move the step keeps the focus at its new place, set in an effect once the list shows the new order, so it can be moved again with the keyboard. It reads the steps from Payload's form state (`src/lib/admin/step-outline.ts`) and re-renders only when what it shows changes. Each line names the step as its row does (`stepRowLabel`), so a step with a «Título del paso» shows that title. A step that opens a section of the step list shows the section title in bold above its name, and the line's accessible name starts with it, so Torre sees where each section starts while reordering (see [Checklist data](../checklists/checklist-data.md)).
 - **Step pickers.** `StepRefField` replaces copying a stepId in «Pasos que termina», «También termina», «Avanza los pasos» and «La termina el paso»: steps are picked by name, every step but the field's own. It still stores stepIds. A new step can be picked before saving, because its stepId is born with the row. A chosen id that is no longer a step stays listed so it can be removed.
 - **Stop objective picker.** `StopObjectiveField` lists the objectives of the stop's quest by text, numbered from 1, stage after stage, loaded from the API. It stores the same index from 0. The saved value always shows and can be cleared, also while loading or when it is no longer in the quest, and the field says when the quest has no objectives yet or loading failed.
 
 The pickers' logic (`ownStepIndex`, `refOptions`, `objectiveOptions`, `objectivePickerOptions`) is in `src/lib/admin/checklist-pickers.ts`.
+
+- **What the guides ask for.** `StepGuideNeeds` («Lo que piden las guías», a `ui` field on top of the step's «Necesitarás» tab) lists, per quest the step does, the items the page takes on its own from that quest's published guide, so Torre knows what not to type. It reads the step's quests from the form (`doneQuestIds` in `step-quests.ts`: quests only accepted and rows that stand for several quests are left out, as on the page), asks `GET /api/checklists/guide-needs?quests=…` again whenever they change, says whether the checklist takes them on its own (`needsFromGuides`) or still needs one row per item, and offers «Reintentar» when the request fails. It stores nothing; see [Needs from guides](../checklists/needs-from-guides.md).
 
 These tools read the form through `useFormFields` selectors, which run in every mounted component on every change. A 200-step checklist has about 18,000 form fields, so walking them in each selector froze the panel. `stepsSignature`, `outlineSignature` and the step preview's `readSteps` are wrapped in `perFormState` (`src/lib/admin/per-form-state.ts`), which keeps the result in a `WeakMap` keyed by the form state object: Payload's reducer returns a new object on every change and never mutates the old one, so the same object always gives the same result and each state is walked once.
 
@@ -231,20 +247,20 @@ Payload does not validate in the browser on save, and when the form-state round 
 
 ## Picking a quest
 
-`QuestPicker` (`src/components/admin/quest-picker/QuestPicker.tsx`) is the DofusDB quest picker shared by the achievement route editor (see [Achievement data model](../achievements/achievement-data.md#the-route-editor)) and the quest guide form. It searches by name, the game's and Torre's corrected one, without accents or case, and shows each quest's level, zone, achievement and whether it has a guide, so two quests with the same name are not confused. Its pure query and row logic is `quest-search.ts`: `like` on the server ignores case but not accents, so `searchPattern` turns every vowel and `ñ` into a single-character wildcard and `matchesQuery` then keeps only names that hold every word, in any order; `buildQuestsQuery` asks `/api/quests` for 40 results with only the list fields, and `buildGuidesQuery` the guides of those quests with their latest draft. With reduced motion it closes without animation.
+`QuestPicker` (`src/components/admin/quest-picker/QuestPicker.tsx`) is the quest picker shared by the achievement route editor (see [Achievement data model](../achievements/achievement-data.md#the-route-editor)) and the quest guide form. It searches by name, the game's and Torre's corrected one, without accents or case, and shows each quest's level, zone, achievement and whether it has a guide, so two quests with the same name are not confused. Its pure query and row logic is `quest-search.ts`: `like` on the server ignores case but not accents, so `searchPattern` turns every vowel and `ñ` into a single-character wildcard and `matchesQuery` then keeps only names that hold every word, in any order; `buildQuestsQuery` asks `/api/quests` for 40 results with only the list fields, and `buildGuidesQuery` the guides of those quests with their latest draft. With reduced motion it closes without animation.
 
 On a quest guide:
 
 - `QuestPickButton` («Buscar la misión», the quest field's `afterInput`) opens the picker. When the guide is created from an achievement page's «Crear guía», which opens the create view with `?quest=<id>`, it picks that quest on its own, and `QuestAutofill` fills the rest as if Torre had picked it. Once the quest is set (locked for editors) the button does not show.
-- `QuestContext` (the `questContext` `ui` field, at the top of the form) shows the quest's DofusDB id, level and zone, and asks the REST API for the achievement pages whose quests include it, with each page's latest draft, to say in which step and path of which achievement it goes, linked to that page's form; it says so when no achievement holds it or when the request fails.
+- `QuestContext` (the `questContext` `ui` field, at the top of the form) shows the quest's game id, level and zone, and asks the REST API for the achievement pages whose quests include it, with each page's latest draft, to say in which step and path of which achievement it goes, linked to that page's form; it says so when no achievement holds it or when the request fails.
 
-## «Rellenar desde DofusDB»
+## «Rellenar con datos del juego»
 
-`DofusDbFillButton` (`src/components/admin/DofusDbFillButton.tsx`) sits under the DofusDB link of a quest guide, an achievement page and a metalogro. It copies into the form, without saving, what DofusDB gives for the fields that are empty, and announces the outcome in a `role="status"` line: copied, nothing empty to fill, or DofusDB failed to load. It clears that line first so a screen reader announces every press. The fill rules are in [Writing a quest guide](guide-authoring.md) and [Achievement data model](../achievements/achievement-data.md).
+`DofusDbFillButton` (`src/components/admin/DofusDbFillButton.tsx`) sits under the game data link of a quest guide, an achievement page and a metalogro. It copies into the form, without saving, what the stored game data gives for the fields that are empty, and announces the outcome in a `role="status"` line: copied, nothing empty to fill, or the game data failed to load. It clears that line first so a screen reader announces every press. The fill rules are in [Writing a quest guide](guide-authoring.md) and [Achievement data model](../achievements/achievement-data.md).
 
 ## «Traer ahora», the game data refresh
 
-Above the «Refrescos de datos» list, `GameDataRefresh` (`src/components/admin/GameDataRefresh.tsx`, the collection's `beforeList`) shows how the last DofusDB refresh ended (`refreshStatusLine`) with its error if it failed, and, for an admin, `GameDataRefreshButton`, which posts to `/api/game-data/refresh` and does not wait for the refresh to end. See [DofusDB game data refresh](../data/dofusdb-refresh.md).
+Above the «Refrescos de datos» list, `GameDataRefresh` (`src/components/admin/GameDataRefresh.tsx`, the collection's `beforeList`) shows how the last game data refresh ended (`refreshStatusLine`) with its error if it failed, and, for an admin, `GameDataRefreshButton`, which posts to `/api/game-data/refresh` and does not wait for the refresh to end. See [Game data refresh](../data/dofusdb-refresh.md).
 
 ## Color picker (A-22)
 

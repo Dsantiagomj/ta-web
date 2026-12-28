@@ -100,6 +100,8 @@ sources:
     resource: repo://src/endpoints/checklist-poster-progress.ts
   - id: openwiki-source-def7d1eb211fec2407ad644c
     resource: repo://src/endpoints/search-index.ts
+  - id: openwiki-source-9590a4560b64dabe63780a03
+    resource: repo://src/endpoints/step-guide-needs.ts
   - id: openwiki-source-273f067cfdf4642d554d72d2
     resource: repo://src/endpoints/zone-background.ts
   - id: openwiki-source-2dcb4ef15a24888e2bf6e8b3
@@ -112,6 +114,8 @@ sources:
     resource: repo://src/lib/deploy/readiness.ts
   - id: openwiki-source-2ce84534e6026072681beb8b
     resource: repo://src/lib/dev-gate/robots.ts
+  - id: openwiki-source-6be9693856b2f5e4c589388e
+    resource: repo://src/lib/dofus-import/client/reader-files.ts
   - id: openwiki-source-5439148ebc92dee697c9d9aa
     resource: repo://src/lib/guides/cache.ts
   - id: openwiki-source-66d7fca83a6f05e9ffb3f658
@@ -140,6 +144,8 @@ sources:
     resource: repo://src/lib/site/public-image-headers.ts
   - id: openwiki-source-c1bf10b1451be9ef01c9e308
     resource: repo://src/lib/site/public-query.ts
+  - id: openwiki-source-d135822e403979be6e0b4d35
+    resource: repo://src/lib/site/reader-headers.ts
   - id: openwiki-source-7f135c28b19dea5b6aa48c68
     resource: repo://src/lib/site/security-headers.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
@@ -150,10 +156,10 @@ sources:
     resource: repo://tests/unit/blocked-crawlers-proxy.test.ts
   - id: openwiki-source-486ad82a8c55c43af9a04fc7
     resource: repo://tests/unit/next-compression.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-28T09:00:29.921Z
 ---
 
 # Request pipeline
@@ -208,9 +214,9 @@ request
        └─ src/app/(payload)/…             Payload, generated files
             ├─ admin/[[...segments]]      /admin panel
             ├─ api/[...slug]              REST + custom endpoints (/api/search/guides,
-            │                               /api/dofusdb-values,
+            │                               /api/dofusdb-values, /api/game-items/*,
             │                               /api/game-data/refresh, /api/panel-search,
-            │                               /api/checklists/poster-progress,
+            │                               /api/checklists/poster-progress, guide-needs,
             │                               /api/subareas/:id/zone-background)
             ├─ api/graphql                generated; 404, GraphQL is disabled
             └─ api/graphql-playground     generated; 404
@@ -297,11 +303,11 @@ Endpoints listed in the Payload config's `endpoints` array are mounted under `/a
 |---|---|---|
 | `GET /api/search/guides` | `src/endpoints/search-index.ts` | The header and home page search index of published guides, fetched by the browser on first use. See [Site header, footer and search](../frontend/site-shell-and-search.md) |
 | `GET /api/dofusdb-values/:source/:id` | `src/endpoints/dofusdb-values.ts` | What DofusDB gives for an achievement page or a metalogro, for the panel notes; panel users only. See [Achievement data model](../achievements/achievement-data.md) |
-| `GET /api/dofusdb-items/search?q=` and `POST /api/dofusdb-items/import` | `src/endpoints/dofusdb-items.ts` | The panel's «Buscar en DofusDB» under item fields: search DofusDB and bring one item into the catalog; panel accounts only. See [DofusDB item picker](../cms/dofusdb-item-picker.md) |
+| `GET /api/game-items/search?q=` and `POST /api/game-items/pick` | `src/endpoints/game-items.ts` | The panel's «Buscar un objeto» under item fields: search the stored game catalog and fetch the picked item's icon; panel accounts only. See [Item picker](../cms/dofusdb-item-picker.md) |
 | `GET /api/panel-search?q=` | `src/endpoints/panel-search.ts` | The search of the panel menu (Ctrl K); panel accounts only. See [Admin panel](../cms/admin-panel.md) |
-| `POST /api/game-data/refresh` | `src/endpoints/game-data-refresh.ts` | The panel's «Traer ahora»: starts a full DofusDB refresh in the server process; admins only. See [DofusDB game data refresh](../data/dofusdb-refresh.md) |
+| `POST /api/game-data/refresh` | `src/endpoints/game-data-refresh.ts` | The panel's «Traer ahora»: starts a full game data refresh in the server process; admins only. See [Game data refresh](../data/dofusdb-refresh.md) |
 
-A collection can mount its own endpoints under its slug. The `subareas` collection mounts `POST /api/subareas/:id/zone-background` (`src/endpoints/zone-background.ts`), the panel's «Traer fondo de DofusDB» button, admins only; see [Zone background](../frontend/zone-background.md). The `checklists` collection mounts one, `GET /api/checklists/poster-progress` (`src/endpoints/checklist-poster-progress.ts`): what the progress engine of each poster on `/checklists` needs, for every published checklist. It reads as a visitor through `unstable_cache` under the `checklists`, `checklist-poster` and `data:checklists` tags (`POSTER_PROGRESS_TAGS`), returns plain JSON with `Cache-Control: public, max-age=300, stale-while-revalidate=3600`. The index island requests it only when the browser has saved progress. See [Checklists index](../checklists/checklists-index.md). The checklist page no longer loads its details from an endpoint: quest givers, coordinates and objectives come with the page.
+A collection can mount its own endpoints under its slug. The `subareas` collection mounts `POST /api/subareas/:id/zone-background` (`src/endpoints/zone-background.ts`), the panel's «Traer fondo del juego» button, admins only; see [Zone background](../frontend/zone-background.md). The `checklists` collection mounts two. `GET /api/checklists/guide-needs?quests=` (`src/endpoints/step-guide-needs.ts`) returns, for panel accounts only and uncached, what the published guides of a step's quests ask for, for the step's «Necesitarás» tab (see [Step needs from quest guides](../checklists/needs-from-guides.md)). `GET /api/checklists/poster-progress` (`src/endpoints/checklist-poster-progress.ts`) returns what the progress engine of each poster on `/checklists` needs, for every published checklist. It reads as a visitor through `unstable_cache` under the `checklists`, `checklist-poster` and `data:checklists` tags (`POSTER_PROGRESS_TAGS`), returns plain JSON with `Cache-Control: public, max-age=300, stale-while-revalidate=3600`. The index island requests it only when the browser has saved progress. See [Checklists index](../checklists/checklists-index.md). The checklist page no longer loads its details from an endpoint: quest givers, coordinates and objectives come with the page.
 
 `/api/health` and `/api/ready` used to be Payload endpoints and are now own routes under `src/app/(frontend)/api/`: Payload does not start without a database, so with it down at boot both answered a Payload 500 even though the process was up. `/api/health` imports nothing that reaches Payload or the database (`checkLiveness` in `src/lib/deploy/liveness.ts`), and `/api/ready` answers 503 when Payload cannot start or the pool does not answer in time (`src/lib/deploy/readiness.ts`). See [Health and readiness checks](../operations/health-check.md).
 
@@ -323,7 +329,7 @@ The JSON endpoints (the search index and the poster progress) return plain `Resp
 - `distDir` from `NEXT_DIST_DIR` (default `.next`), so the E2E analytics server can run on a copy of the build (see [Configuration](configuration.md)).
 - `poweredByHeader: false`, so no response says `X-Powered-By` (neither Next's nor the one `withPayload` adds).
 - `experimental.globalNotFound: true`, so unknown addresses render `src/app/global-not-found.tsx` (see above).
-- `headers` returns `securityHeaders()` (`src/lib/site/security-headers.ts`: `nosniff` on every path, HSTS, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy` outside `/_next/static`) and `publicImageHeaders` (`src/lib/site/public-image-headers.ts`), which gives `/img/*` from `public/` `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`, so the browser and the CDN keep them for a day, and `searchPageHeaders` (`src/lib/site/edge-cache.ts`), which lets the CDN keep `/buscar` for five minutes (see [Media storage](../media/storage.md) and [Security headers and Content-Security-Policy](../operations/security-headers-and-csp.md)).
+- `headers` returns `securityHeaders()` (`src/lib/site/security-headers.ts`: `nosniff` on every path, HSTS, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy` outside `/_next/static`) and `publicImageHeaders` (`src/lib/site/public-image-headers.ts`), which gives `/img/*` from `public/` `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`, so the browser and the CDN keep them for a day, `readerHeaders` (`src/lib/site/reader-headers.ts`), which marks the text reader of the Dofus import under `/lector/<version>/` `public, max-age=31536000, immutable` because its folder carries the tesseract.js version (see [Import from Dofus screenshots](../members/dofus-import.md)), and `searchPageHeaders` (`src/lib/site/edge-cache.ts`), which lets the CDN keep `/buscar` for five minutes (see [Media storage](../media/storage.md) and [Security headers and Content-Security-Policy](../operations/security-headers-and-csp.md)).
 - `experimental.clientTraceMetadata` is deleted after `withSentryConfig`, so pages do not ship `sentry-trace` and `baggage` meta tags that would only serve a browser SDK and expose the DSN key.
 
 ## Related pages
