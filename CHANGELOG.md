@@ -6,6 +6,31 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ## Sin publicar
 
+## v1.36.0 (2026-12-27)
+
+### Nuevo
+
+- **Checklists:** «Necesitarás» sale de las guías publicadas de las misiones de cada paso, y el paso guarda solo las excepciones: cantidad, paso, nota, opciones, objetos añadidos u ocultos. Va con un interruptor por checklist (`needsFromGuides`), que una migración deja apagado en las que ya existen. En el panel, «Necesitarás» enseña lo que pide cada misión del paso ([#807](https://github.com/Dsantiagomj/ta-web/pull/807)).
+- **Checklists:** un Dofus que da un paso anterior sale marcado al completar ese paso, con «Lo consigues en el paso N». Se deduce del progreso, sin guardar nada ([#807](https://github.com/Dsantiagomj/ta-web/pull/807)).
+- **Datos del juego:** el refresco semanal lee la versión más nueva y completa que publica dofusdude, y se para antes de guardar si trae bastante menos de lo que ya hay. Los iconos y los mapas de cada zona salen de esa misma versión ([#795](https://github.com/Dsantiagomj/ta-web/pull/795), [#796](https://github.com/Dsantiagomj/ta-web/pull/796), [#798](https://github.com/Dsantiagomj/ta-web/pull/798), [#799](https://github.com/Dsantiagomj/ta-web/pull/799), [#801](https://github.com/Dsantiagomj/ta-web/pull/801)).
+
+### Mejoras
+
+- **Panel:** el selector de objetos busca en nuestro catálogo, y los textos hablan de los datos «del juego» ([#800](https://github.com/Dsantiagomj/ta-web/pull/800), [#805](https://github.com/Dsantiagomj/ta-web/pull/805)).
+- **Sitio:** el pie dice de dónde salen los datos y los iconos del juego ([#805](https://github.com/Dsantiagomj/ta-web/pull/805)).
+
+### Arreglos
+
+- **Checklists:** «Pendientes» ya no enseña los pasos hechos al abrir con un paso en la dirección ([#794](https://github.com/Dsantiagomj/ta-web/pull/794)).
+- **Checklists, logros y Planificador:** la cuerda de escalada no se gasta y cuenta una sola vez en los totales; las cantidades opcionales no suman cuando comparten fila con las obligatorias ([#807](https://github.com/Dsantiagomj/ta-web/pull/807)).
+- **Panel:** una imagen dentro del texto de una guía ya no se borra sin avisar ([#806](https://github.com/Dsantiagomj/ta-web/pull/806)).
+- **Datos del juego:** `pnpm zones:backgrounds` descarga la tabla de mapas una vez por pasada, y `pnpm media:old-icons` se niega a borrar en una base remota sin su almacenamiento configurado ([#808](https://github.com/Dsantiagomj/ta-web/pull/808)).
+
+### Interno
+
+- **Juegos:** `pnpm games:images` lee las tablas y los dibujos de dofusdude ([#803](https://github.com/Dsantiagomj/ta-web/pull/803)).
+- **Media:** `pnpm media:old-icons` cuenta los iconos antiguos que ya no usa nada y, con `--apply`, borra los sustituidos hace más de 30 días. Se lanza a mano ([#804](https://github.com/Dsantiagomj/ta-web/pull/804)).
+
 ## v1.35.0 (2026-12-27)
 
 ### Nuevo
