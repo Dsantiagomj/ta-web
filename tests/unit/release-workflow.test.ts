@@ -17,7 +17,9 @@ type Step = {
   'timeout-minutes'?: number
 }
 type Job = {
+  needs?: string | string[]
   environment?: { name: string }
+  'timeout-minutes'?: number
   steps: Step[]
 }
 type Workflow = {
@@ -30,9 +32,10 @@ const workflow = load(
 ) as Workflow
 const deploy = workflow.jobs.deploy
 const steps = deploy.steps
+const gameData = workflow.jobs['game-data']
 
-function stepIndex(match: (step: Step) => boolean, what: string): number {
-  const index = steps.findIndex(match)
+function stepIndex(match: (step: Step) => boolean, what: string, list = steps): number {
+  const index = list.findIndex(match)
   expect(index, `falta el paso: ${what}`).toBeGreaterThanOrEqual(0)
   return index
 }
@@ -42,7 +45,11 @@ const runs = (pattern: RegExp) => (step: Step) => pattern.test(step.run ?? '')
 const webDeploy = () =>
   stepIndex(runs(/railway up --service "\$RAILWAY_SERVICE"/), 'railway up de la web')
 const gameDataDeploy = () =>
-  stepIndex(runs(/railway up --service "\$RAILWAY_GAME_DATA_SERVICE"/), 'railway up de game-data')
+  stepIndex(
+    runs(/railway up --service "\$RAILWAY_GAME_DATA_SERVICE"/),
+    'railway up de game-data',
+    gameData.steps,
+  )
 
 describe('release.yml despliega la tarea semanal con la web', () => {
   it('apunta a los servicios web y game-data del entorno production', () => {
@@ -51,27 +58,35 @@ describe('release.yml despliega la tarea semanal con la web', () => {
     expect(workflow.env.RAILWAY_ENVIRONMENT).toBe('production')
   })
 
-  it('sube game-data al entorno de producción desde la misma etiqueta que la web', () => {
-    const checkouts = steps.filter((step) => step.uses?.startsWith('actions/checkout@'))
-    // Un solo checkout, el de la etiqueta: los dos railway up suben el mismo árbol.
+  it.each(['deploy', 'game-data'])('el job %s sube el árbol de la etiqueta', (name) => {
+    const list = workflow.jobs[name].steps
+    const checkouts = list.filter((step) => step.uses?.startsWith('actions/checkout@'))
     expect(checkouts).toHaveLength(1)
     expect(checkouts[0].with?.ref).toBe('refs/tags/${{ needs.release.outputs.tag }}')
-    const checkout = steps.indexOf(checkouts[0])
+    const up = stepIndex(runs(/railway up /), 'railway up', list)
+    expect(up).toBeGreaterThan(list.indexOf(checkouts[0]))
+  })
 
-    const step = steps[gameDataDeploy()]
+  it('sube game-data al entorno de producción y espera a que acabe', () => {
+    const step = gameData.steps[gameDataDeploy()]
     expect(step.run).toMatch(/--environment "\$RAILWAY_ENVIRONMENT"/)
     expect(step.run).toMatch(/--message "\$TAG \(\$GITHUB_SHA\)"/)
     expect(step.run).not.toMatch(/--detach|--ci\b/)
     expect(step.env?.RAILWAY_TOKEN).toBe('${{ secrets.RAILWAY_TOKEN }}')
-    expect(step['timeout-minutes']).toBeGreaterThan(0)
-    expect(gameDataDeploy()).toBeGreaterThan(checkout)
+    expect(gameData['timeout-minutes']).toBeGreaterThan(0)
   })
 
+  // El job deploy acaba al comprobar /api/health: hasta ahí, el pre-deploy de la web ya migró.
   it('despliega game-data solo cuando producción ya sirve el commit, migraciones incluidas', () => {
     const served = stepIndex(runs(/\/api\/health/), 'comprobar que producción sirve el commit')
 
     expect(served).toBeGreaterThan(webDeploy())
-    expect(gameDataDeploy()).toBeGreaterThan(served)
+    expect(gameData.needs).toEqual(['release', 'deploy'])
+  })
+
+  it('el smoke no espera a game-data: los dos salen a la vez', () => {
+    expect(workflow.jobs.smoke.needs).toBe('deploy')
+    expect(steps.some(runs(/railway up --service "\$RAILWAY_GAME_DATA_SERVICE"/))).toBe(false)
   })
 
   it('comprueba que game-data existe en producción antes de tocar la web', () => {
@@ -86,11 +101,17 @@ describe('release.yml despliega la tarea semanal con la web', () => {
     expect(preflight).toBeLessThan(webDeploy())
   })
 
-  it('sigue detrás del entorno production y de la comprobación del dueño', () => {
-    expect(deploy.environment?.name).toBe('production')
-    expect(steps[0].run).toMatch(/github\.repository_owner|\$OWNER/)
-    expect(steps[0].env?.TRIGGERING_ACTOR).toBe('${{ github.triggering_actor }}')
-  })
+  // Cada job se puede reejecutar por su cuenta: el que despliega comprueba al dueño él mismo.
+  it.each(['deploy', 'game-data'])(
+    'el job %s sigue detrás del entorno production y de la comprobación del dueño',
+    (name) => {
+      const job = workflow.jobs[name]
+      expect(job.environment?.name).toBe('production')
+      expect(job.steps[0].run).toMatch(/\$OWNER/)
+      expect(job.steps[0].run).toMatch(/exit 1/)
+      expect(job.steps[0].env?.TRIGGERING_ACTOR).toBe('${{ github.triggering_actor }}')
+    },
+  )
 })
 
 describe('release.yml publica la sección de CHANGELOG.md en las notas del release', () => {

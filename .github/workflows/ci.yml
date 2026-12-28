@@ -8,9 +8,10 @@ on:
 permissions:
   contents: read
 
-# Un push nuevo a un PR cancela la ejecución anterior; en main se ejecutan todas.
+# Un push nuevo a un PR cancela la ejecución anterior; en main se ejecutan todas, cada commit
+# en su grupo: si compartieran uno, el de un release esperaba a que acabara el anterior.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:

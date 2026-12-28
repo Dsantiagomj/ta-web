@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import nextConfig from '../../next.config'
+import packageJson from '../../package.json'
+import { jobsFor } from '../../scripts/ci/ci-scope'
 
 describe('next.config', () => {
   it('no añade a las páginas las metas de traza de Sentry: no hay SDK de navegador', () => {
@@ -21,5 +23,38 @@ describe('next.config', () => {
     const limit = nextConfig.cacheMaxMemorySize ?? 0
     expect(limit).toBeGreaterThanOrEqual(128 * 1024 * 1024)
     expect(limit).toBeLessThanOrEqual(256 * 1024 * 1024)
+  })
+
+  // El job Tipos del CI es obligatorio y mira lo mismo (next typegen y tsc). Repetirlo en el
+  // build de Railway sumaba 80 segundos a cada release.
+  describe('los tipos en el build', () => {
+    const ignores = async (env: Record<string, string>) => {
+      vi.resetModules()
+      for (const name of ['RAILWAY_ENVIRONMENT_NAME', 'GITHUB_ACTIONS']) {
+        vi.stubEnv(name, env[name] ?? '')
+      }
+      const { default: config } = await import('../../next.config')
+      return config.typescript?.ignoreBuildErrors
+    }
+    afterEach(() => {
+      vi.unstubAllEnvs()
+      vi.resetModules()
+    })
+
+    it.each([[{ RAILWAY_ENVIRONMENT_NAME: 'production' }], [{ GITHUB_ACTIONS: 'true' }]])(
+      'no se repiten donde el job Tipos ya los comprobó: %j',
+      async (env) => {
+        expect(await ignores(env)).toBe(true)
+      },
+    )
+
+    it('un build local los comprueba: ahí nadie lo hizo antes', async () => {
+      expect(await ignores({})).toBe(false)
+    })
+
+    it('el job Tipos corre en todo cambio que compila el sitio, con las rutas generadas', () => {
+      expect(jobsFor('full')).toContain('typecheck')
+      expect(packageJson.scripts.typecheck).toBe('next typegen && tsc --noEmit')
+    })
   })
 })
