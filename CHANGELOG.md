@@ -6,6 +6,16 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ## Sin publicar
 
+## v1.38.1 (2026-12-28)
+
+### Arreglos
+
+- **Checklist del Ocre:** pulsar «Por región» antes de que la página sepa que la cuenta tiene Premium abre la vista en cuanto llega, sin tener que pulsar otra vez ([#827](https://github.com/Dsantiagomj/ta-web/pull/827)).
+
+### Interno
+
+- **CI:** un cambio que solo toca documentación corre también las pruebas unitarias, porque algunas leen esos archivos ([#828](https://github.com/Dsantiagomj/ta-web/pull/828)).
+
 ## v1.38.0 (2026-12-28)
 
 ### Nuevo

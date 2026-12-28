@@ -1,6 +1,10 @@
 {
   "next": null,
   "quiet": [
+    {
+      "version": "v1.38.1",
+      "reason": "Un arreglo pequeño en la lista del Ocre y un cambio interno en las pruebas"
+    },
     { "version": "v1.36.1", "reason": "Un arreglo pequeño en la ventana «Encima del juego»" },
     {
       "version": "v1.33.1",
