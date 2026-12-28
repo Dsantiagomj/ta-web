@@ -26,12 +26,9 @@ import { guideUrl, trailOf, useGuideStack, type OpenedGuide } from './guide-stac
 import { OverlayWindow } from './OverlayWindow'
 import { loadQuestGuide, savedStep, saveStep, type OverlayGuide } from './read-guide'
 import { useSearchPanel } from './SearchPanel'
+import { overlaySearchStrings as f } from './search-strings'
 import { useOverlaySettings } from './settings'
-import {
-  checklistOverlayStrings as c,
-  overlaySearchStrings as f,
-  overlayStrings as s,
-} from './strings'
+import { checklistOverlayStrings as c, overlayStrings as s } from './strings'
 import {
   Chevron,
   StepText,
@@ -84,7 +81,7 @@ function useDetour(win: Window, kind: OverlayKind) {
   const { place, shown, step } = stack
   const close = () => stack.reset(null)
   const onOpen = (guide: OpenedGuide) =>
-    stack.open(guide, { failed: f.openFailed, noSteps: f.noSteps })
+    stack.open(guide, { failed: s.openFailed, noSteps: s.noSteps })
   const search = {
     current: shown?.slug ?? '',
     trail: trailOf(place),

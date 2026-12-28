@@ -22,10 +22,7 @@ export interface GuidePlace {
   step: number
 }
 
-/**
- * Cómo trae una guía y su paso guardado. Llega de fuera: la isla del botón no carga
- * `read-guide.ts`, que baja con lo de dentro de la ventana.
- */
+/** Cómo trae una guía y su paso guardado (read-guide.ts). */
 export interface GuideStackIO {
   load: (slug: string) => Promise<OverlayGuide>
   saved: (slug: string, total: number) => number
@@ -44,8 +41,8 @@ export const trailOf = (place: GuidePlace | null): OpenedGuide[] =>
  * checklist), las siguientes del logro y las que se buscaron. Cada una recuerda el paso en que se
  * dejó, y al volver a ella se sigue ahí.
  */
-export function useGuideStack(io: GuideStackIO | null) {
-  const [place, setPlace] = useState<GuidePlace | null>(null)
+export function useGuideStack(io: GuideStackIO | null, initial: GuidePlace | null = null) {
+  const [place, setPlace] = useState<GuidePlace | null>(initial)
   const shown = place?.guides.at(-1) ?? null
   const moveTo = useCallback((step: number) => setPlace((now) => now && { ...now, step }), [])
 

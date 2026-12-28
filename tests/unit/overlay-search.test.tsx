@@ -7,7 +7,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { GuideSteps } from '@/components/game/GuideBody'
 import { GuideOverlay } from '@/components/game/overlay/GuideOverlay'
 import { savedStep } from '@/components/game/overlay/read-guide'
-import { overlaySearchStrings as f, overlayStrings as s } from '@/components/game/overlay/strings'
+import { overlaySearchStrings as f } from '@/components/game/overlay/search-strings'
+import { overlayStrings as s } from '@/components/game/overlay/strings'
 import { resetEntries } from '@/components/site/search'
 import type { GuideStep, RichTextState } from '@/lib/guides/page'
 import type { GuideIndexRow, SearchIndex } from '@/lib/search/guide-index'
@@ -267,7 +268,7 @@ describe('el buscador de la ventana de una guía', () => {
     await open()
     await search('verdaderas')
     await act(async () => options()[0]!.click())
-    await vi.waitFor(() => expect(inWindow('.ovs [role="status"]')!.textContent).toBe(f.openFailed))
+    await vi.waitFor(() => expect(inWindow('.ovs [role="status"]')!.textContent).toBe(s.openFailed))
     expect(title()).toBe('Un hierro particular')
     guideOk = true
     await act(async () => options()[0]!.click())
@@ -278,7 +279,7 @@ describe('el buscador de la ventana de una guía', () => {
     await open()
     await search('prosa')
     await act(async () => options()[0]!.click())
-    await vi.waitFor(() => expect(inWindow('.ovs [role="status"]')!.textContent).toBe(f.noSteps))
+    await vi.waitFor(() => expect(inWindow('.ovs [role="status"]')!.textContent).toBe(s.noSteps))
     expect(title()).toBe('Un hierro particular')
   })
 

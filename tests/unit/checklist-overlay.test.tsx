@@ -17,9 +17,9 @@ import {
   readStepHtml,
   startAt,
 } from '@/components/game/overlay/read-checklist'
+import { overlaySearchStrings as f } from '@/components/game/overlay/search-strings'
 import {
   checklistOverlayStrings as c,
-  overlaySearchStrings as f,
   overlaySettingsStrings as o,
   overlayStrings as s,
 } from '@/components/game/overlay/strings'
