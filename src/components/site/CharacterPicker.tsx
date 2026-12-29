@@ -1,12 +1,22 @@
 'use client'
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type Ref } from 'react'
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type Ref,
+  type ToggleEvent,
+} from 'react'
 
 import { LockIcon } from '@/components/members/row-icons'
+import { Disclosure } from '@/components/ui/Disclosure'
 import { localStore } from '@/lib/browser-storage/storage'
 import type { Character, Characters } from '@/lib/checklists/progress/character'
 import { characterGroups, hasSearch, readRecent } from '@/lib/checklists/progress/character-list'
 import { characterListStrings as ls } from '@/lib/checklists/progress/character-list-strings'
+import { serverGroups } from '@/lib/checklists/progress/server-groups'
 
 import { characterStrings as cs } from './character-strings'
 
@@ -27,11 +37,11 @@ function Face({ character }: { character: Character }) {
   )
 }
 
-function Name({ character }: { character: Character }) {
+function Name({ character, server = true }: { character: Character; server?: boolean }) {
   return (
     <span className="acct-char__x">
       <b title={character.name}>{character.name}</b>
-      {character.server && <small>{character.server}</small>}
+      {server && character.server && <small>{character.server}</small>}
     </span>
   )
 }
@@ -94,30 +104,34 @@ const FACES = 5
 
 /**
  * Las caras: cambian de personaje de un toque. Con más de las que caben, el activo y los últimos
- * usados van primero; los demás están en la lista.
+ * usados van primero, y la última deja su sitio a «+N», que abre la lista con todos.
  */
 export function CharacterFaces({
   characters,
   busy,
   onPick,
+  onMore,
 }: {
   characters: Characters
   busy: boolean
   onPick: (id: string) => void
+  onMore: () => void
 }) {
+  const total = characters.list.length
+  const fit = total > FACES ? FACES - 1 : FACES
   // Se quedan en su sitio mientras la escena está abierta, aunque cambie el activo.
   const [ids] = useState(() =>
-    (characters.list.length > FACES
+    (total > FACES
       ? characterGroups(characters, readRecent(localStore())).flatMap((group) => group.list)
       : characters.list
     )
-      .slice(0, FACES)
+      .slice(0, fit)
       .map((c) => c.id),
   )
   // El que se eligió en la lista y no tenía cara ocupa la última.
   const shown = ids.includes(characters.active)
     ? ids
-    : [...ids.slice(0, FACES - 1), characters.active]
+    : [...ids.slice(0, fit - 1), characters.active]
   return (
     <div className="acct-faces" role="group" aria-label={cs.faces} aria-busy={busy}>
       {shown.flatMap((id) => {
@@ -138,14 +152,25 @@ export function CharacterFaces({
           </button>
         )
       })}
+      {total > shown.length && (
+        <button type="button" className="acct-faces__more" aria-label={cs.all} onClick={onMore}>
+          +{total - shown.length}
+        </button>
+      )}
     </div>
   )
 }
 
+/** Con cuántos personajes, repartidos en varios servidores, cada servidor se pliega en una fila. */
+const FOLD_FROM = 17
+/** Cuántas caras asoman en la fila de un servidor. */
+const PEEK = 4
+
 /**
  * La lista: un grupo de radios, el activo con su marca. Un personaje de solo ver lleva el candado
  * y se puede elegir igual (para verlo). Siempre está montada con el menú abierto, fuera de la
- * vista e inerte, para que entre y salga con movimiento.
+ * vista e inerte, para que entre y salga con movimiento. Con muchos personajes, los últimos usados
+ * quedan a la vista y los demás van plegados por servidor, uno abierto a la vez.
  */
 export function CharacterPicker({
   characters,
@@ -166,10 +191,25 @@ export function CharacterPicker({
   const long = hasSearch(characters)
   const groups = characterGroups(characters, readRecent(localStore()), query)
   const shown = groups.flatMap((group) => group.list)
+  const folded =
+    !query.trim() &&
+    characters.list.length >= FOLD_FROM &&
+    new Set(characters.list.map((c) => c.server)).size > 1
+  // Sin cambios apuntados todavía no hay «Recientes»: arriba queda solo el activo.
+  const top = groups.length > 1 ? groups[0]!.list : shown.slice(0, 1)
+  const servers = folded
+    ? serverGroups(shown, characters.active)
+        .map((group) => ({ ...group, list: group.list.filter((c) => !top.includes(c)) }))
+        .filter((group) => group.list.length > 0)
+    : []
   // El tabulador entra en la lista por el activo o, si el buscador lo dejó fuera, por el primero.
   const stop = shown.find((c) => c.id === characters.active) ?? shown[0]
 
-  const radios = () => [...(list.current?.querySelectorAll<HTMLElement>('[role="radio"]') ?? [])]
+  // Los de un servidor plegado no reciben el foco.
+  const radios = () =>
+    [...(list.current?.querySelectorAll<HTMLElement>('[role="radio"]') ?? [])].filter(
+      (radio) => !radio.closest('details:not([open])'),
+    )
 
   // Al entrar, el foco va al personaje activo. `preventScroll`: el panel aún se está deslizando.
   // En el buscador no: en el móvil abriría el teclado encima de la lista.
@@ -180,10 +220,38 @@ export function CharacterPicker({
       ?.focus({ preventScroll: true })
   }, [open])
 
+  const toTop = () => list.current?.scrollTo({ top: 0, behavior: 'instant' })
+
+  function search(text: string) {
+    setQuery(text)
+    // Los resultados salen desde el principio, aunque la lista estuviera bajada.
+    toTop()
+  }
+
   function back() {
     setQuery('')
-    if (list.current) list.current.scrollTop = 0
+    list.current?.querySelectorAll('details').forEach((fold) => (fold.open = false))
+    toTop()
     onBack()
+  }
+
+  /**
+   * El servidor que se abre sube al principio de la lista cuando él y el que se cierra dejan de
+   * cambiar de tamaño. Se mira el tamaño porque la animación de `::details-content` (ui.css,
+   * `fold`) no sale en `getAnimations()` ni avisa con `transitionend`.
+   */
+  function onToggle(event: ToggleEvent<HTMLDetailsElement>) {
+    const fold = event.currentTarget
+    if (!fold.open) return
+    let quiet: ReturnType<typeof setTimeout> | undefined
+    const sizes = new ResizeObserver(() => {
+      clearTimeout(quiet)
+      quiet = setTimeout(() => {
+        sizes.disconnect()
+        if (fold.open) list.current?.scrollTo({ top: fold.offsetTop })
+      }, 50)
+    })
+    list.current?.querySelectorAll('details').forEach((each) => sizes.observe(each))
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -192,7 +260,7 @@ export function CharacterPicker({
       // Se avisa con `preventDefault`: Next monta React en `document`, donde también escucha el menú,
       // y ahí `stopPropagation` no lo frena.
       event.preventDefault()
-      return query ? setQuery('') : back()
+      return query ? search('') : back()
     }
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
     const all = radios()
@@ -207,6 +275,33 @@ export function CharacterPicker({
           ? all.length - 1
           : (at + (event.key === 'ArrowDown' ? 1 : all.length - 1)) % all.length
     all[next]?.focus()
+  }
+
+  /** `server`: si la fila dice el servidor; dentro de uno, ya lo dice su título. */
+  function row(c: Character, server = true) {
+    const on = c.id === characters.active
+    const tip = `${titleId}-${c.id}`
+    return (
+      <button
+        key={c.id}
+        type="button"
+        role="radio"
+        aria-checked={on}
+        aria-describedby={c.readOnly ? tip : undefined}
+        tabIndex={c === stop ? 0 : -1}
+        className="acct-char"
+        onClick={() => onPick(c.id)}
+      >
+        <Face character={c} />
+        <Name character={c} server={server} />
+        {c.readOnly && <Lock id={tip} />}
+        <span className="acct-char__tick" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path d="m5 12.5 4.5 4.5L19 7.5" />
+          </svg>
+        </span>
+      </button>
+    )
   }
 
   return (
@@ -233,7 +328,7 @@ export function CharacterPicker({
             placeholder={ls.searchHint}
             autoComplete="off"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => search(event.target.value)}
           />
         </label>
       )}
@@ -244,38 +339,41 @@ export function CharacterPicker({
         aria-labelledby={titleId}
         aria-busy={busy}
       >
-        {groups.map((group) => [
-          group.title && (
-            <p key={group.title} className="who-group">
-              {ls[group.title]}
-            </p>
-          ),
-          ...group.list.map((c) => {
-            const on = c.id === characters.active
-            const tip = `${titleId}-${c.id}`
-            return (
-              <button
-                key={c.id}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                aria-describedby={c.readOnly ? tip : undefined}
-                tabIndex={c === stop ? 0 : -1}
-                className="acct-char"
-                onClick={() => onPick(c.id)}
+        {folded ? (
+          <>
+            <p className="who-group">{ls.recent}</p>
+            {top.map((c) => row(c))}
+            {servers.map(({ server, list }) => (
+              <Disclosure
+                key={server}
+                name={titleId}
+                className="acct-pick__fold"
+                onToggle={onToggle}
+                summary={
+                  <>
+                    <b>{server ?? cs.noServer}</b>
+                    <span className="acct-pick__peek" aria-hidden="true">
+                      {list.slice(0, PEEK).map((c) => (
+                        <Face key={c.id} character={c} />
+                      ))}
+                    </span>
+                  </>
+                }
               >
-                <Face character={c} />
-                <Name character={c} />
-                {c.readOnly && <Lock id={tip} />}
-                <span className="acct-char__tick" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" focusable="false">
-                    <path d="m5 12.5 4.5 4.5L19 7.5" />
-                  </svg>
-                </span>
-              </button>
-            )
-          }),
-        ])}
+                <div className="acct-pick__rows">{list.map((c) => row(c, false))}</div>
+              </Disclosure>
+            ))}
+          </>
+        ) : (
+          groups.map((group) => [
+            group.title && (
+              <p key={group.title} className="who-group">
+                {ls[group.title]}
+              </p>
+            ),
+            ...group.list.map((c) => row(c)),
+          ])
+        )}
         {shown.length === 0 && (
           <p className="empty" role="status">
             {ls.none(query.trim())}

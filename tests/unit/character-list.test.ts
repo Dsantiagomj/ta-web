@@ -60,6 +60,29 @@ describe('characterGroups', () => {
     expect(names(characterGroups(all, ['zoe'], 'dakal'))).toEqual([[null, ['Élan']]])
     expect(names(characterGroups(all, ['zoe'], 'nadie'))).toEqual([])
   })
+
+  it('el buscador también mira la clase, y todas las palabras tienen que estar', () => {
+    const head = (slug: string) => `/img/game/cabezas/${slug}.webp`
+    const list = [
+      { ...one('Zoe', 'Dakal'), head: head('ocra-mujer') },
+      { ...one('Ana', 'Mikhal'), head: head('ocra-hombre') },
+      { ...one('Lin', 'Dakal'), head: head('beliade-mujer') },
+    ]
+    const all = { v: 1 as const, active: 'lin', list: [...list, one('Kiwi', null), one('Uma')] }
+    expect(names(characterGroups(all, [], 'ocra'))).toEqual([[null, ['Ana', 'Zoe']]])
+    expect(names(characterGroups(all, [], 'Dakal ocra'))).toEqual([[null, ['Zoe']]])
+    expect(names(characterGroups(all, [], 'belíade'))).toEqual([[null, ['Lin']]])
+    // El resto de la ruta de la cabeza no cuenta.
+    expect(names(characterGroups(all, [], 'mujer'))).toEqual([])
+    expect(names(characterGroups(all, [], 'img'))).toEqual([])
+  })
+
+  it('los nombres con número van en orden de número', () => {
+    const list = ['Lin', 'Kiwi 10', 'Kiwi 2', 'Kiwi 1', 'Kiwi 11'].map((name) => one(name))
+    expect(names(characterGroups({ v: 1, active: 'lin', list }, []))).toEqual([
+      [null, ['Lin', 'Kiwi 1', 'Kiwi 2', 'Kiwi 10', 'Kiwi 11']],
+    ])
+  })
 })
 
 describe('los últimos usados', () => {

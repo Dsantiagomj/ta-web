@@ -1,6 +1,5 @@
-// Los personajes de /cuenta/personaje por servidor (DESIGN.md, Several characters). Solo para esta
-// página: el menú de la cuenta y «Progreso de» ordenan los suyos en
-// `lib/checklists/progress/character-list.ts`.
+// Los personajes por servidor (DESIGN.md, Several characters): los de /cuenta/personaje y, cuando
+// son muchos, los de la escena de la cuenta (`CharacterPicker`). «Progreso de» no los agrupa.
 
 export interface ServerGroup<T> {
   /** `null` para uno de antes de pedir el servidor, que aún no lo tiene. */
@@ -10,7 +9,7 @@ export interface ServerGroup<T> {
 
 /**
  * Primero los que no tienen servidor, porque les falta un dato; luego el servidor del personaje
- * activo y los demás por orden alfabético. Dentro de cada uno, el orden de la cuenta.
+ * activo y los demás por orden alfabético. Dentro de cada uno, el orden en que llegan.
  */
 export function serverGroups<T extends { id: string; server: string | null }>(
   characters: T[],

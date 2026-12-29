@@ -197,7 +197,12 @@ export function AccountMenu({
               open={picking}
               onClick={() => (picking ? back() : setPicking(true))}
             />
-            <CharacterFaces characters={characters} busy={switching} onPick={onPick} />
+            <CharacterFaces
+              characters={characters}
+              busy={switching}
+              onPick={onPick}
+              onMore={() => setPicking(true)}
+            />
           </>
         ) : (
           <p className="acct-who__char" title={who}>
