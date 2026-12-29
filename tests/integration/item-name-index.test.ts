@@ -23,6 +23,10 @@ describe('buscar objetos por nombre', () => {
     const plan = await db().transaction(async (tx) => {
       // La base de pruebas tiene cuatro objetos: sin esto, recorrerlos sale más barato.
       await tx.execute(sql`SET LOCAL enable_seqscan = off`)
+      // Y si Postgres acaba de analizarla vacía, recorrer entero otro índice le cuesta lo mismo.
+      // Un mapa de bits solo sale de un índice que contesta la condición.
+      await tx.execute(sql`SET LOCAL enable_indexscan = off`)
+      await tx.execute(sql`SET LOCAL enable_indexonlyscan = off`)
       const { rows } = await tx.execute<{ 'QUERY PLAN': string }>(
         sql`EXPLAIN ${itemIdsByNameKey(['pixel de fraktal', 'pepita'])}`,
       )
