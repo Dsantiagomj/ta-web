@@ -159,20 +159,6 @@
   background: #000;
 }
 
-.en-place {
-  display: none;
-  position: absolute;
-  top: 1rem;
-  right: var(--frame-pad);
-  z-index: 6;
-  margin: 0;
-  padding: 0.25rem 0.75rem;
-  border-radius: var(--radius-pill);
-  background: rgb(12 11 9 / 0.72);
-  color: #f6f1e4;
-  font: 600 var(--text-xs) / 1.6 var(--font-ui);
-}
-
 /* ── Quien espera ─────────────────────────────────────────────────── */
 
 /* --x y --y son sus pies en el sitio y --h su alto, en partes de lo que mide el sitio. */
@@ -639,12 +625,6 @@
 }
 
 /* ── Tabletas y computadores ──────────────────────────────────────── */
-
-@media (min-width: 40rem) {
-  .en-place {
-    display: block;
-  }
-}
 
 @media (min-width: 40rem) and (max-width: 63.98rem) {
   .mb-auth__scene {
