@@ -41,4 +41,6 @@ test('el panel lleva las cabeceras de seguridad @smoke', async ({ request, baseU
   expect(response.headers()['content-security-policy']).toContain(
     "script-src 'self' 'unsafe-inline';",
   )
+  // La pregunta del tema del sistema, que la web ya no lleva (src/lib/site/panel-theme-hints.ts).
+  expect(response.headers()['critical-ch']).toBe('Sec-CH-Prefers-Color-Scheme')
 })
