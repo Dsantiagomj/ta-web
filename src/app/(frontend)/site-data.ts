@@ -1,11 +1,12 @@
 import { unstable_cache } from 'next/cache'
 
 import { LINEUP_SLUGS } from '@/components/home/lineup/cast'
+import { WELL_READ } from '@/components/home/well-read'
 import { WORLD_ZONES } from '@/components/home/world/zones'
 import { ACHIEVEMENT_PAGES_TAG } from '@/lib/achievements/cache'
 import { metalogrosIndexView } from '@/lib/achievements/metalogros'
 import { readMetalogrosIndex } from '@/lib/achievements/queries'
-import { worldZones } from '@/lib/achievements/world'
+import { wellReadGuides, worldZones } from '@/lib/achievements/world'
 import { CHECKLIST_POSTER_TAG, CHECKLISTS_TAG } from '@/lib/checklists/cache'
 import { readLineup } from '@/lib/checklists/lineup'
 import { readRoutes } from '@/lib/checklists/routes'
@@ -88,13 +89,19 @@ export const loadMetalogros = cachedList(
     ),
 )
 
-/** Las zonas del mapa de la portada, con lo que hay publicado (src/lib/achievements/world.ts). */
+/**
+ * Las zonas del mapa de la portada y las misiones muy leídas de su hero, con lo que hay publicado
+ * (src/lib/achievements/world.ts).
+ */
 export async function loadHomeWorld() {
   const [view, { guides }] = await Promise.all([
     loadMetalogros(),
     cachedSearchIndex(await sitePayload()),
   ])
-  return worldZones(WORLD_ZONES, view, guides)
+  return {
+    zones: worldZones(WORLD_ZONES, view, guides),
+    wellRead: wellReadGuides(WELL_READ, view, guides),
+  }
 }
 
 // La tarjeta «???» del índice, del global checklists-index: su hook caduca esta etiqueta.

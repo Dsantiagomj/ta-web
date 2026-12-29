@@ -163,7 +163,7 @@ test('sin Premium sale el candado, y ni el catálogo ni el lector viajan', async
   // El mapa, dormido: nada que soltar en él.
   await expect(page.getByRole('main').locator('canvas')).toBeVisible()
   await expect(page.getByText('Arrastra aquí tus capturas')).toHaveCount(0)
-  // «Ecos bajo Kumijo» está en el catálogo y en ningún otro sitio de la página.
+  // «Aquí huele a gas» está en el catálogo y en ningún otro sitio de la página.
   expect(await page.content()).not.toContain(sharedDungeonGuide.title)
   expect((await scripts(page)).filter(({ name }) => name.includes('/lector/'))).toEqual([])
   expect((await scan(page)).violations).toEqual([])

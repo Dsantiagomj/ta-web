@@ -120,6 +120,7 @@ The home page (`docs/agents/design/home.md`). One stylesheet, `home.css`, import
 
 - Each section with motion has its folder: the server component, its CSS and a `*-ui.ts` with `start(section)`, which returns how to stop it. `HomeIsland.tsx` is the only island: it starts each section, marked `data-home`, when it comes near the screen, and then marks it `data-started`. The checklists show under the hero, so their code is bundled in the island; the rest is in `sections-ui.ts`, one lazy file. A new section adds its line there.
 - `deal/` (the cards of the hero): `Deal.tsx` and `deal.css`, which holds all their motion. `tools-ui.ts` opens the tool of a card.
+- `well-read.ts`: the quests of «Muy leídas ahora», under the search of the hero, picked by hand; their titles and zones come with `loadHomeWorld`.
 - `lineup/` (the checklists), with the fixed cast in `cast.ts` and what each sheet shows from `src/lib/checklists/lineup.ts`.
 - `tools/` (Herramientas para jugar): `Tools.tsx` (the tabs), `scenes/` (one scene per tool), `tools-ui.ts` (tabs, automatic tour, start and stop with the view), `overlay-ui.ts` and `guess-ui.ts` (the two scenes that do more than CSS).
 - `perks/` (Juega con Premium): the free and Premium comparison and the theme try-out, which only changes this page unless the member has Premium.
@@ -198,7 +199,7 @@ The Dofus guides from `DESIGN.md` (Dofus guides components): the guide page part
 - `build-icons.ts` (the favicon and iOS icon in `src/app/(frontend)/`, from the emblem and the default theme's colors, Amakna)
 - `build-home-scenes.ts <class animations folder>` (one-off: the art of the home page's scenes in `public/img/inicio`: landscapes, maps, characters, classes and the world map, downloaded once from the game data; skips what already exists)
 - `build-class-figures.ts <folder of webp> <realesrgan-ncnn-vulkan folder>` (one-off: each class drawn whole for the account's scene, in `public/img/game/cuerpos`, from a folder of Dofus 3 exports named `<class>-<hombre|mujer>.webp`; never from DofusDB's renderer, which draws Dofus 2 bodies)
-- `build-home-hero.ts` (one-off: the art of the home page's hero in `public/img/inicio`: the temple, the place of each card and the class emblem; run it after `build-home-scenes.ts`, whose files it crops)
+- `build-home-hero.ts` (one-off: the art of the home page's hero in `public/img/inicio`: the temple, the place of each card, the pictures of «Muy leídas ahora» and the class emblem; run it after `build-home-scenes.ts`, whose files it crops)
 - `build-site-places.ts` (one-off: Astrub's zaap, the shrine and the two cards of the footer that the home does not have, in `public/img/inicio`; run it after `build-home-hero.ts`)
 - `build-entrar-art.ts` (one-off: the places and characters of the `/entrar` scenes in `public/img/entrar`, downloaded once from the game data)
 - `build-checklist-figures.ts <realesrgan-ncnn-vulkan folder>` (one-off: the characters of the `/checklists` windows, `public/img/checklists/`, enlarged from the game's animations)

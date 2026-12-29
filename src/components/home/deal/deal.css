@@ -372,11 +372,7 @@
 .deal__back {
   position: relative;
   border: 0.375rem solid var(--deal-paper);
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--deal-magic) 30%, var(--deal-ink)),
-    color-mix(in srgb, var(--deal-ink) 80%, #000)
-  );
+  background: var(--deal-back);
   visibility: hidden;
 }
 
