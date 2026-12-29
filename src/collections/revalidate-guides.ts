@@ -3,6 +3,7 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'paylo
 
 import { ACHIEVEMENT_PAGES_TAG } from '../lib/achievements/cache'
 import { ADS_TAG } from '../lib/ads/cache'
+import { ALMANAX_TAG } from '../lib/almanax/cache'
 import { CHECKLIST_POSTER_TAG, CHECKLISTS_TAG } from '../lib/checklists/cache'
 import { DOFUS_GUIDES_TAG } from '../lib/dofus-guides/cache'
 import { GUIDE_PAGES_TAG } from '../lib/guides/cache'
@@ -105,9 +106,10 @@ export function revalidateAds(): void {
 
 /**
  * Las páginas que enseñan datos del juego (nombres, niveles e imágenes de misiones, objetos,
- * monstruos, PNJ, logros y mazmorras): guías, logros, guías de Dofus y checklists.
+ * monstruos, PNJ, logros y mazmorras): guías, logros, guías de Dofus, checklists y el Almanax.
  */
 export function revalidateGameData(): void {
+  expire(ALMANAX_TAG)
   revalidateGuidePages()
   revalidateAchievementPages()
   revalidateDofusGuides()

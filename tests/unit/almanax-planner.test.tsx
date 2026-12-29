@@ -51,6 +51,7 @@ let asked: string[]
 let month: () => Response
 let profiles: object[]
 let premium: boolean
+let account: () => Response
 let see: (selector: string) => void
 const popup = { doc: null as Document | null }
 
@@ -62,10 +63,11 @@ beforeEach(() => {
   asked = []
   profiles = TEAM
   premium = false
+  account = () => Response.json({ signedIn: true, premium, profiles })
   see = stubNear()
   month = () => Response.json({ days: range('2027-01-01', 31) })
   vi.stubGlobal('fetch', async (url: string) => {
-    if (url === '/api/me') return Response.json({ signedIn: true, premium, profiles })
+    if (url === '/api/me') return account()
     if (url === '/api/almanax/anio') return Response.json({ days: DATA.days })
     asked.push(url)
     return month()
@@ -75,6 +77,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root?.unmount())
   host.remove()
+  delete document.documentElement.dataset.premium
   document.cookie = 'ta-member=; Max-Age=0'
   accountChanged()
   delete (window as { documentPictureInPicture?: unknown }).documentPictureInPicture
@@ -222,6 +225,14 @@ describe('las tres formas de contar', () => {
 
 describe('encima del juego', () => {
   it('sin Premium no sale su botón', async () => {
+    await show()
+    expect(items()).not.toEqual([])
+    expect(list().querySelector('.enc-open')).toBeNull()
+  })
+
+  it('si /api/me no responde, la pista del navegador no basta', async () => {
+    document.documentElement.dataset.premium = ''
+    account = () => new Response(null, { status: 500 })
     await show()
     expect(items()).not.toEqual([])
     expect(list().querySelector('.enc-open')).toBeNull()

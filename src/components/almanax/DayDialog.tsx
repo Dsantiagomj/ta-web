@@ -68,15 +68,25 @@ export function DayDialog({
         {action(day.date)}
       </>
     )
-  } else if (shown && days.stateOf(monthOf(shown)) !== 'loading') {
-    body = (
-      <div className="ax-day__failed">
-        <p>{s.failed}</p>
-        <Button variant="secondary" onClick={() => days.load(monthOf(shown))}>
-          {calendarStrings.retry}
-        </Button>
-      </div>
-    )
+  } else if (shown) {
+    const month = monthOf(shown)
+    const state = days.stateOf(month)
+    if (state === 'failed') {
+      body = (
+        <div className="ax-day__failed">
+          <p>{s.failed}</p>
+          <Button variant="secondary" onClick={() => days.load(month)}>
+            {calendarStrings.retry}
+          </Button>
+        </div>
+      )
+    } else if (state === 'ready') {
+      body = (
+        <div className="ax-day__failed">
+          <p>{s.missing}</p>
+        </div>
+      )
+    }
   }
 
   return (
