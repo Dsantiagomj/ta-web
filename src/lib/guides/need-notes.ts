@@ -13,6 +13,10 @@ export function rowText(line: string): string {
 // Torre también escribe «1 X Polvos mágicos».
 const QUANTITY_NOTE = /^(\d+)\s*[xX×]\s+(.+)$/u
 
+// Torre escribe «Combate (solo)» y también «Lucha de oleadas realizable en grupo». «Lucha»
+// solo cuenta al principio: «Srams (si pierdes la lucha…)» no es un combate.
+const COMBAT_NOTE = /\bcombates?\b|^luchas?\b/iu
+
 /** Una nota de Necesitarás. combat: es un combate, y lleva el icono del juego. */
 export interface NeedNote {
   quantity?: number
@@ -24,7 +28,7 @@ export function needNote(line: string): NeedNote {
   const text = rowText(line)
   const match = QUANTITY_NOTE.exec(text)
   const label = match ? match[2]! : text
-  const combat = /\bcombates?\b/iu.test(label)
+  const combat = COMBAT_NOTE.test(label)
   return match ? { quantity: Number(match[1]), label, combat } : { label, combat }
 }
 
