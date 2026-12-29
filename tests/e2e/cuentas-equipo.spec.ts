@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-import { premiumWithTeam } from './fixtures/cuentas-equipo'
+import { premiumWithTeam, TEAM_MATE } from './fixtures/cuentas-equipo'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
 import { still } from './fixtures/still'
@@ -85,22 +85,27 @@ test('con Premium se marca la misión para el otro personaje y sigue marcada al 
   await context.close()
 })
 
-test('en la guía de la misión, la fila bajo «Hecha» marca para el otro personaje', async ({
+const group = (page: Page) => page.getByRole('group', { name: 'Tus otros personajes en Tal Kasha' })
+const picker = (page: Page) => page.getByRole('dialog', { name: '¿Con quién juegas?' })
+const strip = (page: Page) => page.getByRole('button', { name: /^Juegas con / })
+const toast = (page: Page) => page.locator('.toast[data-visible]')
+const undone = { name: 'Nara: sin hacer. Marcar como hecha' }
+
+test('en la guía de la misión, la fila bajo «Hecha» marca para otro personaje del servidor', async ({
   playwright,
   browser,
 }) => {
   test.setTimeout(90_000)
-  const { context, page } = await premiumWithTeam(playwright, browser)
+  const { context, page } = await premiumWithTeam(playwright, browser, [TEAM_MATE])
   await page.goto(GUIDE)
-  const group = page.getByRole('group', { name: 'Tus otros personajes' })
-  const kiwi = group.getByRole('button', { name: 'Kiwi: sin hacer. Marcar como hecha' })
-  await expect(kiwi).toBeVisible()
-  await kiwi.click()
-  await expect(group.getByRole('button', { name: 'Kiwi: hecha. Desmarcar' })).toHaveAttribute(
+  // Kiwi juega en otro servidor: no sale aquí, sino en «¿Con quién juegas?».
+  await expect(group(page).getByRole('button')).toHaveCount(1)
+  await group(page).getByRole('button', undone).click()
+  await expect(group(page).getByRole('button', { name: 'Nara: hecha. Desmarcar' })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
-  await expect(page.locator('.toast[data-visible]')).toContainText(`«${TITLE}» hecha para Kiwi`)
+  await expect(toast(page)).toContainText(`«${TITLE}» hecha para Nara`)
   // Su propio control, el del personaje activo, no se movió.
   await expect(page.getByRole('button', { name: `Marcar «${TITLE}» como hecha` })).toHaveAttribute(
     'aria-pressed',
@@ -108,22 +113,109 @@ test('en la guía de la misión, la fila bajo «Hecha» marca para el otro perso
   )
 
   // «Deshacer» lo desmarca en la cuenta, y recargar lo confirma.
-  const undone = page.waitForResponse(
+  const saved = page.waitForResponse(
     (response) =>
       response.url().endsWith('/api/progress') && response.request().method() === 'POST',
   )
-  await page.locator('.toast[data-visible]').getByRole('button', { name: 'Deshacer' }).click()
-  await expect(
-    group.getByRole('button', { name: 'Kiwi: sin hacer. Marcar como hecha' }),
-  ).toBeVisible()
+  await toast(page).getByRole('button', { name: 'Deshacer' }).click()
+  await expect(group(page).getByRole('button', undone)).toBeVisible()
   // La fila cambia antes de que conteste el servidor: se recarga cuando ya lo guardó.
-  expect((await undone).ok()).toBe(true)
+  expect((await saved).ok()).toBe(true)
   await page.reload()
-  await expect(
-    group.getByRole('button', { name: 'Kiwi: sin hacer. Marcar como hecha' }),
-  ).toBeVisible()
+  await expect(group(page).getByRole('button', undone)).toBeVisible()
   await context.close()
 })
+
+test('«¿Con quién juegas?» cambia de personaje y marca para todo el equipo de un servidor', async ({
+  playwright,
+  browser,
+}) => {
+  test.setTimeout(90_000)
+  const { context, page } = await premiumWithTeam(playwright, browser, [TEAM_MATE])
+  await page.goto(GUIDE)
+  await expect(strip(page)).toHaveAccessibleName('Juegas con Lin, Tal Kasha, sin hacer. Cambiar')
+
+  // Otro personaje, en otro servidor: la página entera pasa a él.
+  await strip(page).click()
+  await picker(page).getByRole('button', { name: 'Kiwi, sin hacer' }).click()
+  await expect(strip(page)).toHaveAccessibleName('Juegas con Kiwi, Draconiros, sin hacer. Cambiar')
+  await expect(picker(page)).toBeVisible()
+  await expect(group(page)).toHaveCount(0)
+
+  // Todo el equipo: sale en el servidor multicuenta y no en Draconiros, donde se juega con uno.
+  await expect(picker(page).getByRole('button', { name: /^Todo el equipo de/ })).toHaveCount(1)
+  await picker(page)
+    .getByRole('button', { name: /^Todo el equipo de Tal Kasha/ })
+    .click()
+  await expect(strip(page)).toContainText('Faltan 2')
+  const saved = page.waitForResponse(
+    (response) =>
+      response.url().endsWith('/api/progress') && response.request().method() === 'POST',
+  )
+  await picker(page).getByRole('button', { name: 'Marcar para todo el equipo' }).click()
+  await expect(strip(page)).toContainText('Todos la hicieron')
+  await expect(toast(page)).toContainText(`«${TITLE}» hecha para todo el equipo`)
+  expect((await saved).ok()).toBe(true)
+
+  // Escape cierra y el foco vuelve a la fila de caras.
+  await page.keyboard.press('Escape')
+  await expect(picker(page)).toBeHidden()
+  await expect(strip(page)).toBeFocused()
+
+  // Se recuerda, y cada personaje la tiene en su cuenta.
+  await page.reload()
+  await expect(strip(page)).toContainText('Todos la hicieron')
+  await strip(page).click()
+  await expect(picker(page).getByRole('button', { name: 'Nara, hecha' })).toBeVisible()
+  await expect(picker(page).getByRole('button', { name: 'Kiwi, sin hacer' })).toBeVisible()
+  await context.close()
+})
+
+for (const [name, width] of [
+  ['escritorio', 1440],
+  ['móvil', 390],
+] as const) {
+  test(`«¿Con quién juegas?» pasa axe y no mueve la página al llegar: ${name}`, async ({
+    playwright,
+    browser,
+  }) => {
+    test.setTimeout(90_000)
+    const { context, page } = await premiumWithTeam(playwright, browser, [TEAM_MATE])
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(GUIDE)
+    await expect(strip(page)).toBeVisible()
+    // Ya con los personajes apuntados, la cabecera guarda el sitio de las caras (data-team).
+    await page.addInitScript(() => {
+      const seen = new Set<number>()
+      Object.assign(window, { heights: seen })
+      const measure = () => {
+        const acts = document.querySelector<HTMLElement>('.qhead__acts')
+        if (acts) seen.add(acts.offsetHeight)
+        requestAnimationFrame(measure)
+      }
+      measure()
+    })
+    await page.reload()
+    await expect(strip(page)).toBeVisible()
+    await page.waitForLoadState('networkidle')
+    const heights = await page.evaluate(() => [
+      ...(window as unknown as { heights: Set<number> }).heights,
+    ])
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1)
+
+    await strip(page).click()
+    await expect(picker(page)).toBeVisible()
+    await still(page)
+    const axe = await new AxeBuilder({ page })
+      .include('.play')
+      .include('.play-now')
+      .include('.fin .qd')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze()
+    expect(axe.violations).toEqual([])
+    await context.close()
+  })
+}
 
 test('el menú abierto pasa axe (WCAG 2.2 AA)', async ({ playwright, browser }) => {
   test.setTimeout(90_000)
@@ -150,6 +242,9 @@ test('con cuenta gratis no hay caras ni resumen, y el candado habla del equipo',
   await expect(page.getByText(LOCK_LIST)).toBeVisible()
   await page.waitForLoadState('networkidle')
   await expect(page.locator('.tm-stack, .tm-chip, .tm-sum')).toHaveCount(0)
+  await page.goto(GUIDE)
+  await page.waitForLoadState('networkidle')
+  await expect(page.locator('.play-now, .play-change')).toHaveCount(0)
   await context.close()
 })
 
@@ -160,5 +255,8 @@ test('con un solo personaje, Premium no ve nada nuevo', async ({ playwright, bro
   await expect(row(page).locator('.lq-done')).toBeVisible()
   await page.waitForLoadState('networkidle')
   await expect(page.locator('.tm-stack, .tm-chip, .tm-sum')).toHaveCount(0)
+  await page.goto(GUIDE)
+  await page.waitForLoadState('networkidle')
+  await expect(page.locator('.play-now, .play-change')).toHaveCount(0)
   await context.close()
 })

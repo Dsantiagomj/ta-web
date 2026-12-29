@@ -3,14 +3,13 @@
 // sesión Premium (el presupuesto de JavaScript de las guías está al límite) y es DOM sin React.
 // Con un solo personaje no pinta nada.
 //
-// - La guía de una misión: bajo «Hecha», en el final de la guía (`.qd[data-qdone]`), una fila
-//   con un botón por personaje.
+// - La guía de una misión (`.qd[data-qdone]`): «¿Con quién juegas?», en guide-who.ts.
 // - Logros y guías de Dofus: sobre cada lista (`.lq__list`) un resumen por personaje y un
 //   filtro, y al final de cada fila (`li.lq__item[data-q]`) las caras de los demás, que abren un
 //   menú (una hoja desde abajo en el móvil) para marcar por personaje o para todos.
 //
-// El personaje activo sigue con su control de QUEST-1..3 y su progreso del navegador: aquí solo
-// se lee, con la misma regla de «hecha» (`isQuestDone`). Los demás vienen de `GET /api/equipo`
+// Lo del personaje activo está en el progreso del navegador, con la regla de «hecha» de siempre
+// (`isQuestDone`), y solo se escribe al marcar con todo el equipo. Los demás vienen de `GET /api/equipo`
 // y se escriben con `POST /api/progress { profile, entries }`: la entrada de una misión hecha
 // o desmarcada es la de `markQuest`, la misma que envía la sincronización.
 
@@ -35,10 +34,11 @@ import { toEntries, type SyncEntry } from '@/lib/progress-sync/entries'
 import { pushEntries } from '@/lib/progress-sync/transport'
 import { apiFetch } from '@/lib/site/api-fetch'
 
+import { guideWho } from './guide-who'
 import './team.css'
+import { CHECK, face, make, type Target } from './team-parts'
 import { teamStrings as s } from './team-strings'
 
-const CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>'
 /** Lo que el servidor deja en la página y la isla lee. */
 const MARKED = '.qd[data-qdone], li.lq__item[data-q]'
 /** Misiones por petición: el máximo de `GET /api/equipo`. */
@@ -47,37 +47,10 @@ const CHUNK = 200
 const MANY = 6
 const SHEET_QUERY = '(min-width: 40rem)'
 const EXIT_MS = 220
+/** Cuántas escrituras salen a la vez: un equipo entero son hasta ocho en el juego. */
+const AT_ONCE = 8
 
 type Filter = 'all' | 'missing' | 'everyone'
-
-function make<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className: string,
-  text?: string,
-): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag)
-  node.className = className
-  node.dataset.tm = ''
-  if (text !== undefined) node.textContent = text
-  return node
-}
-
-/** La cabeza de un personaje: su imagen, o su inicial si su clase no tiene cabeza. */
-function face(c: Character): HTMLElement {
-  if (c.head) {
-    const img = document.createElement('img')
-    img.className = 'tm-face'
-    img.src = c.head
-    img.alt = ''
-    img.width = 64
-    img.height = 64
-    return img
-  }
-  const initial = document.createElement('span')
-  initial.className = 'tm-face tm-face--initial'
-  initial.textContent = c.name.slice(0, 1).toUpperCase()
-  return initial
-}
 
 /** La misión de una entrada para otro personaje: la de `markQuest`, la que envía la sincronización. */
 function questEntries(change: number[], on: boolean, now: number): SyncEntry[] {
@@ -143,8 +116,9 @@ export function startTeam(): () => void {
   const me = () => activeCharacter(characters)
   const others = () =>
     characters ? characters.list.filter((c) => c.id !== characters!.active) : []
-  const mine = (mark: QuestMark) => isMarkDone(mark, (id) => isQuestDone(live.progress, id))
-  const has = (c: Character) => (id: number) => team.get(c.id)?.has(id) ?? false
+  const isMe = (c: Character) => c.id === characters?.active
+  const has = (c: Character) => (id: number) =>
+    isMe(c) ? isQuestDone(live.progress, id) : (team.get(c.id)?.has(id) ?? false)
   const did = (c: Character, mark: QuestMark) => isMarkDone(mark, has(c))
 
   // El aviso de abajo, con «Deshacer».
@@ -153,13 +127,7 @@ export function startTeam(): () => void {
     hush = showToast(text, { action: undo && { label: s.undo, run: undo } })
   }
 
-  // ---------- escribir para otro personaje ----------
-  interface Target {
-    c: Character
-    ids: number[]
-    on: boolean
-  }
-
+  // ---------- escribir ----------
   const setDone = (c: Character, ids: number[], on: boolean) => {
     const set = team.get(c.id) ?? new Set<number>()
     for (const id of ids) {
@@ -169,49 +137,55 @@ export function startTeam(): () => void {
     team.set(c.id, set)
   }
 
+  /** Uno: el activo, en el navegador, que ya lo envía solo; los demás, directos a la cuenta. */
+  const write = ({ c, ids, on }: Target): Outcome | Promise<Outcome> => {
+    if (!isMe(c)) return post(c.id, questEntries(ids, on, Date.now()))
+    const saved = live.update((current, now) =>
+      ids.reduce((progress, id) => markQuest(progress, id, on, now), current),
+    )
+    return saved ? 'ok' : 'failed'
+  }
+
   /**
    * Marca o desmarca para varios personajes a la vez: la página cambia ya, cada uno se guarda
    * con su petición, y el que falla vuelve a como estaba y se dice. Qué misiones
-   * cambian en cada uno lo dice markChange, como en el personaje activo.
+   * cambian en cada uno lo dice markChange, como en el personaje activo. Devuelve los guardados.
    */
-  const change = async (targets: Target[], quest: string): Promise<void> => {
+  const change = async (
+    targets: Target[],
+    quest: string,
+    who = (saved: Target[]) => (saved.length === 1 ? saved[0]!.c.name : s.everyoneElse),
+  ): Promise<Target[]> => {
     // Una lectura que salió antes de este cambio traería lo de antes y lo desharía en pantalla.
     ticket += 1
     for (const t of targets) setDone(t.c, t.ids, t.on)
-    render()
-    const now = Date.now()
-    const outcomes = await Promise.all(
-      targets.map((t) => post(t.c.id, questEntries(t.ids, t.on, now))),
-    )
-    const saved: Target[] = []
-    let failure: { c: Character; outcome: Outcome } | null = null
-    for (const [index, t] of targets.entries()) {
-      const outcome = outcomes[index]!
-      if (outcome === 'ok') {
-        saved.push(t)
-        continue
-      }
-      setDone(t.c, t.ids, !t.on)
-      failure ??= { c: t.c, outcome }
+    const outcomes: Outcome[] = []
+    for (let from = 0; from < targets.length; from += AT_ONCE) {
+      const some = targets.slice(from, from + AT_ONCE).map(write)
+      if (from === 0) render()
+      outcomes.push(...(await Promise.all(some)))
     }
+    const saved = targets.filter((_, index) => outcomes[index] === 'ok')
+    const lost = targets.findIndex((_, index) => outcomes[index] !== 'ok')
+    for (const t of targets) if (!saved.includes(t)) setDone(t.c, t.ids, !t.on)
     render()
-    if (failure) {
-      const { c, outcome } = failure as { c: Character; outcome: Outcome }
-      say(outcome === 'readonly' ? s.readOnly(c.name) : s.failed(c.name))
-      return
+    if (lost >= 0) {
+      const { name } = targets[lost]!.c
+      say(outcomes[lost] === 'readonly' ? s.readOnly(name) : s.failed(name))
+      return saved
     }
-    const first = saved[0]
-    if (!first) return
-    const who = saved.length === 1 ? first.c.name : s.everyoneElse
-    const done = (on: boolean) => (on ? s.toastDone : s.toastUndone)(quest, who)
+    const [first] = saved
+    if (!first) return saved
     say(
-      done(first.on),
+      (first.on ? s.toastDone : s.toastUndone)(quest, who(saved)),
       () =>
         void change(
           saved.map((t) => ({ ...t, on: !t.on })),
           quest,
+          who,
         ),
     )
+    return saved
   }
 
   /** Los cambios que pide un personaje para esta fila: marcarla o desmarcarla. */
@@ -342,57 +316,8 @@ export function startTeam(): () => void {
     el.querySelector<HTMLElement>('.tm-pop__pj')?.focus()
   }
 
-  // ---------- la guía de una misión: una fila bajo «Hecha» ----------
-  const paintGuide = (box: HTMLElement) => {
-    const mark = parseQuestMark(box.dataset.qdone!)
-    if (mark.ids.length === 0) return
-    // El botón vive en el final de la guía (propuesta D), fuera de la cabecera: el título es
-    // el de la página.
-    const quest =
-      (box.closest('.qhead') ?? document).querySelector('.qhead__title')?.textContent ?? ''
-    let row = box.querySelector<HTMLElement>(':scope > .tm-row')
-    if (!row) {
-      row = make('div', 'tm-row')
-      const label = make('span', 'tm-row__lbl', s.others)
-      label.id = 'tm-lbl'
-      const group = make('div', 'tm-row__pjs')
-      group.setAttribute('role', 'group')
-      group.setAttribute('aria-labelledby', label.id)
-      const all = make('button', 'tm-all hit-target')
-      all.type = 'button'
-      all.addEventListener('click', () => {
-        const missing = others().filter((c) => !did(c, mark))
-        void change(
-          missing.map((c) => flip(c, mark)),
-          quest,
-        )
-      })
-      row.append(label, group, all)
-      box.append(row)
-    }
-    const group = row.querySelector<HTMLElement>('.tm-row__pjs')!
-    group.replaceChildren(
-      ...others().map((c) => {
-        const on = did(c, mark)
-        const button = make('button', 'tm-pj')
-        button.type = 'button'
-        button.setAttribute('aria-pressed', String(on))
-        button.setAttribute('aria-label', s.toggleLabel(c.name, on))
-        // Un nombre largo se corta con puntos suspensivos; el title lo lleva entero (UX-05).
-        const name = make('span', 'tm-pj__n', c.name)
-        name.title = c.name
-        const check = make('span', 'tm-pj__ck')
-        check.innerHTML = CHECK
-        button.append(face(c), name, check)
-        button.addEventListener('click', () => void change([flip(c, mark)], quest))
-        return button
-      }),
-    )
-    const all = row.querySelector<HTMLButtonElement>('.tm-all')!
-    const missing = others().filter((c) => !did(c, mark))
-    all.hidden = missing.length < 2
-    all.textContent = s.markAll
-  }
+  // ---------- la guía de una misión: «¿Con quién juegas?» ----------
+  const guide = guideWho(storage, () => characters, { did, flip, change })
 
   // ---------- logros y guías de Dofus: el resumen y las caras de cada fila ----------
   const FILTERS: [Filter, string][] = [
@@ -447,7 +372,7 @@ export function startTeam(): () => void {
       ...roster.map((c) => {
         const n = rows.filter((row) => {
           const mark = parseQuestMark(row.dataset.q!)
-          return c === active ? mine(mark) : did(c, mark)
+          return did(c, mark)
         }).length
         const chip = make('li', n === rows.length ? 'tm-chip is-full' : 'tm-chip')
         chip.style.setProperty('--ratio', String(n / rows.length))
@@ -501,7 +426,7 @@ export function startTeam(): () => void {
       stack.dataset.state = doneN === heads.length ? 'all' : doneN === 0 ? 'none' : 'some'
       stack.setAttribute('aria-label', s.stackLabel(doneN, heads.length))
 
-      const everyoneDid = mine(mark) && doneN === heads.length
+      const everyoneDid = roster.every((c) => did(c, mark))
       const show = filter === 'all' || (filter === 'everyone' ? everyoneDid : !everyoneDid)
       row.hidden = !show
       if (show) shown += 1
@@ -528,6 +453,9 @@ export function startTeam(): () => void {
   // ---------- pintar y desmontar ----------
   const teardown = () => {
     closePop(false)
+    guide.stop()
+    // Nada que esperar: la guía suelta el sitio que guardaba para las caras (mode-script.ts).
+    delete document.documentElement.dataset.team
     for (const node of document.querySelectorAll('[data-tm]')) node.remove()
     for (const row of document.querySelectorAll<HTMLElement>('li.lq__item[hidden]')) {
       row.hidden = false
@@ -539,7 +467,7 @@ export function startTeam(): () => void {
 
   function render() {
     if (others().length === 0 || !ready) return
-    for (const box of document.querySelectorAll<HTMLElement>('.qd[data-qdone]')) paintGuide(box)
+    guide.paint()
     for (const list of document.querySelectorAll<HTMLElement>('.lq__list')) paintList(list)
     fillPop()
   }

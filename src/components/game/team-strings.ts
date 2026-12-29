@@ -3,8 +3,7 @@
 // textos, para que la isla no arrastre nada más.
 
 export const teamStrings = {
-  /** La fila bajo «Hecha» en la guía de una misión, y el aviso de varios personajes. */
-  others: 'Tus otros personajes',
+  /** El aviso de varios personajes. */
   everyoneElse: 'tus otros personajes',
   you: '(tú)',
   markAll: 'Marcar para todos',

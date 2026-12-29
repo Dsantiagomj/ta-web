@@ -455,35 +455,24 @@ describe('la guía de una misión', () => {
     server = { lin: [], kiwi: ['5'], grumo: [] }
   })
 
-  it('cuelga de «Hecha» una fila con un botón por personaje', async () => {
+  it('al final, una fila con los demás de su servidor, y cada uno se marca por él', async () => {
     await start()
     await vi.waitFor(() => expect(document.querySelector('.qd > .tm-row')).not.toBeNull())
     expect(new URL(gets[0]!, 'http://x').searchParams.get('q')).toBe('5')
     const pills = [...document.querySelectorAll<HTMLButtonElement>('.tm-pj')]
+    // Primero a quien le falta.
     expect(pills.map((b) => b.getAttribute('aria-label'))).toEqual([
-      'Kiwi: hecha. Desmarcar',
       'Grumo: sin hacer. Marcar como hecha',
+      'Kiwi: hecha. Desmarcar',
     ])
-    expect(pills.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false'])
-    // «Marcar para todos» solo con 2 o más que faltan.
-    expect(document.querySelector<HTMLElement>('.tm-all')!.hidden).toBe(true)
-
-    pills[1]!.click()
+    pills[0]!.focus()
+    pills[0]!.click()
     await vi.waitFor(() => expect(posts).toHaveLength(1))
     expect(posts[0]).toMatchObject({ profile: 'grumo', entries: [{ key: '5' }] })
-    expect(document.querySelectorAll('.tm-pj')[1]!.getAttribute('aria-pressed')).toBe('true')
+    // No se mueve de sitio ni pierde el foco.
+    expect(document.activeElement).toBe(pills[0])
+    expect(pills[0]!.getAttribute('aria-pressed')).toBe('true')
     await vi.waitFor(() => expect(toast()!.textContent).toContain('«Seis pies» hecha para Grumo'))
-  })
-
-  it('«Marcar para todos» aparece con dos que faltan', async () => {
-    server = { lin: [], kiwi: [], grumo: [] }
-    await start()
-    await vi.waitFor(() => expect(document.querySelector('.tm-all')).not.toBeNull())
-    const all = document.querySelector<HTMLButtonElement>('.tm-all')!
-    expect(all.hidden).toBe(false)
-    all.click()
-    await vi.waitFor(() => expect(posts).toHaveLength(2))
-    expect(all.hidden).toBe(true)
   })
 
   it('la isla de misiones hechas sigue marcando al personaje activo a su manera', async () => {
