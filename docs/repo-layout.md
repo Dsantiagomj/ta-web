@@ -236,7 +236,7 @@ The folders without a row of their own in the table.
 - `community/`: what `/tablero` and `/intercambios` show without an account, with an invented example
 - `dofus-import/`: the page `/cuenta/importar`, whose island loads apart and only with Premium
 - `live/`: the browser side of the live channel shared by the board and the soul trades, downloaded as one chunk by `AccountButton`
-- `members/`: the account pages, one folder per tab or page (`entrar/`, with the scene beside its forms in `entrar/scene/`; `resumen/`, `perfil/`, `personaje/`, `grupo/`, `premium/`, `privacidad/`, `suscripcion/`), the member's identity in `identity/`, and the room of `/cuenta` with the characters in `room/`
+- `members/`: the account pages, one folder per tab or page (`entrar/`, with the scene beside its forms in `entrar/scene/`; `resumen/`, `perfil/`, `personaje/`, `grupo/`, `premium/`, `privacidad/`, `suscripcion/`), the member's identity in `identity/`, and the room of `/cuenta` with the characters in `room/`, where `CutArt` is the slanted place with someone in it that the account's cards share (`resumen/` keeps the letters, the adventures and the places of the first tab)
 - `mode-toggle/` and `theme-picker/`: light or dark mode, and the class themes
 - `offline/`: «Guardar» on a guide, the live part of `/guardadas` and the list of `/sin-conexion`
 - `planner/`: the island of `/planificador` and the sample route of its locked view

@@ -1,0 +1,399 @@
+/* Resumen (DESIGN.md, `/cuenta`): las cartas de «Pendiente de ti», las aventuras del personaje con el
+   que se juega y los sitios de la Torre donde hay algo suyo. Los dibujos cortados son de room.css. */
+
+.rs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+}
+
+.rs-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.rs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.rs-long {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.rs-all {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  font: 600 var(--text-sm) / 1.4 var(--font-ui);
+}
+
+.rs-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 0;
+}
+
+/* ── Pendiente de ti ──────────────────────────────────────────────── */
+
+.rs-none {
+  display: flex;
+  align-items: start;
+  gap: 0.625rem;
+  margin: 0;
+  color: var(--color-ink-2);
+  line-height: 1.55;
+}
+
+.rs-none b {
+  color: var(--color-ink);
+}
+
+.rs-none svg {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin-block-start: 0.125rem;
+  color: var(--color-success);
+}
+
+.rs-letters {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rs-letter,
+.rs-place {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.rs-letter {
+  border-color: color-mix(in srgb, var(--color-accent-2) 45%, var(--color-line));
+  animation: rs-letter 0.5s var(--ease-out) backwards;
+}
+
+.rs-letter:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.rs-letter:nth-child(n + 3) {
+  animation-delay: 0.16s;
+}
+
+@keyframes rs-letter {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) rotate(-1deg);
+  }
+}
+
+.rs-letter__text {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0.375rem;
+  padding: 1rem 1rem 1rem 0.75rem;
+}
+
+.rs-letter__text b {
+  font: 700 1rem / 1.3 var(--font-ui);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.rs-letter__text > span {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.rs-letter__text .mb-btn {
+  margin-block-start: 0.375rem;
+}
+
+/* ── Las aventuras ────────────────────────────────────────────────── */
+
+.rs-stories {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rs-stories > li {
+  display: grid;
+  animation: rs-rise 0.45s var(--ease-out) backwards;
+}
+
+.rs-stories > li:nth-child(2) {
+  animation-delay: 0.07s;
+}
+
+.rs-stories > li:nth-child(3) {
+  animation-delay: 0.14s;
+}
+
+@keyframes rs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+/* Sobre un paisaje del juego, con su sombra: los colores no cambian con el modo. */
+.rs-story {
+  position: relative;
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  min-block-size: 11rem;
+  padding: 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: #0b0b0d;
+  color: #f6f1e4;
+  text-decoration: none;
+  isolation: isolate;
+}
+
+.rs-story.skel {
+  background: var(--color-raised);
+}
+
+.rs-story__art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.rs-story__art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(8 8 12 / 0.9) 25%,
+    rgb(8 8 12 / 0.55) 55%,
+    transparent 80%
+  );
+}
+
+.rs-story__art > img:first-child {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition: scale var(--duration-art) var(--ease-out);
+}
+
+.rs-story__art > .rs-story__who {
+  position: absolute;
+  inset: auto 4% -16% auto;
+  inline-size: auto;
+  max-inline-size: none;
+  block-size: 104%;
+  transform-origin: 50% 100%;
+  transition: transform var(--duration-enter) var(--ease-out);
+}
+
+.rs-story__name {
+  max-inline-size: min(22rem, 72%);
+  font: 700 1.25rem / 1.15 var(--font-ui);
+  text-wrap: balance;
+}
+
+.rs-story__pct {
+  margin-block-start: 0.375rem;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  opacity: 0.9;
+}
+
+.rs-story__bar {
+  display: block;
+  inline-size: min(60%, 18rem);
+  block-size: 0.5rem;
+  margin-block-start: 0.75rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.22);
+}
+
+.rs-story__bar i {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: #b4e33c;
+  transform: scaleX(var(--ratio));
+  transform-origin: 0 50%;
+  animation: rs-fill 0.9s 0.15s var(--ease-out) backwards;
+}
+
+@keyframes rs-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.rs-story__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-start: 0.875rem;
+  font: 700 var(--text-sm) / 1 var(--font-ui);
+}
+
+.rs-story__go svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .rs-story:hover .rs-story__art > img:first-child {
+    scale: 1.06;
+  }
+
+  .rs-story:hover .rs-story__who {
+    transform: scale(1.05) translateY(-2%);
+  }
+
+  .rs-story:hover .rs-story__go svg {
+    transform: translateX(0.25rem);
+  }
+}
+
+/* ── Tu gente y tus guías ─────────────────────────────────────────── */
+
+.rs-places {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.rs-place {
+  min-block-size: 9.5rem;
+}
+
+.rs-place__text {
+  display: grid;
+  align-content: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  padding: 0.875rem 1.25rem 1.125rem 0.75rem;
+}
+
+.rs-place h3 {
+  margin: 0;
+  font: 700 1.125rem / 1.25 var(--font-ui);
+}
+
+.rs-rows {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rs-rows li {
+  display: grid;
+  gap: 0.0625rem;
+  justify-items: start;
+}
+
+.rs-rows a {
+  color: var(--color-ink);
+  font: 600 1rem / 1.35 var(--font-ui);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+/* Con el dedo, el toque crece sobre su línea de detalle sin separar las filas. */
+@media (pointer: coarse) {
+  .rs-rows a {
+    padding-block: 0.75rem;
+    margin-block: -0.75rem;
+  }
+}
+
+.rs-rows a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-muted);
+  text-underline-offset: 0.1875rem;
+}
+
+.rs-rows span {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.rs-empty {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.rs-empty p {
+  margin: 0;
+  color: var(--color-ink-2);
+  line-height: 1.5;
+}
+
+@media (min-width: 40rem) {
+  .rs-letter,
+  .rs-place {
+    grid-template-columns: 9rem minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 60rem) {
+  .rs-letters {
+    grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  }
+
+  .rs-letter {
+    grid-template-columns: 7rem minmax(0, 1fr);
+  }
+
+  /* La última que tocó, grande; con tres, las otras dos una sobre otra. */
+  .rs-stories:not([data-count='1']) {
+    grid-template-columns: 1.5fr 1fr;
+  }
+
+  .rs-stories[data-count='1'] .rs-story__who {
+    inset-inline-end: 10%;
+  }
+
+  .rs-stories[data-count='3'] > li:first-child {
+    grid-row: span 2;
+  }
+
+  .rs-places {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rs-place {
+    --art-cut: 2.5rem;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    min-block-size: 11rem;
+  }
+}

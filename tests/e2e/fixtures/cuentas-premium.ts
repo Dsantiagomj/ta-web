@@ -43,6 +43,29 @@ export async function fillCharacters(email: string, total: number): Promise<void
   }
 }
 
+/** Marca el primer paso de una checklist en el personaje principal, directo en la base. */
+export async function doFirstStep(email: string, slug: string): Promise<void> {
+  const client = new pg.Client({
+    connectionString: process.env.DATABASE_URL?.trim() || E2E_DATABASE_URL,
+  })
+  await client.connect()
+  try {
+    const { rowCount } = await client.query(
+      `insert into member_progress (profile_id, kind, key, value, at, removed)
+       select p.id, 'step', s.step_id, '{"done": true}', $3, false
+       from member m
+       join member_profile p on p.member_id = m.id and p.is_default
+       join checklists c on c.slug = $2
+       join checklists_steps s on s._parent_id = c.id and s._order = 1
+       where m.email = $1`,
+      [email, slug, Date.now()],
+    )
+    if (rowCount !== 1) throw new Error(`No se marcó el primer paso de ${slug} de ${email}`)
+  } finally {
+    await client.end()
+  }
+}
+
 /** Añade un personaje de antes de pedir el servidor, directo en la base: la API ya no lo admite. */
 export async function addWithoutServer(email: string, name: string): Promise<void> {
   const client = new pg.Client({

@@ -8,7 +8,7 @@ const andMore = (names: readonly string[]) =>
 export const resumenStrings = {
   pending: {
     title: 'Pendiente de ti',
-    none: 'Todo al día. Cuando alguien te escriba o te haga una oferta, sale aquí.',
+    none: ['Todo al día.', 'Cuando alguien te escriba o te haga una oferta, sale aquí.'],
     asked: (name: string, target: string) => `${name} quiere unirse a tu grupo de ${target}`,
     replied: (name: string, target: string) => `${name} te contestó en ${target}`,
     added: (name: string, target: string) => `${name} te sumó a su grupo de ${target}`,
@@ -29,6 +29,7 @@ export const resumenStrings = {
       guides: 'Hay más en tus guías guardadas',
     },
   },
+  yours: 'Tu gente y tus guías',
   board: {
     title: 'Tablero',
     all: 'Abrir el tablero',

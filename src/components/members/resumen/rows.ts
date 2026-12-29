@@ -8,23 +8,19 @@ import { tradeNoticeStrings } from '@/components/trades/notice-strings'
 import { tradeStrings } from '@/components/trades/strings'
 import { tradesHref } from '@/components/trades/trades-url'
 import { SUMMARY_ROWS, type MemberSummary, type SummaryGroup } from '@/lib/members/summary'
-import { targetKey } from '@/lib/board/places'
+import { characterFigure } from '@/lib/site/character-head'
 import { dots } from '@/lib/text/dots'
 
 import { resumenStrings as s } from './resumen-strings'
 
-/** De qué es la imagen de una fila: la busca Resumen.tsx, que tiene lo publicado delante. */
-export type RowArt =
-  { target: string } | { soul: number | null } | { checklist: string } | { guide: true }
-
-export type SummaryRow = {
-  id: string
-  art: RowArt
-  title: string
-  detail: string
-  href: string
+export type SummaryRow = { id: string; title: string; detail: string; href: string }
+export type PendingRow = SummaryRow & {
+  action: string
+  /** De qué parte viene: su sitio en el dibujo de la carta. */
+  from: 'board' | 'trades' | 'guides'
+  /** Quien escribe, de cuerpo entero; `null` si su personaje no tiene clase. */
+  figure: string | null
 }
-export type PendingRow = SummaryRow & { action: string }
 export type MoreLink = { label: string; href: string }
 
 type Board = NonNullable<MemberSummary['board']>
@@ -33,7 +29,6 @@ type Post = Board['posts'][number]
 type Trade = Trades['trades'][number]
 
 const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1)
-const soulOf = (trade: Trade) => (trade.gets[0] ?? trade.gives[0])?.monsterId ?? null
 const tradeHref = (trade: string) => tradesHref({ tab: 'mine', trade })
 const kinds: Record<string, readonly [(name: string) => string, string] | undefined> =
   tradeNoticeStrings.kinds
@@ -41,18 +36,16 @@ const kinds: Record<string, readonly [(name: string) => string, string] | undefi
 /** Una por conversación: lo último que le escribieron, o que lo sumaron al grupo si fue después. */
 function boardPending({ posts, replies, added }: Board, now: number): PendingRow[] {
   const byId = new Map(posts.map((post) => [post.id, post]))
-  const rowOf = (one: { post: string; at: string }, title: string) => {
-    const post = byId.get(one.post)
-    return {
-      at: one.at,
-      id: one.post,
-      art: { target: post ? targetKey(post.target.kind, post.target.ref) : '' },
-      title,
-      detail: dots([s.pending.board, relativeTime(one.at, now)]),
-      href: boardHref({ mine: true, post: one.post }),
-      action: s.pending.answer,
-    }
-  }
+  const rowOf = (one: { post: string; at: string; head: string | null }, title: string) => ({
+    at: one.at,
+    id: one.post,
+    from: 'board' as const,
+    figure: characterFigure(one.head),
+    title,
+    detail: dots([s.pending.board, relativeTime(one.at, now)]),
+    href: boardHref({ mine: true, post: one.post }),
+    action: s.pending.answer,
+  })
   const rows = [
     ...replies.map((reply) => {
       const asked = byId
@@ -74,8 +67,13 @@ function boardPending({ posts, replies, added }: Board, now: number): PendingRow
 function tradesPending({ trades, news }: Trades, now: number): PendingRow[] {
   const seen = new Map(news.map((one) => [one.trade, one]))
   const waiting = trades.flatMap((trade): PendingRow[] => {
-    const row = { id: trade.id, art: { soul: soulOf(trade) }, href: tradeHref(trade.id) }
-    const { name } = trade.person
+    const { name, head } = trade.person
+    const row = {
+      id: trade.id,
+      from: 'trades' as const,
+      figure: characterFigure(head),
+      href: tradeHref(trade.id),
+    }
     if (isDue(trade)) {
       const { text, one } = leftOf(trade.expiresAt, now)
       return [
@@ -93,15 +91,14 @@ function tradesPending({ trades, news }: Trades, now: number): PendingRow[] {
     return [{ ...row, title: title(name), detail, action: s.pending.open }]
   })
   const listed = new Set(waiting.map((row) => row.id))
-  const byId = new Map(trades.map((trade) => [trade.id, trade]))
   const others = [...seen.values()].flatMap((one): PendingRow[] => {
     const said = kinds[one.kind]
     if (!said || listed.has(one.trade)) return []
-    const trade = byId.get(one.trade)
     return [
       {
         id: one.trade,
-        art: { soul: trade ? soulOf(trade) : null },
+        from: 'trades',
+        figure: characterFigure(one.head),
         title: said[0](one.name),
         detail: dots([s.pending.trades, relativeTime(one.at, now)]),
         href: tradeHref(one.trade),
@@ -117,7 +114,8 @@ const guidesPending = (guides: MemberSummary['guides'], now: number): PendingRow
     .filter((guide) => guide.updated)
     .map((guide) => ({
       id: String(guide.id),
-      art: { guide: true },
+      from: 'guides',
+      figure: null,
       title: s.pending.guide(guide.title),
       detail: guide.changeNote
         ? s.pending.what(guide.changeNote)
@@ -161,7 +159,6 @@ export function boardRows(posts: Post[], mine: ReadonlySet<string>, now: number)
       const inside = post.joined.some((person) => mine.has(person.id))
       return {
         id: post.id,
-        art: { target: targetKey(post.target.kind, post.target.ref) },
         title: post.target.name,
         detail: post.mine
           ? dots([s.board.mine, lower(spotsText(post)), left && lower(left)])
@@ -185,7 +182,6 @@ function tradeState(trade: Trade): string {
 export const tradeRows = (trades: Trade[]): SummaryRow[] =>
   trades.slice(0, SUMMARY_ROWS).map((trade) => ({
     id: trade.id,
-    art: { soul: soulOf(trade) },
     title: s.trades.with(trade.person.name),
     detail: tradeState(trade),
     href: tradeHref(trade.id),
@@ -194,7 +190,6 @@ export const tradeRows = (trades: Trade[]): SummaryRow[] =>
 export const groupRows = (groups: SummaryGroup[]): SummaryRow[] =>
   groups.map(({ id, checklist, others, step }) => ({
     id,
-    art: { checklist: checklist.slug },
     title: s.groups.of(checklist.name),
     detail: dots([
       others.length > 0 ? s.groups.with(others) : s.groups.alone,
@@ -210,7 +205,6 @@ export const guideRows = (guides: MemberSummary['guides']): SummaryRow[] =>
     .slice(0, SUMMARY_ROWS)
     .map((guide) => ({
       id: String(guide.id),
-      art: { guide: true },
       title: guide.title,
       detail: guide.updated ? s.guides.updated : s.guides.current,
       href: `/${guide.slug}`,

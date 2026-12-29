@@ -1,15 +1,21 @@
 import type { ReactNode } from 'react'
 
 import { boardHref } from '@/components/board/board-url'
-import { imageSrc } from '@/components/board/logic'
-import { StaticImg } from '@/components/site/StaticImg'
+import { CheckIcon } from '@/components/game/icons'
+import {
+  heroMage,
+  landscape,
+  npc,
+  placeArt,
+  temple,
+  type Npc,
+  type SceneArt,
+} from '@/components/home/scene-art'
 import { tradesHref } from '@/components/trades/trades-url'
-import { Card } from '@/components/ui/Card'
-import type { ImageAsset } from '@/components/ui/types'
 import type { MemberSummary } from '@/lib/members/summary'
 
 import { PremiumLock } from '../premium/PremiumLock'
-import { LineIcon } from '../row-icons'
+import { CutArt } from '../room/CutArt'
 import { resumenStrings as s } from './resumen-strings'
 import {
   boardRows,
@@ -19,201 +25,206 @@ import {
   tradeRows,
   type MoreLink,
   type PendingRow,
-  type RowArt,
   type SummaryRow,
 } from './rows'
+import './resumen.css'
 
-/** Las imágenes del juego de las filas, por lo que nombra cada una. */
-export type SummaryArt = {
-  targets: ReadonlyMap<string, ImageAsset>
-  souls: ReadonlyMap<number, string>
-  checklists: ReadonlyMap<string, ImageAsset>
+/** De dónde llega cada carta, y quién la trae si su personaje no tiene cuerpo. */
+const FROM: Record<PendingRow['from'], { place: SceneArt; npc?: Npc }> = {
+  board: { place: placeArt('nidas'), npc: 'nidas' },
+  trades: { place: placeArt('otomai'), npc: 'otomai' },
+  guides: { place: temple },
 }
 
-const SIZE = 28
-const QUEST_ICON = '/img/game/mision.webp'
-
-/** Lo que no tiene imagen propia lleva el icono de las misiones del juego. */
-function srcOf(art: RowArt, { targets, souls, checklists }: SummaryArt): string {
-  if ('soul' in art) return (art.soul !== null && souls.get(art.soul)) || QUEST_ICON
-  const image =
-    'target' in art
-      ? targets.get(art.target)
-      : 'checklist' in art
-        ? checklists.get(art.checklist)
-        : undefined
-  return image ? imageSrc(image, SIZE) : QUEST_ICON
-}
-
-type LinesProps = { rows: (SummaryRow | PendingRow)[]; art: SummaryArt; more?: MoreLink[] }
-
-function Lines({ rows, art, more = [] }: LinesProps) {
+function Letter({ row }: { row: PendingRow }) {
+  const { place, npc: other } = FROM[row.from]
+  // Las guías las cambia Torrente-Arcano, que también va de cuerpo entero.
+  const person = row.from === 'guides' ? heroMage.src : row.figure
   return (
-    <ul className="mb-lines">
-      {rows.map((row) => (
-        <li key={`${Object.keys(row.art)[0]}-${row.id}`} className="mb-line">
-          <LineIcon>
-            <StaticImg src={srcOf(row.art, art)} width={SIZE} height={SIZE} />
-          </LineIcon>
-          <div className="mb-line__main">
-            {'action' in row ? (
-              <b>{row.title}</b>
-            ) : (
-              <a className="rs-link" href={row.href}>
-                {row.title}
-              </a>
-            )}
-            <span>{row.detail}</span>
-          </div>
-          {'action' in row && (
-            <div className="mb-line__side">
-              <a className="mb-btn mb-btn--primary mb-btn--sm" href={row.href}>
-                {row.action}
-                <span className="sr-only">: {row.title}</span>
-              </a>
-            </div>
-          )}
-        </li>
-      ))}
-      {more.map(({ label, href }) => (
-        <li key={href} className="mb-line">
-          <a className="rs-link" href={href}>
-            {label}
-          </a>
-        </li>
-      ))}
-    </ul>
+    <li className="rs-letter">
+      <CutArt place={place} sizes="16rem" person={person} npc={other && npc(other).src} />
+      <div className="rs-letter__text">
+        <b>{row.title}</b>
+        <span>{row.detail}</span>
+        <a className="mb-btn mb-btn--primary mb-btn--sm" href={row.href}>
+          {row.action}
+          <span className="sr-only">: {row.title}</span>
+        </a>
+      </div>
+    </li>
   )
 }
 
-function Block({
+function Pending({ rows, more }: { rows: PendingRow[]; more: MoreLink[] }) {
+  const [done, when] = s.pending.none
+  return (
+    <section className="rs-part" aria-labelledby="resumen-pendiente">
+      <h2 className="mb-h2" id="resumen-pendiente">
+        {s.pending.title}
+      </h2>
+      {rows.length === 0 ? (
+        <p className="rs-none">
+          <CheckIcon />
+          <span>
+            <b>{done}</b> {when}
+          </span>
+        </p>
+      ) : (
+        // Con cartas, el tofu llega a la sala (room.css).
+        <ul className="rs-letters" data-letters="">
+          {rows.map((row) => (
+            <Letter key={`${row.from}-${row.id}`} row={row} />
+          ))}
+        </ul>
+      )}
+      {more.length > 0 && (
+        <p className="rs-more">
+          {more.map(({ label, href }) => (
+            <a key={href} className="rs-all" href={href}>
+              {label}
+            </a>
+          ))}
+        </p>
+      )}
+    </section>
+  )
+}
+
+/** Un sitio de la Torre: su paisaje a un lado y lo tuyo al otro. */
+function Place({
   id,
   title,
+  art: [place, who],
   all,
-  children,
+  rows,
+  none: [text, start],
+  startAt,
+  lock,
+  locked,
 }: {
   id: string
   title: string
+  art: [place: SceneArt, who: Npc]
   /** El enlace a su página, solo con algo que ver en ella. */
-  all?: MoreLink | false
-  children: ReactNode
+  all: MoreLink
+  rows: SummaryRow[]
+  none: readonly [text: string, start: string]
+  startAt: string
+  /** El candado que va debajo de lo suyo. */
+  lock?: ReactNode
+  /** El que va en lugar de lo suyo: sin Premium no hay nada que enseñar. */
+  locked?: ReactNode
 }) {
+  const filled = !locked && rows.length > 0
   return (
-    <Card as="section" className="mb-card mb-acc-card rs-block" aria-labelledby={`resumen-${id}`}>
-      <div className="rs-head">
-        <h2 className="mb-h2" id={`resumen-${id}`}>
-          {title}
-        </h2>
-        {all && (
-          <a className="rs-all" href={all.href}>
-            {all.label}
-          </a>
-        )}
+    <section className="rs-place" aria-labelledby={`resumen-${id}`}>
+      <CutArt place={place} sizes="(min-width: 60rem) 20rem, 18rem" npc={npc(who).src} />
+      <div className="rs-place__text">
+        <div className="rs-head">
+          <h3 id={`resumen-${id}`}>{title}</h3>
+          {filled && (
+            <a className="rs-all" href={all.href}>
+              {all.label}
+            </a>
+          )}
+        </div>
+        {locked ??
+          (filled ? (
+            <>
+              <ul className="rs-rows">
+                {rows.map((row) => (
+                  <li key={row.id}>
+                    <a href={row.href}>{row.title}</a>
+                    <span>{row.detail}</span>
+                  </li>
+                ))}
+              </ul>
+              {lock}
+            </>
+          ) : (
+            <div className="rs-empty">
+              <p>{text}</p>
+              <a className="mb-btn mb-btn--secondary mb-btn--sm" href={startAt}>
+                {start}
+              </a>
+            </div>
+          ))}
       </div>
-      {children}
-    </Card>
+    </section>
   )
 }
 
-function Empty({ says: [text, label], href }: { says: readonly [string, string]; href: string }) {
-  return (
-    <div className="rs-empty">
-      <p>{text}</p>
-      <a className="mb-btn mb-btn--secondary mb-btn--sm" href={href}>
-        {label}
-      </a>
-    </div>
-  )
-}
-
-/** «Resumen» (DESIGN.md, `/cuenta`): lo que espera al miembro y lo último de cada parte. */
+/** «Resumen» (DESIGN.md, `/cuenta`): lo que espera al miembro, por dónde va y lo último de cada parte. */
 export function Resumen({
   summary,
-  art,
   premium,
   profiles,
   now,
+  children,
 }: {
   summary: MemberSummary
-  art: SummaryArt
   premium: boolean
   /** Los personajes de la cuenta, por su id. */
   profiles: readonly string[]
   now: number
+  /** Las aventuras del personaje con el que juega. */
+  children?: ReactNode
 }) {
   const { board, trades } = summary
-  const pending = pendingRows(summary, now)
-  const posts = board && boardRows(board.posts, new Set(profiles), now)
-  const swaps = trades && tradeRows(trades.trades)
-  const groups = groupRows(summary.groups)
-  const guides = guideRows(summary.guides)
   return (
     <div className="rs">
-      <Block id="pendiente" title={s.pending.title}>
-        {pending.rows.length > 0 ? (
-          <Lines rows={pending.rows} art={art} more={pending.more} />
-        ) : (
-          <p className="rs-none">{s.pending.none}</p>
-        )}
-      </Block>
-      <div className="rs-grid">
-        {posts && (
-          <Block
-            id="tablero"
-            title={s.board.title}
-            all={posts.length > 0 && { label: s.board.all, href: boardHref({}) }}
-          >
-            {posts.length > 0 ? (
-              <>
-                <Lines rows={posts} art={art} />
-                {!premium && <PremiumLock>{s.board.lock}</PremiumLock>}
-              </>
-            ) : (
-              <Empty says={s.board.none} href={boardHref({})} />
-            )}
-          </Block>
-        )}
-        {swaps && (
-          <Block
-            id="intercambios"
-            title={s.trades.title}
-            all={swaps.length > 0 && { label: s.trades.all, href: tradesHref({ tab: 'mine' }) }}
-          >
-            {swaps.length > 0 ? (
-              <Lines rows={swaps} art={art} />
-            ) : (
-              <Empty says={s.trades.none} href={tradesHref({})} />
-            )}
-          </Block>
-        )}
-        <Block
-          id="grupos"
-          title={s.groups.title}
-          all={groups.length > 0 && { label: s.groups.all, href: '/checklists' }}
-        >
-          {groups.length > 0 ? (
-            <>
-              <Lines rows={groups} art={art} />
-              {!premium && <PremiumLock>{s.groups.lock}</PremiumLock>}
-            </>
-          ) : (
-            <Empty says={s.groups.none} href="/checklists" />
+      <Pending {...pendingRows(summary, now)} />
+      {children}
+      <section className="rs-part" aria-labelledby="resumen-tuyo">
+        <h2 className="mb-h2" id="resumen-tuyo">
+          {s.yours}
+        </h2>
+        <div className="rs-places">
+          {board && (
+            <Place
+              id="tablero"
+              title={s.board.title}
+              art={[placeArt('nidas'), 'nidas']}
+              all={{ label: s.board.all, href: boardHref({}) }}
+              rows={boardRows(board.posts, new Set(profiles), now)}
+              none={s.board.none}
+              startAt={boardHref({})}
+              lock={!premium && <PremiumLock>{s.board.lock}</PremiumLock>}
+            />
           )}
-        </Block>
-        <Block
-          id="guias"
-          title={s.guides.title}
-          all={guides.length > 0 && { label: s.guides.all, href: '/guardadas' }}
-        >
-          {!premium ? (
-            <PremiumLock>{s.guides.lock}</PremiumLock>
-          ) : guides.length > 0 ? (
-            <Lines rows={guides} art={art} />
-          ) : (
-            <Empty says={s.guides.none} href="/guias-dofus" />
+          {trades && (
+            <Place
+              id="intercambios"
+              title={s.trades.title}
+              art={[placeArt('otomai'), 'otomai']}
+              all={{ label: s.trades.all, href: tradesHref({ tab: 'mine' }) }}
+              rows={tradeRows(trades.trades)}
+              none={s.trades.none}
+              startAt={tradesHref({})}
+            />
           )}
-        </Block>
-      </div>
+          <Place
+            id="grupos"
+            title={s.groups.title}
+            art={[landscape('pandala'), 'pandarin']}
+            all={{ label: s.groups.all, href: '/checklists' }}
+            rows={groupRows(summary.groups)}
+            none={s.groups.none}
+            startAt="/checklists"
+            lock={!premium && <PremiumLock>{s.groups.lock}</PremiumLock>}
+          />
+          <Place
+            id="guias"
+            title={s.guides.title}
+            art={[landscape('astrub'), 'fallanster']}
+            all={{ label: s.guides.all, href: '/guardadas' }}
+            rows={guideRows(summary.guides)}
+            none={s.guides.none}
+            startAt="/guias-dofus"
+            locked={premium ? undefined : <PremiumLock>{s.guides.lock}</PremiumLock>}
+          />
+        </div>
+      </section>
     </div>
   )
 }

@@ -3,21 +3,23 @@ import { redirect, unstable_rethrow } from 'next/navigation'
 
 import { loadChecklists } from '@/app/(frontend)/site-data'
 import { accountTabMetadata } from '@/components/members/account-tab-metadata'
-import { Resumen, type SummaryArt } from '@/components/members/resumen/Resumen'
-import { readPlaces } from '@/lib/board/places-cache'
-import { targetKey } from '@/lib/board/places'
+import { Adventures } from '@/components/members/resumen/Adventures'
+import { Resumen } from '@/components/members/resumen/Resumen'
+import { storiesOf } from '@/components/members/resumen/stories'
+import { readPublishedModels } from '@/endpoints/checklist-poster-progress'
+import { readAdventures } from '@/lib/members/adventures'
 import { entrarHref } from '@/lib/members/client/next-path'
 import { currentViewer, requireMember } from '@/lib/members/require-member'
-import { readMemberSummary, type MemberSummary } from '@/lib/members/summary'
+import { readMemberSummary } from '@/lib/members/summary'
 import { memberDb } from '@/lib/members/viewer'
-import { readTradeSoulViews } from '@/lib/trades/souls-cache'
+import { sitePayload } from '@/lib/site/cached-read'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata = accountTabMetadata('/cuenta')
 
-/** Una imagen que no se puede leer no tumba la página: su fila lleva el icono y el fallo va a Sentry. */
-async function orNoImage<T>(read: Promise<T>): Promise<T | null> {
+/** Lo que no se puede leer no tumba la página: el fallo va a Sentry y su parte se las arregla. */
+async function orNull<T>(read: Promise<T>): Promise<T | null> {
   try {
     return await read
   } catch (error) {
@@ -28,31 +30,8 @@ async function orNoImage<T>(read: Promise<T>): Promise<T | null> {
   }
 }
 
-/** Lo publicado que ponen imagen a las filas; de cada parte, solo si hay algo suyo. */
-async function artOf({ board, trades, groups }: MemberSummary): Promise<SummaryArt> {
-  const [places, catalog, checklists] = await Promise.all([
-    board?.posts.length ? orNoImage(readPlaces()) : null,
-    trades?.trades.length ? orNoImage(readTradeSoulViews()) : null,
-    groups.length > 0 ? orNoImage(loadChecklists()) : null,
-  ])
-  return {
-    targets: new Map(
-      (board?.posts ?? []).flatMap(({ target }) => {
-        const key = targetKey(target.kind, target.ref)
-        const image = places?.targets[key]?.image
-        return image ? [[key, image] as const] : []
-      }),
-    ),
-    souls: new Map(
-      (catalog?.souls ?? []).flatMap(({ id, image }) => (image ? [[id, image] as const] : [])),
-    ),
-    checklists: new Map(
-      (checklists ?? []).flatMap(({ slug, egg }) => (egg ? [[slug, egg] as const] : [])),
-    ),
-  }
-}
-
-// «Resumen» (DESIGN.md, `/cuenta`): todo se lee aquí, en el servidor, y no baja JavaScript.
+// «Resumen» (DESIGN.md, `/cuenta`): todo se lee aquí, en el servidor. Las aventuras son las del
+// principal; con quién se juega solo lo sabe el navegador, que pide las de otro si hace falta.
 export default async function CuentaPage({
   searchParams,
 }: {
@@ -65,14 +44,32 @@ export default async function CuentaPage({
   const viewer = await currentViewer()
   if (!viewer.signedIn) redirect(entrarHref('/cuenta'))
   const now = new Date()
-  const summary = await readMemberSummary(await memberDb(), viewer, now)
+  const db = await memberDb()
+  const { premium } = viewer
+  const { profiles } = account
+  const main = profiles[0]
+  const [summary, checklists, adventures] = await Promise.all([
+    readMemberSummary(db, viewer, now),
+    orNull(loadChecklists()),
+    main
+      ? orNull(
+          readAdventures(db, main.id, viewer, async () => readPublishedModels(await sitePayload())),
+        )
+      : null,
+  ])
   return (
     <Resumen
       summary={summary}
-      art={await artOf(summary)}
-      premium={viewer.premium}
-      profiles={account.profiles.map((profile) => profile.id)}
+      premium={premium}
+      profiles={profiles.map((profile) => profile.id)}
       now={now.getTime()}
-    />
+    >
+      <Adventures
+        // El personaje provisional aún no tiene nombre de verdad.
+        people={profiles.map(({ id, name, breedId }) => ({ id, name: breedId ? name : null }))}
+        stories={storiesOf(checklists ?? [])}
+        known={main && adventures ? { profile: main.id, list: adventures } : null}
+      />
+    </Resumen>
   )
 }
