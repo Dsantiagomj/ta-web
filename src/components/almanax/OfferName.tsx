@@ -7,8 +7,6 @@ import { almanaxStrings as s } from './strings'
 export const OfferName = ({ day: { quantity, item } }: { day: AlmanaxDay }) => (
   <span className="ax-name">
     <b>{s.amount(quantity, item)}</b>
-    <CopyButton className="ax-copy" text={item} label={`${s.copy} ${item}`}>
-      {s.copy}
-    </CopyButton>
+    <CopyButton text={item}>{s.copy}</CopyButton>
   </span>
 )

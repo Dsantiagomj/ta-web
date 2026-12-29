@@ -78,7 +78,7 @@ async function click(target: HTMLElement) {
   await settle()
 }
 const cell = (date: string) =>
-  [...host.querySelectorAll<HTMLElement>('.ax-month button')].find((one) =>
+  [...host.querySelectorAll<HTMLElement>('.ax-month__day')].find((one) =>
     one.getAttribute('aria-label')?.includes(`Bonus ${date}`),
   )
 const dialog = () => host.querySelector('dialog')!
@@ -149,6 +149,41 @@ describe('copiar', () => {
     expect(document.body.textContent).toContain(item)
     write.mockRestore()
   })
+
+  it('cada tarjeta de los próximos días y cada día del calendario, sin abrir su ventana', async () => {
+    const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
+    await show()
+    const inDays = [...host.querySelectorAll('.ax-days li')].map((one) =>
+      one.querySelector<HTMLElement>('.ax-copy'),
+    )
+    expect(inDays.map((one) => one?.getAttribute('aria-label'))).toEqual(
+      Array(7).fill('Copiar Arroz'),
+    )
+    await click(inDays[2]!)
+    expect(write).toHaveBeenCalledExactlyOnceWith('Arroz')
+    expect(document.body.textContent).toContain('Copiado: Arroz')
+    expect(host.querySelectorAll('.ax-month .ax-copy')).toHaveLength(35)
+    await click(button('Copiar Arroz, viernes 8 de enero'))
+    expect(write).toHaveBeenCalledTimes(2)
+    expect(host.querySelector('dialog[open]')).toBeNull()
+    expect(location.hash).toBe('')
+    write.mockRestore()
+  })
+
+  it('en el calendario del servidor copia una sola vez y no pierde el foco', async () => {
+    const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
+    const page = <AlmanaxPage data={DATA} />
+    host.innerHTML = renderToString(page)
+    await act(async () => {
+      root = hydrateRoot(host, page)
+    })
+    await click(button('Copiar Arroz, viernes 8 de enero'))
+    await settle()
+    expect(write).toHaveBeenCalledExactlyOnceWith('Arroz')
+    expect(document.activeElement).toBe(button('Copiar Arroz, viernes 8 de enero'))
+    expect(host.querySelector('dialog[open]')).toBeNull()
+    write.mockRestore()
+  })
 })
 
 describe('los próximos días y el calendario', () => {
@@ -162,7 +197,7 @@ describe('los próximos días y el calendario', () => {
 
   it('el mes en curso no pide nada; el siguiente que falta se pide una vez', async () => {
     await show()
-    expect(host.querySelectorAll('.ax-month button')).toHaveLength(35)
+    expect(host.querySelectorAll('.ax-month__day')).toHaveLength(35)
     expect(cell('2026-12-28')!.getAttribute('aria-current')).toBe('date')
     expect(button('Mes anterior').hasAttribute('disabled')).toBe(true)
     expect(asked).toEqual([])
@@ -198,7 +233,7 @@ describe('el calendario del servidor', () => {
     })
     await settle()
     const painted = host.querySelector('.ax-cal')!
-    expect(painted.querySelectorAll('.ax-month button')).toHaveLength(35)
+    expect(painted.querySelectorAll('.ax-month__day')).toHaveLength(35)
     const html = painted.outerHTML
     await scroll()
     await settle()

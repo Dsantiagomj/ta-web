@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { capital, shiftDay, shortDate } from '@/lib/almanax/day'
 import type { AlmanaxDay } from '@/lib/almanax/types'
 
+import { CopyButton } from './CopyButton'
 import { DayIcon } from './DayIcon'
 import { openDay } from './open-day'
 import { almanaxStrings as s } from './strings'
@@ -33,6 +34,7 @@ export function NextDays({
                   <b>{day.type}</b>
                   <span className="ax-days__item">{s.amount(day.quantity, day.item)}</span>
                 </button>
+                <CopyButton text={day.item} />
               </li>
             ),
         )}

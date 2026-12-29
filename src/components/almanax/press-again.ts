@@ -15,6 +15,7 @@ export function usePressAgain({ pressedRef }: Pressed): void {
       (button) => button.getAttribute('aria-label') === label,
     )
     same?.focus()
-    same?.click()
+    // Los de copiar ya respondían: otra pulsación copiaría dos veces.
+    if (!same?.matches('.ax-copy')) same?.click()
   }, [pressedRef])
 }
