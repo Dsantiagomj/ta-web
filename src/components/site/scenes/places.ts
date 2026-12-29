@@ -1,4 +1,11 @@
-import { landscape, npc, placeArt, type SceneArt, temple } from '@/components/home/scene-art'
+import {
+  landscape,
+  npc,
+  placeArt,
+  type SceneArt,
+  temple,
+  templePhone,
+} from '@/components/home/scene-art'
 import { LINEUP } from '@/components/home/lineup/cast'
 
 import type { Section } from '../nav'
@@ -19,8 +26,16 @@ export const SCENE_PLACES: Record<string, SceneArt[]> = {
 const thing = ({ src, size }: Section['icon']): SceneArt => ({ src, width: size, height: size })
 
 /** La franja de una sección en el menú del móvil: su sitio y quién o qué sale en ella. */
-export function stripArt({ key, icon }: Section): { place: SceneArt; who: SceneArt } {
+export function stripArt({ key, icon }: Section): {
+  place: SceneArt
+  /** El sitio en un teléfono, si no es el mismo dibujo. */
+  phone?: SceneArt
+  who: SceneArt
+} {
   if (key === 'misiones') return { place: landscape('astrub'), who: npc('fallanster') }
   if (key === 'checklists') return { place: landscape('otomai'), who: npc('otomai') }
+  // La misma del hero de la portada, que ya está cargada. Con la grande, Chrome la pedía al cargar
+  // la portada aunque el menú esté cerrado y la franja sea diferida.
+  if (key === 'dofus') return { place: temple, phone: templePhone, who: thing(icon) }
   return { place: SCENE_PLACES[key]?.[0] ?? landscape('torre'), who: thing(icon) }
 }

@@ -59,7 +59,11 @@ test('con cuenta: el reto del mapa, con ratón y teclado, y su puesto en la clas
   const { context, page } = await signedInBrowser(playwright, browser)
   await withImages(page)
   await page.goto('/')
-  await page.locator('.site-nav').getByRole('link', { name: 'Juegos' }).click()
+  await page.getByRole('button', { name: 'Herramientas', exact: true }).click()
+  await page
+    .locator('#menu-comunidad')
+    .getByRole('link', { name: /^Juegos/ })
+    .click()
   await expect(page).toHaveURL(/\/juegos$/)
   const card = page.getByRole('region', { name: 'Adivina el mapa' })
   await card.getByRole('link', { name: 'Jugar el reto de hoy' }).click()
