@@ -15,7 +15,7 @@ import type { AlmanaxDays } from './use-days'
 const s = almanaxStrings.day
 
 /** Un día: su ofrenda y lo que da, y el paso al anterior y al siguiente. */
-export function DayDialog({
+export default function DayDialog({
   date,
   today,
   last,

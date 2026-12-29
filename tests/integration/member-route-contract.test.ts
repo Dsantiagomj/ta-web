@@ -4,6 +4,7 @@ import { eq, inArray, like } from '@payloadcms/db-postgres/drizzle'
 import type { Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { handleAlmanaxYear } from '@/lib/almanax/year-http'
 import {
   handleBoardChange,
   handleBoardDelete,
@@ -442,6 +443,13 @@ const ROUTES: Route[] = [
   {
     name: 'GET /api/planificador',
     handler: route(handlePlannerGet),
+    steps: [OFF, SESSION, ['free', 403, 'premium_required']],
+    clean: [200],
+  },
+  {
+    name: 'GET /api/almanax/anio',
+    handler: (request, _id, deps) =>
+      handleAlmanaxYear(request, { ...(deps as object), read: async () => [] }),
     steps: [OFF, SESSION, ['free', 403, 'premium_required']],
     clean: [200],
   },

@@ -1,6 +1,7 @@
 // De qué es cada bonus del Almanax. El juego trae decenas de nombres («Abundancia de pesca»,
 // «Mayores retos») y ninguna agrupación. Gana la primera que casa con el nombre; un nombre que no
 // dice nada («Condumio del bueno») se decide por lo que da. Código puro.
+import { fold } from '@/lib/text/fold'
 
 export const BONUS_GROUPS = [
   'xp',
@@ -27,14 +28,8 @@ const BY_NAME: [RegExp, BonusGroup][] = [
 ]
 const BY_TEXT = BY_NAME.filter(([, group]) => ['retos', 'xp', 'botin'].includes(group))
 
-const plain = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-
 const match = (rules: typeof BY_NAME, text: string) =>
-  rules.find(([pattern]) => pattern.test(plain(text)))?.[1]
+  rules.find(([pattern]) => pattern.test(fold(text)))?.[1]
 
 export const bonusGroup = (type: string, bonus: string): BonusGroup =>
   match(BY_NAME, type) ?? match(BY_TEXT, bonus) ?? 'especial'

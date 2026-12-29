@@ -1,60 +1,47 @@
-/* eslint-disable @next/next/no-img-element -- arte decorativo con tamaño fijo, sin el optimizador
-   de Next (como la columna de arte de /entrar) */
 import type { ReactNode } from 'react'
 
-import { copyText } from '@/components/ui/copy-text'
+import { SearchIcon } from '@/components/site/icons'
+import { writeClipboard } from '@/components/ui/clipboard'
 import { capital, longDate } from '@/lib/almanax/day'
+import { SANCTUARY } from '@/lib/almanax/sanctuary'
 import type { AlmanaxDay } from '@/lib/almanax/types'
 import { formatCoordinates, travelCommand } from '@/lib/guides/coordinates'
 
-import zo from './art/ontoral-zo-445.webp'
-import templeWide from './art/santuario-1600.webp'
-import temple from './art/santuario-800.webp'
+import { FINDER_ID } from './BonusFinder'
 import { Clock } from './Clock'
 import { DayIcon } from './DayIcon'
+import { finderStrings } from './finder-strings'
 import { almanaxStrings as s } from './strings'
 
-/** Dónde está Ontoral Zo, a quien se le da la ofrenda. */
-const SANCTUARY = { x: -4, y: -24 }
 const PLACE = formatCoordinates(SANCTUARY)
 const TRAVEL = travelCommand(SANCTUARY)
+
+/** Copia dentro del clic, y el aviso llega después con su archivo: es lo que más pesaba aquí. */
+async function copyPlace(): Promise<void> {
+  const ok = await writeClipboard(TRAVEL)
+  const { showToast } = await import('@/components/ui/toast')
+  showToast(ok ? s.copy.copied(TRAVEL) : s.copy.failed(TRAVEL))
+}
 
 /** La cabecera: el bonus y la ofrenda de hoy, delante del santuario y de Ontoral Zo. */
 export function Today({
   date,
   day,
   next,
-  children,
+  finder,
+  art,
 }: {
   date: string
   day: AlmanaxDay | undefined
   /** El bonus de mañana. */
   next?: string
-  /** El acceso a Premium. */
-  children?: ReactNode
+  /** Si está el buscador de bonus: la cabecera lleva a él sin bajar la página. */
+  finder?: boolean
+  art?: ReactNode
 }) {
   return (
     <section className="ax-today" aria-labelledby="ax-title">
-      <div className="ax-today__land" aria-hidden="true">
-        <img
-          src={templeWide.src}
-          srcSet={`${temple.src} 800w, ${templeWide.src} 1600w`}
-          sizes="100vw"
-          width={templeWide.width}
-          height={templeWide.height}
-          alt=""
-          decoding="async"
-        />
-      </div>
-      <img
-        className="ax-today__zo"
-        src={zo.src}
-        width={zo.width}
-        height={zo.height}
-        alt=""
-        aria-hidden="true"
-        decoding="async"
-      />
+      {art}
       <div className="ax-today__in">
         <h1 id="ax-title">{s.title}</h1>
         <p className="ax-today__date">{capital(longDate(date))}</p>
@@ -76,12 +63,7 @@ export function Today({
                 type="button"
                 className="ax-place"
                 aria-label={s.copy.label(PLACE, TRAVEL)}
-                onClick={() =>
-                  void copyText(TRAVEL, {
-                    copied: s.copy.copied(TRAVEL),
-                    failed: s.copy.failed(TRAVEL),
-                  })
-                }
+                onClick={() => void copyPlace()}
               >
                 {PLACE}
               </button>
@@ -93,7 +75,13 @@ export function Today({
           </p>
         )}
         <Clock next={next} />
-        {children}
+        {finder && (
+          <a className="ax-access" href={`#${FINDER_ID}`}>
+            <SearchIcon />
+            <span>{finderStrings.access}</span>
+            <small>{finderStrings.premium}</small>
+          </a>
+        )}
       </div>
     </section>
   )

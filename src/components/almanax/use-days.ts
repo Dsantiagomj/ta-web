@@ -1,8 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 
-import { almanaxMonthUrl } from '@/lib/almanax/path'
 import type { AlmanaxData, AlmanaxDay } from '@/lib/almanax/types'
-import { apiFetch } from '@/lib/site/api-fetch'
 
 export type MonthState = 'loading' | 'failed' | 'ready'
 
@@ -30,11 +28,12 @@ export function useDays({ days }: AlmanaxData): AlmanaxDays {
     const put = (value: AlmanaxDay[] | 'loading' | 'failed') =>
       setMonths((all) => ({ ...all, [month]: value }))
     put('loading')
-    // La respuesta es la misma para todos y se guarda: src/lib/almanax/http.ts.
-    const { ok, data } = await apiFetch<{ days: AlmanaxDay[] }>(almanaxMonthUrl(month), {
-      cache: 'default',
-    })
-    if (ok && data) return put(data.days)
+    // Con su archivo: solo hace falta al pedir un mes. Si no llega, falla como el mes.
+    const days = await import('./load-month').then(
+      ({ loadMonth }) => loadMonth(month),
+      () => null,
+    )
+    if (days) return put(days)
     asked.current.delete(month)
     put('failed')
   }, [])

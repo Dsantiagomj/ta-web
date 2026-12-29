@@ -90,6 +90,7 @@ const timed: Entry[] = [
   // Media hora antes de que cambie el día en París.
   { key: ['almanax', '2026-12-28'], revalidate: 1800 },
   { key: ['almanax-month', '2027-01'], revalidate: 3600 },
+  { key: ['almanax-year', '2026-12-28'], revalidate: 1800 },
 ]
 
 const byKey = (a: { key: string[] }, b: { key: string[] }) =>
@@ -118,6 +119,7 @@ describe('las claves y las etiquetas de la caché de datos', () => {
     const almanax = await import('@/lib/almanax/queries')
     await almanax.loadAlmanax(Date.parse('2026-12-28T22:30:00Z'))
     await almanax.loadAlmanaxMonth('2027-01')
+    await almanax.loadAlmanaxYear(Date.parse('2026-12-28T22:30:00Z'))
     for (const read of Object.values(publishedSource)) await read(PAGE)
     await redirectOrNotFound(PAGE).catch(() => {})
     await cachedSearchIndex({} as never)

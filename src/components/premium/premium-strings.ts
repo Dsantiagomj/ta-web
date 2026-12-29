@@ -80,6 +80,11 @@ export const premiumStrings = {
         free: '—',
       },
       {
+        name: 'Buscador del Almanax',
+        hint: 'Escribe una zona, un oficio o un objeto y ve qué días del año toca. Añádelos a tu calendario.',
+        free: '—',
+      },
+      {
         name: 'Lista de compras',
         hint: 'Suma lo que necesitas para las misiones que te faltan y lo vas tachando mientras lo consigues.',
         free: '—',
