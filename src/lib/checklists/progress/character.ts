@@ -119,3 +119,9 @@ export const activeReadOnly = (storage: Pick<StorageLike, 'getItem'>): boolean =
  * `preventDefault()`; si nadie lo atiende (la sesión caducó), `dispatchEvent` devuelve `true`.
  */
 export const PICK_CHARACTER_EVENT = 'ta:personaje'
+
+/** Lo que lleva ese evento: a quién cambiar y, si hace falta, a quién avisar cuando acabe, salga o no. */
+export interface PickCharacter {
+  id: string
+  done?: () => void
+}

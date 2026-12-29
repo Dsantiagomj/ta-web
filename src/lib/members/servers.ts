@@ -20,6 +20,13 @@ export const SERVERS = [
 
 export type Server = (typeof SERVERS)[number]
 
+/** Los monocuenta: el juego no deja conectar dos personajes a la vez, así que no hay equipo. */
+const MONO = new Set<string>(['Dakal', 'Draconiros', 'Kourial', 'Mikhal'] satisfies Server[])
+
+/** `true` si en ese servidor se puede jugar con varios personajes a la vez. */
+export const isMultiAccount = (server: string | null): server is Server =>
+  isServer(server) && !MONO.has(server)
+
 const KNOWN = new Set<string>(SERVERS)
 
 /** `true` solo para el nombre exacto de un servidor de la lista. */

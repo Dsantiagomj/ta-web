@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Character } from '@/lib/checklists/progress/character'
 import {
   characterGroups,
+  foldsByServer,
   hasSearch,
   noteRecent,
   readRecent,
@@ -93,7 +94,22 @@ describe('los últimos usados', () => {
     noteRecent(storage, 'lin', 'ana')
     expect(readRecent(storage)).toEqual(['lin', 'ana'])
     for (const id of ['a', 'b', 'c', 'd']) noteRecent(storage, id, 'lin')
-    expect(readRecent(storage)).toEqual(['d', 'lin', 'c'])
+    // Se guardan ocho, los que enseña la guía («Últimos con los que jugaste»).
+    expect(readRecent(storage)).toEqual(['d', 'lin', 'c', 'b', 'a', 'ana'])
+    for (const id of ['e', 'f', 'g']) noteRecent(storage, id, 'lin')
+    expect(readRecent(storage)).toEqual(['g', 'lin', 'f', 'e', 'd', 'c', 'b', 'a'])
+  })
+
+  it('en «Recientes» solo caben tres, y no cuenta el equipo con el que se jugó', () => {
+    const all = {
+      v: 1 as const,
+      active: 'lin',
+      list: ['Lin', 'Ana', 'Zoe', 'Uma', 'Kiwi'].map((n) => one(n)),
+    }
+    expect(names(characterGroups(all, ['*Dakal', 'lin', 'zoe', 'uma']))[0]).toEqual([
+      'recent',
+      ['Lin', 'Zoe', 'Uma'],
+    ])
   })
 
   it('lo que no tiene forma se lee como nada, y un almacén que lanza no rompe', () => {
@@ -110,4 +126,15 @@ describe('los últimos usados', () => {
     }
     expect(() => noteRecent(broken, 'ana', 'lin')).not.toThrow()
   })
+})
+
+it('la lista se pliega por servidor desde diecisiete, repartidos en varios', () => {
+  const many = (length: number, servers: number) => ({
+    v: 1 as const,
+    active: 'n0',
+    list: Array.from({ length }, (_, i) => one(`N${i}`, `S${i % servers}`)),
+  })
+  expect(foldsByServer(many(16, 2))).toBe(false)
+  expect(foldsByServer(many(17, 2))).toBe(true)
+  expect(foldsByServer(many(40, 1))).toBe(false)
 })

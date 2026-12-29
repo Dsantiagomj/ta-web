@@ -13,6 +13,7 @@ import {
   type Characters,
   onCharacterChange,
   PICK_CHARACTER_EVENT,
+  type PickCharacter,
   readCharacters,
 } from '@/lib/checklists/progress/character'
 import { OFFLINE_CHANGED_EVENT } from '@/lib/offline/device'
@@ -124,13 +125,13 @@ export function AccountButton({ member }: { member: Member }) {
   }
 
   // Una checklist pide cambiar de personaje: lo atiende este botón, que es quien sincroniza.
-  const onPickEvent = useEffectEvent((id: string) => void pick(id))
+  const onPickEvent = useEffectEvent((id: string, done: () => void) => void pick(id).then(done))
   useEffect(() => {
     const onPick = (event: Event) => {
-      const id = (event as CustomEvent<{ id?: unknown }>).detail?.id
+      const { id, done } = (event as CustomEvent<PickCharacter | undefined>).detail ?? {}
       if (typeof id !== 'string') return
       event.preventDefault()
-      onPickEvent(id)
+      onPickEvent(id, () => done?.())
     }
     window.addEventListener(PICK_CHARACTER_EVENT, onPick)
     return () => window.removeEventListener(PICK_CHARACTER_EVENT, onPick)

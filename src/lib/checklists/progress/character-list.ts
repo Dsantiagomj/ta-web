@@ -28,6 +28,10 @@ const recentKey: StoredKey<string[]> = {
 const SEARCH_FROM = 5
 /** Cuántos caben en «Recientes», contando el activo. */
 const RECENT_MAX = 3
+/** Cuántos se guardan: los que enseña la guía en «Últimos con los que jugaste» (play-select.ts). */
+export const RECENT_KEPT = 8
+/** Con cuántos personajes, repartidos en varios servidores, cada servidor se pliega en una fila. */
+const FOLD_FROM = 17
 
 export interface CharacterGroup {
   /** «Recientes» o «Los demás»; `null` si la lista va sin grupos. */
@@ -38,17 +42,24 @@ export interface CharacterGroup {
 /** Si la lista es larga: con buscador, y con tope de altura. */
 export const hasSearch = (characters: Characters): boolean => characters.list.length >= SEARCH_FROM
 
+/** Si son tantos que cada servidor va plegado: aquí y en la guía de una misión. */
+export const foldsByServer = ({ list }: Characters): boolean =>
+  list.length >= FOLD_FROM && new Set(list.map((c) => c.server)).size > 1
+
 /** Sin almacenamiento, o con algo roto, la lista sale sin «Recientes». */
 export const readRecent = (storage: Pick<StorageLike, 'getItem'> | null): string[] =>
   readKey(storage, recentKey)
 
-/** Apunta un cambio de personaje: el nuevo y el que se deja quedan los primeros. */
+/**
+ * Apunta un cambio de personaje: el nuevo y el que se deja quedan los primeros. La guía apunta
+ * también el equipo con el que se juega, `*Tal Kasha` (team-pick.ts), que esta lista no enseña.
+ */
 export function noteRecent(
   storage: Pick<StorageLike, 'getItem' | 'setItem'>,
   id: string,
   left: string,
 ): void {
-  const ids = [...new Set([id, left, ...readRecent(storage)])].slice(0, RECENT_MAX)
+  const ids = [...new Set([id, left, ...readRecent(storage)])].slice(0, RECENT_KEPT)
   // Sin espacio o sin permiso solo se pierde el orden de la lista: el cambio sigue adelante.
   writeKey(storage, recentKey, ids)
 }
