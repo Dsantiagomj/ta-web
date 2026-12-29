@@ -53,6 +53,12 @@ export const gameStrings = {
     title: 'La ruta de la misión',
     map: 'Mapa del Mundo de los Doce con las paradas de la misión',
     mapOf: (world: string) => `Mapa de ${world} con las paradas de la misión`,
+    /** Cuando un paso nombra varios sitios y no hay un orden que seguir. */
+    sites: {
+      title: 'Los sitios de la misión',
+      map: 'Mapa del Mundo de los Doce con los sitios de la misión',
+      mapOf: (world: string) => `Mapa de ${world} con los sitios de la misión`,
+    },
     /** «Ir al paso de Surivitna [20,-27]». */
     goTo: (name: string | undefined, coordinates: string) =>
       `Ir al paso de ${name ? `${name} ` : ''}${coordinates}`,

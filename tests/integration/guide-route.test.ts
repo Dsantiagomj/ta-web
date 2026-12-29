@@ -75,6 +75,7 @@ beforeAll(async () => {
     data: {
       dofusId: BASE + 1,
       name: 'Misión de la ruta',
+      startPositions: [{ npcId: BASE + 3, x: 305, y: -319, subAreaId: BASE + 1 }],
       stages: [
         {
           dofusId: 1,
@@ -130,5 +131,22 @@ describe('readGuideRoute', () => {
       data: { body: [step('Ve a [304,-319].')] as never },
     })
     expect(await read()).toBeNull()
+  })
+
+  it('un paso con varios sitios los da todos, y la misión dice dónde empieza', async () => {
+    const { docs } = await payload.find({
+      collection: 'quest-guides',
+      where: { slug: { equals: SLUG } },
+    })
+    await payload.update({
+      collection: 'quest-guides',
+      id: docs[0]!.id,
+      data: { body: [step('Empieza en [,]. Hay barcos en [304,-319] y en [320,-327].')] as never },
+    })
+    expect(await read()).toMatchObject([
+      { step: 0, x: 305, y: -319, npc: 'Nombrada de Prueba', place: 'Astrub de prueba' },
+      { step: 0, x: 304, y: -319, place: 'Astrub de prueba' },
+      { step: 0, x: 320, y: -327, npc: 'Surivitna', place: 'Pandala de prueba' },
+    ])
   })
 })

@@ -89,6 +89,7 @@ import {
   prose,
   samples,
   route,
+  routeSites,
   steps,
   table,
   video,
@@ -338,6 +339,14 @@ export function CatalogSection({ theme, mode }: { theme: Theme; mode: Mode }) {
             <div className="quest w-full !p-0">
               <QuestRoute route={route(`${key}-r`)} media={mediaBaseUrl(process.env)}>
                 <QuestSteps headingLevel={3} steps={steps(`${key}-r`)} />
+              </QuestRoute>
+            </div>
+          </Group>
+
+          <Group name="routeSites" note={s.notes.routeSites} wide>
+            <div className="quest w-full !p-0">
+              <QuestRoute route={routeSites(`${key}-s`)} media={mediaBaseUrl(process.env)}>
+                <QuestSteps headingLevel={3} steps={steps(`${key}-s`).slice(0, 1)} />
               </QuestRoute>
             </div>
           </Group>

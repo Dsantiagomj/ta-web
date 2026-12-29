@@ -40,9 +40,9 @@ function routeSubArea(doc: Subarea): RouteSubArea {
 
 /** Las paradas de una guía, o null si no pasa por dos posiciones. */
 export async function readGuideRoute(payload: Payload, guide: QuestGuide) {
-  const steps = routeSteps(guideContent(guide))
-  if (!hasRoute(steps)) return null
   const quest = typeof guide.quest === 'object' ? guide.quest : null
+  const steps = routeSteps(guideContent(guide), quest)
+  if (!hasRoute(steps)) return null
   const spots = questSpots(quest)
   const here = spots.filter((spot) => steps.some((step) => sameSpot(spot, step)))
 

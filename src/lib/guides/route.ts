@@ -4,8 +4,8 @@
 import type { ImageAsset } from '@/components/ui/types'
 import { fold } from '@/lib/text/fold'
 
-import type { Coordinates } from './coordinates'
-import type { GuideContent } from './page'
+import { formatCoordinates, splitCoordinates, type Coordinates } from './coordinates'
+import type { GuideContent, GuideStep } from './page'
 import { stepCoordinates, stepText } from './step-nav'
 import { worldsNamedIn } from './worlds'
 
@@ -75,16 +75,53 @@ export const positionsText = (positions: Coordinates[]): string =>
 
 const positionsOf = (subArea: RouteSubArea) => subArea.positions?.split(' ') ?? []
 
-/** Los pasos con posición: la del panel y, si no, la primera que nombra el paso. */
-export function routeSteps(content: GuideContent): RouteStep[] {
-  return content.steps.flatMap((step, index) => {
+/** Si la guía pasa por más de una posición: sin eso no hay ruta que enseñar. */
+export const hasRoute = (steps: RouteStep[]) => new Set(steps.map(positionKey)).size > 1
+
+/** Dónde acaba una frase. Los párrafos de un paso van pegados: «los Doce.Etapa 4». */
+const SENTENCE_END = /[.!?:](?=\s|\p{Lu}|$)/u
+
+/**
+ * Todos los sitios de un paso, una vez cada uno: el del panel y los que nombra su texto. El texto
+ * de cada uno es el trozo de su frase que lleva a él: así «acusa a Stok [-50,45]» es de Stok.
+ */
+function stepSites(step: GuideStep, index: number): RouteStep[] {
+  const sites = new Map<string, RouteStep>()
+  let before = ''
+  for (const part of splitCoordinates(stepText(step))) {
+    if (typeof part === 'string') {
+      before = part.split(SENTENCE_END).at(-1)!
+      continue
+    }
+    const key = positionKey(part)
+    const text = `${before}${formatCoordinates(part)}`
+    if (!sites.has(key)) sites.set(key, { step: index, x: part.x, y: part.y, text })
+    before = ''
+  }
+  const own = stepCoordinates(step)
+  if (!own || sites.has(positionKey(own))) return [...sites.values()]
+  return [{ step: index, x: own.x, y: own.y, text: '' }, ...sites.values()]
+}
+
+/**
+ * Los pasos con posición: la del panel y, si no, la primera que nombra el paso. Si así la guía no
+ * sale de un sitio pero sus pasos nombran más (dos barcos que llevan al mismo templo, a quién
+ * acusar según lo que te toque), todos; y el de donde empieza la misión, si el texto no lo dice.
+ */
+export function routeSteps(content: GuideContent, quest?: Maybe<RouteQuest>): RouteStep[] {
+  const steps = content.steps.flatMap((step, index) => {
     const at = stepCoordinates(step)
     return at ? [{ step: index, x: at.x, y: at.y, text: stepText(step) }] : []
   })
+  if (hasRoute(steps)) return steps
+  const sites = content.steps.flatMap(stepSites)
+  if (!hasRoute(sites)) return steps
+  const starts = (quest?.startPositions ?? []).flatMap(({ x, y }) =>
+    x != null && y != null ? [{ step: 0, x, y, text: '' }] : [],
+  )
+  const said = starts.some((start) => sites.some((site) => sameSpot(start, site)))
+  return said ? sites : [...starts.slice(0, 1), ...sites]
 }
-
-/** Si la guía pasa por más de una posición: sin eso no hay ruta que enseñar. */
-export const hasRoute = (steps: RouteStep[]) => new Set(steps.map(positionKey)).size > 1
 
 /** Los sitios de la misión en su orden: primero donde empieza y luego cada objetivo. */
 export const questSpots = (quest: Maybe<RouteQuest>): RouteSpot[] => [
@@ -235,8 +272,8 @@ function placeOf(
 }
 
 /**
- * Las paradas de la guía, una por paso con posición, o null si no pasa por dos sitios. En cada
- * una está el personaje que nombra el paso (muchos objetivos del juego son un texto suelto y no
+ * Las paradas de la guía, una por cada posición de routeSteps, o null si no pasa por dos sitios. En
+ * cada una está el personaje que nombra el paso (muchos objetivos del juego son un texto suelto y no
  * dicen a quién buscar) o, si no nombra a ninguno, el siguiente que la misión pone ahí. Dos pasos seguidos en el mismo sitio y con el mismo personaje
  * son una sola parada.
  */
