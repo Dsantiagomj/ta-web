@@ -17,6 +17,7 @@ import {
   findPublishedGuideLinks,
   findQuestGiver,
 } from '@/lib/guides/queries'
+import { readGuideRoute } from '@/lib/guides/route-read'
 import { cachedDoc, sitePayload } from '@/lib/site/cached-read'
 import type { PreviewOptions } from '@/lib/site/read-access'
 import { readZoneBackground } from '@/lib/zones/read'
@@ -27,7 +28,7 @@ export async function readGuide(slug: string, options: PreviewOptions = {}) {
   if (!guide) return null
   const quest = typeof guide.quest === 'object' && guide.quest ? guide.quest : null
   const questId = quest?.id ?? null
-  const [links, giver, next, achievement, dungeonBosses, zoneBackground, noteItems, shared] =
+  const [links, giver, next, achievement, dungeonBosses, zoneBackground, noteItems, shared, route] =
     await Promise.all([
       findPublishedGuideLinks(payload, prerequisiteQuestIds(guide)),
       findQuestGiver(payload, questGiverId(guide)),
@@ -45,6 +46,8 @@ export async function readGuide(slug: string, options: PreviewOptions = {}) {
       readNoteItems(payload, guideNoteNames(guide)),
       // Las misiones que el juego pide junto con la suya y que explica esta sola guía.
       readSharedQuests(payload, questId === null ? [] : [questId]),
+      // Por dónde pasa: sale aquí porque las etapas de la misión no se guardan en la caché.
+      readGuideRoute(payload, guide),
     ])
   const marks = quest?.dofusId == null ? null : guideQuestIds(quest.dofusId, shared)
   // unstable_cache guarda JSON: los jefes y los objetos de las notas van como pares y se
@@ -58,6 +61,7 @@ export async function readGuide(slug: string, options: PreviewOptions = {}) {
     dungeonBosses: [...dungeonBosses],
     noteItems: [...noteItems],
     zoneBackground,
+    route,
     ...(marks?.allQuests && { sharedQuests: marks.questIds }),
   })
 }

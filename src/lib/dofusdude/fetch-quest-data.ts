@@ -106,9 +106,16 @@ export async function fetchDofusdudeData(
   )
   // Cada subzona está en un solo mundo (las 560 de la 3.8.4.9): lo dicen sus mapas de exterior.
   const worldOf = new Map<number, number>()
-  for (const { subAreaId, worldMap } of maps.values()) {
+  const positionsOf = new Map<number, { x: number; y: number }[]>()
+  for (const { subAreaId, worldMap, posX, posY } of maps.values()) {
     if (subAreaId != null && worldMap != null && worldMap !== INTERIOR_WORLD) {
       worldOf.set(subAreaId, worldMap)
+      if (posX == null || posY == null) continue
+      const positions = positionsOf.get(subAreaId) ?? []
+      // Varios mapas comparten posición (las cuevas, un piso): basta una.
+      if (!positions.some(({ x, y }) => x === posX && y === posY)) {
+        positionsOf.set(subAreaId, [...positions, { x: posX, y: posY }])
+      }
     }
   }
 
@@ -295,6 +302,7 @@ export async function fetchDofusdudeData(
       name,
       areaId: row.areaId,
       worldId: worldOf.get(row.id) ?? null,
+      positions: positionsOf.get(row.id) ?? [],
     })),
     areas: await readNamed('areas', [], (row, name) => ({ id: row.id, name })),
     achievements: await readNamed(

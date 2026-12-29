@@ -117,6 +117,16 @@ export const SubAreas: CollectionConfig = {
       },
     },
     {
+      name: 'positions',
+      label: 'Posiciones',
+      type: 'textarea',
+      admin: {
+        readOnly: true,
+        description:
+          'Las de sus mapas de exterior, como 4,-19: de ellas sale el sitio de cada parada en la ruta de una guía.',
+      },
+    },
+    {
       name: 'refreshedAt',
       label: 'Actualizado el',
       type: 'date',

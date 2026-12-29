@@ -1,0 +1,202 @@
+import { describe, expect, it } from 'vitest'
+
+import type { GuideContent, GuideStep } from '@/lib/guides/page'
+import { guideRoute, positionsText, routeSteps, type RouteSubArea } from '@/lib/guides/route'
+
+// La ruta de la misión (DESIGN.md, Quest route): una parada por paso con coordenadas, con quién
+// te espera y en qué mapa del mundo está.
+
+const paragraph = (text: string) => ({
+  kind: 'richText' as const,
+  key: text,
+  content: {
+    root: { type: 'root', children: [{ type: 'paragraph', children: [{ type: 'text', text }] }] },
+  } as never,
+})
+const step = (text: string, coordinates?: { x: number; y: number }): GuideStep => ({
+  key: text,
+  ...(coordinates && { coordinates }),
+  blocks: text ? [paragraph(text)] : [],
+})
+const content = (...steps: GuideStep[]): GuideContent => ({ intro: [], steps, outro: [] })
+
+const image = (name: string) => ({ src: `/${name}.webp`, width: 1000, height: 1000 })
+const subArea = (
+  dofusId: number,
+  name: string,
+  worldId: number | null,
+  positions: [number, number][],
+): RouteSubArea => ({
+  dofusId,
+  name,
+  worldId,
+  positions: positionsText(positions.map(([x, y]) => ({ x, y }))),
+})
+const ASTRUB = subArea(95, 'Ciudad de Astrub', 1, [
+  [4, -19],
+  [5, -19],
+  [2, 1],
+])
+const PANDALA = subArea(942, 'Pueblo de Pandala', 1, [
+  [20, -27],
+  [22, -27],
+])
+const XELORIUM = subArea(838, 'Caminos del Ayer', 15, [
+  [2, 7],
+  [2, 1],
+])
+const TEMPLO = subArea(300, 'Templo de Astrub', null, [])
+const npc = (dofusId: number, name: string, render = true) => ({
+  dofusId,
+  name,
+  ...(render && { image: image(name) }),
+})
+const FALLANSTER = npc(1, 'Fallanster')
+const SURIVITNA = npc(2, 'Surivitna')
+const CHONAYU = npc(3, 'Chonayu')
+
+const route = (
+  steps: GuideStep[],
+  quest: Parameters<typeof guideRoute>[0]['quest'] = null,
+  {
+    npcs = [FALLANSTER, SURIVITNA, CHONAYU],
+    subAreas = [ASTRUB, PANDALA, XELORIUM, TEMPLO],
+  }: { npcs?: ReturnType<typeof npc>[]; subAreas?: RouteSubArea[] } = {},
+) => guideRoute({ steps: routeSteps(content(...steps)), quest, npcs, subAreas })
+
+const objective = (
+  x: number,
+  y: number,
+  npcId: number | null,
+  subAreaId: number | null = null,
+) => ({
+  x,
+  y,
+  npcId,
+  subAreaId,
+})
+
+describe('routeSteps', () => {
+  it('de cada paso, su posición: la del panel y, si no, la primera de su texto', () => {
+    const steps = routeSteps(
+      content(
+        step('Habla con Fallanster [4,-19] y luego ve a [5,-19].'),
+        step('Sin posición.'),
+        step('Vuelve por [20,-27].', { x: 22, y: -27 }),
+      ),
+    )
+    expect(steps.map(({ step: at, x, y }) => [at, x, y])).toEqual([
+      [0, 4, -19],
+      [2, 22, -27],
+    ])
+  })
+})
+
+describe('guideRoute', () => {
+  it('una guía con una sola posición no tiene ruta', () => {
+    expect(route([step('Ve a [4,-19].'), step('Vuelve a [4,-19].')])).toBeNull()
+    expect(route([step('Sin posiciones.')])).toBeNull()
+  })
+
+  it('en cada parada está quien la misión pone ahí; en la primera, quien la da', () => {
+    const stops = route([step('Empieza en [4,-19].'), step('Ve a [20,-27].')], {
+      startPositions: [{ npcId: 1, x: 4, y: -19, subAreaId: 95 }],
+      stages: [{ objectives: [objective(20, -27, 2, 942)] }],
+    })
+    expect(stops).toEqual([
+      {
+        step: 0,
+        x: 4,
+        y: -19,
+        world: 1,
+        place: 'Ciudad de Astrub',
+        npc: 'Fallanster',
+        image: image('Fallanster'),
+      },
+      {
+        step: 1,
+        x: 20,
+        y: -27,
+        world: 1,
+        place: 'Pueblo de Pandala',
+        npc: 'Surivitna',
+        image: image('Surivitna'),
+      },
+    ])
+  })
+
+  it('con dos personajes en el mismo mapa, el que nombra el paso; si no nombra, el que toca', () => {
+    const stages = [
+      { objectives: [objective(20, -27, 2, 942)] },
+      { objectives: [objective(20, -27, 3, 942)] },
+    ]
+    const names = (...texts: string[]) =>
+      route(
+        texts.map((text) => step(text)),
+        { stages },
+      )?.map((stop) => stop.npc)
+    expect(names('Ve a [4,-19].', 'Habla con CHONAYÚ en [20,-27].')).toEqual([undefined, 'Chonayu'])
+    expect(names('Ve a [20,-27].', 'Ve a [4,-19].', 'Vuelve a [20,-27].')).toEqual([
+      'Surivitna',
+      undefined,
+      'Chonayu',
+    ])
+  })
+
+  it('una posición que la misión no trae dice el sitio con las posiciones de las subzonas', () => {
+    const stops = route([step('Ve a [5,-19].'), step('Ve a [22,-27].')])
+    expect(stops?.map(({ place, world, npc: who }) => [place, world, who])).toEqual([
+      ['Ciudad de Astrub', 1, undefined],
+      ['Pueblo de Pandala', 1, undefined],
+    ])
+  })
+
+  it('una posición que está en varios mundos es la del mundo de la parada anterior; de entrada, los Doce', () => {
+    const stages = [{ objectives: [objective(2, 7, null, 838)] }]
+    const worlds = (...texts: string[]) =>
+      route(
+        texts.map((text) => step(text)),
+        { stages },
+      )?.map((stop) => stop.world)
+    expect(worlds('Ve a [2,1].', 'Entra en [2,7].', 'Sigue a [2,1].', 'Sal a [4,-19].')).toEqual([
+      1, 15, 15, 1,
+    ])
+  })
+
+  it('un interior no dice su mundo: lo da su posición, y el sitio sigue siendo el interior', () => {
+    const stops = route([step('Entra en [4,-19].'), step('Ve a [22,-27].')], {
+      stages: [{ objectives: [objective(4, -19, null, 300)] }],
+    })
+    expect(stops?.[0]).toMatchObject({ place: 'Templo de Astrub', world: 1 })
+  })
+
+  it('entre dos subzonas del mismo mapa, la que nombra la misión y, si no, la más grande', () => {
+    const corner = subArea(7, 'Rincón', 1, [[4, -19]])
+    const subAreas = [corner, ASTRUB, PANDALA]
+    const steps = [step('Ve a [4,-19].'), step('Ve a [22,-27].')]
+    expect(route(steps, null, { subAreas })?.[0]?.place).toBe('Ciudad de Astrub')
+    const quest = { stages: [{ objectives: [objective(9, 9, null, 7)] }] }
+    expect(route(steps, quest, { subAreas })?.[0]?.place).toBe('Rincón')
+  })
+
+  it('sin personaje dibujado, la parada enseña el paisaje de su subzona', () => {
+    const background = image('pandala')
+    const subAreas = [ASTRUB, { ...PANDALA, background }]
+    const quest = { stages: [{ objectives: [objective(20, -27, 2, 942)] }] }
+    const steps = [step('Ve a [4,-19].'), step('Ve a [20,-27].')]
+    expect(route(steps, quest, { subAreas })?.[1]).not.toHaveProperty('scene')
+    const flat = route(steps, quest, { subAreas, npcs: [npc(2, 'Surivitna', false)] })
+    expect(flat?.[1]).toMatchObject({ npc: 'Surivitna', scene: background })
+    expect(flat?.[1]).not.toHaveProperty('image')
+  })
+
+  it('dos pasos seguidos en el mismo sitio y con el mismo personaje son una parada', () => {
+    const stops = route([step('Ve a [4,-19].'), step('Sigue en [4,-19].'), step('Ve a [5,-19].')])
+    expect(stops?.map((stop) => stop.step)).toEqual([0, 2])
+  })
+
+  it('una posición que no está en ningún mapa conocido sigue en el mundo de antes, sin nombre', () => {
+    const stops = route([step('Ve a [2,7].'), step('Ve a [90,90].')])
+    expect(stops?.[1]).toEqual({ step: 1, x: 90, y: 90, world: 15 })
+  })
+})

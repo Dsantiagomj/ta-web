@@ -44183,6 +44183,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "positions": {
+          "name": "positions",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "refreshed_at": {
           "name": "refreshed_at",
           "type": "timestamp(3) with time zone",
@@ -53855,6 +53861,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "1eff2da7-1c13-418c-9b9a-5147bcc4fc99",
+  "id": "76e39555-e45d-4e98-ab9c-a371a7f20468",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

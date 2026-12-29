@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
 import type { Subarea } from '../../payload-types'
+import { positionsText } from '../guides/route'
 import { spanish } from './map-quest'
 import { DEFAULT_WRITE_CONCURRENCY, refreshCatalog, type UpsertCounts } from './refresh-quests'
 import type { RawArea, RawSubArea } from './types'
@@ -18,6 +19,7 @@ interface MappedSubArea {
   areaDofusId: number | null
   areaName: string | null
   worldId: number | null
+  positions: string | null
 }
 
 /** Lo que el script escribe en una subzona, salvo la fecha de refresco. */
@@ -28,6 +30,7 @@ function stored(doc: Subarea): MappedSubArea {
     areaDofusId: doc.areaDofusId ?? null,
     areaName: doc.areaName ?? null,
     worldId: doc.worldId ?? null,
+    positions: doc.positions ?? null,
   }
 }
 
@@ -48,6 +51,7 @@ export async function refreshSubAreas(
     areaDofusId: raw.areaId ?? null,
     areaName: raw.areaId == null ? null : (areas.get(raw.areaId) ?? null),
     worldId: raw.worldId ?? null,
+    positions: positionsText(raw.positions ?? []) || null,
   }))
   const { counts } = await refreshCatalog<MappedSubArea, Subarea>(
     payload,
