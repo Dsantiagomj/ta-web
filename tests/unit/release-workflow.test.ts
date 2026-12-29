@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
@@ -112,6 +113,29 @@ describe('release.yml despliega la tarea semanal con la web', () => {
       expect(job.steps[0].env?.TRIGGERING_ACTOR).toBe('${{ github.triggering_actor }}')
     },
   )
+})
+
+describe('release.yml solo sale de main o de la rama de su versión', () => {
+  const check = workflow.jobs.release.steps.find((step) => /GITHUB_REF/.test(step.run ?? ''))
+  const runsFrom = (ref: string, version: string) =>
+    spawnSync('bash', ['-e', '-c', check?.run ?? 'exit 2'], {
+      env: { ...process.env, GITHUB_REF: ref, VERSION: version, GITHUB_OUTPUT: '/dev/null' },
+    }).status === 0
+
+  it.each([
+    ['refs/heads/main', true],
+    ['refs/heads/release/v1.39.0', true],
+    ['refs/heads/release/v1.40.0', false],
+    ['refs/heads/release/v1.39.0-otra', false],
+    ['refs/heads/feat/guia-viva', false],
+    ['refs/tags/v1.39.0', false],
+  ])('la 1.39.0 desde %s: %s', (ref, allowed) => {
+    expect(runsFrom(ref, '1.39.0')).toBe(allowed)
+  })
+
+  it('una versión que no es semver no sale ni de main', () => {
+    expect(runsFrom('refs/heads/main', 'v1.39')).toBe(false)
+  })
 })
 
 describe('release.yml solo etiqueta lo que pasó las pruebas', () => {
