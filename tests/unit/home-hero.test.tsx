@@ -60,8 +60,8 @@ describe('el hero de la portada', () => {
     expect(markup).toMatch(/<p class="sr-only" role="status"><\/p>/)
   })
 
-  it('va siempre en Amakna oscuro: el cielo de detrás es de noche', () => {
-    expect(hero()).toMatch(/<section class="hero"[^>]* data-theme="amakna" data-mode="dark">/)
+  it('sigue el tema y el modo de la página: el cielo es de noche o de día', () => {
+    expect(hero()).not.toMatch(/data-(theme|mode)/)
   })
 })
 

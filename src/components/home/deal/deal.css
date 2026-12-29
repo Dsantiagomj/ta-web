@@ -125,6 +125,37 @@
   text-transform: uppercase;
 }
 
+/* De día: la misma isla con más luz, el círculo blanco y la pregunta en tinta. */
+[data-mode='light'] {
+  .deal__map {
+    filter: brightness(1.03) saturate(1.05);
+  }
+
+  .deal__rune {
+    border-color: #fff;
+  }
+
+  .deal__rune i {
+    background: #fff;
+  }
+
+  .deal__glow {
+    background: radial-gradient(
+      closest-side,
+      rgb(255 247 220 / 0.65),
+      rgb(255 233 168 / 0.28) 45%,
+      transparent
+    );
+  }
+
+  .deal__title {
+    color: #0d3b47;
+    text-shadow:
+      0 0 0.35em rgb(240 250 252 / 0.95),
+      0 0 0.9em rgb(240 250 252 / 0.8);
+  }
+}
+
 /* ---------- las cartas ---------- */
 
 /* Su sitio en la mesa: en el móvil, en filas (--row y --col, de Deal.tsx). */

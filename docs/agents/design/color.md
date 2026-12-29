@@ -54,7 +54,7 @@ Roles:
 | `--color-accent-2` | Lilita One featured numbers, tag pills (outline) |
 | `--color-btn`, `--color-btn-hi` | the fill of the primary button and its hover fill (option D): the home «Buscar», the header scenes' link, the Dofus index filter's indicator, the checklist's «Siguiente» and «Completar» |
 | `--color-btn-ink` | text and icons on `btn` and `btn-hi` |
-| `--color-chip`, `--color-chip-hi` | the fill of pills such as the header search, the strip of the theme picker's swatches, and its hover fill; text on them is `ink` |
+| `--color-chip`, `--color-chip-hi` | the fill of pills, the strip of the theme picker's swatches, and its hover fill; text on them is `ink` |
 | `--color-bar` | the header bar and the theme picker's swatch behind the hat: the page's background since 2026-12-29, so the bar and the page are one surface |
 
 Focus rings use `--color-ink` (at least 13:1 on bg in every mode) unless the control copies something or is a checkbox, whose ring is `--color-accent` (Accessibility).
