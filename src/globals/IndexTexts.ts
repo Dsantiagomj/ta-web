@@ -144,7 +144,7 @@ export const IndexTexts: GlobalConfig = {
           label: s.tabs.checklists,
           description: s.checklistsDescription,
           fields: [
-            copyField('eyebrow', s.eyebrow, d.checklists.eyebrow),
+            copyField('eyebrow', s.eyebrow, d.checklists.eyebrow, { retired: true }),
             copyField('title', s.title, d.checklists.title),
             copyField('lead', s.lead, d.checklists.lead, { long: true }),
             copyField('empty', s.empty, d.checklists.empty, { long: true }),

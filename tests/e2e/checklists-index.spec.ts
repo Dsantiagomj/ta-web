@@ -5,7 +5,6 @@ import { MODES } from '../../src/lib/theme/theme.ts'
 import { seedCards } from './seed/checklist-cards.ts'
 import { seedChecklists } from './seed/checklists.ts'
 import { indexChecklists as cl } from './seed/checklists-index.ts'
-import { seedDofus } from './seed/dofus-guides.ts'
 import { seedGuide } from './seed/guides.ts'
 
 // El índice /checklists y las checklists del menú, sobre las que siembra scripts/seed-e2e.ts
@@ -19,10 +18,6 @@ async function axe(page: Page, selector?: string) {
   return results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((n) => n.target) }))
 }
 
-/**
- * Sigue un enlace a una checklist Publicada y comprueba que su página responde 200 y es la
- * suya (su h1).
- */
 /** Dofus de los Hielos: la Publicada entre las tres primeras del menú (Silvestre, Ocre, Hielos). */
 const menuPublished = {
   slug: seedChecklists.hielos.slug,
@@ -30,6 +25,10 @@ const menuPublished = {
   title: new RegExp(seedChecklists.hielos.name),
 }
 
+/**
+ * Sigue un enlace a una checklist Publicada y comprueba que su página responde 200 y es la
+ * suya (su h1).
+ */
 async function followToChecklist(
   page: Page,
   link: Locator,
@@ -52,8 +51,17 @@ async function ready(page: Page, url: string) {
   await expect(page.locator('[data-site-header][data-ready]')).toHaveCount(1)
 }
 
+/** La ventana de una checklist, por su slug. */
+const windowOf = (page: Page, slug: string) => page.locator(`[data-window="${slug}"]`)
+const loads = async (img: Locator) => {
+  await img.scrollIntoViewIfNeeded()
+  await expect
+    .poll(() => img.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth))
+    .toBeGreaterThan(0)
+}
+
 test.describe('índice de las checklists', () => {
-  test('el título y un cartel por checklist publicada, en el orden de Torre (Ocre 2, Nebuloso 3, Jyfus 4), con la «???» al final', async ({
+  test('el título y una ventana por checklist publicada, en el orden de la portada y luego el de Torre, con la «???» al final', async ({
     page,
   }) => {
     const response = await page.goto('/checklists')
@@ -62,139 +70,68 @@ test.describe('índice de las checklists', () => {
     // Ninguna cifra en el título ni en la entradilla.
     await expect(page.locator('.ck-hero')).not.toContainText(/\d/)
 
-    const grid = page.locator('[data-checklist-grid]')
-    const names = await grid.locator('.poster__name').allTextContents()
-    const order = [cl.legacy.name, cl.published.name, cl.preparing.name].map((name) =>
-      names.indexOf(name),
-    )
-    expect(order.every((i) => i >= 0)).toBe(true)
-    expect(order).toEqual([...order].sort((a, b) => a - b))
-    // El borrador no sale; la «???» va la última.
+    const list = page.getByRole('list', { name: 'Checklists', exact: true })
+    const names = await list.locator('.vt__name b').allTextContents()
+    expect(names.slice(0, 5)).toEqual([
+      'Dofus Silvestre',
+      'Rush de todos los Dofus',
+      'Dofus de los Hielos',
+      'Dofus Ocre',
+      'Dofus Nebuloso',
+    ])
+    // Las que no están en la portada, con el nombre del panel. El borrador no sale.
+    expect(names).toContain(cl.preparing.name)
     expect(names).not.toContain(cl.draft.name)
     expect(names.at(-1)).toBe(seedCards.teaser.text)
-
-    // La Publicada abre su página del sitio. Solo el nombre: sin la frase de Torre.
-    const published = grid.getByRole('link', { name: new RegExp(cl.published.name) })
-    await expect(published).toHaveAttribute('href', `/${cl.published.slug}`)
-    await expect(published).not.toContainText(cl.published.description)
-    await expect(published).not.toContainText('En preparación')
   })
 
-  test('el cartel lleva la escena y el PNJ de su ficha, con su encuadre, y el huevo de su Dofus', async ({
-    page,
-  }) => {
+  test('cada ventana lleva su personaje y su sitio, que cargan', async ({ page }) => {
     await page.goto('/checklists')
-    const poster = page.getByRole('link', { name: new RegExp(cl.published.name) })
-    for (const part of ['.poster__art img', '.poster__npc img', '.poster__egg img']) {
-      const img = poster.locator(part)
-      await img.scrollIntoViewIfNeeded()
-      await expect
-        .poll(() => img.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth))
-        .toBeGreaterThan(0)
+    for (const slug of [cl.published.slug, cl.legacy.slug]) {
+      await loads(windowOf(page, slug).locator('.vt__art img'))
+      await loads(windowOf(page, slug).locator('.vt__who img'))
     }
-    const { npcHeight, npcRight, npcTop } = seedCards.npcFit
-    await expect(poster.locator('.poster__npc')).toHaveAttribute(
-      'style',
-      `--npc-h:${npcHeight}%;--npc-r:${npcRight}%;--npc-t:${npcTop}%`,
-    )
-  })
-
-  test('el huevo y el color salen de la guía de su Dofus; el color de la ficha gana', async ({
-    page,
-  }) => {
-    await page.goto('/checklists')
-    const ocre = page.getByRole('link', { name: new RegExp(cl.legacy.name) })
-    await expect(ocre).toHaveAttribute('style', new RegExp(`--egg:${seedDofus.ocre.color}`))
-    const egg = ocre.locator('.poster__egg img')
-    await egg.scrollIntoViewIfNeeded()
-    await expect
-      .poll(() => egg.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth))
-      .toBeGreaterThan(0)
-    const nebuloso = page.getByRole('link', { name: new RegExp(cl.published.name) })
-    await expect(nebuloso).toHaveAttribute('style', new RegExp(`--egg:${seedCards.nebulosoColor}`))
-  })
-
-  test('con la guía de su Dofus en borrador, el cartel va sin huevo ni color', async ({ page }) => {
-    await page.goto('/checklists')
-    const hielos = page.getByRole('link', { name: new RegExp(seedCards.hielosGuide.name) })
-    await expect(hielos).toBeVisible()
-    await expect(hielos.locator('.poster__egg')).toHaveCount(0)
-    expect((await hielos.getAttribute('style')) ?? '').not.toContain(seedCards.hielosGuide.color)
   })
 
   test('una Publicada lleva a su página, que responde', async ({ page }) => {
     await page.goto('/checklists')
-    await followToChecklist(
-      page,
-      page
-        .locator('[data-checklist-grid]')
-        .getByRole('link', { name: new RegExp(cl.published.name) }),
-    )
+    const window = windowOf(page, cl.published.slug)
+    await window.hover()
+    await expect(window).toHaveClass(/is-on/)
+    await followToChecklist(page, window.getByRole('link'))
   })
 
-  test('una En preparación con su checklist antigua la enlaza como un cartel más, sin avisos', async ({
+  test('una En preparación con su checklist antigua la enlaza como una más, sin avisos', async ({
     page,
   }) => {
     await page.goto('/checklists')
-    const legacy = page.getByRole('link', { name: new RegExp(cl.legacy.name) })
-    await expect(legacy).toHaveAttribute('href', cl.legacy.legacyHref)
+    const legacy = windowOf(page, cl.legacy.slug)
+    await expect(legacy.getByRole('link')).toHaveAttribute('href', cl.legacy.legacyHref)
     await expect(legacy).not.toContainText('En preparación')
     await expect(legacy).not.toContainText('web anterior')
     await expect(legacy.locator('[data-poster-progress]')).toHaveCount(0)
-    // El huevo sale de la guía de su Dofus y carga.
-    const egg = legacy.locator('.poster__egg img')
-    await egg.scrollIntoViewIfNeeded()
-    await expect
-      .poll(() => egg.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth))
-      .toBeGreaterThan(0)
   })
 
-  test('una En preparación sin checklist antigua sale apagada, sin enlace, con su píldora', async ({
+  test('una En preparación sin checklist antigua sale apagada, sin enlace, y lo dice', async ({
     page,
   }) => {
     await page.goto('/checklists')
-    const card = page.locator('.poster', { hasText: cl.preparing.name })
-    await expect(card).toHaveAttribute('aria-disabled', 'true')
-    await expect(card.locator('.poster__badge')).toHaveText('En preparación')
-    await expect(page.getByRole('link', { name: new RegExp(cl.preparing.name) })).toHaveCount(0)
+    const off = page.locator('.vt__p--off', { hasText: cl.preparing.name })
+    await expect(off.locator('[aria-disabled="true"]')).toContainText('En preparación')
+    await expect(off.getByRole('link')).toHaveCount(0)
   })
 
-  test('la «???» no enlaza ni se inclina, con su etiqueta y su texto del panel', async ({
-    page,
-  }) => {
+  test('la «???» no enlaza, con su etiqueta y su texto del panel', async ({ page }) => {
     await page.goto('/checklists')
-    const soon = page.locator('.poster--soon')
-    await expect(soon.locator('.poster__badge')).toHaveText(seedCards.teaser.label)
-    await expect(soon.locator('.poster__name')).toHaveText(seedCards.teaser.text)
-    await expect(soon.locator('a')).toHaveCount(0)
-    await expect(soon).not.toHaveAttribute('data-tilt')
+    const soon = page.locator('.vt__p--soon')
+    await expect(soon).toContainText(seedCards.teaser.label)
+    await expect(soon).toContainText(seedCards.teaser.text)
+    await expect(soon.getByRole('link')).toHaveCount(0)
   })
-
-  // Sin hueco bajo los carteles: el índice mide lo que ocupa y el pie va justo después (antes
-  // ocupaba la pantalla entera y en escritorio dejaba un hueco oscuro bajo la fila).
-  for (const viewport of [
-    { width: 1440, height: 900 },
-    { width: 1920, height: 1080 },
-  ]) {
-    test(`el pie sigue a los carteles sin un hueco a ${viewport.width}px`, async ({ page }) => {
-      await page.setViewportSize(viewport)
-      await page.goto('/checklists')
-      const rowBottom = await page
-        .locator('[data-checklist-grid]')
-        .evaluate((el) => el.getBoundingClientRect().bottom)
-      const footerTop = await page
-        .locator('footer')
-        .first()
-        .evaluate((el) => el.getBoundingClientRect().top)
-      // El margen inferior del índice, unos 48px.
-      expect(footerTop - rowBottom).toBeGreaterThanOrEqual(0)
-      expect(footerTop - rowBottom).toBeLessThan(80)
-    })
-  }
 
   // El LCP (DESIGN.md, Performance budgets). En un móvil el pie entra en la primera pantalla y
-  // la cara de Torre, diferida, llega tarde. Se ve más pequeña que el huevo de un cartel o la
-  // entradilla, pero con un `filter` Chrome la contaba como un recuadro mayor y pasaba a ser el
+  // la cara de Torre, diferida, llega tarde. Se ve más pequeña que el paisaje de una ventana o
+  // la entradilla, pero con un `filter` Chrome la contaba como un recuadro mayor y pasaba a ser el
   // LCP (3,6 s en Lighthouse CI). Su sombra es un degradado detrás, sin `filter`. Tampoco el zaap,
   // que entra con un fundido. El título del pie sí puede serlo: es texto y sale con la primera
   // pintura.
@@ -239,56 +176,87 @@ test.describe('índice de las checklists', () => {
     }
   })
 
-  test('los dos primeros carteles cargan su escena y su huevo con prioridad, sin diferir', async ({
+  test('las dos primeras ventanas cargan su paisaje con prioridad; las demás, en diferido', async ({
     page,
   }) => {
     await page.goto('/checklists')
-    const priority = page.locator(
-      '[data-checklist-grid] > li:nth-child(-n+2) :is(.poster__art, .poster__egg) img',
-    )
-    for (const img of await priority.all()) {
-      await expect(img).toHaveAttribute('fetchpriority', 'high')
-      await expect(img).not.toHaveAttribute('loading', 'lazy')
+    const art = page.locator('[data-windows] .vt__art img')
+    await expect(art.nth(0)).toHaveAttribute('fetchpriority', 'high')
+    await expect(art.nth(1)).toHaveAttribute('fetchpriority', 'high')
+    for (const img of (await art.all()).slice(2)) {
+      await expect(img).toHaveAttribute('loading', 'lazy')
     }
-    expect(await priority.count()).toBeGreaterThan(0)
-    const later = page.locator('[data-checklist-grid] > li:nth-child(n+3) .poster__art img')
-    for (const img of await later.all()) await expect(img).toHaveAttribute('loading', 'lazy')
   })
 
-  test.describe('con el ratón', () => {
+  test.describe('en el escritorio', () => {
     test.use({ viewport: { width: 1440, height: 900 } })
 
-    test('el cartel se inclina hacia el puntero y vuelve al salir', async ({ page }) => {
+    test('con el ratón encima, o con el foco, se abre la suya y se cierra la otra', async ({
+      page,
+    }) => {
       await page.goto('/checklists')
-      const poster = page.getByRole('link', { name: new RegExp(cl.published.name) })
-      await poster.scrollIntoViewIfNeeded()
-      const box = (await poster.boundingBox())!
-      await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.1)
-      await expect(poster).toHaveClass(/is-tilted/)
-      await expect(poster).toHaveAttribute('style', /rotateY\(\d/)
-      await page.mouse.move(0, 0)
-      await expect(poster).not.toHaveClass(/is-tilted/)
+      const first = page.locator('[data-window]').first()
+      await expect(first).toHaveClass(/is-on/)
+      const nebuloso = windowOf(page, cl.published.slug)
+      await expect(nebuloso.locator('.vt__txt')).toBeHidden()
+      await nebuloso.hover()
+      await expect(nebuloso).toHaveClass(/is-on/)
+      await expect(nebuloso.locator('.vt__txt')).toBeVisible()
+      await expect(first).not.toHaveClass(/is-on/)
+      await expect(first.locator('.vt__txt')).toBeHidden()
+      await first.getByRole('link').focus()
+      await expect(first).toHaveClass(/is-on/)
     })
 
-    test('con movimiento reducido no se inclina', async ({ page }) => {
-      await page.emulateMedia({ reducedMotion: 'reduce' })
+    test('abrir una no mueve la página', async ({ page }) => {
       await page.goto('/checklists')
-      const poster = page.getByRole('link', { name: new RegExp(cl.published.name) })
-      await poster.scrollIntoViewIfNeeded()
-      const box = (await poster.boundingBox())!
-      await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.1)
-      await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.2)
-      await expect(poster).not.toHaveClass(/is-tilted/)
+      const height = () => page.evaluate(() => document.documentElement.scrollHeight)
+      const before = await height()
+      const nebuloso = windowOf(page, cl.published.slug)
+      await nebuloso.hover()
+      await expect(nebuloso.locator('.vt__txt')).toBeVisible()
+      expect(await height()).toBe(before)
     })
   })
 
-  test('el porcentaje del navegador sale en su cartel después de marcar un paso', async ({
-    page,
-  }) => {
+  test.describe('en el móvil', () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+    test('el primer toque abre la ventana y el segundo entra', async ({ page }) => {
+      await page.goto('/checklists')
+      const hielos = windowOf(page, menuPublished.slug)
+      await hielos.locator('.vt__name').tap()
+      await expect(hielos).toHaveClass(/is-on/)
+      await expect(page).toHaveURL(/\/checklists$/)
+      await hielos.locator('.vt__go').first().tap()
+      await expect(page).toHaveURL(new RegExp(`/${menuPublished.slug}$`))
+    })
+
+    test('no se desborda hacia los lados', async ({ page }) => {
+      await page.goto('/checklists')
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+    })
+  })
+
+  test('sin JavaScript queda abierta la primera y las demás son enlaces', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false })
+    try {
+      const page = await context.newPage()
+      await page.goto('/checklists')
+      await expect(page.locator('[data-window]').first().locator('.vt__txt')).toBeVisible()
+      await windowOf(page, cl.published.slug).getByRole('link').click()
+      await expect(page).toHaveURL(new RegExp(`/${cl.published.slug}$`))
+    } finally {
+      await context.close()
+    }
+  })
+
+  test('después de marcar un paso, se abre esa ventana y dice por dónde vas', async ({ page }) => {
     await page.goto('/checklists')
-    const ring = page.locator(`[data-poster-progress="${cl.published.slug}"]`)
+    const window = windowOf(page, cl.published.slug)
     // Sin nada marcado no se enseña nada, ni un 0 %.
-    await expect(ring).toBeHidden()
+    await expect(window.locator('[data-poster-progress]')).toBeHidden()
+    await expect(window.locator('[data-short-pct]')).toBeHidden()
 
     await page.goto(`/${cl.published.slug}`)
     await page
@@ -302,8 +270,10 @@ test.describe('índice de las checklists', () => {
     const expected = (await pct.textContent())!.trim()
 
     await page.goto('/checklists')
-    await expect(ring).toBeVisible()
-    await expect(ring).toContainText(expected)
+    await expect(window).toHaveClass(/is-on/)
+    await expect(window.locator('[data-poster-pct]')).toHaveText(expected)
+    await expect(window.locator('[data-at]')).toHaveText(/^Vas por el paso \d+: ./)
+    await expect(window.getByRole('link')).toContainText(/Seguir en el paso \d+/)
   })
 
   for (const mode of MODES) {
@@ -394,7 +364,7 @@ test.describe('checklists en el menú', () => {
   })
 })
 
-test('lo que piden los carteles lleva el nombre de cada checklist, para el diálogo de importar (UX-14)', async ({
+test('lo que piden las ventanas lleva el nombre de cada checklist, para el diálogo de importar (UX-14)', async ({
   request,
 }) => {
   const response = await request.get('/api/checklists/poster-progress')

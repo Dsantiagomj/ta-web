@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import type { ChecklistIslandData } from '@/lib/checklists/page'
 import {
   posterPct,
+  posterProgress,
   soulsPosterModel,
   stepsPosterModel,
   type StepsPosterModel,
@@ -134,6 +135,22 @@ describe('stepsPosterModel', () => {
       anyOf: island.anyOf,
       completedBy: island.completedBy,
     } satisfies StepsPosterModel)
+  })
+})
+
+describe('posterProgress', () => {
+  const at = (progress: Progress) => posterProgress(progress, stepsPosterModel(island)).next
+
+  it('dice el primer paso sin marcar, desde 1; con todos marcados, ninguno', () => {
+    expect(at(emptyProgress())).toBe(1)
+    expect(at({ ...emptyProgress(), steps: { a: { done: true, at: 1 } } })).toBe(2)
+    expect(at(progresses.at(-1)![1])).toBeUndefined()
+  })
+
+  it('de una de almas, cuántas se tienen de las suyas', () => {
+    const model = { kind: 'souls' as const, slug: 'lista-ocre', souls: [1, 2, 3, 4] }
+    const progress = { ...emptyProgress(), souls: { 1: 1, 3: 1, 99: 1 } }
+    expect(posterProgress(progress, model)).toEqual({ pct: 50, souls: 2 })
   })
 })
 

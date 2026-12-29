@@ -30,7 +30,7 @@ import { TorreTips } from '@/components/game/TorreTips'
 import { VideoFacade } from '@/components/game/VideoFacade'
 import { ZoneBackground } from '@/components/game/ZoneBackground'
 import { DofusBody, DofusParts, DofusSheet } from '@/components/dofus/DofusGuideParts'
-import { ChecklistPosters } from '@/components/checklists/ChecklistsIndex'
+import { Windows } from '@/components/checklists/windows/Windows'
 import { DofusCards } from '@/components/dofus/DofusIndex'
 import { CopyIcon } from '@/components/game/icons'
 import { Amount } from '@/components/ui/Amount'
@@ -418,8 +418,8 @@ export function CatalogSection({ theme, mode }: { theme: Theme; mode: Mode }) {
           </Group>
 
           <Group name="checklists" note={s.notes.checklists} wide>
-            <div className="ck-index w-full !p-0">
-              <ChecklistPosters entries={checklistCards} teaser={checklistTeaserCard} />
+            <div className="ck-index w-full">
+              <Windows entries={checklistCards} teaser={checklistTeaserCard} />
             </div>
           </Group>
 

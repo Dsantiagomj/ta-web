@@ -1,13 +1,16 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { paintProgress, startProgress } from '@/components/checklists/poster-progress-ui'
-import { hasProgress } from '@/components/checklists/posters-ui'
+import {
+  lastWindow,
+  paintProgress,
+  startProgress,
+} from '@/components/checklists/windows/progress-ui'
 import type { PosterProgressModel } from '@/lib/checklists/poster-progress'
 import { emptyProgress, PROGRESS_KEY, type Progress } from '@/lib/checklists/progress/store'
 
-// La isla del índice /checklists sobre el HTML del servidor: el porcentaje de cada cartel, del
-// progreso del navegador. La inclinación de los carteles se prueba en tilt.test.ts.
+// El progreso en los ventanales de /checklists, sobre el HTML del servidor: por dónde vas en cada
+// una, del progreso del navegador. Abrirlas se prueba en checklists-windows-ui.test.ts.
 
 const models: PosterProgressModel[] = [
   {
@@ -26,24 +29,19 @@ const models: PosterProgressModel[] = [
     prereqs: {},
     anyOf: [],
     completedBy: [],
+    labels: ['La llegada', 'El regreso'],
   },
   { kind: 'souls', slug: 'lista-ocre', souls: [1, 2, 3, 4] },
 ]
 
-const html = `
-  <ul>
-    <li><a class="poster" href="/checklist-nebuloso" data-tilt="">
-      <span class="poster__name">Dofus Nebuloso</span>
-      <span class="poster__ring" data-poster-progress="checklist-nebuloso" hidden="">
-        <span data-poster-pct=""></span><span class="sr-only"> hecho</span>
-      </span>
-    </a></li>
-    <li><a class="poster" href="/lista-ocre" data-tilt="">
-      <span class="poster__ring" data-poster-progress="lista-ocre" hidden="">
-        <span data-poster-pct=""></span>
-      </span>
-    </a></li>
-  </ul>`
+const windowHtml = (slug: string, checklist: string) => `
+  <li data-window="${slug}" data-checklist="${checklist}">
+    <span data-poster-progress="${slug}" hidden="">
+      <span data-at=""></span><b data-poster-pct=""></b><span data-go=""></span>
+    </span>
+    <small data-short-pct="${slug}" hidden=""></small>
+  </li>`
+const html = `<ul>${windowHtml('checklist-nebuloso', '7')}${windowHtml('lista-ocre', 'souls')}</ul>`
 
 function storage(progress: Progress | null) {
   const store = new Map<string, string>()
@@ -66,34 +64,41 @@ afterEach(() => {
 const ring = (slug: string) =>
   document.querySelector<HTMLElement>(`[data-poster-progress="${slug}"]`)!
 
-describe('el porcentaje de cada cartel', () => {
-  it('con progreso, lo enseña con un decimal, como su página, y la parte hecha del anillo', () => {
-    const progress = {
-      ...emptyProgress(),
-      steps: { a: { done: true, at: 1 } },
-      souls: { 1: 1, 2: 1, 3: 1, 4: 1 },
-    }
+const text = (slug: string, selector: string) =>
+  ring(slug).closest('li')!.querySelector(selector)!.textContent
+const going = (slug: string) => ring(slug).closest('li')!.dataset.going
+
+describe('por dónde vas en cada ventana', () => {
+  it('con progreso, el paso que toca con su nombre y el porcentaje, como en su página', () => {
+    const progress = { ...emptyProgress(), steps: { a: { done: true, at: 1 } }, souls: { 1: 1 } }
     paintProgress(document, models, storage(progress))
-    const nebuloso = ring('checklist-nebuloso')
-    expect(nebuloso.hidden).toBe(false)
-    expect(nebuloso.querySelector('[data-poster-pct]')!.textContent).toBe('25 %')
-    expect(nebuloso.style.getPropertyValue('--ratio')).toBe('0.25')
-    expect(nebuloso.classList.contains('poster__ring--done')).toBe(false)
-    // Todas las almas: el anillo de hecho.
-    expect(ring('lista-ocre').querySelector('[data-poster-pct]')!.textContent).toBe('100 %')
-    expect(ring('lista-ocre').classList.contains('poster__ring--done')).toBe(true)
+    const slug = 'checklist-nebuloso'
+    expect(ring(slug).hidden).toBe(false)
+    expect(going(slug)).toBe('doing')
+    expect(text(slug, '[data-at]')).toBe('Vas por el paso 2: El regreso')
+    expect(text(slug, '[data-poster-pct]')).toBe('25 %')
+    expect(text(slug, '[data-short-pct]')).toBe('25 %')
+    expect(text(slug, '[data-go]')).toBe('Seguir en el paso 2')
+    expect(ring(slug).style.getPropertyValue('--ratio')).toBe('0.25')
+    expect(text('lista-ocre', '[data-at]')).toBe('Tienes 1 de 4 almas')
+    expect(text('lista-ocre', '[data-go]')).toBe('Seguir con las almas')
+  })
+
+  it('terminada, lo dice y deja abrirla', () => {
+    const progress = { ...emptyProgress(), souls: { 1: 1, 2: 1, 3: 1, 4: 1 } }
+    paintProgress(document, models, storage(progress))
+    expect(going('lista-ocre')).toBe('done')
+    expect(text('lista-ocre', '[data-at]')).toBe('La terminaste.')
+    expect(text('lista-ocre', '[data-poster-pct]')).toBe('100 %')
+    expect(text('lista-ocre', '[data-go]')).toBe('Abrir la checklist')
   })
 
   it('sin nada marcado, nada: ni un 0 %', () => {
     paintProgress(document, models, storage(emptyProgress()))
-    expect(ring('checklist-nebuloso').hidden).toBe(true)
-    expect(ring('lista-ocre').hidden).toBe(true)
-  })
-
-  it('el motor solo se carga si el navegador guarda progreso', () => {
-    expect(hasProgress(storage(null))).toBe(false)
-    expect(hasProgress(storage(emptyProgress()))).toBe(true)
-    expect(hasProgress(null)).toBe(false)
+    for (const slug of ['checklist-nebuloso', 'lista-ocre']) {
+      expect(ring(slug).hidden).toBe(true)
+      expect(going(slug)).toBeUndefined()
+    }
   })
 
   it('sin localStorage (modo privado estricto), nada y sin errores', () => {
@@ -103,9 +108,30 @@ describe('el porcentaje de cada cartel', () => {
       },
       setItem: () => {},
     }
-    expect(hasProgress(blocked)).toBe(false)
     paintProgress(document, models, blocked)
     expect(ring('checklist-nebuloso').hidden).toBe(true)
+    expect(lastWindow(document, blocked)).toBeUndefined()
+  })
+})
+
+describe('la última que marcaste', () => {
+  const quest = (at: number, c?: number) => ({ o: 'done' as const, at, ...(c && { by: { c } }) })
+  const last = (progress: Partial<Progress>) =>
+    lastWindow(document, storage({ ...emptyProgress(), ...progress }))
+
+  it('es la de la marca más reciente, de misión o de alma', () => {
+    expect(last({ quests: { 10: quest(5, 7) }, souls: { 1: 3 } })).toBe('checklist-nebuloso')
+    expect(last({ quests: { 10: quest(5, 7) }, souls: { 1: 9 } })).toBe('lista-ocre')
+  })
+
+  it('sin Premium, la que dice su clave', () => {
+    expect(last({ quests: { '7:10': quest(5) }, souls: { 1: 3 } })).toBe('checklist-nebuloso')
+  })
+
+  it('ninguna sin marcas, con una de su guía o de una que no está en el índice', () => {
+    expect(last({})).toBeUndefined()
+    expect(last({ quests: { 10: quest(5) } })).toBeUndefined()
+    expect(last({ quests: { 10: quest(5, 99) } })).toBeUndefined()
   })
 })
 

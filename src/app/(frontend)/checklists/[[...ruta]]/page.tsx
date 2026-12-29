@@ -5,6 +5,7 @@ import { CHECKLISTS_INDEX_PATH } from '@/lib/checklists/path'
 import { indexMetadata } from '@/lib/site-copy/metadata'
 
 import {
+  loadChecklistRoutes,
   loadChecklists,
   loadChecklistTeaser,
   loadIndexTexts,
@@ -27,15 +28,18 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * El índice de las checklists (DESIGN.md, Checklists index), con la misma lectura en caché
- * que el menú (loadChecklists) y la tarjeta «???». El porcentaje de cada cartel lo pide la
- * isla, solo si el navegador tiene progreso (GET /api/checklists/poster-progress).
+ * que el menú (loadChecklists), por dónde pasa cada una y la tarjeta «???». Por dónde vas lo pide
+ * la isla, solo si el navegador tiene progreso (GET /api/checklists/poster-progress).
  */
 export default async function ChecklistsPage({ params }: { params: IndexParams }) {
   await onlyIndex(params)
-  const [entries, teaser, texts] = await Promise.all([
+  const [entries, routes, teaser, texts] = await Promise.all([
     loadChecklists(),
+    loadChecklistRoutes(),
     loadChecklistTeaser(),
     loadIndexTexts(),
   ])
-  return <ChecklistsIndex entries={entries} teaser={teaser} texts={texts.checklists} />
+  return (
+    <ChecklistsIndex entries={entries} routes={routes} teaser={teaser} texts={texts.checklists} />
+  )
 }

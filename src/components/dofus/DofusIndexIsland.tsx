@@ -47,8 +47,7 @@ function applyFilter(query: string, filter: DofusFilter): number {
 /**
  * El buscador y los filtros del índice (Todos, Primordiales, Evento). Solo existen con
  * JavaScript; el aviso de cuántas quedan habla solo mientras hay una búsqueda o un filtro.
- * También inclina hacia el ratón las tarjetas publicadas (data-tilt), como los carteles de
- * /checklists.
+ * También inclina hacia el ratón las tarjetas publicadas (data-tilt).
  */
 export function DofusIndexIsland({ filters }: { filters: DofusFilter[] }) {
   // Las tarjetas que pinta el servidor y los eventos del puntero sobre ellas.

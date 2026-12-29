@@ -7,8 +7,15 @@ import { objectiveStrings } from './objective-strings'
 // «Portada e índices» (src/lib/site-copy/defaults.ts).
 export const checklistIndexStrings = {
   preparing: 'En preparación',
-  /** Tras el porcentaje del cartel, para el lector de pantalla: «25 % hecho». */
-  done: ' hecho',
+  list: 'Checklists',
+  guest: 'Sin cuenta, el progreso se guarda en tu navegador.',
+  start: 'Empezar',
+  /** Cuánto mide: «300 pasos, desde Incarnam», «337 almas, por etapas». */
+  size: (kind: 'steps' | 'souls', size: number, slug: string) =>
+    kind === 'souls'
+      ? `${size} ${size === 1 ? 'alma' : 'almas'}, por etapas`
+      : `${size} ${size === 1 ? 'paso' : 'pasos'}${slug === 'checklist-progresion' ? ', desde Incarnam' : ''}`,
+  road: (names: string[]) => `Dofus del camino: ${names.join(', ')}.`,
 } as const
 
 export const checklistStrings = {

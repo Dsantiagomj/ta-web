@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-import { contrastRatio } from '../../src/lib/checklists/poster-ink.ts'
+import { contrastRatio } from '../../src/lib/theme/contrast.ts'
 import { MODES, THEMES } from '../../src/lib/theme/theme.ts'
 import { computedContrast } from './colors.ts'
 import { visualLines } from './meta-lines.ts'
@@ -80,12 +80,9 @@ test.describe('índice de las guías de Dofus', () => {
     await expect(status).toHaveText('Ningún Dofus se llama «zurcarak».')
   })
 
-  test('los antetítulos del índice, de /checklists y de la portada van en el acento y Lexend', async ({
-    page,
-  }) => {
+  test('los antetítulos del índice y de la portada van en el acento y Lexend', async ({ page }) => {
     for (const [path, selector] of [
       ['/guias-dofus', '.dg-eyebrow'],
-      ['/checklists', '.ck-eyebrow'],
       ['/', '.hero__eyebrow'],
     ]) {
       await page.goto(path)
