@@ -9,6 +9,10 @@
 .qnotes > .nt {
   margin-top: 0;
 }
+/* Mientras llegan las notas, el hueco vacío no empuja el paso. */
+.nt:empty {
+  margin-top: 0;
+}
 .nt__add {
   display: inline-flex;
   align-items: center;
