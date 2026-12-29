@@ -85,3 +85,16 @@ export function resultView(
     achievements: [...achievements].flatMap((id) => catalog.achievement.get(id)?.name ?? []),
   }
 }
+
+/** Los grupos de una zona, también los que se vieron y de los que no se leyó ninguna misión. */
+export function groupsOf(
+  { groups, gaps }: Pick<ResultView, 'groups' | 'gaps'>,
+  categories: readonly number[],
+): ResultGroup[] {
+  return categories.flatMap((category): ResultGroup[] => {
+    const read = groups.find((group) => group.category === category)
+    if (read) return [read]
+    const gap = gaps.find((group) => group.category === category)
+    return gap ? [{ category, name: gap.name, lines: [], marked: 0, total: gap.total }] : []
+  })
+}

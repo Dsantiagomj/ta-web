@@ -13,6 +13,38 @@ export const importStrings = {
   quests,
   howTo: {
     title: 'Cómo hacer las capturas',
+    /** La ventana del juego, dibujada. Con sus nombres, como sale en él. */
+    game: {
+      quests: 'Misiones',
+      achievements: 'Logros',
+      tabs: ['En proceso', 'Terminadas', 'Ocultas'],
+      groups: [
+        ['Astrub', 52],
+        ['Bosque Maléfico', 4],
+        ['Isla de Frigost', 66],
+        ['Isla de Pandala', 21],
+        ['Sufokia', 15],
+      ],
+      open: ['Isla de Frigost', 66],
+      rows: [
+        ['Adopción efímera', 50],
+        ['El destino', 50],
+        ['La fatalidad', 50],
+        ['La rivalidad', 50],
+        ['Todos queremos a Anita', 50],
+        ['Panecillos floreados', 60],
+        ['Minas Anti-personal', 60],
+        ['Caldera de carbón', 60],
+        ['Pobre Kiki', 60],
+        ['Agarra la garrapata', 60],
+        ['Una manitas', 60],
+        ['La tierra banquisa', 70],
+        ['Full contact', 70],
+      ],
+      level: (level: number) => `Niv.${level}`,
+      done: ['Seguir el camino', 'Naturaleza espiritual', 'Lágrimas de piedra'],
+      chain: ['La rivalidad', 'La fatalidad', 'El destino'],
+    },
     /** Lo que va entre «**» sale en negrita. */
     steps: [
       'En Dofus, abre **Misiones** y entra en **Terminadas**.',
@@ -29,15 +61,33 @@ export const importStrings = {
   character: {
     legend: '¿A qué personaje?',
     one: 'Se marcarán en',
+    for: 'Para',
+    change: 'Cambiar',
+    changeLabel: (name: string) => `Para «${name}». Cambiar de personaje`,
+    ready: 'Listo',
+    some: (shown: number, total: number) =>
+      `Salen ${shown} de ${total}. Busca por nombre, clase o servidor.`,
   },
   upload: {
     drop: 'Arrastra aquí tus capturas',
     dropNow: 'Suelta aquí tus capturas',
-    paste: { before: 'O pégalas con', keys: 'Ctrl V', after: 'En español, en PNG, JPG o WebP.' },
+    paste: { before: 'Arrástralas al mapa o pégalas con', keys: 'Ctrl V' },
+    formats: 'En español, en PNG, JPG o WebP.',
     choose: 'Elegir imágenes',
     notImages: 'Eso no es una imagen. Sube PNG, JPG o WebP.',
     repeated: (count: number) =>
       count === 1 ? 'Una captura ya estaba.' : `${count} capturas ya estaban.`,
+  },
+  map: {
+    of: (have: number, total: number) => `${have} de ${total}`,
+    mark: (name: string, have: number, total: number) =>
+      `${name}: ${have < total ? `${have} de ${total} misiones` : quests(have)}`,
+  },
+  zone: {
+    close: 'Cerrar',
+    untick: 'Desmarca la que no hayas hecho.',
+    missing: (have: number, total: number) =>
+      `${have} de ${total}. Para las que faltan, abre el grupo en el juego y sube sus capturas.`,
   },
   captures: {
     title: 'Tus capturas',
@@ -107,7 +157,7 @@ export const importStrings = {
       `${count === 1 ? 'Falta 1 misión' : `Faltan ${count} misiones`} en grupos que no salen en tus capturas.`,
     of: (have: number, total: number) => `${have} de ${total}`,
     list: 'Todas las misiones',
-    listHint: 'Desmarca la que no hayas hecho.',
+    listHint: 'Abre una zona, aquí o en el mapa, y desmarca la que no hayas hecho.',
     otherGroup: 'Otras misiones',
     achievements: 'Logros conseguidos',
     level: (level: number) => `Nivel ${level}`,
@@ -128,10 +178,9 @@ export const importStrings = {
     full: (name: string) => `«${name}» ya no tiene sitio para más progreso.`,
   },
   done: {
-    title: (count: number) =>
-      count === 0
-        ? 'Ya las tenías todas'
-        : `${quests(count)} ${count === 1 ? 'marcada' : 'marcadas'}`,
+    /** Detrás del número. */
+    unit: (count: number) => (count === 1 ? 'misión marcada' : 'misiones marcadas'),
+    allThere: 'Ya las tenías todas',
     body: (name: string) => `Salen hechas en las guías, los logros y las checklists de «${name}».`,
     already: (count: number) =>
       `${count === 1 ? 'Otra ya estaba hecha' : `Otras ${count} ya estaban hechas`} y se quedan como estaban.`,

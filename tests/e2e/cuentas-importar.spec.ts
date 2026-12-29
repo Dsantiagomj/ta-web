@@ -6,6 +6,7 @@ import { newClient } from './fixtures/cuentas-api'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
 import { scripts } from './fixtures/peso'
+import { lintLayout } from './layout-lint'
 import { seedGuide, sharedDungeonGuide } from './seed/guides'
 
 // «Importar desde Dofus» (/cuenta/importar): con Premium, una captura de las misiones terminadas se
@@ -61,6 +62,10 @@ test('con Premium, las misiones de la captura quedan hechas en el personaje eleg
 
   await page.goto(`${IMPORT}?personaje=${idOf('Aria')}&next=/guardadas`)
   await expect(page.getByRole('radio', { name: /Aria/ })).toBeChecked()
+  for (const width of [390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    expect([width, await lintLayout(page, 'main')]).toEqual([width, []])
+  }
   expect((await scan(page)).violations).toEqual([])
 
   await files(page).setInputFiles([
@@ -73,16 +78,34 @@ test('con Premium, las misiones de la captura quedan hechas en el personaje eleg
   await expect(page.getByText('2 leídas, 1 anterior a otras.')).toBeVisible()
   await expect(captures(page)).toContainText('Son misiones en proceso')
   await expect(page.getByText('En «Aria». Podrás deshacerlo.')).toBeVisible()
+  for (const width of [390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    expect([width, await lintLayout(page, 'main')]).toEqual([width, []])
+  }
   expect((await scan(page)).violations).toEqual([])
 
+  // Todas las misiones, por grupos: cada uno se abre y se desmarca la que no se hizo.
+  await page
+    .getByRole('button', { name: /3 misiones$/ })
+    .first()
+    .click()
+  const zone = page.getByRole('dialog')
+  const quest = zone.getByRole('checkbox', { name: new RegExp(seedGuide.title) })
+  await quest.uncheck()
+  // Se lleva con ella la que solo hacía falta para llegar a ella.
+  await expect(page.locator('.imp-bar button')).toHaveText('Importar 1 misión')
+  await quest.check()
+  expect((await scan(page)).violations).toEqual([])
+  await page.keyboard.press('Escape')
+
   await submit.click()
-  const dialog = page.getByRole('dialog', { name: '3 misiones marcadas' })
-  await expect(dialog).toBeVisible()
+  const done = page.getByRole('heading', { name: '3 misiones marcadas' })
+  await expect(done).toBeFocused()
   expect((await questsOf('Aria')).sort()).toEqual(DONE)
   expect(await questsOf('Lin')).toEqual([])
   expect(sent.filter((request) => /image|PNG|base64/i.test(request))).toEqual([])
 
-  await dialog.getByRole('link', { name: 'Continuar' }).click()
+  await page.getByRole('main').getByRole('link', { name: 'Continuar' }).click()
   await expect(page).toHaveURL(/\/guardadas$/)
 
   // Se deshace como cualquier importación.
@@ -137,6 +160,9 @@ test('sin Premium sale el candado, y ni el catálogo ni el lector viajan', async
   await expect(page.getByText('Importar tu progreso desde Dofus es de Premium.')).toBeVisible()
   await expect(page.getByRole('main').getByRole('link', { name: 'Ver Premium' })).toBeVisible()
   await expect(files(page)).toHaveCount(0)
+  // El mapa, dormido: nada que soltar en él.
+  await expect(page.getByRole('main').locator('canvas')).toBeVisible()
+  await expect(page.getByText('Arrastra aquí tus capturas')).toHaveCount(0)
   // «Ecos bajo Kumijo» está en el catálogo y en ningún otro sitio de la página.
   expect(await page.content()).not.toContain(sharedDungeonGuide.title)
   expect((await scripts(page)).filter(({ name }) => name.includes('/lector/'))).toEqual([])

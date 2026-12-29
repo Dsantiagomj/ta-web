@@ -11,9 +11,12 @@ const Island = lazy(() => import('./Importer'))
 export const MemberImporter = (props: ComponentProps<typeof Importer>) => (
   <Suspense
     fallback={
-      <p className="imp-loading" role="status">
-        {s.loading}
-      </p>
+      <div className="imp">
+        <div className="imp-side">
+          {props.head}
+          <p role="status">{s.loading}</p>
+        </div>
+      </div>
     }
   >
     <Island {...props} />

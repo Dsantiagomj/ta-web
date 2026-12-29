@@ -2,19 +2,17 @@
 
 import {
   useEffect,
-  useEffectEvent,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
+  type ReactNode,
   type RefObject,
 } from 'react'
 
 import type { Character } from '@/components/members/personaje/CharacterForm'
 import { useActiveId } from '@/components/members/personaje/regroup'
-import { StaticImg } from '@/components/site/StaticImg'
 import { Dialog } from '@/components/ui/Dialog'
-import { EmptyState } from '@/components/ui/EmptyState'
 import { prepareToast, showToast } from '@/components/ui/toast'
 import { openCatalog, type ReadingData } from '@/lib/dofus-import/catalog'
 import { captureStore, counts, pendingOf } from '@/lib/dofus-import/client/captures'
@@ -27,22 +25,38 @@ import { CharacterPick } from './CharacterPick'
 import { HowTo } from './HowTo'
 import { ImportResult } from './ImportResult'
 import { importStrings as s } from './import-strings'
+import { groupsOf, resultView } from './result-view'
+import { CountPanel, DonePanel, StartPanel, type Saved } from './SidePanel'
+import { useDroppedImages } from './use-dropped-images'
+import { isStill } from './world/fog'
+import { zoneOfRead, zoneStates } from './world/map-view'
+import { WorldMap, type Phase } from './world/WorldMap'
+import { zoneOf, type Zone } from './world/zones'
+import { ZoneDialog } from './ZoneDialog'
 
 const EMPTY: ReadonlyMap<number, boolean> = new Map()
 
-type Saved = Extract<SaveResult, { status: 'ok' }> & { name: string }
+/** La zona abierta, o un grupo que no está en el mapa. */
+interface Inside {
+  title: string
+  groups: readonly number[]
+  zone: Zone | null
+}
 
 /**
- * «Importar desde Dofus»: el jugador suelta capturas del juego, se leen en su navegador y las
- * misiones que confirma se marcan en el personaje que elige, en una importación que se puede
- * deshacer. `chosen`: el personaje con el que se llegó; sin él, el activo de este navegador.
+ * «Importar desde Dofus»: el jugador suelta capturas del juego, se leen en su navegador y encienden
+ * el mapamundi; las misiones que confirma se marcan en el personaje que elige, en una importación
+ * que se puede deshacer. `head`: la vuelta y el título, del servidor. `chosen`: el personaje con el
+ * que se llegó; sin él, el activo de este navegador.
  */
 export function Importer({
+  head,
   data,
   characters,
   chosen,
   next,
 }: {
+  head: ReactNode
   data: ReadingData
   characters: Character[]
   chosen?: string
@@ -59,25 +73,48 @@ export function Importer({
   const [choices, setChoices] = useState(EMPTY)
   const activeId = useActiveId()
   const [picked, setPicked] = useState(chosen)
+  const [picking, setPicking] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  // Lo guardado sigue pintado mientras el diálogo se cierra.
   const [saved, setSaved] = useState<Saved | null>(null)
-  const [done, setDone] = useState(false)
+  // La zona sigue pintada mientras su diálogo se cierra.
+  const [inside, setInside] = useState<Inside | null>(null)
+  const [insideOpen, setInsideOpen] = useState(false)
   const unfinished = useRef<Unfinished | undefined>(undefined)
   const fileRef = useRef<HTMLInputElement>(null)
   const chooseRef = useRef<HTMLButtonElement>(null)
   const moreRef = useRef<HTMLButtonElement>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
 
   const find = (id: string | null | undefined) => characters.find((c) => c.id === id)
   const target =
     find(picked) ?? find(activeId) ?? characters.find((c) => c.isDefault) ?? characters[0]!
 
   const pending = pendingOf(captures)
-  const result = useMemo(() => {
+  const phase: Phase = saved
+    ? 'done'
+    : captures.length === 0
+      ? 'start'
+      : pending > 0
+        ? 'reading'
+        : 'review'
+  const { result, view, states } = useMemo(() => {
     const reads = captures.filter(counts).flatMap(({ read }) => read ?? [])
-    return reads.length > 0 ? combine(reads, catalog, choices) : null
+    if (reads.length === 0) return { result: null, view: null, states: [] }
+    const result = combine(reads, catalog, choices)
+    const view = resultView(result, catalog)
+    return { result, view, states: zoneStates(view) }
   }, [captures, catalog, choices])
+
+  // Mientras se lee, la cámara va a la última que encendió algo; después, a la que se abra.
+  const lastRead = [...captures]
+    .reverse()
+    .find((capture) => counts(capture) && zoneOfRead(capture.read, catalog) !== null)
+  const aim = insideOpen
+    ? (inside?.zone ?? null)
+    : phase === 'reading'
+      ? zoneOfRead(lastRead?.read, catalog)
+      : null
 
   // Los lectores viven en el navegador, fuera de React: se cierran al salir de la página.
   useEffect(() => {
@@ -85,29 +122,49 @@ export function Importer({
     return () => store.close()
   }, [store])
 
+  /** Lo que se pulsó se va con su panel: el foco pasa a lo que ocupa su sitio, junto al mapa. */
+  function moveTo(target: RefObject<HTMLElement | null>) {
+    requestAnimationFrame(() => {
+      target.current?.focus({ preventScroll: true })
+      target.current?.scrollIntoView({
+        behavior: isStill() ? 'instant' : 'smooth',
+        block: 'nearest',
+      })
+    })
+  }
+
   function add(files: Iterable<File>) {
     if (saving) return
+    // Con lo anterior ya importado, las nuevas empiezan otra vez.
+    if (saved) clear()
+    const first = store.get().length === 0
     const { added, repeated } = store.add(files)
     setError('')
     if (repeated > 0) showToast(s.upload.repeated(repeated))
     else if (added === 0) showToast(s.upload.notImages)
+    if (first && added > 0) moveTo(headingRef)
   }
 
   const dropping = useDroppedImages(add)
 
-  function restart() {
+  function clear() {
     store.clear()
     setChoices(EMPTY)
     setError('')
+    setSaved(null)
     unfinished.current = undefined
-    // El botón que lo pidió se va con la lista.
-    requestAnimationFrame(() => chooseRef.current?.focus())
+  }
+
+  function restart() {
+    clear()
+    moveTo(chooseRef)
   }
 
   function remove(id: number) {
     const last = captures.length === 1
     store.remove(id)
-    requestAnimationFrame(() => (last ? chooseRef : moreRef).current?.focus())
+    if (last) moveTo(chooseRef)
+    else requestAnimationFrame(() => moreRef.current?.focus())
   }
 
   async function save() {
@@ -125,21 +182,22 @@ export function Importer({
       unfinished.current = undefined
       if (outcome.changed) pullIfBound(id)
       setSaved({ ...outcome, name })
-      setDone(true)
+      moveTo(headingRef)
       return
     }
     unfinished.current = outcome.unfinished
     setError(errorText(outcome.status, name))
   }
 
+  function open(next: Inside) {
+    setInside(next)
+    setInsideOpen(true)
+  }
+  const choose = (id: number, on: boolean) => setChoices((now) => new Map(now).set(id, on))
+  const choosing = () => fileRef.current?.click()
+
   return (
-    <>
-      <CharacterPick
-        characters={characters}
-        selected={target.id}
-        disabled={saving}
-        onPick={setPicked}
-      />
+    <div className="imp" data-phase={phase}>
       <input
         ref={fileRef}
         type="file"
@@ -152,19 +210,53 @@ export function Importer({
           event.target.value = ''
         }}
       />
-      {captures.length === 0 ? (
-        <div className="imp-start">
-          <HowTo />
-          <DropZone chooseRef={chooseRef} onChoose={() => fileRef.current?.click()} />
+      <section className="imp-scene" aria-label={s.title}>
+        <div className="imp-side">
+          {head}
+          {phase === 'start' && (
+            <StartPanel
+              characters={characters}
+              selected={target.id}
+              chooseRef={chooseRef}
+              onPick={setPicked}
+              onChoose={choosing}
+            />
+          )}
+          {(phase === 'reading' || phase === 'review') && (
+            <CountPanel
+              view={view}
+              total={result?.total ?? null}
+              reading={phase === 'reading'}
+              target={target}
+              headingRef={headingRef}
+              onChange={characters.length > 1 && !saving ? () => setPicking(true) : undefined}
+            />
+          )}
+          {saved && (
+            <DonePanel saved={saved} next={next} headingRef={headingRef} onMore={restart} />
+          )}
         </div>
-      ) : (
-        <div className="imp-two">
+        <WorldMap
+          phase={phase}
+          states={states}
+          aim={aim}
+          player={target}
+          captures={captures}
+          catalog={catalog}
+          dropping={dropping}
+          inside={insideOpen}
+          onOpen={(zone) => open({ title: zone.name, groups: zone.groups, zone })}
+        />
+      </section>
+      {phase === 'start' && <HowTo />}
+      {(phase === 'reading' || phase === 'review') && (
+        <div className="imp-below">
           <CaptureList
             captures={captures}
             catalog={catalog}
             disabled={saving}
             moreRef={moreRef}
-            onMore={() => fileRef.current?.click()}
+            onMore={choosing}
             onRestart={restart}
             onRemove={remove}
             onRetry={store.retry}
@@ -173,20 +265,26 @@ export function Importer({
               moreRef.current?.focus()
             }}
           />
-          {result ? (
+          {result && view && (
             <ImportResult
               result={result}
+              view={view}
               catalog={catalog}
               reading={pending > 0}
               disabled={saving}
-              onChoose={(id, on) => setChoices((now) => new Map(now).set(id, on))}
+              onChoose={choose}
+              onOpen={({ category, name }) =>
+                open({
+                  title: name ?? s.result.otherGroup,
+                  groups: [category],
+                  zone: zoneOf(category) ?? null,
+                })
+              }
             />
-          ) : (
-            <NoResult reading={pending > 0} />
           )}
         </div>
       )}
-      {result && (
+      {result && !saved && (
         <div className="imp-bar">
           <div className="imp-bar__in">
             {error ? (
@@ -212,148 +310,42 @@ export function Importer({
           </div>
         </div>
       )}
-      <div className="imp-drop" data-on={dropping ? '' : undefined} aria-hidden="true">
-        <p>{s.upload.dropNow}</p>
-      </div>
-      <DoneDialog
-        open={done}
-        saved={saved}
-        next={next}
-        onClose={() => {
-          setDone(false)
-          restart()
-        }}
+      <ZoneDialog
+        open={insideOpen}
+        title={inside?.title ?? ''}
+        groups={view && inside ? groupsOf(view, inside.groups) : []}
+        onChoose={choose}
+        onClose={() => setInsideOpen(false)}
       />
-    </>
-  )
-}
-
-export default Importer
-
-/** Lo que se pega con Ctrl V o se suelta en cualquier parte de la página. */
-function useDroppedImages(add: (files: Iterable<File>) => void): boolean {
-  const [dropping, setDropping] = useState(false)
-  const received = useEffectEvent(add)
-
-  // El portapapeles y el arrastre son del navegador: llegan a `window`, no a un componente.
-  useEffect(() => {
-    const stop = new AbortController()
-    const { signal } = stop
-    const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false
-    // Entrar en un hijo avisa antes que salir del padre: se cuentan.
-    let depth = 0
-    const settle = (next: number) => {
-      depth = Math.max(0, next)
-      setDropping(depth > 0)
-    }
-    window.addEventListener(
-      'paste',
-      (event) => {
-        const files = [...(event.clipboardData?.files ?? [])]
-        if (files.length === 0) return
-        event.preventDefault()
-        received(files)
-      },
-      { signal },
-    )
-    window.addEventListener('dragenter', (event) => hasFiles(event) && settle(depth + 1), {
-      signal,
-    })
-    window.addEventListener('dragleave', (event) => hasFiles(event) && settle(depth - 1), {
-      signal,
-    })
-    window.addEventListener('dragover', (event) => hasFiles(event) && event.preventDefault(), {
-      signal,
-    })
-    window.addEventListener(
-      'drop',
-      (event) => {
-        if (!hasFiles(event)) return
-        event.preventDefault()
-        settle(0)
-        received([...(event.dataTransfer?.files ?? [])])
-      },
-      { signal },
-    )
-    return () => stop.abort()
-  }, [])
-
-  return dropping
-}
-
-function DropZone({
-  chooseRef,
-  onChoose,
-}: {
-  chooseRef: RefObject<HTMLButtonElement | null>
-  onChoose: () => void
-}) {
-  return (
-    <div className="imp-zone">
-      <StaticImg src="/img/game/mision.webp" width={46} height={46} />
-      <p className="imp-zone__title">{s.upload.drop}</p>
-      <p className="imp-zone__hint">
-        {s.upload.paste.before} <kbd>{s.upload.paste.keys}</kbd>. {s.upload.paste.after}
-      </p>
-      <button ref={chooseRef} type="button" className="mb-btn mb-btn--primary" onClick={onChoose}>
-        {s.upload.choose}
-      </button>
+      <Dialog open={picking} onClose={() => setPicking(false)} titleId="imp-pick-h">
+        {picking && (
+          <div className="dlg__in mb-dialog__in">
+            <CharacterPick
+              characters={characters}
+              selected={target.id}
+              legendId="imp-pick-h"
+              onPick={(id) => {
+                setPicked(id)
+                setError('')
+              }}
+            />
+            <div className="mb-dialog__act">
+              <button
+                type="button"
+                className="mb-btn mb-btn--primary"
+                onClick={() => setPicking(false)}
+              >
+                {s.character.ready}
+              </button>
+            </div>
+          </div>
+        )}
+      </Dialog>
     </div>
   )
 }
 
-function NoResult({ reading }: { reading: boolean }) {
-  if (!reading) {
-    return (
-      <EmptyState boxed title={s.result.nothing}>
-        {s.result.nothingHint}
-      </EmptyState>
-    )
-  }
-  return (
-    <section>
-      <h2 className="imp-h">{s.result.waiting}</h2>
-      <p className="imp-sub">{s.result.waitingHint}</p>
-    </section>
-  )
-}
-
-function DoneDialog({
-  open,
-  saved,
-  next,
-  onClose,
-}: {
-  open: boolean
-  saved: Saved | null
-  next?: string
-  onClose: () => void
-}) {
-  return (
-    <Dialog open={open} onClose={onClose} titleId="imp-done-h">
-      {saved && (
-        <div className="dlg__in mb-dialog__in">
-          <h2 className="mb-dialog__title" id="imp-done-h">
-            {s.done.title(saved.added)}
-          </h2>
-          <div className="mb-copy">
-            <p>{saved.added > 0 ? s.done.body(saved.name) : s.done.none(saved.name)}</p>
-            {saved.added > 0 && saved.already > 0 && <p>{s.done.already(saved.already)}</p>}
-            {saved.added > 0 && <p>{s.done.undo}</p>}
-          </div>
-          <div className="mb-dialog__act">
-            <button type="button" className="mb-btn mb-btn--ghost" onClick={onClose}>
-              {s.done.more}
-            </button>
-            <a className="mb-btn mb-btn--primary" href={next ?? '/cuenta/personaje'}>
-              {next ? s.done.next : s.done.characters}
-            </a>
-          </div>
-        </div>
-      )}
-    </Dialog>
-  )
-}
+export default Importer
 
 function errorText(status: Exclude<SaveResult['status'], 'ok'>, name: string): string {
   if (status === 'session') return s.save.session
