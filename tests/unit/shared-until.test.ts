@@ -7,7 +7,7 @@ import { applyPremium } from '@/components/theme-picker/picker-ui'
 import { SHARED_UNTIL_KEY, STATE_KEY } from '@/lib/browser-storage/keys'
 import { SHARED_FOR_ALL_UNTIL, sharedUntil } from '@/lib/checklists/progress/shared-until'
 import { PROGRESS_KEY, emptyProgress, readProgress } from '@/lib/checklists/progress/store'
-import { startJoin } from '@/lib/progress-sync/join'
+import { joinApart } from '@/lib/progress-sync/join'
 import { readQueue } from '@/lib/progress-sync/queue'
 import type { Me } from '@/lib/site/me'
 
@@ -72,30 +72,29 @@ describe('sharedUntil', () => {
   })
 })
 
-describe('startJoin', () => {
+describe('joinApart', () => {
   const apartOnly = () => {
     const p = emptyProgress()
     p.quests['7:10'] = { o: 'done', by: { c: 7, s: 'a' }, at: 100 }
     return JSON.stringify(p)
   }
 
-  it('junta lo que hay y lo que llega después', () => {
+  it('junta lo que hay, y lo que llega después la siguiente vez', () => {
     localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'p1', capturedAt: 200 }))
     localStorage.setItem(PROGRESS_KEY, apartOnly())
-    const stop = startJoin(localStorage)
+    joinApart(localStorage)
     expect(Object.keys(readProgress(localStorage).quests)).toEqual(['10'])
     // Y sale hacia la cuenta, aunque sus horas sean de antes de lo ya enviado.
     const queued = readQueue(localStorage).map(({ kind, key }) => `${kind} ${key}`)
     expect(queued.sort()).toEqual(['quest 10', 'quest 7:10'])
     localStorage.setItem(PROGRESS_KEY, apartOnly())
-    window.dispatchEvent(new StorageEvent('storage', { key: PROGRESS_KEY }))
+    joinApart(localStorage)
     expect(Object.keys(readProgress(localStorage).quests)).toEqual(['10'])
-    stop()
   })
 
   it('espera a que se elija qué importar', () => {
     localStorage.setItem(PROGRESS_KEY, apartOnly())
-    startJoin(localStorage)()
+    joinApart(localStorage)
     expect(Object.keys(readProgress(localStorage).quests)).toEqual(['7:10'])
   })
 })

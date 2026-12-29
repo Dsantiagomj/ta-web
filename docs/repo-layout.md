@@ -77,7 +77,7 @@ Payload custom endpoints, mounted under `/api` by Payload's catch-all route (`se
 - `comments/` (the quest guide comments: rules, database reads and writes, handlers of `/api/comentarios`)
 - `live/` (the Server-Sent Events channel of `GET /api/en-vivo`: `hub.ts` on the server, `client.ts` in the browser)
 - `members/` (accounts and everything a member owns: Better Auth in `auth.ts`, the session read in `viewer.ts`, Premium and entitlements in `entitlements.ts` and `grants.ts`, characters, groups, notes, devices, a member's last visit in `last-visit.ts` (shared by the panel's account list and device report), member email, and the progress tables and merge in `progress.ts`)
-- `progress-sync/` (the browser side of progress in the account: the queue, the import of a guest's progress, switching account and signing out; `join.ts` shares between checklists, with Premium, what each one kept apart)
+- `progress-sync/` (the browser side of progress in the account: the queue, the import of a guest's progress, switching account and signing out; `join.ts` shares between checklists, with Premium, what each one kept apart, and `when-apart.ts` downloads it only when there is something to join)
 - `saved-guides/` (the saved guides of an account and their alerts: the store and the handlers of `/api/guardadas`)
 - `offline/` (the copies of saved guides in the browser and their sync with the account)
 - `resume/` (the last place of each character, for the «Seguir donde ibas» card)
