@@ -72,7 +72,7 @@ export const catalogStrings = {
     cards:
       'Un panel; las fichas del índice de metalogros (con su PNJ y la capa de brillo que en el índice sigue al ratón; solo con el icono de su logro; apagada), los logros de su panel en filas (uno En preparación) y sus «Otras guías» plegadas, que se abren al pulsar; y el logro anterior y el siguiente de una página de logro, el siguiente En preparación.',
     theme:
-      'El engranaje «Apariencia» de la cabecera: sin borde ni flecha. Su desplegable lleva el interruptor de modo y los cinco temas gratis como muestras. Aquí no se abre: lo abre la isla de la cabecera.',
+      'El engranaje «Apariencia» de la cabecera: sin borde ni flecha. Su desplegable lleva el interruptor de modo y los dos temas gratis como muestras. Aquí no se abre: lo abre la isla de la cabecera.',
     eggs: 'El huevo de la cabecera de una checklist sin empezar, a medias y terminada (data-ck-state): apagado y flotando hasta el 100 %, encendido con su brillo al terminar.',
     zone: 'El paisaje de la zona de una guía o un logro bajo el velo plano del fondo, con texto en tinta, en muted y en un tono encima.',
     cities:
