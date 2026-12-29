@@ -42,7 +42,7 @@ export const personajeStrings = {
   welcome: {
     eyebrow: 'Tu cuenta está lista',
     title: 'Crea tu personaje',
-    lead: 'Es tu cara en la Torre: sale en tu cuenta y, más adelante, junto a tu progreso. Puedes cambiarlo cuando quieras.',
+    lead: 'Es tu cara en la Torre: sale en tu cuenta y junto a tu progreso. Puedes cambiarlo cuando quieras.',
     later: 'Más tarde',
   },
   /** Con Premium, después del primer personaje: traer sus misiones (/cuenta/importar). */

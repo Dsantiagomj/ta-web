@@ -1,41 +1,41 @@
 import { importHref } from '@/lib/members/client/character'
+import type { Theme } from '@/lib/theme/theme'
 
-import { CharacterHead, type Character } from './CharacterForm'
-import { WelcomeTorre } from './WelcomeTorre'
+import { WelcomeRoom } from '../welcome/WelcomeRoom'
+import type { Character } from './CharacterForm'
 import { personajeStrings } from './personaje-strings'
 
 const s = personajeStrings.offer
 
 /** Después del primer personaje, con Premium: traer sus misiones de Dofus ahora o más tarde. */
-export function ImportOffer({ character, next }: { character: Character; next: string }) {
+export function ImportOffer({
+  character,
+  next,
+  theme,
+}: {
+  character: Character
+  next: string
+  theme: Theme
+}) {
   return (
-    <main id="contenido" className="mb-frame mb-welcome">
-      <header className="mb-welcome__intro">
-        <WelcomeTorre />
-        <div className="mb-head">
+    <main id="contenido" className="mb-hello">
+      <WelcomeRoom theme={theme} premium view="oferta" who={character} />
+      <div className="mb-hello__panel">
+        <header className="mb-head">
           <p className="mb-eyebrow">{s.eyebrow}</p>
           <h1 className="mb-title">{s.title}</h1>
           <p className="mb-lead">{s.lead(character.name)}</p>
+        </header>
+        <div className="mb-hello__act">
+          {/* Cargas enteras, como las del formulario. */}
+          <a className="mb-btn mb-btn--primary" href={importHref(character.id, next)}>
+            {s.go}
+          </a>
+          <a className="mb-btn mb-btn--ghost" href={next}>
+            {s.later}
+          </a>
         </div>
-      </header>
-      <div className="mb-editor">
-        <div className="mb-editor__preview" aria-hidden="true">
-          <CharacterHead breedId={character.breedId} gender={character.gender} />
-          <strong className="mb-editor__name">{character.name}</strong>
-          {character.server && <span className="mb-editor__server">{character.server}</span>}
-        </div>
-        <div className="mb-editor__form mb-offer">
-          <div className="mb-offer__act">
-            {/* Cargas enteras, como las del formulario. */}
-            <a className="mb-btn mb-btn--primary" href={importHref(character.id, next)}>
-              {s.go}
-            </a>
-            <a className="mb-btn mb-btn--ghost" href={next}>
-              {s.later}
-            </a>
-          </div>
-          <p className="mb-copy">{s.whenever}</p>
-        </div>
+        <p className="mb-copy">{s.whenever}</p>
       </div>
     </main>
   )

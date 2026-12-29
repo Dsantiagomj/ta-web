@@ -120,15 +120,13 @@ function draftIn(form: HTMLFormElement, draft: CharacterDraft): CharacterDraft {
 export function CharacterHead({
   breedId,
   gender,
-  size = 'lg',
 }: {
   breedId: number | null
   gender: Gender | null
-  size?: 'md' | 'lg'
 }) {
   const breed = breedById(breedId)
   return (
-    <span className={`mb-face mb-face--${size}`} data-empty={breed ? undefined : ''}>
+    <span className="mb-face" data-empty={breed ? undefined : ''}>
       {breed && (
         <StaticImg
           key={`${breed.slug}-${gender ?? 'm'}`}

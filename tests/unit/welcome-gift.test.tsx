@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
 
@@ -14,7 +15,10 @@ vi.mock('@/lib/members/client/character', async (original) => ({
   hasCharacter: () => false,
   signupMethod: () => undefined,
 }))
-vi.mock('@/components/members/personaje/WelcomeEditor', () => ({ WelcomeEditor: () => null }))
+vi.mock('@/components/members/personaje/WelcomeEditor', () => ({
+  WelcomeEditor: ({ children }: { children: ReactNode }) => children,
+}))
+vi.mock('next/headers', () => ({ cookies: vi.fn(async () => ({ get: () => undefined })) }))
 vi.mock('@/lib/members/viewer', () => ({ memberDb: vi.fn(async () => ({})) }))
 
 // La bienvenida cuenta el regalo de Navidad solo a la cuenta que lo tiene.
