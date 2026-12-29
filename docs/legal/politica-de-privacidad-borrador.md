@@ -28,7 +28,7 @@ Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-
 
 **Approved by the owner on 2026-12-28:** the list of offerings of the Almanax (`ta-web:almanax`), a new row in section 8. The migration `20261229_120000_legal_texts_almanax` publishes it with the release that carries the list.
 
-**Pending the owner's approval, 2026-12-29:** that row no longer says Premium, because the list is for everybody, and it lasts until you delete it or sign out. The migration `20261229_173000_legal_texts_almanax_row` publishes it in the same release, after the one above.
+**Approved by the owner on 2026-12-29:** that row no longer says Premium, because the list is for everybody, and it lasts until you delete it or sign out. The migration `20261229_173000_legal_texts_almanax_row` publishes it in the same release, after the one above.
 
 ## Note for Torre
 
