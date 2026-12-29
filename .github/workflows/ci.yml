@@ -3,7 +3,8 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    # release/v*: un release con solo una parte de main (docs/agents/deploys.md).
+    branches: [main, 'release/v*']
 
 permissions:
   contents: read
@@ -395,7 +396,7 @@ jobs:
           done
           exit "$failed"
 
-  # Solo en main y solo si corrió todo: es lo que release.yml busca para saber qué commit pasó el
+  # Solo en main y en release/v*, y solo si corrió todo: es lo que release.yml busca para saber qué commit pasó el
   # CI completo (scripts/ci/release-gate.ts). Si Pruebas falla, se salta.
   pruebas-completas:
     name: Pruebas completas
