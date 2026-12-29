@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import { contrastRatio } from '@/lib/checklists/poster-ink'
+import { contrastRatio } from '@/lib/theme/contrast'
 import {
   SHARE_CARD_COLORS,
   SHARE_CARD_SIZE,

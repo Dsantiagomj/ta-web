@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import { contrastRatio } from '@/lib/checklists/poster-ink'
+import { contrastRatio } from '@/lib/theme/contrast'
 import { readPalette } from '@/lib/theme/palette'
 import { DEFAULT_THEME, MODES, THEMES } from '@/lib/theme/theme'
 

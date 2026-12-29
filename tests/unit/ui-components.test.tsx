@@ -205,7 +205,7 @@ describe('Card', () => {
 
   it('cada variante lleva la caja común y la suya, con la clase propia al final', () => {
     expect(html(<Card className="mb-card">x</Card>)).toBe('<div class="card mb-card">x</div>')
-    for (const variant of ['link', 'tile', 'poster'] as const) {
+    for (const variant of ['link', 'tile'] as const) {
       expect(html(<Card variant={variant}>x</Card>)).toBe(
         `<div class="card card--${variant}">x</div>`,
       )

@@ -42,11 +42,11 @@ describe('checklists: la pantalla', () => {
     })
   })
 
-  it('tiene las pestañas Pasos, Antes de empezar, Tarjeta del índice y Ajustes, cada una con su ayuda', () => {
+  it('tiene las pestañas Pasos, Antes de empezar, Ventana del índice y Ajustes, cada una con su ayuda', () => {
     expect(docTabs.tabs.map((tab) => tab.label)).toEqual([
       'Pasos',
       'Antes de empezar',
-      'Tarjeta del índice',
+      'Ventana del índice',
       'Ajustes',
     ])
     for (const tab of docTabs.tabs) {
@@ -203,31 +203,13 @@ describe('checklists: un paso', () => {
   })
 })
 
-describe('checklists: la tarjeta del índice', () => {
+describe('checklists: la ventana del índice', () => {
   const card = find(Checklists.fields, 'card') as GroupField
-  const area = (name: string) => find(card.fields, name) as Field & { label: string }
 
-  it('el encuadre del PNJ son deslizadores con los mismos números y límites', () => {
-    const slider = '/components/checklist-admin/NpcSlider#NpcSlider'
-    for (const [name, label, min, max, fallback] of [
-      ['npcHeight', 'Tamaño', 20, 120, 52],
-      ['npcRight', 'Hacia la derecha', -80, 40, -14],
-      ['npcTop', 'Altura', -20, 60, 9],
-    ] as const) {
-      const field = area(name) as Field & { min: number; max: number }
-      expect(field).toMatchObject({ type: 'number', label, min, max })
-      expect(
-        (field as unknown as { admin: { components: { Field: unknown } } }).admin.components.Field,
-      ).toEqual({ path: slider, clientProps: { fallback } })
+  it('el encuadre del PNJ de los carteles ya no sale en el panel, sin borrar lo guardado', () => {
+    for (const name of ['npcHeight', 'npcRight', 'npcTop']) {
+      expect(find(card.fields, name)).toMatchObject({ type: 'number', admin: { hidden: true } })
     }
-  })
-
-  it('la tarjeta de prueba va dentro del grupo, sin guardar nada', () => {
-    const preview = card.fields.find((field) => 'name' in field && field.name === 'preview')
-    expect(preview).toMatchObject({
-      type: 'ui',
-      admin: { components: { Field: '/components/checklist-admin/CardPreview#CardPreview' } },
-    })
   })
 
   it('ya no va en la barra lateral: tiene su pestaña', () => {

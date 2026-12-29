@@ -100,9 +100,8 @@ export const checklistStrings = {
         description: 'Lo que hay que tener hecho antes del paso 1.',
       },
       card: {
-        label: 'Tarjeta del índice',
-        description:
-          'Cómo sale esta checklist en el índice /checklists. Mueve los controles y mira la tarjeta.',
+        label: 'Ventana del índice',
+        description: 'Cómo sale esta checklist en el índice /checklists.',
       },
       settings: {
         label: 'Ajustes',
@@ -132,26 +131,6 @@ export const checklistStrings = {
       snow: { help: 'Copos cayendo.' },
       forest: { help: 'Un bosque de noche.' },
       theme: { help: 'Cambian con el tema que elige el visitante.' },
-    },
-    /** El encuadre del PNJ de la tarjeta: lo de siempre cuando el campo está vacío. */
-    npcSliders: {
-      npcHeight: { label: 'Tamaño', help: 'Alto del PNJ respecto a la tarjeta.', fallback: 52 },
-      npcRight: {
-        label: 'Hacia la derecha',
-        help: 'Negativo: se sale por el borde derecho, como recortado.',
-        fallback: -14,
-      },
-      npcTop: { label: 'Altura', help: 'Distancia desde arriba.', fallback: 9 },
-    },
-    slider: {
-      usual: 'el de siempre',
-      reset: 'Usar el de siempre',
-      value: (n: number) => `${n} %`,
-    },
-    cardPreview: {
-      label: 'Así se verá en /checklists',
-      noScene: 'Sin escena: la tarjeta sale sin fondo.',
-      help: 'La tarjeta real recorta la escena por los lados y funde el PNJ hacia abajo.',
     },
     stepPreview: {
       label: 'Así se verá',
@@ -206,30 +185,27 @@ export const checklistStrings = {
     dofusGuideDescription: 'La guía de su Dofus: de ella salen el huevo y el color de la página.',
     card: {
       description:
-        'Cómo sale la checklist en el índice de checklists: la escena de fondo, el PNJ que asoma ' +
-        'por la derecha y el color del borde, el brillo y el nombre.',
-      scene: 'La zona de fondo. Mejor una imagen apaisada: se recorta por los lados.',
-      npc: 'El PNJ que asoma por detrás, a la derecha, y se funde hacia abajo. Con el fondo transparente.',
-      npcHeight: 'Lo alto que sale el PNJ. Vacío: 52.',
-      npcRight: 'Cuánto se sale por la derecha: con un número negativo asoma menos. Vacío: -14.',
-      npcTop: 'A qué distancia de arriba empieza. Vacío: 9.',
+        'Cómo sale la checklist en el índice: la zona que se ve por su ventana y su personaje. Las ' +
+        'que ya tienen su dibujo a medida no usan la escena ni el PNJ de aquí.',
+      scene: 'La zona del fondo. Mejor una imagen apaisada: se recorta por los lados.',
+      npc: 'Su personaje, de cuerpo entero y con el fondo transparente.',
       color:
-        'El color del borde, del brillo y del nombre, en hexadecimal (#c3b1f5). Vacío: el de la ' +
-        'guía de su Dofus. Si no se lee bien, la web lo aclara o lo oscurece en el nombre.',
+        'El color de la página de la checklist, en hexadecimal (#c3b1f5). Vacío: el de la guía de ' +
+        'su Dofus.',
       crown:
-        'Para una checklist sin guía de Dofus, como el rush: los huevos de la tarjeta en vez del ' +
-        'PNJ. El primero sale grande en el centro y los demás alrededor, en este orden.',
+        'Para una checklist sin guía de Dofus, como el rush. El primero la representa al importar ' +
+        'tu progreso.',
     },
     teaser: {
       indexDescription:
-        'Lo del índice de checklists que no es de ninguna checklist. Las tarjetas de cada una se ' +
-        'cambian en su checklist, en «Tarjeta del índice».',
+        'Lo del índice de checklists que no es de ninguna checklist. La ventana de cada una se ' +
+        'cambia en su checklist, en «Ventana del índice».',
       description:
-        'La última tarjeta del índice, en gris y con el huevo en silueta: la siguiente checklist ' +
+        'La última ventana del índice, a oscuras y con el huevo en silueta: la siguiente checklist ' +
         'que preparas. No enlaza a ninguna parte.',
       enabled: 'Desmárcalo para quitarla del índice.',
-      label: 'La píldora de arriba: «En camino».',
-      text: 'El nombre de la tarjeta: «???», o el del Dofus si ya quieres anunciarlo.',
+      label: 'Lo que va sobre el nombre: «En camino».',
+      text: 'El nombre: «???», o el del Dofus si ya quieres anunciarlo.',
       scene: 'La zona de fondo; sale en gris y oscurecida.',
       egg: 'El huevo; sale como una silueta negra.',
     },

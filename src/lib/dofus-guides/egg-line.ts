@@ -4,7 +4,7 @@
 // si llega, y si no, aclarado (modo oscuro) u oscurecido (modo claro) lo justo. Se decide en
 // el servidor, como el nombre de las tarjetas de /checklists. Código puro: tests/unit.
 
-import { contrastedColor } from '@/lib/checklists/poster-ink'
+import { contrastedColor } from '@/lib/theme/contrast'
 
 /**
  * El peor fondo de cada modo entre el fondo y la superficie de todos los temas de theme.css:

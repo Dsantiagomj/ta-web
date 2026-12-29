@@ -1,4 +1,4 @@
-import { contrastRatio } from '../../src/lib/checklists/poster-ink.ts'
+import { contrastRatio } from '../../src/lib/theme/contrast.ts'
 
 /**
  * Un color de getComputedStyle en hexadecimal, sin alfa: Chrome da rgb()/rgba() para los

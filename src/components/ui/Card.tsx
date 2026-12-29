@@ -7,17 +7,15 @@ import { cx } from './cx'
  * - `panel`: la caja en surface con su línea. La que usan la cuenta, /premium y los avisos.
  * - `link`: una fila que lleva a otra página y se realza al pasar (siguiente misión, checklist).
  * - `tile`: la de un índice, centrada y con el borde de 2px de su color (Dofus, metalogros).
- * - `poster`: el cartel de una checklist, que pinta su propio marco.
  * - `row`: la fila con un huevo y su nombre del menú de la cabecera.
  * - `bare`: sin caja, solo el enlace o el hueco apagado (los huevos del menú).
  */
-export type CardVariant = 'panel' | 'link' | 'tile' | 'poster' | 'bare'
+export type CardVariant = 'panel' | 'link' | 'tile' | 'bare'
 
 const LOOK: Record<CardVariant, string | undefined> = {
   panel: 'card',
   link: 'card card--link',
   tile: 'card card--tile',
-  poster: 'card card--poster',
   bare: undefined,
 }
 

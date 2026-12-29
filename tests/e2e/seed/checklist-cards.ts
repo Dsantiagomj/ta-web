@@ -1,7 +1,7 @@
-// El arte de los carteles del índice /checklists sobre las checklists de prueba
-// (tests/e2e/seed/checklists.ts): la escena, el PNJ y su encuadre del Nebuloso y la escena del
+// El arte de los ventanales del índice /checklists sobre las checklists de prueba
+// (tests/e2e/seed/checklists.ts): la escena y el PNJ del Nebuloso y la escena del
 // Hielos, los dos Publicados y sin borrador (guardar uno con borrador publicaría el borrador), y
-// la tarjeta «???» encendida. Las demás se quedan sin arte, como una recién creada. Las
+// la ventana «???» encendida. Las demás se quedan sin arte, como una recién creada. Las
 // imágenes son el arte de la portada (public/img/inicio). Se siembra después de las
 // checklists; repetirlo no duplica nada.
 //
@@ -28,8 +28,6 @@ export const seedCards = {
     egg: 'public/img/game/dofus/dofus-de-los-hielos.webp',
     item: { dofusId: 991_880, name: 'Dofus de los Hielos', level: 190 },
   },
-  /** El encuadre del PNJ del Nebuloso: sale en el HTML como --npc-h, --npc-r y --npc-t. */
-  npcFit: { npcHeight: 70, npcRight: -26, npcTop: 6 },
   teaser: { label: 'En camino', text: '???' },
 }
 
@@ -119,7 +117,6 @@ export async function seedChecklistCards(payload: Payload) {
   await setCard(payload, seedChecklists.nebuloso.slug, {
     scene: await media(payload, 'astrub'),
     npc: await media(payload, 'meriana'),
-    ...seedCards.npcFit,
     color: seedCards.nebulosoColor,
   })
   await setCard(

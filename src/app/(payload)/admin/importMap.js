@@ -59,8 +59,6 @@ import { StepGuideNeeds as StepGuideNeeds_803d9133fb01e6f55986bd38893a64cc } fro
 import { CopyValueDescription as CopyValueDescription_2baecbdeb96cc0bdee0814f26368c33f } from '../../../components/admin/CopyValueDescription'
 import { ChecklistStepLabel as ChecklistStepLabel_a30613d846a340cabc3fc2ee7ca0f9f2 } from '../../../components/admin/RowLabels'
 import { LockedOnceSavedText as LockedOnceSavedText_e39bb667d9a84b668538928625e25395 } from '../../../components/admin/LockedOnceSavedText'
-import { CardPreview as CardPreview_47f90bb3be4130018a2cc64a632280c8 } from '../../../components/checklist-admin/CardPreview'
-import { NpcSlider as NpcSlider_d4671f49d31c21d829db8ab1f4b310e4 } from '../../../components/checklist-admin/NpcSlider'
 import { WherePreview as WherePreview_1c32aff44c5bece4c381e784b7332add } from '../../../components/page-admin/WherePreview'
 import { SearchPreview as SearchPreview_98ccb23a974de9dada220f12d7bf67c9 } from '../../../components/page-admin/SearchPreview'
 import { DofusDbSays as DofusDbSays_562b7089608fb6ce01318588e356d283 } from '../../../components/game-data-admin/DofusDbSays'
@@ -149,8 +147,6 @@ export const importMap = {
   "/components/admin/CopyValueDescription#CopyValueDescription": CopyValueDescription_2baecbdeb96cc0bdee0814f26368c33f,
   "/components/admin/RowLabels#ChecklistStepLabel": ChecklistStepLabel_a30613d846a340cabc3fc2ee7ca0f9f2,
   "/components/admin/LockedOnceSavedText#LockedOnceSavedText": LockedOnceSavedText_e39bb667d9a84b668538928625e25395,
-  "/components/checklist-admin/CardPreview#CardPreview": CardPreview_47f90bb3be4130018a2cc64a632280c8,
-  "/components/checklist-admin/NpcSlider#NpcSlider": NpcSlider_d4671f49d31c21d829db8ab1f4b310e4,
   "/components/page-admin/WherePreview#WherePreview": WherePreview_1c32aff44c5bece4c381e784b7332add,
   "/components/page-admin/SearchPreview#SearchPreview": SearchPreview_98ccb23a974de9dada220f12d7bf67c9,
   "/components/game-data-admin/DofusDbSays#DofusDbSays": DofusDbSays_562b7089608fb6ce01318588e356d283,

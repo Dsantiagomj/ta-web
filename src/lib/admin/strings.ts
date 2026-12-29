@@ -192,8 +192,7 @@ export const panelStrings = {
             'tocas (enlaces de la web antigua, datos en bruto) está plegado al final en «Datos ' +
             'técnicos».',
           'Lo visual se ve mientras escribes: el paso de una checklist en «Así se verá», la ' +
-            'tarjeta del índice, la tarjeta de una guía de Dofus o de un metalogro y cómo sale una ' +
-            'página en Google.',
+            'tarjeta de una guía de Dofus o de un metalogro y cómo sale una página en Google.',
           'En una checklist, el texto de cada paso va en trozos. «Dejar una misión a medias» la ' +
             'avanza hasta un objetivo y para; «Terminar misiones pendientes» acaba las que otros ' +
             'pasos dejaron así. «Relación con otros pasos» dice qué pasos siguen sus misiones.',
