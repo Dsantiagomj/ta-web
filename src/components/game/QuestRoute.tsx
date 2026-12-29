@@ -161,7 +161,8 @@ function Stop({ stop, first, next }: { stop: PlacedStop; first: boolean; next?: 
 }
 
 /** Un mundo entero con su parte de la ruta. */
-function WholeMap({ map, media }: { map: RouteMap; media: string }) {
+function WholeMap({ map, media, still }: { map: RouteMap; media: string; still: boolean }) {
+  const text = still ? s.sites : s
   const { world, box, fill, tiles, thread, points, labels } = map
   const place = (at: { x: number; y: number }) => ({
     '--tile-x': percent(at.x - box.x, box.width),
@@ -173,7 +174,7 @@ function WholeMap({ map, media }: { map: RouteMap; media: string }) {
     <div
       className="qroute__map"
       role="img"
-      aria-label={world.id === 1 ? s.map : s.mapOf(world.name)}
+      aria-label={world.id === 1 ? text.map : text.mapOf(world.name)}
       data-world={world.id === 1 ? undefined : ''}
       data-fill={fill ? '' : undefined}
       data-low={only && only.y > box.height * 0.6 ? '' : undefined}
@@ -188,14 +189,16 @@ function WholeMap({ map, media }: { map: RouteMap; media: string }) {
     >
       <div className="qroute__sheet">
         <Tiles tiles={tiles} media={media} box={box} />
-        <svg
-          className="qroute__line"
-          viewBox={[box.x, box.y, box.width, box.height].map(px).join(' ')}
-          preserveAspectRatio="none"
-        >
-          <path className="qroute__shade" d={thread} />
-          <path className="qroute__thread" d={thread} />
-        </svg>
+        {thread && (
+          <svg
+            className="qroute__line"
+            viewBox={[box.x, box.y, box.width, box.height].map(px).join(' ')}
+            preserveAspectRatio="none"
+          >
+            <path className="qroute__shade" d={thread} />
+            <path className="qroute__thread" d={thread} />
+          </svg>
+        )}
         {points.map((at) => (
           <i key={`${at.x},${at.y}`} className="qroute__dot" style={vars(place(at))} />
         ))}
@@ -220,7 +223,8 @@ function WholeMap({ map, media }: { map: RouteMap; media: string }) {
  * El cuerpo de una guía con la ruta de su misión al lado (DESIGN.md, Quest route): el mapa del
  * mundo del juego, con la cámara en la parada del paso que se está leyendo. Solo CSS: el movimiento
  * va atado a cada paso (routeView), y quien no lo tiene o no lo quiere ve la ruta entera, quieta.
- * En el móvil, la ruta entera va detrás del primer paso. `media`: el dominio de los dibujos.
+ * En el móvil, la ruta entera va detrás del primer paso. Si un paso nombra varios sitios no hay viaje
+ * (`still`): solo el mapa con todos, quieto. `media`: el dominio de los dibujos.
  */
 export function QuestRoute({
   route,
@@ -232,7 +236,7 @@ export function QuestRoute({
   /** La entrada, los pasos y el cierre de la guía. */
   children: ReactNode
 }) {
-  const { id, stops, cameras, maps, css } = route
+  const { id, still, stops, cameras, maps, css } = route
   const toggle = `${id}-entera`
   const [first, ...others] = maps
   return (
@@ -240,45 +244,55 @@ export function QuestRoute({
       <style href="quest-route" precedence="medium">
         {SHEET}
       </style>
-      <style>{css}</style>
+      {css && <style>{css}</style>}
       <div className="quest__read">{children}</div>
-      <aside className="qroute" aria-label={s.title}>
+      <aside
+        className="qroute"
+        aria-label={still ? s.sites.title : s.title}
+        data-still={still ? '' : undefined}
+      >
         <div className="qroute__frame">
-          {/* Dentro del marco, que siempre está a la vista: al enfocarla, la página no se mueve. */}
-          <input type="checkbox" id={toggle} className="qroute__toggle sr-only" />
-          {cameras.map((camera) => (
-            <Camera key={camera.id} camera={camera} media={media} />
-          ))}
-          <span className="qroute__you" aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element -- archivo estático ya en WebP */}
-            <img
-              src={TORRE_AVATAR.src}
-              width={TORRE_AVATAR.size}
-              height={TORRE_AVATAR.size}
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-          </span>
-          <div className="qroute__stops">
-            {stops.map((stop, index) => (
-              <Stop key={stop.anchor} stop={stop} first={index === 0} next={stops[index + 1]} />
-            ))}
-          </div>
+          {!still && (
+            <>
+              {/* Dentro del marco, que siempre está a la vista: al enfocarla, la página no se mueve. */}
+              <input type="checkbox" id={toggle} className="qroute__toggle sr-only" />
+              {cameras.map((camera) => (
+                <Camera key={camera.id} camera={camera} media={media} />
+              ))}
+              <span className="qroute__you" aria-hidden="true">
+                {/* eslint-disable-next-line @next/next/no-img-element -- archivo estático ya en WebP */}
+                <img
+                  src={TORRE_AVATAR.src}
+                  width={TORRE_AVATAR.size}
+                  height={TORRE_AVATAR.size}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </span>
+              <div className="qroute__stops">
+                {stops.map((stop, index) => (
+                  <Stop key={stop.anchor} stop={stop} first={index === 0} next={stops[index + 1]} />
+                ))}
+              </div>
+            </>
+          )}
           <div className="qroute__whole">
-            <WholeMap map={first!} media={media} />
+            <WholeMap map={first!} media={media} still={still} />
             {others.length > 0 && (
               <div className="qroute__others" data-n={Math.min(others.length, 4)}>
                 {others.map((map) => (
-                  <WholeMap key={map.world.id} map={map} media={media} />
+                  <WholeMap key={map.world.id} map={map} media={media} still={still} />
                 ))}
               </div>
             )}
           </div>
-          <label className="qroute__switch" htmlFor={toggle}>
-            <span className="qroute__see">{s.seeWhole}</span>
-            <span className="qroute__follow">{s.follow}</span>
-          </label>
+          {!still && (
+            <label className="qroute__switch" htmlFor={toggle}>
+              <span className="qroute__see">{s.seeWhole}</span>
+              <span className="qroute__follow">{s.follow}</span>
+            </label>
+          )}
         </div>
       </aside>
     </div>

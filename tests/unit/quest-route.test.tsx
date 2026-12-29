@@ -70,4 +70,23 @@ describe('QuestRoute', () => {
     expect(label.htmlFor).toBe(toggle.id)
     expect(label.textContent).toBe('Ver toda la rutaSeguir mi paso')
   })
+
+  it('con varios sitios en un paso, solo el mapa: sin cámara, paradas ni «Ver toda la ruta»', () => {
+    const sites = [ROUTE[0]!, { ...ROUTE[1]!, step: 0 }]
+    document.body.innerHTML = renderToStaticMarkup(
+      <QuestRoute route={routeView(sites)!} media="https://media.prueba">
+        <p>Los pasos</p>
+      </QuestRoute>,
+    )
+    const panel = document.querySelector('.qroute')!
+    expect(panel.getAttribute('aria-label')).toBe('Los sitios de la misión')
+    expect(panel.hasAttribute('data-still')).toBe(true)
+    expect(panel.querySelector('.qroute__map')?.getAttribute('aria-label')).toBe(
+      'Mapa del Mundo de los Doce con los sitios de la misión',
+    )
+    expect(panel.querySelectorAll('.qroute__dot')).toHaveLength(2)
+    expect(
+      panel.querySelector('input, label, svg, .qroute__cam, .qroute__stop, .qroute__you'),
+    ).toBeNull()
+  })
 })

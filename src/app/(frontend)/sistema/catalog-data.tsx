@@ -325,6 +325,17 @@ export const route = (prefix: string) =>
     { prefix: `${prefix}-` },
   )!
 
+/** Tres sitios de un mismo paso: no hay viaje, solo el mapa. */
+export const routeSites = (prefix: string) =>
+  routeView(
+    [
+      { step: 0, x: 26, y: 22, world: 1, npc: 'Calado Peul' },
+      { step: 0, x: 9, y: 1, world: 1, place: 'Río Kawaii' },
+      { step: 0, x: 22, y: 19, world: 1, place: 'Sufokia' },
+    ],
+    { prefix: `${prefix}-` },
+  )!
+
 export const prose =
   'A continuación, dirígete a [1,-17] para hablar con Gasdora. Si te pierdes, el zaap está en [ 5 , -18 ]. Nivel [20] no es una coordenada.'
 

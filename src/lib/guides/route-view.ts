@@ -51,6 +51,7 @@ export interface RouteMap {
   /** Una sola parada en otro mundo: el mundo entero, a sangre. */
   fill: boolean
   tiles: Tile[]
+  /** Vacío si los sitios no son un viaje. */
   thread: string
   points: Coordinates[]
   labels: RouteLabel[]
@@ -59,6 +60,11 @@ export interface RouteMap {
 export interface RouteView {
   /** El id del cuerpo de la guía: en él se ven las líneas de tiempo de sus pasos. */
   id: string
+  /**
+   * Un paso nombra varios sitios: no son un viaje, así que solo hay un mapa quieto con todos, sin
+   * cámaras ni hilo.
+   */
+  still: boolean
   stops: PlacedStop[]
   cameras: RouteCamera[]
   /** El Mundo de los Doce primero y, debajo, cada mundo por el que pasa. */
@@ -245,25 +251,44 @@ const FRAMES = [
 /** Lo menos que enseña del Mundo de los Doce: con paradas vecinas, el mapa no se ve borroso. */
 const LEAST = { width: 900, height: 620 }
 
-/** Los nombres que caben sin pisarse, ni en el móvil ni en el panel: debajo de su punto o encima. */
-function labelsOf(stops: PlacedStop[], box: Box): RouteLabel[] {
+/**
+ * Los nombres que caben sin pisarse, ni en el móvil ni en el panel: debajo de su punto o encima. El
+ * del sitio o, en un mapa quieto (`people`), el de quien está en él: no hay nada más que lo diga.
+ */
+function labelsOf(stops: PlacedStop[], box: Box, people: boolean): RouteLabel[] {
+  const nameOf = (stop: PlacedStop) => (people && stop.npc) || stop.place
   type Edges = [number, number, number, number]
   const scales = [FRAMES[0]!, FRAMES[3]!].map(({ width, height }) =>
     Math.max(box.width / width, box.height / height),
   )
-  const taken: Edges[][] = scales.map(() => [])
-  const named = stops.filter((stop) => stop.place)
-  return uniqueBy(named, (stop) => stop.place!).flatMap((stop): RouteLabel[] => {
-    const text = stop.place!
+  // En un mapa quieto los sitios son lo que se viene a ver: ningún nombre los tapa.
+  const dots = people ? uniqueBy(stops, (stop) => pointKey(stop.at)) : []
+  const taken: Edges[][] = scales.map((scale) =>
+    dots.map(({ at: { x, y } }): Edges => {
+      const half = 7 * scale
+      return [x - half, y - half, x + half, y + half]
+    }),
+  )
+  const all = stops.filter(nameOf)
+  // Con su gente, cada punto se nombra una vez: a él se vuelve en otro paso sin decir con quién.
+  const named = people ? uniqueBy(all, (stop) => pointKey(stop.at)) : all
+  return uniqueBy(named, (stop) => nameOf(stop)!).flatMap((stop): RouteLabel[] => {
+    const text = nameOf(stop)!
     const at = (stop.at.x - box.x) / box.width
-    const side = at > 0.62 ? 'end' : at < 0.3 ? 'start' : 'middle'
-    for (const above of [false, true]) {
+    const usual = at > 0.62 ? 'end' : at < 0.3 ? 'start' : 'middle'
+    const sides = people ? new Set([usual, 'start', 'end', 'middle'] as const) : ([usual] as const)
+    for (const { side, above } of [...sides].flatMap((side) => [
+      { side, above: false },
+      { side, above: true },
+    ])) {
       const edges = scales.map((scale): Edges => {
         const width = text.length * 7.4 * scale
         const left = stop.at.x - (side === 'end' ? width : side === 'start' ? 0 : width / 2)
         const top = stop.at.y + (above ? -25 : 9) * scale
         return [left, top, left + width, top + 16 * scale]
       })
+      const out = edges.some(([left, , right]) => left < box.x || right > box.x + box.width)
+      if (side !== usual && out) continue
       const clashes = edges.some((mine, frame) =>
         taken[frame]!.some(
           (other) =>
@@ -278,7 +303,7 @@ function labelsOf(stops: PlacedStop[], box: Box): RouteLabel[] {
   })
 }
 
-function wholeMap(world: World, stops: PlacedStop[]): RouteMap {
+function wholeMap(world: World, stops: PlacedStop[], still: boolean): RouteMap {
   const points = uniqueBy(
     stops.map((stop) => stop.at),
     pointKey,
@@ -321,9 +346,9 @@ function wholeMap(world: World, stops: PlacedStop[]): RouteMap {
     fill,
     // El nivel 0 es solo de la cámara: aquí hace falta un formato que entienda todo navegador.
     tiles: tilesIn(world, Math.max(1, levelFor(world, scale * 1.2)), fill ? box : around),
-    thread: thread(points.length > 1 ? stops.map((stop) => stop.at) : points),
+    thread: still ? '' : thread(points.length > 1 ? stops.map((stop) => stop.at) : points),
     points,
-    labels: isMain ? labelsOf(stops, box) : [],
+    labels: isMain ? labelsOf(stops, box, still) : [],
   }
 }
 
@@ -343,6 +368,21 @@ export function routeView(
   if (new Set(stops.map((stop) => `${stop.world}:${pointKey(stop)}`)).size < 2) return null
 
   const id = `${prefix}ruta`
+  const still = stops.some((stop) =>
+    stops.some((other) => other.step === stop.step && pointKey(other) !== pointKey(stop)),
+  )
+  const worlds = [...new Set(stops.map((stop) => stop.world))].sort(
+    (a, b) => Number(b === MAIN_WORLD) - Number(a === MAIN_WORLD),
+  )
+  const maps = worlds.map((world) =>
+    wholeMap(
+      worldById(world)!,
+      stops.filter((stop) => stop.world === world),
+      still,
+    ),
+  )
+  if (still) return { id, still, stops, cameras: [], maps, css: '' }
+
   const cameras = visits(stops).map((visit, index) => camera(visit, `${id}-${index}`, index))
   const later = stops.slice(1).map((stop) => stop.anchor)
   const scope = later.map(stepTimeline).join(',')
@@ -350,19 +390,12 @@ export function routeView(
     .map((anchor) => `#${anchor}{view-timeline:${stepTimeline(anchor)} block}`)
     .join('')
 
-  const worlds = [...new Set(stops.map((stop) => stop.world))].sort(
-    (a, b) => Number(b === MAIN_WORLD) - Number(a === MAIN_WORLD),
-  )
   return {
     id,
+    still,
     stops,
     cameras: cameras.map((one) => one.camera),
-    maps: worlds.map((id) =>
-      wholeMap(
-        worldById(id)!,
-        stops.filter((stop) => stop.world === id),
-      ),
-    ),
+    maps,
     css: `${cameras.map((one) => one.css).join('')}#${id}{timeline-scope:${scope}}${lines}`,
   }
 }

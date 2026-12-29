@@ -68,7 +68,7 @@ const route = (
     npcs = [FALLANSTER, SURIVITNA, CHONAYU],
     subAreas = [ASTRUB, PANDALA, XELORIUM, TEMPLO],
   }: { npcs?: ReturnType<typeof npc>[]; subAreas?: RouteSubArea[] } = {},
-) => guideRoute({ steps: routeSteps(content(...steps)), quest, npcs, subAreas })
+) => guideRoute({ steps: routeSteps(content(...steps), quest), quest, npcs, subAreas })
 
 const objective = (
   x: number,
@@ -94,6 +94,35 @@ describe('routeSteps', () => {
     expect(steps.map(({ step: at, x, y }) => [at, x, y])).toEqual([
       [0, 4, -19],
       [2, 22, -27],
+    ])
+  })
+})
+
+describe('routeSteps, con varios sitios y una sola parada', () => {
+  const at = (...steps: GuideStep[]) =>
+    routeSteps(content(...steps)).map(({ step, x, y }) => [step, x, y])
+
+  it('salen todos los que nombran los pasos, cada uno una vez por paso', () => {
+    expect(
+      at(
+        step('Habla con Fallanster [4,-19]. Está en [5,-19], en [2,1] o en [5,-19].', {
+          x: 4,
+          y: -19,
+        }),
+        step('Vuelve a [4,-19].'),
+      ),
+    ).toEqual([
+      [0, 4, -19],
+      [0, 5, -19],
+      [0, 2, 1],
+      [1, 4, -19],
+    ])
+  })
+
+  it('la posición del panel cuenta aunque el texto nombre otra', () => {
+    expect(at(step('Toma el barco en [2,1].', { x: 4, y: -19 }))).toEqual([
+      [0, 4, -19],
+      [0, 2, 1],
     ])
   })
 })
@@ -283,5 +312,45 @@ describe('guideRoute', () => {
   it('una posición que no está en ningún mapa conocido sigue en el mundo de antes, sin nombre', () => {
     const stops = route([step('Ve a [2,7].'), step('Ve a [90,90].')])
     expect(stops?.[1]).toEqual({ step: 1, x: 90, y: 90, world: 15 })
+  })
+
+  describe('con varios sitios en un paso', () => {
+    const start = { startPositions: [{ npcId: 1, x: 4, y: -19, subAreaId: 95 }] }
+
+    it('en cada sitio, quien nombra su frase, y no el de otra', () => {
+      const stops = route(
+        [
+          step(
+            'Habla con Fallanster [4,-19]. Si te tocó Chonayu, acusa a Surivitna [20,-27]. Hay un barco en [2,1].',
+          ),
+        ],
+        start,
+      )!
+      expect(stops.map(({ x, y, npc }) => [x, y, npc])).toEqual([
+        [4, -19, 'Fallanster'],
+        [20, -27, 'Surivitna'],
+        [2, 1, undefined],
+      ])
+    })
+
+    it('si el texto no dice dónde empieza, lo dice la misión', () => {
+      const stops = route(
+        [step('Habla con Fallanster [,]. Hay 2 submarinos: en [5,-19] y en [20,-27].')],
+        start,
+      )!
+      expect(stops.map(({ x, y, npc }) => [x, y, npc])).toEqual([
+        [4, -19, 'Fallanster'],
+        [5, -19, undefined],
+        [20, -27, undefined],
+      ])
+    })
+
+    it('una ruta de siempre no gana el sitio donde empieza', () => {
+      const stops = route([step('Ve a [5,-19].'), step('Ve a [20,-27].')], start)!
+      expect(stops.map(({ x, y }) => [x, y])).toEqual([
+        [5, -19],
+        [20, -27],
+      ])
+    })
   })
 })

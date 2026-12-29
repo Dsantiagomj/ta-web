@@ -105,4 +105,59 @@ describe('routeView', () => {
     expect(names).toEqual(['Ciudad de Astrub', 'Un sitio pegado', 'Pueblo de Pandala'])
     expect(map!.labels.map((label) => label.above)).toEqual([false, true, false])
   })
+
+  it('varios sitios en un mismo paso no son un viaje: un mapa quieto, sin hilo ni cámara', () => {
+    const view = routeView([
+      { ...ASTRUB, npc: 'Fallanster' },
+      { ...PANDALA, step: 0 },
+      { ...ASTRUB, step: 1 },
+    ])!
+    expect(view.still).toBe(true)
+    expect(view.cameras).toEqual([])
+    expect(view.css).toBe('')
+    expect(view.maps).toHaveLength(1)
+    expect(view.maps[0]!.thread).toBe('')
+    expect(view.maps[0]!.points).toHaveLength(2)
+    expect(view.maps[0]!.labels.map((label) => label.text)).toEqual([
+      'Fallanster',
+      'Pueblo de Pandala',
+    ])
+  })
+
+  it('en un mapa quieto ningún nombre tapa un sitio', () => {
+    // «Una investigación alambicada»: seis sitios casi en fila.
+    const people: [string, number, number][] = [
+      ['Regio Kardestino', -47, 44],
+      ['Carla de Richtera', -45, 45],
+      ['Otto Lidenbroca', -48, 44],
+      ['Stok', -50, 45],
+      ['Stak', -55, 43],
+      ['Seb Hultura', -53, 40],
+    ]
+    const [map] = routeView(people.map(([npc, x, y]) => ({ ...stop(0, x, y), npc })))!.maps
+    const { box, labels, points } = map!
+    expect(labels.length).toBeGreaterThanOrEqual(4)
+    for (const frame of [
+      { width: 358, height: 192 },
+      { width: 296, height: 528 },
+    ]) {
+      const scale = Math.max(box.width / frame.width, box.height / frame.height)
+      for (const { text, at, side, above } of labels) {
+        const width = text.length * 7.4 * scale
+        const left = at.x - (side === 'end' ? width : side === 'start' ? 0 : width / 2)
+        const top = at.y + (above ? -25 : 9) * scale
+        const covered = points.filter(
+          ({ x, y }) => x > left && x < left + width && y > top && y < top + 16 * scale,
+        )
+        expect(covered, text).toEqual([])
+      }
+    }
+  })
+
+  it('una parada por paso sigue siendo un viaje', () => {
+    const view = routeView([{ ...ASTRUB, npc: 'Fallanster' }, PANDALA])!
+    expect(view.still).toBe(false)
+    expect(view.maps[0]!.thread).not.toBe('')
+    expect(view.maps[0]!.labels[0]!.text).toBe('Ciudad de Astrub')
+  })
 })
