@@ -198,6 +198,7 @@ The Dofus guides from `DESIGN.md` (Dofus guides components): the guide page part
 - `build-class-figures.ts <folder of webp> <realesrgan-ncnn-vulkan folder>` (one-off: each class drawn whole for the account's scene, in `public/img/game/cuerpos`, from a folder of Dofus 3 exports named `<class>-<hombre|mujer>.webp`; never from DofusDB's renderer, which draws Dofus 2 bodies)
 - `build-home-hero.ts` (one-off: the art of the home page's hero in `public/img/inicio`: the temple, the place of each card and the class emblem; run it after `build-home-scenes.ts`, whose files it crops)
 - `build-site-places.ts` (one-off: Astrub's zaap, the shrine and the two cards of the footer that the home does not have, in `public/img/inicio`; run it after `build-home-hero.ts`)
+- `build-entrar-art.ts` (one-off: the places and characters of the `/entrar` scenes in `public/img/entrar`, downloaded once from the game data)
 - `build-home-mage.ts <torrente-arcano.webp> <realesrgan-ncnn-vulkan folder>` (one-off: the Huppermage of the home page's hero, still and breathing, upscaled from the game's animation)
 - `upscale-figure.ts` (enlarges cut-out game figures four times with Real-ESRGAN and a smooth outline; used by the two scripts that build the home page's Huppermage and the class figures)
 - `build-block-thumbnails.ts` (`pnpm panel:block-thumbs`: the block picker thumbnails, see Payload rules)
@@ -228,7 +229,7 @@ The folders without a row of their own in the table.
 - `community/`: what `/tablero` and `/intercambios` show without an account, with an invented example
 - `dofus-import/`: the page `/cuenta/importar`, whose island loads apart and only with Premium
 - `live/`: the browser side of the live channel shared by the board and the soul trades, downloaded as one chunk by `AccountButton`
-- `members/`: the account pages, one folder per tab or page (`entrar/`, `resumen/`, `perfil/`, `personaje/`, `grupo/`, `premium/`, `privacidad/`, `suscripcion/`), and the member's identity in `identity/`
+- `members/`: the account pages, one folder per tab or page (`entrar/`, with the scene beside its forms in `entrar/scene/`; `resumen/`, `perfil/`, `personaje/`, `grupo/`, `premium/`, `privacidad/`, `suscripcion/`), and the member's identity in `identity/`
 - `mode-toggle/` and `theme-picker/`: light or dark mode, and the class themes
 - `offline/`: «Guardar» on a guide, the live part of `/guardadas` and the list of `/sin-conexion`
 - `planner/`: the island of `/planificador` and the sample route of its locked view
