@@ -48854,7 +48854,7 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Marca lo hecho y ve lo que falta, de la primera misión al Dofus. Sin cuenta: el progreso se guarda en tu navegador.'"
+          "default": "'Marca lo hecho y ve lo que falta, de la primera misión al Dofus.'"
         },
         "checklists_empty": {
           "name": "checklists_empty",
@@ -53861,6 +53861,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "76e39555-e45d-4e98-ab9c-a371a7f20468",
+  "id": "9538a7f5-468e-4fd8-b3a9-f4c721d9c310",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
