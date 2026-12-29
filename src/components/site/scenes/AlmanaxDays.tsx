@@ -1,8 +1,9 @@
-import { type CSSProperties, useEffect, useState } from 'react'
+import { type CSSProperties, useEffect } from 'react'
 
 import { DayIcon } from '@/components/almanax/DayIcon'
 import { almanaxStrings } from '@/components/almanax/strings'
 import { useDays } from '@/components/almanax/use-days'
+import { useMinute } from '@/components/almanax/use-today'
 import {
   almanaxDay,
   capital,
@@ -21,8 +22,6 @@ const NEXT = 4
 const NONE = { today: '', days: [], last: null }
 /** «jueves 31». */
 const weekday = label({ weekday: 'long', day: 'numeric' })
-const localTime = (instant: number) =>
-  new Intl.DateTimeFormat('es', { hour: 'numeric', minute: '2-digit' }).format(instant)
 
 const Offer = ({ day }: { day: AlmanaxDay }) => (
   <span className="sc-days__offer">
@@ -33,7 +32,8 @@ const Offer = ({ day }: { day: AlmanaxDay }) => (
 
 /** La ofrenda de hoy y las de los días que siguen, en el día de París, que es el del juego. */
 export function AlmanaxDays() {
-  const [now] = useState(() => Date.now())
+  // Solo se pinta en el navegador, donde siempre hay hora.
+  const now = useMinute()!
   const { get, stateOf, load } = useDays(NONE)
   const dates = Array.from({ length: NEXT + 1 }, (_, i) => shiftDay(almanaxDay(now), i))
   const months = [...new Set(dates.map(monthOf))]
@@ -62,7 +62,7 @@ export function AlmanaxDays() {
         <Offer day={today} />
         <strong>{today.type}</strong>
         <span>{today.bonus}</span>
-        <em>{s.change(localTime(nextDayStart(now)))}</em>
+        <em>{s.left((nextDayStart(now) - now) / 60_000)}</em>
       </a>
       <ul role="list">
         {next.map(
