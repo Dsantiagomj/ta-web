@@ -1,6 +1,7 @@
 /* La portada entera en una hoja (DESIGN.md, Layout: Home), en el orden de la cascada: la base y
    el hero, las piezas que comparten las secciones y cada sección con lo suyo. */
 @import './base.css';
+@import './deal/deal.css';
 @import './pieces.css';
 @import './lineup/lineup.css';
 @import './tools/tools.css';

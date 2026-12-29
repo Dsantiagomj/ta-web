@@ -97,6 +97,19 @@ export function start(section: HTMLElement): () => void {
     play(keyOf(tab))
   })
 
+  /** Una carta del hero abre la suya: `#t-games` es la pestaña `tl-games`. */
+  const ask = (hash: string) => {
+    const tab = tabs.tabs.find((each) => `#t-${keyOf(each)}` === hash)
+    if (!tab) return
+    tour(false)
+    tabs.pick(tab)
+  }
+  document.addEventListener(
+    'click',
+    (event) => ask((event.target as Element).closest<HTMLAnchorElement>('.deal a')?.hash ?? ''),
+    { signal },
+  )
+
   bar.addEventListener(
     'animationend',
     () => {
@@ -161,6 +174,8 @@ export function start(section: HTMLElement): () => void {
   const resized = new ResizeObserver(place)
   for (const tab of tabs.tabs) resized.observe(tab)
   if (isStill()) tour(false)
+  // La que se pidió antes de que esto llegara, o la de un enlace guardado.
+  ask(location.hash)
   startDepth(section, signal)
 
   return () => {

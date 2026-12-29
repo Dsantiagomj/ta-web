@@ -106,12 +106,14 @@ const PauseOrResume = () => (
   </>
 )
 
-/**
- * Las herramientas en un escenario (docs/agents/design/home.md): una pestaña por cada una y su
- * escena, que tools-ui.ts anima y va pasando sola mientras se ve. `places` son las rutas
- * encendidas en este entorno: la que no está abierta a todos no se enseña.
- */
-export function Tools({ planner, places }: { planner: boolean; places: readonly string[] }) {
+/** Las cuentas abiertas a todos y las rutas de Comunidad encendidas en este entorno. */
+interface Open {
+  planner: boolean
+  places: readonly string[]
+}
+
+/** Las que se enseñan: la que no está abierta a todos, no. */
+export function openTools({ planner, places }: Open) {
   const open = (key: Key) =>
     key === 'games' ||
     (key === 'board'
@@ -119,9 +121,21 @@ export function Tools({ planner, places }: { planner: boolean; places: readonly 
       : key === 'trades'
         ? places.includes(TRADES)
         : planner)
-  const tools = TOOLS.filter(({ key }) => open(key))
+  return TOOLS.filter(({ key }) => open(key))
+}
+
+/**
+ * Las herramientas en un escenario (docs/agents/design/home.md): una pestaña por cada una y su
+ * escena, que tools-ui.ts anima y va pasando sola mientras se ve.
+ */
+export function Tools(props: Open) {
+  const tools = openTools(props)
   return (
     <section className="home-sec tools" aria-labelledby="h-tools" data-home="tools" data-tour="on">
+      {/* Adonde bajan las cartas del hero; tools-ui.ts abre la suya. */}
+      {tools.map(({ key }) => (
+        <i key={key} id={`t-${key}`} className="tools__at" />
+      ))}
       <div className="home-wrap tools__head">
         <h2 id="h-tools" className="home-h2 rv">
           {s.title}

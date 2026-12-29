@@ -1,12 +1,12 @@
 import { SiteOrWebLink } from '@/components/site/NewTab'
 import { ArrowIcon, CloseIcon, SearchIcon } from '@/components/site/icons'
-import { StaticImg } from '@/components/site/StaticImg'
 import { Picture } from '@/components/ui/Picture'
 import { NOTICE_CLOSED_KEY } from '@/lib/browser-storage/keys'
 import { indexTextDefaults, type IndexTexts } from '@/lib/site-copy/defaults'
 import { type HomeNotice, noticeClosedStyle } from '@/lib/site-copy/notice'
 
-import { KROSMOZ, ORBS, TORRE_ASK } from './art'
+import { TORRE_ASK } from './art'
+import { type Card, Deal } from './deal/Deal'
 import { HERO_SEARCH_ID } from './hero-search-strings'
 import { HeroSearch } from './HeroSearch'
 import { NoticeClose } from './NoticeClose'
@@ -14,50 +14,31 @@ import { homeStrings as s } from './strings'
 
 /**
  * El hero de la portada (DESIGN.md, Home): el nombre con lo que es, una frase, y Torre que
- * pregunta qué misión estás haciendo sobre la búsqueda de misiones. A un lado, la isla del
- * Krosmoz con los seis Dofus primordiales, que es la imagen principal en el móvil. Sin
- * JavaScript, la búsqueda manda el texto a /buscar. Los textos son de «Portada e índices».
- * Si Torre tiene un aviso activo, va en un bocadillo suyo sobre la pregunta (NoticeBubble).
+ * pregunta qué misión estás haciendo sobre la búsqueda de misiones. Detrás, el hipermago con una
+ * carta por cada cosa de la portada (Deal). Sin JavaScript, la búsqueda manda el texto a /buscar.
+ * Los textos son de «Portada e índices». Si Torre tiene un aviso activo, va en un bocadillo suyo
+ * sobre la pregunta (NoticeBubble). Siempre en los colores de Amakna oscuro: el cielo del
+ * escenario es de noche.
  */
 export function Hero({
   texts = indexTextDefaults.home,
   notice = null,
+  cards = [],
 }: {
   texts?: IndexTexts['home']
   notice?: HomeNotice | null
+  cards?: readonly Card[]
 }) {
   return (
-    <section className="hero" aria-labelledby="h-hero">
+    <section className="hero" aria-labelledby="h-hero" data-theme="amakna" data-mode="dark">
+      {/* El texto va antes que el escenario, que es como se ve en el móvil: Chrome puede pintar con
+          el HTML a medias y lo pintado no se mueve al llegar el resto. */}
       <div className="home-wrap hero__in">
-        {/* La isla va antes que el texto en el HTML, que es como se ve en el móvil. Chrome puede
-            pintar con el HTML a medias: con el texto delante y la isla subida con `order`, ese
-            primer pintado lo dejaba arriba y bajaba 240 px al llegar la isla. */}
-        <div className="hero__art" aria-hidden="true">
-          {/* La imagen principal en el móvil. Se pinta al 112 % con los bordes difuminados por
-              la máscara, así que basta un 85 % del ancho: a 412 px y 1,75x pide la de 640. */}
-          <Picture
-            image={KROSMOZ}
-            alt=""
-            priority
-            sizes="(min-width: 64rem) 760px, 85vw"
-            className="hero__isle"
-          />
-          {ORBS.map((orb) => (
-            <span
-              key={orb.slug}
-              className="orb"
-              style={{ '--x': orb.x, '--y': orb.y, '--bob': orb.delay } as React.CSSProperties}
-            >
-              {/* Baja prioridad: no compiten con la isla, la imagen principal. */}
-              <StaticImg src={orb.src} width={128} height={128} fetchPriority="low" />
-            </span>
-          ))}
-        </div>
         <div className="hero__txt">
           <h1 id="h-hero" className="hero__t">
             <span className="hero__eyebrow">{texts.eyebrow}</span>{' '}
-            {/* Fuera de la revisión de la maquetación: el nombre va a propósito una palabra por
-                línea (base.css, .hero__name), así no cambia de alto al llegar la fuente (CLS). */}
+            {/* Fuera de la revisión de la maquetación: en el móvil el nombre va a propósito una
+                palabra por línea (base.css, .hero__name), y no cambia de alto al llegar la fuente. */}
             <span className="hero__name" data-layout-lint-ignore="">
               {texts.title}
             </span>
@@ -90,6 +71,7 @@ export function Hero({
           </form>
         </div>
       </div>
+      <Deal cards={cards} />
     </section>
   )
 }
