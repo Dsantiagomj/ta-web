@@ -64,7 +64,7 @@ Torre's tips bubble uses `18px 22px 20px` padding; everything else stays on the 
 | Token | Value | Use |
 |---|---|---|
 | `--radius-xs` | 4px | progress track, tiny thumbnails |
-| `--radius-sm` | 8px | item chip icons, table rows and metalogros panel rows on hover, checkboxes (7 to 8px); the flat cards of option D (metalogros tiles, Dofus index cards, next and previous cards, the home area art, checklist quest cards) and Torre's bubble; the guide's icon slots and the rewards bag use 10px (Icon slots and game icons) |
+| `--radius-sm` | 8px | item chip icons, table rows and metalogros panel rows on hover, checkboxes (7 to 8px); the flat cards of option D (metalogros tiles, Dofus index cards, next and previous cards, checklist quest cards) and Torre's bubble; the guide's icon slots and the rewards bag use 10px (Icon slots and game icons) |
 | `--radius-md` | 12px | list rows, inputs that are not pills, tooltips, secondary buttons |
 | `--radius-card` | 16px | panels, dropdowns |
 | `--radius-lg` | 20px | dungeon and class cards |
@@ -234,7 +234,7 @@ A printed guide is readable on paper whatever the screen's theme or mode (`@medi
 - State is never color alone: done has a tick and text, premium has a lock and a sentence.
 - **Forced colors** (Windows high contrast, `@media (forced-colors: active)`): the browser replaces palette fills and shadows with system colors, so what marks a state uses system colors on purpose: the Dofus index filter's indicator and the checked checkbox in `Highlight` with `HighlightText` on them, the progress fills (bars and the souls ring) in `Highlight`, the open checklist step a 2px `Highlight` outline instead of its inset accent ring, and the Ko-fi buttons a `LinkText` border (`forced-color-adjust: none` where a fill must stay). `tests/e2e/colores-forzados.spec.ts` covers them.
 - Toasts use `role="status"`; errors use `role="alert"`.
-- Wrap every `localStorage` access in `try/catch`; the page works unsaved in strict private mode.
+- Browser storage goes through `src/lib/browser-storage/`, which never throws; the page works unsaved in strict private mode.
 
 ## Performance budgets
 
@@ -267,7 +267,7 @@ The home's LCP is the Krosmoz isle (`krosmoz-640.avif` at 412 px and 1.75x), not
 2. The user picks. Nothing gets implemented before that.
 3. A functional prototype outside `src/` when a flow is unclear (sticky behavior, a multi-step interaction).
 4. Implementation, test first (see `AGENTS.md`).
-5. Screenshots at 1440, 1024 and 390 px, in Amakna dark and light (plus any theme the change touches), in `tmp/shots/`, each next to its approved mockup in the PR report.
+5. Screenshots at 2560, 1440, 1024, 768 and 390 px, in Amakna dark and light (plus any theme the change touches), in `tmp/shots/`, each next to its approved mockup, before the PR opens.
 
 ## Anti-patterns
 

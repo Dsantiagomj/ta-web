@@ -48585,6 +48585,13 @@
           "notNull": false,
           "default": "'¿Qué misión estás haciendo?'"
         },
+        "home_areas_dofus_text": {
+          "name": "home_areas_dofus_text",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Lo que pide cada Dofus y las misiones del logro que lo da, cada una con su guía.'"
+        },
         "home_areas_title": {
           "name": "home_areas_title",
           "type": "varchar",
@@ -48598,13 +48605,6 @@
           "primaryKey": false,
           "notNull": false,
           "default": "'Búscalas por nombre, zona o historia, de Astrub al Selocalipsis.'"
-        },
-        "home_areas_dofus_text": {
-          "name": "home_areas_dofus_text",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Lo que pide cada Dofus y las misiones del logro que lo da, cada una con su guía.'"
         },
         "home_areas_checklists_text": {
           "name": "home_areas_checklists_text",
@@ -48709,14 +48709,14 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Checklists para ir a por tu Dofus'"
+          "default": "'Checklists'"
         },
         "home_checklists_lead": {
           "name": "home_checklists_lead",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Para los Dofus más largos, paso a paso. Sin cuenta: el progreso se guarda en tu navegador.'"
+          "default": "'Elige una, marca lo hecho y ve lo que falta. Sin cuenta, el progreso se guarda en tu navegador.'"
         },
         "home_author_title": {
           "name": "home_author_title",
@@ -48758,7 +48758,7 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Emite en Twitch y en Kick; si sigues el canal, Twitch te avisa cuando empiece.'"
+          "default": "'Emite en Twitch y en Kick.'"
         },
         "metalogros_title": {
           "name": "metalogros_title",
@@ -53834,6 +53834,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "2aa66f24-b715-45c9-beef-8067d498b042",
+  "id": "47c2eb9f-fa27-4fa6-af1f-5326ebb267a7",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

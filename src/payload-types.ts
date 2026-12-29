@@ -4107,12 +4107,12 @@ export interface IndexText {
     lead?: string | null;
     question?: string | null;
     /**
-     * Las tarjetas grandes de las áreas del sitio, debajo de la cabecera.
+     * El texto de «Guías de Dofus», debajo del mapa de las zonas.
      */
     areas?: {
+      dofusText?: string | null;
       title?: string | null;
       questsText?: string | null;
-      dofusText?: string | null;
       checklistsText?: string | null;
       classesText?: string | null;
       dungeonsText?: string | null;
@@ -4389,9 +4389,9 @@ export interface IndexTextsSelect<T extends boolean = true> {
         areas?:
           | T
           | {
+              dofusText?: T;
               title?: T;
               questsText?: T;
-              dofusText?: T;
               checklistsText?: T;
               classesText?: T;
               dungeonsText?: T;
