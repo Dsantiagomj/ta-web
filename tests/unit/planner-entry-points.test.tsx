@@ -3,16 +3,13 @@ import { describe, expect, it } from 'vitest'
 
 import { DofusHeader } from '@/components/dofus/DofusGuideParts'
 import { PlannerCards } from '@/components/planner/PlannerCards'
-import type { DofusCard } from '@/lib/dofus-guides/index-view'
+import type { DofusCard } from '@/lib/dofus-guides/cards'
 import type { DofusGuideView } from '@/lib/dofus-guides/page'
 
 const card: DofusCard = {
   name: 'Dofus Esmeralda',
   slug: 'dofus-esmeralda',
-  href: '/dofus-esmeralda',
-  disabled: false,
   meta: ['Nivel 100'],
-  search: 'dofus esmeralda',
 }
 
 describe('PlannerCards', () => {
