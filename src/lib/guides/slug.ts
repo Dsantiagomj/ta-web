@@ -36,6 +36,8 @@ export const RESERVED_SLUGS: readonly string[] = [
   'grupo',
   // Los juegos: /juegos, /juegos/mapa y /juegos/monstruo.
   'juegos',
+  // El Almanax.
+  'almanax',
   // Las novedades de la web, escritas en el repo (src/lib/news/news.json).
   'novedades',
   // La tarjeta de la marca al compartir (src/app/(frontend)/og/route.ts).

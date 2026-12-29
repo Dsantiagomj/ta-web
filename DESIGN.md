@@ -26,6 +26,7 @@ This file has what every interface change needs. The rest is in `docs/agents/des
 | A quest guide, its blocks, compact mode, the game overlay, notes, comments | `docs/agents/design/guide-page.md` | Layout: Quest guide; Updated date, Quest guide components (Quest header, Steps, Table block, Item chip…), Compact mode, Game overlay, Quest notes, Quest comments |
 | Achievement pages, `/metalogros`, `/guias-dofus`, a Dofus guide | `docs/agents/design/achievements-dofus.md` | Layout: Achievement page, Metalogros index, Dofus guides index, Dofus guide page; their components |
 | `/tablero`, `/intercambios`, `/juegos` | `docs/agents/design/community.md` | Notice board, Soul trades, Community landings, Games |
+| `/almanax` | `docs/agents/design/almanax.md` | Almanax |
 | `/entrar`, `/cuenta`, the account button, characters, the import dialog | `docs/agents/design/accounts.md` | First sign-in import dialog; Account and Premium components: Shared rules, Header account button, Character switcher, Privacidad… |
 | Quests done, team, groups, planner, Dofus import, locks, `/guardadas`, `/premium`, checkout | `docs/agents/design/premium.md` | Account and Premium components: Quest done control, Team, Checklists en grupo, Dofus planner, Dofus import, Premium lock, Saved guides, `/premium` |
 | The panel | `docs/agents/design/panel.md` | Panel components |

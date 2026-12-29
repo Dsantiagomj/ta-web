@@ -73,6 +73,13 @@ describe('rutas reservadas para las cuentas de miembros', () => {
   })
 })
 
+describe('la dirección del Almanax', () => {
+  it('ningún documento puede quedarse con ella', () => {
+    expect(isGuideSlug('almanax')).toBe(false)
+    expect(validateSlug('almanax')).toBe(guideStrings.admin.slugReserved('almanax'))
+  })
+})
+
 describe('la dirección de los juegos', () => {
   it('no la puede ocupar una guía', () => {
     expect(isGuideSlug('juegos')).toBe(false)

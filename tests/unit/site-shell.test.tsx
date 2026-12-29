@@ -561,7 +561,7 @@ describe('SiteFooter', () => {
   const explored = (markup: string) =>
     hrefs(markup.slice(markup.indexOf('ft-explore'), markup.indexOf('</nav>')))
 
-  it('Explorar suma el Planificador, tras las checklists, y Premium', () => {
+  it('Explorar suma el Planificador, tras las checklists, el Almanax y Premium', () => {
     const markup = html(<SiteFooter year={2026} planner places={PLACES} />)
     expect(explored(markup)).toEqual([
       '/metalogros',
@@ -569,6 +569,7 @@ describe('SiteFooter', () => {
       '/checklists',
       '/planificador',
       '/juegos',
+      '/almanax',
       '/premium',
       '/novedades',
     ])

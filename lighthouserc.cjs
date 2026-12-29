@@ -27,6 +27,7 @@ const PAGES = [
   '/checklist-nebuloso', // Checklist
   '/novedades', // Novedades
   '/juegos', // Juegos
+  '/almanax', // Almanax
 ]
 
 // El presupuesto de JavaScript va por tipo de página (DESIGN.md, Performance budgets). Las

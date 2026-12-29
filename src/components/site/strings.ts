@@ -93,6 +93,7 @@ export const siteShellStrings = {
     torre: 'Torre',
     explore: 'Explorar',
     planner: 'Planificador',
+    almanax: 'Almanax',
     premium: 'Premium',
     news: 'Novedades',
     community: 'Comunidad',

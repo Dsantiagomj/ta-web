@@ -25,6 +25,7 @@ const header = (query: string) =>
     .map((item) => item.href)
 
 const WANTED = [
+  ['almanax', '/almanax'],
   ['juegos', '/juegos'],
   ['adivina el mapa', '/juegos/mapa'],
   ['tablero', '/tablero'],

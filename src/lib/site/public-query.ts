@@ -32,6 +32,7 @@ const ROUTES: [path: RegExp, params: Params][] = [
   ],
   [/^\/api\/pasos\/[^/]+\/[^/]+$/, FRAGMENT],
   [/^\/api\/objetos\/[^/]+$/, FRAGMENT],
+  [/^\/api\/almanax\/[^/]+$/, NONE],
   ...[
     '/api/juegos/clasificacion',
     '/api/juegos/nombres',
