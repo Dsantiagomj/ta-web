@@ -12,13 +12,14 @@ import type { ImageAsset } from '@/components/ui/types'
 import type { AlmanaxDay as AlmanaxDoc, Media } from '@/payload-types'
 
 import { bonusGroup } from './bonus-groups'
+import { ALMANAX_TAG } from './cache'
 import { currentMonthEnd, shiftMonth } from './calendar'
 import { almanaxDay, monthOf, secondsToNextDay, shiftDay } from './day'
 import type { AlmanaxData, AlmanaxDay } from './types'
 
 /** Los días de más que lleva la página: una copia de ayer sigue llegando al final del calendario. */
 const SPARE_DAYS = 7
-/** Lo que dura una lectura, en segundos: el refresco escribe fuera del servidor y no puede avisar. */
+/** Lo que dura una lectura, en segundos: el refresco semanal corre fuera del servidor y no puede avisar. */
 const HOUR = 3600
 
 /** El icono, sin el original: solo lo usa el visor y pesa en la página. */
@@ -86,7 +87,7 @@ const cached = <T>(key: string[], revalidate: number, read: (payload: Payload) =
   unstable_cache(
     keyedRead(() => sharedRead(key.join(':'), async () => read(await sitePayload()))),
     key,
-    { revalidate },
+    { tags: [ALMANAX_TAG], revalidate },
   )()
 
 /**

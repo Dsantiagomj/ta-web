@@ -279,6 +279,26 @@ describe('un día', () => {
     expect(dialog().textContent).toContain('Lo que da el 2027-02-20.')
   })
 
+  it('uno sin datos lo dice, sin ofrecer un intento que no traería nada', async () => {
+    history.replaceState(null, '', '/almanax#2027-02-20')
+    answer = () => Response.json({ days: range('2027-02-01', 10) })
+    await show()
+    await settle()
+    expect(dialog().textContent).toContain('No tenemos los datos de este día.')
+    expect(button('Probar de nuevo')).toBeUndefined()
+  })
+
+  it('si no llega, se puede pedir de nuevo', async () => {
+    history.replaceState(null, '', '/almanax#2027-02-20')
+    answer = () => new Response(null, { status: 500 })
+    await show()
+    await settle()
+    expect(dialog().textContent).toContain('No se pudo cargar este día.')
+    answer = () => Response.json({ days: range('2027-02-01', 28) })
+    await click(button('Probar de nuevo'))
+    expect(dialog().textContent).toContain('Lo que da el 2027-02-20.')
+  })
+
   it.each(['2026-12-27', '2028-01-01', '2027-02-30', 'contenido'])(
     'una dirección que no es de un día que se sabe (#%s) no abre nada',
     async (hash) => {

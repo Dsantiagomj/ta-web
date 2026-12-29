@@ -14,6 +14,7 @@ import { Npcs } from '@/collections/Npcs'
 import { Quests } from '@/collections/Quests'
 import { gameDataRefreshResponse } from '@/endpoints/game-data-refresh'
 import { ACHIEVEMENT_PAGES_TAG } from '@/lib/achievements/cache'
+import { ALMANAX_TAG } from '@/lib/almanax/cache'
 import { CHECKLISTS_TAG } from '@/lib/checklists/cache'
 import { DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
 import { GUIDE_PAGES_TAG } from '@/lib/guides/cache'
@@ -35,6 +36,7 @@ const TAGS = [
   dataTag('dofus-guides'),
   CHECKLISTS_TAG,
   dataTag('checklists'),
+  ALMANAX_TAG,
 ]
 const expired = () => revalidateTag.mock.calls.map(([tag]) => tag).sort()
 

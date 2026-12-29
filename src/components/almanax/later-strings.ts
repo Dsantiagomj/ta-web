@@ -23,4 +23,6 @@ export const dayStrings = {
   next: 'Día siguiente',
   close: 'Cerrar',
   failed: 'No se pudo cargar este día.',
+  /** Su mes llegó sin él. */
+  missing: 'No tenemos los datos de este día.',
 } as const
