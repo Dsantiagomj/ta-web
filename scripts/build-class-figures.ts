@@ -1,75 +1,53 @@
 // Genera en public/img/game/cuerpos la figura de cada clase y sexo, para la escena de la cuenta
-// (docs/agents/design/accounts.md): el dibujo de DofusDB con los colores de fábrica de la clase,
-// descargado una vez y nunca enlazado. Se llaman como las cabezas (src/lib/members/breeds.ts).
-// Uso: node scripts/build-class-figures.ts
-import { mkdirSync } from 'node:fs'
+// (docs/agents/design/accounts.md): el modelo de Dofus 3 con su aspecto de fábrica, que se exporta a
+// mano como `<clase>-<hombre|mujer>.webp` y nunca se enlaza. Se llaman como las cabezas
+// (src/lib/members/breeds.ts). El renderizador de DofusDB no sirve: dibuja los cuerpos de Dofus 2.
+// Uso: node scripts/build-class-figures.ts <carpeta de los .webp> <carpeta de realesrgan-ncnn-vulkan>
+import { mkdirSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
 
 import { BREEDS } from '../src/lib/members/breeds.ts'
+import { upscaleFigures } from './upscale-figure.ts'
+
+const [source, upscaler] = process.argv.slice(2)
+if (!source || !upscaler)
+  throw new Error(
+    'Uso: node scripts/build-class-figures.ts <carpeta de webp> <carpeta de realesrgan>',
+  )
 
 const OUT = path.resolve('public/img/game/cuerpos')
 mkdirSync(OUT, { recursive: true })
 
-async function get(url: string): Promise<Response> {
-  const response = await fetch(url, { signal: AbortSignal.timeout(30_000) })
-  if (!response.ok) throw new Error(`${response.status}: ${url}`)
-  return response
-}
+/** El doble de los 352px (20rem) que mide en un computador (account.css). */
+const TALL = 704
 
-interface Look {
-  id: number
-  maleLook: string
-  femaleLook: string
-  maleColors: number[]
-  femaleColors: number[]
-}
-const { data } = (await (await get('https://api.dofusdb.fr/breeds?$limit=50')).json()) as {
-  data: Look[]
-}
+const known = BREEDS.flatMap(({ slug }) => [`${slug}-hombre`, `${slug}-mujer`])
+const names = readdirSync(source)
+  .filter((file) => file.endsWith('.webp'))
+  .map((file) => path.basename(file, '.webp'))
+const strange = names.filter((name) => !known.includes(name))
+if (strange.length) throw new Error(`No son una clase y un sexo: ${strange.join(', ')}`)
 
-/**
- * El primer rostro de cada clase, que DofusDB no da: el que llevan los NPC del juego con ese cuerpo.
- * Hasta el Steamer van seguidos, ocho por sexo.
- */
-const FACES: Record<number, [number, number]> = {
-  16: [3183, 3191],
-  17: [3289, 3297],
-  18: [3502, 3510],
-  20: [3095, 3143],
-}
-const face = (id: number): [number, number] =>
-  FACES[id] ?? [2012 + (id - 1) * 16, 2020 + (id - 1) * 16]
-
-/** DofusDB aún no dibuja al Belíade: contesta con una imagen vacía. */
-const MISSING = ['beliade']
-
-/** «{1|80||55}» (esqueleto, pieles, colores y escala) con su rostro y sus colores. */
-const dressed = (look: string, head: number, colors: number[]) =>
-  look.replace('||', `,${head}|${colors.map((color, i) => `${i + 1}=${color}`).join(',')}|`)
-
-for (const { id, slug } of BREEDS) {
-  if (MISSING.includes(slug)) continue
-  const found = data.find((breed) => breed.id === id)
-  if (!found) throw new Error(`DofusDB no tiene la clase ${slug}`)
-  const figures = {
-    hombre: dressed(found.maleLook, face(id)[0], found.maleColors),
-    mujer: dressed(found.femaleLook, face(id)[1], found.femaleColors),
-  }
-  for (const [gender, look] of Object.entries(figures)) {
-    const hex = Buffer.from(look).toString('hex')
-    const file = await get(`https://renderer.dofusdb.fr/look/${hex}/full/1/600_600.png`)
-    const { data: pixels, info } = await sharp(Buffer.from(await file.arrayBuffer()))
+// Basta el primer fotograma: en la escena la figura está quieta.
+const frames = await Promise.all(
+  names.map(async (name) => {
+    const { data, info } = await sharp(path.join(source, `${name}.webp`))
       .ensureAlpha()
       .raw()
       .toBuffer({ resolveWithObject: true })
-    // Sin la sombra del suelo, que sobre el sitio del juego se vería como una mancha.
-    for (let i = 0; i < pixels.length; i += 4)
-      if (pixels[i + 3] <= 100 && pixels[i] + pixels[i + 1] + pixels[i + 2] < 90) pixels[i + 3] = 0
-    const cut = await sharp(pixels, { raw: info }).png().toBuffer()
-    await sharp(await sharp(cut).trim().png().toBuffer())
-      .resize({ height: 480, withoutEnlargement: true })
+    return { data, width: info.width, height: info.height }
+  }),
+)
+const figures = await upscaleFigures(frames, upscaler)
+await Promise.all(
+  figures.map(async (figure, i) => {
+    const cut = await sharp(figure).trim().png().toBuffer()
+    await sharp(cut)
+      .resize({ height: TALL })
       .avif({ quality: 60 })
-      .toFile(path.join(OUT, `${slug}-${gender}.avif`))
-  }
-}
+      .toFile(path.join(OUT, `${names[i]}.avif`))
+  }),
+)
+const missing = known.filter((name) => !names.includes(name))
+console.log(`${names.length} figuras. Faltan: ${missing.join(', ') || 'ninguna'}`)
