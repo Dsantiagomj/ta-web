@@ -14,7 +14,12 @@ import { LockIcon } from '@/components/members/row-icons'
 import { Disclosure } from '@/components/ui/Disclosure'
 import { localStore } from '@/lib/browser-storage/storage'
 import type { Character, Characters } from '@/lib/checklists/progress/character'
-import { characterGroups, hasSearch, readRecent } from '@/lib/checklists/progress/character-list'
+import {
+  characterGroups,
+  foldsByServer,
+  hasSearch,
+  readRecent,
+} from '@/lib/checklists/progress/character-list'
 import { characterListStrings as ls } from '@/lib/checklists/progress/character-list-strings'
 import { serverGroups } from '@/lib/checklists/progress/server-groups'
 
@@ -161,8 +166,6 @@ export function CharacterFaces({
   )
 }
 
-/** Con cuántos personajes, repartidos en varios servidores, cada servidor se pliega en una fila. */
-const FOLD_FROM = 17
 /** Cuántas caras asoman en la fila de un servidor. */
 const PEEK = 4
 
@@ -191,10 +194,7 @@ export function CharacterPicker({
   const long = hasSearch(characters)
   const groups = characterGroups(characters, readRecent(localStore()), query)
   const shown = groups.flatMap((group) => group.list)
-  const folded =
-    !query.trim() &&
-    characters.list.length >= FOLD_FROM &&
-    new Set(characters.list.map((c) => c.server)).size > 1
+  const folded = !query.trim() && foldsByServer(characters)
   // Sin cambios apuntados todavía no hay «Recientes»: arriba queda solo el activo.
   const top = groups.length > 1 ? groups[0]!.list : shown.slice(0, 1)
   const servers = folded
