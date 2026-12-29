@@ -195,7 +195,7 @@ The Dofus guides from `DESIGN.md` (Dofus guides components): the guide page part
 - `clear-data-cache.ts` (deletes the folders where Next would write its data cache and stored pages, after the test seed; the production server does it on every start, see Revalidate on publish)
 - `build-icons.ts` (the favicon and iOS icon in `src/app/(frontend)/`, from the emblem and the default theme's colors, Amakna)
 - `build-home-scenes.ts <class animations folder>` (one-off: the art of the home page's scenes in `public/img/inicio`: landscapes, maps, characters, classes and the world map, downloaded once from the game data; skips what already exists)
-- `build-class-figures.ts` (one-off: each class drawn whole for the account's scene, in `public/img/game/cuerpos`, from a folder of Dofus 3 exports named `<class>-<hombre|mujer>.webp`; never from DofusDB's renderer, which draws Dofus 2 bodies)
+- `build-class-figures.ts <folder of webp> <realesrgan-ncnn-vulkan folder>` (one-off: each class drawn whole for the account's scene, in `public/img/game/cuerpos`, from a folder of Dofus 3 exports named `<class>-<hombre|mujer>.webp`; never from DofusDB's renderer, which draws Dofus 2 bodies)
 - `build-home-hero.ts` (one-off: the art of the home page's hero in `public/img/inicio`: the temple, the place of each card and the class emblem; run it after `build-home-scenes.ts`, whose files it crops)
 - `build-site-places.ts` (one-off: Astrub's zaap, the shrine and the two cards of the footer that the home does not have, in `public/img/inicio`; run it after `build-home-hero.ts`)
 - `build-home-mage.ts <hipermago.webp> <realesrgan-ncnn-vulkan folder>` (one-off: the Huppermage of the home page's hero, still and breathing, upscaled from the game's animation)

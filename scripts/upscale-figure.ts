@@ -30,6 +30,12 @@ function alphaOf({ data, width, height }: Frame): Buffer {
 }
 
 /**
+ * La opacidad de una parte translúcida: por debajo es el borde difuminado, que cae a cero; por
+ * encima, figura opaca. Las alas del aniripsa van por en medio.
+ */
+const VEIL = { min: 80, max: 230 }
+
+/**
  * Separa la silueta de la transparencia propia de la figura, como la de las alas del aniripsa: un
  * píxel a medias rodeado de figura no es borde. `veil` es cuánto se ve de cada uno.
  */
@@ -42,7 +48,8 @@ function split(alpha: Buffer, { width, height }: Frame): { shape: Buffer; veil: 
   }
   const inside = Array.from(
     alpha,
-    (a, i) => a >= 80 && a <= 230 && around(i).every((n) => n >= 0 && alpha[n] >= 80),
+    (a, i) =>
+      a >= VEIL.min && a <= VEIL.max && around(i).every((n) => n >= 0 && alpha[n] >= VEIL.min),
   )
   const [shape, veil] = [Buffer.from(alpha), Buffer.alloc(alpha.length, 255)]
   for (let i = 0; i < alpha.length; i++) {
