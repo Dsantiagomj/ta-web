@@ -1299,7 +1299,7 @@ export interface DofusGuide {
    */
   color?: string | null;
   /**
-   * Opcional. Si la subes, este huevo sale en la tarjeta del índice, el menú, el póster de su checklist y la cabecera de la guía, en lugar del que trae el juego.
+   * Opcional. Si la subes, este huevo sale en la tarjeta del índice, el menú, la ventana de su checklist y la cabecera de la guía, en lugar del que trae el juego.
    */
   egg?: (number | null) | Media;
   /**
@@ -1995,17 +1995,8 @@ export interface Checklist {
      * El PNJ que asoma por detrás, a la derecha, y se funde hacia abajo. Con el fondo transparente.
      */
     npc?: (number | null) | Media;
-    /**
-     * Alto del PNJ respecto a la tarjeta.
-     */
     npcHeight?: number | null;
-    /**
-     * Negativo: se sale por el borde derecho, como recortado.
-     */
     npcRight?: number | null;
-    /**
-     * Distancia desde arriba.
-     */
     npcTop?: number | null;
     /**
      * El color del borde, del brillo y del nombre, en hexadecimal (#c3b1f5). Vacío: el de la guía de su Dofus. Si no se lee bien, la web lo aclara o lo oscurece en el nombre.

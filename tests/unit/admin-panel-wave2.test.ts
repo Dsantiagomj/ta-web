@@ -150,11 +150,11 @@ describe('A-22: pestañas en los formularios largos', () => {
     ])
   })
 
-  it('la checklist: Pasos, Antes de empezar, Tarjeta del índice y Ajustes', () => {
+  it('la checklist: Pasos, Antes de empezar, Ventana del índice y Ajustes', () => {
     expect(tabsOf(Checklists.fields)).toEqual([
       { label: 'Pasos', names: ['stepOutline', 'steps', 'completedBy'] },
       { label: 'Antes de empezar', names: ['prerequisites'] },
-      { label: 'Tarjeta del índice', names: ['card'] },
+      { label: 'Ventana del índice', names: ['card'] },
       {
         label: 'Ajustes',
         names: [

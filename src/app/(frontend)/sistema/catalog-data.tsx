@@ -9,7 +9,6 @@ import type { IndexAchievement, IndexZone } from '@/lib/achievements/metalogros'
 import type { AchievementNeeds, GroupItem, QuestCard, QuestPath } from '@/lib/achievements/page'
 import { ASTRUB, CROCANTERIA, KROSMOZ, MERIANA } from '@/components/home/art'
 import type { ChecklistEntry, ChecklistTeaser } from '@/lib/checklists/list'
-import { posterInk } from '@/lib/checklists/poster-ink'
 import { eggLine } from '@/lib/dofus-guides/egg-line'
 import type { DofusCard } from '@/lib/dofus-guides/index-view'
 import type { DofusGuideView } from '@/lib/dofus-guides/page'
@@ -443,8 +442,8 @@ export const dofusCards: DofusCard[] = [
 ]
 
 /**
- * Carteles del índice de las checklists, como los calcula checklistEntries: la escena y el PNJ
- * son el arte de la portada (public/img/inicio); el color del nombre, el de posterInk.
+ * Checklists del índice, como las calcula checklistEntries: la escena y el PNJ son el arte de la
+ * portada (public/img/inicio).
  */
 export const checklistCards: ChecklistEntry[] = [
   {
@@ -454,10 +453,8 @@ export const checklistCards: ChecklistEntry[] = [
     href: '#checklist-nebuloso',
     egg: eggArt('dofus-esmeralda'),
     color: '#2ecd68',
-    ink: posterInk('#2ecd68'),
     scene: ASTRUB,
     npc: MERIANA,
-    npcFit: { height: 64, right: -24, top: 6 },
   },
   {
     name: 'Dofus Silvestre',
@@ -467,7 +464,6 @@ export const checklistCards: ChecklistEntry[] = [
     legacy: true,
     egg: { src: '/img/game/checklists/silvestre.webp', width: 200, height: 200 },
     color: '#b0d62d',
-    ink: posterInk('#b0d62d'),
     scene: CROCANTERIA,
   },
   {

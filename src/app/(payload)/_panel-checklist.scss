@@ -1,6 +1,6 @@
 /*
- * El editor de checklists (odd/tasks/panel-escritura.md, S4): la ayuda de cada tipo de tramo, los
- * deslizadores del PNJ, la tarjeta del índice de prueba y «Así se verá» de un paso. Sin
+ * El editor de checklists (odd/tasks/panel-escritura.md, S4): la ayuda de cada tipo de tramo y
+ * «Así se verá» de un paso. Sin
  * animaciones: nada que apagar con prefers-reduced-motion.
  */
 
@@ -19,126 +19,6 @@
   color: var(--ta-muted);
   font-size: 0.75rem;
   font-style: normal;
-}
-
-/* Un porcentaje del encuadre del PNJ como deslizador. */
-.ta-slider {
-  max-width: 28rem;
-  margin-bottom: 18px;
-}
-
-.ta-slider__head {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-  margin-bottom: 6px;
-}
-
-.ta-slider__head output {
-  color: var(--ta-ink);
-  font-family: var(--ta-font-ui);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.ta-slider__usual {
-  color: var(--ta-muted);
-  font-size: 0.8125rem;
-}
-
-.ta-slider__range {
-  width: 100%;
-  accent-color: var(--ta-accent);
-}
-
-.ta-slider__range:focus-visible {
-  outline: 2px solid var(--ta-accent);
-  outline-offset: 3px;
-}
-
-/* La tarjeta del índice como quedará (3:4, como el cartel de /checklists). */
-.ta-card-preview {
-  width: min(100%, 13rem);
-  margin: 0 0 18px;
-}
-
-.ta-card-preview__k {
-  margin: 0 0 8px;
-  color: var(--ta-muted);
-  font-family: var(--ta-font-ui);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.ta-card-preview__card {
-  --ta-card-color: var(--ta-accent);
-
-  position: relative;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-  border: 2px solid var(--ta-card-color);
-  border-radius: 14px;
-  background: var(--theme-elevation-100);
-  box-shadow: 0 0 18px color-mix(in oklab, var(--ta-card-color) 35%, transparent);
-}
-
-.ta-card-preview__scene {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* El PNJ asoma por detrás, a la derecha, y se funde hacia abajo: top, right y height llegan en
-   % de la tarjeta, como las variables de la tarjeta real. */
-.ta-card-preview__npc {
-  position: absolute;
-  top: var(--npc-t);
-  right: var(--npc-r);
-  height: var(--npc-h);
-  z-index: 1;
-  pointer-events: none;
-  mask-image: linear-gradient(0deg, transparent 4%, #000 40%);
-}
-
-.ta-card-preview__npc img,
-.ta-card-preview__npc svg {
-  width: auto;
-  height: 100%;
-  max-width: none;
-}
-
-.ta-card-preview__npc svg {
-  fill: var(--theme-elevation-400);
-}
-
-.ta-card-preview__shade {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: linear-gradient(180deg, transparent 50%, color-mix(in oklab, #000 78%, transparent));
-}
-
-.ta-card-preview__name {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  left: 10px;
-  z-index: 3;
-  display: grid;
-  color: #fff;
-  font-family: var(--ta-font-ui);
-  font-weight: 600;
-  text-shadow: 0 1px 3px #000;
-}
-
-.ta-card-preview__name small {
-  color: var(--ta-card-color);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 /* «Así se verá» del paso abierto: compacto, con su propio desplazamiento si el texto es largo. */

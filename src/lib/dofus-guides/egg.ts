@@ -1,4 +1,4 @@
-// El huevo de un Dofus en la web: el índice, el menú, el póster de su checklist y la cabecera
+// El huevo de un Dofus en la web: el índice, el menú, la ventana de su checklist y la cabecera
 // de la guía y de la checklist. Código puro.
 
 import { corrected, hiddenByTorre, type Correction } from '@/lib/game-data/correction'

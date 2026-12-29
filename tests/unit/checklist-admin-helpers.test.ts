@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-import { cardNpcStyle } from '@/components/checklist-admin/card-preview'
 import {
   segmentKindHelp,
   stepPreview,
@@ -127,27 +126,5 @@ describe('stepPreview', () => {
     expect(
       stepPreviewSignature({ ...fields, 'steps.1.segments.0.text': { value: 'otro' } }, 1),
     ).not.toBe(base)
-  })
-})
-
-describe('cardNpcStyle', () => {
-  it('vacío, lo de siempre: 52, -14 y 9', () => {
-    expect(cardNpcStyle({})).toEqual({ '--npc-h': '52%', '--npc-r': '-14%', '--npc-t': '9%' })
-  })
-
-  it('con números, los mismos que usa la tarjeta del índice (--npc-h, --npc-r, --npc-t)', () => {
-    expect(cardNpcStyle({ npcHeight: 70, npcRight: 0, npcTop: -5 })).toEqual({
-      '--npc-h': '70%',
-      '--npc-r': '0%',
-      '--npc-t': '-5%',
-    })
-  })
-
-  it('un valor que no es número cae al de siempre', () => {
-    expect(cardNpcStyle({ npcHeight: '', npcRight: null, npcTop: undefined })).toEqual({
-      '--npc-h': '52%',
-      '--npc-r': '-14%',
-      '--npc-t': '9%',
-    })
   })
 })

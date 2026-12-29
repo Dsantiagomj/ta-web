@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Las piezas del editor de checklists (odd/tasks/panel-escritura.md, S4): la ayuda de cada tipo
-// de tramo, los deslizadores del PNJ, la tarjeta del índice y «Así se verá» de un paso.
+// de tramo, y «Así se verá» de un paso.
 
 const form = vi.hoisted(() => ({
   values: {} as Record<string, unknown>,
@@ -36,8 +36,6 @@ vi.mock('@/lib/admin/row-labels', async (importOriginal) => ({
 }))
 
 const { SegmentKindHelp } = await import('@/components/checklist-admin/SegmentKindHelp')
-const { NpcSlider } = await import('@/components/checklist-admin/NpcSlider')
-const { CardPreview } = await import('@/components/checklist-admin/CardPreview')
 const { StepPreview } = await import('@/components/checklist-admin/StepPreview')
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -85,126 +83,6 @@ describe('SegmentKindHelp', () => {
   it('sin tipo reconocido no pinta nada', () => {
     render(undefined)
     expect(host.textContent).toBe('')
-  })
-})
-
-describe('NpcSlider', () => {
-  const field = {
-    name: 'npcHeight',
-    label: 'Tamaño',
-    type: 'number' as const,
-    min: 20,
-    max: 120,
-    admin: { description: 'Alto del PNJ respecto a la tarjeta.' },
-  }
-  const render = (props: Record<string, unknown> = {}) =>
-    act(() =>
-      root.render(
-        <NpcSlider
-          {...({ field, path: 'card.npcHeight', fallback: 52, ...props } as Parameters<
-            typeof NpcSlider
-          >[0])}
-        />,
-      ),
-    )
-  const range = () => host.querySelector<HTMLInputElement>('input[type=range]')!
-  const move = (value: string) => {
-    const input = range()
-    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
-    act(() => {
-      set.call(input, value)
-      input.dispatchEvent(new Event('input', { bubbles: true }))
-    })
-  }
-
-  it('es un deslizador con la etiqueta, los límites del campo y su ayuda', () => {
-    render()
-    expect(host.querySelector('label')?.textContent).toBe('Tamaño')
-    expect(range()).toMatchObject({ min: '20', max: '120' })
-    expect(host.textContent).toContain('Alto del PNJ respecto a la tarjeta.')
-    expect(
-      range().getAttribute('aria-labelledby') ?? host.querySelector('label')?.htmlFor,
-    ).toBeTruthy()
-  })
-
-  it('vacío, enseña el de siempre y no guarda nada hasta moverlo', () => {
-    render()
-    expect(range().value).toBe('52')
-    expect(host.querySelector('output')?.textContent).toContain('52 %')
-    expect(host.textContent).toContain('el de siempre')
-    expect(form.setValue).not.toHaveBeenCalled()
-  })
-
-  it('al moverlo guarda el mismo número que guardaba el campo', () => {
-    render()
-    move('70')
-    expect(form.setValue).toHaveBeenCalledWith('card.npcHeight', 70)
-    expect(typeof form.values['card.npcHeight']).toBe('number')
-  })
-
-  it('con un valor guardado lo enseña y deja volver al de siempre (vacío)', () => {
-    form.values['card.npcHeight'] = 80
-    render()
-    expect(range().value).toBe('80')
-    expect(host.querySelector('output')?.textContent).toBe('80 %')
-    const reset = host.querySelector('button')!
-    expect(reset.textContent).toBe('Usar el de siempre')
-    act(() => reset.click())
-    expect(form.setValue).toHaveBeenCalledWith('card.npcHeight', null)
-  })
-
-  it('en solo lectura no se puede mover', () => {
-    render({ readOnly: true })
-    expect(range().disabled).toBe(true)
-  })
-})
-
-describe('CardPreview', () => {
-  it('pone el PNJ con el mismo encuadre que la tarjeta del índice y el nombre debajo', () => {
-    form.values = { name: 'Dofus Nebuloso', 'card.npcHeight': 70, 'card.npcRight': 0 }
-    act(() => root.render(<CardPreview />))
-    expect(host.textContent).toContain('Así se verá en /checklists')
-    expect(host.textContent).toContain('Dofus Nebuloso')
-    const npc = host.querySelector<HTMLElement>('.ta-card-preview__npc')!
-    expect(npc.style.getPropertyValue('--npc-h')).toBe('70%')
-    expect(npc.style.getPropertyValue('--npc-r')).toBe('0%')
-    expect(npc.style.getPropertyValue('--npc-t')).toBe('9%')
-  })
-
-  it('el color del borde es el de la tarjeta, si es válido', () => {
-    form.values = { 'card.color': '#8a7cf0' }
-    act(() => root.render(<CardPreview />))
-    const card = host.querySelector<HTMLElement>('.ta-card-preview__card')!
-    expect(card.style.getPropertyValue('--ta-card-color')).toBe('#8a7cf0')
-  })
-
-  it('las imágenes se piden una vez por id, no con cada cambio del formulario', async () => {
-    const fetchMock = vi.fn(async () => ({
-      ok: true,
-      json: async () => ({ url: '/media/escena.png' }),
-    }))
-    vi.stubGlobal('fetch', fetchMock)
-    form.values = { 'card.scene': 7, 'card.npc': { relationTo: 'media', value: 9 } }
-    act(() => root.render(<CardPreview />))
-    await flush()
-    await flush()
-    expect(fetchMock).toHaveBeenCalledTimes(2)
-    expect(fetchMock.mock.calls.map((call) => String((call as unknown[])[0])).sort()).toEqual([
-      '/api/media/7?depth=0',
-      '/api/media/9?depth=0',
-    ])
-    expect(host.querySelector('.ta-card-preview__scene')?.getAttribute('src')).toBe(
-      '/media/escena.png',
-    )
-    form.values['card.npcHeight'] = 60
-    act(() => root.render(<CardPreview />))
-    await flush()
-    expect(fetchMock).toHaveBeenCalledTimes(2)
-  })
-
-  it('sin escena lo dice', () => {
-    act(() => root.render(<CardPreview />))
-    expect(host.textContent).toContain('Sin escena')
   })
 })
 

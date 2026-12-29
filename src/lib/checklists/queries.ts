@@ -811,7 +811,7 @@ function withCardMedia<T extends CardImages>(card: T, media: Map<number, Media>)
  * de lo publicado de la guía, y se pide solo eso. Con la guía en borrador, la tarjeta va sin
  * ellos hasta que Torre la publique, que caduca esta lista.
  *
- * La escena y el PNJ de la tarjeta del índice llegan en una sola lectura de Media.
+ * La escena y el PNJ de la ventana del índice llegan en una sola lectura de Media.
  */
 export async function readChecklists(payload: Payload): Promise<ChecklistDoc[]> {
   const { docs } = await payload.find({

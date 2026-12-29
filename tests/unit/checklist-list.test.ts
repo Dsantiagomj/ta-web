@@ -107,9 +107,8 @@ describe('checklistEntries', () => {
   })
 })
 
-// La tarjeta del índice (DESIGN.md, Checklists index): la escena, el PNJ con su encuadre y el
-// color, de la ficha de la checklist; el color, si Torre no pone otro, el de la guía de su Dofus.
-describe('checklistEntries: el arte de la tarjeta', () => {
+// La ventana del índice (DESIGN.md, Checklists index): la escena, el PNJ y el color, de la ficha de la checklist; el color, si Torre no pone otro, el de la guía de su Dofus.
+describe('checklistEntries: el arte de la ventana', () => {
   const scene = {
     id: 8,
     url: '/media/xelorium.jpg',
@@ -127,18 +126,10 @@ describe('checklistEntries: el arte de la tarjeta', () => {
     sizes: {},
   } as unknown as Media
 
-  it('la escena, el PNJ y su encuadre salen de la ficha', () => {
-    const [entry] = checklistEntries([
-      doc({ card: { scene, npc, npcHeight: 72, npcRight: -30, npcTop: 4 } }),
-    ])
+  it('la escena y el PNJ salen de la ficha', () => {
+    const [entry] = checklistEntries([doc({ card: { scene, npc } })])
     expect(entry!.scene?.src).toContain('xelorium')
     expect(entry!.npc?.src).toContain('khelebragon')
-    expect(entry!.npcFit).toEqual({ height: 72, right: -30, top: 4 })
-  })
-
-  it('sin encuadre, ninguno: la tarjeta usa el de siempre', () => {
-    const [entry] = checklistEntries([doc({ card: { npc, npcHeight: null } })])
-    expect(entry!.npcFit).toBeUndefined()
   })
 
   it('la corona: los huevos de sus guías en su orden, con su color; uno sin huevo no sale', () => {
@@ -219,17 +210,6 @@ describe('checklistEntries: el arte de la tarjeta', () => {
     ])
     expect(own!.color).toBe('#c3b1f5')
     expect(fallback!.color).toBe('#875cd2')
-  })
-
-  it('con color, el del nombre en cada modo, legible sobre la sombra', () => {
-    const [bright, dark, none] = checklistEntries([
-      doc({ dofusGuide: { color: '#b0d62d' } }),
-      doc({ dofusGuide: { color: '#875cd2' } }),
-      doc({}),
-    ])
-    expect(bright!.ink?.dark).toBe('#b0d62d')
-    expect(dark!.ink?.dark).not.toBe('#875cd2')
-    expect(none!.ink).toBeUndefined()
   })
 })
 
@@ -370,7 +350,7 @@ describe('readChecklists', () => {
         collection === 'checklists'
           ? {
               docs: [
-                doc({ card: { scene: 8, npc: 9, npcHeight: 72 } }),
+                doc({ card: { scene: 8, npc: 9 } }),
                 doc({ slug: 'otra', card: { scene: 8 } }),
               ],
             }
@@ -383,7 +363,7 @@ describe('readChecklists', () => {
     }
     expect(media.where.id.in.sort()).toEqual([8, 9])
     expect(find).toHaveBeenCalledTimes(2)
-    expect(first!.card).toEqual({ scene, npc, npcHeight: 72 })
+    expect(first!.card).toEqual({ scene, npc })
     expect(second!.card).toEqual({ scene })
   })
 

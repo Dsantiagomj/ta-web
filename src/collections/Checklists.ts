@@ -71,8 +71,6 @@ const STOP_OBJECTIVE_FIELD = '/components/admin/StopObjectiveField#StopObjective
 const SEGMENT_KIND_HELP = '/components/checklist-admin/SegmentKindHelp#SegmentKindHelp'
 const STEP_PREVIEW = '/components/checklist-admin/StepPreview#StepPreview'
 const STEP_GUIDE_NEEDS = '/components/checklist-admin/StepGuideNeeds#StepGuideNeeds'
-const CARD_PREVIEW = '/components/checklist-admin/CardPreview#CardPreview'
-const NPC_SLIDER = '/components/checklist-admin/NpcSlider#NpcSlider'
 const OPTION_CARDS = '/components/admin/OptionCards#OptionCards'
 const stopPointFields = (
   admin: (description: string) => PointAdmin,
@@ -596,7 +594,7 @@ const TECHNICAL_NAMES = ['legacyHref']
 const ALWAYS_VISIBLE = ['name', 'slug']
 
 /**
- * Las cuatro pestañas del documento (S4): Pasos, Antes de empezar, Tarjeta del índice y Ajustes.
+ * Las cuatro pestañas del documento (S4): Pasos, Antes de empezar, Ventana del índice y Ajustes.
  * Lo técnico de Ajustes va en un desplegable cerrado al final. Solo coloca campos en el panel:
  * ninguna pestaña ni desplegable tiene nombre, así que lo guardado no cambia.
  */
@@ -641,23 +639,14 @@ function documentTabs(fields: Field[]): Field[] {
 }
 
 /**
- * Un porcentaje del encuadre del PNJ como deslizador: el mismo campo numérico, con los mismos
- * límites, y lo de siempre cuando está vacío (checklists-index.css).
+ * El encuadre del PNJ en los carteles que tuvo el índice hasta diciembre de 2026: nada lo lee. Se
+ * queda sin salir en el panel para no borrar lo guardado.
  */
-function npcSlider(name: 'npcHeight' | 'npcRight' | 'npcTop', min: number, max: number): Field {
-  const slider = ui.npcSliders[name]
-  return {
-    name,
-    label: slider.label,
-    type: 'number',
-    min,
-    max,
-    admin: {
-      description: slider.help,
-      components: { Field: { path: NPC_SLIDER, clientProps: { fallback: slider.fallback } } },
-    },
-  }
-}
+const unusedNpcFit = (name: 'npcHeight' | 'npcRight' | 'npcTop'): Field => ({
+  name,
+  type: 'number',
+  admin: { hidden: true },
+})
 
 // Las checklists de Torre: los pasos de cada Dofus, en su orden. Son de Torre, con
 // borradores; el progreso de cada persona va por el stepId de cada paso.
@@ -835,10 +824,9 @@ export const Checklists = publishedCollection({
         admin: { description: s.dofusGuideDescription },
       },
       {
-        // La tarjeta del índice /checklists (DESIGN.md, Checklists index). El encuadre va en % de
-        // la tarjeta; lo que se deja vacío toma el de siempre (checklists-index.css).
+        // La ventana del índice /checklists (DESIGN.md, Checklists index).
         name: 'card',
-        label: 'Tarjeta del índice',
+        label: 'Ventana del índice',
         type: 'group',
         admin: { description: s.card.description },
         fields: [
@@ -856,15 +844,9 @@ export const Checklists = publishedCollection({
             relationTo: 'media',
             admin: { description: s.card.npc },
           },
-          {
-            // La tarjeta como quedará, con el encuadre de los deslizadores de debajo.
-            name: 'preview',
-            type: 'ui',
-            admin: { components: { Field: CARD_PREVIEW } },
-          },
-          npcSlider('npcHeight', 20, 120),
-          npcSlider('npcRight', -80, 40),
-          npcSlider('npcTop', -20, 60),
+          unusedNpcFit('npcHeight'),
+          unusedNpcFit('npcRight'),
+          unusedNpcFit('npcTop'),
           {
             name: 'color',
             label: 'Color',
@@ -883,7 +865,7 @@ export const Checklists = publishedCollection({
           },
           {
             name: 'crown',
-            label: 'Corona de huevos',
+            label: 'Huevos',
             type: 'relationship',
             relationTo: 'dofus-guides',
             hasMany: true,

@@ -405,17 +405,16 @@ describe('colección checklists', () => {
   })
 })
 
-// La tarjeta del índice /checklists (DESIGN.md, Checklists index): Torre cambia su arte en el
+// La ventana del índice /checklists (DESIGN.md, Checklists index): Torre cambia su arte en el
 // panel.
-describe('checklists: la tarjeta del índice', () => {
+describe('checklists: la ventana del índice', () => {
   const card = field(Checklists.fields, 'card') as GroupField
 
-  it('es un grupo con la escena, el PNJ, su encuadre, el color y la corona', () => {
-    expect(card).toMatchObject({ type: 'group', label: 'Tarjeta del índice' })
+  it('es un grupo con la escena, el PNJ, el color y los huevos', () => {
+    expect(card).toMatchObject({ type: 'group', label: 'Ventana del índice' })
     expect(card.fields.map((child) => ('name' in child ? child.name : null))).toEqual([
       'scene',
       'npc',
-      'preview',
       'npcHeight',
       'npcRight',
       'npcTop',
@@ -423,7 +422,6 @@ describe('checklists: la tarjeta del índice', () => {
       'crown',
     ])
     expect(field(card.fields, 'scene')).toMatchObject({ type: 'upload', relationTo: 'media' })
-    // La corona del rush: el primero grande en el centro y hasta cinco alrededor, en su orden.
     expect(field(card.fields, 'crown')).toMatchObject({
       type: 'relationship',
       relationTo: 'dofus-guides',
@@ -431,12 +429,6 @@ describe('checklists: la tarjeta del índice', () => {
       maxRows: 6,
     })
     expect(field(card.fields, 'npc')).toMatchObject({ type: 'upload', relationTo: 'media' })
-  })
-
-  it('el encuadre va en % de la tarjeta, con límites que no la rompen', () => {
-    expect(field(card.fields, 'npcHeight')).toMatchObject({ type: 'number', min: 20, max: 120 })
-    expect(field(card.fields, 'npcRight')).toMatchObject({ type: 'number', min: -80, max: 40 })
-    expect(field(card.fields, 'npcTop')).toMatchObject({ type: 'number', min: -20, max: 60 })
   })
 
   it('el color, con el selector del panel; vacío, el de la guía de su Dofus', () => {
@@ -452,9 +444,11 @@ describe('checklists: la tarjeta del índice', () => {
     expect(color.validate(null)).toBe(true)
   })
 
-  it('cada campo explica a Torre qué cambia en la tarjeta', () => {
-    // La vista previa (un campo ui) se explica sola.
-    for (const child of card.fields.filter((candidate) => candidate.type !== 'ui')) {
+  it('cada campo explica a Torre qué cambia', () => {
+    const shown = card.fields.filter(
+      (child) => !(child as { admin?: { hidden?: boolean } }).admin?.hidden,
+    )
+    for (const child of shown) {
       expect((child as { admin?: { description?: string } }).admin?.description).toBeTruthy()
     }
   })
