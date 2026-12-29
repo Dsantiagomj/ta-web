@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import type { GuideContent, GuideStep } from '@/lib/guides/page'
-import { guideRoute, positionsText, routeSteps, type RouteSubArea } from '@/lib/guides/route'
+import {
+  guideRoute,
+  namesIn,
+  positionsText,
+  routeSteps,
+  type RouteSubArea,
+} from '@/lib/guides/route'
 
 // La ruta de la misión (DESIGN.md, Quest route): una parada por paso con coordenadas, con quién
 // te espera y en qué mapa del mundo está.
@@ -92,6 +98,19 @@ describe('routeSteps', () => {
   })
 })
 
+describe('namesIn', () => {
+  it('lo que puede ser un nombre: desde cada mayúscula, hasta donde corta la puntuación', () => {
+    const names = namesIn('Habla con Hupe Esse, el guarda. Ve a «Ídolo Santo» [4,-19].')
+    expect(names.map(({ name }) => name)).toEqual([
+      ...['Habla', 'Habla con', 'Habla con Hupe', 'Habla con Hupe Esse'],
+      ...['Hupe', 'Hupe Esse', 'Esse'],
+      ...['Ve', 'Ve a', 'Ve a «Ídolo', 'Ve a «Ídolo Santo'],
+      ...['Ídolo', 'Ídolo Santo', 'Santo'],
+    ])
+    expect(names.find(({ name }) => name === 'Hupe Esse')).toMatchObject({ from: 10, to: 19 })
+  })
+})
+
 describe('guideRoute', () => {
   it('una guía con una sola posición no tiene ruta', () => {
     expect(route([step('Ve a [4,-19].'), step('Vuelve a [4,-19].')])).toBeNull()
@@ -110,6 +129,7 @@ describe('guideRoute', () => {
         y: -19,
         world: 1,
         place: 'Ciudad de Astrub',
+        subAreaId: 95,
         npc: 'Fallanster',
         image: image('Fallanster'),
       },
@@ -119,6 +139,7 @@ describe('guideRoute', () => {
         y: -27,
         world: 1,
         place: 'Pueblo de Pandala',
+        subAreaId: 942,
         npc: 'Surivitna',
         image: image('Surivitna'),
       },
@@ -143,6 +164,61 @@ describe('guideRoute', () => {
     ])
   })
 
+  it('si la misión no pone a nadie ahí, está quien nombra el paso, el más cercano a la posición', () => {
+    const who = (text: string, quest?: Parameters<typeof route>[1]) =>
+      route([step('Ve a [22,-27].'), step(text)], quest)?.[1]?.npc
+    expect(who('De parte de Fallanster, habla con Surivitna en [4,-19].')).toBe('Surivitna')
+    expect(who('En [4,-19] está Chonayu; luego verás a Fallanster.')).toBe('Chonayu')
+    expect(who('Habla con Surivitnala en [4,-19].')).toBeUndefined()
+    // Al que nombra el paso le toca antes que al que la misión pone ahí sin que nadie lo diga.
+    const quest = { stages: [{ objectives: [objective(4, -19, 1, 95)] }] }
+    expect(who('Habla con Surivitna en [4,-19].', quest)).toBe('Surivitna')
+    expect(who('Habla en [4,-19].', quest)).toBe('Fallanster')
+  })
+
+  it('si el paso manda hablar con otro, no está quien la misión pone ahí; mal escrito, sí', () => {
+    const quest = { stages: [{ objectives: [objective(4, -19, 2, 95)] }] }
+    const stop = (text: string) => route([step('Ve a [22,-27].'), step(text)], quest)?.[1]
+    expect(stop('Habla con Bellus Sel en [4,-19].')).toMatchObject({ place: 'Ciudad de Astrub' })
+    expect(stop('Habla con Bellus Sel en [4,-19].')).not.toHaveProperty('npc')
+    expect(stop('Habla con la Suribitna en [4,-19].')).toMatchObject({ npc: 'Surivitna' })
+    expect(stop('Vuelve a hablar con él en [4,-19].')).toMatchObject({ npc: 'Surivitna' })
+  })
+
+  it('con varios personajes del mismo nombre, el de la misión y, si no, uno con dibujo', () => {
+    const guards = [npc(10, 'Guarda', false), npc(11, 'Guarda'), npc(12, 'Guarda del Rey')]
+    const other = { ...npc(13, 'Guarda'), image: image('otro') }
+    const at = (quest?: Parameters<typeof route>[1]) =>
+      route([step('Ve a [22,-27].'), step('Habla con el Guarda en [4,-19].')], quest, {
+        npcs: [...guards, other],
+      })?.[1]?.image
+    expect(at()).toEqual(image('Guarda'))
+    expect(at({ stages: [{ objectives: [objective(9, 9, 13)] }] })).toEqual(image('otro'))
+  })
+
+  it('detrás de «de» no está quien te espera, un sitio es un sitio y «Una» no es nadie', () => {
+    const npcs = [
+      npc(20, 'Ross'),
+      npc(21, 'Astrub'),
+      npc(22, 'Ciudad de Astrub'),
+      npc(23, 'Una'),
+      CHONAYU,
+    ]
+    const who = (text: string) =>
+      route([step('Ve a [22,-27].'), step(text)], null, { npcs })?.[1]?.npc
+    expect(who('Ve al taller de Ross [4,-19] y habla con Chonayu.')).toBe('Chonayu')
+    expect(who('Vete a la isla del Ross en [4,-19].')).toBeUndefined()
+    expect(who('Una vez dentro, ve a [4,-19].')).toBeUndefined()
+    expect(who('Ve a la Ciudad de Astrub [4,-19].')).toBeUndefined()
+    expect(who('Habla con Ross en [4,-19].')).toBe('Ross')
+  })
+
+  it('un nombre dentro de otro más largo no cuenta', () => {
+    const npcs = [npc(11, 'Guarda'), npc(12, 'Guarda del Rey')]
+    const steps = [step('Ve a [22,-27].'), step('Habla con el Guarda del Rey en [4,-19].')]
+    expect(route(steps, null, { npcs })?.[1]?.npc).toBe('Guarda del Rey')
+  })
+
   it('una posición que la misión no trae dice el sitio con las posiciones de las subzonas', () => {
     const stops = route([step('Ve a [5,-19].'), step('Ve a [22,-27].')])
     expect(stops?.map(({ place, world, npc: who }) => [place, world, who])).toEqual([
@@ -161,6 +237,15 @@ describe('guideRoute', () => {
     expect(worlds('Ve a [2,1].', 'Entra en [2,7].', 'Sigue a [2,1].', 'Sal a [4,-19].')).toEqual([
       1, 15, 15, 1,
     ])
+  })
+
+  it('si el paso dice en qué mundo está la posición, es ese; si en él no existe, no', () => {
+    const worlds = (...texts: string[]) =>
+      route(texts.map((text) => step(text)))?.map((stop) => stop.world)
+    expect(worlds('Ve a [4,-19].', 'En la dimensión de Xelorium, en [2,1], habla con él.')).toEqual(
+      [1, 15],
+    )
+    expect(worlds('Ve a [2,1].', 'Vuelve de Xelorium a [4,-19].')).toEqual([1, 1])
   })
 
   it('un interior no dice su mundo: lo da su posición, y el sitio sigue siendo el interior', () => {
