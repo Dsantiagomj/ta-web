@@ -2,6 +2,7 @@ import { SiteOrWebLink } from '@/components/site/NewTab'
 import { ArrowIcon, CloseIcon, SearchIcon } from '@/components/site/icons'
 import { StaticImg } from '@/components/site/StaticImg'
 import { Picture } from '@/components/ui/Picture'
+import { NOTICE_CLOSED_KEY } from '@/lib/browser-storage/keys'
 import { indexTextDefaults, type IndexTexts } from '@/lib/site-copy/defaults'
 import { type HomeNotice, noticeClosedStyle } from '@/lib/site-copy/notice'
 
@@ -111,7 +112,12 @@ function NoticeBubble({ notice }: { notice: HomeNotice }) {
           </SiteOrWebLink>
         )}
       </p>
-      <NoticeClose id={notice.id} endsAt={notice.endsAt} label={s.notice.close}>
+      <NoticeClose
+        id={notice.id}
+        storageKey={NOTICE_CLOSED_KEY}
+        endsAt={notice.endsAt}
+        label={s.notice.close}
+      >
         <CloseIcon className="notice__xi" />
       </NoticeClose>
     </aside>

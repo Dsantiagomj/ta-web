@@ -21,6 +21,7 @@ import { setSetting, useOverlaySettings } from '@/components/game/overlay/settin
 import { NoticeClose } from '@/components/home/NoticeClose'
 import { recalledEmail, rememberEmail } from '@/components/members/entrar/pending-email'
 import { BOARD_WAY_BACK_KEY } from '@/lib/browser-storage/board-keys'
+import { NOTICE_CLOSED_KEY } from '@/lib/browser-storage/keys'
 import { readCharacters, writeCharacters } from '@/lib/checklists/progress/character'
 import { noteRecent, readRecent } from '@/lib/checklists/progress/character-list'
 import { pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
@@ -254,7 +255,7 @@ describe('lo escogido en este navegador', () => {
 
   it('ta-web:notice-closed, y el script del <head> lo lee', async () => {
     const host = mount(
-      <NoticeClose id="abc1" endsAt={null} label="Cerrar">
+      <NoticeClose id="abc1" storageKey={NOTICE_CLOSED_KEY} endsAt={null} label="Cerrar">
         x
       </NoticeClose>,
     )
