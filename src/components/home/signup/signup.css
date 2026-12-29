@@ -55,6 +55,12 @@
   outline-offset: 0.125rem;
 }
 
+@media (min-width: 48rem) {
+  .signup__grid {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+}
+
 @media (min-width: 64rem) {
   .signup__in {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);

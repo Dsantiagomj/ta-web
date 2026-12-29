@@ -242,6 +242,10 @@
   align-items: center;
   color: var(--color-success);
   font: 700 1.0625rem/1.3 var(--font-ui);
+}
+
+/* Solo al aparecer: al empezar de nuevo, la respuesta se va de golpe. */
+.scene-guess[data-end] .scene-guess__ok {
   transition:
     opacity var(--duration-enter) var(--ease-out),
     transform var(--duration-enter) var(--ease-out);
