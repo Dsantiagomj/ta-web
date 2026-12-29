@@ -626,6 +626,7 @@ html[data-member] .ck-guest {
 
 .fd__egg {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   min-height: 3.25rem;
   border-radius: var(--radius-md);
