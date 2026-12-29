@@ -189,11 +189,11 @@ export function parseReviewStatus(output: string): 'passed' | 'failed' | null {
   return null
 }
 
-export type ReviewArgs = { since: string | undefined; dryRun: boolean }
+export type ReviewArgs = { since: string | undefined; head: string; dryRun: boolean }
 
-/** `--since <ref>` (o `--since=<ref>`) y `--dry-run`. Lo demás es un error. */
+/** `--since <ref>`, `--head <ref>` (o con `=`) y `--dry-run`. Lo demás es un error. */
 export function parseReviewArgs(argv: readonly string[]): ReviewArgs {
-  const args: ReviewArgs = { since: undefined, dryRun: false }
+  const args: ReviewArgs = { since: undefined, head: 'origin/main', dryRun: false }
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]
     if (arg === '--') continue
@@ -207,9 +207,17 @@ export function parseReviewArgs(argv: readonly string[]): ReviewArgs {
       if (!ref || ref.startsWith('--')) throw new Error('--since necesita una ref')
       args.since = ref
       index += 1
+    } else if (arg.startsWith('--head=')) {
+      args.head = arg.slice('--head='.length)
+      if (!args.head) throw new Error('--head necesita una ref')
+    } else if (arg === '--head') {
+      const ref = argv[index + 1]
+      if (!ref || ref.startsWith('--')) throw new Error('--head necesita una ref')
+      args.head = ref
+      index += 1
     } else {
       throw new Error(
-        `Argumento desconocido: ${arg}. Uso: pnpm review:release [--since <ref>] [--dry-run]`,
+        `Argumento desconocido: ${arg}. Uso: pnpm review:release [--since <ref>] [--head <ref>] [--dry-run]`,
       )
     }
   }
