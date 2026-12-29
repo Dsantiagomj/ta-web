@@ -1,3 +1,4 @@
+import { pageSection } from '@/components/site/nav'
 import { plannerOpen } from '@/components/site/own-pages'
 import { monthOf } from '@/lib/almanax/day'
 import { exampleSearch } from '@/lib/almanax/search'
@@ -15,7 +16,7 @@ export function AlmanaxPage({ data }: { data: AlmanaxData }) {
   const { today, last, days } = data
   const byDate = new Map(days.map((day) => [day.date, day]))
   return (
-    <main className="ax" id="contenido">
+    <main className="ax" id="contenido" {...pageSection('almanax')}>
       <AlmanaxView
         data={data}
         parts={{ art: <TodayArt />, where: <Where />, missing: <Missing /> }}

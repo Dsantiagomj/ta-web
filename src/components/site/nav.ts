@@ -12,9 +12,11 @@
 //   siete mazmorras aún no tienen el arte de su jefe y llevan el icono de una puerta.
 // - tablero.webp y piedras-de-alma/gigantesca.webp: los del Tablero y del Intercambio de almas
 //   (64px), en Comunidad.
+// - dofus/dolmanax.webp: el Dofus que dan las ofrendas, el icono de Almanax.
 // - public/img/juegos/ficha.webp: un objeto de DofusDB, el icono de Juegos (pnpm games:images).
 
 import { GAME_ICONS } from '@/components/game/game-icons'
+import { ALMANAX_PATH } from '@/lib/almanax/path'
 import { CHECKLISTS_INDEX_PATH } from '@/lib/checklists/path'
 import { DOFUS_INDEX_PATH } from '@/lib/dofus-guides/page'
 import { GAMES_PATH } from '@/lib/games/path'
@@ -176,6 +178,11 @@ const SECTION_CODE = {
     href: GAMES_PATH,
     icon: { src: '/img/juegos/ficha.webp', size: 96 },
     accent: 'var(--color-sec-juegos)',
+  },
+  almanax: {
+    href: ALMANAX_PATH,
+    icon: egg('dolmanax'),
+    accent: 'var(--color-sec-almanax)',
   },
   clases: {
     href: legacyHref('clases-1'),

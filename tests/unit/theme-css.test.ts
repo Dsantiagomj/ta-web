@@ -353,6 +353,7 @@ describe('los colores compartidos de theme.css', () => {
     'checklists',
     'comunidad',
     'juegos',
+    'almanax',
     'clases',
     'mazmorras',
   ] as const

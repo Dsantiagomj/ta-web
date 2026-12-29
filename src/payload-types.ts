@@ -4202,7 +4202,7 @@ export interface Navigation {
    */
   sections?:
     | {
-        key: 'misiones' | 'dofus' | 'checklists' | 'comunidad' | 'juegos' | 'clases' | 'mazmorras';
+        key: 'misiones' | 'dofus' | 'checklists' | 'comunidad' | 'juegos' | 'almanax' | 'clases' | 'mazmorras';
         /**
          * El botón del menú de arriba, en el ordenador. Mejor corto.
          */

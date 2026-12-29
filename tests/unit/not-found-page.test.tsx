@@ -42,6 +42,7 @@ describe('la página 404', () => {
       ['Dofus', '/guias-dofus'],
       ['Checklists', '/checklists'],
       ['Juegos', '/juegos'],
+      ['Almanax', '/almanax'],
       ['Volver a la portada', '/'],
     ])
   })

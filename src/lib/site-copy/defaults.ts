@@ -125,6 +125,7 @@ export const NAV_SECTION_KEYS = [
   'checklists',
   'comunidad',
   'juegos',
+  'almanax',
   'clases',
   'mazmorras',
 ] as const
@@ -174,6 +175,9 @@ export const navigationDefaults = {
     }),
     navRow('juegos', 'Juegos', 'Juegos', {
       description: 'Adivina el mapa y adivina el monstruo, con un reto nuevo cada día.',
+    }),
+    navRow('almanax', 'Almanax', 'Almanax', {
+      description: 'El bonus y la ofrenda de hoy y de los próximos días.',
     }),
     navRow('clases', 'Clases', 'Clases', { soon: true }),
     navRow('mazmorras', 'Mazmorras', 'Mazmorras', { soon: true }),
