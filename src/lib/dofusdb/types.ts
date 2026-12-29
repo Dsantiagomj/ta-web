@@ -1,5 +1,6 @@
 // Lo que leemos de las respuestas de DofusDB. Cada fila trae muchos más campos; solo se
 // tipan los que usamos.
+import type { AlmanaxDayData } from '../dofusdude/almanax'
 
 /** Textos traducidos de DofusDB: { es, fr, en, de, pt }. */
 export type LocalizedText = Partial<Record<'es' | 'fr' | 'en' | 'de' | 'pt', string>>
@@ -233,6 +234,8 @@ export interface QuestData {
   achievementCategories?: RawAchievementCategory[]
   /** Todas las mazmorras, con sus jefes: «Necesitarás en total» pinta el jefe. */
   dungeons?: RawDungeon[]
+  /** Los días del Almanax, un año por delante. */
+  almanax?: AlmanaxDayData[]
 }
 
 /** Un logro del juego que pide este, directamente o a través de otro. */

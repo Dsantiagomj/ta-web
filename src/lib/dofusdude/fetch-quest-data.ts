@@ -13,6 +13,7 @@ import type {
   RawQuestReward,
   RawQuestStep,
 } from '../dofusdb/types'
+import { almanaxDays } from './almanax'
 import { ARCHMONSTER_FLAG, BOSS_FLAG } from './monster-flags'
 import { gameRows, gameTexts, type GameRow } from './game-rows'
 import { questNeed, type Recipes } from './quest-need'
@@ -311,6 +312,7 @@ export async function fetchDofusdudeData(
       bosses: row.bosses.Array,
       optimalPlayerLevel: row.optimalPlayerLevel,
     })),
+    almanax: almanaxDays(await client.file(version, 'MAPPED_ALMANAX')),
   }
 }
 

@@ -88,6 +88,7 @@ const GAME_DATA: [NavEntity['kind'], string][] = [
   ['collection', 'npcs'],
   ['collection', 'subareas'],
   ['collection', 'achievement-categories'],
+  ['collection', 'almanax-days'],
   ['collection', 'game-data-refreshes'],
 ]
 

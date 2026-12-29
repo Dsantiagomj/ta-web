@@ -15,6 +15,7 @@ import { Achievements } from './collections/Achievements'
 import { DofusGuides } from './collections/DofusGuides'
 import { DungeonPages } from './collections/DungeonPages'
 import { Dungeons } from './collections/Dungeons'
+import { AlmanaxDays } from './collections/AlmanaxDays'
 import { GameDataRefreshes } from './collections/GameDataRefreshes'
 import { Items } from './collections/Items'
 import { Media } from './collections/Media'
@@ -134,6 +135,7 @@ export default buildConfig({
       SubAreas,
       AchievementCategories,
       Achievements,
+      AlmanaxDays,
       GameDataRefreshes,
       Redirects,
       Users,

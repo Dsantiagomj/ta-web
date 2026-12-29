@@ -319,7 +319,7 @@ async function* allDocs<T>(
  * los de las recompensas de los logros y de sus páginas, los que piden las guías en su
  * resumen, y los
  * monstruos de los requisitos de las misiones, de los combates de las guías, los que
- * representan a un metalogro y los jefes de las mazmorras. Y lo que Torre enlaza a mano en las
+ * representan a un metalogro y los jefes de las mazmorras, y las ofrendas del Almanax. Y lo que Torre enlaza a mano en las
  * guías de Dofus, las checklists y las páginas del sitio, de clase y de mazmorra. Solo esos: el
  * catálogo entero son decenas de miles de objetos.
  */
@@ -427,6 +427,11 @@ export async function gameImageTargets(
   for await (const guide of dofusGuides) {
     for (const name of dofusRewardNames(guide.rewards as RichTextState | null)) noteNames.add(name)
   }
+  // Las ofrendas del Almanax.
+  const almanax = allDocs(pageSize, (page) =>
+    payload.find({ ...page, collection: 'almanax-days', select: { item: true } }),
+  )
+  for await (const day of almanax) addRelation(items, day.item)
   // Los objetos que nombra una nota de Necesitarás o de Recompensas: la guía, «Necesitarás en
   // total» y la ficha de Dofus los pintan con su icono aunque nadie los enlace.
   const noteItems = await readNoteItems(payload, [...noteNames], { overrideAccess: true })

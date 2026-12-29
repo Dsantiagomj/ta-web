@@ -1,0 +1,64 @@
+[
+  {
+    "offeringReceiver": "Sili",
+    "days": ["2027-10-24"],
+    "offering": {
+      "itemId": 312,
+      "itemCategoryId": 2,
+      "itemName": { "de": "Eisen", "en": "Iron", "es": "Hierro", "fr": "Fer", "pt": "Ferro" },
+      "quantity": 30
+    },
+    "bonus": {
+      "de": "Die Menge an Eisen, die Bergleute gewinnen, wird um 125 % erhöht.",
+      "en": "The quantity of Iron collected by miners is increased by 125%.",
+      "es": "La cantidad de hierro que consiguen los mineros aumenta un 125%.",
+      "fr": "Les quantités de Fer récupérées par les Mineurs sont augmentées de 125 %.",
+      "pt": "As quantidades de Manganês obtidas pelos mineiros têm um aumento de 125%."
+    },
+    "bonusType": {
+      "de": "Ergiebige Erzadern",
+      "en": "Plenty of ore",
+      "es": "Abundancia de minerales",
+      "fr": "Minerai abondant",
+      "pt": "Minério abundante"
+    },
+    "rewardKamas": 197,
+    "experienceRatio": 2,
+    "optimalLevel": 200,
+    "duration": 0.5
+  },
+  {
+    "offeringReceiver": "Emattera",
+    "days": null,
+    "offering": {
+      "itemId": 2500,
+      "itemCategoryId": 2,
+      "itemName": {
+        "de": "Toter Kolerat",
+        "en": "Dead Kolerat",
+        "es": "Kólerat muerto",
+        "fr": "Kolérat Mort",
+        "pt": "Kolerrato Morto"
+      },
+      "quantity": 1
+    },
+    "bonus": {
+      "de": "Im Gebiet Sidimots Einöde wird die Chance auf Beute um 75 % erhöht.",
+      "en": "The likelihood of obtaining loot is increased by 75% in the Desolation of Sidimote area.",
+      "es": "Se aumenta un 75% la probabilidad de conseguir botín en la zona de las tierras desoladas de Sidimote.",
+      "fr": "Les chances d'obtenir du butin sont augmentées de 75 % dans la zone de la Désolation de Sidimote.",
+      "pt": "As chances de conseguir espólio aumentam em 75% na zona de Desolação de Sidimote."
+    },
+    "bonusType": {
+      "de": "Reiche Beute",
+      "en": "Loot",
+      "es": "Botín",
+      "fr": "Butin",
+      "pt": "Espólio"
+    },
+    "rewardKamas": 2836,
+    "experienceRatio": 2,
+    "optimalLevel": 200,
+    "duration": 0.5
+  }
+]

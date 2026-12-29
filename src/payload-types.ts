@@ -84,6 +84,7 @@ export interface Config {
     subareas: Subarea;
     'achievement-categories': AchievementCategory;
     achievements: Achievement;
+    'almanax-days': AlmanaxDay;
     'game-data-refreshes': GameDataRefresh;
     redirects: Redirect;
     users: User;
@@ -112,6 +113,7 @@ export interface Config {
     subareas: SubareasSelect<false> | SubareasSelect<true>;
     'achievement-categories': AchievementCategoriesSelect<false> | AchievementCategoriesSelect<true>;
     achievements: AchievementsSelect<false> | AchievementsSelect<true>;
+    'almanax-days': AlmanaxDaysSelect<false> | AlmanaxDaysSelect<true>;
     'game-data-refreshes': GameDataRefreshesSelect<false> | GameDataRefreshesSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -2342,6 +2344,30 @@ export interface Subarea {
   createdAt: string;
 }
 /**
+ * El bonus y la ofrenda de cada día del Almanax, un año por delante. De solo lectura: lo pone al día un script.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "almanax-days".
+ */
+export interface AlmanaxDay {
+  id: number;
+  /**
+   * Año, mes y día. Empieza a medianoche en París.
+   */
+  date: string;
+  bonusType: string;
+  bonus: string;
+  item?: (number | null) | Item;
+  quantity: number;
+  kamas: number;
+  /**
+   * La pone el script de refresco.
+   */
+  refreshedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Cada vez que se trajeron los datos del juego: cuándo, quién y cómo acabó.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2542,6 +2568,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'achievements';
         value: number | Achievement;
+      } | null)
+    | ({
+        relationTo: 'almanax-days';
+        value: number | AlmanaxDay;
       } | null)
     | ({
         relationTo: 'game-data-refreshes';
@@ -3775,6 +3805,21 @@ export interface AchievementsSelect<T extends boolean = true> {
       };
   refreshedAt?: T;
   corrected?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "almanax-days_select".
+ */
+export interface AlmanaxDaysSelect<T extends boolean = true> {
+  date?: T;
+  bonusType?: T;
+  bonus?: T;
+  item?: T;
+  quantity?: T;
+  kamas?: T;
+  refreshedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

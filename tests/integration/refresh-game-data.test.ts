@@ -45,6 +45,16 @@ function dofusDb(rename = false): QuestData {
     achievements: achievements as RawAchievement[],
     achievementCategories: categories as RawAchievementCategory[],
     dungeons: [{ id: DUNGEON, name: { es: 'Mazmorra de prueba' }, bosses: [] }],
+    almanax: [
+      {
+        date: '2027-01-08',
+        itemDofusId: items[0]!.id,
+        quantity: 3,
+        kamas: 1517,
+        bonusType: 'Botín',
+        bonus: 'Más botín en Bonta.',
+      },
+    ],
   }) as QuestData
   if (!rename) return data
   const bis = <T extends { name?: { es?: string } | null }>(row: T): T => ({
@@ -73,6 +83,7 @@ const CORRECTABLE = ['quests', 'items', 'monsters', 'npcs', 'achievements', 'dun
 
 async function cleanUp() {
   for (const collection of [
+    'almanax-days',
     'achievement-pages',
     'achievement-groups',
     'achievements',
@@ -217,5 +228,12 @@ describe('refreshGameData', () => {
     ])
     expect(needs).toContainEqual(['Jabón groblin', 30])
     expect(needs).toContainEqual(['Petaca de azufre', 30])
+    const almanax = await payload.find({ collection: 'almanax-days', depth: 1 })
+    expect(almanax.docs).toHaveLength(1)
+    expect(almanax.docs[0]).toMatchObject({
+      date: '2027-10-24',
+      item: { name: 'Hierro' },
+      quantity: 30,
+    })
   })
 })

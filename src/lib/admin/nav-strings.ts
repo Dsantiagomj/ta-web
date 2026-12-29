@@ -43,6 +43,7 @@ export const navStrings = {
     npcs: 'PNJ',
     subareas: 'Subzonas',
     'achievement-categories': 'Categorías de logros',
+    'almanax-days': 'Almanax',
   } as Record<string, string>,
 } as const
 

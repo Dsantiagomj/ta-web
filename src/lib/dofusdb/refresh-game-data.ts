@@ -1,6 +1,6 @@
 // El refresco entero de los datos del juego, de la última versión de dofusdude
 // (src/lib/dofusdude/), en el orden en que se necesitan:
-// objetos, monstruos, mazmorras y misiones; subzonas; logros; PNJ; los metalogros y páginas
+// objetos, monstruos, mazmorras y misiones; subzonas; logros; PNJ; el Almanax; los metalogros y páginas
 // de logro que falten, y las imágenes que pinta alguna guía. Lo corren `pnpm data:refresh`,
 // la tarea programada de Railway y el botón del panel (src/lib/game-data/refresh-runs.ts).
 // Solo escribe lo que cambia, nunca borra, y escribe sin cuenta: la «Corrección de Torre»
@@ -14,6 +14,7 @@ import { createDofusdudeClient } from '../dofusdude/release'
 import { checkLostRows, type LostRows } from '../game-data/lost-rows'
 import { refreshChecklistIcons } from './checklist-icons'
 import { type FetchGameImages, gameImageTargets, refreshGameImages } from './game-images'
+import { refreshAlmanax } from './refresh-almanax'
 import { refreshAchievements } from './refresh-achievements'
 import { type FetchRender, refreshNpcs } from './refresh-npcs'
 import { DEFAULT_WRITE_CONCURRENCY, refreshQuests, type UpsertCounts } from './refresh-quests'
@@ -30,6 +31,7 @@ export const GAME_DATA_COLLECTIONS = [
   'achievement-categories',
   'achievements',
   'npcs',
+  'almanax-days',
 ] as const
 export type GameDataCollection = (typeof GAME_DATA_COLLECTIONS)[number]
 
@@ -112,6 +114,9 @@ export async function refreshGameData(
     fetchRender: options.fetchRender,
   })
 
+  log('Guardando los días del Almanax…')
+  const almanax = await refreshAlmanax(payload, data.almanax ?? [], write)
+
   // Después de los PNJ: el representante por defecto de un metalogro es quien da la primera
   // misión. Los que ya existen son de Torre y no se tocan.
   const newPages = await ensureAchievementPages(payload, { log })
@@ -143,6 +148,7 @@ export async function refreshGameData(
       'achievement-categories': achievements.categories,
       achievements: achievements.achievements,
       npcs: npcs.npcs,
+      'almanax-days': almanax.counts,
     },
     images: {
       imported: total('imported'),
@@ -152,7 +158,7 @@ export async function refreshGameData(
     newPages,
     missing: {
       prerequisites: quests.missingPrerequisites,
-      items: quests.missingItems + achievements.missingItems,
+      items: quests.missingItems + achievements.missingItems + almanax.missingItems,
       monsters: quests.missingMonsters,
       bosses: quests.missingBosses,
       quests: achievements.missingQuests,
@@ -182,6 +188,7 @@ const LABELS: Record<GameDataCollection, [string, 'as' | 'os']> = {
   'achievement-categories': ['Categorías de logros', 'as'],
   achievements: ['Logros', 'os'],
   npcs: ['PNJ', 'os'],
+  'almanax-days': ['Días del Almanax', 'os'],
 }
 
 /** El resumen para el registro y el panel: una línea por colección y lo demás al final. */
