@@ -1,16 +1,4 @@
-/* Suscripción (/cuenta/suscripcion) y la etiqueta del plan en la tarjeta de la cuenta. Va aparte
-   de members.css; usa sus clases `mb-` y solo tokens existentes. */
-
-.mb-id__plan {
-  display: inline-flex;
-  flex: none;
-}
-
-@media (min-width: 52rem) {
-  .mb-id__plan {
-    margin-block: 0.25rem 0.5rem;
-  }
-}
+/* Suscripción (/cuenta/suscripcion). Va aparte de members.css; usa sus clases `mb-` y solo tokens existentes. */
 
 .mb-plan {
   display: grid;
