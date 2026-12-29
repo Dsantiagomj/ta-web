@@ -34,9 +34,10 @@ describe('los índices con los textos de Torre', () => {
 
   it('/checklists, también el aviso sin checklists', () => {
     const markup = html(<ChecklistsIndex entries={[]} teaser={null} texts={texts.checklists} />)
-    expect(markup).toContain('<p class="ck-eyebrow">Paso a paso</p>')
     expect(markup).toContain('<h1 class="ck-h1">Listas</h1>')
-    expect(markup).toContain('<p class="ck-lead">Marca.</p>')
+    expect(markup).toContain('<p class="ck-lead">Marca. ')
+    // El antetítulo se retiró con los ventanales.
+    expect(markup).not.toContain('Paso a paso')
     expect(markup).toContain('<p class="empty" data-boxed="">Nada aún.</p>')
   })
 

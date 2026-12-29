@@ -8,6 +8,7 @@ import { readMetalogrosIndex } from '@/lib/achievements/queries'
 import { worldZones } from '@/lib/achievements/world'
 import { CHECKLIST_POSTER_TAG, CHECKLISTS_TAG } from '@/lib/checklists/cache'
 import { readLineup } from '@/lib/checklists/lineup'
+import { readRoutes } from '@/lib/checklists/routes'
 import { checklistEntries, checklistNavItems, checklistTeaser } from '@/lib/checklists/list'
 import { readChecklists, readChecklistTeaser } from '@/lib/checklists/queries'
 import { DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
@@ -57,6 +58,17 @@ export const loadHomeLineup = cachedList(
   'home-lineup',
   [CHECKLISTS_TAG, CHECKLIST_POSTER_TAG, dataTag('checklists')],
   () => readLineup(LINEUP_SLUGS),
+)
+
+// Por dónde pasa cada checklist publicada, para el índice /checklists (src/lib/checklists/routes.ts):
+// lee sus páginas, como el reparto de la portada.
+export const loadChecklistRoutes = cachedList(
+  'checklist-routes',
+  [CHECKLISTS_TAG, CHECKLIST_POSTER_TAG, dataTag('checklists')],
+  async (payload) => {
+    const published = (await readChecklists(payload)).filter(({ state }) => state === 'published')
+    return readRoutes(published.map(({ slug }) => slug))
+  },
 )
 
 // El índice de metalogros ya calculado, para su página y para el mapa de la portada, en caché con la etiqueta de las páginas de logro: la caducan las

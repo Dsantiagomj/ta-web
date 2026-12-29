@@ -106,9 +106,7 @@ export const indexTextDefaults = {
   checklists: {
     eyebrow: 'Paso a paso hasta tu Dofus',
     title: 'Checklists',
-    lead:
-      'Marca lo hecho y ve lo que falta, de la primera misión al Dofus. Sin cuenta: el progreso ' +
-      'se guarda en tu navegador.',
+    lead: 'Marca lo hecho y ve lo que falta, de la primera misión al Dofus.',
     empty: 'Todavía no hay checklists publicadas. Vuelve pronto: Torre está preparando la primera.',
     seo: {
       title: 'Checklists de Dofus',

@@ -1,44 +1,54 @@
+import { existsSync } from 'node:fs'
+import path from 'node:path'
+
 import { renderToStaticMarkup } from 'react-dom/server'
+import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 
+import { LINEUP } from '@/components/home/lineup/cast'
 import { ChecklistsIndex } from '@/components/checklists/ChecklistsIndex'
+import { castOf, FIGURE_ART } from '@/components/checklists/windows/cast'
 import type { ImageAsset } from '@/components/ui/types'
 import type { ChecklistEntry, ChecklistTeaser } from '@/lib/checklists/list'
+import type { ChecklistRoute, ChecklistRoutes } from '@/lib/checklists/routes'
 
-// El índice /checklists (DESIGN.md, Checklists index): una fila de carteles, como el hub de
-// Squarespace. Cada cartel es la escena, el PNJ, el huevo y solo el nombre.
+// El índice /checklists (DESIGN.md, Checklists index): cada checklist, un ventanal a su sitio del
+// juego con su personaje; la abierta dice su frase, su tamaño o por dónde vas y lleva a su página.
 
 const asset = (src: string, width = 128): ImageAsset => ({ src, width, height: width })
 
-const published: ChecklistEntry = {
-  name: 'Dofus Nebuloso',
-  slug: 'checklist-nebuloso',
+const entry = (slug: string, more: Partial<ChecklistEntry> = {}): ChecklistEntry => ({
+  name: slug,
+  slug,
   state: 'published',
-  href: '/checklist-nebuloso',
-  description: 'Anutropía, Sramvil y Xelorium.',
+  href: `/${slug}`,
+  ...more,
+})
+
+const nebuloso = entry('checklist-nebuloso', {
+  name: 'Dofus Nebuloso',
+  description: 'Lo que escribió Torre.',
   egg: asset('/media/nebuloso.png'),
-  color: '#875cd2',
-  ink: { dark: '#9f7fda', light: '#5b3e8e' },
-  scene: asset('/media/xelorium.jpg', 960),
-  npc: asset('/media/khelebragon.png', 300),
-  npcFit: { height: 72, right: -30, top: 4 },
-}
-
-const legacy: ChecklistEntry = {
-  name: 'Dofus Silvestre',
-  slug: 'checklist-silvestre',
+})
+const progresion = entry('checklist-progresion', { name: 'Progresión completa: nivel 1-200' })
+const legacy = entry('lista-ocre', {
   state: 'preparing',
-  href: 'https://www.torrentearcano.com/checklist-silvestre',
+  href: 'https://www.torrentearcano.com/lista-ocre',
   legacy: true,
-  description: 'Todo el Mundo de los Doce.',
-}
-
+})
+const added = entry('checklist-nueva', {
+  name: 'Dofus Nuevo',
+  description: 'La frase del panel.',
+  egg: asset('/media/nuevo.png'),
+  scene: asset('/media/zona.jpg', 960),
+  npc: asset('/media/pnj.png', 300),
+})
 const off: ChecklistEntry = {
   name: 'Checklist del Jyfus',
   slug: 'checklist-jyfus',
   state: 'preparing',
+  egg: asset('/media/jyfus.png'),
 }
-
 const teaser: ChecklistTeaser = {
   label: 'En camino',
   text: '???',
@@ -46,132 +56,162 @@ const teaser: ChecklistTeaser = {
   scene: asset('/media/krosmoz.jpg', 960),
 }
 
-const render = (entries: ChecklistEntry[], soon: ChecklistTeaser | null = null) =>
-  renderToStaticMarkup(<ChecklistsIndex entries={entries} teaser={soon} />)
+const route = (more: Partial<ChecklistRoute> = {}): ChecklistRoute => ({
+  id: 7,
+  kind: 'steps',
+  size: 300,
+  dofus: [],
+  ...more,
+})
+
+const render = (
+  entries: ChecklistEntry[],
+  soon: ChecklistTeaser | null = null,
+  routes: ChecklistRoutes = {},
+) => renderToStaticMarkup(<ChecklistsIndex entries={entries} teaser={soon} routes={routes} />)
+const windowsOf = (markup: string) => markup.match(/<li[^>]*>[\s\S]*?<\/li>/g) ?? []
+
+describe('castOf', () => {
+  it('van en el orden de la portada, con su nombre corto; las que no están en él, después', () => {
+    const cast = castOf([added, nebuloso, off, legacy, progresion])
+    expect(cast.map(({ entry: { slug } }) => slug)).toEqual([
+      'checklist-progresion',
+      'lista-ocre',
+      'checklist-nebuloso',
+      'checklist-nueva',
+      'checklist-jyfus',
+    ])
+    expect(cast[0]!.name).toBe('Progresión')
+  })
+
+  it('una nueva sale con lo que Torre escribió en el panel', () => {
+    expect(castOf([added])[0]).toMatchObject({
+      name: 'Dofus Nuevo',
+      text: 'La frase del panel.',
+      who: undefined,
+      place: undefined,
+    })
+  })
+
+  it('cada personaje de la portada tiene su encuadre', () => {
+    for (const { framing } of castOf(LINEUP.map(({ slug }) => entry(slug)))) {
+      for (const part of [framing.eyes, framing.face, framing.tall]) {
+        expect(part).toBeGreaterThan(0)
+        expect(part).toBeLessThan(1)
+      }
+    }
+  })
+})
+
+describe('los personajes en grande', () => {
+  it.each(FIGURE_ART.map((art) => [art.src, art] as const))(
+    '%s mide lo que dice',
+    async (_, art) => {
+      const files = art.srcSet!.split(', ').map((one) => one.split(' '))
+      expect(files).toHaveLength(2)
+      for (const [src, width] of files) {
+        const file = path.join('public', src!)
+        expect(existsSync(file), file).toBe(true)
+        // La mitad de un ancho impar se redondea a un lado u otro.
+        const real = (await sharp(file).metadata()).width!
+        expect(Math.abs(real - parseInt(width!, 10)), file).toBeLessThanOrEqual(1)
+      }
+      const { width, height } = await sharp(path.join('public', art.src)).metadata()
+      expect([width, height]).toEqual([art.width, art.height])
+    },
+  )
+})
 
 describe('ChecklistsIndex', () => {
-  it('sin checklists que enseñar, el título y un aviso en vez de una fila vacía', () => {
+  it('sin checklists que enseñar, el título y un aviso en vez de las ventanas', () => {
     const markup = render([])
     expect(markup).toMatch(/<h1 class="ck-h1">Checklists<\/h1>/)
-    expect(markup).not.toContain('data-checklist-grid')
+    expect(markup).not.toContain('data-windows')
     expect(markup).toContain('class="empty"')
     expect(markup).toContain('Todavía no hay checklists publicadas.')
   })
 
-  it('con checklists, la fila de carteles y ningún aviso', () => {
-    const markup = render([published])
-    expect(markup).toContain('data-checklist-grid')
+  it('el servidor abre la primera y cada ventana es un solo enlace con su nombre', () => {
+    const markup = render([nebuloso, progresion])
+    const windows = windowsOf(markup)
+    expect(windows).toHaveLength(2)
+    expect(windows[0]).toMatch(/<li class="vt__p is-on"[^>]*data-window="checklist-progresion"/)
+    expect(windows[1]).toMatch(/<li class="vt__p"[^>]*data-window="checklist-nebuloso"/)
+    for (const window of windows) expect(window.match(/<a /g)).toHaveLength(1)
+    expect(windows[1]).toContain('href="/checklist-nebuloso"')
     expect(markup).not.toContain('class="empty"')
-  })
-
-  it('un cartel es un enlace con la escena, el PNJ, el huevo y solo el nombre', () => {
-    const markup = render([published])
-    expect(markup).toMatch(
-      /<a class="(?:[^"]* )?poster" href="\/checklist-nebuloso"[^>]*data-tilt=""/,
-    )
-    expect(markup).toContain('<span class="poster__name">Dofus Nebuloso</span>')
-    // Ni la frase de Torre ni ninguna otra línea bajo el nombre.
-    expect(markup).not.toContain(published.description)
-    for (const src of ['xelorium.jpg', 'khelebragon.png', 'nebuloso.png']) {
-      expect(markup).toContain(src)
-    }
-    // Las imágenes son decorativas: el nombre es el texto del enlace.
+    // El arte es decorativo: el nombre es el texto del enlace.
     expect(markup.match(/<img [^>]*>/g)!.every((img) => img.includes('alt=""'))).toBe(true)
   })
 
-  it('el rush lleva la corona de huevos en vez del PNJ y el huevo: cada uno con su brillo', () => {
-    const rush: ChecklistEntry = {
-      name: 'Rush de todos los Dofus',
-      slug: 'checklist-todos-dofus',
-      state: 'published',
-      href: '/checklist-todos-dofus',
-      color: '#e3c565',
-      scene: asset('/media/mundo.jpg', 960),
-      crown: [
-        { egg: asset('/media/vulbis.png'), color: '#eb4623' },
-        { egg: asset('/media/esmeralda.png'), color: '#2ecd68' },
-      ],
-    }
-    const markup = render([rush])
-    expect(markup).toMatch(/<a class="(?:[^"]* )?poster poster--crown"/)
-    expect(markup).not.toContain('poster__npc')
-    expect(markup).not.toContain('poster__egg')
-    const eggs = [...markup.matchAll(/<span class="poster__cegg" style="--glow:([^"]+)">/g)]
-    expect(eggs.map((m) => m[1])).toEqual(['#eb4623', '#2ecd68'])
-    expect(markup.indexOf('vulbis.png')).toBeLessThan(markup.indexOf('esmeralda.png'))
+  it('dice su tamaño y a qué ID se apuntan sus marcas; el progreso, vacío hasta que se sabe', () => {
+    const [window] = windowsOf(render([nebuloso], null, { 'checklist-nebuloso': route() }))
+    expect(window).toContain('data-checklist="7"')
+    expect(window).toContain('300 pasos')
+    expect(window).toMatch(/data-poster-progress="checklist-nebuloso" hidden=""/)
+    expect(window).toMatch(/data-short-pct="checklist-nebuloso" hidden=""/)
   })
 
-  it('el color del Dofus, el del nombre en cada modo y el encuadre del PNJ van como datos', () => {
-    const markup = render([published])
-    expect(markup).toContain('--egg:#875cd2')
-    expect(markup).toContain('--egg-ink-dark:#9f7fda')
-    expect(markup).toContain('--egg-ink-light:#5b3e8e')
-    expect(markup).toContain('--npc-h:72%;--npc-r:-30%;--npc-t:4%')
-  })
-
-  it('una Publicada reserva el sitio de su progreso, oculto hasta que se sabe', () => {
-    const markup = render([published])
-    expect(markup).toMatch(
-      /<span class="poster__ring" data-poster-progress="checklist-nebuloso" hidden="">/,
+  it('la de almas se busca por «souls»', () => {
+    const [window] = windowsOf(
+      render([entry('lista-ocre')], null, { 'lista-ocre': route({ kind: 'souls', size: 337 }) }),
     )
+    expect(window).toContain('data-checklist="souls"')
+    expect(window).toContain('337 almas')
   })
 
-  it('una En preparación que enlaza a Squarespace es un cartel normal: sin píldora, sin aviso y sin progreso', () => {
-    const markup = render([legacy])
-    expect(markup).toMatch(
-      /<a class="(?:[^"]* )?poster" href="https:\/\/www.torrentearcano.com\/checklist-silvestre"/,
+  it('con varios Dofus enseña el camino de huevos; con uno, solo el suyo junto al nombre', () => {
+    const dofus = ['Esmeralda', 'Púrpura', 'Turquesa'].map((name) => ({
+      name,
+      egg: asset(`/media/${name}.png`),
+    }))
+    const [many] = windowsOf(render([nebuloso], null, { 'checklist-nebuloso': route({ dofus }) }))
+    expect(many).toContain('vt__road')
+    expect(many).toContain('Esmeralda, Púrpura')
+    expect(many).not.toContain('nebuloso.png')
+    const [one] = windowsOf(
+      render([nebuloso], null, { 'checklist-nebuloso': route({ dofus: dofus.slice(0, 1) }) }),
     )
-    expect(markup).not.toContain('En preparación')
-    expect(markup).not.toContain('web anterior')
-    expect(markup).not.toContain('data-poster-progress')
+    expect(one).not.toContain('vt__road')
+    expect(one).toContain('nebuloso.png')
   })
 
-  it('una En preparación sin enlace sale apagada, sin inclinarse, con la píldora «En preparación»', () => {
-    const markup = render([off])
-    expect(markup).toMatch(/<div class="(?:[^"]* )?poster poster--off" aria-disabled="true"/)
-    expect(markup).not.toMatch(/poster--off"[^>]*data-tilt/)
-    expect(markup).toContain('<span class="poster__badge">En preparación</span>')
+  it('una nueva usa la escena, el PNJ y el huevo del panel', () => {
+    const [window] = windowsOf(render([added]))
+    for (const src of ['zona.jpg', 'pnj.png', 'nuevo.png']) expect(window).toContain(src)
+    expect(window).toContain('La frase del panel.')
   })
 
-  it('la tarjeta «???» va la última, sin enlace ni inclinación, con su etiqueta y su texto', () => {
-    const markup = render([published, legacy], teaser)
-    const items = markup.match(/<li[^>]*>[\s\S]*?<\/li>/g)!
-    expect(items).toHaveLength(3)
-    const soon = items.at(-1)!
-    expect(soon).toContain('poster poster--soon')
-    expect(soon).not.toContain('<a ')
-    expect(soon).not.toContain('data-tilt')
-    expect(soon).toContain('<span class="poster__badge">En camino</span>')
-    expect(soon).toContain('<span class="poster__name">???</span>')
+  it('una En preparación que enlaza a la web anterior es una más, sin progreso', () => {
+    const [window] = windowsOf(render([legacy]))
+    expect(window).toContain(`href="${legacy.href}"`)
+    expect(window).not.toContain('En preparación')
+    expect(window).not.toContain('data-poster-progress')
+  })
+
+  it('una En preparación sin enlace sale apagada, no se abre y dice «En preparación»', () => {
+    const [window] = windowsOf(render([off]))
+    expect(window).toContain('vt__p--off')
+    expect(window).toContain('aria-disabled="true"')
+    expect(window).toContain('<small>En preparación</small>')
+    expect(window).toContain('jyfus.png')
+    expect(window).not.toMatch(/<a |data-window/)
+  })
+
+  it('la «???» va la última, sin enlace, con su etiqueta y su texto', () => {
+    const windows = windowsOf(render([nebuloso], teaser))
+    expect(windows).toHaveLength(2)
+    const soon = windows.at(-1)!
+    expect(soon).toContain('vt__p--soon')
+    expect(soon).not.toMatch(/<a |data-window/)
+    expect(soon).toContain('<small>En camino</small><b>???</b>')
     expect(soon).toContain('krosmoz.jpg')
+    expect(render([nebuloso])).not.toContain('vt__p--soon')
   })
 
-  it('cada imagen dice cuánto ocupa, así un móvil no baja el archivo más ancho', () => {
-    const variants = (name: string, widths: number[]): ImageAsset => ({
-      src: `/media/${name}-${widths.at(-1)}.webp`,
-      width: widths.at(-1)!,
-      height: widths.at(-1)!,
-      srcSet: widths.map((width) => ({ src: `/media/${name}-${width}.webp`, width })),
-    })
-    const markup = render([
-      {
-        ...published,
-        egg: variants('huevo', [96, 128]),
-        scene: variants('zona', [480, 800, 960]),
-        npc: variants('pnj', [300, 600]),
-      },
-    ])
-    const sizesOf = (name: string) =>
-      markup
-        .match(new RegExp(`<img [^>]*src="/media/${name}[^>]*>`))![0]
-        .match(/sizes="([^"]+)"/)![1]
-    // Lo último de cada sizes es el móvil: lo que mide de verdad a 390 px.
-    expect(sizesOf('huevo')).toMatch(/, 70px$/)
-    expect(sizesOf('zona')).toMatch(/, 460px$/)
-    expect(sizesOf('pnj')).toMatch(/, 150px$/)
-  })
-
-  it('sin la tarjeta «???» (apagada en el panel), solo las checklists', () => {
-    expect(render([published])).not.toContain('poster--soon')
+  it('solo las dos primeras cargan su paisaje con prioridad', () => {
+    const windows = windowsOf(render([nebuloso, progresion, legacy]))
+    const eager = windows.map((window) => /<img [^>]*fetchPriority="high"/i.test(window))
+    expect(eager).toEqual([true, true, false])
   })
 })

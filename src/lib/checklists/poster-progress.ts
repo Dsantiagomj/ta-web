@@ -6,9 +6,9 @@
 import type { ChecklistEntry } from './list'
 import type { ChecklistIslandData } from './page'
 import { apartView } from './progress/apart'
-import { checklistModel, progressPct } from './progress/engine'
+import { checklistModel, nextPending, progressPct } from './progress/engine'
 import { joinAll } from './progress/join'
-import { soulsPct } from './progress/souls'
+import { soulsDone, soulsPct } from './progress/souls'
 import type { Progress } from './progress/store'
 import type { SoulsIslandData } from './souls'
 
@@ -25,6 +25,8 @@ export interface StepsPosterModel {
   id: number
   /** [stepId, [[ID de DofusDB de la misión, tipo]]]. */
   steps: [string, [number, IslandQuestKind][]][]
+  /** El nombre de cada paso, en su orden: «Vas por el paso 57: …». */
+  labels?: string[]
   weights: ChecklistIslandData['weights']
   objectives: ChecklistIslandData['objectives']
   prereqs: ChecklistIslandData['prereqs']
@@ -91,19 +93,29 @@ export const soulsPosterModel = (island: SoulsIslandData): SoulsPosterModel => (
  * guardó aparte, que el diálogo de importar enseña antes de que se junte. Lo que el porcentaje no usa
  * (paradas, cierres, madres, nombres) va vacío.
  */
-export function posterPct(
+export const posterPct = (
   progress: Progress,
   model: PosterProgressModel,
   until = Infinity,
-): number {
+): number => posterProgress(progress, model, until).pct
+
+export interface PosterProgress {
+  pct: number
+  /** El primer paso sin marcar, desde 1; ninguno en una de almas o con todos marcados. */
+  next?: number
+  /** Las almas que se tienen, en una de almas. */
+  souls?: number
+}
+
+/** El porcentaje y por dónde va. */
+export function posterProgress(
+  progress: Progress,
+  model: PosterProgressModel,
+  until = Infinity,
+): PosterProgress {
   if (model.kind === 'souls') {
-    return soulsPct(progress, {
-      checklistId: 0,
-      slug: model.slug,
-      version: '',
-      legacy: {},
-      souls: model.souls,
-    })
+    const data = { checklistId: 0, slug: model.slug, version: '', legacy: {}, souls: model.souls }
+    return { pct: soulsPct(progress, data), souls: soulsDone(progress, data) }
   }
   const island: ChecklistIslandData = {
     checklistId: model.id,
@@ -127,5 +139,26 @@ export function posterPct(
     legacyIds: {},
   }
   const seen = until === Infinity ? joinAll(progress) : apartView(progress, model.id, until)
-  return progressPct(seen, checklistModel(island))
+  const engine = checklistModel(island)
+  const next = nextPending(seen, engine) + 1
+  return { pct: progressPct(seen, engine), ...(next > 0 && { next }) }
+}
+
+/**
+ * De qué checklist es la última marca del navegador: su ID, «souls» si fue un alma o null sin
+ * ninguna. Una misión marcada desde su guía no es de ninguna checklist, y lo que el motor marcó
+ * solo no lo hizo la persona.
+ */
+export function lastTouched(progress: Progress): number | 'souls' | null {
+  let last: { at: number; on: number | 'souls' } | null = null
+  const touch = (at: number, on: number | 'souls') => {
+    if (!last || at > last.at) last = { at, on }
+  }
+  for (const [key, { at, by }] of Object.entries(progress.quests)) {
+    // Sin Premium la clave dice de cuál es: «<ID de la checklist>:<misión>» (apart.ts).
+    const on = key.includes(':') ? Number.parseInt(key, 10) : by?.c
+    if (typeof on === 'number' && Number.isInteger(on)) touch(at, on)
+  }
+  for (const at of Object.values(progress.souls)) touch(at, 'souls')
+  return (last as { on: number | 'souls' } | null)?.on ?? null
 }

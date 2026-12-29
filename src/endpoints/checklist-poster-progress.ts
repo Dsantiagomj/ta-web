@@ -43,11 +43,11 @@ const readModels = (req: PayloadRequest) =>
         )
         const models = await readPosterModels(published.map((doc) => doc.slug))
         // El nombre y el huevo de cada una van para el diálogo de importar, que no tiene los
-        // carteles. La clave cambió con el nombre (UX-14): lo guardado antes no lo tenía.
+        // carteles. La clave cambió con el nombre de cada paso: lo guardado antes no lo tenía.
         return withCardData(models, checklistEntries(published))
       }),
     ),
-    ['checklist-poster-models-2'],
+    ['checklist-poster-models-3'],
     { tags: POSTER_PROGRESS_TAGS, revalidate: DATA_CACHE_REVALIDATE },
   )()
 

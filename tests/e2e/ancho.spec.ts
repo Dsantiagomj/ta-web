@@ -24,7 +24,7 @@ const pages: { name: string; path: string; box: string }[] = [
   { name: 'una guía de Dofus', path: `/${seedDofus.ocre.slug}`, box: 'main.logro' },
   { name: 'los metalogros', path: '/metalogros', box: 'main.idx' },
   { name: 'las guías de Dofus', path: '/guias-dofus', box: 'main.dg-index' },
-  { name: 'las checklists', path: '/checklists', box: 'main.ck-index' },
+  { name: 'las checklists', path: '/checklists', box: '.ck-hero' },
   { name: 'las novedades', path: '/novedades', box: 'main.nv' },
   { name: 'los juegos', path: '/juegos', box: 'main.jg' },
   { name: 'el Almanax', path: '/almanax', box: '.ax-months' },
@@ -163,13 +163,12 @@ test('las guías de Dofus: cinco por fila a 1440px y más en una pantalla ancha'
   expect(await columns()).toBeGreaterThanOrEqual(7)
 })
 
-test('los carteles de las checklists empiezan a la izquierda, no en el centro', async ({
+test('los ventanales de las checklists van de borde a borde, también en una pantalla ancha', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 2560, height: 900 })
   await page.goto('/checklists')
-  const first = (await page.locator('[data-checklist-grid] > li').first().boundingBox())!
-  expect(first.x).toBeCloseTo(frame(2560).left, 0)
+  expect(await page.locator('[data-windows]').boundingBox()).toMatchObject({ x: 0, width: 2560 })
 })
 
 // Ninguna columna se para antes del margen derecho (Torre, 2026-11-17): con la ventana más

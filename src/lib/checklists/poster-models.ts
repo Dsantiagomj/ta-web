@@ -1,7 +1,7 @@
 // Lo que pide el porcentaje de cada cartel del índice /checklists: de cada checklist Publicada,
 // lo justo de lo que recibe la isla de su página (poster-progress.ts). Lee como un visitante,
 // con la lectura en caché de la página (readPublishedChecklist), así que no repite el trabajo.
-import { islandData } from './page'
+import { checklistView, islandData } from './page'
 import { soulsPosterModel, stepsPosterModel, type PosterProgressModel } from './poster-progress'
 import { readPublishedChecklist } from './published'
 import { soulsView } from './souls'
@@ -23,7 +23,11 @@ export async function readPosterModels(slugs: readonly string[]): Promise<Poster
         })
         return soulsPosterModel(view.island)
       }
-      return stepsPosterModel(islandData({ ...data, siteUrl: '' }))
+      const page = { ...data, siteUrl: '' }
+      return {
+        ...stepsPosterModel(islandData(page)),
+        labels: checklistView(page).steps.map(({ label }) => label),
+      }
     }),
   )
   return models.filter((model) => model !== null)

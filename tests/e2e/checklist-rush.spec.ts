@@ -87,14 +87,6 @@ test.describe('el camino de Dofus del rush', () => {
     await expect(list).toHaveCSS('overflow-x', 'auto')
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   })
-
-  test('el cartel del índice lleva la corona de huevos, sin PNJ', async ({ page }) => {
-    await page.goto('/checklists')
-    const poster = page.locator(`a.poster[href="${url}"]`)
-    await expect(poster).toHaveClass(/poster--crown/)
-    await expect(poster.locator('.poster__cegg')).toHaveCount(1)
-    await expect(poster.locator('.poster__npc')).toHaveCount(0)
-  })
 })
 
 test('en el modo claro, los huevos pendientes del camino se ven sobre la ventana', async ({
