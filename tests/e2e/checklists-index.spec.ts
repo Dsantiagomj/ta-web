@@ -173,15 +173,14 @@ test.describe('índice de las checklists', () => {
     }
   })
 
-  test('las dos primeras ventanas cargan su paisaje con prioridad; las demás, en diferido', async ({
+  test('la ventana abierta carga su paisaje y su personaje con prioridad; las demás, en diferido', async ({
     page,
   }) => {
     await page.goto('/checklists')
-    const art = page.locator('[data-windows] .vt__art img')
-    await expect(art.nth(0)).toHaveAttribute('fetchpriority', 'high')
-    await expect(art.nth(1)).toHaveAttribute('fetchpriority', 'high')
-    for (const img of (await art.all()).slice(2)) {
-      await expect(img).toHaveAttribute('loading', 'lazy')
+    for (const part of ['.vt__art img', '.vt__who img']) {
+      const [first, ...rest] = await page.locator(`[data-windows] ${part}`).all()
+      await expect(first!).toHaveAttribute('fetchpriority', 'high')
+      for (const img of rest) await expect(img).toHaveAttribute('loading', 'lazy')
     }
   })
 

@@ -1,5 +1,5 @@
 /* El índice /checklists (DESIGN.md, Checklists index): el título y, de borde a borde, los
-   ventanales (windows/windows.css). */
+   ventanales (windows/), más abajo. */
 
 .ck-index {
   --color-section: var(--color-sec-checklists);
@@ -41,5 +41,547 @@ html[data-member] .ck-guest {
     grid-template-columns: auto minmax(0, 40rem);
     align-items: end;
     justify-content: space-between;
+  }
+}
+
+/* Los ventanales de /checklists (DESIGN.md, Checklists index). Cada ventana mide lo que abierta y la
+   siguiente tapa lo que le sobra: abrir una solo mueve ventanas con `transform`, sin recalcular la
+   página. El corte es un `skew` con su contrario dentro y no `clip-path`: con capas animadas,
+   Chromium pinta a trozos lo recortado. */
+
+.vt {
+  --e: 2.25rem; /* lo que se sale el corte por cada lado */
+  --slot: 4.75rem;
+  --wide: 31rem;
+  position: relative;
+  height: calc(var(--n) * var(--slot) + var(--wide) - var(--slot) + var(--e) / 2);
+  margin: 0;
+  padding: 0;
+  overflow: clip;
+  container-type: size;
+  list-style: none;
+}
+
+.vt__p {
+  --g: -3.4deg;
+  --lead: 0rem;
+  --after: 0;
+  /* Dónde empieza y, dentro de ella, el centro de lo que se ve cerrada. */
+  --at: calc(var(--i) * var(--slot) + var(--after) * (var(--wide) - var(--slot)));
+  --mid: calc(var(--e) + var(--slot) / 2);
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(var(--wide) + var(--lead) + var(--e));
+  overflow: hidden;
+  background: var(--color-bg);
+  box-shadow: 0 -0.25rem 0 var(--color-bg);
+  transform: translateY(calc(var(--at) - var(--lead))) skewY(var(--g));
+  transition: transform var(--duration-art) var(--ease-out);
+}
+
+.vt__p:first-child {
+  --lead: var(--e);
+}
+
+.vt__p.is-on ~ .vt__p {
+  --after: 1;
+}
+
+.vt__in {
+  position: absolute;
+  top: calc(var(--lead) - var(--e));
+  right: 0;
+  left: 0;
+  display: block;
+  height: calc(var(--wide) + 2 * var(--e));
+  color: var(--color-ink);
+  text-decoration: none;
+  transform: skewY(calc(var(--g) * -1));
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vt__in:focus-visible {
+  outline: none;
+}
+
+.vt__in:focus-visible :is(.vt__go, .vt__name b) {
+  outline: var(--focus-width) solid var(--color-ink);
+  outline-offset: 0.1875rem;
+}
+
+.vt__art {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: max(100%, 60rem);
+  height: 38rem;
+  transform: translate(-50%, calc(var(--mid) - 50%)) scale(1.1);
+  transition: transform 1s var(--ease-out);
+}
+
+.is-on .vt__art {
+  transform: translate(-50%, calc(var(--e) + var(--wide) / 2 - 50%));
+}
+
+.vt__art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+.vt__who {
+  --high: 21rem;
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: var(--high);
+  transform: translate(calc(78cqw - var(--face)), calc(var(--mid) - var(--eyes) * var(--high)));
+  transform-origin: 50% 100%;
+  transition: transform var(--duration-art) var(--ease-out);
+}
+
+.is-on .vt__who {
+  transform: translate(calc(68cqw - 50%), calc(var(--e) + 1.5rem));
+}
+
+.vt__who img {
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: none;
+  transform-origin: 50% 100%;
+}
+
+/* Dos sombras que se cruzan: la de cerrada, bajo el nombre, y la de abierta, bajo el texto. */
+.vt__shade::before,
+.vt__shade::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-bg) 90%, transparent) 24%,
+    transparent 66%
+  );
+  transition: opacity var(--duration-enter) linear;
+}
+
+.vt__shade::after {
+  background: linear-gradient(
+    0deg,
+    var(--color-bg) 14%,
+    color-mix(in srgb, var(--color-bg) 84%, transparent) 48%,
+    transparent 72%
+  );
+}
+
+.vt__p:not(.is-on) .vt__shade::after,
+.is-on .vt__shade::before {
+  opacity: 0;
+}
+
+.vt__name {
+  position: absolute;
+  top: var(--mid);
+  left: var(--gutter);
+  display: grid;
+  gap: 0.125rem;
+  max-width: 54%;
+  transform: translateY(-50%);
+  transition: opacity var(--duration-base) var(--ease-standard) 120ms;
+}
+
+.is-on .vt__name {
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+.vt__name b {
+  color: var(--color-ink);
+  font: 700 1.1875rem/1.12 var(--font-ui);
+  text-wrap: balance;
+}
+
+.vt__name small {
+  color: var(--color-ink-2);
+  font: 600 var(--text-sm) / 1.2 var(--font-ui);
+}
+
+.vt__name small[data-short-pct] {
+  color: var(--color-accent);
+  font: 700 1rem/1.1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Abierta, el nombre se lee en su texto. */
+.is-on .vt__sr {
+  display: none;
+}
+
+.vt__txt {
+  position: absolute;
+  right: var(--gutter);
+  bottom: calc(var(--e) + 2rem);
+  left: var(--gutter);
+  display: grid;
+  gap: 0.625rem;
+  justify-items: start;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(1.25rem);
+  transition:
+    opacity var(--duration-fast) linear,
+    transform var(--duration-fast) linear,
+    visibility 0s var(--duration-fast);
+}
+
+.is-on .vt__txt {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--duration-enter) var(--ease-out) 160ms,
+    transform var(--duration-art) var(--ease-out) 160ms;
+}
+
+.vt__h {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.vt__h .vt__egg {
+  width: 4rem;
+  height: 4rem;
+}
+
+.vt__t {
+  color: var(--color-ink);
+  font: 700 clamp(1.875rem, 1.2rem + 2vw, 3rem) / 1 var(--font-title);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.vt__d {
+  max-width: 28rem;
+  color: var(--color-ink);
+  font: 500 1.0625rem/1.45 var(--font-body);
+  text-wrap: pretty;
+}
+
+.vt__new,
+.vt__going {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  width: 100%;
+}
+
+.vt__going[hidden],
+.vt__p[data-going] :is(.vt__new, .vt__d) {
+  display: none;
+}
+
+.vt__size,
+.vt__at {
+  max-width: 28rem;
+  color: var(--color-ink-2);
+  font: 600 1.0625rem/1.35 var(--font-ui);
+  text-wrap: pretty;
+}
+
+.vt__at {
+  color: var(--color-ink);
+}
+
+.vt__go {
+  display: inline-flex;
+  gap: 0.625rem;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0 1.5rem;
+  border-radius: var(--radius-md);
+  background: var(--color-btn);
+  color: var(--color-btn-ink);
+  font: 700 1.125rem/1.1 var(--font-ui);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    scale var(--duration-press) var(--ease-standard);
+}
+
+.vt__in:hover .vt__go {
+  background: var(--color-btn-hi);
+}
+
+.vt__in:active .vt__go {
+  scale: 0.97;
+}
+
+.vt__go svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.vt__bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  width: min(100%, 20rem);
+}
+
+.vt__bar > span {
+  height: 0.625rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-ink) 24%, transparent);
+}
+
+.vt__bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+  transform: scaleX(var(--ratio, 0));
+  transform-origin: 0 50%;
+}
+
+.vt__bar b {
+  color: var(--color-accent);
+  font: 400 1.5rem/1 var(--font-accent);
+}
+
+.vt__p[data-going='done'] .vt__bar i {
+  background: var(--color-success);
+}
+
+.vt__p[data-going='done'] .vt__bar b {
+  color: var(--color-success);
+}
+
+/* El camino de Dofus solo cabe en la ventana ancha. */
+.vt__road {
+  display: none;
+}
+
+.vt__road > span:last-child {
+  display: grid;
+  grid-template-columns: repeat(13, 2.125rem);
+  gap: 0.25rem 0.125rem;
+}
+
+.vt__road :is(i, img) {
+  display: block;
+  width: 2.125rem;
+  height: 2.125rem;
+}
+
+/* Sin personaje: el huevo solo. */
+.vt__alone {
+  position: absolute;
+  top: var(--mid);
+  right: 3.5rem;
+  transform: translateY(-50%);
+}
+
+.vt__alone img {
+  width: 3.75rem;
+  height: 3.75rem;
+}
+
+.vt__p--off :is(.vt__art, .vt__who, .vt__alone) {
+  filter: grayscale(1);
+}
+
+.vt__p--soon .vt__art {
+  filter: brightness(0.45);
+}
+
+[data-mode='light'] .vt__p--soon .vt__art {
+  filter: grayscale(0.6);
+}
+
+.vt__p--soon .vt__alone img {
+  filter: brightness(0)
+    drop-shadow(0 0 0.625rem color-mix(in srgb, var(--color-accent) 70%, transparent));
+}
+
+@media (min-width: 75rem) {
+  .vt {
+    --e: 3.5rem;
+    --edge: 1.75rem; /* lo que el corte le quita a la primera por abajo */
+    --more: 5.4; /* cuántas veces una cerrada mide la abierta */
+    height: clamp(28rem, calc(100svh - 14.5rem), 50rem);
+  }
+
+  .vt__p {
+    --g: -4.5deg;
+    --slot: calc((100cqw - var(--edge)) / (var(--n) - 1 + var(--more)));
+    --wide: calc(var(--slot) * var(--more));
+    --at: calc(var(--edge) + var(--i) * var(--slot) + var(--after) * (var(--wide) - var(--slot)));
+    right: auto;
+    width: calc(var(--wide) + var(--lead) + var(--e));
+    height: 100%;
+    box-shadow: -0.25rem 0 0 var(--color-bg);
+    transform: translateX(calc(var(--at) - var(--lead))) skewX(var(--g));
+  }
+
+  .vt__p:first-child {
+    --lead: calc(var(--edge) + var(--e));
+    --mid: calc(var(--e) + var(--slot) / 2 - var(--edge) / 2);
+    --foot: 0.5; /* por la izquierda la corta la pantalla, a plomo */
+  }
+
+  .vt__in {
+    top: 0;
+    right: auto;
+    left: calc(var(--lead) - var(--e));
+    width: calc(var(--wide) + 2 * var(--e));
+    height: 100%;
+    transform: skewX(calc(var(--g) * -1));
+  }
+
+  .vt__art {
+    top: 0;
+    left: 0;
+    width: max(58cqw, 62rem);
+    height: 100%;
+    transform: translateX(calc(var(--mid) - 50%)) scale(1.1);
+  }
+
+  .is-on .vt__art {
+    transform: translateX(calc(var(--e) + var(--wide) / 2 - 50%));
+  }
+
+  .vt__who {
+    top: auto;
+    bottom: 0;
+    height: calc(var(--tall) * 100%);
+    /* El corte corre la ventana hacia un lado a la altura de los ojos: tan(4,5°) = 0,0787. */
+    transform: translateX(
+      calc(var(--mid) - var(--face) + (var(--tall) * (1 - var(--eyes)) - 0.5) * 100cqh * 0.0787)
+    );
+  }
+
+  .is-on .vt__who {
+    transform: translateX(calc((var(--wide) + 2 * var(--e)) * var(--open, 0.76) - 50%)) scale(1.06);
+  }
+
+  .vt__shade::before {
+    background: linear-gradient(
+      0deg,
+      var(--color-bg) 6%,
+      color-mix(in srgb, var(--color-bg) 80%, transparent) 21%,
+      transparent 44%
+    );
+  }
+
+  /* Un óvalo desde la esquina del texto: lo que tapa, de la figura, son los pies. */
+  .vt__shade::after {
+    background: radial-gradient(
+      ellipse 92% 78% at 6% 88%,
+      color-mix(in srgb, var(--color-bg) 96%, transparent) 38%,
+      color-mix(in srgb, var(--color-bg) 82%, transparent) 62%,
+      transparent
+    );
+  }
+
+  .vt__name {
+    top: auto;
+    bottom: 1.25rem;
+    left: 0;
+    justify-items: center;
+    width: calc(var(--slot) - 0.5rem);
+    max-width: 11rem;
+    /* El corte también corre el pie: lo que hay entre los dos lados no está bajo el centro. */
+    transform: translateX(calc(var(--mid) - 50% - (50cqh - 2.5rem) * 0.0787 * var(--foot, 1)));
+    text-align: center;
+  }
+
+  .vt__name b {
+    font-size: clamp(0.9375rem, 0.55rem + 0.5vw, 1.25rem);
+  }
+
+  .vt__txt {
+    right: auto;
+    bottom: 1.75rem;
+    left: calc(var(--e) + 1.75rem);
+    gap: 0.75rem;
+    width: clamp(26rem, 32cqw, 34rem);
+  }
+
+  .vt__p:first-child .vt__txt {
+    left: calc(var(--e) - var(--edge) + max(var(--gutter), (100cqw - var(--frame-max)) / 2));
+  }
+
+  .vt__road {
+    display: block;
+  }
+
+  .vt__alone {
+    top: 38%;
+    right: auto;
+    left: 0;
+    transform: translate(calc(var(--mid) - 50%), -50%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vt__in {
+    animation: vt-in 700ms var(--ease-out) calc(var(--i) * 55ms) backwards;
+  }
+
+  /* Dos respiraciones y se queda quieto. */
+  .is-on .vt__who img {
+    animation: vt-breath 3.6s ease-in-out 2;
+  }
+
+  .is-on .vt__road i {
+    animation: vt-egg var(--duration-enter) var(--ease-out) 260ms backwards;
+  }
+
+  .is-on .vt__road i:nth-child(3n + 2) {
+    animation-delay: 320ms;
+  }
+
+  .is-on .vt__road i:nth-child(3n) {
+    animation-delay: 380ms;
+  }
+
+  .is-on .vt__bar i {
+    animation: vt-bar 900ms var(--ease-out) 260ms backwards;
+  }
+}
+
+@keyframes vt-in {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes vt-breath {
+  50% {
+    transform: scale(1.006, 1.014);
+  }
+}
+
+@keyframes vt-egg {
+  from {
+    transform: scale(0);
+  }
+
+  70% {
+    transform: scale(1.15);
+  }
+}
+
+@keyframes vt-bar {
+  from {
+    transform: scaleX(0);
   }
 }

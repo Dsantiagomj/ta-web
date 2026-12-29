@@ -11,12 +11,7 @@ import { checklistIndexStrings as s } from '@/lib/checklists/strings'
 
 import { castOf, figureArt, type CastMember } from './cast'
 
-import './windows.css'
-
-/** Las que se ven al cargar en un móvil: su paisaje puede ser la imagen más grande de la pantalla. */
-const ABOVE_THE_FOLD = 2
-
-// El paisaje cubre la ventana abierta (windows.css): unos 960px en el móvil y en la tableta, y algo
+// El paisaje cubre la ventana abierta (checklists-index.css): unos 960px en el móvil y en la tableta, y algo
 // más de media pantalla desde 1200px, nunca menos de 62rem.
 const PLACE_SIZES = '(min-width: 1712px) 58vw, (min-width: 75rem) 62rem, 60rem'
 
@@ -43,14 +38,15 @@ const Place = ({ member, priority }: { member: CastMember; priority: boolean }) 
   )
 }
 
-const Who = ({ member }: { member: CastMember }) => {
+const Who = ({ member, priority }: { member: CastMember; priority: boolean }) => {
   if (!member.who) {
     const { npc } = member.entry
-    return npc ? <Picture image={npc} alt="" sizes="24rem" /> : null
+    return npc ? <Picture image={npc} alt="" sizes="24rem" priority={priority} /> : null
   }
   const { src, srcSet, width, height } = figureArt(member.who)
-  // Lo que mide a lo alto (36rem, de media), en ancho: la figura no se deforma.
-  const sizes = `${Math.round((width / height) * 36)}rem`
+  // Lo que mide a lo alto (36rem, de media; en columna, 21), en ancho: la figura no se deforma.
+  const wide = (rem: number) => `${Math.round((width / height) * rem)}rem`
+  const sizes = `(min-width: 75rem) ${wide(36)}, ${wide(21)}`
   return (
     // eslint-disable-next-line @next/next/no-img-element -- archivo estático ya en AVIF
     <img
@@ -61,7 +57,7 @@ const Who = ({ member }: { member: CastMember }) => {
       width={width}
       height={height}
       decoding="async"
-      loading="lazy"
+      {...(priority ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })}
     />
   )
 }
@@ -140,14 +136,16 @@ function Window({
     '--tall': framing.tall,
     ...(framing.open && { '--open': framing.open }),
   }
+  // La abierta al cargar: su paisaje y su personaje son lo más grande de la pantalla.
+  const priority = index === 0
   const inner = (body: ReactNode, badge?: string) => (
     <>
       <span className="vt__art" aria-hidden="true">
-        <Place member={member} priority={index < ABOVE_THE_FOLD} />
+        <Place member={member} priority={priority} />
       </span>
       {figure ? (
         <span className="vt__who" aria-hidden="true">
-          <Who member={member} />
+          <Who member={member} priority={priority} />
         </span>
       ) : (
         entry.egg && (
