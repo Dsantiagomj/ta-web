@@ -202,6 +202,7 @@ The Dofus guides from `DESIGN.md` (Dofus guides components): the guide page part
 - `build-site-places.ts` (one-off: Astrub's zaap, the shrine and the two cards of the footer that the home does not have, in `public/img/inicio`; run it after `build-home-hero.ts`)
 - `build-entrar-art.ts` (one-off: the places and characters of the `/entrar` scenes in `public/img/entrar`, downloaded once from the game data)
 - `build-checklist-figures.ts <realesrgan-ncnn-vulkan folder>` (one-off: the characters of the `/checklists` windows, `public/img/checklists/`, enlarged from the game's animations)
+- `build-dofus-places.ts <realesrgan-ncnn-vulkan folder>` (one-off: the place and the large egg of each Dofus for `/guias-dofus`, in `public/img/dofus`; the names are in `src/lib/dofus-guides/places.ts`, and a new Dofus needs its line there and its map in the script)
 - `build-home-mage.ts <torrente-arcano.webp> <realesrgan-ncnn-vulkan folder>` (one-off: the Huppermage of the home page's hero, still and breathing, upscaled from the game's animation)
 - `upscale-figure.ts` (enlarges cut-out game figures four times with Real-ESRGAN and a smooth outline; used by the scripts that build the home page's Huppermage, the class figures and the checklist characters)
 - `build-block-thumbnails.ts` (`pnpm panel:block-thumbs`: the block picker thumbnails, see Payload rules)
