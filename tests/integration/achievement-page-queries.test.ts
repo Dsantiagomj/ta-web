@@ -88,7 +88,7 @@ beforeAll(async () => {
         dofusId: 1976,
         name: 'Seis pies bajo tierra',
         levelMin: 20,
-        startPositions: [{ npcId: 4412 }],
+        startPositions: [{ npcId: 4412, x: 4, y: -19, subAreaId: 990_095 }],
       },
     }),
     await payload.create({
@@ -343,9 +343,29 @@ describe('readMetalogrosIndex', () => {
       dofusId: 1976,
       name: 'Seis pies bajo tierra',
       levelMin: 20,
+      // Y dónde se juega, para el mapa: solo el sitio.
+      startPositions: [{ x: 4, y: -19, subAreaId: 990_095 }],
     })
+    expect(index.pages[1]!.quests![1]!.quests![0]).not.toHaveProperty('startPositions.0.npcId')
     // Solo la guía publicada: el borrador no llega a un visitante.
     expect([...index.guides.values()].map((guide) => guide.slug)).toEqual(['seis-pies-bajo-tierra'])
+  })
+
+  it('las subzonas que están en otro mundo, para no ponerlas en el de los Doce', async () => {
+    const subAreas = await Promise.all(
+      [
+        { dofusId: 990_095, name: 'Ciudad de Astrub', worldId: 1 },
+        { dofusId: 990_096, name: 'Ruinas olvidadas', worldId: 2 },
+        // Toda interior: su posición es la de la puerta.
+        { dofusId: 990_097, name: 'Mina de Astrub' },
+      ].map((data) => payload.create({ collection: 'subareas', data })),
+    )
+    try {
+      expect([...(await readMetalogrosIndex(payload)).elsewhere!]).toEqual([990_096])
+    } finally {
+      const ids = subAreas.map(({ id }) => id)
+      await payload.delete({ collection: 'subareas', where: { id: { in: ids } } })
+    }
   })
 
   it('también las guías publicadas que no están en «Otras guías»: las busca el índice', async () => {

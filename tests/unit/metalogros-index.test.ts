@@ -427,3 +427,45 @@ describe('las misiones de cada logro, para el progreso de un personaje', () => {
     ).not.toHaveProperty('rows')
   })
 })
+
+describe('lo que necesita el mapa', () => {
+  const placed = (name: string, levelMin: number, x: number) => ({
+    ...quest(name, levelMin),
+    startPositions: [{ x, y: 0 }],
+  })
+  const achievementsOf = (input: IndexData) =>
+    metalogrosIndexView(input).sections.flatMap(({ zones }) =>
+      zones.flatMap(({ achievements }) => achievements),
+    )
+
+  it('cada logro publicado dice sus niveles y por dónde pasa', () => {
+    const input = data()
+    input.pages[0]!.quests = [
+      { quests: [placed('Esto hace aguas', 15, 0)] },
+      { quests: [placed('Seis pies bajo tierra', 20, 1)] },
+    ]
+    const [first] = achievementsOf(input).filter(
+      ({ href }) => href === '/la-ocasion-hace-al-ladron',
+    )
+    expect(first).toMatchObject({ levels: [15, 20], stops: '6515,4969 6584,4969' })
+  })
+
+  it('los sitios de otro mundo no salen, y sin sitios no hay campo', () => {
+    const input = data()
+    input.pages[0]!.quests = [
+      { quests: [{ ...quest('Lejos', 15), startPositions: [{ x: 0, y: 0, subAreaId: 900 }] }] },
+    ]
+    input.elsewhere = new Set([900])
+    const [first] = achievementsOf(input).filter(
+      ({ href }) => href === '/la-ocasion-hace-al-ladron',
+    )
+    expect(first).not.toHaveProperty('stops')
+  })
+
+  it('un logro en preparación no dice por dónde pasa', () => {
+    const input = data()
+    input.pages[0]!.state = 'preparing'
+    input.pages[0]!.quests = [{ quests: [placed('Esto hace aguas', 15, 0)] }]
+    expect(achievementsOf(input).every((each) => !('stops' in each))).toBe(true)
+  })
+})
