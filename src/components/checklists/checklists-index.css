@@ -1297,11 +1297,14 @@ html:not([data-premium]) .tmap-premium,
   }
 }
 
-@media (max-width: 40rem) {
+/* En un mapa estrecho, también el del escritorio a 1024px, el rótulo con su paso se saldría. */
+@container (max-width: 40rem) {
   .tmap__q i {
     display: none;
   }
+}
 
+@media (max-width: 40rem) {
   .tmap__v {
     top: 5%;
     right: 3%;
