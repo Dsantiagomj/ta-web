@@ -4,11 +4,8 @@
 // - krosmoz: la isla flotante del Krosmoz de la web de Torre (prototipos de inicio).
 // - astrub: el mapa de la plaza de Astrub [5,-18] en DofusDB (mapa 191105026, 1910 × 970),
 //   recortado arriba y abajo para quitar la marca de DofusDB.
-// - npc-*: los PNJ de renderer.dofusdb.fr con su look de DofusDB, recortados: Meriana (2205) y
-//   Hupe Esse (4412), mirando a la derecha (se) y a la izquierda (so).
+// - npc-*: el PNJ de renderer.dofusdb.fr con su look de DofusDB, recortado: Meriana (2205).
 // - crocanteria: la última sala de la Crocantería (mapa 197398528 de DofusDB).
-// - guia-paso: la captura del paso 1 de la guía «Seis pies bajo tierra».
-// - item-*: los iconos de objeto de DofusDB (128px).
 // - torre-*: el avatar recortado de Torre.
 // Uso: node scripts/build-home-images.ts <carpeta img del prototipo>
 import path from 'node:path'
@@ -27,13 +24,6 @@ const IMAGES: [string, string, number[]][] = [
   ['zona-astrub.webp', 'astrub', [480, 800, 1200, 1600]],
   ['npc-2205.webp', 'npc-2205', [414]],
   ['mazmorra-crocanteria-sala.webp', 'crocanteria', [480, 960]],
-  ['npc-4412-se.webp', 'npc-4412-se', [168]],
-  ['npc-4412-so.webp', 'npc-4412-so', [100]],
-  ['sp-1.webp', 'guia-paso', [480, 800]],
-  ['item-366.png', 'item-366', [64]],
-  ['item-373.png', 'item-373', [64]],
-  ['item-388.png', 'item-388', [64]],
-  ['item-2491.png', 'item-2491', [64]],
 ]
 
 for (const [file, name, widths] of IMAGES) {

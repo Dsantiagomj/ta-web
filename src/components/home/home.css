@@ -7,3 +7,6 @@
 @import './tools/scenes.css';
 @import './perks/perks.css';
 @import './world/world.css';
+@import './tour/tour.css';
+@import './signup/signup.css';
+@import './author/author.css';

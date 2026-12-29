@@ -123,6 +123,8 @@ The home page (`docs/agents/design/home.md`). One stylesheet, `home.css`, import
 - `tools/` (Herramientas para jugar): `Tools.tsx` (the tabs), `scenes/` (one scene per tool), `tools-ui.ts` (tabs, automatic tour, start and stop with the view), `overlay-ui.ts` and `guess-ui.ts` (the two scenes that do more than CSS).
 - `perks/` (Juega con Premium): the free and Premium comparison and the theme try-out, which only changes this page unless the member has Premium.
 - `world/` (Todas las guías): the zones and their most read quests in `zones.ts`, where each one is on the world map in `views.ts`, and `world-ui.ts`, the camera that flies between them. What is published comes from `src/lib/achievements/world.ts` (`loadHomeWorld`).
+- `tour/` (Una guía para cada misión): the sample guide and `tour-ui.ts`, which lights each part with the scroll, the mouse or the focus.
+- `signup/` (Crea tu personaje, signed-out visitors only) and `author/` (Las guías son de Torre, no JavaScript).
 - Shared: `tabs-ui.ts` (ARIA tabs), `scene-ui.ts` (images on demand, breathing classes, depth with the mouse), `scene-art.ts` (every file with its size, checked by `tests/unit/home-scene-art.test.ts`), `SceneImg.tsx`, `GoLink.tsx`, `strings.ts`.
 
 ## `src/components/site/`

@@ -1,0 +1,96 @@
+/* Crea tu personaje: las caras de las clases y la cuenta gratis, solo sin sesión (.when-out). */
+.signup__in {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+.signup__you {
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+  margin: 1.5rem 0;
+}
+.signup__you .home-face {
+  width: 4rem;
+  height: 4rem;
+}
+.signup__you b {
+  display: block;
+  font: 700 1.5rem/1.1 var(--font-ui);
+}
+.signup__you small {
+  color: var(--color-muted);
+  font: 500 var(--text-sm)/1.4 var(--font-ui);
+}
+.signup__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+  gap: 0.5rem;
+}
+.signup__grid label {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0.25rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+.signup__grid label:has(:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-raised);
+}
+.signup__grid img {
+  width: 4rem;
+  max-width: 100%;
+  height: auto;
+}
+.signup__grid label:has(:focus-visible) {
+  outline: var(--focus-width) solid var(--color-ink);
+  outline-offset: 0.125rem;
+}
+
+@media (min-width: 64rem) {
+  .signup__in {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 4rem;
+  }
+  .signup__grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+}
+@media (hover: hover) {
+  .signup__grid label:hover {
+    background: var(--color-raised);
+    transform: translateY(-0.375rem) scale(1.1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .signup__grid {
+      view-timeline: --faces block;
+    }
+    .signup__grid label img {
+      animation: home-face-jump linear both;
+      animation-timeline: --faces;
+      animation-range: cover calc(4% + var(--i) * 1.6%) cover calc(22% + var(--i) * 1.6%);
+    }
+  }
+}
+@keyframes home-face-jump {
+  from {
+    opacity: 0;
+    transform: translateY(5rem) scale(0.4) rotate(-20deg);
+  }
+}
+
+/* Sin JavaScript, elegir una cara no cambiaría nada. */
+html:not([data-js]) :is(.signup__you, .signup__grid) {
+  display: none;
+}

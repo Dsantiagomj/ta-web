@@ -1,0 +1,853 @@
+/* ---------- Una guía para cada misión ---------- */
+.tour {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.tour__lead {
+  max-width: 34em;
+  margin-top: 1rem;
+  color: var(--color-ink-2);
+  font-size: 1.125rem;
+}
+
+.tour__steps {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tour__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  margin-left: -1rem;
+  border-radius: var(--radius-md);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-base) var(--ease-standard);
+}
+
+.tour__x {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--color-ink-2);
+  line-height: 1.5;
+}
+
+.tour__x b {
+  color: var(--color-ink);
+  font: 600 1.3125rem/1.2 var(--font-ui);
+}
+
+/* Cada punto y su nota, en su tono (opción D). */
+.tour :is(li:nth-child(1) > .tour__step, [data-note='1']) {
+  --v: var(--color-hue-1);
+}
+
+.tour :is(li:nth-child(2) > .tour__step, [data-note='2']) {
+  --v: var(--color-hue-2);
+}
+
+.tour :is(li:nth-child(3) > .tour__step, [data-note='3']) {
+  --v: var(--color-hue-3);
+}
+
+.tour :is(li:nth-child(4) > .tour__step, [data-note='4']) {
+  --v: var(--color-hue-4);
+}
+
+.tour__n,
+.spec__mark {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1.5px solid var(--color-well-line);
+  border-radius: 0.625rem;
+  background: var(--color-well);
+  color: var(--color-ink);
+  font: 700 1.125rem/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+/* El número de cada paso en su tono, número y borde (opción D de Torre). En el modo claro el
+   hueco es raised, donde un tono hondo baja de 4,5:1: ahí va sobre la superficie. */
+.tour__n {
+  border-color: var(--v);
+  color: var(--v);
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard),
+    scale var(--duration-slow) var(--ease-out);
+}
+
+[data-mode='light'] .tour__n {
+  background: var(--color-surface);
+}
+
+/* La parte que toca, encendida: su punto, su nota y su marco (tour-ui.ts). */
+.tour :is([data-tour-step], [data-note])[data-on] .tour__n {
+  background: var(--v);
+  color: var(--color-bg);
+  scale: 1.12;
+}
+
+@media (max-width: 63.99rem) {
+  .tour__txt {
+    display: contents;
+  }
+
+  .tour .home-h2 {
+    order: 1;
+  }
+
+  .tour__lead {
+    order: 2;
+  }
+
+  .spec {
+    order: 3;
+  }
+
+  /* Aquí los puntos van dentro de la guía, cada uno bajo su parte (.spec__note). */
+  .tour__steps {
+    display: none;
+  }
+
+  .tour .go {
+    order: 5;
+  }
+}
+
+@media (min-width: 64rem) {
+  .tour {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    position: relative;
+    align-items: start;
+    gap: 4.5rem;
+  }
+
+  .tour__txt {
+    display: grid;
+    align-content: start;
+    gap: 0.875rem;
+  }
+
+  .tour__lead {
+    margin-top: 0;
+  }
+
+  .tour__steps {
+    gap: 0.25rem;
+  }
+
+  .tour__step[data-on] {
+    background: var(--color-surface);
+  }
+
+  .tour .go {
+    margin-top: 1rem;
+  }
+}
+
+/* Ni los puntos ni la copia de la guía crecen más que cuando la portada medía 87,5rem: la
+   copia no es más ancha que una guía de verdad. Se reparten a los dos lados. */
+@media (min-width: 100rem) {
+  .tour {
+    grid-template-columns: minmax(0, 35.25rem) minmax(0, 47.75rem);
+    justify-content: space-between;
+  }
+}
+
+.spec {
+  margin: 0;
+}
+
+/* Detrás de la guía, la zona donde empieza su misión. */
+.tour__land {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .tour__land {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: block;
+    overflow: hidden;
+    width: 58vw;
+    clip-path: polygon(12rem 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .tour__land img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+  }
+}
+
+.spec__page {
+  position: relative;
+  padding: 1.625rem 1.625rem 1.75rem;
+  border: 1px solid var(--color-well-line);
+  border-radius: 1.25rem;
+  background: var(--color-surface);
+}
+
+@media (max-width: 39.99rem) {
+  .spec__page {
+    padding: 1.375rem 0.875rem 1.25rem;
+  }
+}
+
+/* La parte de la que habla el punto actual lleva un marco en accent-2 (::after, que solo cambia
+   de opacidad) y en el computador se adelanta un poco; nada se atenúa. */
+/* isolation y z-index: -1 dejan el marco detrás del contenido de la parte, nunca encima del texto. */
+.spec [data-part] {
+  position: relative;
+  isolation: isolate;
+  border-radius: 0.875rem;
+  transition: scale var(--duration-slow) var(--ease-out);
+}
+
+.spec [data-part]::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -0.375rem;
+  border: 2px solid var(--color-accent-2);
+  border-radius: 1.125rem;
+  background: color-mix(in srgb, var(--color-accent-2) 7%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.spec [data-part][data-on]::after {
+  opacity: 1;
+}
+
+@media (min-width: 64rem) {
+  .spec [data-part][data-on] {
+    scale: 1.03;
+  }
+
+  /* Va dentro de una frase: crecer la taparía. */
+  .spec [data-part='2'][data-on] {
+    scale: 1;
+  }
+}
+
+@media (min-width: 64rem) and (hover: hover) {
+  .spec [data-part] {
+    cursor: help;
+  }
+}
+
+/* El nombre de la parte, sobre ella mientras está encendida. */
+.spec__tag {
+  position: absolute;
+  z-index: 3;
+  top: -1.875rem;
+  left: 1rem;
+  padding: 0.3125rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-2);
+  color: var(--color-bg);
+  font: 700 var(--text-sm)/1.2 var(--font-ui);
+  white-space: nowrap;
+  opacity: 0;
+  scale: 0.8;
+  transform-origin: 0 100%;
+  pointer-events: none;
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    scale var(--duration-slow) var(--ease-out);
+}
+
+[data-part][data-on] > .spec__tag {
+  opacity: 1;
+  scale: 1;
+}
+
+.spec__pin .spec__tag {
+  top: auto;
+  bottom: calc(100% + 0.5rem);
+  left: 0;
+}
+
+.spec__shot .spec__tag {
+  top: 0.5rem;
+  left: 2.625rem;
+}
+
+.spec__torre .spec__tag {
+  left: 1.5rem;
+}
+
+@media (max-width: 63.99rem) {
+  .spec__tag {
+    display: none;
+  }
+}
+
+/* «Copiado», al enseñar las coordenadas. */
+.spec__toast {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  right: 1rem;
+  display: none;
+  padding: 0.625rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  color: var(--color-ink);
+  font: 700 var(--text-sm)/1.2 var(--font-ui);
+}
+
+/* Lo que dice cada punto, bajo su parte: en el celular, en lugar de la lista. */
+.spec__note {
+  display: flex;
+  gap: 0.75rem;
+  align-items: start;
+  margin: 1rem 0;
+}
+
+.spec__note .tour__n {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  font-size: 1rem;
+}
+
+.spec .spec__note p {
+  color: var(--color-ink-2);
+  line-height: 1.5;
+}
+
+.spec__note b {
+  display: block;
+  color: var(--color-ink);
+  font: 600 1.125rem/1.3 var(--font-ui);
+}
+
+@media (min-width: 64rem) {
+  .spec__note {
+    display: none;
+  }
+}
+
+/* Cada parte lleva su número, así que se emparejan sin movimiento ni JavaScript. Dónde va:
+   en la esquina libre de la cabecera, detrás de las coordenadas, en la esquina de la captura
+   y sobre la cara de Torre. Nunca encima de un texto. */
+.spec__mark {
+  position: absolute;
+  z-index: 2;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-width: 1px;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.spec__mark--corner {
+  top: -0.875rem;
+  right: -0.625rem;
+}
+
+.spec__mark--inline {
+  position: static;
+  display: inline-grid;
+  margin-left: 0.375rem;
+  vertical-align: 0.1em;
+}
+
+.spec__shot > .spec__mark {
+  top: 0.5rem;
+  left: 0.5rem;
+}
+
+.spec__torre > .spec__mark {
+  top: -0.75rem;
+  left: -0.75rem;
+}
+
+/* El chip de coordenadas de la guía (DESIGN.md, Coordinates chip), solo dibujado. */
+.spec__coord {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  height: 2rem;
+  padding: 0 0.625rem 0 0.4375rem;
+  border: 1.5px solid var(--color-accent);
+  border-radius: 0.5rem;
+  background: var(--color-well);
+  color: var(--color-accent);
+  font: 800 0.9375rem / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  vertical-align: -0.12em;
+}
+
+.spec__pin-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.spec__pin {
+  display: inline-block;
+  margin-left: 0.25rem;
+  white-space: nowrap;
+}
+
+.spec__head {
+  display: grid;
+  grid-template-areas: 'g t' 'g m' 'g f';
+  grid-template-columns: 5.25rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0 1.375rem;
+}
+
+.spec__giver {
+  position: relative;
+  grid-area: g;
+  align-self: center;
+}
+
+.spec__giver img {
+  position: relative;
+  width: 5.25rem;
+  height: auto;
+}
+
+.spec__t {
+  grid-area: t;
+  color: var(--color-ink);
+  /* El título de la guía de verdad: Rowdies en mayúsculas (DESIGN.md, Typography). */
+  font: 700 clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem) / 1.02 var(--font-title);
+  text-transform: uppercase;
+}
+
+.spec__meta {
+  grid-area: m;
+  margin-top: 0.25rem;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.spec__facts {
+  display: grid;
+  grid-area: f;
+  grid-template-columns: auto 1fr;
+  gap: 0.625rem 1.75rem;
+  margin-top: 0.875rem;
+}
+
+.spec__rew {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 0 1.375rem;
+}
+
+.spec__h {
+  flex-basis: 100%;
+  margin-bottom: 2px;
+  color: var(--color-ink);
+  font: 600 0.9375rem/1.2 var(--font-ui);
+}
+
+.spec__items {
+  display: flex;
+  gap: 0.25rem;
+}
+
+/* Casilla de un icono del juego a todo color (DESIGN.md, Icon wells). */
+.iw {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--color-slot-line);
+  border-radius: 0.5rem;
+  background: var(--color-slot);
+}
+
+.iw img {
+  width: 1.75rem;
+  height: 1.75rem;
+  object-fit: contain;
+}
+
+.irow {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.5rem;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+}
+
+/* Bajo 36rem (DESIGN.md, Quest header): el PNJ mira a la izquierda, a la derecha del título. */
+@media (max-width: 35.99rem) {
+  .spec__head {
+    grid-template-areas: 't g' 'm g' 'f f';
+    grid-template-columns: minmax(0, 1fr) 3.5rem;
+    gap: 0 0.625rem;
+  }
+
+  .spec__giver {
+    align-self: start;
+    justify-self: end;
+  }
+
+  .spec__giver img {
+    width: 3.125rem;
+  }
+
+  .spec__facts {
+    grid-template-columns: 1fr;
+  }
+}
+
+.spec__step {
+  display: grid;
+  grid-template-columns: 2.125rem minmax(0, 1fr);
+  gap: 0 0.875rem;
+  margin-top: 1.125rem;
+  padding-top: 1.125rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.spec__n {
+  display: grid;
+  place-items: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  border: 1px solid var(--color-well-line);
+  border-radius: 0.625rem;
+  background: var(--color-well);
+  color: var(--color-ink);
+  font: 700 1rem/1 var(--font-display);
+}
+
+.spec__body > * + * {
+  margin-top: 0.75rem;
+}
+
+.spec__body p,
+.spec__bubble p {
+  color: var(--color-ink);
+}
+
+.spec__shot picture {
+  display: block;
+  overflow: hidden;
+  border-radius: 0.75rem;
+}
+
+.spec__shot img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: 50% 24%;
+  background: #000;
+  transition: scale var(--duration-art) var(--ease-out);
+}
+
+@media (min-width: 64rem) {
+  .spec__shot[data-on] img {
+    scale: 1.12;
+  }
+}
+
+.spec__torre {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 0.875rem;
+  margin-top: 1.125rem;
+  margin-left: 3rem;
+}
+
+.spec__face img {
+  width: 3rem;
+  height: 3rem;
+  border: 2px solid var(--color-well-line);
+  border-radius: 50%;
+}
+
+.spec__bubble {
+  position: relative;
+  padding: 0.75rem 1rem 0.875rem;
+  border: 1px solid var(--color-well-line);
+  border-radius: 0.875rem;
+  background: var(--color-bg);
+}
+
+.spec__bt {
+  margin-bottom: 0.25rem;
+  color: var(--color-ink);
+  font: 600 0.9375rem/1.2 var(--font-display);
+}
+
+.spec__bubble p:last-child {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+@media (max-width: 39.99rem) {
+  .spec__step {
+    display: block;
+  }
+
+  .spec__n {
+    float: left;
+    width: 1.875rem;
+    height: 1.875rem;
+    margin: 0 0.625rem 0 0;
+    font-size: 0.9375rem;
+  }
+
+  .spec__torre {
+    margin-left: 0;
+  }
+}
+
+@media (min-width: 64rem) and (min-height: 52.5rem) {
+  .spec__shot img {
+    aspect-ratio: 21 / 9;
+  }
+}
+
+/* Al encenderse una parte se usa: saltan las recompensas, se copian las coordenadas y habla Torre. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-part='1'][data-on] .spec__items > * {
+    animation: home-piece-pop var(--duration-art) var(--ease-out) calc(200ms + var(--i) * 70ms);
+  }
+
+  [data-part='2'][data-on] .spec__coord {
+    animation: home-press var(--duration-slow) var(--ease-standard) 500ms;
+  }
+
+  .spec__page:has([data-part='2'][data-on]) .spec__toast {
+    display: block;
+    animation: home-copied 2.4s var(--ease-out) 700ms both;
+  }
+
+  [data-part='4'][data-on] .spec__bubble {
+    animation: home-speak var(--duration-art) var(--ease-out);
+    transform-origin: 0 40%;
+  }
+}
+
+/* La guía se endereza al llegar, y sus piezas caen en su sitio desde el frente. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .spec {
+      view-timeline: --guide block;
+      perspective: 90rem;
+    }
+
+    .spec__page {
+      transform-style: preserve-3d;
+      animation: home-guide-turn linear both;
+      animation-timeline: --guide;
+      animation-range: entry 0% cover 40%;
+    }
+
+    .spec__head {
+      --z: 8rem;
+    }
+
+    .spec__step {
+      --z: 5rem;
+      transform-style: preserve-3d;
+    }
+
+    .spec__body {
+      transform-style: preserve-3d;
+    }
+
+    .spec__shot {
+      --z: 12rem;
+    }
+
+    .spec__torre {
+      --z: 20rem;
+    }
+
+    :is(.spec__head, .spec__step, .spec__shot, .spec__torre) {
+      animation: home-guide-piece linear both;
+      animation-timeline: --guide;
+      animation-range: entry 0% cover 40%;
+    }
+  }
+
+  /* En el computador se queda clavada mientras se baja, y la bajada pasa de una parte a otra.
+     tour-ui.ts mide lo que cabe (--fit) y lo que se corre en ventanas bajas (--pan). */
+  @media (min-width: 64rem) and (min-height: 38rem) and (prefers-reduced-motion: no-preference) {
+    .tour-sec {
+      height: 380vh;
+      padding: 0;
+      view-timeline: --tour block;
+    }
+
+    .tour {
+      position: sticky;
+      top: 4rem;
+      align-items: center;
+      height: calc(100svh - 4rem);
+    }
+
+    .spec {
+      align-self: center;
+      height: 0;
+      perspective: none;
+    }
+
+    .spec__page {
+      transform-origin: 50% 0;
+      translate: 0 calc(-50% * var(--fit, 1) + var(--pan, 0rem));
+      scale: var(--fit, 1);
+      transition: translate var(--duration-art) var(--ease-in-out);
+      animation-name: home-guide-turn-pinned;
+    }
+
+    :is(.spec__page, .spec__head, .spec__step, .spec__shot, .spec__torre) {
+      animation-timeline: --tour;
+      animation-range: entry 10% contain 10%;
+    }
+
+    .tour__land img {
+      animation: home-deep-img linear both;
+      animation-timeline: --tour;
+    }
+
+    .tour__steps li {
+      animation: home-step-in linear both;
+      animation-timeline: --tour;
+      animation-range: entry 30% entry 100%;
+    }
+  }
+
+  @media (min-width: 64rem) and (min-height: 38rem) and (max-height: 50rem) and (prefers-reduced-motion: no-preference) {
+    .tour__txt {
+      gap: 0.5rem;
+    }
+
+    .tour .home-h2 {
+      font-size: 2rem;
+    }
+
+    .tour__lead {
+      font-size: 1rem;
+    }
+
+    .tour__step {
+      padding-block: 0.3125rem;
+      font-size: 0.9375rem;
+    }
+
+    .tour__x b {
+      font-size: 1.125rem;
+    }
+
+    .tour .go {
+      margin-top: 0;
+    }
+  }
+}
+
+@keyframes home-guide-turn {
+  from {
+    transform: translateY(6rem) rotateX(38deg) rotateY(-32deg) rotateZ(12deg) scale(0.84);
+  }
+
+  95%,
+  to {
+    transform: none;
+  }
+}
+
+@keyframes home-guide-turn-pinned {
+  from {
+    transform: perspective(90rem) translateY(20vh) rotateX(38deg) rotateY(-32deg) rotateZ(12deg)
+      scale(0.84);
+  }
+
+  95%,
+  to {
+    transform: none;
+  }
+}
+
+@keyframes home-guide-piece {
+  from {
+    transform: translateZ(var(--z));
+  }
+}
+
+@keyframes home-deep-img {
+  from {
+    transform: scale(1.2) translateY(-6%);
+  }
+
+  to {
+    transform: scale(1.2) translateY(6%);
+  }
+}
+
+@keyframes home-step-in {
+  from {
+    transform: translateX(-4rem);
+  }
+}
+
+@keyframes home-piece-pop {
+  40% {
+    transform: translateY(-0.5rem) scale(1.18);
+  }
+}
+
+@keyframes home-press {
+  45% {
+    scale: 0.88;
+  }
+}
+
+@keyframes home-copied {
+  0% {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+
+  12%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes home-speak {
+  from {
+    transform: scale(0.86);
+  }
+
+  60% {
+    transform: scale(1.03);
+  }
+}

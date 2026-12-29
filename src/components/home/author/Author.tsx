@@ -10,14 +10,16 @@ import {
   siteSettingsDefaults,
 } from '@/lib/site-copy/defaults'
 
-import { TORRE } from './art'
-import { homeStrings } from './strings'
+import { TORRE } from '../art'
+import { landscape } from '../scene-art'
+import { SceneImg } from '../SceneImg'
+import { homeStrings } from '../strings'
 
 const s = homeStrings.author
 const CHANNELS = ['twitch', 'kick', 'youtube'] as const
 
 /**
- * «Las guías son de Torre» (DESIGN.md, Home): su retrato, su frase, una sola invitación (el
+ * «Las guías son de Torre» (docs/agents/design/home.md): su retrato delante de su zona, su frase, una sola invitación (el
  * Discord) y si está en directo. Sin directo, un aviso pequeño sobre los canales; en directo,
  * un titular con el enlace. Por eso el pie de la portada no repite a Torre ni sus canales.
  * Los textos son de «Portada e índices» y las redes, de «Ajustes del sitio».
@@ -34,16 +36,19 @@ export function Author({
   const channels = CHANNELS.map((key) => social(key, socials))
   return (
     <section className="home-sec author" aria-labelledby="h-torre">
+      <div className="author__land" aria-hidden="true">
+        <SceneImg art={landscape('torre')} sizes="(min-width: 64rem) 120vw, 300vw" />
+      </div>
       <div className="home-wrap author__in">
         <div className="author__art">
           <Picture
             image={TORRE}
             alt={s.portrait}
-            sizes="(min-width: 52rem) 420px, 200px"
+            sizes="(min-width: 64rem) 34rem, 15rem"
             className="author__img"
           />
         </div>
-        <div>
+        <div className="author__txt">
           <h2 id="h-torre" className="home-h2 rv">
             {texts.title}
           </h2>
