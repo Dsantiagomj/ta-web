@@ -11,7 +11,8 @@ import { ASTRUB, CROCANTERIA, KROSMOZ, MERIANA } from '@/components/home/art'
 import type { ChecklistEntry, ChecklistTeaser } from '@/lib/checklists/list'
 import type { DofusIndexView } from '@/lib/dofus-guides/index-view'
 import { dofusPlace } from '@/lib/dofus-guides/places'
-import type { DofusGuideView } from '@/lib/dofus-guides/page'
+import type { DofusGuideView, PartView } from '@/lib/dofus-guides/page'
+import { pathStops } from '@/lib/dofus-guides/path-view'
 import type {
   GuideBlock,
   NextQuestCardData,
@@ -565,82 +566,73 @@ export const dofusNeeds: NonNullable<DofusGuideView['needs']> = {
   ],
 }
 
-export const dofusAchievementView: DofusGuideView = {
-  title: 'Dofus Esmeralda',
-  meta: [],
-  prerequisites: [],
-  rewards: null,
-  // Los objetos que nombran las líneas de Recompensas, encima del texto de Torre: uno enlaza
-  // la página que se llama como él, otro no dice cantidad y lleva el paréntesis de su nota.
-  rewardItems: [
-    { item: items.purpura, quantity: 1, href: '#dofus-purpura' },
-    { item: items.pelos, detail: 'si eliges la receta' },
-  ],
-  intro: null,
-  outro: null,
-  // El paso a paso de la Piñata de pino: prosa, una captura y un paso con sus coordenadas.
-  body: {
-    intro: [
+/** Un logro y sus misiones, como los da dofusGuideView. */
+export const dofusAchievementPart: Extract<PartView, { kind: 'achievement' }> = {
+  kind: 'achievement',
+  achievement: {
+    name: achievement.name,
+    href: '#la-ocasion',
+    disabled: false,
+    icon: achievement.icon,
+    quests: [
+      { position: 1, level: 15, title: 'Esto hace aguas', href: '#esto-hace-aguas' },
       {
-        kind: 'richText',
-        key: 'paso-1',
-        content: needNote('Allí encontrarás a Gobalden: elige las respuestas correctas.'),
+        position: 2,
+        level: 20,
+        title: 'Seis pies bajo tierra',
+        href: '#seis-pies',
+        giver: images.npcRight,
       },
+      { position: 3, level: 25, title: 'El cazador cazado' },
+      // Una fila de Torre que enlaza varias guías, cada trozo la suya (el Hielos).
       {
-        kind: 'image',
-        key: 'paso-2',
-        image: images.hupeEsse,
-        alt: imageAlt.hupeEsse,
-        priority: false,
-      },
-    ],
-    steps: [
-      {
-        key: 'paso-3',
-        coordinates: { x: 38, y: -80 },
-        blocks: [{ kind: 'richText', key: 'paso-4', content: needNote('Habla con Goblepino.') }],
-      },
-    ],
-    outro: [{ kind: 'richText', key: 'paso-5', content: needNote('Por fin obtendrás tu piñata.') }],
-  },
-  needs: null,
-  achievementCount: 1,
-  parts: [
-    {
-      kind: 'achievement',
-      achievement: {
-        name: achievement.name,
-        href: '#la-ocasion',
-        disabled: false,
-        icon: achievement.icon,
-        meta: ['4 misiones', 'Niveles 15 a 40', '10 puntos'],
-        quests: [
-          { position: 1, level: 15, title: 'Esto hace aguas', href: '#esto-hace-aguas' },
-          {
-            position: 2,
-            level: 20,
-            title: 'Seis pies bajo tierra',
-            href: '#seis-pies',
-            giver: images.npcRight,
-          },
-          { position: 3, level: 25, title: 'El cazador cazado' },
-          // Una fila de Torre que enlaza varias guías, cada trozo la suya (el Hielos).
-          {
-            position: 4,
-            level: 40,
-            title: 'La fatalidad - El destino - La rivalidad',
-            links: [
-              { text: 'La fatalidad', href: '#la-fatalidad' },
-              { text: ' - ' },
-              { text: 'El destino', href: '#el-destino' },
-              { text: ' - ' },
-              { text: 'La rivalidad', href: '#la-rivalidad' },
-            ],
-          },
+        position: 4,
+        level: 40,
+        title: 'La fatalidad - El destino - La rivalidad',
+        links: [
+          { text: 'La fatalidad', href: '#la-fatalidad' },
+          { text: ' - ' },
+          { text: 'El destino', href: '#el-destino' },
+          { text: ' - ' },
+          { text: 'La rivalidad', href: '#la-rivalidad' },
         ],
       },
+    ],
+  },
+}
+
+/** El paso a paso de la Piñata de pino: prosa, una captura y un paso con sus coordenadas. */
+export const dofusSampleBody: DofusGuideView['body'] = {
+  intro: [
+    {
+      kind: 'richText',
+      key: 'paso-1',
+      content: needNote('Allí encontrarás a Gobalden: elige las respuestas correctas.'),
     },
-    // Lo que Torre enlaza en una lista que no es una misión (el Marfil): sin número.
+    {
+      kind: 'image',
+      key: 'paso-2',
+      image: images.hupeEsse,
+      alt: imageAlt.hupeEsse,
+      priority: false,
+    },
+  ],
+  steps: [
+    {
+      key: 'paso-3',
+      coordinates: { x: 38, y: -80 },
+      blocks: [{ kind: 'richText', key: 'paso-4', content: needNote('Habla con Goblepino.') }],
+    },
+  ],
+  outro: [{ kind: 'richText', key: 'paso-5', content: needNote('Por fin obtendrás tu piñata.') }],
+}
+
+export const dofusEmptyBody: DofusGuideView['body'] = { intro: [], steps: [], outro: [] }
+
+/** Las paradas del camino: un logro, lo que Torre enlaza que no es una misión y el paso a paso. */
+export const dofusStops = pathStops(
+  [
+    dofusAchievementPart,
     {
       kind: 'quests',
       title: 'Prerrequisitos de misiones secundarias',
@@ -655,15 +647,8 @@ export const dofusAchievementView: DofusGuideView = {
       ],
     },
   ],
-  video: null,
-  checklist: null,
-  previous: null,
-  next: null,
-  breadcrumb: {
-    parents: [],
-    jsonLd: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [] },
-  },
-}
+  { body: true },
+)
 
 /** Lo que va antes de un logro y lo que da. */
 export const achievementFacts: Pick<QuestHeaderData, 'prerequisites' | 'rewards'> = {

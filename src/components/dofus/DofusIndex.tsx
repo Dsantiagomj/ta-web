@@ -1,7 +1,9 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
 
+import { ArrowIcon } from '@/components/site/icons'
 import { pageSection } from '@/components/site/nav'
 import type { DofusIndexView, IndexDofus } from '@/lib/dofus-guides/index-view'
+import { dofusIndexStrings as s } from '@/lib/dofus-guides/strings'
 import type { RichTextState } from '@/lib/guides/page'
 import { indexTextDefaults, type IndexTexts } from '@/lib/site-copy/defaults'
 
@@ -75,7 +77,29 @@ export function DofusIndex({
         <DofusSoon dofus={view.soon} />
       </DofusExplorer>
       {view.shared.length > 0 && (
-        <DofusShared dofus={sharing(view)} dungeons={view.shared} planner={planner} />
+        <DofusShared
+          dofus={sharing(view)}
+          dungeons={view.shared}
+          head={
+            <>
+              <h2 id="dofus-varios" className="dgal__h">
+                {s.sharedTitle}
+              </h2>
+              <p className="dshare__lead">{s.sharedLead}</p>
+            </>
+          }
+          end={
+            planner && (
+              <>
+                <p>{s.planner}</p>
+                <a className="dscene__go" href={planner}>
+                  {s.openPlanner}
+                  <ArrowIcon />
+                </a>
+              </>
+            )
+          }
+        />
       )}
     </main>
   )

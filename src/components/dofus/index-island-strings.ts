@@ -20,15 +20,10 @@ export const dofusIndexIslandStrings = {
   openChecklist: 'Abrir su checklist',
   more: (count: number) => `Y ${missions(count)} más en la guía`,
   rest: 'Ver el resto en la guía',
-  // «¿Vas por varios a la vez?» (DofusShared).
-  sharedTitle: '¿Vas por varios a la vez?',
-  sharedLead:
-    'Hay mazmorras que salen en más de una guía. Elige tus Dofus y mira cuáles comparten.',
+  // «¿Vas por varios a la vez?» (DofusShared): lo que cambia al elegir.
   sharedPick: 'Tus Dofus',
   sharedCount: (count: number) =>
     count === 1 ? 'Comparten una mazmorra.' : `Comparten ${count} mazmorras.`,
   sharedNone: 'Estos no comparten mazmorras.',
   sharedTooFew: 'Elige al menos dos Dofus.',
-  planner: 'El planificador junta todas sus misiones en una sola ruta.',
-  openPlanner: 'Abrir el planificador',
 } as const

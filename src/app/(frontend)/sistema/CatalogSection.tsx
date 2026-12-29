@@ -23,8 +23,10 @@ import { mediaBaseUrl } from '@/lib/media/base-url'
 import { TorreTips } from '@/components/game/TorreTips'
 import { VideoFacade } from '@/components/game/VideoFacade'
 import { ZoneBackground } from '@/components/game/ZoneBackground'
-import { DofusBody, DofusParts, DofusSheet } from '@/components/dofus/DofusGuideParts'
 import { castOf } from '@/components/checklists/windows/cast'
+import { DofusGuideSample } from '@/components/dofus/DofusGuidePage'
+import { DofusBefore } from '@/components/dofus/DofusNeeds'
+import { DofusPath } from '@/components/dofus/DofusPath'
 import { Windows } from '@/components/checklists/windows/Windows'
 import { DofusGallery, DofusSoon } from '@/components/dofus/DofusGallery'
 import { CopyIcon } from '@/components/game/icons'
@@ -56,7 +58,8 @@ import {
   achievementNeeds,
   achievementPaths,
   achievementQuests,
-  dofusAchievementView,
+  dofusSampleBody,
+  dofusStops,
   checklistCards,
   checklistTeaserCard,
   dofusIndex,
@@ -86,6 +89,9 @@ import {
 } from './catalog-data'
 import { BlockThumbs } from './BlockThumbs'
 import { catalogStrings as s } from './strings'
+// Como todas las páginas que cargan game.css: si una no lleva las dos, el empaquetador deja de
+// juntarlas y cada guía pide una hoja más (tests/e2e/hojas-de-estilo.spec.ts).
+import '@/components/achievement/achievement.css'
 import '@/components/members/members.css'
 
 type GroupKey = keyof typeof s.groups
@@ -360,21 +366,20 @@ export function CatalogSection({ theme, mode }: { theme: Theme; mode: Mode }) {
           </Group>
 
           <Group name="dofus" note={s.notes.dofus} wide>
-            <div className="dg-page grid w-full gap-6">
+            <div className="grid w-full gap-6">
               <div className="dofus-index">
                 <DofusGallery dofus={dofusIndex.dofus} />
                 <DofusSoon dofus={dofusIndex.soon} />
               </div>
-              {/* La ficha, al ancho de su columna del escritorio. */}
-              <div className="w-full max-w-80">
-                <DofusSheet
-                  view={{ prerequisites: dofusPrerequisites, needs: dofusNeeds, rewards: null }}
-                />
-              </div>
-              <div className="logro__main">
-                <DofusParts view={dofusAchievementView} />
-                <DofusBody content={dofusAchievementView.body} />
-              </div>
+              <DofusGuideSample>
+                <div className="grid gap-8 md:grid-cols-2">
+                  <DofusBefore prerequisites={dofusPrerequisites} needs={dofusNeeds} />
+                  <DofusPath
+                    view={{ stops: dofusStops, body: dofusSampleBody, outro: null }}
+                    scenes={[]}
+                  />
+                </div>
+              </DofusGuideSample>
             </div>
           </Group>
 

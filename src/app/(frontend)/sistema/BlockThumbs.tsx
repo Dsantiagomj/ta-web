@@ -1,15 +1,20 @@
 import type { ReactNode } from 'react'
 
-import { DofusNeedGroup, DofusPart } from '@/components/dofus/DofusGuideParts'
+import { DofusGuideSample } from '@/components/dofus/DofusGuidePage'
+import { DofusNeedGroup } from '@/components/dofus/DofusNeeds'
+import { DofusPath } from '@/components/dofus/DofusPath'
 import { GuideBlocks, GuideBody } from '@/components/game/GuideBody'
 import { QuestSteps } from '@/components/game/QuestSteps'
 import { VideoFacade } from '@/components/game/VideoFacade'
 import { type BlockThumbnailSlug, blockThumbnailSlugs } from '@/lib/admin/block-thumbnails'
+import type { PartView } from '@/lib/dofus-guides/page'
+import { pathStops } from '@/lib/dofus-guides/path-view'
 import type { RichTextState } from '@/lib/guides/page'
 
 import {
   achievement,
-  dofusAchievementView,
+  dofusAchievementPart,
+  dofusEmptyBody,
   dofusNeeds,
   fight,
   imageAlt,
@@ -57,26 +62,13 @@ const startText = rich(
   ],
 )
 
-const quest = dofusAchievementView.parts[0]
-const firstAchievement = quest?.kind === 'achievement' ? quest.achievement : undefined
-const quests = firstAchievement?.quests ?? []
+const { quests } = dofusAchievementPart.achievement
 
-// Los bloques de las guías de Dofus llevan el color de su sección, como en su página.
-const DOFUS_BLOCKS = new Set<BlockThumbnailSlug>([
-  'needItem',
-  'needNote',
-  'dofusAchievement',
-  'dofusMetalogro',
-  'dofusQuests',
-  'dofusQuest',
-  'dofusNote',
-])
-
-/** Las filas de Necesitarás, con la densidad de la ficha de la guía de Dofus (DofusSheet). */
-const NeedsSheet = ({ children }: { children: ReactNode }) => (
-  <div className="lsheet">
-    <div className="lneeds">{children}</div>
-  </div>
+/** Una parte de una guía de Dofus, como la parada que es en su página. */
+const DofusPart = ({ part }: { part: PartView }) => (
+  <DofusGuideSample>
+    <DofusPath view={{ stops: pathStops([part]), body: dofusEmptyBody, outro: null }} scenes={[]} />
+  </DofusGuideSample>
 )
 
 /** Lo que va en cada marco: el bloque con el componente que lo pinta en la web. */
@@ -172,44 +164,47 @@ const previews: Record<BlockThumbnailSlug, (prefix: string) => ReactNode> = {
     </div>
   ),
   needItem: (prefix) => (
-    <NeedsSheet>
-      <DofusNeedGroup
-        id={`${prefix}-bloque-objetos`}
-        group={{
-          key: 'recursos',
-          name: 'Recursos',
-          parts: [
-            {
-              rows: [
-                { kind: 'item', item: items.intestino, quantity: 3 },
-                { kind: 'item', item: items.pelos, quantity: 1 },
-                { kind: 'item', item: items.ojo, quantity: 5 },
-                { kind: 'item', item: items.pico, quantity: 10 },
-              ],
-            },
-          ],
-        }}
-      />
-    </NeedsSheet>
+    <DofusGuideSample>
+      <div className="dneeds">
+        <DofusNeedGroup
+          id={`${prefix}-bloque-objetos`}
+          group={{
+            key: 'recursos',
+            name: 'Recursos',
+            parts: [
+              {
+                rows: [
+                  { kind: 'item', item: items.intestino, quantity: 3 },
+                  { kind: 'item', item: items.pelos, quantity: 1 },
+                  { kind: 'item', item: items.ojo, quantity: 5 },
+                  { kind: 'item', item: items.pico, quantity: 10 },
+                ],
+              },
+            ],
+          }}
+        />
+      </div>
+    </DofusGuideSample>
   ),
   needNote: (prefix) => (
-    <NeedsSheet>
-      <DofusNeedGroup
-        id={`${prefix}-bloque-notas`}
-        group={{
-          key: 'mazmorras',
-          name: 'Mazmorras',
-          parts: dofusNeeds.groups.find((group) => group.key === 'mazmorras')?.parts ?? [],
-        }}
-      />
-    </NeedsSheet>
+    <DofusGuideSample>
+      <div className="dneeds">
+        <DofusNeedGroup
+          id={`${prefix}-bloque-notas`}
+          group={{
+            key: 'mazmorras',
+            name: 'Mazmorras',
+            parts: dofusNeeds.groups.find((group) => group.key === 'mazmorras')?.parts ?? [],
+          }}
+        />
+      </div>
+    </DofusGuideSample>
   ),
-  dofusAchievement: () => quest && <DofusPart part={quest} />,
+  dofusAchievement: () => <DofusPart part={dofusAchievementPart} />,
   dofusMetalogro: () => (
     <DofusPart
       part={{
         kind: 'metalogro',
-        number: 1,
         name: 'Un comienzo ejemplar',
         achievements: [
           {
@@ -217,14 +212,12 @@ const previews: Record<BlockThumbnailSlug, (prefix: string) => ReactNode> = {
             href: '#la-ocasion',
             disabled: false,
             icon: achievement.icon,
-            meta: ['2 misiones', 'Niveles 15 a 20'],
             quests: quests.slice(0, 2),
           },
           {
             name: 'Cazadores cazados',
             href: '#cazadores-cazados',
             disabled: false,
-            meta: ['1 misión', 'Nivel 25'],
             quests: quests.slice(2, 3),
           },
         ],
@@ -272,11 +265,7 @@ export function BlockThumbs({ prefix }: { prefix: string }) {
             aria-hidden="true"
             className="flex aspect-[3/2] w-full flex-col justify-center-safe overflow-hidden border border-line bg-bg p-5"
           >
-            {DOFUS_BLOCKS.has(slug) ? (
-              <div className="dg-page">{previews[slug](prefix)}</div>
-            ) : (
-              previews[slug](prefix)
-            )}
+            {previews[slug](prefix)}
           </div>
           <code className="text-sm text-ink-2">{slug}</code>
         </li>

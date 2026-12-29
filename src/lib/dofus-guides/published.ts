@@ -14,6 +14,8 @@ const MAPS = [
   'guideByQuest',
   'sharedQuests',
   'givers',
+  'questPlaces',
+  'prerequisiteGuides',
   'dungeonBosses',
   'noteItems',
 ] as const

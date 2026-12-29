@@ -245,7 +245,7 @@ test.describe('índice de las guías de Dofus', () => {
 test.describe('página de una guía de Dofus', () => {
   const url = `/${dofus.ocre.slug}`
 
-  test('las migas, la cabecera con el huevo, la ficha con Prerrequisitos, la checklist y la intro', async ({
+  test('la llegada: las migas, el nombre, lo que se hace, «Empezar», la checklist y Torre', async ({
     page,
   }) => {
     const response = await page.goto(url)
@@ -255,157 +255,45 @@ test.describe('página de una guía de Dofus', () => {
       'href',
       '/guias-dofus',
     )
-    const header = page.locator('header.dg-head')
-    await expect(header.getByRole('heading', { level: 1, name: dofus.ocre.name })).toBeVisible()
-    await expect(header.locator('.qhead__meta')).toContainText(dofus.ocre.meta)
-    await expect(header.locator('.qhead__meta')).toContainText(dofus.ocre.tag)
-    // La cabecera del logro: nada más que el huevo, el título y el subtítulo.
-    await expect(header.getByRole('heading', { level: 2 })).toHaveCount(0)
-    const prerequisites = page.locator('.lsheet').getByRole('region', { name: 'Prerrequisitos' })
-    await expect(prerequisites.getByText(dofus.ocre.prerequisite)).toBeVisible()
+    const arrival = page.locator('.darr')
+    await expect(arrival.getByRole('heading', { level: 1, name: dofus.ocre.name })).toBeVisible()
+    await expect(arrival.locator('.darr__facts')).toContainText(dofus.ocre.work)
+    await expect(arrival.locator('.darr__facts')).toContainText(dofus.ocre.level)
+    await expect(arrival.getByRole('link', { name: 'Empezar' })).toHaveAttribute(
+      'href',
+      `/${seedGuide.prerequisite.slug}`,
+    )
     // La checklist de su Dofus publicada en la web (la semilla del Nebuloso apunta a esta
     // guía), no la de Squarespace que guarda la guía.
-    await expect(
-      page.getByRole('link', { name: new RegExp(dofus.ocre.checklist.name) }),
-    ).toHaveAttribute('href', `/${seedChecklists.nebuloso.slug}`)
-    await expect(page.getByText(dofus.ocre.intro)).toBeVisible()
-  })
-
-  test('la ficha va a la derecha desde 64rem, abierta, a la altura de las migas', async ({
-    page,
-  }) => {
-    const crumbs = page.getByRole('navigation', { name: 'Ruta de navegación' })
-    const parts = page.getByRole('region', { name: 'El logro' })
-    const sheet = page.locator('.lsheet')
-    for (const width of [1440, 1024]) {
-      await page.setViewportSize({ width, height: 900 })
-      await page.goto(url)
-      const [side, list, top] = [
-        (await sheet.boundingBox())!,
-        (await parts.boundingBox())!,
-        (await crumbs.boundingBox())!,
-      ]
-      expect(side.x).toBeGreaterThanOrEqual(list.x + list.width)
-      expect(Math.abs(side.y - top.y)).toBeLessThan(2)
-      // Como la ficha del logro: unos 20rem.
-      expect(side.width).toBeLessThan(21 * 17.6)
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-        width,
-      )
-    }
-    // Abierta y quieta: pulsar su título no la pliega.
-    for (const name of ['Prerrequisitos', 'Necesitarás']) {
-      const part = sheet.getByRole('region', { name })
-      await expect(part.locator('details')).toHaveAttribute('open', '')
-      await part.locator('summary').click()
-      await expect(part.locator('details')).toHaveAttribute('open', '')
-    }
-  })
-
-  test('desde 64rem la ficha se queda a la vista al bajar y, si no cabe, se desplaza sola', async ({
-    page,
-  }) => {
-    // Torre, 2026-12-02: la columna de los objetos y los prerrequisitos, fija a la derecha.
-    // Una ventana baja para que la ficha no quepa entera.
-    const height = 400
-    await page.setViewportSize({ width: 1440, height })
-    await page.goto(url)
-    const sheet = page.locator('.lsheet')
-    await expect(sheet).toHaveCSS('position', 'sticky')
-    await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }))
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(400)
-    const header = (await page.locator('.site-hdr').boundingBox())!
-    const box = (await sheet.boundingBox())!
-    // Bajo la cabecera, entera en la ventana y por encima del botón de Ko-fi.
-    expect(box.y).toBeGreaterThanOrEqual(header.y + header.height)
-    expect(box.y + box.height).toBeLessThanOrEqual(height)
-    const fab = (await page.locator('.kofi-fab').boundingBox())!
-    expect(box.y + box.height).toBeLessThanOrEqual(fab.y)
-    // Lo que no cabe se ve desplazando la ficha, sin mover la página.
-    expect(await sheet.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThan(0)
-    await sheet.hover()
-    await page.mouse.wheel(0, 200)
-    await expect.poll(() => sheet.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-      1440,
+    await expect(arrival.getByRole('link', { name: 'Abrir su checklist' })).toHaveAttribute(
+      'href',
+      `/${seedChecklists.nebuloso.slug}`,
     )
+    await expect(arrival.getByText(dofus.ocre.intro)).toBeVisible()
+    const prerequisites = page.getByRole('region', { name: 'Prerrequisitos' })
+    await expect(prerequisites.getByText(dofus.ocre.prerequisite)).toBeVisible()
   })
 
-  test('en el móvil la ficha va plegada entre la cabecera y la entrada, y se abre al pulsarla', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto(url)
-    const header = (await page.locator('header.dg-head').boundingBox())!
-    const sheet = (await page.locator('.lsheet').boundingBox())!
-    const intro = (await page.getByText(dofus.ocre.intro).boundingBox())!
-    expect(sheet.y).toBeGreaterThanOrEqual(header.y + header.height)
-    expect(intro.y).toBeGreaterThanOrEqual(sheet.y + sheet.height)
-    const needs = page.locator('.lsheet').getByRole('region', { name: 'Necesitarás' })
-    await expect(needs.locator('details')).not.toHaveAttribute('open', '')
-    await expect(needs.getByText(dofus.ocre.needsNote)).toBeHidden()
-    await needs.locator('summary').click()
-    await expect(needs.getByText(dofus.ocre.needsNote)).toBeVisible()
-  })
-
-  test('Necesitarás: el objeto copia su nombre para buscarlo en el juego', async ({
-    page,
-    context,
-  }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto(url)
-    const needs = page.getByRole('region', { name: 'Necesitarás' })
-    await expect(needs.getByText(dofus.ocre.needsNote)).toBeVisible()
-    const [item] = dofus.ocre.needsItems
-    await needs.getByRole('button', { name: `Copiar ${item!.name}` }).click()
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(item!.name)
-  })
-
-  test('Necesitarás: una fila por línea, los objetos y después la nota de Torre, aunque vaya en medio', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto(url)
-    const needs = page.getByRole('region', { name: 'Necesitarás' })
-    const rows = needs.locator('.lneeds__list > li')
-    // La mazmorra, los objetos y la nota.
-    await expect(rows).toHaveCount(1 + dofus.ocre.needsItems.length + 1)
-    await expect(rows.last()).toContainText(dofus.ocre.needsNote)
-    const boxes = await rows.evaluateAll((items) =>
-      items.map((item) => item.getBoundingClientRect().toJSON() as DOMRect),
-    )
-    for (const [above, below] of boxes.slice(0, -1).map((box, i) => [box, boxes[i + 1]!])) {
-      expect(below.y).toBeGreaterThanOrEqual(above.y + above.height - 1)
-      expect(Math.abs(below.x - above.x)).toBeLessThan(1)
-    }
-    // Una nota de dos párrafos los pone uno debajo del otro, no lado a lado.
-    const first = await needs.getByText(dofus.ocre.needsNote, { exact: true }).boundingBox()
-    const second = await needs.getByText(dofus.ocre.needsNoteMore, { exact: true }).boundingBox()
-    expect(second!.y).toBeGreaterThanOrEqual(first!.y + first!.height - 1)
-    expect(Math.abs(second!.x - first!.x)).toBeLessThan(2)
-  })
-
-  test('el logro trae las misiones como las escribe Torre; la suelta lleva su nota', async ({
+  test('el camino: el logro con las misiones que escribe Torre, y la parada suelta con su nota', async ({
     page,
   }) => {
     await page.goto(url)
-    const parts = page.getByRole('region', { name: 'El logro' })
-    await expect(parts.getByRole('link', { name: logro.name, exact: true })).toHaveAttribute(
+    const [stop, loose] = [page.locator('#p1'), page.locator('#p2')]
+    await expect(stop.getByRole('link', { name: logro.name, exact: true })).toHaveAttribute(
       'href',
       `/${logro.slug}`,
     )
     // Las misiones del logro son las de Torre, con su texto, no las de la página de logro.
     const { torreQuests } = dofus.ocre
-    const achievementQuests = parts.getByRole('list').first()
-    await expect(achievementQuests.getByRole('listitem')).toHaveCount(3)
-    await expect(achievementQuests.getByRole('link', { name: torreQuests.own })).toHaveAttribute(
+    const rows = stop.getByRole('list').getByRole('listitem')
+    await expect(rows).toHaveCount(3)
+    await expect(rows.first().getByRole('link', { name: torreQuests.own })).toHaveAttribute(
       'href',
       `/${seedGuide.prerequisite.slug}`,
     )
     // Una fila con dos guías: cada trozo de su texto enlaza la suya.
     const [first, second] = torreQuests.pair
-    const pair = achievementQuests.getByRole('listitem').nth(1)
+    const pair = rows.nth(1)
     await expect(pair).toContainText(torreQuests.pair.join(' - '))
     await expect(pair.getByRole('link', { name: first! })).toHaveAttribute(
       'href',
@@ -415,40 +303,36 @@ test.describe('página de una guía de Dofus', () => {
       'href',
       `/${seedGuide.prerequisite.slug}`,
     )
-    const noGuide = achievementQuests.getByRole('listitem').nth(2)
-    await expect(noGuide).toContainText(torreQuests.noGuide)
-    await expect(noGuide).toContainText('Sin guía todavía')
-    await expect(noGuide.getByRole('link')).toHaveCount(0)
-    // La página de logro tiene «El cazador cazado»: no sale, sale el texto de Torre.
-    await expect(parts.getByText('El cazador cazado', { exact: true })).toHaveCount(0)
+    await expect(rows.nth(2)).toContainText(torreQuests.noGuide)
+    await expect(rows.nth(2)).toContainText('Sin guía todavía')
+    await expect(rows.nth(2).getByRole('link')).toHaveCount(0)
 
-    await expect(parts.getByRole('heading', { name: dofus.ocre.looseTitle })).toBeVisible()
-    await expect(parts.getByText(dofus.ocre.looseNote)).toBeVisible()
-    await expect(parts.getByRole('link', { name: seedGuide.title }).first()).toHaveAttribute(
-      'href',
-      `/${seedGuide.slug}`,
-    )
-    // Lo que Torre enlaza que no es una misión queda en su lista, sin número de misión.
-    const linkRow = parts
+    await expect(loose.getByRole('heading', { name: dofus.ocre.looseTitle })).toBeVisible()
+    await expect(loose.getByText(dofus.ocre.looseNote)).toBeVisible()
+    // Lo que Torre enlaza que no es una misión: su nombre y su nota, sin nada que marcar.
+    const linkRow = loose
       .getByRole('listitem')
       .filter({ has: page.getByRole('link', { name: dofus.ocre.looseLink.title }) })
     await expect(linkRow.getByRole('link')).toHaveAttribute('href', dofus.ocre.looseLink.link)
     await expect(linkRow).toContainText(dofus.ocre.looseLink.note)
-    await expect(linkRow).not.toContainText(/Misión \d/)
+    await expect(linkRow).not.toHaveAttribute('data-q')
+  })
+
+  test('la fila entera abre la guía de su misión', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(url)
+    const row = page.locator('#m1')
+    await row.scrollIntoViewIfNeeded()
+    const box = (await row.boundingBox())!
+    await page.mouse.click(box.x + 20, box.y + box.height / 2)
+    await expect(page).toHaveURL(`/${seedGuide.prerequisite.slug}`)
   })
 
   // WCAG 2.4.7: en una fila con varias guías el enlace no cubre la fila (sin ::after), así que
   // el anillo de foco lo lleva el propio enlace.
   test('cada enlace de una fila con varias guías enseña el foco del teclado', async ({ page }) => {
     await page.goto(url)
-    const [first] = dofus.ocre.torreQuests.pair
-    const link = page
-      .getByRole('region', { name: 'El logro' })
-      .getByRole('list')
-      .first()
-      .getByRole('listitem')
-      .nth(1)
-      .getByRole('link', { name: first! })
+    const link = page.locator('#m2').getByRole('link', { name: dofus.ocre.torreQuests.pair[0]! })
     await link.focus()
     // focus() desde el script no siempre activa :focus-visible; el tabulador, sí.
     await page.keyboard.press('Shift+Tab')
@@ -466,31 +350,86 @@ test.describe('página de una guía de Dofus', () => {
     expect(ring).toBe(true)
   })
 
-  test('las misiones en la lista numerada del logro, en una sola columna', async ({ page }) => {
+  test('Necesitarás: el objeto copia su nombre para buscarlo en el juego, y la nota va detrás', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto(url)
-    const parts = page.getByRole('region', { name: 'El logro' })
-    const rows = parts.locator('.lq__list').first().locator('.lq__item')
-    await expect(rows.first().locator('.lq__n')).toHaveText('1')
-    const xs = await rows.evaluateAll((items) =>
-      items.map((item) => item.getBoundingClientRect().x),
-    )
-    expect(new Set(xs).size).toBe(1)
-    // Toda la fila abre la guía.
-    const first = (await rows.first().boundingBox())!
-    await page.mouse.click(first.x + first.width - 8, first.y + first.height / 2)
-    await expect(page).toHaveURL(`/${seedGuide.prerequisite.slug}`)
+    const needs = page.getByRole('region', { name: 'Necesitarás' })
+    const rows = needs.getByRole('listitem')
+    // La mazmorra, los objetos y la nota de Torre, aunque la escriba en medio.
+    await expect(rows).toHaveCount(1 + dofus.ocre.needsItems.length + 1)
+    await expect(rows.last()).toContainText(dofus.ocre.needsNote)
+    await expect(rows.last()).toContainText(dofus.ocre.needsNoteMore)
+    const [item] = dofus.ocre.needsItems
+    await needs.getByRole('button', { name: `Copiar ${item!.name}` }).click()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(item!.name)
   })
 
-  test('sin lista lateral, con el Dofus anterior', async ({ page }) => {
-    await page.goto(url)
-    await expect(page.getByRole('complementary')).toHaveCount(0)
-    const nav = page.getByRole('navigation', { name: 'Guías de Dofus' })
-    await expect(nav.getByRole('link', { name: /Dofus anterior/ })).toHaveAttribute(
-      'href',
-      `/${dofus.dofawa.slug}`,
+  test('Necesitarás: cada mazmorra lleva el jefe que nombra, o el icono de mazmorra', async ({
+    page,
+  }) => {
+    await page.goto(`/${dofus.dofawa.slug}`)
+    const needs = page.getByRole('region', { name: 'Necesitarás' })
+    const [kumijo, generic] = dofus.dofawa.needsDungeons
+    const row = (text: string) => needs.getByRole('listitem').filter({ hasText: text })
+    // La nota de Torre, con su cantidad en negrita; a su lado, el jefe de la Casa de los
+    // Espíritus.
+    const named = row('Mazmorra Kumijo')
+    await expect(named).toHaveText(kumijo!.replace(' x ', ' × '))
+    await expect(named.locator('b')).toHaveText('1 ×')
+    await expect(named.locator('img')).toHaveAttribute('src', /\/api\/media\/file\//)
+    await expectImageLoaded(named.locator('img'))
+    await expect(row(generic!).locator('img')).toHaveAttribute(
+      'src',
+      '/img/game/jefes/crunchidor.webp',
     )
+    await expect(row(dofus.dofawa.needsCombat).locator('img')).toHaveCount(1)
   })
+
+  for (const [name, width, height] of [
+    ['el escritorio', 1440, 900],
+    ['el móvil', 390, 844],
+  ] as const) {
+    test(`en ${name} la barra lleva a cada parada, al huevo y a lo que hace falta`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto(url)
+      const bar = page.getByRole('navigation', { name: 'Paradas del camino' })
+      if (width < 1024) {
+        // En el móvil sale al echar a andar.
+        await expect(bar).toBeHidden()
+        await page.locator('#p1').scrollIntoViewIfNeeded()
+        await page.mouse.wheel(0, 500)
+      }
+      await bar.getByRole('link', { name: dofus.ocre.looseTitle }).click()
+      await expect(page.locator('#p2')).toBeInViewport()
+      await expect(bar.locator('[aria-current="step"]')).toHaveCount(1)
+
+      await bar.getByRole('button', { name: 'Necesitarás' }).click()
+      const panel = page.getByRole('dialog', { name: 'Necesitarás' })
+      await expect(panel.getByText(dofus.ocre.needsNote)).toBeVisible()
+      await expect(
+        panel.getByRole('button', { name: `Copiar ${dofus.ocre.needsItems[0]!.name}` }),
+      ).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(panel).toBeHidden()
+
+      await bar.locator('a[href="#fin"]').click()
+      const end = page.getByRole('region', { name: `Tu ${dofus.ocre.name}` })
+      await expect(end).toBeInViewport()
+      await expect(end.getByRole('link', { name: dofus.dofawa.name })).toHaveAttribute(
+        'href',
+        `/${dofus.dofawa.slug}`,
+      )
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      )
+    })
+  }
 
   test('el paso a paso (como la Piñata de pino): prosa, captura, paso y cierre', async ({
     page,
@@ -505,41 +444,17 @@ test.describe('página de una guía de Dofus', () => {
     await expect(body.getByText(dofus.dofawa.bodyOutro)).toBeVisible()
   })
 
-  test('Necesitarás: cada mazmorra lleva el jefe que nombra, o el icono de mazmorra', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto(`/${dofus.dofawa.slug}`)
-    const needs = page.getByRole('region', { name: 'Necesitarás' })
-    const [kumijo, generic] = dofus.dofawa.needsDungeons
-    const row = (text: string) => needs.locator('.lneeds__list > li').filter({ hasText: text })
-    // La nota de Torre, con su cantidad en negrita; a su lado, el jefe de la Casa de los
-    // Espíritus.
-    const named = row('Mazmorra Kumijo')
-    await expect(named).toHaveText(kumijo!.replace(' x ', ' × '))
-    await expect(named.locator('b')).toHaveText('1 ×')
-    const boss = named.locator('.well img')
-    await expect(boss).toHaveAttribute('src', /\/api\/media\/file\//)
-    await expectImageLoaded(boss)
-    // La que no nombra una sola mazmorra: el icono de mazmorra.
-    await expect(row(generic!).locator('.well img')).toHaveAttribute(
-      'src',
-      '/img/game/jefes/crunchidor.webp',
-    )
-    // Un combate lleva el icono de combate.
-    await expect(row(dofus.dofawa.needsCombat).locator('.well')).toHaveAttribute(
-      'data-icon',
-      'combat',
-    )
-    // El hueco va a la altura de la primera línea de la nota.
-    const slot = (await named.locator('.well').boundingBox())!
-    const line = await named.locator('.dg-note__t p').evaluate((p) => {
-      const range = document.createRange()
-      range.selectNodeContents(p)
-      const [first] = range.getClientRects()
-      return { y: first!.y, height: first!.height }
+  test.describe('sin JavaScript', () => {
+    test.use({ javaScriptEnabled: false })
+    test('se lee entera, del nombre al huevo', async ({ page }) => {
+      await page.goto(url)
+      await expect(page.getByRole('heading', { level: 1, name: dofus.ocre.name })).toBeVisible()
+      await expect(page.locator('#m1').getByRole('link')).toBeVisible()
+      await expect(
+        page.getByRole('region', { name: 'Necesitarás' }).getByText(dofus.ocre.needsNote),
+      ).toBeVisible()
+      await expect(page.getByRole('heading', { name: `Tu ${dofus.ocre.name}` })).toBeVisible()
     })
-    expect(Math.abs(slot.y + slot.height / 2 - (line.y + line.height / 2))).toBeLessThan(2)
   })
 
   test('un Dofus En preparación no tiene página', async ({ page }) => {

@@ -16,12 +16,12 @@ describe('los diálogos de la web', () => {
     expect(own).toEqual(['src/components/ui/ui.css'])
   })
 
-  it('todo <dialog> es la caja común, salvo las hojas, el panel del tablero y el visor', () => {
+  it('todo <dialog> es la caja común, salvo las hojas, los paneles y el visor', () => {
     const loose = files('.tsx').flatMap((file) =>
       [...readFileSync(file, 'utf8').matchAll(/^\s*<dialog\b[^>]*?className=(\S+)/gm)]
         .map(([, name]) => name!)
         .filter((name) => !/['"]dlg\b/.test(name)),
     )
-    expect(loose.sort()).toEqual(['"ck-sheet"', '"sheet"', '"tb-panel"', '"viewer"'])
+    expect(loose.sort()).toEqual(['"ck-sheet"', '"dpanel"', '"sheet"', '"tb-panel"', '"viewer"'])
   })
 })

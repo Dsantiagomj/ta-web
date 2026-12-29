@@ -89,6 +89,22 @@ const dofusGuide = {
   slug: 'pagina',
   name: 'Dofus Ocre',
   state: 'published',
+  prerequisites: {
+    root: {
+      children: [
+        {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'link',
+              fields: { url: '/pagina', linkType: 'custom' },
+              children: [{ type: 'text', text: 'La misión' }],
+            },
+          ],
+        },
+      ],
+    },
+  },
   rewards: lexical('1 × Ginseng'),
   needs: {
     groups: [{ name: 'mazmorras', rows: [{ blockType: 'needNote', text: lexical(DUNGEON) }] }],
@@ -169,6 +185,8 @@ const EXPECTED: Record<keyof SlugSource, { own: [string, number][]; linked: [str
         ['dofus-guides', 2],
         ['dungeons', 1],
         ['checklists', 0],
+        // Las misiones de Prerrequisitos: quién las da y dónde.
+        ['quest-guides', 1],
         ['quest-guides', 0],
         ['monsters', 1],
         ['items', 1],
@@ -176,6 +194,8 @@ const EXPECTED: Record<keyof SlugSource, { own: [string, number][]; linked: [str
         ['achievement-pages', 2],
         ['achievement-pages', 0],
         ['quest-guides', 0],
+        // El paisaje de donde empieza cada misión.
+        ['subareas', 1],
         ['npcs', 1],
       ],
     },
@@ -279,6 +299,8 @@ describe('lo que lee la página de un documento', () => {
         'givers',
         'dungeonBosses',
         'noteItems',
+        'prerequisiteGuides',
+        'questPlaces',
       ],
     ],
   ] as const)(

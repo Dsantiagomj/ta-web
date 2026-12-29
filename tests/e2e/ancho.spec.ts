@@ -22,7 +22,7 @@ const pages: { name: string; path: string; box: string; toEdge?: boolean }[] = [
   { name: 'una guía de misión', path: `/${seedGuide.slug}`, box: 'main.quest' },
   { name: 'una página del sitio', path: `/${seedPages.emote.slug}`, box: 'main.quest' },
   { name: 'un logro', path: `/${seedAchievement.slug}`, box: '.lo__body' },
-  { name: 'una guía de Dofus', path: `/${seedDofus.ocre.slug}`, box: 'main.logro' },
+  { name: 'una guía de Dofus', path: `/${seedDofus.ocre.slug}`, box: '.darr' },
   { name: 'los metalogros', path: '/metalogros', box: '.wm h1', toEdge: true },
   { name: 'las guías de Dofus', path: '/guias-dofus', box: '.dhead' },
   { name: 'las checklists', path: '/checklists', box: '.ck-hero' },
@@ -194,12 +194,12 @@ const columns: { name: string; path: string; column: string; edge: string }[] = 
     edge: 'main.quest',
   },
   { name: 'un logro', path: `/${seedAchievement.slug}`, column: '.lo__aside', edge: '.lo__body' },
-  // La ficha, pegada al margen derecho; las misiones, hasta la ficha.
+  // Torre y «Antes de salir», pegados al margen derecho (DESIGN.md, Dofus guide page).
   {
     name: 'una guía de Dofus',
     path: `/${seedDofus.ocre.slug}`,
-    column: '.lsheet',
-    edge: 'main.logro',
+    column: '.darr__side',
+    edge: '.darr',
   },
   // El paso abierto llena su panel: la cabecera del paso y sus secciones, hasta el borde.
   {
@@ -223,30 +223,13 @@ for (const width of [1728, 1920, 2560]) {
       })
     }
 
-    // El hueco entre las dos columnas: 3rem, o hasta 4rem en un logro.
-    for (const { name, slug, main, side, gap } of [
-      {
-        name: 'un logro',
-        slug: seedAchievement.slug,
-        main: '.lo__sec--quests',
-        side: '.lo__aside',
-        gap: 4,
-      },
-      {
-        name: 'una guía de Dofus',
-        slug: seedDofus.ocre.slug,
-        main: '.logro__body',
-        side: '.lsheet',
-        gap: 3,
-      },
-    ]) {
-      test(`${name}: las misiones llegan hasta la ficha`, async ({ page }) => {
-        await page.goto(`/${slug}`)
-        const body = (await page.locator(main).boundingBox())!
-        const sheet = (await page.locator(side).boundingBox())!
-        expect(sheet.x - (body.x + body.width)).toBeLessThanOrEqual(gap * 17.6 + 1)
-      })
-    }
+    test('un logro: las misiones llegan hasta la ficha', async ({ page }) => {
+      await page.goto(`/${seedAchievement.slug}`)
+      const body = (await page.locator('.lo__sec--quests').boundingBox())!
+      const sheet = (await page.locator('.lo__aside').boundingBox())!
+      // Solo el hueco entre las dos columnas (hasta 4rem).
+      expect(sheet.x - (body.x + body.width)).toBeLessThanOrEqual(4 * 17.6 + 1)
+    })
   })
 }
 
@@ -311,17 +294,5 @@ test('el vídeo de la guía de misión llena la columna de los pasos, hasta 81re
       readingColumn(width).width,
       0,
     )
-  }
-})
-
-// En la guía de Dofus, junto a la ficha, el vídeo llena la columna de la izquierda, hasta 81rem.
-test('el vídeo de la guía de Dofus llena su columna, hasta 81rem', async ({ page }) => {
-  for (const width of [2560, 1920, 1440]) {
-    await page.setViewportSize({ width, height: 900 })
-    await page.goto(`/${seedDofus.ocre.slug}`)
-    const body = (await page.locator('.logro__body').boundingBox())!
-    const video = (await page.locator('.video__frame').first().boundingBox())!
-    expect(video.x).toBeCloseTo(frame(width).left, 0)
-    expect(video.width).toBeCloseTo(Math.min(81 * 17.6, body.width), 0)
   }
 })

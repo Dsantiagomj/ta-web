@@ -7,7 +7,6 @@ import type { GameItem, RewardItem } from '@/components/game/types'
 import type { ImageAsset } from '@/components/ui/types'
 import {
   buildBreadcrumb,
-  cardLevels,
   linkCardTitles,
   type NoteItemDoc,
   guideQuestIds,
@@ -29,6 +28,8 @@ import {
   foldRewardNotes,
   gameItem,
   guideContent,
+  guideLevel,
+  guideZone,
   linkRewardItems,
   rewardLineNames,
   type GuideContent,
@@ -46,8 +47,16 @@ import type { Media } from '@/payload-types'
 
 import { dofusEgg } from './egg'
 import { siteOrWebHref } from './links'
-import { isNeedGroup, NEED_GROUPS, type NeedGroup, needGroupLabel } from './need-groups'
-import { dofusGuideStrings, dofusPageStrings as s } from './strings'
+import {
+  COPIED_NEED_GROUPS,
+  isNeedGroup,
+  NEED_GROUPS,
+  type NeedGroup,
+  needGroupLabel,
+} from './need-groups'
+import { barStops, pathStops, type BarStop, type PathStop } from './path-view'
+import { dofusPageStrings as s } from './strings'
+import { dofusWork } from './work'
 
 /** El índice de las guías de Dofus. */
 export const DOFUS_INDEX_PATH = '/guias-dofus'
@@ -161,6 +170,12 @@ export interface QuestGuideDoc {
   quest?: QuestDoc | null
 }
 
+/** De la guía de una misión previa: la misión y lo que Torre corrigió en su resumen. */
+export interface PrerequisiteGuideDoc {
+  quest?: (QuestDoc & { zone?: string | null }) | null
+  summary?: { zone?: string | null; level?: number | null } | null
+}
+
 /** Un grupo de Necesitarás en la página: su nombre y sus partes (cada subtítulo y sus filas). */
 export interface NeedGroupView {
   /** El grupo de la lista fija, o null en una guía migrada sin ordenar. */
@@ -194,6 +209,13 @@ export interface DofusGuideData {
   guideByQuest: Map<number, { slug: string }>
   /** Los PNJ que dan las misiones, por su ID de DofusDB, con sus renders. */
   givers: Map<number, { renderRight?: MediaRef } & Corrected>
+  /**
+   * Lo que se sabe del lugar donde empieza cada misión, por su ID de DofusDB: su paisaje, que es
+   * el fondo de la página mientras se lee. Una caché anterior no lo trae.
+   */
+  questPlaces?: ReadonlyMap<number, { scene?: ImageAsset }>
+  /** Las guías publicadas que enlaza Prerrequisitos, por su slug: quién da la misión y dónde. */
+  prerequisiteGuides?: ReadonlyMap<string, PrerequisiteGuideDoc>
   /** Las misiones que un logro pide juntas (readSharedQuests). Una caché anterior no lo trae. */
   sharedQuests?: SharedQuests
   /** Todos los Dofus, en el orden de Torre: el anterior y el siguiente salen de aquí. */
@@ -212,9 +234,9 @@ export interface DofusGuideData {
    */
   titles?: TitleLinks
   /**
-   * Los objetos del juego que nombran las líneas de Recompensas (readNoteItems con
-   * dofusRewardNames, por needKey): cada una pasa a ser ese objeto. Sin ellos, el texto de
-   * Torre sale tal cual.
+   * Los objetos del juego que nombran las líneas de Recompensas y las notas de Necesitarás
+   * (readNoteItems con dofusRewardNames y dofusNeedNames, por needKey): cada una pasa a ser ese
+   * objeto. Sin ellos, el texto de Torre sale tal cual.
    */
   noteItems?: ReadonlyMap<string, NoteItemDoc>
   /**
@@ -245,7 +267,8 @@ function ownLink(data: Pick<DofusGuideData, 'live'>, href: string): string | nul
  * empieza la nota de Torre, que la ficha pinta aparte, en negrita; text sigue sin él.
  */
 export type NeedRowView =
-  | { kind: 'item'; item: GameItem; quantity: number; note?: string }
+  /** `or`: la otra opción de la fila de encima («1 × Pandasahi o 1 × Pandaporo»). */
+  | { kind: 'item'; item: GameItem; quantity: number; note?: string; or?: true }
   | {
       kind: 'note'
       text: RichTextState
@@ -256,19 +279,20 @@ export type NeedRowView =
     }
 
 /**
- * Una fila de Prerrequisitos en la ficha: un enlace solo a una página del sitio es una misión
- * (su texto, sin la negrita ni el punto final, con el icono de misión); lo demás, la frase de
- * Torre tal cual, con sus enlaces.
+ * Una fila de Prerrequisitos: un enlace solo a una página del sitio es una misión (su texto, sin
+ * la negrita ni el punto final, con quien la da y «Misión de Cania, nivel 120»); con «Logro:»
+ * delante, un logro; lo demás, la frase de Torre tal cual, con sus enlaces.
  */
 export type PrerequisiteLine =
-  { kind: 'quest'; label: string; href: string } | { kind: 'text'; text: RichTextState }
+  | { kind: 'quest'; label: string; href: string; giver?: ImageAsset; meta?: string }
+  | { kind: 'achievement'; label: string; href: string }
+  | { kind: 'text'; text: RichTextState }
 
 export interface AchievementPartView {
   name: string
   href?: string
   disabled: boolean
   icon?: ImageAsset
-  meta: string[]
   note?: string
   quests: DofusQuestCard[]
 }
@@ -286,18 +310,20 @@ export type DofusQuestCard = QuestCard & {
 
 export type PartView =
   | { kind: 'achievement'; achievement: AchievementPartView }
-  | { kind: 'metalogro'; number: number; name: string; achievements: AchievementPartView[] }
+  | { kind: 'metalogro'; name: string; achievements: AchievementPartView[] }
   | { kind: 'quests'; title?: string; quests: DofusQuestCard[] }
   | { kind: 'quest'; quest: DofusQuestCard }
   | { kind: 'note'; text: RichTextState }
 
+/** Un Dofus publicado de «¿Cuál sigue?», la fila de huevos del final. */
 export interface DofusListItem {
   name: string
-  href?: string
+  href: string
   current: boolean
-  disabled: boolean
   egg?: ImageAsset
-  /** «2 logros - 40 misiones - Nivel 180»; solo «Nivel 180» si está En preparación. */
+  /** El que viene después en el orden de Torre; tras el último, el primero. */
+  next: boolean
+  /** «40 misiones, nivel 180»; sin misiones, «Paso a paso, nivel 180». */
   meta: string
 }
 
@@ -305,9 +331,10 @@ export interface DofusGuideView {
   title: string
   egg?: ImageAsset
   color?: string
-  tag?: string
-  /** «7 logros», «40 misiones», «Nivel 180». */
-  meta: string[]
+  /** «40 misiones en 7 logros»; sin ellas, «Paso a paso». */
+  work?: string
+  /** «Nivel 180», y si es primordial o de evento. */
+  level?: string
   prerequisites: PrerequisiteLine[]
   /** El texto de Recompensas de Torre, sin las líneas que ya son un objeto (rewardItems). */
   rewards: RichTextState | null
@@ -323,13 +350,14 @@ export interface DofusGuideView {
     note?: string
     groups: NeedGroupView[]
   } | null
-  parts: PartView[]
-  /** Los logros de las partes, para el título de la sección («El logro»). */
-  achievementCount: number
+  /** El camino hasta el huevo, y las paradas de la barra. */
+  stops: PathStop[]
+  bar: BarStop[]
+  /** La guía de la primera misión, adonde lleva «Empezar». */
+  first?: string
   video: { id: string; title: string; poster?: ImageAsset } | null
   checklist: { name: string; href: string } | null
-  previous: DofusListItem | null
-  next: DofusListItem | null
+  eggs: DofusListItem[]
   breadcrumb: BreadcrumbData
 }
 
@@ -347,7 +375,6 @@ const relationId = (value: Relation<{ id: number }>) =>
   value == null ? null : typeof value === 'number' ? value : value.id
 
 const image = (value: MediaRef) => mediaImageAsset(populated(value)) ?? undefined
-const join = (parts: string[]) => parts.join(s.metaSeparator)
 
 /** «2 logros - 40 misiones - Nivel 180»: lo que no hay no se escribe. */
 export function dofusMeta(counts: {
@@ -506,12 +533,23 @@ function textLines(nodes: LexicalNode[]): LexicalNode[] {
   })
 }
 
+// «Logro: Un clan variopinto»: el enlace es un logro, no una misión.
+const ACHIEVEMENT_PREFIX = /^\s*logro\s*:\s*$/iu
+
 /**
  * Si una línea es solo un enlace a la web de Torre, esta o la de siempre (sin contar
- * espacios ni el punto final), su texto y adónde lleva: es una misión de Prerrequisitos.
+ * espacios ni el punto final), su texto y adónde lleva: es una misión de Prerrequisitos o, con
+ * «Logro:» delante, un logro.
  */
-function loneSiteLink(line: LexicalNode): { label: string; href: string } | null {
-  const parts = (line.children ?? []).filter(
+function loneSiteLink(
+  line: LexicalNode,
+): { label: string; href: string; achievement: boolean } | null {
+  // Torre puede dejar «Logro» y «: » en dos trozos, uno en negrita.
+  const children = line.children ?? []
+  const start = children.findIndex((child) => child.type !== 'text')
+  const before = children.slice(0, Math.max(start, 0))
+  const achievement = ACHIEVEMENT_PREFIX.test(before.map((child) => child.text ?? '').join(''))
+  const parts = (achievement ? children.slice(start) : children).filter(
     (child) => child.type !== 'text' || !/^[\s.]*$/u.test(child.text ?? ''),
   )
   const [only] = parts
@@ -519,7 +557,32 @@ function loneSiteLink(line: LexicalNode): { label: string; href: string } | null
   const href = linkHref(only!.fields ?? {})
   const label = plainText(only).trim().replace(/\.$/u, '').trim()
   const page = href && /^(\/(?!\/)|https?:)/u.test(href) && !isExternalHref(href)
-  return page && label ? { label, href } : null
+  return page && label ? { label, href, achievement } : null
+}
+
+/** El slug de una página del sitio, de un enlace relativo a ella. */
+const slugOf = (href: string) => /^\/([\w-]+)$/u.exec(href)?.[1]
+
+/** La primera página del sitio que enlaza lo que dice Torre. */
+function introLink(state: RichTextState | null | undefined): string | undefined {
+  const find = (nodes: LexicalNode[]): string | undefined => {
+    for (const node of nodes) {
+      const href = node.type === 'link' ? linkHref(node.fields ?? {}) : null
+      if (href && slugOf(href)) return href
+      const inside = find(node.children ?? [])
+      if (inside) return inside
+    }
+  }
+  return find((state?.root?.children ?? []) as LexicalNode[])
+}
+
+/** Los slugs que enlazan solos las líneas de Prerrequisitos: sus guías se leen aparte. */
+export function prerequisiteSlugs(state: RichTextState | null | undefined): string[] {
+  if (!state?.root) return []
+  return textLines((state.root as RichRoot).children as LexicalNode[]).flatMap((line) => {
+    const link = loneSiteLink(line)
+    return (link && !link.achievement && slugOf(link.href)) || []
+  })
 }
 
 /** Los nombres de objeto que pueden decir las líneas de Recompensas de Torre (readNoteItems). */
@@ -580,16 +643,29 @@ function rewardsView(
   }
 }
 
-/** Prerrequisitos de Torre, línea a línea, para la ficha (PrerequisiteLine). */
-function prerequisiteLines(state: RichTextState | null | undefined): PrerequisiteLine[] {
+/** Prerrequisitos de Torre, línea a línea (PrerequisiteLine). */
+function prerequisiteLines(data: DofusGuideData): PrerequisiteLine[] {
+  const state = data.guide.prerequisites
   if (!state?.root) return []
   const nodes = (state.root as RichRoot).children as LexicalNode[]
   return textLines(nodes)
     .filter((line) => plainText(line).trim() || line.type === 'upload')
-    .map((line) => {
+    .map((line): PrerequisiteLine => {
       const link = loneSiteLink(line)
-      return link ? { kind: 'quest', ...link } : { kind: 'text', text: withChildren(state, [line]) }
+      if (!link) return { kind: 'text', text: withChildren(state, [line]) }
+      const { achievement, ...row } = link
+      if (achievement) return { kind: 'achievement', ...row }
+      return { kind: 'quest', ...row, ...prerequisiteFacts(data, row.href) }
     })
+}
+
+/** Quién da una misión previa, y «Misión de Cania, nivel 120». */
+function prerequisiteFacts(data: DofusGuideData, href: string) {
+  const guide = data.prerequisiteGuides?.get(slugOf(href) ?? '')
+  if (!guide) return {}
+  const { giver } = questFacts(data, guide.quest)
+  const meta = s.questMeta(guideZone(guide as never), guideLevel(guide as never))
+  return { ...(giver && { giver }), ...(meta && { meta }) }
 }
 
 // «3 x combates (solo).»: la cantidad, aparte, como en «Necesitarás en total».
@@ -677,13 +753,48 @@ export function dungeonNeedEntries(guide: Pick<DofusGuideDoc, 'needs'>): Dungeon
   return entries
 }
 
+/**
+ * Los objetos que nombra una nota de Recursos, Equipables o Consumibles: con su cantidad delante,
+ * salen como cualquier objeto y se copian. «1 x Pandasahi o 1 x Pandaporo» son dos. Una frase con
+ * algo más entre paréntesis («4 x recursos… (según tu gusto)») se queda como está.
+ */
+function namedNeeds(group: string | null | undefined, text: RichTextState) {
+  if (!COPIED_NEED_GROUPS.some((key) => key === group)) return []
+  const line = plainText(text?.root).trim()
+  if (line.includes('(')) return []
+  const needs = line.split(/\s+o\s+(?=\d+\s*[xX×]\s)/u).map((one) => needNote(one.trim()))
+  return needs.flatMap(({ quantity, label }) => (quantity ? [{ quantity, name: label }] : []))
+}
+
+/** Los nombres que se copian de las notas de Necesitarás, para buscar sus iconos (readNoteItems). */
+export const dofusNeedNames = (guide: Pick<DofusGuideDoc, 'needs'>): string[] =>
+  (guide.needs?.groups ?? []).flatMap((group) =>
+    (group.rows ?? []).flatMap((row) =>
+      row.blockType === 'needNote' ? namedNeeds(group.name, row.text).map(({ name }) => name) : [],
+    ),
+  )
+
+type NeedsData = Pick<DofusGuideData, 'dungeonBosses' | 'noteItems'>
+
 function needRows(
   rows: NeedRowDoc[],
   group: string | null | undefined,
-  bosses: DofusGuideData['dungeonBosses'],
+  { dungeonBosses: bosses, noteItems }: NeedsData,
 ): NeedRowView[] {
   return rows.flatMap((row): NeedRowView[] => {
     if (row.blockType === 'needNote') {
+      const named = namedNeeds(group, row.text)
+      if (named.length) {
+        return named.map(({ name, quantity }, index) => {
+          const doc = shown(noteItems?.get(needKey(name)))
+          return {
+            kind: 'item' as const,
+            item: doc ? gameItem(doc) : { name },
+            quantity,
+            ...(index > 0 && { or: true as const }),
+          }
+        })
+      }
       const label = noteLabel(row.text)
       // El texto de Torre no cambia: la cantidad va aparte y el icono, en el hueco.
       const note = { kind: 'note' as const, ...noteQuantity(row.text) }
@@ -743,14 +854,12 @@ function subtitleView(subtitle: string | null | undefined, label: string | undef
  * Torre encima de sus filas, y «Otros» solo va sin título. Si alguno no tiene grupo (una guía
  * migrada que la importación aún no ordenó), todo queda en el orden guardado, sin mover filas.
  */
-function needsView(
-  guide: DofusGuideDoc,
-  bosses: DofusGuideData['dungeonBosses'],
-): DofusGuideView['needs'] {
+function needsView(data: DofusGuideData): DofusGuideView['needs'] {
+  const { guide } = data
   // Un título de Torre sin filas («1 x Mazmorra:» sobre «Dependiendo de tu nivel:») se queda,
   // encima de las de su grupo; sin nada debajo en todo el grupo, no sale.
   const stored = (guide.needs?.groups ?? []).flatMap((group) => {
-    const rows = needRows(group.rows ?? [], group.name, bosses)
+    const rows = needRows(group.rows ?? [], group.name, data)
     return rows.length || group.subtitle?.trim() ? [{ ...group, rows }] : []
   })
   const legacy = stored.some((group) => !isNeedGroup(group.name))
@@ -901,10 +1010,8 @@ function achievementPart(data: PartsData, ref: AchievementRefDoc): AchievementPa
         data.guideByQuest,
         data.givers,
       )
-  const levels = cardLevels(quests)
   const disabled = page.state !== 'published'
   const icon = image(shown(page.achievement)?.icon)
-  const points = page.points && page.points > 0 ? page.points : undefined
   // En preparación no tiene página: el enlace de Torre lleva a la suya, en su web, o aquí si
   // este sitio ya sirve esa dirección.
   const path = ref.link ? ownSitePath(ref.link) : null
@@ -918,11 +1025,6 @@ function achievementPart(data: PartsData, ref: AchievementRefDoc): AchievementPa
     ...(href && { href }),
     disabled,
     ...(icon && { icon }),
-    meta: [
-      ...(quests.length > 0 ? [s.quests(quests.length)] : []),
-      ...(levels ? [levels] : []),
-      ...(points ? [s.points(points)] : []),
-    ],
     ...(ref.note && { note: ref.note }),
     quests,
   }
@@ -930,7 +1032,6 @@ function achievementPart(data: PartsData, ref: AchievementRefDoc): AchievementPa
 
 /** Las partes de una guía, en su orden, con lo que un visitante ve de cada logro y misión. */
 export function partViews(data: PartsData): PartView[] {
-  let metalogros = 0
   return (data.guide.parts ?? []).flatMap((part): PartView[] => {
     switch (part.blockType) {
       case 'dofusAchievement': {
@@ -943,8 +1044,7 @@ export function partViews(data: PartsData): PartView[] {
           return view ? [view] : []
         })
         if (achievements.length === 0) return []
-        metalogros += 1
-        return [{ kind: 'metalogro', number: metalogros, name: part.name, achievements }]
+        return [{ kind: 'metalogro', name: part.name, achievements }]
       }
       case 'dofusQuests': {
         // Las misiones van numeradas; lo que Torre enlaza que no es una misión, sin número.
@@ -968,21 +1068,22 @@ export function partViews(data: PartsData): PartView[] {
   })
 }
 
-function listItem(doc: DofusListDoc, currentId: number): DofusListItem {
-  const current = doc.id === currentId
-  const disabled = doc.state !== 'published'
-  const egg = image(doc.egg)
-  const meta = disabled
-    ? dofusMeta({ achievements: 0, quests: 0, level: doc.level })
-    : dofusMeta(doc)
-  return {
-    name: doc.name,
-    ...(!current && !disabled && { href: `/${doc.slug}` }),
-    current,
-    disabled,
-    ...(egg && { egg }),
-    meta: join(meta),
-  }
+/** «¿Cuál sigue?»: los Dofus publicados, en el orden de Torre. */
+function eggRow(list: readonly DofusListDoc[], currentId: number): DofusListItem[] {
+  const published = list.filter((doc) => doc.state === 'published' || doc.id === currentId)
+  const next = (published.findIndex((doc) => doc.id === currentId) + 1) % published.length
+  return published.map((doc, index) => {
+    const egg = image(doc.egg)
+    const work = doc.quests ? s.quests(doc.quests) : s.body
+    return {
+      name: doc.name,
+      href: `/${doc.slug}`,
+      current: doc.id === currentId,
+      next: index === next && doc.id !== currentId,
+      ...(egg && { egg }),
+      meta: doc.level ? `${work}, ${s.level(doc.level).toLowerCase()}` : work,
+    }
+  })
 }
 
 /** Las filas de Torre sin enlace toman el de la página publicada que se llama como ellas. */
@@ -1076,9 +1177,18 @@ export function dofusGuideView(data: DofusGuideData): DofusGuideView {
         0,
       ),
   }
-  const list = data.list.map((doc) => listItem(doc, guide.id))
-  const published = list.filter((item) => item.current || !item.disabled)
-  const at = published.findIndex((item) => item.current)
+  const body = dofusBody(guide)
+  const stops = pathStops(parts, {
+    places: data.questPlaces,
+    body: body.intro.length + body.steps.length + body.outro.length > 0,
+  })
+  // Sin nada en el camino, la misión es la que Torre enlaza en lo que dice (Dofawa).
+  const first = stops.length
+    ? stops
+        .flatMap((stop) => stop.quests)
+        .map((quest) => quest.href ?? quest.links?.find((link) => link.href)?.href)
+        .find(Boolean)
+    : introLink(guide.intro)
   const videoId = guide.video ? youtubeId(guide.video) : null
   const poster = image(guide.videoPoster)
   const egg = image(dofusEgg(guide))
@@ -1095,24 +1205,21 @@ export function dofusGuideView(data: DofusGuideData): DofusGuideView {
     title: guide.name,
     ...(egg && { egg }),
     ...(guide.color && { color: guide.color }),
-    ...(guide.tag && { tag: dofusGuideStrings.tags[guide.tag] }),
-    meta: dofusMeta({ ...counts, level: guide.level }),
-    ...withSheetTitleLinks(
-      prerequisiteLines(guide.prerequisites),
-      needsView(guide, data.dungeonBosses),
-      data.titles,
-      `/${guide.slug}`,
-    ),
+    ...(stops.length > 0 && { work: dofusWork(counts) }),
+    ...(guide.level && {
+      level: guide.tag ? `${s.level(guide.level)}, ${s.kinds[guide.tag]}` : s.level(guide.level),
+    }),
+    ...withSheetTitleLinks(prerequisiteLines(data), needsView(data), data.titles, `/${guide.slug}`),
     ...rewardsView(guide.rewards, data.noteItems, data.titles, `/${guide.slug}`),
     intro: guide.intro ?? null,
     outro: guide.outro ?? null,
-    body: dofusBody(guide),
-    parts,
-    achievementCount: counts.achievements,
+    body,
+    stops,
+    bar: barStops(stops, s.body),
+    ...(first && { first }),
     video: videoId ? { id: videoId, title: guide.name, ...(poster && { poster }) } : null,
     checklist,
-    previous: at > 0 ? published[at - 1]! : null,
-    next: at >= 0 && at < published.length - 1 ? published[at + 1]! : null,
+    eggs: eggRow(data.list, guide.id),
     breadcrumb: buildBreadcrumb(
       [{ name: s.index, href: DOFUS_INDEX_PATH }],
       { name: guide.name, href: `/${guide.slug}` },

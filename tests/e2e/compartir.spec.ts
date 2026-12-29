@@ -140,7 +140,7 @@ test.describe('«Actualizado el»', () => {
   for (const { name, path } of PAGES.slice(1)) {
     test(`${name} también la dice en su cabecera`, async ({ page }) => {
       await page.goto(path)
-      const line = page.locator('header :is(.qhead__updated, .ck-head__updated)')
+      const line = page.locator('header :is(.qhead__updated, .ck-head__updated), .darr__date')
       await expect(line).toHaveText(/^Actualizado el \d{1,2} de [a-z]+ de \d{4}$/)
       await expect(line.locator('time')).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}$/)
     })
