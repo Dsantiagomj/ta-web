@@ -1,9 +1,10 @@
 // pnpm changelog [<versión>]: pone al día CHANGELOG.md al preparar un release. Ningún PR
 // normal toca ese archivo, así que dos PR nunca chocan en él.
 //
-// - Sin argumentos: añade a «Sin publicar» los PR mergeados en origin/main desde el último
-//   release que el archivo todavía no nombra, con su título como borrador.
-// - Con una versión (1.27.0): hace lo mismo y «Sin publicar» pasa a ser esa versión. También
+// - Sin argumentos: añade a «Sin publicar» los PR mergeados desde el último release que lleva la
+//   rama y el archivo todavía no nombra, con su título como borrador.
+// - Con una versión (1.27.0), solo en su rama (release/v1.27.0): hace lo mismo y «Sin publicar»
+//   pasa a ser esa versión. También
 //   pasa a esa versión las novedades aprobadas de los lectores (src/lib/news/news.json) y dice
 //   si falta algo en ellas.
 // - --notes <versión>: escribe la sección de esa versión en la salida estándar, para
@@ -22,7 +23,7 @@ import {
   UNRELEASED,
   type ChangelogArgs,
 } from './changelog-plan.ts'
-import { mergedPullRequests } from './changelog-prs.ts'
+import { lastReleaseTag, mergedPullRequests } from './changelog-prs.ts'
 import { cutNews, newsWarnings } from './news-plan.ts'
 
 const FILE = path.join(import.meta.dirname, '..', 'CHANGELOG.md')
@@ -55,18 +56,27 @@ if (args.mode === 'notes') {
 }
 
 git('fetch', 'origin', 'main', '--tags')
-const lastTag = git('describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', 'origin/main')
+const lastTag = lastReleaseTag()
 
 if (args.mode === 'cut' && git('tag', '--list', `v${args.version}`)) {
   console.error(`v${args.version} ya se publicó: su sección no se toca.`)
   process.exit(1)
 }
 
-let after = addPullRequests(before, UNRELEASED, mergedPullRequests(lastTag, 'origin/main'))
+// Cada release sale de su rama (docs/agents/deploys.md): aquí se escribe lo que lleva ella.
+const branch = git('branch', '--show-current')
+if (args.mode === 'cut' && branch !== `release/v${args.version}`) {
+  console.error(
+    `v${args.version} se prepara en la rama release/v${args.version}, no en ${branch || 'un commit suelto'}.`,
+  )
+  process.exit(1)
+}
+
+let after = addPullRequests(before, UNRELEASED, mergedPullRequests(lastTag, 'HEAD'))
 if (args.mode === 'cut') after = cutVersion(after, args.version, today())
 
 if (after === before) {
-  console.log(`CHANGELOG.md ya está al día con origin/main (desde ${lastTag}).`)
+  console.log(`CHANGELOG.md ya está al día (desde ${lastTag}).`)
 } else {
   writeFileSync(FILE, after)
   console.log('CHANGELOG.md actualizado. Repasa las líneas nuevas: salen del título de cada PR.')

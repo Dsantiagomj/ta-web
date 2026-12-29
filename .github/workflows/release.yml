@@ -1,7 +1,7 @@
 name: Release
 
-# Despliegue a producción (docs/legacy/infra.md, sección 4). Se lanza a mano desde main, o desde
-# la rama release/v<versión> cuando solo sale una parte de main, con una versión semver: comprueba que ese commit pasó las pruebas, crea la etiqueta vX.Y.Z y su
+# Despliegue a producción (docs/legacy/infra.md, sección 4). Se lanza a mano desde la
+# rama release/v<versión>, nunca desde main, con una versión semver: comprueba que ese commit pasó las pruebas, crea la etiqueta vX.Y.Z y su
 # release (con su sección de CHANGELOG.md y la lista de PR), despliega la etiqueta en Railway con la aprobación del entorno production de
 # GitHub y, con la web ya en marcha, pasa la suite smoke contra producción a la vez que
 # despliega la tarea semanal game-data.
@@ -68,8 +68,8 @@ jobs:
             exit 1
           fi
           # La rama de un release lleva su versión: así no sale otra por error.
-          if [ "$GITHUB_REF" != "refs/heads/main" ] && [ "$GITHUB_REF" != "refs/heads/release/v$VERSION" ]; then
-            echo "::error title=Release::La versión $VERSION sale de main o de release/v$VERSION, no de $GITHUB_REF."
+          if [ "$GITHUB_REF" != "refs/heads/release/v$VERSION" ]; then
+            echo "::error title=Release::La versión $VERSION sale de release/v$VERSION, no de $GITHUB_REF."
             exit 1
           fi
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
@@ -139,7 +139,7 @@ jobs:
     needs: release
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    # Ambiente production: solo acepta despliegues desde main y release/v*. La aprobación es el
+    # Ambiente production: solo acepta despliegues desde release/v*. La aprobación es el
     # primer paso del job release (solo el dueño del repo lo lanza).
     environment:
       name: production

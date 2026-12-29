@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    # release/v*: un release con solo una parte de main (docs/agents/deploys.md).
+    # release/v*: la rama de cada release (docs/agents/deploys.md).
     branches: [main, 'release/v*']
 
 permissions:

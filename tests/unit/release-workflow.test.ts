@@ -115,7 +115,7 @@ describe('release.yml despliega la tarea semanal con la web', () => {
   )
 })
 
-describe('release.yml solo sale de main o de la rama de su versión', () => {
+describe('release.yml solo sale de la rama de su versión', () => {
   const check = workflow.jobs.release.steps.find((step) => /GITHUB_REF/.test(step.run ?? ''))
   const runsFrom = (ref: string, version: string) =>
     spawnSync('bash', ['-e', '-c', check?.run ?? 'exit 2'], {
@@ -123,7 +123,7 @@ describe('release.yml solo sale de main o de la rama de su versión', () => {
     }).status === 0
 
   it.each([
-    ['refs/heads/main', true],
+    ['refs/heads/main', false],
     ['refs/heads/release/v1.39.0', true],
     ['refs/heads/release/v1.40.0', false],
     ['refs/heads/release/v1.39.0-otra', false],
@@ -133,8 +133,8 @@ describe('release.yml solo sale de main o de la rama de su versión', () => {
     expect(runsFrom(ref, '1.39.0')).toBe(allowed)
   })
 
-  it('una versión que no es semver no sale ni de main', () => {
-    expect(runsFrom('refs/heads/main', 'v1.39')).toBe(false)
+  it('una versión que no es semver no sale ni de su rama', () => {
+    expect(runsFrom('refs/heads/release/vv1.39', 'v1.39')).toBe(false)
   })
 })
 
