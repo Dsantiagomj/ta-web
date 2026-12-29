@@ -26,10 +26,12 @@ import {
 } from '@/lib/checklists/progress/store'
 import { prepareToast, showToast, type ToastAction } from '@/components/ui/toast'
 import { localStore, storedKeys } from '@/lib/browser-storage/storage'
+import { apart, apartView } from '@/lib/checklists/progress/apart'
 import { activeReadOnly, onCharacterChange } from '@/lib/checklists/progress/character'
 import { followProgress, type ProgressChange } from '@/lib/checklists/progress/follow'
 import { legacyHeld, pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
 import { setSoul } from '@/lib/checklists/progress/souls'
+import { sharedUntil } from '@/lib/checklists/progress/shared-until'
 import { undoTo } from '@/lib/checklists/progress/undo'
 import type { ChecklistIslandData } from '@/lib/checklists/page'
 import { fold } from '@/lib/text/fold'
@@ -93,6 +95,18 @@ export function startProgress(
   const m = checklistModel(data)
   // Lo que no cabe en el navegador sigue a la vista mientras la página esté abierta.
   const live = followProgress(progressStorage, reload, { keepUnsaved: true })
+  // Sin Premium, esta checklist no ve lo que se hace en las demás (apart.ts): lo que se pinta y se
+  // cambia es su vista, y lo guardado (`live.progress`) lo lleva todo.
+  let until = sharedUntil()
+  let view: [saved: Progress, until: number, seen: Progress] | undefined
+  const seen = () => {
+    const saved = live.progress
+    if (view?.[0] !== saved || view[1] !== until) {
+      view = [saved, until, apartView(saved, m.id, until)]
+    }
+    return view[2]
+  }
+  const mine = (change: ProgressChange) => apart(m, () => until, change)
   /** El progreso que hay pintado. */
   let shown: Progress | null = null
   const settingFilter = (): Filter => (checklistSettings().done === 'hide' ? 'todo' : 'all')
@@ -139,7 +153,7 @@ export function startProgress(
 
   /** Marca aquí los pasos que otra checklist dejó con todo terminado (markFinishedSteps). */
   function settle() {
-    const finished = (current: Progress, now: number) => markFinishedSteps(current, m, now)
+    const finished = mine((current, now) => markFinishedSteps(current, m, now))
     // Un personaje de solo ver no guarda nada: lo deducido se pinta pero no se escribe.
     if (activeReadOnly(safeStorage)) live.show(finished)
     else live.update(finished)
@@ -152,7 +166,7 @@ export function startProgress(
 
   /** Si el progreso ya no es el que dejó la misión marcada, su «Deshacer» se va con el aviso. */
   function dropUndo() {
-    if (undoFrom && live.progress !== undoFrom) {
+    if (undoFrom && seen() !== undoFrom) {
       undoFrom = null
       hush()
     }
@@ -181,7 +195,7 @@ export function startProgress(
     catchUp()
     if (next(live.progress, Date.now()) !== live.progress && refuse()) return false
     const saved = live.update(next)
-    if (live.progress === shown) return saved
+    if (seen() === shown) return saved
     dropUndo()
     if (!saved && !warned) {
       warned = true
@@ -196,8 +210,7 @@ export function startProgress(
   const givenIn = new Map(data.items?.map(([key, , , , steps]) => [key, steps]))
   const given = (key: string) => givenIn.get(key)?.some((n) => used(n)) ?? false
   const ownedKey = (key: string, stepId?: string) =>
-    given(key) ||
-    Boolean(live.progress.owned[key] || (stepId && live.progress.owned[`${key}#${stepId}`]))
+    given(key) || Boolean(seen().owned[key] || (stepId && seen().owned[`${key}#${stepId}`]))
 
   /** Los pasos que piden un objeto (0: los prerrequisitos), estén o no en la página. */
   const askedIn = (key: string): number[] => {
@@ -207,11 +220,11 @@ export function startProgress(
   /** Lo que suma Objetos, esté o no en la página: sin lo que solo hace falta tener. */
   const totals = (data.items ?? []).filter(([, steps]) => steps.length)
   const owned = ([key, steps, prereqs]: (typeof totals)[number]) =>
-    steps.every((n) => partUsed(live.progress, m, n, prereqs) || ownedKey(key, stepIdOf(n)))
+    steps.every((n) => partUsed(seen(), m, n, prereqs) || ownedKey(key, stepIdOf(n)))
   /** Los prerrequisitos que gastan un objeto, de su data-pre («l11 l4»). */
   const pres = (value?: string) => (value ? value.split(' ').filter(Boolean) : [])
   /** La parte del paso n (0: los prerrequisitos) ya se gastó (partUsed del motor). */
-  const used = (n: number, pre?: string) => partUsed(live.progress, m, n, pres(pre))
+  const used = (n: number, pre?: string) => partUsed(seen(), m, n, pres(pre))
 
   function lockText(state: QuestState): string {
     const lock = state.lock
@@ -228,7 +241,7 @@ export function startProgress(
   }
 
   function renderQuests() {
-    const { progress } = live
+    const progress = seen()
     for (const row of $$('.ck-q[data-q]')) {
       const index = Number(row.dataset.qStep) - 1
       const state = questState(progress, m, index, Number(row.dataset.q))
@@ -258,7 +271,7 @@ export function startProgress(
   /** Las almas del Ocre que se capturan en los pasos: las mismas de su checklist. */
   function renderSouls() {
     for (const box of $$<HTMLInputElement>('[data-ck-soul]')) {
-      box.checked = Object.hasOwn(live.progress.souls, box.dataset.ckSoul ?? '')
+      box.checked = Object.hasOwn(seen().souls, box.dataset.ckSoul ?? '')
       box.closest('.ck-need')?.toggleAttribute('data-owned', box.checked)
     }
   }
@@ -278,7 +291,7 @@ export function startProgress(
       const spent =
         stepId === PREREQUISITE_PART
           ? used(0, box.dataset.pre)
-          : stepDone(live.progress, m, m.index.get(stepId ?? '') ?? -1)
+          : stepDone(seen(), m, m.index.get(stepId ?? '') ?? -1)
       box.checked = spent || ownedKey(key, stepId)
       box.disabled = spent || given(key)
       box.closest('.ck-need')?.toggleAttribute('data-owned', box.checked)
@@ -354,7 +367,7 @@ export function startProgress(
 
   /** `animate`: lo pinta un cambio de la persona, no la carga ni otra pestaña. */
   function render(animate = false) {
-    const progress = live.progress
+    const progress = seen()
     shown = progress
     const done = stepsDone(progress, m)
     const next = nextPending(progress, m)
@@ -430,7 +443,8 @@ export function startProgress(
 
   /** Lo que usan el reinicio y la restauración, que bajan con el menú «⋯». */
   const menuPage: MenuPage = {
-    progress: () => live.progress,
+    progress: seen,
+    own: mine,
     save: (change) => {
       warned = false
       return save(change)
@@ -451,7 +465,11 @@ export function startProgress(
   // marcan ya, como al cargar.
   const restore = (file: File) =>
     withMenu(menuPage, (tools) =>
-      tools.restoreBackup(file, menuPage, (restored, now) => markFinishedSteps(restored, m, now)),
+      tools.restoreBackup(
+        file,
+        menuPage,
+        mine((restored, now) => markFinishedSteps(restored, m, now)),
+      ),
     )
 
   // ---------- lo que hace quien lee ----------
@@ -468,10 +486,10 @@ export function startProgress(
    */
   function toggleStep(index: number, on: boolean) {
     catchUp()
-    const set = (current: Progress, now: number) => setStep(current, m, index, on, now)
-    const still = !on && set(live.progress, Date.now()) === live.progress
-    const block = still ? stepBlock(live.progress, m, index, Date.now()) : null
-    if (!block) return save(set)
+    const set: ProgressChange = (current, now) => setStep(current, m, index, on, now)
+    const still = !on && set(seen(), Date.now()) === seen()
+    const block = still ? stepBlock(seen(), m, index, Date.now()) : null
+    if (!block) return save(mine(set))
     if (refuse()) return
     render()
     toast(s.stepBlocked(index + 1, block, questName))
@@ -479,17 +497,17 @@ export function startProgress(
 
   function completeStep(n: number) {
     const index = n - 1
-    const was = stepDone(live.progress, m, index)
+    const was = stepDone(seen(), m, index)
     toggleStep(index, !was)
-    if (was || !stepDone(live.progress, m, index)) return
+    if (was || !stepDone(seen(), m, index)) return
     for (const closed of m.closes.get(m.steps[index].id) ?? []) {
       const at = m.index.get(closed)
-      if (at !== undefined && !stepDone(live.progress, m, at)) toast(s.closedPending(at + 1))
+      if (at !== undefined && !stepDone(seen(), m, at)) toast(s.closedPending(at + 1))
     }
     if (checklistSettings().after === 'stay') return
     // Hecho el paso, se abre el siguiente pendiente después de él, con su fila a la vista.
     if (filter === 'done') setFilter('all')
-    const after = m.steps.findIndex((_, at) => at > index && !stepDone(live.progress, m, at))
+    const after = m.steps.findIndex((_, at) => at > index && !stepDone(seen(), m, at))
     if (after >= 0) setTimeout(() => pick(after + 1), 260)
   }
 
@@ -506,10 +524,10 @@ export function startProgress(
     const quest = Number(row.dataset.q)
     // Deshacer vuelve a lo que había justo antes, con lo que otra pestaña guardó hasta entonces.
     catchUp()
-    const before = live.progress
+    const before = seen()
     const warnedBefore = warned
-    save((current, now) => setQuest(current, m, step, quest, on, now))
-    const after = live.progress
+    save(mine((current, now) => setQuest(current, m, step, quest, on, now)))
+    const after = seen()
     if (after === before) return
     row.removeAttribute('data-just')
     if (on && !reduceMotion.matches) {
@@ -525,7 +543,7 @@ export function startProgress(
       run: () => {
         undoFrom = null
         row.removeAttribute('data-just')
-        save((current, now) => (current === after ? undoTo(current, before, now) : current))
+        save(mine((current, now) => (seen() === after ? undoTo(current, before, now) : current)))
       },
     })
     undoFrom = after
@@ -540,7 +558,7 @@ export function startProgress(
     const complete = target.closest<HTMLElement>('[data-complete]')
     if (complete) return completeStep(Number(complete.dataset.complete))
     if (target.closest('[data-ck-next]')) {
-      const next = nextPending(live.progress, m)
+      const next = nextPending(seen(), m)
       if (next < 0) return
       if (filter === 'done') setFilter('all')
       pick(next + 1)
@@ -656,6 +674,7 @@ export function startProgress(
 
   /** Lo que guardó otra pestaña, otra isla o la sincronización llega sin recargar. */
   function reload() {
+    until = sharedUntil()
     settle()
     dropUndo()
     render()
@@ -675,6 +694,9 @@ export function startProgress(
   document.addEventListener('change', onChange)
   document.addEventListener('input', onInput)
   document.addEventListener('keydown', onKeyDown)
+  // Con Premium comparte: lo dice /api/me, a veces con la página ya pintada.
+  const premiumWatch = new MutationObserver(reload)
+  premiumWatch.observe(document.documentElement, { attributeFilter: ['data-premium'] })
   const offCharacter = onCharacterChange(() => who.refresh())
   settle()
   render()
@@ -700,7 +722,8 @@ export function startProgress(
       .then(({ migrateLegacy }) => {
         const read = (key: string) => safeStorage.getItem(key)
         const now = Date.now()
-        const bring = (current: Progress) => migrateLegacy(current, { keys, read, data, now })
+        const bring = (current: Progress) =>
+          migrateLegacy(current, { keys, read, data, now, until })
         // Si se guarda, la vista se entera. Si no cabe, se ve igual y va en la copia de seguridad;
         // la próxima visita lo intenta otra vez.
         if (updateProgress(progressStorage, bring)) return
@@ -712,13 +735,13 @@ export function startProgress(
   }
 
   return {
-    next: () => nextPending(live.progress, m) + 1,
+    next: () => nextPending(seen(), m) + 1,
     followDone: () => setFilter(settingFilter()),
     matches: (n) =>
       filter === 'all' ||
       // El que se está leyendo no se va de la lista al completarlo.
       (filter === 'todo' && n === opened?.()) ||
-      (filter === 'done') === stepDone(live.progress, m, n - 1),
+      (filter === 'done') === stepDone(seen(), m, n - 1),
     emptyText: () => (filter === 'all' ? null : s.filterEmpty[filter]),
     adopt(step) {
       enable(step)
@@ -738,6 +761,7 @@ export function startProgress(
       document.removeEventListener('input', onInput)
       document.removeEventListener('keydown', onKeyDown)
       offCharacter()
+      premiumWatch.disconnect()
       unwireDialogs()
     },
   }

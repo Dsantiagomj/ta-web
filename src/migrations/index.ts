@@ -112,6 +112,7 @@ import * as migration_20261229_154939_guide_route_data from './20261229_154939_g
 import * as migration_20261229_160000_navegacion_herramientas from './20261229_160000_navegacion_herramientas';
 import * as migration_20261229_163542_subarea_positions from './20261229_163542_subarea_positions';
 import * as migration_20261229_173000_legal_texts_almanax_row from './20261229_173000_legal_texts_almanax_row';
+import * as migration_20261229_210000_legal_texts_shared_until from './20261229_210000_legal_texts_shared_until';
 
 export const migrations = [
   {
@@ -682,6 +683,11 @@ export const migrations = [
   {
     up: migration_20261229_173000_legal_texts_almanax_row.up,
     down: migration_20261229_173000_legal_texts_almanax_row.down,
-    name: '20261229_173000_legal_texts_almanax_row'
+    name: '20261229_173000_legal_texts_almanax_row',
+  },
+  {
+    up: migration_20261229_210000_legal_texts_shared_until.up,
+    down: migration_20261229_210000_legal_texts_shared_until.down,
+    name: '20261229_210000_legal_texts_shared_until'
   },
 ];

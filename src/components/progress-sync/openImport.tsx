@@ -8,12 +8,14 @@ import type { ReactNode } from 'react'
 import { showToast } from '@/components/ui/toast'
 import { DIALOG_EXIT_MS } from '@/components/ui/wire-dialog'
 import { track } from '@/lib/analytics/track'
-import { posterPct } from '@/lib/checklists/poster-progress'
+import { posterPct, type PosterProgressModel } from '@/lib/checklists/poster-progress'
 import {
   readCharacters,
   writeCharacters,
   type Character,
 } from '@/lib/checklists/progress/character'
+import { sharedUntil } from '@/lib/checklists/progress/shared-until'
+import type { Progress } from '@/lib/checklists/progress/store'
 import { startImport } from '@/lib/progress-sync/imports'
 import { markImportOffered } from '@/lib/progress-sync/offer'
 import { readQueue, writeState, type SyncStorage } from '@/lib/progress-sync/queue'
@@ -51,7 +53,10 @@ export async function openImport({
   onSync,
   show,
 }: OpenImportOptions) {
-  const rows = groupRows(findings.progress, findings.entries, await loadModels(), posterPct, {
+  const until = sharedUntil()
+  const pctOf = (progress: Progress, model: PosterProgressModel) =>
+    posterPct(progress, model, until)
+  const rows = groupRows(findings.progress, findings.entries, await loadModels(), pctOf, {
     all: s.all,
     other: s.other,
   })

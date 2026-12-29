@@ -8,6 +8,7 @@ import type { ChecklistIslandData } from '@/lib/checklists/page'
 import { POSTER_PROGRESS_URL } from '@/lib/checklists/poster-progress-url'
 import type { PosterProgressModel } from '@/lib/checklists/poster-progress'
 import { legacySources } from '@/lib/checklists/progress/legacy-sources'
+import { sharedUntil } from '@/lib/checklists/progress/shared-until'
 import {
   ownedParts,
   readProgress,
@@ -70,6 +71,7 @@ export async function findLocal(
       read: (key) => storage.getItem(key),
       data: options.island,
       now: options.now ?? Date.now(),
+      until: sharedUntil(),
     })
     legacy = pendingLegacySources(keys, progress.migrated)
   }
@@ -110,10 +112,12 @@ export function entriesOfModel(entries: SyncEntry[], model: PosterProgressModel)
   }
   const stepIds = new Set(model.steps.map(([stepId]) => stepId))
   const quests = new Set(model.steps.flatMap(([, list]) => list.map(([quest]) => String(quest))))
+  // La de quien no comparte sus checklists lleva la suya delante (apart.ts).
+  const own = `${model.id}:`
   return entries.filter((entry) => {
     switch (entry.kind) {
       case 'quest':
-        return quests.has(entry.key)
+        return quests.has(entry.key.startsWith(own) ? entry.key.slice(own.length) : entry.key)
       case 'step':
         return stepIds.has(entry.key)
       case 'prereq':

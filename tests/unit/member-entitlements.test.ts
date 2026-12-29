@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { PAST_DUE_GRACE_MS, isPremium, type Entitlement } from '../../src/lib/members/entitlements'
+import {
+  PAST_DUE_GRACE_MS,
+  isPremium,
+  premiumEndedAt,
+  type Entitlement,
+} from '../../src/lib/members/entitlements'
 
 // ENT-1: Premium es una fila activa, una cancelada que aún está dentro del periodo pagado,
 // o una con el cobro fallido dentro de los 3 días de gracia tras el fin del periodo.
@@ -108,5 +113,31 @@ describe('isPremium', () => {
     const copy = structuredClone(rows)
     isPremium(rows, NOW)
     expect(rows).toEqual(copy)
+  })
+})
+
+describe('premiumEndedAt', () => {
+  const ended = (status: Entitlement['status'], end: Date | null, updatedAt = at(-20 * DAY)) => ({
+    status,
+    currentPeriodEnd: end,
+    updatedAt,
+  })
+
+  it('es el fin más tardío, con la gracia del cobro fallido', () => {
+    expect(premiumEndedAt([ended('active', at(-5 * DAY)), ended('canceled', at(-9 * DAY))])).toBe(
+      at(-5 * DAY).getTime(),
+    )
+    expect(premiumEndedAt([ended('past_due', at(-5 * DAY))])).toBe(at(-2 * DAY).getTime())
+  })
+
+  it('una revocada se acabó al revocarla, no en su fin', () => {
+    expect(premiumEndedAt([ended('revoked', at(9 * DAY), at(-DAY))])).toBe(at(-DAY).getTime())
+    expect(premiumEndedAt([ended('revoked', null, at(-DAY))])).toBe(at(-DAY).getTime())
+    expect(premiumEndedAt([ended('revoked', at(-3 * DAY), at(-DAY))])).toBe(at(-3 * DAY).getTime())
+  })
+
+  it('sin filas o con una fecha ilegible, 0', () => {
+    expect(premiumEndedAt([])).toBe(0)
+    expect(premiumEndedAt([{ ...ended('active', null), currentPeriodEnd: 'nada' }])).toBe(0)
   })
 })

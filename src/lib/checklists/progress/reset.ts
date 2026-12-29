@@ -22,7 +22,8 @@ export interface ResetChoice {
  * Borra lo de esta checklist que se elija: sus pasos y las misiones que terminó, sus
  * prerrequisitos y los objetos de sus pasos y de sus prerrequisitos (`wholeKeys`: los de sus
  * Objetos). Lo de las demás checklists no se toca, así que los pasos con todo terminado en otra
- * siguen marcados.
+ * siguen marcados. Con `alone` (sin Premium: `p` es la vista de esta checklist, apart.ts), se borran
+ * todas las suyas, también las que se compartieron antes: aquí nada depende de las demás.
  */
 export function resetChecklist(
   p: Progress,
@@ -30,6 +31,7 @@ export function resetChecklist(
   choice: ResetChoice,
   wholeKeys: string[],
   now: number,
+  alone = false,
 ): Progress {
   const next = copy(p)
   if (choice.steps) {
@@ -40,7 +42,9 @@ export function resetChecklist(
     for (const id of ids) delete next.steps[id]
     forget(next, 'steps', ids, now)
     const left = Object.entries(next.quests)
-      .filter(([id, entry]) => (entry.by ? isSelf(m, entry.by.c) : route.has(id)))
+      .filter(([id, entry]) =>
+        entry.by && isSelf(m, entry.by.c) ? true : (alone || !entry.by) && route.has(id),
+      )
       .map(([id]) => id)
     for (const id of left) delete next.quests[id]
     forget(next, 'quests', left, now)

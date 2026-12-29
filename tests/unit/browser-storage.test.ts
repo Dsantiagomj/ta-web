@@ -143,6 +143,7 @@ describe('fuera de src/lib/browser-storage', () => {
       'src/lib/legal-texts/checklist-settings.ts',
       'src/lib/legal-texts/content.ts',
       'src/lib/legal-texts/games.ts',
+      'src/lib/legal-texts/shared-until.ts',
       'src/lib/legal-texts/trades.ts',
       'src/lib/progress-sync/sync.ts',
     ])

@@ -230,7 +230,14 @@ describe('getAccount', () => {
     expect(await getAccount(headers, { ...deps, now: new Date(end.getTime() - 1) })).toMatchObject({
       plan: 'premium',
     })
-    expect(await getAccount(headers, { ...deps, now: end })).toMatchObject({ plan: 'lapsed' })
+    expect(
+      await getAccount(headers, { ...deps, now: new Date(end.getTime() - 1) }),
+    ).not.toHaveProperty('sharedUntil')
+    // Hasta entonces sus checklists se compartían (apart.ts).
+    expect(await getAccount(headers, { ...deps, now: end })).toMatchObject({
+      plan: 'lapsed',
+      sharedUntil: end.getTime(),
+    })
   })
 
   it('trae solo sus perfiles, el principal primero, y nunca los derechos de otro', async () => {

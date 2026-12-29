@@ -13,6 +13,7 @@ import {
   OVERLAY_PREFIX,
   PENDING_EMAIL_KEY,
   RESUME_KEY,
+  SHARED_UNTIL_KEY,
 } from '@/lib/browser-storage/keys'
 import { localStore, removeKey, sessionStore, storedKeys } from '@/lib/browser-storage/storage'
 
@@ -24,6 +25,7 @@ export async function forgetAccountTraces(): Promise<void> {
       key === RESUME_KEY ||
       key === CHECKLIST_SETTINGS_KEY ||
       key === ALMANAX_PLAN_KEY ||
+      key === SHARED_UNTIL_KEY ||
       key.startsWith(OVERLAY_PREFIX) ||
       key.startsWith(BOARD_PREFIX)
     ) {
