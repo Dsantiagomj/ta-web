@@ -3,7 +3,7 @@
 // - carta-*: el sitio de cada carta, recortado del arte de las secciones (build-home-scenes.ts)
 //   o, el de los intercambios, del fondo de su zona en la web.
 // - simbolo-hipermago: el emblema de la clase, blanco y entero, para usarlo de máscara.
-// - clase-hipermago-respira*: el bucle de la clase, que da dos vueltas (4,9 s) y se para.
+// El hipermago lo hace build-home-mage.ts.
 // Uso: node scripts/build-home-hero.ts
 import path from 'node:path'
 import sharp from 'sharp'
@@ -91,8 +91,3 @@ for (const [key, [source, x, y = 0.5, share = 1]] of Object.entries(CARDS)) {
     .avif({ quality: 48 })
     .toFile(at(`carta-${key}.avif`))
 }
-
-for (const size of ['', '-chica'])
-  await sharp(at(`clase-hipermago-viva${size}.webp`), { animated: true })
-    .webp({ loop: 2, quality: 80 })
-    .toFile(at(`clase-hipermago-respira${size}.webp`))

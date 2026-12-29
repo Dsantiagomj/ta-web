@@ -365,9 +365,71 @@
   mask: url('/img/inicio/simbolo-hipermago.webp') center / contain no-repeat;
 }
 
-/* «Mira todo lo que hay» y el sitio al que baja: solo donde el abanico y la mesa están lejos. */
-.deal__go,
+/* El sitio al que bajan «Mira todo lo que hay» y al que sube «Volver a las cartas»: la pregunta y
+   todas las cartas repartidas. En el móvil, desde el final del escenario (su alto, en .deal). */
 .deal__at {
+  position: absolute;
+  bottom: calc(min(29vw, 10.5rem) * (0.35 + 1.72 * var(--rows)) + 6vw + 1rem);
+  height: 1px;
+}
+
+/* La vuelta a las cartas (Deal.tsx, DealBack): su columna va de un poco por debajo del hero, para
+   no asomar mientras se ven las cartas, al final de la portada, donde el pie ya tiene su «Volver
+   arriba». El botón va pegado abajo de la pantalla mientras cabe en ella. El Ko-fi, a la misma
+   altura y al otro lado (site.css, .kofi-fab). */
+.deal-rest {
+  position: relative;
+}
+
+.deal-dock {
+  position: absolute;
+  inset: 8rem auto 0 calc(var(--frame-pad) + env(safe-area-inset-left, 0px));
+  z-index: var(--z-float);
+  pointer-events: none;
+}
+
+.deal-back {
+  position: sticky;
+  top: calc(100dvh - 3.75rem - env(safe-area-inset-bottom, 0px) - var(--ads-bottom, 0px));
+  display: flex;
+  gap: 0.4375rem;
+  align-items: center;
+  height: 2.75rem;
+  padding: 0 1.125rem 0 0.875rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-raised);
+  box-shadow: var(--shadow-float);
+  color: var(--color-ink);
+  font: 700 0.9375rem/1 var(--font-ui);
+  text-decoration: none;
+  white-space: nowrap;
+  pointer-events: auto;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-press) var(--ease-out);
+}
+
+.deal-back svg {
+  width: 1.125rem;
+  color: var(--color-accent);
+  rotate: 180deg;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .deal-back:hover {
+    background: var(--color-surface);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .deal-back:active {
+    transform: scale(0.97);
+  }
+}
+
+/* «Mira todo lo que hay»: solo donde el abanico y la mesa están lejos. */
+.deal__go {
   display: none;
 }
 
@@ -436,6 +498,10 @@
 
   .deal__map {
     --map: max(135cqw, 244svh);
+  }
+
+  .deal__at {
+    bottom: calc(100svh - 8rem);
   }
 
   /* Sin el reparto no hay hueco para él: las cartas van debajo del texto. */
@@ -617,13 +683,6 @@
 
       .deal__go svg {
         animation: deal-nudge 0.7s 2.6s ease-in-out 3;
-      }
-
-      .deal__at {
-        position: absolute;
-        bottom: calc(100svh - 8rem);
-        display: block;
-        height: 1px;
       }
     }
   }

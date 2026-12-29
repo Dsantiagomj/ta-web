@@ -11,7 +11,7 @@ export async function openHome(page: Page): Promise<void> {
  * acercarse) y ha terminado de entrar: antes, un clic se pierde y axe mide un texto a medias.
  */
 export async function wakeHome(page: Page): Promise<void> {
-  for (const section of await page.locator('main > [data-home]').all()) {
+  for (const section of await page.locator('main [data-home]').all()) {
     await section.evaluate((node) => node.scrollIntoView({ block: 'start', behavior: 'instant' }))
     await expect(section).toHaveAttribute('data-started', '')
     // Las herramientas pasan solas: quietas, su escena acaba.

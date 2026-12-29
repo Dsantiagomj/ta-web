@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { Author } from '@/components/home/author/Author'
+import { DealRest } from '@/components/home/deal/Deal'
 import { GuideTour } from '@/components/home/tour/GuideTour'
 import { SignUp } from '@/components/home/signup/SignUp'
 import { Hero } from '@/components/home/Hero'
@@ -62,6 +63,11 @@ export default async function HomePage({ params }: { params: IndexParams }) {
     planner: plannerOpen(process.env),
     places: communityPlaces(process.env).map(({ href }) => href),
   }
+  const cards = [
+    ...(LINEUP.some(({ slug }) => lineup[slug]) ? (['lineup'] as const) : []),
+    ...openTools(open).map(({ key }) => key),
+    ...(world.length ? (['world'] as const) : []),
+  ]
   return (
     <main id="contenido" className="home">
       {/* El sitio y su búsqueda (/buscar?q=) para los buscadores (AGENTS.md, SEO). */}
@@ -73,22 +79,16 @@ export default async function HomePage({ params }: { params: IndexParams }) {
         })}
       />
       <LiveStrip live={live} twitch={socials.twitch} />
-      <Hero
-        texts={home}
-        notice={visibleNotice(settings.notice, new Date())}
-        cards={[
-          ...(LINEUP.some(({ slug }) => lineup[slug]) ? (['lineup'] as const) : []),
-          ...openTools(open).map(({ key }) => key),
-          ...(world.length ? (['world'] as const) : []),
-        ]}
-      />
-      <Lineup sheets={lineup} texts={home.checklists} />
-      <Tools {...open} />
-      {open.planner && <Perks />}
-      <World zones={world} sections={nav.sections} dofusText={home.areas.dofusText} />
-      <GuideTour texts={home.tour} />
-      {open.planner && <SignUp />}
-      <Author live={live} texts={home.author} socials={socials} />
+      <Hero texts={home} notice={visibleNotice(settings.notice, new Date())} cards={cards} />
+      <DealRest back={cards.length > 0}>
+        <Lineup sheets={lineup} texts={home.checklists} />
+        <Tools {...open} />
+        {open.planner && <Perks />}
+        <World zones={world} sections={nav.sections} dofusText={home.areas.dofusText} />
+        <GuideTour texts={home.tour} />
+        {open.planner && <SignUp />}
+        <Author live={live} texts={home.author} socials={socials} />
+      </DealRest>
       <HomeIsland />
     </main>
   )

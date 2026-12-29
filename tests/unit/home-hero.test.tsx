@@ -3,11 +3,11 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 
-import { type Card, Deal, phonePlaces } from '@/components/home/deal/Deal'
+import { type Card, Deal, DealRest, phonePlaces } from '@/components/home/deal/Deal'
 import { Hero } from '@/components/home/Hero'
 import { HeroOptions } from '@/components/home/HeroResults'
 import { LiveStrip } from '@/components/home/LiveStrip'
-import { heroLoop } from '@/components/home/scene-art'
+import { heroLoop, heroMage } from '@/components/home/scene-art'
 import { openTools, Tools } from '@/components/home/tools/Tools'
 import { resolveIndexTexts, resolveSiteSettings } from '@/lib/site-copy/resolve'
 
@@ -127,6 +127,15 @@ describe('las cartas del hero', () => {
     expect(markup).not.toContain('Mira todo lo que hay')
   })
 
+  it('debajo del hero, un botón vuelve a las cartas; sin cartas, no sale', () => {
+    const rest = (back: boolean) => renderToStaticMarkup(<DealRest back={back}>secciones</DealRest>)
+    expect(rest(true)).toMatch(
+      /secciones.*<a class="deal-back" href="#cartas">.*Volver a las cartas<\/a>/,
+    )
+    expect(deal()).toContain('id="cartas"')
+    expect(rest(false)).toBe('<div class="deal-rest">secciones</div>')
+  })
+
   it('en el móvil van en filas de tres como mucho, centradas', () => {
     expect(phonePlaces(8).map(({ row, col }) => [row, col])).toEqual([
       [0, -1],
@@ -157,6 +166,17 @@ describe('las cartas del hero', () => {
     expect(markup.match(/<img[^>]*class="deal__mage"[^>]*>/)![0]).toContain('loading="lazy"')
     const places = [...markup.matchAll(/<img[^>]*class="deal__(?:place|thing)"[^>]*>/g)]
     expect(places.every(([img]) => img.includes('loading="lazy"'))).toBe(true)
+  })
+
+  // Mide hasta 31rem (deal.css, --tall): con menos del doble, en una pantalla retina sale borroso.
+  it('el hipermago se ve nítido en una pantalla retina, quieto y respirando', async () => {
+    const heights = await Promise.all(
+      [heroMage.src, heroLoop['data-breath']].map(async (src) => {
+        const { height, pageHeight } = await sharp(`public${src}`).metadata()
+        return pageHeight ?? height
+      }),
+    )
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(2 * 31 * 16)
   })
 
   it('el hipermago respira menos de cinco segundos y se para solo (WCAG 2.2.2)', async () => {
