@@ -25,7 +25,13 @@ function Card({ story, adventure }: { story: Story; adventure?: Adventure }) {
       {/* `<a>` y no `Link`: carga entera a propósito (DESIGN.md, Motion) */}
       <a className="rs-story" href={step ? `${story.href}#paso-${step}` : story.href}>
         <span className="rs-story__art" aria-hidden="true">
-          {place && <SceneImg art={place} sizes="(min-width: 60rem) 60vw, 150vw" />}
+          {place && (
+            <SceneImg
+              art={place}
+              className="rs-story__place"
+              sizes="(min-width: 60rem) 60vw, 150vw"
+            />
+          )}
           {who && <SceneImg art={who} className="rs-story__who" />}
         </span>
         <b className="rs-story__name">{name}</b>

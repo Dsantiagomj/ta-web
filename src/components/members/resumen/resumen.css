@@ -195,7 +195,7 @@
   );
 }
 
-.rs-story__art > img:first-child {
+.rs-story__art > .rs-story__place {
   position: absolute;
   inset: 0;
   inline-size: 100%;
@@ -268,7 +268,7 @@
 }
 
 @media (hover: hover) {
-  .rs-story:hover .rs-story__art > img:first-child {
+  .rs-story:hover .rs-story__art > .rs-story__place {
     scale: 1.06;
   }
 
