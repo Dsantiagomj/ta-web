@@ -224,11 +224,17 @@ export interface DofusGuideData {
   live?: LiveSlug
 }
 
+/** Lo que hace falta de DofusGuideData para sus partes (partViews): el índice no trae el resto. */
+export type PartsData = Pick<
+  DofusGuideData,
+  'achievements' | 'questGuides' | 'guideByQuest' | 'givers' | 'sharedQuests' | 'live'
+> & { guide: Pick<DofusGuideDoc, 'parts'> }
+
 /**
  * Un enlace que Torre escribió, relativo si lleva a una página que el sitio sirve; null si no
  * lleva a nada (el nombre se pinta sin enlace).
  */
-function ownLink(data: DofusGuideData, href: string): string | null {
+function ownLink(data: Pick<DofusGuideData, 'live'>, href: string): string | null {
   return data.live ? resolveSiteLink(href, data.live) : href
 }
 
@@ -781,7 +787,7 @@ function needsView(
 }
 
 /** El PNJ que da una misión y su nivel, de la misión de una guía. */
-function questFacts(data: DofusGuideData, found: QuestGuideDoc['quest'] | undefined) {
+function questFacts(data: PartsData, found: QuestGuideDoc['quest'] | undefined) {
   const quest = found ? corrected(found) : found
   const npcId = quest?.startPositions?.find((start) => start.npcId != null)?.npcId
   const giver = npcId != null ? image(shown(data.givers.get(npcId))?.renderRight) : undefined
@@ -789,7 +795,7 @@ function questFacts(data: DofusGuideData, found: QuestGuideDoc['quest'] | undefi
   return { ...(level && { level }), ...(giver && { giver }) }
 }
 
-const visibleGuide = (data: DofusGuideData, ref: Relation<{ id: number }>) => {
+const visibleGuide = (data: PartsData, ref: Relation<{ id: number }>) => {
   const id = relationId(ref ?? null)
   return id === null ? undefined : data.questGuides.get(id)
 }
@@ -800,7 +806,7 @@ const visibleGuide = (data: DofusGuideData, ref: Relation<{ id: number }>) => {
  * («Sin guía todavía»); sin nada, no sale.
  */
 function guideCard(
-  data: DofusGuideData,
+  data: PartsData,
   guideRef: Relation<{ id: number }>,
   position: number,
   extra: { title?: string | null; note?: string | null } = {},
@@ -822,7 +828,7 @@ function guideCard(
  * que explica varias que van juntas, todas: la fila dice lo mismo que la guía que abre.
  */
 function questIdsOf(
-  data: DofusGuideData,
+  data: PartsData,
   quests: (QuestDoc | null | undefined)[],
 ): Pick<DofusQuestCard, 'questIds' | 'allQuests'> {
   const questIds = rowQuestIds(quests)
@@ -840,7 +846,7 @@ const ALTERNATIVES = /(\s+[-–—/]\s+|\s+o\s+)/u
  * es el más bajo y no hay PNJ. Si los trozos no casan con las guías, el texto entero enlaza
  * la primera.
  */
-function torreRowCard(data: DofusGuideData, row: QuestRowDoc, position: number): DofusQuestCard {
+function torreRowCard(data: PartsData, row: QuestRowDoc, position: number): DofusQuestCard {
   const guides = (row.guides ?? []).flatMap((ref) => visibleGuide(data, ref) ?? [])
   const title = row.title.trim()
   const note = row.note ? { note: row.note } : {}
@@ -869,7 +875,7 @@ function torreRowCard(data: DofusGuideData, row: QuestRowDoc, position: number):
 }
 
 /** Lo que Torre enlaza en una lista de misiones que no es una misión. */
-function linkCard(data: DofusGuideData, row: LooseQuestDoc, position: number): DofusQuestCard {
+function linkCard(data: PartsData, row: LooseQuestDoc, position: number): DofusQuestCard {
   const written = siteOrWebHref(row.link)
   const href = written && ownLink(data, written)
   return {
@@ -881,7 +887,7 @@ function linkCard(data: DofusGuideData, row: LooseQuestDoc, position: number): D
   }
 }
 
-function achievementPart(data: DofusGuideData, ref: AchievementRefDoc): AchievementPartView | null {
+function achievementPart(data: PartsData, ref: AchievementRefDoc): AchievementPartView | null {
   const id = relationId(ref.achievement)
   const page = id === null ? undefined : data.achievements.get(id)
   if (!page) return null
@@ -922,7 +928,8 @@ function achievementPart(data: DofusGuideData, ref: AchievementRefDoc): Achievem
   }
 }
 
-function partsView(data: DofusGuideData): PartView[] {
+/** Las partes de una guía, en su orden, con lo que un visitante ve de cada logro y misión. */
+export function partViews(data: PartsData): PartView[] {
   let metalogros = 0
   return (data.guide.parts ?? []).flatMap((part): PartView[] => {
     switch (part.blockType) {
@@ -1045,7 +1052,7 @@ function withSheetTitleLinks(
 /** Lo que pinta la página de una guía de Dofus. */
 export function dofusGuideView(data: DofusGuideData): DofusGuideView {
   const { guide } = data
-  const parts = withTitleLinks(partsView(data), data.titles, `/${guide.slug}`)
+  const parts = withTitleLinks(partViews(data), data.titles, `/${guide.slug}`)
   // Las cifras de lo que la página enseña.
   const achievementViews = parts.flatMap((part) =>
     part.kind === 'achievement'
