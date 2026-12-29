@@ -39,16 +39,5 @@ export const ASTRUB = art('astrub', [480, 800, 1200, 1600], 1600 / 695)
 export const CROCANTERIA = art('crocanteria', [480, 960], 960 / 505)
 export const MERIANA = art('npc-2205', [414], 414 / 480)
 
-/** La guía de «Seis pies bajo tierra» en pequeño: Hupe Esse, la captura y los objetos. */
-export const GIVER_RIGHT = art('npc-4412-se', [168], 168 / 362)
-export const GIVER_LEFT = art('npc-4412-so', [100], 100 / 215)
-export const STEP_SHOT = art('guia-paso', [480, 800], 800 / 551)
-export const REWARD_ITEMS = [
-  { id: 366, name: 'Pico de tofu' },
-  { id: 373, name: 'Intestino de araknáusea' },
-  { id: 388, name: 'Pelos de arakna enferma' },
-  { id: 2491, name: 'Ojo de arakmutada' },
-].map((item) => ({ ...item, image: art(`item-${item.id}`, [64], 1) }))
-
 /** El retrato de Torre en «Las guías son de Torre». */
 export const TORRE = art('torre', [256, 512], 1)

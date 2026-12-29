@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 
-import { Author } from '@/components/home/Author'
-import { GuideTour } from '@/components/home/GuideTour'
+import { Author } from '@/components/home/author/Author'
+import { GuideTour } from '@/components/home/tour/GuideTour'
+import { SignUp } from '@/components/home/signup/SignUp'
 import { Hero } from '@/components/home/Hero'
 import { HomeIsland } from '@/components/home/HomeIsland'
 import { Lineup } from '@/components/home/lineup/Lineup'
@@ -76,6 +77,7 @@ export default async function HomePage({ params }: { params: IndexParams }) {
       {plannerOpen(process.env) && <Perks />}
       <World zones={world} sections={nav.sections} dofusText={home.areas.dofusText} />
       <GuideTour texts={home.tour} />
+      {plannerOpen(process.env) && <SignUp />}
       <Author live={live} texts={home.author} socials={socials} />
       <HomeIsland />
     </main>

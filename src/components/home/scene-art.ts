@@ -122,6 +122,13 @@ export type GuideShot = keyof typeof SHOTS
 
 export const guideShot = (name: GuideShot) => wide(`guia-${name}`, 480, 800, SHOTS[name])
 
+/** Las recompensas de «El receptáculo de los Dofus». */
+export const REWARDS = [164661, 164662, 164663, 164659, 164660].map((id): SceneArt => ({
+  src: file(`item-${id}-64`),
+  width: 64,
+  height: 64,
+}))
+
 /** El mapamundi y, de cerca, cada zona; las que en el juego tienen su mapa, el suyo. */
 export const worldArt = wide('mundo', 1200, 2400, 2320)
 export const zoneArt = (anchor: string): SceneArt => ({
@@ -144,6 +151,7 @@ export const SCENE_ART = [
   ...(Object.keys(PLACES) as Place[]).map(placeArt),
   ...(Object.keys(CLASSES) as SceneClass[]).map(classArt),
   ...(Object.keys(SHOTS) as GuideShot[]).map(guideShot),
+  ...REWARDS,
   worldArt,
   ...Object.keys(WORLD_VIEWS).map(zoneArt),
   ...Object.keys(OWN_MAPS).map(ownMapArt),

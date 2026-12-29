@@ -8,6 +8,8 @@ const SECTIONS: Record<string, () => Promise<{ start: (section: HTMLElement) => 
   tools: () => import('./tools/tools-ui'),
   perks: () => import('./perks/perks-ui'),
   world: () => import('./world/world-ui'),
+  tour: () => import('./tour/tour-ui'),
+  signup: () => import('./signup/signup-ui'),
 }
 
 /**

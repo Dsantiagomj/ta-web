@@ -2,13 +2,15 @@ import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { Author } from '@/components/home/Author'
-import { GuideTour } from '@/components/home/GuideTour'
+import { Author } from '@/components/home/author/Author'
+import { GuideTour } from '@/components/home/tour/GuideTour'
 import { Lineup } from '@/components/home/lineup/Lineup'
 import { Perks } from '@/components/home/perks/Perks'
+import { SignUp } from '@/components/home/signup/SignUp'
 import { Tools } from '@/components/home/tools/Tools'
 import { World } from '@/components/home/world/World'
 import { section, social } from '@/components/site/nav'
+import { BREEDS } from '@/lib/members/breeds'
 import { resolveNavigation } from '@/lib/site-copy/navigation'
 import { resolveIndexTexts, resolveSiteSettings } from '@/lib/site-copy/resolve'
 
@@ -64,19 +66,40 @@ describe('Una guía para cada misión', () => {
 
   it('cuatro puntos numerados y la guía de verdad con los mismos números', () => {
     expect(markup).toMatch(/<h2[^>]*>Una guía para cada misión<\/h2>/)
-    expect(markup.match(/<li class="tour__step"/g)).toHaveLength(4)
-    for (const n of [1, 2, 3, 4]) expect(markup).toContain(`data-part="${n}"`)
-    expect(markup).toContain('Seis pies bajo tierra')
+    for (const n of [1, 2, 3, 4]) {
+      for (const mark of ['tour-step', 'part', 'note'])
+        expect(markup).toContain(`data-${mark}="${n}"`)
+    }
+    expect(markup.match(/<button/g)).toHaveLength(4)
+    expect(markup).toContain('El receptáculo de los Dofus')
   })
 
   it('no carga los estilos de las guías: el chip de coordenadas es solo dibujo', () => {
-    const source = readFileSync('src/components/home/GuideTour.tsx', 'utf8')
+    const source = readFileSync('src/components/home/tour/GuideTour.tsx', 'utf8')
     expect(source).not.toMatch(/from '@\/components\/game\/(Coordinates|[A-Z]\w+)'/)
-    expect(markup).toContain('[7,-19]')
+    expect(markup).toContain('[4,-19]')
   })
 
   it('los números de la guía son decorativos: el texto de los puntos lleva el sentido', () => {
     expect(markup).not.toMatch(/class="spec__mark[^"]*"(?![^>]*aria-hidden="true")/)
+  })
+})
+
+describe('Crea tu personaje', () => {
+  const markup = html(<SignUp />)
+
+  it('todas las clases en sus dos versiones, con una sola parada de tabulador', () => {
+    const faces = [...markup.matchAll(/type="radio"[^>]* name="([^"]+)"/g)]
+    expect(faces).toHaveLength(BREEDS.length * 2)
+    expect(new Set(faces.map(([, name]) => name)).size).toBe(1)
+    expect(markup.match(/checked=""/g)).toHaveLength(1)
+    expect(markup).toContain('aria-label="Ocra, mujer"')
+  })
+
+  it('lleva al registro y a entrar, y no la ve quien ya entró', () => {
+    expect(markup).toContain('href="/entrar/registro"')
+    expect(markup).toContain('href="/entrar"')
+    expect(markup).toMatch(/^<section class="[^"]*\bwhen-out\b/)
   })
 })
 
@@ -225,8 +248,8 @@ describe('la portada con los textos de Torre', () => {
   it('Una guía para cada misión', () => {
     const markup = html(<GuideTour texts={texts.home.tour} />)
     expect(markup).toMatch(/<h2[^>]*>Así es<\/h2>/)
-    expect(markup).toContain('<h3>Copiar</h3><p>Un clic.</p>')
-    expect(markup).toContain('<h3>Lo que hace falta, arriba del todo</h3>')
+    expect(markup).toContain('<b>Copiar</b><span>Un clic.</span>')
+    expect(markup).toContain('<b>Lo que hace falta, arriba del todo</b>')
     expect(markup).toMatch(/>Ir<svg/)
   })
 

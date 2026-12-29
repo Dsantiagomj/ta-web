@@ -108,6 +108,13 @@ html[data-member] .when-out {
   display: none;
 }
 
+/* Lo que solo se dice a quien usa ratón. */
+@media not all and (min-width: 64rem) and (hover: hover) {
+  .when-mouse {
+    display: none;
+  }
+}
+
 /* Con JavaScript se ve un panel; sin él, todos seguidos y sin pestañas que no harían nada. */
 html[data-js] .home [role='tabpanel']:not([data-on]),
 html:not([data-js]) .home [role='tablist'] {
