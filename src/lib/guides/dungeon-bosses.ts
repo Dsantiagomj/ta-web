@@ -11,9 +11,11 @@ import type { Media } from '@/payload-types'
 import { dungeonChooser, noteMatch, type NoteMatch } from './dungeons'
 import { needKey } from './need-notes'
 
-/** Cómo casó una nota de mazmorra, y la imagen de su jefe si la tiene en Media. */
+/** Cómo casó una nota de mazmorra, con cuál, y la imagen de su jefe si la tiene en Media. */
 export interface NoteDungeon {
   match: NoteMatch
+  /** La mazmorra que casó, con su jefe: el que nombra la nota o, si no nombra ninguno, el primero. */
+  dungeon?: { id: number; name: string; boss?: { dofusId: number; name: string } }
   image?: Media
 }
 
@@ -65,7 +67,7 @@ export async function chooseDungeonBosses(
     await payload.find({
       collection: 'dungeons',
       select: { name: true, bosses: true, correction: true },
-      populate: { monsters: { name: true, correction: true } },
+      populate: { monsters: { dofusId: true, name: true, correction: true } },
       depth: 1,
       pagination: false,
       overrideAccess,
@@ -83,7 +85,7 @@ export async function chooseDungeonBosses(
         id: doc.id,
         name: doc.name,
         bosses: list.flatMap((boss) => boss.name ?? []),
-        bossList: list.map((boss) => ({ id: boss.id, name: boss.name ?? null })),
+        bossList: list.map(({ id, dofusId, name }) => ({ id, dofusId, name: name ?? null })),
       },
     ]
   })
@@ -93,20 +95,29 @@ export async function chooseDungeonBosses(
     const choice = choose(label)
     result.set(needKey(label), { match: noteMatch(choice) })
     if (!choice.dungeon) continue
+    // Si casó por un jefe concreto, va primero; detrás, los demás en su orden.
+    const { id, name, bossList } = choice.dungeon
+    const boss = 'boss' in choice ? choice.boss : undefined
+    const named = bossList.filter((entry) => boss !== undefined && entry.name === boss)
+    const bosses = [...named, ...bossList.filter((entry) => !named.includes(entry))]
+    const first = bosses.find((entry) => entry.name)
+    result.set(needKey(label), {
+      ...result.get(needKey(label))!,
+      dungeon: {
+        id,
+        name,
+        ...(first && { boss: { dofusId: first.dofusId, name: first.name! } }),
+      },
+    })
     // La imagen que Torre subió para la mazmorra gana a la de sus jefes.
-    const own = dungeonImages.get(choice.dungeon.id)
+    const own = dungeonImages.get(id)
     if (own) {
       result.set(needKey(label), { ...result.get(needKey(label))!, image: own })
       continue
     }
-    // Si casó por un jefe concreto, su imagen va primero; detrás, los demás en su orden.
-    const { bossList } = choice.dungeon
-    const boss = 'boss' in choice ? choice.boss : undefined
-    const named = bossList.filter((entry) => boss !== undefined && entry.name === boss)
-    const ids = [...named, ...bossList.filter((entry) => !named.includes(entry))]
     chosen.set(
       needKey(label),
-      ids.map((entry) => entry.id),
+      bosses.map((entry) => entry.id),
     )
   }
   const ids = [...new Set([...chosen.values()].flat())]

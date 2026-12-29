@@ -15,6 +15,7 @@ import {
   readDofusList,
   readDofusQuestRows,
   readDofusSteps,
+  readSharedDungeons,
 } from '@/lib/dofus-guides/queries'
 import { linkHref } from '@/lib/guides/rich-links'
 import { buildPlannerData } from '@/lib/planner/queries'
@@ -563,5 +564,49 @@ describe('las misiones que un logro pide juntas (readSharedQuests)', () => {
       data: { title: 'Safari 2', slug: 'prueba-dq-dos', quest: hunt[1]!, _status: 'published' },
     })
     expect((await readSharedQuests(payload, [hunt[0]!])).get(929104)?.oneGuide).toBe(false)
+  })
+})
+
+describe('readSharedDungeons', () => {
+  const shared = async () =>
+    (await readSharedDungeons(payload)).filter(({ dofus }) =>
+      dofus.some((slug) => slug.startsWith('prueba-dq')),
+    )
+  const asks = (slug: string, notes: string[]) =>
+    payload.create({
+      collection: 'dofus-guides',
+      data: {
+        level: 100,
+        _status: 'published',
+        name: slug,
+        slug,
+        order: 4,
+        state: 'published',
+        needs: { groups: [{ name: 'mazmorras', rows: notes.map(needNote) }] },
+      },
+    })
+
+  it('una mazmorra que solo pide un Dofus, aunque la nombre dos veces, no sale', async () => {
+    expect(await shared()).toEqual([])
+  })
+
+  it('la que depende del nivel no cuenta', async () => {
+    await asks('prueba-dq-niveles', [
+      'Nivel 80 al 114: Antro de Prueba Dqjefe.',
+      'Nivel 115+: Otra mazmorra.',
+    ])
+    expect(await shared()).toEqual([])
+  })
+
+  it('la que piden dos, por su jefe, con su imagen y en el orden de Torre', async () => {
+    await asks('prueba-dq-comparte', ['1 x Antro de Prueba Dqjefe.'])
+    const [one, ...rest] = await shared()
+    expect(rest).toEqual([])
+    expect(one).toMatchObject({
+      name: 'Jefazo Dqprueba',
+      dofus: ['prueba-dq-abisal', 'prueba-dq-comparte'],
+    })
+    expect(one!.figure).toBeUndefined()
+    expect(one!.image).toBeTruthy()
   })
 })

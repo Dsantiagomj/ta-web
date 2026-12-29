@@ -29,10 +29,13 @@ const view = (extra: Partial<DofusIndexView>): DofusIndexView => ({
   soon: [],
   filters: [],
   featured: 0,
+  shared: [],
   ...extra,
 })
-const html = (extra: Partial<DofusIndexView>) =>
-  renderToStaticMarkup(<DofusIndex view={view(extra)} intro={null} />)
+const html = (extra: Partial<DofusIndexView>, planner: string | null = '/planificador') =>
+  renderToStaticMarkup(
+    <DofusIndex view={view(extra)} intro={null} planner={planner ?? undefined} />,
+  )
 const part = (markup: string, from: string, to: string) =>
   markup.slice(markup.indexOf(from), markup.indexOf(to))
 const scene = (markup: string) => part(markup, '<section class="dscene"', '<div class="dgal"')
@@ -111,6 +114,65 @@ describe('/guias-dofus del servidor', () => {
 
   it('sin ninguna guía no hay escena, y la página sale', () => {
     expect(html({})).not.toContain('dscene')
+  })
+})
+
+describe('«¿Vas por varios a la vez?» del servidor', () => {
+  const three = [dofus('dofawa'), dofus('marfil'), dofus('ebano')]
+  const nidas = { id: 1, name: 'Rey Nidas', figure: '/nidas.avif', dofus: ['marfil', 'ebano'] }
+  const shared = (dungeon: Partial<typeof nidas> & { image?: string } = {}) => {
+    const markup = html({ dofus: three, shared: [{ ...nidas, ...dungeon }] })
+    return part(markup, '<section class="dshare"', '</main>')
+  }
+
+  it('sin mazmorras en común no sale', () => {
+    expect(html({ dofus: three })).not.toContain('dshare')
+  })
+
+  it('cada mazmorra, con su jefe y los Dofus que la piden; todas a la vista', () => {
+    const markup = shared()
+    expect(markup).toContain('src="/nidas.avif"')
+    expect(markup).toContain('<h3>Rey Nidas</h3>')
+    expect(markup).toContain('<a href="/marfil">')
+    expect(markup).toContain('<a href="/ebano">')
+    expect(markup).not.toContain('hidden=""')
+    expect(markup).toContain('Comparten una mazmorra.')
+    expect(markup).toContain('href="/planificador"')
+  })
+
+  it('sin el planificador abierto a todos, no lo nombra', () => {
+    const markup = html({ dofus: three, shared: [nidas] }, null)
+    expect(markup).toContain('dshare')
+    expect(markup).not.toContain('planificador')
+  })
+
+  it('para elegir, solo los Dofus que comparten alguna, y todos elegidos', () => {
+    const pick = part(shared(), 'role="group"', '<ul')
+    expect(pick.match(/<button/g)).toHaveLength(2)
+    expect(pick.match(/aria-pressed="true"/g)).toHaveLength(2)
+    expect(pick).not.toContain('dofawa')
+  })
+
+  it('los nombres van cortos, salvo los que no se entienden sin «Dofus»', () => {
+    const names = ['Dofus Marfil', 'Dofus de los Hielos', 'Dofawa']
+    const slugs = ['marfil', 'hielos', 'dofawa']
+    const markup = html({
+      dofus: slugs.map((slug, index) => dofus(slug, { name: names[index] })),
+      shared: [{ ...nidas, dofus: slugs }],
+    })
+    const buttons = part(markup, '<div class="dshare__pick"', '<div class="dshare__scene"')
+    expect(
+      buttons
+        .replace(/<[^>]+>/g, '|')
+        .split('|')
+        .filter(Boolean),
+    ).toEqual(['Marfil', 'Dofus de los Hielos', 'Dofawa'])
+  })
+
+  it('un jefe sin dibujar sale con su imagen del juego, en pequeño', () => {
+    const markup = shared({ figure: undefined, image: '/media/nidas.webp' })
+    expect(markup).toContain('data-small=""')
+    expect(markup).toContain('src="/media/nidas.webp"')
   })
 })
 

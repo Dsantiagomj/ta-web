@@ -27,7 +27,7 @@ describe('los índices con los textos de Torre', () => {
   it('/guias-dofus', () => {
     const markup = html(
       <DofusIndex
-        view={{ dofus: [], soon: [], filters: [], featured: 0 }}
+        view={{ dofus: [], soon: [], filters: [], featured: 0, shared: [] }}
         intro={null}
         texts={texts.dofusGuides}
       />,

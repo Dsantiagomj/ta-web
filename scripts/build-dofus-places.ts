@@ -1,6 +1,7 @@
 // Genera en public/img/dofus el arte del índice /guias-dofus (docs/agents/design/achievements-dofus.md,
-// Dofus guides index): el lugar del juego de cada Dofus y su huevo en grande. Los lugares se
-// descargan una vez de DofusDB y nunca se enlazan; los huevos salen de public/img/game/dofus (128 px)
+// Dofus guides index): el lugar del juego de cada Dofus, su huevo en grande y los jefes de las
+// mazmorras que piden varios. Los lugares y los jefes se descargan una vez de DofusDB y nunca se
+// enlazan; los huevos salen de public/img/game/dofus (128 px)
 // y pasan por Real-ESRGAN (https://github.com/xinntao/Real-ESRGAN/releases, v0.2.5.0).
 // Lo que ya existe no se repite: para rehacer una imagen, se borra antes, y si la vieja ya se publicó
 // se le cambia el nombre (src/lib/site/public-image-headers.ts).
@@ -11,10 +12,18 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import sharp from 'sharp'
 
-import { DOFUS_PLACES, EGG_SIZE, PLACE_WIDTHS } from '../src/lib/dofus-guides/places.ts'
+import {
+  BOSS_FIGURES,
+  bossFigure,
+  DOFUS_PLACES,
+  EGG_SIZE,
+  PLACE_WIDTHS,
+} from '../src/lib/dofus-guides/places.ts'
 
 const OUT = path.resolve('public/img/dofus')
 const EGGS = path.resolve('public/img/game/dofus')
+/** El lado mayor de un jefe. */
+const BOSS_SIZE = 480
 const at = (name: string) => path.join(OUT, name)
 
 /** El mapa del juego donde se ve cada Dofus: uno de los de sus propias misiones. */
@@ -112,9 +121,28 @@ async function eggs(names: string[], esrgan: string) {
   rmSync(work, { recursive: true })
 }
 
+/** El jefe de cuerpo entero, como lo pinta DofusDB con su aspecto del juego, sin el aire de alrededor. */
+async function boss(id: number) {
+  const file = path.join('public', bossFigure(id)!)
+  if (existsSync(file)) return
+  const { look } = JSON.parse(
+    (await download(`https://api.dofusdb.fr/monsters/${id}`)).toString(),
+  ) as { look: string }
+  const hex = Buffer.from(look).toString('hex')
+  const full = await download(`https://renderer.dofusdb.fr/look/${hex}/full/1/600_600.png`)
+  await sharp(await sharp(full).trim().toBuffer())
+    .resize(BOSS_SIZE, BOSS_SIZE, { fit: 'inside', withoutEnlargement: true })
+    .avif({ quality: 60, effort: 6 })
+    .toFile(file)
+}
+
 const [esrgan] = process.argv.slice(2)
 if (!esrgan)
   throw new Error('Uso: node scripts/build-dofus-places.ts <carpeta de realesrgan-ncnn-vulkan>')
 mkdirSync(OUT, { recursive: true })
 const names = [...new Set(Object.values(DOFUS_PLACES))]
-await Promise.all([...names.map(place), eggs(names, path.resolve(esrgan))])
+await Promise.all([
+  ...names.map(place),
+  ...BOSS_FIGURES.map(boss),
+  eggs(names, path.resolve(esrgan)),
+])

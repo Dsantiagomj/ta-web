@@ -52,6 +52,7 @@ export const seedDofus = {
       { name: 'Pico de tofu', quantity: 3 },
       { name: 'Ojo de arakmutada', quantity: 1 },
     ],
+    needsDungeon: '1 x Casa de los Espíritus.',
     needsNote: 'Piedras de alma de jefes de mazmorra y archimonstruos.',
     // La misma nota sigue en un segundo párrafo: los dos van uno debajo del otro.
     needsNoteMore: 'También sirven las del mercadillo.',
@@ -84,7 +85,7 @@ export const seedDofus = {
     bodyOutro: 'Por fin obtendrás tu Dofawa xD Así de simple.',
     // Necesitarás con sus mazmorras: la que nombra la mazmorra sembrada (la Casa de los
     // Espíritus, por su jefe Kumijo) lleva su jefe; la que no nombra ninguna, el icono de
-    // mazmorra; el combate, nada.
+    // mazmorra; el combate, nada. El Ocre pide la misma: sale en «¿Vas por varios a la vez?».
     needsDungeons: ['1 x Mazmorra Kumijo.', 'Mazmorras nivel 200'],
     needsCombat: 'Un par de combates por allí y por allá.',
   },
@@ -194,6 +195,7 @@ export async function seedDofusGuides(payload: Payload): Promise<void> {
       intro: paragraph(ocre.intro),
       needs: {
         groups: [
+          { name: 'mazmorras' as const, rows: [needNote(ocre.needsDungeon)] },
           {
             name: 'recursos' as const,
             rows: [
@@ -238,13 +240,13 @@ export async function seedDofusGuides(payload: Payload): Promise<void> {
   ]
   for (const guide of guides) {
     const existing = await findOne(payload, 'dofus-guides', 'slug', guide.slug)
-    // En una base reutilizada, la Dofawa sembrada antes del paso a paso y de sus mazmorras
-    // los recibe ahora.
-    if (existing && 'body' in guide) {
+    // En una base reutilizada, el paso a paso de la Dofawa y las mazmorras de las dos que se
+    // sembraron antes llegan ahora.
+    if (existing && 'needs' in guide) {
       await payload.update({
         collection: 'dofus-guides',
         id: existing.id,
-        data: { body: guide.body, needs: guide.needs } as never,
+        data: { ...('body' in guide && { body: guide.body }), needs: guide.needs } as never,
       })
     }
     if (existing) continue

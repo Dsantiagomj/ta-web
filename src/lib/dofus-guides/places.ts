@@ -32,6 +32,23 @@ export const PLACE_WIDTHS = [800, 1600] as const
 /** El lado del huevo en grande. */
 export const EGG_SIZE = 512
 
+/**
+ * Los jefes de las mazmorras que piden varios Dofus (shared-dungeons.ts), de cuerpo entero, por su
+ * ID de DofusDB. Uno que no está aquí sale con su imagen del juego, más pequeña.
+ */
+export const BOSS_FIGURES: readonly number[] = [
+  3648, // Rey Nidas
+  3726, // Reina de los Ladrones
+  3753, // Capitán Eskarlata
+  3852, // Fraktal
+  4453, // Larva de Kutulú
+  4460, // Capitán Meno
+]
+
+/** El dibujo de un jefe, o undefined si no está. */
+export const bossFigure = (dofusId: number): string | undefined =>
+  BOSS_FIGURES.includes(dofusId) ? `/img/dofus/jefe-${dofusId}.avif` : undefined
+
 export interface DofusPlace {
   /** El lugar: src, el más estrecho. */
   src: string
