@@ -161,6 +161,16 @@ describe('posterPct', () => {
     }
   })
 
+  it('lo que otra checklist guardó aparte cuenta con Premium, aunque no se haya juntado', () => {
+    const poster = stepsPosterModel(island)
+    const quest = poster.steps[0]![1][0]![0]
+    const other = { ...emptyProgress(), quests: { [`999:${quest}`]: done() } }
+    const shared = { ...emptyProgress(), quests: { [quest]: done() } }
+    expect(posterPct(shared, poster)).toBeGreaterThan(0)
+    expect(posterPct(other, poster)).toBe(posterPct(shared, poster))
+    expect(posterPct(other, poster, 5)).toBe(0)
+  })
+
   describe('una checklist de almas', () => {
     const souls: SoulsIslandData = {
       checklistId: 9,
