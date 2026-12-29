@@ -8,6 +8,7 @@ import { FULL_CHECK, TESTS_CHECK } from '../../scripts/ci/release-gate'
 // El CI (.github/workflows/ci.yml). Los topes de tiempo van en ci-timeouts.test.ts y qué corre
 // cada cambio en ci-scope.test.ts.
 const workflow = load(readFileSync('.github/workflows/ci.yml', 'utf8')) as {
+  on: { push: { branches: string[] } }
   concurrency: { group: string; 'cancel-in-progress': string }
   jobs: Record<
     string,
@@ -20,6 +21,11 @@ const workflow = load(readFileSync('.github/workflows/ci.yml', 'utf8')) as {
     }
   >
 }
+
+// La puerta del release pide «Pruebas completas», que solo sale con un push.
+it('corre en cada push a main y a la rama de un release', () => {
+  expect(workflow.on.push.branches).toEqual(['main', 'release/v*'])
+})
 
 // Con un solo grupo para main, un push esperaba a que acabara el CI del anterior: hasta diez
 // minutos parado antes de cada release.

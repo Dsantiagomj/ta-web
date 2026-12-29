@@ -1,7 +1,7 @@
 name: Release
 
-# Despliegue a producción (docs/legacy/infra.md, sección 4). Se lanza a mano desde main con una
-# versión semver: comprueba que ese commit pasó las pruebas, crea la etiqueta vX.Y.Z y su
+# Despliegue a producción (docs/legacy/infra.md, sección 4). Se lanza a mano desde main, o desde
+# la rama release/v<versión> cuando solo sale una parte de main, con una versión semver: comprueba que ese commit pasó las pruebas, crea la etiqueta vX.Y.Z y su
 # release (con su sección de CHANGELOG.md y la lista de PR), despliega la etiqueta en Railway con la aprobación del entorno production de
 # GitHub y, con la web ya en marcha, pasa la suite smoke contra producción a la vez que
 # despliega la tarea semanal game-data.
@@ -60,10 +60,6 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
         run: |
-          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
-            echo "::error title=Release::Los releases salen de main, no de $GITHUB_REF."
-            exit 1
-          fi
           # La expresión oficial de semver.org (sin ceros a la izquierda en los números,
           # con prerelease y metadatos de build opcionales).
           semver='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-((0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)(\.(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*))?(\+([0-9a-zA-Z-]+(\.[0-9a-zA-Z-]+)*))?$'
@@ -71,12 +67,17 @@ jobs:
             echo "::error title=Release::\"$VERSION\" no es una versión semver (1.2.3, 1.2.3-rc.1 o 1.2.3+build.1), sin la v."
             exit 1
           fi
+          # La rama de un release lleva su versión: así no sale otra por error.
+          if [ "$GITHUB_REF" != "refs/heads/main" ] && [ "$GITHUB_REF" != "refs/heads/release/v$VERSION" ]; then
+            echo "::error title=Release::La versión $VERSION sale de main o de release/v$VERSION, no de $GITHUB_REF."
+            exit 1
+          fi
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
           # Con sufijo de prerelease (-rc.1…) la release de GitHub se marca como prerelease
           core="${VERSION%%+*}"
           if [[ "$core" == *-* ]]; then echo "prerelease=true" >> "$GITHUB_OUTPUT"; else echo "prerelease=false" >> "$GITHUB_OUTPUT"; fi
 
-      # Para la puerta de abajo, que mira la historia de main, y para leer CHANGELOG.md: la sección
+      # Para la puerta de abajo, que mira la historia de la rama, y para leer CHANGELOG.md: la sección
       # de la versión abre las notas del release.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -138,7 +139,7 @@ jobs:
     needs: release
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    # Ambiente production: solo acepta despliegues desde main. La aprobación es el
+    # Ambiente production: solo acepta despliegues desde main y release/v*. La aprobación es el
     # primer paso del job release (solo el dueño del repo lo lanza).
     environment:
       name: production
