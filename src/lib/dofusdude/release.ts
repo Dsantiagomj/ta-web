@@ -24,6 +24,7 @@ export const GAME_FILES = [
   'achievement_objectives',
   'achievement_rewards',
   'achievement_categories',
+  'MAPPED_ALMANAX',
 ] as const
 export type GameFile = (typeof GAME_FILES)[number]
 

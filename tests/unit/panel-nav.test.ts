@@ -37,6 +37,7 @@ const ALL: NavEntity[] = [
   collection('subareas', 'Subzonas del juego'),
   collection('achievement-categories', 'Categorías de logros del juego'),
   collection('achievements', 'Logros del juego'),
+  collection('almanax-days', 'Días del Almanax'),
   collection('game-data-refreshes', 'Refrescos de datos'),
   collection('redirects', 'Redirecciones'),
   collection('users', 'Usuarios del panel'),
@@ -95,6 +96,7 @@ describe('buildPanelNav', () => {
       'PNJ',
       'Subzonas',
       'Categorías de logros',
+      'Almanax',
       'Refrescos de datos',
     ])
 

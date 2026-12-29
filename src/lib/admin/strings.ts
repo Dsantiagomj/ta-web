@@ -90,6 +90,7 @@ export const panelStrings = {
     'achievement-categories': readOnly(
       'Las categorías de logros del juego, como «Astrub» o «Eventos».',
     ),
+    'almanax-days': readOnly('El bonus y la ofrenda de cada día del Almanax, un año por delante.'),
     achievements: correctable('Los logros del juego. Cada página de logro enlaza uno.'),
     'game-data-refreshes':
       'Cada vez que se trajeron los datos del juego: cuándo, quién y cómo acabó.',

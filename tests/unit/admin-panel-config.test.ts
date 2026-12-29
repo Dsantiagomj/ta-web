@@ -72,6 +72,7 @@ const GAME_DATA = [
   'subareas',
   'achievement-categories',
   'achievements',
+  'almanax-days',
 ]
 
 describe('A-03: el orden del menú', () => {

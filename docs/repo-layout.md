@@ -10,7 +10,7 @@ What each folder of the table in `AGENTS.md` (Repo layout) holds, file by file. 
 
 ## `src/collections/`
 
-- One file per collection (quest guides, achievements, Dofus guides, checklists, pages, class pages, dungeon pages, media, and the DofusDB game data: quests, items, monsters, NPCs, subareas, dungeons), with its fields, access and hooks.
+- One file per collection (quest guides, achievements, Dofus guides, checklists, pages, class pages, dungeon pages, media, and the DofusDB game data: quests, items, monsters, NPCs, subareas, dungeons, the days of the Almanax), with its fields, access and hooks.
 - Class and dungeon pages share their fields through `section-pages.ts`.
 - Every collection Torre publishes at `/<slug>` is built with `publishedCollection` (`published-collection.ts`, see Payload rules)
 
@@ -56,7 +56,7 @@ Payload custom endpoints, mounted under `/api` by Payload's catch-all route (`se
 - `section-pages/` (class and dungeon pages: their panel strings, the menu lists' merge in `nav.ts`, their read and cache tag)
 - `achievements/` (what DofusDB gives for achievement pages and metalogros, the panel notes, the pages the refresh creates)
 - `dofusdb/` (the refresh of the game data, `refresh-game-data.ts`, with one `refresh-*.ts` per kind of row; the icons it stores in Media, `game-images.ts`, those a checklist step links itself, `checklist-icons.ts`, and the old ones to delete, `old-game-images.ts`; and the NPC renders, `refresh-npcs.ts`)
-- `dofusdude/` (the game data releases of [dofusdude](https://github.com/dofusdude/dofus3-main/releases): the newest complete version, its files and its icons in `release.ts`, with the `.tar` reader in `tar-files.ts`; where each icon comes from in `images.ts`; the row by row reader of its Unity tables in `game-rows.ts`, the `m_flags` bits of a monster (boss, archmonster, quest monster) in `monster-flags.ts`, and `fetch-quest-data.ts`, which turns them into the `QuestData` that the refresh stores, with the objective texts of `quest-objectives.ts` and the item summary of `quest-need.ts`)
+- `dofusdude/` (the game data releases of [dofusdude](https://github.com/dofusdude/dofus3-main/releases): the newest complete version, its files and its icons in `release.ts`, with the `.tar` reader in `tar-files.ts`; where each icon comes from in `images.ts`; the row by row reader of its Unity tables in `game-rows.ts`, the `m_flags` bits of a monster (boss, archmonster, quest monster) in `monster-flags.ts`, and `fetch-quest-data.ts`, which turns them into the `QuestData` that the refresh stores, with the objective texts of `quest-objectives.ts` and the item summary of `quest-need.ts`; the days of the Almanax, a year ahead, in `almanax.ts`)
 - `dofus-guides/` (the Dofus guides' cache tag and panel strings)
 - `dofus-import/` (what «Importar desde Dofus» reads in a screenshot of the game: `prepare.ts` readies the pixels, `read.ts` turns the text lines into quests and achievements, `combine.ts` joins the captures, `queries.ts` builds the catalogue they are matched against; `client/` is what runs in the browser: the text reader, the list of captures and saving the result)
 - `guides/` (quest guide pages, and what quest guides, achievement pages and Dofus guides share: the Necesitarás notes in `need-notes.ts`, the dungeon a note names in `dungeons.ts` and its boss image in `dungeon-bosses.ts`; `page-entry.ts` is what the cache keeps of a guide page)

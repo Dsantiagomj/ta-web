@@ -45743,6 +45743,239 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.almanax_days": {
+      "name": "almanax_days",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "date": {
+          "name": "date",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "item_id": {
+          "name": "item_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "quantity": {
+          "name": "quantity",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kamas": {
+          "name": "kamas",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "refreshed_at": {
+          "name": "refreshed_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "almanax_days_date_idx": {
+          "name": "almanax_days_date_idx",
+          "columns": [
+            {
+              "expression": "date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "almanax_days_item_idx": {
+          "name": "almanax_days_item_idx",
+          "columns": [
+            {
+              "expression": "item_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "almanax_days_updated_at_idx": {
+          "name": "almanax_days_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "almanax_days_created_at_idx": {
+          "name": "almanax_days_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "almanax_days_item_id_items_id_fk": {
+          "name": "almanax_days_item_id_items_id_fk",
+          "tableFrom": "almanax_days",
+          "tableTo": "items",
+          "columnsFrom": [
+            "item_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.almanax_days_locales": {
+      "name": "almanax_days_locales",
+      "schema": "",
+      "columns": {
+        "bonus_type": {
+          "name": "bonus_type",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bonus": {
+          "name": "bonus",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "_locale": {
+          "name": "_locale",
+          "type": "_locales",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "almanax_days_locales_locale_parent_id_unique": {
+          "name": "almanax_days_locales_locale_parent_id_unique",
+          "columns": [
+            {
+              "expression": "_locale",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "almanax_days_locales_parent_id_idx": {
+          "name": "almanax_days_locales_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "almanax_days_locales_parent_id_fk": {
+          "name": "almanax_days_locales_parent_id_fk",
+          "tableFrom": "almanax_days_locales",
+          "tableTo": "almanax_days",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.game_data_refreshes": {
       "name": "game_data_refreshes",
       "schema": "",
@@ -46625,6 +46858,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "almanax_days_id": {
+          "name": "almanax_days_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "game_data_refreshes_id": {
           "name": "game_data_refreshes_id",
           "type": "integer",
@@ -46951,6 +47190,21 @@
           "method": "btree",
           "with": {}
         },
+        "payload_locked_documents_rels_almanax_days_id_idx": {
+          "name": "payload_locked_documents_rels_almanax_days_id_idx",
+          "columns": [
+            {
+              "expression": "almanax_days_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "payload_locked_documents_rels_game_data_refreshes_id_idx": {
           "name": "payload_locked_documents_rels_game_data_refreshes_id_idx",
           "columns": [
@@ -47240,6 +47494,19 @@
           "tableTo": "achievements",
           "columnsFrom": [
             "achievements_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_almanax_days_fk": {
+          "name": "payload_locked_documents_rels_almanax_days_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "almanax_days",
+          "columnsFrom": [
+            "almanax_days_id"
           ],
           "columnsTo": [
             "id"
@@ -53566,6 +53833,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "fa5c4e8b-86c7-42b8-ab14-cf78ac061c9a",
+  "id": "d7430128-5117-4c27-a463-79621807a0db",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
