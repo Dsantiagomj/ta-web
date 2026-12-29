@@ -48,6 +48,17 @@ export const gameStrings = {
     startBefore: 'Habla con ',
     startAfter: ' para empezar la misión.',
   },
+  /** El mapa con la ruta de la misión, al lado de los pasos (DESIGN.md, Quest route). */
+  route: {
+    title: 'La ruta de la misión',
+    map: 'Mapa del Mundo de los Doce con las paradas de la misión',
+    mapOf: (world: string) => `Mapa de ${world} con las paradas de la misión`,
+    /** «Ir al paso de Surivitna [20,-27]». */
+    goTo: (name: string | undefined, coordinates: string) =>
+      `Ir al paso de ${name ? `${name} ` : ''}${coordinates}`,
+    seeWhole: 'Ver toda la ruta',
+    follow: 'Seguir mi paso',
+  },
   /** La tarjeta de la siguiente misión: «Nivel 25. Te la da Kerubim Crepin [3,-17] al terminar esta.» */
   next: {
     eyebrow: 'Siguiente misión',

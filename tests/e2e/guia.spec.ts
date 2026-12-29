@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, type Locator, test } from '@playwright/test'
 
 import { MODES } from '../../src/lib/theme/theme.ts'
-import { frame } from './frame.ts'
+import { frame, readingColumn } from './frame.ts'
 import { expectImageLoaded } from './images.ts'
 import { visualLines } from './meta-lines.ts'
 import { expectNeedsColumns } from './needs-layout.ts'
@@ -490,10 +490,10 @@ test.describe('página de guía', () => {
   // Tres o más capturas de un paso llenan la fila de margen a margen (Torre, 2026-11-17), a
   // 17:10, recortadas y centradas: columnas iguales con huecos de 1rem (17,6px con la raíz al
   // 110 %), dos hasta una fila de 81rem y tres después, así que ninguna pasa de 40rem
-  // (704px). La fila es el contenido del marco (tests/e2e/frame.ts), de 110rem como mucho.
+  // (704px). La fila es la columna de los pasos, con el mapa de la ruta al lado (tests/e2e/frame.ts).
   const GAP = 17.6
   const column = (width: number, columns: number) =>
-    (frame(width).width - (columns - 1) * GAP) / columns
+    (readingColumn(width).width - (columns - 1) * GAP) / columns
   // Una sola o una pareja: 36rem (633,6px) cada una como mucho, el tamaño de la web anterior.
   const SHOT = 36 * 17.6
 
@@ -516,18 +516,17 @@ test.describe('página de guía', () => {
       expect(first.x).toBeCloseTo(frame(page.viewportSize()!.width).left, 0)
       expect(second.x - (first.x + first.width)).toBeCloseTo(GAP, 0)
     }
-    // A 1440px media fila serían 639px: la pareja se para en 36rem (633,6px), como una sola.
-    await pair(SHOT)
+    await pair(column(1440, 2))
     expect(await shots.nth(1).evaluate((img) => getComputedStyle(img).objectFit)).toBe('cover')
 
     // En una pantalla ancha la pareja no crece (Torre, 2026-11-23: a 1920px medían 855px):
     // 36rem cada una, a la izquierda, y el resto de la fila queda vacío.
-    for (const width of [1728, 1920, 2560]) {
-      await page.setViewportSize({ width, height: 900 })
-      await pair(SHOT)
-      const second = (await shots.nth(1).boundingBox())!
-      expect(frame(width).right - (second.x + second.width), `${width}px`).toBeGreaterThan(GAP)
-    }
+    await page.setViewportSize({ width: 1920, height: 900 })
+    await pair(column(1920, 2))
+    await page.setViewportSize({ width: 2560, height: 900 })
+    await pair(SHOT)
+    const second = (await shots.nth(1).boundingBox())!
+    expect(readingColumn(2560).right - (second.x + second.width)).toBeGreaterThan(GAP)
 
     await page.setViewportSize({ width: 1024, height: 900 })
     await pair(column(1024, 2))
@@ -539,8 +538,7 @@ test.describe('página de guía', () => {
   })
 
   // Con una fila llena, la última captura acaba a un hueco del margen derecho como mucho, y
-  // ninguna pasa de 40rem: dos a 1440px, tres a 1728, 1920 y 2560px (el contenido se para en
-  // 110rem, donde caben tres de 36rem).
+  // ninguna pasa de 40rem: dos hasta 1920px y tres a 2560px, donde la columna pasa de 81rem.
   test('las capturas de un paso llenan la fila hasta el margen derecho, sin pasar de 40rem', async ({
     page,
   }) => {
@@ -555,8 +553,8 @@ test.describe('página de guía', () => {
     await page.goto(url)
     for (const [width, perRow] of [
       [1440, 2],
-      [1728, 3],
-      [1920, 3],
+      [1728, 2],
+      [1920, 2],
       [2560, 3],
     ] as const) {
       await page.setViewportSize({ width, height: 900 })
@@ -570,7 +568,9 @@ test.describe('página de guía', () => {
       }
       expect(first[0]!.x).toBeCloseTo(frame(width).left, 0)
       const last = first.at(-1)!
-      expect(frame(width).right - (last.x + last.width), `${width}px`).toBeLessThanOrEqual(GAP)
+      expect(readingColumn(width).right - (last.x + last.width), `${width}px`).toBeLessThanOrEqual(
+        GAP,
+      )
     }
   })
 
@@ -613,7 +613,7 @@ test.describe('página de guía', () => {
     await expect(alone).toHaveCount(1)
     const shot = (await alone.boundingBox())!
     const text = (await page.locator('#paso-3 .qstep__body p').first().boundingBox())!
-    expect(shot.width).toBeCloseTo(SHOT, 0)
+    expect(shot.width).toBeCloseTo(column(1440, 2), 0)
     expect(shot.height).toBeCloseTo((shot.width * 10) / 17, 0)
     expect(shot.x).toBeCloseTo(text.x, 0)
     expect(shot.y).toBeGreaterThan(text.y + text.height)

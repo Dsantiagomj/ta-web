@@ -22,7 +22,9 @@ import { GuideRichText } from '@/components/game/GuideRichText'
 import { GuideTable } from '@/components/game/GuideTable'
 import { NextQuestCard } from '@/components/game/NextQuestCard'
 import { QuestHeader } from '@/components/game/QuestHeader'
+import { QuestRoute } from '@/components/game/QuestRoute'
 import { QuestSteps } from '@/components/game/QuestSteps'
+import { mediaBaseUrl } from '@/lib/media/base-url'
 import { TorreTips } from '@/components/game/TorreTips'
 import { VideoFacade } from '@/components/game/VideoFacade'
 import { ZoneBackground } from '@/components/game/ZoneBackground'
@@ -84,6 +86,7 @@ import {
   navPrevious,
   prose,
   samples,
+  route,
   steps,
   table,
   video,
@@ -326,6 +329,14 @@ export function CatalogSection({ theme, mode }: { theme: Theme; mode: Mode }) {
           <Group name="steps" note={s.notes.steps} wide>
             <div className="quest w-full !p-0">
               <QuestSteps headingLevel={3} steps={steps(key)} />
+            </div>
+          </Group>
+
+          <Group name="route" note={s.notes.route} wide>
+            <div className="quest w-full !p-0">
+              <QuestRoute route={route(`${key}-r`)} media={mediaBaseUrl(process.env)}>
+                <QuestSteps headingLevel={3} steps={steps(`${key}-r`)} />
+              </QuestRoute>
             </div>
           </Group>
 

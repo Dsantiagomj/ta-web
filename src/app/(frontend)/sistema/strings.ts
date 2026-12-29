@@ -38,6 +38,7 @@ export const catalogStrings = {
     coordinates: 'Coordenadas',
     cities: 'Misiones de Bonta y Brâkmar',
     steps: 'Pasos',
+    route: 'La ruta de la misión',
     next: 'Siguiente misión',
     chain: 'Cadena del logro',
     video: 'Vídeo',
@@ -81,6 +82,8 @@ export const catalogStrings = {
       'Los [x,y] de la prosa se convierten en chips; pulsar copia /travel x,y. Sin JavaScript son texto.',
     steps:
       'Separados por una línea, sin números, títulos ni casillas; el 3 lleva la chincheta del paso.',
+    route:
+      'Al bajar por los pasos, la cámara va a la parada de cada uno y abre un portal si está en otro mundo. «Ver toda la ruta» la enseña entera. En una pantalla estrecha, con movimiento reducido o en Firefox, solo la entera. En local, sin dominio de archivos, no hay dibujo del mapa.',
     video: 'Con portada y sin portada. Nada de YouTube carga hasta pulsar.',
     table:
       'Una tabla de Torre: su título, la primera columna como encabezado de fila y las cifras a la derecha. Si no cabe, se desplaza de lado dentro de su caja (se enfoca con el teclado) y la primera columna se queda a la vista.',
