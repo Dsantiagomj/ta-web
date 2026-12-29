@@ -60,7 +60,6 @@ const lists: Entry[] = [
   { key: ['home-lineup'], tags: ['checklists', 'checklist-poster', 'data:checklists'] },
   { key: ['checklist-teaser'], tags: ['checklists'] },
   { key: ['page-nav'], tags: ['pages'] },
-  { key: ['section-nav'], tags: ['section-pages'] },
   { key: ['site-settings'], tags: ['site-copy'] },
   { key: ['index-texts'], tags: ['site-copy'] },
   { key: ['navigation'], tags: ['site-copy', 'dofus-guides'] },

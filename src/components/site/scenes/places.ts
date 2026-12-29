@@ -1,0 +1,26 @@
+import { landscape, npc, placeArt, type SceneArt, temple } from '@/components/home/scene-art'
+import { LINEUP } from '@/components/home/lineup/cast'
+
+import type { Section } from '../nav'
+
+// El sitio del juego de cada escena de la cabecera (docs/agents/design/shell.md, Header): el
+// mismo arte de la portada.
+
+/** Los fondos de cada escena; el primero es el que se ve al abrirla. */
+export const SCENE_PLACES: Record<string, SceneArt[]> = {
+  misiones: [landscape('astrub')],
+  dofus: [temple],
+  // El de cada personaje del reparto: el fondo sigue al que se señala.
+  checklists: LINEUP.map(({ place }) => landscape(place)),
+  comunidad: [placeArt('feria')],
+  almanax: [landscape('santuario')],
+}
+
+const thing = ({ src, size }: Section['icon']): SceneArt => ({ src, width: size, height: size })
+
+/** La franja de una sección en el menú del móvil: su sitio y quién o qué sale en ella. */
+export function stripArt({ key, icon }: Section): { place: SceneArt; who: SceneArt } {
+  if (key === 'misiones') return { place: landscape('astrub'), who: npc('fallanster') }
+  if (key === 'checklists') return { place: landscape('otomai'), who: npc('otomai') }
+  return { place: SCENE_PLACES[key]?.[0] ?? landscape('torre'), who: thing(icon) }
+}

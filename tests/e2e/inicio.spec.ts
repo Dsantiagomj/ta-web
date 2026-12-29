@@ -270,15 +270,8 @@ test.describe('portada', () => {
     await expect(shown(page)).toHaveText('1 misión')
   })
 
-  // El buscador de la cabecera se ve siempre, también con el campo del hero a la vista: la
-  // píldora desde 768px y el botón con la lupa por debajo.
-  for (const { width, button } of [
-    { width: 1280, button: '.spill' },
-    { width: 900, button: '.spill' },
-    { width: 600, button: '.sbtn' },
-    { width: 1440, button: '.spill' },
-    { width: 2000, button: '.spill' },
-  ]) {
+  // El buscador de la cabecera se ve siempre, también con el campo del hero a la vista.
+  for (const width of [600, 900, 1280, 1440, 2000]) {
     test(`a ${width}px, con el campo a la vista, el buscador de la cabecera sigue ahí`, async ({
       page,
     }) => {
@@ -286,7 +279,7 @@ test.describe('portada', () => {
       await openHome(page)
       await page.locator('.ask__bar').evaluate((bar) => bar.scrollIntoView({ block: 'center' }))
       await expect(page.locator('.ask__bar')).toBeInViewport()
-      const search = page.locator(`.site-hdr ${button}`)
+      const search = page.locator('.site-hdr .spill')
       await expect(search).toBeVisible()
       await expect(search).toHaveCSS('opacity', '1')
       await expect(search).toHaveCSS('visibility', 'visible')

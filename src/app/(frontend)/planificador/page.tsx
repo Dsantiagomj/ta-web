@@ -49,7 +49,7 @@ export default async function PlannerPage() {
   const characters = account.signedIn ? account.profiles.map((profile) => profile.id) : []
   const [cards, data] = await Promise.all([readCards(), premium ? readPlannerData() : null])
   return (
-    <main id="contenido" className="dg-index plan" data-plan-root="" {...pageSection('dofus')}>
+    <main id="contenido" className="dg-index plan" data-plan-root="" {...pageSection('comunidad')}>
       <header className="dg-hero">
         <p className="dg-eyebrow">{s.eyebrow}</p>
         <h1 className="dg-h1">{s.title}</h1>

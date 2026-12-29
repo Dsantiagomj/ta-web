@@ -5,7 +5,6 @@ import { MODES, THEMES } from '../../src/lib/theme/theme.ts'
 import { computedContrast } from './colors.ts'
 import { seedAchievement } from './seed/achievements.ts'
 import { seedChecklists } from './seed/checklists.ts'
-import { expectFilledButton } from './filled-button.ts'
 import { frame } from './frame.ts'
 import { seedDofus } from './seed/dofus-guides.ts'
 import { draftGuide, seedGuide } from './seed/guides.ts'
@@ -35,7 +34,7 @@ async function axe(page: Page, selector: string) {
 test.describe('cabecera', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  test('tiene un desplegable por sección; Juegos y Almanax son enlaces', async ({ page }) => {
+  test('cada sección abre su escena a todo lo ancho', async ({ page }) => {
     await open(page)
     const nav = page.getByRole('navigation', { name: 'Principal' })
     // Clases y Mazmorras aún no tienen páginas («Próximamente»): no salen.
@@ -43,22 +42,17 @@ test.describe('cabecera', () => {
       'Misiones',
       'Dofus',
       'Checklists',
-      'Comunidad',
-      'Juegos',
+      'Herramientas',
       'Almanax',
     ])
-    for (const name of ['Misiones', 'Dofus', 'Checklists', 'Comunidad']) {
-      await expect(nav.getByRole('button', { name, exact: true })).toBeVisible()
-    }
-    await expect(nav.getByRole('link', { name: 'Juegos' })).toHaveAttribute('href', '/juegos')
-    await expect(nav.getByRole('link', { name: 'Almanax' })).toHaveAttribute('href', '/almanax')
 
     const dofus = nav.getByRole('button', { name: 'Dofus', exact: true })
     await dofus.click()
     await expect(dofus).toHaveAttribute('aria-expanded', 'true')
     const panel = page.locator('#menu-dofus')
     // Los Dofus salen de la colección de guías de Dofus: los tres sembrados, en su orden.
-    await expect(panel.locator('.art-grid--eggs > li')).toHaveCount(3)
+    await expect(panel.locator('.sc-eggs > li')).toHaveCount(3)
+    expect((await panel.boundingBox())!.width).toBe(1440)
     // El que aún no tiene guía publicada no es un enlace.
     await expect(panel.locator('.egg-soon')).toHaveCount(1)
     await expect(panel.getByRole('link', { name: 'Jyfus' })).toHaveCount(0)
@@ -66,7 +60,7 @@ test.describe('cabecera', () => {
       'href',
       '/dofus-ocre',
     )
-    await expect(panel.getByRole('link', { name: 'Ver todas las guías de Dofus' })).toHaveAttribute(
+    await expect(panel.getByRole('link', { name: 'Ver todas las guías' })).toHaveAttribute(
       'href',
       '/guias-dofus',
     )
@@ -91,7 +85,7 @@ test.describe('cabecera', () => {
     await expect(page.locator('#menu-misiones')).toBeHidden()
   })
 
-  test('abrir un panel a mitad de página no la mueve', async ({ page }) => {
+  test('abrir una escena a mitad de página no la mueve', async ({ page }) => {
     await open(page)
     await page.evaluate(() => scrollTo({ top: 600, behavior: 'instant' }))
     const y = await page.evaluate(() => scrollY)
@@ -104,62 +98,84 @@ test.describe('cabecera', () => {
     expect(await page.evaluate(() => scrollY)).toBe(y)
   })
 
-  test('el panel de Dofus lleva, con el botón relleno, a todas las guías', async ({ page }) => {
+  test('con una escena abierta, pasar por otra sección la cambia y la marca la sigue', async ({
+    page,
+  }) => {
     await open(page)
-    await page.locator('.np[aria-controls="menu-dofus"]').click()
-    const panel = page.locator('#menu-dofus')
-    const guides = panel.getByRole('link', { name: 'Ver todas las guías de Dofus' })
-    await expect(guides).toHaveAttribute('href', '/guias-dofus')
-    await expectFilledButton(guides)
-    // Sin cuentas en este servidor, el Planificador no sale (cuentas-cabecera).
-    await expect(panel.getByRole('link', { name: 'Planificador' })).toHaveCount(0)
+    const [dofus, checklists] = ['dofus', 'checklists'].map((key) =>
+      page.locator(`.np[aria-controls="menu-${key}"]`),
+    )
+    // Sin ninguna abierta, el ratón solo no abre nada.
+    await dofus.hover()
+    await page.waitForTimeout(200)
+    await expect(page.locator('#menu-dofus')).toBeHidden()
+    await dofus.click()
+    await checklists.hover()
+    await expect(page.locator('#menu-checklists')).toBeVisible()
+    await expect(page.locator('#menu-dofus')).toBeHidden()
+    const gap = async () => {
+      const mark = (await page.locator('.site-hdr__mark').boundingBox())!
+      const button = (await checklists.boundingBox())!
+      return Math.abs(mark.x - button.x) + Math.abs(mark.width - button.width)
+    }
+    await expect.poll(gap).toBeLessThan(1)
+    // El fondo mide lo que la escena.
+    await expect
+      .poll(async () => (await page.locator('.scenes').boundingBox())!.height)
+      .toBeCloseTo((await page.locator('#menu-checklists').boundingBox())!.height, 0)
   })
 
-  test('Comunidad abre el Discord en otra pestaña, y pasa axe', async ({ page }) => {
+  test('Herramientas enlaza los juegos y el Discord, y pasa axe', async ({ page }) => {
     await open(page)
-    await page.getByRole('button', { name: 'Comunidad', exact: true }).click()
+    await page.getByRole('button', { name: 'Herramientas', exact: true }).click()
     const panel = page.locator('#menu-comunidad')
-    // Sin cuentas en este servidor, el Tablero y el Intercambio no salen (cuentas-cabecera).
-    await expect(panel.getByRole('link')).toHaveCount(1)
-    const discord = panel.getByRole('link', { name: /^Discord/ })
+    // Sin cuentas en este servidor, lo que las necesita no sale (cuentas-cabecera).
+    await expect(panel.getByRole('link')).toHaveCount(2)
+    await expect(panel.getByRole('link', { name: /^Juegos/ })).toHaveAttribute('href', '/juegos')
+    const discord = panel.getByRole('link', { name: /Discord/ })
     await expect(discord).toHaveAttribute('href', 'https://discord.gg/wgCxwd7b3r')
     await expect(discord).toHaveAttribute('target', '_blank')
     expect(await axe(page, '#menu-comunidad')).toEqual([])
   })
 
-  test('el «Ver todo» del panel de Misiones es el mismo botón relleno', async ({ page }) => {
+  test('Almanax pide sus días al abrirse, y pasa axe', async ({ page }) => {
+    const asked: string[] = []
+    page.on('request', (request) => {
+      if (request.url().includes('/api/almanax/')) asked.push(request.url())
+    })
     await open(page)
-    await page.locator('.np[aria-controls="menu-misiones"]').click()
-    const link = page.locator('#menu-misiones').getByRole('link', { name: 'Ver todo' })
-    await expect(link).toHaveClass(/all-link/)
-    await expectFilledButton(link)
+    expect(asked).toEqual([])
+    await page.getByRole('button', { name: 'Almanax', exact: true }).click()
+    const panel = page.locator('#menu-almanax')
+    await expect(panel.locator('.sc-days > *').first()).toBeVisible()
+    await expect.poll(() => asked.length).toBeGreaterThan(0)
+    await expect(panel.getByRole('link', { name: 'Abrir el Almanax' })).toHaveAttribute(
+      'href',
+      '/almanax',
+    )
+    expect(await axe(page, '#menu-almanax')).toEqual([])
   })
 
-  test('la ficha de cada panel es plana, sin degradado', async ({ page }) => {
-    await open(page)
-    for (const key of ['misiones', 'dofus', 'checklists', 'comunidad']) {
-      await page.locator(`.np[aria-controls="menu-${key}"]`).click()
-      const tile = page.locator(`#menu-${key} .panel__tile`)
-      await expect(tile).toHaveCSS('background-image', 'none')
-    }
-  })
-
-  test('con el teclado: Tab entra al panel y salir con Tab lo cierra', async ({ page }) => {
+  test('con el teclado: Tab entra a la escena y salir con Tab la cierra', async ({ page }) => {
     await open(page)
     const button = page.getByRole('button', { name: 'Misiones' })
     await button.focus()
     await page.keyboard.press('Enter')
     await expect(page.locator('#menu-misiones')).toBeVisible()
-    for (let i = 0; i < 12; i++) await page.keyboard.press('Tab')
+    const links = await page.locator('#menu-misiones a').count()
+    await page.keyboard.press('Tab')
+    await expect(page.locator('#menu-misiones a').first()).toBeFocused()
+    for (let i = 0; i < links; i++) await page.keyboard.press('Tab')
     await expect(page.locator('#menu-misiones')).toBeHidden()
   })
 
-  test('las flechas recorren los enlaces del panel abierto', async ({ page }) => {
+  test('las flechas recorren los enlaces de la escena abierta', async ({ page }) => {
     await open(page)
     const button = page.getByRole('button', { name: 'Dofus', exact: true })
     await button.focus()
     await page.keyboard.press('Enter')
     const links = page.locator('#menu-dofus a')
+    await expect(links.first()).toBeVisible()
     await page.keyboard.press('ArrowDown')
     await expect(links.nth(0)).toBeFocused()
     await page.keyboard.press('ArrowDown')
@@ -221,7 +237,7 @@ test.describe('cabecera', () => {
     await expect(dialog.getByRole('region', { name: 'Misiones' })).toHaveCount(0)
 
     // Cerrar y abrir no lo pide otra vez.
-    await dialog.getByRole('button', { name: 'Esc' }).click()
+    await dialog.getByRole('button', { name: 'Cerrar la búsqueda' }).click()
     await expect(dialog).toBeHidden()
     await page.keyboard.press('Control+k')
     await box.fill('seis pies')
@@ -297,7 +313,7 @@ test.describe('cabecera', () => {
     await expect(dialog.getByRole('status')).toContainText('No se pudieron cargar las misiones')
 
     await page.unroute(`**${INDEX}`)
-    await dialog.getByRole('button', { name: 'Esc' }).click()
+    await dialog.getByRole('button', { name: 'Cerrar la búsqueda' }).click()
     await expect(dialog).toBeHidden()
     await page.keyboard.press('Control+k')
     await expect(
@@ -319,82 +335,47 @@ test.describe('cabecera', () => {
     expect(slugs).not.toContain(draftGuide.slug)
   })
 
-  test('la píldora de búsqueda mide 44px de alto y hasta 30rem, con «Ctrl K» si cabe', async ({
+  test('la búsqueda es una lupa y, desde 1400px, dice su nombre y su atajo', async ({ page }) => {
+    await open(page)
+    const pill = page.getByRole('button', { name: 'Buscar Ctrl K' })
+    for (const [width, named] of [
+      [390, false],
+      [900, false],
+      [1200, false],
+      [1399, false],
+      [1400, true],
+      [1920, true],
+    ] as const) {
+      await page.setViewportSize({ width, height: 900 })
+      const box = (await pill.boundingBox())!
+      expect(box.height, `${width}px`).toBeGreaterThanOrEqual(44)
+      expect(box.width, `${width}px`).toBeGreaterThanOrEqual(44)
+      await expect(pill.locator('span')).toBeVisible({ visible: named })
+      await expect(pill.locator('kbd')).toBeVisible({ visible: named })
+    }
+  })
+
+  test('la búsqueda se abre bajo la barra, a todo lo ancho, con las secciones', async ({
     page,
   }) => {
     await open(page)
-    const rem = await page.evaluate(() =>
-      parseFloat(getComputedStyle(document.documentElement).fontSize),
-    )
-    const pill = page.locator('.spill')
-    const box = (await pill.boundingBox())!
-    expect(box.height).toBeGreaterThanOrEqual(44)
-    expect(box.width).toBeLessThanOrEqual(30 * rem + 0.5)
-    await expect(page.locator('.spill kbd')).toBeVisible()
-    // La pista sale solo si cabe entera junto a «Ctrl K»; si no, queda «Buscar», nunca cortada.
-    const hint = page.locator('.spill__hint')
-    // Ni por los lados ni por abajo, donde se perdería la cola de la «g».
-    const fits = () =>
-      page.$eval(
-        '.spill > span',
-        (span) => span.scrollWidth <= span.clientWidth && span.scrollHeight <= span.clientHeight,
-      )
-    await page.setViewportSize({ width: 1728, height: 900 })
-    await expect(hint).toBeVisible()
-    await expect(pill).toHaveText(/^Buscar misiones, logros, Dofus/)
-    expect(await fits()).toBe(true)
-    // Más estrecha se queda en «Buscar» y el atajo; justo desde 1200px, el atajo sale si cabe.
-    for (const width of [1536, 1440, 1366, 1200]) {
-      await page.setViewportSize({ width, height: 900 })
-      if (width > 1200) await expect(page.locator('.spill kbd')).toBeVisible()
-      await expect(pill).toHaveText(/^Buscar/)
-      expect(await fits(), `${width}px`).toBe(true)
-    }
-    // En la tableta (de 768 a 1199px) la píldora sigue, sin el atajo.
-    await page.setViewportSize({ width: 900, height: 900 })
-    await expect(pill).toBeVisible()
-    await expect(page.locator('.spill kbd')).toBeHidden()
-    await expect(page.getByRole('button', { name: 'Buscar (Ctrl K)' })).toBeHidden()
-  })
-
-  test('de 1200 a 1535px los dibujos del menú ceden su sitio a la búsqueda', async ({ page }) => {
-    await open(page)
-    const icons = page.locator('.np__i')
-    for (const [width, shown] of [
-      [1200, 0],
-      [1535, 0],
-      [1536, 6],
-    ] as const) {
-      await page.setViewportSize({ width, height: 900 })
-      await expect(icons.filter({ visible: true })).toHaveCount(shown)
-    }
+    await page.getByRole('button', { name: 'Buscar Ctrl K' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Buscar en el sitio' })
+    const bar = (await page.locator('.site-hdr').boundingBox())!
+    // El diálogo entra subiendo: se mide cuando ha llegado.
+    await expect.poll(async () => (await dialog.boundingBox())!.y).toBe(bar.height)
+    expect((await dialog.boundingBox())!.width).toBe(1440)
+    await expect(
+      dialog.getByRole('region', { name: 'Ir a' }).getByRole('link', { name: 'Checklists' }),
+    ).toHaveAttribute('href', '/checklists')
+    expect(await axe(page, '#buscar')).toEqual([])
   })
 
   // React precarga cada imagen sin carga diferida, se vea o no: competían con la primera pintura.
-  test('los dibujos del menú no se precargan', async ({ request }) => {
+  test('los dibujos de las escenas y del menú del móvil no se precargan', async ({ request }) => {
     const html = await (await request.get(url)).text()
-    expect(html).toContain('class="np__i"')
-    // La ficha de los juegos solo está en el menú.
-    expect(html).toContain('/img/juegos/ficha.webp')
-    expect(html).not.toMatch(/<link rel="preload"[^>]*ficha\.webp/)
-  })
-
-  test('la búsqueda abierta desde el panel de Misiones devuelve el foco a su botón', async ({
-    page,
-  }) => {
-    await open(page)
-    const misiones = page.getByRole('button', { name: 'Misiones', exact: true })
-    await misiones.click()
-    await page
-      .locator('#menu-misiones')
-      .getByRole('button', { name: /Buscar una misión/ })
-      .click()
-    const search = page.getByRole('dialog', { name: 'Buscar en el sitio' })
-    await expect(search).toBeVisible()
-    await expect(page.locator('#menu-misiones')).toBeHidden()
-    await page.keyboard.press('Escape')
-    await expect(search).toBeHidden()
-    await expect(misiones).toBeFocused()
+    expect(html).toContain('data-scene="almanax"')
+    expect(html).not.toMatch(/<link rel="preload"[^>]*(inicio|juegos|dofus)\//)
   })
 
   test('los atajos de la búsqueda no abren nada con otro diálogo abierto', async ({ page }) => {
@@ -419,19 +400,28 @@ test.describe('cabecera', () => {
         probe.style.color = 'var(--color-bar)'
         header.append(probe)
         const barColor = getComputedStyle(probe).color
-        probe.style.color = 'var(--color-line)'
-        const lineColor = getComputedStyle(probe).color
+        probe.style.color = 'var(--color-bg)'
+        const pageColor = getComputedStyle(probe).color
         probe.remove()
         return {
           opacity: before.opacity,
           background: before.backgroundColor === barColor,
-          border: before.borderBottomColor === lineColor && before.borderBottomWidth === '1px',
+          // Del color de la página: la escena sale de ella.
+          page: before.backgroundColor === pageColor,
+          border: before.borderBottomWidth,
           blur: before.backdropFilter,
           shadow: before.boxShadow,
           radius: before.borderTopLeftRadius,
         }
       })
-    const flat = { opacity: '1', background: true, border: true, blur: 'none', shadow: 'none' }
+    const flat = {
+      opacity: '1',
+      background: true,
+      page: true,
+      border: '0px',
+      blur: 'none',
+      shadow: 'none',
+    }
     expect(await bar()).toMatchObject({ ...flat, radius: '0px' })
     // Al bajar no cambia nada.
     await page.mouse.wheel(0, 800)
@@ -439,7 +429,7 @@ test.describe('cabecera', () => {
     expect(await bar()).toMatchObject({ ...flat, radius: '0px' })
   })
 
-  test('la sección en la que estás toma su color en el menú', async ({ page }) => {
+  test('la sección en la que estás se distingue en la barra', async ({ page }) => {
     const pages: [string, string | null][] = [
       ['/', null],
       [`/${seedGuide.slug}`, 'misiones'],
@@ -449,7 +439,8 @@ test.describe('cabecera', () => {
       [`/${seedDofus.ocre.slug}`, 'dofus'],
       ['/checklists', 'checklists'],
       [`/${seedChecklists.nebuloso.slug}`, 'checklists'],
-      ['/juegos', 'juegos'],
+      // Juegos es una de las herramientas.
+      ['/juegos', 'comunidad'],
       ['/almanax', 'almanax'],
       [`/${seedPages.emotes.slug}`, null],
     ]
@@ -458,16 +449,16 @@ test.describe('cabecera', () => {
       const colors = await page.locator('.site-nav__item').evaluateAll((items) =>
         items.map((item) => {
           const probe = document.createElement('i')
-          probe.style.color = 'var(--color-section)'
+          probe.style.color = 'var(--color-accent)'
           item.append(probe)
-          const section = getComputedStyle(probe).color
+          const accent = getComputedStyle(probe).color
           probe.remove()
           const np = item.querySelector('.np')!
-          return [item.getAttribute('data-section'), getComputedStyle(np).color === section]
+          return [item.getAttribute('data-section'), getComputedStyle(np).color === accent]
         }),
       )
       expect(colors, path).toEqual(
-        ['misiones', 'dofus', 'checklists', 'comunidad', 'juegos', 'almanax'].map((key) => [
+        ['misiones', 'dofus', 'checklists', 'comunidad', 'almanax'].map((key) => [
           key,
           key === current,
         ]),
@@ -475,9 +466,7 @@ test.describe('cabecera', () => {
     }
   })
 
-  test('el menú va en Lexend 600 y en tinta; al pasar, en el color de la sección', async ({
-    page,
-  }) => {
+  test('el menú va en Lexend 700 y en tinta; al pasar, en el acento', async ({ page }) => {
     await page.goto('/')
     const item = page.locator('.site-nav__item[data-section="dofus"]')
     const np = item.locator('> .np')
@@ -486,7 +475,7 @@ test.describe('cabecera', () => {
         const s = getComputedStyle(el)
         return { family: s.fontFamily.split(',')[0].replaceAll('"', ''), weight: s.fontWeight }
       })
-    expect(await look()).toEqual({ family: 'Lexend', weight: '600' })
+    expect(await look()).toEqual({ family: 'Lexend', weight: '700' })
     const color = (expr: string) =>
       item.evaluate((el, value) => {
         const probe = document.createElement('i')
@@ -498,7 +487,7 @@ test.describe('cabecera', () => {
       }, expr)
     await expect(np).toHaveCSS('color', await color('var(--color-ink)'))
     await np.hover()
-    await expect(np).toHaveCSS('color', await color('var(--color-section)'))
+    await expect(np).toHaveCSS('color', await color('var(--color-accent)'))
   })
 
   for (const mode of MODES) {
@@ -510,6 +499,8 @@ test.describe('cabecera', () => {
       await context.addCookies([{ name: 'ta-mode', value: mode, url: baseURL! }])
       await open(page)
       await page.getByRole('button', { name: 'Dofus', exact: true }).click()
+      // La escena entra con un fundido: a medio aparecer no pasaría el contraste.
+      await expect(page.locator('#menu-dofus')).toHaveCSS('opacity', '1')
       expect(await axe(page, 'body > header')).toEqual([])
       expect(await axe(page, 'body > footer')).toEqual([])
     })
@@ -557,8 +548,7 @@ test.describe('cabecera', () => {
         })
       const spill = await look('.spill')
       expect(spill.background).toBe(spill.tokens.chip)
-      expect(spill.border).toBe('rgba(0, 0, 0, 0)')
-      expect(spill.radius).toBeCloseTo(0.625)
+      expect(spill.radius).toBeGreaterThan(1.25)
       const track = await look('.mode-switch [data-part="track"]')
       expect(track.background).toBe(track.tokens.surface)
       // El borde de un control, más fuerte que --color-line (3:1 sobre la barra, más abajo).
@@ -594,8 +584,9 @@ test.describe('cabecera', () => {
           }
         })
       expect(well).toEqual({ box: 'rgba(0, 0, 0, 0)', fill: chip, border: '2px', rotate: '45deg' })
-      await page.getByRole('button', { name: 'Misiones', exact: true }).click()
-      expect(await fill('#menu-misiones .site-well')).toBe(chip)
+      await page.keyboard.press('Control+k')
+      await expect(page.locator('#buscar .site-well').first()).toBeVisible()
+      expect(await fill('#buscar .site-well')).toBe(chip)
     })
   }
 })
@@ -603,13 +594,18 @@ test.describe('cabecera', () => {
 test.describe('cabecera a 1200px, donde aparece el menú', () => {
   test.use({ viewport: { width: 1200, height: 800 } })
 
-  test('ningún panel se sale de la pantalla', async ({ page }) => {
+  test('ninguna escena se sale de la pantalla ni la desborda', async ({ page }) => {
     await open(page)
     for (const key of ['misiones', 'dofus', 'checklists', 'comunidad']) {
       await page.locator(`.np[aria-controls="menu-${key}"]`).click()
+      await expect(page.locator(`#menu-${key}`)).toBeVisible()
       const box = (await page.locator(`#menu-${key}`).boundingBox())!
       expect(box.x, key).toBeGreaterThanOrEqual(0)
       expect(box.x + box.width, key).toBeLessThanOrEqual(1200)
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+        key,
+      ).toBe(0)
       await page.keyboard.press('Escape')
     }
   })
@@ -631,39 +627,25 @@ for (const width of [1120, 1200, 1280, 1440, 1600]) {
 }
 
 // Ningún grupo de la cabecera pisa a otro a ningún ancho, ni el texto más ancho de Linux (CI,
-// unos 9px más que en macOS) los junta: entre el logo y el menú, la búsqueda y los botones queda
-// al menos el hueco de la rejilla. La búsqueda va centrada hasta 1199px; desde 1200px, junto a
-// los botones, y mide lo que le deja el menú.
-for (const width of [
-  768, 900, 1024, 1199, 1200, 1240, 1280, 1366, 1440, 1500, 1535, 1536, 1600, 1728, 1920, 2400,
-]) {
-  test(`a ${width}px la cabecera no se pisa y la búsqueda está en su sitio`, async ({ page }) => {
+// unos 9px más que en macOS) los junta: entre el logo o el menú y los botones queda un hueco.
+for (const width of [768, 1024, 1199, 1200, 1280, 1366, 1399, 1400, 1440, 1536, 1920, 2400]) {
+  test(`a ${width}px la cabecera no se pisa`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     await open(page)
     const m = await page.evaluate(() => {
       const visible = (el: Element) => el.getBoundingClientRect().width > 0
-      const right = (el: Element) => el.getBoundingClientRect().right
-      const left = (el: Element) => el.getBoundingClientRect().left
       const nav = document.querySelector('.site-nav')!
       const end = visible(nav) ? nav : document.querySelector('.site-hdr .lockup')!
       const act = [...document.querySelector('.site-hdr__act')!.children].filter(visible)
-      const pill = document.querySelector('.site-hdr .spill')!
       return {
-        leftEnd: right(end),
-        pillLeft: left(pill),
-        pillRight: right(pill),
-        actLeft: left(act[0]!),
-        actRight: Math.max(...act.map(right)),
-        center: (left(pill) + right(pill)) / 2,
+        leftEnd: end.getBoundingClientRect().right,
+        actLeft: act[0]!.getBoundingClientRect().left,
+        actRight: Math.max(...act.map((el) => el.getBoundingClientRect().right)),
       }
     })
-    expect(m.leftEnd).toBeLessThanOrEqual(m.pillLeft - 8)
-    expect(m.pillRight).toBeLessThanOrEqual(m.actLeft - 8)
+    expect(m.leftEnd).toBeLessThanOrEqual(m.actLeft - 16)
     expect(m.actRight).toBeLessThanOrEqual(frame(width).right + 0.5)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
-    if (width >= 1200) expect(m.actLeft - m.pillRight).toBeLessThanOrEqual(24)
-    // A 768px ni 20rem caben centrados: se corre lo justo.
-    else if (width >= 900) expect(Math.abs(m.center - width / 2)).toBeLessThanOrEqual(2)
   })
 }
 
@@ -746,15 +728,16 @@ test.describe('los controles de la cabecera', () => {
 })
 
 test.describe('cabecera en una pantalla baja', () => {
-  test.use({ viewport: { width: 1440, height: 560 } })
+  test.use({ viewport: { width: 1440, height: 420 } })
 
-  test('el panel no pasa del borde inferior y se desplaza por dentro', async ({ page }) => {
+  test('la escena no pasa del borde inferior y se desplaza por dentro', async ({ page }) => {
     await open(page)
-    await page.getByRole('button', { name: 'Dofus', exact: true }).click()
-    const panel = page.locator('#menu-dofus')
+    await page.getByRole('button', { name: 'Misiones', exact: true }).click()
+    const panel = page.locator('#menu-misiones')
+    await expect(panel).toBeVisible()
     const box = (await panel.boundingBox())!
-    expect(box.y + box.height).toBeLessThanOrEqual(560)
-    const last = panel.getByRole('link', { name: 'Ver todas las guías de Dofus' })
+    expect(box.y + box.height).toBeLessThanOrEqual(420)
+    const last = panel.getByRole('link').last()
     await last.scrollIntoViewIfNeeded()
     await expect(last).toBeInViewport()
   })
@@ -807,21 +790,24 @@ test.describe('cabecera en el móvil', () => {
     await burger.click()
     const sheet = page.getByRole('dialog', { name: 'Menú' })
     await expect(sheet).toBeVisible()
-    // Llega abierta Comunidad, y abrir otra la cierra.
-    const community = sheet.getByRole('button', { name: /^Comunidad/ })
-    await expect(community).toHaveAttribute('aria-expanded', 'true')
-    await expect(sheet.locator('#sheet-comunidad').getByRole('link')).toBeVisible()
+    // Llega con todas cerradas, y abrir una cierra la otra.
+    await expect(sheet.locator('[aria-expanded="true"]')).toHaveCount(0)
+    const tools = sheet.getByRole('button', { name: /^Herramientas/ })
+    await tools.click()
+    await expect(tools).toHaveAttribute('aria-expanded', 'true')
+    await expect(sheet.getByRole('link', { name: /^Juegos/ })).toBeVisible()
     const dofus = sheet.getByRole('button', { name: /^Dofus/ })
-    await expect(dofus).toHaveAttribute('aria-expanded', 'false')
     await dofus.click()
     await expect(dofus).toHaveAttribute('aria-expanded', 'true')
-    await expect(community).toHaveAttribute('aria-expanded', 'false')
-    await expect(sheet.getByRole('link', { name: 'Dofus Ocre' })).toBeVisible()
-    await expect(sheet.getByRole('link', { name: 'Ver todas las guías de Dofus' })).toBeVisible()
-    // La que se cierra termina de irse: a medio apagar no pasaría el contraste.
+    await expect(tools).toHaveAttribute('aria-expanded', 'false')
     await expect(sheet.locator('#sheet-comunidad')).toBeHidden()
+    await expect(sheet.getByRole('link', { name: 'Dofus Ocre' })).toBeVisible()
+    await expect(sheet.getByRole('link', { name: 'Ver todas las guías' })).toBeVisible()
     // Clases y Mazmorras («Próximamente») tampoco salen en el menú del móvil.
     for (const name of ['Clases', 'Mazmorras']) await expect(sheet.getByText(name)).toHaveCount(0)
+    // Lo que no es una sección, debajo.
+    for (const name of ['Premium', 'Novedades'])
+      await expect(sheet.getByRole('link', { name, exact: true })).toBeVisible()
     expect(await axe(page, '#site-sheet')).toEqual([])
 
     await page.keyboard.press('Escape')
@@ -836,48 +822,22 @@ test.describe('cabecera en el móvil', () => {
     await open(page)
     await page.getByRole('button', { name: 'Menú' }).click()
     const sheet = page.getByRole('dialog', { name: 'Menú' })
-    // La de Misiones es corta: se abre la de Checklists, la más alta de esta base.
-    await sheet.getByRole('button', { name: /^Checklists/ }).click()
-    const community = sheet.getByRole('button', { name: /^Comunidad/ })
-    await community.click()
-    await expect(sheet.locator('#sheet-checklists')).toBeHidden()
-    await expect(community).toBeInViewport({ ratio: 1 })
-  })
-
-  test('en una pantalla táctil, el menú no enseña el atajo de teclado', async ({
-    browser,
-    baseURL,
-  }) => {
-    const context = await browser.newContext({
-      baseURL,
-      viewport: { width: 390, height: 844 },
-      hasTouch: true,
-      isMobile: true,
-    })
-    const touch = await context.newPage()
-    await open(touch)
-    await touch.getByRole('button', { name: 'Menú' }).click()
-    const sheet = touch.getByRole('dialog', { name: 'Menú' })
     await sheet.getByRole('button', { name: /^Misiones/ }).click()
-    const search = sheet.getByRole('button', { name: /Buscar una misión/ })
-    await expect(search).toBeVisible()
-    await expect(search.locator('kbd')).toBeHidden()
-    await context.close()
+    const tools = sheet.getByRole('button', { name: /^Herramientas/ })
+    await tools.click()
+    await expect(sheet.locator('#sheet-misiones')).toBeHidden()
+    await expect(tools).toBeInViewport({ ratio: 1 })
   })
 
-  test('la búsqueda abierta desde el menú devuelve el foco a la hamburguesa', async ({ page }) => {
+  test('en el móvil la búsqueda se abre desde la lupa y le devuelve el foco', async ({ page }) => {
     await open(page)
-    const burger = page.getByRole('button', { name: 'Menú' })
-    await burger.click()
-    const sheet = page.getByRole('dialog', { name: 'Menú' })
-    await sheet.getByRole('button', { name: /^Misiones/ }).click()
-    await sheet.getByRole('button', { name: /Buscar una misión/ }).click()
+    const button = page.getByRole('button', { name: 'Buscar Ctrl K' })
+    await button.click()
     const search = page.getByRole('dialog', { name: 'Buscar en el sitio' })
     await expect(search).toBeVisible()
-    await expect(page.getByRole('dialog', { name: 'Menú' })).toBeHidden()
     await page.keyboard.press('Escape')
     await expect(search).toBeHidden()
-    await expect(burger).toBeFocused()
+    await expect(button).toBeFocused()
   })
 
   test('el logo del menú lleva a la portada y cierra el menú', async ({ page }) => {
@@ -907,7 +867,7 @@ test.describe('cabecera a 320px con el dedo', () => {
   test('los botones miden 44px y la barra no desborda', async ({ page }) => {
     await open(page)
     expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true)
-    for (const name of ['Buscar (Ctrl K)', /^Apariencia: /, 'Menú']) {
+    for (const name of ['Buscar Ctrl K', /^Apariencia: /, 'Menú']) {
       const box = (await page.getByRole('button', { name }).boundingBox())!
       expect(box.width, String(name)).toBeGreaterThanOrEqual(44)
       expect(box.height, String(name)).toBeGreaterThanOrEqual(44)
@@ -1066,7 +1026,7 @@ test.describe('pie', () => {
   test('ningún icono del juego se pinta más grande que su archivo', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await open(page)
-    for (const key of ['misiones', 'dofus', 'checklists', 'comunidad']) {
+    for (const key of ['dofus', 'checklists', 'comunidad']) {
       await page.locator(`.np[aria-controls="menu-${key}"]`).click()
       const panel = page.locator(`#menu-${key}`)
       for (const img of await panel.locator('img').all()) {

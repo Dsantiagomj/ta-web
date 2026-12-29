@@ -320,32 +320,31 @@ test.describe('checklists en el menú', () => {
   test.describe('escritorio', () => {
     test.use({ viewport: { width: 1440, height: 900 } })
 
-    test('el panel de Checklists lista las tres primeras checklists y lleva a su índice', async ({
-      page,
-    }) => {
+    test('la escena de Checklists enseña su reparto y lleva a su índice', async ({ page }) => {
       await ready(page, '/')
       await page
         .getByRole('navigation', { name: 'Principal' })
         .getByRole('button', { name: 'Checklists', exact: true })
         .click()
       const panel = page.locator('#menu-checklists')
-      // Las tres primeras del menú (por orden y nombre): Silvestre, Almas del Ocre e Hielos.
-      await expect(panel.locator('.chk > li')).toHaveCount(3)
+      // El reparto de la portada, en su orden: solo las que tienen enlace.
+      await expect(panel.locator('.sc-cast b')).toHaveText([
+        /^Dofus Silvestre/,
+        'Rush de todos los Dofus',
+        'Dofus de los Hielos',
+        /^Dofus Ocre/,
+        'Dofus Nebuloso',
+      ])
       await expect(
         panel.getByRole('link', { name: new RegExp(menuPublished.name) }),
       ).toHaveAttribute('href', `/${menuPublished.slug}`)
-      await expect(panel.getByRole('link', { name: new RegExp(cl.legacy.name) })).toHaveAttribute(
-        'href',
-        cl.legacy.legacyHref,
-      )
       // El lector de pantalla oye que abre la web anterior.
       await expect(
         panel.getByRole('link', {
-          name: /Almas del Ocre \(en preparación: se abre en la web anterior\)/,
+          name: 'Dofus Ocre (en preparación: se abre en la web anterior)',
         }),
-      ).toHaveCount(1)
-      // Nebuloso y Jyfus van después: solo en el índice.
-      await expect(panel).not.toContainText(cl.published.name)
+      ).toHaveAttribute('href', cl.legacy.legacyHref)
+      // Una que no está en el reparto, solo en el índice.
       await expect(panel).not.toContainText(cl.preparing.name)
       expect(await axe(page, '#menu-checklists')).toEqual([])
 
@@ -379,18 +378,15 @@ test.describe('checklists en el menú', () => {
   test.describe('móvil', () => {
     test.use({ viewport: { width: 390, height: 844 } })
 
-    test('el menú del móvil lista las tres primeras checklists y lleva a su índice', async ({
-      page,
-    }) => {
+    test('el menú del móvil enseña el mismo reparto y lleva al índice', async ({ page }) => {
       await ready(page, '/')
       await page.getByRole('button', { name: 'Menú' }).click()
       const sheet = page.getByRole('dialog', { name: 'Menú' })
       await sheet.getByRole('button', { name: /^Checklists/ }).click()
-      await expect(sheet.locator('#sheet-checklists .chk > li')).toHaveCount(3)
+      await expect(sheet.locator('#sheet-checklists .sc-cast > li')).toHaveCount(5)
       await expect(
         sheet.getByRole('link', { name: new RegExp(menuPublished.name) }),
       ).toHaveAttribute('href', `/${menuPublished.slug}`)
-      await expect(sheet).not.toContainText(cl.published.name)
       const all = sheet.getByRole('link', { name: 'Ver todas las checklists' })
       await expect(all).toHaveAttribute('href', '/checklists')
       expect(await axe(page, '#site-sheet')).toEqual([])

@@ -1,5 +1,5 @@
 // Las páginas propias de la web que no salen de una colección: las de la búsqueda (DESIGN.md,
-// Layout: Search) y los sitios de Comunidad (Layout: Header). Son los juegos, el planificador, Premium,
+// Layout: Search) y los sitios de Herramientas (Layout: Header). Son los juegos, el planificador, Premium,
 // las novedades, el tablero y los intercambios. Solo lo usa el servidor: la cabecera las recibe
 // ya en su índice.
 import { boardPageStrings } from '@/components/board/page-strings'
@@ -17,7 +17,6 @@ import { tradesEnabled } from '@/lib/trades/flag'
 
 import { BOARD, TRADES } from './account-links'
 import { type NavLink, openSections, type Section } from './nav'
-import { siteShellStrings } from './strings'
 
 type Env = Record<string, string | undefined>
 
@@ -47,18 +46,17 @@ export function ownPages(env: Env): PageNavItem[] {
 
 /**
  * Las secciones del menú como páginas, para la portada y /buscar, que no tienen el menú a mano.
- * Las «Próximamente» y Comunidad no tienen página: no se buscan.
+ * Las «Próximamente» y Herramientas no tienen página: no se buscan.
  */
 export const sectionPages = (sections: Section[]): PageNavItem[] =>
   openSections(sections).map(({ title, href }) => page(title, href))
 
 /**
- * Los sitios de Comunidad, para el menú y el pie: el Tablero y el Intercambio de almas, si están
- * encendidos en este entorno. El Discord va aparte: su enlace es de «Ajustes del sitio».
+ * Los sitios de Herramientas que dependen del entorno, para la cabecera y el pie: el Tablero y el
+ * Intercambio de almas, si están encendidos.
  */
 export function communityPlaces(env: Env): NavLink[] {
   if (membersMode(env) !== 'on') return []
-  const { board, trades } = siteShellStrings.community
   return [
     ...(boardEnabled(env)
       ? [
@@ -66,7 +64,6 @@ export function communityPlaces(env: Env): NavLink[] {
             name: boardPageStrings.title,
             href: BOARD,
             image: { src: '/img/game/tablero.webp', size: 64 },
-            description: board,
           },
         ]
       : []),
@@ -76,7 +73,6 @@ export function communityPlaces(env: Env): NavLink[] {
             name: tradesPageStrings.title,
             href: TRADES,
             image: { src: '/img/game/piedras-de-alma/gigantesca.webp', size: 64 },
-            description: trades,
           },
         ]
       : []),

@@ -3,6 +3,8 @@ import type { SearchType } from './nav'
 // Los textos de los resultados de la búsqueda (AGENTS.md, Language). Solo los usan
 // search.ts y SearchList.tsx, que las islas cargan con import() al abrir la búsqueda.
 export const searchResultStrings = {
+  /** Lo que se ve antes de escribir. */
+  mostRead: 'Lo más leído',
   goTo: 'Ir a',
   none: (q: string) => `No encontramos nada con «${q}». Prueba con otra palabra.`,
   count: (n: number) => (n === 1 ? '1 misión' : `${n} misiones`),

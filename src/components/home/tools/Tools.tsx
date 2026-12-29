@@ -106,7 +106,7 @@ const PauseOrResume = () => (
   </>
 )
 
-/** Las cuentas abiertas a todos y las rutas de Comunidad encendidas en este entorno. */
+/** Las cuentas abiertas a todos y las rutas del tablero y los intercambios encendidas en este entorno. */
 interface Open {
   planner: boolean
   places: readonly string[]

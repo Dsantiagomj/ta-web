@@ -8,21 +8,19 @@ import { DEFAULT_THEME, type Mode, type Theme } from '@/lib/theme/theme'
 import { AccountSlot } from './AccountSlot'
 import { HeaderIsland } from './HeaderIsland'
 import { MenuIcon, SearchIcon } from './icons'
-import { Panel } from './MenuPanel'
-import { accent, hasPanel, type MenuData, menuSections } from './menu-sections'
-import { Sheet } from './MenuSheet'
+import { hasPanel, type MenuData, menuSections } from './menu-sections'
 import { type Section, SECTIONS, searchIndex } from './nav'
-import { StaticImg } from './StaticImg'
+import { Scene, sceneKeys, ScenePlaces } from './scenes/Scene'
+import { Sheet } from './scenes/Sheet'
 import { siteShellStrings as s } from './strings'
 import './site.css'
 
 /**
- * La cabecera de todo el sitio (DESIGN.md, Layout: Header): el logo Sello, un desplegable
- * por sección con su ficha y su arte, en el orden y con los nombres de «Navegación» (sin las
- * «Próximamente»; Juegos es un enlace a su página), la búsqueda con Ctrl K a su lado,
- * «Apariencia» (tema y modo en un desplegable) y, por debajo de 1200px, el menú del móvil. El
- * Ko-fi ya no va aquí: quedan el flotante y el del pie. Todo se pinta en el servidor; la isla
- * abre y cierra los paneles, el menú y la búsqueda.
+ * La cabecera de todo el sitio (docs/agents/design/shell.md, Header): el logo, las secciones de
+ * «Navegación» en su orden y con sus nombres (sin las «Próximamente»), la búsqueda, «Apariencia»,
+ * la cuenta y, por debajo de 1200px, el menú del móvil. Cada sección abre bajo la barra una escena
+ * del juego con lo suyo. Todo se pinta en el servidor; la isla abre la búsqueda y el menú, y las
+ * escenas llegan con scenes/scenes-ui.ts la primera vez que se usan.
  */
 export function SiteHeader({
   pages = [],
@@ -30,8 +28,8 @@ export function SiteHeader({
   initialTheme = DEFAULT_THEME,
   sections = SECTIONS,
   accounts = 'off',
-  ...data
-}: MenuData & {
+  ...rest
+}: Omit<MenuData, 'sections'> & {
   /** Las páginas sueltas, solo para la búsqueda (loadPageNav). */
   pages?: PageNavItem[]
   initialMode: Mode
@@ -46,6 +44,7 @@ export function SiteHeader({
    */
   accounts?: MembersMode
 }) {
+  const data = { sections, ...rest }
   return (
     <>
       <a className="skip-link" href="#contenido">
@@ -53,71 +52,40 @@ export function SiteHeader({
       </a>
       <header className="site-hdr" data-site-header>
         <div className="site-hdr__in">
-          <div className="site-hdr__l">
-            <Lockup />
-            <nav className="site-nav" aria-label={s.nav}>
-              <ul role="list">
-                {menuSections(sections).map((sec) => {
-                  const icon = (
-                    <StaticImg
-                      className="np__i"
-                      src={sec.icon.src}
-                      width={22}
-                      height={22}
-                      alt=""
-                      loading="lazy"
-                    />
-                  )
-                  return (
-                    <li
-                      key={sec.key}
-                      className="site-nav__item"
-                      data-section={sec.key}
-                      style={accent(sec)}
-                    >
-                      {hasPanel(sec) ? (
-                        <>
-                          <button
-                            type="button"
-                            className="np"
-                            aria-expanded="false"
-                            aria-controls={`menu-${sec.key}`}
-                          >
-                            {icon}
-                            {sec.label}
-                            <ChevronIcon className="np__c" />
-                          </button>
-                          <Panel sec={sec} {...data} />
-                        </>
-                      ) : (
-                        <a className="np" href={sec.href}>
-                          {icon}
-                          {sec.label}
-                        </a>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-            </nav>
-          </div>
-          {/* La búsqueda, en el centro de la barra hasta 1200px y junto a las acciones desde ahí
-              (site.css, .site-hdr__in). */}
-          <div className="site-hdr__c">
-            <button type="button" className="spill" data-open-search>
-              <SearchIcon />
-              <span>
-                {s.search}
-                <span className="spill__hint" aria-hidden="true">
-                  {s.searchPillHint}
-                </span>
-              </span>
-              <kbd>{s.searchShortcut}</kbd>
-            </button>
-          </div>
+          <Lockup />
+          <nav className="site-nav" aria-label={s.nav}>
+            <ul role="list">
+              {menuSections(sections).map((sec) => (
+                <li key={sec.key} className="site-nav__item" data-section={sec.key}>
+                  {hasPanel(sec) ? (
+                    <>
+                      <button
+                        type="button"
+                        className="np"
+                        aria-expanded="false"
+                        aria-controls={`menu-${sec.key}`}
+                        data-opens={sec.key}
+                      >
+                        {sec.label}
+                        <ChevronIcon />
+                      </button>
+                      <Scene sec={sec} {...data} />
+                    </>
+                  ) : (
+                    <a className="np" href={sec.href}>
+                      {sec.label}
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </nav>
           <div className="site-hdr__act">
-            <button type="button" className="ib sbtn" aria-label={s.searchLabel} data-open-search>
+            <button type="button" className="spill" aria-label={s.searchLabel} data-open-search>
               <SearchIcon />
+              <span>{s.search}</span>
+              {/* Con un espacio: el nombre del botón es lo que se lee en él. */}{' '}
+              <kbd>{s.searchShortcut}</kbd>
             </button>
             <ThemePicker initialTheme={initialTheme} initialMode={initialMode} />
             {accounts !== 'off' && <AccountSlot mode={accounts} />}
@@ -133,8 +101,11 @@ export function SiteHeader({
             </button>
           </div>
         </div>
+        <i className="site-hdr__mark" aria-hidden="true" />
+        <ScenePlaces keys={sceneKeys(sections)} />
       </header>
-      <Sheet sections={sections} {...data} />
+      <div className="site-veil" aria-hidden="true" />
+      <Sheet signUp={accounts === 'on'} {...data} />
       <HeaderIsland index={searchIndex(data.dofus, data.checklists, pages, sections)} />
     </>
   )

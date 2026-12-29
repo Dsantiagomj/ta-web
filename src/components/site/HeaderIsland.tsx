@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { runModeScript } from '@/lib/theme/mode-shell'
 
-import { DoorIcon, SearchIcon } from './icons'
+import { CloseIcon, DoorIcon, SearchIcon } from './icons'
 import type { SearchEntry } from './nav'
 import type { GuidesState, SiteEntries } from './search'
 import { searchDialogStrings } from './search-strings'
@@ -20,49 +20,16 @@ const openers: { sheet: HTMLElement | null; search: HTMLElement | null } = {
 /** El selector de tema (picker-ui.ts): se carga la primera vez que se usa su botón. */
 const themePicker = () => import('../theme-picker/picker-ui')
 
-/** Abre o cierra lo que manda un botón: el panel del menú o la sección del menú del móvil. */
-function setOpen(button: Element, open: boolean) {
-  button.setAttribute('aria-expanded', String(open))
-  document
-    .getElementById(button.getAttribute('aria-controls') ?? '')
-    ?.toggleAttribute('hidden', !open)
-}
-
-/** Cierra los abiertos de ese tipo de botón (los del menú, si no se dice) menos `except`. */
-function closePanels(except?: Element, restore = false, kind = 'np') {
-  for (const button of document.querySelectorAll<HTMLElement>(`.${kind}[aria-expanded="true"]`)) {
-    if (button === except) continue
-    setOpen(button, false)
-    if (restore) button.focus()
-  }
-}
-
-const PANEL_KEYS = ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End']
-
 /**
- * Flechas, Inicio y Fin dentro del panel abierto (DESIGN.md, Dropdown panel): desde su
- * botón, abajo entra al primer enlace; dentro, recorren sus enlaces y botones en orden.
+ * Las escenas de la barra y las franjas del menú (scenes-ui.ts): se cargan la primera vez que el
+ * ratón o el foco llegan a la barra, o al abrir el menú.
  */
-function movePanelFocus(event: KeyboardEvent, button: HTMLButtonElement) {
-  if (!PANEL_KEYS.includes(event.key)) return
-  const panel = document.getElementById(button.getAttribute('aria-controls') ?? '')
-  if (!panel) return
-  const items = [...panel.querySelectorAll<HTMLElement>('a[href], button')]
-  const at = items.indexOf(document.activeElement as HTMLElement)
-  if (at === -1 && document.activeElement !== button) return
-  if (items.length === 0) return
-  event.preventDefault()
-  const last = items.length - 1
-  const next =
-    event.key === 'Home'
-      ? 0
-      : event.key === 'End'
-        ? last
-        : ['ArrowDown', 'ArrowRight'].includes(event.key)
-          ? Math.min(at + 1, last)
-          : Math.max(at - 1, 0)
-  items[next].focus()
-}
+let scenes: typeof import('./scenes/scenes-ui') | undefined
+const loadScenes = () =>
+  import('./scenes/scenes-ui').then((ui) => {
+    ui.start(document.querySelector<HTMLElement>('[data-site-header]')!)
+    return (scenes = ui)
+  })
 
 /** El atajo no salta mientras se escribe en un campo. */
 const typing = (target: EventTarget | null) =>
@@ -71,8 +38,8 @@ const typing = (target: EventTarget | null) =>
 
 /**
  * La isla de la cabecera (DESIGN.md, Layout: Header y Search dialog). Escucha con
- * delegación: abre y cierra los paneles del menú (Esc, clic fuera o el foco que sale los
- * cierran), el menú del móvil y sus secciones, y la búsqueda (Ctrl K o /). La búsqueda
+ * delegación: abre las escenas de la barra (scenes/scenes-ui.ts, que las cierra), el menú del móvil
+ * y sus franjas, y la búsqueda (Ctrl K o /). La búsqueda
  * encuentra lo que enlaza el menú, las guías de misiones, las páginas de logro publicadas y
  * los metalogros. La primera vez que
  * se abre (nunca al cargar la página) carga con import() la búsqueda y sus resultados
@@ -126,7 +93,7 @@ export function HeaderIsland({ index }: { index: SearchEntry[] }) {
     const openSearch = (from: HTMLElement | null) => {
       if (!dialog.current || dialog.current.open) return
       loadGuides()
-      closePanels()
+      scenes?.close()
       if (sheet?.open) {
         // Lo que abrió la búsqueda queda dentro del menú cerrado: el foco vuelve a lo que
         // abrió el menú, la hamburguesa.
@@ -134,11 +101,7 @@ export function HeaderIsland({ index }: { index: SearchEntry[] }) {
         openers.sheet = null
         sheet.close()
       } else {
-        // Desde un panel, el botón que lo abrió: el panel se cierra y su botón no se ve.
-        const panel = from?.closest('.panel')
-        openers.search = panel
-          ? document.querySelector<HTMLElement>(`.np[aria-controls="${panel.id}"]`)
-          : from
+        openers.search = from
       }
       dialog.current.showModal()
       input.current?.focus()
@@ -146,27 +109,18 @@ export function HeaderIsland({ index }: { index: SearchEntry[] }) {
 
     const onClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement
-      // Solo los botones: Juegos y Almanax son enlaces con la misma clase. Abrir uno cierra los demás.
-      const toggle = target.closest('button.np, button.stile__b')
-      if (toggle) {
-        closePanels(toggle, false, toggle.classList[0])
-        setOpen(toggle, toggle.getAttribute('aria-expanded') !== 'true')
-        // En el menú del móvil, la sección que se cierra arriba sube el botón pulsado: cuando
-        // termina de irse (--duration-exit), vuelve a la vista si se salió. En el de arriba, la
-        // página daría un salto.
-        if (sheet?.open) setTimeout(() => toggle.scrollIntoView({ block: 'nearest' }), 200)
-        return
-      }
+      const opens = target.closest<HTMLElement>('[data-opens]')
+      if (opens) return void loadScenes().then((ui) => ui.toggle(opens))
+      const strip = target.closest<HTMLElement>('button.strip__b')
+      if (strip) return void loadScenes().then((ui) => ui.toggleStrip(strip))
       const search = target.closest<HTMLElement>('[data-open-search]')
       if (search) return openSearch(search)
       const picker = target.closest<HTMLElement>('.tp-btn')?.parentElement
-      if (picker) {
-        closePanels()
-        return void themePicker().then((ui) => ui.toggle(picker))
-      }
+      if (picker) return void themePicker().then((ui) => ui.toggle(picker))
       const burger = target.closest<HTMLElement>('[data-open-sheet]')
       if (burger && sheet) {
         openers.sheet = burger
+        void loadScenes()
         return sheet.showModal()
       }
       if (target.closest('[data-close-sheet]')) return sheet?.close()
@@ -174,7 +128,6 @@ export function HeaderIsland({ index }: { index: SearchEntry[] }) {
       // navegar con Next y el diálogo se quedaría abierto sobre la página nueva.
       if (target.closest('#site-sheet a')) return sheet?.close()
       if (target.closest('#buscar a')) return dialog.current?.close()
-      if (!target.closest('.panel')) closePanels()
     }
 
     const onKey = (event: KeyboardEvent) => {
@@ -192,16 +145,6 @@ export function HeaderIsland({ index }: { index: SearchEntry[] }) {
         const focus = event.key === 'ArrowUp' ? 'last' : 'checked'
         return void themePicker().then((ui) => ui.open(picker, focus))
       }
-      const open = document.querySelector<HTMLButtonElement>('.np[aria-expanded="true"]')
-      if (!open) return
-      if (event.key === 'Escape') return closePanels(undefined, true)
-      movePanelFocus(event, open)
-    }
-
-    // Un panel se cierra cuando el foco sale de su elemento del menú.
-    const onFocusOut = (event: FocusEvent) => {
-      const item = (event.target as HTMLElement).closest('.site-nav__item')
-      if (item && !item.contains(event.relatedTarget as Node | null)) closePanels()
     }
 
     const restore = (which: keyof typeof openers) => () => {
@@ -224,7 +167,8 @@ export function HeaderIsland({ index }: { index: SearchEntry[] }) {
     header?.setAttribute('data-ready', '')
     document.addEventListener('click', onClick)
     document.addEventListener('keydown', onKey)
-    document.addEventListener('focusout', onFocusOut)
+    header?.addEventListener('pointerover', loadScenes, { once: true })
+    header?.addEventListener('focusin', loadScenes, { once: true })
     sheet?.addEventListener('close', restoreSheet)
     const search = dialog.current
     search?.addEventListener('close', restoreSearch)
@@ -232,7 +176,8 @@ export function HeaderIsland({ index }: { index: SearchEntry[] }) {
       active = false
       document.removeEventListener('click', onClick)
       document.removeEventListener('keydown', onKey)
-      document.removeEventListener('focusout', onFocusOut)
+      header?.removeEventListener('pointerover', loadScenes)
+      header?.removeEventListener('focusin', loadScenes)
       sheet?.removeEventListener('close', restoreSheet)
       search?.removeEventListener('close', restoreSearch)
     }
@@ -293,8 +238,13 @@ export function HeaderIsland({ index }: { index: SearchEntry[] }) {
           onChange={(event) => setQuery(event.target.value)}
           aria-describedby="buscar-st"
         />
-        <button type="button" className="sdlg__x" onClick={() => dialog.current?.close()}>
-          {s.close}
+        <button
+          type="button"
+          className="ib"
+          aria-label={s.close}
+          onClick={() => dialog.current?.close()}
+        >
+          <CloseIcon />
         </button>
       </form>
       <p className="sdlg__st" id="buscar-st" role="status">
@@ -303,6 +253,7 @@ export function HeaderIsland({ index }: { index: SearchEntry[] }) {
       {search.run && (
         <search.run.SearchList
           index={index}
+          quests={search.entries?.quests}
           groups={results?.groups ?? []}
           query={query}
           door={<DoorIcon />}

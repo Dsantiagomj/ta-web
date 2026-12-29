@@ -3,13 +3,20 @@ import { useId } from 'react'
 import { Lockup } from '@/components/brand/Lockup'
 
 import { SocialIcon, UpIcon } from './icons'
-import { NEWS_PATH } from '@/lib/news/path'
 import { resolveSiteSettings, type SiteSettings } from '@/lib/site-copy/resolve'
 
 import { footerLiveScript, liveCardHtml } from './footer-live'
 import { handCards } from './hand/cards'
 import { Hand } from './hand/Hand'
-import { LEGAL_LINKS, type NavLink, type Section, SECTIONS, social, TOP_ANCHOR } from './nav'
+import {
+  LEGAL_LINKS,
+  MORE_PAGES,
+  type NavLink,
+  type Section,
+  SECTIONS,
+  social,
+  TOP_ANCHOR,
+} from './nav'
 import { NEW_TAB, NewTabNote, SiteOrWebLink } from './NewTab'
 import { StaticImg } from './StaticImg'
 import { gameDataCredit, siteShellStrings } from './strings'
@@ -19,11 +26,6 @@ const DEFAULT_SETTINGS = resolveSiteSettings(null)
 
 const s = siteShellStrings.footer
 const newTab = siteShellStrings.newTab
-/** Las páginas que no son una sección del panel. */
-const MORE: NavLink[] = [
-  { name: s.premium, href: '/premium' },
-  { name: s.news, href: NEWS_PATH },
-]
 const CHANNELS = ['twitch', 'kick', 'youtube'] as const
 
 /**
@@ -49,7 +51,7 @@ export function SiteFooter({
   legal?: NavLink[]
   settings?: SiteSettings
   sections?: Section[]
-  /** Los sitios de Comunidad que están encendidos en este entorno (communityPlaces). */
+  /** Los sitios de Herramientas que están encendidos en este entorno (communityPlaces). */
   places?: NavLink[]
   /** Las cuentas abiertas a todos: el Planificador y lo demás que las necesita. */
   planner?: boolean
@@ -105,7 +107,7 @@ export function SiteFooter({
         </section>
 
         <ul className="ft-more" role="list">
-          {MORE.map(({ name, href }) => (
+          {MORE_PAGES.map(({ name, href }) => (
             <li key={href}>
               <a href={href}>{name}</a>
             </li>

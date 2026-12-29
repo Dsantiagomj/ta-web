@@ -59,33 +59,24 @@ export const siteShellStrings = {
   menu: 'Menú',
   closeMenu: 'Cerrar el menú',
   search: 'Buscar',
-  /**
-   * Lo que sigue a «Buscar» en la píldora de la cabecera: se ve, pero no entra en su nombre
-   * accesible (aria-hidden), que sigue siendo «Buscar Ctrl K».
-   */
-  searchPillHint: ' misiones, logros, Dofus',
   searchShortcut: 'Ctrl K',
-  searchLabel: 'Buscar (Ctrl K)',
+  searchLabel: 'Buscar Ctrl K',
   /** Lo que lee un lector de pantalla tras un enlace que se abre en otra pestaña. */
   newTab: ' (se abre en otra pestaña)',
-  panels: {
-    misionesSearch: 'Buscar una misión',
-    misionesSearchHint: 'También un Dofus o una checklist.',
-    misionesAll: 'Ver todo',
-    dofusAll: 'Todos los Dofus',
-    dofusSeeAll: 'Ver todas las guías de Dofus',
-    dofusPlanner: 'Planificador',
-    dofusPlannerText: 'Elige varios Dofus y sale una sola ruta.',
-    // Sin cifras: Torre suma checklists con el tiempo.
-    checklistsSeeAll: 'Ver todas las checklists',
-    clasesBlurb: ['Las ', ' clases con sus equipos de PvM y PvP.'] as const,
-    mazmorrasBlurb: ['Las ', ' mazmorras: monstruos, sinergias y cómo vencer al jefe.'] as const,
-  },
-  /** Lo que se hace en cada sitio de Comunidad, en el menú y en el móvil. */
-  community: {
-    board: 'Encuentra gente para una mazmorra, una misión o un paso.',
-    trades: 'Cambia los archimonstruos y jefes que te sobran.',
-    discord: 'Pregunta, comparte y juega con la comunidad.',
+  /** Las escenas de la cabecera y las franjas del menú del móvil (scenes/). */
+  scenes: {
+    /** El enlace a la página de cada sección, junto a su nombre. */
+    go: {
+      misiones: 'Ver todas las misiones',
+      dofus: 'Ver todas las guías',
+      checklists: 'Ver todas las checklists',
+      comunidad: 'Entrar al Discord',
+      almanax: 'Abrir el Almanax',
+    },
+    /** En su miniatura el nombre de la portada no cabe en una línea. */
+    zones: { 'dimensiones-divinas': 'Dimensiones' } as Record<string, string>,
+    signUp: 'Crear cuenta gratis',
+    signIn: 'Entrar',
   },
   // Los textos del pie que son de Torre (su frase, los directos, Discord, Ko-fi y el aviso)
   // están en «Ajustes del sitio» (src/lib/site-copy/defaults.ts); aquí, los rótulos.

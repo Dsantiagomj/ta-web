@@ -99,12 +99,12 @@ for (const { path, title, sample } of PAGES) {
       'href',
       new RegExp(`${path}$`),
     )
-    // En la cabecera, «Comunidad» va en el color de su sección y las demás en tinta.
+    // En la cabecera, «Herramientas» va en el acento y las demás en tinta.
     const colored = await page.locator('.site-nav__item').evaluateAll((items) =>
       items
         .filter((item) => {
           const probe = item.appendChild(document.createElement('i'))
-          probe.style.color = 'var(--color-section)'
+          probe.style.color = 'var(--color-accent)'
           const { color } = getComputedStyle(probe)
           probe.remove()
           return getComputedStyle(item.querySelector('.np')!).color === color

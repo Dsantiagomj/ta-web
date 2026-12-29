@@ -18,8 +18,6 @@ import { PAGES_TAG } from '@/lib/pages/cache'
 import { pageNavItems } from '@/lib/pages/page'
 import { readPageNav } from '@/lib/pages/queries'
 import { SLUG_LOOKUP_TAGS } from '@/lib/redirects/cache'
-import { SECTION_PAGES_TAG } from '@/lib/section-pages/cache'
-import { readSectionNav } from '@/lib/section-pages/queries'
 import { cachedList, sitePayload } from '@/lib/site/cached-read'
 import { dataTag } from '@/lib/site/doc-tag'
 import { warnNearCacheLimit } from '@/lib/site/cache-size'
@@ -99,16 +97,6 @@ export const loadChecklistTeaser = cachedList(
 export const loadPageNav = cachedList('page-nav', [PAGES_TAG], async (payload) =>
   pageNavItems(await readPageNav(payload)),
 )
-
-// Las clases y mazmorras publicadas, para las listas del menú (classLinks, dungeonLinks): las
-// caducan los hooks de sus colecciones (src/lib/section-pages/cache.ts).
-export const loadSectionNav = cachedList('section-nav', [SECTION_PAGES_TAG], async (payload) => {
-  const [classes, dungeons] = await Promise.all([
-    readSectionNav(payload, 'class-pages'),
-    readSectionNav(payload, 'dungeon-pages'),
-  ])
-  return { classes, dungeons }
-})
 
 // «Ajustes del sitio»: el pie, las redes y los metadatos de todas las páginas. Su hook y el de
 // «Portada e índices» caducan esta etiqueta al guardar (src/lib/site-copy/cache.ts).

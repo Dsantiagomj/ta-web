@@ -47,7 +47,7 @@ import { PlanTag, PremiumLock } from '@/components/members/premium/PremiumLock'
 import { Ambience } from '@/components/site/Ambience'
 import { KofiFab } from '@/components/site/Kofi'
 import { KOFI_URL } from '@/components/site/nav'
-import { MenuPanelPreview } from '@/components/site/MenuPanel'
+import { ScenePreview } from '@/components/site/scenes/Scene'
 import { SiteFooter } from '@/components/site/SiteFooter'
 import { ThemePicker } from '@/components/theme-picker/ThemePicker'
 import type { Mode, Theme } from '@/lib/theme/theme'
@@ -146,9 +146,9 @@ export function CatalogSection({ theme, mode }: { theme: Theme; mode: Mode }) {
           </Group>
 
           <Group name="site" note={s.notes.site} wide>
-            {/* El panel del menú es de escritorio: en un móvil se desplaza en su caja. */}
+            {/* La escena de la barra es de escritorio: en un móvil se desplaza en su caja. */}
             <div className="w-full overflow-x-auto">
-              <MenuPanelPreview
+              <ScenePreview
                 sectionKey="dofus"
                 dofus={s.demo.dofusNav}
                 checklists={s.demo.checklistNav}
