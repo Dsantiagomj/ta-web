@@ -37,6 +37,8 @@ const tourStep = (n: 1 | 2 | 3 | 4): Field => {
   ])
 }
 
+const retired = { long: true, retired: true }
+
 // Los textos de la portada y de cada índice (src/lib/site-copy/defaults.ts), una pestaña por
 // página. El resto de cada índice sale de su colección; la entradilla de /guias-dofus y la
 // tarjeta «???» de /checklists siguen en sus globales de Contenido.
@@ -63,18 +65,18 @@ export const IndexTexts: GlobalConfig = {
               'areas',
               s.areas.label,
               [
-                copyField('title', s.title, home.areas.title),
-                copyField('questsText', s.areas.questsText, home.areas.questsText, { long: true }),
                 copyField('dofusText', s.areas.dofusText, home.areas.dofusText, { long: true }),
-                copyField('checklistsText', s.areas.checklistsText, home.areas.checklistsText, {
-                  long: true,
-                }),
-                copyField('classesText', s.areas.classesText, home.areas.classesText, {
-                  long: true,
-                }),
-                copyField('dungeonsText', s.areas.dungeonsText, home.areas.dungeonsText, {
-                  long: true,
-                }),
+                // Los de la sección anterior a la del mapa, que ya no salen.
+                copyField('title', s.title, home.areas.title, retired),
+                copyField('questsText', s.areas.questsText, home.areas.questsText, retired),
+                copyField(
+                  'checklistsText',
+                  s.areas.checklistsText,
+                  home.areas.checklistsText,
+                  retired,
+                ),
+                copyField('classesText', s.areas.classesText, home.areas.classesText, retired),
+                copyField('dungeonsText', s.areas.dungeonsText, home.areas.dungeonsText, retired),
               ],
               s.areas.description,
             ),

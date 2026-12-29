@@ -21,7 +21,7 @@ What each folder of the table in `AGENTS.md` (Repo layout) holds, file by file. 
 - In «Ajustes»: `SiteSettings` (`site-settings`, «Ajustes del sitio»: the site name and description, the image shared on social networks, the footer text, Torre's social links and the temporary home notice, `notice`, shown by `visibleNotice` in `src/lib/site-copy/notice.ts`) `IndexTexts` (`index-texts`, «Portada e índices»: the titles, intros and SEO of the home page and of `/metalogros`, `/guias-dofus` and `/checklists`, one tab per page) and `Navigation` (`navigation`, «Navegación»: one fixed row per menu section, which Torre drags to reorder, with its menu name, full name, short line (empty: today's text; for Clases and Mazmorras, their count), «Sale en la web» and «Próximamente»; and the three featured Dofus of the menu's «Planificador» card, picked from `dofus-guides`, three or none).
 - Their fields start with today's text, which lives in `src/lib/site-copy/defaults.ts` (`navigationDefaults` for the menu); an empty field shows that text on the site (`resolveSiteSettings`, `resolveIndexTexts`, `resolveNavigation` in `navigation.ts`, which also drops unknown, repeated or missing rows back to today's menu).
 - A section's key, address, icon and accent stay in code (`SECTION_CODE` in `src/components/site/nav.ts`).
-- The order and visibility apply to the header, the phone menu, the footer and the header search; the home cards follow visibility and «Próximamente» but keep their designed order.
+- The order and visibility apply to the header, the phone menu, the footer and the header search; the home page only drops its link to the Dofus guides when that section is hidden or «Próximamente».
 - A section flagged «Próximamente» shows nowhere on the site. Of the rest, Misiones, Dofus, Checklists and Comunidad open a panel and any other is a plain link to its page. Comunidad has no page: it gathers the notice board, the soul trades and Torre's Discord.
 - Button labels, screen reader text and error pages stay in each feature's strings module
 
@@ -122,6 +122,7 @@ The home page (`docs/agents/design/home.md`). One stylesheet, `home.css`, import
 - `lineup/` (the checklists), with the fixed cast in `cast.ts` and what each sheet shows from `src/lib/checklists/lineup.ts`.
 - `tools/` (Herramientas para jugar): `Tools.tsx` (the tabs), `scenes/` (one scene per tool), `tools-ui.ts` (tabs, automatic tour, start and stop with the view), `overlay-ui.ts` and `guess-ui.ts` (the two scenes that do more than CSS).
 - `perks/` (Juega con Premium): the free and Premium comparison and the theme try-out, which only changes this page unless the member has Premium.
+- `world/` (Todas las guías): the zones and their most read quests in `zones.ts`, where each one is on the world map in `views.ts`, and `world-ui.ts`, the camera that flies between them. What is published comes from `src/lib/achievements/world.ts` (`loadHomeWorld`).
 - Shared: `tabs-ui.ts` (ARIA tabs), `scene-ui.ts` (images on demand, breathing classes, depth with the mouse), `scene-art.ts` (every file with its size, checked by `tests/unit/home-scene-art.test.ts`), `SceneImg.tsx`, `GoLink.tsx`, `strings.ts`.
 
 ## `src/components/site/`

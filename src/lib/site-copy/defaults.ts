@@ -38,6 +38,7 @@ export const indexTextDefaults = {
     title: 'Torrente Arcano',
     lead: 'Misiones, logros y Dofus explicados paso a paso, con capturas y coordenadas para copiar en el chat.',
     question: '¿Qué misión estás haciendo?',
+    /** Del mapa de todas las guías solo es de Torre dofusText; los demás están retirados. */
     areas: {
       title: 'Qué vas a encontrar',
       /** Tras las cifras de las guías y los logros, que pone la web. */

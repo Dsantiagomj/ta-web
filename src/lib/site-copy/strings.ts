@@ -167,8 +167,8 @@ export const siteCopyStrings = {
     question: 'La pregunta de Torre, sobre el buscador',
     empty: 'Aviso cuando no hay checklists publicadas',
     areas: {
-      label: 'Qué vas a encontrar',
-      description: 'Las tarjetas grandes de las áreas del sitio, debajo de la cabecera.',
+      label: 'Todas las guías',
+      description: 'El texto de «Guías de Dofus», debajo del mapa de las zonas.',
       questsText: 'Misiones y logros: texto tras las cifras',
       dofusText: 'Guías de Dofus: texto',
       checklistsText: 'Checklists: texto',

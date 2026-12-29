@@ -7,7 +7,7 @@ import { Figure } from '@/components/ui/Figure'
 import type { ImageAsset } from '@/components/ui/types'
 import type { IndexAchievement, IndexZone } from '@/lib/achievements/metalogros'
 import type { AchievementNeeds, GroupItem, QuestCard, QuestPath } from '@/lib/achievements/page'
-import { ASTRUB, CAST, CROCANTERIA, KROSMOZ } from '@/components/home/art'
+import { ASTRUB, CROCANTERIA, KROSMOZ, MERIANA } from '@/components/home/art'
 import type { ChecklistEntry, ChecklistTeaser } from '@/lib/checklists/list'
 import { posterInk } from '@/lib/checklists/poster-ink'
 import { eggLine } from '@/lib/dofus-guides/egg-line'
@@ -413,7 +413,7 @@ export const checklistCards: ChecklistEntry[] = [
     color: '#2ecd68',
     ink: posterInk('#2ecd68'),
     scene: ASTRUB,
-    npc: CAST[0],
+    npc: MERIANA,
     npcFit: { height: 64, right: -24, top: 6 },
   },
   {

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import MetalogrosPage from '@/app/(frontend)/metalogros/[[...ruta]]/page'
+import { loadMetalogros } from '@/app/(frontend)/site-data'
 import {
   CACHE_ENTRY_LIMIT,
   CACHE_ENTRY_WARN_AT,
@@ -14,11 +14,6 @@ vi.mock('payload', () => ({ getPayload: async () => ({}) }))
 vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }))
 vi.mock('@/lib/achievements/queries', () => ({ readMetalogrosIndex: vi.fn() }))
 vi.mock('@/lib/achievements/metalogros', () => ({ metalogrosIndexView: read }))
-vi.mock('@/components/achievement/MetalogrosIndex', () => ({ MetalogrosIndex: () => null }))
-vi.mock('@/app/(frontend)/site-data', () => ({
-  loadIndexTexts: async () => ({ metalogros: {} }),
-  loadSiteSettings: async () => ({}),
-}))
 
 // Next no guarda una entrada de unstable_cache de más de 2 MB y lo dice en un log que nadie mira
 // hasta que la página va lenta. Antes de llegar al límite, la lectura avisa con el nombre de la
@@ -58,10 +53,7 @@ describe('el índice de metalogros', () => {
     const view = ofSize(CACHE_ENTRY_WARN_AT)
     read.mockReturnValue(view)
     const log = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const page = (await MetalogrosPage({ params: Promise.resolve({}) })) as {
-      props: { children: { props: { view: unknown } } }
-    }
-    expect(page.props.children.props.view).toBe(view)
+    expect(await loadMetalogros()).toBe(view)
     expect(log).toHaveBeenCalledExactlyOnceWith(
       expect.stringMatching(/^El índice de metalogros pesa 1\.50 MB/),
     )

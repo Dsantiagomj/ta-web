@@ -1,6 +1,9 @@
 // El arte de las escenas de la portada (scripts/build-home-scenes.ts), con el tamaño de cada
 // archivo para reservar su sitio. Solo AVIF: es arte decorativo, debajo de la primera pantalla.
 
+import { OWN_MAPS, WORLD_VIEWS } from './world/views'
+import { WORLD_ZONES } from './world/zones'
+
 export interface SceneArt {
   src: string
   width: number
@@ -119,6 +122,21 @@ export type GuideShot = keyof typeof SHOTS
 
 export const guideShot = (name: GuideShot) => wide(`guia-${name}`, 480, 800, SHOTS[name])
 
+/** El mapamundi y, de cerca, cada zona; las que en el juego tienen su mapa, el suyo. */
+export const worldArt = wide('mundo', 1200, 2400, 2320)
+export const zoneArt = (anchor: string): SceneArt => ({
+  src: file(`zona-${anchor}`),
+  width: 1760,
+  height: 1131,
+})
+export const ownMapArt = (anchor: string) =>
+  wide(`propio-${anchor}`, 900, 1600, anchor === 'selocalipsis' ? 1219 : 1315)
+export const zoneThumb = (anchor: string): SceneArt => ({
+  src: file(`mini-${anchor}`),
+  width: 280,
+  height: 174,
+})
+
 /** Todo lo que este módulo nombra, para comprobar que existe con su tamaño. */
 export const SCENE_ART = [
   ...LANDSCAPES.map(landscape),
@@ -126,4 +144,8 @@ export const SCENE_ART = [
   ...(Object.keys(PLACES) as Place[]).map(placeArt),
   ...(Object.keys(CLASSES) as SceneClass[]).map(classArt),
   ...(Object.keys(SHOTS) as GuideShot[]).map(guideShot),
+  worldArt,
+  ...Object.keys(WORLD_VIEWS).map(zoneArt),
+  ...Object.keys(OWN_MAPS).map(ownMapArt),
+  ...WORLD_ZONES.map(({ anchor }) => zoneThumb(anchor)),
 ]
