@@ -1,7 +1,7 @@
 // Con Premium las checklists se comparten: lo que cada una guardó aparte mientras no lo había
-// (../checklists/progress/apart.ts) pasa a ser de todas. Lo arranca la sesión Premium en cualquier
+// (../checklists/progress/join.ts) pasa a ser de todas. Lo arranca la sesión Premium en cualquier
 // página, y sigue el progreso porque lo de otro aparato o de otro personaje llega después.
-import { joinAll } from '@/lib/checklists/progress/apart'
+import { joinAll } from '@/lib/checklists/progress/join'
 import { followProgress } from '@/lib/checklists/progress/follow'
 
 import { changedEntries } from './entries'
