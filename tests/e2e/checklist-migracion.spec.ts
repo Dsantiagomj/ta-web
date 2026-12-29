@@ -87,9 +87,7 @@ test.describe('migración del progreso de silvestre-checklist', () => {
     const giver = page
       .locator('article#paso-1 .ck-q')
       .filter({ has: page.locator('.ck-q__t', { hasText: seedGuide.title }) })
-    await expect(giver.locator('[data-ck-lock]')).toHaveText(
-      `Hecha en la checklist del ${seedChecklists.hielos.name}`,
-    )
+    await expect(giver.locator('[data-q-hit]')).toHaveAttribute('aria-pressed', 'true')
   })
 
   test('sin claves antiguas, la migración no se descarga', async ({ page }) => {

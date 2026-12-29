@@ -18,7 +18,7 @@ export const premiumStrings = {
   },
   eyebrow: 'Torrente Arcano',
   title: 'Premium',
-  lead: 'Más personajes, todos tus dispositivos, la web sin anuncios y herramientas para avanzar más rápido. Y una forma de apoyar el trabajo de Torre. Todo lo que ya usas sigue siendo gratis.',
+  lead: 'Más personajes, todos tus dispositivos, la web sin anuncios y herramientas para avanzar más rápido. Y una forma de apoyar el trabajo de Torre. Las guías y tus checklists siguen siendo gratis.',
   soon: {
     title: 'Muy pronto',
     tag: 'Próximamente',
@@ -57,6 +57,11 @@ export const premiumStrings = {
       {
         name: 'Misiones hechas en toda la web',
         hint: 'Marca una misión en su guía y sale hecha en las checklists, los logros y las guías de Dofus.',
+        free: '—',
+      },
+      {
+        name: 'Checklists sincronizadas',
+        hint: 'Marca una misión en una checklist y sale hecha en todas las que la llevan.',
         free: '—',
       },
       {
@@ -155,7 +160,7 @@ export const premiumStrings = {
     title: 'Sigue siendo gratis',
     items: [
       'Todas las guías, completas.',
-      'Las checklists, con tu progreso guardado en tu cuenta.',
+      'Las checklists, cada una con su progreso guardado en tu cuenta.',
       'Comentar en las guías.',
       'Responder a los anuncios del tablero.',
       'Proponer intercambios de almas.',
@@ -176,7 +181,11 @@ export const premiumStrings = {
       },
       {
         q: '¿Pierdo algo si me quedo en la cuenta gratis?',
-        a: 'No. Tu personaje y tu progreso siguen en tu cuenta. Solo cuenta el límite de dispositivos de arriba.',
+        a: 'Tu personaje y todo lo que ya marcaste siguen en tu cuenta. Cuenta el límite de dispositivos de arriba, y cada checklist lleva sus misiones por su lado.',
+      },
+      {
+        q: '¿Qué pasa con mis checklists si dejo Premium?',
+        a: 'Lo que marcaste con Premium sigue hecho en todas. Desde ese día, una misión solo sale hecha en la checklist donde la marcas. Si vuelves a Premium, se juntan otra vez.',
       },
     ],
   },

@@ -46,3 +46,23 @@ function grantsAccess({ status, currentPeriodEnd }: Entitlement, now: number): b
 export function isPremium(entitlements: readonly Entitlement[], now: Date): boolean {
   return entitlements.some((entitlement) => grantsAccess(entitlement, now.getTime()))
 }
+
+/**
+ * Cuándo dejó de ser Premium quien ya no lo es: el fin más tardío de sus filas (0 si ninguna lo
+ * dice). Una revocada se acabó al revocarla, no en el fin que tenía apuntado.
+ */
+export function premiumEndedAt(
+  rows: readonly (Entitlement & { updatedAt: Date | string | null })[],
+): number {
+  const time = (value: Date | string | null) => (value === null ? NaN : new Date(value).getTime())
+  return Math.max(
+    0,
+    ...rows.map(({ status, currentPeriodEnd, updatedAt }) => {
+      const end = time(currentPeriodEnd)
+      if (status === 'past_due') return end + PAST_DUE_GRACE_MS || 0
+      if (status !== 'revoked') return end || 0
+      const revoked = time(updatedAt) || 0
+      return Number.isNaN(end) ? revoked : Math.min(end, revoked)
+    }),
+  )
+}

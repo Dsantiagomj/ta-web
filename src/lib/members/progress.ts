@@ -69,7 +69,8 @@ function keyIsValid(kind: ProgressKind, key: string): boolean {
   if (key.length === 0 || key.length > MAX_KEY_LENGTH) return false
   switch (kind) {
     case 'quest':
-      return isQuestId(key)
+      // «<misión>» o, de quien no comparte sus checklists, «<ID de la checklist>:<misión>» (apart.ts).
+      return isQuestId(key.replace(/^\d+:/, ''))
     case 'step':
       return UUID.test(key)
     case 'soul':

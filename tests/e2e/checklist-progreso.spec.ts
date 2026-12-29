@@ -62,6 +62,17 @@ async function axe(page: Page) {
   return results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((n) => n.target) }))
 }
 
+/** Una misión en lo guardado: sin Premium cada checklist guarda la suya, `<checklist>:<misión>`. */
+function questIn({ quests }: Awaited<ReturnType<typeof stored>>, id: number) {
+  return quests[Object.keys(quests).find((key) => key.split(':').at(-1) === String(id)) ?? '']
+}
+
+/** Las checklists comparten lo hecho solo con Premium: la pista que deja /api/me. */
+const sharing = (page: Page) =>
+  page
+    .context()
+    .addCookies([{ name: 'ta-premium', value: '1', url: test.info().project.use.baseURL! }])
+
 test.describe('progreso de una checklist', () => {
   test('marcar una misión la da por hecha, completa su paso y sobrevive a recargar', async ({
     page,
@@ -77,7 +88,7 @@ test.describe('progreso de una checklist', () => {
     await expect(pct(page)).not.toHaveText('0 %')
     const saved = await stored(page)
     expect(saved.v).toBe(1)
-    expect(saved.quests['1976'].o).toBe('done')
+    expect(questIn(saved, 1976).o).toBe('done')
 
     await page.reload()
     await expect(stepBox(page, 1)).toBeChecked()
@@ -109,7 +120,7 @@ test.describe('progreso de una checklist', () => {
     await expect(button).toHaveAttribute('aria-pressed', 'false')
     await expect(stepBox(page, 1)).not.toBeChecked()
     await expect(toast).toBeHidden()
-    expect((await stored(page)).quests['1976']).toBeUndefined()
+    expect(questIn(await stored(page), 1976)).toBeUndefined()
 
     await button.click()
     await button.click()
@@ -148,7 +159,7 @@ test.describe('progreso de una checklist', () => {
     await page.locator('.ck-row[data-n="1"] a').click()
     await step(page, 1).getByRole('button', { name: 'Desmarcar paso 1' }).click()
     await expect(stepBox(page, 1)).not.toBeChecked()
-    expect((await stored(page)).quests['1976']).toBeUndefined()
+    expect(questIn(await stored(page), 1976)).toBeUndefined()
   })
 
   test('el «detente aquí» deja su misión en la parada y la termina el paso que lo cierra', async ({
@@ -159,11 +170,9 @@ test.describe('progreso de una checklist', () => {
     const sangre = quest(page, 2, neb.stopQuest.name)
     // En el paso que para, hecha; guardada en el objetivo de la parada
     await expect(sangre).toHaveAttribute('data-state', 'done')
-    expect((await stored(page)).quests[String(neb.stopQuest.dofusId)].o).toBe(
-      neb.stopQuest.stopObjective,
-    )
+    expect(questIn(await stored(page), neb.stopQuest.dofusId).o).toBe(neb.stopQuest.stopObjective)
     await stepBox(page, 3).check()
-    expect((await stored(page)).quests[String(neb.stopQuest.dofusId)].o).toBe('done')
+    expect(questIn(await stored(page), neb.stopQuest.dofusId).o).toBe('done')
     await page.locator('.ck-row[data-n="2"] a').click()
     await expect(sangre.locator('[data-ck-lock]')).toHaveText('Hecha en el paso 3')
     await expect(sangre.locator('[data-q-hit]')).toBeDisabled()
@@ -221,9 +230,32 @@ test.describe('progreso de una checklist', () => {
     await expect(stepBox(page, 1)).not.toBeChecked()
   })
 
-  test('lo hecho en otra checklist sale hecho, marca su paso, cuenta en el porcentaje y se desmarca aquí', async ({
+  test('sin Premium, una misión hecha en una checklist se marca y se desmarca aparte en la otra', async ({
     page,
   }) => {
+    const other = `/${seedChecklists.hielos.slug}#paso-1`
+    await page.goto(other)
+    await questButton(page, 1, seedGuide.title).click()
+    await expect(stepBox(page, 1)).toBeChecked()
+
+    await page.goto(url)
+    await expect(questButton(page, 1, seedGuide.title)).toHaveAttribute('aria-pressed', 'false')
+    await expect(stepBox(page, 1)).not.toBeChecked()
+    await expect(pct(page)).toHaveText('0 %')
+    await questButton(page, 1, seedGuide.title).click()
+    await expect(stepBox(page, 1)).toBeChecked()
+    await questButton(page, 1, seedGuide.title).click()
+    await expect(stepBox(page, 1)).not.toBeChecked()
+
+    await page.goto(other)
+    await expect(questButton(page, 1, seedGuide.title)).toHaveAttribute('aria-pressed', 'true')
+    await expect(stepBox(page, 1)).toBeChecked()
+  })
+
+  test('con Premium, lo hecho en otra checklist sale hecho, marca su paso, cuenta en el porcentaje y se desmarca aquí', async ({
+    page,
+  }) => {
+    await sharing(page)
     await page.goto(`/${seedChecklists.hielos.slug}`)
     await questButton(page, 1, seedGuide.title).click()
     await expect(stepBox(page, 1)).toBeChecked()
@@ -248,9 +280,10 @@ test.describe('progreso de una checklist', () => {
     await expect(stepBox(page, 1)).not.toBeChecked()
   })
 
-  test('el paso que marca lo hecho en otra checklist se desmarca y se vuelve a marcar a mano', async ({
+  test('con Premium, el paso que marca lo hecho en otra checklist se desmarca y se vuelve a marcar a mano', async ({
     page,
   }) => {
+    await sharing(page)
     await page.goto(`/${seedChecklists.hielos.slug}`)
     await questButton(page, 1, seedGuide.title).click()
     await expect(stepBox(page, 1)).toBeChecked()
@@ -267,9 +300,10 @@ test.describe('progreso de una checklist', () => {
     await expect(stepBox(page, 1)).toBeChecked()
   })
 
-  test('un paso desmarcado cuya misión se hizo después en otra checklist sale marcado', async ({
+  test('con Premium, un paso desmarcado cuya misión se hizo después en otra checklist sale marcado', async ({
     page,
   }) => {
+    await sharing(page)
     await page.goto(url)
     await stepBox(page, 1).check()
     await stepBox(page, 1).uncheck()
@@ -280,9 +314,10 @@ test.describe('progreso de una checklist', () => {
     await expect(stepBox(page, 1)).toBeChecked()
   })
 
-  test('el paso marcado por otra checklist vuelve a pendiente si allí se desmarca la misión', async ({
+  test('con Premium, el paso marcado por otra checklist vuelve a pendiente si allí se desmarca la misión', async ({
     page,
   }) => {
+    await sharing(page)
     await page.goto(`/${seedChecklists.hielos.slug}`)
     await questButton(page, 1, seedGuide.title).click()
     await page.goto(url)
@@ -502,7 +537,7 @@ test.describe('progreso de una checklist', () => {
     await other.locator(prereq).first().check()
     await expect(page.locator(prereq).first()).toBeChecked()
     const saved = await stored(page)
-    expect(Object.keys(saved.quests)).toContain('1976')
+    expect(questIn(saved, 1976)).toBeDefined()
     expect(Object.keys(saved.prereqs)).toHaveLength(1)
     await expect(questButton(page, 1, seedGuide.title)).toHaveAttribute('aria-pressed', 'true')
     await other.close()
@@ -526,7 +561,7 @@ test.describe('progreso de una checklist', () => {
     await page.getByRole('tab', { name: /Prerrequisitos/ }).click()
     await page.locator('[data-pre-check]').first().check()
     const saved = await stored(page)
-    expect(Object.keys(saved.quests)).toContain('1976')
+    expect(questIn(saved, 1976)).toBeDefined()
     expect(Object.keys(saved.prereqs)).toHaveLength(1)
     await expect(questButton(page, 1, seedGuide.title)).toHaveAttribute('aria-pressed', 'true')
     await other.close()

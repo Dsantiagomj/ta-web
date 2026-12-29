@@ -9,6 +9,7 @@ import { legacyHeld } from '@/lib/checklists/progress/legacy-keys'
 import { mergeProgress } from '@/lib/checklists/progress/merge'
 import { questsLeft, resetAll, resetChecklist } from '@/lib/checklists/progress/reset'
 import { resetSouls, soulsDone } from '@/lib/checklists/progress/souls'
+import { sharedUntil } from '@/lib/checklists/progress/shared-until'
 import { emptyProgress, type Progress } from '@/lib/checklists/progress/store'
 import type { SoulsIslandData } from '@/lib/checklists/souls'
 import { fromEntries } from '@/lib/progress-sync/entries'
@@ -147,18 +148,21 @@ export function openStepsReset(page: MenuPage, m: ChecklistModel, wholeKeys: str
       prereqs: Object.keys(progress.prereqs).filter((key) => key.startsWith(`${m.id}:`)).length,
       owned: Object.keys(progress.owned).filter((key) => ownedInChecklist(key, m, whole)).length,
     },
-    reset: (current, chosen, now) =>
-      resetChecklist(
-        current,
-        m,
-        {
-          steps: chosen.has('steps'),
-          prereqs: chosen.has('prereqs'),
-          owned: chosen.has('owned'),
-        },
-        wholeKeys,
-        now,
-      ),
+    reset: (all, chosen, at) =>
+      page.own((current, now) =>
+        resetChecklist(
+          current,
+          m,
+          {
+            steps: chosen.has('steps'),
+            prereqs: chosen.has('prereqs'),
+            owned: chosen.has('owned'),
+          },
+          wholeKeys,
+          now,
+          sharedUntil() < Infinity,
+        ),
+      )(all, at),
     left: (chosen) => (chosen.has('steps') ? questsLeft(page.progress(), m) : 0),
   })
 }

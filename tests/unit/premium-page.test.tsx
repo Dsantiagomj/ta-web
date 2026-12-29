@@ -32,6 +32,7 @@ const ROWS = [
   'Dispositivos a la vez',
   'Anuncios',
   'Misiones hechas en toda la web',
+  'Checklists sincronizadas',
   'Importar desde Dofus',
   'Seguir donde ibas',
   'Mi equipo',
@@ -72,7 +73,7 @@ describe('PremiumPage', () => {
   })
 
   it('las filas de Premium llevan una marca «Incluido», nunca «En camino»', () => {
-    expect(host.querySelectorAll('[aria-label="Incluido"]')).toHaveLength(13)
+    expect(host.querySelectorAll('[aria-label="Incluido"]')).toHaveLength(14)
     expect(host.textContent).not.toContain('En camino')
   })
 

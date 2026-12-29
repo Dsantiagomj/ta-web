@@ -153,6 +153,10 @@ describe('GET /api/equipo', () => {
     await quest(second.profile.id, '2', { o: 'done' })
     await quest(second.profile.id, '3', { o: 'done' })
     await quest(second.profile.id, '99', { o: 'done' }) // no pedida
+    // Lo de cuando no tenía Premium, con su checklist delante (apart.ts).
+    await quest(third.profile.id, '7:2', { o: 'done' })
+    await quest(third.profile.id, '8:2', { o: 'done' })
+    await quest(third.profile.id, '2:99', { o: 'done' }) // no pedida
 
     const response = await get(headers)
     expect(response.status).toBe(200)
@@ -161,7 +165,7 @@ describe('GET /api/equipo', () => {
       profiles: [
         { id: first.id, done: ['1'] },
         { id: second.profile.id, done: ['2', '3'] },
-        { id: third.profile.id, done: [] },
+        { id: third.profile.id, done: ['2'] },
       ],
     })
   })

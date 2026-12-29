@@ -7,7 +7,7 @@ import { eq } from '@payloadcms/db-postgres/drizzle'
 import type { getPayload } from 'payload'
 
 import { getMemberAuth } from './auth'
-import { isPremium } from './entitlements'
+import { isPremium, premiumEndedAt } from './entitlements'
 import { member, memberEntitlement } from './schema'
 
 export type Drizzle = Awaited<ReturnType<typeof getPayload>>['db']['drizzle']
@@ -37,6 +37,8 @@ export type Viewer =
       image: string | null
       premium: boolean
       plan: ViewerPlan
+      /** Con «Premium terminado», cuándo dejó de tenerlo. */
+      endedAt?: number
     }
 
 export type ViewerDeps = {
@@ -77,14 +79,13 @@ export async function getViewer(headers: Headers, deps: ViewerDeps = {}): Promis
     .select({
       status: memberEntitlement.status,
       currentPeriodEnd: memberEntitlement.currentPeriodEnd,
+      updatedAt: memberEntitlement.updatedAt,
     })
     .from(member)
     .leftJoin(memberEntitlement, eq(memberEntitlement.memberId, member.id))
     .where(eq(member.id, session.user.id))
   if (found.length === 0) return { signedIn: false }
-  const rows = found.flatMap((row) =>
-    row.status === null ? [] : [{ status: row.status, currentPeriodEnd: row.currentPeriodEnd }],
-  )
+  const rows = found.flatMap((row) => (row.status === null ? [] : [{ ...row, status: row.status }]))
 
   const premium = isPremium(rows, deps.now ?? new Date())
   return {
@@ -95,5 +96,6 @@ export async function getViewer(headers: Headers, deps: ViewerDeps = {}): Promis
     image: session.user.image ?? null,
     premium,
     plan: premium ? 'premium' : rows.length > 0 ? 'lapsed' : 'free',
+    ...(!premium && rows.length > 0 && { endedAt: premiumEndedAt(rows) }),
   }
 }

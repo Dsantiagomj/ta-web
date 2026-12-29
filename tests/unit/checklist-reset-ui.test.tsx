@@ -97,6 +97,23 @@ afterEach(() => {
 })
 
 describe('el de esta checklist, el de por defecto', () => {
+  // Con Premium las checklists comparten lo hecho: es donde el aviso cuenta lo de fuera.
+  beforeEach(() => void (document.documentElement.dataset.premium = ''))
+  afterEach(() => void delete document.documentElement.dataset.premium)
+
+  it('sin Premium borra lo que ve esta checklist, y lo compartido de antes sigue en las demás', async () => {
+    delete document.documentElement.dataset.premium
+    const shared = { 11: here, 12: elsewhere }
+    save({ quests: { ...shared, '1:11': { ...here, at: 2 }, '7:11': { ...elsewhere, at: 2 } } })
+    steps()
+    await open()
+    dialog().close('reset')
+    expect(saved().quests).toEqual({ ...shared, '7:11': { ...elsewhere, at: 2 } })
+    expect(toast()).toBe('Progreso reiniciado.')
+    await open()
+    expect($('[data-ck-reset-count="steps"]').textContent).toBe('(0)')
+  })
+
   it('borra lo suyo y lo dice', async () => {
     save({ quests: { 11: here }, steps: { a: { done: true, at: 1 } }, souls: { 62: 1 } })
     steps()

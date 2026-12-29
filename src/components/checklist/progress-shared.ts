@@ -64,6 +64,8 @@ export function createBackup(options: { get: () => Progress; toast: (text: strin
 /** Lo que pone la isla de la página para lo que baja con el menú «⋯». */
 export interface MenuPage {
   progress(): Progress
+  /** `change`, escrito para lo que ve esta checklist, sobre todo lo guardado (apart.ts). */
+  own(change: ProgressChange): ProgressChange
   /** false si no se guardó; quien guarda ya dice por qué. */
   save(change: ProgressChange): boolean
   /** Con un personaje de solo ver lo dice y devuelve true: no hay nada que cambiar. */

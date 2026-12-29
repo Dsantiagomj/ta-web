@@ -1,7 +1,7 @@
 // Mi equipo (PREM-9): qué misiones tienen hechas todos los personajes del miembro. Lo lee
 // `GET /api/equipo` (team-http.ts); las marcas de otro personaje se escriben con el
 // `POST /api/progress` de siempre, que ya comprueba `canWriteProfile`.
-import { and, asc, desc, eq, inArray } from '@payloadcms/db-postgres/drizzle'
+import { and, asc, desc, eq, inArray, or, sql } from '@payloadcms/db-postgres/drizzle'
 
 import { isQuestId } from '@/lib/checklists/progress/legacy'
 
@@ -61,7 +61,12 @@ export async function readTeamProgress(
         ),
         eq(memberProgress.kind, 'quest'),
         eq(memberProgress.removed, false),
-        inArray(memberProgress.key, ids),
+        // Lo que un personaje marcó sin Premium y aún no se juntó va con su checklist delante
+        // («7:345», apart.ts).
+        or(
+          inArray(memberProgress.key, ids),
+          inArray(sql`split_part(${memberProgress.key}, ':', 2)`, ids),
+        ),
       ),
     )
     .orderBy(asc(memberProgress.key))
@@ -70,9 +75,10 @@ export async function readTeamProgress(
   for (const row of rows) {
     const value = row.value as { o?: unknown } | null
     if (value?.o !== 'done') continue
+    const id = row.key.slice(row.key.indexOf(':') + 1)
     const list = done.get(row.profileId)
-    if (list) list.push(row.key)
-    else done.set(row.profileId, [row.key])
+    if (!list) done.set(row.profileId, [id])
+    else if (!list.includes(id)) list.push(id)
   }
   return profiles.map((profile) => ({ id: profile.id, done: done.get(profile.id) ?? [] }))
 }

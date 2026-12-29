@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect } from 'react'
 
-import { safeStorage } from '@/lib/browser-storage/storage'
+import { localStore, safeStorage } from '@/lib/browser-storage/storage'
 import { type Characters, readCharacters } from '@/lib/checklists/progress/character'
 import { hasOfflineState } from '@/lib/offline/device'
 import { whenFound } from '@/lib/site/when-found'
@@ -37,6 +37,22 @@ export function useAccountStart(
       void import('@/lib/offline/start').then((m) => m.startOffline(member))
     }
   }, [member, setOverlay, setCharacters])
+
+  // Premium: las checklists se comparten. Sigue el progreso guardado en el navegador, un sistema fuera
+  // de React, para juntar lo que cada una guardó aparte.
+  useEffect(() => {
+    const storage = isPremium(member) && localStore()
+    if (!storage) return
+    let stop: (() => void) | undefined
+    let alive = true
+    void import('@/lib/progress-sync/join').then((m) => {
+      if (alive) stop = m.startJoin(storage)
+    })
+    return () => {
+      alive = false
+      stop?.()
+    }
+  }, [member])
 
   // Premium: las misiones se marcan como hechas en toda la web (QUEST-1..3). Las islas solo
   // bajan aquí, con sesión Premium y en una página que tenga misiones: a los demás no les cuesta nada.

@@ -668,6 +668,7 @@ export function startSouls(data: SoulsIslandData): () => void {
   /** Lo que usan el reinicio y la restauración, que bajan con el menú «⋯». */
   const menuPage: MenuPage = {
     progress: () => live.progress,
+    own: (change) => change,
     save: (change) => {
       warned = false
       return save(change)
