@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { BOARD_DRAFTS_KEY } from '@/lib/browser-storage/keys'
+import { BOARD_DRAFTS_KEY } from '@/lib/browser-storage/board-keys'
 import { readText, sessionStore, writeText } from '@/lib/browser-storage/storage'
 
 // Lo escrito a medias, por anuncio o por sitio: cerrar no lo pierde, y tampoco pasar del panel a la

@@ -12,7 +12,7 @@ import { createPortal } from 'react-dom'
 import { hasSavedWay } from '@/components/board/saved-way'
 import { StaticImg } from '@/components/site/StaticImg'
 import { showToast } from '@/components/ui/toast'
-import { TRADES_WAY_BACK_KEY } from '@/lib/browser-storage/keys'
+import { TRADES_WAY_BACK_KEY } from '@/lib/browser-storage/board-keys'
 import { onShownSouls, shownSouls, soulCards } from '@/lib/checklists/progress/souls-shown'
 
 import { tradeButtonStrings as s } from './button-strings'

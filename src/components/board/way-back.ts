@@ -1,6 +1,6 @@
 // El camino de vuelta del tablero (C1; DESIGN.md, Notice board): de qué paso o guía se salió con «Ver
 // en grande» (return-way.ts).
-import { BOARD_WAY_BACK_KEY } from '@/lib/browser-storage/keys'
+import { BOARD_WAY_BACK_KEY } from '@/lib/browser-storage/board-keys'
 
 import { BOARD_PATH, type BoardView } from './board-url'
 import { createReturnWay, type ReturnWay } from './return-way'
