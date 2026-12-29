@@ -12,7 +12,7 @@
   background: var(--color-surface);
 }
 
-:is(.card--link, .card--tile, .card--poster, .card--row) {
+:is(.card--link, .card--tile, .card--poster) {
   color: var(--color-ink);
   text-decoration: none;
 }
@@ -91,13 +91,6 @@
   display: block;
   border: 0;
   background: none;
-}
-
-/* ---------- row: un huevo y su nombre ---------- */
-
-.card--row {
-  display: flex;
-  align-items: center;
 }
 
 /* ---------- el brillo que sigue al ratón ---------- */

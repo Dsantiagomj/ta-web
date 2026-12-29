@@ -65,9 +65,12 @@ const isMotion = ({ prop }: Declaration) =>
   /^(transition|animation)(-duration|-timing-function)?$/.test(prop)
 
 // Lo que cambia de tamaño y no puede ir con transform, fuera del flujo de la página (DESIGN.md,
-// Motion): la píldora de las pestañas de la cuenta y el panel del menú de la cuenta.
+// Motion): la píldora de las pestañas de la cuenta, el fondo y la marca de las escenas de la
+// cabecera y el panel del menú de la cuenta.
 const SIZED = [
   'src/components/members/members.css width',
+  'src/components/site/scenes/scenes.css width',
+  'src/components/site/scenes/scenes.css height',
   'src/components/site/site.css min-height',
 ]
 

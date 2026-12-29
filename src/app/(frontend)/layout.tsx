@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { Ambience } from '@/components/site/Ambience'
 import { KofiFloat } from '@/components/site/Kofi'
 import { SiteFooter } from '@/components/site/SiteFooter'
-import { classLinks, dungeonLinks, legalLinks, TOP_ANCHOR } from '@/components/site/nav'
+import { legalLinks, TOP_ANCHOR } from '@/components/site/nav'
 import { communityPlaces, ownPages, plannerOpen } from '@/components/site/own-pages'
 import { SiteHeader } from '@/components/site/SiteHeader'
 import { membersMode } from '@/lib/members/flags'
@@ -26,7 +26,6 @@ import {
   loadDofusNav,
   loadNavigation,
   loadPageNav,
-  loadSectionNav,
   loadSiteSettings,
 } from './site-data'
 
@@ -43,16 +42,13 @@ export function generateViewport(): Viewport {
 }
 
 export default async function FrontendLayout({ children }: { children: ReactNode }) {
-  const [dofus, checklists, pages, settings, nav, sectionNav] = await Promise.all([
+  const [dofus, checklists, pages, settings, nav] = await Promise.all([
     loadDofusNav(),
     loadChecklistNav(),
     loadPageNav(),
     loadSiteSettings(),
     loadNavigation(),
-    loadSectionNav(),
   ])
-  // Las listas de clases y mazmorras: de momento el menú solo enseña cuántas hay.
-  const classes = classLinks(sectionNav.classes)
   const places = communityPlaces(process.env)
   const planner = plannerOpen(process.env)
   // La analítica sin cookies (Umami), leída del entorno al generar la página: sin UMAMI_HOST y
@@ -60,7 +56,6 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   const analytics = umamiConfig(process.env)
   // Pone al día una pestaña que se quedó en una versión anterior (src/lib/site/fresh-script.ts).
   const fresh = freshScript(process.env)
-  const dungeons = dungeonLinks(sectionNav.dungeons)
   // Los anuncios: ADS_ENABLED (del entorno) los permite y «Publicidad» (el panel) dice qué
   // redes cargan. El script decide en el navegador, tras preguntar a /api/me, si el visitante es
   // premium y no los ve (src/lib/ads/ads.ts).
@@ -92,7 +87,6 @@ export default async function FrontendLayout({ children }: { children: ReactNode
       </head>
       <body id={TOP_ANCHOR}>
         <SiteHeader
-          counts={{ classes: classes.length, dungeons: dungeons.length }}
           dofus={dofus}
           checklists={checklists}
           places={places}

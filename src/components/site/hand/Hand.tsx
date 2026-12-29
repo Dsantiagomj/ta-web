@@ -1,24 +1,12 @@
 import type { CSSProperties } from 'react'
 
-import { homeStrings } from '@/components/home/strings'
 import { zaapArt } from '@/components/home/scene-art'
 
 import { StaticImg } from '../StaticImg'
 import { siteShellStrings } from '../strings'
 import type { HandCard } from './cards'
+import { CardWindow } from './CardWindow'
 import { handScript } from './hand-script'
-
-const windows = homeStrings.deal.window
-
-/** Lo que llevan las dos cartas sin un objeto del juego: la guía y la lista de misiones. */
-const CardWindow = ({ of }: { of: 'overlay' | 'import' }) => (
-  <span className="hand__window">
-    <strong>{windows[of].title}</strong>
-    <i />
-    <i />
-    {of === 'overlay' && <em>{windows.overlay.travel}</em>}
-  </span>
-)
 
 /**
  * La mano de cartas del pie (docs/agents/design/shell.md, Footer): una por cada sitio de la web,

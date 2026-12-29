@@ -142,7 +142,7 @@ test.describe('entre páginas', () => {
     await page.getByRole('button', { name: 'Misiones', exact: true }).click()
     await page
       .locator('#menu-misiones')
-      .getByRole('link', { name: /Ver todo/ })
+      .getByRole('link', { name: 'Ver todas las misiones' })
       .click()
     await expect(page).toHaveURL(/\/metalogros$/)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
@@ -194,12 +194,13 @@ test.describe('entre páginas con movimiento reducido', () => {
 test.describe('cabecera', () => {
   test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' })
 
-  test('un panel entra y sale con opacidad y transform, también al cambiar de panel', async ({
+  test('una escena entra y sale con opacidad, y su fondo cambia de alto con ella', async ({
     page,
   }) => {
     await ready(page, guide)
     const nav = page.getByRole('navigation', { name: 'Principal' })
-    await watchTransitions(nav)
+    const bar = page.locator('[data-site-header]')
+    await watchTransitions(bar)
     const dofus = nav.getByRole('button', { name: 'Dofus', exact: true })
     await dofus.click()
     await expect(page.locator('#menu-dofus')).toBeVisible()
@@ -211,9 +212,9 @@ test.describe('cabecera', () => {
     await page.keyboard.press('Escape')
     await expect(page.locator('#menu-misiones')).toBeHidden()
 
-    const seen = await transitions(nav)
+    const seen = await transitions(bar)
     expect(seen.filter((t) => t === 'panel:opacity').length).toBeGreaterThanOrEqual(4)
-    expect(seen).toContain('panel:transform')
+    expect(seen).toContain('scenes:height')
     expect(seen).toContain('panel:display')
   })
 
@@ -279,7 +280,6 @@ test.describe('menú del móvil', () => {
     const seen = await transitions(sheet)
     expect(seen).toContain('sheet:transform')
     expect(seen).toContain('sheet:overlay')
-    expect(seen).toContain('stile__p:opacity')
   })
 
   test('mientras el menú sube, no recibe clics', async ({ page }) => {

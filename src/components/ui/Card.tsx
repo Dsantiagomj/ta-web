@@ -11,14 +11,13 @@ import { cx } from './cx'
  * - `row`: la fila con un huevo y su nombre del menú de la cabecera.
  * - `bare`: sin caja, solo el enlace o el hueco apagado (los huevos del menú).
  */
-export type CardVariant = 'panel' | 'link' | 'tile' | 'poster' | 'row' | 'bare'
+export type CardVariant = 'panel' | 'link' | 'tile' | 'poster' | 'bare'
 
 const LOOK: Record<CardVariant, string | undefined> = {
   panel: 'card',
   link: 'card card--link',
   tile: 'card card--tile',
   poster: 'card card--poster',
-  row: 'card card--row',
   bare: undefined,
 }
 

@@ -38,10 +38,10 @@ test('la frase de Dofus del menú del móvil se cambia en «Navegación»', asyn
     await page.getByRole('button', { name: 'Guardar' }).click()
     await expect(page.locator('.payload-toast-container')).toContainText('Se actualizó con éxito.')
 
-    await page.setViewportSize({ width: 390, height: 844 })
+    await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/')
-    await page.locator('[data-open-sheet]').click()
-    await expect(page.locator('#site-sheet .stile__d').filter({ hasText: text })).toBeVisible()
+    await page.locator('.np[aria-controls="menu-dofus"]').click()
+    await expect(page.locator('#menu-dofus .panel__d').filter({ hasText: text })).toBeVisible()
   } finally {
     const restored = await page.request.post('/api/globals/navigation', {
       data: { sections: navigationDefaults.sections, featuredDofus: [] },

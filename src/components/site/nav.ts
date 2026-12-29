@@ -11,7 +11,7 @@
 // - jefes/crunchidor.webp: el Crunchidor de DofusDB, reducido a 120px de ancho. Las otras
 //   siete mazmorras aún no tienen el arte de su jefe y llevan el icono de una puerta.
 // - tablero.webp y piedras-de-alma/gigantesca.webp: los del Tablero y del Intercambio de almas
-//   (64px), en Comunidad.
+//   (64px), en Herramientas.
 // - dofus/dolmanax.webp: el Dofus que dan las ofrendas, el icono de Almanax.
 // - public/img/juegos/ficha.webp: un objeto de DofusDB, el icono de Juegos (pnpm games:images).
 
@@ -20,6 +20,7 @@ import { ALMANAX_PATH } from '@/lib/almanax/path'
 import { CHECKLISTS_INDEX_PATH } from '@/lib/checklists/path'
 import { DOFUS_INDEX_PATH } from '@/lib/dofus-guides/page'
 import { GAMES_PATH } from '@/lib/games/path'
+import { NEWS_PATH } from '@/lib/news/path'
 import type { PageNavItem } from '@/lib/pages/page'
 import { type SectionNavDoc, sectionNavLinks } from '@/lib/section-pages/nav'
 import { legacyHref } from '@/lib/site/legacy'
@@ -55,13 +56,11 @@ export interface Section {
   label: string
   /** El nombre completo, el del pie y la ficha del panel. */
   title: string
-  /** La frase bajo el nombre en el panel y el móvil; vacía, la cifra de Clases o de Mazmorras. */
+  /** La frase bajo el nombre en su escena de la cabecera. */
   description: string
-  /** Su página. Comunidad no tiene: solo reúne sus sitios (communityPlaces). */
+  /** Su página. Herramientas no tiene: solo reúne sus sitios (hand/cards.ts). */
   href?: string
   icon: GameImage
-  /** El acento de la sección (DESIGN.md, Section accents). */
-  accent: string
   /** Aún sin páginas: no sale en la web hasta que Torre le quite «Próximamente». */
   soon?: true
 }
@@ -106,16 +105,6 @@ export interface ChecklistNavItem {
   image?: GameImage
 }
 
-/**
- * Las checklists a la vista en la portada y en el panel de Checklists: las primeras del menú, en el
- * orden de Torre, así que él elige cuáles al ordenarlas. Las demás están en /checklists, el pie
- * y la búsqueda.
- */
-export const FEATURED_CHECKLISTS = 3
-
-export const featuredChecklists = (checklists: ChecklistNavItem[]) =>
-  checklists.slice(0, FEATURED_CHECKLISTS)
-
 /** Una clase o una mazmorra de siempre, con el slug de su página en la web de Torre. */
 export type SectionLink = NavLink & { slug: string }
 
@@ -147,7 +136,7 @@ export const DUNGEONS: SectionLink[] = [
 ]
 
 /**
- * Las clases del menú, de su colección (loadSectionNav): Publicada lleva a su página, En
+ * Las clases del menú, de su colección (readSectionNav): Publicada lleva a su página, En
  * preparación a su enlace de Squarespace y, sin página, al de siempre. Sin ninguna, CLASSES.
  */
 export const classLinks = (docs: SectionNavDoc[] = []): SectionLink[] =>
@@ -159,42 +148,35 @@ export const dungeonLinks = (docs: SectionNavDoc[] = []): SectionLink[] =>
 
 /** Lo que va en el código de cada sección: su dirección, su icono y su color. */
 const SECTION_CODE = {
-  misiones: { href: '/metalogros', icon: GAME_ICONS.quest, accent: 'var(--color-sec-misiones)' },
+  misiones: { href: '/metalogros', icon: GAME_ICONS.quest },
   dofus: {
     href: DOFUS_INDEX_PATH,
     icon: egg('dofus-esmeralda'),
-    accent: 'var(--color-sec-dofus)',
   },
   checklists: {
     href: CHECKLISTS_INDEX_PATH,
     icon: { src: '/img/game/checklists/silvestre.webp', size: 200 },
-    accent: 'var(--color-sec-checklists)',
   },
   comunidad: {
     icon: { src: '/img/game/tablero.webp', size: 64 },
-    accent: 'var(--color-sec-comunidad)',
   },
   juegos: {
     href: GAMES_PATH,
     icon: { src: '/img/juegos/ficha.webp', size: 96 },
-    accent: 'var(--color-sec-juegos)',
   },
   almanax: {
     href: ALMANAX_PATH,
     icon: egg('dolmanax'),
-    accent: 'var(--color-sec-almanax)',
   },
   clases: {
     href: legacyHref('clases-1'),
     icon: head('feca'),
-    accent: 'var(--color-sec-clases)',
   },
   mazmorras: {
     href: DUNGEONS[1].href,
     icon: DUNGEONS[1].image!,
-    accent: 'var(--color-sec-mazmorras)',
   },
-} satisfies Record<SectionKey, Pick<Section, 'href' | 'icon' | 'accent'>>
+} satisfies Record<SectionKey, Pick<Section, 'href' | 'icon'>>
 
 /**
  * Una sección con lo que Torre escribe en «Navegación» (los nombres, la frase, si está
@@ -261,6 +243,12 @@ export const social = (key: SocialKey, socials?: SiteSocials) =>
   socialLinks(socials).find((s) => s.key === key)!
 
 export const KOFI_URL = siteSettingsDefaults.socials.kofi.url
+
+/** Las páginas que no son una sección del panel, para el pie y el menú del móvil. */
+export const MORE_PAGES: NavLink[] = [
+  { name: t.footer.premium, href: '/premium' },
+  { name: t.footer.news, href: NEWS_PATH },
+]
 
 /** Las páginas legales del pie, por su slug en la colección pages (backlog B-10). */
 const LEGAL_PAGES = [
@@ -340,7 +328,7 @@ export const TOP_ANCHOR = 'arriba'
  * aún no tiene página (Clases, Mazmorras, los Dofus en preparación) no se encuentra; una
  * checklist En preparación, solo si enlaza a Squarespace, como en el menú. Las páginas
  * sueltas (loadPageNav), solo las que se abren aquí. Las secciones, las de «Navegación» con
- * página: los sitios de Comunidad llegan con las páginas propias (ownPages).
+ * página: los sitios de Herramientas llegan con las páginas propias (ownPages).
  */
 export function searchIndex(
   dofus: DofusNavItem[] = [],

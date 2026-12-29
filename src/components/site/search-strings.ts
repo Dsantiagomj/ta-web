@@ -6,7 +6,7 @@ export const searchDialogStrings = {
   label: 'Buscar en el sitio',
   input: 'Buscar una misión, un Dofus, una clase, una mazmorra o una checklist',
   placeholder: 'Busca una misión, un Dofus o una clase',
-  close: 'Esc',
+  close: 'Cerrar la búsqueda',
   hint: 'Escribe una letra más para buscar.',
   guidesLoading: 'Cargando las misiones…',
   guidesError: 'No se pudieron cargar las misiones. Vuelve a intentarlo.',

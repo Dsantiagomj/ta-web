@@ -1,0 +1,734 @@
+/*
+ * Las secciones de la barra y sus escenas (docs/agents/design/shell.md, Header): cada una abre a
+ * todo lo ancho su sitio del juego, con el corte en diagonal de la portada. El fondo es una sola
+ * capa (.scenes) que cambia de alto y de dibujo; lo que se lee va encima, en el .panel de cada una.
+ */
+.site-nav {
+  display: none;
+  margin-left: 1rem;
+}
+
+@media (min-width: 75rem) {
+  .site-nav {
+    display: block;
+  }
+}
+
+.site-nav > ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.np {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 4rem;
+  padding: 0 0.9375rem;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: 700 1.0625rem/1 var(--font-ui);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+@media (max-width: 87.49rem) {
+  .np {
+    padding-inline: 0.75rem;
+  }
+}
+
+.np svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  opacity: 0.7;
+  transition: rotate var(--duration-slow) var(--ease-out);
+}
+
+/* La sección de la página, por el data-section de su <main>. Juegos es de Herramientas, salvo
+   que Torre la oculte y Juegos vuelva a la barra. */
+body:has(main[data-section='misiones']) .site-nav__item[data-section='misiones'] > .np,
+body:has(main[data-section='dofus']) .site-nav__item[data-section='dofus'] > .np,
+body:has(main[data-section='checklists']) .site-nav__item[data-section='checklists'] > .np,
+body:has(main:is([data-section='comunidad'], [data-section='juegos']))
+  .site-nav__item[data-section='comunidad']
+  > .np,
+body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .np,
+body:has(main[data-section='almanax']) .site-nav__item[data-section='almanax'] > .np {
+  color: var(--color-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .np:hover {
+    color: var(--color-accent);
+  }
+}
+
+.site-nav__item > .np[aria-expanded='true'] {
+  color: var(--color-btn-ink);
+}
+
+.np[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+
+.np:focus-visible {
+  border-radius: var(--radius-md);
+  outline: var(--focus-width) solid currentColor;
+  outline-offset: -0.5rem;
+}
+
+/* La marca de la escena abierta va de una sección a otra; scenes-ui.ts le dice dónde. */
+.site-hdr__mark {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--mark-w, 0);
+  height: 3rem;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--color-btn);
+  clip-path: inset(100% 0 0);
+  translate: var(--mark-x, 0) 0;
+  transition: clip-path var(--duration-base) var(--ease-out);
+}
+
+.site-hdr[data-scene] .site-hdr__mark {
+  clip-path: inset(0);
+  transition:
+    clip-path var(--duration-base) var(--ease-out),
+    translate var(--duration-slow) var(--ease-out),
+    width var(--duration-slow) var(--ease-out);
+}
+
+/* ---------- el fondo ---------- */
+.site-veil {
+  position: fixed;
+  z-index: calc(var(--z-header) - 1);
+  inset: 0;
+  background: rgb(0 0 0 / 0.62);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration-slow) var(--ease-standard),
+    visibility 0s var(--duration-slow);
+}
+
+.site-hdr[data-scene] + .site-veil {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.scenes {
+  --text-w: 15.5rem;
+
+  position: absolute;
+  z-index: -1;
+  /* Un píxel bajo la barra: con decimales en su alto, entre las dos se vería una raya. */
+  inset: calc(100% - 1px) 0 auto;
+  height: var(--scene-h, 0);
+  overflow: hidden;
+  background: var(--color-bg);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3vw), 0 100%);
+  visibility: hidden;
+  transition:
+    height var(--duration-enter) var(--ease-out),
+    visibility 0s var(--duration-enter);
+}
+
+.site-hdr[data-scene] .scenes {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.scenes__in {
+  position: absolute;
+  inset: 0 0 0 calc(var(--frame-pad) + var(--text-w));
+  clip-path: polygon(7rem 0, 100% 0, 100% 100%, 0 100%);
+  background: #0b1c3a;
+}
+
+.scenes img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  scale: 1.06;
+  transition:
+    opacity var(--duration-enter) var(--ease-standard),
+    scale 1.2s var(--ease-out);
+}
+
+.scenes img[data-on] {
+  opacity: 1;
+  scale: 1;
+}
+
+.scenes img:is([data-scene='misiones'], [data-scene='dofus'], [data-scene='comunidad']) {
+  filter: brightness(0.5) saturate(1.1);
+}
+
+.scenes img[data-scene='almanax'] {
+  filter: brightness(0.86);
+}
+
+/* ---------- lo que se lee ---------- */
+.panel {
+  position: absolute;
+  inset: 100% 0 auto;
+  display: grid;
+  grid-template-columns: 15.5rem minmax(0, 1fr);
+  gap: 5.5rem;
+  /* En una pantalla baja se desplaza por dentro: la barra no se mueve. */
+  max-height: calc(100dvh - 4rem);
+  padding: 2.25rem var(--frame-pad) calc(3vw + 1.75rem);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  color: var(--color-ink);
+  transition:
+    opacity var(--duration-exit) var(--ease-in),
+    display var(--duration-exit) allow-discrete;
+}
+
+.panel:not([hidden]) {
+  transition-delay: 80ms;
+  transition-duration: var(--duration-slow);
+  transition-timing-function: var(--ease-out);
+}
+
+.panel[hidden] {
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@starting-style {
+  .panel:not([hidden]) {
+    opacity: 0;
+  }
+}
+
+.panel__txt {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.panel__t {
+  margin: 0;
+  font: 700 clamp(1.75rem, 1.2rem + 1vw, 2.125rem) / 1.02 var(--font-title);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.panel__d {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.scene-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--color-accent);
+  font: 700 1.0625rem/1.2 var(--font-ui);
+  text-decoration: none;
+}
+
+.scene-go svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  transition: translate var(--duration-base) var(--ease-out);
+}
+
+:is(.panel, .sheet) :is(a, button):focus-visible {
+  border-radius: 0.5rem;
+  outline: var(--focus-width) solid var(--color-ink);
+  outline-offset: 0.1875rem;
+}
+
+:is(.sc-zones, .sc-eggs, .sc-cast, .sc-tools, .sc-days ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Las piezas entran en orden al abrir. */
+.site-hdr .panel:not([hidden]) :is(.sc-zones, .sc-cast, .sc-tools, .sc-days ul) > li {
+  animation: scene-rise var(--duration-enter) var(--ease-out) backwards;
+  animation-delay: calc(60ms + var(--i) * 30ms);
+}
+
+@keyframes scene-rise {
+  from {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+}
+
+/* Misiones: las zonas del mapa. */
+.sc-zones {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.sc-zones a {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  text-align: center;
+  text-decoration: none;
+  transition:
+    translate var(--duration-base) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.sc-zones img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sc-zones b {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.25rem;
+  font: 700 0.9375rem/1.15 var(--font-ui);
+}
+
+/* Dofus: los huevos, en el templo donde están sus pedestales. */
+.sc-eggs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr));
+  gap: 0.625rem 0.25rem;
+}
+
+.sc-eggs :is(a, .egg-soon) {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  color: #fff;
+  font: 600 0.875rem/1.2 var(--font-ui);
+  text-align: center;
+  text-decoration: none;
+  text-wrap: balance;
+}
+
+.sc-eggs :is(img, .egg-none) {
+  width: 3.25rem;
+  height: 3.25rem;
+  transition:
+    translate var(--duration-base) var(--ease-out),
+    scale var(--duration-base) var(--ease-out);
+}
+
+/* Un Dofus que Torre aún no tiene escrito: el huevo apagado, sin enlace. */
+.sc-eggs .egg-soon {
+  color: #c4cbd6;
+}
+
+.sc-eggs .egg-soon img {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+/* Checklists: su reparto. */
+.panel--checklists {
+  padding-bottom: calc(3vw + 1.25rem);
+}
+
+.sc-cast {
+  display: flex;
+  height: 100%;
+}
+
+.sc-cast li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.sc-cast a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: end;
+  height: 100%;
+  color: var(--color-ink);
+  text-align: center;
+  text-decoration: none;
+}
+
+.sc-cast__who {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  justify-items: center;
+  height: 15rem;
+  margin-bottom: -0.625rem;
+  transform-origin: 50% 100%;
+  transition: scale var(--duration-slow) var(--ease-out);
+}
+
+.sc-cast__who img {
+  width: auto;
+  max-width: none;
+  height: 14rem;
+  filter: drop-shadow(0 0.25rem 0.5rem rgb(0 0 0 / 0.45));
+}
+
+/* Ganymed es un niño: a la altura de los demás parecería el mayor. */
+.sc-cast__who img[data-who='ganymed'] {
+  height: 10.5rem;
+}
+
+.sc-cast b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 3.75rem;
+  margin-inline: 0.1875rem;
+  padding: 0.5rem 0.375rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font: 700 1rem/1.15 var(--font-ui);
+  text-wrap: balance;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.sc-cast a:focus-visible b {
+  background: var(--color-btn);
+  color: var(--color-btn-ink);
+}
+
+/* Herramientas: sus cartas, con lo que pide cada una. */
+.sc-tools {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem;
+  height: 100%;
+}
+
+.sc-tools a {
+  display: grid;
+  grid-template-rows: 9.5rem auto auto 1fr;
+  gap: 0.375rem;
+  height: 100%;
+  padding-bottom: 0.875rem;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-ink-2);
+  font: 500 0.875rem/1.35 var(--font-ui);
+  text-decoration: none;
+  transition: translate var(--duration-base) var(--ease-out);
+}
+
+.sc-tools a > :not(.sc-tools__art) {
+  padding-inline: 0.75rem;
+}
+
+.sc-tools a > b {
+  margin-top: 0.375rem;
+  color: var(--color-ink);
+  font: 700 1.0625rem/1.15 var(--font-ui);
+}
+
+.sc-tools small {
+  align-self: end;
+  color: var(--color-accent);
+  font: 700 0.8125rem/1.2 var(--font-ui);
+}
+
+.sc-tools small[data-tag='premium'] {
+  color: var(--color-accent-2);
+}
+
+.sc-tools__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.sc-tools__place {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale var(--duration-art) var(--ease-out);
+}
+
+.sc-tools__thing {
+  position: relative;
+  width: 4rem;
+  height: auto;
+  filter: drop-shadow(0 0.375rem 0.5rem rgb(0 0 0 / 0.55));
+}
+
+.sc-tools__eggs {
+  position: relative;
+  display: flex;
+}
+
+.sc-tools__eggs img {
+  width: 3.5rem;
+  height: 3.5rem;
+  filter: drop-shadow(0 0.25rem 0.5rem rgb(0 0 0 / 0.55));
+}
+
+.sc-tools__eggs img + img {
+  margin-left: -1.5rem;
+}
+
+.sc-tools .hand__window {
+  width: 6.5rem;
+}
+
+/* Almanax: la ofrenda de hoy y las que vienen, en su santuario. */
+.sc-days {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 2fr);
+  gap: 0.75rem;
+  min-height: 15rem;
+}
+
+.sc-days > p {
+  grid-column: 1 / -1;
+  place-self: center;
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  font: 600 1rem/1.4 var(--font-ui);
+}
+
+.sc-days button {
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sc-days ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.sc-days a {
+  display: grid;
+  align-content: start;
+  gap: 0.3125rem;
+  height: 100%;
+  padding: 0.75rem 1rem 0.875rem;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-ink-2);
+  font: 500 1rem/1.4 var(--font-ui);
+  text-decoration: none;
+  transition: translate var(--duration-base) var(--ease-out);
+}
+
+.sc-days small {
+  font: 600 1rem/1.25 var(--font-ui);
+}
+
+.sc-days__offer {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--color-ink);
+}
+
+.sc-days__offer .ax-ico {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.sc-days__offer img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sc-days__offer b {
+  font: 700 1.0625rem/1.2 var(--font-ui);
+  text-wrap: balance;
+}
+
+.sc-days .sc-days__now {
+  gap: 0.5rem;
+  padding: 1rem 1.125rem 1.125rem;
+}
+
+.sc-days__now small {
+  color: var(--color-accent-2);
+  font-weight: 700;
+}
+
+.sc-days__now .ax-ico {
+  width: 4rem;
+  height: 4rem;
+}
+
+.sc-days__now .sc-days__offer b {
+  font-size: 1.5rem;
+}
+
+.sc-days__now strong {
+  color: var(--color-ink);
+  font: 700 1.0625rem/1.25 var(--font-ui);
+}
+
+.sc-days__now em {
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  font-style: normal;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scene-go:hover svg {
+    translate: 0.25rem 0;
+  }
+
+  :is(.sc-zones, .sc-tools) a:hover {
+    translate: 0 -0.375rem;
+  }
+
+  .sc-days a:hover {
+    translate: 0 -0.25rem;
+  }
+
+  .sc-zones a:hover,
+  .sc-cast a:hover b {
+    background: var(--color-btn);
+    color: var(--color-btn-ink);
+  }
+
+  .sc-eggs a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .sc-eggs a:hover img {
+    scale: 1.1;
+    translate: 0 -0.25rem;
+  }
+
+  .sc-cast a:hover .sc-cast__who {
+    scale: 1.1;
+  }
+
+  .sc-tools a:hover .sc-tools__place {
+    scale: 1.08;
+  }
+}
+
+/* De 1200 a 1400px las seis cartas no caben en fila: tres por dos, con el arte a la izquierda. */
+@media (min-width: 75rem) and (max-width: 87.49rem) {
+  .panel {
+    gap: 4rem;
+  }
+
+  .panel .sc-eggs {
+    grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr));
+  }
+
+  .panel .sc-eggs :is(img, .egg-none) {
+    width: 2.625rem;
+    height: 2.625rem;
+  }
+
+  .panel .sc-cast b {
+    font-size: 0.9375rem;
+  }
+
+  .panel .sc-tools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .panel .sc-tools a {
+    grid-template: 'art name' auto 'art text' auto 'art tag' 1fr / 5.25rem minmax(0, 1fr);
+    padding-bottom: 0.75rem;
+  }
+
+  .panel .sc-tools a > :not(.sc-tools__art) {
+    padding-inline: 0.625rem 0.5rem;
+  }
+
+  .panel .sc-tools__art {
+    grid-area: art;
+    margin-bottom: -0.75rem;
+  }
+
+  .panel .sc-tools__thing {
+    width: 3.25rem;
+  }
+
+  .panel .sc-tools__eggs img {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .panel .sc-tools__eggs img + img {
+    margin-left: -1.75rem;
+  }
+
+  .panel .sc-tools .hand__window {
+    width: 4.875rem;
+    padding-inline: 0.3125rem;
+    font-size: 0.5625rem;
+  }
+
+  .panel .sc-days__now .sc-days__offer b {
+    font-size: 1.125rem;
+  }
+}
+
+/* La escena quieta del catálogo /sistema. */
+.scene-still {
+  position: relative;
+  min-width: 64rem;
+}
+
+.scene-still .scenes {
+  z-index: 0;
+  inset: 0;
+  height: auto;
+  visibility: visible;
+}
+
+.scene-still .panel {
+  position: relative;
+  inset: auto;
+  max-height: none;
+}

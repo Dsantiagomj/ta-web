@@ -249,10 +249,10 @@
 
 /* ---------- diálogos (DESIGN.md, Components: Dialog; Motion: Dialogs) ---------- */
 
-/* El velo de todo <dialog>, uno solo: aparece y se va en opacidad. Cerrado, mientras sale, no
+/* El velo de todo <dialog>, uno solo (--veil lo cambia de color): aparece y se va en opacidad. Cerrado, mientras sale, no
    tapa los clics de la página. */
 dialog::backdrop {
-  background: var(--color-scrim);
+  background: var(--veil, var(--color-scrim));
   opacity: 0;
   pointer-events: none;
   transition:

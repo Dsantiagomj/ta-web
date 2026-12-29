@@ -119,4 +119,32 @@ describe('SearchList', () => {
       expect(section.getAttribute('aria-labelledby')).toBe(section.querySelector('h2')?.id)
     }
   })
+
+  // El diálogo antes de escribir: lo más leído llega con el índice de misiones.
+  it('sin texto enseña lo más leído, si ya llegó el índice, y las secciones', () => {
+    const entry = (type: 'seccion' | 'mision' | 'dofus', name: string, href: string) => ({
+      type,
+      name,
+      href,
+    })
+    const menu = [entry('seccion', 'Dofus', '/guias-dofus'), entry('dofus', 'Dofawa', '/dofawa')]
+    const quests = [
+      entry('mision', 'Otra misión', '/otra-mision'),
+      entry('mision', 'Aquí huele a gas', '/aqui-huele-a-gas'),
+    ]
+    const shown = (quests?: typeof menu) =>
+      [
+        ...render(
+          <SearchList index={menu} quests={quests} groups={[]} query="  " door={null} />,
+        ).querySelectorAll('section'),
+      ].map((section) => [
+        section.querySelector('h2')!.textContent,
+        [...section.querySelectorAll('a')].map((a) => a.getAttribute('href')),
+      ])
+    expect(shown()).toEqual([['Ir a', ['/guias-dofus']]])
+    expect(shown(quests)).toEqual([
+      ['Lo más leído', ['/aqui-huele-a-gas']],
+      ['Ir a', ['/guias-dofus']],
+    ])
+  })
 })

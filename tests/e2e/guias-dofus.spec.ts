@@ -715,7 +715,7 @@ test('el menú de Dofus lleva al índice y a cada guía publicada, desde la cole
   await page.goto('/')
   await page.getByRole('button', { name: 'Dofus' }).click()
   const panel = page.locator('#menu-dofus')
-  await expect(panel.getByRole('link', { name: 'Ver todas las guías de Dofus' })).toHaveAttribute(
+  await expect(panel.getByRole('link', { name: 'Ver todas las guías' })).toHaveAttribute(
     'href',
     '/guias-dofus',
   )

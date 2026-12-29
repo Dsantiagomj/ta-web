@@ -15,14 +15,15 @@
 @import '../ui/card.css';
 /* La mano de cartas del pie, que sale en todas las páginas. */
 @import './hand/hand.css';
+/* Las secciones de la barra y el menú del móvil. */
+@import './scenes/scenes.css';
+@import './scenes/sheet.css';
 
 /*
- * La cabecera y el pie de todo el sitio (DESIGN.md, Layout: Header y Footer), según el
- * prototipo cabecera-final (https://ta-prototipos.netlify.app/cabecera-final/) con los
- * colores de la opción D de Torre (tmp/mockups/color/). Cabecera de 64px (56px en el móvil),
- * pegada arriba: una barra plana en --color-bar con una línea debajo, de borde a borde y
- * siempre opaca. El menú de secciones aparece desde 1200px y, hasta ahí, lo abre la
- * hamburguesa: con el selector de tema, a 1120px no cabía y los botones se salían.
+ * La cabecera y el pie de todo el sitio (docs/agents/design/shell.md, Header y Footer), según el
+ * prototipo https://ta-prototipos.netlify.app/cabecera-pie/. La barra mide 64px (56px en el móvil),
+ * va pegada arriba y es del color de la página, para que la escena que abre salga de ella. Las
+ * secciones caben desde 1200px; hasta ahí, las abre la hamburguesa.
  */
 html {
   scroll-padding-top: 5rem;
@@ -61,74 +62,24 @@ html {
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-bottom: 1px solid var(--color-line);
   background: var(--color-bar);
 }
 
-/* En el marco de las páginas (--frame-pad, theme.css; DESIGN.md, Layout): el logo empieza
-   donde empieza el contenido y los botones acaban donde acaban. La barra, de borde a borde.
-   Tres columnas: el logo y el menú, la búsqueda y las acciones. Los lados valen lo mismo
-   (1fr, sin bajar de lo que miden), así que la búsqueda queda en el centro exacto de la barra;
-   si a un ancho ni 20rem caben centrados, el lado más ancho manda y se corre lo justo, sin
-   pisar nada. */
+/* En el marco de las páginas (--frame-pad, theme.css; DESIGN.md, Layout): el logo empieza donde
+   empieza el contenido y los botones acaban donde acaba. La barra, de borde a borde. */
 .site-hdr__in {
-  display: grid;
-  grid-template-columns: auto 1fr;
+  display: flex;
   align-items: center;
   gap: 0.5rem;
   height: 100%;
   padding-inline: var(--frame-pad);
 }
 
-.site-hdr__l {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-
-.site-hdr__c {
-  display: none;
-}
-
 .site-hdr__act {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   gap: 0.375rem;
-  min-width: 0;
-}
-
-/* Desde 768px entra la píldora, centrada. --hdr-side es lo que mide el lado más ancho, medido
-   en el navegador con las cuentas encendidas: las acciones (11,3rem: «Apariencia», «Entrar» y
-   el menú; el logo mide 7,6rem). Con él, la píldora mide lo que cabe sin pisarlo, entre 20 y
-   30rem (100cqw es el ancho útil de la barra). */
-@media (min-width: 48rem) {
-  .site-hdr__in {
-    --hdr-gap: 1rem;
-    --hdr-side: 12rem;
-    container-type: inline-size;
-    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
-    gap: var(--hdr-gap);
-  }
-
-  .site-hdr__c {
-    display: flex;
-    justify-content: center;
-    min-width: 0;
-  }
-}
-
-/* Desde 1200px, el menú entero no deja centrar la píldora: va junto a las acciones y mide lo
-   que sobra, hasta 30rem. Cede antes el menú, sin sus dibujos hasta 1536px. */
-@media (min-width: 75rem) {
-  .site-hdr__in {
-    --hdr-gap: 0.875rem;
-    grid-template-columns: max-content minmax(0, 1fr) max-content;
-  }
-
-  .site-hdr__c {
-    justify-content: flex-end;
-  }
+  margin-left: auto;
 }
 
 /* A 320px (o con mucho zoom) la barra se aprieta para no desbordar. */
@@ -179,65 +130,71 @@ html {
   height: 1.25rem;
 }
 
-/* La píldora de búsqueda: 44px de alto y hasta 30rem de ancho, con Ctrl K al final. De 768 a
-   1199px, al menos 20rem y lo que cabe centrada (--hdr-side); desde 1200px, el hueco entre el
-   menú y las acciones. */
+/* La búsqueda: la lupa a todo ancho y, desde 1400px, que es donde caben junto a las secciones, su
+   nombre y su atajo. */
 .spill {
-  display: none;
+  display: flex;
+  flex: none;
   align-items: center;
+  justify-content: center;
   gap: 0.625rem;
-  width: clamp(20rem, 100cqw - 2 * (var(--hdr-side, 0rem) + var(--hdr-gap, 1rem)), 30rem);
-  min-width: 0;
+  min-width: 2.75rem;
   height: 2.75rem;
-  padding: 0 0.625rem 0 1rem;
-  border: 1px solid transparent;
-  border-radius: 0.625rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
   background: var(--color-chip);
   color: var(--color-ink);
-  font: 500 1rem/1 var(--font-body);
+  font: 600 1rem/1 var(--font-ui);
   cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
 .spill svg {
   flex: none;
-  width: 1.125rem;
-  height: 1.125rem;
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
-/* Con la línea de 1 de la píldora, el recorte se llevaría la cola de la «g» y la «j». */
-.spill > span {
-  flex: 1;
-  overflow: hidden;
-  line-height: 1.5;
-  text-align: left;
-  white-space: nowrap;
+.spill > :is(span, kbd) {
+  display: none;
 }
 
-/* La píldora mide lo que cabe, así que su texto nunca se corta: si la pista no cabe
-   entera junto a «Ctrl K», se va y queda «Buscar». La consulta mide la caja sin el relleno:
-   la pista entera pide 21,2rem de caja (15,5rem de texto junto a la lupa y «Ctrl K»). */
-.spill {
-  container-type: inline-size;
-}
-
-@container (width < 21.5rem) {
-  .spill__hint {
-    display: none;
+@media (max-width: 47.99rem) {
+  .spill {
+    background: none;
   }
 }
 
-/* Justo desde 1200px, con las seis secciones, tampoco cabe el atajo junto a «Buscar». */
-@container (width < 10rem) {
-  .site-hdr .spill kbd {
-    display: none;
+@media (min-width: 87.5rem) {
+  .spill {
+    min-width: 11rem;
+    padding: 0 0.625rem 0 1rem;
+  }
+
+  .spill > span {
+    display: block;
+  }
+
+  .spill kbd {
+    display: inline-flex;
+    align-items: center;
+    height: 1.5rem;
+    margin-left: auto;
+    padding: 0 0.4375rem;
+    border-radius: 0.375rem;
+    background: var(--color-chip-hi);
+    color: var(--color-ink-2);
+    font: 600 0.75rem/1 var(--font-ui);
+    white-space: nowrap;
   }
 }
 
-.site-hdr .spill kbd {
-  flex: none;
-  height: 1.5rem;
-  padding: 0 0.4375rem;
-  font-size: 0.8125rem;
+/* Con el dedo no hay teclado: el atajo sobra. */
+@media (pointer: coarse) {
+  .spill kbd {
+    display: none;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -246,55 +203,8 @@ html {
   }
 }
 
-.site-hdr kbd,
-.sdlg kbd,
-.scta kbd {
-  display: inline-flex;
-  align-items: center;
-  height: 1.375rem;
-  padding: 0 0.375rem;
-  border: 1px solid var(--color-line);
-  border-radius: 0.375rem;
-  color: var(--color-ink-2);
-  font: 600 0.75rem/1 var(--font-body);
-  white-space: nowrap;
-}
-
-/* Con el dedo no hay teclado: el atajo sobra. */
-@media (pointer: coarse) {
-  .site-hdr .spill kbd,
-  .scta kbd {
-    display: none;
-  }
-}
-
 @media (min-width: 75rem) {
   .burger {
-    display: none;
-  }
-}
-
-/* La píldora desde 768px; por debajo, el botón de icono. De 768 a 1199px no enseña «Ctrl K»:
-   el sitio lo quita para que quepa el texto. */
-@media (min-width: 48rem) {
-  .spill {
-    display: inline-flex;
-  }
-
-  .sbtn {
-    display: none;
-  }
-}
-
-@media (min-width: 75rem) {
-  .spill {
-    width: 100%;
-    max-width: 30rem;
-  }
-}
-
-@media (min-width: 48rem) and (max-width: 74.99rem) {
-  .site-hdr .spill kbd {
     display: none;
   }
 }
@@ -429,257 +339,6 @@ body:has(main.ck, main.plan, main.quest--compact, main.mb-auth) .kofi-dock {
   display: none;
 }
 
-/* ---------- el menú: un desplegable por sección ---------- */
-.site-nav {
-  display: none;
-}
-
-@media (min-width: 75rem) {
-  .site-nav {
-    display: block;
-    margin-left: 0.5rem;
-  }
-}
-
-.site-nav > ul {
-  position: relative;
-  display: flex;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.site-nav__item {
-  position: static;
-}
-
-.np {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  height: 2.5rem;
-  padding: 0.375rem 0.5rem;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-ink);
-  font: 600 0.9688rem/1 var(--font-ui);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.np::after {
-  content: '';
-  position: absolute;
-  inset: -0.25rem 0;
-}
-
-.np[aria-expanded='true'] {
-  background: var(--color-raised);
-  color: var(--color-ink);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .np:hover {
-    background: var(--color-raised);
-    color: var(--color-section);
-  }
-}
-
-/* La sección de la página (pageSection en su <main>) lleva su color en el menú: las guías
-   de misión y los logros, Misiones; las guías de Dofus y el planificador, Dofus; las
-   checklists, Checklists; el tablero y los intercambios, Comunidad; los juegos, Juegos; el
-   Almanax, Almanax. */
-body:has(main[data-section='misiones']) .site-nav__item[data-section='misiones'] > .np,
-body:has(main[data-section='dofus']) .site-nav__item[data-section='dofus'] > .np,
-body:has(main[data-section='checklists']) .site-nav__item[data-section='checklists'] > .np,
-body:has(main[data-section='comunidad']) .site-nav__item[data-section='comunidad'] > .np,
-body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .np,
-body:has(main[data-section='almanax']) .site-nav__item[data-section='almanax'] > .np {
-  color: var(--color-section);
-}
-
-.np__i {
-  flex: none;
-  width: 1.375rem;
-  height: 1.375rem;
-  object-fit: contain;
-}
-
-@media (min-width: 75rem) and (max-width: 95.99rem) {
-  .np__i {
-    display: none;
-  }
-}
-
-/* Con la barra de desplazamiento de Windows, a 1200px no cabía «Buscar» entero. */
-@media (min-width: 75rem) and (max-width: 84.99rem) {
-  .np {
-    padding-inline: 0.3125rem;
-  }
-}
-
-.np__c {
-  flex: none;
-  width: 0.875rem;
-  height: 0.875rem;
-  color: var(--color-muted);
-  transition: transform var(--duration-fast) var(--ease-out);
-}
-
-.np[aria-expanded='true'] .np__c {
-  transform: rotate(180deg);
-}
-
-/* El panel: la ficha de la sección a la izquierda y su arte a la derecha. Sale del
-   borde izquierdo del menú, no de su botón, y nunca es más ancho que lo que queda de
-   pantalla a su derecha: a 1200px tampoco se sale. */
-.panel {
-  --panel-w: 45rem;
-  position: absolute;
-  z-index: var(--z-menu);
-  top: calc(100% + 1.125rem);
-  left: -0.5rem;
-  display: grid;
-  grid-template-columns: 14.75rem minmax(0, 1fr);
-  width: min(var(--panel-w), calc(100vw - 17.5rem));
-  /* En una pantalla baja el panel se desplaza por dentro: la cabecera no se mueve. */
-  max-height: calc(100dvh - 4rem - 1.875rem);
-  overflow: hidden auto;
-  /* Lo que recibe el foco no queda debajo del pie pegado (.panel__foot). */
-  scroll-padding-bottom: 4.5rem;
-  overscroll-behavior: contain;
-  border: 1px solid color-mix(in srgb, var(--color-section) 35%, var(--color-well-line));
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-float);
-  transform-origin: 1.875rem 0;
-  /* Sale en el 70 % de lo que tarda en entrar (DESIGN.md, Motion); `display` espera al final
-     para que se vea salir. Cambiar de panel cierra uno y abre otro a la vez. */
-  transition:
-    opacity var(--duration-exit) var(--ease-in),
-    transform var(--duration-exit) var(--ease-in),
-    display var(--duration-exit) allow-discrete;
-}
-
-.panel:not([hidden]) {
-  transition-duration: var(--duration-base);
-  transition-timing-function: var(--ease-out);
-}
-
-.panel[hidden] {
-  display: none;
-  opacity: 0;
-  transform: translateY(-0.375rem) scale(0.97);
-  pointer-events: none;
-}
-
-@starting-style {
-  .panel:not([hidden]) {
-    opacity: 0;
-    transform: translateY(-0.375rem) scale(0.97);
-  }
-}
-
-.panel--static {
-  position: relative;
-  top: auto;
-  left: auto;
-  width: 100%;
-  max-width: var(--panel-w);
-  max-height: none;
-  transition: none;
-}
-
-/* El panel del catálogo, en una pantalla estrecha: la ficha encima del arte. */
-@media (max-width: 47.99rem) {
-  .panel.panel--static {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .panel.panel--static .panel__tile {
-    border-right: 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--color-section) 22%, var(--color-line));
-  }
-
-  .panel.panel--static .art-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.panel--dofus {
-  --panel-w: 50rem;
-  grid-template-columns: 16.75rem minmax(0, 1fr);
-}
-
-.panel--checklists,
-.panel--comunidad {
-  --panel-w: 46rem;
-}
-
-.panel__tile {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  padding: 1.375rem 1.25rem 1.125rem;
-  border-right: 1px solid color-mix(in srgb, var(--color-section) 22%, var(--color-line));
-  background: var(--color-bg);
-}
-
-.panel__t {
-  margin-top: 0.25rem;
-  color: var(--color-ink);
-  font: 700 1.375rem/1.15 var(--font-ui);
-}
-
-.panel__d {
-  color: var(--color-ink-2);
-  font-size: 0.9063rem;
-  line-height: 1.5;
-}
-
-.panel__d b {
-  color: var(--color-ink);
-}
-
-.panel__h {
-  margin: 0.25rem 0.25rem 0;
-  color: var(--color-accent);
-  font: 700 0.6875rem/1.2 var(--font-ui);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.panel__body {
-  min-width: 0;
-  padding: 1rem;
-}
-
-/* El botón de la ficha de Dofus queda pegado abajo mientras lo demás se desplaza por dentro, así
-   que se ve en cualquier alto de pantalla. */
-.panel--dofus > .panel__tile {
-  padding-bottom: 0;
-}
-
-.panel__foot {
-  position: sticky;
-  bottom: 0;
-  display: grid;
-  margin: auto -1.25rem 0;
-  padding: 0.625rem 1.25rem;
-  border-top: 1px solid color-mix(in srgb, var(--color-section) 22%, var(--color-line));
-  background: var(--color-bg);
-}
-
-.panel__foot .all-link {
-  align-self: auto;
-}
-
-.panel__body > .panel__h {
-  margin: 0 0.25rem 0.625rem;
-}
-
 /* Iconos del juego en su hueco (DESIGN.md, Icon wells). Well pasa su tamaño en rem en
    --icon; sin él, el de sus atributos. */
 .site-well {
@@ -707,539 +366,33 @@ body:has(main[data-section='almanax']) .site-nav__item[data-section='almanax'] >
   height: 1.25rem;
 }
 
-.site-well--lg {
-  width: 3rem;
-  height: 3rem;
-}
+/* ---------- la búsqueda (DESIGN.md, Search dialog) ---------- */
+/* Bajo la barra y a todo lo ancho, con el corte de las escenas. El fondo no la tapa a ella. */
+.sdlg {
+  --bar: 4rem;
+  --cut: 3vw;
+  --veil: linear-gradient(transparent var(--bar), rgb(0 0 0 / 0.62) 0);
 
-.site-well--lg img {
-  width: var(--icon, auto);
-  max-width: 2.25rem;
-  height: var(--icon, auto);
-  max-height: 2.25rem;
-}
-
-.site-well--xl {
-  width: 4rem;
-  height: 4rem;
-  border-color: color-mix(in srgb, var(--color-section) 60%, var(--color-slot-line));
-  border-radius: 1rem;
-}
-
-.site-well--xl img {
-  width: var(--icon, auto);
-  max-width: 2.875rem;
-  height: var(--icon, auto);
-  max-height: 2.875rem;
-}
-
-/* «Ver todo»: el botón principal relleno (DESIGN.md, Components: Button, primary). */
-.all-link {
-  display: inline-flex;
-  align-items: center;
-  align-self: start;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0 1.125rem;
-  border: 0;
-  border-radius: 0.625rem;
-  background: var(--color-btn);
-  box-shadow: none;
-  color: var(--color-btn-ink);
-  font: 700 0.9375rem/1.2 var(--font-ui);
-  text-decoration: none;
-  transition:
-    background-color var(--duration-fast) var(--ease-standard),
-    transform var(--duration-press) var(--ease-out);
-}
-
-.all-link svg {
-  width: 1rem;
-  height: 1rem;
-  transition: transform var(--duration-fast) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .all-link:hover {
-    background: var(--color-btn-hi);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .all-link:active {
-    transform: scale(0.97);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .all-link:hover svg {
-    transform: translateX(0.1875rem);
-  }
-}
-
-.art-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.art-grid :is(a, .egg-soon) {
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  gap: 0.25rem;
-  min-height: 5.5rem;
-  padding: 0.5rem 0.25rem 0.375rem;
-  border-radius: 0.75rem;
-  color: var(--color-ink);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1.2;
-  text-align: center;
-  text-decoration: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .art-grid a:hover {
-    background: var(--color-raised);
-  }
-}
-
-.art-grid--eggs img {
-  width: 2.75rem;
-  height: 2.75rem;
-  filter: drop-shadow(0 0.1875rem 0.3125rem rgb(0 0 0 / 0.3));
-}
-
-/* Un Dofus que Torre aún no tiene escrito: el huevo apagado, sin enlace. */
-.art-grid .egg-soon {
-  color: var(--color-ink-2);
-}
-
-.art-grid--eggs .egg-soon img {
-  filter: grayscale(1);
-  opacity: 0.45;
-}
-
-.dofus-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-}
-
-.dofus-actions__guides {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  color: var(--color-accent);
-  font: 700 0.9375rem/1.3 var(--font-ui);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .dofus-actions__guides:hover {
-    text-decoration-thickness: 2px;
-  }
-}
-
-/* El Planificador, destacado en la ficha de Dofus. */
-.feat {
-  display: grid;
-  gap: 0.625rem;
-  margin-block: 0.25rem 0.375rem;
-  padding: 0.875rem;
-  border-radius: var(--radius-card);
-  background: var(--color-well);
-  color: var(--color-ink);
-  text-decoration: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .feat:hover {
-    background: var(--color-raised);
-  }
-}
-
-.feat__art {
-  display: flex;
-  height: 4rem;
-}
-
-.feat__art img {
-  width: 3.75rem;
-  height: 3.75rem;
-  filter: drop-shadow(0 0.25rem 0.5rem rgb(0 0 0 / 0.35));
-}
-
-.feat__art img + img {
-  margin-left: -1.375rem;
-}
-
-.feat__t {
-  display: block;
-  font: 700 1.0625rem/1.2 var(--font-ui);
-}
-
-.feat__d,
-.chk__d {
-  display: block;
-  margin-top: 0.1875rem;
-  color: var(--color-ink-2);
-  font-size: 0.875rem;
-  line-height: 1.35;
-}
-
-.chk {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.chk__c {
-  gap: 1rem;
-  min-height: 5.25rem;
-  padding: 0.625rem 1rem 0.625rem 0.75rem;
-  border-radius: 0.875rem;
-  background: var(--color-bg);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .chk a.chk__c:hover {
-    border-color: var(--color-section);
-  }
-}
-
-.chk img,
-.chk__none {
-  flex: none;
-  width: 3.75rem;
-  height: 3.75rem;
-  filter: drop-shadow(0 0.25rem 0.5rem rgb(0 0 0 / 0.35));
-}
-
-/* Una checklist sin huevo todavía: el hueco redondo donde iría. */
-.chk__none {
-  border-radius: 50%;
-  background: var(--color-well);
-  filter: none;
-}
-
-/* El Discord en Comunidad: su logo en el color de la marca, del tamaño de los otros dibujos. */
-.chk__dc {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 3.75rem;
-  height: 3.75rem;
-  border-radius: 0.75rem;
-  background: var(--color-discord);
-  color: var(--color-discord-ink);
-}
-
-.chk__dc svg {
-  width: 1.875rem;
-  height: 1.875rem;
-}
-
-/* Una checklist En preparación sin enlace: apagada, como los Dofus sin guía. */
-.chk__off img {
-  filter: grayscale(1);
-  opacity: 0.45;
-}
-
-.chk__t {
-  display: block;
-  font: 700 1.0625rem/1.2 var(--font-ui);
-}
-
-.scta {
-  display: flex;
-  align-items: center;
-  gap: 0.875rem;
-  width: 100%;
-  min-height: 4rem;
-  padding: 0.625rem 0.75rem 0.625rem 1rem;
-  border: 1.5px solid var(--color-well-line);
-  border-radius: 0.875rem;
-  background: var(--color-bg);
-  color: var(--color-ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .scta:hover {
-    border-color: var(--color-accent);
-  }
-}
-
-.scta > svg {
-  flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  color: var(--color-accent);
-}
-
-.scta > span {
-  flex: 1;
-  min-width: 0;
-}
-
-.scta__t {
-  display: block;
-  font: 700 1rem/1.2 var(--font-ui);
-}
-
-.scta__d {
-  display: block;
-  color: var(--color-ink-2);
-  font-size: 0.875rem;
-  line-height: 1.35;
-}
-
-/* «Ver todo» bajo la búsqueda o las checklists: el botón relleno, como el del panel de Dofus. */
-.scta + .all-link,
-.panel__body > .chk + .all-link {
-  margin-top: 1rem;
-}
-
-/* ---------- el menú del móvil: un diálogo a toda altura ---------- */
-.sheet {
-  position: fixed;
-  inset: 0;
   width: 100%;
   max-width: none;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
-  padding: 0;
+  max-height: calc(100dvh - var(--bar));
+  margin: var(--bar) 0 auto;
   border: 0;
+  border-radius: 0;
   background: var(--color-bg);
-  color: var(--color-ink);
-  /* Baja desde arriba y sube al cerrarse (DESIGN.md, Motion: Mobile sheet); `overlay` y
-     `display` lo mantienen en la capa superior mientras sale. */
-  transform: translateY(-100%);
-  /* Mientras sube sigue en la capa superior: no debe tapar los clics de la página. */
-  pointer-events: none;
-  transition:
-    transform var(--duration-base) var(--ease-in),
-    overlay var(--duration-base) allow-discrete,
-    display var(--duration-base) allow-discrete;
-}
-
-.sheet[open] {
-  display: flex;
-  flex-direction: column;
-  transform: none;
-  pointer-events: auto;
-  transition-duration: var(--duration-slow);
-  transition-timing-function: var(--ease-out);
-}
-
-@starting-style {
-  .sheet[open] {
-    transform: translateY(-100%);
-  }
-}
-
-/* La barra de arriba es la de la cabecera: el mismo color, alto y márgenes, así que el logo
-   no salta ni la barra cambia de color al abrir el menú. */
-.sheet__top {
-  --emblem-cut: var(--color-bar);
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: space-between;
-  height: 3.5rem;
-  padding-inline: 0.5rem 0.25rem;
-  /* La línea de abajo, sin restar alto al contenido: como la de la cabecera. */
-  box-shadow: inset 0 -1px var(--color-line);
-  background: var(--color-bar);
-}
-
-@media (min-width: 48rem) {
-  .sheet__top {
-    height: 4rem;
-    padding-inline: var(--frame-pad);
-  }
-}
-
-.sheet__body {
-  display: grid;
-  align-content: start;
-  gap: 1rem;
-  overflow-y: auto;
-  /* Lo que recibe el foco no queda debajo de los botones pegados de Dofus. */
-  scroll-padding-bottom: 4.5rem;
-  padding: 0.75rem 1rem 2rem;
-}
-
-.stiles {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.stile {
-  /* clip y no hidden: los botones de Dofus se pegan al borde de abajo del menú. */
-  overflow: clip;
-  border-color: color-mix(in srgb, var(--color-section) 30%, var(--color-line));
-}
-
-.stile__b {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  min-height: 4rem;
-  padding: 0.5rem 0.75rem 0.5rem 0.5rem;
-  border: 0;
-  background: none;
-  color: var(--color-ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.stile__b[aria-expanded='true'] {
-  background: var(--color-raised);
-}
-
-.stile__x {
-  flex: 1;
-  min-width: 0;
-}
-
-.stile__t {
-  display: block;
-  font: 700 1.0625rem/1.2 var(--font-ui);
-}
-
-.stile__d {
-  display: block;
-  margin-top: 2px;
-  color: var(--color-ink-2);
-  font-size: 0.8125rem;
-  line-height: 1.35;
-}
-
-.stile__d b {
-  color: var(--color-ink);
-}
-
-.stile__c {
-  flex: none;
-  width: 1.125rem;
-  height: 1.125rem;
-  margin-left: auto;
-  color: var(--color-ink-2);
-  transition: transform var(--duration-fast) var(--ease-out);
-}
-
-[aria-expanded='true'] > .stile__c {
-  transform: rotate(180deg);
-}
-
-.stile__p {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.25rem 0.625rem 0.75rem;
-  transition:
-    opacity var(--duration-exit) var(--ease-in),
-    transform var(--duration-exit) var(--ease-in),
-    display var(--duration-exit) allow-discrete;
-}
-
-.stile__p:not([hidden]) {
-  transition-duration: var(--duration-base);
-  transition-timing-function: var(--ease-out);
-}
-
-.stile__p[hidden] {
-  display: none;
-  opacity: 0;
-  transform: translateY(-0.25rem);
-  pointer-events: none;
-}
-
-@starting-style {
-  .stile__p:not([hidden]) {
-    opacity: 0;
-    transform: translateY(-0.25rem);
-  }
-}
-
-.stile__p .art-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-/* Los «Ver…» del menú del móvil son botones rellenos de su ancho, no de toda la tarjeta
-   (align-self: start, de .all-link). Los de Dofus, en una fila pegada abajo mientras la tarjeta
-   está en pantalla: se ven al abrirla, sin bajar por todos los Dofus. */
-.stile__p .dofus-actions {
-  position: sticky;
-  /* El borde del menú: lo pegado cuenta desde dentro del relleno de .sheet__body. */
-  bottom: -2rem;
-  flex-wrap: nowrap;
-  margin: 0.25rem -0.625rem -0.75rem;
-  padding: 0.625rem 0.75rem;
-  border-top: 1px solid color-mix(in srgb, var(--color-section) 22%, var(--color-line));
-  background: var(--color-surface);
-}
-
-.stile__p .dofus-actions .all-link {
-  flex: none;
-  align-self: auto;
-}
-
-.sheet__soc {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sheet__soc a {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1px solid var(--color-well-line);
-  border-radius: 0.75rem;
-  background: var(--color-well);
-  color: var(--color-ink);
-}
-
-.sheet__soc svg {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-/* ---------- la búsqueda (DESIGN.md, Search dialog) ---------- */
-.sdlg {
-  width: min(40rem, calc(100vw - 1.5rem));
-  /* 72px de margen arriba y 24px abajo: la caja nunca pasa del borde inferior. */
-  max-height: min(40rem, calc(100dvh - 6rem));
-  margin: 4.5rem auto auto;
+  box-shadow: none;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), 0 100%);
 }
 
 .sdlg[open] {
   display: flex;
   flex-direction: column;
+}
+
+@media (max-width: 47.99rem) {
+  .sdlg {
+    --bar: 3.5rem;
+  }
 }
 
 /* Cada resultado nuevo aparece con un fundido; los que siguen al escribir no se mueven. */
@@ -1257,21 +410,32 @@ body:has(main[data-section='almanax']) .site-nav__item[data-section='almanax'] >
   display: flex;
   flex: none;
   align-items: center;
-  gap: 0.75rem;
+  gap: 1rem;
   height: 4rem;
-  padding: 0 0.75rem 0 1.25rem;
-  border-bottom: 1px solid var(--color-line);
+  margin: 2.25rem var(--frame-pad) 0;
+  padding: 0 0.5rem 0 1.25rem;
+  border: 2px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
 }
 
 .sdlg__f:has(input:focus-visible) {
-  box-shadow: inset 0 -2px 0 var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+@media (max-width: 47.99rem) {
+  .sdlg__f {
+    gap: 0.625rem;
+    height: 3.25rem;
+    margin-top: 1.25rem;
+    padding: 0 0.125rem 0 0.875rem;
+  }
 }
 
 .sdlg__i {
   flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  color: var(--color-ink-2);
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 .sdlg__f input {
@@ -1281,7 +445,11 @@ body:has(main[data-section='almanax']) .site-nav__item[data-section='almanax'] >
   border: 0;
   background: none;
   color: var(--color-ink);
-  font: 600 1.125rem/1 var(--font-body);
+  font: 600 clamp(1.125rem, 1rem + 0.5vw, 1.375rem) / 1 var(--font-ui);
+}
+
+.sdlg__f input::-webkit-search-cancel-button {
+  display: none;
 }
 
 .sdlg__f input:focus-visible {
@@ -1294,19 +462,8 @@ body:has(main[data-section='almanax']) .site-nav__item[data-section='almanax'] >
   opacity: 1;
 }
 
-.sdlg__x {
-  height: 2.5rem;
-  padding: 0 0.625rem;
-  border: 1px solid var(--color-line);
-  border-radius: 0.5rem;
-  background: none;
-  color: var(--color-ink-2);
-  font: 600 0.8125rem/1 var(--font-body);
-  cursor: pointer;
-}
-
 .sdlg__st {
-  padding: 0.625rem 1.25rem 0;
+  padding: 0.75rem var(--frame-pad) 0;
   color: var(--color-ink-2);
   font-size: 0.875rem;
 }
@@ -1317,20 +474,20 @@ body:has(main[data-section='almanax']) .site-nav__item[data-section='almanax'] >
 
 .sdlg__list {
   overflow-y: auto;
-  padding: 0.5rem 0.75rem 1rem;
+  overscroll-behavior: contain;
+  padding: 0.75rem var(--frame-pad) calc(var(--cut, 0rem) + 1.75rem);
 }
 
 .sdlg__h {
-  margin: 0.5rem 0.5rem 0.25rem;
+  margin: 0.75rem 0.25rem 0.25rem;
   color: var(--color-ink-2);
-  font: 600 0.8125rem/1.2 var(--font-display);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 600 1rem/1.3 var(--font-ui);
 }
 
 .sdlg__list ul {
   display: grid;
-  gap: 2px;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  gap: 2px 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1944,14 +1101,6 @@ mark.hit {
 
   .ft-disc {
     grid-column: 1 / 3;
-  }
-}
-
-@media (pointer: coarse) {
-  .sdlg__x,
-  .np,
-  .all-link {
-    min-height: 2.75rem;
   }
 }
 

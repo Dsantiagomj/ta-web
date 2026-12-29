@@ -30,6 +30,9 @@ export interface HandCard {
 const s = siteShellStrings.footer.cards
 const deal = homeStrings.deal.cards
 
+/** Una herramienta: su carta y qué pide para usarla. */
+export type ToolCard = HandCard & { tag: keyof typeof homeStrings.tools.tag }
+
 const SECTION_ART: Record<
   Exclude<SectionKey, 'juegos' | 'comunidad'>,
   Pick<HandCard, 'art' | 'land'>
@@ -49,28 +52,21 @@ interface Open {
   planner: boolean
 }
 
-export function handCards({ sections, places, planner }: Open): HandCard[] {
-  const open = openSections(sections)
+/**
+ * Las herramientas abiertas: las cartas del pie y la escena de «Herramientas» de la cabecera. Las
+ * dos sin página propia llevan a su pestaña de «Herramientas para jugar», en la portada.
+ */
+export function toolCards({ sections, places, planner }: Open): ToolCard[] {
   const community = sections.some(({ key, soon }) => key === 'comunidad' && !soon)
-  const games = open.find(({ key }) => key === 'juegos')
-  const place = (
-    href: string,
-    { text }: { text: string },
-    art: SceneArt,
-    land: HandCard['land'],
-  ): HandCard[] =>
+  const games = openSections(sections).find(({ key }) => key === 'juegos')
+  const place = (href: string, card: Omit<ToolCard, 'href' | 'name' | 'thing' | 'tag'>) =>
     places
       .filter((each) => community && each.href === href)
-      .map(({ name, image }) => ({ href, name, text, art, thing: image, land }))
-  const account = (card: HandCard): HandCard[] => (planner ? [card] : [])
+      .map(({ name, image }): ToolCard => ({ ...card, href, name, thing: image, tag: 'account' }))
+  const account = (card: Omit<ToolCard, 'tag'>): ToolCard[] =>
+    planner ? [{ ...card, tag: 'premium' }] : []
 
   return [
-    // Las secciones, en el orden de «Navegación»; Juegos va con las herramientas.
-    ...open.flatMap(({ key, title, href, icon }): HandCard[] =>
-      key === 'juegos' || key === 'comunidad'
-        ? []
-        : [{ href, name: title, thing: icon, text: s[key], ...SECTION_ART[key] }],
-    ),
     ...account({
       ...deal.planner,
       href: PLANNER_HREF,
@@ -87,12 +83,20 @@ export function handCards({ sections, places, planner }: Open): HandCard[] {
             thing: games.icon,
             art: cardArt('games'),
             land: landscape('feria'),
+            tag: 'free' as const,
           },
         ]
       : []),
-    ...place(BOARD, deal.board, cardArt('board'), placeArt('nidas')),
-    ...place(TRADES, deal.trades, cardArt('trades'), landscape('isla-otomai')),
-    // Estas dos no tienen página: su sitio es su pestaña de «Herramientas para jugar».
+    ...place(BOARD, {
+      text: deal.board.text,
+      art: cardArt('board'),
+      land: placeArt('nidas'),
+    }),
+    ...place(TRADES, {
+      text: deal.trades.text,
+      art: cardArt('trades'),
+      land: landscape('isla-otomai'),
+    }),
     ...account({
       ...deal.overlay,
       href: '/#t-overlay',
@@ -109,3 +113,13 @@ export function handCards({ sections, places, planner }: Open): HandCard[] {
     }),
   ]
 }
+
+export const handCards = (open: Open): HandCard[] => [
+  // Las secciones, en el orden de «Navegación»; Juegos va con las herramientas.
+  ...openSections(open.sections).flatMap(({ key, title, href, icon }): HandCard[] =>
+    key === 'juegos' || key === 'comunidad'
+      ? []
+      : [{ href, name: title, thing: icon, text: s[key], ...SECTION_ART[key] }],
+  ),
+  ...toolCards(open),
+]
