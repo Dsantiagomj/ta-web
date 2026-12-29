@@ -3,7 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { NumberedQuests } from '@/components/achievement/AchievementParts'
-import { QuestDock, QuestDoneControl, QuestDoneTag, QuestEnd } from '@/components/game/QuestDone'
+import { QuestDock, QuestDoneControl, QuestDoneTag } from '@/components/game/QuestDone'
+import { QuestEnd } from '@/components/game/QuestEnd'
 import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
 import {
   emptyGone,

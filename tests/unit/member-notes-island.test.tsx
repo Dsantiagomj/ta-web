@@ -142,7 +142,7 @@ describe('notas en los pasos (PREM-12)', () => {
     await mount()
     expect(notesCalls()).toHaveLength(1)
     expect(String(notesCalls()[0]![0])).toBe('/api/notas?guide=42')
-    // Sin nota de la guía, el botón vive en la tarjeta del final y el hueco de arriba sigue oculto.
+    // Sin nota de la guía, el botón vive en el final de la guía y el hueco de arriba sigue oculto.
     expect(slot().hidden).toBe(true)
     expect(endSlot().hidden).toBe(false)
     expect(button(endSlot(), 'Dejar una nota para la próxima vez')).toBeDefined()

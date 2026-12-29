@@ -221,10 +221,11 @@ export function guideZone(guide: Pick<GuideDoc, 'quest' | 'summary'>): string | 
 }
 
 /** El ID de DofusDB del PNJ que da la misión: el de su primera posición de inicio. */
-export function questGiverId(guide: GuideDoc): number | null {
-  const positions = linkedQuest(guide)?.startPositions ?? []
-  return positions.find((position) => position.npcId != null)?.npcId ?? null
-}
+export const startNpcId = (
+  quest: { startPositions?: { npcId?: number | null }[] | null } | null | undefined,
+): number | null => quest?.startPositions?.find((position) => position.npcId != null)?.npcId ?? null
+
+export const questGiverId = (guide: GuideDoc): number | null => startNpcId(linkedQuest(guide))
 
 /** El logro de la misión enlazada y su posición en él: la página busca la siguiente. */
 export function guideAchievement(
@@ -859,6 +860,9 @@ export interface NextQuestCardData {
   coordinates?: Coordinates
   /** La primera captura de su guía. */
   art?: ImageAsset
+  /** Quien la da, mirando al texto, y el paisaje de donde empieza: el final de la guía. */
+  giver?: ImageAsset
+  scene?: ImageAsset
 }
 
 /** La siguiente misión del logro, leída de quests. */
@@ -927,12 +931,14 @@ const firstImage = (body: BodyBlockDoc[] | null | undefined): ImageAsset | undef
 export function nextQuestCard(
   quest: NextQuestDoc,
   guide: NextGuideDoc | null | undefined,
+  { giver, scene }: { giver?: GiverDoc | null; scene?: ImageAsset | null } = {},
 ): NextQuestCardData | undefined {
   if (!guide) return undefined
   const level = positive(guide.summary?.level) ?? positive(corrected(quest).levelMin)
   const start = quest.startPositions?.find((position) => position.npcName?.trim())
   const coordinates = start?.x != null && start.y != null ? { x: start.x, y: start.y } : undefined
   const art = firstImage(guide.body)
+  const render = giver && giverRender(giver)
   return {
     title: guide.title,
     href: `/${guide.slug}`,
@@ -940,7 +946,16 @@ export function nextQuestCard(
     ...(start?.npcName && { npc: start.npcName.trim() }),
     ...(coordinates && { coordinates }),
     ...(art && { art }),
+    ...(render && { giver: render }),
+    ...(scene && { scene }),
   }
+}
+
+/** El render de quien da la misión, mirando a la izquierda si lo hay; nada si Torre lo ocultó. */
+function giverRender(doc: GiverDoc): ImageAsset | undefined {
+  if (hiddenByTorre(doc)) return undefined
+  const { renderLeft, renderRight } = corrected(doc)
+  return mediaImageAsset(renderLeft) ?? mediaImageAsset(renderRight) ?? undefined
 }
 
 /** Título y descripción para buscadores; sin los de la guía, los del autorrelleno. */

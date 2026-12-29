@@ -4,8 +4,6 @@
 // candado, sin una línea de JavaScript. La isla de Premium (quest-done-island.ts) solo se baja
 // con sesión Premium y es la que da vida al botón y pone las marcas en las filas.
 
-import type { ReactNode } from 'react'
-
 import { PREMIUM_HREF, premiumStrings } from '@/components/members/premium/PremiumLock'
 import { LockIcon } from '@/components/members/row-icons'
 import { questMarkAttr } from '@/lib/checklists/progress/quest-mark'
@@ -61,37 +59,6 @@ export function QuestDoneControl({ id, shared }: GuideQuest) {
       </button>
       <p className="qd__note">{s.everywhere}</p>
     </div>
-  )
-}
-
-/**
- * El final de la guía (propuesta D, DESIGN.md, Quest guide: End card): «¿Terminaste la misión?»,
- * el botón con el personaje activo, el hueco de «Dejar una nota para la próxima vez» (lo llena la
- * isla de las notas) y la siguiente misión, todo en una tarjeta. Es la misma para todo el mundo
- * (ISR): quien no tiene Premium ve, en lugar del botón, un solo mensaje con «Ver Premium». Es la
- * pieza donde cabrá «Tus otros personajes».
- */
-export function QuestEnd({ id, shared, next }: GuideQuest & { next?: ReactNode }) {
-  return (
-    <section id="fin" className="qfin" aria-labelledby="qfin-t">
-      <h2 id="qfin-t" className="qfin__q">
-        {s.endTitle}
-      </h2>
-      <div className="qfin__prem">
-        <QuestDoneControl id={id} shared={shared} />
-        <div className="qfin__note" data-notes-add hidden />
-      </div>
-      <div className="qfin__lock">
-        <span className="qd-lock__i">
-          <LockIcon />
-        </span>
-        <p>{s.endLock}</p>
-        <a className="qfin__btn" href={PREMIUM_HREF}>
-          {premiumStrings.seePremium}
-        </a>
-      </div>
-      {next}
-    </section>
   )
 }
 

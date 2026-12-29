@@ -6,7 +6,7 @@
 // quien no ha entrado nunca baja este módulo. Pide las notas de la cuenta, las mismas con
 // cualquier personaje, y pinta un hueco al final de cada paso (con el lápiz junto a su texto) y
 // otro para la guía: bajo la cabecera si ya tiene nota, y si no, «Dejar una nota para la próxima
-// vez» en la tarjeta del final (`[data-notes-add]`). Sin Premium no hay nada aquí: el único
+// vez» en el final de la guía (`[data-notes-add]`). Sin Premium no hay nada aquí: el único
 // mensaje es el del final de la guía.
 // Con el Premium terminado, las notas se leen con un candado y no se cambian.
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
@@ -95,7 +95,7 @@ export function NotesIsland({ guideId, mount }: { guideId: number; mount: HTMLEl
 
   const guideText = reply?.notes[GUIDE_NOTE_KEY]
   const slot = reply ? guideSlot(reply) : null
-  // Sin nota, el botón va en la tarjeta del final (si la página la tiene); con nota, bajo la cabecera.
+  // Sin nota, el botón va en el final de la guía (si la página lo tiene); con nota, bajo la cabecera.
   const endSlot = document.querySelector<HTMLElement>('[data-notes-add]')
   const guideNote = slot === 'note' && (reply?.canWrite || !!guideText)
   const guideShown = guideNote && (!!guideText || !endSlot)

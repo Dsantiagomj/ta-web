@@ -6,26 +6,31 @@ import type { PostgresAdapter } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 
 import { itemIdsByNameKey } from '@/lib/game-data/name-key'
+import type { ImageAsset } from '@/components/ui/types'
 import { readDungeonBosses } from '@/lib/guides/dungeon-bosses'
 import { needKey } from '@/lib/guides/need-notes'
+import { findPublishedGuideLinks } from '@/lib/guides/queries'
 import { isGuideSlug } from '@/lib/guides/slug'
 import { LINKED_PAGES } from '@/lib/site/linked-pages'
 import { readAccess, VISITOR, type PreviewOptions } from '@/lib/site/read-access'
 import { achievementZoneQuest, type ZoneQuest } from '@/lib/zones/background'
 import { readZoneBackground } from '@/lib/zones/read'
-import type { Media } from '@/payload-types'
+import type { AchievementPage, Media } from '@/payload-types'
 
+import { chainRows, chainWindow, type QuestChain, questChain } from './chain'
 import type { IndexData } from './metalogros'
 import {
   type AchievementPageData,
   dungeonPicks,
   type GuideRef,
   isDungeonNote,
+  levelRange,
   noteLabels,
   type NoteItemDoc,
   type PageDoc,
   pathNames,
   questRows,
+  rowLevel,
   rowQuestIds,
   type SharedQuests,
   type SharedQuestSet,
@@ -215,33 +220,55 @@ export async function readNoteItems(
   return noteItems
 }
 
-/** La página de logro de una misión, para las migas y el subtítulo de su guía. */
+interface AchievementLink {
+  name: string
+  slug: string
+  published: boolean
+}
+
+/** La página de logro de una misión, para las migas, el subtítulo y el final de su guía. */
 export interface GuideAchievement {
-  page: { name: string; slug: string; published: boolean }
+  page: AchievementLink
   group: { name: string; slug: string } | null
   /** Su lugar entre las misiones de la página: la 2 de 3. */
   position: number
   total: number
+  /** La misión con las que van antes y después (./chain.ts), en el logro de su misión siguiente. */
+  chain: (QuestChain & { page: AchievementLink }) | null
+  /** Con la última misión de ese logro, el siguiente de su metalogro. */
+  next: NextAchievement | null
+}
+
+/** El logro que sigue en el metalogro, para el final de la última guía de un logro. */
+export interface NextAchievement {
+  name: string
+  slug: string
+  levels?: string
+  /** Dónde empieza su primera misión: «Pandala». */
+  zone?: string
+  /** El paisaje de su página (readZoneBackground). */
+  scene: ImageAsset | null
 }
 
 /**
  * La página de logro en la que está una misión, con su metalogro y el lugar de la misión
  * en ella. Si está en varias, la primera por orden. Una En preparación también vale, pero
- * se dice: las migas no la enlazan, porque no tiene página.
+ * se dice: las migas no la enlazan, porque no tiene página. La cadena del final es la de `own`,
+ * el logro en el que DofusDB pone la misión y del que sale su misión siguiente (findNextQuest).
  */
 export async function findGuideAchievement(
   payload: Payload,
   questId: number | null | undefined,
+  own?: { dofusId?: number | null } | null,
 ): Promise<GuideAchievement | null> {
   if (questId == null) return null
   const { docs } = await payload.find({
     collection: 'achievement-pages',
     where: { 'quests.quests': { in: [questId] } },
     sort: ['order', 'name'],
-    // De las misiones de sus filas, solo cuáles son.
-    populate: { ...LINKED_PAGES, quests: { dofusId: true } },
+    // De las misiones de sus filas, solo cuáles son y cómo se llaman.
+    populate: { ...LINKED_PAGES, quests: { dofusId: true, name: true, correction: true } },
     depth: 1,
-    limit: 1,
     pagination: false,
     ...VISITOR,
   })
@@ -252,11 +279,87 @@ export async function findGuideAchievement(
     (row.quests ?? []).some((quest) => relationId(quest as number | { id: number }) === questId),
   )
   const group = typeof page.group === 'object' && page.group ? page.group : null
+  const ownId = own?.dofusId
+  const chained =
+    docs.find(
+      ({ achievement }) =>
+        ownId != null && typeof achievement === 'object' && achievement?.dofusId === ownId,
+    ) ?? page
+  const doc = chained as unknown as PageDoc
+  const all = chainRows(questRows(doc), pathNames(doc), questId)
+  const last = all !== null && all.index === all.rows.length - 1
+  const chainedGroup = relationId(chained.group)
+  const seen = all && chainWindow(all.rows, all.index)
+  const [guides, next] = await Promise.all([
+    findPublishedGuideLinks(
+      payload,
+      (seen?.rows ?? []).flatMap((row) => row.quests.map((quest) => quest.id)),
+    ),
+    last && chainedGroup != null ? findNextAchievement(payload, chained.id, chainedGroup) : null,
+  ])
   return {
-    page: { name: page.name, slug: page.slug, published: page.state === 'published' },
+    page: achievementLink(page),
     group: group && { name: group.name, slug: group.slug },
     position: index + 1,
     total: rows.length,
+    chain: seen && {
+      ...questChain(seen, new Map(guides.map((guide) => [guide.questId, guide]))),
+      page: achievementLink(chained),
+    },
+    next,
+  }
+}
+
+const achievementLink = (page: AchievementPage): AchievementLink => ({
+  name: page.name,
+  slug: page.slug,
+  published: page.state === 'published',
+})
+
+/** El primer logro publicado que sigue a este en su metalogro; al final, null. */
+async function findNextAchievement(
+  payload: Payload,
+  pageId: number,
+  groupId: number,
+): Promise<NextAchievement | null> {
+  const { docs } = await payload.find({
+    collection: 'achievement-pages',
+    where: { group: { equals: groupId } },
+    sort: ['order', 'name'],
+    select: { state: true },
+    depth: 0,
+    pagination: false,
+    ...VISITOR,
+  })
+  const at = docs.findIndex((doc) => doc.id === pageId)
+  const next = at < 0 ? undefined : docs.slice(at + 1).find((doc) => doc.state === 'published')
+  if (!next) return null
+  const page = await payload.findByID({
+    collection: 'achievement-pages',
+    id: next.id,
+    populate: {
+      ...LINKED_PAGES,
+      quests: {
+        levelMin: true,
+        zone: true,
+        correction: true,
+        startPositions: true,
+        stages: true,
+      },
+    },
+    depth: 1,
+    ...VISITOR,
+  })
+  const rows = questRows(page as unknown as PageDoc)
+  const levels = levelRange(rows.map((row) => rowLevel(row.quests)))
+  const first = achievementZoneQuest(page.quests)
+  const zone = first?.zone?.trim()
+  return {
+    name: page.name,
+    slug: page.slug,
+    ...(levels && { levels }),
+    ...(zone && { zone }),
+    scene: await readZoneBackground(payload, { override: page.background, quest: first }),
   }
 }
 

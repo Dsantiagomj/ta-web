@@ -71,9 +71,14 @@ export const gameStrings = {
   },
   chain: {
     label: 'Cadena del logro',
-    achievement: 'Logro',
-    position: (position: number, total: number) => `misión ${position} de ${total}:`,
-    gap: '…',
+  },
+  /** El final de la guía: lo que sigue, como una escena. */
+  end: {
+    label: 'Final de la guía',
+    nextAchievement: 'Terminas el logro. El siguiente',
+    startsIn: (zone: string) => `Empieza en ${zone}.`,
+    goQuest: 'Seguir con la misión',
+    goAchievement: 'Ver el logro',
   },
   video: {
     watch: (title: string) => `Ver el vídeo: ${title}`,

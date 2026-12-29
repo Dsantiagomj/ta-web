@@ -133,9 +133,15 @@ const EXPECTED: Record<keyof SlugSource, { own: [string, number][]; linked: [str
         ['media', 0],
         ['achievement-pages', 2],
         ['quest-guides', 1],
+        // La cadena del logro: las guías de sus misiones y, con la última, el logro que sigue.
+        ['quest-guides', 0],
+        ['achievement-pages', 0],
         ['monsters', 1],
         ['items', 1],
         ['quest-guides', 0],
+        // Quien da la siguiente misión y el paisaje de donde empieza.
+        ['npcs', 1],
+        ['media', 0],
       ],
     },
     achievement: {

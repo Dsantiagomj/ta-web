@@ -257,7 +257,51 @@ describe('findGuideAchievement', () => {
       group: { name: 'Astrub', slug: 'metalogro-astrub' },
       position: 2,
       total: 3,
+      // La cadena del final: sin guía publicada, las demás van sin enlace.
+      chain: {
+        quests: [
+          { title: 'Esto hace aguas' },
+          { title: 'Seis pies bajo tierra' },
+          { title: 'El cazador cazado' },
+        ],
+        current: 1,
+        page: {
+          name: 'La ocasión hace al ladrón',
+          slug: 'la-ocasion-hace-al-ladron',
+          published: true,
+        },
+      },
+      next: null,
     })
+  })
+
+  it('la cadena enlaza las guías publicadas de las otras misiones', async () => {
+    const found = await findGuideAchievement(payload, await questId(1977))
+    expect(found?.chain?.quests).toEqual([
+      { title: 'Esto hace aguas' },
+      { title: 'Seis pies bajo tierra', href: '/seis-pies-bajo-tierra' },
+      { title: 'El cazador cazado' },
+    ])
+  })
+
+  it('con la última misión del logro, el siguiente publicado de su metalogro', async () => {
+    // Esto hace aguas es la única de Un ciudadano modelo, el primero de Astrub.
+    const found = await findGuideAchievement(payload, await questId(1975))
+    expect(found?.page.slug).toBe('un-ciudadano-modelo')
+    expect(found?.next).toEqual({
+      name: 'La ocasión hace al ladrón',
+      slug: 'la-ocasion-hace-al-ladron',
+      levels: 'Niveles 15 a 25',
+      scene: null,
+    })
+    // Su cadena es la del logro del que sale su misión siguiente, aunque las migas lleven al primero.
+    const own = await findGuideAchievement(payload, await questId(1975), { dofusId: 1671 })
+    expect(own?.page.slug).toBe('un-ciudadano-modelo')
+    expect(own?.chain).toMatchObject({ current: 0, page: { slug: 'la-ocasion-hace-al-ladron' } })
+    expect(own?.chain?.quests).toHaveLength(3)
+    expect(own?.next).toBeNull()
+    // Tras La ocasión solo queda uno En preparación.
+    expect((await findGuideAchievement(payload, await questId(1977)))?.next).toBeNull()
   })
 
   it('si está en varios, el primero del metalogro; uno En preparación se dice', async () => {

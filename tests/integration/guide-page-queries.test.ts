@@ -110,8 +110,12 @@ describe('consultas de la página de guía', () => {
         name: 'El cazador cazado',
         levelMin: 25,
         achievement: { dofusId: 1671, position: 3, total: 3 },
-        startPositions: [{ npcName: 'Kerubim Crepin', x: 3, y: -17 }],
+        startPositions: [{ npcId: 4413, npcName: 'Kerubim Crepin', x: 3, y: -17 }],
       },
+    })
+    await payload.create({
+      collection: 'npcs',
+      data: { dofusId: 4413, name: 'Kerubim Crepin' },
     })
     const screenshot = await payload.create({
       collection: 'media',
@@ -124,6 +128,7 @@ describe('consultas de la página de guía', () => {
         title: 'El cazador cazado',
         slug: 'el-cazador-cazado',
         quest: hunter.id,
+        background: screenshot.id,
         _status: 'published',
         body: [
           { blockType: 'step', x: 3, y: -17, body: [{ blockType: 'image', image: screenshot.id }] },
@@ -318,6 +323,9 @@ describe('consultas de la página de guía', () => {
       expect(next?.guide).toMatchObject({ title: 'El cazador cazado', slug: 'el-cazador-cazado' })
       const step = next?.guide?.body?.[0] as { body?: { image?: unknown }[] }
       expect(step.body?.[0]?.image).toMatchObject({ alt: 'Kerubim en su casa' })
+      // Quien la da y su paisaje, para el final de la guía.
+      expect(next?.giver).toMatchObject({ name: 'Kerubim Crepin' })
+      expect(next?.scene?.src).toBeTruthy()
     })
 
     it('sin misión siguiente, o sin logro, nada', async () => {
@@ -332,7 +340,7 @@ describe('consultas de la página de guía', () => {
         data: { dofusId: 1978, name: 'Sin guía', achievement: { dofusId: 1672, position: 2 } },
       })
       const next = await findNextQuest(payload, { dofusId: 1672, position: 1 })
-      expect(next).toMatchObject({ quest: { id: lone.id }, guide: null })
+      expect(next).toMatchObject({ quest: { id: lone.id }, guide: null, giver: null, scene: null })
     })
   })
 })

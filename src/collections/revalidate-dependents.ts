@@ -10,10 +10,11 @@ import type { Row } from './public-change'
 //   «Necesitarás», src/lib/achievements/queries.ts), en la de los logros cuyas misiones la tienen
 //   de requisito, en la guía de la misión anterior (la tarjeta «Siguiente misión»,
 //   findNextQuest) y en las guías cuyas misiones la tienen de requisito (el enlace,
-//   findPublishedGuideLinks), en las guías de las otras misiones de su fila de logro (si una sola
-//   las explica todas, readSharedQuests) y en las páginas de logro que la enlazan en sus requisitos.
+//   findPublishedGuideLinks), en las guías de las otras misiones de su logro (la cadena del final,
+//   findGuideAchievement, y si una sola explica todas las de su fila, readSharedQuests) y en las páginas de logro que la enlazan en sus requisitos.
 // - Una página de logro sale en las guías de sus misiones (las migas y «Misión 2 de 3»,
-//   findGuideAchievement) y en todas las de su metalogro (la lista del grupo).
+//   findGuideAchievement), en las guías que cierran los otros logros de su metalogro («El siguiente»,
+//   findNextAchievement) y en todas las páginas de ese metalogro (la lista del grupo).
 // - Un metalogro sale en sus páginas de logro y en las guías de sus misiones (las migas).
 //
 // Las guías de Dofus (30) y las checklists (4) se caducan enteras: son pocas y leen mucho.
@@ -111,8 +112,8 @@ async function questsBefore(req: PayloadRequest, quests: number[]): Promise<numb
   return previous.length ? questIds(req, { or: previous }) : []
 }
 
-/** Las misiones que van en la misma fila de un logro que alguna de estas. */
-async function questsInSameRow(req: PayloadRequest, quests: number[]): Promise<number[]> {
+/** Las misiones que van en el mismo logro que alguna de estas. */
+async function questsInSameAchievement(req: PayloadRequest, quests: number[]): Promise<number[]> {
   const { docs } = await req.payload.find({
     collection: 'achievement-pages',
     where: { 'quests.quests': { in: quests } },
@@ -121,14 +122,25 @@ async function questsInSameRow(req: PayloadRequest, quests: number[]): Promise<n
     pagination: false,
     overrideAccess: true,
   })
-  const rows = (docs as unknown as Row[]).flatMap(
-    (page) => (page.quests ?? []) as { quests?: unknown[] | null }[],
+  return achievementQuestIds(docs as unknown as Row[]).filter((id) => !quests.includes(id))
+}
+
+/** Las misiones de la última fila de cada logro de estos metalogros: su guía cierra el logro. */
+async function closingQuests(req: PayloadRequest, groups: number[]): Promise<number[]> {
+  if (groups.length === 0) return []
+  const { docs } = await req.payload.find({
+    collection: 'achievement-pages',
+    where: { group: { in: groups } },
+    // Sin select: con él, Payload no trae las misiones de dentro del array quests.
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+  })
+  return achievementQuestIds(
+    (docs as unknown as Row[]).map((page) => ({
+      quests: ((page.quests ?? []) as Row[]).slice(-1),
+    })),
   )
-  return rows
-    .map((row) => ids(row.quests ?? []))
-    .filter((row) => row.some((id) => quests.includes(id)))
-    .flat()
-    .filter((id) => !quests.includes(id))
 }
 
 /** Las páginas que enseñan una guía de misión: la guía, por sus misiones (antes y después). */
@@ -142,7 +154,7 @@ export async function pagesShowingGuide(
     ? await Promise.all([
         questsRequiring(req, quests),
         questsBefore(req, quests),
-        questsInSameRow(req, quests),
+        questsInSameAchievement(req, quests),
       ])
     : [[], [], []]
   const linking = [...new Set([...requiring, ...before, ...together])]
@@ -159,13 +171,16 @@ export async function pagesShowingGuide(
   return { guides: guideSlugs, achievements: achievementSlugs }
 }
 
-/** Las páginas que enseñan una página de logro: las guías de sus misiones y su metalogro. */
+/**
+ * Las páginas que enseñan una página de logro: las guías de sus misiones, las que cierran los
+ * otros logros de su metalogro y las páginas de ese metalogro.
+ */
 export async function pagesShowingAchievementPage(
   req: PayloadRequest,
   rows: Row[],
 ): Promise<Shown> {
-  const quests = achievementQuestIds(rows)
   const groups = ids(rows.map((row) => row.group))
+  const quests = [...new Set([...achievementQuestIds(rows), ...(await closingQuests(req, groups))])]
   const [guideSlugs, achievementSlugs] = await Promise.all([
     quests.length ? slugs(req, 'quest-guides', { quest: { in: quests } }) : [],
     groups.length ? slugs(req, 'achievement-pages', { group: { in: groups } }) : [],

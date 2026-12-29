@@ -1,59 +1,72 @@
-import { Picture } from '@/components/ui/Picture'
-import { chainWindow } from '@/lib/guides/display'
+import type { ChainQuest } from '@/lib/achievements/chain'
 
-import './game.css'
+import { cx } from '../ui/cx'
+import { GAME_ICONS } from './game-icons'
 import { gameStrings } from './strings'
-import type { Achievement } from './types'
 
 const s = gameStrings.chain
+const TROPHY = GAME_ICONS.achievement
 
-export interface ChainQuest {
-  title: string
-  /** Sin href: la misión no tiene guía publicada todavía, o es la actual. */
-  href?: string
-}
+/** La marca de cada misión: vacía, la de esta guía rellena y, al marcarla como hecha, un visto. */
+const Mark = () => (
+  <span className="chain__mark" aria-hidden="true">
+    <svg viewBox="0 0 16 16">
+      <path d="M3.5 8.6l3 3 6-7.2" />
+    </svg>
+  </span>
+)
 
 /**
- * La cadena del logro en una línea (DESIGN.md, Achievement chain): la misión actual en
- * texto con aria-current, las demás enlazadas; las flechas son CSS, así que un lector de
- * pantalla oye una lista numerada.
+ * La cadena del logro (DESIGN.md, Achievement chain): sus misiones en orden, unidas por una línea
+ * que avanza al marcar la de esta guía como hecha. La de esta guía va en texto con aria-current y
+ * las demás, enlazadas si tienen guía. Su CSS va con el del final de la guía (quest-end.pcss).
  */
 export function AchievementChain({
-  achievement,
+  name,
+  href,
   quests,
   current,
 }: {
-  achievement: Achievement
+  name: string
+  /** La página del logro; sin publicar, sin enlace. */
+  href?: string
   quests: ChainQuest[]
-  /** Índice de la misión actual en quests. */
+  /** El lugar de la misión de esta guía en quests. */
   current: number
 }) {
   return (
-    <nav aria-label={s.label} className="flex items-center gap-2.5 text-sm text-ink-2">
-      {achievement.icon && <Picture image={achievement.icon} alt="" className="size-6 shrink-0" />}
-      <div>
-        {s.achievement} <a href={achievement.href}>{achievement.name}</a> ·{' '}
-        {s.position(current + 1, quests.length)}{' '}
-        <ol className="chain" role="list">
-          {chainWindow(quests, current).map((quest, index) =>
-            quest === null ? (
-              <li key={`gap-${index}`} aria-hidden="true">
-                {s.gap}
-              </li>
-            ) : quest === quests[current] ? (
-              <li key={quest.title}>
-                <strong aria-current="page" className="font-semibold text-ink">
-                  {quest.title}
-                </strong>
-              </li>
+    <nav className="chain" aria-label={s.label}>
+      <p className="chain__name">
+        {/* eslint-disable-next-line @next/next/no-img-element -- archivo estático ya en WebP */}
+        <img
+          src={TROPHY.src}
+          width={TROPHY.size}
+          height={TROPHY.size}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+        {href ? <a href={href}>{name}</a> : name}
+      </p>
+      <ol className="chain__list" role="list">
+        {quests.map((quest, index) => (
+          <li
+            key={`${index}-${quest.title}`}
+            className={cx(
+              index < current && 'chain__before',
+              index === current && 'chain__here',
+              index === current + 1 && 'chain__after',
+            )}
+          >
+            <Mark />
+            {quest.href ? (
+              <a href={quest.href}>{quest.title}</a>
             ) : (
-              <li key={quest.title}>
-                {quest.href ? <a href={quest.href}>{quest.title}</a> : quest.title}
-              </li>
-            ),
-          )}
-        </ol>
-      </div>
+              <span aria-current={index === current ? 'page' : undefined}>{quest.title}</span>
+            )}
+          </li>
+        ))}
+      </ol>
     </nav>
   )
 }

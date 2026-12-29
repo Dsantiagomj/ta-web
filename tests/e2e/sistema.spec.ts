@@ -28,7 +28,7 @@ const COMPONENTS = [
   'table',
   'coordinates',
   'steps',
-  'chain',
+  'end',
   'video',
   'image',
   'checklists',
@@ -66,7 +66,8 @@ test.describe('catálogo /sistema', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Sistema de diseño' })).toBeVisible()
 
     for (const { theme, mode } of sections) {
-      const section = page.locator(`section[data-theme="${theme}"][data-mode="${mode}"]`)
+      // El final de una guía lleva su propio tema: siempre es oscuro.
+      const section = page.locator(`section[data-theme="${theme}"][data-mode="${mode}"]:not(.fin)`)
       await expect(section).toHaveCount(1)
       for (const component of COMPONENTS) {
         await expect(
