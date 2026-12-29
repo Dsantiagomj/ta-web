@@ -47,7 +47,7 @@ test.describe('portada', () => {
     await expect(temple).toHaveAttribute('fetchpriority', 'high')
     await expect
       .poll(() => temple.evaluate((img: HTMLImageElement) => img.currentSrc))
-      .toMatch(/templo-\d+\.avif$/)
+      .toMatch(/templo-(\d+|movil)\.avif$/)
   })
 
   test('las cartas: el botón baja a la mesa y cada una lleva a su sección', async ({ page }) => {

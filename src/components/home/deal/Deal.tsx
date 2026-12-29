@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 
-import { cardArt, classArt, heroLoop, temple } from '../scene-art'
+import { cardArt, classArt, heroLoop, temple, templePhone } from '../scene-art'
 import { homeStrings } from '../strings'
 
 const s = homeStrings.deal
@@ -61,29 +61,33 @@ export function Deal({ cards }: { cards: readonly Card[] }) {
   const mage = classArt('hipermago')
   return (
     <>
+      {/* Sin la revisión de maquetación: las cartas se tapan en abanico y el mago pisa la mesa. */}
       <div
         className="deal"
         style={{ '--n': cards.length, '--rows': rows } as CSSProperties}
         data-layout-lint-ignore=""
       >
         <div className="deal__sky" aria-hidden="true">
-          {/* La imagen principal en el computador. En el móvil asoma debajo: basta la pequeña. */}
-          {/* eslint-disable-next-line @next/next/no-img-element -- archivo estático ya en AVIF */}
-          <img
-            className="deal__map"
-            src={temple.src}
-            srcSet={temple.srcSet}
-            sizes="(min-width: 64rem) 140vw, 300px"
-            width={temple.width}
-            height={temple.height}
-            alt=""
-            fetchPriority="high"
-          />
+          {/* La imagen principal. En el móvil, la suya: con liso lo que queda fuera de la pantalla. */}
+          <picture>
+            <source media="(max-width: 30rem)" srcSet={templePhone.src} />
+            <img
+              className="deal__map"
+              src={temple.src}
+              srcSet={temple.srcSet}
+              sizes="(min-width: 64rem) 140vw, 300px"
+              width={temple.width}
+              height={temple.height}
+              alt=""
+              fetchPriority="high"
+            />
+          </picture>
         </div>
         <span className="deal__rune" aria-hidden="true">
           <i />
         </span>
         <span className="deal__glow" aria-hidden="true" />
+        {/* Diferido para que no compita con la primera pintura: baja en cuanto hay maqueta. */}
         {/* eslint-disable-next-line @next/next/no-img-element -- archivo estático ya en AVIF */}
         <img
           className="deal__mage"
@@ -91,6 +95,7 @@ export function Deal({ cards }: { cards: readonly Card[] }) {
           width={mage.width}
           height={mage.height}
           alt=""
+          loading="lazy"
           {...heroLoop}
         />
         {cards.length > 0 && (

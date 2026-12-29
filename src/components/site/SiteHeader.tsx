@@ -59,7 +59,14 @@ export function SiteHeader({
               <ul role="list">
                 {menuSections(sections).map((sec) => {
                   const icon = (
-                    <StaticImg className="np__i" src={sec.icon.src} width={22} height={22} alt="" />
+                    <StaticImg
+                      className="np__i"
+                      src={sec.icon.src}
+                      width={22}
+                      height={22}
+                      alt=""
+                      loading="lazy"
+                    />
                   )
                   return (
                     <li

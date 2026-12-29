@@ -150,6 +150,11 @@ describe('las cartas del hero', () => {
     const map = markup.match(/<img[^>]*class="deal__map"[^>]*>/)![0]
     expect(map).toContain('fetchPriority="high"')
     expect(map).not.toContain('loading="lazy"')
+    // El móvil baja la suya, con liso lo que no asoma; el mago espera a la primera pintura.
+    expect(markup).toContain(
+      '<picture><source media="(max-width: 30rem)" srcSet="/img/inicio/templo-movil.avif"',
+    )
+    expect(markup.match(/<img[^>]*class="deal__mage"[^>]*>/)![0]).toContain('loading="lazy"')
     const places = [...markup.matchAll(/<img[^>]*class="deal__(?:place|thing)"[^>]*>/g)]
     expect(places.every(([img]) => img.includes('loading="lazy"'))).toBe(true)
   })

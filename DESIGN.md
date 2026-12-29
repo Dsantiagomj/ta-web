@@ -259,7 +259,7 @@ Measured on a phone emulated at 412px and 1.75 DPR, with a slow 4G network (150 
 
 What keeps them: server components, fonts through `next/font/local` with fallback metrics, at most three stylesheets per page (`AGENTS.md`, Three stylesheets per page at most), CSS motion, no on-request image work, and the Motion library confined to client islands.
 
-The home's LCP is the temple behind the cards of the hero (`templo-900.avif` at 412 px and 1.75x, 24 KB; 2,306 to 2,531 ms in three runs on 2026-12-29), not text. Its request shares the first six HTTP/1.1 connections with the preloaded font (two until 2026-12-20, when Montserrat stopped being preloaded) and the stylesheets, so a fourth stylesheet delays it by a full round trip: on 2026-11-18 the home measured 2,436 to 2,475 ms with four sheets and 2,150 to 2,178 ms with three, in interleaved runs on the same machine.
+The home's LCP is the temple behind the cards of the hero (`templo-movil.avif` up to 30rem, 13 KB: the sides that never show are one flat color; 2,229 to 2,314 ms in three runs on 2026-12-29, about 200 ms more in CI), not text. Its request shares the first six HTTP/1.1 connections with the preloaded font (two until 2026-12-20, when Montserrat stopped being preloaded) and the stylesheets, so a fourth stylesheet delays it by a full round trip (for the same reason the header's icons and the Huppermage load lazily: React preloads every image that is not lazy, seen or not): on 2026-11-18 the home measured 2,436 to 2,475 ms with four sheets and 2,150 to 2,178 ms with three, in interleaved runs on the same machine.
 
 ## Design process
 
