@@ -1,9 +1,10 @@
-// pnpm review:release [--since <ref>] [--dry-run]: revisa con IA todo lo que entra en la
+// pnpm review:release [--since <ref>] [--head <ref>] [--dry-run]: revisa con IA todo lo que entra en la
 // próxima release antes de lanzar release.yml. Toma lo que hay entre el último tag de
 // release alcanzable desde origin/main (o --since) y origin/main, lo filtra con los
 // patrones de .gga y lo parte en tandas que caben en un prompt. Cada tanda la revisa
 // `claude --print` (Fable salvo RELEASE_REVIEW_MODEL) sobre un worktree de origin/main, con
 // herramientas de solo lectura. El informe va fuera del repo, junto a los worktrees.
+// --head origin/release/v1.2.3 revisa la rama de un release parcial en vez de origin/main.
 // También avisa, sin fallar por ello, si a CHANGELOG.md le falta la sección del release o
 // algún PR, o si nadie contó el release en las novedades de los lectores (pnpm changelog).
 //
@@ -90,10 +91,16 @@ const repoRoot = path.dirname(
   git(['rev-parse', '--path-format=absolute', '--git-common-dir']).trim(),
 )
 
-console.log('Trayendo origin/main y los tags…')
-git(['fetch', 'origin', 'main', '--tags'])
+console.log('Trayendo las ramas de origin y los tags…')
+git(['fetch', 'origin', '--tags'])
 
-const sha = git(['rev-parse', 'origin/main^{commit}']).trim()
+let sha: string
+try {
+  sha = git(['rev-parse', '--verify', '--end-of-options', `${args.head}^{commit}`]).trim()
+} catch {
+  console.error(`No encuentro la ref «${args.head}».`)
+  process.exit(2)
+}
 const shortSha = git(['rev-parse', '--short', sha]).trim()
 
 const lastTag = () => git(['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', sha]).trim()
@@ -104,7 +111,7 @@ if (!since) {
     since = lastTag()
   } catch {
     console.error(
-      'No hay ningún tag de release (v*) en origin/main. Indica el inicio con --since <ref>.',
+      `No hay ningún tag de release (v*) en ${args.head}. Indica el inicio con --since <ref>.`,
     )
     process.exit(2)
   }
@@ -120,7 +127,7 @@ try {
 
 const range = `${since}...${shortSha}`
 if (sinceSha === sha) {
-  console.log(`origin/main (${shortSha}) es ${since}: no hay nada que revisar.`)
+  console.log(`${args.head} (${shortSha}) es ${since}: no hay nada que revisar.`)
   process.exit(0)
 }
 
@@ -172,7 +179,7 @@ const changed = git([
   .filter(Boolean)
 const files = selectReviewFiles(changed, patterns)
 
-console.log(`Rango: ${since}...origin/main (${range})`)
+console.log(`Rango: ${since}...${args.head} (${range})`)
 console.log(`Archivos cambiados: ${changed.length}; a revisar según .gga: ${files.length}`)
 if (files.length === 0) {
   console.log('Nada que revisar.')

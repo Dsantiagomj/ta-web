@@ -209,22 +209,41 @@ describe('parseReviewStatus', () => {
 
 describe('parseReviewArgs', () => {
   it('sin argumentos, desde la última release y de verdad', () => {
-    expect(parseReviewArgs([])).toEqual({ since: undefined, dryRun: false })
+    expect(parseReviewArgs([])).toEqual({
+      since: undefined,
+      head: 'origin/main',
+      dryRun: false,
+    })
   })
 
   it('acepta --since <ref>, --since=<ref> y --dry-run', () => {
     expect(parseReviewArgs(['--since', 'v0.1.0', '--dry-run'])).toEqual({
       since: 'v0.1.0',
+      head: 'origin/main',
       dryRun: true,
     })
     expect(parseReviewArgs(['--since=origin/main~3'])).toEqual({
       since: 'origin/main~3',
+      head: 'origin/main',
       dryRun: false,
     })
   })
 
   it('ignora el -- que pnpm puede dejar delante', () => {
-    expect(parseReviewArgs(['--', '--dry-run'])).toEqual({ since: undefined, dryRun: true })
+    expect(parseReviewArgs(['--', '--dry-run'])).toEqual({
+      since: undefined,
+      head: 'origin/main',
+      dryRun: true,
+    })
+  })
+
+  it('acepta --head <ref> y --head=<ref>, la rama de un release parcial', () => {
+    const head = 'origin/release/v1.39.0'
+    expect(parseReviewArgs(['--head', head]).head).toBe(head)
+    expect(parseReviewArgs([`--head=${head}`]).head).toBe(head)
+    expect(() => parseReviewArgs(['--head'])).toThrow(/--head/)
+    expect(() => parseReviewArgs(['--head='])).toThrow(/--head/)
+    expect(() => parseReviewArgs(['--head', '--dry-run'])).toThrow(/--head/)
   })
 
   it('rechaza lo que no conoce y un --since sin valor', () => {
