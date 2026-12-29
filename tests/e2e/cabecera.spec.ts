@@ -370,6 +370,15 @@ test.describe('cabecera', () => {
     }
   })
 
+  // React precarga cada imagen sin carga diferida, se vea o no: competían con la primera pintura.
+  test('los dibujos del menú no se precargan', async ({ request }) => {
+    const html = await (await request.get(url)).text()
+    expect(html).toContain('class="np__i"')
+    // La ficha de los juegos solo está en el menú.
+    expect(html).toContain('/img/juegos/ficha.webp')
+    expect(html).not.toMatch(/<link rel="preload"[^>]*ficha\.webp/)
+  })
+
   test('la búsqueda abierta desde el panel de Misiones devuelve el foco a su botón', async ({
     page,
   }) => {

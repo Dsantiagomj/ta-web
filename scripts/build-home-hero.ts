@@ -27,6 +27,23 @@ for (const width of [900, 1710])
     .avif({ quality: width > 1000 ? 50 : 46 })
     .toFile(at(`templo-${width}.avif`))
 
+// La del móvil (hasta 30rem): el mismo encuadre, pero a los lados, que no asoman (deal.css,
+// .deal__map: del 30,2 % al 83,8 %), un liso que no pesa.
+const phone = await sharp(temple).resize({ width: 900 }).png().toBuffer()
+const [left, right] = [Math.floor(900 * 0.302), Math.ceil(900 * 0.838)]
+await sharp({ create: { width: 900, height: 480, channels: 3, background: '#4c7f8c' } })
+  .composite([
+    {
+      input: await sharp(phone)
+        .extract({ left, top: 0, width: right - left, height: 480 })
+        .toBuffer(),
+      left,
+      top: 0,
+    },
+  ])
+  .avif({ quality: 42 })
+  .toFile(at('templo-movil.avif'))
+
 // El emblema del juego se desvanece hacia abajo: cada fila sube a su opacidad más alta.
 const { data, info } = await sharp(
   await download('https://api.dofusdb.fr/img/breeds/logo_transparent_17.png'),

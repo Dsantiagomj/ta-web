@@ -56,7 +56,13 @@ export function SearchList({
                 <a href={item.href}>
                   <span className="site-well" aria-hidden="true">
                     {item.image ? (
-                      <StaticImg src={item.image.src} width={26} height={26} alt="" />
+                      <StaticImg
+                        src={item.image.src}
+                        width={26}
+                        height={26}
+                        alt=""
+                        loading="lazy"
+                      />
                     ) : (
                       door
                     )}

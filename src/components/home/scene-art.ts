@@ -124,6 +124,7 @@ export const heroLoop = {
 
 /** El Templo Celeste, detrás del hipermago del hero, y el sitio que pinta cada carta. */
 export const temple = wide('templo', 900, 1710, 912)
+export const templePhone: SceneArt = { src: file('templo-movil'), width: 900, height: 480 }
 const CARDS = [
   'lineup',
   'planner',
@@ -171,6 +172,7 @@ export const zoneThumb = (anchor: string): SceneArt => ({
 /** Todo lo que este módulo nombra, para comprobar que existe con su tamaño. */
 export const SCENE_ART = [
   temple,
+  templePhone,
   ...CARDS.map(cardArt),
   ...LANDSCAPES.map(landscape),
   ...(Object.keys(NPCS) as Npc[]).map(npc),
