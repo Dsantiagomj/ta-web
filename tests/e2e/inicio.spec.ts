@@ -487,8 +487,8 @@ test.describe('portada: las secciones', () => {
     const footerLinks = page.getByRole('navigation', { name: 'Explorar' }).getByRole('link')
     const menu = await footerLinks.evaluateAll((as) => as.map((a) => a.getAttribute('href')))
     const cards = await titles.evaluateAll((as) => as.map((a) => a.getAttribute('href')))
-    // Premium y «Novedades», que cierran Explorar, no tienen tarjeta.
-    expect([...cards, '/premium', '/novedades']).toEqual(menu)
+    // El Almanax, Premium y «Novedades», que cierran Explorar, no tienen tarjeta.
+    expect([...cards, '/almanax', '/premium', '/novedades']).toEqual(menu)
     // El enlace cubre la tarjeta: un clic en el arte la abre.
     await expect(titles.nth(1)).toHaveAccessibleDescription(/Lo que pide cada Dofus/)
     const discord = section.getByRole('link', { name: 'Discord (se abre en otra pestaña)' })
