@@ -52,10 +52,10 @@ Roles:
 | `--color-muted` | meta, counts, micro labels; also checkbox and input borders (at least 4.87:1 everywhere, well over 3:1) |
 | `--color-accent` | progress fills, links and coordinates, the checked checkbox (with a check mark in `--color-bg`), the eyebrow, the theme switch knob, the current nav item, the active tab, focus rings on accent controls |
 | `--color-accent-2` | Lilita One featured numbers, tag pills (outline) |
-| `--color-btn`, `--color-btn-hi` | the fill of the primary button and its hover fill (option D): the home «Buscar», the header panels' «Ver todo», the Dofus index filter's indicator, the checklist's «Siguiente» and «Completar» |
+| `--color-btn`, `--color-btn-hi` | the fill of the primary button and its hover fill (option D): the home «Buscar», the header scenes' link, the Dofus index filter's indicator, the checklist's «Siguiente» and «Completar» |
 | `--color-btn-ink` | text and icons on `btn` and `btn-hi` |
-| `--color-chip`, `--color-chip-hi` | the fill of pills such as the header search, and its hover fill; text on them is `ink` |
-| `--color-bar` | the header and footer bar, and the theme picker's swatch behind the hat |
+| `--color-chip`, `--color-chip-hi` | the fill of pills such as the header search, the strip of the theme picker's swatches, and its hover fill; text on them is `ink` |
+| `--color-bar` | the header bar and the theme picker's swatch behind the hat: the page's background since 2026-12-29, so the bar and the page are one surface |
 
 Focus rings use `--color-ink` (at least 13:1 on bg in every mode) unless the control copies something or is a checkbox, whose ring is `--color-accent` (Accessibility).
 
@@ -77,7 +77,7 @@ Focus rings use `--color-ink` (at least 13:1 on bg in every mode) unless the con
 | `--color-btn-ink` | `#141a05` | `#172105` |
 | `--color-chip` | `#4a413a` | `#ddd1bd` |
 | `--color-chip-hi` | `#5a5048` | `#d2c4ad` |
-| `--color-bar` | `#000000` | `#fffdf8` |
+| `--color-bar` | `#14110e` | `#f5f0e6` |
 
 
 | Pair | Dark | Light |
@@ -99,8 +99,8 @@ Focus rings use `--color-ink` (at least 13:1 on bg in every mode) unless the con
 | btn-ink on btn-hi | 12.96 | 11.15 |
 | ink on chip | 8.92 | 11.68 |
 | ink on chip-hi | 7.03 | 10.27 |
-| ink on bar | 18.81 | 17.33 |
-| accent on bar | 13.73 | 6.07 |
+| ink on bar | 16.85 | 15.51 |
+| accent on bar | 12.30 | 5.43 |
 | accent as a border on surface (3:1) | 11.27 | 6.07 |
 | bg check mark on an accent fill (3:1) | 12.30 | 5.43 |
 
@@ -122,7 +122,7 @@ Focus rings use `--color-ink` (at least 13:1 on bg in every mode) unless the con
 | `--color-btn-ink` | `#06222b` | `#ffffff` |
 | `--color-chip` | `#3b3456` | `#d9d2ee` |
 | `--color-chip-hi` | `#4a4268` | `#cdc4e8` |
-| `--color-bar` | `#07060d` | `#ffffff` |
+| `--color-bar` | `#110f1b` | `#f3f1fa` |
 
 
 | Pair | Dark | Light |
@@ -144,8 +144,8 @@ Focus rings use `--color-ink` (at least 13:1 on bg in every mode) unless the con
 | btn-ink on btn-hi | 12.26 | 4.80 |
 | ink on chip | 10.16 | 11.96 |
 | ink on chip-hi | 8.11 | 10.51 |
-| ink on bar | 17.69 | 17.44 |
-| accent on bar | 13.55 | 6.15 |
+| ink on bar | 16.62 | 15.59 |
+| accent on bar | 12.73 | 5.50 |
 | accent as a border on surface (3:1) | 11.68 | 6.15 |
 | bg check mark on an accent fill (3:1) | 12.73 | 5.50 |
 
@@ -167,7 +167,7 @@ Focus rings use `--color-ink` (at least 13:1 on bg in every mode) unless the con
 | `--color-btn-ink` | `#0a1730` | `#ffffff` |
 | `--color-chip` | `#2f3b57` | `#d3dcee` |
 | `--color-chip-hi` | `#3b4969` | `#c6d1e8` |
-| `--color-bar` | `#060912` | `#ffffff` |
+| `--color-bar` | `#0e1320` | `#f2f5fb` |
 
 
 | Pair | Dark | Light |
@@ -189,8 +189,8 @@ Focus rings use `--color-ink` (at least 13:1 on bg in every mode) unless the con
 | btn-ink on btn-hi | 10.50 | 6.08 |
 | ink on chip | 10.01 | 12.62 |
 | ink on chip-hi | 8.05 | 11.33 |
-| ink on bar | 17.87 | 17.38 |
-| accent on bar | 9.92 | 7.66 |
+| ink on bar | 16.65 | 15.92 |
+| accent on bar | 9.24 | 7.01 |
 | accent as a border on surface (3:1) | 8.20 | 7.66 |
 | bg check mark on an accent fill (3:1) | 9.24 | 7.01 |
 
@@ -212,7 +212,7 @@ Focus rings use `--color-ink` (at least 13:1 on bg in every mode) unless the con
 | `--color-btn-ink` | `#2a0703` | `#ffffff` |
 | `--color-chip` | `#4a2f2b` | `#e8d2cc` |
 | `--color-chip-hi` | `#5c3a35` | `#dfc4bd` |
-| `--color-bar` | `#070302` | `#ffffff` |
+| `--color-bar` | `#150d0c` | `#f8f1ee` |
 
 
 | Pair | Dark | Light |
@@ -234,8 +234,8 @@ Focus rings use `--color-ink` (at least 13:1 on bg in every mode) unless the con
 | btn-ink on btn-hi | 7.77 | 5.28 |
 | ink on chip | 10.64 | 12.50 |
 | ink on chip-hi | 8.73 | 10.99 |
-| ink on bar | 18.02 | 18.08 |
-| accent on bar | 7.27 | 7.19 |
+| ink on bar | 16.84 | 16.19 |
+| accent on bar | 6.79 | 6.44 |
 | accent as a border on surface (3:1) | 6.29 | 7.19 |
 | bg check mark on an accent fill (3:1) | 6.79 | 6.44 |
 
@@ -257,7 +257,7 @@ Focus rings use `--color-ink` (at least 13:1 on bg in every mode) unless the con
 | `--color-btn-ink` | `#2a1a00` | `#ffffff` |
 | `--color-chip` | `#4a3b25` | `#e6d4ae` |
 | `--color-chip-hi` | `#5a4830` | `#dcc79c` |
-| `--color-bar` | `#080603` | `#fffaf0` |
+| `--color-bar` | `#14100a` | `#f8f1e2` |
 
 
 | Pair | Dark | Light |
@@ -279,8 +279,8 @@ Focus rings use `--color-ink` (at least 13:1 on bg in every mode) unless the con
 | btn-ink on btn-hi | 10.60 | 4.95 |
 | ink on chip | 9.46 | 11.85 |
 | ink on chip-hi | 7.64 | 10.45 |
-| ink on bar | 17.71 | 16.61 |
-| accent on bar | 11.48 | 6.08 |
+| ink on bar | 16.58 | 15.37 |
+| accent on bar | 10.75 | 5.63 |
 | accent as a border on surface (3:1) | 10.08 | 6.08 |
 | bg check mark on an accent fill (3:1) | 10.75 | 5.63 |
 

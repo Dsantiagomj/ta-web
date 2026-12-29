@@ -24,7 +24,7 @@ describe('BAR_COLORS', () => {
 
 describe('themeViewport', () => {
   it('da el color de la barra y el esquema del modo', () => {
-    expect(themeViewport('amakna', 'dark')).toEqual({ themeColor: '#000000', colorScheme: 'dark' })
+    expect(themeViewport('amakna', 'dark')).toEqual({ themeColor: '#14110e', colorScheme: 'dark' })
     expect(themeViewport('bonta', 'light')).toEqual({
       themeColor: palette['bonta-light'].bar,
       colorScheme: 'light',

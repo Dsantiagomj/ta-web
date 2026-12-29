@@ -6,16 +6,16 @@
 import type { Mode, Theme } from './theme'
 
 export const BAR_COLORS: Record<`${Theme}-${Mode}`, string> = {
-  'amakna-dark': '#000000',
-  'amakna-light': '#fffdf8',
-  'arcano-dark': '#07060d',
-  'arcano-light': '#ffffff',
-  'bonta-dark': '#060912',
-  'bonta-light': '#ffffff',
-  'brakmar-dark': '#070302',
-  'brakmar-light': '#ffffff',
-  'ocre-dark': '#080603',
-  'ocre-light': '#fffaf0',
+  'amakna-dark': '#14110e',
+  'amakna-light': '#f5f0e6',
+  'arcano-dark': '#110f1b',
+  'arcano-light': '#f3f1fa',
+  'bonta-dark': '#0e1320',
+  'bonta-light': '#f2f5fb',
+  'brakmar-dark': '#150d0c',
+  'brakmar-light': '#f8f1ee',
+  'ocre-dark': '#14100a',
+  'ocre-light': '#f8f1e2',
 }
 
 /** El color de la barra y el esquema de color del tema y el modo de la página. */
