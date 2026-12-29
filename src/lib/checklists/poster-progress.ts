@@ -5,7 +5,7 @@
 // termina solo; de una de almas, sus almas. Código puro: lo prueba tests/unit.
 import type { ChecklistEntry } from './list'
 import type { ChecklistIslandData } from './page'
-import { apartView } from './progress/apart'
+import { apartView, joinAll } from './progress/apart'
 import { checklistModel, progressPct } from './progress/engine'
 import { soulsPct } from './progress/souls'
 import type { Progress } from './progress/store'
@@ -86,7 +86,9 @@ export const soulsPosterModel = (island: SoulsIslandData): SoulsPosterModel => (
 
 /**
  * El porcentaje de la checklist con el progreso del navegador, con un decimal: el que enseña su
- * página; sin Premium, solo con lo suyo (`until`, apart.ts). Lo que el porcentaje no usa (paradas, cierres, madres, nombres) va vacío.
+ * página; sin Premium, solo con lo suyo (`until`, apart.ts). Con Premium cuenta ya lo que cada checklist
+ * guardó aparte, que el diálogo de importar enseña antes de que se junte. Lo que el porcentaje no usa
+ * (paradas, cierres, madres, nombres) va vacío.
  */
 export function posterPct(
   progress: Progress,
@@ -123,5 +125,6 @@ export function posterPct(
     items: [],
     legacyIds: {},
   }
-  return progressPct(apartView(progress, model.id, until), checklistModel(island))
+  const seen = until === Infinity ? joinAll(progress) : apartView(progress, model.id, until)
+  return progressPct(seen, checklistModel(island))
 }

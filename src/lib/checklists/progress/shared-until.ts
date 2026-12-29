@@ -8,8 +8,8 @@ import { localStore, readText } from '@/lib/browser-storage/storage'
 
 /**
  * Hasta esta fecha las checklists compartían para todo el mundo, y lo marcado entonces no se quita a
- * nadie. Tiene que ser la del release que lleva el cambio o una posterior: lo que se marque entre
- * esta fecha y el release desaparecería de las demás checklists
+ * nadie. Tiene que ser el día siguiente al release que lleva el cambio, o después: lo que se marque
+ * entre esta fecha y el release desaparecería de las demás checklists
  * (tests/unit/shared-until.test.ts lo comprueba con CHANGELOG.md).
  */
 export const SHARED_FOR_ALL_UNTIL = Date.UTC(2026, 11, 29)
