@@ -209,9 +209,9 @@ describe('ChecklistsIndex', () => {
     expect(render([nebuloso])).not.toContain('vt__p--soon')
   })
 
-  it('solo las dos primeras cargan su paisaje con prioridad', () => {
+  it('solo la abierta carga su paisaje y su personaje con prioridad', () => {
     const windows = windowsOf(render([nebuloso, progresion, legacy]))
-    const eager = windows.map((window) => /<img [^>]*fetchPriority="high"/i.test(window))
-    expect(eager).toEqual([true, true, false])
+    const eager = windows.map((window) => window.match(/<img [^>]*fetchPriority="high"/gi)?.length)
+    expect(eager).toEqual([2, undefined, undefined])
   })
 })
