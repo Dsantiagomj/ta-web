@@ -9,13 +9,12 @@ import { capital, daysBetween, longDate, monthOf, shiftDay } from '@/lib/almanax
 
 import { DayIcon } from './DayIcon'
 import { BackIcon, CloseIcon, ForwardIcon } from './icons'
+import { calendarStrings, dayStrings as s } from './later-strings'
 import { almanaxStrings } from './strings'
 import type { AlmanaxDays } from './use-days'
 
-const s = almanaxStrings.day
-
 /** Un día: su ofrenda y lo que da, y el paso al anterior y al siguiente. */
-export default function DayDialog({
+export function DayDialog({
   date,
   today,
   last,
@@ -50,9 +49,9 @@ export default function DayDialog({
         <div className="ax-day__offer">
           <DayIcon day={day} />
           <p>
-            <span>{almanaxStrings.offeringOf}</span>
+            <span>{s.offering}</span>
             <b>{almanaxStrings.amount(day.quantity, day.item)}</b>
-            <small>{almanaxStrings.kamas(day.kamas)}</small>
+            <small>{s.kamas(day.kamas)}</small>
           </p>
         </div>
         <div className="ax-day__bonus">
@@ -69,7 +68,7 @@ export default function DayDialog({
       <div className="ax-day__failed">
         <p>{s.failed}</p>
         <Button variant="secondary" onClick={() => days.load(monthOf(shown))}>
-          {almanaxStrings.calendar.retry}
+          {calendarStrings.retry}
         </Button>
       </div>
     )
@@ -95,7 +94,7 @@ export default function DayDialog({
               onClick={() => move(-1)}
             />
             <p id="ax-day" aria-live="polite">
-              <b>{capital(longDate(shown))}</b> {s.away(daysBetween(today, shown))}
+              <b>{capital(longDate(shown))}</b> {almanaxStrings.away(daysBetween(today, shown))}
             </p>
             <IconButton
               label={s.next}

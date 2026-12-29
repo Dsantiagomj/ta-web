@@ -67,10 +67,20 @@ test('sin Premium, la invitación con un ejemplo, y el servidor no da los días'
   await context.close()
 })
 
-test('sin sesión, el JavaScript de la página cabe en lo de los índices', async ({ browser }) => {
+test('sin sesión, el JavaScript cabe en lo de los índices y el calendario responde al llegar a él', async ({
+  browser,
+}) => {
   const context = await browser.newContext({ baseURL: ORIGIN })
   const page = await context.newPage()
   await page.goto(ALMANAX, { waitUntil: 'networkidle' })
   expect(await scriptKb(page)).toBeLessThan(155)
+
+  // El calendario que responde llega después, al bajar: el del servidor ya estaba pintado.
+  await page
+    .getByRole('region', { name: 'Calendario' })
+    .getByRole('button', { name: / de / })
+    .nth(3)
+    .click()
+  await expect(page.getByRole('dialog')).toBeVisible()
   await context.close()
 })

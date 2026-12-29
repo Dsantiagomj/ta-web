@@ -13,16 +13,13 @@ import type { AlmanaxDay } from '@/lib/almanax/types'
 import { getMe, subscribe } from '@/lib/site/me'
 
 import { DayHits } from './DayHits'
-import { finderStrings as s } from './finder-strings'
+import { exampleIntro, FINDER_ID } from './finder-strings'
 
 // En su archivo: Next manda a cada visita el código de cliente que la página importe, y el
 // buscador es solo de Premium.
 const BonusSearch = lazy(() => import('./BonusSearch'))
 
 const EXAMPLE_DAYS = 3
-
-/** Adónde lleva el acceso de la cabecera. */
-export const FINDER_ID = 'buscar-bonus'
 
 /**
  * Si quien mira tiene Premium; `null` hasta saberlo. Sin respuesta de /api/me vale la pista de
@@ -109,7 +106,7 @@ function Example({ today, invitation, example, get, onOpen }: ComponentProps<typ
       {example && days.length > 0 && (
         <figure>
           <figcaption>
-            {s.example} <b>{example.text}</b>
+            {exampleIntro} <b>{example.text}</b>
           </figcaption>
           <DayHits today={today} days={days} onOpen={onOpen} />
         </figure>

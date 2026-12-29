@@ -23,7 +23,7 @@ export const DayHits = ({
           <DayIcon day={day} />
           <span className="ax-hits__text">
             <span className="ax-hits__when">
-              <strong>{capital(almanaxStrings.day.away(daysBetween(today, day.date)))}</strong>{' '}
+              <strong>{capital(almanaxStrings.away(daysBetween(today, day.date)))}</strong>{' '}
               {shortDate(day.date)}
             </span>
             <b>{day.type}</b>

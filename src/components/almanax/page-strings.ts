@@ -7,6 +7,16 @@ export const almanaxSeo: IndexSeo = {
     'El bonus del Almanax de Dofus de hoy y la ofrenda que pide Ontoral Zo, con los próximos días y el calendario de todo el año en español.',
 }
 
+/** Lo de la cabecera que es igual todos los días. */
+export const todayStrings = {
+  where: 'Desde el nivel 20, llévasela a Ontoral Zo al santuario del Almanax:',
+  copyPlace: (place: string, command: string) => `${place}, copiar ${command}`,
+  missing: {
+    title: 'El Almanax de hoy no está disponible ahora mismo.',
+    text: 'Vuelve en un rato: lo traemos del juego.',
+  },
+} as const
+
 /** Lo que se cuenta del buscador de bonus a quien no tiene Premium. */
 export const invitationText =
   'Con Premium, escribe una mazmorra, un oficio o un objeto y te decimos qué días toca, en todo el año. Y los añades a tu calendario.'

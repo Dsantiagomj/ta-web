@@ -2,6 +2,8 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 
 import type { AlmanaxData, AlmanaxDay } from '@/lib/almanax/types'
 
+import { loadMonth } from './load-month'
+
 export type MonthState = 'loading' | 'failed' | 'ready'
 
 export interface AlmanaxDays {
@@ -28,11 +30,7 @@ export function useDays({ days }: AlmanaxData): AlmanaxDays {
     const put = (value: AlmanaxDay[] | 'loading' | 'failed') =>
       setMonths((all) => ({ ...all, [month]: value }))
     put('loading')
-    // Con su archivo: solo hace falta al pedir un mes. Si no llega, falla como el mes.
-    const days = await import('./load-month').then(
-      ({ loadMonth }) => loadMonth(month),
-      () => null,
-    )
+    const days = await loadMonth(month)
     if (days) return put(days)
     asked.current.delete(month)
     put('failed')

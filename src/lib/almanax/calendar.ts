@@ -1,4 +1,23 @@
-import { monthOf, shiftDay, weekday } from './day'
+// Los meses del calendario. Aparte de day.ts: el navegador los pide con el calendario.
+import { label, monthOf, noon, shiftDay } from './day'
+
+const DATE = /^\d{4}-\d\d-\d\d$/
+/** Si es un día que existe, escrito como los nuestros. */
+export const isDay = (value: string): boolean =>
+  DATE.test(value) && !Number.isNaN(noon(value)) && shiftDay(value, 0) === value
+
+/** El día de la semana, de lunes (0) a domingo (6). */
+export const weekday = (date: string): number => (new Date(noon(date)).getUTCDay() + 6) % 7
+
+const shortMonthOf = label({ month: 'short' })
+/** «1 ene». */
+export const dayAndMonth = (date: string) => `${Number(date.slice(8))} ${shortMonthOf(date)}`
+const longMonth = label({ month: 'long' })
+/** «enero de 2027», y «diciembre y enero de 2027» si empieza en un mes y acaba en otro. */
+export function monthName(from: string, to: string = from): string {
+  const end = `${longMonth(to)} de ${to.slice(0, 4)}`
+  return monthOf(from) === monthOf(to) ? end : `${longMonth(from)} y ${end}`
+}
 
 /** Las semanas que enseña el mes en curso, desde la de hoy. */
 const WEEKS_AHEAD = 5

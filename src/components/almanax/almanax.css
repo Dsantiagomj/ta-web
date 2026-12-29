@@ -777,7 +777,6 @@ html[data-premium] .ax-find:not([data-free]) .ax-invite {
 
 @keyframes ax-land {
   from {
-    opacity: 0;
     transform: scale(1.08);
   }
 }
