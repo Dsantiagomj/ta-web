@@ -22,10 +22,14 @@ sources:
     resource: repo://lighthouserc.cjs
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
+  - id: openwiki-source-cd9d1e763d523a959544b0da
+    resource: repo://scripts/ci/ci-scope.ts
   - id: openwiki-source-f0b0dfee6a793bb5e8050714
     resource: repo://scripts/lhci-env.ts
   - id: openwiki-source-95f46342bb37caacc4ce1dbc
     resource: repo://scripts/lhci.ts
+  - id: openwiki-source-b8d2cb44b5c8224f8b87d0ce
+    resource: repo://scripts/seed-e2e.ts
   - id: openwiki-source-57a1bcccb8c49e3210958ed7
     resource: repo://src/app/(frontend)/%5Bslug%5D/LivePreviewRefresh.tsx
   - id: openwiki-source-365a288e787778862b0f084f
@@ -78,15 +82,15 @@ sources:
     resource: repo://tests/unit/lighthouse-ci.test.ts
   - id: openwiki-source-bcfda738f2b44be0563b6b07
     resource: repo://tests/unit/site-search.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-28T09:00:29.921Z
+    at: 2026-12-29T09:00:17.992Z
 ---
 
 # Performance budgets (Lighthouse CI)
 
-`DESIGN.md` (Performance budgets) sets four limits. `pnpm test:lhci` enforces them with Lighthouse CI on every PR and push to `main`:
+`DESIGN.md` (Performance budgets) sets four limits. `pnpm test:lhci` enforces them with Lighthouse CI on every PR and push to `main` whose change scope selects the Lighthouse job (documentation-only and news-only changes skip it):
 
 | Budget | Limit | Lighthouse audit |
 |---|---|---|
@@ -99,9 +103,9 @@ DESIGN.md sets the JavaScript limit for guide pages; every page measured is held
 
 ## The page list
 
-`lighthouserc.cjs` keeps one line per page in `PAGES`, measured against `http://localhost:3110`, or the port `LHCI_PORT` names, so two worktrees can measure at once (`baseUrlFor`, which throws on a value that is not a port). Today it holds ten pages: the home page (`/`); a quest guide, `/seis-pies-bajo-tierra`, and an achievement page, `/la-ocasion-hace-al-ladron`, which `scripts/seed-e2e.ts` seeds from `tests/e2e/seed/`; the metalogros index, `/metalogros`; the Dofus guides index, `/guias-dofus`; the checklists index, `/checklists`; a Dofus guide, `/dofus-ocre`; a checklist, `/checklist-nebuloso`, all seeded the same way; the news page, `/novedades`, which reads the repo's `news.json` (see [News page](../pages/news-page.md)); and the games page, `/juegos` (see [Games and monthly ladder](../members/games-and-ladder.md)).
+`lighthouserc.cjs` keeps one line per page in `PAGES`, measured against `http://localhost:3110`, or the port `LHCI_PORT` names, so two worktrees can measure at once (`baseUrlFor`, which throws on a value that is not a port). Today it holds eleven pages: the home page (`/`); a quest guide, `/seis-pies-bajo-tierra`, and an achievement page, `/la-ocasion-hace-al-ladron`, which `scripts/seed-e2e.ts` seeds from `tests/e2e/seed/`; the metalogros index, `/metalogros`; the Dofus guides index, `/guias-dofus`; the checklists index, `/checklists`; a Dofus guide, `/dofus-ocre`; a checklist, `/checklist-nebuloso`, all seeded the same way; the news page, `/novedades`, which reads the repo's `news.json` (see [News page](../pages/news-page.md)); the games page, `/juegos` (see [Games and monthly ladder](../members/games-and-ladder.md)); and the Almanax page, `/almanax`, which the E2E seed fills with days (see [Almanax page](../pages/almanax.md)).
 
-CI splits the list into parts that run in parallel. `pagesForShard(pages, shard)` reads `LHCI_SHARD` as `part/total` (`1/4`): each part is a contiguous slice, part `i` runs from `ceil((i-1)·n/total)` to `ceil(i·n/total)`, so the sizes differ by at most one page (three, two, three and two with ten pages; with two parts and an odd count the first takes the extra page) and no part is empty; more parts than pages, or a malformed value, throws. Without `LHCI_SHARD` every page is measured. The module exports `pages` and `pagesForShard` so the tests can check that the parts together cover every page once. The `/sistema` component catalog is deliberately not measured. See [Component catalog (/sistema)](../frontend/component-catalog.md).
+CI splits the list into parts that run in parallel. `pagesForShard(pages, shard)` reads `LHCI_SHARD` as `part/total` (`1/4`): each part is a contiguous slice, part `i` runs from `ceil((i-1)·n/total)` to `ceil(i·n/total)`, so the sizes differ by at most one page (three, three, three and two with eleven pages; with two parts and an odd count the first takes the extra page) and no part is empty; more parts than pages, or a malformed value, throws. Without `LHCI_SHARD` every page is measured. The module exports `pages` and `pagesForShard` so the tests can check that the parts together cover every page once. The `/sistema` component catalog is deliberately not measured. See [Component catalog (/sistema)](../frontend/component-catalog.md).
 
 ## Assertions
 
@@ -154,7 +158,7 @@ DESIGN.md names the mechanisms: server components, fonts through `next/font` wit
 - `/checklists` keeps the progress engine out of the page: its posters island (which shares the tilt code in `src/components/ui/tilt.ts` with the Dofus index) loads the engine and requests the poster models only when the browser already has saved checklist progress, so a first visit downloads neither. The first two posters load their scene and egg with priority, because on a phone one of them is the LCP image (see [Checklists index](../checklists/checklists-index.md)).
 - On a short page such as `/checklists` the footer's lazy portrait of Torre once became the phone LCP: a CSS `filter` (its drop shadow) made Chrome count the image as a box larger than the posters. The shadow is now a gradient behind the image, and `tests/e2e/checklists-index.spec.ts` checks the footer face is not the LCP on the Lighthouse phone (see [Site header, footer and search](../frontend/site-shell-and-search.md#footer)).
 - The footer is on every page, so its live card (2026-12-21) could not add an island: the guide pages and `/metalogros` were a few bytes under the then 150 KB budget, and both an island and an `import()` from the header pushed them over. The card is an inline ES5 script in the HTML (`footerLiveScript` in `src/components/site/footer-live.ts`) with no React and no extra script file, and it asks `/api/directo` only when the footer comes near the screen (see [Site header, footer and search](../frontend/site-shell-and-search.md)).
-- «Encima del juego» for guides and for checklists is one lazy chunk (`OverlayPortal`, exporting both entries) that the account button imports only for Premium: a second `import()` in `AccountButton` made its own chunk slower to load on every signed-in page (see [Compact mode and the in-game overlay](../frontend/compact-mode-and-overlay.md)).
+- «Encima del juego» for guides, checklists and the Ocre soul list is one lazy chunk (`OverlayPortal`, exporting the three entries) that the account button imports only for Premium: a second `import()` in `AccountButton` made its own chunk slower to load on every signed-in page (see [Compact mode and the in-game overlay](../frontend/compact-mode-and-overlay.md)).
 
 ## Signed-in pages
 

@@ -42,6 +42,8 @@ sources:
     resource: repo://src/lib/site/linked-pages.ts
   - id: openwiki-source-4ce53faeba840c49a0c7717e
     resource: repo://src/lib/site/read-access.ts
+  - id: openwiki-source-f03c1a7afbbc8b1ed1ad719c
+    resource: repo://src/lib/site/shared-read.ts
   - id: openwiki-source-0541138ab33ba7b069dd2d9c
     resource: repo://tests/e2e/guias-dofus.spec.ts
   - id: openwiki-source-aa30c412faf864bf6cc7181a
@@ -50,10 +52,10 @@ sources:
     resource: repo://tests/unit/dofus-guide-page.test.ts
   - id: openwiki-source-e5664fd020f70db255ed74ad
     resource: repo://tests/unit/dofus-sheet.test.tsx
-generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
+generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-28T09:00:29.921Z
+    at: 2026-12-29T09:00:17.992Z
 ---
 
 # Dofus guide page
@@ -70,7 +72,7 @@ A guide in state `preparing` has no page: the query filters it out for visitors,
 
 `loadDofusGuide` (`src/lib/dofus-guides/published.ts`) is wrapped in React `cache`, so the page and its metadata share one read per request.
 
-- **Visitors** read through `cachedDoc` (`src/lib/site/cached-read.ts`), the shared wrapper of `unstable_cache` for a document page: under the guide's own `docTag('dofus-guides', slug)` and the shared `dataTag('dofus-guides')` for a day (`DATA_CACHE_REVALIDATE`), with a warning in the logs before the entry nears Next's 2 MB limit; the loader never reads the request, so the ISR page is stored once and regenerated every hour or when the tag expires, reading the cache rather than Postgres (see [Request pipeline](../architecture/request-pipeline.md)).
+- **Visitors** read through `cachedDoc` (`src/lib/site/cached-read.ts`), the shared wrapper of `unstable_cache` for a document page: under the guide's own `docTag('dofus-guides', slug)` and the shared `dataTag('dofus-guides')` for a day (`DATA_CACHE_REVALIDATE`), with a warning in the logs before the entry nears Next's 2 MB limit; a miss goes through `sharedDocumentRead`, so simultaneous misses for the same guide share one read and only a few document reads run at once (see [Cache revalidation](../architecture/cache-revalidation.md#reading-once-under-load)); the loader never reads the request, so the ISR page is stored once and regenerated every hour or when the tag expires, reading the cache rather than Postgres (see [Request pipeline](../architecture/request-pipeline.md)).
 - **Preview**: `/vista-previa/<slug>` reads the latest draft for the panel user without the cache, `preparing` guides included (`readDofus(slug, { preview: { user } })` and `hydrateDofus(stored, true)` in `vista-previa/[slug]/preview-data.ts`); without a session it answers 404.
 
 `unstable_cache` stores JSON, so the loader's maps (achievement pages, quest guides, guide by quest, shared quests, quest givers, dungeon bosses and reward note items) travel as arrays of pairs (`storeMaps`) and become `Map`s again (`restoreMaps`, both in `src/lib/site/stored-maps.ts`); a cache entry saved before the bosses, the note items or the shared quests existed gives an empty map. The loader adds `SITE_URL` for the breadcrumb's JSON-LD.

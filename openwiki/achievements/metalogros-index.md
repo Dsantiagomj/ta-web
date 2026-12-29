@@ -51,7 +51,7 @@ sources:
 generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-29T09:00:17.992Z
 ---
 
 # Metalogros index

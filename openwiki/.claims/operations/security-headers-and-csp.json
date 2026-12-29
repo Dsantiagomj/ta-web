@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7e75db3bbfef3bb706cbb8733cb5a25f9c188790f5100c070f5da055fd5c8bfe",
+  "pageVersion": "sha256:f9135456eda220bf8ab5cf6318ce69a4d0ea98098e066551a34c0d054ddd5239",
   "claims": [
     {
       "id": "claim_7db69699858542b3a3a0f8a305dd3b60",
@@ -21,8 +21,8 @@
       "statement": "next.config.ts merges the security headers with the public image headers, the immutable cache header of the screenshot reader files and the /buscar CDN cache header, and sets poweredByHeader false so responses carry no X-Powered-By.",
       "evidence": [
         {
-          "resource": "repo://next.config.ts#L27-L43",
-          "version": "repo-lines-v1:sha256:5af839b0764651a713bd83a7b8fb2e92c01f9632d8d95f3843b24ff235d9325e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxMmQxODgxZjNmYzAzMDVlYzViOGMzNmFkNDQ0NDcxNTk4MDY3ZTBmZTJhYmQwOTczYTQzMTg4N2E5OWFiZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NGQ4YzA3MzQyOTg5MzEwMTU3NmQ4OGQ5OTEyN2U4OWQ2ODkxZDNiMTdlODlkZjAyZWM5YWU3MDcwNWQ4YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1NjM4MjVhZGU2NzRhMGFlZmZlOGQ1MmNlMDA2MTkzNWZiNTNkYTNmZTdiMzc2YWVmY2Y4MWRmMDk1NzZkOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1YmRiYjBhMmJjNzg1ZTFlYzg1OGFmZGYxMzFmMTRkYWViM2ZjNmM2YTNhZGM1ZTFhMTdjYzVlNDkyYjFjMTMifQ"
+          "resource": "repo://next.config.ts#L27-L48",
+          "version": "repo-lines-v1:sha256:88b903d65643293ed84d1b7b6c04696eabc52b0981bb09b4d98c849b78f02334:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxMmQxODgxZjNmYzAzMDVlYzViOGMzNmFkNDQ0NDcxNTk4MDY3ZTBmZTJhYmQwOTczYTQzMTg4N2E5OWFiZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NGQ4YzA3MzQyOTg5MzEwMTU3NmQ4OGQ5OTEyN2U4OWQ2ODkxZDNiMTdlODlkZjAyZWM5YWU3MDcwNWQ4YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1NjM4MjVhZGU2NzRhMGFlZmZlOGQ1MmNlMDA2MTkzNWZiNTNkYTNmZTdiMzc2YWVmY2Y4MWRmMDk1NzZkOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1YmRiYjBhMmJjNzg1ZTFlYzg1OGFmZGYxMzFmMTRkYWViM2ZjNmM2YTNhZGM1ZTFhMTdjYzVlNDkyYjFjMTMifQ"
         },
         {
           "resource": "repo://src/lib/site/reader-headers.ts#L1-L14",
@@ -173,7 +173,7 @@
       "statement": "The panel uses Payload's default avatar instead of Gravatar so editors' email hashes are not sent to a third party.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L60-L62",
+          "resource": "repo://src/payload.config.ts#L61-L63",
           "version": "repo-lines-v1:sha256:e9e58a1a41258a78244befa51a726684a0cd583c8af5538f86aea23f793ee8eb:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTA3YTRhYjljNTNhNjkwYjdmZmQ1ODgzMDFlMmIzYmE5ZTYwYTZjOTY2MzM2ZjFjMWEyNzViYWY1MGFkOTc4YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDBhZTAwMmZlNTAyOTgzNmUyODhmMTRiZWE2ZDNhYmIyNmUxMjkzODhkNWI1ZThlODc5ODk2OThhMzcwZTJhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGI0MmE0OGZlZDBlNWJhNmYzMDk2ZDZjN2RhN2I0NzExYTVlYTEzY2Y3MTc5M2ZkNzgzMTRkZDJjYTczZTNiNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzYyNWNiOTU3MDNiYzIwMTFjYjE0ODgyZjBiODMyMjY1NzFlZmQxZjU0Y2Y3ZGYwYTZhZjAzYzZmNzY3Njc0NSJ9"
         },
         {
@@ -245,6 +245,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-28T09:00:29.921Z"
+    "at": "2026-12-29T09:00:17.992Z"
   }
 }

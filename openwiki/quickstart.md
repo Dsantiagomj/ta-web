@@ -28,6 +28,8 @@ sources:
     resource: repo://scripts/zone-backgrounds.ts
   - id: openwiki-source-04ac5a05fe6bcbe380470ddf
     resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
+  - id: openwiki-source-76377707736a6b735d206292
+    resource: repo://src/app/(frontend)/almanax/%5B%5B...ruta%5D%5D/page.tsx
   - id: openwiki-source-bd21dc513958bc16410bb85c
     resource: repo://src/app/(frontend)/api/auth/%5B...all%5D/route.ts
   - id: openwiki-source-ccacbacc2e4c63ceb475a736
@@ -80,6 +82,8 @@ sources:
     resource: repo://src/app/global-error.tsx
   - id: openwiki-source-3061e3a8e501d4b8bc05c253
     resource: repo://src/app/global-not-found.tsx
+  - id: openwiki-source-f8bcd3608334f4925339e321
+    resource: repo://src/collections/AlmanaxDays.ts
   - id: openwiki-source-7a2723ea85824e431ff5eb54
     resource: repo://src/collections/QuestGuides.ts
   - id: openwiki-source-47d09a9f7525a846c6ab8325
@@ -92,6 +96,8 @@ sources:
     resource: repo://src/globals/SiteSettings.ts
   - id: openwiki-source-f9cb4541526ba053bc7295a8
     resource: repo://src/lib/ads/ads.ts
+  - id: openwiki-source-b079a85b3cefdf49cce6f3c1
+    resource: repo://src/lib/almanax/path.ts
   - id: openwiki-source-391f2f14919e5cb5170f6c04
     resource: repo://src/lib/board/flag.ts
   - id: openwiki-source-c2f3b095981496198fe4d21b
@@ -126,15 +132,15 @@ sources:
     resource: repo://src/payload.config.ts
   - id: openwiki-source-f34ac1e549d94dc3ac475ae4
     resource: repo://src/proxy.ts
-generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
+generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-28T09:00:29.921Z
+    at: 2026-12-29T09:00:17.992Z
 ---
 
 # Quickstart
 
-ta-web is the new torrentearcano.com: a Next.js 16 app with Payload CMS 3 inside it, Postgres, Cloudflare R2 and Railway. The skeleton, the site header and footer with search, the home page, quest guide pages, achievement pages, the metalogros index, the Dofus guides with their index, the checklists with their index, standalone pages, the editable site copy and menu navigation, the class and dungeon pages in the panel, Torre's corrections to DofusDB data, the legacy and changed-slug redirects, the sitemap, two free themes and three Premium ones with the header theme picker, the zone backgrounds of guides and achievement pages, the table block, the `/buscar` results page, share cards with JSON-LD, the «Actualizado el» date, Umami analytics, Torre's home notice, the readers' news page at `/novedades`, and the free games at `/juegos` are built. Torre's Squarespace content was imported into the database and the importer retired on 2026-12-25; he edits everything in the panel now. Member accounts with their sign-in screens at `/entrar` and account pages at `/cuenta`, synced checklist progress, quest guide comments and manual Premium grants exist behind `MEMBERS_ENABLED`, and `MEMBERS_BETA` can limit them to a closed beta. The members notice board at `/tablero` (`BOARD_ENABLED`) and the soul trades at `/intercambios` (`TRADES_ENABLED`) sit on top of the accounts, with private conversations and live updates in open tabs. Premium adds more characters, compact mode and the in-game overlay, saved guides read offline, step notes, «Mi equipo», the Dofus planner with its shopping list, checklist groups that any account joins by invitation and the Premium themes, and the `/premium` page explains the plan; payments are planned. Every document carries a blocking Content-Security-Policy. Start with the [Project overview](overview.md).
+ta-web is the new torrentearcano.com: a Next.js 16 app with Payload CMS 3 inside it, Postgres, Cloudflare R2 and Railway. The skeleton, the site header and footer with search, the home page, quest guide pages, achievement pages, the metalogros index, the Dofus guides with their index, the checklists with their index, standalone pages, the editable site copy and menu navigation, the class and dungeon pages in the panel, Torre's corrections to DofusDB data, the legacy and changed-slug redirects, the sitemap, two free themes and three Premium ones with the header theme picker, the zone backgrounds of guides and achievement pages, the table block, the `/buscar` results page, share cards with JSON-LD, the «Actualizado el» date, Umami analytics, Torre's home notice, the readers' news page at `/novedades`, the free games at `/juegos` and the Almanax at `/almanax` are built. Torre's Squarespace content was imported into the database and the importer retired on 2026-12-25; he edits everything in the panel now. Member accounts with their sign-in screens at `/entrar` and account pages at `/cuenta`, synced checklist progress, quest guide comments and manual Premium grants exist behind `MEMBERS_ENABLED`, and `MEMBERS_BETA` can limit them to a closed beta. The members notice board at `/tablero` (`BOARD_ENABLED`) and the soul trades at `/intercambios` (`TRADES_ENABLED`) sit on top of the accounts, with private conversations and live updates in open tabs. Premium adds more characters, compact mode and the in-game overlay, saved guides read offline, step notes, «Mi equipo», the Dofus planner with its shopping list, checklist groups that any account joins by invitation and the Premium themes, and the `/premium` page explains the plan; payments are planned. Every document carries a blocking Content-Security-Policy. Start with the [Project overview](overview.md).
 
 ## Run it
 
@@ -204,6 +210,7 @@ Node 24 (≥ 24.22.3) and pnpm 11. No Docker. Details in [Local development](wor
 | Change the Dofus planner at `/planificador`, its data (`/api/planificador`), the route builder, «Antes de empezar», the shopping list or its entry points | [Dofus planner](members/dofus-planner.md) |
 | Work on the members notice board at `/tablero` (`BOARD_ENABLED`): Premium posts looking for people for a dungeon, quest or checklist step, the private conversations, blocks and the panel's report queue | [Notice board (/tablero)](members/notice-board.md) |
 | Change the games at `/juegos` (guess the map, guess the monster), the daily challenge, the monthly ladder or `pnpm games:images` | [Games and monthly ladder (/juegos)](members/games-and-ladder.md) |
+| Change the Almanax page at `/almanax`, the `almanax-days` collection, its month and year APIs, the Premium bonus search, the calendar file or the offerings list and its window over the game | [Almanax page](pages/almanax.md) |
 | Work on the soul trades at `/intercambios` (`TRADES_ENABLED`): offers, counteroffers, the two-sided confirmation, timers, blocks and reports | [Soul trades (/intercambios)](members/soul-trades.md) |
 | Change the live channel at `/api/en-vivo` that tells signed-in tabs a conversation changed (`LIVE_DISABLED` turns it off), or the conversation core the board and the trades share | [Live channel and shared conversations](architecture/live-channel.md) |
 | Change checklist groups: `/api/grupos`, the invitation page at `/grupo/<código>`, the group layer on a checklist or the eight-member and seven-day rules | [Checklist groups](members/checklist-groups.md) |

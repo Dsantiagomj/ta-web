@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b8d565cfddba0e0e9308aa120c97bf2e68354349f17d6bf522b3e96ecc825972",
+  "pageVersion": "sha256:bcec349b60792039a450f98442937523eef99d4737ee117f7439b1973728395c",
   "claims": [
     {
       "id": "claim_07a0fdb5e1c84279a898734e68b74496",
@@ -481,12 +481,12 @@
       "statement": "next.config.ts raises the Server Action body size limit to 10 MB because the panel saves each document through a Server Action and a checklist of about 200 steps exceeds Next's default 1 MB.",
       "evidence": [
         {
-          "resource": "repo://next.config.ts#L52-L54",
-          "version": "repo-lines-v1:sha256:89edb88ffcf5363267ddff6bf13b71fce014b2f28d6b3290ce7d542890215eac:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDVkMDIzMmU1YWU3ZTZiM2Q3ZDBhYzI1MTQ3YzY4OWVkMzMyYWJiMzYxNzJjNThiNzBjMDIxNWI4YTQzMDkxNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzYzYjg5NGY0N2UzZDg2ZWI1ZDQ4MTVlODRhNWYyMjYxZjU5NWY5MzFjMjJmN2MwZjJlMmIzN2E2ZmE3MTllMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2Q3NmIwNDM5YzE2ZTdjYmViY2JjZTFjMzRhMzVmNDI5ZWJhZTE1YWE0YjQ5ZTQzNTc1MzU4Mjk5NDZjOTExOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTRmMDEzOGUzMjg2ZmM1YWMzNWRhNDEwMjNmNDlkN2RiNTZjMjA0NzZlMDYwMjk0YThlYTJiOTYyMTNhN2UwZSJ9"
+          "resource": "repo://next.config.ts#L67-L69",
+          "version": "repo-lines-v1:sha256:89edb88ffcf5363267ddff6bf13b71fce014b2f28d6b3290ce7d542890215eac:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDVkMDIzMmU1YWU3ZTZiM2Q3ZDBhYzI1MTQ3YzY4OWVkMzMyYWJiMzYxNzJjNThiNzBjMDIxNWI4YTQzMDkxNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzYzYjg5NGY0N2UzZDg2ZWI1ZDQ4MTVlODRhNWYyMjYxZjU5NWY5MzFjMjJmN2MwZjJlMmIzN2E2ZmE3MTllMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDYxNTFkYWI5MmI0MDIxMWFkYzdhMzhmZjJlNTAxYmMxZGE4MjNhNmFiYWZjZjUzZDZkNWYzMjRlZTFiMjA4MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDcyOTJlZjkxY2E4MTg2N2UwMWQ3ZWFjZDZhMzk2NTMzOWNlODQ5MDAzOTgzMjVhOTE2MDI0NDZhYWVmODZiOSJ9"
         },
         {
           "resource": "repo://tests/unit/next-config.test.ts",
-          "version": "repo-file-v1:sha256:c5ef6f76190dff5cd6ce5ebc042c5ca056ff707f5505cf84156f236fb83b4a84"
+          "version": "repo-file-v1:sha256:06d4cb936906f793c6fb0738c309010fee8f1604ae74809d4093993af0b6eedb"
         }
       ]
     },
@@ -571,6 +571,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-28T09:00:29.921Z"
+    "at": "2026-12-29T09:00:17.992Z"
   }
 }

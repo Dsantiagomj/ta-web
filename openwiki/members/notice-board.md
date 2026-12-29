@@ -56,6 +56,8 @@ sources:
     resource: repo://src/lib/board/store.ts
   - id: openwiki-source-8a075b0b94ee775a58c998d6
     resource: repo://src/lib/board/write.ts
+  - id: openwiki-source-720aa2bf8c2577990c4504a6
+    resource: repo://src/lib/browser-storage/board-keys.ts
   - id: openwiki-source-992ddc3026bcb456bd713c77
     resource: repo://src/lib/checklists/step-name.ts
   - id: openwiki-source-50b71163e62fbd03a17544c8
@@ -76,6 +78,8 @@ sources:
     resource: repo://src/lib/members/account.ts
   - id: openwiki-source-9cd5f0e549014efee2aaf040
     resource: repo://src/lib/members/sweeper.ts
+  - id: openwiki-source-4681e029674bd3ce07fd51bd
+    resource: repo://src/lib/progress-sync/account-traces.ts
   - id: openwiki-source-70a68757393f697687fb55e0
     resource: repo://src/lib/site-copy/metadata.ts
   - id: openwiki-source-b9cf70c13d0a8ebcf648ba27
@@ -94,10 +98,10 @@ sources:
     resource: repo://tests/unit/board-slots.test.tsx
   - id: openwiki-source-6cff1121d71d69e7570fef7d
     resource: repo://tests/unit/board-url.test.ts
-generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
+generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-28T09:00:29.921Z
+    at: 2026-12-29T09:00:17.992Z
 ---
 
 # Notice board (/tablero)
@@ -209,6 +213,7 @@ After a confirmed change, message or deletion, `announce.ts` tells the conversat
 - **/tablero** (`src/app/(frontend)/tablero/page.tsx`): `force-dynamic` and 404 while off. Its metadata comes from `placeMetadata` with `placeSeo.tablero`: indexable only while accounts are open to everyone (`membersMode` `on`), `noindex` in beta. With accounts open, a visitor without a session on plain `/tablero` gets `BoardLanding` (`src/components/community/Landing.tsx`, AU-32): what the board is, an interactive sample built from the real `PostRow` and thread parts over invented posts written in `src/components/community/sample-data.ts` (no member data is read), how it works, what a free account and Premium bring (with the `GiftLine` while the Christmas gift is open), «Crear cuenta gratis» and «Entrar» links back to `/tablero`, and a link to the soul trades when they are on; the page marks the `comunidad` section. A specific view (`?ver`, `?para`, `?anuncio`, `?publicar`), or any view in the closed beta, still goes through `requireMember` with the current view as `next`. The member board loads through `MemberBoard`, a `React.lazy` wrapper, so visitors download none of its code. `BoardPage` shows all posts or the member's (`?ver=mios`), filtered by place (`?para=`), with the chosen post beside the list or, on a phone, in its place (`?anuncio=`) and the publish form (`?publicar=1`); `board-url.ts` keeps that state in the URL, never the server, search or text.
 - **Way back.** «Ver en grande» from a panel goes to `/tablero` and remembers in `sessionStorage` which step or guide it came from and its scroll (`return-way.ts`, `way-back.ts`), so returning lands at the same place with the panel open; it is used once and cleared on sign-out (`forgetAccountTraces`).
 - **Drafts.** Half-written posts and messages survive closing the panel and the full navigations between panel and page (`use-draft.ts`, `sessionStorage`), and are cleared on sending and on sign-out.
+- **Browser keys.** The board's and the soul trades' storage keys (drafts, way back, last notice seen) live in `src/lib/browser-storage/board-keys.ts`, apart from the site-wide `keys.ts`, so the board pages do not load every key of the site; they all start with `ta-web:tablero-` (`BOARD_PREFIX`), which `forgetAccountTraces` clears together at sign-out.
 - The post form, threads and composer are separate chunks downloaded when used (`later.tsx`, `lazy-part.tsx`). «Publicar anuncio» downloads `Publish.tsx`, which bundles the Premium gate (`Gate.tsx`, shown to a free account instead of the form), the target picker and the form with their texts (`publish-strings.ts`).
 
 ## Data and the account

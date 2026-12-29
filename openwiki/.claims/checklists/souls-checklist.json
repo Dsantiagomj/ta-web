@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0f0d96eef210f961dc24b4b8f59a8431a6f35f0bb66b4d88b22fc0de653fde6f",
+  "pageVersion": "sha256:a256392ab4487ad445d9ec66430961b5e8dc17575dec833f6a65de364b984b41",
   "claims": [
     {
       "id": "claim_c0ef47c0e85e4c61baed75dc10d7a3f7",
@@ -81,8 +81,8 @@
       "statement": "SoulsView renders on the server the breadcrumb, header, ambience particles, Torre's callouts and a window with the progress strip, tools and souls list, plus progress dialogs that reset only the souls and the souls island.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/SoulsView.tsx#L20-L54",
-          "version": "repo-lines-v1:sha256:091a538134311634879c9e40d17527748437cc7327e9988f58f3b7c15ea5bda1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmNjVmZmIyODgxZTVlMDE0YWRjMDM2MTRiYmE2OWQ2YTIyNDFiMjEwNzFlYWQwZDM0NzViYjkwYWNiNDUwNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/SoulsView.tsx#L39-L65",
+          "version": "repo-lines-v1:sha256:d3c7b709f5366dc2fb23174ff5be8fbf3028f481c6abdac8a85bbea345b13b2a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlYTZlMzZmY2NiN2JhYjQxODUzYjAxMmQxYTg2MDkyMWFhMmYxNGNhYTIzZTMwMmI4Mjk1MDM3ODYwNGNiZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkYTE4MmQxZjMwZjQxODBiODFlMTRlMzczMzg4MTU5OGZhODcxMGJiM2Q0Mzc5MzE2YjhiNmI3ZWYyOTg4ZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -105,8 +105,8 @@
           "version": "repo-lines-v1:sha256:9ad81963ecb122f343d349291d9d8a19972ec4b8afc6341fb7e93a71c342304c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjMDllZWE2MTQxZDlkYTVjYjg4YjZiZGRiMDI3MjJjNDgyN2Q3NTVkN2FkN2I1OGVmMWQxY2NiYTIwZTAwMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiOWFiOWQxYWExYzJjMTdiODVmNjM5ZTNhMjI5NTkxOTQ1ZmQ4ZTY0NGNlZDMwNTQwZDE5ZjQyNjEyZDllYmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwMTQzMjk1OTllMmFmMzc1YTgzNzcxMmE0MTFhY2YxOWM2MmQzOWY3ODJjNGQ5ZjgxYWQ2M2M4ZGQ5NmEwNjQifQ"
         },
         {
-          "resource": "repo://src/components/checklist/souls-ui.ts#L721-L739",
-          "version": "repo-lines-v1:sha256:b72f523cc64d8ec1f28b419acfa7abeb52516f3937c786866c1f26c68199de9b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjYjlhM2MyMTVhYzRhMDNmN2VhYjdlNDUxNGUxZjA4YzcxMzA1MDRkZjRkYTIxNTcyNTU0YjNiZTRhMmU3YWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjYjRjZTI0YmI3YWNjN2VmYWIwOTgzNTMzMDY3YmIzZjE2Mjc4ZTZjNzJkMjQ0ODUyNzE1MGZiM2E2MTExNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0NTVhZTg4OTAzNzYxOTc3MWE5NWQ3NWQ2YzkwYjkxYzg0ZmZmZjMyMmFiNjNkNGE0ZTc2NmU2NzNjYTJmMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwNzVlYzlkNTQ0YTg4MjkyNjViOGVmYzRhZWFkZGQ2MTNhMGY5ZmVmZjZmY2FlN2M1NjI5MGI4YzQ5ZDkwZTkifQ"
+          "resource": "repo://src/components/checklist/souls-ui.ts#L826-L844",
+          "version": "repo-lines-v1:sha256:ce290131f10b8c78eb6eac742bb1c25795001fb24236c52ea45b15c942ea3ec1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3OTdlYTYwZTcxYTFlNDg5ZGNhYmY0ZGVmYTY0YTY3NmEzZjgyMGJiNzdjODZjNmM3YjQwY2M2ZjBlYjY2YTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyYjZlNjkxMWJjOGIyN2UyNjMwZDMwZGE0MmM3MTIyZDIzYjc1MzcyMDI5NTI3NTFhZTQ4M2RlY2ZlODIyNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyZjZmMTgyYTg0NTcxODU0NDRmNzM4ZWI0MDQ3OGM5YTBhODViZTI1YTNhYjg4NTdiZGUwODA4MGUwOGJmMTIifQ"
         }
       ]
     },
@@ -159,12 +159,12 @@
       "statement": "The souls view marks the Checklists section as current, leaves the draft notice to the layout, and its island writes data-ck-state on every render so the header egg lights only when every soul is owned.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/SoulsView.tsx#L35-L53",
-          "version": "repo-lines-v1:sha256:2775caad241c84793ffb74eddb6c9de82a1775886b0902fb9fcfc6e45a38390d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3MjE2ZThlOWMwYTFhNjhkMDZjMmZiYWE1ZmQyMTM5NDgyYjhlZmQwYTE5MzE1YjkxNWU2Y2NlODQ5ZDg5ZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4ZGZlYzE1MWMzMDBmZmE1OTlmMTJjOTdlOTJjMzliNTA5MTRiY2Y3NzEwMGM2MjE3YTAwZTE0MDAxMjhjNTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/SoulsView.tsx#L45-L62",
+          "version": "repo-lines-v1:sha256:43d4ab6b8c3c93486eddb29bbcba673877507cf1a6cb2d4419f9860a78c84d51:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjMjQ4Nzg4OTdiZWYwN2ZjNzY5Zjg1ODlhZDBmMzE4YTAwNzY0ZDU2Yjg1ODk1YmRjOWI2OGQ2ZGZlY2Y3NzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0NGFkZmM0ZmU3YzVlZGExMzgxZDc4MTdlOGM4YmYwOTZmM2RjMWQxYjVlZTgzNzI1NTVkODcyZGQwNGUyOWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmZmE0NTZjY2Y2NTdmOWNlNWIzYTlkMjM5ZDBhMDNlYjZmMGZhMjI0YzczM2IwNWMwMGY2NWIwMjA2ZDNmODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhM2IyMjQyZWI5M2NkYWI3M2FmNzMzMTY0NjE3ZWViNTZiZDM0MjFmYWVhY2U0ZmEzYzE4ODVkYjhkZDdmYzgifQ"
         },
         {
-          "resource": "repo://src/components/checklist/souls-ui.ts#L282-L286",
-          "version": "repo-lines-v1:sha256:c2739e3be32f448bfa121ab48abca12998b95ba2de2d3e3b238ace8f905c6e39:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU0YTU3NzhjNDNmOWMwYTliZmNjZWUwZjk2ODVhZjM4NGE1ZTM3MmFlYzZiM2NlYjYyMjJiMGY3MzEyYWJkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmUwYzYzY2ZmZTQ3YmM1YjI2ZDEzM2Y4NDgwMjU5MWIwNmQ4ZWIzNmI5YWJjMmQ3ODE4YTBhMDg4M2NiYzc5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmE0ZDgzM2E4MzRhYzY1OWJlYjkzNDE4MmE3NTFjYzMyODFmNjBjNDU0MzJkZTM2NTcyNTI3ZTdhNWUxZjA2ZCJ9"
+          "resource": "repo://src/components/checklist/souls-ui.ts#L301-L304",
+          "version": "repo-lines-v1:sha256:8c1e0059f534a1fe12687af7d30e150d09ce21f945b37cd55eb318a019e16b18:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzQ1NDQwOWI1ODg0MTA0MDMzOTdlY2Y3MGFlOTRkZTVkM2UwZDk5ZWI5YWRmN2EwZThlNGI3MjdjYjA0ZmNhYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU0YTU3NzhjNDNmOWMwYTliZmNjZWUwZjk2ODVhZjM4NGE1ZTM3MmFlYzZiM2NlYjYyMjJiMGY3MzEyYWJkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzlkMDE1YWU4YmM4YTFmNjc2MjRlZDdiZDQ0MWI1YzQ5OTgyMDEyOWZmZjE3OGI5MzYzMGM4N2IyMzNmMzRkYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmE0ZDgzM2E4MzRhYzY1OWJlYjkzNDE4MmE3NTFjYzMyODFmNjBjNDU0MzJkZTM2NTcyNTI3ZTdhNWUxZjA2ZCJ9"
         }
       ]
     },
@@ -173,8 +173,8 @@
       "statement": "counterMode shows the soul counter buttons when the page has data-premium and the active character is writable, only the counted numbers when counters of 2 or more are stored without that, a lock line for a signed-in free account with nothing counted, and nothing for a visitor without an account.",
       "evidence": [
         {
-          "resource": "repo://src/components/checklist/souls-counter.ts#L1-L41",
-          "version": "repo-lines-v1:sha256:57443ee86870bc115726f746745c1ff631a37722e3a757af094ed4330e46abd0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0NjM4ODMwOTlmNDBlMzI0OTNjZWEyZTBlZDlmNjk4NTk0YmE1MWM5OWIwYjAyZTE3YTM0YjRhNWNhMDU4N2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyNjQyNDA3ZWE1ZDU3OGRkYTk3Y2M2NzlkNjJhMjczY2E2NmE5ZmZlYzgxMzJmMzliNGJhZTgyM2U2NDMwNTEifQ"
+          "resource": "repo://src/components/checklist/souls-counter.ts#L31-L40",
+          "version": "repo-lines-v1:sha256:a50e078225adaba59a37b1726202e6d0f3db3aabd3346701fe5866f687271938:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlYTMzZmQyOTUxNzQ1MjM2MzY1MDY3NDM0YzE2MmE1MTMwNGZhNjRjOWI2MzZjMjNmYzlkMjZmMzM1OTU0NDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0NTVkNzk3MjcyZDA2MTkxZTEzYTE5MTMzMGNkNGUyYTFmNzA0ZWQwMmQ4MTZmN2JkZDU2ZmYzOWY3NzFiMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyOGM3ZjViYTU2NDQ5ZGZiNTAwMWM1Y2Y0YTA4NjVlY2JiODJlZTU0NDY0YTY1NDU2MWU2MGQwYTcxN2UyNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhYWE5ZjgxNjBlMTdmODg5ZDVkYzJlMjMxYTllMTM5MzU0YjAwNzQxMTM0OGFmYTk2ODgxODk5ZTdjM2Q1YWMifQ"
         }
       ]
     },
@@ -183,12 +183,12 @@
       "statement": "souls-ui repaints the counters when data-premium changes on the html element, through a MutationObserver, because /api/me can set it after the island starts.",
       "evidence": [
         {
-          "resource": "repo://src/components/checklist/souls-ui.ts#L237-L252",
-          "version": "repo-lines-v1:sha256:f4bf23b69fd52021eb77758af4cd0c506118e3f382471c2b01dfd53bf9465f53:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjYmE2YWUyMjJkMzZjYWJlZmVjNmU0MTZhZjkxZjZhNjk0MDJiYjJjODlmZjFmOTViMzdkNmVhOGY3MjY4MWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmZjlmZDhkZWNhN2RjNTVlNTk1MGZhMDJjZGFkMzIxYzZhOWViNTg5ZDg1MjBlNzUxNDg0YjdlNzJiZjY4YjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyMDRmNWM3MmJhODIwZjczYWE4NjcxOWYwOGE4Y2ViZDcyMDkwYjUwNDRlNTYwNmNjZTg4N2RiODE1MWVmNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhOGVlYjFjYTJjOTVlNGE5NThlZTljMzUyNGUxNmQ5YTUwOWY5ZGYwZDNiMTRlN2Y2MGRiMTU4ZDUzOGI0OTgifQ"
+          "resource": "repo://src/components/checklist/souls-ui.ts#L260-L269",
+          "version": "repo-lines-v1:sha256:e9ed1a44592e5441b801eac51f2edcd7028eff60d35b3ee5b60da25245abfced:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhYmY2NzVkZjA5NDUzNDdjOWEzMTAwZWU4MDFjMWNjMmQ5NDE3NGE1ZmJhNGE5MzJkNGExMWE3OTkxMGI5ODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlNTFjMDZiMjkyMWEwNjEzYmNjZWI0YTAyNTczMzZhMDVlOWZmMmI2MGU1NGMzMDMxMmU2MjNiMWY3ODZlZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0ZDU0MDI4NGE1YTdjNjE4ZWZjZTFhMmYyNGU0ZjVlMWVlZmI3NzQ5MDQzYWJmMWI4NTBkNzM4ODJiMjBmZDAifQ"
         },
         {
-          "resource": "repo://src/components/checklist/souls-ui.ts#L707-L714",
-          "version": "repo-lines-v1:sha256:060827bd71086a9739391f54c655bac6ea7ab15a240b9db176423861976f9355:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODUxNzJkNTA3NjU5YTk2MzIzMzhjNjlmODc5N2EyMWEyNTJiM2NiZmE5NDAyYTE4NWNjNDlhNDQ0ODU3NmU1NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWI4ZWYzYTBlMDAwNzE4MzY1MmUwMzYwYjc2YmVmMTE5YTg0ODAwYTU0N2NhZDA4YTBkODc0Zjc4YzVkYTM1MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDFjY2QwY2JjMGFiY2Q0ZjgwYzI0MjBmMzY4NDIxNzI2OGYyNDFlNjk3MDRiMDM2OWQzMmM1NjQ2MzBkNzEwMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTYzNWQwY2EzMDUyYmVjM2Y5ZWExNDk0MDc4ZTYyYjA1YjU0YWEyOWM3NzhjNTZhODEyZTQyYzM4ODRiZmE1MSJ9"
+          "resource": "repo://src/components/checklist/souls-ui.ts#L804-L816",
+          "version": "repo-lines-v1:sha256:0f8277697a921ab4911dd6ae090e902ccc4d525bf7b4004594e3740669db6580:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3NWMzODBkZjczZDVjMzRhOTY3YzcxZTljMjVkYWRiOGM1MzYyZDAzNGM0ZWEwM2MwYmE5MzQzNWIyNWVhZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxY2NkMGNiYzBhYmNkNGY4MGMyNDIwZjM2ODQyMTcyNjhmMjQxZTY5NzA0YjAzNjlkMzJjNTY0NjMwZDcxMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwYTBmOTIwMmUwNTM3ZjZjZWNlZjMyMTY0OWQ1NzRiZmQwMjRlZmExOTY0ZDdkZGFmMGU1OTBiYzFmZjkxMDcifQ"
         }
       ]
     },
@@ -197,8 +197,8 @@
       "statement": "The souls UI skips the cosecha:done migration while the active character is read-only or while legacyHeld says a member session holds old progress for another character.",
       "evidence": [
         {
-          "resource": "repo://src/components/checklist/souls-ui.ts#L721-L739",
-          "version": "repo-lines-v1:sha256:b72f523cc64d8ec1f28b419acfa7abeb52516f3937c786866c1f26c68199de9b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjYjlhM2MyMTVhYzRhMDNmN2VhYjdlNDUxNGUxZjA4YzcxMzA1MDRkZjRkYTIxNTcyNTU0YjNiZTRhMmU3YWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjYjRjZTI0YmI3YWNjN2VmYWIwOTgzNTMzMDY3YmIzZjE2Mjc4ZTZjNzJkMjQ0ODUyNzE1MGZiM2E2MTExNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0NTVhZTg4OTAzNzYxOTc3MWE5NWQ3NWQ2YzkwYjkxYzg0ZmZmZjMyMmFiNjNkNGE0ZTc2NmU2NzNjYTJmMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwNzVlYzlkNTQ0YTg4MjkyNjViOGVmYzRhZWFkZGQ2MTNhMGY5ZmVmZjZmY2FlN2M1NjI5MGI4YzQ5ZDkwZTkifQ"
+          "resource": "repo://src/components/checklist/souls-ui.ts#L826-L844",
+          "version": "repo-lines-v1:sha256:ce290131f10b8c78eb6eac742bb1c25795001fb24236c52ea45b15c942ea3ec1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3OTdlYTYwZTcxYTFlNDg5ZGNhYmY0ZGVmYTY0YTY3NmEzZjgyMGJiNzdjODZjNmM3YjQwY2M2ZjBlYjY2YTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyYjZlNjkxMWJjOGIyN2UyNjMwZDMwZGE0MmM3MTIyZDIzYjc1MzcyMDI5NTI3NTFhZTQ4M2RlY2ZlODIyNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyZjZmMTgyYTg0NTcxODU0NDRmNzM4ZWI0MDQ3OGM5YTBhODViZTI1YTNhYjg4NTdiZGUwODA4MGUwOGJmMTIifQ"
         },
         {
           "resource": "repo://src/lib/checklists/progress/legacy-keys.ts#L43-L56",
@@ -231,20 +231,20 @@
       "statement": "souls-ui follows the progress through a followProgress view with keepUnsaved and on every render passes the souls it shows to showSouls, which the «Cambiar almas» trade slot reads through onShownSouls and shownSouls.",
       "evidence": [
         {
-          "resource": "repo://src/components/checklist/souls-ui.ts#L111-L114",
-          "version": "repo-lines-v1:sha256:9d6ba6d7863c7cf9626d008a8b295881cbf54cf29848a8a3a95c3e1b1b021862:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M0NmU0NWNkZWQ2MDU5MDRjOTQxMGQ5ODY5MTFjY2E5MmMzMjY1NGY4MzllNzUwNWYyZDhlMDA3NjhlOWVlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY5NGQwODFkY2QyYTdhMDdmNTY3MWQ0NzI1NGExZDVlYjRjMTM3YjQxNmFlYWU1NWE0OWRkZGVjYTM5ZmEyYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWM1YzMzYjgzZTFjMGE1NGY2NTU3NzhlZmEyMjVmM2FjMjYyNjQxYzRiMzNiNmIwNWI0NGE1ZThlYzUyYTg3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWExYTVmOTE5ZGIwNGNiOTA0OWIwMTI1ZGQ2MDZkZjdjNjI4NWJkZWVmNDZiMWIxZGI1YzBlNGQwMjE2Yzk2YyJ9"
+          "resource": "repo://src/components/checklist/souls-ui.ts#L113-L116",
+          "version": "repo-lines-v1:sha256:53c6a4c2950474f8493bf7dc35b66faa212ce118da794a598075af67fee59ca4:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzI0OGI5YjViZjRhY2M4YjZjOGNiYjA5YTllYWMwMzQwNWZjMDIzNDI2MGE0NmI0Yzg0ODNhYzMwNzBiNGUwMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTc0MWEyNzA1YWQ2NGMxMTE0NTgxOTViMTM0ZDQxMzg0YmVlMDNhN2ZiYzUwMDhkM2U5YWZiNmExMGM5MGU3NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjJkNDNmOWZjZTY0NGQ5NzZkODEyMGRkODIxMjUwNzQyNWU2YjBkYWJmY2ZiMWQzYWM0MDI1ZmMzZWUyYTNiOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODE4NGQzYWU3ZTdiYTBkMzlkOGM4MzQ1NjFhNDdhMmVjYmEzODJmZjRhMmI1OWY0ZDIyOGY3ZmY2ZDI3YjQwOCJ9"
         },
         {
-          "resource": "repo://src/components/checklist/souls-ui.ts#L231-L236",
-          "version": "repo-lines-v1:sha256:ed147322edf5e64a1075c20aaf562a9fe853d9e48ae3fe6708f777fea2deed75:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzgxMzM3ZjA5MWJmYzVkMWNjOWFmZDdkYjgyMmYxZWUwZTlhZWJmMGNhMzAyMWYzNTlkODY5ZDczNTA1YzEwZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTJhNWJhNTYzMzRmMjlhOGM1ODgxNmFiYmU1N2MxZmQzYzU2Y2MwNGY2MTc1NjAxYTlhMWU3ODZlZjNhZWYwMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGM0ZTA4ZTgxOTkyNzUyNTg3N2Y5NjdiMThiZWZmZmUxNzRlOTAwM2VmMTg5MDAxNzlhOTE1NGYxZDczODgxZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTQ2YmY1MzJjYWIzY2M5Y2JkZGNmYWY4YzViOTA0OTBlYjQyOGE2MTgyODdjODJjNGU3NGNhNWVlOWUzYTA3YyJ9"
+          "resource": "repo://src/components/checklist/souls-ui.ts#L248-L251",
+          "version": "repo-lines-v1:sha256:040fc49d7b1d9b08cc2f94c5544c970beb8f1d59e4e279c6dadf2f96d57d243f:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzgxMzM3ZjA5MWJmYzVkMWNjOWFmZDdkYjgyMmYxZWUwZTlhZWJmMGNhMzAyMWYzNTlkODY5ZDczNTA1YzEwZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjVkZDIzYzZmZThmODVkM2VhOTJlMDg3NzU4Y2RmZTE5ZGU2ZTAyM2E5NjRlODE4YzBhZTA2OWY4OWQ3YTRlMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGM0ZTA4ZTgxOTkyNzUyNTg3N2Y5NjdiMThiZWZmZmUxNzRlOTAwM2VmMTg5MDAxNzlhOTE1NGYxZDczODgxZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjkyOGU3NDUwNGJkODllY2ZmYmI3NTg4ODUwMmJlMGM3MTcxZTYzOWU0YTFlYjliM2QxYzk0OTM5MDk2ZmMyNSJ9"
         },
         {
-          "resource": "repo://src/components/trades/TradeSlot.tsx#L48-L52",
-          "version": "repo-lines-v1:sha256:a40e31c0e84338d6bc9aa4723838a82d60f06d95201bc62cae430bec97358f55:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGNmYjUyYTRkYWQ3YWMxMzc4YzU5NDAwODBhOWYzNmY1MzM3M2UxZWI1YzgwODFmZDFkNjY5MjZlN2I0YzEzOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGM5MDk0OTVmNjM4OGY0OWZmYjgyNzlhM2E1ODA3Yzk2M2ZlY2MzOTAxNzI5Y2MyNzdmNjg1ODUyZTEwOGE3NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDZkMWQzMDMxZTA1NGRkMmU5YzUwYmZmNDAxY2ZkY2NmNjMzNzNhN2M2Njk0ZGE0YjRiZWJhMjQ0YjlkMmFjNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2M5MWY4NDA4ZDg1N2JkN2UwYjIxM2Y5MzU0Yjg5YmUzOGIxZTBiMWY5YmE2ZmM0ZjFmZWNiMzA0OTViMzkxYiJ9"
+          "resource": "repo://src/components/trades/TradeSlot.tsx#L51-L52",
+          "version": "repo-lines-v1:sha256:e6fef9ae81bb2e44ee646199bc230f241b337c9772864a3ca1105f3fd869e3ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWNjNTRlNzk1YWYxZTE2ODdjZDA5MzgxNTkyZjJhOWRiYjBiMzEyYmUwZjA2YzhlN2Q2NTc3OTk3YzFkYjZiMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2IxZWRhNWZlZTNhNjQ1MGQyYzk0ZWM3YWQzNDJkN2RkNjZhZmQ3MzViNTMzZTk3OTA1OWNhMGZjMWUxYTI5ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzYzMTI0YThlN2M2NzcwNmU2NmNiOTY0M2QzMTY2YTY0YjY2MTRmOWJhMWU4ZjdlMzFmZjc3MGY4ZWU1NDQzYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTMwZDk5NzMxNmYwMGYyY2RkNGIxMjQ2ZDgzM2VmMzZjY2I0OWM0ZDFhZjU5ZTYxYjIwYjY1NzZmOGM1NGRiOCJ9"
         },
         {
-          "resource": "repo://src/lib/checklists/progress/souls-shown.ts#L1-L25",
-          "version": "repo-lines-v1:sha256:49be305bc2e1596a9862f68cca14d18a063fe100a9ab981af97b04ba50ef614c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1YWM2NWExNDIwMjRhYWI5NTkzNDZkYmEwNDE5NWFlNGYwYzVjNDY2ODk1MThlNDczNWJiN2E0YWQwYjQyOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/checklists/progress/souls-shown.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:6542971ab56ebf1bada47c9938853b361efab6beaee3d163452931938276e1bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1YWM2NWExNDIwMjRhYWI5NTkzNDZkYmEwNDE5NWFlNGYwYzVjNDY2ODk1MThlNDczNWJiN2E0YWQwYjQyOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkNzgzZjM0NTJlZjdjNzk5NTc1ZjA2MzU1OTkxYjA4YzIxMTI4MjcwZDE4NDBkMGM4Yjk0NDA2M2RlNjU4MmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhMzQxZDdkNzU0OTAyNjUwYzY2MzdiZTYzYWUwOGIyYzk2ZDU2OWQ4YzE4NGRhNDc5NjYxODFiNDA3ZTQ3YjAifQ"
         }
       ]
     },
@@ -253,8 +253,8 @@
       "statement": "The souls progress strip ends with an empty .it-mount[data-trades] slot rendered for every visitor, which the header account button fills.",
       "evidence": [
         {
-          "resource": "repo://src/components/checklist/SoulsParts.tsx#L52-L56",
-          "version": "repo-lines-v1:sha256:7293700cb380dec7b0a87065cb1d6a776543ed37de5e72586b6890efdd66ec76:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODJmM2NmZDExZGE2MTUwMTk3YWNlZWQwODQwNmFjNjRiMDUwMzQwZGU3YmMwNDEyNGE0Y2I3ZWZhNjcxMzQwYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTYyNjc5MzVmYzYzMzQ2NWQ4NDhiNDBhNGVkNjk2N2U3YjdhMzIzZjgxY2Q1M2MxMTBhZTIxMDI5Njg3YWExMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmEzYzAyYzRmY2M1MGIyNWU0ZjYyODY3YzMwNGU4NzYwYTk4YzMyNmE4NmFkMTE0OGUwZjBkNTAwOGQ3Zjc4YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWI2MTIyNzUzYjA3NWU2NjU3Njg4ZTg0MmY1MjZlMjE4NWVmNDhiMjIxZDAxMGMzNTI5MDI5ZGExYzdiODc3MyJ9"
+          "resource": "repo://src/components/checklist/SoulsParts.tsx#L58-L61",
+          "version": "repo-lines-v1:sha256:01c0e4167f10a96fd72dba5198a2c5dfc6799dcbf0e832b37e264a82723afa14:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWZlNTJhOGZjNTJhZjU1MjZmZjFjYjEzNDk2OTQyNGZhYzY5OTY0NThjMzQ5NGEzMzgwZmJkZTI3ODM0MWZhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTYyNjc5MzVmYzYzMzQ2NWQ4NDhiNDBhNGVkNjk2N2U3YjdhMzIzZjgxY2Q1M2MxMTBhZTIxMDI5Njg3YWExMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTEyNzQzZWRiNDcxOGE2MjlkNTQ1N2RlNTdjZWI4ZGNiNjkzMmRiYWZhYjE4Mzk5OTQ3YzZlNWMxNTQyODBhNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWI2MTIyNzUzYjA3NWU2NjU3Njg4ZTg0MmY1MjZlMjE4NWVmNDhiMjIxZDAxMGMzNTI5MDI5ZGExYzdiODc3MyJ9"
         }
       ]
     },
@@ -263,22 +263,124 @@
       "statement": "The Ocre's «Ocultar las que tengo» choice is saved with the checklist reader settings as the ocre value, and souls-ui starts with owned souls hidden when it is hide.",
       "evidence": [
         {
-          "resource": "repo://src/components/checklist/settings.ts#L22-L23",
-          "version": "repo-lines-v1:sha256:6ea2bb18d90cf25c541b322e953fa3f5a4985c052192f45892f71af841fa593e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTdmZDM2ZjQ5ZWZmZTc0YmE4ZDE2MDUyM2JmNzEzODJmMzNiZGQ3NWE4MTk5YmY0ZWVjYjFhNTNkMTJhMjc5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTUyMzEzZWFhNmY3OWIzYTE1YTFiMmZiYjZjN2Q3NGRjZGM2YjkwZTIwNzgxNWJhZWQwYjZiNWVkZmFkNjZkMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOThlZTc1NDNhNjM3YzE3NmIxN2RlYjgxZDljZTUzYjY2ZDIwOGJiZjViMjMyMTU4YTcxMmQ3YTNhNGRhNmY1NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDQ1NTY1M2Y1ZDc4NjVkYjA3NmYxMTFiZTc3NTMwNDdmMDc4ZWM2MDBjZWY3NTQ4ZDcwMmJlZWExOGYyZDBiMCJ9"
+          "resource": "repo://src/components/checklist/settings.ts#L23-L24",
+          "version": "repo-lines-v1:sha256:0bbffb0558788100669e70c5309cc5f0aaf4f8fea6e294dcb28b2eb47320d1d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTUyMzEzZWFhNmY3OWIzYTE1YTFiMmZiYjZjN2Q3NGRjZGM2YjkwZTIwNzgxNWJhZWQwYjZiNWVkZmFkNjZkMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODA3NDI5YWUxNzAyYTc5ODc1NWI4YTk2YzhlYTc0NTVhODVhN2EyODI2NTg4NGY4ZmZiYmI0NGVhYzk5MmFiOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjE1MjA5Y2ZiMWM4OGNkMGUyZDZjMDZmNzU2NzkwNGU3ZThkMzYyYTI4OGExZWFhY2JhZGViNmY1Yjc1NWVlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjVmYjM3ZDBlOGIzMGYzYzE2YmJkZmY5MWVkOTgwMzZmYzBmN2U5N2FlMWMyNDRkOTk3NTE0ZDNmYmVkZDY1MyJ9"
         },
         {
-          "resource": "repo://src/components/checklist/souls-ui.ts#L138-L138",
-          "version": "repo-lines-v1:sha256:244592b52811cfdfa2d4be5df49da09432adb4de59744f348d84555c3144c8c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjQ0NTkyYjUyODExY2ZkZmEyZDRiZTVkZjQ5ZGEwOTQzMmFkYjRkZTU5NzQ0ZjM0OGQ4NDU1NWMzMTQ0YzhjMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjQ0NTkyYjUyODExY2ZkZmEyZDRiZTVkZjQ5ZGEwOTQzMmFkYjRkZTU5NzQ0ZjM0OGQ4NDU1NWMzMTQ0YzhjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGRjOTVlOTYwMjc1ODBmZDA3OTA2ZTA2MjI3YTZjYzUwOGQzNGVmMGZkOWI4OWY4MWJmYjk0OGQ4YTMzMDY4MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmNlOTU0MDZlOGU1YzY5OWI2MGNmNGFhNDdhZWU3OTBiNTI2NTg5YTBjN2U4Yzg0M2JhYjVkODA3Yjg2NTU4MSJ9"
+          "resource": "repo://src/components/checklist/souls-ui.ts#L154-L154",
+          "version": "repo-lines-v1:sha256:244592b52811cfdfa2d4be5df49da09432adb4de59744f348d84555c3144c8c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjQ0NTkyYjUyODExY2ZkZmEyZDRiZTVkZjQ5ZGEwOTQzMmFkYjRkZTU5NzQ0ZjM0OGQ4NDU1NWMzMTQ0YzhjMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjQ0NTkyYjUyODExY2ZkZmEyZDRiZTVkZjQ5ZGEwOTQzMmFkYjRkZTU5NzQ0ZjM0OGQ4NDU1NWMzMTQ0YzhjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGRjOTVlOTYwMjc1ODBmZDA3OTA2ZTA2MjI3YTZjYzUwOGQzNGVmMGZkOWI4OWY4MWJmYjk0OGQ4YTMzMDY4MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjhmMWUzZmU3MGQ3MjFjMGVhNjZjNWIxYjU2NTM2NzBhY2MwNDMwMTcyNDAzYThjMTg1YmE5MTUxNjBhYmNmZiJ9"
         },
         {
-          "resource": "repo://src/components/checklist/souls-ui.ts#L646-L648",
+          "resource": "repo://src/components/checklist/souls-ui.ts#L742-L744",
           "version": "repo-lines-v1:sha256:1f42a84dcfc01d5ad395bc2198a34e559074ea76baa64c8b957dd32ea62ad5bf:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmY2YjIzN2I0MmQ5NjBhNzJmOGY0ZjI0MjVlZjdkMjU1MWEwYjEwYmZhYmZjMDljZmRmYzY4ZWI1NjA1MjE3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDUxNDkxMTRjMWNkZWMyYjk2OTA4NDgyNTQ1Y2QyODBhZjdhMjdmOGZmYzE5NTVlNTllMjYzZjJkNzBlZmFiZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjg5MTg0NWIzMDJlMDg3YmQ4ZjcyNmY3Y2E0YzE3NjA0OTAzNDIyMTBjMmY1OWZiNjBlMzZmOWIzNTcwNDU2NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGM4NjY3ODE4NzQxZTY2MDg2ZTNhMDc0ZWFjODdmNmU1NmU2MWNjODY4ZGZlMGNlMjVkZDBjMzljODk2NWVhYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b43cacf8a96740339d7a439c920261a3",
+      "statement": "The public souls page carries only the stage view in its HTML; SoulsList adds the region view only for the panel's preview, and the island inserts the region view it fetches after the stage view.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/SoulsView.tsx#L49-L57",
+          "version": "repo-lines-v1:sha256:c81851d2a22015c03cf75868466f0769c2a43009a8dc924a4123430e02883d07:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzBkMWFhZmQyMGQ3MmVhYjA5MjMzYTNhMjI2YWQ2MjJjYjk4OTExYzgxYjcxNGEwM2YyMWUzZmEyY2FjNDllOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzBiZmY2ZGNjMGM0YWI2ZWFmOWY4NDRlNTdlZDViZjVlMTliODNjZGRjYzcwYmU2NjViMjQyYWFhNjkzN2IxMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWM5NjM4MWE0Nzg1NDlhZWRmZDdhMmViMmVjOTcxOWFkMmVhYTU4ZTMyMjg4YjQ2ZTNhN2IzZDRiOThhZWZhYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWRjYmY0NGUzNDcyY2ZlNmY0ZjVjOTk0MmM1MzE0MDJiNzNlZTAwMzYzY2I3Mjg3ZDY4ODQ5YWNkOTVkNTRjMiJ9"
+        },
+        {
+          "resource": "repo://src/components/checklist/SoulsParts.tsx#L412-L435",
+          "version": "repo-lines-v1:sha256:7ca317c0f2cad0e8ad60d6f9df6dea0a3f03e9c0ef8f01226383f68f31f6bc10:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkY2M1OTQ2MTBkMGFkM2RkMzc4OGQxOWVjOTJhZjE2ZTM1ZDJiMmQzYTdhYmVhZTZlNTlkYjU2N2M1OTUzMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/checklist/souls-ui.ts#L445-L472",
+          "version": "repo-lines-v1:sha256:36b0af00ef3b946f327a390c9a9246f6535dd25bd139d31ca2ad08158b54f8e1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzNzgyMDI4NTUxOWIxZDI1ZjQyNzI5MjFhYWRkZjcwZDI1M2RhMjgxMTQ2NGViMmRhYzE1YTM2ZDJiOWZhNWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4Y2M2ODA5NzQzODE3OWZkOGRlMTI0NGE0OTNmYjNlYzI5ZjMzYTEyMDE0YzdiZTI5OTk1ZjBhMGIzY2UwMGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0OGZiMzNiZjg1MWRlZTA4MmRjODRlMmYyYTM3YzY1MTgwMjdiMGUxOWI1M2MwYTk1MzcxNjRjYWRmOGIyMDgifQ"
+        },
+        {
+          "resource": "repo://tests/unit/checklist-souls-region.test.tsx#L92-L100",
+          "version": "repo-lines-v1:sha256:f71659238f989959b8816b8e7658d33d0f59d26dba06eabf1bdbc5f9201607a5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjNjNTBjMWFhMDE4OGM4MzY3NmRiZDEyYjVlYzJkZmNkNjgxZjk0NjQ3NDIwYmMyNmU0MTlhMGM0YWUzMTFlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTNmNzlkNzA1OWJjNDJkMzMzMmJmMzZhOGQ2NzdhNDUxYTFlMjczYzAxMDY2YWZkZjJmZWRhYzEyZDgzYTVlOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzBiMjI1MGY2OGM4ZTkyMzk3ZDU2MzBiZDNhNTJlNDBhZDZiNmE5ZTliYzY1YWFmZDg5MWVkMGU4MTczMTdjZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_34afabb380104587a0fb9268f43e93d6",
+      "statement": "GET /api/regiones/<slug> requires a member session with current Premium through memberRoute, answers 404 when the published checklist is missing, not a souls checklist or not a page, and returns the rendered region view as text/html with no-store and X-Robots-Tag noindex.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/api/regiones/%5Bslug%5D/route.tsx#L1-L30",
+          "version": "repo-lines-v1:sha256:1a9f2a9721f6660b399a190cd289ee0fb23454215c63d4a149e54bb78beaf43a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4NzE3ZTMzMzE0YTIzYmI1ZTYzMzQxYjdhOTQyZTQ0ZGQ3ZDlmMTA1MmM2OTUyYmQxOWQzYzQ0YjA1YTJkMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/checklists/regions-http.ts#L1-L29",
+          "version": "repo-lines-v1:sha256:97ff12b2f9276907112bc411c7e3126c73d288ac5fc3c033de81afbdd773b244:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMzQ0NjhiYjIwNjM3NzY2NTYyMmI1NDljZWU1NzUzMjNlMGE2YzA4NDUzNjJkNjhiYjNkOWVhNmI2OTJmOTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/checklist-regions-route.test.tsx#L52-L73",
+          "version": "repo-lines-v1:sha256:f19054d4952e698ee6ece7a6cac189c3186bd4d189b93ac734136f74d5efa5f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjZmMzYTU2NzEzNzI1YzYwMzVhOGFkZGMxYjY0YzZhYjg1NzhkOWE2OTYxNzdmOWJmZDQxNmE4NDQ2YTFjNzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2M2VhNTNiYWUyODZlYTJlZTAxYmM5NTJkNjBiZjJkMGJmYTlhZDkxYzAzNGM4Mjg2ZWZkNTcxZTVmYmZjYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bec64d5b22754bb6a25ff1c902a21b1a",
+      "statement": "Without Premium, choosing «Por región» or arriving with a region link keeps the stage view; a click shows the lock line saying the region view is Premium and makes it blink on a repeat, and once data-premium appears the waiting region view is fetched and opened.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist/souls-counter.ts#L91-L193",
+          "version": "repo-lines-v1:sha256:9f616bc73872dbb2982e860a2d52c074e0cd8e34bf27c8e2ddf73864824dd219:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYTA4YmZmMTJkN2Y1YmU1MjEwZjRhYTViMmYzNmM4OGEwMzVhNGQzZWI1NTQwNWE0NWMxMzE3ZGQyNzgzZWFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNDM1YTgyYzRjYjljMDI4ZTdhY2VmYjg5ZTVmYWM1N2YyZjY1ZjUyOTlmN2YyNTM1YjY0ZmM0ZTE4MmRhZTY4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://src/components/checklist/souls-ui.ts#L424-L443",
+          "version": "repo-lines-v1:sha256:ebfea3ada89dadd8a23fd13cb16ab79cdf30e3b5ddc837ad57f0275a5ee87d4a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmMDEzM2QwNWRmMzQyMTE2NDdlZTY3ODg1ODZkMzMxZDU3ZGY2M2Q4NmMzZmRiMzdhNTM0MmIwNzU5ODBhYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhOTI5M2ZkODA1NGI2ZTQ3MjQ4MzczZjM5ZjRkZDc3ODAwMTA1ZWI3NTgzNDg2ODcyNTQyODVjZDEyODJiNzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhZDY2ZDdlMzQ3MmQ3ZWMwZGIyYTcxNDBiZDUxYTA1MTg0ZWJjZjNmN2JhNmY3NjA4MzIzNWY0MmY5ZDI2MmQifQ"
+        },
+        {
+          "resource": "repo://src/components/checklist/souls-ui.ts#L686-L696",
+          "version": "repo-lines-v1:sha256:f24d8c51d046ebe64092f5316851c26a5619f5d461bd62a3f18c874c620341ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjYWRhNDEwNmY2NWQ4NDFkODE2OGRmNTc3M2RjYTgzM2ViNjM1ZGI3NGQ2YWVlNTM2MTI4YjZhNjUwNmIwMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwNTI3N2E2ZjMyMWMzY2NlMzEzZjhiMjYzOGUyMTdjMDc3YzgwNDk0MWQzNjhmZGI4OWNlMjE5YzZlM2FhODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3OWM3ZDdkMzQ0NjhlYzZmMDQ4ZmIyNDRlNDA3ZGU1MzViYTkyZDk3Y2FiMjYzZGEwMjY4NjU1NzAxYzg3MTUifQ"
+        },
+        {
+          "resource": "repo://src/components/checklist/souls-ui.ts#L804-L817",
+          "version": "repo-lines-v1:sha256:1c770a65b22904941fbfc890a0ca551072a272ca79ea812e4059d8969aa85ca4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3NWMzODBkZjczZDVjMzRhOTY3YzcxZTljMjVkYWRiOGM1MzYyZDAzNGM0ZWEwM2MwYmE5MzQzNWIyNWVhZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiYmY4YzBhZDk0OTI1Y2ZhYWZlZTM5OWY4YjJmZDlkNWJjODI3MmUxNWJmMWFhMmZkNmM3Nzg4ZjMwZDY4MzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxY2NkMGNiYzBhYmNkNGY4MGMyNDIwZjM2ODQyMTcyNjhmMjQxZTY5NzA0YjAzNjlkMzJjNTY0NjMwZDcxMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliMjliYjA4ZTc1NmJkYWEzMDdkNzU5OGY3M2M3OTFlNTkyMmU3NTRhYjk4MjcyMDIyYTMwNDVjOTExMjdhNmIifQ"
+        },
+        {
+          "resource": "repo://tests/unit/checklist-souls-region.test.tsx#L108-L143",
+          "version": "repo-lines-v1:sha256:3688e03a05d30f257381a94f2eb97f097faab4671f40e85325eabfee8a460771:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0Nzg3YWEyYzJiOTlhZjQ0NzFlYjk2ZTdjODg0YzFmOGI2MWY4NGJkM2U5MzllYjAwNzFhYmUwMTQ5NDM4NDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkOWI1YTRjMTgwYWFlNDlkY2QyYWI0MjFhOTk3ODYxYjEzNWQyYTM5YzE5ZmQzNGNhMmFjNTY3OGZhM2JkNjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d1d3956e760f4f488463a2989681981b",
+      "statement": "The island fetches the region view once for concurrent clicks, lets a failed fetch be retried, opens it only for the latest request, and on a 401 or 403 toasts that the region view is Premium while other failures toast that it could not load.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist/souls-ui.ts#L445-L493",
+          "version": "repo-lines-v1:sha256:f625979008fa9e3ba2b4cda15cba1aa3816929ad86477df0f7a8a8ee9ba1eb26:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzNzgyMDI4NTUxOWIxZDI1ZjQyNzI5MjFhYWRkZjcwZDI1M2RhMjgxMTQ2NGViMmRhYzE1YTM2ZDJiOWZhNWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4Y2M2ODA5NzQzODE3OWZkOGRlMTI0NGE0OTNmYjNlYzI5ZjMzYTEyMDE0YzdiZTI5OTk1ZjBhMGIzY2UwMGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiYTgxODYyZGRmYjUyODdjNThiNDBmYTZlMTNmNGQ5YTU1MjBmNmNhNzIyNDUwZmE1NmM4NzFlY2NiZmNmNzYifQ"
+        },
+        {
+          "resource": "repo://tests/unit/checklist-souls-region.test.tsx#L216-L264",
+          "version": "repo-lines-v1:sha256:8dfbec5f726128bdf9303dbedf476bf35ef14660db43d6a1050afbbd1c250306:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3NTE4MDNkYjNjNDA3YjUzMzQ2ZTNmZjA4Y2VmZDA0M2Q4ZWYzZGVhZTFmOTBlNGYyOGRiNzRlMGM5MDViMWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhZWU5ZTVmNDI1MjAxMmYyNGMwZTA4MmU3ZDg2MzA5ODQwOWZmZjgyNzdlZjZiY2QxNTJlM2UyZTI0Mzk0MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6e0eb7fcaf9746d69e2c4ce4a1ff5d60",
+      "statement": "When the region view's cards arrive, souls-ui calls soulCardsAdded, whose counter the «Cambiar almas» slot subscribes to so it repaints its marks on the new cards.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist/souls-ui.ts#L462-L466",
+          "version": "repo-lines-v1:sha256:b33434b99355e3985be250b3d36609f3af81085bff7d6f8a699c8968b09f408f:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDY2ODJmZThlNDY5ZmI5MzgyNGEwZGJiZWU1ZjE3MDQ0NGY0OTdkMWQ5NzM4MDEyNGE4OWY2ODJlOWUwYzU5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIyY2U3MTZmMTEyMGM5MWNmNWNlNDcyN2E1OTgwOTVkMTk5MjFlZTY2YzFiOTc4NzcwZGEyYjA0MTE1MTA3ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGRhMTllOWMzODkyYzBiZDBiN2YzMTY2NjM1NmM3ZjllMjMzOTAwYWI2NmIwYmNjMWQzMjE2MWU1ZGE3ZjEzMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDFkZWE2YzFlZmM3ZjJiZmQwN2U2ODQxY2M2ZTEwYmJmYWYzNDYwYTU4NGJlMGU2ZTkxZGJlNzcxZjgzMDU2ZCJ9"
+        },
+        {
+          "resource": "repo://src/components/trades/TradeSlot.tsx#L66-L71",
+          "version": "repo-lines-v1:sha256:6abcfb96960298d5441e055a0e90d13b1b66036162699902bb3510896b83f8e7:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGNiNjczZGI3NGVjNWZmMTE5NDQyMDY1ZWI1OGUwODZiNjBiYzI4ZDJiNTg5NjkxMjIxZGQxZmE4NTg0ZjM5OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWU5YTEzNTQ5YTQyNWNhNTc3OWU1NTkxNzRmYzA5MzM0MjRjOTc0NzFlOTFkMTg2YzM1MGI1MmI0NzQ4MWQ1YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGM2NGFkOWI1OTg4NTViNTNhMWZlMjgwM2ZjNzdiMTg3YTZhMTg0NGE3ZmVkYjE1OWYwYTg1MzA4YmE4ODJhNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmM5ZGIwNzE1NzY5MjVlY2UzNTBlMTQxMmMzMzM2NzJhNDhlNGQ1OGVmZGJmYmM3M2Q3ODExMjYxYTA5N2FmNyJ9"
+        },
+        {
+          "resource": "repo://src/lib/checklists/progress/souls-shown.ts#L22-L31",
+          "version": "repo-lines-v1:sha256:c6329a0296c78f0f24f72bfc3cd092e3663f4875afafe779b5cff59e23e70e2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhNGVlMDBlNDY3NmViNGYyNWViM2JlOGRjNDk4NTM2YzkyY2E2MzkyZTEwNzQ5MDRhMzA2ZThjMjJkMjg4MWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YWRkOWRlMWU1N2YwZjQwMTMyN2NhNGNkNTA3YTRmZGI4NDczMjFjZjliOTNlZGNhN2ZmOGMzNDc3MzAzYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1ZDNhY2M4ZjIyZTcxM2NjYWUxY2NiZTlmN2U0NjJhYWIwYmJkNzNhZWNmOGYxN2RhNDA3OGVjNmRlMWEwOGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmMjA0ZTQwMGYxYTU2YjNlZjg3MTA1YTQ2ODVjMTQxOTNiODQwOGU0ODBlNTEyMWIwNjMyOGEwOTQyMDRiMjEifQ"
+        },
+        {
+          "resource": "repo://tests/unit/checklist-souls-region.test.tsx#L185-L198",
+          "version": "repo-lines-v1:sha256:fe5261899ffd654bb07149c73b1dcf57115a40042213a45c51a29531f90759a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhZTVlNGFhOTlhZmNmMDdmOGIyNjVjNGNhYjFkNTE5MDM2ZWRkNjM3NjQ2ZjhkMmU4MjdhYjE2YzQwNDBlODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzMzcxMTIxNTFlYTcwODJiMTI1MmU1NDlhMzI0YjJiNmEyODI2MWUxYjY2YzlmZTY3MjNhYzE2NGE0MjAzNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwYWE2NWM5M2M5MmQxYTQ3ZDRiYmY0ZDUyYmVkYTI1MmE1NGE5ZGY2YzRmOGJjM2EzMzI1M2FmNTk5YjBjOTAifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-27T09:00:26.865Z"
+    "at": "2026-12-29T09:00:17.992Z"
   }
 }

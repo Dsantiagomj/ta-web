@@ -20,6 +20,8 @@ sources:
     resource: repo://src/lib/members/device-report.ts
   - id: openwiki-source-457fabaadd14c1a96558af3a
     resource: repo://src/lib/members/devices.ts
+  - id: openwiki-source-c173e6c09de4caec427fed66
+    resource: repo://src/lib/members/last-visit.ts
   - id: openwiki-source-0d30456024aefaadb609beee
     resource: repo://src/lib/members/schema.ts
   - id: openwiki-source-389871e70977817475721186
@@ -40,10 +42,10 @@ sources:
     resource: repo://tests/integration/member-signup-cap.test.ts
   - id: openwiki-source-552fc3e3e43b89814ea48a83
     resource: repo://tests/integration/trade-safety-http.test.ts
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-29T09:00:17.992Z
 ---
 
 # Sign-up limits and account blocks
@@ -120,7 +122,7 @@ The day has two halves. The first is open to anyone up to the per-IP cap. The se
 
 ## The /admin/dispositivos report
 
-«Cuentas por dispositivo» is a Payload custom view at `/admin/dispositivos`, visible only to administrators (see [Admin panel](../cms/admin-panel.md)); anyone else sees a notice and the database is not queried. It lists up to 50 browsers with two or more accounts, those with the most accounts first and then the most recent. Each browser is named by the first 8 characters of its HMAC, which says nothing about the browser itself. Under it are its accounts with name, email, member-since date, whether the account signed up there or only signed in, last seen date, a blocked tag, and a block or unblock button.
+«Cuentas por dispositivo» is a Payload custom view at `/admin/dispositivos`, visible only to administrators (see [Admin panel](../cms/admin-panel.md)); anyone else sees a notice and the database is not queried. It lists up to 50 browsers with two or more accounts, those with the most accounts first and then the most recent. Each browser is named by the first 8 characters of its HMAC, which says nothing about the browser itself, with the date it was last seen. Under it are its accounts with name, email, member-since date, whether the account signed up there or only signed in, the account's last visit from any browser, a blocked tag, and a block or unblock button. The last visit is the later of the account's latest session update and latest device sighting, computed by `lastVisits` (`src/lib/members/last-visit.ts`), the same subqueries the «Cuentas de la web» list uses (see [Premium and billing](premium-and-billing.md)).
 
 The buttons are server actions. Each call reads the panel user again from Payload's cookie, and `sharedDevices`, `blockMember` and `unblockMember` re-check that the caller is an administrator, because a server action is a POST anyone can send. A non-administrator or a missing member returns to the view with `?notice=forbidden` or `?notice=not_found`.
 

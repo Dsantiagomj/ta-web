@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:8ff1d39406ea1c44f0c94cbeaef76fd11cef50a22b82eab47d4a11c6de73d50b",
+  "claims": [
+    {
+      "id": "claim_07affd4c8ce34e18905ee3c20c27513c",
+      "statement": "The Almanax day changes at midnight in Paris, summer time included; day.ts computes the Paris day, its UTC start and the seconds to the next change.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/almanax/day.ts#L1-L55",
+          "version": "repo-lines-v1:sha256:10feca9cbb0cf4ce19349e61e9880f23f71d25846a72a6d5569f9eb4f112fc51:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwNWI5YzcyZmJiZGFiODZlZmE2NzNlZjU0NzMxMGM3YTIxYTA4YWQ2YzU0MzNjNzg2NTQyNWVkNDQ1YWUwOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlMDUwMDU5MGMzZDQ1NjA2NjA4ODgxZmMwNDhlYmU0MmExZjAzOTRkNDgzYWI2NmVkZjM4YTJiMDczMDAwZTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/almanax.test.ts#L9-L41",
+          "version": "repo-lines-v1:sha256:2aadc87e87ac418a611cdcd2e02632399caab9abd198460aef5223db97b50be4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1MWViNGU2ZWEzNDA2ZGViZmE5OGFhZmRjNjU1Njk3NTIzNTNmNDU4MjE2ZjVmY2QyMDU1ZTI4Y2UxZjU5MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhZDU2ODAyMzI3ZjlkNGYwNWMzMWY0MTA4M2UyZWY1M2Y3N2NjYjlkN2UyNmM1YjgyOTI0MGQ5NzM1MGNmZjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwNWY0ZDQ5Njc0NTllNTI4ODMzODgwNGRhNTA5ZDYyMWRjMzM3MmI1OTYyOGVhMGNiYTcyYWNhNWZlMTdmZGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ffeb6407982c41b6ac06a87687c1502c",
+      "statement": "The almanax-days collection stores one document per unique date with localized bonus type and bonus, an item relationship, quantity and kamas, in the gameData group with gameDataAccess.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/AlmanaxDays.ts#L1-L43",
+          "version": "repo-lines-v1:sha256:f4a957882c03f68b9754d09f98843cd2b4fc6063d31c6d17861f3c158a597922:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyOGFjZWZjNzRmNDY2MGNhYzA0OTgzMTBkMzZiMTQwOGU0MmU5NGFiZjUzOGZlYzYyYWQ3N2ZhNDE5YTQxNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e9f7afa9a9bb4cdb89613b791c93cf52",
+      "statement": "The game-data refresh parses MAPPED_ALMANAX into days sorted by date and fails on a non-list, missing fields, bad dates or zero days; refreshAlmanax upserts by date only on change, links the offering by dofusId, skips and counts missing items, and never deletes.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/dofusdb/refresh-almanax.ts#L30-L89",
+          "version": "repo-lines-v1:sha256:2156cabf1159242b2d8b8ec14f1f8abb47e025b7af3346290665bae475ddba0e:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiMTY5ZjZlYWI2NjE2MTRhYzc3ODAyMDUxYmNiZWIyODdlMmNmMDE4ZTY5NzZmMzZhZWZmOWMyNjc5ODBkYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/dofusdb/refresh-game-data.ts#L118-L118",
+          "version": "repo-lines-v1:sha256:77b7b1c4ddddde27773800845c42b99080c4e5b85e2b20fc1d700c33a25ba787:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdiN2IxYzRkZGRkZGUyNzc3MzgwMDg0NWM0MmI5OTA4MGM0ZTViODVlMmIyMGZjMWQ3MDBjMzNhMjViYTc4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdiN2IxYzRkZGRkZGUyNzc3MzgwMDg0NWM0MmI5OTA4MGM0ZTViODVlMmIyMGZjMWQ3MDBjMzNhMjViYTc4NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDk3MmVhYjFiZmJkZDUzMDdkZTQzYzMzNGMyODU5OGQ4MDVhOGVhZDRmOTA1ZmZhNGE2NTZhYmM3YWE0NjY2ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWViMjFkMDEwMjczMDY5NmQ5ODdiOTI5ZDAxNzQ4ZDhhOWY5NGI0M2U1OGI1M2RiMjQxYTc2MmZkNzQwZmJiZiJ9"
+        },
+        {
+          "resource": "repo://src/lib/dofusdude/almanax.ts#L40-L75",
+          "version": "repo-lines-v1:sha256:71f7602367bec7589c968963bf2d12e406172b0f9ba74c421168e907467c7cea:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwNjgxYjRkYWRmYTFhMmVkYzFlMDRiMzRiOTI3MzM5MGYwMGQxYjUxY2M3Nzc3MDcwOGI5ZTY3MzBlMTRiNjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/integration/refresh-almanax.test.ts#L59-L116",
+          "version": "repo-lines-v1:sha256:a47b4b307d96b647f0e2a364ac0cc064a4ad8f98e223f636ec4cae6531234c1a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0NjJkMzI5Mjk5Yjk0ZmI4MTEyODAwZTc1MjY5NTNkMGEyMjM1YjVmMzJiMDJhNDM5N2UyZjM2NTQ3M2M1ZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlM2U1YjkyMmQyNzc1NjgyZDQ0YWZmOGM2MDA4ZmIyMzU0ZTJlNjYyY2Y1MmU5YjE3MmIyNTM5NjkzNDM5ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bd568adbe90f480398fc78f10db98cd6",
+      "statement": "loadAlmanax reads as the visitor from today to the end of the current calendar plus seven spare days and the last known date, dropping days whose item is missing or hidden, and caches with a revalidate of the smaller of one hour and the seconds to the next Paris midnight.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/almanax/queries.ts#L32-L101",
+          "version": "repo-lines-v1:sha256:f01c6fd87473beca6cdfe4c34380b90715a3f7cf0bcf87f600089efd910dfb12:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmNDFlMzEzZjdjYmI5MGE2YTRkMmVkMTM4ZmFmMDYwM2ZlMzQ4YzFkOWVlNWVlMDA0ZjE2MmY5MmU4ODFiM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllMmVmOTY2ZGRlMGQ5MjI5ZDQ2NTAzYjRkNGJjZWU3NjNlYjU1YTczYmI4ZTFmN2RjMTU1NTRjN2I5MGIwZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4YjgxMjY4ODM2OTJmMGU5NTlhODdhNzU4ZDM3Y2QxNjQ1ZjZjMGFmNGYxNGVhZDc0M2MyNjE3MWYzMjc2OTMifQ"
+        },
+        {
+          "resource": "repo://tests/integration/almanax-queries.test.ts#L53-L79",
+          "version": "repo-lines-v1:sha256:4977077415a09a9a7ffb845077751ac95f3fc1aa001a8cf1540fb589b123d42d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5MTk4OGQ4YTg5NmM2NTNmYzkxMjU4NzQ1ZjRlOGNlMWMwMmE2MDgzMTc0MGI1ZTY4NmIyMjU3NmQxNjEzNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlM2U1YjkyMmQyNzc1NjgyZDQ0YWZmOGM2MDA4ZmIyMzU0ZTJlNjYyY2Y1MmU5YjE3MmIyNTM5NjkzNDM5ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4d267b4ef50b41e180186e58b69399fe",
+      "statement": "GET /api/almanax/<YYYY-MM> answers 404 without a database read for a malformed month or one outside the previous month through twelve months ahead, and otherwise returns the days with Cache-Control public, max-age=300, s-maxage=3600.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/almanax/http.ts#L1-L23",
+          "version": "repo-lines-v1:sha256:2cdfddc382c26da3cff38f0e67e7e0dd16ce32bc8452ce67a8b56e4703624238:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5NTljZWIwZjRjMTQzMzk5YTJhZWFiMzFkY2YyOWVlMTcwM2U4ZjgwM2E4ZGQzNTZjNzhlMWFhYTFkZWIyMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/almanax/queries.ts#L111-L121",
+          "version": "repo-lines-v1:sha256:82fd7c87c3b73c42d5bbdb87d87ed3888de170a5aa9fc8b4c05ccff67e56ba71:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzZGZlNWFiOGQzYmMzYWVjYmRjMjIxNDgzNmY2OTg4MGI1MDUxMGZhMGM4MmUwYTI3MjlhODcyOWNiNDQxYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/almanax-http.test.ts#L18-L43",
+          "version": "repo-lines-v1:sha256:4823fa91dca20433222bc8ae16eaf357a126f493463555bacb7309049b685099:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2Y2I2YjY0MjdmMWVmZTFlZTcxNjViZjhlMjJhZmE3NmVhZDFkMWU5ZTlmYWRjNzM3NTM3OWU3MDFlMDY5MzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5NTA1ZDY4NmJkZjZmNGFiOGI1ZjdmMDFhMWEyMWRlZDQyZjUwZjZmODgyMTBhZmM2NDNjZjNlMzNiMTJmMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_51d10e8bacb147d1a5caeb4e745dd6b9",
+      "statement": "GET /api/almanax/anio is a Premium member route: 401 without a session, 403 without Premium, otherwise a year of days from today.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/almanax/queries.ts#L103-L109",
+          "version": "repo-lines-v1:sha256:880defc348b3c4aa56b4ddd2391fe73288fc3ba03c7e41103df882355e7c7ad9:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDQ0YmE4YWJlOWQ5MzU4ZTY0YzQxNmU0ZDEwY2E2NTM4ZjJjODdjMmExYmVlMTdiNWYyZWNmOGJkMDZkNjgzOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzQwYzVkM2RjM2E3NzMwNzkzYzg5Mjc5NDhiNTU5NjY0MjA3Zjc5YmE4Nzc3M2MyMTUwMDQ0MzE5NjJmZDQ4OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmQwMmRiNmI1N2MwNTM4OTVmZTk2YjUzNTk5NGMzNzUyMDNjMGE4NTQ0NjczMDMyNjEzMmJjYmM5OGJlMTYwNyJ9"
+        },
+        {
+          "resource": "repo://src/lib/almanax/year-http.ts#L1-L15",
+          "version": "repo-lines-v1:sha256:60d9c4d9e354b67c98c26b3143835993de00be2c6838e7b16878732cca3c3f09:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmNGQzODIzNDFiN2VlY2NiYTIxN2JhMDk0YzE5NzJlODFjZTI5NzA0NTAwODgyYzdjMWVjMDJiMDVmZjM1NTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_687058d12a4b4a67b98d887ba8cfe3a0",
+      "statement": "The /almanax route is ISR with a one-day revalidate, answers only the index path and renders AlmanaxPage with loadAlmanax.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/almanax/%5B%5B...ruta%5D%5D/page.tsx#L1-L27",
+          "version": "repo-lines-v1:sha256:fe4b473f8d13c95c257b9de17b159a4ba6c80d3e4187fc473ca37b59a86222a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2f686e509577436e8fadfb6079626cc2",
+      "statement": "useToday re-renders at the next Paris day start and on visibilitychange, keeping the page's day when the device clock gives a day the page does not have.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/almanax/use-today.ts#L1-L54",
+          "version": "repo-lines-v1:sha256:0fd9205ea77a3c6a3fe2ace4a4132f20a5e60921645e1c5fe06ea5c3788cce06:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlY2NlZTcxYzlhYjI4MGFlMmE3MzBmOTljYzkzMjcwNDVkNzE5NDU5OTI3MGMxZDZlZWI0MTg2Yzk0ZDg4YjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/almanax-page.test.tsx#L97-L123",
+          "version": "repo-lines-v1:sha256:ca2cf77be05d2707464d65e0b939ca871abdefeb67fcad38ef105074ffb8459b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhZTcyN2Q0M2E0NmJiMDNiOTRlOGU1YzYzYzkyNDhjZjY0YTYxMzFkYWEyNGQwNDdiN2RjMjRjOGZkYmU4NjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0YWJiMTU3YjVkNzNkMjdkZmQ1NjI5MDUzZGNiYjhiODExYWYyYTYyZjE4NjMwOGY3MjYwYjY3M2M1ZjFmNTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0ODRhNGFjMjU3ODRkMjcwY2Y1NDk5NTc0MmJkMGMxMDRlODg3ZTJhNzNhYjU5MmQ2ODAwZDVjM2Q3M2ZiY2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3da6ab112b424267aa1c4b036cba4d66",
+      "statement": "MonthsSlot imports Months or, with Premium, Planner on the first scroll, a click in the slot or an opened day, and retries a failed import on the next trigger.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/almanax/MonthsSlot.tsx#L1-L53",
+          "version": "repo-lines-v1:sha256:75b80790312844af978a5b5aaf24f61298f224d97130a3c1fe6315843c9d34c1:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZmFhYTJkMWRiMTA4Njk2YjQzZDg3NDM0MjI2MWYzOWVmOTllYTJmMmYxYjM2NWQ5MjI5NzdmYmYyNDIyMWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_037cbcb1bb4e4efb8c2f9a34d9a64082",
+      "statement": "The Premium bonus search folds accents and case, requires every word in the type, bonus or item plus the group filter, and with no query shows the next day of each type; a 401 or 403 from the year API turns the page back to free.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/almanax/BonusSearch.tsx#L51-L58",
+          "version": "repo-lines-v1:sha256:1a86b27be7c777f6dbb0d4cb2e877e3321bd45f2b04152c3d560754b8f283ec7:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDUzZTVmYjYwMjhlZGY0ZTJlNTg3ODc5NmUxMGNkNzdjNGM1MGE0ODg2ZTRmOGJmMWEwODlmZTM1YjU1YzNmNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjQ3NWU5NGE5MDRhYzQ5YjMxNTRkNDY3MmE2NmU4NjI5Yjg2ZGFjNzRlM2UyOTM3YmU2OTI3YWUzZGExMWM1MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTVkYjZjMmIwYzE0NzQ3OTY1NjBiMjNlYTZkNmRmMDQ4ZmEwOWJhNTMwZGIyODgwZGVjZDUyMDkxNWUyOTE0NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzliOTg1MTc5ZWE3MjAzMzVlNWExOTYxZGYzZjE3MjcyZjNkNmNjMmM2NTk4YjdjOTE4ZDQyNGU0OTE2NjU3OSJ9"
+        },
+        {
+          "resource": "repo://src/lib/almanax/search.ts#L13-L48",
+          "version": "repo-lines-v1:sha256:8ee61a306e269a418f355a045443edab0ce5b01980a83bd5317769aea8e081db:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwZmM1OTMwZWY4NGZiMTM0MTcwNzc5OGJlZjA3ZWY2ZGM1YzlhNmVkNTdhNGIxNzc5Mzg1MTc1MjRmMTZlMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3YmEwOGZlNDhjNjRiZGQwYTNiN2Y4ODE2ZTVkYzE4MDg3YzkxOTA0MzRhMjA1YzJkY2RkMzZhODI1NTE2MTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/almanax-search.test.ts#L26-L49",
+          "version": "repo-lines-v1:sha256:ed95c7d7d5385144f23e087e0c297390c7b980f6ef6ea2197c9af94a0009074e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0NWU4ZTNjM2IzZjJiYTE2NjE4ODMwM2JkNjA4MDYyMDAwZDY3YmI1NjI4NDE2ZGJiODNhYmMwZmY1NzlhMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjMTU5ODcxYTI5NDNlYWM5Y2EyZGNhZjZlNzJkMTU2YzA3OTMwMmFjOTdlZTE4NDI1OTkyOWQxYmEzZDcwYjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmNGY5M2E4YzIxY2MzODQxYjFiNzdlNzg1M2E0NGEzNDI3ZmRjMTFlY2VmMzllZTExMzM4YjI1ZWVmMTNkMGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8380adf125a54099b190139c505e617e",
+      "statement": "Bonuses are grouped into BONUS_GROUPS by type name first and then by bonus text, falling back to special.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/almanax/bonus-groups.ts#L1-L35",
+          "version": "repo-lines-v1:sha256:7fb93f88c9ceddc66ffa266c64974f22cda509ecfe34f28fa613d657dfc4a3c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzZjUyYzg1ZmIzODFhZDU0OTg3ODYxYWRiNTBjZDNhN2ZkNWFiYjkxNWM1ZDJjMWM5MWU2ZWQwZTJhNjA2ZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiOWY3Nzg1ZDFiMTFjY2UyMGQ0OGVhOTgyMTA5NGQ0YzU1MzlkNzhjZTYyMGQ5MjY0N2RlZmEwZGQ4YjY1Y2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8d17aaea10a84da797cec23f0bccf2a4",
+      "statement": "The calendar file is RFC 5545 with transparent all-day events from Paris midnight to midnight, no alarm, a stable almanax-<date> UID, and lines folded at 75 bytes.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/almanax/calendar-file.ts#L1-L54",
+          "version": "repo-lines-v1:sha256:d442ad578004403bfe72379862d6c81756674f21feb8cae656319dffffba3485:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmM2Q5YzI0ZDkzNzJhOTMyMWUxMTA5NzVkMmU4YTk2NWZjY2UxNmEzNzBlNzdhYTU1ZGVjYjlkNWFmZGM1NGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiNzM1ODRlMmY5ZTMwOTE3ZTY2NTYyNThlZDhlN2IyNGM5Zjg2N2UwOTg1ZjMxYTYxMTJjNjA0ZWNlNDU3MzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/almanax-search.test.ts#L64-L92",
+          "version": "repo-lines-v1:sha256:fe7ff7136c384238816ddc3ad2fc21b8f6bb592d078dba4256e7b28c8a0466fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZWI1MjAxMGMwMGY0M2RkMzYwZTk5NGQ5YWJlMTZkN2NjYWNlMDcwNzM5ZTEzOGVkNjI1ZWNhZmI4NmFhZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bac06ac123e9451685180300e4e7f81f",
+      "statement": "The offerings plan supports today, 7 or 30 days or picked days, and three counting modes (one, one per character on a server with the default character's server first, or a free count up to 999), summing quantities per item in order of first need.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/almanax/plan.ts#L1-L109",
+          "version": "repo-lines-v1:sha256:d1383199fa7b7f168dfb28b7052e0565f792e4b055418a88ea41302b6484cad9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlZmQ1YTZjMWYwZmI4N2M0OGIzNWI0NmIxMzg3OTUyOWU5MDFmYjVlMDZlMWFkOGFiNDZmNWY5MjcyZWM0MTQ2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/unit/almanax-plan.test.ts#L19-L104",
+          "version": "repo-lines-v1:sha256:12a53e36a8cd6c3e59c6fc55e4ccd4321660cb45849c142cadd1c1855d15b8d7:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ODMwYTEwY2E2NmJiM2FiNGEyZDg4ZDNiMTc4MjkxMzk3NTBhMjQ4ODljMDUzNGZiNzc0NGJiM2RhN2U2MmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2MDQwNTBhZWRkODFiYjZiOGVhYzI3OTIzZTFkZjc0MDk3MDQxMWU1YzY0NGUyZTZiOTljMDYxNWU0OTg2ZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a8865256d2cc4a91a6f97d64b2cd6357",
+      "statement": "The plan is stored in localStorage under ta-web:almanax with an in-memory fallback when the write fails and cross-tab sync through the storage event, and the key appears in the privacy and cookies texts.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/almanax/plan-store.ts#L1-L50",
+          "version": "repo-lines-v1:sha256:fe69ba9405977468ffabd769821b628c62e1f98952922ef68cda41bc889d1090:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlY2NlZTcxYzlhYjI4MGFlMmE3MzBmOTljYzkzMjcwNDVkNzE5NDU5OTI3MGMxZDZlZWI0MTg2Yzk0ZDg4YjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljZGYxZDczNTk3ODg5ODA5NzhjZGYzNThhY2I4YWUyOTIyMTRjNWVmNDA0MDgwYWM5NzZiMmE3MmVlZDVhMWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/legal-texts/almanax.ts#L1-L41",
+          "version": "repo-lines-v1:sha256:71a92eaf33edd9124075e771eccb6400e25399796edebbcba39ea4e98e048d54:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3NTY1MmJhMzA2MjM2N2ZlZDJkMjMyMGJhMzAwYjNjMTU1ZGQyZWViOGE2Y2Q2Yjk5NWFhMDYzYjFkOThmNWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a8cf859e89ce4db2a325e651b1f39acc",
+      "statement": "The Planner opens the same offerings list over the game through useOverlayWindow, loading AlmanaxWindow on demand, where each row copies the item name.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/almanax/AlmanaxWindow.tsx#L1-L77",
+          "version": "repo-lines-v1:sha256:82d0222ce1acb8af1ce81a5633b9f234623880c9ad9b18ce87e685873b249030:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkNTM1MGE2NTQ1NzA0MTAyNmVhMzYyYjE0MzMxNWE2MDZhZWZlMjFmYjRmYmRjODFhNmJiNzhhY2YwZGZlOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/almanax/Planner.tsx#L1-L72",
+          "version": "repo-lines-v1:sha256:6832d2cbcddadefb4cb41a8bdb28bb578b94f9f7175f9da4fef5b27cca574c88:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhNjkzNzJjZDBjMDJkNWFkZTIwNDJmNDlhODQ4NDUwMWI3YTIyOWVmNjNlYTFiODliNGFmOWJlZTMzYjM0NzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/almanax-planner.test.tsx#L208-L241",
+          "version": "repo-lines-v1:sha256:f94e1751dff5397902ccc1de24cac02494cec4b0f88bfbcbde310070725c7f47:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjYzlhMDYyNGRjOGQ3MmM0OWQyODliYjhlZWViODFjNmU2Y2M2MmY4ODJkZjNlOGY2YmE4MDFkZDFjY2U0MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.4.3",
+    "at": "2026-12-29T09:00:17.992Z"
+  }
+}

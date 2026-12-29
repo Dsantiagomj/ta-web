@@ -4,12 +4,16 @@ title: Checklist progress engine
 description: How checklist progress lives in the browser under one ta-web:progress key, the pure engine that decides which quests and steps are done (generic rows, quests the game finishes on its own, stops a later step finishes) and computes the weighted percentage, souls progress for the Ocre, how weights and quest relations are derived from stored quest data, and the one-time union migration of old silvestre-checklist keys.
 tags: [checklists, progress, localstorage, engine, weights, migration]
 sources:
+  - id: openwiki-source-37a3dc7ee786b2576bbce383
+    resource: repo://src/components/checklist/menu-tools.ts
   - id: openwiki-source-16a41dc2ee1a57346c5e2241
     resource: repo://src/components/checklist/progress-shared.ts
   - id: openwiki-source-d8923fbcfbb18e49399b9348
     resource: repo://src/components/checklist/progress-strings.ts
   - id: openwiki-source-7d0703f319f0f8dba577fd0a
     resource: repo://src/components/checklist/progress-ui.ts
+  - id: openwiki-source-867a12890430a44527bac3d3
+    resource: repo://src/components/checklist/reset-ui.ts
   - id: openwiki-source-3d2f7744bdd8a581e6cbd2c0
     resource: repo://src/components/checklist/road-ui.ts
   - id: openwiki-source-d6f80588b0c529412fb9c0ec
@@ -22,6 +26,8 @@ sources:
     resource: repo://src/lib/browser-storage/storage.ts
   - id: openwiki-source-0cb986b9dee2806b719ee720
     resource: repo://src/lib/checklists/page.ts
+  - id: openwiki-source-1b0bf5a0fd9561901e963a88
+    resource: repo://src/lib/checklists/progress/backup.ts
   - id: openwiki-source-20660e079137b61865db51df
     resource: repo://src/lib/checklists/progress/character.ts
   - id: openwiki-source-ff5dbedf2bd7e929ffecb5ac
@@ -42,6 +48,8 @@ sources:
     resource: repo://src/lib/checklists/progress/quest-done.ts
   - id: openwiki-source-68324a3fa51bb5d9e9de3695
     resource: repo://src/lib/checklists/progress/quest-mark.ts
+  - id: openwiki-source-84d2e3e15099ac35e453b0da
+    resource: repo://src/lib/checklists/progress/reset.ts
   - id: openwiki-source-88f171d1c78a86ee4646e5fd
     resource: repo://src/lib/checklists/progress/souls.ts
   - id: openwiki-source-645c55a4d5ffbcae4ffdacda
@@ -74,6 +82,10 @@ sources:
     resource: repo://tests/unit/checklist-progress-write-listener.test.ts
   - id: openwiki-source-55947691b7d12812838f6571
     resource: repo://tests/unit/checklist-progress.test.ts
+  - id: openwiki-source-ea008a58c38ae918fe24a2ca
+    resource: repo://tests/unit/checklist-reset-ui.test.tsx
+  - id: openwiki-source-73ea7bfda884bee99bf9f111
+    resource: repo://tests/unit/checklist-reset.test.ts
   - id: openwiki-source-61555a7ba595ee970c5606d9
     resource: repo://tests/unit/checklist-road-ui.test.tsx
   - id: openwiki-source-76923d0dd5884e17786a1f76
@@ -82,10 +94,10 @@ sources:
     resource: repo://tests/unit/progress-follow.test.ts
   - id: openwiki-source-364d198df331ea82d52f0ae7
     resource: repo://tests/unit/quest-mark.test.ts
-generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
+generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-28T09:00:29.921Z
+    at: 2026-12-29T09:00:17.992Z
 ---
 
 # Checklist progress engine
@@ -127,7 +139,7 @@ Every entry carries a time (`at`), so it merges with the progress a member keeps
 
 `ownedParts` splits an `owned` key at its last `#`, because a sub-group name may itself contain `#`.
 
-**Backups.** `backupFile` wraps the progress in a file tagged with the app, kind and version; `parseBackup` restores only an intact backup of that exact shape, because a partial one would erase what is there. A backup made before souls existed has no `souls` map and is still accepted, and one without `soulCounts` too; a backup whose `soulCounts` holds an entry `parseProgress` drops is refused. The UI remembers when the last backup was made (`ta-web:backup-at`) and shows its age.
+**Backups.** `backupFile` (`store.ts`) wraps the progress in a file tagged with the app, kind and version; `parseBackup` (`src/lib/checklists/progress/backup.ts`) restores only an intact backup of that exact shape, because a partial one would erase what is there. A backup made before souls existed has no `souls` map and is still accepted, and one without `soulCounts` too; a backup whose `soulCounts` holds an entry `parseProgress` drops is refused. Restoring goes through `restoreTo`, which writes the backup over the current progress as a new change (through `undoTo`, so restored keys carry the current time and beat the tombstones a full reset already synced), carries the backup's soul counters, and drops from this browser what the backup lacks without leaving tombstones, so restoring an old backup never erases anything from the account. Downloading a backup ships with the page and works offline (`createBackup` in `progress-shared.ts`); restoring it (`restore-backup.ts`) and the reset dialog (`reset-ui.ts`) are downloaded with `import()` only when the checklist's «⋯» menu opens (`menu-tools.ts`), because checklists sit close to their JavaScript budget. The UI remembers when the last backup was made (`ta-web:backup-at`) and shows its age.
 
 **Other tabs.** What another tab saves appears without a reload through the view (below); a character change refreshes the character picker through `onCharacterChange`.
 
@@ -145,7 +157,7 @@ No island keeps its own copy of the progress (SA-44). Each opens a view with `fo
 
 ## The engine
 
-`checklistModel` builds a model from the structure the island receives (`ChecklistIslandData`). Every change function (`setStep`, `setQuest`, `setPrereq`, `setOwned`, `markSteps`, `resetChecklist`) returns a new progress object.
+`checklistModel` builds a model from the structure the island receives (`ChecklistIslandData`). Every change function (`setStep`, `setQuest`, `setPrereq`, `setOwned`, `markSteps`, and `resetChecklist` and `resetAll` in `reset.ts`) returns a new progress object.
 
 A quest shows as done, in this order of precedence:
 
@@ -174,7 +186,11 @@ Two more ways make a quest finished without being stored:
 
 **Unmarking a step.** Since a step with everything finished always comes back marked, `setStep` unmarking a step also unmarks its mandatory quests finished outside it: those of another checklist (and that checklist's step that recorded them, like unmarking the quest there) and those marked from a guide. Unmarking one quest unmarks its step only when the step then lacks a mandatory quest. When the step would still have everything finished, because a quest is done in another step of this checklist or another done quest requires it, `setStep` returns the same progress and `stepBlock` says what blocks it: the step or the quest to unmark first, tested on the progress before it is offered (what is enough on its own first; when several things block it, one that can already be unmarked, and the next comes on the next try). `progress-ui` shows that in a toast. Any other step that had marked itself with those quests goes back to pending at once, not on the next load.
 
-**Reset.** `resetChecklist` erases only what the visitor picks for this checklist (its steps and the quests it finished, its prerequisites, its items) and never touches other checklists. Resetting the steps deletes each step entry, as if never touched, and leaves a tombstone for every step of the checklist, marked here or not, so a step marked on another device that this browser has not fetched yet is erased by the merge too; the reset then runs `markFinishedSteps`, so a step whose mandatory quests were all finished in another checklist comes back marked (`auto: true`) right away. A step marked by hand here goes back to unmarked. Which items belong to this checklist is `ownedInChecklist`: an item marked for one of its steps, or an item of its «Objetos» totals (`wholeKeys`) marked whole or for its prerequisites (`#pre`). Before 2026-11-29 the prerequisites' items survived a reset of the items; the reset dialog's count uses the same function, so it matches what is erased.
+**Reset.** The «Reiniciar el progreso» dialog (`reset-ui.ts`, for steps and souls checklists) resets this checklist by default; a checkbox, never left checked from the previous time, erases everything instead. With several characters it says that only the active character's progress goes, and if the character changes while the dialog is open nothing is erased. After a reset of this checklist the toast says how many of its quests stay done because they were finished outside it (`questsLeft`).
+
+`resetChecklist` (`src/lib/checklists/progress/reset.ts`) erases only what the visitor picks for this checklist (its steps and the quests it finished, its prerequisites, its items) and never touches other checklists. Resetting the steps deletes each step entry, as if never touched, and leaves a tombstone for every step of the checklist, marked here or not, so a step marked on another device that this browser has not fetched yet is erased by the merge too; the reset then runs `markFinishedSteps`, so a step whose mandatory quests were all finished in another checklist comes back marked (`auto: true`) right away. A step marked by hand here goes back to unmarked. Which items belong to this checklist is `ownedInChecklist`: an item marked for one of its steps, or an item of its «Objetos» totals (`wholeKeys`) marked whole or for its prerequisites (`#pre`). Before 2026-11-29 the prerequisites' items survived a reset of the items; the reset dialog's count uses the same function, so it matches what is erased.
+
+**Erasing everything.** `resetAll` empties every checklist's steps, quests, prerequisites, items and souls (quests marked from a guide included) and leaves a tombstone for every key, dated after the key's own time so a mark made on a device with a fast clock cannot beat the erase; tombstones already there keep their time. Old `silvestre-checklist` keys not yet brought in are recorded as migrated, or they would come back when their checklist opens, except when that old progress is waiting for another character (`legacyHeld`). With a session the dialog first pulls the account's progress (`pullEntries`, at most 15 seconds) and merges it, so what another device saved and this browser has not fetched is erased too; if the account cannot be read nothing is erased and the dialog says so and lets the visitor retry. Unticking the checkbox, closing the dialog or leaving the page cancels that read.
 
 **On the page.** `startProgress` (`src/components/checklist/progress-ui.ts`) paints the engine's state on every render. In «Prerrequisitos» it fills each group heading's count with the ticked rows of that group («3/11») and sets the tab badge to the pending ones. In «Objetos», `renderItems` marks each row owned or used, moves it to «Tus próximos pasos», «Más adelante» or «Ya utilizados», and hides the rows outside the chosen category or without every word of the search field («Buscar objeto»), folded without accents or case and matched against the row's `data-search`. The search waits 140 ms after the last keystroke, like the Diario's, then says how many items it found in a hidden status line for screen readers and shows «Ningún objeto tiene «…».» when none is left. A Dofus of the road counts as obtained, in a step's «Necesitarás» and in «Objetos», with its box checked and locked, once one of the steps that give it is done (`given`, from the giving steps the island's items carry; see [Checklist page](checklist-page.md)), without anything stored. Every render then repaints the Dofus road when the page has one, and the «Almas para el Ocre» boxes of the loaded steps (`[data-ck-soul]`) from `souls`: a box is the same soul as in the Ocre checklist, so ticking it here (`setSoul`) ticks it there, and it counts neither for the step nor for the percentage. The reader settings feed it too (see [Checklist page](checklist-page.md)): «Pasos hechos» decides whether the remembered filter is «Pendientes» or «Todos», and completing a step opens the next pending one after 260 ms unless «Al completar un paso» says to stay.
 
@@ -233,5 +249,7 @@ Old generic rows (`clase`, `alt:…`) map to the key of this checklist's row, th
 - `tests/unit/checklist-legacy.test.ts` and `tests/unit/legacy-objective-indices.test.ts`: the migration, against fixtures in `tests/fixtures/legacy-checklist/`.
 - `tests/unit/progress-follow.test.ts`: the view (writing over what is stored, being told once, full or blocked storage, the time of each change); `tests/unit/progress-clash.test.ts`: two tabs marking at once; `tests/unit/checklist-steps-follow.test.ts` and `tests/unit/checklist-souls-follow.test.tsx`: both checklist UIs following it.
 - `tests/unit/checklist-backup-age.test.ts`: the backup age text.
+- `tests/unit/checklist-reset.test.ts`: `resetAll` (tombstones that survive a merge with another device or the account, old keys marked migrated), `restoreTo` beating a synced full reset without erasing the account, and `questsLeft`.
+- `tests/unit/checklist-reset-ui.test.tsx`: the reset dialog for this checklist and for everything, with and without a session, cancelling the account read, a character switch while open, and read-only characters.
 - `tests/unit/checklist-progress-state.test.ts`: `progressState` thresholds and `paintProgressState` writing `data-ck-state` on the checklist root, and doing nothing without it.
 - `tests/e2e/checklist-progreso.spec.ts` and `tests/e2e/checklist-migracion.spec.ts`: progress and migration in a real browser.

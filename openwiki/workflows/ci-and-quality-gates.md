@@ -32,6 +32,8 @@ sources:
     resource: repo://scripts/ci/ci-scope.ts
   - id: openwiki-source-8a351af10d89cd949447bf39
     resource: repo://scripts/ci/playwright-chromium.sh
+  - id: openwiki-source-a25d543fb072b0ddad24458f
+    resource: repo://scripts/ci/release-gate.ts
   - id: openwiki-source-07c2e95fae4957fea0a4f592
     resource: repo://scripts/hooks/commit-msg.sh
   - id: openwiki-source-de5a7370ff2798c2513d3fab
@@ -42,14 +44,18 @@ sources:
     resource: repo://tests/unit/ci-scope.test.ts
   - id: openwiki-source-c2ec8f72197d65837cb0d064
     resource: repo://tests/unit/ci-timeouts.test.ts
+  - id: openwiki-source-6d6f143e311d323c60e6ebb7
+    resource: repo://tests/unit/ci-workflow.test.ts
   - id: openwiki-source-d3495e3108db609ea7dcace0
     resource: repo://tests/unit/commit-msg.test.ts
   - id: openwiki-source-ced3a64571b8d5ee005bfe33
     resource: repo://tests/unit/gga-review-hook.test.ts
-generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
+  - id: openwiki-source-eb9776f15f7d8341ad94eb30
+    resource: repo://tests/unit/release-gate.test.ts
+generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-28T09:00:29.921Z
+    at: 2026-12-29T09:00:17.992Z
 ---
 
 # CI and quality gates
@@ -84,7 +90,7 @@ This hook is the only AI review: CI ran a second copy until 2026-11-13, which fa
 
 ## The CI workflow
 
-`.github/workflows/ci.yml` runs on every pull request and every push to `main`. Every job has its own `timeout-minutes`, about three times what it usually takes, so a hung job no longer holds its runner for GitHub's six-hour default; `tests/unit/ci-timeouts.test.ts` fails when a job has no limit or one above 40 minutes. A new push to a PR cancels the previous run; runs on `main` are never cancelled. Workflow-level permissions are `contents: read`, and `PAYLOAD_SECRET` is a fixed dummy value.
+`.github/workflows/ci.yml` runs on every pull request and every push to `main`. Every job has its own `timeout-minutes`, about three times what it usually takes, so a hung job no longer holds its runner for GitHub's six-hour default; `tests/unit/ci-timeouts.test.ts` fails when a job has no limit or one above 40 minutes. A new push to a PR cancels the previous run; runs on `main` are never cancelled, and each commit on `main` has its own concurrency group (the commit SHA instead of the branch), so a release commit's run no longer waits for the previous commit's run to finish. Workflow-level permissions are `contents: read`, and `PAYLOAD_SECRET` is a fixed dummy value.
 
 Each job uses the composite action `.github/actions/setup`: pnpm, Node from `.nvmrc` with `check-latest: true` (the runner image's Node 24 may predate the `engines` floor of 24.22.3, Payload's minimum) and the pnpm store cache, then `pnpm install --frozen-lockfile`.
 
@@ -102,10 +108,11 @@ Every third-party action in the workflows and composite actions is pinned to a f
 | `build` | Build | 20 min | The run's only `pnpm build`, with `.next/cache` cached by lockfile and `src/**` hashes; it packs `.next` without its cache into a zstd tarball (upload-artifact drops the symlinks into `node_modules`) and uploads it as the `next-build` artifact, overwritten on a re-run and kept 30 days so failed jobs can be re-run |
 | `integration` | Integración 1/3 to 3/3 | 25 min | `pnpm test:integration --shard=<part>/3`, each part against its own empty `postgres:17.11` service and with `COVERAGE=integration-<part>`; inside a part the files still run one at a time because they share the database; each part uploads its coverage report (1 day) |
 | `coverage` | Cobertura (informativa) | 10 min | After `unit` and `integration`, downloads every `coverage-*` artifact and runs `pnpm coverage:report`, which merges them into a per-folder summary on the run page; it continues on error and `Pruebas` does not wait for it (see [Test suites](../testing/test-suites.md)) |
-| `e2e` | E2E 1/4 to 4/4 | 40 min | `pnpm test:e2e --shard=<part>/4`, each part with its own empty `postgres:17.11` service and one worker, on the Build job's build, which the composite action `.github/actions/next-build` unpacks into `.next` (`E2E_SKIP_BUILD=1`). Playwright shards by test count and the account specs, which come last, take about four times longer, so `PWTEST_SHARD_WEIGHTS=41:33:16:10` sets each part's share of the tests; part 1 then runs `pnpm test:e2e:dev-gate` (the app in dev mode: public, with `noindex`) on the same build; on failure each part uploads its Playwright report as `playwright-report-<part>` (7 days) |
+| `e2e` | E2E 1/4 to 4/4, or «E2E novedades» | 40 min | In the `news` scope, a single part that runs only `tests/e2e/novedades.spec.ts`. Otherwise `pnpm test:e2e --shard=<part>/4`, each part with its own empty `postgres:17.11` service and one worker, on the Build job's build, which the composite action `.github/actions/next-build` unpacks into `.next` (`E2E_SKIP_BUILD=1`). Playwright shards by test count and the account specs, which come last, take about four times longer, so `PWTEST_SHARD_WEIGHTS=41:33:16:10` sets each part's share of the tests; part 1 then runs `pnpm test:e2e:dev-gate` (the app in dev mode: public, with `noindex`) on the same build; on failure each part uploads its Playwright report as `playwright-report-<part>` (7 days) |
 | `lighthouse` | Presupuestos (Lighthouse CI) 1/4 to 4/4 | 40 min | `pnpm test:lhci` on a quarter of the pages each (`LHCI_SHARD`), against its own empty Postgres and on the Build job's build (`next-build`, `E2E_SKIP_BUILD=1`); the reports are uploaded as `lighthouse-<part>` (7 days) unless the run was cancelled |
 | `audit` | Auditoría | 10 min | Dependency audit, see below |
 | `pruebas` | Pruebas | 5 min | Aggregator |
+| `pruebas-completas` | Pruebas completas | 5 min | Only on a push to `main` whose scope is `full`, after `Pruebas` passes: the marker the release gate looks for |
 
 The `e2e` and `lighthouse` jobs install Playwright's Chromium through the composite action `.github/actions/chromium`, with a 20-minute limit on that step: it caches `~/.cache/ms-playwright` by Playwright version and runs `scripts/ci/playwright-chromium.sh` to install the browser, or only its system dependencies (`--cached`) on a cache hit. The runner image already has Google Chrome and almost all of its libraries, so the script first checks whether Chromium launches and calls apt only if it does not; each download or apt attempt has a 5-minute limit and is retried after 15 s and 30 s. This came after the Ubuntu mirrors' DNS failed for hours on 2026-11-11 and apt hung. The smoke workflow uses the same script.
 
@@ -117,15 +124,18 @@ The `changes` job decides which jobs a change needs. On a pull request it lists 
 
 | Scope | Files | Jobs |
 |---|---|---|
-| `docs` | `docs/`, `openwiki/`, and Markdown anywhere except `src/` and `public/` | `install`, `lint`, `audit` |
-| `offline` | What never enters the build or the E2E and Lighthouse servers: the checklist import scripts under `scripts/import/`, the redirect and links-audit scripts (`scripts/links-audit.ts` and everything under `scripts/links-audit/`), hooks and a few other scripts (the release review and its plan, `changelog` with its plan and PR helpers, `news-plan`, `stale-pages-notice`, `seed-site-copy`, `refresh-game-data`, `dungeon-notes`, `payload-script`, `media-sizes`, `old-game-images`, `zone-backgrounds`, `create-migration`, `migration-snapshots` and the `build-*` image scripts), `tests/unit`, `tests/integration`, fixtures except the zone backgrounds in `tests/fixtures/zones/` (the E2E and Lighthouse seeds use them, so they run the build, the E2E and the budgets), the Vitest configs (including `vitest.coverage.mts`), ESLint, lefthook, gga and Prettier configs, `.mcp.json`, `skills-lock.json`, `renovate.json`, `.env.example`, `.claude/`, `.railway/` | adds `typecheck`, `unit`, `integration` |
-| `full` | Everything else, including anything unrecognized | adds `build`, `e2e`, `lighthouse` |
+| `docs` | `docs/`, `openwiki/`, and Markdown anywhere except `src/` and `public/` | `install`, `lint`, `unit` (some unit tests read documents), `audit` |
+| `news` | `src/lib/news/news.json` alone (a new capture or a change to the page itself is `full`) | `install`, `lint`, `typecheck`, `unit`, `build`, `e2e` (only the `/novedades` spec), `audit` |
+| `offline` | What never enters the build or the E2E and Lighthouse servers: the checklist import scripts under `scripts/import/`, the redirect and links-audit scripts (`scripts/links-audit.ts` and everything under `scripts/links-audit/`), hooks and a few other scripts (the release review and its plan, `changelog` with its plan and PR helpers, `news-plan`, `stale-pages-notice`, `seed-site-copy`, `refresh-game-data`, `dungeon-notes`, `payload-script`, `media-sizes`, `old-game-images`, `zone-backgrounds`, `create-migration`, `migration-snapshots` and the `build-*` image scripts), `tests/unit`, `tests/integration`, fixtures except the zone backgrounds in `tests/fixtures/zones/` (the E2E and Lighthouse seeds use them, so they run the build, the E2E and the budgets), the Vitest configs (including `vitest.coverage.mts`), ESLint, lefthook, gga and Prettier configs, `.mcp.json`, `skills-lock.json`, `renovate.json`, `.env.example`, `.claude/`, `.railway/` | `install`, `lint`, `typecheck`, `unit`, `integration`, `audit` |
+| `full` | Everything else, including anything unrecognized | every job: the `offline` ones plus `build`, `e2e` and `lighthouse` |
 
-A push to `main`, an empty file list or a diff that cannot be computed runs everything (`CI_SCOPE_FULL=1`). The audit runs in every scope, so a new critical advisory blocks every PR. A new script under `scripts/` counts as `full` until it is added to the offline list. If the script writes no `jobs`, the job fails. `tests/unit/ci-scope.test.ts` covers the rules.
+`news` and `offline` together count as `full`, because neither runs everything the other needs. An empty file list or a PR diff that cannot be computed runs everything (`CI_SCOPE_FULL=1`).
+
+On a push to `main` the job checks out 50 commits and runs `ci-scope.ts --main <commit before the push>`. `mainScope` takes the pushed files; if they are only `docs` or `news`, it walks back through `main` adding each commit that is also only `docs` or `news`, up to the first one with code, so one green reduced run covers all of them, including news that failed on an earlier push. The result is the reduced `docs` or `news` run, or `full`: there is no `offline` level on `main`, because the release needs a full run on the last commit with code. A missing earlier commit (rewritten history, short clone) means `full`. The audit runs in every scope, so a new critical advisory blocks every PR. A new script under `scripts/` counts as `full` until it is added to the offline list. If the script writes no `jobs`, the job fails. `tests/unit/ci-scope.test.ts` covers the rules.
 
 ### Pruebas
 
-`Pruebas` runs with `if: always()` and needs every job except the informative `coverage`. It fails when `changes` did not succeed, when any job failed or was cancelled, or when a job that `changes` listed in `jobs` did not succeed; a skipped job passes only when `changes` did not ask for it. It prints the scope and each job's result. Branch protection requires it, and the release workflow checks that it passed on the commit being released. See [Deployment and releases](../operations/deployment.md).
+`Pruebas` runs with `if: always()` and needs every job except the informative `coverage`. It fails when `changes` did not succeed, when any job failed or was cancelled, or when a job that `changes` listed in `jobs` did not succeed; a skipped job passes only when `changes` did not ask for it. It prints the scope and each job's result. Branch protection requires it. Since a reduced run on `main` also ends in a green `Pruebas`, the release workflow runs `scripts/ci/release-gate.ts`, which requires `Pruebas` green on the commit being released and `Pruebas completas` green on it or on an earlier commit with only documentation (`CHANGELOG.md` included) and news changed since; when that full run is still running it says to wait for it. See [Deployment and releases](../operations/deployment.md).
 
 ### Dependency audit
 

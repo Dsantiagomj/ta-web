@@ -66,10 +66,10 @@ sources:
     resource: repo://tests/integration/member-progress-imports.test.ts
   - id: openwiki-source-5af8c64c4d5681273193dfa3
     resource: repo://tests/unit/progress-sync-full.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-29T09:00:17.992Z
 ---
 
 # Account progress sync
@@ -183,7 +183,7 @@ The switch runs through `whileChanging` in `start.ts`, and sign-out waits for it
 2. With `leftOut`, it asks whether to import the rest, discard it, or cancel the sign-out. Importing the rest starts an undoable import batch first (reused by a retry of the same sign-out); with an expired session or a read-only character it signs out without sending or clearing, and if the batch cannot start it stays signed in.
 3. It runs `sendAll`: it captures unsent marks and flushes, up to three rounds, including what did not fit in the queue, until the account has everything (`all`).
 4. Only then does it stop the syncer and remove the progress, queue, state, lock, `ta-web:character` and recent-characters keys, then hand any stash in `ta-web:progress-guest` back to `ta-web:progress`, since it never belonged to the account. If the send fails for network, server or rate-limit reasons, it returns `false` and the button stays signed in. If the session had already expired (401), it signs out without clearing progress, so progress that exists only here is not lost.
-5. Whenever the member does sign out, even with an expired session, `forgetAccountTraces` (`src/lib/progress-sync/account-traces.ts`) also removes what the account leaves besides progress: the resume record, the checklist settings (`ta-web:checklist-settings`), the «Encima del juego» keys (`ta-encima…`), the board's half-written drafts, the email waiting for verification in `sessionStorage` and this device's offline guides. It never throws, so blocked storage does not block the sign-out.
+5. Whenever the member does sign out, even with an expired session, `forgetAccountTraces` (`src/lib/progress-sync/account-traces.ts`) also removes what the account leaves besides progress: the resume record, the checklist settings (`ta-web:checklist-settings`), the «Encima del juego» keys (`ta-encima…`), the Almanax offering list (`ta-web:almanax`, see [Almanax](../pages/almanax.md)), the board's keys (`ta-web:tablero-…`, prefix in `src/lib/browser-storage/board-keys.ts`) with their half-written drafts, the email waiting for verification in `sessionStorage` and this device's offline guides. It never throws, so blocked storage does not block the sign-out.
 
 `clearLocalProgress` is the other exit: after the account is deleted it stops the syncer and removes the same keys without sending anything, plus the planner state of the account's characters (`ta-web:planner:<id>` for the characters in `ta-web:character`, the bound one and those `/api/me` still lists, never the loose key or another account's) and the account traces, because there is no account left to send to and the next person on the browser must not see the deleted account's progress (see [Member screens](member-screens.md#data-export-and-deletion)).
 

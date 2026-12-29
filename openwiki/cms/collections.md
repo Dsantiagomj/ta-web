@@ -1,7 +1,7 @@
 ---
 type: component
 title: Collections and access
-description: The twenty-one Payload collections and six globals that exist today - Users for panel accounts, Beta testers for the closed-beta list, Media for uploads, the DofusDB game data collections, and Quest guides, Achievement pages, Metalogros, Dofus guides, Checklists, standalone pages and class and dungeon pages for Torre's editorial content with drafts - with their fields, validation, localization, access rules and the tests that pin them down.
+description: The twenty-two Payload collections and six globals that exist today - Users for panel accounts, Beta testers for the closed-beta list, Media for uploads, the DofusDB game data collections and the Almanax days, and Quest guides, Achievement pages, Metalogros, Dofus guides, Checklists, standalone pages and class and dungeon pages for Torre's editorial content with drafts - with their fields, validation, localization, access rules and the tests that pin them down.
 tags: [payload, collections, access-control, media, users, quest-guides, game-data]
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
@@ -10,6 +10,8 @@ sources:
     resource: repo://package.json
   - id: openwiki-source-79bd1fcbc3a1d0c1d9f5aa2d
     resource: repo://scripts/refresh-game-data-task.ts
+  - id: openwiki-source-f8bcd3608334f4925339e321
+    resource: repo://src/collections/AlmanaxDays.ts
   - id: openwiki-source-af1b36147b93bb86b523cca5
     resource: repo://src/collections/BetaTesters.ts
   - id: openwiki-source-bace80e7330972a9373885ea
@@ -28,6 +30,8 @@ sources:
     resource: repo://src/collections/Dungeons.ts
   - id: openwiki-source-eec436a9dcb7734a62bf153f
     resource: repo://src/collections/editorial-access.ts
+  - id: openwiki-source-c78752655126ed640ba9a6d7
+    resource: repo://src/collections/game-data-access.ts
   - id: openwiki-source-ac5a4ba3f72880677e2d84f9
     resource: repo://src/collections/GameDataRefreshes.ts
   - id: openwiki-source-30fb9110f08cd9302abaca1a
@@ -80,6 +84,8 @@ sources:
     resource: repo://src/lib/content-date/rule.ts
   - id: openwiki-source-1addf1a05f8d53fe7dea95d6
     resource: repo://src/lib/dofusdb/map-items-monsters.ts
+  - id: openwiki-source-cd68f47997acfc55a73997fc
+    resource: repo://src/lib/dofusdb/refresh-almanax.ts
   - id: openwiki-source-09d6fe64c97ce6ea0a1d16e8
     resource: repo://src/lib/dofusdb/refresh-game-data.ts
   - id: openwiki-source-4ce5bfd40fc86e2e8680d71f
@@ -112,6 +118,8 @@ sources:
     resource: repo://src/migrations/20261104_174941_dofusdb_items_rewards.ts
   - id: openwiki-source-6cfbbfb585d01c423cdcb8ed
     resource: repo://src/migrations/20261207_205104_media_alt_optional.ts
+  - id: openwiki-source-ecb8524e9bce8b56d68742fe
+    resource: repo://src/migrations/20261229_013004_almanax_days.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
   - id: openwiki-source-46cbabf1b3d2b7c36423da7e
@@ -136,28 +144,28 @@ sources:
     resource: repo://tests/unit/quest-guides-collection.test.ts
   - id: openwiki-source-6678095e74d244708e64ddd4
     resource: repo://tests/unit/quests-collection.test.ts
-generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
+generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-28T09:00:29.921Z
+    at: 2026-12-29T09:00:17.992Z
 ---
 
 # Collections and access
 
-Payload collections live one per file in `src/collections/` and are registered in `src/payload.config.ts`, whose `collections` order is also the panel menu order. Twenty-one exist today:
+Payload collections live one per file in `src/collections/` and are registered in `src/payload.config.ts`, whose `collections` order is also the panel menu order. Twenty-two exist today:
 
 | Menu group | Collections |
 |---|---|
 | «Contenido» (editorial, with drafts) | `quest-guides`, `achievement-pages`, `achievement-groups` (metalogros), `dofus-guides`, `checklists`, `pages`, `class-pages` («Clases»), `dungeon-pages` («Mazmorras») |
 | «Imágenes» | `media` |
-| «Datos del juego» | `quests`, `items`, `monsters`, `dungeons`, `npcs`, `subareas`, `achievement-categories`, `achievements`, `game-data-refreshes` |
+| «Datos del juego» | `quests`, `items`, `monsters`, `dungeons`, `npcs`, `subareas`, `achievement-categories`, `achievements`, `almanax-days` («Días del Almanax»), `game-data-refreshes` |
 | «Ajustes» | `redirects`, `users`, `beta-testers` («Testers de la beta») |
 
 The config also registers six globals: `dofus-guides-index`, the intro of the `/guias-dofus` index, `checklists-index`, the «???» teaser poster of `/checklists` (see [Checklists index](../checklists/checklists-index.md)), and `site-settings` («Ajustes del sitio»), `index-texts` («Portada e índices») and `navigation` («Navegación»), the site-wide copy and the menu sections (see [Site settings and index texts](site-copy.md)), and `ads` («Publicidad»), the ad switch and networks, which only admins can read or update because a network script runs on every page (see [Advertising](../operations/advertising.md)). Each collection's list shows a one-line description from `withPanelDescriptions` (see [Panel dashboard and editing aids](panel-editing-aids.md)).
 
 The whole list is also wrapped in `withRestLimits` (`src/collections/rest-limits.ts`), which adds a `beforeOperation` hook to every collection. For a REST or GraphQL read without a panel account (GraphQL itself is disabled in the config, see [Payload config](payload-config.md)) it caps `depth` (1 when absent, never above 2), caps `limit` at the collection's maximum (10 for checklists, 25 for the other editorial collections, 100 for the rest; `0` becomes that maximum) and turns pagination back on. Panel accounts and the local API the pages render with are not capped. The site host already answers 404 to the REST API in production, so this covers the panel host and dev. Separately, `maxDepth: 3` in the config caps every read, local API included.
 
-The eight game data collections are copies of the game's data that only the refresh writes; six of them (quests, items, monsters, dungeons, NPCs and achievements) let a panel account edit a «Corrección de Torre» group on top, and subareas and achievement categories are fully read-only. The four achievement collections are described in [Achievement data model](../achievements/achievement-data.md), the Dofus guides in [Dofus guide data model](../dofus-guides/dofus-guide-data.md) and the checklists in [Checklist data and import](../checklists/checklist-data.md). Roles, delete protection and locked fields, which cut across the editorial collections, are in [Admin panel](admin-panel.md). Standalone pages are in [Standalone pages](../pages/standalone-pages.md), and the class and dungeon pages in [Class and dungeon pages](../pages/class-and-dungeon-pages.md).
+The nine game data collections are copies of the game's data that only the refresh writes; six of them (quests, items, monsters, dungeons, NPCs and achievements) let a panel account edit a «Corrección de Torre» group on top, and subareas, achievement categories and Almanax days are fully read-only. The four achievement collections are described in [Achievement data model](../achievements/achievement-data.md), the Dofus guides in [Dofus guide data model](../dofus-guides/dofus-guide-data.md) and the checklists in [Checklist data and import](../checklists/checklist-data.md). Roles, delete protection and locked fields, which cut across the editorial collections, are in [Admin panel](admin-panel.md). Standalone pages are in [Standalone pages](../pages/standalone-pages.md), and the class and dungeon pages in [Class and dungeon pages](../pages/class-and-dungeon-pages.md).
 
 ## Users: panel accounts
 
@@ -393,6 +401,12 @@ The `dofus-guides-index` global (`src/globals/DofusGuidesIndex.ts`) has one loca
 
 `class-pages` (`src/collections/ClassPages.ts`) and `dungeon-pages` (`src/collections/DungeonPages.ts`) hold Torre's class and dungeon pages. Both come from `sectionPageCollection` in `src/collections/section-pages.ts`, itself built on `publishedCollection`, so they share the editorial rules of `pages`: drafts with up to 50 versions, `readPublishedOrAll`, create and update for panel users, delete through `adminOrNotImported('importSnapshot')`, `rejectSharedSlug`, the slug move hooks, and the `sectionPagesRevalidation` hooks, which expire the `section-pages` menu tag only when a published page changes (a draft save expires nothing). Their fields are a title, slug, `state` with a `legacyHref`, «Sale en el menú» (`inMenu`) and «Nombre en el menú» (`menuName`), the quest guide body blocks, SEO and a hidden `importSnapshot`. Class pages add PVM and PVP build rows (an image and an optional link each) in a «Builds» tab placed before the others; dungeon pages add an optional link to the DofusDB dungeon in the sidebar. The form uses the same `DocContext` card and `pageEditorTabs` as `pages`, with «Sale en el menú» and «Nombre en el menú» in the «Dónde va» tab and a `WherePreview` that shows the menu. Neither has a public page yet, so `state` refuses «Publicada» and they have no live preview. See [Class and dungeon pages](../pages/class-and-dungeon-pages.md).
 
+## Almanax days
+
+`almanax-days` (`src/collections/AlmanaxDays.ts`, «Días del Almanax», in «Datos del juego») holds the Almanax about a year ahead, one document per day: a required unique indexed `date` (`YYYY-MM-DD`, the day starting at midnight in Paris), a localized `bonusType` and `bonus` text, the offering `item` (a relationship to `items`, empty if that item was deleted by hand), its `quantity`, the `kamas` the offering gives and `refreshedAt`. The list is sorted by date and shows date, bonus, item and quantity. It uses `gameDataAccess`: anyone reads it, nobody creates, updates or deletes through the API or the panel. The migration `20261229_013004_almanax_days` creates `almanax_days` and `almanax_days_locales`, and deleting an item sets the day's item to null.
+
+The game data refresh reads the release's `MAPPED_ALMANAX` file and writes the days with `refreshAlmanax` (`src/lib/dofusdb/refresh-almanax.ts`) after the items: it upserts each day by `date` only when something changed, links the offering to the stored item by `dofusId`, skips and counts a day whose item is missing, and never deletes past days. The page that reads them is in [Almanax](../pages/almanax.md).
+
 ## Game data refreshes
 
 `game-data-refreshes` (`src/collections/GameDataRefreshes.ts`, «Refrescos de datos») is the log of every game data refresh: `startedAt`, `finishedAt`, `status`, `trigger` (who started it), `requestedBy`, a text `report`, an `error` and a hidden JSON `summary`, all read-only. Panel accounts read it; nobody creates, updates or deletes it through the API, because only the refresh writes its rows. A running row also works as the lock that stops two refreshes at once. See [DofusDB game data refresh](../data/dofusdb-refresh.md).
@@ -419,5 +433,6 @@ See [Database and migrations](../data/database.md) and [Test suites](../testing/
 - [Guide body blocks](blocks.md)
 - [Achievement data model](../achievements/achievement-data.md)
 - [Game data refresh](../data/dofusdb-refresh.md)
+- [Almanax](../pages/almanax.md)
 - [Database and migrations](../data/database.md)
 - [Test suites](../testing/test-suites.md)

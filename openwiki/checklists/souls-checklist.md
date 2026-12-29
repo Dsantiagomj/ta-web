@@ -1,11 +1,13 @@
 ---
 type: feature
 title: Souls checklist (Ocre)
-description: How a souls checklist such as the Dofus Ocre works - no stored rows, every soul derived from the bring objectives of one quest and its monsters (level, boss or archmonster, dungeon, subarea, region, stage), the server-rendered SoulsView grouped by stage or region, the level-aware search, and the island that ticks souls into ta-web:progress.
+description: How a souls checklist such as the Dofus Ocre works - no stored rows, every soul derived from the bring objectives of one quest and its monsters (level, boss or archmonster, dungeon, subarea, region, stage), the server-rendered SoulsView grouped by stage, the Premium-only region view fetched from /api/regiones, the level-aware search, and the island that ticks souls into ta-web:progress.
 tags: [checklists, souls, ocre, dofusdb, monsters, progress]
 sources:
   - id: openwiki-source-a5251f065f03f989aa14ef87
     resource: repo://src/app/(frontend)/%5Bslug%5D/SoulsView.tsx
+  - id: openwiki-source-bbf69cfe0c0c6e7d1bf798c3
+    resource: repo://src/app/(frontend)/api/regiones/%5Bslug%5D/route.tsx
   - id: openwiki-source-0b49d10b582c68042070e4cc
     resource: repo://src/components/checklist/settings.ts
   - id: openwiki-source-592fdca49326612b18dabf53
@@ -24,6 +26,8 @@ sources:
     resource: repo://src/lib/checklists/progress/souls-shown.ts
   - id: openwiki-source-64cb67184a332f58fce45aeb
     resource: repo://src/lib/checklists/queries.ts
+  - id: openwiki-source-4cdfd3cd69e1c60bec7b50f8
+    resource: repo://src/lib/checklists/regions-http.ts
   - id: openwiki-source-fac41510516a5e5583de89ff
     resource: repo://src/lib/checklists/soul-stones.ts
   - id: openwiki-source-7918fa5238f81baeda94f9d6
@@ -34,10 +38,14 @@ sources:
     resource: repo://src/lib/checklists/souls.ts
   - id: openwiki-source-1addf1a05f8d53fe7dea95d6
     resource: repo://src/lib/dofusdb/map-items-monsters.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+  - id: openwiki-source-095bfc9d6990e5586b6766a7
+    resource: repo://tests/unit/checklist-regions-route.test.tsx
+  - id: openwiki-source-cb6a73c80f7def5bcd3ea6cf
+    resource: repo://tests/unit/checklist-souls-region.test.tsx
+generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-29T09:00:17.992Z
 ---
 
 # Souls checklist (Ocre)
@@ -79,7 +87,7 @@ The view also counts bosses and archmonsters, takes Torre's intro and callouts f
 
 ## The page
 
-`SoulsView` (`src/app/(frontend)/[slug]/SoulsView.tsx`) renders on the server:
+`SoulsView` (`src/app/(frontend)/[slug]/SoulsView.tsx`) builds its view model with `soulsPageView`, which `/api/regiones` also uses, and renders on the server:
 
 - the breadcrumb and the shared `ChecklistHeader` with the egg;
 - the ambience particles (`Ambience` with the checklist's `ambience`), inside the page so they take the egg color;
@@ -89,7 +97,9 @@ The view also counts bosses and archmonsters, takes Torre's intro and callouts f
 
 The `<main>` (`ck sl`) carries `pageSection('checklists')`, so the header marks the Checklists section as current. In preview, the draft notice comes from the layout's `PreviewBar` above the header, as on every page, and the view adds only `LivePreviewRefresh`. Each render of the island writes `data-ck-state` on the `<main>` (`paintProgressState`), so the header egg lights up only when every soul is owned, as on a steps checklist (see [Checklist progress engine](progress.md)).
 
-`SoulsList` renders both views whole, and CSS shows the one the island names in `data-sl-shown` on the window. Each view (`View`) is a list of its stages or regions, each with the souls owned and a bar, and one panel per group (`Panel`): a stage with its big number, the souls owned, a ring and its cards; a region with its cards split by dungeon and subarea. The island shows one panel at a time, with «Anterior» and «Siguiente» at the end. The list is a column beside the panel from 1024px and a scrolling row above it on narrow screens. Without JavaScript every stage shows in a row, with no list, no ticks and no controls, since they would do nothing.
+`SoulsList` renders the stage view whole, and the region view only in the panel's preview (`regions`, also marked `data-sl-regions` on the window); the public ISR page does not carry it, because the region view is Premium (see [The region view is Premium](#the-region-view-is-premium)). CSS shows the view the island names in `data-sl-shown` on the window. Each view (`View`) is a list of its stages or regions, each with the souls owned and a bar, and one panel per group (`Panel`): a stage with its big number, the souls owned, a ring and its cards; a region with its cards split by dungeon and subarea. The island shows one panel at a time, with «Anterior» and «Siguiente» at the end. The list is a column beside the panel from 1024px and a scrolling row above it on narrow screens. Without JavaScript every stage shows in a row, with no list, no ticks and no controls, since they would do nothing.
+
+The progress strip holds two empty slots the header account button fills: `.ck-encima[data-overlay-souls]` for the «Encima del juego» Ocre window, filled only with Premium (see [Compact mode and overlay](../frontend/compact-mode-and-overlay.md)), and `.it-mount[data-trades]` for «Cambiar almas».
 
 Each soul card (`Soul`), modelled on Torre's tool, has the large image, the name and «dungeon or zone · Nv. N» under it, a copy-name button in one corner and the tick in the other. Tapping the card ticks it; copying does not. All cards are the same size: the name and the line below wrap to two lines and are cut after that, while the checkbox's `aria-label` says everything. Cards carry no boss or archi tag: the type filter and the group already say it.
 
@@ -117,7 +127,18 @@ Premium members can count how many of each soul they have (PREM-6). `souls-count
 - `lock`: one line with a lock and what Premium gives, for a signed-in free account with nothing counted;
 - `none`: nothing new, for a visitor without an account.
 
+`createCounters` keeps a single lock line after `.sl-tools`. When «Por región» was clicked without Premium and no free-account line is showing, it says instead that the region view is Premium, and clicking «Por región» again makes the line blink (`flash`, not under reduced motion). The counter takes its cards from a function, so cards of a region view that arrives later get counters too.
+
 The counter only paints; `souls-ui` saves the number through `setSoulCount` in the same `ta-web:progress` store (see [Checklist progress engine](progress.md#souls-progress)). `data-premium` arrives from `/api/me`, sometimes after the island starts, so a `MutationObserver` on `<html>` repaints when it changes.
+
+### The region view is Premium
+
+«Por región» shows a lock and, for screen readers, «, de Premium», both visible only without Premium (CSS). The public page has no region view in its HTML; the island asks for it:
+
+- `GET /api/regiones/<slug>` (`src/app/(frontend)/api/regiones/[slug]/route.tsx`) goes through `memberRoute` with `premium: true` (`handleRegionsGet` in `src/lib/checklists/regions-http.ts`): 404 when accounts are off, 401 without a session, 403 without current Premium. With Premium it loads the published checklist, answers 404 when it is not a souls checklist or is not a page (for example «En preparación»), and returns `SoulsRegionView` rendered with `renderToStaticMarkup`, as `text/html` with `no-store` and `X-Robots-Tag: noindex`.
+- With Premium, clicking «Por región» fetches it once (two clicks wait for the same request, a failure lets the next click try again), puts the region view right after the stage view inside `.sl-groups`, enables its controls, repaints and calls `soulCardsAdded`, so «Cambiar almas» marks the new cards too. Only the latest request opens the view: choosing a stage, a type or another view while it loads cancels the switch.
+- Without Premium the island stays by stage and shows the lock line. A link with `#region=…` or a stored region choice also opens by stage; when `data-premium` arrives later from `/api/me`, the `MutationObserver` on `<html>` then fetches and opens the region view.
+- A 401 or 403 (Premium ended with the page open) shows a toast saying the region view is Premium; any other failure keeps the stage view and says it could not load.
 
 The search (`soulQuery` and `soulMatches` in `src/lib/checklists/souls-search.ts`) matches the name, dungeon, zone, region or level:
 
@@ -139,6 +160,8 @@ A steps checklist can say where each Ocre soul is captured: a step's «Almas par
 - `tests/unit/checklist-souls-nav.test.ts`: tallies by type, shown groups, neighbours and the hash.
 - `tests/unit/checklist-souls-progress.test.ts`: souls progress, counters and the migration.
 - `tests/unit/checklist-souls-counter.test.tsx`: `counterMode` and the painted counter.
+- `tests/unit/checklist-souls-region.test.tsx`: the region view left out of the public HTML, the lock line without Premium, fetching and opening it with Premium, links waiting for Premium and the failure toasts.
+- `tests/unit/checklist-regions-route.test.tsx`: `GET /api/regiones/<slug>` renders the region view without caching and answers 404 for a missing, non-souls or preparing checklist.
 - `tests/unit/dofusdb-monsters-souls.test.ts`: the monster and dungeon fields the page needs.
 - `tests/e2e/checklist-ocre.spec.ts`: the preparing entry still redirecting to Squarespace, souls by stage with level and place, ticking and saving, region view, type, search (including ranges) and hiding, the stage panel on desktop and phone, equal card sizes, animations and reduced motion, the `cosecha:done` migration, reset, and axe in both modes.
 - `tests/e2e/cuentas-almas.spec.ts`: with Premium, counting up and down, the count surviving a reload and one returning to the tick; with a free account, the lock line and the plain tick.

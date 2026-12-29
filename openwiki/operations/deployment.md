@@ -16,16 +16,22 @@ sources:
     resource: repo://.railway/railway.ts
   - id: openwiki-source-2615540ec7553288b52f775d
     resource: repo://docs/legacy/infra.md
+  - id: openwiki-source-50a18d054b596a7ed0eeffb0
+    resource: repo://next.config.ts
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
   - id: openwiki-source-8a351af10d89cd949447bf39
     resource: repo://scripts/ci/playwright-chromium.sh
+  - id: openwiki-source-a25d543fb072b0ddad24458f
+    resource: repo://scripts/ci/release-gate.ts
   - id: openwiki-source-329138b63b2cdac2f89c95ad
     resource: repo://scripts/wait-for-db.ts
   - id: openwiki-source-a41c2d29d2458115330bad58
     resource: repo://src/lib/db/wait-for-database.ts
   - id: openwiki-source-afd568aad5a36487f9e5fdbc
     resource: repo://src/lib/dofusdude/release.ts
+  - id: openwiki-source-347eb000e18281022fd8e505
+    resource: repo://src/lib/site/warm-up.ts
   - id: openwiki-source-a691469d98d0246cdda073e4
     resource: repo://tests/e2e/cloudflare-access.ts
   - id: openwiki-source-8c939ecc0a193e86436aea76
@@ -40,10 +46,10 @@ sources:
     resource: repo://tests/unit/start-script.test.ts
   - id: openwiki-source-3cc3bac17c893a0f803fb3a1
     resource: repo://tests/unit/wait-for-database.test.ts
-generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
+generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-28T09:00:29.921Z
+    at: 2026-12-29T09:00:17.992Z
 ---
 
 # Deployment and releases
@@ -57,7 +63,8 @@ PR ──▶ CI (Pruebas required) ──▶ merge to main
                                    │      └─▶ deployment_status ─▶ "Smoke de dev" workflow
                                    │
                                    └─▶ "Release" workflow (manual, owner only)
-                                          tag vX.Y.Z ─▶ approve ─▶ railway up ─▶ verify commit ─▶ game-data up ─▶ smoke prod
+                                          gate ─▶ tag vX.Y.Z ─▶ approve ─▶ railway up ─▶ verify commit ─┬─▶ smoke prod
+                                                                                          └─▶ game-data up
 ```
 
 ## Service definition: `.railway/railway.ts`
@@ -71,7 +78,7 @@ The service is described as code with `railway/iac`. Railway does not read this 
 | Start | `node --no-deprecation --max-semi-space-size=16 node_modules/next/dist/bin/next start`: Next without pnpm in front, because with `pnpm start` the pnpm process stayed alive only to launch it, 0.14 GB that Railway bills. The flags are those of `pnpm start` in `package.json`: no deprecation warnings and V8's new-object space capped at 16 MB |
 | Memory | `MALLOC_ARENA_MAX=2`: glibc creates up to eight malloc arenas per core and never returns what is left loose in each, so the Next process took 970 MB with a 160-310 MB heap (measured in production on 2026-12-03) |
 | Pre-deploy | `pnpm migrate:deploy`, timeout 600 s: `scripts/wait-for-db.ts` waits for the database to answer, then `pnpm migrate` migrates (below) |
-| Health check | `/api/health`, timeout 120 s. It only says the process answers and never touches the database |
+| Health check | `/api/health`, timeout 120 s. It says the process answers and has warmed its cache (a minute at most, `src/lib/site/warm-up.ts`), and never touches the database |
 | Restart policy | Railway's default `ON_FAILURE` (not declared), up to 5 retries |
 | Replicas | 1, in `us-east4-eqdc4a` (US East), the region of the project's Postgres too. It must stay one: the live notices of the board and soul trades live in the process's memory, so with two a member connected to one replica would miss what happens on the other (see [Live channel](../architecture/live-channel.md)) |
 | Database | `DATABASE_URL` is a reference to the project's `Postgres` service (`ref(postgres, 'DATABASE_URL')`), reached over the private network. There is no pooler in front, so there is no `DATABASE_URL_DIRECT`: `pnpm migrate` uses the same URL as the app |
@@ -126,7 +133,9 @@ The restore procedure (point the service's start command at `pg_restore`, redepl
 ### What protects a deploy
 
 1. `pnpm migrate:deploy` runs before the new version starts. It first runs `scripts/wait-for-db.ts`, which opens a connection and runs `SELECT 1` every 3 seconds for up to 2 minutes (`waitForDatabase` in `src/lib/db/wait-for-database.ts`), because dev's database sleeps with its web and the first connection wakes it before it accepts queries: the migration used to give up half a second before Postgres was ready. With an awake database it goes on at the first attempt. Then `pnpm migrate` runs. If the database does not answer in 2 minutes, or the migration fails or times out, the deploy stops and the previous version keeps serving.
-2. Railway waits for `/api/health` to return `200`, which only needs the process to answer; the database check lives in `/api/ready`. See [Health check endpoint](health-check.md).
+2. Railway waits for `/api/health` to return `200`. A freshly started process answers `503` while it requests its own most expensive reads (home, search index, checklists), at most `WARM_UP_LIMIT_MS` (60 s, half the health-check timeout), so the previous version keeps serving until the new one has a warm cache; the database check lives in `/api/ready`. See [Health check endpoint](health-check.md).
+
+The build on Railway skips Next's type check (`typescript.ignoreBuildErrors` when `RAILWAY_ENVIRONMENT_NAME` or `GITHUB_ACTIONS` is set, in `next.config.ts`), because the required `Tipos` CI job already checked the commit; repeating it added about 80 seconds to each deploy.
 3. A crashed process restarts up to five times.
 
 There is no automatic down-migration. A bad migration is fixed by a new forward migration.
@@ -150,7 +159,7 @@ Railway reports each deploy as a GitHub deployment, and `.github/workflows/deplo
 
 1. Fails unless both `github.actor` and `github.triggering_actor` are the repository owner. Checking both stops a re-run by someone else from slipping through. GitHub does not offer required reviewers on environments for private repositories, so this is the approval gate.
 2. Fails unless the ref is `refs/heads/main` and `version` matches the official semver.org regex (no `v` prefix). A version with a prerelease suffix (`1.2.3-rc.1`) marks the GitHub release as a prerelease.
-3. Fails unless the latest `Pruebas` check run on the commit concluded `success`.
+3. Checks out the commit with the last 50 commits of history and runs `node scripts/ci/release-gate.ts` on it. The gate fails unless the latest `Pruebas` check run on the commit concluded `success` and `Pruebas completas`, the check CI emits only when every job ran, succeeded on that commit or on an earlier one with nothing but documentation and news changed since (`ciScope` classifies each file, see [CI and quality gates](../workflows/ci-and-quality-gates.md)). A changelog or news commit runs a reduced CI, so `Pruebas` alone no longer proves the whole suite ran. When code changed since the last full run, the message lists up to 10 files and any commit whose `Pruebas` is not green yet. `node scripts/ci/release-gate.ts origin/main` gives the same answer locally with `gh` signed in.
 4. Creates tag `vX.Y.Z` and its GitHub release. Its notes open with the version's section of `CHANGELOG.md` (`node scripts/changelog.ts --notes`), followed by GitHub's generated list of PRs; without a section the release still goes out with the list alone and a warning, so an urgent fix does not wait for the changelog (`pnpm review:release` already warned before). If the tag already exists on the same commit, it reuses it (retrying a failed deploy) and creates the release only if missing. A tag on a different commit is never moved; the job fails and asks for another version.
 
 **Job `deploy`** (GitHub environment `production`):
@@ -161,9 +170,10 @@ Railway reports each deploy as a GitHub deployment, and `.github/workflows/deplo
 4. Sets `GIT_COMMIT_SHA` and `APP_VERSION` (the tag's version, without the `v`) on the production service with `--skip-deploys`. `railway up` uploads files without git metadata, so Railway would not inject `RAILWAY_GIT_COMMIT_SHA`, and `package.json` is not bumped per release, so `/api/health` takes the version from `APP_VERSION`.
 5. Runs `railway up` without `--detach`, so the job waits for pre-deploy migrations and the health check and fails if they fail.
 6. Polls `PROD_URL/api/health` until it reports the tagged commit (up to 5 minutes).
-7. Runs `railway up --service game-data` for the same tag, without `--detach`, with a 15-minute limit. It goes after the web because the web's pre-deploy already migrated the database to this commit's schema; deploying a cron only builds the image, and the task runs on Wednesday, not now.
 
-Before setting the variables (step 4) the job also checks that the `game-data` service exists in production with `railway service list`, so a missing service stops the release before it touches the web rather than halfway through. The job's time limit is 40 minutes. `tests/unit/release-workflow.test.ts` checks that the workflow targets both services in `production`, deploys `game-data` from the same tag only after production serves the commit, checks the service first, and stays behind the `production` environment and the owner check.
+Before setting the variables (step 4) the job also checks that the `game-data` service exists in production with `railway service list`, so a missing service stops the release before it touches the web rather than halfway through. The job's time limit is 40 minutes. `tests/unit/release-workflow.test.ts` checks that the workflow targets both services in `production`, that both jobs upload the tag's tree, that `game-data` deploys only after production serves the commit and the smoke does not wait for it, that the service is checked first, that the gate runs before anything is created with the history it needs, and that the jobs stay behind the `production` environment and the owner check. `tests/unit/release-gate.test.ts` covers the gate's rules.
+
+**Job `game-data`** (GitHub environment `production`, needs `release` and `deploy`, 15-minute limit) repeats the owner check, checks out the same tag, installs the Railway CLI and runs `railway up --service game-data` without `--detach`. It goes after the web because the web's pre-deploy already migrated the database to this commit's schema, and it runs at the same time as the smoke job, which does not depend on it: deploying a cron only builds the image, and the task runs on Wednesday, not now. Being its own job, a failure there can be re-run without deploying the web again.
 
 **Job `smoke`** calls the reusable smoke workflow against `PROD_URL` with `panel_url` set to the panel's host, passing the repository secrets `SMOKE_CF_ACCESS_CLIENT_ID` and `SMOKE_CF_ACCESS_CLIENT_SECRET` (a Cloudflare Access service token, because Access guards `/admin` in production). They are repository secrets, not `production` environment secrets, because a job that calls a reusable workflow cannot declare an environment.
 
