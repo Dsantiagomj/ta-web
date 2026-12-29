@@ -19,6 +19,7 @@ const GUIDED = BASE + 1 // subzona de una guía publicada
 const ACHIEVED = BASE + 2 // subzona de la primera misión de un logro publicado
 const DRAFT = BASE + 3 // solo la usa un borrador
 const OWN = BASE + 4 // la guía que la usa lleva su propio fondo
+const STOP = BASE + 5 // una parada de la ruta de esa misma guía, sin personaje
 
 // La versión de dofusdude que descarga el script cuando nadie le da otra fuente.
 const download = vi.hoisted(() => vi.fn())
@@ -58,7 +59,7 @@ async function cleanup() {
   await payload.delete({
     collection: 'media',
     where: {
-      gameAsset: { in: [GUIDED, ACHIEVED, DRAFT, OWN].map((id) => zoneRenderKey(id * 10)) },
+      gameAsset: { in: [GUIDED, ACHIEVED, DRAFT, OWN, STOP].map((id) => zoneRenderKey(id * 10)) },
     },
   })
 }
@@ -73,13 +74,35 @@ const quest = (dofusId: number, subAreaId: number) =>
     },
   })
 
+const step = (text: string) => ({
+  blockType: 'step',
+  body: [
+    {
+      blockType: 'richText',
+      content: {
+        root: {
+          type: 'root',
+          direction: 'ltr',
+          format: '',
+          indent: 0,
+          version: 1,
+          children: [
+            { type: 'paragraph', version: 1, children: [{ type: 'text', version: 1, text }] },
+          ],
+        },
+      },
+    },
+  ],
+})
+
 beforeAll(async () => {
   payload = await startPayload()
   await refreshSubAreas(payload, {
-    subAreas: [GUIDED, ACHIEVED, DRAFT, OWN].map((id) => ({
+    subAreas: [GUIDED, ACHIEVED, DRAFT, OWN, STOP].map((id) => ({
       id,
       name: { es: `Zona ${id}` },
       areaId: null,
+      ...(id === STOP && { worldId: 1, positions: [{ x: 404, y: -419 }] }),
     })),
     areas: [],
   })
@@ -115,6 +138,7 @@ beforeAll(async () => {
       slug: 'fondos-script-3',
       quest: owned.id,
       background: own.id,
+      body: ['Ve a [404,-419].', 'Vuelve a [405,-419].'].map(step) as never,
       _status: 'published',
     },
   })
@@ -142,8 +166,9 @@ describe('fillMissingZoneBackgrounds', () => {
   it('en seco lista las subzonas de lo publicado sin fondo y no trae nada', async () => {
     const result = await fillMissingZoneBackgrounds(payload, { apply: false, source })
 
-    expect(ours(result.pending)).toEqual([GUIDED, ACHIEVED])
+    expect(ours(result.pending)).toEqual([GUIDED, ACHIEVED, STOP])
     expect(result.pending.find((row) => row.dofusId === GUIDED)?.pages).toEqual(['fondos-script-1'])
+    expect(result.pending.find((row) => row.dofusId === STOP)?.pages).toEqual(['fondos-script-3'])
     expect(renders).toEqual([])
     expect(zoneBackgroundReport(result, false).at(-1)).toMatch(/--apply/)
   })
@@ -151,7 +176,7 @@ describe('fillMissingZoneBackgrounds', () => {
   it('con apply las rellena', async () => {
     const result = await fillMissingZoneBackgrounds(payload, { apply: true, source })
 
-    expect(ours(result.filled)).toEqual([GUIDED, ACHIEVED])
+    expect(ours(result.filled)).toEqual([GUIDED, ACHIEVED, STOP])
     expect(result.failed).toEqual([])
     const { docs } = await payload.find({
       collection: 'subareas',
