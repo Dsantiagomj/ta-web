@@ -104,6 +104,8 @@ import * as migration_20261227_144941_checklist_step_title from './20261227_1449
 import * as migration_20261227_203638_items_type_name from './20261227_203638_items_type_name';
 import * as migration_20261227_232952_needs_from_guides from './20261227_232952_needs_from_guides';
 import * as migration_20261229_013004_almanax_days from './20261229_013004_almanax_days';
+import * as migration_20261229_042754_navegacion_almanax from './20261229_042754_navegacion_almanax';
+import * as migration_20261229_042800_navegacion_almanax_fila from './20261229_042800_navegacion_almanax_fila';
 import * as migration_20261229_120000_legal_texts_almanax from './20261229_120000_legal_texts_almanax';
 
 export const migrations = [
@@ -635,7 +637,17 @@ export const migrations = [
   {
     up: migration_20261229_013004_almanax_days.up,
     down: migration_20261229_013004_almanax_days.down,
-    name: '20261229_013004_almanax_days'
+    name: '20261229_013004_almanax_days',
+  },
+  {
+    up: migration_20261229_042754_navegacion_almanax.up,
+    down: migration_20261229_042754_navegacion_almanax.down,
+    name: '20261229_042754_navegacion_almanax',
+  },
+  {
+    up: migration_20261229_042800_navegacion_almanax_fila.up,
+    down: migration_20261229_042800_navegacion_almanax_fila.down,
+    name: '20261229_042800_navegacion_almanax_fila',
   },
   {
     up: migration_20261229_120000_legal_texts_almanax.up,

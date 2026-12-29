@@ -146,11 +146,16 @@ export function HeaderIsland({ index }: { index: SearchEntry[] }) {
 
     const onClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement
-      // Solo los botones: Juegos es un enlace con la misma clase. Abrir uno cierra los demás.
+      // Solo los botones: Juegos y Almanax son enlaces con la misma clase. Abrir uno cierra los demás.
       const toggle = target.closest('button.np, button.stile__b')
       if (toggle) {
         closePanels(toggle, false, toggle.classList[0])
-        return setOpen(toggle, toggle.getAttribute('aria-expanded') !== 'true')
+        setOpen(toggle, toggle.getAttribute('aria-expanded') !== 'true')
+        // En el menú del móvil, la sección que se cierra arriba sube el botón pulsado: cuando
+        // termina de irse (--duration-exit), vuelve a la vista si se salió. En el de arriba, la
+        // página daría un salto.
+        if (sheet?.open) setTimeout(() => toggle.scrollIntoView({ block: 'nearest' }), 200)
+        return
       }
       const search = target.closest<HTMLElement>('[data-open-search]')
       if (search) return openSearch(search)

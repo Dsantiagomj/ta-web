@@ -62,6 +62,7 @@ describe('resolveNavigation', () => {
       'mazmorras',
       'comunidad',
       'juegos',
+      'almanax',
     ])
   })
 
@@ -101,6 +102,7 @@ describe('resolveNavigation', () => {
       'checklists',
       'comunidad',
       'juegos',
+      'almanax',
       'clases',
     ])
     expect(sections[0]!.label).toBe('Mazmorras')
@@ -181,7 +183,7 @@ describe('el global Navegación', () => {
   it('las secciones empiezan con el menú de siempre y no se añaden ni se borran', () => {
     expect(sections.type).toBe('array')
     expect(sections.defaultValue).toEqual(navigationDefaults.sections)
-    expect(sections).toMatchObject({ minRows: 7, maxRows: 7 })
+    expect(sections).toMatchObject({ minRows: 8, maxRows: 8 })
     expect(sections.validate).toBeTypeOf('function')
     expect(rowFields.get('key')).toMatchObject({ type: 'select', admin: { readOnly: true } })
   })

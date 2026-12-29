@@ -117,7 +117,7 @@ html {
 }
 
 /* Desde 1200px, el menú entero no deja centrar la píldora: va junto a las acciones y mide lo
-   que sobra, hasta 30rem. Cede antes el menú, sin sus dibujos hasta 1400px. */
+   que sobra, hasta 30rem. Cede antes el menú, sin sus dibujos hasta 1536px. */
 @media (min-width: 75rem) {
   .site-hdr__in {
     --hdr-gap: 0.875rem;
@@ -220,6 +220,13 @@ html {
 
 @container (width < 21.5rem) {
   .spill__hint {
+    display: none;
+  }
+}
+
+/* Justo desde 1200px, con las seis secciones, tampoco cabe el atajo junto a «Buscar». */
+@container (width < 10rem) {
+  .site-hdr .spill kbd {
     display: none;
   }
 }
@@ -480,12 +487,14 @@ body:has(main.ck, main.plan, main.quest--compact, main.mb-auth) .kofi-dock {
 
 /* La sección de la página (pageSection en su <main>) lleva su color en el menú: las guías
    de misión y los logros, Misiones; las guías de Dofus y el planificador, Dofus; las
-   checklists, Checklists; el tablero y los intercambios, Comunidad; los juegos, Juegos. */
+   checklists, Checklists; el tablero y los intercambios, Comunidad; los juegos, Juegos; el
+   Almanax, Almanax. */
 body:has(main[data-section='misiones']) .site-nav__item[data-section='misiones'] > .np,
 body:has(main[data-section='dofus']) .site-nav__item[data-section='dofus'] > .np,
 body:has(main[data-section='checklists']) .site-nav__item[data-section='checklists'] > .np,
 body:has(main[data-section='comunidad']) .site-nav__item[data-section='comunidad'] > .np,
-body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .np {
+body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .np,
+body:has(main[data-section='almanax']) .site-nav__item[data-section='almanax'] > .np {
   color: var(--color-section);
 }
 
@@ -496,7 +505,7 @@ body:has(main[data-section='juegos']) .site-nav__item[data-section='juegos'] > .
   object-fit: contain;
 }
 
-@media (min-width: 75rem) and (max-width: 87.49rem) {
+@media (min-width: 75rem) and (max-width: 95.99rem) {
   .np__i {
     display: none;
   }

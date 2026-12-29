@@ -155,6 +155,7 @@ describe('los datos del menú', () => {
       'checklists',
       'comunidad',
       'juegos',
+      'almanax',
       'clases',
       'mazmorras',
     ])
@@ -172,6 +173,17 @@ describe('los datos del menú', () => {
     expect(sheet).toContain('<a class="stile__b" href="/juegos">')
     expect(sheet).toContain('Adivina el mapa y adivina el monstruo, con un reto nuevo cada día.')
     expect(footer()).toContain('<a href="/juegos">Juegos</a>')
+  })
+
+  it('Almanax lleva a su página desde la cabecera, el menú del móvil y el pie, sin panel', () => {
+    const markup = header()
+    const nav = markup.slice(markup.indexOf('class="site-nav"'), markup.indexOf('</nav>'))
+    expect(nav).toContain('<a class="np" href="/almanax">')
+    const sheet = markup.slice(markup.indexOf('id="site-sheet"'))
+    expect(sheet).toContain('<a class="stile__b" href="/almanax">')
+    expect(sheet).toContain('El bonus y la ofrenda de hoy y de los próximos días.')
+    // Una vez sola: antes era un enlace fijo del pie.
+    expect(footer().split('href="/almanax"')).toHaveLength(2)
   })
 
   it('Misiones lleva al índice de metalogros de la app, no a la web de Torre', () => {
@@ -210,7 +222,7 @@ describe('la búsqueda del menú', () => {
   const index = searchIndex(DOFUS, CHECKLISTS)
 
   it('indexa las secciones con página, los Dofus con guía publicada y las checklists con enlace', () => {
-    expect(index).toHaveLength(4 + READY.length + 3)
+    expect(index).toHaveLength(5 + READY.length + 3)
     const checklists = index.filter((e) => e.type === 'checklist')
     expect(checklists.map((e) => e.href)).toEqual(CHECKLISTS.slice(0, 3).map((c) => c.href))
     expect(index.map((e) => e.type)).not.toContain('clase')
@@ -259,7 +271,7 @@ describe('SiteHeader', () => {
     expect(markup).not.toContain('Entrar')
   })
 
-  it('un desplegable por sección menos Juegos; Clases y Mazmorras no salen en la cabecera', () => {
+  it('un desplegable por sección menos Juegos y Almanax; Clases y Mazmorras no salen en la cabecera', () => {
     const markup = header()
     const buttons = [...markup.matchAll(/aria-controls="(menu-[a-z]+)"/g)].map((m) => m[1])
     expect(buttons).toEqual(['menu-misiones', 'menu-dofus', 'menu-checklists', 'menu-comunidad'])
@@ -279,6 +291,7 @@ describe('SiteHeader', () => {
       'checklists',
       'comunidad',
       'juegos',
+      'almanax',
     ])
   })
 
@@ -561,7 +574,7 @@ describe('SiteFooter', () => {
   const explored = (markup: string) =>
     hrefs(markup.slice(markup.indexOf('ft-explore'), markup.indexOf('</nav>')))
 
-  it('Explorar suma el Planificador, tras las checklists, el Almanax y Premium', () => {
+  it('Explorar suma el Planificador, tras las checklists, y al final Premium y Novedades', () => {
     const markup = html(<SiteFooter year={2026} planner places={PLACES} />)
     expect(explored(markup)).toEqual([
       '/metalogros',
@@ -832,6 +845,7 @@ describe('la navegación de Torre (global Navegación)', () => {
       'Checklists',
       'Mazmorras',
       'Juegos',
+      'Almanax',
     ])
   })
 })

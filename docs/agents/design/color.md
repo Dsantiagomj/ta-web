@@ -330,6 +330,7 @@ Decided 2026-11-02: each section gets a subtle accent of its own. It is used onl
 | Checklists | `--color-sec-checklists` | `#7fd6c2` | 8.48 | `#17695a` | 5.11 |
 | Comunidad | `--color-sec-comunidad` | `#8fb8f5` | 7.13 | `#2a5ba8` | 5.17 |
 | Juegos | `--color-sec-juegos` | `#f29ac0` | 7.00 | `#9c2f68` | 5.42 |
+| Almanax | `--color-sec-almanax` | `#dd9cf0` | 6.96 | `#872f9b` | 5.62 |
 | Clases | `--color-sec-clases` | `#ef8a6a` | 5.87 | `#a23c22` | 5.10 |
 | Mazmorras | `--color-sec-mazmorras` | `#b99af2` | 6.18 | `#6a43b8` | 5.27 |
 

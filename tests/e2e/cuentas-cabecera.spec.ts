@@ -119,7 +119,7 @@ test('al abrir Dofus en el menú, las guías y el Planificador ya se ven', async
 
 test('desde 1200px la cabecera con «Entrar» no se pisa ni desborda', async ({ page }) => {
   await page.goto(`${ORIGIN}/`)
-  for (const width of [1200, 1399, 1400]) {
+  for (const width of [1200, 1366, 1440, 1535, 1536]) {
     await page.setViewportSize({ width, height: 900 })
     const [nav, pill, actions] = await Promise.all(
       ['.site-nav', '.spill', '.site-hdr__act'].map(
@@ -128,8 +128,10 @@ test('desde 1200px la cabecera con «Entrar» no se pisa ni desborda', async ({ 
     )
     expect(nav.x + nav.width, `${width}px`).toBeLessThanOrEqual(pill.x)
     expect(pill.x + pill.width, `${width}px`).toBeLessThanOrEqual(actions.x)
-    // La búsqueda no baja de lo que pide «Buscar» con su atajo.
-    expect(pill.width, `${width}px`).toBeGreaterThanOrEqual(180)
+    // «Buscar» se lee siempre entero; el atajo sale desde que cabe a su lado.
+    const label = page.locator('.spill > span')
+    expect(await label.evaluate((el) => el.scrollWidth - el.clientWidth), `${width}px`).toBe(0)
+    await expect(page.locator('.spill kbd')).toBeVisible({ visible: width > 1200 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
   }
 })

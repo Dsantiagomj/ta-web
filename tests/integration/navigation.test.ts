@@ -10,6 +10,7 @@ import {
   RESTORE_DOFUS_TEXT,
   UPDATE_DOFUS_TEXT,
 } from '@/migrations/20261225_084800_navegacion_comunidad_fila'
+import { ADD_ALMANAX_ROW } from '@/migrations/20261229_042800_navegacion_almanax_fila'
 import { readNavigation } from '@/lib/site-copy/queries'
 import { seedSiteCopy } from '@/lib/site-copy/seed'
 import type { User } from '@/payload-types'
@@ -154,6 +155,7 @@ describe('lo que lee la web', () => {
       'checklists',
       'comunidad',
       'juegos',
+      'almanax',
       'mazmorras',
     ])
     expect(nav.sections[1]!.title).toBe('Las guías')
@@ -232,17 +234,69 @@ const OPEN = { clases: { soon: false }, mazmorras: { soon: false } }
 
 describe.each([
   {
+    key: 'almanax',
+    migration: ADD_ALMANAX_ROW,
+    place: 'delante de las que aún no tienen página',
+    order: [
+      'dofus',
+      'misiones',
+      'checklists',
+      'comunidad',
+      'juegos',
+      'almanax',
+      'clases',
+      'mazmorras',
+    ],
+    last: [
+      'misiones',
+      'dofus',
+      'checklists',
+      'comunidad',
+      'juegos',
+      'clases',
+      'mazmorras',
+      'almanax',
+    ],
+  },
+  {
     key: 'juegos',
     migration: ADD_GAMES_ROW,
     place: 'delante de las que aún no tienen página',
-    order: ['dofus', 'misiones', 'checklists', 'comunidad', 'juegos', 'clases', 'mazmorras'],
-    last: ['misiones', 'dofus', 'checklists', 'comunidad', 'clases', 'mazmorras', 'juegos'],
+    order: [
+      'dofus',
+      'misiones',
+      'checklists',
+      'comunidad',
+      'almanax',
+      'juegos',
+      'clases',
+      'mazmorras',
+    ],
+    last: [
+      'misiones',
+      'dofus',
+      'checklists',
+      'comunidad',
+      'almanax',
+      'clases',
+      'mazmorras',
+      'juegos',
+    ],
   },
   {
     key: 'comunidad',
     migration: ADD_COMMUNITY_ROW,
     place: 'delante de Juegos',
-    order: ['dofus', 'comunidad', 'juegos', 'misiones', 'checklists', 'clases', 'mazmorras'],
+    order: [
+      'dofus',
+      'comunidad',
+      'juegos',
+      'almanax',
+      'misiones',
+      'checklists',
+      'clases',
+      'mazmorras',
+    ],
     last: undefined,
   },
 ])('la fila de $key en lo que Torre ya guardó', ({ key, migration, place, order, last }) => {

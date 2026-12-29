@@ -141,6 +141,7 @@
   --color-sec-checklists: var(--t-sec-checklists);
   --color-sec-comunidad: var(--t-sec-comunidad);
   --color-sec-juegos: var(--t-sec-juegos);
+  --color-sec-almanax: var(--t-sec-almanax);
   --color-sec-clases: var(--t-sec-clases);
   --color-sec-mazmorras: var(--t-sec-mazmorras);
 
@@ -431,6 +432,7 @@
   --t-sec-checklists: #7fd6c2;
   --t-sec-comunidad: #8fb8f5;
   --t-sec-juegos: #f29ac0;
+  --t-sec-almanax: #dd9cf0;
   --t-sec-clases: #ef8a6a;
   --t-sec-mazmorras: #b99af2;
 }
@@ -446,6 +448,7 @@
   --t-sec-checklists: #17695a;
   --t-sec-comunidad: #2a5ba8;
   --t-sec-juegos: #9c2f68;
+  --t-sec-almanax: #872f9b;
   --t-sec-clases: #a23c22;
   --t-sec-mazmorras: #6a43b8;
 }
@@ -629,6 +632,7 @@
     --color-sec-checklists: var(--t-sec-checklists);
     --color-sec-comunidad: var(--t-sec-comunidad);
     --color-sec-juegos: var(--t-sec-juegos);
+    --color-sec-almanax: var(--t-sec-almanax);
     --color-sec-clases: var(--t-sec-clases);
     --color-sec-mazmorras: var(--t-sec-mazmorras);
     --color-section: var(--t-accent);

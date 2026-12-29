@@ -1,14 +1,12 @@
 // Las páginas propias de la web que no salen de una colección: las de la búsqueda (DESIGN.md,
-// Layout: Search) y los sitios de Comunidad (Layout: Header). Son el Almanax, los juegos, el planificador,
-// Premium, las novedades, el tablero y los intercambios. Solo lo usa el servidor: la cabecera
-// las recibe ya en su índice.
-import { almanaxStrings } from '@/components/almanax/strings'
+// Layout: Search) y los sitios de Comunidad (Layout: Header). Son los juegos, el planificador, Premium,
+// las novedades, el tablero y los intercambios. Solo lo usa el servidor: la cabecera las recibe
+// ya en su índice.
 import { boardPageStrings } from '@/components/board/page-strings'
 import { gameStrings } from '@/components/games/strings'
 import { newsStrings } from '@/components/news/strings'
 import { premiumStrings } from '@/components/premium/premium-strings'
 import { tradesPageStrings } from '@/components/trades/page-strings'
-import { ALMANAX_PATH } from '@/lib/almanax/path'
 import { boardEnabled } from '@/lib/board/flag'
 import { GAMES_PATH } from '@/lib/games/path'
 import { membersMode } from '@/lib/members/flags'
@@ -38,7 +36,6 @@ const page = (name: string, href: string): PageNavItem => ({ name, slug: href.sl
 export function ownPages(env: Env): PageNavItem[] {
   const open = plannerOpen(env)
   return [
-    page(almanaxStrings.title, ALMANAX_PATH),
     ...Object.entries(gameStrings.name).map(([game, name]) => page(name, `${GAMES_PATH}/${game}`)),
     ...(open ? [page(plannerStrings.title, PLANNER_HREF)] : []),
     ...(open && boardEnabled(env) ? [page(boardPageStrings.title, BOARD)] : []),
