@@ -6,6 +6,32 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ## Sin publicar
 
+## v1.39.0 (2026-12-29)
+
+Un release parcial: el Almanax sale de la rama `release/v1.39.0`. El resto de lo que ya está en `main` espera al siguiente.
+
+### Nuevo
+
+- **Almanax:** la página `/almanax`, con el bonus y la ofrenda de hoy, cuánto falta para que cambien y el calendario. El día es el de París, cada día tiene su enlace y su ofrenda se copia sin abrirlo. Los meses se piden de uno en uno a `GET /api/almanax/<mes>` ([#831](https://github.com/Dsantiagomj/ta-web/pull/831), [#833](https://github.com/Dsantiagomj/ta-web/pull/833)).
+- **Almanax:** un buscador de bonus por mazmorra, oficio, objeto o tipo, que descarga los días encontrados como archivo de calendario ([#831](https://github.com/Dsantiagomj/ta-web/pull/831)).
+- **Almanax:** la lista de ofrendas suma lo que piden los días elegidos, para un personaje, un servidor u otra cantidad. Lo elegido se guarda en el navegador y se borra al cerrar sesión ([#832](https://github.com/Dsantiagomj/ta-web/pull/832)).
+- **Almanax:** todo es gratis, con cuenta o sin ella. Solo «Encima del juego», que abre la lista en su ventana, pide Premium ([#848](https://github.com/Dsantiagomj/ta-web/pull/848)).
+- **Navegación:** «Almanax» es una sección del menú, con enlace directo. Dos migraciones la añaden a lo que ya estaba guardado en el panel ([#834](https://github.com/Dsantiagomj/ta-web/pull/834)).
+- **Datos del juego:** el refresco semanal trae los días del Almanax, un año por delante, a la colección `almanax-days`, y los iconos de sus ofrendas ([#830](https://github.com/Dsantiagomj/ta-web/pull/830)).
+
+### Mejoras
+
+- **Textos legales:** privacidad y cookies explican qué guarda la lista de ofrendas en el navegador ([#832](https://github.com/Dsantiagomj/ta-web/pull/832), [#848](https://github.com/Dsantiagomj/ta-web/pull/848)).
+
+### Arreglos
+
+- **Almanax:** «Traer ahora» y una corrección de Torre se ven al momento, y un día sin datos lo dice en vez de ofrecer otro intento ([#863](https://github.com/Dsantiagomj/ta-web/pull/863)).
+- **Menú del móvil:** al cerrar una sección alta, el botón pulsado vuelve a la vista en vez de quedar cortado arriba ([#834](https://github.com/Dsantiagomj/ta-web/pull/834)).
+
+### Interno
+
+- **Release:** un release puede salir de la rama `release/v<versión>` con solo una parte de `main`. El CI corre en ella y `release.yml` rechaza la rama de otra versión ([#862](https://github.com/Dsantiagomj/ta-web/pull/862)).
+
 ## v1.38.1 (2026-12-28)
 
 ### Arreglos
