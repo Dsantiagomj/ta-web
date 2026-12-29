@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 // --focus-width y la regla está en globals.css. El panel de Payload tiene el suyo en .scss.
 
 const sheets = readdirSync('src', { recursive: true, withFileTypes: true })
-  .filter((entry) => entry.isFile() && entry.name.endsWith('.css'))
+  .filter((entry) => entry.isFile() && /\.p?css$/.test(entry.name))
   .map((entry) => join(entry.parentPath, entry.name))
   .sort()
 
