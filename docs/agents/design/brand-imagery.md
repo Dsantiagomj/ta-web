@@ -100,6 +100,7 @@ Decided 2026-11-16 by Torre, from the full-page variant of the `/color/` prototy
 | Icons (items, monsters, achievements) | none | one width; the icon well fixes the size |
 
 - Changing a width or a format only affects new uploads. `pnpm media:sizes` generates what older records are missing (see `AGENTS.md`, Media).
+- **New art in `public/img` gets a new file name** (2026-12-29): browsers keep those files for a day by their URL (`src/lib/site/public-image-headers.ts`), so a drawing changed under its old name shows the old one to whoever already had it. That is how the home's hero went from the new still figure to the old animated one.
 - The `/sistema` catalog images are static files in `public/img/sistema`. Its screenshots have 480 and 800 widths made once by `scripts/build-catalog-images.ts`, so the catalog exercises `srcset` like real media; its icons keep one width.
 - `loading="lazy"` and `decoding="async"` on everything below the first screen; the LCP image gets `fetchpriority="high"` and no lazy loading.
 - Aspect ratios:

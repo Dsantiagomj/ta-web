@@ -1,10 +1,10 @@
 // Genera el hipermago del hero de la portada, Torrente-Arcano, el personaje de Torre, en
 // public/img/inicio (docs/agents/design/home.md, Hero):
-// - hipermago.avif: la figura quieta, al doble de lo que mide en un computador.
-// - hipermago-respira{,-chica}.webp: su bucle, que da dos vueltas (4,9 s) y se para.
+// - torrente-arcano.avif: la figura quieta, al doble de lo que mide en un computador.
+// - torrente-arcano-respira{,-chica}.webp: su bucle, que da dos vueltas (4,9 s) y se para.
 // Su animación sale de skin.souff.fr a 414 px de alto, que en una pantalla retina se ve borroso: cada
 // fotograma se agranda cuatro veces (upscale-figure.ts) y se reduce al tamaño de cada archivo.
-// Uso: node scripts/build-home-mage.ts <hipermago.webp> <carpeta de realesrgan-ncnn-vulkan>
+// Uso: node scripts/build-home-mage.ts <torrente-arcano.webp> <carpeta de realesrgan-ncnn-vulkan>
 import path from 'node:path'
 import sharp from 'sharp'
 
@@ -12,7 +12,9 @@ import { upscaleFigures, ZOOM } from './upscale-figure.ts'
 
 const [animation, upscaler] = process.argv.slice(2)
 if (!animation || !upscaler)
-  throw new Error('Uso: node scripts/build-home-mage.ts <hipermago.webp> <carpeta de realesrgan>')
+  throw new Error(
+    'Uso: node scripts/build-home-mage.ts <torrente-arcano.webp> <carpeta de realesrgan>',
+  )
 
 const at = (name: string) => path.resolve('public/img/inicio', name)
 
@@ -48,10 +50,13 @@ const figures = await Promise.all(
 
 /** El doble de los 31rem que mide en un computador (deal.css, --tall) y, para el móvil, la mitad. */
 const TALL = 992
-await sharp(figures[0]).resize({ height: TALL }).avif({ quality: 60 }).toFile(at('hipermago.avif'))
+await sharp(figures[0])
+  .resize({ height: TALL })
+  .avif({ quality: 60 })
+  .toFile(at('torrente-arcano.avif'))
 for (const [name, tall, quality] of [
-  ['hipermago-respira', TALL, 30],
-  ['hipermago-respira-chica', 480, 40],
+  ['torrente-arcano-respira', TALL, 30],
+  ['torrente-arcano-respira-chica', 480, 40],
 ] as const) {
   const wide = Math.round((BOX.width * tall) / BOX.height)
   const shots = await Promise.all(
