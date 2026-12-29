@@ -1,5 +1,5 @@
 // Restaurar una copia de seguridad desde su diálogo, en una checklist de pasos y en una de almas.
-import { keepApart, keepShared } from '@/lib/checklists/progress/apart'
+import { keepApart, keepShared } from '@/lib/checklists/progress/join'
 import { parseBackup, restoreTo } from '@/lib/checklists/progress/backup'
 import { sharedUntil } from '@/lib/checklists/progress/shared-until'
 import type { Progress } from '@/lib/checklists/progress/store'
