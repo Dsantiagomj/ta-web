@@ -203,6 +203,7 @@ Decided 2026-12-29 (prototype `guia-viva`); it replaces the end card of proposal
 - **Wide givers**: at most 14rem (26rem from 64rem), whole and at the right.
 - **What is missing is left out**: with no landscape of its own, the scene takes the guide's; a guide with no DofusDB quest has no question; with none of the three there is no ending.
 - **Motion**: the landscape settles from `scale(1.18)` as it comes up and the giver walks in 6rem from the right, both tied to the scroll (`animation-timeline: view()`), only where it is supported and without reduced motion.
+- **To the next page**: the title and the giver travel to the header of the next guide, and back with the browser's back button (`quest-title` and `quest-giver`, only during a «pagina» view transition, over `--duration-art`). No state is kept: the pieces of the ending carry the names while its link has the focus, and those of the header otherwise. `PageEnhancements` focuses the link on click, because Safari does not. Browsers without cross-document view transitions load the page as before.
 - **Print**: hidden.
 
 #### Achievement chain

@@ -140,6 +140,9 @@ export function PageEnhancements() {
 
     const onClick = (event: MouseEvent) => {
       const target = event.target instanceof Element ? event.target : null
+      // Safari no enfoca un enlace al pulsarlo, y su viaje a la otra guía depende del foco
+      // (quest-end.pcss).
+      target?.closest<HTMLElement>('.fin__next')?.focus({ preventScroll: true })
       if (wide.matches && target?.closest('details[data-sheet] > summary')) {
         event.preventDefault()
         return

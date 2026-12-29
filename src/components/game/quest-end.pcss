@@ -450,6 +450,46 @@ html:not([data-premium]) .qfin__prem {
   }
 }
 
+/* ---------- de una misión a la siguiente ---------- */
+
+/*
+ * El título y quien la da viajan hasta la cabecera de su guía (y de vuelta con la flecha de atrás).
+ * Cada nombre va en una sola pieza por página: en el final, si se sale por él, que es cuando el
+ * enlace tiene el foco; si no, en la cabecera.
+ */
+html:active-view-transition-type(pagina) {
+  .fin:has(.fin__next:focus) .fin__title,
+  .quest:not(:has(.fin__next:focus)) .qhead__title {
+    view-transition-name: quest-title;
+  }
+
+  .fin:has(.fin__next:focus) .fin__giver img,
+  .quest:not(:has(.fin__next:focus)) .giver img {
+    view-transition-name: quest-giver;
+  }
+}
+
+::view-transition-group(quest-title),
+::view-transition-group(quest-giver) {
+  animation-duration: var(--duration-art);
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(quest-giver),
+::view-transition-new(quest-giver) {
+  width: auto;
+  height: 100%;
+}
+
+/* El título cambia de tamaño y de líneas: se cruza deprisa, para no leerse doble. Y lo que solo está
+   en una de las dos páginas entra y sale con ella. */
+::view-transition-old(quest-title),
+::view-transition-new(quest-title),
+::view-transition-old(quest-giver):only-child,
+::view-transition-new(quest-giver):only-child {
+  animation-duration: var(--duration-fast);
+}
+
 @media print {
   .fin {
     display: none;
