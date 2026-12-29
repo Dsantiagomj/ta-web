@@ -4,6 +4,7 @@ import { join } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import * as boardKeys from '@/lib/browser-storage/board-keys'
 import * as keys from '@/lib/browser-storage/keys'
 import {
   jsonText,
@@ -124,7 +125,9 @@ describe('fuera de src/lib/browser-storage', () => {
   })
 
   it('nadie escribe a mano el nombre de una clave', () => {
-    const names = Object.values(keys).filter((value) => typeof value === 'string')
+    const names = Object.values({ ...keys, ...boardKeys }).filter(
+      (value) => typeof value === 'string',
+    )
     const written = files.filter((file) => {
       const text = code(file)
       return names.some((name) => text.includes(`'${name}'`) || text.includes(`"${name}"`))

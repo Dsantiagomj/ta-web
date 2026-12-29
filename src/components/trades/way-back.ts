@@ -1,7 +1,7 @@
 // El camino de vuelta de los intercambios (DESIGN.md, Soul trades): a la lista del Ocre, de la que se
 // salió con «Ver en grande» (src/components/board/return-way.ts).
 import { createReturnWay, type ReturnWay } from '@/components/board/return-way'
-import { TRADES_WAY_BACK_KEY } from '@/lib/browser-storage/keys'
+import { TRADES_WAY_BACK_KEY } from '@/lib/browser-storage/board-keys'
 
 import { TRADES_PATH } from './trades-url'
 import type { View } from './view'

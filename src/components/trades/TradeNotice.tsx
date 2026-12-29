@@ -1,5 +1,5 @@
 import { Ping } from '@/components/board/Ping'
-import { TRADES_SEEN_KEY } from '@/lib/browser-storage/keys'
+import { TRADES_SEEN_KEY } from '@/lib/browser-storage/board-keys'
 import type { MeTrade } from '@/lib/site/me'
 
 import { tradeNoticeStrings as s } from './notice-strings'

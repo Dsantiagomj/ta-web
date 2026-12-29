@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom'
 import { call } from '@/components/game/comments/call'
 import { StaticImg } from '@/components/site/StaticImg'
 import { showToast } from '@/components/ui/toast'
-import { BOARD_WAY_BACK_KEY } from '@/lib/browser-storage/keys'
+import { BOARD_WAY_BACK_KEY } from '@/lib/browser-storage/board-keys'
 import type { MeProfile } from '@/lib/site/me'
 
 import type { BoardPanelProps } from './BoardPanel'

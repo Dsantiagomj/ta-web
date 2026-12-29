@@ -1,4 +1,4 @@
-import { BOARD_SEEN_KEY } from '@/lib/browser-storage/keys'
+import { BOARD_SEEN_KEY } from '@/lib/browser-storage/board-keys'
 import type { MeAdded, MeReply } from '@/lib/site/me'
 
 import { boardHref } from './board-url'

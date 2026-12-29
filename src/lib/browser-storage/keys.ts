@@ -4,6 +4,9 @@
 //
 // Están en el navegador de cada lector: cambiar un nombre pierde lo que tenía guardado. Los fija
 // tests/unit/browser-storage-keys.test.tsx.
+//
+// Las del tablero y los intercambios van en ./board-keys.ts: este archivo viaja entero con quien usa
+// una sola clave, y /tablero va justa de JavaScript.
 
 /** El progreso de todas las checklists y misiones (checklists/progress/store.ts). */
 export const PROGRESS_KEY = 'ta-web:progress'
@@ -59,16 +62,6 @@ export const OVERLAY_SIZE_KEY = `${OVERLAY_PREFIX}:tamano`
 export const overlayStepKey = (slug: string) => `${OVERLAY_PREFIX}:${slug}`
 /** Hasta v1.24.0, la ventana se cerró agrandada (shot-window.ts). */
 export const OVERLAY_GROWN_KEY = `${OVERLAY_PREFIX}-agrandada`
-
-/** El tablero de anuncios: todas sus claves empiezan así, y se borran juntas al cerrar sesión. */
-export const BOARD_PREFIX = 'ta-web:tablero-'
-/** Lo escrito a medias y la vuelta al paso, en `sessionStorage`; el último aviso, en el navegador. */
-export const BOARD_DRAFTS_KEY = `${BOARD_PREFIX}borradores`
-export const BOARD_WAY_BACK_KEY = `${BOARD_PREFIX}vuelta`
-export const BOARD_SEEN_KEY = `${BOARD_PREFIX}aviso`
-/** Los intercambios de almas, con el mismo prefijo: la vuelta a la lista del Ocre y el último aviso. */
-export const TRADES_WAY_BACK_KEY = `${BOARD_PREFIX}intercambios-vuelta`
-export const TRADES_SEEN_KEY = `${BOARD_PREFIX}intercambios-aviso`
 
 /** La mejor partida de cada juego de /juegos en este navegador (components/games/best.ts). */
 export const GAMES_KEY = 'ta-web:juegos'

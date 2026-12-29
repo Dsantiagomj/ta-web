@@ -6,9 +6,9 @@
 // ese código no carga llaman a esto, que va con el botón. Si la sesión caduca sola, nadie eligió
 // salir y aquí no se llega; pulsar «Cerrar sesión» con ella caducada sí es elegirlo (AGENTS.md,
 // Members and progress).
+import { BOARD_PREFIX } from '@/lib/browser-storage/board-keys'
 import {
   ALMANAX_PLAN_KEY,
-  BOARD_PREFIX,
   CHECKLIST_SETTINGS_KEY,
   OVERLAY_PREFIX,
   PENDING_EMAIL_KEY,
