@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { newClient } from './fixtures/cuentas-api'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
-import { grantPremium } from './fixtures/cuentas-premium'
+import { doFirstStep, grantPremium } from './fixtures/cuentas-premium'
 import { publish, removePublished } from './fixtures/cuentas-tablero'
 import { formatDefects, lintLayout } from './layout-lint'
 import { seedGuide } from './seed/guides'
@@ -97,5 +97,42 @@ test('quien le contestó en el tablero sale en «Pendiente de ti» hasta que abr
       return pending.textContent()
     })
     .toContain('Todo al día.')
+  await context.close()
+})
+
+test('las aventuras dicen el porcentaje a todos y el paso exacto solo con Premium', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email, cookie } = await signedInBrowser(playwright, browser)
+  await page.goto('/cuenta')
+  await expect(page.getByRole('heading', { name: '¿Por dónde empieza Lin?' })).toBeVisible()
+
+  await doFirstStep(email, 'checklist-dofus-de-los-hielos')
+  const adventures = card(page, 'Las aventuras de Lin')
+  const story = adventures.getByRole('link', { name: /^Dofus de los Hielos/ })
+  const html = await (await page.goto('/cuenta'))!.text()
+  await expect(story).toContainText(/[\d,]+\s% hecho/)
+  await expect(story).toContainText('Seguir')
+  await expect(story).not.toContainText('paso')
+  // Ni en lo que se ve ni en lo que viaja con la página.
+  expect(html).not.toContain('#paso-')
+  expect(html).not.toMatch(/\\?"step\\?":/)
+
+  await grantPremium(email)
+  const owner = await newClient(playwright, { cookie })
+  const created = await owner.post('/api/personajes', {
+    data: { name: 'Kiwi', server: 'Tal Kasha', gender: 'm', breedId: 8 },
+  })
+  expect(created.status()).toBe(201)
+  await owner.dispose()
+  await page.reload()
+  await expect(story).toContainText('Seguir en el paso 2')
+  await expect(story).toHaveAttribute('href', '/checklist-dofus-de-los-hielos#paso-2')
+
+  // Con otro personaje, las suyas: el cambio llega sin recargar. Lo hace el botón de la cuenta.
+  await expect(page.getByRole('button', { name: /^Tu cuenta:/ })).toBeVisible()
+  await page.getByRole('button', { name: /^Jugar con Kiwi/ }).click()
+  await expect(page.getByRole('heading', { name: '¿Por dónde empieza Kiwi?' })).toBeVisible()
   await context.close()
 })

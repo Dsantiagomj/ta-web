@@ -6,6 +6,7 @@ export const roomStrings = {
     `Jugar con ${name}, ${breed}${server ? ` de ${server}` : ''}`,
   playing: (name: string, server: string | null) =>
     `Juegas con ${name}${server ? ` · ${server}` : ''}`,
+  letters: '¡Pío! Cartas para ti.',
   nobody: 'Todavía sin personaje',
   more: (rest: number) => `y ${rest} más`,
   unpicked: 'No se pudo cambiar de personaje. Recarga la página y prueba otra vez.',

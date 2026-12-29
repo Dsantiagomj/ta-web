@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { Resumen, type SummaryArt } from '@/components/members/resumen/Resumen'
+import { Resumen } from '@/components/members/resumen/Resumen'
 import type { MemberSummary } from '@/lib/members/summary'
 
 // «Resumen», la primera pestaña de /cuenta: sus tarjetas, sus candados y adónde llevan. Lo que dice
@@ -12,9 +12,10 @@ const { redirect, requireMember } = vi.hoisted(() => ({
   }),
   requireMember: vi.fn(),
 }))
-const { readMemberSummary, readPlaces, captureException } = vi.hoisted(() => ({
+const { readMemberSummary, readAdventures, loadChecklists, captureException } = vi.hoisted(() => ({
   readMemberSummary: vi.fn(),
-  readPlaces: vi.fn(),
+  readAdventures: vi.fn(),
+  loadChecklists: vi.fn(),
   captureException: vi.fn(),
 }))
 vi.mock('next/navigation', () => ({ redirect, notFound: vi.fn(), unstable_rethrow: vi.fn() }))
@@ -23,14 +24,13 @@ vi.mock('@/lib/members/require-member', () => ({
   requireMember,
   currentViewer: async () => ({ signedIn: true, memberId: 'm', premium: true }),
 }))
-vi.mock('@/app/(frontend)/site-data', () => ({ loadChecklists: vi.fn(async () => []) }))
+vi.mock('@/app/(frontend)/site-data', () => ({ loadChecklists }))
 vi.mock('@/lib/members/summary', async (original) => ({
   ...(await original<typeof import('@/lib/members/summary')>()),
   readMemberSummary,
 }))
 vi.mock('@/lib/members/viewer', () => ({ memberDb: async () => ({}) }))
-vi.mock('@/lib/board/places-cache', () => ({ readPlaces }))
-vi.mock('@/lib/trades/souls-cache', () => ({ readTradeSoulViews: async () => null }))
+vi.mock('@/lib/members/adventures', () => ({ readAdventures }))
 vi.mock('@sentry/nextjs', () => ({ captureException }))
 beforeEach(() => vi.clearAllMocks())
 
@@ -81,24 +81,18 @@ const ACTIVE = {
     },
   ],
 } as unknown as MemberSummary
-const image = { src: '/media/nidas.webp', width: 128, height: 128 }
-const ART: SummaryArt = {
-  targets: new Map([['dungeon:104', image]]),
-  souls: new Map(),
-  checklists: new Map(),
-}
 const html = (summary: MemberSummary, premium: boolean) =>
   renderToStaticMarkup(
-    <Resumen summary={summary} art={ART} premium={premium} profiles={['p-lin']} now={NOW} />,
+    <Resumen summary={summary} premium={premium} profiles={['p-lin']} now={NOW} />,
   )
-/** El texto y los enlaces de cada tarjeta, por su título. */
+/** El texto y los enlaces de cada parte, por su título; el de «Tu gente y tus guías», solo su nombre. */
 const cards = (markup: string) =>
   Object.fromEntries(
     markup
       .split('<section')
       .slice(1)
       .map((card) => [
-        /<h2[^>]*>([^<]*)/.exec(card)![1],
+        /<h[23][^>]*>([^<]*)/.exec(card)![1],
         {
           text: card.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '),
           links: [...card.matchAll(/href="([^"]*)"/g)].map((match) =>
@@ -113,6 +107,7 @@ describe('Resumen', () => {
     const found = cards(html(EMPTY, true))
     expect(Object.keys(found)).toEqual([
       'Pendiente de ti',
+      'Tu gente y tus guías',
       'Tablero',
       'Intercambio de almas',
       'Grupos',
@@ -149,15 +144,45 @@ describe('Resumen', () => {
   it('con el tablero y los intercambios apagados, sus tarjetas no están', () => {
     expect(Object.keys(cards(html({ ...EMPTY, board: null, trades: null }, true)))).toEqual([
       'Pendiente de ti',
+      'Tu gente y tus guías',
       'Grupos',
       'Guías guardadas',
     ])
   })
 
-  it('cada fila lleva la imagen del juego de lo suyo, o el icono de las misiones', () => {
-    const markup = html(ACTIVE, true)
-    expect(markup).toContain('src="/media/nidas.webp"')
-    expect(markup).toContain('src="/img/game/mision.webp"')
+  it('cada carta la trae quien escribe, de cuerpo entero; sin clase, alguien de su sitio', () => {
+    const reply = (head: string | null) =>
+      html(
+        {
+          ...EMPTY,
+          board: {
+            posts: [],
+            added: [],
+            replies: [
+              {
+                id: 'r',
+                post: 'post-1',
+                target: 'Rey Nidas',
+                profile: 'p-kiwi',
+                name: 'Kiwi',
+                head,
+                body: 'Hola',
+                at: '2027-01-15T11:00:00.000Z',
+              },
+            ],
+          },
+        },
+        true,
+      ).split('Tu gente y tus guías')[0]
+    expect(reply('/img/game/cabezas/yopuka-hombre.webp')).toContain(
+      'src="/img/game/cuerpos/yopuka-hombre.avif"',
+    )
+    expect(reply(null)).toContain('src="/img/inicio/pnj-nidas.avif"')
+  })
+
+  it('solo con cartas avisa a la sala, donde espera el tofu', () => {
+    expect(html(ACTIVE, true)).toContain('data-letters')
+    expect(html(EMPTY, true)).not.toContain('data-letters')
   })
 })
 
@@ -174,12 +199,38 @@ describe('/cuenta', () => {
     expect(requireMember).not.toHaveBeenCalled()
   }, 60_000)
 
-  it('si no se pueden leer las imágenes, se ve igual con el icono y se avisa', async () => {
-    const failure = new Error('sin destinos')
+  const PERSON = { id: 'p-lin', name: 'Lin', breedId: 5 }
+  const CHECKLIST = {
+    slug: 'checklist-nebuloso',
+    name: 'Dofus Nebuloso',
+    state: 'published',
+    href: '/checklist-nebuloso',
+  }
+
+  it('enseña por dónde va el principal, y lee sus aventuras con el Premium de la petición', async () => {
+    requireMember.mockResolvedValue({ profiles: [PERSON] })
+    readMemberSummary.mockResolvedValue(EMPTY)
+    loadChecklists.mockResolvedValue([CHECKLIST])
+    readAdventures.mockResolvedValue([{ slug: 'checklist-nebuloso', pct: 12.5, step: 3 }])
+    const page = renderToStaticMarkup(await open({})).replaceAll('\u00a0', ' ')
+    expect(readAdventures).toHaveBeenCalledWith(
+      {},
+      'p-lin',
+      expect.objectContaining({ premium: true }),
+      expect.any(Function),
+    )
+    expect(page).toContain('Las aventuras de Lin')
+    expect(page).toContain('12,5 % hecho')
+    expect(page).toContain('href="/checklist-nebuloso#paso-3"')
+  })
+
+  it('si no se pueden leer las aventuras, lo demás se ve igual y se avisa', async () => {
+    const failure = new Error('sin checklists')
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    requireMember.mockResolvedValue({ profiles: [] })
+    requireMember.mockResolvedValue({ profiles: [PERSON] })
     readMemberSummary.mockResolvedValue(ACTIVE)
-    readPlaces.mockRejectedValue(failure)
+    loadChecklists.mockResolvedValue([CHECKLIST])
+    readAdventures.mockRejectedValue(failure)
     const page = renderToStaticMarkup(await open({}))
     expect(page).toContain('Rey Nidas')
     expect(captureException).toHaveBeenCalledWith(failure, { tags: { area: 'resumen' } })

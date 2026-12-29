@@ -84,6 +84,11 @@ export function AccountRoom({
         <i className="mb-room__zaap" />
         <i className="mb-room__chest" />
         {shown.length === 0 && <i className="mb-room__spot" />}
+        {/* Lo que espera respuesta está en «Pendiente de ti»: el tofu solo lo señala. */}
+        <span className="mb-room__tofu" aria-hidden="true">
+          <span className="mb-room__voice">{s.letters}</span>
+          <StaticImg src="/img/entrar/tofu-izquierda.avif" loading="lazy" />
+        </span>
         <div role="group" aria-label={s.party}>
           {shown.map((one, at) => (
             <button
