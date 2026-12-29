@@ -461,6 +461,29 @@ html[data-member] .qhead__acts {
   margin-top: 1.25rem;
 }
 
+/* El sitio de «¿Con quién juegas?» (guide-who.css) hasta que llegan sus caras: con Premium y varios
+   personajes, y solo si hay misión que marcar. */
+html[data-premium][data-team]
+  .qhead--guide:has(.qhead__done)
+  .qhead__acts:not(:has(.play-now))::after {
+  content: '';
+  flex: 0 0 17rem;
+  height: 2.875rem;
+}
+
+/* Por debajo de este ancho van siempre en su propia fila, bajo los botones. */
+@media (max-width: 79.99rem) {
+  html[data-premium][data-team] .qhead--guide:has(.qhead__done) .qhead__acts {
+    min-height: 6.375rem;
+  }
+
+  html[data-premium][data-team]
+    .qhead--guide:has(.qhead__done)
+    .qhead__acts:not(:has(.play-now))::after {
+    flex-basis: 100%;
+  }
+}
+
 .qhead__acts .sv {
   margin: 0;
 }

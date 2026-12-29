@@ -8,6 +8,7 @@ type Page = {
   storedTheme?: string | null
   storageThrows?: boolean
   noticeClosed?: string | null
+  characters?: string | null
   /** Lo que dice el sistema (`prefers-color-scheme: light`); sin él, no hay matchMedia. */
   prefersLight?: boolean
 }
@@ -43,6 +44,7 @@ function run(page: Page) {
       if (key === 'ta-mode') return page.stored
       if (key === 'ta-theme') return page.storedTheme ?? null
       if (key === 'ta-web:notice-closed') return page.noticeClosed ?? null
+      if (key === 'ta-web:character') return page.characters ?? null
       return null
     },
   }
@@ -84,6 +86,17 @@ describe('modeScript', () => {
     expect(member('ta-theme=arcano; ta-premium=1')).toBe('')
     for (const cookie of ['', 'ta-member=0', 'ta-member=11', 'xta-member=1']) {
       expect(member(cookie), cookie).toBeUndefined()
+    }
+  })
+
+  it('con Premium y varios personajes marca data-team: la guía guarda sitio a sus caras', () => {
+    const team = (cookie: string, characters: string | null) =>
+      run({ cookie, stored: null, characters }).attributes['data-team']
+    const two = '{"v":1,"active":"a","list":[{"id":"a"},{"id":"b"}]}'
+    expect(team('ta-premium=1', two)).toBe('')
+    expect(team('ta-member=1', two)).toBeUndefined()
+    for (const other of [null, '{', '{"list":[{"id":"a"}]}']) {
+      expect(team('ta-premium=1', other), String(other)).toBeUndefined()
     }
   })
 

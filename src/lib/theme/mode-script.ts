@@ -8,7 +8,7 @@ import {
 } from './theme'
 import { PREMIUM_HINT_COOKIE } from './premium-themes'
 import { SESSION_HINT_COOKIE } from '../site/session-hint'
-import { NOTICE_CLOSED_KEY } from '../browser-storage/keys'
+import { CHARACTER_KEY, NOTICE_CLOSED_KEY } from '../browser-storage/keys'
 
 const allThemes = THEMES.join('|')
 const freeThemes = FREE_THEMES.join('|')
@@ -33,7 +33,9 @@ const freeThemes = FREE_THEMES.join('|')
 // cambia con la página abierta, mientras data-mode-pref siga diciendo «system».
 // Y marca data-notice-closed con el aviso de la portada que el visitante cerró: la regla que
 // llega con el aviso (noticeClosedStyle) lo esconde antes de pintarlo.
-// Sus dos catch van vacíos a propósito: sin acceso a localStorage no hay nada guardado que leer, y
+// Con la pista de Premium y dos o más personajes apuntados (character.ts), marca data-team: la guía
+// guarda el sitio de «¿Con quién juegas?», cuyas caras llegan con su isla.
+// Sus tres catch van vacíos a propósito: sin acceso a localStorage no hay nada guardado que leer, y
 // este script corre antes que Sentry.
 export const modeScript = `(function () {
   var d = document.documentElement;
@@ -67,6 +69,9 @@ export const modeScript = `(function () {
   var premium = /(?:^|; )${PREMIUM_HINT_COOKIE}=1(?:;|$)/.test(document.cookie);
   if (premium) d.setAttribute('data-premium', '');
   if (premium || /(?:^|; )${SESSION_HINT_COOKIE}=1(?:;|$)/.test(document.cookie)) d.setAttribute('data-member', '');
+  try {
+    if (premium && JSON.parse(localStorage.getItem('${CHARACTER_KEY}')).list.length > 1) d.setAttribute('data-team', '');
+  } catch (e) {}
   var theme = pick('${THEME_COOKIE}', '${allThemes}');
   if (theme && (premium || new RegExp('^(${freeThemes})$').test(theme))) d.setAttribute('data-theme', theme);
   try {

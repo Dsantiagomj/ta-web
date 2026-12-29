@@ -46,6 +46,7 @@ const PUBLIC: Stop[] = [
 const MEMBER: Stop[] = [
   [`/${seedGuide.slug}`],
   [`/${seedGuide.slug}`, press('Añadir nota'), 'nota'],
+  [`/${seedGuide.slug}`, press(/^Juegas con /), 'con quién juegas'],
   ['/', press(/Tu cuenta|Lin/), 'menú de la cuenta'],
   [checklist],
   [checklist, press(/grupo/i), 'grupo'],

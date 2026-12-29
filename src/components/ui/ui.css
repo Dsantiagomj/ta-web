@@ -276,6 +276,14 @@ dialog[open]::backdrop {
   background: color-mix(in srgb, var(--color-bg) 94%, transparent);
 }
 
+/* «¿Con quién juegas?» (guide-who.css) se abre junto a sus caras y no tapa la guía; en el móvil es
+   una hoja y sí. */
+@media (min-width: 48rem) {
+  .play::backdrop {
+    background: transparent;
+  }
+}
+
 /* La caja: entra subiendo 12px y sale más rápido de lo que entró. --dlg-w es su ancho. Sin hueco
    propio alrededor del contenido, para que un clic en ella sea un clic en el velo. */
 .dlg {

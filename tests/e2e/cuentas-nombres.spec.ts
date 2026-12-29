@@ -114,7 +114,7 @@ async function premiumWithLongNames(
   const owner = await newClient(playwright, { cookie: session.cookie })
   for (const name of [WIDE, MANY_WORDS]) {
     const created = await owner.post('/api/personajes', {
-      data: { name, server: 'Draconiros', gender: 'm', breedId: 9 },
+      data: { name, server: 'Tal Kasha', gender: 'm', breedId: 9 },
     })
     if (created.status() !== 201) throw new Error(`No se creó ${name}: ${created.status()}`)
   }
@@ -131,7 +131,7 @@ test('la guía de una misión, con el equipo de nombres largos, no se ensancha (
   for (const viewport of [PHONE, DESKTOP]) {
     await page.setViewportSize(viewport)
     await page.goto(`/${seedGuide.slug}`)
-    const group = page.getByRole('group', { name: 'Tus otros personajes' })
+    const group = page.getByRole('group', { name: 'Tus otros personajes en Tal Kasha' })
     await expect(group.getByRole('button', { name: new RegExp(`^${WIDE}:`) })).toBeVisible()
     await expectCleanLayout(page)
   }

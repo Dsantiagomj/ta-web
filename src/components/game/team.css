@@ -15,7 +15,7 @@
   font: 700 var(--text-xs) / 1 var(--font-ui);
 }
 
-/* ---------- la guía de una misión: una fila bajo «Hecha» ---------- */
+/* ---------- la guía de una misión: la fila del equipo (lo demás, en guide-who.css) ---------- */
 
 .tm-row {
   display: flex;
@@ -107,7 +107,6 @@
   color: var(--color-success);
 }
 
-.tm-all,
 .tm-pop__all {
   position: relative;
   min-height: 2.75rem;
@@ -117,10 +116,6 @@
   font: 700 var(--text-sm) / 1 var(--font-ui);
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-standard);
-}
-
-.tm-all[hidden] {
-  display: none;
 }
 
 /* ---------- logros y guías de Dofus: el resumen ---------- */
@@ -368,7 +363,6 @@
     background: var(--color-well);
   }
 
-  .tm-all:hover,
   .tm-pop__all:hover {
     background: color-mix(in oklab, var(--color-accent) 12%, transparent);
   }

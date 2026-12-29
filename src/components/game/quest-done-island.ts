@@ -5,8 +5,9 @@
 // pinta con el progreso del navegador, el mismo que usan las checklists.
 //
 // - La guía de una misión: `.qd[data-qdone]`, el botón «Marcar como hecha» del final de la guía
-//   con el personaje activo, la marca «✓ Hecha · personaje» junto al título (`.qhead__done`) y la
-//   barra fija del móvil (`.qdock`), que se esconde al llegar al final (`#fin`) o con la misión hecha.
+//   con el personaje activo, la marca «✓ Hecha · personaje» junto al título (`.qhead__done`), la
+//   barra fija del móvil (`.qdock`), que se esconde al llegar al final (`#fin`) o con la misión hecha,
+//   y tu cara en el mapa de la ruta. Si juegas con todo el equipo, lo que dice quest-team.ts.
 // - Sus prerrequisitos: `li.row[data-q]` en `.qhead__facts`, la marca de los ya hechos.
 // - Un logro y una guía de Dofus: `li.lq__item[data-q]`, un círculo por fila, y «3 de 10
 //   misiones hechas» sobre cada lista.
@@ -39,10 +40,15 @@ import { readState } from '@/lib/progress-sync/queue'
 
 import { dockHidden, endReached } from './quest-dock'
 import { questDoneStrings as s } from './quest-done-strings'
+import { onQuestTeam, questTeam } from './quest-team'
 
 const CHECK = '<svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg>'
 /** Lo que el servidor marca para la isla. */
 const MARKED = '[data-qdone], [data-q], .mt-who'
+/** Cuántas caras del equipo caben en el botón; si son más, la última deja su sitio a «+N». */
+const FACES = 4
+/** Las que caben en el móvil. */
+const FACES_NARROW = 2
 
 /** Las filas de la tarjeta de un Dofus: «12 34,35», las alternativas con comas. */
 const cardRows = (value: string) =>
@@ -123,6 +129,13 @@ export function startQuestDone(): void {
     })
   }
 
+  /** El botón de la guía: con el personaje activo o, si se juega con todos, con el equipo. */
+  const toggleGuide = (mark: QuestMark, name: string) => {
+    const team = questTeam()
+    if (team) team.toggle()
+    else toggle(mark, name)
+  }
+
   // ---------- lo que el servidor dejó en la página ----------
   const enhance = () => {
     for (const box of document.querySelectorAll<HTMLElement>('.qd[data-qdone]:not([data-qd])')) {
@@ -132,7 +145,7 @@ export function startQuestDone(): void {
       const name = questTitle(box)
       if (!button || mark.ids.length === 0) continue
       button.disabled = false
-      button.addEventListener('click', () => toggle(mark, name))
+      button.addEventListener('click', () => toggleGuide(mark, name))
     }
     for (const dock of document.querySelectorAll<HTMLElement>(
       '.qdock[data-qdock]:not([data-qd])',
@@ -142,7 +155,7 @@ export function startQuestDone(): void {
       const button = dock.querySelector<HTMLButtonElement>('.qdock__done')
       if (!button || mark.ids.length === 0) continue
       button.disabled = false
-      button.addEventListener('click', () => toggle(mark, questTitle(dock)))
+      button.addEventListener('click', () => toggleGuide(mark, questTitle(dock)))
     }
     watchEnd()
     for (const row of document.querySelectorAll<HTMLElement>('.qhead__facts li.row[data-q]')) {
@@ -205,23 +218,27 @@ export function startQuestDone(): void {
 
   // ---------- el estado, cada vez que cambia el progreso ----------
   const paint = () => {
+    const team = questTeam()
     for (const box of document.querySelectorAll<HTMLElement>('.qd[data-qd]')) {
-      const on = done(parseQuestMark(box.dataset.qdone!))
+      const on = team ? team.done : done(parseQuestMark(box.dataset.qdone!))
       const button = box.querySelector<HTMLButtonElement>('.qd__btn--on')
       const name = questTitle(box)
       if (!button) continue
       button.setAttribute('aria-pressed', String(on))
-      button.setAttribute('aria-label', on ? s.unmarkLabel(name) : s.markLabel(name))
-      button.querySelector('.qd__t')!.textContent = on ? s.done : s.mark
+      const label = on ? s.unmarkLabel(name) : s.markLabel(name)
+      button.setAttribute('aria-label', team ? team.label : label)
+      button.querySelector('.qd__t')!.textContent = team ? team.text : on ? s.done : s.mark
       paintWho(box.querySelector<HTMLElement>('.qd__who'))
     }
     // «✓ Hecha · Lin» junto al título, con la misión hecha, y la barra del móvil.
-    const questDone = [...document.querySelectorAll<HTMLElement>('.qd[data-qdone]')].some((box) =>
-      done(parseQuestMark(box.dataset.qdone!)),
-    )
+    const questDone =
+      team?.done ??
+      [...document.querySelectorAll<HTMLElement>('.qd[data-qdone]')].some((box) =>
+        done(parseQuestMark(box.dataset.qdone!)),
+      )
     for (const tag of document.querySelectorAll<HTMLElement>('.qhead__done')) {
       tag.hidden = !questDone
-      tag.querySelector('.qhead__done-t')!.textContent = s.tag(who?.name ?? null)
+      tag.querySelector('.qhead__done-t')!.textContent = team ? team.tag : s.tag(who?.name ?? null)
     }
     for (const dock of document.querySelectorAll<HTMLElement>('.qdock[data-qd]')) {
       const button = dock.querySelector<HTMLButtonElement>('.qdock__done')
@@ -230,6 +247,7 @@ export function startQuestDone(): void {
       paintWho(dock.querySelector<HTMLElement>('.qdock__who'))
       dock.toggleAttribute('data-off', dockHidden({ endReached: atEnd, done: questDone }))
     }
+    paintRoute()
     for (const row of document.querySelectorAll<HTMLElement>('.qhead__facts li.row[data-q]')) {
       const mark = row.querySelector<HTMLElement>('.qd-mini')
       if (mark) mark.hidden = !done(parseQuestMark(row.dataset.q!))
@@ -262,25 +280,54 @@ export function startQuestDone(): void {
     }
   }
 
-  /** La cabeza y el nombre del personaje activo; sin él (sin sincronizar), nada. */
+  const headOf = (src: string) => {
+    const img = document.createElement('img')
+    img.src = src
+    img.alt = ''
+    img.width = 28
+    img.height = 28
+    return img
+  }
+
+  /**
+   * Para quién se marca: la cabeza y el nombre del personaje activo (sin él, sin sincronizar, nada)
+   * o, con todo el equipo, las caras de a quién le falta y cuántos más son.
+   */
   const paintWho = (el: HTMLElement | null) => {
     if (!el) return
-    el.hidden = !who
-    if (!who) return
-    el.replaceChildren()
-    if (who.head) {
-      const img = document.createElement('img')
-      img.src = who.head
-      img.alt = ''
-      img.width = 28
-      img.height = 28
-      el.append(img)
-    }
+    const team = questTeam()
+    el.hidden = !team && !who
+    const faces = team?.faces ?? (who ? [who] : [])
+    const shown = faces.length > FACES ? FACES - 1 : FACES
+    const heads = faces.slice(0, shown).flatMap((c) => (c.head ? [headOf(c.head)] : []))
+    el.toggleAttribute('data-team', team !== null)
     const name = document.createElement('span')
-    name.textContent = who.name
-    // Un nombre largo se corta con puntos suspensivos; el title lo lleva entero (UX-05).
-    name.title = who.name
-    el.append(name)
+    if (who && !team) {
+      name.textContent = who.name
+      // Un nombre largo se corta con puntos suspensivos; el title lo lleva entero (UX-05).
+      name.title = who.name
+    }
+    const more = (seen: number, css: string) => {
+      if (!team || faces.length <= seen) return []
+      const count = document.createElement('span')
+      count.className = css
+      count.textContent = `+${faces.length - seen}`
+      return [count]
+    }
+    // En el móvil caben menos caras, con su propia cuenta (guide-who.css).
+    el.replaceChildren(
+      ...heads,
+      ...(name.textContent ? [name] : []),
+      ...more(shown, 'qd__more'),
+      ...more(FACES_NARROW, 'qd__more qd__more--narrow'),
+    )
+  }
+
+  /** En el mapa de la ruta vas tú; con todo el equipo, el primero al que le falta. */
+  const paintRoute = () => {
+    const you = document.querySelector<HTMLImageElement>('.qroute__you img')
+    const src = (questTeam()?.faces[0] ?? who)?.head
+    if (you && src && you.getAttribute('src') !== src) you.src = src
   }
 
   // El final de la guía (`#fin`): la barra del móvil se esconde mientras se ve o ya se pasó.
@@ -330,6 +377,7 @@ export function startQuestDone(): void {
     paint()
   }
   onCharacterChange(reread)
+  onQuestTeam(paint)
 }
 
 /** «3 de 10 misiones hechas», su barra y su porcentaje. */

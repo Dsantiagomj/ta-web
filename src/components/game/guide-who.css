@@ -1,0 +1,836 @@
+/* DESIGN.md, Who you play with (S10, S11). Llega con la isla (guide-who.ts), solo con sesión Premium
+   y dos o más personajes: no suma ninguna hoja a las guías. */
+
+/* ---------- las caras, junto a los botones de la cabecera: sin caja, porque dicen cómo va ---------- */
+
+.play-now {
+  display: flex;
+  /* Pide lo justo para no saltar de línea y crece hasta lo que ocupan sus caras y su texto. */
+  flex: 1 1 17rem;
+  align-items: center;
+  gap: 0.625rem;
+  max-width: max-content;
+  min-height: 2.875rem;
+  margin-left: 0.5rem;
+  padding: 0 0.5rem;
+  border-radius: 0.625rem;
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-press) var(--ease-out);
+}
+
+.play-now__f {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.play-now__h {
+  display: grid;
+  width: 2.125rem;
+  height: 2.125rem;
+  margin-left: -0.375rem;
+  border: 2px solid var(--color-bg);
+  border-radius: 50%;
+  background: var(--color-well);
+  overflow: hidden;
+}
+
+.play-now__h:first-child {
+  margin-left: 0;
+}
+
+.play-now__h .tm-face {
+  width: 100%;
+  height: 100%;
+}
+
+.play-now__h:not([data-done], [data-you]) .tm-face {
+  filter: grayscale(1);
+  opacity: 0.8;
+}
+
+.play-now__h[data-you] {
+  z-index: 1;
+  width: 2.625rem;
+  height: 2.625rem;
+  border-color: var(--color-ink);
+}
+
+.play-now__h[data-done] {
+  border-color: var(--color-success);
+}
+
+.play-now__more {
+  margin-left: 0.375rem;
+  color: var(--color-ink-2);
+  font: 600 var(--text-sm) / 1 var(--font-ui);
+}
+
+.play-now__t {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.play-now__t > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.play-now__t b {
+  max-width: 16rem;
+  font: 700 1rem / 1.25 var(--font-ui);
+}
+
+.play-now__t small {
+  color: var(--color-ink-2);
+  font: 500 var(--text-sm) / 1.25 var(--font-ui);
+}
+
+.play-now__t em,
+.play-now[data-all] b {
+  color: var(--color-success);
+  font-style: normal;
+}
+
+.play-now__c {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate var(--duration-base) var(--ease-out);
+}
+
+.play-now[aria-expanded='true'] .play-now__c {
+  rotate: 180deg;
+}
+
+/* Donde no siempre cabe junto a los botones, va siempre debajo: así su sitio no cambia al llegar. */
+@media (max-width: 79.99rem) {
+  .qhead__acts:has(.play-now)::after {
+    content: '';
+    flex: 0 0 100%;
+    order: 1;
+  }
+
+  .play-now {
+    flex: 0 1 auto;
+    order: 2;
+    max-width: 100%;
+    margin: -0.625rem 0 0;
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .play-now {
+    flex: 1 0 100%;
+    padding: 0;
+  }
+
+  .play-now__c {
+    margin-left: auto;
+  }
+}
+
+/* ---------- el final de la guía: el botón, «Cambiar de personaje» y la fila del equipo ---------- */
+
+.fin .qd:has(> .play-change) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.fin .qd > :is(.tm-row, .qd__note) {
+  flex: 1 0 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+:is(.qd__who, .qdock__who)[data-team] img + img {
+  margin-left: -0.75rem;
+}
+
+.qd__more--narrow {
+  display: none;
+}
+
+@media (max-width: 47.99rem) {
+  :is(.qd__who, .qdock__who)[data-team]
+    :is(img:nth-of-type(n + 3), .qd__more:not(.qd__more--narrow)) {
+    display: none;
+  }
+
+  .qd__more--narrow {
+    display: inline;
+  }
+
+  .fin .qd__btn:has(> .qd__who[data-team]) {
+    gap: 0.5rem;
+    padding: 0 0.375rem 0 0.625rem;
+    font-size: var(--text-sm);
+  }
+
+  .qd__who[data-team] {
+    margin-left: 0;
+    padding-right: 0.5rem;
+    gap: 0.25rem;
+  }
+}
+
+/* Sin sitio para las caras, quién falta lo dice la fila de abajo. */
+@media (max-width: 23rem) {
+  .qd__who[data-team] {
+    display: none;
+  }
+}
+
+.play-change {
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border-radius: 0.5rem;
+  color: var(--color-ink);
+  font: 600 1rem / 1 var(--font-ui);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.fin .tm-row {
+  margin-top: 0.75rem;
+}
+
+.fin .tm-row[hidden],
+.play-change[hidden] {
+  display: none;
+}
+
+.fin .tm-row__lbl {
+  flex-basis: 100%;
+  color: var(--color-ink-2);
+}
+
+.fin .tm-row__lbl small {
+  margin-left: 0.375rem;
+  font: 500 var(--text-sm) / 1.3 var(--font-ui);
+  white-space: nowrap;
+}
+
+.fin .tm-pj {
+  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+}
+
+.fin .tm-pj[aria-pressed='true'] {
+  background: color-mix(in oklab, var(--color-success) 16%, var(--color-surface));
+}
+
+.play-change--all {
+  padding: 0 1rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+}
+
+/* ---------- el mapa: contigo van los que aún la tienen que hacer ---------- */
+
+.qroute__van {
+  display: none;
+}
+
+@supports (animation-timeline: view()) {
+  @media (min-width: 80rem) and (prefers-reduced-motion: no-preference) {
+    .qroute__van {
+      position: absolute;
+      top: 37%;
+      left: 50%;
+      display: block;
+      isolation: isolate;
+      pointer-events: none;
+    }
+
+    .qroute__van span {
+      position: absolute;
+      display: grid;
+      place-content: center;
+      width: 2.125rem;
+      height: 2.125rem;
+      margin: -2.75rem 0 0 -1.0625rem;
+      border: 2px solid var(--route-ink);
+      border-radius: 50%;
+      background: var(--color-surface);
+      overflow: hidden;
+      color: var(--color-ink);
+      font: 700 var(--text-sm) / 1 var(--font-ui);
+      transform: translateX(var(--van-x));
+    }
+
+    .qroute__van span:nth-child(1) {
+      --van-x: -2.5rem;
+    }
+
+    .qroute__van span:nth-child(2) {
+      --van-x: 2.5rem;
+    }
+
+    .qroute__van span:nth-child(3) {
+      --van-x: -4.25rem;
+      z-index: -1;
+    }
+
+    .qroute__van span:nth-child(4) {
+      --van-x: 4.25rem;
+      z-index: -1;
+    }
+
+    .qroute__van .tm-face {
+      width: 100%;
+      height: 100%;
+      background: none;
+    }
+  }
+}
+
+/* ---------- el selector: los personajes por servidor, con el paisaje de la misión arriba ---------- */
+
+.play {
+  position: fixed;
+  inset: var(--play-y, 0) auto auto var(--play-x, 0);
+  width: max-content;
+  min-width: min(22rem, 100vw);
+  max-width: min(39.75rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-dialog);
+  color: var(--color-ink);
+  opacity: 0;
+  transform: translateY(-0.25rem) scale(0.98);
+  transform-origin: 2rem 0;
+  pointer-events: none;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out),
+    overlay var(--duration-base) allow-discrete,
+    display var(--duration-base) allow-discrete;
+}
+
+.play[open] {
+  display: grid;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+@starting-style {
+  .play[open] {
+    opacity: 0;
+    transform: translateY(-0.25rem) scale(0.98);
+  }
+}
+
+.play__box {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  isolation: isolate;
+}
+
+.play[data-many] {
+  width: min(39.75rem, calc(100vw - 1.5rem));
+  height: min(clamp(31rem, 100dvh - 25.25rem, 36rem), calc(100dvh - 1.5rem));
+}
+
+.play[data-many] .play__box {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.play__land {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 8rem;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 20%, transparent);
+}
+
+.play__land img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 80% 40%;
+}
+
+.play__land::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-surface) 90%, transparent) 30%,
+    color-mix(in srgb, var(--color-surface) 35%, transparent)
+  );
+}
+
+.play__title {
+  margin: 0;
+  padding: 1rem 1.25rem 0.625rem;
+  font: 700 1.375rem / 1.2 var(--font-ui);
+}
+
+.play__top {
+  padding: 0 1.25rem 0.75rem;
+}
+
+.play__search {
+  position: relative;
+  display: block;
+}
+
+.play__search svg {
+  position: absolute;
+  top: 0.875rem;
+  left: 0.875rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: var(--color-ink-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.play__search input {
+  width: 100%;
+  height: 3rem;
+  padding: 0 0.875rem 0 2.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-ink) 45%, transparent);
+  border-radius: 0.625rem;
+  background: var(--color-well);
+  color: var(--color-ink);
+  font: 500 1rem / 1 var(--font-ui);
+}
+
+.play__search input::placeholder {
+  color: var(--color-ink-2);
+  opacity: 1;
+}
+
+.play__list {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem 1.75rem;
+  padding: 0 1.25rem 0.625rem;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.play[data-many] .play__list {
+  display: block;
+  padding-bottom: 0;
+}
+
+.play__found {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.play__part {
+  min-width: 0;
+}
+
+.play__server {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  margin: 0 0 0.375rem;
+  font: 700 1rem / 1.3 var(--font-ui);
+}
+
+.play__count {
+  overflow: hidden;
+  color: var(--color-ink-2);
+  font: 500 var(--text-sm) / 1.3 var(--font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.play__pjs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem;
+  margin-left: -0.375rem;
+}
+
+.play__pj {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.4375rem;
+  width: 3.9375rem;
+  padding: 0.4375rem 0 0.5625rem;
+  border-radius: 0.75rem;
+  color: var(--color-ink-2);
+  font: 600 var(--text-sm) / 1.2 var(--font-ui);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.play__pj:focus-visible {
+  outline-offset: calc(var(--focus-width) * -1);
+}
+
+.play__pj[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--color-btn) 20%, var(--color-surface));
+  color: var(--color-ink);
+}
+
+.play__face {
+  position: relative;
+  display: block;
+  width: 3.125rem;
+  height: 3.125rem;
+  border-radius: 50%;
+  background: var(--color-well);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+/* El aro del elegido entra con opacity y transform. */
+.play__face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 0.28125rem var(--color-btn);
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+.play__pj[aria-pressed='true'] .play__face::after {
+  opacity: 1;
+  transform: none;
+}
+
+.play__pj:active .play__face {
+  transform: scale(0.94);
+}
+
+.play__face .tm-face {
+  width: 100%;
+  height: 100%;
+  background: none;
+}
+
+.play__face[data-team] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  place-items: center;
+  padding: 0.3125rem;
+}
+
+.play__face[data-team] .tm-face {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* El visto: aparece al marcarla, por encima del aro. */
+.play__face i {
+  position: absolute;
+  z-index: 1;
+  right: -0.1875rem;
+  bottom: -0.1875rem;
+  display: grid;
+  box-sizing: content-box;
+  place-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-success);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-slow) var(--ease-out);
+}
+
+.play__pj[data-done] .play__face i {
+  opacity: 1;
+  transform: none;
+}
+
+.play__face i svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: none;
+  stroke: var(--color-bg);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.play__n {
+  max-width: 100%;
+  padding-inline: 0.125rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.play__n small {
+  display: block;
+  overflow: hidden;
+  margin-top: 0.125rem;
+  color: var(--color-ink-2);
+  font: 500 var(--text-xs) / 1.2 var(--font-ui);
+  text-overflow: ellipsis;
+}
+
+.play__pjs--recent .play__pj {
+  width: 4.5rem;
+}
+
+.play[data-many] .play__part:first-child {
+  margin-bottom: 0.75rem;
+}
+
+.play__fold,
+button.play__row {
+  width: auto;
+  margin: 0 -1.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+
+button.play__row {
+  width: calc(100% + 2.5rem);
+}
+
+.play__row {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr) auto 1rem;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  min-height: 3.125rem;
+  padding: 0 1.25rem;
+  color: var(--color-ink);
+  font: 700 1rem / 1.3 var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.play__row:focus-visible {
+  outline-offset: calc(var(--focus-width) * -1);
+}
+
+button.play__row[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--color-btn) 20%, var(--color-surface));
+}
+
+/* Con su servidor abierto, el nombre se queda arriba mientras se baja por sus personajes. */
+.play__fold > .play__row {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: var(--color-surface);
+}
+
+.play__fold .play__pjs {
+  margin-left: 0;
+  padding: 0.125rem 0.875rem 0.875rem;
+}
+
+.play__peek {
+  display: flex;
+  justify-content: end;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.play__fold[open] .play__peek {
+  opacity: 0;
+}
+
+.play__peek .tm-face {
+  width: 1.75rem;
+  height: 1.75rem;
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+
+.play__peek .tm-face + .tm-face {
+  margin-left: -0.5rem;
+}
+
+.play__foot {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3.125rem;
+  padding: 0.375rem 1.25rem;
+  background: var(--color-raised);
+  color: var(--color-ink);
+  font: 700 1rem / 1.2 var(--font-ui);
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.play__foot:disabled {
+  cursor: default;
+}
+
+.play__foot:focus-visible {
+  outline-offset: calc(var(--focus-width) * -1);
+}
+
+.play__foot .qd__ck {
+  border-color: var(--color-ink-2);
+}
+
+.play__foot[aria-pressed='true'] .qd__ck {
+  border-color: var(--color-success);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .play-now:hover {
+    background: color-mix(in srgb, var(--color-bg) 60%, transparent);
+  }
+
+  .play__pj:not([aria-pressed='true']):hover,
+  .play__row:not([aria-pressed='true']):hover {
+    background: var(--color-raised);
+    color: var(--color-ink);
+  }
+
+  .play__foot:not(:disabled):hover {
+    background: color-mix(in srgb, var(--color-btn) 18%, var(--color-raised));
+  }
+}
+
+/* En el móvil, una hoja desde abajo. */
+@media (max-width: 47.99rem) {
+  .play,
+  .play[data-many] {
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 88dvh;
+    border-width: 1px 0 0;
+    border-radius: 1.25rem 1.25rem 0 0;
+    opacity: 1;
+    transform: translateY(100%);
+  }
+
+  .play[data-many] {
+    height: 88dvh;
+  }
+
+  .play[open] {
+    transform: none;
+  }
+
+  @starting-style {
+    .play[open] {
+      opacity: 1;
+      transform: translateY(100%);
+    }
+  }
+
+  /* El aviso de «hecha», por encima del pie de la hoja. */
+  body:has(.play[open]) {
+    --toast-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .play__foot {
+    min-height: calc(3.75rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(0.375rem + env(safe-area-inset-bottom));
+  }
+
+  .play__pjs {
+    column-gap: 0.25rem;
+  }
+}
+
+/* Los últimos con los que se jugó van en una fila. */
+@media (max-width: 34rem) {
+  .play__pjs--recent {
+    gap: 0;
+    justify-content: space-between;
+  }
+
+  .play__pjs--recent .play__pj {
+    width: 4.375rem;
+  }
+
+  .play__pjs--recent > :nth-child(n + 6),
+  .play__peek > :nth-child(n + 3) {
+    display: none;
+  }
+
+  .play__row {
+    grid-template-columns: minmax(5.75rem, auto) minmax(0, 1fr) auto 1rem;
+  }
+}
+
+@media (max-width: 23rem) {
+  .play__pjs--recent > :nth-child(n + 5),
+  .play__fold .play__peek {
+    display: none;
+  }
+
+  .play-now__h {
+    margin-left: -0.625rem;
+  }
+}
+
+/* A quien la acaba de hacer le salta la cara, uno detrás de otro. */
+@media (prefers-reduced-motion: no-preference) {
+  .play-now__h[data-fresh],
+  .fin .tm-pj[data-fresh] {
+    animation: play-fresh var(--duration-slow) var(--ease-out) calc(var(--turn, 0) * 40ms) backwards;
+  }
+
+  .play-now:active {
+    transform: scale(0.97);
+  }
+}
+
+@keyframes play-fresh {
+  from {
+    opacity: 0.5;
+    transform: scale(0.86);
+  }
+
+  55% {
+    transform: scale(1.06);
+  }
+}
