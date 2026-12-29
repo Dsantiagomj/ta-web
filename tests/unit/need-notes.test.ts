@@ -126,3 +126,19 @@ describe('la cantidad se lee con «x», «×» o «X»', () => {
     expect(needNote('2 Xelores')).toEqual({ label: '2 Xelores', combat: false })
   })
 })
+
+describe('un combate se reconoce por «Combate» o por «Lucha»', () => {
+  it.each([
+    ['2 × Luchas realizables en grupo.', 2, 'Luchas realizables en grupo'],
+    ['1 x Lucha de oleadas realizable en grupo.', 1, 'Lucha de oleadas realizable en grupo'],
+    ['1 x lucha contra un black wabbit cualquiera.', 1, 'lucha contra un black wabbit cualquiera'],
+    ['1 x Combate (solo).', 1, 'Combate (solo)'],
+  ])('«%s» es un combate', (line, quantity, label) => {
+    expect(needNote(line)).toEqual({ quantity, label, combat: true })
+  })
+
+  it('una línea que solo menciona una lucha no lo es', () => {
+    expect(needNote('3 x Srams (si pierdes la lucha, la misión sigue).').combat).toBe(false)
+    expect(needNote('1 x Luchador de papel').combat).toBe(false)
+  })
+})
