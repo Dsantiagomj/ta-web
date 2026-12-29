@@ -5,6 +5,7 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 
 import { searchPageHeaders } from './src/lib/site/edge-cache'
+import { panelThemeHints } from './src/lib/site/panel-theme-hints'
 import { publicImageHeaders } from './src/lib/site/public-image-headers'
 import { readerHeaders } from './src/lib/site/reader-headers'
 import { securityHeaders } from './src/lib/site/security-headers'
@@ -73,11 +74,14 @@ const nextConfig: NextConfig = {
   },
 }
 
+// withPayload, con la pregunta del tema del sistema solo en /admin (src/lib/site/panel-theme-hints.ts).
+const payloadConfig = panelThemeHints(withPayload(nextConfig, { devBundleServerPackages: false }))
+
 const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN?.trim() || undefined
 
 // Sentry solo en el servidor (src/instrumentation.ts). Sin SENTRY_AUTH_TOKEN no se suben
 // mapas de código: el build no habla con Sentry y no hace falta ninguna variable suya.
-const config = withSentryConfig(withPayload(nextConfig, { devBundleServerPackages: false }), {
+const config = withSentryConfig(payloadConfig, {
   org: 'dsmjdev',
   project: 'ta-web',
   sentryUrl: 'https://us.sentry.io',

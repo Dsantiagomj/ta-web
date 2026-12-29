@@ -215,4 +215,16 @@ test('los scripts de /_next/static solo llevan nosniff @smoke', async ({ request
   expect(headers['permissions-policy']).toBeUndefined()
   expect(headers['content-security-policy']).toBeUndefined()
   expect(headers['x-powered-by']).toBeUndefined()
+  expect(headers['accept-ch']).toBeUndefined()
+  expect(headers['critical-ch']).toBeUndefined()
+})
+
+// Payload pregunta el tema del sistema con `Critical-CH` en todas las rutas, y Chrome responde
+// tirando la página y pidiéndola otra vez (src/lib/site/panel-theme-hints.ts).
+test('una página se pide una sola vez, sin la vuelta extra de Critical-CH @smoke', async ({
+  page,
+}) => {
+  const response = await page.goto('/')
+  expect(response?.headers()['critical-ch']).toBeUndefined()
+  expect(response?.request().redirectedFrom()).toBeNull()
 })
