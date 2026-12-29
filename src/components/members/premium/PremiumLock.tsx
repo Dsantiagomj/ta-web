@@ -36,7 +36,7 @@ export function PremiumLock({
           </span>
           <span>{children}</span>
         </p>
-        { }
+        {/* `<a>` y no `Link`: carga entera a propósito (DESIGN.md, Motion) */}
         <a className="mb-btn mb-btn--secondary" href={PREMIUM_HREF}>
           {premiumStrings.seePremium}
         </a>
@@ -49,8 +49,7 @@ export function PremiumLock({
         <LockIcon />
       </span>
       <span>
-        {children}{' '}
-        { }
+        {children} {/* `<a>` y no `Link`: carga entera a propósito (DESIGN.md, Motion) */}
         <a href={PREMIUM_HREF}>{premiumStrings.seePremium}</a>
       </span>
     </p>
