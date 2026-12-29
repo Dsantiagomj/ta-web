@@ -110,7 +110,7 @@ describe('las paletas de theme.css', () => {
     expect(palette['amakna-dark']).toMatchObject({
       bg: '#14110e',
       accent: '#b5e04a',
-      bar: '#000000',
+      bar: '#14110e',
     })
     expect(palette['arcano-light']).toMatchObject({ bg: '#f3f1fa', btn: '#0a6a85' })
     expect(palette['bonta-dark']).toMatchObject({ bg: '#0e1320', chip: '#2f3b57' })

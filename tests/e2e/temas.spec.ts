@@ -422,7 +422,7 @@ test.describe('selector de tema', () => {
     await expect(picker(page)).toBeFocused()
   })
 
-  test('la muestra marcada lleva un aro y enseña la barra y el fondo del tema', async ({
+  test('la muestra marcada lleva un aro y enseña el fondo y las pastillas del tema', async ({
     page,
   }) => {
     await open(page)
@@ -435,15 +435,15 @@ test.describe('selector de tema', () => {
         .evaluate((el) => getComputedStyle(el).boxShadow)
     expect(await ring('Amakna')).not.toBe('none')
     expect(await ring('Bonta')).toBe('none')
-    // El trozo del fondo de la página, abajo: no es el color de la barra.
+    // La franja de abajo, del color de sus pastillas: no es el del fondo.
     const colors = await premiumMenu(page)
       .getByRole('menuitemradio', { name: 'Bonta' })
       .locator('.tp-sw')
       .evaluate((el) => ({
-        bar: getComputedStyle(el).backgroundColor,
-        bg: getComputedStyle(el, '::after').backgroundColor,
+        bg: getComputedStyle(el).backgroundColor,
+        chip: getComputedStyle(el, '::after').backgroundColor,
       }))
-    expect(colors.bg).not.toBe(colors.bar)
+    expect(colors.chip).not.toBe(colors.bg)
   })
 
   test('las muestras siguen el modo', async ({ page }) => {
@@ -512,10 +512,7 @@ test.describe('color de la barra del navegador', () => {
     ])
     const page = await context.newPage()
     await page.goto(url)
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
-      'content',
-      /^#000(000)?$/,
-    )
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#14110e')
     await context.close()
   })
 
@@ -530,10 +527,7 @@ test.describe('color de la barra del navegador', () => {
       premiumHint(baseURL),
     ])
     await open(page)
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
-      'content',
-      /^#(fff|ffffff)$/,
-    )
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f2f5fb')
   })
 
   test('sin cookies es la barra de Amakna oscuro, y sigue al interruptor de modo', async ({
@@ -541,11 +535,10 @@ test.describe('color de la barra del navegador', () => {
   }) => {
     await open(page)
     const meta = page.locator('meta[name="theme-color"]')
-    // El CSS compilado puede acortar el negro a #000: los dos son el mismo color.
-    await expect(meta).toHaveAttribute('content', /^#000(000)?$/)
+    await expect(meta).toHaveAttribute('content', '#14110e')
     await picker(page).click()
     await modeSwitch(page).click()
     await expect(page.locator('html')).toHaveAttribute('data-mode', 'light')
-    await expect(meta).toHaveAttribute('content', '#fffdf8')
+    await expect(meta).toHaveAttribute('content', '#f5f0e6')
   })
 })

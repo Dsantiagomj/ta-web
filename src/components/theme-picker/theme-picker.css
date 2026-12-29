@@ -3,8 +3,8 @@
  * (https://ta-prototipos.netlify.app/cabecera/): un botón de icono (.ib, un engranaje de trazo,
  * sin borde ni flecha) que gira 45° al pasar el ratón y se queda a 90° mientras está abierto.
  * Su desplegable lleva la fila «Modo» con el interruptor de huevos (mode-toggle.css) y los
- * temas gratis como muestras en una fila: la barra del tema con el sombrero en su acento y un
- * trozo de su fondo abajo (la muestra lleva su propio data-theme y data-mode, así que sus
+ * temas como muestras, los gratis en una fila y los de Premium en otra: el fondo del tema con el sombrero en su acento y una
+ * franja del color de sus pastillas abajo (la muestra lleva su propio data-theme y data-mode, así que sus
  * tokens se resuelven solos). Por debajo de 768px el desplegable es un panel fijo bajo la
  * cabecera. Lo importa site.css: sin una hoja más (tests/e2e/hojas-de-estilo.spec.ts).
  */
@@ -250,21 +250,21 @@ html[data-premium] .tp-lock {
   border: 1px solid var(--color-line);
   border-radius: 0.625rem;
   background: var(--color-bar);
-  /* El emblema entero, como en el logo: el glifo se recorta con el color de la barra. */
+  /* El emblema entero, como en el logo: el glifo se recorta con el color del fondo. */
   --emblem-cut: var(--color-bar);
   transition:
     box-shadow var(--duration-fast) var(--ease-standard),
     transform var(--duration-press) var(--ease-out);
 }
 
-/* El fondo de la página asoma abajo: la muestra enseña la barra y el fondo juntos. */
+/* La franja de abajo: el color de las pastillas del tema. */
 .tp-sw::after {
   content: '';
   position: absolute;
   inset: auto 0 0;
   height: 32%;
   border-radius: 0 0 0.5625rem 0.5625rem;
-  background: var(--color-bg);
+  background: var(--color-chip);
 }
 
 .tp-sw svg {
