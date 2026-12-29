@@ -58,6 +58,11 @@ const nextConfig: NextConfig = {
   },
   turbopack: {
     root: path.resolve(dirname),
+    rules: {
+      // `import css from './x.pcss?raw'`: la hoja como texto, para la que va dentro del HTML
+      // (src/lib/site/inline-css.ts). No acaba en .css porque Next trata esas aparte y no compila.
+      '*.pcss': { condition: { query: '?raw' }, type: 'text' },
+    },
   },
   experimental: {
     // La 404 de lo que no es de ninguna ruta (src/app/global-not-found.tsx). Sin ella, con dos

@@ -56,7 +56,7 @@ function inlineStyleKeys(source: string): { index: number; keys: string[] }[] {
   return found
 }
 
-const cssFiles = filesUnder('src', '.css')
+const cssFiles = [...filesUnder('src', '.css'), ...filesUnder('src', '.pcss')]
 const tsxFiles = filesUnder('src', '.tsx')
 
 describe('unidades del CSS', () => {

@@ -52,7 +52,7 @@ function read(file: string): { declarations: Declaration[]; blocks: string[] } {
 }
 
 const sheets = readdirSync('src', { recursive: true, withFileTypes: true })
-  .filter((entry) => entry.isFile() && entry.name.endsWith('.css'))
+  .filter((entry) => entry.isFile() && /\.p?css$/.test(entry.name))
   .map((entry) => join(entry.parentPath, entry.name))
   .sort()
   .map((file) => ({ file, ...read(file) }))

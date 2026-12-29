@@ -6,7 +6,7 @@
 PROVIDER="claude"
 
 # Lo que se revisa: código, estilos y docs.
-FILE_PATTERNS="*.ts,*.tsx,*.js,*.mjs,*.css,*.md"
+FILE_PATTERNS="*.ts,*.tsx,*.js,*.mjs,*.css,*.pcss,*.md"
 
 # Lo generado no se revisa: lockfile, tipos e import map de Payload, migraciones,
 # tipos de Next y archivos minificados. Tampoco las skills de terceros de
