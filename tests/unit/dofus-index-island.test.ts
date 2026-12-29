@@ -48,6 +48,7 @@ describe('la isla del índice de las guías de Dofus', () => {
     expect(closure('src/components/dofus/DofusExplorer.tsx')).toEqual([
       'src/components/dofus/DofusExplorer.tsx',
       'src/components/dofus/DofusScene.tsx',
+      'src/components/dofus/PlaceImage.tsx',
       'src/components/dofus/index-island-strings.ts',
       'src/components/dofus/trail.ts',
       'src/components/site/icons.tsx',

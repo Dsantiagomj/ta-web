@@ -7,6 +7,7 @@ import { cx } from '@/components/ui/cx'
 import type { IndexDofus } from '@/lib/dofus-guides/index-view'
 
 import { dofusIndexIslandStrings as s } from './index-island-strings'
+import { FULL_WIDTH, PlaceImage } from './PlaceImage'
 import { sway, trail, type Point } from './trail'
 
 /** Lo que la escena necesita de cada Dofus. */
@@ -24,7 +25,6 @@ export interface SceneState {
 }
 
 const QUEST_ICON = '/img/game/mision.webp'
-const FULL_WIDTH = '100vw'
 /** Desde aquí el huevo va al lado de sus paradas y el camino termina en él. */
 const SIDE_BY_SIDE = '(min-width: 64rem)'
 /** En el móvil salen las seis primeras; en una ventana baja, un camino de once o más se corta. */
@@ -55,23 +55,6 @@ function drawTrail(scene: HTMLElement) {
     beside ? { center: centerIn(scene, egg), width: egg.offsetWidth } : undefined,
   )
   for (const line of scene.querySelectorAll('.dscene__trail path')) line.setAttribute('d', path)
-}
-
-function Place({ dofus, first = false }: { dofus: SceneDofus; first?: boolean }) {
-  const { place } = dofus
-  if (!place) return null
-  return (
-    // eslint-disable-next-line @next/next/no-img-element -- archivo estático ya en AVIF
-    <img
-      src={place.src}
-      srcSet={place.srcSet}
-      sizes={FULL_WIDTH}
-      width={1600}
-      height={795}
-      alt=""
-      fetchPriority={first ? 'high' : undefined}
-    />
-  )
 }
 
 /** Lo que se hace, en orden: una parada por logro o por misión. */
@@ -248,11 +231,11 @@ export function DofusScene({
       <div className="dscene__places" aria-hidden="true">
         {before !== undefined && (
           <div key={turn - 1} className="dscene__place">
-            <Place dofus={dofus[before]!} />
+            {dofus[before]!.place && <PlaceImage place={dofus[before]!.place} />}
           </div>
         )}
         <div key={turn} className="dscene__place">
-          <Place dofus={shown} first={turn === 0} />
+          {shown.place && <PlaceImage place={shown.place} first={turn === 0} />}
         </div>
       </div>
       <div className="dscene__shade" aria-hidden="true" />

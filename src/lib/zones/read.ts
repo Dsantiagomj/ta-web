@@ -19,6 +19,28 @@ function missingImage(error: unknown): null {
   return null
 }
 
+/** Los paisajes de unas subzonas, por su ID de DofusDB, en una lectura. */
+export async function readZoneScenes(
+  payload: Payload,
+  subAreaIds: readonly number[],
+): Promise<Map<number, ImageAsset>> {
+  if (subAreaIds.length === 0) return new Map()
+  const { docs } = await payload.find({
+    collection: 'subareas',
+    where: { dofusId: { in: [...new Set(subAreaIds)] }, background: { exists: true } },
+    select: { dofusId: true, background: true },
+    depth: 1,
+    pagination: false,
+    overrideAccess: false,
+  })
+  return new Map(
+    docs.flatMap(({ dofusId, background }) => {
+      const scene = mediaImageAsset(background)
+      return scene ? [[dofusId, scene] as const] : []
+    }),
+  )
+}
+
 export async function readZoneBackground(
   payload: Payload,
   {
