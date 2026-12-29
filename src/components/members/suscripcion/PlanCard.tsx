@@ -1,38 +1,15 @@
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 
-import { Card } from '@/components/ui/Card'
+import { landscape, npc, placeArt, type Npc, type SceneArt } from '@/components/home/scene-art'
 import { PREMIUM_HREF, type MemberPlan } from '@/components/members/premium/PremiumLock'
-import { PREMIUM_PROFILE_LIMIT } from '@/lib/members/client/character'
+import { premiumFeatures } from '@/components/premium/premium-strings'
+import { ArrowIcon } from '@/components/site/icons'
+import { StaticImg } from '@/components/site/StaticImg'
 
+import { CutArt } from '../room/CutArt'
+import { suscripcionStrings as s } from './suscripcion-strings'
 import './suscripcion.css'
-
-// Los textos de «Suscripción», copiados del prototipo premium-bloqueos. Nada dice cómo se
-// consiguió Premium: solo el plan y lo que da.
-const s = {
-  title: 'Tu plan',
-  free: {
-    name: 'Gratis',
-    tag: 'Tu plan actual',
-    line: 'Premium llega muy pronto: más personajes, todos tus dispositivos, sin anuncios y mucho más.',
-    cta: 'Ver Premium',
-  },
-  premium: { name: 'Premium', tag: 'Activo', cta: 'Ver Premium' },
-  lapsed: { name: 'Gratis', tag: 'Premium terminado', cta: 'Volver a Premium' },
-  facts: {
-    characters: 'Personajes',
-    devices: 'Dispositivos a la vez',
-    ads: 'Anuncios',
-    extra: 'Tus personajes extra',
-  },
-  values: {
-    one: '1',
-    upToCharacters: `Hasta ${PREMIUM_PROFILE_LIMIT}`,
-    allDevices: 'Todos',
-    yes: 'Sí',
-    none: 'Ninguno',
-    readOnly: 'Se pueden ver, no editar',
-  },
-} as const
 
 function Tick() {
   return (
@@ -42,62 +19,165 @@ function Tick() {
   )
 }
 
+/** Tres de los que podrías tener. */
+const PARTY = ['sram-hombre', 'xelor-mujer', 'sadida-hombre']
+
+const PartyArt = () =>
+  PARTY.map((who) => (
+    <StaticImg key={who} src={`/img/game/cuerpos/${who}.avif`} width={92} height={92} />
+  ))
+
+const DevicesArt = () => (
+  <svg className="mb-stroke" viewBox="0 0 64 48">
+    <rect x="4" y="6" width="38" height="25" rx="3" />
+    <path d="M16 41h14M23 31v10" />
+    <rect className="mb-plan__near" x="46" y="16" width="14" height="26" rx="3" />
+    <path d="M52 37h2" />
+  </svg>
+)
+
+/** Una página con el hueco de un anuncio. */
+const AdsArt = () => (
+  <svg className="mb-stroke" viewBox="0 0 64 48">
+    <rect x="8" y="6" width="48" height="34" rx="4" />
+    <path d="M8 15h48M16 24h18M16 31h12" />
+    <rect x="40" y="21" width="10" height="13" rx="2" strokeDasharray="4 4" />
+  </svg>
+)
+
+/** Un dato del plan: el de hoy y, sin Premium, el que tendría con él. */
+function Fact({
+  title,
+  art,
+  now,
+  premium,
+}: {
+  title: string
+  art: ReactNode
+  now: string | null
+  premium: string
+}) {
+  return (
+    <li className="mb-plan__fact">
+      <span className="mb-plan__art" aria-hidden="true">
+        {art}
+      </span>
+      <h3>{title}</h3>
+      <p>
+        {now && (
+          <>
+            <span>{now}</span>
+            <span className="sr-only">{s.withPremium}</span>
+            <ArrowIcon />
+          </>
+        )}
+        <em>{premium}</em>
+      </p>
+    </li>
+  )
+}
+
+const PLACES: { feature: keyof typeof premiumFeatures; art?: [place: SceneArt, who: Npc] }[] = [
+  { feature: 'planner', art: [placeArt('paso-1'), 'crunchidor'] },
+  // El suyo es tu propio merkasako, con quien juegas.
+  { feature: 'import' },
+  { feature: 'overlay', art: [landscape('xelorium'), 'chonayu'] },
+  { feature: 'offline', art: [landscape('astrub'), 'fallanster'] },
+]
+
 /**
- * La pestaña «Suscripción»: el plan con sus datos. `devices` es el límite de la cuenta gratis
- * (`freeSessionLimit`). Con Premium terminado no hay fecha de fin: la cuenta aún no la guarda.
+ * La pestaña «Suscripción»: el plan con sus datos y algo de lo que abre Premium. `devices` es el
+ * límite de la cuenta gratis (`freeSessionLimit`). Con Premium terminado no hay fecha de fin: la
+ * cuenta aún no la guarda.
  */
-export function PlanCard({ plan, devices }: { plan: MemberPlan; devices: number }) {
-  const facts: [string, string][] =
-    plan === 'premium'
-      ? [
-          [s.facts.characters, s.values.upToCharacters],
-          [s.facts.devices, s.values.allDevices],
-          [s.facts.ads, s.values.none],
-        ]
-      : plan === 'lapsed'
-        ? [
-            [s.facts.extra, s.values.readOnly],
-            [s.facts.devices, String(devices)],
-          ]
-        : [
-            [s.facts.characters, s.values.one],
-            [s.facts.devices, String(devices)],
-            [s.facts.ads, s.values.yes],
-          ]
-  const copy = s[plan === 'free' ? 'free' : plan]
+export function PlanCard({
+  plan,
+  devices,
+  importArt,
+}: {
+  plan: MemberPlan
+  devices: number
+  importArt: ReactNode
+}) {
+  const copy = s[plan]
+  const today = (value: string) => (plan === 'premium' ? null : value)
   return (
     <>
-      <h2 className="mb-h2">{s.title}</h2>
-      <Card as="section" className="mb-plan" aria-label={copy.name}>
+      <section className="mb-plan" data-plan={plan} aria-labelledby="plan-h">
         <div className="mb-plan__head">
-          <h3>{copy.name}</h3>
-          {plan === 'premium' ? (
-            <span className="mb-tag mb-tag--ok">
-              <Tick />
-              {copy.tag}
-            </span>
-          ) : (
-            <span className="mb-tag mb-tag--line">{copy.tag}</span>
-          )}
+          <h2 id="plan-h">
+            <small>
+              {s.title}
+              <span className="sr-only">: </span>
+            </small>
+            {copy.name}
+          </h2>
+          <span className={`mb-tag ${plan === 'premium' ? 'mb-tag--ok' : 'mb-tag--line'}`}>
+            {plan === 'premium' && <Tick />}
+            {copy.tag}
+          </span>
         </div>
-        <dl className="mb-plan__facts">
-          {facts.map(([term, value]) => (
-            <div key={term}>
-              <dt>{term}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-        {plan === 'free' && <p className="mb-plan__line">{s.free.line}</p>}
-        <div className="mb-actions">
-          <Link
-            className={`mb-btn ${plan === 'premium' ? 'mb-btn--secondary' : 'mb-btn--primary'}`}
-            href={PREMIUM_HREF}
-          >
-            {copy.cta}
+        <ul className="mb-plan__facts">
+          <Fact
+            title={s.facts.characters}
+            art={<PartyArt />}
+            now={today(plan === 'lapsed' ? s.values.readOnly : s.values.one)}
+            premium={s.values.upToCharacters}
+          />
+          <Fact
+            title={s.facts.devices}
+            art={<DevicesArt />}
+            now={today(String(devices))}
+            premium={s.values.allDevices}
+          />
+          <Fact
+            title={s.facts.ads}
+            art={<AdsArt />}
+            now={today(s.values.yes)}
+            premium={s.values.none}
+          />
+        </ul>
+        {'line' in copy && (
+          <div className="mb-plan__foot">
+            <p>{copy.line}</p>
+            <Link className="mb-btn mb-btn--primary" href={PREMIUM_HREF}>
+              {copy.cta}
+            </Link>
+          </div>
+        )}
+      </section>
+      <section className="mb-part" aria-labelledby="plan-more">
+        <div className="mb-part__head">
+          <h2 className="mb-h2" id="plan-more">
+            {copy.more}
+          </h2>
+          <Link className="mb-part__all" href={PREMIUM_HREF}>
+            {s.all}
           </Link>
         </div>
-      </Card>
+        <ul className="mb-extras">
+          {PLACES.map(({ feature, art }) => {
+            const { name, hint } = premiumFeatures[feature]
+            return (
+              <li key={feature} className="mb-extra">
+                {art ? (
+                  <CutArt
+                    place={art[0]}
+                    sizes="(min-width: 40rem) 18rem, 14rem"
+                    npc={npc(art[1]).src}
+                  />
+                ) : (
+                  importArt
+                )}
+                <div>
+                  <h3>{name}</h3>
+                  <p>{hint}</p>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
     </>
   )
 }

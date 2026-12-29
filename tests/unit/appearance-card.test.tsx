@@ -103,6 +103,11 @@ describe('tema', () => {
       'ocre',
     ])
     expect(swatches.every((s) => s.dataset.mode === 'light' && s.querySelector('svg'))).toBe(true)
+    // Cada uno, sobre el merkasako que pone en la cuenta.
+    const rooms = [...host.querySelectorAll('.mb-theme__room > img')]
+    expect(rooms.map((room) => room.getAttribute('src'))).toEqual(
+      swatches.map((s) => `/img/cuenta/sala-${s.dataset.theme}-320.avif`),
+    )
     expect(radio('Bonta').checked).toBe(true)
   })
 

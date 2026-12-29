@@ -67,71 +67,73 @@ export function PerfilIsland({
   const accounts = loaded.state === 'ready' ? loaded.accounts : []
 
   return (
-    <div className="mb-perfil">
-      <NameForm
-        name={name}
-        avatar={avatar}
-        avatarUploaded={avatarUploaded}
-        hasCharacter={hasCharacter}
-      />
-      {appearance}
-
-      <Card as="section" className="mb-card mb-acc-card" aria-labelledby={`${id}-access`}>
-        <h2 className="mb-h2" id={`${id}-access`}>
-          {s.accessHeading}
-        </h2>
-        <div className="mb-lines">
-          <EmailChange email={email} />
-          {loaded.state === 'loading' && (
-            <p className="mb-line mb-muted" role="status">
-              {s.accountsLoading}
-            </p>
-          )}
-          {loaded.state === 'failed' && (
-            <div className="mb-line">
-              <div className="mb-line__main">
-                <span role="alert">{s.accountsFailed}</span>
-              </div>
-              <div className="mb-line__side">
-                <button type="button" className="mb-btn mb-btn--secondary" onClick={load}>
-                  {s.accountsRetry}
-                </button>
-              </div>
-            </div>
-          )}
-          {loaded.state === 'ready' &&
-            (hasPassword(accounts) ? (
-              <PasswordChange />
-            ) : (
+    <div className="mb-perfil mb-duo">
+      <div className="mb-duo__col">
+        <NameForm
+          name={name}
+          avatar={avatar}
+          avatarUploaded={avatarUploaded}
+          hasCharacter={hasCharacter}
+        />
+        <Card as="section" className="mb-card mb-acc-card" aria-labelledby={`${id}-access`}>
+          <h2 className="mb-h2" id={`${id}-access`}>
+            {s.accessHeading}
+          </h2>
+          <div className="mb-lines">
+            <EmailChange email={email} />
+            {loaded.state === 'loading' && (
+              <p className="mb-line mb-muted" role="status">
+                {s.accountsLoading}
+              </p>
+            )}
+            {loaded.state === 'failed' && (
               <div className="mb-line">
-                <LineIcon>
-                  <LockIcon />
-                </LineIcon>
                 <div className="mb-line__main">
-                  <b>{s.passwordLabel}</b>
-                  <span>
-                    {s.passwordSocialOnly(socialNames(accounts) || s.passwordSocialFallback)}
-                  </span>
+                  <span role="alert">{s.accountsFailed}</span>
+                </div>
+                <div className="mb-line__side">
+                  <button type="button" className="mb-btn mb-btn--secondary" onClick={load}>
+                    {s.accountsRetry}
+                  </button>
                 </div>
               </div>
-            ))}
-        </div>
-      </Card>
-
-      {loaded.state === 'ready' && (
-        <LinkedAccounts
-          providers={providers}
-          accounts={accounts}
-          returnError={linkError}
-          navigate={navigate}
-          onUnlinked={(providerId) =>
-            setLoaded({
-              state: 'ready',
-              accounts: accounts.filter((a) => a.providerId !== providerId),
-            })
-          }
-        />
-      )}
+            )}
+            {loaded.state === 'ready' &&
+              (hasPassword(accounts) ? (
+                <PasswordChange />
+              ) : (
+                <div className="mb-line">
+                  <LineIcon>
+                    <LockIcon />
+                  </LineIcon>
+                  <div className="mb-line__main">
+                    <b>{s.passwordLabel}</b>
+                    <span>
+                      {s.passwordSocialOnly(socialNames(accounts) || s.passwordSocialFallback)}
+                    </span>
+                  </div>
+                </div>
+              ))}
+          </div>
+        </Card>
+      </div>
+      <div className="mb-duo__col">
+        {appearance}
+        {loaded.state === 'ready' && (
+          <LinkedAccounts
+            providers={providers}
+            accounts={accounts}
+            returnError={linkError}
+            navigate={navigate}
+            onUnlinked={(providerId) =>
+              setLoaded({
+                state: 'ready',
+                accounts: accounts.filter((a) => a.providerId !== providerId),
+              })
+            }
+          />
+        )}
+      </div>
     </div>
   )
 }
