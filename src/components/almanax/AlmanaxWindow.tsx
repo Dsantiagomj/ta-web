@@ -63,7 +63,7 @@ export function AlmanaxWindow({
                   <small>{offerWhen(one, today)}</small>
                 </span>
                 <strong>{s.total(number(one.total))}</strong>
-                <span className="ax-copy ax-copy--icon" aria-hidden="true" />
+                <span className="ax-copy" aria-hidden="true" />
               </button>
             </li>
           ))}

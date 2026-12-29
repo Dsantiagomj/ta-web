@@ -237,6 +237,30 @@
   inset: -0.625rem -0.25rem;
 }
 
+/* Solo el icono, en una fila o al lado del dibujo de un día. */
+.ax-copy:empty {
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border-color: transparent;
+}
+
+:is(.ax-days li, .ax-cell) {
+  position: relative;
+}
+
+:is(.ax-days, .ax-cell) .ax-copy {
+  position: absolute;
+  top: var(--copy-top);
+  right: 0;
+  color: var(--color-muted);
+}
+
+.ax-cell .ax-copy::after {
+  inset: 0;
+}
+
 .ax-clock {
   display: grid;
   align-content: end;
@@ -349,10 +373,12 @@ html[data-premium] .ax-access small {
 }
 
 .ax-days li {
+  --copy-top: 3.5rem;
+
   animation: ax-rise var(--duration-enter) calc(var(--i) * 45ms + 0.2s) var(--ease-out) both;
 }
 
-.ax-days button {
+.ax-days button:first-child {
   --ico: 4rem;
 
   display: grid;
@@ -638,7 +664,7 @@ html[data-premium] .ax-access small {
   --slide: -1.5rem;
 }
 
-.ax-month :is(button, .ax-month__off) {
+.ax-month :is(.ax-month__day, .ax-month__off) {
   --ico: 3.5rem;
 
   display: grid;
@@ -652,6 +678,15 @@ html[data-premium] .ax-access small {
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-ink);
+}
+
+/* Un día: el botón que lo abre y, encima, el que copia su ofrenda (y la marca de Premium). */
+.ax-cell {
+  --copy-top: 2.125rem;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
 }
 
 .ax-month .ax-month__off {
@@ -696,9 +731,15 @@ html[data-premium] .ax-access small {
 
 @media (hover: hover) {
   :is(.ax-access, .ax-copy):hover,
-  :is(.ax-days, .ax-hits, .ax-month) button:hover {
+  :is(.ax-days, .ax-hits, .ax-cell) button:first-child:hover {
     border-color: var(--color-accent);
     background: var(--color-raised);
+  }
+
+  :is(.ax-days, .ax-cell) .ax-copy:hover {
+    border-color: transparent;
+    background: none;
+    color: var(--color-accent);
   }
 
   .ax-below:hover {
@@ -709,7 +750,7 @@ html[data-premium] .ax-access small {
     transform: translateY(0.1875rem);
   }
 
-  .ax-days button:hover .ax-ico {
+  .ax-days button:first-child:hover .ax-ico {
     transform: translateY(-0.25rem) scale(1.08);
   }
 }
@@ -935,10 +976,14 @@ html[data-premium] .ax-access small {
     scroll-snap-align: start;
   }
 
-  .ax-month :is(button, .ax-month__off) {
+  .ax-month :is(.ax-month__day, .ax-month__off) {
     --ico: 2.5rem;
 
     min-height: 6.25rem;
+  }
+
+  .ax-cell {
+    --copy-top: 1.75rem;
   }
 
   .ax-month__type {
@@ -1026,15 +1071,16 @@ html[data-premium] .ax-access small {
     gap: 0.25rem;
   }
 
-  .ax-month :is(button, .ax-month__off) {
+  .ax-month :is(.ax-month__day, .ax-month__off) {
     --ico: 2.125rem;
 
     min-height: 4rem;
     padding: 0.25rem 0.125rem;
   }
 
-  /* En el móvil el nombre no cabe en la casilla: está en la ventana del día. */
-  .ax-month__type {
+  /* En el móvil la casilla solo da para abrir el día: el nombre y «Copiar» están en su ventana. */
+  .ax-month__type,
+  .ax-cell .ax-copy {
     display: none;
   }
 }

@@ -9,7 +9,7 @@ import { AmountControls, DaysChoice } from './ListControls'
 import { offerWhen } from './offer-when'
 import { setPlan } from './plan-store'
 import { plannerStrings as s } from './planner-strings'
-import { almanaxStrings, number } from './strings'
+import { number } from './strings'
 import type { ShoppingList as List } from './use-shopping-list'
 
 /** Lo que piden los días elegidos, sumado, al lado del calendario. */
@@ -40,13 +40,7 @@ export function ShoppingList({ list, open }: { list: List; open: ReactNode }) {
                   <small>{offerWhen(one, today)}</small>
                 </span>
                 <strong>{s.total(number(one.total))}</strong>
-                <CopyButton
-                  className="ax-copy ax-copy--icon"
-                  text={one.item}
-                  label={`${almanaxStrings.copy} ${one.item}`}
-                >
-                  {null}
-                </CopyButton>
+                <CopyButton text={one.item} />
               </li>
             ))}
           </ul>

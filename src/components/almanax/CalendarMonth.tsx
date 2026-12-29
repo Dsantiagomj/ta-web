@@ -5,6 +5,7 @@ import { calendarMonth, dayAndMonth, monthName } from '@/lib/almanax/calendar'
 import { capital, longDate, monthOf } from '@/lib/almanax/day'
 import type { AlmanaxDay } from '@/lib/almanax/types'
 
+import { CopyButton } from './CopyButton'
 import { DayIcon } from './DayIcon'
 import { BackIcon, ForwardIcon } from './icons'
 import { calendarStrings as s } from './later-strings'
@@ -81,36 +82,8 @@ export function CalendarMonth({
               const day = date >= today ? get(date) : undefined
               const first = date.endsWith('-01') && month === current
               const number = first ? dayAndMonth(date) : Number(date.slice(8))
-              const cell = day && (
-                <button
-                  type="button"
-                  key={date}
-                  aria-current={date === today ? 'date' : undefined}
-                  aria-label={`${capital(longDate(date))}: ${day.type}. ${almanaxStrings.amount(day.quantity, day.item)}`}
-                  onClick={onOpen && (() => onOpen(date))}
-                >
-                  <span className="ax-month__n">{number}</span>
-                  <DayIcon day={day} />
-                  <span className="ax-month__type">{day.type}</span>
-                </button>
-              )
-              if (cell && onPick) {
-                const inList = picked?.includes(date)
+              if (!day) {
                 return (
-                  <div key={date} className="ax-cell" data-picked={inList || undefined}>
-                    {cell}
-                    <button
-                      type="button"
-                      className="ax-pick"
-                      aria-pressed={inList}
-                      aria-label={s.pick(longDate(date))}
-                      onClick={() => onPick(date)}
-                    />
-                  </div>
-                )
-              }
-              return (
-                cell ?? (
                   <span
                     key={date}
                     className="ax-month__off"
@@ -119,6 +92,32 @@ export function CalendarMonth({
                     {number}
                   </span>
                 )
+              }
+              const inList = picked?.includes(date)
+              return (
+                <div key={date} className="ax-cell" data-picked={inList || undefined}>
+                  <button
+                    type="button"
+                    className="ax-month__day"
+                    aria-current={date === today ? 'date' : undefined}
+                    aria-label={`${capital(longDate(date))}: ${day.type}. ${almanaxStrings.amount(day.quantity, day.item)}`}
+                    onClick={onOpen && (() => onOpen(date))}
+                  >
+                    <span className="ax-month__n">{number}</span>
+                    <DayIcon day={day} />
+                    <span className="ax-month__type">{day.type}</span>
+                  </button>
+                  {onPick && (
+                    <button
+                      type="button"
+                      className="ax-pick"
+                      aria-pressed={inList}
+                      aria-label={s.pick(longDate(date))}
+                      onClick={() => onPick(date)}
+                    />
+                  )}
+                  <CopyButton text={day.item} label={s.copy(day.item, longDate(date))} />
+                </div>
               )
             })}
           </div>

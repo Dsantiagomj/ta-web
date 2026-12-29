@@ -136,7 +136,7 @@ describe('los días de la lista', () => {
     expect(items()).toEqual(['Toalla de playa × 10'])
     expect(radio(list(), '7 días').checked).toBe(false)
 
-    await click(host.querySelector<HTMLElement>('.ax-month button')!)
+    await click(host.querySelector<HTMLElement>('.ax-month__day')!)
     const dialog = host.querySelector('dialog')!
     await click(named(dialog, 'Añadir a mi lista'))
     expect(items()).toEqual(['Arroz × 10', 'Toalla de playa × 10'])
