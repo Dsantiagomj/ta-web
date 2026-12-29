@@ -1346,21 +1346,16 @@
   animation: mb-error-rise var(--duration-base) var(--ease-out) both;
 }
 
+/* El nombre y el servidor van uno al lado del otro cuando caben enteros. */
 .mb-char-form {
   display: grid;
   gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(15rem, 40%)), 1fr));
+  align-items: start;
 }
 
-/* El nombre y el servidor, uno al lado del otro cuando caben. */
-@media (min-width: 40rem) {
-  .mb-char-form {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-
-  .mb-char-form > :not(.mb-char-form__half) {
-    grid-column: 1 / -1;
-  }
+.mb-char-form > :not(.mb-char-form__half) {
+  grid-column: 1 / -1;
 }
 
 .mb-char-form__actions {
