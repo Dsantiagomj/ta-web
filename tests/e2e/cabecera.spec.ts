@@ -920,6 +920,7 @@ test.describe('pie', () => {
       'Dofus',
       'Checklists',
       'Juegos',
+      'Almanax',
       'Premium',
       'Novedades',
     ])

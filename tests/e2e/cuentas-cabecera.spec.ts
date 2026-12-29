@@ -49,6 +49,7 @@ test('Comunidad lleva al Tablero y al Intercambio de almas, también desde el pi
     'Checklists',
     'Planificador',
     'Juegos',
+    'Almanax',
     'Premium',
     'Novedades',
   ])
