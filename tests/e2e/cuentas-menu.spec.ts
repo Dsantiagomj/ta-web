@@ -4,7 +4,7 @@ import { newClient } from './fixtures/cuentas-api'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
 
-// El menú de la cuenta de la cabecera (DESIGN.md, Header account button), en un navegador
+// La escena de la cuenta en la cabecera (DESIGN.md, Header account button), en un navegador
 // contra el servidor de producción con las cuentas encendidas: quién juega, la fila del plan,
 // «Resumen y ajustes» y «Cerrar sesión», sin Apariencia (con sesión vive en Mi cuenta).
 const trigger = (page: import('@playwright/test').Page) =>
@@ -30,32 +30,41 @@ test('con sesión, el menú enseña tu personaje y su servidor, sin correo, con 
   await context.close()
 })
 
-test('el menú va por grupos, y a una cuenta gratis le dice qué es de Premium (AU-31)', async ({
+test('el menú lleva a tus sitios, y a una cuenta gratis le dice qué es de Premium (AU-31)', async ({
   playwright,
   browser,
 }) => {
   const { context, page, email } = await signedInBrowser(playwright, browser)
   await page.goto('/')
   await trigger(page).click()
-  await expect(menu(page).getByRole('group')).toHaveCount(3)
-  const activity = menu(page).getByRole('group', { name: 'Tu actividad' })
-  await expect(activity.getByRole('link')).toHaveText(['Tablero', 'Intercambio de almas'])
-  const tools = menu(page).getByRole('group', { name: 'Tus herramientas' })
-  for (const name of ['Planificador Premium', 'Guías guardadas Premium']) {
-    await expect(tools.getByRole('link', { name, exact: true })).toBeVisible()
-  }
+  const places = menu(page).locator('.acct-places').getByRole('link')
+  await expect(places).toHaveText([
+    'Tablero',
+    'Intercambio de almas',
+    'Planificador Premium',
+    'Guías guardadas Premium',
+  ])
   // Nada se sale de su fila ni empuja a lo de al lado, tampoco en el móvil más estrecho.
   await page.setViewportSize({ width: 320, height: 700 })
-  const overflows = await menu(page).evaluate((el) =>
-    [...el.querySelectorAll('.acct-menu__row')].filter((row) => row.scrollWidth > row.clientWidth),
-  )
-  expect(overflows).toHaveLength(0)
+  const overflows = () =>
+    menu(page).evaluate(
+      (el) =>
+        [...el.querySelectorAll('.acct-place, .acct-row')].filter(
+          (row) => row.scrollWidth > row.clientWidth,
+        ).length,
+    )
+  await expect.poll(overflows).toBe(0)
 
   await grantPremium(email)
   await page.reload()
   await trigger(page).click()
-  await expect(tools.getByRole('link')).toHaveText(['Planificador', 'Guías guardadas'])
-  await tools.getByRole('link', { name: 'Planificador' }).click()
+  await expect(places).toHaveText([
+    'Tablero',
+    'Intercambio de almas',
+    'Planificador',
+    'Guías guardadas',
+  ])
+  await places.filter({ hasText: 'Planificador' }).click()
   await expect(page).toHaveURL(/\/planificador$/)
   await context.close()
 })
@@ -87,6 +96,29 @@ test('con sesión, Apariencia vive en Mi cuenta: ni engranaje ni Apariencia en e
   await menu(page).getByRole('link', { name: 'Resumen y ajustes' }).click()
   await page.getByRole('main').getByRole('link', { name: 'Perfil', exact: true }).click()
   await expect(page.getByRole('region', { name: 'Apariencia' })).toBeVisible()
+  await context.close()
+})
+
+test('la escena de la cuenta y las de las secciones se turnan, y se cierra como ellas', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page } = await signedInBrowser(playwright, browser)
+  await page.goto('/checklists')
+  await trigger(page).click()
+  await expect(menu(page)).toBeVisible()
+  await expect(trigger(page)).toHaveAttribute('aria-expanded', 'true')
+  await expect(menu(page).locator('.acct-fig__who')).toHaveAttribute('src', /\/cuerpos\//)
+
+  await page.getByRole('button', { name: 'Dofus', exact: true }).click()
+  await expect(menu(page)).toBeHidden()
+  await trigger(page).click()
+  await expect(menu(page)).toBeVisible()
+  await expect(page.locator('#menu-dofus')).toBeHidden()
+
+  await page.keyboard.press('Escape')
+  await expect(menu(page)).toBeHidden()
+  await expect(trigger(page)).toBeFocused()
   await context.close()
 })
 

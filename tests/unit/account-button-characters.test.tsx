@@ -10,7 +10,15 @@ import {
   PICK_CHARACTER_EVENT,
 } from '@/lib/checklists/progress/character'
 
-// PREM-1, S7, S23. «Personaje activo» en el menú de la cuenta: con dos o más personajes se elige
+import {
+  accountButton as trigger,
+  accountHost,
+  accountMenu as menu,
+  loadAccountScene,
+  pressAccount as open,
+} from './helpers/account-scene'
+
+// PREM-1, S7, S23. «Personaje activo» en la escena de la cuenta: con dos o más personajes se elige
 // de quién es el progreso que leen y marcan las checklists. El cambio lo hace switch.ts (su
 // prueba es progress-sync-switch.test.ts); aquí se mira qué pide el botón y qué dice.
 const startProgressSync = vi.hoisted(() => vi.fn())
@@ -56,20 +64,19 @@ async function mount() {
     'fetch',
     vi.fn(() => Promise.resolve(new Response('{}'))),
   )
-  host = document.createElement('div')
-  document.body.append(host)
+  host = accountHost()
   root = createRoot(host)
   await act(async () => root.render(<AccountButton member={member} />))
   await act(async () => {})
 }
 
-const trigger = () => host.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')!
-const open = () => act(async () => trigger().click())
 const radios = () => [...host.querySelectorAll<HTMLButtonElement>('.acct-pick .acct-char')]
+const faces = () => [...host.querySelectorAll<HTMLButtonElement>('.acct-faces button')]
+const pressed = () => faces().map((f) => f.getAttribute('aria-pressed'))
 const toast = () => document.querySelector('.toast[data-visible]')
 const now = () => host.querySelector<HTMLButtonElement>('.acct-now')!
 const pane = () => host.querySelector<HTMLElement>('.acct-pick')!
-const main = () => host.querySelector<HTMLElement>('.acct-menu__main')!
+const main = () => host.querySelector<HTMLElement>('.acct-mid__main')!
 const search = () => pane().querySelector<HTMLInputElement>('input[type="search"]')
 const key = (target: Element, name: string) =>
   act(
@@ -98,16 +105,16 @@ afterEach(async () => {
   vi.useRealTimers()
 })
 
-// En la web baja al acercarse al botón, antes del clic.
-beforeAll(async () => void (await import('@/components/site/AccountMenu')))
+beforeAll(async () => void (await loadAccountScene()))
 
-describe('«Personaje activo» en el menú de la cuenta', () => {
-  it('con un solo personaje no sale la lista', async () => {
+describe('«Personaje activo» en la escena de la cuenta', () => {
+  it('con un solo personaje no salen ni la lista ni las caras', async () => {
     characters('lin', [lin])
     await mount()
     await open()
     expect(host.querySelector('.acct-now')).toBeNull()
     expect(host.querySelector('.acct-pick')).toBeNull()
+    expect(faces()).toEqual([])
   })
 
   it('con dos, la lista marca el activo, y el avatar es su cara si no subiste imagen', async () => {
@@ -141,7 +148,9 @@ describe('«Personaje activo» en el menú de la cuenta', () => {
 
     expect(switchCharacter).toHaveBeenCalledWith('kiwi')
     expect(toast()?.textContent).toBe('Ahora ves el progreso de Kiwi.')
-    await open()
+    // La escena sigue abierta, ya con él.
+    expect(menu()).not.toBeNull()
+    expect(now().textContent).toContain('Kiwi')
     expect(radios().map((r) => r.getAttribute('aria-checked'))).toEqual(['false', 'true'])
     await act(async () => vi.advanceTimersByTime(4000))
     expect(toast()).toBeNull()
@@ -185,7 +194,6 @@ describe('«Personaje activo» en el menú de la cuenta', () => {
     await open()
     await act(async () => radios()[1]!.click())
     expect(toast()?.textContent).toBe(text)
-    await open()
     expect(radios().map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false'])
   })
 
@@ -213,13 +221,13 @@ describe('«Personaje activo» en el menú de la cuenta', () => {
     expect(radios().map((r) => r.getAttribute('aria-checked'))).toEqual(['false', 'true'])
   })
 
-  it('el menú enseña solo el activo, y «Cambiar» abre la lista en el mismo panel', async () => {
+  it('junto al activo, «Cambiar» abre la lista en el centro, y otra vez la cierra', async () => {
     characters('lin', [lin, kiwi])
     await mount()
     await open()
-    expect(now().textContent).toBe('Personaje activo: LinTal KashaCambiar')
+    expect(now().textContent).toBe('Personaje activo: Lin · Tal Kasha Cambiar')
     // El activo ya se lee en su fila: no se repite bajo el nombre de la cuenta.
-    expect(host.querySelector('.acct-menu__who .acct-menu__char')).toBeNull()
+    expect(host.querySelector('.acct-who__char')).toBeNull()
     expect(pane().inert).toBe(true)
 
     await act(async () => now().click())
@@ -231,6 +239,49 @@ describe('«Personaje activo» en el menú de la cuenta', () => {
     await act(async () => pane().querySelector<HTMLButtonElement>('.acct-pick__back')!.click())
     expect(pane().inert).toBe(true)
     expect(document.activeElement).toBe(now())
+
+    await act(async () => now().click())
+    expect(now().getAttribute('aria-expanded')).toBe('true')
+    await act(async () => now().click())
+    expect(pane().inert).toBe(true)
+  })
+
+  it('una cara cambia de personaje de un toque, con la escena abierta', async () => {
+    const locked = { ...kiwi, readOnly: true }
+    characters('lin', [lin, locked])
+    switchCharacter.mockImplementation(async (id: string) => {
+      characters(id, [lin, locked])
+      return 'ok'
+    })
+    await mount()
+    await open()
+    expect(faces().map((f) => f.getAttribute('aria-label'))).toEqual([
+      'Lin · Tal Kasha',
+      'Kiwi. Sin Premium puedes ver este personaje, pero no editarlo ni guardar su progreso.',
+    ])
+    expect(pressed()).toEqual(['true', 'false'])
+    await act(async () => faces()[1]!.click())
+    expect(switchCharacter).toHaveBeenCalledWith('kiwi')
+    expect(menu()).not.toBeNull()
+    // Las caras no se mueven de su sitio.
+    expect(pressed()).toEqual(['false', 'true'])
+  })
+
+  it('con más personajes que caras salen el activo y los últimos usados; el elegido en la lista ocupa la última', async () => {
+    const list = [lin, kiwi, ...more, { ...kiwi, id: 'uma', name: 'Uma' }]
+    characters('lin', list)
+    localStorage.setItem('ta-web:recent-characters', '["lin","zoe"]')
+    switchCharacter.mockImplementation(async (id: string) => {
+      characters(id, list)
+      return 'ok'
+    })
+    await mount()
+    await open()
+    const names = () => faces().map((f) => f.getAttribute('aria-label')!.split(' · ')[0])
+    expect(names()).toEqual(['Lin', 'Zoe', 'Ana', 'Brumario', 'Kiwi'])
+    await act(async () => radios().at(-1)!.click())
+    expect(names()).toEqual(['Lin', 'Zoe', 'Ana', 'Brumario', 'Uma'])
+    expect(pressed().at(-1)).toBe('true')
   })
 
   it('Escape vuelve de la lista al menú, y otra vez lo cierra', async () => {
@@ -239,10 +290,11 @@ describe('«Personaje activo» en el menú de la cuenta', () => {
     await open()
     await act(async () => now().click())
     await key(document.activeElement!, 'Escape')
-    expect(host.querySelector('.acct-menu')).not.toBeNull()
+    expect(menu()).not.toBeNull()
     expect(document.activeElement).toBe(now())
     await key(document.activeElement!, 'Escape')
-    expect(host.querySelector('.acct-menu')).toBeNull()
+    expect(menu()).toBeNull()
+    expect(document.activeElement).toBe(trigger())
   })
 
   it('al volver a abrir el menú, empieza por el menú y no por la lista', async () => {
@@ -250,7 +302,7 @@ describe('«Personaje activo» en el menú de la cuenta', () => {
     await mount()
     await open()
     await act(async () => now().click())
-    await act(async () => trigger().click())
+    await open()
     await open()
     expect(pane().inert).toBe(true)
   })

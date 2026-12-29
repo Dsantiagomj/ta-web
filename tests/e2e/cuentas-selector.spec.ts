@@ -104,6 +104,11 @@ test('con muchos personajes el menú no crece: se busca, se elige y el usado que
   await expect(menu.getByRole('radio')).toHaveCount(1)
   await menu.getByRole('radio', { name: /Selene/ }).click()
   await expect(chip(page)).toHaveText('Selene')
+  // La escena sigue abierta, con el personaje nuevo y su cara marcada; se cierra con Escape.
+  await expect(change).toContainText('Selene')
+  await expect(menu.getByRole('button', { name: /^Selene/, pressed: true })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
 
   // El selector de la checklist lleva la misma lista, también con tope de altura.
   await chip(page).click()
@@ -133,8 +138,9 @@ test('en una pantalla baja se llega al final del menú y de la lista de personaj
   expect(created.status()).toBe(201)
 
   const menu = page.locator('.acct-menu')
-  // Las dos disposiciones: el menú bajo el botón y, por debajo de 48rem, fijo bajo la cabecera.
+  // Las dos disposiciones: tres columnas y, por debajo de 75rem, una debajo de otra.
   for (const viewport of [
+    { width: 1280, height: 420 },
     { width: 844, height: 390 },
     { width: 667, height: 375 },
   ]) {

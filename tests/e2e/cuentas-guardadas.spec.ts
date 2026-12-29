@@ -139,9 +139,7 @@ test('Premium: una guía guardada que Torre cambió avisa hasta que se abre', as
   await expect(page.locator('.mb-line').first()).toContainText('Actualizada')
   await avatar.click()
   await expect(
-    page.getByRole('link', { name: 'Guías guardadas' }).getByRole('img', {
-      name: 'Torre actualizó guías que guardaste',
-    }),
+    page.locator('.acct-menu').getByRole('link', { name: 'Guías guardadas Hay cambios' }),
   ).toBeVisible()
 
   // Abrirla: la nota con la fecha del cambio, y el aviso se apaga.

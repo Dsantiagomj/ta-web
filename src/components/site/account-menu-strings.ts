@@ -7,8 +7,6 @@ export const accountMenuStrings = {
   createCharacter: 'Crea tu personaje',
   createCharacterHint: 'Tu progreso se guarda con él.',
   signOut: 'Cerrar sesión',
-  /** Los grupos del menú y sus filas. */
-  activity: 'Tu actividad',
   board: 'Tablero',
   /** Hay respuestas sin leer en el tablero. */
   replied: 'Te respondieron',
@@ -17,11 +15,11 @@ export const accountMenuStrings = {
   yourTurn: 'Te toca',
   /** Algo sin leer en los intercambios, sin nada que contestar. */
   news: 'Algo nuevo',
-  tools: 'Tus herramientas',
+  /** Torre cambió una guía guardada después de la última visita. */
+  updated: 'Hay cambios',
   planner: 'Planificador',
   /** Junto al candado de lo que es de Premium. */
   premium: 'Premium',
-  account: 'Mi cuenta',
   summary: 'Resumen y ajustes',
   /** La fila del plan en el menú (DESIGN.md, Header account button). */
   plan: {

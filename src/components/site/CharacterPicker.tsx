@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type Ref } from 'react'
 
+import { LockIcon } from '@/components/members/row-icons'
 import { localStore } from '@/lib/browser-storage/storage'
 import type { Character, Characters } from '@/lib/checklists/progress/character'
 import { characterGroups, hasSearch, readRecent } from '@/lib/checklists/progress/character-list'
@@ -9,9 +10,9 @@ import { characterListStrings as ls } from '@/lib/checklists/progress/character-
 
 import { characterStrings as cs } from './character-strings'
 
-// «Personaje activo» en el menú de la cuenta (PREM-1; DESIGN.md, Character switcher): la fila con
-// el personaje activo y, al pulsar «Cambiar», la lista en el mismo panel. No cambia de personaje:
-// se lo pide a `AccountButton`, que es quien sincroniza.
+// «Personaje activo» en la escena de la cuenta (PREM-1; DESIGN.md, Character switcher): el nombre
+// del activo con «Cambiar», que abre la lista en el centro, y las caras, que cambian de un toque.
+// No cambia de personaje: se lo pide a `AccountButton`, que es quien sincroniza.
 
 function Face({ character }: { character: Character }) {
   return (
@@ -50,43 +51,101 @@ function Lock({ id }: { id: string }) {
   )
 }
 
-/** El personaje activo en el menú: la fila entera abre la lista. */
+/** El personaje activo, bajo el nombre de la cuenta: el botón entero abre la lista, o la cierra. */
 export function ActiveCharacterRow({
   character,
+  open,
   onClick,
   ref,
 }: {
   character: Character
+  open: boolean
   onClick: () => void
   ref: Ref<HTMLButtonElement>
 }) {
   const tip = useId()
+  const name = [character.name, character.server].filter(Boolean).join(' · ')
   return (
     <button
       ref={ref}
       type="button"
-      className="acct-char acct-now"
+      className="acct-now"
+      aria-expanded={open}
       aria-describedby={character.readOnly ? tip : undefined}
       onClick={onClick}
     >
-      <Face character={character} />
       <span className="sr-only">{`${cs.title}: `}</span>
-      <Name character={character} />
+      <span className="acct-now__n" title={name}>
+        {name}
+      </span>{' '}
       {character.readOnly && <Lock id={tip} />}
       <span className="acct-now__go">
         {cs.change}
         <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-          <path d="M6 4l4 4-4 4" />
+          <path d="M4 6l4 4 4-4" />
         </svg>
       </span>
     </button>
   )
 }
 
+/** Cuántas caras caben en una fila. */
+const FACES = 5
+
+/**
+ * Las caras: cambian de personaje de un toque. Con más de las que caben, el activo y los últimos
+ * usados van primero; los demás están en la lista.
+ */
+export function CharacterFaces({
+  characters,
+  busy,
+  onPick,
+}: {
+  characters: Characters
+  busy: boolean
+  onPick: (id: string) => void
+}) {
+  // Se quedan en su sitio mientras la escena está abierta, aunque cambie el activo.
+  const [ids] = useState(() =>
+    (characters.list.length > FACES
+      ? characterGroups(characters, readRecent(localStore())).flatMap((group) => group.list)
+      : characters.list
+    )
+      .slice(0, FACES)
+      .map((c) => c.id),
+  )
+  // El que se eligió en la lista y no tenía cara ocupa la última.
+  const shown = ids.includes(characters.active)
+    ? ids
+    : [...ids.slice(0, FACES - 1), characters.active]
+  return (
+    <div className="acct-faces" role="group" aria-label={cs.faces} aria-busy={busy}>
+      {shown.flatMap((id) => {
+        const c = characters.list.find((one) => one.id === id)
+        if (!c) return []
+        const name = [c.name, c.server].filter(Boolean).join(' · ')
+        return (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={id === characters.active}
+            aria-label={c.readOnly ? `${name}. ${cs.locked}` : name}
+            title={name}
+            onClick={() => onPick(id)}
+          >
+            <Face character={c} />
+            {c.readOnly && <LockIcon />}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 /**
  * La lista: un grupo de radios, el activo con su marca. Un personaje de solo ver lleva el candado
  * y se puede elegir igual (para verlo). Siempre está montada con el menú abierto, fuera de la
- * vista e inerte, para que entre y salga deslizándose.
+ * vista e inerte, para que entre y salga con movimiento.
  */
 export function CharacterPicker({
   characters,
@@ -223,10 +282,9 @@ export function CharacterPicker({
           </p>
         )}
       </div>
-      <hr className="acct-menu__rule acct-pick__rule" />
       {/* Navegación completa, como «Mi cuenta»: /cuenta no lleva anuncios. */}
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-      <a className="acct-menu__row acct-pick__more" href="/cuenta/personaje">
+      <a className="acct-row acct-pick__more" href="/cuenta/personaje">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <circle cx="12" cy="8.5" r="4" />
           <path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" />

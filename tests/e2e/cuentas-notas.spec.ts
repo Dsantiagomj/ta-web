@@ -169,6 +169,7 @@ test('la nota es de la cuenta: con otro personaje es la misma, y se cambia igual
   await menu.locator('.acct-now').click()
   await menu.getByRole('radio', { name: /Kiwi/ }).click()
   await expect(page.locator('.toast[data-visible]')).toContainText('Kiwi')
+  await page.keyboard.press('Escape')
   await expect(firstStep(page)).toContainText('Escrita con Lin.')
   await firstStep(page).getByRole('button', { name: 'Editar' }).click()
   expect(asked).toEqual([])

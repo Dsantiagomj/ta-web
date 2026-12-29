@@ -1,11 +1,11 @@
 'use client'
 
-import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 
 import { useUnread } from '@/components/board/news'
 import { prepareSignOut } from '@/components/progress-sync/prepareSignOut'
 import { useDue } from '@/components/trades/use-news'
-import { ChevronIcon } from '@/components/ui/ChevronIcon'
 import { prepareToast, showToast } from '@/components/ui/toast'
 import { safeStorage } from '@/lib/browser-storage/storage'
 import {
@@ -26,6 +26,7 @@ import { isPremium, type Member } from './account-member'
 import { accountStrings as s } from './account-strings'
 import { Avatar } from './Avatar'
 import { characterStrings as cs } from './character-strings'
+import { closeScene, loadScenes } from './scenes/load'
 import { useAccountStart } from './use-account-start'
 import { useNotices } from './use-notices'
 import { usePageSlots } from './use-page-slots'
@@ -36,23 +37,21 @@ export { isMember } from './account-member'
 // su menú. Lo carga `AccountSlot` solo cuando /api/me dijo que hay sesión y le pasa la cuenta,
 // así que aquí no hay `fetch` de la cuenta ni «Entrar»: quien no ha entrado nunca descarga este
 // módulo. No importa nada de `src/lib/members`: solo conoce la forma de la respuesta.
-// El menú (decidido el 2026-12-12 con el prototipo menu-cuenta): quién juega (la imagen, el
-// nombre y el personaje con su servidor), el modo, «Mi cuenta» y «Cerrar sesión». Con sesión el
-// engranaje de la cabecera se esconde: el modo vuelve aquí (2026-12-13) con el interruptor de
-// huevos de siempre, y el tema vive en Mi cuenta (Perfil). Con Premium (2026-12-17, prototipo
-// premium-bloqueos) el avatar de la cabecera lleva un aro y el menú una fila con el plan.
-// Con varios personajes (PREM-1, prototipo selector-personaje), «Personaje activo» elige de quién
-// es el progreso de este navegador, y este botón hace el cambio también cuando lo pide una
-// checklist (PICK_CHARACTER_EVENT). Sin imagen subida, el avatar es la cabeza del activo. El menú
-// enseña solo el activo; la lista (`CharacterPicker`) entra en el mismo panel al pulsar «Cambiar»,
-// así que mide lo mismo con dos personajes que con cien (2026-12-22). Desde el 2026-12-25 el menú va
-// por grupos (prototipo navegacion, AU-31): tu actividad, tus herramientas y mi cuenta.
+// Al pulsarlo abre bajo la barra la escena de la cuenta (`AccountMenu`), como las secciones: quién
+// juega, sus sitios, el modo, la cuenta y «Cerrar sesión». Con sesión el engranaje de la cabecera
+// se esconde: el modo está en la escena y el tema, en Mi cuenta (Perfil).
+// Con varios personajes (PREM-1) el activo decide de quién es el progreso de este navegador, y este
+// botón hace el cambio también cuando lo pide una checklist (PICK_CHARACTER_EVENT). Sin imagen
+// subida, el avatar es la cabeza del activo.
 
 /** El menú, en su trozo: en casi ninguna visita se abre. */
 const menu = onDemand(() => import('./AccountMenu').then((m) => m.AccountMenu))
 
+const MENU_ID = 'menu-cuenta'
+
 export function AccountButton({ member }: { member: Member }) {
-  const [open, setOpen] = useState(false)
+  // Cada vez que se abre, un menú nuevo; al cerrarse se queda, oculto, hasta que acaba de irse.
+  const [times, setTimes] = useState(0)
   const [Menu, setMenu] = useState(() => menu.now)
   const [signOutFailed, setSignOutFailed] = useState(false)
   // Lo que la sincronización pinta en la página: el diálogo de importar y su aviso (PROG-6).
@@ -68,9 +67,7 @@ export function AccountButton({ member }: { member: Member }) {
   const replied = useUnread(member.board?.unread ?? 0)
   // Intercambios sin leer o por contestar (C2).
   const due = useDue(member.trades)
-  const box = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
-  const menuId = useId()
 
   // Deja en la página la región del aviso, que usan todas las islas con sesión.
   useEffect(() => prepareToast(), [])
@@ -93,45 +90,25 @@ export function AccountButton({ member }: { member: Member }) {
   // El personaje cambió, en esta pestaña o en otra.
   useEffect(() => onCharacterChange(() => setCharacters(readCharacters(safeStorage))), [])
 
-  // Abierto, un clic fuera lo cierra y Escape lo cierra devolviendo el foco al botón.
-  useEffect(() => {
-    if (!open) return
-    const onPointer = (event: PointerEvent) => {
-      if (!box.current?.contains(event.target as Node)) setOpen(false)
-    }
-    const onKey = (event: KeyboardEvent) => {
-      // La lista de personajes ya usó este Escape para volver al menú.
-      if (event.key !== 'Escape' || event.defaultPrevented) return
-      setOpen(false)
-      button.current?.focus()
-    }
-    document.addEventListener('pointerdown', onPointer)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('pointerdown', onPointer)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open])
-
-  const shown = open && Menu !== undefined
   const active = activeCharacter(characters)
   // Sin imagen subida, la cara del personaje activo; si no tiene clase, la de siempre.
   const avatar = member.avatarUploaded !== true && active?.head ? active.head : member.avatar
 
   async function toggleMenu() {
-    setOpen(!open)
-    if (open || Menu) return
+    if (button.current?.getAttribute('aria-expanded') === 'true') return closeScene()
     try {
-      const loaded = await menu.load()
-      setMenu(() => loaded)
+      const [ui, loaded] = await Promise.all([loadScenes(), menu.load()])
+      flushSync(() => {
+        setMenu(() => loaded)
+        setTimes((n) => n + 1)
+      })
+      if (button.current) ui.toggle(button.current)
     } catch {
-      setOpen(false)
       showToast(s.menuFailed)
     }
   }
 
   async function pick(id: string) {
-    setOpen(false)
     if (switching || id === active?.id) return
     setSwitching(true)
     const outcome: SwitchOutcome = await import('@/lib/progress-sync/switch').then(
@@ -171,7 +148,7 @@ export function AccountButton({ member }: { member: Member }) {
   }
 
   return (
-    <div className="acct" ref={box}>
+    <div className="acct">
       <button
         ref={button}
         type="button"
@@ -185,21 +162,22 @@ export function AccountButton({ member }: { member: Member }) {
           .filter(Boolean)
           .join('. ')}
         aria-haspopup="dialog"
-        aria-expanded={shown}
-        aria-controls={shown ? menuId : undefined}
+        // scenes/scenes-ui.ts lo cambia al abrir y cerrar la escena.
+        aria-expanded={false}
+        aria-controls={MENU_ID}
+        data-opens="cuenta"
         onPointerEnter={menu.prepare}
         onFocus={menu.prepare}
         onClick={() => void toggleMenu()}
       >
-        <Avatar src={avatar} size="sm" ring={isPremium(member)} />
+        <Avatar src={avatar} ring={isPremium(member)} />
         {(updated || replied || due) && <span className="acct-dot" />}
-        <ChevronIcon className="acct-btn__chev" />
       </button>
-      {open && Menu && (
+      {times > 0 && Menu && (
         <Menu
+          key={times}
           member={member}
-          id={menuId}
-          avatar={avatar}
+          id={MENU_ID}
           characters={characters}
           switching={switching}
           replied={replied}
