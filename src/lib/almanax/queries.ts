@@ -100,6 +100,14 @@ export function loadAlmanax(now: number = Date.now()): Promise<AlmanaxData> {
   )
 }
 
+/** De hoy al último día que se sabe, para el buscador de Premium. */
+export function loadAlmanaxYear(now: number = Date.now()): Promise<AlmanaxDay[]> {
+  const today = almanaxDay(now)
+  return cached(['almanax-year', today], Math.min(HOUR, secondsToNextDay(now)), (payload) =>
+    readAlmanaxDays(payload, today, shiftDay(today, 366)),
+  )
+}
+
 /** Los meses que se pueden pedir: el que acaba de terminar y el año que trae el juego. */
 export function knownMonth(month: string, now: number = Date.now()): boolean {
   const current = monthOf(almanaxDay(now))

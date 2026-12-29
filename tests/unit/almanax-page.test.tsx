@@ -5,6 +5,7 @@ import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AlmanaxView } from '@/components/almanax/AlmanaxView'
+import { Invitation } from '@/components/almanax/Invitation'
 import { shiftDay } from '@/lib/almanax/day'
 import type { AlmanaxData, AlmanaxDay } from '@/lib/almanax/types'
 
@@ -56,7 +57,12 @@ async function show(data = DATA) {
   root = createRoot(host)
   await act(async () => root!.render(<AlmanaxView data={data} />))
 }
-const settle = () => act(async () => vi.advanceTimersByTimeAsync(0))
+/** La ventana del día llega con su propio archivo. */
+const settle = () =>
+  act(async () => {
+    await vi.dynamicImportSettled()
+    await vi.advanceTimersByTimeAsync(0)
+  })
 const type = () => host.querySelector('.ax-today__type')?.textContent
 const button = (name: string) =>
   [...host.querySelectorAll('button')].find(
@@ -186,8 +192,37 @@ describe('un día', () => {
     async (hash) => {
       history.replaceState(null, '', `/almanax#${hash}`)
       await show()
-      expect(dialog().open).toBe(false)
+      await settle()
+      expect(dialog()).toBeNull()
       expect(asked).toEqual([])
     },
   )
+})
+
+describe('el buscador de Premium', () => {
+  it('va entre los próximos días y el calendario, con un acceso en la cabecera', () => {
+    host.innerHTML = renderToString(<AlmanaxView data={DATA} invitation={<Invitation />} />)
+    const sections = [...host.querySelectorAll('section')].map((one) =>
+      one.className.split(' ').at(-1),
+    )
+    expect(sections.indexOf('ax-find')).toBe(sections.indexOf('ax-next') + 1)
+    const access = host.querySelector<HTMLAnchorElement>('.ax-today a')!
+    expect(access.getAttribute('href')).toBe(`#${host.querySelector('.ax-find')!.id}`)
+    expect(access.textContent).toContain('Premium')
+  })
+
+  it('no sale con las cuentas cerradas ni sin días', () => {
+    for (const view of [
+      <AlmanaxView key="cerradas" data={DATA} />,
+      <AlmanaxView
+        key="vacia"
+        data={{ ...DATA, days: [], last: null }}
+        invitation={<Invitation />}
+      />,
+    ]) {
+      host.innerHTML = renderToString(view)
+      expect(host.querySelector('.ax-find')).toBeNull()
+      expect(host.querySelector('.ax-access')).toBeNull()
+    }
+  })
 })

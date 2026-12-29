@@ -4,16 +4,17 @@
 import type { ReactNode } from 'react'
 
 import { LockIcon } from '../row-icons'
+import { PREMIUM_HREF, SEE_PREMIUM } from './premium-link'
 
 /** El plan del miembro, como lo da `/api/me` (copiado aquí: este módulo no importa nada del servidor). */
 export type MemberPlan = 'free' | 'premium' | 'lapsed'
 
 export const premiumStrings = {
-  seePremium: 'Ver Premium',
+  seePremium: SEE_PREMIUM,
   plan: { free: 'Cuenta gratis', premium: 'Premium', lapsed: 'Premium terminado' },
 } as const
 
-export const PREMIUM_HREF = '/premium'
+export { PREMIUM_HREF }
 
 /**
  * `inline`: la frase y «Ver Premium» como enlace, junto al control bloqueado. `slot`: una
@@ -35,7 +36,7 @@ export function PremiumLock({
           </span>
           <span>{children}</span>
         </p>
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- carga entera a propósito (DESIGN.md, Motion) */}
+        { }
         <a className="mb-btn mb-btn--secondary" href={PREMIUM_HREF}>
           {premiumStrings.seePremium}
         </a>
@@ -49,7 +50,7 @@ export function PremiumLock({
       </span>
       <span>
         {children}{' '}
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- carga entera a propósito (DESIGN.md, Motion) */}
+        { }
         <a href={PREMIUM_HREF}>{premiumStrings.seePremium}</a>
       </span>
     </p>
