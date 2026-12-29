@@ -62,6 +62,8 @@ export type Me =
       premium: boolean
       /** «Cuenta gratis», «Premium» o «Premium terminado». */
       plan: 'free' | 'premium' | 'lapsed'
+      /** Con «Premium terminado», cuándo se acabó: hasta entonces sus checklists se compartían. */
+      sharedUntil?: number
       profiles: MeProfile[]
       /**
        * Si el miembro ya contestó el diálogo de importar en algún aparato (UX-01): con `true`,

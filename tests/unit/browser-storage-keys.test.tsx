@@ -18,6 +18,7 @@ import { bestOf, noteGame } from '@/components/games/best'
 import { savedStep, saveStep } from '@/components/game/overlay/read-guide'
 import { takeGrown } from '@/components/game/overlay/grown'
 import { setSetting, useOverlaySettings } from '@/components/game/overlay/settings'
+import { applyPremium } from '@/components/theme-picker/picker-ui'
 import { NoticeClose } from '@/components/home/NoticeClose'
 import { recalledEmail, rememberEmail } from '@/components/members/entrar/pending-email'
 import { BOARD_WAY_BACK_KEY } from '@/lib/browser-storage/board-keys'
@@ -117,6 +118,24 @@ describe('el progreso', () => {
       '{"v":1,"quests":{},"steps":{},"prereqs":{},"owned":{},"souls":{},"migrated":{"nebuloso":15}}',
     )
     expect(readGuest(storage)).toEqual(JSON.parse(PROGRESS))
+  })
+
+  it('sin Premium, la misma misión en cada checklist: «checklist:misión», también lo quitado', () => {
+    const text =
+      '{"v":1,"quests":{"12":{"o":"done","at":9},"7:12":{"o":"done","by":{"c":7,"s":"p1"},"at":10}},' +
+      '"steps":{},"prereqs":{},"owned":{},"souls":{},"migrated":{},' +
+      '"gone":{"quests":{"8:12":11},"steps":{},"prereqs":{},"owned":{},"souls":{}}}'
+    storage.setItem('ta-web:progress', text)
+    writeProgress(storage, readProgress(storage))
+    expect(withoutTrail(storage.getItem('ta-web:progress'))).toBe(text)
+  })
+
+  it('ta-web:compartidas-hasta: la hora en que se acabó Premium', () => {
+    const me = { signedIn: true, entitlements: [] } as unknown as Parameters<typeof applyPremium>[0]
+    applyPremium({ ...me, sharedUntil: 1798502400000 } as typeof me)
+    expect(storage.getItem('ta-web:compartidas-hasta')).toBe('1798502400000')
+    applyPremium(me)
+    expect(storage.getItem('ta-web:compartidas-hasta')).toBeNull()
   })
 
   it('ta-web:progress-queue', () => {

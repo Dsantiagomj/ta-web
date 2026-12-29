@@ -6,6 +6,7 @@ import type { ChecklistIslandData } from '@/lib/checklists/page'
 import { parseBackup } from '@/lib/checklists/progress/backup'
 import { markQuest } from '@/lib/checklists/progress/quest-done'
 import { setSoul } from '@/lib/checklists/progress/souls'
+import { SHARED_UNTIL_KEY } from '@/lib/browser-storage/keys'
 import { PROGRESS_KEY, readProgress, type Progress } from '@/lib/checklists/progress/store'
 
 // Una checklist de pasos abierta mientras otra pestaña guarda: la siguiente marca parte
@@ -84,7 +85,8 @@ describe('una checklist de pasos', () => {
     // `w`: qué pestaña lo escribió (`Trail`, store.ts), fuera del progreso.
     const { quests, steps, w, ...rest } = JSON.parse(localStorage.getItem(PROGRESS_KEY)!)
     expect(Object.keys(w)).toHaveLength(1)
-    const { 12: mine, ...others } = quests
+    // Sin Premium, la misión se guarda con su checklist delante (apart.ts).
+    const { '1:12': mine, ...others } = quests
     const { b, ...before } = steps
     expect([mine.o, b.done]).toEqual(['done', true])
     expect({ ...rest, quests: others, steps: before }).toEqual(TODAY)
@@ -93,11 +95,29 @@ describe('una checklist de pasos', () => {
   it('marcar no borra lo que otra pestaña guardó, aunque su aviso no haya llegado', () => {
     otherTab((p) => setSoul(markQuest(p, 11, true, 1), 62, true, 1))
     quest(12).click()
-    expect(Object.keys(saved().quests).sort()).toEqual(['11', '12'])
+    expect(Object.keys(saved().quests).sort()).toEqual(['11', '1:12'])
     expect(saved().souls).toEqual({ 62: 1 })
     // Y lo de la otra pestaña queda pintado, con su paso.
     expect(pressed(11)).toBe('true')
     expect(saved().steps.a?.done).toBe(true)
+  })
+
+  it('sin Premium no sale lo que se hizo en otra checklist; con Premium, sí, y al perderlo se queda', async () => {
+    const at = Date.now()
+    otherTab((p) => ({ ...p, quests: { 11: { o: 'done', by: { c: 99, s: 'z' }, at } } }))
+    window.dispatchEvent(new StorageEvent('storage', { key: PROGRESS_KEY }))
+    expect(pressed(11)).toBe('false')
+    const root = document.documentElement
+    root.setAttribute('data-premium', '')
+    await vi.waitFor(() => expect(pressed(11)).toBe('true'))
+    // Con Premium se guarda para todas.
+    quest(12).click()
+    expect(saved().quests['12']?.o).toBe('done')
+    localStorage.setItem(SHARED_UNTIL_KEY, String(Date.now() + 1))
+    root.removeAttribute('data-premium')
+    await new Promise((done) => setTimeout(done))
+    expect([pressed(11), pressed(12)]).toEqual(['true', 'true'])
+    localStorage.removeItem(SHARED_UNTIL_KEY)
   })
 
   it('«Deshacer» quita lo marcado aquí y deja lo de la otra pestaña', () => {
@@ -112,7 +132,7 @@ describe('una checklist de pasos', () => {
     quest(12).click()
     otherTab((p) => markQuest(p, 11, true, 1))
     toast().querySelector('button')!.click()
-    expect(Object.keys(saved().quests).sort()).toEqual(['11', '12'])
+    expect(Object.keys(saved().quests).sort()).toEqual(['11', '1:12'])
     expect(pressed(11)).toBe('true')
   })
 

@@ -1,5 +1,11 @@
-import { NO_PREMIUM_EVENT, OFFLINE_KEY, RESUME_KEY } from '@/lib/browser-storage/keys'
-import { localStore, readText, removeKey } from '@/lib/browser-storage/storage'
+import {
+  NO_PREMIUM_EVENT,
+  OFFLINE_KEY,
+  RESUME_KEY,
+  SHARED_UNTIL_KEY,
+  STATE_KEY,
+} from '@/lib/browser-storage/keys'
+import { localStore, readText, removeKey, writeText } from '@/lib/browser-storage/storage'
 import type { Me } from '@/lib/site/me'
 import { PREMIUM_HINT_COOKIE, isPremiumTheme } from '@/lib/theme/premium-themes'
 import {
@@ -180,6 +186,12 @@ export function applyPremium(me: Me): void {
   document.cookie = premium
     ? `${PREMIUM_HINT_COOKIE}=1; ${MODE_COOKIE_ATTRIBUTES}`
     : `${PREMIUM_HINT_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`
+  // Antes que data-premium, que es lo que miran las checklists para volver a pintarse.
+  // Con la sesión caducada el progreso sigue aquí, y lo que compartía también: hasta ahora.
+  const lost = root.hasAttribute('data-premium') && readText(localStore(), STATE_KEY) && Date.now()
+  const until = me.signedIn ? me.sharedUntil : lost
+  if (until) writeText(localStore(), SHARED_UNTIL_KEY, String(until))
+  else if (me.signedIn) removeKey(localStore(), SHARED_UNTIL_KEY)
   root.toggleAttribute('data-premium', premium)
   // Que hay sesión, con o sin Premium: /premium no pide crear una cuenta a quien ya la tiene.
   root.toggleAttribute('data-member', me.signedIn)

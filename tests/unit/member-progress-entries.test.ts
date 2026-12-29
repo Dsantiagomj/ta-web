@@ -21,6 +21,14 @@ const rejectedIndexes = (entries: unknown[]) => {
 }
 
 describe('parseEntries', () => {
+  it('la misión de quien no comparte sus checklists lleva la suya delante', () => {
+    const entry = (key: string) => ({ kind: 'quest', key, at: 1, value: { o: 'done' } })
+    expect(parse([entry('7:345'), entry('7:-3')])).toMatchObject({ ok: true })
+    for (const key of ['7:', ':345', 'x:345', '7:8:345']) {
+      expect(parse([entry(key)])).toMatchObject({ ok: false, indexes: [0] })
+    }
+  })
+
   it('acepta una entrada de cada tipo', () => {
     const result = parse([
       { kind: 'quest', key: '1234', at: NOW - 1, value: { o: 'done', by: { c: 7, s: STEP } } },

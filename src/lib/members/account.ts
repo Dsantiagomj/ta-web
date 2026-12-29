@@ -100,6 +100,7 @@ export async function getAccount(
     memberSince: (since?.createdAt ?? new Date()).toISOString(),
     premium: viewer.premium,
     plan: viewer.plan,
+    ...(viewer.endedAt !== undefined && { sharedUntil: viewer.endedAt }),
     profiles,
     importOffered: offered.length > 0,
     ...(saved && { saved }),

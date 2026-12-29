@@ -80,7 +80,8 @@ test('borrar todo el progreso borra también lo de la cuenta que este navegador 
     const body = (await (await client.get('/api/progress')).json()) as {
       entries: { kind: string; key: string; removed?: boolean }[]
     }
-    return body.entries.filter((e) => !e.removed).map((e) => `${e.kind} ${e.key}`)
+    // Con la cuenta gratis, la misión va con su checklist delante (`1:1976`).
+    return body.entries.filter((e) => !e.removed).map((e) => `${e.kind} ${e.key.split(':').at(-1)}`)
   }
   await page.goto(CHECKLIST)
   await expect.poll(async () => (await stored(page, 'ta-web:progress-sync'))?.profile).toBeTruthy()

@@ -25,6 +25,8 @@ export interface LegacyInput {
   read: (key: string) => string | null
   data: ChecklistIslandData
   now: number
+  /** Hasta cuándo comparte sus checklists quien lee (shared-until.ts); sin él, siempre. */
+  until?: number
 }
 
 /** Un ID de misión: un entero escrito con cifras (ni vacío ni espacios, que Number da por 0). */
@@ -353,5 +355,11 @@ export function migrateLegacy(progress: Progress, input: LegacyInput): Progress 
     if (source.endsWith(':quests')) migrateOthers(p, m, input, source.slice(0, -':quests'.length))
   }
   for (const source of pending) p.migrated[source] = input.now
+  // La web antigua compartía: lo que se trae de ella vale en todas, también sin Premium.
+  if ((input.until ?? Infinity) < Infinity) {
+    for (const [id, entry] of Object.entries(p.quests)) {
+      if (entry !== progress.quests[id]) p.quests[id] = { o: entry.o, at: entry.at }
+    }
+  }
   return p
 }

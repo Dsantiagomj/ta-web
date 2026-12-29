@@ -108,6 +108,7 @@ import * as migration_20261229_042754_navegacion_almanax from './20261229_042754
 import * as migration_20261229_042800_navegacion_almanax_fila from './20261229_042800_navegacion_almanax_fila';
 import * as migration_20261229_120000_legal_texts_almanax from './20261229_120000_legal_texts_almanax';
 import * as migration_20261229_173000_legal_texts_almanax_row from './20261229_173000_legal_texts_almanax_row';
+import * as migration_20261229_210000_legal_texts_shared_until from './20261229_210000_legal_texts_shared_until';
 
 export const migrations = [
   {
@@ -658,6 +659,11 @@ export const migrations = [
   {
     up: migration_20261229_173000_legal_texts_almanax_row.up,
     down: migration_20261229_173000_legal_texts_almanax_row.down,
-    name: '20261229_173000_legal_texts_almanax_row'
+    name: '20261229_173000_legal_texts_almanax_row',
+  },
+  {
+    up: migration_20261229_210000_legal_texts_shared_until.up,
+    down: migration_20261229_210000_legal_texts_shared_until.down,
+    name: '20261229_210000_legal_texts_shared_until'
   },
 ];

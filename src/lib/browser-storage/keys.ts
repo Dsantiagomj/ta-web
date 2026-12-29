@@ -46,6 +46,9 @@ export const PENDING_EMAIL_KEY = 'ta-web:entrar-correo'
 /** Los ajustes de las checklists (components/checklist/settings.ts). */
 export const CHECKLIST_SETTINGS_KEY = 'ta-web:checklist-settings'
 
+/** Hasta cuándo compartió sus checklists quien tuvo Premium (checklists/progress/shared-until.ts). */
+export const SHARED_UNTIL_KEY = 'ta-web:compartidas-hasta'
+
 /** La lista de ofrendas del Almanax (components/almanax/plan-store.ts). */
 export const ALMANAX_PLAN_KEY = 'ta-web:almanax'
 

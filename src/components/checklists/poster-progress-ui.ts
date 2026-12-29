@@ -9,6 +9,7 @@ import type { PosterProgressModel } from '@/lib/checklists/poster-progress'
 import { posterPct } from '@/lib/checklists/poster-progress'
 import { POSTER_PROGRESS_URL } from '@/lib/checklists/poster-progress-url'
 import { onProgressChange } from '@/lib/checklists/progress/follow'
+import { sharedUntil } from '@/lib/checklists/progress/shared-until'
 import { readProgress, type ProgressStorage } from '@/lib/checklists/progress/store'
 
 import { posterStrings as s } from './poster-strings'
@@ -20,10 +21,11 @@ export function paintProgress(
   storage: ProgressStorage,
 ): void {
   const progress = readProgress(storage)
+  const until = sharedUntil()
   for (const model of models) {
     const ring = root.querySelector<HTMLElement>(`[data-poster-progress="${model.slug}"]`)
     if (!ring) continue
-    const pct = posterPct(progress, model)
+    const pct = posterPct(progress, model, until)
     if (!pct) {
       ring.hidden = true
       continue
@@ -60,9 +62,13 @@ export function startProgress(root: ParentNode, env: ProgressEnv): () => void {
     })
   }
   const stopFollowing = onProgressChange(paint)
+  // Con Premium cuentan juntas: lo dice /api/me, a veces con los carteles ya pintados.
+  const premiumWatch = new MutationObserver(paint)
+  premiumWatch.observe(document.documentElement, { attributeFilter: ['data-premium'] })
   paint()
   return () => {
     stopped = true
     stopFollowing()
+    premiumWatch.disconnect()
   }
 }
