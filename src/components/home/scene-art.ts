@@ -113,10 +113,17 @@ export const classLoop = (name: SceneClass) => ({
   'data-live-small': `/img/inicio/clase-${name}-viva-chica.webp`,
 })
 
+/** Las capturas de «El receptáculo de los Dofus», la guía de los ejemplos: su alto a 800. */
+const SHOTS = { receptaculo: 564, taberna: 468 } as const
+export type GuideShot = keyof typeof SHOTS
+
+export const guideShot = (name: GuideShot) => wide(`guia-${name}`, 480, 800, SHOTS[name])
+
 /** Todo lo que este módulo nombra, para comprobar que existe con su tamaño. */
 export const SCENE_ART = [
   ...LANDSCAPES.map(landscape),
   ...(Object.keys(NPCS) as Npc[]).map(npc),
   ...(Object.keys(PLACES) as Place[]).map(placeArt),
   ...(Object.keys(CLASSES) as SceneClass[]).map(classArt),
+  ...(Object.keys(SHOTS) as GuideShot[]).map(guideShot),
 ]

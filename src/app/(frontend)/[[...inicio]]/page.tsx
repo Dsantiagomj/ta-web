@@ -6,6 +6,7 @@ import { GuideTour } from '@/components/home/GuideTour'
 import { Hero } from '@/components/home/Hero'
 import { HomeIsland } from '@/components/home/HomeIsland'
 import { Lineup } from '@/components/home/lineup/Lineup'
+import { Perks } from '@/components/home/perks/Perks'
 import { Tools } from '@/components/home/tools/Tools'
 import { LiveStrip } from '@/components/home/LiveStrip'
 import { JsonLd } from '@/components/site/JsonLd'
@@ -73,6 +74,7 @@ export default async function HomePage({ params }: { params: IndexParams }) {
         planner={plannerOpen(process.env)}
         places={communityPlaces(process.env).map(({ href }) => href)}
       />
+      {plannerOpen(process.env) && <Perks />}
       <Areas
         counts={counts}
         texts={home.areas}

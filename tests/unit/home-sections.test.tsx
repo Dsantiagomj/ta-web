@@ -6,6 +6,7 @@ import { Areas } from '@/components/home/Areas'
 import { Author } from '@/components/home/Author'
 import { GuideTour } from '@/components/home/GuideTour'
 import { Lineup } from '@/components/home/lineup/Lineup'
+import { Perks } from '@/components/home/perks/Perks'
 import { Tools } from '@/components/home/tools/Tools'
 import { section, social } from '@/components/site/nav'
 import { resolveNavigation } from '@/lib/site-copy/navigation'
@@ -240,6 +241,27 @@ describe('Herramientas para jugar', () => {
     const scene = markup.slice(markup.indexOf('class="scene-win"'), markup.indexOf('scene-toast'))
     expect(scene).not.toContain('<a ')
     expect(scene).toContain('data-travel="/travel 4,-19" aria-label="Copiar el viaje a [4,-19]"')
+  })
+})
+
+describe('Juega con Premium', () => {
+  const markup = html(<Perks />)
+
+  it('quien ya tiene Premium no ve la comparación ni nada que le venda', () => {
+    expect(markup).toContain('class="home-btn when-basic" href="/premium"')
+    expect(markup).toContain('class="perks__compare when-basic"')
+    expect(markup).toContain('<span class="when-premium">Tu Premium</span>')
+  })
+
+  it('crear la cuenta, solo sin sesión', () => {
+    expect(markup).toMatch(/when-out" href="\/entrar\/registro"/)
+  })
+
+  it('la comparación se maneja con el teclado y el dibujo no se lee dos veces', () => {
+    expect(markup).toMatch(
+      /<input type="range"[^>]*aria-label="Comparar la web gratis y con Premium"/,
+    )
+    expect(markup.match(/class="perks__(layer|cut)" aria-hidden="true"/g)).toHaveLength(2)
   })
 })
 
