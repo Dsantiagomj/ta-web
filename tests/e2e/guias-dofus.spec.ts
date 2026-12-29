@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { MODES, THEMES } from '../../src/lib/theme/theme.ts'
 import { computedContrast } from './colors.ts'
+import { expectImageLoaded } from './images.ts'
 import { seedAchievement as logro } from './seed/achievements.ts'
 import { seedDofus as dofus } from './seed/dofus-guides.ts'
 import { seedChecklists } from './seed/checklists.ts'
@@ -121,6 +122,29 @@ test.describe('índice de las guías de Dofus', () => {
     await searchbox(page).fill('ocre')
     await searchbox(page).press('Enter')
     await expect(page).toHaveURL(`/${dofus.ocre.slug}`)
+  })
+
+  test('las mazmorras que comparten los Dofus elegidos', async ({ page }) => {
+    await page.goto('/guias-dofus')
+    const shared = page.getByRole('region', { name: '¿Vas por varios a la vez?' })
+    const boss = shared.getByRole('heading', { name: seedGuide.dungeon.boss.name })
+    await expect(boss).toBeVisible()
+    await expect(shared.getByRole('status')).toHaveText('Comparten una mazmorra.')
+    await expect(shared.getByRole('link', { name: dofus.dofawa.name })).toHaveAttribute(
+      'href',
+      `/${dofus.dofawa.slug}`,
+    )
+
+    const ocre = shared.getByRole('button', { name: 'Ocre' })
+    await expect(ocre).toHaveAttribute('aria-pressed', 'true')
+    await ocre.click()
+    await expect(ocre).toHaveAttribute('aria-pressed', 'false')
+    await expect(boss).toBeHidden()
+    await expect(shared.getByRole('status')).toHaveText('Elige al menos dos Dofus.')
+    await ocre.click()
+    await expect(boss).toBeVisible()
+    // Este servidor lleva las cuentas apagadas: no hay planificador al que ir.
+    await expect(shared.getByRole('link', { name: 'Abrir el planificador' })).toHaveCount(0)
   })
 
   test('los filtros dejan solo los de su tipo', async ({ page }) => {
@@ -345,7 +369,8 @@ test.describe('página de una guía de Dofus', () => {
     await page.goto(url)
     const needs = page.getByRole('region', { name: 'Necesitarás' })
     const rows = needs.locator('.lneeds__list > li')
-    await expect(rows).toHaveCount(dofus.ocre.needsItems.length + 1)
+    // La mazmorra, los objetos y la nota.
+    await expect(rows).toHaveCount(1 + dofus.ocre.needsItems.length + 1)
     await expect(rows.last()).toContainText(dofus.ocre.needsNote)
     const boxes = await rows.evaluateAll((items) =>
       items.map((item) => item.getBoundingClientRect().toJSON() as DOMRect),
@@ -495,10 +520,7 @@ test.describe('página de una guía de Dofus', () => {
     await expect(named.locator('b')).toHaveText('1 ×')
     const boss = named.locator('.well img')
     await expect(boss).toHaveAttribute('src', /\/api\/media\/file\//)
-    await boss.scrollIntoViewIfNeeded()
-    await expect
-      .poll(() => boss.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
-      .toBeGreaterThan(0)
+    await expectImageLoaded(boss)
     // La que no nombra una sola mazmorra: el icono de mazmorra.
     await expect(row(generic!).locator('.well img')).toHaveAttribute(
       'src',

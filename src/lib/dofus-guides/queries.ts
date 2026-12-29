@@ -1,8 +1,10 @@
 import type { Payload } from 'payload'
 
 import { readNoteItems, readSharedQuests } from '@/lib/achievements/queries'
-import { readDungeonBosses } from '@/lib/guides/dungeon-bosses'
+import { chooseDungeonBosses, readDungeonBosses } from '@/lib/guides/dungeon-bosses'
+import { needKey } from '@/lib/guides/need-notes'
 import { isGuideSlug } from '@/lib/guides/slug'
+import { mediaImageAsset } from '@/lib/media/image-asset'
 import { LINKED_PAGES } from '@/lib/site/linked-pages'
 import { readAccess, VISITOR, type PreviewOptions } from '@/lib/site/read-access'
 
@@ -11,6 +13,7 @@ import {
   countParts,
   dofusRewardNames,
   partQuestRows,
+  dungeonNeedEntries,
   dungeonNoteLabels,
   partViews,
   type AchievementDoc,
@@ -21,6 +24,8 @@ import {
   type PartDoc,
   type QuestGuideDoc,
 } from './page'
+import { bossFigure } from './places'
+import { sharedDungeons, type AskedDungeon, type SharedDungeon } from './shared-dungeons'
 import { dofusSteps, type DofusSteps } from './steps'
 
 const relationId = (value: unknown): number | null =>
@@ -188,6 +193,52 @@ export async function readDofusSteps(
     }),
   )
   return { steps, checklists }
+}
+
+/**
+ * Las mazmorras que piden varios Dofus publicados en su Necesitarás (sharedDungeons), con su jefe.
+ * Una que depende del nivel, con varias opciones, no cuenta: cada uno haría la suya. Como un
+ * visitante.
+ */
+export async function readSharedDungeons(payload: Payload): Promise<SharedDungeon[]> {
+  const { docs } = await payload.find({
+    collection: 'dofus-guides',
+    where: { state: { equals: 'published' } },
+    select: { slug: true, needs: true },
+    sort: 'order',
+    depth: 0,
+    pagination: false,
+    ...VISITOR,
+  })
+  const guides = docs.map((doc) => ({
+    slug: doc.slug,
+    labels: dungeonNeedEntries(doc as unknown as Pick<DofusGuideDoc, 'needs'>).flatMap((options) =>
+      options.length === 1 ? [options[0]!.label] : [],
+    ),
+  }))
+  const notes = await chooseDungeonBosses(
+    payload,
+    guides.flatMap(({ labels }) => labels),
+  )
+  return sharedDungeons(
+    guides.map(({ slug, labels }) => ({
+      slug,
+      dungeons: labels.flatMap((label): AskedDungeon[] => {
+        const { dungeon, image } = notes.get(needKey(label)) ?? {}
+        if (!dungeon) return []
+        const figure = dungeon.boss && bossFigure(dungeon.boss.dofusId)
+        const small = figure ? undefined : mediaImageAsset(image)?.src
+        return [
+          {
+            id: dungeon.id,
+            name: dungeon.boss?.name ?? dungeon.name,
+            ...(figure && { figure }),
+            ...(small && { image: small }),
+          },
+        ]
+      }),
+    })),
+  )
 }
 
 /**

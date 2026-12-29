@@ -9,6 +9,7 @@ import { foldText, type DofusFilter, type DofusTag } from './index-search'
 import { dofusPageStrings as s, dofusGuideStrings, dofusIndexStrings as i } from './strings'
 import { questRowsAttr, type DofusListDoc } from './page'
 import { dofusPlace, type DofusPlace } from './places'
+import type { SharedDungeon } from './shared-dungeons'
 import type { DofusSteps } from './steps'
 
 export { foldText, matchesDofus, type DofusFilter, type DofusTag } from './index-search'
@@ -50,6 +51,8 @@ export interface DofusIndexView {
   filters: DofusFilter[]
   /** El que se ve al abrir la página, por su sitio en `dofus`. */
   featured: number
+  /** Las mazmorras que piden varios de ellos. */
+  shared: SharedDungeon[]
 }
 
 /** El Dofus con el que se abre la página, si está. */
@@ -68,10 +71,12 @@ export function dofusIndexView(
     questRows = new Map(),
     steps = new Map(),
     checklists = new Map(),
+    shared = [],
   }: {
     questRows?: ReadonlyMap<number, number[][]>
     steps?: ReadonlyMap<number, DofusSteps>
     checklists?: ReadonlyMap<number, string>
+    shared?: SharedDungeon[]
   } = {},
 ): DofusIndexView {
   const entry = (doc: DofusListDoc): DofusEntry => {
@@ -122,5 +127,6 @@ export function dofusIndexView(
       0,
       dofus.findIndex(({ slug }) => slug === FEATURED),
     ),
+    shared,
   }
 }

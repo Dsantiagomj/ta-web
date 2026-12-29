@@ -1,12 +1,19 @@
 import type { Metadata } from 'next'
 
 import { DofusIndex } from '@/components/dofus/DofusIndex'
+import { plannerOpen } from '@/components/site/own-pages'
 import { cachedList } from '@/lib/site/cached-read'
 import { DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
 import { dofusIndexView } from '@/lib/dofus-guides/index-view'
 import { DOFUS_INDEX_PATH } from '@/lib/dofus-guides/page'
-import { readDofusList, readDofusQuestRows, readDofusSteps } from '@/lib/dofus-guides/queries'
+import {
+  readDofusList,
+  readDofusQuestRows,
+  readDofusSteps,
+  readSharedDungeons,
+} from '@/lib/dofus-guides/queries'
 import type { RichTextState } from '@/lib/guides/page'
+import { PLANNER_HREF } from '@/lib/planner/client/strings'
 import { indexMetadata } from '@/lib/site-copy/metadata'
 
 import { loadIndexTexts, loadSiteSettings } from '../../site-data'
@@ -28,14 +35,15 @@ export async function generateMetadata(): Promise<Metadata> {
 // Lo de cada Dofus y la entradilla, en caché con la etiqueta de las guías de Dofus: la caducan
 // las guías de Dofus, su índice, los logros, las guías y Media (src/lib/dofus-guides/cache.ts).
 const readIndex = cachedList('dofus-guides-index-2', [DOFUS_GUIDES_TAG], async (payload) => {
-  const [list, questRows, ways, index] = await Promise.all([
+  const [list, questRows, ways, shared, index] = await Promise.all([
     readDofusList(payload),
     readDofusQuestRows(payload),
     readDofusSteps(payload),
+    readSharedDungeons(payload),
     payload.findGlobal({ slug: 'dofus-guides-index', depth: 0, overrideAccess: false }),
   ])
   return {
-    view: dofusIndexView(list, { questRows, ...ways }),
+    view: dofusIndexView(list, { questRows, ...ways, shared }),
     intro: (index.intro ?? null) as RichTextState | null,
   }
 })
@@ -44,5 +52,12 @@ const readIndex = cachedList('dofus-guides-index-2', [DOFUS_GUIDES_TAG], async (
 export default async function DofusGuidesPage({ params }: { params: IndexParams }) {
   await onlyIndex(params)
   const [{ view, intro }, texts] = await Promise.all([readIndex(), loadIndexTexts()])
-  return <DofusIndex view={view} intro={intro} texts={texts.dofusGuides} />
+  return (
+    <DofusIndex
+      view={view}
+      intro={intro}
+      texts={texts.dofusGuides}
+      planner={plannerOpen(process.env) ? PLANNER_HREF : undefined}
+    />
+  )
 }

@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { DOFUS_PLACES, dofusPlace } from '@/lib/dofus-guides/places'
+import { BOSS_FIGURES, bossFigure, DOFUS_PLACES, dofusPlace } from '@/lib/dofus-guides/places'
 
 // El arte del índice /guias-dofus: cada Dofus de la tabla tiene sus archivos, no sobra ninguno y
 // un Dofus nuevo, que aún no tiene, no rompe nada.
@@ -33,7 +33,10 @@ describe('dofusPlace', () => {
   })
 
   it('cada archivo de la tabla existe y en la carpeta no sobra ninguno', () => {
-    const used = Object.keys(DOFUS_PLACES).flatMap(filesOf)
+    const used = [
+      ...Object.keys(DOFUS_PLACES).flatMap(filesOf),
+      ...BOSS_FIGURES.map((id) => bossFigure(id)!),
+    ]
     expect(used.filter((file) => !existsSync(path.join(FOLDER, file)))).toEqual([])
     const there = readdirSync(path.join(FOLDER, 'img/dofus')).map((file) => `/img/dofus/${file}`)
     expect(there.filter((file) => !used.includes(file))).toEqual([])
