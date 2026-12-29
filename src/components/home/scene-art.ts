@@ -154,6 +154,9 @@ export const REWARDS = [164661, 164662, 164663, 164659, 164660].map((id): SceneA
   height: 64,
 }))
 
+/** Lo que hace falta en la guía de «Juega con Premium»: la zanahowia. */
+export const NEED: SceneArt = { src: file('item-361-64'), width: 64, height: 64 }
+
 /** El mapamundi y, de cerca, cada zona; las que en el juego tienen su mapa, el suyo. */
 export const worldArt = wide('mundo', 1200, 2400, 2320)
 export const zoneArt = (anchor: string): SceneArt => ({
@@ -180,6 +183,7 @@ export const SCENE_ART = [
   ...(Object.keys(CLASSES) as SceneClass[]).map(classArt),
   ...(Object.keys(SHOTS) as GuideShot[]).map(guideShot),
   ...REWARDS,
+  NEED,
   worldArt,
   ...Object.keys(WORLD_VIEWS).map(zoneArt),
   ...Object.keys(OWN_MAPS).map(ownMapArt),

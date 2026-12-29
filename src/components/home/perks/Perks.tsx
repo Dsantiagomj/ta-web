@@ -9,7 +9,7 @@ import { PREMIUM_THEMES } from '@/lib/theme/premium-themes'
 import { DEFAULT_THEME } from '@/lib/theme/theme'
 
 import { GoLink } from '../GoLink'
-import { guideShot } from '../scene-art'
+import { guideShot, NEED } from '../scene-art'
 import { SceneImg } from '../SceneImg'
 import { homeStrings } from '../strings'
 
@@ -77,10 +77,14 @@ function Page({ premium }: { premium?: boolean }) {
         </ul>
         {premium ? (
           <>
-            <p className="perks__h">{c.shopping}</p>
-            <p className="perks__buy">
-              <span>{c.buy[0]}</span>
-              <b>{c.buy[1]}</b>
+            <p className="perks__h">{c.needs}</p>
+            <p className="perks__need">
+              <span className="perks__well">
+                <StaticImg src={NEED.src} width={NEED.width} height={NEED.height} loading="lazy" />
+              </span>
+              <span>
+                <b>{c.need[0]}</b> {c.need[1]}
+              </span>
             </p>
           </>
         ) : (

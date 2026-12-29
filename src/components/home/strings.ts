@@ -216,8 +216,8 @@ export const homeStrings = {
         { face: 'ocra-mujer', name: 'Ocra', state: 'Le falta', done: false },
         { face: 'yopuka-hombre', name: 'Yopuka', state: 'Hecha', done: true },
       ],
-      shopping: 'Lista de compras',
-      buy: ['Zanahowia', '2'],
+      needs: 'Necesitarás',
+      need: ['2 ×', 'Zanahowia'],
     },
     list: [
       ['Sin anuncios', 'En ninguna página, en todos tus dispositivos.'],
