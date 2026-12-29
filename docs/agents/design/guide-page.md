@@ -37,7 +37,7 @@ Worst case over the five themes, in WCAG 2.x ratios (rechecked 2026-11-16 with t
 | accent on bg (chip border, links) | 6.79 Brâkmar | 5.43 Amakna | 3 / 4.5 |
 | ink-2 on bg (subtitle) | 11.59 Arcano | 9.37 Bonta | 4.5 |
 | ink on surface (rewards bag list) | 14.77 Bonta | 16.61 Ocre | 4.5 |
-| ink on a callout fill (warning, danger or info over the neutral ground) | 12.64 Ocre | 14.80 Ocre | 4.5 |
+| the callout's ink on its fill (`#17120c` on gold, bg on danger) | 7.30 Bonta | 5.69 Amakna | 4.5 |
 | ink on bg 82% over the video poster (play glyph) | 9.75 Bonta | 10.14 Ocre | 3 |
 | ink on bg 92% over the page (viewer caption on the backdrop) | 13.59 Bonta | 12.89 Ocre | 4.5 |
 
@@ -136,7 +136,8 @@ Decided 2026-11-05 (guide v4), revised 2026-11-06 (guide v5): the section is cal
 #### Callouts and Torre's tips
 
 - **Callout** ("¡Importante!", "¡Alto!"): as the Callout row of the components table, 18px from the blocks around it inside a step.
-- **Torre's tips** (`TorreTips`): the tip callout of a guide is Torre speaking. His avatar in a 72px circle (2px `--color-well-line` ring, `alt=""`, lazy), then a speech bubble 18px away: `--color-surface`, a 2px border in hue 6 (option D, 2026-11-16), 8px radius, `18px 22px 20px` padding, with a caret pointing at the avatar. The caret (`::before`) is a 16px square turned 45 degrees with the same 2px border on its two outer sides, its center on the middle of the box's border (`calc(-0.5rem - 1px)`), so its fill covers the box border inside it and the outline is never cut. Inside, the heading "Recomendaciones de Torre" (Montserrat 600, 1.25rem, `--color-ink`) and the text in `--color-ink`; its lists have hollow circle markers in `--color-accent`, items 10px apart. Inside a step it sits 32px under the block above it. An `<aside>` named by that heading. Under 640px the avatar (56px) sits above the bubble and the caret points up, at the same offset from the top.
+- **Torre's tips** (`TorreTips`): the tip callout of a guide is Torre speaking (decided 2026-12-29, prototype `guia-viva`; until then a 72px avatar beside a bubble with a 2px outline and a caret). His cut-out (`/img/torre/recorte.webp`, `TORRE_CUTOUT`, 96px, 80px under 640px, `alt=""`, lazy) stands on the top edge of a bubble without outline or caret (`--color-surface`, 16px radius, `--shadow-float`), with the heading "Recomendaciones de Torre" (Lexend 700, 1.375rem, 1.1875rem under 640px, `--color-ink`) beside him and outside the bubble. The whole thing stops at 50rem. Its text is in `--color-ink`; its lists have hollow circle markers in `--color-accent`, items 10px apart. Inside a step it sits 32px under the block above it. An `<aside>` named by that heading.
+- **Motion**: as they come into view, Torre leans up from behind his bubble (`torre-peek`) and a callout grows a point and settles (`callout-beat`). Both follow the scroll (`animation-timeline: view()`), only in the page: «Encima del juego» paints them still.
 - The Squarespace import turned "NOTA" paragraphs and Torre's "RECOMENDACIONES" sections into tips.
 
 #### Table block

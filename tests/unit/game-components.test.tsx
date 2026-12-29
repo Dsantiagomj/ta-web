@@ -581,16 +581,19 @@ describe('QuestSteps', () => {
 })
 
 describe('TorreTips', () => {
-  it('el avatar de Torre, decorativo, y el bocadillo con su título', () => {
+  it('Torre recortado, decorativo, con el título a su lado y el bocadillo debajo', () => {
     const markup = html(
       <TorreTips>
         <p>Intenta vencer primero al Ramán.</p>
       </TorreTips>,
     )
     expect(markup).toMatch(/<aside class="torre" aria-labelledby="[^"]+">/)
-    expect(markup).toContain('src="/img/torre/avatar.webp"')
+    expect(markup).toContain('src="/img/torre/recorte.webp"')
     expect(markup).toContain('alt=""')
-    expect(markup).toMatch(/<h3 id="[^"]+">Recomendaciones de Torre<\/h3>/)
+    // El título va fuera del bocadillo, al lado de Torre.
+    expect(markup).toMatch(
+      /<\/span><h3 id="[^"]+">Recomendaciones de Torre<\/h3><div class="torre__box">/,
+    )
   })
 })
 

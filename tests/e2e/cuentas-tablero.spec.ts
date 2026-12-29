@@ -5,6 +5,7 @@ import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
 import { publish, removePublished } from './fixtures/cuentas-tablero'
 import { scriptKb } from './fixtures/peso'
+import { still } from './fixtures/still'
 import { seedChecklists } from './seed/checklists'
 import { seedGuide } from './seed/guides'
 
@@ -27,12 +28,7 @@ test.afterEach(({ playwright }) => removePublished(playwright))
  * momento: se espera a que acaben las animaciones.
  */
 async function noViolations(page: Page) {
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .filter((one) => one.effect?.getComputedTiming().iterations !== Infinity)
-      .every((one) => one.playState !== 'running'),
-  )
+  await still(page)
   const { violations } = await new AxeBuilder({ page }).include('.tb-panel').analyze()
   expect(violations).toEqual([])
 }

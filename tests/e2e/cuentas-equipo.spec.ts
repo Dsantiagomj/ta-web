@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { premiumWithTeam } from './fixtures/cuentas-equipo'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
+import { still } from './fixtures/still'
 import { seedGuide } from './seed/guides'
 
 // Mi equipo (PREM-9, DESIGN.md, Team): con Premium y dos personajes, el logro y la guía de la
@@ -130,12 +131,7 @@ test('el menú abierto pasa axe (WCAG 2.2 AA)', async ({ playwright, browser }) 
   await page.goto(ACHIEVEMENT)
   await stack(page).click()
   await expect(dialog(page)).toBeVisible()
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-      .every((a) => a.playState !== 'running'),
-  )
+  await still(page)
   const axe = await new AxeBuilder({ page })
     .include('.tm-pop')
     .include('.tm-sum')

@@ -1,12 +1,12 @@
 import { useId, type ReactNode } from 'react'
 
 import './game.css'
-import { TORRE_AVATAR } from './game-icons'
+import { TORRE_CUTOUT } from './game-icons'
 import { gameStrings } from './strings'
 
 /**
- * Las recomendaciones de Torre (DESIGN.md, Torre's tips): su avatar y un bocadillo con el
- * título dentro. Es el aviso de tipo «tip» en las guías.
+ * Las recomendaciones de Torre (DESIGN.md, Torre's tips): Torre recortado se asoma por encima
+ * de su bocadillo, con el título a su lado. Es el aviso de tipo «tip» en las guías.
  */
 export function TorreTips({
   children,
@@ -22,16 +22,16 @@ export function TorreTips({
       <span className="torre__face">
         {/* eslint-disable-next-line @next/next/no-img-element -- archivo estático ya en WebP */}
         <img
-          src={TORRE_AVATAR.src}
-          width={TORRE_AVATAR.size}
-          height={TORRE_AVATAR.size}
+          src={TORRE_CUTOUT.src}
+          width={TORRE_CUTOUT.size}
+          height={TORRE_CUTOUT.size}
           alt=""
           loading="lazy"
           decoding="async"
         />
       </span>
+      <Heading id={id}>{gameStrings.torre.title}</Heading>
       <div className="torre__box">
-        <Heading id={id}>{gameStrings.torre.title}</Heading>
         <div className="torre__body">{children}</div>
       </div>
     </aside>

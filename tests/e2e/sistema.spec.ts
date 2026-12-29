@@ -4,6 +4,7 @@ import { expect, test, type Locator } from '@playwright/test'
 import { BLOCK_THUMBNAIL_SIZE, blockThumbnailSlugs } from '../../src/lib/admin/block-thumbnails.ts'
 import { MODES, THEMES } from '../../src/lib/theme/theme.ts'
 import { frame } from './frame.ts'
+import { still } from './fixtures/still'
 
 // El catálogo de componentes (DESIGN.md, Component catalog). En producción da 404; el
 // servidor de estas pruebas lo abre con E2E_DESIGN_CATALOG=1 (playwright.config.ts).
@@ -384,13 +385,7 @@ test.describe('catálogo /sistema', () => {
       .getByRole('link', { name: /^Ver imagen a pantalla completa/ })
       .click()
     await expect(page.getByRole('dialog', { name: 'Imagen a pantalla completa' })).toBeVisible()
-    await page.waitForFunction(() =>
-      document
-        .getAnimations()
-        // Sin los bucles infinitos del ambiente (DESIGN.md, Ambience), que nunca acaban.
-        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-        .every((animation) => animation.playState === 'finished'),
-    )
+    await still(page)
 
     const results = await new AxeBuilder({ page })
       .include('dialog')
@@ -409,13 +404,7 @@ test.describe('catálogo /sistema', () => {
       await page.goto(`/sistema?tema=${theme}&modo=${mode}`)
       // El contraste se mide en reposo: durante la entrada escalonada de la cabecera
       // (opacity de 0 a 1, DESIGN.md, Motion) el texto aún no tiene su color final.
-      await page.waitForFunction(() =>
-        document
-          .getAnimations()
-          // Sin los bucles infinitos del ambiente (DESIGN.md, Ambience), que nunca acaban.
-          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-          .every((animation) => animation.playState === 'finished'),
-      )
+      await still(page)
 
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

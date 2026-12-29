@@ -4,32 +4,14 @@ import { describe, expect, it } from 'vitest'
 import { contrastRatio } from '@/lib/checklists/poster-ink'
 import { readPalette } from '@/lib/theme/palette'
 
-// El relleno de los avisos (DESIGN.md, Components: Callout). Su color es el mismo en todos los
-// temas (Shared colors); mezclado con el fondo de cada tema, el dorado de «¡Importante!» salía
-// gris y turbio sobre los fondos azulados de Arcano claro y Bonta. Se mezcla con un suelo
-// neutro por modo: el aviso conserva su tono en cada tema y la tinta sigue pasando 4,5:1.
+// El relleno de los avisos (DESIGN.md, Components: Callout): su color entero, con la tinta que se
+// lee encima. El dorado de «¡Importante!» es el mismo en los dos modos: el de los textos del modo
+// claro, más oscuro para leerse sobre blanco, daba un marrón turbio como relleno.
 
 const theme = readFileSync('src/styles/theme.css', 'utf8')
 const ui = readFileSync('src/components/ui/ui.css', 'utf8')
+const globals = readFileSync('src/styles/globals.css', 'utf8')
 const palette = readPalette(theme)
-
-type Rgb = [number, number, number]
-const rgb = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)) as Rgb
-const hex = (color: Rgb) =>
-  `#${color.map((c) => Math.round(c).toString(16).padStart(2, '0')).join('')}`
-const mix = (a: string, b: string, share: number) =>
-  hex(rgb(a).map((c, i) => c * share + rgb(b)[i] * (1 - share)) as Rgb)
-
-/** El tono HSL en grados. */
-function hue(color: string) {
-  const [r, g, b] = rgb(color).map((c) => c / 255)
-  const max = Math.max(r, g, b)
-  const min = Math.min(r, g, b)
-  if (max === min) return NaN
-  const d = max - min
-  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4
-  return (h * 60 + 360) % 360
-}
 
 function status(mode: 'dark' | 'light') {
   const block = new RegExp(`\\[data-mode='${mode}'\\]\\s*\\{([^}]*--t-warning[^}]*)\\}`).exec(theme)
@@ -40,29 +22,44 @@ function status(mode: 'dark' | 'light') {
   return values
 }
 
-function callout(selector: string) {
-  const start = ui.indexOf(`${selector} {`)
+const block = (css: string, selector: string) => {
+  const start = css.indexOf(`${selector} {`)
   expect(start, selector).toBeGreaterThan(-1)
-  const block = ui.slice(start, ui.indexOf('}', start))
-  return {
-    ground: /--callout-ground:\s*(#[0-9a-f]{6})/.exec(block)![1],
-    tint: Number(/--callout-tint:\s*([\d.]+)%/.exec(block)![1]) / 100,
-  }
+  return css.slice(start, css.indexOf('}', start))
 }
 
-const look = { dark: callout('.callout'), light: callout("[data-mode='light'] .callout") }
+/** El valor de un token de un aviso: el suyo o, si no lo cambia, el del aviso base. */
+function token(variant: string, name: string) {
+  const own = variant === 'info' ? '' : block(ui, `.callout[data-variant='${variant}']`)
+  const read = (css: string) => new RegExp(`--callout-${name}:\\s*([^;]+);`).exec(css)?.[1]
+  return read(own) ?? read(block(ui, '.callout'))!
+}
 
 describe('el relleno de los avisos', () => {
   for (const [key, values] of Object.entries(palette)) {
-    const mode = key.endsWith('-dark') ? 'dark' : 'light'
-    for (const variant of ['warning', 'danger', 'info']) {
-      it(`${key}: «${variant}» conserva su tono y la tinta pasa 4,5:1`, () => {
-        const color = status(mode)[variant]
-        const fill = mix(color, look[mode].ground, look[mode].tint)
-        const drift = Math.abs(hue(fill) - hue(color))
-        expect(Math.min(drift, 360 - drift), fill).toBeLessThan(15)
-        expect(contrastRatio(values.ink, fill)).toBeGreaterThanOrEqual(4.5)
+    const colors: Record<string, string> = {
+      ...values,
+      ...status(key.endsWith('-dark') ? 'dark' : 'light'),
+    }
+    const solve = (value: string) =>
+      value.startsWith('#') ? value : colors[/^var\(--color-([\w-]+)\)$/.exec(value)![1]]
+    for (const variant of ['warning', 'stop', 'info']) {
+      it(`${key}: el texto de «${variant}» pasa 4,5:1 sobre su color`, () => {
+        const [fill, ink] = [solve(token(variant, 'fill')), solve(token(variant, 'ink'))]
+        expect(contrastRatio(ink, fill), `${ink} sobre ${fill}`).toBeGreaterThanOrEqual(4.5)
       })
     }
   }
+
+  it('«¡Importante!» es el mismo dorado en los dos modos', () => {
+    expect(token('warning', 'fill')).toBe(status('dark').warning)
+  })
+
+  // El navegador no imprime los fondos: un texto claro sobre su color saldría en blanco.
+  it('en el papel va con la tinta de la página y su línea, sin relleno', () => {
+    const print = globals.slice(globals.indexOf('@media print'))
+    const rule = block(print, ':root .callout[data-variant]')
+    expect(rule).toMatch(/--callout-ink: var\(--color-ink\);/)
+    expect(rule).toMatch(/border-color: currentcolor;/)
+  })
 })

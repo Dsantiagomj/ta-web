@@ -61,7 +61,8 @@ export const catalogStrings = {
     kofi: 'El botón flotante, que en el sitio va abajo a la derecha y se va al llegar al pie. En el móvil es solo la taza. La cabecera ya no lleva Ko-fi.',
     ambience:
       'Las partículas que suben hacia la cabecera en lo alto de cada página, aquí en su caja, con el aspecto del tema y el modo de la sección. Con movimiento reducido no sale ninguna.',
-    torre: 'El consejo de una guía: Torre hablando, con su avatar y un bocadillo.',
+    torre:
+      'El consejo de una guía: Torre se asoma por encima de su bocadillo, con el título a su lado.',
     header:
       'Seis pies bajo tierra, con el PNJ, el logro, el rango de XP, un objeto de Necesitarás (púlsalo: copia su nombre) y la bolsa de objetos (púlsala); Intoxicación profunda, sin PNJ ni logro y con un objeto sin icono.',
     items:
