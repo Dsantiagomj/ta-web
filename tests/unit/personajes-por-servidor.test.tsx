@@ -336,13 +336,11 @@ describe('PersonajesList y el movimiento', () => {
     })
   })
 
-  it('solo hay transición si algo cambia de sitio', async () => {
+  it('abrir el formulario y guardarlo mueven a los demás: van con transición', async () => {
     await render()
-    await save('Lin', { ...LIN, name: 'Lina' })
     expect(transitions).not.toHaveBeenCalled()
-
     await save('Tofu', { ...TOFU, server: 'Dakal' })
-    expect(transitions.mock.calls).toEqual([[['personajes']]])
+    expect(transitions.mock.calls).toEqual([[['personajes']], [['personajes']]])
   })
 
   it('cambiar de activo solo se mueve si cambia el servidor', async () => {

@@ -11,6 +11,11 @@ export const personajeStrings = {
   /** Con Premium y el tope lleno, en el sitio de «Crear otro personaje» (SA-10). */
   premiumFull,
   add: 'Crear otro personaje',
+  play: (name: string) => `Jugar con ${name}`,
+  active: 'Activo',
+  search: 'Buscar un personaje',
+  searchHint: 'Nombre, clase o servidor',
+  notFound: 'No encontramos a nadie con ese nombre, clase o servidor.',
   addedNotice: 'Personaje creado.',
   lapsedTitle: 'Tu Premium terminó',
   lapsedNote: (name: string) =>

@@ -488,3 +488,43 @@
     inset: auto var(--gutter) 4rem auto;
   }
 }
+
+/* ── Un corte de la sala, para las tarjetas de la cuenta ── */
+.mb-art {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: #0b0b0d;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--art-cut, 1.75rem)) 100%, 0 100%);
+}
+
+.mb-art__place {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition: scale var(--duration-art) var(--ease-out);
+}
+
+.mb-art__who {
+  position: absolute;
+  inset-block-end: -42%;
+  inset-inline-start: 46%;
+  inline-size: auto;
+  max-inline-size: none;
+  block-size: 135%;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  transition: transform var(--duration-enter) var(--ease-out);
+}
+
+@media (hover: hover) {
+  :hover > .mb-art > .mb-art__place {
+    scale: 1.06;
+  }
+
+  :hover > .mb-art > .mb-art__who {
+    transform: scale(1.05) translateY(-2%);
+  }
+}

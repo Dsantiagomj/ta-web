@@ -61,7 +61,7 @@ test('los nombres de prueba usan el máximo', () => {
 
 test.describe('/cuenta/personaje con un nombre de cuarenta caracteres', () => {
   for (const name of [ONE_WORD, MANY_WORDS]) {
-    test(`«${name}» se lee en dos líneas y el lápiz no lo aprieta (UX-04)`, async ({
+    test(`«${name}» se lee entero y el lápiz no lo aprieta (UX-04)`, async ({
       playwright,
       browser,
     }) => {
@@ -75,18 +75,20 @@ test.describe('/cuenta/personaje con un nombre de cuarenta caracteres', () => {
         const title = page.getByRole('heading', { level: 3, name })
         await expect(title).toBeVisible()
 
-        // El nombre ocupa casi toda la fila, no una columna de letras, y nunca más de dos líneas.
-        // Con el botón «Editar personaje» de texto, a 390 px le quedaba el 18 % de la fila.
+        // El nombre ocupa el ancho de su tarjeta, no una columna de letras, y sale entero.
         const box = await title.evaluate((el) => {
           const rect = el.getBoundingClientRect()
           const row = el.closest('.mb-char__view')!.getBoundingClientRect()
           const line = parseFloat(getComputedStyle(el).lineHeight)
-          return { share: rect.width / row.width, lines: Math.round(rect.height / line) }
+          return {
+            share: rect.width / row.width,
+            lines: Math.round(rect.height / line),
+            cut: el.scrollHeight - el.clientHeight,
+          }
         })
-        expect(box.share).toBeGreaterThan(0.45)
-        expect(box.lines).toBeLessThanOrEqual(2)
-        // Si no cabe en dos líneas, el nombre entero queda en el title.
-        await expect(title).toHaveAttribute('title', name)
+        expect(box.share).toBeGreaterThan(0.9)
+        expect(box.lines).toBeLessThanOrEqual(4)
+        expect(box.cut).toBeLessThanOrEqual(1)
 
         // El botón es un icono redondo: su nombre accesible sigue siendo «Editar personaje».
         const edit = await page.getByRole('button', { name: 'Editar personaje' }).boundingBox()

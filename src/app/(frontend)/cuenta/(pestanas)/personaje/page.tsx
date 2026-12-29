@@ -1,12 +1,15 @@
-import { headers } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 
 import { accountTabMetadata } from '@/components/members/account-tab-metadata'
 import { ImportsSection } from '@/components/members/personaje/ImportsSection'
 import { PersonajesList } from '@/components/members/personaje/PersonajesList'
 import { personajeStrings as s } from '@/components/members/personaje/personaje-strings'
+import { RoomArt } from '@/components/members/room/RoomArt'
+import { roomPeople } from '@/components/members/room/room-people'
 import { writableProfileId } from '@/lib/members/profiles'
 import { requireMember } from '@/lib/members/require-member'
 import { getViewer } from '@/lib/members/viewer'
+import { THEME_COOKIE, resolveTheme } from '@/lib/theme/theme'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,6 +26,9 @@ export default async function PersonajePage() {
   const writableId = viewer.signedIn
     ? await writableProfileId(viewer.memberId, account.premium)
     : null
+  const theme = resolveTheme((await cookies()).get(THEME_COOKIE)?.value, {
+    premium: account.premium,
+  })
   return (
     // template.tsx ya envuelve cada pestaña en su .mb-panel (y su animación de entrada).
     <>
@@ -35,7 +41,13 @@ export default async function PersonajePage() {
       />
       {/* Importar desde Dofus, y UX-02: las importaciones que se pueden deshacer y lo apartado en
           este navegador. */}
-      <ImportsSection profiles={account.profiles} premium={account.premium} />
+      <ImportsSection
+        profiles={account.profiles}
+        premium={account.premium}
+        art={
+          <RoomArt people={roomPeople(account.profiles)} theme={theme} premium={account.premium} />
+        }
+      />
     </>
   )
 }

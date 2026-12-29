@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { type Character } from '@/components/members/personaje/CharacterForm'
 import { PersonajeCard } from '@/components/members/personaje/PersonajeCard'
 import { WelcomeEditor } from '@/components/members/personaje/WelcomeEditor'
+import { PICK_CHARACTER_EVENT } from '@/lib/checklists/progress/character'
 import { SERVERS } from '@/lib/members/servers'
 import { subscribe } from '@/lib/site/me'
 
@@ -131,14 +132,53 @@ describe('PersonajeCard con personaje', () => {
   const render = (initial: Character = CHARACTER) =>
     act(async () => root.render(<Card initial={initial} />))
 
-  it('muestra la cabeza del sexo, el nombre y el servidor, sin «clase · sexo» (S5)', async () => {
+  it('está de cuerpo entero, con el nombre, la clase y el servidor (S5)', async () => {
     await render()
-    const img = $<HTMLImageElement>('.mb-char__view .mb-face img')!
-    expect(img.getAttribute('src')).toBe('/img/game/cabezas/sram-mujer.webp')
-    expect(img.getAttribute('alt')).toBe('Sram')
+    const img = $<HTMLImageElement>('.mb-char__view .mb-char__figure img')!
+    expect(img.getAttribute('src')).toBe('/img/game/cuerpos/sram-mujer.avif')
     expect($('.mb-char__name')?.textContent).toBe('Lin')
+    expect($('.mb-char__breed')?.textContent).toBe('Sram')
     expect($('.mb-char__server')?.textContent).toBe('Tal Kasha')
-    expect($('.mb-char__view')?.textContent).not.toMatch(/Sram|Mujer|·/)
+  })
+
+  it('en una lista larga sale solo la cabeza', async () => {
+    await act(async () =>
+      root.render(<PersonajeCard character={CHARACTER} dense onSaved={() => {}} />),
+    )
+    expect($('.mb-char__figure img')?.getAttribute('src')).toBe('/img/game/cabezas/sram-mujer.webp')
+  })
+
+  it('con varios, la figura es el botón para jugar con él, y dice cuál es el activo', async () => {
+    const asked = vi.fn((event: Event) => event.preventDefault())
+    window.addEventListener(PICK_CHARACTER_EVENT, asked)
+    await act(async () =>
+      root.render(<PersonajeCard character={CHARACTER} active={false} onSaved={() => {}} />),
+    )
+    await click(button('Jugar con Lin'))
+    expect((asked.mock.calls[0]![0] as CustomEvent).detail).toEqual({ id: CHARACTER.id })
+    expect(button('Jugar con Lin')?.getAttribute('aria-pressed')).toBe('false')
+
+    await act(async () =>
+      root.render(<PersonajeCard character={CHARACTER} active onSaved={() => {}} />),
+    )
+    expect(button('Jugar con Lin')?.getAttribute('aria-pressed')).toBe('true')
+    expect($('.mb-char__breed')?.textContent).toBe('Sram · Activo')
+    window.removeEventListener(PICK_CHARACTER_EVENT, asked)
+  })
+
+  it('al editar, la figura y el nombre siguen a lo que se elige, y Cancelar los devuelve', async () => {
+    await render()
+    await click(button('Editar personaje'))
+    await setValue(nameInput(), 'Aria')
+    await click(radio('Hombre'))
+    await click(radio('Ocra'))
+    const preview = $('.mb-char__preview')!
+    expect(preview.textContent).toBe('Aria')
+    expect(preview.querySelector('img')?.getAttribute('src')).toBe(
+      '/img/game/cuerpos/ocra-hombre.avif',
+    )
+    await click(button('Cancelar'))
+    expect($('.mb-char__figure img')?.getAttribute('src')).toBe('/img/game/cuerpos/sram-mujer.avif')
   })
 
   it('un solo botón «Editar personaje» abre el formulario completo con lo guardado (S4)', async () => {
@@ -196,8 +236,8 @@ describe('PersonajeCard con personaje', () => {
     expect($<HTMLElement>('#mb-char-editor')?.hidden).toBe(true)
     expect($('.mb-char__name')?.textContent).toBe('Lin la Sram')
     expect($('.mb-char__server')?.textContent).toBe('Dakal')
-    expect($('.mb-char__view .mb-face img')?.getAttribute('src')).toBe(
-      '/img/game/cabezas/beliade-hombre.webp',
+    expect($('.mb-char__figure img')?.getAttribute('src')).toBe(
+      '/img/game/cuerpos/beliade-hombre.avif',
     )
     expect($('[role="status"]')?.textContent).toBe('Personaje guardado.')
     expect(document.activeElement).toBe(button('Editar personaje'))

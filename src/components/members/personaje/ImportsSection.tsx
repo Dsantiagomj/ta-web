@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 
 import { Dialog } from '@/components/ui/Dialog'
 import { PROGRESS_EVENT } from '@/lib/browser-storage/keys'
@@ -53,7 +53,16 @@ const stashPresent = () => {
  * la importación», y el progreso que se apartó en este navegador al entrar (guest.ts) para
  * llevarlo a un personaje. Sin personaje creado no hay a dónde importar.
  */
-export function ImportsSection({ profiles, premium }: { profiles: Profile[]; premium: boolean }) {
+export function ImportsSection({
+  profiles,
+  premium,
+  art,
+}: {
+  profiles: Profile[]
+  premium: boolean
+  /** El dibujo de la tarjeta de «Importar desde Dofus»; la página lo pinta con su sala. */
+  art?: ReactNode
+}) {
   const [imports, setImports] = useState<ImportSummary[]>([])
   // Importado aquí, lo apartado ya no está (y `storage` no avisa a la misma pestaña).
   const [settled, setSettled] = useState(false)
@@ -157,19 +166,27 @@ export function ImportsSection({ profiles, premium }: { profiles: Profile[]; pre
       <h3 className="mb-imports__title" id="pj-imports">
         {s.title}
       </h3>
-      {created && premium && (
-        <div className="mb-session">
-          <span className="mb-session__main">
-            <strong>{s.fromDofus}</strong>
-            <span>{s.fromDofusText}</span>
-          </span>
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- carga entera a propósito (DESIGN.md, Motion) */}
-          <a className="mb-btn mb-btn--secondary" href="/cuenta/importar" aria-label={s.fromDofus}>
-            {s.fromDofusGo}
-          </a>
+      {created && (
+        <div className="mb-imp">
+          {art}
+          <div className="mb-imp__text">
+            <h4 className="mb-imp__title">{s.fromDofus}</h4>
+            <p className="mb-copy">{s.fromDofusText}</p>
+            {premium ? (
+              // eslint-disable-next-line @next/next/no-html-link-for-pages -- carga entera a propósito (DESIGN.md, Motion)
+              <a
+                className="mb-btn mb-btn--secondary"
+                href="/cuenta/importar"
+                aria-label={s.fromDofus}
+              >
+                {s.fromDofusGo}
+              </a>
+            ) : (
+              <PremiumLock>{s.fromDofusLock}</PremiumLock>
+            )}
+          </div>
         </div>
       )}
-      {created && !premium && <PremiumLock>{s.fromDofusLock}</PremiumLock>}
       {imports.length > 0 && <p className="mb-copy">{s.lead}</p>}
       {notice && (
         <p

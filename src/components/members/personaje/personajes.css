@@ -1,26 +1,342 @@
-/* Personajes de /cuenta/personaje (S23, S24): la lista, los títulos de servidor, el candado de los de solo lectura y el
-   botón de crear otro. Lo demás sale de members.css (.mb-*). */
+/* Personajes de /cuenta/personaje (S23, S24): la lista, sus tarjetas, los títulos de servidor, el
+   candado de los de solo lectura y el hueco de crear otro. Lo demás sale de members.css (.mb-*). */
+
+/* Una sola rejilla: el primero de cada servidor lleva encima su título, y todos pisan la misma
+   línea. Entre filas queda sitio para las cabezas, que salen de su tarjeta. */
 .mb-chars {
   display: grid;
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(10rem, calc(50% - 0.375rem)), 1fr));
+  align-items: end;
+  gap: 3.5rem 0.75rem;
   margin: 0;
-  padding: 0;
+  padding: 3rem 0 0;
   list-style: none;
+}
+
+.mb-chars > li {
+  min-inline-size: 0;
+}
+
+/* Quien se edita, o el primero que se crea, ocupa la fila entera. */
+.mb-chars > li:has(> * > [data-editing]) {
+  grid-column: 1 / -1;
+}
+
+.mb-chars__search {
+  display: block;
+  max-inline-size: 22rem;
+}
+
+/* En dos columnas, cada servidor empieza su fila: si no, el último de uno queda al lado del título
+   del siguiente. */
+@media (max-width: 40rem) {
+  .mb-chars > li:has(> .mb-chars__server) {
+    grid-column-start: 1;
+  }
 }
 
 /* El título de cada servidor, con personajes en más de uno. */
 .mb-chars__server {
-  margin: 0 0 0.75rem;
+  margin: 0 0 3.5rem;
   font: 700 1.0625rem / 1.3 var(--font-ui);
 }
 
-.mb-chars > li:not(:first-child) > .mb-chars__server {
-  margin-block-start: 1rem;
+.mb-char {
+  position: relative;
+  text-align: center;
 }
 
-/* Solo la tarjeta: el título de su servidor también es de los demás. */
-.mb-chars__item--locked > .mb-char {
-  opacity: 0.85;
+.mb-char:not([data-editing]) {
+  display: grid;
+  min-block-size: 12rem;
+  padding: 0 0.75rem 1rem;
+}
+
+.mb-char[data-active]:not([data-editing]) {
+  border-color: var(--color-accent);
+}
+
+.mb-char[data-editing] {
+  text-align: start;
+}
+
+.mb-char__view {
+  position: relative;
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  animation: mb-rise var(--duration-enter) var(--ease-out) both;
+}
+
+.mb-char__view[hidden],
+.mb-char__editor[hidden] {
+  display: none;
+}
+
+/* De pie, con la cabeza fuera de la tarjeta y su sombra en el suelo. */
+.mb-char__figure {
+  display: block;
+  margin-block: -3rem 0.75rem;
+  padding: 0;
+  border: 0;
+  background: radial-gradient(
+    50% 0.75rem at 50% calc(100% - 0.375rem),
+    rgb(0 0 0 / 0.45),
+    transparent
+  );
+  transform-origin: 50% 100%;
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+button.mb-char__figure {
+  cursor: pointer;
+}
+
+.mb-char__figure img {
+  display: block;
+  inline-size: auto;
+  max-inline-size: none;
+  block-size: 11.5rem;
+}
+
+@media (hover: hover) {
+  .mb-char:hover .mb-char__figure,
+  .mb-newchar:hover .mb-char__figure {
+    transform: scale(1.05);
+  }
+}
+
+.mb-char__text {
+  display: grid;
+  gap: 0.125rem;
+  inline-size: 100%;
+}
+
+.mb-char__view .mb-char__name {
+  font: 700 1.125rem / 1.2 var(--font-ui);
+}
+
+.mb-char__breed {
+  margin: 0;
+  color: var(--color-ink-2);
+  font: 500 var(--text-sm) / 1.4 var(--font-ui);
+}
+
+.mb-char__breed b {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+/* El de solo lectura: apagado, pero se lee igual. */
+.mb-chars__item--locked .mb-char__figure img {
+  opacity: 0.65;
+  filter: grayscale(0.8);
+}
+
+/* El formulario, con la figura del borrador al lado cuando cabe. */
+.mb-char__edition {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.mb-char__intro + .mb-char__saved + .mb-char__editor {
+  margin-block-start: 1.25rem;
+}
+
+.mb-char__preview {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .mb-char__edition {
+    grid-template-columns: 12rem minmax(0, 1fr);
+  }
+
+  .mb-char__preview {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.75rem;
+    min-inline-size: 0;
+    font: 700 1.25rem / 1.2 var(--font-ui);
+    text-align: center;
+  }
+
+  .mb-char__preview b {
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .mb-char__stand {
+    display: block;
+    block-size: 17rem;
+  }
+
+  .mb-char__stand img {
+    display: block;
+    inline-size: auto;
+    max-inline-size: none;
+    block-size: 17rem;
+    animation: mb-char-in var(--duration-enter) var(--ease-out) both;
+  }
+}
+
+/* Al cambiar de clase o de sexo, el nuevo entra dando un paso. */
+@keyframes mb-char-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.96);
+  }
+}
+
+/* El hueco del siguiente: la silueta de alguien por llegar. */
+.mb-newchar,
+.mb-chars__new--locked {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  inline-size: 100%;
+  min-block-size: 12rem;
+  padding: 0 0.75rem 1rem;
+  border: 1.5px dashed var(--color-line);
+  border-radius: var(--radius-lg);
+  background: none;
+  color: var(--color-ink);
+  font: 700 1rem / 1.3 var(--font-ui);
+  text-align: center;
+}
+
+.mb-newchar {
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.mb-newchar:hover,
+.mb-newchar:focus-visible {
+  border-color: var(--color-accent);
+}
+
+.mb-chars__new .mb-char__figure {
+  background: none;
+}
+
+.mb-chars__new .mb-char__figure img {
+  opacity: 0.28;
+  filter: brightness(0);
+}
+
+[data-mode='dark'] .mb-chars__new .mb-char__figure img {
+  opacity: 0.16;
+  filter: brightness(0) invert(1);
+}
+
+.mb-chars > .mb-chars__new--locked {
+  grid-column: span 2;
+}
+
+.mb-chars__new--locked .mb-char__figure img {
+  block-size: 8rem;
+}
+
+.mb-chars__new--locked .mb-lock--slot {
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0;
+  border: 0;
+  font-weight: 400;
+}
+
+.mb-chars__new--locked .mb-lock__text {
+  flex: 0 1 auto;
+  text-align: start;
+}
+
+/* ── Muchos personajes: una fila con su cabeza, y los servidores se pliegan ── */
+.mb-chars[data-dense] {
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  align-items: start;
+  gap: 0.5rem 0.75rem;
+  padding-block-start: 0;
+}
+
+/* El título va solo en su fila, con o sin sus personajes debajo; por eso quien hace de celda es
+   la tarjeta, y no su <li>. */
+.mb-chars[data-dense] > li:not([hidden], .mb-chars__new) {
+  display: contents;
+}
+
+.mb-chars[data-dense] :is(.mb-chars__server, .mb-chars__card:has([data-editing])) {
+  grid-column: 1 / -1;
+}
+
+.mb-chars[data-dense] .mb-chars__server {
+  margin: 0;
+}
+
+.mb-chars__server button {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0;
+  border: 0;
+  border-block-end: 1px solid var(--color-line);
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.mb-chars__server button span {
+  color: var(--color-ink-2);
+  font-weight: 500;
+}
+
+.mb-chars__server svg {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  transform: rotate(-90deg);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.mb-chars__server [aria-expanded='true'] svg {
+  transform: none;
+}
+
+.mb-char[data-dense]:not([data-editing]) {
+  min-block-size: 0;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--radius-md);
+  text-align: start;
+}
+
+.mb-char[data-dense] .mb-char__view:not([hidden]) {
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.mb-char[data-dense] .mb-char__figure {
+  margin: 0;
+  background: none;
+}
+
+.mb-char[data-dense] .mb-char__figure img {
+  inline-size: 3rem;
+  block-size: 3rem;
+}
+
+.mb-char[data-dense] .mb-char__view .mb-char__name {
+  font-size: 1rem;
+}
+
+.mb-chars[data-dense] :is(.mb-newchar, .mb-chars__new--locked) {
+  align-content: center;
+  min-block-size: 4rem;
+  padding: 0.5rem 0.75rem;
 }
 
 /* Cambiar el servidor, crear en otro o cambiar de personaje activo reordena la lista dentro de
@@ -32,6 +348,10 @@ html:active-view-transition-type(personajes) .mb-chars .mb-char {
 
 html:active-view-transition-type(personajes) .mb-chars__server {
   view-transition-name: var(--vt-server);
+}
+
+html:active-view-transition-type(personajes) .mb-chars__new {
+  view-transition-name: personaje-otro;
 }
 
 html:active-view-transition-type(personajes) .mb-chars__rest {
@@ -73,13 +393,18 @@ html:active-view-transition-type(personajes)::view-transition-new(*) {
   mix-blend-mode: normal;
 }
 
-html:active-view-transition-type(personajes)::view-transition-new(*):only-child {
-  animation: mb-rise var(--duration-base) var(--ease-out) both;
+/* La tarjeta que pasa a formulario (o al revés) cambia de ancho: cada imagen se queda a su tamaño y
+   el hueco la va descubriendo, en vez de estirarle las letras. */
+html:active-view-transition-type(personajes)::view-transition-old(*),
+html:active-view-transition-type(personajes)::view-transition-new(*) {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: none;
+  object-position: 0 0;
 }
 
-.mb-chars__add {
-  display: flex;
-  margin-block-start: 1rem;
+html:active-view-transition-type(personajes)::view-transition-new(*):only-child {
+  animation: mb-rise var(--duration-base) var(--ease-out) both;
 }
 
 .mb-chars__rest {
@@ -97,6 +422,12 @@ html:active-view-transition-type(personajes)::view-transition-new(*):only-child 
 
 .mb-ro[hidden] {
   display: none;
+}
+
+.mb-char:not([data-dense]) .mb-ro {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: -0.25rem;
 }
 
 .mb-ro__btn {
@@ -139,21 +470,24 @@ html:active-view-transition-type(personajes)::view-transition-new(*):only-child 
   color: var(--color-ink);
 }
 
+/* La frase sale debajo y no pasa del ancho de la tarjeta: en el móvil, más se saldría de la
+   pantalla. */
 .mb-ro__tip {
   position: absolute;
-  inset-block-start: 50%;
-  inset-inline-end: calc(100% + 0.625rem);
+  inset-block-start: calc(100% + 0.5rem);
+  inset-inline-end: 0;
   inline-size: max-content;
-  max-inline-size: 16rem;
+  max-inline-size: 9rem;
   padding: 0.625rem 0.75rem;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
   background: var(--color-raised);
   color: var(--color-ink);
   font: 500 var(--text-sm) / 1.4 var(--font-ui);
+  text-align: start;
   box-shadow: var(--shadow-float);
   opacity: 0;
-  transform: translate(0.25rem, -50%);
+  transform: translateY(-0.25rem);
   pointer-events: none;
   transition:
     opacity var(--duration-fast) var(--ease-in),
@@ -162,25 +496,16 @@ html:active-view-transition-type(personajes)::view-transition-new(*):only-child 
 }
 
 .mb-ro__btn:hover + .mb-ro__tip,
-.mb-ro__btn:focus + .mb-ro__tip {
+.mb-ro__btn:focus-visible + .mb-ro__tip {
   opacity: 1;
-  transform: translate(0, -50%);
+  transform: none;
   transition-duration: var(--duration-base);
   transition-timing-function: var(--ease-out);
 }
 
-/* En el móvil la frase sale encima del candado, para no tapar el nombre del personaje. */
-@media (max-width: 40rem) {
-  .mb-ro__tip {
-    inset-block: auto calc(100% + 0.5rem);
-    inset-inline-end: 0;
-    transform: translateY(0.25rem);
-  }
-
-  .mb-ro__btn:hover + .mb-ro__tip,
-  .mb-ro__btn:focus + .mb-ro__tip {
-    transform: none;
-  }
+/* Encima de las tarjetas que vienen después. */
+.mb-char:has(.mb-ro__btn:is(:hover, :focus-visible)) {
+  z-index: 3;
 }
 
 /* UX-02: las importaciones que se pueden deshacer, bajo los personajes. */
@@ -188,6 +513,40 @@ html:active-view-transition-type(personajes)::view-transition-new(*):only-child 
   display: grid;
   gap: 0.75rem;
   margin-block-start: 1.5rem;
+}
+
+.mb-imp {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  overflow: hidden;
+  min-block-size: 9.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.mb-imp__text {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0.5rem;
+  padding: 1.25rem 1.25rem 1.25rem 0.75rem;
+}
+
+.mb-imp__title {
+  margin: 0;
+  font: 700 1.125rem / 1.25 var(--font-ui);
+}
+
+@media (min-width: 40rem) {
+  .mb-imp {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    --art-cut: 3rem;
+  }
+
+  .mb-imp__text {
+    padding-inline-start: 1.25rem;
+  }
 }
 
 .mb-imports__title {
