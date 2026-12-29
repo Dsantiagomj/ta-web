@@ -31,6 +31,24 @@
   text-wrap: pretty;
 }
 
+/* El título y la línea de cada sección de debajo de los ventanales. */
+.ck-h2 {
+  margin: 0;
+  color: var(--color-ink);
+  font: 700 clamp(2rem, 1.45rem + 2.2vw, 3rem) / 1.02 var(--font-title);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.ck-sub {
+  max-width: 40rem;
+  margin: 0.75rem 0 0;
+  color: var(--color-ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
 /* Con sesión, el progreso va con la cuenta. */
 html[data-member] .ck-guest {
   display: none;
@@ -585,5 +603,243 @@ html[data-member] .ck-guest {
 @keyframes vt-bar {
   from {
     transform: scaleX(0);
+  }
+}
+
+/* «¿Vas por un Dofus en concreto?» en /checklists (docs/agents/design/checklists.md): los huevos y,
+   sobre el templo de los Dofus, los personajes de las checklists que dan el elegido. */
+
+.fd {
+  padding-top: 3.5rem;
+}
+
+.fd__top {
+  padding-inline: var(--frame-pad);
+}
+
+.fd__eggs {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin-top: 1.5rem;
+}
+
+.fd__egg {
+  display: grid;
+  place-items: center;
+  min-height: 3.25rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.fd__egg img {
+  width: min(86%, 2.75rem);
+  height: auto;
+  aspect-ratio: 1;
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.fd__egg[aria-pressed='true'] {
+  background: var(--color-raised);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.fd__egg[aria-pressed='true'] img {
+  transform: translateY(-0.375rem) scale(1.12);
+}
+
+.fd__what {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+}
+
+.fd__what p {
+  margin: 0;
+  color: var(--color-ink);
+  font: 700 1.5rem/1.15 var(--font-ui);
+}
+
+.fd__what a {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-accent);
+  font: 600 1rem/1.4 var(--font-ui);
+}
+
+.fd__what a[hidden] {
+  display: none;
+}
+
+.fd__what svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.fd__stage {
+  position: relative;
+  margin-top: 0.5rem;
+  padding-top: 2.25rem;
+}
+
+.fd__bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: polygon(0 3rem, 100% 0, 100% 100%, 0 100%);
+}
+
+.fd__bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--color-bg) 70%, transparent),
+    transparent 45%
+  );
+}
+
+.fd__bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
+}
+
+.fd__cast {
+  --who: 13rem;
+  position: relative;
+  height: calc(var(--who) + 7rem);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  list-style: none;
+}
+
+/* Cada uno en su hueco de los `--n` que hay; el que no lo da espera abajo, en el centro. */
+.fd__one {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 0;
+  width: min(calc(100cqw / var(--n) - 0.375rem), 19rem);
+  opacity: 0;
+  transform: translate(calc(50cqw - 50%), 110%);
+  transition:
+    transform var(--duration-art) var(--ease-out),
+    opacity var(--duration-base) linear;
+}
+
+.fd__one.is-in {
+  opacity: 1;
+  transform: translate(calc((var(--k) + 0.5) * (100cqw / var(--n)) - 50%), 0);
+  transition-delay: calc(var(--k) * 60ms);
+}
+
+.fd__one a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.fd__who {
+  display: block;
+  height: var(--who);
+  margin-bottom: -0.625rem;
+}
+
+.fd__who img {
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: none;
+  transform-origin: 50% 100%;
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.fd__sign {
+  position: relative;
+  display: grid;
+  gap: 0.125rem;
+  align-content: center;
+  justify-items: center;
+  width: 100%;
+  min-height: 5.125rem;
+  padding: 0.5rem 0.125rem;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  text-align: center;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    scale var(--duration-press) var(--ease-standard);
+}
+
+.fd__sign b {
+  color: var(--color-accent);
+  font: 700 1.0625rem/1.1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.fd__sign span {
+  font: 600 0.875rem/1.2 var(--font-ui);
+  text-wrap: balance;
+}
+
+.fd__one a:active .fd__sign {
+  scale: 0.97;
+}
+
+@media (hover: hover) {
+  .fd__egg[aria-pressed='false']:hover {
+    background: var(--color-raised);
+  }
+
+  .fd__egg[aria-pressed='false']:hover img {
+    transform: translateY(-0.25rem) scale(1.08);
+  }
+
+  .fd__one a:hover .fd__who img {
+    transform: scale(1.05);
+  }
+
+  .fd__one a:hover .fd__sign {
+    background: var(--color-raised);
+  }
+}
+
+@media (min-width: 48rem) {
+  .fd__eggs {
+    grid-template-columns: repeat(13, minmax(0, 1fr));
+  }
+
+  .fd__egg {
+    min-height: 4rem;
+  }
+
+  .fd__egg img {
+    width: min(86%, 3.375rem);
+  }
+
+  .fd__cast {
+    --who: clamp(14rem, calc(100svh - 34rem), 22rem);
+    height: calc(var(--who) + 5.5rem);
+    margin-inline: var(--frame-pad);
+  }
+
+  .fd__sign b {
+    font-size: 1.625rem;
+  }
+
+  .fd__sign span {
+    font-size: 1.0625rem;
   }
 }

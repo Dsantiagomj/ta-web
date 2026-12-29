@@ -5,16 +5,18 @@ import { useEffect } from 'react'
 import { PROGRESS_EVENT, PROGRESS_KEY } from '@/lib/browser-storage/keys'
 import { localStore, readText } from '@/lib/browser-storage/storage'
 
+import { startFinder } from './finder/finder-ui'
 import { startWindows } from './windows/windows-ui'
 
 /** Lo que puede traer progreso: esta página, otra pestaña o volver con atrás. */
 const WAKES = [PROGRESS_EVENT, 'storage', 'pageshow']
 
 /**
- * La isla del índice /checklists: abre las ventanas (windows-ui.ts) y, cuando el navegador tiene
- * progreso, dice por dónde vas en cada una (progress-ui.ts, con import(): el motor y lo que pide no
- * viajan a quien no ha marcado nada). Si el progreso aparece después, aquí, en otra pestaña o al
- * volver con atrás, arranca entonces. Sin ella queda abierta la primera y las demás son enlaces.
+ * La isla del índice /checklists: abre las ventanas (windows-ui.ts), cambia de Dofus en el buscador
+ * (finder-ui.ts) y, cuando el navegador tiene progreso, dice por dónde vas en cada una
+ * (progress-ui.ts, con import(): el motor y lo que pide no viajan a quien no ha marcado nada). Si el
+ * progreso aparece después, aquí, en otra pestaña o al volver con atrás, arranca entonces. Sin ella
+ * queda abierta la primera y las demás son enlaces.
  */
 export function ChecklistsIsland() {
   // El DOM que pinta el servidor, los eventos del puntero y de la ventana, y localStorage.
@@ -22,6 +24,8 @@ export function ChecklistsIsland() {
     const list = document.querySelector<HTMLElement>('main [data-windows]')
     if (!list) return
     const windows = startWindows(list)
+    const finder = document.querySelector<HTMLElement>('main [data-finder]')
+    const stopFinder = finder && startFinder(finder)
     const storage = localStore()
     let stopProgress: (() => void) | undefined
     let starting = false
@@ -49,6 +53,7 @@ export function ChecklistsIsland() {
       cancelled = true
       stopWaiting()
       windows.stop()
+      stopFinder?.()
       stopProgress?.()
     }
   }, [])

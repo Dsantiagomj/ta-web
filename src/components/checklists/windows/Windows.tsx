@@ -5,11 +5,12 @@ import { ArrowIcon } from '@/components/site/icons'
 import { cx } from '@/components/ui/cx'
 import { Picture } from '@/components/ui/Picture'
 import type { ImageAsset } from '@/components/ui/types'
-import type { ChecklistEntry, ChecklistTeaser } from '@/lib/checklists/list'
+import type { ChecklistTeaser } from '@/lib/checklists/list'
 import type { ChecklistRoute, ChecklistRoutes } from '@/lib/checklists/routes'
 import { checklistIndexStrings as s } from '@/lib/checklists/strings'
 
-import { castOf, figureArt, type CastMember } from './cast'
+import type { CastMember } from './cast'
+import { Who } from './Who'
 
 // El paisaje cubre la ventana abierta (checklists-index.css): unos 960px en el móvil y en la tableta, y algo
 // más de media pantalla desde 1200px, nunca menos de 62rem.
@@ -30,30 +31,6 @@ const Place = ({ member, priority }: { member: CastMember; priority: boolean }) 
       src={src}
       srcSet={srcSet}
       sizes={PLACE_SIZES}
-      width={width}
-      height={height}
-      decoding="async"
-      {...(priority ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })}
-    />
-  )
-}
-
-const Who = ({ member, priority }: { member: CastMember; priority: boolean }) => {
-  if (!member.who) {
-    const { npc } = member.entry
-    return npc ? <Picture image={npc} alt="" sizes="24rem" priority={priority} /> : null
-  }
-  const { src, srcSet, width, height } = figureArt(member.who)
-  // Lo que mide a lo alto (36rem, de media; en columna, 21), en ancho: la figura no se deforma.
-  const wide = (rem: number) => `${Math.round((width / height) * rem)}rem`
-  const sizes = `(min-width: 75rem) ${wide(36)}, ${wide(21)}`
-  return (
-    // eslint-disable-next-line @next/next/no-img-element -- archivo estático ya en AVIF
-    <img
-      alt=""
-      src={src}
-      srcSet={srcSet}
-      sizes={sizes}
       width={width}
       height={height}
       decoding="async"
@@ -145,7 +122,7 @@ function Window({
       </span>
       {figure ? (
         <span className="vt__who" aria-hidden="true">
-          <Who member={member} priority={priority} />
+          <Who member={member} rem={36} narrow={21} priority={priority} />
         </span>
       ) : (
         entry.egg && (
@@ -224,15 +201,14 @@ const Soon = ({ teaser, index }: { teaser: ChecklistTeaser; index: number }) => 
  * primera; windows-ui.ts abre las otras y, con progreso guardado, la última que marcaste.
  */
 export function Windows({
-  entries,
+  cast,
   routes = {},
   teaser = null,
 }: {
-  entries: ChecklistEntry[]
+  cast: readonly CastMember[]
   routes?: ChecklistRoutes
   teaser?: ChecklistTeaser | null
 }) {
-  const cast = castOf(entries)
   const count = cast.length + (teaser ? 1 : 0)
   return (
     <ul
