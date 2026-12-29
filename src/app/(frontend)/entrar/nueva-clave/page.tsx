@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 
-import { AuthFrame } from '@/components/members/entrar/AuthFrame'
 import { NewPasswordForm } from '@/components/members/entrar/NewPasswordForm'
 import { first, type SearchValue } from '@/components/members/entrar/entrar-server'
 import { entrarStrings as s } from '@/components/members/entrar/entrar-strings'
@@ -25,9 +24,5 @@ export default async function NuevaClavePage({
 }) {
   const params = await searchParams
   const token = first(params.error) ? undefined : first(params.token)
-  return (
-    <AuthFrame narrow="reset">
-      <NewPasswordForm token={token} />
-    </AuthFrame>
-  )
+  return <NewPasswordForm token={token} />
 }

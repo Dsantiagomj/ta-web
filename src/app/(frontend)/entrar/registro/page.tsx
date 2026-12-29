@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 
 import { loadPageNav } from '@/app/(frontend)/site-data'
-import { AuthFrame } from '@/components/members/entrar/AuthFrame'
 import { SignUpForm } from '@/components/members/entrar/SignUpForm'
 import {
   configuredProviders,
@@ -32,18 +31,16 @@ export default async function RegistroPage({
     emailSignUpOpenNow(process.env),
   ])
   return (
-    <AuthFrame art="signUp">
-      <SignUpForm
-        next={next}
-        hasNext={hasNext}
-        providers={configuredProviders(process.env)}
-        siteKey={turnstileSiteKey(process.env)}
-        beta={isBeta(process.env)}
-        privacyHref={privacyHref}
-        termsHref={termsHref}
-        emailClosed={!open}
-        gift={giftOpen(process.env, new Date())}
-      />
-    </AuthFrame>
+    <SignUpForm
+      next={next}
+      hasNext={hasNext}
+      providers={configuredProviders(process.env)}
+      siteKey={turnstileSiteKey(process.env)}
+      beta={isBeta(process.env)}
+      privacyHref={privacyHref}
+      termsHref={termsHref}
+      emailClosed={!open}
+      gift={giftOpen(process.env, new Date())}
+    />
   )
 }

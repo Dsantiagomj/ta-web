@@ -15,6 +15,7 @@ import { Field, FormAlert, PasswordField, StatusNote, focusFirstInvalid } from '
 import { ENTRAR, withNext } from './links'
 import { rememberEmail } from './pending-email'
 import { LastUsed, Providers } from './providers'
+import { useRestLine, useScene } from './scene/scene-context'
 import { currentPasswordError, emailError } from './validation'
 
 export type SignInNotice =
@@ -48,6 +49,15 @@ interface SignInFormProps {
 
 type Errors = { email?: string; password?: string }
 
+/** Lo que dice el guardia de cada aviso con el que se llega. */
+const NOTICE_LINES: Partial<Record<NonNullable<SignInNotice>, string>> = {
+  verified: s.scene.verified,
+  closed: s.scene.otherDoor,
+  provider: s.scene.noProvider,
+  noEmail: s.scene.noProvider,
+  linked: s.scene.known,
+}
+
 export function SignInForm({
   next,
   hasNext,
@@ -60,6 +70,8 @@ export function SignInForm({
   freeDevices = 2,
 }: SignInFormProps) {
   const router = useRouter()
+  const scene = useScene()
+  useRestLine((notice && NOTICE_LINES[notice]) ?? null)
   const form = useRef<HTMLFormElement>(null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -76,12 +88,15 @@ export function SignInForm({
     setErrors(found)
     setFailure(undefined)
     if (found.email || found.password) {
+      scene({ type: 'fail', line: s.scene.missing })
       focusFirstInvalid(form.current)
       return
     }
     setPending(true)
     const result = await postAuth('/sign-in/email', { email: email.trim(), password })
     if (result.ok) {
+      // El guardia deja pasar mientras carga la página siguiente: no se espera a que termine.
+      scene({ type: 'pass' })
       // Recarga entera: la cabecera y las páginas leen la sesión nueva.
       window.location.assign(next)
       return
@@ -92,7 +107,9 @@ export function SignInForm({
       router.push(withNext(ENTRAR.checkEmail, carried))
       return
     }
-    const beta401 = beta && result.code === 'INVALID_EMAIL_OR_PASSWORD'
+    const wrong = result.code === 'INVALID_EMAIL_OR_PASSWORD'
+    scene({ type: 'fail', line: wrong ? s.scene.wrong : s.scene.failed })
+    const beta401 = beta && wrong
     setFailure(beta401 ? result.message + authStrings.betaSuffix : result.message)
     setPending(false)
   }
@@ -100,7 +117,6 @@ export function SignInForm({
   return (
     <>
       <header className="mb-head">
-        <p className="mb-eyebrow">{s.eyebrow}</p>
         <h1 className="mb-title" tabIndex={-1}>
           {s.signIn.title}
         </h1>

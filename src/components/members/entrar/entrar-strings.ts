@@ -15,7 +15,6 @@ const purpose: Record<Destination, string> = {
 }
 
 export const entrarStrings = {
-  eyebrow: 'Tu cuenta',
   email: 'Correo',
   emailPlaceholder: 'tucorreo@ejemplo.com',
   password: 'Contraseña',
@@ -94,26 +93,58 @@ export const entrarStrings = {
     busy: (providers: string) =>
       `Hay muchos registros seguidos desde tu conexión. Crea tu cuenta con ${providers}, o espera unos minutos.`,
   },
-  art: {
-    signIn: {
-      alt: 'Torre, que te da la bienvenida',
-      title: 'Tu progreso te sigue',
-      lines: [
-        'Marca una misión en el computador y sigue desde el celular.',
-        'Si ya tienes progreso en este navegador, te dejamos traerlo.',
-        'Las guías y las checklists siguen abiertas para todos.',
-      ],
+  // Lo que el arte de antes decía al crear la cuenta, ahora en el formulario: en el teléfono también.
+  signUpFacts: [
+    'Tu cuenta gratis guarda el progreso de un personaje.',
+    'Nunca te pedimos la contraseña de Dofus.',
+    'Puedes borrar tu cuenta cuando quieras.',
+  ],
+
+  // La escena (scene/): dónde estás y lo que dice quien te espera. Nada que el formulario no diga ya,
+  // y sin dar por hecho quién lee.
+  scene: {
+    place: {
+      gate: 'Taberna Prohibida, Pandala',
+      temple: 'Templo Celeste, Incarnam',
+      mailbox: 'Castillo de Kontatrás, Frigost',
+      keys: 'Amo de las llaves, Lago de Cania',
     },
-    signUp: {
-      alt: 'Torre',
-      title: 'Gratis, sin cambiar nada',
-      lines: [
-        'Tu cuenta gratis guarda el progreso de un personaje.',
-        'Nunca te pedimos la contraseña de Dofus.',
-        'Puedes borrar tu cuenta cuando quieras.',
-      ],
+    gate: 'Alto ahí. ¿Quién eres?',
+    gateFor: {
+      comentarios: '¿Quieres comentar? Dime quién eres.',
+      tablero: '¿Vas al tablero? Dime quién eres.',
+      intercambios: '¿Vienes a cambiar almas? Dime quién eres.',
+      juegos: '¿A los juegos? Dime quién eres.',
+      grupo: '¿Te espera tu grupo? Dime quién eres.',
+      guardadas: '¿Por tus guías guardadas? Dime quién eres.',
+      cuenta: '¿Vienes a tu cuenta? Dime quién eres.',
+    } satisfies Record<Destination, string>,
+    temple: '¿Primera vez por aquí? Empezamos con un personaje.',
+    mailbox: '¡Pío! Ya está en tu buzón.',
+    keys: '¿Otra llave perdida? Te mando una nueva.',
+    lookMail: '¡Pío! Mira tu correo.',
+    newKey: 'Elige una que no uses en otro sitio.',
+    keyChanged: 'Lista. La vieja ya no abre.',
+    keyExpired: 'Esa llave ya no abre nada.',
+    notLooking: 'Escribe, que no miro.',
+    neverDofus: 'No miro. Y la de Dofus no se la des a nadie.',
+    shown: 'Ojo, que así se ve.',
+    willSend: 'Ahí te mando un enlace para activarla.',
+    deleteAnytime: 'Y la puedes borrar cuando quieras.',
+    missing: 'Te falta algo.',
+    wrong: 'Con esos datos no puedo abrirte.',
+    failed: 'Ahora mismo no puedo abrirte.',
+    slowDown: 'Uno por uno, por favor.',
+    verified: 'Ya estás en la lista. Pasa.',
+    otherDoor: 'Te vi entrar por otra puerta.',
+    noProvider: 'Por ahí hoy no se puede.',
+    known: 'A ti ya te conozco.',
+    arrive: {
+      tavern: '¡Volviste! Sigue donde ibas.',
+      nidas: 'Al tablero. Adelante.',
+      fair: '¿Una partida?',
+      otomai: 'A ver qué almas traes.',
     },
-    label: 'Qué te da tener cuenta',
   },
 
   checkEmail: {

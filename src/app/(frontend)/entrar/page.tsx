@@ -1,7 +1,6 @@
 import { cookies, headers } from 'next/headers'
 
 import { loadPageNav } from '@/app/(frontend)/site-data'
-import { AuthFrame } from '@/components/members/entrar/AuthFrame'
 import { SignInForm } from '@/components/members/entrar/SignInForm'
 import {
   closedByDeviceLimit,
@@ -38,18 +37,16 @@ export default async function EntrarPage({ searchParams }: Props) {
   const notice =
     urlNotice ?? ((await closedByDeviceLimit((await headers()).get('cookie'))) ? 'closed' : null)
   return (
-    <AuthFrame art="signIn">
-      <SignInForm
-        next={next}
-        hasNext={hasNext}
-        providers={providers}
-        notice={notice}
-        freeDevices={freeSessionLimit(process.env)}
-        beta={isBeta(process.env)}
-        privacyHref={privacyHref}
-        termsHref={termsHref}
-        lastMethod={lastMethod}
-      />
-    </AuthFrame>
+    <SignInForm
+      next={next}
+      hasNext={hasNext}
+      providers={providers}
+      notice={notice}
+      freeDevices={freeSessionLimit(process.env)}
+      beta={isBeta(process.env)}
+      privacyHref={privacyHref}
+      termsHref={termsHref}
+      lastMethod={lastMethod}
+    />
   )
 }

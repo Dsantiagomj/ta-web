@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 
-import { AuthFrame } from '@/components/members/entrar/AuthFrame'
 import { CheckEmail } from '@/components/members/entrar/CheckEmail'
 import {
   isBeta,
@@ -23,13 +22,11 @@ export default async function RevisaTuCorreoPage({
   const { next, hasNext, raw } = parseNext((await searchParams).next)
   await redirectIfSignedIn(raw)
   return (
-    <AuthFrame narrow="check">
-      <CheckEmail
-        next={next}
-        hasNext={hasNext}
-        siteKey={turnstileSiteKey(process.env)}
-        beta={isBeta(process.env)}
-      />
-    </AuthFrame>
+    <CheckEmail
+      next={next}
+      hasNext={hasNext}
+      siteKey={turnstileSiteKey(process.env)}
+      beta={isBeta(process.env)}
+    />
   )
 }

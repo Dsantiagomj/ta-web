@@ -9,6 +9,7 @@ import { postAuth } from './entrar-api'
 import { entrarStrings as s } from './entrar-strings'
 import { FormAlert, PasswordField, focusFirstInvalid, useSwap } from './fields'
 import { ENTRAR } from './links'
+import { useRestLine, useScene } from './scene/scene-context'
 import { newPasswordError, repeatError } from './validation'
 
 interface NewPasswordFormProps {
@@ -18,9 +19,17 @@ interface NewPasswordFormProps {
 
 type Step = 'form' | 'done' | 'expired'
 
+const STEP_LINES: Record<Step, string> = {
+  form: s.scene.newKey,
+  done: s.scene.keyChanged,
+  expired: s.scene.keyExpired,
+}
+
 /** «Nueva contraseña»: el formulario, «Contraseña cambiada» y «Este enlace ya no sirve». */
 export function NewPasswordForm({ token }: NewPasswordFormProps) {
   const swap = useSwap<Step>(token ? 'form' : 'expired')
+  const scene = useScene()
+  useRestLine(STEP_LINES[swap.state])
   const form = useRef<HTMLFormElement>(null)
   const [password, setPassword] = useState('')
   const [repeat, setRepeat] = useState('')
@@ -35,6 +44,7 @@ export function NewPasswordForm({ token }: NewPasswordFormProps) {
     setErrors(found)
     setFailure(undefined)
     if (found.password || found.repeat) {
+      scene({ type: 'fail', line: s.scene.missing })
       focusFirstInvalid(form.current)
       return
     }
@@ -50,6 +60,7 @@ export function NewPasswordForm({ token }: NewPasswordFormProps) {
       return
     }
     setFailure(result.message)
+    scene({ type: 'fail', line: s.scene.failed })
   }
 
   return (
@@ -57,7 +68,6 @@ export function NewPasswordForm({ token }: NewPasswordFormProps) {
       {swap.state === 'form' ? (
         <div key="form" className={swap.className}>
           <header className="mb-head">
-            <p className="mb-eyebrow">{s.eyebrow}</p>
             <h1 className="mb-title" tabIndex={-1}>
               {s.newPassword.title}
             </h1>
@@ -102,7 +112,6 @@ export function NewPasswordForm({ token }: NewPasswordFormProps) {
       {swap.state === 'done' ? (
         <div key="done" className={swap.className}>
           <header className="mb-head">
-            <p className="mb-eyebrow">{s.eyebrow}</p>
             <h1 className="mb-title" tabIndex={-1}>
               {s.newPassword.doneTitle}
             </h1>
@@ -118,7 +127,6 @@ export function NewPasswordForm({ token }: NewPasswordFormProps) {
       {swap.state === 'expired' ? (
         <div key="expired" className={swap.className}>
           <header className="mb-head">
-            <p className="mb-eyebrow">{s.eyebrow}</p>
             <h1 className="mb-title" tabIndex={-1}>
               {s.newPassword.expiredTitle}
             </h1>
