@@ -312,7 +312,37 @@ test.describe('guía', () => {
     await expect(viewer).toBeHidden()
     const seen = await transitions(viewer)
     expect(seen).toContain('viewer:overlay')
-    expect(seen).toContain('viewer__figure:opacity')
+    expect(seen).toContain('viewer__caption:opacity')
+  })
+
+  test('la imagen crece desde su sitio, vuelve a él y al reabrirla sale otra vez de allí', async ({
+    page,
+  }) => {
+    await page.goto(guide)
+    const link = page.getByRole('link', { name: /^Ver imagen a pantalla completa/ }).first()
+    const viewer = page.locator('dialog.viewer')
+    // Lo que se ve de la imagen (su caja, menos el recorte) en el primer y el último fotograma.
+    const travel = () =>
+      viewer.locator('img').evaluate((image) => {
+        const [motion] = image.getAnimations()
+        if (!motion) return null
+        const box = () => Math.round(image.getBoundingClientRect().width)
+        motion.pause()
+        motion.currentTime = 0
+        const from = box()
+        motion.finish()
+        return { from, to: box() }
+      })
+    for (let time = 0; time < 2; time++) {
+      await link.click()
+      await expect(viewer).toBeVisible()
+      const opening = (await travel())!
+      expect(opening.from).toBeLessThan(opening.to)
+      await page.keyboard.press('Escape')
+      const closing = (await travel())!
+      expect(closing).toEqual({ from: opening.to, to: opening.from })
+      await expect(viewer).toBeHidden()
+    }
   })
 
   test('el reproductor del vídeo aparece con un fundido', async ({ page }) => {

@@ -1,0 +1,135 @@
+/* El visor de capturas (DESIGN.md, Figure). Llega con su módulo, al abrir la primera. */
+
+/* El <dialog> ocupa toda la pantalla y es transparente: un clic fuera de la imagen, del pie
+   y de los botones cae en él y lo cierra. */
+.viewer {
+  --viewer-pad: 1rem;
+  --viewer-foot: 4.25rem;
+  /* Fijo también al salir, donde el navegador no lo deja en la capa superior. */
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-toast);
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 4rem var(--viewer-pad) var(--viewer-foot);
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  /* Sigue en la capa superior mientras sale (DESIGN.md, Motion: Dialogs), sin tapar los
+     clics de la página. */
+  pointer-events: none;
+  transition:
+    overlay var(--duration-base) allow-discrete,
+    display var(--duration-base) allow-discrete;
+}
+
+.viewer[open] {
+  display: grid;
+  place-content: center;
+  pointer-events: auto;
+}
+
+.viewer__close,
+.viewer__step {
+  position: fixed;
+  opacity: 0;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.viewer[open] :is(.viewer__close, .viewer__step) {
+  opacity: 1;
+}
+
+.viewer__close {
+  top: 0.75rem;
+  right: 0.75rem;
+}
+
+.viewer__step {
+  bottom: 0.75rem;
+}
+
+.viewer__step--previous {
+  left: 0.75rem;
+}
+
+.viewer__step--next {
+  right: 0.75rem;
+}
+
+/* En el primero y en el último el botón se queda, para no perder el foco. */
+.viewer[open] .viewer__step[aria-disabled='true'] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.viewer__figure {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
+
+/* El original entero, ajustado a la pantalla: crece hasta llenarla, como mucho al doble de
+   su tamaño, y nunca se recorta. --w y --h son su ancho y su alto; el pie se reserva 5rem. Mientras
+   baja se ve debajo la miniatura (--thumb). */
+.viewer__image {
+  --fit-w: calc(100vw - 2 * var(--viewer-pad));
+  --fit-h: calc(100dvh - 4rem - var(--viewer-foot) - 5rem);
+  width: min(calc(var(--w) * 2px), var(--fit-w), calc(var(--fit-h) * var(--w) / var(--h)));
+  height: auto;
+  aspect-ratio: var(--w) / var(--h);
+  max-width: var(--fit-w);
+  max-height: var(--fit-h);
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  background: var(--thumb) center / cover no-repeat var(--color-raised);
+}
+
+.viewer__caption {
+  display: -webkit-box;
+  max-width: 72ch;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  text-align: center;
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.viewer[open] .viewer__caption {
+  opacity: 1;
+}
+
+@starting-style {
+  .viewer[open] :is(.viewer__close, .viewer__step, .viewer__caption) {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 64rem) {
+  .viewer {
+    --viewer-pad: 5.5rem;
+    --viewer-foot: 1rem;
+  }
+
+  .viewer__step {
+    top: 50%;
+    bottom: auto;
+    translate: 0 -50%;
+  }
+
+  .viewer__step--previous {
+    left: 1.5rem;
+  }
+
+  .viewer__step--next {
+    right: 1.5rem;
+  }
+}

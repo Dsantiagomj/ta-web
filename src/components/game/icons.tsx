@@ -61,3 +61,20 @@ export function CloseIcon({ className }: { className?: string }) {
     </svg>
   )
 }
+
+/** La flecha de «anterior» y «siguiente»; back, hacia la izquierda. */
+export function ChevronIcon({ back = false }: { back?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={back ? 'M10 3 5 8l5 5' : 'M6 3l5 5-5 5'} />
+    </svg>
+  )
+}

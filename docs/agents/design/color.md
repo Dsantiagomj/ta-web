@@ -384,7 +384,7 @@ Decided 2026-11-05 with guide v4. Game icons sit in wells, like the slots of the
 | `--color-well` | `bg` 55 % over `surface` | `raised` | the coordinates chip |
 | `--color-well-line` | `line` 80 % over `ink` | `line` | their 1px border, Torre's avatar ring, the default frame of an icon diamond |
 | `--color-slot` | same as `--color-well` | same as `--color-well` | the well behind a full-colour game icon |
-| `--color-scrim` | `--color-bg` at 78 % | same | what covers the page behind every dialog, sheet and modal panel; only the image viewer has its own (92 %) |
+| `--color-scrim` | `--color-bg` at 78 % | same | what covers the page behind every dialog, sheet and modal panel; only the image viewer has its own (94 %) |
 | `--color-slot-line` | same as `--color-well-line` | same as `--color-well-line` | its border |
 
 **Diamonds** (decided 2026-11-16, option D). An icon well (`.well`, `IconWell`) is a rotated square drawn behind the icon with `::before`: inset 14 percent, 4px radius, the `--color-well` fill and a 2px border in the frame color `--dia`. The box of the well paints nothing and keeps its size, so the icons and the layout do not move. The default frame is `--color-well-line`. `IconWell` writes what it holds in `data-icon` (an image of a dungeon boss passes `kind="dungeon"`), and the frame follows it: XP hue 3, kamas hue 2, fights and dungeons hue 1, the rewards bag hue 4. Prerequisites take hue 5 and a well inside a list item with a hue takes that item's `--v`. Hover and focus on a copyable name, and hover on the bag, turn the frame `--color-accent`. A well that already sits in a slot box (a Dofus guide's achievement without an icon) drops its diamond. The metalogros index repeats the rule in `metalogros.css`, which loads no `game.css`.
