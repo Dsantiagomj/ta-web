@@ -71,6 +71,7 @@ import {
   memberProfile,
   memberRateLimit,
 } from '@/lib/members/schema'
+import { handleTeamChecklistsGet } from '@/lib/members/team-checklists'
 import { handleTeamGet } from '@/lib/members/team-http'
 import { handlePlannerGet } from '@/lib/planner/http'
 import { handleRegionsGet } from '@/lib/checklists/regions-http'
@@ -383,6 +384,19 @@ const ROUTES: Route[] = [
     limit: PROGRESS,
     query: ['?q=1', ''],
     steps: [OFF, SESSION, LIMIT, ['free', 403, 'premium_required'], ['query', 400, 'bad_request']],
+    clean: [200],
+  },
+  {
+    name: 'GET /api/equipo/checklists',
+    handler: (request, _id, deps) =>
+      handleTeamChecklistsGet(
+        request,
+        { models: () => Promise.resolve([]), routes: () => Promise.resolve({}) },
+        deps,
+      ),
+    limit: PROGRESS,
+    query: [`?p=${MISSING}`, '?p=x'],
+    steps: [OFF, BAD_QUERY, SESSION, LIMIT, ['free', 403, 'premium_required']],
     clean: [200],
   },
   {

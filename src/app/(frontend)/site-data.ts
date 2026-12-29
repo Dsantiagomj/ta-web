@@ -63,7 +63,7 @@ export const loadHomeLineup = cachedList(
 // Por dónde pasa cada checklist publicada, para el índice /checklists (src/lib/checklists/routes.ts):
 // lee sus páginas, como el reparto de la portada.
 export const loadChecklistRoutes = cachedList(
-  'checklist-routes',
+  'checklist-routes-2',
   [CHECKLISTS_TAG, CHECKLIST_POSTER_TAG, dataTag('checklists')],
   async (payload) => {
     const published = (await readChecklists(payload)).filter(({ state }) => state === 'published')

@@ -1,5 +1,5 @@
 import { unstable_cache } from 'next/cache'
-import type { Endpoint, PayloadRequest } from 'payload'
+import type { Endpoint, Payload } from 'payload'
 
 import { CHECKLIST_POSTER_TAG, CHECKLISTS_TAG } from '../lib/checklists/cache'
 import { checklistEntries } from '../lib/checklists/list'
@@ -33,14 +33,13 @@ export function posterProgressResponse(models: PosterProgressModel[]): Response 
  */
 export const POSTER_PROGRESS_TAGS = [CHECKLISTS_TAG, CHECKLIST_POSTER_TAG, dataTag('checklists')]
 
-// No usa cachedList (src/lib/site/cached-read.ts), que abre su propio Payload: aquí lo da la petición.
-const readModels = (req: PayloadRequest) =>
+// No usa cachedList (src/lib/site/cached-read.ts), que abre su propio Payload: aquí lo da quien pide.
+/** Los modelos de las publicadas; los usa también el mapa del equipo (lib/members/team-checklists.ts). */
+export const readPublishedModels = (payload: Payload) =>
   unstable_cache(
     keyedRead(() =>
       sharedRead('checklist-poster-models', async () => {
-        const published = (await readChecklists(req.payload)).filter(
-          (doc) => doc.state === 'published',
-        )
+        const published = (await readChecklists(payload)).filter((doc) => doc.state === 'published')
         const models = await readPosterModels(published.map((doc) => doc.slug))
         // El nombre y el huevo de cada una van para el diálogo de importar, que no tiene los
         // carteles. La clave cambió con el nombre de cada paso: lo guardado antes no lo tenía.
@@ -54,5 +53,5 @@ const readModels = (req: PayloadRequest) =>
 export const checklistPosterProgressEndpoint: Endpoint = {
   path: POSTER_PROGRESS_PATH,
   method: 'get',
-  handler: async (req) => posterProgressResponse(await readModels(req)),
+  handler: async (req) => posterProgressResponse(await readPublishedModels(req.payload)),
 }
