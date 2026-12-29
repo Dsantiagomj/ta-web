@@ -26,6 +26,12 @@ test('con Premium, el acceso de la cabecera lleva al buscador, que busca, filtra
 
   await expect(access(page)).toBeInViewport()
   await expect(access(page)).not.toContainText(/Premium/, { useInnerText: true })
+  // El calendario va en el sitio de los próximos días, y lleva al buscador, que queda debajo.
+  await expect(page.getByRole('region', { name: 'Los próximos días' })).toBeHidden()
+  await page.getByRole('link', { name: '¿Esperas un bonus? Búscalo aquí abajo' }).click()
+  await expect(finder(page).getByRole('searchbox')).toBeInViewport()
+  await page.reload()
+
   await access(page).click()
   const field = finder(page).getByRole('searchbox')
   await expect(field).toBeInViewport()
@@ -61,6 +67,8 @@ test('sin Premium, la invitación con un ejemplo, y el servidor no da los días'
   await page.goto(ALMANAX)
   await expect(access(page)).toContainText('Premium')
   await expect(finder(page).getByRole('link', { name: 'Ver Premium' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Los próximos días' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Búscalo aquí abajo/ })).toBeHidden()
   await expect(finder(page).getByRole('listitem')).toHaveCount(3)
   await expect(finder(page).getByRole('searchbox')).toHaveCount(0)
   expect((await page.request.get(YEAR)).status()).toBe(403)

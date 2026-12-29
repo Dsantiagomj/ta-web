@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { BonusFinder } from '@/components/almanax/BonusFinder'
 import { Invitation } from '@/components/almanax/Invitation'
+import { usePremium } from '@/components/almanax/use-premium'
 import { shiftDay } from '@/lib/almanax/day'
 import { exampleSearch } from '@/lib/almanax/search'
 import type { AlmanaxDay } from '@/lib/almanax/types'
@@ -32,6 +33,12 @@ const PROPS = {
   example: exampleSearch(PAGE),
   get: (date: string) => PAGE.find((one) => one.date === date),
   onOpen: (date: string) => onOpen(date),
+}
+
+/** El buscador como lo pone la página, que pregunta por la cuenta. */
+function Finder({ today = TODAY }) {
+  const [premium, refused] = usePremium()
+  return <BonusFinder {...PROPS} premium={premium} today={today} onRefused={refused} />
 }
 
 let root: Root | undefined
@@ -64,7 +71,7 @@ afterEach(() => {
 
 async function show() {
   root = createRoot(host)
-  await act(async () => root!.render(<BonusFinder today={TODAY} {...PROPS} />))
+  await act(async () => root!.render(<Finder />))
   await settle()
 }
 /** La isla llega con su propio archivo. */
@@ -89,7 +96,7 @@ async function write(value: string) {
 
 describe('sin Premium', () => {
   it('el servidor manda la invitación con días de verdad, sin el buscador', () => {
-    host.innerHTML = renderToString(<BonusFinder today={TODAY} {...PROPS} />)
+    host.innerHTML = renderToString(<Finder />)
     expect(host.querySelector('a[href="/premium"]')?.textContent).toBe('Ver Premium')
     expect(host.querySelector('figcaption')!.textContent).toContain('mazmorra')
     expect(results()).toHaveLength(3)
@@ -97,8 +104,7 @@ describe('sin Premium', () => {
   })
 
   it('con una copia de ayer, el ejemplo empieza en hoy', () => {
-    const view = <BonusFinder {...PROPS} today={shiftDay(TODAY, 1)} />
-    host.innerHTML = renderToString(view)
+    host.innerHTML = renderToString(<Finder today={shiftDay(TODAY, 1)} />)
     expect(results()).toHaveLength(3)
     expect(results()[0]!.textContent).toContain('Mañana')
   })
@@ -116,7 +122,7 @@ describe('sin Premium', () => {
     answers['/api/almanax/anio'] = () => Response.json({ error: 'x' }, { status: 403 })
     await show()
     expect(host.querySelector('a[href="/premium"]')).not.toBeNull()
-    expect(host.querySelector('section')!.hasAttribute('data-free')).toBe(true)
+    expect(input()).toBeNull()
   })
 })
 

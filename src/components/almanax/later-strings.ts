@@ -5,6 +5,8 @@ import { number } from './strings'
 export const calendarStrings = {
   title: 'Calendario',
   hint: 'Elige un día para ver su bonus y su ofrenda.',
+  /** Solo con Premium: el buscador queda debajo del calendario. */
+  below: '¿Esperas un bonus? Búscalo aquí abajo',
   previous: 'Mes anterior',
   next: 'Mes siguiente',
   weekdays: ['L', 'M', 'X', 'J', 'V', 'S', 'D'],

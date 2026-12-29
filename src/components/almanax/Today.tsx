@@ -5,6 +5,7 @@ import type { AlmanaxDay } from '@/lib/almanax/types'
 
 import { Clock } from './Clock'
 import { DayIcon } from './DayIcon'
+import { OfferName } from './OfferName'
 import { almanaxStrings as s } from './strings'
 
 /** Lo de la cabecera que no cambia con el día, del servidor (TodayParts.tsx y TodayArt.tsx). */
@@ -45,7 +46,7 @@ export function Today({
               <DayIcon day={day} priority />
               <p>
                 <span>{s.offering}</span>
-                <b>{s.amount(day.quantity, day.item)}</b>
+                <OfferName day={day} />
                 <small>{s.reward(day.kamas)}</small>
               </p>
             </div>

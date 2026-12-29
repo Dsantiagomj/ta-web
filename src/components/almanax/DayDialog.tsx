@@ -10,6 +10,7 @@ import { capital, daysBetween, longDate, monthOf, shiftDay } from '@/lib/almanax
 import { DayIcon } from './DayIcon'
 import { BackIcon, CloseIcon, ForwardIcon } from './icons'
 import { calendarStrings, dayStrings as s } from './later-strings'
+import { OfferName } from './OfferName'
 import { almanaxStrings } from './strings'
 import type { AlmanaxDays } from './use-days'
 
@@ -50,7 +51,7 @@ export function DayDialog({
           <DayIcon day={day} />
           <p>
             <span>{s.offering}</span>
-            <b>{almanaxStrings.amount(day.quantity, day.item)}</b>
+            <OfferName day={day} />
             <small>{s.kamas(day.kamas)}</small>
           </p>
         </div>

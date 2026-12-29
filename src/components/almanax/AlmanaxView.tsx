@@ -11,6 +11,7 @@ import { MonthsSlot } from './MonthsSlot'
 import { NextDays } from './NextDays'
 import { openDay } from './open-day'
 import { Today, type TodayParts } from './Today'
+import { usePremium } from './use-premium'
 import { useToday } from './use-today'
 
 /** Lo del buscador de bonus que ve quien no tiene Premium. */
@@ -43,6 +44,22 @@ export function AlmanaxView({
   const byDate = useMemo(() => new Map(days.map((day) => [day.date, day])), [days])
   const get = (date: string) => byDate.get(date)
   const ahead = last !== null && last > today
+  const [premium, refused] = usePremium()
+  const search = ahead && finder && (
+    <BonusFinder
+      key="search"
+      premium={premium}
+      today={today}
+      invitation={finder.invitation}
+      example={finder.example}
+      get={get}
+      onOpen={openDay}
+      onRefused={refused}
+    />
+  )
+  const months = ahead && (
+    <MonthsSlot key="months" data={data} today={today} last={last} still={calendar} />
+  )
 
   return (
     <>
@@ -53,17 +70,12 @@ export function AlmanaxView({
         parts={parts}
         access={ahead && finder?.access}
       />
-      <NextDays today={today} get={get} onOpen={openDay} />
-      {ahead && finder && (
-        <BonusFinder
-          today={today}
-          invitation={finder.invitation}
-          example={finder.example}
-          get={get}
-          onOpen={openDay}
-        />
-      )}
-      {ahead && <MonthsSlot data={data} today={today} last={last} still={calendar} />}
+      {/* Con Premium el calendario va primero y los próximos días no salen. Hasta que contesta
+          /api/me lo coloca el CSS, con `html[data-premium]`. */}
+      <div className={search ? 'ax-body' : undefined} data-premium={premium ?? undefined}>
+        <NextDays today={today} get={get} onOpen={openDay} />
+        {premium ? [months, search] : [search, months]}
+      </div>
     </>
   )
 }

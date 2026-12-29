@@ -3,10 +3,14 @@
 // Con punto también en los de cuatro cifras, como el juego.
 export const number = (value: number) => String(value).replace(/\B(?=(\d{3})+$)/g, '.')
 
+/** Adónde llevan los accesos al buscador de bonus. */
+export const FINDER_ID = 'buscar-bonus'
+
 export const almanaxStrings = {
   title: 'Almanax',
   offering: 'Ofrenda de hoy',
   amount: (quantity: number, item: string) => `${number(quantity)} × ${item}`,
+  copy: 'Copiar',
   // Los kamas del juego son los de un personaje de nivel 200.
   reward: (kamas: number) =>
     `Hasta ${number(kamas)} kamas, una página del calendario y almanichas según tu nivel`,
@@ -19,5 +23,7 @@ export const almanaxStrings = {
   },
   next: 'Los próximos días',
   tomorrow: 'Mañana',
+  /** Delante de la búsqueda de ejemplo. */
+  example: 'Por ejemplo, si buscas',
   away: (days: number) => (days === 0 ? 'hoy' : days === 1 ? 'mañana' : `en ${days} días`),
 } as const

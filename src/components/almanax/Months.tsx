@@ -7,6 +7,7 @@ import type { AlmanaxData } from '@/lib/almanax/types'
 import { Calendar } from './Calendar'
 import { DayDialog } from './DayDialog'
 import { onOpenDay, openDay } from './open-day'
+import { usePressAgain, type Pressed } from './press-again'
 import { useDays } from './use-days'
 
 export interface MonthsProps {
@@ -16,7 +17,8 @@ export interface MonthsProps {
 }
 
 /** El calendario y la ventana de un día, con los meses que se van pidiendo. */
-export default function Months({ data, today, last }: MonthsProps) {
+export default function Months({ data, today, last, pressedRef }: MonthsProps & Pressed) {
+  usePressAgain({ pressedRef })
   const days = useDays(data)
   const asked = useSyncExternalStore(onOpenDay, () => location.hash.slice(1))
   const date = isDay(asked) && asked >= today && asked <= last ? asked : null
