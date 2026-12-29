@@ -454,8 +454,8 @@
   z-index: 10;
   display: inline-flex;
   align-items: center;
-  min-block-size: 2.25rem;
-  padding-inline: 0.625rem;
+  min-block-size: 2.75rem;
+  padding-inline: 0.75rem;
   border-radius: var(--radius-pill);
   background: rgb(12 11 9 / 0.82);
   color: #f6f1e4;
