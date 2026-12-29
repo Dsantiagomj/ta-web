@@ -97,7 +97,7 @@ export function start(section: HTMLElement): () => void {
     play(keyOf(tab))
   })
 
-  /** Una carta del hero abre la suya: `#t-games` es la pestaña `tl-games`. */
+  /** Una carta del hero o del pie abre la suya: `#t-games` es la pestaña `tl-games`. */
   const ask = (hash: string) => {
     const tab = tabs.tabs.find((each) => `#t-${keyOf(each)}` === hash)
     if (!tab) return
@@ -106,7 +106,8 @@ export function start(section: HTMLElement): () => void {
   }
   document.addEventListener(
     'click',
-    (event) => ask((event.target as Element).closest<HTMLAnchorElement>('.deal a')?.hash ?? ''),
+    (event) =>
+      ask((event.target as Element).closest<HTMLAnchorElement>('a[href*="#t-"]')?.hash ?? ''),
     { signal },
   )
 

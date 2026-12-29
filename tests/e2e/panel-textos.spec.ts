@@ -19,27 +19,29 @@ test.afterEach(async ({ page }) => {
   await releaseLocks(page, userId)
 })
 
-test('el texto del Discord del pie se cambia en «Ajustes del sitio»', async ({ page }) => {
-  const text = 'Pregunta en el Discord lo que quieras.'
+test('el título del Discord del pie se cambia en «Ajustes del sitio»', async ({ page }) => {
+  const text = 'Ven al Discord'
   try {
     await page.goto('/admin/globals/site-settings')
     await openTab(page.locator('.tabs-field__tab-button', { hasText: 'Pie de página' }))
-    const field = page.getByLabel('Discord: texto')
-    await expect(field).toHaveValue(siteSettingsDefaults.footer.discordText)
+    const field = page.getByLabel('Discord: título')
+    await expect(field).toHaveValue(siteSettingsDefaults.footer.discordTitle)
     await field.fill(text)
     await page.getByRole('button', { name: 'Guardar' }).click()
     await expect(page.locator('.payload-toast-container')).toContainText('Se actualizó con éxito.')
 
     await page.goto('/')
-    await expect(page.locator('.ft-join__d')).toHaveText(text)
+    await expect(page.locator('.ft-btn--discord')).toContainText(text)
   } finally {
     const restored = await page.request.post('/api/globals/site-settings', {
-      data: { footer: { discordText: siteSettingsDefaults.footer.discordText } },
+      data: { footer: { discordTitle: siteSettingsDefaults.footer.discordTitle } },
     })
     expect(restored.ok()).toBe(true)
   }
   await page.goto('/')
-  await expect(page.locator('.ft-join__d')).toHaveText(siteSettingsDefaults.footer.discordText)
+  await expect(page.locator('.ft-btn--discord')).toContainText(
+    siteSettingsDefaults.footer.discordTitle,
+  )
 })
 
 test('el título de /checklists en Google se cambia en «Portada e índices»', async ({ page }) => {

@@ -141,9 +141,15 @@ export const SiteSettings: GlobalConfig = {
                 copyField('liveTitle', f.liveTitle, d.footer.liveTitle),
                 copyField('liveText', f.liveText, d.footer.liveText, { long: true }),
                 copyField('discordTitle', f.discordTitle, d.footer.discordTitle),
-                copyField('discordText', f.discordText, d.footer.discordText, { long: true }),
+                copyField('discordText', f.discordText, d.footer.discordText, {
+                  long: true,
+                  retired: true,
+                }),
                 copyField('kofiTitle', f.kofiTitle, d.footer.kofiTitle),
-                copyField('kofiText', f.kofiText, d.footer.kofiText, { long: true }),
+                copyField('kofiText', f.kofiText, d.footer.kofiText, {
+                  long: true,
+                  retired: true,
+                }),
                 copyField('disclaimer', f.disclaimer, d.footer.disclaimer, { long: true }),
               ],
             },

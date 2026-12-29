@@ -939,21 +939,21 @@ test.describe('cabecera ancha con el dedo', () => {
 })
 
 test.describe('pie', () => {
-  test('Torre, Explorar, Comunidad y la banda legal, sin enlaces repetidos ni Instagram', async ({
+  const hand = (page: Page) =>
+    page.getByRole('contentinfo').getByRole('navigation', { name: '¿A dónde vas ahora?' })
+
+  test('una carta por cada sitio, Torre, el Discord, el Ko-fi y la banda legal, sin repetir enlaces', async ({
     page,
   }) => {
     await open(page)
     const footer = page.getByRole('contentinfo')
     await expect(footer.getByRole('heading', { name: 'Torre', exact: true })).toBeVisible()
-    const explore = footer.getByRole('navigation', { name: 'Explorar' })
-    await expect(explore.getByRole('link')).toHaveText([
+    await expect(hand(page).locator('b')).toHaveText([
       'Misiones y logros',
       'Dofus',
       'Checklists',
-      'Juegos',
       'Almanax',
-      'Premium',
-      'Novedades',
+      'Juegos',
     ])
     await expect(footer.getByRole('link', { name: /Únete al Discord/ })).toHaveAttribute(
       'href',
@@ -966,7 +966,8 @@ test.describe('pie', () => {
     for (const name of ['Twitch', 'Kick', 'YouTube']) {
       await expect(footer.getByRole('link', { name: new RegExp(`^${name}`) })).toHaveCount(1)
     }
-    await expect(footer.getByRole('link', { name: 'Aviso legal' })).toBeVisible()
+    for (const name of ['Premium', 'Novedades', 'Aviso legal'])
+      await expect(footer.getByRole('link', { name, exact: true })).toBeVisible()
     await expect(footer).toContainText(`© ${new Date().getFullYear()} Torrente Arcano`)
 
     const hrefs = await footer
@@ -977,26 +978,58 @@ test.describe('pie', () => {
     expect(hrefs.join(' ')).not.toMatch(/instagram/i)
   })
 
-  test('Explorar y Comunidad son títulos iguales, a la misma altura', async ({ page }) => {
+  test('con el ratón, la carta sube, dice su frase y el zaap abre su paisaje', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await open(page)
-    const [explore, community] = await Promise.all(
-      ['Explorar', 'Comunidad'].map((name) =>
-        page
-          .getByRole('contentinfo')
-          .getByRole('heading', { name, exact: true })
-          .evaluate((el) => {
-            const { color, font, letterSpacing, textTransform } = getComputedStyle(el)
-            const top = Math.round(el.getBoundingClientRect().top)
-            return { color, font, letterSpacing, textTransform, top }
-          }),
-      ),
-    )
-    expect(community).toEqual(explore)
+    const card = hand(page).getByRole('link', { name: /^Dofus/ })
+    await page.locator('.hand').evaluate((el) => el.scrollIntoView({ block: 'end' }))
+    await expect(page.locator('.hand[data-deal]')).toHaveCount(1)
+    // Hasta señalar una carta no se pide ningún paisaje.
+    await expect(page.locator('.hand__trip[src]')).toHaveCount(0)
+    await card.hover()
+    await expect(card.locator('small')).toHaveCSS('opacity', '1')
+    const land = page.locator('.hand__trip[data-on]')
+    await expect(land).toHaveCount(1)
+    await expect(land).toHaveAttribute('src', (await card.getAttribute('data-land'))!)
+    await page.mouse.move(700, 5)
+    await expect(land).toHaveCount(0)
+  })
+
+  test('con el teclado, la carta enfocada queda encima y con su anillo', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await open(page)
+    await hand(page)
+      .getByRole('link', { name: /^Misiones y logros/ })
+      .focus()
+    await page.keyboard.press('Tab')
+    const card = hand(page).getByRole('link', { name: /^Dofus/ })
+    await expect(card).toBeFocused()
+    await expect(card.locator('.hand__face')).toHaveCSS('outline-style', 'solid')
+    await expect(page.locator('.hand__trip[data-on]')).toHaveCount(1)
+  })
+
+  test('en el móvil las cartas se pasan con el dedo, con su frase a la vista', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await open(page)
+    const list = page.locator('.hand__cards')
+    expect(await list.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeGreaterThan(100)
+    await expect(list.locator('small').first()).toHaveCSS('opacity', '1')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  })
+
+  test.describe('sin JavaScript', () => {
+    test.use({ javaScriptEnabled: false })
+
+    test('las cartas ya están en su sitio', async ({ page }) => {
+      await page.goto(`/${seedGuide.slug}`)
+      const card = hand(page).getByRole('link', { name: /^Dofus/ })
+      await expect(card).toBeVisible()
+      await expect(page.locator('.hand__card').first()).toHaveCSS('translate', 'none')
+    })
   })
 
   for (const mode of MODES) {
-    test(`el pie va en la barra (oscuro) o en raised (claro), con Discord y Ko-fi rellenos, en Amakna ${mode}`, async ({
+    test(`el Discord y el Ko-fi van rellenos de su color, en Amakna ${mode}`, async ({
       page,
       context,
       baseURL,
@@ -1004,7 +1037,12 @@ test.describe('pie', () => {
       await context.addCookies([{ name: 'ta-mode', value: mode, url: baseURL! }])
       await open(page)
       const footer = page.getByRole('contentinfo')
-      /** El color de un token, resuelto dentro del pie. */
+      const paint = (selector: string) =>
+        footer.locator(selector).evaluate((el) => {
+          const { backgroundColor, color } = getComputedStyle(el)
+          return { backgroundColor, color, icon: getComputedStyle(el.querySelector('svg')!).color }
+        })
+      /** Un color del tema, resuelto dentro del pie. */
       const token = (name: string) =>
         footer.evaluate((el, value) => {
           const probe = document.createElement('i')
@@ -1014,25 +1052,13 @@ test.describe('pie', () => {
           probe.remove()
           return out
         }, name)
-      const css = (selector: string, prop: 'backgroundColor' | 'color') =>
-        footer
-          .locator(selector)
-          .first()
-          .evaluate((el, p) => getComputedStyle(el)[p], prop)
-
-      expect(await footer.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
-        await token(mode === 'dark' ? '--color-bar' : '--color-raised'),
-      )
-
-      expect(await css('.ft-join', 'backgroundColor')).toBe(await token('--color-discord'))
-      for (const part of ['.ft-join__t', '.ft-join__d', '.ft-join__i svg']) {
-        expect(await css(part, 'color'), part).toBe('rgb(255, 255, 255)')
-      }
-
-      expect(await css('.ft-kofi', 'backgroundColor')).toBe(await token('--color-kofi'))
-      // La taza en la misma tinta oscura que el texto: en el acento no se leía sobre el oro.
-      for (const part of ['.ft-kofi__t', '.ft-kofi__d', '.ft-kofi > svg']) {
-        expect(await css(part, 'color'), part).toBe(await token('--color-kofi-ink'))
+      for (const brand of ['discord', 'kofi']) {
+        const ink = await token(`--color-${brand}-ink`)
+        expect(await paint(`.ft-btn--${brand}`)).toEqual({
+          backgroundColor: await token(`--color-${brand}`),
+          color: ink,
+          icon: ink,
+        })
       }
     })
   }

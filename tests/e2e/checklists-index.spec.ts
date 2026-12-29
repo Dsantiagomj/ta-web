@@ -195,8 +195,10 @@ test.describe('índice de las checklists', () => {
   // El LCP (DESIGN.md, Performance budgets). En un móvil el pie entra en la primera pantalla y
   // la cara de Torre, diferida, llega tarde. Se ve más pequeña que el huevo de un cartel o la
   // entradilla, pero con un `filter` Chrome la contaba como un recuadro mayor y pasaba a ser el
-  // LCP (3,6 s en Lighthouse CI). Su sombra es un degradado detrás, sin `filter`.
-  test('la cara de Torre del pie no es el LCP en el móvil de Lighthouse', async ({ browser }) => {
+  // LCP (3,6 s en Lighthouse CI). Su sombra es un degradado detrás, sin `filter`. Tampoco el zaap,
+  // que entra con un fundido. El título del pie sí puede serlo: es texto y sale con la primera
+  // pintura.
+  test('ninguna imagen del pie es el LCP en el móvil de Lighthouse', async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width: 412, height: 823 },
       deviceScaleFactor: 1.75,
@@ -219,10 +221,10 @@ test.describe('índice de las checklists', () => {
       const last = await page.evaluate(() => {
         const lcp = (window as unknown as { lcp: Element[] }).lcp
         const element = lcp.at(-1)
-        return element ? { inFooter: !!element.closest('footer'), name: element.className } : null
+        return element && { image: !!element.closest('footer img'), html: element.outerHTML }
       })
-      expect(last).not.toBeNull()
-      expect(last?.inFooter, `LCP: ${last?.name}`).toBe(false)
+      expect(last).toBeTruthy()
+      expect(last && last.image, `LCP: ${last && last.html}`).toBe(false)
       // Lo que lo hace posible: ningún `filter` en la imagen.
       await expect(face).toHaveCSS('filter', 'none')
     } finally {
@@ -362,11 +364,8 @@ test.describe('checklists en el menú', () => {
 
     test('el pie lleva Checklists al índice del sitio', async ({ page }) => {
       await page.goto('/')
-      const explore = page.getByRole('contentinfo').getByRole('navigation', { name: 'Explorar' })
-      await expect(explore.getByRole('link', { name: 'Checklists' })).toHaveAttribute(
-        'href',
-        '/checklists',
-      )
+      const card = page.getByRole('contentinfo').getByRole('link', { name: /^Checklists/ })
+      await expect(card).toHaveAttribute('href', '/checklists')
     })
   })
 

@@ -172,7 +172,7 @@ describe('los datos del menú', () => {
     const sheet = markup.slice(markup.indexOf('id="site-sheet"'))
     expect(sheet).toContain('<a class="stile__b" href="/juegos">')
     expect(sheet).toContain('Adivina el mapa y adivina el monstruo, con un reto nuevo cada día.')
-    expect(footer()).toContain('<a href="/juegos">Juegos</a>')
+    expect(footer()).toContain('<a href="/juegos"')
   })
 
   it('Almanax lleva a su página desde la cabecera, el menú del móvil y el pie, sin panel', () => {
@@ -544,15 +544,20 @@ describe('Well', () => {
 })
 
 describe('SiteFooter', () => {
-  it('pinta a Torre, Explorar, Comunidad y la banda legal', () => {
+  const full = (props: Partial<Parameters<typeof SiteFooter>[0]> = {}) =>
+    html(<SiteFooter year={2026} planner places={PLACES} {...props} />)
+  /** Las cartas de la mano: [enlace, nombre]. */
+  const cards = (markup: string) =>
+    [...markup.matchAll(/<li class="hand__card"[^>]*><a href="([^"]+)".*?<b>(.*?)<\/b>/g)].map(
+      ([, href, name]) => [href, name],
+    )
+
+  it('pinta la mano, a Torre, el Discord, el Ko-fi y la banda legal', () => {
     const markup = footer()
+    expect(markup).toContain('¿A dónde vas ahora?')
     expect(markup).toContain('Juega a Dofus en directo y escribe todas las guías de esta web.')
-    expect(markup).toContain('Explorar')
-    for (const s of SECTIONS.filter((s) => s.href && !s.soon))
-      expect(markup).toContain(`<a href="${s.href}">${s.title}</a>`)
     expect(markup).toContain('Únete al Discord')
     expect(markup).toContain('Apoya en Ko-fi')
-    expect(markup).toContain('Sigue a Torre')
     for (const handle of ['torrentearcano', 'torretv', '@TorrenteArcano'])
       expect(markup).toContain(handle)
     expect(markup).toContain('Aviso legal')
@@ -560,6 +565,66 @@ describe('SiteFooter', () => {
     expect(markup).toContain('Política de privacidad')
     expect(markup).toContain('© 2026 Torrente Arcano')
     expect(markup).toContain('no está afiliada ni asociada con Ankama')
+  })
+
+  it('una carta por cada sitio abierto, con su nombre y su frase', () => {
+    const markup = full()
+    expect(cards(markup)).toEqual([
+      ['/metalogros', 'Misiones y logros'],
+      ['/guias-dofus', 'Dofus'],
+      ['/checklists', 'Checklists'],
+      ['/almanax', 'Almanax'],
+      ['/planificador', 'Planificador'],
+      ['/juegos', 'Juegos'],
+      ['/tablero', 'Tablero'],
+      ['/intercambios', 'Intercambio de almas'],
+      ['/#t-overlay', 'Encima del juego'],
+      ['/#t-import', 'Importar desde Dofus'],
+    ])
+    for (const text of ['Zona por zona.', 'La ofrenda de hoy.', 'Tus misiones, desde una captura.'])
+      expect(markup).toContain(`<small>${text}</small>`)
+  })
+
+  it('con las cuentas apagadas no hay cartas de lo que las necesita', () => {
+    expect(cards(footer()).map(([href]) => href)).toEqual([
+      '/metalogros',
+      '/guias-dofus',
+      '/checklists',
+      '/almanax',
+      '/juegos',
+    ])
+  })
+
+  it('sigue a «Navegación»: el nombre de Torre, y sin las secciones que oculta o que faltan', () => {
+    const sections = SECTIONS.filter((s) => !['juegos', 'comunidad'].includes(s.key)).map((s) =>
+      s.key === 'dofus' ? { ...s, title: 'Los Dofus' } : s,
+    )
+    const shown = cards(full({ sections }))
+    expect(shown).toContainEqual(['/guias-dofus', 'Los Dofus'])
+    for (const href of ['/juegos', '/tablero', '/intercambios'])
+      expect(shown.map(([each]) => each)).not.toContain(href)
+    const soon = SECTIONS.map((s) => (s.key === 'almanax' ? { ...s, soon: true as const } : s))
+    expect(cards(full({ sections: soon })).map(([href]) => href)).not.toContain('/almanax')
+  })
+
+  it('sin ninguna carta no queda el título solo', () => {
+    const markup = html(<SiteFooter year={2026} sections={[]} />)
+    expect(markup).not.toContain('¿A dónde vas ahora?')
+    expect(markup).toContain('Únete al Discord')
+  })
+
+  it('cada carta dice qué paisaje abre, que no se pide hasta señalarla', () => {
+    const markup = full()
+    const lands = [...markup.matchAll(/data-land="([^"]+)"/g)].map(([, src]) => src)
+    expect(lands).toHaveLength(10)
+    expect(new Set(lands).size).toBe(10)
+    for (const src of lands) expect(markup).not.toContain(` src="${src}"`)
+  })
+
+  it('todas las imágenes del pie son diferidas', () => {
+    const images = [...full().matchAll(/<img [^>]*src="[^>]*>/g)].map(([tag]) => tag)
+    expect(images.length).toBeGreaterThan(10)
+    for (const tag of images) expect(tag).toContain('loading="lazy"')
   })
 
   it('Clases y Mazmorras no salen hasta que tengan páginas', () => {
@@ -571,64 +636,15 @@ describe('SiteFooter', () => {
     expect(markup).not.toContain('Próximamente')
   })
 
-  const explored = (markup: string) =>
-    hrefs(markup.slice(markup.indexOf('ft-explore'), markup.indexOf('</nav>')))
-
-  it('Explorar suma el Planificador, tras las checklists, y al final Premium y Novedades', () => {
-    const markup = html(<SiteFooter year={2026} planner places={PLACES} />)
-    expect(explored(markup)).toEqual([
-      '/metalogros',
-      '/guias-dofus',
-      '/checklists',
-      '/planificador',
-      '/juegos',
-      '/almanax',
-      '/premium',
-      '/novedades',
-    ])
-    // Con las cuentas apagadas no hay planificador.
-    expect(footer()).not.toContain('/planificador')
-  })
-
-  it('sin Checklists, el Planificador va tras Dofus; sin ninguna, tras las demás', () => {
-    const only = (...keys: string[]) =>
-      explored(
-        html(
-          <SiteFooter
-            year={2026}
-            planner
-            sections={SECTIONS.filter((s) => keys.includes(s.key))}
-          />,
-        ),
-      )
-    expect(only('dofus', 'juegos').slice(0, 3)).toEqual([
-      '/guias-dofus',
-      '/planificador',
-      '/juegos',
-    ])
-    expect(only('juegos').slice(0, 2)).toEqual(['/juegos', '/planificador'])
-  })
-
-  it('la columna Comunidad enlaza sus sitios; si Torre oculta la sección, no', () => {
-    const column = (sections?: typeof SECTIONS) => {
-      const markup = html(<SiteFooter year={2026} places={PLACES} sections={sections} />)
-      return hrefs(markup.slice(markup.indexOf('ft-com"'))).slice(0, 3)
-    }
-    expect(column()).toEqual(['/tablero', '/intercambios', SOCIALS.at(-1)!.href])
-    expect(column(SECTIONS.filter((s) => s.key !== 'comunidad'))[0]).toBe(SOCIALS.at(-1)!.href)
-  })
-
-  it('las novedades se enlazan una vez, las últimas de Explorar, aunque Torre cambie las secciones', () => {
-    for (const markup of [footer(), html(<SiteFooter year={2026} sections={[]} />)]) {
-      const explore = markup.slice(markup.indexOf('ft-explore'), markup.indexOf('</nav>'))
-      expect(explore).toMatch(/<li><a href="\/novedades">Novedades<\/a><\/li><\/ul>$/)
-      expect(markup.match(/href="\/novedades"/g)).toHaveLength(1)
-    }
+  it('Premium y las novedades se enlazan una vez, aunque Torre oculte las secciones', () => {
+    for (const markup of [footer(), html(<SiteFooter year={2026} sections={[]} />)])
+      for (const link of ['href="/premium">Premium<', 'href="/novedades">Novedades<'])
+        expect(markup.split(link)).toHaveLength(2)
   })
 
   it('Checklists lleva al índice de la app, no a la web de siempre', () => {
     const markup = footer()
-    expect(markup).toContain('<a href="/checklists">Checklists</a>')
+    expect(markup).toContain('<a href="/checklists"')
     expect(markup).not.toContain(`${LEGACY_SITE_ORIGIN}/checklists`)
   })
 
@@ -639,9 +655,7 @@ describe('SiteFooter', () => {
   })
 
   it('no repite ningún enlace y no enlaza Instagram', () => {
-    const links = hrefs(html(<SiteFooter year={2026} planner places={PLACES} />)).filter(
-      (h) => h !== '#' && h !== '/',
-    )
+    const links = hrefs(full()).filter((h) => h !== '/')
     expect(new Set(links).size).toBe(links.length)
     expect(footer()).not.toMatch(/instagram/i)
   })
@@ -673,7 +687,7 @@ describe('SiteFooter con los Ajustes del sitio', () => {
     expect(markup).toContain('Invítame')
     expect(markup).toContain('© 2026 Torre Arcana')
     expect(markup).toContain('href="https://kick.com/otro"')
-    expect(markup).toContain('>otro</span>')
+    expect(markup).toContain('<small>otro</small>')
     expect(markup).toContain('href="https://ko-fi.com/otro"')
     expect(markup).not.toContain('torretv')
   })
@@ -833,10 +847,17 @@ describe('la navegación de Torre (global Navegación)', () => {
 
   it('el pie y la búsqueda siguen la misma navegación', () => {
     const markup = html(<SiteFooter year={2026} sections={nav.sections} />)
-    const explore = markup.slice(markup.indexOf('ft-explore'), markup.indexOf('ft-com'))
-    expect(explore).not.toContain('Clases')
-    expect(explore).toContain(`<a href="${section('mazmorras').href}">Mazmorras</a>`)
-    expect(explore.indexOf('Dofus')).toBeLessThan(explore.indexOf('Todas las guías'))
+    const names = [...markup.matchAll(/<b>(.*?)<\/b> <small>/g)].map(([, name]) => name)
+    expect(names.slice(0, 6)).toEqual([
+      'Dofus',
+      'Todas las guías',
+      'Checklists',
+      'Mazmorras',
+      'Almanax',
+      'Juegos',
+    ])
+    expect(names).not.toContain('Clases')
+    expect(hrefs(markup)).toContain(section('mazmorras').href)
     const sections = searchIndex([], [], [], nav.sections).filter((e) => e.type === 'seccion')
     // Comunidad no tiene página: no se busca.
     expect(sections.map((e) => e.name)).toEqual([

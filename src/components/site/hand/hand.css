@@ -1,0 +1,405 @@
+/* La mano de cartas del pie, ante el zaap de Astrub (prototipo «cabecera y pie»,
+   ta-prototipos/cabecera-pie). Mide con el contenedor del pie (site-ft), no con la pantalla: con
+   el panel del tablero abierto la página es más estrecha. */
+
+.hand {
+  --paper: #eef2df;
+  --paper-ink: #0f5a60;
+  --gold: #f3a52c;
+  --magic: #5fe6dc;
+  --cut: 4cqw;
+
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-top: calc(var(--cut) + 2.5rem);
+  clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%);
+}
+
+/* --zx y --zy: el hueco del zaap, de donde sale la luz y donde se abre cada paisaje. */
+.hand__sky {
+  --map: max(238cqw, 92rem);
+  --zx: 50%;
+  --zy: 15.5rem;
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #4c5a2c;
+}
+
+.hand__sky::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 14rem;
+  background: linear-gradient(rgb(8 8 8 / 0.62), transparent);
+}
+
+.hand__map {
+  position: absolute;
+  top: calc(var(--zy) - var(--map) * 0.1705);
+  left: calc(var(--zx) - var(--map) * 0.569);
+  width: var(--map);
+  max-width: none;
+  height: auto;
+  filter: brightness(0.6) saturate(1.05);
+  transition: opacity var(--duration-art) var(--ease-standard);
+}
+
+/* Si aún no ha llegado, entra con un fundido (hand-script.ts): en un teléfono el pie de una página
+   corta se ve al cargar, y pintado de golpe sería su LCP. */
+.hand__map[data-late] {
+  opacity: 0;
+}
+
+.hand__light {
+  position: absolute;
+  top: var(--zy);
+  left: var(--zx);
+  width: calc(var(--map) * 0.052);
+  height: calc(var(--map) * 0.064);
+  border-radius: 50%;
+  translate: -50% -50%;
+  rotate: -8deg;
+  background: radial-gradient(
+    closest-side,
+    #eafffb,
+    rgb(95 230 220 / 0.87) 50%,
+    rgb(47 184 196 / 0)
+  );
+  box-shadow: 0 0 7rem 2rem rgb(95 230 220 / 0.4);
+  mix-blend-mode: screen;
+  opacity: 0.7;
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.hand[data-seen] .hand__light {
+  animation: hand-pulse 3.2s var(--ease-in-out) infinite alternate;
+}
+
+.hand[data-away] .hand__light {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes hand-pulse {
+  to {
+    opacity: 1;
+    scale: 1.12;
+  }
+}
+
+.hand__trip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.78);
+  clip-path: circle(0 at var(--zx) var(--zy));
+  transition: clip-path 380ms var(--ease-in-out);
+}
+
+.hand__trip[data-on] {
+  z-index: 1;
+  clip-path: circle(130% at var(--zx) var(--zy));
+  transition-duration: 700ms;
+  transition-timing-function: var(--ease-out);
+}
+
+[data-mode='light'] :is(.hand__map, .hand__trip) {
+  filter: none;
+}
+
+[data-mode='light'] .hand__sky::after {
+  background: linear-gradient(rgb(255 252 240 / 0.86), rgb(255 252 240 / 0));
+}
+
+.hand h2 {
+  margin: 0;
+  padding-inline: var(--gutter);
+  color: #fff;
+  font: 700 clamp(2.125rem, 1.2rem + 3.6cqw, 4.75rem) / 1 var(--font-title);
+  text-align: center;
+  text-shadow: 0 0.06em 0.5em rgb(0 0 0 / 0.7);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+[data-mode='light'] .hand h2 {
+  color: #26200f;
+  text-shadow:
+    0 0 0.4em rgb(255 252 240 / 0.95),
+    0 0 0.9em rgb(255 252 240 / 0.8);
+}
+
+/* ---------- las cartas ---------- */
+
+/* En el móvil se pasan con el dedo; en ancho, en abanico (más abajo). */
+.hand__cards {
+  --w: 9rem;
+
+  display: flex;
+  margin: 9.5rem 0 0;
+  padding: 2.5rem var(--gutter) 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+  scroll-padding-inline: var(--gutter);
+  scroll-snap-type: x proximity;
+}
+
+.hand__card {
+  position: relative;
+  z-index: var(--i);
+  flex: none;
+  width: var(--w);
+  margin-right: -0.375rem;
+  scroll-snap-align: start;
+}
+
+.hand__card:last-child {
+  margin-right: 0;
+}
+
+.hand__card a {
+  display: block;
+  color: var(--paper-ink);
+  text-decoration: none;
+}
+
+.hand__face {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  height: calc(var(--w) * 1.72);
+  padding: 0.375rem 0.375rem 0.75rem;
+  border-radius: 0.75rem;
+  rotate: calc(var(--d) * 0.5deg);
+  background: var(--paper);
+  box-shadow: 0 0.25rem 1.25rem rgb(0 0 0 / 0.45);
+  transition:
+    translate 280ms var(--ease-out),
+    rotate 280ms var(--ease-out),
+    scale 280ms var(--ease-out);
+}
+
+/* El anillo va en la carta girada: el del enlace saldría recto. */
+.hand__card a:focus-visible {
+  outline: none;
+}
+
+.hand__card a:focus-visible .hand__face {
+  outline: var(--focus-width) solid #fff;
+  outline-offset: 0.1875rem;
+}
+
+.hand__card a:active .hand__face {
+  scale: 0.98;
+}
+
+.hand__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--paper-ink);
+}
+
+.hand__art::after {
+  content: '';
+  position: absolute;
+  inset: 0.25rem;
+  border: 1px solid var(--gold);
+  border-radius: 0.3125rem;
+}
+
+.hand__place {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.82);
+}
+
+/* A su tamaño o más pequeño, nunca más grande que su archivo. */
+.hand__thing {
+  position: relative;
+  z-index: 1;
+  width: auto;
+  max-width: min(56%, 4.25rem);
+  height: auto;
+  filter: drop-shadow(0 0 0.75rem rgb(255 255 255 / 0.5))
+    drop-shadow(0 0.375rem 0.375rem rgb(0 0 0 / 0.5));
+}
+
+.hand__window {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.3125rem;
+  width: 80%;
+  padding: 0.875rem 0.4375rem 0.5rem;
+  border-radius: 0.375rem;
+  background: linear-gradient(#b9e25a 0.5rem, #16120e 0);
+  box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 0.5);
+  color: #fff;
+  font: 600 0.625rem/1.2 var(--font-ui);
+}
+
+.hand__window strong {
+  font-weight: 700;
+}
+
+.hand__window i {
+  height: 0.25rem;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.33);
+}
+
+.hand__window i + i {
+  width: 70%;
+}
+
+.hand__window em {
+  justify-self: start;
+  padding: 0.1875rem 0.25rem;
+  border-radius: 0.25rem;
+  background: #b9e25a;
+  color: #14210a;
+  font-size: 0.5625rem;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.hand__face > b {
+  padding: 0.5rem 0.25rem 0;
+  font: 700 0.9375rem/1.1 var(--font-title);
+  text-wrap: balance;
+}
+
+.hand__face > small {
+  padding: 0.25rem 0.25rem 0;
+  color: #3d5452;
+  font: 500 0.875rem/1.25 var(--font-ui);
+}
+
+@container site-ft (min-width: 44rem) {
+  .hand__cards {
+    --w: 10.5rem;
+  }
+}
+
+/* En abanico: la primera y la última tocan los márgenes y las demás se reparten. Con pocas
+   cartas la mano no se estira. La mesa (.site-ft__in) les tapa el pie. */
+@container site-ft (min-width: 66rem) {
+  .hand {
+    padding-top: calc(var(--cut) + 3rem);
+  }
+
+  .hand__sky {
+    --map: max(135cqw, 112rem);
+    --zy: calc(4cqw + 15rem);
+  }
+
+  .hand nav {
+    padding-inline: var(--frame-pad);
+  }
+
+  .hand__cards {
+    --w: min(11.4cqw, 13.5rem);
+
+    position: relative;
+    display: block;
+    max-width: calc(var(--n) * var(--w) * 1.1);
+    height: calc(var(--w) * 1.72 + 13.5rem);
+    margin: 0 auto;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .hand__card {
+    position: absolute;
+    bottom: calc(var(--d) * var(--d) * -0.045rem - 0.75rem);
+    left: calc((100% - var(--w)) * var(--i) / max(1, var(--n) - 1));
+    margin: 0;
+  }
+
+  .hand__face {
+    rotate: calc(var(--d) * 1.4deg);
+    transform-origin: 50% 100%;
+  }
+
+  .hand__face > b {
+    max-width: 82%;
+    min-height: 2.2em;
+    font-size: clamp(0.8125rem, 1.05cqw, 1.1875rem);
+  }
+
+  .hand__face > small {
+    min-height: 2.5em;
+  }
+
+  .hand__card:has(a:focus-visible) {
+    z-index: 30;
+  }
+
+  .hand__card a:focus-visible .hand__face {
+    translate: 0 -3.25rem;
+    rotate: 0deg;
+  }
+
+  .hand__card a:focus-visible b {
+    max-width: none;
+  }
+}
+
+/* Con ratón, la carta sube y deja leer su frase, que la mesa tapa. */
+@media (hover: hover) and (pointer: fine) {
+  @container site-ft (min-width: 66rem) {
+    .hand__card:hover {
+      z-index: 30;
+    }
+
+    .hand__card a:hover .hand__face {
+      translate: 0 -3.25rem;
+      rotate: 0deg;
+      scale: 1.06;
+    }
+
+    .hand__card a:hover b {
+      max-width: none;
+    }
+
+    .hand__face > small {
+      opacity: 0;
+      transition: opacity var(--duration-fast) var(--ease-standard);
+    }
+
+    .hand__card a:is(:hover, :focus-visible) small {
+      opacity: 1;
+    }
+  }
+}
+
+/* Al llegar al pie suben una a una (hand-script.ts). Se mueve la carta y no su enlace, que se queda
+   en su sitio. */
+.hand[data-wait] .hand__face {
+  translate: 0 120%;
+}
+
+.hand[data-deal] .hand__face {
+  animation: hand-rise var(--duration-art) var(--ease-out) calc(var(--i) * 50ms) backwards;
+}
+
+@keyframes hand-rise {
+  from {
+    translate: 0 120%;
+  }
+}

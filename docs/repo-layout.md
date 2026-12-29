@@ -136,7 +136,8 @@ The home page (`docs/agents/design/home.md`). One stylesheet, `home.css`, import
 - `place-seo.ts` holds what search engines show of `/tablero`, `/intercambios` and `/planificador`, apart from their strings because the browser downloads those.
 - `search-query.ts` is the tiny check for "enough letters to search" that both sides use.
 - `/buscar` (`src/app/(frontend)/buscar/page.tsx`) is the same search without JavaScript, where the home form sends its query: `SearchPage.tsx` renders it on the server with the dialog's rows (`SearchList`), from the view in `search-page.ts` and the strings in `search-page-strings.ts`.
-- `Kofi.tsx` holds Torre's Ko-fi buttons besides the footer card (`DESIGN.md`, Layout: Ko-fi): `KofiFab`, the button, and `KofiFloat`, which holds it, floats over every page and hides at the footer in CSS alone (the layout renders it right before the footer).
+- `Kofi.tsx` holds Torre's Ko-fi buttons besides the footer's (`DESIGN.md`, Layout: Ko-fi): `KofiFab`, the button, and `KofiFloat`, which holds it, floats over every page and hides at the footer in CSS alone (the layout renders it right before the footer).
+- `hand/` is the footer's hand of cards: what it lists (`cards.ts`), its markup (`Hand.tsx`), its styles (`hand.css`, which `site.css` imports because the footer is on every page) and its inline script (`hand-script.ts`). Its art comes from the home's `scene-art.ts`; `scripts/build-site-places.ts` makes the files the home does not have.
 - `footer-live.ts` holds the footer's Torre card: its offline HTML (`liveCardHtml`, panel texts escaped) and an inline ES5 script (`footerLiveScript`, like `modeScript`) that `SiteFooter` renders right after it.
 - When the footer comes within 600px of the screen the script asks `/api/directo` once and, while Torre is live, builds the link to his Twitch with the stream title from the box's `data-live-*` attributes.
 - The card sits in a `dangerouslySetInnerHTML` box, so React neither compares nor touches it when hydrating and the script may change it before hydration.
@@ -195,6 +196,7 @@ The Dofus guides from `DESIGN.md` (Dofus guides components): the guide page part
 - `build-icons.ts` (the favicon and iOS icon in `src/app/(frontend)/`, from the emblem and the default theme's colors, Amakna)
 - `build-home-scenes.ts <class animations folder>` (one-off: the art of the home page's scenes in `public/img/inicio`: landscapes, maps, characters, classes and the world map, downloaded once from the game data; skips what already exists)
 - `build-home-hero.ts` (one-off: the art of the home page's hero in `public/img/inicio`: the temple, the place of each card and the class emblem; run it after `build-home-scenes.ts`, whose files it crops)
+- `build-site-places.ts` (one-off: Astrub's zaap, the shrine and the two cards of the footer that the home does not have, in `public/img/inicio`; run it after `build-home-hero.ts`)
 - `build-home-mage.ts <hipermago.webp> <realesrgan-ncnn-vulkan folder>` (one-off: the Huppermage of the home page's hero, still and breathing, upscaled from the game's animation)
 - `build-block-thumbnails.ts` (`pnpm panel:block-thumbs`: the block picker thumbnails, see Payload rules)
 - `build-game-images.ts` (`pnpm games:images [--upload]`: refreshes the two pools in `src/lib/games/` and the monster drawings from the newest dofusdude release, takes the map captures and the world map from DofusDB, and writes every game image to `tmp/juegos/`; `--upload` sends the missing ones to `juegos/` in the bucket of `S3_*`)

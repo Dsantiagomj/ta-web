@@ -57,7 +57,7 @@ test.describe('el Ko-fi flotante', () => {
   test('a media página se ve abajo a la derecha y abre Ko-fi en otra pestaña', async ({ page }) => {
     await open(page)
     await footerAt(page, -600)
-    const fab = page.getByRole('link', { name: FAB_NAME })
+    const fab = page.locator('.kofi-dock').getByRole('link', { name: FAB_NAME })
     await expect(fab).toBeVisible()
     await expect(fab).toHaveAttribute('href', KOFI)
     await expect(fab).toHaveAttribute('target', '_blank')
@@ -105,11 +105,20 @@ test.describe('el Ko-fi flotante', () => {
     await expect(fab).toBeVisible()
   })
 
+  // El corte en diagonal del pie sube sobre la portada (home/base.css).
+  test('en la portada también se queda encima del pie', async ({ page }) => {
+    await open(page, '/')
+    await footerAt(page, 24)
+    const fab = (await page.locator('.kofi-fab').boundingBox())!
+    const footer = (await page.locator('.site-ft').boundingBox())!
+    expect(fab.y + fab.height).toBeLessThanOrEqual(footer.y + 0.5)
+  })
+
   test('en el móvil es solo la taza, con el mismo nombre', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await open(page)
     await footerAt(page, -500)
-    const fab = page.getByRole('link', { name: FAB_NAME })
+    const fab = page.locator('.kofi-dock').getByRole('link', { name: FAB_NAME })
     await expect(fab).toBeVisible()
     const box = (await fab.boundingBox())!
     expect(box.width).toBeLessThanOrEqual(52)

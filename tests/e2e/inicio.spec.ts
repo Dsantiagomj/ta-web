@@ -579,15 +579,9 @@ test.describe('portada: las secciones', () => {
     await expect(page.getByRole('region', { name: 'Torre en directo' })).toHaveCount(0)
   })
 
-  test('el pie de la portada no repite a Torre y sus tarjetas son compactas', async ({ page }) => {
+  test('el pie de la portada no repite a Torre', async ({ page }) => {
     await openHome(page)
-    const footer = page.locator('footer')
-    await expect(footer.locator('.ft-torre')).toBeHidden()
-    await expect(footer.getByText('Sigue a Torre')).toBeHidden()
-    for (const card of await footer.locator('.ft-join, .ft-kofi').all()) {
-      // 24rem: 384px a la raíz de 16px, 422,4px con la raíz al 110 % del escritorio.
-      expect((await card.boundingBox())!.width).toBeLessThanOrEqual(24 * 17.6)
-    }
+    await expect(page.locator('footer .ft-torre')).toBeHidden()
   })
 
   test('cada imagen de la portada carga', async ({ page }) => {
