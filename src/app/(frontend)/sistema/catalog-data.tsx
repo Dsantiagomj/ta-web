@@ -20,6 +20,7 @@ import type {
   RichTextState,
 } from '@/lib/guides/page'
 import type { GuideEnding } from '@/lib/guides/ending'
+import type { OverlayDemo } from '@/lib/guides/overlay-demo'
 import { routeView } from '@/lib/guides/route-view'
 
 // Contenido real del catálogo: la guía de Torre «Seis pies bajo tierra» (DofusDB 1976),
@@ -165,6 +166,17 @@ export const endings: Record<'quest' | 'achievement', GuideEnding> = {
       current: 1,
     },
   },
+}
+
+/** La muestra de «Encima del juego» al final de una guía. */
+export const overlaySample: OverlayDemo = {
+  shot: images.kerubim,
+  steps: [
+    { number: 4, text: 'Ve a [7,-19] y baja a la alcantarilla.' },
+    { number: 5, text: 'Vence a los tres monstruos famélicos.' },
+    { number: 6, text: 'Vuelve con Hupe Esse.' },
+  ],
+  total: 8,
 }
 
 /** La cabecera de «Seis pies bajo tierra», con el PNJ, el logro y el rango de XP. */

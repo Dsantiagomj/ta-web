@@ -16,8 +16,7 @@ const GUIDE = `/${seedGuide.slug}`
 const ACHIEVEMENT = `/${seedGuide.achievement.slug}`
 const CHECKLIST = `/${seedChecklists.nebuloso.slug}`
 const QUEST_ID = '1976'
-const LOCK_GUIDE =
-  'Con Premium la marcas como hecha aquí y sale hecha en tus checklists, logros y guías de Dofus. También guardarla sin conexión y las notas.'
+const LOCK_GUIDE = 'Al terminar, la marcas como hecha y sale hecha en tus checklists'
 const LOCK_LIST = 'Con Premium, aquí ves cuáles ya hicieron tú y tus otros personajes.'
 
 const markButton = (page: Page) =>
@@ -109,10 +108,12 @@ test('con cuenta gratis, el candado: en la guía al pulsar, y una vez sobre las 
   const { context, page } = await signedInBrowser(playwright, browser)
   await page.goto(GUIDE)
   await expect(page.locator('.qd__btn--on')).toBeHidden()
-  // Un solo mensaje en el final de la guía, sin pulsar nada, y ningún candado más.
+  // Un solo mensaje, bajo el final de la guía, y ningún candado más.
   await expect(page.getByText(LOCK_GUIDE)).toBeVisible()
   await expect(
-    page.locator('.qfin__lock').getByRole('link', { name: 'Ver Premium' }),
+    page
+      .getByRole('region', { name: 'Esta guía, encima del juego' })
+      .getByRole('link', { name: 'Ver Premium' }),
   ).toHaveAttribute('href', '/premium')
   await expect(page.locator('.qd-lock')).toHaveCount(0)
 
@@ -122,9 +123,9 @@ test('con cuenta gratis, el candado: en la guía al pulsar, y una vez sobre las 
   await context.close()
 })
 
-test('el candado va en trazo en la guía, el logro y la guía de Dofus', async ({ page }) => {
-  // Ninguna de las tres carga members.css: sin su propio estilo, sale relleno de negro.
-  for (const path of [GUIDE, ACHIEVEMENT, `/${seedDofus.ocre.slug}`]) {
+test('el candado va en trazo en el logro y la guía de Dofus', async ({ page }) => {
+  // Ninguna de las dos carga members.css: sin su propio estilo, sale relleno de negro.
+  for (const path of [ACHIEVEMENT, `/${seedDofus.ocre.slug}`]) {
     await page.goto(path)
     const icon = page.locator('.qd-lock__i svg')
     await expect(icon).toBeVisible()
@@ -198,12 +199,12 @@ test('con cuenta gratis y sin sesión no hay barra en el móvil', async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 800 })
   await page.goto(GUIDE)
-  await expect(page.locator('#fin .qfin__lock')).toBeVisible()
+  await expect(page.getByText(LOCK_GUIDE)).toBeVisible()
   await expect(dock(page)).toBeHidden()
   const { context, page: free } = await signedInBrowser(playwright, browser)
   await free.setViewportSize({ width: 390, height: 800 })
   await free.goto(GUIDE)
-  await expect(free.locator('#fin .qfin__lock')).toBeVisible()
+  await expect(free.getByText(LOCK_GUIDE)).toBeVisible()
   await expect(dock(free)).toBeHidden()
   await context.close()
 })

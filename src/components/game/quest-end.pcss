@@ -79,9 +79,9 @@
   stroke-dashoffset: 0;
 }
 
-/* Con Premium, el botón; sin él, un solo mensaje. Lo decide html[data-premium], sin JavaScript. */
-html[data-premium] .qfin__lock,
-html:not([data-premium]) .qfin__prem {
+/* Marcarla como hecha es de Premium. Lo decide html[data-premium], sin JavaScript; sin otra cosa que
+   enseñar, tampoco hay escena. */
+html:not([data-premium]) :is(.fin__done, .fin[data-only-done]) {
   display: none;
 }
 
@@ -99,43 +99,6 @@ html:not([data-premium]) .qfin__prem {
 
 .qfin__note[hidden] {
   display: none;
-}
-
-.qfin__lock {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: 0.5rem 0.625rem;
-  max-width: 44rem;
-}
-
-.qfin__lock p {
-  margin: 0;
-  line-height: 1.5;
-}
-
-.qfin__lock .qd-lock__i {
-  margin-top: 0.125rem;
-}
-
-.qfin__btn {
-  grid-column: 2;
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0 1.125rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-btn);
-  color: var(--color-btn-ink);
-  font: 700 var(--text-sm) / 1 var(--font-ui);
-  text-decoration: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .qfin__btn:hover {
-    background: var(--color-btn-hi);
-  }
 }
 
 /* ---------- lo que sigue ---------- */
