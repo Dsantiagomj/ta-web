@@ -97,9 +97,9 @@ export const placeArt = (name: Place) => {
   return wide(`lugar-${name}`, small, big, height)
 }
 
-/** Las clases de Dofus 3 de las escenas: [ancho, alto] de la figura quieta. */
+/** Las clases de Dofus 3 de las escenas: [ancho, alto] de la figura quieta. El hipermago es Torrente-Arcano. */
 const CLASSES = {
-  hipermago: [119, 414],
+  hipermago: [131, 414],
   hipermaga: [291, 444],
   sram: [310, 480],
   xelor: [291, 420],
@@ -121,7 +121,7 @@ export const classLoop = (name: SceneClass) => ({
  * El del hero, que se ve mucho más grande que en las escenas: su figura al doble de tamaño, y su
  * bucle, que da dos vueltas y se para solo (scripts/build-home-mage.ts).
  */
-export const heroMage: SceneArt = { src: file('hipermago'), width: 285, height: 992 }
+export const heroMage: SceneArt = { src: file('hipermago'), width: 323, height: 992 }
 export const heroLoop = {
   'data-breath': '/img/inicio/hipermago-respira.webp',
   'data-breath-small': '/img/inicio/hipermago-respira-chica.webp',

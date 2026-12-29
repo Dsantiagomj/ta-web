@@ -125,11 +125,12 @@ const LOOKS: Record<string, [string, number]> = {
 }
 
 /**
- * [primer fotograma, cuántos hasta cerrar el bucle, el centro del cuerpo]. El recorte deja el
- * cuerpo en medio aunque la mascota ocupe un lado.
+ * [primer fotograma, cuántos hasta cerrar el bucle, el centro del cuerpo, si se gira]. El recorte
+ * deja el cuerpo en medio aunque la mascota ocupe un lado. El hipermago es Torrente-Arcano, que se
+ * exportó mirando a la izquierda; en las escenas todos miran a la derecha.
  */
-const CLASSES: Record<string, [number, number, number]> = {
-  hipermago: [9, 74, 90],
+const CLASSES: Record<string, [number, number, number, 'girada'?]> = {
+  hipermago: [9, 74, 112, 'girada'],
   sram: [4, 48, 216],
   xelor: [0, 58, 180],
   hipermaga: [15, 60, 166],
@@ -193,7 +194,7 @@ async function zoneView(anchor: string, [x, y, view]: readonly [number, number, 
 }
 
 /** La figura quieta de una clase y sus dos bucles, con el mismo recorte en cada fotograma. */
-async function classFigure(name: string, [first, count, center]: [number, number, number]) {
+async function classFigure(name: string, [first, count, center, turned]: (typeof CLASSES)[string]) {
   if (!missing(`clase-${name}-viva.webp`)) return
   const source = sharp(path.join(classes, `${name}.webp`), { animated: true }).ensureAlpha()
   const { data, info } = await source.raw().toBuffer({ resolveWithObject: true })
@@ -231,6 +232,7 @@ async function classFigure(name: string, [first, count, center]: [number, number
       const cut = sharp(frame, { raw }).extract(box).extend(margin)
       return sharp(await cut.png().toBuffer())
         .resize(wide, tall, { fit: 'fill' })
+        .flop(!!turned)
         .ensureAlpha()
         .raw()
         .toBuffer()
