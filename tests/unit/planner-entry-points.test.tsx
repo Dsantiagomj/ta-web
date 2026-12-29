@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { DofusHeader } from '@/components/dofus/DofusGuideParts'
+import { DofusArrival } from '@/components/dofus/DofusArrival'
 import { PlannerCards } from '@/components/planner/PlannerCards'
 import type { DofusCard } from '@/lib/dofus-guides/cards'
 import type { DofusGuideView } from '@/lib/dofus-guides/page'
@@ -28,16 +28,22 @@ describe('PlannerCards', () => {
   })
 })
 
-describe('DofusHeader', () => {
-  const view = { title: 'Dofus Esmeralda', meta: [] } as unknown as DofusGuideView
+describe('DofusArrival', () => {
+  const view = {
+    title: 'Dofus Esmeralda',
+    stops: [],
+    prerequisites: [],
+    needs: null,
+    breadcrumb: { parents: [], jsonLd: {} },
+  } as unknown as DofusGuideView
 
   it('«Planificar este Dofus» enlaza al planificador con ese Dofus', () => {
-    const html = renderToStaticMarkup(<DofusHeader view={view} slug="dofus-esmeralda" />)
+    const html = renderToStaticMarkup(<DofusArrival view={view} slug="dofus-esmeralda" />)
     expect(html).toContain('href="/planificador?dofus=dofus-esmeralda"')
     expect(html).toContain('Planificar este Dofus')
   })
 
   it('sin slug no hay enlace', () => {
-    expect(renderToStaticMarkup(<DofusHeader view={view} />)).not.toContain('planificador')
+    expect(renderToStaticMarkup(<DofusArrival view={view} />)).not.toContain('planificador')
   })
 })

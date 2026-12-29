@@ -33,6 +33,9 @@ export const byNeedGroup = (a: { name: NeedGroup }, b: { name: NeedGroup }) =>
 export const isNeedGroup = (value: unknown): value is NeedGroup =>
   NEED_GROUPS.includes(value as NeedGroup)
 
+/** Los grupos cuyas filas son objetos: todas copian su nombre. */
+export const COPIED_NEED_GROUPS = ['recursos', 'equipables', 'consumibles'] as const
+
 // Los supertipos de objeto de DofusDB (item-super-types).
 const RESOURCES = new Set([9])
 const CONSUMABLES = new Set([6, 70])

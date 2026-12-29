@@ -67,6 +67,14 @@ export function PageEnhancements() {
     }
   }, [])
 
+  // Sincroniza con el DOM: la guía de un Dofus se acompaña sola, fuera de React.
+  useEffect(() => {
+    const guide = document.querySelector<HTMLElement>('main.dguide')
+    if (!guide) return
+    const start = import('../dofus/path-start').then((m) => m.startDofusPath(guide))
+    return () => void start.then((stop) => stop())
+  }, [])
+
   // Escucha los clics y las teclas del documento (delegación) y usa el portapapeles.
   useEffect(() => {
     prepareToast()
@@ -127,17 +135,6 @@ export function PageEnhancements() {
         button.parentElement ? [button.parentElement] : [],
       )
 
-    // La ficha de la página del logro (achievement.css): desde 64rem es una columna abierta
-    // al lado de las misiones; el CSS ya la enseña así, y aquí sus <details> pasan a estar
-    // abiertos, para que lo diga su estado, y su título deja de plegarla. Debajo se pliegan.
-    const wide = window.matchMedia('(min-width: 64rem)')
-    const placeSheet = () => {
-      for (const fold of document.querySelectorAll<HTMLDetailsElement>('details[data-sheet]')) {
-        fold.open = wide.matches
-      }
-    }
-    placeSheet()
-
     const onClick = (event: MouseEvent) => {
       const target = event.target instanceof Element ? event.target : null
       // Safari no enfoca un enlace al pulsarlo, y su viaje a la otra guía depende del foco
@@ -145,10 +142,6 @@ export function PageEnhancements() {
       target?.closest<HTMLElement>('.fin__next, .lo__go, .lo-quest h3 a')?.focus({
         preventScroll: true,
       })
-      if (wide.matches && target?.closest('details[data-sheet] > summary')) {
-        event.preventDefault()
-        return
-      }
       // Un clic fuera de una bolsa abierta la cierra; en su botón, la abre o la cierra.
       const bag = target?.closest('[data-bag]')
       for (const open of openBags()) if (open !== bag) setBag(open, false)
@@ -207,18 +200,13 @@ export function PageEnhancements() {
       for (const open of openBags()) placeBag(open)
     }
 
-    document.addEventListener('click', onClick)
-    document.addEventListener('keydown', onKeyDown)
-    document.addEventListener('focusout', onFocusOut)
-    window.addEventListener('resize', onResize)
-    wide.addEventListener('change', placeSheet)
-    return () => {
-      document.removeEventListener('click', onClick)
-      document.removeEventListener('keydown', onKeyDown)
-      document.removeEventListener('focusout', onFocusOut)
-      window.removeEventListener('resize', onResize)
-      wide.removeEventListener('change', placeSheet)
-    }
+    const control = new AbortController()
+    const { signal } = control
+    document.addEventListener('click', onClick, { signal })
+    document.addEventListener('keydown', onKeyDown, { signal })
+    document.addEventListener('focusout', onFocusOut, { signal })
+    window.addEventListener('resize', onResize, { signal })
+    return () => control.abort()
   }, [])
 
   return (

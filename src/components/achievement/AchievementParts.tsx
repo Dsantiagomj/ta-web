@@ -1,48 +1,11 @@
 import type { CSSProperties, Key, ReactNode } from 'react'
 
-import { Disclosure } from '@/components/ui/Disclosure'
 import { questMarkAttr } from '@/lib/checklists/progress/quest-mark'
 
 import '@/components/game/game.css'
 import './achievement.css'
 
-// Lo que pintan las guías de Dofus de sus logros (DofusGuideParts.tsx): la ficha plegable y la lista
-// numerada. La página de un logro tiene sus propias piezas, en page/.
-
-/**
- * Una parte plegable de la ficha: su título es el resumen de un <details>, con el chevron.
- * Cerrada en el HTML: en el móvil y la tableta se abre al pulsarla; desde 64rem el CSS ya la
- * enseña abierta y la isla de la página la abre y no deja cerrarla. La guía de Dofus pinta su
- * ficha con ella.
- */
-export function SheetFold({
-  id,
-  label,
-  className = 'lsheet__p',
-  children,
-}: {
-  id: string
-  label: string
-  className?: string
-  children: ReactNode
-}) {
-  return (
-    <section className={className} aria-labelledby={id}>
-      <Disclosure
-        className="lsheet__d"
-        data-sheet=""
-        summaryClassName="lsheet__s"
-        summary={
-          <h2 className="lsheet__k" id={id}>
-            {label}
-          </h2>
-        }
-      >
-        <div className="lsheet__body">{children}</div>
-      </Disclosure>
-    </section>
-  )
-}
+// La lista numerada de misiones que marcan las islas de Premium (quest-done-island, team-island).
 
 /** Una fila de la lista numerada: su número, el PNJ (o lo que va en su sitio) y su texto. */
 export interface NumberedQuest {
@@ -63,8 +26,7 @@ export interface NumberedQuest {
 }
 
 /**
- * La lista numerada de misiones (DESIGN.md, Achievement page, «Las misiones, en orden»): el
- * número en un rombo sobre la línea que las une, el PNJ que la da y el texto. La guía de Dofus pinta
+ * La lista numerada de misiones: el número en un rombo sobre la línea que las une, el PNJ que la da y el texto. La guía de Dofus pinta
  * con ella las misiones de cada logro.
  */
 export function NumberedQuests({ quests }: { quests: NumberedQuest[] }) {

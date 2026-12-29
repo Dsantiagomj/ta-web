@@ -164,6 +164,12 @@ export const dofusIndexStrings = {
   how: 'Cómo se consigue',
   followGuide: 'Sigue el paso a paso',
   quests: (count: number) => (count === 1 ? 'Una sola misión' : 'Las misiones, en orden'),
+  // «¿Vas por varios a la vez?»: lo fijo, que pinta el servidor.
+  sharedTitle: '¿Vas por varios a la vez?',
+  sharedLead:
+    'Hay mazmorras que salen en más de una guía. Elige tus Dofus y mira cuáles comparten.',
+  planner: 'El planificador junta todas sus misiones en una sola ruta.',
+  openPlanner: 'Abrir el planificador',
 } as const
 
 /** La página de una guía de Dofus, /<slug> (DESIGN.md, Dofus guide page). */
@@ -171,26 +177,46 @@ export const dofusPageStrings = {
   index: 'Guías de Dofus',
   achievements: (count: number) => (count === 1 ? '1 logro' : `${count} logros`),
   quests: achievementPageStrings.quests,
-  points: achievementPageStrings.points,
   level: (level: number) => `Nivel ${level}`,
   metaSeparator: achievementPageStrings.metaSeparator,
+  /** Tras el nivel: «Nivel 180, primordial». */
+  kinds: { primordial: 'primordial', event: 'de evento' },
+  start: 'Empezar',
+  before: 'Antes de salir',
   prerequisites: 'Prerrequisitos',
+  /** «Misión de Cania, nivel 120», bajo una misión previa. */
+  questMeta: (zone?: string, level?: number) =>
+    [zone && `Misión de ${zone}`, level && (zone ? `nivel ${level}` : `Nivel ${level}`)]
+      .filter(Boolean)
+      .join(', '),
+  quest: 'Misión',
+  achievement: 'Logro',
   needs: 'Necesitarás',
+  needsAll: 'Ver todo lo que necesitas',
+  needsLess: 'Ver menos',
+  or: 'o',
+  close: 'Cerrar',
   rewards: 'Recompensas',
   partsHeading: (achievements: number) =>
     achievements === 1 ? 'El logro' : 'Los logros, en orden',
-  questHeading: 'La misión',
-  metalogro: (number: number) => `Metalogro ${number}`,
+  path: 'El camino',
+  onlyQuest: 'Una sola misión',
+  onlyAchievement: 'Un solo logro',
+  achievementOf: (number: number, total: number) => `Logro ${number} de ${total}`,
   noGuide: 'Sin guía todavía',
   preparing: achievementPageStrings.preparing,
   body: 'Paso a paso',
   video: 'El vídeo de Torre',
-  videoCaption: (name: string) => `${name} · YouTube, Torrente Arcano`,
-  checklist: 'Ya hay checklist',
-  side: 'Guías de Dofus',
-  previous: 'Dofus anterior',
-  next: 'Siguiente Dofus',
-  navLabel: 'Guías de Dofus',
+  videoLead: 'Míralo aquí mismo.',
+  watch: (name: string) => `Ver el vídeo del ${name}`,
+  openChecklist: 'Abrir su checklist',
+  end: 'Al final del camino',
+  yours: (name: string) => `Tu ${name}`,
+  which: '¿Cuál sigue?',
+  reading: 'La guía que estás viendo',
+  bar: 'Paradas del camino',
+  barStart: 'El comienzo',
+  barEnd: 'El final del camino',
   seo: {
     title: (name: string) => `${name}: guía de Dofus`,
     description: (name: string) =>

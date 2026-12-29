@@ -1,0 +1,1358 @@
+/*
+ * La guía de un Dofus (DESIGN.md, Dofus guide page): la escena de la galería por dentro. El lugar y
+ * el huevo se quedan quietos y el camino pasa por encima hasta llegar a él. Va dentro del HTML
+ * (src/lib/site/inline-css.ts): solo la usa esta página, y como hoja sería la cuarta.
+ */
+@property --far {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@property --near {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@property --there {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.dguide {
+  --egg: var(--color-sec-dofus);
+  --header: 4rem;
+  --bar: 3.25rem;
+  --dots: color-mix(in srgb, var(--egg) 45%, var(--color-ink));
+  position: relative;
+  color: var(--color-ink);
+  isolation: isolate;
+  timeline-scope: --arrival, --path, --end;
+}
+.dguide__in {
+  padding-inline: var(--frame-pad);
+}
+.dguide :is(h1, h2, h3, h4) {
+  margin: 0;
+  letter-spacing: 0;
+}
+
+/* ---------- la escena ---------- */
+/* Una capa del alto de la guía: la escena se queda quieta al bajar y se suelta donde acaba. */
+.dback {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  pointer-events: none;
+}
+.dback__stage {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 23rem;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+.dback__places,
+.dback__place,
+.dback__shade {
+  position: absolute;
+  inset: 0;
+}
+/* Un Dofus sin su lugar dibujado se queda con su color. */
+.dback__places {
+  background: radial-gradient(
+    circle at 50% 40%,
+    color-mix(in srgb, var(--egg) 34%, var(--color-bg)),
+    var(--color-bg) 75%
+  );
+}
+.dback__place {
+  opacity: 0;
+  scale: 1.05;
+  transition:
+    opacity 700ms var(--ease-standard),
+    scale 1.6s var(--ease-out);
+}
+.dback__place[data-on] {
+  opacity: 1;
+  scale: 1;
+}
+.dback__place img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dback__shade {
+  background: linear-gradient(
+    0deg,
+    var(--color-bg) 1rem,
+    color-mix(in srgb, var(--color-bg) 70%, transparent) 6.5rem,
+    transparent 14rem
+  );
+}
+.dback__in {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  height: 17.5rem;
+}
+.dback__egg {
+  position: relative;
+  width: 13rem;
+}
+.dback__egg::before {
+  content: '';
+  position: absolute;
+  inset: -22%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--egg) 62%, transparent),
+    transparent
+  );
+}
+.dback__float {
+  position: relative;
+}
+.dback__float img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* El camino de puntos: lo mide y lo dibuja la isla (path-island.ts). */
+.dtrail {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.dtrail path {
+  stroke: var(--dots);
+  stroke-width: 5;
+  stroke-dasharray: 0 12;
+}
+
+/* ---------- la llegada ---------- */
+.darr__id {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 0.625rem;
+  padding-top: 18.5rem;
+}
+.darr__id .crumbs {
+  margin-bottom: -0.5rem;
+}
+.darr__id .crumbs a {
+  min-height: 2.75rem;
+  padding-block: 0;
+  align-items: center;
+  color: var(--color-ink);
+  font: 700 1rem/1.2 var(--font-ui);
+  text-underline-offset: 0.25em;
+}
+.darr__id .crumbs__chev {
+  display: none;
+}
+.darr__n,
+.dend__n {
+  color: var(--color-ink);
+  font: 700 clamp(2.125rem, 1.3rem + 3vw, 4rem) / 0.98 var(--font-title);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.darr__facts {
+  display: grid;
+  gap: 0.125rem;
+  font: 500 1.0625rem/1.4 var(--font-body);
+}
+.darr__facts b {
+  font: 700 1.1875rem/1.35 var(--font-ui);
+}
+.darr__a {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+.darr__go {
+  display: inline-flex;
+  gap: 0.625rem;
+  align-items: center;
+  max-width: 100%;
+  min-height: 3.25rem;
+  padding: 0.625rem 1.5rem;
+  border-radius: var(--radius-md);
+  background: var(--color-btn);
+  color: var(--color-btn-ink);
+  font: 700 1.125rem/1.1 var(--font-ui);
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    scale var(--duration-press) var(--ease-standard);
+}
+.darr__go:hover {
+  background: var(--color-btn-hi);
+}
+.darr__go:active {
+  scale: 0.97;
+}
+.darr__go svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.darr__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-ink);
+  font: 700 1rem/1.2 var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.darr__side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+  margin-top: 1.75rem;
+}
+.darr__torre {
+  font: 500 1.0625rem/1.5 var(--font-body);
+  text-wrap: pretty;
+}
+.darr__torre > img {
+  float: left;
+  width: 4.5rem;
+  height: auto;
+  margin: 0 0.875rem 0.25rem 0;
+}
+.darr__says > * + *,
+.darr__says p + p {
+  margin-top: 0.5rem;
+}
+.darr__date {
+  color: var(--color-ink-2);
+  font: 500 0.9375rem/1.4 var(--font-body);
+}
+
+/* El vídeo: pequeño al lado de su título y, al pulsarlo, del ancho de la columna. */
+.dvid {
+  display: grid;
+  gap: 0.75rem 1.125rem;
+}
+.dvid h2,
+.dend__next h3 {
+  font: 700 1.25rem/1.2 var(--font-ui);
+}
+.dvid p {
+  margin-top: 0.25rem;
+  font: 500 1.0625rem/1.4 var(--font-body);
+}
+.dvid__frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+}
+.dvid__frame > a {
+  position: absolute;
+  inset: 0;
+}
+.dvid__frame > a:focus-visible {
+  outline-offset: -0.25rem;
+}
+.dvid__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale var(--duration-art) var(--ease-out);
+}
+.dvid__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+}
+.dvid__play svg {
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0.875rem;
+  border-radius: 50%;
+  background: var(--color-btn);
+  fill: var(--color-btn-ink);
+}
+
+/* ---------- antes de salir ---------- */
+.dprep {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.dprep__h {
+  font: 700 1.375rem/1.2 var(--font-ui);
+}
+.dprep section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.dprep__k {
+  color: var(--color-hue-5);
+  font: 700 1.125rem/1.3 var(--font-ui);
+}
+.dprep__k--needs {
+  color: var(--color-hue-1);
+}
+.dprep__text {
+  min-height: 2rem;
+  font: 500 1.0625rem/1.4 var(--font-body);
+}
+/* Todo lo que lleva a otra página se ve como enlace. */
+.dguide
+  :is(.darr__says, .dprep__list, .dneeds, .dstop__note, .dend__rew)
+  a:not(.coord, [data-image-viewer]) {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+}
+.dguide
+  :is(.darr__says, .dprep__list, .dneeds, .dstop__note, .dend__rew)
+  a:not(.coord, [data-image-viewer]):hover {
+  text-decoration-thickness: 2.5px;
+}
+.dprep__quest {
+  position: relative;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 4rem;
+  border-radius: var(--radius-sm);
+}
+.dprep__quest .dquest__npc,
+.dprep__quest .dquest__npc:not(.dquest__npc--icon) img {
+  flex: none;
+  width: 3.5rem;
+  height: 3.75rem;
+}
+.dprep__quest .dquest__npc--icon img {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.dprep__t {
+  min-width: 0;
+  font: 700 1.0625rem/1.3 var(--font-ui);
+}
+.dprep__t a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.dprep__t small {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--color-ink-2);
+  font: 500 0.9375rem/1.35 var(--font-body);
+}
+:is(.dprep__quest, .dquest):has(a:focus-visible) {
+  outline: var(--focus-width) solid var(--color-ink);
+  outline-offset: 2px;
+}
+:is(.dprep__t, .dquest__name:not(.dquest__name--many)) a:focus-visible {
+  outline: none;
+}
+.dprep__more {
+  display: none;
+  gap: 0.5rem;
+  align-items: center;
+  justify-self: start;
+  min-height: 2.75rem;
+  color: var(--color-ink);
+  font: 700 1rem/1.2 var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+.dprep__more svg {
+  width: 1rem;
+  height: 1rem;
+  rotate: 90deg;
+  transition: rotate var(--duration-base) var(--ease-out);
+}
+.dprep__more[aria-expanded='true'] svg {
+  rotate: -90deg;
+}
+/* Sin JavaScript la lista larga va entera. */
+[data-js] .dprep__more {
+  display: inline-flex;
+}
+[data-js] .dprep__needs[data-long]:not([data-open]) .dneeds {
+  max-height: 17rem;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 calc(100% - 5rem), transparent);
+}
+
+.dneeds {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.125rem;
+}
+.dneeds__g {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+}
+.dneeds h4 {
+  font: 600 1.0625rem/1.3 var(--font-ui);
+}
+.dneeds ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+  gap: 0 1rem;
+}
+.dneeds__row {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  min-height: 2.75rem;
+  border-radius: var(--radius-sm);
+  font: 500 1rem/1.35 var(--font-body);
+}
+.dneeds__i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.dneeds__i:empty {
+  display: none;
+}
+.dneeds__i img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.dneeds__t {
+  min-width: 0;
+}
+.dneeds__t b {
+  font-weight: 800;
+  white-space: nowrap;
+}
+.dneeds__note > :first-of-type {
+  display: inline;
+}
+.dneeds__sub,
+.dneeds__more,
+.dneeds__intro {
+  color: var(--color-ink-2);
+}
+.dneeds__sub {
+  font: 600 1rem/1.4 var(--font-ui);
+}
+.dneeds__intro {
+  font: 500 1rem/1.45 var(--font-body);
+}
+/* El icono de copiar sigue al nombre, dentro de su columna. */
+.dneeds .copyname__i,
+.dneeds .copyname[role='button'] .copyname__i:not(.copyname__ok),
+.dneeds .copyname[role='button'][data-copied] .copyname__ok {
+  position: static;
+  margin-left: 0.3125rem;
+  vertical-align: -0.125em;
+  translate: none;
+}
+.dneeds .copyname__t {
+  display: inline;
+}
+@media (hover: none) {
+  .dneeds .copyname__i {
+    opacity: 0.6;
+  }
+}
+
+/* ---------- el camino ---------- */
+.dpath {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 2.5rem;
+}
+.dstop {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 1.5rem 1.75rem;
+  isolation: isolate;
+}
+.dstop__head {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
+  align-content: start;
+}
+.dstop__group {
+  color: var(--color-ink-2);
+  font: 600 1rem/1.3 var(--font-ui);
+}
+.dstop__t {
+  font: 700 clamp(1.625rem, 1.3rem + 1.2vw, 2.25rem) / 1.04 var(--font-title);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.dstop__t a,
+.dquest__name a {
+  color: inherit;
+  text-decoration: none;
+}
+.dstop__m {
+  font: 500 1.0625rem/1.4 var(--font-body);
+}
+.dstop__m span {
+  display: block;
+}
+.dstop__soon {
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-xs);
+  background: var(--color-raised);
+  font: 700 0.875rem/1.2 var(--font-ui);
+}
+.dstop__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+.dstop__note {
+  max-width: 34rem;
+  font: 500 1.0625rem/1.5 var(--font-body);
+  text-wrap: pretty;
+}
+.dquests + .dstop__note {
+  padding-left: 4.75rem;
+}
+.dstop__steps > :first-child {
+  margin-top: 0;
+}
+
+.dquest {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 4.75rem;
+  padding-left: calc(var(--x) * 3rem);
+  border-radius: var(--radius-sm);
+  scroll-margin-top: 40vh;
+}
+.dquest__npc {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  height: 4.5rem;
+}
+.dquest__npc::before {
+  content: '';
+  position: absolute;
+  bottom: -0.125rem;
+  width: 3rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+}
+.dquest__npc img {
+  position: relative;
+  width: 4rem;
+  height: 4.5rem;
+  object-fit: contain;
+  object-position: 50% 100%;
+  transform-origin: 50% 100%;
+  transition: scale var(--duration-base) var(--ease-out);
+}
+.dquest__npc--icon {
+  place-items: center;
+}
+.dquest__npc--icon::before {
+  content: none;
+}
+.dquest__npc--icon img {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.dquest__t {
+  min-width: 0;
+  font: 700 1.0625rem/1.25 var(--font-ui);
+  text-wrap: balance;
+}
+.dquest__t small {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--color-ink-2);
+  font: 500 0.9375rem/1.35 var(--font-body);
+}
+.dquest__name:not(.dquest__name--many) a::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+}
+.dquest__name--many a {
+  display: inline-block;
+  padding-block: 0.75rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+.dquest__go {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin-left: 0.3125rem;
+  vertical-align: -0.15em;
+  color: var(--color-ink-2);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    translate var(--duration-base) var(--ease-out),
+    color var(--duration-fast) var(--ease-standard);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.dquest, .dprep__quest):hover .dquest__npc img {
+    scale: 1.12;
+  }
+  :is(.dquest, .dprep__quest):hover .dquest__go {
+    translate: 0.25rem 0;
+    color: var(--color-ink);
+  }
+  :is(.dquest__name, .dstop__t) a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+  .dvid__frame:hover img {
+    scale: 1.03;
+  }
+}
+
+/* ---------- el final: la escena de la galería otra vez ---------- */
+.dend {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 19rem 0 2rem;
+  isolation: isolate;
+}
+.dend__scene {
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(var(--frame-pad) * -1) auto;
+  display: grid;
+  place-items: end center;
+  height: 18rem;
+}
+.dend__scene > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: linear-gradient(transparent, #000 5rem, #000 50%, transparent);
+}
+.dend__egg {
+  position: relative;
+  width: 12.5rem;
+}
+.dend__egg img {
+  width: 100%;
+  height: auto;
+}
+.dend__k {
+  font: 700 1.1875rem/1.35 var(--font-ui);
+}
+.dend__rew {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  font: 500 1.0625rem/1.4 var(--font-body);
+}
+.dend__next h3 {
+  margin-bottom: 0.625rem;
+}
+.deggs {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.deggs li {
+  flex: 0 0 3.25rem;
+}
+.deggs a {
+  display: grid;
+  place-items: center;
+  height: 4rem;
+  border-radius: var(--radius-sm);
+}
+.deggs a:focus-visible {
+  outline-offset: -2px;
+}
+.deggs img {
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: contain;
+  transition: scale var(--duration-base) var(--ease-out);
+}
+.deggs [aria-current] img {
+  opacity: 0.45;
+}
+.deggs [data-next] img {
+  scale: 1.18;
+}
+.dend__which {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  align-items: baseline;
+  margin-top: 0.375rem;
+  font: 500 1.0625rem/1.4 var(--font-body);
+}
+.dend__which b {
+  font: 700 1.1875rem/1.35 var(--font-ui);
+}
+
+/* ---------- las paradas, siempre a mano ---------- */
+.dbar {
+  position: sticky;
+  z-index: 5;
+  bottom: var(--ads-bottom, 0);
+  background: var(--color-bg);
+}
+.dbar::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  height: 1.5rem;
+  background: linear-gradient(0deg, var(--color-bg), transparent);
+  pointer-events: none;
+}
+.dbar__in {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  min-height: var(--bar);
+  padding-inline: var(--frame-pad);
+}
+.dbar__needs {
+  display: none;
+  flex: none;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-ink);
+  font: 700 1rem/1 var(--font-ui);
+  cursor: pointer;
+}
+[data-js] .dbar__needs {
+  display: flex;
+}
+.dbar__needs img {
+  width: 1.5rem;
+  height: 1.5rem;
+  transition: rotate var(--duration-base) var(--ease-out);
+}
+.dbar__needs:hover img {
+  rotate: -10deg;
+}
+.dbar__stops {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+}
+.dbar__stops li {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: flex-end;
+  align-items: center;
+  min-width: 0;
+}
+.dbar__stops li:first-child {
+  flex: none;
+}
+.dbar__stops li:not(:first-child)::before {
+  content: '';
+  flex: 1;
+  min-width: 0.25rem;
+  height: 0.3125rem;
+  background: radial-gradient(circle, var(--dots) 2.2px, transparent 2.8px) 0 50% / 0.6875rem
+    0.3125rem repeat-x;
+  opacity: 0.6;
+}
+.dbar__stops a {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 2.25rem;
+  height: 2.75rem;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  text-decoration: none;
+}
+.dbar__n {
+  display: grid;
+  place-content: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 50%;
+  background: var(--color-raised);
+  color: var(--color-ink);
+  font: 700 0.9375rem/1 var(--font-ui);
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard),
+    scale var(--duration-base) var(--ease-out);
+}
+.dbar__start::before {
+  content: '';
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: var(--dots);
+}
+.dbar__stops a:hover .dbar__n {
+  scale: 1.12;
+}
+.dbar__stops [aria-current] .dbar__n {
+  background: var(--color-ink);
+  color: var(--color-bg);
+  scale: 1.2;
+}
+.dbar__stops .dbar__egg {
+  width: 3rem;
+}
+.dbar__egg img {
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: contain;
+  transition: scale var(--duration-base) var(--ease-out);
+}
+.dbar__egg:is([aria-current], :hover) img {
+  scale: 1.2;
+}
+
+/* ---------- lo que necesitas, desde cualquier parada ---------- */
+.dpanel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(30rem, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0 1.5rem 2rem;
+  overflow: hidden auto;
+  border: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  translate: 100% 0;
+  transition:
+    translate var(--duration-slow) var(--ease-out),
+    overlay var(--duration-slow) allow-discrete,
+    display var(--duration-slow) allow-discrete;
+}
+.dpanel[open] {
+  translate: 0;
+}
+.dpanel::backdrop {
+  background: rgb(0 0 0 / 0.5);
+  opacity: 0;
+  transition:
+    opacity var(--duration-slow),
+    overlay var(--duration-slow) allow-discrete,
+    display var(--duration-slow) allow-discrete;
+}
+.dpanel[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .dpanel[open] {
+    translate: 100% 0;
+  }
+  .dpanel[open]::backdrop {
+    opacity: 0;
+  }
+}
+.dpanel__head {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-inline: -1.5rem;
+  padding: 1rem 1rem 0.75rem 1.5rem;
+  background: var(--color-surface);
+}
+.dpanel h2 {
+  font: 700 1.5rem/1.2 var(--font-ui);
+}
+.dpanel__x {
+  display: grid;
+  place-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  cursor: pointer;
+}
+.dpanel__x svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* La lista larga se abre y se cierra deslizando su borde; lo demás de la página se funde. */
+html:active-view-transition-type(necesitas) .dprep__needs .dneeds {
+  view-transition-name: dneeds;
+}
+html:active-view-transition-type(necesitas) .dprep__more {
+  view-transition-name: dneeds-more;
+}
+html:active-view-transition-type(necesitas)::view-transition-group(*) {
+  animation-duration: var(--duration-art);
+  animation-timing-function: var(--ease-out);
+}
+html:active-view-transition-type(necesitas)::view-transition-group(dneeds) {
+  overflow: clip;
+}
+html:active-view-transition-type(necesitas)::view-transition-old(dneeds),
+html:active-view-transition-type(necesitas)::view-transition-new(dneeds) {
+  height: auto;
+}
+
+/* ---------- desde 64rem, las tres columnas de la escena: el nombre, el huevo y el camino ---------- */
+@media (min-width: 64rem) {
+  .dguide {
+    --side: 20.5rem;
+    --way: 30rem;
+    --tall-scene: max(34rem, calc(100svh - var(--header)));
+  }
+  .dback__stage {
+    position: sticky;
+    inset: auto;
+    top: var(--header);
+    height: var(--tall-scene);
+  }
+  .dback__shade {
+    background:
+      linear-gradient(
+        0deg,
+        var(--color-bg) 3.5rem,
+        color-mix(in srgb, var(--color-bg) 60%, transparent) 8rem,
+        transparent 15rem
+      ),
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-bg) 93%, transparent) 14%,
+        transparent 46%
+      ),
+      linear-gradient(
+        270deg,
+        color-mix(in srgb, var(--color-bg) 95%, transparent) 32%,
+        transparent 58%
+      );
+  }
+  .dback__in,
+  .darr,
+  .dstop,
+  .dend {
+    display: grid;
+    grid-template-columns: minmax(0, var(--side)) minmax(0, 1fr) minmax(0, var(--way));
+    column-gap: 1.5rem;
+  }
+  .dback__in {
+    height: 100%;
+    place-items: center;
+    padding: 0 var(--frame-pad) 4rem;
+  }
+  .dback__egg {
+    grid-column: 2;
+    width: min(100%, 21rem);
+  }
+  .darr {
+    min-height: var(--tall-scene);
+  }
+  .darr__id {
+    position: sticky;
+    top: var(--header);
+    align-self: start;
+    align-content: center;
+    height: calc(var(--tall-scene) - 4rem);
+    padding: 0;
+  }
+  .darr__n {
+    font-size: 3.25rem;
+  }
+  .darr__side {
+    grid-column: 3;
+    align-content: start;
+    margin: 0;
+    padding-block: 2.5rem 3rem;
+  }
+  .dpath {
+    margin-top: 4vh;
+  }
+  .dstop {
+    min-height: 19rem;
+    padding-block: 2.5rem 2rem;
+    scroll-margin-top: 14vh;
+  }
+  /* Un nombre largo, en una columna estrecha: que no deje una palabra por línea. */
+  .dstop__t[data-long] {
+    font-size: 1.625rem;
+  }
+  .dstop__head {
+    position: sticky;
+    top: calc(var(--header) + 26vh);
+    align-self: start;
+  }
+  .dstop__body {
+    grid-column: 3;
+    margin: 0;
+  }
+  /* El paso a paso lleva capturas: ocupa también el sitio del huevo. */
+  .dstop:has(.dstop__steps) .dstop__body {
+    grid-column: 2 / 4;
+  }
+  .dend {
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: center;
+    min-height: var(--tall-scene);
+    padding-block: 2rem calc(var(--bar) + 1.75rem);
+  }
+  .dend__scene {
+    display: none;
+  }
+  .dend__n {
+    font-size: 2.75rem;
+  }
+  .dend__way {
+    grid-column: 3;
+  }
+  .dend__next {
+    grid-column: 1 / -1;
+  }
+  .deggs {
+    overflow: visible;
+  }
+  .deggs li {
+    flex: 1 1 0;
+    max-width: 5rem;
+  }
+  .deggs img {
+    width: min(84%, 3.25rem);
+    height: auto;
+  }
+  .deggs a:hover img {
+    scale: 1.14;
+  }
+  .dbar {
+    height: var(--bar);
+    margin-top: calc(var(--bar) * -1);
+  }
+  /* Deja sitio al botón de apoyo, abajo a la derecha. */
+  .dbar__in {
+    padding-right: calc(var(--frame-pad) + 14rem);
+  }
+  .dneeds ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) and (max-width: 86rem) {
+  .dguide {
+    --side: 17.5rem;
+    --way: 28rem;
+  }
+  .dback__in,
+  .darr,
+  .dstop,
+  .dend {
+    column-gap: 1rem;
+  }
+  .dback__egg {
+    width: min(100%, 15rem);
+  }
+  .darr__n {
+    font-size: 2.75rem;
+  }
+}
+/* Justo al entrar en tres columnas, el huevo necesita la suya. */
+@media (min-width: 64rem) and (max-width: 76rem) {
+  .dguide {
+    --side: 15rem;
+    --way: 24rem;
+  }
+  .darr__n,
+  .dend__n {
+    font-size: 2.375rem;
+  }
+  .dstop__t {
+    font-size: 1.75rem;
+  }
+  .dstop__t[data-long] {
+    font-size: 1.25rem;
+  }
+}
+@media (min-width: 100rem) {
+  .dguide {
+    --side: 26rem;
+    --way: 38rem;
+  }
+  .dback__egg {
+    width: 26rem;
+  }
+  .darr__n {
+    font-size: 4rem;
+  }
+  .dstop__t {
+    font-size: 2.75rem;
+  }
+  .dstop__t[data-long] {
+    font-size: 2rem;
+  }
+  .dend__n {
+    font-size: 3.5rem;
+  }
+}
+@media (min-width: 36rem) {
+  .dvid {
+    grid-template-columns: 14.5rem minmax(0, 1fr);
+    align-items: center;
+    transition: grid-template-columns var(--duration-art) var(--ease-out);
+  }
+  .dvid:has(iframe) {
+    grid-template-columns: minmax(0, 1fr) 0fr;
+    column-gap: 0;
+  }
+  .dvid:has(iframe) .dvid__t {
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+}
+
+/* ---------- el móvil y la tableta ---------- */
+@media (max-width: 63.99rem) {
+  .dstop {
+    padding-top: 3.25rem;
+    scroll-margin-top: 4rem;
+  }
+  .dstop__body {
+    margin-top: 1.5rem;
+  }
+  /* El lugar de la primera misión, detrás del nombre de la parada (path-island.ts). */
+  .dstop__place {
+    position: absolute;
+    z-index: -1;
+    inset: 0 calc(var(--frame-pad) * -1) auto;
+    height: 12.5rem;
+    overflow: hidden;
+    mask-image: linear-gradient(transparent, #000 2.5rem, #000 55%, transparent);
+  }
+  .dstop__place img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .dstop__place::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-bg) 88%, transparent) 40%,
+      color-mix(in srgb, var(--color-bg) 25%, transparent)
+    );
+  }
+  .dbar {
+    position: fixed;
+    z-index: 20;
+    inset: var(--header) 0 auto;
+    visibility: hidden;
+    translate: 0 -110%;
+    transition:
+      translate var(--duration-slow) var(--ease-out),
+      visibility var(--duration-slow);
+  }
+  .dbar::before {
+    inset: 100% 0 auto;
+    height: 1rem;
+    background: linear-gradient(180deg, var(--color-bg), transparent);
+  }
+  .dguide[data-walking] .dbar {
+    visibility: visible;
+    translate: 0;
+  }
+  .dbar__in {
+    gap: 0.5rem;
+    padding-right: 0;
+  }
+  .dbar__needs {
+    justify-content: center;
+    min-width: 2.75rem;
+  }
+  .dbar__needs span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .dbar__stops {
+    overflow-x: auto;
+    padding-right: var(--frame-pad);
+    scrollbar-width: none;
+  }
+  .dbar__stops li {
+    flex: 1 0 auto;
+  }
+  .dbar__stops li:not(:first-child)::before {
+    min-width: 1.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  .dstop__place {
+    display: none;
+  }
+}
+@media (max-width: 47.99rem) {
+  .dguide {
+    --header: 3.5rem;
+  }
+}
+@media (max-width: 30rem) {
+  .dquests + .dstop__note {
+    padding-left: 3.25rem;
+  }
+  .dquest {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: 0.5rem;
+    padding-left: calc(var(--x) * 1.25rem);
+  }
+  .dquest__npc:not(.dquest__npc--icon) img {
+    width: 3.5rem;
+  }
+}
+
+/* En el catálogo /sistema, las piezas sueltas van en una columna a cualquier ancho. */
+.dguide--sample :is(.dstop, .dend) {
+  display: block;
+  min-height: 0;
+  padding-block: 0;
+}
+.dguide--sample .dstop__head {
+  position: static;
+  margin-bottom: 0.75rem;
+}
+
+/* ---------- el huevo se aleja al echar a andar y cada parada lo acerca ---------- */
+@supports (animation-timeline: view()) {
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    .darr {
+      view-timeline: --arrival block;
+    }
+    .dpath {
+      view-timeline: --path block;
+    }
+    .dend {
+      view-timeline: --end block;
+    }
+    .dback__egg {
+      animation:
+        degg-far linear both,
+        degg-near linear both,
+        degg-there linear both;
+      animation-timeline: --arrival, --path, --end;
+      animation-range:
+        exit-crossing 0% exit-crossing 90%,
+        contain 0% contain 100%,
+        entry 10% entry 100%;
+      scale: calc(1 - 0.52 * var(--far) + 0.26 * var(--near) + 0.32 * var(--there));
+      translate: 0 calc(-16svh * var(--far) + 8svh * var(--near) + 6svh * var(--there));
+    }
+  }
+}
+@keyframes degg-far {
+  from {
+    --far: 0;
+  }
+  to {
+    --far: 1;
+  }
+}
+@keyframes degg-near {
+  from {
+    --near: 0;
+  }
+  to {
+    --near: 1;
+  }
+}
+@keyframes degg-there {
+  from {
+    --there: 0;
+  }
+  to {
+    --there: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dback__float {
+    animation: degg-air 3.5s var(--ease-in-out) infinite alternate;
+  }
+  /* La traza la isla: aparece al llegar, no al cargar. */
+  .dtrail path[d] {
+    animation: dtrail-in 700ms 250ms var(--ease-out) both;
+  }
+}
+@keyframes degg-air {
+  from {
+    translate: 0 1.5%;
+  }
+  to {
+    translate: 0 -2.5%;
+  }
+}
+@keyframes dtrail-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media print {
+  .dback,
+  .dtrail,
+  .dbar,
+  .dend__next {
+    display: none;
+  }
+  .darr__id,
+  .dend {
+    padding-top: 0;
+  }
+}

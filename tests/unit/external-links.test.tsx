@@ -2,7 +2,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { DofusPart } from '@/components/dofus/DofusGuideParts'
+import { DofusQuests } from '@/components/dofus/DofusQuests'
 import { GuideRichText } from '@/components/game/GuideRichText'
 import { VideoFacade } from '@/components/game/VideoFacade'
 import { Author } from '@/components/home/author/Author'
@@ -138,7 +138,15 @@ describe('los enlaces a otras webs se abren en otra pestaña', () => {
         { text: 'El destino', href: 'https://www.youtube.com/watch?v=1' },
       ],
     } as DofusQuestCard
-    expectNewTabRule(<DofusPart part={{ kind: 'quests', quests: [quest, pieces] }} />, 2)
+    expectNewTabRule(
+      <DofusQuests
+        quests={[
+          { ...quest, id: 'm1' },
+          { ...pieces, id: 'm2' },
+        ]}
+      />,
+      2,
+    )
   })
 
   it('un enlace de la prosa de una guía a otra web, aunque no marcara «nueva pestaña»', () => {

@@ -48,6 +48,7 @@ async function cleanUp() {
   await payload.delete({ collection: 'dungeons', where: { dofusId: { equals: 929301 } } })
   await payload.delete({ collection: 'monsters', where: { dofusId: { equals: 929302 } } })
   await payload.delete({ collection: 'items', where: { dofusId: { equals: 929401 } } })
+  await payload.delete({ collection: 'subareas', where: { dofusId: { equals: 929501 } } })
   await payload.delete({ collection: 'media', where: { alt: { equals: 'Jefazo Dqprueba' } } })
 }
 
@@ -78,6 +79,22 @@ const needNote = (text: string) => ({
   },
 })
 
+/** Un párrafo que es solo un enlace a una página de la web, como un prerrequisito de Torre. */
+const siteLink = (url: string, label: string) => {
+  const { text } = needNote(label)
+  const [paragraph] = text.root.children
+  const link = {
+    type: 'link',
+    version: 3,
+    direction: null,
+    format: '',
+    indent: 0,
+    fields: { url, linkType: 'custom', newTab: false },
+    children: paragraph!.children,
+  }
+  return { root: { ...text.root, children: [{ ...paragraph!, children: [link] }] } }
+}
+
 beforeAll(async () => {
   payload = await startPayload()
   await cleanUp()
@@ -90,7 +107,7 @@ beforeAll(async () => {
         dofusId: 929101,
         name: 'A la pesca',
         levelMin: 180,
-        startPositions: [{ npcId: 929201 }],
+        startPositions: [{ npcId: 929201, subAreaId: 929501 }],
       },
     }),
     await payload.create({
@@ -164,6 +181,10 @@ beforeAll(async () => {
     file: tinyPng(),
   })
   ids.bossImage = image.id
+  await payload.create({
+    collection: 'subareas',
+    data: { dofusId: 929501, name: 'Subzona Dqprueba', background: image.id },
+  })
   const boss = await payload.create({
     collection: 'monsters',
     data: { dofusId: 929302, name: 'Jefazo Dqprueba', image: image.id },
@@ -187,6 +208,7 @@ beforeAll(async () => {
       slug: 'prueba-dq-abisal',
       order: 1,
       state: 'published',
+      prerequisites: siteLink('/prueba-dq-pesca', 'A la pesca'),
       rewards: needNote('1 x Domakuro Dqprueba.').text,
       needs: {
         groups: [
@@ -229,6 +251,22 @@ afterAll(async () => {
 })
 
 describe('readDofusGuide', () => {
+  it('cada misión trae el paisaje de donde empieza, y la de Prerrequisitos quién la da', async () => {
+    const data = await readDofusGuide(payload, 'prueba-dq-abisal')
+    const view = dofusGuideView({ ...data!, siteUrl: 'https://torrentearcano.com' })
+    const [pesca, heroe] = view.stops[0]!.quests
+    expect(pesca!.scene?.src).toBeTruthy()
+    expect(heroe).not.toHaveProperty('scene')
+    expect(view.prerequisites).toEqual([
+      expect.objectContaining({
+        kind: 'quest',
+        label: 'A la pesca',
+        href: '/prueba-dq-pesca',
+        meta: 'Nivel 180',
+      }),
+    ])
+  })
+
   it('trae la guía con sus logros publicados, sus misiones, sus guías y quién las da', async () => {
     const data = await readDofusGuide(payload, 'prueba-dq-abisal')
     expect(data?.guide.name).toBe('Dofus de prueba')
@@ -540,7 +578,7 @@ describe('las misiones que un logro pide juntas (readSharedQuests)', () => {
   it('las filas que enlazan esa guía las marcan todas, y el Dofus las cuenta una vez', async () => {
     const data = await readDofusGuide(payload, 'prueba-dq-saurio')
     const view = dofusGuideView({ ...data!, siteUrl: 'https://torrentearcano.com' })
-    const cards = view.parts.flatMap((part) => (part.kind === 'quests' ? part.quests : []))
+    const cards = view.stops.flatMap((stop) => stop.quests)
     const all = { questIds: [929104, 929105, 929106], allQuests: true }
     expect(cards).toHaveLength(3)
     for (const card of cards) expect(card).toMatchObject(all)

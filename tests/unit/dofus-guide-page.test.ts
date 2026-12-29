@@ -50,6 +50,14 @@ const text = (value: string): RichTextState => ({
   },
 })
 
+const withLink = (url: string): RichTextState => {
+  const state = text('')
+  ;(state.root.children[0] as unknown as { children: object[] }).children = [
+    { type: 'link', version: 1, fields: { url, linkType: 'custom' }, children: [] },
+  ]
+  return state
+}
+
 const quest = (id: number, name: string, levelMin: number, npcId?: number) => ({
   id,
   name,
@@ -179,14 +187,14 @@ function data(overrides: Partial<DofusGuideDoc> = {}): DofusGuideData {
 }
 
 describe('dofusGuideView', () => {
-  it('la cabecera: el huevo, el nombre, la etiqueta y logros, misiones y nivel', () => {
+  it('la cabecera: el huevo, el nombre, lo que se hace y el nivel con su clase', () => {
     const view = dofusGuideView(data())
     expect(view.title).toBe('Dofus Abisal')
     expect(view.egg?.src).toContain('abisal')
     expect(view.color).toBe('#2a5aaa')
-    expect(view.tag).toBe('Primordial')
     // Las misiones de los logros más las sueltas: 2 + 1 + 1.
-    expect(view.meta).toEqual(['2 logros', '4 misiones', 'Nivel 180'])
+    expect(view.work).toBe('4 misiones en 2 logros')
+    expect(view.level).toBe('Nivel 180, primordial')
   })
 
   it('Necesitarás: los objetos con su icono y cantidad, las notas tal cual, por grupos', () => {
@@ -381,18 +389,15 @@ describe('dofusGuideView', () => {
   })
 
   it('un logro trae las misiones de su página de logro, con PNJ, nivel y enlace', () => {
-    const [part] = dofusGuideView(data()).parts
-    expect(part).toMatchObject({
-      kind: 'achievement',
-      achievement: {
-        name: '¡Plof!',
-        href: '/plof',
-        disabled: false,
-        meta: ['2 misiones', 'Niveles 180 a 190', '10 puntos'],
-      },
+    const [stop] = dofusGuideView(data()).stops
+    expect(stop).toMatchObject({
+      name: '¡Plof!',
+      href: '/plof',
+      order: { number: 1, total: 2 },
+      levels: 'Niveles 180 a 190',
     })
-    if (part?.kind !== 'achievement') throw new Error('Se esperaba un logro')
-    expect(part.achievement.quests).toMatchObject([
+    expect(stop).not.toHaveProperty('preparing')
+    expect(stop!.quests).toMatchObject([
       {
         position: 1,
         level: 180,
@@ -401,27 +406,25 @@ describe('dofusGuideView', () => {
       },
       { position: 2, level: 190, title: 'El héroe de Sufokia' },
     ])
-    expect(part.achievement.quests[0]!.giver).toBeDefined()
-    expect(part.achievement.quests[1]!.href).toBeUndefined()
+    expect(stop!.quests[0]!.giver).toBeDefined()
+    expect(stop!.quests[1]!.href).toBeUndefined()
   })
 
-  it('un metalogro agrupa sus logros con su número; uno En preparación no enlaza', () => {
-    const parts = dofusGuideView(data()).parts
-    expect(parts[1]).toMatchObject({ kind: 'metalogro', number: 1, name: 'Un comienzo ejemplar' })
-    if (parts[1]?.kind !== 'metalogro') throw new Error('Se esperaba un metalogro')
-    expect(parts[1].achievements[0]).toMatchObject({
+  it('un metalogro va sobre su primer logro; uno En preparación no enlaza', () => {
+    const stop = dofusGuideView(data()).stops[1]
+    expect(stop).toMatchObject({
+      group: 'Un comienzo ejemplar',
       name: 'Al partir',
-      disabled: true,
+      preparing: true,
       note: '(el orden no importa)',
     })
-    expect(parts[1].achievements[0]!.href).toBeUndefined()
+    expect(stop!.href).toBeUndefined()
   })
 
   it('las misiones sueltas enlazan su guía y llevan la nota de Torre', () => {
-    const parts = dofusGuideView(data()).parts
-    expect(parts[2]).toMatchObject({
-      kind: 'quests',
-      title: 'También algunas misiones random',
+    const stop = dofusGuideView(data()).stops[2]
+    expect(stop).toMatchObject({
+      name: 'También algunas misiones random',
       quests: [
         {
           position: 1,
@@ -432,7 +435,7 @@ describe('dofusGuideView', () => {
         },
       ],
     })
-    expect(parts[3]).toMatchObject({ kind: 'note' })
+    expect(stop!.notes).toHaveLength(1)
   })
 
   it('una parte que apunta a lo que el visitante no puede ver no se pinta', () => {
@@ -444,7 +447,8 @@ describe('dofusGuideView', () => {
         ],
       }),
     )
-    expect(view.parts).toEqual([])
+    expect(view.stops).toEqual([])
+    expect(view.first).toBeUndefined()
   })
 
   it('el vídeo con su portada y la checklist cuando hay', () => {
@@ -476,19 +480,42 @@ describe('dofusGuideView', () => {
     })
   })
 
-  it('el anterior y el siguiente son los Dofus publicados de alrededor, con sus cifras', () => {
-    const view = dofusGuideView(data())
+  it('«¿Cuál sigue?»: los Dofus publicados, el de esta guía y el que viene después', () => {
+    const { eggs } = dofusGuideView(data())
     // El Jyfus, En preparación, se salta: no tiene página.
-    expect(view.previous).toMatchObject({
-      name: 'Dofawa',
-      href: '/dofawa',
-      meta: '1 misión - Nivel 6',
-    })
-    expect(view.next).toMatchObject({
-      name: 'Dofus Marfil',
-      href: '/dofus-marfil',
-      meta: '1 logro - 17 misiones - Nivel 180',
-    })
+    expect(eggs).toMatchObject([
+      { name: 'Dofawa', href: '/dofawa', current: false, next: false, meta: '1 misión, nivel 6' },
+      { name: 'Dofus Abisal', current: true, next: false },
+      { name: 'Dofus Marfil', current: false, next: true, meta: '17 misiones, nivel 180' },
+    ])
+  })
+
+  it('«Empezar» lleva a la guía de la primera misión, y la barra a cada parada', () => {
+    const view = dofusGuideView(data())
+    expect(view.first).toBe('/a-la-pesca-de-informacion')
+    expect(view.bar).toEqual([
+      { id: 'p1', label: '¡Plof!' },
+      { id: 'p2', label: 'Al partir' },
+      { id: 'p3', label: 'También algunas misiones random' },
+    ])
+  })
+
+  it('sin nada en el camino, «Empezar» abre la misión que Torre enlaza y no dice qué se hace', () => {
+    const base = data({ parts: [], intro: withLink('/eso-va-a-costar-un-huevo') })
+    const view = dofusGuideView(base)
+    expect(view.stops).toEqual([])
+    expect(view.first).toBe('/eso-va-a-costar-un-huevo')
+    expect(view.work).toBeUndefined()
+  })
+
+  it('cada misión lleva el paisaje del lugar donde empieza', () => {
+    const base = data()
+    const page = base.achievements.get(100)!
+    const scene = { src: '/amakna.webp', width: 1600, height: 900 }
+    const [row] = page.quests as { quests: { dofusId?: number }[] }[]
+    row!.quests[0]!.dofusId = 501
+    const { stops } = dofusGuideView({ ...base, questPlaces: new Map([[501, { scene }]]) })
+    expect(stops[0]!.quests.map((quest) => quest.scene)).toEqual([scene, undefined])
   })
 
   it('las migas: Guías de Dofus y, en el JSON-LD, la guía', () => {
@@ -641,9 +668,9 @@ describe('dofusGuideView: las misiones de cada logro como las escribe Torre', ()
     return { ...base, questGuides: new Map([...base.questGuides, ...questGuides]), ...extra }
   }
   const achievementOf = (view: ReturnType<typeof dofusGuideView>, index = 0) => {
-    const part = view.parts[index]
-    if (part?.kind !== 'achievement') throw new Error('Se esperaba un logro')
-    return part.achievement
+    const stop = view.stops[index]
+    if (!stop?.order) throw new Error('Se esperaba un logro')
+    return stop
   }
 
   it('salen las filas de Torre, con su texto, en su orden, y cuentan ellas', () => {
@@ -676,8 +703,8 @@ describe('dofusGuideView: las misiones de cada logro como las escribe Torre', ()
     expect(achievement.quests[0]!.giver).toBeDefined()
     expect(achievement.quests[1]!.href).toBeUndefined()
     // La página de ¡Plof! tiene otras dos misiones: cuentan las de Torre.
-    expect(achievement.meta).toEqual(['2 misiones', 'Nivel 150', '10 puntos'])
-    expect(view.meta).toEqual(['1 logro', '2 misiones', 'Nivel 180'])
+    expect(achievement.levels).toBe('Nivel 150')
+    expect(view.work).toBe('2 misiones en 1 logro')
   })
 
   it('una fila con varios enlaces los guarda todos, cada uno en su trozo del texto', () => {
@@ -714,15 +741,8 @@ describe('dofusGuideView: las misiones de cada logro como las escribe Torre', ()
     )
     const achievement = achievementOf(view)
     expect(achievement.quests).toEqual([])
-    expect(achievement.meta).toEqual(['10 puntos'])
-    expect(view.meta).toEqual(['1 logro', 'Nivel 180'])
-  })
-
-  it('una página de logro sin misiones tampoco dice «0 misiones»', () => {
-    const base = data({ parts: [{ blockType: 'dofusAchievement', achievement: 100, note: null }] })
-    const page = { ...base.achievements.get(100)!, quests: [] }
-    const view = dofusGuideView({ ...base, achievements: new Map([[100, page]]) })
-    expect(achievementOf(view).meta).toEqual(['10 puntos'])
+    expect(achievement).not.toHaveProperty('levels')
+    expect(view.work).not.toContain('0 misiones')
   })
 
   it('un logro En preparación que Torre enlaza a una página que el sitio no sirve va sin enlace', () => {
@@ -735,10 +755,8 @@ describe('dofusGuideView: las misiones de cada logro como las escribe Torre', ()
         },
       ]),
     )
-    const part = view.parts[0]
-    if (part?.kind !== 'metalogro') throw new Error('Se esperaba un metalogro')
-    expect(part.achievements[0]).toMatchObject({ disabled: true })
-    expect(part.achievements[0]!.href).toBeUndefined()
+    expect(achievementOf(view)).toMatchObject({ preparing: true })
+    expect(achievementOf(view).href).toBeUndefined()
   })
 
   it('las misiones sueltas y las de un paso salen con el texto de Torre', () => {
@@ -760,12 +778,11 @@ describe('dofusGuideView: las misiones de cada logro como las escribe Torre', ()
         },
       ]),
     )
-    expect(view.parts[0]).toMatchObject({
-      kind: 'quest',
-      quest: { title: 'Hablar con el Dios Anutrof', href: '/donde-esta-bizcana' },
+    expect(view.stops[0]).toMatchObject({
+      quests: [{ title: 'Hablar con el Dios Anutrof', href: '/donde-esta-bizcana' }],
     })
-    expect(view.parts[1]).toMatchObject({
-      kind: 'quests',
+    expect(view.stops[1]).toMatchObject({
+      name: 'Prerrequisitos de misiones secundarias',
       quests: [
         { position: 1, title: 'Heh, ¿dónde está Bizcana?', href: '/donde-esta-bizcana' },
         {
@@ -782,7 +799,7 @@ describe('dofusGuideView: las misiones de cada logro como las escribe Torre', ()
       ],
     })
     // Lo que no es una misión no cuenta como misión.
-    expect(view.meta).toEqual(['2 misiones', 'Nivel 180'])
+    expect(view.work).toBe('2 misiones')
   })
 
   it('una misión de Torre cuya guía no se publicó sale sin enlace, con su texto', () => {
@@ -795,8 +812,7 @@ describe('dofusGuideView: las misiones de cada logro como las escribe Torre', ()
         },
       ]),
     )
-    expect(view.parts[0]).toMatchObject({
-      kind: 'quests',
+    expect(view.stops[0]).toMatchObject({
       quests: [{ position: 1, title: 'Misión sin guía publicada' }],
     })
   })
@@ -843,15 +859,14 @@ describe('dofusGuideView: los enlaces que se escriben en el panel', () => {
         ],
       }),
     )
-    const [quests, achievement] = view.parts
-    if (quests?.kind !== 'quests') throw new Error('Se esperaban misiones sueltas')
-    expect(quests.quests.map((quest) => quest.href)).toEqual([
+    const [quests, achievement] = view.stops
+    expect(quests!.quests.map((quest) => quest.href)).toEqual([
       undefined,
       undefined,
       'https://www.torrentearcano.com/emote-x',
     ])
-    if (achievement?.kind !== 'achievement') throw new Error('Se esperaba un logro')
-    expect(achievement.achievement.href).toBeUndefined()
+    expect(achievement!.name).toBe('Al partir')
+    expect(achievement!.href).toBeUndefined()
   })
 })
 
@@ -875,9 +890,8 @@ describe('dofusGuideView: los enlaces de Torre a su propia web', () => {
       }),
       live,
     })
-    const [quests] = view.parts
-    if (quests?.kind !== 'quests') throw new Error('Se esperaban misiones sueltas')
-    expect(quests.quests.map((quest) => quest.href)).toEqual([
+    const [quests] = view.stops
+    expect(quests!.quests.map((quest) => quest.href)).toEqual([
       '/emote-x',
       undefined,
       'https://www.youtube.com/watch?v=x',
@@ -899,9 +913,7 @@ describe('dofusGuideView: los enlaces de Torre a su propia web', () => {
       }),
       live,
     })
-    const part = view.parts[0]
-    if (part?.kind !== 'metalogro') throw new Error('Se esperaba un metalogro')
-    expect(part.achievements[0]).toMatchObject({ disabled: true, href: '/al-partir' })
+    expect(view.stops[0]).toMatchObject({ preparing: true, href: '/al-partir' })
   })
 
   it('la checklist En preparación, relativa si el sitio ya la sirve; si no, sin enlace', () => {
@@ -959,18 +971,12 @@ describe('dofusGuideView: la corrección de Torre gana a DofusDB', () => {
     )
   })
 
-  it('un logro con el icono de Torre, y el PNJ oculto no sale en sus misiones', () => {
+  it('el PNJ que Torre oculta no sale en sus misiones', () => {
     const base = data()
-    const plof = base.achievements.get(100)!
-    base.achievements.set(100, {
-      ...plof,
-      achievement: { icon: media(60, 'plof'), correction: { image: torre } },
-    })
     base.givers = new Map([[77, { renderRight: media(77, 'pnj'), correction: { hidden: true } }]])
-    const view = dofusGuideView(base)
-    const part = view.parts.find((candidate) => candidate.kind === 'achievement')
-    expect(JSON.stringify(part)).toContain('de-torre')
-    expect(JSON.stringify(part)).not.toContain('pnj')
+    const { stops } = dofusGuideView(base)
+    expect(stops[0]!.quests.length).toBeGreaterThan(0)
+    expect(JSON.stringify(stops)).not.toContain('pnj')
   })
 })
 
@@ -1015,7 +1021,11 @@ describe('dofusGuideView: la ficha', () => {
         prerequisites: list(
           [inline('Nivel mínimo 120 para las últimas misiones.')],
           [link('/la-hechicera-de-los-pantanos', [inline('La hechicera de los pantanos.', 1)])],
-          [inline('Logro: ', 1), link('/un-clan-variopinto', [inline('Un clan variopinto.', 1)])],
+          [
+            inline('Logro', 1),
+            inline(': '),
+            link('/un-clan-variopinto', [inline('Un clan variopinto.', 1)]),
+          ],
           [link('https://dofusdb.fr/es/quest/1', [inline('Otra web.')])],
           // Una guía que el sitio aún no sirve: withSiteLinks la deja en la web de siempre.
           [link('https://www.torrentearcano.com/caza-de-cascasaurios', [inline('Caza.', 1)])],
@@ -1033,9 +1043,12 @@ describe('dofusGuideView: la ficha', () => {
       label: 'La hechicera de los pantanos',
       href: '/la-hechicera-de-los-pantanos',
     })
-    // Con más texto que el enlace, o hacia otra web, la frase de Torre tal cual.
-    expect(achievement).toMatchObject({ kind: 'text' })
-    expect(JSON.stringify(achievement)).toContain('/un-clan-variopinto')
+    expect(achievement).toEqual({
+      kind: 'achievement',
+      label: 'Un clan variopinto',
+      href: '/un-clan-variopinto',
+    })
+    // Hacia otra web, la frase de Torre tal cual.
     expect(external).toMatchObject({ kind: 'text' })
     expect(legacy).toEqual({
       kind: 'quest',
@@ -1087,10 +1100,7 @@ describe('dofusGuideView: una fila de Torre sin guía enlaza la página que se l
   ]
   const quests = (parts: DofusGuideDoc['parts']) => {
     const base = data({ parts })
-    const view = dofusGuideView({ ...base, titles })
-    const part = view.parts[0]
-    if (part?.kind !== 'achievement') throw new Error('Se esperaba un logro')
-    return part.achievement.quests
+    return dofusGuideView({ ...base, titles }).stops[0]!.quests
   }
 
   it('una fila sin enlace cuyo texto es el título de una página publicada la enlaza', () => {
@@ -1108,10 +1118,7 @@ describe('dofusGuideView: una fila de Torre sin guía enlaza la página que se l
         [600, { id: 600, slug: 'donde-esta-bizcana', title: 'Bizcana', quest: null }],
       ]),
     } as unknown as DofusGuideData
-    const part = dofusGuideView(withGuide).parts[0]
-    expect(part?.kind === 'achievement' && part.achievement.quests[0]?.href).toBe(
-      '/donde-esta-bizcana',
-    )
+    expect(dofusGuideView(withGuide).stops[0]!.quests[0]!.href).toBe('/donde-esta-bizcana')
   })
 
   it('una fila no enlaza la propia guía', () => {

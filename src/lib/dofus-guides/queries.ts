@@ -7,21 +7,26 @@ import { isGuideSlug } from '@/lib/guides/slug'
 import { mediaImageAsset } from '@/lib/media/image-asset'
 import { LINKED_PAGES } from '@/lib/site/linked-pages'
 import { readAccess, VISITOR, type PreviewOptions } from '@/lib/site/read-access'
+import { questSubAreaId } from '@/lib/zones/background'
+import { readZoneScenes } from '@/lib/zones/read'
 
 import { dofusEgg } from './egg'
 import {
   countParts,
+  dofusNeedNames,
   dofusRewardNames,
   partQuestRows,
   dungeonNeedEntries,
   dungeonNoteLabels,
   partViews,
+  prerequisiteSlugs,
   type AchievementDoc,
   type AchievementRefDoc,
   type DofusGuideData,
   type DofusGuideDoc,
   type DofusListDoc,
   type PartDoc,
+  type PrerequisiteGuideDoc,
   type QuestGuideDoc,
 } from './page'
 import { bossFigure } from './places'
@@ -432,7 +437,8 @@ export async function readDofusGuide(
   const guide = docs[0] as unknown as DofusGuideDoc | undefined
   if (!guide) return null
 
-  const [links, list, dungeonBosses, checklists, noteItems] = await Promise.all([
+  const previous = prerequisiteSlugs(guide.prerequisites)
+  const [links, list, dungeonBosses, checklists, noteItems, before] = await Promise.all([
     readPartLinks(payload, guide.parts ?? []),
     readDofusList(payload),
     // Las guías de Dofus no eligen mazmorras a mano: casan por nombre o por jefe.
@@ -448,10 +454,30 @@ export async function readDofusGuide(
       pagination: false,
       ...VISITOR,
     }),
-    // Los objetos que nombran las líneas de Recompensas: salen como objetos en la ficha.
-    readNoteItems(payload, dofusRewardNames(guide.rewards)),
+    // Los objetos que nombran las líneas de Recompensas y las notas de Necesitarás: salen como
+    // objetos, con su icono.
+    readNoteItems(payload, [...dofusRewardNames(guide.rewards), ...dofusNeedNames(guide)]),
+    // Las misiones de Prerrequisitos: quién las da, dónde y su nivel.
+    previous.length
+      ? payload.find({
+          collection: 'quest-guides',
+          where: { slug: { in: previous } },
+          select: { slug: true, quest: true, summary: { zone: true, level: true } },
+          populate: { quests: { ...QUEST_FIELDS, zone: true } },
+          depth: 1,
+          pagination: false,
+          ...VISITOR,
+        })
+      : { docs: [] },
   ])
-  const { quests, ...linked } = links
+  const prerequisiteGuides = new Map(
+    before.docs.map((doc) => [doc.slug, doc as unknown as PrerequisiteGuideDoc]),
+  )
+  const { quests: own, ...linked } = links
+  const quests = [
+    ...own,
+    ...[...prerequisiteGuides.values()].flatMap(({ quest }) => (quest ? [quest] : [])),
+  ]
   const npcIds = [
     ...new Set(
       quests.flatMap((quest) => {
@@ -460,9 +486,17 @@ export async function readDofusGuide(
       }),
     ),
   ]
-  const npcs = npcIds.length
-    ? (
-        await payload.find({
+  // El paisaje de cada misión: el de la subzona donde empieza.
+  const zoneOf = new Map(
+    own.flatMap((quest) => {
+      const zone = questSubAreaId(quest)
+      return zone === null || quest.dofusId == null ? [] : [[quest.dofusId, zone] as const]
+    }),
+  )
+  const [scenes, npcs] = await Promise.all([
+    readZoneScenes(payload, [...zoneOf.values()]),
+    npcIds.length
+      ? payload.find({
           collection: 'npcs',
           where: { dofusId: { in: npcIds } },
           select: { dofusId: true, renderRight: true, correction: true },
@@ -470,10 +504,20 @@ export async function readDofusGuide(
           pagination: false,
           ...VISITOR,
         })
-      ).docs
-    : []
+      : { docs: [] },
+  ])
   const givers = new Map(
-    npcs.map((npc) => [npc.dofusId, { renderRight: npc.renderRight, correction: npc.correction }]),
+    npcs.docs.map((npc) => [
+      npc.dofusId,
+      { renderRight: npc.renderRight, correction: npc.correction },
+    ]),
+  )
+
+  const questPlaces = new Map(
+    [...zoneOf].flatMap(([quest, zone]) => {
+      const scene = scenes.get(zone)
+      return scene ? [[quest, { scene }] as const] : []
+    }),
   )
 
   const checklist = checklists.docs[0]
@@ -481,6 +525,8 @@ export async function readDofusGuide(
     guide,
     ...linked,
     givers,
+    questPlaces,
+    prerequisiteGuides,
     list,
     dungeonBosses,
     noteItems,

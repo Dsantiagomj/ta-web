@@ -20,13 +20,10 @@ describe('los plegables de la web', () => {
     expect(loose).toEqual([])
   })
 
-  it('solo ui.css desliza el contenido; la ficha, abierta desde 64rem, lo deja quieto', () => {
+  it('solo ui.css desliza el contenido', () => {
     const own = files('src/components', '.css').filter((file) =>
       readFileSync(file, 'utf8').includes('::details-content'),
     )
-    expect(own.sort()).toEqual([
-      'src/components/achievement/achievement.css',
-      'src/components/ui/ui.css',
-    ])
+    expect(own.sort()).toEqual(['src/components/ui/ui.css'])
   })
 })

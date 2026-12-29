@@ -62,7 +62,6 @@ describe('la isla del índice de las guías de Dofus', () => {
     expect(closure('src/components/dofus/DofusShared.tsx')).toEqual([
       'src/components/dofus/DofusShared.tsx',
       'src/components/dofus/index-island-strings.ts',
-      'src/components/site/icons.tsx',
       'src/components/ui/view-transition.ts',
       'src/lib/dofus-guides/shared-dungeons.ts',
     ])

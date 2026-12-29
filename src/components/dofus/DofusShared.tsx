@@ -1,9 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { flushSync } from 'react-dom'
 
-import { ArrowIcon } from '@/components/site/icons'
 import { smoothUpdate } from '@/components/ui/view-transition'
 import type { IndexDofus } from '@/lib/dofus-guides/index-view'
 import { isShared, type SharedDungeon } from '@/lib/dofus-guides/shared-dungeons'
@@ -37,12 +36,15 @@ function Boss({ figure, image }: SharedDungeon) {
 export function DofusShared({
   dofus,
   dungeons,
-  planner,
+  head,
+  end,
 }: {
   dofus: SharedDofus[]
   dungeons: SharedDungeon[]
-  /** El planificador, si está abierto a todos (plannerOpen). */
-  planner?: string
+  /** El título, `#dofus-varios`, y su línea: los pinta el servidor. */
+  head: ReactNode
+  /** El paso al planificador, si está abierto a todos (plannerOpen). */
+  end?: ReactNode
 }) {
   const [picked, setPicked] = useState<ReadonlySet<string>>(
     () => new Set(dofus.map(({ slug }) => slug)),
@@ -59,10 +61,7 @@ export function DofusShared({
   return (
     <section className="dshare" aria-labelledby="dofus-varios">
       <div className="dshare__head">
-        <h2 id="dofus-varios" className="dgal__h">
-          {s.sharedTitle}
-        </h2>
-        <p className="dshare__lead">{s.sharedLead}</p>
+        {head}
         <div className="dshare__pick" role="group" aria-label={s.sharedPick}>
           {dofus.map(({ slug, name, egg }) => (
             <button
@@ -114,15 +113,7 @@ export function DofusShared({
           <p className="dshare__count" role="status">
             {count > 0 ? s.sharedCount(count) : picked.size > 1 ? s.sharedNone : s.sharedTooFew}
           </p>
-          {planner && (
-            <>
-              <p>{s.planner}</p>
-              <a className="dscene__go" href={planner}>
-                {s.openPlanner}
-                <ArrowIcon />
-              </a>
-            </>
-          )}
+          {end}
         </div>
       </div>
     </section>

@@ -13,7 +13,6 @@ const achievement = (name: string, quests: string[], extra = {}): AchievementPar
   name,
   href: `/${name.toLowerCase()}`,
   disabled: false,
-  meta: [],
   quests: quests.map((title) => quest(title, { href: `/${title}` })),
   ...extra,
 })
@@ -26,7 +25,6 @@ describe('dofusSteps', () => {
       part(achievement('Uno', ['a', 'b'], { icon })),
       {
         kind: 'metalogro',
-        number: 1,
         name: 'Metalogro',
         achievements: [achievement('Dos', ['c']), achievement('Tres', [])],
       },

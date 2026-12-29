@@ -62,16 +62,16 @@
   font-family: var(--font-ui);
 }
 
-/* Los enlaces de la cabecera, de la ficha del logro o del Dofus y de la prosa van
-   subrayados: el color solo no basta, sobre todo con un título enlazado dentro de una frase. */
-:is(.qhead, .lsheet, .prose-guide, .guide-body, .torre__body)
+/* Los enlaces de la cabecera y de la prosa van subrayados: el color solo no basta, sobre todo
+   con un título enlazado dentro de una frase. */
+:is(.qhead, .prose-guide, .guide-body, .torre__body)
   a:not(.coord, .video__link, [data-image-viewer]) {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
 
-:is(.qhead, .lsheet, .prose-guide, .guide-body, .torre__body)
+:is(.qhead, .prose-guide, .guide-body, .torre__body)
   a:not(.coord, .video__link, [data-image-viewer]):hover {
   text-decoration-thickness: 2px;
 }
@@ -662,8 +662,7 @@ html[data-premium][data-team]
 /* Las partes en una banda que mide su propia columna (QuestFacts las envuelve en .facts):
    una debajo de otra en el móvil; con sitio, Prerrequisitos y Necesitarás lado a lado, con
    un filete entre ellas, y Recompensas en una franja debajo de las dos; en una pantalla
-   grande, las tres lado a lado. La guía de Dofus
-   pone sus dos partes directamente en .qhead__facts (achievement.css). */
+   grande, las tres lado a lado. */
 .qhead__facts {
   grid-area: facts;
   display: grid;
@@ -680,8 +679,7 @@ html[data-premium][data-team]
 }
 
 /* Los títulos de las partes se leen como títulos: Lexend 700 en tinta, sin mayúsculas
-   ni nada delante; solo la tipografía da la jerarquía. Los usan también el logro y la guía
-   de Dofus. */
+   ni nada delante; solo la tipografía da la jerarquía. */
 .qhead__facts :is(h2, h3) {
   margin-bottom: 0.375rem;
   color: var(--color-ink);
@@ -695,25 +693,24 @@ html[data-premium][data-team]
 
 /* Cada parte de la cabecera lleva su tono (opción D de Torre; theme.css, los tonos): lo toma
    su título y el marco de los huecos de Prerrequisitos; el resto del texto sigue en tinta.
-   También en la ficha del logro (.lsheet) y en la guía de Dofus. Nunca en las checklists. */
-:is(.qhead__facts, .lsheet) section[aria-labelledby$='-pre'] {
+   Nunca en las checklists. */
+.qhead__facts section[aria-labelledby$='-pre'] {
   --v: var(--color-hue-5);
 }
 
-:is(.qhead__facts, .lsheet) section[aria-labelledby$='-nec'] {
+.qhead__facts section[aria-labelledby$='-nec'] {
   --v: var(--color-hue-1);
 }
 
-:is(.qhead__facts, .lsheet) section[aria-labelledby$='-rec'] {
+.qhead__facts section[aria-labelledby$='-rec'] {
   --v: var(--color-hue-2);
 }
 
-:is(.qhead__facts, .lsheet) section[aria-labelledby] > :is(h2, h3),
-.lsheet section[aria-labelledby] .lsheet__k {
+.qhead__facts section[aria-labelledby] > :is(h2, h3) {
   color: var(--v, var(--color-ink));
 }
 
-:is(.qhead__facts, .lsheet) section[aria-labelledby$='-pre'] .well {
+.qhead__facts section[aria-labelledby$='-pre'] .well {
   --dia: var(--color-hue-5);
 }
 
@@ -1021,7 +1018,7 @@ ul.needs__notes {
   transform: rotate(180deg);
 }
 
-:is(.qhead__facts, .lsheet) .bag__list {
+.qhead__facts .bag__list {
   display: grid;
   gap: 0.5rem;
   margin-top: 0.375rem;
@@ -1031,7 +1028,7 @@ ul.needs__notes {
 /* Abierta, bajo el botón y desde su borde izquierdo; si ahí no cabe en la ventana, la isla
    la corre a la izquierda lo que sobra (--bag-shift, en px), para que nunca dé scroll
    horizontal. */
-[data-js] :is(.qhead__facts, .lsheet) .bag__list {
+[data-js] .qhead__facts .bag__list {
   position: absolute;
   z-index: var(--z-raised);
   top: calc(100% + 0.375rem);
@@ -1071,11 +1068,11 @@ ul.needs__notes {
 }
 
 @media (max-width: 35.99rem) {
-  :is(.qhead__facts, .lsheet) .bag__list {
+  .qhead__facts .bag__list {
     white-space: normal;
   }
 
-  [data-js] :is(.qhead__facts, .lsheet) .bag__list {
+  [data-js] .qhead__facts .bag__list {
     position: static;
     margin-top: 0.375rem;
     box-shadow: none;
@@ -1129,10 +1126,6 @@ ul.needs__notes {
 
 .well img {
   object-fit: contain;
-}
-
-:where(.lneeds__list > li, .acards > li, .lnav__card) .well {
-  --dia: var(--v);
 }
 
 .well[data-icon='xp'] {
