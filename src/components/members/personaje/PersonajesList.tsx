@@ -16,7 +16,7 @@ import { CharacterForm, type Character } from './CharacterForm'
 import { PersonajeCard, type SavedCard } from './PersonajeCard'
 import { personajeStrings as s } from './personaje-strings'
 import { regroup, useActiveId } from './regroup'
-import { serverGroups } from './server-groups'
+import { serverGroups } from '@/lib/checklists/progress/server-groups'
 import './personajes.css'
 
 const HERE = '/cuenta/personaje'

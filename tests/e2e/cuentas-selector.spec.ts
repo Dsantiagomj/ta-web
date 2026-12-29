@@ -123,6 +123,86 @@ test('con muchos personajes el menú no crece: se busca, se elige y el usado que
   await context.close()
 })
 
+// El tope de una cuenta (SA-10), en ordenador y en móvil. Los personajes se fingen en /api/me: aquí
+// solo se mira la lista.
+test('con 99 personajes la lista se pliega por servidor y ninguna fila pisa a otra', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page } = await signedInBrowser(playwright, browser)
+  const servers = ['Draconiros', 'Dakal', 'Imagiro', 'Mikhal', 'Orukam', 'Tal Kasha']
+  const profiles = Array.from({ length: 99 }, (_, i) => ({
+    id: `p${i}`,
+    name: i % 2 ? `Xhelmyria-la-Sombría-de-Bonta-${i}` : `Lin-${i}`,
+    server: servers[i % 6],
+    isDefault: i === 40,
+    breedId: 9,
+    gender: 'm',
+    head: '/img/game/cabezas/ocra-hombre.webp',
+    readOnly: false,
+  }))
+  await page.route('**/api/me', async (route) => {
+    const response = await route.fetch()
+    const me = await response.json()
+    await route.fulfill({ response, json: { ...me, premium: true, plan: 'premium', profiles } })
+  })
+  const list = page.locator('.acct-pick__list')
+  /** Cuántas filas a la vista empiezan antes de que acabe la anterior, en su misma columna. */
+  const overlaps = () =>
+    list.evaluate((el) => {
+      const boxes = [...el.querySelectorAll('.acct-char')]
+        .filter((row) => !row.closest('details:not([open])'))
+        .map((row) => row.getBoundingClientRect())
+      return boxes.filter((a) =>
+        boxes.some((b) => a.left === b.left && b.top > a.top && b.top < a.bottom - 0.5),
+      ).length
+    })
+  /** Los nombres que se salen de su fila. */
+  const spills = () =>
+    list.evaluate(
+      (el) =>
+        [...el.querySelectorAll<HTMLElement>('.acct-char')].filter(
+          (row) => row.scrollHeight > row.clientHeight + 1,
+        ).length,
+    )
+
+  for (const viewport of [
+    { width: 1280, height: 800 },
+    { width: 360, height: 740 },
+  ]) {
+    await page.setViewportSize(viewport)
+    await page.goto(url)
+    await page.locator('.acct-btn').click()
+    await page.getByRole('button', { name: 'Ver todos tus personajes' }).click()
+    const folds = list.locator('details')
+    await expect(folds).toHaveCount(6)
+    await expect(list.getByRole('radio')).toHaveCount(1)
+
+    // Uno abierto a la vez, y sube al principio de la lista.
+    await folds.nth(1).locator('summary').click()
+    await expect(folds.nth(1)).toHaveAttribute('open')
+    await folds.nth(4).locator('summary').click()
+    await expect(folds.nth(1)).not.toHaveAttribute('open')
+    await expect
+      .poll(() =>
+        folds
+          .nth(4)
+          .evaluate((el: HTMLElement) => Math.abs(el.offsetTop - el.parentElement!.scrollTop)),
+      )
+      .toBeLessThan(2)
+    expect(await overlaps()).toBe(0)
+    expect(await spills()).toBe(0)
+
+    // Buscar con la lista bajada enseña los resultados desde el primero.
+    await page.locator('.acct-pick').getByRole('searchbox').fill('ocra dakal')
+    await expect(list.getByRole('radio')).toHaveCount(17)
+    expect(await list.evaluate((el) => el.scrollTop)).toBe(0)
+    expect(await overlaps()).toBe(0)
+    expect(await spills()).toBe(0)
+  }
+  await context.close()
+})
+
 // Un móvil en horizontal: el panel medía más que la pantalla y no dejaba bajar hasta el final.
 test('en una pantalla baja se llega al final del menú y de la lista de personajes', async ({
   playwright,

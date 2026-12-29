@@ -53,12 +53,17 @@ export function noteRecent(
   writeKey(storage, recentKey, ids)
 }
 
-const byName = (a: Character, b: Character) => a.name.localeCompare(b.name, 'es')
+/** «Kiwi 2» va antes que «Kiwi 10». */
+const byName = (a: Character, b: Character) => a.name.localeCompare(b.name, 'es', { numeric: true })
+
+/** Lo que mira el buscador: el nombre, la clase (por el archivo de su cabeza) y el servidor. */
+const words = (c: Character) =>
+  fold(`${c.name} ${c.head?.match(/(\w+)-\w+\.webp$/)?.[1] ?? ''} ${c.server ?? ''}`)
 
 /**
  * La lista tal como se pinta. Hasta cuatro, en el orden de la cuenta. Desde el quinto, el activo
- * y los últimos usados arriba y los demás por nombre; con algo escrito, solo los que coinciden
- * en nombre o servidor (sin ninguno, vacía).
+ * y los últimos usados arriba y los demás por nombre; con algo escrito, solo los que tienen todas
+ * las palabras en su nombre, su clase o su servidor (sin ninguno, vacía).
  */
 export function characterGroups(
   { active, list }: Characters,
@@ -68,7 +73,7 @@ export function characterGroups(
   if (list.length < SEARCH_FROM) return [{ title: null, list }]
   const text = fold(query.trim())
   if (text) {
-    const found = list.filter((c) => fold(`${c.name} ${c.server ?? ''}`).includes(text))
+    const found = list.filter((c) => text.split(/\s+/).every((word) => words(c).includes(word)))
     return found.length > 0 ? [{ title: null, list: found.sort(byName) }] : []
   }
   const top = [...new Set([active, ...recent])]

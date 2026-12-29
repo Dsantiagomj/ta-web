@@ -5,6 +5,8 @@ export const characterStrings = {
   title: 'Personaje activo',
   change: 'Cambiar',
   faces: 'Cambiar de personaje',
+  all: 'Ver todos tus personajes',
+  noServer: 'Sin servidor',
   back: 'Volver al menú',
   locked: 'Sin Premium puedes ver este personaje, pero no editarlo ni guardar su progreso.',
   switched: (name: string) => `Ahora ves el progreso de ${name}.`,

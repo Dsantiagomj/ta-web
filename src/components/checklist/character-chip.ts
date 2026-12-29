@@ -133,6 +133,8 @@ export function createCharacterChip(root: HTMLElement, pick: (id: string) => voi
       none.textContent = ls.none(search.value.trim())
       list.append(none)
     }
+    // Lo que se busca sale desde el principio, aunque la lista estuviera bajada.
+    list.scrollTop = 0
   }
 
   function build() {

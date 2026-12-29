@@ -71,7 +71,10 @@ async function mount() {
 }
 
 const radios = () => [...host.querySelectorAll<HTMLButtonElement>('.acct-pick .acct-char')]
-const faces = () => [...host.querySelectorAll<HTMLButtonElement>('.acct-faces button')]
+const faces = () => [
+  ...host.querySelectorAll<HTMLButtonElement>('.acct-faces button[aria-pressed]'),
+]
+const rest = () => host.querySelector<HTMLButtonElement>('.acct-faces__more')
 const pressed = () => faces().map((f) => f.getAttribute('aria-pressed'))
 const toast = () => document.querySelector('.toast[data-visible]')
 const now = () => host.querySelector<HTMLButtonElement>('.acct-now')!
@@ -278,10 +281,98 @@ describe('«Personaje activo» en la escena de la cuenta', () => {
     await mount()
     await open()
     const names = () => faces().map((f) => f.getAttribute('aria-label')!.split(' · ')[0])
-    expect(names()).toEqual(['Lin', 'Zoe', 'Ana', 'Brumario', 'Kiwi'])
+    expect(names()).toEqual(['Lin', 'Zoe', 'Ana', 'Brumario'])
+    // Los que no caben: «+2» abre la lista.
+    expect(rest()!.textContent).toBe('+2')
+    expect(rest()!.getAttribute('aria-label')).toBe('Ver todos tus personajes')
+    await act(async () => rest()!.click())
+    expect(pane().inert).toBe(false)
     await act(async () => radios().at(-1)!.click())
-    expect(names()).toEqual(['Lin', 'Zoe', 'Ana', 'Brumario', 'Uma'])
+    expect(names()).toEqual(['Lin', 'Zoe', 'Ana', 'Uma'])
     expect(pressed().at(-1)).toBe('true')
+  })
+
+  it('con cinco personajes caben todas las caras', async () => {
+    characters('lin', [lin, kiwi, ...more])
+    await mount()
+    await open()
+    expect(faces()).toHaveLength(5)
+    expect(rest()).toBeNull()
+  })
+
+  describe('con 99 personajes', () => {
+    const servers = ['Imagiro', 'Tal Kasha', 'Dakal']
+    const all = Array.from({ length: 99 }, (_, i) => ({
+      ...lin,
+      id: `c${i}`,
+      name: `Personaje ${i}`,
+      server: i === 98 ? null : servers[i % 3]!,
+    }))
+    const folds = () => [...pane().querySelectorAll('details')]
+    const order = (from: Element) => [...from.querySelectorAll('b')].map((b) => b.textContent)
+
+    it('los últimos usados quedan a la vista y los demás, plegados por servidor', async () => {
+      characters('c4', all)
+      localStorage.setItem('ta-web:recent-characters', '["c4","c2"]')
+      await mount()
+      await open()
+      expect(rest()!.textContent).toBe('+95')
+      expect([...pane().querySelectorAll('.who-group')].map((h) => h.textContent)).toEqual([
+        'Recientes',
+      ])
+      // Primero el que no tiene servidor y luego el servidor del activo.
+      expect(folds().map((d) => d.querySelector('summary b')!.textContent)).toEqual([
+        'Sin servidor',
+        'Tal Kasha',
+        'Dakal',
+        'Imagiro',
+      ])
+      expect(folds().every((d) => !d.open)).toBe(true)
+      // Cada personaje sale una vez, en orden de número.
+      expect(radios()).toHaveLength(99)
+      expect(order(folds()[2]!).slice(1, 4)).toEqual(['Personaje 5', 'Personaje 8', 'Personaje 11'])
+      // Solo se abre un servidor a la vez.
+      expect(new Set(folds().map((d) => d.getAttribute('name'))).size).toBe(1)
+    })
+
+    it('las flechas se saltan los servidores plegados, y al volver quedan todos cerrados', async () => {
+      characters('c4', all)
+      localStorage.setItem('ta-web:recent-characters', '["c4","c2"]')
+      await mount()
+      await open()
+      await act(async () => now().click())
+      await key(document.activeElement!, 'End')
+      expect(document.activeElement?.textContent).toContain('Personaje 2')
+      await act(async () => void (folds()[3]!.open = true))
+      await key(document.activeElement!, 'ArrowDown')
+      expect(folds()[3]!.contains(document.activeElement)).toBe(true)
+      await key(document.activeElement!, 'Escape')
+      expect(folds().every((d) => !d.open)).toBe(true)
+    })
+
+    it('al buscar no hay servidores plegados, y los resultados empiezan arriba', async () => {
+      characters('c4', all)
+      await mount()
+      await open()
+      await act(async () => now().click())
+      const list = pane().querySelector<HTMLElement>('.acct-pick__list')!
+      list.scrollTop = 300
+      await type('dakal')
+      expect(folds()).toEqual([])
+      expect(radios()).toHaveLength(32)
+      expect(list.scrollTop).toBe(0)
+    })
+
+    it('en un solo servidor no hay nada que plegar', async () => {
+      characters(
+        'c4',
+        all.map((c) => ({ ...c, server: 'Dakal' })),
+      )
+      await mount()
+      await open()
+      expect(folds()).toEqual([])
+      expect(radios()).toHaveLength(99)
+    })
   })
 
   it('Escape vuelve de la lista al menú, y otra vez lo cierra', async () => {

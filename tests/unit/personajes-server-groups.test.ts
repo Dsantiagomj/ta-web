@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { serverGroups } from '@/components/members/personaje/server-groups'
+import { serverGroups } from '@/lib/checklists/progress/server-groups'
 
 // Los personajes de /cuenta/personaje, por servidor: primero el del activo, los demás por orden
 // alfabético en español. Uno antiguo sin servidor va antes que todos: hay que ponérselo. Dentro, el orden de la cuenta.
