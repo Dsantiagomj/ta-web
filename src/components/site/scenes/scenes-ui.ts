@@ -131,20 +131,24 @@ export function start(bar: HTMLElement) {
   document.addEventListener('pointercancel', () => (pressing = false), true)
   bar.addEventListener('focusout', (event) => {
     const button = current()
-    const to = event.relatedTarget as Node | null
-    if (!button || !to || pressing) return
+    const to = event.relatedTarget as Element | null
+    // Un diálogo que sale de la escena (el de cerrar sesión) no la cierra.
+    if (!button || !to || pressing || to.closest('dialog')) return
     if (to !== button && !target(button)?.contains(to)) close()
   })
   document.addEventListener('click', (event) => {
     const at = event.target as HTMLElement
+    if (at.closest('dialog')) return
     // El layout sigue montado al navegar: un enlace de la escena la cierra.
     if (!at.closest('[data-opens]') && (!at.closest('.panel') || at.closest('a[href]'))) close()
   })
   document.addEventListener('keydown', (event) => {
     const button = current()
-    if (!button) return
+    // Lo que ya usó la escena (Escape en la lista de personajes) no la cierra.
+    if (!button || event.defaultPrevented || document.querySelector('dialog[open]')) return
     if (event.key === 'Escape') return close(true)
-    moveFocus(event, button)
+    // La cuenta lleva sus propias teclas (CharacterPicker).
+    if (button.matches('.np')) moveFocus(event, button)
   })
   window.addEventListener('resize', measure)
 }

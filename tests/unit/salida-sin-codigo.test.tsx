@@ -6,6 +6,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { SessionsCard } from '@/components/members/privacidad/SessionsCard'
 import { AccountButton } from '@/components/site/AccountButton'
 
+import { accountHost, loadAccountScene, pressAccount } from './helpers/account-scene'
+
 // Si el código de salir no carga (un despliegue nuevo, la red), se sale igual, pero sin lo que la
 // cuenta deja en el navegador: lo borra un módulo que ya está en la página.
 vi.mock('@/lib/progress-sync/signout', () => {
@@ -28,8 +30,7 @@ const member = {
   profiles: [],
 } as unknown as Parameters<typeof AccountButton>[0]['member']
 
-// En la web baja al acercarse al botón, antes del clic.
-beforeAll(async () => void (await import('@/components/site/AccountMenu')))
+beforeAll(async () => void (await loadAccountScene()))
 
 describe('salir sin el código de salida', () => {
   let host: HTMLElement
@@ -45,8 +46,7 @@ describe('salir sin el código de salida', () => {
     localStorage.setItem('ta-web:resume', '{}')
     vi.stubGlobal('fetch', fetcher)
     vi.stubGlobal('location', { ...window.location, reload: vi.fn(), replace: vi.fn() })
-    host = document.createElement('div')
-    document.body.append(host)
+    host = accountHost()
     root = createRoot(host)
   })
   afterEach(() => {
@@ -64,9 +64,7 @@ describe('salir sin el código de salida', () => {
 
   it('la cabecera sale sin dejar los rastros', async () => {
     await act(async () => root.render(<AccountButton member={member} />))
-    await act(async () =>
-      host.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')!.click(),
-    )
+    await pressAccount()
     await press('Cerrar sesión')
     expect(fetcher).toHaveBeenCalledWith('/api/auth/sign-out', expect.anything())
     expectForgotten()

@@ -6,6 +6,7 @@ import { runModeScript } from '@/lib/theme/mode-shell'
 
 import { CloseIcon, DoorIcon, SearchIcon } from './icons'
 import type { SearchEntry } from './nav'
+import { closeScene, loadScenes } from './scenes/load'
 import type { GuidesState, SiteEntries } from './search'
 import { searchDialogStrings } from './search-strings'
 
@@ -19,17 +20,6 @@ const openers: { sheet: HTMLElement | null; search: HTMLElement | null } = {
 
 /** El selector de tema (picker-ui.ts): se carga la primera vez que se usa su botón. */
 const themePicker = () => import('../theme-picker/picker-ui')
-
-/**
- * Las escenas de la barra y las franjas del menú (scenes-ui.ts): se cargan la primera vez que el
- * ratón o el foco llegan a la barra, o al abrir el menú.
- */
-let scenes: typeof import('./scenes/scenes-ui') | undefined
-const loadScenes = () =>
-  import('./scenes/scenes-ui').then((ui) => {
-    ui.start(document.querySelector<HTMLElement>('[data-site-header]')!)
-    return (scenes = ui)
-  })
 
 /** El atajo no salta mientras se escribe en un campo. */
 const typing = (target: EventTarget | null) =>
@@ -93,7 +83,7 @@ export function HeaderIsland({ index }: { index: SearchEntry[] }) {
     const openSearch = (from: HTMLElement | null) => {
       if (!dialog.current || dialog.current.open) return
       loadGuides()
-      scenes?.close()
+      closeScene()
       if (sheet?.open) {
         // Lo que abrió la búsqueda queda dentro del menú cerrado: el foco vuelve a lo que
         // abrió el menú, la hamburguesa.
@@ -109,7 +99,8 @@ export function HeaderIsland({ index }: { index: SearchEntry[] }) {
 
     const onClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement
-      const opens = target.closest<HTMLElement>('[data-opens]')
+      // La de la cuenta la abre AccountButton, que antes baja su menú.
+      const opens = target.closest<HTMLElement>('.np[data-opens]')
       if (opens) return void loadScenes().then((ui) => ui.toggle(opens))
       const strip = target.closest<HTMLElement>('button.strip__b')
       if (strip) return void loadScenes().then((ui) => ui.toggleStrip(strip))

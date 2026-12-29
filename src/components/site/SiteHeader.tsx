@@ -102,7 +102,7 @@ export function SiteHeader({
           </div>
         </div>
         <i className="site-hdr__mark" aria-hidden="true" />
-        <ScenePlaces keys={sceneKeys(sections)} />
+        <ScenePlaces keys={[...sceneKeys(sections), ...(accounts === 'off' ? [] : ['cuenta'])]} />
       </header>
       <div className="site-veil" aria-hidden="true" />
       <Sheet signUp={accounts === 'on'} {...data} />
