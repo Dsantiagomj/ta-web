@@ -673,7 +673,12 @@ for (const viewport of [
 
     test('lo que se pinta del hero ya está en su sitio', async ({ page }) => {
       const html = await (await page.request.get('/')).text()
-      const stage = html.indexOf('<div class="deal"')
+      const stage = html.indexOf('<div id="escenario" class="deal"')
+      // La espera va en el <head>: en el <body>, Chrome no la tiene en cuenta.
+      expect(html.indexOf('<link rel="expect" href="#escenario"')).toBeLessThan(
+        html.indexOf('<body'),
+      )
+      expect(html).toContain('<link rel="expect" href="#escenario" blocking="render"')
       expect(stage, 'el escenario va detrás del texto').toBeGreaterThan(
         html.indexOf('<div class="hero__txt"'),
       )

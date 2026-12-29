@@ -62,6 +62,8 @@ const Arrow = () => (
   </svg>
 )
 
+const STAGE_ID = 'escenario'
+
 /**
  * El escenario del hero (docs/agents/design/home.md): el hipermago en el Templo Celeste abre un
  * abanico de cartas, una por cada cosa de la portada, y al bajar las reparte sobre la mesa. Cada
@@ -73,8 +75,12 @@ export function Deal({ cards }: { cards: readonly Card[] }) {
   const rows = ROWS[cards.length].length
   return (
     <>
+      {/* La primera pintura espera a que el escenario esté leído. Sin esto, Chrome pintaba solo la
+          cabecera y el templo (el LCP) llegaba en una segunda pintura, más de 100 ms después. */}
+      <link rel="expect" href={`#${STAGE_ID}`} blocking="render" />
       {/* Sin la revisión de maquetación: las cartas se tapan en abanico y el mago pisa la mesa. */}
       <div
+        id={STAGE_ID}
         className="deal"
         style={{ '--n': cards.length, '--rows': rows } as CSSProperties}
         data-layout-lint-ignore=""

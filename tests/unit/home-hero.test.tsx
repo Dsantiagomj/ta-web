@@ -85,6 +85,12 @@ describe('las cartas del hero', () => {
     expect(markup.indexOf('hero__txt')).toBeLessThan(markup.indexOf('class="deal"'))
   })
 
+  it('la primera pintura espera a que el escenario esté leído', () => {
+    const markup = deal()
+    expect(markup).toMatch(/<link rel="expect" href="#escenario" blocking="render"\/>/)
+    expect(markup).toContain('<div id="escenario" class="deal"')
+  })
+
   it('una carta por cada cosa de la portada, en su orden, y cada una baja a la suya', () => {
     const markup = deal()
     expect(links(markup)).toEqual([
