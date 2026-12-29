@@ -1,91 +1,69 @@
 'use client'
 
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 
-import { monthOf, shiftDay } from '@/lib/almanax/day'
+import { shiftDay } from '@/lib/almanax/day'
 import type { BonusExample } from '@/lib/almanax/search'
 import type { AlmanaxData } from '@/lib/almanax/types'
 
 import { BonusFinder } from './BonusFinder'
-import { Calendar } from './Calendar'
+import { MonthsSlot } from './MonthsSlot'
 import { NextDays } from './NextDays'
-import { Today } from './Today'
-import { useDays } from './use-days'
-import { openDay, useOpenDay } from './use-open-day'
+import { openDay } from './open-day'
+import { Today, type TodayParts } from './Today'
 import { useToday } from './use-today'
 
-// La ventana del día, en su archivo: hace falta al abrir uno.
-const DayDialog = lazy(() => import('./DayDialog'))
+/** Lo del buscador de bonus que ve quien no tiene Premium. */
+export interface FinderParts {
+  access: ReactNode
+  invitation: ReactNode
+  /** La búsqueda de ejemplo; `null` si ninguna sale en los días de la página. */
+  example: BonusExample | null
+}
 
-/** Lo de /almanax que depende del día: la página se guarda, y el reloj de quien mira la corrige. */
+/**
+ * Lo de /almanax que depende del día: la página se guarda, y el reloj de quien mira la corrige. Lo
+ * que no depende de él llega pintado del servidor (AlmanaxPage.tsx), sin JavaScript.
+ */
 export function AlmanaxView({
   data,
-  art,
-  invitation,
-  example = null,
+  parts,
+  finder,
+  calendar,
 }: {
   data: AlmanaxData
-  /** El fondo de la cabecera, del servidor. */
-  art?: ReactNode
-  /** La invitación al buscador de Premium; sin ella no sale ninguno de los dos. */
-  invitation?: ReactNode
-  /** Su búsqueda de ejemplo, para quien no tiene Premium. */
-  example?: BonusExample | null
+  parts: TodayParts
+  /** Sin él no sale el buscador de bonus. */
+  finder: FinderParts | null
+  /** El mes en curso, hasta que llega el calendario que responde. */
+  calendar: ReactNode
 }) {
-  const { last } = data
+  const { days, last } = data
   const today = useToday(data)
-  const days = useDays(data)
-  const asked = useOpenDay()
-  const date = asked && last && asked >= today && asked <= last ? asked : null
-  const searchable = Boolean(invitation) && last !== null && last > today
-  const missing = date && !days.get(date) ? monthOf(date) : null
-
-  // Desde el primer día que se abre se queda puesta: al cerrarse, se va con su movimiento.
-  const [dialog, setDialog] = useState(false)
-  if (date && !dialog) setDialog(true)
-
-  // Pide al servidor el mes del día abierto, si no está.
-  const { load } = days
-  useEffect(() => {
-    if (missing) load(missing)
-  }, [missing, load])
+  const byDate = useMemo(() => new Map(days.map((day) => [day.date, day])), [days])
+  const get = (date: string) => byDate.get(date)
+  const ahead = last !== null && last > today
 
   return (
     <>
       <Today
         date={today}
-        day={days.get(today)}
-        next={days.get(shiftDay(today, 1))?.type}
-        finder={searchable}
-        art={art}
+        day={get(today)}
+        next={get(shiftDay(today, 1))?.type}
+        parts={parts}
+        access={ahead && finder?.access}
       />
-      <NextDays today={today} get={days.get} onOpen={openDay} />
-      {searchable && (
+      <NextDays today={today} get={get} onOpen={openDay} />
+      {ahead && finder && (
         <BonusFinder
           today={today}
-          invitation={invitation}
-          example={example}
-          get={days.get}
+          invitation={finder.invitation}
+          example={finder.example}
+          get={get}
           onOpen={openDay}
         />
       )}
-      {last && last > today && (
-        <>
-          <Calendar today={today} last={last} days={days} onOpen={openDay} />
-          {dialog && (
-            <Suspense>
-              <DayDialog
-                date={date}
-                today={today}
-                last={last}
-                days={days}
-                onMove={openDay}
-                onClose={() => openDay(null)}
-              />
-            </Suspense>
-          )}
-        </>
-      )}
+      {ahead && <MonthsSlot data={data} today={today} last={last} still={calendar} />}
     </>
   )
 }

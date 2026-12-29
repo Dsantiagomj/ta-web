@@ -4,8 +4,7 @@ import { createRoot, hydrateRoot, type Root } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { AlmanaxView } from '@/components/almanax/AlmanaxView'
-import { Invitation } from '@/components/almanax/Invitation'
+import { AlmanaxPage } from '@/components/almanax/AlmanaxPage'
 import { shiftDay } from '@/lib/almanax/day'
 import type { AlmanaxData, AlmanaxDay } from '@/lib/almanax/types'
 
@@ -51,11 +50,16 @@ afterEach(() => {
   host.remove()
   vi.useRealTimers()
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
 })
 
-async function show(data = DATA) {
+const scroll = () => act(async () => window.dispatchEvent(new Event('scroll')))
+/** La página, con el calendario que responde si ya se bajó. */
+async function show(data = DATA, { scrolled = true } = {}) {
   root = createRoot(host)
-  await act(async () => root!.render(<AlmanaxView data={data} />))
+  await act(async () => root!.render(<AlmanaxPage data={data} />))
+  if (scrolled) await scroll()
+  await settle()
 }
 /** La ventana del día llega con su propio archivo. */
 const settle = () =>
@@ -90,7 +94,7 @@ describe('hoy', () => {
   })
 
   it('una copia de ayer se hidrata con su día y pasa al de hoy, sin avisos de React', async () => {
-    const view = <AlmanaxView data={DATA} />
+    const view = <AlmanaxPage data={DATA} />
     host.innerHTML = renderToString(view)
     expect(type()).toBe('Bonus 2026-12-28')
     vi.setSystemTime(Date.parse('2026-12-29T08:00:00Z'))
@@ -121,6 +125,20 @@ describe('hoy', () => {
     await show({ today: '2026-12-28', days: [], last: null })
     expect(host.textContent).toContain('El Almanax de hoy no está disponible ahora mismo.')
     expect(host.querySelectorAll('.ax-days, .ax-month, dialog')).toHaveLength(0)
+  })
+})
+
+describe('el sitio de la ofrenda', () => {
+  it.each([
+    ['copia su /travel y lo dice', async () => {}, 'Copiado: /travel -4,-24'],
+    ['sin permiso dice cómo escribirlo', () => Promise.reject(new Error('no')), 'Escribe /travel'],
+  ])('%s', async (_, writeText, said) => {
+    const write = vi.spyOn(navigator.clipboard, 'writeText').mockImplementation(writeText)
+    await show()
+    await click(button('[-4,-24], copiar /travel -4,-24'))
+    expect(write).toHaveBeenCalledExactlyOnceWith('/travel -4,-24')
+    expect(document.body.textContent).toContain(said)
+    write.mockRestore()
   })
 })
 
@@ -161,7 +179,52 @@ describe('los próximos días y el calendario', () => {
   })
 })
 
+describe('el calendario del servidor', () => {
+  const page = <AlmanaxPage data={DATA} />
+
+  it('lleva el mes en curso; al bajar la página, el navegador pone en su sitio uno igual que responde', async () => {
+    host.innerHTML = renderToString(page)
+    await act(async () => {
+      root = hydrateRoot(host, page)
+    })
+    await settle()
+    const painted = host.querySelector('.ax-cal')!
+    expect(painted.querySelectorAll('.ax-month button')).toHaveLength(35)
+    const html = painted.outerHTML
+    await scroll()
+    await settle()
+    expect(host.querySelector('.ax-cal')).not.toBe(painted)
+    expect(host.querySelector('.ax-cal')!.outerHTML).toBe(html)
+    await click(cell('2026-12-30')!)
+    expect(dialog().textContent).toContain('Lo que da el 2026-12-30.')
+  })
+
+  it('lo que se pulsa antes de que llegue el que responde no se pierde', async () => {
+    host.innerHTML = renderToString(page)
+    await act(async () => {
+      root = hydrateRoot(host, page)
+    })
+    await click(cell('2027-01-08')!)
+    expect(dialog().open).toBe(true)
+    expect(dialog().textContent).toContain('Lo que da el 2027-01-08.')
+  })
+
+  it('sin días no sale', () => {
+    host.innerHTML = renderToString(
+      <AlmanaxPage data={{ today: '2026-12-28', days: [], last: null }} />,
+    )
+    expect(host.querySelector('.ax-cal')).toBeNull()
+  })
+})
+
 describe('un día', () => {
+  it('se abre desde los próximos días sin bajar la página', async () => {
+    await show(DATA, { scrolled: false })
+    await click(host.querySelector<HTMLElement>('.ax-days button')!)
+    expect(dialog().open).toBe(true)
+    expect(dialog().textContent).toContain('Lo que da el 2026-12-29.')
+  })
+
   it('se abre con su enlace, pasa al siguiente y al cerrar lo quita', async () => {
     await show()
     await click(cell('2026-12-28')!)
@@ -201,7 +264,8 @@ describe('un día', () => {
 
 describe('el buscador de Premium', () => {
   it('va entre los próximos días y el calendario, con un acceso en la cabecera', () => {
-    host.innerHTML = renderToString(<AlmanaxView data={DATA} invitation={<Invitation />} />)
+    vi.stubEnv('MEMBERS_ENABLED', '1')
+    host.innerHTML = renderToString(<AlmanaxPage data={DATA} />)
     const sections = [...host.querySelectorAll('section')].map((one) =>
       one.className.split(' ').at(-1),
     )
@@ -211,18 +275,13 @@ describe('el buscador de Premium', () => {
     expect(access.textContent).toContain('Premium')
   })
 
-  it('no sale con las cuentas cerradas ni sin días', () => {
-    for (const view of [
-      <AlmanaxView key="cerradas" data={DATA} />,
-      <AlmanaxView
-        key="vacia"
-        data={{ ...DATA, days: [], last: null }}
-        invitation={<Invitation />}
-      />,
-    ]) {
-      host.innerHTML = renderToString(view)
-      expect(host.querySelector('.ax-find')).toBeNull()
-      expect(host.querySelector('.ax-access')).toBeNull()
-    }
+  it.each([
+    ['con las cuentas cerradas', '', DATA],
+    ['sin días', '1', { ...DATA, days: [], last: null }],
+  ])('no sale %s', (_, members, data) => {
+    vi.stubEnv('MEMBERS_ENABLED', members)
+    host.innerHTML = renderToString(<AlmanaxPage data={data} />)
+    expect(host.querySelector('.ax-find')).toBeNull()
+    expect(host.querySelector('.ax-access')).toBeNull()
   })
 })

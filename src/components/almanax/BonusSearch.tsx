@@ -15,8 +15,8 @@ import { apiFetch } from '@/lib/site/api-fetch'
 
 import { DayHits } from './DayHits'
 import { finderStrings } from './finder-strings'
+import { calendarStrings } from './later-strings'
 import { searchStrings as s } from './search-strings'
-import { almanaxStrings } from './strings'
 
 /** Los días que salen de una vez: tres filas de tres. */
 const STEP = 9
@@ -123,7 +123,7 @@ export default function BonusSearch({
                 setAttempt(attempt + 1)
               }}
             >
-              {almanaxStrings.calendar.retry}
+              {calendarStrings.retry}
             </Button>
           }
         />
