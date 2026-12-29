@@ -5,6 +5,7 @@ import { GamePage } from '@/components/games/GamePage'
 import { gamePageStrings } from '@/components/games/page-strings'
 import { GAMES, type Game } from '@/lib/games/rules'
 import { indexMetadata } from '@/lib/site-copy/metadata'
+import { mediaBaseUrl } from '@/lib/media/base-url'
 
 import { loadSiteSettings } from '../../site-data'
 
@@ -32,6 +33,5 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function GameRoute({ params }: { params: Params }) {
   const game = await gameOf(params)
-  const files = process.env.MEDIA_BASE_URL?.trim().replace(/\/+$/, '') ?? ''
-  return <GamePage game={game} media={`${files}/juegos`} />
+  return <GamePage game={game} media={`${mediaBaseUrl(process.env)}/juegos`} />
 }

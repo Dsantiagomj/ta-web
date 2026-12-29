@@ -1,3 +1,5 @@
+import { mediaBaseUrl } from './base-url'
+
 type Env = Record<string, string | undefined>
 
 /** Donde Payload sirve los archivos de `media` mientras no hay dominio de R2. */
@@ -14,7 +16,7 @@ const MEDIA_FILE_PATH = '/api/media/file/'
  * No importa storage.ts para no meter el SDK de S3 en el proxy.
  */
 export function mediaFileRedirect(pathname: string, env: Env): string | null {
-  const baseUrl = env.MEDIA_BASE_URL?.trim().replace(/\/+$/, '')
+  const baseUrl = mediaBaseUrl(env)
   if (!baseUrl || !pathname.startsWith(MEDIA_FILE_PATH)) return null
   let filename: string
   try {
