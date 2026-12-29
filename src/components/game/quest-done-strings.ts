@@ -9,10 +9,8 @@ export const questDoneStrings = {
   unmarkLabel: (name: string) => `Desmarcar «${name}»`,
   /** Bajo el botón del final de la guía, hecha o no. */
   everywhere: 'Sale hecha también en tus checklists, logros y guías de Dofus.',
-  /** El final de la guía (propuesta D): la pregunta y, sin Premium, un solo mensaje. */
+  /** El final de la guía, con Premium. */
   endTitle: '¿Terminaste la misión?',
-  endLock:
-    'Con Premium la marcas como hecha aquí y sale hecha en tus checklists, logros y guías de Dofus. También guardarla sin conexión y las notas.',
   /** Junto al título, con la misión hecha: «Hecha · Lin» (sin personaje, solo «Hecha»). */
   tag: (who: string | null) => (who ? `Hecha · ${who}` : 'Hecha'),
   /** La barra fija del móvil, solo Premium. */

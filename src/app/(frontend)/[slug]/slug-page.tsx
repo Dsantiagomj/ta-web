@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { CommentsSection } from '@/components/game/comments/CommentsSection'
 import { GuideSections } from '@/components/game/GuideBody'
 import { NextQuestCard } from '@/components/game/NextQuestCard'
+import { OverlayPromo } from '@/components/game/OverlayPromo'
 import { QuestDock } from '@/components/game/QuestDone'
 import { QuestEnd } from '@/components/game/QuestEnd'
 import { PageEnhancements } from '@/components/game/PageEnhancements'
@@ -14,6 +15,7 @@ import { ZoneBackground, ZoneTop } from '@/components/game/ZoneBackground'
 import { GuideViewSwitch } from '@/components/game/GuideViewSwitch'
 import { compactNextHref } from '@/lib/guides/compact'
 import { guideEnding } from '@/lib/guides/ending'
+import { overlayDemo } from '@/lib/guides/overlay-demo'
 import { routeView } from '@/lib/guides/route-view'
 import { mediaBaseUrl } from '@/lib/media/base-url'
 import { membersEnabled } from '@/lib/members/flags'
@@ -262,9 +264,10 @@ export function QuestGuideView({
   // En compacto, la siguiente misión sigue en compacto.
   const card =
     nextCard && compact ? { ...nextCard, href: compactNextHref(nextCard.href) } : nextCard
+  const content = guideContent(guide)
   const sections = (
     <GuideSections
-      content={guideContent(guide)}
+      content={content}
       start={guideStart(guide)}
       introClassName="quest__intro"
       outroClassName="quest__outro"
@@ -333,11 +336,14 @@ export function QuestGuideView({
           {compact ? (
             card && <NextQuestCard card={card} />
           ) : (
-            <QuestEnd
-              id={endId}
-              shared={page.sharedQuests}
-              ending={guideEnding({ card, achievement, zoneBackground: page.zoneBackground })}
-            />
+            <>
+              <QuestEnd
+                id={endId}
+                shared={page.sharedQuests}
+                ending={guideEnding({ card, achievement, zoneBackground: page.zoneBackground })}
+              />
+              <OverlayPromo title={guide.title} demo={overlayDemo(content)} />
+            </>
           )}
         </article>
         <CommentsSection guideId={guide.id} />

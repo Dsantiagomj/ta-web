@@ -1,6 +1,4 @@
 import { ArrowIcon } from '@/components/site/icons'
-import { PREMIUM_HREF, premiumStrings } from '@/components/members/premium/PremiumLock'
-import { LockIcon } from '@/components/members/row-icons'
 import { Picture } from '@/components/ui/Picture'
 import type { GuideEnding, NextStop } from '@/lib/guides/ending'
 import { inlineCss } from '@/lib/site/inline-css'
@@ -53,8 +51,8 @@ function Next({ next }: { next: NextStop }) {
 /**
  * El final de la guía (DESIGN.md, Guide ending): «¿Terminaste la misión?» con el botón de marcarla,
  * la misión siguiente como una escena, con su paisaje y quien la da, y la cadena del logro, que
- * avanza al marcarla. Es el mismo para todo el mundo (ISR): quien no tiene Premium ve, en lugar del
- * botón, un solo mensaje con «Ver Premium». La escena es siempre oscura, como el paisaje.
+ * avanza al marcarla. Es el mismo para todo el mundo (ISR): el botón solo se ve con Premium, y a los
+ * demás se lo cuenta OverlayPromo, justo debajo. La escena es siempre oscura, como el paisaje.
  */
 export function QuestEnd({
   id,
@@ -72,7 +70,14 @@ export function QuestEnd({
 }) {
   if (id == null && !next && !chain) return null
   return (
-    <section id={anchor} className="fin" aria-label={s.label} data-theme="amakna" data-mode="dark">
+    <section
+      id={anchor}
+      className="fin"
+      aria-label={s.label}
+      data-only-done={next || chain ? undefined : ''}
+      data-theme="amakna"
+      data-mode="dark"
+    >
       <style href="quest-end" precedence="medium">
         {SHEET}
       </style>
@@ -85,15 +90,6 @@ export function QuestEnd({
           <div className="qfin__prem">
             <QuestDoneControl id={id} shared={shared} />
             <div className="qfin__note" data-notes-add hidden />
-          </div>
-          <div className="qfin__lock">
-            <span className="qd-lock__i">
-              <LockIcon />
-            </span>
-            <p>{questDoneStrings.endLock}</p>
-            <a className="qfin__btn" href={PREMIUM_HREF}>
-              {premiumStrings.seePremium}
-            </a>
           </div>
         </div>
       )}

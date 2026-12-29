@@ -20,6 +20,7 @@ import { FightBlock } from '@/components/game/FightBlock'
 import { GuideRichText } from '@/components/game/GuideRichText'
 import { GuideTable } from '@/components/game/GuideTable'
 import { NextQuestCard } from '@/components/game/NextQuestCard'
+import { OverlayPromo } from '@/components/game/OverlayPromo'
 import { QuestEnd } from '@/components/game/QuestEnd'
 import { QuestHeader } from '@/components/game/QuestHeader'
 import { QuestRoute } from '@/components/game/QuestRoute'
@@ -73,6 +74,7 @@ import {
   fight,
   endings,
   nextQuest,
+  overlaySample,
   guide,
   header,
   headerWithout,
@@ -351,6 +353,7 @@ export function CatalogSection({ theme, mode }: { theme: Theme; mode: Mode }) {
             <div className="quest grid w-full gap-10 overflow-x-clip !p-0">
               <QuestEnd id={5} ending={endings.quest} anchor={`${key}-fin`} />
               <QuestEnd ending={endings.achievement} anchor={`${key}-fin-logro`} />
+              <OverlayPromo title={guide.title} demo={overlaySample} />
             </div>
           </Group>
 

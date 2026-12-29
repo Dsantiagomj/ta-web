@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import { OverlayPromo } from '@/components/game/OverlayPromo'
 import { QuestHeader } from '@/components/game/QuestHeader'
 import { QuestDock } from '@/components/game/QuestDone'
 import { QuestEnd } from '@/components/game/QuestEnd'
@@ -129,12 +130,48 @@ describe('el final', () => {
     expect(end({}, null)).toBe('')
   })
 
-  it('quien no tiene Premium ve un solo mensaje con «Ver Premium», sin otro candado', () => {
-    expect(card).toContain(
-      'Con Premium la marcas como hecha aquí y sale hecha en tus checklists, logros y guías de Dofus. También guardarla sin conexión y las notas.',
-    )
-    expect(card.match(/Ver Premium/g)).toHaveLength(1)
-    expect(card).toContain('href="/premium"')
+  it('no vende nada: lo de Premium se cuenta debajo', () => {
+    expect(card).not.toContain('Ver Premium')
+  })
+
+  it('si solo queda marcarla, la escena entera es de Premium', () => {
+    expect(end({})).toContain('data-only-done=""')
+    expect(card).not.toContain('data-only-done')
+  })
+})
+
+describe('«Esta guía, encima del juego»', () => {
+  const demo = {
+    shot: { src: '/captura.webp', width: 800, height: 500 },
+    steps: [
+      { number: 4, text: 'Ve a [20,-27] y entra.' },
+      { number: 5, text: 'Habla con Chonayu.' },
+      { number: 6, text: 'Vuelve.' },
+    ],
+    total: 12,
+  }
+  const promo = renderToStaticMarkup(<OverlayPromo title="Un hierro" demo={demo} />)
+
+  it('dice lo que da Premium una sola vez, con «Ver Premium»', () => {
+    expect(promo).toContain('>Esta guía, encima del juego</h2>')
+    expect(promo).toContain('sale hecha en tus checklists, logros y guías de Dofus')
+    expect(promo).toContain('con tus notas y sin anuncios')
+    expect(promo.match(/href="\/premium"[^>]*>Ver Premium/g)).toHaveLength(1)
+  })
+
+  it('la ventana de muestra pasa los pasos de esta guía, y un lector de pantalla no la lee', () => {
+    expect(promo).toMatch(/<div class="enc__game" aria-hidden="true">/)
+    expect(promo).toContain('<p class="enc__title">Un hierro</p>')
+    expect(promo).toContain('Paso 4 de 12')
+    expect(promo).toContain('Ve a <b>[20,-27]</b> y entra.')
+    expect(promo).toContain('src="/captura.webp"')
+    expect(promo).not.toMatch(/<button/)
+  })
+
+  it('sin pasos que enseñar, queda el texto', () => {
+    const alone = renderToStaticMarkup(<OverlayPromo title="Un hierro" demo={null} />)
+    expect(alone).toContain('Ver Premium')
+    expect(alone).not.toContain('enc__game"')
   })
 })
 

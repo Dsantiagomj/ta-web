@@ -72,6 +72,17 @@ export const gameStrings = {
   chain: {
     label: 'Cadena del logro',
   },
+  /** La muestra de «Encima del juego» al final de la guía, sin Premium. */
+  overlayPromo: {
+    title: 'Esta guía, encima del juego',
+    text: [
+      'Con Premium la sigues paso a paso en una ventana pequeña mientras juegas, sin cambiar de pantalla.',
+      'Al terminar, la marcas como hecha y sale hecha en tus checklists, logros y guías de Dofus. También la guardas sin conexión, con tus notas y sin anuncios.',
+    ],
+    step: (number: number, total: number) => `Paso ${number} de ${total}`,
+    previous: 'Anterior',
+    next: 'Siguiente',
+  },
   /** El final de la guía: lo que sigue, como una escena. */
   end: {
     label: 'Final de la guía',

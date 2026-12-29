@@ -19,14 +19,14 @@ test('sin cuenta: los pasos llevan su clave y no hay notas', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Añadir nota' })).toHaveCount(0)
 })
 
-test('con cuenta gratis: ninguna línea de notas; el único mensaje es el del final de la guía', async ({
+test('con cuenta gratis: ninguna línea de notas; el único mensaje es el de «Encima del juego»', async ({
   playwright,
   browser,
 }) => {
   const { context, page } = await signedInBrowser(playwright, browser)
   await page.goto(GUIDE)
-  await expect(page.locator('#fin .qfin__lock')).toContainText(
-    'También guardarla sin conexión y las notas.',
+  await expect(page.getByRole('region', { name: 'Esta guía, encima del juego' })).toContainText(
+    'También la guardas sin conexión, con tus notas y sin anuncios.',
   )
   await expect(notesSlot(page)).toBeHidden()
   await expect(page.getByText('Con Premium te dejas notas en cada paso')).toHaveCount(0)

@@ -403,7 +403,7 @@ test.describe('página de guía', () => {
     for (const { name } of seedGuide.fight) await expect(fight).toContainText(`1 × ${name}`)
     await expect(fight.locator('.well img')).toHaveCount(seedGuide.fight.length)
     // La frase que lo presenta se queda en el texto.
-    await expect(page.getByText('Vas a empezar una lucha contra:')).toBeVisible()
+    await expect(page.locator('.qstep').getByText('Vas a empezar una lucha contra:')).toBeVisible()
   })
 
   test('un personaje muy ancho no tapa el título ni ensancha la página', async ({ page }) => {

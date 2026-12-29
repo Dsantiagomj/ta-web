@@ -85,7 +85,7 @@ export const catalogStrings = {
     route:
       'Al bajar por los pasos, la cámara va a la parada de cada uno y abre un portal si está en otro mundo. «Ver toda la ruta» la enseña entera. En una pantalla estrecha, con movimiento reducido o en Firefox, solo la entera. En local, sin dominio de archivos, no hay dibujo del mapa.',
     next: 'La tarjeta de la siguiente misión en el modo compacto. En la guía completa la lleva el final.',
-    end: 'Lo que sigue es una escena, siempre oscura: el paisaje de donde empieza, quien la da y la cadena del logro, que avanza al marcar la misión como hecha. Debajo, la última misión de un logro, que lleva al siguiente. Con Premium, el mensaje es el botón «Marcar como hecha».',
+    end: 'Lo que sigue es una escena, siempre oscura: el paisaje de donde empieza, quien la da y la cadena del logro, que avanza al marcar la misión como hecha. Debajo, la última misión de un logro, que lleva al siguiente. «¿Terminaste la misión?», con su botón, solo sale con Premium; sin él, sale lo último, «Esta guía, encima del juego», con una ventana que pasa de paso sola.',
     video: 'Con portada y sin portada. Nada de YouTube carga hasta pulsar.',
     table:
       'Una tabla de Torre: su título, la primera columna como encabezado de fila y las cifras a la derecha. Si no cabe, se desplaza de lado dentro de su caja (se enfoca con el teclado) y la primera columna se queda a la vista.',
