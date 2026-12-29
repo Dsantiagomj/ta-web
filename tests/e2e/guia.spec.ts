@@ -928,6 +928,33 @@ test.describe('página de guía', () => {
     await expect(link).toBeFocused()
   })
 
+  test('en el visor se pasa de una captura a otra y el foco acaba en la última vista', async ({
+    page,
+  }) => {
+    await page.goto(url)
+    const links = page.locator('a[data-image-viewer]')
+    const visible = await links.evaluateAll((all) =>
+      all.flatMap((link, i) => (link.checkVisibility() ? [i] : [])),
+    )
+    expect(visible.length).toBeGreaterThan(1)
+    const [first, second] = visible.map((i) => links.nth(i))
+    const original = async (link: typeof links) =>
+      link.evaluate((node) => (node as HTMLAnchorElement).href)
+    await first!.click()
+    const viewer = page.getByRole('dialog', { name: 'Imagen a pantalla completa' })
+    const previous = viewer.getByRole('button', { name: 'Imagen anterior' })
+    await expect(previous).toHaveAttribute('aria-disabled', 'true')
+    await viewer.getByRole('button', { name: 'Imagen siguiente' }).click()
+    await expect(viewer.locator('img')).toHaveAttribute('src', await original(second!))
+    await page.keyboard.press('ArrowLeft')
+    await expect(viewer.locator('img')).toHaveAttribute('src', await original(first!))
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('Escape')
+    await expect(viewer).toBeHidden()
+    await expect(second!).toBeFocused()
+    await expect(second!).toBeInViewport()
+  })
+
   test('el vídeo sin portada no pisa el título con el botón a 390px', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(url)

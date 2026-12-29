@@ -271,6 +271,11 @@ dialog[open]::backdrop {
   pointer-events: auto;
 }
 
+/* El visor de capturas (image-viewer.css), casi opaco: la imagen se mira sola. */
+.viewer::backdrop {
+  background: color-mix(in srgb, var(--color-bg) 94%, transparent);
+}
+
 /* La caja: entra subiendo 12px y sale más rápido de lo que entró. --dlg-w es su ancho. Sin hueco
    propio alrededor del contenido, para que un clic en ella sea un clic en el velo. */
 .dlg {
@@ -322,105 +327,12 @@ dialog[open]::backdrop {
   }
 }
 
-/* ---------- captura y visor a pantalla completa (DESIGN.md, Figure) ---------- */
+/* ---------- captura (DESIGN.md, Figure; su visor, en image-viewer.css) ---------- */
 
 .figure__link {
   display: block;
   border-radius: var(--radius-card);
   cursor: zoom-in;
-}
-
-/* El <dialog> ocupa toda la pantalla y es transparente: un clic fuera de la imagen, del pie
-   y del botón cae en él y lo cierra (PageEnhancements). */
-.viewer {
-  --viewer-pad: 1rem;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 4rem var(--viewer-pad) var(--viewer-pad);
-  border: 0;
-  background: transparent;
-  color: var(--color-ink);
-}
-
-@media (min-width: 48rem) {
-  .viewer {
-    --viewer-pad: 2rem;
-  }
-}
-
-.viewer {
-  /* Sigue en la capa superior mientras sale (DESIGN.md, Motion: Dialogs), sin tapar los
-     clics de la página. */
-  pointer-events: none;
-  transition:
-    overlay var(--duration-base) allow-discrete,
-    display var(--duration-base) allow-discrete;
-}
-
-.viewer[open] {
-  display: grid;
-  place-content: center;
-  pointer-events: auto;
-}
-
-.viewer::backdrop {
-  /* Casi opaco: la imagen se mira sola. */
-  background: color-mix(in srgb, var(--color-bg) 92%, transparent);
-}
-
-/* Al cerrarse, la imagen baja y se desvanece en el 70 % de lo que tardó en entrar. */
-.viewer:not([open]) .viewer__figure {
-  opacity: 0;
-  transform: translateY(0.75rem) scale(0.98);
-  transition-duration: var(--duration-base);
-  transition-timing-function: var(--ease-in);
-}
-
-.viewer__close {
-  position: fixed;
-  top: 0.75rem;
-  right: 0.75rem;
-}
-
-.viewer__figure {
-  display: grid;
-  justify-items: center;
-  gap: 0.625rem;
-  transition:
-    opacity var(--duration-slow) var(--ease-out),
-    transform var(--duration-slow) var(--ease-out);
-}
-
-/* El original entero, ajustado a la pantalla: crece hasta llenarla, como mucho al doble de
-   su tamaño, y nunca se recorta. --w y --h son su ancho y su alto (PageEnhancements); el
-   pie se reserva 4rem. */
-.viewer__image {
-  --fit-w: calc(100vw - 2 * var(--viewer-pad));
-  --fit-h: calc(100dvh - 4rem - var(--viewer-pad) - 4rem);
-  width: min(calc(var(--w) * 2px), var(--fit-w), calc(var(--fit-h) * var(--w) / var(--h)));
-  height: auto;
-  aspect-ratio: var(--w) / var(--h);
-  max-width: var(--fit-w);
-  max-height: var(--fit-h);
-  object-fit: contain;
-  border-radius: var(--radius-md);
-  background: var(--color-raised);
-}
-
-.viewer__figure figcaption {
-  max-width: 72ch;
-  font-size: var(--text-sm);
-  text-align: center;
-}
-
-@starting-style {
-  .viewer[open] .viewer__figure {
-    opacity: 0;
-    transform: translateY(0.75rem) scale(0.98);
-  }
 }
 
 /* Colores forzados (Windows en contraste alto): el navegador cambia los fondos por Canvas y la

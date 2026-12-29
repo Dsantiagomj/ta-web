@@ -18,5 +18,7 @@ export const uiStrings = {
       alt ? `Ver imagen a pantalla completa: ${alt}` : 'Ver imagen a pantalla completa',
     viewer: 'Imagen a pantalla completa',
     close: 'Cerrar',
+    previous: 'Imagen anterior',
+    next: 'Imagen siguiente',
   },
 }

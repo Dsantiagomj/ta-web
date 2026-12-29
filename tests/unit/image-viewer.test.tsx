@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { PageEnhancements } from '@/components/game/PageEnhancements'
+import { overThumb } from '@/components/game/viewer-motion'
 
 vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
 
@@ -75,4 +76,54 @@ it('con una tecla modificadora, el enlace abre su destino', async () => {
   await act(async () => void link.dispatchEvent(click))
   expect(stopped).toBe(false)
   expect(dialog()).toBeNull()
+})
+
+const button = (name: string) =>
+  dialog().querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`)!
+const press = (key: string) =>
+  act(async () => void dialog().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })))
+const shown = () => dialog().querySelector('img')!.src
+
+it('pasa a la siguiente y a la anterior con los botones y las flechas', async () => {
+  const [first, second] = document.querySelectorAll<HTMLAnchorElement>('[data-image-viewer]')
+  await open(first!)
+  expect(button('Imagen anterior').getAttribute('aria-disabled')).toBe('true')
+  await act(async () => button('Imagen siguiente').click())
+  expect(shown()).toBe('https://media.test/b.png')
+  expect(button('Imagen siguiente').getAttribute('aria-disabled')).toBe('true')
+  // En la última no hay adónde ir.
+  await press('ArrowRight')
+  expect(shown()).toBe('https://media.test/b.png')
+  await press('ArrowLeft')
+  expect(shown()).toBe('https://media.test/a.png')
+  await press('ArrowRight')
+
+  // Al cerrar, el foco va a la captura que se estaba viendo, no a la que se abrió.
+  await act(async () => button('Cerrar').click())
+  expect(document.activeElement).toBe(second)
+})
+
+it('sin pie, dice lo que el paso cuenta justo antes de la captura', async () => {
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    `<div class="qstep__body"><p>Ve al taller.</p><p>Habla con Ross.</p>
+      <div class="figs"><a href="https://media.test/c.png" data-image-viewer><img src="/c.webp" alt=""></a></div>
+      <p>Vuelve.</p></div>`,
+  )
+  await open(document.querySelector<HTMLAnchorElement>('.figs a')!)
+  expect(dialog().querySelector('figcaption')!.textContent).toBe('Habla con Ross.')
+})
+
+it('la imagen sale justo de encima de su miniatura, recortada como ella', () => {
+  const image = new DOMRect(100, 100, 800, 400)
+  // La miniatura enseña el centro de la imagen, en un cuadrado de 100.
+  const thumb = new DOMRect(0, 0, 100, 100)
+  expect(overThumb(image, thumb, { cover: true, radius: 8 })).toEqual({
+    transform: 'translate(-450px, -250px) scale(0.25)',
+    clipPath: 'inset(0px 200px round 32px)',
+  })
+  expect(overThumb(image, thumb, { cover: false, radius: 0 })).toEqual({
+    transform: 'translate(-450px, -250px) scale(0.125)',
+    clipPath: 'inset(0px 0px round 0px)',
+  })
 })

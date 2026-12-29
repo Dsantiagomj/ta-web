@@ -96,7 +96,7 @@ export const catalogStrings = {
     achievement:
       'La ficha del logro, como en la columna del escritorio: las recompensas (la bolsa se abre), Prerrequisitos y Necesitarás en total en sus grupos (Objetos, Combates y mazmorras, y Otros en una línea; el objeto copia su nombre); y otra con un solo grupo. En el móvil, Prerrequisitos y Necesitarás se pliegan. Las misiones en orden, numeradas: un logro corto en una columna y uno largo en dos; la misión sin guía publicada no es un enlace.',
     image:
-      'Pulsa la captura para verla a pantalla completa; Esc, Cerrar o un clic fuera la cierran. Sin JavaScript abre el archivo.',
+      'Pulsa la captura: crece desde su sitio hasta llenar la pantalla. Las flechas pasan a la siguiente; Esc, Cerrar o un clic fuera la devuelven a su sitio. Sin JavaScript abre el archivo.',
     blocks:
       'Cada bloque que Torre añade en el panel, como se ve en la web, en un marco de 3:2: de aquí salen las miniaturas del selector de bloques (pnpm panel:block-thumbs, en Arcano oscuro). Debajo, el nombre del bloque en el código.',
   },
