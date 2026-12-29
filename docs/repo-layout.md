@@ -114,6 +114,14 @@ Payload custom endpoints, mounted under `/api` by Payload's catch-all route (`se
 - `ScriptForm.tsx`: the form that JavaScript sends, its button and the `ref` that keeps what was typed before React arrives (`docs/agents/design/accounts.md`, Forms that JavaScript sends)
 - The client helpers islands share: `wire-dialog.ts` (`wireDialog`, for a `<dialog className="dlg">` the server renders; React uses `Dialog`), `toast.ts` (`showToast`, the only toast; `prepareToast` leaves its region ready when an island starts), `copy-text.ts` (`copyText`, the only way to the clipboard; the exception is `src/components/almanax/CopyButton.tsx`, which writes inside the click and asks for the toast afterwards, because `/almanax` has no JavaScript to spare), `view-transition.ts` (`smoothUpdate`) and `tilt.ts` (`startTilt`, the tilt toward the mouse of the checklist posters, the Dofus index cards and the metalogros tiles; `DESIGN.md`, Motion)
 
+## `src/components/home/`
+
+The home page (`docs/agents/design/home.md`). One stylesheet, `home.css`, imports the base (`base.css`), the shared pieces (`pieces.css`) and each section's sheet.
+
+- Each section with motion has its folder: the server component, its CSS and a `*-ui.ts` with `start(section)`, which returns how to stop it. `HomeIsland.tsx` is the only island: it imports each `*-ui.ts` when its section, marked `data-home`, comes near the screen. A new section adds its line there.
+- `lineup/` (the checklists), with the fixed cast in `cast.ts` and what each sheet shows from `src/lib/checklists/lineup.ts`.
+- Shared: `tabs-ui.ts` (ARIA tabs), `scene-art.ts` (every file with its size, checked by `tests/unit/home-scene-art.test.ts`), `SceneImg.tsx`, `GoLink.tsx`, `strings.ts`.
+
 ## `src/components/site/`
 
 - The site header and footer (`DESIGN.md`, Layout): `SiteHeader` (its menu in `MenuPanel.tsx`, on desktop, and `MenuSheet.tsx`, on phones, with what both show in `MenuContent.tsx` and `menu-sections.ts`, and the icon wells in `Well.tsx`), the account button (`AccountButton.tsx`, its `AccountMenu.tsx`, `CharacterPicker.tsx` and `Avatar.tsx`, the member it receives in `account-member.ts`, its links in `account-links.ts`, and what it loads for a signed-in visitor in `use-account-start.ts`, `use-page-slots.tsx` and `use-notices.tsx`; see Members and progress), `SiteFooter`, what they link in `nav.ts` (the sections' code part and today's menu; the names, order and visibility come from «Navegación»), and `HeaderIsland`, the client island that opens the menu panels, the phone sheet and the search dialog, and loads the theme picker's logic.
@@ -179,6 +187,7 @@ The Dofus guides from `DESIGN.md` (Dofus guides components): the guide page part
 - `seed-e2e.ts` (`pnpm seed:e2e`: the test guides in `tests/e2e/seed/`, local databases only)
 - `clear-data-cache.ts` (deletes the folders where Next would write its data cache and stored pages, after the test seed; the production server does it on every start, see Revalidate on publish)
 - `build-icons.ts` (the favicon and iOS icon in `src/app/(frontend)/`, from the emblem and the default theme's colors, Amakna)
+- `build-home-scenes.ts <class animations folder>` (one-off: the art of the home page's scenes in `public/img/inicio`: landscapes, maps, characters, classes and the world map, downloaded once from the game data; skips what already exists)
 - `build-block-thumbnails.ts` (`pnpm panel:block-thumbs`: the block picker thumbnails, see Payload rules)
 - `build-game-images.ts` (`pnpm games:images [--upload]`: refreshes the two pools in `src/lib/games/` and the monster drawings from the newest dofusdude release, takes the map captures and the world map from DofusDB, and writes every game image to `tmp/juegos/`; `--upload` sends the missing ones to `juegos/` in the bucket of `S3_*`)
 - `changelog.ts` (`pnpm changelog [<version>]`, see Deploys; its text logic in `changelog-plan.ts` and the merged PRs of a range in `changelog-prs.ts`, both also used by `review-release.ts`)

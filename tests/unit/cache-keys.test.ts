@@ -57,6 +57,7 @@ const lists: Entry[] = [
   { key: ['site-counts'], tags: ['guide-pages'] },
   { key: ['dofus-nav'], tags: ['dofus-guides'] },
   { key: ['checklists'], tags: ['checklists'] },
+  { key: ['home-lineup'], tags: ['checklists', 'checklist-poster', 'data:checklists'] },
   { key: ['checklist-teaser'], tags: ['checklists'] },
   { key: ['page-nav'], tags: ['pages'] },
   { key: ['section-nav'], tags: ['section-pages'] },

@@ -2,9 +2,10 @@ import type { Metadata } from 'next'
 
 import { Areas } from '@/components/home/Areas'
 import { Author } from '@/components/home/Author'
-import { ChecklistsSection } from '@/components/home/ChecklistsSection'
 import { GuideTour } from '@/components/home/GuideTour'
 import { Hero } from '@/components/home/Hero'
+import { HomeIsland } from '@/components/home/HomeIsland'
+import { Lineup } from '@/components/home/lineup/Lineup'
 import { LiveStrip } from '@/components/home/LiveStrip'
 import { JsonLd } from '@/components/site/JsonLd'
 import { communityPlaces, plannerOpen } from '@/components/site/own-pages'
@@ -14,7 +15,7 @@ import { SITE_URL } from '@/lib/site/origin'
 import '@/components/home/home.css'
 
 import {
-  loadChecklistNav,
+  loadHomeLineup,
   loadIndexTexts,
   loadLiveState,
   loadNavigation,
@@ -45,9 +46,9 @@ export const generateStaticParams = noStaticIndex
  */
 export default async function HomePage({ params }: { params: IndexParams }) {
   await onlyIndex(params)
-  const [counts, checklists, { home }, settings, nav, live] = await Promise.all([
+  const [counts, lineup, { home }, settings, nav, live] = await Promise.all([
     loadSiteCounts(),
-    loadChecklistNav(),
+    loadHomeLineup(),
     loadIndexTexts(),
     loadSiteSettings(),
     loadNavigation(),
@@ -66,6 +67,7 @@ export default async function HomePage({ params }: { params: IndexParams }) {
       />
       <LiveStrip live={live} twitch={socials.twitch} />
       <Hero texts={home} notice={visibleNotice(settings.notice, new Date())} />
+      <Lineup sheets={lineup} texts={home.checklists} />
       <Areas
         counts={counts}
         texts={home.areas}
@@ -75,8 +77,8 @@ export default async function HomePage({ params }: { params: IndexParams }) {
         socials={socials}
       />
       <GuideTour texts={home.tour} />
-      <ChecklistsSection checklists={checklists} texts={home.checklists} />
       <Author live={live} texts={home.author} socials={socials} />
+      <HomeIsland />
     </main>
   )
 }

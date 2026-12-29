@@ -34,7 +34,7 @@ const Well = ({ icon, alt = '' }: { icon: GameIconFile; alt?: string }) => {
  * «Una guía para cada misión» (DESIGN.md, Home): cuatro puntos y, al lado, la guía de verdad
  * de «Seis pies bajo tierra» en pequeño, con los mismos números sobre cada parte. Sin
  * JavaScript: los números emparejan cada punto con su parte. Donde hay animaciones ligadas
- * al scroll (home.css), el punto que pasa por el centro de la pantalla enmarca su parte, y
+ * al scroll (base.css), el punto que pasa por el centro de la pantalla enmarca su parte, y
  * pasar el ratón por un punto también; con movimiento reducido, solo los números. El título,
  * la entradilla, los puntos y el botón son de «Portada e índices»; la guía de muestra es un
  * dibujo de la de verdad y sigue aquí.
