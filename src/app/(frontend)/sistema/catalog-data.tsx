@@ -19,6 +19,7 @@ import type {
   QuestHeaderData,
   RichTextState,
 } from '@/lib/guides/page'
+import { routeView } from '@/lib/guides/route-view'
 
 // Contenido real del catálogo: la guía de Torre «Seis pies bajo tierra» (DofusDB 1976),
 // «Entretanto, un renacer» (2420) y el vídeo de «Intoxicación profunda» (1433), con el arte
@@ -271,6 +272,20 @@ export const steps = (prefix: string) => [
     ),
   },
 ]
+
+/** La ruta de esos pasos: Astrub y, con el tercero, un portal a Xelorium. */
+export const route = (prefix: string) =>
+  routeView(
+    [
+      {
+        ...{ step: 0, x: 7, y: -19, world: 1, place: 'Ciudad de Astrub' },
+        ...{ npc: 'Hupe Esse', image: images.npcRight },
+      },
+      { step: 1, x: 3, y: -17, world: 1, place: 'Ciudad de Astrub', npc: 'Luci' },
+      { step: 2, x: 2, y: 7, world: 15, place: 'Caminos del Ayer', scene: images.video },
+    ],
+    { prefix: `${prefix}-` },
+  )!
 
 export const prose =
   'A continuación, dirígete a [1,-17] para hablar con Gasdora. Si te pierdes, el zaap está en [ 5 , -18 ]. Nivel [20] no es una coordenada.'

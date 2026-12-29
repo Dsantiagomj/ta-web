@@ -5,7 +5,7 @@ import { seedChecklists } from './seed/checklists.ts'
 import { seedDofus } from './seed/dofus-guides.ts'
 import { seedGuide } from './seed/guides.ts'
 import { seedPages } from './seed/pages.ts'
-import { FRAME_MAX, frame, gutter } from './frame.ts'
+import { FRAME_MAX, frame, gutter, readingColumn } from './frame.ts'
 
 // Toda la página a lo ancho de la ventana, alineada a la izquierda (Torre, 2026-11-16;
 // DESIGN.md, Layout): ni la cabecera, ni el pie, ni el contenido van en una columna
@@ -280,18 +280,22 @@ test('el texto corrido, los avisos y los consejos no crecen con la columna en un
 })
 
 // El vídeo crece con la fila de capturas hasta dos de 40rem y su hueco (81rem, 1425,6px con
-// la raíz al 110 %): ni pequeño junto a la rejilla ni de margen a margen.
-test('el vídeo de la guía de misión llega a 81rem y no pasa de ahí', async ({ page }) => {
-  await page.setViewportSize({ width: 1920, height: 900 })
+// la raíz al 110 %), y con el mapa de la ruta al lado, hasta el ancho de los pasos.
+test('el vídeo de la guía de misión llena la columna de los pasos, hasta 81rem', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 2560, height: 900 })
   await page.goto(`/${seedGuide.slug}`)
   const video = (await page.locator('.video__frame').first().boundingBox())!
   expect(video.width).toBeCloseTo(81 * 17.6, 0)
-  expect(video.x).toBeCloseTo(frame(1920).left, 0)
-  await page.setViewportSize({ width: 1440, height: 900 })
-  expect((await page.locator('.video__frame').first().boundingBox())!.width).toBeCloseTo(
-    frame(1440).width,
-    0,
-  )
+  expect(video.x).toBeCloseTo(frame(2560).left, 0)
+  for (const width of [1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 })
+    expect((await page.locator('.video__frame').first().boundingBox())!.width).toBeCloseTo(
+      readingColumn(width).width,
+      0,
+    )
+  }
 })
 
 // En la guía de Dofus, junto a la ficha, el vídeo llena la columna de la izquierda, hasta 81rem.

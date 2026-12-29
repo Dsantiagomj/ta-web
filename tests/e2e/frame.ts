@@ -22,3 +22,15 @@ export function frame(width: number) {
   const left = (width - content) / 2
   return { left, right: width - left, width: content }
 }
+
+/**
+ * La columna de los pasos de una guía de misión con ruta (quest-route.pcss): desde 80rem de
+ * ventana (1280px) deja al mapa entre 18.5 y 25rem, con un hueco de 2.5rem.
+ */
+export function readingColumn(width: number) {
+  const { left, width: content } = frame(width)
+  if (width < 1280) return { left, right: left + content, width: content }
+  const map = Math.min(Math.max(18.5 * ROOT, 0.245 * width), 25 * ROOT)
+  const column = content - map - 2.5 * ROOT
+  return { left, right: left + column, width: column }
+}

@@ -8,9 +8,12 @@ import { NextQuestCard } from '@/components/game/NextQuestCard'
 import { QuestDock, QuestEnd } from '@/components/game/QuestDone'
 import { PageEnhancements } from '@/components/game/PageEnhancements'
 import { QuestHeader } from '@/components/game/QuestHeader'
+import { QuestRoute } from '@/components/game/QuestRoute'
 import { ZoneBackground, ZoneTop } from '@/components/game/ZoneBackground'
 import { GuideViewSwitch } from '@/components/game/GuideViewSwitch'
 import { compactNextHref } from '@/lib/guides/compact'
+import { routeView } from '@/lib/guides/route-view'
+import { mediaBaseUrl } from '@/lib/media/base-url'
 import { membersEnabled } from '@/lib/members/flags'
 import {
   guideContent,
@@ -257,7 +260,17 @@ export function QuestGuideView({
   // En compacto, la siguiente misión sigue en compacto.
   const card =
     nextCard && compact ? { ...nextCard, href: compactNextHref(nextCard.href) } : nextCard
-  const content = guideContent(guide)
+  const sections = (
+    <GuideSections
+      content={guideContent(guide)}
+      start={guideStart(guide)}
+      introClassName="quest__intro"
+      outroClassName="quest__outro"
+      foldShots={compact}
+    />
+  )
+  // El mapa con las paradas, al lado de los pasos; en compacto, solo los pasos.
+  const route = compact ? null : routeView(page.route)
   // El final con «Marcar como hecha» y la barra del móvil: solo en la guía completa y con misión.
   const questId = questDofusId(guide)
   const endId = compact ? null : questId
@@ -306,13 +319,13 @@ export function QuestGuideView({
           {/* Las notas de quien tiene sesión (PREM-12): oculto; lo abre la isla del menú de la cuenta. */}
           <div className="qnotes" data-notes={guide.id} hidden />
           {beforeSteps}
-          <GuideSections
-            content={content}
-            start={guideStart(guide)}
-            introClassName="quest__intro"
-            outroClassName="quest__outro"
-            foldShots={compact}
-          />
+          {route ? (
+            <QuestRoute route={route} media={mediaBaseUrl(process.env)}>
+              {sections}
+            </QuestRoute>
+          ) : (
+            sections
+          )}
           {/* El final (propuesta D): «Hecha», la nota y la siguiente misión, en una tarjeta. Sin
               misión de DofusDB no hay nada que marcar: queda la siguiente misión sola. */}
           {endId != null ? (
