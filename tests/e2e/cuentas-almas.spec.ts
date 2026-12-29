@@ -61,6 +61,8 @@ test('con Premium: cuenta las almas hacia arriba y hacia abajo, sigue al volver 
   await expect(card(page).getByRole('checkbox')).toBeChecked()
 
   // El contador pasa axe (contraste y nombres de los botones).
+  // Desde arriba de la página: un botón a medias bajo la barra fija cuenta como demasiado pequeño.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   await page.waitForFunction(() =>
     document
       .getAnimations()
