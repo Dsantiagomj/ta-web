@@ -106,6 +106,7 @@ describe('IdentityCard', () => {
         avatar={null}
         memberSince="2026-12-01T00:00:00Z"
         plan={plan}
+        people={[]}
       />,
     )
     const tag = host.querySelector('.mb-id__plan .mb-tag')

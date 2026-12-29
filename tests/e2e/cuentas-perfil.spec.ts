@@ -142,7 +142,7 @@ test('la imagen de la cuenta: la cabeza del personaje, subir una propia y volver
 }) => {
   const { context, page } = await signedInBrowser(playwright, browser)
   await page.goto('/cuenta/perfil')
-  const card = page.getByRole('complementary', { name: 'Tu tarjeta' })
+  const card = page.locator('.mb-id')
   const header = page.getByRole('button', { name: /^Tu cuenta:/ })
   await expect(card.locator('img')).toHaveAttribute('src', HEAD)
   await expect(card).toContainText(/Miembro desde \p{L}+ de \d{4}/u)
@@ -170,7 +170,7 @@ test('un archivo que no es imagen se rechaza sin salir al servidor', async ({
 }) => {
   const { context, page } = await signedInBrowser(playwright, browser)
   await page.goto('/cuenta/perfil')
-  const card = page.getByRole('complementary', { name: 'Tu tarjeta' })
+  const card = page.locator('.mb-id')
   await card
     .locator('input[type="file"]')
     .setInputFiles({ name: 'notas.txt', mimeType: 'text/plain', buffer: Buffer.from('hola') })
@@ -287,7 +287,7 @@ test('a 390 px las pestañas de la cuenta avisan de que hay más y enseñan la a
   await context.close()
 })
 
-test('un nombre visible de cuarenta caracteres ocupa dos líneas en la tarjeta (UX-12)', async ({
+test('un nombre visible de cuarenta caracteres ocupa tres líneas como mucho junto a la sala (UX-12)', async ({
   playwright,
   browser,
 }) => {
@@ -304,11 +304,11 @@ test('un nombre visible de cuarenta caracteres ocupa dos líneas en la tarjeta (
     await page.goto('/cuenta/perfil')
     const card = page.locator('.mb-id__name')
     await expect(card).toHaveText(name)
-    // Dos líneas como mucho, con el nombre entero en el title.
+    // Tres líneas como mucho, con el nombre entero en el title.
     const lines = await card.evaluate(
       (el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight),
     )
-    expect(Math.round(lines), `a ${width}px`).toBeLessThanOrEqual(2)
+    expect(Math.round(lines), `a ${width}px`).toBeLessThanOrEqual(3)
     await expect(card).toHaveAttribute('title', name)
   }
   await context.close()

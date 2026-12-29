@@ -8,7 +8,6 @@ const sinceFormat = new Intl.DateTimeFormat('es', {
 
 // Textos de la tarjeta de la cuenta y de la imagen de la cuenta (S6, S8).
 export const identityStrings = {
-  cardLabel: 'Tu tarjeta',
   change: 'Cambiar tu imagen',
   imageHeading: 'Tu imagen',
   noteHead:

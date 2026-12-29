@@ -164,115 +164,115 @@
   color: var(--color-ink);
 }
 
-/* ── La cuenta: tarjeta a la izquierda, pestañas a la derecha (S8) ─── */
+/* ── La cuenta: quién eres junto a tu sala, y debajo las pestañas (S8) ─── */
 
 .mb-account {
-  align-items: start;
+  --room-tall: 22rem;
+  --id-wide: clamp(24rem, 33vw, 40rem);
+  padding-block-end: 4.5rem;
+  overflow: clip;
+}
+
+.mb-account__top {
+  position: relative;
+  display: grid;
 }
 
 .mb-account__main {
   display: grid;
-  gap: 1.25rem;
+  gap: 1.75rem;
   min-inline-size: 0;
-}
-
-.mb-account__title {
-  animation: mb-rise var(--duration-enter) var(--ease-out) both;
+  padding-inline: var(--frame-pad);
 }
 
 .mb-id {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.875rem;
-  padding: 1rem;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-float);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem var(--frame-pad) 1.25rem;
   animation: mb-rise var(--duration-enter) var(--ease-out) both;
 }
 
-.mb-id__band,
-.mb-id__mail,
-.mb-id__since {
-  display: none;
+.mb-id__text {
+  display: grid;
+  gap: 0.25rem;
+  min-inline-size: 0;
 }
 
 .mb-id__name {
-  /* Sin hueco para el nombre, la etiqueta del plan baja a su propia línea. */
-  flex: 1 1 8rem;
-  min-inline-size: 0;
-  font: 700 1.25rem / 1.2 var(--font-title);
+  margin: 0;
+  font: 700 clamp(1.75rem, 1.25rem + 1.8vw, 3rem) / 1.05 var(--font-title);
   overflow-wrap: anywhere;
-  /* Dos líneas como mucho; el nombre entero va en el title (UX-12). */
+  text-transform: uppercase;
+  /* Tres líneas como mucho; el nombre entero va en el title (UX-12). */
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.mb-id__plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  margin: 0.25rem 0;
+}
+
+.mb-id__playing {
+  color: var(--color-ink-2);
+  font: 600 var(--text-sm) / 1.4 var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.mb-id__mail,
+.mb-id__since {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
 }
 
 .mb-id .mb-avatar-pick__msg {
-  flex-basis: 100%;
+  grid-column: 1 / -1;
   text-align: start;
 }
 
-@media (min-width: 52rem) {
-  .mb-account {
-    grid-template-columns: 17rem minmax(0, 1fr);
-    column-gap: 2.5rem;
-  }
-
-  .mb-id {
-    position: sticky;
-    inset-block-start: 1.5rem;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    overflow: hidden;
-    padding: 0 1.25rem 1.5rem;
-    text-align: center;
-  }
-
-  .mb-id__band {
-    display: block;
-    align-self: stretch;
-    block-size: 5.5rem;
-    margin-inline: -1.25rem;
-    background:
-      linear-gradient(180deg, transparent 40%, var(--color-surface)),
-      url('/img/inicio/astrub-800.webp') center 30% / cover;
-  }
-
+/* En el móvil la imagen pisa el borde de la sala. */
+@media (max-width: 47.99rem) {
   .mb-id .mb-avatar-pick {
-    margin-block: -2.5rem 0.5rem;
+    margin-block-start: -2.5rem;
   }
 
   .mb-id .mb-pic {
     background: var(--color-surface);
   }
+}
 
-  .mb-id__name {
-    flex: none;
+@media (min-width: 64rem) {
+  .mb-account__top {
+    align-items: center;
+    min-block-size: var(--room-tall);
   }
 
-  .mb-id__mail,
-  .mb-id__since {
-    display: block;
-    color: var(--color-muted);
-    font-size: 0.8125rem;
-    overflow-wrap: anywhere;
+  .mb-id {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 0.875rem;
+    inline-size: calc(var(--id-wide) + 4rem);
+    padding: 1.25rem 3.5rem 1.25rem var(--frame-pad);
   }
 
-  .mb-id__since {
-    align-self: stretch;
-    margin-block-start: 0.75rem;
-    padding-block-start: 0.75rem;
-    border-block-start: 1px solid var(--color-line);
+  .mb-account__main {
+    margin-block-start: 0.5rem;
   }
+}
 
-  .mb-id .mb-avatar-pick__msg {
-    text-align: center;
+@media (min-width: 100rem) {
+  .mb-account {
+    --room-tall: 26rem;
   }
 }
 

@@ -28,7 +28,10 @@ const recentKey: StoredKey<string[]> = {
 const SEARCH_FROM = 5
 /** Cuántos caben en «Recientes», contando el activo. */
 const RECENT_MAX = 3
-/** Cuántos se guardan: los que enseña la guía en «Últimos con los que jugaste» (play-select.ts). */
+/**
+ * Cuántos se guardan, los de un grupo de Dofus: los que enseñan la guía en «Últimos con los que
+ * jugaste» (play-select.ts) y la sala de /cuenta (room/party.ts).
+ */
 export const RECENT_KEPT = 8
 /** Con cuántos personajes, repartidos en varios servidores, cada servidor se pliega en una fila. */
 const FOLD_FROM = 17
