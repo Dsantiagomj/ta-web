@@ -219,6 +219,14 @@ describe('QuestHeader', () => {
     )
   })
 
+  it('una misión que se repite lo dice al lado del nivel', () => {
+    const header = (repeats?: 'daily' | 'weekly') =>
+      html(<QuestHeader title="x" data={{ ...data, meta: { level: 20, repeats } }} />)
+    expect(header('daily')).toContain('<span class="qhead__repeat">Diaria</span></p>')
+    expect(header('weekly')).toContain('<span class="qhead__repeat">Semanal</span></p>')
+    expect(header()).not.toContain('qhead__repeat')
+  })
+
   it('el PNJ: su render a la derecha, el de la izquierda en el móvil, y su nombre como texto', () => {
     const markup = html(<QuestHeader title="x" data={data} />)
     expect(markup).toContain('data-giver=""')

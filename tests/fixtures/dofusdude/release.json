@@ -112,6 +112,7 @@
       "levelMin": 155,
       "levelMax": 155,
       "categoryId": 10,
+      "repeatType": 0,
       "startCriterion": "Ps=2&Pa=64&PL>149&Qf=308",
       "startPosition": {
         "Array": [
@@ -132,6 +133,7 @@
       "levelMin": 110,
       "levelMax": 110,
       "categoryId": 26,
+      "repeatType": 0,
       "startCriterion": "PL>19&PO=9460",
       "startPosition": {
         "Array": [
@@ -152,6 +154,7 @@
       "levelMin": 140,
       "levelMax": 150,
       "categoryId": 4,
+      "repeatType": 0,
       "startCriterion": "Qa=1657&Qo>10011",
       "startPosition": {
         "Array": [
@@ -172,6 +175,7 @@
       "levelMin": 160,
       "levelMax": 160,
       "categoryId": 38,
+      "repeatType": 0,
       "startCriterion": "Qf=1709",
       "startPosition": {
         "Array": [
@@ -192,6 +196,7 @@
       "levelMin": 15,
       "levelMax": 15,
       "categoryId": 3,
+      "repeatType": 0,
       "startCriterion": "PL>9",
       "startPosition": {
         "Array": [
@@ -212,6 +217,7 @@
       "levelMin": 170,
       "levelMax": 170,
       "categoryId": 11,
+      "repeatType": 0,
       "startCriterion": "PL>149&Qf=2149",
       "startPosition": {
         "Array": [

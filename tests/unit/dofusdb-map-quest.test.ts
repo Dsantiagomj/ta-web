@@ -26,6 +26,7 @@ describe('mapQuest', () => {
       levelMax: 200,
       categoryId: 26,
       startCriterion: 'PL>19',
+      repeats: null,
       startPositions: [
         { npcId: 1545, npcName: 'Paco Dekarbón', mapId: 66062340, x: -30, y: -84, subAreaId: null },
       ],

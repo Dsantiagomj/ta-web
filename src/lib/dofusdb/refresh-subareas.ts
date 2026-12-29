@@ -17,6 +17,7 @@ interface MappedSubArea {
   name: string
   areaDofusId: number | null
   areaName: string | null
+  worldId: number | null
 }
 
 /** Lo que el script escribe en una subzona, salvo la fecha de refresco. */
@@ -26,6 +27,7 @@ function stored(doc: Subarea): MappedSubArea {
     name: doc.name,
     areaDofusId: doc.areaDofusId ?? null,
     areaName: doc.areaName ?? null,
+    worldId: doc.worldId ?? null,
   }
 }
 
@@ -45,6 +47,7 @@ export async function refreshSubAreas(
     name: spanish(raw.name) ?? `Subzona ${raw.id}`,
     areaDofusId: raw.areaId ?? null,
     areaName: raw.areaId == null ? null : (areas.get(raw.areaId) ?? null),
+    worldId: raw.worldId ?? null,
   }))
   const { counts } = await refreshCatalog<MappedSubArea, Subarea>(
     payload,

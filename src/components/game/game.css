@@ -146,6 +146,17 @@
   color: var(--color-ink-2);
 }
 
+/* «Diaria» o «Semanal», al final del subtítulo. */
+.qhead__repeat {
+  display: inline-block;
+  margin-left: 0.25rem;
+  padding: 0.125rem 0.625rem;
+  border-radius: 1rem;
+  background: var(--color-raised);
+  color: var(--color-ink);
+  font: 700 var(--text-sm) / 1.4 var(--font-ui);
+}
+
 /* «Actualizado el 18 de noviembre de 2026», bajo el subtítulo (DESIGN.md, Updated date): la
    fecha en que Torre cambió la página, pequeña y apagada. Sin subtítulo, bajo el título. */
 .qhead__updated {
