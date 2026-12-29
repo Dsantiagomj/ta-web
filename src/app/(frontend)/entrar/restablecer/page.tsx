@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 
-import { AuthFrame } from '@/components/members/entrar/AuthFrame'
 import { ResetRequestForm } from '@/components/members/entrar/ResetRequestForm'
 import {
   parseNext,
@@ -21,9 +20,5 @@ export default async function RestablecerPage({
 }) {
   const { next, hasNext, raw } = parseNext((await searchParams).next)
   await redirectIfSignedIn(raw)
-  return (
-    <AuthFrame narrow="reset">
-      <ResetRequestForm siteKey={turnstileSiteKey(process.env)} next={next} hasNext={hasNext} />
-    </AuthFrame>
-  )
+  return <ResetRequestForm siteKey={turnstileSiteKey(process.env)} next={next} hasNext={hasNext} />
 }

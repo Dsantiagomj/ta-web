@@ -10,6 +10,7 @@ import { entrarStrings as s } from './entrar-strings'
 import { FormAlert, StatusNote } from './fields'
 import { ENTRAR, withNext } from './links'
 import { forgetEmail, recalledEmail } from './pending-email'
+import { useScene } from './scene/scene-context'
 import { useTurnstile } from './turnstile'
 
 const noSubscription = () => () => {}
@@ -32,6 +33,7 @@ interface CheckEmailProps {
  */
 export function CheckEmail({ next, hasNext, siteKey, beta }: CheckEmailProps) {
   const captcha = useTurnstile(siteKey)
+  const scene = useScene()
   const title = useRef<HTMLHeadingElement>(null)
   // El servidor no conoce la dirección (está en `sessionStorage`): llega al hidratar.
   const email = useSyncExternalStore(noSubscription, recalledEmail, serverEmail)
@@ -76,6 +78,7 @@ export function CheckEmail({ next, hasNext, siteKey, beta }: CheckEmailProps) {
       return
     }
     setSent(true)
+    scene({ type: 'bring' })
     setSeconds(RESEND_WAIT_SECONDS)
   }
 

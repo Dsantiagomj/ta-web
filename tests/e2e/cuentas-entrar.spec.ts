@@ -458,3 +458,78 @@ test.describe('accesibilidad', () => {
     await close()
   })
 })
+
+test.describe('la escena de al lado', () => {
+  test('es decorativa, cambia con la pantalla y no mira mientras se escribe la contraseña', async ({
+    browser,
+  }) => {
+    const { page, close } = await newPage(browser)
+    await page.goto('/entrar')
+    const scene = page.locator('.mb-auth__scene')
+    await expect(scene).toHaveAttribute('aria-hidden', 'true')
+    await expect(scene.locator('a, button, input, [tabindex]')).toHaveCount(0)
+    await expect(scene).toContainText('Alto ahí. ¿Quién eres?')
+
+    await page.getByLabel('Contraseña', { exact: true }).focus()
+    await expect(scene.locator('.en-scene--away')).toBeVisible()
+    await page.getByRole('button', { name: /^Mostrar/ }).click()
+    await expect(scene.locator('.en-scene--away')).toHaveCount(0)
+
+    // El marco es de la layout: sigue siendo el mismo al pasar de pantalla.
+    await scene.evaluate((node) => node.setAttribute('data-same', ''))
+    await page.getByRole('link', { name: 'Crea una' }).click()
+    await expect(heading(page)).toHaveText('Crear cuenta')
+    await expect(page.locator('.mb-auth__scene[data-same]')).toBeVisible()
+    await expect(scene.locator('.en-scene--temple')).toBeVisible()
+    await expect(scene.locator('.en-scene--gate')).toHaveCount(0)
+    await close()
+  })
+
+  test('una clave mala se nota en la escena; la buena no espera por ella', async ({
+    browser,
+    playwright,
+  }) => {
+    const email = await registerVerified(await newClient(playwright))
+    const { page, close } = await newPage(browser)
+    await signInThroughUi(page, email, 'esta-no-es-la-clave', '/entrar?next=/tablero')
+    const scene = page.locator('.mb-auth__scene')
+    await expect(scene).toContainText('Con esos datos no puedo abrirte.')
+
+    // La página siguiente se pide en cuanto el servidor dice que sí, con la escena cruzando.
+    // Playwright no lee una página que ya navega: lo apunta ella y se mira al llegar.
+    await scene.evaluate((node) => {
+      new MutationObserver(() => {
+        if (node.querySelector('.en-arrival--on')) sessionStorage.setItem('cruza', 'sí')
+      }).observe(node, { subtree: true, attributes: true, childList: true })
+    })
+    await page.route(`${ORIGIN}/tablero`, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      await route.continue()
+    })
+    await fillField(page, 'Contraseña', GOOD_PASSWORD)
+    await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+    await expect(page).toHaveURL(`${ORIGIN}/tablero`)
+    expect(await page.evaluate(() => sessionStorage.getItem('cruza'))).toBe('sí')
+    await close()
+  })
+
+  test('en cualquier ancho cabe, y «Crear cuenta» se ve sin bajar en un portátil', async ({
+    browser,
+  }) => {
+    const { page, close } = await newPage(browser)
+    for (const width of [320, 390, 768, 1024, 1440, 2560]) {
+      await page.setViewportSize({ width, height: 900 })
+      for (const path of ['/entrar', '/entrar/registro']) {
+        await page.goto(path)
+        await expect(page.locator('.mb-auth__scene')).toBeVisible()
+        const extra = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        )
+        expect(extra, `${path} a ${width}`).toBeLessThanOrEqual(0)
+      }
+      if (width < 1024) continue
+      await expect(page.getByRole('button', { name: 'Crear cuenta' })).toBeInViewport({ ratio: 1 })
+    }
+    await close()
+  })
+})

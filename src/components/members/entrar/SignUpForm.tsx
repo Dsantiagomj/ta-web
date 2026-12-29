@@ -17,8 +17,9 @@ import { Field, FormAlert, PasswordField, StatusNote, focusFirstInvalid } from '
 import { ENTRAR, withNext } from './links'
 import { rememberEmail } from './pending-email'
 import { Providers } from './providers'
+import { useScene } from './scene/scene-context'
 import { useTurnstile } from './turnstile'
-import { emailError, newPasswordError } from './validation'
+import { emailError, meetsLength, newPasswordError } from './validation'
 
 interface SignUpFormProps {
   next: string
@@ -48,6 +49,7 @@ export function SignUpForm({
   gift = false,
 }: SignUpFormProps) {
   const router = useRouter()
+  const scene = useScene()
   const form = useRef<HTMLFormElement>(null)
   const captcha = useTurnstile(siteKey)
   const [email, setEmail] = useState('')
@@ -70,6 +72,12 @@ export function SignUpForm({
     if (closedNow) note.current?.focus()
   }, [closedNow])
 
+  const lit = [!!email && !emailError(email), meetsLength(password), accepted].filter(
+    Boolean,
+  ).length
+  // Sincroniza con la escena, que vive en el marco: un cierre de la puerta por cada dato bien puesto.
+  useEffect(() => scene({ type: 'light', lit }), [scene, lit])
+
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (pending) return
@@ -81,6 +89,7 @@ export function SignUpForm({
     setErrors(found)
     setFailure(undefined)
     if (found.email || found.password || found.terms) {
+      scene({ type: 'fail', line: s.scene.missing })
       focusFirstInvalid(form.current)
       return
     }
@@ -90,6 +99,7 @@ export function SignUpForm({
     const { token, failed } = await captcha.take()
     setChecking(false)
     if (failed) {
+      scene({ type: 'fail', line: s.scene.failed })
       setFailure(authStrings.captchaFailed)
       setPending(false)
       return
@@ -109,6 +119,7 @@ export function SignUpForm({
       // La cuenta ya existe, aunque falte verificar el correo.
       track('signup_done', { method: 'email' })
       rememberEmail(email.trim())
+      scene({ type: 'pass' })
       router.push(withNext(ENTRAR.checkEmail, carried))
       return
     }
@@ -117,6 +128,7 @@ export function SignUpForm({
       return
     }
     const names = providerNames(providers)
+    scene({ type: 'fail', line: result.status === 429 ? s.scene.slowDown : s.scene.failed })
     setFailure(result.status === 429 && names ? s.signUp.busy(names) : result.message)
     setPending(false)
   }
@@ -124,7 +136,6 @@ export function SignUpForm({
   return (
     <>
       <header className="mb-head">
-        <p className="mb-eyebrow">{s.eyebrow}</p>
         <h1 className="mb-title" tabIndex={-1}>
           {s.signUp.title}
         </h1>
@@ -201,6 +212,11 @@ export function SignUpForm({
           {s.signUp.enter}
         </Link>
       </p>
+      <ul className="mb-facts">
+        {s.signUpFacts.map((fact) => (
+          <li key={fact}>{fact}</li>
+        ))}
+      </ul>
     </>
   )
 }

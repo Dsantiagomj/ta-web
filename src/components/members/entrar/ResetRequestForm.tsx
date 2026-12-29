@@ -10,6 +10,7 @@ import { postAuth } from './entrar-api'
 import { entrarStrings as s } from './entrar-strings'
 import { Field, FormAlert, focusFirstInvalid, useSwap } from './fields'
 import { ENTRAR, withNext } from './links'
+import { useScene } from './scene/scene-context'
 import { useTurnstile } from './turnstile'
 import { emailError } from './validation'
 
@@ -24,6 +25,7 @@ export function ResetRequestForm({ siteKey, next, hasNext }: ResetRequestFormPro
   const swap = useSwap<'form' | 'sent'>('form')
   const form = useRef<HTMLFormElement>(null)
   const captcha = useTurnstile(siteKey)
+  const scene = useScene()
   const [email, setEmail] = useState('')
   const [error, setError] = useState<string>()
   const [failure, setFailure] = useState<string>()
@@ -37,6 +39,7 @@ export function ResetRequestForm({ siteKey, next, hasNext }: ResetRequestFormPro
     setError(found)
     setFailure(undefined)
     if (found) {
+      scene({ type: 'fail', line: s.scene.missing })
       focusFirstInvalid(form.current)
       return
     }
@@ -44,6 +47,7 @@ export function ResetRequestForm({ siteKey, next, hasNext }: ResetRequestFormPro
     const { token, failed } = await captcha.take()
     if (failed) {
       setFailure(authStrings.captchaFailed)
+      scene({ type: 'fail', line: s.scene.failed })
       setPending(false)
       return
     }
@@ -55,9 +59,11 @@ export function ResetRequestForm({ siteKey, next, hasNext }: ResetRequestFormPro
     setPending(false)
     if (!result.ok) {
       setFailure(result.message)
+      scene({ type: 'fail', line: s.scene.failed })
       return
     }
     swap.go('sent')
+    scene({ type: 'go', scene: 'mailbox', line: s.scene.lookMail })
   }
 
   return (
@@ -65,7 +71,6 @@ export function ResetRequestForm({ siteKey, next, hasNext }: ResetRequestFormPro
       {swap.state === 'form' ? (
         <div key="form" className={swap.className}>
           <header className="mb-head">
-            <p className="mb-eyebrow">{s.eyebrow}</p>
             <h1 className="mb-title" tabIndex={-1}>
               {s.reset.title}
             </h1>
@@ -108,7 +113,6 @@ export function ResetRequestForm({ siteKey, next, hasNext }: ResetRequestFormPro
       ) : (
         <div key="sent" className={swap.className}>
           <header className="mb-head">
-            <p className="mb-eyebrow">{s.eyebrow}</p>
             <h1 className="mb-title" tabIndex={-1}>
               {s.reset.sentTitle}
             </h1>
