@@ -6,8 +6,8 @@ import { dofusIndexStrings } from '@/lib/dofus-guides/strings'
 import { dofusIndexIslandStrings } from '@/components/dofus/index-island-strings'
 
 // /guias-dofus sale cerca de su presupuesto de 155 KB de JavaScript (DESIGN.md, Performance
-// budgets). La isla del índice solo necesita filtrar tarjetas, inclinarlas y unas pocas
-// frases: lo que importa, también de forma indirecta, viaja con ella. Importaba los textos de
+// budgets). La isla del índice solo necesita cambiar la escena, filtrar tarjetas y unas
+// pocas frases: lo que importa, también de forma indirecta, viaja con ella. Importaba los textos de
 // todas las guías de Dofus (los del panel incluidos), los de logros y metalogros y la
 // configuración de tamaños de imagen de Payload.
 
@@ -44,11 +44,14 @@ function closure(entry: string): string[] {
 }
 
 describe('la isla del índice de las guías de Dofus', () => {
-  it('solo arrastra el filtro, la inclinación, la transición y sus textos', () => {
-    expect(closure('src/components/dofus/DofusIndexIsland.tsx')).toEqual([
-      'src/components/dofus/DofusIndexIsland.tsx',
+  it('solo arrastra la escena, el filtro, la transición y sus textos', () => {
+    expect(closure('src/components/dofus/DofusExplorer.tsx')).toEqual([
+      'src/components/dofus/DofusExplorer.tsx',
+      'src/components/dofus/DofusScene.tsx',
       'src/components/dofus/index-island-strings.ts',
-      'src/components/ui/tilt.ts',
+      'src/components/dofus/trail.ts',
+      'src/components/site/icons.tsx',
+      'src/components/ui/cx.ts',
       'src/components/ui/view-transition.ts',
       'src/lib/dofus-guides/index-search.ts',
     ])

@@ -43,7 +43,8 @@ const page = () => {
       ]}
     />,
   )
-  const card = '<li class="dcard-cell" data-q="5 6,7"><a class="dcard" href="/d">D</a></li>'
+  const card =
+    '<li class="dgal__cell" data-q="5 6,7"><a href="/d"><span class="dgal__txt">D</span></a></li>'
   document.body.innerHTML = guide + list + `<ul>${card}</ul>`
 }
 
@@ -325,13 +326,13 @@ describe('el índice de Dofus', () => {
   it('cada tarjeta dice cuánto llevas: «50 %», y «Completo» con todo', async () => {
     seed({ 7: { o: 'done', at: 1 } })
     await start()
-    const bar = document.querySelector<HTMLElement>('.dcard__done')!
-    expect(bar.querySelector('.dcard__done-p')!.textContent).toBe('50 %')
+    const bar = document.querySelector<HTMLElement>('.dgal__done')!
+    expect(bar.querySelector('.dgal__done-p')!.textContent).toBe('50 %')
     expect(bar.getAttribute('aria-label')).toBe('50 % de sus misiones hechas')
     expect(bar.style.getPropertyValue('--ratio')).toBe('0.5')
 
     guideButton().click()
-    expect(bar.querySelector('.dcard__done-p')!.textContent).toBe('Completo')
+    expect(bar.querySelector('.dgal__done-p')!.textContent).toBe('Completo')
   })
 })
 

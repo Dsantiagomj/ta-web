@@ -143,12 +143,15 @@ async function readPartLinks(payload: Payload, parts: readonly PartDoc[]) {
 }
 
 /**
- * Lo que se hace para conseguir cada Dofus publicado y su checklist, por su ID (dofusSteps): el
- * camino del índice. Una lectura para todos, no una por Dofus. Como un visitante.
+ * Lo que se hace para conseguir cada Dofus publicado (dofusSteps), el camino del índice, y la
+ * checklist de cada uno, publicado o no, por su ID. Una lectura para todos, no una por Dofus.
+ * Como un visitante.
  */
-export async function readDofusSteps(payload: Payload): Promise<Map<number, DofusSteps>> {
+export async function readDofusSteps(
+  payload: Payload,
+): Promise<{ steps: Map<number, DofusSteps>; checklists: Map<number, string> }> {
   // Sin select, como readDofusQuestRows. Con depth 0, las partes solo traen IDs.
-  const [{ docs }, checklists] = await Promise.all([
+  const [{ docs }, listed] = await Promise.all([
     payload.find({
       collection: 'dofus-guides',
       where: { state: { equals: 'published' } },
@@ -171,24 +174,20 @@ export async function readDofusSteps(payload: Payload): Promise<Map<number, Dofu
     docs.flatMap((doc) => (doc.parts ?? []) as PartDoc[]),
   )
   // La primera en el orden de Torre, como en su página.
-  const checklistOf = new Map<number, string>()
-  for (const { slug, dofusGuide } of checklists.docs) {
+  const checklists = new Map<number, string>()
+  for (const { slug, dofusGuide } of listed.docs) {
     const id = relationId(dofusGuide)
-    if (id !== null && !checklistOf.has(id)) checklistOf.set(id, slug)
+    if (id !== null && !checklists.has(id)) checklists.set(id, `/${slug}`)
   }
-  return new Map(
+  const steps = new Map(
     docs.map((doc) => {
       const parts = (doc.parts ?? []) as PartDoc[]
-      const checklist = checklistOf.get(doc.id)
-      return [
-        doc.id,
-        {
-          ...dofusSteps(partViews({ ...links, givers: new Map(), guide: { parts } }), doc.slug),
-          ...(checklist && { checklist: `/${checklist}` }),
-        },
-      ]
+      const checklist = checklists.get(doc.id)
+      const own = dofusSteps(partViews({ ...links, givers: new Map(), guide: { parts } }), doc.slug)
+      return [doc.id, { ...own, ...(checklist && { checklist }) }]
     }),
   )
+  return { steps, checklists }
 }
 
 /**

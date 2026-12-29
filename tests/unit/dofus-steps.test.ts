@@ -132,13 +132,14 @@ describe('readDofusSteps', () => {
         docs: docs[collection] ?? [],
       }),
     )
-    const steps = await readDofusSteps({ find } as unknown as Payload)
+    const { steps, checklists } = await readDofusSteps({ find } as unknown as Payload)
     expect(steps.get(1)).toEqual({
       title: 'Una sola misión',
       steps: [{ name: 'La guía', href: '/guia' }],
       more: 0,
     })
     expect(steps.get(3)).toMatchObject({ title: 'El logro', checklist: '/checklist-tres' })
+    expect([...checklists]).toEqual([[3, '/checklist-tres']])
     const reads = find.mock.calls.map(([args]) => [args.collection, args.overrideAccess])
     expect(reads.filter(([, overrideAccess]) => overrideAccess !== false)).toEqual([])
     expect(reads.length).toBeLessThan(10)

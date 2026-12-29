@@ -31,7 +31,7 @@ import { VideoFacade } from '@/components/game/VideoFacade'
 import { ZoneBackground } from '@/components/game/ZoneBackground'
 import { DofusBody, DofusParts, DofusSheet } from '@/components/dofus/DofusGuideParts'
 import { Windows } from '@/components/checklists/windows/Windows'
-import { DofusCards } from '@/components/dofus/DofusIndex'
+import { DofusGallery, DofusSoon } from '@/components/dofus/DofusGallery'
 import { CopyIcon } from '@/components/game/icons'
 import { Amount } from '@/components/ui/Amount'
 import { Button, ButtonLink } from '@/components/ui/Button'
@@ -67,7 +67,7 @@ import {
   dofusAchievementView,
   checklistCards,
   checklistTeaserCard,
-  dofusCards,
+  dofusIndex,
   cityLists,
   dofusNeeds,
   dofusPrerequisites,
@@ -375,8 +375,9 @@ export function CatalogSection({ theme, mode }: { theme: Theme; mode: Mode }) {
 
           <Group name="dofus" note={s.notes.dofus} wide>
             <div className="dg-page grid w-full gap-6">
-              <div className="dg-index !p-0">
-                <DofusCards cards={dofusCards} />
+              <div className="dofus-index">
+                <DofusGallery dofus={dofusIndex.dofus} />
+                <DofusSoon dofus={dofusIndex.soon} />
               </div>
               {/* La ficha, al ancho de su columna del escritorio. */}
               <div className="w-full max-w-80">

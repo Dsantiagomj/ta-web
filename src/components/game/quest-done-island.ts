@@ -11,7 +11,7 @@
 // - Sus prerrequisitos: `li.row[data-q]` en `.qhead__facts`, la marca de los ya hechos.
 // - Un logro y una guía de Dofus: `li.lq__item[data-q]`, un círculo por fila, y «3 de 10
 //   misiones hechas» sobre cada lista.
-// - El índice de Dofus: `.dcard-cell[data-q]`, la barra de cuánto llevas.
+// - El índice de Dofus: `.dgal__cell[data-q]`, la barra de cuánto llevas.
 // - El índice de metalogros: `.mt-who`, los logros completos. Va en su propio trozo, que solo
 //   baja esa página (src/components/achievement/metalogros-progress.ts).
 //
@@ -184,12 +184,12 @@ export function startQuestDone(): void {
         row.append(button)
       }
     }
-    for (const cell of document.querySelectorAll<HTMLElement>('.dcard-cell[data-q]')) {
-      const card = cell.querySelector('.dcard')
-      if (!card || card.querySelector('.dcard__done')) continue
+    for (const cell of document.querySelectorAll<HTMLElement>('.dgal__cell[data-q]')) {
+      const card = cell.querySelector('.dgal__txt')
+      if (!card || card.querySelector('.dgal__done')) continue
       const bar = document.createElement('span')
-      bar.className = 'dcard__done'
-      bar.innerHTML = '<span class="dcard__done-bar"></span><span class="dcard__done-p"></span>'
+      bar.className = 'dgal__done'
+      bar.innerHTML = '<span class="dgal__done-bar"></span><span class="dgal__done-p"></span>'
       card.append(bar)
     }
   }
@@ -267,16 +267,16 @@ export function startQuestDone(): void {
       const sum = list.previousElementSibling
       if (sum?.classList.contains('lq-sum')) fillSummary(sum as HTMLElement, count, rows.length)
     }
-    for (const cell of document.querySelectorAll<HTMLElement>('.dcard-cell[data-q]')) {
+    for (const cell of document.querySelectorAll<HTMLElement>('.dgal__cell[data-q]')) {
       const rows = cardRows(cell.dataset.q!)
       const count = rows.filter(done).length
       const pct = Math.round((count / rows.length) * 100)
-      const bar = cell.querySelector<HTMLElement>('.dcard__done')
+      const bar = cell.querySelector<HTMLElement>('.dgal__done')
       if (!bar) continue
       bar.style.setProperty('--ratio', String(count / rows.length))
       bar.setAttribute('aria-label', s.cardLabel(pct))
       bar.setAttribute('role', 'img')
-      bar.querySelector('.dcard__done-p')!.textContent = pct === 100 ? s.complete : s.percent(pct)
+      bar.querySelector('.dgal__done-p')!.textContent = pct === 100 ? s.complete : s.percent(pct)
     }
   }
 

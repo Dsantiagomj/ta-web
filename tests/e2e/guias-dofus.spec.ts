@@ -1,10 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-import { contrastRatio } from '../../src/lib/theme/contrast.ts'
 import { MODES, THEMES } from '../../src/lib/theme/theme.ts'
 import { computedContrast } from './colors.ts'
-import { visualLines } from './meta-lines.ts'
 import { seedAchievement as logro } from './seed/achievements.ts'
 import { seedDofus as dofus } from './seed/dofus-guides.ts'
 import { seedChecklists } from './seed/checklists.ts'
@@ -14,13 +12,6 @@ import { seedGuide } from './seed/guides.ts'
 // scripts/seed-e2e.ts: el Dofus Ocre completo, el Dofawa sin logros y el Jyfus En preparación.
 // Todo lo que se ve sale de la colección dofus-guides y de su índice.
 
-/** «rgb(209, 139, 35)» → «#d18b23». */
-const rgbHex = (rgb: string) =>
-  `#${(rgb.match(/\d+/g) ?? [])
-    .slice(0, 3)
-    .map((channel) => Number(channel).toString(16).padStart(2, '0'))
-    .join('')}`
-
 async function axe(page: Page) {
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -29,7 +20,12 @@ async function axe(page: Page) {
 }
 
 test.describe('índice de las guías de Dofus', () => {
-  test('pinta el título, la entradilla de Torre y una tarjeta por Dofus, en su orden', async ({
+  const scene = (page: Page) => page.locator('.dscene')
+  const cards = (page: Page) => page.locator('.dgal__list > li:visible')
+  const searchbox = (page: Page) =>
+    page.getByRole('searchbox', { name: 'Buscar un Dofus por su nombre' })
+
+  test('pinta el título, la entradilla de Torre, los que tienen guía y los que están en camino', async ({
     page,
   }) => {
     const response = await page.goto('/guias-dofus')
@@ -37,52 +33,111 @@ test.describe('índice de las guías de Dofus', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Guías de Dofus' })).toBeVisible()
     await expect(page.getByText(dofus.index.intro)).toBeVisible()
     // Ninguna cifra en el título ni en la entradilla.
-    await expect(page.locator('.dg-hero')).not.toContainText(/\d+ (guías|Dofus)/)
+    await expect(page.locator('.dhead')).not.toContainText(/\d+ (guías|Dofus)/)
 
-    const cards = page.locator('[data-dofus-grid] > li')
-    await expect(cards).toHaveCount(3)
-    await expect(cards.nth(0)).toContainText(dofus.dofawa.name)
-    await expect(cards.nth(2).getByRole('link')).toHaveAttribute('href', `/${dofus.ocre.slug}`)
-    await expect(cards.nth(2)).toContainText(dofus.ocre.meta)
-    await expect(cards.nth(2)).toContainText(dofus.ocre.tag)
-    // Un Dofus En preparación se ve apagado y sin enlace.
-    await expect(cards.nth(1).getByRole('link')).toHaveCount(0)
-    await expect(cards.nth(1).locator('[aria-disabled="true"]')).toContainText('En preparación')
-    // La etiqueta es una píldora pequeña, no texto suelto del tamaño del nombre.
-    const tag = cards.nth(1).getByText('En preparación', { exact: true })
-    // 22px y 11px a la raíz de 16px; en el escritorio (1280px), la raíz es el 110 %.
-    expect((await tag.boundingBox())!.height).toBeCloseTo(22 * 1.1, 0)
-    await expect(tag).toHaveCSS('font-size', '12.1px')
+    // En el orden de Torre.
+    await expect(cards(page)).toHaveCount(2)
+    await expect(cards(page).nth(0)).toContainText(dofus.dofawa.name)
+    await expect(cards(page).nth(1).getByRole('link')).toHaveAttribute(
+      'href',
+      `/${dofus.ocre.slug}`,
+    )
+    await expect(cards(page).nth(1)).toContainText(dofus.ocre.tag)
+    // Un Dofus sin guía va aparte y sin enlace.
+    const soon = page.getByRole('region', { name: 'En camino' })
+    await expect(soon).toContainText(dofus.jyfus.name)
+    await expect(soon.getByRole('link')).toHaveCount(0)
   })
 
-  test('el filtro y la búsqueda dejan solo los que encajan y lo dicen', async ({ page }) => {
+  test('al elegir un huevo, la escena enseña sus misiones en orden y lleva a su guía', async ({
+    page,
+  }) => {
     await page.goto('/guias-dofus')
-    const cards = page.locator('[data-dofus-grid] > li:visible')
-    const status = page.getByRole('status')
-    await expect(status).toHaveText('')
+    // Sin el Dofus Vulbis, abre el primero de Torre.
+    await expect(scene(page).getByRole('heading', { level: 2 })).toHaveText(dofus.dofawa.name)
 
-    await page.getByRole('button', { name: 'Primordiales' }).click()
-    await expect(page.getByRole('button', { name: 'Primordiales' })).toHaveAttribute(
+    const row = page.getByRole('toolbar', { name: 'Elegir un Dofus' })
+    await row.getByRole('button', { name: dofus.ocre.name }).click()
+    await expect(row.getByRole('button', { name: dofus.ocre.name })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
-    await expect(cards).toHaveCount(1)
-    await expect(cards.first()).toContainText(dofus.ocre.name)
-    await expect(status).toHaveText('1 encontrado')
+    await expect(scene(page).getByRole('heading', { level: 2 })).toHaveText(dofus.ocre.name)
+    await expect(
+      scene(page).getByRole('link', { name: 'Ver la guía', exact: true }),
+    ).toHaveAttribute('href', `/${dofus.ocre.slug}`)
+    // Un solo logro: su nombre lleva a su página y sus misiones, en orden, a las suyas.
+    await expect(scene(page).getByRole('link', { name: logro.name })).toHaveAttribute(
+      'href',
+      `/${logro.slug}`,
+    )
+    const stops = scene(page).locator('.dscene__stop')
+    await expect(stops).toHaveText([
+      dofus.ocre.torreQuests.own,
+      dofus.ocre.torreQuests.pair.join(' - '),
+      dofus.ocre.torreQuests.noGuide,
+    ])
+    await expect(stops.nth(0).getByRole('link')).toHaveAttribute(
+      'href',
+      `/${seedGuide.prerequisite.slug}`,
+    )
+    await expect(stops.nth(2).getByRole('link')).toHaveCount(0)
+    await expect(
+      scene(page).getByRole('link', { name: 'Y 2 misiones más en la guía' }),
+    ).toBeVisible()
+  })
 
-    await page.getByRole('button', { name: 'Todos' }).click()
-    await page.getByRole('searchbox', { name: 'Buscar un Dofus por su nombre' }).fill('DOFAWA')
-    await expect(cards).toHaveCount(1)
-    await expect(cards.first()).toContainText(dofus.dofawa.name)
+  test('la fila de huevos se recorre con las flechas', async ({ page }) => {
+    await page.goto('/guias-dofus')
+    const row = page.getByRole('toolbar', { name: 'Elegir un Dofus' })
+    await row.getByRole('button', { name: dofus.dofawa.name }).focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(row.getByRole('button', { name: dofus.ocre.name })).toBeFocused()
+    await expect(scene(page).getByRole('heading', { level: 2 })).toHaveText(dofus.ocre.name)
+    // Un solo alto del tabulador en toda la fila.
+    await expect(row.locator('[tabindex="0"]')).toHaveCount(1)
+    await page.keyboard.press('Home')
+    await expect(scene(page).getByRole('heading', { level: 2 })).toHaveText(dofus.dofawa.name)
+  })
 
-    await page.getByRole('searchbox').fill('zurcarak')
-    await expect(cards).toHaveCount(0)
+  test('la búsqueda lleva la escena al que encaja, y con Intro abre su guía', async ({ page }) => {
+    await page.goto('/guias-dofus')
+    const status = page.locator('.dhead__hint')
+    await searchbox(page).fill('OCRE')
+    await expect(cards(page)).toHaveCount(1)
+    await expect(cards(page).first()).toContainText(dofus.ocre.name)
+    await expect(page.getByRole('region', { name: 'En camino' })).toBeHidden()
+    await expect(scene(page).getByRole('heading', { level: 2 })).toHaveText(dofus.ocre.name)
+    await expect(status).toHaveText(`Intro abre ${dofus.ocre.name}`)
+
+    await searchbox(page).fill(dofus.jyfus.name)
+    await expect(status).toHaveText(`${dofus.jyfus.name}: guía en camino`)
+    await expect(page.getByRole('region', { name: 'En camino' })).toBeVisible()
+
+    await searchbox(page).fill('zurcarak')
+    await expect(cards(page)).toHaveCount(0)
     await expect(status).toHaveText('Ningún Dofus se llama «zurcarak».')
+
+    await searchbox(page).fill('ocre')
+    await searchbox(page).press('Enter')
+    await expect(page).toHaveURL(`/${dofus.ocre.slug}`)
+  })
+
+  test('los filtros dejan solo los de su tipo', async ({ page }) => {
+    await page.goto('/guias-dofus')
+    const primordial = page.getByRole('button', { name: 'Primordiales' })
+    await primordial.click()
+    await expect(primordial).toHaveAttribute('aria-pressed', 'true')
+    await expect(cards(page)).toHaveCount(1)
+    await expect(cards(page).first()).toContainText(dofus.ocre.name)
+    await expect(page.getByRole('status').filter({ hasText: '1 encontrado' })).toHaveCount(1)
+    await page.getByRole('button', { name: 'Todos', exact: true }).click()
+    await expect(cards(page)).toHaveCount(2)
   })
 
   test('los antetítulos del índice y de la portada van en el acento y Lexend', async ({ page }) => {
     for (const [path, selector] of [
-      ['/guias-dofus', '.dg-eyebrow'],
+      ['/guias-dofus', '.dhead__eyebrow'],
       ['/', '.hero__eyebrow'],
     ]) {
       await page.goto(path)
@@ -102,38 +157,11 @@ test.describe('índice de las guías de Dofus', () => {
     }
   })
 
-  test('el filtro elegido va sobre el relleno de los botones, con su tinta', async ({ page }) => {
-    await page.goto('/guias-dofus')
-    const all = page.getByRole('button', { name: 'Todos' })
-    await expect(all).toHaveAttribute('aria-pressed', 'true')
-    const look = await page.locator('.dg-seg').evaluate((seg) => {
-      const probe = document.createElement('i')
-      seg.append(probe)
-      const token = (name: string) => {
-        probe.style.color = `var(${name})`
-        return getComputedStyle(probe).color
-      }
-      const out = {
-        btn: token('--color-btn'),
-        ink: token('--color-btn-ink'),
-        indicator: getComputedStyle(seg.querySelector('.dg-seg__ind')!).backgroundColor,
-        pressed: getComputedStyle(seg.querySelector('[aria-pressed="true"]')!).color,
-        family: getComputedStyle(seg.querySelector('.dg-pill')!).fontFamily.split(',')[0],
-      }
-      probe.remove()
-      return out
-    })
-    expect(look.indicator).toBe(look.btn)
-    expect(look.pressed).toBe(look.ink)
-    expect(look.family.replaceAll('"', '')).toBe('Lexend')
-  })
-
-  // El relleno del elegido no llega a 3:1 sobre la pista en todos los temas (el lima de Amakna
-  // claro da 1,67): lleva un filete en la tinta de los botones, y uno de los dos, el filete o el
-  // relleno, pasa 3:1 sobre la pista (WCAG 1.4.11).
+  // El relleno del elegido no llega a 3:1 en todos los temas (el lima de Amakna claro): lleva un
+  // borde, y uno de los dos, el borde o el relleno, pasa 3:1 sobre el fondo (WCAG 1.4.11).
   for (const theme of THEMES) {
     for (const mode of MODES) {
-      test(`el filtro elegido se distingue de la pista (3:1) en ${theme} ${mode}`, async ({
+      test(`el filtro elegido se distingue (3:1) en ${theme} ${mode}`, async ({
         page,
         context,
         baseURL,
@@ -145,237 +173,39 @@ test.describe('índice de las guías de Dofus', () => {
           { name: 'ta-mode', value: mode, url: baseURL! },
         ])
         await page.goto('/guias-dofus')
-        const [track, fill, ring] = await page.locator('.dg-seg').evaluate((seg) => {
-          const indicator = getComputedStyle(seg.querySelector('.dg-seg__ind')!)
-          return [
-            getComputedStyle(seg).backgroundColor,
-            indicator.backgroundColor,
-            /^(rgb\([^)]*\)|color\([^)]*\))/.exec(indicator.boxShadow)?.[1] ?? '',
-          ]
-        })
-        expect(ring).not.toBe('')
+        const [ground, fill, ring] = await page
+          .locator('.dgal__filters [aria-pressed="true"]')
+          .evaluate((button) => {
+            const look = getComputedStyle(button)
+            const root = getComputedStyle(document.documentElement)
+            return [root.backgroundColor, look.backgroundColor, look.borderTopColor]
+          })
         expect(
-          Math.max(computedContrast(fill, track), computedContrast(ring, track)),
+          Math.max(computedContrast(fill, ground), computedContrast(ring, ground)),
         ).toBeGreaterThanOrEqual(3)
       })
     }
   }
 
-  test('en el modo claro la tarjeta En preparación se ve: su trazo llega a 3:1', async ({
-    page,
-    context,
-    baseURL,
+  test('sin JavaScript se ven la escena y todas las tarjetas, sin lo que no haría nada', async ({
+    browser,
   }) => {
-    await context.addCookies([{ name: 'ta-mode', value: 'light', url: baseURL! }])
-    await page.goto('/guias-dofus')
-    const [border, background] = await page
-      .locator('.dcard--off')
-      .first()
-      .evaluate((card) => [
-        getComputedStyle(card).borderTopColor,
-        getComputedStyle(document.documentElement).backgroundColor,
-      ])
-    expect(computedContrast(border, background)).toBeGreaterThanOrEqual(3)
-  })
-
-  for (const width of [360, 390]) {
-    test(`a ${width}px la etiqueta de la tarjeta no tapa el huevo`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 })
-      await page.goto('/guias-dofus')
-      const card = page.getByRole('link', { name: new RegExp(dofus.ocre.name) })
-      const tag = (await card.locator('.dcard__tag').boundingBox())!
-      const egg = (await card.locator('.dcard__art img').boundingBox())!
-      const overlaps =
-        tag.x < egg.x + egg.width &&
-        egg.x < tag.x + tag.width &&
-        tag.y < egg.y + egg.height &&
-        egg.y < tag.y + tag.height
-      expect(overlaps).toBe(false)
-    })
-  }
-
-  // Opción D de Torre: el borde de 2px en el color de su Dofus, la apagada de trazos, y las
-  // etiquetas rellenas: «Evento» en el tono 6 y el primordial en el 2, con la tinta de los tonos.
-  test('cada tarjeta con el borde de su Dofus y las etiquetas rellenas de su tono', async ({
-    page,
-  }) => {
-    await page.goto('/guias-dofus')
-    const token = (name: string) =>
-      page.evaluate((n) => {
-        const probe = document.createElement('span')
-        probe.style.color = `var(${n})`
-        document.body.append(probe)
-        const value = getComputedStyle(probe).color
-        probe.remove()
-        return value
-      }, name)
-    const ocre = page.getByRole('link', { name: new RegExp(dofus.ocre.name) })
-    await expect(ocre).toHaveCSS('border-top-width', '2px')
-    await expect(ocre).toHaveCSS('border-top-color', 'rgb(209, 139, 35)')
-    await expect(ocre.locator('.dcard__tag')).toHaveCSS(
-      'background-color',
-      await token('--color-hue-2'),
-    )
-    await expect(ocre.locator('.dcard__tag')).toHaveCSS('color', await token('--color-on-hue'))
-    const off = page.locator('.dcard--off', { hasText: dofus.jyfus.name })
-    await expect(off).toHaveCSS('border-top-style', 'dashed')
-    await expect(off.locator('.dcard__tag')).toHaveCSS(
-      'background-color',
-      await token('--color-hue-6'),
-    )
-  })
-
-  // El color de un Dofus lo elige Torre: en el modo claro, el borde se oscurece lo justo para
-  // llegar a 3:1 sobre el fondo y la tarjeta (el Dofus Plateado casi no se veía).
-  test('en el modo claro el borde de cada tarjeta se ve: 3:1 sobre el fondo', async ({
-    page,
-    context,
-    baseURL,
-  }) => {
-    await context.addCookies([{ name: 'ta-mode', value: 'light', url: baseURL! }])
-    await page.goto('/guias-dofus')
-    await expect(page.locator('html')).toHaveAttribute('data-mode', 'light')
-    const ocre = page.getByRole('link', { name: new RegExp(dofus.ocre.name) })
-    const [border, background] = await ocre.evaluate((card) => [
-      getComputedStyle(card).borderTopColor,
-      getComputedStyle(document.documentElement).backgroundColor,
-    ])
-    expect(border).not.toBe('rgb(209, 139, 35)')
-    expect(contrastRatio(rgbHex(border!), rgbHex(background!))).toBeGreaterThanOrEqual(3)
-  })
-
-  test('en el móvil, las cifras de una tarjeta se parten entre sus partes, sin empezar por el guion', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/guias-dofus')
-    const meta = page.getByRole('link', { name: new RegExp(dofus.ocre.name) }).locator('.dcard__m')
-    await expect(meta).toHaveText(dofus.ocre.meta)
-    // Del móvil más estrecho al más ancho, la tarjeta cambia de ancho y la línea se parte en
-    // otro sitio: en ninguno empieza una línea por el guion.
-    for (let width = 320; width <= 440; width += 4) {
-      await page.setViewportSize({ width, height: 844 })
-      const lines = await visualLines(meta)
-      expect(lines.length, `${width}px`).toBeGreaterThan(1)
-      for (const line of lines) expect(line, `${width}px`).not.toMatch(/^-/)
-      expect(lines.join(' '), `${width}px`).toBe(dofus.ocre.meta)
-    }
-  })
-
-  test('sin JavaScript se ven todas las tarjetas y no sale el buscador', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false })
     const page = await context.newPage()
     await page.goto('/guias-dofus')
-    await expect(page.locator('[data-dofus-grid] > li')).toHaveCount(3)
-    await expect(page.locator('.dg-tools')).toBeHidden()
+    await expect(cards(page)).toHaveCount(2)
+    await expect(scene(page).getByRole('link', { name: 'Ver la guía', exact: true })).toBeVisible()
+    await expect(page.locator('.dhead__q')).toBeHidden()
+    await expect(page.locator('.dgal__filters')).toBeHidden()
+    await expect(page.locator('.dscene__row')).toBeHidden()
     await context.close()
   })
 
-  // La tarjeta en 3D (DESIGN.md, Dofus guides components): con el ratón se inclina hacia él y el
-  // brillo del color de su Dofus lo sigue, como los carteles de /checklists. Solo las publicadas.
-  test.describe('con el ratón', () => {
-    test.use({ viewport: { width: 1440, height: 900 } })
-
-    test('la tarjeta publicada se inclina hacia el puntero, con su brillo, y vuelve al salir', async ({
-      page,
-    }) => {
-      await page.goto('/guias-dofus')
-      const card = page.getByRole('link', { name: new RegExp(dofus.ocre.name) })
-      const foil = card.locator('.dcard__foil')
-      await expect(foil).toHaveCSS('opacity', '0')
-      const box = (await card.boundingBox())!
-      await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.1)
-      await expect(card).toHaveClass(/is-tilted/)
-      await expect(card).toHaveAttribute('style', /perspective\(800px\) rotateY\(\d/)
-      await expect(foil).toHaveCSS('opacity', '1')
-      expect(await axe(page)).toEqual([])
-      await page.mouse.move(0, 0)
-      await expect(card).not.toHaveClass(/is-tilted/)
-      await expect(foil).toHaveCSS('opacity', '0')
-    })
-
-    test('la «En preparación» no se inclina ni lleva brillo', async ({ page }) => {
-      await page.goto('/guias-dofus')
-      const off = page.locator('.dcard--off', { hasText: dofus.jyfus.name })
-      await expect(off).not.toHaveAttribute('data-tilt')
-      await expect(off.locator('.dcard__foil')).toHaveCount(0)
-      const box = (await off.boundingBox())!
-      await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.1)
-      await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.2)
-      await expect(off).not.toHaveClass(/is-tilted/)
-      await expect(off).toHaveCSS('transform', 'none')
-    })
-
-    test('con movimiento reducido no se inclina', async ({ page }) => {
-      await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.goto('/guias-dofus')
-      const card = page.getByRole('link', { name: new RegExp(dofus.ocre.name) })
-      const box = (await card.boundingBox())!
-      await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.1)
-      await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.2)
-      await expect(card).not.toHaveClass(/is-tilted/)
-      await expect(card).toHaveCSS('transform', 'none')
-      await expect(card.locator('.dcard__foil')).toHaveCSS('opacity', '0')
-    })
-  })
-
-  test('con el dedo no se inclina', async ({ browser }) => {
-    const context = await browser.newContext({ hasTouch: true, isMobile: true })
-    try {
-      const page = await context.newPage()
-      await page.goto('/guias-dofus')
-      const card = page.getByRole('link', { name: new RegExp(dofus.ocre.name) })
-      await expect(card).toHaveAttribute('data-tilt')
-      const box = (await card.boundingBox())!
-      for (const pointerType of ['touch', 'pen']) {
-        await card.dispatchEvent('pointermove', {
-          pointerType,
-          clientX: box.x + box.width * 0.9,
-          clientY: box.y + box.height * 0.1,
-        })
-      }
-      await expect(card).not.toHaveClass(/is-tilted/)
-      await expect(card).toHaveCSS('transform', 'none')
-    } finally {
-      await context.close()
-    }
-  })
-
-  // El LCP (DESIGN.md, Performance budgets): con un `filter` en el huevo, Chrome lo contaba como un
-  // recuadro mayor que el que se ve. Su halo es un degradado detrás, sin `filter`.
-  test('el huevo de una tarjeta cuenta para el LCP por lo que se ve', async ({ browser }) => {
-    const context = await browser.newContext({
-      viewport: { width: 412, height: 823 },
-      deviceScaleFactor: 1.75,
-      isMobile: true,
-    })
-    try {
-      const page = await context.newPage()
-      await page.addInitScript(() => {
-        const w = window as unknown as { lcp: { element: Element; size: number }[] }
-        w.lcp = []
-        new PerformanceObserver((list) => {
-          for (const entry of list.getEntries() as LargestContentfulPaint[]) {
-            if (entry.element) w.lcp.push({ element: entry.element, size: entry.size })
-          }
-        }).observe({ type: 'largest-contentful-paint', buffered: true })
-      })
-      await page.goto('/guias-dofus', { waitUntil: 'networkidle' })
-      const eggs = page.locator('a.dcard .dcard__art img')
-      for (const egg of await eggs.all()) await expect(egg).toHaveCSS('filter', 'none')
-      const eggSizes = await page.evaluate(() => {
-        const w = window as unknown as { lcp: { element: Element; size: number }[] }
-        return w.lcp
-          .filter(({ element }) => element.matches('.dcard__art img'))
-          .map(({ element, size }) => {
-            const box = element.getBoundingClientRect()
-            return { size, drawn: box.width * box.height }
-          })
-      })
-      for (const { size, drawn } of eggSizes) expect(size).toBeLessThanOrEqual(drawn * 1.05)
-    } finally {
-      await context.close()
-    }
+  test('con movimiento reducido, el huevo no flota', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/guias-dofus')
+    await expect(scene(page)).toHaveAttribute('data-live')
+    await expect(scene(page).locator('.dscene__egg img')).toHaveCSS('animation-name', 'none')
   })
 
   for (const mode of MODES) {

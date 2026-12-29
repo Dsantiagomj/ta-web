@@ -11,7 +11,8 @@ const s = dofusGuideStrings.admin.preview
 /**
  * La tarjeta del índice /guias-dofus con lo que Torre escribe en «Ficha y tarjeta» (odd/tasks/
  * panel-escritura.md, S5): el brillo del huevo en su color, el nombre, el nivel y la etiqueta,
- * como los pone `DofusIndex`. No lleva el huevo: eso lo trae el objeto Dofus o el que sube.
+ * como los pone `DofusGallery`. No lleva el huevo ni su lugar: el huevo lo trae el objeto Dofus
+ * o el que sube, y el lugar va con el código (places.ts).
  * Va como campo `ui` y no guarda nada.
  */
 export function DofusCardPreview() {

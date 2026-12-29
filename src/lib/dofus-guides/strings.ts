@@ -157,6 +157,10 @@ export const dofusIndexStrings = {
   // El antetítulo, el título y el SEO del índice son de «Portada e índices»
   // (src/lib/site-copy/defaults.ts).
   ...dofusIndexIslandStrings,
+  soon: 'En camino',
+  soonLead: 'Torre está preparando estas guías.',
+  checklist: 'Checklist',
+  work: (quests: string, achievements: string) => `${quests} en ${achievements}`,
   how: 'Cómo se consigue',
   followGuide: 'Sigue el paso a paso',
   quests: (count: number) => (count === 1 ? 'Una sola misión' : 'Las misiones, en orden'),

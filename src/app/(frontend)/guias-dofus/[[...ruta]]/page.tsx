@@ -5,7 +5,7 @@ import { cachedList } from '@/lib/site/cached-read'
 import { DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
 import { dofusIndexView } from '@/lib/dofus-guides/index-view'
 import { DOFUS_INDEX_PATH } from '@/lib/dofus-guides/page'
-import { readDofusList, readDofusQuestRows } from '@/lib/dofus-guides/queries'
+import { readDofusList, readDofusQuestRows, readDofusSteps } from '@/lib/dofus-guides/queries'
 import type { RichTextState } from '@/lib/guides/page'
 import { indexMetadata } from '@/lib/site-copy/metadata'
 
@@ -25,16 +25,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return indexMetadata(DOFUS_INDEX_PATH, texts.dofusGuides.seo, settings)
 }
 
-// Las tarjetas y la entradilla, en caché con la etiqueta de las guías de Dofus: la caducan
+// Lo de cada Dofus y la entradilla, en caché con la etiqueta de las guías de Dofus: la caducan
 // las guías de Dofus, su índice, los logros, las guías y Media (src/lib/dofus-guides/cache.ts).
-const readIndex = cachedList('dofus-guides-index', [DOFUS_GUIDES_TAG], async (payload) => {
-  const [list, questRows, index] = await Promise.all([
+const readIndex = cachedList('dofus-guides-index-2', [DOFUS_GUIDES_TAG], async (payload) => {
+  const [list, questRows, ways, index] = await Promise.all([
     readDofusList(payload),
     readDofusQuestRows(payload),
+    readDofusSteps(payload),
     payload.findGlobal({ slug: 'dofus-guides-index', depth: 0, overrideAccess: false }),
   ])
   return {
-    view: dofusIndexView(list, questRows),
+    view: dofusIndexView(list, { questRows, ...ways }),
     intro: (index.intro ?? null) as RichTextState | null,
   }
 })
