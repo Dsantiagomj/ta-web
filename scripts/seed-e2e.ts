@@ -40,7 +40,7 @@ try {
   await seedPagesData(payload)
   await seedRedirects(payload)
   await seedAlmanax(payload)
-  console.log('Guías, logro, guías de Dofus, checklists y páginas de prueba sembrados.')
+  console.log('Guías, logro, guías de Dofus, checklists, páginas y Almanax de prueba sembrados.')
 } finally {
   await payload.destroy()
 }

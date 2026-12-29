@@ -83,14 +83,14 @@ const lists: Entry[] = [
   },
 ]
 
-/** Las que no caducan con una etiqueta: solo con el tiempo. */
+/** Las que duran menos de un día. */
 const timed: Entry[] = [
   { key: ['twitch-live'], revalidate: 60 },
   { key: ['checklist-regenerate-soon'], revalidate: 60 },
   // Media hora antes de que cambie el día en París.
-  { key: ['almanax', '2026-12-28'], revalidate: 1800 },
-  { key: ['almanax-month', '2027-01'], revalidate: 3600 },
-  { key: ['almanax-year', '2026-12-28'], revalidate: 1800 },
+  { key: ['almanax', '2026-12-28'], tags: ['almanax'], revalidate: 1800 },
+  { key: ['almanax-month', '2027-01'], tags: ['almanax'], revalidate: 3600 },
+  { key: ['almanax-year', '2026-12-28'], tags: ['almanax'], revalidate: 1800 },
 ]
 
 const byKey = (a: { key: string[] }, b: { key: string[] }) =>

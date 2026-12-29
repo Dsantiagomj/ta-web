@@ -34,6 +34,7 @@ const ROUTES: [path: RegExp, params: Params][] = [
   [/^\/api\/objetos\/[^/]+$/, FRAGMENT],
   [/^\/api\/almanax\/\d{4}-\d\d$/, NONE],
   ...[
+    '/api/almanax/anio',
     '/api/juegos/clasificacion',
     '/api/juegos/nombres',
     LIVE_API_PATH,
