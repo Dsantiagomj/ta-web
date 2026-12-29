@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 
 import { renderToStaticMarkup } from 'react-dom/server'
+import sharp from 'sharp'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { FRAME, mapSpots } from '@/components/checklists/team/map-spot'
@@ -218,6 +219,21 @@ describe('Team', () => {
     for (const { src } of document.querySelectorAll<HTMLImageElement>('.tmap img')) {
       const file = path.join('public', new URL(src, 'http://x').pathname)
       expect(existsSync(file), file).toBe(true)
+    }
+  })
+
+  it('cada figura dice su ancho y su alto, los de su archivo', async () => {
+    const html = renderToStaticMarkup(<Team cast={cast} routes={routes} />)
+    const figures = [...html.matchAll(/<img [^>]*\/cuerpos\/[^>]*>/g)].map(([img]) => img)
+    expect(figures.length).toBeGreaterThan(0)
+    for (const img of figures) {
+      const of = (name: string) => img.match(new RegExp(`${name}="([^"]+)"`))?.[1]
+      const file = await sharp(path.join('public', of('src')!)).metadata()
+      expect([of('src'), of('width'), of('height')]).toEqual([
+        of('src'),
+        String(file.width),
+        String(file.height),
+      ])
     }
   })
 

@@ -31,6 +31,16 @@ const FRIENDS: readonly Extra[] = [
   ['aniripsa-mujer', 'Iria', 0.25],
   ['pandawa-hombre', 'Kaz', 0.03],
 ]
+/** El ancho de cada figura del ejemplo; todas miden 704 de alto. */
+const WIDTHS: Record<string, number> = {
+  'ocra-mujer': 278,
+  'sadida-mujer': 213,
+  'yopuka-hombre': 226,
+  'hipermago-hombre': 214,
+  'steamer-hombre': 230,
+  'aniripsa-mujer': 335,
+  'pandawa-hombre': 220,
+}
 /** La del ejemplo, si está Publicada; si no, la primera con pasos. */
 const SAMPLE = 'checklist-silvestre'
 /** Los pasos que pasan por la ventanita de «Encima del juego». */
@@ -59,12 +69,22 @@ function going(route: ChecklistRoute, people: readonly Extra[]): Going[] {
   }))
 }
 
+const Body = ({ figure }: { figure: string }) => (
+  <StaticImg
+    src={`/img/game/cuerpos/${figure}.avif`}
+    width={WIDTHS[figure]}
+    height={704}
+    alt=""
+    loading="lazy"
+  />
+)
+
 const Figure = ({ one, index }: { one: Going; index: number }) => (
   <div
     className="tmap__q"
     style={{ '--i': index, '--x': `${one.spot[0]}%`, '--y': `${one.spot[1]}%` } as Vars}
   >
-    <StaticImg src={`/img/game/cuerpos/${one.figure}.avif`} alt="" loading="lazy" />
+    <Body figure={one.figure} />
     <span>
       <b>{one.name}</b> <i>{t.at(one.n)}</i>
     </span>
@@ -192,7 +212,7 @@ export function Team({ cast, routes }: { cast: readonly CastMember[]; routes: Ch
         <div className="tmap__zone">
           <StaticImg {...place} sizes="(min-width: 64rem) 65vw, 110vw" alt="" loading="lazy" />
           <div className="tmap__q">
-            <StaticImg src={`/img/game/cuerpos/${TEAM[0]![0]}.avif`} alt="" loading="lazy" />
+            <Body figure={TEAM[0]![0]} />
           </div>
         </div>
         <div className="tmap__v">
