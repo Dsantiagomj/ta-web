@@ -114,6 +114,7 @@ const at = (origin: string, pathname: string, search: string) =>
  * aquí: tests/unit/panel-host.test.ts falla si falta alguna.
  */
 const SITE_API_ROUTES = [
+  'almanax',
   'auth',
   'comentarios',
   'correo',

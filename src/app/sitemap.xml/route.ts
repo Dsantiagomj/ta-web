@@ -1,6 +1,7 @@
 import { communityPlaces, plannerOpen } from '@/components/site/own-pages'
 import { cachedList } from '@/lib/site/cached-read'
 import { ACHIEVEMENT_PAGES_TAG } from '@/lib/achievements/cache'
+import { ALMANAX_PATH } from '@/lib/almanax/path'
 import { CHECKLISTS_TAG } from '@/lib/checklists/cache'
 import { DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
 import { GAMES_PATH } from '@/lib/games/path'
@@ -38,7 +39,7 @@ const readData = cachedList(
 )
 
 export async function GET(): Promise<Response> {
-  // /premium, los juegos y /novedades son páginas públicas sin documento en el panel: no salen de la
+  // El Almanax, /premium, los juegos y /novedades son páginas públicas sin documento en el panel: no salen de la
   // lectura. Las novedades cambian con la última publicada. El planificador, el tablero y los
   // intercambios entran solo con las cuentas abiertas a todos, como se indexan (`placeMetadata`).
   const origin = SITE_URL.replace(/\/+$/, '')
@@ -46,7 +47,7 @@ export async function GET(): Promise<Response> {
   const known = new Set(entries.map((entry) => entry.url))
   const own = [
     { url: `${origin}/premium` },
-    ...[GAMES_PATH, ...GAMES.map((game) => `${GAMES_PATH}/${game}`)].map((path) => ({
+    ...[ALMANAX_PATH, GAMES_PATH, ...GAMES.map((game) => `${GAMES_PATH}/${game}`)].map((path) => ({
       url: `${origin}${path}`,
     })),
     {

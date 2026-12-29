@@ -140,6 +140,8 @@ const OWN_ROUTES = new Map<string, 'any' | 'one' | 'optional' | readonly string[
   ['intercambios', []],
   // Los juegos.
   ['juegos', ['mapa', 'monstruo']],
+  // El Almanax.
+  ['almanax', []],
   ['checklists', []],
   ['metalogros', []],
   ['guias-dofus', []],

@@ -90,6 +90,7 @@ describe('páginas públicas estáticas', () => {
       'metalogros/[[...ruta]]/page.tsx',
       'juegos/[[...ruta]]/page.tsx',
       'juegos/[juego]/page.tsx',
+      'almanax/[[...ruta]]/page.tsx',
     ]) {
       expect(read(`${FRONTEND}/${page}`), page).toMatch(/export const revalidate = 86400\b/)
     }
@@ -108,6 +109,7 @@ describe('páginas públicas estáticas', () => {
       'guias-dofus/[[...ruta]]/page.tsx',
       'metalogros/[[...ruta]]/page.tsx',
       'juegos/[[...ruta]]/page.tsx',
+      'almanax/[[...ruta]]/page.tsx',
     ]) {
       const source = read(`${FRONTEND}/${page}`)
       expect(source, page).toContain('export const generateStaticParams = noStaticIndex')

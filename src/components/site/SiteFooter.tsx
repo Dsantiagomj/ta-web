@@ -3,6 +3,7 @@ import { useId } from 'react'
 import { Lockup } from '@/components/brand/Lockup'
 
 import { SocialIcon, UpIcon } from './icons'
+import { ALMANAX_PATH } from '@/lib/almanax/path'
 import { NEWS_PATH } from '@/lib/news/path'
 import { PLANNER_HREF } from '@/lib/planner/client/strings'
 import { resolveSiteSettings, type SiteSettings } from '@/lib/site-copy/resolve'
@@ -31,7 +32,7 @@ const CHANNELS = ['twitch', 'kick', 'youtube'] as const
 /**
  * Los enlaces de Explorar: las secciones con página, en el orden de «Navegación», con el
  * Planificador tras Dofus y Checklists (son sus herramientas), y al final las páginas que no
- * son una sección del panel: Premium y Novedades.
+ * son una sección del panel: el Almanax, Premium y Novedades.
  */
 function exploreLinks(sections: Section[], planner: boolean): NavLink[] {
   const open = openSections(sections)
@@ -43,7 +44,12 @@ function exploreLinks(sections: Section[], planner: boolean): NavLink[] {
     const at = after < 0 ? links.length : after + 1
     links.splice(at, 0, { name: s.planner, href: PLANNER_HREF })
   }
-  return [...links, { name: s.premium, href: '/premium' }, { name: s.news, href: NEWS_PATH }]
+  return [
+    ...links,
+    { name: s.almanax, href: ALMANAX_PATH },
+    { name: s.premium, href: '/premium' },
+    { name: s.news, href: NEWS_PATH },
+  ]
 }
 
 /**

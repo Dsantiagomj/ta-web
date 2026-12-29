@@ -120,6 +120,7 @@ const pages: { name: string; path: (page: Page) => Promise<string> }[] = [
   { name: 'el índice de checklists', path: async () => '/checklists' },
   { name: 'las guías de Dofus', path: async () => '/guias-dofus' },
   { name: 'los juegos', path: async () => '/juegos' },
+  { name: 'el Almanax', path: async () => '/almanax' },
   { name: 'un juego', path: async () => '/juegos/mapa' },
   { name: 'la búsqueda sin JavaScript', path: async () => '/buscar?q=es' },
   ...(process.env.LAYOUT_LINT_PATHS ?? '')

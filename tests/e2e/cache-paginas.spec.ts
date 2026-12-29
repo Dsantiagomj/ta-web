@@ -31,6 +31,7 @@ test.describe('cabeceras de caché', () => {
     '/novedades',
     '/juegos',
     '/juegos/mapa',
+    '/almanax',
   ]) {
     test(`${path}: la segunda petición sale de la caché, para la CDN y sin cookies`, async ({
       request,

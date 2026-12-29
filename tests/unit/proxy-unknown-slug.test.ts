@@ -77,6 +77,7 @@ describe('classifyPath', () => {
       '/tablero',
       '/intercambios',
       '/novedades',
+      '/almanax',
       '/juegos',
       '/juegos/mapa',
       '/juegos/monstruo',
@@ -173,6 +174,7 @@ describe('classifyPath', () => {
       // ellas y guardaba un 404 por cada dirección inventada.
       '/premium/x',
       '/novedades/x',
+      '/almanax/x',
       '/juegos/x',
       '/juegos/mapa/x',
       '/cuenta/x',

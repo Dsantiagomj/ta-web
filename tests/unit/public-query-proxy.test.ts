@@ -29,6 +29,7 @@ describe('proxy y los parámetros de las rutas públicas', () => {
   it.each([
     ['/api/juegos/clasificacion?x=1', '/api/juegos/clasificacion'],
     ['/api/juegos/nombres?x', '/api/juegos/nombres'],
+    ['/api/almanax/2027-01?x=1', '/api/almanax/2027-01'],
     ['/api/directo?utm_source=a&b=2', '/api/directo'],
     ['/api/search/guides?q=ocre', '/api/search/guides'],
     ['/api/checklists/poster-progress?x=1', '/api/checklists/poster-progress'],
