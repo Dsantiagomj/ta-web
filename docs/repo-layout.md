@@ -120,7 +120,8 @@ The home page (`docs/agents/design/home.md`). One stylesheet, `home.css`, import
 
 - Each section with motion has its folder: the server component, its CSS and a `*-ui.ts` with `start(section)`, which returns how to stop it. `HomeIsland.tsx` is the only island: it imports each `*-ui.ts` when its section, marked `data-home`, comes near the screen. A new section adds its line there.
 - `lineup/` (the checklists), with the fixed cast in `cast.ts` and what each sheet shows from `src/lib/checklists/lineup.ts`.
-- Shared: `tabs-ui.ts` (ARIA tabs), `scene-art.ts` (every file with its size, checked by `tests/unit/home-scene-art.test.ts`), `SceneImg.tsx`, `GoLink.tsx`, `strings.ts`.
+- `tools/` (Herramientas para jugar): `Tools.tsx` (the tabs), `scenes/` (one scene per tool), `tools-ui.ts` (tabs, automatic tour, start and stop with the view), `overlay-ui.ts` and `guess-ui.ts` (the two scenes that do more than CSS).
+- Shared: `tabs-ui.ts` (ARIA tabs), `scene-ui.ts` (images on demand, breathing classes, depth with the mouse), `scene-art.ts` (every file with its size, checked by `tests/unit/home-scene-art.test.ts`), `SceneImg.tsx`, `GoLink.tsx`, `strings.ts`.
 
 ## `src/components/site/`
 

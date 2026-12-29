@@ -2156,11 +2156,6 @@
   }
 }
 
-/* Filas parejas: con las que caben por fila (--max, según el ancho) se cuentan las filas que
-   hacen falta y se reparten por igual, así que seis checklists van tres y tres, no cinco y una
-   sola debajo. --n, el número de checklists, lo pone ChecklistsSection. Sin round(), la
-   rejilla de arriba. */
-
 /* ---------- Las guías son de Torre ---------- */
 .author__in {
   display: grid;
