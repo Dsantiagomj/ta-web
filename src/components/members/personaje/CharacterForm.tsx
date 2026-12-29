@@ -260,7 +260,7 @@ export function CharacterForm({
 
   return (
     <ScriptForm ref={form} className="mb-form mb-char-form" onSubmit={submit} noValidate>
-      <div className="mb-field">
+      <div className="mb-field mb-char-form__half">
         <label className="mb-label" htmlFor={`${id}-name`}>
           {s.nameLabel}
         </label>
@@ -285,7 +285,7 @@ export function CharacterForm({
         {errorOf('name')}
       </div>
 
-      <div className="mb-field">
+      <div className="mb-field mb-char-form__half">
         <label className="mb-label" htmlFor={`${id}-server`}>
           {s.serverLabel}
         </label>

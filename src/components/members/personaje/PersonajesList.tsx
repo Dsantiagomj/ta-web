@@ -3,56 +3,69 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 
+import { ChevronIcon } from '@/components/ui/ChevronIcon'
 import { Card } from '@/components/ui/Card'
+import { serverGroups } from '@/lib/checklists/progress/server-groups'
+import { breedById } from '@/lib/members/breeds'
 import {
   afterFirstCharacter,
   hasCharacter,
   PREMIUM_PROFILE_LIMIT,
 } from '@/lib/members/client/character'
+import { fold } from '@/lib/text/fold'
 
 import { PremiumLock } from '../premium/PremiumLock'
 import { LockIcon } from '../row-icons'
-import { CharacterForm, type Character } from './CharacterForm'
+import { CharacterEditor, CharacterFigure } from './CharacterEditor'
+import type { Character } from './CharacterForm'
 import { PersonajeCard, type SavedCard } from './PersonajeCard'
 import { personajeStrings as s } from './personaje-strings'
 import { regroup, useActiveId } from './regroup'
-import { serverGroups } from '@/lib/checklists/progress/server-groups'
 import './personajes.css'
 
 const HERE = '/cuenta/personaje'
+/** Hasta aquí caben todos de pie; con más, filas con la cabeza, servidores plegados y buscador. */
+const STANDING_MAX = 16
 
 type Row = {
   character: Character | null
   /** El título del servidor, en el primer personaje de cada grupo. */
   title: string | null
+  /** Cuántos hay en ese servidor. */
+  count: number
   /** Va bajo un título, el suyo o el del primero de su grupo. */
   grouped: boolean
 }
 
+/** El activo de este navegador; si no lo sabe, el principal, que es con el que se entra. */
+const activeOf = (characters: Character[], activeId: string | null) =>
+  characters.find((c) => c.id === activeId) ?? characters.find((c) => c.isDefault) ?? characters[0]
+
+/** Si tiene todas las palabras en su nombre, su clase o su servidor. */
+function matches({ name, breedId, server }: Character, query: string): boolean {
+  const text = fold(`${name} ${breedById(breedId)?.name ?? ''} ${server ?? ''}`)
+  return fold(query)
+    .split(/\s+/)
+    .every((word) => text.includes(word))
+}
+
 /**
  * Las tarjetas en el orden en que se pintan. Los títulos salen con dos servidores o más; uno
- * antiguo sin servidor va el primero y sin título. Si
- * este navegador no sabe cuál es el activo, cuenta el principal, que es con el que se entra.
+ * antiguo sin servidor va el primero y sin título.
  */
 function rowsOf(characters: Character[], activeId: string | null): Row[] {
-  if (characters.length === 0) return [{ character: null, title: null, grouped: false }]
-  const active =
-    characters.find((c) => c.id === activeId) ??
-    characters.find((c) => c.isDefault) ??
-    characters[0]!
-  const groups = serverGroups(characters, active.id)
+  if (characters.length === 0) return [{ character: null, title: null, count: 0, grouped: false }]
+  const groups = serverGroups(characters, activeOf(characters, activeId)?.id ?? null)
   const titled = groups.filter(({ server }) => server !== null).length > 1
   return groups.flatMap(({ server, list }) =>
     list.map((character, n) => ({
       character,
       title: titled && n === 0 ? server : null,
+      count: list.length,
       grouped: titled && server !== null,
     })),
   )
 }
-
-const layoutOf = (rows: Row[]) =>
-  JSON.stringify(rows.map(({ character, title }) => [title, character?.id]))
 
 /** Los nombres con los que la transición de vista sigue a la tarjeta y a su título. */
 const viewNames = ({ character, title }: Row) =>
@@ -96,11 +109,30 @@ export function PersonajesList({
   const created = hasCharacter(characters)
   const full = characters.length >= PREMIUM_PROFILE_LIMIT
   const rows = rowsOf(characters, activeId)
+  const active = activeOf(characters, activeId)
+  const dense = characters.length > STANDING_MAX
+  const [query, setQuery] = useState('')
+  const searching = dense && query.trim() !== ''
+  // Los servidores que se abrieron o se cerraron a mano; sin tocar, solo está abierto el del activo.
+  const [folds, setFolds] = useState<Record<string, boolean>>({})
+  const isOpen = (server: string | null) =>
+    server === null || (folds[server] ?? server === active?.server)
+  /** Si la tarjeta se ve: buscando, las que casan; si no, las de los servidores abiertos. */
+  const isShown = ({ character, grouped }: Row) => {
+    if (!dense || character === null) return true
+    return searching ? matches(character, query) : !grouped || isOpen(character.server)
+  }
   const keyOf = (character: Character | null) =>
     character && character.id !== bornHere ? character.id : 'nuevo'
   const isLocked = (character: Character | null) =>
     character !== null && writableId !== null && character.id !== writableId
   const writable = characters.find((c) => c.id === writableId)
+  // Alguien por llegar, en el hueco del siguiente: una yopuka a oscuras.
+  const silhouette = !dense && (
+    <span className="mb-char__figure" aria-hidden="true">
+      <CharacterFigure breedId={8} gender="f" />
+    </span>
+  )
 
   // Sincroniza el foco con el DOM al cerrar el formulario. El botón se vuelve a mostrar: el foco
   // vuelve a él, no se pierde con el formulario. Si era el último que cabía, en su sitio está el
@@ -112,23 +144,14 @@ export function PersonajesList({
   }, [adding])
 
   /**
-   * Cambia la lista: deslizando las tarjetas si alguna va a otro sitio, o en el acto. El cambio
-   * parte de la lista del momento, no de la de cuando se mandó el formulario.
+   * Cambia la lista deslizando las tarjetas: la que se guarda deja de ocupar la fila entera. Parte
+   * de la lista del momento, no de la de cuando se mandó el formulario.
    */
   function show(change: (all: Character[]) => Character[], close: () => void, then = () => {}) {
-    const next = rowsOf(change(characters), activeId)
-    const apply = () => {
+    regroup(() => {
       setCharacters(change)
       close()
-    }
-    // Uno más al final de la lista sin grupos no mueve a los demás.
-    const stays = next.slice(0, rows.length)
-    if (layoutOf(stays) !== layoutOf(rows) && characters.length > 0) {
-      regroup(apply, then)
-    } else {
-      apply()
-      then()
-    }
+    }, then)
     // Lo que pinta el servidor con los personajes: la imagen de la cuenta y las importaciones.
     router.refresh()
   }
@@ -168,38 +191,100 @@ export function PersonajesList({
           <p>{s.lapsedNote(writable.name)}</p>
         </div>
       )}
-      <ul className="mb-chars">
-        {rows.map((row) => (
-          <li
-            key={keyOf(row.character)}
-            className={isLocked(row.character) ? 'mb-chars__item--locked' : undefined}
-            style={viewNames(row)}
-          >
-            {row.title && <h3 className="mb-chars__server">{row.title}</h3>}
-            <PersonajeCard
-              character={row.character}
-              locked={isLocked(row.character)}
-              grouped={row.grouped}
-              editorId={`${id}-${keyOf(row.character)}`}
-              onSaved={(next, card) => saved(row.character, next, card)}
-            />
-          </li>
-        ))}
-      </ul>
-      {created && !premium && (
-        <div className="mb-chars__rest">
-          <PremiumLock variant="slot">{s.slotLock}</PremiumLock>
-        </div>
+      {dense && (
+        <label className="mb-chars__search">
+          <span className="sr-only">{s.search}</span>
+          <input
+            type="search"
+            className="mb-input"
+            placeholder={s.searchHint}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
       )}
+      {searching && !rows.some(isShown) && (
+        <p className="mb-lead" role="status">
+          {s.notFound}
+        </p>
+      )}
+      <ul className="mb-chars" data-dense={dense || undefined}>
+        {rows.map((row) => {
+          const shown = isShown(row)
+          // El título de su servidor va con el primero de la fila, aunque ese no se vea.
+          const titled = row.title !== null && !searching
+          return (
+            <li
+              key={keyOf(row.character)}
+              className={isLocked(row.character) ? 'mb-chars__item--locked' : undefined}
+              style={viewNames(row)}
+              hidden={!shown && !titled}
+            >
+              {titled && (
+                <h3 className="mb-chars__server">
+                  {dense ? (
+                    <button
+                      type="button"
+                      aria-expanded={isOpen(row.title)}
+                      onClick={() => setFolds({ ...folds, [row.title!]: !isOpen(row.title) })}
+                    >
+                      <ChevronIcon />
+                      {row.title}
+                      <span>{row.count}</span>
+                    </button>
+                  ) : (
+                    row.title
+                  )}
+                </h3>
+              )}
+              <div className="mb-chars__card" hidden={!shown}>
+                <PersonajeCard
+                  character={row.character}
+                  locked={isLocked(row.character)}
+                  grouped={row.grouped && !searching}
+                  dense={dense}
+                  active={characters.length > 1 ? row.character?.id === active?.id : undefined}
+                  editorId={`${id}-${keyOf(row.character)}`}
+                  onSaved={(next, card) => saved(row.character, next, card)}
+                />
+              </div>
+            </li>
+          )
+        })}
+        {created && !premium && (
+          <li className="mb-chars__new mb-chars__new--locked">
+            {silhouette}
+            <PremiumLock variant="slot">{s.slotLock}</PremiumLock>
+          </li>
+        )}
+        {created && premium && !adding && !full && (
+          <li className="mb-chars__new">
+            <button
+              ref={addRef}
+              type="button"
+              className="mb-newchar"
+              onClick={() =>
+                regroup(() => {
+                  setNotice('')
+                  setAdding(true)
+                })
+              }
+            >
+              {silhouette}
+              {s.add}
+            </button>
+          </li>
+        )}
+      </ul>
       {created && premium && (
         <div className="mb-chars__rest">
           {adding && (
-            <Card as="section" className="mb-card mb-char" aria-label={s.add}>
-              <CharacterForm
+            <Card as="section" className="mb-card mb-char" data-editing aria-label={s.add}>
+              <CharacterEditor
                 initial={null}
                 creating
                 onSaved={added}
-                onCancel={() => setAdding(false)}
+                onCancel={() => regroup(() => setAdding(false))}
               />
             </Card>
           )}
@@ -215,21 +300,6 @@ export function PersonajesList({
                 </span>
                 <span>{s.premiumFull}</span>
               </p>
-            </div>
-          )}
-          {!adding && !full && (
-            <div className="mb-chars__add">
-              <button
-                ref={addRef}
-                type="button"
-                className="mb-btn mb-btn--primary"
-                onClick={() => {
-                  setNotice('')
-                  setAdding(true)
-                }}
-              >
-                {s.add}
-              </button>
             </div>
           )}
         </div>

@@ -3,18 +3,22 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { Card } from '@/components/ui/Card'
+import { breedById } from '@/lib/members/breeds'
 import { hasCharacter } from '@/lib/members/client/character'
 
+import { playAs } from '../room/play-as'
 import { LockIcon, PencilIcon } from '../row-icons'
-import { CharacterForm, CharacterHead, type Character } from './CharacterForm'
+import { CharacterEditor, CharacterFigure } from './CharacterEditor'
+import type { Character } from './CharacterForm'
 import { personajeStrings as s } from './personaje-strings'
+import { regroup } from './regroup'
 
 /** Lo que la lista hace en la tarjeta que se guardó: cerrar el formulario y, ya en su sitio, avisar. */
 export type SavedCard = { close: () => void; announce: () => void }
 
 /**
- * La tarjeta de /cuenta/personaje (S4, S5): la cabeza, el nombre y el servidor, y un solo
- * «Editar personaje» que abre debajo el formulario completo. Sin personaje creado (ninguno, o
+ * La tarjeta de /cuenta/personaje (S4, S5): el personaje de pie, su nombre, su clase y su
+ * servidor, y un solo «Editar personaje» que pone en su sitio el formulario completo. Sin personaje creado (ninguno, o
  * el provisional sin clase) el formulario sale abierto para crearlo. El personaje es de la lista
  * (`onSaved`), que lo pone en el grupo de su servidor.
  */
@@ -22,6 +26,8 @@ export function PersonajeCard({
   character,
   locked = false,
   grouped = false,
+  dense = false,
+  active,
   editorId = 'mb-char-editor',
   onSaved,
 }: {
@@ -30,6 +36,10 @@ export function PersonajeCard({
   locked?: boolean
   /** Va bajo el título de su servidor: no lo repite y el nombre baja un nivel. */
   grouped?: boolean
+  /** En una lista larga: una fila con su cabeza. */
+  dense?: boolean
+  /** Si es con quien se juega; sin definir cuando no hay más que uno, y entonces no se elige. */
+  active?: boolean
   /** Único en la página: la lista pinta una tarjeta por personaje. */
   editorId?: string
   onSaved: (next: Character, card: SavedCard) => void
@@ -52,11 +62,14 @@ export function PersonajeCard({
     moveFocus.current = null
   }, [editing])
 
+  // La tarjeta pasa a ocupar la fila entera: las demás se apartan deslizándose.
   function open() {
-    setNotice('')
-    setRound((n) => n + 1)
     moveFocus.current = 'form'
-    setEditing(true)
+    regroup(() => {
+      setNotice('')
+      setRound((n) => n + 1)
+      setEditing(true)
+    })
   }
 
   function close() {
@@ -68,16 +81,46 @@ export function PersonajeCard({
     onSaved(next, { close, announce: () => setNotice(s.saved) })
   }
 
+  const figure = character && (
+    <CharacterFigure breedId={character.breedId} gender={character.gender} headOnly={dense} />
+  )
   return (
-    <Card as="section" className="mb-card mb-char" aria-label={character?.name ?? s.createTitle}>
+    <Card
+      as="section"
+      className="mb-card mb-char"
+      data-dense={dense || undefined}
+      data-active={active || undefined}
+      data-editing={editing || undefined}
+      aria-label={character?.name ?? s.createTitle}
+    >
       {isCreated && character ? (
-        <div className="mb-char__view">
-          <CharacterHead breedId={character.breedId} gender={character.gender} />
+        // El formulario trae su propia figura y su nombre: mientras se edita, esto no está.
+        <div className="mb-char__view" hidden={editing}>
+          {active === undefined ? (
+            <span className="mb-char__figure">{figure}</span>
+          ) : (
+            <button
+              type="button"
+              className="mb-char__figure"
+              aria-label={s.play(character.name)}
+              aria-pressed={active}
+              onClick={() => !active && playAs(character.id)}
+            >
+              {figure}
+            </button>
+          )}
           <div className="mb-char__text">
-            {/* Dos líneas como mucho (UX-04): el title lleva el nombre entero. */}
-            <Name className="mb-char__name" title={character.name}>
-              {character.name}
-            </Name>
+            {/* Entero, en las líneas que pida: son 40 caracteres como mucho. */}
+            <Name className="mb-char__name">{character.name}</Name>
+            <p className="mb-char__breed">
+              {breedById(character.breedId)?.name}
+              {active && (
+                <>
+                  {' · '}
+                  <b>{s.active}</b>
+                </>
+              )}
+            </p>
             {!grouped && character.server && <p className="mb-char__server">{character.server}</p>}
             {/* Uno de antes de pedir el servidor. Bloqueado no se puede editar: no se lo pide. */}
             {!character.server && !locked && !editing && (
@@ -96,7 +139,7 @@ export function PersonajeCard({
           ) : (
             // Un lápiz redondo, como el candado: un botón con texto le quitaba el ancho al
             // nombre en el móvil (UX-04). La frase sale al pasar el ratón o al enfocarlo.
-            <span className="mb-ro" hidden={editing}>
+            <span className="mb-ro">
               <button
                 ref={editRef}
                 type="button"
@@ -125,13 +168,12 @@ export function PersonajeCard({
         {editing ? '' : notice}
       </p>
       <div ref={panelRef} id={editorId} className="mb-char__editor" hidden={!editing}>
-        {/* Montado también cerrado: así sale con su movimiento en vez de desaparecer. */}
-        <CharacterForm
+        <CharacterEditor
           key={round}
           initial={character}
           creating={!isCreated}
           onSaved={saved}
-          onCancel={isCreated ? close : undefined}
+          onCancel={isCreated ? () => regroup(close) : undefined}
         />
       </div>
     </Card>

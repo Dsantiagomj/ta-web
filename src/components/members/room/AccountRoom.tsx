@@ -5,11 +5,10 @@ import { usePathname } from 'next/navigation'
 import type { CSSProperties } from 'react'
 
 import { StaticImg } from '@/components/site/StaticImg'
-import { showToast } from '@/components/ui/toast'
-import { PICK_CHARACTER_EVENT } from '@/lib/checklists/progress/character'
 import type { Theme } from '@/lib/theme/theme'
 
 import { partyOf } from './party'
+import { playAs } from './play-as'
 import { RoomMap, useRoomTheme } from './RoomMap'
 import type { RoomPerson } from './room-people'
 import { roomStrings as s } from './room-strings'
@@ -21,12 +20,6 @@ const TOGETHER = ['resumen', 'personaje']
 
 /** El encuadre de cada pestaña, por el final de su ruta (room.css, `data-view`). */
 const viewOf = (pathname: string) => pathname.replace(/^\/cuenta\/?/, '').split('/')[0] || 'resumen'
-
-/** Pide el cambio al botón de la cuenta, que es quien sincroniza y avisa. */
-function play(id: string) {
-  const asked = new CustomEvent(PICK_CHARACTER_EVENT, { detail: { id }, cancelable: true })
-  if (window.dispatchEvent(asked)) showToast(s.unpicked)
-}
 
 /** Salta quien se pulsa. */
 function jump(figure: HTMLElement) {
@@ -107,7 +100,7 @@ export function AccountRoom({
               onFocus={(event) => keepNameInside(event.currentTarget)}
               onClick={(event) => {
                 jump(event.currentTarget)
-                if (at > 0) play(one.id)
+                if (at > 0) playAs(one.id)
               }}
             >
               <span className="mb-room__body">

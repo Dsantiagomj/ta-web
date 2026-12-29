@@ -1306,41 +1306,10 @@
   }
 }
 
-.mb-char {
-  display: grid;
-}
-
-.mb-char__view {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem 1.25rem;
-  animation: mb-rise var(--duration-enter) var(--ease-out) both;
-}
-
-.mb-char__text {
-  display: grid;
-  flex: 1;
-  gap: 0.125rem;
-  min-inline-size: 0;
-}
-
 .mb-char__name {
-  display: -webkit-box;
-  overflow: hidden;
   margin: 0;
   font: 700 1.5rem / 1.2 var(--font-title);
   overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-}
-
-/* En el móvil, un poco menor: cabe más del nombre antes de los puntos suspensivos. */
-@media (max-width: 40rem) {
-  .mb-char__view .mb-char__name {
-    font-size: 1.25rem;
-  }
 }
 
 .mb-char__server,
@@ -1377,46 +1346,21 @@
   animation: mb-error-rise var(--duration-base) var(--ease-out) both;
 }
 
-/* El formulario se abre bajo la tarjeta y se cierra con el mismo movimiento (hidden + display
-   discreto, DESIGN.md Motion). Solo opacity y transform. */
-.mb-char__editor {
-  margin-block-start: 1.5rem;
-  padding-block-start: 1.5rem;
-  border-block-start: 1px solid var(--color-line);
-  transition:
-    opacity var(--duration-exit) var(--ease-in),
-    transform var(--duration-exit) var(--ease-in),
-    display var(--duration-exit) allow-discrete;
-}
-
-.mb-char__intro + .mb-char__saved + .mb-char__editor {
-  margin-block-start: 1rem;
-  padding-block-start: 0;
-  border: 0;
-}
-
-.mb-char__editor:not([hidden]) {
-  transition-duration: var(--duration-base);
-  transition-timing-function: var(--ease-out);
-}
-
-.mb-char__editor[hidden] {
-  display: none;
-  opacity: 0;
-  transform: translateY(-0.5rem);
-  pointer-events: none;
-}
-
-@starting-style {
-  .mb-char__editor:not([hidden]) {
-    opacity: 0;
-    transform: translateY(-0.5rem);
-  }
-}
-
 .mb-char-form {
   display: grid;
   gap: 1.25rem;
+}
+
+/* El nombre y el servidor, uno al lado del otro cuando caben. */
+@media (min-width: 40rem) {
+  .mb-char-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .mb-char-form > :not(.mb-char-form__half) {
+    grid-column: 1 / -1;
+  }
 }
 
 .mb-char-form__actions {

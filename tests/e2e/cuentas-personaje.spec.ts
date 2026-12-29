@@ -25,7 +25,7 @@ async function scan(page: Page) {
 }
 
 test.describe('/cuenta/personaje', () => {
-  test('muestra cabeza, nombre y servidor; un solo «Editar personaje» guarda todo', async ({
+  test('muestra al personaje, su nombre, su clase y su servidor; un solo «Editar personaje» guarda todo', async ({
     playwright,
     browser,
   }) => {
@@ -34,9 +34,10 @@ test.describe('/cuenta/personaje', () => {
 
     await expect(main(page).getByRole('heading', { level: 3, name: 'Lin' })).toBeVisible()
     await expect(page.locator('.mb-char__server')).toHaveText('Tal Kasha')
-    await expect(main(page).getByRole('img', { name: 'Sram' })).toHaveAttribute(
+    await expect(page.locator('.mb-char__breed')).toHaveText('Sram')
+    await expect(page.locator('.mb-char__view .mb-char__figure img')).toHaveAttribute(
       'src',
-      '/img/game/cabezas/sram-mujer.webp',
+      '/img/game/cuerpos/sram-mujer.avif',
     )
     await expect(page.getByRole('button', { name: 'Cambiar nombre' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Cambiar avatar' })).toHaveCount(0)
@@ -63,9 +64,10 @@ test.describe('/cuenta/personaje', () => {
 
     await page.reload()
     await expect(page.locator('.mb-char__server')).toHaveText('Dakal')
-    await expect(main(page).getByRole('img', { name: 'Ocra' })).toHaveAttribute(
+    await expect(page.locator('.mb-char__breed')).toHaveText('Ocra')
+    await expect(page.locator('.mb-char__view .mb-char__figure img')).toHaveAttribute(
       'src',
-      '/img/game/cabezas/ocra-hombre.webp',
+      '/img/game/cuerpos/ocra-hombre.avif',
     )
 
     const client = await newClient(playwright, { cookie })
@@ -149,6 +151,8 @@ test.describe('/cuenta/personaje', () => {
     await page.reload()
     await expect(page.locator('.mb-chars > li')).toHaveCount(99)
     await expect(full).toBeVisible()
+    // Con la página a medias, la cabecera fija taparía parte de un botón y axe lo contaría.
+    await page.evaluate(() => window.scrollTo(0, 0))
     expect((await scan(page)).violations).toEqual([])
     await context.close()
   })
@@ -172,17 +176,8 @@ test.describe('/cuenta/personaje', () => {
     }
     await client.dispose()
 
-    /** Los títulos y los nombres, de arriba abajo en la pantalla. */
-    const outline = () =>
-      page
-        .locator('.mb-chars')
-        .locator('h3, h4')
-        .evaluateAll((all) =>
-          all
-            .map((el) => ({ text: el.textContent, y: el.getBoundingClientRect().y }))
-            .sort((a, b) => a.y - b.y)
-            .map(({ text }) => text),
-        )
+    /** Los títulos y los nombres, en el orden de la lista. */
+    const outline = () => page.locator('.mb-chars').locator('h3, h4').allTextContents()
     await page.goto('/cuenta/personaje')
     await expect
       .poll(outline)
@@ -373,7 +368,7 @@ test.describe('/cuenta/personaje', () => {
     await page.getByRole('button', { name: 'Cancelar' }).click()
     await expect(page.getByLabel('Nombre del personaje')).toBeHidden()
     await page.reload()
-    await expect(main(page).getByRole('img', { name: 'Sram' })).toBeVisible()
+    await expect(page.locator('.mb-char__breed')).toHaveText('Sram')
     await context.close()
   })
 })
