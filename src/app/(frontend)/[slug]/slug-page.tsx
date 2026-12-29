@@ -8,7 +8,7 @@ import { NextQuestCard } from '@/components/game/NextQuestCard'
 import { QuestDock, QuestEnd } from '@/components/game/QuestDone'
 import { PageEnhancements } from '@/components/game/PageEnhancements'
 import { QuestHeader } from '@/components/game/QuestHeader'
-import { ZoneBackground } from '@/components/game/ZoneBackground'
+import { ZoneBackground, ZoneTop } from '@/components/game/ZoneBackground'
 import { GuideViewSwitch } from '@/components/game/GuideViewSwitch'
 import { compactNextHref } from '@/lib/guides/compact'
 import { membersEnabled } from '@/lib/members/flags'
@@ -279,7 +279,12 @@ export function QuestGuideView({
 
   return (
     <div className="[--color-section:var(--color-sec-misiones)]">
-      {!compact && page.zoneBackground && <ZoneBackground image={page.zoneBackground} />}
+      {!compact && page.zoneBackground && (
+        <>
+          <ZoneBackground image={page.zoneBackground} />
+          <ZoneTop image={page.zoneBackground} />
+        </>
+      )}
       <main
         id="contenido"
         className={compact ? 'quest quest--compact' : 'quest'}

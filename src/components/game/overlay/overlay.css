@@ -48,25 +48,24 @@
   border-color: var(--color-accent);
   background: color-mix(in oklab, var(--color-accent) 14%, transparent);
 }
-/* En la guía es una píldora más de la fila de «Actualizada», como «Guardar». */
-.qhead__updrow .enc-open {
-  height: 2rem;
-  min-height: 0;
-  margin-block: -0.1875rem;
-  padding: 0 0.875rem 0 0.625rem;
-  background: var(--color-raised);
-  font: 700 var(--text-sm) / 1 var(--font-ui);
+/* En la guía es la acción principal de la fila de botones (.qhead__acts, game.css): verde. */
+.qhead__acts .enc-open {
+  --act-bg: var(--color-btn);
+  color: var(--color-btn-ink);
 }
-.qhead__updrow .enc-open:not([data-open]) {
-  border-color: transparent;
+/* Abierta, la ventana ya es la protagonista: el botón se apaga y lleva a ella. */
+.qhead__acts .enc-open[data-open] {
+  --act-bg: var(--color-raised);
+  background: var(--act-bg);
+  color: var(--color-ink);
+}
+.qhead__acts .enc-open svg {
+  color: inherit;
 }
 @media (hover: hover) and (pointer: fine) {
-  .qhead__updrow .enc-open:not([data-open]):hover {
-    background: var(--color-line);
+  .qhead__acts .enc-open:not([data-open]):hover {
+    --act-bg: var(--color-btn-hi);
   }
-}
-.qhead__updrow .enc-open[data-open] {
-  background: color-mix(in oklab, var(--color-accent) 14%, var(--color-raised));
 }
 /* Solo en el ordenador: la ventana flota sobre un juego que corre en el ordenador. */
 @media (max-width: 47.99rem), (pointer: coarse) {

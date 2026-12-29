@@ -227,12 +227,12 @@ describe('QuestHeader', () => {
     expect(header()).not.toContain('qhead__repeat')
   })
 
-  it('el PNJ: su render a la derecha, el de la izquierda en el móvil, y su nombre como texto', () => {
+  it('el PNJ, a la derecha del título, mira al texto; su nombre va como texto', () => {
     const markup = html(<QuestHeader title="x" data={data} />)
     expect(markup).toContain('data-giver=""')
-    expect(markup).toContain('media="(max-width: 35.99rem)"')
-    expect(markup).toContain('srcSet="/img/pnj-izquierda.webp"')
-    expect(markup).toMatch(/<img src="\/img\/pnj-derecha.webp" width="334" height="720" alt=""/)
+    expect(markup).toContain('<source type="image/avif" srcSet="/img/pnj-izquierda.avif"/>')
+    expect(markup).toMatch(/<img src="\/img\/pnj-izquierda.webp" width="186" height="400" alt=""/)
+    expect(markup).not.toContain('pnj-derecha')
     expect(text(markup)).toContain('Empieza con Hupe Esse')
     expect(markup).toContain('data-copy="/travel 7,-19"')
   })
@@ -241,8 +241,30 @@ describe('QuestHeader', () => {
     const markup = html(<QuestHeader title="x" data={data} />)
     expect(markup).not.toContain('<figcaption')
     expect(markup).toMatch(
-      /<p class="qhead__meta">.*<\/p><p class="qhead__start">Empieza con <strong class="giver__name">Hupe Esse<\/strong> <span class="giver__pin"><span class="coord"/,
+      /<p class="qhead__meta">.*<\/p><\/div><p class="qhead__start">Empieza con <strong class="giver__name">Hupe Esse<\/strong> <span class="giver__pin"><span class="coord"/,
     )
+  })
+
+  it('un PNJ con un solo render lleva ese', () => {
+    const { left: _l, ...giver } = data.giver!
+    const markup = html(<QuestHeader title="x" data={{ ...data, giver }} />)
+    expect(markup).toMatch(/<img src="\/img\/pnj-derecha.webp" width="334" height="720" alt=""/)
+  })
+
+  it('la fila de botones: «Encima del juego», «Guardar» y «Buscar gente», vacía para quien no entró', () => {
+    const slots = html(
+      <QuestHeader
+        title="x"
+        data={data}
+        save={{ id: 7 }}
+        overlay={{ slug: 'x' }}
+        board={{ slug: 'x' }}
+      />,
+    )
+    expect(slots).toContain(
+      '<div class="qhead__acts"><span class="qhead__save" data-overlay-guide="x"></span><span class="qhead__save" data-save-guide="7"></span><span class="qhead__save" data-board-guide="x"></span></div>',
+    )
+    expect(html(<QuestHeader title="x" data={data} />)).not.toContain('qhead__acts')
   })
 
   it('sin coordenadas de inicio, la línea lleva solo el PNJ', () => {

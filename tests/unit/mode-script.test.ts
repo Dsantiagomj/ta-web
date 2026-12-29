@@ -78,6 +78,15 @@ function run(page: Page) {
 }
 
 describe('modeScript', () => {
+  it('con el indicio de sesión marca data-member: la guía guarda sitio a los botones de la cuenta', () => {
+    const member = (cookie: string) => run({ cookie, stored: null }).attributes['data-member']
+    expect(member('ta-member=1')).toBe('')
+    expect(member('ta-theme=arcano; ta-premium=1')).toBe('')
+    for (const cookie of ['', 'ta-member=0', 'ta-member=11', 'xta-member=1']) {
+      expect(member(cookie), cookie).toBeUndefined()
+    }
+  })
+
   it('marca que hay JavaScript antes del primer pintado (data-js), para la bolsa de la guía', () => {
     expect(run({ cookie: '', stored: null }).js).toBe('')
   })

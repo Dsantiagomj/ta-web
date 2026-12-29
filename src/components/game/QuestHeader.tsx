@@ -14,42 +14,20 @@ import { gameStrings } from './strings'
 
 const s = gameStrings.header
 
-// El PNJ mira a la izquierda (dirección 3) por debajo de 36rem, donde va a la derecha del
-// título; por encima mira a la derecha, junto al título (DESIGN.md, Quest header).
-const PHONE = '(max-width: 35.99rem)'
-
-function Sources({ image, media }: { image: ImageAsset; media?: string }) {
-  const avif = srcSetValue(image.avifSrcSet) ?? image.avif
-  return (
-    <>
-      {avif && <source media={media} type="image/avif" srcSet={avif} />}
-      {media && (
-        <source
-          media={media}
-          type="image/webp"
-          srcSet={srcSetValue(image.srcSet) ?? image.src}
-          width={image.width}
-          height={image.height}
-        />
-      )}
-    </>
-  )
-}
-
 type GiverData = NonNullable<QuestHeaderData['giver']>
 
-function Giver({ giver }: { giver: GiverData & { right: ImageAsset } }) {
+/** Quien da la misión, a la derecha del título. Decorativo: su nombre va en «Empieza con». */
+function Giver({ image }: { image: ImageAsset }) {
+  const avif = srcSetValue(image.avifSrcSet) ?? image.avif
   return (
-    <figure className="giver">
+    <figure className="giver" aria-hidden="true">
       <picture>
-        {giver.left && <Sources image={giver.left} media={PHONE} />}
-        <Sources image={giver.right} />
-        {/* Decorativo: el nombre va en la línea «Empieza con», como texto. */}
+        {avif && <source type="image/avif" srcSet={avif} />}
         <img
-          src={giver.right.src}
-          srcSet={srcSetValue(giver.right.srcSet)}
-          width={giver.right.width}
-          height={giver.right.height}
+          src={image.src}
+          srcSet={srcSetValue(image.srcSet)}
+          width={image.width}
+          height={image.height}
           alt=""
           decoding="async"
         />
@@ -101,9 +79,10 @@ function QuestSubtitle({ meta }: { meta: QuestHeaderData['meta'] }) {
 }
 
 /**
- * La cabecera de la guía (DESIGN.md, Quest header): el render del PNJ que da la misión
- * junto al título, el subtítulo, «Empieza con» el PNJ y sus coordenadas, y las tres partes con los iconos del juego en sus huecos. Lo que
- * falta no se pinta: sin render no hay columna del PNJ (su nombre va igual en «Empieza con»),
+ * La cabecera de la guía (DESIGN.md, Quest header): el título, el subtítulo con la fecha,
+ * «Empieza con» el PNJ y sus coordenadas, a la derecha su render, la fila de botones y las tres
+ * partes con los iconos del juego en sus huecos. Lo que falta no se pinta: sin render no hay
+ * columna del PNJ (su nombre va igual en «Empieza con»),
  * sin datos no hay columna. Compacta (el modo compacto, DESIGN.md, Compact mode), sin el render
  * ni la fecha.
  */
@@ -121,10 +100,10 @@ export function QuestHeader({
 }: {
   title: string
   data: QuestHeaderData
-  /** La fecha en que Torre cambió la guía: «Actualizado el …» bajo el subtítulo. */
+  /** La fecha en que Torre cambió la guía: «Actualizado el …» junto al subtítulo. */
   updated?: string | null
   /**
-   * La guía que se puede guardar (PREM-14): un hueco vacío junto a la fecha donde el botón de la
+   * La guía que se puede guardar (PREM-14): un hueco vacío en la fila de botones donde el de la
    * cuenta pinta «Guardar». La página es igual para todos; quien no tiene cuenta no ve nada.
    */
   save?: { id: number }
@@ -147,28 +126,33 @@ export function QuestHeader({
 }) {
   const Heading = `h${headingLevel}` as const
   const { meta, giver, prerequisites, needs, rewards } = data
-  const right = compact ? undefined : giver?.right
+  // A la derecha del título, el PNJ mira al texto; quien solo tiene un render, ese.
+  const render = compact ? undefined : (giver?.left ?? giver?.right)
 
   return (
     <header
-      className={compact ? 'qhead qhead--compact' : 'qhead'}
-      data-giver={right ? '' : undefined}
+      className={compact ? 'qhead qhead--compact' : 'qhead qhead--guide'}
+      data-giver={render ? '' : undefined}
     >
       <Heading className="qhead__title">{title}</Heading>
-      <QuestSubtitle meta={meta} />
-      {!compact && questId != null && <QuestDoneTag />}
-      {compact ? null : save ? (
-        <div className="qhead__updrow">
+      {compact ? (
+        <QuestSubtitle meta={meta} />
+      ) : (
+        <div className="qhead__line">
+          <QuestSubtitle meta={meta} />
           <UpdatedDate value={updated} />
-          <span className="qhead__save" data-save-guide={save.id} />
+        </div>
+      )}
+      {!compact && questId != null && <QuestDoneTag />}
+      {giver && <Start giver={giver} />}
+      {render && <Giver image={render} />}
+      {!compact && save && (
+        <div className="qhead__acts">
           {overlay && <span className="qhead__save" data-overlay-guide={overlay.slug} />}
+          <span className="qhead__save" data-save-guide={save.id} />
           {board && <span className="qhead__save" data-board-guide={board.slug} />}
         </div>
-      ) : (
-        <UpdatedDate value={updated} />
       )}
-      {giver && <Start giver={giver} />}
-      {giver && right && <Giver giver={{ ...giver, right }} />}
       {views}
       <QuestFacts facts={{ prerequisites, needs, rewards }} headingLevel={headingLevel} />
     </header>

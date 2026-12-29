@@ -104,30 +104,76 @@
   border-bottom: 1px solid var(--zone-rule, var(--color-line));
 }
 
-.qhead[data-giver] {
-  grid-template-columns: minmax(0, 1fr) 3.5rem;
-  grid-template-rows: auto auto auto auto auto auto 1fr;
+/* La de una guía (.qhead--guide): el PNJ, grande, a la derecha del título, y la fila de botones
+   debajo. «ad» es el sitio de un anuncio automático que la red mete en la cabecera. */
+.qhead--guide {
+  grid-template-areas: 'title' 'meta' 'updated' 'done' 'start' 'ad' 'acts' 'views' 'facts';
+}
+
+.qhead--guide[data-giver] {
+  /* El título guarda su palabra más larga; si no caben los dos, encoge el personaje. */
+  grid-template-columns: minmax(min-content, 1fr) minmax(0, auto);
   grid-template-areas:
-    'title npc' 'meta npc' 'updated npc' 'done done' 'start start' 'views views'
-    'facts facts';
-  column-gap: 0.75rem;
+    'title npc' 'meta npc' 'updated updated' 'done done' 'start start' 'ad ad' 'acts acts'
+    'views views' 'facts facts';
 }
 
-@media (min-width: 36rem) {
-  .qhead[data-giver] {
-    grid-template-columns: 6.5rem minmax(0, 1fr);
+.qhead > .google-auto-placed {
+  grid-area: ad;
+}
+
+/* El subtítulo y la fecha: en el móvil, cada uno en su sitio de la rejilla. */
+.qhead__line {
+  display: contents;
+}
+
+@media (min-width: 48rem) {
+  .qhead--guide {
+    grid-template-areas: 'title' 'line' 'done' 'start' 'ad' 'acts' 'views' 'facts';
+  }
+
+  .qhead--guide[data-giver] {
+    grid-template-rows: auto auto auto 1fr;
     grid-template-areas:
-      'npc title' 'npc meta' 'npc updated' 'npc done' 'npc start' 'npc views'
-      'npc facts';
-    column-gap: 2.5rem;
+      'title npc' 'line npc' 'done npc' 'start npc' 'ad ad' 'acts acts' 'views views'
+      'facts facts';
+  }
+
+  /* Sin anuncios en medio, el PNJ llega hasta los botones. */
+  html[data-premium] .qhead--guide[data-giver] {
+    grid-template-rows: auto auto auto auto auto 1fr;
+    grid-template-areas:
+      'title npc' 'line npc' 'done npc' 'start npc' 'ad npc' 'acts npc' 'views views'
+      'facts facts';
+  }
+
+  .qhead__line {
+    display: flex;
+    grid-area: line;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .qhead__line > * {
+    margin: 0;
   }
 }
 
-@media (min-width: 64rem) {
-  .qhead[data-giver] {
-    grid-template-columns: 7rem minmax(0, 1fr);
-    column-gap: 2.75rem;
-  }
+/* La fecha, sobre el paisaje: con tinta, no apagada. */
+.qhead--guide .qhead__updated {
+  color: var(--color-ink-2);
+}
+
+.qhead--guide .qhead__start {
+  margin-top: 0.875rem;
+  font-size: 1.0625rem;
+}
+
+.qhead--guide .giver__name {
+  font-size: inherit;
+  font-weight: 700;
 }
 
 .qhead__title {
@@ -151,7 +197,7 @@
   display: inline-block;
   margin-left: 0.25rem;
   padding: 0.125rem 0.625rem;
-  border-radius: 1rem;
+  border-radius: var(--radius-pill);
   background: var(--color-raised);
   color: var(--color-ink);
   font: 700 var(--text-sm) / 1.4 var(--font-ui);
@@ -399,6 +445,66 @@
   stroke-linejoin: round;
 }
 
+/* La fila de botones de una guía (DESIGN.md, Quest header): «Encima del juego», «Guardar» y
+   «Buscar gente», a los que la cuenta da vida en sus huecos vacíos. A quien no ha entrado no le
+   ocupa nada; con sesión guarda su sitio desde el primer pintado. */
+.qhead__acts {
+  display: flex;
+  grid-area: acts;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+html[data-member] .qhead__acts {
+  min-height: 2.875rem;
+  margin-top: 1.25rem;
+}
+
+.qhead__acts .sv {
+  margin: 0;
+}
+
+.qhead__acts :is(.sv-btn, .enc-open, .tb-open) {
+  --act-bg: color-mix(in srgb, var(--color-bg) 80%, transparent);
+  justify-content: center;
+  gap: 0.625rem;
+  height: 2.875rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0 1.125rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: var(--act-bg);
+  box-shadow: none;
+  color: var(--color-ink);
+  font: 700 1rem / 1 var(--font-ui);
+  white-space: nowrap;
+}
+
+.qhead__acts .sv-btn > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: inherit;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .qhead__acts :is(.sv-btn, .tb-open):hover {
+    --act-bg: var(--color-raised);
+  }
+}
+
+/* En el móvil se reparten el ancho. */
+@media (max-width: 47.99rem) {
+  .qhead__acts :is(.sv, .tb-open) {
+    flex: 1 1 9rem;
+  }
+
+  .qhead__acts .sv-btn {
+    width: 100%;
+  }
+}
+
 @keyframes sv-rise {
   from {
     opacity: 0;
@@ -424,49 +530,99 @@
   line-height: 1.5;
 }
 
-/* El render solo, sin pie. En el móvil la columna guarda 8.5rem, lo que ocupaba con el
-   nombre debajo: un título que pasa de una a dos líneas cuando llega Montserrat cabe en
-   ella, así que «Empieza con» y las partes no se mueven (CLS). */
+/* Quien da la misión, sobre el paisaje: una luz clara detrás y un filo claro, para que un personaje
+   oscuro no se pierda. El filo va en la imagen quieta y se mueve la <picture>: con el filtro en
+   lo que se mueve, el navegador pintaba el personaje a trozos. */
 .giver {
+  --giver-light: 255 246 206;
+  position: relative;
   grid-area: npc;
-  display: grid;
-  align-self: center;
-  align-content: center;
-  justify-items: center;
-  min-height: 8.5rem;
-  margin: 0;
+  align-self: end;
+  /* Los hay mucho más anchos que altos (el Sello de Terrakurial). */
+  max-width: 10rem;
+  margin: -3rem 0 0 0.75rem;
 }
 
-@media (min-width: 36rem) {
-  .giver {
-    min-height: 0;
-  }
+.giver::before {
+  content: '';
+  position: absolute;
+  inset: -12% -0.75rem 0 -30%;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--giver-light) / 0.6),
+    rgb(var(--giver-light) / 0.28) 55%,
+    transparent
+  );
 }
 
 .giver picture {
   position: relative;
   display: block;
-}
-
-/* Un suelo plano bajo los pies, del color de los huecos: el render trae su propia sombra
-   y esto solo lo asienta en la página. */
-.giver picture::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 130%;
-  height: 1rem;
-  translate: -50% 40%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--color-raised) 35%, transparent);
+  transform-origin: 50% 97%;
 }
 
 .giver img {
-  position: relative;
   display: block;
-  width: 3.125rem;
-  height: auto;
+  width: auto;
+  max-width: 100%;
+  height: 9.5rem;
+  object-fit: contain;
+  object-position: 50% 100%;
+  filter: drop-shadow(0 0 1.5px rgb(var(--giver-light)));
+}
+
+@media (max-width: 23.99rem) {
+  .giver img {
+    height: 7rem;
+  }
+
+  .qhead--guide[data-giver] .qhead__title {
+    font-size: 1.75rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .giver {
+    max-width: 18rem;
+    margin: -1.75rem 2.5rem 0 1.5rem;
+  }
+
+  .giver img {
+    height: 12rem;
+  }
+
+  html[data-premium] .giver img {
+    height: 13rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  .giver {
+    max-width: 24rem;
+    margin-right: 6rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .giver picture {
+    animation:
+      giver-in var(--duration-enter) var(--ease-out) both,
+      giver-breathe 3.6s var(--ease-in-out) 0.6s infinite alternate;
+  }
+}
+
+@keyframes giver-in {
+  from {
+    opacity: 0;
+    /* No más que el margen del móvil: si no, la página se desplaza a lo ancho mientras entra. */
+    translate: 1rem 0;
+  }
+}
+
+@keyframes giver-breathe {
+  to {
+    transform: scale(0.994, 1.012);
+  }
 }
 
 .giver__name {
@@ -474,30 +630,8 @@
   font: 600 1rem / 1.5 var(--font-body);
 }
 
-/* En el móvil, el paso 1, justo debajo, ya lleva la misma chincheta. */
 .giver__pin {
-  display: none;
   white-space: nowrap;
-}
-
-@media (min-width: 36rem) {
-  .giver picture::before {
-    height: 2.125rem;
-  }
-
-  .giver img {
-    width: 5.25rem;
-  }
-
-  .giver__pin {
-    display: inline;
-  }
-}
-
-@media (min-width: 64rem) {
-  .giver img {
-    width: 5.75rem;
-  }
 }
 
 /* ---------- Prerrequisitos, Necesitarás y Recompensas ---------- */
@@ -2693,10 +2827,83 @@ html:not([data-premium]) .qdock {
   background: color-mix(in srgb, var(--color-bg) var(--zone-veil), transparent);
 }
 
+/* La llegada a una guía: el mismo paisaje, a la vista en lo alto de la página, detrás de la
+   cabecera, y se apaga hacia los pasos. Baja despacio al leer. El velo es el del fondo de zona
+   donde va el texto (a la izquierda, y abajo, donde empiezan las tres partes) y se abre hacia
+   quien da la misión, arriba a la derecha. */
+.zone-top {
+  --zone-full: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  /* Hasta dónde llega la línea del subtítulo con la fecha. */
+  --zone-text: min(42rem, 73%);
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  left: 0;
+  height: 26rem;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(#000 45%, transparent);
+}
+
+.zone-top img {
+  display: block;
+  width: 100%;
+  height: 118%;
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+
+.zone-top::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(transparent 40%, var(--zone-full) 54%),
+    linear-gradient(
+      90deg,
+      var(--zone-full) 0 var(--zone-text),
+      color-mix(in srgb, var(--color-bg) 45%, transparent) calc(var(--zone-text) + 12%),
+      color-mix(in srgb, var(--color-bg) 12%, transparent) 88%
+    );
+}
+
+@media (max-width: 47.99rem) {
+  .zone-top {
+    height: 21rem;
+  }
+
+  .zone-top::after {
+    background:
+      linear-gradient(transparent 60%, var(--zone-full) 74%),
+      linear-gradient(
+        90deg,
+        var(--zone-full) 0 55%,
+        color-mix(in srgb, var(--color-bg) 34%, transparent)
+      );
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .zone-top img {
+      animation: zone-sink linear both;
+      animation-timeline: scroll();
+      animation-range: 0 30rem;
+    }
+  }
+}
+
+@keyframes zone-sink {
+  to {
+    transform: translateY(6rem) scale(1.06);
+  }
+}
+
 /* Sin el paisaje: quien pide menos datos o menos transparencias, y al imprimir. Con
    display: none la imagen diferida ni se descarga. */
 @media (prefers-reduced-data: reduce), (prefers-reduced-transparency: reduce), print {
-  .zone-bg {
+  .zone-bg,
+  .zone-top {
     display: none;
   }
 }

@@ -177,3 +177,42 @@ test('gratis: «Guardar» abre el candado y /guardadas enseña el candado', asyn
   expect(await cachedUrls(page)).toEqual([])
   await context.close()
 })
+
+test('Premium: la fila de botones de la guía, en orden y sin empujar lo de abajo', async ({
+  playwright,
+  browser,
+}) => {
+  const { page, email } = await signedInBrowser(playwright, browser, { serviceWorkers: 'block' })
+  await grantPremium(email)
+  // La primera visita deja las pistas de la cuenta; la segunda es la de siempre.
+  await page.goto(guidePath)
+  await expect(saveButton(page)).toBeVisible()
+
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route('**/api/me', async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto(guidePath)
+  const facts = page.locator('.qhead__facts')
+  const before = (await facts.boundingBox())!.y
+  release()
+
+  const buttons = page.locator('.qhead__acts button')
+  await expect(buttons).toHaveText(['Encima del juego', 'Guardar', 'Buscar gente'])
+  expect(Math.abs((await facts.boundingBox())!.y - before)).toBeLessThan(1)
+  const boxes = await Promise.all((await buttons.all()).map(async (b) => (await b.boundingBox())!))
+  for (const box of boxes) expect(Math.abs(box.y - boxes[0]!.y)).toBeLessThan(1)
+
+  // En el móvil no hay ventana encima del juego: los otros dos se reparten el ancho.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(buttons.first()).toBeHidden()
+  const [save, board] = await Promise.all(
+    [1, 2].map(async (i) => (await buttons.nth(i).boundingBox())!),
+  )
+  expect(Math.abs(save!.y - board!.y)).toBeLessThan(1)
+  expect(save!.x).toBeLessThan(24)
+  expect(board!.x + board!.width).toBeGreaterThan(390 - 24)
+  expect(save!.height).toBeGreaterThanOrEqual(44)
+})

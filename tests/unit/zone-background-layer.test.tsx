@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { ZoneBackground } from '@/components/game/ZoneBackground'
+import { ZoneBackground, ZoneTop } from '@/components/game/ZoneBackground'
 
 const image = {
   src: '/media/fondo-1600.webp',
@@ -17,6 +17,21 @@ const image = {
     { src: '/media/fondo-1600.avif', width: 1600 },
   ],
 }
+
+describe('ZoneTop', () => {
+  const markup = renderToStaticMarkup(<ZoneTop image={image} />)
+
+  it('el paisaje de la llegada: decorativo, sin diferir y con prioridad, que es lo más grande de la llegada', () => {
+    expect(markup).toContain('<div class="zone-top" aria-hidden="true">')
+    expect(markup).toContain('alt=""')
+    expect(markup).toContain('fetchPriority="high"')
+    expect(markup).not.toContain('loading="lazy"')
+  })
+
+  it('en el móvil, bajo el velo, pide la mitad de lo que ocupa: llega antes y se ve igual', () => {
+    expect(markup).toContain('sizes="(max-width: 47.99rem) 25rem, 100vw"')
+  })
+})
 
 describe('ZoneBackground', () => {
   const markup = renderToStaticMarkup(<ZoneBackground image={image} />)
