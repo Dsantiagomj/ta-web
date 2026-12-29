@@ -34,7 +34,10 @@ export function posterProgressResponse(models: PosterProgressModel[]): Response 
 export const POSTER_PROGRESS_TAGS = [CHECKLISTS_TAG, CHECKLIST_POSTER_TAG, dataTag('checklists')]
 
 // No usa cachedList (src/lib/site/cached-read.ts), que abre su propio Payload: aquí lo da quien pide.
-/** Los modelos de las publicadas; los usa también el mapa del equipo (lib/members/team-checklists.ts). */
+/**
+ * Los modelos de las publicadas; los usan también el mapa del equipo (lib/members/team-checklists.ts)
+ * y el Resumen de /cuenta (lib/members/adventures.ts).
+ */
 export const readPublishedModels = (payload: Payload) =>
   unstable_cache(
     keyedRead(() =>
