@@ -72,6 +72,7 @@ describe('checklistRoute', () => {
         },
         { name: 'Dofus Ébano', n: 3, egg: expect.anything() },
       ],
+      steps: [{ name: 'Paso a' }, { name: 'Paso b' }, { name: 'Paso c' }],
     })
   })
 

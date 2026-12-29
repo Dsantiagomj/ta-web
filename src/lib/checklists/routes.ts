@@ -27,6 +27,13 @@ export interface ChecklistRoute {
   /** Sus pasos o, si es de almas, sus almas. */
   size: number
   dofus: RouteDofus[]
+  /** El nombre y la zona de cada paso, en su orden, para el mapa del equipo. */
+  steps?: RouteStep[]
+}
+
+export interface RouteStep {
+  name: string
+  zone?: string
 }
 
 export type ChecklistRoutes = Partial<Record<string, ChecklistRoute>>
@@ -68,7 +75,13 @@ export function checklistRoute(data: Omit<ChecklistData, 'siteUrl'>): ChecklistR
   if (own && steps.length && !dofus.some(({ name }) => name === own.name)) {
     dofus.push({ ...own, n: steps.length })
   }
-  return { id, kind: 'steps', size: steps.length, dofus }
+  return {
+    id,
+    kind: 'steps',
+    size: steps.length,
+    dofus,
+    steps: steps.map(({ label, zone }) => ({ name: label, ...(zone && { zone }) })),
+  }
 }
 
 /** Por dónde pasa cada una de esas checklists; una que no está Publicada no sale. */
