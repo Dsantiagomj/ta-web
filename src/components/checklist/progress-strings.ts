@@ -91,6 +91,7 @@ export const progressStrings = {
         ? 'Tu última copia es de ayer.'
         : `Tu última copia es de hace ${days} días.${days > 14 ? ' Descarga una nueva.' : ''}`,
   downloaded: 'Copia descargada.',
+  undoFailed: 'No se pudo deshacer. Vuelve a pulsar la misión para dejarla como estaba.',
   menuFailed: 'No se pudo abrir. Revisa tu conexión e inténtalo otra vez.',
   notSaved: 'Este navegador no deja guardar el progreso: se perderá al cerrar la página.',
   closedPending: (n: number) => `El paso ${n} sigue pendiente: le faltan misiones.`,

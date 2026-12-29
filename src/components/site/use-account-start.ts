@@ -3,6 +3,7 @@ import { type ReactNode, useEffect } from 'react'
 import { localStore, safeStorage } from '@/lib/browser-storage/storage'
 import { type Characters, readCharacters } from '@/lib/checklists/progress/character'
 import { hasOfflineState } from '@/lib/offline/device'
+import { joinWhenApart } from '@/lib/progress-sync/when-apart'
 import { whenFound } from '@/lib/site/when-found'
 
 import { isPremium, type Member } from './account-member'
@@ -42,16 +43,7 @@ export function useAccountStart(
   // de React, para juntar lo que cada una guardó aparte.
   useEffect(() => {
     const storage = isPremium(member) && localStore()
-    if (!storage) return
-    let stop: (() => void) | undefined
-    let alive = true
-    void import('@/lib/progress-sync/join').then((m) => {
-      if (alive) stop = m.startJoin(storage)
-    })
-    return () => {
-      alive = false
-      stop?.()
-    }
+    if (storage) return joinWhenApart(storage)
   }, [member])
 
   // Premium: las misiones se marcan como hechas en toda la web (QUEST-1..3). Las islas solo

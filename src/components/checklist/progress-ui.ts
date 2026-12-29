@@ -32,8 +32,8 @@ import { followProgress, type ProgressChange } from '@/lib/checklists/progress/f
 import { legacyHeld, pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
 import { setSoul } from '@/lib/checklists/progress/souls'
 import { sharedUntil } from '@/lib/checklists/progress/shared-until'
-import { undoTo } from '@/lib/checklists/progress/undo'
 import type { ChecklistIslandData } from '@/lib/checklists/page'
+import { onDemand } from '@/lib/site/on-demand'
 import { fold } from '@/lib/text/fold'
 
 import {
@@ -83,6 +83,9 @@ interface Options {
 
 /** Lo que dura el destello de una misión recién marcada (`ck-q-flash`, checklist.css). */
 const FLASH_MS = 700
+
+/** «Deshacer» baja al marcar una misión, con el aviso que lo ofrece: quien solo lee no lo paga. */
+const undoPart = onDemand(() => import('@/lib/checklists/progress/undo'))
 
 const $$ = <T extends Element = HTMLElement>(selector: string, root: ParentNode = document) => [
   ...root.querySelectorAll<T>(selector),
@@ -538,12 +541,21 @@ export function startProgress(
     }
     // Si no se pudo guardar, el aviso de eso se queda: deshacer tampoco se guardaría.
     if (warned !== warnedBefore) return
+    undoPart.prepare()
     toast(s.questMarked(hit.dataset.name ?? '', on), {
       label: s.undo,
       run: () => {
         undoFrom = null
         row.removeAttribute('data-just')
-        save(mine((current, now) => (seen() === after ? undoTo(current, before, now) : current)))
+        undoPart.load().then(
+          ({ undoTo }) => {
+            if (stopped) return
+            save(
+              mine((current, now) => (seen() === after ? undoTo(current, before, now) : current)),
+            )
+          },
+          () => toast(s.undoFailed),
+        )
       },
     })
     undoFrom = after
