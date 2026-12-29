@@ -357,15 +357,15 @@ test('sin sesión, el candado; los datos piden sesión', async ({ page }) => {
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/planificador$/)
 })
 
-test('se llega desde el menú de Dofus y desde la guía de cada Dofus', async ({ page }) => {
+test('se llega desde el menú de Herramientas y desde la guía de cada Dofus', async ({ page }) => {
   await page.goto(`/${OCRE.slug}`)
   await expect(page.getByRole('link', { name: 'Planificar este Dofus' })).toHaveAttribute(
     'href',
     `${PLANNER}?dofus=${OCRE.slug}`,
   )
-  await page.getByRole('button', { name: 'Dofus', exact: true }).click()
+  await page.getByRole('button', { name: 'Herramientas', exact: true }).click()
   await expect(
-    page.locator('#menu-dofus').getByRole('link', { name: /^Planificador/ }),
+    page.locator('#menu-comunidad').getByRole('link', { name: /^Planificador/ }),
   ).toHaveAttribute('href', PLANNER)
 })
 
