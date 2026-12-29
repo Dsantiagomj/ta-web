@@ -1,7 +1,9 @@
 import { useId, useState } from 'react'
 
 import { Choice } from '@/components/game/overlay/Choice'
+import { ALMANAX_PATH } from '@/lib/almanax/path'
 import { clampCount, MAX_COUNT, teamOf } from '@/lib/almanax/plan'
+import { entrarHref } from '@/lib/members/client/next-path'
 
 import { setPlan } from './plan-store'
 import { plannerStrings as s } from './planner-strings'
@@ -57,7 +59,11 @@ function CountField({ count }: { count: number }) {
 }
 
 /** Cuántas ofrendas de cada día: para un personaje, para los de un servidor o las que se escriban. */
-export function AmountControls({ plan, teams }: Pick<ShoppingList, 'plan' | 'teams'>) {
+export function AmountControls({
+  plan,
+  teams,
+  signedIn,
+}: Pick<ShoppingList, 'plan' | 'teams' | 'signedIn'>) {
   const id = useId()
   return (
     <div className="ax-amount">
@@ -85,9 +91,11 @@ export function AmountControls({ plan, teams }: Pick<ShoppingList, 'plan' | 'tea
           </div>
         ) : (
           <p className="ax-server">
-            {s.noServer}
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- también va en la ventana, que abre sus enlaces en otra pestaña */}
-            <a href="/cuenta/personaje">{s.characters}</a>.
+            {signedIn ? s.noServer : s.signedOut}
+            <a href={signedIn ? '/cuenta/personaje' : entrarHref(ALMANAX_PATH)}>
+              {signedIn ? s.characters : s.signIn}
+            </a>
+            .
           </p>
         ))}
       {plan.mode === 'free' && <CountField count={plan.count} />}

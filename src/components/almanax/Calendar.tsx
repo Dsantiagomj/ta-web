@@ -22,9 +22,9 @@ export function Calendar({
   last: string
   days: AlmanaxDays
   onOpen: (date: string) => void
-  /** Los días de la lista de Premium, y cómo se ponen o se quitan. */
-  picked?: readonly string[]
-  onPick?: (date: string) => void
+  /** Los días de la lista de ofrendas, y cómo se ponen o se quitan. */
+  picked: readonly string[]
+  onPick: (date: string) => void
 }) {
   const current = monthOf(today)
   const [chosen, setChosen] = useState({ month: current, from: 0 })

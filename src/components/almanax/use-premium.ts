@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { getMe, subscribe } from '@/lib/site/me'
 
 /**
- * Si quien mira tiene Premium; `null` hasta saberlo. Sin respuesta de /api/me vale la pista de
- * `html[data-premium]`: los días los da el servidor, que lo comprueba.
+ * Si quien mira tiene Premium, para el botón «Encima del juego» de la lista: lo demás del Almanax
+ * es de todos. Sin respuesta de /api/me vale la pista de `html[data-premium]`.
  */
-export function usePremium(): [premium: boolean | null, refused: () => void] {
-  const [premium, setPremium] = useState<boolean | null>(null)
+export function usePremium(): boolean {
+  const [premium, setPremium] = useState(false)
   // Pregunta por la cuenta (/api/me) y escucha sus cambios.
   useEffect(() => {
     let live = true
@@ -25,5 +25,5 @@ export function usePremium(): [premium: boolean | null, refused: () => void] {
       stop()
     }
   }, [])
-  return [premium, useCallback(() => setPremium(false), [])]
+  return premium
 }

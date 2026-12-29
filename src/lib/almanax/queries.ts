@@ -100,7 +100,7 @@ export function loadAlmanax(now: number = Date.now()): Promise<AlmanaxData> {
   )
 }
 
-/** De hoy al último día que se sabe, para el buscador de Premium. */
+/** De hoy al último día que se sabe, para el buscador de bonus. */
 export function loadAlmanaxYear(now: number = Date.now()): Promise<AlmanaxDay[]> {
   const today = almanaxDay(now)
   return cached(['almanax-year', today], Math.min(HOUR, secondsToNextDay(now)), (payload) =>

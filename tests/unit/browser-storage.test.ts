@@ -136,6 +136,7 @@ describe('fuera de src/lib/browser-storage', () => {
     // las políticas de cookies y privacidad los enumeran para el lector.
     expect(written.sort()).toEqual([
       'src/components/game/overlay/open-window.ts',
+      'src/lib/legal-texts/almanax-row.ts',
       'src/lib/legal-texts/almanax.ts',
       'src/lib/legal-texts/board.ts',
       'src/lib/legal-texts/checklist-settings-row.ts',

@@ -80,16 +80,6 @@ export const premiumStrings = {
         free: '—',
       },
       {
-        name: 'Buscador del Almanax',
-        hint: 'Escribe una mazmorra, un oficio o un objeto y ve qué días del año toca. Añádelos a tu calendario.',
-        free: '—',
-      },
-      {
-        name: 'Ofrendas del Almanax',
-        hint: 'Elige los días y cuántas ofrendas haces, y ve cuánto necesitas de cada objeto. También encima del juego.',
-        free: '—',
-      },
-      {
         name: 'Lista de compras',
         hint: 'Suma lo que necesitas para las misiones que te faltan y lo vas tachando mientras lo consigues.',
         free: '—',
@@ -111,7 +101,7 @@ export const premiumStrings = {
       },
       {
         name: 'Guía encima del juego',
-        hint: 'Los pasos, lo que necesitas y las coordenadas en una ventana que flota sobre Dofus.',
+        hint: 'Los pasos, lo que necesitas y las coordenadas en una ventana que flota sobre Dofus. También tu lista de ofrendas del Almanax.',
         free: '—',
       },
       {
@@ -170,6 +160,7 @@ export const premiumStrings = {
       'Responder a los anuncios del tablero.',
       'Proponer intercambios de almas.',
       'Los juegos y su clasificación.',
+      'El Almanax, con su buscador de bonus y tu lista de ofrendas.',
     ],
   },
   faq: {

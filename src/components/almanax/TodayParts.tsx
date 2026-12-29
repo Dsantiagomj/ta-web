@@ -35,6 +35,5 @@ export const FinderAccess = () => (
   <a className="ax-access" href={`#${FINDER_ID}`}>
     <SearchIcon />
     <span>{finderStrings.access}</span>
-    <small>{finderStrings.premium}</small>
   </a>
 )

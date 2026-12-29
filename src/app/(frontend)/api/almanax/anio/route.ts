@@ -1,7 +1,6 @@
-// GET /api/almanax/anio: los días del buscador de bonus, solo para Premium. El trabajo está en
-// src/lib/almanax/year-http.ts.
-import { handleAlmanaxYear } from '@/lib/almanax/year-http'
+// GET /api/almanax/anio: los días del buscador de bonus de /almanax (src/lib/almanax/http.ts).
+import { handleAlmanaxYear } from '@/lib/almanax/http'
 
 export const dynamic = 'force-dynamic'
 
-export const GET = (request: Request): Promise<Response> => handleAlmanaxYear(request)
+export const GET = (): Promise<Response> => handleAlmanaxYear()

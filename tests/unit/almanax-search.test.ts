@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { calendarFile } from '@/lib/almanax/calendar-file'
-import { exampleSearch, nextOfEach, searchDays } from '@/lib/almanax/search'
+import { nextOfEach, searchDays } from '@/lib/almanax/search'
 import type { AlmanaxDay } from '@/lib/almanax/types'
 
 const day = (date: string, over: Partial<AlmanaxDay> = {}): AlmanaxDay => ({
@@ -45,19 +45,6 @@ describe('el buscador de bonus', () => {
 
   it('sin nada que buscar, el próximo día de cada tipo', () => {
     expect(dates(nextOfEach(DAYS))).toEqual(['2027-01-01', '2027-01-02', '2027-01-03'])
-  })
-})
-
-describe('el ejemplo de quien no tiene Premium', () => {
-  it('es la primera palabra que sale en tres días o más, con sus días', () => {
-    const days = [...DAYS, day('2027-01-05'), day('2027-01-06')]
-    const example = exampleSearch(days)
-    expect(example?.text).toBe('mazmorra')
-    expect(example?.dates).toEqual(['2027-01-01', '2027-01-04', '2027-01-05', '2027-01-06'])
-  })
-
-  it('no hay si ninguna sale en tres', () => {
-    expect(exampleSearch(DAYS.slice(1, 3))).toBeNull()
   })
 })
 
