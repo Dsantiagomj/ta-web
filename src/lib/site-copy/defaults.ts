@@ -171,8 +171,9 @@ export const navigationDefaults = {
     navRow('checklists', 'Checklists', 'Checklists', {
       description: 'Márcalas paso a paso y retoma donde ibas.',
     }),
-    navRow('comunidad', 'Comunidad', 'Comunidad', {
-      description: 'Encuentra con quién jugar y habla con los demás.',
+    // Su clave se guardó cuando solo reunía el tablero y los intercambios.
+    navRow('comunidad', 'Herramientas', 'Herramientas', {
+      description: 'Para planear, jugar y encontrar con quién.',
     }),
     navRow('juegos', 'Juegos', 'Juegos', {
       description: 'Adivina el mapa y adivina el monstruo, con un reto nuevo cada día.',

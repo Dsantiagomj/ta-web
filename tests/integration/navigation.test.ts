@@ -11,6 +11,10 @@ import {
   UPDATE_DOFUS_TEXT,
 } from '@/migrations/20261225_084800_navegacion_comunidad_fila'
 import { ADD_ALMANAX_ROW } from '@/migrations/20261229_042800_navegacion_almanax_fila'
+import {
+  RENAME_COMMUNITY,
+  RESTORE_COMMUNITY,
+} from '@/migrations/20261229_160000_navegacion_herramientas'
 import { readNavigation } from '@/lib/site-copy/queries'
 import { seedSiteCopy } from '@/lib/site-copy/seed'
 import type { User } from '@/payload-types'
@@ -230,6 +234,13 @@ async function readded(
   return sections!
 }
 
+/** Lo que decía la fila antes de llamarse «Herramientas». */
+const COMMUNITY_BEFORE = {
+  label: 'Comunidad',
+  title: 'Comunidad',
+  description: 'Encuentra con quién jugar y habla con los demás.',
+}
+
 const OPEN = { clases: { soon: false }, mazmorras: { soon: false } }
 
 describe.each([
@@ -312,7 +323,10 @@ describe.each([
     expect(sections.find((row) => row.key === 'misiones')!.label).toBe('Guías')
     expect(sections.find((row) => row.key === 'checklists')!.visible).toBe(false)
     const { id: _, ...added } = sections.find((row) => row.key === key)!
-    expect(added).toEqual(navigationDefaults.sections.find((row) => row.key === key))
+    expect(added).toEqual({
+      ...navigationDefaults.sections.find((row) => row.key === key),
+      ...(key === 'comunidad' && COMMUNITY_BEFORE),
+    })
     await expect(
       payload.updateGlobal({
         slug: 'navigation',
@@ -355,5 +369,46 @@ describe('la frase de Dofus en lo que Torre ya guardó', () => {
   it.each(['Todo sobre los Dofus.', `${OLD} `])('la de Torre se queda: «%s»', async (text) => {
     expect(await after(text, UPDATE_DOFUS_TEXT)).toBe(text)
     expect(await after(text, RESTORE_DOFUS_TEXT)).toBe(text)
+  })
+})
+
+describe('«Comunidad» pasa a «Herramientas» en lo que Torre ya guardó', () => {
+  afterAll(reset)
+
+  const TOOLS = navigationDefaults.sections.find((row) => row.key === 'comunidad')!
+  const community = async () => {
+    const { sections } = await payload.findGlobal({ slug: 'navigation', overrideAccess: true })
+    const { label, title, description } = sections!.find((row) => row.key === 'comunidad')!
+    return { label, title, description }
+  }
+  const save = (texts: Record<string, string>) =>
+    payload.updateGlobal({
+      slug: 'navigation',
+      data: { sections: rows({ comunidad: texts }) },
+      overrideAccess: true,
+    })
+  const run = (query: typeof RENAME_COMMUNITY) => payload.db.drizzle.execute(query)
+
+  it('sus textos de siempre cambian, y vuelven al deshacerla', async () => {
+    await save(COMMUNITY_BEFORE)
+    await run(RENAME_COMMUNITY)
+    expect(await community()).toEqual({
+      label: TOOLS.label,
+      title: TOOLS.title,
+      description: TOOLS.description,
+    })
+    await run(RESTORE_COMMUNITY)
+    expect(await community()).toEqual(COMMUNITY_BEFORE)
+  })
+
+  it('lo que escribió Torre se queda', async () => {
+    const own = { ...COMMUNITY_BEFORE, title: 'La comunidad de Torre' }
+    await save(own)
+    await run(RENAME_COMMUNITY)
+    expect(await community()).toEqual({
+      label: TOOLS.label,
+      title: own.title,
+      description: TOOLS.description,
+    })
   })
 })
