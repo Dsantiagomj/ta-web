@@ -1,6 +1,11 @@
 import { unstable_cache } from 'next/cache'
 
 import { LINEUP_SLUGS } from '@/components/home/lineup/cast'
+import { WORLD_ZONES } from '@/components/home/world/zones'
+import { ACHIEVEMENT_PAGES_TAG } from '@/lib/achievements/cache'
+import { metalogrosIndexView } from '@/lib/achievements/metalogros'
+import { readMetalogrosIndex } from '@/lib/achievements/queries'
+import { worldZones } from '@/lib/achievements/world'
 import { CHECKLIST_POSTER_TAG, CHECKLISTS_TAG } from '@/lib/checklists/cache'
 import { readLineup } from '@/lib/checklists/lineup'
 import { checklistEntries, checklistNavItems, checklistTeaser } from '@/lib/checklists/list'
@@ -17,6 +22,7 @@ import { SECTION_PAGES_TAG } from '@/lib/section-pages/cache'
 import { readSectionNav } from '@/lib/section-pages/queries'
 import { cachedList, sitePayload } from '@/lib/site/cached-read'
 import { dataTag } from '@/lib/site/doc-tag'
+import { warnNearCacheLimit } from '@/lib/site/cache-size'
 import { countSiteGuides } from '@/lib/site/counts'
 import { fetchLiveState, LIVE_REVALIDATE, liveUrl } from '@/lib/site/live'
 import { linkRedirects, readSlugLookup } from '@/lib/redirects/known-slugs'
@@ -54,6 +60,32 @@ export const loadHomeLineup = cachedList(
   [CHECKLISTS_TAG, CHECKLIST_POSTER_TAG, dataTag('checklists')],
   () => readLineup(LINEUP_SLUGS),
 )
+
+// El índice de metalogros ya calculado, para su página y para el mapa de la portada, en caché con la etiqueta de las páginas de logro: la caducan las
+// páginas de logro, los metalogros, las guías y Media (src/lib/achievements/cache.ts).
+export const loadMetalogros = cachedList(
+  'metalogros-index',
+  [ACHIEVEMENT_PAGES_TAG],
+  async (payload) =>
+    warnNearCacheLimit(
+      {
+        area: 'metalogros',
+        slug: 'metalogros',
+        label: 'El índice de metalogros',
+        trimIn: 'src/lib/achievements/metalogros.ts',
+      },
+      metalogrosIndexView(await readMetalogrosIndex(payload)),
+    ),
+)
+
+/** Las zonas del mapa de la portada, con lo que hay publicado (src/lib/achievements/world.ts). */
+export async function loadHomeWorld() {
+  const [view, { guides }] = await Promise.all([
+    loadMetalogros(),
+    cachedSearchIndex(await sitePayload()),
+  ])
+  return worldZones(WORLD_ZONES, view, guides)
+}
 
 // La tarjeta «???» del índice, del global checklists-index: su hook caduca esta etiqueta.
 export const loadChecklistTeaser = cachedList(

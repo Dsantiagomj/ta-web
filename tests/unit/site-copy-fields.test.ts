@@ -36,6 +36,18 @@ describe('copyField', () => {
   })
 })
 
+describe('un texto retirado de la página', () => {
+  it('no sale en el panel y guarda lo que Torre escribió', () => {
+    const field = copyField('title', 'Título', 'Explora', { retired: true })
+    expect(field).toMatchObject({
+      name: 'title',
+      defaultValue: 'Explora',
+      admin: { hidden: true },
+    })
+    expect(copyField('title', 'Título', 'Explora')).toMatchObject({ admin: { hidden: false } })
+  })
+})
+
 describe('Portada e índices', () => {
   const home = IndexTexts.fields[0]
   const homeTab =

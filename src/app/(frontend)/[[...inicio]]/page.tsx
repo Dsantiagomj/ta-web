@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 
-import { Areas } from '@/components/home/Areas'
 import { Author } from '@/components/home/Author'
 import { GuideTour } from '@/components/home/GuideTour'
 import { Hero } from '@/components/home/Hero'
@@ -8,6 +7,7 @@ import { HomeIsland } from '@/components/home/HomeIsland'
 import { Lineup } from '@/components/home/lineup/Lineup'
 import { Perks } from '@/components/home/perks/Perks'
 import { Tools } from '@/components/home/tools/Tools'
+import { World } from '@/components/home/world/World'
 import { LiveStrip } from '@/components/home/LiveStrip'
 import { JsonLd } from '@/components/site/JsonLd'
 import { communityPlaces, plannerOpen } from '@/components/site/own-pages'
@@ -18,10 +18,10 @@ import '@/components/home/home.css'
 
 import {
   loadHomeLineup,
+  loadHomeWorld,
   loadIndexTexts,
   loadLiveState,
   loadNavigation,
-  loadSiteCounts,
   loadSiteSettings,
 } from '../site-data'
 import { type IndexParams, noStaticIndex, onlyIndex } from '../index-route'
@@ -39,18 +39,17 @@ export const generateStaticParams = noStaticIndex
 
 /**
  * La portada (DESIGN.md, Layout: Home): el directo si lo hay (el worker de Twitch de Torre, en
- * caché un minuto: loadLiveState), el hero con la búsqueda, qué
- * vas a encontrar, cómo es una guía, las checklists y Torre. Las cifras y las checklists son
- * las mismas de la cabecera (loadSiteCounts, loadChecklistNav), así que nunca discrepan. Los
+ * caché un minuto: loadLiveState), el hero con la búsqueda, las checklists, las herramientas,
+ * Premium, todas las guías sobre el mapamundi, cómo es una guía y Torre. Los
  * textos son de «Portada e índices», las redes de Torre de «Ajustes del sitio» y las secciones
  * de «Navegación»: se leen en el servidor y no suman JavaScript. El aviso de Torre (pestaña Aviso
  * de «Ajustes del sitio») sale si está activo y en sus fechas al generar la página.
  */
 export default async function HomePage({ params }: { params: IndexParams }) {
   await onlyIndex(params)
-  const [counts, lineup, { home }, settings, nav, live] = await Promise.all([
-    loadSiteCounts(),
+  const [lineup, world, { home }, settings, nav, live] = await Promise.all([
     loadHomeLineup(),
+    loadHomeWorld(),
     loadIndexTexts(),
     loadSiteSettings(),
     loadNavigation(),
@@ -75,14 +74,7 @@ export default async function HomePage({ params }: { params: IndexParams }) {
         places={communityPlaces(process.env).map(({ href }) => href)}
       />
       {plannerOpen(process.env) && <Perks />}
-      <Areas
-        counts={counts}
-        texts={home.areas}
-        sections={nav.sections}
-        planner={plannerOpen(process.env)}
-        places={communityPlaces(process.env)}
-        socials={socials}
-      />
+      <World zones={world} sections={nav.sections} dofusText={home.areas.dofusText} />
       <GuideTour texts={home.tour} />
       <Author live={live} texts={home.author} socials={socials} />
       <HomeIsland />

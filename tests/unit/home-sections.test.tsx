@@ -2,140 +2,60 @@ import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { Areas } from '@/components/home/Areas'
 import { Author } from '@/components/home/Author'
 import { GuideTour } from '@/components/home/GuideTour'
 import { Lineup } from '@/components/home/lineup/Lineup'
 import { Perks } from '@/components/home/perks/Perks'
 import { Tools } from '@/components/home/tools/Tools'
+import { World } from '@/components/home/world/World'
 import { section, social } from '@/components/site/nav'
 import { resolveNavigation } from '@/lib/site-copy/navigation'
 import { resolveIndexTexts, resolveSiteSettings } from '@/lib/site-copy/resolve'
 
 const html = (node: React.ReactNode) => renderToStaticMarkup(node)
-const thin = '<span class="amount__th"> </span>'
-
-describe('Qué vas a encontrar', () => {
-  const counts = { guides: 1272, achievements: 214 }
-  const places = [
-    { name: 'Tablero', href: '/tablero' },
-    { name: 'Intercambio de almas', href: '/intercambios' },
+describe('Todas las guías', () => {
+  const art = { src: '/media/pnj.webp', width: 358, height: 720 }
+  const guides = [{ title: 'Aquí huele a gas', slug: 'aqui-huele-a-gas' }]
+  const zones = [
+    { anchor: 'astrub', name: 'Astrub', art, guides },
+    { anchor: 'isla-de-frigost', name: 'Isla de Frigost', guides: [] },
+    { anchor: 'incarnam', name: 'Incarnam', guides: [] },
   ]
-  const markup = html(<Areas counts={counts} planner places={places} />)
-  /** Las tarjetas en su orden: el título y adónde lleva, si es un enlace. */
-  const cards = (page: string) =>
-    [
-      ...page.matchAll(
-        /<h3 class="area__t">(?:<a[^>]*href="([^"]+)"[^>]*>)?([^<]+)(?:<\/a>)?<\/h3>/g,
-      ),
-    ].map((m) => [m[2], m[1]])
+  const markup = html(<World zones={zones} />)
 
-  it('el cartel de las misiones y las tarjetas; cada una va adonde el menú', () => {
-    expect(markup).toMatch(/<h2[^>]*>Qué vas a encontrar<\/h2>/)
-    expect(cards(markup)).toEqual([
-      ['Misiones y logros', section('misiones').href],
-      ['Guías de Dofus', section('dofus').href],
-      ['Checklists', section('checklists').href],
-      ['Planificador', '/planificador'],
-      ['Juegos', section('juegos').href],
-      ['Comunidad', undefined],
-    ])
-    expect(markup.match(/areas__big/g)).toHaveLength(1)
-  })
-
-  it('sin cuentas no hay planificador que enseñar', () => {
-    expect(cards(html(<Areas counts={counts} places={places} />)).map(([name]) => name)).toEqual([
-      'Misiones y logros',
-      'Guías de Dofus',
-      'Checklists',
-      'Juegos',
-      'Comunidad',
-    ])
-  })
-
-  it('Comunidad enlaza sus sitios encendidos y el Discord de Torre, en otra pestaña', () => {
-    const links = (page: string) =>
-      [
-        ...page
-          .slice(page.indexOf('class="area__links"'))
-          .matchAll(/<a[^>]*href="([^"]+)"[^>]*>(?:<svg.*?<\/svg>)?([^<]+)/g),
-      ].map((m) => [m[2], m[1]])
-    expect(links(markup)).toEqual([
-      ['Tablero', '/tablero'],
-      ['Intercambio de almas', '/intercambios'],
-      ['Discord', social('discord').href],
-    ])
-    expect(markup).toContain('target="_blank" rel="noopener"')
-    expect(markup).toContain('(se abre en otra pestaña)')
-    const socials = {
-      ...resolveSiteSettings(null).socials,
-      discord: { url: 'https://discord.gg/otro', handle: '' },
+  it('cada zona abre su ficha: sin JavaScript están todas en el HTML, con sus enlaces', () => {
+    for (const { anchor, name } of zones) {
+      expect(markup).toContain(`role="tabpanel" id="wzp-${anchor}" aria-labelledby="wz-${anchor}"`)
+      expect(markup).toContain(`<h3>${name}</h3>`)
+      expect(markup).toContain(`href="/metalogros#${anchor}"`)
     }
-    expect(links(html(<Areas counts={counts} socials={socials} />))).toEqual([
-      ['Discord', 'https://discord.gg/otro'],
-    ])
+    expect(markup.match(/ data-on=""/g)).toHaveLength(1)
+    expect(markup).toContain('<a href="/aqui-huele-a-gas">Aquí huele a gas</a>')
   })
 
-  it('lo que está «Próximamente» no sale: Clases y Mazmorras esperan a tener páginas', () => {
-    expect(markup).not.toContain('Próximamente')
-    expect(markup).not.toContain('Clases')
-    expect(markup).not.toContain('Mazmorras<')
+  it('el mapamundi es decorativo; las que tienen su mapa no llevan letrero en él', () => {
+    expect(markup).toMatch(/class="world__sky" aria-hidden="true"/)
+    const pins = [...markup.matchAll(/data-pin="([^"]+)"/g)].map(([, anchor]) => anchor)
+    expect(pins).toEqual(['astrub', 'isla-de-frigost'])
+    expect(markup).toMatch(/data-of="incarnam"[^>]*class="world__own"/)
   })
 
-  it('Clases y Mazmorras, ya abiertas, van antes que Comunidad, que cierra con sus enlaces', () => {
-    const { sections } = resolveNavigation({
-      sections: [
-        { key: 'clases', soon: false },
-        { key: 'mazmorras', soon: false },
-      ],
-    })
-    const open = cards(html(<Areas counts={counts} planner sections={sections} />))
-    expect(open.map(([name]) => name).slice(3)).toEqual([
-      'Planificador',
-      'Juegos',
-      'Clases',
-      'Mazmorras',
-      'Comunidad',
-    ])
+  it('ningún mapa se pide al cargar la página: los enciende su isla', () => {
+    const sky = markup.slice(markup.indexOf('world__sky'), markup.indexOf('world__in'))
+    expect(sky).toContain('data-src=')
+    expect(sky).not.toMatch(/ src(set)?=/i)
   })
 
-  it('sigue la navegación de Torre: sin la sección oculta y con la que ya abrió', () => {
-    const { sections } = resolveNavigation({
-      sections: [
-        { key: 'dofus', visible: false },
-        { key: 'comunidad', visible: false },
-        { key: 'clases', soon: false },
-      ],
-    })
-    const custom = cards(html(<Areas counts={counts} sections={sections} />))
-    expect(custom).toContainEqual(['Clases', section('clases').href])
-    for (const name of ['Guías de Dofus', 'Comunidad', 'Mazmorras']) {
-      expect(custom.map(([title]) => title)).not.toContain(name)
-    }
-    expect(html(<Areas counts={counts} sections={resolveNavigation(null).sections} />)).toBe(
-      html(<Areas counts={counts} />),
-    )
+  it('lleva a las guías de Dofus solo si están en el menú, y siempre a todas', () => {
+    const hidden = resolveNavigation({ sections: [{ key: 'dofus', visible: false }] }).sections
+    const without = html(<World zones={zones} sections={hidden} />)
+    expect(markup).toContain(`href="${section('dofus').href}"`)
+    expect(without).not.toContain(`href="${section('dofus').href}"`)
+    for (const page of [markup, without]) expect(page).toContain('href="/metalogros"')
   })
 
-  it('las cifras del cartel salen del servidor, con el espacio fino de los miles', () => {
-    expect(markup).toContain(`<span class="amount">1${thin}272</span>`)
-    expect(markup).toContain('<span class="amount">214</span>')
-    expect(markup).toContain(
-      'logros. Búscalas por nombre, zona o historia, de Astrub al Selocalipsis.',
-    )
-  })
-
-  it('con una sola guía o un solo logro, en singular', () => {
-    const one = html(<Areas counts={{ guides: 1, achievements: 1 }} />)
-    expect(one).toContain('</span></span> misión en <span class="fig">')
-    expect(one).toContain('</span></span> logro. Búscalas')
-  })
-
-  it('cada enlace lleva su frase como descripción', () => {
-    for (const id of markup.matchAll(/aria-describedby="([^"]+)"/g)) {
-      expect(markup).toContain(`id="${id[1]}"`)
-    }
-    expect(markup.match(/aria-describedby=/g)).toHaveLength(5)
+  it('sin ninguna zona publicada no hay sección', () => {
+    expect(html(<World zones={[]} />)).toBe('')
   })
 })
 
@@ -286,7 +206,7 @@ describe('Las guías son de Torre', () => {
 describe('la portada con los textos de Torre', () => {
   const texts = resolveIndexTexts({
     home: {
-      areas: { title: 'Lo que hay', questsText: 'Otra frase.', dofusText: 'Otra de Dofus.' },
+      areas: { dofusText: 'Otra de Dofus.' },
       tour: { title: 'Así es', step2: { title: 'Copiar', text: 'Un clic.' }, more: 'Ir' },
       checklists: { title: 'Listas', lead: 'Otra entradilla.' },
       author: { title: 'De Torre', join: 'Ven al Discord', offlineTitle: 'Descansando.' },
@@ -296,11 +216,10 @@ describe('la portada con los textos de Torre', () => {
     socials: { discord: { url: 'https://discord.gg/otro' }, kick: { handle: 'otro' } },
   })
 
-  it('Qué vas a encontrar', () => {
-    const markup = html(<Areas counts={{ guides: 2, achievements: 1 }} texts={texts.home.areas} />)
-    expect(markup).toMatch(/<h2[^>]*>Lo que hay<\/h2>/)
-    expect(markup).toContain(' logro. Otra frase.')
-    expect(markup).toContain('Otra de Dofus.')
+  it('Todas las guías', () => {
+    const zones = [{ anchor: 'astrub', name: 'Astrub', guides: [] }]
+    const { dofusText } = texts.home.areas
+    expect(html(<World zones={zones} dofusText={dofusText} />)).toContain('Otra de Dofus.')
   })
 
   it('Una guía para cada misión', () => {

@@ -118,7 +118,7 @@
 }
 
 .lineup__who:focus-visible b {
-  outline: var(--focus-width, 0.1875rem) solid var(--color-ink);
+  outline: var(--focus-width) solid var(--color-ink);
   outline-offset: -0.25rem;
 }
 
