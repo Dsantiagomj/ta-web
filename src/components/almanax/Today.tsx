@@ -14,6 +14,8 @@ export interface TodayParts {
   art: ReactNode
   where: ReactNode
   missing: ReactNode
+  /** El acceso al buscador de bonus. */
+  access: ReactNode
 }
 
 /** La cabecera: el bonus y la ofrenda de hoy, delante del santuario y de Ontoral Zo. */
@@ -22,15 +24,15 @@ export function Today({
   day,
   next,
   parts,
-  access,
+  ahead,
 }: {
   date: string
   day: AlmanaxDay | undefined
   /** El bonus de mañana. */
   next?: string
   parts: TodayParts
-  /** El acceso al buscador de bonus, si lo hay. */
-  access?: ReactNode
+  /** Si se saben más días: sin ellos no hay buscador al que ir. */
+  ahead: boolean
 }) {
   return (
     <section className="ax-today" aria-labelledby="ax-title">
@@ -56,7 +58,7 @@ export function Today({
           parts.missing
         )}
         <Clock next={next} />
-        {access}
+        {ahead && parts.access}
       </div>
     </section>
   )

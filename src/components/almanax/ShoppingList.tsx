@@ -13,16 +13,24 @@ import { number } from './strings'
 import type { ShoppingList as List } from './use-shopping-list'
 
 /** Lo que piden los días elegidos, sumado, al lado del calendario. */
-export function ShoppingList({ list, open }: { list: List; open: ReactNode }) {
-  const { plan, teams, today, dates, times, offerings, pending, retry } = list
+export function ShoppingList({
+  list,
+  open,
+}: {
+  list: List
+  /** «Encima del juego», con Premium. */
+  open: ReactNode
+}) {
+  const { plan, teams, signedIn, today, dates, times, offerings, pending, retry } = list
   return (
     <section className="ax-list" aria-labelledby="ax-list">
       <div className="ax-list__head">
         <h2 id="ax-list">{s.title}</h2>
         {open}
       </div>
+      <p>{s.hint}</p>
       <DaysChoice plan={plan} />
-      <AmountControls plan={plan} teams={teams} />
+      <AmountControls plan={plan} teams={teams} signedIn={signedIn} />
       {dates.length > 0 ? (
         <>
           <div className="ax-list__sum">

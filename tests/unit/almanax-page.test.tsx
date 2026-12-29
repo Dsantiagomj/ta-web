@@ -7,7 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AlmanaxPage } from '@/components/almanax/AlmanaxPage'
 import { shiftDay } from '@/lib/almanax/day'
 import type { AlmanaxData, AlmanaxDay } from '@/lib/almanax/types'
-import { accountChanged } from '@/lib/site/me'
+
+import { stubNear } from './near'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -34,12 +35,15 @@ let root: Root | undefined
 let host: HTMLElement
 let asked: string[]
 let answer: () => Response
+let see: (selector: string) => void
 
 beforeEach(() => {
   vi.useFakeTimers({ now: Date.parse('2026-12-28T12:00:00Z') })
   history.replaceState(null, '', '/almanax')
   host = document.body.appendChild(document.createElement('div'))
   asked = []
+  localStorage.clear()
+  see = stubNear()
   answer = () => Response.json({ days: range('2027-02-01', 28) })
   vi.stubGlobal('fetch', async (url: string) => {
     asked.push(url)
@@ -51,7 +55,6 @@ afterEach(() => {
   host.remove()
   vi.useRealTimers()
   vi.unstubAllGlobals()
-  vi.unstubAllEnvs()
 })
 
 const scroll = () => act(async () => window.dispatchEvent(new Event('scroll')))
@@ -122,10 +125,12 @@ describe('hoy', () => {
     expect(type()).toBe('Bonus 2026-12-28')
   })
 
-  it('sin datos lo dice y no enseña ni los próximos días ni el calendario', async () => {
+  it('sin datos lo dice y no enseña ni el calendario ni el buscador', async () => {
     await show({ today: '2026-12-28', days: [], last: null })
     expect(host.textContent).toContain('El Almanax de hoy no está disponible ahora mismo.')
-    expect(host.querySelectorAll('.ax-days, .ax-month, dialog')).toHaveLength(0)
+    expect(host.querySelectorAll('.ax-month, .ax-list, .ax-find, .ax-access, dialog')).toHaveLength(
+      0,
+    )
   })
 })
 
@@ -150,21 +155,13 @@ describe('copiar', () => {
     write.mockRestore()
   })
 
-  it('cada tarjeta de los próximos días y cada día del calendario, sin abrir su ventana', async () => {
+  it('cada día del calendario, sin abrir su ventana', async () => {
     const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
     await show()
-    const inDays = [...host.querySelectorAll('.ax-days li')].map((one) =>
-      one.querySelector<HTMLElement>('.ax-copy'),
-    )
-    expect(inDays.map((one) => one?.getAttribute('aria-label'))).toEqual(
-      Array(7).fill('Copiar Arroz'),
-    )
-    await click(inDays[2]!)
-    expect(write).toHaveBeenCalledExactlyOnceWith('Arroz')
-    expect(document.body.textContent).toContain('Copiado: Arroz')
     expect(host.querySelectorAll('.ax-month .ax-copy')).toHaveLength(35)
     await click(button('Copiar Arroz, viernes 8 de enero'))
-    expect(write).toHaveBeenCalledTimes(2)
+    expect(write).toHaveBeenCalledExactlyOnceWith('Arroz')
+    expect(document.body.textContent).toContain('Copiado: Arroz')
     expect(host.querySelector('dialog[open]')).toBeNull()
     expect(location.hash).toBe('')
     write.mockRestore()
@@ -186,15 +183,7 @@ describe('copiar', () => {
   })
 })
 
-describe('los próximos días y el calendario', () => {
-  it('van los siete que siguen a hoy', async () => {
-    await show()
-    const next = [...host.querySelectorAll('.ax-days li')].map((one) => one.textContent)
-    expect(next).toHaveLength(7)
-    expect(next[0]).toContain('Mañana')
-    expect(next[6]).toContain('Bonus 2027-01-04')
-  })
-
+describe('el calendario', () => {
   it('el mes en curso no pide nada; el siguiente que falta se pide una vez', async () => {
     await show()
     expect(host.querySelectorAll('.ax-month__day')).toHaveLength(35)
@@ -226,7 +215,7 @@ describe('los próximos días y el calendario', () => {
 describe('el calendario del servidor', () => {
   const page = <AlmanaxPage data={DATA} />
 
-  it('lleva el mes en curso; al bajar la página, el navegador pone en su sitio uno igual que responde', async () => {
+  it('lleva el mes en curso; al verse, el navegador pone en su sitio uno que responde, con la lista al lado', async () => {
     host.innerHTML = renderToString(page)
     await act(async () => {
       root = hydrateRoot(host, page)
@@ -234,11 +223,14 @@ describe('el calendario del servidor', () => {
     await settle()
     const painted = host.querySelector('.ax-cal')!
     expect(painted.querySelectorAll('.ax-month__day')).toHaveLength(35)
-    const html = painted.outerHTML
-    await scroll()
+    expect(host.querySelector('.ax-list')!.getAttribute('aria-busy')).toBe('true')
+    await act(async () => see('.ax-months'))
     await settle()
     expect(host.querySelector('.ax-cal')).not.toBe(painted)
-    expect(host.querySelector('.ax-cal')!.outerHTML).toBe(html)
+    expect(host.querySelectorAll('.ax-month__day')).toHaveLength(35)
+    expect(host.querySelectorAll('.ax-list')).toHaveLength(1)
+    expect(host.querySelector('.ax-list')!.hasAttribute('aria-busy')).toBe(false)
+    expect(host.querySelectorAll('.ax-items li').length).toBeGreaterThan(0)
     await click(cell('2026-12-30')!)
     expect(dialog().textContent).toContain('Lo que da el 2026-12-30.')
   })
@@ -262,13 +254,6 @@ describe('el calendario del servidor', () => {
 })
 
 describe('un día', () => {
-  it('se abre desde los próximos días sin bajar la página', async () => {
-    await show(DATA, { scrolled: false })
-    await click(host.querySelector<HTMLElement>('.ax-days button')!)
-    expect(dialog().open).toBe(true)
-    expect(dialog().textContent).toContain('Lo que da el 2026-12-29.')
-  })
-
   it('se abre con su enlace, pasa al siguiente y al cerrar lo quita', async () => {
     await show()
     await click(cell('2026-12-28')!)
@@ -306,44 +291,14 @@ describe('un día', () => {
   )
 })
 
-describe('el buscador de Premium', () => {
-  it('va entre los próximos días y el calendario, con un acceso en la cabecera', () => {
-    vi.stubEnv('MEMBERS_ENABLED', '1')
+describe('la misma página para todos', () => {
+  it('el calendario, la lista y el buscador, con un acceso en la cabecera y sin nombrar Premium', () => {
     host.innerHTML = renderToString(<AlmanaxPage data={DATA} />)
-    const sections = [...host.querySelectorAll('section')].map((one) =>
-      one.className.split(' ').at(-1),
-    )
-    expect(sections.indexOf('ax-find')).toBe(sections.indexOf('ax-next') + 1)
-    const access = host.querySelector<HTMLAnchorElement>('.ax-today a')!
-    expect(access.getAttribute('href')).toBe(`#${host.querySelector('.ax-find')!.id}`)
-    expect(access.textContent).toContain('Premium')
-  })
-
-  it('con Premium va debajo del calendario, que queda en el sitio de los próximos días', async () => {
-    vi.stubEnv('MEMBERS_ENABLED', '1')
-    document.cookie = 'ta-member=1'
-    answer = () =>
-      Response.json({ signedIn: true, premium: true, plan: 'premium', profiles: [], days: [] })
-    await show()
-    const body = host.querySelector('.ax-body')!
-    expect(body.getAttribute('data-premium')).toBe('true')
-    expect([...body.children].map((one) => one.className.split(' ').at(-1))).toEqual([
-      'ax-next',
-      'ax-months',
-      'ax-find',
-    ])
-    expect(host.querySelector('.ax-below')!.getAttribute('href')).toBe('#buscar-bonus')
-    document.cookie = 'ta-member=; Max-Age=0'
-    accountChanged()
-  })
-
-  it.each([
-    ['con las cuentas cerradas', '', DATA],
-    ['sin días', '1', { ...DATA, days: [], last: null }],
-  ])('no sale %s', (_, members, data) => {
-    vi.stubEnv('MEMBERS_ENABLED', members)
-    host.innerHTML = renderToString(<AlmanaxPage data={data} />)
-    expect(host.querySelector('.ax-find')).toBeNull()
-    expect(host.querySelector('.ax-access')).toBeNull()
+    const sections = [...host.querySelectorAll('section')].map((one) => one.className)
+    expect(sections).toEqual(['ax-today', 'ax-sec', 'ax-list', 'ax-sec ax-find'])
+    const finder = `#${host.querySelector('.ax-find')!.id}`
+    expect(host.querySelector('.ax-access')!.getAttribute('href')).toBe(finder)
+    expect(host.querySelector('.ax-below')!.getAttribute('href')).toBe(finder)
+    expect(host.textContent).not.toContain('Premium')
   })
 })

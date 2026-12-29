@@ -5,12 +5,10 @@ import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { BonusFinder } from '@/components/almanax/BonusFinder'
-import { Invitation } from '@/components/almanax/Invitation'
-import { usePremium } from '@/components/almanax/use-premium'
 import { shiftDay } from '@/lib/almanax/day'
-import { exampleSearch } from '@/lib/almanax/search'
 import type { AlmanaxDay } from '@/lib/almanax/types'
-import { accountChanged } from '@/lib/site/me'
+
+import { stubNear } from './near'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -25,51 +23,35 @@ const day = (index: number): AlmanaxDay => ({
   quantity: 40,
   kamas: 2990,
 })
-const PAGE = Array.from({ length: 42 }, (_, index) => day(index))
 const YEAR = Array.from({ length: 60 }, (_, index) => day(index - 1))
-
-const PROPS = {
-  invitation: <Invitation />,
-  example: exampleSearch(PAGE),
-  get: (date: string) => PAGE.find((one) => one.date === date),
-}
-
-/** El buscador como lo pone la página, que pregunta por la cuenta. */
-function Finder({ today = TODAY }) {
-  const [premium, refused] = usePremium()
-  return <BonusFinder {...PROPS} premium={premium} today={today} onRefused={refused} />
-}
 
 let root: Root | undefined
 let host: HTMLElement
 let asked: string[]
-let answers: Record<string, () => Response>
-
-const member = (premium: boolean) => () =>
-  Response.json({ signedIn: true, premium, plan: premium ? 'premium' : 'free' })
+let answer: () => Response
+let see: (selector: string) => void
 
 beforeEach(() => {
-  document.cookie = 'ta-member=1'
   asked = []
-  answers = { '/api/me': member(true), '/api/almanax/anio': () => Response.json({ days: YEAR }) }
+  answer = () => Response.json({ days: YEAR })
+  see = stubNear()
   vi.stubGlobal('fetch', async (url: string) => {
     asked.push(url)
-    return answers[url]!()
+    return answer()
   })
   host = document.body.appendChild(document.createElement('div'))
 })
 afterEach(() => {
   act(() => root?.unmount())
   host.remove()
-  document.cookie = 'ta-member=; Max-Age=0'
-  accountChanged()
   history.replaceState(null, '', location.pathname)
   vi.unstubAllGlobals()
 })
 
 async function show() {
   root = createRoot(host)
-  await act(async () => root!.render(<Finder />))
+  await act(async () => root!.render(<BonusFinder today={TODAY} />))
+  await act(async () => see('.ax-find'))
   await settle()
 }
 /** La isla llega con su propio archivo. */
@@ -92,43 +74,23 @@ async function write(value: string) {
   })
 }
 
-describe('sin Premium', () => {
-  it('el servidor manda la invitación con días de verdad, sin el buscador', () => {
-    host.innerHTML = renderToString(<Finder />)
-    expect(host.querySelector('a[href="/premium"]')?.textContent).toBe('Ver Premium')
-    expect(host.querySelector('figcaption')!.textContent).toContain('mazmorra')
-    expect(results()).toHaveLength(3)
+describe('el buscador de bonus', () => {
+  it('el servidor manda su título; lo demás se pide al acercarse, sin preguntar por la cuenta', async () => {
+    host.innerHTML = renderToString(<BonusFinder today={TODAY} />)
+    expect(host.querySelector('h2')!.textContent).toBe('Encuentra el bonus que esperas')
+    root = createRoot(host)
+    await act(async () => root!.render(<BonusFinder today={TODAY} />))
+    await settle()
     expect(input()).toBeNull()
+    expect(asked).toEqual([])
+    await act(async () => see('.ax-find'))
+    await settle()
+    expect(input()).not.toBeNull()
+    expect(asked).toEqual(['/api/almanax/anio'])
   })
 
-  it('con una copia de ayer, el ejemplo empieza en hoy', () => {
-    host.innerHTML = renderToString(<Finder today={shiftDay(TODAY, 1)} />)
-    expect(results()).toHaveLength(3)
-    expect(results()[0]!.textContent).toContain('Mañana')
-  })
-
-  it('con cuenta gratis no se pide el año, y los días de ejemplo se abren', async () => {
-    answers['/api/me'] = member(false)
-    await show()
-    expect(asked).toEqual(['/api/me'])
-    expect(input()).toBeNull()
-    await click(results()[1]!)
-    expect(location.hash).toBe('#2026-12-30')
-  })
-
-  it('si el servidor dice que ya no hay Premium, vuelve la invitación', async () => {
-    answers['/api/almanax/anio'] = () => Response.json({ error: 'x' }, { status: 403 })
-    await show()
-    expect(host.querySelector('a[href="/premium"]')).not.toBeNull()
-    expect(input()).toBeNull()
-  })
-})
-
-describe('con Premium', () => {
   it('sin buscar enseña el próximo día de cada tipo, desde hoy', async () => {
     await show()
-    expect(asked).toEqual(['/api/me', '/api/almanax/anio'])
-    expect(host.querySelector('a[href="/premium"]')).toBeNull()
     expect(results().map((one) => one.querySelector('b')!.textContent)).toEqual([
       'Botín',
       'Experiencia',
@@ -179,11 +141,11 @@ describe('con Premium', () => {
   })
 
   it('si el año no llega lo dice y deja probar de nuevo', async () => {
-    const good = answers['/api/almanax/anio']!
-    answers['/api/almanax/anio'] = () => new Response(null, { status: 500 })
+    const good = answer
+    answer = () => new Response(null, { status: 500 })
     await show()
     expect(text()).toContain('No se pudo cargar el buscador.')
-    answers['/api/almanax/anio'] = good
+    answer = good
     await click(button('Probar de nuevo'))
     await settle()
     expect(results()).toHaveLength(2)

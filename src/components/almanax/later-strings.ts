@@ -5,7 +5,7 @@ import { almanaxStrings, number } from './strings'
 export const calendarStrings = {
   title: 'Calendario',
   hint: 'Elige un día para ver su bonus y su ofrenda.',
-  /** Solo con Premium: el buscador queda debajo del calendario. */
+  /** El buscador queda debajo del calendario. */
   below: '¿Esperas un bonus? Búscalo aquí abajo',
   copy: (item: string, date: string) => `${almanaxStrings.copy} ${item}, ${date}`,
   pick: (date: string) => `En tu lista: ${date}`,

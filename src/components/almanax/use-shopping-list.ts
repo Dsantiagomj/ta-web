@@ -15,15 +15,16 @@ import { getMe, subscribe, type MeProfile } from '@/lib/site/me'
 import { usePlan } from './plan-store'
 import type { AlmanaxDays } from './use-days'
 
-/** Los servidores de los personajes de la cuenta. */
-function useTeams(): ServerTeam[] {
-  const [characters, setCharacters] = useState<MeProfile[]>([])
+/** Los servidores de los personajes de la cuenta; ninguno sin sesión. */
+function useTeams(): Pick<ShoppingList, 'teams' | 'signedIn'> {
+  // `null`: sin sesión.
+  const [characters, setCharacters] = useState<MeProfile[] | null>(null)
   // Pregunta por la cuenta (/api/me) y escucha sus cambios.
   useEffect(() => {
     let live = true
     const ask = async () => {
       const me = await getMe()
-      if (live && me) setCharacters(me.signedIn ? me.profiles : [])
+      if (live && me) setCharacters(me.signedIn ? me.profiles : null)
     }
     void ask()
     const stop = subscribe(() => void ask())
@@ -32,12 +33,14 @@ function useTeams(): ServerTeam[] {
       stop()
     }
   }, [])
-  return useMemo(() => teamsOf(characters), [characters])
+  const teams = useMemo(() => teamsOf(characters ?? []), [characters])
+  return { teams, signedIn: characters !== null }
 }
 
 export interface ShoppingList {
   plan: AlmanaxPlan
   teams: ServerTeam[]
+  signedIn: boolean
   today: string
   dates: string[]
   /** Las ofrendas de cada día. */
@@ -51,7 +54,7 @@ export interface ShoppingList {
 /** La lista de ofrendas, la misma en la página y en la ventana de encima del juego. */
 export function useShoppingList(days: AlmanaxDays, today: string, last: string): ShoppingList {
   const plan = usePlan()
-  const teams = useTeams()
+  const { teams, signedIn } = useTeams()
   const dates = planDates(plan, today, last)
   const times = timesOf(plan, teams)
   const { load } = days
@@ -67,6 +70,7 @@ export function useShoppingList(days: AlmanaxDays, today: string, last: string):
   return {
     plan,
     teams,
+    signedIn,
     today,
     dates,
     times,

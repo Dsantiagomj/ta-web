@@ -1,4 +1,4 @@
-/* /almanax: el bonus y la ofrenda de hoy, los próximos días y el calendario (DESIGN.md, Almanax).
+/* /almanax: el bonus y la ofrenda de hoy, el calendario y el buscador (DESIGN.md, Almanax).
    Clases `ax`; solo tokens del sitio. */
 
 .ax {
@@ -246,11 +246,11 @@
   border-color: transparent;
 }
 
-:is(.ax-days li, .ax-cell) {
+.ax-cell {
   position: relative;
 }
 
-:is(.ax-days, .ax-cell) .ax-copy {
+.ax-cell .ax-copy {
   position: absolute;
   top: var(--copy-top);
   right: 0;
@@ -326,30 +326,11 @@
   color: var(--color-ink-2);
 }
 
-.ax-access small {
-  margin-left: auto;
-  padding: 0.25rem 0.625rem;
-  border: 1px solid currentColor;
-  border-radius: var(--radius-pill);
-  color: var(--color-accent-2);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  line-height: 1;
-}
-
-html[data-premium] .ax-access small {
-  display: none;
-}
-
 /* ---------- las secciones ---------- */
 
 .ax-sec {
   margin-top: 4rem;
   padding-inline: var(--frame-pad);
-}
-
-.ax-next {
-  margin-top: 2rem;
 }
 
 .ax-sec > h2 {
@@ -363,64 +344,11 @@ html[data-premium] .ax-access small {
   color: var(--color-ink-2);
 }
 
-/* ---------- los próximos días ---------- */
-
-.ax-days {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin-top: 1.25rem;
-}
-
-.ax-days li {
-  --copy-top: 3.5rem;
-
-  animation: ax-rise var(--duration-enter) calc(var(--i) * 45ms + 0.2s) var(--ease-out) both;
-}
-
-.ax-days button:first-child {
-  --ico: 4rem;
-
-  display: grid;
-  grid-template-rows: auto auto minmax(2.5em, auto) auto;
-  justify-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  height: 100%;
-  padding: 0.875rem 0.625rem 1rem;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  text-align: center;
-}
-
-.ax-days .ax-ico {
-  transition: transform var(--duration-slow) var(--ease-out);
-}
-
-.ax-days b {
-  align-self: center;
-  font-size: var(--text-sm);
-  line-height: 1.25;
-  text-wrap: balance;
-}
-
-.ax-days__date {
-  color: var(--color-accent);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.ax-days__item {
-  color: var(--color-ink-2);
-  font-size: var(--text-xs);
-  line-height: 1.35;
-}
-
 /* ---------- el buscador de bonus ---------- */
 
 .ax-find {
+  /* El sitio del buscador, que llega al acercarse. */
+  min-height: 32rem;
   scroll-margin-top: calc(var(--sticky-top) + 1rem);
 }
 
@@ -434,40 +362,6 @@ html[data-premium] .ax-access small {
   color: var(--color-ink);
   font-size: var(--text-lg);
   font-weight: 700;
-}
-
-.ax-invite {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  gap: 1.75rem 3.5rem;
-  align-items: center;
-  padding: 2.25rem;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-
-.ax-invite__text {
-  display: grid;
-  gap: 1rem;
-  justify-items: start;
-}
-
-.ax-invite__text p {
-  max-width: 48ch;
-  color: var(--color-ink-2);
-  font: 400 1.0625rem/1.6 var(--font-body);
-  text-wrap: pretty;
-}
-
-.ax-invite figcaption {
-  margin-bottom: 0.75rem;
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
-}
-
-.ax-invite figcaption b {
-  color: var(--color-ink);
 }
 
 .ax-search {
@@ -598,10 +492,6 @@ html[data-premium] .ax-access small {
   text-align: left;
 }
 
-.ax-invite .ax-hits button {
-  background: var(--color-bg);
-}
-
 .ax-hits__text {
   display: grid;
   gap: 0.125rem;
@@ -680,7 +570,7 @@ html[data-premium] .ax-access small {
   color: var(--color-ink);
 }
 
-/* Un día: el botón que lo abre y, encima, el que copia su ofrenda (y la marca de Premium). */
+/* Un día: el botón que lo abre y, encima, el que copia su ofrenda (y la marca de la lista). */
 .ax-cell {
   --copy-top: 2.125rem;
 
@@ -731,12 +621,12 @@ html[data-premium] .ax-access small {
 
 @media (hover: hover) {
   :is(.ax-access, .ax-copy):hover,
-  :is(.ax-days, .ax-hits, .ax-cell) button:first-child:hover {
+  :is(.ax-hits, .ax-cell) button:first-child:hover {
     border-color: var(--color-accent);
     background: var(--color-raised);
   }
 
-  :is(.ax-days, .ax-cell) .ax-copy:hover {
+  .ax-cell .ax-copy:hover {
     border-color: transparent;
     background: none;
     color: var(--color-accent);
@@ -749,52 +639,57 @@ html[data-premium] .ax-access small {
   .ax-below:hover::after {
     transform: translateY(0.1875rem);
   }
-
-  .ax-days button:first-child:hover .ax-ico {
-    transform: translateY(-0.25rem) scale(1.08);
-  }
 }
 
-/* ---------- con Premium ---------- */
+/* ---------- el calendario y, a su lado, la lista de ofrendas ---------- */
 
-/* El calendario en el sitio de los próximos días, y debajo el buscador. Antes de que conteste
-   /api/me decide `html[data-premium]`; después, el atributo del contenedor. */
-:is(html[data-premium] .ax-body:not([data-premium='false']), .ax-body[data-premium='true']) {
+.ax-months {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 25rem;
+  gap: 0 2rem;
+  padding-inline: var(--frame-pad);
+}
+
+.ax-months > .ax-sec {
+  margin-top: 2rem;
+  padding-inline: 0;
+}
+
+/* La caja de la lista: el servidor la pinta vacía, y lo de dentro llega con planner.css. */
+.ax-list {
   display: flex;
+  position: sticky;
+  top: calc(var(--sticky-top) + 1rem);
   flex-direction: column;
-
-  > .ax-next,
-  .ax-invite {
-    display: none;
-  }
-
-  /* A la derecha va la lista de ofrendas (planner.css): su sitio ya está mientras llega. */
-  > .ax-months {
-    display: grid;
-    grid-template-columns: var(--ax-plan, minmax(0, 1fr) 25rem);
-    gap: 0 2rem;
-    order: -1;
-    padding-inline: var(--frame-pad);
-  }
-
-  > .ax-months > .ax-sec {
-    margin-top: 2rem;
-    padding-inline: 0;
-  }
-
-  /* La invitación no se llega a ver, y su sitio espera al buscador. */
-  > .ax-find {
-    min-height: 32rem;
-  }
-
-  .ax-below {
-    display: inline-flex;
-  }
+  gap: 1rem;
+  align-self: start;
+  min-width: 0;
+  max-height: calc(100dvh - var(--sticky-top) - 2rem);
+  margin-top: 2rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
 }
 
-/* Lleva al buscador, que con Premium queda debajo del calendario. */
+.ax-list[aria-busy] {
+  min-height: 40rem;
+}
+
+.ax-list h2 {
+  color: var(--color-ink);
+  font: 600 var(--text-xl) / 1.2 var(--font-display);
+}
+
+.ax-list > p {
+  margin-top: -0.5rem;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+/* Lleva al buscador, que queda debajo del calendario. */
 .ax-below {
-  display: none;
+  display: inline-flex;
   gap: 0.5rem;
   align-items: center;
   min-height: 2.75rem;
@@ -807,6 +702,16 @@ html[data-premium] .ax-access small {
 .ax-below::after {
   content: '↓';
   transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+/* Sin JavaScript no llegan ni la lista ni el buscador. */
+@media (scripting: none) {
+  .ax-list,
+  .ax-find,
+  .ax-access,
+  .ax-below {
+    display: none;
+  }
 }
 
 /* ---------- un día ---------- */
@@ -940,10 +845,22 @@ html[data-premium] .ax-access small {
 
 /* ---------- pantallas estrechas ---------- */
 
-/* Al lado de la lista las casillas no tendrían sitio: va debajo. */
+/* Al lado de la lista las casillas son estrechas: el dibujo deja sitio al icono de copiar. */
+@media (80rem <= width < 100rem) {
+  .ax-month .ax-month__day {
+    --ico: 3rem;
+  }
+}
+
+/* Y con menos ancho no tendrían sitio: la lista va debajo. */
 @media (width < 80rem) {
-  .ax-body {
-    --ax-plan: minmax(0, 1fr);
+  .ax-months {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ax-list {
+    position: static;
+    max-height: none;
   }
 }
 
@@ -957,23 +874,6 @@ html[data-premium] .ax-access small {
     right: 1rem;
     bottom: auto;
     height: 24rem;
-  }
-
-  /* Una fila que se desliza, de borde a borde. */
-  .ax-days {
-    grid-template-columns: none;
-    grid-auto-columns: 9.5rem;
-    grid-auto-flow: column;
-    margin-inline: calc(-1 * var(--frame-pad));
-    padding: 0 var(--frame-pad) 0.5rem;
-    overflow-x: auto;
-    scroll-padding: var(--frame-pad);
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-  }
-
-  .ax-days li {
-    scroll-snap-align: start;
   }
 
   .ax-month :is(.ax-month__day, .ax-month__off) {
@@ -992,11 +892,6 @@ html[data-premium] .ax-access small {
 }
 
 @media (width < 48rem) {
-  .ax-invite {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 1.5rem 1.25rem;
-  }
-
   /* Los tipos, en una fila que se desliza de borde a borde. */
   .ax-kinds {
     flex-wrap: nowrap;
@@ -1063,8 +958,8 @@ html[data-premium] .ax-access small {
     margin-top: 3rem;
   }
 
-  .ax-next {
-    margin-top: 0.5rem;
+  .ax-list {
+    padding: 1rem;
   }
 
   :is(.ax-week, .ax-month) {

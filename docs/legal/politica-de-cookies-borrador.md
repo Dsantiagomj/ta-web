@@ -22,6 +22,8 @@
 
 **Approved by the owner on 2026-12-28:** the list of offerings of the Almanax (`ta-web:almanax`), a new row. The migration `20261229_120000_legal_texts_almanax` publishes it with the release that carries the list.
 
+**Pending the owner's approval, 2026-12-29:** that row no longer says Premium, because the list is for everybody, and it lasts until you delete it or sign out. The migration `20261229_173000_legal_texts_almanax_row` publishes it in the same release, after the one above.
+
 Target: the Payload page with slug `politica-de-cookies`. The controller's name stays as a placeholder here because the repository is public; the published page carries it. Everything below the horizontal rule is the page copy, in Spanish.
 
 The site's own items need no consent: each is strictly necessary for a service the person asks for (signing in, syncing progress) or remembers a choice of the person. Advertising cookies do need it in the EEA, the UK and Switzerland. The consent banner there is Google's certified message (AdSense, Privacy & messaging), which Torre publishes in AdSense. The site adds no banner of its own, and with Auto ads Google shows the revocation link by itself (support.google.com/admanager/answer/10114217).
@@ -93,7 +95,7 @@ Estos datos se guardan en tu navegador. Si no tienes cuenta, no se envían al se
 | ta-web:juegos | Solo si juegas a uno de los juegos. Recuerda tu mejor partida de cada uno. No te identifica | Hasta que lo borres |
 | ta-encima-ajustes, ta-encima:tamano y ta-encima: con el nombre de la guía | Solo si usas «Encima del juego». Recuerdan cómo quieres ver la ventana (las capturas, el tamaño de la letra, el modo y qué hace al marcar una misión) y el paso en el que quedaste en cada guía | Hasta que cierras sesión |
 | ta-web:checklist-settings | Solo si cambias los ajustes de una checklist, su filtro de pasos o «Ocultar las que tengo» en la del Dofus Ocre. Recuerda cómo quieres usar las checklists (qué paso se abre, qué se enseña en la lista y en cada paso, y el tamaño de la letra). No te identifica | Hasta que lo borres o cierres sesión |
-| ta-web:almanax | Solo con Premium, si cambias tu lista de ofrendas del Almanax. Recuerda tu lista de ofrendas del Almanax: los días que eliges, el servidor y cuántas ofrendas haces. No te identifica | Hasta que cierras sesión |
+| ta-web:almanax | Solo si cambias tu lista de ofrendas del Almanax. Recuerda tu lista de ofrendas del Almanax: los días que eliges, el servidor y cuántas ofrendas haces. No te identifica | Hasta que lo borres o cierres sesión |
 | ta-web:offline | Solo si guardas guías sin conexión. Recuerda qué guías tiene guardadas este dispositivo | Hasta que cierras sesión o las quitas |
 | ta-offline-pages-v1 y ta-offline-assets-v1 (caché del navegador) | Solo si guardas guías sin conexión. Guardan esas guías y sus imágenes, para leerlas sin conexión. No contienen datos de tu cuenta | Hasta que cierras sesión o las quitas |
 | ta-panel-nav-folds | Recuerda qué grupos del menú del panel dejaron plegados quienes editan el sitio. Los visitantes no lo reciben | Hasta que lo borren |

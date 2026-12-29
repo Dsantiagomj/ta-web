@@ -1,6 +1,6 @@
 import type { PlanMode, PlanRange } from '@/lib/almanax/plan'
 
-// Los textos de la lista de ofrendas de Premium, que llegan con ella.
+// Los textos de la lista de ofrendas, que llegan con ella.
 const RANGES: Record<PlanRange, string> = { today: 'Hoy', week: '7 días', month: '30 días' }
 const MODES: Record<PlanMode, string> = {
   one: 'Un personaje',
@@ -11,6 +11,7 @@ const days = (count: number) => (count === 1 ? 'Un día' : `${count} días`)
 
 export const plannerStrings = {
   title: 'Tus ofrendas',
+  hint: 'Elige los días y sumamos lo que piden.',
   days: 'Días',
   ranges: RANGES,
   amount: 'Ofrendas de cada día',
@@ -20,6 +21,8 @@ export const plannerStrings = {
     `${name}, ${characters === 1 ? 'un personaje' : `${characters} personajes`}`,
   noServer: 'Ninguno de tus personajes tiene servidor. Ponlo en ',
   characters: 'Personajes',
+  signedOut: 'Para contar tus personajes, ',
+  signIn: 'entra con tu cuenta',
   count: 'Cuántas ofrendas haces cada día',
   less: 'Una ofrenda menos',
   more: 'Una ofrenda más',

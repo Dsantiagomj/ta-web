@@ -33,14 +33,7 @@ function save(days: AlmanaxDay[]): void {
 }
 
 /** El buscador de bonus: por palabras y por tipo, en los días que se saben de hoy en adelante. */
-export default function BonusSearch({
-  today,
-  onRefused,
-}: {
-  today: string
-  /** El servidor no da los días: sin sesión o sin Premium. Siempre la misma función. */
-  onRefused: () => void
-}) {
+export default function BonusSearch({ today }: { today: string }) {
   const [year, setYear] = useState<AlmanaxDay[] | 'loading' | 'failed'>('loading')
   const [attempt, setAttempt] = useState(0)
   const [text, setText] = useState('')
@@ -51,15 +44,15 @@ export default function BonusSearch({
   // Pide los días al servidor, y otra vez con «Probar de nuevo».
   useEffect(() => {
     let live = true
-    void apiFetch<{ days: AlmanaxDay[] }>(ALMANAX_YEAR_URL).then(({ ok, status, data }) => {
-      if (!live) return
-      if (status === 401 || status === 403) onRefused()
-      else setYear(ok && data ? data.days : 'failed')
-    })
+    void apiFetch<{ days: AlmanaxDay[] }>(ALMANAX_YEAR_URL, { cache: 'default' }).then(
+      ({ ok, data }) => {
+        if (live) setYear(ok && data ? data.days : 'failed')
+      },
+    )
     return () => {
       live = false
     }
-  }, [attempt, onRefused])
+  }, [attempt])
 
   const searching = group !== null || written.trim() !== ''
   const found = useMemo(() => {
