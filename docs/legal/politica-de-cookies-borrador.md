@@ -20,7 +20,7 @@
 
 **Approved by the owner on 2026-12-27:** that row also says the step filter and «Ocultar las que tengo» of the Dofus Ocre write the key, and that it lasts until you delete it or sign out. The migration `20261227_013000_legal_texts_checklist_settings_row` publishes it in the same release, after the one above.
 
-**Proposed on 2026-12-28, waiting for the owner's OK:** the list of offerings of the Almanax (`ta-web:almanax`), a new row. The migration `20261229_120000_legal_texts_almanax` publishes it with the release that carries the list.
+**Approved by the owner on 2026-12-28:** the list of offerings of the Almanax (`ta-web:almanax`), a new row. The migration `20261229_120000_legal_texts_almanax` publishes it with the release that carries the list.
 
 Target: the Payload page with slug `politica-de-cookies`. The controller's name stays as a placeholder here because the repository is public; the published page carries it. Everything below the horizontal rule is the page copy, in Spanish.
 
