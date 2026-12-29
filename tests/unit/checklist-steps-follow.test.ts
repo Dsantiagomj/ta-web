@@ -120,18 +120,20 @@ describe('una checklist de pasos', () => {
     localStorage.removeItem(SHARED_UNTIL_KEY)
   })
 
-  it('«Deshacer» quita lo marcado aquí y deja lo de la otra pestaña', () => {
+  it('«Deshacer» quita lo marcado aquí y deja lo de la otra pestaña', async () => {
     otherTab((p) => markQuest(p, 11, true, 1))
     quest(12).click()
     toast().querySelector('button')!.click()
+    await vi.dynamicImportSettled()
     expect(Object.keys(saved().quests)).toEqual(['11'])
     expect(pressed(12)).toBe('false')
   })
 
-  it('«Deshacer» no hace nada si otra pestaña cambió algo después', () => {
+  it('«Deshacer» no hace nada si otra pestaña cambió algo después', async () => {
     quest(12).click()
     otherTab((p) => markQuest(p, 11, true, 1))
     toast().querySelector('button')!.click()
+    await vi.dynamicImportSettled()
     expect(Object.keys(saved().quests).sort()).toEqual(['11', '1:12'])
     expect(pressed(11)).toBe('true')
   })
