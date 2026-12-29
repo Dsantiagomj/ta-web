@@ -100,15 +100,9 @@ export const entrarStrings = {
     'Puedes borrar tu cuenta cuando quieras.',
   ],
 
-  // La escena (scene/): dónde estás y lo que dice quien te espera. Nada que el formulario no diga ya,
-  // y sin dar por hecho quién lee.
+  // La escena (scene/): lo que dice quien te espera, sin el nombre del sitio. Nada que el formulario
+  // no diga ya, y sin dar por hecho quién lee.
   scene: {
-    place: {
-      gate: 'Taberna Prohibida, Pandala',
-      temple: 'Templo Celeste, Incarnam',
-      mailbox: 'Castillo de Kontatrás, Frigost',
-      keys: 'Amo de las llaves, Lago de Cania',
-    },
     gate: 'Alto ahí. ¿Quién eres?',
     gateFor: {
       comentarios: '¿Quieres comentar? Dime quién eres.',

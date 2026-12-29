@@ -104,7 +104,6 @@ export function AuthFrame({ children }: { children: ReactNode }) {
         {state.near && path === ENTRAR.signIn ? (
           <Arrival name={arrivalOf(to)} passing={state.passing} />
         ) : null}
-        {state.passing ? null : <p className="en-place">{s.place[scene]}</p>}
       </div>
     </main>
   )

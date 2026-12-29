@@ -68,6 +68,16 @@ beforeEach(() => {
 afterEach(teardown)
 
 describe('el marco de /entrar', () => {
+  it.each(['/entrar', '/entrar/registro', '/entrar/revisa-tu-correo', '/entrar/restablecer'])(
+    'en %s la escena no pone el nombre del sitio: su único texto es lo que dice el personaje',
+    async (path) => {
+      go(path)
+      await mount(signIn())
+      expect(says()).toBeTruthy()
+      expect(q('.mb-auth__scene')?.textContent).toBe(says())
+    },
+  )
+
   it('al pasar de pantalla sube la página, para que la escena nueva se vea entera', async () => {
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     await mount(signIn())
