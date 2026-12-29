@@ -1,8 +1,11 @@
 // `pnpm zones:backgrounds` (scripts/zone-backgrounds.ts): las subzonas que usan las guías de
 // misión y las páginas de logro publicadas y aún no tienen fondo, y, con apply, su fondo
 // traído (fillZoneBackground). Una página con fondo propio no necesita el de su
-// subzona. Solo escribe lo que falta: repetirlo no hace nada.
+// subzona. La ruta de una guía usa además las de sus paradas sin personaje dibujado. Solo escribe lo que falta: repetirlo no hace nada.
 import type { Payload } from 'payload'
+
+import { readGuideRoute } from '@/lib/guides/route-read'
+import type { QuestGuide } from '@/payload-types'
 
 import { achievementZoneQuest, questSubAreaId, type ZoneQuest } from './background'
 import { fillZoneBackground, gameZoneSource, type ZoneSource } from './fill'
@@ -26,18 +29,19 @@ export interface ZoneBackfillResult {
 
 const populateQuest = { quests: { startPositions: true, stages: true } } as const
 
-/** Los slugs de las páginas publicadas sin fondo propio, por la subzona que usan. */
+/** Los slugs de las páginas publicadas, por las subzonas cuyo paisaje enseñan. */
 async function pagesBySubArea(payload: Payload): Promise<Map<number, string[]>> {
   const bySubArea = new Map<number, string[]>()
   const add = (subAreaId: number | null, slug: string) => {
     if (subAreaId === null) return
-    bySubArea.set(subAreaId, [...(bySubArea.get(subAreaId) ?? []), slug])
+    const slugs = bySubArea.get(subAreaId) ?? []
+    if (!slugs.includes(slug)) bySubArea.set(subAreaId, [...slugs, slug])
   }
 
   const guides = await payload.find({
     collection: 'quest-guides',
     where: { _status: { equals: 'published' } },
-    select: { slug: true, quest: true, background: true },
+    select: { title: true, slug: true, quest: true, background: true, body: true },
     populate: populateQuest,
     sort: 'slug',
     draft: false,
@@ -46,8 +50,12 @@ async function pagesBySubArea(payload: Payload): Promise<Map<number, string[]>> 
     overrideAccess: true,
   })
   for (const guide of guides.docs) {
-    if (guide.background) continue
-    add(questSubAreaId(guide.quest as ZoneQuest | number | null), guide.slug)
+    if (!guide.background) {
+      add(questSubAreaId(guide.quest as ZoneQuest | number | null), guide.slug)
+    }
+    for (const stop of (await readGuideRoute(payload, guide as QuestGuide)) ?? []) {
+      if (!stop.image) add(stop.subAreaId ?? null, guide.slug)
+    }
   }
 
   const pages = await payload.find({
