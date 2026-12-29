@@ -792,6 +792,12 @@ test.describe('cabecera en el móvil', () => {
     await expect(sheet).toBeVisible()
     // Llega con todas cerradas, y abrir una cierra la otra.
     await expect(sheet.locator('[aria-expanded="true"]')).toHaveCount(0)
+    // Los nombres empiezan todos en el margen.
+    const starts = await sheet
+      .locator('.strip__b > b')
+      .evaluateAll((names) => names.map((name) => Math.round(name.getBoundingClientRect().left)))
+    expect(starts.length).toBeGreaterThan(1)
+    expect(new Set(starts).size).toBe(1)
     const tools = sheet.getByRole('button', { name: /^Herramientas/ })
     await tools.click()
     await expect(tools).toHaveAttribute('aria-expanded', 'true')

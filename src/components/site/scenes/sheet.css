@@ -117,6 +117,12 @@
     linear-gradient(90deg, rgb(8 8 8 / 0.86) 20%, rgb(8 8 8 / 0.35) 72%, transparent);
 }
 
+/* Fuera del reparto de la franja: dentro, correría el nombre hacia el centro. */
+.strip__b > picture {
+  position: absolute;
+  inset: 0;
+}
+
 .strip__land {
   position: absolute;
   inset: 0;
@@ -124,6 +130,15 @@
   max-width: none;
   height: 100%;
   object-fit: cover;
+}
+
+/* El templo del móvil solo lleva dibujo en el medio (del 30 % al 84 % de su ancho): el resto,
+   liso, queda fuera de la franja. */
+@media (max-width: 30rem) {
+  .strip__land--phone {
+    left: -56%;
+    width: 186%;
+  }
 }
 
 .strip__who {
@@ -336,6 +351,7 @@ html[data-member] .sheet__in {
 .sheet__more a {
   display: inline-flex;
   align-items: center;
+  min-width: 2.75rem;
   min-height: 2.75rem;
   color: var(--color-ink);
   font: 700 1.0625rem/1 var(--font-ui);

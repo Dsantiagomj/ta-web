@@ -884,6 +884,9 @@ test.describe('página de guía', () => {
         if (bag === 'abierta') {
           await page.locator('.bag__btn').click()
           await expect(page.getByRole('list', { name: 'Objetos de recompensa' })).toBeVisible()
+          // Desde arriba de la página: de un enlace a medias bajo la barra fija, axe mide solo lo
+          // que asoma.
+          await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
         }
         await settled(page)
 

@@ -16,10 +16,17 @@ import { SceneBody, SceneGo } from './SceneBody'
 
 /** Una sección: una franja de su sitio del juego que se abre ahí mismo, o un enlace a su página. */
 function Strip({ sec, at, ...data }: MenuData & { sec: Section; at: number }) {
-  const { place, who } = stripArt(sec)
+  const { place, phone, who } = stripArt(sec)
   const face = (
     <>
-      <SceneImg art={place} sizes="100vw" className="strip__land" />
+      <picture>
+        {phone && <source media="(max-width: 30rem)" srcSet={phone.src} />}
+        <SceneImg
+          art={place}
+          sizes="100vw"
+          className={cx('strip__land', phone && 'strip__land--phone')}
+        />
+      </picture>
       <SceneImg
         art={who}
         className={cx('strip__who', who.width === who.height && 'strip__who--thing')}

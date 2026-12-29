@@ -432,6 +432,17 @@ test.describe('portada en el móvil', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   })
 
+  test('del templo solo se descarga el dibujo del móvil', async ({ page }) => {
+    const temples: string[] = []
+    page.on('request', (request) => {
+      const name = /templo-[^/]+\.avif$/.exec(request.url())
+      if (name) temples.push(name[0])
+    })
+    await openHome(page)
+    await page.waitForLoadState('networkidle')
+    expect([...new Set(temples)]).toEqual(['templo-movil.avif'])
+  })
+
   test('con el panel abierto, un velo cubre la página bajo el campo', async ({ page }) => {
     await openHome(page)
     const veil = () =>
