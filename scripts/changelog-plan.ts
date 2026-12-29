@@ -205,18 +205,20 @@ export function lastRelease(tags: readonly string[]): string | undefined {
 }
 
 /**
- * Los commits de `git log --format=%H%n%b%x00`, cada uno como está en main: el que llegó con
- * `git cherry-pick -x` a la rama del release cuenta como el suyo de main.
+ * Los commits de `git log --format=%H%n%b%x00`, y los que nombra cada uno: el que llegó con
+ * `git cherry-pick -x` a la rama del release cuenta también como el suyo de main.
  */
 export function mainCommits(log: string): string[] {
   return log
     .split('\0')
     .map((entry) => entry.trim())
     .filter(Boolean)
-    .map((entry) => {
-      const picked = [...entry.matchAll(/^\(cherry picked from commit ([0-9a-f]{40})\)$/gm)].at(-1)
-      return picked?.[1] ?? entry.split('\n', 1)[0]!
-    })
+    .flatMap((entry) => [
+      entry.split('\n', 1)[0]!,
+      ...[...entry.matchAll(/^\(cherry picked from commit ([0-9a-f]{40})\)$/gm)].map(
+        ([, original]) => original!,
+      ),
+    ])
 }
 
 export type MergedPullRequest = PullRequest & { mergeCommit: { oid: string } | null }
@@ -227,10 +229,8 @@ export function pullRequestsInRange(
   merged: readonly MergedPullRequest[],
 ): PullRequest[] {
   const byCommit = new Map(merged.map((pr) => [pr.mergeCommit?.oid, pr]))
-  return commits.flatMap((commit) => {
-    const pr = byCommit.get(commit)
-    return pr ? [{ number: pr.number, title: pr.title, url: pr.url }] : []
-  })
+  const found = new Set(commits.flatMap((commit) => byCommit.get(commit) ?? []))
+  return [...found].map(({ number, title, url }) => ({ number, title, url }))
 }
 
 export type ChangelogArgs = { mode: 'pending' } | { mode: 'cut' | 'notes'; version: string }
