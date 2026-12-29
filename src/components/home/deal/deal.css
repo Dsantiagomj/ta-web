@@ -373,7 +373,7 @@
   height: 1px;
 }
 
-/* La vuelta a las cartas (Deal.tsx, DealBack): su columna va de un poco por debajo del hero, para
+/* La vuelta a las cartas (Deal.tsx, DealRest): su columna va de un poco por debajo del hero, para
    no asomar mientras se ven las cartas, al final de la portada, donde el pie ya tiene su «Volver
    arriba». El botón va pegado abajo de la pantalla mientras cabe en ella. El Ko-fi, a la misma
    altura y al otro lado (site.css, .kofi-fab). */
