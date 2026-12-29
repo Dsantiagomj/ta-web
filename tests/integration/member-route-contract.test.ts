@@ -42,6 +42,7 @@ import {
   handleExportPost,
   rateKeysOf,
 } from '@/lib/members/account-http'
+import { handleAdventuresGet } from '@/lib/members/adventures'
 import { AVATAR_MAX_BYTES } from '@/lib/members/avatar'
 import { handleAvatarDelete, handleAvatarGet, handleAvatarPost } from '@/lib/members/avatar-http'
 import { MemberGoneError } from '@/lib/members/gone'
@@ -377,6 +378,14 @@ const ROUTES: Route[] = [
       ['free', 403, 'premium_required'],
     ],
     clean: [200],
+  },
+  {
+    name: 'GET /api/cuenta/aventuras',
+    handler: route((request, deps) => handleAdventuresGet(request, async () => [], deps)),
+    limit: PROGRESS,
+    query: [`?profile=${MISSING}`, '?profile=lin'],
+    steps: [OFF, ['query', 400, 'invalid_profile'], SESSION, LIMIT],
+    clean: [404],
   },
   {
     name: 'GET /api/equipo',
