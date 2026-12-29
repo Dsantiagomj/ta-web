@@ -22,6 +22,31 @@ export const checklistIndexStrings = {
     group: 'Dofus',
     guide: 'Ver su guía',
   },
+  /** El mapa del equipo; lo que escribe también su isla está en components/checklists/team/team-text.ts. */
+  team: {
+    title: 'La misma checklist, con todo tu equipo',
+    titleReal: 'Por dónde va tu equipo',
+    lead: 'Marcar tus pasos es gratis. Con Premium, además:',
+    leadEmpty: 'Aquí verás por dónde va cada personaje en cuanto marques sus pasos.',
+    premium: 'Ver Premium',
+    you: 'Tú',
+    step: (n: number) => `Paso ${n}`,
+    team: {
+      name: 'Cada personaje, por su camino',
+      text: 'Tu progreso va aparte en cada uno, y ves de un vistazo por dónde anda el equipo.',
+      go: 'Abrir la checklist',
+    },
+    group: {
+      name: 'En grupo con tus amigos',
+      text: 'Los invitas con un enlace, tengan Premium o no. Cada uno marca lo suyo y se ve a quién le falta cada paso.',
+      go: 'Hacer en grupo',
+    },
+    overlay: {
+      name: 'Encima del juego',
+      text: 'El paso en el que vas, en una ventana pequeña sobre Dofus. Lo marcas ahí mismo y sale el siguiente.',
+      go: 'Abrir encima del juego',
+    },
+  },
 } as const
 
 export const checklistStrings = {
