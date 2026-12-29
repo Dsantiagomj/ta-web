@@ -10,7 +10,12 @@ import {
   readSharedQuests,
 } from '@/lib/achievements/queries'
 import { dofusGuideView } from '@/lib/dofus-guides/page'
-import { readDofusGuide, readDofusList, readDofusQuestRows } from '@/lib/dofus-guides/queries'
+import {
+  readDofusGuide,
+  readDofusList,
+  readDofusQuestRows,
+  readDofusSteps,
+} from '@/lib/dofus-guides/queries'
 import { linkHref } from '@/lib/guides/rich-links'
 import { buildPlannerData } from '@/lib/planner/queries'
 import type { User } from '@/payload-types'
@@ -275,6 +280,20 @@ describe('misiones hechas (QUEST-2)', () => {
     expect(rows.get(id('prueba-dq-abisal'))).toEqual([[929101], [929102], [929103]])
     expect(rows.has(id('prueba-dq-jyfus'))).toBe(false)
   })
+
+  it('readDofusSteps: el camino de cada Dofus publicado, sin lo que un visitante no ve', async () => {
+    const steps = await readDofusSteps(payload)
+    const list = await readDofusList(payload)
+    const id = (slug: string) => list.find((doc) => doc.slug === slug)!.id
+    // Un solo logro visible: sus misiones, con la guía de la que ya la tiene, y la suelta aparte.
+    expect(steps.get(id('prueba-dq-abisal'))).toEqual({
+      title: '¡Plof!',
+      href: '/prueba-dq-plof',
+      steps: [{ name: 'A la pesca', href: '/prueba-dq-pesca' }, { name: 'El héroe' }],
+      more: 1,
+    })
+    expect(steps.has(id('prueba-dq-jyfus'))).toBe(false)
+  })
 })
 
 describe('readDofusList', () => {
@@ -359,6 +378,7 @@ describe('la checklist de la guía', () => {
     expect((await readDofusGuide(payload, 'prueba-dq-abisal'))!.checklist).toEqual({
       slug: 'prueba-dq-lista',
     })
+    expect((await readDofusSteps(payload)).get(guide.id)!.checklist).toBe('/prueba-dq-lista')
   })
 })
 

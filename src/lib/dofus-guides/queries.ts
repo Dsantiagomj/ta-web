@@ -12,6 +12,7 @@ import {
   dofusRewardNames,
   partQuestRows,
   dungeonNoteLabels,
+  partViews,
   type AchievementDoc,
   type AchievementRefDoc,
   type DofusGuideData,
@@ -20,6 +21,7 @@ import {
   type PartDoc,
   type QuestGuideDoc,
 } from './page'
+import { dofusSteps, type DofusSteps } from './steps'
 
 const relationId = (value: unknown): number | null =>
   typeof value === 'number'
@@ -50,6 +52,143 @@ function partIds(parts: readonly PartDoc[]) {
     } else if (part.blockType === 'dofusQuest') add(guides, part.guide)
   }
   return { achievements: [...achievements], guides: [...guides] }
+}
+
+/** Lo que se lee de la misión de una guía o de un logro. */
+const QUEST_FIELDS = {
+  name: true,
+  levelMin: true,
+  startPositions: true,
+  correction: true,
+  dofusId: true,
+} as const
+
+/**
+ * Lo que enlazan unas partes, siempre como lo ve un visitante: un logro o una guía sin publicar
+ * no sale. Las páginas de logro con sus misiones, las guías publicadas de esas misiones y de las
+ * sueltas, y las misiones que un logro pide juntas. Sirve para una guía o para todas a la vez.
+ */
+async function readPartLinks(payload: Payload, parts: readonly PartDoc[]) {
+  const ids = partIds(parts)
+  const [achievementDocs, guideDocs] = await Promise.all([
+    ids.achievements.length
+      ? payload.find({
+          collection: 'achievement-pages',
+          where: { id: { in: ids.achievements } },
+          // Sin select: con él, Payload no puebla las relaciones de dentro del array de
+          // misiones. populate limita lo que trae de cada logro y cada misión.
+          populate: {
+            ...LINKED_PAGES,
+            achievements: { icon: true, correction: true },
+            quests: QUEST_FIELDS,
+          },
+          depth: 2,
+          pagination: false,
+          ...VISITOR,
+        })
+      : { docs: [] },
+    ids.guides.length
+      ? payload.find({
+          collection: 'quest-guides',
+          where: { id: { in: ids.guides } },
+          select: { slug: true, title: true, quest: true },
+          populate: { quests: QUEST_FIELDS },
+          depth: 1,
+          pagination: false,
+          ...VISITOR,
+        })
+      : { docs: [] },
+  ])
+  const achievements = new Map(
+    (achievementDocs.docs as unknown as AchievementDoc[]).map((doc) => [doc.id, doc]),
+  )
+  const questGuides = new Map(
+    (guideDocs.docs as unknown as QuestGuideDoc[]).map((doc) => [doc.id, doc]),
+  )
+
+  // Las misiones de los logros: su guía publicada y quién las da.
+  const quests = [...achievements.values()].flatMap((page) =>
+    (page.quests ?? []).flatMap((row) =>
+      (row.quests ?? []).flatMap((quest) => (quest && typeof quest === 'object' ? [quest] : [])),
+    ),
+  )
+  const questIds = [...new Set(quests.map((quest) => quest.id))]
+  const linkedQuests = [...questGuides.values()].flatMap((doc) => (doc.quest ? [doc.quest] : []))
+  const [published, sharedQuests] = await Promise.all([
+    questIds.length
+      ? payload.find({
+          collection: 'quest-guides',
+          where: { quest: { in: questIds } },
+          select: { slug: true, quest: true },
+          depth: 0,
+          pagination: false,
+          ...VISITOR,
+        })
+      : { docs: [] },
+    readSharedQuests(payload, [...new Set([...questIds, ...linkedQuests.map(({ id }) => id)])]),
+  ])
+  const guideByQuest = new Map(
+    published.docs.flatMap((doc) => {
+      const questId = relationId(doc.quest)
+      return questId === null ? [] : [[questId, { slug: doc.slug }] as const]
+    }),
+  )
+  return {
+    achievements,
+    questGuides,
+    guideByQuest,
+    sharedQuests,
+    quests: [...quests, ...linkedQuests],
+  }
+}
+
+/**
+ * Lo que se hace para conseguir cada Dofus publicado y su checklist, por su ID (dofusSteps): el
+ * camino del índice. Una lectura para todos, no una por Dofus. Como un visitante.
+ */
+export async function readDofusSteps(payload: Payload): Promise<Map<number, DofusSteps>> {
+  // Sin select, como readDofusQuestRows. Con depth 0, las partes solo traen IDs.
+  const [{ docs }, checklists] = await Promise.all([
+    payload.find({
+      collection: 'dofus-guides',
+      where: { state: { equals: 'published' } },
+      depth: 0,
+      pagination: false,
+      ...VISITOR,
+    }),
+    payload.find({
+      collection: 'checklists',
+      where: { dofusGuide: { exists: true }, state: { equals: 'published' } },
+      select: { slug: true, dofusGuide: true },
+      sort: 'order',
+      depth: 0,
+      pagination: false,
+      ...VISITOR,
+    }),
+  ])
+  const links = await readPartLinks(
+    payload,
+    docs.flatMap((doc) => (doc.parts ?? []) as PartDoc[]),
+  )
+  // La primera en el orden de Torre, como en su página.
+  const checklistOf = new Map<number, string>()
+  for (const { slug, dofusGuide } of checklists.docs) {
+    const id = relationId(dofusGuide)
+    if (id !== null && !checklistOf.has(id)) checklistOf.set(id, slug)
+  }
+  return new Map(
+    docs.map((doc) => {
+      const parts = (doc.parts ?? []) as PartDoc[]
+      const checklist = checklistOf.get(doc.id)
+      return [
+        doc.id,
+        {
+          ...dofusSteps(partViews({ ...links, givers: new Map(), guide: { parts } }), doc.slug),
+          ...(checklist && { checklist: `/${checklist}` }),
+        },
+      ]
+    }),
+  )
 }
 
 /**
@@ -243,109 +382,29 @@ export async function readDofusGuide(
   const guide = docs[0] as unknown as DofusGuideDoc | undefined
   if (!guide) return null
 
-  const ids = partIds(guide.parts ?? [])
-  // Lo enlazado siempre como lo ve un visitante: un logro o una guía sin publicar no sale.
-  const [achievementDocs, guideDocs, list, dungeonBosses, checklists, noteItems] =
-    await Promise.all([
-      ids.achievements.length
-        ? payload.find({
-            collection: 'achievement-pages',
-            where: { id: { in: ids.achievements } },
-            // Sin select: con él, Payload no puebla las relaciones de dentro del array de
-            // misiones. populate limita lo que trae de cada logro y cada misión.
-            populate: {
-              ...LINKED_PAGES,
-              achievements: { icon: true, correction: true },
-              quests: {
-                name: true,
-                levelMin: true,
-                startPositions: true,
-                correction: true,
-                dofusId: true,
-              },
-            },
-            depth: 2,
-            pagination: false,
-            ...VISITOR,
-          })
-        : { docs: [] },
-      ids.guides.length
-        ? payload.find({
-            collection: 'quest-guides',
-            where: { id: { in: ids.guides } },
-            select: { slug: true, title: true, quest: true },
-            populate: {
-              quests: {
-                name: true,
-                levelMin: true,
-                startPositions: true,
-                correction: true,
-                dofusId: true,
-              },
-            },
-            depth: 1,
-            pagination: false,
-            ...VISITOR,
-          })
-        : { docs: [] },
-      readDofusList(payload),
-      // Las guías de Dofus no eligen mazmorras a mano: casan por nombre o por jefe.
-      readDungeonBosses(payload, dungeonNoteLabels(guide)),
-      // La checklist de este Dofus publicada en la web, la primera en el orden de Torre.
-      payload.find({
-        collection: 'checklists',
-        where: { dofusGuide: { equals: guide.id }, state: { equals: 'published' } },
-        select: { slug: true },
-        sort: 'order',
-        limit: 1,
-        depth: 0,
-        pagination: false,
-        ...VISITOR,
-      }),
-      // Los objetos que nombran las líneas de Recompensas: salen como objetos en la ficha.
-      readNoteItems(payload, dofusRewardNames(guide.rewards)),
-    ])
-  const achievements = new Map(
-    (achievementDocs.docs as unknown as AchievementDoc[]).map((doc) => [doc.id, doc]),
-  )
-  const questGuides = new Map(
-    (guideDocs.docs as unknown as QuestGuideDoc[]).map((doc) => [doc.id, doc]),
-  )
-
-  // Las misiones de los logros: su guía publicada y quién las da.
-  const quests = [...achievements.values()].flatMap((page) =>
-    (page.quests ?? []).flatMap((row) =>
-      (row.quests ?? []).flatMap((quest) => (quest && typeof quest === 'object' ? [quest] : [])),
-    ),
-  )
-  const questIds = [...new Set(quests.map((quest) => quest.id))]
-  const linkedQuests = [...questGuides.values()].flatMap((doc) => doc.quest?.id ?? [])
-  const [published, sharedQuests] = await Promise.all([
-    questIds.length
-      ? payload.find({
-          collection: 'quest-guides',
-          where: { quest: { in: questIds } },
-          select: { slug: true, quest: true },
-          depth: 0,
-          pagination: false,
-          ...VISITOR,
-        })
-      : { docs: [] },
-    readSharedQuests(payload, [...new Set([...questIds, ...linkedQuests])]),
-  ])
-  const guideByQuest = new Map(
-    published.docs.flatMap((doc) => {
-      const questId = relationId(doc.quest)
-      return questId === null ? [] : [[questId, { slug: doc.slug }] as const]
+  const [links, list, dungeonBosses, checklists, noteItems] = await Promise.all([
+    readPartLinks(payload, guide.parts ?? []),
+    readDofusList(payload),
+    // Las guías de Dofus no eligen mazmorras a mano: casan por nombre o por jefe.
+    readDungeonBosses(payload, dungeonNoteLabels(guide)),
+    // La checklist de este Dofus publicada en la web, la primera en el orden de Torre.
+    payload.find({
+      collection: 'checklists',
+      where: { dofusGuide: { equals: guide.id }, state: { equals: 'published' } },
+      select: { slug: true },
+      sort: 'order',
+      limit: 1,
+      depth: 0,
+      pagination: false,
+      ...VISITOR,
     }),
-  )
-
+    // Los objetos que nombran las líneas de Recompensas: salen como objetos en la ficha.
+    readNoteItems(payload, dofusRewardNames(guide.rewards)),
+  ])
+  const { quests, ...linked } = links
   const npcIds = [
     ...new Set(
-      [
-        ...quests,
-        ...[...questGuides.values()].flatMap((doc) => (doc.quest ? [doc.quest] : [])),
-      ].flatMap((quest) => {
+      quests.flatMap((quest) => {
         const npcId = quest.startPositions?.find((start) => start.npcId != null)?.npcId
         return npcId == null ? [] : [npcId]
       }),
@@ -370,10 +429,7 @@ export async function readDofusGuide(
   const checklist = checklists.docs[0]
   return {
     guide,
-    achievements,
-    questGuides,
-    guideByQuest,
-    sharedQuests,
+    ...linked,
     givers,
     list,
     dungeonBosses,
