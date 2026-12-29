@@ -58,7 +58,7 @@ function Letter({ row }: { row: PendingRow }) {
 function Pending({ rows, more }: { rows: PendingRow[]; more: MoreLink[] }) {
   const [done, when] = s.pending.none
   return (
-    <section className="rs-part" aria-labelledby="resumen-pendiente">
+    <section className="mb-part" aria-labelledby="resumen-pendiente">
       <h2 className="mb-h2" id="resumen-pendiente">
         {s.pending.title}
       </h2>
@@ -80,7 +80,7 @@ function Pending({ rows, more }: { rows: PendingRow[]; more: MoreLink[] }) {
       {more.length > 0 && (
         <p className="rs-more">
           {more.map(({ label, href }) => (
-            <a key={href} className="rs-all" href={href}>
+            <a key={href} className="mb-part__all" href={href}>
               {label}
             </a>
           ))}
@@ -120,10 +120,10 @@ function Place({
     <section className="rs-place" aria-labelledby={`resumen-${id}`}>
       <CutArt place={place} sizes="(min-width: 60rem) 20rem, 18rem" npc={npc(who).src} />
       <div className="rs-place__text">
-        <div className="rs-head">
+        <div className="mb-part__head">
           <h3 id={`resumen-${id}`}>{title}</h3>
           {filled && (
-            <a className="rs-all" href={all.href}>
+            <a className="mb-part__all" href={all.href}>
               {all.label}
             </a>
           )}
@@ -175,7 +175,7 @@ export function Resumen({
     <div className="rs">
       <Pending {...pendingRows(summary, now)} />
       {children}
-      <section className="rs-part" aria-labelledby="resumen-tuyo">
+      <section className="mb-part" aria-labelledby="resumen-tuyo">
         <h2 className="mb-h2" id="resumen-tuyo">
           {s.yours}
         </h2>

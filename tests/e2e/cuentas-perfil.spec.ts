@@ -118,6 +118,8 @@ test('la pestaña Perfil pasa axe (WCAG 2.2 AA) con y sin formularios abiertos',
       .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
       .every((animation) => animation.playState !== 'running'),
   )
+  // Desplazada, la cabecera fija taparía medio botón y axe lo daría por pequeño.
+  await page.evaluate(() => window.scrollTo(0, 0))
 
   const results = await new AxeBuilder({ page })
     .include('main')

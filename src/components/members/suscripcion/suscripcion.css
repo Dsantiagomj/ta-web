@@ -1,52 +1,38 @@
-/* Suscripción (/cuenta/suscripcion). Va aparte de members.css; usa sus clases `mb-` y solo tokens existentes. */
+/* Suscripción (/cuenta/suscripcion): el plan en grande, sus tres datos y algo de lo que abre Premium.
+   Los dibujos cortados son de room.css. */
 
 .mb-plan {
   display: grid;
-  gap: 1rem;
-  padding: 1.25rem;
+  gap: 1.5rem;
 }
 
 .mb-plan__head {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem 1rem;
 }
 
-.mb-plan__head h3 {
+.mb-plan__head h2 {
   margin: 0;
-  font: 700 1.375rem / 1.2 var(--font-ui);
-}
-
-.mb-plan__facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: 1rem;
-  margin: 0;
-}
-
-.mb-plan__facts dt {
-  color: var(--color-muted);
-  font: 600 0.75rem / 1.2 var(--font-ui);
-  letter-spacing: 0.08em;
+  font: 700 clamp(2.25rem, 1.75rem + 2vw, 3.25rem) / 1.05 var(--font-title);
   text-transform: uppercase;
 }
 
-.mb-plan__facts dd {
-  margin: 0.25rem 0 0;
-  font: 600 0.9375rem / 1.3 var(--font-ui);
+.mb-plan[data-plan='premium'] h2 {
+  color: var(--color-accent-2);
 }
 
-.mb-plan__line {
-  margin: 0;
+.mb-plan__head small {
+  display: block;
+  margin-block-end: 0.375rem;
   color: var(--color-ink-2);
-  font-size: 0.9375rem;
-  line-height: 1.5;
+  font: 600 1rem / 1.3 var(--font-ui);
+  text-transform: none;
 }
 
-.mb-tag__tick {
-  inline-size: 0.875rem;
-  block-size: 0.875rem;
+.mb-plan__head .mb-tag {
+  margin-block-end: 0.375rem;
 }
 
 /* «Activo»: una palabra con marca, en línea como las etiquetas del plan. */
@@ -55,4 +41,149 @@
   border: 1px solid currentColor;
   background: transparent;
   font-size: var(--text-sm);
+}
+
+.mb-tag__tick {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+}
+
+.mb-plan__facts,
+.mb-extras {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mb-plan__fact {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.mb-plan__art {
+  display: flex;
+  grid-row: 1 / 3;
+  align-items: end;
+  justify-content: center;
+  block-size: 4.5rem;
+  color: var(--color-accent-2);
+}
+
+.mb-plan__art img {
+  inline-size: auto;
+  max-inline-size: none;
+  block-size: 5.25rem;
+  margin-inline: -0.25rem;
+}
+
+.mb-plan__art img:nth-child(2) {
+  z-index: 1;
+  block-size: 5.75rem;
+}
+
+.mb-plan__art svg {
+  align-self: center;
+  inline-size: 4.5rem;
+  block-size: auto;
+}
+
+/* El teléfono, delante de la pantalla. */
+.mb-plan__near {
+  fill: var(--color-surface);
+}
+
+.mb-plan__fact h3 {
+  align-self: end;
+  margin: 0;
+  color: var(--color-ink-2);
+  font: 600 var(--text-sm) / 1.3 var(--font-ui);
+}
+
+.mb-plan__fact p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: start;
+  gap: 0.25rem 0.625rem;
+  margin: 0;
+  font: 700 1.375rem / 1.2 var(--font-ui);
+}
+
+.mb-plan__fact em {
+  color: var(--color-accent-2);
+  font-style: normal;
+}
+
+.mb-plan__fact p svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  color: var(--color-muted);
+}
+
+.mb-plan__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+.mb-plan__foot p {
+  flex: 1 1 18rem;
+  max-inline-size: 40rem;
+  margin: 0;
+  color: var(--color-ink-2);
+  line-height: 1.5;
+}
+
+.mb-extra {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  min-block-size: 8rem;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.mb-extra > div {
+  display: grid;
+  align-content: center;
+  gap: 0.375rem;
+  padding: 1rem 1.25rem 1rem 0.75rem;
+}
+
+.mb-extra h3 {
+  margin: 0;
+  font: 700 1.125rem / 1.25 var(--font-ui);
+}
+
+.mb-extra p {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+@media (min-width: 40rem) {
+  .mb-extra {
+    grid-template-columns: 9rem minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 60rem) {
+  .mb-plan__facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .mb-extras {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

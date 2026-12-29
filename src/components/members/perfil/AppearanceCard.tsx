@@ -37,9 +37,9 @@ export type AppearanceCardProps = {
 }
 
 /**
- * Apariencia (S7): el modo con una miniatura del inicio en claro, en oscuro y partida en dos
- * para «Sistema», y los temas con el emblema de Torrente Arcano, como en «Apariencia» de la
- * cabecera. Se guardan en este dispositivo (cookies), igual que allí. Los temas de Premium se
+ * Apariencia (S7): los temas, cada uno con su merkasako y el emblema de Torrente Arcano, y el modo
+ * con una miniatura del inicio en claro, en oscuro y partida en dos para «Sistema». Se guardan en este dispositivo (cookies), igual que en la
+ * cabecera. Los temas de Premium se
  * ven siempre, para saber cómo son; sin Premium no se pueden escoger y el candado lo dice.
  */
 export function AppearanceCard({ initialMode, initialTheme, premium }: AppearanceCardProps) {
@@ -55,6 +55,55 @@ export function AppearanceCard({ initialMode, initialTheme, premium }: Appearanc
       <h2 className="mb-h2" id={`${id}-h`}>
         {s.heading}
       </h2>
+      <fieldset className="mb-fieldset" aria-describedby={`${id}-theme-hint`}>
+        <legend className="mb-label">{s.themeLegend}</legend>
+        <div className="mb-themes">
+          {THEME_OPTIONS.map((option) => {
+            const locked = !premium && isPremiumTheme(option)
+            return (
+              <label key={option} className={locked ? 'mb-theme mb-theme--locked' : 'mb-theme'}>
+                <input
+                  type="radio"
+                  name={`${id}-theme`}
+                  value={option}
+                  checked={theme === option}
+                  disabled={locked}
+                  aria-label={themeNames[option]}
+                  aria-describedby={locked ? `${id}-theme-lock` : undefined}
+                  onChange={() => pickTheme(option)}
+                />
+                <span className="mb-theme__room" aria-hidden="true">
+                  <StaticImg
+                    src={`/img/cuenta/sala-${option}-320.avif`}
+                    width={320}
+                    height={200}
+                    loading="lazy"
+                  />
+                  <span className="tp-sw" data-theme={option} data-mode={shown}>
+                    <Emblem size={20} />
+                  </span>
+                  {locked && (
+                    <span className="mb-theme__lock">
+                      <LockIcon />
+                    </span>
+                  )}
+                </span>
+                <span className="mb-theme__name" aria-hidden="true">
+                  {themeShortNames[option]}
+                </span>
+              </label>
+            )
+          })}
+        </div>
+        {!premium && (
+          <div className="mb-theme-lock" id={`${id}-theme-lock`}>
+            <PremiumLock>{themePickerStrings.premiumLock}</PremiumLock>
+          </div>
+        )}
+        <p className="mb-field__hint" id={`${id}-theme-hint`}>
+          {s.themeHint}
+        </p>
+      </fieldset>
       <fieldset className="mb-fieldset" aria-describedby={`${id}-mode-hint`}>
         <legend className="mb-label">{s.modeLegend}</legend>
         <div className="mb-modes">
@@ -88,47 +137,6 @@ export function AppearanceCard({ initialMode, initialTheme, premium }: Appearanc
         </div>
         <p className="mb-field__hint" id={`${id}-mode-hint`}>
           {s.modeHint}
-        </p>
-      </fieldset>
-      <fieldset className="mb-fieldset" aria-describedby={`${id}-theme-hint`}>
-        <legend className="mb-label">{s.themeLegend}</legend>
-        <div className="mb-themes">
-          {THEME_OPTIONS.map((option) => {
-            const locked = !premium && isPremiumTheme(option)
-            return (
-              <label key={option} className={locked ? 'mb-theme mb-theme--locked' : 'mb-theme'}>
-                <input
-                  type="radio"
-                  name={`${id}-theme`}
-                  value={option}
-                  checked={theme === option}
-                  disabled={locked}
-                  aria-label={themeNames[option]}
-                  aria-describedby={locked ? `${id}-theme-lock` : undefined}
-                  onChange={() => pickTheme(option)}
-                />
-                <span className="tp-sw" data-theme={option} data-mode={shown} aria-hidden="true">
-                  <Emblem size={20} />
-                </span>
-                {locked && (
-                  <span className="mb-theme__lock" aria-hidden="true">
-                    <LockIcon />
-                  </span>
-                )}
-                <span className="mb-theme__name" aria-hidden="true">
-                  {themeShortNames[option]}
-                </span>
-              </label>
-            )
-          })}
-        </div>
-        {!premium && (
-          <div className="mb-theme-lock" id={`${id}-theme-lock`}>
-            <PremiumLock>{themePickerStrings.premiumLock}</PremiumLock>
-          </div>
-        )}
-        <p className="mb-field__hint" id={`${id}-theme-hint`}>
-          {s.themeHint}
         </p>
       </fieldset>
     </Card>

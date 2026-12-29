@@ -77,12 +77,12 @@ export function Adventures({
   const name = who?.name ?? null
   if (stories.length === 0) return null
   return (
-    <section className="rs-part" aria-labelledby="resumen-aventuras">
-      <div className="rs-head">
+    <section className="mb-part" aria-labelledby="resumen-aventuras">
+      <div className="mb-part__head">
         <h2 className="mb-h2 rs-long" id="resumen-aventuras">
           {Array.isArray(state) && started.length === 0 ? s.where(name) : s.of(name)}
         </h2>
-        <Link className="rs-all" href="/checklists">
+        <Link className="mb-part__all" href="/checklists">
           {s.all}
         </Link>
       </div>

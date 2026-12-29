@@ -9,6 +9,26 @@ type CompareRow = {
   words?: true
 }
 
+/** Lo que abre Premium que también se enseña en «Suscripción», con las mismas palabras. */
+export const premiumFeatures = {
+  import: {
+    name: 'Importar desde Dofus',
+    hint: 'Sube capturas de tus misiones terminadas y las marcamos en tu personaje.',
+  },
+  planner: {
+    name: 'Planificador de Dofus',
+    hint: 'Elige un Dofus y ve solo lo que le falta a tu personaje, en orden y agrupado por zona.',
+  },
+  offline: {
+    name: 'Guías sin conexión',
+    hint: 'Las guías que guardes se leen sin internet, en el celular o en una segunda pantalla.',
+  },
+  overlay: {
+    name: 'Guía encima del juego',
+    hint: 'Los pasos, lo que necesitas y las coordenadas en una ventana que flota sobre Dofus. También tu lista de ofrendas del Almanax.',
+  },
+} as const
+
 export const premiumStrings = {
   // Lo que enseñan los buscadores y la vista previa al compartir.
   seo: {
@@ -65,8 +85,7 @@ export const premiumStrings = {
         free: '—',
       },
       {
-        name: 'Importar desde Dofus',
-        hint: 'Sube capturas de tus misiones terminadas y las marcamos en tu personaje.',
+        ...premiumFeatures.import,
         free: '—',
       },
       {
@@ -80,8 +99,7 @@ export const premiumStrings = {
         free: '—',
       },
       {
-        name: 'Planificador de Dofus',
-        hint: 'Elige un Dofus y ve solo lo que le falta a tu personaje, en orden y agrupado por zona.',
+        ...premiumFeatures.planner,
         free: '—',
       },
       {
@@ -100,13 +118,11 @@ export const premiumStrings = {
         free: '—',
       },
       {
-        name: 'Guías sin conexión',
-        hint: 'Las guías que guardes se leen sin internet, en el celular o en una segunda pantalla.',
+        ...premiumFeatures.offline,
         free: '—',
       },
       {
-        name: 'Guía encima del juego',
-        hint: 'Los pasos, lo que necesitas y las coordenadas en una ventana que flota sobre Dofus. También tu lista de ofrendas del Almanax.',
+        ...premiumFeatures.overlay,
         free: '—',
       },
       {

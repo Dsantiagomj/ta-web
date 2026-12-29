@@ -54,11 +54,15 @@ export default async function PrivacidadPage() {
   }))
 
   return (
-    <>
-      <SessionsCard sessions={rows} plan={account.plan} limit={freeSessionLimit(process.env)} />
-      {blocked.length > 0 && <BlockedCard people={blocked} trades={trades} />}
-      <ExportCard email={account.email} board={board} trades={trades} />
-      <DeleteAccount email={account.email} board={board} trades={trades} />
-    </>
+    <div className="mb-duo">
+      <div className="mb-duo__col">
+        <SessionsCard sessions={rows} plan={account.plan} limit={freeSessionLimit(process.env)} />
+        {blocked.length > 0 && <BlockedCard people={blocked} trades={trades} />}
+      </div>
+      <div className="mb-duo__col">
+        <ExportCard email={account.email} board={board} trades={trades} />
+        <DeleteAccount email={account.email} board={board} trades={trades} />
+      </div>
+    </div>
   )
 }
