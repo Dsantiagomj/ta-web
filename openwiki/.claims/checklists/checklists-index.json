@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7c320044b3731be2d7619faa148791f184e0ac74e538d78a5d987e58d043807a",
+  "pageVersion": "sha256:17f59686c30f4d01c12bc8443dcf2fc6c1988b9ce9a5d9781a381f46b5842bbd",
   "claims": [
     {
       "id": "claim_83f904341aaf4f7d8436ad4d265eeefe",
@@ -275,8 +275,8 @@
       "statement": "The poster progress endpoint adds to each model the menu name of its checklist and the egg the menu shows (its Dofus guide egg, or the first crown egg), through withCardData, for the first-sign-in import dialog; a model without a menu entry stays unchanged and one without an egg gets no egg field.",
       "evidence": [
         {
-          "resource": "repo://src/endpoints/checklist-poster-progress.ts#L36-L49",
-          "version": "repo-lines-v1:sha256:61a9353b7f5f3e5f8ef0db3ee460104f0623ceb9720ec1212675caa951c0cce4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxZDIzNGI2ODhmMmI4MjY3YzA0NDhhMmFlMDAyZDM2YmNjYzExYjY3ZDY3YzJjYzA5ZDk5N2FlOTM1ZjFlZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2YzAwZDc5OTQzY2VlYWQ1MjdkYjJiNmY4OGRhZDgwYmY2NzNmZjI2Njc0ODUzNGYxODZmMTdjNzFhNTVhZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlMjhjMmFmOGI4N2FlMDU3YmU5OGJmMDE4YjUyZmQ0ZmJmNjNjZDYxZWI1MzFkZjk2YWVkNTBjY2YxZjRhMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3YzJmNTVlNGYxZWMzNTE0MGE4Njg2MTlkOTE5MmZkYzkwMzRjYzllOTkzNWFhMjRjZDM5ZGMzZDY3YjZiZWIifQ"
+          "resource": "repo://src/endpoints/checklist-poster-progress.ts#L37-L52",
+          "version": "repo-lines-v1:sha256:84137983e2ba81e0d54e66e8e009b2774c16ae31c3a9227c7e8a8e6d70ab6045:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxZDIzNGI2ODhmMmI4MjY3YzA0NDhhMmFlMDAyZDM2YmNjYzExYjY3ZDY3YzJjYzA5ZDk5N2FlOTM1ZjFlZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2YzAwZDc5OTQzY2VlYWQ1MjdkYjJiNmY4OGRhZDgwYmY2NzNmZjI2Njc0ODUzNGYxODZmMTdjNzFhNTVhZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlMjhjMmFmOGI4N2FlMDU3YmU5OGJmMDE4YjUyZmQ0ZmJmNjNjZDYxZWI1MzFkZjk2YWVkNTBjY2YxZjRhMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3YzJmNTVlNGYxZWMzNTE0MGE4Njg2MTlkOTE5MmZkYzkwMzRjYzllOTkzNWFhMjRjZDM5ZGMzZDY3YjZiZWIifQ"
         },
         {
           "resource": "repo://src/lib/checklists/poster-progress.ts#L61-L77",
@@ -301,6 +301,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-27T09:00:26.865Z"
+    "at": "2026-12-29T09:00:17.992Z"
   }
 }

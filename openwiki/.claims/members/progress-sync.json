@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:21f4786e1dd7313f637ae24b860c62d1dd3a49518ff01e509631e0dd31fbd9ce",
+  "pageVersion": "sha256:6a8ca6bf47df77aa66d03cc7276141273a46bc1e53f01668f0b4a83741ee1190",
   "claims": [
     {
       "id": "claim_e023be0462824761a0a28dfb987f95df",
@@ -115,8 +115,8 @@
       "statement": "The syncer queues changes from onProgressWrite in ta-web:progress-queue, flushes 1.5 seconds after a change, sends everything pending at once with keepalive and without waiting for the turn when the tab hides or closes, and otherwise lets only one tab send at a time through Web Locks or a 20-second localStorage lease.",
       "evidence": [
         {
-          "resource": "repo://src/lib/browser-storage/keys.ts#L18-L20",
-          "version": "repo-lines-v1:sha256:c555d7d03d984b06a92fe65a8b611a7428b9f88ea4eb96f3e5e15466b049da81:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTZjZGMxZjRhOTAwYzYwMmVjODQ4OTkxNjFmYjhlNzI0NjkyOTNjMzBkM2NmYzhhODk4YjBlYjQzOGYzZjJkMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGExMTZkZmMwMTIwNzEzMmQ5OWZjY2Q1M2RiZjZhMjNkZWZhZTY1NGIwMjMxNGRmY2M5ZDAyYjZmYzdiNDNhZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGM4NzcwYjE0MDJlZTNjNzg4MGU1YzRhYzM2ODY1MTlmYzk2ZDhhMDEyYTcwZGYyODI4ZGM5NDA5MjUxZWM2ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODYwYmNhYWZjNGU1OTljNTI5ODVkMmJlMzM4Yzc1YTQ2ZjI5MDQyNGQwMGI5ZGI4YTc1OTNlYWVhMTg1MWM2YyJ9"
+          "resource": "repo://src/lib/browser-storage/keys.ts#L20-L23",
+          "version": "repo-lines-v1:sha256:d8901beca7adee2aa8e15646bd379204554b8d161d5e9427e53152bce1494fa1:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2UxMmM4NGJlODM0ZGI0ZWIxZDA2YzliZGMwMjNmNWM4MjAxZTMwNDEzNWMzNjAxMWMwNzliYWIyNWM0YzIwMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGExMTZkZmMwMTIwNzEzMmQ5OWZjY2Q1M2RiZjZhMjNkZWZhZTY1NGIwMjMxNGRmY2M5ZDAyYjZmYzdiNDNhZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjJjMjkyYWI2NTIwZjg2ZWI4ODY3NjJhMzMzOGQwYmNkZWUxZDk0ODg3ZDBmZDE1NmE0M2RlZGE4Yzg0NTliNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODYwYmNhYWZjNGU1OTljNTI5ODVkMmJlMzM4Yzc1YTQ2ZjI5MDQyNGQwMGI5ZGI4YTc1OTNlYWVhMTg1MWM2YyJ9"
         },
         {
           "resource": "repo://src/lib/progress-sync/sync.ts#L1-L52",
@@ -189,8 +189,8 @@
       "statement": "The import dialog groups local entries into one row per checklist with its percentage and Dofus egg plus an other row, or a single row without checklist models; confirming queues the chosen rows and deletes legacy keys only after the server confirms everything.",
       "evidence": [
         {
-          "resource": "repo://src/lib/progress-sync/import.ts#L134-L259",
-          "version": "repo-lines-v1:sha256:81f189775450c4730344999ac8e5c1397086ff1fbcf5b4207f0fb17d1ac78e11:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiMjM1MjU4OWMzNGQzYzYwNjg1OTMxYjZlY2M0ZDUwOTkxYTdjNTZjOGZiYTI4OTQxMTQ2NTc2OTAyNzJjYWMzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3YzE2YWFlN2Q5ZDBiZjhiOTVjNDMxZTEwZWE4MTY4ODc2OWZkMTYyMWM5OThiYmVlY2NmMjM1ZWU3ZjAzNjNjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4M2I3MWM3M2Y5ZDI5NTJjM2M2Y2Q4NGJiY2UzNjA2NmIxNTA5MTYyODM3ZWZmZDdjZmYyOWUwZmVjNDdlOWUyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/lib/progress-sync/import.ts#L134-L253",
+          "version": "repo-lines-v1:sha256:4399714d08cd5ddd8a0b68081b05c8b486a6f19bcb5930e3c0e10fa7389ddd53:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NzJhNDI5MzgyYjJlMTQ3MThlMGUzN2IwNTcwYThhMTcwMjk5MWZjZDg0OThjZDg0MDYwYThiZjRmMDUwMTdiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3YzE2YWFlN2Q5ZDBiZjhiOTVjNDMxZTEwZWE4MTY4ODc2OWZkMTYyMWM5OThiYmVlY2NmMjM1ZWU3ZjAzNjNjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlMDQ5ODcwYjUyNGY4MzI5ZTdjNDM1Y2Y5NTI0YzhlMzA3MDlhNDcyMTAwYTE0OGFiNWFiOTVjNWVkMDE2ZDQ2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -458,15 +458,15 @@
     },
     {
       "id": "claim_3d92002df8ed4858ab50255b4651abd9",
-      "statement": "Every sign-out the member chooses, including one with an expired session, ends with forgetAccountTraces, which removes the resume record, the checklist settings, the overlay keys, the board drafts, the pending verification email and this device's offline guides; prepareSignOut runs beforeSignOut for the header and the sign-out-everywhere button and, if that code fails to load, still forgets the traces and signs out.",
+      "statement": "Every sign-out the member chooses, including one with an expired session, ends with forgetAccountTraces, which removes the resume record, the checklist settings, the overlay keys, the Almanax offering list, the board keys, the pending verification email and this device's offline guides; prepareSignOut runs beforeSignOut for the header and the sign-out-everywhere button and, if that code fails to load, still forgets the traces and signs out.",
       "evidence": [
         {
           "resource": "repo://src/components/progress-sync/prepareSignOut.tsx#L1-L41",
           "version": "repo-lines-v1:sha256:530541ee4e4e0ffb96603a909d985c74fff972c2844458c65e80e16bb95d14f8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3Y2U2MjRmYzU2NzRlZGVlN2ViYjc4OWFlMGZlZWI0NTc0MzIwMDRlOWIyOTRiNzY0MzljMmIzNDU3YzlmNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/lib/progress-sync/account-traces.ts#L1-L35",
-          "version": "repo-lines-v1:sha256:5dc3ebbac7a91f168808bb04eaa122d748df3b65e29abaa2beeda9ec94a43808:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkOGIwMjc5MTJlZGE1NmIxODRiZDcxOWM5NzBhMTViZmQ4ODgzZWMyZWMwZDVlYjVkMTlhODUxNGQ0YThmZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/progress-sync/account-traces.ts#L1-L38",
+          "version": "repo-lines-v1:sha256:e40548c1183761e115a71b97fe0800e6d7fad1933433b0e1f468c944651d50e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkOGIwMjc5MTJlZGE1NmIxODRiZDcxOWM5NzBhMTViZmQ4ODgzZWMyZWMwZDVlYjVkMTlhODUxNGQ0YThmZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/lib/progress-sync/signout.ts#L49-L64",
@@ -583,6 +583,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-27T09:00:26.865Z"
+    "at": "2026-12-29T09:00:17.992Z"
   }
 }

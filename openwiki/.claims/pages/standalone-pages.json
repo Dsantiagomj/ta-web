@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6d38f955c6d313cfc301938e625e4da0eb60e3230e132d032d9e68452969bc6d",
+  "pageVersion": "sha256:b9d5f18b79989e1c8d62c1ad24e6a0bf5f0cd86707ed279b780a36f9dcf69415",
   "claims": [
     {
       "id": "claim_15a2bbeb947d4f7eb83b31e21c6da94c",
@@ -83,8 +83,8 @@
           "version": "repo-lines-v1:sha256:36699340c3d6a3948ddf65301a9baef8a119a33ec4c6d4f2bff5a8433aa0d7f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhOTEwMTZkNThjYmE2MDdjNDU0ZjQxOWY5ODNhM2U1YzUzYTdlNzk4OTY4ZWE3MTkzMmJkMjg3ZTUxMmM2Y2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/lib/site/cached-read.ts#L34-L50",
-          "version": "repo-lines-v1:sha256:e1b7e97c5f3adce0744e34f5dca79c030aa3df66256492fdd98811032b48d7ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxZDZmZTM4NWZkZmJhNzllN2ViNjhmYTYxMmE5NTBjMDZkOGZjNzFiZjUzMzY2NmRiNDJjYTNjNGQzYjA2NzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1OTJmNmIyNzZhOTFiYmJlMmU3MTIwMDNmYTAzNGNhNDlhYzFkNGJhNWVlYmU4NzIwODUxODE3N2IxN2IxZjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmODE4ZDdkOTE3ZjNkMWM2YTczN2ZlYjZlYTBmZmI4NzZiZTg5YzlmNWJiMzU1Mjk1YTVhN2IzNTY4OTg1MWMifQ"
+          "resource": "repo://src/lib/site/cached-read.ts#L38-L57",
+          "version": "repo-lines-v1:sha256:e8466c67d48fcf90dac7612b8fb84eff0871f995036bb08ef18a4fe63894bcf6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhZDQ1M2IzMzM0ZjJmYTI3Mzk2OTM2YTcwY2M1N2U5NmMxNjc2ZWE5NDk2MjVlYjhlOTU3YzAxMjlmYWJiMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjZjg1MzQwYmQxYjQ2ZDcyYjA3YWJmY2M2MmUzNGM4NjEwMjJhNjM0YjQyNTJjMmE5MjZjMWM4NTliZDUyMjAifQ"
         },
         {
           "resource": "repo://src/lib/site/doc-tag.ts#L1-L21",
@@ -309,7 +309,7 @@
       "statement": "next.config.ts enables experimental.globalNotFound so addresses outside every route get the site's own 404 from global-not-found.tsx, which wraps the 404 view in the site layout, instead of Next's English page.",
       "evidence": [
         {
-          "resource": "repo://next.config.ts#L54-L57",
+          "resource": "repo://next.config.ts#L61-L64",
           "version": "repo-lines-v1:sha256:760abb06abf3144ea59e61e5df7cd10daa0f539d0df774053dd92a33f0e81f22:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVhODdiMWJjYzA0OGIyZDFmYjY1OTU3Mjg0Y2ZkMjc4MjgyMmFhNjY4ODRmN2JjMzBhY2JiZWEwNmU0NzQ0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjZjN2VjZjBhMzBiZjkxNmU3OTM2OTk5YmFhZGY0YmE0YzU1ZWUyOGU1ZjU1MjgxMjQwNjFhMzcxMWRlNjk5ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDYyMTYzOTU2ZDcxMTQxNGJkNjgxMDBmNmQxY2Q0ZTU2NjY0NWNlZDU5MWNiZTZlNWVjZjYwMzg2ODIxMzMwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWIzMGNkNWY0ZWE1YTFkOGM2MjdkMTViMjcwMmVhNmFjYTY3OWIwNWUwNjg5YmFkNTkyNGI4YzQzZjhmMDE4ZCJ9"
         },
         {
@@ -343,6 +343,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-28T09:00:29.921Z"
+    "at": "2026-12-29T09:00:17.992Z"
   }
 }

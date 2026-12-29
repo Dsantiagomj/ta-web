@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0a05da217dc533b83ac5c1830fa503591b78426e82f5e104041d6fb7b3a35b97",
+  "pageVersion": "sha256:fc27dd1367546e60e92e95181a6fbd2ee6159b8b3d1d1b5190bc009476ba498f",
   "claims": [
     {
       "id": "claim_0afb31c62a2144dbb3f099027e579f1d",
@@ -11,8 +11,8 @@
           "version": "repo-lines-v1:sha256:d784731f1e6733ecdb361c46accf76f6e5d5f212c07732a325b686ddaba2d42a:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGNiMGUzNjg5NDgxODMwZDliYWEyZWEwOWE3OGM5YjBlMmMyNDA3NGNhNjE5MmU2NmRiZWNiZDliODkxNDc4MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTdiYzNhYjEyNDJiMWZhNzg2ZDUwYTA4MzEyM2ZjMTE3MzhhNzc3Yzk4NDk3YzI0MTA3NDhiMmU4NTAzY2QyNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWVjOGEwZGExYTQ0ZDY0ZTliMDQ2NGRiYWJmZTk0MDU1NGFkYzc2NzBiNjQ5ZmRmNzY1MTZjMzE1NDQ3MWEyYSJ9"
         },
         {
-          "resource": "repo://src/lib/site/cached-read.ts#L35-L51",
-          "version": "repo-lines-v1:sha256:20ed743df5c115c30303028de22a6c04eff75f22f119bbe814ef17a0a367dd22:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhZDQ1M2IzMzM0ZjJmYTI3Mzk2OTM2YTcwY2M1N2U5NmMxNjc2ZWE5NDk2MjVlYjhlOTU3YzAxMjlmYWJiMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjZjg1MzQwYmQxYjQ2ZDcyYjA3YWJmY2M2MmUzNGM4NjEwMjJhNjM0YjQyNTJjMmE5MjZjMWM4NTliZDUyMjAifQ"
+          "resource": "repo://src/lib/site/cached-read.ts#L38-L57",
+          "version": "repo-lines-v1:sha256:e8466c67d48fcf90dac7612b8fb84eff0871f995036bb08ef18a4fe63894bcf6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhZDQ1M2IzMzM0ZjJmYTI3Mzk2OTM2YTcwY2M1N2U5NmMxNjc2ZWE5NDk2MjVlYjhlOTU3YzAxMjlmYWJiMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjZjg1MzQwYmQxYjQ2ZDcyYjA3YWJmY2M2MmUzNGM4NjEwMjJhNjM0YjQyNTJjMmE5MjZjMWM4NTliZDUyMjAifQ"
         },
         {
           "resource": "repo://src/lib/site/doc-tag.ts#L1-L27",
@@ -294,11 +294,11 @@
     },
     {
       "id": "claim_7095d0bf6b4e46a78221e07ebbe23fbe",
-      "statement": "Every server start schedules one CDN purge from instrumentation's register, because a pending purge or retry lives only in its process.",
+      "statement": "Every server start schedules one CDN purge from instrumentation's register, after the warm-up finishes, because a pending purge or retry lives only in its process.",
       "evidence": [
         {
-          "resource": "repo://src/instrumentation.ts#L46-L49",
-          "version": "repo-lines-v1:sha256:9bc5bbdc6fe7e6d56256aed7db569c13d4b354546aeb26f25e447c98e8bd721d:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzAxNWRhYzhkY2ZkZTNiNTg2YzcwZjdkZGZhZGZhMGYxOTRhNTMyZThkYjVlM2FlMmUxNTEzOWRkNDgyNmFiNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODYyZGI5YjQ2NzA1MzFjMmE5NjVhYzZiYmUyMWJmNGU2M2VjZDZiY2FmOTRmNGE1YWMxZTJhODY4MjM0YWIzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWE4NGM1NzNlNjViOWZkYTY0ZDM4MjU0ZjdmNjIyYzYwOGI4YTJjYjFiYjk3ZjgzYzlkMTBmZGUzODE5Yzc0MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzQzYjIyY2U2MDljYzE0Y2I1MTRkOWZkM2M1MGRkM2M4MmFjNGZkYjE5MzBhZTQxM2ZjM2I3YzhlYWNmMjRiNiJ9"
+          "resource": "repo://src/instrumentation.ts#L49-L56",
+          "version": "repo-lines-v1:sha256:df1a6e0bdb695bd428fc9f336bccb8c34f3779846faed334ff8ff706b60dd2c9:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc2NjQ1OGU0MzU0ZTM1ZjMwODk2ZWYwZmY0MzY5ZWI4YjczZTc1MGM1ZGFkNTMyMjhjZmE2YzZhZDVkNTM4OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGI5NjczZmVlYTRmMzYwNDQ5NzY3NTI4MDljZWJkZjgxYjRhMWFmMDQ1Y2FiNTI3N2VmZjMxMDI1Njc3Zjg1YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWE4NGM1NzNlNjViOWZkYTY0ZDM4MjU0ZjdmNjIyYzYwOGI4YTJjYjFiYjk3ZjgzYzlkMTBmZGUzODE5Yzc0MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzQzYjIyY2U2MDljYzE0Y2I1MTRkOWZkM2M1MGRkM2M4MmFjNGZkYjE5MzBhZTQxM2ZjM2I3YzhlYWNmMjRiNiJ9"
         }
       ]
     },
@@ -399,14 +399,114 @@
       "statement": "The handler dates a stored entry from when it was asked for rather than when it finished generating, so content published while a page is being generated expires that page.",
       "evidence": [
         {
-          "resource": "repo://src/lib/site/compressed-cache.ts#L288-L311",
-          "version": "repo-lines-v1:sha256:d1a55b660dd5673d453177f70082c05b74368992f9483a4c56d09dd8bb2ffaf6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyZDA5OWVlYmM4NjA2NGJlOTdkY2ZmNzdiMWY1YzI4ZjdhMDQ2OWVjNjg5MjVlN2M1ODE3YjVhNTIxNDlkNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiY2Y5OWUyZTI4YzdiYmI5MzFkNDZlNTQzYjlhYWE2YzA2ZTcxYTFkYTJkNzgzNGVjNTc0ODA5MDBlMzlhZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/site/compressed-cache.ts#L287-L309",
+          "version": "repo-lines-v1:sha256:0e1b1e0e9a992784e6527f29be0d61163b91ba44d3ac8ce460188a811a7ef629:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxYzIyNDMyZjU1MjQwZmI5ZmY1MzBkM2MwMjg5YzljYTQ2NTgwZmM4ODVmYmRmYWI4OTRhNDYzOTA1ZDU0MDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzMThmNGIzODY0OGM3MTYzMDRjYzhkNDkyNjNmZTEwYjBjOTMxMmQ3MmU5ZTQ5ZDBiMmU5MjM3MGQyYTU3MWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0ZmExMzA0M2E4MjA0YjU1OGY4NWY2MWJiNzk0ZTUyMDhiMmJjYzg3MTJkYmQ2YmQ2NDUwNTE2ZmQxY2EwZDUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7eb44660587f4731b57145d4371c562a",
+      "statement": "cachedDoc and cachedList wrap their reads in sharedDocumentRead and sharedRead, so concurrent requests for the same key share one read and each gets its own JSON copy instead of starting another read.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/site/cached-read.ts#L43-L73",
+          "version": "repo-lines-v1:sha256:b99f0b863b7e2c5eab31cdacf8ce11f8040af51db92107e4b505ad06e35ac045:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3NjU0MGNhZGJlZDI2MDdmM2UxMjM0OWVmYzcyMTQ4NjY0Zjk5MDEzZWYyZDQ0N2FhYTQ1NDU5ZTA1YzMxMDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhODI5YzQ0YzE0ODI2NTliOTI0MGZiZjQwZGM4ZWI0ZmQ3ZmQyNWExNGZlNjBlYTEyYWIzYTBkODNlYzg3MTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/site/shared-read.ts#L49-L93",
+          "version": "repo-lines-v1:sha256:42c5c3577b567d8f486d71b30f9b97a35f81a9bbcb01c46f8b37c92897850559:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1ZWJhMmI0MjAxOGQzNjM3MmZiMDNkOWM4ZmMyMWVlNTI0NDYxZTVkYjc3ZmQ2ZmJjOTZjZGY1ZTgyMDhkOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmMjkyYjQzZDc3NDdhM2U3NjhmOTgwNDIyM2Y5YmVhNGI5NWQ3YzAyNTQ4ODQyNzJiNDdlMGIyMjdhMDlkOGQifQ"
+        },
+        {
+          "resource": "repo://tests/unit/shared-read.test.ts#L56-L77",
+          "version": "repo-lines-v1:sha256:5b21f1a7b8fd99d6207139d5d70e3bb0c0c747daf25a28cd85c24e1cc51833a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiYTFhYzZiYzhkOTFlYTdhODdmYTJlNzliMjAwOGQwOTgxM2YwMTczOWQ2MjcyMzAxZmYyM2M4ZWNhODg5MDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyN2FmYTYzZjhlZGE4NzZiODE2NWQ2NzFlMmE4Yjc1NzdlYzgzYmY0NjYzOWI5ZGNjMTJmMDg5NjlhNmViMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyNWIxNzA0ZmNiZTU3YjYwN2IyYjIxODcxOTAyYTE1NzdlMzQzZTU4NTI5NDQ1YWEwZjY0MWU5MjAwMmE4NmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ab76d0881c7c4d8b8503a97f71b5609a",
+      "statement": "At most MAX_DOCUMENT_READS (3) document reads run at once in arrival order because the Postgres pool has 10 connections, and reads nested inside a document read neither take a place nor wait.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/site/shared-read.ts#L7-L12",
+          "version": "repo-lines-v1:sha256:c54d3aaa3abdc0c2c2300adb69dd21add7f0c8216b156e80d57d4dee6653ac2b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTQzMjdkMDQ4ZTJhY2I0NWQ4ZTJjZGU5OTdmZGY5NWE2NDI3ZjY0MzZhNjE3MDAxZDkzOWYzMTZhMjk3Y2QzMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWEwODI5MDgxNmNlZTcxMmU0ZGEwZjFmYmU5OTJiMTZiMGVjNzFjYmY5ZjA1MjEzZGZjMDhjNGNlNTBjZWM5MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzVmNGFhOGY4NmI2ZmZkY2RjYzA2MzhjODQyN2ZkZTE5MTZlMGM2NzZkYmU3MTA4OWU2NTQ1ODQ1YjNjOTc3YyJ9"
+        },
+        {
+          "resource": "repo://src/lib/site/shared-read.ts#L95-L120",
+          "version": "repo-lines-v1:sha256:1e95c6ef72d81c6ca8dc3893e56e1d1acbb1ca50a3db3cf41da49fbfc436c7a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3ZjMyMzZkY2EwOTQ5ZDU5ZjE4ODZkZjI4ODY2MDgzMzJkMDM0MzhjYjk1MjRlMDk2ZjhkNTJjZmRjYjZlMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3NzMwZWZlMGNiNzI4NTBmNjI4MTc1M2U5YjNmODMyMjExZDcwYzBhMjU2ZDUxZjM2MGJiOWRlODI2ZTNiMDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4YWZhZWU1Mzc2NWViNjg4NTZiOWI5OWUwMmMyMjVlYTlkOGEyNDEzZmMzN2U2YTgzNmEyMjYzYmE5MzExMTIifQ"
+        },
+        {
+          "resource": "repo://tests/unit/shared-read.test.ts#L134-L172",
+          "version": "repo-lines-v1:sha256:62dc1a06cb4c45939d02071917fd97b396c5216be131de841dac73335c779284:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0OTI2NDFlNjhiZjg3ZDA2MjM0YmI3NmI4NDVjYzY3ZDQ0Nzk5NzliYWZlMGU1MWYzYTE0YzhjMzE3NGFhYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3Zjg0YTE1YjU4OGMxZjNkOWU0NmJkOGUzYmE5YThjNzMzNTQ3NjExYjQ4NzVkMGM3YjBiODRmNTcwYWRkNWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxM2U1OTc5NzBmNTFhOTExYmQzNmM0OGY2YTBmOThiYTY5YWY5NzQxYjg4M2RiYmViMmU3NWZhNjBkZjdkNjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5ca0c79e11bc41c1b2ce04dd1873496d",
+      "statement": "A shared read slower than READ_LIMIT_MS (30 seconds) keeps going for those already waiting but releases its place and its key, so the next request for the same thing reads again.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/site/shared-read.ts#L122-L131",
+          "version": "repo-lines-v1:sha256:f7538fb28866b3fee2c7774a2db4f0c87b5f3b4c31dd18b59a98462dcdd1fc38:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkOThkZTU1MTQyNGFlMzhjY2JiMTdiY2QxZWZkNzhiNmM5NzVjYTliOGE3NTJiZGUxYmRlYmVmNzRjZDM1ZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5ODViMGU1NGU4MTVjYzViOGIwM2E3ZmZjNDMzZDg0YzM5MGRjYmQ2ZjkzZTUwYzE0ZDg5ZDc0YmVhMjI0YTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/site/shared-read.ts#L14-L18",
+          "version": "repo-lines-v1:sha256:4fc9b92024b5a254d44ae342b5c8062d4fee5f9db423b6b45a4b736827e66a07:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWQ3ZWVlYzViNGIwZDY1Yzc3YzFkNmU3OWU2YTFkMTQyY2I1YTU1YmNkYTJmMWUzMzBlNjFjMTdlNDY4NjUxMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzNjYTMxM2IzODkxNTYyNjI0MDJjZDlkYTk1YmI3ZmQ0YThiMDVmOWUzYjRlYTljYTUyNmQwMDFlZjVmOTM5ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmUwNzdmNzU2Y2I2ZjUzOWQ3MzU3NzJjYWQ2Y2Q5YjY0MDM3NmZlNmQ4ZjQ2Nzk0MTlkMzViMzBhNzdlNmEwOCJ9"
+        },
+        {
+          "resource": "repo://tests/unit/shared-read.test.ts#L188-L226",
+          "version": "repo-lines-v1:sha256:bffa9e4f61f08cb16bb9f985f9867aa1336af0cb03ce15c275e1e57e857fe8bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1OTJjZmQwY2FlZWE2ZmRlY2U4OGM4ZTQzZDlmODk1YTI1NGFiNWU3ZjM3YTI4ZGIzNGU2NGFiYzFkODI5YjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwZDg3M2UyZTE3ZDE2YjE4MGY4N2FmOWZlNjI2OTdiOGYxMmUyNmQ5ZmRlMGRmYTkxNjAxYjgyNGNkZDFmMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d5a8b47331b04672aea03c9ac7d6ffaa",
+      "statement": "The compressed cache handler's revalidateTag bumps a process-wide generation counter, and a shared read started before a publish is not joined by requests that arrive after it.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/site/compressed-cache.ts#L311-L316",
+          "version": "repo-lines-v1:sha256:1b33195adc25eebba8baec596a4ca5711eee2c88572e2470aba9790cbc461d97:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTZiYTMwMzJiMjBmYTNhZjY3NTlkNWVhYzAyYWNkNzVkMGExMGI3ZGU0ZDMwZGUyZGE2YmQwMjdhYjMxNDFkMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTk5MWIxOGIzMmY2ZmI5ZmFhYTg0ZTRmYTk4YzA1MmMwMTAwOGQxZmM4MTk3ZWM4MjVmNWIyZDk2ZWJlNWUxNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGY3MzlhMDZjMWNiYjEyNDRlMzM2M2QzOGJjZjlmYTUwY2U4NGZlZDM5OWMyMTkzYTNjN2YwOGQ1OTkxOGIyYSJ9"
+        },
+        {
+          "resource": "repo://src/lib/site/shared-read.ts#L67-L76",
+          "version": "repo-lines-v1:sha256:b9a143d1d6a494a3b6f0b28e01d721499da679fca36fd010d37311012b82f6c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NDYzYWZlZGJmYTc5MTc3M2ExNTU5NmE0MjkzZGFiMzA2MzMwYzMwZTUwNWU1MjJhOGY5MzBmMTdmZDEyNWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhMDc2MTU2YWRmNWUyNDVkM2Y2YjQwNzExNGRhOTFmNmU3YTQxMTk3ZjcwY2E1MTg2NjU3M2NhZmY0ZWI2YmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhNDQ2MWRmZDMzYjUzNjc1NjdjMzc5MTE3OWIzYTc4OTNjYWEzMzBmMTNiOTAwYzk3MzZiNGI1OGQzNTZlYTkifQ"
+        },
+        {
+          "resource": "repo://tests/unit/shared-read.test.ts#L103-L133",
+          "version": "repo-lines-v1:sha256:b16d2878487157c62821443ebfbe07cb88e7161fe5a4d2fcc9157b877f9cedc6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiN2QyOGZmMmYwMjQwODY2ZTAzNzhkNTU2MGE3ZGJkMTlhMWFjMDk5MzQ5NjVkMTI3MTIyYTEzYjc4YTdlYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1NTA4ZDc5Yzk1Mjc2MTAwNWUxOWM4MDkyZjFkOTJjNjI3ZTE5NzQyMGNkYzM2NGFmOTQyMzU5OWM2Y2VmMDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0NjUyMzM4ODUwOTUyNzEwYjUwYWNhODA2YzZkNmQ3OGQxMDdkYzA1ZThiZTYyY2YxYThlNGRiMmFkOWZlMDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_769f8a157ab849599e403c2da00eb867",
+      "statement": "keyedRead gives unstable_cache a function with a fixed source text, because Next includes the compiled function text in the cache key and a page and an /api route would otherwise store the same checklist twice.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/site/shared-read.ts#L133-L141",
+          "version": "repo-lines-v1:sha256:0415a0bef84ca28276c6fed36ed9e1f8f2c644d647de759bea1bffffd64050c2:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI1ODBlOTY0ZjgzYTQ3M2Y0M2Q0NDM4NDYyOTQ5ZDY4YjU2MDBmZGE3ODdmMTYzNzQ1ZDAwZGU4OWNiZjM2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c6b89a2ffc944cd79253f969b71583af",
+      "statement": "On Railway the process warms its cache before taking traffic: warmUp reads the home page, the search index and every published checklist page one at a time, /api/health answers 503 meanwhile, and after 60 seconds it aborts with a Sentry warning without throwing; outside Railway it does nothing.",
+      "evidence": [
+        {
+          "resource": "repo://src/instrumentation.ts#L49-L56",
+          "version": "repo-lines-v1:sha256:df1a6e0bdb695bd428fc9f336bccb8c34f3779846faed334ff8ff706b60dd2c9:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc2NjQ1OGU0MzU0ZTM1ZjMwODk2ZWYwZmY0MzY5ZWI4YjczZTc1MGM1ZGFkNTMyMjhjZmE2YzZhZDVkNTM4OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGI5NjczZmVlYTRmMzYwNDQ5NzY3NTI4MDljZWJkZjgxYjRhMWFmMDQ1Y2FiNTI3N2VmZjMxMDI1Njc3Zjg1YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWE4NGM1NzNlNjViOWZkYTY0ZDM4MjU0ZjdmNjIyYzYwOGI4YTJjYjFiYjk3ZjgzYzlkMTBmZGUzODE5Yzc0MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzQzYjIyY2U2MDljYzE0Y2I1MTRkOWZkM2M1MGRkM2M4MmFjNGZkYjE5MzBhZTQxM2ZjM2I3YzhlYWNmMjRiNiJ9"
+        },
+        {
+          "resource": "repo://src/lib/deploy/liveness.ts#L12-L23",
+          "version": "repo-lines-v1:sha256:e5eacc0462bd256a6da550b4c4aaca0da0ae34a165dc0cca617c1d1a6ca3dde2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjNWQwYzA0ZTAwYTA3ZDU3NTEzYjU1MDQyYWE0YzE3MGExOTVhMDkzOTYzM2U0NjhiYzUxZjlmNDRkZjJjNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxNGFlMzVmMzJkYWNlYjNlYmY0NzBkY2E0MTY0NzVjNTUzZjJhNzQzZmY4NThkMjMzODNiMGRjZjQyMTkzYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhY2IyOTdiYjU4ZWQ0OGI1ODYxMjk0ZTBjNjI4ZmVlZjExNTQzODkyNWUwMGEzZmQ2NDM3OTQwYTI0NTAyZmEifQ"
+        },
+        {
+          "resource": "repo://src/lib/site/warm-up.ts#L1-L89",
+          "version": "repo-lines-v1:sha256:bd2a089290926fcf2d4deb87834a8889b1b9c87f7e2443f29d28fdc29810ddd8:eyJzZWxlY3RlZExpbmVDb3VudCI6ODksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmNTM3MTUzOGFlZWZmOWFmM2MzNmRjOGIwYmFkZWFhMGRmNDdmMjRiYjExNjQ1ZTRlZWMwZTY1NTI5OWM4NjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0Mzg1OTdjMzZmZGRjNGQwMTUyNDMwYTllNmY3ZmE5YWM1OTU3OTBjMGYwNzE1ZDVlYzk3NDc1ODJiYjI5NDQifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-28T09:00:29.921Z"
+    "at": "2026-12-29T09:00:17.992Z"
   }
 }

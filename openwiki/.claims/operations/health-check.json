@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c09157b3aeb7b2436965c3afc1443412da5df20f2e742cb73a0e51e2de1ad1e9",
+  "pageVersion": "sha256:0db3acdc9385b0bf2f7b06a863ede44a5424f5f908acbf75f2cb665194b13d2d",
   "claims": [
     {
       "id": "claim_b78cf4457b46447a93c6a73c33cd0ad5",
@@ -63,12 +63,12 @@
       "statement": "resolveCommit returns the deployed commit or 'dev' when none is known.",
       "evidence": [
         {
-          "resource": "repo://src/lib/deploy/liveness.ts#L25-L28",
+          "resource": "repo://src/lib/deploy/liveness.ts#L30-L33",
           "version": "repo-lines-v1:sha256:569d0a629079af2bdf6cb679ba33bc62258f15bce575451c426ecbd1dad01b54:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjk5MjFiNmQ0NDE3MzUyZGQ0MzdkZWM5ZGM4NTY2YWE1NjhmNTk0OGI3MzUxMTVkZGY5OTcxZTJhZjZmMTJlNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGM4OGFhN2JlNjY1NGM0MGJjYWVhYmQwMjE5Mzg5Njc4MTJlZGVkYTczMmQ1Nzk5ZjdhMjVjYjdlODQ3YmI5ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2YxM2FlMDdjNjRmYjllNDc1NGVkN2Y0MGI4NGVkMGI1YWNkOGE5NzM5YmRhMWZhN2NlMTc4MzBkYzM2Mzc0NSJ9"
         },
         {
-          "resource": "repo://tests/unit/health.test.ts#L86-L102",
-          "version": "repo-lines-v1:sha256:9e68fe11fec6fc18cb2688963865873c39505f454d1486cb9eabae9acaf5f452:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlYzM1NGU0YTk4MjY1NWJmYWEyNWQyNGU0MzAyNTZhNTI1YjJmMGU4ZWYzMjRhNGJjZDNmNThlZDU0NTBmZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzZTY3OGFmMGQ5NmIwYTNmNjY2NDE5MWU1ZmM1MTBmNjc1MTI4ZGZiMDJhZGJkNGJiZjFlODI5YmIyNWM1ZjYifQ"
+          "resource": "repo://tests/unit/health.test.ts#L106-L121",
+          "version": "repo-lines-v1:sha256:5e18a8d5ffca523ed3a230d16779283be1c209402951652d850bfd1c801c5527:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlYzM1NGU0YTk4MjY1NWJmYWEyNWQyNGU0MzAyNTZhNTI1YjJmMGU4ZWYzMjRhNGJjZDNmNThlZDU0NTBmZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhNTYwMzVkNDQ4Y2JlNzkzMDM0YjJiZTc5YmQ0NmE3NTQ4OTdjYzBhMGIwNjRkMTliZjdiYjY3MGRiYzY1NGEifQ"
         }
       ]
     },
@@ -77,8 +77,8 @@
       "statement": "Railway uses /api/health as the service health check with a 120 second timeout.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L70-L73",
-          "version": "repo-lines-v1:sha256:91557ed981c6750ef291d943fb6d5b547950ecda900d4e3d0974e03aa097827e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzljZDZlZWUyNzQ5OTM2MWNlMWNmNTVlOGFiZWZiZjYwMjExNjgwZWIyZmQ4Mzc4ZDhjZmVjMDNiMmFkZTRkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQ1YmY2MzYzMTIzM2I0Mjg4YjNhM2Y3MzM5MDMwYjIzMzBjODIxYmU3NTMwYWNhNTIwOTZjYWRiY2M0ZDY2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzFiYTNkYzM3MzA1NGE2OTU3ZmFjNDdhODQyMjdiMDZiMzhiY2ZkZjFhMWNlYmQyNWUzNmM0MzkyODRmMzhhMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTc3YTAzZGE2YjBiOWI5ZjM2NmZkNjZhNTc3MDk2YTRlNTc1Zjc4YjY3YzRhMjMyOWM1NzEwMWZhZWI1OGQ0ZiJ9"
+          "resource": "repo://.railway/railway.ts#L73-L77",
+          "version": "repo-lines-v1:sha256:50640f6201bebba010631d1c2b68e0ba328933ef318aac1bae31727cfb94f0a1:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU1OTA0NDRiNDdiMDgwZmZhMjAwMDcwZmIwYWU2YTg1NWJhYjc0MWZmMDgxMTAzZTBhYmY2ZWRmZGE2Y2Q0NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQ1YmY2MzYzMTIzM2I0Mjg4YjNhM2Y3MzM5MDMwYjIzMzBjODIxYmU3NTMwYWNhNTIwOTZjYWRiY2M0ZDY2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzFiYTNkYzM3MzA1NGE2OTU3ZmFjNDdhODQyMjdiMDZiMzhiY2ZkZjFhMWNlYmQyNWUzNmM0MzkyODRmMzhhMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzQ5OWI3NjgyNTlhZDc3ZGE5ZjYxMDBkYzBlNjk5Yzk3NWE3YzQ2ZjhiNDRmMjI4OWJkMThkZGVmNzI5NDU2YSJ9"
         }
       ]
     },
@@ -87,34 +87,34 @@
       "statement": "The health endpoint reports the version from APP_VERSION, trimmed, falling back to the package.json version when it is missing or blank.",
       "evidence": [
         {
-          "resource": "repo://src/lib/deploy/liveness.ts#L20-L23",
+          "resource": "repo://src/lib/deploy/liveness.ts#L25-L28",
           "version": "repo-lines-v1:sha256:92d1c55ba2bf3af127507ffbfe82c49f6aedf245713c4cfb3933b952842e7e8d:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM5YmIyZDFmYjA3ZmEzYTZjZWE2NjZjOWYyNTAyOGNhNjc3N2ZlYmQ4MGIzZjY5MmI0OWZmOGM0NDFjNGU5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzQwYzVkM2RjM2E3NzMwNzkzYzg5Mjc5NDhiNTU5NjY0MjA3Zjc5YmE4Nzc3M2MyMTUwMDQ0MzE5NjJmZDQ4OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzQ0YTliMzA1ZGQ3NDNkMTg5N2ZjZDI1N2E2NzhkMjhlOTUxODU2MmExOWFhNjhjZjVhNGUyZTgzMWRiMWZiMSJ9"
         },
         {
-          "resource": "repo://src/lib/deploy/liveness.ts#L30-L37",
+          "resource": "repo://src/lib/deploy/liveness.ts#L35-L42",
           "version": "repo-lines-v1:sha256:80a430d145d9c4a952200f763a1c204874789f3c54bdc6494792ce5f5bf9f9cf:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjc4MWNlY2ZmNjM5ZDk0ODBmMDY0Mjg4YTNiNDYxYWRhMjQ5OTMyMGE0ZTEwZDlhYTFkZmZlOTliMjNiNDM4ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWUxMTNmYjQ2YzE4OTc3MDQ4ZTc5NzE2ZjdmNmM0YWJmZWE2NWZiOGJiMTExMGUxMjczNjkxZjkyNDAwMGY5ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
-          "resource": "repo://tests/unit/health.test.ts#L103-L116",
+          "resource": "repo://tests/unit/health.test.ts#L123-L136",
           "version": "repo-lines-v1:sha256:e2a2a8209667396aadf394c9efab35dc2d7957461a627e3a844167db78ad6112:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxNDI1ZmI4MjdiNDBiMjU1MTlhNjMxOGRiMzU5NTE2ODZjZGE0MDJhZWM4NTcwZWQyYWI4ODE5ZGExNzI5YTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_fa6ecfed974744a7b73294f4fa13aee7",
-      "statement": "/api/health is a liveness check that always returns 200 with status ok, the version and the commit and Cache-Control no-store, never loads Payload or touches the database, and has a handler that does not receive the request.",
+      "statement": "/api/health is a liveness check that returns 200 with status ok, the version and the commit and Cache-Control no-store, or 503 with status starting while the process is warming its cache, never loads Payload or touches the database, and has a handler that does not receive the request.",
       "evidence": [
         {
           "resource": "repo://src/app/(frontend)/api/health/route.ts#L1-L12",
           "version": "repo-lines-v1:sha256:f64ca6469aafa489f545452120a55e16597880ef93bdcc7c4797eda133e42c0d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5YjFhOWRiODUyZjc2NDMyNGYyYWIzYjI4YmNjNmI4YzA0NTliMjcwYzAyZWVhNzk4MzkwNDRkYzA5NjQ5NjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/lib/deploy/liveness.ts#L1-L18",
-          "version": "repo-lines-v1:sha256:8ca77b9df040bdff9e8a6cb3dfb7d0ecb4a863b5601828f807ad72eed47fffe2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4NzIyM2ZlOWM2YjViYjJkOGFjNjk4NWVjMTdmN2U4OTkwNDI2MjA2OGE2MTUwM2FkMjcxMjJlMmMwMDExOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhY2IyOTdiYjU4ZWQ0OGI1ODYxMjk0ZTBjNjI4ZmVlZjExNTQzODkyNWUwMGEzZmQ2NDM3OTQwYTI0NTAyZmEifQ"
+          "resource": "repo://src/lib/deploy/liveness.ts#L1-L23",
+          "version": "repo-lines-v1:sha256:d7e60c1b8d8d62525edd9ca7ad361fdd2006a20fef34bbe2122fcfbba833d920:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4NzIyM2ZlOWM2YjViYjJkOGFjNjk4NWVjMTdmN2U4OTkwNDI2MjA2OGE2MTUwM2FkMjcxMjJlMmMwMDExOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhY2IyOTdiYjU4ZWQ0OGI1ODYxMjk0ZTBjNjI4ZmVlZjExNTQzODkyNWUwMGEzZmQ2NDM3OTQwYTI0NTAyZmEifQ"
         },
         {
-          "resource": "repo://tests/unit/health.test.ts#L46-L84",
-          "version": "repo-lines-v1:sha256:cbfd31758bb6ab3d0a217ed739cdf5a50551e9349b68f3d0d02d8820e89816aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2OWNhNWJhZjhlMmNhNzVkMTZlMWFlMmU2Y2U3YmRkOGJlYWVkNjkxODQ2N2Y1ZmU4MjMzYTM3ZjdkNGRiMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1NDA1M2JlN2IzYmRlYWM2MzI4NGYzMzhkN2Y4NWI5ZDI3ZGYwNzcxNjU5Yjc0Zjc2M2Q2MDliYTczYmUwMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5YjQ1NDczNThlZjUyODY1NzFiYTgwZTdiZGE0YmVlZWRkZjBmM2Y3OGIxYzM5ZTliMmY3NjdmZjY0NzU0OTYifQ"
+          "resource": "repo://tests/unit/health.test.ts#L47-L104",
+          "version": "repo-lines-v1:sha256:c6a03a142df3a36d20f4d45727c179f41d86ece55cc5c01a62e41fab0aa361bf:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2OWNhNWJhZjhlMmNhNzVkMTZlMWFlMmU2Y2U3YmRkOGJlYWVkNjkxODQ2N2Y1ZmU4MjMzYTM3ZjdkNGRiMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1NDA1M2JlN2IzYmRlYWM2MzI4NGYzMzhkN2Y4NWI5ZDI3ZGYwNzcxNjU5Yjc0Zjc2M2Q2MDliYTczYmUwMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5YjQ1NDczNThlZjUyODY1NzFiYTgwZTdiZGE0YmVlZWRkZjBmM2Y3OGIxYzM5ZTliMmY3NjdmZjY0NzU0OTYifQ"
         }
       ]
     },
@@ -123,8 +123,8 @@
       "statement": "The database check moved from /api/health to /api/ready because a query on every uptime monitor call kept Neon from scaling to zero; in dev nothing periodic calls /api/ready.",
       "evidence": [
         {
-          "resource": "repo://src/lib/deploy/liveness.ts#L4-L9",
-          "version": "repo-lines-v1:sha256:41f595e07282e0d4e63a2090fd2744dfa2c294e43d6b58b3be02a216f0e7c85f:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzQ1YzQxYWNiNGJiMDU3YmM1NjE0NjViMWZmMWY2ODU1ZTY3MjY5ZmI4MTAxODBhMmRjNDFjNWQ5ZmE5NjA0NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTY0NGI4NDFmNWNmZWNiMjM3MjVhNzkzZTQ2Mzg5MWI0MDMyMjYxMDkyYjg0MWRiN2RhZDM0MTA4YTc4ZjMyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGUwYmIxODE2YmJmYzZkNzdhMzVmMjIzYTc4NzM5MDBjNzUwMzk4YWEwMDNhNzg3ZGFlY2Q0MGViYzFjNTc0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTQ0YzM4ZWRmMjgzOTQxMTIwZDg2NjBmMmUzODk3MDY3ZDI2NTU3OTg0YTQzZWU3MWQxNjQ5NmI4MzM3NDdlZSJ9"
+          "resource": "repo://src/lib/deploy/liveness.ts#L5-L10",
+          "version": "repo-lines-v1:sha256:41f595e07282e0d4e63a2090fd2744dfa2c294e43d6b58b3be02a216f0e7c85f:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzQ1YzQxYWNiNGJiMDU3YmM1NjE0NjViMWZmMWY2ODU1ZTY3MjY5ZmI4MTAxODBhMmRjNDFjNWQ5ZmE5NjA0NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTY0NGI4NDFmNWNmZWNiMjM3MjVhNzkzZTQ2Mzg5MWI0MDMyMjYxMDkyYjg0MWRiN2RhZDM0MTA4YTc4ZjMyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmVhZDc4NDRlNTUyNDc3YjMwZjc2MWI2OTNkMmIwNTM5Zjg2NTRlZDgzZWFjNWJhMTljZjEwNzFmOWE0M2RiMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTdiM2Y3Mjc5NTVmNDJmZTNhYjBmZmRlNGQ4N2UwZmE5ZDRiOGVjZWFlZjIwMDJhYTUyYmExZjI0YzE2NTZhYiJ9"
         },
         {
           "resource": "repo://src/lib/deploy/readiness.ts#L1-L3",
@@ -147,12 +147,12 @@
       "statement": "Two uptime monitors check production every 3 minutes: /api/health is down when the body lacks status ok and /api/ready is down when it lacks db ok; dev has no monitor because a ping every 3 minutes would keep it from sleeping.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L87-L90",
-          "version": "repo-lines-v1:sha256:3b7f96e0086939e49286705ab80b9371bfe7871c5fee70e267b97af7ffa6f6ce:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGZlYTQ4NWY3ZThmYWUxZjYzZDk0YWM4OWU1ZjRlMGNhYmQxNjIwNmFjYjVhOWM0NDZhN2IwNjQ0MmRjNzE1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmE0MTUwMzRiY2QwMzQ4ODIzYTdjYTQxM2VjOThiZjBjN2M5NTgyZTFlYjQxZDE2M2ZkMDA3ODc3NmE1MzI1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTg0NWY1NDJmNDU4YmUzMzMzOGRjMTgwNTljNWVlYmNmN2E3Y2E2Yjk5OGViNDNiYTQ2MTZlMjE0NTc3ODFhNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGYyYjc5M2Q2ZTQ0NDM1OWU0ZGI3MTAxZDhkNmQ2OGY3YjQ5ZDlhMWNmNzhiMWVjM2Y5NTA1NTVjMDBlZDY1NyJ9"
+          "resource": "repo://.railway/railway.ts#L91-L95",
+          "version": "repo-lines-v1:sha256:7e8ec6e3becb19612baa403df6630055f05b34523cde31558d5a21f30ea40ad7:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGZlYTQ4NWY3ZThmYWUxZjYzZDk0YWM4OWU1ZjRlMGNhYmQxNjIwNmFjYjVhOWM0NDZhN2IwNjQ0MmRjNzE1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjAxOGQ1ZTZjNzg3NDhkNTllYzIxN2M1MTZjNTgzNjIzYWI5MDJkMGYxMjc3YTRkNGZkMGE4M2YwMmI1Y2E0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTg0NWY1NDJmNDU4YmUzMzMzOGRjMTgwNTljNWVlYmNmN2E3Y2E2Yjk5OGViNDNiYTQ2MTZlMjE0NTc3ODFhNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzg3YTllZDZkYmMzNDk1ZWJjMzQ2YTRhNWNkNWJiNTVmZDRmYjY4YjI1MTE1NDNmOWQ2ZjJhZjdlZDMxODI2MCJ9"
         },
         {
           "resource": "repo://docs/legacy/infra.md#L38-L38",
-          "version": "repo-lines-v1:sha256:227fe32d1fb53fe639f718c9e9d733548c0669d5f2bf059bffc3f1756b1a9296:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjI3ZmUzMmQxZmI1M2ZlNjM5ZjcxOGM5ZTlkNzMzNTQ4YzA2NjlkNWYyYmYwNTliZmZjM2YxNzU2YjFhOTI5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjI3ZmUzMmQxZmI1M2ZlNjM5ZjcxOGM5ZTlkNzMzNTQ4YzA2NjlkNWYyYmYwNTliZmZjM2YxNzU2YjFhOTI5NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGJkNmNiYjVmNmZjMzk1NzhhOTNkY2FmYjllOThmNjQ2MzcwYWJmZDkyMzEwZWRkYzZjYjc4ZmViNGQ3MzExZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjk4YzkzYjlhOWFlOTU2MDQ4MjBmMTA4NzA3MjA5ODlmMzdkMmRlOThiMDNlNjA4YTk3NzgyZjRiYWZkMTRjMCJ9"
+          "version": "repo-lines-v1:sha256:ac22559deaafb2ba7fe75bbd14d4543d1571c04c5e302546d4a8cca12956b5fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWMyMjU1OWRlYWFmYjJiYTdmZTc1YmJkMTRkNDU0M2QxNTcxYzA0YzVlMzAyNTQ2ZDRhOGNjYTEyOTU2YjVmYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWMyMjU1OWRlYWFmYjJiYTdmZTc1YmJkMTRkNDU0M2QxNTcxYzA0YzVlMzAyNTQ2ZDRhOGNjYTEyOTU2YjVmYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTBkNDk3YTgxZTc2Nzg2NjczNjIyMGY0Njk1OGNjNzNiMjI0NDdkMWRkODg3NjQ1MjM5ZWYyY2RlOGE0ZjliMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2Y1YzQ1OGM0NmM0YzhhYWU4NjY3NTQ4NTI0ZjA0NDUwMzFlZTg5MTY4ODA0MTBiYzgxZmM1OTkxZjhmMmU2MyJ9"
         }
       ]
     },
@@ -161,12 +161,12 @@
       "statement": "A database that does not answer stops a deploy at the pnpm migrate:deploy pre-deploy step, which waits up to two minutes for the database before migrating.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L65-L71",
-          "version": "repo-lines-v1:sha256:da9f448ad3e95ca9c6ad86eaa306b64df3ddf15023d69f644988b01217dbd544:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjJkM2I2NDA2NWIxNTc4M2JjMWY0YjRjYjQ0ODRmMDdhNjY2NmJmNThkNTJmMDA4ZjUxMmVkYTE4NzFjNmI1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWY2OTVmYzNjZTdkY2M2YWRmZTUwODE1ODIxOGYwNGZlM2JiNTI2MTI5YTA2MWVhMzAyNmM1ZmVmYjU5NzlkZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjc0NzFlMWMxODhiNWMyOThjYzY1NmJlMTYwMWExM2EyYjJkNDYxNmI4YzA2YTdhNzA3YTNjNjIzZTM1Nzc1OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWNmMGFiNWRlMmNmYzU0MDk4YzE2MDllODI3Y2QxOWU4YmU3YWZkOTE4Mzc1NzU3NDc3MTU5MTM3ZTU4MDBlNCJ9"
+          "resource": "repo://.railway/railway.ts#L68-L76",
+          "version": "repo-lines-v1:sha256:0457679e8c5697a196b1ab7f0990163b670a4c9bd515cae5d7cc3bf598d5565f:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjJkM2I2NDA2NWIxNTc4M2JjMWY0YjRjYjQ0ODRmMDdhNjY2NmJmNThkNTJmMDA4ZjUxMmVkYTE4NzFjNmI1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTlkMTk1MjdmNmNiNGU2YzA1MGVhMjEyNzFlMDIyM2NlNThmYTcwMjMyNzJkZGZiMTA4ODE5MjJiZWE3YzhmOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjc0NzFlMWMxODhiNWMyOThjYzY1NmJlMTYwMWExM2EyYjJkNDYxNmI4YzA2YTdhNzA3YTNjNjIzZTM1Nzc1OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjFhYTA0ZDY4OTJhNGE3ZjU4NTE0OTk5ODgzYTFlNDNmMDNmZWU0NDIzMmZiNWYwOTU1NzYwNjI4MmVmNWU3YyJ9"
         },
         {
-          "resource": "repo://package.json#L62-L62",
-          "version": "repo-lines-v1:sha256:f880a4992d9c013c35592e7fb4a1eb9cdfb693f7056630b91a7c6e10a953357f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjg4MGE0OTkyZDljMDEzYzM1NTkyZTdmYjRhMWViOWNkZmI2OTNmNzA1NjYzMGI5MWE3YzZlMTBhOTUzMzU3ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjg4MGE0OTkyZDljMDEzYzM1NTkyZTdmYjRhMWViOWNkZmI2OTNmNzA1NjYzMGI5MWE3YzZlMTBhOTUzMzU3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmQ5NWVlNDY5YjE2Njk2NTViN2JjNjIxOTkwNTlmM2JmYTc5ZTY0OGJmZjdlZWM2MWI1YmZkMWZkZjQ2Y2M3OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDQxZjI2ZGI3MjIxNzBkMmNiYzc4N2ZlMDk0ZGE2MWFkMzc4MjYyNjdkOTdmODhmMWVmMmI1MDNhYTBkZWJkZiJ9"
+          "resource": "repo://package.json#L43-L43",
+          "version": "repo-lines-v1:sha256:f880a4992d9c013c35592e7fb4a1eb9cdfb693f7056630b91a7c6e10a953357f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjg4MGE0OTkyZDljMDEzYzM1NTkyZTdmYjRhMWViOWNkZmI2OTNmNzA1NjYzMGI5MWE3YzZlMTBhOTUzMzU3ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjg4MGE0OTkyZDljMDEzYzM1NTkyZTdmYjRhMWViOWNkZmI2OTNmNzA1NjYzMGI5MWE3YzZlMTBhOTUzMzU3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmZjZjgwY2UyMWY1NDQ0ZjA0YzQwNDVmZDRmYzI5MGU5YzkxNzYwNjZiNTE0ZGVlMGYwZTViYmVhOTAwZmRiMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWI5NWU1NmYzMWJkMTBlYzdkMWU1OGVjMjdhY2UwNGJkN2NlN2VmYTkyN2NkNjE5OWM4ZTg5NTFlZGU5NjAxMSJ9"
         }
       ]
     },
@@ -204,21 +204,39 @@
     },
     {
       "id": "claim_633016744dc440759875f6d137109103",
-      "statement": "A unit test walks the runtime imports of the health route and requires them to be exactly package.json, the route, liveness.ts and commit.ts, so the route cannot start loading Payload, its config or the database.",
+      "statement": "A unit test walks the runtime imports of the health route and requires them to be exactly package.json, the route, liveness.ts, commit.ts and warming.ts, so the route cannot start loading Payload, its config or the database.",
       "evidence": [
         {
           "resource": "repo://tests/unit/health.test.ts#L1-L45",
-          "version": "repo-lines-v1:sha256:97968a46056298c416cc0bc5d730c5450d6daafe0bbc63a70b1b8b6d1656a447:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0Y2I5ZWI4ZTc4YmYzMTI2MjMzNGUwZGVmY2Y5MGVkMzg1YWJkOTcyYWZhMzZkZGEzOGU3YTFlNmVlZDIzOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhMGM4NmI3M2M2ZTU0MzJlY2IxMjk2ODdlOTIwMjI4NWJmZDE5NTA3ZTQ2ZWVkZWRjZjQwOTRkODRlM2VlZWQifQ"
+          "version": "repo-lines-v1:sha256:6489988690e62fbf1aa93c34a60c77be6280a783cf76fa0ba99994078dfca0fa:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0Y2I5ZWI4ZTc4YmYzMTI2MjMzNGUwZGVmY2Y5MGVkMzg1YWJkOTcyYWZhMzZkZGEzOGU3YTFlNmVlZDIzOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxNWFkYWY4ODVjZTFiZGRmYzcxNTMwMWU5YmIyOGM1ZDNjY2RlNzBiMWExNWQ0OGQwZWRlZWUzNTFhNDk0YmMifQ"
         },
         {
-          "resource": "repo://tests/unit/health.test.ts#L56-L69",
-          "version": "repo-lines-v1:sha256:e24282e62259c7d72545b92d97c6a9e26f39ed211d8a0498a1a43df64317dbf2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExZjAwZTViYmFlZmNkYmJmOWQ0YmQ2NWNhMDExN2UyM2Y5ODhhNGFhMmQxZDE0ODUzOTljYzg1OTI1NDNhNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4NzAxZDA2OGU3OTI5MTBlNWQ3YTAyZDk0MTAwODY2NDNkMjQ3ZjQ3NzYyM2U5OWQ2NWQxMTViMzBiZDljOTgifQ"
+          "resource": "repo://tests/unit/health.test.ts#L75-L89",
+          "version": "repo-lines-v1:sha256:7f8d4447f307077b26000bfaf4ad183b457aa608215de77b1f5bcb8972fb6d48:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExZjAwZTViYmFlZmNkYmJmOWQ0YmQ2NWNhMDExN2UyM2Y5ODhhNGFhMmQxZDE0ODUzOTljYzg1OTI1NDNhNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4NzAxZDA2OGU3OTI5MTBlNWQ3YTAyZDk0MTAwODY2NDNkMjQ3ZjQ3NzYyM2U5OWQ2NWQxMTViMzBiZDljOTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1b840fd7615b492db6cff8c84a8177bf",
+      "statement": "The warming flag lives on globalThis in a dependency-free module because Next loads the instrumentation and the routes separately; warmUp sets it only on Railway and clears it in finally after at most WARM_UP_LIMIT_MS, 60 seconds, half of Railway's health check timeout.",
+      "evidence": [
+        {
+          "resource": "repo://src/instrumentation.ts#L49-L56",
+          "version": "repo-lines-v1:sha256:df1a6e0bdb695bd428fc9f336bccb8c34f3779846faed334ff8ff706b60dd2c9:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc2NjQ1OGU0MzU0ZTM1ZjMwODk2ZWYwZmY0MzY5ZWI4YjczZTc1MGM1ZGFkNTMyMjhjZmE2YzZhZDVkNTM4OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGI5NjczZmVlYTRmMzYwNDQ5NzY3NTI4MDljZWJkZjgxYjRhMWFmMDQ1Y2FiNTI3N2VmZjMxMDI1Njc3Zjg1YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWE4NGM1NzNlNjViOWZkYTY0ZDM4MjU0ZjdmNjIyYzYwOGI4YTJjYjFiYjk3ZjgzYzlkMTBmZGUzODE5Yzc0MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzQzYjIyY2U2MDljYzE0Y2I1MTRkOWZkM2M1MGRkM2M4MmFjNGZkYjE5MzBhZTQxM2ZjM2I3YzhlYWNmMjRiNiJ9"
+        },
+        {
+          "resource": "repo://src/lib/deploy/warming.ts#L1-L11",
+          "version": "repo-lines-v1:sha256:ac1ebbfc5a71b603e129fd8ed6c60c4c9abd02cfa85e65adb363f10cb41c885b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiNTNkZTE3MDgwYTc2Zjk4ZmE5Y2NiNmVkOWE0ZDEyNmVmNWFkOGU3MWFiMGE5NTc0NDA0OTYxYzVmZjEyNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkZWVkMDkwYjhiZDdkZDYwYjI4ZGIwZTAyMjRhNzkyZDBlMzExODIxY2RjZTRmNmFjYzY3MjhiYzRmNGFjMTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/site/warm-up.ts#L14-L95",
+          "version": "repo-lines-v1:sha256:4d49672e380f7256e665402268db023540da1367616f7beaa19c66adc16c7b50:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwNjI4OTg2YzRlNWNkOTEyNjIwZWQ1NDNkMDZiMjU1YmI3MWY1ODMyN2M1MDgwMWVmYWQ0MDg2NWRmY2YyZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5MDIwMTRmODMyYjIwNDRhYmFkMDY1NWEzZGYxMTY4NjM5M2RhYmZhNjhkN2IzNzE3MjE0OGRjMjVmMDJjMDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1OWZjOTE1MzBiMjUyZGYwNmIxOWEwYzRmNWZlZTc2MDU1ZDU5ZTNlYTEzNDA5NjI5MTk5NDU4MTYxMWIyMTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzY2M2OTM5Yjg4NGJkMTNkNDgyY2Y5YjM5YzQ5N2ZhMDY0NmZkNjI2NDE1ZDFiZWU0M2JkODVmNWM3YjNlZTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-29T09:00:17.992Z"
   }
 }

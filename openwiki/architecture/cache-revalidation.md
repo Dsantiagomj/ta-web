@@ -26,6 +26,8 @@ sources:
     resource: repo://src/globals/Ads.ts
   - id: openwiki-source-2dcb4ef15a24888e2bf6e8b3
     resource: repo://src/instrumentation.ts
+  - id: openwiki-source-7ee5f67e4729f9c954d220a0
+    resource: repo://src/lib/deploy/liveness.ts
   - id: openwiki-source-5b8e10db0e9c77418822b1a4
     resource: repo://src/lib/redirects/cache.ts
   - id: openwiki-source-adfb85d7e3a0787cb2bbed03
@@ -40,8 +42,12 @@ sources:
     resource: repo://src/lib/site/doc-tag.ts
   - id: openwiki-source-2637012080c19560cf6fc4aa
     resource: repo://src/lib/site/edge-cache.ts
+  - id: openwiki-source-f03c1a7afbbc8b1ed1ad719c
+    resource: repo://src/lib/site/shared-read.ts
   - id: openwiki-source-6f246de931b87d349e0052c4
     resource: repo://src/lib/site/stale-pages.ts
+  - id: openwiki-source-347eb000e18281022fd8e505
+    resource: repo://src/lib/site/warm-up.ts
   - id: openwiki-source-94af8b2504fe0807df781931
     resource: repo://tests/integration/cache-dependents.test.ts
   - id: openwiki-source-2fcf072a4347fe9108d516d5
@@ -50,12 +56,14 @@ sources:
     resource: repo://tests/unit/cdn-purge.test.ts
   - id: openwiki-source-b1b1ea133706af1135d07339
     resource: repo://tests/unit/public-change.test.ts
+  - id: openwiki-source-12aba6717fce6e1ff6164adb
+    resource: repo://tests/unit/shared-read.test.ts
   - id: openwiki-source-5db8a19b61baf85b34ca8da2
     resource: repo://tests/unit/stale-pages-notice.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-28T09:00:29.921Z
+    at: 2026-12-29T09:00:17.992Z
 ---
 
 # Cache revalidation on publish
@@ -120,6 +128,22 @@ Stored pages (ISR), share cards and the data cache (`unstable_cache`) live only 
 
 `CompressedStore` keeps every entry compressed with zstd, least recently used first. An entry can be read as soon as it is saved and is compressed in another thread; reading it opens it in another thread first (`prepare`, called from the handler's `get`). The most recently used entries also stay uncompressed, up to a quarter of the cap (`OPEN_SHARE`), because opening a page allocates about 1 MB per visit. An entry that cannot be compressed or opened counts as not stored and is generated again, never a 500. When the cap is reached the oldest entries leave and the server logs one warning per hour at most, with how many left since the last one, so a repeated warning means the cap is too small. The handler also dates an entry from when it was asked for rather than when it was finished (`set` stamps the time `get` recorded), so content published while a page is being generated expires that page instead of leaving it stale for a day. `tests/unit/compressed-cache.test.ts` runs the same cases against Next's handler and this one and fails if a Next upgrade moves the internal pieces it uses.
 
+## Reading once under load
+
+With an empty cache, `unstable_cache` starts one read per request even when they all ask for the same thing, and a checklist read costs seconds of CPU on Node's single thread. `src/lib/site/shared-read.ts` keeps a cold start from taking the site down:
+
+- `cachedDoc` and `cachedList` wrap their read in `sharedDocumentRead` and `sharedRead`. A request that arrives while the same key is being read waits for that read and gets its own copy (the value is serialized to JSON once someone joins), instead of starting another.
+- Document reads (guides, checklists…) also wait for a place: at most `MAX_DOCUMENT_READS` (3) run at once, in arrival order, because one document read fires dozens of queries and the Postgres pool has 10 connections. Reads nested inside a document read take no extra place and never wait, so they cannot deadlock on the queue.
+- A read that takes longer than `READ_LIMIT_MS` (30 seconds) keeps going for whoever already waits on it, but gives up its place and its key: the next request for the same thing reads again, so three hung queries cannot stop every other read.
+- The compressed cache handler's `revalidateTag` bumps a process-wide generation counter. A read that started before a publish is not shared with requests that arrive after it, which read again instead of storing the old content for a day.
+- Both wrappers pass `unstable_cache` a function whose source text is fixed (`keyedRead`). Next includes the compiled function's text in the cache key, which differs between a page and an `/api` route, so each checklist used to be read and stored twice; now only the key counts, and every read needs its own (`tests/unit/cache-keys.test.ts`).
+
+The queue and the in-flight reads live on `globalThis`, because Next can load the module more than once. `tests/unit/shared-read.test.ts` covers joining, the place limit, the time limit and the generation counter.
+
+## Warming up before traffic
+
+On Railway, `register` in `src/instrumentation.ts` starts `warmUp` (`src/lib/site/warm-up.ts`) without awaiting it. The new process asks itself, one at a time, for the home page, the search index and every published checklist page (the list comes from the checklist poster progress endpoint), so the first visitors do not all land on an empty cache. While it runs, `setWarmingUp(true)` makes `GET /api/health` answer 503 (see [Health check](../operations/health-check.md)), so Railway keeps the previous deployment serving. The warm-up never throws: after `WARM_UP_LIMIT_MS` (60 seconds, half of Railway's health check timeout) it aborts, reports a `Warm-up did not finish in time` warning to Sentry and lets visitors read the rest. Outside Railway (`RAILWAY_ENVIRONMENT_ID` unset: local, CI) it does nothing. It only helps when there is a previous version to keep serving, as on a deploy or `railway redeploy`; a `railway restart` stops the old process first. `tests/unit/warm-up.test.ts` covers it.
+
 ## Purging Railway's CDN
 
 Expiring a Next tag refreshes the server, but Railway's CDN in front of production keeps its own copy of each page's HTML for the same day and knows nothing about panel saves. So after `revalidateTag` succeeds, `expire` calls `scheduleCdnPurge()` (`src/lib/site/cdn-purge.ts`); an expiry ignored outside a request schedules nothing.
@@ -132,7 +156,7 @@ Railway cannot purge one page, only all the HTML of a service (scripts, styles a
 - Without `CDN_PURGE_TOKEN` or either Railway id (locally, in dev, in CI and in scripts) nothing is called. Only production has a CDN; the token is a production project token, declared with `preserve()` in `.railway/railway.ts`, and must be in Railway before the code that uses it deploys.
 - A failed purge (HTTP error, a GraphQL error, no confirmation, a network failure) is reported to Sentry with the fingerprint `cdn-purge-failed` and the tag `area: cdn-purge`, without the token, and retried once `CDN_PURGE_RETRY_MS` (one minute) later. Reporting never throws, so the unawaited purge leaves no unhandled rejection. If the retry fails too, the change shows at the next save, the next deploy or within a day.
 - The timers are `unref`'d, so a pending purge never keeps a process alive.
-- A pending purge or retry lives only in its process, so `register` in `src/instrumentation.ts` calls `scheduleCdnPurge()` once on every start: a deploy or a crash between a save and its purge leaves no stale pages.
+- A pending purge or retry lives only in its process, so `register` in `src/instrumentation.ts` calls `scheduleCdnPurge()` once on every start, after the warm-up finishes (until then the previous version answers, and the CDN would store its pages): a deploy or a crash between a save and its purge leaves no stale pages.
 
 Some dynamic responses that are the same for everyone carry a short CDN lifetime instead of relying on the purge, because Railway documents the purge as HTML-only (`src/lib/site/edge-cache.ts`): `/sitemap.xml` is kept an hour (`s-maxage=3600`), `/buscar` five minutes (set in `next.config.ts` through `searchPageHeaders`), the search index JSON five minutes with five more of `stale-while-revalidate` (`SEARCH_INDEX_CACHE_CONTROL` in `src/endpoints/search-index.ts`), and the public comment thread one minute (see [Quest guide comments](../members/quest-comments.md)).
 

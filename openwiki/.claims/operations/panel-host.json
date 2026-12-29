@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8bc3f37b128ee3a7767757e1acd479288823d13b2d9e0f3b7679d7f6550ae8c9",
+  "pageVersion": "sha256:ee0cac78a170f9138f6373f4fbeb584f3f8613a997e77f552d4066df96f1e0f2",
   "claims": [
     {
       "id": "claim_56824e61d5f94b87a54b4f723fe167ef",
@@ -35,8 +35,8 @@
       "statement": "On the panel host, requests that did not come through Cloudflare get a 404; robots.txt disallows everything; /admin, /api, /vista-previa, /_next, icons and public files are served; anything else gets a 308 to the same path on the site.",
       "evidence": [
         {
-          "resource": "repo://src/lib/site/panel-host.ts#L83-L198",
-          "version": "repo-lines-v1:sha256:0c7b754ad4788da7e5fc6f7388c2c3106537aebf4aa65bba67c66a8eb10925d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3MDgxMWY5ODE2ZTY4MzYxNGVjNDljNGRmODY0YjRmYjVmNDM2ZGI1Y2RjYmIzYjM1Yzg5M2JmZjY2ZjRlNDNmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiMGFjZjcwMTU0MTM0MjU2ZjU5NWEwMDlhNDZlNTcxMThmZDhjZDQxOTI2YjQ1ZjYwMDYxOTM4NDU0MWZhZWE2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4MTdiODdjYTZjZjY3N2JiNDNlNTdmYTNkOGFmMDQ5NDg0ZjNjZjhmZmNlNWU5M2Q3NDFiNjRhMDkwNmZlNTVmIn0"
+          "resource": "repo://src/lib/site/panel-host.ts#L83-L200",
+          "version": "repo-lines-v1:sha256:d37f0b449fabe15a31aefab0f83f0b18b9ea4a92b81bf5667d08b5f328797f50:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3MDgxMWY5ODE2ZTY4MzYxNGVjNDljNGRmODY0YjRmYjVmNDM2ZGI1Y2RjYmIzYjM1Yzg5M2JmZjY2ZjRlNDNmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiMGFjZjcwMTU0MTM0MjU2ZjU5NWEwMDlhNDZlNTcxMThmZDhjZDQxOTI2YjQ1ZjYwMDYxOTM4NDU0MWZhZWE2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4MTdiODdjYTZjZjY3N2JiNDNlNTdmYTNkOGFmMDQ5NDg0ZjNjZjhmZmNlNWU5M2Q3NDFiNjRhMDkwNmZlNTVmIn0"
         },
         {
           "resource": "repo://tests/unit/panel-host.test.ts#L225-L304",
@@ -49,7 +49,7 @@
       "statement": "On any other host, /admin and /vista-previa get a 308 to the panel with path and query, and every /api path the site does not serve answers 404, including Payload's REST API, /api/users, /api/graphql and /api/graphql-playground, after normalizing case, escapes and repeated slashes.",
       "evidence": [
         {
-          "resource": "repo://src/lib/site/panel-host.ts#L200-L208",
+          "resource": "repo://src/lib/site/panel-host.ts#L202-L210",
           "version": "repo-lines-v1:sha256:0162aab9ad6db2c76958ccb9288ef019c30148141d52774f83fc853c2cd64032:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmQ3NmRiYTliMGViMDlhMDE5NGRlMDJhMjZjZmU4M2NlZmJmMzBjZjFiNWMyZjljMGFkMTFlZDAwMDA4OGU5ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTdkODYzMmU1NGU5Mjk4YWJiOTU4NzI3ZTJkNTE0MDhhYmFmMTM2NjAzNTM3OTEwMTQwYWJmNjViMzBhYjYxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
@@ -117,12 +117,12 @@
           "version": "repo-lines-v1:sha256:3cd9da036555ad08a0e54bc33462c494ecc3a543b8c37abe83415ccbfa5d83d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjNTVjN2ZmMDc4YmUwODUyMzNmNjAwNzE2YTM1MzU0OWI3ZjEzOTRiYWU2MTkzMDc5NzNlOGUxNzE3MGQ0MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmMTU2MzhiYjA1MDg3YTM3NGY2Yjg1Y2JlZWMyZjYwNzk0M2M1MTU1MzkwZGJjM2I0ZWM5OGIyODQzNzA5ZDgifQ"
         },
         {
-          "resource": "repo://src/payload.config.ts#L178-L178",
-          "version": "repo-lines-v1:sha256:189174e47ae6c2b8d6e56d667d2872c261c421254d88737227ce1d33d7208a7b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTg5MTc0ZTQ3YWU2YzJiOGQ2ZTU2ZDY2N2QyODcyYzI2MWM0MjEyNTRkODg3MzcyMjdjZTFkMzNkNzIwOGE3YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTg5MTc0ZTQ3YWU2YzJiOGQ2ZTU2ZDY2N2QyODcyYzI2MWM0MjEyNTRkODg3MzcyMjdjZTFkMzNkNzIwOGE3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzg4YzBlZmQzY2RkNDVlNTBmMTYyYzYwYjM5N2Q1YWM2MDRkNzk1OGU3MTNhZTQwNTFkMzNlYTkyYzExMjY0ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzE1YWRlNjc2NDRiMTllZmQ2MzMxNmQ1ZDc3MmRlM2UxMTRhMWQ3ZDA0ZDI2M2VjMTA2MmI0ZDZjYjVkNmM0OSJ9"
+          "resource": "repo://src/payload.config.ts#L181-L181",
+          "version": "repo-lines-v1:sha256:189174e47ae6c2b8d6e56d667d2872c261c421254d88737227ce1d33d7208a7b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTg5MTc0ZTQ3YWU2YzJiOGQ2ZTU2ZDY2N2QyODcyYzI2MWM0MjEyNTRkODg3MzcyMjdjZTFkMzNkNzIwOGE3YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTg5MTc0ZTQ3YWU2YzJiOGQ2ZTU2ZDY2N2QyODcyYzI2MWM0MjEyNTRkODg3MzcyMjdjZTFkMzNkNzIwOGE3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzg4YzBlZmQzY2RkNDVlNTBmMTYyYzYwYjM5N2Q1YWM2MDRkNzk1OGU3MTNhZTQwNTFkMzNlYTkyYzExMjY0ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTg0YjY2NTgzOGQ4MDgyMjRmNTIzMTVlODg2ZGNiMzhmNjUzNjRjMWIxMWYyNDI2OTgzODVlZjcxZGYzMWNjOCJ9"
         },
         {
-          "resource": "repo://src/payload.config.ts#L51-L54",
-          "version": "repo-lines-v1:sha256:4c8f48c9ee4812b89a838b24471ff40d743f10576844bea69549ffc98a83913b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzZlMTYwNWExYzFjNTNiZGU0OTgzZDhkMDgwYTU0YmI4OWQxMTZlNTM1NWM1MWNmMzgzMTk2MmE4MzYxYzI1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTVmMjJkMzk0OTA0M2JkMGM3MTRhNWE0YTMzZDIyOTNiZDQ2ZjdjNTRmOWE4YTJlNzAwMTlkZDhiNzM5Mzg0ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjdiYmZkMGEzNjIxMjFkNzBlYWUxNGNhNzgyMjJjNDc4MDU5ZGM0YjI4MTdlMzExZjE1MTk1ZmIyZjI1ODY0NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTkzMDcyNWM5ODlhNDVkYzFlZDcwOGRlNGJhZDFjZWM5YTMzMTYzZDdmZjk1ZTEzMDEyNjhkM2NjZDBhN2Y1NSJ9"
+          "resource": "repo://src/payload.config.ts#L54-L56",
+          "version": "repo-lines-v1:sha256:c63804b89878f1844804c9cdbdaeb27a877a5bb497bbfb686b93c32221b3f6e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjZhOTA0YThmOGUzYzQwMzM2ZWJiYTJkYTJlNTBjZWI5NGJiZWQzZDhmNzk2NTg4ZjZiMmNkNDU1ZmFhOWI1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTVmMjJkMzk0OTA0M2JkMGM3MTRhNWE0YTMzZDIyOTNiZDQ2ZjdjNTRmOWE4YTJlNzAwMTlkZDhiNzM5Mzg0ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzIxNDAzYTY0NTkwZmM1NDM2MmYzMTNlMWUwNzM4ODkxNjliZWUzZmU4NWNmOTczMTUyMTViMTljNTRjOWJlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTkzMDcyNWM5ODlhNDVkYzFlZDcwOGRlNGJhZDFjZWM5YTMzMTYzZDdmZjk1ZTEzMDEyNjhkM2NjZDBhN2Y1NSJ9"
         },
         {
           "resource": "repo://tests/unit/panel-host-users.test.ts#L15-L40",
@@ -159,8 +159,8 @@
       "statement": "siteServesApi keeps on the site host only the site's own API route folders, health and ready among them, the guide search index and poster progress Payload endpoints and media file URLs, and a unit test fails when a folder under src/app/(frontend)/api is missing from the list.",
       "evidence": [
         {
-          "resource": "repo://src/lib/site/panel-host.ts#L112-L157",
-          "version": "repo-lines-v1:sha256:ba8eaa6c1b796ae21057340af6c482ed2da399b26f3709c672b10ec63ebab25a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhMTM3NDNjMmY0OTY2ZTZlMzZmMmFmMDMwMjJiZmYwY2Y0YTNiYjkyNGFjZmEyOTRhZmQxM2FmMTJjMjIzYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwNGYwNmM4YzEwNTg0OGZlMGI4ODdkMzc2NWM0YmZmMmEwOWM0ZDA5YzJiZDRiNjVkYTAzYmUxNDY2NmU2NTIifQ"
+          "resource": "repo://src/lib/site/panel-host.ts#L112-L159",
+          "version": "repo-lines-v1:sha256:3e176afb45fbf0e826b2504690c0fb017101947f1bfa9295a1814ffeba7d00f7:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhMTM3NDNjMmY0OTY2ZTZlMzZmMmFmMDMwMjJiZmYwY2Y0YTNiYjkyNGFjZmEyOTRhZmQxM2FmMTJjMjIzYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwNGYwNmM4YzEwNTg0OGZlMGI4ODdkMzc2NWM0YmZmMmEwOWM0ZDA5YzJiZDRiNjVkYTAzYmUxNDY2NmU2NTIifQ"
         },
         {
           "resource": "repo://tests/unit/panel-host.test.ts#L180-L218",
@@ -191,7 +191,7 @@
       "statement": "Payload's GraphQL API is disabled because nothing uses it, so its routes answer 404.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L181-L182",
+          "resource": "repo://src/payload.config.ts#L183-L184",
           "version": "repo-lines-v1:sha256:0d76c268550bdeaf23bb6b481b3e97b3f70d9255800ab016f24ac8e4781eb503:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjA0M2FlODg1YWIwZTcwODFmNDQ3NmFmNDQ4NmY1OTMzMzVmNjdlYjI4YTExNGVjZjA1NjAyMTI3ZmM0OTg1NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGRmMjJjZTA1NjJmNTk4ZGQyYWY5ZGQ1YWI3NzU0NGI4NzMxZDNjY2ZjNjc1OTE0NTYwZjU0ZWY1MzNlNDIxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2Q5MDkwYTg0M2NkNWE1MjA1ZGMwYmFkNTlhOWNiZGY5MDM1OWFmOTgzNjRlMjZjNDkxNzM5NTgyZjI0YjE1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODQ4ZDY3NmM2MmM3MDU4NjA0YTViODUwMTg1NzJkOTk5ZWUxOTU3NjZjYTEzZTU1ZjQ5ZWZhYWI1Y2U4ZWYwNiJ9"
         }
       ]
@@ -199,6 +199,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-28T09:00:29.921Z"
+    "at": "2026-12-29T09:00:17.992Z"
   }
 }

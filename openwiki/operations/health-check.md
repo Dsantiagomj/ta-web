@@ -1,11 +1,8 @@
 ---
 type: api
 title: Health and readiness endpoints
-description: The public GET /api/health liveness route, which never loads Payload or touches the database, and GET /api/ready, which pings Postgres with bounded time and without poisoning the pool; their response contracts, the single-flight database check, and who calls each.
+description: The public GET /api/health liveness route, which answers 503 while a new process warms its cache and never loads Payload or touches the database, and GET /api/ready, which pings Postgres with bounded time and without poisoning the pool; their response contracts, the single-flight database check, and who calls each.
 tags: [operations, health-check, api, postgres, monitoring]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-24T11:00:20.272Z
 sources:
   - id: openwiki-source-d60a6f0f1e9b6eab797ff859
     resource: repo://.railway/railway.ts
@@ -17,10 +14,16 @@ sources:
     resource: repo://src/app/(frontend)/api/health/route.ts
   - id: openwiki-source-2967c9d4785a7dbba77b5dd1
     resource: repo://src/app/(frontend)/api/ready/route.ts
+  - id: openwiki-source-2dcb4ef15a24888e2bf6e8b3
+    resource: repo://src/instrumentation.ts
   - id: openwiki-source-7ee5f67e4729f9c954d220a0
     resource: repo://src/lib/deploy/liveness.ts
   - id: openwiki-source-e4c45fef8bde031392e92296
     resource: repo://src/lib/deploy/readiness.ts
+  - id: openwiki-source-f40b47e555c1c1284cbbaabf
+    resource: repo://src/lib/deploy/warming.ts
+  - id: openwiki-source-347eb000e18281022fd8e505
+    resource: repo://src/lib/site/warm-up.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
   - id: openwiki-source-a493eb920ff6a7f8859a6c69
@@ -29,14 +32,17 @@ sources:
     resource: repo://tests/unit/health.test.ts
   - id: openwiki-source-a1c0ffa5bc07218f51606c8e
     resource: repo://tests/unit/ready.test.ts
-generated: { by: "claude-code", at: "2026-12-24T11:00:20.272Z" }
+generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-29T09:00:17.992Z
 ---
 
 # Health and readiness endpoints
 
 Two public Next route handlers report on a running app. They are not Payload custom endpoints: Payload does not start when Postgres is down at boot, and as Payload endpoints both answered Payload's `500` in that case. `src/payload.config.ts` says so where the other endpoints are registered. The logic lives in `src/lib/deploy/`.
 
-- `GET /api/health` (`src/app/(frontend)/api/health/route.ts`, logic in `src/lib/deploy/liveness.ts`) is the liveness check: the process answers, with the version and commit it serves. It never touches the database and never imports Payload, its config or anything that reaches the database, so it answers even when the server started without a database.
+- `GET /api/health` (`src/app/(frontend)/api/health/route.ts`, logic in `src/lib/deploy/liveness.ts`) is the liveness check: the process answers and has finished warming its cache, with the version and commit it serves. It never touches the database and never imports Payload, its config or anything that reaches the database, so it answers even when the server started without a database.
 - `GET /api/ready` (`src/app/(frontend)/api/ready/route.ts`, logic in `src/lib/deploy/readiness.ts`) is the readiness check: the same, plus a database ping.
 
 Both routes export `dynamic = 'force-dynamic'`, so they are never rendered at build time with the version and commit of the build.
@@ -49,7 +55,11 @@ A database that does not answer still stops a deploy: Railway runs `pnpm migrate
 
 ## Contract
 
-`GET /api/health` always returns `200` with `{ "status": "ok", "version": "<release version>", "commit": "<sha or dev>" }`.
+`GET /api/health` returns `200` with `{ "status": "ok", "version": "<release version>", "commit": "<sha or dev>" }`. While a freshly started process on Railway is still warming its cache it returns `503` with `"status": "starting"` and the same version and commit.
+
+### Warm-up
+
+On Railway, `register` in `src/instrumentation.ts` starts `warmUp` (`src/lib/site/warm-up.ts`), which reads the home page, the search index and each checklist page from the process itself before visitors arrive (see [Cache and revalidation](../architecture/cache-revalidation.md)). Meanwhile `setWarmingUp(true)` sets a flag in `src/lib/deploy/warming.ts`, kept on `globalThis` because Next loads the instrumentation and the routes separately, and `checkLiveness` answers `503` while `isWarmingUp()` is true. Railway waits for a `200` before moving traffic, so the previous version keeps serving until the new one has a warm cache. The flag is cleared in `finally` after at most `WARM_UP_LIMIT_MS` (60 s, half of Railway's 120 s health check timeout), so a slow or failed warm-up never keeps the process out. `warming.ts` has no imports, so the health route still loads neither Payload nor the database. Outside Railway the warm-up does nothing and the endpoint answers `200` from the start. It only helps when there is a previous version to keep serving: a `railway restart` stops the old process first.
 
 `GET /api/ready`:
 
@@ -68,11 +78,11 @@ Both are public, so they never include error messages, stack traces or anything 
 
 | Consumer | Endpoint | How |
 |---|---|---|
-| Railway | `/api/health` | Service health check (`healthcheck: '/api/health'`, 120 s timeout). A new deploy only receives traffic once the process answers |
+| Railway | `/api/health` | Service health check (`healthcheck: '/api/health'`, 120 s timeout). A new deploy only receives traffic once the process answers `200`, after its warm-up |
 | `Smoke de dev` workflow | `/api/health` | Polls until `commit` equals the deployed SHA before running the smoke suite |
 | `Release` workflow | `/api/health` | Polls production until `commit` equals the tagged SHA |
 | `@smoke` Playwright tests | both | `/api/health`: `200`, `no-store`, `status` `ok`, a `commit` string and no `db` field. `/api/ready`: `200`, `no-store`, with `status` and `db` both `ok` |
-| Uptime monitors (Better Stack) | both | Two monitors on production every 3 minutes, with email alerts. `/api/health` is down when the body lacks `"status":"ok"` (the web does not answer); `/api/ready` is down when the body lacks `"db":"ok"` (the web does not reach the database). When only the second alerts, look at Postgres. Dev has no monitor: it sleeps when idle (Railway's `sleepApplication`, see [Deployment](deployment.md)), and a ping every 3 minutes would keep it awake |
+| Uptime monitors (Better Stack) | both | Two monitors on production every 3 minutes, with email alerts. `/api/health` is down when the body lacks `"status":"ok"` (the web does not answer, or a process restarted in place is still warming its cache); `/api/ready` is down when the body lacks `"db":"ok"` (the web does not reach the database). When only the second alerts, look at Postgres. Dev has no monitor: it sleeps when idle (Railway's `sleepApplication`, see [Deployment](deployment.md)), and a ping every 3 minutes would keep it awake |
 
 In the dev environment both answer like every other route, with the `noindex` header (see [Dev environment: public, never indexed](dev-gate.md)).
 
@@ -92,7 +102,7 @@ A module-level `inFlight` promise in `readiness.ts` holds the database check in 
 
 ## Tests
 
-- `tests/unit/health.test.ts`: `checkLiveness` answers `200` with version and commit and says nothing about the database; the health route is `force-dynamic`, answers with the deployed version and commit and `no-store`, and loads exactly `package.json`, the route, `liveness.ts` and `commit.ts`: the test walks the route's runtime imports (also `import()` and `require()`), and a new import there fails it, so Payload, its config or the database never sneak in; `resolveCommit` (Railway's SHA wins, then `GIT_COMMIT_SHA`, then `dev`; blank values count as missing); `resolveVersion` (`APP_VERSION` wins and is trimmed; missing or blank falls back to the `package.json` version).
+- `tests/unit/health.test.ts`: `checkLiveness` answers `200` with version and commit and says nothing about the database, and `503` with `status` `starting`, the commit and `no-store` while the warming flag is set; the health route is `force-dynamic`, answers with the deployed version and commit and `no-store`, and loads exactly `package.json`, the route, `liveness.ts`, `commit.ts` and `warming.ts`: the test walks the route's runtime imports (also `import()` and `require()`), and a new import there fails it, so Payload, its config or the database never sneak in; `resolveCommit` (Railway's SHA wins, then `GIT_COMMIT_SHA`, then `dev`; blank values count as missing); `resolveVersion` (`APP_VERSION` wins and is trimmed; missing or blank falls back to the `package.json` version).
 - `tests/unit/ready.test.ts` uses fake pools and timers: `checkReady` answers `200` with version and commit, `503` without error details on failure or timeout, and shares one check between simultaneous requests; `pingPool` sets the local statement timeout and returns the client to the pool, destroys the client when the query times out, and destroys a client that arrives after the acquisition timeout without running any query; the ready route answers `200` when Payload starts and its database answers, and `503` with the bare body and `no-store` when Payload cannot start, logging the error.
 - `tests/e2e/smoke.spec.ts` runs both checks against a deployed URL (see [Deployment and releases](deployment.md#reusable-smoke-workflow)).
 
