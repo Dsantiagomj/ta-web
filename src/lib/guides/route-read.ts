@@ -11,6 +11,7 @@ import { guideContent } from './page'
 import {
   guideRoute,
   hasRoute,
+  namesIn,
   questSpots,
   routeSteps,
   sameSpot,
@@ -48,7 +49,16 @@ export async function readGuideRoute(payload: Payload, guide: QuestGuide) {
   const [npcs, subAreas] = await Promise.all([
     payload.find({
       collection: 'npcs',
-      where: { dofusId: { in: ids(here.map((spot) => spot.npcId)) } },
+      where: {
+        or: [
+          { dofusId: { in: ids(here.map((spot) => spot.npcId)) } },
+          {
+            name: {
+              in: [...new Set(steps.flatMap(({ text }) => namesIn(text)).map(({ name }) => name))],
+            },
+          },
+        ],
+      },
       select: { dofusId: true, name: true, renderRight: true, correction: true },
       depth: 1,
       pagination: false,

@@ -7,6 +7,7 @@ import { fold } from '@/lib/text/fold'
 import type { Coordinates } from './coordinates'
 import type { GuideContent } from './page'
 import { stepCoordinates, stepText } from './step-nav'
+import { worldsNamedIn } from './worlds'
 
 /** El Mundo de los Doce, el mapa grande del juego. */
 export const MAIN_WORLD = 1
@@ -19,8 +20,9 @@ export interface RouteStop extends Coordinates {
   step: number
   /** El mapa del mundo en el que está; 1 es el Mundo de los Doce. */
   world: number
-  /** La subzona: «Pueblo de Pandala». */
+  /** La subzona: «Pueblo de Pandala», y su ID del juego. */
   place?: string
+  subAreaId?: number
   /** Quién te espera ahí, si la misión lo dice. */
   npc?: string
   /** Su render. */
@@ -92,6 +94,104 @@ export const questSpots = (quest: Maybe<RouteQuest>): RouteSpot[] => [
 
 export const sameSpot = (spot: RouteSpot, at: Coordinates) => spot.x === at.x && spot.y === at.y
 
+/** Un trozo del texto de un paso que puede ser un nombre, y dónde está. */
+export interface Mention {
+  name: string
+  from: number
+  to: number
+}
+
+/** Las palabras que tiene, como mucho, el nombre de un personaje. */
+const LONGEST_NAME = 6
+
+/**
+ * Lo que puede ser el nombre de un personaje en un texto: desde cada palabra con mayúscula, sola y
+ * con las que la siguen hasta la puntuación. Sirve para buscar en los personajes guardados.
+ */
+export function namesIn(text: string): Mention[] {
+  const words = [...text.matchAll(/\S+/g)].map(({ 0: word, index }) => ({
+    from: index + /^[^\p{L}\p{N}]*/u.exec(word)![0].length,
+    to: index + word.replace(/[^\p{L}\p{N}]+$/u, '').length,
+    ends: /[^\p{L}\p{N}]$/u.test(word),
+  }))
+  return words.flatMap(({ from }, first) => {
+    if (!/\p{Lu}/u.test(text.charAt(from))) return []
+    const mentions: Mention[] = []
+    for (const { to, ends } of words.slice(first, first + LONGEST_NAME)) {
+      if (to <= from) break
+      mentions.push({ name: text.slice(from, to), from, to })
+      if (ends) break
+    }
+    return mentions
+  })
+}
+
+/**
+ * A quién nombra un paso, de los personajes que hay: el más cercano a la posición. Detrás de «de»
+ * no hay nadie esperando: «el taller de Ross», «la isla de Moon», «de parte de Fallanster».
+ */
+function namedNpc(
+  text: string,
+  at: Coordinates,
+  npcs: Map<string, RouteNpc>,
+): RouteNpc | undefined {
+  const found = namesIn(text).flatMap((mention) => {
+    // «Una» se llama un personaje, y también empiezan así muchas frases.
+    const npc = mention.name.length > 3 ? npcs.get(fold(mention.name)) : undefined
+    const belongs = /(^|\s)del?\s+$/i.test(text.slice(0, mention.from))
+    return npc ? [{ ...mention, npc, belongs }] : []
+  })
+  const written = text.search(new RegExp(`\\[\\s*${at.x}\\s*,\\s*${at.y}\\s*\\]`))
+  const from = Math.max(written, 0)
+  const away = (mention: Mention) => Math.max(from - mention.to, mention.from - from)
+  return found
+    .filter(
+      (one) =>
+        !one.belongs &&
+        !found.some(
+          (other) =>
+            other.from <= one.from && one.to <= other.to && other.name.length > one.name.length,
+        ),
+    )
+    .sort((a, b) => away(a) - away(b))[0]?.npc
+}
+
+/** Con quién dice el paso que hables: «habla con el Maestro Turtoga», «hablar con Fred». */
+const TALKS_TO = /(?:^|\s)con\s+(?:el\s+|la\s+)?((?:\p{Lu}\S*\s*)+)/gu
+
+/**
+ * Si quien la misión pone en la posición puede ser de quien habla el paso. Torre lo escribe a veces
+ * de otra manera («Fred», «Jagakuq» por Jangakuq): basta con que dos palabras empiecen igual. Si el
+ * paso manda hablar con otro, más vale enseñar el sitio que a quien no es.
+ */
+function maybeSaid(text: string, npc: RouteNpc): boolean {
+  const start = (word: string) => fold(word).slice(0, 2)
+  const said = [...text.matchAll(TALKS_TO)].flatMap(([, names]) => names!.trim().split(/\s+/))
+  const own = new Set(npc.name.split(/\s+/).map(start))
+  return said.length === 0 || said.some((word) => own.has(start(word)))
+}
+
+/**
+ * Los personajes por su nombre; de varios con el mismo, el de la misión y, si no, uno dibujado. Los
+ * que se llaman como una subzona no cuentan: el paso habla del sitio.
+ */
+function npcsByName(
+  npcs: RouteNpc[],
+  quest: RouteSpot[],
+  subAreas: RouteSubArea[],
+): Map<string, RouteNpc> {
+  const own = new Set(quest.map((spot) => spot.npcId))
+  const rank = (npc: RouteNpc) => Number(own.has(npc.dofusId)) * 2 + Number(!!npc.image)
+  const sorted = [...npcs].sort((a, b) => rank(a) - rank(b) || b.dofusId - a.dofusId)
+  const places = new Set(subAreas.map((subArea) => fold(subArea.name)))
+  return new Map(
+    sorted.flatMap((npc) => {
+      const name = fold(npc.name)
+      return places.has(name) ? [] : [[name, npc]]
+    }),
+  )
+}
+
 interface Place {
   world: number
   subArea?: RouteSubArea
@@ -100,10 +200,11 @@ interface Place {
 /**
  * Dónde está una posición. Si la misión tiene algo ahí, en la subzona que dice; un interior no
  * dice su mundo, y lo da la posición. Si no tiene nada, en la subzona que tiene esa posición: la
- * misma posición existe en varios mundos, así que manda el de la parada anterior.
+ * misma posición existe en varios mundos, así que manda el que nombra el paso («en la dimensión de
+ * Xelorium») y, si no, el de la parada anterior.
  */
 function placeOf(
-  at: Coordinates,
+  at: RouteStep,
   spots: RouteSpot[],
   quest: RouteSpot[],
   subAreas: RouteSubArea[],
@@ -118,7 +219,7 @@ function placeOf(
   const worlds = new Set(here.map((subArea) => subArea.worldId))
   const last = before?.world ?? MAIN_WORLD
   const world =
-    [last, MAIN_WORLD].find((id) => worlds.has(id)) ??
+    [...worldsNamedIn(at.text), last, MAIN_WORLD].find((id) => worlds.has(id)) ??
     here.find((subArea) => subArea.worldId != null)?.worldId ??
     last
   const named = new Set(quest.map((spot) => spot.subAreaId))
@@ -135,8 +236,8 @@ function placeOf(
 
 /**
  * Las paradas de la guía, una por paso con posición, o null si no pasa por dos sitios. En cada
- * una está el personaje que la misión pone en esa posición: el que nombra el paso o, si no nombra
- * a ninguno, el siguiente que toca. Dos pasos seguidos en el mismo sitio y con el mismo personaje
+ * una está el personaje que nombra el paso (muchos objetivos del juego son un texto suelto y no
+ * dicen a quién buscar) o, si no nombra a ninguno, el siguiente que la misión pone ahí. Dos pasos seguidos en el mismo sitio y con el mismo personaje
  * son una sola parada.
  */
 export function guideRoute({
@@ -153,39 +254,45 @@ export function guideRoute({
   if (!hasRoute(steps)) return null
   const all = questSpots(quest)
   const npcById = new Map(npcs.map((npc) => [npc.dofusId, npc]))
+  const npcByName = npcsByName(npcs, all, subAreas)
   const stops: RouteStop[] = []
   let before: Place | undefined
   // Hasta qué objetivo se ha llegado: la guía sigue el orden de la misión.
   let reached = 0
 
-  for (const { step, x, y, text } of steps) {
+  for (const at of steps) {
+    const { step, x, y, text } = at
     const spots = all.filter((spot) => sameSpot(spot, { x, y }))
     const waiting = spots.flatMap((spot) => {
       const npc = npcById.get(spot.npcId ?? NaN)
       return npc ? [{ npc, spot, order: all.indexOf(spot) }] : []
     })
     const said = fold(text)
-    const who =
-      waiting.find(({ npc }) => said.includes(fold(npc.name))) ??
-      waiting.find(({ order }) => order >= reached) ??
-      waiting[0]
-    if (who) reached = Math.max(reached, who.order + 1)
+    const named =
+      waiting.find(({ npc }) => said.includes(fold(npc.name)))?.npc ??
+      namedNpc(text, { x, y }, npcByName)
+    const likely = waiting.filter(({ npc }) => maybeSaid(text, npc))
+    const turn = named
+      ? waiting.find(({ npc }) => npc === named)
+      : (likely.find(({ order }) => order >= reached) ?? likely[0])
+    if (turn) reached = Math.max(reached, turn.order + 1)
+    const npc = named ?? turn?.npc
 
-    const place = placeOf({ x, y }, who ? [who.spot, ...spots] : spots, all, subAreas, before)
+    const place = placeOf(at, turn ? [turn.spot, ...spots] : spots, all, subAreas, before)
     before = place
     const last = stops.at(-1)
     if (last && sameSpot(last, { x, y }) && last.world === place.world) {
-      if (last.npc === who?.npc.name) continue
+      if (last.npc === npc?.name) continue
     }
-    const scene = who?.npc.image ? undefined : place.subArea?.background
+    const scene = npc?.image ? undefined : place.subArea?.background
     stops.push({
       step,
       x,
       y,
       world: place.world,
-      ...(place.subArea && { place: place.subArea.name }),
-      ...(who && { npc: who.npc.name }),
-      ...(who?.npc.image && { image: who.npc.image }),
+      ...(place.subArea && { place: place.subArea.name, subAreaId: place.subArea.dofusId }),
+      ...(npc && { npc: npc.name }),
+      ...(npc?.image && { image: npc.image }),
       ...(scene && { scene }),
     })
   }
