@@ -7,6 +7,7 @@ import { indexTextDefaults, type IndexTexts } from '@/lib/site-copy/defaults'
 
 import { ChecklistsIsland } from './ChecklistsIsland'
 import { Finder } from './finder/Finder'
+import { Team } from './team/Team'
 import { castOf } from './windows/cast'
 import { Windows } from './windows/Windows'
 
@@ -15,7 +16,7 @@ import './checklists-index.css'
 /**
  * El índice de las checklists (DESIGN.md, Checklists index): el título y las checklists como
  * ventanales a su sitio del juego, con la «???» al final si Torre la tiene encendida, y debajo el
- * buscador por Dofus. Sin ninguna checklist, un aviso en vez de todo eso.
+ * buscador por Dofus y el mapa del equipo. Sin ninguna checklist, un aviso en vez de todo eso.
  */
 export function ChecklistsIndex({
   entries,
@@ -42,6 +43,7 @@ export function ChecklistsIndex({
         <>
           <Windows cast={cast} routes={routes} teaser={teaser} />
           <Finder cast={cast} routes={routes} />
+          <Team cast={cast} routes={routes} />
           <ChecklistsIsland />
         </>
       ) : (

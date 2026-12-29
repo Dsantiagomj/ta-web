@@ -166,6 +166,8 @@ function Window({
             </span>
             {text && <span className="vt__d">{text}</span>}
             <Going route={route} slug={entry.slug} />
+            {/* Las caras de tu equipo con lo que lleva cada una (team/team-real.ts), solo con Premium. */}
+            {route && <span className="vt__team" data-team-of={entry.slug} hidden />}
             {route && <Road route={route} />}
           </span>,
         )}
