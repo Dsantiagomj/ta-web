@@ -2,16 +2,17 @@ import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 
 
 import type { MonthsProps } from './Months'
 import { onOpenDay } from './open-day'
+import type { Pressed } from './press-again'
 
 /**
  * El calendario y la ventana de un día (Months.tsx) llegan al empezar a bajar la página, al pulsar
  * en el calendario o al abrir un día. Hasta entonces se ve el mes que pintó el servidor, y su
- * código no pesa al cargar. Lo que se pulse mientras llega se pulsa después en el que responde.
+ * código no pesa al cargar. Lo que se pulse mientras llega lo pulsa después Months.tsx.
  */
 export function MonthsSlot({ still, ...props }: MonthsProps & { still: ReactNode }) {
   const box = useRef<HTMLDivElement>(null)
-  const pressed = useRef<string>(null)
-  const [Months, setMonths] = useState<ComponentType<MonthsProps> | null>(null)
+  const pressedRef = useRef<Element>(null)
+  const [Months, setMonths] = useState<ComponentType<MonthsProps & Pressed> | null>(null)
 
   // Escucha el primer desplazamiento, los clics y si la dirección lleva un día (el navegador).
   // Si el archivo no llega, se queda lo del servidor y lo pide otra vez a la siguiente.
@@ -25,7 +26,7 @@ export function MonthsSlot({ still, ...props }: MonthsProps & { still: ReactNode
     }
     const asked = () => location.hash && void load()
     const press = ({ target }: Event) => {
-      pressed.current = (target as Element).closest('button')?.getAttribute('aria-label') ?? null
+      pressedRef.current = target as Element
       void load()
     }
     slot.addEventListener('click', press)
@@ -40,15 +41,9 @@ export function MonthsSlot({ still, ...props }: MonthsProps & { still: ReactNode
     return stop
   }, [])
 
-  // Pulsa en el calendario que acaba de llegar (el DOM) lo que se pulsó en el del servidor.
-  useEffect(() => {
-    if (!Months || !pressed.current) return
-    const same = [...box.current!.querySelectorAll('button')].find(
-      (button) => button.getAttribute('aria-label') === pressed.current,
-    )
-    same?.focus()
-    same?.click()
-  }, [Months])
-
-  return <div ref={box}>{Months ? <Months {...props} /> : still}</div>
+  return (
+    <div className="ax-months" ref={box}>
+      {Months ? <Months {...props} pressedRef={pressedRef} /> : still}
+    </div>
+  )
 }

@@ -8,7 +8,7 @@ import type { AlmanaxDay } from '@/lib/almanax/types'
 import { DayIcon } from './DayIcon'
 import { BackIcon, ForwardIcon } from './icons'
 import { calendarStrings as s } from './later-strings'
-import { almanaxStrings } from './strings'
+import { almanaxStrings, FINDER_ID } from './strings'
 
 /**
  * Un mes del calendario, sin estado: el servidor pinta con él el mes en curso y el navegador lo
@@ -43,6 +43,9 @@ export function CalendarMonth({
     <section className="ax-sec" aria-labelledby="ax-calendar">
       <h2 id="ax-calendar">{s.title}</h2>
       <p className="ax-hint">{s.hint}</p>
+      <a className="ax-below" href={`#${FINDER_ID}`}>
+        {s.below}
+      </a>
       <div className="ax-cal">
         <div className="ax-cal__head">
           <IconButton

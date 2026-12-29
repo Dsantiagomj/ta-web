@@ -2,9 +2,10 @@ import { SearchIcon } from '@/components/site/icons'
 import { SANCTUARY } from '@/lib/almanax/sanctuary'
 import { formatCoordinates, travelCommand } from '@/lib/guides/coordinates'
 
-import { CopyPlace } from './CopyPlace'
-import { FINDER_ID, finderStrings } from './finder-strings'
+import { CopyButton } from './CopyButton'
+import { finderStrings } from './finder-strings'
 import { todayStrings as s } from './page-strings'
+import { FINDER_ID } from './strings'
 
 // Lo de la cabecera que es igual todos los días. Lo pinta el servidor: no pesa en el JavaScript.
 
@@ -14,7 +15,10 @@ export function Where() {
   const travel = travelCommand(SANCTUARY)
   return (
     <p className="ax-today__where">
-      {s.where} <CopyPlace place={place} travel={travel} label={s.copyPlace(place, travel)} />
+      {s.where}{' '}
+      <CopyButton className="ax-place" text={travel} label={s.copyPlace(place, travel)}>
+        {place}
+      </CopyButton>
     </p>
   )
 }

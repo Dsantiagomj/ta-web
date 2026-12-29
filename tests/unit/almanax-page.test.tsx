@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AlmanaxPage } from '@/components/almanax/AlmanaxPage'
 import { shiftDay } from '@/lib/almanax/day'
 import type { AlmanaxData, AlmanaxDay } from '@/lib/almanax/types'
+import { accountChanged } from '@/lib/site/me'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -128,16 +129,24 @@ describe('hoy', () => {
   })
 })
 
-describe('el sitio de la ofrenda', () => {
+describe('copiar', () => {
   it.each([
-    ['copia su /travel y lo dice', async () => {}, 'Copiado: /travel -4,-24'],
-    ['sin permiso dice cómo escribirlo', () => Promise.reject(new Error('no')), 'Escribe /travel'],
-  ])('%s', async (_, writeText, said) => {
+    ['copia', async () => {}, 'Copiado: /travel -4,-24', 'Copiado: Arroz'],
+    [
+      'sin permiso dice qué hacer',
+      () => Promise.reject(new Error('no')),
+      'Escribe /travel',
+      'Busca «Arroz» en el juego',
+    ],
+  ])('%s el sitio y el objeto de la ofrenda', async (_, writeText, place, item) => {
     const write = vi.spyOn(navigator.clipboard, 'writeText').mockImplementation(writeText)
     await show()
     await click(button('[-4,-24], copiar /travel -4,-24'))
     expect(write).toHaveBeenCalledExactlyOnceWith('/travel -4,-24')
-    expect(document.body.textContent).toContain(said)
+    expect(document.body.textContent).toContain(place)
+    await click(button('Copiar Arroz'))
+    expect(write).toHaveBeenLastCalledWith('Arroz')
+    expect(document.body.textContent).toContain(item)
     write.mockRestore()
   })
 })
@@ -273,6 +282,23 @@ describe('el buscador de Premium', () => {
     const access = host.querySelector<HTMLAnchorElement>('.ax-today a')!
     expect(access.getAttribute('href')).toBe(`#${host.querySelector('.ax-find')!.id}`)
     expect(access.textContent).toContain('Premium')
+  })
+
+  it('con Premium va debajo del calendario, que queda en el sitio de los próximos días', async () => {
+    vi.stubEnv('MEMBERS_ENABLED', '1')
+    document.cookie = 'ta-member=1'
+    answer = () => Response.json({ signedIn: true, premium: true, plan: 'premium', days: [] })
+    await show()
+    const body = host.querySelector('.ax-body')!
+    expect(body.getAttribute('data-premium')).toBe('true')
+    expect([...body.children].map((one) => one.className.split(' ').at(-1))).toEqual([
+      'ax-next',
+      'ax-months',
+      'ax-find',
+    ])
+    expect(host.querySelector('.ax-below')!.getAttribute('href')).toBe('#buscar-bonus')
+    document.cookie = 'ta-member=; Max-Age=0'
+    accountChanged()
   })
 
   it.each([
