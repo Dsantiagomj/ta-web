@@ -71,7 +71,7 @@ Payload custom endpoints, mounted under `/api` by Payload's catch-all route (`se
 - `billing/` (the payment adapter: `getBilling`, Paddle and Polar behind one interface, see Members and progress)
 - `board/` (the notice board: flag, rules, limits, places, reads in `store.ts`, transactions in `write.ts`, reports and blocks in `safety.ts`, the panel queue in `moderation.ts`)
 - `trades/` (the soul trades, with the same split as `board/`: offers, messages, settling and cancelling each have their file)
-- `almanax/` (the days of `/almanax`: the day in Paris time, the calendar months, the kind of each bonus, the cached reads, the bonus search and its calendar file, the public month route and the Premium year route; `docs/agents/design/almanax.md`)
+- `almanax/` (the days of `/almanax`: the day in Paris time, the calendar months, the kind of each bonus, the cached reads, the bonus search and its calendar file, the Premium list of offerings (`plan.ts`), the public month route and the Premium year route; `docs/agents/design/almanax.md`)
 - `games/` (the games of `/juegos`: rules, map geometry, the round picker, the pools as JSON, the sealed game token, the stored daily challenge, the monthly ladder and the route handlers; see AGENTS.md, Games)
 - `conversations/` (what the board and the soul trades share: message rules, limits, SQL conditions and route helpers)
 - `comments/` (the quest guide comments: rules, database reads and writes, handlers of `/api/comentarios`)

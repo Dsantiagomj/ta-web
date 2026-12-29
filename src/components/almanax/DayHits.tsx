@@ -4,22 +4,15 @@ import { capital, daysBetween, shortDate } from '@/lib/almanax/day'
 import type { AlmanaxDay } from '@/lib/almanax/types'
 
 import { DayIcon } from './DayIcon'
+import { openDay } from './open-day'
 import { almanaxStrings } from './strings'
 
 /** Los días que casan con una búsqueda: qué dan y cuánto falta. */
-export const DayHits = ({
-  today,
-  days,
-  onOpen,
-}: {
-  today: string
-  days: AlmanaxDay[]
-  onOpen: (date: string) => void
-}) => (
+export const DayHits = ({ today, days }: { today: string; days: AlmanaxDay[] }) => (
   <ol className="ax-hits" role="list">
     {days.map((day, index) => (
       <li key={day.date} style={{ '--i': index % 9 } as CSSProperties}>
-        <button type="button" onClick={() => onOpen(day.date)}>
+        <button type="button" onClick={() => openDay(day.date)}>
           <DayIcon day={day} />
           <span className="ax-hits__text">
             <span className="ax-hits__when">

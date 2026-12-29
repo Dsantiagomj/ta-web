@@ -403,6 +403,7 @@ describe('los rastros de la cuenta', () => {
     'ta-encima-agrandada': '1',
     'ta-web:tablero-aviso': 'm1',
     'ta-web:checklist-settings': '{"size":"3"}',
+    'ta-web:almanax': '{"count":40}',
   }
   const device = {
     'ta-theme': 'amakna',

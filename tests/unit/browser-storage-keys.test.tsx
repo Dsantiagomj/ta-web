@@ -3,6 +3,7 @@ import { act, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { setPlan } from '@/components/almanax/plan-store'
 import { PanelNavClient } from '@/components/admin/panel-nav/PanelNavClient'
 import { ReplyNotice } from '@/components/board/ReplyNotice'
 import { useDraft } from '@/components/board/use-draft'
@@ -293,6 +294,13 @@ describe('lo escogido en este navegador', () => {
       'ta-web:checklist-settings':
         '{"open":"next","after":"next","done":"hide","list":"full","owned":"show",' +
         '"quests":"full","optional":"show","souls":"show","size":"2","ocre":"show"}',
+    })
+  })
+
+  it('ta-web:almanax', () => {
+    setPlan({ mode: 'free', count: 40 })
+    expect(all()).toEqual({
+      'ta-web:almanax': '{"days":"week","mode":"free","server":null,"count":40}',
     })
   })
 

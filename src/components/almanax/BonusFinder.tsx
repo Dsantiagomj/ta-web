@@ -23,7 +23,6 @@ export function BonusFinder({
   invitation,
   example,
   get,
-  onOpen,
   onRefused,
 }: {
   /** `null` hasta saberlo (use-premium.ts). */
@@ -34,7 +33,6 @@ export function BonusFinder({
   /** La búsqueda de ejemplo; `null` si ninguna sale en los días de la página. */
   example: BonusExample | null
   get: (date: string) => AlmanaxDay | undefined
-  onOpen: (date: string) => void
   /** El servidor no da los días: sin sesión o sin Premium. Siempre la misma función. */
   onRefused: () => void
 }) {
@@ -42,16 +40,10 @@ export function BonusFinder({
     <section className="ax-sec ax-find" id={FINDER_ID} aria-labelledby="ax-find">
       {premium ? (
         <Suspense>
-          <BonusSearch today={today} onOpen={onOpen} onRefused={onRefused} />
+          <BonusSearch today={today} onRefused={onRefused} />
         </Suspense>
       ) : (
-        <Example
-          today={today}
-          invitation={invitation}
-          example={example}
-          get={get}
-          onOpen={onOpen}
-        />
+        <Example today={today} invitation={invitation} example={example} get={get} />
       )}
     </section>
   )
@@ -63,11 +55,7 @@ function Example({
   invitation,
   example,
   get,
-  onOpen,
-}: Pick<
-  ComponentProps<typeof BonusFinder>,
-  'today' | 'invitation' | 'example' | 'get' | 'onOpen'
->) {
+}: Pick<ComponentProps<typeof BonusFinder>, 'today' | 'invitation' | 'example' | 'get'>) {
   // Con una copia de ayer, sin el día que ya pasó.
   const days = (example?.dates ?? [])
     .filter((date) => date >= today)
@@ -81,7 +69,7 @@ function Example({
           <figcaption>
             {almanaxStrings.example} <b>{example.text}</b>
           </figcaption>
-          <DayHits today={today} days={days} onOpen={onOpen} />
+          <DayHits today={today} days={days} />
         </figure>
       )}
     </div>

@@ -4,17 +4,16 @@ import { capital, shiftDay, shortDate } from '@/lib/almanax/day'
 import type { AlmanaxDay } from '@/lib/almanax/types'
 
 import { DayIcon } from './DayIcon'
+import { openDay } from './open-day'
 import { almanaxStrings as s } from './strings'
 
 /** Los siete días que siguen a hoy. */
 export function NextDays({
   today,
   get,
-  onOpen,
 }: {
   today: string
   get: (date: string) => AlmanaxDay | undefined
-  onOpen: (date: string) => void
 }) {
   const days = Array.from({ length: 7 }, (_, index) => get(shiftDay(today, index + 1)))
   if (!days.some(Boolean)) return null
@@ -26,7 +25,7 @@ export function NextDays({
           (day, index) =>
             day && (
               <li key={day.date} style={{ '--i': index } as CSSProperties}>
-                <button type="button" onClick={() => onOpen(day.date)}>
+                <button type="button" onClick={() => openDay(day.date)}>
                   <span className="ax-days__date">
                     {index === 0 ? s.tomorrow : capital(shortDate(day.date))}
                   </span>

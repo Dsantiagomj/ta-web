@@ -23,6 +23,8 @@ export function CalendarMonth({
   loading = false,
   failed,
   onOpen,
+  picked,
+  onPick,
   onMove,
 }: {
   month: string
@@ -35,6 +37,9 @@ export function CalendarMonth({
   /** Lo que va en lugar de los días si el mes no llegó. */
   failed?: ReactNode
   onOpen?: (date: string) => void
+  /** Los días de la lista de Premium; con `onPick`, cada casilla lleva su marca. */
+  picked?: readonly string[]
+  onPick?: (date: string) => void
   onMove?: (from: 1 | -1) => void
 }) {
   const current = monthOf(today)
@@ -76,7 +81,7 @@ export function CalendarMonth({
               const day = date >= today ? get(date) : undefined
               const first = date.endsWith('-01') && month === current
               const number = first ? dayAndMonth(date) : Number(date.slice(8))
-              return day ? (
+              const cell = day && (
                 <button
                   type="button"
                   key={date}
@@ -88,14 +93,32 @@ export function CalendarMonth({
                   <DayIcon day={day} />
                   <span className="ax-month__type">{day.type}</span>
                 </button>
-              ) : (
-                <span
-                  key={date}
-                  className="ax-month__off"
-                  data-loading={(loading && date >= today) || undefined}
-                >
-                  {number}
-                </span>
+              )
+              if (cell && onPick) {
+                const inList = picked?.includes(date)
+                return (
+                  <div key={date} className="ax-cell" data-picked={inList || undefined}>
+                    {cell}
+                    <button
+                      type="button"
+                      className="ax-pick"
+                      aria-pressed={inList}
+                      aria-label={s.pick(longDate(date))}
+                      onClick={() => onPick(date)}
+                    />
+                  </div>
+                )
+              }
+              return (
+                cell ?? (
+                  <span
+                    key={date}
+                    className="ax-month__off"
+                    data-loading={(loading && date >= today) || undefined}
+                  >
+                    {number}
+                  </span>
+                )
               )
             })}
           </div>

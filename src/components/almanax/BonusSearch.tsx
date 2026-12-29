@@ -35,11 +35,9 @@ function save(days: AlmanaxDay[]): void {
 /** El buscador de bonus: por palabras y por tipo, en los días que se saben de hoy en adelante. */
 export default function BonusSearch({
   today,
-  onOpen,
   onRefused,
 }: {
   today: string
-  onOpen: (date: string) => void
   /** El servidor no da los días: sin sesión o sin Premium. Siempre la misma función. */
   onRefused: () => void
 }) {
@@ -141,12 +139,7 @@ export default function BonusSearch({
               )}
             </div>
             {found.length > 0 ? (
-              <DayHits
-                key={`${group} ${written}`}
-                today={today}
-                days={found.slice(0, limit)}
-                onOpen={onOpen}
-              />
+              <DayHits key={`${group} ${written}`} today={today} days={found.slice(0, limit)} />
             ) : (
               <EmptyState
                 boxed

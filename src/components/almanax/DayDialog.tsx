@@ -20,6 +20,7 @@ export function DayDialog({
   today,
   last,
   days,
+  action,
   onMove,
   onClose,
 }: {
@@ -28,6 +29,8 @@ export function DayDialog({
   today: string
   last: string
   days: AlmanaxDays
+  /** Lo que se puede hacer con el día, debajo de lo que da. */
+  action?: (date: string) => ReactNode
   onMove: (date: string) => void
   onClose: () => void
 }) {
@@ -62,6 +65,7 @@ export function DayDialog({
             <p>{day.bonus}</p>
           </div>
         </div>
+        {action?.(day.date)}
       </>
     )
   } else if (shown && days.stateOf(monthOf(shown)) !== 'loading') {

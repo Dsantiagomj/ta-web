@@ -85,6 +85,11 @@ export const premiumStrings = {
         free: '—',
       },
       {
+        name: 'Ofrendas del Almanax',
+        hint: 'Elige los días y cuántas ofrendas haces, y ve cuánto necesitas de cada objeto. También encima del juego.',
+        free: '—',
+      },
+      {
         name: 'Lista de compras',
         hint: 'Suma lo que necesitas para las misiones que te faltan y lo vas tachando mientras lo consigues.',
         free: '—',

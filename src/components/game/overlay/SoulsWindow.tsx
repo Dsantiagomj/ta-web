@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
 import { counterStrings as k } from '@/components/checklist/counter-strings'
 import { pickKey, type SoulsBy, type SoulsType } from '@/lib/checklists/souls-nav'
 import { soulsStrings as o } from '@/lib/checklists/strings'
 
+import { Choice } from './Choice'
 import { useMinimize } from './minimize'
 import type { OverlayKind } from './open-window'
 import {
@@ -74,39 +75,6 @@ function useSoulsPage() {
     return now
   }
   return { page, reread }
-}
-
-/** Unos radios del panel de ajustes, como los de la ventana (SettingsPanel). */
-function Choice<T extends string>({
-  legend,
-  value,
-  options,
-  onPick,
-}: {
-  legend: string
-  value: T
-  options: Record<T, string>
-  onPick: (value: T) => void
-}) {
-  const id = useId()
-  return (
-    <fieldset className="ovset__g">
-      <legend>{legend}</legend>
-      <div className="ovset__seg">
-        {(Object.entries(options) as [T, string][]).map(([option, label]) => (
-          <label key={option}>
-            <input
-              type="radio"
-              name={id}
-              checked={value === option}
-              onChange={() => onPick(option)}
-            />
-            <span>{label}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  )
 }
 
 function Counter({
