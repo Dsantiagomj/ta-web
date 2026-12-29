@@ -59,6 +59,7 @@ const lists: Entry[] = [
   { key: ['checklists'], tags: ['checklists'] },
   { key: ['home-lineup'], tags: ['checklists', 'checklist-poster', 'data:checklists'] },
   { key: ['checklist-teaser'], tags: ['checklists'] },
+  { key: ['checklist-routes'], tags: ['checklists', 'checklist-poster', 'data:checklists'] },
   { key: ['page-nav'], tags: ['pages'] },
   { key: ['site-settings'], tags: ['site-copy'] },
   { key: ['index-texts'], tags: ['site-copy'] },
@@ -78,7 +79,7 @@ const lists: Entry[] = [
   { key: ['trade-souls'], tags: ['checklists', 'checklist-poster', 'data:checklists'] },
   { key: ['trade-soul-views'], tags: ['checklists', 'checklist-poster', 'data:checklists'] },
   {
-    key: ['checklist-poster-models-2'],
+    key: ['checklist-poster-models-3'],
     tags: ['checklists', 'checklist-poster', 'data:checklists'],
   },
 ]

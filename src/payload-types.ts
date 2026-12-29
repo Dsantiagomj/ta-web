@@ -1984,26 +1984,26 @@ export interface Checklist {
       | null;
   };
   /**
-   * Cómo sale la checklist en el índice de checklists: la escena de fondo, el PNJ que asoma por la derecha y el color del borde, el brillo y el nombre.
+   * Cómo sale la checklist en el índice: la zona que se ve por su ventana y su personaje. Las que ya tienen su dibujo a medida no usan la escena ni el PNJ de aquí.
    */
   card?: {
     /**
-     * La zona de fondo. Mejor una imagen apaisada: se recorta por los lados.
+     * La zona del fondo. Mejor una imagen apaisada: se recorta por los lados.
      */
     scene?: (number | null) | Media;
     /**
-     * El PNJ que asoma por detrás, a la derecha, y se funde hacia abajo. Con el fondo transparente.
+     * Su personaje, de cuerpo entero y con el fondo transparente.
      */
     npc?: (number | null) | Media;
     npcHeight?: number | null;
     npcRight?: number | null;
     npcTop?: number | null;
     /**
-     * El color del borde, del brillo y del nombre, en hexadecimal (#c3b1f5). Vacío: el de la guía de su Dofus. Si no se lee bien, la web lo aclara o lo oscurece en el nombre.
+     * El color de la página de la checklist, en hexadecimal (#c3b1f5). Vacío: el de la guía de su Dofus.
      */
     color?: string | null;
     /**
-     * Para una checklist sin guía de Dofus, como el rush: los huevos de la tarjeta en vez del PNJ. El primero sale grande en el centro y los demás alrededor, en este orden.
+     * Para una checklist sin guía de Dofus, como el rush. El primero la representa al importar tu progreso.
      */
     crown?: (number | DofusGuide)[] | null;
   };
@@ -3963,7 +3963,7 @@ export interface DofusGuidesIndex {
   createdAt?: string | null;
 }
 /**
- * Lo del índice de checklists que no es de ninguna checklist. Las tarjetas de cada una se cambian en su checklist, en «Tarjeta del índice».
+ * Lo del índice de checklists que no es de ninguna checklist. La ventana de cada una se cambia en su checklist, en «Ventana del índice».
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "checklists-index".
@@ -3971,7 +3971,7 @@ export interface DofusGuidesIndex {
 export interface ChecklistsIndex {
   id: number;
   /**
-   * La última tarjeta del índice, en gris y con el huevo en silueta: la siguiente checklist que preparas. No enlaza a ninguna parte.
+   * La última ventana del índice, a oscuras y con el huevo en silueta: la siguiente checklist que preparas. No enlaza a ninguna parte.
    */
   teaser?: {
     /**
@@ -3979,11 +3979,11 @@ export interface ChecklistsIndex {
      */
     enabled?: boolean | null;
     /**
-     * La píldora de arriba: «En camino».
+     * Lo que va sobre el nombre: «En camino».
      */
     label?: string | null;
     /**
-     * El nombre de la tarjeta: «???», o el del Dofus si ya quieres anunciarlo.
+     * El nombre: «???», o el del Dofus si ya quieres anunciarlo.
      */
     text?: string | null;
     /**

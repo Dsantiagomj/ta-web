@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 import { MODES } from '../../src/lib/theme/theme.ts'
+import { expectImageLoaded } from './images.ts'
 import { seedCards } from './seed/checklist-cards.ts'
 import { seedChecklists } from './seed/checklists.ts'
 import { indexChecklists as cl } from './seed/checklists-index.ts'
@@ -53,12 +54,8 @@ async function ready(page: Page, url: string) {
 
 /** La ventana de una checklist, por su slug. */
 const windowOf = (page: Page, slug: string) => page.locator(`[data-window="${slug}"]`)
-const loads = async (img: Locator) => {
-  await img.scrollIntoViewIfNeeded()
-  await expect
-    .poll(() => img.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth))
-    .toBeGreaterThan(0)
-}
+/** Pone el ratón en lo que asoma de una cerrada: el resto lo tapa la siguiente. */
+const hoverClosed = (window: Locator) => window.locator('.vt__name b').hover()
 
 test.describe('índice de las checklists', () => {
   test('el título y una ventana por checklist publicada, en el orden de la portada y luego el de Torre, con la «???» al final', async ({
@@ -88,15 +85,15 @@ test.describe('índice de las checklists', () => {
   test('cada ventana lleva su personaje y su sitio, que cargan', async ({ page }) => {
     await page.goto('/checklists')
     for (const slug of [cl.published.slug, cl.legacy.slug]) {
-      await loads(windowOf(page, slug).locator('.vt__art img'))
-      await loads(windowOf(page, slug).locator('.vt__who img'))
+      await expectImageLoaded(windowOf(page, slug).locator('.vt__art img'))
+      await expectImageLoaded(windowOf(page, slug).locator('.vt__who img'))
     }
   })
 
   test('una Publicada lleva a su página, que responde', async ({ page }) => {
     await page.goto('/checklists')
     const window = windowOf(page, cl.published.slug)
-    await window.hover()
+    await hoverClosed(window)
     await expect(window).toHaveClass(/is-on/)
     await followToChecklist(page, window.getByRole('link'))
   })
@@ -199,7 +196,7 @@ test.describe('índice de las checklists', () => {
       await expect(first).toHaveClass(/is-on/)
       const nebuloso = windowOf(page, cl.published.slug)
       await expect(nebuloso.locator('.vt__txt')).toBeHidden()
-      await nebuloso.hover()
+      await hoverClosed(nebuloso)
       await expect(nebuloso).toHaveClass(/is-on/)
       await expect(nebuloso.locator('.vt__txt')).toBeVisible()
       await expect(first).not.toHaveClass(/is-on/)
@@ -213,7 +210,7 @@ test.describe('índice de las checklists', () => {
       const height = () => page.evaluate(() => document.documentElement.scrollHeight)
       const before = await height()
       const nebuloso = windowOf(page, cl.published.slug)
-      await nebuloso.hover()
+      await hoverClosed(nebuloso)
       await expect(nebuloso.locator('.vt__txt')).toBeVisible()
       expect(await height()).toBe(before)
     })
@@ -244,7 +241,7 @@ test.describe('índice de las checklists', () => {
       const page = await context.newPage()
       await page.goto('/checklists')
       await expect(page.locator('[data-window]').first().locator('.vt__txt')).toBeVisible()
-      await windowOf(page, cl.published.slug).getByRole('link').click()
+      await windowOf(page, cl.published.slug).locator('.vt__name b').click()
       await expect(page).toHaveURL(new RegExp(`/${cl.published.slug}$`))
     } finally {
       await context.close()
