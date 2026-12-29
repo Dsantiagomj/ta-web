@@ -1252,35 +1252,25 @@
   }
 }
 
-/* ── Personaje: tarjeta, formulario y primera vez (S1-S5) ─────────── */
+/* ── Personaje: tarjeta y formulario (S1-S5) ─────────── */
 
-/* La cabeza del juego en su aro, a su tamaño o menos (4rem, sus 64px); sin clase, «?». */
+/* La cabeza del juego en su aro; sin clase, «?». */
 .mb-face {
   position: relative;
   display: inline-grid;
   flex: none;
   place-items: center;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
   overflow: hidden;
   border: 2px solid var(--color-line);
   border-radius: 50%;
   background: radial-gradient(circle at 50% 35%, var(--color-raised), var(--color-well) 70%);
 }
 
-.mb-face--md {
-  inline-size: 3.25rem;
-  block-size: 3.25rem;
-}
-
-.mb-face--lg {
-  inline-size: 4rem;
-  block-size: 4rem;
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--color-accent) 18%, transparent);
-}
-
 .mb-face img {
-  inline-size: min(100%, 4rem);
-  block-size: min(100%, 4rem);
+  inline-size: 100%;
+  block-size: 100%;
   object-fit: contain;
   animation: mb-face-in var(--duration-base) var(--ease-out) both;
 }
@@ -1496,103 +1486,6 @@
 
 .mb-breed:has(input:checked) span {
   color: var(--color-ink);
-}
-
-/* ── Primera vez (/cuenta/bienvenida) ── */
-/* Lleva --gutter y no --frame-pad: el 100 % de --frame-pad es el ancho de la página, y en una
-   caja más estrecha se comería el contenido en las pantallas grandes. */
-.mb-welcome {
-  max-inline-size: calc(44rem + 2 * var(--gutter));
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-
-.mb-welcome__intro {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-}
-
-.mb-welcome__torre {
-  flex: none;
-  inline-size: 7rem;
-  block-size: auto;
-  animation: mb-rise var(--duration-enter) var(--ease-out) both;
-}
-
-.mb-editor {
-  display: grid;
-  overflow: hidden;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-float);
-  animation: mb-rise var(--duration-enter) var(--ease-out) both;
-}
-
-.mb-editor__preview {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 2rem 1rem;
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--color-surface) 20%, transparent),
-      var(--color-surface) 92%
-    ),
-    url('/img/inicio/astrub-800.webp') center / cover;
-  text-align: center;
-}
-
-.mb-editor__name {
-  max-inline-size: 100%;
-  font: 700 1.375rem / 1.2 var(--font-title);
-  overflow-wrap: anywhere;
-}
-
-.mb-editor__server {
-  color: var(--color-ink-2);
-  font: 600 0.875rem / 1.3 var(--font-ui);
-}
-
-.mb-editor__form {
-  padding: 1.5rem;
-}
-
-@media (min-width: 48rem) {
-  .mb-editor {
-    grid-template-columns: 15rem 1fr;
-  }
-
-  .mb-editor__form {
-    padding: 1.75rem;
-  }
-}
-
-.mb-offer {
-  display: grid;
-  align-content: center;
-  gap: 1rem;
-}
-
-.mb-offer__act {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.625rem;
-}
-
-@media (max-width: 40rem) {
-  .mb-welcome__intro {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .mb-welcome__torre {
-    inline-size: 5rem;
-  }
 }
 
 /* ── Privacidad: secciones, sesiones y diálogos (AUTH-11) ─────────── */

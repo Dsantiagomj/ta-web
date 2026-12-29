@@ -394,12 +394,12 @@ test.describe('/cuenta/bienvenida (S3)', () => {
     await page.getByLabel('Servidor').selectOption('Salar')
     await page.getByTitle('Mujer').click()
     await main(page).getByText('Belíade', { exact: true }).click()
-    const preview = page.locator('.mb-editor__preview')
-    await expect(preview).toContainText('Aria')
-    await expect(preview).toContainText('Salar')
-    await expect(preview.locator('img')).toHaveAttribute(
+    // La sala lo enseña en vivo: cae en ella y Torrente-Arcano lo saluda.
+    const room = page.locator('.mb-hello__room')
+    await expect(room).toContainText('¡Hola, Aria!')
+    await expect(room.locator('.mb-hello__who img')).toHaveAttribute(
       'src',
-      '/img/game/cabezas/beliade-mujer.webp',
+      '/img/game/cuerpos/beliade-mujer.avif',
     )
     await page.getByRole('button', { name: 'Crear personaje' }).click()
 

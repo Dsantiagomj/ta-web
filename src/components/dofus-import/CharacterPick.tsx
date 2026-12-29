@@ -22,7 +22,7 @@ export function CharacterPick({
       <p className="imp-who imp-who--one">
         {s.one}
         <span className="imp-who__one">
-          <CharacterHead breedId={only.breedId} gender={only.gender} size="md" />
+          <CharacterHead breedId={only.breedId} gender={only.gender} />
           <b>{only.name}</b>
         </span>
       </p>
@@ -41,7 +41,7 @@ export function CharacterPick({
               checked={character.id === selected}
               onChange={() => onPick(character.id)}
             />
-            <CharacterHead breedId={character.breedId} gender={character.gender} size="md" />
+            <CharacterHead breedId={character.breedId} gender={character.gender} />
             <span className="imp-who__text">
               <b>{character.name}</b>
               {character.server && <span>{character.server}</span>}

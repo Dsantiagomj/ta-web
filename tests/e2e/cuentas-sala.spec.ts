@@ -171,3 +171,41 @@ test('la sala es la del tema de la página, también al cambiarlo', async ({
   await expect(map('brakmar')).toHaveCSS('opacity', '1')
   await context.close()
 })
+
+/** Lo que se sale de la sala de la bienvenida: lo que dice Torrente-Arcano o una cabeza. */
+const cutWelcome = (page: Page) =>
+  page.locator('.mb-hello .mb-room').evaluate((frame) => {
+    const area = frame.getBoundingClientRect()
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    const slant = parseFloat(getComputedStyle(frame).getPropertyValue('--slant')) * rem
+    return [...frame.querySelectorAll('.mb-room__voice, .mb-hello__mage img, .mb-hello__who img')]
+      .map((part) => ({ part, box: part.getBoundingClientRect() }))
+      .filter(({ box }) => {
+        const edge = area.left + slant * (1 - (box.top - area.top) / area.height)
+        return box.top < area.top || box.left < edge || box.right > area.right
+      })
+      .map(({ part }) => part.className || part.getAttribute('src'))
+  })
+
+test('en la bienvenida, ni lo que dice Torrente-Arcano ni el personaje se cortan', async ({
+  playwright,
+  browser,
+}) => {
+  test.slow()
+  const { context, page } = await signedInBrowser(playwright, browser, { character: null })
+  for (const width of [2560, 1440, 1360, 1280, 1024, 1010, 768, 640, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/cuenta/bienvenida?next=/cuenta')
+    await settled(page)
+    expect(await cutWelcome(page), `vacía, a ${width}px`).toEqual([])
+    // Osamodas es de las clases más anchas.
+    await page.locator('.mb-breed', { hasText: 'Osamodas' }).click()
+    await page.getByLabel('Nombre del personaje').fill(LONG)
+    await expect(page.locator('.mb-hello__room')).toContainText(`¡Hola, ${LONG}!`)
+    await settled(page)
+    expect(await cutWelcome(page), `con nombre, a ${width}px`).toEqual([])
+    const defects = await lintLayout(page, '.mb-hello')
+    expect(defects, `a ${width}px: ${formatDefects(defects)}`).toEqual([])
+  }
+  await context.close()
+})

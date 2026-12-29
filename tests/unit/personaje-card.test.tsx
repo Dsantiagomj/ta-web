@@ -4,9 +4,11 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { type Character } from '@/components/members/personaje/CharacterForm'
+import { ImportOffer } from '@/components/members/personaje/ImportOffer'
 import { PersonajeCard } from '@/components/members/personaje/PersonajeCard'
 import { WelcomeEditor } from '@/components/members/personaje/WelcomeEditor'
 import { PICK_CHARACTER_EVENT } from '@/lib/checklists/progress/character'
+import { importHref } from '@/lib/members/client/character'
 import { SERVERS } from '@/lib/members/servers'
 import { subscribe } from '@/lib/site/me'
 
@@ -343,10 +345,26 @@ describe('WelcomeEditor y el alta (ANA-1)', () => {
     window.taTrack = taTrack
     window.history.replaceState(null, '', '/cuenta/bienvenida?next=%2Fguias&alta=discord')
     await act(async () =>
-      root.render(<WelcomeEditor initial={null} next="/guias" premium={false} signup="discord" />),
+      root.render(
+        <WelcomeEditor
+          theme="amakna"
+          initial={null}
+          next="/guias"
+          premium={false}
+          signup="discord"
+        />,
+      ),
     )
     await act(async () =>
-      root.render(<WelcomeEditor initial={null} next="/guias" premium={false} signup="discord" />),
+      root.render(
+        <WelcomeEditor
+          theme="amakna"
+          initial={null}
+          next="/guias"
+          premium={false}
+          signup="discord"
+        />,
+      ),
     )
     expect(taTrack.mock.calls).toEqual([['signup_done', { method: 'discord' }]])
     expect(window.location.search).toBe('?next=%2Fguias')
@@ -357,7 +375,7 @@ describe('WelcomeEditor y el alta (ANA-1)', () => {
     const taTrack = vi.fn()
     window.taTrack = taTrack
     await act(async () =>
-      root.render(<WelcomeEditor initial={null} next="/guias" premium={false} />),
+      root.render(<WelcomeEditor theme="amakna" initial={null} next="/guias" premium={false} />),
     )
     expect(taTrack).not.toHaveBeenCalled()
     delete window.taTrack
@@ -372,28 +390,64 @@ describe('WelcomeEditor (S3)', () => {
     vi.stubGlobal('location', { ...window.location, assign })
   })
 
-  it('la vista previa sigue al formulario en vivo', async () => {
-    await act(async () =>
-      root.render(<WelcomeEditor initial={null} next="/guias" premium={false} />),
+  const voice = () => $('.mb-room__voice')
+  const figure = () => $('.mb-hello__who img')?.getAttribute('src')
+  const blank = (props = {}) =>
+    act(async () =>
+      root.render(
+        <WelcomeEditor theme="amakna" initial={null} next="/guias" premium={false} {...props} />,
+      ),
     )
-    expect($('.mb-editor__name')?.textContent).toBe('Tu personaje')
-    expect($('.mb-editor__preview .mb-face')?.hasAttribute('data-empty')).toBe(true)
 
-    await setValue(nameInput(), 'Aria')
-    await setValue(serverSelect(), 'Salar')
+  it('la sala es la vista previa: Torrente-Arcano pregunta y el personaje cae en ella', async () => {
+    await blank()
+    expect($('.mb-hello__room')?.getAttribute('aria-hidden')).toBe('true')
+    expect($('.mb-room')?.getAttribute('data-party')).toBe('0')
+    expect($('.mb-room__spot')).not.toBeNull()
+    expect(voice()?.textContent).toContain('¿Con quién juegas?')
+
     await click(radio('Mujer'))
     await click(radio('Ocra'))
+    expect(figure()).toBe('/img/game/cuerpos/ocra-mujer.avif')
+    expect($('.mb-room__spot')).toBeNull()
+    expect(voice()?.textContent).toBe('¿Y cómo se llama?')
 
-    expect($('.mb-editor__name')?.textContent).toBe('Aria')
-    expect($('.mb-editor__server')?.textContent).toBe('Salar')
-    expect($('.mb-editor__preview .mb-face img')?.getAttribute('src')).toBe(
-      '/img/game/cabezas/ocra-mujer.webp',
-    )
+    await setValue(nameInput(), 'A')
+    const hello = voice()
+    expect(hello?.textContent).toBe('¡Hola, A!')
+    await setValue(nameInput(), 'Aria')
+    expect(voice()?.textContent).toBe('¡Hola, Aria!')
+    // Con cada letra no vuelve a entrar.
+    expect(voice()).toBe(hello)
+
+    await click(radio('Hombre'))
+    expect(figure()).toBe('/img/game/cuerpos/ocra-hombre.avif')
+  })
+
+  it('con el nombre y sin clase, sigue preguntando con quién juega', async () => {
+    await blank()
+    await setValue(nameInput(), 'Aria')
+    expect(voice()?.textContent).toContain('¿Con quién juegas?')
+    expect(figure()).toBeUndefined()
+  })
+
+  it('no saluda por el nombre provisional, que no lo escogió nadie', async () => {
+    await blank({ initial: PLACEHOLDER })
+    await click(radio('Ocra'))
+    expect(voice()?.textContent).toBe('¿Y cómo se llama?')
+  })
+
+  it('pinta la cabecera que le da la página junto al formulario', async () => {
+    await blank({ children: <h1>Crea tu personaje</h1> })
+    expect($('.mb-hello__panel h1')?.textContent).toBe('Crea tu personaje')
+    expect($('.mb-hello__panel form')).not.toBeNull()
   })
 
   it('«Más tarde» lleva a next; «Crear personaje» lo crea y sigue a next', async () => {
     await act(async () =>
-      root.render(<WelcomeEditor initial={PLACEHOLDER} next="/guias" premium={false} />),
+      root.render(
+        <WelcomeEditor theme="amakna" initial={PLACEHOLDER} next="/guias" premium={false} />,
+      ),
     )
     const later = [...host.querySelectorAll('a')].find((a) => a.textContent === 'Más tarde')!
     expect(later.getAttribute('href')).toBe('/guias')
@@ -411,7 +465,9 @@ describe('WelcomeEditor (S3)', () => {
   })
 
   it('con Premium, crearlo pasa por la oferta de importar sus misiones', async () => {
-    await act(async () => root.render(<WelcomeEditor initial={null} next="/guias" premium />))
+    await act(async () =>
+      root.render(<WelcomeEditor theme="amakna" initial={null} next="/guias" premium />),
+    )
     await setValue(nameInput(), 'Aria')
     await setValue(serverSelect(), 'Salar')
     await click(radio('Ocra'))
@@ -420,6 +476,25 @@ describe('WelcomeEditor (S3)', () => {
     expect(window.location.assign).toHaveBeenCalledWith(
       '/cuenta/bienvenida?importar=p9&next=%2Fguias',
     )
+  })
+})
+
+describe('ImportOffer (S3)', () => {
+  it('el personaje recién creado está en la sala, y las dos salidas llevan a su sitio', async () => {
+    await act(async () =>
+      root.render(<ImportOffer character={CHARACTER} next="/guias" theme="amakna" />),
+    )
+    expect($('.mb-room')?.getAttribute('data-view')).toBe('oferta')
+    expect($('.mb-hello__who img')?.getAttribute('src')).toBe('/img/game/cuerpos/sram-mujer.avif')
+    expect($('.mb-room__voice')?.textContent).toBe('Trae lo que ya hiciste.')
+    const links = [...host.querySelectorAll('.mb-hello__panel a')].map((a) => [
+      a.textContent,
+      a.getAttribute('href'),
+    ])
+    expect(links).toEqual([
+      ['Importar desde Dofus', importHref(CHARACTER.id, '/guias')],
+      ['Más tarde', '/guias'],
+    ])
   })
 })
 
