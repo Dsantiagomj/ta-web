@@ -196,7 +196,7 @@
 
 /* ---------- el hero ---------- */
 
-/* Siempre de noche (data-theme y data-mode, en Hero.tsx): el cielo del Templo Celeste. Recorta a
+/* El cielo del Templo Celeste, de noche o, con el modo claro, de mañana (deal.css). Recorta a
    los lados y, por abajo, en diagonal: el panel de la búsqueda cabe de sobra dentro. */
 .hero {
   --deal-night: #0b1c3a;
@@ -211,6 +211,69 @@
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4vw), 0 100%);
   color: var(--color-ink-2);
   timeline-scope: --copy;
+}
+
+[data-mode='light'] .hero {
+  --deal-night: #dcedf3;
+}
+
+/* Arriba del todo, la barra deja ver el cielo; al bajar toma su color, y también con una escena o
+   la cuenta abierta. Con la franja del directo encima, donde el scroll no mueve animaciones o con
+   movimiento reducido, lo lleva siempre. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .home:not(:has(> .live)) > .hero {
+      --bar: 4rem;
+
+      margin-top: calc(-1 * var(--bar));
+      padding-top: var(--bar);
+    }
+
+    /* Bajo las letras de la barra, el cielo más liso. */
+    .home:not(:has(> .live)) > .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: 1;
+      height: calc(var(--bar) + 3rem);
+      background: linear-gradient(
+        color-mix(in srgb, var(--deal-night) 90%, transparent),
+        color-mix(in srgb, var(--deal-night) 60%, transparent) 55%,
+        transparent
+      );
+      pointer-events: none;
+    }
+
+    body:has(main.home > .hero):not(:has(main.home > .live)) .site-hdr:not([data-scene])::before {
+      animation: bar-fill linear both;
+      animation-timeline: scroll(root);
+      /* Antes de que la ceja del título llegue a la barra. */
+      animation-range: 0 2rem;
+    }
+
+    @media (max-width: 47.99rem) {
+      .home:not(:has(> .live)) > .hero {
+        --bar: 3.5rem;
+      }
+    }
+
+    /* En el computador, el escenario empieza bajo la barra y su cielo sube hasta arriba. */
+    @media (min-width: 64rem) {
+      .hero > .deal > .deal__sky {
+        top: calc(-1 * var(--bar, 0rem));
+      }
+
+      .hero > .deal .deal__map {
+        margin-top: var(--bar, 0rem);
+      }
+    }
+  }
+}
+
+@keyframes bar-fill {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Por encima del escenario: el panel de la búsqueda tapa las cartas. */

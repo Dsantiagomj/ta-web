@@ -17,8 +17,7 @@ import { homeStrings as s } from './strings'
  * pregunta qué misión estás haciendo sobre la búsqueda de misiones. Detrás, el hipermago con una
  * carta por cada cosa de la portada (Deal). Sin JavaScript, la búsqueda manda el texto a /buscar.
  * Los textos son de «Portada e índices». Si Torre tiene un aviso activo, va en un bocadillo suyo
- * sobre la pregunta (NoticeBubble). Siempre en los colores de Amakna oscuro: el cielo del
- * escenario es de noche.
+ * sobre la pregunta (NoticeBubble). El cielo del escenario es de noche o de día, según el modo.
  */
 export function Hero({
   texts = indexTextDefaults.home,
@@ -30,7 +29,7 @@ export function Hero({
   cards?: readonly Card[]
 }) {
   return (
-    <section className="hero" aria-labelledby="h-hero" data-theme="amakna" data-mode="dark">
+    <section className="hero" aria-labelledby="h-hero">
       {/* El texto va antes que el escenario, que es como se ve en el móvil: Chrome puede pintar con
           el HTML a medias y lo pintado no se mueve al llegar el resto. */}
       <div className="home-wrap hero__in">

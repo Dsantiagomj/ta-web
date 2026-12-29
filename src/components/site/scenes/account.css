@@ -18,8 +18,13 @@
 }
 
 .acct-in {
-  padding: 0 1rem;
-  background: var(--color-raised);
+  height: 2.75rem;
+  margin-left: 0.375rem;
+  padding: 0 1.125rem;
+  border-radius: var(--radius-md);
+  background: var(--color-btn);
+  color: var(--color-btn-ink);
+  font-size: 1rem;
 }
 
 .acct-in:active,
@@ -27,7 +32,7 @@
   transform: scale(0.97);
 }
 
-/* Bajo 48rem la píldora del visitante es un círculo de 40px con un icono de persona (DESIGN.md,
+/* Bajo 48rem el botón del visitante es un círculo de 44px con un icono de persona (DESIGN.md,
    Header account button): con la palabra, la fila se salía 35px a 390px. CSS puro, porque
    AccountSlot va en el trozo que cargan todas las páginas. El texto sigue en el enlace, fuera de
    la vista, así que su nombre accesible sigue siendo «Entrar». */
@@ -35,9 +40,13 @@
   .acct-in {
     position: relative;
     justify-content: center;
-    width: 2.5rem;
+    width: 2.75rem;
+    margin: 0;
     padding: 0;
     overflow: hidden;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-ink);
     text-indent: 200%;
     white-space: nowrap;
   }
@@ -108,7 +117,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .acct-in:hover {
-    background: var(--color-line);
+    background: var(--color-btn-hi);
   }
 
   .acct-btn:hover .acct-av {
@@ -1050,14 +1059,5 @@
 
   .acct-fig__who {
     right: -2.25rem;
-  }
-}
-
-/* Con el dedo, 44px (DESIGN.md, Accessibility). */
-@media (pointer: coarse) {
-  .acct-in {
-    justify-content: center;
-    min-width: 2.75rem;
-    height: 2.75rem;
   }
 }

@@ -513,7 +513,7 @@ test.describe('cabecera', () => {
       expect(await axe(page, 'body > header')).toEqual([])
     })
 
-    test(`la búsqueda va rellena del chip y el interruptor de modo, en la superficie, en Amakna ${mode}`, async ({
+    test(`la búsqueda va rellena de un velo de su tinta y el interruptor de modo, en la superficie, en Amakna ${mode}`, async ({
       page,
       context,
       baseURL,
@@ -530,7 +530,7 @@ test.describe('cabecera', () => {
           }
           el.append(probe)
           const tokens = {
-            chip: token('var(--color-chip)'),
+            veil: token('color-mix(in srgb, var(--color-ink) 12%, transparent)'),
             surface: token('var(--color-surface)'),
             line: token('var(--color-line)'),
           }
@@ -547,7 +547,7 @@ test.describe('cabecera', () => {
           }
         })
       const spill = await look('.spill')
-      expect(spill.background).toBe(spill.tokens.chip)
+      expect(spill.background).toBe(spill.tokens.veil)
       expect(spill.radius).toBeGreaterThan(1.25)
       const track = await look('.mode-switch [data-part="track"]')
       expect(track.background).toBe(track.tokens.surface)

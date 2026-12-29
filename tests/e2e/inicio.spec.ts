@@ -702,3 +702,42 @@ for (const viewport of [
     })
   })
 }
+
+test('arriba del todo la barra deja ver el cielo del hero; al bajar o con una escena, toma su color', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const bar = page.locator('[data-site-header]')
+  const fill = () => bar.evaluate((el) => Number(getComputedStyle(el, '::before').opacity))
+  // El hero empieza en lo alto de la página, bajo la barra.
+  expect((await page.locator('.hero').boundingBox())!.y).toBe(0)
+  await expect.poll(fill).toBe(0)
+
+  await page.getByRole('button', { name: 'Dofus', exact: true }).click()
+  await expect(page.locator('#menu-dofus')).toBeVisible()
+  await expect.poll(fill).toBe(1)
+  await page.keyboard.press('Escape')
+  await expect.poll(fill).toBe(0)
+
+  await page.evaluate(() => scrollTo({ top: 200, behavior: 'instant' }))
+  await expect.poll(fill).toBe(1)
+})
+
+test('con movimiento reducido la barra va siempre llena y el hero empieza debajo', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const bar = page.locator('[data-site-header]')
+  expect(await bar.evaluate((el) => getComputedStyle(el, '::before').opacity)).toBe('1')
+  const { y, height } = (await bar.boundingBox())!
+  expect((await page.locator('.hero').boundingBox())!.y).toBe(y + height)
+})
+
+test('el cielo del hero es de noche o de día, según el modo', async ({ page }) => {
+  await page.goto('/')
+  const sky = () => page.locator('.hero').evaluate((el) => getComputedStyle(el).backgroundColor)
+  const night = await sky()
+  await page.evaluate(() => document.documentElement.setAttribute('data-mode', 'light'))
+  await expect.poll(sky).not.toBe(night)
+})
