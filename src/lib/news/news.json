@@ -17,6 +17,34 @@
   ],
   "days": [
     {
+      "date": "2026-12-29",
+      "versions": ["v1.39.0"],
+      "items": [
+        {
+          "icon": "game/dofus/dolmanax.webp",
+          "title": "El Almanax ya está en la web",
+          "text": "Mira el bonus de hoy, la ofrenda que pide Ontoral Zo y cuánto falta para que cambien. El calendario te enseña los días que vienen: abre cualquiera para ver su bonus y su ofrenda.",
+          "href": "/almanax",
+          "link": "Ver el Almanax"
+        },
+        {
+          "icon": "game/objetivos/free.webp",
+          "title": "Busca el bonus que esperas",
+          "text": "Escribe una mazmorra, un oficio o un objeto y te salen los días que lo tienen. Puedes descargarlos para tu calendario.",
+          "href": "/almanax",
+          "link": "Buscar un bonus"
+        },
+        {
+          "icon": "game/objetivos/bring.webp",
+          "title": "Tus ofrendas, en una sola lista",
+          "text": "Elige los días y para cuántos personajes, y la lista suma lo que tienes que juntar. Copia el nombre de cada objeto para buscarlo en el mercadillo.",
+          "href": "/almanax",
+          "link": "Preparar mis ofrendas"
+        }
+      ],
+      "small": [{ "text": "Con Premium, tu lista de ofrendas también se abre encima del juego." }]
+    },
+    {
       "date": "2026-12-28",
       "versions": ["v1.38.0", "v1.37.0"],
       "items": [
