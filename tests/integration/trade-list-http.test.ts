@@ -294,7 +294,8 @@ describe('GET /api/intercambios/gente/[profileId]', () => {
       gives: [104],
     })
     expect(JSON.stringify(body)).not.toContain(kiwi.id)
-    expect(JSON.stringify(body)).not.toContain('102')
+    // El alma 102 no le sobra. Sin el id del personaje, que es al azar y puede llevar un «102».
+    expect(JSON.stringify(body).replaceAll(kiwi.profile, '')).not.toContain('102')
   })
 
   it('quien no se puede ver responde como quien no existe', async () => {
