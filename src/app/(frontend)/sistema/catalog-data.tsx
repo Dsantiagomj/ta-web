@@ -204,10 +204,10 @@ export const header: QuestHeaderData = {
 
 /**
  * «Intoxicación profunda» sin PNJ ni logro, y con un objeto sin icono importado: el hueco
- * queda vacío. Las líneas de Torre sin icono no llevan hueco.
+ * queda vacío. Las líneas de Torre sin icono no llevan hueco. «Diaria», como si se repitiera.
  */
 export const headerWithout: QuestHeaderData = {
-  meta: { zone: 'Sufokia', level: 200 },
+  meta: { zone: 'Sufokia', level: 200, repeats: 'daily' },
   prerequisites: [{ label: 'Nivel mínimo 200', quest: false }],
   needs: {
     items: [{ item: { name: 'Ron marino' }, quantity: 10 }],

@@ -42185,6 +42185,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "repeats": {
+          "name": "repeats",
+          "type": "enum_quests_repeats",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
         "achievement_dofus_id": {
           "name": "achievement_dofus_id",
           "type": "numeric",
@@ -44166,6 +44173,12 @@
         },
         "area_dofus_id": {
           "name": "area_dofus_id",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "world_id": {
+          "name": "world_id",
           "type": "numeric",
           "primaryKey": false,
           "notNull": false
@@ -53750,6 +53763,14 @@
         "craft"
       ]
     },
+    "public.enum_quests_repeats": {
+      "name": "enum_quests_repeats",
+      "schema": "public",
+      "values": [
+        "daily",
+        "weekly"
+      ]
+    },
     "public.enum_game_data_refreshes_status": {
       "name": "enum_game_data_refreshes_status",
       "schema": "public",
@@ -53834,6 +53855,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "2aa66f24-b715-45c9-beef-8067d498b042",
+  "id": "408ba661-5fce-4e94-87f8-ed48a4f4d23a",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

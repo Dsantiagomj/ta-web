@@ -70,6 +70,16 @@ const questsWithCorrection: CollectionConfig = withTorreCorrection(
       { name: 'levelMin', label: 'Nivel mínimo', type: 'number' },
       { name: 'levelMax', label: 'Nivel máximo', type: 'number' },
       {
+        name: 'repeats',
+        label: 'Se repite',
+        type: 'select',
+        options: [
+          { label: 'Cada día', value: 'daily' },
+          { label: 'Cada semana', value: 'weekly' },
+        ],
+        admin: { description: 'La guía lo dice en su cabecera: «Diaria» o «Semanal».' },
+      },
+      {
         name: 'prerequisites',
         label: 'Prerrequisitos',
         type: 'relationship',

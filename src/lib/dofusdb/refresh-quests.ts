@@ -246,6 +246,7 @@ function storedFields(doc: Quest) {
     levelMax: doc.levelMax ?? null,
     categoryId: doc.categoryId ?? null,
     startCriterion: doc.startCriterion ?? null,
+    repeats: doc.repeats ?? null,
     startPositions: (doc.startPositions ?? []).map((position) => ({
       npcId: position.npcId ?? null,
       npcName: position.npcName ?? null,

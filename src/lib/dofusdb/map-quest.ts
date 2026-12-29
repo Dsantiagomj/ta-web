@@ -106,6 +106,12 @@ function prerequisites(raw: RawQuest): number[] {
   return [...unique]
 }
 
+// Las ofrendas del Almanax (3) y las que no dicen cada cuánto (-1) no llevan etiqueta.
+const REPEATS = new Map<number, 'daily' | 'weekly'>([
+  [1, 'daily'],
+  [2, 'weekly'],
+])
+
 /** Convierte una misión de DofusDB en los datos de la colección quests. Nunca falla por una búsqueda que falta. */
 export function mapQuest(raw: RawQuest, lookups: QuestLookups): MappedQuest {
   const startPositions = (raw.startPosition ?? []).flatMap((position) => {
@@ -135,6 +141,7 @@ export function mapQuest(raw: RawQuest, lookups: QuestLookups): MappedQuest {
     levelMax: raw.levelMax ?? null,
     categoryId: raw.categoryId ?? null,
     startCriterion: raw.startCriterion || null,
+    repeats: REPEATS.get(raw.repeatType ?? 0) ?? null,
     startPositions,
     zone: questZone(raw, lookups),
     achievement: lookups.achievements.get(raw.id) ?? null,

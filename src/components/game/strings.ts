@@ -26,6 +26,7 @@ export const gameStrings = {
     level: (level: number) => `Nivel ${level}`,
     achievement: (position: number, total: number) => `Misión ${position} de ${total}`,
     separator: ' - ',
+    repeats: { daily: 'Diaria', weekly: 'Semanal' },
     giver: 'Empieza con ',
     prerequisites: 'Prerrequisitos',
     needs: 'Necesitarás',

@@ -152,6 +152,15 @@ describe('questHeaderProps', () => {
     })
   })
 
+  it('la misión diaria o semanal lo dice con el dato del juego', () => {
+    const daily = {
+      ...withData,
+      quest: { ...(withData.quest as object), repeats: 'daily' },
+    } as typeof withData
+    expect(questHeaderProps(daily, []).meta.repeats).toBe('daily')
+    expect(questHeaderProps(withData, []).meta).not.toHaveProperty('repeats')
+  })
+
   it('sin zona ni logro, solo el nivel; sin misión, nada', () => {
     expect(questHeaderProps(guide, []).meta).toEqual({ level: 20 })
     expect(questHeaderProps({ ...guide, quest: null }, []).meta).toEqual({})
