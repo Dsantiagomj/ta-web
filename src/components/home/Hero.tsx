@@ -3,6 +3,7 @@ import { ArrowIcon, CloseIcon, SearchIcon } from '@/components/site/icons'
 import { Picture } from '@/components/ui/Picture'
 import { NOTICE_CLOSED_KEY } from '@/lib/browser-storage/keys'
 import { indexTextDefaults, type IndexTexts } from '@/lib/site-copy/defaults'
+import type { WellRead } from '@/lib/achievements/world'
 import { type HomeNotice, noticeClosedStyle } from '@/lib/site-copy/notice'
 
 import { TORRE_ASK } from './art'
@@ -10,11 +11,15 @@ import { type Card, Deal } from './deal/Deal'
 import { HERO_SEARCH_ID } from './hero-search-strings'
 import { HeroSearch } from './HeroSearch'
 import { NoticeClose } from './NoticeClose'
+import { wellReadArt } from './scene-art'
+import { SceneImg } from './SceneImg'
 import { homeStrings as s } from './strings'
+import type { WellReadSlug } from './well-read'
 
 /**
  * El hero de la portada (DESIGN.md, Home): el nombre con lo que es, una frase, y Torre que
- * pregunta qué misión estás haciendo sobre la búsqueda de misiones. Detrás, el hipermago con una
+ * pregunta qué misión estás haciendo sobre la búsqueda de misiones, que es la carta de arriba de
+ * un mazo (prototipo ta-prototipos/buscador-carta), y las muy leídas. Detrás, el hipermago con una
  * carta por cada cosa de la portada (Deal). Sin JavaScript, la búsqueda manda el texto a /buscar.
  * Los textos son de «Portada e índices». Si Torre tiene un aviso activo, va en un bocadillo suyo
  * sobre la pregunta (NoticeBubble). El cielo del escenario es de noche o de día, según el modo.
@@ -22,10 +27,12 @@ import { homeStrings as s } from './strings'
 export function Hero({
   texts = indexTextDefaults.home,
   notice = null,
+  wellRead = [],
   cards = [],
 }: {
   texts?: IndexTexts['home']
   notice?: HomeNotice | null
+  wellRead?: readonly WellRead<WellReadSlug>[]
   cards?: readonly Card[]
 }) {
   return (
@@ -60,18 +67,52 @@ export function Hero({
                 </label>
               </p>
             </div>
-            <HeroSearch
-              icon={<SearchIcon className="ask__icon" />}
-              arrow={<ArrowIcon className="ask__arrow" />}
-            />
+            <div className="ask__deck">
+              <span className="ask__pile" aria-hidden="true">
+                <i />
+                <i />
+              </span>
+              <HeroSearch
+                icon={<SearchIcon className="ask__icon" />}
+                arrow={<ArrowIcon className="ask__arrow" />}
+              />
+            </div>
             <p className="sr-only" id={`${HERO_SEARCH_ID}-ayuda`}>
               {s.searchHelp}
             </p>
           </form>
+          {wellRead.length > 0 && <WellReadCards guides={wellRead} />}
         </div>
       </div>
       <Deal cards={cards} />
     </section>
+  )
+}
+
+/** Las muy leídas, en el hueco bajo la búsqueda: solo en ventanas donde caben (base.css, .ask-rec). */
+function WellReadCards({ guides }: { guides: readonly WellRead<WellReadSlug>[] }) {
+  return (
+    <nav className="ask-rec" aria-labelledby="h-muy-leidas">
+      <p className="ask-rec__t" id="h-muy-leidas">
+        {s.wellRead}
+      </p>
+      <ul className="ask-rec__list" role="list">
+        {guides.map(({ slug, title, zone }) => (
+          <li key={slug}>
+            <a href={`/${slug}`}>
+              <span className="ask-rec__face">
+                <span className="ask-rec__art">
+                  <SceneImg art={wellReadArt(slug)} />
+                </span>
+                <span className="ask-rec__txt">
+                  <b>{title}</b> {zone && <small>{zone}</small>}
+                </span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   )
 }
 

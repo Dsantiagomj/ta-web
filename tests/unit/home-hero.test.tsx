@@ -60,6 +60,13 @@ describe('el hero de la portada', () => {
     expect(markup).toMatch(/<p class="sr-only" role="status"><\/p>/)
   })
 
+  // La carta de arriba de un mazo tumbado (prototipo ta-prototipos/buscador-carta).
+  it('bajo la barra asoman dos dorsos, solo de adorno', () => {
+    expect(hero()).toMatch(
+      /<div class="ask__deck"><span class="ask__pile" aria-hidden="true"><i><\/i><i><\/i><\/span><div class="ask__field"/,
+    )
+  })
+
   it('sigue el tema y el modo de la página: el cielo es de noche o de día', () => {
     expect(hero()).not.toMatch(/data-(theme|mode)/)
   })
@@ -191,6 +198,36 @@ describe('las cartas del hero', () => {
       expect(loop).toBeGreaterThan(0)
       expect(loop * delay.reduce((sum, each) => sum + each, 0)).toBeLessThan(5000)
     }
+  })
+})
+
+describe('las misiones muy leídas del hero', () => {
+  const wellRead = [
+    { slug: 'aqui-huele-a-gas', title: 'Aquí huele a gas', zone: 'Astrub' },
+    { slug: 'los-monologos-de-la-vacuna', title: 'Los monólogos de la vacuna' },
+  ] as const
+
+  it('van tras la búsqueda, cada una con su enlace, su zona y el dibujo de su sitio', () => {
+    const markup = renderToStaticMarkup(<Hero wellRead={wellRead} />)
+    const nav = markup.match(/<nav class="ask-rec"[\s\S]*?<\/nav>/)?.[0] ?? ''
+    expect(nav).toContain('aria-labelledby="h-muy-leidas"')
+    expect(nav).toContain('id="h-muy-leidas">Muy leídas ahora</p>')
+    expect([...nav.matchAll(/<a [^>]*href="([^"]+)"/g)].map((match) => match[1])).toEqual([
+      '/aqui-huele-a-gas',
+      '/los-monologos-de-la-vacuna',
+    ])
+    expect(nav).toContain('<b>Aquí huele a gas</b> <small>Astrub</small>')
+    expect(nav.match(/<small>/g)).toHaveLength(1)
+    // Decorativo y sin prisa: la imagen principal es el templo.
+    expect(nav).toMatch(
+      /<img alt=""[^>]*src="\/img\/inicio\/leida-aqui-huele-a-gas\.avif"[^>]*loading="lazy"/,
+    )
+    expect(markup.indexOf('</form>')).toBeLessThan(markup.indexOf('ask-rec'))
+    expect(markup.indexOf('ask-rec')).toBeLessThan(markup.indexOf('class="deal"'))
+  })
+
+  it('sin ninguna publicada no hay ni título', () => {
+    expect(hero()).not.toContain('ask-rec')
   })
 })
 

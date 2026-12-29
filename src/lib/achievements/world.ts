@@ -13,21 +13,44 @@ export interface WorldZone {
   guides: { title: string; slug: string }[]
 }
 
+/** Una de las misiones muy leídas del hero (src/components/home/well-read.ts). */
+export interface WellRead<Slug extends string = string> {
+  slug: Slug
+  title: string
+  zone?: string
+}
+
+type Sections = Pick<IndexView, 'sections'>
+
+/** Las zonas publicadas, por su ancla. */
+const openZones = (view: Sections) =>
+  new Map(
+    view.sections.flatMap(({ zones }) =>
+      zones.flatMap((zone) => (zone.off ? [] : [[zone.anchor, zone] as const])),
+    ),
+  )
+
+/** Los títulos de las misiones pedidas que están publicadas, por su slug. */
+function titlesOf(slugs: readonly string[], guides: readonly GuideIndexRow[]) {
+  const wanted = new Set(slugs)
+  return new Map(
+    guides.flatMap(([title, slug]) => (wanted.has(slug) ? [[slug, title] as const] : [])),
+  )
+}
+
 export function worldZones(
   picks: readonly { anchor: string; guides: readonly string[] }[],
-  view: Pick<IndexView, 'sections'>,
+  view: Sections,
   guides: readonly GuideIndexRow[],
 ): WorldZone[] {
-  const zones = new Map(
-    view.sections.flatMap(({ zones: list }) => list.map((zone) => [zone.anchor, zone] as const)),
-  )
-  const wanted = new Set(picks.flatMap((pick) => pick.guides))
-  const titles = new Map(
-    guides.flatMap(([title, slug]) => (wanted.has(slug) ? [[slug, title] as const] : [])),
+  const zones = openZones(view)
+  const titles = titlesOf(
+    picks.flatMap((pick) => pick.guides),
+    guides,
   )
   return picks.flatMap(({ anchor, guides: slugs }) => {
     const zone = zones.get(anchor)
-    if (!zone || zone.off) return []
+    if (!zone) return []
     return {
       anchor,
       name: zone.name,
@@ -37,5 +60,22 @@ export function worldZones(
         return title ? [{ title, slug }] : []
       }),
     }
+  })
+}
+
+export function wellReadGuides<Slug extends string>(
+  picks: readonly { slug: Slug; anchor: string }[],
+  view: Sections,
+  guides: readonly GuideIndexRow[],
+): WellRead<Slug>[] {
+  const zones = openZones(view)
+  const titles = titlesOf(
+    picks.map(({ slug }) => slug),
+    guides,
+  )
+  return picks.flatMap(({ slug, anchor }) => {
+    const title = titles.get(slug)
+    const zone = zones.get(anchor)?.name
+    return title ? [{ slug, title, ...(zone && { zone }) }] : []
   })
 }

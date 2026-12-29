@@ -9,6 +9,7 @@ export const homeStrings = {
   searchForm: 'Buscar una misión',
   searchHelp:
     'Escribe al menos 2 letras; las flechas recorren las misiones e Intro abre la elegida.',
+  wellRead: 'Muy leídas ahora',
   notice: {
     label: 'Aviso de Torre',
     close: 'Cerrar el aviso',

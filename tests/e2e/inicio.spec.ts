@@ -1,10 +1,11 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
+import { computedContrast } from './colors.ts'
 import { expectFilledButton } from './filled-button.ts'
 import { openHome, wakeHome } from './fixtures/portada.ts'
 import { seedChecklists } from './seed/checklists.ts'
-import { seedGuide } from './seed/guides.ts'
+import { seedGuide, sharedDungeonGuide } from './seed/guides.ts'
 import { seedPages } from './seed/pages.ts'
 
 // La portada (DESIGN.md, Layout: Home) y su búsqueda de misiones, un combobox con lista
@@ -50,6 +51,36 @@ test.describe('portada', () => {
       .toMatch(/templo-(\d+|movil)\.avif$/)
   })
 
+  test('«Muy leídas ahora»: la carta de una misión publicada lleva a su guía', async ({ page }) => {
+    await openHome(page)
+    const cards = page.getByRole('navigation', { name: 'Muy leídas ahora' })
+    await expect(cards.getByRole('link')).toHaveText([`${sharedDungeonGuide.title} Astrub`])
+    await cards.getByRole('link').click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(sharedDungeonGuide.title)
+  })
+
+  // axe no mide estos textos: la carta va girada y con el marco encima.
+  for (const mode of ['dark', 'light']) {
+    test(`«Muy leídas ahora»: el título y la zona se leen sobre la carta en ${mode}`, async ({
+      page,
+    }) => {
+      await page.context().addCookies([{ name: 'ta-mode', value: mode, url: 'http://localhost' }])
+      await openHome(page)
+      await expect(page.locator('html')).toHaveAttribute('data-mode', mode)
+      const { paper, inks } = await page
+        .locator('.ask-rec__face')
+        .first()
+        .evaluate((face) => ({
+          paper: getComputedStyle(face).backgroundColor,
+          inks: [...face.querySelectorAll('b, small')].map((node) => getComputedStyle(node).color),
+        }))
+      expect(inks).toHaveLength(2)
+      for (const ink of inks) {
+        expect(computedContrast(ink, paper), `${ink} sobre ${paper}`).toBeGreaterThanOrEqual(4.5)
+      }
+    })
+  }
+
   test('las cartas: el botón baja a la mesa y cada una lleva a su sección', async ({ page }) => {
     await openHome(page)
     const cards = page.getByRole('navigation', { name: '¿Por dónde empiezas?' })
@@ -61,15 +92,15 @@ test.describe('portada', () => {
     await expect(page.getByRole('heading', { name: 'Todas las guías' }).first()).toBeInViewport()
   })
 
-  test('«Buscar» es el botón relleno, en mayúsculas y de 3rem de alto', async ({ page }) => {
+  test('«Buscar» es el botón relleno, en mayúsculas y del alto del dibujo de la carta', async ({
+    page,
+  }) => {
     await openHome(page)
     const go = page.locator('.ask__go')
     await expect(go).toHaveCSS('text-transform', 'uppercase')
-    const rem = await page.evaluate(() =>
-      parseFloat(getComputedStyle(document.documentElement).fontSize),
-    )
-    expect((await go.boundingBox())!.height / rem).toBeCloseTo(3)
-    await expectFilledButton(go)
+    const art = (await page.locator('.ask__icon').boundingBox())!
+    expect((await go.boundingBox())!.height).toBeCloseTo(art.height)
+    await expectFilledButton(go, { radius: 0.5 })
   })
 
   test('no pide el índice al cargar, sino al enfocar el campo', async ({ page }) => {
@@ -455,19 +486,20 @@ test.describe('portada en el móvil', () => {
   })
 })
 
-test('a 1024px el texto de ayuda del buscador cabe entero', async ({ page }) => {
-  await page.setViewportSize({ width: 1024, height: 800 })
-  await page.goto('/')
-  // Con las fuentes ya puestas: el ancho del botón y el del texto dependen de ellas.
-  await page.evaluate(() => document.fonts.ready)
-  const [text, room] = await page.locator('.ask__in').evaluate((input: HTMLInputElement) => {
-    const s = getComputedStyle(input)
-    const canvas = document.createElement('canvas').getContext('2d')!
-    canvas.font = `500 ${s.fontSize} ${s.fontFamily}`
-    return [canvas.measureText(input.placeholder).width, input.clientWidth]
+for (const width of [320, 390, 1024])
+  test(`a ${width}px el texto de ayuda del buscador cabe entero`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/')
+    // Con las fuentes ya puestas: el ancho del botón y el del texto dependen de ellas.
+    await page.evaluate(() => document.fonts.ready)
+    const [text, room] = await page.locator('.ask__in').evaluate((input: HTMLInputElement) => {
+      const s = getComputedStyle(input)
+      const canvas = document.createElement('canvas').getContext('2d')!
+      canvas.font = `500 ${s.fontSize} ${s.fontFamily}`
+      return [canvas.measureText(input.placeholder).width, input.clientWidth]
+    })
+    expect(text).toBeLessThanOrEqual(room)
   })
-  expect(text).toBeLessThanOrEqual(room)
-})
 
 test.describe('portada: las secciones', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
@@ -485,6 +517,8 @@ test.describe('portada: las secciones', () => {
       'Dofus Nebuloso',
     ])
     await expect(section.getByRole('tabpanel')).toHaveCount(1)
+    // Arranca al acercarse: con las «Muy leídas ahora» en el hero, queda más abajo.
+    await section.scrollIntoViewIfNeeded()
     await expect(section).toHaveAttribute('data-started', '')
     const hielos = section.getByRole('tabpanel', { name: 'Dofus de los Hielos' })
     await tabs.nth(1).click()

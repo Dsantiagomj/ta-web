@@ -50,7 +50,7 @@ export const generateStaticParams = noStaticIndex
  */
 export default async function HomePage({ params }: { params: IndexParams }) {
   await onlyIndex(params)
-  const [lineup, world, { home }, settings, nav, live] = await Promise.all([
+  const [lineup, { zones, wellRead }, { home }, settings, nav, live] = await Promise.all([
     loadHomeLineup(),
     loadHomeWorld(),
     loadIndexTexts(),
@@ -66,7 +66,7 @@ export default async function HomePage({ params }: { params: IndexParams }) {
   const cards = [
     ...(LINEUP.some(({ slug }) => lineup[slug]) ? (['lineup'] as const) : []),
     ...openTools(open).map(({ key }) => key),
-    ...(world.length ? (['world'] as const) : []),
+    ...(zones.length ? (['world'] as const) : []),
   ]
   return (
     <main id="contenido" className="home">
@@ -79,12 +79,17 @@ export default async function HomePage({ params }: { params: IndexParams }) {
         })}
       />
       <LiveStrip live={live} twitch={socials.twitch} />
-      <Hero texts={home} notice={visibleNotice(settings.notice, new Date())} cards={cards} />
+      <Hero
+        texts={home}
+        notice={visibleNotice(settings.notice, new Date())}
+        wellRead={wellRead}
+        cards={cards}
+      />
       <DealRest back={cards.length > 0}>
         <Lineup sheets={lineup} texts={home.checklists} />
         <Tools {...open} />
         {open.planner && <Perks />}
-        <World zones={world} sections={nav.sections} dofusText={home.areas.dofusText} />
+        <World zones={zones} sections={nav.sections} dofusText={home.areas.dofusText} />
         <GuideTour texts={home.tour} />
         {open.planner && <SignUp />}
         <Author live={live} texts={home.author} socials={socials} />

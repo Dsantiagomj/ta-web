@@ -1,6 +1,7 @@
 // El arte de las escenas de la portada (scripts/build-home-scenes.ts), con el tamaño de cada
 // archivo para reservar su sitio. Solo AVIF: es arte decorativo, debajo de la primera pantalla.
 
+import { WELL_READ, type WellReadSlug } from './well-read'
 import { OWN_MAPS, WORLD_VIEWS } from './world/views'
 import { WORLD_ZONES } from './world/zones'
 
@@ -151,6 +152,13 @@ export const cardArt = (card: (typeof CARDS)[number]): SceneArt => ({
   height: 528,
 })
 
+/** El sitio de cada misión muy leída del hero, al doble de como se ve (.ask-rec__art). */
+export const wellReadArt = (slug: WellReadSlug): SceneArt => ({
+  src: file(`leida-${slug}`),
+  width: 200,
+  height: 168,
+})
+
 /** Las capturas de «El receptáculo de los Dofus», la guía de los ejemplos: su alto a 800. */
 const SHOTS = { receptaculo: 564, taberna: 468 } as const
 export type GuideShot = keyof typeof SHOTS
@@ -189,6 +197,7 @@ export const SCENE_ART = [
   zaapArt,
   heroMage,
   ...CARDS.map(cardArt),
+  ...WELL_READ.map(({ slug }) => wellReadArt(slug)),
   ...LANDSCAPES.map(landscape),
   ...(Object.keys(NPCS) as Npc[]).map(npc),
   ...(Object.keys(PLACES) as Place[]).map(placeArt),

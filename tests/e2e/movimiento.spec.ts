@@ -362,6 +362,7 @@ test.describe('guía', () => {
 test.describe('portada', () => {
   test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' })
 
+  // Sale de debajo de la carta: se desliza y el recorte lo tapa hasta el borde de ella.
   test('el panel de resultados de la búsqueda entra y sale con transición', async ({ page }) => {
     await page.goto('/')
     const field = page.getByRole('combobox', { name: '¿Qué misión estás haciendo?' })
@@ -373,7 +374,7 @@ test.describe('portada', () => {
     await page.keyboard.press('Escape')
     await expect(panel).toBeHidden()
     const seen = await transitions(panel)
-    expect(seen.filter((t) => t === 'cbx:opacity').length).toBeGreaterThanOrEqual(2)
+    expect(seen.filter((t) => t === 'cbx:translate').length).toBeGreaterThanOrEqual(2)
     expect(seen).toContain('cbx:display')
   })
 })
