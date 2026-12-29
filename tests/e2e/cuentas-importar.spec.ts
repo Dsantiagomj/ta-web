@@ -117,13 +117,13 @@ test('con Premium, después del primer personaje se ofrece importar; «Más tard
   await expect(page).toHaveURL(/\/guardadas$/)
 
   await page.goto(offer)
-  await page.getByRole('link', { name: 'Importar desde Dofus' }).click()
+  await page.getByRole('main').getByRole('link', { name: 'Importar desde Dofus' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Importar desde Dofus')
   await expect(page.locator('.imp-who')).toContainText('Aria')
   await expect(page.getByRole('link', { name: 'Más tarde' })).toHaveAttribute('href', '/guardadas')
 
   await page.goto('/cuenta/personaje')
-  await page.getByRole('link', { name: 'Importar desde Dofus' }).click()
+  await page.getByRole('main').getByRole('link', { name: 'Importar desde Dofus' }).click()
   await expect(page).toHaveURL(/\/cuenta\/importar$/)
   await context.close()
 })

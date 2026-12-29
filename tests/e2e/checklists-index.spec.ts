@@ -206,6 +206,11 @@ test.describe('índice de las checklists', () => {
     })
     try {
       const page = await context.newPage()
+      // El zaap llega tarde, como con la red del móvil.
+      await page.route('**/img/inicio/zaap-*.avif', async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 1000))
+        await route.continue()
+      })
       await page.addInitScript(() => {
         const w = window as unknown as { lcp: Element[] }
         w.lcp = []
@@ -218,6 +223,8 @@ test.describe('índice de las checklists', () => {
       await page.goto('/checklists', { waitUntil: 'networkidle' })
       const face = page.locator('footer .ft-torre__face')
       await expect(face).toHaveJSProperty('complete', true)
+      // Con su fundido acabado: si contara, ya sería el último.
+      await expect(page.locator('.hand__map')).toHaveCSS('opacity', '1')
       const last = await page.evaluate(() => {
         const lcp = (window as unknown as { lcp: Element[] }).lcp
         const element = lcp.at(-1)

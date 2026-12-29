@@ -42,6 +42,7 @@ export function Hand({ id, cards }: { id: string; cards: HandCard[] }) {
             height={zaapArt.height}
             alt=""
             loading="lazy"
+            fetchPriority="low"
             suppressHydrationWarning
           />
           <i className="hand__light" />
