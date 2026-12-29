@@ -16,7 +16,7 @@ import { pageSection } from '@/components/site/nav'
 import { placeSeo } from '@/components/site/place-seo'
 import { cachedList } from '@/lib/site/cached-read'
 import { DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
-import { dofusIndexView } from '@/lib/dofus-guides/index-view'
+import { dofusCards } from '@/lib/dofus-guides/cards'
 import { readDofusList } from '@/lib/dofus-guides/queries'
 import { membersEnabled } from '@/lib/members/flags'
 import { currentAccount } from '@/lib/members/require-member'
@@ -36,10 +36,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // Las tarjetas de las guías publicadas, con la etiqueta de las guías de Dofus.
-const readCards = cachedList('planner-cards', [DOFUS_GUIDES_TAG], async (payload) => {
-  const view = dofusIndexView(await readDofusList(payload))
-  return view.cards.filter((card) => card.href)
-})
+const readCards = cachedList('planner-cards', [DOFUS_GUIDES_TAG], async (payload) =>
+  dofusCards(await readDofusList(payload)),
+)
 
 export default async function PlannerPage() {
   if (!membersEnabled(process.env)) notFound()
