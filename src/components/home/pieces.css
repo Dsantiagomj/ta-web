@@ -56,6 +56,14 @@
   scale: 0.97;
 }
 
+/* Un botón y, a su lado, el camino secundario. */
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+}
+
 /* La casilla marcada de los dibujos: no es un control. */
 .home-tick {
   display: grid;

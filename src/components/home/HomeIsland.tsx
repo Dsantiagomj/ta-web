@@ -6,6 +6,7 @@ import { useEffect } from 'react'
 const SECTIONS: Record<string, () => Promise<{ start: (section: HTMLElement) => () => void }>> = {
   lineup: () => import('./lineup/lineup-ui'),
   tools: () => import('./tools/tools-ui'),
+  perks: () => import('./perks/perks-ui'),
 }
 
 /**

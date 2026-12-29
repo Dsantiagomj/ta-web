@@ -201,6 +201,62 @@ export const homeStrings = {
       more: 'y 10 más',
     },
   },
+  perks: {
+    title: 'Juega con Premium',
+    lead: 'Más personajes, la web sin anuncios y herramientas para avanzar más rápido. Y una forma de apoyar el trabajo de Torre.',
+    see: 'Ver Premium',
+    signUp: 'Crear cuenta gratis',
+    free: 'Las guías y las checklists siguen siendo gratis.',
+    /** Lo mismo para quien ya lo tiene. */
+    mine: {
+      title: 'Tu Premium',
+      lead: 'Todo esto ya lo tienes en tu cuenta.',
+      go: 'Abrir el planificador',
+    },
+    compare: {
+      label: 'Comparar la web gratis y con Premium',
+      free: 'Gratis',
+      premium: 'Premium',
+      ad: 'Anuncio',
+      resume: ['Ibas por el paso 5', 'Seguir'],
+      guide: 'El receptáculo de los Dofus',
+      step: ['Habla con ', 'Chonayu', ' en la taberna del Fermenté.'],
+      window: ['Encima del juego', 'Paso 5 de 21', 'Pídele una pinta del visionario.'],
+      character: 'Tu personaje',
+      team: 'Mi equipo',
+      /** El reparto es un ejemplo. */
+      alone: [{ face: 'hipermago-hombre', name: 'Hipermago', state: 'Uno solo', done: false }],
+      crew: [
+        { face: 'hipermago-hombre', name: 'Hipermago', state: 'Paso 5', done: false },
+        { face: 'xelor-mujer', name: 'Xelor', state: 'Hecha', done: true },
+        { face: 'ocra-mujer', name: 'Ocra', state: 'Le falta', done: false },
+        { face: 'yopuka-hombre', name: 'Yopuka', state: 'Hecha', done: true },
+      ],
+      shopping: 'Lista de compras',
+      buy: ['Zanahowia', '2'],
+    },
+    list: [
+      ['Sin anuncios', 'En ninguna página, en todos tus dispositivos.'],
+      [
+        'Todos tus personajes',
+        'Cada uno con su progreso, y Mi equipo te dice qué le falta a cada cual.',
+      ],
+      [
+        'Guía encima del juego',
+        'Los pasos y las coordenadas en una ventana que flota sobre Dofus.',
+      ],
+      ['Planificador de Dofus', 'Solo lo que te falta, en orden y agrupado por zona.'],
+      ['Importar desde Dofus', 'Sube capturas de tus misiones terminadas y quedan marcadas.'],
+      ['Seguir donde ibas', 'Vuelves a la guía o checklist que dejaste, en el paso exacto.'],
+    ],
+    themes: {
+      title: 'Temas de Premium.',
+      try: 'Pruébalos en esta página.',
+      pick: 'Elige el tuyo.',
+      label: 'Probar un tema',
+      yours: 'El tuyo',
+    },
+  },
   tour: {
     caption: 'Así se ve la guía de la misión Seis pies bajo tierra',
     guide: 'Seis pies bajo tierra',
