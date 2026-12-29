@@ -123,7 +123,7 @@ Components that can sit in different widths (cards in a side column, the checkli
 - On the achievement page the sheet is pinned to the right gutter and the quest column takes the rest. The previous and next cards stop at `--width-guide`.
 - Index grids gain columns instead of stretching cards. The metalogros tiles and the Dofus cards fill the row with `auto-fill` (Dofus cards at least 208px from 1280px, five per row at 1440px as before), and the checklist posters (216px at most) start at the left gutter.
 - An open checklist step fills its panel; only its quest rows and its text stop at `--width-guide`, so a quest row keeps its coordinates next to its name.
-- From 1600px the footer columns and the home's hero and tour stop at the widths they had when pages were 1400px wide, and spread with `justify-content: space-between`. Their right column meets the right gutter, like the header's buttons.
+- From 1600px the home's hero and tour stop at the widths they had when pages were 1400px wide, and spread with `justify-content: space-between`. Their right column meets the right gutter, like the header's buttons.
 - Hero and intro paragraphs keep their reading measure (62ch, or 760px) at the left.
 
 Side gutters (`--gutter`, `src/styles/theme.css`): 16px under 640px, 24px up to 1024px, and from 1024px 5 percent of the viewport between 3rem and 8rem (`clamp(3rem, 5vw, 8rem)`, 52.8px to 140.8px with the 110 percent root): 52.8px at 1024px, 72px at 1440px, 86.4px at 1728px, 96px at 1920px, 128px at 2560px. Until 2026-11-17 they stayed at 52.8px on every desktop, and wide screens looked glued to the edges.

@@ -915,61 +915,17 @@
   }
 }
 
-/* ---------- el pie en la portada: sin la columna de Torre ni «Sigue a Torre» ----------
-   «Las guías son de Torre» está justo encima. Las tarjetas de la comunidad guardan el ancho
-   que tienen en el pie de tres columnas, con el icono más pequeño. */
-body:has(main.home) .ft-torre,
-body:has(main.home) .ft-com .ft-h3,
-body:has(main.home) .ft-com .slots {
+/* El pie en la portada va sin Torre: «Las guías son de Torre» ya lo cuenta. */
+body:has(main.home) .ft-torre {
   display: none;
 }
 
-@media (min-width: 48rem) {
-  body:has(main.home) .site-ft__in {
-    grid-template-columns: minmax(0, 0.6fr) minmax(0, 1fr);
-  }
+/* Su corte en diagonal entra en el mapa, que llega hasta abajo. */
+body:has(main.home) .site-ft {
+  margin-top: -4vw;
 }
 
-@media (min-width: 70rem) {
-  body:has(main.home) .site-ft__in {
-    grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr);
-    gap: 3rem;
-  }
-}
-
-body:has(main.home) .ft-com {
-  justify-items: start;
-}
-
-body:has(main.home) .ft-join,
-body:has(main.home) .ft-kofi {
-  width: 100%;
-  max-width: 24rem;
-  min-height: 0;
-}
-
-body:has(main.home) .ft-join {
-  gap: 0.75rem;
-  padding: 0.375rem 0.875rem 0.375rem 0.375rem;
-}
-
-body:has(main.home) .ft-join__i {
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 0.625rem;
-}
-
-body:has(main.home) .ft-join__i svg {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-body:has(main.home) .ft-kofi {
-  gap: 0.75rem;
-  padding: 0.5rem 0.875rem;
-}
-
-body:has(main.home) .ft-kofi > svg {
-  width: 1.5rem;
-  height: 1.5rem;
+/* El Ko-fi flotante se aparca encima del pie, así que sube lo mismo. */
+body:has(main.home) .kofi-dock {
+  margin-block: -4vw 4vw;
 }

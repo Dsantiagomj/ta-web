@@ -90,13 +90,19 @@ export const siteShellStrings = {
   // Los textos del pie que son de Torre (su frase, los directos, Discord, Ko-fi y el aviso)
   // están en «Ajustes del sitio» (src/lib/site-copy/defaults.ts); aquí, los rótulos.
   footer: {
+    title: '¿A dónde vas ahora?',
+    /** Las cartas del pie (hand/cards.ts); las de una sección llevan el nombre que le da Torre. */
+    cards: {
+      misiones: 'Zona por zona.',
+      dofus: 'Cómo conseguir cada uno.',
+      checklists: 'Tus misiones en orden.',
+      almanax: 'La ofrenda de hoy.',
+      clases: 'La guía de cada una.',
+      mazmorras: 'Jefe por jefe.',
+    },
     torre: 'Torre',
-    explore: 'Explorar',
-    planner: 'Planificador',
     premium: 'Premium',
     news: 'Novedades',
-    community: 'Comunidad',
-    follow: 'Sigue a Torre',
     up: 'Volver arriba',
     legal: 'Legal',
     copyright: (year: number, name: string) => `© ${year} ${name}`,

@@ -42,17 +42,36 @@ test('Comunidad lleva al Tablero y al Intercambio de almas, también desde el pi
     await expect(card).toHaveAttribute('href', href)
     await expect(footer.getByRole('link', { name })).toHaveAttribute('href', href)
   }
-  // Con las cuentas encendidas, el Planificador sale en Explorar tras las checklists.
-  await expect(footer.getByRole('navigation', { name: 'Explorar' }).getByRole('link')).toHaveText([
-    'Misiones y logros',
-    'Dofus',
-    'Checklists',
-    'Planificador',
-    'Juegos',
-    'Almanax',
-    'Premium',
-    'Novedades',
+  // Con las cuentas encendidas, la mano de cartas lleva también lo que las necesita.
+  const cards = footer.getByRole('navigation', { name: '¿A dónde vas ahora?' })
+  expect(
+    await cards.locator('a').evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
+  ).toEqual([
+    '/metalogros',
+    '/guias-dofus',
+    '/checklists',
+    '/almanax',
+    '/planificador',
+    '/juegos',
+    '/tablero',
+    '/intercambios',
+    '/#t-overlay',
+    '/#t-import',
   ])
+})
+
+test('las cartas de «Encima del juego» y de la importación abren su pestaña en la portada', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(`${ORIGIN}/novedades`)
+  const card = (name: RegExp) => page.getByRole('contentinfo').getByRole('link', { name })
+  await card(/^Encima del juego/).click()
+  await expect(page).toHaveURL(`${ORIGIN}/#t-overlay`)
+  await expect(page.locator('#tl-overlay')).toHaveAttribute('aria-selected', 'true')
+  // Ya en la portada, sin cargarla otra vez.
+  await card(/^Importar desde Dofus/).click()
+  await expect(page.locator('#tl-import')).toHaveAttribute('aria-selected', 'true')
 })
 
 test('el panel de Dofus lleva al Planificador, por encima de todas las guías', async ({ page }) => {

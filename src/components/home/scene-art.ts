@@ -36,6 +36,7 @@ const LANDSCAPES = [
   'isla-otomai',
   'kerubim',
   'torre',
+  'santuario',
 ] as const
 export type Landscape = (typeof LANDSCAPES)[number]
 
@@ -129,6 +130,8 @@ export const heroLoop = {
 /** El Templo Celeste, detrás del hipermago del hero, y el sitio que pinta cada carta. */
 export const temple = wide('templo', 900, 1710, 912)
 export const templePhone: SceneArt = { src: file('templo-movil'), width: 900, height: 480 }
+/** La plaza del zaap de Astrub, detrás de las cartas del pie (scripts/build-site-places.ts). */
+export const zaapArt = wide('zaap', 1000, 1910, 905)
 const CARDS = [
   'lineup',
   'planner',
@@ -138,6 +141,9 @@ const CARDS = [
   'trades',
   'import',
   'world',
+  // Las dos que solo salen en el pie (scripts/build-site-places.ts).
+  'dofus',
+  'almanax',
 ] as const
 export const cardArt = (card: (typeof CARDS)[number]): SceneArt => ({
   src: file(`carta-${card}`),
@@ -180,6 +186,7 @@ export const zoneThumb = (anchor: string): SceneArt => ({
 export const SCENE_ART = [
   temple,
   templePhone,
+  zaapArt,
   heroMage,
   ...CARDS.map(cardArt),
   ...LANDSCAPES.map(landscape),

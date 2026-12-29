@@ -383,7 +383,8 @@
 
 .deal-dock {
   position: absolute;
-  inset: 8rem auto 0 calc(var(--frame-pad) + env(safe-area-inset-left, 0px));
+  /* Abajo, los 4vw que el corte del pie sube sobre la portada (base.css). */
+  inset: 8rem auto 4vw calc(var(--frame-pad) + env(safe-area-inset-left, 0px));
   z-index: var(--z-float);
   pointer-events: none;
 }
