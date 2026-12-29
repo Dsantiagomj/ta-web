@@ -9,8 +9,8 @@ import type { IndexAchievement, IndexZone } from '@/lib/achievements/metalogros'
 import type { AchievementNeeds, GroupItem, QuestCard, QuestPath } from '@/lib/achievements/page'
 import { ASTRUB, CROCANTERIA, KROSMOZ, MERIANA } from '@/components/home/art'
 import type { ChecklistEntry, ChecklistTeaser } from '@/lib/checklists/list'
-import { eggLine } from '@/lib/dofus-guides/egg-line'
-import type { DofusCard } from '@/lib/dofus-guides/index-view'
+import type { DofusIndexView } from '@/lib/dofus-guides/index-view'
+import { dofusPlace } from '@/lib/dofus-guides/places'
 import type { DofusGuideView } from '@/lib/dofus-guides/page'
 import type {
   GuideBlock,
@@ -425,32 +425,25 @@ const eggArt = (slug: string): ImageAsset => ({
   height: 128,
 })
 
-/** Tarjetas del índice de las guías de Dofus, como las calcula dofusIndexView. */
-export const dofusCards: DofusCard[] = [
-  {
-    name: 'Dofus Esmeralda',
-    slug: 'dofus-esmeralda',
-    href: '#dofus-esmeralda',
-    disabled: false,
-    egg: eggArt('dofus-esmeralda'),
-    color: '#2ecd68',
-    line: eggLine('#2ecd68'),
-    tag: 'primordial',
-    tagLabel: 'Primordial',
-    meta: ['1 logro', '8 misiones', 'Nivel 100'],
-    search: 'dofus esmeralda',
-  },
-  {
-    name: 'Jyfus',
-    slug: 'jyfus',
-    disabled: true,
-    egg: eggArt('jyfus'),
-    tag: 'event',
-    tagLabel: 'Evento',
-    meta: ['Nivel 20'],
-    search: 'jyfus',
-  },
-]
+/** Un Dofus con guía y otro en camino, como los calcula dofusIndexView. */
+export const dofusIndex: Pick<DofusIndexView, 'dofus' | 'soon'> = {
+  dofus: [
+    {
+      name: 'Dofus Esmeralda',
+      slug: 'dofus-esmeralda',
+      href: '#dofus-esmeralda',
+      color: '#2ecd68',
+      tag: 'primordial',
+      tagLabel: 'Primordial',
+      work: '8 misiones en 1 logro',
+      level: 'Nivel 100',
+      place: dofusPlace('dofus-esmeralda'),
+      steps: { title: 'El guardián de los dragohuevos', steps: [], more: 0 },
+      search: 'dofus esmeralda',
+    },
+  ],
+  soon: [{ name: 'Jyfus', slug: 'jyfus', egg: eggArt('jyfus').src, search: 'jyfus' }],
+}
 
 /**
  * Checklists del índice, como las calcula checklistEntries: la escena y el PNJ son el arte de la

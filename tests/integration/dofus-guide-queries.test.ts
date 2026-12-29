@@ -282,7 +282,7 @@ describe('misiones hechas (QUEST-2)', () => {
   })
 
   it('readDofusSteps: el camino de cada Dofus publicado, sin lo que un visitante no ve', async () => {
-    const steps = await readDofusSteps(payload)
+    const { steps } = await readDofusSteps(payload)
     const list = await readDofusList(payload)
     const id = (slug: string) => list.find((doc) => doc.slug === slug)!.id
     // Un solo logro visible: sus misiones, con la guía de la que ya la tiene, y la suelta aparte.
@@ -378,7 +378,7 @@ describe('la checklist de la guía', () => {
     expect((await readDofusGuide(payload, 'prueba-dq-abisal'))!.checklist).toEqual({
       slug: 'prueba-dq-lista',
     })
-    expect((await readDofusSteps(payload)).get(guide.id)!.checklist).toBe('/prueba-dq-lista')
+    expect((await readDofusSteps(payload)).steps.get(guide.id)!.checklist).toBe('/prueba-dq-lista')
   })
 })
 

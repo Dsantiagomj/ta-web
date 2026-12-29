@@ -1,487 +1,873 @@
-/* El índice /guias-dofus (DESIGN.md, Dofus guides components): tarjetas, buscador y filtros.
-   Va aparte de achievement.css para que la ruta /<slug> (guías, logros y guías de Dofus) no cargue
-   estos estilos: su CSS bloquea el primer pintado. */
+/* El índice /guias-dofus (DESIGN.md, Dofus guides index): el buscador, la escena de un Dofus con el
+   camino de lo que se hace, la galería y los que vienen. Va aparte de achievement.css para que la
+   ruta /<slug> no cargue estos estilos: su CSS bloquea el primer pintado. */
 
-/* A todo el ancho del marco y a la izquierda (DESIGN.md, Layout). */
-.dg-index {
+.dofus-index {
   --color-section: var(--color-sec-dofus);
-  padding: 1.75rem var(--frame-pad) 3.5rem;
+  --egg: var(--color-section);
 }
-@media (min-width: 64rem) {
-  .dg-index {
-    padding-top: 2.5rem;
-  }
+
+/* ---------- el título y el buscador ---------- */
+.dhead {
+  display: grid;
+  gap: 0.625rem 2.5rem;
+  padding: 1.5rem var(--frame-pad) 1.25rem;
 }
-.dg-hero {
-  max-width: 47.5rem;
-}
-.dg-eyebrow {
-  margin: 0 0 0.375rem;
+.dhead__eyebrow {
+  margin: 0 0 0.5rem;
   color: var(--color-accent);
   font: 600 var(--text-sm) / 1.3 var(--font-ui);
 }
-.dg-h1 {
-  margin: 0 0 0.875rem;
+.dhead__h1,
+.dgal__h {
+  margin: 0;
   color: var(--color-ink);
-  font: 700 clamp(2rem, 1.4rem + 2.4vw, 3rem) / 1.02 var(--font-title);
+  font: 700 clamp(2rem, 1.45rem + 2.2vw, 3rem) / 1.02 var(--font-title);
   letter-spacing: 0;
   text-transform: uppercase;
+  text-wrap: balance;
 }
-.dg-lead :where(p) {
-  margin: 0 0 0.75rem;
+.dhead__lead {
+  max-width: 40rem;
   color: var(--color-ink-2);
   font-size: 1rem;
-  line-height: 1.65;
+  line-height: 1.5;
+  text-wrap: pretty;
 }
-
-/* El buscador y los filtros existen solo con JavaScript. */
-.dg-tools {
-  display: none;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1rem;
-  margin: 2rem 0 1.25rem;
+.dhead__lead :where(p) {
+  margin: 0;
 }
-[data-js] .dg-tools {
-  display: flex;
+.dhead__lead :where(p + p) {
+  margin-top: 0.5rem;
 }
-.dg-search {
+/* El buscador y los filtros solo existen con JavaScript. */
+.dhead__q {
   position: relative;
-  flex: 1 1 17.5rem;
-  max-width: 26.25rem;
+  display: none;
+  margin-bottom: 1.25rem;
 }
-.dg-search svg {
+[data-js] .dhead__q {
+  display: block;
+}
+.dhead__q svg {
   position: absolute;
-  top: 50%;
+  top: 0.9375rem;
   left: 1rem;
   width: 1.125rem;
   height: 1.125rem;
   color: var(--color-ink-2);
   pointer-events: none;
-  translate: 0 -50%;
 }
-.dg-search input {
+.dhead__q input {
   width: 100%;
   height: 3rem;
   padding: 0 1rem 0 2.75rem;
-  border-radius: var(--radius-pill);
   border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
   background: var(--color-surface);
   color: var(--color-ink);
   font: 500 1rem var(--font-body);
 }
-.dg-search input::placeholder {
-  color: var(--color-muted);
-}
-.dg-search input:focus-visible {
-  border-color: transparent;
-  outline-offset: 0;
-}
-.dg-count {
-  min-height: 1.4em;
-  margin: 0 0 0 auto;
+.dhead__q input::placeholder {
   color: var(--color-ink-2);
-  font-size: var(--text-sm);
 }
-
-/* Filtros: segmentos iguales, así el indicador activo solo se desplaza. */
-.dg-seg {
-  position: relative;
-  display: inline-grid;
-  grid-auto-columns: 1fr;
-  grid-auto-flow: column;
-  padding: 0.25rem;
-  border-radius: 0.75rem;
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 1px var(--color-line);
-  isolation: isolate;
-}
-.dg-pill {
-  position: relative;
-  z-index: 1;
-  height: 2.5rem;
-  padding: 0 1.125rem;
-  border: 0;
-  border-radius: 0.5rem;
-  background: none;
-  color: var(--color-ink-2);
-  font: 600 var(--text-sm) var(--font-ui);
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    color var(--duration-base) var(--ease-standard),
-    transform var(--duration-press) var(--ease-out);
-}
-.dg-pill:hover {
-  color: var(--color-ink);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .dg-pill:active {
-    transform: scale(0.97);
-  }
-}
-/* El elegido va sobre el indicador, con el relleno de los botones: su tinta. */
-.dg-pill[aria-pressed='true'] {
-  color: var(--color-btn-ink);
-}
-
-.dg-seg__ind {
+.dhead__hint {
   position: absolute;
-  z-index: 0;
-  top: 0.25rem;
-  bottom: 0.25rem;
-  left: 0.25rem;
-  width: calc((100% - 0.5rem) / 3);
-  border-radius: 0.5rem;
-  background: var(--color-btn);
-  /* El relleno no llega a 3:1 sobre la pista en todos los temas (el lima de Amakna claro da
-     1,67): un filete en la tinta de los botones. Donde la tinta se pierde sobre la pista
-     (blanca sobre blanco), el relleno ya pasa de 3:1, así que el borde se ve siempre. */
-  box-shadow: inset 0 0 0 1.5px var(--color-btn-ink);
-  transition: transform var(--duration-base) var(--ease-out);
-}
-.dg-seg[data-count='2'] .dg-seg__ind {
-  width: calc((100% - 0.5rem) / 2);
-}
-.dg-seg:has(.dg-pill:nth-child(2)[aria-pressed='true']) .dg-seg__ind {
-  transform: translateX(100%);
-}
-.dg-seg:has(.dg-pill:nth-child(3)[aria-pressed='true']) .dg-seg__ind {
-  transform: translateX(200%);
-}
-@media (max-width: 30rem) {
-  .dg-seg {
-    width: 100%;
-  }
-  .dg-pill {
-    padding: 0 0.625rem;
-  }
-}
-
-.dg-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.875rem;
-  margin: 1.75rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-[data-js] .dg-grid {
-  margin-top: 0;
-}
-@media (min-width: 40rem) {
-  .dg-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+  inset: calc(100% + 0.125rem) 0 auto 1rem;
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-ink-2);
+  font: 500 0.8125rem/1.4 var(--font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 @media (min-width: 64rem) {
-  .dg-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
+  .dhead {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+    align-items: center;
+  }
+  .dhead__h1 {
+    white-space: nowrap;
+  }
+  .dhead__q {
+    grid-area: 1 / 2 / span 2;
+    margin-bottom: 0;
   }
 }
-/* Desde 80rem, tantas como quepan de 13rem: cinco a 1440px, como cuando la página tenía 75rem,
-   y más en una pantalla ancha, sin estirar las tarjetas. */
 @media (min-width: 80rem) {
-  .dg-grid {
-    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  .dhead {
+    grid-template-columns: auto minmax(16rem, 1fr) minmax(16rem, 22rem);
   }
-}
-.dcard-cell {
-  container-type: inline-size;
-}
-.dcard-cell[hidden] {
-  display: none;
+  .dhead__q {
+    grid-area: 1 / 3;
+  }
 }
 
-/* La tarjeta de un Dofus (Card, tile): toda la tarjeta es el enlace. El borde va en el color de su
-   Dofus aclarado u oscurecido para llegar a 3:1 en cada modo (src/lib/dofus-guides/egg-line.ts);
-   el halo y el brillo, en el color tal cual. */
-.dcard {
-  --card-edge: var(--egg-line-dark, var(--egg, var(--color-section)));
-  --card-glow: var(--egg, var(--color-section));
-  padding: 0.875rem 0.75rem 1rem;
+/* ---------- la escena: un Dofus en su lugar, y el camino hasta él ---------- */
+.dscene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-bg);
+  isolation: isolate;
 }
-[data-mode='light'] .dcard {
-  --card-edge: var(--egg-line-light, var(--egg, var(--color-section)));
-}
-/* El borde y el brillo del color del Dofus, con la sombra que la levanta: una capa que aparece,
-   sin animar la sombra. */
-.dcard::after {
-  content: '';
+.dscene__places,
+.dscene__shade {
   position: absolute;
-  inset: -2px;
-  border-radius: inherit;
-  box-shadow:
-    0 0 0 1px var(--card-edge),
-    0 0 1.5rem color-mix(in srgb, var(--card-glow) 38%, transparent),
-    0 1.125rem 1.75rem -0.5rem rgb(0 0 0 / 0.55);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--duration-slow) var(--ease-standard);
+  inset: 0 0 auto;
+  height: 23rem;
 }
-[data-mode='light'] .dcard::after {
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--card-edge) 80%, var(--color-ink)),
-    0 0 1.25rem color-mix(in srgb, var(--card-glow) 30%, transparent),
-    0 1rem 1.5rem -0.5rem rgb(0 0 0 / 0.22);
+.dscene__places {
+  z-index: -2;
 }
-.dcard__art {
+.dscene__shade {
+  z-index: -1;
+  background: linear-gradient(
+    0deg,
+    var(--color-bg) 1rem,
+    color-mix(in srgb, var(--color-bg) 70%, transparent) 6.5rem,
+    transparent 14rem
+  );
+}
+/* Un Dofus sin su lugar dibujado se queda con su color. */
+.dscene__place {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 40%,
+    color-mix(in srgb, var(--egg) 34%, var(--color-bg)),
+    var(--color-bg) 75%
+  );
+}
+.dscene__place img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+/* El lugar nuevo aparece sobre el anterior, que se queda debajo. */
+.dscene.is-moved .dscene__place:last-child {
+  animation: dscene-place 500ms var(--ease-standard) both;
+}
+.dscene.is-moved .dscene__place:last-child img {
+  animation: dscene-zoom 1.2s var(--ease-out) both;
+}
+
+/* En el móvil: el huevo en su lugar, la fila y debajo lo que hay que hacer. Al elegir otro, la
+   fila no se mueve de sitio. */
+.dscene__in {
+  display: contents;
+}
+.dscene__art {
   position: relative;
   display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 1.7;
-  margin-bottom: 0.375rem;
-  transform-style: preserve-3d;
+  place-items: end center;
+  height: 16.5rem;
 }
-/* El halo del color del Dofus detrás del huevo. Es un degradado y no un `filter` en la imagen:
-   con un filtro, Chrome cuenta el huevo como un recuadro mayor para el LCP. */
-.dcard__art::before {
+.dscene__egg {
+  position: relative;
+  width: 13rem;
+}
+.dscene__egg::before {
   content: '';
   position: absolute;
-  inset: 4% 14%;
+  inset: -22%;
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, var(--card-glow) 48%, transparent),
-    color-mix(in srgb, var(--card-glow) 22%, transparent) 55%,
+    color-mix(in srgb, var(--egg) 62%, transparent),
     transparent
   );
 }
-.dcard__art img {
+.dscene__egg img {
   position: relative;
-  width: clamp(4.5rem, 50%, 6.5rem);
+  display: block;
+  width: 100%;
   height: auto;
 }
-.dcard__tag {
-  position: absolute;
-  top: 0.625rem;
-  left: 0.625rem;
+.dscene__txt {
+  order: 2;
+  padding: 0 var(--frame-pad);
+}
+.dscene__facts {
+  display: grid;
+  gap: 0.625rem;
+  justify-items: start;
+}
+.dscene__n {
+  margin: 0;
+  color: var(--color-ink);
+  font: 700 clamp(2.125rem, 1.3rem + 3vw, 4rem) / 0.98 var(--font-title);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.dscene__d {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+  color: var(--color-ink);
+  font: 500 1.0625rem/1.4 var(--font-body);
+}
+.dscene__d b {
+  font: 700 1.1875rem/1.35 var(--font-ui);
+}
+.dscene__a {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+.dscene__go {
+  display: inline-flex;
+  gap: 0.625rem;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0 1.5rem;
+  border-radius: var(--radius-md);
+  background: var(--color-btn);
+  color: var(--color-btn-ink);
+  font: 700 1.125rem/1.1 var(--font-ui);
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    scale var(--duration-press) var(--ease-standard);
+}
+.dscene__go:hover {
+  background: var(--color-btn-hi);
+}
+.dscene__go svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.dscene__check,
+.dscene__more {
   display: inline-flex;
   align-items: center;
-  height: 1.375rem;
-  padding: 0 0.5rem;
-  border-radius: 0.375rem;
-  background: var(--color-hue-6);
-  color: var(--color-on-hue);
-  font: 700 0.6875rem / 1 var(--font-body);
+  min-height: 2.75rem;
+  color: var(--color-ink);
+  font: 700 1rem/1.2 var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
-/* «Evento» en el tono 6 y el primordial en el 2, rellenos (opción D de Torre). */
-.dcard-cell[data-tag='primordial'] .dcard__tag {
-  background: var(--color-hue-2);
+
+/* Lo que se hace: un camino de puntos con una parada por logro o misión, que acaba en el huevo. */
+.dscene__trail {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  pointer-events: none;
 }
-/* En una tarjeta estrecha (dos por fila en el móvil) la etiqueta de arriba a la izquierda tapaba
-   el huevo: ahí va al final, bajo las cifras, como la de En preparación. */
-@container (max-width: 14rem) {
-  .dcard__tag {
-    position: static;
-    order: 1;
-    justify-self: center;
-    margin-top: 0.375rem;
+.dscene__trail > path {
+  stroke: color-mix(in srgb, var(--egg) 45%, var(--color-ink));
+  stroke-width: 5;
+  stroke-dasharray: 0 12;
+}
+.dscene__trail mask path {
+  stroke: #fff;
+  stroke-width: 16;
+  stroke-dasharray: 1 1;
+}
+.dscene__steps {
+  order: 3;
+  min-width: 0;
+  margin: 1.75rem var(--frame-pad) 0;
+  color: var(--color-ink);
+}
+.dscene__steps-t {
+  margin: 0 0 0.75rem;
+  font: 700 1.25rem/1.2 var(--font-ui);
+}
+.dscene__steps-t a {
+  color: inherit;
+  text-decoration: none;
+}
+.dscene__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dscene__stop > * {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 3.75rem;
+  padding: 0.25rem 0 0.25rem calc(var(--x) * 3.25rem);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.dscene__stop img {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 0.3125rem rgb(0 0 0 / 0.45));
+  transition: transform var(--duration-base) var(--ease-out);
+}
+.dscene__stop b {
+  display: block;
+  font: 700 1.0625rem/1.2 var(--font-ui);
+  text-wrap: balance;
+}
+.dscene__stop small {
+  display: block;
+  color: var(--color-ink-2);
+  font: 500 0.9375rem/1.3 var(--font-body);
+}
+/* Una sola cosa que hacer se dice en grande. */
+.dscene[data-size='one'] .dscene__stop img {
+  width: 4rem;
+  height: 4rem;
+}
+.dscene[data-size='one'] .dscene__stop b {
+  font: 700 1.625rem/1.05 var(--font-title);
+}
+@media (hover: hover) {
+  .dscene__steps-t a:hover,
+  .dscene__stop a:hover b {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .dscene__stop a:hover img {
+    transform: scale(1.14) rotate(-4deg);
   }
 }
-.dcard__n {
-  font: 600 1rem / 1.25 var(--font-ui);
+/* En el móvil, las seis primeras. */
+@media (max-width: 63.99rem) {
+  .dscene__stop:nth-child(n + 7),
+  .dscene__more[data-hidden] .dscene__more-n {
+    display: none;
+  }
 }
-.dcard__m {
-  color: var(--color-ink-2);
-  font-size: var(--text-xs);
-  line-height: 1.4;
+
+/* La fila de huevos: se elige uno y cambia la escena. */
+.dscene__row {
+  position: relative;
+  order: 1;
+  display: none;
+  padding: 0.5rem 0 1rem;
 }
-/* En preparación: la píldora de achievement.css, que el índice no carga (una hoja de
-   estilos menos que bloquea el primer pintado). */
-.dcard .ztag {
-  display: inline-flex;
-  align-items: center;
-  height: 1.375rem;
-  margin-top: 0.25rem;
-  padding: 0 0.5rem;
-  border-radius: 0.375rem;
-  background: var(--color-chip);
-  color: var(--color-ink);
-  font: 600 0.6875rem / 1 var(--font-body);
-  white-space: nowrap;
+[data-js] .dscene__row {
+  display: block;
 }
-.dcard.dcard--off {
-  /* El trazo, a 3:1 sobre el fondo y la tarjeta en los dos modos: con --color-line, en el modo
-     claro apenas se veía el contorno de la tarjeta. */
-  border-color: color-mix(in srgb, var(--color-muted) 70%, var(--color-line));
+.dscene__eggs {
+  position: relative;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.75rem var(--frame-pad) 0.25rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
-.dcard--off .dcard__art img {
-  filter: grayscale(1);
-  opacity: 0.45;
-}
-.dcard--off .dcard__art::before {
+.dscene__eggs::-webkit-scrollbar {
   display: none;
 }
-/* En claro, el halo más suave y una sombra bajo el huevo que lo posa en la tarjeta. */
-[data-mode='light'] .dcard__art::before {
-  background:
-    radial-gradient(ellipse 34% 9% at 50% 88%, rgb(0 0 0 / 0.16), transparent),
-    radial-gradient(
-      closest-side,
-      color-mix(in srgb, var(--card-glow) 30%, transparent),
-      color-mix(in srgb, var(--card-glow) 12%, transparent) 55%,
-      transparent
-    );
+.dscene__eggs button {
+  flex: none;
+  width: 3.75rem;
+  padding: 0.25rem 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
 }
-[data-mode='light'] .dcard--off .dcard__art img {
-  filter: grayscale(1);
+.dscene__eggs img {
+  display: block;
+  width: 3.25rem;
+  height: auto;
+  margin: 0 auto;
+  transform-origin: 50% 90%;
+  transition: transform var(--duration-base) var(--ease-out);
 }
-/* El brillo (card.css) lleva además dos bandas, blanca y del color del Dofus, que se deslizan
-   con el puntero. */
-.dcard__foil {
-  background:
-    radial-gradient(
-      circle at var(--fx, 50%) var(--fy, 50%),
-      color-mix(in srgb, var(--card-glow) 30%, transparent),
-      transparent 60%
-    ),
-    linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.14) 45%, transparent 60%),
-    linear-gradient(
-      115deg,
-      transparent 38%,
-      color-mix(in srgb, var(--card-glow) 30%, transparent) 50%,
-      transparent 62%
-    );
-  background-size:
-    100% 100%,
-    250% 250%,
-    250% 250%;
-  background-position:
-    0 0,
-    var(--fx, 50%) var(--fy, 50%),
-    var(--fx, 50%) var(--fy, 50%);
-}
-/* Sobre una tarjeta clara una banda blanca no se ve: solo el color del Dofus. */
-[data-mode='light'] .dcard__foil {
-  background:
-    radial-gradient(
-      circle at var(--fx, 50%) var(--fy, 50%),
-      color-mix(in srgb, var(--card-glow) 22%, transparent),
-      transparent 60%
-    ),
-    linear-gradient(
-      115deg,
-      transparent 38%,
-      color-mix(in srgb, var(--card-glow) 24%, transparent) 50%,
-      transparent 62%
-    );
-  background-size:
-    100% 100%,
-    250% 250%;
-  background-position:
-    0 0,
-    var(--fx, 50%) var(--fy, 50%);
+.dscene__eggs [aria-pressed='true'] img {
+  transform: scale(1.28);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  [data-mode='light'] a.dcard:hover {
-    border-color: color-mix(in srgb, var(--card-edge) 80%, var(--color-ink));
-  }
-  a.dcard:hover::after {
-    opacity: 1;
-  }
-  .dcard__art img {
-    transform: scale(1.04);
-    transition: transform var(--duration-art) var(--ease-out);
-  }
-  a.dcard:hover .dcard__art img {
-    transform: none;
-  }
-  /* Inclinada, el huevo se adelanta un poco: se mueve contra la tarjeta. */
-  a.dcard.is-tilted .dcard__art img {
-    transform: translateZ(1.75rem) scale(1.06);
-    transition-duration: var(--duration-slow);
-  }
+/* La entrada: el huevo cae en su sitio, el camino se dibuja y las paradas llegan una a una. */
+.dscene.is-moved .dscene__egg {
+  animation: dscene-egg var(--duration-art) var(--ease-out) both;
 }
-
-/* Buscar o filtrar dentro de una transición de vista de tipo «guias-dofus» (smoothUpdate):
-   las tarjetas que se van se funden y encogen, las que quedan se deslizan a su sitio. */
-html:active-view-transition-type(guias-dofus) .dcard-cell {
-  view-transition-name: match-element;
-  view-transition-class: dcard;
+.dscene.is-moved .dscene__facts > *,
+.dscene.is-moved .dscene__steps-t {
+  animation: dscene-up var(--duration-enter) var(--ease-out) both;
 }
-html:active-view-transition-type(guias-dofus) .site-ft {
-  view-transition-name: site-ft;
+.dscene.is-moved .dscene__stop {
+  animation: dscene-up var(--duration-enter) calc(60ms + var(--o) * 40ms) var(--ease-out) both;
 }
-html:active-view-transition-type(guias-dofus)::view-transition-group(*.dcard) {
-  animation-duration: var(--duration-slow);
-  animation-timing-function: var(--ease-out);
+.dscene.is-moved .dscene__trail mask path {
+  animation: dscene-trail 900ms 120ms var(--ease-out) both;
 }
-html:active-view-transition-type(guias-dofus)::view-transition-old(*.dcard):only-child {
-  animation: dg-card-out var(--duration-exit) var(--ease-in) both;
-}
-html:active-view-transition-type(guias-dofus)::view-transition-new(*.dcard):only-child {
-  animation: dg-card-in var(--duration-base) var(--ease-out) 60ms both;
-}
-@keyframes dg-card-out {
-  to {
-    opacity: 0;
-    transform: scale(0.94);
-  }
-}
-@keyframes dg-card-in {
+@keyframes dscene-place {
   from {
     opacity: 0;
-    transform: scale(0.94);
+  }
+}
+@keyframes dscene-zoom {
+  from {
+    transform: scale(1.06);
+  }
+}
+@keyframes dscene-trail {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes dscene-egg {
+  from {
+    opacity: 0;
+    transform: translateY(-2.5rem) scale(0.72);
+  }
+}
+@keyframes dscene-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+/* El huevo flota y su halo respira solo mientras se ve (data-live lo pone la isla). */
+@media (prefers-reduced-motion: no-preference) {
+  .dscene[data-live] .dscene__egg img {
+    animation: dscene-float 3.5s var(--ease-in-out) infinite alternate;
+  }
+  .dscene[data-live] .dscene__egg::before {
+    animation: dscene-glow 3.5s var(--ease-in-out) infinite alternate;
+  }
+}
+@keyframes dscene-float {
+  to {
+    transform: translateY(-0.5rem);
+  }
+}
+@keyframes dscene-glow {
+  to {
+    opacity: 0.6;
+    transform: scale(1.1);
+  }
+}
+/* En el escritorio, tres columnas: quién es, su huevo y el camino que acaba en él. */
+@media (min-width: 64rem) {
+  .dscene {
+    justify-content: flex-end;
+    min-height: clamp(38rem, calc(100svh - 17.75rem), 46rem);
+  }
+  .dscene__places {
+    inset: 0 0 5rem;
+    height: auto;
+  }
+  .dscene__shade {
+    inset: 0;
+    height: auto;
+    background:
+      linear-gradient(
+        0deg,
+        var(--color-bg) 5.5rem,
+        color-mix(in srgb, var(--color-bg) 80%, transparent) 10rem,
+        transparent 20rem
+      ),
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-bg) 92%, transparent) 14%,
+        transparent 46%
+      ),
+      linear-gradient(
+        270deg,
+        color-mix(in srgb, var(--color-bg) 94%, transparent) 30%,
+        transparent 56%
+      );
+  }
+  .dscene__in {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 20.5rem) minmax(0, 1fr) minmax(0, 30rem);
+    gap: 1.5rem;
+    align-items: center;
+    padding: 1.25rem var(--frame-pad) 0;
+  }
+  .dscene__txt {
+    order: 0;
+    padding: 0;
+  }
+  .dscene__art {
+    order: 1;
+    place-items: center;
+    height: auto;
+  }
+  .dscene__egg {
+    width: min(100%, 21rem);
+  }
+  .dscene__n {
+    font-size: 3.25rem;
+  }
+  .dscene__steps {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 0;
+    padding-left: 2.5rem;
+  }
+  .dscene[data-size='one'] .dscene__stop img {
+    width: 4.375rem;
+    height: 4.375rem;
+  }
+  .dscene[data-size='one'] .dscene__stop b {
+    font-size: 2.125rem;
+  }
+  .dscene[data-size='many'] .dscene__stop > * {
+    min-height: 2.25rem;
+    padding-block: 0;
+  }
+  .dscene[data-long] .dscene__stop > * {
+    min-height: 1.875rem;
+  }
+  .dscene[data-size='many'] .dscene__stop img {
+    width: 1.875rem;
+    height: 1.875rem;
+  }
+  .dscene[data-size='many'] .dscene__stop span {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.625rem;
+    align-items: baseline;
+  }
+  .dscene__more {
+    min-height: 2.25rem;
+    margin-top: 0.25rem;
+  }
+  .dscene__more--cut,
+  .dscene__more-r {
+    display: none;
+  }
+  .dscene__row {
+    order: 3;
+    padding: 0.75rem 0 1.25rem;
+  }
+  .dscene__eggs {
+    gap: 0;
+    overflow: visible;
+  }
+  .dscene__eggs button {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: 7.5rem;
+  }
+  .dscene__eggs img {
+    width: min(100%, 3.75rem);
+  }
+  .dscene__eggs button:hover img {
+    transform: scale(1.14) translateY(-5%);
+  }
+  .dscene__eggs [aria-pressed='true'] img,
+  .dscene__eggs [aria-pressed='true']:hover img {
+    transform: scale(1.4) translateY(-10%);
+  }
+}
+@media (min-width: 64rem) and (max-width: 86rem) {
+  .dscene__in {
+    grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr) minmax(0, 28rem);
+    gap: 1rem;
+  }
+  .dscene__n {
+    font-size: 2.75rem;
+  }
+  .dscene__egg {
+    width: min(100%, 15rem);
+  }
+}
+/* En una tableta tumbada el huevo se quedaba sin sitio entre las dos columnas. */
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  .dscene__in {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 23rem);
+    gap: 0.5rem;
+  }
+  .dscene__n {
+    font-size: 2.25rem;
+  }
+  .dscene__steps {
+    padding-left: 1.5rem;
+  }
+}
+@media (min-width: 100rem) {
+  .dscene__in {
+    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr) minmax(0, 38rem);
+  }
+  .dscene__n {
+    font-size: 4rem;
+  }
+  .dscene__egg {
+    width: 26rem;
+  }
+}
+/* Una ventana baja: la escena cabe entera, y un camino largo se corta. */
+@media (min-width: 64rem) and (max-height: 50rem) {
+  .dscene {
+    min-height: 31rem;
+  }
+  .dscene__steps-t {
+    margin-bottom: 0.25rem;
+  }
+  .dscene__stop > * {
+    min-height: 3.125rem;
+  }
+  .dscene[data-size='many'] .dscene__stop > * {
+    min-height: 2rem;
+  }
+  .dscene[data-size='few'] .dscene__stop img {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .dscene__row {
+    padding: 0 0 0.5rem;
+  }
+  .dscene[data-long] .dscene__stop:nth-child(n + 10),
+  .dscene[data-long] .dscene__more-n {
+    display: none;
+  }
+  .dscene[data-long] .dscene__more {
+    display: inline-flex;
+  }
+  .dscene[data-long] .dscene__more-r {
+    display: inline;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .dg-pill:active {
-    transform: none;
-  }
-  a.dcard:active {
-    scale: none;
+/* ---------- todos los Dofus ---------- */
+.dgal {
+  padding: 3.5rem var(--frame-pad) 4rem;
+}
+.dgal__head {
+  display: grid;
+  gap: 0.875rem 2rem;
+  align-items: center;
+}
+@media (min-width: 64rem) {
+  .dgal__head {
+    grid-template-columns: 1fr auto;
   }
 }
-@media (max-width: 40rem) {
-  .dg-tools {
-    row-gap: 0.5rem;
-    margin-bottom: 0.5rem;
+.dgal__filters {
+  display: none;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+[data-js] .dgal__filters {
+  display: flex;
+}
+.dgal__filters button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-2);
+  font: 700 1rem/1 var(--font-ui);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+.dgal__filters button:hover {
+  color: var(--color-ink);
+}
+/* El filete en la tinta de los botones: su relleno no llega a 3:1 sobre el fondo en todos los
+   temas (el lima de Amakna claro), y uno de los dos sí. */
+.dgal__filters button[aria-pressed='true'] {
+  background: var(--color-btn);
+  box-shadow: inset 0 0 0 1.5px var(--color-btn-ink);
+  color: var(--color-btn-ink);
+}
+.dgal__none {
+  margin: 3rem 0 0;
+  color: var(--color-ink-2);
+  font-size: 1.125rem;
+}
+.dgal__list {
+  display: grid;
+  gap: 1.5rem 1.25rem;
+  margin: 0;
+  padding: 1.75rem 0 0;
+  list-style: none;
+}
+@media (min-width: 44rem) {
+  .dgal__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.75rem 1.25rem;
+    padding-top: 2.5rem;
+  }
+}
+@media (min-width: 80rem) {
+  .dgal__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.dgal__cell {
+  min-width: 0;
+}
+.dgal__cell[hidden],
+.dsoon[hidden],
+.dsoon__list > [hidden] {
+  display: none;
+}
+.dgal__cell > a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  min-height: 9.5rem;
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: scale var(--duration-press) var(--ease-standard);
+}
+.dgal__cell > a:active {
+  scale: 0.985;
+}
+.dgal__place {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--egg) 22%, var(--color-raised));
+}
+.dgal__place img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  transform: scale(1.08);
+  transition: transform var(--duration-art) var(--ease-out);
+}
+.dgal__place::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-bg) 93%, transparent) 30%,
+    color-mix(in srgb, var(--color-bg) 62%, transparent) 56%,
+    transparent 82%
+  );
+}
+/* El huevo se asoma por encima de su lugar. */
+.dgal__egg {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.25rem;
+  width: 9.5rem;
+  transform-origin: 50% 90%;
+  pointer-events: none;
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+.dgal__egg::before {
+  content: '';
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--egg) 50%, transparent),
+    transparent
+  );
+}
+.dgal__egg img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.dgal__txt {
+  position: relative;
+  display: grid;
+  gap: 0.1875rem;
+  justify-items: start;
+  width: calc(100% - 10.5rem);
+  padding: 1rem 0 1rem 1.125rem;
+}
+.dgal__n {
+  font: 700 1.375rem/1.1 var(--font-ui);
+  text-wrap: balance;
+}
+.dgal__m {
+  font: 500 0.9375rem/1.35 var(--font-body);
+  text-wrap: balance;
+}
+/* «Evento» en el tono 6 y el primordial en el 2, rellenos. */
+.dgal__tag {
+  margin-top: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-xs);
+  background: var(--color-hue-6);
+  color: var(--color-on-hue);
+  font: 700 0.8125rem/1 var(--font-ui);
+}
+.dgal__cell[data-tag='primordial'] .dgal__tag {
+  background: var(--color-hue-2);
+}
+@media (min-width: 64rem) {
+  .dgal__cell > a {
+    min-height: 11rem;
+  }
+  .dgal__egg {
+    width: 11.5rem;
+  }
+  .dgal__txt {
+    width: calc(100% - 12rem);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .dgal__cell > a:hover .dgal__place img {
+    transform: scale(1.01);
+  }
+  .dgal__cell > a:hover .dgal__egg {
+    transform: scale(1.12) rotate(-4deg);
+  }
+  .dgal__cell > a:hover .dgal__n {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+  }
+}
+/* Al bajar, cada huevo crece hasta su sitio. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .dgal__egg {
+      animation: dgal-egg linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 30%;
+    }
+  }
+}
+@keyframes dgal-egg {
+  from {
+    transform: scale(0.6);
   }
 }
 
-/* Colores forzados: el indicador del filtro elegido perdía su relleno; va en Highlight, con el
-   texto del elegido en HighlightText. */
-@media (forced-colors: active) {
-  .dg-seg__ind {
-    forced-color-adjust: none;
-    background: Highlight;
-  }
-  .dg-pill[aria-pressed='true'] {
-    forced-color-adjust: none;
-    color: HighlightText;
-  }
-}
-
-/* ---------- misiones hechas (QUEST-2) ---------- */
-
-/* Con Premium, cuánto llevas de cada Dofus: una barra y el porcentaje (DESIGN.md, Quest done
-   control). Lo añade la isla de Premium; a los demás no les llega. */
-.dcard__done {
+/* Con Premium, cuánto llevas de cada Dofus (QUEST-2): una barra y el porcentaje. Lo añade la isla
+   de Premium; a los demás no les llega. */
+.dgal__done {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
   gap: 0.5rem;
+  align-items: center;
   width: 100%;
-  margin-top: 0.625rem;
-  color: var(--color-ink-2);
-  font: 600 var(--text-xs) / 1 var(--font-ui);
+  margin-top: 0.375rem;
+  font: 700 0.875rem/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
-
-.dcard__done-bar {
+.dgal__done-bar {
   position: relative;
-  height: 0.3125rem;
+  height: 0.375rem;
   overflow: hidden;
   border-radius: var(--radius-pill);
   background: var(--color-well);
 }
-
-.dcard__done-bar::after {
+.dgal__done-bar::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -492,9 +878,101 @@ html:active-view-transition-type(guias-dofus)::view-transition-new(*.dcard):only
   transition: transform var(--duration-slow) var(--ease-out);
 }
 
-/* Con el dedo, 44px (DESIGN.md, Accessibility). */
-@media (pointer: coarse) {
-  .dg-pill {
-    height: 2.75rem;
+/* ---------- los que vienen ---------- */
+.dsoon {
+  padding-top: 3rem;
+}
+.dsoon__h {
+  margin: 0;
+  color: var(--color-ink);
+  font: 700 1.5rem/1.15 var(--font-ui);
+}
+.dsoon__lead {
+  margin: 0.25rem 0 0;
+  color: var(--color-ink-2);
+  font-size: 1.0625rem;
+}
+.dsoon__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 1.25rem 0.75rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dsoon__list li {
+  display: grid;
+  gap: 0.125rem;
+  align-content: start;
+  justify-items: center;
+  color: var(--color-ink-2);
+  font: 600 1rem/1.3 var(--font-ui);
+  text-align: center;
+}
+.dsoon__list img {
+  width: 4rem;
+  height: 4rem;
+}
+.dsoon__list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  color: var(--color-accent);
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Buscar o filtrar dentro de una transición de vista de tipo «guias-dofus» (smoothUpdate): las
+   tarjetas que se van se funden y encogen, y las que quedan se deslizan a su sitio. */
+html:active-view-transition-type(guias-dofus) :is(.dgal__cell, .dsoon, .dgal__none) {
+  view-transition-name: match-element;
+  view-transition-class: dgal;
+}
+html:active-view-transition-type(guias-dofus) .site-ft {
+  view-transition-name: site-ft;
+}
+html:active-view-transition-type(guias-dofus)::view-transition-group(*.dgal) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-out);
+}
+html:active-view-transition-type(guias-dofus)::view-transition-old(*.dgal):only-child {
+  animation: dgal-out var(--duration-exit) var(--ease-in) both;
+}
+html:active-view-transition-type(guias-dofus)::view-transition-new(*.dgal):only-child {
+  animation: dgal-in var(--duration-base) var(--ease-out) 60ms both;
+}
+@keyframes dgal-out {
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes dgal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dscene__go:active,
+  .dgal__cell > a:active {
+    scale: none;
+  }
+}
+
+/* Colores forzados: el filtro elegido perdía su relleno. */
+@media (forced-colors: active) {
+  .dgal__filters button[aria-pressed='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dscene__go:active {
+    scale: 0.97;
   }
 }

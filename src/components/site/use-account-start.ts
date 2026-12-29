@@ -13,7 +13,7 @@ const LIVE_WAIT_MS = 3000
 
 /** Lo que pintan las misiones hechas (quest-done-island.ts) y, de eso, lo de «Mi equipo». */
 const TEAM = '.qd[data-qdone], li.lq__item[data-q]'
-const QUESTS = `${TEAM}, li.row[data-q], .dcard-cell[data-q], .mt-who`
+const QUESTS = `${TEAM}, li.row[data-q], .dgal__cell[data-q], .mt-who`
 
 /**
  * Lo que arranca una sesión en cualquier página, cada cosa en su trozo: la sincronización, las

@@ -1,5 +1,5 @@
 // La búsqueda y los filtros del índice de las guías de Dofus: código puro y sin dependencias,
-// porque viaja con la isla del índice (DofusIndexIsland). index-view.ts lo reexporta.
+// porque viaja con la isla del índice (DofusExplorer). index-view.ts lo reexporta.
 
 export type DofusTag = 'primordial' | 'event'
 export type DofusFilter = 'all' | DofusTag

@@ -23,7 +23,7 @@ const pages: { name: string; path: string; box: string }[] = [
   { name: 'un logro', path: `/${seedAchievement.slug}`, box: 'main.logro' },
   { name: 'una guía de Dofus', path: `/${seedDofus.ocre.slug}`, box: 'main.logro' },
   { name: 'los metalogros', path: '/metalogros', box: 'main.idx' },
-  { name: 'las guías de Dofus', path: '/guias-dofus', box: 'main.dg-index' },
+  { name: 'las guías de Dofus', path: '/guias-dofus', box: '.dhead' },
   { name: 'las checklists', path: '/checklists', box: '.ck-hero' },
   { name: 'las novedades', path: '/novedades', box: 'main.nv' },
   { name: 'los juegos', path: '/juegos', box: 'main.jg' },
@@ -147,20 +147,22 @@ for (const width of [320, 390, 1024, 1200, 1280, 1440]) {
   })
 }
 
-// Las rejillas llenan la fila con más columnas, sin estirar las tarjetas; en una pantalla muy
-// ancha, hasta el ancho máximo del contenido (110rem).
-test('las guías de Dofus: cinco por fila a 1440px y más en una pantalla ancha', async ({
+// Cada tarjeta es el lugar de su Dofus, apaisado: dos por fila en una tableta tumbada y
+// tres en un escritorio, hasta el ancho máximo del contenido (110rem).
+test('las guías de Dofus: dos por fila a 1024px y tres a 1440px y en una pantalla ancha', async ({
   page,
 }) => {
   const columns = () =>
     page
-      .locator('.dg-grid')
+      .locator('.dgal__list')
       .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length)
-  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.setViewportSize({ width: 1024, height: 900 })
   await page.goto('/guias-dofus')
-  expect(await columns()).toBe(5)
+  expect(await columns()).toBe(2)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  expect(await columns()).toBe(3)
   await page.setViewportSize({ width: 2560, height: 900 })
-  expect(await columns()).toBeGreaterThanOrEqual(7)
+  expect(await columns()).toBe(3)
 })
 
 test('los ventanales de las checklists van de borde a borde, también en una pantalla ancha', async ({

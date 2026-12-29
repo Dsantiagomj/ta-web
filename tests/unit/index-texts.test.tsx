@@ -26,10 +26,14 @@ describe('los índices con los textos de Torre', () => {
 
   it('/guias-dofus', () => {
     const markup = html(
-      <DofusIndex view={{ cards: [], filters: [] }} intro={null} texts={texts.dofusGuides} />,
+      <DofusIndex
+        view={{ dofus: [], soon: [], filters: [], featured: 0 }}
+        intro={null}
+        texts={texts.dofusGuides}
+      />,
     )
-    expect(markup).toContain('<p class="dg-eyebrow">Huevos</p>')
-    expect(markup).toContain('<h1 class="dg-h1">Los Dofus</h1>')
+    expect(markup).toContain('<p class="dhead__eyebrow">Huevos</p>')
+    expect(markup).toContain('<h1 class="dhead__h1">Los Dofus</h1>')
   })
 
   it('/checklists, también el aviso sin checklists', () => {

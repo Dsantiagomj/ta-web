@@ -24,9 +24,9 @@ const highlight = (locator: Locator) =>
     return color
   })
 
-test('el filtro elegido de /guias-dofus conserva su indicador', async ({ page }) => {
+test('el filtro elegido de /guias-dofus conserva su relleno', async ({ page }) => {
   await page.goto('/guias-dofus')
-  const indicator = page.locator('.dg-seg__ind')
+  const indicator = page.locator('.dgal__filters [aria-pressed="true"]')
   await expect(indicator).toBeVisible()
   expect(await indicator.evaluate((node) => getComputedStyle(node).backgroundColor)).toBe(
     await highlight(indicator),

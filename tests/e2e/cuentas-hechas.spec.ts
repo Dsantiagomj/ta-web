@@ -73,12 +73,12 @@ test('con Premium, marcar en la guía sale hecha en la checklist, el logro y los
   await page.goto(`/${seedDofus.ocre.slug}`)
   await expect(page.locator('li.lq__item[data-done]').first()).toBeVisible()
   await page.goto('/guias-dofus')
-  const card = page.locator('.dcard-cell[data-q]', { hasText: seedDofus.ocre.name })
-  await expect(card.locator('.dcard__done')).toHaveAttribute(
+  const card = page.locator('.dgal__cell[data-q]', { hasText: seedDofus.ocre.name })
+  await expect(card.locator('.dgal__done')).toHaveAttribute(
     'aria-label',
     /% de sus misiones hechas|Todas/,
   )
-  await expect(card.locator('.dcard__done-p')).not.toHaveText('0 %')
+  await expect(card.locator('.dgal__done-p')).not.toHaveText('0 %')
 
   // Al revés: desmarcada en la checklist, la guía vuelve a «Marcar como hecha». Con el paso 1 hecho,
   // la checklist se abre en el siguiente: se pide el 1 por su dirección.

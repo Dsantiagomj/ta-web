@@ -19,24 +19,25 @@
 
   position: relative;
   display: grid;
-  justify-items: center;
+  justify-items: start;
+  align-content: end;
   gap: 4px;
-  width: 11rem;
-  padding: 16px 12px;
+  width: min(100%, 20rem);
+  min-height: 8.5rem;
+  padding: 16px 8.5rem 16px 16px;
   overflow: hidden;
-  border: 1px solid color-mix(in oklab, var(--egg) 55%, var(--theme-elevation-150));
-  border-radius: 16px;
-  background: color-mix(in oklab, var(--egg) 10%, var(--theme-elevation-50));
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--egg) 14%, var(--theme-elevation-50));
   color: var(--ta-ink);
-  text-align: center;
-  transition:
-    border-color 200ms ease,
-    background-color 200ms ease;
+  transition: background-color 200ms ease;
 }
 
 .ta-dcard__egg {
-  width: 4.5rem;
-  height: 4.5rem;
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  width: 7rem;
+  height: 7rem;
   border-radius: 50%;
   background: radial-gradient(
     circle at 50% 45%,
@@ -48,9 +49,8 @@
 }
 
 .ta-dcard__tag {
-  position: absolute;
-  top: 8px;
-  left: 8px;
+  order: 1;
+  margin-top: 4px;
   padding: 2px 8px;
   border-radius: 6px;
   background: var(--ta-accent);
@@ -62,8 +62,8 @@
 
 .ta-dcard__n {
   font-family: var(--ta-font-ui);
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 1.25rem;
+  font-weight: 700;
   line-height: 1.25;
 }
 

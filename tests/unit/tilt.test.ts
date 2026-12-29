@@ -4,19 +4,15 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { startTilt } from '@/components/ui/tilt'
 
 // La inclinación hacia el ratón con el brillo que lo sigue (src/components/ui/tilt.ts), sobre el
-// HTML del servidor: la usan los carteles de /checklists y las tarjetas de /guias-dofus.
+// HTML del servidor: la usan las fichas de /metalogros.
 
 const html = `
   <ul>
     <li><a class="poster" href="/checklist-nebuloso" data-tilt="">
       <span class="poster__name">Dofus Nebuloso</span>
     </a></li>
-    <li><a class="dcard" href="/dofus-ocre" data-tilt="">
-      <span class="dcard__n">Dofus Ocre</span>
-      <span class="dcard__foil" aria-hidden="true"></span>
-    </a></li>
-    <li><div class="dcard dcard--off" aria-disabled="true">
-      <span class="dcard__n">Dofus Jyfus</span>
+    <li><div class="tile tile--off" aria-disabled="true">
+      <span class="tile__n">En preparación</span>
     </div></li>
   </ul>`
 
@@ -80,36 +76,11 @@ describe('la inclinación', () => {
     move('mouse', 200, 0)
     expect(card().style.transform).toBe('')
   })
-})
 
-describe('la inclinación de las tarjetas de los Dofus', () => {
-  function hover(el: HTMLElement) {
-    el.getBoundingClientRect = () =>
-      ({ left: 0, top: 0, width: 200, height: 200, right: 200, bottom: 200 }) as DOMRect
-    el.dispatchEvent(
-      new PointerEvent('pointermove', {
-        pointerType: 'mouse',
-        clientX: 0,
-        clientY: 200,
-        bubbles: true,
-      }),
-    )
-  }
-
-  it('una tarjeta publicada se inclina como un cartel', () => {
+  it('lo que no lleva data-tilt no se mueve', () => {
     stop = startTilt(document, motion(false))
-    const card = document.querySelector<HTMLElement>('a.dcard')!
-    hover(card)
-    expect(card.classList.contains('is-tilted')).toBe(true)
-    expect(card.style.transform).toBe('perspective(800px) rotateY(-9.00deg) rotateX(-9.00deg)')
-    expect(card.style.getPropertyValue('--fx')).toBe('0.0%')
-    expect(card.style.getPropertyValue('--fy')).toBe('100.0%')
-  })
-
-  it('una «En preparación», sin data-tilt, no se mueve', () => {
-    stop = startTilt(document, motion(false))
-    const off = document.querySelector<HTMLElement>('.dcard--off')!
-    hover(off)
+    const off = document.querySelector<HTMLElement>('.tile--off')!
+    off.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', bubbles: true }))
     expect(off.style.transform).toBe('')
     expect(off.classList.contains('is-tilted')).toBe(false)
   })
