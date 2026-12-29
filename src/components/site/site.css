@@ -511,6 +511,13 @@ body:has(main[data-section='almanax']) .site-nav__item[data-section='almanax'] >
   }
 }
 
+/* Con la barra de desplazamiento de Windows, a 1200px no cabía «Buscar» entero. */
+@media (min-width: 75rem) and (max-width: 84.99rem) {
+  .np {
+    padding-inline: 0.3125rem;
+  }
+}
+
 .np__c {
   flex: none;
   width: 0.875rem;
