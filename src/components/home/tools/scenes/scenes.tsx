@@ -78,7 +78,7 @@ export const GamesScene = () => (
 export const BoardScene = () => {
   const { crew, missing } = s.board
   const team = [
-    { name: 'hipermago', at: 0 },
+    { name: 'torrente-arcano', at: 0 },
     { name: 'sram', at: 150 },
     { name: 'xelor', at: 1500, says: s.board.join, more: s.board.when },
     { name: 'hipermaga', at: 2900, says: s.board.too },
@@ -165,7 +165,7 @@ export const TradesScene = () => (
       name={s.trades.other}
       says={s.trades.yes}
     >
-      <Fighter name="hipermago" />
+      <Fighter name="torrente-arcano" />
     </Who>
     <Soul art="tsumani" text={s.trades.mine} />
     <Soul art="gurlo" text={s.trades.theirs} theirs />

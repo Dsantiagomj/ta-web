@@ -6,7 +6,8 @@
 // - clase-*: las clases de Dofus 3, animaciones que se exportaron a mano (DofusDB dibuja las de
 //   Dofus 2). Salen la figura quieta, el bucle y el bucle para el móvil, estos dos en WebP.
 // - mundo-*, zona-*, propio-* y mini-*: el mapamundi, cada zona de cerca y su miniatura.
-// Lo que ya existe no se repite: para rehacer una imagen, se borra antes.
+// Lo que ya existe no se repite: para rehacer una imagen, se borra antes, y si la vieja ya se publicó
+// se le cambia el nombre (src/lib/site/public-image-headers.ts).
 // Uso: node scripts/build-home-scenes.ts <carpeta con las animaciones de las clases>
 import { existsSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
@@ -130,7 +131,7 @@ const LOOKS: Record<string, [string, number]> = {
  * exportó mirando a la izquierda; en las escenas todos miran a la derecha.
  */
 const CLASSES: Record<string, [number, number, number, 'girada'?]> = {
-  hipermago: [9, 74, 112, 'girada'],
+  'torrente-arcano': [9, 74, 112, 'girada'],
   sram: [4, 48, 216],
   xelor: [0, 58, 180],
   hipermaga: [15, 60, 166],

@@ -198,7 +198,7 @@ The Dofus guides from `DESIGN.md` (Dofus guides components): the guide page part
 - `build-class-figures.ts <folder of webp> <realesrgan-ncnn-vulkan folder>` (one-off: each class drawn whole for the account's scene, in `public/img/game/cuerpos`, from a folder of Dofus 3 exports named `<class>-<hombre|mujer>.webp`; never from DofusDB's renderer, which draws Dofus 2 bodies)
 - `build-home-hero.ts` (one-off: the art of the home page's hero in `public/img/inicio`: the temple, the place of each card and the class emblem; run it after `build-home-scenes.ts`, whose files it crops)
 - `build-site-places.ts` (one-off: Astrub's zaap, the shrine and the two cards of the footer that the home does not have, in `public/img/inicio`; run it after `build-home-hero.ts`)
-- `build-home-mage.ts <hipermago.webp> <realesrgan-ncnn-vulkan folder>` (one-off: the Huppermage of the home page's hero, still and breathing, upscaled from the game's animation)
+- `build-home-mage.ts <torrente-arcano.webp> <realesrgan-ncnn-vulkan folder>` (one-off: the Huppermage of the home page's hero, still and breathing, upscaled from the game's animation)
 - `upscale-figure.ts` (enlarges cut-out game figures four times with Real-ESRGAN and a smooth outline; used by the two scripts that build the home page's Huppermage and the class figures)
 - `build-block-thumbnails.ts` (`pnpm panel:block-thumbs`: the block picker thumbnails, see Payload rules)
 - `build-game-images.ts` (`pnpm games:images [--upload]`: refreshes the two pools in `src/lib/games/` and the monster drawings from the newest dofusdude release, takes the map captures and the world map from DofusDB, and writes every game image to `tmp/juegos/`; `--upload` sends the missing ones to `juegos/` in the bucket of `S3_*`)
