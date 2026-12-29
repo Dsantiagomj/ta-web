@@ -18,7 +18,7 @@ export function DayWindow({
   last: string
   days: AlmanaxDays
   /** Lo que se puede hacer con el día, debajo de lo que da. */
-  action?: (date: string) => ReactNode
+  action: (date: string) => ReactNode
 }) {
   const asked = useSyncExternalStore(onOpenDay, () => location.hash.slice(1))
   const date = isDay(asked) && asked >= today && asked <= last ? asked : null

@@ -21,9 +21,7 @@ export const almanaxStrings = {
       `dentro de ${hours > 0 ? `${hours} h ` : ''}${minutes} min`,
     next: (type: string) => ` Después: ${type}.`,
   },
-  next: 'Los próximos días',
+  /** Lo usa también el Almanax de la cabecera (site/scenes/AlmanaxDays.tsx). */
   tomorrow: 'Mañana',
-  /** Delante de la búsqueda de ejemplo. */
-  example: 'Por ejemplo, si buscas',
   away: (days: number) => (days === 0 ? 'hoy' : days === 1 ? 'mañana' : `en ${days} días`),
 } as const

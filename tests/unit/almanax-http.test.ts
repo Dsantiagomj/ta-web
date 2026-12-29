@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { handleAlmanaxMonth } from '@/lib/almanax/http'
+import { handleAlmanaxMonth, handleAlmanaxYear } from '@/lib/almanax/http'
 import type { AlmanaxDay } from '@/lib/almanax/types'
 
 const now = () => Date.parse('2026-12-28T12:00:00Z')
@@ -39,5 +39,14 @@ describe('GET /api/almanax/<mes>', () => {
     for (const month of ['2026-11', '2027-12']) {
       expect((await handleAlmanaxMonth(month, { now, read })).status, month).toBe(200)
     }
+  })
+})
+
+describe('GET /api/almanax/anio', () => {
+  it('da los días a cualquiera, y la CDN los guarda', async () => {
+    const response = await handleAlmanaxYear(async () => [day])
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ days: [day] })
+    expect(response.headers.get('cache-control')).toMatch(/^public.*s-maxage=3600/)
   })
 })

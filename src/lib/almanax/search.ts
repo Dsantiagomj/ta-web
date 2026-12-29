@@ -25,24 +25,3 @@ export function nextOfEach(days: AlmanaxDay[]): AlmanaxDay[] {
   const seen = new Set<BonusGroup>()
   return days.filter(({ group }) => !seen.has(group) && seen.add(group))
 }
-
-/** Lo que se busca de ejemplo, por orden. */
-const EXAMPLES = ['mazmorra', 'experiencia', 'botín', 'abundancia']
-const EXAMPLE_DAYS = 3
-
-export interface BonusExample {
-  text: string
-  dates: string[]
-}
-
-/**
- * Una búsqueda que sale en tres días o más de los que trae la página, y cuáles. La hace el
- * servidor: así quien no tiene Premium no baja el buscador.
- */
-export function exampleSearch(days: AlmanaxDay[]): BonusExample | null {
-  for (const text of EXAMPLES) {
-    const dates = searchDays(days, { text, group: null }).map(({ date }) => date)
-    if (dates.length >= EXAMPLE_DAYS) return { text, dates }
-  }
-  return null
-}

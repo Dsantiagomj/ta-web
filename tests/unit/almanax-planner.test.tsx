@@ -9,9 +9,11 @@ import { shiftDay } from '@/lib/almanax/day'
 import type { AlmanaxData, AlmanaxDay } from '@/lib/almanax/types'
 import { accountChanged } from '@/lib/site/me'
 
+import { stubNear } from './near'
+
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
-// La lista de ofrendas de Premium en la página de verdad: los días del calendario, las tres formas
+// La lista de ofrendas en la página de verdad: los días del calendario, las tres formas
 // de contar y la ventana de «Encima del juego», que es la misma lista.
 
 const TODAY = '2026-12-28'
@@ -48,19 +50,22 @@ let host: HTMLElement
 let asked: string[]
 let month: () => Response
 let profiles: object[]
+let premium: boolean
+let see: (selector: string) => void
 const popup = { doc: null as Document | null }
 
 beforeEach(() => {
-  vi.stubEnv('MEMBERS_ENABLED', '1')
   vi.spyOn(Date, 'now').mockReturnValue(Date.parse(`${TODAY}T12:00:00Z`))
   document.cookie = 'ta-member=1'
   localStorage.clear()
   history.replaceState(null, '', '/almanax')
   asked = []
   profiles = TEAM
+  premium = false
+  see = stubNear()
   month = () => Response.json({ days: range('2027-01-01', 31) })
   vi.stubGlobal('fetch', async (url: string) => {
-    if (url === '/api/me') return Response.json({ signedIn: true, premium: true, profiles })
+    if (url === '/api/me') return Response.json({ signedIn: true, premium, profiles })
     if (url === '/api/almanax/anio') return Response.json({ days: DATA.days })
     asked.push(url)
     return month()
@@ -75,7 +80,6 @@ afterEach(() => {
   delete (window as { documentPictureInPicture?: unknown }).documentPictureInPicture
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
-  vi.unstubAllEnvs()
 })
 
 const settle = () =>
@@ -86,6 +90,7 @@ const settle = () =>
 async function show() {
   root = createRoot(host)
   await act(async () => root!.render(<AlmanaxPage data={DATA} />))
+  await act(async () => see('.ax-months'))
   await settle()
   await settle()
 }
@@ -184,6 +189,16 @@ describe('las tres formas de contar', () => {
     expect(items()[0]).toBe('Arroz × 30')
   })
 
+  it('sin sesión lo dice y lleva a entrar, y lo demás funciona igual', async () => {
+    document.cookie = 'ta-member=; Max-Age=0'
+    accountChanged()
+    await show()
+    expect(items()[0]).toBe('Arroz × 30')
+    await click(radio(list(), 'Un servidor'))
+    expect(list().textContent).toContain('Para contar tus personajes, entra con tu cuenta.')
+    expect(list().querySelector('a')!.getAttribute('href')).toBe('/entrar?next=%2Falmanax')
+  })
+
   it('libre: 40 ofrendas aunque la cuenta tenga menos personajes, y se queda guardado', async () => {
     await show()
     await click(radio(list(), 'Hoy'))
@@ -206,7 +221,14 @@ describe('las tres formas de contar', () => {
 })
 
 describe('encima del juego', () => {
+  it('sin Premium no sale su botón', async () => {
+    await show()
+    expect(items()).not.toEqual([])
+    expect(list().querySelector('.enc-open')).toBeNull()
+  })
+
   it('abre la misma lista: copia al pulsar una fila, y lo que cambia cambia en las dos', async () => {
+    premium = true
     const pip = document.implementation.createHTMLDocument('')
     popup.doc = pip
     const writeText = vi.fn(async () => {})

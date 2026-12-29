@@ -38,7 +38,7 @@ export function CalendarMonth({
   /** Lo que va en lugar de los días si el mes no llegó. */
   failed?: ReactNode
   onOpen?: (date: string) => void
-  /** Los días de la lista de Premium; con `onPick`, cada casilla lleva su marca. */
+  /** Los días de la lista de ofrendas; con `onPick`, cada casilla lleva su marca. */
   picked?: readonly string[]
   onPick?: (date: string) => void
   onMove?: (from: 1 | -1) => void

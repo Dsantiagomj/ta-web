@@ -23,7 +23,7 @@ export function AlmanaxWindow({
   kind: OverlayKind
   list: ShoppingList
 }) {
-  const { plan, teams, today, dates, times, offerings, pending } = list
+  const { plan, teams, signedIn, today, dates, times, offerings, pending } = list
   const tools = useWindowTools(win, s.window)
   const settings = useSettingsPanel(win, false, <DaysChoice plan={plan} />)
   const minimize = useMinimize(win)
@@ -47,7 +47,7 @@ export function AlmanaxWindow({
         </div>
       </header>
       <div className="ax-win__in" inert={settings.isOpen}>
-        <AmountControls plan={plan} teams={teams} />
+        <AmountControls plan={plan} teams={teams} signedIn={signedIn} />
         {dates.length === 0 && <p className="ax-win__say">{s.empty}</p>}
         <ul className="ax-items" role="list">
           {offerings.map((one) => (

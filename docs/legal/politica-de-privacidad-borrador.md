@@ -28,6 +28,8 @@ Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-
 
 **Approved by the owner on 2026-12-28:** the list of offerings of the Almanax (`ta-web:almanax`), a new row in section 8. The migration `20261229_120000_legal_texts_almanax` publishes it with the release that carries the list.
 
+**Pending the owner's approval, 2026-12-29:** that row no longer says Premium, because the list is for everybody, and it lasts until you delete it or sign out. The migration `20261229_173000_legal_texts_almanax_row` publishes it in the same release, after the one above.
+
 ## Note for Torre
 
 ### What changes against the published policy
@@ -338,7 +340,7 @@ Estas son las cookies y los datos que guarda el propio sitio. Las redes de publi
 | `ta-web:resume` | Almacenamiento local, solo si tienes Premium | Recordar la última página y el paso de cada personaje, para «Seguir donde ibas» | Hasta que cierras sesión |
 | `ta-encima-ajustes`, `ta-encima:tamano` y `ta-encima:` con el nombre de la guía | Almacenamiento local, solo si usas «Encima del juego» | Recordar cómo quieres ver la ventana (las capturas, el tamaño de la letra, el modo y qué hace al marcar una misión) y el paso en el que quedaste en cada guía | Hasta que cierras sesión |
 | `ta-web:checklist-settings` | Almacenamiento local, solo si cambias los ajustes de una checklist, su filtro de pasos o «Ocultar las que tengo» en la del Dofus Ocre | Recordar cómo quieres usar las checklists (qué paso se abre, qué se enseña en la lista y en cada paso, y el tamaño de la letra) | Hasta que lo borres o cierres sesión |
-| `ta-web:almanax` | Almacenamiento local, solo si tienes Premium y cambias tu lista de ofrendas del Almanax | Recordar tu lista de ofrendas del Almanax: los días que eliges, el servidor y cuántas ofrendas haces | Hasta que cierras sesión |
+| `ta-web:almanax` | Almacenamiento local, solo si cambias tu lista de ofrendas del Almanax | Recordar tu lista de ofrendas del Almanax: los días que eliges, el servidor y cuántas ofrendas haces | Hasta que lo borres o cierres sesión |
 | `ta-web:tablero-borradores` | Almacenamiento de la pestaña, solo si escribes en el tablero o en un intercambio | Guardar lo que escribes y aún no envías | Hasta que lo envías, cierras la pestaña o cierras sesión |
 | `ta-web:tablero-vuelta` | Almacenamiento de la pestaña, solo si abres el tablero desde un paso o una guía | Recordar el sitio exacto del que venías, para volver a él | Hasta que vuelves, cierras la pestaña o cierras sesión |
 | `ta-web:tablero-aviso` | Almacenamiento local, solo si alguien te responde en el tablero | Recordar la última respuesta de la que te avisamos, para no repetir el aviso | Hasta que cierras sesión |
