@@ -47,6 +47,8 @@
   height: auto;
   filter: brightness(0.6) saturate(1.05);
   transition: opacity var(--duration-art) var(--ease-standard);
+  /* En su propia capa: el fundido no lo vuelve a pintar, y así no cuenta como LCP. */
+  will-change: opacity;
 }
 
 /* Si aún no ha llegado, entra con un fundido (hand-script.ts): en un teléfono el pie de una página

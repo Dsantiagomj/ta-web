@@ -364,10 +364,9 @@ test('se llega desde el menú de Dofus y desde la guía de cada Dofus', async ({
     `${PLANNER}?dofus=${OCRE.slug}`,
   )
   await page.getByRole('button', { name: 'Dofus', exact: true }).click()
-  await expect(page.getByRole('link', { name: 'Planificador', exact: true })).toHaveAttribute(
-    'href',
-    PLANNER,
-  )
+  await expect(
+    page.locator('#menu-dofus').getByRole('link', { name: /^Planificador/ }),
+  ).toHaveAttribute('href', PLANNER)
 })
 
 test('el Ko-fi flotante no sale: tapaba los controles de la derecha (UX-10)', async ({ page }) => {
