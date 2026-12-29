@@ -60,8 +60,11 @@ export const GAME_ICONS: Record<GameIconName, GameIconFile> = {
   dungeon: { src: '/img/game/jefes/crunchidor.webp', size: 120 },
 }
 
-/** El avatar de Torre en sus recomendaciones: 144px, el doble de los 72px a los que se pinta. */
+/** El avatar de Torre en la portada: 144px. */
 export const TORRE_AVATAR = { src: '/img/torre/avatar.webp', size: 144 }
+
+/** Torre recortado, para asomarse por encima de su bocadillo. */
+export const TORRE_CUTOUT = { src: '/img/torre/recorte.webp', size: 272 }
 
 /** El icono de cada clase de objetivo de misión, en las checklists. */
 export const OBJECTIVE_ICONS: Record<QuestObjectiveKind, GameIconFile> = {

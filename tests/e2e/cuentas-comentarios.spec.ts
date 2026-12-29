@@ -3,6 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 
 import { DEFAULT_CHARACTER, signedInBrowser } from './fixtures/cuentas-personaje'
 import { seedGuide } from './seed/guides'
+import { still } from './fixtures/still'
 
 // Los comentarios de las guías de misión (CMT-3, S20.3 a S20.6): una isla que se carga al
 // acercarse a la sección, con la guía en ISR. Contra el servidor de producción con las cuentas
@@ -27,12 +28,7 @@ async function open(page: Page, path = GUIDE) {
 /** Axe mide el color con la opacidad del momento: se espera a que acaben las animaciones. */
 async function scan(page: Page) {
   // Sondea en vez de esperar a `finished`, que se rechaza si una animación se cancela.
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-      .every((a) => a.playState !== 'running'),
-  )
+  await still(page)
   // El botón fijo de Ko-fi tapa lo que pase por debajo según el scroll: su auditoría es
   // kofi.spec.ts, aquí taparía el «…» de otro comentario según cuántos haya.
   await page.addStyleTag({ content: '.kofi-fab { display: none !important; }' })

@@ -357,6 +357,13 @@ html:active-view-transition-type(pagina)::view-transition-new(root) {
     break-inside: avoid;
   }
 
+  /* El navegador no imprime los fondos: el aviso va con la tinta de la página y su línea. */
+  :root .callout[data-variant] {
+    --callout-fill: transparent;
+    --callout-ink: var(--color-ink);
+    border-color: currentcolor;
+  }
+
   :is(h1, h2, h3) {
     break-after: avoid;
   }

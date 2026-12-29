@@ -9,6 +9,7 @@ import { seedChecklists } from './seed/checklists.ts'
 import { seedDofus } from './seed/dofus-guides.ts'
 import { E2E_PANEL_USER_5, seedGuide } from './seed/guides.ts'
 import { seedPages } from './seed/pages.ts'
+import { still } from './fixtures/still'
 
 // La revisión de la maquetación (AGENTS.md, Workflow): cada tipo de página pública a 390, 768,
 // 1024, 1440 y 2560px (las páginas van a todo el ancho de la ventana), sin desbordes, sin
@@ -136,13 +137,7 @@ const viewport = (width: number) => ({ width, height: width < 768 ? 844 : 900 })
 async function settle(page: Page) {
   await page.waitForLoadState('networkidle')
   await page.evaluate(() => document.fonts.ready)
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      // Sin los bucles infinitos del ambiente (DESIGN.md, Ambience), que nunca acaban.
-      .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-      .every((animation) => animation.playState !== 'running'),
-  )
+  await still(page)
 }
 
 /** La página ya cargada, lista para revisar: la isla de la checklist suelta sus controles. */

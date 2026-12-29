@@ -6,6 +6,7 @@ import { grantPremium } from './fixtures/cuentas-premium'
 import { formatDefects, lintLayout } from './layout-lint'
 import { seedChecklists } from './seed/checklists'
 import { seedGuide } from './seed/guides'
+import { still } from './fixtures/still'
 
 // Los nombres más largos que admite una cuenta (UX-19 de la auditoría de UI, audits/ui-audit-backlog.md en ta-web-private):
 // cuarenta caracteres, de una sola palabra o de varias. Ninguna vista de miembro puede
@@ -29,12 +30,7 @@ const DESKTOP = { width: 1024, height: 800 }
 async function settle(page: Page) {
   await page.waitForLoadState('networkidle')
   await page.evaluate(() => document.fonts.ready)
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-      .every((animation) => animation.playState !== 'running'),
-  )
+  await still(page)
 }
 
 async function expectCleanLayout(page: Page, scope = 'main') {

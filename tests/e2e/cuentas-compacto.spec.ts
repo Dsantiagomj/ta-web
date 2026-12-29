@@ -164,8 +164,8 @@ test('con Premium: «Encima del juego» abre la guía completa en una ventana, u
 
   await overlay.getByRole('button', { name: 'Siguiente' }).click()
   await expect(overlay.getByText(`Paso 2 de ${total}`)).toBeVisible()
-  // El consejo de Torre del paso 2, compacto en la ventana de 320×440: su cara pequeña va
-  // dentro del bocadillo, en la línea del título.
+  // El consejo de Torre del paso 2, compacto en la ventana de 320×440: su cara pequeña se asoma
+  // al bocadillo, al lado del título.
   await overlay.setViewportSize({ width: 320, height: 440 })
   const tip = overlay.locator('.ov__text .torre')
   await expect(tip).toContainText(seedGuide.tips)
@@ -182,13 +182,14 @@ test('con Premium: «Encima del juego» abre la guía completa en una ventana, u
     return {
       face: rect('.torre__face'),
       box: rect('.torre__box'),
-      title: rect('.torre__box > :is(h2, h3, h4)'),
+      title: rect('.torre > :is(h2, h3, h4)'),
     }
   })
-  expect(face.width).toBeLessThan(36)
+  expect(face.width).toBeLessThan(48)
   expect(face.x).toBeGreaterThan(box.x)
-  expect(face.y).toBeGreaterThan(box.y)
-  expect(Math.abs(face.y + face.height / 2 - (title.y + title.height / 2))).toBeLessThan(3)
+  expect(Math.abs(face.y + face.height - box.y)).toBeLessThan(1)
+  expect(title.x).toBeGreaterThanOrEqual(face.x + face.width)
+  expect(title.y + title.height).toBeLessThanOrEqual(box.y)
   await expect(steps.nth(1)).toHaveAttribute('aria-current', 'step')
   await expect(steps.nth(0)).not.toHaveAttribute('aria-current', 'step')
   await overlay.keyboard.press('ArrowRight')

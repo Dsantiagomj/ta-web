@@ -639,6 +639,10 @@ ul.needs__notes {
   display: block;
   columns: 2 15rem;
   column-gap: 1.5rem;
+  /* Cada nota es una línea para el navegador (inline-grid, más abajo): sin esto, dejaría dos
+     como mínimo en cada columna y el reparto saldría más alto. */
+  orphans: 1;
+  widows: 1;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -686,9 +690,13 @@ ul.needs__notes {
 }
 
 /* Con alguna nota con hueco, todas guardan su columna: el texto de cada una empieza a la
-   misma altura, lleve hueco o no. */
+   misma altura, lleve hueco o no. inline-grid y no grid: Safari pasaba a la segunda columna
+   el margen de la fila anterior y, a veces, el icono sin su texto, pese a break-inside; una caja
+   en línea no se puede partir. */
 .needs__notes:has(> .row > .well) > .row {
-  display: grid;
+  display: inline-grid;
+  width: 100%;
+  vertical-align: top;
   grid-template-columns: 1.75rem minmax(0, 1fr);
   align-items: flex-start;
   column-gap: 0.5rem;
@@ -1454,59 +1462,44 @@ ul.needs__notes {
 
 /* ---------- recomendaciones de Torre ---------- */
 
-/* Torre hablando: su avatar y un bocadillo con el título dentro. */
+/* Torre hablando: recortado, se asoma por encima de su bocadillo, con el título a su lado. Sin
+   líneas ni cola; el borde transparente es para los colores forzados del sistema. */
 .torre {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: 0 1.125rem;
+  align-items: end;
+  gap: 0 0.875rem;
+  max-width: 50rem;
 }
 
 .torre__face {
-  width: 4.5rem;
-  height: 4.5rem;
-  overflow: hidden;
-  border: 2px solid var(--color-well-line);
-  border-radius: 50%;
+  width: 6rem;
+  height: 5.75rem;
+  margin-left: 1rem;
+  overflow: clip;
 }
 
 .torre__face img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width: 6rem;
+  height: 6rem;
+  object-fit: contain;
+  object-position: bottom;
 }
 
-/* El bocadillo entero, cola incluida, en una línea de 2px del tono 6 (opción D de Torre). La
-   cola lleva el borde en sus dos lados de fuera y su centro cae en medio del borde de la
-   caja (-0.5rem - 1px), así que tapa el borde de la caja por dentro y la línea nunca se
-   corta. */
+.torre > :is(h2, h3, h4) {
+  margin: 0 0 0.75rem;
+  color: var(--color-ink);
+  font: 700 1.375rem / 1.2 var(--font-ui);
+}
+
 .torre__box {
-  position: relative;
-  padding: 1.125rem 1.375rem 1.25rem;
-  border: 2px solid var(--color-hue-6);
-  border-radius: 0.5rem;
-  background: var(--color-surface);
+  grid-column: 1 / -1;
+  padding: 1rem 1.25rem 1.125rem;
+  border: 2px solid transparent;
+  border-radius: 1rem;
+  background: var(--color-surface) border-box;
+  box-shadow: var(--shadow-float);
   color: var(--color-ink);
-}
-
-.torre__box::before {
-  content: '';
-  position: absolute;
-  top: 1.625rem;
-  left: calc(-0.5rem - 1px);
-  width: 1rem;
-  height: 1rem;
-  border: 0 solid var(--color-hue-6);
-  border-bottom-width: 2px;
-  border-left-width: 2px;
-  background: var(--color-surface);
-  transform: rotate(45deg);
-}
-
-.torre__box > :is(h2, h3, h4) {
-  margin-bottom: 0.625rem;
-  color: var(--color-ink);
-  font: 600 1.25rem / 1.2 var(--font-display);
 }
 
 .torre__body > * + * {
@@ -1531,20 +1524,62 @@ ul.needs__notes {
 }
 
 @media (max-width: 40rem) {
-  .torre {
-    grid-template-columns: 1fr;
-  }
-
   .torre__face {
-    width: 3.5rem;
-    height: 3.5rem;
-    margin: 0 0 0.75rem 0.875rem;
+    width: 5rem;
+    height: 4.75rem;
+    margin-left: 0.75rem;
   }
 
-  .torre__box::before {
-    top: calc(-0.5rem - 1px);
-    left: 2.125rem;
-    transform: rotate(135deg);
+  .torre__face img {
+    width: 5rem;
+    height: 5rem;
+  }
+
+  .torre > :is(h2, h3, h4) {
+    font-size: 1.1875rem;
+  }
+
+  .torre__box {
+    padding: 0.875rem 1rem 1rem;
+  }
+}
+
+/* Al llegar a ellos, Torre se asoma y el aviso crece un punto. Solo en la página: la ventana de
+   «Encima del juego» los pinta quietos. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.guide-body, .prose-guide) .torre__face img {
+      animation: torre-peek linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 34%;
+    }
+
+    :is(.guide-body, .prose-guide) .callout {
+      transform-origin: 2rem 50%;
+      animation: callout-beat linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+  }
+}
+
+@keyframes torre-peek {
+  from {
+    transform: translateY(96%) rotate(-6deg);
+  }
+
+  75% {
+    transform: translateY(-3%) rotate(2deg);
+  }
+}
+
+@keyframes callout-beat {
+  from {
+    transform: scale(0.94);
+  }
+
+  70% {
+    transform: scale(1.015);
   }
 }
 
@@ -1560,8 +1595,7 @@ ul.needs__notes {
   max-width: var(--width-video);
 }
 
-/* Los avisos y los consejos de Torre van de margen a margen; su texto, a la medida de
-   lectura. */
+/* El texto de los avisos y de los consejos de Torre, a la medida de lectura. */
 :is(.callout__body, .torre__body) > * {
   max-width: var(--measure);
 }
@@ -1782,6 +1816,15 @@ ul.needs__notes {
 
 :is(.guide-body, .prose-guide) hr {
   border-color: var(--zone-rule, var(--color-line));
+}
+
+/* La tinta del aviso gana a la de la prosa: la de la página no se lee sobre su color. */
+.callout .callout__body :is(p, li, strong, b, em, h4, h5, h6) {
+  color: inherit;
+}
+
+.callout .callout__body li::marker {
+  color: inherit;
 }
 
 :is(.guide-body, .prose-guide) .callout__body > * + * {

@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
 import { MODES } from '../../src/lib/theme/theme.ts'
 import { frame } from './frame.ts'
@@ -7,22 +7,12 @@ import { expectImageLoaded } from './images.ts'
 import { visualLines } from './meta-lines.ts'
 import { expectNeedsColumns } from './needs-layout.ts'
 import { draftGuide, E2E_PANEL_USER_10, seedGuide } from './seed/guides.ts'
+import { still } from './fixtures/still'
 
 // La página pública de una guía de misión (DESIGN.md, Quest guide), sobre las guías que
 // siembra scripts/seed-e2e.ts antes de arrancar la app.
 
 const url = `/${seedGuide.slug}`
-
-/** Espera a que acabe la entrada escalonada: el contraste se mide en reposo. */
-async function settled(page: Page) {
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      // Sin los bucles infinitos del ambiente (DESIGN.md, Ambience), que nunca acaban.
-      .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-      .every((animation) => animation.playState === 'finished'),
-  )
-}
 
 test.describe('página de guía', () => {
   test('pinta la cabecera: PNJ, título, subtítulo y las tres columnas', async ({ page }) => {
@@ -300,7 +290,7 @@ test.describe('página de guía', () => {
     ).toBeVisible()
     const tips = page.getByRole('complementary', { name: 'Recomendaciones de Torre' })
     await expect(tips).toContainText(seedGuide.tips)
-    await expect(tips.locator('img')).toHaveAttribute('src', '/img/torre/avatar.webp')
+    await expect(tips.locator('img')).toHaveAttribute('src', '/img/torre/recorte.webp')
 
     await expect(
       page.getByRole('link', { name: `Ver el vídeo: ${seedGuide.video.title}` }),
@@ -312,13 +302,10 @@ test.describe('página de guía', () => {
     await expect(items.first().locator('img[fetchpriority="high"]')).toHaveCount(1)
   })
 
-  // Opción D de Torre: cada parte de la cabecera con su tono, los huecos en rombos con el marco
-  // de lo que llevan y el bocadillo de Torre en una línea de 2px, cola incluida.
-  for (const [width, tail] of [
-    [1440, 'left'],
-    [390, 'top'],
-  ] as const) {
-    test(`los tonos de la cabecera, los rombos y el bocadillo de Torre a ${width}px`, async ({
+  // Opción D de Torre: cada parte de la cabecera con su tono y los huecos en rombos con el marco
+  // de lo que llevan. Los avisos, con su color entero, y Torre asomado a su bocadillo, sin líneas.
+  for (const width of [1440, 390]) {
+    test(`los tonos de la cabecera, los rombos, los avisos y Torre a ${width}px`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 })
@@ -351,23 +338,31 @@ test.describe('página de guía', () => {
       expect(await frame('.well[data-icon="xp"]')).toBe(rgb(await hue(3)))
       expect(await frame('.well[data-icon="kamas"]')).toBe(rgb(await hue(2)))
 
-      const box = page.locator('.torre__box')
-      await expect(box).toHaveCSS('border-top-width', '2px')
-      await expect(box).toHaveCSS('border-top-color', rgb(await hue(6)))
-      const cola = await box.evaluate((el) => {
-        const s = getComputedStyle(el, '::before')
-        return { left: s.borderLeftWidth, bottom: s.borderBottomWidth, top: s.borderTopWidth }
-      })
-      expect(cola).toEqual({ left: '2px', bottom: '2px', top: '0px' })
-      // La cola sale por la izquierda en el escritorio y por arriba en el móvil, centrada en
-      // el borde de la caja.
-      const where = await box.evaluate((el) => {
-        const s = getComputedStyle(el, '::before')
-        return { left: parseFloat(s.left), top: parseFloat(s.top) }
-      })
-      const edge = tail === 'left' ? where.left : where.top
-      expect(edge).toBeLessThan(-8)
-      expect(edge).toBeGreaterThan(-10)
+      const rect = async (selector: string) => {
+        const box = (await page.locator(selector).first().boundingBox())!
+        return { ...box, right: box.x + box.width, bottom: box.y + box.height }
+      }
+      // Quieto y a la vista: Torre se asoma con el desplazamiento.
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      const [face, title, bubble] = [
+        await rect('.torre__face'),
+        await rect('.torre > h3'),
+        await rect('.torre__box'),
+      ]
+      expect(title.x).toBeGreaterThanOrEqual(face.right)
+      expect(title.bottom).toBeLessThanOrEqual(bubble.y)
+      expect(Math.abs(face.bottom - bubble.y)).toBeLessThan(1)
+      const rem = await page.evaluate(() =>
+        parseFloat(getComputedStyle(document.documentElement).fontSize),
+      )
+      expect(bubble.width).toBeLessThanOrEqual(50 * rem + 1)
+      for (const selector of ['.torre__box', '.callout']) {
+        await expect(page.locator(selector).first()).toHaveCSS(
+          'border-top-color',
+          'rgba(0, 0, 0, 0)',
+        )
+      }
+      await expect(page.locator('.callout').first()).toHaveCSS('background-color', rgb('#f2c14e'))
     })
   }
 
@@ -659,7 +654,7 @@ test.describe('página de guía', () => {
       await bag.click()
       const list = page.getByRole('list', { name: 'Objetos de recompensa' })
       await expect(list).toBeVisible()
-      await settled(page)
+      await still(page)
       const box = (await list.boundingBox())!
       expect(box.x).toBeGreaterThanOrEqual(0)
       expect(box.x + box.width).toBeLessThanOrEqual(width)
@@ -682,9 +677,9 @@ test.describe('página de guía', () => {
     await bag.click()
     const list = page.getByRole('list', { name: 'Objetos de recompensa' })
     await expect(list).toBeVisible()
-    await settled(page)
+    await still(page)
     await page.setViewportSize({ width: 640, height: 900 })
-    await settled(page)
+    await still(page)
     expect(await overflow()).toBeLessThanOrEqual(0)
     if (await list.isVisible()) {
       const box = (await list.boundingBox())!
@@ -714,7 +709,7 @@ test.describe('página de guía', () => {
     await expect(bag).toHaveAttribute('aria-expanded', 'true')
     await expect(list).toBeVisible()
     // Desde 576px, un desplegable bajo el botón que no empuja el contenido.
-    await settled(page)
+    await still(page)
     const [button, popover] = [(await bag.boundingBox())!, (await list.boundingBox())!]
     expect(popover.y).toBeGreaterThan(button.y + button.height)
     expect(await list.evaluate((node) => getComputedStyle(node).position)).toBe('absolute')
@@ -828,7 +823,7 @@ test.describe('página de guía', () => {
     await expect(image).toHaveAttribute('src', new RegExp(`/${file.replace('.', '\\.')}$`))
     // El original es otra petición: sin él cargado, naturalWidth vale 0.
     await image.evaluate((img: HTMLImageElement) => img.decode())
-    await settled(page)
+    await still(page)
     const shown = await image.evaluate((img: HTMLImageElement) => {
       const box = img.getBoundingClientRect()
       return { w: box.width, h: box.height, nw: img.naturalWidth, nh: img.naturalHeight }
@@ -888,7 +883,7 @@ test.describe('página de guía', () => {
           // que asoma.
           await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
         }
-        await settled(page)
+        await still(page)
 
         const results = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

@@ -1,5 +1,5 @@
 /*
- * Lo que las utilidades no expresan bien: el fondo mezclado del aviso, la casilla y la
+ * Lo que las utilidades no expresan bien: el relleno del aviso, la casilla y la
  * barra de progreso (DESIGN.md, Components). Solo tokens; el movimiento solo transform,
  * opacity y colores, y la regla global de reduced motion lo apaga.
  *
@@ -7,45 +7,50 @@
  * todas las páginas, y no es una hoja más que bloquee el primer pintado.
  */
 
-/* Aviso: borde de 2px en su color y su color sobre un suelo neutro del modo (12 % sobre casi
-   negro, 10 % sobre blanco); el título dentro de la caja, en ink, sin cinta ni glifo (guía v4).
-   El texto, en ink. Con el fondo del tema como suelo, el dorado de «¡Importante!» salía gris
-   sobre los fondos azulados (tests/unit/callout-fill.test.ts). */
+/* Aviso: su color entero y su tinta, sin línea, tan ancho como lo que dice (hasta 50rem). El
+   dorado de «¡Importante!» es el mismo en los dos modos: --color-warning, en claro, es un marrón
+   hecho para textos (tests/unit/callout-fill.test.ts). El borde transparente solo se ve en los
+   colores forzados del sistema, que quitan los fondos. */
 .callout {
-  --c: var(--color-info);
-  --callout-ground: #141414;
-  --callout-tint: 12%;
-  padding: 1rem 1.25rem 1.125rem;
-  border: 2px solid var(--c);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--c) var(--callout-tint), var(--callout-ground));
-  color: var(--color-ink);
-}
-
-[data-mode='light'] .callout {
-  --callout-ground: #ffffff;
-  --callout-tint: 10%;
+  --callout-fill: var(--color-info);
+  --callout-ink: var(--color-bg);
+  width: fit-content;
+  max-width: 50rem;
+  padding: 0.875rem 1.25rem 1rem;
+  border: 2px solid transparent;
+  border-radius: 1rem;
+  background: var(--callout-fill) border-box;
+  box-shadow: var(--shadow-float);
+  color: var(--callout-ink);
 }
 
 .callout[data-variant='warning'] {
-  --c: var(--color-warning);
+  --callout-fill: #f2c14e;
+  --callout-ink: #17120c;
 }
 
 .callout[data-variant='stop'] {
-  --c: var(--color-danger);
+  --callout-fill: var(--color-danger);
 }
 
 .callout__title {
-  margin-bottom: 0.25rem;
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  line-height: 1.2;
-  font-weight: 600;
-  color: var(--color-ink);
+  margin-bottom: 0.375rem;
+  font: 800 1.375rem / 1.2 var(--font-ui);
 }
 
 .callout__body {
   max-width: 72ch;
+  font-weight: 600;
+}
+
+/* Los enlaces, con la tinta del aviso y subrayados: el color de enlace no se lee sobre el suyo. */
+.callout a:not(.coord) {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.callout :focus-visible {
+  outline-color: var(--callout-ink);
 }
 
 /* Casilla: 22px, --radius-sm, borde muted; marcada, relleno accent y marca en bg. */

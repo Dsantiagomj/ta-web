@@ -235,12 +235,14 @@ for (const width of [1728, 1920, 2560]) {
 }
 
 // El texto corrido conserva una medida de lectura aunque la columna llegue al margen: 75ch
-// en los pasos y dentro de los avisos y los consejos de Torre, cuyas cajas van de margen a
-// margen; 72ch en la entrada y el cierre.
-test('el texto corrido no crece con la columna en una pantalla ancha; las cajas, sí', async ({
+// en los pasos y dentro de los avisos y los consejos de Torre, cuyas cajas llegan a 50rem; 72ch
+// en la entrada y el cierre.
+test('el texto corrido, los avisos y los consejos no crecen con la columna en una pantalla ancha', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 2560, height: 1000 })
+  // Quieta: los avisos crecen un punto al llegar a ellos.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(`/${seedGuide.slug}`)
   const measure = (selector: string, chars: number) =>
     page
@@ -266,10 +268,14 @@ test('el texto corrido no crece con la columna en una pantalla ancha; las cajas,
   const intro = await measure('.quest__intro p', 72)
   expect(intro.max).toBeLessThanOrEqual(intro.width + 1)
 
-  // Las cajas de los avisos y de los consejos de Torre, hasta el margen derecho.
+  // Un aviso mide lo que dice y el bocadillo de Torre, lo que se lee cómodo: nunca de margen a
+  // margen en una pantalla grande.
+  const rem = await page.evaluate(() =>
+    parseFloat(getComputedStyle(document.documentElement).fontSize),
+  )
   for (const selector of ['#paso-2 .callout', '#paso-2 .torre']) {
     const box = (await page.locator(selector).first().boundingBox())!
-    expect(frame(2560).right - (box.x + box.width), selector).toBeLessThan(1)
+    expect(box.width, selector).toBeLessThanOrEqual(50 * rem + 1)
   }
 })
 

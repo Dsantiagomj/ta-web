@@ -3,8 +3,8 @@ import { useId, type ReactNode } from 'react'
 import { type CalloutVariant, uiStrings } from './strings'
 
 /**
- * Aviso (DESIGN.md, Callout): una caja con el borde de su color y un título sencillo
- * dentro, sin cinta ni glifo. El título lleva el significado («¡Importante!»).
+ * Aviso (DESIGN.md, Callout): una caja rellena de su color y un título sencillo dentro, sin
+ * borde, cinta ni glifo. El título lleva el significado («¡Importante!»).
  */
 export function Callout({
   variant,
