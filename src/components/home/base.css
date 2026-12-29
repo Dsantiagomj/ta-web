@@ -196,19 +196,28 @@
 
 /* ---------- el hero ---------- */
 
-/* Recorta solo a los lados (la isla y los huevos): el panel de la búsqueda cuelga por debajo. */
+/* Siempre de noche (data-theme y data-mode, en Hero.tsx): el cielo del Templo Celeste. Recorta a
+   los lados y, por abajo, en diagonal: el panel de la búsqueda cabe de sobra dentro. */
 .hero {
+  --deal-night: #0b1c3a;
+  --deal-paper: #eef2df;
+  --deal-ink: #0f5a60;
+  --deal-gold: #f3a52c;
+  --deal-magic: #6fe9da;
+
   position: relative;
-  padding-top: 1rem;
   overflow-x: clip;
+  background: var(--deal-night);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4vw), 0 100%);
+  color: var(--color-ink-2);
+  timeline-scope: --copy;
 }
 
-/* minmax(0, 1fr): una palabra larga del título, con la fuente de reserva de Linux, no ensancha
-   la columna más allá de la pantalla. */
+/* Por encima del escenario: el panel de la búsqueda tapa las cartas. */
 .hero__in {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.25rem;
+  position: relative;
+  z-index: 2;
+  padding-block: clamp(1.5rem, 4vh, 3rem) 1.5rem;
 }
 
 .hero__txt {
@@ -223,7 +232,7 @@
   text-transform: uppercase;
 }
 
-/* El nombre, una palabra por línea con cualquier fuente. Con Montserrat siempre ocupa dos
+/* En el móvil el nombre va una palabra por línea con cualquier fuente. Con Montserrat siempre ocupa dos
    líneas; el respaldo de métricas ajustadas de next/font está calculado para el 400 y en el
    700 es más estrecho, así que cabía en una y al llegar la fuente todo lo de debajo bajaba
    46 px (CLS de la portada en Lighthouse CI). */
@@ -235,7 +244,7 @@
 /* Lo que es el sitio, como ceja del h1 (DESIGN.md, Typography: --text-eyebrow). */
 .hero__eyebrow {
   display: block;
-  margin-bottom: 1rem;
+  margin-bottom: 0.625rem;
   color: var(--color-accent);
   font: 600 var(--text-eyebrow) / 1.4 var(--font-ui);
   letter-spacing: 0.16em;
@@ -243,11 +252,12 @@
 }
 
 .hero__lead {
-  max-width: 34em;
-  margin-top: 1.125rem;
+  max-width: 26em;
+  margin-top: 0.75rem;
   color: var(--color-ink-2);
   font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
   line-height: 1.55;
+  text-wrap: balance;
 }
 
 /* El aviso de Torre (prototipo B, «Torre lo dice», ta-prototipos/aviso-portada): un bocadillo
@@ -763,121 +773,65 @@
   line-height: 1.3;
 }
 
-/* La isla flotante del Krosmoz y los seis Dofus primordiales alrededor. Va antes que el texto
-   en el HTML (Hero.tsx): sin `order`, así el texto que se pinta antes de que llegue el resto no
-   se mueve. */
-.hero__art {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  margin-inline: calc(var(--gutter) * -1);
-}
-
-.hero__art::before {
-  content: '';
-  position: absolute;
-  inset: 8% 14%;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--color-accent-2) 22%, transparent),
-    transparent
-  );
-}
-
-/* En claro, el fondo oscuro de la isla sería una mancha gris: la máscara deja solo la isla y
-   el halo es un lila suave. */
-[data-mode='light'] .hero__art::before {
-  inset: 14% 20%;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--color-accent-2) 10%, transparent),
-    transparent
-  );
-}
-
-.hero__isle {
-  position: absolute;
-  top: 52%;
-  left: 50%;
-  width: 112%;
-  max-width: none;
-  translate: -50% -50%;
-  mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 52%, transparent 100%);
-}
-
-[data-mode='light'] .hero__isle {
-  mask: radial-gradient(ellipse 36% 39% at 50% 52%, #000 80%, transparent 97%);
-}
-
-.orb {
-  position: absolute;
-  top: var(--y);
-  left: var(--x);
-  width: clamp(2.5rem, 4vw + 1.5rem, 4.75rem);
-  translate: -50% -50%;
-}
-
-.orb img {
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 0.375rem 0.625rem rgb(0 0 0 / 0.35));
-}
-
-[data-mode='light'] .orb img {
-  filter: drop-shadow(0 0.25rem 0.5rem rgb(0 0 0 / 0.18));
-}
-
-/* Los huevos bajan y suben dos veces y se paran: todo movimiento automático acaba antes de
-   cinco segundos (WCAG 2.2.2). Con movimiento reducido no se mueven (globals.css). */
-@keyframes home-bob {
-  0%,
-  100% {
-    transform: none;
-  }
-
-  50% {
-    transform: translateY(0.4375rem);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .orb img {
-    animation: home-bob 2.2s ease-in-out var(--bob, 0s) 2;
-  }
-}
-
+/* En el computador el texto va sobre el escenario (deal.css), en su mitad izquierda. */
 @media (min-width: 64rem) {
   .hero {
-    padding-top: 2.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .hero__in {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 2rem;
-    min-height: 33.75rem;
-  }
-
-  /* Cada uno en su columna, haya llegado o no el otro: con la colocación automática, la isla
-     sola caería en la primera y saltaría a la segunda al llegar el texto. */
-  .hero__txt {
+  .hero__in,
+  .deal {
     grid-area: 1 / 1;
   }
 
-  .hero__art {
-    grid-area: 1 / 2;
-    aspect-ratio: 5 / 4;
-    margin: 0 calc(var(--gutter) * -1) 0 -2.5rem;
-  }
-}
-
-/* En una pantalla ancha la portada va a todo el ancho, pero el texto y la isla no crecen más
-   que cuando la portada medía 87,5rem: el texto a la izquierda y la isla contra el borde
-   derecho. */
-@media (min-width: 100rem) {
+  /* Las cartas que quedan debajo se tienen que poder pulsar. */
   .hero__in {
-    grid-template-columns: minmax(0, 42.75rem) minmax(0, 42.75rem);
-    justify-content: space-between;
+    padding-bottom: 30rem;
+    pointer-events: none;
+  }
+
+  .hero__txt {
+    width: 41%;
+    min-width: 24.75rem;
+    pointer-events: auto;
+  }
+
+  .hero__name {
+    width: max-content;
+    font-size: clamp(2rem, 3.35vw, 4.25rem);
+  }
+
+  @media (max-width: 87.99rem) {
+    .ask__q {
+      font-size: 1.5rem;
+    }
+  }
+
+  /* Ventanas bajas: la búsqueda sigue en la primera pantalla. */
+  @media (max-height: 50rem) {
+    .hero__in {
+      padding-top: 1.25rem;
+    }
+
+    .hero .ask-news,
+    .hero__txt > .ask {
+      margin-top: 1rem;
+    }
+  }
+
+  /* La salida del texto mueve el reparto; detrás queda sitio para verlo. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) and (timeline-scope: --copy) {
+      .hero__in {
+        padding-bottom: calc(100svh - 2rem);
+      }
+
+      .hero__txt {
+        view-timeline: --copy block;
+        view-timeline-inset: 4rem auto;
+      }
+    }
   }
 }
 

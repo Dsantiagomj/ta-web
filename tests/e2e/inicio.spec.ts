@@ -42,12 +42,23 @@ test.describe('portada', () => {
     )
     await expect(field(page)).toBeVisible()
     await expect(field(page)).toHaveAttribute('aria-expanded', 'false')
-    // La isla carga en AVIF y con prioridad alta.
-    const isle = page.locator('.hero__isle')
-    await expect(isle).toHaveAttribute('fetchpriority', 'high')
+    // El templo de detrás carga en AVIF y con prioridad alta.
+    const temple = page.locator('.deal__map')
+    await expect(temple).toHaveAttribute('fetchpriority', 'high')
     await expect
-      .poll(() => isle.evaluate((img: HTMLImageElement) => img.currentSrc))
-      .toMatch(/krosmoz-\d+\.avif$/)
+      .poll(() => temple.evaluate((img: HTMLImageElement) => img.currentSrc))
+      .toMatch(/templo-\d+\.avif$/)
+  })
+
+  test('las cartas: el botón baja a la mesa y cada una lleva a su sección', async ({ page }) => {
+    await openHome(page)
+    const cards = page.getByRole('navigation', { name: '¿Por dónde empiezas?' })
+    await expect(cards.getByRole('link')).toHaveText([/Checklists/, /Juegos/, /Todas las guías/])
+    await page.getByRole('link', { name: 'Mira todo lo que hay' }).click()
+    await expect(page.getByRole('heading', { name: '¿Por dónde empiezas?' })).toBeInViewport()
+    await expect(cards.getByRole('link', { name: /Juegos/ })).toBeInViewport({ ratio: 1 })
+    await cards.getByRole('link', { name: /Todas las guías/ }).click()
+    await expect(page.getByRole('heading', { name: 'Todas las guías' }).first()).toBeInViewport()
   })
 
   test('«Buscar» es el botón relleno, en mayúsculas y de 3rem de alto', async ({ page }) => {
@@ -105,7 +116,7 @@ test.describe('portada', () => {
     await openHome(page)
     const tops = () =>
       page.evaluate(() =>
-        ['.hero__art', 'h1', 'footer'].map(
+        ['.deal', 'h1', 'footer'].map(
           (s) => document.querySelector(s)!.getBoundingClientRect().top,
         ),
       )
@@ -643,11 +654,11 @@ test.describe('portada sin JavaScript', () => {
 
 // El hero no se mueve mientras llega el HTML. La cabecera bloquea el analizador hasta que
 // cargan las hojas (su script de modo va detrás de ellas); luego Chrome analiza el resto y
-// puede pintar con el hero a medias. Si el texto iba antes que la isla en el HTML y la isla
-// subía con `order`, ese primer pintado lo dejaba arriba y bajaba 240 px al llegar la isla
-// (CLS 0,24 en una de cada tres ejecuciones de Lighthouse CI). Aquí se sirve la portada
-// cortada justo antes del segundo hijo del hero, sin JavaScript, y lo que ya se ve tiene que
-// estar donde queda con la página entera.
+// puede pintar con el hero a medias. Lo que va primero en el HTML tiene que ir primero en la
+// página: con una imagen subida con `order`, ese primer pintado dejaba el texto arriba y bajaba
+// 240 px al llegar (CLS 0,24 en una de cada tres ejecuciones de Lighthouse CI). Aquí se sirve la
+// portada cortada justo antes del escenario, sin JavaScript, y lo que ya se ve tiene que estar
+// donde queda con la página entera.
 for (const viewport of [
   { width: 412, height: 823 },
   { width: 1440, height: 900 },
@@ -659,7 +670,7 @@ for (const viewport of [
       page.evaluate(async () => {
         await document.fonts.ready
         return Object.fromEntries(
-          [...document.querySelectorAll('.hero__in > *')].map((el) => {
+          [...document.querySelectorAll('.hero__txt, .hero__txt > *')].map((el) => {
             const { x, y, width, height } = el.getBoundingClientRect()
             return [el.className, { x, y, width, height }]
           }),
@@ -668,16 +679,16 @@ for (const viewport of [
 
     test('lo que se pinta del hero ya está en su sitio', async ({ page }) => {
       const html = await (await page.request.get('/')).text()
-      const starts = ['<div class="hero__txt"', '<div class="hero__art"'].map((tag) =>
-        html.indexOf(tag),
+      const stage = html.indexOf('<div class="deal"')
+      expect(stage, 'el escenario va detrás del texto').toBeGreaterThan(
+        html.indexOf('<div class="hero__txt"'),
       )
-      expect(Math.min(...starts), 'el hero tiene texto e isla').toBeGreaterThan(0)
-      const partial = html.slice(0, Math.max(...starts))
+      const partial = html.slice(0, stage)
 
       await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: partial }))
       await page.goto('/')
       const early = await heroBoxes(page)
-      expect(Object.keys(early)).toHaveLength(1)
+      expect(Object.keys(early).length).toBeGreaterThan(1)
 
       await page.unrouteAll()
       await page.goto('/')

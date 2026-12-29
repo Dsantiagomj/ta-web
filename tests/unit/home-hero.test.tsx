@@ -1,10 +1,14 @@
 import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
+import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 
+import { type Card, Deal, phonePlaces } from '@/components/home/deal/Deal'
 import { Hero } from '@/components/home/Hero'
 import { HeroOptions } from '@/components/home/HeroResults'
 import { LiveStrip } from '@/components/home/LiveStrip'
+import { heroLoop } from '@/components/home/scene-art'
+import { openTools, Tools } from '@/components/home/tools/Tools'
 import { resolveIndexTexts, resolveSiteSettings } from '@/lib/site-copy/resolve'
 
 const hero = () => renderToStaticMarkup(<Hero />)
@@ -23,7 +27,7 @@ describe('el hero de la portada', () => {
   // Con Montserrat el nombre siempre ocupa dos líneas; el respaldo ajustado de next/font es
   // más estrecho en el 700 y lo dejaba en una, así que al llegar la fuente todo lo de debajo
   // bajaba 46 px (CLS en Lighthouse). Una palabra por línea con las dos fuentes.
-  it('el nombre va una palabra por línea con cualquier fuente', () => {
+  it('en el móvil el nombre va una palabra por línea con cualquier fuente', () => {
     const css = readFileSync('src/components/home/base.css', 'utf8')
     const rule = css.match(/\.hero__name\s*\{([^}]*)\}/)?.[1] ?? ''
     expect(rule).toMatch(/display:\s*block/)
@@ -56,18 +60,106 @@ describe('el hero de la portada', () => {
     expect(markup).toMatch(/<p class="sr-only" role="status"><\/p>/)
   })
 
-  it('la isla es la imagen principal: prioridad alta, AVIF y WebP, y sin carga diferida', () => {
-    const isle = hero().match(
-      /<picture[^>]*>(?:(?!<\/picture>).)*hero__isle(?:(?!<\/picture>).)*<\/picture>/,
-    )![0]
-    expect(isle).toContain('type="image/avif"')
-    expect(isle).toContain('fetchPriority="high"')
-    expect(isle).not.toContain('loading="lazy"')
+  it('va siempre en Amakna oscuro: el cielo de detrás es de noche', () => {
+    expect(hero()).toMatch(/<section class="hero"[^>]* data-theme="amakna" data-mode="dark">/)
+  })
+})
+
+describe('las cartas del hero', () => {
+  const all = [
+    'lineup',
+    'planner',
+    'games',
+    'board',
+    'overlay',
+    'trades',
+    'import',
+    'world',
+  ] as const
+  const deal = (cards: readonly Card[] = all) => renderToStaticMarkup(<Deal cards={cards} />)
+  const links = (markup: string) =>
+    [...markup.matchAll(/<a href="(#[^"]+)"/g)].map((match) => match[1])
+
+  it('el texto va antes que el escenario: lo pintado no se mueve al llegar el resto', () => {
+    const markup = renderToStaticMarkup(<Hero cards={all} />)
+    expect(markup.indexOf('hero__txt')).toBeLessThan(markup.indexOf('class="deal"'))
   })
 
-  it('los seis Dofus primordiales flotan alrededor, decorativos', () => {
-    const art = hero().match(/<div class="hero__art" aria-hidden="true">.*<\/div>/)![0]
-    expect(art.match(/class="orb"/g)).toHaveLength(6)
+  it('una carta por cada cosa de la portada, en su orden, y cada una baja a la suya', () => {
+    const markup = deal()
+    expect(links(markup)).toEqual([
+      '#h-cl',
+      '#t-planner',
+      '#t-games',
+      '#t-board',
+      '#t-overlay',
+      '#t-trades',
+      '#t-import',
+      '#h-world',
+    ])
+    expect(markup).toContain('<b>Checklists</b> <small>Tus misiones en orden')
+    expect(markup).toMatch(
+      /<nav aria-labelledby="h-deal"><h2 id="h-deal"[^>]*><span>¿Por dónde<\/span> <span>empiezas\?<\/span>/,
+    )
+  })
+
+  it('las de las herramientas bajan a un sitio que existe', () => {
+    const open = { planner: true, places: ['/tablero', '/intercambios'] }
+    const ids = [...renderToStaticMarkup(<Tools {...open} />).matchAll(/ id="(t-[^"]+)"/g)]
+    expect(ids.map((match) => `#${match[1]}`)).toEqual(
+      links(deal(openTools(open).map(({ key }) => key))),
+    )
+  })
+
+  it('sin cuentas abiertas quedan las de las que sí hay, numeradas seguidas', () => {
+    const markup = deal(['lineup', 'games', 'world'])
+    expect(links(markup)).toEqual(['#h-cl', '#t-games', '#h-world'])
+    expect([...markup.matchAll(/deal__no">([IVX]+)</g)].map((match) => match[1])).toEqual([
+      'I',
+      'II',
+      'III',
+    ])
+  })
+
+  it('sin nada que repartir no hay pregunta ni botón', () => {
+    const markup = deal([])
+    expect(markup).not.toContain('<nav')
+    expect(markup).not.toContain('Mira todo lo que hay')
+  })
+
+  it('en el móvil van en filas de tres como mucho, centradas', () => {
+    expect(phonePlaces(8).map(({ row, col }) => [row, col])).toEqual([
+      [0, -1],
+      [0, 0],
+      [0, 1],
+      [1, -0.5],
+      [1, 0.5],
+      [2, -1],
+      [2, 0],
+      [2, 1],
+    ])
+    for (let count = 0; count <= 8; count++) {
+      const places = phonePlaces(count)
+      expect(places).toHaveLength(count)
+      expect(places.every(({ col }) => Math.abs(col) <= 1)).toBe(true)
+    }
+  })
+
+  it('el templo es la imagen principal: prioridad alta y sin carga diferida; las cartas, sí', () => {
+    const markup = deal()
+    const map = markup.match(/<img[^>]*class="deal__map"[^>]*>/)![0]
+    expect(map).toContain('fetchPriority="high"')
+    expect(map).not.toContain('loading="lazy"')
+    const places = [...markup.matchAll(/<img[^>]*class="deal__(?:place|thing)"[^>]*>/g)]
+    expect(places.every(([img]) => img.includes('loading="lazy"'))).toBe(true)
+  })
+
+  it('el hipermago respira menos de cinco segundos y se para solo (WCAG 2.2.2)', async () => {
+    for (const src of Object.values(heroLoop)) {
+      const { loop = 0, delay = [] } = await sharp(`public${src}`, { animated: true }).metadata()
+      expect(loop).toBeGreaterThan(0)
+      expect(loop * delay.reduce((sum, each) => sum + each, 0)).toBeLessThan(5000)
+    }
   })
 })
 

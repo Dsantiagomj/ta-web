@@ -47,6 +47,37 @@ test('las herramientas pasan solas hasta «Pausar», y elegir una la deja puesta
   await expect(board).toBeHidden()
 })
 
+test('una carta del hero abre su herramienta, también antes de que las pestañas respondan', async ({
+  page,
+}) => {
+  await openHome(page)
+  const card = (name: RegExp) =>
+    page.getByRole('navigation', { name: '¿Por dónde empiezas?' }).getByRole('link', { name })
+  await page.getByRole('link', { name: 'Mira todo lo que hay' }).click()
+  await card(/^Tablero/).click()
+  await expect(tools(page).getByRole('tabpanel', { name: /^Tablero/ })).toBeInViewport()
+  await expect(tools(page).getByRole('button', { name: 'Reproducir' })).toBeVisible()
+  // La bajada es suave: el clic siguiente espera a que acabe, como quien ya ve su sitio.
+  const settled = async () => {
+    const top = () => page.evaluate(() => scrollY)
+    await expect
+      .poll(async () => {
+        const before = await top()
+        await page.waitForTimeout(100)
+        return (await top()) - before
+      })
+      .toBe(0)
+  }
+  await settled()
+
+  // Con las pestañas ya en marcha, la segunda también, y pulsar otra vez la misma.
+  for (const name of [/^Importar/, /^Intercambio/, /^Importar/]) {
+    await card(name).click()
+    await expect(tools(page).getByRole('tabpanel', { name })).toBeInViewport()
+    await settled()
+  }
+})
+
 test('la ventana «Encima del juego» de muestra se usa: avanza y termina la misión', async ({
   page,
 }) => {

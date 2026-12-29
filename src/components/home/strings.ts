@@ -19,6 +19,25 @@ export const homeStrings = {
     go: 'Ver',
     goMore: ' directo',
   },
+  /** Las cartas del hero (deal/Deal.tsx), en el orden de la página. */
+  deal: {
+    title: ['¿Por dónde', 'empiezas?'],
+    go: 'Mira todo lo que hay',
+    cards: {
+      lineup: { name: 'Checklists', text: 'Tus misiones en orden, de principio a fin.' },
+      planner: { name: 'Planificador', text: 'Varios Dofus en una sola ruta.' },
+      games: { name: 'Juegos', text: 'Un reto nuevo cada día.' },
+      board: { name: 'Tablero', text: 'Encuentra gente para tu mazmorra.' },
+      overlay: { name: 'Encima del juego', text: 'La guía, sobre la ventana de Dofus.' },
+      trades: { name: 'Intercambio de almas', text: 'Cambia las que te sobran.' },
+      import: { name: 'Importar desde Dofus', text: 'Tus misiones, desde una captura.' },
+      world: { name: 'Todas las guías', text: 'El mapa entero, zona por zona.' },
+    },
+    window: {
+      overlay: { title: 'Paso 3 de 8', travel: '/travel 22,-29' },
+      import: { title: 'Misiones' },
+    },
+  },
   lineup: {
     road: 'En qué paso consigues cada Dofus',
     stop: (name: string) => `${name}, paso`,

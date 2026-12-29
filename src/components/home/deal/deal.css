@@ -1,0 +1,785 @@
+/* El escenario del hero: el hipermago del Templo Celeste abre un abanico de cartas y, al bajar, las
+   reparte en la mesa (prototipo «las cartas del hipermago», ta-prototipos/portada-hero). Todo el
+   movimiento es de aquí. Primero va la mesa ya puesta: lo que se ve sin animaciones ligadas al
+   scroll (Firefox) o con movimiento reducido. */
+
+.deal {
+  /* La carta manda en el móvil: el mago, el abanico y la mesa se miden con ella. */
+  --w: min(29vw, 10.5rem);
+  /* El mago: dónde pone los pies y cuánto mide. */
+  --x: 50cqw;
+  --feet: calc(var(--w) * 2.97);
+  --tall: calc(var(--w) * 2.12);
+  /* El abanico: su centro, su radio, lo que gira de una carta a otra y su escala. */
+  --fan-x: 50cqw;
+  --fan-y: calc(var(--w) * 1.66);
+  --fan-r: calc(var(--w) * 1.16);
+  --fan-step: 27deg;
+  --fan-scale: 0.74;
+
+  position: relative;
+  height: calc(var(--w) * (3.59 + 1.72 * var(--rows)) + 6vw);
+  container-type: size;
+  isolation: isolate;
+}
+
+.deal__sky,
+.deal__rune,
+.deal__glow,
+.deal__mage,
+.deal__title {
+  pointer-events: none;
+}
+
+.deal__sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.deal__map {
+  --map: max(56rem, 130cqw);
+
+  position: absolute;
+  top: calc(var(--feet) - var(--map) * 0.262);
+  left: calc(var(--x) - var(--map) * 0.57);
+  width: var(--map);
+  max-width: none;
+  height: auto;
+  filter: brightness(0.72) saturate(1.1);
+  mask: linear-gradient(transparent 2%, #000 34%, #000 78%, transparent 98%);
+  transform-origin: 57% 49%;
+}
+
+/* El círculo de magia a sus pies, con el emblema de la clase. */
+.deal__rune {
+  position: absolute;
+  top: var(--feet);
+  left: var(--x);
+  z-index: 1;
+  width: calc(var(--tall) * 0.95);
+  aspect-ratio: 1;
+  border: 0.1875rem solid var(--deal-magic);
+  border-radius: 50%;
+  box-shadow:
+    0 0 2rem var(--deal-magic),
+    inset 0 0 3rem color-mix(in srgb, var(--deal-magic) 60%, transparent);
+  /* Todo en transform: con translate aparte, Lightning CSS los junta en el orden contrario. */
+  transform: translate(-50%, -50%) rotateX(64deg);
+}
+
+.deal__rune::after {
+  content: '';
+  position: absolute;
+  inset: -0.875rem;
+  border: 1px solid color-mix(in srgb, var(--deal-magic) 65%, transparent);
+  border-radius: 50%;
+}
+
+.deal__rune i {
+  position: absolute;
+  inset: 14%;
+  background: color-mix(in srgb, var(--deal-magic) 45%, #fff);
+  mask: url('/img/inicio/simbolo-hipermago.webp') center / contain no-repeat;
+}
+
+.deal__glow {
+  --from-y: var(--fan-y);
+
+  position: absolute;
+  top: var(--fan-y);
+  left: var(--fan-x);
+  z-index: 1;
+  width: calc(var(--fan-r) * 4.4);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 233 176 / 0.7),
+    rgb(86 216 201 / 0.25) 42%,
+    transparent
+  );
+  translate: -50% -50%;
+}
+
+.deal__mage {
+  position: absolute;
+  top: var(--feet);
+  left: var(--x);
+  z-index: 5;
+  width: auto;
+  max-width: none;
+  height: var(--tall);
+  filter: drop-shadow(0 0.75rem 0.75rem rgb(3 10 26 / 0.45));
+  transform-origin: 50% 94%;
+  translate: -50% -94%;
+}
+
+.deal__title {
+  position: absolute;
+  inset: calc(var(--w) * 3.24) 0 auto;
+  z-index: 2;
+  color: var(--deal-paper);
+  font: 700 clamp(1.125rem, 6.5cqw, 2.75rem) / 1 var(--font-title);
+  text-align: center;
+  text-shadow: 0 0.06em 0.5em rgb(6 24 44 / 0.75);
+  text-transform: uppercase;
+}
+
+/* ---------- las cartas ---------- */
+
+/* Su sitio en la mesa: en el móvil, en filas (--row y --col, de Deal.tsx). */
+.deal__card {
+  --at-x: calc(50cqw + var(--col) * 31.5cqw);
+  --at-y: calc(var(--w) * (4.56 + 1.72 * var(--row)));
+  --turn: calc(var(--col) * 2deg);
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: calc(6 + var(--i));
+  width: var(--w);
+  perspective: 60rem;
+  transform: translate(calc(var(--at-x) - 50%), calc(var(--at-y) - 50%)) rotate(var(--turn));
+}
+
+.deal__card a {
+  display: block;
+  border-radius: 0.75rem;
+  color: var(--deal-ink);
+  text-decoration: none;
+}
+
+/* La que se señala, encima de las demás: también de la animación que ordena el mazo. */
+.deal__card:has(a:focus-visible) {
+  z-index: 30 !important;
+}
+
+.deal__card a:focus-visible {
+  outline: var(--focus-width) solid var(--color-ink);
+  outline-offset: 0.375rem;
+}
+
+.deal__flip {
+  display: grid;
+}
+
+.deal__face,
+.deal__back {
+  grid-area: 1 / 1;
+  border-radius: 0.75rem;
+  box-shadow: 0 0.5rem 1.25rem rgb(3 10 26 / 0.5);
+}
+
+/* Se levanta la cara y no el enlace: si se moviera lo que se señala, el ratón la perdería. */
+.deal__face {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  aspect-ratio: 1 / 1.62;
+  padding: 0.375rem 0.375rem 0.5rem;
+  background: var(--deal-paper);
+  text-align: center;
+  isolation: isolate;
+  transition:
+    translate var(--duration-base) var(--ease-out),
+    scale var(--duration-base) var(--ease-out);
+}
+
+.deal__card a:focus-visible .deal__face {
+  scale: 1.08;
+  translate: 0 -0.75rem;
+}
+
+/* Solo con ratón: al tocar, la carta se quedaría levantada. */
+@media (hover: hover) and (pointer: fine) {
+  .deal__card:has(a:hover) {
+    z-index: 30 !important;
+  }
+
+  .deal__card a:hover .deal__face {
+    scale: 1.08;
+    translate: 0 -0.75rem;
+  }
+}
+
+.deal__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--deal-ink);
+}
+
+.deal__art::after {
+  content: '';
+  position: absolute;
+  inset: 0.25rem;
+  border: 1px solid var(--deal-gold);
+  border-radius: 0.3125rem;
+}
+
+.deal__place {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: brightness(0.78);
+  object-fit: cover;
+}
+
+.deal__no {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  min-width: 2.25em;
+  padding: 0.375em 0.5em 0.25em;
+  border-radius: 0 0 0.5rem 0.5rem;
+  background: var(--deal-paper);
+  font: 700 0.75rem/1 var(--font-title);
+  translate: -50% 0;
+}
+
+.deal__thing {
+  position: relative;
+  z-index: 1;
+  width: 62%;
+  height: auto;
+  margin-top: 12%;
+  filter: drop-shadow(0 0 0.75rem rgb(255 255 255 / 0.5))
+    drop-shadow(0 0.375rem 0.375rem rgb(0 0 0 / 0.5));
+}
+
+/* La ventana de «Encima del juego» y la lista de misiones de Dofus, en pequeño. */
+.deal__window {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.375rem;
+  width: 78%;
+  margin-top: 12%;
+  padding: 0.5rem;
+  border-top: 0.5rem solid var(--color-btn);
+  border-radius: 0.375rem;
+  background: var(--color-bg);
+  box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 0.5);
+  color: var(--color-ink);
+  font: 600 min(0.625rem, 2.5cqw) / 1.2 var(--font-ui);
+  text-align: left;
+}
+
+.deal__window b {
+  color: inherit;
+  font-weight: inherit;
+}
+
+.deal__window i {
+  height: 0.25rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, currentcolor 35%, transparent);
+}
+
+.deal__window i + i {
+  width: 60%;
+}
+
+.deal__window.is-overlay i:last-of-type {
+  display: none;
+}
+
+.deal__window em {
+  justify-self: start;
+  padding: 0.1875rem 0.3125rem;
+  border-radius: 0.25rem;
+  background: var(--color-btn);
+  color: var(--color-btn-ink);
+  font-style: normal;
+  white-space: nowrap;
+}
+
+/* La lista del juego: un título y una misión por línea, con su casilla. */
+.deal__window.is-import {
+  border-top-color: #5b3222;
+  rotate: -4deg;
+}
+
+.deal__window.is-import i {
+  position: relative;
+  width: auto;
+  margin-right: 1rem;
+}
+
+.deal__window.is-import i::after {
+  content: '';
+  position: absolute;
+  top: -0.125rem;
+  right: -1rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 0.125rem;
+  background: var(--color-btn);
+}
+
+.deal__face > b {
+  padding: 0.5rem 0.125rem 0;
+  color: inherit;
+  font: 700 clamp(0.8125rem, 3.4cqw, 1rem) / 1.1 var(--font-title);
+  text-wrap: balance;
+}
+
+.deal__face > small {
+  display: none;
+  padding: 0.3125rem 0.25rem 0;
+  color: color-mix(in srgb, var(--deal-ink) 60%, #333);
+  font: 500 0.8125rem/1.25 var(--font-ui);
+  text-wrap: balance;
+}
+
+/* El dorso solo tapa la cara mientras la carta está de espaldas. Son dos porque cada vuelta, la
+   del abanico y la del reparto, lleva su propia línea de tiempo. */
+.deal__back {
+  position: relative;
+  border: 0.375rem solid var(--deal-paper);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--deal-magic) 30%, var(--deal-ink)),
+    color-mix(in srgb, var(--deal-ink) 80%, #000)
+  );
+  visibility: hidden;
+}
+
+.deal__back::before {
+  content: '';
+  position: absolute;
+  inset: 0.3125rem;
+  border: 1px solid var(--deal-gold);
+  border-radius: 0.375rem;
+}
+
+.deal__back::after {
+  content: '';
+  position: absolute;
+  inset: 14%;
+  background: var(--deal-paper);
+  mask: url('/img/inicio/simbolo-hipermago.webp') center / contain no-repeat;
+}
+
+/* «Mira todo lo que hay» y el sitio al que baja: solo donde el abanico y la mesa están lejos. */
+.deal__go,
+.deal__at {
+  display: none;
+}
+
+.deal__go {
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.75rem 1.125rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-btn);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.4);
+  color: var(--color-btn-ink);
+  font: 700 1rem/1 var(--font-ui);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.deal__go:hover {
+  background: var(--color-btn-hi);
+}
+
+.deal__go svg {
+  width: 1.125rem;
+}
+
+@media (min-width: 80rem) {
+  .deal__face > small {
+    display: block;
+  }
+}
+
+/* ---------- en el computador, detrás del texto y a todo el hero ---------- */
+
+@media (min-width: 64rem) {
+  .deal {
+    --w: min(11.6cqw, 20.5svh, 17rem);
+    --x: 72cqw;
+    --feet: 75svh;
+    --tall: min(31rem, 50svh);
+    --fan-x: var(--x);
+    --fan-y: calc(var(--feet) - var(--tall) * 0.6);
+    --fan-r: min(24rem, 27svh, 17.5cqw);
+    --fan-step: 28deg;
+    --fan-scale: 0.82;
+
+    height: 100%;
+  }
+
+  .deal__card {
+    --at-x: calc(50cqw + var(--d) * var(--w) * 0.99);
+    --at-y: calc(100cqh - 15rem + var(--d) * var(--d) * 0.28rem);
+    --turn: calc(var(--d) * 2.4deg);
+  }
+
+  /* Oscurece el lado del texto. */
+  .deal__sky::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      var(--deal-night) 22%,
+      color-mix(in srgb, var(--deal-night) 80%, transparent) 40%,
+      transparent 58%
+    );
+  }
+
+  .deal__map {
+    --map: max(135cqw, 244svh);
+  }
+
+  /* Sin el reparto no hay hueco para él: las cartas van debajo del texto. */
+  .deal__title {
+    display: none;
+  }
+
+  .deal__face > b {
+    font-size: clamp(0.9375rem, 1.2cqw, 1.25rem);
+  }
+}
+
+/* ---------- el movimiento ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (timeline-scope: --copy) {
+    /* En el móvil el escenario empieza bajo la búsqueda: el abanico se abre y se reparte al bajar. */
+    .deal {
+      view-timeline: --stage block;
+    }
+
+    .deal__rune,
+    .deal__glow {
+      animation: deal-appear linear both;
+      animation-timeline: --stage;
+      animation-range: entry 6% entry 26%;
+    }
+
+    /* Salen de sus manos por el dorso, se abren y se dan la vuelta una a una. Acaban antes del
+       35 %, lo que asoma en un móvil corriente sin bajar: en reposo, ninguna queda de canto. */
+    .deal__flip {
+      animation:
+        deal-open var(--ease-out) both,
+        deal-flip linear both;
+      animation-timeline: --stage;
+      animation-range:
+        entry calc(6% + var(--i) * 1%) entry calc(20% + var(--i) * 1.2%),
+        entry calc(18% + var(--i) * 0.8%) entry calc(28% + var(--i) * 0.9%);
+    }
+
+    .deal__back.is-opening {
+      animation: deal-back-first linear both;
+      animation-timeline: --stage;
+      animation-range: entry calc(18% + var(--i) * 0.8%) entry calc(28% + var(--i) * 0.9%);
+    }
+
+    /* Cada carta deja el abanico, da una vuelta entera y cae en su sitio. */
+    .deal__card {
+      animation: deal-fly linear both;
+    }
+
+    .deal__card a {
+      animation: deal-spin linear both;
+    }
+
+    .deal__back.is-dealing {
+      animation: deal-back linear both;
+    }
+
+    .deal__card,
+    .deal__card a,
+    .deal__back.is-dealing {
+      animation-timeline: --stage;
+      animation-range: entry calc(52% + var(--i) * 2%) entry calc(78% + var(--i) * 3%);
+    }
+
+    /* En el computador se abre al cargar. El texto sube y el escenario se queda pegado bajo la
+       cabecera (4rem) mientras la cámara se centra en el mago y las cartas caen en la mesa: lo
+       lleva la salida del texto (--copy, en base.css). */
+    @media (min-width: 64rem) {
+      .deal {
+        position: sticky;
+        top: 4rem;
+        align-self: start;
+        height: calc(100svh - 4rem);
+      }
+
+      .deal__card {
+        --at-y: calc(
+          min(67.5cqh, 93.8cqh - 4.5rem - var(--w) * 0.91) + var(--d) * var(--d) * 0.5cqh
+        );
+      }
+
+      .deal__flip {
+        animation:
+          deal-open 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.12) calc(0.35s + var(--i) * 0.06s) both,
+          deal-flip var(--duration-art) linear calc(1.15s + var(--i) * 0.1s) both;
+        animation-timeline: auto;
+        animation-range: normal;
+      }
+
+      .deal__back.is-opening {
+        animation: deal-back-first var(--duration-art) linear calc(1.15s + var(--i) * 0.1s) both;
+        animation-timeline: auto;
+        animation-range: normal;
+      }
+
+      .deal__card,
+      .deal__card a,
+      .deal__back.is-dealing {
+        /* La última del abanico sale la primera. */
+        animation-timeline: --copy;
+        animation-range: exit calc(6% + (var(--n) - 1 - var(--i)) * 4%) exit
+          calc(60% + (var(--n) - 1 - var(--i)) * 4%);
+      }
+
+      .deal__mage {
+        animation: deal-camera linear both;
+        animation-composition: add;
+        animation-timeline: --copy;
+        animation-range: exit 0% exit 92%;
+      }
+
+      .deal__map {
+        animation:
+          deal-camera linear both,
+          deal-zoom linear both;
+        animation-timeline: --copy;
+        animation-range: exit 0% exit 92%;
+      }
+
+      .deal__rune,
+      .deal__glow {
+        animation:
+          deal-appear 1.2s var(--ease-out) both,
+          deal-camera linear both;
+        animation-composition: replace, add;
+        animation-timeline: auto, --copy;
+        animation-range:
+          normal,
+          exit 0% exit 92%;
+      }
+
+      .deal__rune i {
+        animation: deal-wheel 2.8s cubic-bezier(0.15, 0.7, 0.2, 1) both;
+      }
+
+      .deal__sky::after {
+        animation: deal-fade linear both;
+        animation-timeline: --copy;
+        animation-range: exit 10% exit 80%;
+      }
+
+      .deal__title {
+        inset: 17.5cqh 0 auto;
+        display: flex;
+        gap: min(34cqh, 24cqw);
+        align-items: flex-end;
+        justify-content: center;
+        font-size: min(5.8cqw, 11cqh, 9.5rem);
+        animation: deal-title linear both;
+        animation-timeline: --copy;
+        animation-range: exit 62% exit 96%;
+      }
+
+      /* Media pregunta a cada lado del mago. */
+      .deal__title span {
+        flex: 1 1 0;
+        text-align: left;
+      }
+
+      .deal__title span:first-child {
+        text-align: right;
+        /* Una palabra por línea. */
+        word-spacing: 100vw;
+      }
+
+      .deal__go {
+        position: absolute;
+        top: calc(100svh - 4rem - 3.75rem);
+        left: min(66%, 100% - 26rem);
+        z-index: 3;
+        display: inline-flex;
+        translate: -50% 0;
+        animation: deal-leave linear both;
+        animation-timeline: --copy;
+        animation-range: exit 0% exit 14%;
+      }
+
+      .deal__go svg {
+        animation: deal-nudge 0.7s 2.6s ease-in-out 3;
+      }
+
+      .deal__at {
+        position: absolute;
+        bottom: calc(100svh - 8rem);
+        display: block;
+        height: 1px;
+      }
+    }
+  }
+}
+
+@keyframes deal-fly {
+  0% {
+    z-index: 1;
+    transform: translate(
+        calc(var(--fan-x) + sin(var(--d) * var(--fan-step)) * var(--fan-r) - 50%),
+        calc(var(--fan-y) - cos(var(--d) * var(--fan-step)) * var(--fan-r) - 50%)
+      )
+      rotate(calc(var(--d) * var(--fan-step))) scale(var(--fan-scale));
+    animation-timing-function: ease-in;
+  }
+
+  38% {
+    z-index: 1;
+    transform: translate(
+        calc(
+          var(--fan-x) * 0.75 + var(--at-x) * 0.25 + sin(var(--d) * var(--fan-step)) *
+            var(--fan-r) * 1.45 - 50%
+        ),
+        calc(
+          var(--fan-y) * 0.45 + var(--at-y) * 0.55 - cos(var(--d) * var(--fan-step)) *
+            var(--fan-r) * 0.95 - 50%
+        )
+      )
+      rotate(calc(var(--d) * var(--fan-step) * 0.8)) scale(0.9);
+    animation-timing-function: ease-out;
+  }
+
+  39% {
+    z-index: calc(6 + var(--i));
+  }
+
+  100% {
+    z-index: calc(6 + var(--i));
+    transform: translate(calc(var(--at-x) - 50%), calc(var(--at-y) - 50%)) rotate(var(--turn))
+      scale(1);
+  }
+}
+
+@keyframes deal-spin {
+  0%,
+  12% {
+    transform: rotateY(0);
+  }
+
+  88%,
+  100% {
+    transform: rotateY(360deg);
+  }
+}
+
+@keyframes deal-back {
+  0%,
+  30.99% {
+    visibility: hidden;
+  }
+
+  31%,
+  69% {
+    visibility: visible;
+  }
+
+  69.01%,
+  100% {
+    visibility: hidden;
+  }
+}
+
+@keyframes deal-open {
+  from {
+    scale: 0;
+    translate: 0 calc(var(--fan-r) * 1.1);
+  }
+}
+
+@keyframes deal-flip {
+  from {
+    transform: rotateY(180deg);
+    animation-timing-function: ease-in;
+  }
+
+  50% {
+    transform: rotateY(90deg);
+    animation-timing-function: ease-out;
+  }
+
+  to {
+    transform: rotateY(0);
+  }
+}
+
+@keyframes deal-back-first {
+  from,
+  50% {
+    visibility: visible;
+  }
+
+  50.01%,
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes deal-appear {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+}
+
+@keyframes deal-wheel {
+  from {
+    opacity: 0;
+    rotate: -200deg;
+  }
+}
+
+/* Se suma al sitio de cada uno (animation-composition): todos acaban con el mago en el centro. */
+@keyframes deal-camera {
+  to {
+    translate: calc(50cqw - var(--x)) calc(66cqh - var(--from-y, var(--feet)));
+  }
+}
+
+@keyframes deal-zoom {
+  to {
+    scale: 1.06;
+  }
+}
+
+@keyframes deal-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes deal-title {
+  from {
+    opacity: 0;
+    scale: 1.15;
+  }
+}
+
+@keyframes deal-leave {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes deal-nudge {
+  50% {
+    translate: 0 0.3125rem;
+  }
+}

@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 
 import { start as startLineup } from './lineup/lineup-ui'
+import { isStill } from './tabs-ui'
 
 type Start = (section: HTMLElement) => () => void
 
@@ -39,7 +40,15 @@ export function HomeIsland() {
       { rootMargin: '600px 0px' },
     )
     for (const section of document.querySelectorAll('[data-home]')) near.observe(section)
+    // El hipermago del hero respira dos veces cuando ya ha repartido el abanico: su archivo trae
+    // contadas las vueltas y se para solo.
+    const breath = setTimeout(() => {
+      const mage = document.querySelector<HTMLImageElement>('.deal__mage')
+      if (!mage || isStill()) return
+      mage.src = (innerWidth < 800 ? mage.dataset.breathSmall : mage.dataset.breath)!
+    }, 3000)
     return () => {
+      clearTimeout(breath)
       stopped = true
       near.disconnect()
       for (const stop of stops) stop()

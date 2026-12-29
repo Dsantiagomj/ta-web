@@ -116,6 +116,30 @@ export const classLoop = (name: SceneClass) => ({
   'data-live-small': `/img/inicio/clase-${name}-viva-chica.webp`,
 })
 
+/** Lo mismo para el del hero, que da dos vueltas y se para solo (scripts/build-home-hero.ts). */
+export const heroLoop = {
+  'data-breath': '/img/inicio/clase-hipermago-respira.webp',
+  'data-breath-small': '/img/inicio/clase-hipermago-respira-chica.webp',
+}
+
+/** El Templo Celeste, detrás del hipermago del hero, y el sitio que pinta cada carta. */
+export const temple = wide('templo', 900, 1710, 912)
+const CARDS = [
+  'lineup',
+  'planner',
+  'games',
+  'board',
+  'overlay',
+  'trades',
+  'import',
+  'world',
+] as const
+export const cardArt = (card: (typeof CARDS)[number]): SceneArt => ({
+  src: file(`carta-${card}`),
+  width: 380,
+  height: 528,
+})
+
 /** Las capturas de «El receptáculo de los Dofus», la guía de los ejemplos: su alto a 800. */
 const SHOTS = { receptaculo: 564, taberna: 468 } as const
 export type GuideShot = keyof typeof SHOTS
@@ -146,6 +170,8 @@ export const zoneThumb = (anchor: string): SceneArt => ({
 
 /** Todo lo que este módulo nombra, para comprobar que existe con su tamaño. */
 export const SCENE_ART = [
+  temple,
+  ...CARDS.map(cardArt),
   ...LANDSCAPES.map(landscape),
   ...(Object.keys(NPCS) as Npc[]).map(npc),
   ...(Object.keys(PLACES) as Place[]).map(placeArt),

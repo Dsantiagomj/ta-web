@@ -5,9 +5,10 @@ import { GuideTour } from '@/components/home/tour/GuideTour'
 import { SignUp } from '@/components/home/signup/SignUp'
 import { Hero } from '@/components/home/Hero'
 import { HomeIsland } from '@/components/home/HomeIsland'
+import { LINEUP } from '@/components/home/lineup/cast'
 import { Lineup } from '@/components/home/lineup/Lineup'
 import { Perks } from '@/components/home/perks/Perks'
-import { Tools } from '@/components/home/tools/Tools'
+import { openTools, Tools } from '@/components/home/tools/Tools'
 import { World } from '@/components/home/world/World'
 import { LiveStrip } from '@/components/home/LiveStrip'
 import { JsonLd } from '@/components/site/JsonLd'
@@ -40,7 +41,7 @@ export const generateStaticParams = noStaticIndex
 
 /**
  * La portada (DESIGN.md, Layout: Home): el directo si lo hay (el worker de Twitch de Torre, en
- * caché un minuto: loadLiveState), el hero con la búsqueda, las checklists, las herramientas,
+ * caché un minuto: loadLiveState), el hero con la búsqueda y las cartas, las checklists, las herramientas,
  * Premium, todas las guías sobre el mapamundi, cómo es una guía y Torre. Los
  * textos son de «Portada e índices», las redes de Torre de «Ajustes del sitio» y las secciones
  * de «Navegación»: se leen en el servidor y no suman JavaScript. El aviso de Torre (pestaña Aviso
@@ -57,6 +58,10 @@ export default async function HomePage({ params }: { params: IndexParams }) {
     loadLiveState(),
   ])
   const { socials } = settings
+  const open = {
+    planner: plannerOpen(process.env),
+    places: communityPlaces(process.env).map(({ href }) => href),
+  }
   return (
     <main id="contenido" className="home">
       {/* El sitio y su búsqueda (/buscar?q=) para los buscadores (AGENTS.md, SEO). */}
@@ -68,16 +73,21 @@ export default async function HomePage({ params }: { params: IndexParams }) {
         })}
       />
       <LiveStrip live={live} twitch={socials.twitch} />
-      <Hero texts={home} notice={visibleNotice(settings.notice, new Date())} />
-      <Lineup sheets={lineup} texts={home.checklists} />
-      <Tools
-        planner={plannerOpen(process.env)}
-        places={communityPlaces(process.env).map(({ href }) => href)}
+      <Hero
+        texts={home}
+        notice={visibleNotice(settings.notice, new Date())}
+        cards={[
+          ...(LINEUP.some(({ slug }) => lineup[slug]) ? (['lineup'] as const) : []),
+          ...openTools(open).map(({ key }) => key),
+          ...(world.length ? (['world'] as const) : []),
+        ]}
       />
-      {plannerOpen(process.env) && <Perks />}
+      <Lineup sheets={lineup} texts={home.checklists} />
+      <Tools {...open} />
+      {open.planner && <Perks />}
       <World zones={world} sections={nav.sections} dofusText={home.areas.dofusText} />
       <GuideTour texts={home.tour} />
-      {plannerOpen(process.env) && <SignUp />}
+      {open.planner && <SignUp />}
       <Author live={live} texts={home.author} socials={socials} />
       <HomeIsland />
     </main>
