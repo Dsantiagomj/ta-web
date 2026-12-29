@@ -2,9 +2,8 @@
 
 import { type ReactNode, useEffect, useRef } from 'react'
 
-// Solo la clave: notice.ts y los iconos no viajan con la isla (la portada va justa de
-// JavaScript, AGENTS.md, Next rules). El icono llega pintado desde el servidor.
-import { NOTICE_CLOSED_KEY } from '@/lib/browser-storage/keys'
+// La clave y el icono llegan del servidor: así ni keys.ts ni los iconos viajan con la isla (la
+// portada va justa de JavaScript, AGENTS.md, Next rules).
 import { localStore, writeText } from '@/lib/browser-storage/storage'
 
 /** Lo que dura la salida del bocadillo (base.css, .ask-news.is-closing). */
@@ -17,11 +16,14 @@ const CLOSE_MS = 260
  */
 export function NoticeClose({
   id,
+  storageKey,
   endsAt,
   label,
   children,
 }: {
   id: string
+  /** Dónde se guarda que se cerró: NOTICE_CLOSED_KEY. */
+  storageKey: string
   endsAt: string | null
   label: string
   /** El icono de la X. */
@@ -38,7 +40,7 @@ export function NoticeClose({
 
   function close() {
     // Sin localStorage se cierra igual; en la próxima visita vuelve a salir.
-    writeText(localStore(), NOTICE_CLOSED_KEY, id)
+    writeText(localStore(), storageKey, id)
     const hide = () => document.documentElement.setAttribute('data-notice-closed', id)
     const bubble = button.current?.closest<HTMLElement>('.ask-news')
     if (!bubble || matchMedia('(prefers-reduced-motion: reduce)').matches) return hide()

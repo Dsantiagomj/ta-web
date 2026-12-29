@@ -118,7 +118,7 @@ Payload custom endpoints, mounted under `/api` by Payload's catch-all route (`se
 
 The home page (`docs/agents/design/home.md`). One stylesheet, `home.css`, imports the base (`base.css`), the shared pieces (`pieces.css`) and each section's sheet.
 
-- Each section with motion has its folder: the server component, its CSS and a `*-ui.ts` with `start(section)`, which returns how to stop it. `HomeIsland.tsx` is the only island: it imports each `*-ui.ts` when its section, marked `data-home`, comes near the screen, and then marks it `data-started`; the checklists show under the hero, so theirs is bundled in the island. A new section adds its line there.
+- Each section with motion has its folder: the server component, its CSS and a `*-ui.ts` with `start(section)`, which returns how to stop it. `HomeIsland.tsx` is the only island: it starts each section, marked `data-home`, when it comes near the screen, and then marks it `data-started`. The checklists show under the hero, so their code is bundled in the island; the rest is in `sections-ui.ts`, one lazy file. A new section adds its line there.
 - `lineup/` (the checklists), with the fixed cast in `cast.ts` and what each sheet shows from `src/lib/checklists/lineup.ts`.
 - `tools/` (Herramientas para jugar): `Tools.tsx` (the tabs), `scenes/` (one scene per tool), `tools-ui.ts` (tabs, automatic tour, start and stop with the view), `overlay-ui.ts` and `guess-ui.ts` (the two scenes that do more than CSS).
 - `perks/` (Juega con Premium): the free and Premium comparison and the theme try-out, which only changes this page unless the member has Premium.
