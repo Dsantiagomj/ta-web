@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { startProgress } from '@/components/checklist/progress-ui'
 import { startSouls } from '@/components/checklist/souls-ui'
-import { QuestDock, QuestEnd } from '@/components/game/QuestDone'
+import { QuestDock } from '@/components/game/QuestDone'
+import { QuestEnd } from '@/components/game/QuestEnd'
 import { startPlanner } from '@/components/planner/planner-island'
 import {
   backupFile,

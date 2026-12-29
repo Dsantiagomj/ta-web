@@ -5,13 +5,15 @@ import type { ReactNode } from 'react'
 import { CommentsSection } from '@/components/game/comments/CommentsSection'
 import { GuideSections } from '@/components/game/GuideBody'
 import { NextQuestCard } from '@/components/game/NextQuestCard'
-import { QuestDock, QuestEnd } from '@/components/game/QuestDone'
+import { QuestDock } from '@/components/game/QuestDone'
+import { QuestEnd } from '@/components/game/QuestEnd'
 import { PageEnhancements } from '@/components/game/PageEnhancements'
 import { QuestHeader } from '@/components/game/QuestHeader'
 import { QuestRoute } from '@/components/game/QuestRoute'
 import { ZoneBackground, ZoneTop } from '@/components/game/ZoneBackground'
 import { GuideViewSwitch } from '@/components/game/GuideViewSwitch'
 import { compactNextHref } from '@/lib/guides/compact'
+import { guideEnding } from '@/lib/guides/ending'
 import { routeView } from '@/lib/guides/route-view'
 import { mediaBaseUrl } from '@/lib/media/base-url'
 import { membersEnabled } from '@/lib/members/flags'
@@ -256,7 +258,7 @@ export function QuestGuideView({
 }) {
   const { guide, next, preview, achievement } = page
   const crumbs = guideBreadcrumb(achievement, guide, SITE_URL)
-  const nextCard = next && nextQuestCard(next.quest, next.guide)
+  const nextCard = next && nextQuestCard(next.quest, next.guide, next)
   // En compacto, la siguiente misión sigue en compacto.
   const card =
     nextCard && compact ? { ...nextCard, href: compactNextHref(nextCard.href) } : nextCard
@@ -326,16 +328,16 @@ export function QuestGuideView({
           ) : (
             sections
           )}
-          {/* El final (propuesta D): «Hecha», la nota y la siguiente misión, en una tarjeta. Sin
-              misión de DofusDB no hay nada que marcar: queda la siguiente misión sola. */}
-          {endId != null ? (
+          {/* El final: «Hecha», lo que sigue como una escena y la cadena del logro. Sin misión de
+              DofusDB no hay nada que marcar. */}
+          {compact ? (
+            card && <NextQuestCard card={card} />
+          ) : (
             <QuestEnd
               id={endId}
               shared={page.sharedQuests}
-              next={card && <NextQuestCard card={card} />}
+              ending={guideEnding({ card, achievement, zoneBackground: page.zoneBackground })}
             />
-          ) : (
-            card && <NextQuestCard card={card} />
           )}
         </article>
         <CommentsSection guideId={guide.id} />

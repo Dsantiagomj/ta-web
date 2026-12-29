@@ -425,22 +425,36 @@ test.describe('página de guía', () => {
     }
   })
 
-  test('la guía acaba con la tarjeta de la siguiente misión solo si su guía está publicada', async ({
+  test('la guía acaba con la siguiente misión como una escena, solo si su guía está publicada', async ({
     page,
   }) => {
     await page.goto(`/${seedGuide.prerequisite.slug}`)
-    const card = page.locator('a.nextq')
-    await expect(card).toHaveAttribute('href', url)
-    await expect(card).toContainText('Siguiente misión')
-    await expect(card).toContainText(seedGuide.title)
-    await expect(card).toContainText(
+    const end = page.locator('#fin')
+    const next = end.locator('a.fin__next')
+    await expect(next).toHaveAttribute('href', url)
+    await expect(next).toContainText('Siguiente misión')
+    await expect(next).toContainText(seedGuide.title)
+    await expect(next).toContainText(
       `Nivel ${seedGuide.level}. Te la da ${seedGuide.start.npc} [7,-19] al terminar esta.`,
     )
-    await expectImageLoaded(card.locator('img'))
+    await next.scrollIntoViewIfNeeded()
+    await expectImageLoaded(end.locator('.fin__giver img'))
+    // Quien la da, aunque sea muy ancho, deja su sitio al título.
+    await makeWide(end.locator('.fin__giver img'))
+    const title = (await next.boundingBox())!
+    const giver = (await end.locator('.fin__giver img').boundingBox())!
+    expect(giver.x).toBeGreaterThanOrEqual(title.x + title.width)
+    expect(title.width).toBeGreaterThan(giver.width)
+    // La cadena del logro: esta, sin enlace; la siguiente lleva a su guía.
+    const chain = end.getByRole('navigation', { name: 'Cadena del logro' })
+    await expect(chain.locator('[aria-current="page"]')).toHaveText(seedGuide.prerequisite.title)
+    await expect(chain.getByRole('link', { name: seedGuide.title })).toHaveAttribute('href', url)
+    await next.click()
+    await expect(page).toHaveURL(new RegExp(`${url}$`))
 
-    // La siguiente de Seis pies bajo tierra solo tiene un borrador: no hay tarjeta.
-    await page.goto(url)
-    await expect(page.locator('a.nextq')).toHaveCount(0)
+    // La siguiente de Seis pies bajo tierra solo tiene un borrador: no hay adónde seguir.
+    await expect(page.locator('a.fin__next')).toHaveCount(0)
+    await expect(page.locator('#fin .chain [aria-current="page"]')).toHaveText(seedGuide.title)
   })
 
   // A todo el ancho de la ventana y a la izquierda, tras el margen lateral (tests/e2e/frame.ts),

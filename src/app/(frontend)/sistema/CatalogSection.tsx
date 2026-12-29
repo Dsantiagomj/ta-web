@@ -13,7 +13,6 @@ import {
 } from '@/components/achievement/MetalogrosIndex'
 import { Emblem } from '@/components/brand/Emblem'
 import { Lockup } from '@/components/brand/Lockup'
-import { AchievementChain } from '@/components/game/AchievementChain'
 import { CoordinatesText, TravelButton } from '@/components/game/Coordinates'
 import { IconWell } from '@/components/game/IconWell'
 import { ItemChip, ItemSlot } from '@/components/game/Item'
@@ -21,6 +20,7 @@ import { FightBlock } from '@/components/game/FightBlock'
 import { GuideRichText } from '@/components/game/GuideRichText'
 import { GuideTable } from '@/components/game/GuideTable'
 import { NextQuestCard } from '@/components/game/NextQuestCard'
+import { QuestEnd } from '@/components/game/QuestEnd'
 import { QuestHeader } from '@/components/game/QuestHeader'
 import { QuestRoute } from '@/components/game/QuestRoute'
 import { QuestSteps } from '@/components/game/QuestSteps'
@@ -71,6 +71,7 @@ import {
   dofusNeeds,
   dofusPrerequisites,
   fight,
+  endings,
   nextQuest,
   guide,
   header,
@@ -78,7 +79,6 @@ import {
   imageAlt,
   images,
   items,
-  longChain,
   metalogroGuides,
   metalogroRows,
   metalogroTiles,
@@ -340,17 +340,17 @@ export function CatalogSection({ theme, mode }: { theme: Theme; mode: Mode }) {
             </div>
           </Group>
 
-          <Group name="next" wide>
+          <Group name="next" note={s.notes.next} wide>
             <div className="quest grid w-full gap-4 !p-0">
               <NextQuestCard card={nextQuest} />
               <NextQuestCard card={{ title: 'Una misión sin captura', href: '#sin-captura' }} />
             </div>
           </Group>
 
-          <Group name="chain" wide>
-            <div className="grid gap-3">
-              <AchievementChain {...guide.chain} />
-              <AchievementChain achievement={achievement} quests={longChain} current={3} />
+          <Group name="end" note={s.notes.end} wide>
+            <div className="quest grid w-full gap-10 overflow-x-clip !p-0">
+              <QuestEnd id={5} ending={endings.quest} anchor={`${key}-fin`} />
+              <QuestEnd ending={endings.achievement} anchor={`${key}-fin-logro`} />
             </div>
           </Group>
 

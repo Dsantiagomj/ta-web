@@ -48,11 +48,13 @@ function compactNextGuide(guide: QuestGuide): QuestGuide {
   } as QuestGuide
 }
 
-function compactNext({ quest, guide }: NextQuest): NextQuest {
+function compactNext({ quest, guide, giver, scene }: NextQuest): NextQuest {
   const { id, dofusId, name, levelMin, correction, startPositions } = quest
   return {
     quest: { id, dofusId, name, levelMin, correction, startPositions } as Quest,
     guide: guide && compactNextGuide(guide),
+    giver,
+    scene,
   }
 }
 

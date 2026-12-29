@@ -176,11 +176,14 @@ const revalidateGuideEverywhere = () => {
   revalidatePages()
 }
 
-// La primera imagen de su cuerpo es la de la tarjeta «Siguiente misión» de la guía anterior:
-// el cuerpo es propio mientras no cambie. Un archivo sin imagen que pintar no cuenta en la
+// La primera imagen de su cuerpo es la de la tarjeta «Siguiente misión» de la guía anterior, y su
+// fondo, el paisaje de esa tarjeta: el cuerpo es propio mientras no cambie. Un archivo sin imagen que pintar no cuenta en la
 // tarjeta y aquí sí: en ese caso raro, la tarjeta puede seguir vieja hasta un día.
 export const questGuidesRevalidation = publicRevalidation('quest-guides', {
-  derived: (row) => firstBodyImage(row.body as BodyBlockDoc[] | undefined, mediaId),
+  derived: (row) => [
+    firstBodyImage(row.body as BodyBlockDoc[] | undefined, mediaId),
+    mediaId(row.background) ?? null,
+  ],
   ownOnly: [
     'body',
     'seo',
@@ -256,19 +259,12 @@ const ACHIEVEMENT_LIST_FIELDS = [
   'achievement',
 ]
 
-// Una página de logro sale en las guías de sus misiones (las migas y «Misión 2 de 3»), en todas
+// Una página de logro sale en las guías de sus misiones (las migas y «Misión 2 de 3»), en las que
+// cierran el logro anterior («El siguiente», con su paisaje), en todas
 // las de su metalogro, en las guías de Dofus (las misiones y los puntos de cada logro) y en las
 // checklists (el enlace de cada logro). Su texto y sus recompensas solo salen en su página.
 export const achievementPagesRevalidation = publicRevalidation('achievement-pages', {
-  ownOnly: [
-    'intro',
-    'outro',
-    'prerequisites',
-    'rewards',
-    'background',
-    'importSnapshot',
-    'contentUpdatedAt',
-  ],
+  ownOnly: ['intro', 'outro', 'prerequisites', 'rewards', 'importSnapshot', 'contentUpdatedAt'],
   own: (slug) => expireOwn('achievement-pages', slug),
   shared: async (change) => {
     const shown = await pagesShowingAchievementPage(change.req, rowsOf(change))

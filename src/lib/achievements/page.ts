@@ -261,14 +261,14 @@ const icon = (value: MediaRef) => mediaImageAsset(populated(value) as Media | nu
 const positive = (value: number | null | undefined) => (value && value > 0 ? value : undefined)
 
 /** El nivel más bajo y el más alto de una lista, como «Niveles 15 a 25», o nada. */
-function levelRange(levels: (number | null | undefined)[]): string | undefined {
+export function levelRange(levels: (number | null | undefined)[]): string | undefined {
   const known = levels.filter((level): level is number => Boolean(level && level > 0))
   if (known.length === 0) return undefined
   return s.levels(Math.min(...known), Math.max(...known))
 }
 
 /** El nivel de una fila: el más bajo de sus misiones (las alternativas). */
-function rowLevel(quests: (QuestDoc | null)[]): number | undefined {
+export function rowLevel(quests: (QuestDoc | null)[]): number | undefined {
   const known = quests.flatMap((quest) => (quest?.levelMin ? [quest.levelMin] : []))
   return known.length ? Math.min(...known) : undefined
 }
@@ -1038,7 +1038,7 @@ export function buildBreadcrumb(
  * preparación no tiene página, así que las migas acaban en el metalogro. Sin logro, null.
  */
 export function guideBreadcrumb(
-  found: GuideAchievement | null,
+  found: Pick<GuideAchievement, 'page' | 'group'> | null,
   guide: { title: string; slug: string },
   siteUrl: string,
 ): BreadcrumbData | null {

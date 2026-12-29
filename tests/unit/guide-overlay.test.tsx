@@ -6,6 +6,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 
 import { GuideSteps } from '@/components/game/GuideBody'
 import { NextQuestCard } from '@/components/game/NextQuestCard'
+import { QuestEnd } from '@/components/game/QuestEnd'
 import { QuestDoneControl } from '@/components/game/QuestDone'
 import { GuideOverlay } from '@/components/game/overlay/GuideOverlay'
 import { OVERLAY_SIZE } from '@/components/game/overlay/open-window'
@@ -616,8 +617,12 @@ describe('«Encima del juego» en /compacto', () => {
   /** La página de la siguiente guía: la misma con otros pasos, su misión (la 9) y otra detrás. */
   const nextPage = () =>
     pageHtml().replace('Habla con Oto Mustam.', 'Baja a la alcantarilla.') +
-    renderToStaticMarkup(<QuestDoneControl id={9} />) +
-    nextCard('La tercera', '/la-tercera')
+    renderToStaticMarkup(
+      <QuestEnd
+        id={9}
+        ending={{ next: { kind: 'quest', card: { title: 'La tercera', href: '/la-tercera' } } }}
+      />,
+    )
   const answer = (html: string, ok = true) => ({
     ok,
     status: ok ? 200 : 500,
@@ -656,6 +661,14 @@ describe('«Encima del juego» en /compacto', () => {
     await act(async () => inWindow('.ov__next')!.click())
     expect(savedStep(() => localStorage, 'verdaderas-ratas', '', 2)).toBe(1)
     expect(inWindow('.ov__nextq')!.textContent).toContain('La tercera')
+  })
+
+  it('la última misión de un logro lleva a otro logro, que la ventana no ofrece como guía', () => {
+    const next = { kind: 'achievement', title: 'Un paso más', href: '/un-paso-mas' } as const
+    const root = document.createElement('div')
+    root.innerHTML = renderToStaticMarkup(<QuestEnd id={9} ending={{ next }} />)
+    expect(root.querySelector('.fin__next')).not.toBeNull()
+    expect(readGuide(root).next).toBeNull()
   })
 
   it('«Anterior» en el primer paso de la siguiente vuelve al último de la que se dejó', async () => {

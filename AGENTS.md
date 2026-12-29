@@ -51,7 +51,7 @@ One line per folder. What each one holds, file by file, is in `docs/repo-layout.
 | `src/components/brand/` | The Torrente Arcano emblem (`DESIGN.md`, Brand): its drawing in `emblem-art.ts`, shared by `<Emblem>` and `scripts/build-icons.ts`, and the Sello lockup (`<Lockup>`) |
 | `src/components/site/` | The site header, footer, search and account button |
 | `src/components/home/` | The home page's sections (`DESIGN.md`, Layout: Home), the cards of its hero (`deal/`), its art list (`art.ts`, files in `public/img/inicio` made by the `scripts/build-home-*.ts` scripts) and `HeroSearch`, the client island of its quest search |
-| `src/components/game/` | Quest guide components: header, steps, fights, end card, and `PageEnhancements`, the one client island of guide pages |
+| `src/components/game/` | Quest guide components: header, steps, fights, ending, and `PageEnhancements`, the one client island of guide pages |
 | `src/components/achievement/` | The achievement page parts and the metalogros index |
 | `src/components/checklists/` | The checklists index and its posters |
 | `src/components/dofus/` | The Dofus guide page parts and their index |

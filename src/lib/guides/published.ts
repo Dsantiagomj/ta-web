@@ -33,8 +33,8 @@ export async function readGuide(slug: string, options: PreviewOptions = {}) {
       findPublishedGuideLinks(payload, prerequisiteQuestIds(guide)),
       findQuestGiver(payload, questGiverId(guide)),
       findNextQuest(payload, guideAchievement(guide)),
-      // Su página de logro: las migas y «Misión 2 de 3».
-      findGuideAchievement(payload, questId),
+      // Su página de logro: las migas, «Misión 2 de 3» y la cadena del final.
+      findGuideAchievement(payload, questId, guideAchievement(guide)),
       // El jefe de cada nota de mazmorra: la mazmorra que Torre eligió en esta guía y, si no,
       // la que casa por nombre, como en la página de logro.
       readDungeonBosses(payload, guideDungeonNotes(guide), {

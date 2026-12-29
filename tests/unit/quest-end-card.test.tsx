@@ -2,12 +2,14 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { QuestHeader } from '@/components/game/QuestHeader'
-import { QuestDock, QuestEnd } from '@/components/game/QuestDone'
+import { QuestDock } from '@/components/game/QuestDone'
+import { QuestEnd } from '@/components/game/QuestEnd'
 import { dockHidden, endReached } from '@/components/game/quest-dock'
-import type { QuestHeaderData } from '@/lib/guides/page'
+import { type GuideEnding, guideEnding } from '@/lib/guides/ending'
+import type { NextQuestCardData, QuestHeaderData } from '@/lib/guides/page'
 
-// Propuesta D (guia-propuesta-d, S1): «Marcar como hecha» sale de la cabecera y va a la tarjeta
-// del final, con un solo mensaje de Premium para quien no lo tiene. La página es ISR: el marcado
+// Propuesta D (guia-propuesta-d, S1): «Marcar como hecha» sale de la cabecera y va al final
+// de la guía, con un solo mensaje de Premium para quien no lo tiene. La página es ISR: el marcado
 // es el mismo para todos y `html[data-premium]` (CSS) decide qué se ve.
 
 const data: QuestHeaderData = {
@@ -36,10 +38,40 @@ describe('la cabecera', () => {
   })
 })
 
-describe('la tarjeta del final', () => {
-  const card = renderToStaticMarkup(
-    <QuestEnd id={5} next={<a className="nextq">Siguiente misión</a>} />,
-  )
+describe('el final', () => {
+  const image = (src: string) => ({ src, width: 10, height: 10 })
+  const next: NextQuestCardData = {
+    title: 'El cazador cazado',
+    href: '/el-cazador-cazado',
+    level: 25,
+    npc: 'Kerubim',
+    coordinates: { x: 3, y: -17 },
+    giver: image('/kerubim.webp'),
+    scene: image('/astrub.webp'),
+  }
+  const page = { name: 'La ocasión', slug: 'la-ocasion', published: true }
+  const chain = {
+    quests: [{ title: 'Un hierro' }, { title: 'El cazador cazado', href: '/el-cazador-cazado' }],
+    current: 0,
+    page,
+  }
+  const following = {
+    name: 'Un paso más',
+    slug: 'un-paso-mas',
+    levels: 'Nivel 20 a 35',
+    zone: 'Pandala',
+    scene: image('/pandala.webp'),
+  }
+  const achievement = { chain, next: null }
+  const zoneBackground = image('/zona.webp')
+  const end = (ending: GuideEnding, id: number | null = 5) =>
+    renderToStaticMarkup(<QuestEnd id={id} ending={ending} />)
+  const text = (markup: string) =>
+    markup
+      .replace(/<style.*?<\/style>/s, '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+  const card = end(guideEnding({ card: next, achievement, zoneBackground }))
 
   it('lleva la pregunta, el botón, el porqué y el hueco de la nota', () => {
     expect(card).toContain('id="fin"')
@@ -49,9 +81,52 @@ describe('la tarjeta del final', () => {
     expect(card).toMatch(/<div [^>]*data-notes-add="[^"]*"[^>]*hidden=""/)
   })
 
-  it('la siguiente misión va dentro de la misma tarjeta, después del botón', () => {
-    expect(card.indexOf('Siguiente misión')).toBeGreaterThan(card.indexOf('Marcar como hecha'))
-    expect(card.indexOf('</section>')).toBeGreaterThan(card.indexOf('Siguiente misión'))
+  it('la misión siguiente es una escena: su paisaje, quien la da y un enlace con el botón', () => {
+    expect(card).toMatch(
+      /<a class="fin__next" href="\/el-cazador-cazado" data-next-quest="">.*Seguir con la misión.*<\/a>/,
+    )
+    expect(text(card)).toContain('Siguiente misión El cazador cazado Nivel 25 .')
+    expect(card).toContain('src="/astrub.webp"')
+    expect(card).toContain('src="/kerubim.webp"')
+    expect(card).not.toContain('/zona.webp')
+    expect(card.indexOf('fin__next"')).toBeGreaterThan(card.indexOf('Marcar como hecha'))
+  })
+
+  it('con la última del logro, lo que sigue es el siguiente logro y no una misión', () => {
+    const last = end(
+      guideEnding({ card: null, achievement: { ...achievement, next: following }, zoneBackground }),
+    )
+    expect(last).toContain('href="/un-paso-mas"')
+    expect(text(last)).toContain(
+      'Terminas el logro. El siguiente Un paso más Nivel 20 a 35. Empieza en Pandala. Ver el logro',
+    )
+    expect(last).toContain('src="/pandala.webp"')
+    expect(last).not.toContain('data-next-quest')
+  })
+
+  it('sin nada que siga, el paisaje es el de la guía y queda la cadena', () => {
+    const alone = end(guideEnding({ card: null, achievement, zoneBackground }))
+    expect(alone).not.toContain('class="fin__next"')
+    expect(alone).toContain('src="/zona.webp"')
+    expect(alone).toContain('<a href="/la-ocasion">La ocasión</a>')
+  })
+
+  it('un logro de una misión no pinta cadena; sin publicar, va sin enlace', () => {
+    const one = { ...achievement, chain: { ...chain, quests: [{ title: 'Un hierro' }] } }
+    expect(guideEnding({ card: next, achievement: one }).chain).toBeUndefined()
+    const draft = { ...achievement, chain: { ...chain, page: { ...page, published: false } } }
+    expect(guideEnding({ card: next, achievement: draft }).chain).not.toHaveProperty('href')
+  })
+
+  it('una entrada de la caché de antes de la cadena sigue saliendo', () => {
+    expect(guideEnding({ card: next, achievement: {} })).not.toHaveProperty('chain')
+  })
+
+  it('sin misión de DofusDB no hay nada que marcar; sin nada más, no hay final', () => {
+    const unmarked = end(guideEnding({ card: next, achievement }), null)
+    expect(unmarked).not.toContain('¿Terminaste la misión?')
+    expect(unmarked).toContain('class="fin__next"')
+    expect(end({}, null)).toBe('')
   })
 
   it('quien no tiene Premium ve un solo mensaje con «Ver Premium», sin otro candado', () => {
@@ -60,7 +135,6 @@ describe('la tarjeta del final', () => {
     )
     expect(card.match(/Ver Premium/g)).toHaveLength(1)
     expect(card).toContain('href="/premium"')
-    expect(card).not.toContain('<details')
   })
 })
 

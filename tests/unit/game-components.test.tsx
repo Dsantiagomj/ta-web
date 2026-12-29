@@ -19,7 +19,6 @@ import { IMAGE_SIZES } from '@/components/ui/image-sizes'
 const html = (node: React.ReactNode) => renderToStaticMarkup(node)
 const icon = { src: '/img/item-366.webp', width: 96, height: 96 }
 const pico = { name: 'Pico de tofu', icon }
-const achievement = { name: 'La ocasión hace al ladrón', href: '/logros/la-ocasion' }
 
 describe('Coordenadas', () => {
   it('el chip enseña una chincheta y [x,y], y copia /travel x,y', () => {
@@ -628,29 +627,33 @@ describe('TorreTips', () => {
 })
 
 describe('AchievementChain', () => {
-  it('marca la misión actual y enlaza las demás', () => {
+  const quests = [
+    { title: 'Esto hace aguas', href: '/esto-hace-aguas' },
+    { title: 'Seis pies bajo tierra' },
+    { title: 'El cazador cazado', href: '/el-cazador-cazado' },
+  ]
+
+  it('marca la misión de la guía y enlaza las demás y el logro', () => {
     const markup = html(
-      <AchievementChain
-        achievement={achievement}
-        quests={[
-          { title: 'Esto hace aguas', href: '/esto-hace-aguas' },
-          { title: 'Seis pies bajo tierra' },
-          { title: 'El cazador cazado', href: '/el-cazador-cazado' },
-        ]}
-        current={1}
-      />,
+      <AchievementChain name="La ocasión" href="/la-ocasion" quests={quests} current={1} />,
     )
-    expect(markup).toContain('misión 2 de 3')
-    expect(markup).toMatch(/aria-current="page"[^>]*>Seis pies bajo tierra/)
-    expect(markup).toContain('href="/el-cazador-cazado"')
     expect(markup).toContain('<ol')
+    expect(markup).toContain('<a href="/la-ocasion">La ocasión</a>')
+    expect(markup).toMatch(/aria-current="page"[^>]*>Seis pies bajo tierra/)
+    expect(markup).toContain('href="/esto-hace-aguas"')
+    expect(markup).toContain('href="/el-cazador-cazado"')
+    // La línea sabe cuál va antes, cuál es y cuál sigue.
+    expect(markup.match(/<li class="[^"]*"/g)).toEqual([
+      '<li class="chain__before"',
+      '<li class="chain__here"',
+      '<li class="chain__after"',
+    ])
   })
 
-  it('recorta las cadenas largas', () => {
-    const quests = 'abcdefgh'.split('').map((title) => ({ title, href: `/${title}` }))
-    const markup = html(<AchievementChain achievement={achievement} quests={quests} current={4} />)
-    expect(markup).toContain('…')
-    expect(markup).not.toContain('href="/b"')
+  it('sin página publicada del logro, su nombre va sin enlace', () => {
+    const markup = html(<AchievementChain name="La ocasión" quests={quests} current={0} />)
+    expect(markup).toMatch(/<\/?[^>]*>La ocasión<\/p>/)
+    expect(markup).not.toContain('>La ocasión</a>')
   })
 })
 

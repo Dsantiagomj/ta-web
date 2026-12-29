@@ -19,6 +19,7 @@ import type {
   QuestHeaderData,
   RichTextState,
 } from '@/lib/guides/page'
+import type { GuideEnding } from '@/lib/guides/ending'
 import { routeView } from '@/lib/guides/route-view'
 
 // Contenido real del catálogo: la guía de Torre «Seis pies bajo tierra» (DofusDB 1976),
@@ -89,15 +90,6 @@ export const guide = {
   title: 'Seis pies bajo tierra',
   start: { x: 7, y: -19 },
   reward: { xp: 16380, kamas: 390 },
-  chain: {
-    achievement,
-    quests: [
-      { title: 'Esto hace aguas', href: '#esto-hace-aguas' },
-      { title: 'Seis pies bajo tierra' },
-      { title: 'El cazador cazado', href: '#el-cazador-cazado' },
-    ],
-    current: 1,
-  },
 }
 
 export const fight = [
@@ -139,6 +131,40 @@ export const nextQuest: NextQuestCardData = {
   npc: 'Kerubim Crepin',
   coordinates: { x: 3, y: -17 },
   art: images.kerubim,
+}
+
+/** El final de una guía: con otra misión detrás y, con la última del logro, el logro que sigue. */
+export const endings: Record<'quest' | 'achievement', GuideEnding> = {
+  quest: {
+    next: { kind: 'quest', card: nextQuest },
+    scene: images.kerubim,
+    giver: images.npcLeft,
+    chain: {
+      name: achievement.name,
+      href: achievement.href,
+      quests: [
+        { title: 'Esto hace aguas', href: '#esto-hace-aguas' },
+        { title: 'Seis pies bajo tierra' },
+        { title: 'El cazador cazado', href: '#el-cazador-cazado' },
+        { title: 'Un mal día' },
+      ],
+      current: 1,
+    },
+  },
+  achievement: {
+    next: {
+      kind: 'achievement',
+      title: 'La gran biblioteca',
+      href: '#la-gran-biblioteca',
+      levels: 'Nivel 20 a 35',
+      zone: 'Astrub',
+    },
+    chain: {
+      name: achievement.name,
+      quests: [{ title: 'Un mal día', href: '#un-mal-dia' }, { title: 'La huida' }],
+      current: 1,
+    },
+  },
 }
 
 /** La cabecera de «Seis pies bajo tierra», con el PNJ, el logro y el rango de XP. */
@@ -353,16 +379,6 @@ export const video = {
   url: 'https://www.youtube.com/watch?v=VaY3tyYTq4A',
   title: 'El camino hacia los ron marino | DOFUS 3.0',
 }
-
-export const longChain = [
-  'Esto hace aguas',
-  'Seis pies bajo tierra',
-  'El cazador cazado',
-  'Un mal día',
-  'La trampa',
-  'Bajo el puente',
-  'La huida',
-].map((title, index) => ({ title, href: index === 3 ? undefined : `#cadena-${index}` }))
 
 // Textos de muestra del catálogo: contenido como el de una guía, no textos de la interfaz.
 export const samples = {

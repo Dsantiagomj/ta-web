@@ -3,11 +3,13 @@
 
 import type { Payload } from 'payload'
 
+import type { ImageAsset } from '@/components/ui/types'
 import { LINKED_PAGES } from '@/lib/site/linked-pages'
 import { readAccess, VISITOR, type PreviewOptions } from '@/lib/site/read-access'
+import { readZoneBackground } from '@/lib/zones/read'
 import type { Npc, Quest, QuestGuide } from '@/payload-types'
 
-import type { QuestGuideLink } from './page'
+import { type QuestGuideLink, startNpcId } from './page'
 import { isGuideSlug } from './slug'
 
 // La guía, su misión (1), lo que cuelga de la misión: objetos y misiones previas (2), y los
@@ -56,12 +58,15 @@ export async function findPublishedGuideLinks(
 export interface NextQuest {
   quest: Quest
   guide: QuestGuide | null
+  /** Quien la da y el paisaje de donde empieza: solo si hay guía que enseñar. */
+  giver: Npc | null
+  scene: ImageAsset | null
 }
 
 /**
  * La misión de la posición siguiente en el mismo logro (el orden de DofusDB, guardado en
  * cada misión) y su guía publicada, con las imágenes del cuerpo pobladas (depth 1). Sin
- * logro o sin misión siguiente, null.
+ * logro o sin misión siguiente, null. Con guía, trae también a quien la da y su paisaje.
  */
 export async function findNextQuest(
   payload: Payload,
@@ -90,7 +95,13 @@ export async function findNextQuest(
     pagination: false,
     ...VISITOR,
   })
-  return { quest, guide: guides.docs[0] ?? null }
+  const guide = guides.docs[0] ?? null
+  if (!guide) return { quest, guide, giver: null, scene: null }
+  const [giver, scene] = await Promise.all([
+    findQuestGiver(payload, startNpcId(quest)),
+    readZoneBackground(payload, { override: guide.background, quest }),
+  ])
+  return { quest, guide, giver, scene }
 }
 
 /**

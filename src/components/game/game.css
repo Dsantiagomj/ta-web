@@ -2114,25 +2114,6 @@ ul.needs__notes {
   }
 }
 
-/* ---------- cadena del logro ---------- */
-
-.chain {
-  display: inline;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.chain > li {
-  display: inline;
-}
-
-.chain > li + li::before {
-  content: '→';
-  margin-inline: 0.375rem;
-  color: var(--color-ink-2);
-}
-
 /* ---------- vídeo ---------- */
 
 .video__frame {
@@ -2241,17 +2222,15 @@ html:not([data-premium]) :is(.qd__btn--on, .qd__note) {
   display: none;
 }
 
-html[data-premium] .qd-lock,
-html[data-premium] .qfin__lock {
+html[data-premium] .qd-lock {
   display: none;
 }
 
-html:not([data-premium]) .qfin__prem,
 html:not([data-premium]) .qdock {
   display: none;
 }
 
-/* «Marcar como hecha» del final de la guía (propuesta D), dentro de la tarjeta `.qfin`. */
+/* «Marcar como hecha» del final de la guía (quest-end.pcss). */
 .qd {
   display: grid;
   /* La columna no crece con lo que lleva dentro: un nombre largo no ensancha la página (UX-05). */
@@ -2454,7 +2433,7 @@ html:not([data-premium]) .qdock {
   }
 }
 
-/* «✓ Hecha · Lin» bajo el título (propuesta D): lleva a la tarjeta del final. Lo muestra la isla
+/* «✓ Hecha · Lin» bajo el título (propuesta D): lleva al final de la guía. Lo muestra la isla
    de Premium; sin ella, `hidden`. */
 .qhead__done {
   display: inline-flex;
@@ -2483,88 +2462,6 @@ html:not([data-premium]) .qdock {
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-/* El final de la guía (propuesta D): una tarjeta con «¿Terminaste la misión?», el botón o el
-   mensaje de Premium, la nota y la siguiente misión. */
-.qfin {
-  display: grid;
-  gap: 0.875rem;
-  max-width: 44rem;
-  margin-top: 2.5rem;
-  padding: 1.25rem;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
-  background: color-mix(in oklab, var(--color-surface) 92%, transparent);
-  scroll-margin-top: 5.5rem;
-}
-
-.qfin__q {
-  margin: 0;
-  color: var(--color-ink);
-  font: 700 1.375rem / 1.2 var(--font-ui);
-}
-
-.qfin__prem {
-  display: grid;
-  justify-items: start;
-  gap: 0.75rem;
-}
-
-.qfin__prem .qd__btn {
-  min-height: 3.25rem;
-  padding-right: 0.625rem;
-  font-size: 1.0625rem;
-}
-
-.qfin__note[hidden] {
-  display: none;
-}
-
-.qfin__lock {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: 0.5rem 0.625rem;
-  padding: 0.875rem;
-  border-radius: var(--radius-md);
-  background: color-mix(in oklab, var(--color-accent-2) 10%, var(--color-bg));
-}
-
-.qfin__lock p {
-  margin: 0;
-  color: var(--color-ink);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-}
-
-.qfin__lock .qd-lock__i {
-  margin-top: 0.125rem;
-}
-
-.qfin__btn {
-  grid-column: 2;
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.5rem;
-  padding: 0 1.125rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-btn);
-  color: var(--color-btn-ink);
-  font: 700 var(--text-sm) / 1 var(--font-ui);
-  text-decoration: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .qfin__btn:hover {
-    background: var(--color-btn-hi);
-  }
-}
-
-/* La siguiente misión, dentro de la tarjeta: sin la separación de cuando iba suelta. */
-.qfin .nextq {
-  margin: 0;
 }
 
 /* La barra fija del móvil, solo Premium (propuesta D). Bajo 48rem; la isla le pone `data-off`
@@ -3197,10 +3094,6 @@ html:not([data-premium]) .qdock {
 
 /* Con el dedo, 44px (DESIGN.md, Accessibility). */
 @media (pointer: coarse) {
-  .qfin__btn {
-    min-height: 2.75rem;
-  }
-
   .coord::after {
     inset-block: -0.4375rem;
   }

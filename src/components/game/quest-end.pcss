@@ -1,0 +1,457 @@
+/*
+ * El final de una guía de misión (DESIGN.md, Guide ending): la misión siguiente como una escena, con
+ * su paisaje de borde a borde y quien la da, y la cadena del logro. Va dentro del HTML
+ * (src/lib/site/inline-css.ts), no en game.css. El movimiento es CSS atado al desplazamiento.
+ */
+
+/* El paisaje mide lo que la ventana (100vw); lo que cuente la barra de desplazamiento se corta. */
+.quest:has(> article > .fin) {
+  overflow-x: clip;
+}
+
+.fin {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.25rem;
+  margin-top: 3.5rem;
+  padding-block: 3.5rem 2.5rem;
+  color: var(--color-ink);
+  isolation: isolate;
+  scroll-margin-top: 4rem;
+}
+
+.fin__land {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  overflow: clip;
+  background: var(--color-bg);
+  translate: -50% 0;
+}
+
+.fin__land img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* El velo: casi entero donde va el texto y abajo, donde va la cadena. */
+.fin__land::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    color-mix(in srgb, var(--color-bg) 80%, transparent) 0 45%,
+    var(--color-bg) 85%
+  );
+}
+
+.fin__ask {
+  margin: 0 0 0.875rem;
+  font: 700 1.5rem / 1.2 var(--font-ui);
+}
+
+.fin .qd__btn {
+  background: var(--color-bg);
+}
+
+.fin .qd__ck {
+  width: 1.625rem;
+  height: 1.625rem;
+}
+
+/* El visto se dibuja al marcarla. */
+.fin .qd__ck svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  opacity: 1;
+  stroke-dasharray: 14;
+  stroke-dashoffset: 14;
+  transform: none;
+  transition: stroke-dashoffset var(--duration-slow) var(--ease-out);
+}
+
+.fin [aria-pressed='true'] .qd__ck svg {
+  stroke-dashoffset: 0;
+}
+
+/* Con Premium, el botón; sin él, un solo mensaje. Lo decide html[data-premium], sin JavaScript. */
+html[data-premium] .qfin__lock,
+html:not([data-premium]) .qfin__prem {
+  display: none;
+}
+
+.qfin__prem {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.qfin__prem .qd__btn {
+  min-height: 3.25rem;
+  padding-right: 0.625rem;
+  font-size: 1.0625rem;
+}
+
+.qfin__note[hidden] {
+  display: none;
+}
+
+.qfin__lock {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.5rem 0.625rem;
+  max-width: 44rem;
+}
+
+.qfin__lock p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.qfin__lock .qd-lock__i {
+  margin-top: 0.125rem;
+}
+
+.qfin__btn {
+  grid-column: 2;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-btn);
+  color: var(--color-btn-ink);
+  font: 700 var(--text-sm) / 1 var(--font-ui);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .qfin__btn:hover {
+    background: var(--color-btn-hi);
+  }
+}
+
+/* ---------- lo que sigue ---------- */
+
+.fin__next {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  max-width: 44rem;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.fin__next:focus-visible {
+  outline-offset: 0.75rem;
+}
+
+.fin__kicker {
+  color: var(--color-ink-2);
+  font: 600 1.0625rem / 1.3 var(--font-ui);
+}
+
+.fin__title {
+  font: 700 clamp(2rem, 1.35rem + 2.5vw, 3.5rem) / 1.02 var(--font-title);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.fin__meta {
+  color: var(--color-ink-2);
+}
+
+.fin__meta b {
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.fin__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.875rem;
+  margin-top: 0.75rem;
+  padding: 0 1.5rem;
+  border-radius: 0.625rem;
+  background: var(--color-btn);
+  color: var(--color-btn-ink);
+  font: 700 1rem / 1 var(--font-ui);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.fin__go svg {
+  width: 1rem;
+  height: 1rem;
+  transition: translate var(--duration-base) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fin__next:hover .fin__go {
+    background: var(--color-btn-hi);
+  }
+
+  .fin__next:hover .fin__go svg {
+    translate: 0.25rem 0;
+  }
+}
+
+.fin__giver {
+  justify-self: end;
+  margin-block: -1.5rem -1rem;
+}
+
+.fin__giver img {
+  display: block;
+  width: auto;
+  /* Los hay mucho más anchos que altos (el Sello de Terrakurial). */
+  max-width: 14rem;
+  height: 10.5rem;
+  object-fit: contain;
+  object-position: 100% 100%;
+}
+
+/* ---------- la cadena del logro ---------- */
+
+.chain__name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.875rem;
+  font: 700 1rem / 1.3 var(--font-ui);
+}
+
+.chain__name img {
+  width: 1.375rem;
+  height: auto;
+}
+
+.chain a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* Con el dedo, 44px (DESIGN.md, Accessibility): crecen por fuera, sin mover nada. */
+@media (pointer: coarse) {
+  .chain a {
+    position: relative;
+  }
+
+  .chain a::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    height: max(100%, 2.75rem);
+    inset-inline: 0;
+    transform: translateY(-50%);
+  }
+}
+
+.chain__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chain__list li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+  min-height: 2.75rem;
+  color: var(--color-ink);
+  line-height: 1.35;
+}
+
+.chain__list li > :last-child {
+  padding-block: 0.1875rem 0.75rem;
+}
+
+.chain__mark {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2.5px solid var(--color-muted);
+  border-radius: 50%;
+  background: var(--color-bg);
+  transition:
+    border-color var(--duration-slow) var(--ease-out),
+    background-color var(--duration-slow) var(--ease-out);
+}
+
+.chain__mark svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  opacity: 0;
+  stroke: var(--color-bg);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* El tramo de una misión a la siguiente: gris y, encima, el que avanza. */
+.chain__list li:not(:last-child)::before,
+.chain__list li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 1.75rem;
+  bottom: 0;
+  left: calc(0.875rem - 1px);
+  width: 2.5px;
+  background: var(--color-muted);
+}
+
+.chain__list li:not(:last-child)::after {
+  background: var(--color-btn);
+  transform: scaleY(0);
+  transform-origin: 0 0;
+  transition: transform var(--duration-art) var(--ease-out);
+}
+
+:is(.chain__before, .chain__here) .chain__mark {
+  border-color: var(--color-btn);
+}
+
+.chain__here .chain__mark {
+  box-shadow:
+    inset 0 0 0 0.25rem var(--color-bg),
+    inset 0 0 0 1rem var(--color-btn);
+}
+
+.chain__here > :last-child {
+  font-weight: 700;
+}
+
+.chain__list .chain__before:not(:last-child)::after,
+.fin:has(.qd__btn[aria-pressed='true']) .chain__list .chain__here:not(:last-child)::after {
+  transform: none;
+}
+
+.fin:has(.qd__btn[aria-pressed='true']) .chain__here .chain__mark {
+  border-color: var(--color-success);
+  background: var(--color-success);
+  box-shadow: none;
+}
+
+.fin:has(.qd__btn[aria-pressed='true']) .chain__here .chain__mark svg {
+  opacity: 1;
+}
+
+.fin:has(.qd__btn[aria-pressed='true']) .chain__after .chain__mark {
+  border-color: var(--color-btn);
+  transition-delay: var(--duration-slow);
+}
+
+@media (min-width: 64rem) {
+  .fin {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 4rem;
+    padding-top: 5rem;
+  }
+
+  .fin__land::after {
+    background:
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-bg) 92%, transparent) 0 36%,
+        color-mix(in srgb, var(--color-bg) 25%, transparent) 78%
+      ),
+      linear-gradient(transparent 55%, color-mix(in srgb, var(--color-bg) 92%, transparent) 82%);
+  }
+
+  .fin > :is(.fin__done, .fin__next) {
+    grid-column: 1;
+  }
+
+  .fin__giver {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    align-self: end;
+    margin: 0 6rem -1rem 0;
+  }
+
+  .fin__giver img {
+    max-width: 26rem;
+    height: 21rem;
+  }
+
+  .fin .chain {
+    grid-column: 1 / -1;
+  }
+
+  .chain__list {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .chain__list li {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.625rem;
+    padding-right: 1.25rem;
+  }
+
+  .chain__list li:not(:last-child)::before,
+  .chain__list li:not(:last-child)::after {
+    top: calc(0.875rem - 1px);
+    right: 0;
+    bottom: auto;
+    left: 1.75rem;
+    width: auto;
+    height: 2.5px;
+  }
+
+  .chain__list li:not(:last-child)::after {
+    transform: scaleX(0);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .fin__land img {
+      animation: fin-land linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 60%;
+    }
+
+    .fin__giver {
+      animation: fin-giver linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+
+@keyframes fin-land {
+  from {
+    transform: scale(1.18) translateY(-4%);
+  }
+}
+
+@keyframes fin-giver {
+  from {
+    opacity: 0;
+    transform: translateX(6rem);
+  }
+}
+
+@media print {
+  .fin {
+    display: none;
+  }
+}

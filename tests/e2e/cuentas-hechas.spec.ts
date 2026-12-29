@@ -42,7 +42,7 @@ test('con Premium, marcar en la guía sale hecha en la checklist, el logro y los
 
   await page.goto(GUIDE)
   await expect(page.getByText(LOCK_GUIDE)).toBeHidden()
-  // «Marcar como hecha» vive en la tarjeta del final, no en la cabecera.
+  // «Marcar como hecha» vive en el final de la guía, no en la cabecera.
   await expect(page.locator('header.qhead').getByRole('button', { name: /Marcar/ })).toHaveCount(0)
   await expect(page.locator('#fin').getByRole('button', { name: /Marcar/ })).toBeVisible()
   await expect(page.locator('.qhead__done')).toBeHidden()
@@ -52,7 +52,7 @@ test('con Premium, marcar en la guía sale hecha en la checklist, el logro y los
   await expect(
     page.getByText('Sale hecha también en tus checklists, logros y guías de Dofus.'),
   ).toBeVisible()
-  // La marca «✓ Hecha» bajo el título lleva a la tarjeta del final.
+  // La marca «✓ Hecha» bajo el título lleva al final de la guía.
   await expect(page.locator('.qhead__done')).toBeVisible()
   await expect(page.locator('.qhead__done')).toHaveAttribute('href', '#fin')
   await expect(page.getByRole('status').filter({ hasText: '«Seis pies' })).toContainText('hecha')
@@ -109,7 +109,7 @@ test('con cuenta gratis, el candado: en la guía al pulsar, y una vez sobre las 
   const { context, page } = await signedInBrowser(playwright, browser)
   await page.goto(GUIDE)
   await expect(page.locator('.qd__btn--on')).toBeHidden()
-  // Un solo mensaje en la tarjeta del final, sin pulsar nada, y ningún candado más.
+  // Un solo mensaje en el final de la guía, sin pulsar nada, y ningún candado más.
   await expect(page.getByText(LOCK_GUIDE)).toBeVisible()
   await expect(
     page.locator('.qfin__lock').getByRole('link', { name: 'Ver Premium' }),
@@ -174,7 +174,7 @@ test('con Premium en el móvil: la barra marca, se esconde en el final y con la 
     '#fin',
   )
 
-  // Al llegar a la tarjeta del final, la barra se va.
+  // Al llegar al final de la guía, la barra se va.
   await page.locator('#fin').scrollIntoViewIfNeeded()
   await expect(dock(page)).toBeHidden()
   await page.evaluate(() => window.scrollTo(0, 0))

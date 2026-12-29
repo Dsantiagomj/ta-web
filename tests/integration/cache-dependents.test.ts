@@ -137,7 +137,7 @@ describe('caducar las páginas que enseñan un cambio', () => {
     }
   })
 
-  it('una guía caduca las de las misiones de su misma fila: dicen si una sola las explica todas', async () => {
+  it('una guía caduca las de las otras misiones de su logro: la enseñan en la cadena del final', async () => {
     await payload.update({
       collection: 'quest-guides',
       id: guides.e,
@@ -162,9 +162,10 @@ describe('caducar las páginas que enseñan un cambio', () => {
     })
     const tags = expired()
     expect(tags).toEqual(
-      expect.arrayContaining([pageTag('con-b'), pageTag('hermana'), guideTag('b')]),
+      // La guía de X cierra el otro logro del metalogro: enseña cuál es el siguiente.
+      expect.arrayContaining([pageTag('con-b'), pageTag('hermana'), guideTag('b'), guideTag('x')]),
     )
-    for (const unrelated of [pageTag('con-c'), pageTag('con-a'), guideTag('a'), guideTag('x')]) {
+    for (const unrelated of [pageTag('con-c'), pageTag('con-a'), guideTag('a'), guideTag('c')]) {
       expect(tags).not.toContain(unrelated)
     }
   })

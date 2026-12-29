@@ -27,7 +27,10 @@ export interface OverlayStep {
   shots: OverlayShot[]
 }
 
-/** La siguiente misión del logro: lo que dice su tarjeta al final de la guía (NextQuestCard). */
+/**
+ * La siguiente misión del logro: lo que dice de ella el final de la guía (QuestEnd) o, en compacto, su
+ * tarjeta (NextQuestCard).
+ */
 export interface OverlayNext {
   slug: string
   href: string
@@ -63,14 +66,15 @@ export function absolutize(node: Element) {
 }
 
 function readNext(root: ParentNode): OverlayNext | null {
-  const card = root.querySelector<HTMLAnchorElement>('a.nextq')
+  // El final también puede llevar al siguiente logro: ese no es una guía y no lleva la marca.
+  const card = root.querySelector<HTMLAnchorElement>('a.nextq, a[data-next-quest]')
   if (!card) return null
   const text = (part: string) => card.querySelector(part)?.textContent?.trim() ?? ''
   return {
     slug: new URL(card.href).pathname.split('/').at(-1)!,
     href: card.href,
-    title: text('.nextq__t'),
-    meta: text('.nextq__m'),
+    title: text('.nextq__t, .fin__title'),
+    meta: text('.nextq__m, .fin__meta'),
   }
 }
 
