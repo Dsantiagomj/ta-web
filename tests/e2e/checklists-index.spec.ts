@@ -6,6 +6,7 @@ import { expectImageLoaded } from './images.ts'
 import { seedCards } from './seed/checklist-cards.ts'
 import { seedChecklists } from './seed/checklists.ts'
 import { indexChecklists as cl } from './seed/checklists-index.ts'
+import { seedDofus } from './seed/dofus-guides.ts'
 import { seedGuide } from './seed/guides.ts'
 
 // El índice /checklists y las checklists del menú, sobre las que siembra scripts/seed-e2e.ts
@@ -232,6 +233,24 @@ test.describe('índice de las checklists', () => {
       await page.goto('/checklists')
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
     })
+  })
+
+  test('al elegir un Dofus salen las checklists que lo dan, y cada una lleva a su paso', async ({
+    page,
+  }) => {
+    await page.goto('/checklists')
+    const finder = page.locator('[data-finder]')
+    const eggs = finder.getByRole('button')
+    await expect(finder.getByRole('button', { pressed: true })).toHaveCount(1)
+    await expectImageLoaded(finder.locator('.is-in img').first())
+    // El rush da el Dofawa en su primer paso y ninguna otra lo da.
+    await eggs.and(page.getByTitle(seedDofus.dofawa.name)).click()
+    await expect(finder.getByRole('status')).toHaveText(seedDofus.dofawa.name)
+    const people = finder.locator('.is-in').getByRole('link')
+    await expect(people).toHaveCount(1)
+    await expect(people).toHaveAttribute('href', `/${seedChecklists.rush.slug}#paso-1`)
+    await people.click()
+    await expect(page).toHaveURL(new RegExp(`/${seedChecklists.rush.slug}#paso-1$`))
   })
 
   test('sin JavaScript queda abierta la primera y las demás son enlaces', async ({ browser }) => {

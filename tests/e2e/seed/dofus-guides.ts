@@ -136,6 +136,13 @@ export async function seedDofusGuides(payload: Payload): Promise<void> {
       data: { dofusId: 7754, name: 'Dofus Ocre', level: 160, image: egg.id },
     }))
 
+  const dofawaItem =
+    (await findOne(payload, 'items', 'dofusId', 991_811)) ??
+    (await payload.create({
+      collection: 'items',
+      data: { dofusId: 991_811, name: seedDofus.dofawa.name, level: 6, image: egg.id },
+    }))
+
   const bodyImage =
     (await findOne(payload, 'media', 'alt', seedDofus.dofawa.bodyImageAlt)) ??
     (await payload.create({
@@ -149,6 +156,7 @@ export async function seedDofusGuides(payload: Payload): Promise<void> {
     {
       slug: seedDofus.dofawa.slug,
       name: seedDofus.dofawa.name,
+      dofus: dofawaItem.id,
       order: 1,
       state: 'published' as const,
       level: 6,
@@ -240,13 +248,17 @@ export async function seedDofusGuides(payload: Payload): Promise<void> {
   ]
   for (const guide of guides) {
     const existing = await findOne(payload, 'dofus-guides', 'slug', guide.slug)
-    // En una base reutilizada, el paso a paso de la Dofawa y las mazmorras de las dos que se
-    // sembraron antes llegan ahora.
+    // En una base reutilizada, el paso a paso y el Dofus de la Dofawa y las mazmorras de las dos
+    // que se sembraron antes llegan ahora.
     if (existing && 'needs' in guide) {
       await payload.update({
         collection: 'dofus-guides',
         id: existing.id,
-        data: { ...('body' in guide && { body: guide.body }), needs: guide.needs } as never,
+        data: {
+          ...('body' in guide && { body: guide.body }),
+          ...('dofus' in guide && { dofus: guide.dofus }),
+          needs: guide.needs,
+        } as never,
       })
     }
     if (existing) continue

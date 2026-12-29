@@ -6,18 +6,20 @@ import { checklistIndexStrings as s } from '@/lib/checklists/strings'
 import { indexTextDefaults, type IndexTexts } from '@/lib/site-copy/defaults'
 
 import { ChecklistsIsland } from './ChecklistsIsland'
+import { Finder } from './finder/Finder'
+import { castOf } from './windows/cast'
 import { Windows } from './windows/Windows'
 
 import './checklists-index.css'
 
 /**
  * El índice de las checklists (DESIGN.md, Checklists index): el título y las checklists como
- * ventanales a su sitio del juego, con la «???» al final si Torre la tiene encendida. Sin ninguna
- * checklist, un aviso en vez de las ventanas.
+ * ventanales a su sitio del juego, con la «???» al final si Torre la tiene encendida, y debajo el
+ * buscador por Dofus. Sin ninguna checklist, un aviso en vez de todo eso.
  */
 export function ChecklistsIndex({
   entries,
-  routes,
+  routes = {},
   teaser,
   texts = indexTextDefaults.checklists,
 }: {
@@ -27,6 +29,7 @@ export function ChecklistsIndex({
   /** El título, la entradilla y el aviso sin checklists, de «Portada e índices». */
   texts?: IndexTexts['checklists']
 }) {
+  const cast = castOf(entries)
   return (
     <main id="contenido" className="ck-index" {...pageSection('checklists')}>
       <header className="ck-hero">
@@ -37,7 +40,8 @@ export function ChecklistsIndex({
       </header>
       {entries.length ? (
         <>
-          <Windows entries={entries} routes={routes} teaser={teaser} />
+          <Windows cast={cast} routes={routes} teaser={teaser} />
+          <Finder cast={cast} routes={routes} />
           <ChecklistsIsland />
         </>
       ) : (

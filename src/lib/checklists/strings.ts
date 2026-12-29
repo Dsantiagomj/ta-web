@@ -16,6 +16,12 @@ export const checklistIndexStrings = {
       ? `${size} ${size === 1 ? 'alma' : 'almas'}, por etapas`
       : `${size} ${size === 1 ? 'paso' : 'pasos'}${slug === 'checklist-progresion' ? ', desde Incarnam' : ''}`,
   road: (names: string[]) => `Dofus del camino: ${names.join(', ')}.`,
+  finder: {
+    title: '¿Vas por un Dofus en concreto?',
+    lead: 'Elige un Dofus: salen las checklists que te lo dan y el paso en que cae.',
+    group: 'Dofus',
+    guide: 'Ver su guía',
+  },
 } as const
 
 export const checklistStrings = {
