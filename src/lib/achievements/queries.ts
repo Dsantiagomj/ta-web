@@ -10,6 +10,7 @@ import type { ImageAsset } from '@/components/ui/types'
 import { readDungeonBosses } from '@/lib/guides/dungeon-bosses'
 import { needKey } from '@/lib/guides/need-notes'
 import { findPublishedGuideLinks } from '@/lib/guides/queries'
+import { MAIN_WORLD } from '@/lib/guides/route'
 import { isGuideSlug } from '@/lib/guides/slug'
 import { LINKED_PAGES } from '@/lib/site/linked-pages'
 import { readAccess, VISITOR, type PreviewOptions } from '@/lib/site/read-access'
@@ -460,7 +461,14 @@ export async function readMetalogrosIndex(payload: Payload): Promise<IndexData> 
         objectives: { name: true },
         quests: { quests: true },
       },
-      quests: { dofusId: true, name: true, levelMin: true, correction: true },
+      quests: {
+        dofusId: true,
+        name: true,
+        levelMin: true,
+        correction: true,
+        startPositions: { x: true, y: true, subAreaId: true },
+        stages: { objectives: { x: true, y: true, subAreaId: true } },
+      },
       'achievement-groups': { name: true, slug: true },
     },
     pagination: false,
@@ -478,7 +486,16 @@ export async function readMetalogrosIndex(payload: Payload): Promise<IndexData> 
       ...VISITOR,
     })
   ).docs
+  const elsewhere = await payload.find({
+    collection: 'subareas',
+    where: { worldId: { exists: true, not_equals: MAIN_WORLD } },
+    select: { dofusId: true },
+    depth: 0,
+    pagination: false,
+    ...VISITOR,
+  })
   return {
+    elsewhere: new Set(elsewhere.docs.map(({ dofusId }) => dofusId)),
     groups: groups.docs as unknown as IndexData['groups'],
     pages: pages.docs as unknown as IndexData['pages'],
     guides: new Map(guides.map((guide) => [guide.id, { title: guide.title, slug: guide.slug }])),

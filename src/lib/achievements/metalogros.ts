@@ -4,11 +4,13 @@
 
 import type { ImageAsset } from '@/components/ui/types'
 import { corrected, hiddenByTorre, type Correction } from '@/lib/game-data/correction'
+import type { RouteQuest } from '@/lib/guides/route'
 import { mediaImageAsset } from '@/lib/media/image-asset'
 import { slugAliases } from '@/lib/redirects/lost-letters'
 import type { Media } from '@/payload-types'
 
 import { achievementRowsAttr, type AchievementRows } from './completion'
+import { mapStops } from './map-stops'
 import type { IndexSearchData } from './metalogros-search'
 import { asksAll, type GameQuestRow, pathNames, rowQuestIds, splitPaths } from './page'
 import { achievementStrings, metalogrosStrings, type GroupSection, type PageState } from './strings'
@@ -64,7 +66,8 @@ export interface IndexPageDoc {
                 dofusId?: number | null
                 name?: string | null
                 levelMin?: number | null
-              } & Corrected
+              } & Pick<RouteQuest, 'startPositions' | 'stages'> &
+                Corrected
             >[]
           | null
       }[]
@@ -77,6 +80,8 @@ export interface IndexData {
   pages: IndexPageDoc[]
   /** Las guías publicadas, por su ID: las de «Otras guías» y las que busca el índice. */
   guides: Map<number, { title: string; slug: string }>
+  /** Las subzonas (su ID del juego) que no están en el Mundo de los Doce (mapStops). */
+  elsewhere?: ReadonlySet<number>
 }
 
 /** Con sus misiones, para saber en el navegador si un personaje lo completó. */
@@ -86,6 +91,10 @@ export interface IndexAchievement extends AchievementRows {
   meta: string
   off: boolean
   icon?: ImageAsset
+  /** Del nivel en que empieza su primera misión al de la última. */
+  levels?: [number, number]
+  /** Por dónde pasa en el mapamundi: «6515,4969 6584,4969». */
+  stops?: string
 }
 
 export interface IndexZone {
@@ -128,6 +137,7 @@ export interface IndexView {
 export const GUIDES_FOLD_AFTER = 12
 
 const s = metalogrosStrings
+const NOWHERE: ReadonlySet<number> = new Set()
 const relationId = (value: Relation<{ id: number }>) =>
   value == null ? null : typeof value === 'number' ? value : value.id
 const populated = <T extends object>(value: Relation<T>): T | null =>
@@ -146,15 +156,17 @@ const fold = (text: string) =>
     .toLowerCase()
     .trim()
 
-function levels(page: IndexPageDoc): string | null {
+function levels(page: IndexPageDoc): [number, number] | null {
   const known = (page.quests ?? []).flatMap((row) => {
     const found = (row.quests ?? []).flatMap((quest) => shown(quest)?.levelMin ?? [])
     return found.length ? [Math.min(...found)] : []
   })
   if (!known.length) return null
-  const [min, max] = [Math.min(...known), Math.max(...known)]
-  return min === max ? s.level(min) : s.levels(min, max)
+  return [Math.min(...known), Math.max(...known)]
 }
+
+const levelText = ([min, max]: [number, number]) =>
+  min === max ? s.level(min) : s.levels(min, max)
 
 /**
  * Si se sabe que el logro del juego pide solo misiones. La importación pone cada misión también
@@ -213,7 +225,16 @@ export function metalogrosIndexView(data: IndexData): IndexView {
     const achievements = pages.map((page): IndexAchievement => {
       const off = page.state !== 'published'
       const quests = (page.quests ?? []).length
-      const meta = [quests ? s.quests(quests) : '', levels(page) ?? ''].filter(Boolean).join(' · ')
+      const range = levels(page)
+      const meta = [quests ? s.quests(quests) : '', range ? levelText(range) : '']
+        .filter(Boolean)
+        .join(' · ')
+      const stops = off
+        ? []
+        : mapStops(
+            (page.quests ?? []).flatMap((row) => (row.quests ?? []).map(shown)),
+            data.elsewhere ?? NOWHERE,
+          )
       const icon = asset(shown(page.achievement)?.icon)
       return {
         name: page.name,
@@ -222,6 +243,8 @@ export function metalogrosIndexView(data: IndexData): IndexView {
         off,
         ...(icon && { icon }),
         ...(!off && questRows(page)),
+        ...(range && { levels: range }),
+        ...(stops.length > 0 && { stops: stops.join(' ') }),
       }
     })
     const guides = (group.guides ?? []).flatMap((guide) => {
