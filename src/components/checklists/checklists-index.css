@@ -532,7 +532,9 @@ html[data-member] .ck-guest {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .vt__in {
+  /* La primera ya está en su sitio: es lo mayor de la primera pantalla y, si entrara recortada por
+     su marco, no contaría como pintada hasta mucho después (LCP). */
+  .vt__p:not(:first-child) .vt__in {
     animation: vt-in 700ms var(--ease-out) calc(var(--i) * 55ms) backwards;
   }
 
