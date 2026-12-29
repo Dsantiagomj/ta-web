@@ -634,7 +634,8 @@ test.describe('portada sin JavaScript', () => {
     for (const slug of [seedChecklists.hielos.slug, seedChecklists.nebuloso.slug]) {
       await expect(page.locator(`#clp-${slug} .home-btn`)).toBeVisible()
     }
-    await expect(page.locator('#tlp-games')).toBeVisible()
+    // Sin la columna de las pestañas, a todo lo ancho.
+    expect((await page.locator('#tlp-games').boundingBox())!.width).toBeGreaterThan(400)
     await expect(page.locator('#wzp-astrub')).toBeVisible()
     await expect(page.getByRole('region', { name: 'Una guía para cada misión' })).toBeVisible()
   })

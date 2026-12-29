@@ -352,6 +352,23 @@ html:not([data-js]) :is(.tools__pause, .tools__again) {
   display: none;
 }
 
+/* Sin JavaScript no hay pestañas: las herramientas van todas a la vista, a todo lo ancho. */
+html:not([data-js]) .tools__in {
+  grid-template-columns: minmax(0, 1fr);
+  padding-right: var(--frame-pad);
+}
+
+html:not([data-js]) .tools__stage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+html:not([data-js]) .tools__cast {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tools__pause,
   .tools__again {

@@ -342,6 +342,12 @@
   .perks__win {
     width: 15rem;
   }
+
+  /* «PREMIUM» cabe en su columna, sin rozar la comparación. */
+  .perks .home-h2 {
+    font-size: clamp(3.375rem, 5.7vw, 5rem);
+  }
+
   .perks__in {
     grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
     gap: 3.5rem 4rem;
@@ -355,6 +361,18 @@
   .perks__themes {
     grid-column: 1 / -1;
   }
+  .perks__layer {
+    padding: 3.75rem 1.5rem 1.5rem;
+  }
+  /* Con Premium no hay nada que comparar. */
+  html[data-premium] .perks__in {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+}
+
+/* Con menos ancho, el equipo dejaría la guía de muestra sin sitio. */
+@media (min-width: 80rem) {
   .perks__page {
     grid-template-columns: minmax(0, 1fr) 13rem;
     gap: 1.5rem;
@@ -363,14 +381,6 @@
     display: flex;
     flex-direction: column;
     gap: 0.875rem;
-  }
-  .perks__layer {
-    padding: 3.75rem 1.5rem 1.5rem;
-  }
-  /* Con Premium no hay nada que comparar. */
-  html[data-premium] .perks__in {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2.5rem;
   }
 }
 
