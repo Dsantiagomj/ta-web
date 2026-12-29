@@ -86,7 +86,7 @@ describe('el Almanax de la cabecera', () => {
     expect(today.textContent).toContain('Hoy, martes 29 de diciembre')
     expect(today.textContent).toContain('13 × Pico de tofu')
     expect(today.textContent).toContain('Lo que da el 2026-12-29.')
-    expect(today.textContent).toMatch(/Cambia a las \d+:\d\d donde estás/)
+    expect(today.textContent).toContain('Cambia en 30 min')
     const next = [...host.querySelectorAll('li')].map((li) => [
       li.querySelector('small')!.textContent,
       li.querySelector('a > span:last-child')!.textContent,
@@ -99,6 +99,35 @@ describe('el Almanax de la cabecera', () => {
       ['Sábado 2', 'Bonus 2027-01-02'],
     ])
     expect(asked).toHaveLength(2)
+  })
+
+  it.each([
+    ['2026-12-29T20:13:20Z', 'Cambia en 2 h 47 min'],
+    ['2026-12-29T21:00:00Z', 'Cambia en 2 h'],
+    ['2026-12-29T22:00:00Z', 'Cambia en 1 h'],
+    ['2026-12-29T22:59:30Z', 'Cambia en 1 min'],
+  ])('a las %s dice «%s»', async (now, left) => {
+    vi.mocked(Date.now).mockReturnValue(Date.parse(now))
+    await open()
+    expect(host.querySelector('.sc-days__now em')!.textContent).toBe(left)
+  })
+
+  it('con la página abierta, la cuenta baja y a medianoche en París pasa al día siguiente', async () => {
+    let tick = () => {}
+    vi.spyOn(window, 'setInterval').mockImplementation(((run: () => void) => {
+      tick = run
+      return 0
+    }) as never)
+    await open()
+    const at = async (now: string) => {
+      vi.mocked(Date.now).mockReturnValue(Date.parse(now))
+      await act(async () => tick())
+      return host.querySelector('.sc-days__now')!.textContent
+    }
+    expect(await at('2026-12-29T22:45:00Z')).toContain('Cambia en 15 min')
+    const tomorrow = await at('2026-12-29T23:00:00Z')
+    expect(tomorrow).toContain('Hoy, miércoles 30 de diciembre')
+    expect(tomorrow).toContain('Cambia en 24 h')
   })
 
   it('sin red lo dice y deja volver a intentarlo', async () => {
