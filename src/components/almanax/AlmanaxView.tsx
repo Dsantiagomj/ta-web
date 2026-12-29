@@ -9,7 +9,6 @@ import type { AlmanaxData } from '@/lib/almanax/types'
 import { BonusFinder } from './BonusFinder'
 import { MonthsSlot } from './MonthsSlot'
 import { NextDays } from './NextDays'
-import { openDay } from './open-day'
 import { Today, type TodayParts } from './Today'
 import { usePremium } from './use-premium'
 import { useToday } from './use-today'
@@ -53,12 +52,18 @@ export function AlmanaxView({
       invitation={finder.invitation}
       example={finder.example}
       get={get}
-      onOpen={openDay}
       onRefused={refused}
     />
   )
   const months = ahead && (
-    <MonthsSlot key="months" data={data} today={today} last={last} still={calendar} />
+    <MonthsSlot
+      key="months"
+      premium={premium}
+      data={data}
+      today={today}
+      last={last}
+      still={calendar}
+    />
   )
 
   return (
@@ -73,7 +78,7 @@ export function AlmanaxView({
       {/* Con Premium el calendario va primero y los próximos días no salen. Hasta que contesta
           /api/me lo coloca el CSS, con `html[data-premium]`. */}
       <div className={search ? 'ax-body' : undefined} data-premium={premium ?? undefined}>
-        <NextDays today={today} get={get} onOpen={openDay} />
+        <NextDays today={today} get={get} />
         {premium ? [months, search] : [search, months]}
       </div>
     </>

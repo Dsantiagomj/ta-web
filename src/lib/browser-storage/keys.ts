@@ -43,6 +43,9 @@ export const PENDING_EMAIL_KEY = 'ta-web:entrar-correo'
 /** Los ajustes de las checklists (components/checklist/settings.ts). */
 export const CHECKLIST_SETTINGS_KEY = 'ta-web:checklist-settings'
 
+/** La lista de ofrendas del Almanax (components/almanax/plan-store.ts). */
+export const ALMANAX_PLAN_KEY = 'ta-web:almanax'
+
 /** El último aviso de la portada que se cerró. */
 export const NOTICE_CLOSED_KEY = 'ta-web:notice-closed'
 

@@ -287,7 +287,8 @@ describe('el buscador de Premium', () => {
   it('con Premium va debajo del calendario, que queda en el sitio de los próximos días', async () => {
     vi.stubEnv('MEMBERS_ENABLED', '1')
     document.cookie = 'ta-member=1'
-    answer = () => Response.json({ signedIn: true, premium: true, plan: 'premium', days: [] })
+    answer = () =>
+      Response.json({ signedIn: true, premium: true, plan: 'premium', profiles: [], days: [] })
     await show()
     const body = host.querySelector('.ax-body')!
     expect(body.getAttribute('data-premium')).toBe('true')

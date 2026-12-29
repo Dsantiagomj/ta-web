@@ -7,9 +7,13 @@ import type { Pressed } from './press-again'
 /**
  * El calendario y la ventana de un día (Months.tsx) llegan al empezar a bajar la página, al pulsar
  * en el calendario o al abrir un día. Hasta entonces se ve el mes que pintó el servidor, y su
- * código no pesa al cargar. Lo que se pulse mientras llega lo pulsa después Months.tsx.
+ * código no pesa al cargar. Con Premium llega enseguida, con la lista de ofrendas (Planner.tsx). Lo que se pulse mientras llega lo pulsa después Months.tsx.
  */
-export function MonthsSlot({ still, ...props }: MonthsProps & { still: ReactNode }) {
+export function MonthsSlot({
+  still,
+  premium,
+  ...props
+}: MonthsProps & { still: ReactNode; premium: boolean | null }) {
   const box = useRef<HTMLDivElement>(null)
   const pressedRef = useRef<Element>(null)
   const [Months, setMonths] = useState<ComponentType<MonthsProps & Pressed> | null>(null)
@@ -19,12 +23,12 @@ export function MonthsSlot({ still, ...props }: MonthsProps & { still: ReactNode
   useEffect(() => {
     const slot = box.current!
     const load = async () => {
-      const loaded = await import('./Months').catch(() => null)
+      const loaded = await (premium ? import('./Planner') : import('./Months')).catch(() => null)
       if (!loaded) return
       stop()
       setMonths(() => loaded.default)
     }
-    const asked = () => location.hash && void load()
+    const asked = () => (premium || location.hash) && void load()
     const press = ({ target }: Event) => {
       pressedRef.current = target as Element
       void load()
@@ -39,7 +43,7 @@ export function MonthsSlot({ still, ...props }: MonthsProps & { still: ReactNode
     }
     asked()
     return stop
-  }, [])
+  }, [premium])
 
   return (
     <div className="ax-months" ref={box}>

@@ -17,6 +17,6 @@ export const todayStrings = {
   },
 } as const
 
-/** Lo que se cuenta del buscador de bonus a quien no tiene Premium. */
+/** Lo que se cuenta del buscador de bonus y de la lista de ofrendas a quien no tiene Premium. */
 export const invitationText =
-  'Con Premium, escribe una mazmorra, un oficio o un objeto y te decimos qué días toca, en todo el año. Y los añades a tu calendario.'
+  'Con Premium, escribe una mazmorra, un oficio o un objeto y te decimos qué días toca, en todo el año. Además, marca los días que quieras y te sumamos sus ofrendas para todos tus personajes, con la lista encima del juego.'

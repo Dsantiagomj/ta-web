@@ -32,7 +32,6 @@ const PROPS = {
   invitation: <Invitation />,
   example: exampleSearch(PAGE),
   get: (date: string) => PAGE.find((one) => one.date === date),
-  onOpen: (date: string) => onOpen(date),
 }
 
 /** El buscador como lo pone la página, que pregunta por la cuenta. */
@@ -45,7 +44,6 @@ let root: Root | undefined
 let host: HTMLElement
 let asked: string[]
 let answers: Record<string, () => Response>
-const onOpen = vi.fn()
 
 const member = (premium: boolean) => () =>
   Response.json({ signedIn: true, premium, plan: premium ? 'premium' : 'free' })
@@ -65,7 +63,7 @@ afterEach(() => {
   host.remove()
   document.cookie = 'ta-member=; Max-Age=0'
   accountChanged()
-  onOpen.mockReset()
+  history.replaceState(null, '', location.pathname)
   vi.unstubAllGlobals()
 })
 
@@ -115,7 +113,7 @@ describe('sin Premium', () => {
     expect(asked).toEqual(['/api/me'])
     expect(input()).toBeNull()
     await click(results()[1]!)
-    expect(onOpen).toHaveBeenCalledExactlyOnceWith('2026-12-30')
+    expect(location.hash).toBe('#2026-12-30')
   })
 
   it('si el servidor dice que ya no hay Premium, vuelve la invitación', async () => {
@@ -145,7 +143,7 @@ describe('con Premium', () => {
     expect(results()).toHaveLength(1)
     expect(results()[0]!.textContent).toContain('En 40 días')
     await click(results()[0]!)
-    expect(onOpen).toHaveBeenCalledExactlyOnceWith(shiftDay(TODAY, 40))
+    expect(location.hash).toBe(`#${shiftDay(TODAY, 40)}`)
 
     await click(button('Experiencia'))
     expect(button('Experiencia').getAttribute('aria-pressed')).toBe('true')

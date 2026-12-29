@@ -15,11 +15,16 @@ export function Calendar({
   last,
   days,
   onOpen,
+  picked,
+  onPick,
 }: {
   today: string
   last: string
   days: AlmanaxDays
   onOpen: (date: string) => void
+  /** Los días de la lista de Premium, y cómo se ponen o se quitan. */
+  picked?: readonly string[]
+  onPick?: (date: string) => void
 }) {
   const current = monthOf(today)
   const [chosen, setChosen] = useState({ month: current, from: 0 })
@@ -55,6 +60,8 @@ export function Calendar({
         ) : undefined
       }
       onOpen={onOpen}
+      picked={picked}
+      onPick={onPick}
       onMove={move}
     />
   )
