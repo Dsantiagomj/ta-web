@@ -2,9 +2,14 @@
 
 import { useEffect } from 'react'
 
-/** Cada sección con vida, por su marca data-home del HTML, y el trozo que la mueve. */
+import { start as startLineup } from './lineup/lineup-ui'
+
+/**
+ * Cada sección con vida, por su marca data-home del HTML, y el trozo que la mueve. Las checklists
+ * asoman bajo el hero y arrancan siempre: en un archivo aparte pesarían más.
+ */
 const SECTIONS: Record<string, () => Promise<{ start: (section: HTMLElement) => () => void }>> = {
-  lineup: () => import('./lineup/lineup-ui'),
+  lineup: async () => ({ start: startLineup }),
   tools: () => import('./tools/tools-ui'),
   perks: () => import('./perks/perks-ui'),
   world: () => import('./world/world-ui'),
@@ -30,12 +35,15 @@ export function HomeIsland() {
           const section = target as HTMLElement
           SECTIONS[section.dataset.home ?? '']?.()
             .then(({ start }) => {
-              if (!stopped) stops.push(start(section))
+              if (stopped) return
+              stops.push(start(section))
+              // Ya responde: lo esperan las pruebas antes de tocarla.
+              section.dataset.started = ''
             })
             .catch((error: unknown) => console.error(error))
         }
       },
-      { rootMargin: '900px 0px' },
+      { rootMargin: '600px 0px' },
     )
     for (const section of document.querySelectorAll('[data-home]')) near.observe(section)
     return () => {

@@ -56,6 +56,10 @@ describe('Todas las guías', () => {
     for (const page of [markup, without]) expect(page).toContain('href="/metalogros"')
   })
 
+  it('una zona sin sus misiones no deja una lista vacía', () => {
+    expect(markup.match(/<ul/g)).toHaveLength(1)
+  })
+
   it('sin ninguna zona publicada no hay sección', () => {
     expect(html(<World zones={[]} />)).toBe('')
   })

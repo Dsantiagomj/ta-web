@@ -60,7 +60,8 @@ export function World({
         <p className="home-lead rv">{s.lead}</p>
       </div>
       <div className="world__stage">
-        <div className="world__sky" aria-hidden="true">
+        {/* El mapa es más grande que su ventana: lo que se sale es el resto del mundo. */}
+        <div className="world__sky" aria-hidden="true" data-layout-lint-ignore="">
           <SceneImg art={worldArt} sizes={WIDE_ONLY} later className="world__map" />
           {onWorld.map(({ anchor }) => (
             <SceneImg
@@ -125,13 +126,15 @@ export function World({
                 )}
                 <div className="world__card">
                   <h3>{name}</h3>
-                  <ul>
-                    {guides.map(({ title, slug }) => (
-                      <li key={slug}>
-                        <a href={`/${slug}`}>{title}</a>
-                      </li>
-                    ))}
-                  </ul>
+                  {guides.length > 0 && (
+                    <ul>
+                      {guides.map(({ title, slug }) => (
+                        <li key={slug}>
+                          <a href={`/${slug}`}>{title}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   <GoLink href={`${METALOGROS_PATH}#${anchor}`}>{s.more}</GoLink>
                 </div>
               </div>

@@ -2,8 +2,8 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
 import { expectFilledButton } from './filled-button.ts'
+import { openHome, wakeHome } from './fixtures/portada.ts'
 import { seedChecklists } from './seed/checklists.ts'
-import { indexChecklists } from './seed/checklists-index.ts'
 import { seedGuide } from './seed/guides.ts'
 import { seedPages } from './seed/pages.ts'
 
@@ -13,11 +13,6 @@ import { seedPages } from './seed/pages.ts'
 
 const INDEX = '/api/search/guides'
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
-
-async function open(page: Page) {
-  await page.goto('/')
-  await expect(page.locator('[data-site-header][data-ready]')).toHaveCount(1)
-}
 
 const field = (page: Page) => page.getByRole('combobox', { name: '¿Qué misión estás haciendo?' })
 const list = (page: Page) => page.getByRole('listbox', { name: 'Resultados' })
@@ -41,7 +36,7 @@ test.describe('portada', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
   test('el hero: qué es, la frase y la pregunta de Torre', async ({ page }) => {
-    await open(page)
+    await openHome(page)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Guías de Dofus en español Torrente Arcano',
     )
@@ -56,7 +51,7 @@ test.describe('portada', () => {
   })
 
   test('«Buscar» es el botón relleno, en mayúsculas y de 3rem de alto', async ({ page }) => {
-    await open(page)
+    await openHome(page)
     const go = page.locator('.ask__go')
     await expect(go).toHaveCSS('text-transform', 'uppercase')
     const rem = await page.evaluate(() =>
@@ -71,7 +66,7 @@ test.describe('portada', () => {
     page.on('request', (request) => {
       if (request.url().includes(INDEX)) requests.push(request.url())
     })
-    await open(page)
+    await openHome(page)
     expect(requests).toHaveLength(0)
     await field(page).focus()
     await expect.poll(() => requests.length).toBe(1)
@@ -84,7 +79,7 @@ test.describe('portada', () => {
   })
 
   test('con una letra pide otra; desde dos, lista las misiones resaltadas', async ({ page }) => {
-    await open(page)
+    await openHome(page)
     await field(page).fill('s')
     await expect(shown(page)).toHaveText('Escribe una letra más para buscar.')
     await expect(list(page)).toBeHidden()
@@ -107,7 +102,7 @@ test.describe('portada', () => {
   })
 
   test('abrir el panel, escribir y no encontrar nada no mueve la página', async ({ page }) => {
-    await open(page)
+    await openHome(page)
     const tops = () =>
       page.evaluate(() =>
         ['.hero__art', 'h1', 'footer'].map(
@@ -128,7 +123,7 @@ test.describe('portada', () => {
     // suelta la opción activa, que apuntaba a la lista de antes. Con la máquina cargada, las
     // flechas llegaban antes de ese momento y se perdían. Primero se ordena; luego, las flechas.
     await page.clock.install()
-    await open(page)
+    await openHome(page)
     await field(page).fill('es')
     await expect(
       list(page).getByRole('group', { name: 'Misiones' }).getByRole('option'),
@@ -145,7 +140,7 @@ test.describe('portada', () => {
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(new RegExp(`/${seedGuide.slug}$`))
 
-    await open(page)
+    await openHome(page)
     await field(page).fill('es')
     await expect(
       list(page).getByRole('group', { name: 'Misiones' }).getByRole('option'),
@@ -170,7 +165,7 @@ test.describe('portada', () => {
       }),
     )
     await page.clock.install()
-    await open(page)
+    await openHome(page)
     await field(page).fill('ab')
     await expect(list(page).getByRole('option')).toHaveCount(3)
     await page.clock.runFor(200)
@@ -204,7 +199,7 @@ test.describe('portada', () => {
       }),
     )
     await page.clock.install()
-    await open(page)
+    await openHome(page)
     await field(page).fill('ab')
     await page.clock.runFor(200)
     await expect(list(page).getByRole('option').first()).toContainText('Ab cd')
@@ -214,7 +209,7 @@ test.describe('portada', () => {
     await expect(page).toHaveURL(/\/cd-ab$/)
 
     // Y dos flechas recorren la lista de «cd» (Cd ab, Ab cd): la segunda es Ab cd.
-    await open(page)
+    await openHome(page)
     await field(page).fill('ab')
     await page.clock.runFor(200)
     await expect(list(page).getByRole('option').first()).toContainText('Ab cd')
@@ -226,7 +221,7 @@ test.describe('portada', () => {
   })
 
   test('Esc cierra, otro Esc borra; un clic fuera cierra', async ({ page }) => {
-    await open(page)
+    await openHome(page)
     await field(page).fill('es')
     await expect(list(page)).toBeVisible()
     await page.keyboard.press('Escape')
@@ -245,7 +240,7 @@ test.describe('portada', () => {
   })
 
   test('un clic en una misión la abre', async ({ page }) => {
-    await open(page)
+    await openHome(page)
     await field(page).fill('seis')
     await list(page)
       .getByRole('option', { name: /Seis pies bajo tierra/ })
@@ -255,7 +250,7 @@ test.describe('portada', () => {
 
   test('si el índice no carga, lo dice y el siguiente foco lo reintenta', async ({ page }) => {
     await page.route(`**${INDEX}`, (route) => route.abort())
-    await open(page)
+    await openHome(page)
     await field(page).fill('seis')
     await expect(shown(page)).toHaveText('No se pudieron cargar las misiones. Vuelve a intentarlo.')
     await page.unroute(`**${INDEX}`)
@@ -277,7 +272,7 @@ test.describe('portada', () => {
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 })
-      await open(page)
+      await openHome(page)
       await page.locator('.ask__bar').evaluate((bar) => bar.scrollIntoView({ block: 'center' }))
       await expect(page.locator('.ask__bar')).toBeInViewport()
       const search = page.locator(`.site-hdr ${button}`)
@@ -299,7 +294,7 @@ test.describe('portada', () => {
       await route.continue()
     })
     for (const mode of ['dark', 'light']) {
-      await open(page)
+      await openHome(page)
       if (mode === 'light') {
         // El interruptor está dentro de «Apariencia»: se abre, se cambia el modo y se cierra.
         await page.getByRole('button', { name: /^Apariencia: / }).click()
@@ -330,7 +325,7 @@ test.describe('portada', () => {
     page,
   }) => {
     await page.clock.install()
-    await open(page)
+    await openHome(page)
     await field(page).fill('hace')
     await expect(shown(page)).toHaveText('1 misión · 1 logro')
     const groups = list(page).getByRole('group')
@@ -361,7 +356,7 @@ test.describe('portada: todo el contenido y el teclado', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
   test('encuentra también las guías de Dofus, las checklists y las páginas', async ({ page }) => {
-    await open(page)
+    await openHome(page)
     await field(page).fill('emotes')
     await expect(shown(page)).toHaveText('1 página')
     await expect(list(page).getByRole('option')).toHaveText(['Emotes'])
@@ -382,7 +377,7 @@ test.describe('portada: todo el contenido y el teclado', () => {
 
   test('una flecha pulsada antes de que se ordene lo escrito no se pierde', async ({ page }) => {
     await page.clock.install()
-    await open(page)
+    await openHome(page)
     await field(page).fill('seis')
     await expect(shown(page)).toHaveText('1 misión')
     await page.clock.runFor(200)
@@ -402,7 +397,7 @@ test.describe('portada con movimiento reducido', () => {
   test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
 
   test('Torre no se mueve al enfocar el campo', async ({ page }) => {
-    await open(page)
+    await openHome(page)
     await field(page).focus()
     await expect(page.locator('.ask__torre img')).toHaveCSS('transform', 'none')
   })
@@ -412,7 +407,7 @@ test.describe('portada en el móvil', () => {
   test.use({ viewport: { width: 390, height: 664 }, hasTouch: true })
 
   test('el campo sube bajo la cabecera y el panel cabe en lo visible', async ({ page }) => {
-    await open(page)
+    await openHome(page)
     await field(page).click()
     await page.keyboard.type('es')
     await expect(list(page)).toBeVisible()
@@ -429,12 +424,12 @@ test.describe('portada en el móvil', () => {
   })
 
   test('no hay desbordamiento horizontal', async ({ page }) => {
-    await open(page)
+    await openHome(page)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   })
 
   test('con el panel abierto, un velo cubre la página bajo el campo', async ({ page }) => {
-    await open(page)
+    await openHome(page)
     const veil = () =>
       page.locator('.ask__field').evaluate((el) => getComputedStyle(el, '::before').opacity)
     expect(await veil()).toBe('0')
@@ -462,48 +457,83 @@ test('a 1024px el texto de ayuda del buscador cabe entero', async ({ page }) => 
 test.describe('portada: las secciones', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  test('el cartel de las misiones cuenta las guías y sus logros', async ({ page }) => {
-    await open(page)
-    const banner = page.locator('.areas__big .area__d')
-    await expect(banner).toHaveText(/^[1-9][\d\u202f]* misi(ón|ones) en [1-9][\d\u202f]* logros?\./)
-    // Los miles con el espacio fino que no se parte, nunca con punto.
-    expect(await banner.textContent()).not.toMatch(/\d\.\d{3}/)
+  test('las checklists: cada personaje abre su hoja, con el ratón y con el teclado', async ({
+    page,
+  }) => {
+    await openHome(page)
+    const section = page.getByRole('region', { name: 'Checklists' })
+    const tabs = section.getByRole('tab')
+    // Solo las publicadas del reparto, en su orden (src/components/home/lineup/cast.ts).
+    await expect(tabs).toHaveText([
+      'Rush de todos los Dofus',
+      'Dofus de los Hielos',
+      'Dofus Nebuloso',
+    ])
+    await expect(section.getByRole('tabpanel')).toHaveCount(1)
+    await expect(section).toHaveAttribute('data-started', '')
+    const hielos = section.getByRole('tabpanel', { name: 'Dofus de los Hielos' })
+    await tabs.nth(1).click()
+    await expect(hielos.getByRole('link', { name: 'Abrir la checklist' })).toHaveAttribute(
+      'href',
+      `/${seedChecklists.hielos.slug}`,
+    )
+    // Cada paso lleva al suyo dentro de la checklist.
+    await expect(hielos.getByRole('listitem').first().getByRole('link')).toHaveAttribute(
+      'href',
+      `/${seedChecklists.hielos.slug}#paso-1`,
+    )
+    await page.keyboard.press('ArrowRight')
+    await expect(tabs.nth(2)).toBeFocused()
+    await expect(section.getByRole('tabpanel', { name: 'Dofus Nebuloso' })).toBeVisible()
+    await expect(hielos).toBeHidden()
+    await expect(section.getByRole('link', { name: 'Ver todas las checklists' })).toHaveAttribute(
+      'href',
+      '/checklists',
+    )
   })
 
-  test('cada tarjeta va adonde va el menú; Comunidad, a sus sitios', async ({ page }) => {
-    await open(page)
-    const section = page.getByRole('region', { name: 'Qué vas a encontrar' })
-    // Clases y Mazmorras esperan a tener páginas. Aquí las cuentas están apagadas: ni el
-    // planificador ni los sitios de Comunidad salen, solo el Discord de Torre.
-    await expect(section.getByRole('heading', { level: 3 })).toHaveText([
-      'Misiones y logros',
-      'Guías de Dofus',
-      'Checklists',
-      'Juegos',
-      'Comunidad',
-    ])
-    await expect(section).not.toContainText('Próximamente')
-    const titles = section.getByRole('heading', { level: 3 }).getByRole('link')
-    const footerLinks = page.getByRole('navigation', { name: 'Explorar' }).getByRole('link')
-    const menu = await footerLinks.evaluateAll((as) => as.map((a) => a.getAttribute('href')))
-    const cards = await titles.evaluateAll((as) => as.map((a) => a.getAttribute('href')))
-    // El Almanax, Premium y «Novedades», que cierran Explorar, no tienen tarjeta.
-    expect([...cards, '/almanax', '/premium', '/novedades']).toEqual(menu)
-    // El enlace cubre la tarjeta: un clic en el arte la abre.
-    await expect(titles.nth(1)).toHaveAccessibleDescription(/Lo que pide cada Dofus/)
-    const discord = section.getByRole('link', { name: 'Discord (se abre en otra pestaña)' })
-    await expect(discord).toHaveAttribute('target', '_blank')
+  // Aquí las cuentas están apagadas: ni las herramientas de Premium, ni el tablero, ni Premium,
+  // ni «Crea tu personaje». Con ellas, tests/e2e/cuentas-portada.spec.ts.
+  test('sin cuentas, de las herramientas quedan los juegos', async ({ page }) => {
+    await openHome(page)
+    const section = page.getByRole('region', { name: 'Herramientas para jugar' })
+    await expect(section.getByRole('tab')).toHaveText([/^Juegos/])
+    await expect(section.getByRole('link', { name: 'Jugar' })).toHaveAttribute('href', '/juegos')
+    await expect(page.getByRole('region', { name: 'Juega con Premium' })).toHaveCount(0)
+    await expect(page.getByRole('region', { name: 'Crea tu personaje' })).toHaveCount(0)
+  })
+
+  test('todas las guías: el mapa baja a la zona, y su ficha lleva a todas sus guías', async ({
+    page,
+  }) => {
+    await openHome(page)
+    const section = page.getByRole('region', { name: 'Todas las guías' })
+    await section.scrollIntoViewIfNeeded()
+    await expect(section).toHaveAttribute('data-started', '')
+    await section.getByRole('tab', { name: 'Astrub' }).click()
+    const zone = section.getByRole('tabpanel', { name: 'Astrub' })
+    await expect(zone.getByRole('link', { name: 'Todas sus guías' })).toHaveAttribute(
+      'href',
+      '/metalogros#astrub',
+    )
+    // La cámara baja a la zona: su mapa de cerca ya está pedido y pintado.
+    const near = section.locator('.world__zone[data-of="astrub"]')
+    await expect
+      .poll(() => near.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+      .toBeGreaterThan(0)
   })
 
   test('al señalar un punto de la guía, su parte se enmarca; los números no tapan texto', async ({
     page,
   }) => {
-    await open(page)
+    await openHome(page)
     const ring = (n: number) =>
       page
         .locator(`.spec [data-part="${n}"]`)
         .evaluate((el) => getComputedStyle(el, '::after').opacity)
-    await page.locator('[data-tour-step="3"] h3').hover()
+    await page.locator('[data-tour-step="3"]').scrollIntoViewIfNeeded()
+    await expect(page.locator('[data-home="tour"]')).toHaveAttribute('data-started', '')
+    await page.locator('[data-tour-step="3"]').hover()
     await expect.poll(() => ring(3)).toBe('1')
     // Los rectángulos de cada línea de texto de la guía, sin los números, contra los números.
     const overlaps = await page.evaluate(() => {
@@ -530,29 +560,8 @@ test.describe('portada: las secciones', () => {
     expect(overlaps).toBe(0)
   })
 
-  test('las tres primeras checklists del menú, de su colección y sin cifras', async ({ page }) => {
-    await open(page)
-    const section = page.getByRole('region', { name: 'Checklists para ir a por tu Dofus' })
-    // Las tres primeras del menú (loadChecklistNav, por orden y nombre): Silvestre (1), Almas
-    // del Ocre y Dofus de los Hielos (2). La Publicada abre su página del sitio y las En
-    // preparación con legacyHref abren Squarespace. Nebuloso y Jyfus van después: solo menú.
-    await expect(section.getByRole('listitem')).toHaveCount(3)
-    await expect(
-      section.getByRole('link', { name: new RegExp(seedChecklists.silvestre.name) }),
-    ).toHaveAttribute('href', seedChecklists.silvestre.legacyHref)
-    await expect(
-      section.getByRole('link', { name: new RegExp(indexChecklists.legacy.name) }),
-    ).toHaveAttribute('href', indexChecklists.legacy.legacyHref)
-    await expect(
-      section.getByRole('link', { name: new RegExp(seedChecklists.hielos.name) }),
-    ).toHaveAttribute('href', `/${seedChecklists.hielos.slug}`)
-    await expect(section).not.toContainText(indexChecklists.published.name)
-    await expect(section).not.toContainText(indexChecklists.preparing.name)
-    await expect(section).not.toContainText(/\d+ (pasos|almas)/)
-  })
-
   test('Torre: una invitación al Discord y, sin directo, un aviso pequeño', async ({ page }) => {
-    await open(page)
+    await openHome(page)
     const section = page.getByRole('region', { name: 'Las guías son de Torre' })
     await expect(section.getByRole('link', { name: /Discord/ })).toHaveCount(1)
     await expect(section).toContainText('Ahora no está en directo.')
@@ -560,7 +569,7 @@ test.describe('portada: las secciones', () => {
   })
 
   test('el pie de la portada no repite a Torre y sus tarjetas son compactas', async ({ page }) => {
-    await open(page)
+    await openHome(page)
     const footer = page.locator('footer')
     await expect(footer.locator('.ft-torre')).toBeHidden()
     await expect(footer.getByText('Sigue a Torre')).toBeHidden()
@@ -571,9 +580,15 @@ test.describe('portada: las secciones', () => {
   })
 
   test('cada imagen de la portada carga', async ({ page }) => {
-    await open(page)
+    await openHome(page)
     for (const img of await page.locator('main img').all()) {
-      await img.scrollIntoViewIfNeeded()
+      // La de una pestaña cerrada no se ve: se pide aquí, y también la que espera a su escena.
+      await img.evaluate((node: HTMLImageElement) => {
+        node.loading = 'eager'
+        const { src, srcset } = node.dataset
+        if (srcset) node.srcset = srcset
+        if (src) node.src = src
+      })
       await expect
         .poll(() => img.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth))
         .toBeGreaterThan(0)
@@ -584,8 +599,9 @@ test.describe('portada: las secciones', () => {
     test(`la página entera pasa axe (WCAG 2.2 AA) en Arcano ${mode}`, async ({ page }) => {
       // El modo, por la cookie: así axe no mide a mitad de la transición del interruptor.
       await page.context().addCookies([{ name: 'ta-mode', value: mode, url: 'http://localhost' }])
-      await open(page)
+      await openHome(page)
       await expect(page.locator('html')).toHaveAttribute('data-mode', mode)
+      await wakeHome(page)
       const results = await new AxeBuilder({ page }).include('main').withTags(WCAG).analyze()
       expect(
         results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((n) => n.target) })),
@@ -594,78 +610,35 @@ test.describe('portada: las secciones', () => {
   }
 })
 
-test.describe('portada en el móvil: las secciones', () => {
-  test.use({ viewport: { width: 390, height: 844 } })
-
-  test('las tarjetas van de dos en dos con solo el título, y Comunidad en su fila', async ({
-    page,
-  }) => {
-    await open(page)
-    const cards = page.locator('.areas > li:not(.areas__big)')
-    const boxes = await cards.evaluateAll((els) =>
-      els.map((e) => {
-        const { left, width } = e.getBoundingClientRect()
-        return { left: Math.round(left), width: Math.round(width) }
-      }),
-    )
-    expect(new Set(boxes.map((box) => box.left)).size).toBe(2)
-    expect(boxes.at(-1)!.width).toBeGreaterThan(boxes[0]!.width * 2)
-    // Su dibujo es apaisado: cuadrado llenaría la pantalla entera.
-    const art = (await cards.last().locator('.area__art').boundingBox())!
-    expect(art.width).toBeGreaterThan(art.height * 2)
-    await expect(cards.first().locator('.area__d')).toBeHidden()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
-  })
-})
-
-// Qué tarjetas salen lo deciden «Navegación» (ocultar una sección, quitarle «Próximamente») y las
-// cuentas (el planificador): sea cual sea el grupo, ninguna fila se queda con huecos.
-for (const width of [390, 768, 1024, 1440]) {
-  test(`a ${width}px las tarjetas de «Qué vas a encontrar» llenan sus filas, salgan las que salgan`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 })
-    await page.goto('/')
-    const gaps = await page.locator('.areas').evaluate((list) => {
-      const names = [
-        'misiones',
-        'dofus',
-        'checklists',
-        'planificador',
-        'juegos',
-        'clases',
-        'mazmorras',
-        'comunidad',
-      ]
-      // Las que esta base no pinta (el planificador, Clases y Mazmorras) son copias de Juegos.
-      const card = (name: string) => {
-        const own = list.querySelector(`.area--${name}`)
-        if (own) return own
-        const copy = list.querySelector('.area--juegos')!.cloneNode(true) as Element
-        copy.classList.replace('area--juegos', `area--${name}`)
-        return copy
-      }
-      const cards = names.map(card)
-      const found: string[] = []
-      for (let mask = 1; mask < 2 ** cards.length; mask++) {
-        list.replaceChildren(...cards.filter((_, i) => mask & (2 ** i)))
-        const box = list.getBoundingClientRect()
-        const gap = parseFloat(getComputedStyle(list).columnGap)
-        const rows = new Map<number, number>()
-        for (const item of list.children) {
-          const { top, width } = item.getBoundingClientRect()
-          const row = Math.round(top)
-          rows.set(row, (rows.get(row) ?? -gap) + width + gap)
-        }
-        if ([...rows.values()].some((filled) => Math.abs(filled - box.width) > 1)) {
-          found.push(names.filter((_, i) => mask & (2 ** i)).join(', '))
-        }
-      }
-      return found
-    })
-    expect(gaps).toEqual([])
+for (const width of [390, 768, 1024, 1440, 2560]) {
+  test(`a ${width}px ninguna sección se sale de la página`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await openHome(page)
+    for (const section of await page.locator('main > section').all()) {
+      await section.scrollIntoViewIfNeeded()
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(overflow, (await section.getAttribute('aria-labelledby')) ?? '').toBeLessThanOrEqual(0)
+    }
   })
 }
+
+test.describe('portada sin JavaScript', () => {
+  test.use({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false })
+
+  test('todo se lee: las hojas de cada checklist, las herramientas y las zonas', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    for (const slug of [seedChecklists.hielos.slug, seedChecklists.nebuloso.slug]) {
+      await expect(page.locator(`#clp-${slug} .home-btn`)).toBeVisible()
+    }
+    await expect(page.locator('#tlp-games')).toBeVisible()
+    await expect(page.locator('#wzp-astrub')).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Una guía para cada misión' })).toBeVisible()
+  })
+})
 
 // El hero no se mueve mientras llega el HTML. La cabecera bloquea el analizador hasta que
 // cargan las hojas (su script de modo va detrás de ellas); luego Chrome analiza el resto y
@@ -712,22 +685,5 @@ for (const viewport of [
         expect(box, name).toEqual(full[name])
       }
     })
-  })
-}
-
-// Las checklists de la portada van en filas parejas: ninguna se queda sola en la última fila
-// mientras haya otra fila con más de una (seis van tres y tres, no cinco y una).
-for (const width of [390, 768, 1024, 1440]) {
-  test(`a ${width}px las checklists de la portada no dejan una sola en la última fila`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 })
-    await page.goto('/')
-    const tops = await page
-      .locator('.trio > li')
-      .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)))
-    const rows = [...new Set(tops)].map((top) => tops.filter((t) => t === top).length)
-    if (rows.length > 1) expect(rows.at(-1), rows.join(' + ')).toBeGreaterThan(1)
-    expect(Math.max(...rows) - Math.min(...rows), rows.join(' + ')).toBeLessThanOrEqual(1)
   })
 }

@@ -56,7 +56,7 @@
 
 @media (min-width: 64rem) {
   .author__in {
-    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     gap: 2rem;
     min-height: 44rem;
   }
@@ -67,7 +67,6 @@
 
   .author__img {
     width: 34rem;
-    max-width: none;
   }
 
   .author__txt {
