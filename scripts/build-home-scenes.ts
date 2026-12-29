@@ -276,6 +276,11 @@ await Promise.all([
     if (!missing(`item-${id}-64.avif`)) return
     await widths(await required(`${MEDIA}/item-${id}-128x128.webp`), `item-${id}`, [64], 60)
   }),
+  // La zanahowia de «Juega con Premium» no está en la web: su icono, del juego.
+  (async () => {
+    if (!missing('item-361-64.avif')) return
+    await widths(await required(`${DOFUSDB}/img/items/68031.png`), 'item-361', [64], 60)
+  })(),
   ...Object.entries(PLACES).map(async ([name, [id, x, y, w, h]]) => {
     const sizes = name === 'nidas' ? [900, 1600] : [800, 1400]
     if (!missing(`lugar-${name}-${sizes[1]}.avif`)) return

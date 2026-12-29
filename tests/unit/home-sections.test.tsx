@@ -204,6 +204,14 @@ describe('Juega con Premium', () => {
     expect(markup).toMatch(/when-out" href="\/entrar\/registro"/)
   })
 
+  it('lo que hace falta sale como en una guía: «Necesitarás», su icono y cuántos', () => {
+    const side = markup.slice(markup.indexOf('>Necesitarás<'))
+    expect(side).toMatch(
+      /^>Necesitarás<\/p><p class="perks__need"><span class="perks__well"><img [^>]*src="\/img\/inicio\/item-361-64\.avif"[^>]*\/><\/span><span><b>2 ×<\/b> Zanahowia<\/span><\/p>/,
+    )
+    expect(markup).not.toContain('Lista de compras')
+  })
+
   it('la comparación se maneja con el teclado y el dibujo no se lee dos veces', () => {
     expect(markup).toMatch(
       /<input type="range"[^>]*aria-label="Comparar la web gratis y con Premium"/,
