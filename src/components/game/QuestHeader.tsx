@@ -77,7 +77,8 @@ function Start({ giver }: { giver: GiverData }) {
 }
 
 /**
- * El subtítulo: «Misión de Astrub - Nivel 20 - Misión 2 de 3». El logro va en las migas. En
+ * El subtítulo: «Misión de Astrub - Nivel 20 - Misión 2 de 3» y, si la misión se repite,
+ * «Diaria» o «Semanal», que sale de los datos del juego. El logro va en las migas. En
  * el móvil se parte entre sus partes, nunca con el guion al empezar la línea (MetaParts).
  */
 function QuestSubtitle({ meta }: { meta: QuestHeaderData['meta'] }) {
@@ -85,10 +86,16 @@ function QuestSubtitle({ meta }: { meta: QuestHeaderData['meta'] }) {
   if (meta.zone) parts.push(s.zone(meta.zone))
   if (meta.level) parts.push(s.level(meta.level))
   if (meta.achievement) parts.push(s.achievement(meta.achievement.position, meta.achievement.total))
-  if (parts.length === 0) return null
+  if (parts.length === 0 && !meta.repeats) return null
   return (
     <p className="qhead__meta">
       <MetaParts parts={parts} separator={s.separator} />
+      {meta.repeats && (
+        <>
+          {' '}
+          <span className="qhead__repeat">{s.repeats[meta.repeats]}</span>
+        </>
+      )}
     </p>
   )
 }

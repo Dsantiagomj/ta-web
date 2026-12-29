@@ -107,6 +107,16 @@ export const SubAreas: CollectionConfig = {
     },
     { name: 'areaName', label: 'Área', type: 'text', localized: true, admin: { readOnly: true } },
     {
+      name: 'worldId',
+      label: 'ID del mundo en el juego',
+      type: 'number',
+      admin: {
+        readOnly: true,
+        description:
+          'En qué mapa del mundo está: 1 es el Mundo de los Doce. Vacío si toda la subzona es interior.',
+      },
+    },
+    {
       name: 'refreshedAt',
       label: 'Actualizado el',
       type: 'date',

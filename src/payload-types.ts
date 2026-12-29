@@ -318,6 +318,10 @@ export interface Quest {
   levelMin?: number | null;
   levelMax?: number | null;
   /**
+   * La guía lo dice en su cabecera: «Diaria» o «Semanal».
+   */
+  repeats?: ('daily' | 'weekly') | null;
+  /**
    * Misiones que hay que terminar antes.
    */
   prerequisites?: (number | Quest)[] | null;
@@ -2337,6 +2341,10 @@ export interface Subarea {
   areaDofusId?: number | null;
   areaName?: string | null;
   /**
+   * En qué mapa del mundo está: 1 es el Mundo de los Doce. Vacío si toda la subzona es interior.
+   */
+  worldId?: number | null;
+  /**
    * La pone el script de refresco.
    */
   refreshedAt?: string | null;
@@ -3516,6 +3524,7 @@ export interface QuestsSelect<T extends boolean = true> {
   name?: T;
   levelMin?: T;
   levelMax?: T;
+  repeats?: T;
   prerequisites?: T;
   zone?: T;
   achievement?:
@@ -3729,6 +3738,7 @@ export interface SubareasSelect<T extends boolean = true> {
   name?: T;
   areaDofusId?: T;
   areaName?: T;
+  worldId?: T;
   refreshedAt?: T;
   updatedAt?: T;
   createdAt?: T;

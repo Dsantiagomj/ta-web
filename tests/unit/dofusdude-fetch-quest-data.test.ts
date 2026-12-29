@@ -32,6 +32,17 @@ describe('las misiones de dofusdude', () => {
     expect(reward!.itemsReward!.every((pair) => pair.length === 2)).toBe(true)
   })
 
+  it('dicen si se repiten: cada día o cada semana', async () => {
+    const rows = releaseFixture()
+    // 0, una sola vez; 3, las ofrendas del Almanax y -1, las demás: ninguna es diaria ni semanal.
+    const types = [0, 1, 2, 3, -1]
+    types.forEach((type, index) => (rows.quests[index]!.repeatType = type))
+    const { quests } = await load(rows)
+    expect(types.map((_, index) => mapQuest(quests[index]!, indexLookups([], [])).repeats)).toEqual(
+      [null, 'daily', 'weekly', null, null],
+    )
+  })
+
   it('montan el texto de cada objetivo con sus marcas, en el orden del juego', () => {
     expect(texts(309)).toEqual([
       'Ve a ver a {npc,365}',
@@ -145,6 +156,12 @@ describe('las demás tablas', () => {
     expect(achievement.need).toEqual({ quests: [599, 601, 603, 604, 605] })
     expect(achievement.rewards!.length).toBeGreaterThan(0)
     expect(data.achievements!.find((row) => row.id === 8937)!.need).toEqual({ quests: [2552] })
+  })
+
+  it('cada subzona lleva el mundo del juego donde está; un interior no dice ninguno', () => {
+    const world = (id: number) => data.subAreas!.find((row) => row.id === id)!.worldId
+    // Una subzona de Zurcalia, una del Mundo de los Doce y una mazmorra, toda por dentro.
+    expect([world(853), world(757), world(95)]).toEqual([16, 1, null])
   })
 
   it('las mazmorras, zonas y categorías llevan su nombre y a quién pertenecen', () => {

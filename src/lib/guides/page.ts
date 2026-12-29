@@ -47,6 +47,7 @@ interface GuideQuest {
   dofusId?: number | null
   name?: string | null
   levelMin?: number | null
+  repeats?: 'daily' | 'weekly' | null
   correction?: Correction | null
   zone?: string | null
   achievement?: {
@@ -450,6 +451,8 @@ export interface QuestHeaderData {
     zone?: string
     level?: number
     achievement?: AchievementPlace
+    /** Si la misión se repite, según el juego. */
+    repeats?: 'daily' | 'weekly'
   }
   /**
    * El PNJ que da la misión: su nombre y dónde empieza, y su render cuando lo hay. Sin render
@@ -517,6 +520,8 @@ export function questHeaderProps(
   else if (achievement?.position && achievement.total) {
     meta.achievement = { position: achievement.position, total: achievement.total }
   }
+
+  if (quest?.repeats) meta.repeats = quest.repeats
 
   // El nombre y la posición que escribió Torre mandan; DofusDB da el render y, si él no
   // escribió nombre, el del PNJ. Sin render, el PNJ sale solo como texto.

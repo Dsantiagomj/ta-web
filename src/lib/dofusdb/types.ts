@@ -12,6 +12,8 @@ export interface RawQuest {
   levelMax?: number | null
   categoryId?: number | null
   startCriterion?: string | null
+  /** Cada cuánto se repite: 0, nunca; 1, cada día; 2, cada semana; 3, las ofrendas del Almanax. */
+  repeatType?: number | null
   startPosition?: ({ mapId?: number | null; npcId?: number | null } | null)[] | null
   /** Resumen de DofusDB: objetos que pide la misión, con sus cantidades en el mismo orden. */
   need?: { items?: number[] | null; quantities?: number[] | null } | null
@@ -154,6 +156,8 @@ export interface RawMapPosition {
   posX?: number | null
   posY?: number | null
   subAreaId?: number | null
+  /** El mundo del juego; -1, un interior. */
+  worldMap?: number | null
 }
 
 /** Una subzona («Ciudad de Astrub»), dentro de un área. */
@@ -161,6 +165,8 @@ export interface RawSubArea {
   id: number
   name?: LocalizedText | null
   areaId?: number | null
+  /** El mundo del juego donde está; null, si todos sus mapas son interiores. */
+  worldId?: number | null
 }
 
 /** Un área («Astrub»): la zona de la misión. */
@@ -333,6 +339,8 @@ export interface MappedQuest {
   levelMax: number | null
   categoryId: number | null
   startCriterion: string | null
+  /** Si se repite cada día o cada semana. */
+  repeats: 'daily' | 'weekly' | null
   startPositions: {
     npcId: number | null
     npcName: string | null

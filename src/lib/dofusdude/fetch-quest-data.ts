@@ -27,6 +27,9 @@ const ITEM_CLASSES = ['ItemData', 'WeaponData']
 // faltan muchos, los textos no casan y el refresco cambiaría los nombres por «Objeto 123».
 const MAX_NAMELESS_SHARE = 0.02
 
+// El «mundo» que el juego pone a los mapas de interior.
+const INTERIOR_WORLD = -1
+
 type WithId = { id: number }
 
 const byId = <T extends WithId>(rows: T[]) => new Map(rows.map((row) => [row.id, row]))
@@ -89,13 +92,25 @@ export async function fetchDofusdudeData(
   }
 
   const maps = byId(
-    await read('maps_information', ['id', 'posX', 'posY', 'subAreaId'], (row): RawMapPosition => ({
-      id: row.id,
-      posX: row.posX,
-      posY: row.posY,
-      subAreaId: row.subAreaId,
-    })),
+    await read(
+      'maps_information',
+      ['id', 'posX', 'posY', 'subAreaId', 'worldMap'],
+      (row): RawMapPosition => ({
+        id: row.id,
+        posX: row.posX,
+        posY: row.posY,
+        subAreaId: row.subAreaId,
+        worldMap: row.worldMap,
+      }),
+    ),
   )
+  // Cada subzona está en un solo mundo (las 560 de la 3.8.4.9): lo dicen sus mapas de exterior.
+  const worldOf = new Map<number, number>()
+  for (const { subAreaId, worldMap } of maps.values()) {
+    if (subAreaId != null && worldMap != null && worldMap !== INTERIOR_WORLD) {
+      worldOf.set(subAreaId, worldMap)
+    }
+  }
 
   const itemTypes = byId(
     await readNamed('item_types', ['superTypeId'], (row, name) => ({
@@ -189,7 +204,15 @@ export async function fetchDofusdudeData(
   )
   const quests = await readNamed(
     'quests',
-    ['levelMin', 'levelMax', 'categoryId', 'startCriterion', 'startPosition', 'stepIds'],
+    [
+      'levelMin',
+      'levelMax',
+      'categoryId',
+      'startCriterion',
+      'repeatType',
+      'startPosition',
+      'stepIds',
+    ],
     (row, name): RawQuest => {
       const questSteps = pick(steps, row.stepIds.Array)
       return {
@@ -199,6 +222,7 @@ export async function fetchDofusdudeData(
         levelMax: row.levelMax,
         categoryId: row.categoryId,
         startCriterion: row.startCriterion,
+        repeatType: row.repeatType,
         startPosition: row.startPosition.Array,
         need: questNeed(questSteps, row.startCriterion, recipes, superTypeOf),
         steps: questSteps,
@@ -270,6 +294,7 @@ export async function fetchDofusdudeData(
       id: row.id,
       name,
       areaId: row.areaId,
+      worldId: worldOf.get(row.id) ?? null,
     })),
     areas: await readNamed('areas', [], (row, name) => ({ id: row.id, name })),
     achievements: await readNamed(
