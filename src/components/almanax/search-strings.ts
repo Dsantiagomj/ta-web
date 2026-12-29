@@ -14,7 +14,7 @@ const GROUPS: Record<BonusGroup, string> = {
 }
 
 export const searchStrings = {
-  field: 'Buscar un bonus, una zona o un objeto',
+  field: 'Buscar un bonus, una mazmorra o un objeto',
   placeholder: 'Bonta, mineros, arroz…',
   groups: 'Tipo de bonus',
   all: 'Todos',

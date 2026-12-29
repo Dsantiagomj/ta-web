@@ -81,7 +81,7 @@ export const premiumStrings = {
       },
       {
         name: 'Buscador del Almanax',
-        hint: 'Escribe una zona, un oficio o un objeto y ve qué días del año toca. Añádelos a tu calendario.',
+        hint: 'Escribe una mazmorra, un oficio o un objeto y ve qué días del año toca. Añádelos a tu calendario.',
         free: '—',
       },
       {
