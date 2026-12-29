@@ -183,8 +183,8 @@ export const siteCopyStrings = {
       more: 'Botón a las misiones',
     },
     homeChecklists: {
-      label: 'Checklists para ir a por tu Dofus',
-      description: 'La franja de checklists, entre el tour y la caja sobre Torre.',
+      label: 'Las checklists',
+      description: 'Los personajes de las checklists, debajo de la cabecera.',
     },
     author: {
       label: 'Las guías son de Torre',

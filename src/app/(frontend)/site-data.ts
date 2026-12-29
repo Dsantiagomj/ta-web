@@ -1,6 +1,8 @@
 import { unstable_cache } from 'next/cache'
 
-import { CHECKLISTS_TAG } from '@/lib/checklists/cache'
+import { LINEUP_SLUGS } from '@/components/home/lineup/cast'
+import { CHECKLIST_POSTER_TAG, CHECKLISTS_TAG } from '@/lib/checklists/cache'
+import { readLineup } from '@/lib/checklists/lineup'
 import { checklistEntries, checklistNavItems, checklistTeaser } from '@/lib/checklists/list'
 import { readChecklists, readChecklistTeaser } from '@/lib/checklists/queries'
 import { DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
@@ -14,6 +16,7 @@ import { SLUG_LOOKUP_TAGS } from '@/lib/redirects/cache'
 import { SECTION_PAGES_TAG } from '@/lib/section-pages/cache'
 import { readSectionNav } from '@/lib/section-pages/queries'
 import { cachedList, sitePayload } from '@/lib/site/cached-read'
+import { dataTag } from '@/lib/site/doc-tag'
 import { countSiteGuides } from '@/lib/site/counts'
 import { fetchLiveState, LIVE_REVALIDATE, liveUrl } from '@/lib/site/live'
 import { linkRedirects, readSlugLookup } from '@/lib/redirects/known-slugs'
@@ -43,6 +46,14 @@ export const loadChecklists = cachedList('checklists', [CHECKLISTS_TAG], async (
 
 /** Lo que pinta el menú de cada checklist, sacado de loadChecklists. */
 export const loadChecklistNav = async () => checklistNavItems(await loadChecklists())
+
+// Lo que enseña la portada de cada checklist de su reparto (src/lib/checklists/lineup.ts): lee sus
+// páginas, así que lleva las etiquetas del porcentaje de los carteles, que cambian con ellas.
+export const loadHomeLineup = cachedList(
+  'home-lineup',
+  [CHECKLISTS_TAG, CHECKLIST_POSTER_TAG, dataTag('checklists')],
+  () => readLineup(LINEUP_SLUGS),
+)
 
 // La tarjeta «???» del índice, del global checklists-index: su hook caduca esta etiqueta.
 export const loadChecklistTeaser = cachedList(

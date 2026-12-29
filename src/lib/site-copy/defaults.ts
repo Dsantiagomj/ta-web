@@ -70,8 +70,8 @@ export const indexTextDefaults = {
       more: 'Ver las misiones y logros',
     },
     checklists: {
-      title: 'Checklists para ir a por tu Dofus',
-      lead: 'Para los Dofus más largos, paso a paso. Sin cuenta: el progreso se guarda en tu navegador.',
+      title: 'Checklists',
+      lead: 'Elige una, marca lo hecho y ve lo que falta. Sin cuenta, el progreso se guarda en tu navegador.',
     },
     author: {
       title: 'Las guías son de Torre',
@@ -79,7 +79,7 @@ export const indexTextDefaults = {
       join: 'Únete al Discord de la comunidad',
       joinText: 'Para resolver dudas de misiones y enterarte de los directos.',
       offlineTitle: 'Ahora no está en directo.',
-      offlineText: 'Emite en Twitch y en Kick; si sigues el canal, Twitch te avisa cuando empiece.',
+      offlineText: 'Emite en Twitch y en Kick.',
     },
   },
   metalogros: {

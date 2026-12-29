@@ -54,6 +54,47 @@ export const homeStrings = {
     classes: 'Clases',
     dungeons: 'Mazmorras',
   },
+  lineup: {
+    road: 'En qué paso consigues cada Dofus',
+    stop: (name: string) => `${name}, paso`,
+    steps: 'Así empieza',
+    souls: 'Las primeras almas',
+    open: 'Abrir la checklist',
+    all: 'Ver todas las checklists',
+    /** Cada checklist del reparto (lineup/cast.ts): qué es y por qué la presenta ese personaje. */
+    cast: {
+      'checklist-progresion': {
+        name: 'Progresión',
+        text: 'Del nivel 1 al 200 con todos los Dofus, paso a paso.',
+        who: 'Ganymed te da la primera misión en Incarnam.',
+      },
+      'checklist-silvestre': {
+        name: 'Dofus Silvestre',
+        text: 'Todo el Mundo de los Doce con la guía de Sandglass.',
+        who: 'La ruta termina con Silvosse.',
+      },
+      'checklist-todos-dofus': {
+        name: 'Rush de todos los Dofus',
+        text: 'Del Dofawa al Vulbis en una sola ruta.',
+        who: 'Fallanster te manda a buscar los Dofus.',
+      },
+      'checklist-dofus-de-los-hielos': {
+        name: 'Dofus de los Hielos',
+        text: 'Los misterios de la isla de Frigost.',
+        who: 'Al final te espera el Conde Kontatrás.',
+      },
+      'lista-ocre': {
+        name: 'Dofus Ocre',
+        text: 'Las almas de la eterna cosecha, una a una.',
+        who: 'Otomai te pide las almas.',
+      },
+      'checklist-nebuloso': {
+        name: 'Dofus Nebuloso',
+        text: 'Con el Dofus de los Vigilantes por el camino.',
+        who: 'En el Xelorium hablas con el dios Xelor.',
+      },
+    },
+  },
   tour: {
     caption: 'Así se ve la guía de la misión Seis pies bajo tierra',
     guide: 'Seis pies bajo tierra',

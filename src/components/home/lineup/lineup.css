@@ -1,0 +1,525 @@
+/* El reparto de las checklists (DESIGN.md, Layout: Home). */
+
+.lineup__road {
+  --egg: 2.5rem;
+  --gap: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--gap) 0;
+  isolation: isolate;
+}
+
+.lineup__stop {
+  position: relative;
+  display: grid;
+  grid-row: var(--r6);
+  grid-column: var(--c6);
+  gap: 0.125rem;
+  justify-items: center;
+}
+
+.lineup__stop img {
+  width: var(--egg);
+  height: var(--egg);
+}
+
+.lineup__stop small {
+  padding-inline: 0.375rem;
+  background: var(--color-surface);
+  color: var(--color-ink-2);
+  font: 700 var(--text-sm)/1.3 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.lineup__stop::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--egg) / 2 - 0.125rem);
+  left: -50%;
+  width: 100%;
+  height: 0.25rem;
+  background: var(--color-accent);
+  transform-origin: 0 50%;
+}
+
+.lineup__zones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0;
+  margin-top: 1rem;
+  color: var(--color-ink);
+  font: 600 1rem/1.4 var(--font-ui);
+}
+
+.lineup__zones span {
+  display: flex;
+  align-items: center;
+}
+
+.lineup__zones span:not(:last-child)::after {
+  content: '';
+  width: 1rem;
+  height: 0.1875rem;
+  margin-inline: 0.5rem;
+  border-radius: 1rem;
+  background: var(--color-accent);
+}
+
+.lineup {
+  overflow-x: clip;
+}
+
+.lineup__cast {
+  position: relative;
+  display: flex;
+}
+
+.lineup__who {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1 1 0;
+  align-content: end;
+  justify-items: center;
+  min-width: 0;
+  color: var(--color-ink-2);
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.lineup__who b {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: calc(100% - 0.5rem);
+  min-height: 4rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--color-surface);
+  font: 700 1.125rem/1.15 var(--font-ui);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.lineup__who[aria-selected='true'] {
+  z-index: 1;
+  color: var(--color-ink);
+}
+
+.lineup__who[aria-selected='true'] b {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+
+.lineup__who:focus-visible {
+  outline: none;
+}
+
+.lineup__who:focus-visible b {
+  outline: var(--focus-width, 0.1875rem) solid var(--color-ink);
+  outline-offset: -0.25rem;
+}
+
+.lineup__stage {
+  position: relative;
+}
+
+.lineup__places {
+  position: absolute;
+  inset: 0 0 2rem;
+}
+
+.lineup__place {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: polygon(0 2.5rem, 100% 0, 100% 100%, 0 100%);
+}
+
+.lineup__place > span {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  transform: translateY(101%);
+  transition:
+    transform var(--duration-art) var(--ease-out),
+    visibility 0s var(--duration-art);
+}
+
+.lineup__place.is-on > span {
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.lineup__place img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+.lineup__fig {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  height: 24rem;
+  margin-bottom: -0.75rem;
+  transition: transform var(--duration-slow) var(--ease-out);
+  transform-origin: 50% 100%;
+}
+
+.lineup__fig img {
+  width: auto;
+  max-width: none;
+  height: 19rem;
+}
+
+.lineup__fig .is-short {
+  height: 14rem;
+}
+
+[aria-selected='true'] > .lineup__fig {
+  transform: scale(1.18);
+}
+
+.lineup__sheet {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.5rem 1.25rem;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.lineup__txt {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  justify-items: start;
+  color: var(--color-ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.lineup__txt > img {
+  width: 4rem;
+  height: 4rem;
+}
+
+.lineup__txt h3 {
+  color: var(--color-ink);
+  font: 700 clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem)/1.02 var(--font-title);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.lineup__txt .home-btn {
+  margin-top: 0.75rem;
+}
+
+.lineup__h {
+  margin-bottom: 0.75rem;
+  color: var(--color-ink);
+  font: 700 1.125rem/1.3 var(--font-ui);
+}
+
+.lineup__steps {
+  display: grid;
+  gap: 0.25rem 1.5rem;
+}
+
+.lineup__step {
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.lineup__step:hover {
+  background: var(--color-raised);
+}
+
+.lineup__step b {
+  display: block;
+  font: 600 1.0625rem/1.3 var(--font-ui);
+}
+
+.lineup__step small {
+  color: var(--color-muted);
+  font: 500 var(--text-sm)/1.35 var(--font-ui);
+}
+
+.lineup__n {
+  min-width: 1.25rem;
+  color: var(--color-accent);
+  font: 700 1.125rem/1 var(--font-ui);
+}
+
+.lineup__souls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.lineup__soul {
+  position: relative;
+  display: grid;
+  gap: 0.375rem;
+  align-content: start;
+  justify-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0.625rem 0.375rem;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  text-align: center;
+}
+
+.lineup__soul img {
+  width: 4rem;
+  height: 4rem;
+}
+
+.lineup__soul b {
+  font: 600 0.875rem/1.2 var(--font-ui);
+  text-wrap: balance;
+}
+
+.lineup__all {
+  display: inline-flex;
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 63.99rem) {
+  .lineup__stop[data-narrow='start']::before {
+    display: none;
+  }
+
+  .lineup__stop[data-narrow='right']::before {
+    left: 50%;
+    transform-origin: 100% 50%;
+  }
+
+  .lineup__stop[data-narrow='above']::before {
+    --v1: 1;
+    top: calc(var(--egg) / 2 - 100% - var(--gap));
+    left: calc(50% - 0.125rem);
+    width: 0.25rem;
+    height: calc(100% + var(--gap));
+    transform-origin: 50% 0;
+  }
+
+  .lineup__cast {
+    gap: 0;
+    margin-top: 1rem;
+    padding-inline: 26vw;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .lineup__who {
+    flex: none;
+    width: 48vw;
+    max-width: 15rem;
+    scroll-snap-align: center;
+  }
+
+  .lineup__fig {
+    height: 19rem;
+  }
+
+  .lineup__fig img {
+    height: 14.5rem;
+  }
+
+  .lineup__fig .is-short {
+    height: 11rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .lineup__road {
+    --egg: 3.75rem;
+    --gap: 1.5rem;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .lineup__stop {
+    grid-row: var(--r12);
+    grid-column: var(--c12);
+  }
+
+  .lineup__stop small {
+    font-size: 1rem;
+  }
+
+  .lineup__stop[data-wide='start']::before {
+    display: none;
+  }
+
+  .lineup__stop[data-wide='right']::before {
+    left: 50%;
+    transform-origin: 100% 50%;
+  }
+
+  .lineup__stop[data-wide='above']::before {
+    top: calc(var(--egg) / 2 - 100% - var(--gap));
+    left: calc(50% - 0.125rem);
+    width: 0.25rem;
+    height: calc(100% + var(--gap));
+    transform-origin: 50% 0;
+  }
+
+  .lineup__stage {
+    margin: 1.5rem var(--frame-pad) 0;
+  }
+
+  .lineup__place {
+    inset-inline: calc(clamp(0, var(--i) - 0.75, 3.5) * 100% / 6) auto;
+    width: calc(100% / 6 * 2.5);
+    clip-path: polygon(5rem 0, 100% 0, calc(100% - 5rem) 100%, 0 100%);
+  }
+
+  .lineup__sheet {
+    grid-template-columns: 17rem minmax(0, 1fr);
+    gap: 3rem;
+    min-height: 21rem;
+    padding: 2.25rem 2.5rem;
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+  }
+
+  .lineup__steps {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .lineup__souls {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) and (max-height: 60rem) {
+  .lineup__fig {
+    height: 19.5rem;
+  }
+
+  .lineup__fig img {
+    height: 15.5rem;
+  }
+
+  .lineup__fig .is-short {
+    height: 11.5rem;
+  }
+}
+
+@media (hover: hover) {
+  .lineup__who:hover {
+    color: var(--color-ink);
+  }
+
+  .lineup__who[aria-selected='false']:hover .lineup__fig {
+    transform: translateY(-0.75rem) scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lineup__sheet .lineup__txt > *,
+  .lineup__sheet li:not(.lineup__stop) {
+    animation: home-lineup-in var(--duration-enter) var(--ease-out) calc(var(--i, 1) * 45ms) both;
+  }
+
+  /* El camino se recorre: la raya llega y el huevo salta. */
+  .lineup__stop img {
+    animation: home-road-egg var(--duration-enter) var(--ease-out) calc(150ms + var(--i) * 55ms)
+      both;
+  }
+
+  .lineup__stop::before {
+    animation: home-road-line 90ms linear calc(100ms + var(--i) * 55ms) both;
+  }
+
+  /* Hasta que la sección se ve, la hoja espera en su primer fotograma. */
+  .lineup[data-waiting]
+    :is(.lineup__stop img, .lineup__stop::before, .lineup__txt > *, .lineup__sheet li) {
+    animation-play-state: paused;
+  }
+
+  @media (max-width: 63.99rem) {
+    .lineup__stop[data-narrow='above']::before {
+      animation-name: home-road-down;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .lineup__stop[data-wide='above']::before {
+      animation-name: home-road-down;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (min-width: 64rem) {
+      .lineup__cast {
+        view-timeline: --lineup block;
+      }
+
+      .lineup__who {
+        animation: home-lineup-up linear both;
+        animation-timeline: --lineup;
+        animation-range: entry 0% cover 32%;
+      }
+    }
+  }
+}
+
+@keyframes home-lineup-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+@keyframes home-road-egg {
+  from {
+    transform: scale(0);
+  }
+
+  70% {
+    transform: scale(1.18);
+  }
+}
+
+@keyframes home-road-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes home-road-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes home-lineup-up {
+  from {
+    transform: translateY(calc(6rem + var(--i) * 4rem));
+  }
+}
+
+/* Sin JavaScript no hay a quién elegir: las hojas van seguidas. */
+html:not([data-js]) .lineup__stage {
+  display: none;
+}

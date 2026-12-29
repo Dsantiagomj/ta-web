@@ -7,7 +7,7 @@ import { type ReactNode, useEffect, useRef } from 'react'
 import { NOTICE_CLOSED_KEY } from '@/lib/browser-storage/keys'
 import { localStore, writeText } from '@/lib/browser-storage/storage'
 
-/** Lo que dura la salida del bocadillo (home.css, .ask-news.is-closing). */
+/** Lo que dura la salida del bocadillo (base.css, .ask-news.is-closing). */
 const CLOSE_MS = 260
 
 /**

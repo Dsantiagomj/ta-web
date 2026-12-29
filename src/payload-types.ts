@@ -4142,7 +4142,7 @@ export interface IndexText {
       more?: string | null;
     };
     /**
-     * La franja de checklists, entre el tour y la caja sobre Torre.
+     * Los personajes de las checklists, debajo de la cabecera.
      */
     checklists?: {
       title?: string | null;

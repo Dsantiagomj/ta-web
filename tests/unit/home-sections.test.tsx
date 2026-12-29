@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest'
 
 import { Areas } from '@/components/home/Areas'
 import { Author } from '@/components/home/Author'
-import { ChecklistsSection } from '@/components/home/ChecklistsSection'
 import { GuideTour } from '@/components/home/GuideTour'
-import { type ChecklistNavItem, section, social } from '@/components/site/nav'
+import { Lineup } from '@/components/home/lineup/Lineup'
+import { section, social } from '@/components/site/nav'
 import { resolveNavigation } from '@/lib/site-copy/navigation'
 import { resolveIndexTexts, resolveSiteSettings } from '@/lib/site-copy/resolve'
 
@@ -158,77 +158,54 @@ describe('Una guía para cada misión', () => {
   })
 })
 
-describe('Checklists para ir a por tu Dofus', () => {
-  // Las mismas checklists que el menú (loadChecklistNav), en su orden.
-  const checklists: ChecklistNavItem[] = [
-    {
-      name: 'Dofus Nebuloso',
-      slug: 'checklist-nebuloso',
-      href: '/checklist-nebuloso',
-      description: 'Del Nebuloso, paso a paso.',
-      image: { src: '/media/nebuloso.webp', size: 128 },
-    },
-    {
-      name: 'Almas del Ocre',
-      slug: 'lista-ocre',
-      href: 'https://www.torrentearcano.com/lista-ocre',
-      legacy: true,
-      description: 'Las almas de la eterna cosecha, una a una.',
-    },
-    { name: 'Dofus Púrpura', slug: 'checklist-purpura' },
-  ]
-  const markup = html(<ChecklistsSection checklists={checklists} />)
-
-  it('las checklists del menú, en su orden, con su frase y sin cifras', () => {
-    const order = checklists.map((c) => markup.indexOf(`<span class="trio__t">${c.name}</span>`))
-    expect(order.every((i) => i > 0)).toBe(true)
-    expect(order).toEqual([...order].sort((a, b) => a - b))
-    expect(markup).toContain('href="/checklist-nebuloso"')
-    expect(markup).toContain('Del Nebuloso, paso a paso.')
-    expect(markup).not.toMatch(/\d+<\/span><\/b> (pasos|almas)/)
-    expect(markup).not.toContain('class="amount"')
-  })
-
-  it('solo las tres primeras del menú: Torre elige cuáles al ordenarlas', () => {
-    const more = html(
-      <ChecklistsSection
-        checklists={[
-          ...checklists,
-          { name: 'Rush de todos los Dofus', slug: 'rush', href: '/rush' },
-          { name: 'Checklist de progresión', slug: 'progresion', href: '/progresion' },
-        ]}
-      />,
-    )
-    expect(more.match(/<li/g)).toHaveLength(3)
-    expect(more).toContain('Dofus Púrpura')
-    expect(more).not.toContain('Rush de todos los Dofus')
-    expect(more).not.toContain('Checklist de progresión')
-    expect(more).toContain('--n:3')
-  })
-
-  it('cada tarjeta lleva su slug como clave, no el nombre', () => {
-    const section = ChecklistsSection({
-      checklists: [
-        { name: 'Dofus Ocre', slug: 'lista-ocre', href: '/lista-ocre' },
-        { name: 'Dofus Ocre', slug: 'checklist-ocre', href: '/checklist-ocre' },
+describe('Tu checklist, paso a paso', () => {
+  const image = { src: '/media/huevo.webp', width: 128, height: 128 }
+  const sheets = {
+    'lista-ocre': { kind: 'souls' as const, souls: [{ id: 1, name: 'Gurlo el Terrible', image }] },
+    'checklist-progresion': {
+      kind: 'road' as const,
+      stops: [
+        { n: 7, name: 'Dofawa', egg: image },
+        { n: 13, name: 'Dofus Plateado', egg: image },
       ],
-    })
-    const keys: (string | null)[] = []
-    const walk = (node: unknown): void => {
-      if (Array.isArray(node)) return node.forEach(walk)
-      if (!node || typeof node !== 'object' || !('props' in node)) return
-      const element = node as React.ReactElement<{ children?: unknown }>
-      if (element.type === 'li') keys.push(element.key)
-      walk(element.props.children)
-    }
-    walk(section)
-    expect(keys).toEqual(['lista-ocre', 'checklist-ocre'])
+    },
+    'checklist-nebuloso': {
+      kind: 'steps' as const,
+      steps: [{ n: 1, label: 'Misiones previas', zone: 'Xelorium' }],
+      zones: ['Xelorium', 'Frigost'],
+    },
+  }
+  const markup = html(<Lineup sheets={sheets} />)
+  const tabs = [...markup.matchAll(/role="tab" id="cl-([^"]+)"[^>]*aria-selected="(\w+)"/g)]
+
+  it('cada checklist publicada, en el orden del reparto; las demás no salen', () => {
+    expect(tabs.map(([, slug, on]) => [slug, on])).toEqual([
+      ['checklist-progresion', 'true'],
+      ['lista-ocre', 'false'],
+      ['checklist-nebuloso', 'false'],
+    ])
+    expect(markup).not.toContain('checklist-silvestre')
+    expect(html(<Lineup sheets={{}} />)).toBe('')
   })
 
-  it('una En preparación avisa de la web anterior; sin enlace, no es un enlace', () => {
-    expect(markup).toContain('href="https://www.torrentearcano.com/lista-ocre"')
-    expect(markup).toContain('(en preparación: se abre en la web anterior)')
-    expect(markup).toMatch(/<div class="trio__off" aria-disabled="true">.*?Dofus Púrpura/)
+  it('cada personaje abre su hoja: sin JavaScript están todas en el HTML', () => {
+    for (const [, slug] of tabs) {
+      expect(markup).toContain(`aria-controls="clp-${slug}"`)
+      expect(markup).toContain(`role="tabpanel" id="clp-${slug}" aria-labelledby="cl-${slug}"`)
+      expect(markup).toContain(`href="/${slug}">`)
+    }
+    expect(markup.match(/ data-on=""/g)).toHaveLength(1)
+  })
+
+  it('la hoja enseña lo publicado: el camino, los primeros pasos o las almas', () => {
+    expect(markup).toMatch(/title="Dofus Plateado"[^>]*>.*?<small>13<\/small>/)
+    expect(markup).toContain('href="/checklist-nebuloso#paso-1"')
+    expect(markup).toContain('<b>Misiones previas</b><small>Xelorium</small>')
+    expect(markup).toContain('<b>Gurlo el Terrible</b>')
+  })
+
+  it('lleva a todas las checklists', () => {
+    expect(markup).toMatch(/href="\/checklists"[^>]*>/)
   })
 })
 
@@ -280,8 +257,8 @@ describe('la portada con los textos de Torre', () => {
 
   it('las checklists', () => {
     const markup = html(
-      <ChecklistsSection
-        checklists={[{ name: 'Ocre', slug: 'ocre' }]}
+      <Lineup
+        sheets={{ 'lista-ocre': { kind: 'souls', souls: [] } }}
         texts={texts.home.checklists}
       />,
     )

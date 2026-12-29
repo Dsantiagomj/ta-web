@@ -24,7 +24,7 @@ describe('el hero de la portada', () => {
   // más estrecho en el 700 y lo dejaba en una, así que al llegar la fuente todo lo de debajo
   // bajaba 46 px (CLS en Lighthouse). Una palabra por línea con las dos fuentes.
   it('el nombre va una palabra por línea con cualquier fuente', () => {
-    const css = readFileSync('src/components/home/home.css', 'utf8')
+    const css = readFileSync('src/components/home/base.css', 'utf8')
     const rule = css.match(/\.hero__name\s*\{([^}]*)\}/)?.[1] ?? ''
     expect(rule).toMatch(/display:\s*block/)
     expect(rule).toMatch(/width:\s*min-content/)
