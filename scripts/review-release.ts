@@ -1,10 +1,10 @@
-// pnpm review:release [--since <ref>] [--head <ref>] [--dry-run]: revisa con IA todo lo que entra en la
-// próxima release antes de lanzar release.yml. Toma lo que hay entre el último tag de
-// release alcanzable desde origin/main (o --since) y origin/main, lo filtra con los
-// patrones de .gga y lo parte en tandas que caben en un prompt. Cada tanda la revisa
-// `claude --print` (Fable salvo RELEASE_REVIEW_MODEL) sobre un worktree de origin/main, con
+// pnpm review:release [--since <ref>] [--head <ref>] [--dry-run]: revisa con IA todo lo que
+// cambia en la próxima release antes de lanzar release.yml. Compara la última versión publicada
+// (el tag v* más alto, o --since) con --head: la rama del release, origin/release/v1.2.3, u
+// origin/main si no se dice. Lo filtra con los patrones de .gga y lo parte en tandas que caben en
+// un prompt. Cada tanda la revisa
+// `claude --print` (Fable salvo RELEASE_REVIEW_MODEL) sobre un worktree de ese commit, con
 // herramientas de solo lectura. El informe va fuera del repo, junto a los worktrees.
-// --head origin/release/v1.2.3 revisa la rama de un release parcial en vez de origin/main.
 // También avisa, sin fallar por ello, si a CHANGELOG.md le falta la sección del release o
 // algún PR, o si nadie contó el release en las novedades de los lectores (pnpm changelog).
 //
@@ -17,7 +17,7 @@ import path from 'node:path'
 
 import { mapWithConcurrency } from '../src/lib/concurrency.ts'
 import { pendingVersion, releaseWarnings } from './changelog-plan.ts'
-import { mergedPullRequests } from './changelog-prs.ts'
+import { lastReleaseTag, mergedPullRequests } from './changelog-prs.ts'
 import { newsWarnings } from './news-plan.ts'
 import {
   buildReviewPrompt,
@@ -103,16 +103,12 @@ try {
 }
 const shortSha = git(['rev-parse', '--short', sha]).trim()
 
-const lastTag = () => git(['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', sha]).trim()
-
 let since = args.since
 if (!since) {
   try {
-    since = lastTag()
-  } catch {
-    console.error(
-      `No hay ningún tag de release (v*) en ${args.head}. Indica el inicio con --since <ref>.`,
-    )
+    since = lastReleaseTag()
+  } catch (error) {
+    console.error(`${(error as Error).message} Indica el inicio con --since <ref>.`)
     process.exit(2)
   }
 }
@@ -125,7 +121,9 @@ try {
   process.exit(2)
 }
 
-const range = `${since}...${shortSha}`
+// Con dos puntos: lo que cambia respecto a lo publicado, aunque su tag se quedara en otra rama. Así
+// no se revisa otra vez lo que ya salió, y se ve un arreglo que faltara por volver a main.
+const range = `${since}..${shortSha}`
 if (sinceSha === sha) {
   console.log(`${args.head} (${shortSha}) es ${since}: no hay nada que revisar.`)
   process.exit(0)
@@ -136,7 +134,7 @@ function changelogWarnings(): string[] {
   let tag: string
   let changelog: string
   try {
-    tag = lastTag()
+    tag = lastReleaseTag()
     changelog = git(['show', `${sha}:CHANGELOG.md`])
   } catch (error) {
     return [`No pude leer CHANGELOG.md: ${(error as Error).message}`]
@@ -155,7 +153,10 @@ function changelogWarnings(): string[] {
 function readerNewsWarnings(): string[] {
   try {
     const news = JSON.parse(git(['show', `${sha}:src/lib/news/news.json`]))
-    return newsWarnings(news, pendingVersion(git(['show', `${sha}:CHANGELOG.md`]), lastTag()))
+    return newsWarnings(
+      news,
+      pendingVersion(git(['show', `${sha}:CHANGELOG.md`]), lastReleaseTag()),
+    )
   } catch (error) {
     return [`No pude leer las novedades de los lectores: ${(error as Error).message}`]
   }
@@ -173,13 +174,13 @@ const changed = git([
   '--name-only',
   '-z',
   '--diff-filter=ACMRD',
-  `${since}...${sha}`,
+  `${since}..${sha}`,
 ])
   .split('\0')
   .filter(Boolean)
 const files = selectReviewFiles(changed, patterns)
 
-console.log(`Rango: ${since}...${args.head} (${range})`)
+console.log(`Rango: ${since}..${args.head} (${range})`)
 console.log(`Archivos cambiados: ${changed.length}; a revisar según .gga: ${files.length}`)
 if (files.length === 0) {
   console.log('Nada que revisar.')
@@ -193,7 +194,7 @@ const diffArgs = (paths: string[]) => [
   '--literal-pathspecs',
   ...DIFF_FLAGS,
   '--diff-filter=ACMRD',
-  `${since}...${sha}`,
+  `${since}..${sha}`,
   '--',
   ...paths,
 ]

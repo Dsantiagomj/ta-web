@@ -1,5 +1,5 @@
 // La puerta de release.yml: node scripts/ci/release-gate.ts <commit>. Sale con error si ese commit
-// de main no se puede llevar a producción. Se puede lanzar en local antes del release; necesita
+// de la rama del release no se puede llevar a producción. Se puede lanzar en local antes del release; necesita
 // `gh` con sesión.
 //
 // Un commit que solo toca documentación o novedades corre en main un CI reducido

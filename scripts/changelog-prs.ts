@@ -1,9 +1,15 @@
-// Los PR mergeados entre un tag de release y un commit de main, para `pnpm changelog` y
+// La última versión publicada y los PR mergeados desde ella, para `pnpm changelog` y
 // `pnpm review:release`. main solo recibe rebases, así que los commits no llevan el número:
 // se cruzan los commits del rango con el último commit de cada PR mergeado (gh).
 import { execFileSync } from 'node:child_process'
 
-import { pullRequestsInRange, type MergedPullRequest, type PullRequest } from './changelog-plan.ts'
+import {
+  lastRelease,
+  mainCommits,
+  pullRequestsInRange,
+  type MergedPullRequest,
+  type PullRequest,
+} from './changelog-plan.ts'
 
 const LIMIT = 500
 
@@ -15,18 +21,29 @@ function run(command: string, args: string[]): string {
   })
 }
 
+/**
+ * El tag de la última versión. Entre todos y no en la historia de main: cada release sale de su
+ * rama, y su tag se queda en ella.
+ */
+export function lastReleaseTag(): string {
+  const tag = lastRelease(run('git', ['tag', '--list', 'v*']).split('\n'))
+  if (!tag) throw new Error('No hay ningún tag de release (v1.2.3).')
+  return tag
+}
+
 export function mergedPullRequests(since: string, until: string): PullRequest[] {
-  const commits = run('git', ['rev-list', '--reverse', `${since}..${until}`])
-    .split('\n')
-    .filter(Boolean)
+  const range = `${since}..${until}`
+  const commits = mainCommits(run('git', ['log', '--reverse', '--format=%H%n%b%x00', range]))
   if (commits.length === 0) return []
-  // Nada del rango se mergeó antes del commit del tag. El día entero, por las zonas horarias.
-  const day = new Date(run('git', ['log', '-1', '--format=%cI', since]).trim())
+  // Nada del rango se mergeó antes de que se separaran. El día entero, por las zonas horarias.
+  const base = run('git', ['merge-base', since, until]).trim()
+  const day = new Date(run('git', ['log', '-1', '--format=%cI', base]).trim())
     .toISOString()
     .slice(0, 10)
   const merged = JSON.parse(
     run('gh', [
-      ...['pr', 'list', '--state', 'merged', '--base', 'main', '--search', `merged:>=${day}`],
+      // Sin --base main: un PR apilado entra en main con la rama de otro como base.
+      ...['pr', 'list', '--state', 'merged', '--search', `merged:>=${day}`],
       ...['--limit', String(LIMIT), '--json', 'number,title,url,mergeCommit'],
     ]),
   ) as MergedPullRequest[]

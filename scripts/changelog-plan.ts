@@ -159,6 +159,11 @@ export function releaseWarnings(
   lastTag: string,
   pullRequests: readonly PullRequest[] = [],
 ): string[] {
+  if (sectionBody(changelog, lastTag) === undefined) {
+    return [
+      `CHANGELOG.md no tiene la sección de ${lastTag}, la última publicada: trae a main el commit docs(changelog) de su rama.`,
+    ]
+  }
   const pending = pendingSections(changelog, lastTag)
   const [next] = pending
   if (!next) {
@@ -186,6 +191,32 @@ export function releaseWarnings(
     warnings.push(`CHANGELOG.md no nombra ${numbers}: pnpm changelog ${version}.`)
   }
   return warnings
+}
+
+/** La última versión publicada, sin contar las de prueba (-rc.1). */
+export function lastRelease(tags: readonly string[]): string | undefined {
+  const parts = (tag: string) => tag.slice(1).split('.').map(Number) as [number, number, number]
+  return tags
+    .filter((tag) => /^v\d+\.\d+\.\d+$/.test(tag))
+    .sort((a, b) => {
+      const [x, y] = [parts(a), parts(b)]
+      return y[0] - x[0] || y[1] - x[1] || y[2] - x[2]
+    })[0]
+}
+
+/**
+ * Los commits de `git log --format=%H%n%b%x00`, cada uno como está en main: el que llegó con
+ * `git cherry-pick -x` a la rama del release cuenta como el suyo de main.
+ */
+export function mainCommits(log: string): string[] {
+  return log
+    .split('\0')
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .map((entry) => {
+      const picked = [...entry.matchAll(/^\(cherry picked from commit ([0-9a-f]{40})\)$/gm)].at(-1)
+      return picked?.[1] ?? entry.split('\n', 1)[0]!
+    })
 }
 
 export type MergedPullRequest = PullRequest & { mergeCommit: { oid: string } | null }

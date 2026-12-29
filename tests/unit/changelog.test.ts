@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import {
   addPullRequests,
   cutVersion,
+  lastRelease,
+  mainCommits,
   mentionedPullRequests,
   parseChangelogArgs,
   pullRequestsInRange,
@@ -158,6 +160,12 @@ describe('releaseWarnings', () => {
     expect(warning).toMatch(/pnpm changelog <versión>/)
   })
 
+  it('avisa si el changelog de lo último publicado no volvió a main', () => {
+    expect(releaseWarnings(CHANGELOG, 'v1.1.1', pending)).toEqual([
+      expect.stringMatching(/sección de v1\.1\.1, la última publicada/),
+    ])
+  })
+
   it('avisa de los PR que ninguna sección nombra', () => {
     const cut = cutVersion(CHANGELOG, '1.2.0', '2026-12-24')
     const warnings = releaseWarnings(cut, 'v1.1.0', pending)
@@ -195,6 +203,23 @@ describe('releaseWarnings', () => {
       '2026-12-24',
     )
     expect(releaseWarnings(ready, 'v1.1.0', pending)).toEqual([])
+  })
+})
+
+describe('lastRelease', () => {
+  it('es la versión más alta, no la última por orden de letras ni una de prueba', () => {
+    expect(lastRelease(['v1.9.0', 'v1.39.0', 'v1.38.1', 'v2.0.0-rc.1', 'otra', ''])).toBe('v1.39.0')
+    expect(lastRelease(['otra'])).toBeUndefined()
+  })
+})
+
+describe('mainCommits', () => {
+  const [own, copy, original] = ['a', 'b', 'c'].map((letter) => letter.repeat(40))
+
+  it('el que llegó con cherry-pick -x cuenta como el de main', () => {
+    const log = `${own}\nUn cuerpo.\n\0\n${copy}\nOtro.\n\n(cherry picked from commit ${original})\n\0\n`
+    expect(mainCommits(log)).toEqual([own, original])
+    expect(mainCommits('')).toEqual([])
   })
 })
 
