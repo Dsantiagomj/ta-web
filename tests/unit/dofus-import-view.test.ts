@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { describeCapture } from '@/components/dofus-import/describe-capture'
-import { resultView } from '@/components/dofus-import/result-view'
+import { groupsOf, resultView } from '@/components/dofus-import/result-view'
 import { openCatalog } from '@/lib/dofus-import/catalog'
 import { combine } from '@/lib/dofus-import/combine'
 import type { CaptureRead, QuestRow } from '@/lib/dofus-import/read'
@@ -168,5 +168,34 @@ describe('resultView', () => {
     expect(all.unseen).toBe(0)
     expect(all.gaps).toEqual([])
     expect(view([quests({ rows: [row(1), row(2)], total: 5 })]).unseen).toBe(3)
+  })
+})
+
+describe('groupsOf', () => {
+  const view = resultView(
+    combine(
+      [
+        quests({
+          rows: [row(1)],
+          groups: [
+            { category: ASTRUB, count: 2 },
+            { category: CANIA, count: 7 },
+          ],
+        }) as never,
+      ],
+      catalog,
+    ),
+    catalog,
+  )
+
+  it('da los grupos de una zona, con lo leído y con lo que solo se vio', () => {
+    expect(groupsOf(view, [ASTRUB, CANIA])).toMatchObject([
+      { category: ASTRUB, marked: 1, total: 2, lines: [{ quest: { id: 1 } }] },
+      { category: CANIA, marked: 0, total: 7, lines: [] },
+    ])
+  })
+
+  it('de lo que no se sabe nada, nada', () => {
+    expect(groupsOf(view, [99])).toEqual([])
   })
 })

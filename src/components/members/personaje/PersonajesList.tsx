@@ -6,16 +6,15 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { ChevronIcon } from '@/components/ui/ChevronIcon'
 import { Card } from '@/components/ui/Card'
 import { serverGroups } from '@/lib/checklists/progress/server-groups'
-import { breedById } from '@/lib/members/breeds'
 import {
   afterFirstCharacter,
   hasCharacter,
   PREMIUM_PROFILE_LIMIT,
 } from '@/lib/members/client/character'
-import { fold } from '@/lib/text/fold'
 
 import { PremiumLock } from '../premium/PremiumLock'
 import { LockIcon } from '../row-icons'
+import { matchesCharacter } from './character-search'
 import { CharacterEditor, CharacterFigure } from './CharacterEditor'
 import type { Character } from './CharacterForm'
 import { PersonajeCard, type SavedCard } from './PersonajeCard'
@@ -40,14 +39,6 @@ type Row = {
 /** El activo de este navegador; si no lo sabe, el principal, que es con el que se entra. */
 const activeOf = (characters: Character[], activeId: string | null) =>
   characters.find((c) => c.id === activeId) ?? characters.find((c) => c.isDefault) ?? characters[0]
-
-/** Si tiene todas las palabras en su nombre, su clase o su servidor. */
-function matches({ name, breedId, server }: Character, query: string): boolean {
-  const text = fold(`${name} ${breedById(breedId)?.name ?? ''} ${server ?? ''}`)
-  return fold(query)
-    .split(/\s+/)
-    .every((word) => text.includes(word))
-}
 
 /**
  * Las tarjetas en el orden en que se pintan. Los títulos salen con dos servidores o más; uno
@@ -120,7 +111,7 @@ export function PersonajesList({
   /** Si la tarjeta se ve: buscando, las que casan; si no, las de los servidores abiertos. */
   const isShown = ({ character, grouped }: Row) => {
     if (!dense || character === null) return true
-    return searching ? matches(character, query) : !grouped || isOpen(character.server)
+    return searching ? matchesCharacter(character, query) : !grouped || isOpen(character.server)
   }
   const keyOf = (character: Character | null) =>
     character && character.id !== bornHere ? character.id : 'nuevo'
