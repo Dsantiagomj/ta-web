@@ -11,6 +11,7 @@ import { questRowsAttr, type DofusListDoc } from './page'
 import { dofusPlace, type DofusPlace } from './places'
 import type { SharedDungeon } from './shared-dungeons'
 import type { DofusSteps } from './steps'
+import { dofusWork } from './work'
 
 export { foldText, matchesDofus, type DofusFilter, type DofusTag } from './index-search'
 
@@ -58,13 +59,6 @@ export interface DofusIndexView {
 /** El Dofus con el que se abre la página, si está. */
 const FEATURED = 'dofus-vulbis'
 
-/** «9 misiones en 1 logro»; sin misiones, los logros; una guía escrita, su paso a paso. */
-function workLine({ achievements, quests }: Pick<DofusListDoc, 'achievements' | 'quests'>) {
-  if (quests && achievements) return i.work(s.quests(quests), s.achievements(achievements))
-  if (quests) return s.quests(quests)
-  return achievements ? s.achievements(achievements) : s.body
-}
-
 export function dofusIndexView(
   docs: DofusListDoc[],
   {
@@ -99,7 +93,7 @@ export function dofusIndexView(
         ...entry(doc),
         href,
         ...(doc.color && { color: doc.color }),
-        work: workLine(doc),
+        work: dofusWork(doc),
         ...(doc.level && { level: s.level(doc.level) }),
         ...(place && { place }),
         steps: steps.get(doc.id) ?? {
