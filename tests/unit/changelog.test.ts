@@ -216,10 +216,15 @@ describe('lastRelease', () => {
 describe('mainCommits', () => {
   const [own, copy, original] = ['a', 'b', 'c'].map((letter) => letter.repeat(40))
 
-  it('el que llegó con cherry-pick -x cuenta como el de main', () => {
+  it('el que llegó con cherry-pick -x cuenta también como el de main', () => {
     const log = `${own}\nUn cuerpo.\n\0\n${copy}\nOtro.\n\n(cherry picked from commit ${original})\n\0\n`
-    expect(mainCommits(log)).toEqual([own, original])
+    expect(mainCommits(log)).toEqual([own, copy, original])
     expect(mainCommits('')).toEqual([])
+  })
+
+  it('traído dos veces, cuenta como cada uno de los que nombra', () => {
+    const trailers = [original, own].map((hash) => `(cherry picked from commit ${hash})\n`).join('')
+    expect(mainCommits(`${copy}\n${trailers}\0\n`)).toEqual([copy, original, own])
   })
 })
 
@@ -235,6 +240,11 @@ describe('pullRequestsInRange', () => {
       pr(1, 'feat: primero'),
       pr(3, 'fix: tercero'),
     ])
+  })
+
+  it('un PR sale una vez aunque su commit esté dos', () => {
+    const merged = [{ ...pr(1, 'feat: primero'), mergeCommit: { oid: 'b' } }]
+    expect(pullRequestsInRange(['b', 'c', 'b'], merged)).toEqual([pr(1, 'feat: primero')])
   })
 })
 

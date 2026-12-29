@@ -35,11 +35,15 @@ export function mergedPullRequests(since: string, until: string): PullRequest[] 
   const range = `${since}..${until}`
   const commits = mainCommits(run('git', ['log', '--reverse', '--format=%H%n%b%x00', range]))
   if (commits.length === 0) return []
-  // Nada del rango se mergeó antes de que se separaran. El día entero, por las zonas horarias.
+  // Desde el más antiguo entre el punto en que se separaron y los commits: uno traído con
+  // cherry-pick pudo entrar en main antes. El día entero, por las zonas horarias.
   const base = run('git', ['merge-base', since, until]).trim()
-  const day = new Date(run('git', ['log', '-1', '--format=%cI', base]).trim())
-    .toISOString()
-    .slice(0, 10)
+  const dates = run('git', [
+    ...['log', '--no-walk', '--ignore-missing', '--format=%ct'],
+    ...[base, ...commits],
+  ])
+  const oldest = Math.min(...dates.trim().split('\n').map(Number))
+  const day = new Date(oldest * 1000).toISOString().slice(0, 10)
   const merged = JSON.parse(
     run('gh', [
       // Sin --base main: un PR apilado entra en main con la rama de otro como base.
