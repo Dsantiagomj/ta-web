@@ -457,6 +457,32 @@ test.describe('página de guía', () => {
     await expect(page.locator('#fin .chain [aria-current="page"]')).toHaveText(seedGuide.title)
   })
 
+  test('al seguir con la misión, su título y quien la da viajan hasta la cabecera de su guía', async ({
+    page,
+  }) => {
+    // Lo que se mueve en la transición con la que entra cada página.
+    await page.addInitScript(() => {
+      addEventListener('pagereveal', async (event) => {
+        await (event as PageRevealEvent).viewTransition?.ready
+        const moving = document
+          .getAnimations()
+          .map(({ effect }) => (effect as KeyframeEffect).pseudoElement ?? '')
+        sessionStorage.setItem('viaje', moving.join(' '))
+      })
+    })
+    const travelled = (name: string) =>
+      expect
+        .poll(() => page.evaluate(() => sessionStorage.getItem('viaje')))
+        .toContain(`::view-transition-group(${name})`)
+    await page.goto(`/${seedGuide.prerequisite.slug}`)
+    const next = page.locator('a.fin__next')
+    await next.scrollIntoViewIfNeeded()
+    await next.click()
+    await expect(page).toHaveURL(new RegExp(`${url}$`))
+    await travelled('quest-title')
+    await travelled('quest-giver')
+  })
+
   // A todo el ancho de la ventana y a la izquierda, tras el margen lateral (tests/e2e/frame.ts),
   // en cualquier pantalla: sin franja vacía a la derecha (Torre, 2026-11-17). Por encima de
   // 110rem de contenido, centrado. Lo que no debe estirarse (el texto, las capturas) se para
