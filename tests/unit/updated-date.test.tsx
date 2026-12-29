@@ -44,7 +44,7 @@ describe('en las cabeceras', () => {
       />,
     )
     expect(markup).toMatch(
-      /<p class="qhead__meta">.*<\/p><p class="qhead__updated">Actualizado el <time dateTime="2026-11-18">18 de noviembre de 2026<\/time><\/p><p class="qhead__start">/,
+      /<p class="qhead__meta">.*<\/p><p class="qhead__updated">Actualizado el <time dateTime="2026-11-18">18 de noviembre de 2026<\/time><\/p><\/div><p class="qhead__start">/,
     )
   })
 

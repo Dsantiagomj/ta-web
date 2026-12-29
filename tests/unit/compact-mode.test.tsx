@@ -140,7 +140,7 @@ describe('QuestHeader compacto', () => {
         views={<GuideViewSwitch slug="x" current="full" />}
       />,
     )
-    expect(markup).toContain('<header class="qhead" data-giver="">')
+    expect(markup).toContain('<header class="qhead qhead--guide" data-giver="">')
     expect(markup).toContain('class="giver"')
     expect(markup).toContain('qhead__updated')
     expect(markup).toContain('class="vsw"')

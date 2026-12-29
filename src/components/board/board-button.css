@@ -106,43 +106,18 @@
   margin-left: -0.625rem;
 }
 
-/* En la guía es una píldora más de la fila de «Actualizada», como «Guardar». El dedo tiene 44px. */
-.qhead .tb-open {
-  --tb-under: var(--color-raised);
-  min-height: 2rem;
-  margin-block: -0.1875rem;
-  padding: 0 0.875rem 0 0.4375rem;
-  border-color: transparent;
+/* En la guía es uno más de la fila de botones (.qhead__acts, game.css). */
+.qhead__acts .tb-open {
+  --tb-under: var(--act-bg);
 }
 
-.qhead .tb-open:hover {
-  --tb-under: var(--color-line);
+.qhead__acts .tb-open[aria-expanded='true'] {
+  --act-bg: var(--color-raised);
 }
 
-.qhead .tb-open[aria-expanded='true'] {
-  border-color: var(--color-accent);
-}
-
-.qhead .tb-open::after {
-  position: absolute;
-  inset: -0.375rem 0;
-  content: '';
-}
-
-.qhead .tb-stack .tb-face {
-  width: 1.5rem;
-  height: 1.5rem;
-}
-
-/* Con el botón, la fila puede ocupar varias líneas: sus píldoras no se tocan. */
-.qhead__updrow:has(.tb-open) {
-  row-gap: 0.875rem;
-}
-
-@media (pointer: coarse) {
-  .qhead .tb-open {
-    min-height: 2.25rem;
-  }
+.qhead__acts .tb-open > img {
+  width: 1.75rem;
+  height: 1.75rem;
 }
 
 /* En un paso va al final de la cabecera; con sitio, arriba a la derecha, en la línea del título: no

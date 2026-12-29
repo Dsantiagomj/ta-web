@@ -7,6 +7,7 @@ import {
   THEMES,
 } from './theme'
 import { PREMIUM_HINT_COOKIE } from './premium-themes'
+import { SESSION_HINT_COOKIE } from '../site/session-hint'
 import { NOTICE_CLOSED_KEY } from '../browser-storage/keys'
 
 const allThemes = THEMES.join('|')
@@ -20,7 +21,9 @@ const freeThemes = FREE_THEMES.join('|')
 // Ocre) se guarda igual, pero solo se pinta con la pista de Premium (la cookie ta-premium=1, que
 // escribe applyPremium, en picker-ui.ts, cuando /api/me dice premium); la pista también marca data-premium
 // para el selector. No es una comprobación: /api/me la hace en cada página y quita el tema y la
-// pista si el miembro ya no es Premium (AGENTS.md, Theme and mode).
+// pista si el miembro ya no es Premium (AGENTS.md, Theme and mode). Con la misma regla, el indicio
+// de sesión (ta-member=1) marca data-member: la guía guarda ya el sitio de los botones de la
+// cuenta, que llegan con /api/me, y al llegar no empujan lo de abajo.
 // No toca <meta name="theme-color">: React compara el contenido de las metas del <head> al
 // hidratar y, si el script lo ha cambiado, pinta otra y deja las dos. La barra del navegador
 // la pone al día ModeToggle al montarse.
@@ -63,6 +66,7 @@ export const modeScript = `(function () {
   }
   var premium = /(?:^|; )${PREMIUM_HINT_COOKIE}=1(?:;|$)/.test(document.cookie);
   if (premium) d.setAttribute('data-premium', '');
+  if (premium || /(?:^|; )${SESSION_HINT_COOKIE}=1(?:;|$)/.test(document.cookie)) d.setAttribute('data-member', '');
   var theme = pick('${THEME_COOKIE}', '${allThemes}');
   if (theme && (premium || new RegExp('^(${freeThemes})$').test(theme))) d.setAttribute('data-theme', theme);
   try {

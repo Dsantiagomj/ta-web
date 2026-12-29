@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, type Locator, test } from '@playwright/test'
 
 import { MODES } from '../../src/lib/theme/theme.ts'
 import { frame } from './frame.ts'
@@ -13,6 +13,18 @@ import { still } from './fixtures/still'
 // siembra scripts/seed-e2e.ts antes de arrancar la app.
 
 const url = `/${seedGuide.slug}`
+
+/** Un personaje mucho más ancho que alto, como el Sello de Terrakurial (800 × 240). */
+const makeWide = (img: Locator) =>
+  img.evaluate((node: HTMLImageElement) => {
+    node.parentElement?.querySelectorAll('source').forEach((source) => source.remove())
+    node.removeAttribute('srcset')
+    node.width = 800
+    node.height = 240
+    node.src =
+      'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="800" height="240"/%3E'
+    return node.decode()
+  })
 
 test.describe('página de guía', () => {
   test('pinta la cabecera: PNJ, título, subtítulo y las tres columnas', async ({ page }) => {
@@ -81,7 +93,7 @@ test.describe('página de guía', () => {
   test('Prerrequisitos y Necesitarás lado a lado, Recompensas debajo; en el móvil, apiladas', async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.setViewportSize({ width: 1280, height: 900 })
     await page.goto(url)
     const header = page.locator('header.qhead')
     const region = (name: string) => header.getByRole('region', { name, exact: true })
@@ -101,6 +113,11 @@ test.describe('página de guía', () => {
     ).toBe('1px')
     expect(rec.y).toBeGreaterThanOrEqual(Math.max(pre.y + pre.height, nec.y + nec.height))
     expect(rec.x).toBeCloseTo(pre.x, 0)
+    // A 1440px caben las tres en una fila: el PNJ está arriba y la banda va de lado a lado.
+    await page.setViewportSize({ width: 1440, height: 900 })
+    const wide = await boxes()
+    expect(Math.abs(wide[2].y - wide[0].y)).toBeLessThan(1)
+    await page.setViewportSize({ width: 1280, height: 900 })
     // Los títulos se leen como títulos: Lexend 700 sin mayúsculas, en el tono fijo de su
     // parte (DESIGN.md, Item hues): Necesitarás, el 1.
     const title = await region('Necesitarás')
@@ -227,23 +244,35 @@ test.describe('página de guía', () => {
     expect(new Set(offsets).size).toBe(1)
   })
 
-  test('en el móvil, el PNJ mira a la izquierda junto al título y «Empieza con» va debajo', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 390, height: 844 })
+  for (const width of [390, 768, 1440]) {
+    test(`a ${width}px, el PNJ mira al título desde su derecha, entero y con aire arriba`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(url)
+      const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!
+      const render = page.locator('figure.giver img')
+      const box = (await render.boundingBox())!
+      expect(box.x).toBeGreaterThan(title.x + title.width - 1)
+      expect(box.x + box.width).toBeLessThanOrEqual(width)
+      // El render que mira a la izquierda (dirección 3).
+      expect(await render.evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('left')
+      // Pegado a la cabecera del sitio, el personaje parecía cortado (el dueño, 2026-12-29).
+      const bar = (await page.locator('.site-hdr').boundingBox())!
+      expect(box.y - (bar.y + bar.height)).toBeGreaterThanOrEqual(width < 768 ? 24 : 48)
+      const start = page.locator('.qhead__start')
+      await expect(start.locator('.coord')).toBeVisible()
+      expect((await start.boundingBox())!.y).toBeGreaterThan(title.y + title.height)
+    })
+  }
+
+  test('el paisaje de la zona se ve en lo alto, detrás de la cabecera', async ({ page }) => {
     await page.goto(url)
-    const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!
-    const render = page.locator('figure.giver img')
-    const box = (await render.boundingBox())!
-    expect(box.x).toBeGreaterThan(title.x + title.width - 1)
-    expect(Math.round(box.width)).toBe(50)
-    // El render que mira a la izquierda (dirección 3).
-    expect(await render.evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('left')
-    // El paso 1, justo debajo, ya lleva la chincheta.
-    const start = page.locator('.qhead__start')
-    await expect(start).toHaveText(`Empieza con ${seedGuide.start.npc}`, { useInnerText: true })
-    await expect(start.locator('.coord')).toBeHidden()
-    expect((await start.boundingBox())!.y).toBeGreaterThan(title.y + title.height)
+    const top = page.locator('.zone-top')
+    await expectImageLoaded(top.locator('img'))
+    const bar = (await page.locator('.site-hdr').boundingBox())!
+    expect(Math.abs((await top.boundingBox())!.y - (bar.y + bar.height))).toBeLessThan(2)
   })
 
   test('en el móvil, el subtítulo se parte entre sus partes y ninguna línea empieza por el guion', async ({
@@ -297,8 +326,9 @@ test.describe('página de guía', () => {
     ).toBeVisible()
     await expect(page.getByText(seedGuide.outro)).toBeVisible()
 
-    // La primera captura, dentro del primer paso, es la única con prioridad.
-    await expect(page.locator('img[fetchpriority="high"]')).toHaveCount(1)
+    // Con prioridad, el paisaje de la cabecera y la primera captura, dentro del primer paso.
+    await expect(page.locator('img[fetchpriority="high"]')).toHaveCount(2)
+    await expect(page.locator('.zone-top img')).toHaveAttribute('fetchpriority', 'high')
     await expect(items.first().locator('img[fetchpriority="high"]')).toHaveCount(1)
   })
 
@@ -374,6 +404,25 @@ test.describe('página de guía', () => {
     await expect(fight.locator('.well img')).toHaveCount(seedGuide.fight.length)
     // La frase que lo presenta se queda en el texto.
     await expect(page.getByText('Vas a empezar una lucha contra:')).toBeVisible()
+  })
+
+  test('un personaje muy ancho no tapa el título ni ensancha la página', async ({ page }) => {
+    for (const width of [360, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(url)
+      const giver = page.locator('figure.giver')
+      await makeWide(giver.locator('img'))
+      const title = page.locator('.qhead__title')
+      const words = await title.evaluate((node) => {
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        return range.getBoundingClientRect().right
+      })
+      const box = (await giver.locator('img').boundingBox())!
+      expect(box.x, `a ${width} px`).toBeGreaterThanOrEqual(words)
+      expect(box.x + box.width).toBeLessThanOrEqual(width)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    }
   })
 
   test('la guía acaba con la tarjeta de la siguiente misión solo si su guía está publicada', async ({

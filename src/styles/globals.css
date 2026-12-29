@@ -338,6 +338,7 @@ html:active-view-transition-type(pagina)::view-transition-new(root) {
     .amb,
     .tp,
     .zone-bg,
+    .zone-top,
     .skip-link,
     aside[aria-label='Vista previa'],
     ins.adsbygoogle
