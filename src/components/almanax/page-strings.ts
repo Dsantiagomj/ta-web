@@ -9,4 +9,4 @@ export const almanaxSeo: IndexSeo = {
 
 /** Lo que se cuenta del buscador de bonus a quien no tiene Premium. */
 export const invitationText =
-  'Con Premium, escribe una zona, un oficio o un objeto y te decimos qué días toca, en todo el año. Y los añades a tu calendario.'
+  'Con Premium, escribe una mazmorra, un oficio o un objeto y te decimos qué días toca, en todo el año. Y los añades a tu calendario.'
