@@ -69,5 +69,54 @@ export const npc = (name: Npc): SceneArt => {
   return { src: file(`pnj-${name}`), width, height }
 }
 
+/** Los mapas donde pasa cada escena de «Herramientas para jugar»: [chico, grande, alto]. */
+const PLACES = {
+  morsaguino: [800, 1400, 860],
+  feria: [800, 1400, 769],
+  otomai: [800, 1400, 743],
+  tienda: [800, 1400, 922],
+  nidas: [900, 1600, 800],
+  'entrada-guino': [800, 1400, 654],
+  'paso-1': [800, 1400, 760],
+  'paso-2': [800, 1400, 760],
+  'paso-3': [800, 1400, 858],
+  'paso-4': [800, 1400, 923],
+  'paso-5': [800, 1400, 849],
+  'paso-6': [800, 1400, 760],
+  'paso-7': [800, 1400, 743],
+  'paso-8': [800, 1400, 838],
+} as const
+export type Place = keyof typeof PLACES
+
+export const placeArt = (name: Place) => {
+  const [small, big, height] = PLACES[name]
+  return wide(`lugar-${name}`, small, big, height)
+}
+
+/** Las clases de Dofus 3 de las escenas: [ancho, alto] de la figura quieta. */
+const CLASSES = {
+  hipermago: [119, 414],
+  hipermaga: [291, 444],
+  sram: [310, 480],
+  xelor: [291, 420],
+} as const
+export type SceneClass = keyof typeof CLASSES
+
+export const classArt = (name: SceneClass): SceneArt => {
+  const [width, height] = CLASSES[name]
+  return { src: file(`clase-${name}`), width, height }
+}
+
+/** El bucle animado de una clase; su isla lo pone mientras la escena corre. */
+export const classLoop = (name: SceneClass) => ({
+  'data-live': `/img/inicio/clase-${name}-viva.webp`,
+  'data-live-small': `/img/inicio/clase-${name}-viva-chica.webp`,
+})
+
 /** Todo lo que este módulo nombra, para comprobar que existe con su tamaño. */
-export const SCENE_ART = [...LANDSCAPES.map(landscape), ...(Object.keys(NPCS) as Npc[]).map(npc)]
+export const SCENE_ART = [
+  ...LANDSCAPES.map(landscape),
+  ...(Object.keys(NPCS) as Npc[]).map(npc),
+  ...(Object.keys(PLACES) as Place[]).map(placeArt),
+  ...(Object.keys(CLASSES) as SceneClass[]).map(classArt),
+]

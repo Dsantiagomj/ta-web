@@ -1,0 +1,1134 @@
+/* Las escenas de «Herramientas para jugar». Se ven terminadas tal cual; [data-play], que pone
+   tools-ui.ts en .tools__scene, las anima una vez. */
+
+.scene {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+}
+
+.scene b,
+.scene strong {
+  font-weight: 700;
+}
+
+.scene small {
+  display: block;
+  color: var(--color-ink-2);
+  font: 500 var(--text-sm)/1.35 var(--font-ui);
+}
+
+.scene__place,
+.scene__place img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus);
+}
+
+/* ---------- Un personaje de pie ---------- */
+
+.scene__who {
+  position: absolute;
+  z-index: 2;
+  bottom: var(--bm);
+  left: var(--xm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  height: var(--hm);
+  translate: -50% 0;
+}
+
+.scene__who > img {
+  width: auto;
+  max-width: none;
+  height: calc(100% - 1.5rem);
+  min-height: 0;
+  transform-origin: 50% 100%;
+}
+
+.scene__flip > img {
+  scale: -1 1;
+}
+
+/* Su nombre. */
+.scene__who > b,
+.scene-board__row b {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: 700 0.8125rem/1.2 var(--font-ui);
+  white-space: nowrap;
+}
+
+.scene__who > b {
+  max-width: none;
+  margin-top: -0.25rem;
+}
+
+/* Lo que dice. */
+.scene__who > q,
+.scene-board__row q {
+  position: absolute;
+  z-index: 4;
+  bottom: calc(100% - 0.125rem);
+  left: 50%;
+  width: max-content;
+  max-width: 9.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 1rem 1rem 1rem 0.25rem;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: 600 0.875rem/1.3 var(--font-ui);
+  quotes: none;
+}
+
+.scene__flip > q {
+  right: 50%;
+  left: auto;
+  border-radius: 1rem 1rem 0.25rem;
+}
+
+/* ---------- Las cajas de texto ---------- */
+
+.scene__head {
+  position: absolute;
+  z-index: 3;
+  top: 0.625rem;
+  left: 0.625rem;
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  max-width: calc(100% - 1.25rem);
+  padding: 0.5rem 0.875rem 0.5rem 0.5rem;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+.scene__head > img {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.scene__head p > b {
+  display: block;
+  font: 700 1.0625rem/1.2 var(--font-ui);
+}
+
+.scene__list {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: 600 0.875rem/1.25 var(--font-ui);
+}
+
+.scene__list li,
+.scene-trade__steps li {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+}
+
+.scene .home-tick {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 0.375rem;
+}
+
+/* ---------- Planificador ---------- */
+
+.scene-plan__eggs {
+  display: flex;
+}
+
+.scene-plan__eggs img {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.scene-plan__eggs img + img {
+  margin-left: -0.5rem;
+}
+
+.scene-plan__quests {
+  top: 4.75rem;
+  left: 0.625rem;
+}
+
+.scene__list .scene-plan__end {
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+/* ---------- Juegos ---------- */
+
+.scene-guess__art {
+  position: absolute;
+  z-index: 2;
+  bottom: 40%;
+  left: 50%;
+  display: grid;
+  height: 58%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+}
+
+.scene-guess__art :is(img, canvas) {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.scene-guess__art canvas {
+  image-rendering: pixelated;
+}
+
+.scene-guess:not([data-end]) .scene-guess__art img,
+.scene-guess[data-end] canvas {
+  opacity: 0;
+}
+
+.scene-guess__in {
+  position: absolute;
+  z-index: 3;
+  right: 0.625rem;
+  bottom: 0.625rem;
+  left: 0.625rem;
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-card);
+  background: var(--color-bg);
+}
+
+.scene-guess__q {
+  font: 700 1.25rem/1.2 var(--font-ui);
+}
+
+.scene-guess__field {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  font: 500 1.0625rem/1.3 var(--font-ui);
+}
+
+.scene-guess__field span {
+  display: inline-block;
+}
+
+.scene-guess__ok {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  color: var(--color-success);
+  font: 700 1.0625rem/1.3 var(--font-ui);
+  transition:
+    opacity var(--duration-enter) var(--ease-out),
+    transform var(--duration-enter) var(--ease-out);
+}
+
+.scene-guess:not([data-end]) .scene-guess__ok {
+  opacity: 0;
+  transform: translateY(0.375rem);
+}
+
+.scene-guess__ok svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* ---------- Tablero ---------- */
+
+.scene-board__missing {
+  display: grid;
+  margin-left: 0.25rem;
+  color: var(--color-accent);
+  font: 700 1.0625rem/1.2 var(--font-ui);
+  text-align: right;
+}
+
+.scene-board__missing span {
+  grid-area: 1 / 1;
+}
+
+.scene-board__missing span:not(:last-child) {
+  opacity: 0;
+}
+
+.scene-board__row {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 5%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: 52%;
+}
+
+.scene-board__row li {
+  position: relative;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  height: 100%;
+  min-height: 0;
+}
+
+.scene-board__row li:nth-child(odd) {
+  translate: 0 -7%;
+}
+
+/* El hueco de cada uno en el suelo, antes de que llegue. */
+.scene-board__row li::before {
+  content: '';
+  position: absolute;
+  bottom: 1.25rem;
+  width: 78%;
+  aspect-ratio: 3;
+  border: 0.1875rem dashed #fff;
+  border-radius: 50%;
+  background: rgb(20 14 4 / 0.45);
+}
+
+.scene-board__row img {
+  position: absolute;
+  bottom: 2rem;
+  width: auto;
+  max-width: none;
+  height: min(100% - 2rem, 49cqw);
+  transform-origin: 50% 100%;
+}
+
+.scene-board__row b {
+  padding-inline: 0.375rem;
+}
+
+.scene-board__row q {
+  bottom: calc(100% - 1.25rem);
+  max-width: 9rem;
+  transform-origin: 100% 100%;
+}
+
+.scene-board__row q i {
+  display: none;
+  font-style: normal;
+}
+
+.scene-board__row li:nth-child(n + 3) q {
+  right: 22%;
+  left: auto;
+  border-radius: 1rem 1rem 0.25rem;
+}
+
+.scene-board__row li:nth-child(4) q {
+  right: 0.375rem;
+  bottom: calc(100% - 0.25rem);
+}
+
+/* ---------- Encima del juego ---------- */
+
+.scene-game {
+  background: #000;
+  isolation: isolate;
+}
+
+.scene-game__shot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--duration-slow) var(--ease-standard);
+}
+
+.scene-game__shot[data-on] {
+  opacity: 1;
+}
+
+.scene-game__shot img:not([src]) {
+  visibility: hidden;
+}
+
+.scene-win {
+  position: absolute;
+  z-index: 3;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  width: min(19rem, 100% - 1.5rem);
+  height: 16.5rem;
+  border-radius: 0.625rem;
+  background: var(--color-bg);
+  box-shadow:
+    0 0 0 1px var(--color-line),
+    0 1.25rem 3rem rgb(0 0 0 / 0.55);
+}
+
+.scene-win__bar {
+  padding: 0.375rem 0.75rem;
+  background: var(--color-raised);
+  color: var(--color-ink-2);
+  font: 500 0.75rem/1.3 var(--font-ui);
+}
+
+.scene-win__top {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.scene-win__title {
+  font: 700 1rem/1.25 var(--font-ui);
+}
+
+.scene-win__where {
+  color: var(--color-ink-2);
+  font: 600 var(--text-xs)/1.4 var(--font-ui);
+}
+
+.scene-win__progress {
+  display: block;
+  overflow: hidden;
+  height: 0.1875rem;
+  margin-top: 0.375rem;
+  border-radius: 1rem;
+  background: var(--color-raised);
+}
+
+.scene-win__progress::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  transform: scaleX(var(--p, 0.125));
+  transform-origin: 0 50%;
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.scene-win__steps {
+  overflow: auto;
+  padding: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.scene-win__nav {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 0.375rem;
+  padding: 0.5rem;
+  border-top: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.scene-win[data-end] .scene-win__nav {
+  grid-template-columns: 1fr 1.7fr;
+}
+
+.scene-win__nav button {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  border-radius: 0.625rem;
+  color: var(--color-ink);
+  font: 700 var(--text-sm)/1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    scale var(--duration-press) var(--ease-standard);
+}
+
+.scene-win__nav button:disabled {
+  color: var(--color-muted);
+  cursor: default;
+}
+
+.scene-win__nav svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.scene-win__nav .scene-win__next {
+  background: var(--color-btn);
+  color: var(--color-btn-ink);
+}
+
+.scene-win__nav .scene-win__next:is(:hover, [data-press]) {
+  background: var(--color-btn-hi);
+}
+
+.scene-win__nav button:is(:active:enabled, [data-press]) {
+  scale: 0.95;
+}
+
+.scene-win[data-end] .scene-win__next svg {
+  display: none;
+}
+
+.scene-xy {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 0.5rem;
+  background: var(--color-chip);
+  color: var(--color-accent);
+  font: 700 0.9375rem/1.4 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+[data-mode='light'] .scene-xy {
+  color: var(--color-ink);
+}
+
+.scene-xy svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.scene-toast {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 4.25rem;
+  left: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  color: var(--color-ink);
+  font: 600 var(--text-sm)/1.3 var(--font-ui);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(0.5rem);
+  pointer-events: none;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+.scene-toast[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Intercambio de almas ---------- */
+
+.scene__head.scene-trade__steps {
+  right: 0.625rem;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.875rem;
+  justify-content: center;
+  padding: 0.625rem;
+  font: 600 0.8125rem/1.2 var(--font-ui);
+}
+
+.scene-trade__steps li {
+  gap: 0.375rem;
+}
+
+/* --d: lo que hay de una a la otra; --v, de dónde viene cada una. */
+.scene-trade__soul {
+  --d: 48cqi;
+  --v: var(--d);
+
+  position: absolute;
+  z-index: 3;
+  bottom: 2%;
+  left: 26%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  height: 31%;
+  translate: -50% 0;
+}
+
+.scene-trade__soul--theirs {
+  --v: calc(var(--d) * -1);
+
+  left: 74%;
+}
+
+.scene-trade__soul > img {
+  width: auto;
+  max-width: none;
+  height: calc(100% - 3.25rem);
+  min-height: 0;
+}
+
+.scene-trade__soul p {
+  display: grid;
+  justify-items: center;
+  margin-top: -0.25rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.scene-trade__soul b {
+  font: 700 0.8125rem/1.2 var(--font-ui);
+  white-space: nowrap;
+}
+
+.scene-trade__soul small {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+/* ---------- Importar desde Dofus: los colores son los de la ventana del juego ---------- */
+
+.scene-import__shot {
+  position: absolute;
+  z-index: 2;
+  top: 0.625rem;
+  left: 0.625rem;
+  overflow: hidden;
+  width: 41%;
+  height: calc(100% - 1.25rem);
+  border-radius: 0.5rem;
+  background: #2a2a29;
+  box-shadow: 0 1.25rem 3rem rgb(0 0 0 / 0.55);
+  color: #e9e2d2;
+  font: 500 0.6875rem/1.2 var(--font-ui);
+  white-space: nowrap;
+}
+
+.scene-import__bar {
+  padding: 0.5rem 0.75rem;
+  background: linear-gradient(90deg, #5b3222, #8d5f43);
+  font-weight: 700;
+}
+
+.scene-import__tabs {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  padding: 0.625rem 0.5rem;
+  background: #1f1f1e;
+}
+
+.scene-import__tabs span:last-child {
+  color: #e9b872;
+  text-decoration: underline;
+  text-underline-offset: 0.375rem;
+}
+
+.scene-import__shot li {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+  padding: 0.5rem 0.625rem;
+}
+
+.scene-import__shot li:not(.scene-import__group) {
+  padding-left: 1.25rem;
+}
+
+.scene-import__shot li:not(.scene-import__group) span {
+  display: none;
+  color: #d8a867;
+}
+
+.scene-import__shot .scene-import__group {
+  border-block: 1px solid #454443;
+  background: #343433;
+}
+
+/* La raya que la lee. */
+.scene-import__shot > i {
+  position: absolute;
+  inset: 0;
+  border-bottom: 0.1875rem solid var(--color-accent);
+  background: linear-gradient(
+    transparent 60%,
+    color-mix(in srgb, var(--color-accent) 28%, transparent)
+  );
+  opacity: 0;
+}
+
+.scene-import > .scene__list {
+  top: 0.625rem;
+  right: 0.625rem;
+  width: 51%;
+}
+
+.scene__list .scene-import__h {
+  flex-wrap: wrap;
+  gap: 0.125rem 0.5rem;
+  font: 700 1.1875rem/1.2 var(--font-ui);
+}
+
+.scene-import__h span {
+  color: var(--color-accent-2);
+  font: 400 1.125rem/1 var(--font-accent);
+}
+
+.scene-import__more {
+  color: var(--color-ink-2);
+}
+
+@container (max-width: 19rem) {
+  .scene-board__row {
+    height: 46%;
+  }
+
+  .scene-board__row q {
+    padding: 0.5rem 0.625rem;
+    font-size: 0.8125rem;
+  }
+}
+
+/* ---------- El escenario ancho ---------- */
+
+@container (min-width: 40rem) {
+  .scene__who {
+    bottom: var(--b);
+    left: var(--x);
+    height: var(--h);
+  }
+
+  .scene__who > b,
+  .scene-board__row b,
+  .scene-trade__soul b {
+    font-size: 0.9375rem;
+  }
+
+  .scene__who > q,
+  .scene-board__row q {
+    max-width: 13rem;
+    padding: 0.625rem 0.875rem;
+    font-size: 1rem;
+  }
+
+  .scene .home-tick {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .scene__head {
+    top: 1rem;
+    left: 1rem;
+    gap: 0.875rem;
+    max-width: calc(100% - 2rem);
+    padding: 0.625rem 1.25rem 0.625rem 0.875rem;
+  }
+
+  .scene__head > img,
+  .scene-plan__eggs img {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+
+  .scene__head p > b {
+    font-size: 1.25rem;
+  }
+
+  .scene__list {
+    gap: 0.625rem;
+    padding: 0.875rem 1.125rem;
+    font-size: 1.0625rem;
+  }
+
+  .scene-plan__quests {
+    top: 1rem;
+    right: 1rem;
+    left: auto;
+  }
+
+  .scene-guess__art {
+    bottom: 11%;
+    left: 32%;
+    height: 78%;
+  }
+
+  .scene-guess__in {
+    right: 1.25rem;
+    bottom: 1.25rem;
+    left: auto;
+    gap: 0.75rem;
+    width: min(19rem, 44%);
+    padding: 1.25rem;
+  }
+
+  .scene-board__missing {
+    margin-left: 1rem;
+  }
+
+  .scene-board__row {
+    inset-inline: 3%;
+    height: 56%;
+  }
+
+  .scene-board__row img {
+    height: calc(100% - 2rem);
+  }
+
+  .scene-board__row b {
+    padding-inline: 0.625rem;
+  }
+
+  .scene-board__row q {
+    max-width: 12.5rem;
+  }
+
+  .scene-board__row q i {
+    display: inline;
+  }
+
+  .scene-board__row li:nth-child(3) q {
+    right: 14%;
+  }
+
+  .scene-board__row li:nth-child(4) q {
+    right: 0;
+  }
+
+  .scene-win {
+    right: 1.5rem;
+    bottom: 1.5rem;
+    height: 15.75rem;
+  }
+
+  .scene__head.scene-trade__steps {
+    right: 1rem;
+    gap: 0.5rem 1.75rem;
+    padding: 0.875rem;
+    font-size: 1.0625rem;
+  }
+
+  .scene-trade__steps li {
+    gap: 0.625rem;
+  }
+
+  .scene-trade__soul {
+    --d: 27cqi;
+
+    bottom: 4%;
+    left: 36.5%;
+    height: 46%;
+  }
+
+  .scene-trade__soul--theirs {
+    left: 63.5%;
+  }
+
+  .scene-import__shot {
+    top: 1.25rem;
+    left: 1.25rem;
+    width: min(44%, 21rem);
+    height: calc(100% - 2.5rem);
+    font-size: 0.875rem;
+  }
+
+  .scene-import__shot li:not(.scene-import__group) span {
+    display: inline;
+  }
+
+  .scene-import > .scene__list {
+    top: 1.25rem;
+    right: 1.25rem;
+    width: auto;
+  }
+}
+
+/* ---------- El movimiento, una vez y en menos de cinco segundos ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Planificador: salen los Dofus, llegan los dos y con un golpe caen las dos misiones. */
+  [data-play] .scene-plan__eggs img {
+    animation: home-who-in var(--duration-enter) var(--ease-out) 200ms both;
+  }
+
+  [data-play] .scene-plan__eggs img + img {
+    animation-delay: 650ms;
+  }
+
+  [data-play] .scene-plan .scene__who > img {
+    animation:
+      home-who-land 560ms var(--ease-out) var(--t) both,
+      home-hit 520ms var(--ease-in-out) 2700ms;
+  }
+
+  [data-play] .scene-plan .scene-plan__boss > img {
+    animation:
+      home-who-land 560ms var(--ease-out) var(--t) both,
+      home-shake 480ms var(--ease-in-out) 2880ms;
+  }
+
+  [data-play] .scene-plan .scene__who > b {
+    animation: home-who-in var(--duration-base) var(--ease-out) calc(var(--t) + 300ms) both;
+  }
+
+  [data-play] .scene-plan__quests {
+    animation: home-who-in var(--duration-enter) var(--ease-out) 1000ms both;
+  }
+
+  [data-play] .scene-plan__quests .home-tick {
+    animation:
+      home-mark var(--duration-base) var(--ease-standard) calc(3150ms + var(--i) * 260ms) both,
+      home-tick var(--duration-slow) var(--ease-out) calc(3150ms + var(--i) * 260ms);
+  }
+
+  [data-play] .scene-plan__end {
+    animation: home-who-in var(--duration-enter) var(--ease-out) 3850ms both;
+  }
+
+  /* Juegos: el nombre se escribe cuando el dibujo ya casi se ve. */
+  [data-play] .scene-guess__field span {
+    animation: home-type 900ms steps(10) 2800ms both;
+  }
+
+  /* Tablero: cada uno cae en su sitio, contesta y la cuenta baja. */
+  [data-play] .scene-board__row img {
+    animation:
+      home-who-land 560ms var(--ease-out) var(--t) both,
+      home-who-jump 480ms var(--ease-in-out) calc(4100ms + var(--i) * 70ms);
+  }
+
+  [data-play] .scene-board__row b {
+    animation: home-who-in var(--duration-base) var(--ease-out) calc(var(--t) + 260ms) both;
+  }
+
+  [data-play] .scene-board__row q {
+    animation: home-who-in var(--duration-enter) var(--ease-out) calc(var(--t) + 480ms) both;
+  }
+
+  [data-play] .scene-board__missing span:nth-child(1) {
+    animation: home-board-pass 1950ms linear both;
+  }
+
+  [data-play] .scene-board__missing span:nth-child(2) {
+    animation: home-board-pass 1400ms linear 1950ms forwards;
+  }
+
+  [data-play] .scene-board__missing span:nth-child(3) {
+    animation: home-who-in var(--duration-base) var(--ease-out) 3350ms both;
+  }
+
+  /* Encima del juego: se abre la ventana y cada paso entra por su lado. */
+  [data-play] .scene-win {
+    animation: home-win-in var(--duration-art) var(--ease-out) 250ms both;
+    transform-origin: 100% 100%;
+  }
+
+  .scene-win__steps p {
+    animation: home-win-step var(--duration-enter) var(--ease-out);
+  }
+
+  .scene-win__steps p[data-dir='back'] {
+    animation-name: home-win-back;
+  }
+
+  /* Intercambio: se propone, se acepta y las almas se cruzan. */
+  [data-play] .scene-trade .scene__who > q {
+    animation: home-who-in var(--duration-enter) var(--ease-out) 700ms both;
+  }
+
+  [data-play] .scene-trade .scene__flip > q {
+    animation-delay: 1900ms;
+  }
+
+  [data-play] .scene-trade .scene__who > img {
+    animation: home-who-jump 480ms var(--ease-in-out) 4100ms;
+  }
+
+  [data-play] .scene-trade__soul > img {
+    animation: home-swap 1000ms var(--ease-in-out) 3000ms both;
+  }
+
+  [data-play] .scene-trade__soul p {
+    animation: home-who-in var(--duration-enter) var(--ease-out) 3950ms both;
+  }
+
+  [data-play] .scene-trade__steps .home-tick {
+    animation:
+      home-mark var(--duration-base) var(--ease-standard) calc(800ms + var(--i) * 1200ms) both,
+      home-tick var(--duration-slow) var(--ease-out) calc(800ms + var(--i) * 1200ms);
+  }
+
+  [data-play] .scene-trade__steps li:last-child .home-tick {
+    animation-delay: 4000ms;
+  }
+
+  /* Importar: la raya baja por la ventana y las misiones salen marcadas. */
+  [data-play] .scene-import__shot {
+    animation: home-who-in var(--duration-enter) var(--ease-out) both;
+  }
+
+  [data-play] .scene-import__shot > i {
+    animation: home-read 2.4s linear 500ms both;
+  }
+
+  [data-play] .scene-import > .scene__list li:not(.scene-import__h) {
+    animation: home-win-step var(--duration-enter) var(--ease-out)
+      calc(1200ms + var(--i, 5) * 320ms) both;
+  }
+
+  [data-play] .scene-import .home-tick {
+    animation: home-tick var(--duration-slow) var(--ease-out) calc(1400ms + var(--i) * 320ms);
+  }
+
+  [data-play] .scene-import .scene__who > img {
+    animation:
+      home-who-land 560ms var(--ease-out) var(--t) both,
+      home-who-jump 480ms var(--ease-in-out) 3300ms;
+  }
+}
+
+@keyframes home-who-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.92);
+  }
+}
+
+@keyframes home-who-land {
+  0% {
+    opacity: 0;
+    transform: translateY(-9rem);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateY(0) scaleY(0.94);
+  }
+
+  80% {
+    transform: translateY(-0.5rem);
+  }
+}
+
+@keyframes home-who-jump {
+  40% {
+    transform: translateY(-1.5rem);
+  }
+}
+
+@keyframes home-hit {
+  30% {
+    transform: translateX(3.5rem) rotate(4deg);
+  }
+
+  55% {
+    transform: translateX(-0.25rem);
+  }
+}
+
+@keyframes home-shake {
+  20% {
+    transform: translateX(0.625rem) rotate(2deg);
+  }
+
+  45% {
+    transform: translateX(-0.5rem) rotate(-2deg);
+  }
+
+  70% {
+    transform: translateX(0.25rem);
+  }
+}
+
+@keyframes home-tick {
+  40% {
+    scale: 1.25;
+  }
+}
+
+@keyframes home-mark {
+  from {
+    border-color: var(--color-muted);
+    background: transparent;
+    color: transparent;
+  }
+}
+
+@keyframes home-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes home-board-pass {
+  0%,
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes home-win-in {
+  from {
+    opacity: 0;
+    transform: translateY(2rem) scale(0.92);
+  }
+}
+
+@keyframes home-win-step {
+  from {
+    opacity: 0;
+    transform: translateX(0.75rem);
+  }
+}
+
+@keyframes home-win-back {
+  from {
+    opacity: 0;
+    transform: translateX(-0.75rem);
+  }
+}
+
+@keyframes home-swap {
+  from {
+    transform: translateX(var(--v));
+  }
+
+  50% {
+    transform: translate(calc(var(--v) / 2), -5.5rem) scale(1.1);
+  }
+}
+
+@keyframes home-read {
+  0% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+
+  10%,
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}

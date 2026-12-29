@@ -1,0 +1,427 @@
+/* «Herramientas para jugar»: el escenario, sus pestañas y el sitio de detrás. Lo de dentro de cada
+   escena está en scenes.css. */
+
+.tools {
+  z-index: 1;
+}
+
+.tools__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: end;
+  justify-content: space-between;
+}
+
+.tools__pause {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-raised);
+  color: var(--color-ink);
+  font: 600 var(--text-sm)/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.tools__pause svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+[data-tour='on'] .is-resume,
+[data-tour='off'] .is-pause {
+  display: none;
+}
+
+/* ---------- El sitio de detrás y su personaje ---------- */
+
+.tools__world {
+  position: relative;
+  margin-top: 1.5rem;
+  padding-bottom: 5rem;
+}
+
+.tools__land {
+  position: absolute;
+  inset: 2rem -1.5rem 0;
+  overflow: hidden;
+  clip-path: polygon(0 4vw, 100% 0, 100% calc(100% - 4vw), 0 100%);
+  background: var(--color-surface);
+}
+
+.tools__land img {
+  position: absolute;
+  inset: -6% 0;
+  width: 100%;
+  max-width: none;
+  height: 112%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--duration-art) var(--ease-standard);
+}
+
+.tools__land img[data-on] {
+  opacity: 1;
+}
+
+.tools__cast {
+  position: absolute;
+  top: 4.5rem;
+  right: 2.5rem;
+  width: 9rem;
+  height: 15rem;
+  pointer-events: none;
+}
+
+.tools__cast img {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  max-width: 11rem;
+  height: auto;
+  max-height: 100%;
+  opacity: 0;
+  transform: translateX(3rem);
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-enter) var(--ease-out);
+}
+
+.tools__cast img[data-on] {
+  opacity: 1;
+  transform: none;
+  transition-delay: 120ms;
+}
+
+/* ---------- Las pestañas ---------- */
+
+.tools__in {
+  position: relative;
+  display: grid;
+}
+
+.tools__tabs {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  padding: 0.25rem;
+  border-radius: var(--radius-card);
+  background: var(--color-bg);
+  scrollbar-width: none;
+}
+
+.tools__tabs button {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  gap: 0.125rem;
+  align-content: center;
+  justify-items: start;
+  min-height: 3.25rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-md);
+  color: var(--color-ink-2);
+  font: 600 1rem/1.2 var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    scale var(--duration-press) var(--ease-standard);
+}
+
+.tools__tabs button:hover,
+.tools__tabs [aria-selected='true'] {
+  color: var(--color-ink);
+}
+
+.tools__tabs button:active {
+  scale: 0.98;
+}
+
+.tools__tabs button:focus-visible {
+  outline-offset: -2px;
+}
+
+.tools__tabs small {
+  color: var(--color-muted);
+  font: 500 var(--text-xs)/1.3 var(--font-ui);
+}
+
+.tools__tabs .is-premium {
+  color: var(--color-accent-2);
+}
+
+/* La ficha que va detrás de la pestaña elegida; tools-ui.ts le da su sitio y su tamaño. */
+.tools__pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+/* Lo que falta para la siguiente. */
+.tools__pill > i {
+  position: absolute;
+  inset: auto 0 0;
+  height: 0.1875rem;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* ---------- El escenario ---------- */
+
+.tools__stage {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  margin-top: 11.5rem;
+  border-radius: var(--radius-card);
+  background: var(--color-bg);
+}
+
+.tools__scene {
+  position: relative;
+  overflow: hidden;
+  height: 27rem;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  container-type: inline-size;
+}
+
+.tools__foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  padding: 1rem 1.25rem;
+}
+
+/* El hueco del texto más largo: al pasar de una a otra, lo de abajo no se mueve. */
+.tools__foot p {
+  grid-column: 1 / -1;
+  max-width: 44em;
+  min-height: 6.2em;
+  color: var(--color-ink-2);
+  font-size: 1.0625rem;
+  text-wrap: pretty;
+}
+
+.tools__foot .go {
+  order: 1;
+  font-size: 1.125rem;
+}
+
+.tools__again {
+  display: grid;
+  order: 2;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  color: var(--color-ink-2);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.tools__again svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  transition: rotate var(--duration-slow) var(--ease-out);
+}
+
+.tools__again:hover {
+  background: var(--color-raised);
+  color: var(--color-ink);
+}
+
+.tools__again:active svg {
+  rotate: 180deg;
+}
+
+@media (min-width: 40rem) {
+  .tools__scene {
+    height: 31rem;
+  }
+
+  .tools__foot p {
+    min-height: 3.2em;
+  }
+}
+
+@media (min-width: 64rem) {
+  .tools__land {
+    inset: 5rem -1.5rem 0;
+  }
+
+  .tools__in {
+    --shrink: 0.94;
+
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+    padding-right: calc(var(--frame-pad) + 11rem);
+  }
+
+  .tools__tabs {
+    flex-direction: column;
+    overflow: visible;
+    padding: 0.5rem;
+  }
+
+  .tools__tabs button {
+    width: 100%;
+    min-height: 3.75rem;
+    font-size: 1.125rem;
+  }
+
+  .tools__stage {
+    margin-top: 0;
+  }
+
+  .tools__scene {
+    height: 30rem;
+  }
+
+  .tools__foot {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .tools__foot p {
+    grid-column: auto;
+    min-height: 4.8em;
+  }
+
+  .tools__cast {
+    top: auto;
+    right: calc(var(--frame-pad) - 3rem);
+    bottom: -2.5rem;
+    width: 20rem;
+    height: 33rem;
+  }
+
+  .tools__cast img {
+    max-width: 19rem;
+  }
+
+  .tools__cast img:is([data-of='import'], [data-of='games']) {
+    bottom: 3.5rem;
+  }
+}
+
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  .tools__in {
+    grid-template-columns: 14.5rem minmax(0, 1fr);
+    padding-right: calc(var(--frame-pad) + 6rem);
+  }
+
+  .tools__tabs button {
+    min-height: 3.5rem;
+    font-size: 1.0625rem;
+  }
+
+  .tools__foot {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .tools__foot p {
+    grid-column: 1 / -1;
+  }
+
+  .tools__cast {
+    right: calc(var(--frame-pad) - 5rem);
+  }
+}
+
+/* Sin movimiento o sin JavaScript no hay nada que pausar ni que repetir. */
+html:not([data-js]) :is(.tools__pause, .tools__again) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tools__pause,
+  .tools__again {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tools__panel {
+    animation: home-panel-in var(--duration-enter) var(--ease-out);
+  }
+
+  [data-tour='on'] .tools__pill > i {
+    animation: home-tour-bar 6.5s linear forwards;
+  }
+
+  .tools__land img[data-on] {
+    animation: home-far-in 4.8s var(--ease-out);
+  }
+
+  /* Fuera de la vista, todo espera: tiene que ganar a la animación de cada escena. */
+  .tools[data-away] :is(.tools__scene *, .tools__land img, .tools__pill > i) {
+    animation-play-state: paused !important;
+  }
+
+  @supports (animation-timeline: view()) {
+    .tools__cast {
+      animation: home-deep linear both;
+      animation-timeline: view();
+    }
+
+    .tools__in {
+      animation: home-box-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}
+
+@keyframes home-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes home-tour-bar {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes home-far-in {
+  from {
+    transform: scale(1.09);
+  }
+}
+
+@keyframes home-deep {
+  from {
+    transform: translateY(-3rem);
+  }
+
+  to {
+    transform: translateY(3rem);
+  }
+}
+
+@keyframes home-box-up {
+  from {
+    transform: translateY(7rem) scale(var(--shrink, 1));
+  }
+}

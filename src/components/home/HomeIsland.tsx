@@ -5,6 +5,7 @@ import { useEffect } from 'react'
 /** Cada sección con vida, por su marca data-home del HTML, y el trozo que la mueve. */
 const SECTIONS: Record<string, () => Promise<{ start: (section: HTMLElement) => () => void }>> = {
   lineup: () => import('./lineup/lineup-ui'),
+  tools: () => import('./tools/tools-ui'),
 }
 
 /**

@@ -6,6 +6,7 @@ import { Areas } from '@/components/home/Areas'
 import { Author } from '@/components/home/Author'
 import { GuideTour } from '@/components/home/GuideTour'
 import { Lineup } from '@/components/home/lineup/Lineup'
+import { Tools } from '@/components/home/tools/Tools'
 import { section, social } from '@/components/site/nav'
 import { resolveNavigation } from '@/lib/site-copy/navigation'
 import { resolveIndexTexts, resolveSiteSettings } from '@/lib/site-copy/resolve'
@@ -206,6 +207,39 @@ describe('Tu checklist, paso a paso', () => {
 
   it('lleva a todas las checklists', () => {
     expect(markup).toMatch(/href="\/checklists"[^>]*>/)
+  })
+})
+
+describe('Herramientas para jugar', () => {
+  const tabs = (page: string) =>
+    [...page.matchAll(/role="tab" id="tl-([^"]+)"/g)].map(([, key]) => key)
+  const markup = html(<Tools planner places={['/tablero', '/intercambios']} />)
+
+  it('una pestaña por herramienta abierta, con su panel y su enlace en el HTML', () => {
+    expect(tabs(markup)).toEqual(['planner', 'games', 'board', 'overlay', 'trades', 'import'])
+    for (const key of tabs(markup)) {
+      expect(markup).toContain(`role="tabpanel" id="tlp-${key}" aria-labelledby="tl-${key}"`)
+    }
+    for (const href of ['/planificador', '/juegos', '/tablero', '/intercambios', '/premium']) {
+      expect(markup).toContain(`href="${href}"`)
+    }
+  })
+
+  it('lo que está apagado en este entorno no se nombra', () => {
+    expect(tabs(html(<Tools planner={false} places={[]} />))).toEqual(['games'])
+    expect(tabs(html(<Tools planner places={['/tablero']} />))).not.toContain('trades')
+  })
+
+  it('las que son de Premium llevan a Premium, y a su sitio a quien ya lo tiene', () => {
+    expect(markup).toMatch(/when-basic" href="\/premium"/)
+    expect(markup).toMatch(/when-premium" href="\/metalogros"/)
+    expect(markup).toMatch(/when-premium" href="\/cuenta\/importar"/)
+  })
+
+  it('la ventana de muestra no enlaza a ninguna misión y copia el viaje de cada paso', () => {
+    const scene = markup.slice(markup.indexOf('class="scene-win"'), markup.indexOf('scene-toast'))
+    expect(scene).not.toContain('<a ')
+    expect(scene).toContain('data-travel="/travel 4,-19" aria-label="Copiar el viaje a [4,-19]"')
   })
 })
 

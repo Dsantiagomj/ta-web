@@ -21,6 +21,12 @@
   }
 }
 
+/* Las tarjetas que se inclinan hacia el ratón (startDepth, en scene-ui.ts). */
+.home [data-tilt] {
+  transform: perspective(68rem) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
 .home-lead {
   margin-top: 0.75rem;
   color: var(--color-ink-2);

@@ -6,6 +6,7 @@ import { GuideTour } from '@/components/home/GuideTour'
 import { Hero } from '@/components/home/Hero'
 import { HomeIsland } from '@/components/home/HomeIsland'
 import { Lineup } from '@/components/home/lineup/Lineup'
+import { Tools } from '@/components/home/tools/Tools'
 import { LiveStrip } from '@/components/home/LiveStrip'
 import { JsonLd } from '@/components/site/JsonLd'
 import { communityPlaces, plannerOpen } from '@/components/site/own-pages'
@@ -68,6 +69,10 @@ export default async function HomePage({ params }: { params: IndexParams }) {
       <LiveStrip live={live} twitch={socials.twitch} />
       <Hero texts={home} notice={visibleNotice(settings.notice, new Date())} />
       <Lineup sheets={lineup} texts={home.checklists} />
+      <Tools
+        planner={plannerOpen(process.env)}
+        places={communityPlaces(process.env).map(({ href }) => href)}
+      />
       <Areas
         counts={counts}
         texts={home.areas}
