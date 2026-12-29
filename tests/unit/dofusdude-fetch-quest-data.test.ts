@@ -164,6 +164,19 @@ describe('las demás tablas', () => {
     expect([world(853), world(757), world(95)]).toEqual([16, 1, null])
   })
 
+  it('cada subzona lleva las posiciones de sus mapas de exterior, una vez cada una', async () => {
+    const rows = releaseFixture()
+    const outdoor = rows.maps_information.find((row) => row.subAreaId === 757)!
+    rows.maps_information.push({ ...outdoor, id: 1 }, { ...outdoor, id: 2, posX: -37 })
+    const { subAreas } = await load(rows)
+    const positions = (id: number) => subAreas!.find((row) => row.id === id)!.positions
+    expect(positions(757)).toEqual([
+      { x: -36, y: -89 },
+      { x: -37, y: -89 },
+    ])
+    expect(positions(95)).toEqual([])
+  })
+
   it('las mazmorras, zonas y categorías llevan su nombre y a quién pertenecen', () => {
     expect(data.dungeons!.find((dungeon) => dungeon.id === 37)).toMatchObject({ bosses: [872] })
     for (const rows of [data.dungeons, data.subAreas, data.areas, data.achievementCategories]) {

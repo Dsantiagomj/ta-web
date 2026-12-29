@@ -16,6 +16,10 @@ const subAreas: RawSubArea[] = [
     name: { es: 'Caminos rocosos', fr: 'Chemins rocailleux' },
     areaId: BASE + 50,
     worldId: 16,
+    positions: [
+      { x: 0, y: -6 },
+      { x: 1, y: -6 },
+    ],
   },
   // El área 0 existe (Amakna): no es «sin área».
   { id: BASE + 2, name: { es: 'Puerto de prueba' }, areaId: 0 },
@@ -59,6 +63,7 @@ describe('refreshSubAreas', () => {
       areaDofusId: BASE + 50,
       areaName: 'Llanuras de Cania',
       worldId: 16,
+      positions: '0,-6 1,-6',
     })
     expect(await read(BASE + 2)).toMatchObject({ areaDofusId: 0, areaName: 'Amakna' })
     const loose = await read(BASE + 3)

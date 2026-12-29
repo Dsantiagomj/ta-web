@@ -33,6 +33,16 @@ function shotCoordinates(step: GuideStep): Coordinates[] {
   )
 }
 
+/** El texto de la prosa de un paso (sin avisos ni capturas). */
+export const stepText = (step: GuideStep): string =>
+  stepTextNodes(step)
+    .map((node) => node.text ?? '')
+    .join('')
+
+/** Dónde pasa un paso: las coordenadas del panel y, si no, las primeras que nombra. */
+export const stepCoordinates = (step: GuideStep): Coordinates | undefined =>
+  step.coordinates ?? textCoordinates(stepTextNodes(step))[0] ?? shotCoordinates(step)[0]
+
 /**
  * Las coordenadas del paso como chip al principio de su contenido, solo si su texto no
  * las nombra ya: así un paso con X e Y puestas en el panel no las pierde. Las que van
@@ -63,10 +73,7 @@ export interface GuideStart {
 export function startSentenceNpc(step: GuideStep, start?: GuideStart): string | undefined {
   const own = step.coordinates
   if (!start || !own || own.x !== start.x || own.y !== start.y) return undefined
-  const text = stepTextNodes(step)
-    .map((node) => node.text ?? '')
-    .join('')
-  return text.trim() === '' ? start.npc : undefined
+  return stepText(step).trim() === '' ? start.npc : undefined
 }
 
 /** El ancla de un paso por su posición: el número que dice el lector de pantalla. */

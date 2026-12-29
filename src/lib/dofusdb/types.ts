@@ -167,6 +167,8 @@ export interface RawSubArea {
   areaId?: number | null
   /** El mundo del juego donde está; null, si todos sus mapas son interiores. */
   worldId?: number | null
+  /** Las posiciones de sus mapas de exterior, sin repetir. */
+  positions?: { x: number; y: number }[] | null
 }
 
 /** Un área («Astrub»): la zona de la misión. */

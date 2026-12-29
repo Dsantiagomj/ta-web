@@ -2345,6 +2345,10 @@ export interface Subarea {
    */
   worldId?: number | null;
   /**
+   * Las de sus mapas de exterior, como 4,-19: de ellas sale el sitio de cada parada en la ruta de una guía.
+   */
+  positions?: string | null;
+  /**
    * La pone el script de refresco.
    */
   refreshedAt?: string | null;
@@ -3739,6 +3743,7 @@ export interface SubareasSelect<T extends boolean = true> {
   areaDofusId?: T;
   areaName?: T;
   worldId?: T;
+  positions?: T;
   refreshedAt?: T;
   updatedAt?: T;
   createdAt?: T;
