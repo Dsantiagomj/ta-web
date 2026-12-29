@@ -5,8 +5,9 @@
 // termina solo; de una de almas, sus almas. Código puro: lo prueba tests/unit.
 import type { ChecklistEntry } from './list'
 import type { ChecklistIslandData } from './page'
-import { apartView, joinAll } from './progress/apart'
+import { apartView } from './progress/apart'
 import { checklistModel, progressPct } from './progress/engine'
+import { joinAll } from './progress/join'
 import { soulsPct } from './progress/souls'
 import type { Progress } from './progress/store'
 import type { SoulsIslandData } from './souls'

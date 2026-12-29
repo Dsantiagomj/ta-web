@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import type { ChecklistIslandData } from '@/lib/checklists/page'
-import { apart, apartView, joinAll, keepApart, keepShared } from '@/lib/checklists/progress/apart'
+import { apart, apartView } from '@/lib/checklists/progress/apart'
+import { joinAll, keepApart, keepShared } from '@/lib/checklists/progress/join'
 import { parseBackup, restoreTo } from '@/lib/checklists/progress/backup'
 import {
   checklistModel,
