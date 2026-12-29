@@ -625,7 +625,7 @@ for (const width of [390, 768, 1024, 1440, 2560]) {
   test(`a ${width}px ninguna sección se sale de la página`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
     await openHome(page)
-    for (const section of await page.locator('main > section').all()) {
+    for (const section of await page.locator('main > section, .deal-rest > section').all()) {
       await section.scrollIntoViewIfNeeded()
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

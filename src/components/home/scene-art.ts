@@ -116,10 +116,14 @@ export const classLoop = (name: SceneClass) => ({
   'data-live-small': `/img/inicio/clase-${name}-viva-chica.webp`,
 })
 
-/** Lo mismo para el del hero, que da dos vueltas y se para solo (scripts/build-home-hero.ts). */
+/**
+ * El del hero, que se ve mucho más grande que en las escenas: su figura al doble de tamaño, y su
+ * bucle, que da dos vueltas y se para solo (scripts/build-home-mage.ts).
+ */
+export const heroMage: SceneArt = { src: file('hipermago'), width: 285, height: 992 }
 export const heroLoop = {
-  'data-breath': '/img/inicio/clase-hipermago-respira.webp',
-  'data-breath-small': '/img/inicio/clase-hipermago-respira-chica.webp',
+  'data-breath': '/img/inicio/hipermago-respira.webp',
+  'data-breath-small': '/img/inicio/hipermago-respira-chica.webp',
 }
 
 /** El Templo Celeste, detrás del hipermago del hero, y el sitio que pinta cada carta. */
@@ -176,6 +180,7 @@ export const zoneThumb = (anchor: string): SceneArt => ({
 export const SCENE_ART = [
   temple,
   templePhone,
+  heroMage,
   ...CARDS.map(cardArt),
   ...LANDSCAPES.map(landscape),
   ...(Object.keys(NPCS) as Npc[]).map(npc),

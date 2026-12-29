@@ -23,6 +23,7 @@ export const homeStrings = {
   deal: {
     title: ['¿Por dónde', 'empiezas?'],
     go: 'Mira todo lo que hay',
+    back: 'Volver a las cartas',
     cards: {
       lineup: { name: 'Checklists', text: 'Tus misiones en orden, de principio a fin.' },
       planner: { name: 'Planificador', text: 'Varios Dofus en una sola ruta.' },

@@ -78,6 +78,31 @@ test('una carta del hero abre su herramienta, también antes de que las pestaña
   }
 })
 
+for (const [width, height] of [
+  [1440, 900],
+  [390, 844],
+]) {
+  test(`a ${width}px, elegida una carta, un botón vuelve a todas`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await openHome(page)
+    const cards = page.getByRole('navigation', { name: '¿Por dónde empiezas?' }).getByRole('link')
+    const back = page.getByRole('link', { name: 'Volver a las cartas' })
+    // Con el hero a la vista no sale: están las cartas.
+    await expect(back).not.toBeInViewport()
+    await page.getByRole('heading', { name: 'Todas las guías' }).first().scrollIntoViewIfNeeded()
+    await expect(back).toBeInViewport({ ratio: 1 })
+    await back.click()
+    await expect(page.getByRole('heading', { name: '¿Por dónde empiezas?' })).toBeInViewport()
+    for (const card of await cards.all()) await expect(card).toBeInViewport({ ratio: 0.9 })
+    await expect(back).not.toBeInViewport()
+    // Y al llegar al pie se queda en la portada: allí está «Volver arriba».
+    await page.getByRole('link', { name: 'Volver arriba' }).scrollIntoViewIfNeeded()
+    const footer = (await page.getByRole('contentinfo').boundingBox())!
+    const button = (await back.boundingBox())!
+    expect(button.y + button.height).toBeLessThanOrEqual(footer.y)
+  })
+}
+
 test('la ventana «Encima del juego» de muestra se usa: avanza y termina la misión', async ({
   page,
 }) => {

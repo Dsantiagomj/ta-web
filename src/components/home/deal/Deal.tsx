@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 
-import { cardArt, classArt, heroLoop, temple, templePhone } from '../scene-art'
+import { cardArt, heroLoop, heroMage, temple, templePhone } from '../scene-art'
 import { homeStrings } from '../strings'
 
 const s = homeStrings.deal
@@ -49,6 +49,19 @@ const Picture = ({ card }: { card: Card }): ReactNode => {
   return <img className="deal__thing" src={thing} width={128} height={128} alt="" loading="lazy" />
 }
 
+const Arrow = () => (
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    <path
+      d="M8 2.5v11M3.5 9 8 13.5 12.5 9"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+)
+
 /**
  * El escenario del hero (docs/agents/design/home.md): el hipermago en el Templo Celeste abre un
  * abanico de cartas, una por cada cosa de la portada, y al bajar las reparte sobre la mesa. Cada
@@ -58,7 +71,6 @@ const Picture = ({ card }: { card: Card }): ReactNode => {
 export function Deal({ cards }: { cards: readonly Card[] }) {
   const places = phonePlaces(cards.length)
   const rows = ROWS[cards.length].length
-  const mage = classArt('hipermago')
   return (
     <>
       {/* Sin la revisión de maquetación: las cartas se tapan en abanico y el mago pisa la mesa. */}
@@ -91,9 +103,9 @@ export function Deal({ cards }: { cards: readonly Card[] }) {
         {/* eslint-disable-next-line @next/next/no-img-element -- archivo estático ya en AVIF */}
         <img
           className="deal__mage"
-          src={mage.src}
-          width={mage.width}
-          height={mage.height}
+          src={heroMage.src}
+          width={heroMage.width}
+          height={heroMage.height}
           alt=""
           loading="lazy"
           {...heroLoop}
@@ -149,20 +161,30 @@ export function Deal({ cards }: { cards: readonly Card[] }) {
         <>
           <a className="deal__go" href="#cartas">
             {s.go}
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path
-                d="M8 2.5v11M3.5 9 8 13.5 12.5 9"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <Arrow />
           </a>
-          <i id="cartas" className="deal__at" />
+          <i id="cartas" className="deal__at" style={{ '--rows': rows } as CSSProperties} />
         </>
       )}
     </>
   )
 }
+
+/**
+ * Lo que va debajo del hero, con la vuelta a las cartas: un botón pegado abajo a la izquierda que
+ * acompaña desde que el hero queda arriba hasta el pie (deal.css, .deal-dock).
+ */
+export const DealRest = ({ back, children }: { back: boolean; children: ReactNode }) => (
+  <div className="deal-rest">
+    {children}
+    {back && (
+      // Sin la revisión de maquetación: flota encima de las secciones, como el Ko-fi.
+      <div className="deal-dock" data-layout-lint-ignore="">
+        <a className="deal-back" href="#cartas">
+          <Arrow />
+          {s.back}
+        </a>
+      </div>
+    )}
+  </div>
+)
