@@ -1,8 +1,9 @@
-// Genera el hipermago del hero de la portada en public/img/inicio (docs/agents/design/home.md, Hero):
+// Genera el hipermago del hero de la portada, Torrente-Arcano, el personaje de Torre, en
+// public/img/inicio (docs/agents/design/home.md, Hero):
 // - hipermago.avif: la figura quieta, al doble de lo que mide en un computador.
 // - hipermago-respira{,-chica}.webp: su bucle, que da dos vueltas (4,9 s) y se para.
-// El juego solo lo da a 414 px de alto, que en una pantalla retina se ve borroso: cada fotograma se
-// agranda cuatro veces (upscale-figure.ts) y se reduce al tamaño de cada archivo.
+// Su animación sale de skin.souff.fr a 414 px de alto, que en una pantalla retina se ve borroso: cada
+// fotograma se agranda cuatro veces (upscale-figure.ts) y se reduce al tamaño de cada archivo.
 // Uso: node scripts/build-home-mage.ts <hipermago.webp> <carpeta de realesrgan-ncnn-vulkan>
 import path from 'node:path'
 import sharp from 'sharp'
@@ -18,7 +19,7 @@ const at = (name: string) => path.resolve('public/img/inicio', name)
 /** El primer fotograma del bucle y cuántos lo cierran, a uno de cada dos (33 → 66 ms). */
 const [FIRST, COUNT] = [9, 37]
 /** La figura dentro del original, con el cuerpo en medio (el recorte de build-home-scenes.ts). */
-const BOX = { left: 31, top: 1, width: 119, height: 414 }
+const BOX = { left: 45, top: 1, width: 135, height: 414 }
 
 const { data, info } = await sharp(animation, { animated: true })
   .ensureAlpha()
