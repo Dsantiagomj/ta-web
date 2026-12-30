@@ -6,7 +6,7 @@ Task LEGAL-2 of `cuentas-premium`. Target: the Payload page with slug `terminos`
 
 Premium and payments are on hold since 2026-12-11, so this version covers the site and member accounts only. The subscription draft (Premium, renewal, withdrawal, refunds) is kept in `terminos-suscripcion-borrador.md` and comes back when the hold lifts. Quest comments (Wave E) add section 5 and touch sections 2, 6 and 9 (task CMT-5). Sections from 5 on shift by one; nothing links to section numbers.
 
-**Waiting for the owner's approval (proposed on 2026-12-30):** the section «Premium por donar en Ko-fi», without a number so the ones after it keep theirs. The migration `20261230_150000_legal_texts_support` publishes it with the release that carries the donations.
+**Approved by the owner on 2026-12-30:** the section «Premium por donar en Ko-fi», without a number so the ones after it keep theirs. The migration `20261230_150000_legal_texts_support` publishes it with the release that carries the donations.
 
 ## Note for Torre
 
