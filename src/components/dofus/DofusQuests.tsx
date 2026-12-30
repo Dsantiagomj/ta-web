@@ -69,6 +69,11 @@ const questFacts = (quest: DofusQuestCard) => {
   return [facts, quest.note].filter(Boolean).join(' ') || undefined
 }
 
+/** Lo que marca una fila con Premium; un enlace suelto no es una misión. */
+const questMark = (quest: PathQuest) =>
+  quest.kind === 'link' ? undefined : questMarkAttr(quest.questIds, quest.allQuests)
+export const marksQuest = (quest: PathQuest) => questMark(quest) !== undefined
+
 /**
  * Las misiones de una parada (DESIGN.md, Dofus guide page): quien la da, el título de Torre y su
  * nivel, y la fila entera abre la guía. Una fila de varias guías enlaza cada trozo. `scenes`
@@ -92,9 +97,7 @@ export function DofusQuests({
             className="dquest"
             style={{ '--x': quests.length >= SWAY_FROM ? sway(index) : 0 } as CSSProperties}
             data-scene={sceneOf(quest)}
-            data-q={
-              quest.kind === 'link' ? undefined : questMarkAttr(quest.questIds, quest.allQuests)
-            }
+            data-q={questMark(quest)}
           >
             <QuestFigure giver={quest.giver} />
             <span className="dquest__t">

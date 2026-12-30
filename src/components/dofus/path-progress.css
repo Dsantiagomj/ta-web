@@ -1,0 +1,218 @@
+/* Lo que lleva cada personaje en la guía de un Dofus (DESIGN.md, Dofus guide page). Llega con su isla
+   (path-progress.ts), solo con sesión Premium: el hueco de cada cosa está en dofus-guide.pcss. */
+
+@property --pc {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 100;
+}
+
+/* ---------- el huevo se llena de color con lo que llevas ---------- */
+.dback__grey {
+  display: none;
+}
+.dguide[data-who] .dback__grey {
+  position: absolute;
+  inset: 0;
+  display: block;
+  filter: grayscale(0.85) brightness(0.5);
+}
+.dguide[data-who] .dback__grey + * {
+  position: relative;
+  mask-image: linear-gradient(
+    0deg,
+    #000 calc(var(--pc) * 1.1% - 10%),
+    transparent calc(var(--pc) * 1.1%)
+  );
+  transition: --pc 900ms var(--ease-out);
+}
+.dguide[data-who] .dback__egg::before {
+  opacity: calc(0.25 + var(--pc) * 0.0075);
+}
+
+/* ---------- con quién juegas ---------- */
+.dwho__b {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  max-width: 100%;
+  min-height: 3.25rem;
+  padding: 0.25rem 0.5rem 0.25rem 0;
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  font: 700 1.0625rem/1.25 var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.dwho__b:disabled {
+  cursor: default;
+}
+.dwho__f {
+  display: flex;
+  flex: none;
+}
+.dwho__f .tm-face {
+  width: 2.75rem;
+  height: 2.75rem;
+  box-shadow: 0 0 0 2px var(--color-bg);
+}
+.dwho__f .tm-face + .tm-face {
+  margin-left: -1rem;
+}
+.dwho__t {
+  min-width: 0;
+}
+.dwho__t b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dwho__t small {
+  display: block;
+  color: var(--color-ink-2);
+  font: 500 0.9375rem/1.35 var(--font-body);
+}
+.dwho__c {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate var(--duration-base) var(--ease-out);
+}
+.dwho__b[aria-expanded='true'] .dwho__c {
+  rotate: 180deg;
+}
+
+/* ---------- cada misión: quién va por ella y si está hecha ---------- */
+.dquest__who {
+  display: flex;
+  align-items: center;
+  font: 700 0.875rem/1 var(--font-ui);
+  pointer-events: none;
+}
+.dquest__who .tm-face {
+  width: 2rem;
+  height: 2rem;
+  box-shadow: 0 0 0 2px var(--color-bg);
+}
+.dquest__who .tm-face + .tm-face {
+  margin-left: -0.625rem;
+}
+.dquest__who [data-you] {
+  z-index: 1;
+  width: 2.5rem;
+  height: 2.5rem;
+  box-shadow: 0 0 0 2.5px var(--color-btn);
+}
+.dquest__more {
+  margin-left: 0.375rem;
+}
+.dquest__more--narrow {
+  display: none;
+}
+.dquest__ck {
+  position: relative;
+  /* Por encima del enlace, que ocupa la fila entera. */
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  cursor: pointer;
+}
+.dquest__ck svg {
+  width: 1.625rem;
+  height: 1.625rem;
+  padding: 0.25rem;
+  border: 2px solid var(--color-ink-2);
+  border-radius: 50%;
+  color: transparent;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    scale var(--duration-press) var(--ease-standard);
+}
+.dquest__ck:hover svg {
+  border-color: var(--color-ink);
+}
+.dquest__ck:active svg {
+  scale: 0.9;
+}
+.dquest__ck[aria-pressed='true'] svg {
+  border-color: var(--color-success);
+  background: var(--color-success);
+  color: var(--color-bg);
+}
+.dquest[data-done] .dquest__t {
+  color: var(--color-ink-2);
+}
+.dstop__pc[data-done] {
+  color: var(--color-success);
+}
+
+/* ---------- el camino andado y la barra ---------- */
+.dtrail .dtrail__done {
+  stroke: var(--color-success);
+  stroke-dasharray: none;
+}
+.dbar__stops [data-done]:not([aria-current]) .dbar__n {
+  background: color-mix(in srgb, var(--color-success) 30%, var(--color-bg));
+}
+.dbar__me {
+  position: absolute;
+  top: -0.875rem;
+  left: 50%;
+  width: max-content;
+  translate: -50%;
+}
+.dbar__stops .dbar__me .tm-face {
+  max-width: none;
+  width: 1.625rem;
+  height: 1.625rem;
+  box-shadow: 0 0 0 2px var(--color-btn);
+}
+
+@media (max-width: 63.99rem) {
+  .dbar__me {
+    top: 0;
+    left: 80%;
+  }
+  .dbar__stops .dbar__me .tm-face {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+/* En el móvil cabe una cara; las demás se cuentan. */
+@media (max-width: 47.99rem) {
+  .dquest__who .tm-face + .tm-face,
+  .dquest__more:not(.dquest__more--narrow) {
+    display: none;
+  }
+  .dquest__more--narrow {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dquest__ck[data-fresh] svg {
+    animation: dquest-done var(--duration-slow) var(--ease-out);
+  }
+}
+@keyframes dquest-done {
+  from {
+    scale: 0.7;
+  }
+  55% {
+    scale: 1.2;
+  }
+}

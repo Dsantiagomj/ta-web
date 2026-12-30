@@ -5,7 +5,7 @@
 import { smoothUpdate } from '@/components/ui/view-transition'
 
 import { FULL_WIDTH } from './PlaceImage'
-import { throughPoints, type TrailPoint } from './trail'
+import { throughPoints, WALKED_EVENT, type TrailPoint } from './trail'
 
 /** Desde aquí la escena va detrás, con el nombre a la izquierda y el camino a la derecha. */
 const WIDE = '(min-width: 64rem)'
@@ -33,13 +33,16 @@ function pointIn(root: HTMLElement, element: HTMLElement, down = 0.5): [number, 
 // ---------- el camino de puntos ----------
 
 /** Por los pies de cada personaje, por la izquierda de lo que Torre dice entre medias. */
-function questPoints(root: HTMLElement, wide: boolean): TrailPoint[] {
+function questPoints(root: HTMLElement, wide: boolean) {
   const points: TrailPoint[] = []
+  /** En qué punto está cada misión. */
+  const feet: number[] = []
   for (const element of all(
     root,
     '.dpath .dquest__npc, .dpath .dstop__note, .dpath .dstop__head',
   )) {
     if (element.matches('.dquest__npc')) {
+      feet.push(points.length)
       points.push(pointIn(root, element, element.matches('.dquest__npc--icon') ? 0.5 : 0.97))
       continue
     }
@@ -57,7 +60,7 @@ function questPoints(root: HTMLElement, wide: boolean): TrailPoint[] {
     const x = center - element.offsetWidth / 2 + pad * 0.45
     points.push([x, top], [x, bottom])
   }
-  return points
+  return { points, feet }
 }
 
 /** El final: rodea el huevo y llega a su pie; en una columna, baja hasta él. */
@@ -87,15 +90,37 @@ function toEgg(root: HTMLElement, wide: boolean, [fromX, fromY]: TrailPoint): st
   )
 }
 
+/** Cuántas misiones seguidas llevas; todas, si no falta ninguna. */
+function walked(root: HTMLElement): number {
+  const rows = all(root, '.dpath .dquest')
+  const next = rows.findIndex((row) => row.dataset.q && !row.hasAttribute('data-done'))
+  return next < 0 ? rows.length : next
+}
+
 function drawPath(root: HTMLElement, wide: boolean) {
-  const line = root.querySelector('.dtrail path')!
-  const points = questPoints(root, wide)
+  const trail = root.querySelector('.dtrail')!
+  const line = trail.querySelector('path')!
+  const { points, feet } = questPoints(root, wide)
   const [first] = points
   const last = points.at(-1)
   if (!first || !last) return line.setAttribute('d', '')
   const arrival = root.querySelector<HTMLElement>('.darr')!
   const start = wide ? pointIn(root, arrival, 1)[1] - 40 : first[1] - 40
-  line.setAttribute('d', throughPoints([[first[0], start], ...points]) + toEgg(root, wide, last))
+  const from: TrailPoint = [first[0], start]
+  const whole = throughPoints([from, ...points]) + toEgg(root, wide, last)
+  line.setAttribute('d', whole)
+
+  // Con Premium, lo andado: hasta la misión que sigue o, sin que falte ninguna, hasta el huevo.
+  if (!root.hasAttribute('data-who')) return
+  let done = trail.querySelector('.dtrail__done')
+  if (!done) {
+    done = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+    done.classList.add('dtrail__done')
+    trail.append(done)
+  }
+  const count = walked(root)
+  const part = count ? throughPoints([from, ...points.slice(0, (feet[count] ?? 0) + 1)]) : ''
+  done.setAttribute('d', count === feet.length ? whole : part)
 }
 
 // ---------- los paisajes ----------
@@ -304,6 +329,7 @@ export function startPathIsland(root: HTMLElement, scenes: readonly string[]): (
   const resized = new ResizeObserver(draw)
   resized.observe(root)
   void document.fonts.ready.then(draw)
+  root.addEventListener(WALKED_EVENT, draw, { signal })
   window.addEventListener('scroll', onScroll, { passive: true, signal })
   window.addEventListener('resize', onScroll, { signal })
   needs(root, control)

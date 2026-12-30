@@ -13,6 +13,7 @@ import { youtubeEmbedUrl, youtubeWatchUrl } from '@/lib/guides/video'
 import { PLANNER_HREF, plannerStrings } from '@/lib/planner/client/strings'
 
 import { DofusBefore } from './DofusNeeds'
+import { marksQuest } from './DofusQuests'
 import { PlaceImage } from './PlaceImage'
 
 /** El huevo en grande; un Dofus sin su arte, el de su objeto. */
@@ -114,6 +115,8 @@ export function DofusArrival({
           {view.work && <b>{view.work}</b>}
           {view.level && <span>{view.level}</span>}
         </p>
+        {/* Con Premium, con quién juegas y cuánto llevas (path-progress.ts). */}
+        {view.stops.some((stop) => stop.quests.some(marksQuest)) && <div className="dwho" />}
         <div className="darr__a">
           {start && (
             <SiteOrWebLink className="darr__go" href={start}>

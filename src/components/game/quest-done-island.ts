@@ -9,7 +9,7 @@
 //   barra fija del móvil (`.qdock`), que se esconde al llegar al final (`#fin`) o con la misión hecha,
 //   y tu cara en el mapa de la ruta. Si juegas con todo el equipo, lo que dice quest-team.ts.
 // - Sus prerrequisitos: `li.row[data-q]` en `.qhead__facts`, la marca de los ya hechos.
-// - Un logro y una guía de Dofus: `li.lq__item[data-q]`, un círculo por fila, y «3 de 10
+// - Un logro: `li.lq__item[data-q]`, un círculo por fila, y «3 de 10
 //   misiones hechas» sobre cada lista.
 // - El índice de Dofus: `.dgal__cell[data-q]`, la barra de cuánto llevas.
 // - El índice de metalogros: `.mt-who`, los logros completos. Va en su propio trozo, que solo

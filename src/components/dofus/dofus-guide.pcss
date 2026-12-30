@@ -175,6 +175,14 @@
 .darr__facts b {
   font: 700 1.1875rem/1.35 var(--font-ui);
 }
+/* Lo que pone la isla de Premium (path-progress.ts) tiene su hueco desde el principio. */
+html:not([data-premium]) :is(.dwho, .dstop__pc) {
+  display: none;
+}
+.dwho {
+  max-width: 100%;
+  min-height: 3.25rem;
+}
 .darr__a {
   display: flex;
   flex-wrap: wrap;
@@ -521,6 +529,10 @@
 .dstop__m span {
   display: block;
 }
+.dstop__pc {
+  min-height: 1.4em;
+  font: 700 1.0625rem/1.4 var(--font-ui);
+}
 .dstop__soon {
   padding: 0.25rem 0.625rem;
   border-radius: var(--radius-xs);
@@ -555,6 +567,9 @@
   padding-left: calc(var(--x) * 3rem);
   border-radius: var(--radius-sm);
   scroll-margin-top: 40vh;
+}
+html[data-premium] .dquest[data-q] {
+  grid-template-columns: 4rem minmax(0, 1fr) auto 2.75rem;
 }
 .dquest__npc {
   position: relative;
@@ -1253,6 +1268,9 @@ html:active-view-transition-type(necesitas)::view-transition-new(dneeds) {
     grid-template-columns: 3.5rem minmax(0, 1fr);
     gap: 0.5rem;
     padding-left: calc(var(--x) * 1.25rem);
+  }
+  html[data-premium] .dquest[data-q] {
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto 2.75rem;
   }
   .dquest__npc:not(.dquest__npc--icon) img {
     width: 3.5rem;

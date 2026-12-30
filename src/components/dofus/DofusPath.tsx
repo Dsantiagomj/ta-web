@@ -7,7 +7,7 @@ import type { PathQuest, PathStop } from '@/lib/dofus-guides/path-view'
 import { dofusPageStrings as s } from '@/lib/dofus-guides/strings'
 import type { GuideContent, RichTextState } from '@/lib/guides/page'
 
-import { DofusQuests } from './DofusQuests'
+import { DofusQuests, marksQuest } from './DofusQuests'
 
 /** Los paisajes del camino, una vez cada uno: las misiones llevan su número y la isla los pinta. */
 export function pathScenes(stops: readonly PathStop[]): ImageAsset[] {
@@ -70,6 +70,8 @@ function Stop({
         <StopFacts stop={stop} alone={alone} />
         {preparing && <p className="dstop__soon">{s.preparing}</p>}
         {note && <p className="dstop__m">{note}</p>}
+        {/* Con Premium, cuántas llevas (path-progress.ts). */}
+        {quests.some(marksQuest) && <p className="dstop__pc" />}
       </div>
       <div className="dstop__body">
         {lead.map((text, index) => (
