@@ -1,0 +1,440 @@
+/*
+ * El mapa de un logro (docs/agents/design/achievements-dofus.md, Achievement map). Va dentro del
+ * HTML (src/lib/site/inline-css.ts). El encuadre es el de frameView (achievement-map.ts), hecho con
+ * lo que mide la ventana del mapa: si cambia uno, cambia el otro. Los números de las
+ * variables son los de FRAMES: 0, el móvil; 1, un portátil estrecho; 2, el escritorio; 3, uno ancho.
+ */
+
+.lo__map {
+  --night: 13 18 24;
+  --gold: #ffc53d;
+  position: relative;
+  height: 40svh;
+  min-height: 17rem;
+  overflow: hidden;
+  container: lo-map / size;
+  mask-image: linear-gradient(#000 calc(100% - 2rem), transparent);
+}
+
+.lo__scene,
+.lo__cam {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.lo__scene img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- el encuadre ---------- */
+
+.lo__world {
+  --left: 2.25rem;
+  --right: 2.25rem;
+  --top: 4.75rem;
+  --bottom: 4.5rem;
+  --most: 2.5rem;
+  --k: var(--k0);
+  /* Lo que mide en pantalla una unidad del dibujo. */
+  --s: max(
+    min(
+      (100cqw - var(--left) - var(--right)) / var(--bw),
+      (100cqh - var(--top) - var(--bottom)) / var(--bh),
+      var(--most) / var(--cell)
+    ),
+    100cqw / (var(--ww) - 2 * var(--edge)),
+    100cqh / (var(--wh) - 2 * var(--edge))
+  );
+  position: absolute;
+  top: min(
+    var(--s) * var(--edge) * -1,
+    max(
+      100cqh - var(--s) * (var(--wh) - var(--edge)),
+      (100cqh + var(--top) - var(--bottom)) / 2 - var(--s) * var(--cy)
+    )
+  );
+  left: min(
+    var(--s) * var(--edge) * -1,
+    max(
+      100cqw - var(--s) * (var(--ww) - var(--edge)),
+      (100cqw + var(--left) - var(--right)) / 2 - var(--s) * var(--cx)
+    )
+  );
+  width: calc(var(--s) * var(--ww));
+  height: calc(var(--s) * var(--wh));
+}
+
+.lo__base {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+
+.lo__tile,
+.lo__legs {
+  position: absolute;
+  top: var(--ty);
+  left: var(--tx);
+  width: var(--tw);
+  max-width: none;
+  height: var(--th);
+}
+
+/* ---------- la ruta ---------- */
+
+.lo__legs {
+  overflow: visible;
+  pointer-events: none;
+}
+
+.lo__legs path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.lo__leg-edge {
+  stroke: rgb(var(--night) / 0.75);
+  stroke-width: 9;
+}
+
+.lo__leg {
+  stroke: var(--leg, #fff);
+  stroke-width: 4;
+  transition: stroke var(--duration-fast) linear;
+}
+
+/* Por dónde pasa la misión que señalas. */
+.lo__stop-edge,
+.lo__stop {
+  opacity: var(--stop, 0);
+  transition: opacity var(--duration-fast) linear;
+}
+
+.lo__stop-edge {
+  stroke: rgb(var(--night));
+  stroke-width: 19;
+}
+
+.lo__stop {
+  stroke: var(--gold);
+  stroke-width: 12;
+}
+
+/* ---------- quien espera en cada sitio ---------- */
+
+/* Mide cero y está en su sitio de verdad; dentro, .lo-pin__at se aparta lo justo para no tapar. */
+.lo-pin,
+.lo__line-to {
+  --dx: var(--dx0);
+  --dy: var(--dy0);
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+}
+
+.lo-pin {
+  --tall: calc(3.75rem * var(--k));
+  z-index: var(--z, 0);
+  color: #fff;
+}
+
+.lo-pin--boss {
+  --tall: calc(3rem * var(--k));
+}
+
+.lo-pin--giver {
+  --tall: calc(4.75rem * var(--k));
+}
+
+.lo-pin--place {
+  --tall: calc(3.25rem * var(--k));
+}
+
+.lo-pin--dot {
+  --tall: 0.5rem;
+}
+
+.lo-pin__at {
+  position: absolute;
+  translate: var(--dx) var(--dy);
+}
+
+/* De su sitio a donde cupo la figura: una línea y un punto, debajo de todas. */
+.lo__line-to {
+  width: hypot(var(--dx), var(--dy));
+  height: 0.25rem;
+  rotate: atan2(var(--dy), var(--dx));
+  margin-top: -0.125rem;
+  transform-origin: 0 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(var(--night) / 0.75);
+}
+
+.lo__line-to::before {
+  content: '';
+  position: absolute;
+  top: -0.1875rem;
+  left: -0.3125rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px rgb(var(--night));
+}
+
+.lo-pin__f {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: block;
+  height: var(--tall);
+  opacity: var(--dim, 1);
+  scale: var(--lift, 1);
+  transform: translateX(-50%);
+  transform-origin: 0 100%;
+  transition:
+    scale var(--duration-base) var(--ease-out),
+    opacity var(--duration-fast) linear;
+}
+
+.lo-pin__f img {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  filter: drop-shadow(0 0 1px rgb(var(--night)))
+    drop-shadow(0 0.1875rem 0.1875rem rgb(var(--night) / 0.55));
+}
+
+/* Sin nadie a quien enseñar, el paisaje de su zona. */
+.lo-pin--place .lo-pin__f {
+  width: var(--tall);
+  overflow: hidden;
+  border: 0.1875rem solid #fff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgb(var(--night)),
+    0 0.1875rem 0.375rem rgb(var(--night) / 0.5);
+}
+
+.lo-pin--place .lo-pin__f img {
+  width: 100%;
+  filter: none;
+  object-fit: cover;
+}
+
+.lo-pin__e {
+  position: absolute;
+  top: 0.125rem;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.1875rem;
+  width: max-content;
+  transform: translateX(-50%);
+}
+
+/* Los números de sus misiones, juntos en una pastilla: se enciende el de la que señalas. */
+.lo-pin__d {
+  display: flex;
+  justify-content: center;
+  padding: 0.125rem;
+  border-radius: 0.875rem;
+  background: rgb(var(--night));
+  box-shadow: 0 0 0 1.5px #fff;
+}
+
+.lo .lo-pin__n {
+  display: grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--n-bg, transparent);
+  color: var(--n-ink, #fff);
+  font: 700 0.875rem / 1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) linear,
+    color var(--duration-fast) linear;
+}
+
+/* En el móvil el nombre sale al señalarla: todos a la vez no caben. */
+.lo-pin__name {
+  display: var(--name, none);
+  max-width: 8rem;
+  font: 700 0.875rem / 1.1 var(--font-ui);
+  text-align: center;
+  text-wrap: balance;
+  -webkit-text-stroke: 0.25rem rgb(var(--night) / 0.9);
+  paint-order: stroke fill;
+}
+
+/* ---------- la esquina: el Dofus que te llevas ---------- */
+
+.lo__egg {
+  position: absolute;
+  z-index: 4;
+  bottom: 1.25rem;
+  left: 1rem;
+  width: auto;
+  max-width: none;
+  height: 4rem;
+  pointer-events: none;
+  filter: drop-shadow(0 0 1px rgb(var(--night))) drop-shadow(0 0.5rem 1rem rgb(var(--night) / 0.6));
+}
+
+/* ---------- con ratón, lo demás se apaga ---------- */
+
+@media (hover: hover) and (pointer: fine) {
+  .lo:has(:is(.lo-quest:hover, .lo-quest:focus-within, .lo-pin a:hover)) .lo-pin {
+    --dim: 0.5;
+  }
+}
+
+/* ---------- en el computador ---------- */
+
+@media (min-width: 64rem) {
+  .lo__map {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: calc(100vw - var(--side) - min(29rem, 38vw));
+    height: auto;
+    min-height: 0;
+    /* Entra en la página por la izquierda, donde está el título, y por abajo. */
+    mask-composite: intersect;
+    mask-image:
+      linear-gradient(90deg, transparent, #000 16%),
+      linear-gradient(#000 calc(100% - 2rem), transparent);
+  }
+
+  .lo__world {
+    --left: calc(13cqw + 4rem);
+    --right: 4.5rem;
+    --top: 7.5rem;
+    --bottom: 5.5rem;
+    --most: 4.25rem;
+    --k: var(--k1);
+  }
+
+  .lo-pin,
+  .lo__line-to {
+    --dx: var(--dx1);
+    --dy: var(--dy1);
+  }
+
+  .lo-pin {
+    --tall: calc(6rem * var(--k));
+  }
+
+  .lo-pin--boss,
+  .lo-pin--place {
+    --tall: calc(4.75rem * var(--k));
+  }
+
+  .lo-pin--giver {
+    --tall: calc(7.5rem * var(--k));
+  }
+
+  .lo-pin--dot {
+    --tall: 0.5rem;
+  }
+
+  .lo-pin__name {
+    display: block;
+  }
+
+  .lo .lo-pin__n {
+    min-width: 1.5rem;
+    height: 1.5rem;
+    font-size: 1rem;
+  }
+
+  .lo__egg {
+    bottom: 2.5rem;
+    left: 15%;
+    height: clamp(6rem, 17svh, 10rem);
+  }
+
+  @container lo-map (min-width: 48.25rem) {
+    .lo__world {
+      --k: var(--k2);
+    }
+
+    .lo-pin,
+    .lo__line-to {
+      --dx: var(--dx2);
+      --dy: var(--dy2);
+    }
+  }
+
+  @container lo-map (min-width: 74rem) {
+    .lo__world {
+      --k: var(--k3);
+    }
+
+    .lo-pin,
+    .lo__line-to {
+      --dx: var(--dx3);
+      --dy: var(--dy3);
+    }
+  }
+}
+
+/* ---------- la llegada: el mapa se acerca, la ruta sale y se ponen de pie en orden ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .lo__cam {
+    animation: lo-cam 900ms var(--ease-out) both;
+  }
+
+  .lo__legs g {
+    animation: lo-show var(--duration-slow) linear backwards;
+    animation-delay: calc(400ms + var(--o, 0) * 70ms);
+  }
+
+  .lo-pin__f {
+    animation: lo-stand 520ms var(--ease-out) backwards;
+    animation-delay: calc(350ms + var(--o) * 90ms);
+  }
+
+  .lo-pin__e,
+  .lo__line-to {
+    animation: lo-show var(--duration-base) linear backwards;
+    animation-delay: calc(530ms + var(--o) * 90ms);
+  }
+}
+
+@keyframes lo-cam {
+  from {
+    transform: scale(1.18);
+  }
+}
+
+@keyframes lo-stand {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scaleY(0.2);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateX(-50%) scaleY(1.08);
+  }
+}
+
+@keyframes lo-show {
+  from {
+    opacity: 0;
+  }
+}
