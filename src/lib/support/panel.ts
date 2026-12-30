@@ -1,6 +1,6 @@
 // Los apoyos sin cuenta, para el panel («Cuentas de la web»). Como grants.ts, cada función
 // comprueba otra vez que quien llama es administrador.
-import { asc, eq, isNull } from '@payloadcms/db-postgres/drizzle'
+import { and, asc, eq, gt, isNull } from '@payloadcms/db-postgres/drizzle'
 
 import { isAdminUser } from '@/collections/editorial-access'
 import { GrantError, isUuid, type GrantActor } from '@/lib/members/grants'
@@ -16,7 +16,7 @@ function requireAdmin(actor: GrantActor): void {
 const SHOWN = 100
 
 /** Los que esperan, el más antiguo primero. */
-export async function waitingPayments(db: Drizzle, actor: GrantActor) {
+export async function waitingPayments(db: Drizzle, actor: GrantActor, now = new Date()) {
   requireAdmin(actor)
   return db
     .select({
@@ -29,7 +29,7 @@ export async function waitingPayments(db: Drizzle, actor: GrantActor) {
       paidAt: memberSupportPayment.paidAt,
     })
     .from(memberSupportPayment)
-    .where(isNull(memberSupportPayment.memberId))
+    .where(and(isNull(memberSupportPayment.memberId), gt(memberSupportPayment.keepUntil, now)))
     .orderBy(asc(memberSupportPayment.paidAt))
     .limit(SHOWN)
 }

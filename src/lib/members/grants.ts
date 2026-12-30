@@ -2,11 +2,11 @@
 // revocar. La lista de cuentas está en member-list.ts. Cada función vuelve a comprobar en el servidor que quien llama es administrador del panel: el botón escondido
 // en la vista no protege nada. Los miembros no son una colección de Payload, así que esto no
 // pasa por la API REST de Payload; solo lo llaman las acciones de servidor de la vista.
-import { and, eq, gt, ne, sql } from '@payloadcms/db-postgres/drizzle'
+import { and, asc, eq, gt, ne } from '@payloadcms/db-postgres/drizzle'
 import type { getPayload } from 'payload'
 
 import { isAdminUser } from '@/collections/editorial-access'
-import { SUPPORT_DAYS } from '@/lib/support/rules'
+import { DAY_MS, SUPPORT_DAYS, supportEnd } from '@/lib/support/rules'
 
 import type { EntitlementSource } from './entitlements'
 import { member, memberEntitlement } from './schema'
@@ -103,12 +103,9 @@ export async function revokeEntitlement(
       .returning({ end: memberEntitlement.currentPeriodEnd })
     const end = revoked?.end
     if (row.source !== 'kofi' || !end || end <= now) return
-    await tx
-      .update(memberEntitlement)
-      .set({
-        currentPeriodEnd: sql`${memberEntitlement.currentPeriodEnd} - make_interval(hours => ${SUPPORT_DAYS * 24})`,
-        updatedAt: now,
-      })
+    const later = await tx
+      .select({ id: memberEntitlement.id, end: memberEntitlement.currentPeriodEnd })
+      .from(memberEntitlement)
       .where(
         and(
           eq(memberEntitlement.memberId, row.memberId),
@@ -117,6 +114,20 @@ export async function revokeEntitlement(
           gt(memberEntitlement.currentPeriodEnd, end),
         ),
       )
+      .orderBy(asc(memberEntitlement.currentPeriodEnd))
+    // Solo los que se sumaron a este, uno tras otro. Uno que se sumó a otro Premium no perdió nada.
+    let previous = end
+    for (const next of later) {
+      if (next.end?.getTime() !== supportEnd(previous, now).getTime()) break
+      await tx
+        .update(memberEntitlement)
+        .set({
+          currentPeriodEnd: new Date(next.end.getTime() - SUPPORT_DAYS * DAY_MS),
+          updatedAt: now,
+        })
+        .where(eq(memberEntitlement.id, next.id))
+      previous = next.end
+    }
   })
 }
 
