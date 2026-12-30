@@ -71,7 +71,7 @@ function notice(change: Record<string, unknown> = {}) {
     type: 'Donation',
     from_name: 'Ana',
     message: '',
-    amount: '5.00',
+    amount: '3.99',
     currency: 'EUR',
     email: `nadie-${randomUUID()}@torrentearcano.test`,
     kofi_transaction_id: ref,
@@ -180,9 +180,9 @@ describe('POST /api/apoyos/kofi', () => {
     expect((await rightsOf(id)).find(({ source }) => source === 'kofi')?.end).toEqual(after(40))
   })
 
-  it('con menos de 5 no da ni guarda nada', async () => {
+  it('con menos de 3,99 no da ni guarda nada', async () => {
     const { id, email } = await newMember()
-    const data = notice({ email, amount: '4.99' })
+    const data = notice({ email, amount: '3.98' })
 
     expect((await send(data)).status).toBe(200)
 
@@ -259,7 +259,7 @@ describe('un apoyo sin cuenta', () => {
 
     const waiting = await waitingPayments(db(), ADMIN)
     const found = waiting.find(({ ref }) => ref === data.kofi_transaction_id)
-    expect(found).toMatchObject({ source: 'kofi', name: 'Ana', amountCents: 500, currency: 'GBP' })
+    expect(found).toMatchObject({ source: 'kofi', name: 'Ana', amountCents: 399, currency: 'GBP' })
 
     await assignPayment(db(), ADMIN, { paymentId: found!.id, email: ` ${email} `, now: NOW })
     expect((await rightsOf(id)).map(({ end }) => end)).toEqual([after(30)])
@@ -436,7 +436,7 @@ it('«Descargar mis datos» lleva los apoyos y el código', async () => {
       {
         source: 'kofi',
         ref: data.kofi_transaction_id,
-        amountCents: 500,
+        amountCents: 399,
         currency: 'EUR',
         paidAt: NOW.toISOString(),
       },

@@ -10,9 +10,9 @@ export const supportStrings = {
     lapsed: 'Cómo volver a Premium',
     premium: 'Suma más días',
   } satisfies Record<MemberPlan, string>,
-  lead: 'Una donación a Torre en Ko-fi, desde 5 dólares o 5 euros, te da 30 días de Premium.',
+  lead: 'Una donación a Torre en Ko-fi, desde 3,99 dólares o euros, te da 30 días de Premium.',
   until: (end: Date) =>
-    `Tu Premium va hasta el ${day.format(end)}. Cada donación en Ko-fi, desde 5 dólares o 5 euros, suma 30 días más.`,
+    `Tu Premium va hasta el ${day.format(end)}. Cada donación en Ko-fi, desde 3,99 dólares o euros, suma 30 días más.`,
   code: 'Pega este código en el mensaje de tu donación, así sabemos que es tuya:',
   copy: 'Copiar',
   copyLabel: 'Copiar el código',

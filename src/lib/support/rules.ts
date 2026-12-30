@@ -7,8 +7,8 @@ export const SUPPORT_PLAN = 'apoyo'
 export const SUPPORT_DAYS = 30
 export const DAY_MS = 24 * 60 * 60 * 1000
 
-/** El mínimo de Ko-fi: 5 dólares o 5 euros. */
-export const MIN_CENTS = 500
+/** El mínimo de Ko-fi: 3,99 dólares o euros. */
+export const MIN_CENTS = 399
 const MIN_CURRENCIES = ['USD', 'EUR']
 
 /** Cuánto espera un pago de Ko-fi a que aparezca su cuenta. */
