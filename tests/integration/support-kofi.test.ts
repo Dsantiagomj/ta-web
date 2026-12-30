@@ -29,9 +29,11 @@ const ENV = { MEMBERS_ENABLED: '1', KOFI_WEBHOOK_TOKEN: TOKEN, BETTER_AUTH_SECRE
 const ADMIN = { role: 'admin' }
 
 const captured = vi.hoisted(() => [] as unknown[])
+const alerts = vi.hoisted(() => [] as string[])
 vi.mock('@sentry/nextjs', async (original) => ({
   ...(await original<object>()),
   captureException: (error: unknown) => captured.push(error),
+  captureMessage: (message: string) => alerts.push(message),
 }))
 
 let payload: Payload
@@ -201,6 +203,20 @@ describe('POST /api/apoyos/kofi', () => {
     expect(await rightsOf(id)).toEqual([])
   })
 
+  it('avisa de cada tipo de rechazo como mucho una vez por hora', async () => {
+    const wrong = notice({ verification_token: 'otro' })
+    // Mucho después que las demás pruebas, que también rechazan.
+    await send(wrong, { now: after(500) })
+    alerts.length = 0
+    await send(wrong, { now: after(501) })
+    await send(wrong, { now: after(501) })
+    await send('{no es json', { now: after(501) })
+    expect(alerts).toEqual([
+      'Un aviso de Ko-fi trae otro token: revisa KOFI_WEBHOOK_TOKEN',
+      'Un aviso de Ko-fi no se puede leer',
+    ])
+  })
+
   it('un cuerpo enorme es un 413', async () => {
     expect((await send(notice({ message: 'x'.repeat(70_000) }))).status).toBe(413)
   })
@@ -278,6 +294,9 @@ describe('un apoyo sin cuenta', () => {
       assignPayment(db(), ADMIN, { paymentId, email, now: after(91) }),
     ).rejects.toMatchObject({ code: 'not_found' })
     expect(await rightsOf(id)).toEqual([])
+    const shown = async (now: Date) =>
+      (await waitingPayments(db(), ADMIN, now)).some((payment) => payment.id === paymentId)
+    expect([await shown(after(89)), await shown(after(91))]).toEqual([true, false])
   })
 
   it('se borra a los 90 días, y uno ya dado se queda', async () => {
@@ -309,6 +328,18 @@ describe('al quitar un apoyo devuelto', () => {
 
     const left = (await rightsOf(id)).filter(({ status }) => status === 'active')
     expect(left.map(({ end }) => end)).toEqual([after(30), after(60)])
+  })
+
+  it('uno que se sumó a un Premium del panel, y no a él, conserva sus días', async () => {
+    const { id, email } = await newMember()
+    await send(notice({ email }))
+    await grantPremium(db(), ADMIN, { memberId: id, until: after(200), now: NOW })
+    await send(notice({ email }))
+    const [first] = await rightsOf(id)
+
+    await revokeEntitlement(db(), ADMIN, { entitlementId: first!.id, now: after(10) })
+
+    expect((await rightsOf(id)).map(({ end }) => end)).toEqual([after(30), after(200), after(230)])
   })
 
   it('uno que ya terminó no toca los demás, ni uno del panel', async () => {

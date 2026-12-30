@@ -9,7 +9,7 @@ import { randomInt } from 'node:crypto'
 import { and, asc, eq, gt, isNull, lt } from '@payloadcms/db-postgres/drizzle'
 
 import { deviceHmac } from '@/lib/members/devices'
-import { isPremium } from '@/lib/members/entitlements'
+import { premiumEndsAt } from '@/lib/members/entitlements'
 import {
   member,
   memberEntitlement,
@@ -77,16 +77,12 @@ async function give(tx: Tx, memberId: string, payment: Waiting, now: Date): Prom
     })
     .from(memberEntitlement)
     .where(eq(memberEntitlement.memberId, memberId))
-  const ends = rights
-    .filter((right) => isPremium([right], now))
-    .flatMap(({ currentPeriodEnd }) => currentPeriodEnd?.getTime() ?? [])
-  const current = ends.length > 0 ? new Date(Math.max(...ends)) : null
   await tx.insert(memberEntitlement).values({
     memberId,
     source: payment.source,
     plan: SUPPORT_PLAN,
     status: 'active',
-    currentPeriodEnd: supportEnd(current, now),
+    currentPeriodEnd: supportEnd(premiumEndsAt(rights, now), now),
     providerRef: payment.ref,
   })
   return true

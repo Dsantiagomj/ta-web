@@ -21,7 +21,7 @@ export function reachesMinimum(cents: number, currency: string): boolean | null 
 
 /**
  * Hasta cuándo da Premium un apoyo: 30 días más sobre el que ya tiene (`current`, su fin más
- * tardío si sigue vigente) o, sin Premium, desde que se da: antes no pudo usarlos.
+ * tardío) o, si no tiene o ese fin ya pasó, desde que se da: antes no pudo usarlos.
  */
 export const supportEnd = (current: Date | null, now: Date): Date =>
-  new Date((current ?? now).getTime() + SUPPORT_DAYS * DAY_MS)
+  new Date(Math.max(current?.getTime() ?? 0, now.getTime()) + SUPPORT_DAYS * DAY_MS)

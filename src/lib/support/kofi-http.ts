@@ -23,6 +23,31 @@ const digest = (value: string) => createHash('sha256').update(value).digest()
 const sameToken = (given: unknown, token: string) =>
   typeof given === 'string' && timingSafeEqual(digest(given), digest(token))
 
+const ALERT_EVERY_MS = 60 * 60_000
+const nextAlert = { 400: 0, 403: 0 }
+const REFUSED = {
+  400: 'Un aviso de Ko-fi no se puede leer',
+  403: 'Un aviso de Ko-fi trae otro token: revisa KOFI_WEBHOOK_TOKEN',
+}
+
+/**
+ * Rechaza un aviso. Con el token mal copiado o un formulario nuevo de Ko-fi se perderían todas las
+ * donaciones sin que nadie lo viera: Sentry lo sabe. Cualquiera puede llamar aquí, así que avisa
+ * como mucho una vez por hora y proceso, y la basura (400) no tapa un token equivocado (403).
+ */
+function refuse(status: 400 | 403, now: number): Response {
+  if (now >= nextAlert[status]) {
+    nextAlert[status] = now + ALERT_EVERY_MS
+    alertSentry({
+      message: REFUSED[status],
+      level: 'warning',
+      tags: { operation: 'support-kofi', status: String(status) },
+      fingerprint: ['support-kofi', 'refused', String(status)],
+    })
+  }
+  return reply(status)
+}
+
 function dataOf(body: string): Record<string, unknown> | null {
   try {
     const data: unknown = JSON.parse(new URLSearchParams(body).get('data') ?? '')
@@ -42,8 +67,9 @@ export async function handleKofiWebhook(
   const body = await readTextLimited(request, MAX_BODY_BYTES)
   if (body === null) return reply(413)
   const data = dataOf(body)
-  if (!data) return reply(400)
-  if (!sameToken(data.verification_token, token)) return reply(403)
+  const now = new Date((deps.now ?? Date.now)())
+  if (!data) return refuse(400, now.getTime())
+  if (!sameToken(data.verification_token, token)) return refuse(403, now.getTime())
 
   const notice = readKofi(data)
   if (notice.kind === 'ignored') return reply(200)
@@ -62,7 +88,6 @@ export async function handleKofiWebhook(
 
   try {
     const db = deps.db ?? (await memberDb())
-    const now = new Date((deps.now ?? Date.now)())
     const code = codeIn(notice.message)
     // En otra moneda decide el panel: ni se busca la cuenta ni se guarda de quién es.
     const memberId = reaches
