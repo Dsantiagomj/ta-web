@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { applyPremium } from '@/components/theme-picker/picker-ui'
 import { SHARED_UNTIL_KEY, STATE_KEY } from '@/lib/browser-storage/keys'
 import { joinAll } from '@/lib/checklists/progress/join'
+import { mergeProgress } from '@/lib/checklists/progress/merge'
 import { SHARED_FOR_ALL_UNTIL, sharedUntil } from '@/lib/checklists/progress/shared-until'
 import {
   PROGRESS_KEY,
@@ -142,6 +143,21 @@ describe('joinApart', () => {
       const reached = (from: Progress) => Object.entries(from.quests).map(([id, { o }]) => [id, o])
       expect(reached(readProgress(localStorage)), why).toEqual(reached(joinAll(p)))
     }
+  })
+
+  it('lo que la cuenta vuelve a traer después de juntarlo aquí no gana a lo que se marcó luego', () => {
+    const state = { v: 1, profile: 'p1', capturedAt: 200, leftOut: true }
+    localStorage.setItem(STATE_KEY, JSON.stringify(state))
+    const account = emptyProgress()
+    account.quests['7:10'] = { o: 'done', by: { c: 7, s: 'a' }, at: 300 }
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(account))
+    joinApart(localStorage)
+    const later = readProgress(localStorage)
+    later.quests['10'] = { o: 1, by: { c: 7, s: 'a' }, at: 500 }
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(mergeProgress(later, account)))
+    joinApart(localStorage)
+    expect(readProgress(localStorage).quests).toEqual({ 10: expect.objectContaining({ o: 1 }) })
+    expect(hasApart(localStorage)).toBe(false)
   })
 
   it('después de juntar no queda nada, aunque siga el rastro', () => {

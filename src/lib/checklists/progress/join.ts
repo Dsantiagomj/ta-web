@@ -15,15 +15,12 @@ const reach = ({ o }: QuestEntry) => (o === 'done' ? Number.MAX_SAFE_INTEGER : o
  * Nada lleva la hora de ahora: cada aparato junta lo suyo cuando se abre, y uno atrasado le ganaría a
  * lo que ya se desmarcó con Premium en otro. Lo juntado conserva la hora de su marca, que comparte con
  * su paso, y lo que se retira deja la suya más uno: salga de donde salga, da lo mismo.
- *
- * Con `kept` se junta solo en este navegador: ninguna hora la pasa, ni la de lo que se retira, que es lo
- * que haría salir algo hacia la cuenta (`captureUnsent`).
  */
-export function joinAll(p: Progress, kept = Infinity): Progress {
+export function joinAll(p: Progress): Progress {
   const next: Progress = { ...p, quests: { ...p.quests } }
   const retire = (key: string, { at }: QuestEntry) => {
     delete next.quests[key]
-    forget(next, 'quests', [key], Math.min(at + 1, kept))
+    forget(next, 'quests', [key], at + 1)
   }
   for (const [key, at] of Object.entries(p.gone?.quests ?? {})) {
     const [c, id] = key.split(':')
@@ -44,7 +41,7 @@ export function joinAll(p: Progress, kept = Infinity): Progress {
     const best = all.reduce((a, b) => ((reach(b) - reach(a) || b.at - a.at) > 0 ? b : a))
     // Una que llegó menos lejos no puede ganarle por más nueva al mezclar con otro aparato.
     const less = Math.max(...all.filter((entry) => reach(entry) < reach(best)).map(({ at }) => at))
-    const at = less >= best.at ? Math.max(best.at, Math.min(less + 1, kept)) : best.at
+    const at = less >= best.at ? less + 1 : best.at
     // Quitada con Premium después de esas marcas: sigue quitada.
     if ((ownEntry(p.gone?.quests, id) ?? 0) <= at) putEntry(next.quests, id, { ...best, at })
   }
