@@ -522,7 +522,7 @@ export const panelStrings = {
       title: 'Apoyos sin cuenta',
       intro:
         'Pagos de Ko-fi que dan 30 días de Premium y no sabemos de quién son, o en otra ' +
-        'moneda: comprueba que lleguen a 5 dólares o 5 euros. Escribe el correo de su cuenta para ' +
+        'moneda: comprueba que lleguen a 3,99 dólares o euros. Escribe el correo de su cuenta para ' +
         'dárselos. Si nadie los pide, se borran solos.',
       noName: 'Sin nombre',
       paidOn: (date: string) => `del ${date}`,
