@@ -42,10 +42,10 @@ sources:
     resource: repo://tests/unit/sentry-options.test.ts
   - id: openwiki-source-76c8c671f368baddd4f36987
     resource: repo://tests/unit/sentry-scrub.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Error monitoring with Sentry
@@ -104,7 +104,7 @@ Some Sentry issues are not code errors. `alertSentry` (`src/lib/monitoring/alert
 
 ## Build-time configuration
 
-`next.config.ts` wraps the config with `withSentryConfig`:
+`next.config.ts` wraps the config, already wrapped by `withPayload` and `panelThemeHints` (see [Security headers and CSP](security-headers-and-csp.md)), with `withSentryConfig`:
 
 - Source maps are uploaded only when `SENTRY_AUTH_TOKEN` is set at build time; otherwise `sourcemaps.disable` is true and the build never contacts Sentry. The token is an organization token set in both Railway environments (declared with `preserve()` in the IaC), so builds there upload source maps; production has done so since release `v0.1.1`.
 - `routeManifestInjection: false`: the route manifest only helps a browser SDK and would list `/admin`.

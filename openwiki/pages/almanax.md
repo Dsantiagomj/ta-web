@@ -1,30 +1,41 @@
 ---
 type: feature
 title: Almanax page
-description: How /almanax shows today's Almanax bonus and offering, the next days and a calendar, and how Premium adds a year-wide bonus search, an iCalendar download and an offerings shopping list that also opens over the game.
+description: How /almanax shows today's Almanax bonus and offering with the time left in the day, a calendar with an offerings shopping list and a year-wide bonus search with an iCalendar download, all free, and how Premium only adds the list's «Encima del juego» window.
 tags: [almanax, frontend, premium, game-data, caching, overlay]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
 sources:
   - id: openwiki-source-76377707736a6b735d206292
     resource: repo://src/app/(frontend)/almanax/%5B%5B...ruta%5D%5D/page.tsx
+  - id: openwiki-source-3553a13f167cf3065594b904
+    resource: repo://src/app/(frontend)/api/almanax/anio/route.ts
   - id: openwiki-source-f8bcd3608334f4925339e321
     resource: repo://src/collections/AlmanaxDays.ts
+  - id: openwiki-source-4f2e53306895c158accd92ec
+    resource: repo://src/collections/revalidate-guides.ts
+  - id: openwiki-source-7996ec22658eda9f56e145f1
+    resource: repo://src/components/almanax/AlmanaxPage.tsx
   - id: openwiki-source-f427939fe4339d29ab46226b
     resource: repo://src/components/almanax/AlmanaxWindow.tsx
   - id: openwiki-source-836c120e6c724b820acb89fc
     resource: repo://src/components/almanax/BonusSearch.tsx
+  - id: openwiki-source-c079a5e52b0a154cc94f600f
+    resource: repo://src/components/almanax/ListOverlay.tsx
   - id: openwiki-source-f4aed7420548564e1b9d90ba
     resource: repo://src/components/almanax/MonthsSlot.tsx
+  - id: openwiki-source-4829870c21c7b214e4fc30a3
+    resource: repo://src/components/almanax/near.ts
   - id: openwiki-source-a23508d8097ec4670158d7fd
     resource: repo://src/components/almanax/plan-store.ts
   - id: openwiki-source-d07a1f5bd4a95117a0cbfc47
     resource: repo://src/components/almanax/Planner.tsx
+  - id: openwiki-source-4d3259c2cbb96c16db5187ac
+    resource: repo://src/components/almanax/use-premium.ts
   - id: openwiki-source-77e91d7b00b52aa15b551348
     resource: repo://src/components/almanax/use-today.ts
   - id: openwiki-source-296ffa65f81a0eec59b33856
     resource: repo://src/lib/almanax/bonus-groups.ts
+  - id: openwiki-source-99f6c9296aff47489c0b72ec
+    resource: repo://src/lib/almanax/cache.ts
   - id: openwiki-source-af49538c80ee37a38fd7a6b2
     resource: repo://src/lib/almanax/calendar-file.ts
   - id: openwiki-source-bf3753c61b38972c1a3568b2
@@ -37,8 +48,6 @@ sources:
     resource: repo://src/lib/almanax/queries.ts
   - id: openwiki-source-fcf535247f9a4d3df46d52ad
     resource: repo://src/lib/almanax/search.ts
-  - id: openwiki-source-6d35c733b067af0613b4fb35
-    resource: repo://src/lib/almanax/year-http.ts
   - id: openwiki-source-cd68f47997acfc55a73997fc
     resource: repo://src/lib/dofusdb/refresh-almanax.ts
   - id: openwiki-source-09d6fe64c97ce6ea0a1d16e8
@@ -63,12 +72,15 @@ sources:
     resource: repo://tests/unit/almanax-search.test.ts
   - id: openwiki-source-45911cb1501e3318a3f2e315
     resource: repo://tests/unit/almanax.test.ts
-generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Almanax page
 
-`/almanax` is a public page about the Dofus Almanax: each day has a bonus (with a type such as experience or loot) and an offering, an item to hand to Ontoral Zo at the sanctuary. The page shows today's day, the next seven days and a month calendar to everyone; Premium members add a search over the whole year and a shopping list of offerings. The design spec lives in `docs/agents/design/almanax.md`.
+`/almanax` is a public page about the Dofus Almanax: each day has a bonus (with a type such as experience or loot) and an offering, an item to hand to Ontoral Zo at the sanctuary. The page shows today's day with a countdown to the next change, a month calendar beside a shopping list of offerings, and a search over the whole year. Since 2026-12-29 all of it is free and needs no account; the only Premium part is the list's «Encima del juego» window. The menu has its own Almanax section, whose header scene shows today's offering and the next four days (see [Site header, footer and search](../frontend/site-shell-and-search.md)). The design spec lives in `docs/agents/design/almanax.md`.
 
 ## The Almanax day is Paris time
 
@@ -86,8 +98,9 @@ The days come from the weekly game-data refresh (see [DofusDB refresh](../data/d
 
 - `dayView` turns a document into an `AlmanaxDay` (`src/lib/almanax/types.ts`), dropping days whose item is missing or hidden by Torre and using the corrected item name and image. The bonus is sorted into one of `BONUS_GROUPS` (`bonus-groups.ts`): experience, loot, challenges, gathering, professions, quests, breeding, Kolossium or special, matched on the type name first and then, for some groups, on the bonus text.
 - `loadAlmanax` serves the page: from today to the end of the current month's calendar plus seven spare days, and the last known date. It is cached through `unstable_cache` plus `keyedRead`/`sharedRead` ([cache revalidation](../architecture/cache-revalidation.md)) with a revalidate of one hour or the seconds left until the next Paris midnight, whichever is smaller.
+- Every read carries the `almanax` tag (`ALMANAX_TAG`, `src/lib/almanax/cache.ts`). `revalidate-guides.ts` expires it with the other game data, so the panel's «Traer ahora» refresh and a Torre correction to an offering's item show at once.
 - `loadAlmanaxMonth` (one-hour revalidate) serves a month; `knownMonth` only accepts the previous month through twelve months ahead.
-- `loadAlmanaxYear` reads today plus 366 days, for the Premium search.
+- `loadAlmanaxYear` reads today plus 366 days, for the bonus search.
 
 ## Route and APIs
 
@@ -96,41 +109,41 @@ The days come from the weekly game-data refresh (see [DofusDB refresh](../data/d
 | Route | Handler | Behaviour |
 | --- | --- | --- |
 | `GET /api/almanax/<YYYY-MM>` | `handleAlmanaxMonth` (`http.ts`) | 404 for a malformed or out-of-range month without touching the database; otherwise `{days}` with `Cache-Control: public, max-age=300, s-maxage=3600` |
-| `GET /api/almanax/anio` | `handleAlmanaxYear` (`year-http.ts`) | `memberRoute` with `{premium: true}`: 401 without a session, 403 without Premium, otherwise the year |
+| `GET /api/almanax/anio` | `handleAlmanaxYear` (`http.ts`) | The year for anyone, without a session check, with the same public cache header; the search drops a day that has already passed from a cached copy |
 
 ## Page composition
 
-`AlmanaxPage` is a server component: it renders today, the next days and, when a last date exists, the current month calendar (`CalendarMonth`) painted on the server. When there is no data it says «El Almanax de hoy no está disponible ahora mismo.» and shows neither the next days nor the calendar. The bonus finder only renders when the Premium planner is open (`plannerOpen(process.env)`), with an `exampleSearch` built from the page's days.
+`AlmanaxPage` is a server component marked as the Almanax section (`pageSection('almanax')`): it renders today (bonus, offering, the sanctuary art and a link down to the bonus search) and, when a last date exists, the current month calendar (`CalendarMonth`) painted on the server with a placeholder for the offerings list (its title and hint, `aria-busy`). When there is no data it says «El Almanax de hoy no está disponible ahora mismo.» and shows neither the calendar nor the search. `Clock` shows how much of the Paris day is left, in the visitor's own time, and tomorrow's bonus.
 
 `AlmanaxView` is the client island. Two hooks keep it right after the HTML was cached:
 
 - `useToday` re-renders at the next Paris day start and on `visibilitychange`, so a copy of yesterday's page moves to today; if the device clock gives a day that is not among the page's days, it keeps the page's day.
-- `usePremium` reads `/api/me` and falls back to the `html[data-premium]` attribute; the page CSS reads the same attribute so the Premium order (calendar months before the search) is right before hydration. A 401 or 403 from the year API sets it back to free.
+- `usePremium` reads `/api/me` only to decide whether the list shows its «Encima del juego» button; the `html[data-premium]` hint is not enough, since anyone can write it.
 
-`MonthsSlot` loads the rest lazily: `Months` (free) or `Planner` (Premium) is imported on the first scroll, a click in the slot or a day opened from the hash; a failed import retries on the next trigger, and presses made while loading are replayed (`press-again.ts`). Without Premium, the finder is an invitation with an example search over real days; `exampleSearch` tries a few words and needs one that appears on three or more days.
+`MonthsSlot` loads the rest lazily: `Planner` (the calendar that answers, the offerings list and a day's window) is imported when the calendar comes into view (`whenNear` in `near.ts`, an `IntersectionObserver` that waits until the slot is a quarter up the screen), on the first scroll, a click in the slot or a day opened from the hash; a failed import retries on the next trigger, and presses made while loading are replayed (`press-again.ts`). `BonusFinder` renders the search's title and imports `BonusSearch` when the section comes within 600 px. A day's window says when a known month has no data for that day, without offering a retry that would bring nothing.
 
-## Premium bonus search and calendar file
+## Bonus search and calendar file
 
-With Premium, `BonusFinder` lazy-loads `BonusSearch`, which fetches the year once. `searchDays` (`src/lib/almanax/search.ts`) folds accents and case and requires every word to appear in the type, the bonus or the item, combined with a group pill; with no query, `nextOfEach` shows the next day of each type. Results come nine at a time. `calendar-file.ts` builds an RFC 5545 file of the found days: each event runs from Paris midnight to midnight, is transparent (it does not block time), has no alarm, uses the UID `almanax-<date>@torrentearcano.com`, names the offering at the sanctuary coordinates (`sanctuary.ts`) and folds lines at 75 bytes.
+`BonusSearch` fetches the year once from `GET /api/almanax/anio`, for anyone. `searchDays` (`src/lib/almanax/search.ts`) folds accents and case and requires every word to appear in the type, the bonus or the item, combined with a group pill; with no query, `nextOfEach` shows the next day of each type. Results come nine at a time. `calendar-file.ts` builds an RFC 5545 file of the found days: each event runs from Paris midnight to midnight, is transparent (it does not block time), has no alarm, uses the UID `almanax-<date>@torrentearcano.com`, names the offering at the sanctuary coordinates (`sanctuary.ts`) and folds lines at 75 bytes.
 
-## Premium offerings list
+## Offerings list
 
-`Planner` adds a shopping list of offerings to the calendar. The rules live in `src/lib/almanax/plan.ts`:
+`Planner` adds a shopping list of offerings to the calendar, for everyone. The rules live in `src/lib/almanax/plan.ts`:
 
 - Ranges: today, 7 days or 30 days, or days picked on the calendar (sorted, past days dropped). The default plan is 7 days, one character, count 1.
-- Modes: «Un personaje» (one each), «Un servidor» (one per account character on the chosen server, or one when none has a server; the default character's server comes first) and «Otra cantidad» (a free count up to 999).
+- Modes: «Un personaje» (one each), «Un servidor» (one per account character on the chosen server, or one when none has a server; the default character's server comes first; signed out, it says so and links to `/entrar`) and «Otra cantidad» (a free count up to 999).
 - `offeringsOf` sums quantities per item in order of first need; `planOf` sanitizes a stored plan value by value.
 
 `plan-store.ts` keeps the plan in `localStorage` under `ta-web:almanax`, keeps an in-memory copy when the write fails and syncs tabs through the `storage` event. The key is cleared at sign-out ([progress sync](../members/progress-sync.md)) and listed in the privacy and cookies texts (`src/lib/legal-texts/almanax.ts`). `use-shopping-list.ts` reads the account's characters from `/api/me` and loads missing months on demand through `use-days.ts`, with a retry when a month fails.
 
-The same list opens over the game: the «Encima del juego» button of `useOverlayWindow` loads `AlmanaxWindow` on demand, where each row copies the item name, the days are chosen in the settings panel and the window can be minimized. See [compact mode and overlay](../frontend/compact-mode-and-overlay.md). Both lists share the store, so a change shows in both.
+With Premium the same list opens over the game: `Planner` imports `ListOverlay` only for a Premium member, whose «Encima del juego» button (`useOverlayWindow`) loads `AlmanaxWindow` when the pointer comes near, where each row copies the item name, the days are chosen in the settings panel and the window can be minimized. See [compact mode and overlay](../frontend/compact-mode-and-overlay.md). Both lists share the store, so a change shows in both.
 
 ## Budgets and Premium
 
-`/almanax` is in the Lighthouse list and its JavaScript sits just under the index budget; measure with `LHCI_SHARD=11/11 pnpm test:lhci` ([performance budgets](../testing/performance-budgets.md)). The Premium comparison lists the bonus search and the offerings list ([Premium and billing](../members/premium-and-billing.md)).
+`/almanax` is in the Lighthouse list and its JavaScript sits just under the index budget; measure with `LHCI_SHARD=11/11 pnpm test:lhci` ([performance budgets](../testing/performance-budgets.md)). `/premium` lists the Almanax, with its bonus search and offerings list, among what every account gets, and names the offerings list inside the Premium window over the game ([Premium and billing](../members/premium-and-billing.md)), and the list's row in the privacy and cookies texts no longer says Premium.
 
 ## Tests
 
-- Unit: `almanax.test.ts` (Paris day, calendar, bonus groups), `almanax-search.test.ts` (search, example, iCalendar), `almanax-plan.test.ts`, `almanax-http.test.ts`, `almanax-page.test.tsx` (today, midnight change, wrong clock, no data, copying, lazy months), `almanax-finder.test.tsx`, `almanax-planner.test.tsx` and `dofusdude-almanax.test.ts`.
+- Unit: `almanax.test.ts` (Paris day, calendar, bonus groups), `almanax-search.test.ts` (search, iCalendar), `almanax-plan.test.ts`, `almanax-http.test.ts` (both APIs public and CDN-cached), `almanax-page.test.tsx` (today, midnight change, wrong clock, no data, copying, the calendar that answers loading when seen with the list beside it, a day without data, no Premium wording), `almanax-finder.test.tsx` (loaded when near without asking for the account, next of each type, search, «Ver más días», the calendar file, a failed year), `almanax-planner.test.tsx` (the three counting modes, signed out, no window without Premium, the `data-premium` hint not enough), `header-almanax.test.tsx` and `dofusdude-almanax.test.ts`.
 - Integration: `almanax-queries.test.ts` and `refresh-almanax.test.ts` (idempotent upsert, no deletes, skipped items, no API writes).
-- E2E: `cuentas-almanax.spec.ts` covers the Premium finder, the free invitation with the year API refused, and the signed-out JavaScript budget.
+- E2E: `cuentas-almanax.spec.ts` covers, signed out, the header link to the finder, which searches, filters and downloads, and the JavaScript budget with the calendar answering once reached.

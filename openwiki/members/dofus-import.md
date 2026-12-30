@@ -3,9 +3,6 @@ type: feature
 title: Import from Dofus screenshots
 description: The Premium /cuenta/importar flow that reads screenshots of the game's Quests and Achievements windows in the member's browser with Tesseract, matches the text against the quest and achievement catalog, works out which quests are done and why, and saves them on a character as one undoable progress import.
 tags: [members, premium, import, ocr, tesseract, progress, quests]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-28T09:00:29.921Z
 sources:
   - id: openwiki-source-50a18d054b596a7ed0eeffb0
     resource: repo://next.config.ts
@@ -13,10 +10,20 @@ sources:
     resource: repo://src/app/(frontend)/cuenta/bienvenida/page.tsx
   - id: openwiki-source-9a16274111ee656fb3ed5c25
     resource: repo://src/app/(frontend)/cuenta/importar/page.tsx
+  - id: openwiki-source-2cdb32ec25c21d612cfa35c0
+    resource: repo://src/components/dofus-import/character-choices.ts
+  - id: openwiki-source-8b823d89d07c9cc8a8d0105f
+    resource: repo://src/components/dofus-import/CharacterPick.tsx
   - id: openwiki-source-45cd1e39f03d3657e4b16552
     resource: repo://src/components/dofus-import/Importer.tsx
   - id: openwiki-source-3bcc1c4d811e0e9f35d57f38
     resource: repo://src/components/dofus-import/MemberImporter.tsx
+  - id: openwiki-source-4df402e929a999370ce43a97
+    resource: repo://src/components/dofus-import/SidePanel.tsx
+  - id: openwiki-source-8d8ebab25f2ea3d00bee6406
+    resource: repo://src/components/dofus-import/use-dropped-images.ts
+  - id: openwiki-source-2d32da6cd6fc0bb43bf5bed1
+    resource: repo://src/components/dofus-import/ZoneDialog.tsx
   - id: openwiki-source-42afc35631de6c3ff1d4fb65
     resource: repo://src/components/members/personaje/ImportOffer.tsx
   - id: openwiki-source-786b483e165fa4b8e24e0b64
@@ -53,13 +60,18 @@ sources:
     resource: repo://tests/unit/dofus-import-assets.test.ts
   - id: openwiki-source-9b47cdfb8439292d9677d004
     resource: repo://tests/unit/dofus-import-captures.test.ts
+  - id: openwiki-source-95cf725efa2b45df1f43ac23
+    resource: repo://tests/unit/dofus-import-characters.test.ts
   - id: openwiki-source-febeb17e0119380788f50690
     resource: repo://tests/unit/dofus-import-read.test.ts
   - id: openwiki-source-b792a7ea9c2ff0113d5352e5
     resource: repo://tests/unit/dofus-import-save.test.ts
   - id: openwiki-source-9d3b9bf5c57ac74f528687f4
     resource: repo://tests/unit/dofus-import-view.test.ts
-generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Import from Dofus screenshots
@@ -70,12 +82,23 @@ generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 
 `/cuenta/importar` (`src/app/(frontend)/cuenta/importar/page.tsx`) is dynamic and needs a member (`requireMember`, which sends a visitor to sign in and back with the same `personaje` and `next`). A member without a character is first sent to the welcome page to create one (`welcomeHref`), and comes back afterwards. Two query parameters shape it: `personaje`, the character to import into (set when arriving from the welcome offer), and `next`, where to go when done (validated with `safeNextPath`); the back link reads «Más tarde» with a `next` and goes to `/cuenta/personaje` without one.
 
-Only Premium gets the tool. For Premium the server reads the reading catalog (`readReadingData`) and renders `MemberImporter`, which loads the `Importer` island with `lazy()` in its own chunk, like the planner. Without Premium neither the catalog nor the island travel: the page shows a `PremiumLock` slot («Importar tu progreso desde Dofus es de Premium.») and `HowTo`, the instructions for taking the screenshots. The E2E test checks that a free member downloads neither.
+Only Premium gets the tool. For Premium the server reads the reading catalog (`readReadingData`) and renders `MemberImporter`, which loads the `Importer` island with `lazy()` in its own chunk, like the planner, with the member's writable characters. Without Premium neither the catalog nor the island travel: the page shows the same scene with the map dormant (`WorldMap` in its `start` phase, the chosen or first character standing on it), a `PremiumLock` slot («Importar tu progreso desde Dofus es de Premium.») beside it and `HowTo`, the instructions for taking the screenshots, drawn with the game's windows rather than a player's capture. The E2E test checks that a free member downloads neither.
+
+### The island and its night map
+
+`Importer` (`src/components/dofus-import/Importer.tsx`) is one scene: a side panel next to the night world map, then what goes below it. Its phase follows from the captures: `start` with none, `reading` while any is pending, `review` once all are read, `done` after a save.
+
+- **Side panel** (`SidePanel.tsx`). `StartPanel` says what the tool does, to whom it imports (`CharacterPick`) and offers the button that opens the file picker. While reading and reviewing, `CountPanel` counts what was found for the target character, with a change button when there are two or more. After the save, `DonePanel` takes over (see Saving).
+- **Map.** `WorldMap` (`world/`) lights up a zone (a quest group's outline in `zones.ts`) as its quests are read, under a night veil drawn on a canvas (`fog.ts`; without 2D canvas the map shows without it). While reading, the camera goes to the zone of the last capture that lit something (`zoneOfRead`); pressing a zone opens `ZoneDialog` with its quests, each a `QuestCheck` (box, reason and level) the member can untick. The map itself is described in [World map and routes](../frontend/world-map-and-routes.md).
+- **Adding screenshots.** The hidden file input takes PNG, JPEG and WebP, and choosing the same image again warns again. `useDroppedImages` takes images pasted with Ctrl V or dropped anywhere on the page and tells the map when something is being dragged over it. A toast reports repeated captures or files that are not images. Adding after a save starts a new import.
+- **Below the map.** `CaptureList` shows the captures in a row, each with what was read from it, and lets the member remove one, retry it, accept a question or start over. `ImportResult` (from `resultView`, `result-view.ts`) lists what to review, what is still missing and every quest by zone; a group opens the same dialog.
+- **Bar.** A fixed bar reads «Se guardará en [personaje]» (or the error) with the save button, disabled while reading, while saving or with nothing to mark.
+
 
 Two entry points lead here (see [Characters](characters.md)):
 
-- the Personaje tab's `ImportsSection` shows, once a character exists, a row with an «Importar» link for Premium or a lock for a free member;
-- right after a Premium member creates the first character, `afterFirstCharacter` (`src/lib/members/client/character.ts`) sends them to `/cuenta/bienvenida?importar=<id>&next=…`, where `ImportOffer` asks «¿Ya tienes misiones hechas?» with «Importar desde Dofus» (`importHref(id, next)`) and «Más tarde». The welcome page shows the offer only for that new character and only with Premium; otherwise it goes straight to `next`.
+- the Personaje tab's `ImportsSection` shows, once a character exists, an «Importar desde Dofus» card with a link for Premium or a lock for a free member;
+- right after a Premium member creates the first character, `afterFirstCharacter` (`src/lib/members/client/character.ts`) sends them to `/cuenta/bienvenida?importar=<id>&next=…`, where `ImportOffer` asks «¿Ya tienes misiones hechas?» over the new character standing in its welcome room (`WelcomeRoom`, in the member's theme), with «Importar desde Dofus» (`importHref(id, next)`) and «Más tarde». The welcome page shows the offer only for that new character and only with Premium; otherwise it goes straight to `next`.
 
 ## The reading catalog
 
@@ -110,15 +133,17 @@ The member's manual choices win over everything: an unticked quest is kept apart
 
 ## Saving
 
-`CharacterPick` chooses the character among the member's writable ones (read-only characters are left out by the page): the one passed in `personaje`, else the browser's active character, else the default, else the first. `saveQuests` (`src/lib/dofus-import/client/save.ts`) first pulls that character's entries, keeps the quests already done as they are (with their date and the checklist that marked them) and builds one `{ o: 'done' }` entry per new quest at the server's time. Nothing to write means no import is created. Otherwise it opens an import (`startImport`) and uploads the entries (`uploadImport`) from `src/lib/progress-sync/imports.ts`. When the upload fails part way it returns an `unfinished` record, and a retry on the same character continues in that import; a quest uploaded by the failed attempt and unticked before the retry goes back to how it was before, if nobody touched it since. Errors are told apart: session expired, read-only character, character full, or a generic failure.
+The target is a character among the member's writable ones (read-only characters are left out by the page): the one picked or passed in `personaje`, else the browser's active character, else the default, else the first. `CharacterPick` names it when there is only one; otherwise it shows the chosen one with the recently used ones, as many as fit in a group (`choicesFor`, `character-choices.ts`), and a search for the rest. `saveQuests` (`src/lib/dofus-import/client/save.ts`) first pulls that character's entries, keeps the quests already done as they are (with their date and the checklist that marked them) and builds one `{ o: 'done' }` entry per new quest at the server's time. Nothing to write means no import is created. Otherwise it opens an import (`startImport`) and uploads the entries (`uploadImport`) from `src/lib/progress-sync/imports.ts`. When the upload fails part way it returns an `unfinished` record, and a retry on the same character continues in that import; a quest uploaded by the failed attempt and unticked before the retry goes back to how it was before, if nobody touched it since. Errors are told apart: session expired, read-only character, character full, or a generic failure.
 
-After a save that changed something, `pullIfBound` pulls the character again when it is the one this browser is bound to, so open checklists show the marks. The done dialog says how many quests were marked and how many were already done, reminds that the import can be undone from Personajes, and offers to import more or to continue to `next` (or to Personajes).
+After a save that changed something, `pullIfBound` pulls the character again when it is the one this browser is bound to, so open checklists show the marks. `DonePanel` then says how many quests were marked and how many were already done, reminds that the import can be undone from Personajes, and offers to import more or to continue to `next` (or to Personajes).
 
 ## Tests
 
 - `tests/unit/dofus-import-read.test.ts`: names matched despite a wrong letter and never invented; finished quests read with their level and the total; «En proceso» refused; the question when the tab is not visible; two quests with the same name told apart by group; the tracker ignored; a half name left to review or unnamed, never sure; only green achievements counted; the account view refused; a «MISIONES» category at 100 % complete while another with the same name is not.
 - `tests/unit/dofus-import-captures.test.ts`: the queue reads in order, one per reader and two with two readers; no repeated capture or non-image; one failure does not stop the others; a reader that fails to load fails the waiting captures and is requested again; removing frees the image; closing frees the reader; which captures count.
 - `tests/unit/dofus-import-view.test.ts`: what each capture says and asks; the result's groups, reasons, unticked quests and missing counts.
+- `tests/unit/dofus-import-map.test.ts`: the zones are game quest groups, one zone each, inside the map, with names that fit; `zoneStates` counting what was marked of what the game calls finished and never complete without the game's count; the dark, half and lit light; the zone of a capture by most of its quests (by the achieved ones' quests for achievements); the marks placed without overlap; the camera never showing beyond the map.
+- `tests/unit/dofus-import-characters.test.ts`: `choicesFor` showing everyone when they fit in a group, the active, the default and the recent ones out of 99, a searched and chosen one always shown without moving the others, and the search by name, class and server with its count.
 - `tests/unit/dofus-import-save.test.ts`: the missing quests uploaded in one import at the server's time; no empty import; a retry continuing the unfinished import and restoring what was unticked; the import kept open when the session expires; the error statuses.
 - `tests/unit/dofus-import-assets.test.ts`: the reader files are the installed package's, in the version folder only, with the Spanish «best» integer model, cached for good.
 - `tests/integration/dofus-import-queries.test.ts`: the catalog's quests with the game's name, group, level and prerequisites, and the quest achievements with their non-alternative quests and required achievements.

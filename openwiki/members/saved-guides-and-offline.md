@@ -26,6 +26,8 @@ sources:
     resource: repo://src/components/offline/SaveGuide.tsx
   - id: openwiki-source-0ebfb54fe4d367f0fc663c82
     resource: repo://src/components/site/AccountButton.tsx
+  - id: openwiki-source-738b01d429ce8e1ea56b00df
+    resource: repo://src/components/site/AccountMenu.tsx
   - id: openwiki-source-43a7e5a3bc1475d9018ffb02
     resource: repo://src/components/site/use-account-start.ts
   - id: openwiki-source-89adbedeb13374903e7f2cfe
@@ -54,10 +56,10 @@ sources:
     resource: repo://src/lib/saved-guides/http.ts
   - id: openwiki-source-8e3281e24ef5c9bb646bbcf3
     resource: repo://src/lib/saved-guides/store.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Saved guides and offline copies
@@ -94,7 +96,7 @@ Saving is Premium; listing and removing are not, so the list stays in the accoun
 
 The alert shows in three places:
 
-- **Account menu**: `AccountButton` shows a dot on its button and next to «Guías guardadas» when any saved guide is `updated`: it takes that from `saved.updated` in `/api/me` (`savedGuidesNews`, Premium only) and lets the offline snapshot's list correct it once a page has fetched the list (see [Site shell and search](../frontend/site-shell-and-search.md)).
+- **Account menu**: `AccountButton` shows a dot on its button (and names it in the button's label) and the account scene marks the «Guías guardadas» place with «Hay cambios» when any saved guide is `updated`: it takes that from `saved.updated` in `/api/me` (`savedGuidesNews`, Premium only) and lets the offline snapshot's list correct it once a page has fetched the list (see [Site shell and search](../frontend/site-shell-and-search.md)).
 - **`/guardadas`**: updated guides come first with an «Actualizada» tag.
 - **The guide**: below the Save button, «Torre actualizó esta guía el …, después de tu última visita» with the note if Torre wrote one. Seeing it posts `/visto` and asks for a new sync so the dot turns off; the note stays until the member leaves the page.
 

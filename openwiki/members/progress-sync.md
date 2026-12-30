@@ -48,6 +48,8 @@ sources:
     resource: repo://src/lib/progress-sync/guest.ts
   - id: openwiki-source-14d6bf512c63057109c6b51a
     resource: repo://src/lib/progress-sync/import.ts
+  - id: openwiki-source-7ae5073298a2c7e165ccb1c2
+    resource: repo://src/lib/progress-sync/join.ts
   - id: openwiki-source-5955129fd3df25ca432ef8fb
     resource: repo://src/lib/progress-sync/offer.ts
   - id: openwiki-source-0c5eef1ad149f09bd958c5bd
@@ -62,14 +64,16 @@ sources:
     resource: repo://src/lib/progress-sync/sync.ts
   - id: openwiki-source-544536f9856409f78f6fe047
     resource: repo://src/lib/progress-sync/transport.ts
+  - id: openwiki-source-7291d1d08650f0713e97d244
+    resource: repo://src/lib/progress-sync/when-apart.ts
   - id: openwiki-source-50a7629935f98d2467da444d
     resource: repo://tests/integration/member-progress-imports.test.ts
   - id: openwiki-source-5af8c64c4d5681273193dfa3
     resource: repo://tests/unit/progress-sync-full.test.ts
-generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Account progress sync
@@ -152,9 +156,13 @@ Nothing here loads for visitors. `AccountButton` exists only with a session (see
   - A 401 or any other status stops the syncer with the queue intact.
 - **Pull**: it fetches everything at start and changes since the last pull (minus five minutes, to tolerate clock skew) when the tab becomes visible or the network returns. It merges with `mergeProgress` and writes back only if something changed, inside `commitProgress`, so the store tells the tab's islands once (the `ta:progreso` event) when the write is done. If the bound profile changed while the pull was in flight (another tab switched character without stopping this syncer), the answer is dropped and the pull reports `stopped`, so one character's marks never land in another's progress.
 
+## Checklists kept apart
+
+Without Premium each checklist keeps its own quest marks after the sharing date, under keys `<checklist ID>:<quest>` (see [Checklist progress](../checklists/progress.md#each-checklist-apart-joined-with-premium)). They travel like any quest entry: the server's key check strips a leading `<digits>:` before `isQuestId` (`src/lib/members/progress.ts`). For a Premium session `useAccountStart` also runs `joinWhenApart` (`src/lib/progress-sync/when-apart.ts`), which looks for such a key in `ta-web:progress` at once and on every progress, `storage` and `pageshow` event, and only then imports `joinApart` (`src/lib/progress-sync/join.ts`). `joinApart` does nothing until a profile is bound (the import dialog decides first); otherwise it applies `joinAll` through a progress view and queues the changed entries itself, because they keep their old times and `captureUnsent` would take them as already sent. Repeating it with nothing new writes nothing. The import dialog counts each checklist's percentage with `sharedUntil()` and also counts that checklist's own prefixed keys.
+
 ## First sign-in import
 
-On every start the syncer also writes the account's characters and the active one to `ta-web:character` for the islands (see [Characters](characters.md)). A character of the same account already bound in this browser (chosen in the switcher) stays bound. The first time a profile signs in on a browser (the state does not name it or any of the account's characters), `startProgressSync` sends and fetches nothing until the member decides. A queue bound to another profile is cleared, never uploaded to this account.
+On every start the syncer also writes the account's characters and the active one to `ta-web:character` for the islands, with a `photo` flag when `/api/me` says the account uploaded a picture (see [Characters](characters.md)). A character of the same account already bound in this browser (chosen in the switcher) stays bound. The first time a profile signs in on a browser (the state does not name it or any of the account's characters), `startProgressSync` sends and fetches nothing until the member decides. A queue bound to another profile is cleared, never uploaded to this account.
 
 The import is offered once per account (UX-01). Answering the dialog either way calls `markImportOffered` (`src/lib/progress-sync/offer.ts`), a fire-and-forget `POST /api/progress/import-offer` that inserts the member's `member_import_offer` row once (same guards as the progress POST, answering 204), and `/api/me` reports `importOffered` from then on (see [Member accounts and sign-in](accounts-and-auth.md)). When `/api/me` already says `importOffered`, a new browser does not offer or upload its progress: `stashGuest` (`src/lib/progress-sync/guest.ts`) moves it to `ta-web:progress-guest` (merging with an older stash, keeping the legacy `migrated` flag), empties `ta-web:progress`, binds the profile, tells the tab's islands once so they drop what they read, and the character's progress is pulled clean. If the browser cannot store the stash, the dialog is offered as on a first sign-in. The stash can later be imported from `/cuenta/personaje` (`readGuest`, `settleGuest`, which merges it into the local progress when it went to this browser's character), and sign-out hands it back to the browser (`restoreGuest`).
 
@@ -183,7 +191,7 @@ The switch runs through `whileChanging` in `start.ts`, and sign-out waits for it
 2. With `leftOut`, it asks whether to import the rest, discard it, or cancel the sign-out. Importing the rest starts an undoable import batch first (reused by a retry of the same sign-out); with an expired session or a read-only character it signs out without sending or clearing, and if the batch cannot start it stays signed in.
 3. It runs `sendAll`: it captures unsent marks and flushes, up to three rounds, including what did not fit in the queue, until the account has everything (`all`).
 4. Only then does it stop the syncer and remove the progress, queue, state, lock, `ta-web:character` and recent-characters keys, then hand any stash in `ta-web:progress-guest` back to `ta-web:progress`, since it never belonged to the account. If the send fails for network, server or rate-limit reasons, it returns `false` and the button stays signed in. If the session had already expired (401), it signs out without clearing progress, so progress that exists only here is not lost.
-5. Whenever the member does sign out, even with an expired session, `forgetAccountTraces` (`src/lib/progress-sync/account-traces.ts`) also removes what the account leaves besides progress: the resume record, the checklist settings (`ta-web:checklist-settings`), the «Encima del juego» keys (`ta-encima…`), the Almanax offering list (`ta-web:almanax`, see [Almanax](../pages/almanax.md)), the board's keys (`ta-web:tablero-…`, prefix in `src/lib/browser-storage/board-keys.ts`) with their half-written drafts, the email waiting for verification in `sessionStorage` and this device's offline guides. It never throws, so blocked storage does not block the sign-out.
+5. Whenever the member does sign out, even with an expired session, `forgetAccountTraces` (`src/lib/progress-sync/account-traces.ts`) also removes what the account leaves besides progress: the resume record, the checklist settings (`ta-web:checklist-settings`), the «Encima del juego» keys (`ta-encima…`), the Almanax offering list (`ta-web:almanax`, see [Almanax](../pages/almanax.md)), the board's keys (`ta-web:tablero-…`, prefix in `src/lib/browser-storage/board-keys.ts`) with their half-written drafts, the email waiting for verification in `sessionStorage`, the date the account stopped sharing checklists (`ta-web:compartidas-hasta`) and this device's offline guides. It never throws, so blocked storage does not block the sign-out.
 
 `clearLocalProgress` is the other exit: after the account is deleted it stops the syncer and removes the same keys without sending anything, plus the planner state of the account's characters (`ta-web:planner:<id>` for the characters in `ta-web:character`, the bound one and those `/api/me` still lists, never the loose key or another account's) and the account traces, because there is no account left to send to and the next person on the browser must not see the deleted account's progress (see [Member screens](member-screens.md#data-export-and-deletion)).
 

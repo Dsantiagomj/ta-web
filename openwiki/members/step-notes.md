@@ -10,12 +10,14 @@ sources:
     resource: repo://src/app/(frontend)/api/notas/route.ts
   - id: openwiki-source-d154f97896d89967150c26ff
     resource: repo://src/components/game/notes/logic.ts
+  - id: openwiki-source-2a2db3c7625a8cfec5779176
+    resource: repo://src/components/game/notes/notes.css
   - id: openwiki-source-e763ef9a8259d1673ce99c13
     resource: repo://src/components/game/notes/NotesIsland.tsx
   - id: openwiki-source-95c5e1244548428e67baed95
     resource: repo://src/components/game/notes/strings.ts
-  - id: openwiki-source-a19416c9f54c24ae8460b19b
-    resource: repo://src/components/game/QuestDone.tsx
+  - id: openwiki-source-2d3e36cf8ee8b40828b8bacd
+    resource: repo://src/components/game/QuestEnd.tsx
   - id: openwiki-source-2af618ad6444b669e5dc63fd
     resource: repo://src/components/game/QuestSteps.tsx
   - id: openwiki-source-0ebfb54fe4d367f0fc663c82
@@ -40,10 +42,10 @@ sources:
     resource: repo://src/migrations/20261226_165241_quitar_member_step_note.ts
   - id: openwiki-source-89dfd873787681d38c06ef6b
     resource: repo://tests/integration/member-step-note-drop.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Step notes
@@ -91,7 +93,7 @@ The guide page is ISR and never knows who reads it (see [Quest guide page](../fr
 
 `NotesIsland` (`src/components/game/notes`), redesigned on 2026-12-17 with the end card «Hecha»:
 
-- Appends one note slot to the end of every step whose key is a block id, and removes them on unmount. With Premium an empty step shows only a quiet pencil button next to its text («Añadir nota» as its name and tooltip), not a pill.
+- Appends one note slot to the end of every step whose key is a block id, and removes them on unmount; while the notes load, an empty slot adds no margin, so the step does not jump (`.nt:empty` in `notes.css`). With Premium an empty step shows only a quiet pencil button next to its text («Añadir nota» as its name and tooltip), not a pill.
 - Fetches `GET /api/notas` for the guide once through `apiFetch` (`src/lib/site/api-fetch.ts`); switching characters changes nothing, because the notes are the account's. Without network or with an expired session the guide stays as everyone sees it.
 - Places the guide-wide note by what it holds: an existing note opens the slot under the header, and without one the «Dejar una nota para la próxima vez» button goes into the guide's end card (`[data-notes-add]` in `QuestEnd`, see [Quest guide page](../frontend/guide-page.md)), or under the header when the page has no end card. Both slots arrive hidden and open only with something inside.
 - Shows nothing at all to a free member without notes: the only Premium message is the end card's lock line. With notes but no Premium (lapsed), notes are shown read-only with a lock icon whose tooltip says «Sin Premium puedes leer tus notas, pero no cambiarlas.».

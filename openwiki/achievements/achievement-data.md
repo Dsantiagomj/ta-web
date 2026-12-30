@@ -3,9 +3,6 @@ type: data model
 title: Achievement data model
 description: The four achievement collections (DofusDB achievements and categories, Torre's achievement pages and metalogros), the root slug space they share with the other page collections, how empty fields fill from the game data on create, link change or the fill button, the panel notes, how the game data refresh creates missing pages, and the dungeon report.
 tags: [achievements, payload, collections, dofusdb, autofill, slugs]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
 sources:
   - id: openwiki-source-b086b6b1802f507b0e5a4c8f
     resource: repo://scripts/dungeon-notes.ts
@@ -89,7 +86,10 @@ sources:
     resource: repo://tests/unit/achievement-route-model.test.ts
   - id: openwiki-source-cbf5c4f18a579bd2ca1d824f
     resource: repo://tests/unit/dofusdb-map-achievement.test.ts
-generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Achievement data model
@@ -148,9 +148,9 @@ The page form arranges its fields in three unnamed tabs (A-22): «Misiones» (me
 
 `achievement-groups` (`src/collections/AchievementGroups.ts`) is a metalogro: a game zone or story that groups achievements, shown on the [Metalogros index](metalogros-index.md). It links one DofusDB category (`category`, unique, optional) and carries `name`, `slug`, `state`, `section` (`stories`, `zones` or `seasonal`), `order`, `representative`, `intro` and `guides`. A metalogro without a category (temple quests) is written by hand; `guides` lists quest guides that belong to no achievement, so a metalogro can hold only guides.
 
-`representative` («Personaje de la tarjeta» in the panel) is a polymorphic relationship to `npcs` or `monsters`: the art of the metalogro's index tile. By default it is the NPC who gives the first quest of the category's first achievement with quests; empty, the tile shows the first achievement's icon.
+`representative` («Personaje» in the panel, formerly «Personaje de la tarjeta») is a polymorphic relationship to `npcs` or `monsters`: who represents the metalogro on `/metalogros`, in the list, on the world map and large when it is opened. By default it is the NPC who gives the first quest of the category's first achievement with quests; empty, the index shows the first achievement's icon.
 
-The metalogro form is laid out for Torre rather than in storage order (all of it is `ui` fields and collapsibles, so the stored data did not change). From the top: `DocContext` says what a metalogro is and where it shows (it has no page of its own, only its tile on `/metalogros`); one `PanelNote` banner says once that the name and section come from the game data and that what Torre corrects or empties stays so, replacing the per-field DofusDB notes; then the `category` link; a collapsible «Lo que lee la gente» with `name`, `intro` and `guides`; a collapsible «Cómo sale en /metalogros» with `section` (picked through `OptionCards`, one card per section with how that section orders), `representative` and the `TilePreview` of the index tile; and `order` folded in the technical details collapsible (`foldTechnical`), with a placeholder saying it only counts in «Misiones generales e historias». `slug` and `state` stay in the sidebar. The strings are `achievementStrings.groupPanel` in `src/lib/achievements/strings.ts`; the shared pieces are described in [Panel dashboard and editing aids](../cms/panel-editing-aids.md). The tile preview picks the image with `src/components/metalogro-admin/preview-model.ts`, the same rule as the public tile: an NPC's right render or a monster's image, with Torre's correction applied and nothing when Torre hid the character.
+The metalogro form is laid out for Torre rather than in storage order (all of it is `ui` fields and collapsibles, so the stored data did not change). From the top: `DocContext` says what a metalogro is and where it shows (it has no page of its own: on `/metalogros` it is picked on the map or in the list and opens its achievements); one `PanelNote` banner says once that the name and section come from the game data and that what Torre corrects or empties stays so, replacing the per-field DofusDB notes; then the `category` link; a collapsible «Lo que lee la gente» with `name`, `intro` and `guides`; a collapsible «Cómo sale en /metalogros» with `section` (picked through `OptionCards`, one card per section with how that section orders), `representative` and the `TilePreview` («Así se verá en /metalogros»); and `order` folded in the technical details collapsible (`foldTechnical`), with a placeholder saying it only counts in «Misiones e historias». `slug` and `state` stay in the sidebar. The strings are `achievementStrings.groupPanel` in `src/lib/achievements/strings.ts`; the shared pieces are described in [Panel dashboard and editing aids](../cms/panel-editing-aids.md). The tile preview picks the image with `src/components/metalogro-admin/preview-model.ts`, the same rule as the public index: an NPC's right render or a monster's image, with Torre's correction applied and nothing when Torre hid the character.
 
 Achievement pages are built with `publishedCollection` (`src/collections/published-collection.ts`), the helper every collection Torre publishes at `/<slug>` shares: it sets the read rules, drafts, the shared slug check, the slug redirects, the «Actualizado el» date and the cache hooks, and each collection adds its own fields and delete rule. Metalogros are not built with it, because their slug is an anchor of `/metalogros`, but they declare the same rules by hand. Both share their read rules with quest guides through `src/collections/editorial-access.ts`: panel users read everything including drafts; everyone else reads documents whose `_status` is `published`. Any panel account creates and updates, but only an `admin` deletes (`isAdmin`), because the refresh creates these documents (see [Admin panel](../cms/admin-panel.md) for the roles). A `beforeDelete` hook (`refuseReferencedDelete` from `src/collections/delete-guard.ts`) also refuses to delete an achievement page or metalogro that a guide still points at, naming the guides. Both keep up to 50 versions per document.
 

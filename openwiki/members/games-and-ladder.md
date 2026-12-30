@@ -7,6 +7,8 @@ sources:
     resource: repo://package.json
   - id: openwiki-source-a9a5246828020bff813ba3c3
     resource: repo://scripts/build-game-images.ts
+  - id: openwiki-source-45791451d3d644d21622b3eb
+    resource: repo://scripts/dofusdb-art.ts
   - id: openwiki-source-6a85d6d17099418d27b13da9
     resource: repo://src/app/(frontend)/api/juegos/nombres/route.ts
   - id: openwiki-source-21000da0568a7851f60de2a6
@@ -63,10 +65,10 @@ sources:
     resource: repo://tests/unit/games-round.test.tsx
   - id: openwiki-source-0a4646b23ae75a3860a48c2d
     resource: repo://tests/unit/games-rules.test.ts
-generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-28T09:00:29.921Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 
@@ -135,12 +137,12 @@ The privacy texts gained the challenge and ladder rows through migration `202612
 ## Pages
 
 - `/juegos` (`src/app/(frontend)/juegos/[[...ruta]]/page.tsx`, ISR for a day) renders `GamesPage`: one card per game with its art and `Choices`, plus `Ranking`. The ladder and today's progress are fetched by the browser (`use-ladder.ts`): with a session hint it asks the member route and falls back to the public one on 401, refetching when the tab comes back after more than a minute. With accounts off there is no challenge button or ladder and free play still works. `JoinLadder` invites a visitor to sign in, or a member without a character to create one.
-- `/juegos/mapa` and `/juegos/monstruo` (`[juego]/page.tsx`, ISR, generated on first visit; any other game is 404) render `GamePage` with the media base URL. `GameEntry` shows the intro and downloads the game island (`GamePlay`) only when a mode is chosen; a `?modo=` link from `/juegos` starts it at once and removes the parameter so reloading does not start another game.
+- `/juegos/mapa` and `/juegos/monstruo` (`[juego]/page.tsx`, ISR, generated on first visit; any other game is 404) render `GamePage` with the media base URL (`mediaBaseUrl`, see [Media storage](../media/storage.md)) plus `/juegos`. `GameEntry` shows the intro and downloads the game island (`GamePlay`) only when a mode is chosen; a `?modo=` link from `/juegos` starts it at once and removes the parameter so reloading does not start another game.
 - `MapRound` draws the world map on a canvas (`world-map.ts`, with zoom and pan maths in `view.ts` and cell geometry in `src/lib/games/geometry.ts`); `MonsterRound` reveals the pixel strip and suggests names (`suggest.ts`).
 
 ## Images
 
-`scripts/build-game-images.ts` (`pnpm games:images [--upload]`) prepares the games once, by hand: the site calls nothing outside while people play. The data and the monster and item drawings come from the latest dofusdude release (its `maps_information`, `areas`, `subareas` and `monsters` tables and its icons, see [Game data refresh](../data/dofusdb-refresh.md)); the map screenshots and the world map still come from DofusDB. It refreshes the map catalog's positions and zones (the maps themselves were chosen by hand, and a map the game no longer has stops the script), selects monsters with a single name excluding archmonsters and quest monsters (by their `m_flags` bits), with the lowest-ID sub-area as the hint when a monster appears in several, writes the round images to `tmp/juegos/` under their `gameImage` names, uploads them with `--upload` to the R2 bucket of the `S3_*` variables under `juegos/` (skipping those already there), and writes the entry art to `public/img/juegos/`.
+`scripts/build-game-images.ts` (`pnpm games:images [--upload]`) prepares the games once, by hand: the site calls nothing outside while people play. The data and the monster and item drawings come from the latest dofusdude release (its `maps_information`, `areas`, `subareas` and `monsters` tables and its icons, see [Game data refresh](../data/dofusdb-refresh.md)); the map screenshots and the world map still come from DofusDB. It refreshes the map catalog's positions and zones (the maps themselves were chosen by hand, and a map the game no longer has stops the script), selects monsters with a single name excluding archmonsters and quest monsters (by their `m_flags` bits), with the lowest-ID sub-area as the hint when a monster appears in several, writes the round images to `tmp/juegos/` under their `gameImage` names, uploads them with `--upload` to the R2 bucket of the `S3_*` variables under `juegos/` (skipping those already there), and writes the entry art to `public/img/juegos/`. The download (eight at a time, three attempts each, 404 as missing), the existence check and the upload (`uploadFolder`, which lists the prefix first and sends only what is missing) live in `scripts/dofusdb-art.ts`, shared with the other scripts that prepare game drawings for the bucket.
 
 ## Tests
 

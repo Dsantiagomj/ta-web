@@ -36,10 +36,10 @@ sources:
     resource: repo://tests/unit/game-data-revalidate.test.ts
   - id: openwiki-source-d3f66a8f47751d0e40ab872b
     resource: repo://tests/unit/torre-correction.test.ts
-generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-28T09:00:29.921Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Torre corrections to DofusDB data
@@ -90,9 +90,9 @@ The delete guard counts each `correction.image` as a use of its media file, so a
 - `corrected(doc)` returns the record with the correction on top: a non-blank name replaces `name`; a level replaces `levelMin` on a quest, `levels` (as a single grade) on a monster, or `level` otherwise; an image replaces both renders of an NPC, the `icon` of an achievement, or `image` otherwise. Without a correction it returns the same object.
 - `hiddenByTorre(doc)` is true when `correction.hidden` is set. An unpopulated ID is never hidden.
 
-Each page applies them where it reads game data, usually through a local `shown` helper that drops a hidden record and corrects the rest: the quest guide header and its giver and items (`src/lib/guides/page.ts`), dungeon bosses (`src/lib/guides/dungeon-bosses.ts`), achievement pages and the metalogros index (see [Achievement page](../achievements/achievement-page.md) and [Metalogros index](../achievements/metalogros-index.md)), Dofus guides and their eggs (`src/lib/dofus-guides/page.ts`, `egg.ts`), checklists and the souls checklist (`src/lib/checklists/`), and the search index (`src/lib/search/read-index.ts`). A hidden item drops out of a «Necesitarás» list, where its note stays as text; a hidden quest leaves its achievement row; a hidden monster is not a soul.
+Each page applies them where it reads game data, usually through a local `shown` helper that drops a hidden record and corrects the rest: the quest guide header, its giver and items, and the giver render at the end of the guide, which Torre's hidden flag drops (`giverRender` in `src/lib/guides/page.ts`), dungeon bosses and the matched dungeon with its first visible boss (`src/lib/guides/dungeon-bosses.ts`), achievement pages and the metalogros index (see [Achievement page](../achievements/achievement-page.md) and [Metalogros index](../achievements/metalogros-index.md)), Dofus guides and their eggs (`src/lib/dofus-guides/page.ts`, `egg.ts`), checklists and the souls checklist (`src/lib/checklists/`), and the search index (`src/lib/search/read-index.ts`). A hidden item drops out of a «Necesitarás» list, where its note stays as text; a hidden quest leaves its achievement row; a hidden monster is not a soul.
 
-Pages read game data through a data cache that lasts a day (`src/lib/site/data-cache.ts`), so a saved correction has to expire it. `revalidateGameDataAfterCorrection` (`src/collections/revalidate-guides.ts`) calls `revalidateGameData`, which expires both the list tag and the per-document data tag (`dataTag`) of quest guides, achievement pages, Dofus guides and checklists, because game data shows inside both, but only when the save has a user: a correction saved in the panel shows on the next visit. A script without a user, such as the refresh, which writes thousands of records, expires nothing per record. Instead it calls `noteStalePages` (`src/lib/site/stale-pages.ts`), so `pnpm data:refresh` ends with a notice that cached pages stay stale; the panel's «Traer ahora» expires once when the run ends (see [DofusDB game data refresh](dofusdb-refresh.md)). `tests/unit/game-data-revalidate.test.ts` checks both cases for every wrapped collection.
+Pages read game data through a data cache that lasts a day (`src/lib/site/data-cache.ts`), so a saved correction has to expire it. `revalidateGameDataAfterCorrection` (`src/collections/revalidate-guides.ts`) calls `revalidateGameData`, which expires the Almanax tag and both the list tag and the per-document data tag (`dataTag`) of quest guides, achievement pages, Dofus guides and checklists, because game data shows inside both, but only when the save has a user: a correction saved in the panel shows on the next visit. A script without a user, such as the refresh, which writes thousands of records, expires nothing per record. Instead it calls `noteStalePages` (`src/lib/site/stale-pages.ts`), so `pnpm data:refresh` ends with a notice that cached pages stay stale; the panel's «Traer ahora» expires once when the run ends (see [DofusDB game data refresh](dofusdb-refresh.md)). `tests/unit/game-data-revalidate.test.ts` checks both cases for every wrapped collection.
 
 A souls checklist also has its own per-list overrides for a soul's dungeon, zone or region, and a per-list hide (`soulOverrides`); the name, level and image of a soul are corrected on the monster, so the fix applies everywhere (see [Souls checklist](../checklists/souls-checklist.md)).
 

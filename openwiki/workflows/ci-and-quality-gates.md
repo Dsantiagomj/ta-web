@@ -52,10 +52,10 @@ sources:
     resource: repo://tests/unit/gga-review-hook.test.ts
   - id: openwiki-source-eb9776f15f7d8341ad94eb30
     resource: repo://tests/unit/release-gate.test.ts
-generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # CI and quality gates
@@ -74,7 +74,7 @@ Runs in order (`piped: true`) and stops at the first failure:
 2. **lint**: `eslint --fix` on staged JS/TS files; fixes are re-staged.
 3. **gga**: `scripts/hooks/gga-review.sh` runs `gga run`, an AI review of the staged files against `AGENTS.md` and every area file in `docs/agents/`: gga reads one rules file, so the hook concatenates them into `gga-rules.md` inside the git directory (never committed) and passes its path as `GGA_RULES`, which `.gga` reads as `RULES_FILE` (a bare `gga run` falls back to `AGENTS.md` alone). If `gga` is not installed it prints a warning and lets the commit through. gga calls `claude --print` without a model, which would use Claude Code's default model, possibly an expensive one, so the hook exports `ANTHROPIC_MODEL` as `GGA_CLAUDE_MODEL` or `claude-sonnet-5-5`; an `ANTHROPIC_MODEL` already in the shell does not change it (`tests/unit/gga-review-hook.test.ts`).
 
-This hook is the only AI review: CI ran a second copy until 2026-11-13, which failed on Codex usage limits, so the review now happens once, before the commit. `.gga` configures it: provider `claude` (the Claude Code CLI), overridable per run with `GGA_PROVIDER` (`GGA_PROVIDER=codex git commit …`); it reviews `ts, tsx, js, mjs, css, md`; it excludes generated files (lockfile, Payload types and import map, migrations, `.d.ts`, minified files, `.next`) the third-party agent skills in `.claude/skills/`, which `skills-lock.json` pins by hash, the tesseract.js reader copied into `public/lector/`, which a test compares with its package, and `docs/research/url-map.md`, which `pnpm urls:map` writes; `RULES_FILE` is `GGA_RULES` or else `AGENTS.md`; `STRICT_MODE` treats an ambiguous verdict as a failure; timeout 300 s; PR base branch `main`.
+This hook is the only AI review: CI ran a second copy until 2026-11-13, which failed on Codex usage limits, so the review now happens once, before the commit. `.gga` configures it: provider `claude` (the Claude Code CLI), overridable per run with `GGA_PROVIDER` (`GGA_PROVIDER=codex git commit …`); it reviews `ts, tsx, js, mjs, css, pcss, md`; it excludes generated files (lockfile, Payload types and import map, migrations, `.d.ts`, minified files, `.next`) the third-party agent skills in `.claude/skills/`, which `skills-lock.json` pins by hash, the tesseract.js reader copied into `public/lector/`, which a test compares with its package, and `docs/research/url-map.md`, which `pnpm urls:map` writes; `RULES_FILE` is `GGA_RULES` or else `AGENTS.md`; `STRICT_MODE` treats an ambiguous verdict as a failure; timeout 300 s; PR base branch `main`.
 
 `LEFTHOOK_EXCLUDE=gga git commit …` skips the review once. AGENTS.md forbids skipping hooks (`--no-verify`, `LEFTHOOK=0`, `LEFTHOOK_EXCLUDE`) unless the user asks.
 
@@ -90,7 +90,7 @@ This hook is the only AI review: CI ran a second copy until 2026-11-13, which fa
 
 ## The CI workflow
 
-`.github/workflows/ci.yml` runs on every pull request and every push to `main`. Every job has its own `timeout-minutes`, about three times what it usually takes, so a hung job no longer holds its runner for GitHub's six-hour default; `tests/unit/ci-timeouts.test.ts` fails when a job has no limit or one above 40 minutes. A new push to a PR cancels the previous run; runs on `main` are never cancelled, and each commit on `main` has its own concurrency group (the commit SHA instead of the branch), so a release commit's run no longer waits for the previous commit's run to finish. Workflow-level permissions are `contents: read`, and `PAYLOAD_SECRET` is a fixed dummy value.
+`.github/workflows/ci.yml` runs on every pull request and every push to `main` or to a `release/v*` branch, the branch each release is cut from. Every job has its own `timeout-minutes`, about three times what it usually takes, so a hung job no longer holds its runner for GitHub's six-hour default; `tests/unit/ci-timeouts.test.ts` fails when a job has no limit or one above 40 minutes. A new push to a PR cancels the previous run; runs on `main` are never cancelled, and each commit on `main` has its own concurrency group (the commit SHA instead of the branch), so a release commit's run no longer waits for the previous commit's run to finish. Workflow-level permissions are `contents: read`, and `PAYLOAD_SECRET` is a fixed dummy value.
 
 Each job uses the composite action `.github/actions/setup`: pnpm, Node from `.nvmrc` with `check-latest: true` (the runner image's Node 24 may predate the `engines` floor of 24.22.3, Payload's minimum) and the pnpm store cache, then `pnpm install --frozen-lockfile`.
 
@@ -112,7 +112,7 @@ Every third-party action in the workflows and composite actions is pinned to a f
 | `lighthouse` | Presupuestos (Lighthouse CI) 1/4 to 4/4 | 40 min | `pnpm test:lhci` on a quarter of the pages each (`LHCI_SHARD`), against its own empty Postgres and on the Build job's build (`next-build`, `E2E_SKIP_BUILD=1`); the reports are uploaded as `lighthouse-<part>` (7 days) unless the run was cancelled |
 | `audit` | Auditoría | 10 min | Dependency audit, see below |
 | `pruebas` | Pruebas | 5 min | Aggregator |
-| `pruebas-completas` | Pruebas completas | 5 min | Only on a push to `main` whose scope is `full`, after `Pruebas` passes: the marker the release gate looks for |
+| `pruebas-completas` | Pruebas completas | 5 min | Only on a push (to `main` or a `release/v*` branch) whose scope is `full`, after `Pruebas` passes: the marker the release gate looks for |
 
 The `e2e` and `lighthouse` jobs install Playwright's Chromium through the composite action `.github/actions/chromium`, with a 20-minute limit on that step: it caches `~/.cache/ms-playwright` by Playwright version and runs `scripts/ci/playwright-chromium.sh` to install the browser, or only its system dependencies (`--cached`) on a cache hit. The runner image already has Google Chrome and almost all of its libraries, so the script first checks whether Chromium launches and calls apt only if it does not; each download or apt attempt has a 5-minute limit and is retried after 15 s and 30 s. This came after the Ubuntu mirrors' DNS failed for hours on 2026-11-11 and apt hung. The smoke workflow uses the same script.
 
@@ -131,11 +131,11 @@ The `changes` job decides which jobs a change needs. On a pull request it lists 
 
 `news` and `offline` together count as `full`, because neither runs everything the other needs. An empty file list or a PR diff that cannot be computed runs everything (`CI_SCOPE_FULL=1`).
 
-On a push to `main` the job checks out 50 commits and runs `ci-scope.ts --main <commit before the push>`. `mainScope` takes the pushed files; if they are only `docs` or `news`, it walks back through `main` adding each commit that is also only `docs` or `news`, up to the first one with code, so one green reduced run covers all of them, including news that failed on an earlier push. The result is the reduced `docs` or `news` run, or `full`: there is no `offline` level on `main`, because the release needs a full run on the last commit with code. A missing earlier commit (rewritten history, short clone) means `full`. The audit runs in every scope, so a new critical advisory blocks every PR. A new script under `scripts/` counts as `full` until it is added to the offline list. If the script writes no `jobs`, the job fails. `tests/unit/ci-scope.test.ts` covers the rules.
+On a push (to `main` or a `release/v*` branch) the job checks out 50 commits and runs `ci-scope.ts --main <commit before the push>`. `mainScope` takes the pushed files; if they are only `docs` or `news`, it walks back through `main` adding each commit that is also only `docs` or `news`, up to the first one with code, so one green reduced run covers all of them, including news that failed on an earlier push. The result is the reduced `docs` or `news` run, or `full`: there is no `offline` level on `main`, because the release needs a full run on the last commit with code. A missing earlier commit (rewritten history, short clone) means `full`. The audit runs in every scope, so a new critical advisory blocks every PR. A new script under `scripts/` counts as `full` until it is added to the offline list. If the script writes no `jobs`, the job fails. `tests/unit/ci-scope.test.ts` covers the rules.
 
 ### Pruebas
 
-`Pruebas` runs with `if: always()` and needs every job except the informative `coverage`. It fails when `changes` did not succeed, when any job failed or was cancelled, or when a job that `changes` listed in `jobs` did not succeed; a skipped job passes only when `changes` did not ask for it. It prints the scope and each job's result. Branch protection requires it. Since a reduced run on `main` also ends in a green `Pruebas`, the release workflow runs `scripts/ci/release-gate.ts`, which requires `Pruebas` green on the commit being released and `Pruebas completas` green on it or on an earlier commit with only documentation (`CHANGELOG.md` included) and news changed since; when that full run is still running it says to wait for it. See [Deployment and releases](../operations/deployment.md).
+`Pruebas` runs with `if: always()` and needs every job except the informative `coverage`. It fails when `changes` did not succeed, when any job failed or was cancelled, or when a job that `changes` listed in `jobs` did not succeed; a skipped job passes only when `changes` did not ask for it. It prints the scope and each job's result. Branch protection requires it. Since a reduced run on `main` also ends in a green `Pruebas`, the release workflow runs `scripts/ci/release-gate.ts`, which requires `Pruebas` green on the release branch's commit being released and `Pruebas completas` green on it or on an earlier commit with only documentation (`CHANGELOG.md` included) and news changed since; when that full run is still running it says to wait for it. See [Deployment and releases](../operations/deployment.md).
 
 ### Dependency audit
 

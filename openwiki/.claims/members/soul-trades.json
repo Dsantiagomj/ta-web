@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:20fb718469fcfb4dd975a666fee256d05e468c5b18a911b54eb50bdff9524f2b",
+  "pageVersion": "sha256:c56e002e73ce286f4737e071989bacd4297f0021d534915aabf1b53fb23eaa25",
   "claims": [
     {
       "id": "claim_a7b838d154b8493c84c34127d82f2a65",
@@ -162,7 +162,7 @@
         },
         {
           "resource": "repo://tests/integration/trade-list-http.test.ts",
-          "version": "repo-file-v1:sha256:aad068ebbbf48a0b88da399ab94e2b342731e56359cdda6b2057930147684388"
+          "version": "repo-file-v1:sha256:be34c6d2b2bf10671d43db53bb68bae540fa7f3e4dec49694f8dd7c2503f99fd"
         }
       ]
     },
@@ -385,7 +385,7 @@
       "statement": "tradeNews travels in /api/me for the account menu, the notice and the souls checklist summary.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/account.ts#L113-L113",
+          "resource": "repo://src/lib/members/account.ts#L114-L114",
           "version": "repo-lines-v1:sha256:72a7897eb8075f14f68e25ce35abf025446e2d2dda839d1d8ab986546dee7ace:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzJhNzg5N2ViODA3NWYxNGY2OGUyNWNlMzVhYmYwMjU0NDZlMmQyZGRhODM5ZDFkOGFiOTg2NTQ2ZGVlN2FjZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzJhNzg5N2ViODA3NWYxNGY2OGUyNWNlMzVhYmYwMjU0NDZlMmQyZGRhODM5ZDFkOGFiOTg2NTQ2ZGVlN2FjZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzE5N2Y5NjUxZjliNTFmOTBjYzdiMmVhODgyYTU2NjY5ZjhlYzJmZThmMWQ4ZTEzNjU1ZDhiNGUzM2MwNjg0MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGY3MzlhMDZjMWNiYjEyNDRlMzM2M2QzOGJjZjlmYTUwY2U4NGZlZDM5OWMyMTkzYTNjN2YwOGQ1OTkxOGIyYSJ9"
         },
         {
@@ -403,11 +403,11 @@
       "statement": "The souls checklist leaves an empty [data-trades] slot that use-page-slots fills with the lazily downloaded TradeSlot only when /api/me carries trades.",
       "evidence": [
         {
-          "resource": "repo://src/components/checklist/SoulsParts.tsx#L54-L54",
-          "version": "repo-lines-v1:sha256:6be912a02b7a836140b12d7315618ffd4d371c2022c9dfc2e20776a976c941d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmJlOTEyYTAyYjdhODM2MTQwYjEyZDczMTU2MThmZmQ0ZDM3MWMyMDIyYzlkZmMyZTIwNzc2YTk3NmM5NDFkNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmJlOTEyYTAyYjdhODM2MTQwYjEyZDczMTU2MThmZmQ0ZDM3MWMyMDIyYzlkZmMyZTIwNzc2YTk3NmM5NDFkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTk4NzkyYzMxNjllMWZhNTZjNzk3ZjViM2Y2ZGFiOTdmMmY4MThmNTU3ODU3YTE2MmRlNWJmY2IxMGQ5NDI4OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWEzYjIyNDJlYjkzY2RhYjczYWY3MzMxNjQ2MTdlZWI1NmJkMzQyMWZhZWFjZTRmYTNjMTg4NWRiOGRkN2ZjOCJ9"
+          "resource": "repo://src/components/checklist/SoulsParts.tsx#L59-L59",
+          "version": "repo-lines-v1:sha256:6be912a02b7a836140b12d7315618ffd4d371c2022c9dfc2e20776a976c941d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmJlOTEyYTAyYjdhODM2MTQwYjEyZDczMTU2MThmZmQ0ZDM3MWMyMDIyYzlkZmMyZTIwNzc2YTk3NmM5NDFkNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmJlOTEyYTAyYjdhODM2MTQwYjEyZDczMTU2MThmZmQ0ZDM3MWMyMDIyYzlkZmMyZTIwNzc2YTk3NmM5NDFkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTJjNTQyNzJiMzg1ZDk3NmViNjY2ZTM1ZjIwN2M4OTk3MWQ3M2U3MWQzMzI0ZjJiOTA1NmE5ZmFiOGUyYjI2MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWEzYjIyNDJlYjkzY2RhYjczYWY3MzMxNjQ2MTdlZWI1NmJkMzQyMWZhZWFjZTRmYTNjMTg4NWRiOGRkN2ZjOCJ9"
         },
         {
-          "resource": "repo://src/components/site/use-page-slots.tsx#L112-L127",
+          "resource": "repo://src/components/site/use-page-slots.tsx#L119-L134",
           "version": "repo-lines-v1:sha256:e9e06ca05dc25fc654f7867f38825f8bbdcbcc68952be2807ad16c530dc37c6c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3ZWZhNGMwN2E5OGM3ZDgyMzc5OWVkMmQxYTBkODhhZDk0YzhmYzQxZGRiOWNmODllYjgzZjkyMGFjZDI4YmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlODcwNGUyMDc5ZjhiYTZmODgzN2Q5MDE0Y2VlNjg3NzljMDJkOWIzYTRkYzdmNjdkZjg0ZDc3MjBkNjE3ZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyMTgwYmNmZDIzMGU1YzJlMjJkYzU5NTBjYWI1Y2Q4ZmMwMTM0ZTMzYjA0YjgzOGFlYWU2ZWQyN2QyOTJiZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhZThjOTQwZDIyZGUzZjZkMmFhZmRlZWE4YWY0NjlhZDM4NTBjZWNhYThiMTdkZmI5ZTExNzZkZTlmNDMzMzkifQ"
         }
       ]
@@ -503,8 +503,8 @@
       "statement": "unseenTrades returns the latest unseen step of each of the member's trades, newest first; tradeNews takes the first as latest and the account summary uses the list.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/summary.ts#L86-L91",
-          "version": "repo-lines-v1:sha256:0227c3930f5b87a29f479760722038ff24ffb2fdc4a88fd9ad21924ecd86503c:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQwMjg2NTM4NDA3YjAxNjU4ZmYwZmFiODg3OTgzNTA2ZTU0NDUzNWNjNjYxNzMwNjgxNjE2ZTA0Y2FkNzM3OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDc2OGFiN2NlODdiYjZhYWJjODA4MGY2MmExMWJlYzVlYjVkYjA2N2IzMGRlMTg0ZmRiZTEwMWU1NjRlZTI1MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmM5MmJlODdiMTRhNzA1Y2ZjNTFkNTgzY2Q2MWU1YWQzMjFkMDBhMGU4ZTEzY2Y5YjVjN2I3NmZmNzU2ZGQ0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTNkMzM1NTU3ZGY4OTk2NGY3YjIwOWExNDUyZTc0ODg0NjZmZTU2Mjg0NjE0MTc3ZmY1ZWM0ZDdmNTE2ZDhhOSJ9"
+          "resource": "repo://src/lib/members/summary.ts#L89-L94",
+          "version": "repo-lines-v1:sha256:0227c3930f5b87a29f479760722038ff24ffb2fdc4a88fd9ad21924ecd86503c:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQwMjg2NTM4NDA3YjAxNjU4ZmYwZmFiODg3OTgzNTA2ZTU0NDUzNWNjNjYxNzMwNjgxNjE2ZTA0Y2FkNzM3OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDc2OGFiN2NlODdiYjZhYWJjODA4MGY2MmExMWJlYzVlYjVkYjA2N2IzMGRlMTg0ZmRiZTEwMWU1NjRlZTI1MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmM5MmJlODdiMTRhNzA1Y2ZjNTFkNTgzY2Q2MWU1YWQzMjFkMDBhMGU4ZTEzY2Y5YjVjN2I3NmZmNzU2ZGQ0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjI2MTMwY2Q3MTc0MDMzZGYyNDgyM2RlNjI5OTQ5YjllOGU1NWE5M2Q4OGVkMTQzOWQ4MTAxOGFkODk1NTRjYSJ9"
         },
         {
           "resource": "repo://src/lib/trades/news.ts#L33-L80",
@@ -515,6 +515,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-27T09:00:26.865Z"
+    "at": "2026-12-30T09:00:23.929Z"
   }
 }

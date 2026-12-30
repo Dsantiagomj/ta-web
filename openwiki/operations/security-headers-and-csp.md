@@ -10,6 +10,8 @@ sources:
     resource: repo://next.config.ts
   - id: openwiki-source-dca604e662a0d79c401fba6f
     resource: repo://src/lib/site/csp.ts
+  - id: openwiki-source-7528eac9cc1f3b976f1d49dc
+    resource: repo://src/lib/site/panel-theme-hints.ts
   - id: openwiki-source-d135822e403979be6e0b4d35
     resource: repo://src/lib/site/reader-headers.ts
   - id: openwiki-source-7f135c28b19dea5b6aa48c68
@@ -30,14 +32,16 @@ sources:
     resource: repo://tests/e2e/smoke.spec.ts
   - id: openwiki-source-66ee8c4949e282b4b8752ad3
     resource: repo://tests/unit/csp.test.ts
+  - id: openwiki-source-7b3622645d9508310c14db47
+    resource: repo://tests/unit/next-config.test.ts
   - id: openwiki-source-e2201f7458144d68c4449dfc
     resource: repo://tests/unit/proxy-csp.test.ts
   - id: openwiki-source-a768e820e78cd4215f3d23bb
     resource: repo://tests/unit/security-headers.test.ts
-generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Security headers and Content-Security-Policy
@@ -60,6 +64,7 @@ An external audit on 2026-12-07 found the site's responses without security head
 - `SAMEORIGIN` and not `DENY`, because the panel's live preview frames the site from the same domain; no other site can frame it.
 - The `/_next/static` chunks get only `nosniff`: the other headers act on documents and navigations, and each one added about 200 bytes to every script, which counts against the JS budget because `lighthouserc.cjs` measures transferred bytes, headers included (see [Performance budgets](../testing/performance-budgets.md)).
 - `poweredByHeader: false` removes `X-Powered-By`, both Next's and the one `withPayload` adds.
+- `panelThemeHints` (`src/lib/site/panel-theme-hints.ts`) wraps `withPayload`'s `headers()` in `next.config.ts`: it moves the headers whose value is `Sec-CH-Prefers-Color-Scheme` (`Accept-CH`, `Critical-CH`, `Vary`) to one rule with source `/admin/:path*` and leaves every other header where Payload put it. Payload adds those hints so the panel can ask for the system theme; on the public site `Critical-CH` made Chrome discard the first response and request the page again (about 570 ms on slow 4G), while the site picks its mode with its own head script.
 
 ## The Content-Security-Policy
 
@@ -106,12 +111,13 @@ The policy covers `/admin` like any document. The panel's avatar is `avatar: 'de
 
 ## Tests
 
+- `tests/unit/next-config.test.ts`: the color-scheme hints exist only on `/admin/:path*`, the other headers stay where they were (also those Payload puts in that rule), and a `Vary` with another value is not the panel's and stays.
 - `tests/unit/security-headers.test.ts`: `nosniff` on every path and the document headers everywhere but `/_next/static`, HSTS for a year without subdomains or preload, `SAMEORIGIN`, the referrer and permissions policies.
 - `tests/unit/csp.test.ts`: the blocking header name; the whole production policy; scripts without hashes, nonces or eval; Turnstile only on `/entrar` and its screens; the Google and Discord avatar origins; the translator's images and styles and nothing more; images, fonts, frames and forms; no `upgrade-insecure-requests`; a DSN or variable with `;` or `,` adding no directive; Umami missing, partial, invalid, with a path or a port; the dev environment with a Sentry report but no Umami; no report without a DSN, without a deployed environment or with an unreadable DSN; a release-less report, a self-hosted Sentry prefix and an encoded release; `MEDIA_BASE_URL` origin only, in `img-src` and `connect-src`; development's eval and websockets; an empty environment giving a valid policy; no repeated or empty directive; with `ADS_ENABLED=1`, `https:` added to exactly the six directives on public pages, the whole ad-page policy without `report-uri` and identical with or without Sentry, never `http:`, and the account screens, the panel and the preview unchanged and still reporting to Sentry; and `carriesCsp` for documents, chunks, API, files and share images.
 - `tests/unit/proxy-csp.test.ts`: documents get the blocking header and no Report-Only one, Turnstile enters `script-src` only on `/entrar` and below, `/_next/static`, the API and files do not, the environment is read per request, redirects and a crawler's 403 do not, the 410 page does, and `noindex` still applies in dev.
 - `tests/e2e/csp.spec.ts`: the blocking header, and no Report-Only one, on the home page, a guide, search and the panel login; no report directive locally; chunks with only `nosniff`; API, files and redirects without it. Stored pages (home, quest guide, achievement, metalogro, Dofus guide, checklist) still return `x-nextjs-cache: HIT` on the second request with the policy, also with a member session cookie. Normal use leaves no `securitypolicyviolation` event (`watchViolations`): every page type (`/novedades` included), a checklist with a ticked quest, a reload and the search, the home search calling its own index, the video facade embedding YouTube (it waits until the player's own text shows inside the frame, which only happens when the policy allows it, rather than for network idle, which sometimes never came), and with Umami on, a visit sent to the configured Umami.
 - `tests/e2e/panel-csp.spec.ts`, in the `panel` Playwright project because Payload locks the documents an account opens: the login page's header and no violations, the dashboard, a list and a document without violations, no request to Gravatar, and the live preview framing the site with no violations once the preview frame has loaded (it waits for the frame's `load`, not network idle, because the panel keeps a connection open).
-- The `@smoke` suite (`tests/e2e/smoke.spec.ts`) checks the security headers and the absence of `X-Powered-By` on `/`, `/api/health` and `/img/marca/logo.png`, the blocking policy only on the document (its `script-src` is `'self' 'unsafe-inline'`, plus `https:` when ads are on) and no Report-Only header anywhere, the public image's cache header kept, and `/_next/static` scripts with only `nosniff`; `tests/e2e/smoke-acceso.spec.ts` checks the panel's headers, the blocking policy included, with the Access token, on `SMOKE_PANEL_URL` when the panel has its own host (see [Test suites](../testing/test-suites.md)).
+- The `@smoke` suite (`tests/e2e/smoke.spec.ts`) checks the security headers and the absence of `X-Powered-By` on `/`, `/api/health` and `/img/marca/logo.png`, the blocking policy only on the document (its `script-src` is `'self' 'unsafe-inline'`, plus `https:` when ads are on) and no Report-Only header anywhere, the public image's cache header kept, `/_next/static` scripts with only `nosniff` (no `Accept-CH` or `Critical-CH` either), and the home page requested once, with no `Critical-CH` header and no redirect; `tests/e2e/smoke-acceso.spec.ts` checks the panel's headers, the blocking policy and `Critical-CH: Sec-CH-Prefers-Color-Scheme` included, with the Access token, on `SMOKE_PANEL_URL` when the panel has its own host (see [Test suites](../testing/test-suites.md)).
 
 ## Related pages
 

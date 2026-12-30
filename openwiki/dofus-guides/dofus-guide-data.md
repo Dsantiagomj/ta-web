@@ -1,8 +1,8 @@
 ---
 type: data-model
 title: Dofus guide data model
-description: The dofus-guides collection (one guide per Dofus, with Necesitarás groups, ordered achievement and quest parts, an optional step-by-step body, video and checklist) and the dofus-guides-index global, with their access rules, shared root slugs, cache tag and migrations.
-tags: [dofus-guides, payload, collections, globals, slugs, cache]
+description: The dofus-guides collection (one guide per Dofus, with Necesitarás groups, ordered achievement and quest parts, an optional step-by-step body, video and checklist) and the dofus-guides-index global, with their access rules, shared root slugs, cache tag and migrations, plus the pure views derived from them (the path to the egg, shared dungeons, planner cards, places art, the Dofus way and the travel script).
+tags: [dofus-guides, payload, collections, globals, slugs, cache, view-transitions]
 sources:
   - id: openwiki-source-b5ebd1b0d78d15bedec5d16c
     resource: repo://src/collections/content-date.ts
@@ -26,6 +26,8 @@ sources:
     resource: repo://src/globals/DofusGuidesIndex.ts
   - id: openwiki-source-98fb658ab637ba5e751fb194
     resource: repo://src/lib/dofus-guides/cache.ts
+  - id: openwiki-source-2a4f8db33f6922e975c90112
+    resource: repo://src/lib/dofus-guides/cards.ts
   - id: openwiki-source-9c81b515d209a3ac7b95cba8
     resource: repo://src/lib/dofus-guides/color.ts
   - id: openwiki-source-2237e095c005029df3a25713
@@ -36,8 +38,24 @@ sources:
     resource: repo://src/lib/dofus-guides/need-groups.ts
   - id: openwiki-source-af2465572edd8138ad48c4b8
     resource: repo://src/lib/dofus-guides/page.ts
+  - id: openwiki-source-eafaaee9a91b1adc667cea17
+    resource: repo://src/lib/dofus-guides/places.ts
+  - id: openwiki-source-103e36851b256d561f7bbe2b
+    resource: repo://src/lib/dofus-guides/queries.ts
+  - id: openwiki-source-034e2dcc9141c9a74e8506c7
+    resource: repo://src/lib/dofus-guides/shared-dungeons.ts
+  - id: openwiki-source-c7d7120f906b7a38fb02fab5
+    resource: repo://src/lib/dofus-guides/steps.ts
   - id: openwiki-source-9660b854ff872f4ab63d720d
     resource: repo://src/lib/dofus-guides/strings.ts
+  - id: openwiki-source-e8cf7a85dcb32c6374c2e99e
+    resource: repo://src/lib/dofus-guides/travel-script.ts
+  - id: openwiki-source-53fbb8d871c3c2bc78119d93
+    resource: repo://src/lib/dofus-guides/travel.ts
+  - id: openwiki-source-bf0e8dbcc2f76499124252fe
+    resource: repo://src/lib/dofus-guides/way-script.ts
+  - id: openwiki-source-f71271a82c3ff89e77fb1685
+    resource: repo://src/lib/dofus-guides/way.ts
   - id: openwiki-source-66d7fca83a6f05e9ffb3f658
     resource: repo://src/lib/guides/slug.ts
   - id: openwiki-source-dc75d15d5eb9ed82ac1d5f2b
@@ -56,10 +74,10 @@ sources:
     resource: repo://tests/unit/dofus-need-groups.test.ts
   - id: openwiki-source-bf9fb1ff7357ca38b1ad1283
     resource: repo://tests/unit/revalidate-guides.test.ts
-generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Dofus guide data model
@@ -107,7 +125,7 @@ Two states matter and they are different things. `_status` (draft or published) 
 The form starts with the `DocContext` card («Guía de Dofus» and a link to its page) and then the Dofus item and name; the state and slug sit in the sidebar. The rest goes in four unnamed tabs, which only order the form, each with a help line under its name:
 
 - «Contenido»: intro, parts, body and outro, in the order the page reads.
-- «Ficha y tarjeta»: `DofusCardPreview` on top, the `/guias-dofus` card as it will look with the egg glow in the chosen color, the name, level and tag (it does not draw the egg); then level, tag and color in one row, egg, prerequisites, rewards, aliases, checklist, video and poster.
+- «Ficha y tarjeta»: `DofusCardPreview` on top, the `/guias-dofus` card as it will look with the egg glow in the chosen color, the name, level and tag as `DofusGallery` draws them (it draws neither the egg, which comes from the Dofus item or the upload, nor its place, which ships with the code in `places.ts`); then level, tag and color in one row, egg, prerequisites, rewards, aliases, checklist, video and poster.
 - «Necesitarás».
 - «Ajustes»: `order`, and `originalUrl` folded in «Datos técnicos: enlace antiguo».
 
@@ -124,7 +142,7 @@ An achievement part's «Qué misiones enseña» choice (`pageQuests`) is drawn w
 - `needItem`: an `item` relationship to `items`, a required `quantity` (at least 1, default 1), a localized `name` and a short `note` such as "(solo empezarla)". A row without a linked item must have a name (`validateNeedName`), or it would render empty. The `item` field carries «Buscar un objeto» (`itemPickerComponents`), so Torre can link any game item, not only those quests use (see [Item picker](../cms/dofusdb-item-picker.md)).
 - `needNote`: a required localized rich `text` for what is not an item, such as a job, a dungeon or kamas.
 
-Before migration `20261114_163904_needs_group_select` the group name was free text. The migration moved the old name to `subtitle` and derived the group from it (see [Database](../data/database.md)). `itemGroup` maps a DofusDB item supertype to «Recursos», «Consumibles» or «Equipables»; the achievement page uses it to tell equipment apart.
+Before migration `20261114_163904_needs_group_select` the group name was free text. The migration moved the old name to `subtitle` and derived the group from it (see [Database](../data/database.md)). `itemGroup` maps a DofusDB item supertype to «Recursos», «Consumibles» or «Equipables»; the achievement page uses it to tell equipment apart. Those three are `COPIED_NEED_GROUPS`, the groups whose rows are all items: in them a `needNote` that starts with a quantity («1 x Pandasahi o 1 x Pandaporo») is split into items that render and copy like linked ones, unless it carries something else in parentheses (`namedNeeds` in `page.ts`).
 
 #### The dungeons a guide asks for
 
@@ -151,6 +169,17 @@ Each achievement (alone or in a metalogro) carries `ownQuestFields`:
 A hand-written `link` (on an achievement or a loose quest row) must be a site path or an http(s) address (`validateSiteLink`, using `siteOrWebHref` in `src/lib/dofus-guides/links.ts`); anything else is rejected, and the page draws only a link that passes the same check.
 
 Short table names keep Postgres's 63-character limit: the metalogro's achievement array has `dbName: 'dofus_meta_ach'`, and the own quest arrays `dofus_ach_quests` and `dofus_meta_ach_q`. The panel's block picker shows a thumbnail for each part and «Necesitarás» row (see [Guide body blocks](../cms/blocks.md#picker-thumbnails)).
+
+## Views derived from a guide
+
+Next to the collection, `src/lib/dofus-guides/` holds pure modules that turn the same parts and lists into what other screens draw. They read nothing themselves; the readers in `queries.ts` gather the documents as a visitor and hand them over.
+
+- **The path to the egg** (`steps.ts`): `dofusSteps(parts, slug)` builds the index card's path from the same `partViews` as the guide page, so both say the same thing. With several achievements the steps are the achievements in order, each with its quest count and icon; with one achievement that has quests, its quests; with no achievement, the loose quests, or a single «follow the guide» step. Every step links into the guide (`/<slug>#<stop id>`, from `pathStops` in `path-view.ts`), `more` counts the quests the guide asks for beyond its achievements, and `readDofusSteps` adds the first published checklist of each Dofus. See [Dofus guides index and menu](dofus-guides-index.md).
+- **Shared dungeons** (`shared-dungeons.ts`): `sharedDungeons` keeps the dungeons that the Necesitarás of two or more published Dofus ask for, most-shared first and Torre's order on ties, and `isShared` says whether two of the Dofus a reader picked share one. `readSharedDungeons` counts only single-option dungeon entries (a level-dependent choice does not count) and names each by its first boss through `chooseDungeonBosses`; the «¿Vas por varios a la vez?» island filters them.
+- **Places art** (`places.ts`): `DOFUS_PLACES` maps a guide slug to the name of its art in `public/img/dofus`, built by `scripts/build-dofus-places.ts`. `dofusPlace(slug)` returns the game place at 800 and 1600 px wide and the large egg; a Dofus missing from the map is drawn with its color and its item's egg. `bossFigure` returns a full-body boss drawing for the six IDs in `BOSS_FIGURES`; any other boss uses its smaller game image.
+- **Planner cards** (`cards.ts`): `dofusCards` gives one card per published guide, in Torre's order, with its egg, color, the egg line contrasted to 3:1 in each mode (`eggLine`), tag label and meta (see [Dofus planner](../members/dofus-planner.md)).
+- **The Dofus way** (`way.ts`): when a reader opens a quest from a Dofus guide, the guide writes a `DofusWay` (its egg, art, places, stops and quests, and the guides of its prerequisite quests) to `sessionStorage` under `DOFUS_WAY_KEY`. The quest page reads it: `wayScript` (`way-script.ts`) fills the path bar and breadcrumbs before the first paint, and the ending island reads it afterwards. Quest guides stay the same for everyone instead of carrying every Dofus path; a quest reached from elsewhere renders as usual. See [Dofus guide page](dofus-guide-page.md).
+- **The travel script** (`travel-script.ts`, constants in `travel.ts`): `tripScript(body)` is an inline ES5 script, shared by the gallery `/guias-dofus`, each guide and its quests, that crosses pages with a cross-document view transition. On `pageswap` and `pagereveal` it names the parts that travel between the two pages in a style sheet of its own (React would otherwise overwrite the names while hydrating), marks `<html data-travel>` while it lasts and fires `dofus-travel-end` for the islands. Timings live in `dofus-travel.pcss`. Running inline before the first paint keeps it out of the script budget.
 
 ## One slug space at the root
 

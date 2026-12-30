@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6dd57fb6a1a1ee7aed3cb6cc5e624efab9d2172a2a5f42c9361975ec1f8e08c9",
+  "pageVersion": "sha256:7efac32b612c617ee932403eeef6fd6cec32b43f2906444654d59736f4dd9bb1",
   "claims": [
     {
       "id": "claim_0edc7040f441416aa9ab3f26a3a08546",
@@ -83,8 +83,8 @@
       "statement": "Source maps are uploaded only when SENTRY_AUTH_TOKEN is set at build time; route manifest injection and plugin telemetry are disabled for org dsmjdev and project ta-web.",
       "evidence": [
         {
-          "resource": "repo://next.config.ts#L67-L81",
-          "version": "repo-lines-v1:sha256:cbc7643f3e013aa97adc7a10372ce377d842966f685bec8aec981a4cb3772774:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1ZGRiMDE3NGE5MDQyZGYyZDMyYjMxZmExY2VjZWJmNzNkNjE0NTVjZjU1YjFjNjc2MzA3YmFjYmEzODczY2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyZTg5MWQ0ZjZjMmZhZGJjNDdjYmZmZTYwYWM0YWJlMDQ4OTIwODNmYzJkMGViMTQ2YmIyZmYzZmM3NWE2MDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1ZjFhNDM1OTgwYmRiMTQzY2QxMDdhNmIxNmIyMWUyZjIwMzE1NjA2MGRmNDA4MTg0MDIzMjYxZWM0YTZhYjQifQ"
+          "resource": "repo://next.config.ts#L85-L100",
+          "version": "repo-lines-v1:sha256:9651ec2838b6fb72d0709e97bba7d20eed48530b742470fb6a918269c86bd9e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNGFhMWRhODdiODg3ODZkZmIwYTgzNjg3MzJiNGIwZWI4NTlmZjg2MWRlZjYwNzc4NDIxMzQ4NTY5OGQ2MzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3NmYxYTVlOTFhZGRmYzA0NzgzMTZkYWNlYWM4MDA2ZTE5OTY1Y2Y0Y2U0MGYzNTNhMmNmY2QwZGFlMWE4ZTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3MDMxYzM1ZWY0Mjc4MDJhMzZkNjA1ZWJmZDQ2ZmJhYTllMDFlYWQzODY5ODY4M2E2NjM4YTM4MjNlMmI1ZTgifQ"
         }
       ]
     },
@@ -93,12 +93,12 @@
       "statement": "next.config.ts deletes experimental.clientTraceMetadata so pages do not carry Sentry trace meta tags, and a unit test asserts it is undefined.",
       "evidence": [
         {
-          "resource": "repo://next.config.ts#L83-L85",
-          "version": "repo-lines-v1:sha256:3dd6b363089af38ad996197738773999312c7e432af29441d35281f0ed7508b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWMzYTZiY2U3YmUwY2M2MTM4MWZjMzQwZmZkZDhiMzYwZTcxNTA4MDkyNmJkMDdiYWU4OGY2ZDYzZTc1NzY3NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWE4MDdlNmFjNDllNWJkMzY3N2Q3YmJlNDgxZmNkNTdiYTNmMWVjODQ5ZmNiOGE0MWI4OTA2MjU5NDNkODI3MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTc5M2MzYTRlZTQ5NzFjMTBkNWEzNWE4YWUzOGM4NWFjMmJkZDg0YjIxNTlhYzZjZTg2ZmY2MmUxYWRkZDhiMCJ9"
+          "resource": "repo://next.config.ts#L102-L104",
+          "version": "repo-lines-v1:sha256:a793c3a4ee4971c10d5a35a8ae38c85ac2bdd84b2159ac6ce86ff62e1addd8b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWVkOWFhZTdmZTNlMTYyMWIwNDRhYmI0ZmU4MzU1Yzk0ZThjNjllNzk0NzQ5MTc1MDBkNWRkNjVjMGIxOGEwOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDJmODJkYzUyODMxYTkyNTAxMWJjOWQwYjg4ODgxMDE5ZjhhYzc0NjkwNDczOWM1YjA5NWY2OGQ0NzIzN2VkNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2RkNmIzNjMwODlhZjM4YWQ5OTYxOTc3Mzg3NzM5OTkzMTJjN2U0MzJhZjI5NDQxZDM1MjgxZjBlZDc1MDhiNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWQ4NTY1NGE2MTJhZGU1MWIyMjUwODVlMWYxNzk3YTg0ZjE2N2ZhNTI4Njc2ZjkwNjgxY2ZhMWIxOGExZjRhNiJ9"
         },
         {
-          "resource": "repo://tests/unit/next-config.test.ts#L5-L9",
-          "version": "repo-lines-v1:sha256:a0686f7183c5633cf8bf79115c1e53b47a79617b6ca6297b4132e17e44465e70:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjVjNjQzNjhjNGFmNzFlOGEwMTQ5ZGNhZmE2N2ZlMDk2ZjNmMTRlOTRkMjljYWFmN2Q2ZmJlODExMTk0NDYwYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTI2NjQ0ZGE5NTAwYjVlYTRiYWRlZDZkNTliOTJmODE5NTE2OThlOWMyNGU0M2M2MjBmYjUwOWM5NDkyZTYzYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmYxNWU4NjM5ZGExOThiYzQ1Mjg5YzFmYWFmZTlhN2I2ODRiOTVjNWVkYTVkZWNkODE2ODZjMTFiNjhjZjc0OCJ9"
+          "resource": "repo://tests/unit/next-config.test.ts#L8-L11",
+          "version": "repo-lines-v1:sha256:727a8fb537947815aacd8b6ae52cba6bb681c16ddc770268321dd4cbc371423e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjVjNjQzNjhjNGFmNzFlOGEwMTQ5ZGNhZmE2N2ZlMDk2ZjNmMTRlOTRkMjljYWFmN2Q2ZmJlODExMTk0NDYwYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIzNTI1ODljMzRkM2M2MDY4NTkzMWI2ZWNjNGQ1MDk5MWE3YzU2YzhmYmEyODk0MTE0NjU3NjkwMjcyY2FjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGI1ZGJlMzNlMWExOTA5MTEwMmJhNGEzN2FmZmNhMzFkNmE3MjcxY2RmZDM0OTlhZjUxYjFlNjY2YTY2NmQ1MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTcxZGJiNjliNmE5MGRmMGZhODZlZjcyZDkyZTEyMmE5ODFjM2U2MzJiYWM5MzIxNjkxNTQxN2FjMWJkMGY5OCJ9"
         }
       ]
     },
@@ -263,6 +263,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-27T09:00:26.865Z"
+    "at": "2026-12-30T09:00:23.929Z"
   }
 }

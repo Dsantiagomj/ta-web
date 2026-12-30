@@ -20,12 +20,16 @@ sources:
     resource: repo://src/components/checklist/souls-ui.ts
   - id: openwiki-source-10b141fabd87c71d7f0b8fd3
     resource: repo://src/components/game/quest-done-island.ts
+  - id: openwiki-source-43bb5e01f8f2a3f137c7ceaa
+    resource: repo://src/components/site/premium-start.ts
   - id: openwiki-source-fe1bd8873af1f9d4d4f79523
     resource: repo://src/components/ui/toast.ts
   - id: openwiki-source-0c81e4cb10f990a3e2083635
     resource: repo://src/lib/browser-storage/storage.ts
   - id: openwiki-source-0cb986b9dee2806b719ee720
     resource: repo://src/lib/checklists/page.ts
+  - id: openwiki-source-4f4970fc93c73037253294c0
+    resource: repo://src/lib/checklists/progress/apart.ts
   - id: openwiki-source-1b0bf5a0fd9561901e963a88
     resource: repo://src/lib/checklists/progress/backup.ts
   - id: openwiki-source-20660e079137b61865db51df
@@ -38,6 +42,8 @@ sources:
     resource: repo://src/lib/checklists/progress/engine.ts
   - id: openwiki-source-92dc9ef81d8e58ce0ecfcc7f
     resource: repo://src/lib/checklists/progress/follow.ts
+  - id: openwiki-source-7067e27d9003a16c246a621e
+    resource: repo://src/lib/checklists/progress/join.ts
   - id: openwiki-source-0955f7688eb9b939b9be90b1
     resource: repo://src/lib/checklists/progress/legacy-keys.ts
   - id: openwiki-source-4a21d02260a6efada9e88ad1
@@ -50,6 +56,8 @@ sources:
     resource: repo://src/lib/checklists/progress/quest-mark.ts
   - id: openwiki-source-84d2e3e15099ac35e453b0da
     resource: repo://src/lib/checklists/progress/reset.ts
+  - id: openwiki-source-188016a448b9e86cc0f514fe
+    resource: repo://src/lib/checklists/progress/shared-until.ts
   - id: openwiki-source-88f171d1c78a86ee4646e5fd
     resource: repo://src/lib/checklists/progress/souls.ts
   - id: openwiki-source-645c55a4d5ffbcae4ffdacda
@@ -64,8 +72,12 @@ sources:
     resource: repo://src/lib/derive/weights.ts
   - id: openwiki-source-107a234aaa38af9fdd28bc40
     resource: repo://src/lib/members/progress.ts
+  - id: openwiki-source-7ae5073298a2c7e165ccb1c2
+    resource: repo://src/lib/progress-sync/join.ts
   - id: openwiki-source-067188e869dda6002c8da289
     resource: repo://src/lib/progress-sync/sync.ts
+  - id: openwiki-source-7291d1d08650f0713e97d244
+    resource: repo://src/lib/progress-sync/when-apart.ts
   - id: openwiki-source-6212fdd267ee82835596b325
     resource: repo://tests/e2e/checklist-progreso.spec.ts
   - id: openwiki-source-95c4aeca4b9e09de80541d94
@@ -94,10 +106,12 @@ sources:
     resource: repo://tests/unit/progress-follow.test.ts
   - id: openwiki-source-364d198df331ea82d52f0ae7
     resource: repo://tests/unit/quest-mark.test.ts
-generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
+  - id: openwiki-source-51387f5a418e2fa616a7212f
+    resource: repo://tests/unit/shared-until.test.ts
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Checklist progress engine
@@ -112,7 +126,7 @@ Checklist progress lives in the visitor's browser, and a member's account keeps 
 
 `src/components/checklist/progress-ui.ts` binds them to a steps checklist page, and `souls-ui.ts` to a souls checklist page. What both share (safe `localStorage`, the backup, the dialogs and `paintProgressState`) lives in `progress-shared.ts`, loaded with them and never with the island; the toast is the site's shared one (`showToast` in `src/components/ui/toast.ts`). Both read and write progress through a view opened with `followProgress` (see [Reading and writing through a view](#reading-and-writing-through-a-view)). On every render both UIs call `paintProgressState(pct)`, which writes `data-ck-state` on `main.ck` from `progressState` (`src/lib/checklists/progress/state.ts`): `todo` at 0, `doing` between, `done` at 100. The checklist header's egg stays dim until `done` (see [Checklist page](checklist-page.md#one-color)); without JavaScript there is no attribute and the egg stays dim. Each island loads its UI with `import()` only on its own page (see [Checklist page](checklist-page.md) and [Souls checklist](souls-checklist.md)). The `/checklists` posters reuse the engine to paint a percentage per checklist (see [Checklists index](checklists-index.md)).
 
-**Marking a quest.** `markQuest` in `progress-ui.ts` saves the quest through `setQuest` and, when the visitor marks it (not unmarks) and reduced motion is off, sets `data-just` on the row for 700 ms (`FLASH_MS`): the row flashes and its tick pops (`ck-q-flash` and `ck-q-pop` in `checklist-progress.css`), and the attribute is removed when the flash ends so a step shown again does not repeat it. A done quest looks achieved rather than dimmed: the site's former «done» green as its background, border and tick. Then the toast says ««<name>» hecha» or «sin hacer» with a «Deshacer» button (`showToast` takes an optional `ToastAction`; clicking the button closes the toast and runs it). «Deshacer» puts back the progress from before the click through `undoTo` (`src/lib/checklists/progress/undo.ts`), but only while the progress is still the one the click left. Undoing is one more change, not a rewrite of the past: what comes back marked is written with the current time and what it removes leaves a tombstone, so a copy that still holds the undone state cannot bring it back in a merge. Old times are mapped to new ones in the same order (`now`, `now + 1`, …), and every step and quest that shared an old time gets the new one too, because an automatic step and the quests it finished are recognised by that shared time when the step reopens. The undo applies only while nothing else changed: any other change (another click, a change or reset, or progress arriving from another tab, another island or the sync through the view) calls `dropUndo`, which forgets the undo and hides the toast. When the write failed and the one-time «could not save» toast is showing, no undo toast replaces it, since undoing could not be saved either.
+**Marking a quest.** `markQuest` in `progress-ui.ts` saves the quest through `setQuest` and, when the visitor marks it (not unmarks) and reduced motion is off, sets `data-just` on the row for 700 ms (`FLASH_MS`): the row flashes and its tick pops (`ck-q-flash` and `ck-q-pop` in `checklist-progress.css`), and the attribute is removed when the flash ends so a step shown again does not repeat it. A done quest looks achieved rather than dimmed: the site's former «done» green as its background, border and tick. Then the toast says ««<name>» hecha» or «sin hacer» with a «Deshacer» button (`showToast` takes an optional `ToastAction`; clicking the button closes the toast and runs it). «Deshacer» puts back the progress from before the click through `undoTo` (`src/lib/checklists/progress/undo.ts`, downloaded on demand: prepared when the toast appears, with «No se pudo deshacer…» if the download fails), but only while the progress is still the one the click left. Undoing is one more change, not a rewrite of the past: what comes back marked is written with the current time and what it removes leaves a tombstone, so a copy that still holds the undone state cannot bring it back in a merge. Old times are mapped to new ones in the same order (`now`, `now + 1`, …), and every step and quest that shared an old time gets the new one too, because an automatic step and the quests it finished are recognised by that shared time when the step reopens. The undo applies only while nothing else changed: any other change (another click, a change or reset, or progress arriving from another tab, another island or the sync through the view) calls `dropUndo`, which forgets the undo and hides the toast. When the write failed and the one-time «could not save» toast is showing, no undo toast replaces it, since undoing could not be saved either.
 
 ## The store
 
@@ -146,6 +160,15 @@ Every entry carries a time (`at`), so it merges with the progress a member keeps
 **Read-only characters.** Without Premium only the first character keeps progress (see [Characters and the active character](../members/characters.md)). When the active character is read-only (`activeReadOnly`, from `src/lib/checklists/progress/character.ts`), `save` refuses the change, repaints the page as it was and shows a toast that offers to switch to the writable character; `settle` still paints the steps `markFinishedSteps` deduces, through the view's `show`, but does not write them, and the old-key migration does not run.
 
 **The Dofus road.** On a checklist with a Dofus road (any checklist whose steps give Dofus), every render also repaints the road through `startRoad` (`road-ui.ts`, see [Checklist page](checklist-page.md#the-dofus-road)): the strip on every such checklist, the header only on the rush, the one checklist that carries the road there. Only a render caused by the visitor's own tick animates it; the first paint and a change from another tab do not.
+
+## Each checklist apart, joined with Premium
+
+With the 2.0 redesign, what is ticked in one checklist shows in the others only with Premium. The store keeps one shape; what changes is the key a quest is written under.
+
+- **Apart.** Without Premium a checklist reads its view of the progress (`apartView` in `src/lib/checklists/progress/apart.ts`): its own entries, written as `<checklist ID>:<quest>`, plus the shared quest entries, except those another checklist recorded after the sharing date and those this checklist unmarked after it. `apart` wraps an engine change written for that view and stores its result back: quests the checklist marked or unmarked go under its own keys (tombstones too), its steps under their stepIds, and other checklists' steps stay untouched. A quest entry without a checklist (from a guide or an import) belongs to every checklist.
+- **The sharing date.** `sharedUntil` (`shared-until.ts`) is `Infinity` while `<html>` carries `data-premium`, otherwise the later of `SHARED_FOR_ALL_UNTIL` and the date `/api/me` last gave, which `applyPremium` (`src/components/theme-picker/picker-ui.ts`) keeps under `ta-web:compartidas-hasta`. `SHARED_FOR_ALL_UNTIL` is `Date.UTC(2026, 11, 29)`; until then every checklist shared for everyone, and what was ticked by then is never taken away. It has to be the day after the release that ships the change, or later, or what was ticked between the date and the release would vanish from the other checklists; `tests/unit/shared-until.test.ts` checks it against `CHANGELOG.md`.
+- **Joined with Premium.** `joinAll` (`src/lib/checklists/progress/join.ts`) turns what each checklist kept apart into shared entries: between several, the one that got furthest (done beats a stop) wins; a shared mark that the checklist which recorded it later unmarked goes too, while one another checklist unmarked stays. Nothing takes the current time: joined entries keep their mark's time and retired keys leave a tombstone one millisecond later, so two devices joining the same progress agree. For a Premium session, `joinWhenApart` (`src/lib/progress-sync/when-apart.ts`, started by `use-account-start.ts`) looks for an apart key in `ta-web:progress` now and on every progress, `storage` and `pageshow` event, and only then imports `joinApart` (`src/lib/progress-sync/join.ts`), which joins through a view and queues the changed entries for the sync; without a bound profile it waits for the import dialog. The index percentages count with `joinAll` for Premium and with `apartView` otherwise (`posterProgress`).
+- **Reset, restore and migration.** `resetChecklist` takes `alone` when it runs on the checklist's view, erasing every quest it holds, shared ones included. Restoring a backup without Premium keeps what was shared before the date shared (`keepShared`) and puts back what the backup had unmarked in only one checklist (`keepApart`). `migrateLegacy` takes `until` and, without Premium, writes what it brings from the old site without a checklist, because the old site shared.
 
 ## Reading and writing through a view
 
@@ -198,7 +221,9 @@ Two more ways make a quest finished without being stored:
 
 A quest can be marked done from its quest guide, its achievement page or a Dofus guide (QUEST-1). `markQuest` (`src/lib/checklists/progress/quest-done.ts`) writes the same `quests` entry the checklists write, with `o: 'done'` and no `by`, because there is no step to point at; every checklist reads such an entry as done in it. `isQuestDone` is true only for `o: 'done'`: a quest left at a stop is not done, and `markQuest` does not unmark it. Unmarking deletes the entry, leaves a tombstone so the sync removes it on other devices too, and unmarks the checklist step that recorded it, as unmarking it in that checklist would. Nothing changes when the quest is already in the asked state, and the function returns the same object.
 
-The page side is `src/components/game/quest-done-island.ts`, a Premium-only island that the header account button imports for a Premium session, so other visitors download none of it. It works outside React on what the ISR server marked: the «Marcar como hecha» button at the end of a quest guide (`.qd[data-qdone]`), the «✓ Hecha · personaje» tag next to the guide's title (`.qhead__done`), the phone's fixed bar (`.qdock[data-qdock]`, hidden once the reader reaches the end or the quest is done), the guide's prerequisites (`li.row[data-q]`), one circle per row on achievement and Dofus guide quest lists (`li.lq__item[data-q]`, with «N de M misiones hechas» over each list), and the progress bar of each card in the Dofus index (`.dcard-cell[data-q]`, rows separated by spaces and alternatives by commas). A row's `data-q` comes from `questMarkAttr` (`src/lib/checklists/progress/quest-mark.ts`): ids separated by spaces are alternatives, done with any of them (the class quest); ids joined by `+` are quests the game asks for together («El safari de almas»), done only with all. Marking such a row marks the ones still missing, and unmarking it unmarks every one that is done (`markChange`). A `MutationObserver` paints what client navigation brings, and its view (`followProgress`) repaints after other writers (a checklist, the sync, a character switch, another tab). Marking shows a toast with «Deshacer», which stays at least eight seconds like every toast with a button (`toastMs`). The undo does nothing when the active character changed meanwhile, or when a quest no longer holds the value and time the click wrote (another writer touched it); otherwise it writes the quests, and the checklist step a quest had recorded, back as they were before the click, stamped with a new time. The markup and the lock for visitors without Premium are described in [Design system components](../frontend/design-system-components.md) and [Achievement page](../achievements/achievement-page.md#quest-done-marks).
+The page side is `src/components/game/quest-done-island.ts`, a Premium-only island. `startPremium` (`src/components/site/premium-start.ts`), which the header account button runs for a Premium session, imports it only on a page that has one of its marks (`.qd[data-qdone]`, `.lo [data-q]`, `li.row[data-q]`, `.mt-who`), so other visitors and other pages download none of it; the Dofus pages (`.dwho`, `.dgal__cell`, `[data-dofus] .dbar--quest`) load their own progress chunk, `src/components/dofus/start-progress.ts`, the same way (see [Dofus guide page](../dofus-guides/dofus-guide-page.md)). The island works outside React on what the ISR server marked: the «Marcar como hecha» button at the end of a quest guide (`.qd[data-qdone]`), the «✓ Hecha · personaje» tag next to the guide's title (`.qhead__done`), the phone's fixed bar (`.qdock`, hidden once the reader reaches the end or the quest is done), the active character's face on the route map, and the guide's prerequisites (`li.row[data-q]`). The metalogros index (`.mt-who`) and an achievement page's quest rows, map and needs (`.lo__body`) each have their own chunk, which only that page downloads (`metalogros-progress.ts` and `achievement-progress.ts`); an achievement page's end button and title tag are the guide's, marking all its quests at once. When the reader plays with the whole team on a multi-account server (`pickedTeam` in `src/lib/checklists/progress/team-pick.ts`, remembered as `*<server>` among the recent characters), `quest-team.ts` tells the button what to show and whom to mark (see [Quest guide page](../frontend/guide-page.md)).
+
+A row's `data-q` comes from `questMarkAttr` (`src/lib/checklists/progress/quest-mark.ts`): ids separated by spaces are alternatives, done with any of them (the class quest); groups joined by `+` must all be done («El safari de almas», or every quest of an achievement, which `joinQuestMarks` builds from its rows). `parseQuestMark` reads it as rows of alternatives, and a mark is done when every row has one done quest. Marking it marks the first quest of each row still missing, and unmarking it unmarks every one that is done (`markChange`). Unmarking an achievement right after completing it with one tap unmarks only what that tap marked. A `MutationObserver` paints what client navigation brings, and its view (`followProgress`) repaints after other writers (a checklist, the sync, a character switch, another tab). Marking shows a toast with «Deshacer», which stays at least eight seconds like every toast with a button (`toastMs`). The undo does nothing when the active character changed meanwhile, or when a quest no longer holds the value and time the click wrote (another writer touched it); otherwise it writes the quests, and the checklist step a quest had recorded, back as they were before the click, stamped with a new time. The markup and the lock for visitors without Premium are described in [Design system components](../frontend/design-system-components.md) and [Achievement page](../achievements/achievement-page.md).
 
 ## Souls progress
 
@@ -249,6 +274,7 @@ Old generic rows (`clase`, `alt:…`) map to the key of this checklist's row, th
 - `tests/unit/checklist-legacy.test.ts` and `tests/unit/legacy-objective-indices.test.ts`: the migration, against fixtures in `tests/fixtures/legacy-checklist/`.
 - `tests/unit/progress-follow.test.ts`: the view (writing over what is stored, being told once, full or blocked storage, the time of each change); `tests/unit/progress-clash.test.ts`: two tabs marking at once; `tests/unit/checklist-steps-follow.test.ts` and `tests/unit/checklist-souls-follow.test.tsx`: both checklist UIs following it.
 - `tests/unit/checklist-backup-age.test.ts`: the backup age text.
+- `tests/unit/checklist-apart.test.ts`, `shared-until.test.ts` and `progress-sync-when-apart.test.ts`: each checklist's view without Premium, joining with Premium, the sharing date and when the join runs.
 - `tests/unit/checklist-reset.test.ts`: `resetAll` (tombstones that survive a merge with another device or the account, old keys marked migrated), `restoreTo` beating a synced full reset without erasing the account, and `questsLeft`.
 - `tests/unit/checklist-reset-ui.test.tsx`: the reset dialog for this checklist and for everything, with and without a session, cancelling the account read, a character switch while open, and read-only characters.
 - `tests/unit/checklist-progress-state.test.ts`: `progressState` thresholds and `paintProgressState` writing `data-ck-state` on the checklist root, and doing nothing without it.
