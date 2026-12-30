@@ -8,6 +8,7 @@
 // El botón «Juegas con …» vive en `.mt-who` y se muda a la cabecera de la zona que se abra
 // (metalogros-zones.ts la marca con `data-open`). Pinta la lista de zonas, el mapa y cada logro.
 
+import { metalogrosHide } from './metalogros-hide'
 import { classPick, type ClassPick } from './metalogros-class'
 import { cityProgress, type CityProgress, type Progress } from './metalogros-city-progress'
 import { achievementDoneStrings } from './page/done-strings'
@@ -116,6 +117,7 @@ export function startMetalogrosProgress(host: HTMLElement, page: QuestPage): () 
       ownClass: classPick(section),
     }
   })
+  const hide = metalogrosHide(root, () => paint())
   const opened = () => zones.find(({ section }) => section.id === root.dataset.open)
 
   // ---------- lo que hizo cada uno ----------
@@ -320,7 +322,12 @@ export function startMetalogrosProgress(host: HTMLElement, page: QuestPage): () 
       small = el('small', 'mt-row')
       meta.append(small)
     }
-    if (small) write(small, done > 0 ? s.zoneRow(done, counted) : '')
+    row?.toggleAttribute('data-started', done > 0)
+    if (small) {
+      const line =
+        hide.on && done < counted ? s.zoneLeft(counted - done, counted) : s.zoneRow(done, counted)
+      write(small, done > 0 ? line : '')
+    }
 
     if (counted > 0) {
       let sum = section.querySelector<HTMLElement>('.mt-zone')
@@ -379,6 +386,7 @@ export function startMetalogrosProgress(host: HTMLElement, page: QuestPage): () 
         total += done
         paintZone(zone, done, at, zone.cities?.paint(who, has, at?.active ?? null))
       }
+      hide.paint()
     }
     paintButton(at, total)
     select?.paint()
@@ -397,6 +405,7 @@ export function startMetalogrosProgress(host: HTMLElement, page: QuestPage): () 
     data.stop()
     offCharacter()
     zoneOpened.disconnect()
+    hide.stop()
     for (const { cities, ownClass } of zones) {
       cities?.stop()
       ownClass?.stop()

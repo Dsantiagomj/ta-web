@@ -7,6 +7,12 @@ export type Levels = readonly [min: number, max: number]
 export const LEVEL_BANDS = ['', '1-50', '51-100', '101-150', '151-199', '200-200'] as const
 export type LevelBand = (typeof LEVEL_BANDS)[number]
 
+/** «15-25», como va en el HTML (`data-levels`). */
+export const levelsIn = (text: string | undefined): Levels | undefined => {
+  const [min, max] = (text ?? '').split('-').map(Number)
+  return min ? [min, max!] : undefined
+}
+
 /** Si un logro empieza en ese tramo; el que no dice su nivel solo sale con todos. */
 export function startsIn(levels: Levels | undefined, band: string): boolean {
   if (!band) return true

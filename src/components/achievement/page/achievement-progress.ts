@@ -10,6 +10,7 @@
 // Lo de los demás personajes lo lee y lo guarda team-island.ts (`wholeTeam`); el botón del final, la
 // marca junto al título y «¿Con quién juegas?» son los de una guía (quest-done-island.ts, guide-who.ts).
 
+import { hideDone } from '@/components/achievement/hide-done'
 import { playerNow, type Player } from '@/components/game/play-now'
 import type { QuestPage } from '@/components/game/quest-done-island'
 import { onQuestTeam, wholeTeam } from '@/components/game/quest-team'
@@ -204,6 +205,56 @@ export function startAchievementProgress(body: HTMLElement, page: QuestPage): ()
     write(everything.firstElementChild, on ? s.allDone : s.markAll)
   }
 
+  // ---------- «Ocultar las hechas» ----------
+  const list = $('.lo__sec--quests')!
+  const hide = hideDone(s.hideDone, () => paint())
+  const nothing = make('p', 'hd-none', s.allHidden)
+  /** Las que se piden por su ancla, desde el mapa o desde fuera: se ven aunque estén hechas. */
+  const asked = new Set<HTMLElement>()
+  // Sin las de antes a la vista, un lector de pantalla las contaría desde el uno.
+  for (const { row } of quests) {
+    const number = Number(row.querySelector('.lo-quest__n')?.textContent)
+    if (number) (row as HTMLLIElement).value = number
+  }
+  const paintHidden = (mine: Quest[], now?: boolean) => {
+    if (quests.length < 2) return
+    if (!hide.node.isConnected) {
+      // En un logro de alineamiento, bajo sus ciudades; si no, sobre la lista.
+      const cities = list.querySelector('[data-seg="via"][data-cities]')
+      ;(cities ?? list.querySelector('.lo__asks') ?? list.querySelector('.lo__head'))!.after(
+        hide.node,
+      )
+    }
+    const gone = new Set(
+      hide.on
+        ? quests
+            .filter(({ row }) => row.dataset.done !== undefined && !asked.has(row))
+            .map(({ row }) => row)
+        : [],
+    )
+    hide.apply(
+      gone,
+      () => {
+        const empty = mine.length > 0 && mine.every(({ row }) => row.dataset.gone !== undefined)
+        if (empty) hide.node.after(nothing)
+        else nothing.remove()
+      },
+      now,
+    )
+  }
+  const reveal = (hash: string) => {
+    const target =
+      hash.length > 1 ? root.querySelector<HTMLElement>(`#${CSS.escape(hash.slice(1))}`) : null
+    if (target?.matches('.lo-quest')) asked.add(target)
+    return target?.dataset.gone !== undefined
+  }
+  reveal(location.hash)
+  const onAnchor = (event: MouseEvent) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]')
+    if (link && reveal(link.getAttribute('href')!)) paintHidden(shownQuests(), true)
+  }
+  root.addEventListener('click', onAnchor)
+
   // ---------- la cabecera ----------
   // Sin misiones comunes hay un botón por vía, y el CSS solo enseña el de la elegida.
   const goes = ($$('.lo__go') as HTMLAnchorElement[]).map((go) => ({
@@ -347,6 +398,12 @@ export function startAchievementProgress(body: HTMLElement, page: QuestPage): ()
     write(sentence, text)
   }
 
+  /** Las comunes y las de la vía elegida. */
+  function shownQuests() {
+    const shown = new Set(questRows(root!))
+    return quests.filter(({ row }) => shown.has(row))
+  }
+
   function paint() {
     const at = playerNow(storage!, characters)
     const team = wholeTeam()
@@ -354,12 +411,12 @@ export function startAchievementProgress(body: HTMLElement, page: QuestPage): ()
     if (at?.team && team === undefined) return
     playing = at?.team && team ? { at, team } : null
     const who: Who = playing ? playing.at.mates : [at?.active ?? null]
-    const shown = new Set(questRows(root!))
-    const mine = quests.filter(({ row }) => shown.has(row))
+    const mine = shownQuests()
     const next = choice ? undefined : mine.find((quest) => quest.mark && !allDid(who, quest))
     const started = mine.some(({ mark }) => mark && who.some((c) => did(c, mark)))
     for (const quest of quests) paintQuest(quest, who, started ? next : undefined)
     paintEverything(mine, who)
+    paintHidden(mine)
     paintGo(next, started, next?.row.querySelector('.lo-quest__n')?.textContent ?? '')
     paintBefore(who)
     paintMap(mine, who, new Set(mine.filter((q) => allDid(who, q)).map(({ index }) => index)))
@@ -399,6 +456,7 @@ export function startAchievementProgress(body: HTMLElement, page: QuestPage): ()
   if (map) resized.observe(map)
   return () => {
     resized.disconnect()
+    root.removeEventListener('click', onAnchor)
     for (const stop of off) stop()
     for (const way of ways) way.removeEventListener('change', choose)
   }

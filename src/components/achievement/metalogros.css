@@ -381,6 +381,10 @@
   display: grid;
   gap: 0.75rem;
 }
+/* El sitio de «Ocultar los hechos» (metalogros-hide.ts), también guardado. */
+html[data-premium] .wm__find:not(:has(.hd)) {
+  padding-bottom: 3.5rem;
+}
 /* El sitio del botón «Juegas con …» (metalogros-progress.ts), guardado para que nada salte. */
 .mt-who {
   min-height: 2.875rem;
