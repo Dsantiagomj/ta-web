@@ -83,7 +83,7 @@ Added for the notice board. Grounded in `src/lib/board/` and the `member_post*` 
 - **Browser storage:** `ta-web:tablero-borradores` and `ta-web:tablero-vuelta` (`sessionStorage`), `ta-web:tablero-aviso` (`localStorage`). Signing out clears the three. They are also proposed for the cookies page.
 - **Export:** the account export includes the member's posts, messages, conversations, reports and blocked people, never what others wrote.
 
-**Waiting for the owner's approval (proposed on 2026-12-30):** the Ko-fi donations that give Premium, in sections 2, 3, 4 and 6. The migration `20261230_150000_legal_texts_support` publishes it with the release that carries them. They are turned on (`KOFI_WEBHOOK_TOKEN`) only after the public page shows it.
+**Approved by the owner on 2026-12-30:** the Ko-fi donations that give Premium, in sections 2, 3, 4 and 6. The migration `20261230_150000_legal_texts_support` publishes it with the release that carries them. They are turned on (`KOFI_WEBHOOK_TOKEN`) only after the public page shows it.
 
 ### Ko-fi donations
 
