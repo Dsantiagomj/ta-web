@@ -7,6 +7,7 @@ import type { ImageAsset } from '@/components/ui/types'
 import { itemGroup } from '@/lib/dofus-guides/need-groups'
 import { neededItems, QUEST_ITEM_SUPER_TYPE_ID } from '@/lib/guides/format'
 import { corrected, hiddenByTorre, type Correction } from '@/lib/game-data/correction'
+import type { Coordinates } from '@/lib/guides/coordinates'
 import { gameItem, linkRewardItems, type NeedNote, type QuestHeaderData } from '@/lib/guides/page'
 import {
   isDungeonNote,
@@ -16,6 +17,7 @@ import {
   noteKey,
   noteLines,
 } from '@/lib/guides/need-notes'
+import type { RouteSpot } from '@/lib/guides/route'
 import type { LinkedNeeds } from '@/lib/guides/summary'
 import { mediaImageAsset } from '@/lib/media/image-asset'
 import { prerequisiteLink, type TitleLinks, type TitleSegment } from '@/lib/site/title-links'
@@ -23,7 +25,15 @@ import type { Media } from '@/payload-types'
 
 export { isDungeonNote, needKey } from '@/lib/guides/need-notes'
 
-import type { GuideAchievement } from './queries'
+import {
+  achievementMap,
+  questSubArea,
+  type AchievementMap,
+  type MapFigure,
+  type MapSubArea,
+} from './achievement-map'
+import { chainWindow } from './chain-window'
+import type { GuideAchievement, NextAchievement } from './queries'
 import { achievementPageStrings as s, type PageState } from './strings'
 
 /** El índice de metalogros. */
@@ -44,10 +54,14 @@ export interface QuestDoc extends Corrected {
   dofusId?: number | null
   name?: string | null
   levelMin?: number | null
-  startPositions?: { npcId?: number | null }[] | null
+  startPositions?: RouteSpot[] | null
   prerequisites?: Relation<{ id: number; name?: string | null }>[] | null
   /** Sus etapas de DofusDB: un objetivo «bring» con objeto es que la misión se lo queda. */
-  stages?: { objectives?: { kind?: string | null; itemId?: number | null }[] | null }[] | null
+  stages?:
+    | {
+        objectives?: (RouteSpot & { kind?: string | null; itemId?: number | null })[] | null
+      }[]
+    | null
 }
 
 /** Un objetivo del juego que son misiones: una, o varias alternativas. */
@@ -150,6 +164,10 @@ export interface AchievementPageData {
    * de él no lo trae: sin fondo.
    */
   zoneBackground?: ImageAsset | null
+  /** Las subzonas de sus misiones, por su ID del juego: en qué mundo están y su paisaje. */
+  subAreas?: ReadonlyMap<number, MapSubArea>
+  /** El logro que sigue en su metalogro, con lo que enseña el final de la página. */
+  following?: NextAchievement | null
   /**
    * Los títulos de lo publicado: una fila de Torre sin enlace enlaza la página que se llama así
    * (src/lib/site/title-links.ts). Se añade al pintar, no viene de la caché.
@@ -175,11 +193,32 @@ export interface QuestCard {
   allQuests?: boolean
 }
 
+/** Una misión en la página del logro: además, dónde está y lo que pide ella sola. */
+export interface PageQuest extends QuestCard {
+  /** Su lugar en la lista entera: las comunes y luego las de cada vía. */
+  index: number
+  /** Su vía, desde 0; sin ella, es de todas. */
+  path?: number
+  /** Quién la da o, si las da todas la misma persona, dónde se hace: el jefe o la subzona. */
+  who?: string
+  coordinates?: Coordinates
+  /** Lo que pide su guía; sin guía publicada o sin nada que pedir, no está. */
+  needs?: AchievementNeeds
+}
+
+/** Los logros de su metalogro alrededor de este, para el final de la página. */
+export interface SiblingChain {
+  name: string
+  href: string
+  items: { name: string; href?: string }[]
+  current: number
+}
+
 /** Una vía del logro: su nombre, «6 misiones - Niveles 40 a 80», sus misiones y su total. */
 export interface QuestPath {
   name: string
   meta: string[]
-  quests: QuestCard[]
+  quests: PageQuest[]
   /** «Necesitarás en total» de quien elige esta vía: las misiones comunes más las suyas. */
   needs: AchievementNeeds
 }
@@ -228,7 +267,11 @@ export interface AchievementPageView {
   /** «Necesitarás en total», su propia zona bajo la cabecera. */
   needs: AchievementNeeds
   /** Con vías, solo las misiones comunes, las de antes de la división. */
-  quests: QuestCard[]
+  quests: PageQuest[]
+  /** «Empieza con Hupe Esse [7,-19]», o «Todas te las da» si es siempre la misma persona. */
+  start: { name?: string; coordinates?: Coordinates; sole: boolean } | null
+  /** Sus misiones en el mapa del juego; null si no se sabe dónde está ninguna. */
+  map: AchievementMap | null
   /** Las vías, cada una con sus misiones desde la división; sin vías, vacío. */
   paths: QuestPath[]
   /** Solo sin misiones: lo que pide el logro según DofusDB, o null si no lo dice. */
@@ -236,6 +279,7 @@ export interface AchievementPageView {
   group: { name: string; items: GroupItem[] } | null
   previous: GroupItem | null
   next: GroupItem | null
+  chain: SiblingChain | null
   countsFor: CountsFor[]
   breadcrumb: BreadcrumbData
 }
@@ -273,10 +317,20 @@ export function rowLevel(quests: (QuestDoc | null)[]): number | undefined {
   return known.length ? Math.min(...known) : undefined
 }
 
+/** Quién pide algo: la misión, por su lugar en la lista del logro (PageQuest.index), y cuánto. */
+export interface NeedAsk {
+  quest: number
+  quantity?: number
+}
+
 /** Un objeto de «Necesitarás en total». Sin cantidad cuando lo nombra una nota que no la da. */
 export interface NeedItem {
   item: GameItem
   quantity?: number
+  /** Solo en la página del logro: qué misiones lo piden. */
+  by?: NeedAsk[]
+  /** Basta con tenerlo una vez, aunque lo pidan varias (onlyHeld). */
+  held?: boolean
   /** Lo que las notas decían entre paréntesis («para el elixir»): va bajo el nombre. */
   detail?: string
   /** Un objeto de misión que nombra una nota: con su icono y cantidad, pero sin copia. */
@@ -288,13 +342,27 @@ export interface AchievementNeeds {
   /** «Objetos»: los que enlazan las guías y los que nombran sus notas, con su icono. */
   items: NeedItem[]
   /** «Combates y mazmorras»: una mazmorra casada lleva la imagen de su jefe. */
-  tasks: { quantity?: number; label: string; kind: 'combat' | 'dungeon'; boss?: ImageAsset }[]
+  tasks: {
+    quantity?: number
+    label: string
+    kind: 'combat' | 'dungeon'
+    boss?: ImageAsset
+    by?: NeedAsk[]
+  }[]
   /**
    * «Otros»: el resto de las notas, tal como las escribió Torre.
    * href: la página publicada que nombra la nota entera (src/lib/site/title-links.ts);
    * segments: la nota sin cantidad que nombra títulos dentro de la frase.
    */
-  others: { quantity?: number; label: string; href?: string; segments?: TitleSegment[] }[]
+  others: {
+    quantity?: number
+    label: string
+    href?: string
+    segments?: TitleSegment[]
+    by?: NeedAsk[]
+  }[]
+  /** Solo en la página del logro: los kamas que piden las notas («10 000 kamas»), sumados. */
+  kamas?: { quantity: number; by: NeedAsk[] }
 }
 
 /** Un objeto del juego que nombra una nota, sin mirar mayúsculas ni tildes (readNoteItems). */
@@ -356,6 +424,8 @@ interface ItemTally {
   superTypeId?: number | null
   linked: ByGuide
   noted: ByGuide
+  /** Las guías que lo nombran sin decir cuánto. */
+  named: Set<number>
   /** Los paréntesis de las notas que lo nombran, sin repetir. */
   details: Set<string>
 }
@@ -366,6 +436,8 @@ interface NoteTally {
   /** Dentro de un bloque (noteLines): se queda como nota y no cuenta para ningún objeto. */
   inBlock: boolean
   asked: ByGuide
+  /** Las guías que la escriben, con cantidad o sin ella. */
+  guides: Set<number>
 }
 
 function add(byGuide: ByGuide, guide: number, quantity: number) {
@@ -428,9 +500,15 @@ function totalNeeds(
   noteItems: Map<string, NoteItemDoc>,
   dungeonBosses: Map<string, MediaRef>,
   brought: Set<number>,
+  /** De qué misión es cada guía: con ello, cada fila dice quién la pide. */
+  askers?: readonly number[],
 ): AchievementNeeds {
-  const { needs, rows } = countNeeds(guides, noteItems, dungeonBosses, brought)
-  return { ...needs, items: rows.map(({ id: _id, held: _held, ...row }) => row) }
+  const { needs, rows } = countNeeds(guides, noteItems, dungeonBosses, brought, askers)
+  const items = rows.map(({ id: _id, held, ...row }) => ({
+    ...row,
+    ...(askers && held && { held: true }),
+  }))
+  return { ...needs, items }
 }
 
 type ItemStages =
@@ -476,7 +554,17 @@ function countNeeds(
   noteItems: Map<string, NoteItemDoc>,
   dungeonBosses: Map<string, MediaRef>,
   brought: Set<number>,
+  askers?: readonly number[],
 ): { needs: AchievementNeeds; rows: GuideItemNeed[] } {
+  const askedBy = (all: Iterable<number>, quantityOf: (guide: number) => number | undefined) =>
+    askers && {
+      by: [...new Set(all)]
+        .sort((a, b) => a - b)
+        .map((guide): NeedAsk => {
+          const quantity = quantityOf(guide)
+          return { quest: askers[guide]!, ...(quantity !== undefined && { quantity }) }
+        }),
+    }
   const notes = new Map<string, NoteTally>()
   const items = new Map<number, ItemTally>()
   guides.forEach((guide, index) => {
@@ -485,7 +573,8 @@ function countNeeds(
       // dentro y fuera de un bloque: la de dentro es texto.
       const key = `${inBlock ? 'b' : 'o'}${note.quantity == null ? '-' : '#'}${needKey(note.label) || note.label}`
       let same = notes.get(key)
-      if (!same) notes.set(key, (same = { note, inBlock, asked: new Map() }))
+      if (!same) notes.set(key, (same = { note, inBlock, asked: new Map(), guides: new Set() }))
+      same.guides.add(index)
       if (note.quantity != null) add(same.asked, index, note.quantity)
     }
   })
@@ -502,6 +591,7 @@ function countNeeds(
           superTypeId,
           linked: new Map(),
           noted: new Map(),
+          named: new Set(),
           details: new Set(),
         }
         items.set(item.id, known)
@@ -515,7 +605,7 @@ function countNeeds(
   // esa fila es el objeto venga primero la exacta o la otra.
   const namedByKey = new Map([...noteItems].map(([name, doc]) => [needKey(name), doc]))
   const needs: AchievementNeeds = { items: [], tasks: [], others: [] }
-  for (const { note, inBlock, asked } of notes.values()) {
+  for (const { note, inBlock, asked, guides: writers } of notes.values()) {
     const { quantity, label } = note
     // La nota entera y, con paréntesis, el objeto sin él (noteItemName): como en la guía.
     // Dentro de un bloque no nombra ningún objeto.
@@ -537,6 +627,7 @@ function countNeeds(
           superTypeId: named.superTypeId,
           linked: new Map(),
           noted: new Map(),
+          named: new Set(),
           details: new Set(),
         })
       }
@@ -551,9 +642,14 @@ function countNeeds(
       // Una cantidad pedida cuenta siempre, aunque otra guía nombrara antes el objeto sin
       // ella: el resultado no depende del orden de las guías.
       for (const [guide, quantity] of asked) add(target.noted, guide, quantity)
+      for (const guide of writers) target.named.add(guide)
       continue
     }
-    const row = { ...(quantity != null && { quantity: sum(asked.values()) }), label }
+    const row = {
+      ...(quantity != null && { quantity: sum(asked.values()) }),
+      label,
+      ...askedBy(writers, (guide) => asked.get(guide)),
+    }
     if (isDungeonNote(label)) {
       const boss = icon(dungeonBosses.get(needKey(label)))
       needs.tasks.push({ ...row, kind: 'dungeon', ...(boss && { boss }) })
@@ -570,6 +666,10 @@ function countNeeds(
       item: tally.item,
       ...(detail && { detail }),
       ...(tally.superTypeId === QUEST_ITEM_SUPER_TYPE_ID && { quest: true as const }),
+      ...askedBy(
+        [...tally.linked.keys(), ...tally.noted.keys(), ...tally.named],
+        (guide) => tally.noted.get(guide) ?? tally.linked.get(guide),
+      ),
     }
     if (asks.length === 0) return row
     return { ...row, quantity: held ? Math.max(...asks) : sum(asks) }
@@ -780,19 +880,61 @@ export function achievementNeeds(
 function rowsNeeds(
   data: Pick<AchievementPageData, 'guides' | 'noteItems' | 'dungeonBosses'>,
   rows: QuestRow[],
+  /** El lugar de cada fila en la lista del logro: con él, cada cosa dice qué misiones la piden. */
+  indexes?: readonly number[],
 ): AchievementNeeds {
   const guideByQuest = new Map(data.guides.map((guide) => [guide.questId, guide]))
-  const single = rows.flatMap((row) => (row.quests.length === 1 ? [row.quests[0]!] : []))
+  const asking = rows.flatMap((row, at) =>
+    row.quests.length === 1 ? [{ quest: row.quests[0]!, index: indexes?.[at] ?? at }] : [],
+  )
+  const single = asking.map(({ quest }) => quest)
+  const guided = asking.flatMap(({ quest, index }) => {
+    const guide = guideByQuest.get(quest.id)
+    return guide ? [{ guide, index }] : []
+  })
   // Los objetos que alguna de esas misiones se queda (objetivo «bring» de DofusDB). Los que
   // solo se enseñan («show») no cuentan: el PNJ los devuelve.
   const brought = new Set(single.flatMap((quest) => broughtItems(quest.stages)))
   return totalNeeds(
-    single.flatMap((quest) => guideByQuest.get(quest.id) ?? []),
+    guided.map(({ guide }) => guide),
     data.noteItems,
     data.dungeonBosses,
     brought,
+    indexes && guided.map(({ index }) => index),
   )
 }
+
+const KAMAS = /^(\d[\d\s.]*)\s*kamas?$/iu
+
+/** Aparta de «Otros» los kamas que piden las notas y los suma: «10 000 kamas» de cada misión. */
+function withKamas(needs: AchievementNeeds): AchievementNeeds {
+  const by: NeedAsk[] = []
+  const others = needs.others.filter((note) => {
+    const said = note.quantity == null && KAMAS.exec(note.label.trim())
+    if (!said) return true
+    const quantity = Number(said[1]!.replace(/\D/g, ''))
+    by.push(...(note.by ?? []).map(({ quest }) => ({ quest, quantity })))
+    return false
+  })
+  if (by.length === 0) return needs
+  by.sort((a, b) => a.quest - b.quest)
+  return { ...needs, others, kamas: { quantity: sum(by.map((ask) => ask.quantity!)), by } }
+}
+
+const hasNeeds = ({ items, tasks, others, kamas }: AchievementNeeds) =>
+  items.length + tasks.length + others.length > 0 || kamas !== undefined
+
+/** El jefe de la mazmorra de una misión, si su guía pide una sola: «Kardorim». */
+function questBoss({ tasks }: AchievementNeeds): MapFigure | undefined {
+  const dungeons = tasks.filter((task) => task.kind === 'dungeon')
+  const [only] = dungeons
+  if (dungeons.length !== 1 || !only?.boss) return undefined
+  const name = only.label.replace(/^mazmorra\s+/iu, '')
+  return { name: capitalized(name), image: only.boss }
+}
+
+/** «aventurera perdida» empieza la línea: con mayúscula. */
+const capitalized = (name: string) => name.charAt(0).toLocaleUpperCase('es') + name.slice(1)
 
 /** Las filas de un logro repartidas en sus vías (splitPaths). */
 export interface PathSplit<Q = QuestDoc> {
@@ -897,8 +1039,6 @@ export function achievementPageView(data: AchievementPageData): AchievementPageV
     }
   }
 
-  const needs = linkNeedNotes(rowsNeeds(data, split.common), data.titles, `/${page.slug}`)
-
   const max = positive(page.rewards?.experience)
   const kamas = positive(page.rewards?.kamas)
   const items = linkRewardItems(
@@ -919,26 +1059,37 @@ export function achievementPageView(data: AchievementPageData): AchievementPageV
   }
 
   const self = `/${page.slug}`
-  const quests = linkCardTitles(
-    questCards(split.common, guideByQuest, data.givers),
-    data.titles,
-    self,
-  )
-  const paths = split.paths.map((path): QuestPath => {
-    const cards = linkCardTitles(
-      questCards(path.rows, guideByQuest, data.givers, split.common.length + 1),
-      data.titles,
-      self,
+  const finish = (all: AchievementNeeds) => withKamas(linkNeedNotes(all, data.titles, self))
+  const placed = placeQuests(data, split, (row, index) => finish(rowsNeeds(data, [row], [index])))
+  const cardsOf = (list: QuestRow[], from: number, first: number, path?: number): PageQuest[] =>
+    linkCardTitles(questCards(list, guideByQuest, data.givers, first), data.titles, self).map(
+      (card, at) => ({
+        ...card,
+        index: from + at,
+        ...(path !== undefined && { path }),
+        ...placed.quests[from + at],
+      }),
     )
+  const common = split.common.length
+  const commonIndexes = split.common.map((_, at) => at)
+  const needs = finish(rowsNeeds(data, split.common, commonIndexes))
+  const quests = cardsOf(split.common, 0, 1)
+  let from = common
+  const paths = split.paths.map((path, at): QuestPath => {
+    const start = from
+    from += path.rows.length
+    const cards = cardsOf(path.rows, start, common + 1, at)
     const pathLevels = levelRange(cards.map((card) => card.level))
     return {
       name: path.name,
       meta: [s.quests(cards.length), ...(pathLevels ? [pathLevels] : [])],
       quests: cards,
-      needs: linkNeedNotes(
-        rowsNeeds(data, [...split.common, ...path.rows]),
-        data.titles,
-        `/${page.slug}`,
+      needs: finish(
+        rowsNeeds(
+          data,
+          [...split.common, ...path.rows],
+          [...commonIndexes, ...path.rows.map((_, row) => start + row)],
+        ),
       ),
     }
   })
@@ -991,12 +1142,108 @@ export function achievementPageView(data: AchievementPageData): AchievementPageV
     needs,
     quests,
     paths,
+    start: placed.start,
+    map: placed.map,
     objectives,
     group: group ? { name: group.name, items: siblings } : null,
     previous: at > 0 ? siblings[at - 1]! : null,
     next: at >= 0 && at < siblings.length - 1 ? siblings[at + 1]! : null,
+    chain: group && siblingChain(group, siblings),
     countsFor,
     breadcrumb,
+  }
+}
+
+/**
+ * Dónde está cada misión: el mapa del logro, con quién empieza y, en cada una, quién la da, sus
+ * coordenadas y lo que pide. En una fila a elegir no se sabe cuál harás: no está en ningún sitio.
+ */
+function placeQuests(
+  data: AchievementPageData,
+  split: PathSplit,
+  needsOf: (row: QuestRow, index: number) => AchievementNeeds,
+): Pick<AchievementPageView, 'start' | 'map'> & {
+  quests: Pick<PageQuest, 'who' | 'coordinates' | 'needs'>[]
+} {
+  const subAreas = data.subAreas ?? new Map<number, MapSubArea>()
+  const rows = [
+    ...split.common.map((row) => ({ row, path: undefined })),
+    ...split.paths.flatMap(({ rows }, path) => rows.map((row) => ({ row, path }))),
+  ].map(({ row, path }, index) => {
+    const quest = row.quests.length === 1 || row.all ? row.quests[0]! : null
+    const npcId = quest?.startPositions?.find((position) => position.npcId != null)?.npcId
+    const npc = npcId == null ? null : shown(data.givers.get(npcId))
+    const needs = needsOf(row, index)
+    const render = icon(npc?.renderRight)
+    return {
+      quest,
+      path,
+      needs,
+      title: row.name.trim() || quest?.name || row.name,
+      boss: questBoss(needs),
+      giver: npc?.name
+        ? { name: capitalized(npc.name), ...(render && { image: render }) }
+        : undefined,
+    }
+  })
+  const map = achievementMap(
+    rows.map(({ quest, path, title, boss, giver }) => ({
+      quest,
+      title,
+      ...(path !== undefined && { path }),
+      ...(boss && { boss }),
+      ...(giver && { giver }),
+    })),
+    subAreas,
+  )
+  const sole = map?.sole ?? false
+  const spot = (at?: RouteSpot): Coordinates | undefined =>
+    at?.x != null && at.y != null ? { x: at.x, y: at.y } : undefined
+  const starts = rows.map(({ quest }) => spot(quest?.startPositions?.[0]))
+  const goals = rows.map(({ quest }) =>
+    (quest?.stages ?? []).flatMap((stage) =>
+      (stage.objectives ?? []).flatMap((o) => spot(o) ?? []),
+    ),
+  )
+  const [first] = rows
+  return {
+    map,
+    start: first?.quest
+      ? {
+          sole,
+          ...(first.giver && { name: first.giver.name }),
+          ...(starts[0] && { coordinates: starts[0] }),
+        }
+      : null,
+    quests: rows.map(({ quest, boss, giver, needs }, index) => {
+      const place = questSubArea(quest, subAreas)?.name
+      const who = sole ? (boss?.name ?? place) : (giver?.name ?? place)
+      const coordinates = sole ? goals[index]![0] : (starts[index] ?? goals[index]![0])
+      return {
+        ...(who && { who }),
+        ...(coordinates && { coordinates }),
+        ...(hasNeeds(needs) && { needs }),
+      }
+    }),
+  }
+}
+
+/** Los logros publicados del metalogro alrededor de este: como en una guía, cinco como mucho. */
+function siblingChain(
+  group: { name: string; slug: string },
+  siblings: GroupItem[],
+): SiblingChain | null {
+  const open = siblings.filter((item) => item.current || !item.disabled)
+  if (open.length < 2) return null
+  const { rows, index } = chainWindow(
+    open,
+    open.findIndex((item) => item.current),
+  )
+  return {
+    name: group.name,
+    href: metalogroHref(group.slug),
+    items: rows.map(({ name, href }) => ({ name, ...(href && { href }) })),
+    current: index,
   }
 }
 

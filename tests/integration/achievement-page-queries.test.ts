@@ -35,6 +35,10 @@ async function cleanUp() {
   await payload.delete({ collection: 'quests', where: { dofusId: { in: [1975, 1976, 1977] } } })
   await payload.delete({ collection: 'npcs', where: { dofusId: { equals: 4412 } } })
   await payload.delete({
+    collection: 'subareas',
+    where: { dofusId: { in: [990_095, 990_096, 990_097, 990_195] } },
+  })
+  await payload.delete({
     collection: 'items',
     where: { dofusId: { in: [990_366, 990_367, 990_368, 990_369] } },
   })
@@ -60,6 +64,15 @@ beforeAll(async () => {
   await payload.create({
     collection: 'dungeons',
     data: { dofusId: 990_131, name: 'Casa de los Espíritus', bosses: [kumijo.id] },
+  })
+  await payload.create({
+    collection: 'subareas',
+    data: {
+      dofusId: 990_095,
+      name: 'Puerto (prueba)',
+      worldId: 1,
+      background: kumijoImage.id,
+    },
   })
   const pico = await payload.create({
     collection: 'items',
@@ -220,6 +233,23 @@ describe('readAchievementPage', () => {
     expect(data?.dungeonBosses.get('mazmorra kumijo')).toMatchObject({ alt: 'Kumijo (prueba)' })
   })
 
+  it('trae las subzonas de sus misiones, con su mundo y su paisaje', async () => {
+    const data = await readAchievementPage(payload, 'la-ocasion-hace-al-ladron')
+    expect([...(data?.subAreas ?? [])]).toEqual([
+      [
+        990_095,
+        { name: 'Puerto (prueba)', worldId: 1, background: expect.objectContaining({ width: 1 }) },
+      ],
+    ])
+  })
+
+  it('trae el logro publicado que sigue en su metalogro; tras el último, ninguno', async () => {
+    const first = await readAchievementPage(payload, 'un-ciudadano-modelo')
+    expect(first?.following).toMatchObject({ slug: 'la-ocasion-hace-al-ladron' })
+    const last = await readAchievementPage(payload, 'la-ocasion-hace-al-ladron')
+    expect(last?.following).toBeNull()
+  })
+
   it('un logro En preparación no tiene página para un visitante', async () => {
     expect(await readAchievementPage(payload, 'la-gran-biblioteca')).toBeNull()
   })
@@ -354,7 +384,7 @@ describe('readMetalogrosIndex', () => {
   it('las subzonas que están en otro mundo, para no ponerlas en el de los Doce', async () => {
     const subAreas = await Promise.all(
       [
-        { dofusId: 990_095, name: 'Ciudad de Astrub', worldId: 1 },
+        { dofusId: 990_195, name: 'Ciudad de Astrub', worldId: 1 },
         { dofusId: 990_096, name: 'Ruinas olvidadas', worldId: 2 },
         // Toda interior: su posición es la de la puerta.
         { dofusId: 990_097, name: 'Mina de Astrub' },

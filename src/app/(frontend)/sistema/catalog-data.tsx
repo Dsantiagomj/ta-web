@@ -754,8 +754,14 @@ export const achievementPaths: QuestPath[] = [
     name: 'Traidor',
     meta: ['2 misiones', 'Niveles 40 a 50'],
     quests: [
-      { position: 4, level: 40, title: 'Info para un verdadero traidor', href: '#info-traidor' },
-      { position: 5, level: 50, title: 'Usuwpación de Identidad' },
+      {
+        index: 3,
+        position: 4,
+        level: 40,
+        title: 'Info para un verdadero traidor',
+        href: '#info-traidor',
+      },
+      { index: 4, position: 5, level: 50, title: 'Usuwpación de Identidad' },
     ],
     needs: {
       items: [{ item: items.intestino, quantity: 2 }],
@@ -767,8 +773,8 @@ export const achievementPaths: QuestPath[] = [
     name: 'No traidor',
     meta: ['2 misiones', 'Niveles 40 a 50'],
     quests: [
-      { position: 4, level: 40, title: 'Emisario del rey', href: '#emisario-del-rey' },
-      { position: 5, level: 50, title: 'El Pwíncipe' },
+      { index: 5, position: 4, level: 40, title: 'Emisario del rey', href: '#emisario-del-rey' },
+      { index: 6, position: 5, level: 50, title: 'El Pwíncipe' },
     ],
     needs: {
       items: [{ item: items.purpura, quantity: 1 }],

@@ -2,6 +2,8 @@
 // las misiones que van antes y después de la suya, y si con ella se acaba el logro. Código puro.
 import { questCards, type QuestRow, splitPaths } from './page'
 
+export { chainWindow } from './chain-window'
+
 export interface ChainQuest {
   title: string
   /** Su guía publicada; sin ella, o en la de esta página, sin enlace. */
@@ -14,9 +16,6 @@ export interface QuestChain {
   /** El lugar de la de esta guía en `quests`. */
   current: number
 }
-
-/** Las que caben en una línea en el escritorio, y las que se leen de un vistazo en el móvil. */
-const VISIBLE = 5
 
 /**
  * Las filas del logro en el orden de quien hace esta misión: si está en una vía, las comunes y las
@@ -33,12 +32,6 @@ export function chainRows(
   const all = path ? [...common, ...path.rows] : rows
   const index = all.findIndex(has)
   return index < 0 ? null : { rows: all, index }
-}
-
-/** Las filas que se ven: la anterior, la de esta guía y las tres que siguen, si las hay. */
-export function chainWindow<T>(rows: T[], index: number): { rows: T[]; index: number } {
-  const from = Math.max(0, Math.min(index - 1, rows.length - VISIBLE))
-  return { rows: rows.slice(from, from + VISIBLE), index: index - from }
 }
 
 /** La cadena que se pinta, con el enlace a la guía publicada de cada misión. */

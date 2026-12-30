@@ -114,8 +114,10 @@ describe('achievementPageView', () => {
   })
 
   it('necesitarás en total: suma lo que piden las guías publicadas, con cantidad', () => {
-    expect(view.needs.tasks).toEqual([{ quantity: 2, label: 'Combate (solo)', kind: 'combat' }])
-    expect(view.needs.others).toEqual([{ label: 'Paciencia' }])
+    expect(view.needs.tasks).toMatchObject([
+      { quantity: 2, label: 'Combate (solo)', kind: 'combat' },
+    ])
+    expect(view.needs.others).toMatchObject([{ label: 'Paciencia' }])
     expect(view.needs.items.map(({ item, quantity }) => [item.name, quantity])).toEqual([
       ['Pico de tofu', 2],
     ])
@@ -153,7 +155,9 @@ describe('achievementPageView', () => {
       ['Dragopavo pelirrojo', 4],
       ['Intestino de araknáusea', 4],
     ])
-    expect(view.needs.tasks).toEqual([{ quantity: 1, label: 'Combate (solo)', kind: 'combat' }])
+    expect(view.needs.tasks).toMatchObject([
+      { quantity: 1, label: 'Combate (solo)', kind: 'combat' },
+    ])
   })
 
   it('necesitarás en total: las notas sin cantidad también salen, tal como las escribió Torre', () => {
@@ -176,14 +180,16 @@ describe('achievementPageView', () => {
         },
       ],
     })
-    expect(view.needs.tasks).toEqual([
+    expect(view.needs.tasks).toMatchObject([
       {
         label: 'Algunos combates aleatorios contra monstruos de un nivel parecido al tuyo',
         kind: 'combat',
       },
       { quantity: 3, label: 'Combates realizables en grupo', kind: 'combat' },
     ])
-    expect(view.needs.others).toEqual([{ label: '1 kama' }, { label: 'Hechizo Captura de almas' }])
+    expect(view.needs.others).toMatchObject([{ label: 'Hechizo Captura de almas' }])
+    // Los kamas de las dos guías, juntos y en su sitio.
+    expect(view.needs.kamas?.quantity).toBe(2)
   })
 
   it('necesitarás en total: objetos, combates y mazmorras, y otros, sin perder nada', () => {
@@ -227,11 +233,11 @@ describe('achievementPageView', () => {
       ['Llave de la Fábrica de Malefíscof', undefined],
     ])
     expect(view.needs.items[1]?.item.icon?.src).toBe('/api/media/file/piedra.webp')
-    expect(view.needs.tasks).toEqual([
+    expect(view.needs.tasks).toMatchObject([
       { quantity: 3, label: 'Combates realizables en grupo', kind: 'combat' },
       { quantity: 1, label: 'Mazmorra Malefíscof', kind: 'dungeon' },
     ])
-    expect(view.needs.others).toEqual([{ label: 'Hechizo Captura de almas' }])
+    expect(view.needs.others).toMatchObject([{ label: 'Hechizo Captura de almas' }])
     // La cabecera ya no lleva Necesitarás: es su propia zona.
     expect(view.facts).not.toHaveProperty('needs')
   })
@@ -259,7 +265,7 @@ describe('achievementPageView', () => {
       // (readDungeonBosses). Grunob no está: su jefe no tiene imagen.
       dungeonBosses: new Map([['mazmorra kumijo', media(61, 'kumijo')]]),
     })
-    expect(view.needs.tasks).toEqual([
+    expect(view.needs.tasks).toMatchObject([
       {
         quantity: 2,
         label: 'Mazmorra Kumijo',
@@ -569,7 +575,9 @@ describe('achievementPageView', () => {
       expect(items.map(({ item, quantity }) => [item.name, quantity])).toEqual([
         ['Esquíritu majestuoso', 25],
       ])
-      expect(others).toEqual([{ quantity: 25, label: 'Esquíritu majestuoso que vende el PNJ' }])
+      expect(others).toMatchObject([
+        { quantity: 25, label: 'Esquíritu majestuoso que vende el PNJ' },
+      ])
     })
   })
 
@@ -618,7 +626,7 @@ describe('achievementPageView', () => {
     it('un paréntesis que no es de un objeto deja la nota entera, como Torre la escribió', () => {
       const needs = view(['2 x Hechizo raro (de fuego)'])
       expect(needs.items).toEqual([])
-      expect(needs.others).toEqual([{ quantity: 2, label: 'Hechizo raro (de fuego)' }])
+      expect(needs.others).toMatchObject([{ quantity: 2, label: 'Hechizo raro (de fuego)' }])
     })
 
     it('noteLabels: la nota entera y su nombre sin paréntesis, este solo fuera de un bloque', () => {
@@ -657,7 +665,7 @@ describe('achievementPageView', () => {
       expect(needs.items.map(({ item, quantity }) => [item.name, quantity])).toEqual([
         ['Pepita', 200],
       ])
-      expect(needs.others).toEqual([
+      expect(needs.others).toMatchObject([
         { label: 'Te pedirá haber completado estas misiones:' },
         { label: 'Un viaje inesperado' },
         { label: 'La prueba del fuego' },
@@ -670,7 +678,7 @@ describe('achievementPageView', () => {
       expect(needs.items.map(({ item, quantity }) => [item.name, quantity])).toEqual([
         ['Ámbar gris', 5],
       ])
-      expect(needs.others).toEqual([
+      expect(needs.others).toMatchObject([
         { quantity: 1, label: 'Varita ósea (o la receta):' },
         { quantity: 2, label: 'Ámbar gris' },
       ])
@@ -771,7 +779,7 @@ describe('achievementPageView', () => {
         ],
       }),
     )
-    expect(clase.quests).toEqual([{ position: 1, level: 18, title: 'Misión de clase' }])
+    expect(clase.quests).toMatchObject([{ position: 1, level: 18, title: 'Misión de clase' }])
   })
 
   it('una fila con alternativas enlaza la guía si todas llevan a la misma', () => {
@@ -783,7 +791,7 @@ describe('achievementPageView', () => {
       ...data({ quests: [casca] }),
       guides: [{ questId: 8, slug: 'casca-a-los-saurios', needs: null }],
     })
-    expect(one.quests).toEqual([
+    expect(one.quests).toMatchObject([
       { position: 1, level: 1, title: 'Casca a los saurios', href: '/casca-a-los-saurios' },
     ])
     const two = achievementPageView({
@@ -1144,12 +1152,18 @@ describe('un logro con vías (El monárquico, Agricultura o alquimia)', () => {
 
   it('necesitarás en total de cada vía: las misiones comunes más las de esa vía', () => {
     const [traidor, leal] = view.paths
-    expect(traidor!.needs.tasks).toEqual([{ quantity: 4, label: 'Combate (solo)', kind: 'combat' }])
+    expect(traidor!.needs.tasks).toMatchObject([
+      { quantity: 4, label: 'Combate (solo)', kind: 'combat' },
+    ])
     expect(traidor!.needs.items.map(({ item }) => item.name)).toEqual(['Pico de tofu'])
-    expect(leal!.needs.tasks).toEqual([{ quantity: 2, label: 'Combate (solo)', kind: 'combat' }])
+    expect(leal!.needs.tasks).toMatchObject([
+      { quantity: 2, label: 'Combate (solo)', kind: 'combat' },
+    ])
     expect(leal!.needs.items.map(({ item }) => item.name)).toEqual(['Pico de tofu', 'Tela púrpura'])
     // Lo común solo, para la página sin vías elegidas.
-    expect(view.needs.tasks).toEqual([{ quantity: 2, label: 'Combate (solo)', kind: 'combat' }])
+    expect(view.needs.tasks).toMatchObject([
+      { quantity: 2, label: 'Combate (solo)', kind: 'combat' },
+    ])
   })
 
   it('sin filas comunes (Agricultura o alquimia), todo va en las vías desde la misión 1', () => {
@@ -1255,7 +1269,7 @@ describe('achievementPageView: la ficha enlaza lo que nombra una página publica
   })
 
   it('una nota de «Otros» cuyo texto entero es una página publicada la enlaza', () => {
-    expect(achievementPageView({ ...data(), titles }).needs.others).toEqual([
+    expect(achievementPageView({ ...data(), titles }).needs.others).toMatchObject([
       { label: 'Paciencia', href: '/paciencia' },
     ])
   })
@@ -1327,7 +1341,7 @@ describe('achievementPageView: la ficha enlaza lo que nombra una página publica
         'Hablar tras Bienvenido a Frigost.\nPaciencia absoluta.\n2 x Hablar de Bienvenido a Frigost.',
       ),
     ).needs
-    expect(others[0]).toEqual({
+    expect(others[0]).toMatchObject({
       label: 'Hablar tras Bienvenido a Frigost',
       segments: [
         { text: 'Hablar tras ' },
@@ -1335,7 +1349,7 @@ describe('achievementPageView: la ficha enlaza lo que nombra una página publica
       ],
     })
     // Una palabra suelta fuera de Prerrequisitos y una nota con cantidad no se enlazan.
-    expect(others[1]).toEqual({ label: 'Paciencia absoluta' })
+    expect(others[1]).toMatchObject({ label: 'Paciencia absoluta' })
     expect(others[2]).not.toHaveProperty('segments')
   })
 
@@ -1394,5 +1408,143 @@ describe('achievementPageView: los objetos de recompensa que son una página pub
   it('sin títulos publicados, los objetos salen como siempre', () => {
     const { items } = achievementPageView(data({ rewards })).facts.rewards
     expect(items.every((row) => !('href' in row))).toBe(true)
+  })
+})
+
+describe('achievementPageView: dónde está cada misión y qué pide', () => {
+  const at = (x: number, y: number, extra = {}) => ({ x, y, subAreaId: 95, ...extra })
+  const place = (id: number, name: string, npcId: number | null, goal: object[], extra = {}) =>
+    quest(id, name, 20, {
+      startPositions: [at(id, 0, { npcId })],
+      stages: [{ objectives: goal }],
+      ...extra,
+    })
+  const primera = place(41, 'Una de piratas', 30, [at(9, 9)])
+  const segunda = place(42, 'El tesoro', 31, [at(8, 8)])
+  const base = (quests: ReturnType<typeof place>[]): AchievementPageData => ({
+    ...data({ quests: quests.map((one) => ({ name: one.name, quests: [one] })) }),
+    givers: new Map([
+      [30, { name: 'aventurera perdida', renderRight: media(30, 'aventurera') }],
+      [31, { name: 'Danathor' }],
+    ]),
+    subAreas: new Map([[95, { name: 'Puerto de Madrestam', worldId: 1 }]]),
+    guides: [
+      {
+        questId: 41,
+        slug: 'una-de-piratas',
+        needs: {
+          notes: '10 000 kamas.\n1 x Combate (solo).\n1 x Mazmorra Kardorim.',
+          items: [{ item: { id: 5, name: 'Pico de tofu', image: media(5, 'pico') }, quantity: 2 }],
+        },
+      },
+      {
+        questId: 42,
+        slug: 'el-tesoro',
+        needs: {
+          notes: '500 kamas\n2 x Combate (solo).',
+          items: [{ item: { id: 5, name: 'Pico de tofu', image: media(5, 'pico') }, quantity: 3 }],
+        },
+      },
+    ],
+  })
+  const view = achievementPageView(base([primera, segunda]))
+
+  it('quién la da y dónde, con mayúscula al empezar', () => {
+    expect(view.quests.map(({ index, who, coordinates }) => ({ index, who, coordinates }))).toEqual(
+      [
+        { index: 0, who: 'Aventurera perdida', coordinates: { x: 41, y: 0 } },
+        { index: 1, who: 'Danathor', coordinates: { x: 42, y: 0 } },
+      ],
+    )
+    expect(view.start).toEqual({
+      name: 'Aventurera perdida',
+      coordinates: { x: 41, y: 0 },
+      sole: false,
+    })
+  })
+
+  it('su mapa, con quien espera en cada sitio', () => {
+    expect(view.map?.pins.map(({ name, look }) => [name, look])).toEqual([
+      ['Aventurera perdida', 'npc'],
+      ['Danathor', 'dot'],
+    ])
+  })
+
+  it('si las da todas la misma persona, cada una dice dónde se hace y con qué jefe', () => {
+    const sole = achievementPageView(base([primera, place(42, 'El tesoro', 30, [at(8, 8)])]))
+    expect(sole.start).toMatchObject({ name: 'Aventurera perdida', sole: true })
+    // Sin imagen del jefe, dice la subzona.
+    expect(sole.quests.map(({ who, coordinates }) => [who, coordinates])).toEqual([
+      ['Puerto de Madrestam', { x: 9, y: 9 }],
+      ['Puerto de Madrestam', { x: 8, y: 8 }],
+    ])
+    const known = achievementPageView({
+      ...base([primera, place(42, 'El tesoro', 30, [at(8, 8)])]),
+      dungeonBosses: new Map([['mazmorra kardorim', media(77, 'kardorim')]]),
+    })
+    expect(known.quests.map(({ who }) => who)).toEqual(['Kardorim', 'Puerto de Madrestam'])
+    expect(known.map?.pins.map(({ name, look }) => [name, look])).toEqual([
+      ['Kardorim', 'boss'],
+      ['El tesoro', 'dot'],
+      ['Aventurera perdida', 'giver'],
+    ])
+  })
+
+  it('cada objeto y cada combate dicen qué misiones los piden', () => {
+    expect(view.needs.items.map(({ item, quantity, by }) => [item.name, quantity, by])).toEqual([
+      [
+        'Pico de tofu',
+        5,
+        [
+          { quest: 0, quantity: 2 },
+          { quest: 1, quantity: 3 },
+        ],
+      ],
+    ])
+    expect(view.needs.tasks.find(({ kind }) => kind === 'combat')).toMatchObject({
+      quantity: 3,
+      by: [
+        { quest: 0, quantity: 1 },
+        { quest: 1, quantity: 2 },
+      ],
+    })
+  })
+
+  it('los kamas de las notas se suman aparte y no salen en «Otros»', () => {
+    expect(view.needs.kamas).toEqual({
+      quantity: 10_500,
+      by: [
+        { quest: 0, quantity: 10_000 },
+        { quest: 1, quantity: 500 },
+      ],
+    })
+    expect(view.needs.others).toEqual([])
+  })
+
+  it('lo que pide cada misión sola; sin guía publicada, nada', () => {
+    expect(view.quests[1]!.needs).toMatchObject({
+      items: [{ quantity: 3 }],
+      kamas: { quantity: 500 },
+    })
+    const alone = achievementPageView({ ...base([primera, segunda]), guides: [] })
+    expect(alone.quests[0]).not.toHaveProperty('needs')
+  })
+
+  it('una entrada guardada antes de tener las subzonas sigue teniendo página', () => {
+    const { subAreas: _, ...old } = base([primera])
+    expect(achievementPageView(old).quests[0]).toMatchObject({ who: 'Aventurera perdida' })
+  })
+
+  it('los logros publicados de su metalogro, alrededor de este', () => {
+    expect(view.chain).toEqual({
+      name: 'Astrub',
+      href: '/metalogros#astrub',
+      items: [
+        { name: 'Un ciudadano modelo', href: '/un-ciudadano-modelo' },
+        { name: 'La ocasión hace al ladrón' },
+      ],
+      current: 1,
+    })
+    expect(achievementPageView({ ...data(), siblings: [] }).chain).toBeNull()
   })
 })

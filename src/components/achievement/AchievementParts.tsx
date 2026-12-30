@@ -76,8 +76,8 @@ export function AchievementHeader({
 
 type SheetFacts = Pick<QuestFactsData, 'prerequisites' | 'rewards'>
 
-const hasNeeds = ({ items, tasks, others }: Needs) =>
-  items.length > 0 || tasks.length > 0 || others.length > 0
+const hasNeeds = ({ items, tasks, others, kamas }: Needs) =>
+  items.length > 0 || tasks.length > 0 || others.length > 0 || kamas !== undefined
 
 /** «Necesitarás en total» de cada vía, para el selector de la ficha. */
 type PathNeedsData = Pick<QuestPath, 'name' | 'needs'>
@@ -170,7 +170,7 @@ const Quantity = ({ value }: { value?: number }) =>
  * tras su título, sin huecos. Un grupo vacío no se pinta.
  */
 function NeedsGroups({ id, needs }: { id: string; needs: Needs }) {
-  const { items, tasks, others } = needs
+  const { items, tasks, others, kamas } = needs
   return (
     <div className="lneeds__groups">
       {items.length > 0 && (
@@ -204,13 +204,20 @@ function NeedsGroups({ id, needs }: { id: string; needs: Needs }) {
           ))}
         </NeedsGroup>
       )}
-      {others.length > 0 && (
+      {(others.length > 0 || kamas) && (
         <NeedsGroup
           id={`${id}-otros`}
           label={s.needsGroups.others}
           className="lneeds__others"
           modifier="lneeds__g--others"
         >
+          {kamas && (
+            <li className="row">
+              <span className="lneeds__t">
+                {formatAmount(kamas.quantity)} {gameStrings.header.kamas}
+              </span>
+            </li>
+          )}
           {others.map(({ quantity, label, href, segments }) => (
             <li key={label} className="row">
               <span className="lneeds__t">
