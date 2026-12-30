@@ -13,7 +13,7 @@
 export const ENTITLEMENT_STATUSES = ['active', 'canceled', 'past_due', 'revoked'] as const
 export type EntitlementStatus = (typeof ENTITLEMENT_STATUSES)[number]
 
-/** De dónde viene la fila: concesión manual del panel o el proveedor de pagos. */
+/** De dónde viene la fila: concesión manual del panel, el proveedor de pagos o un apoyo a Torre. */
 export const ENTITLEMENT_SOURCES = ['manual', 'polar', 'paddle', 'kofi'] as const
 export type EntitlementSource = (typeof ENTITLEMENT_SOURCES)[number]
 
@@ -45,6 +45,17 @@ function grantsAccess({ status, currentPeriodEnd }: Entitlement, now: number): b
 /** Premium si alguna fila da acceso en `now`; en el instante exacto del fin ya no. */
 export function isPremium(entitlements: readonly Entitlement[], now: Date): boolean {
   return entitlements.some((entitlement) => grantsAccess(entitlement, now.getTime()))
+}
+
+/** Hasta cuándo es Premium en `now`: el fin más tardío, o `null` si no lo es o no tiene fin. */
+export function premiumEndsAt(entitlements: readonly Entitlement[], now: Date): Date | null {
+  const valid = entitlements.filter((entitlement) => grantsAccess(entitlement, now.getTime()))
+  if (valid.length === 0 || valid.some(({ currentPeriodEnd }) => currentPeriodEnd === null)) {
+    return null
+  }
+  return new Date(
+    Math.max(...valid.map(({ currentPeriodEnd }) => new Date(currentPeriodEnd!).getTime())),
+  )
 }
 
 /**

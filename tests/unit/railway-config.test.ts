@@ -114,6 +114,7 @@ describe.each(['dev', 'production'])('servicio web en %s', (environment) => {
       'SENTRY_DSN',
       'SENTRY_AUTH_TOKEN',
       'RESEND_WEBHOOK_SECRET',
+      'KOFI_WEBHOOK_TOKEN',
       // Cuentas de miembro (cuentas-premium, OPS-1): sin declararlas, un apply las borraría.
       'BETTER_AUTH_SECRET',
       'BETTER_AUTH_URL',

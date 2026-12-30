@@ -19,6 +19,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 
 import { endSession } from '@/lib/live/hub'
+import { claimSupport, sweepSupport } from '@/lib/support/payments'
 import { hasVisibleText } from '@/lib/text/visible'
 
 import { memberBeta, allowSessionCreate } from './beta'
@@ -29,6 +30,7 @@ import {
   type BetaTesters,
 } from './beta-testers'
 import { isBlocked, MEMBER_BLOCKED, memberBlocks } from './blocks'
+import { withoutValues } from './db-error'
 import { memberDevices } from './devices'
 import { sendMemberEmail, type MemberEmail } from './email'
 import { membersMode } from './flags'
@@ -561,6 +563,16 @@ function memberDatabaseHooks(
           context: GenericEndpointContext | null,
         ) => {
           await devices.afterSessionCreate(session, context)
+          // Los apoyos que esperaban a esta cuenta. Antes de recortar sesiones: puede volverse
+          // Premium. Si falla, se le dan en la siguiente entrada.
+          try {
+            await claimSupport(db, session.userId, { env, now: now() })
+          } catch (error) {
+            captureException(withoutValues('No se pudieron dar los apoyos que esperaban', error), {
+              tags: { operation: 'support-claim' },
+            })
+          }
+          runAfterResponse(sweepSupport(db, now().getTime()))
           if (context) {
             runAfterResponse(sealTokens(db, now().getTime(), context.context.secretConfig))
           }

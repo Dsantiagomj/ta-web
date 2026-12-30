@@ -4,6 +4,7 @@ import {
   PAST_DUE_GRACE_MS,
   isPremium,
   premiumEndedAt,
+  premiumEndsAt,
   type Entitlement,
 } from '../../src/lib/members/entitlements'
 
@@ -113,6 +114,19 @@ describe('isPremium', () => {
     const copy = structuredClone(rows)
     isPremium(rows, NOW)
     expect(rows).toEqual(copy)
+  })
+})
+
+describe('premiumEndsAt', () => {
+  it('es el fin más tardío de lo que sigue dando Premium', () => {
+    const rows = [row('active', at(DAY)), row('canceled', at(3 * DAY)), row('revoked', at(9 * DAY))]
+    expect(premiumEndsAt(rows, NOW)).toEqual(at(3 * DAY))
+  })
+
+  it('no hay fecha si no es Premium o si no tiene fin', () => {
+    expect(premiumEndsAt([], NOW)).toBeNull()
+    expect(premiumEndsAt([row('active', at(-1))], NOW)).toBeNull()
+    expect(premiumEndsAt([row('active', at(DAY)), row('active', null)], NOW)).toBeNull()
   })
 })
 

@@ -28,6 +28,8 @@ import {
   memberProgress,
   memberRateLimit,
   memberSession,
+  memberSupportLink,
+  memberSupportPayment,
   memberVerification,
 } from './schema'
 import type { Drizzle } from './viewer'
@@ -76,6 +78,17 @@ export type AccountExport = {
     providerRef: string | null
     createdAt: Iso
   }[]
+  /** Sus donaciones en Ko-fi que dieron Premium y su código. */
+  support: {
+    code: string | null
+    payments: {
+      source: string
+      ref: string
+      amountCents: number | null
+      currency: string | null
+      paidAt: Iso
+    }[]
+  }
   /** Sus comentarios en las guías de misión (D-16), también los ocultos. */
   comments: {
     id: string
@@ -283,6 +296,21 @@ export async function exportAccountData(
     tradesForExport(db, memberId, now),
     gamesForExport(db, memberId),
   ])
+  const [supportLink] = await db
+    .select()
+    .from(memberSupportLink)
+    .where(eq(memberSupportLink.memberId, memberId))
+  const payments = await db
+    .select({
+      source: memberSupportPayment.source,
+      ref: memberSupportPayment.ref,
+      amountCents: memberSupportPayment.amountCents,
+      currency: memberSupportPayment.currency,
+      paidAt: memberSupportPayment.paidAt,
+    })
+    .from(memberSupportPayment)
+    .where(eq(memberSupportPayment.memberId, memberId))
+    .orderBy(asc(memberSupportPayment.paidAt), asc(memberSupportPayment.id))
   const devices = await db
     .select({
       signedUp: memberDevice.signedUp,
@@ -343,6 +371,10 @@ export async function exportAccountData(
       providerRef: entitlement.providerRef,
       createdAt: iso(entitlement.createdAt),
     })),
+    support: {
+      code: supportLink?.code ?? null,
+      payments: payments.map((payment) => ({ ...payment, paidAt: iso(payment.paidAt) })),
+    },
     comments: commented.comments.map((comment) => ({
       ...comment,
       createdAt: iso(comment.createdAt),
