@@ -247,6 +247,15 @@ export const achievementPageStrings = {
     const ways = ['dos', 'tres', 'cuatro'][count - 2] ?? 'varios'
     return first > 1 ? `Desde la misión ${first} hay ${ways} caminos` : `Hay ${ways} caminos`
   },
+  /** Un logro de alineamiento: cada ciudad tiene sus misiones. */
+  cities: { bonta: 'Bonta', brakmar: 'Brakmar' },
+  citiesLead: 'Elige tu ciudad',
+  cityQuests: (city: string) => `Las misiones de ${city}`,
+  cityOrders: (city: string) => `Las órdenes de ${city}`,
+  /** La descripción del juego dentro de una frase: «Alcanzar el nivel 10 de un alineamiento.». */
+  asks: (description: string) =>
+    `Este logro pide ${description.charAt(0).toLocaleLowerCase('es')}${description.slice(1)}`,
+  oneOrder: 'Haz solo la de tu orden.',
   /** Una vía cuyas misiones no piden nada. */
   pathNeedsNone: 'Por este camino no necesitas nada.',
   questKicker: (position: number, level?: number) =>

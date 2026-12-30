@@ -210,6 +210,7 @@ export const questGuidesRevalidation = publicRevalidation('quest-guides', {
       change.req,
       ids(rows.map((row) => row.quest)),
       ids(rows.map((row) => row.id)),
+      slugsOf(change),
     )
     expireDocs('quest-guides', [...slugsOf(change), ...shown.guides])
     expireDocs('achievement-pages', shown.achievements)

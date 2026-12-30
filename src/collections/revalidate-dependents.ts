@@ -1,5 +1,7 @@
 import type { PayloadRequest, Where } from 'payload'
 
+import { cityGuideSlugs, cityQuests } from '../lib/achievements/cities'
+
 import type { Row } from './public-change'
 
 // Qué páginas enseñan un documento que cambió (AGENTS.md, Revalidate on publish): la búsqueda
@@ -11,7 +13,8 @@ import type { Row } from './public-change'
 //   de requisito, en la guía de la misión anterior (la tarjeta «Siguiente misión»,
 //   findNextQuest) y en las guías cuyas misiones la tienen de requisito (el enlace,
 //   findPublishedGuideLinks), en las guías de las otras misiones de su logro (la cadena del final,
-//   findGuideAchievement, y si una sola explica todas las de su fila, readSharedQuests) y en las páginas de logro que la enlazan en sus requisitos.
+//   findGuideAchievement, y si una sola explica todas las de su fila, readSharedQuests), en las páginas de logro que la enlazan en sus requisitos y en las de alineamiento, que solo la nombran en su texto
+//   (withCityQuests).
 // - Una página de logro sale en las guías de sus misiones (las migas y «Misión 2 de 3»,
 //   findGuideAchievement), en las guías que cierran los otros logros de su metalogro («El siguiente»,
 //   findNextAchievement) y en todas las páginas de ese metalogro (la lista del grupo).
@@ -143,13 +146,33 @@ async function closingQuests(req: PayloadRequest, groups: number[]): Promise<num
   )
 }
 
-/** Las páginas que enseñan una guía de misión: la guía, por sus misiones (antes y después). */
+/** Las páginas de alineamiento que nombran alguna de estas guías en el texto de Torre. */
+async function cityPages(req: PayloadRequest, guides: unknown[]): Promise<string[]> {
+  const { docs } = await req.payload.find({
+    collection: 'achievement-pages',
+    where: { 'quests.id': { exists: false } },
+    select: { slug: true, intro: true, outro: true },
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+  })
+  return docs.flatMap(({ slug, intro, outro }) => {
+    const named = cityGuideSlugs(cityQuests([intro, outro] as Parameters<typeof cityQuests>[0]))
+    return slug && named.some((one) => guides.includes(one)) ? [slug] : []
+  })
+}
+
+/**
+ * Las páginas que enseñan una guía de misión: por sus misiones y por su dirección (antes y después).
+ */
 export async function pagesShowingGuide(
   req: PayloadRequest,
   quests: number[],
   guides: number[],
+  own: unknown[] = [],
 ): Promise<Shown> {
-  if (quests.length === 0 && guides.length === 0) return { guides: [], achievements: [] }
+  if (quests.length === 0 && guides.length === 0 && own.length === 0)
+    return { guides: [], achievements: [] }
   const [requiring, before, together] = quests.length
     ? await Promise.all([
         questsRequiring(req, quests),
@@ -164,11 +187,12 @@ export async function pagesShowingGuide(
       : []),
     ...(guides.length ? [{ 'prerequisites.guide': { in: guides } }] : []),
   ]
-  const [guideSlugs, achievementSlugs] = await Promise.all([
+  const [guideSlugs, achievementSlugs, named] = await Promise.all([
     linking.length ? slugs(req, 'quest-guides', { quest: { in: linking } }) : [],
     achievementWhere.length ? slugs(req, 'achievement-pages', { or: achievementWhere }) : [],
+    own.length ? cityPages(req, own) : [],
   ])
-  return { guides: guideSlugs, achievements: achievementSlugs }
+  return { guides: guideSlugs, achievements: [...new Set([...achievementSlugs, ...named])] }
 }
 
 /**

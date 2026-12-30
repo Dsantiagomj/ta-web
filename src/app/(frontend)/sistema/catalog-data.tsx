@@ -417,6 +417,7 @@ export const samples = {
   stats: { xp: 'XP', kamas: 'Kamas' },
   headerWithout: 'Intoxicación profunda',
   hupeEsseCaption: 'Hupe Esse, en la Biblioteca de Astrub.',
+  alignmentAsks: 'Este logro pide alcanzar el nivel 10 de un alineamiento.',
   tips: 'Intenta vencer primero al Ramán: pega de lejos y te puede quitar PA.',
 }
 
@@ -785,6 +786,27 @@ export const achievementAll: PageQuest[] = [
   ...achievementQuests,
   ...achievementPaths.flatMap((path) => path.quests),
 ]
+
+/** Un logro de alineamiento: las misiones de cada ciudad, con el número que les da Torre. */
+export const achievementCities: QuestPath[] = (['bonta', 'brakmar'] as const).map((city, path) => ({
+  name: path === 0 ? 'Bonta' : 'Brakmar',
+  city,
+  meta: ['2 misiones', 'Niveles 31 a 32'],
+  quests: (path === 0
+    ? ['Entrenamiento con Tarche', 'La camarera Doña Claudia']
+    : ['El loco entrechocar de las armas', 'El profesional']
+  ).map((title, i) => ({
+    index: path * 2 + i,
+    position: i + 1,
+    level: 31 + i,
+    path,
+    title,
+    href: `#${city}-${i + 1}`,
+    who: path === 0 ? 'Amayiro' : 'Oto Mustam',
+    coordinates: path === 0 ? { x: -32, y: -57 } : { x: -25, y: 33 },
+  })),
+  needs: { items: [], tasks: [], others: [] },
+}))
 
 /** Zonas del índice de metalogros: con su personaje, solo con el icono de su primer logro y
  * apagada, sin nada publicado. */

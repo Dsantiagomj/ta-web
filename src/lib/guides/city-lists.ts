@@ -9,7 +9,7 @@ export type City = 'bonta' | 'brakmar'
 /** El nombre que sale en el panel, como lo escribe el juego. */
 export const CITY_NAMES: Record<City, string> = { bonta: 'Bonta', brakmar: 'Brâkmar' }
 
-interface LexicalNode {
+export interface LexicalNode {
   type: string
   version: number
   text?: string
@@ -34,7 +34,7 @@ const plainText = (node: LexicalNode): string =>
   typeof node.text === 'string' ? node.text : (node.children ?? []).map(plainText).join('')
 
 /** La ciudad de un párrafo que solo la nombra, con o sin dos puntos, tilde o mayúsculas. */
-function cityOf(node: LexicalNode): City | null {
+export function cityOf(node: LexicalNode): City | null {
   if (node.type !== 'paragraph') return null
   const label = plainText(node)
     .normalize('NFD')

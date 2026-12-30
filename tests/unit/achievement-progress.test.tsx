@@ -32,7 +32,7 @@ const quest = (index: number, questIds: number[] | undefined, path?: number): Pa
   ...(path !== undefined && { path }),
 })
 // La tercera, a elegir entre dos (la de clase).
-const common = [quest(0, [1]), quest(1, [2]), quest(2, [3, 33])]
+const shared = [quest(0, [1]), quest(1, [2]), quest(2, [3, 33])]
 const twoPaths: QuestPath[] = [
   { name: 'Traidor', meta: [], quests: [quest(3, [4], 0)], needs: none },
   { name: 'No traidor', meta: [], quests: [quest(4, [5], 1)], needs: none },
@@ -71,7 +71,11 @@ const needs: AchievementNeeds = {
   others: [],
 }
 
-function page({ paths = [], next = true }: { paths?: QuestPath[]; next?: boolean } = {}) {
+function page({
+  common = shared,
+  paths = [],
+  next = true,
+}: { common?: PageQuest[]; paths?: QuestPath[]; next?: boolean } = {}) {
   const all = [...common, ...paths.flatMap((path) => path.quests)]
   const map = achievementMap(
     all.map(({ title }, index) => {
@@ -85,7 +89,8 @@ function page({ paths = [], next = true }: { paths?: QuestPath[]; next?: boolean
     }),
     new Map([[1, { name: 'Astrub', worldId: 1 }]]) as never,
   )
-  const mark = ['1', '2', '3 33', ...(paths.length ? ['4'] : [])].join('+')
+  const shown = [...common, ...(paths[0]?.quests ?? [])]
+  const mark = shown.map(({ questIds }) => questIds!.join(' ')).join('+')
   document.body.innerHTML = renderToStaticMarkup(
     <main className="quest lo">
       <header className="lo__top">
@@ -114,7 +119,7 @@ function page({ paths = [], next = true }: { paths?: QuestPath[]; next?: boolean
         <AchievementNeedList id="necesitas" needs={needs} quests={all} paths={[]} />
       </div>
       <QuestEnd
-        achievement={{ mark, quests: 3 }}
+        achievement={paths[0]?.choice ? undefined : { mark, quests: 3 }}
         ending={next ? { next: { kind: 'achievement', title: 'Otro', href: '/otro' } } : {}}
       />
     </main>,
@@ -393,6 +398,57 @@ describe('un logro con vías', () => {
     await start()
     expect(way(2).checked).toBe(true)
     expect($('.qd')!.dataset.qdone).toBe('1+2+3 33+5')
+  })
+})
+
+describe('un logro de alineamiento, sin misiones comunes', () => {
+  const cities = (choice = false): QuestPath[] =>
+    (['bonta', 'brakmar'] as const).map((city, path) => ({
+      name: city,
+      city,
+      meta: [],
+      needs: none,
+      ...(choice && { choice: true as const }),
+      quests: [quest(path * 2, [path * 2 + 1], path), quest(path * 2 + 1, [path * 2 + 2], path)],
+    }))
+  const way = (n: number) => $$('[data-seg="via"] input')[n - 1] as HTMLInputElement
+  const go = (path: number) => {
+    const link = $<HTMLElement>(`.lo__go[data-path="${path}"]`)!
+    return [link.textContent, link.getAttribute('href')]
+  }
+
+  it('cada ciudad tiene su «Empezar», que sigue donde vas en ella', async () => {
+    page({ common: [], paths: cities() })
+    play([one('lin')])
+    await start()
+    expect([go(0), go(1)]).toEqual([
+      ['Empezar', '/mision-1'],
+      ['Empezar', '/mision-3'],
+    ])
+    way(2).checked = true
+    way(2).dispatchEvent(new Event('change', { bubbles: true }))
+    circle(3).click()
+    expect(go(0)).toEqual(['Empezar', '/mision-1'])
+    expect(go(1)).toEqual(['Seguir con la misión 4', '/mision-4'])
+  })
+
+  it('en las órdenes se marca la tuya, sin «Marcar todas» ni una por la que seguir', async () => {
+    page({ common: [], paths: cities(true) })
+    play([one('lin')])
+    await start()
+    expect($('.lo__every')).toBeNull()
+    circle(2).click()
+    expect(marked()).toEqual([2])
+    expect($('.lo-quest[data-next]')).toBeNull()
+    expect($('.lo__go')).toBeNull()
+  })
+
+  it('en las órdenes, con todo el equipo, cada fila dice a quién le falta', async () => {
+    page({ common: [], paths: cities(true) })
+    done = { kairo: [1], sol: [] }
+    play(TEAM, true)
+    await start()
+    await vi.waitFor(() => expect($$('.lo-quest__team small')[0]?.textContent).toBe('Faltan 2'))
   })
 })
 

@@ -54,6 +54,7 @@ import type { Mode, Theme } from '@/lib/theme/theme'
 
 import {
   achievementAll,
+  achievementCities,
   achievementFacts,
   achievementNeeds,
   achievementPaths,
@@ -441,6 +442,15 @@ export function CatalogSection({ theme, mode }: { theme: Theme; mode: Mode }) {
                 idPrefix={`${key}-`}
               />
               <AchievementRewards rewards={achievementFacts.rewards} idPrefix={`${key}-`} />
+            </div>
+            {/* Uno de alineamiento: se elige la ciudad y cada una tiene las suyas. */}
+            <div className="lo w-full [--color-section:var(--color-sec-logros)]">
+              <AchievementQuestList
+                quests={[]}
+                paths={achievementCities}
+                asks={samples.alignmentAsks}
+                idPrefix={`${key}-3-`}
+              />
             </div>
             {/* Otro sin caminos: los tres grupos de lo que necesitas. */}
             <div className="lo w-full [--color-section:var(--color-sec-logros)]">

@@ -27,7 +27,7 @@ import { readProgress } from '@/lib/checklists/progress/store'
 
 import './achievement-progress.css'
 import { achievementProgressStrings as s } from './progress-strings'
-import { chosenPath, pageMark, questRows } from './quest-rows'
+import { chosenPath, isChoice, pageMark, questRows } from './quest-rows'
 
 /** Cuántas caras caben en una misión y en un sitio del mapa; si son más, la última es «+N». */
 const ROW_FACES = 4
@@ -92,6 +92,8 @@ export function startAchievementProgress(body: HTMLElement, page: QuestPage): ()
     href: row.querySelector('h3 a')?.getAttribute('href') ?? null,
   }))
   if (!quests.some(({ mark }) => mark)) return () => {}
+  /** Basta con una, la de tu orden: no hay «todas» ni una por la que seguir. */
+  const choice = isChoice(root)
 
   let characters = readCharacters(storage)
   let progress = readProgress(storage)
@@ -195,7 +197,7 @@ export function startAchievementProgress(body: HTMLElement, page: QuestPage): ()
   everything.innerHTML = `<span></span><span class="qd__ck" aria-hidden="true">${CHECK}</span>`
   everything.addEventListener('click', () => $('.qd__btn--on')?.click())
   const paintEverything = (mine: Quest[], who: Who) => {
-    if (mine.length < 2) return everything.remove()
+    if (mine.length < 2 || choice) return everything.remove()
     if (!everything.isConnected) $('.lo__sec--quests .lo__head')?.append(everything)
     const on = mine.every((quest) => allDid(who, quest))
     everything.setAttribute('aria-pressed', String(on))
@@ -203,11 +205,17 @@ export function startAchievementProgress(body: HTMLElement, page: QuestPage): ()
   }
 
   // ---------- la cabecera ----------
-  const go = $<HTMLAnchorElement>('.lo__go')
-  const begin = go?.getAttribute('href') ?? ''
+  // Sin misiones comunes hay un botón por vía, y el CSS solo enseña el de la elegida.
+  const goes = ($$('.lo__go') as HTMLAnchorElement[]).map((go) => ({
+    go,
+    begin: go.getAttribute('href')!,
+  }))
   const following = $('.fin__next')?.getAttribute('href')
   const paintGo = (next: Quest | undefined, started: boolean, position: string) => {
-    if (!go) return
+    const path = chosenPath(root)
+    const own = goes.find(({ go }) => go.dataset.path === undefined || go.dataset.path === path)
+    if (!own) return
+    const { go, begin } = own
     // Hechas todas y sin otro logro después, no queda nada que empezar.
     go.hidden = !next && !following
     if (!started) go.setAttribute('href', begin)
@@ -244,7 +252,7 @@ export function startAchievementProgress(body: HTMLElement, page: QuestPage): ()
     // Cada uno, donde le toca seguir. Con uno solo y sin nombre no hay cara que poner.
     const here = new Map<number, Character[]>()
     for (const c of who) {
-      const next = c && mine.find(({ mark }) => mark && !did(c, mark))
+      const next = c && !choice && mine.find(({ mark }) => mark && !did(c, mark))
       if (next) here.set(next.index, [...(here.get(next.index) ?? []), c])
     }
     for (const pin of $$('.lo-pin[data-quests]')) {
@@ -276,6 +284,11 @@ export function startAchievementProgress(body: HTMLElement, page: QuestPage): ()
       faces.toggleAttribute('data-left', faces.getBoundingClientRect().right > edge)
     }
   }
+
+  // Mientras el mapa llega, a la página o a otra vía, sus figuras aún no están en su sitio.
+  map?.querySelector('.lo__cam')?.addEventListener('animationend', ({ target, currentTarget }) => {
+    if (target === currentTarget) turnFaces()
+  })
 
   // ---------- lo que falta por reunir ----------
   const sentence = make('p', 'lo__left')
@@ -343,7 +356,7 @@ export function startAchievementProgress(body: HTMLElement, page: QuestPage): ()
     const who: Who = playing ? playing.at.mates : [at?.active ?? null]
     const shown = new Set(questRows(root!))
     const mine = quests.filter(({ row }) => shown.has(row))
-    const next = mine.find((quest) => quest.mark && !allDid(who, quest))
+    const next = choice ? undefined : mine.find((quest) => quest.mark && !allDid(who, quest))
     const started = mine.some(({ mark }) => mark && who.some((c) => did(c, mark)))
     for (const quest of quests) paintQuest(quest, who, started ? next : undefined)
     paintEverything(mine, who)

@@ -76,9 +76,10 @@ export function AchievementView({
   const all = [...quests, ...paths.flatMap((path) => path.quests)]
   // Con vías, las de la primera, que es la que sale elegida.
   const shown = [...quests, ...(paths[0]?.quests ?? [])]
-  const mark = joinQuestMarks(
-    shown.map(({ questIds, allQuests }) => questMarkAttr(questIds, allQuests)),
-  )
+  // De las órdenes de una ciudad basta con la tuya: no hay «Marcar todas» al final.
+  const mark = paths[0]?.choice
+    ? undefined
+    : joinQuestMarks(shown.map(({ questIds, allQuests }) => questMarkAttr(questIds, allQuests)))
   return (
     <div className="[--color-section:var(--color-sec-logros)]">
       <PageStyle />
@@ -101,7 +102,7 @@ export function AchievementView({
           </header>
           <div className="lo__body">
             <AchievementNotes texts={[intro, outro]} />
-            <AchievementQuestList quests={quests} paths={paths} />
+            <AchievementQuestList quests={quests} paths={paths} asks={view.asks} />
             {objectives && <AchievementGoals objectives={objectives} />}
             <div className="lo__aside">
               <AchievementRewards rewards={facts.rewards} />
