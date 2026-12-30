@@ -416,6 +416,15 @@
     animation: lo-cam 900ms var(--ease-out) both;
   }
 
+  /* Al elegir otra vía, el mapa llega a la suya: con otro nombre, la animación vuelve a empezar. */
+  .lo:has([data-seg='via'] [value='0']:checked:user-valid) .lo__cam:has([data-views]) {
+    animation: lo-land-a 700ms var(--ease-out) both;
+  }
+
+  .lo:has([data-seg='via'] :not([value='0']):checked) .lo__cam:has([data-views]) {
+    animation: lo-land-b 700ms var(--ease-out) both;
+  }
+
   .lo__legs g {
     animation: lo-show var(--duration-slow) linear backwards;
     animation-delay: calc(400ms + var(--o, 0) * 70ms);
@@ -436,6 +445,20 @@
 @keyframes lo-cam {
   from {
     transform: scale(1.18);
+  }
+}
+
+@keyframes lo-land-a {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+@keyframes lo-land-b {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
   }
 }
 

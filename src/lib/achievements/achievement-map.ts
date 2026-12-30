@@ -64,6 +64,9 @@ export interface MapLeg {
   path?: number
 }
 
+/** Lo que se encuadra: el centro, lo que miden sus sitios y a cuánto se quedan sus figuras. */
+export type MapView = Pick<AchievementMap, 'center' | 'size' | 'scale'>
+
 export interface AchievementMap {
   world: World
   /** Lo que tiene que caber: el centro y lo que miden sus sitios, en unidades del dibujo. */
@@ -82,6 +85,8 @@ export interface AchievementMap {
   near: Tile[]
   /** A cuánto se quedan las figuras para caber, en cada FRAMES. */
   scale: number[]
+  /** Sin misiones comunes, el encuadre de cada vía: el mapa va de uno a otro al elegirla. */
+  views?: MapView[]
 }
 
 /** El borde dibujado del Mundo de los Doce, que no se enseña de cerca. */
@@ -453,6 +458,9 @@ export function achievementMap(
     givers.size === 1 &&
     !givers.has(undefined) &&
     found.every(({ start, stops }) => start.length > 0 && stops.length > 0)
+  // Quien las da todas une las vías: se ve con las de todas.
+  const paths = new Set(quests.map(({ path }) => path))
+  const apart = !sole && paths.size > 1 && !paths.has(undefined)
   const places = found.map(({ start, stops }) =>
     sole ? stops[0]! : (start[0] ?? stops[0] ?? null),
   )
@@ -464,7 +472,7 @@ export function achievementMap(
     const scene = questSubArea(one.quest, subAreas)
     const who = sole ? one.boss : one.giver
     const name = who?.name ?? (sole ? one.title : (scene?.name ?? one.title))
-    const key = `${at.join()}|${name}`
+    const key = `${at.join()}|${name}${apart ? `|${one.path}` : ''}`
     const same = pins.get(key)
     if (same) return void same.quests.push(index)
     const image = who?.image ?? scene?.background
@@ -479,25 +487,45 @@ export function achievementMap(
   }
 
   const all = [...pins.values()].map((pin) => ({ ...pin, ...runsOf(pin.quests, quests) }))
-  const [xs, ys] = [all.map(({ at }) => at[0]), all.map(({ at }) => at[1])]
-  const ends = (values: number[]): MapStop => [Math.min(...values), Math.max(...values)]
-  const [[x0, x1], [y0, y1]] = [ends(xs), ends(ys)]
-  const subject = {
-    world,
-    center: [Math.round((x0 + x1) / 2), Math.round((y0 + y1) / 2)] as MapStop,
-    size: [x1 - x0, y1 - y0] as MapStop,
-  }
-  const arranged = FRAMES.map((frame) => arrange(all, subject, frame))
+  const whole = viewOf(all, world)
+  const own = apart
+    ? Array.from({ length: Math.max(...quests.map(({ path }) => path!)) + 1 }, (_, path) =>
+        all.filter((pin) => quests[pin.quests[0]!]!.path === path),
+      ).map((pins) => ({ pins, view: pins.length > 0 ? viewOf(pins, world) : whole }))
+    : [{ pins: all, view: whole }]
+  const away = new Map(own.flatMap(({ pins, view }) => pins.map((pin, i) => [pin, view.away[i]!])))
+  const views = own.map(({ view: { center, size, scale } }) => ({ center, size, scale }))
 
   return {
-    ...subject,
-    pins: all.map((pin, index) => ({ ...pin, away: arranged.map(({ away }) => away[index]!) })),
-    scale: arranged.map(({ scale }) => scale),
+    world,
+    center: whole.center,
+    size: whole.size,
+    pins: all.map((pin) => ({ ...pin, away: away.get(pin)! })),
+    scale: whole.scale,
+    ...(apart && { views }),
     legs: legsOf(quests, places, sole ? found[0]!.start[0]! : null, world),
     stops: found.map(({ stops }) => stops),
     places,
     sole,
-    ...drawings(subject),
+    ...drawings(world, views),
+  }
+}
+
+/** El encuadre de unas figuras y cuánto se aparta cada una para que quepan todas. */
+function viewOf(pins: Omit<MapPin, 'away'>[], world: World): MapView & { away: MapStop[][] } {
+  const ends = (values: number[]): MapStop => [Math.min(...values), Math.max(...values)]
+  const [[x0, x1], [y0, y1]] = [
+    ends(pins.map(({ at }) => at[0])),
+    ends(pins.map(({ at }) => at[1])),
+  ]
+  const center: MapStop = [Math.round((x0 + x1) / 2), Math.round((y0 + y1) / 2)]
+  const size: MapStop = [x1 - x0, y1 - y0]
+  const arranged = FRAMES.map((frame) => arrange(pins, { world, center, size }, frame))
+  return {
+    center,
+    size,
+    scale: arranged.map(({ scale }) => scale),
+    away: pins.map((_, index) => arranged.map(({ away }) => away[index]!)),
   }
 }
 
@@ -522,25 +550,27 @@ function legsOf(
 }
 
 /** Las teselas de lo que se ve en cualquier ventana. Cada una se pide solo si llega a verse. */
-function drawings(subject: Subject): { far: Tile[]; near: Tile[] } {
-  const { world } = subject
+function drawings(world: World, views: MapView[]): { far: Tile[]; near: Tile[] } {
   const whole = { x: 0, y: 0, width: world.width, height: world.height }
   const farthest = tileLevels(world).length - 1
   const far = world.id === MAIN_WORLD ? [] : tilesIn(world, farthest, whole)
-  // Nítido también en una pantalla densa, sin bajar el doble de dibujo.
-  const level = levelFor(world, frameView(subject, TYPICAL).scale * 1.4)
-  // El mapa entero del Mundo de los Doce ya se ve así de cerca (public/img/mundo).
-  if (level >= Math.min(farthest, 2)) return { far, near: [] }
   const near = new Map<string, Tile>()
-  for (const frame of [...FRAMES, ...WIDEST]) {
-    const { scale, x, y } = frameView(subject, frame)
-    const seen = {
-      x: -x / scale,
-      y: -y / scale,
-      width: frame.width / scale,
-      height: frame.height / scale,
+  for (const view of views) {
+    const subject = { world, ...view }
+    // Nítido también en una pantalla densa, sin bajar el doble de dibujo.
+    const level = levelFor(world, frameView(subject, TYPICAL).scale * 1.4)
+    // El mapa entero del Mundo de los Doce ya se ve así de cerca (public/img/mundo).
+    if (level >= Math.min(farthest, 2)) continue
+    for (const frame of [...FRAMES, ...WIDEST]) {
+      const { scale, x, y } = frameView(subject, frame)
+      const seen = {
+        x: -x / scale,
+        y: -y / scale,
+        width: frame.width / scale,
+        height: frame.height / scale,
+      }
+      for (const tile of tilesIn(world, level, seen)) near.set(tile.file, tile)
     }
-    for (const tile of tilesIn(world, level, seen)) near.set(tile.file, tile)
   }
   return { far, near: [...near.values()] }
 }

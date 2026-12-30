@@ -93,6 +93,62 @@ describe('achievementMap', () => {
     ])
   })
 
+  it('sin misiones comunes, cada vía tiene su encuadre y sus figuras', () => {
+    const map = achievementMap(
+      [
+        mission('Bonta', [spot(-32, -57)], [], { giver: hupe, path: 0 }),
+        mission('Brakmar', [spot(-26, 36)], [], { giver: danathor, path: 1 }),
+        mission('Otra de Brakmar', [spot(-24, 36)], [], { giver: hupe, path: 1 }),
+      ],
+      areas,
+    )!
+    const middle = (a: number[], b: number[]) => a.map((n, i) => Math.round((n + b[i]!) / 2))
+    expect(map.views!.map(({ center }) => center)).toEqual([
+      at(-32, -57),
+      middle(at(-26, 36), at(-24, 36)),
+    ])
+    expect(map.views![0]!.size).toEqual([0, 0])
+    expect(map.pins.map(({ quests }) => quests)).toEqual([[0], [1], [2]])
+    // Lo de cerca llega para las dos ciudades, no para lo que hay entre ellas.
+    const seen = (point: number[]) =>
+      map.near.some(
+        ({ x, y, width, height }) =>
+          point[0]! >= x && point[0]! <= x + width && point[1]! >= y && point[1]! <= y + height,
+      )
+    expect([at(-32, -57), at(-26, 36), at(-29, -10)].map(seen)).toEqual([true, true, false])
+  })
+
+  it('quien da misiones en dos vías sale una vez en cada una', () => {
+    const map = achievementMap(
+      [
+        mission('Una', [spot(0, 0)], [], { giver: hupe, path: 0 }),
+        mission('Otra', [spot(0, 0)], [], { giver: hupe, path: 1 }),
+      ],
+      areas,
+    )!
+    expect(map.pins.map(({ quests }) => quests)).toEqual([[0], [1]])
+  })
+
+  it('con misiones comunes, un solo encuadre para todo', () => {
+    const map = achievementMap(
+      [mission('Común', [spot(0, 0)]), mission('Una', [spot(3, 0)], [], { path: 0 })],
+      areas,
+    )!
+    expect(map.views).toBeUndefined()
+  })
+
+  it('si todas las vías son de la misma persona, tampoco se separan', () => {
+    const map = achievementMap(
+      [
+        mission('Una', [spot(0, 0)], [spot(5, 5)], { giver: hupe, path: 0 }),
+        mission('Otra', [spot(0, 0)], [spot(8, 2)], { giver: hupe, path: 1 }),
+      ],
+      areas,
+    )!
+    expect(map.sole).toBe(true)
+    expect(map.views).toBeUndefined()
+  })
+
   it('si las da todas la misma persona, cada una está donde se hace, con su jefe', () => {
     const boss = { name: 'Kardorim', image: image('/kardorim.webp') }
     const map = achievementMap(
