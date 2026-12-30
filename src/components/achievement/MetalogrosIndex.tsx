@@ -20,6 +20,8 @@ import { ClassQuests } from './MetalogrosClasses'
 import { MetalogrosIsland } from './MetalogrosIsland'
 
 /** El JSON dentro de <script>: sin «<», para que ningún nombre pueda cerrar la etiqueta. */
+/** Donde se dice cuántos salen (metalogros-find.ts): va justo tras el título y el buscador. */
+const STATUS_ID = 'metalogros-st'
 const forScript = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
 const joined = (parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' · ')
 
@@ -336,6 +338,9 @@ export function MetalogrosIndex({
     .sort((a, b) => ZONE_FEET[a.anchor]![1] - ZONE_FEET[b.anchor]![1])
   return (
     <main id="contenido" className="wm" {...pageSection('misiones')}>
+      {/* La primera pintura espera a la columna: en el móvil el título va encima del mapa y en el HTML,
+          detrás. Sin esto, con la página a medias salía el mapa solo y bajaba de golpe. */}
+      <link rel="expect" href={`#${STATUS_ID}`} blocking="render" />
       <div className="wm__stage">
         <div className="wm__map" data-media={media}>
           <div className="wm__canvas" aria-hidden="true">
@@ -380,7 +385,7 @@ export function MetalogrosIndex({
           </header>
 
           <div className="wm__lists">
-            <p className="sr-only" id="metalogros-st" role="status" />
+            <p className="sr-only" id={STATUS_ID} role="status" />
             <div className="wm__results" hidden />
             {view.sections
               .filter((section) => section.zones.length > 0)
