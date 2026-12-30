@@ -3,25 +3,16 @@
 import { and, eq, gt, sql } from '@payloadcms/db-postgres/drizzle'
 import { captureException } from '@sentry/nextjs'
 
+import { withoutValues } from './db-error'
 import { GIFT_ENDS, GIFT_PLAN, giftOpen } from './gift'
 import { member, memberEntitlement } from './schema'
 import type { Drizzle } from './viewer'
 
 type Env = Record<string, string | undefined>
 
-/** El código de Postgres de un error, aunque Drizzle lo envuelva; o el nombre del error. */
-function reasonOf(error: unknown): string {
-  for (let current = error; typeof current === 'object' && current !== null;) {
-    const { code, cause } = current as { code?: unknown; cause?: unknown }
-    if (typeof code === 'string') return code
-    current = cause
-  }
-  return error instanceof Error ? error.name : 'Error'
-}
-
-/** Avisa a Sentry con un error nuevo, sin la causa: el de Drizzle lleva los valores de la consulta. */
+/** Avisa a Sentry, sin los valores de la consulta. */
 function report(action: 'dar' | 'leer', error: unknown): void {
-  captureException(new Error(`No se pudo ${action} el regalo de Navidad (${reasonOf(error)})`), {
+  captureException(withoutValues(`No se pudo ${action} el regalo de Navidad`, error), {
     tags: { operation: 'sign-up-gift' },
   })
 }

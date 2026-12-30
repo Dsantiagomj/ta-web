@@ -6,6 +6,7 @@ import type { AdminViewServerProps } from 'payload'
 
 import { isAdminUser } from '@/collections/editorial-access'
 import { panelStrings } from '@/lib/admin/strings'
+import { REVOCABLE_SOURCES } from '@/lib/members/grants'
 import {
   listMembers,
   type MemberFilter,
@@ -13,8 +14,10 @@ import {
   type MemberSort,
   type MemberSummary,
 } from '@/lib/members/member-list'
+import { waitingPayments, type WaitingPayment } from '@/lib/support/panel'
 
 import {
+  assignPaymentAction,
   blockAccountAction,
   grantPremiumAction,
   revokePremiumAction,
@@ -55,6 +58,7 @@ export async function MembersView({ initPageResult, params, searchParams }: Admi
   const list = isAdminUser(actor)
     ? await listMembers(req.payload.db.drizzle, actor, { query, filter, sort, page })
     : null
+  const waiting = list ? await waitingPayments(req.payload.db.drizzle, actor) : []
 
   return (
     <DefaultTemplate
@@ -83,6 +87,7 @@ export async function MembersView({ initPageResult, params, searchParams }: Admi
                 {notice}
               </p>
             )}
+            {waiting.length > 0 && <Waiting payments={waiting} state={asked} />}
             <Accounts adminRoute={adminRoute} list={list} state={{ ...asked, page: list.page }} />
           </>
         ) : (
@@ -90,6 +95,58 @@ export async function MembersView({ initPageResult, params, searchParams }: Admi
         )}
       </Gutter>
     </DefaultTemplate>
+  )
+}
+
+const amountText = ({ amountCents, currency }: WaitingPayment) =>
+  amountCents === null || !currency
+    ? null
+    : (amountCents / 100).toLocaleString('es-CO', { style: 'currency', currency })
+
+/** Los apoyos que esperan cuenta: quién pagó, cuánto y un formulario para dárselo a alguien. */
+function Waiting({ payments, state }: { payments: WaitingPayment[]; state: ListState }) {
+  const w = t.waiting
+  return (
+    <details className="ta-accounts__waiting">
+      <summary>
+        {w.title} <span>{payments.length}</span>
+      </summary>
+      <div className="ta-accounts__body">
+        <p>{w.intro}</p>
+        <ul className="ta-accounts__rights">
+          {payments.map((payment) => (
+            <li key={payment.id}>
+              <span>
+                <strong>{payment.name ?? w.noName}</strong>,{' '}
+                {[t.sources[payment.source], amountText(payment)].filter(Boolean).join(', ')},{' '}
+                {w.paidOn(formatDay(payment.paidAt))}
+                <br />
+                <small>{w.ref(payment.ref)}</small>
+              </span>
+              <form action={assignPaymentAction}>
+                <StateFields state={state} />
+                <input type="hidden" name="paymentId" value={payment.id} />
+                <div className="field-type text">
+                  <label className="field-label" htmlFor={`ta-support-${payment.id}`}>
+                    {w.emailLabel}
+                  </label>
+                  <input
+                    id={`ta-support-${payment.id}`}
+                    name="email"
+                    type="email"
+                    required
+                    autoComplete="off"
+                  />
+                </div>
+                <button type="submit" className="btn btn--style-primary btn--size-small">
+                  {w.assign}
+                </button>
+              </form>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </details>
   )
 }
 
@@ -244,7 +301,7 @@ function Account({ found, state }: { found: MemberSummary; state: ListState }) {
                     {t.sources[right.source]} ({t.plans[right.plan] ?? right.plan}):{' '}
                     {rightText(right)}
                   </span>
-                  {right.source === 'manual' && right.active && (
+                  {REVOCABLE_SOURCES.includes(right.source) && right.active && (
                     <form action={revokePremiumAction}>
                       <StateFields state={back} />
                       <input type="hidden" name="entitlementId" value={right.id} />

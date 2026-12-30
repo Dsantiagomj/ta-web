@@ -117,6 +117,7 @@ const SITE_API_ROUTES = [
   'almanax',
   'auth',
   'comentarios',
+  'apoyos',
   'correo',
   'cuenta',
   'directo',

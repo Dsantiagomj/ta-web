@@ -203,6 +203,44 @@ export const memberEntitlement = pgTable(
   ],
 )
 
+// Los apoyos a Torre que dan Premium (src/lib/support): una fila por donación de Ko-fi que
+// llega por webhook. Sin `member_id`, espera a que aparezca su cuenta: `payer_key` dice de quién es
+// (el HMAC del correo), y sin él solo la da el panel. `ref` es el id del pago: el mismo aviso dos veces es una sola fila.
+export const memberSupportPayment = pgTable(
+  'member_support_payment',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    source: memberEntitlementSource('source').notNull(),
+    ref: text('ref').notNull(),
+    memberId: text('member_id').references(() => member.id, { onDelete: 'cascade' }),
+    payerKey: text('payer_key'),
+    // El nombre que puso al pagar, para que el panel lo reconozca. Se borra al dar el Premium.
+    payerName: text('payer_name'),
+    amountCents: integer('amount_cents'),
+    currency: text('currency'),
+    paidAt: moment('paid_at').notNull(),
+    // Cuándo se borra si nadie lo reclama.
+    keepUntil: moment('keep_until').notNull(),
+    createdAt: moment('created_at').notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('member_support_payment_ref_idx').on(table.source, table.ref),
+    index('member_support_payment_member_id_idx').on(table.memberId),
+    // Los que esperan cuenta, por quién pagó.
+    index('member_support_payment_waiting_idx')
+      .on(table.source, table.payerKey)
+      .where(sql`${table.memberId} is null`),
+  ],
+)
+
+// Cómo se reconoce a un miembro cuando apoya: su código para el mensaje de Ko-fi.
+export const memberSupportLink = pgTable('member_support_link', {
+  memberId: text('member_id')
+    .primaryKey()
+    .references(() => member.id, { onDelete: 'cascade' }),
+  code: text('code').notNull().unique(),
+})
+
 // La imagen que el miembro sube para su cuenta (S6): un WebP de 256px como mucho, sin
 // metadatos. Vive en su propia tabla para que la sesión de Better Auth no cargue los bytes, y
 // se borra con el miembro. `version` cambia con cada subida: va en la URL para que la caché
@@ -811,6 +849,8 @@ export const memberTables = {
   member_profile: memberProfile,
   member_progress: memberProgress,
   member_entitlement: memberEntitlement,
+  member_support_payment: memberSupportPayment,
+  member_support_link: memberSupportLink,
   member_avatar: memberAvatar,
   member_comment: memberComment,
   member_comment_report: memberCommentReport,

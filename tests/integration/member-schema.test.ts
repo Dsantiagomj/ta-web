@@ -38,6 +38,8 @@ const MEMBER_TABLES = [
   'member_rate_limit',
   'member_saved_guide',
   'member_session',
+  'member_support_link',
+  'member_support_payment',
   'member_trade',
   'member_trade_change',
   'member_trade_event',
@@ -523,7 +525,7 @@ describe('tablas de miembros', () => {
                 ${status}::member_entitlement_status, ${ref})`)
     }
 
-    it('admite las cuatro fuentes y los cuatro estados, y nada más', async () => {
+    it('admite las cinco fuentes y los cuatro estados, y nada más', async () => {
       const id = await member()
       for (const source of ['manual', 'polar', 'paddle', 'kofi']) await grant(id, { source })
       for (const status of ['active', 'canceled', 'past_due', 'revoked']) {

@@ -53,10 +53,10 @@ describe('el segmento /api/personajes es de las cuentas de miembros', () => {
   })
 })
 
-// OPS-4: /api/correo/webhook (el webhook de Resend) tiene su propia ruta de Next; ninguna
-// colección, global ni endpoint de Payload puede llamarse «correo» y quitarle el segmento.
-describe('el segmento /api/correo es del webhook de correo', () => {
-  it('ninguna colección, global ni endpoint de Payload se llama «correo»', async () => {
+// OPS-4: los webhooks tienen su propia ruta de Next, /api/correo/webhook (Resend) y /api/apoyos
+// (Ko-fi): ninguna colección, global ni endpoint de Payload puede quitarles el segmento.
+describe('los segmentos de los webhooks', () => {
+  it.each(['correo', 'apoyos'])('nada de Payload se llama «%s»', async (segment) => {
     const payloadConfig = await config
     const names = [
       ...payloadConfig.collections.map((collection) => collection.slug),
@@ -68,9 +68,9 @@ describe('el segmento /api/correo es del webhook de correo', () => {
       ...payloadConfig.globals.flatMap((global) => global.endpoints || []),
     ].map((endpoint) => endpoint.path)
 
-    expect(names).not.toContain('correo')
+    expect(names).not.toContain(segment)
     for (const path of paths) {
-      expect(path.split('/').filter(Boolean)[0], path).not.toBe('correo')
+      expect(path.split('/').filter(Boolean)[0], path).not.toBe(segment)
     }
   })
 })

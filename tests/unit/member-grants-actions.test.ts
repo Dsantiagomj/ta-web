@@ -10,6 +10,7 @@ const state = vi.hoisted(() => ({
   revokeEntitlement: vi.fn(),
   blockMember: vi.fn(),
   unblockMember: vi.fn(),
+  assignPayment: vi.fn(),
   redirected: '' as string,
 }))
 
@@ -34,13 +35,19 @@ vi.mock('@/lib/members/grants', async (importOriginal) => ({
   revokeEntitlement: state.revokeEntitlement,
 }))
 
+vi.mock('@/lib/support/panel', () => ({ assignPayment: state.assignPayment }))
 vi.mock('@/lib/members/device-report', () => ({
   blockMember: state.blockMember,
   unblockMember: state.unblockMember,
 }))
 
-const { blockAccountAction, grantPremiumAction, revokePremiumAction, unblockAccountAction } =
-  await import('@/components/admin/members/actions')
+const {
+  assignPaymentAction,
+  blockAccountAction,
+  grantPremiumAction,
+  revokePremiumAction,
+  unblockAccountAction,
+} = await import('@/components/admin/members/actions')
 const { GrantError } = await import('@/lib/members/grants')
 
 function form(values: Record<string, string>) {
@@ -61,6 +68,7 @@ beforeEach(() => {
   state.revokeEntitlement.mockReset()
   state.blockMember.mockReset()
   state.unblockMember.mockReset()
+  state.assignPayment.mockReset()
 })
 
 describe('grantPremiumAction', () => {
@@ -102,6 +110,22 @@ describe('grantPremiumAction', () => {
     state.grantPremium.mockRejectedValue(new Error('base caída'))
     await expect(grantPremiumAction(form({ memberId: 'm1', until: '2027-01-15' }))).rejects.toThrow(
       'base caída',
+    )
+  })
+})
+
+describe('assignPaymentAction', () => {
+  it('da el apoyo con el usuario del panel, o dice por qué no', async () => {
+    const data = { paymentId: 'p1', email: 'ana@example.com', q: 'ana' }
+    expect(await run(assignPaymentAction, form(data))).toBe('/admin/miembros?q=ana&notice=granted')
+    expect(state.assignPayment).toHaveBeenCalledWith(
+      'db',
+      { id: 1, role: 'admin' },
+      { paymentId: 'p1', email: 'ana@example.com' },
+    )
+    state.assignPayment.mockRejectedValue(new GrantError('not_found', 'x'))
+    expect(await run(assignPaymentAction, form(data))).toBe(
+      '/admin/miembros?q=ana&notice=not_found',
     )
   })
 })

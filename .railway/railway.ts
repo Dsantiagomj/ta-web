@@ -143,6 +143,8 @@ export default defineRailway((ctx) => {
       MEMBERS_EMAIL_SIGNUPS_PER_DAY: preserve(),
       // 1 apaga antes de su fecha el regalo de Navidad (src/lib/members/gift.ts).
       MEMBERS_GIFT_DISABLED: preserve(),
+      // El token de los avisos de Ko-fi (src/lib/support): con él, sus donaciones dan Premium.
+      KOFI_WEBHOOK_TOKEN: preserve(),
       ...(dev
         ? {
             // Público pero sin indexar: noindex y robots.txt que prohíbe rastrear.

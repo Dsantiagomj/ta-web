@@ -115,6 +115,7 @@ import * as migration_20261229_173000_legal_texts_almanax_row from './20261229_1
 import * as migration_20261229_210000_legal_texts_shared_until from './20261229_210000_legal_texts_shared_until';
 import * as migration_20261229_221733_index_checklists_lead from './20261229_221733_index_checklists_lead';
 import * as migration_20261230_020000_legal_texts_dofus_way from './20261230_020000_legal_texts_dofus_way';
+import * as migration_20261230_144422_member_support from './20261230_144422_member_support';
 
 export const migrations = [
   {
@@ -695,11 +696,16 @@ export const migrations = [
   {
     up: migration_20261229_221733_index_checklists_lead.up,
     down: migration_20261229_221733_index_checklists_lead.down,
-    name: '20261229_221733_index_checklists_lead'
+    name: '20261229_221733_index_checklists_lead',
   },
   {
     up: migration_20261230_020000_legal_texts_dofus_way.up,
     down: migration_20261230_020000_legal_texts_dofus_way.down,
     name: '20261230_020000_legal_texts_dofus_way',
+  },
+  {
+    up: migration_20261230_144422_member_support.up,
+    down: migration_20261230_144422_member_support.down,
+    name: '20261230_144422_member_support',
   },
 ];
