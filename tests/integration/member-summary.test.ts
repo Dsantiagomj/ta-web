@@ -192,6 +192,10 @@ describe('readMemberSummary', () => {
     const groupsOf = async (who: Person, deps = {}) => (await read(who, deps)).groups
     expect(await groupsOf(kiwi)).toEqual([{ id, checklist, others: ['Lin'], step: 2 }])
     expect(await groupsOf(lin)).toMatchObject([{ others: ['Kiwi'], step: 1 }])
+    // Sin Premium se ve con quién va, pero no el paso.
+    expect(await groupsOf(kiwi, { premium: false })).toEqual([
+      { id, checklist, others: ['Lin'], step: null },
+    ])
     await db().insert(memberProgress).values(done('paso-b'))
     expect(await groupsOf(kiwi)).toMatchObject([{ step: null }])
     // La de almas no va por pasos, y una sin publicar no tiene página.
