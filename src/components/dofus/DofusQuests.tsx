@@ -98,6 +98,8 @@ export function DofusQuests({
             style={{ '--x': quests.length >= SWAY_FROM ? sway(index) : 0 } as CSSProperties}
             data-scene={sceneOf(quest)}
             data-q={questMark(quest)}
+            // Un enlace suelto no es una misión: la barra no lo cuenta (way-record.ts).
+            data-link={quest.kind === 'link' ? '' : undefined}
           >
             <QuestFigure giver={quest.giver} />
             <span className="dquest__t">

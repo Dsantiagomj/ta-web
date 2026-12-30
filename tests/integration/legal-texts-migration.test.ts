@@ -16,6 +16,7 @@ import { up as upChecklistRow } from '@/migrations/20261227_013000_legal_texts_c
 import { up as upAlmanax } from '@/migrations/20261229_120000_legal_texts_almanax'
 import { up as upAlmanaxRow } from '@/migrations/20261229_173000_legal_texts_almanax_row'
 import { up as upSharedUntil } from '@/migrations/20261229_210000_legal_texts_shared_until'
+import { up as upDofusWay } from '@/migrations/20261230_020000_legal_texts_dofus_way'
 import { up as upOverlay } from '@/migrations/20261226_194500_legal_texts_overlay_settings'
 import { ALMANAX_TEXTS } from '@/lib/legal-texts/almanax'
 import { ALMANAX_ROW_TEXTS } from '@/lib/legal-texts/almanax-row'
@@ -28,6 +29,7 @@ import { GAMES_TEXTS } from '@/lib/legal-texts/games'
 import { OVERLAY_SETTINGS_TEXTS } from '@/lib/legal-texts/overlay-settings'
 import { colombiaDate } from '@/lib/legal-texts/plan'
 import { publishLegalTexts } from '@/lib/legal-texts/publish'
+import { DOFUS_WAY_TEXTS } from '@/lib/legal-texts/dofus-way'
 import { SHARED_UNTIL_TEXTS } from '@/lib/legal-texts/shared-until'
 import { TRADES_TEXTS } from '@/lib/legal-texts/trades'
 import type { Page } from '@/payload-types'
@@ -1241,6 +1243,50 @@ describe('hasta cuándo se sincronizaron las checklists', () => {
 
     const first = await everything(...ids)
     await publishLegalTexts({ db: payload.db.drizzle, logger, texts: SHARED_UNTIL_TEXTS })
+    expect(await everything(...ids)).toBe(first)
+    expect(logger.warn).not.toHaveBeenCalled()
+  })
+})
+
+describe('el camino de la guía de un Dofus', () => {
+  it('añade su fila en las dos páginas y nada más, y solo una vez', async () => {
+    const pages = await createBoth()
+    for (const [day, texts] of [
+      ['2026-12-23', LEGAL_TEXTS],
+      ['2026-12-23', BOARD_TEXTS],
+      ['2026-12-24', BOARD_REPORTS_TEXTS],
+      ['2026-12-24', TRADES_TEXTS],
+      ['2026-12-24', GAMES_TEXTS],
+      ['2026-12-26', OVERLAY_SETTINGS_TEXTS],
+      ['2026-12-26', CHECKLIST_SETTINGS_TEXTS],
+      ['2026-12-27', CHECKLIST_SETTINGS_ROW_TEXTS],
+      ['2026-12-28', ALMANAX_TEXTS],
+      ['2026-12-29', ALMANAX_ROW_TEXTS],
+      ['2026-12-29', SHARED_UNTIL_TEXTS],
+    ] as const) {
+      const now = new Date(`${day}T15:00:00.000Z`)
+      await publishLegalTexts({ db: payload.db.drizzle, logger, now, texts })
+    }
+    const ids = [pages.privacy.id, pages.cookies.id]
+    const rowsOf = async (id: number) =>
+      content((await read(id)).body)
+        .flatMap((block) => (block.blockType === 'table' ? block.rows! : []))
+        .map(({ cells }) => cells!.map(({ text }) => text!))
+    const before = await Promise.all(ids.map(rowsOf))
+
+    const args = { db: payload.db.drizzle, payload, req: {} } as unknown as Parameters<typeof up>[0]
+    await upDofusWay(args)
+
+    for (const [index, id] of ids.entries()) {
+      const rows = await rowsOf(id)
+      const at = rows.findIndex(([key]) => key!.startsWith('ta-web:camino-dofus'))
+      expect(rows[at - 1]![0]).toBe('ta-web:compartidas-hasta')
+      expect(rows[at]!.join()).toContain('para seguirlo cuando abres sus misiones')
+      expect(rows.filter((_, i) => i !== at)).toEqual(before[index])
+    }
+
+    const first = await everything(...ids)
+    await publishLegalTexts({ db: payload.db.drizzle, logger, texts: DOFUS_WAY_TEXTS })
     expect(await everything(...ids)).toBe(first)
     expect(logger.warn).not.toHaveBeenCalled()
   })

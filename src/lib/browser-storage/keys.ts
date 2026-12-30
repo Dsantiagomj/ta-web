@@ -5,8 +5,8 @@
 // Están en el navegador de cada lector: cambiar un nombre pierde lo que tenía guardado. Los fija
 // tests/unit/browser-storage-keys.test.tsx.
 //
-// Las del tablero y los intercambios van en ./board-keys.ts: este archivo viaja entero con quien usa
-// una sola clave, y /tablero va justa de JavaScript.
+// Las del tablero y los intercambios van en ./board-keys.ts y la de los Dofus en ./dofus-keys.ts: este
+// archivo viaja entero con quien usa una sola clave, y esas páginas van justas de JavaScript.
 
 /** El progreso de todas las checklists y misiones (checklists/progress/store.ts). */
 export const PROGRESS_KEY = 'ta-web:progress'

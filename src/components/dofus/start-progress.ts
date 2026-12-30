@@ -6,6 +6,11 @@ const ISLANDS: [selector: string, start: () => Promise<unknown>][] = [
   ['.dwho', () => import('./path-progress').then((m) => m.startPathProgress())],
   // El índice: cuánto llevas de cada uno.
   ['.dgal__cell[data-q]', () => import('./index-progress').then((m) => m.startIndexProgress())],
+  // La barra de una misión de su camino: lo hecho.
+  [
+    '[data-dofus] .dbar--quest',
+    () => import('./quest-way-progress').then((m) => m.startQuestWayProgress()),
+  ],
 ]
 
 export function startDofusProgress(): () => void {

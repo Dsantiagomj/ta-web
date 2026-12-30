@@ -3,6 +3,7 @@
 // en un panel. Fuera de React: el servidor ya pintó la página entera y aquí solo se mide y se marca.
 
 import { smoothUpdate } from '@/components/ui/view-transition'
+import { ARRIVAL_PLACE_ID } from '@/lib/dofus-guides/travel'
 
 import { FULL_WIDTH } from './PlaceImage'
 import { throughPoints, WALKED_EVENT, type TrailPoint } from './trail'
@@ -138,6 +139,9 @@ function sceneLayers(root: HTMLElement, scenes: readonly string[]) {
   const places = root.querySelector<HTMLElement>('.dback__places')!
   const layers = new Map([['', places.firstElementChild as HTMLElement]])
   let wanted = ''
+  let shown: string | undefined
+  /** El lugar de la misión de la que se vuelve, puesto antes de pintar: sobra al cambiar a otro. */
+  const preset = document.getElementById(ARRIVAL_PLACE_ID)
   const layer = (scene: string) => {
     const ready = layers.get(scene)
     if (ready) return ready
@@ -156,6 +160,8 @@ function sceneLayers(root: HTMLElement, scenes: readonly string[]) {
       ?.decode()
       .catch(() => undefined)
     if (wanted !== scene) return
+    if (shown !== undefined || !scene) preset?.remove()
+    shown = scene
     for (const [key, place] of layers) place.toggleAttribute('data-on', key === scene)
   }
   return { show, warm: layer }

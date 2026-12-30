@@ -26,6 +26,8 @@
 
 **Added on 2026-12-29, waiting for the owner's review:** the date Premium ended (`ta-web:compartidas-hasta`), a new row. The migration `20261229_210000_legal_texts_shared_until` publishes it with the release that makes sharing between checklists Premium only.
 
+**Added on 2026-12-29, waiting for the owner's review:** the path of the Dofus guide that was opened (`ta-web:camino-dofus`), a new row. The migration `20261230_020000_legal_texts_dofus_way` publishes it with the release that makes the site keep it (2.0).
+
 Target: the Payload page with slug `politica-de-cookies`. The controller's name stays as a placeholder here because the repository is public; the published page carries it. Everything below the horizontal rule is the page copy, in Spanish.
 
 The site's own items need no consent: each is strictly necessary for a service the person asks for (signing in, syncing progress) or remembers a choice of the person. Advertising cookies do need it in the EEA, the UK and Switzerland. The consent banner there is Google's certified message (AdSense, Privacy & messaging), which Torre publishes in AdSense. The site adds no banner of its own, and with Auto ads Google shows the revocation link by itself (support.google.com/admanager/answer/10114217).
@@ -99,6 +101,7 @@ Estos datos se guardan en tu navegador. Si no tienes cuenta, no se envían al se
 | ta-web:checklist-settings | Solo si cambias los ajustes de una checklist, su filtro de pasos o «Ocultar las que tengo» en la del Dofus Ocre. Recuerda cómo quieres usar las checklists (qué paso se abre, qué se enseña en la lista y en cada paso, y el tamaño de la letra). No te identifica | Hasta que lo borres o cierres sesión |
 | ta-web:almanax | Solo si cambias tu lista de ofrendas del Almanax. Recuerda tu lista de ofrendas del Almanax: los días que eliges, el servidor y cuántas ofrendas haces. No te identifica | Hasta que lo borres o cierres sesión |
 | ta-web:compartidas-hasta | Solo si tuviste Premium y se te acabó. Recuerda qué día se acabó, para saber hasta cuándo se sincronizaron tus checklists | Hasta que vuelves a tener Premium o cierras sesión |
+| ta-web:camino-dofus (almacenamiento de la pestaña) | Solo si abres la guía de un Dofus. Recuerda el camino de esa guía, para seguirlo cuando abres sus misiones. No te identifica | Hasta que cierras la pestaña |
 | ta-web:offline | Solo si guardas guías sin conexión. Recuerda qué guías tiene guardadas este dispositivo | Hasta que cierras sesión o las quitas |
 | ta-offline-pages-v1 y ta-offline-assets-v1 (caché del navegador) | Solo si guardas guías sin conexión. Guardan esas guías y sus imágenes, para leerlas sin conexión. No contienen datos de tu cuenta | Hasta que cierras sesión o las quitas |
 | ta-panel-nav-folds | Recuerda qué grupos del menú del panel dejaron plegados quienes editan el sitio. Los visitantes no lo reciben | Hasta que lo borren |

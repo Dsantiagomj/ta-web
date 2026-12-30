@@ -329,6 +329,36 @@ test.describe('página de una guía de Dofus', () => {
     await expect(page).toHaveURL(`/${seedGuide.prerequisite.slug}`)
   })
 
+  test('una misión abierta desde el camino sigue dentro de él, y su final lleva a la siguiente', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    const first = `/${seedGuide.prerequisite.slug}`
+    // Quien llega de otro sitio no ve ningún camino.
+    await page.goto(first)
+    const bar = page.getByRole('navigation', { name: `El camino del ${dofus.ocre.name}` })
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(bar).toHaveCount(0)
+
+    await page.goto(url)
+    await page.locator('#m1').getByRole('link', { name: dofus.ocre.torreQuests.own }).click()
+    await expect(page).toHaveURL(first)
+    await expect(bar).toBeVisible()
+    await expect(bar.locator('[aria-current]')).toHaveCount(1)
+    const next = page.locator('.fin__next')
+    await expect(next).toContainText(`Sigue el camino del ${dofus.ocre.name}`)
+    await expect(next).toContainText(dofus.ocre.torreQuests.pair.join(' - '))
+    await expect(next).toHaveAttribute('href', `/${seedGuide.slug}`)
+
+    // Las migas devuelven a la guía.
+    await page
+      .getByRole('navigation', { name: 'Ruta de navegación' })
+      .getByRole('link', { name: dofus.ocre.name })
+      .click()
+    await expect(page).toHaveURL(new RegExp(`${url}(#|$)`))
+    await expect(page.getByRole('heading', { level: 1, name: dofus.ocre.name })).toBeVisible()
+  })
+
   // WCAG 2.4.7: en una fila con varias guías el enlace no cubre la fila (sin ::after), así que
   // el anillo de foco lo lleva el propio enlace.
   test('cada enlace de una fila con varias guías enseña el foco del teclado', async ({ page }) => {

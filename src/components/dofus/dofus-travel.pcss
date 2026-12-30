@@ -21,9 +21,6 @@
 ::view-transition-group(dofus-name) {
   z-index: 2;
 }
-::view-transition-group(dofus-egg) {
-  z-index: 3;
-}
 ::view-transition-old(dofus-egg),
 ::view-transition-new(dofus-egg) {
   width: 100%;
@@ -82,6 +79,54 @@
     opacity: 0;
     transform: translateY(2rem);
   }
+}
+
+/* ---------- de la guía a una misión, y de una misión a otra ---------- */
+::view-transition-group(quest-title),
+::view-transition-group(quest-giver) {
+  animation-duration: var(--duration-art);
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(quest-giver),
+::view-transition-new(quest-giver) {
+  width: auto;
+  height: 100%;
+}
+
+/* El título cambia de tamaño y de líneas: se cruza deprisa, para no leerse doble. Y lo que solo está
+   en una de las dos páginas entra y sale con ella. */
+::view-transition-old(quest-title),
+::view-transition-new(quest-title),
+::view-transition-old(quest-giver):only-child,
+::view-transition-new(quest-giver):only-child {
+  animation-duration: var(--duration-fast);
+}
+
+::view-transition-group(quest-giver) {
+  z-index: 4;
+}
+::view-transition-group(quest-title) {
+  z-index: 5;
+}
+/* Es el mismo personaje: se ve uno solo, sin cruzarse con el que mira al otro lado. */
+::view-transition-old(quest-giver):not(:only-child) {
+  display: none;
+}
+::view-transition-new(quest-giver):not(:only-child) {
+  animation: none;
+}
+/* La barra se queda en su sitio; el huevo, encima. */
+::view-transition-group(dofus-bar) {
+  z-index: 6;
+}
+::view-transition-group(dofus-egg) {
+  z-index: 7;
+}
+::view-transition-old(dofus-bar),
+::view-transition-new(dofus-bar) {
+  height: 100%;
+  animation-duration: var(--duration-base);
 }
 
 /* La cabecera y el botón de apoyo se quedan encima de lo que viaja. */

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 
+import { QuestWay, QuestWayBar, QuestWayCrumbs } from '@/components/dofus/QuestWay'
 import { CommentsSection } from '@/components/game/comments/CommentsSection'
 import { GuideSections } from '@/components/game/GuideBody'
 import { NextQuestCard } from '@/components/game/NextQuestCard'
@@ -297,6 +298,8 @@ export function QuestGuideView({
 
   return (
     <div className="[--color-section:var(--color-sec-misiones)]">
+      {/* Si se llega por el camino de un Dofus, su barra y sus migas; si no, huecos que no se ven. */}
+      {!compact && <QuestWayBar />}
       {!compact && page.zoneBackground && (
         <>
           <ZoneBackground image={page.zoneBackground} />
@@ -309,6 +312,7 @@ export function QuestGuideView({
         {...pageSection('misiones')}
       >
         <article>
+          {!compact && <QuestWayCrumbs />}
           {crumbs && <Breadcrumb {...crumbs} />}
           <QuestHeader
             title={guide.title}
@@ -321,6 +325,7 @@ export function QuestGuideView({
             overlay={compact ? undefined : { slug: guide.slug }}
             board={compact ? undefined : { slug: guide.slug }}
           />
+          {!compact && <QuestWay />}
           {/* Las notas de quien tiene sesión (PREM-12): oculto; lo abre la isla del menú de la cuenta. */}
           <div className="qnotes" data-notes={guide.id} hidden />
           {beforeSteps}

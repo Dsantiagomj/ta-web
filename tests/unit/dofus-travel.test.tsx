@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DofusIndex } from '@/components/dofus/DofusIndex'
 import type { DofusIndexView, IndexDofus } from '@/lib/dofus-guides/index-view'
 import { dofusPlace } from '@/lib/dofus-guides/places'
-import { TRAVEL_ATTRIBUTE } from '@/lib/dofus-guides/travel'
+import { ARRIVAL_PLACE_ID, TRAVEL_ATTRIBUTE } from '@/lib/dofus-guides/travel'
 import { travelScript } from '@/lib/dofus-guides/travel-script'
 
 // El viaje entre el índice y la guía de un Dofus (travel-script.ts): qué pieza de cada página lleva cada
@@ -54,7 +54,10 @@ let root: Root | undefined
 function open(html: string, from = '') {
   document.body.innerHTML = `<div>${html}</div>`
   vi.stubGlobal('navigation', {
-    activation: { from: from ? { url: new URL(from, location.href).href } : null },
+    activation: {
+      navigationType: 'push',
+      from: from ? { url: new URL(from, location.href).href } : null,
+    },
   })
   new Function(travelScript)()
 }
@@ -217,6 +220,97 @@ describe('de una guía', () => {
     expect(names()).not.toEqual({})
     window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }))
     expect(names()).toEqual({})
+  })
+})
+
+describe('entre la guía y sus misiones', () => {
+  const row = (id: string, href: string) =>
+    `<li id="${id}" class="dquest" data-scene="0"><span class="dquest__npc"><img></span><span class="dquest__name"><a href="${href}"></a></span></li>`
+  const path = guide.replace(
+    '<div class="dguide__in">',
+    `<div class="dguide__in"><ul><li class="dprep__quest"><span class="dquest__npc"><img></span><span class="dprep__t"><span><a href="/previa"></a></span></span></li></ul>
+     <section class="dstop"><div class="dstop__place"></div><ol>${row('m1', '/uno')}${row('m2', '/dos')}</ol></section>`,
+  )
+  const QUEST = {
+    '#m2 .dquest__name': 'quest-title',
+    '#m2 .dquest__npc img': 'quest-giver',
+    '.dback__egg': 'dofus-egg',
+    '.dback__stage': 'dofus-place',
+    '.dbar': 'dofus-bar',
+  }
+  afterEach(() => sessionStorage.clear())
+
+  it('al salir viajan quien la da, su título, el lugar, el huevo y la barra', () => {
+    open(path)
+    swap('/dos')
+    expect(names()).toEqual({ ...QUEST, '.dguide__in': 'dofus-out-steps' })
+  })
+
+  it('una misión previa sale de su fila', () => {
+    open(path)
+    swap('/previa')
+    const at = '.dprep__quest:has(a[href="/previa"])'
+    expect(names()).toMatchObject({
+      [`${at} .dprep__t > span`]: 'quest-title',
+      [`${at} .dquest__npc img`]: 'quest-giver',
+    })
+  })
+
+  it('en el móvil, el lugar es el de su parada', () => {
+    boxes.set('.dback__stage, .dback__egg', -4000)
+    boxes.set('.dend__egg', 9000)
+    open(path)
+    swap('/dos')
+    expect(names()).toMatchObject({
+      '.dstop:has(#m2) .dstop__place': 'dofus-place',
+      '.dbar__egg img': 'dofus-egg',
+    })
+  })
+
+  it('en el móvil, una previa no tiene parada: el lugar no viaja y lo demás sí', () => {
+    boxes.set('.dback__stage, .dback__egg', -4000)
+    boxes.set('.dend__egg', 9000)
+    open(path)
+    const looked = vi.spyOn(document, 'querySelector')
+    swap('/previa')
+    // Un :has() dentro de otro no vale en CSS: el navegador se para ahí y no viaja nada.
+    expect(looked.mock.calls.flat().filter((selector) => /:has\(.*:has\(/.test(selector))).toEqual(
+      [],
+    )
+    expect(Object.values(names())).toEqual(
+      expect.arrayContaining(['quest-title', 'quest-giver', 'dofus-egg', 'dofus-bar']),
+    )
+    expect(Object.values(names())).not.toContain('dofus-place')
+  })
+
+  it('la página guardada sabe de dónde se vuelve, no de dónde se llegó la primera vez', () => {
+    open(path, '/guias-dofus')
+    reveal()
+    vi.stubGlobal('navigation', {
+      activation: {
+        navigationType: 'traverse',
+        from: { url: new URL('/dos', location.href).href },
+      },
+    })
+    reveal()
+    expect(names()).toEqual({ ...QUEST, '.dguide__in': 'dofus-in-steps' })
+  })
+
+  it('al volver, la guía baja hasta su fila y enseña ya su lugar', () => {
+    sessionStorage.setItem(
+      'ta-web:camino-dofus',
+      JSON.stringify({ scenes: ['/a-800.avif 800w, /a-1600.avif 1600w'] }),
+    )
+    const down = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+    vi.stubGlobal('innerWidth', 700)
+    location.hash = '#m2'
+    open(path, '/dos')
+    reveal()
+    expect(down.mock.contexts).toEqual([document.getElementById('m2')])
+    expect(names()).toEqual({ ...QUEST, '.dguide__in': 'dofus-in-steps' })
+    expect(document.getElementById(ARRIVAL_PLACE_ID)!.textContent).toBe(
+      '.dback__place:first-child img{content:url("/a-800.avif")}',
+    )
   })
 })
 

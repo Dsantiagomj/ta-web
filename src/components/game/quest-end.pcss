@@ -418,7 +418,8 @@ html:not([data-premium]) :is(.fin__done, .fin[data-only-done]) {
 /*
  * El título y quien la da viajan hasta la cabecera de su guía (y de vuelta con la flecha de atrás).
  * Cada nombre va en una sola pieza por página: en el final, si se sale por él, que es cuando el
- * enlace tiene el foco; si no, en la cabecera.
+ * enlace tiene el foco; si no, en la cabecera. Cómo se mueven está en dofus-travel.pcss, que también
+ * los trae de la guía de un Dofus.
  */
 html:active-view-transition-type(pagina) {
   .fin:has(.fin__next:focus) .fin__title,
@@ -467,25 +468,15 @@ html:active-view-transition-type(pagina) {
   mix-blend-mode: normal;
 }
 
-::view-transition-group(quest-title),
-::view-transition-group(quest-giver) {
-  animation-duration: var(--duration-art);
-  animation-timing-function: var(--ease-out);
+/* Si de donde se viene no hay mapa (la guía de un Dofus, la portada), aparece mientras se va la otra. */
+::view-transition-new(quest-map):only-child {
+  animation: quest-map-in var(--duration-base) var(--ease-in) both;
 }
 
-::view-transition-old(quest-giver),
-::view-transition-new(quest-giver) {
-  width: auto;
-  height: 100%;
-}
-
-/* El título cambia de tamaño y de líneas: se cruza deprisa, para no leerse doble. Y lo que solo está
-   en una de las dos páginas entra y sale con ella. */
-::view-transition-old(quest-title),
-::view-transition-new(quest-title),
-::view-transition-old(quest-giver):only-child,
-::view-transition-new(quest-giver):only-child {
-  animation-duration: var(--duration-fast);
+@keyframes quest-map-in {
+  from {
+    opacity: 0;
+  }
 }
 
 @media print {
