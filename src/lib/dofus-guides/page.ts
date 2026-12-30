@@ -359,6 +359,15 @@ export function dofusMeta(counts: {
 /** Torre escribió la lista de misiones del logro: salen las suyas, aunque no haya ninguna. */
 export const hasOwnQuests = (ref: Pick<AchievementRefDoc, 'pageQuests'>) => ref.pageQuests === false
 
+/**
+ * La fila de la página del logro que se llama como una de Torre. «Misión de clase» enlaza la
+ * página con la lista de todas, que no es una misión: las que valen están en la del logro.
+ */
+const rowNamed = <T>(rows: readonly T[], nameOf: (row: T) => string, title: string) => {
+  const key = needKey(title)
+  return key ? rows.find((row) => needKey(nameOf(row)) === key) : undefined
+}
+
 /** Una fila suelta que no es una misión, sino algo que Torre enlaza («Logro: …»). */
 const isLinkRow = (row: LooseQuestDoc) =>
   relationId(row.guide ?? null) === null && Boolean(row.link)
@@ -398,16 +407,23 @@ export function countParts(
   return { achievements, quests }
 }
 
+/** Una fila de una página de logro: su nombre y sus misiones de DofusDB. */
+export interface PageQuestRow {
+  name: string
+  ids: readonly number[]
+}
+
 /**
  * Las filas de misiones de un Dofus como las cuenta el progreso (QUEST-2, el porcentaje de su
  * tarjeta en el índice): cada fila, sus misiones de DofusDB (varias en una de alternativas,
  * hecha con cualquiera). Las que el juego pide juntas (shared) son una fila cada una, sin
- * repetir, también si las explica una sola guía. Recorre las partes como countParts; una fila sin misión que el
- * progreso sepa marcar no cuenta.
+ * repetir, también si las explica una sola guía. Una fila de Torre sin misión propia es la de su
+ * nombre en la página del logro (rowNamed). Recorre las partes como countParts; una fila sin
+ * misión que el progreso sepa marcar no cuenta.
  */
 export function partQuestRows(
   parts: readonly PartDoc[],
-  pageRows: (achievementId: number) => number[][] | null,
+  pageRows: (achievementId: number) => readonly PageQuestRow[] | null,
   guideQuest: (guideId: number) => number | null,
   shared?: SharedQuests,
 ): number[][] {
@@ -420,13 +436,17 @@ export function partQuestRows(
       rows.push([id])
     }
   }
-  const push = (ids: (number | null)[]) => {
-    const row = [...new Set(ids.filter((id): id is number => id !== null))]
+  const push = (ids: readonly number[]) => {
+    const row = [...new Set(ids)]
     if (isSharedRow(row, shared)) pushEach(shared!.get(row[0]!)!.ids)
     else if (row.length > 0) rows.push(row)
   }
-  const pushGuides = (guides: (Relation<{ id: number }> | undefined)[]) => {
+  const pushGuides = (
+    guides: (Relation<{ id: number }> | undefined)[],
+    named?: readonly number[],
+  ) => {
     const ids = [...new Set(guides.flatMap((guide) => ofGuide(guide) ?? []))]
+    if (ids.length === 0) return push(named ?? [])
     const only = ids.length === 1 ? guideQuestIds(ids[0]!, shared) : null
     if (only?.allQuests) pushEach(only.questIds)
     else push(ids)
@@ -439,8 +459,10 @@ export function partQuestRows(
     const id = relationId(ref.achievement)
     const page = id === null ? null : pageRows(id)
     if (page === null) return
-    if (!hasOwnQuests(ref)) return page.forEach(push)
-    for (const row of ref.ownQuests ?? []) pushGuides(row.guides ?? [])
+    if (!hasOwnQuests(ref)) return page.forEach((row) => push(row.ids))
+    for (const row of ref.ownQuests ?? []) {
+      pushGuides(row.guides ?? [], rowNamed(page, ({ name }) => name, row.title)?.ids)
+    }
   }
   for (const part of parts) {
     if (part.blockType === 'dofusAchievement') addAchievement(part)
@@ -885,16 +907,21 @@ function achievementPart(data: DofusGuideData, ref: AchievementRefDoc): Achievem
   const id = relationId(ref.achievement)
   const page = id === null ? undefined : data.achievements.get(id)
   if (!page) return null
-  const quests = hasOwnQuests(ref)
-    ? (ref.ownQuests ?? []).map((row, index) => torreRowCard(data, row, index + 1))
-    : questCards(
-        // Las que el juego pide enteras se saben aquí por sharedQuests: el logro llega sin las suyas.
-        questRows(page).map((row) =>
-          isSharedRow(rowQuestIds(row.quests), data.sharedQuests) ? { ...row, all: true } : row,
-        ),
-        data.guideByQuest,
-        data.givers,
-      )
+  const pageCards = questCards(
+    // Las que el juego pide enteras se saben aquí por sharedQuests: el logro llega sin las suyas.
+    questRows(page).map((row) =>
+      isSharedRow(rowQuestIds(row.quests), data.sharedQuests) ? { ...row, all: true } : row,
+    ),
+    data.guideByQuest,
+    data.givers,
+  )
+  const ownCard = (row: QuestRowDoc, index: number): DofusQuestCard => {
+    const card = torreRowCard(data, row, index + 1)
+    if (card.questIds) return card
+    const { questIds, allQuests } = rowNamed(pageCards, ({ title }) => title, row.title) ?? {}
+    return { ...card, ...(questIds && { questIds }), ...(allQuests && { allQuests }) }
+  }
+  const quests = hasOwnQuests(ref) ? (ref.ownQuests ?? []).map(ownCard) : pageCards
   const levels = cardLevels(quests)
   const disabled = page.state !== 'published'
   const icon = image(shown(page.achievement)?.icon)
