@@ -6,9 +6,15 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { applyPremium } from '@/components/theme-picker/picker-ui'
 import { SHARED_UNTIL_KEY, STATE_KEY } from '@/lib/browser-storage/keys'
 import { SHARED_FOR_ALL_UNTIL, sharedUntil } from '@/lib/checklists/progress/shared-until'
-import { PROGRESS_KEY, emptyProgress, readProgress } from '@/lib/checklists/progress/store'
+import {
+  PROGRESS_KEY,
+  emptyProgress,
+  onProgressWrite,
+  readProgress,
+} from '@/lib/checklists/progress/store'
 import { joinApart } from '@/lib/progress-sync/join'
-import { readQueue } from '@/lib/progress-sync/queue'
+import { readQueue, readState } from '@/lib/progress-sync/queue'
+import { localCapturedAt } from '@/lib/progress-sync/sync'
 import type { Me } from '@/lib/site/me'
 
 // Hasta cuándo comparte sus checklists quien mira, y lo que se junta al tener Premium.
@@ -87,6 +93,30 @@ describe('joinApart', () => {
     localStorage.setItem(PROGRESS_KEY, apartOnly())
     joinApart(localStorage)
     expect(Object.keys(readProgress(localStorage).quests)).toEqual(['10'])
+  })
+
+  it('con algo que se eligió no subir, junta aquí sin mandar nada a la cuenta', () => {
+    const state = { v: 1, profile: 'p1', capturedAt: 200, leftOut: true }
+    localStorage.setItem(STATE_KEY, JSON.stringify(state))
+    localStorage.setItem(PROGRESS_KEY, apartOnly())
+    const heard: unknown[] = []
+    const stop = onProgressWrite(() => heard.push(1))
+    joinApart(localStorage)
+    stop()
+    expect(Object.keys(readProgress(localStorage).quests)).toEqual(['10'])
+    expect([readQueue(localStorage), heard]).toEqual([[], []])
+    // Ni se da por marcado después de elegir, que lo mandaría al volver.
+    expect(readState(localStorage).capturedAt).toBeGreaterThanOrEqual(
+      localCapturedAt(localStorage)!,
+    )
+  })
+
+  it('si además queda algo marcado sin enviar, no lo da por enviado', () => {
+    const state = { v: 1, profile: 'p1', capturedAt: 50, leftOut: true }
+    localStorage.setItem(STATE_KEY, JSON.stringify(state))
+    localStorage.setItem(PROGRESS_KEY, apartOnly())
+    joinApart(localStorage)
+    expect(readState(localStorage).capturedAt).toBe(50)
   })
 
   it('espera a que se elija qué importar', () => {

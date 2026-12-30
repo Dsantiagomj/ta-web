@@ -299,18 +299,19 @@ export function commitProgress<T>(write: () => T): T {
  * vieja; si `change` devuelve lo mismo no escribe nada. `false` si el navegador no deja leer o
  * guardar: «no se pudo leer» no es «no hay nada», y escribir encima borraría lo guardado.
  * Las islas, que además lo enseñan, escriben por su vista (follow.ts). `other`: lo que se guarda no
- * parte de lo que hay, es otro progreso (otro personaje, apartarlo al entrar).
+ * parte de lo que hay, es otro progreso (otro personaje, apartarlo al entrar). `quiet`: la cuenta no se
+ * entera; es lo mismo guardado de otra forma, con algo que se eligió no subir.
  */
 export function updateProgress(
   storage: ProgressStorage,
   change: (current: Progress) => Progress,
-  { other = false }: { other?: boolean } = {},
+  { other = false, quiet = false }: { other?: boolean; quiet?: boolean } = {},
 ): boolean {
   const text = readText(storage, PROGRESS_KEY)
   if (text === undefined) return false
   const current = progressKey.parse(text)
   const next = change(current)
-  return next === current || saveProgress(storage, next, other) !== null
+  return next === current || saveProgress(storage, next, other, quiet) !== null
 }
 
 /**
@@ -325,12 +326,13 @@ export function saveProgress(
   storage: ProgressStorage,
   progress: Progress,
   other = false,
+  quiet = false,
 ): string | null {
   const before = readText(storage, PROGRESS_KEY)
   if (before === undefined) return null
   const after = trailed(progress, before, other)
   if (writeText(storage, PROGRESS_KEY, after) !== 'ok') return null
-  tell(before, after, storage, true)
+  if (!quiet) tell(before, after, storage, true)
   announce()
   return after
 }

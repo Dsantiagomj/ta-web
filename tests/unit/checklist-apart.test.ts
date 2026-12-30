@@ -231,6 +231,21 @@ describe('lo compartido antes', () => {
     expect([done(empty, seven), done(empty, eight)]).toEqual([false, true])
   })
 
+  it('restaurar la copia antes de la hora de corte tampoco vuelve a marcar lo quitado', () => {
+    const until = SHARED_FOR_ALL_UNTIL
+    const early = until - 1000
+    const both = quest(seven, 10, true)(emptyProgress(), early)
+    const p = inside(both, seven, quest(seven, 10, false), early + 100, until)
+    const file = keepShared(
+      parseBackup(JSON.stringify(backupFile(p, new Date(early + 200))))!,
+      until,
+    )
+    for (const current of [p, emptyProgress()]) {
+      const back = keepApart(restoreTo(current, file, early + 300), file, until)
+      expect([done(back, seven, 10, until), done(back, eight, 10, until)]).toEqual([false, true])
+    }
+  })
+
   it('lo que se trae de la web antigua vale en todas', () => {
     const stored: Record<string, string> = {
       'dofus-checklists:shared': JSON.stringify({ hielos: { quests: [10], owned: [] } }),
@@ -345,6 +360,18 @@ describe('con Premium', () => {
     expect([done(p, seven), done(p, eight)]).toEqual([false, true])
     expect(isQuestDone(joinAll(p), 10)).toBe(true)
   })
+
+  it.each([CUT, SHARED_FOR_ALL_UNTIL + 100])(
+    'si lo junta un aparato que aún se creía con Premium, sigue hecho donde se marcó (acabó en %s)',
+    (end) => {
+      const mine = inside(emptyProgress(), seven, quest(seven, 10, true), end + 50, end)
+      const mixed = mergeProgress(mine, joinAll(mine))
+      expect([done(mixed, seven, 10, end), done(mixed, eight, 10, end)]).toEqual([true, false])
+      // Y desmarcarla después vale.
+      const off = inside(mixed, seven, quest(seven, 10, false), end + 60, end)
+      expect(done(off, seven, 10, end)).toBe(false)
+    },
+  )
 
   it('al perderlo, lo juntado sigue en todas y lo nuevo ya no; al volver, se junta otra vez', () => {
     // Un Premium que acaba después de la fecha de corte.
