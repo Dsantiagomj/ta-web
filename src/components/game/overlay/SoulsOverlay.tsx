@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import { onDemand } from '@/lib/site/on-demand'
 
 import './overlay.css'
-import { soulsOverlayStrings as c } from './strings'
+import { overlayButtonStrings as s } from './button-strings'
 import { OpenButton, useOverlayWindow } from './use-overlay-window'
 
 /** Lo de dentro de la ventana: la lista de almas, que baja al acercarse al botón. */
@@ -23,7 +23,7 @@ export function SoulsOverlay({ title }: { title: string }) {
       <OpenButton
         open={Boolean(opened)}
         blocked={blocked}
-        label={c.openLabel}
+        label={s.openSouls}
         onNear={content.prepare}
         onOpen={() => void open()}
       />

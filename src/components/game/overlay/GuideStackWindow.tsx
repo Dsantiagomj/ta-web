@@ -15,13 +15,14 @@ import {
 import type { OverlayKind } from './open-window'
 import { OverlayWindow } from './OverlayWindow'
 import { loadQuestGuide, savedStep, saveStep } from './read-guide'
+import { overlayButtonStrings as opener } from './button-strings'
 import { overlayStrings as s } from './strings'
 
 /** El personaje con el que se juega ahora; vacío sin personajes. */
 const playing = () => readCharacters(safeStorage)?.active ?? ''
 
 function nameWindow(win: Window, title: string) {
-  win.document.title = s.windowTitle(title)
+  win.document.title = opener.windowTitle(title)
 }
 
 const io = {

@@ -1,14 +1,6 @@
-// Los textos de «Encima del juego» (PREM-5, DESIGN.md, Game overlay). Aparte de gameStrings:
-// solo los usa la isla de /compacto, y así no entran en el JavaScript de la guía ISR.
+// Los textos de dentro de la ventana «Encima del juego» (PREM-5, DESIGN.md, Game overlay). Bajan con
+// ella: los del botón, que está en la página, van en button-strings.ts.
 export const overlayStrings = {
-  open: 'Encima del juego',
-  openLabel: 'Abrir la guía en una ventana pequeña encima del juego',
-  focus: 'Ir a la ventana encima del juego',
-  blocked:
-    'El navegador no dejó abrir la ventana. Permite las ventanas emergentes de este sitio y vuelve a probar.',
-  /** Si lo de dentro de la ventana no pudo bajar (sin red). */
-  failed: 'No pudimos abrir la ventana. Revisa tu conexión e inténtalo otra vez.',
-  windowTitle: (title: string) => `${title} · Encima del juego`,
   /** La marca del paso en el que está la ventana, sobre ese paso de la página. */
   here: 'En la ventana',
   step: (n: number, total: number) => `Paso ${n} de ${total}`,
@@ -69,10 +61,9 @@ export const overlaySettingsStrings = {
 
 /**
  * Los textos de la ventana de la checklist, misión a misión (checklist-encima). Los que son
- * iguales (abrir, tamaño, capturas, copiar) son los de overlayStrings.
+ * iguales (tamaño, capturas, copiar) son los de overlayStrings.
  */
 export const checklistOverlayStrings = {
-  openLabel: 'Abrir la checklist en una ventana pequeña encima del juego, una misión a la vez',
   where: (n: number, total: number) => `Paso ${n} de ${total}`,
   stepN: (n: number) => `Paso ${n}`,
   quest: (n: number, total: number) => `Misión ${n} de ${total}`,
@@ -108,9 +99,4 @@ export const checklistOverlayStrings = {
   stepDone: (n: number, next: number) => `Paso ${n} hecho. Ahora el ${next}.`,
   allDone: '¡Checklist completa!',
   notMarked: 'No se pudo marcar. Mira la checklist.',
-}
-
-/** El botón del Ocre (ocre-encima-region): lo de dentro de su ventana está en souls-strings.ts. */
-export const soulsOverlayStrings = {
-  openLabel: 'Abrir las almas en una ventana pequeña encima del juego',
 }

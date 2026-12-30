@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AlmanaxPage } from '@/components/almanax/AlmanaxPage'
-import { overlayStrings } from '@/components/game/overlay/strings'
+import { overlayButtonStrings } from '@/components/game/overlay/button-strings'
 import { shiftDay } from '@/lib/almanax/day'
 import type { AlmanaxData, AlmanaxDay } from '@/lib/almanax/types'
 import { accountChanged } from '@/lib/site/me'
@@ -256,7 +256,7 @@ describe('encima del juego', () => {
     ;(window as { documentPictureInPicture?: unknown }).documentPictureInPicture = { requestWindow }
     await show()
     await click(list().querySelector<HTMLElement>('.enc-open')!)
-    expect(pip.title).toBe(overlayStrings.windowTitle('Almanax'))
+    expect(pip.title).toBe(overlayButtonStrings.windowTitle('Almanax'))
     expect(items(pip)).toEqual(items())
 
     await click(pip.querySelector<HTMLElement>('.ax-items button')!)
