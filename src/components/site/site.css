@@ -413,8 +413,10 @@ html {
   }
 }
 
-/* Con la lista de resultados de la búsqueda de la portada abierta, se aparta: no tapa ninguno. */
-body:has(.ask__field > .cbx:not([hidden])) .kofi-dock {
+/* Con la lista de resultados de la búsqueda de la portada abierta, se aparta: no tapa ninguno. Mira
+   el campo y no el `hidden` de la lista: Safari calcularía la página entera cada vez que se esconde
+   una fila, en cualquier página (tests/unit/hidden-has-css.test.ts). */
+body:has(.ask__in[aria-expanded='true']) .kofi-dock {
   display: none;
 }
 
