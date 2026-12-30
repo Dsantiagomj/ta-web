@@ -88,16 +88,19 @@ const PLACES: { feature: keyof typeof premiumFeatures; art?: [place: SceneArt, w
 /**
  * La pestaña «Suscripción»: el plan con sus datos y algo de lo que abre Premium. `devices` es el
  * límite de la cuenta gratis (`freeSessionLimit`). Con Premium terminado no hay fecha de fin: la
- * cuenta aún no la guarda.
+ * cuenta aún no la guarda. `support` es cómo se consigue (KofiSupport), si se puede: va
+ * justo debajo, así que sobra el botón a /premium.
  */
 export function PlanCard({
   plan,
   devices,
   importArt,
+  support,
 }: {
   plan: MemberPlan
   devices: number
   importArt: ReactNode
+  support?: ReactNode
 }) {
   const copy = s[plan]
   const today = (value: string) => (plan === 'premium' ? null : value)
@@ -139,13 +142,16 @@ export function PlanCard({
         </ul>
         {'line' in copy && (
           <div className="mb-plan__foot">
-            <p>{copy.line}</p>
-            <Link className="mb-btn mb-btn--primary" href={PREMIUM_HREF}>
-              {copy.cta}
-            </Link>
+            <p>{support ? copy.supported : copy.line}</p>
+            {!support && (
+              <Link className="mb-btn mb-btn--primary" href={PREMIUM_HREF}>
+                {copy.cta}
+              </Link>
+            )}
           </div>
         )}
       </section>
+      {support}
       <section className="mb-part" aria-labelledby="plan-more">
         <div className="mb-part__head">
           <h2 className="mb-h2" id="plan-more">

@@ -114,7 +114,7 @@
 
 /* Con el regalo de Navidad abierto, el HTML (el mismo para todos) lleva tres tarjetas y se ve una:
    la de crear la cuenta; con Premium (data-premium), la de «ya lo tienes»; con sesión y sin Premium
-   (data-member) o pasado el fin (data-over, GiftWindow), «Muy pronto». */
+   (data-member) o pasado el fin (data-over, GiftWindow), la última, la de siempre. */
 .pr__now > :not(.pr__soon--new),
 html[data-premium] .pr__now > .pr__soon--new,
 html[data-member] .pr__now > .pr__soon--new,

@@ -7,6 +7,8 @@ export const suscripcionStrings = {
     name: 'Gratis',
     tag: 'Tu plan actual',
     line: 'Premium llega muy pronto: más personajes, todos tus dispositivos, sin anuncios y mucho más.',
+    supported:
+      'Con Premium tienes más personajes, todos tus dispositivos, la web sin anuncios y mucho más.',
     cta: 'Ver Premium',
     more: 'Lo que abre Premium',
   },
@@ -14,6 +16,8 @@ export const suscripcionStrings = {
     name: 'Gratis',
     tag: 'Premium terminado',
     line: 'Tu progreso sigue guardado. Al volver, recuperas el control de todos tus personajes.',
+    supported:
+      'Tu progreso sigue guardado. Al volver, recuperas el control de todos tus personajes.',
     cta: 'Volver a Premium',
     more: 'Lo que abre Premium',
   },

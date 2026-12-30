@@ -27,7 +27,27 @@ function Tick({ label }: { label?: string }) {
   )
 }
 
-/** «Muy pronto», hasta que haya cobros: lo que dice la página sin regalo. */
+const HOW_HREF = '/cuenta/suscripcion'
+
+/** Cómo se consigue Premium; se hace en «Suscripción», que pide entrar. */
+function HowCard() {
+  return (
+    <Card as="section" className="pr__soon" aria-labelledby="how-t">
+      <div className="pr__soon-head">
+        <h2 id="how-t">{s.how.title}</h2>
+      </div>
+      <p>{s.how.text}</p>
+      <div className="pr__actions">
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- carga entera a propósito (DESIGN.md, Motion) */}
+        <a className="pr__btn" href={HOW_HREF}>
+          {s.how.cta}
+        </a>
+      </div>
+    </Card>
+  )
+}
+
+/** «Muy pronto», con las donaciones apagadas: lo que dice la página sin regalo. */
 function SoonCard({ discordUrl }: { discordUrl: string }) {
   return (
     <Card as="section" className="pr__soon" aria-labelledby="soon-t">
@@ -47,7 +67,15 @@ function SoonCard({ discordUrl }: { discordUrl: string }) {
 }
 
 /** El regalo de Navidad: `new` a quien no ha entrado, `mine` a quien ya tiene Premium. */
-function GiftCard({ who, discordUrl }: { who: 'new' | 'mine'; discordUrl: string }) {
+function GiftCard({
+  who,
+  discordUrl,
+  donations = false,
+}: {
+  who: 'new' | 'mine'
+  discordUrl: string
+  donations?: boolean
+}) {
   const id = `gift-${who}-t`
   return (
     <Card as="section" className={`pr__soon pr__soon--${who}`} aria-labelledby={id}>
@@ -67,13 +95,21 @@ function GiftCard({ who, discordUrl }: { who: 'new' | 'mine'; discordUrl: string
           </a>
         </div>
       )}
-      <p className="pr__later">
-        {s.gift.later}{' '}
-        <a href={discordUrl} {...NEW_TAB}>
-          {s.soon.cta}
-          <NewTabNote />
-        </a>
-      </p>
+      {donations ? (
+        <p className="pr__later">
+          {s.gift.laterHow}{' '}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- carga entera a propósito (DESIGN.md, Motion) */}
+          <a href={HOW_HREF}>{s.gift.how}</a>
+        </p>
+      ) : (
+        <p className="pr__later">
+          {s.gift.later}{' '}
+          <a href={discordUrl} {...NEW_TAB}>
+            {s.soon.cta}
+            <NewTabNote />
+          </a>
+        </p>
+      )}
     </Card>
   )
 }
@@ -81,18 +117,22 @@ function GiftCard({ who, discordUrl }: { who: 'new' | 'mine'; discordUrl: string
 /**
  * /premium (DESIGN.md, Account and Premium components). Es la misma para todos (ISR): el servidor
  * nunca sabe quién mira. Con el regalo de Navidad abierto lleva las tres tarjetas, y el CSS enseña
- * la que toca. `freeDevices` y `discordUrl` llegan de la configuración y de los ajustes del sitio.
+ * la que toca. Con las donaciones encendidas (`donations`), cómo se consigue en lugar de «Muy pronto».
+ * `freeDevices` y `discordUrl` llegan de la configuración y de los ajustes del sitio.
  */
 export function PremiumPage({
   discordUrl,
   freeDevices,
   giftEnds,
+  donations = false,
 }: {
   discordUrl: string
   freeDevices: number
   /** El fin del regalo de Navidad, si sigue abierto (src/lib/members/gift.ts). */
   giftEnds?: Date
+  donations?: boolean
 }) {
+  const usual = donations ? <HowCard /> : <SoonCard discordUrl={discordUrl} />
   return (
     <main className="pr" id="contenido" aria-labelledby="pr-title">
       <div className="pr__hero" aria-hidden="true">
@@ -107,12 +147,12 @@ export function PremiumPage({
 
         {giftEnds ? (
           <GiftWindow endsAt={giftEnds.toISOString()}>
-            <GiftCard who="new" discordUrl={discordUrl} />
-            <GiftCard who="mine" discordUrl={discordUrl} />
-            <SoonCard discordUrl={discordUrl} />
+            <GiftCard who="new" discordUrl={discordUrl} donations={donations} />
+            <GiftCard who="mine" discordUrl={discordUrl} donations={donations} />
+            {usual}
           </GiftWindow>
         ) : (
-          <SoonCard discordUrl={discordUrl} />
+          usual
         )}
 
         <section className="pr__sec" aria-labelledby="cmp-t">
@@ -186,7 +226,7 @@ export function PremiumPage({
             {s.faq.title}
           </h2>
           <div className="pr__faq">
-            {s.faq.items.map((item) => (
+            {[donations ? s.faq.renews : s.faq.soon, ...s.faq.items].map((item) => (
               <Disclosure key={item.q} summary={item.q}>
                 <p>{item.a}</p>
               </Disclosure>
