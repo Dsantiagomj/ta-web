@@ -23,9 +23,4 @@ export const questDoneStrings = {
   unsaved: 'No se pudo guardar: el navegador no deja guardar el progreso.',
   /** La marca de un prerrequisito ya hecho. */
   rowDone: 'Hecha',
-  percent: (n: number) => `${n} %`,
-  /** La tarjeta de un Dofus con todas sus misiones hechas. */
-  complete: 'Completo',
-  cardLabel: (n: number) =>
-    n === 100 ? 'Todas sus misiones hechas' : `${n} % de sus misiones hechas`,
 }

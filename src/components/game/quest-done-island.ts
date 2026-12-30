@@ -9,7 +9,6 @@
 //   barra fija del móvil (`.qdock`), que se esconde al llegar al final (`#fin`) o con la misión hecha,
 //   y tu cara en el mapa de la ruta. Si juegas con todo el equipo, lo que dice quest-team.ts.
 // - Sus prerrequisitos: `li.row[data-q]` en `.qhead__facts`, la marca de los ya hechos.
-// - El índice de Dofus: `.dgal__cell[data-q]`, la barra de cuánto llevas.
 // - El índice de metalogros: `.mt-who`, los logros completos. Va en su propio trozo, que solo
 //   baja esa página (src/components/achievement/metalogros-progress.ts).
 // - La página de un logro: `.lo__quests`, sus filas, su mapa y lo que falta por reunir, también en
@@ -61,10 +60,6 @@ const PARTS = {
 const FACES = 4
 /** Las que caben en el móvil. */
 const FACES_NARROW = 2
-
-/** Las filas de la tarjeta de un Dofus: «12 34,35», las alternativas con comas. */
-const cardRows = (value: string) =>
-  value.split(' ').map((row) => parseQuestMark(row.replaceAll(',', ' ')))
 
 /** El título de la guía de `from`: la isla ya no vive dentro de su cabecera, sino en su `main`. */
 const questTitle = (from: Element) =>
@@ -198,14 +193,6 @@ export function startQuestDone(): void {
       mark.innerHTML = CHECK
       row.append(mark)
     }
-    for (const cell of document.querySelectorAll<HTMLElement>('.dgal__cell[data-q]')) {
-      const card = cell.querySelector('.dgal__txt')
-      if (!card || card.querySelector('.dgal__done')) continue
-      const bar = document.createElement('span')
-      bar.className = 'dgal__done'
-      bar.innerHTML = '<span class="dgal__done-bar"></span><span class="dgal__done-p"></span>'
-      card.append(bar)
-    }
   }
 
   // ---------- lo que va en su propio trozo ----------
@@ -276,17 +263,6 @@ export function startQuestDone(): void {
     for (const row of document.querySelectorAll<HTMLElement>('.qhead__facts li.row[data-q]')) {
       const mark = row.querySelector<HTMLElement>('.qd-mini')
       if (mark) mark.hidden = !done(parseQuestMark(row.dataset.q!))
-    }
-    for (const cell of document.querySelectorAll<HTMLElement>('.dgal__cell[data-q]')) {
-      const rows = cardRows(cell.dataset.q!)
-      const count = rows.filter(done).length
-      const pct = Math.round((count / rows.length) * 100)
-      const bar = cell.querySelector<HTMLElement>('.dgal__done')
-      if (!bar) continue
-      bar.style.setProperty('--ratio', String(count / rows.length))
-      bar.setAttribute('aria-label', s.cardLabel(pct))
-      bar.setAttribute('role', 'img')
-      bar.querySelector('.dgal__done-p')!.textContent = pct === 100 ? s.complete : s.percent(pct)
     }
   }
 

@@ -35,7 +35,7 @@ const zanahowia = doc({
   achievements: 1,
   quests: 1,
 })
-const steps: DofusSteps = { title: 'Uno', steps: [{ name: 'a' }], more: 0 }
+const steps: DofusSteps = { title: 'Uno', steps: [{ name: 'a', href: '/x#m1' }], more: 0 }
 
 describe('dofusIndexView', () => {
   const view = dofusIndexView([esmeralda, jyfus, zanahowia], {

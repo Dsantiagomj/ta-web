@@ -10,6 +10,7 @@ import sheet from './dofus-guide.pcss?raw'
 import { DofusArrival, DofusBackdrop } from './DofusArrival'
 import { DofusBar, DofusEnd } from './DofusEnd'
 import { DofusPath, pathScenes } from './DofusPath'
+import { DofusTravel } from './DofusTravel'
 
 const SHEET = inlineCss(sheet)
 
@@ -61,6 +62,7 @@ export function DofusGuidePage({
         <DofusEnd view={view} place={place} />
       </article>
       <DofusBar view={view} />
+      <DofusTravel />
     </main>
   )
 }

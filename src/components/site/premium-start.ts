@@ -2,9 +2,9 @@ import { startResume } from '@/components/game/resume-island'
 import { whenFound } from '@/lib/site/when-found'
 
 /** Lo que pintan las misiones hechas (quest-done-island.ts). */
-const QUESTS = '.qd[data-qdone], .lo [data-q], li.row[data-q], .dgal__cell[data-q], .mt-who'
-/** Lo que lleva cada personaje en la guía de un Dofus (path-progress.ts). */
-const DOFUS = '.dwho'
+const QUESTS = '.qd[data-qdone], .lo [data-q], li.row[data-q], .mt-who'
+/** Las páginas de los Dofus: su guía y su índice. */
+const DOFUS = '.dwho, .dgal__cell'
 
 /**
  * Lo que arranca Premium en cualquier página, aparte de use-account-start.ts, que lo baja cualquiera con
@@ -20,7 +20,7 @@ export function startPremium(): () => void {
     ),
     whenFound(
       DOFUS,
-      () => void import('@/components/dofus/path-progress').then((m) => m.startPathProgress()),
+      () => void import('@/components/dofus/start-progress').then((m) => m.startDofusProgress()),
     ),
   ]
   return () => stops.forEach((stop) => stop())

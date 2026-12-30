@@ -67,7 +67,7 @@ test.describe('índice de las guías de Dofus', () => {
     await expect(
       scene(page).getByRole('link', { name: 'Ver la guía', exact: true }),
     ).toHaveAttribute('href', `/${dofus.ocre.slug}`)
-    // Un solo logro: su nombre lleva a su página y sus misiones, en orden, a las suyas.
+    // Un solo logro: su nombre lleva a su página y sus misiones, en orden, a su sitio en la guía.
     await expect(scene(page).getByRole('link', { name: logro.name })).toHaveAttribute(
       'href',
       `/${logro.slug}`,
@@ -78,11 +78,12 @@ test.describe('índice de las guías de Dofus', () => {
       dofus.ocre.torreQuests.pair.join(' - '),
       dofus.ocre.torreQuests.noGuide,
     ])
-    await expect(stops.nth(0).getByRole('link')).toHaveAttribute(
-      'href',
-      `/${seedGuide.prerequisite.slug}`,
-    )
-    await expect(stops.nth(2).getByRole('link')).toHaveCount(0)
+    for (const [index, id] of ['m1', 'm2', 'm3'].entries()) {
+      await expect(stops.nth(index).getByRole('link')).toHaveAttribute(
+        'href',
+        `/${dofus.ocre.slug}#${id}`,
+      )
+    }
     await expect(
       scene(page).getByRole('link', { name: 'Y 2 misiones más en la guía' }),
     ).toBeVisible()

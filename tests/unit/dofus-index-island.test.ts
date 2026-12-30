@@ -55,6 +55,7 @@ describe('la isla del índice de las guías de Dofus', () => {
       'src/components/ui/cx.ts',
       'src/components/ui/view-transition.ts',
       'src/lib/dofus-guides/index-search.ts',
+      'src/lib/dofus-guides/travel.ts',
     ])
   })
 

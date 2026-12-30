@@ -11,6 +11,7 @@ import { DofusExplorer } from './DofusExplorer'
 import { DofusGallery, DofusSoon } from './DofusGallery'
 import type { SceneDofus } from './DofusScene'
 import { DofusShared, type SharedDofus } from './DofusShared'
+import { DofusTravel } from './DofusTravel'
 
 /** Lo de cada Dofus que viaja a la isla: ni sus filas de misiones ni su etiqueta. */
 const sceneDofus = ({
@@ -76,6 +77,7 @@ export function DofusIndex({
         <DofusGallery dofus={view.dofus} />
         <DofusSoon dofus={view.soon} />
       </DofusExplorer>
+      {view.dofus.length > 0 && <DofusTravel />}
       {view.shared.length > 0 && (
         <DofusShared
           dofus={sharing(view)}

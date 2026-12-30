@@ -1,10 +1,11 @@
 'use client'
 
-import { type FormEvent, type ReactNode, useRef, useState } from 'react'
+import { type FormEvent, type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import { SearchIcon } from '@/components/site/icons'
 import { smoothUpdate } from '@/components/ui/view-transition'
 import { matchesDofus, type DofusFilter, type DofusTag } from '@/lib/dofus-guides/index-search'
+import { TRAVEL_ATTRIBUTE, TRAVEL_END } from '@/lib/dofus-guides/travel'
 
 import { DofusScene, sceneReady, type SceneDofus, type SceneState } from './DofusScene'
 import { dofusIndexIslandStrings as s } from './index-island-strings'
@@ -40,15 +41,33 @@ function useScene(dofus: SceneDofus[], featured: number) {
   const [state, setState] = useState<SceneState>({ at: featured, turn: 0 })
   const asked = useRef(featured)
 
-  async function choose(next: number) {
+  async function choose(next: number, arrived?: true) {
     if (next === asked.current) return
     asked.current = next
     setPick(next)
     await sceneReady(dofus[next]!)
     // Gana el último: si se eligió otro mientras llegaba, este ya no se pinta.
     if (asked.current !== next) return
-    setState((now) => (now.at === next ? now : { at: next, turn: now.turn + 1, before: now.at }))
+    setState((now) => {
+      if (now.at === next) return now
+      return { at: next, turn: now.turn + 1, before: arrived ? undefined : now.at }
+    })
   }
+
+  // Al volver de una guía, travel-script.ts ya cambió la escena antes de pintar: aquí se pone el resto,
+  // cuando la transición entre las páginas acaba (cambiar lo que viaja la cortaría).
+  const arrive = useEffectEvent(() => {
+    const slug = document.querySelector<HTMLElement>('.dscene[data-from]')?.dataset.dofus
+    const index = dofus.findIndex((one) => one.slug === slug)
+    if (index >= 0) void choose(index, true)
+  })
+  useEffect(() => {
+    if (!document.documentElement.hasAttribute(TRAVEL_ATTRIBUTE)) return arrive()
+    const control = new AbortController()
+    window.addEventListener(TRAVEL_END, () => arrive(), { signal: control.signal })
+    return () => control.abort()
+  }, [])
+
   return { pick, state, choose }
 }
 
