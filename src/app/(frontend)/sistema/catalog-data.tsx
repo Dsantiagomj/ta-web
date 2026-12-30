@@ -785,15 +785,14 @@ export const achievementQuestsLong: QuestCard[] = [
   { position: 5, level: 30, title: 'La ocasión hace al ladrón', href: '#la-ocasion' },
 ]
 
-/** Fichas del índice de metalogros: con su PNJ (y su brillo), solo con el icono de
- * su primer logro (el icono, entero dentro del rombo) y apagada, sin nada publicado. */
+/** Zonas del índice de metalogros: con su personaje, solo con el icono de su primer logro y
+ * apagada, sin nada publicado. */
 const zone = (z: Partial<IndexZone> & Pick<IndexZone, 'name' | 'anchor'>): IndexZone => ({
   aliases: [],
   preparing: false,
   off: false,
   count: '7 logros',
   counts: '7 logros · 50 misiones',
-  quests: 50,
   achievements: [],
   guides: [],
   guidesFolded: false,
@@ -801,7 +800,7 @@ const zone = (z: Partial<IndexZone> & Pick<IndexZone, 'name' | 'anchor'>): Index
 })
 
 export const metalogroTiles: IndexZone[] = [
-  zone({ name: 'Astrub', anchor: 'cat-astrub', art: images.npcRight }),
+  zone({ name: 'Astrub', anchor: 'cat-astrub', art: images.npcRight, levels: [1, 60] }),
   zone({ name: 'General', anchor: 'cat-general', icon: achievement.icon, count: '2 logros' }),
   zone({
     name: 'Misiones de templo',
@@ -813,16 +812,16 @@ export const metalogroTiles: IndexZone[] = [
   }),
 ]
 
-/** Los logros del panel de una zona, en filas: uno con enlace y otro En preparación. */
+/** Los logros de una zona, en filas: uno con enlace y otro En preparación. */
 export const metalogroRows: IndexAchievement[] = [
   {
     name: 'La ocasión hace al ladrón',
     href: '#logro',
-    meta: '3 misiones · Niv. 15–25',
+    meta: '3 misiones · Nivel 15 a 25',
     off: false,
     icon: achievement.icon,
   },
-  { name: 'La gran biblioteca', meta: '1 misión · Niv. 25', off: true, icon: achievement.icon },
+  { name: 'La gran biblioteca', meta: '1 misión · Nivel 25', off: true, icon: achievement.icon },
 ]
 
 /** Las guías sueltas de una zona con muchas, como Alineamiento: «Otras guías» plegada. */

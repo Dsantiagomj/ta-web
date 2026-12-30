@@ -18,7 +18,7 @@ export const isPageState = (value: unknown): value is PageState =>
 
 export const achievementStrings = {
   sections: {
-    stories: 'Misiones generales e historias',
+    stories: 'Misiones e historias',
     zones: 'Zonas',
     seasonal: 'Eventos de temporada',
   } satisfies Record<GroupSection, string>,
@@ -26,17 +26,17 @@ export const achievementStrings = {
   groupPanel: {
     kind: 'Metalogro',
     where:
-      'Agrupa logros. No tiene página propia: en /metalogros es una tarjeta que abre un panel ' +
-      'con sus logros.',
+      'Agrupa logros. No tiene página propia: en /metalogros se elige en el mapa o en la lista ' +
+      'y abre sus logros.',
     bannerTitle: 'El nombre y la sección vienen del juego.',
     bannerText:
       'Al crear el metalogro o cambiar su categoría, lo vacío se rellena con lo que da el juego; ' +
       '«Rellenar con datos del juego», bajo la categoría, vuelve a copiar solo lo vacío. Lo que ' +
       'corrijas no lo pisa ningún refresco y lo que vacíes se queda vacío.',
     readTitle: 'Lo que lee la gente',
-    readHelp: 'Sale arriba del panel, antes de la lista de logros.',
+    readHelp: 'Sale en /metalogros, al abrirlo.',
     cardTitle: 'Cómo sale en /metalogros',
-    cardHelp: 'La tarjeta del índice. Mira la vista de abajo.',
+    cardHelp: 'En la lista y en el mapa. Mira la vista de abajo.',
     technicalDetail: 'orden',
     sectionLabel: 'Sección del índice',
     sectionDescription: 'Antes «Grupo del índice». Del juego.',
@@ -45,11 +45,11 @@ export const achievementStrings = {
       zones: { help: 'De la A a la Z, sola.' },
       seasonal: { help: 'De la A a la Z, sola.' },
     },
-    representativeLabel: 'Personaje de la tarjeta',
+    representativeLabel: 'Personaje',
     representativeDescription:
-      'Su imagen sale recortada a la derecha de la tarjeta. Vacío: sale el icono del primer ' +
-      'logro. Antes «Representante».',
-    orderPlaceholder: 'Solo cuenta en Misiones generales e historias',
+      'Sale en la lista, en el mapa y grande al abrirlo. Vacío: sale el icono del primer logro. ' +
+      'Antes «Personaje de la tarjeta».',
+    orderPlaceholder: 'Solo cuenta en Misiones e historias',
     previewTitle: 'Así se verá en /metalogros',
   },
   states: {
@@ -268,27 +268,28 @@ export const achievementPageStrings = {
 /** El índice de metalogros, /metalogros (DESIGN.md, Metalogros index). */
 export const metalogrosStrings = {
   ...indexIslandStrings,
-  zones: (count: number) => (count === 1 ? '1 zona' : `${formatAmount(count)} zonas`),
   achievements: (count: number) => (count === 1 ? '1 logro' : `${formatAmount(count)} logros`),
   quests: (count: number) => (count === 1 ? '1 misión' : `${formatAmount(count)} misiones`),
-  questResult: (position: number, achievement: string, zone: string) =>
-    `→ misión ${position} de ${achievement} · ${zone}`,
+  questResult: (achievement: string, zone: string) => `En «${achievement}», ${zone}`,
   /** Una guía que no está en un logro: la zona de su «Otras guías», si la tiene. */
-  guideResult: (zone: string) => (zone ? `→ guía de ${zone}` : '→ guía de misión'),
-  level: (level: number) => `Niv. ${level}`,
-  levels: (min: number, max: number) => `Niv. ${min}–${max}`,
+  guideResult: (zone: string) => zone || 'Guía de misión',
+  /** «Nivel 15 a 25». */
+  levels: ([min, max]: readonly [number, number]) =>
+    min === max ? `Nivel ${min}` : `Nivel ${min} a ${max}`,
   prepPartial: (missing: number, total: number) =>
     `En preparación: ${missing} de sus ${total} logros`,
-  sectionDescriptions: {
-    stories: 'Las que no son de una zona, en el orden del juego.',
-    zones: 'De la A a la Z.',
-    seasonal: 'Islas que solo abren en su época del año.',
-  } satisfies Record<GroupSection, string>,
   otherGuides: 'Otras guías',
   guides: 'Guías',
   searchLabel: 'Busca una zona, un logro o una misión',
-  searchPlaceholder: 'Por ejemplo, Esto hace aguas',
-  results: 'Resultados',
-  /** Sin Premium, bajo la entradilla; detrás va «Ver Premium». */
-  characterLock: 'Con Premium, aquí ves qué logros ya completó cada personaje.',
+  searchPlaceholder: 'Zona, logro o misión',
+  clear: 'Borrar',
+  /** El selector de nivel: por dónde empieza cada logro. */
+  bandLabel: 'Logros que empiezan en nivel',
+  allBands: 'Todos',
+  allZones: 'Todas las zonas',
+  /** El botón que enciende en el mapa las paradas de un logro. */
+  onMap: (name: string) => `Ver en el mapa por dónde pasa ${name}`,
+  onMapTitle: 'Ver en el mapa',
+  zoneSearchLabel: 'Busca un logro o una misión de esta zona',
+  zoneSearchPlaceholder: 'Logro o misión',
 } as const

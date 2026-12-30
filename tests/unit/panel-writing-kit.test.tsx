@@ -171,7 +171,7 @@ describe('OptionCards', () => {
     label: 'Sección del índice',
     type: 'select' as const,
     options: [
-      { value: 'stories', label: 'Misiones generales e historias' },
+      { value: 'stories', label: 'Misiones e historias' },
       { value: 'zones', label: 'Zonas' },
     ],
     admin: { description: 'Dónde sale la tarjeta en /metalogros.' },
@@ -186,7 +186,7 @@ describe('OptionCards', () => {
     act(() => root.render(<OptionCards field={field} path="section" cards={cards} />))
     const buttons = [...host.querySelectorAll('button')]
     expect(buttons.map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([
-      ['Misiones generales e historiasEn el orden que les des.', 'false'],
+      ['Misiones e historiasEn el orden que les des.', 'false'],
       ['ZonasDe la A a la Z, sola.Antes: «Grupo del índice»', 'true'],
     ])
     expect(host.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe(

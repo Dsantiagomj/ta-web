@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { MetalogrosIndex } from '@/components/achievement/MetalogrosIndex'
 import { METALOGROS_PATH } from '@/lib/achievements/page'
+import { mediaBaseUrl } from '@/lib/media/base-url'
 import { indexMetadata } from '@/lib/site-copy/metadata'
 
 import { loadIndexTexts, loadMetalogros, loadSiteSettings } from '../../site-data'
@@ -26,7 +27,7 @@ export default async function MetalogrosPage({ params }: { params: IndexParams }
   const [view, texts] = await Promise.all([loadMetalogros(), loadIndexTexts()])
   return (
     <div className="[--color-section:var(--color-sec-logros)]">
-      <MetalogrosIndex view={view} texts={texts.metalogros} />
+      <MetalogrosIndex view={view} media={mediaBaseUrl(process.env)} texts={texts.metalogros} />
     </div>
   )
 }

@@ -1148,7 +1148,7 @@ export interface AchievementGroup {
    */
   section?: ('stories' | 'zones' | 'seasonal') | null;
   /**
-   * Su imagen sale recortada a la derecha de la tarjeta. Vacío: sale el icono del primer logro. Antes «Representante».
+   * Sale en la lista, en el mapa y grande al abrirlo. Vacío: sale el icono del primer logro. Antes «Personaje de la tarjeta».
    */
   representative?:
     | ({

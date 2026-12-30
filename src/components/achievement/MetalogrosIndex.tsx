@@ -1,13 +1,15 @@
 import type { CSSProperties } from 'react'
 
-import { PREMIUM_HREF, premiumStrings } from '@/components/members/premium/PremiumLock'
-import { LockIcon } from '@/components/members/row-icons'
+import { worldArt } from '@/components/home/scene-art'
 import { pageSection } from '@/components/site/nav'
-import { Card, CardFoil } from '@/components/ui/Card'
 import { Disclosure } from '@/components/ui/Disclosure'
 import { Picture } from '@/components/ui/Picture'
+import type { ImageAsset } from '@/components/ui/types'
 import type { IndexAchievement, IndexView, IndexZone } from '@/lib/achievements/metalogros'
+import { LEVEL_BANDS } from '@/lib/achievements/metalogros-levels'
 import { metalogrosStrings as s } from '@/lib/achievements/strings'
+import { ownWorlds, PORTAL_SIZE, portalArt, ZONE_FIGURES } from '@/lib/achievements/zone-figures'
+import { ZONE_FEET, ZONE_SHORT, ZONE_WORLDS } from '@/lib/achievements/zone-places'
 import { indexTextDefaults, type IndexTexts } from '@/lib/site-copy/defaults'
 
 // Solo su propia hoja: importar también game.css y achievement.css hacía que Turbopack
@@ -17,139 +19,149 @@ import { MetalogrosIsland } from './MetalogrosIsland'
 
 /** El JSON dentro de <script>: sin «<», para que ningún nombre pueda cerrar la etiqueta. */
 const forScript = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
+const joined = (parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' · ')
 
-function SearchIcon() {
+const LINE = {
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+} as const
+
+function Icon({ d, className }: { d: string; className?: string }) {
   return (
-    <svg viewBox="0 0 16 16" aria-hidden="true">
-      <g fill="none" stroke="currentColor" strokeWidth="1.8">
-        <circle cx="7" cy="7" r="4.5" />
-        <path d="M10.5 10.5L14 14" />
-      </g>
+    <svg className={className} viewBox="0 0 16 16" aria-hidden="true">
+      <path d={d} {...LINE} />
     </svg>
   )
 }
 
-/** El arte de la ficha: el representante sobre su suelo, o el icono del primer logro. */
-function ZoneArt({ zone, className }: { zone: IndexZone; className: string }) {
-  if (zone.art) {
-    return (
-      <span className={className} aria-hidden="true">
-        <Picture image={zone.art} alt="" sizes="96px" />
-      </span>
-    )
-  }
-  if (zone.icon) {
-    return (
-      <span className={`${className} ${className}--icon`} aria-hidden="true">
-        <span className="well">
-          <Picture image={zone.icon} alt="" />
-        </span>
-      </span>
-    )
-  }
-  return <span className={`${className} ${className}--none`} aria-hidden="true" />
-}
+const LensIcon = () => (
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    <g {...LINE} strokeWidth={1.8}>
+      <circle cx="7" cy="7" r="4.5" />
+      <path d="M10.5 10.5L14 14" />
+    </g>
+  </svg>
+)
 
-/** La línea del candado de los logros por personaje. Exportada para el catálogo /sistema. */
-export function CharacterLock() {
-  return (
-    <p className="mt-lock">
-      <span className="mt-lock__i">
-        <LockIcon />
-      </span>
-      <span>
-        {s.characterLock} <a href={PREMIUM_HREF}>{premiumStrings.seePremium}</a>
-      </span>
-    </p>
-  )
-}
+const PinIcon = () => (
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    <path
+      d="M8 1.6a4.9 4.9 0 0 1 4.9 4.9c0 3.5-4.9 8-4.9 8s-4.9-4.5-4.9-8A4.9 4.9 0 0 1 8 1.6Z"
+      {...LINE}
+      strokeWidth={1.8}
+    />
+    <circle cx="8" cy="6.5" r="1.7" fill="currentColor" />
+  </svg>
+)
 
-/** Exportada para el catálogo /sistema. */
-export function Tile({ zone }: { zone: IndexZone }) {
+/** Quién la representa: su personaje o, sin él, el icono de su primer logro. */
+const figureOf = (zone: IndexZone): ImageAsset | undefined =>
+  zone.art ?? ZONE_FIGURES[zone.anchor] ?? zone.icon
+/** Un icono o una criatura ancha no llenan el alto de una persona. */
+const isLow = (image: ImageAsset) => image.height / image.width < 1.3
+
+/** Una zona en la lista: su personaje, sus logros y sus niveles. Exportada para /sistema. */
+export function ZoneRow({ zone }: { zone: IndexZone }) {
+  const figure = figureOf(zone)
   const inner = (
     <>
-      <ZoneArt zone={zone} className="zart" />
-      <span className="vd-tile__n">{zone.name}</span>
-      {zone.count && <span className="vd-tile__c">{zone.count}</span>}
-      {zone.preparing && <span className="ztag">{s.preparing}</span>}
-    </>
-  )
-  // Sin nada publicado: se ve, en el orden de lectura, sin enlace ni panel.
-  return (
-    <li className="vd-cell">
-      {zone.off ? (
-        <Card variant="tile" off className="vd-tile vd-tile--off" data-zone={zone.anchor}>
-          {inner}
-        </Card>
-      ) : (
-        // Se inclina hacia el ratón (data-tilt, MetalogrosIsland) con un brillo de su tono.
-        // data-aliases: las anclas viejas que abren también esta zona (MetalogrosIsland).
-        <Card
-          variant="tile"
-          className="vd-tile"
-          href={`#${zone.anchor}`}
-          data-zone={zone.anchor}
-          data-aliases={zone.aliases.join(' ') || undefined}
-          tilt
-        >
-          {inner}
-          <CardFoil className="vd-tile__foil" />
-        </Card>
-      )}
-    </li>
-  )
-}
-
-/**
- * Un logro del panel: una fila de la lista, sin caja, entera un enlace; En preparación, sin
- * enlace y con su etiqueta. Lleva sus misiones (data-logro) y si pide algo más que ellas (data-mas),
- * para que el navegador sepa si un personaje lo completó (src/lib/achievements/completion.ts):
- * el HTML es público y sale igual para todos.
- */
-function AchievementRow({ achievement }: { achievement: IndexAchievement }) {
-  const inner = (
-    <>
-      <span className="well arow__icon" aria-hidden="true">
-        {achievement.icon && <Picture image={achievement.icon} alt="" />}
+      <span
+        className="wm-row__f"
+        aria-hidden="true"
+        data-low={figure && isLow(figure) ? '' : undefined}
+      >
+        {figure && <Picture image={figure} alt="" sizes="64px" />}
       </span>
-      <span className="arow__txt">
-        <span className="arow__n">{achievement.name}</span>
-        {achievement.meta && <span className="arow__m">{achievement.meta}</span>}
-        {achievement.off && <span className="arow__prep">{s.preparing}</span>}
+      <span className="wm-row__t">
+        <b>{zone.name}</b>
+        <small>
+          {zone.off ? (
+            s.preparing
+          ) : (
+            <span className="wm-row__m">
+              {joined([zone.count, zone.levels && s.levels(zone.levels)])}
+            </span>
+          )}
+        </small>
       </span>
     </>
   )
   return (
     <li>
-      {achievement.href ? (
+      {zone.off ? (
+        <div className="wm-row wm-row--off" aria-disabled="true">
+          {inner}
+        </div>
+      ) : (
+        // data-aliases: las anclas viejas que abren también esta zona (metalogros-zones.ts).
         <a
-          className="arow"
-          href={achievement.href}
-          data-logro={achievement.rows}
-          data-mas={achievement.more && ''}
+          className="wm-row"
+          href={`#${zone.anchor}`}
+          data-zone={zone.anchor}
+          data-aliases={zone.aliases.join(' ') || undefined}
         >
           {inner}
         </a>
-      ) : (
-        <div className="arow arow--off" aria-disabled="true">
-          {inner}
-        </div>
       )}
     </li>
   )
 }
 
 /**
- * Los logros de una zona: una columna en el móvil y dos desde 40rem de panel, que se leen de
- * arriba abajo (--rows filas, como «Las misiones, en orden»). Exportada para /sistema.
+ * Un logro de una zona. Lleva sus misiones (data-logro) y si pide algo más que ellas (data-mas),
+ * para que el navegador sepa si un personaje lo completó (src/lib/achievements/completion.ts), y por
+ * dónde pasa en el mapa (data-stops): el HTML es público y sale igual para todos.
  */
+function AchievementRow({ achievement }: { achievement: IndexAchievement }) {
+  const { name, href, icon, levels, stops } = achievement
+  const inner = (
+    <>
+      <span className="wm-goal__i" aria-hidden="true">
+        {icon && <Picture image={icon} alt="" />}
+      </span>
+      <span className="wm-goal__t">
+        <b>{name}</b>
+        <small>{href ? <span className="wm-goal__m">{achievement.meta}</span> : s.preparing}</small>
+      </span>
+    </>
+  )
+  return (
+    <li
+      className="wm-goal"
+      data-levels={levels?.join('-')}
+      data-stops={stops}
+      data-off={href ? undefined : ''}
+    >
+      {href ? (
+        <a href={href} data-logro={achievement.rows} data-mas={achievement.more && ''}>
+          {inner}
+        </a>
+      ) : (
+        <div aria-disabled="true">{inner}</div>
+      )}
+      {stops && (
+        <button
+          type="button"
+          className="wm-goal__map"
+          aria-pressed="false"
+          aria-label={s.onMap(name)}
+          title={s.onMapTitle}
+          data-js-only=""
+        >
+          <PinIcon />
+        </button>
+      )}
+    </li>
+  )
+}
+
+/** Los logros de una zona. Exportada para /sistema. */
 export function AchievementList({ achievements }: { achievements: IndexAchievement[] }) {
   return (
-    <ul
-      className="alist"
-      role="list"
-      style={{ '--rows': Math.ceil(achievements.length / 2) } as CSSProperties}
-    >
+    <ul className="wm-goals" role="list">
       {achievements.map((achievement) => (
         <AchievementRow key={achievement.name} achievement={achievement} />
       ))}
@@ -164,17 +176,15 @@ export function AchievementList({ achievements }: { achievements: IndexAchieveme
 export function ZoneGuides({ zone }: { zone: IndexZone }) {
   return (
     <Disclosure
-      className="zmore"
+      className="wm-more"
       open={!zone.guidesFolded}
-      summaryClassName="zmore__s"
-      summary={<h3 className="zmore__k">{zone.achievements.length ? s.otherGuides : s.guides}</h3>}
+      summaryClassName="wm-more__s"
+      summary={<h3>{zone.achievements.length ? s.otherGuides : s.guides}</h3>}
     >
-      <ul className="zone__guides" role="list">
+      <ul role="list">
         {zone.guides.map((guide) => (
           <li key={guide.href}>
-            <a className="idx__link" href={guide.href}>
-              {guide.name}
-            </a>
+            <a href={guide.href}>{guide.name}</a>
           </li>
         ))}
       </ul>
@@ -182,19 +192,23 @@ export function ZoneGuides({ zone }: { zone: IndexZone }) {
   )
 }
 
-/** La lista de una zona: sin JavaScript va bajo las fichas; con él, es el contenido del panel. */
-function ZoneDetail({ zone }: { zone: IndexZone }) {
+/** Una zona abierta. Sin JavaScript salen todas, bajo la lista. */
+function Zone({ zone }: { zone: IndexZone }) {
+  const title = `zona-${zone.anchor}`
   return (
-    <section className="vd-zone" id={zone.anchor} data-zone={zone.anchor}>
-      <header className="zone__head">
-        <ZoneArt zone={zone} className="giverart vd-zart" />
-        <div>
-          <h2 className="zone__t" tabIndex={-1}>
-            {zone.name}
-          </h2>
-          {zone.counts && <p className="zone__c">{zone.counts}</p>}
-          {zone.prep && <p className="zone__prep">{zone.prep}</p>}
-        </div>
+    <section
+      className="wm-zone"
+      id={zone.anchor}
+      data-zone={zone.anchor}
+      aria-labelledby={title}
+      data-own={ownWorlds[zone.anchor]?.join(' ')}
+    >
+      <header className="wm-zone__h">
+        <h2 id={title} tabIndex={-1}>
+          {zone.name}
+        </h2>
+        <p>{joined([zone.counts, zone.levels && s.levels(zone.levels)])}</p>
+        {zone.prep && <p>{zone.prep}</p>}
       </header>
       {zone.achievements.length > 0 && <AchievementList achievements={zone.achievements} />}
       {zone.guides.length > 0 && <ZoneGuides zone={zone} />}
@@ -202,85 +216,195 @@ function ZoneDetail({ zone }: { zone: IndexZone }) {
   )
 }
 
+/** El personaje de una zona, de pie en ella; el de una con mundo propio, sobre su portal. */
+function Pin({ zone }: { zone: IndexZone }) {
+  const [x, y] = ZONE_FEET[zone.anchor]!
+  const figure = figureOf(zone)
+  const portal = zone.anchor in ZONE_WORLDS
+  return (
+    <a
+      className="wm-pin"
+      href={`#${zone.anchor}`}
+      tabIndex={-1}
+      data-zone={zone.anchor}
+      data-portal={portal ? '' : undefined}
+      data-low={figure && isLow(figure) ? '' : undefined}
+      data-at={`${x},${y}`}
+      style={{ '--x': `${x / 100}%`, '--y': `${y / 96.64}%` } as CSSProperties}
+    >
+      {portal && (
+        // eslint-disable-next-line @next/next/no-img-element -- un solo tamaño, ya en AVIF
+        <img
+          className="wm-pin__po"
+          src={portalArt(zone.anchor)}
+          width={PORTAL_SIZE}
+          height={PORTAL_SIZE}
+          alt=""
+          decoding="async"
+          loading="lazy"
+        />
+      )}
+      <span className="wm-pin__f">{figure && <Picture image={figure} alt="" sizes="64px" />}</span>
+      <span className="wm-pin__n">{ZONE_SHORT[zone.anchor] ?? zone.name}</span>
+    </a>
+  )
+}
+
+function SearchField({
+  id,
+  label,
+  placeholder,
+}: {
+  id: string
+  label: string
+  placeholder: string
+}) {
+  return (
+    <div className="wm-search">
+      <label className="sr-only" htmlFor={id}>
+        {label}
+      </label>
+      <LensIcon />
+      <input
+        id={id}
+        type="search"
+        autoComplete="off"
+        spellCheck={false}
+        enterKeyHint="search"
+        placeholder={placeholder}
+      />
+      <button type="button" className="wm-search__x" aria-label={s.clear} hidden>
+        <Icon d="M4 4l8 8M12 4l-8 8" />
+      </button>
+    </div>
+  )
+}
+
+/** En qué nivel empiezan. Fuera filtra las zonas y dentro de una, sus logros. */
+function LevelBands({ name }: { name: string }) {
+  return (
+    <fieldset className="wm-level">
+      <legend>{s.bandLabel}</legend>
+      <div className="wm-level__f">
+        <span className="wm-level__p" aria-hidden="true" />
+        {LEVEL_BANDS.map((band) => (
+          <label key={band}>
+            <input type="radio" name={name} value={band} defaultChecked={!band} />
+            <span>{!band ? s.allBands : band === '200-200' ? '200' : band}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
 /**
- * El índice de metalogros, variante D «Buscador + mosaico» (DESIGN.md, Metalogros index): el
- * buscador arriba y las zonas en fichas con su representante, en tres grupos. Sin JavaScript
- * las fichas son enlaces a la lista de cada zona, que va debajo; con la isla, una ficha abre
- * esa lista en un panel a lo ancho de su fila y el buscador busca zonas, logros y misiones.
+ * El índice de metalogros (docs/agents/design/achievements-dofus.md, Metalogros index): el mapa del
+ * mundo del juego con el personaje de cada zona, y al lado la lista. Elegir una lleva la cámara a
+ * ella y la lista pasa a ser la de sus logros. Sin JavaScript, la lista enlaza a la de cada zona,
+ * que va debajo, y no se ven el buscador ni el nivel.
  */
 export function MetalogrosIndex({
   view,
+  media,
   texts = indexTextDefaults.metalogros,
 }: {
   view: IndexView
+  /** El dominio de las teselas del mapa; vacío donde no lo hay (local y pruebas). */
+  media: string
   /** El título y la entradilla, de «Portada e índices». */
   texts?: IndexTexts['metalogros']
 }) {
-  const zones = view.sections.flatMap((section) => section.zones)
+  const live = view.sections.flatMap((section) => section.zones.filter((zone) => !zone.off))
+  // De atrás hacia delante: el que está más al sur tapa al de detrás.
+  const pins = live
+    .filter((zone) => zone.anchor in ZONE_FEET)
+    .sort((a, b) => ZONE_FEET[a.anchor]![1] - ZONE_FEET[b.anchor]![1])
   return (
-    <main id="contenido" className="idx vd" {...pageSection('misiones')}>
-      <header className="idx__head">
-        <h1 className="idx__t">{texts.title}</h1>
-        <p className="idx__lead">{texts.lead}</p>
-        <p className="idx__stats">{view.stats}</p>
-        {/* Los logros de cada personaje (Premium): el HTML es el mismo para todos y
-            `html[data-premium]` decide con CSS qué se ve. Sin Premium, la línea del candado; con
-            él, el hueco que llena su isla (metalogros-progress.ts). */}
-        <CharacterLock />
-        <div className="mt-who" />
-      </header>
-
-      <div className="combo" data-js-only="">
-        <label className="combo__l" htmlFor="metalogros-q">
-          {s.searchLabel}
-        </label>
-        <div className="combo__box">
-          <SearchIcon />
-          <input
-            id="metalogros-q"
-            type="text"
-            role="combobox"
-            aria-expanded="false"
-            aria-controls="metalogros-list"
-            aria-autocomplete="list"
-            aria-describedby="metalogros-st"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder={s.searchPlaceholder}
-          />
-          <ul
-            id="metalogros-list"
-            className="combo__list"
-            role="listbox"
-            aria-label={s.results}
-            hidden
-          />
-        </div>
-        <p className="combo__st" id="metalogros-st" role="status" />
-      </div>
-
-      {view.sections
-        .filter((section) => section.zones.length > 0)
-        .map((section) => (
-          <section key={section.key} className="vd-group" aria-labelledby={`grupo-${section.key}`}>
-            <h2 className="vd-group__h" id={`grupo-${section.key}`}>
-              {section.title} <span className="vd-group__n">{section.zones.length}</span>
-            </h2>
-            <p className="vd-group__d">{section.description}</p>
-            <ul className="vd-grid" role="list">
-              {section.zones.map((zone) => (
-                <Tile key={zone.anchor} zone={zone} />
+    <main id="contenido" className="wm" {...pageSection('misiones')}>
+      <div className="wm__stage">
+        <div className="wm__map" data-media={media}>
+          <div className="wm__canvas" aria-hidden="true">
+            <div className="wm__world">
+              {/* eslint-disable-next-line @next/next/no-img-element -- AVIF del repo, en dos anchos */}
+              <img
+                src={worldArt.src}
+                srcSet={worldArt.srcSet}
+                sizes="(min-width: 64rem) 60vw, 100vw"
+                width={worldArt.width}
+                height={worldArt.height}
+                alt=""
+                fetchPriority="high"
+              />
+            </div>
+            <svg className="wm__svg" />
+            <div className="wm__pins">
+              {pins.map((zone) => (
+                <Pin key={zone.anchor} zone={zone} />
               ))}
-            </ul>
-          </section>
-        ))}
+            </div>
+            <div className="wm__own" />
+          </div>
+          <div className="wm__figure" aria-hidden="true" />
+        </div>
 
-      <div className="vd-zones">
-        {zones
-          .filter((zone) => !zone.off)
-          .map((zone) => (
-            <ZoneDetail key={zone.anchor} zone={zone} />
-          ))}
+        <div className="wm__panel">
+          <header className="wm__head">
+            <h1>{texts.title}</h1>
+            <p className="wm__lead">{texts.lead}</p>
+            {/* Con quién juegas y lo que lleva (Premium): el HTML es el mismo para todos y esto lo
+                llena su isla (metalogros-progress.ts). */}
+            <div className="mt-who" />
+            <div className="wm__find" data-js-only="">
+              <SearchField
+                id="metalogros-q"
+                label={s.searchLabel}
+                placeholder={s.searchPlaceholder}
+              />
+              <LevelBands name="nivel" />
+            </div>
+          </header>
+
+          <div className="wm__lists">
+            <p className="sr-only" id="metalogros-st" role="status" />
+            <div className="wm__results" hidden />
+            {view.sections
+              .filter((section) => section.zones.length > 0)
+              .map((section) => (
+                <section
+                  key={section.key}
+                  className="wm-list"
+                  aria-labelledby={`grupo-${section.key}`}
+                >
+                  <h2 id={`grupo-${section.key}`}>{section.title}</h2>
+                  <ul role="list">
+                    {section.zones.map((zone) => (
+                      <ZoneRow key={zone.anchor} zone={zone} />
+                    ))}
+                  </ul>
+                </section>
+              ))}
+          </div>
+
+          <div className="wm__zones">
+            <button type="button" className="wm__back" data-js-only="">
+              <Icon d="M13.5 8h-11M7 3.5 2.5 8 7 12.5" />
+              {s.allZones}
+            </button>
+            {live.map((zone) => (
+              <Zone key={zone.anchor} zone={zone} />
+            ))}
+          </div>
+          {/* Va dentro de la zona abierta que tiene muchos logros (metalogros-find.ts). */}
+          <div className="wm__tools" hidden>
+            <SearchField
+              id="metalogros-qz"
+              label={s.zoneSearchLabel}
+              placeholder={s.zoneSearchPlaceholder}
+            />
+            <LevelBands name="nivel-zona" />
+          </div>
+        </div>
       </div>
       <script
         type="application/json"

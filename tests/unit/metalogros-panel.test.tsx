@@ -1,34 +1,16 @@
 // @vitest-environment happy-dom
-import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { MetalogrosIndex } from '@/components/achievement/MetalogrosIndex'
-import type { IndexAchievement, IndexView, IndexZone } from '@/lib/achievements/metalogros'
+import type { IndexZone } from '@/lib/achievements/metalogros'
 
-// El panel de una zona del índice de metalogros (DESIGN.md, Metalogros index components):
-// los logros en una lista de filas, en dos columnas que se leen de arriba abajo, y sus guías
-// sueltas en un <details>, plegado cuando son muchas. Sin JavaScript es la lista bajo las
-// fichas; con la isla, el contenido del panel.
+import { achievement, indexMarkup, pending, zone } from './metalogros-fixture'
 
-const achievement = (name: string, off = false): IndexAchievement => ({
-  name,
-  meta: '3 misiones · Niv. 15–25',
-  off,
-  ...(!off && { href: `/${name.toLowerCase().replaceAll(' ', '-')}` }),
-})
+// Lo que sale del servidor en /metalogros (DESIGN.md, Metalogros index components): el mapa con el
+// personaje de cada zona, la lista de zonas y los logros de cada una. Sin JavaScript se lee entero:
+// la lista enlaza a cada zona, que va debajo.
 
-const zone = (z: Partial<IndexZone> & Pick<IndexZone, 'name' | 'anchor'>): IndexZone => ({
-  aliases: [],
-  preparing: false,
-  off: false,
-  count: '',
-  counts: '',
-  quests: 0,
-  achievements: [],
-  guides: [],
-  guidesFolded: false,
-  ...z,
-})
+const render = (zones: IndexZone[]) =>
+  new DOMParser().parseFromString(indexMarkup(zones), 'text/html')
 
 const guides = (count: number) =>
   Array.from({ length: count }, (_, index) => ({
@@ -36,99 +18,118 @@ const guides = (count: number) =>
     href: `/guia-${index + 1}`,
   }))
 
-function render(zones: IndexZone[]) {
-  const view: IndexView = {
-    stats: '',
-    sections: [{ key: 'zones', title: 'Zonas', description: '', zones }],
-    search: { z: [], a: [], q: [] },
-  }
-  const markup = renderToStaticMarkup(<MetalogrosIndex view={view} />)
-  const doc = new DOMParser().parseFromString(markup, 'text/html')
-  return (anchor: string) => doc.getElementById(anchor)!
-}
-
-describe('el panel de una zona', () => {
-  const panel = render([
-    zone({
-      name: 'Astrub',
-      anchor: 'astrub',
-      achievements: [
-        achievement('Un ciudadano modelo'),
-        achievement('La ocasión hace al ladrón'),
-        achievement('La gran biblioteca', true),
-      ],
-      guides: guides(2),
+describe('la lista de zonas y el mapa', () => {
+  const doc = render([
+    zone('Astrub', [achievement('Uno')], {
+      count: '7 logros',
+      levels: [12, 40],
+      aliases: ['astrb'],
     }),
-    zone({
-      name: 'Alineamiento',
-      anchor: 'alineamiento',
-      achievements: [achievement('En guardia')],
-      guides: guides(13),
-      guidesFolded: true,
-    }),
-    zone({ name: 'Frigost', anchor: 'frigost', guides: guides(3) }),
+    zone('Misiones de templo', [], { off: true, preparing: true, count: '' }),
+    zone('Selocalipsis', [achievement('Dos')]),
   ])
 
-  it('los logros son filas de una lista, sin tarjetas, en filas de la mitad redondeada arriba', () => {
-    const list = panel('astrub').querySelector('ul.alist')!
-    expect(list.getAttribute('style')).toBe('--rows:2')
-    expect(panel('astrub').querySelector('.acards, .acard')).toBeNull()
-    const rows = [...list.querySelectorAll(':scope > li > .arow')]
-    expect(rows.map((row) => row.querySelector('.arow__n')?.textContent)).toEqual([
-      'Un ciudadano modelo',
-      'La ocasión hace al ladrón',
-      'La gran biblioteca',
-    ])
-    expect(panel('alineamiento').querySelector('ul.alist')!.getAttribute('style')).toBe('--rows:1')
+  it('cada zona enlaza a la suya, con sus logros y sus niveles', () => {
+    const row = doc.querySelector('.wm-row[data-zone="astrub"]')!
+    expect(row.getAttribute('href')).toBe('#astrub')
+    expect(row.querySelector('b')!.textContent).toBe('Astrub')
+    expect(row.querySelector('small')!.textContent).toBe('7 logros · Nivel 12 a 40')
+    expect(row.getAttribute('data-aliases')).toBe('astrb')
+    expect(doc.getElementById('astrub')).not.toBeNull()
   })
 
-  it('la fila entera es el enlace; la de En preparación no enlaza y lleva su etiqueta', () => {
-    const [first, , off] = panel('astrub').querySelectorAll('.alist .arow')
-    expect(first!.tagName).toBe('A')
-    expect(first!.getAttribute('href')).toBe('/un-ciudadano-modelo')
-    expect(first!.querySelector('.well.arow__icon')).not.toBeNull()
-    expect(first!.querySelector('.arow__m')?.textContent).toBe('3 misiones · Niv. 15–25')
-    expect(off!.tagName).toBe('DIV')
-    expect(off!.classList.contains('arow--off')).toBe(true)
-    expect(off!.getAttribute('aria-disabled')).toBe('true')
-    expect(off!.querySelector('.arow__prep')?.textContent).toBe('En preparación')
+  it('una sin nada publicado se ve «En preparación», sin enlace, y no está en el mapa', () => {
+    const row = doc.querySelector('.wm-row--off')!
+    expect(row.tagName).toBe('DIV')
+    expect(row.getAttribute('aria-disabled')).toBe('true')
+    expect(row.textContent).toBe('Misiones de temploEn preparación')
+    expect(doc.getElementById('misiones-de-templo')).toBeNull()
+    expect(doc.querySelectorAll('.wm-pin')).toHaveLength(2)
+  })
+
+  it('el mapa repite la lista: fuera del tabulador y del lector de pantalla', () => {
+    const pin = doc.querySelector('.wm-pin[data-zone="astrub"]')!
+    expect(pin.getAttribute('tabindex')).toBe('-1')
+    expect(pin.closest('[aria-hidden="true"]')).not.toBeNull()
+    expect(pin.hasAttribute('data-portal')).toBe(false)
+    // La que tiene mundo propio, sobre su portal.
+    expect(
+      doc.querySelector('.wm-pin[data-zone="selocalipsis"]')!.hasAttribute('data-portal'),
+    ).toBe(true)
+  })
+
+  it('no vende Premium: el sitio de «Juegas con …» sale vacío para todos', () => {
+    expect(doc.querySelector('.mt-who')!.childElementCount).toBe(0)
+    expect(doc.querySelector('main')!.textContent).not.toMatch(/Premium/)
+  })
+})
+
+describe('los logros de una zona', () => {
+  const doc = render([
+    zone('Astrub', [
+      achievement('Un ciudadano modelo', {
+        meta: '3 misiones · Nivel 15 a 25',
+        levels: [15, 25],
+        rows: '208 209,210',
+        stops: '6000,3900',
+      }),
+      achievement('Vivo o muerto', { rows: '5', more: true }),
+      pending('La gran biblioteca'),
+    ]),
+  ])
+  const goals = [...doc.querySelectorAll<HTMLElement>('#astrub .wm-goal')]
+
+  it('la fila entera es el enlace; la de En preparación no enlaza', () => {
+    expect(goals.map((goal) => goal.querySelector('b')!.textContent)).toEqual([
+      'Un ciudadano modelo',
+      'Vivo o muerto',
+      'La gran biblioteca',
+    ])
+    expect(goals[0]!.querySelector('a')!.getAttribute('href')).toBe('/un-ciudadano-modelo')
+    expect(goals[0]!.querySelector('small')!.textContent).toBe('3 misiones · Nivel 15 a 25')
+    expect(goals[2]!.querySelector('a')).toBeNull()
+    expect(goals[2]!.dataset.off).toBe('')
+    expect(goals[2]!.querySelector('small')!.textContent).toBe('En preparación')
   })
 
   // Son del logro, no de un miembro: la página es pública y sale igual para todos.
-  it('cada fila lleva las misiones de su logro, y si pide algo más que ellas', () => {
-    const rows = zone({
-      name: 'Vulkania',
-      anchor: 'vulkania',
-      achievements: [
-        { ...achievement('Trofeo de caza'), rows: '1975 5,6' },
-        { ...achievement('Vivo o muerto'), rows: '208', more: true },
-        achievement('Sin misiones'),
-        achievement('La gran biblioteca', true),
-      ],
-    })
-    const found = [...render([rows])('vulkania').querySelectorAll<HTMLElement>('.arow')]
-    expect(found.map((row) => [row.dataset.logro, row.dataset.mas])).toEqual([
-      ['1975 5,6', undefined],
-      ['208', ''],
-      [undefined, undefined],
-      [undefined, undefined],
-    ])
+  it('lleva las misiones de su logro, si pide algo más que ellas, su nivel y sus paradas', () => {
+    const links = goals.map((goal) => goal.querySelector('a'))
+    expect(links.map((link) => link?.dataset.logro)).toEqual(['208 209,210', '5', undefined])
+    expect(links.map((link) => link?.dataset.mas)).toEqual([undefined, '', undefined])
+    expect(goals[0]!.dataset.levels).toBe('15-25')
+    expect(goals[0]!.dataset.stops).toBe('6000,3900')
   })
 
+  it('«Ver en el mapa», solo si tiene paradas y con JavaScript', () => {
+    const buttons = goals.map((goal) => goal.querySelector('.wm-goal__map'))
+    expect(buttons.map(Boolean)).toEqual([true, false, false])
+    expect(buttons[0]!.getAttribute('aria-label')).toContain('Un ciudadano modelo')
+    expect(buttons[0]!.getAttribute('aria-pressed')).toBe('false')
+    expect(buttons[0]!.hasAttribute('data-js-only')).toBe(true)
+  })
+})
+
+describe('las guías sueltas de una zona', () => {
+  const doc = render([
+    zone('Astrub', [achievement('Uno')], { guides: guides(2) }),
+    zone('Alineamiento', [achievement('Dos')], { guides: guides(13), guidesFolded: true }),
+    zone('Cania', [], { guides: guides(3) }),
+  ])
+  const more = (anchor: string) => doc.querySelector(`#${anchor} details.wm-more`)!
+
   it('«Otras guías» es un <details> abierto con pocas guías y plegado con muchas', () => {
-    const few = panel('astrub').querySelector('details.zmore')!
-    expect(few.hasAttribute('open')).toBe(true)
-    expect(few.querySelector('summary h3')?.textContent).toBe('Otras guías')
-    expect(few.querySelectorAll('ul.zone__guides a')).toHaveLength(2)
-    const many = panel('alineamiento').querySelector('details.zmore')!
-    expect(many.hasAttribute('open')).toBe(false)
-    expect(many.querySelectorAll('ul.zone__guides a')).toHaveLength(13)
+    expect(more('astrub').hasAttribute('open')).toBe(true)
+    expect(more('astrub').querySelector('summary h3')!.textContent).toBe('Otras guías')
+    expect(more('astrub').querySelectorAll('a')).toHaveLength(2)
+    expect(more('alineamiento').hasAttribute('open')).toBe(false)
+    expect(more('alineamiento').querySelectorAll('a')).toHaveLength(13)
     // Sin recuentos en el texto.
-    expect(many.querySelector('summary')?.textContent).toBe('Otras guías')
+    expect(more('alineamiento').querySelector('summary')!.textContent).toBe('Otras guías')
   })
 
   it('una zona sin logros llama «Guías» a las suyas, y no pinta lista de logros', () => {
-    expect(panel('frigost').querySelector('.alist')).toBeNull()
-    expect(panel('frigost').querySelector('details.zmore summary h3')?.textContent).toBe('Guías')
+    expect(doc.querySelector('#cania .wm-goals')).toBeNull()
+    expect(more('cania').querySelector('summary h3')!.textContent).toBe('Guías')
   })
 })

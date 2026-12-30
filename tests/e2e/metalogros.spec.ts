@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 import { MODES } from '../../src/lib/theme/theme.ts'
 import { seedAchievement as logro } from './seed/achievements.ts'
@@ -8,276 +8,152 @@ import { seedAchievement as logro } from './seed/achievements.ts'
 // scripts/seed-e2e.ts: Astrub, publicado, y Misiones de templo, sin nada publicado.
 
 const url = '/metalogros'
-
-/** «#45cdb9» como lo da getComputedStyle: «rgb(69, 205, 185)». */
-const hexToRgb = (hex: string) =>
-  `rgb(${[1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`
+const wm = (page: Page) => page.locator('.wm')
+const row = (page: Page) => page.locator('.wm-row[data-zone="astrub"]')
+const goals = (page: Page) => page.locator('.wm-zone[data-on] .wm-goal')
+/** Que el mapa y la lista acaben de moverse. */
+const settled = (page: Page) =>
+  page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+      .every((a) => a.playState !== 'running'),
+  )
 
 test.describe('índice de metalogros', () => {
-  test('una ficha abre los logros de su zona en un panel, y el ancla la sigue', async ({
-    page,
-  }) => {
+  test('una zona abre sus logros, la URL la sigue y se vuelve a todas', async ({ page }) => {
     await page.goto(url)
-    await expect(page.getByRole('heading', { level: 1, name: 'Misiones y logros' })).toBeVisible()
-    const tile = page.locator('button.vd-tile[data-zone="astrub"]')
-    await expect(tile).toHaveAttribute('aria-expanded', 'false')
-    await tile.click()
-    await expect(tile).toHaveAttribute('aria-expanded', 'true')
+    await row(page).click()
     await expect(page).toHaveURL(/#astrub$/)
-    const panel = page.getByRole('region', { name: logro.group.name })
-    await expect(panel.getByRole('link', { name: new RegExp(logro.name) })).toHaveAttribute(
-      'href',
-      `/${logro.slug}`,
-    )
-    // En preparación: se lista sin enlace.
-    await expect(panel.locator('[aria-disabled="true"]')).toContainText(logro.next.name)
-    await expect(panel.getByRole('link', { name: new RegExp(logro.next.name) })).toHaveCount(0)
-    // Esc lo cierra y devuelve el foco a la ficha.
-    await panel.getByRole('link').first().focus()
+    await expect(page.getByRole('heading', { level: 2, name: logro.group.name })).toBeFocused()
+    await expect(goals(page).getByRole('link', { name: new RegExp(logro.name) })).toBeVisible()
+    await expect(row(page)).toBeHidden()
+
+    await page.getByRole('button', { name: 'Todas las zonas' }).click()
+    await expect(page).toHaveURL(/\/metalogros$/)
+    await expect(row(page)).toBeVisible()
+    await expect(row(page)).toBeFocused()
+
+    // Atrás y adelante también; Escape vuelve a todas.
+    await page.goBack()
+    await expect(wm(page)).toHaveAttribute('data-open', 'astrub')
     await page.keyboard.press('Escape')
-    await expect(panel).toBeHidden()
-    await expect(tile).toBeFocused()
+    await expect(wm(page)).not.toHaveAttribute('data-open')
   })
 
-  test('el panel abierto es plano como las fichas: 2px de borde y 8px de radio', async ({
-    page,
-  }) => {
+  test('el ancla abre su zona al llegar, con el título a la vista', async ({ page }) => {
+    await page.goto(`${url}#astrub`)
+    await expect(page.getByRole('heading', { level: 2, name: logro.group.name })).toBeInViewport()
+    await expect(page.locator('.wm__figure img')).toBeVisible()
+  })
+
+  test('el personaje del mapa abre su zona, y su contorno también', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto(url)
-    await page.locator('button.vd-tile[data-zone="astrub"]').click()
-    const panel = page.locator('.vd-panel:not([hidden])')
-    await expect(panel).toBeVisible()
-    const look = await panel.evaluate((node) => {
-      const s = getComputedStyle(node)
-      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
-      return { width: s.borderTopWidth, radius: parseFloat(s.borderTopLeftRadius) / rem }
-    })
-    expect(look.width).toBe('2px')
-    expect(look.radius).toBeCloseTo(0.5)
+    await page.locator('.wm-pin[data-zone="astrub"] .wm-pin__f').click()
+    await expect(wm(page)).toHaveAttribute('data-open', 'astrub')
+    await page.keyboard.press('Escape')
+    await expect(wm(page)).not.toHaveAttribute('data-open')
+    await settled(page)
+    await expect(page.locator('.wm-land[data-zone="astrub"]')).toBeAttached()
   })
 
-  for (const [width, columns] of [
-    [390, 1],
-    [1440, 2],
-  ] as const) {
-    test(`los logros del panel son una lista: ${columns === 1 ? 'una columna' : 'dos columnas de arriba abajo'} a ${width}px`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height: 900 })
-      await page.goto(`${url}#astrub`)
-      const panel = page.getByRole('region', { name: logro.group.name })
-      const rows = panel.locator('.alist > li')
-      // Los tres logros sembrados: el anterior, el del logro y el En preparación.
-      await expect(rows).toHaveCount(3)
-      const boxes = () =>
-        rows.evaluateAll((items) =>
-          items.map((item) => {
-            const box = item.getBoundingClientRect()
-            return { x: Math.round(box.x), y: Math.round(box.y) }
-          }),
-        )
-      await expect.poll(async () => new Set((await boxes()).map((box) => box.x)).size).toBe(columns)
-      if (columns === 2) {
-        // De arriba abajo: los dos primeros en la primera columna, el tercero arriba de la segunda.
-        const [first, second, third] = await boxes()
-        expect(second!.x).toBe(first!.x)
-        expect(third!.x).toBeGreaterThan(first!.x)
-        expect(third!.y).toBe(first!.y)
-      }
-      // Filas sin caja: solo la línea de debajo, y al menos 64px de alto.
-      const row = panel.locator('.alist .arow').first()
-      await expect(row).toHaveCSS('border-top-width', '0px')
-      await expect(rows.first()).toHaveCSS('border-bottom-width', '1px')
-      expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(64)
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-        width,
-      )
-    })
-  }
-
-  test('cinco fichas por fila a 1024px y seis a 1440px', async ({ page }) => {
-    for (const [width, columns] of [
-      [1024, 5],
-      [1440, 6],
-    ] as const) {
-      await page.setViewportSize({ width, height: 900 })
-      await page.goto(url)
-      const tracks = await page
-        .locator('.vd-grid')
-        .first()
-        .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length)
-      expect(tracks, `${width}px`).toBe(columns)
-    }
+  test('volver de un logro deja su fila a la vista, encendida un momento', async ({ page }) => {
+    await page.goto(`${url}#astrub`)
+    await goals(page)
+      .getByRole('link', { name: new RegExp(logro.name) })
+      .click()
+    await expect(page).toHaveURL(new RegExp(`/${logro.slug}$`))
+    await page
+      .getByRole('navigation', { name: 'Ruta de navegación' })
+      .getByRole('link', { name: logro.group.name })
+      .click()
+    await expect(wm(page)).toHaveAttribute('data-open', 'astrub')
+    await expect(page.locator('.wm-goal[data-back]')).toContainText(logro.name)
+    await expect(page.locator('.wm-goal[data-back]')).toBeInViewport()
   })
 
-  test('el icono de una ficha sin personaje cabe dentro de su rombo', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 })
+  test('un metalogro sin nada publicado se ve «En preparación», sin enlace', async ({ page }) => {
     await page.goto(url)
-    const wells = page.locator('.zart--icon .well')
-    test.skip((await wells.count()) === 0, 'Ninguna ficha sembrada lleva solo el icono')
-    const [well, icon] = await wells
-      .first()
-      .evaluate((node) => [
-        node.getBoundingClientRect().width,
-        node.querySelector('img')!.getBoundingClientRect().width,
-      ])
-    // El cuadrado inscrito en el rombo (72 % del hueco, girado) mide la mitad del hueco.
-    expect(icon).toBeLessThanOrEqual((well * 0.72) / Math.SQRT2 + 0.5)
-  })
-
-  test('un metalogro sin nada publicado se ve apagado, sin enlace ni panel', async ({ page }) => {
-    await page.goto(url)
-    const off = page.locator('.vd-tile[aria-disabled="true"]')
+    const off = page.locator('.wm-row[aria-disabled="true"]')
     await expect(off).toContainText(logro.emptyGroup.name)
     await expect(off).toContainText('En preparación')
-    await expect(page.getByRole('button', { name: new RegExp(logro.emptyGroup.name) })).toHaveCount(
-      0,
-    )
+    await expect(page.getByRole('link', { name: new RegExp(logro.emptyGroup.name) })).toHaveCount(0)
   })
 
   test('el buscador encuentra logros y misiones; lo que está en preparación no se elige', async ({
     page,
   }) => {
     await page.goto(url)
-    const input = page.getByRole('combobox', { name: 'Busca una zona, un logro o una misión' })
+    const input = page.getByRole('searchbox', { name: 'Busca una zona, un logro o una misión' })
     await input.fill('biblioteca')
-    await expect(page.getByRole('option', { name: new RegExp(logro.next.name) })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    )
+    const off = page.locator('.wm-result', { hasText: logro.next.name })
+    await expect(off).toHaveAttribute('aria-disabled', 'true')
     await input.fill('seis pies')
-    const option = page.getByRole('option', { name: /Seis pies bajo tierra/ })
-    await expect(option).toBeVisible()
-    await input.press('ArrowDown')
+    await expect(page.getByRole('link', { name: /Seis pies bajo tierra/ })).toBeVisible()
     await input.press('Enter')
     await expect(page).toHaveURL(new RegExp(`/${logro.slug}$`))
   })
 
-  // Las fichas que abren su zona se inclinan como las tarjetas de /guias-dofus (DESIGN.md,
-  // Metalogros index), con un brillo de su tono; la apagada no se mueve.
-  test.describe('con el ratón', () => {
-    test.use({ viewport: { width: 1440, height: 900 } })
-
-    test('la ficha se inclina hacia el puntero, con su brillo, y vuelve al salir', async ({
-      page,
-    }) => {
-      await page.goto(url)
-      const tile = page.locator('button.vd-tile[data-zone="astrub"]')
-      await expect(tile).toHaveAttribute('data-tilt', '')
-      const foil = tile.locator('.vd-tile__foil')
-      await expect(foil).toHaveCSS('opacity', '0')
-      // El ratón solo llega a lo que está en pantalla.
-      await tile.scrollIntoViewIfNeeded()
-      const box = (await tile.boundingBox())!
-      await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.1)
-      await expect(tile).toHaveClass(/is-tilted/)
-      await expect(tile).toHaveAttribute('style', /perspective\(800px\) rotateY\(\d/)
-      await expect(foil).toHaveCSS('opacity', '1')
-      await page.mouse.move(0, 0)
-      await expect(tile).not.toHaveClass(/is-tilted/)
-      await expect(foil).toHaveCSS('opacity', '0')
-      // Abrirla con un clic sigue funcionando.
-      await tile.click()
-      await expect(tile).toHaveAttribute('aria-expanded', 'true')
-    })
-
-    test('la apagada no se inclina ni lleva brillo; con movimiento reducido, ninguna', async ({
-      page,
-    }) => {
-      await page.goto(url)
-      const off = page.locator('.vd-tile--off')
-      await expect(off).not.toHaveAttribute('data-tilt')
-      await expect(off.locator('.vd-tile__foil')).toHaveCount(0)
-      const offBox = (await off.boundingBox())!
-      await page.mouse.move(offBox.x + offBox.width * 0.9, offBox.y + offBox.height * 0.1)
-      await page.mouse.move(offBox.x + offBox.width * 0.8, offBox.y + offBox.height * 0.2)
-      await expect(off).not.toHaveClass(/is-tilted/)
-
-      await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.reload()
-      const tile = page.locator('button.vd-tile[data-zone="astrub"]')
-      const box = (await tile.boundingBox())!
-      await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.1)
-      await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.2)
-      await expect(tile).not.toHaveClass(/is-tilted/)
-      await expect(tile).toHaveCSS('transform', 'none')
-    })
-  })
-
-  test('cada ficha lleva su tono en el borde, y la apagada un borde de trazos', async ({
+  test('el nivel deja las zonas con logros que empiezan ahí, y «Todos» las devuelve', async ({
     page,
   }) => {
     await page.goto(url)
-    const tile = page.locator('button.vd-tile[data-zone="astrub"]')
-    await expect(tile).toHaveCSS('border-top-width', '2px')
-    await expect(tile).toHaveCSS('border-top-style', 'solid')
-    const hue = await tile.evaluate((el) => getComputedStyle(el).getPropertyValue('--v').trim())
-    expect(hue).toMatch(/^#[0-9a-f]{6}$/)
-    await expect(tile).toHaveCSS('border-top-color', hexToRgb(hue))
-    await expect(page.locator('.vd-tile--off')).toHaveCSS('border-top-style', 'dashed')
+    const level = page.getByRole('group', { name: 'Logros que empiezan en nivel' })
+    const all = await page.locator('.wm-row').count()
+    await level.getByRole('radio', { name: '200', exact: true }).check()
+    await expect(level.getByRole('radio', { name: '200', exact: true })).toBeChecked()
+    await expect(row(page)).toBeHidden()
+    await level.getByRole('radio', { name: 'Todos' }).check()
+    await expect(page.locator('.wm-row:visible')).toHaveCount(all)
   })
 
-  test('el ancla abre su zona al llegar', async ({ page }) => {
+  test('en el móvil el mapa se queda arriba mientras se baja por la lista', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(`${url}#astrub`)
-    await expect(page.getByRole('region', { name: logro.group.name })).toBeVisible()
+    const map = page.locator('.wm__map')
+    await page.mouse.move(200, 700)
+    await page.mouse.wheel(0, 150)
+    const under = (await page.locator('.site-hdr').boundingBox())!.height
+    await expect.poll(async () => Math.abs((await map.boundingBox())!.y - under)).toBeLessThan(2)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   })
 
   test.describe('sin JavaScript', () => {
     test.use({ javaScriptEnabled: false })
 
-    test('las fichas enlazan a la lista de cada zona, debajo', async ({ page }) => {
+    test('la lista enlaza a los logros de cada zona, debajo', async ({ page }) => {
       await page.goto(url)
-      await expect(page.getByRole('link', { name: new RegExp(logro.group.name) })).toHaveAttribute(
-        'href',
-        '#astrub',
-      )
+      await expect(row(page)).toHaveAttribute('href', '#astrub')
       await expect(
         page.locator('#astrub').getByRole('link', { name: new RegExp(logro.name) }),
       ).toBeVisible()
-      await expect(page.getByRole('combobox')).toBeHidden()
+      // Lo que no haría nada no se ve.
+      await expect(page.getByRole('searchbox')).toBeHidden()
+      await expect(page.getByRole('button', { name: 'Todas las zonas' })).toBeHidden()
     })
   })
 
   for (const mode of MODES) {
-    test(`pasa axe (WCAG 2.2 AA) en Arcano ${mode}, con un panel abierto`, async ({
+    test(`pasa axe (WCAG 2.2 AA) en Arcano ${mode}, con y sin una zona abierta`, async ({
       page,
       context,
       baseURL,
     }) => {
       await context.addCookies([{ name: 'ta-mode', value: mode, url: baseURL! }])
-      await page.goto(`${url}#astrub`)
+      const violations = async () => {
+        await settled(page)
+        const { violations } = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze()
+        return violations.map(({ id, nodes }) => ({ id, targets: nodes.map((n) => n.target) }))
+      }
+      await page.goto(url)
       await expect(page.locator('html')).toHaveAttribute('data-mode', mode)
-      await expect(page.getByRole('region', { name: logro.group.name })).toBeVisible()
-      // Que el panel acabe de entrar: a media animación axe mide el botón de cerrar más
-      // pequeño o tapado y da target-size en .vd-close. Sin los bucles del ambiente.
-      await page.waitForFunction(() =>
-        document
-          .getAnimations()
-          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-          .every((a) => a.playState !== 'running'),
-      )
-      // Y que la página haya llegado al panel: el ancla lo trae con un desplazamiento suave
-      // (scroll-behavior: smooth), que no es una animación de getAnimations(). A medio camino,
-      // la cabecera fija tapa parte de .vd-close.
-      await page.waitForFunction(
-        () =>
-          new Promise<boolean>((resolve) => {
-            let last = scrollY
-            let still = 0
-            const frame = () => {
-              still = scrollY === last ? still + 1 : 0
-              last = scrollY
-              if (still >= 3) resolve(true)
-              else requestAnimationFrame(frame)
-            }
-            requestAnimationFrame(frame)
-          }),
-      )
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-        .analyze()
-      expect(
-        results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((n) => n.target) })),
-      ).toEqual([])
+      expect(await violations()).toEqual([])
+      await row(page).click()
+      await expect(goals(page).first()).toBeVisible()
+      expect(await violations()).toEqual([])
     })
   }
 })

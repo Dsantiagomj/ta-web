@@ -148,19 +148,19 @@ test.describe('catálogo /sistema', () => {
     await expect(visibleTotal).toContainText('2 × Combates (solo)')
   })
 
-  test('el panel de un metalogro: logros en filas y «Otras guías» plegada, que se abre', async ({
+  test('una zona de los metalogros: logros en filas y «Otras guías» plegada, que se abre', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/sistema?tema=arcano&modo=dark')
     const group = page.locator('[data-component="cards"]')
     // Una fila con enlace y otra En preparación, sin enlace.
-    await expect(group.locator('.alist a.arow')).toHaveCount(1)
-    await expect(group.locator('.alist .arow--off[aria-disabled="true"]')).toHaveCount(1)
-    const more = group.locator('details.zmore')
+    await expect(group.locator('.wm-goals a')).toHaveCount(1)
+    await expect(group.locator('.wm-goals [aria-disabled="true"]')).toHaveCount(1)
+    const more = group.locator('details.wm-more')
     await expect(more).toHaveCount(1)
     await expect(more).not.toHaveAttribute('open')
-    const guide = more.locator('.zone__guides a').first()
+    const guide = more.locator('ul a').first()
     await expect(guide).toBeHidden()
     const summary = more.locator('summary')
     expect((await summary.boundingBox())!.height).toBeGreaterThanOrEqual(44)
