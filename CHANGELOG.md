@@ -12,7 +12,7 @@ Un release parcial: funciones, datos y arreglos salen de la rama `release/v1.40.
 
 ### Nuevo
 
-- **Checklists:** lo hecho en una checklist sale en las demás solo con Premium. Sin él, cada una guarda lo suyo en `ta-web:progress`, con la clave `<checklist>:<misión>`, desde la fecha de `SHARED_FOR_ALL_UNTIL` (1 de enero de 2027). Lo marcado hasta entonces, o mientras se tuvo Premium, sigue hecho en todas ([#869](https://github.com/Dsantiagomj/ta-web/pull/869), [#912](https://github.com/Dsantiagomj/ta-web/pull/912)).
+- **Checklists:** lo hecho en una checklist sale en las demás solo con Premium. Sin él, cada una guarda lo suyo en `ta-web:progress`, con la clave `<checklist>:<misión>`, desde la fecha de `SHARED_FOR_ALL_UNTIL` (30 de diciembre de 2026, 22:00 UTC). Lo marcado hasta entonces, o mientras se tuvo Premium, sigue hecho en todas ([#869](https://github.com/Dsantiagomj/ta-web/pull/869), [#912](https://github.com/Dsantiagomj/ta-web/pull/912)).
 - **Premium con Ko-fi:** una donación desde 3,99 dólares o euros da 30 días de Premium. El aviso llega a `POST /api/apoyos/kofi` y se une a la cuenta por el código de Suscripción o por el correo. Dos migraciones: la tabla `member_support` y los textos legales. Queda apagado hasta que el servidor tenga `KOFI_WEBHOOK_TOKEN` ([#910](https://github.com/Dsantiagomj/ta-web/pull/910)).
 - **Guías de misión:** con Premium, «Marcar como hecha» está también en la cabecera, en tablet y computador ([#909](https://github.com/Dsantiagomj/ta-web/pull/909)).
 - **Guías de misión:** la cabecera dice «Diaria» o «Semanal». El dato es `quests.repeats`, con su migración, y llega con el siguiente refresco del juego ([#853](https://github.com/Dsantiagomj/ta-web/pull/853)).

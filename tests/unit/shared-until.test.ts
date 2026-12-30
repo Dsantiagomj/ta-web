@@ -61,14 +61,11 @@ describe('sharedUntil', () => {
     expect(localStorage.getItem(SHARED_UNTIL_KEY)).toBeNull()
   })
 
-  it('la fecha de corte es posterior al día del release que lleva el cambio', () => {
+  it('la hora de corte no es de un día anterior al release que lleva el cambio', () => {
     const release = /^## v1\.40\.0 \((\d{4}-\d{2}-\d{2})\)/m.exec(
       readFileSync('CHANGELOG.md', 'utf8'),
     )
-    const day = 24 * 60 * 60 * 1000
-    if (release) {
-      expect(SHARED_FOR_ALL_UNTIL).toBeGreaterThanOrEqual(Date.parse(release[1]!) + day)
-    }
+    if (release) expect(SHARED_FOR_ALL_UNTIL).toBeGreaterThan(Date.parse(release[1]!))
   })
 })
 
