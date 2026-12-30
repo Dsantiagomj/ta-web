@@ -6,7 +6,7 @@ Task LEGAL-2 of `cuentas-premium`. Target: the Payload page with slug `terminos`
 
 Premium and payments are on hold since 2026-12-11, so this version covers the site and member accounts only. The subscription draft (Premium, renewal, withdrawal, refunds) is kept in `terminos-suscripcion-borrador.md` and comes back when the hold lifts. Quest comments (Wave E) add section 5 and touch sections 2, 6 and 9 (task CMT-5). Sections from 5 on shift by one; nothing links to section numbers.
 
-**Approved by the owner on 2026-12-30:** the section «Premium por donar en Ko-fi», without a number so the ones after it keep theirs. The migration `20261230_150000_legal_texts_support` publishes it with the release that carries the donations.
+**Approved by the owner on 2026-12-30:** the section «Premium por donar en Ko-fi», without a number so the ones after it keep theirs. The migration `20261230_150000_legal_texts_support` publishes it with the release that carries the donations. The same day the owner corrected the minimum to 4 euros (it was 3,99 dollars or euros); `20261230_200000_legal_texts_support_minimum` publishes that.
 
 ## Note for Torre
 
@@ -89,7 +89,7 @@ Hacemos lo posible por tener el sitio siempre disponible, pero no garantizamos q
 
 ## Premium por donar en Ko-fi
 
-- **Qué da Premium.** Una donación en Ko-fi de 3,99 dólares o euros, o más, da 30 días de Premium. Las cuotas de una membresía de Ko-fi cuentan igual. Las donaciones más pequeñas se agradecen igual, pero no dan Premium ni se suman entre sí.
+- **Qué da Premium.** Una donación en Ko-fi de 4 euros o más da 30 días de Premium. Las cuotas de una membresía de Ko-fi cuentan igual. Las donaciones más pequeñas se agradecen igual, pero no dan Premium ni se suman entre sí.
 - **Cómo se cuentan los días.** Cada donación suma 30 días a los que te quedan, sea cual sea el importe. Premium no se renueva solo desde esta web: cuando se acaban los días, tu cuenta vuelve a ser gratis y conservas tu progreso.
 - **De quién es cada donación.** Lo sabemos por tu código en el mensaje o por el correo de tu cuenta. Si donaste y no te llegó Premium, escríbenos antes de 90 días a torrentearcano@gmail.com.
 - **Pagos y devoluciones.** El pago lo gestiona Ko-fi con sus propias condiciones, y una membresía se cancela allí. Si te devuelven un pago, podemos retirar los días que dio.

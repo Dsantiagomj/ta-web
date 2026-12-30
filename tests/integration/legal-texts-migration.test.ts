@@ -17,6 +17,7 @@ import { up as upAlmanax } from '@/migrations/20261229_120000_legal_texts_almana
 import { up as upAlmanaxRow } from '@/migrations/20261229_173000_legal_texts_almanax_row'
 import { up as upSharedUntil } from '@/migrations/20261229_210000_legal_texts_shared_until'
 import { up as upSupport } from '@/migrations/20261230_150000_legal_texts_support'
+import { up as upSupportMinimum } from '@/migrations/20261230_200000_legal_texts_support_minimum'
 import { up as upOverlay } from '@/migrations/20261226_194500_legal_texts_overlay_settings'
 import { ALMANAX_TEXTS } from '@/lib/legal-texts/almanax'
 import { ALMANAX_ROW_TEXTS } from '@/lib/legal-texts/almanax-row'
@@ -31,6 +32,7 @@ import { colombiaDate } from '@/lib/legal-texts/plan'
 import { publishLegalTexts } from '@/lib/legal-texts/publish'
 import { SHARED_UNTIL_TEXTS } from '@/lib/legal-texts/shared-until'
 import { SUPPORT_TERMS, SUPPORT_TEXTS } from '@/lib/legal-texts/support'
+import { SUPPORT_MINIMUM_TERMS } from '@/lib/legal-texts/support-minimum'
 import { TRADES_TEXTS } from '@/lib/legal-texts/trades'
 import type { Page } from '@/payload-types'
 
@@ -1368,5 +1370,30 @@ describe('las donaciones que dan Premium', () => {
     await publishLegalTexts({ db: payload.db.drizzle, logger, texts: SUPPORT_TERMS })
     expect(warned()).toContain('terminos')
     expect(JSON.stringify((await read(pages.privacy.id)).body)).toContain('Si donas a Torre')
+  })
+
+  it('el mínimo pasa a 4 euros en los términos y nada más, y solo una vez', async () => {
+    const pages = await createBoth()
+    const { id } = await terms()
+    await publishAllBefore()
+    await upSupport(args())
+    const ids = [pages.privacy.id, pages.cookies.id]
+    const [others, before] = [
+      await everything(...ids),
+      JSON.stringify(content((await read(id)).body)),
+    ]
+    const old = 'Una donación en Ko-fi de 3,99 dólares o euros, o más, da 30 días de Premium.'
+    expect(before).toContain(old)
+
+    await upSupportMinimum(args())
+
+    expect(JSON.stringify(content((await read(id)).body))).toBe(
+      before.replace(old, 'Una donación en Ko-fi de 4 euros o más da 30 días de Premium.'),
+    )
+    expect(await everything(...ids)).toBe(others)
+    const first = await everything(id)
+    await publishLegalTexts({ db: payload.db.drizzle, logger, texts: SUPPORT_MINIMUM_TERMS })
+    expect(await everything(id)).toBe(first)
+    expect(logger.warn).not.toHaveBeenCalled()
   })
 })

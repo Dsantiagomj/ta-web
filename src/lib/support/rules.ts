@@ -7,16 +7,16 @@ export const SUPPORT_PLAN = 'apoyo'
 export const SUPPORT_DAYS = 30
 export const DAY_MS = 24 * 60 * 60 * 1000
 
-/** El mínimo de Ko-fi: 3,99 dólares o euros. */
-export const MIN_CENTS = 399
-const MIN_CURRENCIES = ['USD', 'EUR']
+/** El mínimo de Ko-fi, en euros, la moneda de la página de Torre: el que él pone allí. */
+export const MIN_CENTS = 400
+const MIN_CURRENCY = 'EUR'
 
 /** Cuánto espera un pago de Ko-fi a que aparezca su cuenta. */
 export const KOFI_KEEP_DAYS = 90
 
 /** Si el importe llega al mínimo, o `null` en una moneda que no se convierte: lo decide el panel. */
 export function reachesMinimum(cents: number, currency: string): boolean | null {
-  return MIN_CURRENCIES.includes(currency) ? cents >= MIN_CENTS : null
+  return currency === MIN_CURRENCY ? cents >= MIN_CENTS : null
 }
 
 /**
