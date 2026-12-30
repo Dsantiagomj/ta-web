@@ -3,20 +3,19 @@ import { expect, test, type Page } from '@playwright/test'
 import { seedAchievement } from './seed/achievements.ts'
 import { seedGuide } from './seed/guides.ts'
 
-// El fondo de zona (DESIGN.md, Zone background): una guía de misión o una página de logro
-// con fondo lleva detrás de toda la página el paisaje de su zona, fijo al desplazarse, bajo
+// El fondo de zona (DESIGN.md, Zone background): una guía de misión con fondo
+// lleva detrás de toda la página el paisaje de su zona, fijo al desplazarse, bajo
 // un velo plano del fondo de la página (88 % en los dos modos). Sin fondo, la página
 // de siempre. Nunca es el LCP: la imagen va diferida y con prioridad baja.
 
 const withBackground = [
   { name: 'una guía de misión', path: `/${seedGuide.slug}`, file: /fondo|astrub/ },
-  // Su fondo propio gana al de la zona de su primera misión, que no tiene.
-  { name: 'una página de logro', path: `/${seedAchievement.slug}`, file: /anutropia/ },
 ]
 
 const withoutBackground = [
   { name: 'una guía sin zona', path: `/${seedGuide.prerequisite.slug}` },
-  { name: 'un logro sin zona', path: `/${seedAchievement.previous.slug}` },
+  // Un logro enseña su mapa, o su paisaje, en la cabecera.
+  { name: 'un logro', path: `/${seedAchievement.slug}` },
 ]
 
 /** El elemento de la LCP de la carga, o null si el navegador no dio ninguno. */
@@ -88,41 +87,6 @@ for (const mode of ['dark', 'light'] as const) {
     expect(alpha).toBeCloseTo(0.88, 2)
   })
 }
-
-/** Un color de getComputedStyle como [r, g, b, alfa]. */
-function channels(color: string): number[] {
-  const values = (/\(([^)]+)\)/.exec(color)?.[1] ?? '').split(/[\s,/]+/).filter(Boolean)
-  const numbers = values.map(Number)
-  return numbers.length === 3 ? [...numbers, 1] : numbers
-}
-
-test('sobre el velo, los separadores no son el --color-line que se perdía en el paisaje', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto(`/${seedAchievement.slug}`)
-  const [line, rule] = await page.locator('.lcuenta').evaluate((node) => {
-    const style = getComputedStyle(node)
-    const probe = document.createElement('i')
-    probe.style.color = 'var(--color-line)'
-    node.append(probe)
-    const color = getComputedStyle(probe).color
-    probe.remove()
-    return [color, style.borderTopColor]
-  })
-  expect(rule).not.toBe(line)
-})
-
-test('la tarjeta del siguiente logro En preparación es opaca sobre el fondo de zona', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto(`/${seedAchievement.slug}`)
-  const off = page.locator('.lnav__card--off')
-  await expect(off).toHaveCount(1)
-  const background = await off.evaluate((node) => getComputedStyle(node).backgroundColor)
-  expect(channels(background)[3]).toBe(1)
-})
 
 test('en modo claro, el texto en tono sobre el velo se oscurece para pasar 4,5:1', async ({
   page,

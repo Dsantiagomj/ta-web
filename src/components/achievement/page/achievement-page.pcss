@@ -1,0 +1,589 @@
+/*
+ * La página de un logro (docs/agents/design/achievements-dofus.md, Achievement page): el texto con su
+ * mapa al lado y, debajo, las misiones con el vídeo y lo que te llevas a su derecha. Va dentro del
+ * HTML (src/lib/site/inline-css.ts), no en achievement.css: solo la usa esta página.
+ */
+
+.quest.lo {
+  --side: var(--gutter);
+  padding: 0;
+  overflow-x: clip;
+}
+
+/* ---------- la cabecera ---------- */
+
+.lo__top {
+  position: relative;
+}
+
+.lo__text {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.625rem;
+  justify-items: start;
+  padding: 1rem var(--side) 1.25rem;
+}
+
+/* Uno debajo de otro: aquí no cuentan las áreas de la cabecera de una guía. */
+.lo__text > *,
+.lo__line > * {
+  grid-area: auto;
+  min-width: 0;
+}
+
+.lo .crumbs {
+  margin-bottom: 0.25rem;
+}
+
+.lo__line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1.25rem;
+  align-items: baseline;
+  color: var(--color-ink-2);
+}
+
+.lo .qhead__updated {
+  margin: 0;
+  color: inherit;
+  font-size: 0.9375rem;
+}
+
+.lo__start,
+.lo__before {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.lo__before a {
+  color: var(--color-accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.lo__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem 1.25rem;
+  align-items: center;
+  margin-top: 0.375rem;
+}
+
+.lo__go {
+  display: inline-flex;
+  gap: 0.625rem;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border-radius: 0.625rem;
+  background: var(--color-btn);
+  color: var(--color-btn-ink);
+  font: 700 1.0625rem / 1 var(--font-ui);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-press) var(--ease-out);
+}
+
+.lo__go svg {
+  width: 1rem;
+  height: 1rem;
+  transition: translate var(--duration-base) var(--ease-out);
+}
+
+.lo__go:active {
+  transform: scale(0.97);
+}
+
+.lo__see {
+  display: inline-flex;
+  gap: 0.625rem;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-ink);
+  font: 700 1.0625rem / 1.1 var(--font-ui);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.lo__see span {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.lo__see img {
+  width: 1.875rem;
+  height: 1.875rem;
+  object-fit: contain;
+}
+
+/* ---------- lo demás, a todo el ancho ---------- */
+
+.lo__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 var(--side) 2.5rem;
+}
+
+.lo__sec {
+  min-width: 0;
+  padding-top: 1.75rem;
+  scroll-margin-top: 4rem;
+}
+
+.lo__sec > h2,
+.lo__head {
+  margin-bottom: 0.75rem;
+}
+
+.lo__sec h2 {
+  color: var(--color-ink);
+  font: 700 1.625rem / 1.15 var(--font-title);
+  text-transform: uppercase;
+}
+
+/* Los tonos de cada parte, los de la guía. */
+.lo__sec--rewards h2 {
+  color: var(--color-hue-2);
+}
+
+.lo__sec--needs h2 {
+  color: var(--color-hue-1);
+}
+
+.lo__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lo__sec small {
+  color: var(--color-ink-2);
+  font-size: 1rem;
+}
+
+/* ---------- las misiones ---------- */
+
+/* Las filas llevan aire a los lados para su fondo: su texto queda en la columna de los títulos. */
+.lo__sec--quests {
+  margin-inline: -0.75rem;
+}
+
+.lo__sec--quests > :not(.lo__quests, .lo__path) {
+  margin-inline: 0.75rem;
+}
+
+.lo-quest {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 4.25rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--row, transparent);
+  scroll-margin-top: 5rem;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.lo-quest__n {
+  color: var(--color-ink-2);
+  font: 700 1.5rem / 1 var(--font-title);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.lo-quest h3 {
+  font: 700 1.125rem / 1.25 var(--font-ui);
+  text-wrap: pretty;
+}
+
+.lo-quest h3 a {
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+/* Toda la fila abre la guía. */
+.lo-quest h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.lo-quest h3 a:focus-visible {
+  outline: none;
+}
+
+.lo-quest h3 a:focus-visible::after {
+  outline: var(--focus-width) solid var(--color-ink);
+  outline-offset: -2px;
+}
+
+.lo-quest p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1.125rem;
+  align-items: center;
+  /* El punto que separa va en el hueco: el recorte lo quita de lo que empieza línea. */
+  overflow-x: clip;
+  margin: 0.1875rem 0 0 -0.375rem;
+  padding-left: 0.375rem;
+  color: var(--color-ink-2);
+  line-height: 1.35;
+}
+
+.lo-quest p > span:not(:first-child, .coord) {
+  position: relative;
+}
+
+.lo-quest p > span:not(:first-child, .coord)::before {
+  content: '·';
+  position: absolute;
+  right: calc(100% + 0.5625rem);
+  translate: 50% 0;
+}
+
+/* En una lista de chips iguales, sin caja: se lee como texto y se copia igual. */
+.lo-quest .coord {
+  z-index: 1;
+  height: 1.625rem;
+  margin: 0 0 0 -0.125rem;
+  padding: 0 0.375rem 0 0.25rem;
+  border: 0;
+  background: none;
+}
+
+/* El mapa baja a la fila: se enciende un momento, para encontrarla. */
+.lo-quest:target {
+  animation: lo-found 1.6s linear;
+}
+
+@keyframes lo-found {
+  0%,
+  60% {
+    background: var(--color-raised);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lo-quest:has(a:hover) {
+    background: var(--color-raised);
+  }
+
+  .lo__go:hover {
+    background: var(--color-btn-hi);
+  }
+
+  .lo__go:hover svg {
+    translate: 0.25rem 0;
+  }
+
+  .lo__see:hover {
+    color: var(--color-accent);
+  }
+
+  .lo-quest .coord[role='button']:hover {
+    background: var(--color-bg);
+  }
+}
+
+/* Un logro sin misiones: lo que pide. */
+.lo__goals {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  font: 700 1.125rem / 1.3 var(--font-ui);
+}
+
+/* ---------- los selectores: la vía y cómo ver lo que necesitas ---------- */
+
+.lo-seg {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lo__sec--quests > .lo-seg {
+  margin: 0.75rem;
+}
+
+.lo-seg legend {
+  padding: 0 0 0.5rem;
+  font: 700 1.0625rem / 1.3 var(--font-ui);
+}
+
+.lo-seg__f {
+  display: flex;
+  max-width: 100%;
+  width: fit-content;
+  padding: 0.1875rem;
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+}
+
+.lo-seg label {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.lo-seg input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.lo-seg span {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  height: 100%;
+  padding: 0.25rem 1.125rem;
+  border-radius: calc(var(--radius-md) - 0.1875rem);
+  font: 700 1.0625rem / 1.15 var(--font-ui);
+  text-align: center;
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    color var(--duration-fast) linear;
+}
+
+.lo-seg input:checked + span {
+  background: var(--color-btn);
+  color: var(--color-btn-ink);
+}
+
+.lo-seg input:focus-visible + span {
+  outline: var(--focus-width) solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* Lo de la vía que no eliges, fuera: en el mapa se apaga y en las listas no está. */
+.lo:has([data-seg='via'] [value='0']:checked) [data-path]:not([data-path='0']),
+.lo:has([data-seg='via'] [value='1']:checked) [data-path]:not([data-path='1']),
+.lo:has([data-seg='via'] [value='2']:checked) [data-path]:not([data-path='2']),
+.lo:has([data-seg='via'] [value='3']:checked) [data-path]:not([data-path='3']) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lo__path,
+  .lo__view {
+    animation: lo-show var(--duration-base) linear;
+  }
+}
+
+.lo:has([data-seg='ver'] [value='junto']:checked) [data-view='mision'],
+.lo:has([data-seg='ver'] [value='mision']:checked) [data-view='junto'] {
+  display: none;
+}
+
+/* ---------- lo que necesitas ---------- */
+
+.lo__all {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.lo-need h3 {
+  font: 700 1.125rem / 1.25 var(--font-ui);
+}
+
+.lo-need > p {
+  color: var(--color-ink-2);
+}
+
+.lo-need ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0.25rem 1.5rem;
+  margin-top: 0.375rem;
+}
+
+.lo-need h3 a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.lo-need .row {
+  line-height: 1.35;
+}
+
+.lo-need .row a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.lo-need .row > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* El icono de copiar sale detrás del nombre, sin ocupar mientras no se ve. */
+.lo-need .copyname__i {
+  position: absolute;
+  margin: 0.125rem 0 0 0.3125rem;
+}
+
+[data-view='mision'] {
+  columns: 20rem;
+  column-gap: 3rem;
+}
+
+[data-view='mision'] .lo-need {
+  padding-bottom: 1.5rem;
+  break-inside: avoid;
+}
+
+[data-view='mision'] .lo-need ul {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Aquí van mezcladas con las que tienen icono: su texto, en la misma línea. */
+[data-view='mision'] .row:not(:has(.well)) {
+  padding-left: 3.5rem;
+}
+
+/* ---------- al lado: Torre y lo que te llevas ---------- */
+
+.lo__sec--rewards ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+}
+
+.lo__sec--rewards a {
+  color: var(--color-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.lo__sec--counts ul {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.lo__sec--counts small {
+  display: block;
+}
+
+.lo__sec--counts .row {
+  line-height: 1.35;
+}
+
+/* La página no lleva el hueco de los lados de una guía: el texto del final, en la misma columna. */
+.lo .fin {
+  margin-inline: var(--side);
+}
+
+/* El vídeo va primero, esté donde esté en el texto. */
+.lo__sec--notes .guide-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.lo__sec--notes .guide-body + .guide-body {
+  margin-top: 1rem;
+}
+
+.lo__sec--notes .video {
+  order: -1;
+  width: 100%;
+  margin: 0 0 1rem;
+}
+
+/* ---------- en el computador ---------- */
+
+@media (min-width: 64rem) {
+  .quest.lo {
+    --side: max(var(--gutter), (100vw - var(--frame-max)) / 2);
+  }
+
+  .lo__top {
+    display: grid;
+    align-items: center;
+  }
+
+  .lo__top:has(.lo__map) {
+    min-height: clamp(27rem, 58svh, 38rem);
+  }
+
+  .lo__text {
+    width: calc(var(--side) + min(31.5rem, 41vw));
+    padding: 1.5rem 0 1.75rem var(--side);
+  }
+
+  .lo__body {
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr) clamp(20rem, 29vw, 26rem);
+    column-gap: clamp(2rem, 4vw, 4rem);
+    padding-bottom: 3rem;
+  }
+
+  .lo__sec {
+    padding-top: 2rem;
+    scroll-margin-top: 4.5rem;
+  }
+
+  .lo__sec--quests {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+  }
+
+  .lo__sec--notes,
+  .lo__aside {
+    grid-column: 2;
+  }
+
+  .lo__body:not(:has(> .lo__sec--notes)) .lo__aside {
+    grid-row: 1 / span 2;
+  }
+
+  .lo__sec--needs {
+    grid-column: 1 / -1;
+  }
+}
+
+/* En un portátil bajo, la cabecera se aprieta para que las misiones y el vídeo asomen. */
+@media (min-width: 64rem) and (max-height: 52rem) {
+  .lo__top:has(.lo__map) {
+    min-height: 24rem;
+  }
+
+  .lo__text {
+    padding-block: 0.75rem 1rem;
+  }
+
+  .lo .qhead__title {
+    font-size: 2.25rem;
+  }
+
+  .lo__sec {
+    padding-top: 1.25rem;
+  }
+}
+
+@media print {
+  .lo__map {
+    display: none;
+  }
+}

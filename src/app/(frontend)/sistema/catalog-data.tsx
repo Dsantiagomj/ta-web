@@ -6,7 +6,7 @@ import { Callout } from '@/components/ui/Callout'
 import { Figure } from '@/components/ui/Figure'
 import type { ImageAsset } from '@/components/ui/types'
 import type { IndexAchievement, IndexZone } from '@/lib/achievements/metalogros'
-import type { AchievementNeeds, GroupItem, QuestCard, QuestPath } from '@/lib/achievements/page'
+import type { AchievementNeeds, PageQuest, QuestPath } from '@/lib/achievements/page'
 import { ASTRUB, CROCANTERIA, KROSMOZ, MERIANA } from '@/components/home/art'
 import type { ChecklistEntry, ChecklistTeaser } from '@/lib/checklists/list'
 import type { DofusIndexView } from '@/lib/dofus-guides/index-view'
@@ -665,7 +665,7 @@ export const dofusAchievementView: DofusGuideView = {
   },
 }
 
-/** Lo que pide y lo que da un logro, en su ficha: un prerrequisito y las recompensas. */
+/** Lo que va antes de un logro y lo que da. */
 export const achievementFacts: Pick<QuestHeaderData, 'prerequisites' | 'rewards'> = {
   // Un título de una palabra solo se enlaza si lo demás son palabras de marco.
   prerequisites: [
@@ -689,15 +689,9 @@ export const achievementFacts: Pick<QuestHeaderData, 'prerequisites' | 'rewards'
   },
 }
 
-/** Una ficha sin prerrequisitos ni recompensas. */
-export const achievementFactsEmpty: Pick<QuestHeaderData, 'prerequisites' | 'rewards'> = {
-  prerequisites: [],
-  rewards: { items: [], notes: [] },
-}
-
 /**
- * «Necesitarás en total» de una página de logro: los tres grupos, con un objeto que nombra
- * una nota sin cantidad, una mazmorra y lo que no es objeto ni combate («Otros»).
+ * «Necesitarás» de una página de logro: los tres grupos, con un objeto que nombra una nota sin
+ * cantidad, una mazmorra, los kamas y lo que no es objeto ni combate («Además»).
  */
 export const achievementNeeds: AchievementNeeds = {
   // Sin el Pico de tofu ni el Ojo de arakmutada, que ya copian en otras pruebas del catálogo.
@@ -713,7 +707,6 @@ export const achievementNeeds: AchievementNeeds = {
   ],
   others: [
     { label: 'Hechizo Captura de almas' },
-    { label: '1 kama' },
     {
       label: 'Terminar la misión Esto hace aguas para continuar',
       segments: [
@@ -723,31 +716,41 @@ export const achievementNeeds: AchievementNeeds = {
       ],
     },
   ],
+  kamas: { quantity: 10000, by: [{ quest: 0, quantity: 10000 }] },
 }
 
-/** Un logro que solo pide objetos: un grupo. */
-export const achievementNeedsItems: AchievementNeeds = {
-  items: [{ item: items.purpura, quantity: 1 }],
-  tasks: [],
-  others: [],
-}
-
-/** Las misiones de un logro corto: en una columna; la tercera, sin guía publicada. */
-export const achievementQuests: QuestCard[] = [
-  { position: 1, level: 15, title: 'Esto hace aguas', href: '#esto-hace-aguas' },
+/** Las misiones comunes de un logro: la tercera, sin guía publicada. La segunda pide algo. */
+export const achievementQuests: PageQuest[] = [
   {
+    index: 0,
+    position: 1,
+    level: 15,
+    title: 'Esto hace aguas',
+    href: '#esto-hace-aguas',
+    who: 'Hupe Esse',
+    coordinates: { x: 7, y: -19 },
+    needs: {
+      items: [{ item: items.pelos }],
+      tasks: [{ quantity: 1, label: 'Combate (solo)', kind: 'combat' }],
+      others: [],
+    },
+  },
+  {
+    index: 1,
     position: 2,
     level: 20,
     title: 'Seis pies bajo tierra',
     href: '#seis-pies',
-    giver: images.npcRight,
+    who: 'Kerubim Crepin',
+    coordinates: { x: 3, y: -17 },
+    needs: { items: [{ item: items.kamaHielo, quantity: 25, quest: true }], tasks: [], others: [] },
   },
-  { position: 3, level: 25, title: 'El cazador cazado' },
+  { index: 2, position: 3, level: 25, title: 'El cazador cazado' },
 ]
 
 /**
  * Las vías de un logro que se divide (El monárquico): cada una sigue la numeración de las
- * comunes (achievementQuests) y lleva su «Necesitarás en total».
+ * comunes (achievementQuests) y lleva lo que hay que reunir para ella.
  */
 export const achievementPaths: QuestPath[] = [
   {
@@ -758,10 +761,11 @@ export const achievementPaths: QuestPath[] = [
         index: 3,
         position: 4,
         level: 40,
+        path: 0,
         title: 'Info para un verdadero traidor',
         href: '#info-traidor',
       },
-      { index: 4, position: 5, level: 50, title: 'Usuwpación de Identidad' },
+      { index: 4, position: 5, path: 0, level: 50, title: 'Usuwpación de Identidad' },
     ],
     needs: {
       items: [{ item: items.intestino, quantity: 2 }],
@@ -773,8 +777,15 @@ export const achievementPaths: QuestPath[] = [
     name: 'No traidor',
     meta: ['2 misiones', 'Niveles 40 a 50'],
     quests: [
-      { index: 5, position: 4, level: 40, title: 'Emisario del rey', href: '#emisario-del-rey' },
-      { index: 6, position: 5, level: 50, title: 'El Pwíncipe' },
+      {
+        index: 5,
+        position: 4,
+        path: 1,
+        level: 40,
+        title: 'Emisario del rey',
+        href: '#emisario-del-rey',
+      },
+      { index: 6, position: 5, path: 1, level: 50, title: 'El Pwíncipe' },
     ],
     needs: {
       items: [{ item: items.purpura, quantity: 1 }],
@@ -784,11 +795,10 @@ export const achievementPaths: QuestPath[] = [
   },
 ]
 
-/** Las de un logro largo: en dos columnas, que se leen de arriba abajo. */
-export const achievementQuestsLong: QuestCard[] = [
+/** Todas, en el orden de la lista. */
+export const achievementAll: PageQuest[] = [
   ...achievementQuests,
-  { position: 4, level: 25, title: 'Intoxicación profunda', href: '#intoxicacion' },
-  { position: 5, level: 30, title: 'La ocasión hace al ladrón', href: '#la-ocasion' },
+  ...achievementPaths.flatMap((path) => path.quests),
 ]
 
 /** Zonas del índice de metalogros: con su personaje, solo con el icono de su primer logro y
@@ -852,23 +862,3 @@ export const metalogroGuides: IndexZone = zone({
     'Aprendizaje escudero',
   ].map((name, index) => ({ name, href: `#guia-${index + 1}` })),
 })
-
-/** El logro anterior y el siguiente de una página de logro; el siguiente, En preparación. */
-export const navPrevious: GroupItem = {
-  name: 'Un ciudadano modelo',
-  href: '#anterior',
-  current: false,
-  disabled: false,
-  icon: achievement.icon,
-  quests: 1,
-  levels: 'Nivel 15',
-}
-
-export const navNext: GroupItem = {
-  name: 'La gran biblioteca',
-  current: false,
-  disabled: true,
-  icon: achievement.icon,
-  quests: 1,
-  levels: 'Nivel 25',
-}

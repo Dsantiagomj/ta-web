@@ -97,7 +97,7 @@ export const catalogStrings = {
     checklists:
       'Tarjetas del índice: una Publicada que abre su página, una En preparación que abre la web anterior y lo dice, y otra sin enlace, apagada.',
     achievement:
-      'La ficha del logro, como en la columna del escritorio: las recompensas (la bolsa se abre), Prerrequisitos y Necesitarás en total en sus grupos (Objetos, Combates y mazmorras, y Otros en una línea; el objeto copia su nombre); y otra con un solo grupo. En el móvil, Prerrequisitos y Necesitarás se pliegan. Las misiones en orden, numeradas: un logro corto en una columna y uno largo en dos; la misión sin guía publicada no es un enlace.',
+      'Las misiones en orden, con quién las da y dónde: toda la fila abre su guía, y la que no tiene guía publicada no es un enlace. Un logro que se divide pregunta por el camino, y las misiones y lo que necesitas cambian con él. Necesitarás se ve todo junto o misión por misión; el objeto copia su nombre. Las recompensas, todas a la vista, no copian nada.',
     image:
       'Pulsa la captura: crece desde su sitio hasta llenar la pantalla. Las flechas pasan a la siguiente; Esc, Cerrar o un clic fuera la devuelven a su sitio. Sin JavaScript abre el archivo.',
     blocks:

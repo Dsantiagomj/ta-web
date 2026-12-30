@@ -1,31 +1,63 @@
-import { contentDate } from '@/lib/content-date/format'
 import {
-  AchievementCountsFor,
-  AchievementHeader,
-  AchievementNav,
-  AchievementObjectives,
-  AchievementQuests,
-  AchievementSheet,
-  hasSheet,
-} from '@/components/achievement/AchievementParts'
-import { GuideRichText } from '@/components/game/GuideRichText'
+  AchievementCounts,
+  AchievementGoals,
+  AchievementNotes,
+  AchievementRewards,
+} from '@/components/achievement/page/AchievementAside'
+import { AchievementMap } from '@/components/achievement/page/AchievementMap'
+import {
+  AchievementNeedList,
+  asksAnything,
+} from '@/components/achievement/page/AchievementNeedList'
+import { AchievementQuestList } from '@/components/achievement/page/AchievementQuestList'
+import { AchievementTop } from '@/components/achievement/page/AchievementTop'
+import { PageStyle } from '@/components/achievement/page/PageStyle'
 import { PageEnhancements } from '@/components/game/PageEnhancements'
-import { ZoneBackground } from '@/components/game/ZoneBackground'
-import { Breadcrumb } from '@/components/site/Breadcrumb'
+import { QuestEnd } from '@/components/game/QuestEnd'
 import { pageSection } from '@/components/site/nav'
 import { achievementPageView, type AchievementPageData } from '@/lib/achievements/page'
+import { achievementPageStrings as s } from '@/lib/achievements/strings'
+import { contentDate } from '@/lib/content-date/format'
+import { dofusPlace } from '@/lib/dofus-guides/places'
+import { guideEnding, type GuideEnding } from '@/lib/guides/ending'
 import type { RichTextState } from '@/lib/guides/page'
+import { mediaBaseUrl } from '@/lib/media/base-url'
 
 import { LivePreviewRefresh } from './LivePreviewRefresh'
 
+const NEEDS_ID = 'necesitas'
+
+/** El logro que sigue en su metalogro y la cadena de todos ellos. */
+function achievementEnding(
+  data: AchievementPageData,
+  chain: ReturnType<typeof achievementPageView>['chain'],
+): GuideEnding {
+  const { following, zoneBackground } = data
+  return {
+    ...guideEnding({ card: null, achievement: { next: following }, zoneBackground }),
+    ...(chain && {
+      chain: {
+        name: chain.name,
+        href: chain.href,
+        quests: chain.items.map(({ name, href }) => ({ title: name, ...(href && { href }) })),
+        current: chain.current,
+        label: s.end.chain(chain.name),
+      },
+    }),
+  }
+}
+
+/** El huevo del Dofus que da el logro, si da uno que tiene su guía y su dibujo. */
+function rewardEgg({ rewards }: ReturnType<typeof achievementPageView>['facts']) {
+  return rewards.items.flatMap(({ href }) => dofusPlace(href?.slice(1) ?? '')?.egg ?? [])[0]
+}
+
 /**
- * La página de un logro (DESIGN.md, Achievement page): las migas, la cabecera con el icono,
- * la ficha (Prerrequisitos, «Necesitarás en total» y Recompensas) y, en logro__body, la
- * entrada de Torre, las misiones en orden (o, sin misiones, lo que pide el logro), el cierre, «Cuenta para» y el logro anterior y el
- * siguiente. En el escritorio la ficha es una columna a la derecha y las misiones van justo
- * debajo del título (logro--sheet); en el móvil, la ficha va entre la cabecera y lo demás.
- * La única isla es la de la guía, para la bolsa de recompensas y la ficha abierta desde
- * 64rem; la de la vista previa, solo en /vista-previa/<slug>.
+ * La página de un logro (docs/agents/design/achievements-dofus.md, Achievement page): el título y
+ * con quién se empieza, al lado del mapa del juego con todas sus misiones; debajo, las misiones en
+ * orden (o, sin misiones, lo que pide el logro) con lo que escribió Torre y las recompensas a su
+ * lado, lo que hay que reunir y el logro que sigue. Solo la isla de la guía, para copiar y para el
+ * vídeo; la de la vista previa, solo en /vista-previa/<slug>.
  */
 export function AchievementView({
   data,
@@ -35,48 +67,47 @@ export function AchievementView({
   preview: boolean
 }) {
   const view = achievementPageView(data)
+  const { quests, paths, needs, facts, objectives } = view
   const { intro, outro } = data.page as {
     intro?: RichTextState | null
     outro?: RichTextState | null
   }
+  const all = [...quests, ...paths.flatMap((path) => path.quests)]
   return (
     <div className="[--color-section:var(--color-sec-logros)]">
-      {data.zoneBackground && <ZoneBackground image={data.zoneBackground} />}
-      <main
-        id="contenido"
-        className={hasSheet(view.facts, view.needs, view.paths) ? 'logro logro--sheet' : 'logro'}
-        {...pageSection('misiones')}
-      >
-        <article className="logro__main">
-          <Breadcrumb {...view.breadcrumb} />
-          <AchievementHeader
-            title={view.title}
-            icon={view.icon}
-            meta={view.meta}
-            updated={contentDate(data.page).modified}
-          />
-          <AchievementSheet facts={view.facts} needs={view.needs} paths={view.paths} />
-          <div className="logro__body">
-            {intro && (
-              <div className="logro__prose guide-body">
-                <GuideRichText content={intro} />
-              </div>
-            )}
-            {(view.quests.length > 0 || view.paths.length > 0) && (
-              <AchievementQuests quests={view.quests} paths={view.paths} />
-            )}
-            {/* Un logro sin misiones (Alineamiento): lo que pide, en su lugar. */}
-            {view.objectives && <AchievementObjectives objectives={view.objectives} />}
-            {outro && (
-              <div className="logro__prose guide-body">
-                <GuideRichText content={outro} />
-              </div>
-            )}
-            <AchievementCountsFor countsFor={view.countsFor} />
-            {view.group && (
-              <AchievementNav group={view.group.name} previous={view.previous} next={view.next} />
-            )}
+      <PageStyle />
+      <main id="contenido" className="quest lo" {...pageSection('misiones')}>
+        <article>
+          <header className="lo__top">
+            <AchievementTop
+              view={view}
+              updated={contentDate(data.page).modified}
+              needsId={asksAnything(needs, paths) ? NEEDS_ID : undefined}
+            />
+            <AchievementMap
+              slug={data.page.slug}
+              map={view.map}
+              quests={all}
+              media={mediaBaseUrl(process.env)}
+              scene={data.zoneBackground}
+              egg={rewardEgg(facts)}
+            />
+          </header>
+          <div className="lo__body">
+            <AchievementNotes texts={[intro, outro]} />
+            <AchievementQuestList quests={quests} paths={paths} />
+            {objectives && <AchievementGoals objectives={objectives} />}
+            <div className="lo__aside">
+              <AchievementRewards rewards={facts.rewards} />
+              <AchievementCounts countsFor={view.countsFor} />
+            </div>
+            <AchievementNeedList id={NEEDS_ID} needs={needs} quests={all} paths={paths} />
           </div>
+          <QuestEnd
+            ending={achievementEnding(data, view.chain)}
+            label={s.end.label}
+            kicker={s.end.next}
+          />
         </article>
       </main>
       <PageEnhancements />

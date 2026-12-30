@@ -382,42 +382,6 @@
   visibility: hidden;
 }
 
-/* Lo que las notas decían entre paréntesis («para el elixir»): bajo el nombre, más discreto,
-   como en Necesitarás de la guía (.needs__detail). */
-.lneeds__items .lneeds__detail {
-  display: block;
-  color: var(--color-ink-2);
-  font-size: var(--text-xs);
-  line-height: var(--text-xs--line-height);
-}
-
-/* Otros es prosa, no objetos: una sola línea debajo de las listas, «Otros» delante y las
-   notas una detrás de otra con un punto medio entre ellas, tal como las escribió Torre. */
-.lneeds__g--others .lneeds__k {
-  display: inline;
-  margin-right: 0.625rem;
-}
-
-.lneeds ul.lneeds__others {
-  display: inline;
-}
-
-.lneeds__others > .row {
-  display: inline;
-  min-height: 0;
-  line-height: 1.55;
-}
-
-.lneeds__others > .row + .row::before {
-  content: '·' / '';
-  margin-inline: 0.5rem;
-  color: var(--color-ink-2);
-}
-
-.lneeds__others .lneeds__t {
-  padding: 0;
-}
-
 /* Con la ficha plegada a lo ancho (la tableta), una lista larga se reparte en dos columnas
    que se leen de arriba abajo. En la columna del escritorio no caben. */
 @container lsheet (min-width: 36rem) {
@@ -591,22 +555,6 @@
 
 /* Con cuatro o más, dos columnas que se leen de arriba abajo (--rows filas, AchievementQuests):
    la línea acaba en el último círculo de la primera y vuelve a empezar en la segunda. */
-@container (min-width: 37.5rem) {
-  .lq__list--cols {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(var(--rows, 1), auto);
-    grid-auto-flow: column;
-    column-gap: 2rem;
-  }
-
-  .lq__list--cols > [data-col-end]::before {
-    bottom: 50%;
-  }
-
-  .lq__list--cols > [data-col-start]::before {
-    top: 50%;
-  }
-}
 
 /* ---------- logro anterior y siguiente: la tarjeta de siguiente misión, con el icono ---------- */
 
@@ -679,55 +627,6 @@
   height: 3.625rem;
 }
 
-/* ---------- cuenta para: los logros del juego que piden este ---------- */
-
-.lcuenta {
-  margin-top: 3rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--zone-rule, var(--color-line));
-}
-
-.lcuenta__h {
-  margin-bottom: 1rem;
-  color: var(--color-ink);
-  font: 700 1.25rem / 1.2 var(--font-ui);
-}
-
-.metas {
-  display: grid;
-  gap: 0.875rem;
-}
-
-.meta {
-  display: grid;
-  grid-template-columns: 2.75rem minmax(0, 1fr);
-  align-items: start;
-  gap: 0.75rem;
-}
-
-.meta > span:last-child {
-  display: grid;
-  gap: 2px;
-  padding-top: 2px;
-}
-
-.meta__n {
-  color: var(--color-ink);
-  font: 600 0.9375rem / 1.25 var(--font-display);
-}
-
-.meta__m {
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
-  line-height: 1.45;
-}
-
-.meta__m b {
-  color: var(--color-ink);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
 /* ---------- En preparación: se ve, en el orden de lectura, sin enlace ---------- */
 
 /* Del ancho de su texto, también dentro de una rejilla que estira a sus hijos. */
@@ -745,19 +644,6 @@
   color: var(--color-ink);
   font: 600 0.6875rem / 1 var(--font-body);
   white-space: nowrap;
-}
-
-.lnav__card--off .well img,
-.lnav__card--off .lnav__icon img {
-  opacity: 0.45;
-  filter: grayscale(0.8);
-}
-
-.lnav__card--off {
-  border-color: var(--color-line);
-  /* Opaca como la del logro anterior: sobre el fondo de zona, transparente, el paisaje se
-     veía a través de ella. */
-  background: var(--color-surface);
 }
 
 /* ==========================================================================
@@ -1085,247 +971,32 @@
   }
 }
 
-/* ---------- lo que pide un logro sin misiones (Alineamiento) ---------- */
-
-/* En el lugar de las misiones, con su mismo filete y su título: la descripción del juego y
-   los objetivos de DofusDB. Sin números ni línea que los una, porque se cumplen a la vez:
-   cada uno lleva un rombo pequeño en su tono, como el de las misiones. */
-.lobj__d {
-  max-width: var(--width-prose);
-  margin-top: 0.5rem;
-  color: var(--color-ink-2);
-  font-size: 1.0625rem;
-  line-height: 1.5;
-}
-
-.lobj__list {
-  display: grid;
-  gap: 0.25rem;
-  margin-top: 1rem;
-}
-
-.lobj__item {
-  display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr);
-  column-gap: 0.875rem;
-  align-items: center;
-  min-height: 3rem;
-  color: var(--color-ink);
-  font: 600 1.125rem / 1.3 var(--font-display);
-}
-
-.lobj__item::before {
-  content: '';
-  justify-self: center;
-  width: 0.875rem;
-  height: 0.875rem;
-  rotate: 45deg;
-  border-radius: 0.125rem;
-  background: var(--v, var(--color-accent));
-}
-
-/* ---------- las vías: un logro que se divide (El monárquico, Agricultura o alquimia) ---------- */
-
-/* La frase de la división, con el icono del camino que se abre, y una tarjeta por vía con sus
-   misiones, que siguen la numeración y el tono de las comunes (--v en cada fila). */
-.lq__fork {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  margin-top: 1.25rem;
-  color: var(--color-ink);
-  font: 600 1rem / 1.35 var(--font-ui);
-}
-
-.lq__fork-i {
-  flex: none;
-  width: 1.375rem;
-  height: 1.375rem;
-  fill: none;
-  stroke: var(--color-accent);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.lq__paths {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  gap: 1.25rem;
-  margin-top: 1rem;
-}
-
-/* El borde en el tono de la vía; su nombre, en tinta, como el de cualquier elemento. */
-.lq__path {
-  min-width: 0;
-  padding: 1rem 1rem 0.5rem 1.25rem;
-  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
-  border-radius: 0.875rem;
-  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
-}
-
-.lq__path:nth-child(4n + 1) {
-  --c: var(--color-hue-1);
-}
-.lq__path:nth-child(4n + 2) {
-  --c: var(--color-hue-4);
-}
-.lq__path:nth-child(4n + 3) {
-  --c: var(--color-hue-3);
-}
-.lq__path:nth-child(4n + 4) {
-  --c: var(--color-hue-6);
-}
-
-.lq__path-h {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 1rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--zone-rule, var(--color-line));
-}
-
-.lq__path-t {
-  color: var(--color-ink);
-  font: 700 1.1875rem / 1.2 var(--font-ui);
-}
-
-.lq__path-m {
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
-}
-
-/* «Necesitarás en total» de un logro con vías: un botón por vía y solo el total de la
-   marcada (PathNeeds). Sin :has, todos los totales con el nombre de su vía encima. */
-.lneeds__seg {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: 0.25rem;
-  padding: 0.1875rem;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-pill);
-  background: var(--color-bg);
-}
-
-.lneeds__opt {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 2.5rem;
-  padding: 0.25rem 0.75rem;
-  border-radius: var(--radius-pill);
-  color: var(--color-ink-2);
-  font: 600 0.875rem / 1.2 var(--font-ui);
-  text-align: center;
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease-standard),
-    color var(--duration-fast) var(--ease-standard);
-}
-
-/* El botón de opción, oculto a la vista pero no al teclado ni a los lectores: la etiqueta
-   entera lo marca. */
-.lneeds__opt input {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.lneeds__opt:has(input:checked) {
-  background: var(--color-raised);
-  color: var(--color-ink);
-  box-shadow: inset 0 0 0 1.5px var(--color-accent);
-}
-
-.lneeds__opt:has(input:focus-visible) {
-  outline: var(--focus-width) solid var(--color-ink);
-  outline-offset: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .lneeds__opt:hover {
-    color: var(--color-ink);
-  }
-}
-
-@media (pointer: coarse) {
-  .lneeds__opt {
-    min-height: 2.75rem;
-  }
-}
-
-.lneeds__path {
-  display: none;
-  margin-top: 0.75rem;
-}
-
-.lneeds__paths:has(input[value='0']:checked) .lneeds__path[data-path='0'],
-.lneeds__paths:has(input[value='1']:checked) .lneeds__path[data-path='1'],
-.lneeds__paths:has(input[value='2']:checked) .lneeds__path[data-path='2'],
-.lneeds__paths:has(input[value='3']:checked) .lneeds__path[data-path='3'] {
-  display: block;
-}
-
-.lneeds__path-n {
-  display: none;
-}
-
-.lneeds__none {
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
-}
-
-@supports not selector(:has(*)) {
-  .lneeds__seg {
-    display: none;
-  }
-
-  .lneeds__path {
-    display: block;
-  }
-
-  .lneeds__path-n {
-    display: block;
-    color: var(--color-ink);
-    font: 600 0.9375rem / 1.3 var(--font-ui);
-  }
-}
-
 /* ---------- la variedad: cada elemento de una lista con su tono (opción D de Torre) ---------- */
 
 /* Uno de los ocho tonos de theme.css por elemento, en orden, en --v: lo toman el rombo de su
    número o de su hueco, su borde o su antetítulo. Nunca en las checklists. */
-:is(.lq__item, .lobj__item, .lneeds__list > li, .metas > li, .lnav__card):nth-child(8n + 1) {
+:is(.lq__item, .lneeds__list > li, .lnav__card):nth-child(8n + 1) {
   --v: var(--color-hue-1);
 }
-:is(.lq__item, .lobj__item, .lneeds__list > li, .metas > li, .lnav__card):nth-child(8n + 2) {
+:is(.lq__item, .lneeds__list > li, .lnav__card):nth-child(8n + 2) {
   --v: var(--color-hue-2);
 }
-:is(.lq__item, .lobj__item, .lneeds__list > li, .metas > li, .lnav__card):nth-child(8n + 3) {
+:is(.lq__item, .lneeds__list > li, .lnav__card):nth-child(8n + 3) {
   --v: var(--color-hue-3);
 }
-:is(.lq__item, .lobj__item, .lneeds__list > li, .metas > li, .lnav__card):nth-child(8n + 4) {
+:is(.lq__item, .lneeds__list > li, .lnav__card):nth-child(8n + 4) {
   --v: var(--color-hue-4);
 }
-:is(.lq__item, .lobj__item, .lneeds__list > li, .metas > li, .lnav__card):nth-child(8n + 5) {
+:is(.lq__item, .lneeds__list > li, .lnav__card):nth-child(8n + 5) {
   --v: var(--color-hue-5);
 }
-:is(.lq__item, .lobj__item, .lneeds__list > li, .metas > li, .lnav__card):nth-child(8n + 6) {
+:is(.lq__item, .lneeds__list > li, .lnav__card):nth-child(8n + 6) {
   --v: var(--color-hue-6);
 }
-:is(.lq__item, .lobj__item, .lneeds__list > li, .metas > li, .lnav__card):nth-child(8n + 7) {
+:is(.lq__item, .lneeds__list > li, .lnav__card):nth-child(8n + 7) {
   --v: var(--color-hue-7);
 }
-:is(.lq__item, .lobj__item, .lneeds__list > li, .metas > li, .lnav__card):nth-child(8n + 8) {
+:is(.lq__item, .lneeds__list > li, .lnav__card):nth-child(8n + 8) {
   --v: var(--color-hue-8);
 }
 

@@ -72,19 +72,30 @@ export const seedAchievement = {
     slug: 'el-monarquico',
     meta: '5 misiones - Niveles 30 a 50 - 10 puntos',
     paths: ['Traidor', 'No traidor'],
+    // Dónde empieza cada una: con ello la página enseña su mapa.
     common: [
-      { dofusId: 208, name: 'La Guía del Tymador', levelMin: 30 },
-      { dofusId: 209, name: "Cripta 'Onita", levelMin: 30 },
-      { dofusId: 211, name: 'Traicionar o no traicionar, esa es la cuestión...', levelMin: 30 },
+      { dofusId: 208, name: 'La Guía del Tymador', levelMin: 30, start: { x: 4, y: -6 } },
+      { dofusId: 209, name: "Cripta 'Onita", levelMin: 30, start: { x: 10, y: 16 } },
+      {
+        dofusId: 211,
+        name: 'Traicionar o no traicionar, esa es la cuestión...',
+        levelMin: 30,
+        start: { x: 7, y: -5 },
+      },
     ],
     split: [
       [
-        { dofusId: 216, name: 'Info para un verdadero traidor', levelMin: 40 },
-        { dofusId: 215, name: 'Emisario del rey', levelMin: 40 },
+        {
+          dofusId: 216,
+          name: 'Info para un verdadero traidor',
+          levelMin: 40,
+          start: { x: -2, y: 2 },
+        },
+        { dofusId: 215, name: 'Emisario del rey', levelMin: 40, start: { x: 5, y: 7 } },
       ],
       [
-        { dofusId: 217, name: 'Usuwpación de Identidad', levelMin: 50 },
-        { dofusId: 221, name: 'El Pwíncipe', levelMin: 50 },
+        { dofusId: 217, name: 'Usuwpación de Identidad', levelMin: 50, start: { x: -2, y: 2 } },
+        { dofusId: 221, name: 'El Pwíncipe', levelMin: 50, start: { x: 5, y: 7 } },
       ],
     ],
   },
@@ -271,10 +282,21 @@ export async function seedAchievements(payload: Payload): Promise<void> {
 async function seedPaths(payload: Payload, iconId: number): Promise<void> {
   const { paths } = seedAchievement
   if (await findOne(payload, 'achievement-pages', 'slug', paths.slug)) return
-  const questId = async (quest: { dofusId: number; name: string; levelMin: number }) =>
+  const questId = async ({
+    start,
+    ...quest
+  }: {
+    dofusId: number
+    name: string
+    levelMin: number
+    start: { x: number; y: number }
+  }) =>
     (
       (await findOne<{ id: number }>(payload, 'quests', 'dofusId', quest.dofusId)) ??
-      (await payload.create({ collection: 'quests', data: quest }))
+      (await payload.create({
+        collection: 'quests',
+        data: { ...quest, startPositions: [start] },
+      }))
     ).id
   const rows = []
   for (const quest of paths.common) rows.push({ quests: [await questId(quest)] })

@@ -24,7 +24,7 @@ This file has what every interface change needs. The rest is in `docs/agents/des
 | The home page | `docs/agents/design/home.md` | Layout: Home |
 | `/checklists` and every checklist | `docs/agents/design/checklists.md` | Layout: Checklists index, Dofus checklist, Souls checklist |
 | A quest guide, its blocks, compact mode, the game overlay, notes, comments | `docs/agents/design/guide-page.md` | Layout: Quest guide; Updated date, Quest guide components (Quest header, Steps, Quest route, Table block, Item chip…), Compact mode, Game overlay, Quest notes, Quest comments |
-| Achievement pages, `/metalogros`, `/guias-dofus`, a Dofus guide | `docs/agents/design/achievements-dofus.md` | Layout: Achievement page, Metalogros index, Dofus guides index, Dofus guide page; their components |
+| Achievement pages, `/metalogros`, `/guias-dofus`, a Dofus guide | `docs/agents/design/achievements-dofus.md` | Layout: Achievement page (with its map, quests and needs), Metalogros index, Dofus guides index, Dofus guide page; their components |
 | `/tablero`, `/intercambios`, `/juegos` | `docs/agents/design/community.md` | Notice board, Soul trades, Community landings, Games |
 | `/almanax` | `docs/agents/design/almanax.md` | Almanax |
 | `/entrar`, `/cuenta`, the account button, characters, the import dialog | `docs/agents/design/accounts.md` | First sign-in import dialog; Account and Premium components: Shared rules, Header account button, Character switcher, Privacidad… |
@@ -86,7 +86,7 @@ In light mode, shadows drop to half their alpha.
 
 | Token | Value | Use |
 |---|---|---|
-| (none) | -2 | the zone background of quest guides and achievement pages, under the ambience (Zone background) |
+| (none) | -2 | the zone background of quest guides, under the ambience (Zone background) |
 | (none) | -1 | the ambience layer, under everything in the page (Ambience) |
 | `--z-base` | 0 | content |
 | `--z-raised` | 10 | sticky table heads, sticky side column |
@@ -120,7 +120,7 @@ Components that can sit in different widths (cards in a side column, the checkli
 
 - Running text keeps a measure: step text and the text inside callouts and Torre's tips stop at 75ch (`--measure`), prose outside steps at 72ch. The boxes of callouts and Torre's tips stop at 50rem; headings, the rules between steps, the quest header's facts, image grids, cards and the achievement sheet use the full width.
 - Step screenshots fill the row (Steps): a group of three or more in columns of at most `--width-shot-max`, two per row at 1440px, three at 1728, 1920 and 2560px (the 110rem frame never reaches the 122rem row of a fourth); a single one, and each of a pair, at `--width-shot`. The video grows up to `--width-video`, two screenshot columns; loose prose images stay at `--width-media`.
-- On the achievement page the sheet is pinned to the right gutter and the quest column takes the rest. The previous and next cards stop at `--width-guide`.
+- On a Dofus guide the sheet is pinned to the right gutter and the quest column takes the rest. The previous and next cards stop at `--width-guide`.
 - Index grids gain columns instead of stretching cards. The Dofus tiles go two per row from 44rem and three from 80rem.
 - An open checklist step fills its panel; only its quest rows and its text stop at `--width-guide`, so a quest row keeps its coordinates next to its name.
 - From 1600px the home's hero and tour stop at the widths they had when pages were 1400px wide, and spread with `justify-content: space-between`. Their right column meets the right gutter, like the header's buttons.

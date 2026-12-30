@@ -5,7 +5,7 @@ import { MODES } from '../../src/lib/theme/theme.ts'
 import { seedAchievement } from './seed/achievements.ts'
 
 // Un logro que DofusDB da sin misiones, como los de Alineamiento (backlog S-06): en lugar de
-// «Las misiones, en orden», la página enseña lo que pide el juego, y nunca «0 misiones».
+// «Las misiones», la página enseña lo que pide el juego, y nunca «0 misiones».
 
 const { alignment } = seedAchievement
 const url = `/${alignment.page.slug}`
@@ -19,9 +19,9 @@ test.describe('página de un logro sin misiones', () => {
     expect(response?.status()).toBe(200)
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(alignment.page.name)
-    await expect(page.locator('.qhead__meta')).toHaveText(alignment.page.meta)
+    await expect(page.locator('.lo__meta')).toHaveText(alignment.page.meta)
     await expect(page.getByText(/0 misiones/)).toHaveCount(0)
-    await expect(page.getByRole('heading', { name: 'Las misiones, en orden' })).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'Las misiones' })).toHaveCount(0)
 
     const objectives = page.getByRole('region', { name: 'Lo que pide el logro' })
     await expect(objectives).toBeVisible()
@@ -29,21 +29,24 @@ test.describe('página de un logro sin misiones', () => {
     await expect(objectives.getByRole('listitem')).toHaveText(alignment.page.objectives)
     await expect(objectives.getByRole('link')).toHaveCount(0)
 
-    // La entrada de Torre va antes, y las recompensas siguen en la ficha.
-    const intro = page.getByText(alignment.page.intro)
-    const introBox = (await intro.boundingBox())!
-    const listBox = (await objectives.boundingBox())!
-    expect(introBox.y).toBeLessThan(listBox.y)
-    await expect(page.getByRole('heading', { name: 'Recompensas del logro' })).toBeVisible()
+    // Al lado, lo que escribió Torre y las recompensas.
+    const side = (await page.getByRole('region', { name: 'Torre te avisa' }).boundingBox())!
+    const list = (await objectives.boundingBox())!
+    await expect(page.getByText(alignment.page.intro)).toBeVisible()
+    expect(side.x).toBeGreaterThanOrEqual(list.x + list.width)
+    await expect(page.getByRole('heading', { name: 'Recompensas' })).toBeVisible()
+    // Sin misiones no hay nada que empezar.
+    await expect(page.getByRole('link', { name: 'Empezar' })).toHaveCount(0)
   })
 
-  test('el logro anterior del metalogro cuenta sus objetivos, no misiones', async ({ page }) => {
+  test('al final, los logros de su metalogro', async ({ page }) => {
     await page.goto(url)
-    const nav = page.getByRole('navigation', { name: `Logros de ${alignment.group.name}` })
-    const previous = nav.getByRole('link', { name: new RegExp(alignment.previous.name) })
-    await expect(previous).toHaveAttribute('href', `/${alignment.previous.slug}`)
-    await expect(previous).toContainText('3 objetivos.')
-    await expect(previous).not.toContainText('misiones')
+    const chain = page.getByRole('navigation', { name: `Los logros de ${alignment.group.name}` })
+    await expect(chain.getByRole('link', { name: alignment.previous.name })).toHaveAttribute(
+      'href',
+      `/${alignment.previous.slug}`,
+    )
+    await expect(chain.locator('[aria-current]')).toContainText(alignment.page.name)
   })
 
   for (const mode of MODES) {

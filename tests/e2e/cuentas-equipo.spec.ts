@@ -5,23 +5,35 @@ import { premiumWithTeam, TEAM_MATE } from './fixtures/cuentas-equipo'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
 import { still } from './fixtures/still'
+import { seedDofus } from './seed/dofus-guides'
 import { seedGuide } from './seed/guides'
 
-// Mi equipo (PREM-9, DESIGN.md, Team): con Premium y dos personajes, el logro y la guía de la
-// misión dicen qué hizo el otro personaje y dejan marcarlo por él. La semilla: «Seis pies bajo
-// tierra» (DofusDB 1976), una misión del logro «La ocasión hace al ladrón».
+// Mi equipo (PREM-9, DESIGN.md, Team): con Premium y dos personajes, la guía de Dofus y la guía de la
+// misión dicen qué hizo el otro personaje y dejan marcarlo por él. La semilla: «Seis pies
+// bajo tierra» (DofusDB 1976), una fila del Dofus Ocre y la segunda misión del logro «La ocasión hace
+// al ladrón».
 
 const GUIDE = `/${seedGuide.slug}`
 const ACHIEVEMENT = `/${seedGuide.achievement.slug}`
+const DOFUS = `/${seedDofus.ocre.slug}`
 const QUEST_ID = '1976'
 const TITLE = seedGuide.title
 const LOCK_LIST = 'Con Premium, aquí ves cuáles ya hicieron tú y tus otros personajes.'
 
-const row = (page: Page) => page.locator(`li.lq__item[data-q~="${QUEST_ID}"]`)
+/** Su fila en el Ocre: la misión sale también, con otro título, en otra lista. */
+const row = (page: Page) =>
+  page.locator(`li.lq__item[data-q~="${QUEST_ID}"]`, {
+    has: page.locator('.lq__t', { hasText: new RegExp(`^${TITLE}$`) }),
+  })
 const stack = (page: Page) => row(page).locator('.tm-stack')
 const dialog = (page: Page) =>
   page.getByRole('dialog', { name: `Tus otros personajes en «${TITLE}»` })
-const chips = (page: Page) => page.locator('.tm-chip')
+/** El resumen y el filtro que van sobre su lista. */
+const summary = (page: Page) =>
+  row(page).locator(
+    'xpath=ancestor::*[contains(@class, "lq__list")]/preceding-sibling::*[contains(@class, "tm-sum")][1]',
+  )
+const chips = (page: Page) => summary(page).locator('.tm-chip')
 
 test('con Premium se marca la misión para el otro personaje y sigue marcada al recargar', async ({
   playwright,
@@ -30,7 +42,7 @@ test('con Premium se marca la misión para el otro personaje y sigue marcada al 
   test.setTimeout(90_000)
   const { context, page } = await premiumWithTeam(playwright, browser)
 
-  await page.goto(ACHIEVEMENT)
+  await page.goto(DOFUS)
   // El resumen: el activo primero, con «(tú)», y el otro personaje, sin nada hecho todavía.
   await expect(chips(page)).toHaveCount(2)
   await expect(chips(page).first()).toContainText('Lin (tú)')
@@ -63,9 +75,9 @@ test('con Premium se marca la misión para el otro personaje y sigue marcada al 
   await expect(chips(page).nth(1).locator('b')).toHaveText(/^1\//)
 
   // El filtro deja las misiones que hicieron todos: Lin no hizo ninguna.
-  await page.getByRole('button', { name: 'Todos la hicieron', exact: true }).first().click()
-  await expect(page.locator('.tm-empty')).toBeVisible()
-  await page.getByRole('button', { name: 'Todas', exact: true }).first().click()
+  await summary(page).getByRole('button', { name: 'Todos la hicieron', exact: true }).click()
+  await expect(page.locator('.tm-empty').filter({ visible: true })).toHaveCount(1)
+  await summary(page).getByRole('button', { name: 'Todas', exact: true }).click()
   await expect(row(page)).toBeVisible()
 
   // Al cambiar a Kiwi, su propio control la da por hecha (la misma entrada que escribió el menú).
@@ -220,7 +232,7 @@ for (const [name, width] of [
 test('el menú abierto pasa axe (WCAG 2.2 AA)', async ({ playwright, browser }) => {
   test.setTimeout(90_000)
   const { context, page } = await premiumWithTeam(playwright, browser)
-  await page.goto(ACHIEVEMENT)
+  await page.goto(DOFUS)
   await stack(page).click()
   await expect(dialog(page)).toBeVisible()
   await still(page)
@@ -238,10 +250,13 @@ test('con cuenta gratis no hay caras ni resumen, y el candado habla del equipo',
   browser,
 }) => {
   const { context, page } = await signedInBrowser(playwright, browser)
-  await page.goto(ACHIEVEMENT)
+  await page.goto(DOFUS)
   await expect(page.getByText(LOCK_LIST)).toBeVisible()
   await page.waitForLoadState('networkidle')
   await expect(page.locator('.tm-stack, .tm-chip, .tm-sum')).toHaveCount(0)
+  await page.goto(ACHIEVEMENT)
+  await page.waitForLoadState('networkidle')
+  await expect(page.locator('.play-now, .tm-stack, .lq-done')).toHaveCount(0)
   await page.goto(GUIDE)
   await page.waitForLoadState('networkidle')
   await expect(page.locator('.play-now, .play-change')).toHaveCount(0)
@@ -251,7 +266,7 @@ test('con cuenta gratis no hay caras ni resumen, y el candado habla del equipo',
 test('con un solo personaje, Premium no ve nada nuevo', async ({ playwright, browser }) => {
   const { context, page, email } = await signedInBrowser(playwright, browser)
   await grantPremium(email)
-  await page.goto(ACHIEVEMENT)
+  await page.goto(DOFUS)
   await expect(row(page).locator('.lq-done')).toBeVisible()
   await page.waitForLoadState('networkidle')
   await expect(page.locator('.tm-stack, .tm-chip, .tm-sum')).toHaveCount(0)

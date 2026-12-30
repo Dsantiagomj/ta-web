@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react'
 
-import {
-  AchievementNav,
-  AchievementQuests,
-  AchievementSheet,
-} from '@/components/achievement/AchievementParts'
 import { AchievementList, ZoneGuides, ZoneRow } from '@/components/achievement/MetalogrosIndex'
+import { AchievementRewards } from '@/components/achievement/page/AchievementAside'
+import { AchievementNeedList } from '@/components/achievement/page/AchievementNeedList'
+import { AchievementQuestList } from '@/components/achievement/page/AchievementQuestList'
+import { PageStyle } from '@/components/achievement/page/PageStyle'
 import { Emblem } from '@/components/brand/Emblem'
 import { Lockup } from '@/components/brand/Lockup'
 import { CoordinatesText, TravelButton } from '@/components/game/Coordinates'
@@ -52,14 +51,11 @@ import { ThemePicker } from '@/components/theme-picker/ThemePicker'
 import type { Mode, Theme } from '@/lib/theme/theme'
 
 import {
-  achievement,
+  achievementAll,
   achievementFacts,
-  achievementFactsEmpty,
   achievementNeeds,
-  achievementNeedsItems,
   achievementPaths,
   achievementQuests,
-  achievementQuestsLong,
   dofusAchievementView,
   checklistCards,
   checklistTeaserCard,
@@ -80,8 +76,6 @@ import {
   metalogroGuides,
   metalogroRows,
   metalogroTiles,
-  navNext,
-  navPrevious,
   prose,
   samples,
   route,
@@ -268,9 +262,6 @@ export function CatalogSection({ theme, mode }: { theme: Theme; mode: Mode }) {
                 <ZoneGuides zone={metalogroGuides} />
               </div>
             </div>
-            <div className="logro__main w-full">
-              <AchievementNav group={achievement.name} previous={navPrevious} next={navNext} />
-            </div>
           </Group>
 
           <Group name="items" note={s.notes.items}>
@@ -429,28 +420,32 @@ export function CatalogSection({ theme, mode }: { theme: Theme; mode: Mode }) {
           </Group>
 
           <Group name="achievement" note={s.notes.achievement} wide>
-            {/* La columna del logro es el contenedor de sus consultas de anchura. */}
-            <div className="logro__main grid w-full gap-6 [--color-section:var(--color-sec-logros)]">
-              {/* La ficha, al ancho de su columna del escritorio. */}
-              <div className="flex flex-wrap items-start gap-12">
-                <div className="w-full max-w-80">
-                  <AchievementSheet facts={achievementFacts} needs={achievementNeeds} />
-                </div>
-                <div className="w-full max-w-80">
-                  <AchievementSheet facts={achievementFactsEmpty} needs={achievementNeedsItems} />
-                </div>
-              </div>
-              <AchievementQuests quests={achievementQuests} />
-              <AchievementQuests quests={achievementQuestsLong} />
-              {/* Un logro con vías: el selector de su total y una tarjeta por vía. */}
-              <div className="w-full max-w-80">
-                <AchievementSheet
-                  facts={achievementFactsEmpty}
-                  needs={achievementNeedsItems}
-                  paths={achievementPaths}
-                />
-              </div>
-              <AchievementQuests quests={achievementQuests} paths={achievementPaths} />
+            <PageStyle />
+            {/* La misma lista con sus dos caminos, lo que pide cada uno y lo que da el logro. */}
+            <div className="lo w-full [--color-section:var(--color-sec-logros)]">
+              <AchievementQuestList
+                quests={achievementQuests}
+                paths={achievementPaths}
+                idPrefix={`${key}-`}
+              />
+              <AchievementNeedList
+                id="necesitas"
+                needs={achievementNeeds}
+                quests={achievementAll}
+                paths={achievementPaths}
+                idPrefix={`${key}-`}
+              />
+              <AchievementRewards rewards={achievementFacts.rewards} idPrefix={`${key}-`} />
+            </div>
+            {/* Otro sin caminos: los tres grupos de lo que necesitas. */}
+            <div className="lo w-full [--color-section:var(--color-sec-logros)]">
+              <AchievementNeedList
+                id="necesitas-2"
+                needs={achievementNeeds}
+                quests={achievementQuests}
+                paths={[]}
+                idPrefix={`${key}-2-`}
+              />
             </div>
           </Group>
 
