@@ -26,6 +26,8 @@ export interface PlayView {
   done(c: Character): boolean
   /** El botón de abajo; sin él, elegir a alguien es todo lo que hay que hacer. */
   foot?: { text: string; on: boolean; off: boolean }
+  /** Cómo va cada uno, si es más que hecha o sin hacer: «12 de 56», bajo su nombre. */
+  progress?: (who: Character[]) => string
 }
 
 /** Cómo se dice lo que hizo cada uno, donde no es una misión. */
@@ -82,8 +84,8 @@ export function openPlaySelect(
   const dialog = make('dialog', 'play')
   dialog.setAttribute('aria-labelledby', 'play-t')
   dialog.toggleAttribute('data-many', many)
-  // El paisaje de la misión, el mismo de la cabecera.
-  const land = document.querySelector('.zone-top')?.cloneNode(true)
+  // El paisaje de la misión, el mismo de la cabecera, o el del Dofus.
+  const land = document.querySelector('.zone-top, .dback__place')?.cloneNode(true)
   if (land instanceof HTMLElement) {
     land.className = 'play__land'
     land.querySelector('img')?.removeAttribute('fetchpriority')
@@ -138,6 +140,7 @@ export function openPlaySelect(
     faces.append(...who.slice(0, PEEK).map(face), check)
     const text = make('span', 'play__n', team ? s.everyone : who[0]!.name)
     if (where) text.append(make('small', '', where))
+    else if (first.progress) text.append(make('small', 'play__p'))
     if (!team) button.title = who[0]!.name
     button.append(faces, text)
     button.addEventListener('click', () => pick(key))
@@ -274,12 +277,13 @@ export function openPlaySelect(
       const on = key === at.pick
       node.setAttribute('aria-pressed', String(on))
       node.toggleAttribute('data-done', done)
-      node.setAttribute(
-        'aria-label',
-        texts.tileLabel(server ? s.teamLabel(server) : who[0]!.name, done),
-      )
+      const state = at.progress?.(who)
+      const label = (name: string) => (state ? `${name}, ${state}` : texts.tileLabel(name, done))
+      node.setAttribute('aria-label', label(server ? s.teamLabel(server) : who[0]!.name))
+      const under = node.querySelector('.play__p')
+      if (under) under.textContent = state ?? ''
       if (node.matches('.play__row')) {
-        node.querySelector('.play__count')!.textContent = texts.tileLabel(who[0]!.name, done)
+        node.querySelector('.play__count')!.textContent = label(who[0]!.name)
       }
     }
     // Con muchos, el tabulador para una vez en cada grupo; dentro se va con las flechas.

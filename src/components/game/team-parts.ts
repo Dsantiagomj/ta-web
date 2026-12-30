@@ -56,8 +56,8 @@ export interface ChangeTexts {
   toastUndone(what: string, who: string): string
 }
 
-/** Lo que la isla del equipo sabe y hace, para la guía de una misión y la página de un logro. */
-export interface Team {
+/** Lo que hizo cada personaje de la cuenta y cómo se marca por ellos (team-progress.ts). */
+export interface TeamMarks {
   /** Si la hizo: el activo, por su progreso del navegador; los demás, por lo que dice la cuenta. */
   did(c: Character, mark: QuestMark): boolean
   /** El cambio que pide ese personaje: marcarla o desmarcarla. */
@@ -69,6 +69,10 @@ export interface Team {
     who?: (saved: Target[]) => string,
     texts?: ChangeTexts,
   ): Promise<Target[]>
+}
+
+/** Lo que la isla del equipo sabe y hace, para la guía de una misión y la página de un logro. */
+export interface Team extends TeamMarks {
   /** Vuelve a pintar «¿Con quién juegas?»: lo que marca la página cambió. */
   repaint(): void
   /** El menú para marcar una misión personaje a personaje, junto a `opener`. */

@@ -10,44 +10,17 @@
 // - La página de un logro (`.lo [data-q]`): su isla (achievement-progress.ts) pinta, y aquí se lee y
 //   se guarda (`setWholeTeam`).
 //
-// Lo del personaje activo está en el progreso del navegador, con la regla de «hecha» de siempre
-// (`isQuestDone`), y solo se escribe al marcar con todo el equipo. Los demás vienen de `GET /api/equipo`
-// y se escriben con `POST /api/progress { profile, entries }`: la entrada de una misión hecha
-// o desmarcada es la de `markQuest`, la misma que envía la sincronización.
+// Lo que hizo cada uno, y cómo se marca por ellos, está en team-progress.ts.
 
-import { showToast } from '@/components/ui/toast'
 import { localStore } from '@/lib/browser-storage/storage'
-import {
-  activeCharacter,
-  onCharacterChange,
-  readCharacters,
-  type Character,
-} from '@/lib/checklists/progress/character'
-import { followProgress } from '@/lib/checklists/progress/follow'
-import { isQuestDone, markQuest } from '@/lib/checklists/progress/quest-done'
-import {
-  isMarkDone,
-  markChange,
-  parseQuestMark,
-  type QuestMark,
-} from '@/lib/checklists/progress/quest-mark'
-import { emptyProgress } from '@/lib/checklists/progress/store'
-import { toEntries, type SyncEntry } from '@/lib/progress-sync/entries'
-import { pushEntries } from '@/lib/progress-sync/transport'
+import { activeCharacter, type Character } from '@/lib/checklists/progress/character'
+import { parseQuestMark, type QuestMark } from '@/lib/checklists/progress/quest-mark'
 
 import { guideWho } from './guide-who'
 import './team.css'
-import { loadTeam } from './team-load'
 import { setWholeTeam } from './quest-team'
-import {
-  CHECK,
-  face,
-  make,
-  type ChangeTexts,
-  type RowMenu,
-  type Target,
-  type Team,
-} from './team-parts'
+import { CHECK, face, make, type RowMenu, type Target, type Team } from './team-parts'
+import { teamProgress } from './team-progress'
 import { teamStrings as s } from './team-strings'
 
 /** Lo que el servidor deja en la página y la isla lee. */
@@ -56,30 +29,14 @@ const MARKED = '.qd[data-qdone], li.lq__item[data-q], .lo [data-q]'
 const MANY = 6
 const SHEET_QUERY = '(min-width: 40rem)'
 const EXIT_MS = 220
-/** Cuántas escrituras salen a la vez: un equipo entero son hasta ocho en el juego. */
-const AT_ONCE = 8
 
 type Filter = 'all' | 'missing' | 'everyone'
 
-/** La misión de una entrada para otro personaje: la de `markQuest`, la que envía la sincronización. */
-function questEntries(change: number[], on: boolean, now: number): SyncEntry[] {
-  let progress = emptyProgress()
-  // Para desmarcar hace falta que exista: así `markQuest` deja la marca de borrado con la hora.
-  if (!on) progress = change.reduce((p, id) => markQuest(p, id, true, now - 1), progress)
-  return toEntries(change.reduce((p, id) => markQuest(p, id, on, now), progress))
-}
-
-type Outcome = 'ok' | 'readonly' | 'failed'
-
-async function post(profile: string, entries: SyncEntry[]): Promise<Outcome> {
-  // La página ya cambió: cambiar de página nada más pulsar no debe cortar la escritura.
-  const { status } = await pushEntries(entries, (url, init) => fetch(url, init), {
-    profile,
-    keepalive: true,
-  })
-  if (status === 'ok') return 'ok'
-  // Lo demás (sin red incluido): el cambio se deshace y se dice.
-  return status === 'read-only' ? 'readonly' : 'failed'
+/** Las misiones de la página, una a una. */
+function pageIds(): number[] {
+  return [...document.querySelectorAll<HTMLElement>(MARKED)].flatMap((node) => [
+    ...parseQuestMark(node.dataset.qdone ?? node.dataset.q ?? '').ids,
+  ])
 }
 
 let started = false
@@ -94,102 +51,19 @@ export function startTeam(): () => void {
   if (!storage) return () => {}
   started = true
 
-  // El control del personaje activo, la sincronización y otra pestaña mueven sus cuentas.
-  const live = followProgress(storage, () => render())
-  let characters = readCharacters(storage)
-  /** Lo que hizo cada personaje (los demás; el activo se lee del navegador). */
-  let team = new Map<string, Set<number>>()
-  /** Si `team` cubre las misiones de la página de ahora. */
-  let ready = false
-  let pageKey = ''
-  let activeKey = ''
-  let ticket = 0
-
-  const me = () => activeCharacter(characters)
-  const others = () =>
-    characters ? characters.list.filter((c) => c.id !== characters!.active) : []
-  const isMe = (c: Character) => c.id === characters?.active
-  const has = (c: Character) => (id: number) =>
-    isMe(c) ? isQuestDone(live.progress, id) : (team.get(c.id)?.has(id) ?? false)
-  const did = (c: Character, mark: QuestMark) => isMarkDone(mark, has(c))
-
-  // El aviso de abajo, con «Deshacer».
-  let hush = () => {}
-  const say = (text: string, undo?: () => void) => {
-    hush = showToast(text, { action: undo && { label: s.undo, run: undo } })
-  }
-
-  // ---------- escribir ----------
-  const setDone = (c: Character, ids: number[], on: boolean) => {
-    const set = team.get(c.id) ?? new Set<number>()
-    for (const id of ids) {
-      if (on) set.add(id)
-      else set.delete(id)
-    }
-    team.set(c.id, set)
-  }
-
-  /** Uno: el activo, en el navegador, que ya lo envía solo; los demás, directos a la cuenta. */
-  const write = ({ c, ids, on }: Target): Outcome | Promise<Outcome> => {
-    if (!isMe(c)) return post(c.id, questEntries(ids, on, Date.now()))
-    const saved = live.update((current, now) =>
-      ids.reduce((progress, id) => markQuest(progress, id, on, now), current),
-    )
-    return saved ? 'ok' : 'failed'
-  }
+  const data = teamProgress(storage, {
+    ids: pageIds,
+    paint: () => render(),
+    switched: () => closePop(false),
+  })
+  const { did, flip, change, others } = data
+  const me = () => activeCharacter(data.characters())
 
   /** A quién se nombra en el aviso: a uno, por su nombre; a varios, como diga `many`. */
   const named =
     (many: RowMenu['many'] = () => s.everyoneElse) =>
     (saved: Target[]) =>
       saved.length === 1 ? saved[0]!.c.name : many(saved.length)
-
-  /**
-   * Marca o desmarca para varios personajes a la vez: la página cambia ya, cada uno se guarda
-   * con su petición, y el que falla vuelve a como estaba y se dice. Qué misiones
-   * cambian en cada uno lo dice markChange, como en el personaje activo. Devuelve los guardados.
-   */
-  const change = async (
-    targets: Target[],
-    quest: string,
-    who = named(),
-    texts: ChangeTexts = s,
-  ): Promise<Target[]> => {
-    // Una lectura que salió antes de este cambio traería lo de antes y lo desharía en pantalla.
-    ticket += 1
-    for (const t of targets) setDone(t.c, t.ids, t.on)
-    const outcomes: Outcome[] = []
-    for (let from = 0; from < targets.length; from += AT_ONCE) {
-      const some = targets.slice(from, from + AT_ONCE).map(write)
-      if (from === 0) render()
-      outcomes.push(...(await Promise.all(some)))
-    }
-    const saved = targets.filter((_, index) => outcomes[index] === 'ok')
-    const lost = targets.findIndex((_, index) => outcomes[index] !== 'ok')
-    for (const t of targets) if (!saved.includes(t)) setDone(t.c, t.ids, !t.on)
-    render()
-    if (lost >= 0) {
-      const { name } = targets[lost]!.c
-      say(outcomes[lost] === 'readonly' ? s.readOnly(name) : s.failed(name))
-      return saved
-    }
-    const [first] = saved
-    if (!first) return saved
-    say(
-      (first.on ? texts.toastDone : texts.toastUndone)(quest, who(saved)),
-      () =>
-        void change(
-          saved.map((t) => ({ ...t, on: !t.on })),
-          quest,
-          who,
-          texts,
-        ),
-    )
-    return saved
-  }
-
-  /** Los cambios que pide un personaje para esta fila: marcarla o desmarcarla. */
-  const flip = (c: Character, mark: QuestMark): Target => ({ c, ...markChange(mark, has(c)) })
 
   /** «Marcar para todos» (los que faltan) o «Desmarcar a todos» (cuando ya la hicieron todos). */
   const everyone = (list: Character[], mark: QuestMark): Target[] => {
@@ -329,7 +203,7 @@ export function startTeam(): () => void {
 
   // ---------- la guía de una misión: «¿Con quién juegas?» ----------
   const whole: Team = { did, flip, change, repaint: () => guide.paint(), menu: openPop }
-  const guide = guideWho(storage, () => characters, whole)
+  const guide = guideWho(storage, data.characters, whole)
 
   // ---------- logros y guías de Dofus: el resumen y las caras de cada fila ----------
   const FILTERS: [Filter, string][] = [
@@ -476,68 +350,17 @@ export function startTeam(): () => void {
   }
 
   function render() {
-    if (others().length === 0 || !ready) return
+    const state = data.state()
+    if (state === 'alone' || state === 'lost') return teardown()
+    // Lo de los demás aún se lee: la página de un logro espera.
+    if (state === 'waiting') return setWholeTeam(undefined)
     guide.paint()
     setWholeTeam(whole)
     for (const list of document.querySelectorAll<HTMLElement>('.lq__list')) paintList(list)
     fillPop()
   }
 
-  // ---------- lo que dice el servidor ----------
-  /** Las misiones de la página, una a una. */
-  const pageIds = () => {
-    const found = new Set<number>()
-    for (const node of document.querySelectorAll<HTMLElement>(MARKED)) {
-      const { ids } = parseQuestMark(node.dataset.qdone ?? node.dataset.q ?? '')
-      for (const id of ids) found.add(id)
-    }
-    return [...found].sort((a, b) => a - b)
-  }
-
-  /** Vuelve a leer lo que hizo el equipo cuando cambia la página o el personaje activo. */
-  const sync = () => {
-    if (others().length === 0) {
-      ready = false
-      pageKey = ''
-      activeKey = ''
-      teardown()
-      return
-    }
-    const all = pageIds()
-    if (all.length === 0) return
-    const page = `${location.pathname}|${all.join(',')}`
-    const active = characters?.active ?? ''
-    if (page === pageKey && active === activeKey) {
-      render()
-      return
-    }
-    // Otra página: lo que había no cubre sus misiones. Otro personaje: lo que había sirve de
-    // inicio y se vuelve a leer.
-    if (page !== pageKey) {
-      ready = false
-      setWholeTeam(undefined)
-    }
-    pageKey = page
-    activeKey = active
-    // Con lo que ya se sabe, pinta ya (si cubre la página); la lectura nueva lo corrige.
-    render()
-    const current = (ticket += 1)
-    void loadTeam(all).then((fresh) => {
-      if (current !== ticket) return
-      if (!fresh) {
-        ready = false
-        pageKey = ''
-        activeKey = ''
-        teardown()
-        return
-      }
-      team = fresh
-      ready = true
-      render()
-    })
-  }
-
-  sync()
+  data.read()
 
   // La navegación del cliente trae páginas nuevas: se mira lo que traen de marcado. Lo que
   // pinta la isla no lleva estos atributos, así que no se llama a sí misma.
@@ -549,28 +372,15 @@ export function startTeam(): () => void {
     queued = true
     requestAnimationFrame(() => {
       queued = false
-      sync()
+      data.read()
     })
   })
   observer.observe(document.body, { childList: true, subtree: true })
 
-  const offCharacter = onCharacterChange(() => {
-    const next = readCharacters(storage)
-    // Volver con atrás avisa aunque no haya cambiado nada.
-    if (JSON.stringify(next) !== JSON.stringify(characters)) closePop(false)
-    characters = next
-    // El nuevo activo trae su progreso al navegador: sus cuentas salen de ahí.
-    live.refresh()
-    sync()
-  })
-
   return () => {
     observer.disconnect()
-    live.stop()
-    offCharacter()
-    ticket += 1
+    data.stop()
     teardown()
-    hush()
     started = false
   }
 }
