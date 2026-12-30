@@ -6,6 +6,29 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ## Sin publicar
 
+## v1.40.0 (2026-12-30)
+
+Un release parcial: funciones, datos y arreglos salen de la rama `release/v1.40.0`. El rediseño que ya está en `main` espera al 2.0.
+
+### Nuevo
+
+- **Checklists:** lo hecho en una checklist sale en las demás solo con Premium. Sin él, cada una guarda lo suyo en `ta-web:progress`, con la clave `<checklist>:<misión>`, desde la fecha de `SHARED_FOR_ALL_UNTIL` (30 de diciembre de 2026, 22:00 UTC). Lo marcado hasta entonces, o mientras se tuvo Premium, sigue hecho en todas ([#869](https://github.com/Dsantiagomj/ta-web/pull/869), [#912](https://github.com/Dsantiagomj/ta-web/pull/912)).
+- **Premium con Ko-fi:** una donación desde 3,99 dólares o euros da 30 días de Premium. El aviso llega a `POST /api/apoyos/kofi` y se une a la cuenta por el código de Suscripción o por el correo. Dos migraciones: la tabla `member_support` y los textos legales. Queda apagado hasta que el servidor tenga `KOFI_WEBHOOK_TOKEN` ([#910](https://github.com/Dsantiagomj/ta-web/pull/910)).
+- **Guías de misión:** con Premium, «Marcar como hecha» está también en la cabecera, en tablet y computador ([#909](https://github.com/Dsantiagomj/ta-web/pull/909)).
+- **Guías de misión:** la cabecera dice «Diaria» o «Semanal». El dato es `quests.repeats`, con su migración, y llega con el siguiente refresco del juego ([#853](https://github.com/Dsantiagomj/ta-web/pull/853)).
+
+### Mejoras
+
+- **Peso:** una página con sesión baja menos JavaScript. Lo que solo usa Premium, los textos de «Encima del juego» y la clave de los pliegues del panel ya no viajan con ella ([#872](https://github.com/Dsantiagomj/ta-web/pull/872), [#891](https://github.com/Dsantiagomj/ta-web/pull/891), [#913](https://github.com/Dsantiagomj/ta-web/pull/913)).
+- **Textos legales:** los términos, la privacidad y las cookies explican las donaciones y lo que cada checklist guarda aparte ([#869](https://github.com/Dsantiagomj/ta-web/pull/869), [#910](https://github.com/Dsantiagomj/ta-web/pull/910)).
+
+### Arreglos
+
+- **Safari:** esconder filas en una lista larga ya no congela la página. La causa era una regla `:has` que miraba `hidden` desde `body` ([#911](https://github.com/Dsantiagomj/ta-web/pull/911)).
+- **Dofus Plateado:** «Misión de clase» se puede marcar y cuenta ([#907](https://github.com/Dsantiagomj/ta-web/pull/907)).
+- **Guías de misión:** las notas de «Lucha» en «Necesitarás» llevan el icono de combate ([#874](https://github.com/Dsantiagomj/ta-web/pull/874)).
+- **Guías de misión:** ni el hueco de tu nota ni «Encima del juego» mueven la página al llegar ([a7b25d1](https://github.com/Dsantiagomj/ta-web/commit/a7b25d168f9263a42696394983842cd4af343a4e)).
+
 ## v1.39.0 (2026-12-29)
 
 Un release parcial: el Almanax sale de la rama `release/v1.39.0`. El resto de lo que ya está en `main` espera al siguiente.
