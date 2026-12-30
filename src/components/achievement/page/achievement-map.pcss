@@ -280,6 +280,24 @@
   paint-order: stroke fill;
 }
 
+/* Con el dedo se toca la figura entera, con sus números, y lleva a la primera de sus misiones: los
+   números sueltos no llegan a 44px y están pegados. */
+@media (pointer: coarse) {
+  .lo .lo-pin__n {
+    pointer-events: none;
+  }
+
+  .lo-pin__f::after {
+    content: '';
+    position: absolute;
+    bottom: -1.5rem;
+    left: 50%;
+    width: max(100%, 2.75rem);
+    height: calc(max(100%, 1.25rem) + 1.5rem);
+    translate: -50% 0;
+  }
+}
+
 /* ---------- la esquina: el Dofus que te llevas ---------- */
 
 .lo__egg {
