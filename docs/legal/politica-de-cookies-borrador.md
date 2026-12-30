@@ -24,7 +24,7 @@
 
 **Approved by the owner on 2026-12-29:** that row no longer says Premium, because the list is for everybody, and it lasts until you delete it or sign out. The migration `20261229_173000_legal_texts_almanax_row` publishes it in the same release, after the one above.
 
-**Added on 2026-12-29, waiting for the owner's review:** the date Premium ended (`ta-web:compartidas-hasta`), a new row. The migration `20261229_210000_legal_texts_shared_until` publishes it with the release that makes sharing between checklists Premium only.
+**Added on 2026-12-29, approved by the owner on 2026-12-30:** the date Premium ended (`ta-web:compartidas-hasta`), a new row. The migration `20261229_210000_legal_texts_shared_until` publishes it with the release that makes sharing between checklists Premium only.
 
 Target: the Payload page with slug `politica-de-cookies`. The controller's name stays as a placeholder here because the repository is public; the published page carries it. Everything below the horizontal rule is the page copy, in Spanish.
 

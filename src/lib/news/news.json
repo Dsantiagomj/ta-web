@@ -1,41 +1,14 @@
 {
-  "next": {
-    "approved": false,
-    "items": [
-      {
-        "icon": "game/mision.webp",
-        "title": "Marca la misión nada más abrir su guía",
-        "text": "«Marcar como hecha» está ahora también arriba, junto al nombre de la misión. Así no tienes que bajar hasta el final de la guía.",
-        "href": "/premium",
-        "link": "Ver Premium",
-        "premium": true
-      },
-      {
-        "icon": "game/dofus/dofus-nebuloso.webp",
-        "title": "Cada checklist guarda lo suyo",
-        "text": "Desde el 30 de diciembre, con la cuenta gratis, lo que marcas en una checklist se queda en esa checklist. Lo que marcaste antes sigue hecho en todas. Con Premium, una misión marcada sale hecha en todas las que la llevan.",
-        "href": "/checklists",
-        "link": "Ver las checklists"
-      }
-    ],
-    "small": [
-      {
-        "text": "Las guías dicen arriba si una misión se repite cada día o cada semana."
-      },
-      {
-        "text": "En la guía del Dofus Plateado, la misión de clase ya se puede marcar."
-      },
-      {
-        "text": "En Safari, buscar en una lista larga ya no deja la página congelada."
-      }
-    ]
-  },
+  "next": null,
   "quiet": [
     {
       "version": "v1.38.1",
       "reason": "Un arreglo pequeño en la lista del Ocre y un cambio interno en las pruebas"
     },
-    { "version": "v1.36.1", "reason": "Un arreglo pequeño en la ventana «Encima del juego»" },
+    {
+      "version": "v1.36.1",
+      "reason": "Un arreglo pequeño en la ventana «Encima del juego»"
+    },
     {
       "version": "v1.33.1",
       "reason": "Un cambio interno en cómo se guardan las páginas, sin nada nuevo a la vista"
@@ -46,6 +19,38 @@
     }
   ],
   "days": [
+    {
+      "date": "2026-12-30",
+      "versions": ["v1.40.0"],
+      "items": [
+        {
+          "icon": "game/mision.webp",
+          "title": "Marca la misión nada más abrir su guía",
+          "text": "«Marcar como hecha» está ahora también arriba, junto al nombre de la misión. Así no tienes que bajar hasta el final de la guía.",
+          "href": "/premium",
+          "link": "Ver Premium",
+          "premium": true
+        },
+        {
+          "icon": "game/dofus/dofus-nebuloso.webp",
+          "title": "Cada checklist guarda lo suyo",
+          "text": "Desde el 30 de diciembre, con la cuenta gratis, lo que marcas en una checklist se queda en esa checklist. Lo que marcaste antes sigue hecho en todas. Con Premium, una misión marcada sale hecha en todas las que la llevan.",
+          "href": "/checklists",
+          "link": "Ver las checklists"
+        }
+      ],
+      "small": [
+        {
+          "text": "Las guías dicen arriba si una misión se repite cada día o cada semana."
+        },
+        {
+          "text": "En la guía del Dofus Plateado, la misión de clase ya se puede marcar."
+        },
+        {
+          "text": "En Safari, buscar en una lista larga ya no deja la página congelada."
+        }
+      ]
+    },
     {
       "date": "2026-12-29",
       "versions": ["v1.39.0"],
@@ -72,7 +77,11 @@
           "link": "Preparar mis ofrendas"
         }
       ],
-      "small": [{ "text": "Con Premium, tu lista de ofrendas también se abre encima del juego." }]
+      "small": [
+        {
+          "text": "Con Premium, tu lista de ofrendas también se abre encima del juego."
+        }
+      ]
     },
     {
       "date": "2026-12-28",
@@ -114,7 +123,9 @@
         {
           "text": "En la lista del Ocre, la vista por región pasa a Premium. La vista por etapa sigue gratis."
         },
-        { "text": "Al restaurar una copia de tu progreso, un reinicio anterior ya no la deshace." }
+        {
+          "text": "Al restaurar una copia de tu progreso, un reinicio anterior ya no la deshace."
+        }
       ]
     },
     {
@@ -178,7 +189,9 @@
         {
           "text": "En la checklist del Dofus Ocre, «Ocultar las que tengo» se queda como lo dejaste."
         },
-        { "text": "En el móvil, el paso abierto de una checklist recupera su banner." },
+        {
+          "text": "En el móvil, el paso abierto de una checklist recupera su banner."
+        },
         {
           "text": "Las checklists encima del juego también enseñan lo que necesitarás.",
           "premium": true
@@ -186,12 +199,16 @@
         {
           "text": "Si vuelves a una página que dejaste abierta y la web cambió, se actualiza sola. Nunca mientras escribes."
         },
-        { "text": "El botón de Ko-fi ya no tapa los formularios para entrar y crear cuenta." },
+        {
+          "text": "El botón de Ko-fi ya no tapa los formularios para entrar y crear cuenta."
+        },
         {
           "text": "La guía encima del juego ya no se bloquea al abrir «Necesitarás».",
           "premium": true
         },
-        { "text": "En la Checklist Silvestre, «Misión de clase» abre su guía." }
+        {
+          "text": "En la Checklist Silvestre, «Misión de clase» abre su guía."
+        }
       ]
     },
     {
@@ -221,21 +238,27 @@
         }
       ],
       "small": [
-        { "text": "Sin Premium, el planificador te enseña una ruta de ejemplo." },
+        {
+          "text": "Sin Premium, el planificador te enseña una ruta de ejemplo."
+        },
         {
           "text": "Tu cuenta se abre en «Resumen», con lo que espera tu respuesta en el tablero, los intercambios y tus guías guardadas."
         },
         {
           "text": "El menú de tu cuenta va por grupos y dice con palabras lo que te espera: «Te respondieron» o «Te toca»."
         },
-        { "text": "La portada enseña también el planificador, los juegos y la comunidad." },
+        {
+          "text": "La portada enseña también el planificador, los juegos y la comunidad."
+        },
         {
           "text": "Los comentarios antiguos de quien aún no tiene personaje aparecen firmados como «Miembro»."
         },
         {
           "text": "La página de Premium dice qué es gratis y qué es Premium en el tablero y en el intercambio de almas."
         },
-        { "text": "Si una página te pide entrar, «Entrar» te dice a dónde vas a volver después." },
+        {
+          "text": "Si una página te pide entrar, «Entrar» te dice a dónde vas a volver después."
+        },
         {
           "text": "Los botones del menú de Dofus quedan siempre a la vista, también en pantallas bajas."
         }
@@ -351,14 +374,18 @@
         {
           "text": "Con el navegador lleno, cerrar sesión, importar tu progreso o cambiar de personaje ya no pierde marcas."
         },
-        { "text": "Las checklists largas abren más rápido." },
+        {
+          "text": "Las checklists largas abren más rápido."
+        },
         {
           "text": "Una misión terminada en otra página o en otro dispositivo sale siempre marcada en tu checklist."
         },
         {
           "text": "Un comentario ya no se pierde si cierras la pestaña justo después de publicarlo."
         },
-        { "text": "Si una dirección no existe, la página te ofrece el buscador." },
+        {
+          "text": "Si una dirección no existe, la página te ofrece el buscador."
+        },
         {
           "text": "Puedes crear muchos más personajes, y la lista tiene buscador.",
           "premium": true
@@ -370,9 +397,15 @@
       "versions": ["v1.25.1", "v1.25.0", "v1.24.2", "v1.24.1", "v1.24.0"],
       "items": [],
       "small": [
-        { "text": "El buscador de una checklist encuentra un paso por el nombre de sus misiones." },
-        { "text": "La checklist ya no da saltos mientras carga." },
-        { "text": "Descargar tus datos o borrar tu cuenta pide un código que te llega al correo." },
+        {
+          "text": "El buscador de una checklist encuentra un paso por el nombre de sus misiones."
+        },
+        {
+          "text": "La checklist ya no da saltos mientras carga."
+        },
+        {
+          "text": "Descargar tus datos o borrar tu cuenta pide un código que te llega al correo."
+        },
         {
           "text": "En la guía encima del juego, las capturas se abren en grande en su propia ventana.",
           "premium": true
@@ -413,9 +446,15 @@
         }
       ],
       "small": [
-        { "text": "El texto de las guías aparece antes." },
-        { "text": "Corregimos varios fallos al guardar el progreso." },
-        { "text": "Corregimos botones, pestañas y nombres largos que no cabían en el móvil." }
+        {
+          "text": "El texto de las guías aparece antes."
+        },
+        {
+          "text": "Corregimos varios fallos al guardar el progreso."
+        },
+        {
+          "text": "Corregimos botones, pestañas y nombres largos que no cabían en el móvil."
+        }
       ]
     },
     {
@@ -446,7 +485,10 @@
         }
       ],
       "small": [
-        { "text": "El planificador te dice qué mazmorras hacer antes de empezar.", "premium": true }
+        {
+          "text": "El planificador te dice qué mazmorras hacer antes de empezar.",
+          "premium": true
+        }
       ]
     },
     {
@@ -508,7 +550,10 @@
         {
           "text": "Los temas Bonta, Brâkmar y Ocre pasan a Premium. Amakna y Arcano siguen gratis."
         },
-        { "text": "Contador de almas repetidas en la checklist del Dofus Ocre.", "premium": true }
+        {
+          "text": "Contador de almas repetidas en la checklist del Dofus Ocre.",
+          "premium": true
+        }
       ]
     },
     {
@@ -516,7 +561,9 @@
       "versions": ["v1.19.0", "v1.18.0", "v1.17.0"],
       "items": [],
       "small": [
-        { "text": "Lo que Torre publica o corrige se ve en la web en menos de un minuto." },
+        {
+          "text": "Lo que Torre publica o corrige se ve en la web en menos de un minuto."
+        },
         {
           "text": "En las checklists, las coordenadas y el nivel de cada misión van en su propia columna."
         }
@@ -530,8 +577,12 @@
         {
           "text": "Las misiones de alineamiento de Bonta y de Brâkmar salen en el panel de su ciudad."
         },
-        { "text": "«Necesitarás» reconoce más objetos y los enseña con su icono." },
-        { "text": "Lo que desmarcas ya no vuelve a aparecer marcado." }
+        {
+          "text": "«Necesitarás» reconoce más objetos y los enseña con su icono."
+        },
+        {
+          "text": "Lo que desmarcas ya no vuelve a aparecer marcado."
+        }
       ]
     },
     {
@@ -539,8 +590,12 @@
       "versions": ["v1.8.1", "v1.8.0", "v1.7.2"],
       "items": [],
       "small": [
-        { "text": "Cada checklist enseña los Dofus que consigues por el camino." },
-        { "text": "El buscador de «Misiones y logros» encuentra todas las misiones y guías." }
+        {
+          "text": "Cada checklist enseña los Dofus que consigues por el camino."
+        },
+        {
+          "text": "El buscador de «Misiones y logros» encuentra todas las misiones y guías."
+        }
       ]
     },
     {
@@ -571,7 +626,9 @@
         {
           "text": "En las checklists, una misión hecha se ve en verde y la puedes deshacer desde el aviso."
         },
-        { "text": "Las páginas y las imágenes cargan más rápido." }
+        {
+          "text": "Las páginas y las imágenes cargan más rápido."
+        }
       ]
     },
     {
@@ -596,7 +653,9 @@
         {
           "text": "En las checklists, cada misión y cada logro llevan su icono y el enlace a su guía."
         },
-        { "text": "En la guía de un Dofus, su ficha se queda a la vista mientras bajas." }
+        {
+          "text": "En la guía de un Dofus, su ficha se queda a la vista mientras bajas."
+        }
       ]
     },
     {
@@ -624,7 +683,11 @@
           "link": "Abrir la checklist"
         }
       ],
-      "small": [{ "text": "Si Torre está en directo, la portada te avisa." }]
+      "small": [
+        {
+          "text": "Si Torre está en directo, la portada te avisa."
+        }
+      ]
     }
   ]
 }
