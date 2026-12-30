@@ -5,9 +5,10 @@
 // pinta con el progreso del navegador, el mismo que usan las checklists.
 //
 // - La guía de una misión: `.qd[data-qdone]`, el botón «Marcar como hecha» del final de la guía
-//   con el personaje activo, la marca «✓ Hecha · personaje» junto al título (`.qhead__done`), la
-//   barra fija del móvil (`.qdock`), que se esconde al llegar al final (`#fin`) o con la misión hecha,
-//   y tu cara en el mapa de la ruta. Si juegas con todo el equipo, lo que dice quest-team.ts.
+//   con el personaje activo, el mismo botón en la cabecera (`.qhead__mark`), la marca «✓ Hecha ·
+//   personaje» junto al título (`.qhead__done`), la barra fija del móvil (`.qdock`), que se esconde al
+//   llegar al final (`#fin`) o con la misión hecha, y tu cara en el mapa de la ruta. Si juegas con
+//   todo el equipo, lo que dice quest-team.ts.
 // - Sus prerrequisitos: `li.row[data-q]` en `.qhead__facts`, la marca de los ya hechos.
 // - El índice de metalogros: `.mt-who`, los logros completos. Va en su propio trozo, que solo
 //   baja esa página (src/components/achievement/metalogros-progress.ts).
@@ -70,9 +71,13 @@ const ofAchievement = (from: Element) => from.closest('.lo') !== null
 
 let started = false
 
+/** Cómo se dice en el aviso de abajo lo que se marcó de una vez. */
+type DoneTexts = Pick<typeof achievementDoneStrings, 'toastDone' | 'toastUndone'>
+
 /** Lo que la isla hace por los trozos que solo baja su página. */
 export interface QuestPage {
-  toggle(mark: QuestMark, name: string): void
+  /** Con `texts`, varias misiones de una vez: volver a tocar quita solo las que marcó. */
+  toggle(mark: QuestMark, name: string, texts?: DoneTexts): void
   /** Lo que marca el botón del final cambió: otra vía del logro. */
   repaint(): void
 }
@@ -109,13 +114,13 @@ export function startQuestDone(): void {
    * Marca o desmarca una fila o una guía (markChange). Una fila de alternativas marca la
    * primera; la que las pide todas, las que falten.
    */
-  const toggle = (mark: QuestMark, name: string, achievement = false) => {
+  const toggle = (mark: QuestMark, name: string, batchTexts?: DoneTexts) => {
     const { on, ids } = markChange(mark, has)
     // Quitar la marca de un logro que se acaba de completar lo deja como estaba.
     const profile = readState(storage).profile
     const of = `${profile} ${mark.ids.join()}`
     const change = !on && batch?.of === of ? batch.ids : ids
-    batch = on && achievement ? { of, ids } : null
+    batch = on && batchTexts ? { of, ids } : null
     live.refresh()
     const before = live.progress
     const all = (current: Progress, now: number) =>
@@ -147,7 +152,7 @@ export function startQuestDone(): void {
       }
       return next
     }
-    const texts = achievement ? achievementDoneStrings : s
+    const texts = batchTexts ?? s
     say(on ? texts.toastDone(name) : texts.toastUndone(name), () => {
       batch = null
       if (readState(storage).profile !== profile) return
@@ -159,7 +164,7 @@ export function startQuestDone(): void {
   const toggleGuide = (mark: QuestMark, from: Element) => {
     const team = questTeam()
     if (team) team.toggle()
-    else toggle(mark, questTitle(from), ofAchievement(from))
+    else toggle(mark, questTitle(from), ofAchievement(from) ? achievementDoneStrings : undefined)
   }
 
   // ---------- lo que el servidor dejó en la página ----------
@@ -182,6 +187,12 @@ export function startQuestDone(): void {
       if (!button || mark.ids.length === 0) continue
       button.disabled = false
       button.addEventListener('click', () => toggleGuide(mark, dock))
+    }
+    for (const top of document.querySelectorAll<HTMLButtonElement>('.qhead__mark:disabled')) {
+      const mark = parseQuestMark(top.dataset.qtop!)
+      if (mark.ids.length === 0) continue
+      top.disabled = false
+      top.addEventListener('click', () => toggleGuide(mark, top))
     }
     watchEnd()
     for (const row of document.querySelectorAll<HTMLElement>('.qhead__facts li.row[data-q]')) {
@@ -251,6 +262,14 @@ export function startQuestDone(): void {
       tag.querySelector('.qhead__done-t')!.textContent = team
         ? team.tag
         : (ofAchievement(tag) ? achievementDoneStrings : s).tag(who?.name ?? null)
+    }
+    for (const top of document.querySelectorAll<HTMLElement>('.qhead__mark')) {
+      top.setAttribute('aria-pressed', String(questDone))
+      top.querySelector('.qhead__mark-t')!.textContent = team
+        ? team.text
+        : questDone
+          ? s.done
+          : s.mark
     }
     for (const dock of document.querySelectorAll<HTMLElement>('.qdock[data-qd]')) {
       const button = dock.querySelector<HTMLButtonElement>('.qdock__done')

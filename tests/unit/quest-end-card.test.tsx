@@ -25,17 +25,20 @@ describe('la cabecera', () => {
     <QuestHeader title="Un hierro" data={data} questId={5} save={{ id: 7 }} />,
   )
 
-  it('ya no lleva «Marcar como hecha»: solo la marca «Hecha», oculta, que lleva al final', () => {
-    expect(header).not.toContain('Marcar como hecha')
+  it('lleva «Marcar como hecha» entre sus botones, y la marca «Hecha», oculta', () => {
+    expect(header).toMatch(/class="qhead__acts">.*<button [^>]*class="qhead__mark" data-qtop="5"/)
+    // El sitio del botón del final sigue siendo uno solo.
     expect(header).not.toContain('data-qdone')
     expect(header).toMatch(/<a [^>]*class="qhead__done"[^>]*>/)
     expect(header).toMatch(/<a [^>]*href="#fin"[^>]*hidden/)
   })
 
-  it('sin misión de DofusDB no hay marca', () => {
-    expect(renderToStaticMarkup(<QuestHeader title="Un hierro" data={data} />)).not.toContain(
-      'qhead__done',
+  it('sin misión de DofusDB no hay nada que marcar', () => {
+    const none = renderToStaticMarkup(
+      <QuestHeader title="Un hierro" data={data} save={{ id: 7 }} />,
     )
+    expect(none).not.toContain('qhead__done')
+    expect(none).not.toContain('qhead__mark')
   })
 })
 

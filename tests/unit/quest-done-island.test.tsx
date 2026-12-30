@@ -2,7 +2,12 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
-import { QuestDock, QuestDoneControl, QuestDoneTag } from '@/components/game/QuestDone'
+import {
+  QuestDock,
+  QuestDoneControl,
+  QuestDoneTag,
+  QuestMarkTop,
+} from '@/components/game/QuestDone'
 import { QuestEnd } from '@/components/game/QuestEnd'
 import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
 import {
@@ -21,6 +26,7 @@ const page = () => {
       <header className="qhead">
         <h1 className="qhead__title">Seis pies</h1>
         <QuestDoneTag />
+        <QuestMarkTop id={5} />
         <div className="qhead__facts">
           <ul>
             <li className="row" data-q="4">
@@ -84,6 +90,27 @@ describe('la guía de una misión', () => {
     expect(readProgress(localStorage).gone?.quests['5']).toBeTypeOf('number')
     expect(button.getAttribute('aria-pressed')).toBe('false')
     expect(button.textContent).toBe('Marcar como hecha')
+  })
+
+  it('el botón de arriba marca lo mismo que el del final, y los dos van a la par', async () => {
+    const top = document.querySelector<HTMLButtonElement>('.qhead__mark')!
+    expect(top.disabled).toBe(true)
+    await start()
+    expect(top.disabled).toBe(false)
+    expect(top.textContent).toBe('Marcar como hecha')
+    expect(top.getAttribute('aria-pressed')).toBe('false')
+
+    top.click()
+    expect(readProgress(localStorage).quests[5]).toMatchObject({ o: 'done' })
+    expect(top.textContent).toBe('Hecha')
+    expect(top.getAttribute('aria-pressed')).toBe('true')
+    expect(guideButton().getAttribute('aria-pressed')).toBe('true')
+    expect(toast()?.textContent).toContain('«Seis pies» hecha')
+
+    guideButton().click()
+    expect(readProgress(localStorage).quests[5]).toBeUndefined()
+    expect(top.textContent).toBe('Marcar como hecha')
+    expect(top.getAttribute('aria-pressed')).toBe('false')
   })
 
   it('marcar no borra lo que otra pestaña guardó, aunque su aviso no haya llegado', async () => {

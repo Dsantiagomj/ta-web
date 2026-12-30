@@ -472,52 +472,54 @@ html[data-member] .qhead__acts {
   }
 }
 
-/* El sitio de «¿Con quién juegas?» (guide-who.css) hasta que llegan sus caras: con Premium y varios
-   personajes, y solo si hay misión que marcar. */
-html[data-premium][data-team]
-  .qhead--guide:has(.qhead__done)
-  .qhead__acts:not(:has(.play-now))::after {
-  content: '';
-  flex: 0 0 17rem;
-  height: 2.875rem;
-}
-
-/* Por debajo de este ancho van siempre en su propia fila, bajo los botones. */
-@media (max-width: 79.99rem) {
+/* En el móvil, el sitio de «¿Con quién juegas?» (guide-who.css) hasta que llegan sus caras, en su propia
+   fila: con Premium y varios personajes, y solo si hay misión que marcar. */
+@media (max-width: 47.99rem) {
   html[data-premium][data-team] .qhead--guide:has(.qhead__done) .qhead__acts {
     min-height: 6.375rem;
-  }
 
-  html[data-premium][data-team]
-    .qhead--guide:has(.qhead__done)
-    .qhead__acts:not(:has(.play-now))::after {
-    flex-basis: 100%;
+    &:not(:has(.play-now))::after {
+      content: '';
+      flex: 0 0 100%;
+      height: 2.875rem;
+    }
   }
 }
 
-/* En el ordenador, con el dibujo de «Encima del juego», las caras solo caben a su lado en una pantalla
-   ancha: por debajo van siempre en la fila siguiente, también antes de llegar. */
-@media (min-width: 48rem) and (max-width: 99.99rem) and (pointer: fine) {
-  html[data-premium][data-team]
-    .qhead--guide:has(.qhead__done)
-    .qhead__acts:has([data-overlay-guide]) {
+/* Desde 48rem, «Marcar como hecha» y con quién se juega van juntos en la fila de abajo: su sitio no
+   depende de cuántos botones haya arriba, ni de que ya hayan llegado. */
+@media (min-width: 48rem) {
+  html[data-premium] .qhead--guide .qhead__acts:has(.qhead__mark) {
     row-gap: 0.3125rem;
-    min-height: 8.5625rem;
-
-    &:not(:has(.play-now))::after {
-      flex-basis: 100%;
-    }
+    align-content: flex-end;
+    min-height: 6.375rem;
 
     /* El salto de línea: sin alto, con medio hueco a cada lado. */
-    &:has(.play-now)::after {
+    &::after {
       content: '';
       flex: 0 0 100%;
       order: 1;
     }
 
+    .qhead__mark,
     .play-now {
       order: 2;
     }
+
+    /* Como en una pantalla ancha (guide-who.css): pide lo justo y crece, así «sin hacer», más largo que
+       «hecha», no la baja de fila. */
+    .play-now {
+      flex: 1 1 17rem;
+      max-width: max-content;
+      margin: 0 0 0 0.5rem;
+      padding: 0 0.5rem;
+    }
+  }
+}
+
+@media (min-width: 48rem) and (pointer: fine) {
+  html[data-premium] .qhead--guide .qhead__acts:has(.qhead__mark):has([data-overlay-guide]) {
+    min-height: 8.5625rem;
   }
 }
 
@@ -525,7 +527,40 @@ html[data-premium][data-team]
   margin: 0;
 }
 
-.qhead__acts :is(.sv-btn, .tb-open) {
+/* «Marcar como hecha»: con Premium y desde 48rem. En el móvil está en su barra (.qdock), y lo que dice
+   si está hecha es la marca bajo el título (.qhead__done); aquí lo dice el botón. */
+.qhead__mark {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  html[data-premium] .qhead__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    /* Lo que ocupa «Marcar como hecha»: al pasar a «Hecha», las caras de al lado no se mueven. */
+    min-width: 14rem;
+    max-width: 100%;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      transform var(--duration-press) var(--ease-out);
+  }
+
+  .qhead__mark:disabled {
+    cursor: progress;
+  }
+
+  .qhead__mark[aria-pressed='true'] {
+    --act-bg: color-mix(in oklab, var(--color-success) 22%, var(--color-bg));
+  }
+
+  .qhead--guide .qhead__done {
+    display: none;
+  }
+}
+
+.qhead__acts :is(.sv-btn, .tb-open, .qhead__mark) {
   --act-bg: color-mix(in srgb, var(--color-bg) 80%, transparent);
   justify-content: center;
   gap: 0.625rem;
@@ -549,7 +584,7 @@ html[data-premium][data-team]
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .qhead__acts :is(.sv-btn, .tb-open):hover {
+  .qhead__acts :is(.sv-btn, .tb-open, .qhead__mark:enabled[aria-pressed='false']):hover {
     --act-bg: var(--color-raised);
   }
 }
@@ -2328,7 +2363,7 @@ html:not([data-premium]) .qdock {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.qd__btn:not(:disabled), .lq-done):active {
+  :is(.qd__btn:not(:disabled), .lq-done, .qhead__mark:enabled):active {
     transform: scale(0.96);
   }
 }
