@@ -21,17 +21,15 @@ const donation = {
 
 describe('el mínimo de un apoyo', () => {
   it.each([
-    [399, 'USD', true],
-    [399, 'EUR', true],
+    [400, 'EUR', true],
     [2000, 'EUR', true],
-    [398, 'USD', false],
-    [398, 'EUR', false],
+    [399, 'EUR', false],
   ])('%i centavos de %s: %s', (cents, currency, expected) => {
     expect(reachesMinimum(cents, currency)).toBe(expected)
   })
 
-  it('en otra moneda no se decide solo', () => {
-    expect(reachesMinimum(500, 'GBP')).toBeNull()
+  it.each(['USD', 'GBP'])('en otra moneda no se decide solo: %s', (currency) => {
+    expect(reachesMinimum(500, currency)).toBeNull()
   })
 })
 

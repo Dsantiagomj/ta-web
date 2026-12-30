@@ -33,7 +33,7 @@ describe('KofiSupport', () => {
   it('dice el mínimo y lo que da, con el código para el mensaje y Ko-fi en otra pestaña', () => {
     const host = support()
     expect(host.querySelector('h2')?.textContent).toBe('Cómo tener Premium')
-    expect(host.textContent).toContain('desde 3,99 dólares o euros, te da 30 días de Premium.')
+    expect(host.textContent).toContain('desde 4 euros, te da 30 días de Premium.')
     expect(host.querySelector('code')?.textContent).toBe('TA-ABCD2345')
     expect(host.querySelector('button')?.getAttribute('aria-label')).toBe('Copiar el código')
     const link = host.querySelector('a')
@@ -79,7 +79,7 @@ describe('/premium con donaciones', () => {
     expect(host.textContent).not.toMatch(/muy pronto|Próximamente/i)
     const card = host.querySelector('.pr__soon')
     expect(card?.querySelector('h2')?.textContent).toBe('Cómo tener Premium')
-    expect(card?.textContent).toContain('desde 3,99 dólares o euros')
+    expect(card?.textContent).toContain('desde 4 euros')
     expect(hrefs(card!)).toEqual(['/cuenta/suscripcion'])
     expect(host.textContent).toContain('¿Premium se renueva solo?')
     expect(host.textContent).not.toContain('¿Cuándo abre Premium?')
