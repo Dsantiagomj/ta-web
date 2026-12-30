@@ -6,6 +6,14 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ## Sin publicar
 
+## v1.40.1 (2026-12-30)
+
+Un release parcial sobre v1.40.0, desde la rama `release/v1.40.1`. El rediseño que ya está en `main` espera al 2.0.
+
+### Arreglos
+
+- **Premium con Ko-fi:** el mínimo que da 30 días de Premium es de 4 euros, el que pone Torre en Ko-fi, y no 3,99 dólares o euros. Lo dicen Suscripción, `/premium`, el panel y los términos, con su migración. Un pago en otra moneda, también en dólares, espera en «Apoyos sin cuenta» ([#921](https://github.com/Dsantiagomj/ta-web/pull/921)).
+
 ## v1.40.0 (2026-12-30)
 
 Un release parcial: funciones, datos y arreglos salen de la rama `release/v1.40.0`. El rediseño que ya está en `main` espera al 2.0.

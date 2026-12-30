@@ -2,6 +2,10 @@
   "next": null,
   "quiet": [
     {
+      "version": "v1.40.1",
+      "reason": "El mínimo en Ko-fi para tener Premium, corregido a 4 euros"
+    },
+    {
       "version": "v1.38.1",
       "reason": "Un arreglo pequeño en la lista del Ocre y un cambio interno en las pruebas"
     },
