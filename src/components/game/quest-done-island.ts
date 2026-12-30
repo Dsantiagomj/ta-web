@@ -5,8 +5,9 @@
 // pinta con el progreso del navegador, el mismo que usan las checklists.
 //
 // - La guía de una misión: `.qd[data-qdone]`, el botón «Marcar como hecha» del final de la guía
-//   con el personaje activo, la marca «✓ Hecha · personaje» junto al título (`.qhead__done`) y la
-//   barra fija del móvil (`.qdock`), que se esconde al llegar al final (`#fin`) o con la misión hecha.
+//   con el personaje activo, el mismo botón en la cabecera (`.qhead__mark`), la marca «✓ Hecha ·
+//   personaje» junto al título (`.qhead__done`) y la barra fija del móvil (`.qdock`), que se esconde
+//   al llegar al final (`#fin`) o con la misión hecha.
 // - Sus prerrequisitos: `li.row[data-q]` en `.qhead__facts`, la marca de los ya hechos.
 // - Un logro y una guía de Dofus: `li.lq__item[data-q]`, un círculo por fila, y «3 de 10
 //   misiones hechas» sobre cada lista.
@@ -144,6 +145,12 @@ export function startQuestDone(): void {
       button.disabled = false
       button.addEventListener('click', () => toggle(mark, questTitle(dock)))
     }
+    for (const top of document.querySelectorAll<HTMLButtonElement>('.qhead__mark:disabled')) {
+      const mark = parseQuestMark(top.dataset.qtop!)
+      if (mark.ids.length === 0) continue
+      top.disabled = false
+      top.addEventListener('click', () => toggle(mark, questTitle(top)))
+    }
     watchEnd()
     for (const row of document.querySelectorAll<HTMLElement>('.qhead__facts li.row[data-q]')) {
       if (row.querySelector('.qd-mini')) continue
@@ -222,6 +229,11 @@ export function startQuestDone(): void {
     for (const tag of document.querySelectorAll<HTMLElement>('.qhead__done')) {
       tag.hidden = !questDone
       tag.querySelector('.qhead__done-t')!.textContent = s.tag(who?.name ?? null)
+    }
+    for (const top of document.querySelectorAll<HTMLElement>('.qhead__mark')) {
+      top.setAttribute('aria-pressed', String(questDone))
+      top.querySelector('.qd__t')!.textContent = questDone ? s.done : s.mark
+      paintWho(top.querySelector<HTMLElement>('.qd__who'))
     }
     for (const dock of document.querySelectorAll<HTMLElement>('.qdock[data-qd]')) {
       const button = dock.querySelector<HTMLButtonElement>('.qdock__done')

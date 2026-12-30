@@ -6,7 +6,7 @@ import { QuestDock, QuestEnd } from '@/components/game/QuestDone'
 import { dockHidden, endReached } from '@/components/game/quest-dock'
 import type { QuestHeaderData } from '@/lib/guides/page'
 
-// Propuesta D (guia-propuesta-d, S1): «Marcar como hecha» sale de la cabecera y va a la tarjeta
+// Propuesta D (guia-propuesta-d, S1): «Marcar como hecha» va en la cabecera y en la tarjeta
 // del final, con un solo mensaje de Premium para quien no lo tiene. La página es ISR: el marcado
 // es el mismo para todos y `html[data-premium]` (CSS) decide qué se ve.
 
@@ -22,17 +22,22 @@ describe('la cabecera', () => {
     <QuestHeader title="Un hierro" data={data} questId={5} save={{ id: 7 }} />,
   )
 
-  it('ya no lleva «Marcar como hecha»: solo la marca «Hecha», oculta, que lleva al final', () => {
-    expect(header).not.toContain('Marcar como hecha')
+  it('lleva «Marcar como hecha» entre sus botones, y la marca «Hecha», oculta', () => {
+    expect(header).toMatch(
+      /class="qhead__updrow">.*<button [^>]*class="qd__btn qhead__mark" data-qtop="5"/,
+    )
+    // El sitio del botón del final sigue siendo uno solo.
     expect(header).not.toContain('data-qdone')
     expect(header).toMatch(/<a [^>]*class="qhead__done"[^>]*>/)
     expect(header).toMatch(/<a [^>]*href="#fin"[^>]*hidden/)
   })
 
-  it('sin misión de DofusDB no hay marca', () => {
-    expect(renderToStaticMarkup(<QuestHeader title="Un hierro" data={data} />)).not.toContain(
-      'qhead__done',
+  it('sin misión de DofusDB no hay nada que marcar', () => {
+    const none = renderToStaticMarkup(
+      <QuestHeader title="Un hierro" data={data} save={{ id: 7 }} />,
     )
+    expect(none).not.toContain('qhead__done')
+    expect(none).not.toContain('qhead__mark')
   })
 })
 

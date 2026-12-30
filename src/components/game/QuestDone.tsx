@@ -65,6 +65,29 @@ export function QuestDoneControl({ id, shared }: GuideQuest) {
 }
 
 /**
+ * «Marcar como hecha» en la cabecera, bajo la fecha y los demás botones, desde 48rem: en el móvil ya
+ * está siempre a mano en su barra (QuestDock). Hace lo mismo que el del final, con el personaje activo
+ * al lado, y como él llega desactivado, solo se ve con Premium y le da vida la isla.
+ */
+export function QuestMarkTop({ id, shared }: GuideQuest) {
+  return (
+    <span className="qhead__markrow">
+      <button
+        type="button"
+        className="qd__btn qhead__mark"
+        data-qtop={guideMark({ id, shared })}
+        aria-pressed="false"
+        disabled
+      >
+        <DoneCheck />
+        <span className="qd__t">{s.mark}</span>
+        <span className="qd__who" hidden />
+      </button>
+    </span>
+  )
+}
+
+/**
  * El final de la guía (propuesta D, DESIGN.md, Quest guide: End card): «¿Terminaste la misión?»,
  * el botón con el personaje activo, el hueco de «Dejar una nota para la próxima vez» (lo llena la
  * isla de las notas) y la siguiente misión, todo en una tarjeta. Es la misma para todo el mundo
@@ -114,7 +137,10 @@ export function QuestDock({ id, shared }: GuideQuest) {
   )
 }
 
-/** «✓ Hecha · Lin» junto al título, con la misión hecha: lleva al final. Lo muestra la isla. */
+/**
+ * «✓ Hecha · Lin» junto al título, con la misión hecha: lleva al final. Lo muestra la isla, y solo se
+ * ve en el móvil: desde 48rem lo dice el botón de la cabecera.
+ */
 export function QuestDoneTag() {
   return (
     <a className="qhead__done" href="#fin" hidden>

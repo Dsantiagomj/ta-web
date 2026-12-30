@@ -294,6 +294,7 @@ export function QuestGuideView({
             views={views}
             compact={compact}
             questId={questId}
+            shared={page.sharedQuests}
             save={{ id: guide.id }}
             overlay={compact ? undefined : { slug: guide.slug }}
             board={compact ? undefined : { slug: guide.slug }}

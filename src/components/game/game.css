@@ -183,6 +183,25 @@
   margin-top: 0;
 }
 
+/* «Marcar como hecha», siempre en su propia fila: su sitio no depende de cuántos botones haya arriba
+   ni de que ya hayan llegado. Solo con Premium y desde 48rem; en el móvil está en su barra (.qdock). */
+.qhead__markrow {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  html[data-premium] .qhead__markrow {
+    display: flex;
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+
+  /* La separación que pone «Buscar gente» (board-button.css), ya antes de que llegue. */
+  html[data-premium] .qhead__updrow {
+    row-gap: 0.875rem;
+  }
+}
+
 /* El hueco no ocupa caja: el botón y, debajo, la nota del aviso (PREM-13) son piezas de la
    fila. Vacío, no pinta nada. */
 .qhead__save {
@@ -2296,6 +2315,13 @@ html:not([data-premium]) .qdock {
 
 .qhead__done[hidden] {
   display: none;
+}
+
+/* Desde 48rem lo dice «Marcar como hecha», en la misma cabecera. */
+@media (min-width: 48rem) {
+  .qhead__done {
+    display: none;
+  }
 }
 
 .qhead__done svg {
