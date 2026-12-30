@@ -391,6 +391,41 @@ describe('las misiones que Torre escribe para un logro', () => {
     const torre = (await readDofusList(payload)).find((doc) => doc.slug === 'prueba-dq-torre')!
     expect((await readDofusQuestRows(payload)).get(torre.id)).toEqual([[929103]])
   })
+
+  it('una fila con una guía sin misión es la de su nombre en la página del logro', async () => {
+    // Como «Misión de clase», que enlaza la página con la lista de todas.
+    const list = await payload.create({
+      collection: 'quest-guides',
+      data: { title: 'El héroe', slug: 'prueba-dq-heroes', _status: 'published' },
+    })
+    const guide = await payload.create({
+      collection: 'dofus-guides',
+      data: {
+        level: 60,
+        _status: 'published',
+        name: 'Dofus con una lista de misiones',
+        slug: 'prueba-dq-heroico',
+        order: 4,
+        state: 'published',
+        parts: [
+          {
+            blockType: 'dofusAchievement',
+            achievement: ids.page,
+            pageQuests: false,
+            ownQuests: [{ title: 'El héroe', guides: [list.id] }],
+          },
+        ],
+      },
+    })
+    expect((await readDofusQuestRows(payload)).get(guide.id)).toEqual([[929102]])
+    const data = (await readDofusGuide(payload, 'prueba-dq-heroico'))!
+    const [stop] = dofusGuideView({ ...data, siteUrl: 'https://ta.test' }).stops
+    expect(stop!.quests).toMatchObject([
+      { title: 'El héroe', href: '/prueba-dq-heroes', questIds: [929102] },
+    ])
+    await payload.delete({ collection: 'dofus-guides', id: guide.id })
+    await payload.delete({ collection: 'quest-guides', id: list.id })
+  })
 })
 
 describe('la checklist de la guía', () => {
