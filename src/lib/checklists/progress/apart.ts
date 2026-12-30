@@ -8,7 +8,7 @@
 // en una deja su marca de borrado con la misma clave, y solo la mira esa checklist.
 import type { ChecklistModel } from './engine'
 import type { ProgressChange } from './follow'
-import { staysOff } from './shared-until'
+import { offAt, staysOff } from './shared-until'
 import { emptyGone, ownEntry, putEntry, type Progress } from './store'
 
 /** Lo que la checklist `id` ve del progreso. Con Premium, todo, tal cual. */
@@ -60,10 +60,8 @@ export function apart(m: ChecklistModel, until: () => number, change: ProgressCh
       const gone = { ...(p.gone ?? emptyGone()).quests }
       for (const [id, at] of Object.entries(next.gone.quests)) {
         if (at === ownEntry(view.gone?.quests, id)) continue
-        // Siempre después de la compartida, aunque la marcara un aparato con el reloj adelantado, y por
-        // más de un milisegundo, que es lo que deja juntarla (`staysOff`).
-        const shared = ownEntry(p.quests, id)?.at ?? 0
-        putEntry(gone, `${m.id}:${id}`, Math.max(at, shared + 2))
+        const shared = ownEntry(p.quests, id)
+        putEntry(gone, `${m.id}:${id}`, shared ? offAt(at, shared.at, until()) : at)
       }
       const goneSteps = { ...(p.gone ?? emptyGone()).steps }
       for (const [id, at] of Object.entries(next.gone.steps)) {

@@ -1,7 +1,7 @@
 // Lo que hace falta con lo que cada checklist guardó aparte (apart.ts) al tener Premium y al restaurar
 // una copia. En su archivo para que no baje con la página de una checklist, justa de su presupuesto de
 // JavaScript.
-import { staysOff } from './shared-until'
+import { offAt, staysOff } from './shared-until'
 import { forget, ownEntry, putEntry, type Progress, type QuestEntry } from './store'
 
 const reach = ({ o }: QuestEntry) => (o === 'done' ? Number.MAX_SAFE_INTEGER : o)
@@ -15,12 +15,15 @@ const reach = ({ o }: QuestEntry) => (o === 'done' ? Number.MAX_SAFE_INTEGER : o
  * Nada lleva la hora de ahora: cada aparato junta lo suyo cuando se abre, y uno atrasado le ganaría a
  * lo que ya se desmarcó con Premium en otro. Lo juntado conserva la hora de su marca, que comparte con
  * su paso, y lo que se retira deja la suya más uno: salga de donde salga, da lo mismo.
+ *
+ * `kept`: lo de hasta esa hora puede no estar en la cuenta porque se eligió no subirlo. Lo que sale de
+ * ahí no la pasa, que es lo que lo haría subir (`captureUnsent`).
  */
-export function joinAll(p: Progress): Progress {
+export function joinAll(p: Progress, kept = -1): Progress {
   const next: Progress = { ...p, quests: { ...p.quests } }
   const retire = (key: string, { at }: QuestEntry) => {
     delete next.quests[key]
-    forget(next, 'quests', [key], at + 1)
+    forget(next, 'quests', [key], at > kept ? at + 1 : Math.min(at + 1, kept))
   }
   for (const [key, at] of Object.entries(p.gone?.quests ?? {})) {
     const [c, id] = key.split(':')
@@ -41,7 +44,7 @@ export function joinAll(p: Progress): Progress {
     const best = all.reduce((a, b) => ((reach(b) - reach(a) || b.at - a.at) > 0 ? b : a))
     // Una que llegó menos lejos no puede ganarle por más nueva al mezclar con otro aparato.
     const less = Math.max(...all.filter((entry) => reach(entry) < reach(best)).map(({ at }) => at))
-    const at = less >= best.at ? less + 1 : best.at
+    const at = less >= best.at && best.at > kept ? less + 1 : best.at
     // Quitada con Premium después de esas marcas: sigue quitada.
     if ((ownEntry(p.gone?.quests, id) ?? 0) <= at) putEntry(next.quests, id, { ...best, at })
   }
@@ -68,8 +71,7 @@ export function keepApart(restored: Progress, backup: Progress, until: number): 
     const was = ownEntry(backup.quests, id)
     const now = ownEntry(restored.quests, id)
     if (was && now && staysOff(at, was.at, until) && !ownEntry(restored.quests, key)) {
-      // Más de un milisegundo después, o parecería lo que deja juntarla.
-      forget(next, 'quests', [key], Math.max(at, now.at + 2))
+      forget(next, 'quests', [key], offAt(at, now.at, until))
     }
   }
   return next

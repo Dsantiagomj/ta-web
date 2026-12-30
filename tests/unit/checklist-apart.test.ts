@@ -207,6 +207,15 @@ describe('lo compartido antes', () => {
     }
   })
 
+  it('desmarcarlo vale con un reloj que aún no ha llegado al final de Premium', () => {
+    const end = SHARED_FOR_ALL_UNTIL + 10_000
+    const both = quest(seven, 10, true)(emptyProgress(), end - 5000)
+    const p = inside(both, seven, quest(seven, 10, false), end - 4999, end)
+    expect([done(p, seven, 10, end), done(p, eight, 10, end)]).toEqual([false, true])
+    const again = inside(p, seven, quest(seven, 10, true), end - 4000, end)
+    expect(done(again, seven, 10, end)).toBe(true)
+  })
+
   it('desmarcar un paso no desmarca el de la otra checklist', () => {
     const both = markFinishedSteps(setStep(emptyProgress(), seven, 0, true, CUT), eight, CUT)
     const p = inside(both, eight, step(eight, false), T)
