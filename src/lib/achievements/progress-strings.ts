@@ -34,6 +34,23 @@ export const achievementProgressStrings = {
       : done === 0
         ? 'Ninguno completo por todos'
         : `${done} de ${total} completos por todos`,
+  /** Alineamiento: lo que lleva de la ciudad elegida. */
+  city: (who: string | null, done: number, total: number) =>
+    done === 0
+      ? `${who ? `${who} no ha empezado` : 'Sin empezar'}`
+      : done === total
+        ? `${who ? `${who} hizo` : 'Hiciste'} todas sus misiones`
+        : `${who ? `${who} lleva` : 'Llevas'} ${done} de ${total} misiones`,
+  cityTeam: (done: number, total: number) =>
+    done === 0
+      ? 'Ninguna misión hecha por todos'
+      : done === total
+        ? 'Todos hicieron todas sus misiones'
+        : `${done} de ${total} misiones hechas por todos`,
+  /** Lo que falta de un rango en su ciudad. */
+  cityLeft: (left: number, total: number) =>
+    left === 1 ? `Te falta 1 de ${total} misiones` : `Te faltan ${left} de ${total} misiones`,
+  cityDone: 'Completo',
   /** En la lista de zonas, junto a cuántos logros tiene. */
   zoneRow: (done: number, total: number) =>
     done === total ? 'Completa' : `${done} de ${total} completos`,
