@@ -5,6 +5,7 @@
 import { smoothUpdate } from '@/components/ui/view-transition'
 import { zoneForHash } from '@/lib/achievements/metalogros-anchor'
 
+import { pickCity } from './metalogros-cities'
 import type { ZoneMap } from './metalogros-map'
 
 const WIDE = '(min-width: 64rem)'
@@ -238,7 +239,7 @@ export function zones(
   }
 }
 
-/** Al volver de un logro, su fila: queda a la vista y un momento encendida. */
+/** Al volver de un logro o de una misión de alineamiento, su fila: queda a la vista y un momento encendida. */
 function backFrom(section: HTMLElement, referrer: string): HTMLElement | null {
   let from: URL
   try {
@@ -247,8 +248,14 @@ function backFrom(section: HTMLElement, referrer: string): HTMLElement | null {
     return null
   }
   if (from.origin !== location.origin) return null
-  const link = [...section.querySelectorAll<HTMLAnchorElement>('.wm-goal > a')].find(
+  const link = [...section.querySelectorAll<HTMLAnchorElement>('.wm-goal > a, .wm-quests a')].find(
     (a) => a.pathname === from.pathname,
   )
-  return link?.closest<HTMLElement>('.wm-goal') ?? null
+  const goal = link?.closest<HTMLElement>('.wm-goal') ?? null
+  // El de alineamiento, desplegado, y si se vuelve de una de sus misiones, con su ciudad.
+  goal?.querySelector('details')?.toggleAttribute('open', true)
+  if (link?.closest('li') !== goal) {
+    pickCity(section, link?.closest<HTMLElement>('[data-of]')?.dataset.of)
+  }
+  return goal
 }

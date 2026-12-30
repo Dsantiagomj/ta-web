@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { cities } from '@/components/achievement/metalogros-cities'
 import { find, type Find } from '@/components/achievement/metalogros-find'
 import type { ZoneMap } from '@/components/achievement/metalogros-map'
 import { zones as startZones, type Zones } from '@/components/achievement/metalogros-zones'
@@ -15,6 +16,16 @@ import { achievement, indexMarkup, pending, zone } from './metalogros-fixture'
 const frigost = Array.from({ length: 9 }, (_, i) =>
   achievement(`Hielo ${i}`, { levels: i < 6 ? [60, 90] : [120, 150] }),
 )
+const ranks = Array.from({ length: 10 }, (_, i) =>
+  achievement(`Rango ${i}`, {
+    levels: [60, 90],
+    cities: (['bonta', 'brakmar'] as const).map((city) => ({
+      city,
+      meta: 'Misiones 1 a 10',
+      quests: [{ number: 1, title: `De ${city} ${i}`, href: `/${city}-${i}` }],
+    })),
+  }),
+)
 const view = [
   zone('Astrub', [
     achievement('Un ciudadano modelo', { levels: [15, 25] }),
@@ -24,6 +35,7 @@ const view = [
   zone('Frigost', frigost),
   zone('Cania', [achievement('Caniablanca', { levels: [160, 170] })], { aliases: ['caniia'] }),
 ]
+const alignment = [zone('Alineamiento', ranks, { cities: true })]
 const search: IndexSearchData = {
   z: [
     ['Astrub', 'astrub', '3 logros'],
@@ -51,6 +63,7 @@ const map = {
   close: vi.fn(),
   light: vi.fn(),
   stops: vi.fn(),
+  city: vi.fn(),
   follow: vi.fn(),
   fade: vi.fn(),
   start: vi.fn(),
@@ -58,12 +71,14 @@ const map = {
 } satisfies ZoneMap
 let finder: Find
 let opened: Zones
+let stopCities = () => {}
 
-function start(hash = '') {
+function start(hash = '', list = view) {
   history.replaceState(null, '', `/metalogros${hash}`)
-  document.body.innerHTML = indexMarkup(view, search)
+  document.body.innerHTML = indexMarkup(list, search)
   const root = $('.wm')
   finder = find(root, map)
+  stopCities = cities(root, map)
   opened = startZones(root, map, {
     changed: finder.zone,
     searching: () => finder.searching,
@@ -88,6 +103,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   opened.stop()
+  stopCities()
   finder.stop()
   vi.unstubAllGlobals()
   document.body.innerHTML = ''
@@ -229,6 +245,42 @@ describe('el nivel', () => {
     start('#frigost')
     expect(names('#frigost .wm-goal')).toEqual(['Hielo 6', 'Hielo 7', 'Hielo 8'])
     expect($('[data-back]').textContent).toContain('Hielo 7')
+    vi.restoreAllMocks()
+  })
+})
+
+describe('Alineamiento', () => {
+  const chosen = () => $<HTMLInputElement>('.wm-cities input:checked').value
+  const CITY = 'ta-web:metalogros-ciudad'
+
+  it('el mapa va a la ciudad que se elige, con quien la representa', () => {
+    start('#alineamiento', alignment)
+    expect(map.city).toHaveBeenLastCalledWith('bonta', '/img/metalogros/figura-bonta.webp')
+    $('.wm-cities input[value="brakmar"]').click()
+    expect(map.city).toHaveBeenLastCalledWith('brakmar', '/img/metalogros/figura-brakmar.webp')
+  })
+
+  it('vuelve a la que se eligió en esta visita', () => {
+    sessionStorage.setItem(CITY, 'brakmar')
+    start('#alineamiento', alignment)
+    expect(chosen()).toBe('brakmar')
+    expect(map.city).toHaveBeenLastCalledWith('brakmar', expect.any(String))
+  })
+
+  it('son rangos en orden: ni buscador ni nivel, y elegir ciudad no filtra nada', () => {
+    start('#alineamiento', alignment)
+    expect(document.querySelector('.wm-zone[data-on] .wm-search')).toBeNull()
+    $('.wm-cities input[value="brakmar"]').click()
+    expect(sessionStorage.getItem('ta-web:metalogros-nivel')).toBeNull()
+    expect(names('.wm-zone[data-on] .wm-goal')).toHaveLength(10)
+  })
+
+  it('al volver de una misión, su rango desplegado y su ciudad', () => {
+    vi.spyOn(document, 'referrer', 'get').mockReturnValue(`${location.origin}/brakmar-4`)
+    start('#alineamiento', alignment)
+    expect($('[data-back]').textContent).toContain('Rango 4')
+    expect($<HTMLDetailsElement>('[data-back] details').open).toBe(true)
+    expect(chosen()).toBe('brakmar')
     vi.restoreAllMocks()
   })
 })
