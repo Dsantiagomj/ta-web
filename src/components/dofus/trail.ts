@@ -2,6 +2,9 @@
 // está al lado, termina en él (DofusScene); en su guía, por los pies de quien da cada misión
 // (path-island.ts). Geometría pura.
 
+/** Lo que se lleva andado cambió (path-progress.ts): la guía vuelve a dibujar su camino. */
+export const WALKED_EVENT = 'dofus-walked'
+
 export type Point = readonly [x: number, y: number]
 
 /** Un punto del trazo; con `jump` empieza un tramo nuevo, sin raya hasta él. */

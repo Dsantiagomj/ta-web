@@ -72,7 +72,12 @@ test('con Premium, marcar en la guía sale hecha en la checklist, el logro y los
   )
   await expect(page.locator('.lo-quest[data-next]')).toContainText(seedGuide.prerequisite.title)
 
-  // La tarjeta del Dofus Ocre en el índice.
+  // La guía del Dofus Ocre y su tarjeta en el índice.
+  await page.goto(`/${seedDofus.ocre.slug}`)
+  await expect(page.locator('.dquest[data-done]').first()).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: /^Juegas con Lin, \d+ de \d+ misiones/ }),
+  ).toBeVisible()
   await page.goto('/guias-dofus')
   const card = page.locator('.dgal__cell[data-q]', { hasText: seedDofus.ocre.name })
   await expect(card.locator('.dgal__done')).toHaveAttribute(
