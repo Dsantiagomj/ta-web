@@ -22,7 +22,10 @@ export type SummaryGroup = {
   checklist: { slug: string; name: string }
   /** Con quién va, sin quien mira. */
   others: string[]
-  /** Por qué paso va quien mira; `null` si los hizo todos o la checklist no va por pasos. */
+  /**
+   * Por qué paso va quien mira. `null` sin Premium (como en las aventuras, no le llega), si los
+   * hizo todos o si la checklist no va por pasos.
+   */
   step: number | null
 }
 
@@ -30,7 +33,7 @@ export type MemberSummary = Awaited<ReturnType<typeof readMemberSummary>>
 
 async function groupsFor(
   db: Drizzle,
-  memberId: string,
+  { memberId, premium }: { memberId: string; premium: boolean },
   now: Date,
   checklistOf: (id: number) => Promise<ChecklistInfo | null>,
 ): Promise<SummaryGroup[]> {
@@ -51,7 +54,7 @@ async function groupsFor(
           id: groupId,
           checklist: { slug, name },
           others: group.members.filter((one) => !one.you).map((one) => one.name),
-          step: next < 0 ? null : next + 1,
+          step: premium && next >= 0 ? next + 1 : null,
         },
       ]
     }),
@@ -89,7 +92,7 @@ export async function readMemberSummary(
           unseenTrades(db, memberId, now),
         ]).then(([{ trades: list }, news]) => ({ trades: list, news }))
       : null,
-    groupsFor(db, memberId, now, checklistOf),
+    groupsFor(db, viewer, now, checklistOf),
     // Guardar es de Premium: sin él, la tarjeta enseña su candado.
     premium ? listSavedGuides(db, viewer, guidesOf) : [],
   ])
