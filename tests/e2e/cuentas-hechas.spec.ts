@@ -40,19 +40,28 @@ test('con Premium, marcar en la guía sale hecha en la checklist, el logro y los
 
   await page.goto(GUIDE)
   await expect(page.getByText(LOCK_GUIDE)).toBeHidden()
-  // «Marcar como hecha» vive en el final de la guía, no en la cabecera.
-  await expect(page.locator('header.qhead').getByRole('button', { name: /Marcar/ })).toHaveCount(0)
+  // «Marcar como hecha» está arriba y al final, y los dos van a la par.
+  const top = page.locator('header.qhead .qhead__mark')
+  await expect(top).toHaveText('Marcar como hecha')
   await expect(page.locator('#fin').getByRole('button', { name: /Marcar/ })).toBeVisible()
-  await expect(page.locator('.qhead__done')).toBeHidden()
+  // Marcar no mueve lo que hay debajo.
+  const facts = () =>
+    page.locator('.qhead__facts').evaluate((el) => el.getBoundingClientRect().top + scrollY)
+  await expect(top).toBeEnabled()
+  const before = await facts()
+  await top.click()
+  await expect(top).toHaveText('Hecha')
+  expect(await facts()).toBe(before)
+  await expect(unmarkButton(page)).toHaveAttribute('aria-pressed', 'true')
+  await top.click()
+  await expect(markButton(page)).toHaveAttribute('aria-pressed', 'false')
   await markButton(page).click()
   await expect(unmarkButton(page)).toHaveAttribute('aria-pressed', 'true')
   await expect(unmarkButton(page)).toContainText('Hecha')
   await expect(
     page.getByText('Sale hecha también en tus checklists, logros y guías de Dofus.'),
   ).toBeVisible()
-  // La marca «✓ Hecha» bajo el título lleva al final de la guía.
-  await expect(page.locator('.qhead__done')).toBeVisible()
-  await expect(page.locator('.qhead__done')).toHaveAttribute('href', '#fin')
+  await expect(top).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('status').filter({ hasText: '«Seis pies' })).toContainText('hecha')
   // La misma entrada que escriben las checklists, sin paso: hecha en todas.
   expect((await stored(page)).quests[QUEST_ID]).toMatchObject({ o: 'done' })
@@ -144,6 +153,7 @@ test('con cuenta gratis, el candado va en la guía de misión; en la de un Dofus
   const { context, page } = await signedInBrowser(playwright, browser)
   await page.goto(GUIDE)
   await expect(page.locator('.qd__btn--on')).toBeHidden()
+  await expect(page.locator('.qhead__mark')).toBeHidden()
   // Un solo mensaje, bajo el final de la guía, y ningún candado más.
   await expect(page.getByText(LOCK_GUIDE)).toBeVisible()
   await expect(
@@ -218,6 +228,7 @@ test('con Premium en el móvil: la barra marca, se esconde en el final y con la 
   await page.setViewportSize({ width: 390, height: 800 })
   await page.goto(GUIDE)
   await expect(dock(page)).toBeVisible()
+  await expect(page.locator('.qhead__mark')).toBeHidden()
   await expect(dock(page).getByRole('link', { name: 'Ir al final' })).toHaveAttribute(
     'href',
     '#fin',
@@ -233,10 +244,15 @@ test('con Premium en el móvil: la barra marca, se esconde en el final y con la 
   await dock(page).getByRole('button', { name: 'Marcar la misión como hecha' }).click()
   expect((await stored(page)).quests[QUEST_ID]).toMatchObject({ o: 'done' })
   await expect(dock(page)).toBeHidden()
+  // La marca «✓ Hecha» bajo el título lleva al final de la guía.
   await expect(page.locator('.qhead__done')).toBeVisible()
+  await expect(page.locator('.qhead__done')).toHaveAttribute('href', '#fin')
 
+  // En el ordenador lo dice el botón de la cabecera.
   await page.setViewportSize({ width: 1280, height: 800 })
   await expect(dock(page)).toBeHidden()
+  await expect(page.locator('.qhead__done')).toBeHidden()
+  await expect(page.locator('.qhead__mark')).toHaveText('Hecha')
   await context.close()
 })
 

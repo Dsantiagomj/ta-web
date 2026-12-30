@@ -2,7 +2,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { QuestDock, QuestDoneTag } from '@/components/game/QuestDone'
+import { QuestDock, QuestDoneTag, QuestMarkTop } from '@/components/game/QuestDone'
 import { QuestEnd } from '@/components/game/QuestEnd'
 import {
   PICK_CHARACTER_EVENT,
@@ -107,7 +107,9 @@ beforeEach(() => {
       <header className="qhead qhead--guide">
         <h1 className="qhead__title">Seis pies</h1>
         <QuestDoneTag />
-        <div className="qhead__acts" />
+        <div className="qhead__acts">
+          <QuestMarkTop id={5} />
+        </div>
       </header>
       <span className="qroute__you">
         {/* eslint-disable-next-line @next/next/no-img-element -- el marcador del mapa */}
@@ -247,6 +249,8 @@ describe('con todo el equipo', () => {
     expect(readCharacters(localStorage)!.active).toBe('lin')
     expect(says()).toEqual(['Faltan 2', 'Tal Kasha'])
     expect(button().querySelector('.qd__t')!.textContent).toBe('Marcar para los que faltan')
+    const top = document.querySelector<HTMLButtonElement>('.qhead__mark')!
+    expect(top.textContent).toBe('Marcar para los que faltan')
     expect(document.querySelectorAll('.qd__who img')).toHaveLength(2)
     expect(row().querySelector('.tm-row__lbl')!.textContent).toBe('Tu equipo en Tal Kasha')
     expect(pills().map((b) => b.textContent)).toEqual(['Lin', 'Sol', 'Kairo'])
@@ -258,6 +262,8 @@ describe('con todo el equipo', () => {
     expect(posts.map((p) => p.profile)).toEqual(['sol'])
     expect(says()).toEqual(['Todos la hicieron', 'Tal Kasha'])
     expect(button().getAttribute('aria-pressed')).toBe('true')
+    expect(top.textContent).toBe('Hecha por todo el equipo')
+    expect(top.getAttribute('aria-pressed')).toBe('true')
     expect(document.querySelector('.qhead__done')!.textContent).toBe('Hecha por todo el equipo')
 
     button().click()

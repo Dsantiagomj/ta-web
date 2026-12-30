@@ -200,16 +200,26 @@ test('Premium: la fila de botones de la guía, en orden y sin empujar lo de abaj
   release()
 
   const buttons = page.locator('.qhead__acts button')
-  await expect(buttons).toHaveText([/^Encima del juego/, 'Guardar', 'Buscar gente'])
+  await expect(buttons).toHaveText([
+    /^Encima del juego/,
+    'Guardar',
+    'Buscar gente',
+    'Marcar como hecha',
+  ])
   expect(Math.abs((await facts.boundingBox())!.y - before)).toBeLessThan(1)
-  const boxes = await Promise.all((await buttons.all()).map(async (b) => (await b.boundingBox())!))
+  const all = await Promise.all((await buttons.all()).map(async (b) => (await b.boundingBox())!))
+  const boxes = all.slice(0, 3)
   // En la misma fila: el primero, con su dibujo, es más alto, y los otros van a su media altura.
   const middle = (box: { y: number; height: number }) => box.y + box.height / 2
   for (const box of boxes) expect(Math.abs(middle(box) - middle(boxes[0]!))).toBeLessThan(4)
+  // «Marcar como hecha», debajo, en su propia fila.
+  expect(all[3]!.y).toBeGreaterThanOrEqual(boxes[0]!.y + boxes[0]!.height)
+  expect(Math.abs(all[3]!.x - boxes[0]!.x)).toBeLessThan(1)
 
   // En el móvil no hay ventana encima del juego: los otros dos se reparten el ancho.
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(buttons.first()).toBeHidden()
+  await expect(buttons.nth(3)).toBeHidden()
   const [save, board] = await Promise.all(
     [1, 2].map(async (i) => (await buttons.nth(i).boundingBox())!),
   )

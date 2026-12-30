@@ -60,6 +60,26 @@ export function DoneControl({
 }
 
 /**
+ * «Marcar como hecha» en la cabecera, bajo los demás botones, desde 48rem: en el móvil ya está siempre a
+ * mano en su barra (QuestDock). Hace lo mismo que el del final, y como él llega desactivado, solo se
+ * ve con Premium y le da vida la isla. Con quién se marca lo dicen las caras de al lado.
+ */
+export function QuestMarkTop({ id, shared }: GuideQuest) {
+  return (
+    <button
+      type="button"
+      className="qhead__mark"
+      data-qtop={guideMark({ id, shared })}
+      aria-pressed="false"
+      disabled
+    >
+      <DoneCheck />
+      <span className="qhead__mark-t">{s.mark}</span>
+    </button>
+  )
+}
+
+/**
  * La barra fija del móvil (< 48rem), solo Premium: «Marcar hecha» con el personaje y «Ir al
  * final». La isla la esconde mientras se ve el final de la guía y cuando la misión ya está hecha.
  */
@@ -78,7 +98,10 @@ export function QuestDock({ id, shared }: GuideQuest) {
   )
 }
 
-/** «✓ Hecha · Lin» junto al título, con la misión hecha: lleva al final. Lo muestra la isla. */
+/**
+ * «✓ Hecha · Lin» junto al título, con la misión hecha: lleva al final. Lo muestra la isla. En la guía
+ * de una misión, solo en el móvil: desde 48rem lo dice el botón de la cabecera.
+ */
 export function QuestDoneTag() {
   return (
     <a className="qhead__done" href="#fin" hidden>
