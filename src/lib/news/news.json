@@ -1,5 +1,35 @@
 {
-  "next": null,
+  "next": {
+    "approved": false,
+    "items": [
+      {
+        "icon": "game/mision.webp",
+        "title": "Marca la misión nada más abrir su guía",
+        "text": "«Marcar como hecha» está ahora también arriba, junto al nombre de la misión. Así no tienes que bajar hasta el final de la guía.",
+        "href": "/premium",
+        "link": "Ver Premium",
+        "premium": true
+      },
+      {
+        "icon": "game/dofus/dofus-nebuloso.webp",
+        "title": "Cada checklist guarda lo suyo",
+        "text": "Desde el 1 de enero, con la cuenta gratis, lo que marcas en una checklist se queda en esa checklist. Lo que marques antes sigue hecho en todas. Con Premium, una misión marcada sale hecha en todas las que la llevan.",
+        "href": "/checklists",
+        "link": "Ver las checklists"
+      }
+    ],
+    "small": [
+      {
+        "text": "Las guías dicen arriba si una misión se repite cada día o cada semana."
+      },
+      {
+        "text": "En la guía del Dofus Plateado, la misión de clase ya se puede marcar."
+      },
+      {
+        "text": "En Safari, buscar en una lista larga ya no deja la página congelada."
+      }
+    ]
+  },
   "quiet": [
     {
       "version": "v1.38.1",
