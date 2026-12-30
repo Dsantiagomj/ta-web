@@ -182,8 +182,11 @@ function EggRow({
             tabIndex={index === pick ? 0 : -1}
             onClick={() => onPick(index)}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- huevo ya convertido */}
-            {egg && <img src={egg} width={128} height={128} alt="" />}
+            {/* El elegido crece y sobresale de su botón a propósito: la maquetación no lo cuenta. */}
+            {egg && (
+              // eslint-disable-next-line @next/next/no-img-element -- huevo ya convertido
+              <img src={egg} width={128} height={128} alt="" data-layout-lint-ignore="" />
+            )}
           </button>
         ))}
       </div>
