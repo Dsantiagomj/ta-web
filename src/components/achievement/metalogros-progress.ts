@@ -8,6 +8,7 @@
 // El botón «Juegas con …» vive en `.mt-who` y se muda a la cabecera de la zona que se abra
 // (metalogros-zones.ts la marca con `data-open`). Pinta la lista de zonas, el mapa y cada logro.
 
+import { classPick, type ClassPick } from './metalogros-class'
 import { cityProgress, type CityProgress, type Progress } from './metalogros-city-progress'
 import { achievementDoneStrings } from './page/done-strings'
 import {
@@ -86,6 +87,8 @@ interface Zone {
   counted: number
   /** Alineamiento: se marca y se cuenta por misión. */
   cities: CityProgress | null
+  /** Astrub: la misión de su clase. */
+  ownClass: ClassPick | null
 }
 
 /**
@@ -110,6 +113,7 @@ export function startMetalogrosProgress(host: HTMLElement, page: QuestPage): () 
         circle: ({ row, name, mark }, on) => paintQuest(row, name, mark, on),
         repaint: () => paint(),
       }),
+      ownClass: classPick(section),
     }
   })
   const opened = () => zones.find(({ section }) => section.id === root.dataset.open)
@@ -357,6 +361,7 @@ export function startMetalogrosProgress(host: HTMLElement, page: QuestPage): () 
       teamAsked = true
       return learn(zones)
     }
+    for (const { ownClass } of zones) ownClass?.paint(at?.active ?? null)
     const who: (Character | null)[] = at?.team ? at.mates : [at?.active ?? null]
     let total = 0
     // Los demás del equipo, aún sin leer: no se dice que les falta lo que no se sabe.
@@ -392,7 +397,10 @@ export function startMetalogrosProgress(host: HTMLElement, page: QuestPage): () 
     data.stop()
     offCharacter()
     zoneOpened.disconnect()
-    for (const { cities } of zones) cities?.stop()
+    for (const { cities, ownClass } of zones) {
+      cities?.stop()
+      ownClass?.stop()
+    }
     select?.close()
     button.remove()
   }

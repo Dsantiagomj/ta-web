@@ -14,6 +14,7 @@ import { distinctRows, questMarkAttr } from '@/lib/checklists/progress/quest-mar
 import type { City } from '@/lib/guides/city-lists'
 
 import { cityQuestIds } from './cities'
+import { classQuests, type ClassQuest } from './class-quests'
 import { mapStops } from './map-stops'
 import type { IndexSearchData } from './metalogros-search'
 import {
@@ -58,6 +59,7 @@ type IndexQuest = {
   dofusId?: number | null
   name?: string | null
   levelMin?: number | null
+  startCriterion?: string | null
 } & Pick<RouteQuest, 'startPositions' | 'stages'> &
   Corrected
 
@@ -174,6 +176,8 @@ export interface IndexZone {
   achievements: IndexAchievement[]
   /** Se elige ciudad: sus logros son de alineamiento. */
   cities?: true
+  /** La misión de cada clase, si uno de sus logros la pide. */
+  classes?: ClassQuest[]
   /** Por nivel, las que puso Torre y las que empiezan aquí y no están en ningún logro. */
   guides: IndexGuide[]
 }
@@ -370,6 +374,12 @@ export function metalogrosIndexView(data: IndexData): IndexView {
   }
 
   const loose = looseGuides(data)
+  const guideOf = new Map(
+    [...data.guides.values()].flatMap(({ slug, quest }): [number, string][] => {
+      const id = shown(quest)?.dofusId
+      return id == null ? [] : [[id, `/${slug}`]]
+    }),
+  )
   const zones = new Map<number, IndexZone>()
   for (const group of data.groups) {
     const pages = byGroup.get(group.id) ?? []
@@ -429,6 +439,13 @@ export function metalogrosIndexView(data: IndexData): IndexView {
     const firstIcon = achievements.find((a) => a.icon)?.icon
     const zoneArt = art(group)
     const zoneLevels = span(achievements.map((a) => a.levels))
+    const classes = classQuests(
+      pages
+        .filter(({ state }) => state === 'published')
+        .flatMap(({ quests }) => quests ?? [])
+        .map((row) => (row.quests ?? []).flatMap((quest) => shown(quest) ?? [])),
+      guideOf,
+    )
     zones.set(group.id, {
       name: group.name,
       anchor,
@@ -451,6 +468,7 @@ export function metalogrosIndexView(data: IndexData): IndexView {
       }),
       achievements,
       ...(achievements.some(({ cities }) => cities) && { cities: true }),
+      ...(classes.length > 0 && { classes }),
       guides,
     })
   }

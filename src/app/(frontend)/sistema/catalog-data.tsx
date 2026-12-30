@@ -5,6 +5,7 @@ import type { Achievement, GameItem, Monster } from '@/components/game/types'
 import { Callout } from '@/components/ui/Callout'
 import { Figure } from '@/components/ui/Figure'
 import type { ImageAsset } from '@/components/ui/types'
+import type { ClassQuest } from '@/lib/achievements/class-quests'
 import type { IndexAchievement, IndexZone } from '@/lib/achievements/metalogros'
 import type { AchievementNeeds, PageQuest, QuestPath } from '@/lib/achievements/page'
 import { ASTRUB, CROCANTERIA, KROSMOZ, MERIANA } from '@/components/home/art'
@@ -22,6 +23,7 @@ import type {
 import type { GuideEnding } from '@/lib/guides/ending'
 import type { OverlayDemo } from '@/lib/guides/overlay-demo'
 import { routeView } from '@/lib/guides/route-view'
+import { BREEDS } from '@/lib/members/breeds'
 
 // Contenido real del catálogo: la guía de Torre «Seis pies bajo tierra» (DofusDB 1976),
 // «Entretanto, un renacer» (2420) y el vídeo de «Intoxicación profunda» (1433), con el arte
@@ -865,6 +867,14 @@ export const metalogroCities: IndexAchievement[] = [
     })),
   },
 ]
+
+/** La misión de clase: se toca una y sale la suya. */
+export const metalogroClasses: ClassQuest[] = BREEDS.map(({ slug, name }) => ({
+  slug,
+  name,
+  title: 'Tarot, cuéntamelo',
+  href: `#clase-${slug}`,
+}))
 
 /** Las guías sueltas de una zona con muchas, con su nivel y cada cuánto se repiten. */
 export const metalogroGuides: IndexZone = zone({
