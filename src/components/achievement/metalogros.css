@@ -956,6 +956,27 @@ html:active-view-transition-type(zona-filtra) :is(.wm__lists, .wm-zone[data-on] 
     transform: translateY(0.375rem);
   }
 }
+/* A la página de un logro y de vuelta, el mapa sigue siendo el mismo (quest-end.pcss). */
+@media (min-width: 80rem) {
+  html:active-view-transition-type(pagina) .wm__map {
+    view-transition-name: quest-map;
+  }
+}
+::view-transition-group(quest-map) {
+  animation-duration: var(--duration-art);
+  animation-timing-function: var(--ease-out);
+}
+/* Con su propia animación: la del navegador suma el brillo de los dos y da un destello blanco. */
+::view-transition-old(quest-map),
+::view-transition-old(wm-map) {
+  z-index: 1;
+  animation: page-out var(--duration-fast) var(--ease-in) both;
+  mix-blend-mode: normal;
+}
+::view-transition-new(quest-map) {
+  animation: none;
+  mix-blend-mode: normal;
+}
 /* En el móvil el mapa cambia de sitio al irse el título: se desliza en vez de saltar. */
 @media (max-width: 63.99rem) {
   html:active-view-transition-type(zona-entra, zona-vuelve) .wm__map {
@@ -966,11 +987,9 @@ html:active-view-transition-type(zona-filtra) :is(.wm__lists, .wm-zone[data-on] 
   animation-duration: 460ms;
   animation-timing-function: cubic-bezier(0.4, 0, 0.1, 1);
 }
-::view-transition-old(wm-map) {
-  animation-duration: 140ms;
-}
 ::view-transition-new(wm-map) {
   animation: none;
+  mix-blend-mode: normal;
 }
 
 @media (forced-colors: active) {

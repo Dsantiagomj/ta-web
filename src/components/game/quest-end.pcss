@@ -430,6 +430,41 @@ html:active-view-transition-type(pagina) {
   .quest:not(:has(.fin__next:focus)) .giver img {
     view-transition-name: quest-giver;
   }
+
+  /* Desde la lista de un logro viaja el título de su fila; quien la da, desde el mapa
+     (AchievementMap.tsx). Su propio título solo viaja a otro logro. */
+  .lo:has(:is(.lo-quest a, .lo__go):focus) .qhead__title {
+    view-transition-name: none;
+  }
+
+  .lo-quest h3 a:focus {
+    view-transition-name: quest-title;
+  }
+}
+
+/* El mapa del logro y el de la guía, los dos a la derecha: uno pasa a ser el otro. */
+@media (min-width: 80rem) {
+  html:active-view-transition-type(pagina) :is(.lo__map, .qroute__frame) {
+    view-transition-name: quest-map;
+  }
+}
+
+::view-transition-group(quest-map) {
+  animation-duration: var(--duration-art);
+  animation-timing-function: var(--ease-out);
+}
+
+/* El que llega no se funde: está desde el principio, debajo del que se va. Con su propia animación:
+   la del navegador suma el brillo de los dos y da un destello blanco. */
+::view-transition-old(quest-map) {
+  z-index: 1;
+  animation: page-out var(--duration-fast) var(--ease-in) both;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(quest-map) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 ::view-transition-group(quest-title),
