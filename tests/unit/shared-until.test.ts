@@ -5,9 +5,11 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { applyPremium } from '@/components/theme-picker/picker-ui'
 import { SHARED_UNTIL_KEY, STATE_KEY } from '@/lib/browser-storage/keys'
+import { joinAll } from '@/lib/checklists/progress/join'
 import { SHARED_FOR_ALL_UNTIL, sharedUntil } from '@/lib/checklists/progress/shared-until'
 import {
   PROGRESS_KEY,
+  emptyGone,
   emptyProgress,
   onProgressWrite,
   readProgress,
@@ -96,38 +98,50 @@ describe('joinApart', () => {
     expect(Object.keys(readProgress(localStorage).quests)).toEqual(['10'])
   })
 
-  /** Se eligió no importar la 10 de la checklist 7, marcada en `at`; `late`: lo que llegó o se marcó después. */
-  const leftOut = (at: number, late: Progress['quests'] = {}) => {
-    const state = { v: 1, profile: 'p1', capturedAt: 200, leftOut: true }
-    localStorage.setItem(STATE_KEY, JSON.stringify(state))
-    const p = emptyProgress()
-    p.quests = { '7:10': { o: 'done', by: { c: 7, s: 'a' }, at }, ...late }
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify(p))
-    const heard: unknown[] = []
-    const stop = onProgressWrite(() => heard.push(1))
-    joinApart(localStorage)
-    stop()
-    expect(heard).toEqual([])
-    expect(readProgress(localStorage).quests[10]?.o).toBe('done')
-    expect(hasApart(localStorage)).toBe(false)
-    // Lo que saldría al volver a abrir la web.
-    captureUnsent(localStorage)
-    return readQueue(localStorage).map(({ kind, key }) => `${kind} ${key}`)
-  }
+  // Con algo que se eligió no subir (hasta 200), lo que se marcó sin sincronizador (250) y lo que se trajo
+  // de la cuenta (300), en las dos checklists y en la compartida: todas las combinaciones.
+  const EXCLUDED = 200
+  const marks = [undefined, 100, EXCLUDED, 250, 300].flatMap((at) =>
+    at ? (['done', 1] as const).map((o) => ({ o, at })) : [undefined],
+  )
+  const cases = marks.flatMap((seven) =>
+    marks.flatMap((eight) =>
+      marks.flatMap((all) => [undefined, 150, 260].map((gone) => ({ seven, eight, all, gone }))),
+    ),
+  )
 
-  it.each([100, 200])('lo que se eligió no subir se junta aquí y no sale nunca (%i)', (at) => {
-    expect(leftOut(at)).toEqual([])
-  })
-
-  it('tampoco si otro aparato la dejó a medias más tarde', () => {
-    const sent = leftOut(200, { '8:10': { o: 1, by: { c: 8, s: 'x' }, at: 300 } })
-    expect(sent).not.toContain('quest 10')
-    expect(sent).not.toContain('quest 7:10')
-  })
-
-  it('y lo que se marcó después sin enviarse sale igual', () => {
-    const half = { o: 1, by: { c: 8, s: 'x' }, at: 300 }
-    expect(leftOut(200, { 20: { o: 'done', at: 250 }, '8:10': half })).toContain('quest 20')
+  it('lo que se eligió no subir se junta aquí: a la cuenta va lo mismo que sin juntar', () => {
+    for (const { seven, eight, all, gone } of cases) {
+      const p = emptyProgress()
+      if (seven) p.quests['7:10'] = { ...seven, by: { c: 7, s: 'a' } }
+      if (eight) p.quests['8:10'] = { ...eight, by: { c: 8, s: 'x' } }
+      if (all) p.quests['10'] = { ...all, by: { c: 7, s: 'a' } }
+      if (gone) p.gone = { ...emptyGone(), quests: { '7:10': gone } }
+      const open = () => {
+        localStorage.clear()
+        const state = { v: 1, profile: 'p1', capturedAt: EXCLUDED, leftOut: true }
+        localStorage.setItem(STATE_KEY, JSON.stringify(state))
+        localStorage.setItem(PROGRESS_KEY, JSON.stringify(p))
+      }
+      /** Lo que sale ahora y al volver a abrir la web. */
+      const sent = () => {
+        captureUnsent(localStorage)
+        return readQueue(localStorage)
+      }
+      open()
+      const asIs = sent()
+      open()
+      const heard: unknown[] = []
+      const stop = onProgressWrite(() => heard.push(1))
+      joinApart(localStorage)
+      stop()
+      const why = JSON.stringify(p)
+      expect(heard, why).toEqual([])
+      expect(sent(), why).toEqual(asIs)
+      expect(hasApart(localStorage), why).toBe(false)
+      const reached = (from: Progress) => Object.entries(from.quests).map(([id, { o }]) => [id, o])
+      expect(reached(readProgress(localStorage)), why).toEqual(reached(joinAll(p)))
+    }
   })
 
   it('después de juntar no queda nada, aunque siga el rastro', () => {
