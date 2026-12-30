@@ -1,7 +1,12 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { PROGRESS_EVENT, PROGRESS_KEY, SHARED_UNTIL_KEY } from '@/lib/browser-storage/keys'
+import {
+  LOCK_KEY,
+  PROGRESS_EVENT,
+  PROGRESS_KEY,
+  SHARED_UNTIL_KEY,
+} from '@/lib/browser-storage/keys'
 import { emptyGone, emptyProgress, type Progress } from '@/lib/checklists/progress/store'
 import { joinWhenApart } from '@/lib/progress-sync/when-apart'
 
@@ -68,6 +73,15 @@ describe('joinWhenApart', () => {
       expect(await joins()).toBe(1)
     },
   )
+
+  it('lo que otra pestaña apunta para enviar no la despierta', async () => {
+    start()
+    save({ quests: { '7:10': done } })
+    window.dispatchEvent(new StorageEvent('storage', { key: LOCK_KEY }))
+    expect(await joins()).toBe(0)
+    window.dispatchEvent(new StorageEvent('storage', { key: PROGRESS_KEY }))
+    expect(await joins()).toBe(1)
+  })
 
   it('antes de juntar manda lo suyo y trae lo de los demás aparatos', async () => {
     save({ quests: { '7:10': done } })

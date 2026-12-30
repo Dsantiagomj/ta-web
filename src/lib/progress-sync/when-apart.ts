@@ -39,8 +39,15 @@ export function joinWhenApart(storage: SyncStorage): () => void {
       busy = false
     }
   }
-  for (const wake of [PROGRESS_EVENT, 'storage', 'pageshow'])
+  for (const wake of [PROGRESS_EVENT, 'pageshow'])
     window.addEventListener(wake, () => void look(), off)
+  // De otra pestaña, solo el progreso: su turno para enviar también se apunta ahí, y se despertarían la
+  // una a la otra sin parar.
+  window.addEventListener(
+    'storage',
+    ({ key }) => void ((key ?? PROGRESS_KEY) === PROGRESS_KEY && look()),
+    off,
+  )
   void look()
   return () => off.abort()
 }

@@ -6,7 +6,7 @@ import { followProgress } from '@/lib/checklists/progress/follow'
 import { readProgress, updateProgress } from '@/lib/checklists/progress/store'
 
 import { changedEntries } from './entries'
-import { enqueue, readState, type SyncStorage } from './queue'
+import { enqueue, readState, writeState, type SyncStorage } from './queue'
 import { captureUnsent } from './sync'
 
 /** Si queda algo por juntar. Lo ya juntado deja su rastro, y con él no hay nada que hacer. */
@@ -24,15 +24,17 @@ export function joinApart(storage: SyncStorage): void {
     // Aquí se eligió no subir algo de lo que hay, y juntarlo lo subiría: se junta solo en este navegador.
     // Lo que falta por enviar va antes a la cola, sin juntar; si no cabe, otra vez será. Lo que la cuenta
     // tiene lo junta cada aparato por su lado, con el mismo resultado.
-    if (captureUnsent(storage).length) return
-    const { capturedAt } = readState(storage)
-    updateProgress(storage, (progress) => joinAll(progress, capturedAt), { quiet: true })
+    if (!hasApart(storage) || captureUnsent(storage).length) return
+    // Todo lo que hay es de hasta `capturedAt`, y juntar adelanta como mucho un milisegundo: con él ya
+    // dado por enviado, nada de esto sale. Si no se puede apuntar, no se junta.
+    const state = readState(storage)
+    if (!writeState(storage, { ...state, capturedAt: (state.capturedAt ?? 0) + 1 })) return
+    updateProgress(storage, joinAll, { quiet: true })
     return
   }
   const live = followProgress(storage, () => {})
   const before = live.progress
   // A la cola desde aquí: lleva horas de antes, que sin el sincronizador en marcha darían por enviadas.
-  if (live.update((progress) => joinAll(progress)))
-    enqueue(storage, changedEntries(before, live.progress))
+  if (live.update(joinAll)) enqueue(storage, changedEntries(before, live.progress))
   live.stop()
 }
