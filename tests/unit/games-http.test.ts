@@ -91,7 +91,9 @@ describe('responder en «Adivina el mapa»', () => {
   it('puntúa por distancia, dice cuál era y da la ronda siguiente', async () => {
     const first = (await start('mapa')).body
     const map = mapOf(first.round)
-    const { body } = await answer(first.token, [map.x + 6, map.y - 8])
+    // Hacia dentro del mundo: el servidor recorta al borde lo que se sale, y el mapa sale al azar.
+    const inward = (value: number, by: number) => (value > 0 ? value - by : value + by)
+    const { body } = await answer(first.token, [inward(map.x, 6), inward(map.y, 8)])
     expect(body).toMatchObject({
       points: 635,
       total: 635,
