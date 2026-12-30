@@ -10,7 +10,7 @@ import { joinWhenApart } from '@/lib/progress-sync/when-apart'
 const { hasApart, joinApart, sync } = vi.hoisted(() => ({
   hasApart: vi.fn(() => true),
   joinApart: vi.fn(),
-  sync: { flush: vi.fn(async () => {}), pull: vi.fn(async () => {}), unsaved: [] },
+  sync: { flush: vi.fn(async () => {}), pull: vi.fn(async () => {}) },
 }))
 vi.mock('@/lib/progress-sync/join', () => ({ hasApart, joinApart }))
 vi.mock('@/lib/progress-sync/start', () => ({ activeSync: () => sync }))
@@ -53,7 +53,7 @@ describe('joinWhenApart', () => {
     save(progress)
     start()
     expect(await joins()).toBe(1)
-    expect(joinApart).toHaveBeenCalledWith(localStorage, true)
+    expect(joinApart).toHaveBeenCalledWith(localStorage)
   })
 
   it.each([PROGRESS_EVENT, 'storage', 'pageshow'])(

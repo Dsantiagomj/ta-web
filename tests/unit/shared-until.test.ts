@@ -11,10 +11,11 @@ import {
   emptyProgress,
   onProgressWrite,
   readProgress,
+  type Progress,
 } from '@/lib/checklists/progress/store'
 import { hasApart, joinApart } from '@/lib/progress-sync/join'
-import { readQueue, readState } from '@/lib/progress-sync/queue'
-import { captureUnsent, localCapturedAt } from '@/lib/progress-sync/sync'
+import { readQueue } from '@/lib/progress-sync/queue'
+import { captureUnsent } from '@/lib/progress-sync/sync'
 import type { Me } from '@/lib/site/me'
 
 // Hasta cuándo comparte sus checklists quien mira, y lo que se junta al tener Premium.
@@ -95,33 +96,38 @@ describe('joinApart', () => {
     expect(Object.keys(readProgress(localStorage).quests)).toEqual(['10'])
   })
 
-  it('con algo que se eligió no subir, junta aquí sin mandar nada a la cuenta', () => {
+  /** Se eligió no importar la 10 de la checklist 7, marcada en `at`; `late`: lo que llegó o se marcó después. */
+  const leftOut = (at: number, late: Progress['quests'] = {}) => {
     const state = { v: 1, profile: 'p1', capturedAt: 200, leftOut: true }
     localStorage.setItem(STATE_KEY, JSON.stringify(state))
-    localStorage.setItem(PROGRESS_KEY, apartOnly())
+    const p = emptyProgress()
+    p.quests = { '7:10': { o: 'done', by: { c: 7, s: 'a' }, at }, ...late }
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(p))
     const heard: unknown[] = []
     const stop = onProgressWrite(() => heard.push(1))
     joinApart(localStorage)
     stop()
-    expect(Object.keys(readProgress(localStorage).quests)).toEqual(['10'])
-    expect([readQueue(localStorage), heard]).toEqual([[], []])
-    // Ni se da por marcado después de elegir, que lo mandaría al volver.
-    expect(readState(localStorage).capturedAt).toBeGreaterThanOrEqual(
-      localCapturedAt(localStorage)!,
-    )
+    expect(heard).toEqual([])
+    expect(readProgress(localStorage).quests[10]?.o).toBe('done')
+    expect(hasApart(localStorage)).toBe(false)
+    // Lo que saldría al volver a abrir la web.
+    captureUnsent(localStorage)
+    return readQueue(localStorage).map(({ kind, key }) => `${kind} ${key}`)
+  }
+
+  it.each([100, 200])('lo que se eligió no subir se junta aquí y no sale nunca (%i)', (at) => {
+    expect(leftOut(at)).toEqual([])
   })
 
-  it('tampoco sale al volver si otro aparato la dejó a medias más tarde', () => {
-    const state = { v: 1, profile: 'p1', capturedAt: 200, leftOut: true }
-    localStorage.setItem(STATE_KEY, JSON.stringify(state))
-    const p = emptyProgress()
-    p.quests['7:10'] = { o: 'done', by: { c: 7, s: 'a' }, at: 100 }
-    p.quests['8:10'] = { o: 1, by: { c: 8, s: 'x' }, at: 300 }
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify(p))
-    joinApart(localStorage, true)
-    expect(readProgress(localStorage).quests[10]?.o).toBe('done')
-    captureUnsent(localStorage)
-    expect(readQueue(localStorage)).toEqual([])
+  it('tampoco si otro aparato la dejó a medias más tarde', () => {
+    const sent = leftOut(200, { '8:10': { o: 1, by: { c: 8, s: 'x' }, at: 300 } })
+    expect(sent).not.toContain('quest 10')
+    expect(sent).not.toContain('quest 7:10')
+  })
+
+  it('y lo que se marcó después sin enviarse sale igual', () => {
+    const half = { o: 1, by: { c: 8, s: 'x' }, at: 300 }
+    expect(leftOut(200, { 20: { o: 'done', at: 250 }, '8:10': half })).toContain('quest 20')
   })
 
   it('después de juntar no queda nada, aunque siga el rastro', () => {
@@ -131,14 +137,6 @@ describe('joinApart', () => {
     joinApart(localStorage)
     expect(readProgress(localStorage).gone?.quests).toHaveProperty('7:10')
     expect(hasApart(localStorage)).toBe(false)
-  })
-
-  it('si además queda algo marcado sin enviar, no lo da por enviado', () => {
-    const state = { v: 1, profile: 'p1', capturedAt: 50, leftOut: true }
-    localStorage.setItem(STATE_KEY, JSON.stringify(state))
-    localStorage.setItem(PROGRESS_KEY, apartOnly())
-    joinApart(localStorage)
-    expect(readState(localStorage).capturedAt).toBe(50)
   })
 
   it('espera a que se elija qué importar', () => {

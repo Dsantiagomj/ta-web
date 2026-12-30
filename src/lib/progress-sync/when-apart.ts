@@ -31,7 +31,7 @@ export function joinWhenApart(storage: SyncStorage): () => void {
       const sync = activeSync()
       await sync?.flush({ wait: true })
       await sync?.pull()
-      if (wanted()) joinApart(storage, !!sync && !sync.unsaved.length)
+      if (wanted()) joinApart(storage)
     } catch (error) {
       // El trozo no llegó: se intenta con el siguiente cambio.
       console.error(error)
