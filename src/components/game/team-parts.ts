@@ -79,4 +79,6 @@ export interface Team {
 export interface RowMenu {
   who: () => Character[]
   label: (quest: string) => string
+  /** Cómo se llama en el aviso a varios a la vez; sin él, «tus otros personajes». */
+  many?: (saved: number) => string
 }

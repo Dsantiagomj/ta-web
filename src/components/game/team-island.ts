@@ -138,6 +138,12 @@ export function startTeam(): () => void {
     return saved ? 'ok' : 'failed'
   }
 
+  /** A quién se nombra en el aviso: a uno, por su nombre; a varios, como diga `many`. */
+  const named =
+    (many: RowMenu['many'] = () => s.everyoneElse) =>
+    (saved: Target[]) =>
+      saved.length === 1 ? saved[0]!.c.name : many(saved.length)
+
   /**
    * Marca o desmarca para varios personajes a la vez: la página cambia ya, cada uno se guarda
    * con su petición, y el que falla vuelve a como estaba y se dice. Qué misiones
@@ -146,7 +152,7 @@ export function startTeam(): () => void {
   const change = async (
     targets: Target[],
     quest: string,
-    who = (saved: Target[]) => (saved.length === 1 ? saved[0]!.c.name : s.everyoneElse),
+    who = named(),
     texts: ChangeTexts = s,
   ): Promise<Target[]> => {
     // Una lectura que salió antes de este cambio traería lo de antes y lo desharía en pantalla.
@@ -199,6 +205,7 @@ export function startTeam(): () => void {
     mark: QuestMark
     quest: string
     who: RowMenu['who']
+    many: RowMenu['many']
   }
   let pop: Popover | undefined
 
@@ -253,7 +260,7 @@ export function startTeam(): () => void {
 
   const fillPop = () => {
     if (!pop) return
-    const { el, mark, quest, who } = pop
+    const { el, mark, quest, who, many } = pop
     const heads = who()
     const signature = heads.map((c) => c.id).join(',')
     // Una vez construido, solo cambian los estados: el foco se queda en el botón pulsado.
@@ -280,7 +287,7 @@ export function startTeam(): () => void {
       const all = make('button', 'tm-pop__all')
       all.type = 'button'
       all.addEventListener('click', () => {
-        void change(everyone(who(), mark), quest)
+        void change(everyone(who(), mark), quest, named(many))
       })
       el.replaceChildren(title, rows, all)
     }
@@ -299,7 +306,7 @@ export function startTeam(): () => void {
     opener: HTMLElement,
     mark: QuestMark,
     quest: string,
-    { who, label }: RowMenu = { who: others, label: s.popoverLabel },
+    { who, label, many }: RowMenu = { who: others, label: s.popoverLabel },
   ) => {
     // Otra vez en el mismo sitio, se cierra.
     if (pop?.opener === opener) return closePop(true)
@@ -310,7 +317,7 @@ export function startTeam(): () => void {
     el.setAttribute('role', 'dialog')
     el.setAttribute('aria-label', label(quest))
     document.body.append(scrim, el)
-    pop = { el, scrim, opener, mark, quest, who }
+    pop = { el, scrim, opener, mark, quest, who, many }
     opener.setAttribute('aria-expanded', 'true')
     fillPop()
     place()
