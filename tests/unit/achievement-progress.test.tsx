@@ -16,6 +16,7 @@ import {
 } from '@/lib/checklists/progress/character'
 import { noteRecent } from '@/lib/checklists/progress/character-list'
 import { PROGRESS_KEY, readProgress } from '@/lib/checklists/progress/store'
+import { writeState } from '@/lib/progress-sync/queue'
 
 // Lo que hizo cada personaje en la página de un logro (Premium; docs/agents/design/
 // achievements-dofus.md, Achievement progress), sobre el marcado real del servidor y con las islas que
@@ -283,6 +284,23 @@ describe('un personaje en la página de un logro', () => {
     expect(marked()).toEqual([1, 2, 3])
   })
 
+  it('lo que se marcó de una vez con un personaje no vale para otro', async () => {
+    writeState(localStorage, { v: 1, profile: 'lin' })
+    seed(2)
+    play([one('lin')])
+    await start()
+    const all = $<HTMLButtonElement>('.qd__btn--on')!
+    all.click()
+    // Otro personaje, que ya lo tenía entero.
+    writeState(localStorage, { v: 1, profile: 'kairo' })
+    seed(1, 2, 3)
+    play([one('kairo')])
+    window.dispatchEvent(new StorageEvent('storage', { key: null }))
+    expect(text('.qd__t')).toBe('Logro completo')
+    all.click()
+    expect(marked()).toEqual([])
+  })
+
   it('«Marcar todas», junto a la lista, es el mismo botón', async () => {
     play([one('lin')])
     await start()
@@ -413,6 +431,9 @@ describe('con todo el equipo', () => {
     await vi.waitFor(() => expect(marked()).toEqual([1]))
     menu.querySelector<HTMLButtonElement>('.tm-pop__all')!.click()
     await vi.waitFor(() => expect(posts.map(({ profile }) => profile)).toEqual(['kairo', 'sol']))
+    await vi.waitFor(() => expect(toast()?.textContent).toContain('hecha para 2 personajes'))
+    menu.querySelector<HTMLButtonElement>('.tm-pop__all')!.click()
+    await vi.waitFor(() => expect(toast()?.textContent).toContain('todo el equipo'))
     // El mismo botón lo cierra.
     opener.click()
     expect(opener.getAttribute('aria-expanded')).toBe('false')

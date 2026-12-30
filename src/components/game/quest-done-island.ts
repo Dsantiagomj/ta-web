@@ -101,8 +101,8 @@ export function startQuestDone(): void {
   const say = (text: string, undo?: () => void) =>
     showToast(text, { action: undo && { label: s.undo, run: undo } })
 
-  /** Lo que marcó el último toque del botón de un logro, y de cuál. */
-  let batch: { rows: string; ids: number[] } | null = null
+  /** Lo que marcó el último toque del botón de un logro: de cuál y con qué personaje. */
+  let batch: { of: string; ids: number[] } | null = null
 
   /** Guarda lo que cambia `next` y lo pinta; false si el navegador no deja (y lo dice). */
   const save = (next: ProgressChange) => {
@@ -119,9 +119,10 @@ export function startQuestDone(): void {
   const toggle = (mark: QuestMark, name: string, achievement = false) => {
     const { on, ids } = markChange(mark, has)
     // Quitar la marca de un logro que se acaba de completar lo deja como estaba.
-    const change = !on && batch && batch.rows === mark.ids.join() ? batch.ids : ids
-    batch = on && achievement ? { rows: mark.ids.join(), ids } : null
     const profile = readState(storage).profile
+    const of = `${profile} ${mark.ids.join()}`
+    const change = !on && batch?.of === of ? batch.ids : ids
+    batch = on && achievement ? { of, ids } : null
     live.refresh()
     const before = live.progress
     const all = (current: Progress, now: number) =>

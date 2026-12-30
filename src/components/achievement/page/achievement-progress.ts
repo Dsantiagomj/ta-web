@@ -151,6 +151,7 @@ export function startAchievementProgress(body: HTMLElement, page: QuestPage): ()
         playing?.team.menu(button, mark, quest.name, {
           who: () => playing?.at.mates ?? [],
           label: s.menuLabel,
+          many: (saved) => s.many(saved, playing?.at.mates.length ?? 0),
         })
       })
       own.team = button
