@@ -32,9 +32,9 @@ describe('dofusSteps', () => {
     expect(dofusSteps(parts, 'dofus-x')).toEqual({
       title: 'Los logros, en orden',
       steps: [
-        { name: 'Uno', href: '/uno', meta: '2 misiones', icon: '/icono.webp' },
-        { name: 'Dos', href: '/dos', meta: '1 misión' },
-        { name: 'Tres', href: '/tres' },
+        { name: 'Uno', href: '/dofus-x#p1', meta: '2 misiones', icon: '/icono.webp' },
+        { name: 'Dos', href: '/dofus-x#p2', meta: '1 misión' },
+        { name: 'Tres', href: '/dofus-x#p3' },
       ],
       more: 0,
     })
@@ -45,8 +45,8 @@ describe('dofusSteps', () => {
       title: 'Uno',
       href: '/uno',
       steps: [
-        { name: 'a', href: '/a' },
-        { name: 'b', href: '/b' },
+        { name: 'a', href: '/dofus-x#m1' },
+        { name: 'b', href: '/dofus-x#m2' },
       ],
       more: 0,
     })
@@ -55,7 +55,7 @@ describe('dofusSteps', () => {
   it('un logro sin misiones es el paso', () => {
     expect(dofusSteps([part(achievement('Uno', []))], 'dofus-x')).toEqual({
       title: 'El logro',
-      steps: [{ name: 'Uno', href: '/uno' }],
+      steps: [{ name: 'Uno', href: '/dofus-x#p1' }],
       more: 0,
     })
   })
@@ -69,29 +69,46 @@ describe('dofusSteps', () => {
       },
       { kind: 'quest', quest: quest('e') },
     ]
-    expect(dofusSteps(parts, 'dofus-x').more).toBe(3)
+    const { steps, more } = dofusSteps(parts, 'dofus-x')
+    expect(more).toBe(3)
+    expect(steps).toEqual([{ name: 'a', href: '/dofus-x#m1' }])
   })
 
   it('sin logros, sus misiones; una sola lo dice', () => {
     const one: PartView = { kind: 'quest', quest: quest('Un huevo', { href: '/un-huevo' }) }
     expect(dofusSteps([one], 'dofawa')).toEqual({
       title: 'Una sola misión',
-      steps: [{ name: 'Un huevo', href: '/un-huevo' }],
+      steps: [{ name: 'Un huevo', href: '/dofawa#m1' }],
       more: 0,
     })
     const two = dofusSteps([one, { kind: 'quests', quests: [quest('Otra')] }], 'dofawa')
     expect(two).toEqual({
       title: 'Las misiones, en orden',
-      steps: [{ name: 'Un huevo', href: '/un-huevo' }, { name: 'Otra' }],
+      steps: [
+        { name: 'Un huevo', href: '/dofawa#m1' },
+        { name: 'Otra', href: '/dofawa#m2' },
+      ],
       more: 0,
     })
   })
 
-  it('una fila con varias guías lleva a la primera', () => {
-    const row = quest('La fatalidad - El destino', {
-      links: [{ text: 'La fatalidad', href: '/fatalidad' }, { text: ' - ' }],
-    })
-    expect(dofusSteps([{ kind: 'quest', quest: row }], 'x').steps[0]!.href).toBe('/fatalidad')
+  it('cada parada lleva a la suya aunque haya otras entre medias', () => {
+    const parts: PartView[] = [
+      part(achievement('Uno', ['a'])),
+      { kind: 'quests', title: 'Aparte', quests: [quest('b')] },
+      part(achievement('Dos', ['c'])),
+    ]
+    expect(dofusSteps(parts, 'dofus-x').steps.map((step) => step.href)).toEqual([
+      '/dofus-x#p1',
+      '/dofus-x#p3',
+    ])
+  })
+
+  it('un enlace suelto no es una parada, y los de después conservan la suya', () => {
+    const quests = [quest('Logro: c', { kind: 'link' as const }), quest('b')]
+    expect(dofusSteps([{ kind: 'quests', quests }], 'x').steps).toEqual([
+      { name: 'b', href: '/x#m2' },
+    ])
   })
 
   it('una guía escrita paso a paso, sin logros ni misiones, lleva a la guía', () => {
@@ -133,7 +150,7 @@ describe('readDofusSteps', () => {
     const { steps, checklists } = await readDofusSteps({ find } as unknown as Payload)
     expect(steps.get(1)).toEqual({
       title: 'Una sola misión',
-      steps: [{ name: 'La guía', href: '/guia' }],
+      steps: [{ name: 'La guía', href: '/uno#m1' }],
       more: 0,
     })
     expect(steps.get(3)).toMatchObject({ title: 'El logro', checklist: '/checklist-tres' })

@@ -21,6 +21,7 @@ export interface SceneState {
   at: number
   /** Cuántas veces ha cambiado: 0, tal como lo pintó el servidor. */
   turn: number
+  /** Sin ello se vuelve de su guía: su lugar, su huevo y su nombre ya se veían (travel-script.ts). */
   before?: number
 }
 
@@ -82,7 +83,7 @@ function Steps({ dofus }: { dofus: SceneDofus }) {
               className="dscene__stop"
               style={{ '--o': index, '--x': steps.length > 1 ? sway(index) : 0 } as CSSProperties}
             >
-              {step.href ? <a href={step.href}>{body}</a> : <span>{body}</span>}
+              <a href={step.href}>{body}</a>
             </li>
           )
         })}
@@ -199,7 +200,10 @@ export function DofusScene({
   const { turn, before } = state
 
   // El trazo del camino se mide sobre lo pintado: las paradas y el huevo del Dofus nuevo.
-  useLayoutEffect(() => drawTrail(scene.current!), [turn])
+  useLayoutEffect(() => {
+    drawTrail(scene.current!)
+    if (turn > 0) scene.current!.removeAttribute('data-from')
+  }, [turn])
 
   // El tamaño de la escena y las fuentes mueven las paradas; el huevo solo flota mientras se ve.
   useEffect(() => {
@@ -219,26 +223,32 @@ export function DofusScene({
 
   const count = shown.steps.steps.length
   const size = count === 1 ? 'one' : count > SHORT_LIST ? 'many' : 'few'
+  // Al volver de una guía, travel-script.ts cambia el Dofus de la escena antes de que React llegue:
+  // lo que toca lleva suppressHydrationWarning, y la isla lo pinta entero con useArrival.
   return (
     <section
       ref={scene}
-      className={cx('dscene', turn > 0 && 'is-moved')}
+      className={cx('dscene', turn > 0 && (before === undefined ? 'is-arrived' : 'is-moved'))}
       aria-labelledby="dofus-elegido"
+      suppressHydrationWarning
+      data-dofus={shown.slug}
       data-size={size}
       data-long={count >= LONG_LIST ? '' : undefined}
       style={(shown.color ? { '--egg': shown.color } : undefined) as CSSProperties | undefined}
     >
-      <div className="dscene__places" aria-hidden="true">
-        {before !== undefined && (
-          <div key={turn - 1} className="dscene__place">
-            {dofus[before]!.place && <PlaceImage place={dofus[before]!.place} />}
+      <div className="dscene__back" aria-hidden="true">
+        <div className="dscene__places">
+          {before !== undefined && (
+            <div key={turn - 1} className="dscene__place">
+              {dofus[before]!.place && <PlaceImage place={dofus[before]!.place} />}
+            </div>
+          )}
+          <div key={turn} className="dscene__place">
+            {shown.place && <PlaceImage place={shown.place} first={turn === 0} />}
           </div>
-        )}
-        <div key={turn} className="dscene__place">
-          {shown.place && <PlaceImage place={shown.place} first={turn === 0} />}
         </div>
+        <div className="dscene__shade" />
       </div>
-      <div className="dscene__shade" aria-hidden="true" />
       <svg key={`trail-${turn}`} className="dscene__trail" aria-hidden="true">
         <mask id="dofus-camino" maskUnits="userSpaceOnUse">
           <path pathLength="1" />
@@ -248,19 +258,29 @@ export function DofusScene({
       <div className="dscene__in">
         <div className="dscene__art" aria-hidden="true">
           <div key={turn} className="dscene__egg">
-            {/* eslint-disable-next-line @next/next/no-img-element -- huevo ya convertido */}
-            <img src={shown.place?.egg ?? shown.egg} width={512} height={512} alt="" />
+            <div className="dscene__float">
+              {/* eslint-disable-next-line @next/next/no-img-element -- huevo ya convertido */}
+              <img
+                src={shown.place?.egg ?? shown.egg}
+                width={512}
+                height={512}
+                alt=""
+                suppressHydrationWarning
+              />
+            </div>
           </div>
         </div>
         <div className="dscene__txt" aria-live="polite">
           <div key={turn} className="dscene__facts">
-            <h2 className="dscene__n" id="dofus-elegido">
+            <h2 className="dscene__n" id="dofus-elegido" suppressHydrationWarning>
               {shown.name}
             </h2>
             <p className="dscene__d">
               <b>{shown.work}</b>
               {shown.level && <span>{shown.level}</span>}
             </p>
+            {/* Con Premium, cuánto llevas (index-progress.ts). */}
+            <p className="dscene__pc" />
             <div className="dscene__a">
               <a className="dscene__go" href={shown.href}>
                 {s.open}

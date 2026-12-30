@@ -1,0 +1,100 @@
+/* El viaje entre el índice de las guías de Dofus y la guía de uno (DESIGN.md, Dofus guides index:
+   Travel). Los nombres los pone travel-script.ts solo mientras se cruza entre estas páginas: el huevo,
+   su lugar y su nombre viajan; lo demás se va por donde vino y lo nuevo llega a su sitio. */
+
+::view-transition-group(dofus-egg),
+::view-transition-group(dofus-place),
+::view-transition-group(dofus-name) {
+  animation-duration: 560ms;
+  animation-timing-function: var(--ease-in-out);
+}
+::view-transition-group(dofus-out-facts),
+::view-transition-group(dofus-out-steps),
+::view-transition-group(dofus-out-trail),
+::view-transition-group(dofus-out-row),
+::view-transition-group(dofus-in-facts),
+::view-transition-group(dofus-in-steps),
+::view-transition-group(dofus-in-trail),
+::view-transition-group(dofus-in-row) {
+  z-index: 1;
+}
+::view-transition-group(dofus-name) {
+  z-index: 2;
+}
+::view-transition-group(dofus-egg) {
+  z-index: 3;
+}
+::view-transition-old(dofus-egg),
+::view-transition-new(dofus-egg) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+::view-transition-old(dofus-place),
+::view-transition-new(dofus-place) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-old(dofus-name),
+::view-transition-new(dofus-name) {
+  width: auto;
+  height: 100%;
+  /* Cambia de letra y de tamaño: se cruza deprisa, para no leerse doble. */
+  animation-duration: var(--duration-fast);
+}
+::view-transition-old(dofus-out-facts),
+::view-transition-old(dofus-out-steps),
+::view-transition-old(dofus-out-trail) {
+  animation: dofus-out var(--duration-fast) var(--ease-in) both;
+}
+::view-transition-old(dofus-out-row) {
+  animation: dofus-down var(--duration-fast) var(--ease-in) both;
+}
+::view-transition-new(dofus-in-facts),
+::view-transition-new(dofus-in-steps),
+::view-transition-new(dofus-in-trail) {
+  animation: dofus-in 420ms 240ms var(--ease-out) both;
+}
+::view-transition-new(dofus-in-row) {
+  animation: dofus-up 420ms 240ms var(--ease-out) both;
+}
+@keyframes dofus-out {
+  to {
+    opacity: 0;
+    transform: translateY(-1.5rem);
+  }
+}
+@keyframes dofus-down {
+  to {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+}
+@keyframes dofus-in {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+}
+@keyframes dofus-up {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+}
+
+/* La cabecera y el botón de apoyo se quedan encima de lo que viaja. */
+html:active-view-transition-type(pagina) .kofi-dock {
+  view-transition-name: kofi-dock;
+}
+::view-transition-group(site-hdr),
+::view-transition-group(kofi-dock) {
+  z-index: 9;
+}
+::view-transition-old(kofi-dock) {
+  display: none;
+}
+::view-transition-new(kofi-dock) {
+  animation: none;
+}

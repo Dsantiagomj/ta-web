@@ -112,17 +112,21 @@
   background: var(--color-bg);
   isolation: isolate;
 }
+/* El lugar con su sombra, en una pieza: así viaja a la guía (dofus-travel.pcss). */
+.dscene__back {
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 auto;
+  height: 23rem;
+  overflow: hidden;
+  background: var(--color-bg);
+}
 .dscene__places,
 .dscene__shade {
   position: absolute;
-  inset: 0 0 auto;
-  height: 23rem;
-}
-.dscene__places {
-  z-index: -2;
+  inset: 0;
 }
 .dscene__shade {
-  z-index: -1;
   background: linear-gradient(
     0deg,
     var(--color-bg) 1rem,
@@ -180,8 +184,10 @@
     transparent
   );
 }
-.dscene__egg img {
+.dscene__float {
   position: relative;
+}
+.dscene__egg img {
   display: block;
   width: 100%;
   height: auto;
@@ -212,6 +218,17 @@
 }
 .dscene__d b {
   font: 700 1.1875rem/1.35 var(--font-ui);
+}
+/* Con Premium, cuánto llevas: su hueco está desde el principio (index-progress.ts). */
+html:not([data-premium]) .dscene__pc {
+  display: none;
+}
+.dscene__pc {
+  min-height: 1.5rem;
+  margin: 0;
+  color: var(--color-ink);
+  font: 700 1.0625rem/1.4 var(--font-ui);
+  overflow-wrap: anywhere;
 }
 .dscene__a {
   display: flex;
@@ -394,14 +411,23 @@
   animation: dscene-egg var(--duration-art) var(--ease-out) both;
 }
 .dscene.is-moved .dscene__facts > *,
-.dscene.is-moved .dscene__steps-t {
+.dscene.is-arrived .dscene__facts > :not(.dscene__n),
+.dscene:is(.is-moved, .is-arrived) .dscene__steps-t {
   animation: dscene-up var(--duration-enter) var(--ease-out) both;
 }
-.dscene.is-moved .dscene__stop {
+.dscene:is(.is-moved, .is-arrived) .dscene__stop {
   animation: dscene-up var(--duration-enter) calc(60ms + var(--o) * 40ms) var(--ease-out) both;
 }
-.dscene.is-moved .dscene__trail mask path {
+.dscene:is(.is-moved, .is-arrived) .dscene__trail mask path {
   animation: dscene-trail 900ms 120ms var(--ease-out) both;
+}
+/* Al volver de una guía, el lugar, el huevo y el nombre ya son los suyos; el resto espera a la isla,
+   también cuál de la fila crece. */
+.dscene[data-from] .dscene__eggs [aria-pressed='true'] img {
+  transform: none;
+}
+.dscene[data-from] :is(.dscene__facts > :not(.dscene__n), .dscene__steps, .dscene__trail) {
+  visibility: hidden;
 }
 @keyframes dscene-place {
   from {
@@ -432,7 +458,7 @@
 }
 /* El huevo flota y su halo respira solo mientras se ve (data-live lo pone la isla). */
 @media (prefers-reduced-motion: no-preference) {
-  .dscene[data-live] .dscene__egg img {
+  .dscene[data-live] .dscene__float {
     animation: dscene-float 3.5s var(--ease-in-out) infinite alternate;
   }
   .dscene[data-live] .dscene__egg::before {
@@ -456,13 +482,14 @@
     justify-content: flex-end;
     min-height: clamp(38rem, calc(100svh - 17.75rem), 46rem);
   }
-  .dscene__places {
-    inset: 0 0 5rem;
-    height: auto;
-  }
-  .dscene__shade {
+  .dscene__back {
     inset: 0;
     height: auto;
+  }
+  .dscene__places {
+    bottom: 5rem;
+  }
+  .dscene__shade {
     background:
       linear-gradient(
         0deg,

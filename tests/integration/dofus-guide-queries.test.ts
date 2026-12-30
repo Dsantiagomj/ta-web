@@ -324,11 +324,14 @@ describe('misiones hechas (QUEST-2)', () => {
     const { steps } = await readDofusSteps(payload)
     const list = await readDofusList(payload)
     const id = (slug: string) => list.find((doc) => doc.slug === slug)!.id
-    // Un solo logro visible: sus misiones, con la guía de la que ya la tiene, y la suelta aparte.
+    // Un solo logro visible: sus misiones, cada una en su sitio de la guía, y la suelta aparte.
     expect(steps.get(id('prueba-dq-abisal'))).toEqual({
       title: '¡Plof!',
       href: '/prueba-dq-plof',
-      steps: [{ name: 'A la pesca', href: '/prueba-dq-pesca' }, { name: 'El héroe' }],
+      steps: [
+        { name: 'A la pesca', href: '/prueba-dq-abisal#m1' },
+        { name: 'El héroe', href: '/prueba-dq-abisal#m2' },
+      ],
       more: 1,
     })
     expect(steps.has(id('prueba-dq-jyfus'))).toBe(false)

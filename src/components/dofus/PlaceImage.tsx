@@ -24,6 +24,8 @@ export function PlaceImage({
       alt=""
       fetchPriority={first ? 'high' : undefined}
       loading={lazy ? 'lazy' : undefined}
+      // La escena del índice cambia de lugar antes de hidratar (travel-script.ts).
+      suppressHydrationWarning={first}
     />
   )
 }

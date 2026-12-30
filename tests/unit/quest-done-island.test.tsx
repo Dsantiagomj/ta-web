@@ -13,7 +13,7 @@ import {
 } from '@/lib/checklists/progress/store'
 
 // La isla de Premium de «Misiones hechas en toda la web» (QUEST-1..3) sobre el marcado real del
-// servidor: la guía y una tarjeta del índice de Dofus.
+// servidor.
 
 const page = () => {
   const guide = renderToStaticMarkup(
@@ -33,9 +33,7 @@ const page = () => {
       <QuestDock id={5} />
     </main>,
   )
-  const card =
-    '<li class="dgal__cell" data-q="5 6,7"><a href="/d"><span class="dgal__txt">D</span></a></li>'
-  document.body.innerHTML = guide + `<ul>${card}</ul>`
+  document.body.innerHTML = guide
 }
 
 const seed = (quests: Record<string, { o: 'done'; at: number; by?: { c: number; s: string } }>) =>
@@ -259,20 +257,6 @@ describe('una guía de varias misiones que el juego pide juntas («El safari de 
     document.querySelector<HTMLButtonElement>('.qdock__done')!.click()
     expect(Object.keys(quests()).sort()).toEqual(['737', '738', '739'])
     expect(guideButton().getAttribute('aria-pressed')).toBe('true')
-  })
-})
-
-describe('el índice de Dofus', () => {
-  it('cada tarjeta dice cuánto llevas: «50 %», y «Completo» con todo', async () => {
-    seed({ 7: { o: 'done', at: 1 } })
-    await start()
-    const bar = document.querySelector<HTMLElement>('.dgal__done')!
-    expect(bar.querySelector('.dgal__done-p')!.textContent).toBe('50 %')
-    expect(bar.getAttribute('aria-label')).toBe('50 % de sus misiones hechas')
-    expect(bar.style.getPropertyValue('--ratio')).toBe('0.5')
-
-    guideButton().click()
-    expect(bar.querySelector('.dgal__done-p')!.textContent).toBe('Completo')
   })
 })
 
