@@ -6,6 +6,7 @@ import type { ChecklistIslandData } from '@/lib/checklists/page'
 import { parseBackup } from '@/lib/checklists/progress/backup'
 import { markQuest } from '@/lib/checklists/progress/quest-done'
 import { setSoul } from '@/lib/checklists/progress/souls'
+import { SHARED_FOR_ALL_UNTIL } from '@/lib/checklists/progress/shared-until'
 import { SHARED_UNTIL_KEY } from '@/lib/browser-storage/keys'
 import { PROGRESS_KEY, readProgress, type Progress } from '@/lib/checklists/progress/store'
 
@@ -103,7 +104,7 @@ describe('una checklist de pasos', () => {
   })
 
   it('sin Premium no sale lo que se hizo en otra checklist; con Premium, sí, y al perderlo se queda', async () => {
-    const at = Date.now()
+    const at = Math.max(Date.now(), SHARED_FOR_ALL_UNTIL + 1)
     otherTab((p) => ({ ...p, quests: { 11: { o: 'done', by: { c: 99, s: 'z' }, at } } }))
     window.dispatchEvent(new StorageEvent('storage', { key: PROGRESS_KEY }))
     expect(pressed(11)).toBe('false')
@@ -113,7 +114,7 @@ describe('una checklist de pasos', () => {
     // Con Premium se guarda para todas.
     quest(12).click()
     expect(saved().quests['12']?.o).toBe('done')
-    localStorage.setItem(SHARED_UNTIL_KEY, String(Date.now() + 1))
+    localStorage.setItem(SHARED_UNTIL_KEY, String(Math.max(at, Date.now()) + 1))
     root.removeAttribute('data-premium')
     await new Promise((done) => setTimeout(done))
     expect([pressed(11), pressed(12)]).toEqual(['true', 'true'])
