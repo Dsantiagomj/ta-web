@@ -14,11 +14,15 @@
 // - El índice de Dofus: `.dgal__cell[data-q]`, la barra de cuánto llevas.
 // - El índice de metalogros: `.mt-who`, los logros completos. Va en su propio trozo, que solo
 //   baja esa página (src/components/achievement/metalogros-progress.ts).
+// - La página de un logro: `.lo__quests`, sus filas, su mapa y lo que falta por reunir, también en
+//   su trozo (src/components/achievement/page/achievement-progress.ts); el botón del final y la marca
+//   junto al título son los de una guía, con todas sus misiones.
 //
 // Con la navegación del cliente cambian las páginas: un MutationObserver pinta lo que llega.
 // El progreso que escribe otra cosa (una checklist, la sincronización, el cambio de personaje u
 // otra pestaña) llega por followProgress.
 
+import { achievementDoneStrings } from '@/components/achievement/page/done-strings'
 import { showToast } from '@/components/ui/toast'
 import { localStore } from '@/lib/browser-storage/storage'
 import {
@@ -45,6 +49,16 @@ import { onQuestTeam, questTeam } from './quest-team'
 const CHECK = '<svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg>'
 /** Lo que el servidor marca para la isla. */
 const MARKED = '[data-qdone], [data-q], .mt-who'
+
+/** Los trozos que solo baja su página: arrancan en su hueco y devuelven cómo apagarse. */
+const PARTS = {
+  '.mt-who': () =>
+    import('@/components/achievement/metalogros-progress').then((m) => m.startMetalogrosProgress),
+  '.lo__body': () =>
+    import('@/components/achievement/page/achievement-progress').then(
+      (m) => m.startAchievementProgress,
+    ),
+}
 /** Cuántas caras del equipo caben en el botón; si son más, la última deja su sitio a «+N». */
 const FACES = 4
 /** Las que caben en el móvil. */
@@ -58,7 +72,17 @@ const cardRows = (value: string) =>
 const questTitle = (from: Element) =>
   (from.closest('main') ?? document).querySelector('.qhead__title')?.textContent ?? ''
 
+/** Si es de la página de un logro, que marca todas sus misiones de una vez. */
+const ofAchievement = (from: Element) => from.closest('.lo') !== null
+
 let started = false
+
+/** Lo que la isla hace por los trozos que solo baja su página. */
+export interface QuestPage {
+  toggle(mark: QuestMark, name: string): void
+  /** Lo que marca el botón del final cambió: otra vía del logro. */
+  repaint(): void
+}
 
 /** Arranca la isla una vez por pestaña; sin localStorage, nada que marcar. */
 export function startQuestDone(): void {
@@ -77,6 +101,9 @@ export function startQuestDone(): void {
   const say = (text: string, undo?: () => void) =>
     showToast(text, { action: undo && { label: s.undo, run: undo } })
 
+  /** Lo que marcó el último toque del botón de un logro, y de cuál. */
+  let batch: { rows: string; ids: number[] } | null = null
+
   /** Guarda lo que cambia `next` y lo pinta; false si el navegador no deja (y lo dice). */
   const save = (next: ProgressChange) => {
     const saved = live.update(next)
@@ -89,8 +116,11 @@ export function startQuestDone(): void {
    * Marca o desmarca una fila o una guía (markChange). Una fila de alternativas marca la
    * primera; la que las pide todas, las que falten.
    */
-  const toggle = (mark: QuestMark, name: string) => {
-    const { on, ids: change } = markChange(mark, has)
+  const toggle = (mark: QuestMark, name: string, achievement = false) => {
+    const { on, ids } = markChange(mark, has)
+    // Quitar la marca de un logro que se acaba de completar lo deja como estaba.
+    const change = !on && batch && batch.rows === mark.ids.join() ? batch.ids : ids
+    batch = on && achievement ? { rows: mark.ids.join(), ids } : null
     const profile = readState(storage).profile
     live.refresh()
     const before = live.progress
@@ -123,29 +153,31 @@ export function startQuestDone(): void {
       }
       return next
     }
-    say(on ? s.toastDone(name) : s.toastUndone(name), () => {
+    const texts = achievement ? achievementDoneStrings : s
+    say(on ? texts.toastDone(name) : texts.toastUndone(name), () => {
+      batch = null
       if (readState(storage).profile !== profile) return
       save(restored)
     })
   }
 
   /** El botón de la guía: con el personaje activo o, si se juega con todos, con el equipo. */
-  const toggleGuide = (mark: QuestMark, name: string) => {
+  const toggleGuide = (mark: QuestMark, from: Element) => {
     const team = questTeam()
     if (team) team.toggle()
-    else toggle(mark, name)
+    else toggle(mark, questTitle(from), ofAchievement(from))
   }
 
   // ---------- lo que el servidor dejó en la página ----------
   const enhance = () => {
     for (const box of document.querySelectorAll<HTMLElement>('.qd[data-qdone]:not([data-qd])')) {
       box.dataset.qd = ''
-      const mark = parseQuestMark(box.dataset.qdone!)
+      const mark = () => parseQuestMark(box.dataset.qdone!)
       const button = box.querySelector<HTMLButtonElement>('.qd__btn--on')
-      const name = questTitle(box)
-      if (!button || mark.ids.length === 0) continue
+      if (!button || mark().ids.length === 0) continue
       button.disabled = false
-      button.addEventListener('click', () => toggleGuide(mark, name))
+      // En un logro con vías, lo que marca cambia con la elegida.
+      button.addEventListener('click', () => toggleGuide(mark(), box))
     }
     for (const dock of document.querySelectorAll<HTMLElement>(
       '.qdock[data-qdock]:not([data-qd])',
@@ -155,7 +187,7 @@ export function startQuestDone(): void {
       const button = dock.querySelector<HTMLButtonElement>('.qdock__done')
       if (!button || mark.ids.length === 0) continue
       button.disabled = false
-      button.addEventListener('click', () => toggleGuide(mark, questTitle(dock)))
+      button.addEventListener('click', () => toggleGuide(mark, dock))
     }
     watchEnd()
     for (const row of document.querySelectorAll<HTMLElement>('.qhead__facts li.row[data-q]')) {
@@ -194,26 +226,31 @@ export function startQuestDone(): void {
     }
   }
 
-  // ---------- el índice de metalogros, en su trozo ----------
-  interface MetalogrosIndex {
+  // ---------- lo que va en su propio trozo ----------
+  interface Part {
     host: HTMLElement
     stop?: () => void
   }
-  let index: MetalogrosIndex | null = null
-  const enhanceIndex = () => {
-    if (index && !index.host.isConnected) {
-      index.stop?.()
-      index = null
+  const parts = new Map<string, Part>()
+  const dropGone = () => {
+    for (const [selector, { host, stop }] of parts) {
+      if (host.isConnected) continue
+      stop?.()
+      parts.delete(selector)
     }
-    const host = document.querySelector<HTMLElement>('.mt-who')
-    if (!host || index) return
-    const own: MetalogrosIndex = { host }
-    index = own
-    void import('@/components/achievement/metalogros-progress').then((module) => {
-      // La página pudo cambiar mientras llegaba.
-      if (index !== own || !host.isConnected) return
-      own.stop = module.startMetalogrosProgress(host)
-    })
+  }
+  const enhanceParts = () => {
+    dropGone()
+    for (const [selector, load] of Object.entries(PARTS)) {
+      const host = document.querySelector<HTMLElement>(selector)
+      if (!host || parts.has(selector)) continue
+      const own: Part = { host }
+      parts.set(selector, own)
+      void load().then((start) => {
+        // La página pudo cambiar mientras llegaba.
+        if (parts.get(selector) === own && host.isConnected) own.stop = start(host, page)
+      })
+    }
   }
 
   // ---------- el estado, cada vez que cambia el progreso ----------
@@ -225,9 +262,13 @@ export function startQuestDone(): void {
       const name = questTitle(box)
       if (!button) continue
       button.setAttribute('aria-pressed', String(on))
-      const label = on ? s.unmarkLabel(name) : s.markLabel(name)
+      const texts = ofAchievement(box) ? achievementDoneStrings : s
+      const label = on ? texts.unmarkLabel(name) : texts.markLabel(name)
       button.setAttribute('aria-label', team ? team.label : label)
-      button.querySelector('.qd__t')!.textContent = team ? team.text : on ? s.done : s.mark
+      const mark = ofAchievement(box)
+        ? achievementDoneStrings.mark(parseQuestMark(box.dataset.qdone!).rows.length)
+        : s.mark
+      button.querySelector('.qd__t')!.textContent = team ? team.text : on ? texts.done : mark
       paintWho(box.querySelector<HTMLElement>('.qd__who'))
     }
     // «✓ Hecha · Lin» junto al título, con la misión hecha, y la barra del móvil.
@@ -238,7 +279,9 @@ export function startQuestDone(): void {
       )
     for (const tag of document.querySelectorAll<HTMLElement>('.qhead__done')) {
       tag.hidden = !questDone
-      tag.querySelector('.qhead__done-t')!.textContent = team ? team.tag : s.tag(who?.name ?? null)
+      tag.querySelector('.qhead__done-t')!.textContent = team
+        ? team.tag
+        : (ofAchievement(tag) ? achievementDoneStrings : s).tag(who?.name ?? null)
     }
     for (const dock of document.querySelectorAll<HTMLElement>('.qdock[data-qd]')) {
       const button = dock.querySelector<HTMLButtonElement>('.qdock__done')
@@ -348,9 +391,11 @@ export function startQuestDone(): void {
     }).observe(end)
   }
 
+  /** Lo que un trozo le pide a la isla. */
+  const page = { toggle, repaint: () => paint() }
   const refresh = () => {
     enhance()
-    enhanceIndex()
+    enhanceParts()
     paint()
   }
   refresh()
@@ -361,8 +406,8 @@ export function startQuestDone(): void {
   const marked = (node: Node) =>
     node instanceof Element && (node.matches(MARKED) || node.querySelector(MARKED) !== null)
   new MutationObserver((records) => {
-    // Fuera del índice de metalogros, su isla se apaga aunque la página nueva no traiga misiones.
-    if (index && !index.host.isConnected) enhanceIndex()
+    // Fuera de su página, un trozo se apaga aunque la nueva no traiga misiones.
+    dropGone()
     if (queued || !records.some((record) => [...record.addedNodes].some(marked))) return
     queued = true
     requestAnimationFrame(() => {

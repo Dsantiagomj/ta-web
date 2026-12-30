@@ -24,7 +24,7 @@ This file has what every interface change needs. The rest is in `docs/agents/des
 | The home page | `docs/agents/design/home.md` | Layout: Home |
 | `/checklists` and every checklist | `docs/agents/design/checklists.md` | Layout: Checklists index, Dofus checklist, Souls checklist |
 | A quest guide, its blocks, compact mode, the game overlay, notes, comments | `docs/agents/design/guide-page.md` | Layout: Quest guide; Updated date, Quest guide components (Quest header, Steps, Quest route, Table block, Item chip…), Compact mode, Game overlay, Quest notes, Quest comments |
-| Achievement pages, `/metalogros`, `/guias-dofus`, a Dofus guide | `docs/agents/design/achievements-dofus.md` | Layout: Achievement page (with its map, quests and needs), Metalogros index, Dofus guides index, Dofus guide page; their components |
+| Achievement pages, `/metalogros`, `/guias-dofus`, a Dofus guide | `docs/agents/design/achievements-dofus.md` | Layout: Achievement page (with its map, quests, needs and progress), Metalogros index, Dofus guides index, Dofus guide page; their components |
 | `/tablero`, `/intercambios`, `/juegos` | `docs/agents/design/community.md` | Notice board, Soul trades, Community landings, Games |
 | `/almanax` | `docs/agents/design/almanax.md` | Almanax |
 | `/entrar`, `/cuenta`, the account button, characters, the import dialog | `docs/agents/design/accounts.md` | First sign-in import dialog; Account and Premium components: Shared rules, Header account button, Character switcher, Privacidad… |

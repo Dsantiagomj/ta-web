@@ -1,11 +1,17 @@
 // «¿Con quién juegas?» en la guía de una misión (S10 y S11; DESIGN.md, Who you play with): las caras
 // junto a los botones de la cabecera, «Cambiar de personaje» y la fila del equipo en el final, y
 // quienes van contigo en el mapa. La parte de la guía de team-island.ts, que le da lo que hizo cada
-// uno y guarda los cambios.
+// uno y guarda los cambios. En la página de un logro es lo mismo, con todas sus misiones: cambian los
+// textos y cada uno dice cuántas lleva.
 //
 // Se juega con un personaje, que es el activo de toda la web (cambiarlo se lo pide al menú de la
 // cuenta con PICK_CHARACTER_EVENT), o, en un servidor multicuenta, con todos los que tiene ahí.
 
+import {
+  achievementDoneStrings,
+  achievementWhoStrings,
+} from '@/components/achievement/page/done-strings'
+import { rowMarks } from '@/components/achievement/page/quest-rows'
 import { showToast } from '@/components/ui/toast'
 import type { StorageLike } from '@/lib/browser-storage/storage'
 import type { Character, Characters } from '@/lib/checklists/progress/character'
@@ -13,7 +19,7 @@ import { readRecent } from '@/lib/checklists/progress/character-list'
 import { parseQuestMark, type QuestMark } from '@/lib/checklists/progress/quest-mark'
 
 import './guide-who.css'
-import { guideWhoStrings as s } from './guide-who-strings'
+import { guideWhoStrings } from './guide-who-strings'
 import {
   FEW,
   paintPlayNow,
@@ -31,9 +37,14 @@ import { teamStrings } from './team-strings'
 /** Los que van contigo en el mapa, a los lados. */
 const BESIDE = 4
 
+const achievementTexts = { ...guideWhoStrings, ...achievementWhoStrings }
+
 interface Now extends Player {
   box: HTMLElement
   mark: QuestMark
+  s: typeof guideWhoStrings
+  /** En un logro, cuántas de sus misiones hizo; en una guía, nada. */
+  progress: ((c: Character) => [done: number, total: number]) | null
   quest: string
   missing: Character[]
 }
@@ -66,8 +77,12 @@ export function guideWho(
     const mark = parseQuestMark(box.dataset.qdone!)
     if (mark.ids.length === 0) return null
     const { active, mates } = player
+    const achievement = box.closest('.lo')
+    const rows = achievement && rowMarks(achievement)
     return {
       ...player,
+      s: achievement ? achievementTexts : guideWhoStrings,
+      progress: rows && ((c) => [rows.filter((row) => team.did(c, row)).length, rows.length]),
       box,
       mark,
       quest: document.querySelector('.qhead__title')?.textContent ?? '',
@@ -78,11 +93,15 @@ export function guideWho(
   const names = (list: Character[]) => list.map((c) => c.name)
 
   const change = (at: Now, targets: Target[]) =>
-    team.change(targets, at.quest, (saved) =>
-      s.who(
-        saved.map((t) => t.c.name),
-        at.mates.length,
-      ),
+    team.change(
+      targets,
+      at.quest,
+      (saved) =>
+        at.s.who(
+          saved.map((t) => t.c.name),
+          at.mates.length,
+        ),
+      at.progress ? achievementDoneStrings : undefined,
     )
 
   // ---------- el botón de «hecha», con todo el equipo ----------
@@ -98,7 +117,7 @@ export function guideWho(
       })
       return
     }
-    if (batch.length === 0) return void showToast(s.undoEach)
+    if (batch.length === 0) return void showToast(at.s.undoEach)
     const undo = batch
     batch = []
     void change(
@@ -107,7 +126,7 @@ export function guideWho(
     )
   }
 
-  const teamText = ({ mates, missing }: Now) => {
+  const teamText = ({ s, mates, missing }: Now) => {
     if (missing.length === 0) return s.doneTeam
     if (missing.length === mates.length) return s.markTeam
     return s.markMissing(names(missing), mates.length > FEW)
@@ -117,7 +136,8 @@ export function guideWho(
   const picker = playPicker(storage, characters, () => paint())
 
   const open = (opener: HTMLElement) => {
-    if (select) return
+    const first = now()
+    if (select || !first) return
     opener.setAttribute('aria-expanded', 'true')
     select = openPlaySelect(opener, {
       recent: () => readRecent(storage),
@@ -125,6 +145,7 @@ export function guideWho(
         const at = now()
         if (!at) return null
         const on = at.missing.length === 0
+        const { s } = at
         return {
           characters: at.characters,
           pick: picker.pending ?? playerKey(at),
@@ -139,6 +160,7 @@ export function guideWho(
         }
       },
       pick: picker.pick,
+      texts: first.s,
       // El mismo botón del final: lo que hace con cada elección se decide en un solo sitio.
       mark: () => now()?.box.querySelector<HTMLButtonElement>('.qd__btn--on')?.click(),
       closed: () => {
@@ -157,16 +179,20 @@ export function guideWho(
   }
 
   const paintHeader = (at: Now, fresh: string[]) => {
-    const acts = document.querySelector('.qhead__acts')
+    const acts = document.querySelector('.qhead__acts, .lo__acts')
     if (!acts) return
     let button = acts.querySelector<HTMLButtonElement>('.play-now')
     if (!button) {
       button = playOpener('play-now', open)
       acts.append(button)
     }
-    const { active, missing } = at
+    const { s, active, missing, progress } = at
     const on = missing.length === 0
-    const state = on ? s.done : s.undone
+    const state = on
+      ? s.done
+      : progress
+        ? achievementWhoStrings.progress(...progress(active))
+        : s.undone
     const where = document.createDocumentFragment()
     where.append(active.server ? `${active.server}, ` : '', on ? make('em', '', state) : state)
     paintPlayNow(button, at, {
@@ -184,7 +210,7 @@ export function guideWho(
   }
 
   const paintEnd = (at: Now, fresh: string[]) => {
-    const { box, mates, active } = at
+    const { s, box, mates, active, progress } = at
     let row = box.querySelector<HTMLElement>(':scope > .tm-row')
     if (!row) {
       const button = playOpener('play-change', open)
@@ -252,7 +278,16 @@ export function guideWho(
       button.setAttribute('aria-pressed', String(on))
       button.setAttribute('aria-label', teamStrings.toggleLabel(c.name, on))
       stamp(button, c, fresh)
+      if (progress) paintProgress(button, on ? '' : achievementWhoStrings.pill(...progress(c)))
     })
+  }
+
+  /** Cuánto lleva cada uno de un logro que aún no tiene. */
+  const paintProgress = (button: HTMLElement, text: string) => {
+    let small = button.querySelector('small')
+    if (!text) return small?.remove()
+    if (!small) button.querySelector('.tm-pj__n')!.after((small = make('small', 'tm-pj__p')))
+    small.textContent = text
   }
 
   /** El mapa de la ruta: contigo van los que aún la tienen que hacer (quest-done-island.ts te pinta a ti). */
@@ -284,8 +319,9 @@ export function guideWho(
       setQuestTeam(null)
       return
     }
-    const { team: server, mates, mark } = at
-    const key = `${location.pathname}|${playerKey(at)}`
+    const { s, team: server, mates, mark, box } = at
+    // Otra página, otro jugador u otra vía del logro.
+    const key = `${location.pathname}|${playerKey(at)}|${box.dataset.qdone}`
     const done = mates.filter((c) => team.did(c, mark)).map((c) => c.id)
     if (key !== shown) {
       shown = key

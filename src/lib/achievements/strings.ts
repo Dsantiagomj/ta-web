@@ -262,6 +262,10 @@ export const achievementPageStrings = {
   countsForLine: (achievements: number) => `Pide ${achievements} logros.`,
   /** El final de la página. */
   end: {
+    ask: '¿Ya tienes el logro?',
+    everywhere:
+      'Marca de una vez todas sus misiones. Salen hechas también en sus guías, en tus checklists y ' +
+      'en las guías de Dofus.',
     label: 'Final del logro',
     next: 'Siguiente logro',
     chain: (group: string) => `Los logros de ${group}`,

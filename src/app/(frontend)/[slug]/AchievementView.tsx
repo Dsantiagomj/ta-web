@@ -17,6 +17,7 @@ import { QuestEnd } from '@/components/game/QuestEnd'
 import { pageSection } from '@/components/site/nav'
 import { achievementPageView, type AchievementPageData } from '@/lib/achievements/page'
 import { achievementPageStrings as s } from '@/lib/achievements/strings'
+import { joinQuestMarks, questMarkAttr } from '@/lib/checklists/progress/quest-mark'
 import { contentDate } from '@/lib/content-date/format'
 import { dofusPlace } from '@/lib/dofus-guides/places'
 import { guideEnding, type GuideEnding } from '@/lib/guides/ending'
@@ -73,6 +74,11 @@ export function AchievementView({
     outro?: RichTextState | null
   }
   const all = [...quests, ...paths.flatMap((path) => path.quests)]
+  // Con vías, las de la primera, que es la que sale elegida.
+  const shown = [...quests, ...(paths[0]?.quests ?? [])]
+  const mark = joinQuestMarks(
+    shown.map(({ questIds, allQuests }) => questMarkAttr(questIds, allQuests)),
+  )
   return (
     <div className="[--color-section:var(--color-sec-logros)]">
       <PageStyle />
@@ -104,6 +110,7 @@ export function AchievementView({
             <AchievementNeedList id={NEEDS_ID} needs={needs} quests={all} paths={paths} />
           </div>
           <QuestEnd
+            achievement={mark ? { mark, quests: shown.length } : undefined}
             ending={achievementEnding(data, view.chain)}
             label={s.end.label}
             kicker={s.end.next}

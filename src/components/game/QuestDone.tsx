@@ -49,15 +49,28 @@ const guideMark = ({ id, shared }: GuideQuest) => questMarkAttr(shared ?? [id], 
  * desactivado: lo activa la isla cuando sabe si la misión está hecha y con qué personaje. Solo lo
  * ve quien tiene Premium (`html[data-premium]`, CSS); el resto ve el mensaje de `QuestEnd`.
  */
-export function QuestDoneControl({ id, shared }: GuideQuest) {
+export const QuestDoneControl = (quest: GuideQuest) => (
+  <DoneControl mark={guideMark(quest)} text={s.mark} note={s.everywhere} />
+)
+
+/** El mismo botón para lo que diga `mark`: en un logro, todas sus misiones. */
+export function DoneControl({
+  mark,
+  text,
+  note,
+}: {
+  mark: string | undefined
+  text: string
+  note: string
+}) {
   return (
-    <div className="qd" data-qdone={guideMark({ id, shared })}>
+    <div className="qd" data-qdone={mark}>
       <button type="button" className="qd__btn qd__btn--on" aria-pressed="false" disabled>
         <DoneCheck />
-        <span className="qd__t">{s.mark}</span>
+        <span className="qd__t">{text}</span>
         <span className="qd__who" hidden />
       </button>
-      <p className="qd__note">{s.everywhere}</p>
+      <p className="qd__note">{note}</p>
     </div>
   )
 }

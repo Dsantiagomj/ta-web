@@ -63,6 +63,16 @@ test('con Premium, marcar en la guía sale hecha en la checklist, el logro y los
   await expect(checklistQuest(page)).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('checkbox', { name: 'Paso 1 hecho' })).toBeChecked()
 
+  // El logro: su fila marcada, y la cabecera y el mapa llevan a la primera que falta.
+  await page.goto(ACHIEVEMENT)
+  await expect(unmarkButton(page)).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.lo-quest[data-done]')).toHaveCount(1)
+  await expect(page.getByRole('link', { name: 'Seguir con la misión 1' })).toHaveAttribute(
+    'href',
+    `/${seedGuide.prerequisite.slug}`,
+  )
+  await expect(page.locator('.lo-quest[data-next]')).toContainText(seedGuide.prerequisite.title)
+
   // La guía del Dofus Ocre y su tarjeta en el índice.
   await page.goto(`/${seedDofus.ocre.slug}`)
   await expect(page.locator('li.lq__item[data-done]').first()).toBeVisible()
@@ -95,6 +105,36 @@ test('con Premium, marcar en la guía sale hecha en la checklist, el logro y los
   await context.close()
 })
 
+test('con Premium, el logro se marca entero de una vez, y «Deshacer» deja lo que había', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  await page.goto(ACHIEVEMENT)
+  await markButton(page).click()
+  await expect(unmarkButton(page)).toHaveAttribute('aria-pressed', 'true')
+
+  const every = page.locator('.lo__every')
+  await every.click()
+  await expect(page.locator('.lo-quest[data-done]')).toHaveCount(3)
+  await expect(every).toHaveText('Todas hechas')
+  await expect(page.locator('.qhead__done')).toContainText('Completo')
+  await expect(page.locator('#fin').getByRole('button', { name: /^Desmarcar/ })).toContainText(
+    'Logro completo',
+  )
+  await expect(page.locator('.lo__left')).toHaveText('No te falta nada para este logro.')
+  expect(Object.keys((await stored(page)).quests)).toEqual(
+    expect.arrayContaining(['1975', '1976', '1977']),
+  )
+
+  // La que ya estaba hecha sigue hecha.
+  await page.getByRole('button', { name: 'Deshacer' }).click()
+  await expect(page.locator('.lo-quest[data-done]')).toHaveCount(1)
+  await expect(unmarkButton(page)).toHaveAttribute('aria-pressed', 'true')
+  await context.close()
+})
+
 test('con cuenta gratis, el candado va en la guía y en las listas de Dofus; en el logro, nada', async ({
   playwright,
   browser,
@@ -123,7 +163,7 @@ test('con cuenta gratis, el candado va en la guía y en las listas de Dofus; en 
       .getByText(/Premium/)
       .filter({ visible: true }),
   ).toHaveCount(0)
-  await expect(page.locator('.lq-done, .play-now')).toHaveCount(0)
+  await expect(page.locator('.lq-done, .lo__every, .play-now')).toHaveCount(0)
   await expect(page.locator('.qd__btn--on')).toBeHidden()
   await context.close()
 })
@@ -164,6 +204,8 @@ test('sin sesión, el mismo candado y nada de la isla de Premium', async ({ page
   )
   // Lo que busca quest-done-island.ts (MARKED), que solo se baja con Premium.
   expect(bodies.some((body) => body.includes('[data-qdone], [data-q], .mt-who'))).toBe(false)
+  // Y lo propio del logro (achievement-progress.ts).
+  expect(bodies.some((body) => body.includes('lo-quest__team'))).toBe(false)
 })
 
 // La barra fija del móvil (propuesta D): solo Premium y solo en pantallas estrechas.
