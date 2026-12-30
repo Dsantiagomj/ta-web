@@ -7,7 +7,7 @@ import { Picture } from '@/components/ui/Picture'
 import type { ImageAsset } from '@/components/ui/types'
 import { questMarkAttr } from '@/lib/checklists/progress/quest-mark'
 import type { DofusQuestCard } from '@/lib/dofus-guides/page'
-import type { PathQuest } from '@/lib/dofus-guides/path-view'
+import type { PathQuest, PathStop } from '@/lib/dofus-guides/path-view'
 import { dofusPageStrings as s } from '@/lib/dofus-guides/strings'
 
 import { sway } from './trail'
@@ -73,6 +73,10 @@ const questFacts = (quest: DofusQuestCard) => {
 const questMark = (quest: PathQuest) =>
   quest.kind === 'link' ? undefined : questMarkAttr(quest.questIds, quest.allQuests)
 export const marksQuest = (quest: PathQuest) => questMark(quest) !== undefined
+
+/** El camino tiene misiones que abrir «Encima del juego», no solo enlaces y texto. */
+export const hasQuests = (stops: readonly PathStop[]) =>
+  stops.some(({ quests }) => quests.some(({ kind }) => kind !== 'link'))
 
 /**
  * Las misiones de una parada (DESIGN.md, Dofus guide page): quien la da, el título de Torre y su

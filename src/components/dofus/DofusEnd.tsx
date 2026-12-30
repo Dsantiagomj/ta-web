@@ -8,6 +8,7 @@ import { dofusPageStrings as s } from '@/lib/dofus-guides/strings'
 import { formatAmount } from '@/lib/guides/display'
 
 import { EggArt } from './DofusArrival'
+import { hasQuests } from './DofusQuests'
 import { PlaceImage } from './PlaceImage'
 
 /** Lo que da el Dofus: los objetos que nombra Torre, con su icono, y el resto de su texto. */
@@ -98,8 +99,12 @@ export function DofusEnd({ view, place }: { view: DofusGuideView; place?: DofusP
  * Las paradas, siempre a mano: abajo desde 64rem y arriba en el móvil. Con JavaScript, el botón
  * abre lo que hace falta en un panel, desde cualquier punto del camino.
  */
-export function DofusBar({ view }: { view: Pick<DofusGuideView, 'bar' | 'needs' | 'egg'> }) {
-  const { bar, needs, egg } = view
+export function DofusBar({
+  view,
+}: {
+  view: Pick<DofusGuideView, 'bar' | 'needs' | 'egg' | 'stops'>
+}) {
+  const { bar, needs, egg, stops } = view
   const bag = GAME_ICONS.bag
   return (
     <>
@@ -112,6 +117,8 @@ export function DofusBar({ view }: { view: Pick<DofusGuideView, 'bar' | 'needs' 
               <span>{needs.title}</span>
             </button>
           )}
+          {/* «Encima del juego», cuando su botón de la llegada ya no se ve; lo llena DofusOverlay. */}
+          {hasQuests(stops) && <span className="dbar__enc" data-overlay-bar />}
           <ol role="list" className="dbar__stops">
             <li>
               <a href="#contenido" className="dbar__start" title={s.barStart} aria-current="step">
