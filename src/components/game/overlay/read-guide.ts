@@ -41,6 +41,8 @@ export interface OverlayNext {
 
 export interface OverlayGuide {
   steps: OverlayStep[]
+  /** «Empieza con Oto [4,-2]», en HTML; vacío si la guía no lo dice. */
+  start: string
   /** Cada fila de Necesitarás (objetos y notas), en HTML. */
   needs: string[]
   /** Lo que marca su «Marcar como hecha» (`data-qdone`); null si no tiene misión. */
@@ -111,8 +113,10 @@ export function readGuide(root: ParentNode): OverlayGuide {
     absolutize(copy)
     return copy.innerHTML.trim()
   })
+  const starts = root.querySelector('.qhead__start')?.cloneNode(true) as Element | undefined
+  if (starts) absolutize(starts)
   const mark = root.querySelector<HTMLElement>('.qd[data-qdone]')?.dataset.qdone ?? null
-  return { steps, needs, mark, next: readNext(root) }
+  return { steps, start: starts?.innerHTML.trim() ?? '', needs, mark, next: readNext(root) }
 }
 
 /**
