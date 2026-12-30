@@ -12,13 +12,10 @@ import {
   SoulsTools,
 } from '@/components/checklist/SoulsParts'
 import { startSouls } from '@/components/checklist/souls-ui'
+import { overlayButtonStrings as opener } from '@/components/game/overlay/button-strings'
 import { SoulsOverlay } from '@/components/game/overlay/SoulsOverlay'
 import { soulsWindowStrings as w } from '@/components/game/overlay/souls-strings'
-import {
-  overlaySettingsStrings as g,
-  overlayStrings as s,
-  soulsOverlayStrings as c,
-} from '@/components/game/overlay/strings'
+import { overlaySettingsStrings as g, overlayStrings as s } from '@/components/game/overlay/strings'
 import { AccountButton } from '@/components/site/AccountButton'
 import { soulsView, type SoulsData } from '@/lib/checklists/souls'
 import { soulsStrings as o } from '@/lib/checklists/strings'
@@ -97,7 +94,7 @@ describe('el hueco de «Encima del juego» en la franja del Ocre', () => {
   it('la franja lo pinta vacío, con la checklist a la que pertenece', () => {
     const markup = renderToStaticMarkup(<SoulsStrip view={view} />)
     expect(markup).toMatch(/<span[^>]*data-overlay-souls="lista-ocre"[^>]*><\/span>/)
-    expect(markup).not.toContain(s.open)
+    expect(markup).not.toContain(opener.open)
   })
 })
 
@@ -139,14 +136,14 @@ describe('quién recibe el botón en el Ocre', () => {
     await mount('premium')
     const slot = document.querySelector('[data-overlay-souls]')!
     await vi.waitFor(() =>
-      expect(slot.querySelector(`button[aria-label="${c.openLabel}"]`)).not.toBeNull(),
+      expect(slot.querySelector(`button[aria-label="${opener.openSouls}"]`)).not.toBeNull(),
     )
   })
 
   it('con cuenta gratis, no', async () => {
     await mount('free')
     await act(async () => {})
-    expect(document.querySelector(`button[aria-label="${c.openLabel}"]`)).toBeNull()
+    expect(document.querySelector(`button[aria-label="${opener.openSouls}"]`)).toBeNull()
   })
 })
 
@@ -227,7 +224,7 @@ describe('«Encima del juego» en el Ocre, la lista', () => {
     start()
     const requestWindow = await open()
     expect(requestWindow).toHaveBeenCalledWith({ width: 320, height: 440 })
-    expect(pip.title).toBe(s.windowTitle('Almas del Ocre'))
+    expect(pip.title).toBe(opener.windowTitle('Almas del Ocre'))
     expect(titleText()).toBe('Etapa 1 · Jefes')
     expect(inWindow('.ovo-count')!.textContent).toBe(`1 ${o.of} 1 ${o.unit}`)
     expect(where()).toBe(w.where('stage', 1, 2))

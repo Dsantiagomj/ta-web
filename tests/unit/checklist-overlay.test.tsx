@@ -17,6 +17,7 @@ import {
   readStepHtml,
   startAt,
 } from '@/components/game/overlay/read-checklist'
+import { overlayButtonStrings as opener } from '@/components/game/overlay/button-strings'
 import { overlaySearchStrings as f } from '@/components/game/overlay/search-strings'
 import {
   checklistOverlayStrings as c,
@@ -263,16 +264,16 @@ describe('quién recibe el botón en la checklist', () => {
     await mount('premium')
     const slot = document.querySelector('[data-overlay-checklist]')!
     await vi.waitFor(() =>
-      expect(slot.querySelector(`button[aria-label="${c.openLabel}"]`)).not.toBeNull(),
+      expect(slot.querySelector(`button[aria-label="${opener.openChecklist}"]`)).not.toBeNull(),
     )
   })
 
   it('con cuenta gratis o Premium terminado, no', async () => {
     await mount('free')
-    expect(document.querySelector(`button[aria-label="${c.openLabel}"]`)).toBeNull()
+    expect(document.querySelector(`button[aria-label="${opener.openChecklist}"]`)).toBeNull()
     await act(async () => root.unmount())
     await mount('lapsed')
-    expect(document.querySelector(`button[aria-label="${c.openLabel}"]`)).toBeNull()
+    expect(document.querySelector(`button[aria-label="${opener.openChecklist}"]`)).toBeNull()
   })
 })
 
@@ -445,7 +446,7 @@ describe('«Encima del juego» en la checklist, misión a misión', () => {
   it('abre la ventana pequeña en la misión pendiente del paso abierto, marcada en la página', async () => {
     const requestWindow = await open()
     expect(requestWindow).toHaveBeenCalledWith({ width: 320, height: 440 })
-    expect(pip.title).toBe(s.windowTitle('Dofus Nebuloso'))
+    expect(pip.title).toBe(opener.windowTitle('Dofus Nebuloso'))
     expect(inWindow('.ov__where')!.textContent).toBe(c.where(1, 3))
     expect(inWindow('.ovm__k')!.textContent).toBe(`${c.quest(1, 4)} · Niv. 20`)
     expect(title()).toBe('Sangre fría')

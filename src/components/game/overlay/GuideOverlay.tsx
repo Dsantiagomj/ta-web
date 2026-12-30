@@ -8,8 +8,8 @@ import { localStore, safeStorage } from '@/lib/browser-storage/storage'
 import { readCharacters } from '@/lib/checklists/progress/character'
 import { onDemand } from '@/lib/site/on-demand'
 
+import { overlayButtonStrings as s } from './button-strings'
 import type { StackedGuide } from './guide-stack'
-import { overlayStrings as s } from './strings'
 import { OpenButton, useOverlayWindow } from './use-overlay-window'
 
 /** Lo de dentro de la ventana: leer la guía y pintarla, y las guías que se abren encima. */
@@ -45,7 +45,7 @@ export function GuideOverlay({ slug, title }: { slug: string; title: string }) {
       <OpenButton
         open={Boolean(opened)}
         blocked={blocked}
-        label={s.openLabel}
+        label={s.openGuide}
         onNear={content.prepare}
         onOpen={() => void begin()}
       />

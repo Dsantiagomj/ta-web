@@ -22,6 +22,7 @@ import {
   SHOT_WINDOW,
   shotPlacement,
 } from '@/components/game/overlay/shot-window'
+import { overlayButtonStrings as opener } from '@/components/game/overlay/button-strings'
 import { overlaySettingsStrings as o, overlayStrings as s } from '@/components/game/overlay/strings'
 import { CHARACTER_EVENT } from '@/lib/browser-storage/keys'
 import { writeCharacters } from '@/lib/checklists/progress/character'
@@ -289,7 +290,7 @@ describe('«Encima del juego» en /compacto', () => {
     const requestWindow = await openWithPip()
     expect(requestWindow).toHaveBeenCalledWith({ width: 320, height: 440 })
     expect(OVERLAY_SIZE.width * OVERLAY_SIZE.height).toBeLessThan(380 * 640)
-    expect(pip.title).toBe(s.windowTitle('Un hierro particular'))
+    expect(pip.title).toBe(opener.windowTitle('Un hierro particular'))
     expect(pip.documentElement.classList.contains('ov-doc')).toBe(true)
     expect(inWindow('.ov__where')!.textContent).toBe(s.step(1, 2))
     expect(inWindow('.ov__text')!.textContent).toContain('Habla con Oto Mustam.')
@@ -645,7 +646,7 @@ describe('«Encima del juego» en /compacto', () => {
     await act(async () => card.click())
     expect(vi.mocked(fetch).mock.calls[0]![0]).toMatch(/\/verdaderas-ratas$/)
     expect(inWindow('.ov__title')!.textContent).toBe(RATS)
-    expect(pip.title).toBe(s.windowTitle(RATS))
+    expect(pip.title).toBe(opener.windowTitle(RATS))
     expect(inWindow('.ov__where')!.textContent).toBe(s.step(1, 2))
     expect(inWindow('.ov__text')!.textContent).toContain('Baja a la alcantarilla.')
     expect(fakeWin.close).not.toHaveBeenCalled()
@@ -665,7 +666,7 @@ describe('«Encima del juego» en /compacto', () => {
     expect(prev.disabled).toBe(false)
     await act(async () => prev.click())
     expect(inWindow('.ov__title')!.textContent).toBe('Un hierro particular')
-    expect(pip.title).toBe(s.windowTitle('Un hierro particular'))
+    expect(pip.title).toBe(opener.windowTitle('Un hierro particular'))
     expect(inWindow('.ov__where')!.textContent).toBe(s.step(2, 2))
     expect(marked()).toEqual(['', s.here])
   })
@@ -900,7 +901,7 @@ describe('«Encima del juego» en /compacto', () => {
     vi.spyOn(window, 'open').mockReturnValue(null)
     await act(async () => root.render(<GuideOverlay slug={slug} title="Un hierro particular" />))
     await act(async () => button().click())
-    expect(host.querySelector('[role="status"]')!.textContent).toBe(s.blocked)
+    expect(host.querySelector('[role="status"]')!.textContent).toBe(opener.blocked)
     expect(marked()).toEqual(['', ''])
   })
 })
