@@ -8,8 +8,8 @@ import { still } from './fixtures/still'
 import { seedDofus } from './seed/dofus-guides'
 import { seedGuide } from './seed/guides'
 
-// Mi equipo (PREM-9, DESIGN.md, Team): con Premium y dos personajes, la guía de Dofus y la guía de la
-// misión dicen qué hizo el otro personaje y dejan marcarlo por él. La semilla: «Seis pies
+// Mi equipo (PREM-9, DESIGN.md, Team): con Premium y dos personajes, la guía de Dofus, el logro y la
+// guía de la misión dicen qué hizo el otro personaje y dejan marcarlo por él. La semilla: «Seis pies
 // bajo tierra» (DofusDB 1976), una fila del Dofus Ocre y la segunda misión del logro «La ocasión hace
 // al ladrón».
 
@@ -183,6 +183,117 @@ test('«¿Con quién juegas?» cambia de personaje y marca para todo el equipo d
   await context.close()
 })
 
+// ---------- el logro (docs/agents/design/achievements-dofus.md, Achievement progress) ----------
+
+const mission = (page: Page) => page.locator('.lo-quest').nth(1)
+const missing = (page: Page) => mission(page).locator('.lo-quest__team')
+const answered = (page: Page) =>
+  page.waitForResponse(
+    (response) =>
+      response.url().endsWith('/api/progress') && response.request().method() === 'POST',
+  )
+
+test('en el logro, con todo el equipo: quién falta en cada misión, su menú y la marca de una vez', async ({
+  playwright,
+  browser,
+}) => {
+  test.setTimeout(90_000)
+  const { context, page } = await premiumWithTeam(playwright, browser, [TEAM_MATE])
+  await page.goto(ACHIEVEMENT)
+  await expect(strip(page)).toHaveAccessibleName(
+    'Juegas con Lin, Tal Kasha, 0 de 3 misiones. Cambiar',
+  )
+  // Con uno solo, las filas no hablan del equipo.
+  await expect(missing(page)).toHaveCount(0)
+
+  await strip(page).click()
+  await picker(page)
+    .getByRole('button', { name: /^Todo el equipo de Tal Kasha/ })
+    .click()
+  await page.keyboard.press('Escape')
+  await expect(missing(page)).toContainText('Faltan 2')
+
+  // El menú de la misión marca a cada uno, y el foco vuelve a su botón.
+  await missing(page).click()
+  const menu = page.getByRole('dialog', { name: `Quién hizo «${TITLE}»` })
+  const saved = answered(page)
+  await menu.getByRole('button', undone).click()
+  await expect(missing(page)).toContainText('Falta 1')
+  await expect(toast(page)).toContainText(`«${TITLE}» hecha para Nara`)
+  expect((await saved).ok()).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+  await expect(missing(page)).toBeFocused()
+
+  // El círculo, a quien le falta.
+  await mission(page)
+    .getByRole('button', { name: `Marcar «${TITLE}» para los que faltan` })
+    .click()
+  await expect(missing(page)).toContainText('Todos')
+  await expect(toast(page)).toContainText(`«${TITLE}» hecha para Lin`)
+  await expect(page.getByRole('link', { name: 'Seguir con la misión 1' })).toBeVisible()
+
+  // Y todas a la vez, para todos: queda guardado en la cuenta de cada uno.
+  const all = answered(page)
+  await page.locator('.lo__every').click()
+  await expect(page.locator('.lo-quest[data-done]')).toHaveCount(3)
+  await expect(strip(page)).toContainText('Todos lo tienen')
+  expect((await all).ok()).toBe(true)
+  await page.reload()
+  await expect(strip(page)).toContainText('Todos lo tienen')
+  await expect(page.locator('.lo-quest[data-done]')).toHaveCount(3)
+  await context.close()
+})
+
+for (const [name, width] of [
+  ['escritorio', 1440],
+  ['móvil', 390],
+] as const) {
+  test(`el logro con todo el equipo pasa axe y no se mueve al llegar: ${name}`, async ({
+    playwright,
+    browser,
+  }) => {
+    test.setTimeout(90_000)
+    const { context, page } = await premiumWithTeam(playwright, browser, [TEAM_MATE])
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(ACHIEVEMENT)
+    // Empezado: «Empezar» pasa a «Seguir con la misión 1», que es más largo.
+    await mission(page).locator('.lq-done').click()
+    await strip(page).click()
+    await picker(page)
+      .getByRole('button', { name: /^Todo el equipo de Tal Kasha/ })
+      .click()
+    await expect(missing(page)).toContainText('Falta 1')
+    await page.addInitScript(() => {
+      const shifts: number[] = []
+      Object.assign(window, { shifts })
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          shifts.push((entry as PerformanceEntry & { value: number }).value)
+        }
+      }).observe({ type: 'layout-shift', buffered: true })
+    })
+    await page.reload()
+    await expect(missing(page)).toContainText('Falta 1')
+    await page.waitForLoadState('networkidle')
+    const shifts = await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts)
+    expect(shifts.reduce((a, b) => a + b, 0)).toBeLessThan(0.02)
+
+    await missing(page).click()
+    await expect(page.getByRole('dialog', { name: `Quién hizo «${TITLE}»` })).toBeVisible()
+    await still(page)
+    const axe = await new AxeBuilder({ page })
+      .include('.lo')
+      .include('.tm-pop')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze()
+    expect(axe.violations).toEqual([])
+    await context.close()
+  })
+}
+
+// ---------- la guía ----------
+
 for (const [name, width] of [
   ['escritorio', 1440],
   ['móvil', 390],
@@ -256,7 +367,7 @@ test('con cuenta gratis no hay caras ni resumen, y el candado habla del equipo',
   await expect(page.locator('.tm-stack, .tm-chip, .tm-sum')).toHaveCount(0)
   await page.goto(ACHIEVEMENT)
   await page.waitForLoadState('networkidle')
-  await expect(page.locator('.play-now, .tm-stack, .lq-done')).toHaveCount(0)
+  await expect(page.locator('.play-now, .lo-quest__team, .lo-pin__who')).toHaveCount(0)
   await page.goto(GUIDE)
   await page.waitForLoadState('networkidle')
   await expect(page.locator('.play-now, .play-change')).toHaveCount(0)
@@ -270,6 +381,10 @@ test('con un solo personaje, Premium no ve nada nuevo', async ({ playwright, bro
   await expect(row(page).locator('.lq-done')).toBeVisible()
   await page.waitForLoadState('networkidle')
   await expect(page.locator('.tm-stack, .tm-chip, .tm-sum')).toHaveCount(0)
+  await page.goto(ACHIEVEMENT)
+  await expect(mission(page).locator('.lq-done')).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  await expect(page.locator('.play-now, .lo-quest__team, .tm-row')).toHaveCount(0)
   await page.goto(GUIDE)
   await page.waitForLoadState('networkidle')
   await expect(page.locator('.play-now, .play-change')).toHaveCount(0)

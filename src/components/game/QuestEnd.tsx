@@ -1,5 +1,7 @@
 import { ArrowIcon } from '@/components/site/icons'
 import { Picture } from '@/components/ui/Picture'
+import { achievementDoneStrings } from '@/components/achievement/page/done-strings'
+import { achievementPageStrings } from '@/lib/achievements/strings'
 import type { GuideEnding, NextStop } from '@/lib/guides/ending'
 import { inlineCss } from '@/lib/site/inline-css'
 
@@ -7,7 +9,7 @@ import { AchievementChain } from './AchievementChain'
 import { NextQuestMeta } from './NextQuestMeta'
 import { questDoneStrings } from './quest-done-strings'
 import sheet from './quest-end.pcss?raw'
-import { QuestDoneControl } from './QuestDone'
+import { DoneControl, QuestDoneControl } from './QuestDone'
 import { gameStrings } from './strings'
 
 const s = gameStrings.end
@@ -53,11 +55,12 @@ function Next({ next, kicker }: { next: NextStop; kicker: string }) {
  * la misión siguiente como una escena, con su paisaje y quien la da, y la cadena del logro, que
  * avanza al marcarla. Es el mismo para todo el mundo (ISR): el botón solo se ve con Premium, y a los
  * demás se lo cuenta OverlayPromo, justo debajo. La escena es siempre oscura, como el paisaje. Un logro
- * acaba igual, con el logro de después en su metalogro.
+ * acaba igual: el botón marca todas sus misiones y sigue el logro de después en su metalogro.
  */
 export function QuestEnd({
   id,
   shared,
+  achievement,
   ending: { next, scene, giver, chain } = {},
   anchor = 'fin',
   label = s.label,
@@ -67,6 +70,8 @@ export function QuestEnd({
   id?: number | null
   /** Todas las que explica la guía, si el juego pide varias juntas. */
   shared?: readonly number[]
+  /** En un logro, sus misiones (joinQuestMarks) y cuántas son. */
+  achievement?: { mark: string; quests: number }
   ending?: GuideEnding
   /** Adónde bajan «Ir al final» y «Hecha»; otro solo en /sistema, que lo repite por tema. */
   anchor?: string
@@ -74,7 +79,7 @@ export function QuestEnd({
   label?: string
   kicker?: string
 }) {
-  if (id == null && !next && !chain) return null
+  if (id == null && !achievement && !next && !chain) return null
   return (
     <section
       id={anchor}
@@ -96,6 +101,18 @@ export function QuestEnd({
           <div className="qfin__prem">
             <QuestDoneControl id={id} shared={shared} />
             <div className="qfin__note" data-notes-add hidden />
+          </div>
+        </div>
+      )}
+      {achievement && (
+        <div className="fin__done">
+          <h2 className="fin__ask">{achievementPageStrings.end.ask}</h2>
+          <div className="qfin__prem">
+            <DoneControl
+              mark={achievement.mark}
+              text={achievementDoneStrings.mark(achievement.quests)}
+              note={achievementPageStrings.end.everywhere}
+            />
           </div>
         </div>
       )}

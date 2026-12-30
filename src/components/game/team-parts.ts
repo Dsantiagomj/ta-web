@@ -50,12 +50,33 @@ export interface Target {
   on: boolean
 }
 
-/** Lo que la isla del equipo sabe y hace, para la guía de una misión. */
+/** Cómo se dice un cambio en el aviso de abajo: qué, y para quién. */
+export interface ChangeTexts {
+  toastDone(what: string, who: string): string
+  toastUndone(what: string, who: string): string
+}
+
+/** Lo que la isla del equipo sabe y hace, para la guía de una misión y la página de un logro. */
 export interface Team {
   /** Si la hizo: el activo, por su progreso del navegador; los demás, por lo que dice la cuenta. */
   did(c: Character, mark: QuestMark): boolean
   /** El cambio que pide ese personaje: marcarla o desmarcarla. */
   flip(c: Character, mark: QuestMark): Target
   /** Guarda, repinta y lo dice con «Deshacer». Devuelve los que se guardaron. */
-  change(targets: Target[], quest: string, who?: (saved: Target[]) => string): Promise<Target[]>
+  change(
+    targets: Target[],
+    quest: string,
+    who?: (saved: Target[]) => string,
+    texts?: ChangeTexts,
+  ): Promise<Target[]>
+  /** Vuelve a pintar «¿Con quién juegas?»: lo que marca la página cambió. */
+  repaint(): void
+  /** El menú para marcar una misión personaje a personaje, junto a `opener`. */
+  menu(opener: HTMLElement, mark: QuestMark, quest: string, list: RowMenu): void
+}
+
+/** De quiénes es el menú de una fila y cómo se llama. */
+export interface RowMenu {
+  who: () => Character[]
+  label: (quest: string) => string
 }

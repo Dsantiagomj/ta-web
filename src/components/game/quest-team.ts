@@ -5,6 +5,8 @@
 
 import type { Character } from '@/lib/checklists/progress/character'
 
+import type { Team } from './team-parts'
+
 export interface QuestTeam {
   /** La hicieron todos. */
   done: boolean
@@ -19,7 +21,23 @@ export interface QuestTeam {
 }
 
 let team: QuestTeam | null = null
+let everyone: Team | null | undefined
 const listeners = new Set<() => void>()
+const tell = () => {
+  for (const listener of listeners) listener()
+}
+
+/**
+ * Lo que hizo cada personaje y cómo marcarlo (team-island.ts), para la página de un logro.
+ * `undefined` mientras se lee; `null` si no se pudo leer o no hay otros.
+ */
+export const wholeTeam = () => everyone
+
+/** Avisa siempre: aunque sea el mismo equipo, lo que hizo pudo cambiar. */
+export function setWholeTeam(next: Team | null | undefined): void {
+  everyone = next
+  tell()
+}
 
 /** El equipo con el que se juega; `null` si es solo el personaje activo. */
 export const questTeam = () => team
@@ -27,7 +45,7 @@ export const questTeam = () => team
 export function setQuestTeam(next: QuestTeam | null): void {
   if (!next && !team) return
   team = next
-  for (const listener of listeners) listener()
+  tell()
 }
 
 export function onQuestTeam(listener: () => void): () => void {

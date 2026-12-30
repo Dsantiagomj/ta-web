@@ -12,7 +12,7 @@ import { isPremium, type Member } from './account-member'
 const LIVE_WAIT_MS = 3000
 
 /** Lo que pintan las misiones hechas (quest-done-island.ts) y, de eso, lo de «Mi equipo». */
-const TEAM = '.qd[data-qdone], li.lq__item[data-q]'
+const TEAM = '.qd[data-qdone], li.lq__item[data-q], .lo [data-q]'
 const QUESTS = `${TEAM}, li.row[data-q], .dgal__cell[data-q], .mt-who`
 
 /**

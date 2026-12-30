@@ -327,11 +327,21 @@
 .tm-pop__list {
   display: grid;
   gap: 0.125rem;
+  max-height: min(22rem, 50svh);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.tm-pop__pj > span:not([class]) {
+  overflow: hidden;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tm-pop__pj {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.625rem;
   min-height: 2.75rem;

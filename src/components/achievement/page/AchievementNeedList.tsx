@@ -22,8 +22,8 @@ const Quantity = ({ value }: { value?: number }) =>
   )
 
 /**
- * Qué misiones lo piden y cuánto, «0:3 2:5», para que la isla de Premium diga lo que falta.
- * `data-how`: basta con tenerlo una vez, o el equipo lo hace junto.
+ * Qué misiones lo piden y cuánto, «0:3 2:5», para que la isla de Premium diga lo que falta
+ * (achievement-progress.ts). `data-how`: basta con tenerlo una vez, o el equipo lo hace junto.
  */
 const askedBy = (by: NeedAsk[] | undefined, how?: 'held' | 'together' | false) =>
   by && {

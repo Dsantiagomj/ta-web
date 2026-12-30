@@ -1,6 +1,7 @@
 import { CoordinatesChip } from '@/components/game/Coordinates'
 import { GAME_ICONS } from '@/components/game/game-icons'
 import { LinkedText } from '@/components/game/QuestFacts'
+import { QuestDoneTag } from '@/components/game/QuestDone'
 import { Breadcrumb } from '@/components/site/Breadcrumb'
 import { ArrowIcon } from '@/components/site/icons'
 import { MetaParts } from '@/components/ui/MetaParts'
@@ -85,13 +86,14 @@ export function AchievementTop({
         )}
         <UpdatedDate value={updated} />
       </div>
+      {quests.length + paths.length > 0 && <QuestDoneTag />}
       {start && (start.name || start.coordinates) && <Start start={start} />}
       <Before lines={facts.prerequisites} />
       {(first || needsId) && (
         <div className="lo__acts">
           {first && (
             <a className="lo__go" href={first.href}>
-              {s.begin}
+              <span>{s.begin}</span>
               <ArrowIcon />
             </a>
           )}

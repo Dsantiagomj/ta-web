@@ -7,6 +7,8 @@
 // - Logros y guías de Dofus: sobre cada lista (`.lq__list`) un resumen por personaje y un
 //   filtro, y al final de cada fila (`li.lq__item[data-q]`) las caras de los demás, que abren un
 //   menú (una hoja desde abajo en el móvil) para marcar por personaje o para todos.
+// - La página de un logro (`.lo [data-q]`): su isla (achievement-progress.ts) pinta, y aquí se lee y
+//   se guarda (`setWholeTeam`).
 //
 // Lo del personaje activo está en el progreso del navegador, con la regla de «hecha» de siempre
 // (`isQuestDone`), y solo se escribe al marcar con todo el equipo. Los demás vienen de `GET /api/equipo`
@@ -36,11 +38,20 @@ import { pushEntries } from '@/lib/progress-sync/transport'
 import { guideWho } from './guide-who'
 import './team.css'
 import { loadTeam } from './team-load'
-import { CHECK, face, make, type Target } from './team-parts'
+import { setWholeTeam } from './quest-team'
+import {
+  CHECK,
+  face,
+  make,
+  type ChangeTexts,
+  type RowMenu,
+  type Target,
+  type Team,
+} from './team-parts'
 import { teamStrings as s } from './team-strings'
 
 /** Lo que el servidor deja en la página y la isla lee. */
-const MARKED = '.qd[data-qdone], li.lq__item[data-q]'
+const MARKED = '.qd[data-qdone], li.lq__item[data-q], .lo [data-q]'
 /** Desde cuántos personajes el resumen esconde los nombres en el móvil. */
 const MANY = 6
 const SHEET_QUERY = '(min-width: 40rem)'
@@ -136,6 +147,7 @@ export function startTeam(): () => void {
     targets: Target[],
     quest: string,
     who = (saved: Target[]) => (saved.length === 1 ? saved[0]!.c.name : s.everyoneElse),
+    texts: ChangeTexts = s,
   ): Promise<Target[]> => {
     // Una lectura que salió antes de este cambio traería lo de antes y lo desharía en pantalla.
     ticket += 1
@@ -158,12 +170,13 @@ export function startTeam(): () => void {
     const [first] = saved
     if (!first) return saved
     say(
-      (first.on ? s.toastDone : s.toastUndone)(quest, who(saved)),
+      (first.on ? texts.toastDone : texts.toastUndone)(quest, who(saved)),
       () =>
         void change(
           saved.map((t) => ({ ...t, on: !t.on })),
           quest,
           who,
+          texts,
         ),
     )
     return saved
@@ -173,9 +186,9 @@ export function startTeam(): () => void {
   const flip = (c: Character, mark: QuestMark): Target => ({ c, ...markChange(mark, has(c)) })
 
   /** «Marcar para todos» (los que faltan) o «Desmarcar a todos» (cuando ya la hicieron todos). */
-  const everyone = (mark: QuestMark): Target[] => {
-    const missing = others().filter((c) => !did(c, mark))
-    return (missing.length > 0 ? missing : others()).map((c) => flip(c, mark))
+  const everyone = (list: Character[], mark: QuestMark): Target[] => {
+    const missing = list.filter((c) => !did(c, mark))
+    return (missing.length > 0 ? missing : list).map((c) => flip(c, mark))
   }
 
   // ---------- el menú de una fila ----------
@@ -185,6 +198,7 @@ export function startTeam(): () => void {
     opener: HTMLElement
     mark: QuestMark
     quest: string
+    who: RowMenu['who']
   }
   let pop: Popover | undefined
 
@@ -239,8 +253,8 @@ export function startTeam(): () => void {
 
   const fillPop = () => {
     if (!pop) return
-    const { el, mark, quest } = pop
-    const heads = others()
+    const { el, mark, quest, who } = pop
+    const heads = who()
     const signature = heads.map((c) => c.id).join(',')
     // Una vez construido, solo cambian los estados: el foco se queda en el botón pulsado.
     if (el.dataset.sig !== signature) {
@@ -252,6 +266,8 @@ export function startTeam(): () => void {
         button.type = 'button'
         const name = document.createElement('span')
         name.textContent = c.name
+        // Un nombre largo se corta con puntos suspensivos; el title lo lleva entero (UX-05).
+        name.title = c.name
         const check = document.createElement('span')
         check.className = 'qd__ck'
         check.innerHTML = CHECK
@@ -264,7 +280,7 @@ export function startTeam(): () => void {
       const all = make('button', 'tm-pop__all')
       all.type = 'button'
       all.addEventListener('click', () => {
-        void change(everyone(mark), quest)
+        void change(everyone(who(), mark), quest)
       })
       el.replaceChildren(title, rows, all)
     }
@@ -279,15 +295,22 @@ export function startTeam(): () => void {
       : s.markAll
   }
 
-  const openPop = (opener: HTMLElement, mark: QuestMark, quest: string) => {
+  const openPop = (
+    opener: HTMLElement,
+    mark: QuestMark,
+    quest: string,
+    { who, label }: RowMenu = { who: others, label: s.popoverLabel },
+  ) => {
+    // Otra vez en el mismo sitio, se cierra.
+    if (pop?.opener === opener) return closePop(true)
     closePop(false)
     const scrim = make('div', 'tm-scrim')
     scrim.addEventListener('click', () => closePop(true))
     const el = make('div', 'tm-pop')
     el.setAttribute('role', 'dialog')
-    el.setAttribute('aria-label', s.popoverLabel(quest))
+    el.setAttribute('aria-label', label(quest))
     document.body.append(scrim, el)
-    pop = { el, scrim, opener, mark, quest }
+    pop = { el, scrim, opener, mark, quest, who }
     opener.setAttribute('aria-expanded', 'true')
     fillPop()
     place()
@@ -298,7 +321,8 @@ export function startTeam(): () => void {
   }
 
   // ---------- la guía de una misión: «¿Con quién juegas?» ----------
-  const guide = guideWho(storage, () => characters, { did, flip, change })
+  const whole: Team = { did, flip, change, repaint: () => guide.paint(), menu: openPop }
+  const guide = guideWho(storage, () => characters, whole)
 
   // ---------- logros y guías de Dofus: el resumen y las caras de cada fila ----------
   const FILTERS: [Filter, string][] = [
@@ -387,10 +411,7 @@ export function startTeam(): () => void {
         stack.setAttribute('aria-haspopup', 'dialog')
         stack.setAttribute('aria-expanded', 'false')
         const opener = stack
-        stack.addEventListener('click', () => {
-          if (pop?.opener === opener) closePop(true)
-          else openPop(opener, mark, quest)
-        })
+        stack.addEventListener('click', () => openPop(opener, mark, quest))
         ;(row.querySelector('.lq__txt') ?? row).append(stack)
       }
       const doneN = heads.filter((c) => did(c, mark)).length
@@ -434,6 +455,7 @@ export function startTeam(): () => void {
   // ---------- pintar y desmontar ----------
   const teardown = () => {
     closePop(false)
+    setWholeTeam(null)
     guide.stop()
     // Nada que esperar: la guía suelta el sitio que guardaba para las caras (mode-script.ts).
     delete document.documentElement.dataset.team
@@ -449,6 +471,7 @@ export function startTeam(): () => void {
   function render() {
     if (others().length === 0 || !ready) return
     guide.paint()
+    setWholeTeam(whole)
     for (const list of document.querySelectorAll<HTMLElement>('.lq__list')) paintList(list)
     fillPop()
   }
@@ -483,7 +506,10 @@ export function startTeam(): () => void {
     }
     // Otra página: lo que había no cubre sus misiones. Otro personaje: lo que había sirve de
     // inicio y se vuelve a leer.
-    if (page !== pageKey) ready = false
+    if (page !== pageKey) {
+      ready = false
+      setWholeTeam(undefined)
+    }
     pageKey = page
     activeKey = active
     // Con lo que ya se sabe, pinta ya (si cubre la página); la lectura nueva lo corrige.
