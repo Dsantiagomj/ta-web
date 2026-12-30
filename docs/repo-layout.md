@@ -80,6 +80,7 @@ Payload custom endpoints, mounted under `/api` by Payload's catch-all route (`se
 - `members/` (accounts and everything a member owns: Better Auth in `auth.ts`, the session read in `viewer.ts`, Premium and entitlements in `entitlements.ts` and `grants.ts`, characters, groups, notes, devices, where a character is in each checklist in `adventures.ts` (`GET /api/cuenta/aventuras`), a member's last visit in `last-visit.ts` (shared by the panel's account list and device report), member email, and the progress tables and merge in `progress.ts`)
 - `progress-sync/` (the browser side of progress in the account: the queue, the import of a guest's progress, switching account and signing out; `join.ts` shares between checklists, with Premium, what each one kept apart, and `when-apart.ts` downloads it only when there is something to join)
 - `saved-guides/` (the saved guides of an account and their alerts: the store and the handlers of `/api/guardadas`)
+- `support/` (the Ko-fi donations that give Premium: the rules, the webhook of `/api/apoyos/kofi`, who each payment belongs to and the panel's list of the ones with no account)
 - `offline/` (the copies of saved guides in the browser and their sync with the account)
 - `resume/` (the last place of each character, for the «Seguir donde ibas» card)
 - `planner/` (the Dofus planner: its queries, its entries in the account and the logic of its island in `client/`)

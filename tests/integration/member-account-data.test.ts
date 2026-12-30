@@ -772,6 +772,7 @@ describe('POST /api/cuenta/exportar', () => {
       'profiles',
       'savedGuides',
       'sessions',
+      'support',
       'trades',
       'version',
     ])

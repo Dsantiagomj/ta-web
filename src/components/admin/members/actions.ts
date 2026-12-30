@@ -18,6 +18,8 @@ import {
   type GrantActor,
 } from '@/lib/members/grants'
 
+import { assignPayment } from '@/lib/support/panel'
+
 import { cleanText, listHref, readListState } from './path'
 
 type Notice = 'granted' | 'revoked' | 'blocked' | 'unblocked' | GrantError['code']
@@ -54,6 +56,12 @@ export async function grantPremiumAction(data: FormData): Promise<void> {
     if (!until) throw new GrantError('invalid', 'Ese día no existe.')
     await grantPremium(db, user, { memberId: text(data, 'memberId'), until })
   })
+}
+
+export async function assignPaymentAction(data: FormData): Promise<void> {
+  await run(data, 'granted', (db, user) =>
+    assignPayment(db, user, { paymentId: text(data, 'paymentId'), email: text(data, 'email') }),
+  )
 }
 
 export async function revokePremiumAction(data: FormData): Promise<void> {

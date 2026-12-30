@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 // pinta sale de los textos del panel.
 
 const template = vi.hoisted(() => ({ props: {} as Record<string, unknown> }))
-const data = vi.hoisted(() => ({ listMembers: vi.fn() }))
+const data = vi.hoisted(() => ({ listMembers: vi.fn(), waitingPayments: vi.fn() }))
 
 vi.mock('@payloadcms/next/templates', () => ({
   DefaultTemplate: (props: Record<string, unknown> & { children: React.ReactNode }) => {
@@ -26,7 +26,9 @@ vi.mock('next/navigation', () => ({
   },
 }))
 vi.mock('@/lib/members/member-list', () => ({ listMembers: data.listMembers }))
+vi.mock('@/lib/support/panel', () => ({ waitingPayments: data.waitingPayments }))
 vi.mock('@/components/admin/members/actions', () => ({
+  assignPaymentAction: 'assign-action',
   grantPremiumAction: 'grant-action',
   revokePremiumAction: 'revoke-action',
   blockAccountAction: 'block-action',
@@ -111,6 +113,8 @@ const fields = (form: Element) =>
 beforeEach(() => {
   data.listMembers.mockReset()
   data.listMembers.mockResolvedValue(answer())
+  data.waitingPayments.mockReset()
+  data.waitingPayments.mockResolvedValue([])
 })
 
 describe('MembersView', () => {
@@ -231,7 +235,7 @@ describe('MembersView', () => {
     expect(two!.innerHTML).toContain('Desbloquear cuenta')
   })
 
-  it('cada Premium dice de dónde viene y su fecha; solo uno manual y vigente se puede quitar', async () => {
+  it('cada Premium dice de dónde viene y su fecha; se quita uno vigente, manual o de un apoyo', async () => {
     data.listMembers.mockResolvedValue(
       answer([
         account({
@@ -239,7 +243,8 @@ describe('MembersView', () => {
             right({ id: 'e1', plan: 'navidad-2026' }),
             right({ id: 'e2', active: false }),
             right({ id: 'e3', status: 'revoked', active: false }),
-            right({ id: 'e4', source: 'kofi', plan: 'mensual' }),
+            right({ id: 'e4', source: 'kofi', plan: 'apoyo' }),
+            right({ id: 'e6', source: 'paddle', plan: 'mensual' }),
           ],
         }),
       ]),
@@ -250,9 +255,51 @@ describe('MembersView', () => {
       'Manual (regalo de Navidad): Vigente, hasta el 14 de enero de 2027',
       'Manual (dado desde el panel): Terminado, acabó el 14 de enero de 2027',
       'Manual (dado desde el panel): Revocado, iba hasta el 14 de enero de 2027',
-      'Ko-fi (mensual): Vigente, hasta el 14 de enero de 2027',
+      'Ko-fi (30 días por su apoyo): Vigente, hasta el 14 de enero de 2027',
+      'Paddle (mensual): Vigente, hasta el 14 de enero de 2027',
     ])
-    expect(rows.map((row) => row.querySelectorAll('button').length)).toEqual([1, 0, 0, 0])
+    expect(rows.map((row) => row.querySelectorAll('button').length)).toEqual([1, 0, 0, 1, 0])
+  })
+
+  it('los apoyos sin cuenta salen arriba, con un formulario para darlos', async () => {
+    data.waitingPayments.mockResolvedValue([
+      {
+        id: 'p1',
+        source: 'kofi',
+        ref: 'pago-1',
+        name: 'Ana',
+        amountCents: 550,
+        currency: 'GBP',
+        paidAt: new Date('2027-01-05T15:00:00Z'),
+      },
+      {
+        id: 'p2',
+        source: 'kofi',
+        ref: 'pago-2',
+        name: null,
+        amountCents: null,
+        currency: null,
+        paidAt: new Date('2027-01-06T15:00:00Z'),
+      },
+    ])
+    const page = await render({ q: 'ana' })
+    const waiting = page.querySelector('.ta-accounts__waiting')!
+    expect(words(waiting.querySelector('summary'))).toBe('Apoyos sin cuenta 2')
+    const [one, two] = waiting.querySelectorAll('li')
+    expect(words(one!.querySelector('span'))).toBe(
+      'Ana, Ko-fi, GBP 5,50, del 5 de enero de 2027Pago pago-1',
+    )
+    expect(words(two!.querySelector('span'))).toBe(
+      'Sin nombre, Ko-fi, del 6 de enero de 2027Pago pago-2',
+    )
+    const form = one!.querySelector('form')!
+    expect(form.action).toContain('assign-action')
+    expect(fields(form)).toEqual({ q: 'ana', paymentId: 'p1' })
+    expect(form.querySelector<HTMLInputElement>('input[name=email]')!.required).toBe(true)
+  })
+
+  it('sin apoyos esperando no hay nada que enseñar', async () => {
+    expect((await render()).querySelector('.ta-accounts__waiting')).toBeNull()
   })
 
   it('sin resultados lo dice, y un aviso desconocido de la dirección no se pinta', async () => {

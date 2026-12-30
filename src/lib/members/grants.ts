@@ -2,11 +2,13 @@
 // revocar. La lista de cuentas está en member-list.ts. Cada función vuelve a comprobar en el servidor que quien llama es administrador del panel: el botón escondido
 // en la vista no protege nada. Los miembros no son una colección de Payload, así que esto no
 // pasa por la API REST de Payload; solo lo llaman las acciones de servidor de la vista.
-import { and, eq } from '@payloadcms/db-postgres/drizzle'
+import { and, eq, gt, ne, sql } from '@payloadcms/db-postgres/drizzle'
 import type { getPayload } from 'payload'
 
 import { isAdminUser } from '@/collections/editorial-access'
+import { SUPPORT_DAYS } from '@/lib/support/rules'
 
+import type { EntitlementSource } from './entitlements'
 import { member, memberEntitlement } from './schema'
 
 type Drizzle = Awaited<ReturnType<typeof getPayload>>['db']['drizzle']
@@ -29,7 +31,13 @@ export class GrantError extends Error {
 /** El plan de las concesiones manuales: los probadores de la beta. */
 export const MANUAL_PLAN = 'beta'
 
+/** Lo que el panel puede quitar: lo suyo y los apoyos, que nadie avisa si se devuelven. */
+export const REVOCABLE_SOURCES: readonly EntitlementSource[] = ['manual', 'kofi']
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Un id que no es un UUID haría fallar a Postgres. */
+export const isUuid = (id: string): boolean => UUID.test(id)
 
 function requireAdmin(actor: GrantActor): void {
   if (!isAdminUser(actor)) throw new GrantError('forbidden', 'Solo un administrador puede.')
@@ -66,8 +74,8 @@ export async function grantPremium(
 }
 
 /**
- * Quita una concesión manual al instante: la fila queda `revoked` (con su fin, para el
- * historial). Los derechos del proveedor de pagos los cambian solo sus avisos, no el panel.
+ * Quita una concesión manual o un apoyo al instante: la fila queda `revoked` (con su fin, para el
+ * historial). Los apoyos que iban detrás de uno que seguía vigente se adelantan los días que dio. Los derechos del proveedor de pagos los cambian solo sus avisos, no el panel.
  */
 export async function revokeEntitlement(
   db: Drizzle,
@@ -75,21 +83,41 @@ export async function revokeEntitlement(
   { entitlementId, now = new Date() }: { entitlementId: string; now?: Date },
 ): Promise<void> {
   requireAdmin(actor)
-  // Un id que no es un UUID haría fallar a Postgres: para quien pide, no existe.
-  if (!UUID.test(entitlementId)) throw new GrantError('not_found', 'Ese derecho no existe.')
+  if (!isUuid(entitlementId)) throw new GrantError('not_found', 'Ese derecho no existe.')
   const [row] = await db
-    .select({ source: memberEntitlement.source })
+    .select({ source: memberEntitlement.source, memberId: memberEntitlement.memberId })
     .from(memberEntitlement)
     .where(eq(memberEntitlement.id, entitlementId))
   if (!row) throw new GrantError('not_found', 'Ese derecho no existe.')
-  if (row.source !== 'manual') {
-    throw new GrantError('not_manual', 'Solo se revocan las concesiones manuales.')
+  if (!REVOCABLE_SOURCES.includes(row.source)) {
+    throw new GrantError('not_manual', 'Solo se revocan las concesiones manuales y los apoyos.')
   }
 
-  await db
-    .update(memberEntitlement)
-    .set({ status: 'revoked', updatedAt: now })
-    .where(and(eq(memberEntitlement.id, entitlementId), eq(memberEntitlement.source, 'manual')))
+  await db.transaction(async (tx) => {
+    // Retiene al miembro, como al dar un apoyo: uno que llegue a la vez espera su turno.
+    await tx.select({ id: member.id }).from(member).where(eq(member.id, row.memberId)).for('update')
+    const [revoked] = await tx
+      .update(memberEntitlement)
+      .set({ status: 'revoked', updatedAt: now })
+      .where(and(eq(memberEntitlement.id, entitlementId), ne(memberEntitlement.status, 'revoked')))
+      .returning({ end: memberEntitlement.currentPeriodEnd })
+    const end = revoked?.end
+    if (row.source !== 'kofi' || !end || end <= now) return
+    await tx
+      .update(memberEntitlement)
+      .set({
+        currentPeriodEnd: sql`${memberEntitlement.currentPeriodEnd} - make_interval(hours => ${SUPPORT_DAYS * 24})`,
+        updatedAt: now,
+      })
+      .where(
+        and(
+          eq(memberEntitlement.memberId, row.memberId),
+          eq(memberEntitlement.source, 'kofi'),
+          eq(memberEntitlement.status, 'active'),
+          gt(memberEntitlement.currentPeriodEnd, end),
+        ),
+      )
+  })
 }
 
 /**

@@ -493,10 +493,11 @@ export const panelStrings = {
     noEntitlements: 'Todavía no ha tenido Premium.',
     sources: { manual: 'Manual', polar: 'Polar', paddle: 'Paddle', kofi: 'Ko-fi' },
     /** El nombre de un plan; uno sin nombre sale tal cual. */
-    plans: { beta: 'dado desde el panel', 'navidad-2026': 'regalo de Navidad' } as Record<
-      string,
-      string
-    >,
+    plans: {
+      beta: 'dado desde el panel',
+      'navidad-2026': 'regalo de Navidad',
+      apoyo: '30 días por su apoyo',
+    } as Record<string, string>,
     statuses: {
       active: 'Vigente',
       /** Una fila vigente cuyo fin ya pasó. */
@@ -517,6 +518,18 @@ export const panelStrings = {
     block: 'Bloquear cuenta',
     blockHelp: 'No podrá entrar y se cierran sus sesiones. No se borra nada.',
     unblock: 'Desbloquear cuenta',
+    waiting: {
+      title: 'Apoyos sin cuenta',
+      intro:
+        'Pagos de Ko-fi que dan 30 días de Premium y no sabemos de quién son, o en otra ' +
+        'moneda: comprueba que lleguen a 5 dólares o 5 euros. Escribe el correo de su cuenta para ' +
+        'dárselos. Si nadie los pide, se borran solos.',
+      noName: 'Sin nombre',
+      paidOn: (date: string) => `del ${date}`,
+      ref: (ref: string) => `Pago ${ref}`,
+      emailLabel: 'Correo de su cuenta',
+      assign: 'Dar 30 días',
+    },
     notices: {
       granted: 'Listo: ya tiene Premium.',
       revoked: 'Listo: ya no tiene ese Premium.',
