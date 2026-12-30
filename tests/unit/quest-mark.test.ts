@@ -47,6 +47,8 @@ describe('lo que marca una fila', () => {
   it('todas las de un logro: cada fila con la suya, y de las que son a elegir basta una', () => {
     expect(joinQuestMarks(['5', '6 7', undefined, '8+9'])).toBe('5+6 7+8+9')
     expect(joinQuestMarks([undefined])).toBeUndefined()
+    // Los finales de una misión, cada uno con el suyo delante: basta con marcar uno.
+    expect(joinQuestMarks(['5', '6 7', '7 6'])).toBe('5+6 7')
     const mark = parseQuestMark('5+6 7+8+9')
     expect(mark).toEqual({ ids: [5, 6, 7, 8, 9], rows: [[5], [6, 7], [8], [9]] })
     expect(isMarkDone(mark, having(5, 7, 8))).toBe(false)
