@@ -6,7 +6,8 @@ import { expect, type Locator } from '@playwright/test'
  * una sola vez falla cuando el servidor va cargado.
  */
 export async function expectImageLoaded(image: Locator) {
-  await image.scrollIntoViewIfNeeded()
+  // Sin scrollIntoViewIfNeeded, que espera a que se quede quieta: quien da la misión nunca para.
+  await image.evaluate((img) => img.scrollIntoView({ block: 'center', behavior: 'instant' }))
   await expect
     .poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
     .toBeGreaterThan(0)
