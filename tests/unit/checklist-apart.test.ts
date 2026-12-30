@@ -18,6 +18,7 @@ import { migrateLegacy } from '@/lib/checklists/progress/legacy'
 import { mergeProgress } from '@/lib/checklists/progress/merge'
 import { isQuestDone, markQuest } from '@/lib/checklists/progress/quest-done'
 import { resetChecklist } from '@/lib/checklists/progress/reset'
+import { SHARED_FOR_ALL_UNTIL } from '@/lib/checklists/progress/shared-until'
 import {
   backupFile,
   emptyProgress,
@@ -107,6 +108,18 @@ describe('sin Premium', () => {
     expect([done(p, seven), done(p, eight), isStep(p, eight)]).toEqual([true, true, true])
     p = inside(p, seven, quest(seven, 10, false), T + 2)
     expect([done(p, seven), done(p, eight), isStep(p, eight)]).toEqual([false, true, true])
+  })
+
+  it('lo compartido se desmarca en una también antes de la fecha de corte, y la otra lo conserva', () => {
+    // El release sale antes de la fecha de corte: lo que se quita entre los dos días también cuenta.
+    const early = SHARED_FOR_ALL_UNTIL - 1000
+    const shared = quest(seven, 10, true)(emptyProgress(), early)
+    const until = SHARED_FOR_ALL_UNTIL
+    const p = inside(shared, seven, quest(seven, 10, false), early + 500, until)
+    expect([done(p, seven, 10, until), done(p, eight, 10, until)]).toEqual([false, true])
+    // Con Premium y sin él después, lo que se juntó sigue hecho.
+    const mine = inside(emptyProgress(), seven, quest(seven, 10, true), early, until)
+    expect(done(joinAll(mine), seven, 10, until)).toBe(true)
   })
 
   it('un cambio que no cambia nada devuelve el mismo progreso', () => {
@@ -334,7 +347,8 @@ describe('con Premium', () => {
   })
 
   it('al perderlo, lo juntado sigue en todas y lo nuevo ya no; al volver, se junta otra vez', () => {
-    const end = T + 100
+    // Un Premium que acaba después de la fecha de corte.
+    const end = SHARED_FOR_ALL_UNTIL + 100
     let p = joinAll(free())
     expect([done(p, seven, 10, end), done(p, eight, 10, end)]).toEqual([true, true])
     p = inside(p, eight, quest(eight, 10, false), end + 1, end)

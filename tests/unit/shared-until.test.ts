@@ -62,7 +62,7 @@ describe('sharedUntil', () => {
   })
 
   it('la fecha de corte es posterior al día del release que lleva el cambio', () => {
-    const release = /^## v2\.0\.0 \((\d{4}-\d{2}-\d{2})\)/m.exec(
+    const release = /^## v1\.40\.0 \((\d{4}-\d{2}-\d{2})\)/m.exec(
       readFileSync('CHANGELOG.md', 'utf8'),
     )
     const day = 24 * 60 * 60 * 1000

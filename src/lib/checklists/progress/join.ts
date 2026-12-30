@@ -1,6 +1,7 @@
 // Lo que hace falta con lo que cada checklist guardó aparte (apart.ts) al tener Premium y al restaurar
 // una copia. En su archivo para que no baje con la página de una checklist, justa de su presupuesto de
 // JavaScript.
+import { staysOff } from './shared-until'
 import { forget, ownEntry, putEntry, type Progress, type QuestEntry } from './store'
 
 const reach = ({ o }: QuestEntry) => (o === 'done' ? Number.MAX_SAFE_INTEGER : o)
@@ -66,7 +67,7 @@ export function keepApart(restored: Progress, backup: Progress, until: number): 
     const id = key.includes(':') ? key.slice(key.indexOf(':') + 1) : ''
     const was = ownEntry(backup.quests, id)
     const now = ownEntry(restored.quests, id)
-    if (was && now && at > until && at >= was.at && !ownEntry(restored.quests, key)) {
+    if (was && now && staysOff(at, was.at, until) && !ownEntry(restored.quests, key)) {
       forget(next, 'quests', [key], Math.max(at, now.at))
     }
   }

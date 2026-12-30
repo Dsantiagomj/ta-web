@@ -12,7 +12,16 @@ import { localStore, readText } from '@/lib/browser-storage/storage'
  * entre esta fecha y el release desaparecería de las demás checklists
  * (tests/unit/shared-until.test.ts lo comprueba con CHANGELOG.md).
  */
-export const SHARED_FOR_ALL_UNTIL = Date.UTC(2026, 11, 29)
+export const SHARED_FOR_ALL_UNTIL = Date.UTC(2027, 0, 1)
+
+/**
+ * Si lo que una checklist quitó en `off` sigue quitado en ella, con la compartida marcada en `at`. Lo que
+ * quitó antes de su último Premium ya no cuenta. Sin Premium después de la fecha de corte cuenta todo,
+ * también lo quitado entre el release y ese día; un milisegundo de diferencia es lo que deja juntarla
+ * (join.ts), no alguien que la quitó.
+ */
+export const staysOff = (off: number, at: number, until: number): boolean =>
+  off >= at && (off > until || (until <= SHARED_FOR_ALL_UNTIL && off > at + 1))
 
 export const sharedUntil = (): number =>
   document.documentElement.hasAttribute('data-premium')

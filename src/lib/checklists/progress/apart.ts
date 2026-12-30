@@ -8,6 +8,7 @@
 // en una deja su marca de borrado con la misma clave, y solo la mira esa checklist.
 import type { ChecklistModel } from './engine'
 import type { ProgressChange } from './follow'
+import { staysOff } from './shared-until'
 import { emptyGone, ownEntry, putEntry, type Progress } from './store'
 
 /** Lo que la checklist `id` ve del progreso. Con Premium, todo, tal cual. */
@@ -25,8 +26,7 @@ export function apartView(p: Progress, id: number, until: number): Progress {
     // Sin checklist (una guía, lo importado) o con el id antiguo de una, es de todas.
     const c = entry.by?.c
     if (typeof c === 'number' && c !== id && entry.at > until) continue
-    const off = ownEntry(gone, key) ?? 0
-    if (off > until && off >= entry.at) continue
+    if (staysOff(ownEntry(gone, key) ?? 0, entry.at, until)) continue
     putEntry(quests, key, entry)
   }
   for (const [key, entry] of mine(p.quests)) putEntry(quests, key, entry)
