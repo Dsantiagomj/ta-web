@@ -1,7 +1,7 @@
-// El ancla de /metalogros que abre un panel (MetalogrosIsland). Squarespace borraba la «ñ» del
-// slug (montaña → montaa), así que los enlaces viejos llevan esa ancla. Cada ficha lista sus
+// El ancla de /metalogros que abre una zona (metalogros-zones.ts). Squarespace borraba la «ñ» del
+// slug (montaña → montaa), así que los enlaces viejos llevan esa ancla. Cada fila lista sus
 // otras formas (data-aliases, de slugAliases en src/lib/redirects/lost-letters.ts) y el ancla
-// vieja abre el mismo panel; la isla reescribe entonces la URL al ancla de ahora.
+// vieja abre la misma zona; la isla reescribe entonces la URL al ancla de ahora.
 
 /**
  * La zona de un hash de la URL, y si hay que reescribirlo. `zones` lleva cada ancla y cada

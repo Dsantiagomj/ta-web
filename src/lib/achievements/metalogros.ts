@@ -117,8 +117,8 @@ export interface IndexZone {
   count: string
   /** El de su cabecera: «7 logros · 50 misiones». */
   counts: string
-  /** Sus misiones: las de sus logros y sus guías sueltas. */
-  quests: number
+  /** Del nivel en que empieza su primer logro al del último. */
+  levels?: [number, number]
   /** «En preparación: 5 de sus 12 logros». */
   prep?: string
   achievements: IndexAchievement[]
@@ -128,8 +128,7 @@ export interface IndexZone {
 }
 
 export interface IndexView {
-  stats: string
-  sections: { key: GroupSection; title: string; description: string; zones: IndexZone[] }[]
+  sections: { key: GroupSection; title: string; zones: IndexZone[] }[]
   search: IndexSearchData
 }
 
@@ -165,8 +164,12 @@ function levels(page: IndexPageDoc): [number, number] | null {
   return [Math.min(...known), Math.max(...known)]
 }
 
-const levelText = ([min, max]: [number, number]) =>
-  min === max ? s.level(min) : s.levels(min, max)
+/** Del menor al mayor de todos, o nada si no se sabe ninguno. */
+function span(ranges: readonly ([number, number] | undefined)[]): [number, number] | undefined {
+  const known = ranges.flatMap((range) => (range ? [range] : []))
+  if (!known.length) return undefined
+  return [Math.min(...known.map(([min]) => min)), Math.max(...known.map(([, max]) => max))]
+}
 
 /**
  * Si se sabe que el logro del juego pide solo misiones. La importación pone cada misión también
@@ -226,7 +229,7 @@ export function metalogrosIndexView(data: IndexData): IndexView {
       const off = page.state !== 'published'
       const quests = (page.quests ?? []).length
       const range = levels(page)
-      const meta = [quests ? s.quests(quests) : '', range ? levelText(range) : '']
+      const meta = [quests ? s.quests(quests) : '', range ? s.levels(range) : '']
         .filter(Boolean)
         .join(' · ')
       const stops = off
@@ -264,6 +267,7 @@ export function metalogrosIndexView(data: IndexData): IndexView {
       .join(' · ')
     const firstIcon = achievements.find((a) => a.icon)?.icon
     const zoneArt = art(group)
+    const zoneLevels = span(achievements.map((a) => a.levels))
     const anchor = group.slug.replace(/^metalogro-/, '')
     zones.set(group.id, {
       name: group.name,
@@ -278,7 +282,7 @@ export function metalogrosIndexView(data: IndexData): IndexView {
           ? s.quests(questCount)
           : '',
       counts,
-      quests: questCount,
+      ...(zoneLevels && { levels: zoneLevels }),
       ...(preparing && {
         prep:
           ready && ready < achievements.length
@@ -296,10 +300,9 @@ export function metalogrosIndexView(data: IndexData): IndexView {
   const byOrder = (a: IndexGroupDoc, b: IndexGroupDoc) =>
     (a.order ?? Infinity) - (b.order ?? Infinity) || collator.compare(a.name, b.name)
   const byName = (a: IndexGroupDoc, b: IndexGroupDoc) => collator.compare(a.name, b.name)
-  const sections = (['stories', 'zones', 'seasonal'] as const).map((key) => ({
+  const sections = (['zones', 'stories', 'seasonal'] as const).map((key) => ({
     key,
     title: achievementStrings.sections[key],
-    description: s.sectionDescriptions[key],
     zones: inSection(key)
       .sort(key === 'stories' ? byOrder : byName)
       .map((group) => zones.get(group.id)!),
@@ -356,13 +359,5 @@ export function metalogrosIndexView(data: IndexData): IndexView {
     search.g!.push(row)
   }
 
-  const achievementsTotal = ordered.reduce((total, zone) => total + zone.achievements.length, 0)
-  const questsTotal = ordered.reduce((total, zone) => total + zone.quests, 0)
-  return {
-    stats: [s.zones(ordered.length), s.achievements(achievementsTotal), s.quests(questsTotal)].join(
-      ' · ',
-    ),
-    sections,
-    search,
-  }
+  return { sections, search }
 }

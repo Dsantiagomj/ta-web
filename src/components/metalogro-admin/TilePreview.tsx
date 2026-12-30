@@ -43,8 +43,8 @@ function useArt(ref: RepresentativeRef | null): string | null {
 }
 
 /**
- * La ficha de /metalogros tal como saldrá (nombre, sección y personaje), leída del formulario
- * en vivo. Repite el contenido de la ficha pública (`Tile` de MetalogrosIndex), no su estilo.
+ * La fila de /metalogros tal como saldrá (nombre, sección y personaje), leída del formulario
+ * en vivo. Repite el contenido de la fila pública (`ZoneRow` de MetalogrosIndex), no su estilo.
  * Va como campo `ui` y no guarda nada.
  */
 export function TilePreview() {

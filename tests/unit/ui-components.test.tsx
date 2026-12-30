@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Callout } from '@/components/ui/Callout'
-import { Card, CardFoil } from '@/components/ui/Card'
+import { Card } from '@/components/ui/Card'
 import { Checkbox } from '@/components/ui/Checkbox'
 import { Chip } from '@/components/ui/Chip'
 import { Disclosure } from '@/components/ui/Disclosure'
@@ -239,18 +239,6 @@ describe('Card', () => {
         </Card>,
       ),
     ).toBe('<section class="card" aria-labelledby="t">x</section>')
-  })
-
-  it('la que se inclina lo marca para la isla, y su brillo es de adorno', () => {
-    expect(
-      html(
-        <Card variant="tile" href="/dofawa" tilt>
-          <CardFoil />
-        </Card>,
-      ),
-    ).toBe(
-      '<a class="card card--tile" href="/dofawa" data-tilt=""><span class="card__foil" aria-hidden="true"></span></a>',
-    )
   })
 })
 

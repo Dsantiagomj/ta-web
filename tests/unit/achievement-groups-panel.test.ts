@@ -86,9 +86,9 @@ describe('metalogro: el formulario nuevo', () => {
     )
   })
 
-  it('el representante se llama «Personaje de la tarjeta»', () => {
+  it('el representante se llama «Personaje»', () => {
     const rep = flat().find((f) => 'name' in f && f.name === 'representative') as { label: string }
-    expect(rep.label).toBe('Personaje de la tarjeta')
+    expect(rep.label).toBe('Personaje')
   })
 
   it('el botón de DofusDB sigue en la categoría y ningún campo repite la nota', () => {

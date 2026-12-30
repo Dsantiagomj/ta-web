@@ -1,915 +1,985 @@
 /*
- * El índice de metalogros, variante D «Buscador + mosaico» (DESIGN.md, Metalogros index): el
- * buscador, las fichas de las zonas con su representante, el panel de una zona a lo ancho de
- * su fila con sus logros en una lista y sus guías sueltas plegables. Sin JavaScript, el buscador no se ve y las listas de
- * las zonas van bajo las fichas. Es autónoma: el hueco de icono (.well) y la etiqueta «En
- * preparación» (.ztag) repiten los de game.css y achievement.css, para no compartir trozos
- * de CSS con las guías y los logros.
+ * El índice de metalogros (docs/agents/design/achievements-dofus.md, Metalogros index): el mapa del
+ * mundo del juego con el personaje de cada zona y, al lado (en el móvil, debajo), la lista de zonas
+ * o los logros de la que está abierta. La isla (metalogros-map.ts, metalogros-zones.ts,
+ * metalogros-find.ts) solo cambia atributos: `data-open` en .wm es la zona abierta y `data-search`,
+ * que la lista son resultados. Es autónoma, para no compartir trozos de CSS con las guías y los
+ * logros.
  */
-
-/* A todo el ancho del marco y a la izquierda (DESIGN.md, Layout): las fichas llenan la fila con más
-   columnas. */
-.idx {
-  --sticky-top: 3.5rem; /* bajo la barra de la cabecera del móvil */
-  padding: 1.5rem var(--frame-pad) 4.5rem;
-  font-size: 1rem;
-  line-height: 1.5;
+.wm {
+  --bar: 3.5rem; /* la cabecera de la web en el móvil */
+  --panel: 28rem;
+  /* Lo que va sobre el dibujo no cambia con el tema: es el arte del juego. */
+  --gold: #ffc53d;
+  --night: 13 18 24;
+  --glide: cubic-bezier(0.4, 0, 0.1, 1); /* GLIDE_CSS, src/lib/world-map/camera.ts */
 }
-@media (min-width: 48rem) {
-  .idx {
-    --sticky-top: 4rem;
-  }
-}
-@media (min-width: 64rem) {
-  .idx {
-    padding-top: 2.25rem;
-  }
-}
-
-/* ---------- título ---------- */
-.idx__head {
-  display: grid;
-}
-.idx__t {
-  color: var(--color-ink);
-  font: 700 var(--text-4xl) / 1.02 var(--font-title);
-  letter-spacing: 0;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-.idx__lead {
-  max-width: 62ch;
-  margin-top: 0.75rem;
-  color: var(--color-ink-2);
-  font-size: var(--text-lg);
-  line-height: 1.5;
-  font-weight: 500;
-}
-.idx__stats {
-  margin-top: 0.375rem;
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Los logros de cada personaje (Premium). Aquí, solo lo que se ve antes de que llegue su isla:
-   la línea del candado y el sitio de «Progreso de», para que el buscador no salte. Lo demás va en
-   metalogros-progress.css, que solo se baja con Premium. */
-.mt-lock {
-  display: flex;
-  gap: 0.5rem;
-  align-items: flex-start;
-  margin-top: 0.875rem;
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-}
-.mt-lock__i {
+.wm svg {
   flex: none;
   width: 1.125rem;
   height: 1.125rem;
-  margin-top: 0.125rem;
-  color: var(--color-accent-2);
 }
-/* El trazo del icono viene de members.css, que esta página no carga. */
-.mt-lock__i svg {
+.wm [hidden],
+:root:not([data-js]) .wm [data-js-only] {
+  display: none;
+}
+
+/* ---------- el mapa ---------- */
+.wm__stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.wm__map {
+  position: sticky;
+  z-index: 2;
+  top: var(--bar);
+  height: 44svh;
+  overflow: hidden;
+  background: var(--color-bg);
+  box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 0.35);
+}
+.wm__canvas {
+  --edge: 0.375rem;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+/* El mapa entero, centrado: así se ve antes de que llegue la cámara, que parte de aquí. */
+.wm__world,
+.wm__pins {
+  position: absolute;
+  inset: 0;
+  width: min(100cqw - 2 * var(--edge), (100cqh - 2 * var(--edge)) * 1.034768);
+  aspect-ratio: 10000 / 9664;
+  margin: auto;
+}
+.wm__world {
+  transform-origin: 0 0;
+}
+.wm__world > img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+.wm__world > .wm-tile {
+  z-index: var(--tz);
+  top: var(--ty);
+  left: var(--tx);
+  /* Un poco más, para que no se vea la junta. */
+  width: calc(var(--tw) + 0.03%);
+  height: calc(var(--th) + 0.03%);
+  opacity: 0;
+  transition: opacity var(--duration-slow) linear;
+}
+.wm__world > .wm-tile[data-on] {
+  opacity: 1;
+}
+.wm .wm__svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+}
+.wm__svg path {
   fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
 }
-.mt-lock a {
-  color: var(--color-accent-2);
-  font-weight: 700;
+.wm__svg .wm-land {
+  fill: transparent;
+  stroke: rgb(255 255 255 / 0.55);
+  stroke-width: 1.25;
+  cursor: pointer;
+  transition: fill var(--duration-fast) linear;
 }
-html[data-premium] .mt-lock,
-html:not([data-premium]) .mt-who {
-  display: none;
-}
-.mt-who {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-  align-items: center;
-  min-height: 2.25rem;
-  margin-top: 0.75rem;
-}
-/* Con el dedo, el botón del selector mide 44px (character-ui.css). */
-@media (pointer: coarse) {
-  .mt-who {
-    min-height: 2.75rem;
-  }
-}
-/* Con un solo personaje no hay selector: solo la cuenta, en una línea. */
-.mt-who[data-solo] {
-  min-height: 0;
-}
-/* La cuenta va debajo del botón. */
-@media (max-width: 39.99rem) {
-  .mt-who:not([data-solo]) {
-    min-height: 3.875rem;
-  }
-}
-@media (max-width: 39.99rem) and (pointer: coarse) {
-  .mt-who:not([data-solo]) {
-    min-height: 4.375rem;
-  }
-}
-
-/* El selector no se pudo bajar y character-ui.ts quitó su sitio: tampoco se reserva aquí. */
-.mt-who:has(> .mt-who__pick:empty) {
-  min-height: 0;
-}
-
-/* ---------- piezas comunes ---------- */
-.idx mark {
-  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
-  color: inherit;
-  font-weight: 700;
-  border-radius: 0.1875rem;
-  padding: 0 1px;
-}
-.idx__link {
-  color: var(--color-ink);
-  text-decoration: underline;
-  text-decoration-color: var(--color-muted);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-.idx__link:hover {
-  text-decoration-color: currentColor;
-  text-decoration-thickness: 2px;
-}
-
-/* El render del representante sobre su suelo, como el PNJ de la guía. */
-.giverart {
-  position: relative;
-  display: grid;
-  place-items: end center;
-}
-.giverart::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 100%;
-  height: 0.75rem;
-  translate: -50% 40%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--color-raised) 35%, transparent);
-}
-.giverart img {
-  position: relative;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 100%;
-}
-.giverart:empty::before {
-  display: none;
-}
-
-:root:not([data-js]) [data-js-only] {
-  display: none;
-}
-
-/* ---------- el buscador ---------- */
-.combo {
-  max-width: 47.5rem;
-  margin-top: 1.75rem;
-}
-.combo__l {
-  display: block;
-  margin-bottom: 0.5rem;
-  color: var(--color-ink);
-  font: 600 1.125rem/1.3 var(--font-ui);
-}
-.combo__box {
-  position: relative;
-}
-.combo__box > svg {
-  position: absolute;
-  left: 1.25rem;
-  top: 1.25rem;
-  width: 1.125rem;
-  height: 1.125rem;
-  color: var(--color-ink-2);
-  pointer-events: none;
-}
-.combo__box input {
-  width: 100%;
-  height: 3.5rem;
-  padding: 0 1.25rem 0 3.125rem;
-  border: 1.5px solid var(--color-line);
-  border-radius: 1rem;
-  background: var(--color-surface);
-  color: var(--color-ink);
-  font: 500 1.125rem/1 var(--font-body);
-  transition: border-color var(--duration-fast) var(--ease-standard);
-}
-.combo__box input::placeholder {
-  color: var(--color-muted);
-}
-.combo__box input:hover {
-  border-color: var(--color-muted);
-}
-.combo__box input:focus-visible {
-  border-color: var(--color-accent);
-}
-.combo__box input[aria-expanded='true'] {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-.combo__list {
-  position: absolute;
-  z-index: var(--z-menu);
-  top: 100%;
-  left: 0;
-  right: 0;
-  max-height: min(60vh, 30rem);
-  overflow-y: auto;
-  margin: 0;
-  padding: 0.375rem;
-  list-style: none;
-  border: 1.5px solid var(--color-accent);
-  border-top: 0;
-  border-radius: 0 0 1rem 1rem;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-float);
-}
-.combo__list {
-  transition:
-    opacity var(--duration-exit) var(--ease-in),
-    display var(--duration-exit) allow-discrete;
-}
-.combo__list:not([hidden]) {
-  transition-duration: var(--duration-base);
-  transition-timing-function: var(--ease-out);
-}
-/* Pegada al campo: solo se funde, sin desplazarse. */
-.combo__list[hidden] {
-  display: none;
-  opacity: 0;
-  pointer-events: none;
+.wm-lands {
+  transition: opacity var(--duration-slow) linear;
 }
 @starting-style {
-  .combo__list:not([hidden]) {
+  .wm-lands:has(path) {
     opacity: 0;
   }
 }
-.combo__opt {
-  display: grid;
-  grid-template-columns: 4rem minmax(0, 1fr);
-  grid-template-areas: 'k n' 'k m';
-  column-gap: 0.75rem;
-  align-items: baseline;
-  min-height: 3rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.625rem;
+.wm[data-open] .wm-land {
+  stroke-opacity: 0.25;
+}
+.wm__svg .wm-land[data-full] {
+  fill: rgb(255 197 61 / 0.42);
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+.wm[data-open] .wm-land[data-full] {
+  fill: transparent;
+}
+.wm__svg :is(.wm-veil, .wm-glow, .wm-names, .wm-stops) {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-base) linear;
+}
+.wm__svg :is(.wm-veil, .wm-glow, .wm-names, .wm-stops)[data-on] {
+  opacity: 1;
+}
+.wm__svg .wm-veil {
+  fill: rgb(var(--night) / 0.5);
+  fill-rule: evenodd;
+  transition-duration: var(--duration-slow);
+}
+.wm-glow {
+  stroke-linejoin: round;
+}
+.wm-glow--edge {
+  stroke: rgb(var(--night) / 0.8);
+  stroke-width: 7;
+}
+.wm-glow--line {
+  stroke: #fff;
+  stroke-width: 3;
+}
+.wm:not([data-open]) .wm__svg .wm-glow--line {
+  fill: rgb(255 255 255 / 0.28);
+}
+.wm-stops {
+  stroke-linecap: round;
+}
+.wm-stops--edge {
+  stroke: rgb(var(--night));
+  stroke-width: 8;
+}
+.wm-stops--line {
+  stroke: #fff;
+  stroke-width: 4.5;
+}
+.wm-stops--one-edge {
+  stroke: rgb(var(--night));
+  stroke-width: 22;
+}
+.wm-stops--one {
+  stroke: var(--gold);
+  stroke-width: 15;
+}
+.wm__svg .wm-stops[data-on][data-behind] {
+  opacity: 0.4;
+}
+.wm-names text {
+  fill: #fff;
+  stroke: rgb(var(--night) / 0.85);
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+  paint-order: stroke;
+  font-family: var(--font-ui);
+  font-size: var(--size);
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+/* ---------- los personajes, cada uno en su zona ---------- */
+.wm__pins {
+  pointer-events: none;
+}
+.wm-pin {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  display: block;
+  width: 0;
+  height: 0;
+  color: #fff;
+  text-decoration: none;
+  transform-origin: 0 0;
+  transition: opacity var(--duration-fast) linear;
+}
+.wm-pin__f {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: block;
+  height: 2.125rem;
+  pointer-events: auto;
   cursor: pointer;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  transition: scale var(--duration-base) var(--ease-out);
 }
-.combo__opt[aria-selected='true'] {
-  background: var(--color-raised);
-  box-shadow: inset 0 0 0 2px var(--color-accent);
+.wm-pin[data-low] .wm-pin__f {
+  height: 1.5rem;
 }
-@media (hover: hover) and (pointer: fine) {
-  .combo__opt:hover {
-    background: var(--color-raised);
-  }
+.wm-pin__f img {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  filter: drop-shadow(0 0 1px rgb(var(--night))) drop-shadow(0 2px 2px rgb(var(--night) / 0.55));
 }
-.combo__k {
-  grid-area: k;
-  color: var(--color-ink-2);
-  font: 600 var(--text-micro)/1.4 var(--font-display);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+.wm-pin__po {
+  position: absolute;
+  bottom: -0.625rem;
+  left: 0;
+  width: 2.5rem;
+  max-width: none;
+  height: 2.5rem;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 0.1875rem rgb(var(--night) / 0.7);
+  pointer-events: auto;
+  cursor: pointer;
+  transform: translateX(-50%);
+  transform-origin: 50% 60%;
+  transition: scale var(--duration-base) var(--ease-out);
 }
-.combo__n {
-  grid-area: n;
-  color: var(--color-ink);
-  font: 600 1rem/1.3 var(--font-ui);
+/* El nombre, sobre el dibujo: blanco con su borde, como los del juego. */
+.wm-pin__n {
+  position: absolute;
+  top: 0.125rem;
+  left: 0;
+  display: none;
+  width: max-content;
+  max-width: 6rem;
+  color: #fff;
+  font: 700 0.8125rem/1.05 var(--font-ui);
+  text-align: center;
+  text-wrap: balance;
+  paint-order: stroke fill;
+  transform: translateX(-50%);
+  -webkit-text-stroke: 0.21875rem rgb(var(--night) / 0.9);
 }
-.combo__m {
-  grid-area: m;
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
-  line-height: 1.35;
+.wm-pin[data-portal] .wm-pin__n {
+  top: 0.875rem;
 }
-.combo__st {
-  min-height: 1.5em;
-  margin-top: 0.5rem;
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
+.wm-pin[data-lit] {
+  z-index: 2;
 }
-
-/* En preparación: sale en la lista, pero no se elige. */
-.combo__opt--off {
-  cursor: default;
+.wm-pin[data-lit] :is(.wm-pin__f, .wm-pin__po) {
+  scale: 1.35;
 }
-.combo__opt--off .combo__n,
-.combo__opt--off .combo__k {
-  color: var(--color-ink-2);
+.wm-pin[data-lit] .wm-pin__n {
+  display: block;
 }
-@media (hover: hover) and (pointer: fine) {
-  .combo__opt--off:hover {
-    background: none;
-  }
+.wm-pin[data-dim] {
+  opacity: 0.25;
 }
-.combo__tag {
-  display: inline-flex;
-  align-items: center;
-  height: 1.25rem;
-  margin-left: 0.375rem;
-  padding: 0 0.5rem;
-  vertical-align: 1px;
-  border-radius: var(--radius-pill);
-  background: var(--color-raised);
-  color: var(--color-ink-2);
-  font: 600 0.6875rem/1 var(--font-body);
-}
-
-/* ---------- una zona: su cabecera, sus logros en una lista y sus guías ---------- */
-
-/* Las columnas de la lista siguen al ancho del panel (o de la zona, sin JavaScript), no al de
-   la pantalla. */
-.vd-panel,
-.vd-zone {
-  container: zone / inline-size;
+.wm-pin[data-away],
+.wm[data-open] .wm-pin[data-portal] {
+  visibility: hidden;
 }
 
-/* El representante a 72px sobre su suelo, el nombre y los recuentos. */
-.zone__head {
+/* ---------- las zonas con mapa propio ---------- */
+.wm__own {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.wm-own {
+  position: absolute;
+  inset: 0;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 1.125rem;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  opacity: 0;
+  background: rgb(var(--night));
+  transform: scale(0.72);
+  transition:
+    opacity var(--duration-slow) var(--ease-standard),
+    transform 1s var(--ease-out);
 }
-.zone__t {
+.wm-own[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.wm-own span {
+  position: relative;
+  overflow: hidden;
+}
+.wm-own img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+}
+/* Las cuatro dimensiones, en ventanales inclinados: por los lados sobra lo que quita la inclinación. */
+.wm-own[data-many] {
+  inset-inline: -6rem;
+}
+.wm-own[data-many] span {
+  margin-inline: -1.25rem;
+  border-inline: 2px solid rgb(var(--night));
+  transform: skewX(-7deg);
+}
+.wm-own[data-many] img {
+  top: -5%;
+  left: -25%;
+  width: 150%;
+  height: 110%;
+  transform: skewX(7deg);
+}
+
+/* ---------- el personaje de la zona abierta ---------- */
+.wm__figure {
+  position: absolute;
+  z-index: 3;
+  bottom: 0;
+  left: 0.25rem;
+  height: 68%;
+  pointer-events: none;
+}
+.wm__figure img {
+  position: absolute;
+  bottom: -0.75rem;
+  left: 0;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  filter: drop-shadow(0 0 1px rgb(var(--night))) drop-shadow(0 0.5rem 1rem rgb(var(--night) / 0.6));
+  transform-origin: 0 100%;
+  transition: opacity var(--duration-fast) linear;
+  will-change: transform;
+}
+.wm__figure [data-low] img {
+  height: 62%;
+}
+/* La que se va porque se abre otra zona se apaga; la que vuelve al mapa, vuela (metalogros-map.ts). */
+.wm[data-open] .wm__figure [data-leaving] img {
+  opacity: 0;
+}
+
+/* ---------- la columna: título, buscador y lista ---------- */
+.wm__panel {
+  position: relative;
+  z-index: 1;
+  display: contents;
   color: var(--color-ink);
-  font: 700 1.5rem / 1.15 var(--font-ui);
+}
+.wm__head {
+  order: -1;
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem var(--gutter) 1rem;
+}
+.wm[data-open] .wm__head {
+  display: none;
+}
+.wm h1,
+.wm-zone__h h2 {
+  color: var(--color-ink);
+  font: 700 clamp(1.875rem, 1.5rem + 1.6vw, 2.5rem) / 1.02 var(--font-title);
+  text-transform: uppercase;
   text-wrap: balance;
 }
-.zone__t:focus {
-  outline: none;
-}
-.zone__c {
-  margin-top: 0.25rem;
+.wm__lead {
   color: var(--color-ink-2);
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+  text-wrap: pretty;
 }
-.zone__prep {
-  margin-top: 2px;
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
-  font-style: italic;
+.wm__find {
+  display: grid;
+  gap: 0.75rem;
+}
+/* El sitio del botón «Juegas con …» (metalogros-progress.ts), guardado para que nada salte. */
+.mt-who {
+  min-height: 2.875rem;
+}
+html:not([data-premium]) .mt-who {
+  display: none;
 }
 
-/* Los logros: una fila cada uno, sin caja, con una línea debajo. Una columna en el móvil y,
-   desde 40rem de panel, dos que se leen de arriba abajo (--rows filas, MetalogrosIndex), como
-   «Las misiones, en orden» de la página de logro. Para que no parezcan otra rejilla de fichas
-   (Torre, 2026-11-29). */
-.alist {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  column-gap: 2rem;
-  max-width: 72rem;
-  margin: 1.25rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-@container zone (min-width: 40rem) {
-  .alist {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(var(--rows, 1), auto);
-    grid-auto-flow: column;
-  }
-}
-/* La fila llena su celda: junto a una más alta (con la etiqueta En preparación), su texto
-   sigue centrado y la línea de debajo, a la misma altura. */
-.alist > li {
-  display: grid;
-  padding-block: 2px;
-  border-bottom: 1px solid var(--color-line);
-}
-.arow {
-  display: grid;
-  grid-template-columns: 3.25rem minmax(0, 1fr);
+.wm-search {
+  position: relative;
+  display: flex;
   align-items: center;
-  gap: 0.875rem;
-  min-height: 4rem;
-  padding: 0.375rem 0.75rem 0.375rem 0.25rem;
-  border-radius: 0.5rem;
+}
+.wm-search > svg {
+  position: absolute;
+  left: 1rem;
+  color: var(--color-ink-2);
+  pointer-events: none;
+}
+.wm-search input {
+  width: 100%;
+  height: 3.25rem;
+  padding: 0 3rem 0 2.875rem;
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
   color: var(--color-ink);
-  text-decoration: none;
-  transition: background-color var(--duration-fast) var(--ease-standard);
+  font: 500 1.0625rem/1 var(--font-body);
+}
+.wm-search input::placeholder {
+  color: var(--color-ink-2);
+  opacity: 1;
+}
+.wm-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.wm-search__x {
+  position: absolute;
+  right: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-ink);
+  cursor: pointer;
 }
 
-/* Al pasar el ratón la fila se rellena y el nombre toma el acento. */
-@media (hover: hover) and (pointer: fine) {
-  a.arow:hover {
-    background: var(--color-raised);
-  }
-  a.arow:hover .arow__n {
-    color: var(--color-accent);
-  }
-}
-.arow__icon {
-  width: 3.25rem;
-  height: 3.25rem;
-}
-.arow__icon img {
-  width: 2.5rem;
-  height: 2.5rem;
-}
-.arow__txt {
-  display: grid;
-  gap: 2px;
+/* El nivel: seis partes iguales, y la elegida se desliza de una a otra. */
+.wm-level {
   min-width: 0;
 }
-.arow__n {
-  font: 600 1rem / 1.25 var(--font-ui);
-  transition: color var(--duration-fast) var(--ease-standard);
-}
-.arow__m {
+.wm-level legend {
+  padding-bottom: 0.375rem;
   color: var(--color-ink-2);
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
+  font: 600 0.9375rem/1.3 var(--font-ui);
 }
-.arow__prep {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  height: 1.375rem;
-  margin-top: 0.125rem;
-  padding: 0 0.5rem;
-  border-radius: 0.375rem;
-  background: var(--color-chip);
-  color: var(--color-ink);
-  font: 600 0.6875rem / 1 var(--font-body);
+.wm-level__f {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding: 0.1875rem;
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+}
+.wm-level__p {
+  position: absolute;
+  inset: 0.1875rem auto 0.1875rem 0.1875rem;
+  width: calc((100% - 0.375rem) / 6);
+  border-radius: 0.5625rem;
+  background: var(--color-btn);
+  transform: translateX(calc(var(--at, 0) * 100%));
+  transition: transform var(--duration-base) var(--ease-out);
+}
+.wm-level__f:has(label:nth-of-type(2) :checked) {
+  --at: 1;
+}
+.wm-level__f:has(label:nth-of-type(3) :checked) {
+  --at: 2;
+}
+.wm-level__f:has(label:nth-of-type(4) :checked) {
+  --at: 3;
+}
+.wm-level__f:has(label:nth-of-type(5) :checked) {
+  --at: 4;
+}
+.wm-level__f:has(label:nth-of-type(6) :checked) {
+  --at: 5;
+}
+.wm-level label {
+  position: relative;
+  cursor: pointer;
+}
+.wm-level input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.wm-level label span {
+  display: grid;
+  place-items: center;
+  min-height: 2.5rem;
+  border-radius: 0.5625rem;
+  font: 600 0.875rem/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-
-/* Un logro En preparación: se lista, sin enlace, con el icono apagado. */
-.arow--off {
+.wm-level input:checked + span {
+  color: var(--color-btn-ink);
+}
+.wm-level input:focus-visible + span {
+  outline: var(--focus-width) solid var(--color-ink);
+  outline-offset: 2px;
+}
+/* Un tramo en el que no empieza ningún logro de la zona. */
+.wm-level label:has(:disabled) {
+  pointer-events: none;
+}
+.wm-level input:disabled + span {
   color: var(--color-ink-2);
-  cursor: default;
-}
-.arow--off .arow__icon img {
-  opacity: 0.5;
-  filter: grayscale(0.7);
-}
-
-/* «Otras guías» («Guías» sin logros): un <details>, plegado cuando son más de 12
-   (zone.guidesFolded). */
-.zmore {
-  max-width: 72rem;
-  margin-top: 1.5rem;
-}
-.alist + .zmore {
-  margin-top: 1.75rem;
-}
-.zmore__s {
-  min-height: 3rem;
-  padding: 0 1rem;
-  border: 1px solid var(--color-line);
-  border-radius: 0.5rem;
-  transition: background-color var(--duration-fast) var(--ease-standard);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .zmore__s:hover {
-    background: var(--color-raised);
-  }
-}
-.zmore__k {
-  color: var(--color-ink);
-  font: 600 1rem / 1.3 var(--font-ui);
-}
-.zone__guides {
-  margin: 0;
-  padding: 0.5rem 1rem 0;
-  list-style: none;
-  columns: 3 16rem;
-  column-gap: 2rem;
-}
-.zone__guides li {
-  break-inside: avoid;
-}
-.zone__guides a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.5rem;
+  opacity: 0.45;
 }
 @media (pointer: coarse) {
-  .zone__guides a {
+  .wm-level label span {
     min-height: 2.75rem;
   }
 }
-
-/* El arte de la ficha: el representante sobre su suelo, o el icono del primer logro. */
-.zart {
-  position: relative;
-  display: grid;
-  place-items: end center;
-}
-.zart::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 80%;
-  height: 1rem;
-  translate: -50% 40%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--color-line) 30%, transparent);
-}
-.zart img {
-  position: relative;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 100%;
-}
-.zart--icon {
-  place-items: center;
-}
-.zart--icon::before,
-.zart--none::before {
-  display: none;
-}
-.idx .zart--icon .well {
-  /* El icono cabe entero dentro del rombo (su cuadrado inscrito es la mitad del hueco): con el
-     icono de 3rem en el hueco de 2,75rem de .idx .well, las puntas del rombo asomaban. */
-  width: 5.5rem;
-  height: 5.5rem;
-}
-.idx .zart--icon .well img {
-  width: 2.75rem;
-  height: 2.75rem;
-}
-
-/* ---------- las fichas y el panel ---------- */
-
-.vd-group {
-  margin-top: 2.25rem;
-}
-.vd-group + .vd-group {
-  margin-top: 2.5rem;
-}
-.vd-group__h {
-  color: var(--color-ink);
-  font: 700 1.5rem/1.2 var(--font-ui);
-  text-wrap: balance;
-}
-/* Cada grupo, su tono (opción D de Torre); el número y la línea de debajo siguen en tinta. */
-.vd-group:nth-of-type(1) .vd-group__h {
-  color: var(--color-hue-5);
-}
-.vd-group:nth-of-type(2) .vd-group__h {
-  color: var(--color-hue-2);
-}
-.vd-group:nth-of-type(3) .vd-group__h {
-  color: var(--color-hue-8);
-}
-.vd-group__n {
-  margin-left: 0.5rem;
-  color: var(--color-ink-2);
-  font: 500 1rem/1 var(--font-body);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.vd-group__d {
-  margin-top: 0.25rem;
-  color: var(--color-ink-2);
-}
-
-/* 6 fichas por fila a 1440, 5 a 1024 y 2 a 390. */
-.vd-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
-  gap: 0.75rem;
-  margin: 0.875rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-@media (max-width: 39.99rem) {
-  .vd-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.625rem;
+@media (max-width: 23.99rem) {
+  .wm-level label span {
+    font-size: 0.8125rem;
   }
-}
-/* Con el ancho de la raíz al 110 %, 10,5rem por ficha daba cuatro a 1024px: de 1024 a 1440px,
-   cinco, y desde ahí las que quepan (seis a 1440px). */
-@media (min-width: 64rem) and (max-width: 89.99rem) {
-  .vd-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-}
-
-/* La ficha de una zona (Card, tile): el borde y el brillo, de su tono (--v). */
-.vd-tile {
-  --card-edge: var(--v, var(--color-well-line));
-  --card-glow: var(--v, var(--color-accent));
-  grid-template-rows: 7.5rem auto auto auto;
-  width: 100%;
-  margin: 0;
-  padding: 0.875rem 0.625rem 0.875rem;
-  font: inherit;
-  cursor: pointer;
-}
-.vd-tile .zart {
-  width: 100%;
-  height: 7.5rem;
-  margin-bottom: 0.5rem;
-}
-.vd-tile .zart img {
-  max-height: 7.5rem;
-}
-.vd-tile__n {
-  font: 600 1rem/1.2 var(--font-ui);
-  text-wrap: balance;
-}
-.vd-tile__c {
-  color: var(--color-muted);
-  font: 500 var(--text-xs)/1.3 var(--font-body);
-  font-variant-numeric: tabular-nums;
-}
-.vd-tile .ztag {
-  margin-top: 2px;
-}
-.vd-tile:focus-visible {
-  outline-offset: 2px;
 }
 @media (hover: hover) and (pointer: fine) {
-  .vd-tile[data-tilt]:hover .vd-tile__n {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
-  }
-}
-/* Abierta: realzada, con su borde, y una muesca que apunta al panel. */
-.vd-tile[aria-expanded='true'] {
-  background: var(--color-raised);
-}
-.vd-tile[aria-expanded='true']::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: -1.1875rem;
-  width: 0.875rem;
-  height: 0.875rem;
-  translate: -50% 0;
-  rotate: 45deg;
-  border-top: 2px solid var(--color-accent);
-  border-left: 2px solid var(--color-accent);
-  background: var(--color-surface);
-  z-index: 1;
-}
-@media (max-width: 39.99rem) {
-  .vd-tile {
-    grid-template-rows: 6rem auto auto auto;
-    padding: 0.625rem 0.5rem 0.75rem;
-  }
-  .vd-tile .zart {
-    height: 6rem;
-    margin-bottom: 0.375rem;
-  }
-  .vd-tile .zart img {
-    max-height: 6rem;
-  }
-  .vd-tile__n {
-    font-size: 0.9375rem;
+  .wm-level input:not(:checked) + span:hover,
+  .wm-level label:hover input:not(:checked) + span {
+    color: var(--color-accent);
   }
 }
 
-/* ---------- el panel: uno, a lo ancho de la fila, justo debajo de la ficha abierta ---------- */
-.vd-panel {
-  grid-column: 1 / -1;
-  position: relative;
-  margin-top: 0.375rem;
-  padding: 1.25rem 1.5rem 1.5rem;
-  /* Plano como las fichas: 2px y 8px de radio. */
-  border: 2px solid var(--color-accent);
-  border-radius: 0.5rem;
-  background: var(--color-surface);
-  scroll-margin-top: calc(var(--sticky-top) + 1rem);
-  scroll-margin-bottom: 1rem;
+/* ---------- la lista de zonas ---------- */
+.wm__lists {
+  min-height: 60svh;
+  padding: 0.75rem calc(var(--gutter) - 0.75rem) 2rem;
 }
-.vd-panel[hidden] {
+.wm[data-open] .wm__lists,
+.wm[data-search] .wm__lists > .wm-list {
   display: none;
 }
-@media (max-width: 39.99rem) {
-  .vd-panel {
-    padding: 1rem 0.875rem 1.125rem;
+.wm-list + .wm-list {
+  margin-top: 1.25rem;
+}
+.wm-list h2 {
+  padding: 0.75rem 0.75rem 0.5rem;
+  color: var(--color-ink);
+  font: 700 1.25rem/1.2 var(--font-ui);
+}
+.wm-row {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: center;
+  min-height: 4.75rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.wm-row[data-lit] {
+  background: var(--color-raised);
+}
+.wm-row__f {
+  position: relative;
+  display: block;
+  width: 3.5rem;
+  height: 4rem;
+}
+.wm-row__f img {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: auto;
+  max-width: none;
+  height: 4rem;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  transition: scale var(--duration-base) var(--ease-out);
+}
+.wm-row__f[data-low] img {
+  width: 3.25rem;
+  height: 3.25rem;
+  object-fit: contain;
+}
+.wm-row[data-lit] .wm-row__f img {
+  scale: 1.12;
+}
+.wm-row__t,
+.wm-result {
+  display: grid;
+  gap: 0.125rem;
+}
+.wm-row__t b {
+  font: 700 1.0625rem/1.2 var(--font-ui);
+  text-wrap: balance;
+}
+.wm-row small,
+.wm-goal small,
+.wm-result small {
+  color: var(--color-ink-2);
+  font: 500 var(--text-sm) / 1.35 var(--font-body);
+}
+.wm-row--off b {
+  color: var(--color-ink-2);
+}
+.wm-row--off img {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.wm-result {
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.wm-result b {
+  font: 600 1.0625rem/1.25 var(--font-ui);
+}
+.wm-result mark {
+  background: none;
+  color: var(--color-accent);
+}
+.wm-result--off b {
+  color: var(--color-ink-2);
+}
+.wm-none {
+  padding: 1rem 0.75rem;
+  color: var(--color-ink-2);
+}
+.wm-none:empty {
+  display: none;
+}
+
+/* ---------- la zona abierta ---------- */
+:root[data-js] .wm:not([data-open]) .wm__zones,
+:root[data-js] .wm-zone:not([data-on]) {
+  display: none;
+}
+/* Con la zona en la URL se ve desde el primer pintado, antes de que llegue su código. */
+:root[data-js] .wm:not([data-live]):has(.wm-zone:target) :is(.wm__head, .wm__lists) {
+  display: none;
+}
+:root[data-js] .wm:not([data-live]):has(.wm-zone:target) .wm__zones,
+:root[data-js] .wm:not([data-live]) .wm-zone:target {
+  display: block;
+}
+.wm__zones {
+  min-height: 60svh;
+  padding: 1rem calc(var(--gutter) - 0.75rem) 2rem;
+}
+.wm-zone {
+  /* Al llegar con #astrub, bajo el mapa del móvil. */
+  scroll-margin-top: 60svh;
+}
+.wm__back {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  font: 600 1rem/1 var(--font-ui);
+  cursor: pointer;
+}
+.wm-zone__h {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem 1rem;
+}
+.wm-zone__h h2:focus {
+  outline: none;
+}
+.wm-zone__h p {
+  color: var(--color-ink-2);
+  font-weight: 500;
+  line-height: 1.35;
+}
+.wm__tools {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0 0.75rem 0.75rem;
+}
+.wm-goal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-radius: var(--radius-md);
+}
+.wm-goal > :is(a, div) {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: center;
+  min-height: 4rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.wm-goal__i {
+  position: relative;
+  display: block;
+  width: 3rem;
+  height: 3rem;
+}
+.wm-goal__i img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.wm-goal__t {
+  display: grid;
+  gap: 0.125rem;
+}
+.wm-goal__t b {
+  font: 600 1.0625rem/1.25 var(--font-ui);
+  text-wrap: pretty;
+}
+.wm-goal .wm-goal__by {
+  color: var(--color-ink);
+}
+.wm-goal__by:empty {
+  display: none;
+}
+.wm-goal[data-off] b {
+  color: var(--color-ink-2);
+}
+.wm-goal[data-off] img {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.wm-goal__map {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: 0.25rem;
+  border-radius: var(--radius-md);
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+.wm-goal__map[aria-pressed='true'] {
+  background: var(--gold);
+  color: #221a05;
+}
+/* La fila de donde se salió, un momento encendida. */
+.wm-goal[data-back] {
+  animation: wm-back 1.6s linear 300ms both;
+}
+@keyframes wm-back {
+  from,
+  45% {
+    background-color: color-mix(in oklab, var(--color-accent) 16%, transparent);
   }
 }
-/* Sin transiciones de vista, el panel al menos entra con un fundido. Con ellas (la isla abre y
-   cierra dentro de una de tipo «metalogros»), las fichas de debajo se deslizan a su sitio
-   nuevo, el panel se funde y el pie baja o sube con ellas (DESIGN.md, Metalogros index). */
-@media (prefers-reduced-motion: no-preference) {
-  .vd-panel:not([hidden]) {
-    animation: vd-in var(--duration-base) var(--ease-out);
+
+.wm-more {
+  margin-top: 1rem;
+  padding: 0 0.75rem;
+}
+.wm-more__s {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+}
+.wm-more h3 {
+  color: var(--color-ink);
+  font: 700 1.125rem/1.2 var(--font-ui);
+}
+.wm-more a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wm-row[data-zone]:hover,
+  .wm-result[href]:hover,
+  .wm-goal:not([data-off]):hover,
+  .wm-goal:focus-within {
+    background: var(--color-raised);
+  }
+  .wm__back:hover,
+  .wm-more a:hover {
+    color: var(--color-accent);
+  }
+  .wm-more a:hover {
+    text-decoration: underline;
+  }
+  .wm-goal__map[aria-pressed='false']:hover {
+    color: var(--color-ink);
   }
 }
-html:active-view-transition-type(metalogros) .vd-panel {
-  animation: none;
-  view-transition-name: vd-panel;
+
+/* ---------- en el computador ---------- */
+@media (min-width: 48rem) {
+  .wm {
+    --bar: 4rem;
+  }
 }
-html:active-view-transition-type(metalogros) .vd-cell {
-  view-transition-name: match-element;
-  view-transition-class: vd-cell;
+@media (min-width: 64rem) {
+  .wm {
+    /* La columna empieza en el margen de la web y el mapa ocupa el resto, hasta el borde. */
+    --start: calc(max(var(--gutter), (100vw - var(--frame-max)) / 2) + var(--panel));
+  }
+  .wm__stage {
+    display: block;
+    height: calc(100svh - var(--bar));
+    min-height: 38rem;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .wm__map {
+    position: absolute;
+    z-index: auto;
+    inset: 0 0 0 var(--start);
+    height: auto;
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+  }
+  .wm__canvas {
+    --edge: 1.25rem;
+  }
+  .wm__panel {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    width: var(--start);
+    padding-left: calc(var(--start) - var(--panel) - 0.75rem);
+    background: var(--color-bg);
+  }
+  .wm__head {
+    order: 0;
+    padding: 1.5rem 1.5rem 0.75rem 0.75rem;
+  }
+  .wm__lists,
+  .wm__zones {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0 1rem 2rem 0;
+    scrollbar-color: var(--color-line) transparent;
+    scrollbar-width: thin;
+  }
+  .wm__zones {
+    padding-top: 1.25rem;
+  }
+  .wm-zone {
+    scroll-margin-top: 0;
+  }
+  .wm-pin__f {
+    height: 3.75rem;
+  }
+  .wm-pin[data-low] .wm-pin__f {
+    height: 2.5rem;
+  }
+  .wm-pin__po {
+    width: 4.25rem;
+    height: 4.25rem;
+  }
+  .wm__figure {
+    left: 1rem;
+    height: min(56%, 32rem);
+  }
 }
-html:active-view-transition-type(metalogros) .site-ft {
-  view-transition-name: site-ft;
+/* Los nombres, solo con el mapa grande: en uno chico se pisan. */
+@media (min-width: 80rem) and (min-height: 40rem) {
+  .wm:not([data-open]) .wm-pin__n {
+    display: block;
+  }
 }
-html:active-view-transition-type(metalogros)::view-transition-group(*) {
-  animation-duration: var(--duration-slow);
-  animation-timing-function: var(--ease-out);
+/* Una ventana estrecha o baja: el mapa es más chico, y los personajes también. */
+@media (min-width: 64rem) and (max-width: 79.99rem), (min-width: 64rem) and (max-height: 50rem) {
+  .wm-pin__f {
+    height: 3rem;
+  }
+  .wm-pin[data-low] .wm-pin__f {
+    height: 2.125rem;
+  }
+  .wm-pin__po {
+    width: 3rem;
+    height: 3rem;
+  }
+  .wm-pin__n {
+    font-size: 0.75rem;
+  }
 }
-html:active-view-transition-type(metalogros)::view-transition-old(vd-panel) {
-  animation: vd-out var(--duration-exit) var(--ease-in) both;
+
+/* ---------- de una vista a otra ----------
+   Entrar empuja hacia la izquierda y volver hacia la derecha (--way). El resto de la página no se
+   funde y el mapa sigue moviéndose debajo: la cámara es suya. */
+html:active-view-transition-type(zona-entra, zona-vuelve, zona-filtra) {
+  view-transition-name: none;
 }
-@keyframes vd-out {
+html:active-view-transition-type(zona-entra) {
+  --way: 1;
+}
+html:active-view-transition-type(zona-vuelve) {
+  --way: -1;
+}
+html:active-view-transition-type(zona-entra, zona-vuelve, zona-filtra)::view-transition {
+  pointer-events: none;
+}
+html:active-view-transition-type(zona-entra, zona-vuelve) .wm__head {
+  view-transition-name: wm-head;
+}
+html:active-view-transition-type(zona-entra, zona-vuelve) .wm__lists {
+  view-transition-name: wm-lists;
+}
+html:active-view-transition-type(zona-entra, zona-vuelve) .wm__zones {
+  view-transition-name: wm-zones;
+}
+::view-transition-old(wm-head),
+::view-transition-old(wm-lists),
+::view-transition-old(wm-zones) {
+  mix-blend-mode: normal;
+  animation: wm-leave var(--duration-exit) var(--ease-in) both;
+}
+::view-transition-new(wm-head),
+::view-transition-new(wm-lists),
+::view-transition-new(wm-zones) {
+  mix-blend-mode: normal;
+  animation: wm-enter var(--duration-enter) var(--ease-out) 60ms both;
+}
+@keyframes wm-leave {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--way, 1) * -2rem));
+  }
+}
+@keyframes wm-enter {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--way, 1) * 3rem));
+  }
+}
+html:active-view-transition-type(zona-filtra) :is(.wm__lists, .wm-zone[data-on] .wm-goals) {
+  view-transition-name: wm-rows;
+}
+::view-transition-old(wm-rows) {
+  animation: wm-fade 90ms linear both;
+}
+::view-transition-new(wm-rows) {
+  animation: wm-rise var(--duration-base) var(--ease-out) 60ms both;
+}
+@keyframes wm-fade {
   to {
     opacity: 0;
   }
 }
-@keyframes vd-in {
+@keyframes wm-rise {
   from {
     opacity: 0;
-    transform: translateY(-0.375rem);
+    transform: translateY(0.375rem);
   }
 }
-.vd-close {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 0;
-  border-radius: 50%;
-  background: var(--color-raised);
-  color: var(--color-ink);
-  cursor: pointer;
-}
-.vd-close svg {
-  width: 1rem;
-  height: 1rem;
-}
-@media (pointer: coarse) {
-  .vd-close {
-    width: 2.75rem;
-    height: 2.75rem;
+/* En el móvil el mapa cambia de sitio al irse el título: se desliza en vez de saltar. */
+@media (max-width: 63.99rem) {
+  html:active-view-transition-type(zona-entra, zona-vuelve) .wm__map {
+    view-transition-name: wm-map;
   }
 }
-@media (hover: hover) and (pointer: fine) {
-  .vd-close:hover {
-    background: var(--color-line);
+::view-transition-group(wm-map) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.1, 1);
+}
+::view-transition-old(wm-map) {
+  animation-duration: 140ms;
+}
+::view-transition-new(wm-map) {
+  animation: none;
+}
+
+@media (forced-colors: active) {
+  .wm-level__p {
+    forced-color-adjust: none;
+    background: Highlight;
   }
-}
-.vd-panel .zone__head {
-  padding-right: 3rem;
-}
-.vd-zart {
-  width: 4.5rem;
-  height: 4.5rem;
-}
-.vd-zart img {
-  max-height: 4.5rem;
-}
-
-/* Sin JavaScript, las listas de las zonas van bajo las fichas, y las fichas enlazan a ellas. */
-.vd-zones {
-  margin-top: 3rem;
-}
-.vd-zone + .vd-zone {
-  margin-top: 2.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--color-line);
-}
-.vd-zone {
-  scroll-margin-top: calc(var(--sticky-top) + 1rem);
-}
-[data-js] .vd-zones {
-  display: none;
-}
-
-/* ---------- En preparación: se ve, en el orden de lectura, sin interacción ---------- */
-.vd-tile--off {
-  --card-edge: var(--color-line);
-  cursor: default;
-  background: transparent;
-}
-.vd-tile--off .zart img,
-.vd-tile--off .zart .well {
-  opacity: 0.45;
-  filter: grayscale(0.8);
-}
-.vd-tile--off .zart::before {
-  opacity: 0.5;
-}
-.vd-tile--off .vd-tile__c {
-  color: var(--color-ink-2);
-}
-
-/* ---------- piezas de la guía y del logro, repetidas aquí ---------- */
-
-/* El hueco de un icono a todo color en su marco de rombo, como en game.css: en una tarjeta de
-   logro, del tono de su tarjeta. */
-.idx .well {
-  --dia: var(--color-well-line);
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 2.75rem;
-  height: 2.75rem;
-}
-
-.idx .well::before {
-  content: '';
-  position: absolute;
-  inset: 14%;
-  z-index: -1;
-  rotate: 45deg;
-  border: 2px solid var(--dia);
-  border-radius: 0.25rem;
-  background: var(--color-well);
-}
-
-.idx .well img {
-  object-fit: contain;
-}
-
-.idx .alist > li .well {
-  --dia: var(--v);
-}
-
-/* La etiqueta «En preparación», como en achievement.css. */
-.idx .ztag {
-  display: inline-flex;
-  align-items: center;
-  justify-self: center;
-  width: fit-content;
-  height: 1.375rem;
-  padding: 0 0.5rem;
-  border-radius: 0.375rem;
-  background: var(--color-chip);
-  color: var(--color-ink);
-  font: 600 0.6875rem / 1 var(--font-body);
-  white-space: nowrap;
-}
-
-/* ---------- la variedad: cada ficha y cada logro, su tono (opción D de Torre) ---------- */
-
-/* Uno de los ocho tonos de theme.css en orden, en --v: el borde de la ficha y el marco del
-   icono de cada logro del panel. Se cuentan solo las fichas (`of .vd-cell`): el panel que abre la isla
-   es otro elemento de la rejilla y no cambia los tonos de las de detrás. */
-:is(.vd-cell:nth-child(8n + 1 of .vd-cell), .alist > li:nth-child(8n + 1)) {
-  --v: var(--color-hue-1);
-}
-:is(.vd-cell:nth-child(8n + 2 of .vd-cell), .alist > li:nth-child(8n + 2)) {
-  --v: var(--color-hue-2);
-}
-:is(.vd-cell:nth-child(8n + 3 of .vd-cell), .alist > li:nth-child(8n + 3)) {
-  --v: var(--color-hue-3);
-}
-:is(.vd-cell:nth-child(8n + 4 of .vd-cell), .alist > li:nth-child(8n + 4)) {
-  --v: var(--color-hue-4);
-}
-:is(.vd-cell:nth-child(8n + 5 of .vd-cell), .alist > li:nth-child(8n + 5)) {
-  --v: var(--color-hue-5);
-}
-:is(.vd-cell:nth-child(8n + 6 of .vd-cell), .alist > li:nth-child(8n + 6)) {
-  --v: var(--color-hue-6);
-}
-:is(.vd-cell:nth-child(8n + 7 of .vd-cell), .alist > li:nth-child(8n + 7)) {
-  --v: var(--color-hue-7);
-}
-:is(.vd-cell:nth-child(8n + 8 of .vd-cell), .alist > li:nth-child(8n + 8)) {
-  --v: var(--color-hue-8);
-}
-
-/* ---------- la inclinación de las fichas (como las tarjetas de /guias-dofus) ---------- */
-
-/* Una ficha con data-tilt (las que abren su zona, nunca las En preparación) se inclina hacia el
-   ratón (card.css; src/components/ui/tilt.ts, desde MetalogrosIsland). Inclinada, el
-   representante se adelanta. No sube al pasar el ratón: la inclinación ya responde. */
-.vd-tile[data-tilt] .zart img {
-  transition: transform var(--duration-exit) var(--ease-out);
-}
-.vd-tile[data-tilt].is-tilted .zart :is(img, .well) {
-  transform: translateZ(1.75rem) scale(1.06);
-  transition-duration: var(--duration-slow);
-}
-.vd-tile__foil {
-  transition-duration: var(--duration-base);
+  .wm-level input:checked + span {
+    forced-color-adjust: none;
+    color: HighlightText;
+  }
 }

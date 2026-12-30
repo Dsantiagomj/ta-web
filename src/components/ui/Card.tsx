@@ -6,7 +6,7 @@ import { cx } from './cx'
  * El aspecto de una tarjeta (card.css; DESIGN.md, Components: Card):
  * - `panel`: la caja en surface con su línea. La que usan la cuenta, /premium y los avisos.
  * - `link`: una fila que lleva a otra página y se realza al pasar (siguiente misión, checklist).
- * - `tile`: la de un índice, centrada y con el borde de 2px de su color (Dofus, metalogros).
+ * - `tile`: la de un índice, centrada y con el borde de 2px de su color (el planificador).
  * - `row`: la fila con un huevo y su nombre del menú de la cabecera.
  * - `bare`: sin caja, solo el enlace o el hueco apagado (los huevos del menú).
  */
@@ -25,8 +25,6 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
   href?: string
   /** Lo que aún no tiene página: se ve apagado, sin enlace, y se dice con `aria-disabled`. */
   off?: boolean
-  /** Se inclina hacia el ratón cuando una isla llama a `startTilt` (tilt.ts). */
-  tilt?: boolean
   /** El elemento cuando no es un enlace; por defecto, un `div`. */
   as?: ElementType
   /** El `type` cuando es un botón (`as="button"`). */
@@ -39,7 +37,6 @@ export function Card({
   variant = 'panel',
   href,
   off = false,
-  tilt = false,
   as = 'div',
   type,
   className,
@@ -56,14 +53,8 @@ export function Card({
       href={Tag === 'a' ? href : undefined}
       aria-disabled={off || undefined}
       {...rest}
-      data-tilt={tilt ? '' : undefined}
     >
       {children}
     </Tag>
   )
-}
-
-/** El brillo que sigue al ratón en una tarjeta que se inclina; el color, en `--card-glow`. */
-export function CardFoil({ className }: { className?: string }) {
-  return <span className={cx('card__foil', className)} aria-hidden="true" />
 }

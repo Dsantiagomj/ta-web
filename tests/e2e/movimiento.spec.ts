@@ -397,16 +397,57 @@ test.describe('índice de metalogros', () => {
     })
   }
 
-  test('abrir y cerrar una zona mueve las fichas con una transición de vista', async ({ page }) => {
+  test('entrar en una zona, filtrar y volver: cada cambio con su transición', async ({ page }) => {
     await spyTransitions(page)
     await page.goto('/metalogros')
-    const tile = page.locator('button.vd-tile[data-zone="astrub"]')
-    await tile.click()
-    await expect(tile).toHaveAttribute('aria-expanded', 'true')
-    await tile.click()
-    await expect(tile).toHaveAttribute('aria-expanded', 'false')
-    const calls = await page.evaluate(() => (window as unknown as { vt: string[][] }).vt)
-    expect(calls).toEqual([['metalogros'], ['metalogros']])
+    await page.locator('.wm-row[data-zone="astrub"]').click()
+    await expect(page.locator('.wm')).toHaveAttribute('data-open', 'astrub')
+    await page.getByRole('button', { name: 'Todas las zonas' }).click()
+    await expect(page.locator('.wm')).not.toHaveAttribute('data-open')
+    await page.goBack()
+    await expect(page.locator('.wm')).toHaveAttribute('data-open', 'astrub')
+    await page.goBack()
+    await expect(page.locator('.wm')).not.toHaveAttribute('data-open')
+    await page.locator('.wm__find .wm-level label').nth(1).click()
+    const calls = () => page.evaluate(() => (window as unknown as { vt: string[][] }).vt)
+    await expect
+      .poll(calls)
+      .toEqual([['zona-entra'], ['zona-vuelve'], ['zona-entra'], ['zona-vuelve'], ['zona-filtra']])
+  })
+
+  test('el mapa vuela a la zona y vuelve, sin saltos', async ({ page }) => {
+    await page.goto('/metalogros')
+    // El código del mapa llega con el primer gesto; con él, los contornos de las zonas.
+    await page.mouse.move(20, 20)
+    await expect(page.locator('.wm-land').first()).toBeAttached()
+    /** Cuánto se acerca el mapa en cada fotograma, hasta que se para. */
+    const watch = () =>
+      page.evaluate(
+        () =>
+          new Promise<number[]>((resolve) => {
+            const world = document.querySelector<HTMLElement>('.wm__world')!
+            const seen: number[] = []
+            let still = 0
+            const frame = () => {
+              const { a } = new DOMMatrix(getComputedStyle(world).transform)
+              still = a === seen.at(-1) ? still + 1 : 0
+              seen.push(a)
+              if (seen.length > 20 && still > 10) resolve(seen)
+              else requestAnimationFrame(frame)
+            }
+            requestAnimationFrame(frame)
+          }),
+      )
+    const flies = async (click: () => Promise<void>) => {
+      const [scales] = await Promise.all([watch(), click()])
+      return { from: scales[0]!, to: scales.at(-1)!, stops: new Set(scales).size }
+    }
+    const enter = await flies(() => page.locator('.wm-row[data-zone="astrub"]').click())
+    expect(enter.to).toBeGreaterThan(enter.from * 1.5)
+    expect(enter.stops).toBeGreaterThan(8)
+    const back = await flies(() => page.getByRole('button', { name: 'Todas las zonas' }).click())
+    expect(back.to).toBeCloseTo(enter.from, 2)
+    expect(back.stops).toBeGreaterThan(8)
   })
 })
 
@@ -425,9 +466,8 @@ test.describe('índice de metalogros con movimiento reducido', () => {
       }) as typeof document.startViewTransition
     })
     await page.goto('/metalogros')
-    const tile = page.locator('button.vd-tile[data-zone="astrub"]')
-    await tile.click()
-    await expect(tile).toHaveAttribute('aria-expanded', 'true')
+    await page.locator('.wm-row[data-zone="astrub"]').click()
+    await expect(page.locator('.wm')).toHaveAttribute('data-open', 'astrub')
     expect(await page.evaluate(() => (window as unknown as { vt: number }).vt)).toBe(0)
   })
 })

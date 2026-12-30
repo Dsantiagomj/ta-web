@@ -128,11 +128,11 @@ describe('metalogrosIndexView', () => {
   const zone = (name: string) =>
     view.sections.flatMap((section) => section.zones).find((z) => z.name === name)!
 
-  it('tres grupos: historias por su orden, zonas de la A a la Z y los eventos de temporada', () => {
+  it('tres grupos: zonas de la A a la Z, historias por su orden y los eventos de temporada', () => {
     expect(view.sections.map((section) => [section.key, section.zones.map((z) => z.name)])).toEqual(
       [
-        ['stories', ['Misiones de Mundo', 'Misiones de templo', 'Alineamiento', 'Justicieros']],
         ['zones', ['Astrub', 'Sufokia']],
+        ['stories', ['Misiones de Mundo', 'Misiones de templo', 'Alineamiento', 'Justicieros']],
         ['seasonal', ['Haluín']],
       ],
     )
@@ -180,11 +180,11 @@ describe('metalogrosIndexView', () => {
     ])
   })
 
-  it('los logros con su icono, «2 misiones · Niv. 15–20» y sin enlace los de En preparación', () => {
+  it('los logros con su icono, «2 misiones · Nivel 15 a 20» y sin enlace los de En preparación', () => {
     const [ocasion, biblioteca] = zone('Astrub').achievements
     expect(ocasion).toMatchObject({
       href: '/la-ocasion-hace-al-ladron',
-      meta: '2 misiones · Niv. 15–20',
+      meta: '2 misiones · Nivel 15 a 20',
     })
     expect(ocasion!.icon?.src).toBe('/api/media/file/logro-203.webp')
     expect(biblioteca).toMatchObject({ off: true })

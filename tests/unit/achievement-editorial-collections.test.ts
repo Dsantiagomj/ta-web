@@ -103,7 +103,7 @@ describe('achievement-groups', () => {
   it('tiene las tres partes del índice, el representante y las guías sueltas', () => {
     const section = field(AchievementGroups.fields, 'section') as SelectField
     expect(section.options).toEqual([
-      { value: 'stories', label: 'Misiones generales e historias' },
+      { value: 'stories', label: 'Misiones e historias' },
       { value: 'zones', label: 'Zonas' },
       { value: 'seasonal', label: 'Eventos de temporada' },
     ])

@@ -58,6 +58,26 @@ export const ZONE_VIEWS: Record<string, readonly [number, number, number]> = {
   sufokia: [7650, 6300, 2200],
 }
 
+/** Cómo se llama en el mapa la que no cabe con su nombre entero. */
+export const ZONE_SHORT: Record<string, string> = {
+  'archipielago-de-las-escamas': 'Las escamas',
+  'archipielago-de-valonia': 'Valonia',
+  'archipielago-de-vulkania': 'Vulkania',
+  'archipielago-wabbit': 'Wabbit',
+  'atolon-de-los-poseidos': 'Poseídos',
+  'campamento-bworks-y-goblins': 'Bworks y goblins',
+  'dimensiones-divinas': 'Dimensiones',
+  'isla-de-frigost': 'Frigost',
+  'isla-de-moon': 'Moon',
+  'isla-de-nawidad': 'Nawidad',
+  'isla-de-otomai': 'Otomai',
+  'isla-de-pandala': 'Pandala',
+  'isla-de-pazcuak': 'Pazcuak',
+  'montana-de-los-koalaks': 'Koalaks',
+  'pesadilla-de-los-devastadores': 'Devastadores',
+  'reino-de-amakna': 'Amakna',
+}
+
 /** Los mundos (./worlds) de las que tienen su propio mapa. */
 export const ZONE_WORLDS: Record<string, readonly number[]> = {
   'pesadilla-de-los-devastadores': [30],

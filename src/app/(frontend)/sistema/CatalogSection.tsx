@@ -5,12 +5,7 @@ import {
   AchievementQuests,
   AchievementSheet,
 } from '@/components/achievement/AchievementParts'
-import {
-  AchievementList,
-  CharacterLock,
-  Tile,
-  ZoneGuides,
-} from '@/components/achievement/MetalogrosIndex'
+import { AchievementList, ZoneGuides, ZoneRow } from '@/components/achievement/MetalogrosIndex'
 import { Emblem } from '@/components/brand/Emblem'
 import { Lockup } from '@/components/brand/Lockup'
 import { CoordinatesText, TravelButton } from '@/components/game/Coordinates'
@@ -262,14 +257,13 @@ export function CatalogSection({ theme, mode }: { theme: Theme; mode: Mode }) {
 
           <Group name="cards" note={s.notes.cards} wide>
             <Card className="p-5 text-sm text-ink-2">{d.panel}</Card>
-            <div className="idx grid w-full gap-6 !p-0">
-              <CharacterLock />
-              <ul className="vd-grid !mt-0" role="list">
+            <div className="wm grid w-full max-w-[28rem] gap-6">
+              <ul role="list">
                 {metalogroTiles.map((zone) => (
-                  <Tile key={zone.anchor} zone={zone} />
+                  <ZoneRow key={zone.anchor} zone={zone} />
                 ))}
               </ul>
-              <div className="vd-zone">
+              <div>
                 <AchievementList achievements={metalogroRows} />
                 <ZoneGuides zone={metalogroGuides} />
               </div>

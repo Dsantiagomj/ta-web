@@ -4,11 +4,12 @@ import { describe, expect, it } from 'vitest'
 import { MetalogrosIndex } from '@/components/achievement/MetalogrosIndex'
 import { ChecklistsIndex } from '@/components/checklists/ChecklistsIndex'
 import { DofusIndex } from '@/components/dofus/DofusIndex'
+import type { IndexView } from '@/lib/achievements/metalogros'
 import { indexMetadata, siteMetadata } from '@/lib/site-copy/metadata'
 import { resolveIndexTexts, resolveSiteSettings } from '@/lib/site-copy/resolve'
 
 const html = (node: React.ReactNode) => renderToStaticMarkup(node)
-const view = { stats: '', sections: [], search: { zones: [], achievements: [], quests: [] } }
+const view: IndexView = { sections: [], search: { z: [], a: [], q: [] } }
 
 // Los índices con los textos de «Portada e índices» (src/globals/IndexTexts.ts).
 describe('los índices con los textos de Torre', () => {
@@ -19,9 +20,9 @@ describe('los índices con los textos de Torre', () => {
   })
 
   it('/metalogros', () => {
-    const markup = html(<MetalogrosIndex view={view as never} texts={texts.metalogros} />)
-    expect(markup).toContain('<h1 class="idx__t">Los logros</h1>')
-    expect(markup).toContain('<p class="idx__lead">Elige uno.</p>')
+    const markup = html(<MetalogrosIndex view={view} media="" texts={texts.metalogros} />)
+    expect(markup).toContain('<h1>Los logros</h1>')
+    expect(markup).toContain('<p class="wm__lead">Elige uno.</p>')
   })
 
   it('/guias-dofus', () => {
@@ -47,8 +48,8 @@ describe('los índices con los textos de Torre', () => {
 
   it('sin textos guardados, los de siempre', () => {
     const plain = resolveIndexTexts(null)
-    expect(html(<MetalogrosIndex view={view as never} texts={plain.metalogros} />)).toBe(
-      html(<MetalogrosIndex view={view as never} />),
+    expect(html(<MetalogrosIndex view={view} media="" texts={plain.metalogros} />)).toBe(
+      html(<MetalogrosIndex view={view} media="" />),
     )
     expect(html(<ChecklistsIndex entries={[]} teaser={null} texts={plain.checklists} />)).toBe(
       html(<ChecklistsIndex entries={[]} teaser={null} />),

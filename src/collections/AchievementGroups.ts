@@ -158,7 +158,7 @@ export const AchievementGroups: CollectionConfig = {
           },
         },
         {
-          // Un PNJ o un monstruo: el arte de la tarjeta del índice. Por defecto, quien da la
+          // Un PNJ o un monstruo: quien lo representa en el índice. Por defecto, quien da la
           // primera misión del primer logro.
           name: 'representative',
           label: g.representativeLabel,
@@ -182,7 +182,7 @@ export const AchievementGroups: CollectionConfig = {
         access: lockedOnceSet('order'),
         admin: {
           description: panelStrings.locks.order,
-          // Solo «Misiones generales e historias» se ordena por este número (metalogrosIndexView).
+          // Solo «Misiones e historias» se ordena por este número (metalogrosIndexView).
           placeholder: g.orderPlaceholder,
         },
       },

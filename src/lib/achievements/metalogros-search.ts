@@ -25,6 +25,8 @@ export interface IndexSearchResult {
   /** «#astrub» para una zona (abre su panel); la página del logro para el resto. */
   href: string
   meta: string
+  /** El nombre de su zona; vacío en una guía suelta. */
+  zone: string
   /** En preparación: se lista sin poder elegirse. */
   off: boolean
 }
@@ -95,6 +97,7 @@ export function searchIndex(data: IndexSearchData, query: string): IndexSearchRe
       name,
       href: `#${anchor}`,
       meta: counts,
+      zone: name,
       off: off === 1,
     }),
   )
@@ -104,10 +107,11 @@ export function searchIndex(data: IndexSearchData, query: string): IndexSearchRe
       name,
       href,
       meta: quests ? `${zone} · ${s.quests(quests)}` : zone,
+      zone,
       off: off === 1,
     }),
   )
-  const questRows = data.q.flatMap(([name, position, index]): IndexSearchResult[] => {
+  const questRows = data.q.flatMap(([name, , index]): IndexSearchResult[] => {
     const achievement = data.a[index]
     if (!achievement) return []
     return [
@@ -115,7 +119,8 @@ export function searchIndex(data: IndexSearchData, query: string): IndexSearchRe
         kind: 'quest',
         name,
         href: achievement[2],
-        meta: s.questResult(position, achievement[0], achievement[1]),
+        meta: s.questResult(achievement[0], achievement[1]),
+        zone: achievement[1],
         off: achievement[4] === 1,
       },
     ]
@@ -125,10 +130,34 @@ export function searchIndex(data: IndexSearchData, query: string): IndexSearchRe
     name,
     href,
     meta: s.guideResult(zone),
+    zone,
     off: false,
   }))
   const quests = best([...questRows, ...guides], (result) => result.name, query, MAX.q)
   return [...zones, ...achievements, ...quests]
+}
+
+/** Un logro de una zona, con los nombres de sus misiones. */
+export interface ZoneRow {
+  name: string
+  quests: readonly string[]
+}
+
+/** Cada logro de una zona: si sale con lo escrito y, si es por una misión suya, por cuál. */
+export function filterZone(
+  rows: readonly ZoneRow[],
+  query: string,
+): { shown: boolean; quest?: string }[] {
+  const words = searchWords(query)
+  const fits = (text: string) => {
+    const folded = fold(text)
+    return words.every((word) => folded.includes(word))
+  }
+  return rows.map(({ name, quests }) => {
+    if (fits(name)) return { shown: true }
+    const quest = quests.find(fits)
+    return quest === undefined ? { shown: false } : { shown: true, quest }
+  })
 }
 
 const escape = (text: string) =>

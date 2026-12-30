@@ -1,4 +1,4 @@
-// Genera src/lib/achievements/territories.json: el contorno de cada zona de /metalogros en el
+// Genera public/img/metalogros/contornos.json: el contorno de cada zona de /metalogros en el
 // mapamundi y el nombre de sus subzonas, con las siluetas que da DofusDB (/subareas). Una vez, y de
 // nuevo si el juego cambia el mapa: node scripts/build-territories.ts, y Prettier después.
 import { writeFileSync } from 'node:fs'
@@ -199,7 +199,7 @@ const territories = Object.fromEntries(
   }),
 )
 writeFileSync(
-  new URL('../src/lib/achievements/territories.json', import.meta.url),
+  new URL('../public/img/metalogros/contornos.json', import.meta.url),
   `${JSON.stringify(territories)}\n`,
 )
 console.log(`${Object.keys(territories).length} zonas.`)

@@ -16,13 +16,14 @@ import { FRAME_MAX, frame, gutter, readingColumn } from './frame.ts'
 
 // Cada página con la caja que lleva su contenido: su borde izquierdo y el derecho son los
 // del marco.
-const pages: { name: string; path: string; box: string }[] = [
+// `toEdge`: por la derecha llega al borde de la ventana (el mapa de los metalogros).
+const pages: { name: string; path: string; box: string; toEdge?: boolean }[] = [
   { name: 'la portada', path: '/', box: '.home-wrap' },
   { name: 'una guía de misión', path: `/${seedGuide.slug}`, box: 'main.quest' },
   { name: 'una página del sitio', path: `/${seedPages.emote.slug}`, box: 'main.quest' },
   { name: 'un logro', path: `/${seedAchievement.slug}`, box: 'main.logro' },
   { name: 'una guía de Dofus', path: `/${seedDofus.ocre.slug}`, box: 'main.logro' },
-  { name: 'los metalogros', path: '/metalogros', box: 'main.idx' },
+  { name: 'los metalogros', path: '/metalogros', box: '.wm h1', toEdge: true },
   { name: 'las guías de Dofus', path: '/guias-dofus', box: '.dhead' },
   { name: 'las checklists', path: '/checklists', box: '.ck-hero' },
   { name: 'las novedades', path: '/novedades', box: 'main.nv' },
@@ -55,13 +56,16 @@ for (const width of [1440, 1728, 1920, 2560]) {
   test.describe(`a ${width}px`, () => {
     test.use({ viewport: { width, height: 1000 } })
 
-    for (const { name, path, box } of pages) {
+    for (const { name, path, box, toEdge } of pages) {
       test(`${name}: la cabecera, el contenido y el pie, con los mismos bordes`, async ({
         page,
       }) => {
         await page.goto(path)
         await expectFramed(page, page.locator('.site-hdr__in'), 'la cabecera')
-        await expectFramed(page, page.locator(box).first(), 'el contenido')
+        const content = page.locator(box).first()
+        if (toEdge) {
+          expect((await contentEdges(content)).left).toBeCloseTo(frame(width).left, 0)
+        } else await expectFramed(page, content, 'el contenido')
         await expectFramed(page, page.locator('.site-ft__in'), 'el pie')
         await expectFramed(page, page.locator('.site-ft__legal'), 'la banda legal')
 

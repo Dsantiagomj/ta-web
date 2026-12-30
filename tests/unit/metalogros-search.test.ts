@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  filterZone,
   markMatches,
   searchIndex,
   searchWords,
@@ -55,7 +56,7 @@ describe('searchIndex', () => {
     ])
     const quest = searchIndex(data, 'aguas')[0]!
     expect(quest).toMatchObject({ kind: 'quest', href: '/la-ocasion-hace-al-ladron' })
-    expect(quest.meta).toBe('→ misión 1 de La ocasión hace al ladrón · Astrub')
+    expect(quest.meta).toBe('En «La ocasión hace al ladrón», Astrub')
     expect(searchIndex(data, 'astrub')[0]).toMatchObject({ kind: 'zone', href: '#astrub' })
   })
 
@@ -70,13 +71,14 @@ describe('searchIndex', () => {
         kind: 'quest',
         name: 'Entrenamiento con Tarche',
         href: '/entrenamiento-con-tarche',
-        meta: '→ guía de Alineamiento',
+        meta: 'Alineamiento',
+        zone: 'Alineamiento',
         off: false,
       },
     ])
     expect(searchIndex(data, 'leyenda bosque')[0]).toMatchObject({
       href: '/la-leyenda-del-bosque',
-      meta: '→ guía de misión',
+      meta: 'Guía de misión',
     })
   })
 
@@ -102,5 +104,27 @@ describe('searchIndex', () => {
 describe('markMatches', () => {
   it('marca cada coincidencia sin tildes y escapa el resto', () => {
     expect(markMatches('La ocasión <b>', ['ocasion'])).toBe('La <mark>ocasión</mark> &lt;b&gt;')
+  })
+})
+
+describe('buscar dentro de una zona', () => {
+  const rows = [
+    { name: 'Jugar a los médicos', quests: ['Paciente cero', 'Un médico para Frigost'] },
+    { name: 'Frío al cubo', quests: ['Hielo y fuego'] },
+  ]
+
+  it('encuentra el logro por su nombre, sin tildes', () => {
+    expect(filterZone(rows, 'medicos')).toEqual([{ shown: true }, { shown: false }])
+  })
+
+  it('y por una de sus misiones, que dice cuál es', () => {
+    expect(filterZone(rows, 'hielo')).toEqual([
+      { shown: false },
+      { shown: true, quest: 'Hielo y fuego' },
+    ])
+  })
+
+  it('sin nada escrito salen todos', () => {
+    expect(filterZone(rows, '  ')).toEqual([{ shown: true }, { shown: true }])
   })
 })

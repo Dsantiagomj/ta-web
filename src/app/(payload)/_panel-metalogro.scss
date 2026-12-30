@@ -1,6 +1,6 @@
 /*
- * La vista de la ficha de /metalogros en el formulario del metalogro (TilePreview). Repite el
- * contenido de la ficha pública, no su estilo.
+ * La vista de la fila de /metalogros en el formulario del metalogro (TilePreview). Repite el
+ * contenido de la fila pública, no su estilo.
  */
 .ta-tile-preview {
   margin: 8px 0 24px;
@@ -37,13 +37,6 @@
   gap: 12px;
   min-height: 72px;
   margin-top: 6px;
-  max-width: 320px;
-  padding: 10px 14px;
-  overflow: hidden;
-  border: 1px solid var(--theme-elevation-150);
-  border-radius: 14px;
-  background: var(--theme-elevation-0);
-  transition: border-color 160ms ease;
 }
 
 .ta-tile-preview__name {
@@ -56,20 +49,11 @@
   flex: none;
   width: 48px;
   height: 56px;
-  object-fit: cover;
-  object-position: top;
-  border-radius: 10px;
-  order: 2;
-  margin-left: auto;
+  object-fit: contain;
+  object-position: bottom;
 }
 
 .ta-tile-preview__art--none {
   padding: 4px 8px;
   fill: var(--theme-elevation-200);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ta-tile-preview__tile {
-    transition: none;
-  }
 }

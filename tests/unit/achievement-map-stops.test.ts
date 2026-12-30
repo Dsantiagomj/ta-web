@@ -2,7 +2,7 @@ import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 
 import { mapStops } from '@/lib/achievements/map-stops'
-import territories from '@/lib/achievements/territories.json'
+import territories from '../../public/img/metalogros/contornos.json'
 import { ZONE_FEET, ZONE_VIEWS, ZONE_WORLDS } from '@/lib/achievements/zone-places'
 import { worldById } from '@/lib/guides/worlds'
 
