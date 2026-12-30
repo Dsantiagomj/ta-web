@@ -97,6 +97,36 @@ test('con Premium, un logro se marca entero desde su zona, y su página lo sabe'
   await context.close()
 })
 
+test('con Premium, lo hecho se oculta en la zona, y la página del logro lo recuerda', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  await page.goto(`/${quest.slug}`)
+  await page.getByRole('button', { name: `Marcar «${quest.title}» como hecha` }).click()
+  await expect(page.getByRole('button', { name: `Desmarcar «${quest.title}»` })).toBeVisible()
+
+  await page.goto('/metalogros')
+  await row(page).click()
+  const complete = goal(page, 'Un ciudadano modelo')
+  const half = goal(page, 'La ocasión hace al ladrón')
+  await expect(complete).toBeVisible()
+  await page.getByRole('switch', { name: 'Ocultar los hechos' }).click()
+  await expect(complete).toBeHidden()
+  await expect(half).toBeVisible()
+
+  // Su página ya llega con lo hecho fuera, y ahí mismo se vuelve a ver.
+  await half.getByRole('link').click()
+  const hide = page.getByRole('switch', { name: 'Ocultar las hechas' })
+  await expect(hide).toHaveAttribute('aria-checked', 'true')
+  const quests = page.locator('.lo-quest')
+  await expect(quests.filter({ visible: true })).toHaveCount(2)
+  await hide.click()
+  await expect(quests.filter({ visible: true })).toHaveCount(3)
+  await context.close()
+})
+
 test('el botón llega a un sitio guardado: el buscador no se mueve', async ({
   playwright,
   browser,
