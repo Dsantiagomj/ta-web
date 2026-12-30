@@ -75,6 +75,19 @@ export const cityGuideSlugs = (found: CityQuests | null): string[] =>
     rows.flatMap(({ slug, title }) => [...(slug ? [slug] : []), slugify(title)]),
   )
 
+/**
+ * Las misiones con las que vale cada fila de una ciudad. Con tres o más del mismo número, el juego pide la
+ * primera y uno de sus finales («Maestro espía» y luego matar al estratega, dejarlo ir o pagarle): hecho
+ * uno, valen los demás. La suya va delante, que es la que se marca (markChange).
+ */
+export function cityQuestIds(rows: readonly { number?: number; ids: number[] }[]): number[][] {
+  return rows.map((row) => {
+    const endings = row.number ? rows.filter(({ number }) => number === row.number).slice(1) : []
+    if (!endings.includes(row)) return row.ids
+    return [...new Set([...row.ids, ...endings.flatMap(({ ids }) => ids)])]
+  })
+}
+
 export function cityQuests(texts: readonly Text[]): CityQuests | null {
   const found = new Map<City, CityQuest[]>()
   let choice = false

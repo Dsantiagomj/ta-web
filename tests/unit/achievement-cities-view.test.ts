@@ -97,6 +97,20 @@ describe('achievementPageView de un logro de alineamiento', () => {
     expect(brakmar!.quests.map((q) => q.position)).toEqual([1, 2, 2])
   })
 
+  it('de tres con el mismo número, la primera y uno de los finales: hecho uno, valen los demás', () => {
+    const [bonta, brakmar] = ranks.paths
+    const ending = { number: 2, title: 'El magnánimo', quest: quest(6, 'El magnánimo', 32, -28) }
+    const two = achievementPageView(
+      data({ ...ranks, paths: [bonta!, { ...brakmar!, rows: [...brakmar!.rows, ending] }] }),
+    )
+    expect(two.paths[1]!.quests.map(({ questIds }) => questIds)).toEqual([
+      [300],
+      [400],
+      [500, 600],
+      [600, 500],
+    ])
+  })
+
   it('cuenta los pasos de una ciudad, no los de las dos', () => {
     expect(view.meta).toEqual(['3 misiones', 'Niveles 31 a 32', '10 puntos'])
   })

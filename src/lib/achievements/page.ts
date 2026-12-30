@@ -34,6 +34,7 @@ import {
   type MapSubArea,
 } from './achievement-map'
 import { chainWindow } from './chain-window'
+import { cityQuestIds } from './cities'
 import type { GuideAchievement, NextAchievement } from './queries'
 import { achievementPageStrings as s, type PageState } from './strings'
 
@@ -123,8 +124,8 @@ export interface PageCities<Q = QuestDoc> {
   choice: boolean
   paths: {
     city: City
-    /** Sin misión, si su guía no está publicada: la fila solo lleva el nombre. */
-    rows: { number?: number; title: string; order?: string; quest?: Q | null }[]
+    /** `guide`: la dirección de su guía. Sin publicarla no hay misión: la fila solo lleva el nombre. */
+    rows: { number?: number; title: string; order?: string; guide?: string; quest?: Q | null }[]
   }[]
 }
 
@@ -1104,9 +1105,14 @@ export function achievementPageView(data: AchievementPageData): AchievementPageV
   const quests = cardsOf(split.common, 0, 1)
   let from = common
   const paths = split.paths.map((path, at): QuestPath => {
+    const cityIds = cityQuestIds(
+      path.rows.map((row) => ({ number: row.number, ids: rowQuestIds(row.quests) })),
+    )
     const start = from
     from += path.rows.length
-    const cards = cardsOf(path.rows, start, common + 1, at)
+    const cards = cardsOf(path.rows, start, common + 1, at).map((card, row) =>
+      path.city && card.questIds ? { ...card, questIds: cityIds[row]! } : card,
+    )
     const pathLevels = levelRange(cards.map((card) => card.level))
     // Donde basta con una no se sabe cuál harás: ni se empieza por la primera ni se suma lo que piden.
     const own = path.choice ? [] : path.rows

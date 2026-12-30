@@ -15,9 +15,19 @@ type IsDone = (id: number) => boolean
 export const questMarkAttr = (ids: readonly number[] | undefined, all = false) =>
   ids && ids.length > 0 ? ids.join(all ? '+' : ' ') : undefined
 
+/** Las filas que valen con las mismas misiones, una vez: los finales de una misión (cityQuestIds). */
+export const distinctRows = (rows: readonly (readonly number[])[]) =>
+  rows.filter(
+    (ids, at) =>
+      rows.findIndex((own) => own.length === ids.length && own.every((id) => ids.includes(id))) ===
+      at,
+  )
+
 /** Varias marcas en una, que las pide todas: «12 34» y «56», «12 34+56». */
 export const joinQuestMarks = (marks: readonly (string | undefined)[]) =>
-  marks.filter(Boolean).join('+') || undefined
+  distinctRows(parseQuestMark(marks.filter(Boolean).join('+')).rows)
+    .map((ids) => ids.join(' '))
+    .join('+') || undefined
 
 export function parseQuestMark(value: string): QuestMark {
   const rows = value
