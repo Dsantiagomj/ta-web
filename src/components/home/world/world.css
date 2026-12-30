@@ -157,7 +157,7 @@
 .world__card li a {
   display: flex;
   align-items: center;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   color: var(--color-ink-2);
   font-size: 1.0625rem;
   font-weight: 600;
