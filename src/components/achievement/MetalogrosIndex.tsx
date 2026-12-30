@@ -175,21 +175,22 @@ export function AchievementList({ achievements }: { achievements: IndexAchieveme
 }
 
 /**
- * Las guías sueltas de una zona, en un <details> nativo: plegado si son muchas
- * (zone.guidesFolded), abierto si no. Exportada para /sistema.
+ * Las guías de una zona que no son de ningún logro, en un <details> nativo y abierto: van al final, no
+ * tapan nada. Exportada para /sistema.
  */
 export function ZoneGuides({ zone }: { zone: IndexZone }) {
   return (
     <Disclosure
       className="wm-more"
-      open={!zone.guidesFolded}
+      open
       summaryClassName="wm-more__s"
       summary={<h3>{zone.achievements.length ? s.otherGuides : s.guides}</h3>}
     >
       <ul role="list">
         {zone.guides.map((guide) => (
-          <li key={guide.href}>
+          <li key={guide.href} data-levels={guide.level && `${guide.level}-${guide.level}`}>
             <a href={guide.href}>{guide.name}</a>
+            {guide.meta && <small>{guide.meta}</small>}
           </li>
         ))}
       </ul>

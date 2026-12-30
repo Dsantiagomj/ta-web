@@ -324,6 +324,8 @@ export const metalogrosStrings = {
     brakmar: 'Haz solo las de tu orden: Hécate, Brumario o Djaul.',
   },
   seeAchievement: 'Ver el logro',
+  /** «Otras guías»: las que se repiten. */
+  repeats: { daily: 'Diaria', weekly: 'Semanal' },
   /** El botón que enciende en el mapa las paradas de un logro. */
   onMap: (name: string) => `Ver en el mapa por dónde pasa ${name}`,
   onMapTitle: 'Ver en el mapa',

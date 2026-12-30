@@ -113,19 +113,21 @@ describe('los logros de una zona', () => {
 describe('las guías sueltas de una zona', () => {
   const doc = render([
     zone('Astrub', [achievement('Uno')], { guides: guides(2) }),
-    zone('Alineamiento', [achievement('Dos')], { guides: guides(13), guidesFolded: true }),
+    zone('Cueva', [achievement('Dos')], {
+      guides: [{ name: 'Siega', href: '/siega', meta: 'Nivel 100 · Diaria', level: 100 }],
+    }),
     zone('Cania', [], { guides: guides(3) }),
   ])
   const more = (anchor: string) => doc.querySelector(`#${anchor} details.wm-more`)!
 
-  it('«Otras guías» es un <details> abierto con pocas guías y plegado con muchas', () => {
+  it('«Otras guías» es un <details> abierto, con el nivel de cada una y si se repite', () => {
     expect(more('astrub').hasAttribute('open')).toBe(true)
-    expect(more('astrub').querySelector('summary h3')!.textContent).toBe('Otras guías')
-    expect(more('astrub').querySelectorAll('a')).toHaveLength(2)
-    expect(more('alineamiento').hasAttribute('open')).toBe(false)
-    expect(more('alineamiento').querySelectorAll('a')).toHaveLength(13)
     // Sin recuentos en el texto.
-    expect(more('alineamiento').querySelector('summary')!.textContent).toBe('Otras guías')
+    expect(more('astrub').querySelector('summary')!.textContent).toBe('Otras guías')
+    expect(more('astrub').querySelectorAll('a')).toHaveLength(2)
+    const [row] = more('cueva').querySelectorAll('li')
+    expect(row!.dataset.levels).toBe('100-100')
+    expect(row!.querySelector('small')!.textContent).toBe('Nivel 100 · Diaria')
   })
 
   it('una zona sin logros llama «Guías» a las suyas, y no pinta lista de logros', () => {

@@ -25,7 +25,7 @@ import type { AchievementPage, Media } from '@/payload-types'
 import { cityGuideSlugs, cityQuests, type CityQuest } from './cities'
 import { chainRows, chainWindow, type QuestChain, questChain } from './chain'
 import type { MapSubArea } from './achievement-map'
-import type { IndexData } from './metalogros'
+import type { IndexData, IndexGuideDoc } from './metalogros'
 import {
   type AchievementPageData,
   dungeonPicks,
@@ -608,33 +608,49 @@ export async function readMetalogrosIndex(payload: Payload): Promise<IndexData> 
     populate: { quests: { dofusId: true, name: true, levelMin: true, correction: true } },
   })
   const cities = new Map(withText.map((page) => [page.id, page.cities]))
-  // Todas las guías publicadas, solo título y slug: las de «Otras guías» del panel y, para
-  // la búsqueda del índice, las que no están en la fila de ningún logro.
+  // Todas las guías publicadas, con lo que dice de su misión el juego: las de «Otras guías» y, para la
+  // búsqueda del índice, las que no están en la fila de ningún logro.
   const guides = (
     await payload.find({
       collection: 'quest-guides',
-      select: { title: true, slug: true },
+      select: { title: true, slug: true, quest: true },
       sort: 'title',
-      depth: 0,
+      depth: 1,
+      populate: {
+        quests: {
+          dofusId: true,
+          levelMin: true,
+          repeats: true,
+          categoryId: true,
+          correction: true,
+          startPositions: { subAreaId: true },
+        },
+      },
       pagination: false,
       ...VISITOR,
     })
-  ).docs
-  const elsewhere = await payload.find({
+  ).docs as unknown as (IndexGuideDoc & { id: number })[]
+  const { docs: subAreas } = await payload.find({
     collection: 'subareas',
-    where: { worldId: { exists: true, not_equals: MAIN_WORLD } },
-    select: { dofusId: true },
+    select: { dofusId: true, worldId: true, areaDofusId: true },
     depth: 0,
     pagination: false,
     ...VISITOR,
   })
   return {
-    elsewhere: new Set(elsewhere.docs.map(({ dofusId }) => dofusId)),
+    elsewhere: new Set(
+      subAreas
+        .filter(({ worldId }) => worldId != null && worldId !== MAIN_WORLD)
+        .map(({ dofusId }) => dofusId),
+    ),
+    areas: new Map(
+      subAreas.flatMap((it) => (it.areaDofusId == null ? [] : [[it.dofusId, it.areaDofusId]])),
+    ),
     groups: groups.docs as unknown as IndexData['groups'],
     pages: (pages.docs as unknown as IndexData['pages']).map((page) => {
       const own = cities.get(page.id)
       return own ? { ...page, cities: own } : page
     }),
-    guides: new Map(guides.map((guide) => [guide.id, { title: guide.title, slug: guide.slug }])),
+    guides: new Map(guides.map(({ id, title, slug, quest }) => [id, { title, slug, quest }])),
   }
 }

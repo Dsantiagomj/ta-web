@@ -34,7 +34,6 @@ export const zone = (
   counts: `${achievements.length} logros`,
   achievements,
   guides: [],
-  guidesFolded: false,
   ...extra,
 })
 
