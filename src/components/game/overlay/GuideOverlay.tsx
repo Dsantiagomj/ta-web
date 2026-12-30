@@ -10,7 +10,8 @@ import { onDemand } from '@/lib/site/on-demand'
 
 import { overlayButtonStrings as s } from './button-strings'
 import type { StackedGuide } from './guide-stack'
-import { OpenButton, useOverlayWindow } from './use-overlay-window'
+import { OpenButton, type GameScene } from './open-button'
+import { useOverlayWindow } from './use-overlay-window'
 
 /** Lo de dentro de la ventana: leer la guía y pintarla, y las guías que se abren encima. */
 const content = onDemand(() => import('./guide-window'))
@@ -23,7 +24,16 @@ const content = onDemand(() => import('./guide-window'))
  * Al acabar, la ventana sigue con la siguiente misión del logro sin cerrarse: trae su guía y la
  * página se queda donde está, porque cambiar de página cerraría la ventana.
  */
-export function GuideOverlay({ slug, title }: { slug: string; title: string }) {
+export function GuideOverlay({
+  slug,
+  title,
+  scene,
+}: {
+  slug: string
+  title: string
+  /** El dibujo del botón; sin él, va en una línea. */
+  scene?: GameScene
+}) {
   const { opened, inside, blocked, open } = useOverlayWindow(title, content)
   // Con qué guía y paso se abrió; `n` cambia en cada apertura, para empezar de nuevo.
   const [start, setStart] = useState<{ n: number; guide: StackedGuide; step: number } | null>(null)
@@ -45,6 +55,7 @@ export function GuideOverlay({ slug, title }: { slug: string; title: string }) {
       <OpenButton
         open={Boolean(opened)}
         blocked={blocked}
+        scene={scene}
         label={s.openGuide}
         onNear={content.prepare}
         onOpen={() => void begin()}

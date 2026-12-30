@@ -217,6 +217,28 @@ html:not([data-premium]) :is(.dwho, .dstop__pc) {
   width: 1.125rem;
   height: 1.125rem;
 }
+/* «Encima del juego» (DofusOverlay.tsx): su sitio desde el primer pintado, solo en el ordenador y con
+   Premium. */
+.darr__enc {
+  display: none;
+}
+@media (min-width: 48rem) and (pointer: fine) {
+  html[data-premium] .darr__enc {
+    display: block;
+    flex: 0 0 100%;
+    min-height: 4.6875rem;
+    margin-block: 0.75rem 0.625rem;
+  }
+}
+@media (max-height: 50rem) {
+  html[data-premium] .darr__enc {
+    min-height: 3.375rem;
+    margin-block: 0.5rem;
+  }
+  .darr__enc .enc-scene__game {
+    width: 5.25rem;
+  }
+}
 .darr__link {
   display: inline-flex;
   align-items: center;

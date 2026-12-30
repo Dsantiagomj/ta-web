@@ -461,6 +461,17 @@ html[data-member] .qhead__acts {
   margin-top: 1.25rem;
 }
 
+/* «Encima del juego» con su dibujo, en el ordenador y con Premium. */
+@media (min-width: 48rem) and (pointer: fine) {
+  html[data-premium] .qhead__acts:has([data-overlay-guide]) {
+    min-height: 5.0625rem;
+  }
+
+  .qhead__acts .enc-scene {
+    margin: 0 0.75rem 0.375rem 0;
+  }
+}
+
 /* El sitio de «¿Con quién juegas?» (guide-who.css) hasta que llegan sus caras: con Premium y varios
    personajes, y solo si hay misión que marcar. */
 html[data-premium][data-team]
@@ -484,11 +495,37 @@ html[data-premium][data-team]
   }
 }
 
+/* En el ordenador, con el dibujo de «Encima del juego», las caras solo caben a su lado en una pantalla
+   ancha: por debajo van siempre en la fila siguiente, también antes de llegar. */
+@media (min-width: 48rem) and (max-width: 99.99rem) and (pointer: fine) {
+  html[data-premium][data-team]
+    .qhead--guide:has(.qhead__done)
+    .qhead__acts:has([data-overlay-guide]) {
+    row-gap: 0.3125rem;
+    min-height: 8.5625rem;
+
+    &:not(:has(.play-now))::after {
+      flex-basis: 100%;
+    }
+
+    /* El salto de línea: sin alto, con medio hueco a cada lado. */
+    &:has(.play-now)::after {
+      content: '';
+      flex: 0 0 100%;
+      order: 1;
+    }
+
+    .play-now {
+      order: 2;
+    }
+  }
+}
+
 .qhead__acts .sv {
   margin: 0;
 }
 
-.qhead__acts :is(.sv-btn, .enc-open, .tb-open) {
+.qhead__acts :is(.sv-btn, .tb-open) {
   --act-bg: color-mix(in srgb, var(--color-bg) 80%, transparent);
   justify-content: center;
   gap: 0.625rem;

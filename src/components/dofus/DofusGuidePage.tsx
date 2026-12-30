@@ -58,7 +58,12 @@ export function DofusGuidePage({
         <path />
       </svg>
       <article className="dguide__in">
-        <DofusArrival view={view} updated={updated} slug={planner ? slug : undefined} />
+        <DofusArrival
+          view={view}
+          updated={updated}
+          slug={planner ? slug : undefined}
+          overlay={{ slug }}
+        />
         <DofusPath view={view} scenes={scenes} />
         <DofusEnd view={view} place={place} />
       </article>

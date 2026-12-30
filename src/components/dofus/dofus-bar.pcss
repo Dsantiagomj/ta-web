@@ -43,6 +43,43 @@
 .dbar__needs:hover img {
   rotate: -10deg;
 }
+/* «Encima del juego» en pequeño, cuando su botón de la llegada ya no se ve. */
+.dbar__enc {
+  display: none;
+}
+@media (min-width: 64rem) and (pointer: fine) {
+  html[data-premium] [data-walking] .dbar__enc:not(:empty) {
+    display: flex;
+    flex: none;
+  }
+}
+.dbar .dbar__enc .enc-open {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 700 1rem/1 var(--font-ui);
+}
+.dbar .dbar__enc .enc-open[data-open] {
+  color: var(--color-success);
+}
+/* Con muchas paradas, solo su dibujo; y en un portátil, solo la bolsa. */
+.dbar__in:has(.dbar__stops li:nth-child(12)) .enc-open__t {
+  display: none;
+}
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  .dbar__in:has(.dbar__stops li:nth-child(12)) .dbar__needs span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .dbar__in:has(.dbar__stops li:nth-child(12)) .dbar__needs {
+    justify-content: center;
+    min-width: 2.75rem;
+  }
+}
 .dbar__stops {
   position: relative;
   display: flex;
@@ -66,7 +103,7 @@
   min-width: 0.25rem;
   height: 0.3125rem;
   background: radial-gradient(circle, var(--dots) 2.2px, transparent 2.8px) 0 50% / 0.6875rem
-    0.3125rem repeat-x;
+    0.3125rem round no-repeat;
   opacity: 0.6;
 }
 .dbar__stops a {
@@ -220,6 +257,15 @@ html[data-dofus] .crumbs:not(.crumbs--way) {
   .dbar__in {
     padding-right: calc(var(--frame-pad) + 14rem);
   }
+  /* En una misión caben menos: la tira se desliza sin apretar sus puntos. */
+  .dbar--quest .dbar__stops {
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+  .dbar--quest .dbar__stops li {
+    flex-shrink: 0;
+    flex-basis: auto;
+  }
   /* La barra no tapa el final del pie. */
   html[data-dofus] body {
     padding-bottom: calc(3.25rem + var(--ads-bottom, 0px));
@@ -284,5 +330,16 @@ html[data-dofus] .crumbs:not(.crumbs--way) {
 @media print {
   .dbar {
     display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dbar__enc {
+    animation: dbar-enc var(--duration-slow) var(--ease-out);
+  }
+}
+@keyframes dbar-enc {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
   }
 }

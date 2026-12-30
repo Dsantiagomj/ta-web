@@ -200,10 +200,12 @@ test('Premium: la fila de botones de la guía, en orden y sin empujar lo de abaj
   release()
 
   const buttons = page.locator('.qhead__acts button')
-  await expect(buttons).toHaveText(['Encima del juego', 'Guardar', 'Buscar gente'])
+  await expect(buttons).toHaveText([/^Encima del juego/, 'Guardar', 'Buscar gente'])
   expect(Math.abs((await facts.boundingBox())!.y - before)).toBeLessThan(1)
   const boxes = await Promise.all((await buttons.all()).map(async (b) => (await b.boundingBox())!))
-  for (const box of boxes) expect(Math.abs(box.y - boxes[0]!.y)).toBeLessThan(1)
+  // En la misma fila: el primero, con su dibujo, es más alto, y los otros van a su media altura.
+  const middle = (box: { y: number; height: number }) => box.y + box.height / 2
+  for (const box of boxes) expect(Math.abs(middle(box) - middle(boxes[0]!))).toBeLessThan(4)
 
   // En el móvil no hay ventana encima del juego: los otros dos se reparten el ancho.
   await page.setViewportSize({ width: 390, height: 844 })

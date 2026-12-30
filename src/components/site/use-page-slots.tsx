@@ -59,14 +59,16 @@ export function usePageSlots(member: Member): ReactNode {
     }
   }, [pathname, member.plan])
 
-  // «Encima del juego»: el hueco de la cabecera de la guía, el de la franja de la checklist o el
-  // de la franja del Ocre y, con Premium, el botón. El título sale del h1 de la página.
+  // «Encima del juego»: el hueco de la cabecera de la guía, el de la franja de la checklist, el de
+  // la franja del Ocre o el de la llegada de un Dofus y, con Premium, el botón. El título sale del
+  // h1 de la página.
   useEffect(() => {
     if (!isPremium(member)) return
     const guide = document.querySelector<HTMLElement>('[data-overlay-guide]')
     const checklist = document.querySelector<HTMLElement>('[data-overlay-checklist]')
     const souls = document.querySelector<HTMLElement>('[data-overlay-souls]')
-    const slot = guide ?? checklist ?? souls
+    const dofus = document.querySelector<HTMLElement>('[data-overlay-dofus]')
+    const slot = guide ?? checklist ?? souls ?? dofus
     if (!slot) return
     let alive = true
     void import('@/components/game/overlay/OverlayPortal').then((m) => {
@@ -77,8 +79,10 @@ export function usePageSlots(member: Member): ReactNode {
           <m.OverlayPortal slot={slot} title={title} />
         ) : slot === checklist ? (
           <m.ChecklistOverlayPortal slot={slot} title={title} />
-        ) : (
+        ) : slot === souls ? (
           <m.SoulsOverlayPortal slot={slot} title={title} />
+        ) : (
+          <m.DofusOverlayPortal slot={slot} title={title} />
         )
       setGameOverlay({ path: pathname, node })
     })

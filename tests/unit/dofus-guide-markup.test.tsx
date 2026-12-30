@@ -278,7 +278,7 @@ describe('El final y la barra', () => {
       { id: 'p1', label: 'Uno' },
       { id: 'p2', label: 'Dos' },
     ]
-    const html = renderToStaticMarkup(<DofusBar view={{ bar, needs: null, egg }} />)
+    const html = renderToStaticMarkup(<DofusBar view={{ bar, needs: null, stops: [], egg }} />)
     expect([...html.matchAll(/href="([^"]+)"/g)].map(([, href]) => href)).toEqual([
       '#contenido',
       '#p1',
@@ -287,7 +287,9 @@ describe('El final y la barra', () => {
     ])
     expect(html).not.toContain('<dialog')
     const withNeeds = renderToStaticMarkup(
-      <DofusBar view={{ bar, needs: { title: 'Necesitarás en total', groups: [] }, egg }} />,
+      <DofusBar
+        view={{ bar, needs: { title: 'Necesitarás en total', groups: [] }, stops: [], egg }}
+      />,
     )
     expect(withNeeds).toContain('<dialog')
     expect(text(withNeeds)).toContain('Necesitarás en total')

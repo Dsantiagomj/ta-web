@@ -4,6 +4,7 @@ import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
 import { expectFocusInSettings } from './fixtures/encima'
 import { seedChecklists } from './seed/checklists'
+import { seedDofus } from './seed/dofus-guides'
 import { seedGuide } from './seed/guides'
 
 // «Encima del juego» en una checklist, misión a misión (checklist-encima, DESIGN.md, Game
@@ -11,6 +12,7 @@ import { seedGuide } from './seed/guides'
 // prueba, el 2 con «Sangre fría» a medias y el 3 sin misiones.
 
 const neb = seedChecklists.nebuloso
+const dofus = seedDofus.ocre
 const OPEN = 'Abrir la checklist en una ventana pequeña encima del juego, una misión a la vez'
 // Un paso de la guía de prueba: la ventana trae la guía de Torrente Arcano de la misión.
 const GUIDE_STEP = 'Una vez terminado el combate, vuelve a hablar con cualquiera de las anutrof'
@@ -84,6 +86,40 @@ test('con Premium: la checklist en una ventana, misión a misión, con la guía 
   await expect(overlay.getByRole('button', { name: 'Completar paso 3' })).toBeEnabled()
 
   // Cerrarla quita las marcas de la página.
+  await overlay.close()
+  await expect(page.locator('[data-overlay-here]')).toHaveCount(0)
+  await context.close()
+})
+
+test('con Premium: el camino de un Dofus en una ventana, misión a misión', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  await page.goto(`/${dofus.slug}`)
+  const [first, third] = [page.locator('#m1'), page.locator('#m3')]
+  await expect(first.locator('.dquest__ck')).toBeEnabled()
+
+  const open = page.locator('.darr__enc').getByRole('button')
+  await expect(open).toHaveAccessibleName(
+    'Abrir el camino en una ventana pequeña encima del juego, una misión a la vez',
+  )
+  const [overlay] = await Promise.all([context.waitForEvent('page'), open.click()])
+  await expect(overlay.locator('.ov__where')).toHaveText('Misión 1 de 5')
+  await expect(overlay.locator('.ovm__t')).toHaveText(dofus.torreQuests.own)
+  await expect(first.locator('.dquest__t')).toHaveAttribute('data-overlay-here', 'En la ventana')
+  await expect(open).toContainText('Abierta en la misión 1 de 5')
+
+  // «Hecha» la marca en la página y sigue la siguiente sin hacer: la segunda fila lleva también
+  // esa misión, y ya está.
+  await overlay.getByRole('button', { name: 'Hecha', exact: true }).click()
+  await expect(first.locator('.dquest__ck')).toHaveAttribute('aria-pressed', 'true')
+  await expect(overlay.locator('.ov__where')).toHaveText('Misión 3 de 5')
+  await expect(overlay.locator('.ovm__t')).toHaveText(dofus.torreQuests.noGuide)
+  await expect(third.locator('.dquest__t')).toHaveAttribute('data-overlay-here', 'En la ventana')
+
+  // Cerrarla quita la marca de la página.
   await overlay.close()
   await expect(page.locator('[data-overlay-here]')).toHaveCount(0)
   await context.close()

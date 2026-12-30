@@ -16,8 +16,8 @@ type Options = {
   /** Lo que encuentra el selector de diálogos y vídeos. */
   open?: boolean
   overlay?: boolean
-  /** La misma ventana sin Picture-in-Picture (Firefox, Safari): solo la dice su botón. */
-  popup?: boolean
+  /** La misma ventana sin Picture-in-Picture (Firefox, Safari): solo la dice su botón, este. */
+  popup?: string
   /** Cómo llegó a la página: 'reload' si viene de recargar. */
   type?: string
   offline?: boolean
@@ -41,7 +41,7 @@ function page(options: Options = {}) {
     hidden: false,
     addEventListener: listen,
     querySelector: (selector: string) =>
-      open || (popup && selector.includes('.enc-open[data-open]')) ? {} : null,
+      open || (popup && selector.includes(`${popup}[data-open]`)) ? {} : null,
   }
   const location = { pathname: path, reload: vi.fn() }
   const fetch = vi.fn(async () => {
@@ -139,7 +139,8 @@ describe('freshScript', () => {
   it.each<[string, Options]>([
     ['un diálogo o un vídeo abierto', { open: true }],
     ['la ventana «Encima del juego»', { overlay: true }],
-    ['esa ventana en un navegador sin Picture-in-Picture', { popup: true }],
+    ['esa ventana en un navegador sin Picture-in-Picture', { popup: '.enc-open' }],
+    ['y desde el botón que dibuja el juego', { popup: '.enc-scene' }],
     ['una partida', { path: '/juegos/mapa' }],
   ])('con %s no recarga', async (_, options) => {
     const tab = page(options)

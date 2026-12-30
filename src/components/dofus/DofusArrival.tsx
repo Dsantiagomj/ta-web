@@ -13,7 +13,7 @@ import { youtubeEmbedUrl, youtubeWatchUrl } from '@/lib/guides/video'
 import { PLANNER_HREF, plannerStrings } from '@/lib/planner/client/strings'
 
 import { DofusBefore } from './DofusNeeds'
-import { marksQuest } from './DofusQuests'
+import { hasQuests, marksQuest } from './DofusQuests'
 import { PlaceImage } from './PlaceImage'
 
 /** El huevo en grande; un Dofus sin su arte, el de su objeto. */
@@ -98,12 +98,15 @@ export function DofusArrival({
   view,
   updated,
   slug,
+  overlay,
 }: {
   view: DofusGuideView
   /** La fecha en que Torre cambió la guía. */
   updated?: string | null
   /** El slug de la guía: con él, el enlace «Planificar este Dofus» (PREM-10). Sin él, no sale. */
   slug?: string
+  /** «Encima del juego»: su hueco, vacío; lo llena el botón de la cuenta solo con Premium. */
+  overlay?: { slug: string }
 }) {
   const start = (view.first ?? view.stops[0]) ? (view.first ?? `#${view.stops[0]!.id}`) : undefined
   return (
@@ -123,6 +126,9 @@ export function DofusArrival({
               <span>{s.start}</span>
               <ArrowIcon />
             </SiteOrWebLink>
+          )}
+          {overlay && hasQuests(view.stops) && (
+            <div className="darr__enc" data-overlay-dofus={overlay.slug} />
           )}
           {view.checklist && (
             <SiteOrWebLink className="darr__link" href={view.checklist.href}>

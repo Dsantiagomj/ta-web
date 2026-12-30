@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom'
 
-import { OpenButton, useOverlayWindow } from '@/components/game/overlay/use-overlay-window'
+import { OpenButton } from '@/components/game/overlay/open-button'
+import { useOverlayWindow } from '@/components/game/overlay/use-overlay-window'
 import { onDemand } from '@/lib/site/on-demand'
 
 import { plannerStrings as s } from './planner-strings'

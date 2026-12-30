@@ -6,7 +6,8 @@ import { onDemand } from '@/lib/site/on-demand'
 
 import './overlay.css'
 import { overlayButtonStrings as s } from './button-strings'
-import { OpenButton, useOverlayWindow } from './use-overlay-window'
+import { OpenButton } from './open-button'
+import { useOverlayWindow } from './use-overlay-window'
 
 /** Lo de dentro de la ventana: la lista de almas, que baja al acercarse al botón. */
 const content = onDemand(() => import('./SoulsWindow'))
