@@ -1,9 +1,8 @@
 import { type ReactNode, useEffect } from 'react'
 
-import { localStore, safeStorage } from '@/lib/browser-storage/storage'
+import { safeStorage } from '@/lib/browser-storage/storage'
 import { type Characters, readCharacters } from '@/lib/checklists/progress/character'
 import { hasOfflineState } from '@/lib/offline/device'
-import { joinWhenApart } from '@/lib/progress-sync/when-apart'
 import { whenFound } from '@/lib/site/when-found'
 
 import { isPremium, type Member } from './account-member'
@@ -37,13 +36,6 @@ export function useAccountStart(
       void import('@/lib/offline/start').then((m) => m.startOffline(member))
     }
   }, [member, setOverlay, setCharacters])
-
-  // Premium: las checklists se comparten. Sigue el progreso guardado en el navegador, un sistema fuera
-  // de React, para juntar lo que cada una guardó aparte.
-  useEffect(() => {
-    const storage = isPremium(member) && localStore()
-    if (storage) return joinWhenApart(storage)
-  }, [member])
 
   // Premium: lo suyo de cada página, un sistema fuera de React, solo baja con sesión Premium
   // (premium-start.ts): a los demás no les cuesta nada.
