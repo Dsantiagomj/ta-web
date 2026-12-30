@@ -1,13 +1,19 @@
 ---
 type: workflow
 title: Release review
-description: How pnpm review:release reviews everything between the last release tag and origin/main with Claude before release.yml runs - the files it picks with the .gga patterns, how the diff is split into batches without losing lines, the read-only reviewer in a throwaway worktree, the verdict, the report and the exit code.
+description: How pnpm review:release reviews everything between the last published release tag and the release branch (or origin/main) with Claude before release.yml runs - the files it picks with the .gga patterns, how the diff is split into batches without losing lines, the read-only reviewer in a throwaway worktree, the verdict, the report and the exit code.
 tags: [release, review, ai, tooling, git]
 sources:
+  - id: openwiki-source-4d1d392666be6dfdd7a91a2e
+    resource: repo://.github/workflows/release.yml
+  - id: openwiki-source-ce0f5ad4034d438230e9fb52
+    resource: repo://docs/agents/deploys.md
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
   - id: openwiki-source-f82ee36477e9ffcb768ed196
     resource: repo://scripts/changelog-plan.ts
+  - id: openwiki-source-58bd0495dc3ae923bdbd6c77
+    resource: repo://scripts/changelog-prs.ts
   - id: openwiki-source-c6accef26762d43f8fdc8568
     resource: repo://scripts/news-plan.ts
   - id: openwiki-source-a7e2a4607c045b94a04fc01e
@@ -18,39 +24,40 @@ sources:
     resource: repo://tests/unit/changelog.test.ts
   - id: openwiki-source-2611e2e323e5d7a70b803425
     resource: repo://tests/unit/review-release.test.ts
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-25T09:00:32.948Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Release review
 
-`pnpm review:release` (`scripts/review-release.ts`) is a review of a whole release, run by hand before launching `release.yml` (see [Deployment and releases](../operations/deployment.md)). The per-commit gga review only sees one commit's staged files; this one sees everything that ships at once. It is local tooling: it needs the `claude` CLI and writes nothing to the repo.
+`pnpm review:release` (`scripts/review-release.ts`) is a review of a whole release, run by hand before launching `release.yml` (see [Deployment and releases](../operations/deployment.md)). Every release goes out from its own `release/v<version>` branch, cut from `main`: `release.yml` refuses `main` and the branch of another version, and the `production` environment accepts deployments only from `release/v*`. So the review runs on that branch as soon as it is cut, with `--head origin/release/v<version>`, while someone writes the changelog on it; a fix that lands later is reviewed alone with `--since <reviewed commit>`. The per-commit gga review only sees one commit's staged files; this one sees everything that ships at once. It is local tooling: it needs the `claude` CLI and writes nothing to the repo.
 
 ```sh
-pnpm review:release                 # from the last release tag to origin/main
-pnpm review:release --since v0.4.0  # from another ref
-pnpm review:release --dry-run       # list the batches, call no model
+pnpm review:release                                  # from the last release tag to origin/main
+pnpm review:release --head origin/release/v2.0.0     # the release branch
+pnpm review:release --since v0.4.0                   # from another ref
+pnpm review:release --dry-run                        # list the batches, call no model
 ```
 
-`parseReviewArgs` accepts only `--since <ref>` (or `--since=<ref>`) and `--dry-run`, and ignores a leading `--` that pnpm may pass. Anything else, or `--since` without a value, exits with 2.
+`parseReviewArgs` accepts only `--since <ref>`, `--head <ref>` (each also as `--name=<ref>`) and `--dry-run`, and ignores a leading `--` that pnpm may pass. `--head` defaults to `origin/main`. Anything else, or `--since` or `--head` without a value, exits with 2.
 
 ## Changelog and news warnings
 
 Before the batches, and again after the summary so they are not lost above the review output, the script prints `Aviso:` lines that never change the exit code:
 
-- `releaseWarnings` (`scripts/changelog-plan.ts`) reads `CHANGELOG.md` as it is in `origin/main` and warns when it has no section for the next version after the last tag, more than one unreleased version, an empty section, entries left in «Sin publicar» that would not ship, or merged PRs it does not name. The merged PRs come from `gh` (`mergedPullRequests` in `scripts/changelog-prs.ts`); without `gh` it still checks the sections and says it could not check the PRs.
+- `releaseWarnings` (`scripts/changelog-plan.ts`) reads `CHANGELOG.md` as it is in the reviewed commit and warns first when it lacks the section of the last published tag (the `docs(changelog)` commit of that release's branch was never cherry-picked to `main`), then when it has no section for the next version after the last tag, more than one unreleased version, an empty section, entries left in «Sin publicar» that would not ship, or merged PRs it does not name. The merged PRs come from `gh` (`mergedPullRequests` in `scripts/changelog-prs.ts`); without `gh` it still checks the sections and says it could not check the PRs.
 - `newsWarnings` (`scripts/news-plan.ts`) reads `src/lib/news/news.json` and warns when its pending news are not approved yet, when approved news were not moved to the version, or when the version is neither told on a day nor marked as having nothing to tell (see [News page](../pages/news-page.md)).
 
 Each warning names the fix, usually `pnpm changelog <version>` (see [Local development](local-development.md)). A file that cannot be read becomes a warning too.
 
 ## What it reviews
 
-1. It fetches `origin main` and the tags and takes the commit of `origin/main`.
-2. The start is `--since`, or the last tag matching `v[0-9]*` reachable from `origin/main`. Without one it asks for `--since` and exits with 2. When the start is `origin/main` itself there is nothing to review and it exits with 0.
-3. It lists the files changed in `<since>...origin/main`, deleted ones included (`--diff-filter=ACMRD`).
-4. `selectReviewFiles` keeps the files gga would review, using the `FILE_PATTERNS` and `EXCLUDE_PATTERNS` of `.gga` as they are in `origin/main`, matched the way gga 2.10 does: a pattern starting with `*` matches the end of the path, any other matches the whole path or the file name as a bash glob. Without `FILE_PATTERNS`, everything is reviewed.
+1. It fetches every branch of `origin` and the tags (`git fetch origin --tags`) and resolves `--head` to a commit; an unknown ref exits with 2.
+2. The start is `--since`, or the last published release: the highest `vX.Y.Z` tag on any branch, test versions such as `-rc.1` left out (`lastReleaseTag` in `scripts/changelog-prs.ts`), since each release's tag stays on its own branch. Without a tag it asks for `--since` and exits with 2; an unknown `--since` also exits with 2. When the start is the head commit itself there is nothing to review and it exits with 0.
+3. It lists the files changed in `<since>..<head>`, deleted ones included (`--diff-filter=ACMRD`). The range has two dots: it covers what differs from the published release even when that tag sits on another branch, so what already shipped is not reviewed again and a fix that never came back to `main` shows up.
+4. `selectReviewFiles` keeps the files gga would review, using the `FILE_PATTERNS` and `EXCLUDE_PATTERNS` of `.gga` as they are in the reviewed commit, matched the way gga 2.10 does: a pattern starting with `*` matches the end of the path, any other matches the whole path or the file name as a bash glob. Without `FILE_PATTERNS`, everything is reviewed.
 
 The diff is taken once with fixed flags (no color, no external diff or textconv, `a/` and `b/` prefixes) so it looks the same on every machine, and split per file by `splitDiffByFile`.
 
@@ -67,7 +74,7 @@ With `--dry-run` the script prints each batch with its files and sizes and stops
 
 ## The reviewer
 
-The script adds a detached worktree of `origin/main` next to the repo, in `<parent>/<repo>-worktrees/revision-release-<run id>`. The run id makes each run's folder its own, so two reviews never share or delete each other's worktree; an existing folder with that name is an error. The rules are `AGENTS.md` and every Markdown file under `docs/agents/`, as they are in `origin/main`, joined in one block.
+The script adds a detached worktree of the reviewed commit next to the repo, in `<parent>/<repo>-worktrees/revision-release-<run id>`. The run id makes each run's folder its own, so two reviews never share or delete each other's worktree; an existing folder with that name is an error. The rules are `AGENTS.md` and every Markdown file under `docs/agents/`, as they are in the reviewed commit, joined in one block.
 
 Each batch runs `claude --print` in that worktree, with:
 

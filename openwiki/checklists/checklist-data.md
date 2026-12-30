@@ -1,8 +1,10 @@
 ---
-type: data model
-title: Checklist data and import
-description: The checklists collection (steps or souls kind, state and Squarespace link, index card, steps with a stable stepId arranged in panel tabs, text segments with stops, resolves and guide callouts, Necesitarás rows with alternatives, prerequisites with locked keys, quests that finish on their own), its validation, and the loader that brought over the Silvestre, Hielos, Nebuloso and Ocre and still writes the progression checklist without undoing panel edits.
-tags: [checklists, payload, collections, import, progress, validation]
+type: "Reference"
+title: "Checklist data and import"
+openwiki_generated: true
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-30T09:00:23.929Z
 sources:
   - id: openwiki-source-50a18d054b596a7ed0eeffb0
     resource: repo://next.config.ts
@@ -14,6 +16,8 @@ sources:
     resource: repo://scripts/import/checklists/to-checklist.ts
   - id: openwiki-source-e26df9e60d30615aa50a4aa6
     resource: repo://scripts/import/import-checklist-progression.ts
+  - id: openwiki-source-e662deaf5fc4b6bc8b7128a5
+    resource: repo://src/app/(frontend)/site-data.ts
   - id: openwiki-source-82fd380b426498feb2af7f7d
     resource: repo://src/collections/checklist-rules.ts
   - id: openwiki-source-c74463529d89880b13383ea1
@@ -28,14 +32,20 @@ sources:
     resource: repo://src/collections/published-collection.ts
   - id: openwiki-source-4f2e53306895c158accd92ec
     resource: repo://src/collections/revalidate-guides.ts
-  - id: openwiki-source-af5afd2d1725747befedf675
-    resource: repo://src/components/checklist-admin/card-preview.ts
+  - id: openwiki-source-4bdf2d85ae35bafbccae3c66
+    resource: repo://src/lib/checklists/lineup.ts
+  - id: openwiki-source-6336c71823022d1078c5875d
+    resource: repo://src/lib/checklists/routes.ts
   - id: openwiki-source-32333eb2cc7b26611e0b6e10
     resource: repo://src/lib/checklists/step-ids.ts
   - id: openwiki-source-992ddc3026bcb456bd713c77
     resource: repo://src/lib/checklists/step-name.ts
+  - id: openwiki-source-6e354d3636d58b9ac7f508ab
+    resource: repo://src/lib/checklists/step-place.ts
   - id: openwiki-source-08cbe0247863351418b06e35
     resource: repo://src/lib/checklists/strings.ts
+  - id: openwiki-source-6ad448ee95e2dabb3fac795a
+    resource: repo://src/lib/checklists/team.ts
   - id: openwiki-source-a331719c7f25e94cf8d965c3
     resource: repo://src/migrations/20261129_164340_checklist_step_sections.ts
   - id: openwiki-source-13720cfcafd8ac08126784c1
@@ -52,11 +62,9 @@ sources:
     resource: repo://tests/unit/checklists-collection.test.ts
   - id: openwiki-source-7b3622645d9508310c14db47
     resource: repo://tests/unit/next-config.test.ts
-generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 ---
+
 
 # Checklist data and import
 
@@ -83,7 +91,7 @@ Checklists live in the `checklists` collection (`src/collections/Checklists.ts`)
 | `order` | Position in `/checklists` and the menu; required and locked once set (`lockedOnceSet('order')`) |
 | `description` | The sentence of its index card and menu entry, with no step or quest counts |
 | `dofusGuide` | The Dofus guide it belongs to, the source of its egg, color and breadcrumb. Optional: the rush has none, and takes its color from its card and its eggs from the Dofus of its steps (see [Checklist page](checklist-page.md)) |
-| `card` | «Tarjeta del índice», its own tab: the background `scene`, the `npc` that peeks in from the right with its height and offsets in percent (`npcHeight`, `npcRight`, `npcTop`, each a `NpcSlider` slider over the same number field, showing the default when empty), a live `CardPreview` of the card («Así se verá en /checklists», built by `cardNpcStyle` in `src/components/checklist-admin/card-preview.ts` with the same CSS variables as the index), a hex `color` with the color picker, and `crown`, up to six Dofus guides whose eggs replace the NPC (the rush's crown of eggs). Empty values take the defaults of `checklists-index.css` and the Dofus guide's color (see [Checklists index](checklists-index.md)) |
+| `card` | «Ventana del índice», its own tab: how the checklist shows in the `/checklists` index, through its window. It holds the background `scene` (the zone seen through the window), the `npc` (its character, full body on a transparent background), a hex `color` with the color picker (the checklist page's color; empty, the Dofus guide's) and `crown` («Huevos»), up to six Dofus guides for a checklist without a Dofus guide, such as the rush, whose first one represents it when progress is imported. Checklists that already have their own drawing in the index ignore `scene` and `npc`. The old poster framing fields `npcHeight`, `npcRight` and `npcTop` stay in the schema as hidden number fields (`unusedNpcFit`) that nothing reads, so stored values are not dropped; the card preview and the NPC sliders are gone (see [Checklists index](checklists-index.md)) |
 | `prerequisites` | An intro, groups of rows (each row has a `key` and a text), callouts (`notes`) and a «Necesitarás» list whose rows can name the `prerequisite` key they are spent on |
 | `stepOutline` | A UI field, not stored: the outline that reorders steps with buttons and the keyboard (see [Panel dashboard and editing aids](../cms/panel-editing-aids.md)) |
 | `steps` | The route itself (below) |
@@ -92,7 +100,7 @@ Checklists live in the `checklists` collection (`src/collections/Checklists.ts`)
 | `needsFromGuides` | Hidden: whether the steps' «Necesitarás» comes from the quests' guides. A new checklist gets it on (the default is a function, so a row written without it stays off); migration `20261227_232952_needs_from_guides` set it off on every checklist that already existed, which keep their full stored lists until their rows are cut down to the exceptions |
 | `importSnapshot` | Hidden: what the loader last wrote. Only an admin can change it and only panel accounts read it (`importMarkerAccess`) |
 
-The form is arranged for Torre (S4 of the panel writing work): `name` on top and `slug` in the sidebar stay always visible, and every other field sits in four unnamed tabs built by `documentTabs` with `placeInTabs`: «Pasos» (`stepOutline`, `steps`, `completedBy`), «Antes de empezar» (`prerequisites`), «Tarjeta del índice» (`card`) and «Ajustes» (`description`, `dofusGuide`, `kind`, `ambience`, `soulsQuest`, `soulOverrides`, `order`, and `legacyHref` folded by `foldTechnical`). Above them a `DocContext` field says what a checklist is and where it shows (its page `/<slug>`, the `/checklists` index and the Dofus menu). Tabs and collapsibles have no name, so the stored data is the same as before. The panel strings are `checklistStrings.panel` in `src/lib/checklists/strings.ts`.
+The form is arranged for Torre (S4 of the panel writing work): `name` on top and `slug` in the sidebar stay always visible, and every other field sits in four unnamed tabs built by `documentTabs` with `placeInTabs`: «Pasos» (`stepOutline`, `steps`, `completedBy`), «Antes de empezar» (`prerequisites`), «Ventana del índice» (`card`) and «Ajustes» (`description`, `dofusGuide`, `kind`, `ambience`, `soulsQuest`, `soulOverrides`, `order`, and `legacyHref` folded by `foldTechnical`). Above them a `DocContext` field says what a checklist is and where it shows (its page `/<slug>`, the `/checklists` index and the Dofus menu). Tabs and collapsibles have no name, so the stored data is the same as before. The panel strings are `checklistStrings.panel` in `src/lib/checklists/strings.ts`.
 
 Access follows the editorial rules: visitors read published documents, panel users read everything and create and update. Deleting uses `adminOrNotImported('importSnapshot')`: an admin deletes any checklist, an editor only one the loader did not create (see [Admin panel](../cms/admin-panel.md)). The collection sets `disableDuplicate: true`, because a copy would carry the same step identifiers and two checklists would share progress.
 
@@ -170,6 +178,14 @@ An identifier is never repeated, so a row duplicated in the panel gets a new one
 
 A prerequisite row's `key` holds each member's tick for that row, so it never changes once saved, for anyone. `keepSavedValue` (`src/collections/locked-once-saved.ts`) restores the saved key by row id, searching every group, and the panel shows it with `LockedOnceSavedText`. `rememberRowsWithoutId('prerequisites.groups.rows')`, a `beforeOperation` hook, notes the rows that arrive without an id, so such a row cannot take a saved row's place with a new key. See [Admin panel](../cms/admin-panel.md).
 
+## Derived views of published checklists
+
+Three pure views read a checklist's published page data (`readPublishedChecklist`) and run it through the same `checklistView` or `soulsView` as its page, so whatever Torre changes in a step or a Dofus reaches them too:
+
+- **Routes** (`src/lib/checklists/routes.ts`). `checklistRoute` gives each checklist its ID (the one its progress marks carry), its kind, its size (steps, or souls for a souls checklist), the Dofus it passes with the step each falls on, and, for a steps checklist, each step's name and zone. A checklist's own Dofus (from its `dofusGuide`) falls on the last step when no step says it gives it; a souls checklist lists only its own Dofus, with no step. `readRoutes` skips checklists that are not published. `loadChecklistRoutes` in `src/app/(frontend)/site-data.ts` caches the routes of every published checklist under the `checklists`, `checklist-poster` and checklists data tags for the `/checklists` index and its team map (see [Checklists index](checklists-index.md)).
+- **Lineup** (`src/lib/checklists/lineup.ts`). `lineupSheet` is what the home page shows for each checklist of its cast: the road of Dofus eggs when there are at least four, otherwise the first six steps with their zones, or, for a souls checklist, up to twelve souls of its first stage that have an image. `loadHomeLineup` caches it under the same tags for the slugs in `LINEUP_SLUGS` (`src/components/home/lineup/cast.ts`; see [Home page](../frontend/home-page.md)).
+- **Step places** (`src/lib/checklists/step-place.ts`). `stepPlace` maps a step's zone, then its name, to a point on the world map picture by the first matching region (Frigost, Pandala, Sufokia, Moon, Wabbit, Valonia, Otomai, Sidimote, Cania, Amakna, Incarnam, the alignment zone) and falls back to Astrub. The team map of `/checklists` uses it for each character's first unticked step; `src/lib/checklists/team.ts` holds that map's shared shapes (`TeamRow`, `TeamMember`), its endpoint `GET /api/equipo/checklists` and `TEAM_SHOWN`, the eight characters shown at once (see [Team progress](../members/team-progress.md)).
+
 ## Migrations
 
 The schema arrived in several migrations: `20261113_151549_checklists` (the collection), `20261113_160051_checklist_needs` (label rows, group and totals), `20261113_175047_checklist_step_zone` (the step `zone`), `20261114_000512_checklist_owned_moves` (`legacy.ownedMoves`), `20261114_022136_checklist_silvestre` (what the Silvestre needs: callout segments, the «Hasta una misión» achievement mode, stop options and «Más paradas», «Necesitarás» alternatives and reusable rows, prerequisite callouts and needs), `20261114_022458_checklist_hielos` (generic rows and `completedBy`), `20261114_122659_checklist_ocre` (the souls kind and monster game data), `20261114_142119_checklist_cards` (the index card and the `checklists-index` global), `20261115_163339_checklist_step_dofus` (the step `dofus` road), `20261115_174248_checklist_figure_name` (the figure `name`) and `20261115_191357_editable_missing_fields` (among others, `ambience`, `soulOverrides` and the card `crown`) `20261129_164340_checklist_step_sections` (the step `section` title and intro, localized) and `20261221_140755_necesitaras_grupo_recursos` (the «Recursos» default of a «Necesitarás» row's category), `20261227_144941_checklist_step_title` (the step `title`) and `20261227_232952_needs_from_guides` (the step row's `hidden`, no default quantity, and `needsFromGuides`, set to false on every existing checklist and version). See [Database](../data/database.md).
@@ -194,10 +210,11 @@ Torre's checklists came over from the old `silvestre-checklist` repo through `pn
 ## Tests
 
 - `tests/unit/checklists-collection.test.ts`: the collection config, including the step tabs.
-- `tests/unit/checklist-admin-collection.test.ts`, `checklist-admin-components.test.tsx` and `checklist-admin-helpers.test.ts`: the document tabs, the segment guide link, the step and card previews, the NPC sliders and the segment kind help.
+- `tests/unit/checklist-admin-collection.test.ts`, `checklist-admin-components.test.tsx` and `checklist-admin-helpers.test.ts`: the document tabs, the segment guide link, the step preview and the segment kind help.
 - `tests/unit/checklist-step-ids.test.ts`: `assignStepIds`.
 - `tests/unit/checklist-segment-rules.test.ts`: the validation rules.
 - `tests/unit/import-checklist-map.test.ts`, `import-checklist-silvestre.test.ts`, `import-checklist-hielos.test.ts` and `import-checklist-todos.test.ts`: the conversion of the fixtures in `tests/fixtures/silvestre-checklist/` and `tests/fixtures/legacy-checklist/`.
 - `tests/integration/checklists.test.ts`: the collection against Postgres.
 - `tests/integration/import-checklists.test.ts`: `loadChecklists` dry run, creation, idempotent reruns, stepIds surviving changed text, Torre's edits and zones surviving, what the Silvestre and the Hielos bring, the Ocre as a souls checklist, and the entries that are not ported.
 - `tests/integration/field-locks.test.ts`: the prerequisite key lock.
+- `tests/unit/checklist-routes.test.ts`, `checklist-lineup.test.ts` and `checklists-team.test.tsx`: the routes, the lineup sheets and the team map with its step places.

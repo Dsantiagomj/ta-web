@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:00849dbe7044de3d6838bc71a186b8c5935dd485b76ea964dceb547b8aa1dd88",
+  "pageVersion": "sha256:8e6f6ff3774af53635a6e43f1a2612e7a14de0671e342b6ba43e9cf77fa17fcd",
   "claims": [
     {
       "id": "claim_7ea7c2a578564a0784fd3a8664a2173a",
@@ -69,8 +69,8 @@
       "statement": "Next image optimization is disabled because Payload generates the AVIF and WebP variants when a file is uploaded.",
       "evidence": [
         {
-          "resource": "repo://next.config.ts#L13-L16",
-          "version": "repo-lines-v1:sha256:3a5ca413472d0f06ad11c726a53c2740c21a60edcf0940e748da0719f5245224:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWRjMzEyM2Q4NzBkZDA2ODkyYTZhNWQxMjcxYmIyOWRkNjdiMjhkMzM2Njk1YjQyMzJhNmUzNTFmMTY4OTQ2OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWM4NzZhNGNiNWExNmNkY2RhZjI3YzNiNzJiNjE3NzI5ZTg3MDBkZjFkZmFiNmIzOTg3YTRmNGZiMWU5M2EzZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTMzZGI3MjE5ODFjZWZlZDg5YThkZDNjMzM0MmU1MDg4OWViYzg5MGIxN2Y1Y2ZiYjYzOWEzNGQ0NmJlN2VjOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2M5YjJkMDlmODkxNzA1NzhmMTg3NmFiOWYwODZkNjRhYjA3ZmU5MGRhYzI4N2ZiMTk0MWFkODQ5ZWE4MmI3ZiJ9"
+          "resource": "repo://next.config.ts#L24-L27",
+          "version": "repo-lines-v1:sha256:eb52b29a8eba829caa0d109d7a2603c2a811d7ef6fce8a650a1f4a303dbe5050:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzUzNWM3NTQ3MWVmZGVlOWVkZjgzZTlmNmM0ZTk2M2EzMTE4YjhlNzBlYTcwODQyMDVlZGQyNTM3OGM4MmM5ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODllZjkxMzgzODFmMDFiZGRjMTJlOWY1ODg0NTZiMTQ4Yjk2OWEzMjMwMWIwZmI1ZTA3NjAzNjkwMGM1YTNkNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjdlZTMxNDhlZjE1MGZmMzExYjFkNWM1NGFhNmVkNmVlNTdjZmZkNmEzY2I5MjQ0MDU4ZWNkNGFmMDQwMzg1NSJ9"
         },
         {
           "resource": "repo://src/lib/media/sizes.ts#L33-L52",
@@ -307,12 +307,12 @@
       "statement": "next.config.ts gives /img/* from public the same one-day, week-stale Cache-Control through publicImageHeaders because Next serves public with max-age=0, and it is not immutable because those names carry no hash.",
       "evidence": [
         {
-          "resource": "repo://next.config.ts#L40-L48",
+          "resource": "repo://next.config.ts#L41-L49",
           "version": "repo-lines-v1:sha256:73b4d23a9e88f258bcf3f2532a4394b89c17390a40bc7fd010049375d9673f16:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAyMDY5OTBiMDA5MGRhYzk2NWYwYTMwN2Y5NGEwM2RiMjIwMTY2NzQzOTU4NmI2ZjI0NjVjODY1N2Y5M2U2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY0ZDhjMDczNDI5ODkzMTAxNTc2ZDg4ZDk5MTI3ZTg5ZDY4OTFkM2IxN2U4OWRmMDJlYzlhZTcwNzA1ZDhiZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWYzNmIxOWZmMDcyNjJmZmMxYWQ4Y2VlMTNjNmIxMDk4MjUwMWJlYTRlNWFhOTAyZWQzZjQ5YzQyOGZiMWFkZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjViZGJiMGEyYmM3ODVlMWVjODU4YWZkZjEzMWYxNGRhZWIzZmM2YzZhM2FkYzVlMWExN2NjNWU0OTJiMWMxMyJ9"
         },
         {
-          "resource": "repo://src/lib/site/public-image-headers.ts#L1-L18",
-          "version": "repo-lines-v1:sha256:2985d44acfa439f672bee42700e247d879da80d537ec3c62f2fbfcdd3d0bfe4b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/site/public-image-headers.ts#L1-L19",
+          "version": "repo-lines-v1:sha256:83a16fd637d278cda8aaf20231f3eb22b6625b49f42513043642fa86bb3eb30e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://tests/unit/public-image-headers.test.ts#L1-L22",
@@ -325,8 +325,8 @@
       "statement": "With MEDIA_BASE_URL set, the Next proxy answers GET and HEAD requests for /api/media/file/<name> with a 301 to the same file on the CDN domain, without the query string; without MEDIA_BASE_URL, for other paths, for a malformed name or for other methods the request goes on to Payload.",
       "evidence": [
         {
-          "resource": "repo://src/lib/media/file-redirect.ts#L1-L27",
-          "version": "repo-lines-v1:sha256:2883c395aeaf884eff421e2c293c1dde66908a4ddd12caa1c5f5494d04cf1e20:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliYjI4ZTI2ZGYyN2ExOGQxZWZlZDg0OTU0N2QwNTQxOTZiYjE1MmZkZjczYzUwYTdkMmQ4ZmE5YWYxMWJmY2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/media/file-redirect.ts#L1-L29",
+          "version": "repo-lines-v1:sha256:a9fcbbff6b7e8d92cf5341ca28ab6213769b677ac0a8774d717a4968f61770cb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmOWNiNTNiOGNhNDBmNTVjNWM1N2M1N2UzZTBiNDdkNmQwMDRiNTE4MDU4ODhlOTI2N2IwZjc0YzhmNjAyNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/proxy.ts#L168-L172",
@@ -347,7 +347,7 @@
           "version": "repo-lines-v1:sha256:5b77507e971e966c66bf5a0f2bf9257d3f08b01ae5d73e190cb9228e57caabc6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5Y2E4OTFiZmY3YWMxZjdjZWFhZTQwZWYwNTEwNjZiZTllZmU0N2I0ZTQyODFlODZjMzE5YmUyYzU1ZWJjZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxYzY4OWQ2OGUxNjVlYjBlYThhZWVhMDA5YzJkZjNjOTU3YzU3YWI4ZjQzYzljMGZjZTU0MjVkMzM3OTA5MGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxZTAwY2JlYmRmYzIxOWI4ZjA1MGEwOWM1ZGYyMjUyOGZmNThiMWJiN2E3YWU4MjUwMTI4NmRhNzRiNTg5MDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlNzE3YjI1YjljMGQ1ZmVmODY4Yzk2YTA2MjU1YzFjYzNiODYzYjk3NjIwNTczNmMzNGUwOWM1MDEyNDZmYzEifQ"
         },
         {
-          "resource": "repo://src/lib/guides/page.ts#L787-L802",
+          "resource": "repo://src/lib/guides/page.ts#L793-L808",
           "version": "repo-lines-v1:sha256:1957bd3dc7615b2ba621a3f3e3682d7de702d65f65791ca8c847912b92a170a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExZjFiZTllYjllNTRhNTEzMjhmYTQ5MDhiMWZmZDc4Nzg0ODA0NzM5NjgzZDRhNTNjYmEyYWUxZWFiMjU0Y2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhYWU4YTBjYTc2Zjk4ZjdiN2RjNzk4NDk1MWQ2M2U1N2RiM2M2NDU1NzljYTUxYmFkNmE1MzlkNjE0ZWRiYmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1MDVkZDY0YTI5ZWQ2YjM3NGE1MDliYzg3ZjgxMDhlOTNmYmQ4OTJkZDg0MWM2OTc1N2Y1ZGE4YjY5MDg1MTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlNmZlMmNiMmJjMmM1Yjk2NTgxOGY2MWM3YTE1Mjk5ODAzMzA3NGE4MmIwNGZkYTA1MmIyNjZmYmZhNzdkNDkifQ"
         }
       ]
@@ -431,10 +431,38 @@
           "version": "repo-lines-v1:sha256:2921c09c9702d9be73e8f24fbfc7fe125475b15c3b032ac7409597b6bba0a0d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyMjk0NDhhOTE2ODVhNzBhNGYwYzlhMmUyOTFjNzMxOGQwZjljYjQ0OTY1NmFkODdmZjhmNmI5Y2MzMzUzNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0NzVlOTRhOTA0YWM0OWIzMTU0ZDQ2NzJhNjZlODYyOWI4NmRhYzc0ZTNlMjkzN2JlNjkyN2FlM2RhMTFjNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiNzZjOGFmMWU3NTg5ODgzNjBhYzA5MjE3MDU3MGQ3Mzc5ZTc3NWIxZjQ4MTU5ZGI4Y2YxZWVkNzMwZWRmM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmMjFhYTlhNWZjNjM1MTQwYzc1OGU4YmU5ZjllNzRlMjU5MTFmY2ZlZjkxMzdlOGJjODcxMDM4YTJlM2VmNjMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_6e753af948a24e85bc0436d584266f91",
+      "statement": "mediaBaseUrl returns MEDIA_BASE_URL trimmed and without trailing slashes, or an empty string when unset, without importing the S3 storage module, and the media file redirect and drawing server components build file URLs from it.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/metalogros/%5B%5B...ruta%5D%5D/page.tsx#L30-L30",
+          "version": "repo-lines-v1:sha256:46a45e81d08dc50480cc3164d0fffb2bf500f8f4d19c3836b5dab290335296f8:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDZhNDVlODFkMDhkYzUwNDgwY2MzMTY0ZDBmZmZiMmJmNTAwZjhmNGQxOWMzODM2YjVkYWIyOTAzMzUyOTZmOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDZhNDVlODFkMDhkYzUwNDgwY2MzMTY0ZDBmZmZiMmJmNTAwZjhmNGQxOWMzODM2YjVkYWIyOTAzMzUyOTZmOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGFiY2JjYjY3ZWY5YjQ2Y2NlMjkwOWZmM2EzYTQ2MmExODcwYTFhMDc1ZGEyNDg3ZDE5ZGRlMjFhMjBmYmYzNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWEzYjIyNDJlYjkzY2RhYjczYWY3MzMxNjQ2MTdlZWI1NmJkMzQyMWZhZWFjZTRmYTNjMTg4NWRiOGRkN2ZjOCJ9"
+        },
+        {
+          "resource": "repo://src/lib/media/base-url.ts#L1-L6",
+          "version": "repo-lines-v1:sha256:2ed22705b243169aa130d8fd0a2c83edf20d3ca4661e850df708ffd50bae2f43:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjA5ZGU2NGViNDU3YTBhMTlhMzFkNmZhODRkYmE2YTI2MzNlYWY1ZTkwOTE3MjhmYzM3NTEwYWE3Mzg1MDE1OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/lib/media/file-redirect.ts#L1-L19",
+          "version": "repo-lines-v1:sha256:c23626c85ce8a387036bb97bf4409ef90a072cc035b8d2b1f2bc48005b2544bf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmOWNiNTNiOGNhNDBmNTVjNWM1N2M1N2UzZTBiNDdkNmQwMDRiNTE4MDU4ODhlOTI2N2IwZjc0YzhmNjAyNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjZjMyMmY5MDdiMjhkOTBlYzIzNWQ0M2M5NzZlODVlNWM0YTI1ODE1YmYxNmE3ZjE5OGM5MTJkNWMzZjRkMmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2ZWFkZTBlMGQ4ZjBiMzkzZTQ0NzEwNGE2YTU1NWE3ZjhkNmJhNTk4ODRiZTM1MzM2OTExMGQyMjVhMWUxYjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c03ba0a6b7ff4b05a453b56275294869",
+      "statement": "Since 2026-12-29 the dev environment also sets MEDIA_BASE_URL to the R2 custom domain and reads the same bucket with a read-only token.",
+      "evidence": [
+        {
+          "resource": "repo://docs/agents/media-analytics-ads.md#L7-L7",
+          "version": "repo-lines-v1:sha256:b546ae5c42af01765f70b7109021787c684557ba0f6b3872a1930fd868ad66c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjU0NmFlNWM0MmFmMDE3NjVmNzBiNzEwOTAyMTc4N2M2ODQ1NTdiYTBmNmIzODcyYTE5MzBmZDg2OGFkNjZjNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjU0NmFlNWM0MmFmMDE3NjVmNzBiNzEwOTAyMTc4N2M2ODQ1NTdiYTBmNmIzODcyYTE5MzBmZDg2OGFkNjZjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmNjYjhhMDk3N2Y2M2FmY2JmYzExNGZkZGI5MGM0YjZlMjUzZDhjYTA0MGZkOTg1NGJjZjE1ZDEzMjYxZWJlNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmQyOGMyYWZlN2I5MTZiNjczZDI5MTdjZGY1MTZiNTAzYjUxOTE4ODQwOGEzZTE5MmQ4MGNkZjgzYjIyYzJiOCJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-29T09:00:17.992Z"
+    "at": "2026-12-30T09:00:23.929Z"
   }
 }

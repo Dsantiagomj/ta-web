@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:127e37cd30dbab7af90dee41d338aeeebcbac48cc56342951c26a191ff18cdfe",
+  "pageVersion": "sha256:18063d19ebc18f1f3805e54ba26433024ec2cc53994f7bdd53559964839bd8e1",
   "claims": [
     {
       "id": "claim_134d750f53304994b06f1c1fbfaa71d8",
@@ -95,19 +95,19 @@
       "statement": "The ISR guide page only marks steps with data-step and leaves a hidden data-notes slot with the guide id; usePageSlots, run by AccountButton, looks for that slot on each navigation and imports and renders NotesIsland only when it exists.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L307-L307",
-          "version": "repo-lines-v1:sha256:1a92845a78d0d3cfd0b59a74684d3e380b1be61417758240b80550ee72c09055:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWE5Mjg0NWE3OGQwZDNjZmQwYjU5YTc0Njg0ZDNlMzgwYjFiZTYxNDE3NzU4MjQwYjgwNTUwZWU3MmMwOTA1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWE5Mjg0NWE3OGQwZDNjZmQwYjU5YTc0Njg0ZDNlMzgwYjFiZTYxNDE3NzU4MjQwYjgwNTUwZWU3MmMwOTA1NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWZkZjc1ZWEzZmY2NmM2NTFhNDk5YjhlM2YwN2FlOWYzZTlkNGIyYTFiYTMyMGEwMjQzMzFhMzliYzE1MmZkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWEyMTdiZjY4NjVlNzIyOTRkZmIzNmQyNTU4OTg3YzJkZDJlNTE5N2RkN2JhZmNkYTljMGM2ZmFlNzdlMjczOSJ9"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L330-L330",
+          "version": "repo-lines-v1:sha256:a8256367a2c79781a5f42e9ef0b7fbb89f564bab47a5e1aa4509448763a9f804:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgyNTYzNjdhMmM3OTc4MWE1ZjQyZTllZjBiN2ZiYjg5ZjU2NGJhYjQ3YTVlMWFhNDUwOTQ0ODc2M2E5ZjgwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgyNTYzNjdhMmM3OTc4MWE1ZjQyZTllZjBiN2ZiYjg5ZjU2NGJhYjQ3YTVlMWFhNDUwOTQ0ODc2M2E5ZjgwNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWQ5ODE2MjBmMTQ3MTM3ZjkyYWJiZWQ4ZTYwZTBhNzE4NjdkNDc0NWU5MzU5YTNlZTA0N2MyNDg5NjdjYjhlOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjZlMmRmNGZlYTQ3YTlhMGJkODUwNTA5ODc0ZmY3MjZhZTI2MzQxMWM3OTAwY2M0MzFlOTM0NjM5MDFiYzY2MiJ9"
         },
         {
           "resource": "repo://src/components/game/QuestSteps.tsx#L47-L47",
           "version": "repo-lines-v1:sha256:9bac9168d403c90f49aa932646b8eda1fb18bdffc337bbefd9291dd90671a6e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWJhYzkxNjhkNDAzYzkwZjQ5YWE5MzI2NDZiOGVkYTFmYjE4YmRmZmMzMzdiYmVmZDkyOTFkZDkwNjcxYTZlMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWJhYzkxNjhkNDAzYzkwZjQ5YWE5MzI2NDZiOGVkYTFmYjE4YmRmZmMzMzdiYmVmZDkyOTFkZDkwNjcxYTZlMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2JlNzRiZDBmNjVlODA4NGRjNmQ0OGJjNWQ1NzZmNTUyODU4OTVlZmEzZWQ1OTdiZWZkZDBlMTFhOTdhMmRkZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGFkYzY0MWFjMDIyYTNmYjlmNGY1ZTljOGMzYjNlNzIwMjAxZWE3Y2E3MTE4OGM0ODk0OWExNjI0MTkzNDQwMSJ9"
         },
         {
-          "resource": "repo://src/components/site/AccountButton.tsx#L79-L79",
+          "resource": "repo://src/components/site/AccountButton.tsx#L77-L77",
           "version": "repo-lines-v1:sha256:2f3a1f84d604f16ab38af6b6fcd74130a27228ef21b5b98ec8ab8fb41a6492db:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmYzYTFmODRkNjA0ZjE2YWIzOGFmNmI2ZmNkNzQxMzBhMjcyMjhlZjIxYjViOThlYzhhYjhmYjQxYTY0OTJkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmYzYTFmODRkNjA0ZjE2YWIzOGFmNmI2ZmNkNzQxMzBhMjcyMjhlZjIxYjViOThlYzhhYjhmYjQxYTY0OTJkYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDEyYWVkYzE1ODJhYTQxMGRhYmVmZDhiNjZjNTdhMjlmN2JkNDMzNWI4OGM4MDA5NTgyNTUwMDY3NTA0OWNjNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDNjNTMyODhmNmM0ZjE2NmE3YTY4M2Y4ZTY4YjdlYjg0NmJkYzFkNTMzNjM1MjM2ZTZiNTc2ZjhiNmU0NmUxYSJ9"
         },
         {
-          "resource": "repo://src/components/site/use-page-slots.tsx#L131-L137",
+          "resource": "repo://src/components/site/use-page-slots.tsx#L138-L144",
           "version": "repo-lines-v1:sha256:fff61eb41e459e7b8f7d9daab90d0634df027b703f6c860b94e7369cfdd1459c:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDU5ZTI5ZTk3NGVjODI4NjRkNjM0ZGMwMDQ2ZjY4MWVmOGYxNTZlZTY5OWUwMzEzYjU5ZWJmZDNhYzRkZWZmMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzEzMDA0ODQ3ZTA0ZDg4NDEyZjk0ZWFiNmIwNTY0OWQ2MmIwNDIzZDA0OWJiNGIzMjdhODE2MzE2ZDY0NDNjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGFlOGM5NDBkMjJkZTNmNmQyYWFmZGVlYThhZjQ2OWFkMzg1MGNlY2FhOGIxN2RmYjllMTE3NmRlOWY0MzMzOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjliNjk0ZGUzMWZkN2M3NDQxZmZlNzc4ZmEwZWIzMDZkNTY0MTU4YzAwODYzYzBhNmI0N2FlMDcwZjA4OThhOCJ9"
         },
         {
@@ -121,12 +121,12 @@
       "statement": "NotesIsland appends a note slot with a pencil button to each step, fetches the account's notes for the guide once, puts the guide note under the header when it exists and otherwise its add button in the end card's data-notes-add slot, shows nothing to free members without notes, shows lapsed members' notes read-only, and saves with keepalive.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/QuestDone.tsx#L74-L95",
-          "version": "repo-lines-v1:sha256:f26200f20a88c7b4c72195e4dc6955186bb54f4926a3123b10b4756722a33905:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NDgxNzE5NWUwMTdhZjM5NDAzMWNkNzVjOWI4NjNmYWRlZDQ4ZmI0MTJmZDgwYTllNTQyYzExNTZhM2Y3ODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmNTkzYjlhNmFiZGQ3NWVlZmZiNzUzOTIyOTg5NzliOTM3MzUzZDM4ZDI1MzEwODQ3YmRhNzdhODNlN2IxOWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+          "resource": "repo://src/components/game/QuestEnd.tsx#L98-L104",
+          "version": "repo-lines-v1:sha256:d70a91a613cd5a4ee77f6c6c5741b77726f547d227380a38aa2a21b7a352506b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzZmMGRiZDAzNDc1ZmJmNzUwYmU2YjMwM2VhZmQ4OTU5NTVmN2I5YWFlY2M2Njk1YWY0YmFkOWFhZTYxODA3MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGUwMDYzOTk3NmZhNzYzMWE1ZGJkMjdlM2U0Y2MyMjdiYjRjMzcxYzc1NWU2NWU3OWQ0OWRkMzAwZWQ4ZjQzYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTI0NjZhM2QwZGVjNTRlMTA1OGY3ZTI1ZjA1OTk5YWNiMGFjNGM1MWJhM2FjY2E3OGI3YzkzZDJhNzEzNTQwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDllZDFkZjI4ZDY3M2IxOTRhYjU0ZTA1NjE3YWRjNWVlN2ExYjM4NTliYmE2ZmM3NWI0NjdiODViMmNmMWU5NSJ9"
         },
         {
           "resource": "repo://src/components/game/notes/NotesIsland.tsx#L1-L159",
-          "version": "repo-lines-v1:sha256:db2d86f0407aa868a3d56af1c1f8337dcfac2d0beab4add367cde8b2d60e03b7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkNjY0ZTAwZWE1N2VjMzlkODhmYzNmNjkzNGM0YjcwOTFkYjA1NmE2YzJkNWIxMWE5NzEyMzAwZDA2ZjhkMjNjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjZjI4NjJiNWRmZWQzYWY4YzRkZTg3NGI1YmIyYjJmNzc2Yzc0MGFjZGNhMjAyZDI3YmUxZDcyMzBmOTVmZGUyIn0"
+          "version": "repo-lines-v1:sha256:63b9507e32f251bbd2a712534d7d980ffb0df47ffb72d1f2738900a9dab623ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkNjY0ZTAwZWE1N2VjMzlkODhmYzNmNjkzNGM0YjcwOTFkYjA1NmE2YzJkNWIxMWE5NzEyMzAwZDA2ZjhkMjNjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjZjI4NjJiNWRmZWQzYWY4YzRkZTg3NGI1YmIyYjJmNzc2Yzc0MGFjZGNhMjAyZDI3YmUxZDcyMzBmOTVmZGUyIn0"
         },
         {
           "resource": "repo://src/components/game/notes/NotesIsland.tsx#L161-L379",
@@ -169,10 +169,20 @@
           "version": "repo-lines-v1:sha256:163445792563d83300bef405f5f87c58ab2fb6cf915dd0d9b10b88d839a8d0d3:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0ZjkzOGQyY2M3MGY1ZmQ0ZGY5NWQ2MzI1YTJiODA1ZWViNGMzZWM5YTZiMjc1NTcyNDA2ZWNlMzk1NmVlZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2YTY3Y2NmOGYwYjZhODZlMDdmMGUyMjVkMzY3NjlmYjNiOWM2OGFmMjEyMTAwYzgzODdkOGI5M2EwODYwMGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_1a5dcbc96c494637b13ca984bb655352",
+      "statement": "While the notes load, an empty note slot adds no top margin, so the step does not move.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/notes/notes.css",
+          "version": "repo-file-v1:sha256:840a9ee53207d7cf77343784a3967b7641a60140d9ef917673cc48c430b8427d"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-27T09:00:26.865Z"
+    "at": "2026-12-30T09:00:23.929Z"
   }
 }

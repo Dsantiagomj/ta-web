@@ -85,7 +85,7 @@ sources:
 generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-28T09:00:29.921Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Guide body blocks

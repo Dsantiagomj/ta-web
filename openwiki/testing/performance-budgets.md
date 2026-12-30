@@ -36,16 +36,16 @@ sources:
     resource: repo://src/app/global-error.tsx
   - id: openwiki-source-18319f256508213c34533c97
     resource: repo://src/components/checklist/ChecklistIsland.tsx
-  - id: openwiki-source-e6d5c185a004809eb4e5ff36
-    resource: repo://src/components/checklists/ChecklistPostersIsland.tsx
-  - id: openwiki-source-4e414ad143c55ca67c07d9ae
-    resource: repo://src/components/checklists/ChecklistsIndex.tsx
-  - id: openwiki-source-4d5101e22a43d90e5f3610c9
-    resource: repo://src/components/dofus/DofusGuideParts.tsx
-  - id: openwiki-source-fdce55e7847bc02f550db2a4
-    resource: repo://src/components/dofus/DofusIndex.tsx
-  - id: openwiki-source-abb20cd71cbe6f9faaed0ea7
-    resource: repo://src/components/dofus/DofusIndexIsland.tsx
+  - id: openwiki-source-8963d9b23bf5f21e86c24c66
+    resource: repo://src/components/checklists/ChecklistsIsland.tsx
+  - id: openwiki-source-8cb49708131822abaf046c0d
+    resource: repo://src/components/checklists/windows/Windows.tsx
+  - id: openwiki-source-9082f56bfbaa6429b25d2661
+    resource: repo://src/components/dofus/DofusExplorer.tsx
+  - id: openwiki-source-463fe0a8012ca12489f7a2fc
+    resource: repo://src/components/dofus/DofusGallery.tsx
+  - id: openwiki-source-2ce25ab2ef03efdd83cbef76
+    resource: repo://src/components/dofus/DofusGuidePage.tsx
   - id: openwiki-source-a1c982adfb7be602c1115639
     resource: repo://src/components/game/overlay/OverlayPortal.tsx
   - id: openwiki-source-b2dcc3b69dbff1da922eb36e
@@ -82,10 +82,10 @@ sources:
     resource: repo://tests/unit/lighthouse-ci.test.ts
   - id: openwiki-source-bcfda738f2b44be0563b6b07
     resource: repo://tests/unit/site-search.test.ts
-generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Performance budgets (Lighthouse CI)
@@ -152,13 +152,13 @@ DESIGN.md names the mechanisms: server components, fonts through `next/font` wit
 - `Picture` always writes `width` and `height` and adds an AVIF source and `srcset` when the asset has them; the guide's first image is loaded with priority.
 - The guide and achievement pages ship one small client island (see [Design system components](../frontend/design-system-components.md)). The `/<slug>` route ships every island it imports to every page type it serves, so the checklist's and the preview's code reach quest guides, achievement pages and Dofus guides too. On 2026-11-17 those three passed 150 KB (151,335 bytes): `ChecklistIsland` now only loads `checklist-ui.ts` with `import()`, as the souls island does with `souls-ui.ts`, and `LivePreviewRefresh` loads Payload's `RefreshRouteOnSave` with `lazy` and `import()` only when it renders in the panel preview, which brought them to 148,907 bytes; the checklist page takes one more request (162,046 of its 180,000). The header theme picker's logic (`picker-ui.ts`) also loads with `import()` on first use. Next loads `error.tsx` and `src/app/global-error.tsx` on every page; once the error view and the global error page were added (see [Standalone pages](../pages/standalone-pages.md)), the guides, the home page and the indexes sat about 2 KB under 150 KB, so the budget for every page but the checklists became 155 KB.
 - Both searches load their engine, results and the search index (guides, achievement pages, metalogros and the menu's Dofus guides, checklists and standalone pages) with `import()` on first use, never with the page. The guide page and the home page each sat at about 149,700 bytes of script on 2026-11-07, just under the then 150,000-byte limit, so search and result code must stay out of the islands, and a module imported by both an island and a lazy chunk ships whole with the island (see [Site header, footer and search](../frontend/site-shell-and-search.md#keeping-it-out-of-the-initial-javascript)).
-- Render-blocking CSS is kept small: the home page avoids importing `game.css`, `Amount` styles live in `globals.css` rather than `ui.css`, and `/metalogros` imports only `metalogros.css`, because importing the guide and achievement stylesheets split them into more chunks and raised its LCP by about half a second. The Dofus guide styles live inside `achievement.css`, and `/guias-dofus` loads only `dofus-index.css` (with its own copy of the «En preparación» pill); a separate `dofus.css` had pushed the guide pages past 2.5 s of LCP in CI. Every page may load at most three stylesheets, which `tests/e2e/hojas-de-estilo.spec.ts` checks on each page of `lighthouserc.cjs`: over HTTP/1.1 the two preloaded fonts and the LCP image already take three of Chrome's six connections, and a fourth stylesheet made the home page's LCP image wait about 450 ms. For that `ui.css` moved inside `site.css` and the breadcrumb's styles into `game.css` (see [Styles, tokens and site shell](../frontend/styles-and-shell.md#stylesheets-per-page)). On the index the first cards' eggs are the LCP and are not lazy-loaded (see [Home page](../frontend/home-page.md#budget) and [Metalogros index](../achievements/metalogros-index.md#server-html)).
-- `/guias-dofus` sat at about 145 KB of script on 2026-11-15, close to its budget, then 150 KB. Its island (`DofusIndexIsland`: search, filters and the cards' tilt toward the mouse) imports only `src/lib/dofus-guides/index-search.ts` (`matchesDofus`, dependency-free), its own strings in `src/components/dofus/index-island-strings.ts` and the shared `src/components/ui/tilt.ts`; it used to pull in the strings of every Dofus guide (panel ones included), the achievement and metalogros strings and Payload's image size config. `tests/unit/dofus-index-island.test.ts` walks the island's runtime import graph and fails if any of those come back (see [Dofus guides index and menu](../dofus-guides/dofus-guides-index.md)).
-- The size counts bytes transferred, response headers included, so a header on every script adds up. The security headers added on 2026-12-07 put only `X-Content-Type-Options: nosniff` on the `/_next/static` chunks, and the Report-Only Content-Security-Policy skips them, because each other header would add about 200 bytes to every script (see [Security headers and Content-Security-Policy](../operations/security-headers-and-csp.md)).
-- `/checklists` keeps the progress engine out of the page: its posters island (which shares the tilt code in `src/components/ui/tilt.ts` with the Dofus index) loads the engine and requests the poster models only when the browser already has saved checklist progress, so a first visit downloads neither. The first two posters load their scene and egg with priority, because on a phone one of them is the LCP image (see [Checklists index](../checklists/checklists-index.md)).
+- Render-blocking CSS is kept small: the home page avoids importing `game.css`, `Amount` styles live in `globals.css` rather than `ui.css`, and `/metalogros` imports only `metalogros.css`, because importing the guide and achievement stylesheets split them into more chunks and raised its LCP by about half a second. Since the 2026-12-29 redesign the Dofus guide's styles (`dofus-guide.pcss` and `dofus-bar.pcss`) are inlined into its HTML as one `<style>` (`inlineCss`) instead of a linked stylesheet, so the achievement stylesheet no longer carries them, and `/guias-dofus` links only `dofus-index.css`; a separate `dofus.css` had once pushed the guide pages past 2.5 s of LCP in CI. Every page may load at most three stylesheets, which `tests/e2e/hojas-de-estilo.spec.ts` checks on each page of `lighthouserc.cjs`: over HTTP/1.1 the two preloaded fonts and the LCP image already take three of Chrome's six connections, and a fourth stylesheet made the home page's LCP image wait about 450 ms. For that `ui.css` moved inside `site.css` and the breadcrumb's styles into `game.css` (see [Styles, tokens and site shell](../frontend/styles-and-shell.md#stylesheets-per-page)). On the index the first cards' eggs are the LCP and are not lazy-loaded (see [Home page](../frontend/home-page.md#budget) and [Metalogros index](../achievements/metalogros-index.md#server-html)).
+- `/guias-dofus` sat at about 145 KB of script on 2026-11-15, close to its budget, then 150 KB. Since the redesign it has two small islands: `DofusExplorer` (the scene of the chosen Dofus, search and filters) imports only the scene, its place image, the filter (`src/lib/dofus-guides/index-search.ts`, dependency-free), the travel and view-transition helpers and its own strings in `src/components/dofus/index-island-strings.ts`, and `DofusShared` (the dungeons several Dofus share) only the view transition, its strings and `shared-dungeons.ts`. The old island once pulled in the strings of every Dofus guide (panel ones included), the achievement and metalogros strings and Payload's image size config. `tests/unit/dofus-index-island.test.ts` walks both islands' runtime import graphs and fails if anything else comes in (see [Dofus guides index and menu](../dofus-guides/dofus-guides-index.md)).
+- The size counts bytes transferred, response headers included, so a header on every script adds up. The security headers added on 2026-12-07 put only `X-Content-Type-Options: nosniff` on the `/_next/static` chunks, and the Content-Security-Policy skips them, because each other header would add about 200 bytes to every script (see [Security headers and Content-Security-Policy](../operations/security-headers-and-csp.md)).
+- `/checklists` keeps the progress engine out of the page: its island (`ChecklistsIsland`, which opens the windows and drives the finder and the team map) imports `windows/progress-ui` and requests the poster models only when the browser already has saved checklist progress, here, in another tab or on coming back, so a first visit downloads neither. Only the first window loads its place and its character with `fetchPriority` high, because on a phone it is the LCP image; the rest are lazy (see [Checklists index](../checklists/checklists-index.md)).
 - On a short page such as `/checklists` the footer's lazy portrait of Torre once became the phone LCP: a CSS `filter` (its drop shadow) made Chrome count the image as a box larger than the posters. The shadow is now a gradient behind the image, and `tests/e2e/checklists-index.spec.ts` checks the footer face is not the LCP on the Lighthouse phone (see [Site header, footer and search](../frontend/site-shell-and-search.md#footer)).
 - The footer is on every page, so its live card (2026-12-21) could not add an island: the guide pages and `/metalogros` were a few bytes under the then 150 KB budget, and both an island and an `import()` from the header pushed them over. The card is an inline ES5 script in the HTML (`footerLiveScript` in `src/components/site/footer-live.ts`) with no React and no extra script file, and it asks `/api/directo` only when the footer comes near the screen (see [Site header, footer and search](../frontend/site-shell-and-search.md)).
-- «Encima del juego» for guides, checklists and the Ocre soul list is one lazy chunk (`OverlayPortal`, exporting the three entries) that the account button imports only for Premium: a second `import()` in `AccountButton` made its own chunk slower to load on every signed-in page (see [Compact mode and the in-game overlay](../frontend/compact-mode-and-overlay.md)).
+- «Encima del juego» for guides, checklists, the Ocre soul list and a Dofus guide's arrival is one lazy chunk (`OverlayPortal`, exporting the four entries) that the account button imports only for Premium: a second `import()` in `AccountButton` made its own chunk slower to load on every signed-in page (see [Compact mode and the in-game overlay](../frontend/compact-mode-and-overlay.md)).
 
 ## Signed-in pages
 
@@ -182,7 +182,7 @@ What keeps those limits: what a member only sees after pressing a button loads w
 - `lhciEnv` uses its own embedded database without `DATABASE_URL`, points the direct URL at the same database, sets the public origin to the measured app, and starts without the dev mode and without R2;
 - `pagesForShard` measures every page without `LHCI_SHARD`, splits contiguous parts whose sizes differ by at most one, gives the first of two parts the extra page of an odd list, fails clearly with more parts than pages, and the configuration's list split in two is covered whole.
 
-`tests/unit/dofus-index-island.test.ts` guards the `/guias-dofus` island's import graph, and `tests/e2e/hojas-de-estilo.spec.ts` the stylesheet count per page.
+`tests/unit/dofus-index-island.test.ts` guards the `/guias-dofus` islands' import graphs, and `tests/e2e/hojas-de-estilo.spec.ts` the stylesheet count per page.
 
 ## Related pages
 

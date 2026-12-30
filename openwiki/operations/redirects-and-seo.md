@@ -113,7 +113,7 @@ sources:
 generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Legacy redirects, sitemap and robots.txt

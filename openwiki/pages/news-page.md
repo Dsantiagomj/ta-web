@@ -22,6 +22,8 @@ sources:
     resource: repo://src/components/news/news.css
   - id: openwiki-source-0698ec6dea6488748fe1e7db
     resource: repo://src/components/news/NewsPage.tsx
+  - id: openwiki-source-39afe86b52965c905da37bef
+    resource: repo://src/components/site/nav.ts
   - id: openwiki-source-4bd6fa799b0febbb9c8f133d
     resource: repo://src/components/site/SiteFooter.tsx
   - id: openwiki-source-66d7fca83a6f05e9ffb3f658
@@ -38,10 +40,10 @@ sources:
     resource: repo://tests/unit/news-plan.test.ts
   - id: openwiki-source-ac7a4d17f6e88d8fea72df4f
     resource: repo://tests/unit/news.test.tsx
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # News page (/novedades)
@@ -72,7 +74,7 @@ Captures go in `public/img/novedades/<name>-dark.webp` and `<name>-light.webp`, 
 
 `scripts/news-plan.ts` holds the git-free logic both release scripts share:
 
-- **`cutNews(news, version, date)`** runs from `pnpm changelog <version>` (`scripts/changelog.ts`) when it cuts a version. An approved draft becomes that version's day, joining whatever already shipped on the same date (newer items first, versions merged), and `next` goes back to `null`. A `nothing` proposal is filed in `quiet` with its reason. An unapproved draft stays where it is. Running it again changes nothing, and a version prepared on another day moves its entry to the new date unless it shares that day with another version that already shipped. The script formats the result with Prettier and writes it only when it changed, so the move lands in the same `docs(changelog)` PR as the changelog.
+- **`cutNews(news, version, date)`** runs from `pnpm changelog <version>` (`scripts/changelog.ts`) when it cuts a version. An approved draft becomes that version's day, joining whatever already shipped on the same date (newer items first, versions merged), and `next` goes back to `null`. A `nothing` proposal is filed in `quiet` with its reason. An unapproved draft stays where it is. Running it again changes nothing, and a version prepared on another day moves its entry to the new date unless it shares that day with another version that already shipped. The script formats the result with Prettier and writes it only when it changed, so the move lands in the same `docs(changelog)` commit as the changelog, on the release's `release/v<version>` branch (`pnpm changelog <version>` refuses to cut a version on any other branch).
 - **`newsWarnings(news, version)`** says what is still missing: a draft not yet approved, an approved or `nothing` proposal not yet moved to the version, or a version that is neither in `days` nor in `quiet`. `pnpm changelog` prints them after cutting, and `pnpm review:release` (`scripts/review-release.ts`) reads `news.json` and `CHANGELOG.md` from the commit under review and adds them to its warnings (see [Release review](../workflows/release-review.md)).
 
 ## The page
@@ -85,7 +87,7 @@ An item with a capture puts both the dark and the light capture in the HTML, and
 
 ## Where it is linked
 
-- The footer links it (`SiteFooter`, through `NEWS_PATH`).
+- The footer (`SiteFooter`) and the phone menu (`Sheet`) link it through `MORE_PAGES` in `src/components/site/nav.ts`, next to `/premium`.
 - The sitemap appends `/novedades` with `lastModified` taken from the newest day (see [Redirects, sitemap and robots](../operations/redirects-and-seo.md)).
 - `novedades` is a reserved slug (`RESERVED_SLUGS` in `src/lib/guides/slug.ts`) and one of the proxy's own routes (`OWN_ROUTES` in `src/lib/redirects/known-slugs.ts`), so no page can take its address.
 - Lighthouse CI measures it, and the CSP end-to-end test loads it.

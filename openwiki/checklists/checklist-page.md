@@ -74,6 +74,12 @@ sources:
     resource: repo://src/components/checklist/StepPageRedirect.tsx
   - id: openwiki-source-5ebad2f2a73ed075ce6ed050
     resource: repo://src/components/checklist/Totals.tsx
+  - id: openwiki-source-e7e05ebf93811151a36fb849
+    resource: repo://src/components/checklists/team/team-real.ts
+  - id: openwiki-source-48e9c1d666a3c64d200f23cd
+    resource: repo://src/components/checklists/team/team-ui.ts
+  - id: openwiki-source-6ffacac7797a8c9d8baac863
+    resource: repo://src/components/checklists/team/Team.tsx
   - id: openwiki-source-89adbedeb13374903e7f2cfe
     resource: repo://src/components/site/use-page-slots.tsx
   - id: openwiki-source-7c15ae8d86f1d3a4af1d4666
@@ -88,10 +94,14 @@ sources:
     resource: repo://src/lib/checklists/page.ts
   - id: openwiki-source-73026502786207e17ff8413e
     resource: repo://src/lib/checklists/prerequisite-card.ts
+  - id: openwiki-source-4f4970fc93c73037253294c0
+    resource: repo://src/lib/checklists/progress/apart.ts
   - id: openwiki-source-c72e801621a7966af1951ce2
     resource: repo://src/lib/checklists/progress/character-list.ts
   - id: openwiki-source-20660e079137b61865db51df
     resource: repo://src/lib/checklists/progress/character.ts
+  - id: openwiki-source-188016a448b9e86cc0f514fe
+    resource: repo://src/lib/checklists/progress/shared-until.ts
   - id: openwiki-source-371e358f6a2c7ae51f93192b
     resource: repo://src/lib/checklists/published.ts
   - id: openwiki-source-64cb67184a332f58fce45aeb
@@ -138,10 +148,10 @@ sources:
     resource: repo://tests/unit/checklist-prerequisite-card.test.ts
   - id: openwiki-source-61555a7ba595ee970c5606d9
     resource: repo://tests/unit/checklist-road-ui.test.tsx
-generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Checklist page
@@ -182,7 +192,7 @@ Game records go through `shown` (`src/lib/checklists/relations.ts`): Torre's cor
 
 - the breadcrumb and `ChecklistHeader`, with the «Actualizado el» date under the description (`UpdatedDate`, from `contentDate(checklist).modified`) and the Dofus egg and its color (`eggStyle` passes the color as a CSS custom property). The color is the Dofus guide's, or, for a checklist without one (the rush), its card's `color`;
 - the ambience particles behind the page (`Ambience`, with `checklistAmbience(checklist.ambience)`), rendered inside the page so they inherit the egg color; `theme` leaves the site's own (see [Styles and layout shell](../frontend/styles-and-shell.md));
-- a window (`ck-win`) with the progress strip and three tabs. After the strip's «Siguiente» button sits an empty `span.ck-encima[data-overlay-checklist="<slug>"]`, hidden while empty: the stored ISR page is the same for everyone, so only the account button's page slots (`usePageSlots` in `src/components/site/use-page-slots.tsx`) fill it, and only for Premium, with the «Encima del juego» button (see [Compact mode and game overlay](../frontend/compact-mode-and-overlay.md)). The tabs are «Diario» (the step list and the open step; on phones the step opens in a sheet), «Prerrequisitos» (when there are groups, notes or items) and «Objetos» (only when some row counts; the page carries an empty `TotalsPlaceholder` that the island fills). Each step in the list links `/<slug>/paso/<n>`; an inline script (`early-pick.ts`) turns a click that comes before the island into `#paso-N`, whose skeleton the CSS shows through `:target` until the island opens it, and after the skeleton's 12 seconds, when the island evidently could not load, the link goes to the step page again;
+- a window (`ck-win`) with the progress strip and three tabs. After the strip's «Siguiente» button sits an empty `span.ck-encima[data-overlay-checklist="<slug>"]`, hidden while empty: the stored ISR page is the same for everyone, so only the account button's page slots (`usePageSlots` in `src/components/site/use-page-slots.tsx`, which look for the guide's slot, then the checklist's, the Ocre's and a Dofus guide's arrival) fill it, and only for Premium, with the «Encima del juego» button (see [Compact mode and game overlay](../frontend/compact-mode-and-overlay.md)). The tabs are «Diario» (the step list and the open step; on phones the step opens in a sheet), «Prerrequisitos» (when there are groups, notes or items) and «Objetos» (only when some row counts; the page carries an empty `TotalsPlaceholder` that the island fills). Each step in the list links `/<slug>/paso/<n>`; an inline script (`early-pick.ts`) turns a click that comes before the island into `#paso-N`, whose skeleton the CSS shows through `:target` until the island opens it, and after the skeleton's 12 seconds, when the island evidently could not load, the link goes to the step page again;
 - the step sheet and progress dialogs, used by the island. In the sheet the close button sits over the top right of the step, so the step's scroll area starts 1.875rem lower and a long step title never runs under it (the title is not narrowed, since a short one beside the icon would break into one word per line).
 
 The `<main>` carries `pageSection('dofus')`, so the header marks the Dofus section as current.
@@ -271,7 +281,17 @@ The `/<slug>` route ships this island to quest guides, achievement pages and Dof
 
 ### Whose progress
 
-With a member session the progress UI also starts `character-ui.ts` («Progreso de [personaje]», PREM-1). The same module paints the picker next to «Tus Dofus» on the planner, which passes its own `host`. It reads the account's characters from the `ta-web:character` key that the sync start writes, and paints a picker in the checklist header only when there are two or more; its list follows the same order as the account menu (`src/lib/checklists/progress/character-list.ts`): from five characters it carries a search field and puts the three most recently used first (`ta-web:recent-characters`, cleared on sign-out); without an account, or with one character, the header stays as the ISR page served it and the picker itself (`character-chip.ts`) is never downloaded. Its slot (`.ck-who`) is reserved at once with its height (`character-ui.css`), so nothing jumps when it arrives and the group button already has a place. The picker does not switch characters itself: it sends `PICK_CHARACTER_EVENT` to the header's account menu, which runs the switch, and repaints when `ta-web:character` changes through a `storage` event. When the active character is read-only (a free account keeps progress only on its first character), a tick is refused, repainted as it was, and a toast offers «Cambiar a …» the writable character; progress the island deduces is painted but not saved for that character. See [Characters and the active character](../members/characters.md).
+With a member session the progress UI also starts `character-ui.ts` («Progreso de [personaje]», PREM-1). The same module paints the picker next to «Tus Dofus» on the planner, which passes its own `host`. It reads the account's characters from the `ta-web:character` key that the sync start writes, and paints a picker in the checklist header only when there are two or more; its list follows the same order as the account menu (`src/lib/checklists/progress/character-list.ts`): from five characters it carries a search field that matches every typed word against the name, the class (taken from the head picture's file name) and the server, and puts the three most recently used first; names sort with numbers in order («Kiwi 2» before «Kiwi 10»), and from 17 characters spread over several servers each server folds into one row (`foldsByServer`). `ta-web:recent-characters`, cleared on sign-out, now keeps up to eight IDs (`RECENT_KEPT`), because the guide's «Últimos con los que jugaste» and the account room read it too; without an account, or with one character, the header stays as the ISR page served it and the picker itself (`character-chip.ts`) is never downloaded. Its slot (`.ck-who`) is reserved at once with its height (`character-ui.css`), so nothing jumps when it arrives and the group button already has a place. The picker does not switch characters itself: it sends `PICK_CHARACTER_EVENT` to the header's account menu, which runs the switch, and repaints when `ta-web:character` changes through a `storage` event. When the active character is read-only (a free account keeps progress only on its first character), a tick is refused, repainted as it was, and a toast offers «Cambiar a …» the writable character; progress the island deduces is painted but not saved for that character. See [Characters and the active character](../members/characters.md).
+
+### Each checklist on its own without Premium
+
+Since this release, what is ticked in one checklist shows in the others only with Premium. The engine still works on a progress with one entry per quest; `progress-ui.ts` gives it the checklist's view instead (`apartView` in `src/lib/checklists/progress/apart.ts`) and wraps every change in `apart`, which writes what the checklist changed under keys of the form `<checklist ID>:<quest>`, so the same quest can be done in one checklist and not in another. A quest entry with no checklist (from a guide or an import) belongs to every checklist. `sharedUntil` (`shared-until.ts`) says until when the reader shared: `Infinity` while `<html>` carries `data-premium`, otherwise the later of `SHARED_FOR_ALL_UNTIL` (29 December 2026) and the sharing date `/api/me` last gave, which `applyPremium` keeps under `SHARED_UNTIL_KEY`. Everything ticked before that date stays done in every checklist; leaving Premium removes nothing. A `MutationObserver` on `data-premium` repaints the checklist when `/api/me` answers after the page was painted. The reset, the backup restore and the legacy migration go through the same view. `tests/unit/shared-until.test.ts` checks the date against `CHANGELOG.md`: it must be the day after the release that ships the change, or later.
+
+«Deshacer» after ticking a quest is downloaded on demand (`undoPart`, through `onDemand`): it is prepared when the toast that offers it appears, and a failed download shows «No se pudo deshacer…».
+
+### The team map on /checklists
+
+The `/checklists` index has a team map (`src/components/checklists/team/`). `Team.tsx` renders on the server an example team of four figures on the world map picture, each at the step `stepPlace` gives for its part of the Silvestre route (`checklist-silvestre`), with a list beside it; `map-spot.ts` places each figure without covering another. `team-ui.ts` switches between the map and list views, starts the figures moving when the section enters the screen and, only for Premium, loads `team-real.ts` with `import()`. That module shows up to eight of the account's characters (`shownTeam`: the active one, its server mates when that server plays as a team, the recently used, then the rest), asks `GET /api/equipo/checklists` where each one is in every started checklist, picks the checklist last ticked or else the one most characters are on (`teamChecklist`), and paints their figures, list rows and heads in the index windows. See [Checklists index](checklists-index.md) and [Team progress](../members/team-progress.md).
 
 ### The group
 
@@ -300,5 +320,7 @@ So a returning reader does not see step 1 and then their own step a moment later
 - `tests/integration/checklist-page-queries.test.ts`: the queries with real access rules.
 - `tests/unit/checklist-search-placeholder.test.ts` and the last test of `tests/e2e/checklist.spec.ts`: the search placeholder switches to «Buscar paso» at phone width and fits the field at both widths.
 - `tests/unit/checklist-settings.test.tsx`, `checklist-step-settings.test.tsx` and `checklist-step-settings-load.test.tsx`, with `tests/e2e/checklist-ajustes.spec.ts`: the reader settings, the in-step settings and when their code is downloaded.
+- `tests/unit/checklist-apart.test.ts`, `shared-until.test.ts` and `progress-sync-when-apart.test.ts`: each checklist's own view without Premium and the sharing date.
+- `tests/unit/checklists-team.test.tsx` and `team-island.test.tsx`: the team map, its example and the real team.
 - `tests/e2e/checklist-tramos.spec.ts`: sections with their titles and steps numbered across the checklist, the filter and search hiding a section left without steps, the step title clear of the sheet's close button at phone width, and a checklist without sections keeping its plain list.
 - `tests/e2e/checklist.spec.ts`, `checklist-silvestre.spec.ts` and `checklist-hielos.spec.ts`: the seeded Nebuloso, Silvestre and Hielos pages, with axe; `checklist.spec.ts` also clicks a prerequisite card and checks its group count, and filters Objetos by name; `scripts/seed-e2e.ts` seeds them from `tests/e2e/seed/checklists.ts`.

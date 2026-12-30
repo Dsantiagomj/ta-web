@@ -12,20 +12,38 @@ sources:
     resource: repo://src/app/(frontend)/api/correo/webhook/route.ts
   - id: openwiki-source-d406329edb6d730cf7d4f86e
     resource: repo://src/app/(frontend)/api/me/route.ts
+  - id: openwiki-source-7c05cd80ad284e5e75c31e44
+    resource: repo://src/app/(frontend)/entrar/layout.tsx
   - id: openwiki-source-b001e9a5e7c3624fe7a5f94c
     resource: repo://src/app/(frontend)/entrar/page.tsx
   - id: openwiki-source-af1b36147b93bb86b523cca5
     resource: repo://src/collections/BetaTesters.ts
+  - id: openwiki-source-a20fbc7cbfa9616b3b9457cf
+    resource: repo://src/components/members/entrar/AuthFrame.tsx
   - id: openwiki-source-481d464f7eef8aafdc744a0f
     resource: repo://src/components/members/entrar/entrar-server.ts
   - id: openwiki-source-6c1602b875c4421fc4031660
     resource: repo://src/components/members/entrar/entrar-strings.ts
+  - id: openwiki-source-cf8f781a23b2e6f9874e5ef4
+    resource: repo://src/components/members/entrar/scene/scene-art.ts
+  - id: openwiki-source-f8f6057a836e4f23815cc1f3
+    resource: repo://src/components/members/entrar/scene/scene-context.ts
+  - id: openwiki-source-dca46419dd6fde88a209d597
+    resource: repo://src/components/members/entrar/scene/scene-state.ts
+  - id: openwiki-source-18b387876073d3d733a83d3d
+    resource: repo://src/components/members/entrar/scene/Scene.tsx
+  - id: openwiki-source-dfe9246e51454d47624e1647
+    resource: repo://src/components/members/entrar/SignInForm.tsx
   - id: openwiki-source-7b84bed9921ce13073986ad4
     resource: repo://src/components/progress-sync/prepareSignOut.tsx
   - id: openwiki-source-0ebfb54fe4d367f0fc663c82
     resource: repo://src/components/site/AccountButton.tsx
   - id: openwiki-source-07f81967fe216b5934ba29f8
     resource: repo://src/components/site/AccountSlot.tsx
+  - id: openwiki-source-43bb5e01f8f2a3f137c7ceaa
+    resource: repo://src/components/site/premium-start.ts
+  - id: openwiki-source-7d6829844efd89d5af9cd7ce
+    resource: repo://src/components/site/scenes/account.css
   - id: openwiki-source-1db9e2f2637b00473cde6cf7
     resource: repo://src/components/site/SignUpConsent.tsx
   - id: openwiki-source-43a7e5a3bc1475d9018ffb02
@@ -62,6 +80,8 @@ sources:
     resource: repo://src/lib/members/email-webhook.ts
   - id: openwiki-source-6d4ab1d58a468edfa40898e0
     resource: repo://src/lib/members/email.ts
+  - id: openwiki-source-43b0afc2c0b55cf32778aa1a
+    resource: repo://src/lib/members/entitlements.ts
   - id: openwiki-source-e6036bd3951b645f5c24a4c3
     resource: repo://src/lib/members/flags.ts
   - id: openwiki-source-b28aa05db6178a52e6ca44a1
@@ -116,10 +136,10 @@ sources:
     resource: repo://tests/unit/member-api-reserved.test.ts
   - id: openwiki-source-48d812c498c4fd635b24b4dd
     resource: repo://tests/unit/member-email-resend.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Member accounts and sign-in
@@ -174,7 +194,7 @@ The beta is enforced in several places so that nothing reveals whether an accoun
 
 Before anything else the route reads the body through `withBoundedBody` (`auth-body.ts`): a POST larger than 8 KB (`AUTH_BODY_MAX_BYTES`; the largest form the site sends is under 1 KB) gets a 413 without the rest being read, and a smaller one is handed on as a fresh `Request` with the body already read, so the per-email limits and Better Auth's hooks can read it again. GET, HEAD and bodiless requests pass unchanged. After Better Auth answers, the route appends the session hint cookie (see below) that `hintFromAuth` derives from the response's own `Set-Cookie` lines.
 
-`/api/me` returns the viewer's account for the header and the account pages: `{ signedIn: false }`, or the member's name, email, avatar, whether that avatar is an uploaded picture, the account's creation date (`memberSince`), the Premium flag, the plan (`free`, `premium` or `lapsed`), the characters (profiles with class, sex, server, their class head and whether they are read-only, default first) and `importOffered`, true once the member answered the first-sign-in import dialog on any device (a `member_import_offer` row; see [Progress sync](progress-sync.md)). Without Premium only the oldest character takes progress, so the others come back with `readOnly: true` (`writableProfileId`, see [Characters](characters.md)). The avatar is the uploaded picture, else the main character's class head, else the provider's image. When the notice board or the soul trades are on, the answer also carries `board` (unread conversations, the latest unread reply, the last group the member was added to without seeing it, and the level each character already gave) and `trades` (trades with something new, offers waiting for an answer and the latest unseen event), each with `live: true` when the live channel is on and the panel has not barred the member, so the header can show what is new without another request (see [Notice board](notice-board.md) and [Soul trades](soul-trades.md)). For a Premium member it also carries `saved` from `savedGuidesNews`: a key of the saved published guides and whether any of them changed since the member last saw it. It reads the session through `getViewer` (or takes a viewer the page already read, so a request reads the session once), which also reads entitlements on every call, so a revoked right cuts access at once; a session whose member row was deleted reads as signed out. It is `force-dynamic`, 404 when off and `private, no-store`. The same response sets or renews the session hint with a session and removes it without one (`hintFromMe`), and adds `ended: true` to a signed-out answer when the browser only had the `ta-last-method` cookie and no hint (`sessionEnded`), so the browser can write the hint's `0` itself. In beta, a signed-out answer while the session cookie is still present touches nothing, since it may come from a failed read of the beta list.
+`/api/me` returns the viewer's account for the header and the account pages: `{ signedIn: false }`, or the member's name, email, avatar, whether that avatar is an uploaded picture, the account's creation date (`memberSince`), the Premium flag, the plan (`free`, `premium` or `lapsed`), the characters (profiles with class, sex, server, their class head and whether they are read-only, default first) and `importOffered`, true once the member answered the first-sign-in import dialog on any device (a `member_import_offer` row; see [Progress sync](progress-sync.md)). Without Premium only the oldest character takes progress, so the others come back with `readOnly: true` (`writableProfileId`, see [Characters](characters.md)). The avatar is the uploaded picture, else the main character's class head, else the provider's image. When the notice board or the soul trades are on, the answer also carries `board` (unread conversations, the latest unread reply, the last group the member was added to without seeing it, and the level each character already gave) and `trades` (trades with something new, offers waiting for an answer and the latest unseen event), each with `live: true` when the live channel is on and the panel has not barred the member, so the header can show what is new without another request (see [Notice board](notice-board.md) and [Soul trades](soul-trades.md)). For a Premium member it also carries `saved` from `savedGuidesNews`: a key of the saved published guides and whether any of them changed since the member last saw it. A member whose Premium ended gets `sharedUntil`, the time it ended (`premiumEndedAt` in `src/lib/members/entitlements.ts`: the period end, plus the grace period while `past_due`, or the revocation time when revoked earlier), because until then the member's checklists were shared (see [Progress sync](progress-sync.md)). It reads the session through `getViewer` (or takes a viewer the page already read, so a request reads the session once), which also reads entitlements on every call, so a revoked right cuts access at once; a session whose member row was deleted reads as signed out. It is `force-dynamic`, 404 when off and `private, no-store`. The same response sets or renews the session hint with a session and removes it without one (`hintFromMe`), and adds `ended: true` to a signed-out answer when the browser only had the `ta-last-method` cookie and no hint (`sessionEnded`), so the browser can write the hint's `0` itself. In beta, a signed-out answer while the session cookie is still present touches nothing, since it may come from a failed read of the beta list.
 
 ISR pages never read the session: the same HTML is cached for everyone. Only dynamic route handlers and pages import `getViewer` or `getAccount`, and the `member-viewer-isr` unit test walks the import graph of each route to enforce it.
 
@@ -271,11 +291,21 @@ Better Auth reads the client IP from `cf-connecting-ip`. The Railway origin is p
 
 ## Header account button
 
-When the mode is not `off`, the header renders `AccountSlot` (see [Site header, footer and search](../frontend/site-shell-and-search.md#account-slot)). It asks who is looking through `getMe` (`src/lib/site/me.ts`: one `/api/me` request per page, shared with the ads script, and none when the session hint says nobody signed in here) and loads `AccountButton` in its own chunk only when a session exists, so visitors who never signed in never download it. It asks again when `/cuenta` announces a change (a new picture or character, for instance) through `subscribe` and the `ta:cuenta` event. In `on` mode the server renders a plain «Entrar» link to `/entrar`; in `beta` it renders nothing. The slot avoids `next/link`, `next/dynamic` and the Better Auth client to keep the shared chunk inside the script budget (155 KB).
+When the mode is not `off`, the header renders `AccountSlot` (see [Site header, footer and search](../frontend/site-shell-and-search.md#account-slot)). It asks who is looking through `getMe` (`src/lib/site/me.ts`: one `/api/me` request per page, shared with the ads script, and none when the session hint says nobody signed in here) and loads `AccountButton` in its own chunk only when a session exists, so visitors who never signed in never download it. With the session hint, the server-rendered «Entrar» never shows: the head script sets `data-member` and the CSS puts the active character's face in its place until `/api/me` answers; when no answer comes, the slot removes `data-member` so «Entrar» shows again. It asks again when `/cuenta` announces a change (a new picture or character, for instance) through `subscribe` and the `ta:cuenta` event. In `on` mode the server renders a plain «Entrar» link to `/entrar`; in `beta` it renders nothing. The slot avoids `next/link`, `next/dynamic` and the Better Auth client to keep the shared chunk inside the script budget (155 KB).
 
-`AccountButton` shows the avatar and a menu with the member's picture, name and active character, the Premium «Seguir donde ibas» card, the «Personaje activo» picker with two or more characters, the «Modo» switch, then rows grouped under «Tu actividad» (board and soul trades news), «Tus herramientas» (saved guides and the other tools) and «Mi cuenta», plus the plan row and «Cerrar sesión» (details in [Site header, footer and search](../frontend/site-shell-and-search.md#account-slot)). On mount `useAccountStart` starts progress sync and, for Premium or when this device still has offline state, the offline guides. Signing out runs `prepareSignOut` (`src/components/progress-sync/prepareSignOut.tsx`), which hands over to progress sync: it sends this browser's progress and then `forgetAccountTraces` clears what the account left here, including the resume record and the offline copies (the member may cancel from its dialog); if sending fails, the button stays signed in and says so. Then it POSTs `/api/auth/sign-out` and reloads the page.
+`AccountButton` shows the avatar. Pressing it loads the header's scenes (`loadScenes` from `scenes/load.ts`) and the menu chunk together and opens the account scene, `AccountMenu`, under the bar like the section scenes; pressing it again closes it (`closeScene`). The scene holds who is playing, the member's places, the mode, the account rows and «Cerrar sesión» (details in [Site header, footer and search](../frontend/site-shell-and-search.md#account-slot)). The button still performs a character change a checklist asks for through `PICK_CHARACTER_EVENT`, and calls the event's `done` once the change is made. On mount `useAccountStart` starts progress sync and, for Premium or when this device still has offline state, the offline guides. For Premium it also follows the progress saved in this browser through `joinWhenApart`, to merge what shared checklists saved apart, and imports `premium-start.ts`, whose `startPremium` records the last thing the character touched for «Seguir donde ibas» and loads the done-quest island and the Dofus progress island only on pages that show them. Signing out runs `prepareSignOut` (`src/components/progress-sync/prepareSignOut.tsx`), which hands over to progress sync: it sends this browser's progress and then `forgetAccountTraces` clears what the account left here, including the resume record and the offline copies (the member may cancel from its dialog); if sending fails, the button stays signed in and says so. Then it POSTs `/api/auth/sign-out` and reloads the page.
 
 `SignUpConsent` is the terms and privacy checkbox of the sign-up form: it submits `acceptTerms`, is `required`, and opens its links in a new tab so typed data is not lost. When controlled, `useTypedBefore` copies a tick made before React hydrated into the state once. Without a terms page, «los términos» is plain text.
+
+## The /entrar door scenes
+
+Every `/entrar` screen sits in `AuthFrame` (`src/components/members/entrar/AuthFrame.tsx`), mounted by the `/entrar` layout so it stays in place from one screen to the next: the form column and, beside it (above it on a phone), a scene from the game with someone waiting there (docs/agents/design/accounts.md, Sign-in and sign-up). The scene is decorative and `aria-hidden`: it says nothing the form does not already say. The screens and their forms are described in [Member screens](member-screens.md).
+
+- **Places.** `sceneOf` (`scene/scene-state.ts`) maps the path to a place: the gate with a guard for sign-in (and any other path), the temple with Ganymed for sign-up, the mailbox with a tofu for «revisa tu correo», and the keys office with its master for the reset and new-password screens. `SCENE_ART` (`scene/scene-art.ts`) gives each one a landscape in AVIF (`public/img/entrar`, built by `scripts/build-entrar-art.ts`) and a figure; the ones that watch a password being typed also have a back view. The sign-in greeting changes with where the member is going (`gateFor`, from the `next` destination).
+- **State.** `reduceScene` is a reducer over the frame's state. The frame itself sends `enter` on a path change (the old place stays underneath while the new one slides over it, then `settled` clears it), `focus`, `blur`, `typed` and the password `toggle`. The forms only report how they did through `useScene` (`scene/scene-context.ts`, a no-op outside the frame): `fail` with a line (the figure shakes, and the line stays until something is typed), `pass`, `light` (the sign-up temple lights up to three door locks), `bring` (the tofu brings the letter again on a resend), `go` (the reset form moves to the mailbox) and `rest` through `useRestLine` for a notice line.
+- **Lines.** Focusing a hidden password turns the figure away («Escribe, que no miro.»); showing it turns it back with another line; the sign-up email, new password and terms fields have their own lines (`entrarStrings.scene`).
+- **Arrival.** Once a password field is focused on the sign-in screen (`near`), `Arrival` renders the place behind the door ahead of time, chosen by `arrivalOf` from the destination: the notice board, the games and the soul trades have their home places, anything else the tavern where Torrente-Arcano waits (a still picture under `prefers-reduced-motion`). It only shows when the form reports `pass`.
+- **Scroll.** On a path change the frame scrolls the window to the top, because Next does not when the title is already visible and the new scene would be cut on a phone.
 
 ## Separation from panel users
 
@@ -283,7 +313,7 @@ The integration test `member-panel-separation` proves both directions: a member 
 
 ## Tests
 
-- Unit: `member-flags`, `member-beta-testers`, `member-auth-options`, `member-auth-api`, `member-auth-cache`, `member-auth-route`, `member-client-ip`, `member-social`, `member-email`, `member-email-resend`, `member-email-outbox`, `member-email-e2e-projects`, `correo-quota`, `correo-webhook`, `member-me-route`, `member-api-reserved`, `member-viewer-isr`, `session-hint`, `me`, `account-slot`, `account-button`, `sign-up-consent`.
+- Unit: `member-flags`, `member-beta-testers`, `member-auth-options`, `member-auth-api`, `member-auth-cache`, `member-auth-route`, `member-client-ip`, `member-social`, `member-email`, `member-email-resend`, `member-email-outbox`, `member-email-e2e-projects`, `correo-quota`, `correo-webhook`, `member-me-route`, `member-api-reserved`, `member-viewer-isr`, `session-hint`, `me`, `account-slot`, `account-button`, `sign-up-consent`, and for the door scenes `entrar-scene-state` and `entrar-frame`.
 - Integration, against Postgres: `member-oauth-tokens` (tokens sealed for Google and Discord, old rows sealed without changing their value, a concurrent sign-in winning, a failure keeping tokens out of Sentry, at most once an hour), `member-session-cleanup` (expired sessions and old closed records deleted on a progress read or save, a session used yesterday still valid, locked rows skipped, at most once an hour), `member-devices` (the last visit on renewal), `member-panel-separation`, `member-beta`, `member-beta-panel`, `member-signup-terms`, `member-name-rules`, `member-last-method`, `member-email-password`, `member-oauth-session`, `member-social`, `member-sessions`, `member-session-hint`, `member-signup-atomic`, `member-rate-limits`, `member-auth-route`, `member-account`, `member-viewer`, `member-schema`, `correo-alertas`.
 - E2E: the `cuentas` Playwright project runs against a third server with `MEMBERS_ENABLED=1` and the email outbox. Some specs go through the HTTP API (`cuentas-correo.spec.ts`), others drive the screens in a browser (`cuentas-entrar`, `cuentas-cabecera`, `cuentas-menu`, `cuentas-perfil`, `cuentas-personaje`, `cuentas-privacidad`, `cuentas-comentarios`, `cuentas-csp`).
 

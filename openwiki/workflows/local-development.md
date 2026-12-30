@@ -26,6 +26,8 @@ sources:
     resource: repo://scripts/build-block-thumbnails.ts
   - id: openwiki-source-a9a5246828020bff813ba3c3
     resource: repo://scripts/build-game-images.ts
+  - id: openwiki-source-89f6dc54ef4a053fd767b1cd
+    resource: repo://scripts/build-world-tiles.ts
   - id: openwiki-source-b90748180e499c1a3cece1bd
     resource: repo://scripts/changelog.ts
   - id: openwiki-source-9e9b5d590910f91687420cd8
@@ -84,10 +86,10 @@ sources:
     resource: repo://tests/unit/stale-pages-notice.test.ts
   - id: openwiki-source-5aa24ca81d57174a70968ace
     resource: repo://tests/unit/start-script.test.ts
-generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-28T09:00:29.921Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Local development
@@ -155,10 +157,11 @@ Commit both with the change. CI fails when `src/payload-types.ts` is stale. Afte
 | `pnpm media:sizes [--remote] [--production]` | Generates the missing AVIF/WebP sizes of `media` files uploaded before Payload generated them; safe to rerun. Against a non-local database it needs `--remote`, in production `--production`. See [Media storage](../media/storage.md#backfilling-missing-sizes-pnpm-mediasizes) |
 | `pnpm media:old-icons [--apply] [--remote] [--production]` | Deletes from Media, with their stored files, the game icons that came from DofusDB and nothing uses any more, each only once the icon that replaces it has been in Media for 30 days. It cannot be undone: take a copy of the database and the storage first, and run it while no data refresh is running. Without `--apply` it only counts; against a non-local database it needs `--remote`, in production `--production` |
 | `pnpm games:images [--upload]` | Prepares the `/juegos` games once and by hand, with the data and the monster and item drawings from the newest dofusdude release and the map captures and world map from DofusDB: refreshes the map and monster catalogs in `src/lib/games/`, writes the game images to `tmp/juegos/` and, with `--upload`, uploads the missing ones to the R2 bucket of the `S3_*` variables under `juegos/`. The site calls nothing outside during play. See [Games and ladder](../members/games-and-ladder.md) |
+| `pnpm worlds:tiles [--upload] [id…]` | Prepares the world maps of the quest guide's route once and by hand: cuts each world of `src/lib/guides/worlds.ts` from DofusDB into tiles per zoom level in `tmp/mundos/`, skipping a world already made, and with `--upload` sends the missing tiles to the R2 bucket of the `S3_*` variables under `mundos/`. See [World map and quest routes](../frontend/world-map-and-routes.md) |
 | `pnpm zones:backgrounds [--apply] [--remote] [--production]` | Fetches the zone background (DofusDB's render of one of its maps) of every subarea that published quest guides and achievement pages use and that has none yet; without `--apply` it only lists them. Run it after the `zone_backgrounds` migration and a `pnpm data:refresh`. Against a non-local database it needs `--remote`, in production `--production`. See [Zone background](../frontend/zone-background.md#pnpm-zonesbackgrounds) |
 | `pnpm migrate:create <name>` | Runs `payload migrate:create` through `scripts/create-migration.ts`, then deletes every schema snapshot (`.json`) in `src/migrations/` except the newest, the only one Payload reads to compute the next migration |
-| `pnpm changelog [<version>]` | Adds to «Sin publicar» in `CHANGELOG.md` the PRs merged into `origin/main` since the last release that the file does not name yet, one draft line each; with a version, that section becomes the version's and the approved news for readers move to it (see [News page](../pages/news-page.md)). Safe to repeat; needs `gh` signed in. Normal PRs never edit `CHANGELOG.md`. See [Deployment and releases](../operations/deployment.md) |
-| `pnpm review:release [--since <ref>] [--dry-run]` | AI review of everything between the last release tag and `origin/main`, run by hand before `release.yml`; needs the `claude` CLI. See [Release review](release-review.md) |
+| `pnpm changelog [<version>]` | Adds to «Sin publicar» in `CHANGELOG.md` the PRs the current branch carries since the last release that the file does not name yet, one draft line each; with a version, which it accepts only on that version's `release/v<version>` branch, that section becomes the version's and the approved news for readers move to it (see [News page](../pages/news-page.md)). Safe to repeat; needs `gh` signed in. Normal PRs never edit `CHANGELOG.md`. See [Deployment and releases](../operations/deployment.md) |
+| `pnpm review:release [--since <ref>] [--head <ref>] [--dry-run]` | AI review of everything between the last published version (the highest `v*` tag on any branch) and `origin/main` or `--head <ref>`, run by hand before `release.yml`; needs the `claude` CLI. See [Release review](release-review.md) |
 | `pnpm generate:types`, `pnpm generate:importmap` | Regenerate Payload's types and admin import map |
 | `pnpm payload …` | The Payload CLI |
 | `node scripts/build-mode-eggs.ts` | Regenerates the AVIF/WebP variants of the mode toggle icons |

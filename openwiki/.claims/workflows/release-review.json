@@ -1,32 +1,36 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:604dea306f274c3bb32eb2a96647f60b311722d28c0934e5ada06ea65cc20477",
+  "pageVersion": "sha256:8c9b05a4d5446dc712f12e691bed021db59a3cf220ec6a8d17b61486304ef43a",
   "claims": [
     {
       "id": "claim_68e8eb6f309445ffb6f527f6ee3ac41d",
-      "statement": "pnpm review:release reviews the diff between the last v* release tag reachable from origin/main (or --since) and origin/main, exiting with 2 when there is no tag or the ref is unknown and with 0 when there is nothing to review.",
+      "statement": "pnpm review:release fetches every origin branch and the tags, and reviews the two-dot range between the highest published vX.Y.Z tag on any branch (or --since) and --head (default origin/main), exiting with 2 when there is no tag or a ref is unknown and with 0 when there is nothing to review.",
       "evidence": [
         {
           "resource": "repo://package.json#L27-L27",
           "version": "repo-lines-v1:sha256:910bd1b062c8fb9c2671dbf7f478b3a438ce541541531a3fe1c409398dcee0e1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTEwYmQxYjA2MmM4ZmI5YzI2NzFkYmY3ZjQ3OGIzYTQzOGNlNTQxNTQxNTMxYTNmZTFjNDA5Mzk4ZGNlZTBlMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTEwYmQxYjA2MmM4ZmI5YzI2NzFkYmY3ZjQ3OGIzYTQzOGNlNTQxNTQxNTMxYTNmZTFjNDA5Mzk4ZGNlZTBlMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDMwMzdmZmI2YTFjYmRjYTVkOGZkNDJlOWNhNmZmNTcxZTI5ZTk1YjhiNWExMzNlMDMyYjU5MjM4ZGYzYjUwMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmUxNGJlMTU1Y2RmZGRkZmUxNmY0NTNmNmViZDk0MDE0YzJkODI4MzNmYzY4YWE0YzYwYWMxYmNkYjk0OWIwNyJ9"
         },
         {
-          "resource": "repo://scripts/review-release.ts#L91-L124",
-          "version": "repo-lines-v1:sha256:b62c357b820a4eeac9a53ac26dcb6be95d8b0b1a1aec2e7e7ac1335dca53c399:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViMzFjOTAyYWRjOTc3YjkwZDBlMTIyNGVlZjM5NTlmYjdiMGIxYWM4YjAzMzI2ZmEyYWFiNWQxZjc5OGNhNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5OTU3YTc1ZDgwMWY3NDVlNWI5NmY1NGIyNTIzZmI3YjBmZjY3NzgxYmRiMmNiMmNiMzIzNTA0MDY1YWU2NDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0YWUxYzI3YWUxMWMwZDJmMmJkNjhiNjhiNzJiODY0ZmE0NmQyODljOWEwYmVmNzYyZGFkMGRiOGU0NTUzMzUifQ"
+          "resource": "repo://scripts/changelog-prs.ts#L24-L32",
+          "version": "repo-lines-v1:sha256:9d76a8cacc1cc97801f7dbe39a34b506bf09cdc4dce3085056336717a9748ab5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGNmOTVmMmEyZmY0NTQ0MmUxMzVkMDRmNjZmYjI1NGJhNzAxMGVlMzJiZThiM2FjYTAwMjczZTE3N2QwOWYyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGQ5MWU5Y2E0NzYzYmE5MTAxNzUxMzZiZTA1ZmUzNDU2ZWNmZTMyNDZmMjQ2ZWZlNzA4ODU3OWViNTMzMTMwYiJ9"
+        },
+        {
+          "resource": "repo://scripts/review-release.ts#L94-L130",
+          "version": "repo-lines-v1:sha256:4fca5450c04aa69613eb5c52c0f3a62a8aa6ac1b5719bba49e790f276a1dc3d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2Y2MxOGUxYjM3Njc0MjllZjBlODllYjVkYzhkNzRkODhjZGQ1ZGE2YTQ4NTRlYzJlYTgxZTA2ODVmZDExY2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3OWZjMWY5Y2UwOThkM2VmZTQ4ZTRmMTE3OGRmMTEyMzk2NWFkYmNhZTFhNTY1NWMyOGY0YWIzNzY5NzUxZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhZGIzZTYyMDA3MjkzZDFjOGM5NGIyMjhhOTc0OGY3MTgyYmVkOGI5MTExMjFmMjZkMDJlNTQ2ZmMxOWYwNGUifQ"
         }
       ]
     },
     {
       "id": "claim_1e1948f0f8334bf08fdaa9fb62e2ab4a",
-      "statement": "The reviewed files are those changed in the range, deletions included, that match the .gga FILE_PATTERNS and not its EXCLUDE_PATTERNS as they are in origin/main, matched like gga 2.10.",
+      "statement": "The reviewed files are those changed in the range, deletions included, that match the .gga FILE_PATTERNS and not its EXCLUDE_PATTERNS as they are in the reviewed commit, matched like gga 2.10.",
       "evidence": [
         {
           "resource": "repo://scripts/review-release-plan.ts#L10-L58",
           "version": "repo-lines-v1:sha256:f8c2f2473f2178de9e835b065a7042cbf0a277bc11d8b30ebad26cd91feb145d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4MmY2MmJkY2FjZmNiNDk0YWZmNjYxNDBiZjM3ODBjM2FkZDFiN2ZhZGVjMzk0YzYyZWNhMmU0YmM1NmNmMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5NmJhMmY0ZDI1OTYwNDUyYjBiMDY5NmUzMDg0MjQxYzJlMGI3MTU5MGYzZWJjMWE4YjkwMjRkOTMwNmM5YzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmNmI2YmEzNGJiNjgzNGY0NDJhNzg1M2NkOWRiMWM2NmI0YThhODNiMDhjMWUzYzZmZTFhNGNkMGMzOWY0MDkifQ"
         },
         {
-          "resource": "repo://scripts/review-release.ts#L160-L180",
-          "version": "repo-lines-v1:sha256:c7b99eac250e402d904ca7710f3ddaf77fd16feba4f6ec0fd742bc88ee29152b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyZjQyZTRiNDlhODA2MzVkZTkxMmYxZGU0ZjU3ZjU0ZDI2Yjc3YjE4M2M4MDU1MjAxMGMwMzk3ZWZlZjFkODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzNjY3NDU0ZGQ2MmU3MjkzMDNhNzhjMzc2NTExNmVjNTkzYzIyNDZkNTQ0NjEyODEwOTg5ODkzNjI2OGE0MzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhYjkyYTY2YTdlMDFhM2ZiYjNjZDQ3MjMxMGVjYmRmNmJkMTg2ZTRiYjBkY2UzMzNlYWE1MTNjYmRkZmFlMzgifQ"
+          "resource": "repo://scripts/review-release.ts#L168-L188",
+          "version": "repo-lines-v1:sha256:d4d2586ea44bd96b08b66475a735746a061a23b8cc5f9788ffa8ae48585580cf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyZjQyZTRiNDlhODA2MzVkZTkxMmYxZGU0ZjU3ZjU0ZDI2Yjc3YjE4M2M4MDU1MjAxMGMwMzk3ZWZlZjFkODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzNjY3NDU0ZGQ2MmU3MjkzMDNhNzhjMzc2NTExNmVjNTkzYzIyNDZkNTQ0NjEyODEwOTg5ODkzNjI2OGE0MzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhYjkyYTY2YTdlMDFhM2ZiYjNjZDQ3MjMxMGVjYmRmNmJkMTg2ZTRiYjBkY2UzMzNlYWE1MTNjYmRkZmFlMzgifQ"
         },
         {
           "resource": "repo://tests/unit/review-release.test.ts#L23-L80",
@@ -53,25 +57,25 @@
       "statement": "With --dry-run the script prints the batches and their files and calls no model.",
       "evidence": [
         {
-          "resource": "repo://scripts/review-release.ts#L207-L220",
+          "resource": "repo://scripts/review-release.ts#L215-L228",
           "version": "repo-lines-v1:sha256:bd146cdea3074df3814c95f6da9e5217725994578c6893c3aa5cba5a95b0ebe8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxZmZmN2I0YTY1NmY3ZDJlODlkNTEzZDM5NjkyMTY3MDRjMDY0NDNjYmJhNzQ3ZWEzNmVhNGFhYTAxNjk5ODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5YWI5MDU1N2E2N2MxNmNlOTMyZTBhZGJlMGIwODUzNmE4Y2QyMmNkZGUyYjAzYjNmM2E5YTRmZjkxMDE1MjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0OWU1ZjUzYTgyYjVlZWIzZWIzMzc1MjA0YmIyZjFhYjk5ZWM4ZGU4YWU5YjhhMWQxODUzM2Y3MzI2NTFmZWMifQ"
         }
       ]
     },
     {
       "id": "claim_ac28d722a547446fa0fdddcb26dbc867",
-      "statement": "Each batch runs claude --print in a detached worktree of origin/main with only Read, Grep and Glob, other tools explicitly denied, --strict-mcp-config and no session persistence.",
+      "statement": "Each batch runs claude --print in a detached worktree of the reviewed commit with only Read, Grep and Glob, other tools explicitly denied, --strict-mcp-config and no session persistence.",
       "evidence": [
         {
-          "resource": "repo://scripts/review-release.ts#L248-L295",
+          "resource": "repo://scripts/review-release.ts#L256-L303",
           "version": "repo-lines-v1:sha256:0447e4389274b8952ce2d11f4c52b6e6ef920e3a97cb0508d15a52a7aadb0a00:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzYjUwODIzMmM0ZTc1NmQ5ZGIxYjI4Y2MxNTgzZTVjOGE3ZDkyZDVjNjI2NzY3Zjk1MzllN2NlNzcxMmYwN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiNTJlMTRkZDFlYjFiMzQxM2MzYjJmNWRhZWViNTYwNTljNTNlMzk5NzI1Y2Y3ZDgxYWQzYTMwYzQzNGUxYTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyMGQwNzM1MzgwMDM0NDc3ZTg0YTViYjE1ZDI3NmFjNjhiYTBlNmVhMDA0NzdjY2ZiM2MzZTM4NDIyYjU5ZDEifQ"
         },
         {
-          "resource": "repo://scripts/review-release.ts#L326-L342",
+          "resource": "repo://scripts/review-release.ts#L334-L350",
           "version": "repo-lines-v1:sha256:784db682defc23f94f317a6c3068b3217dbfc3076edc7c379bf99620dd9efce9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmZTBiZThhZTM4ZDQ1MjIyZTk1MThkOTQyNjJhYjVlOTM1MTg2ZjU4YTBlNGFiOGNmODVjOTY2ZTFhNjhjZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2YTY3Y2NmOGYwYjZhODZlMDdmMGUyMjVkMzY3NjlmYjNiOWM2OGFmMjEyMTAwYzgzODdkOGI5M2EwODYwMGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkMGQxNzNhNDNjODc4ZjQwYmMxNmRhMjgzODdjNDI1MzU1ZDZiNzhhOTQxYjNhZjk0NDYyMjAwZDZkZjQ5YTcifQ"
         },
         {
-          "resource": "repo://scripts/review-release.ts#L37-L40",
+          "resource": "repo://scripts/review-release.ts#L38-L41",
           "version": "repo-lines-v1:sha256:d7d048b308e2d56dad99186d7ce79dd778ad859787ec7cbfe1a4f35c341a7158:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzFhMTRhNDM4ODI2ZThmODYxYjVhNTEyY2Y3YmRmNTQ1MDE2YTNkNjU2MDZhYTgzNTVjN2M0ODVjZjU3OTdjYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDc1ZWNmYzQ5OTE3MjFlYWIzNmRmNTllYThiMGUzMTExZmMzNDhhMWVmZWRlNTkwNjliYzkxYmU4ODIwMGM4MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2MyYThlYmRhMzIyOGQ4NTk5MjQzZDY1OGQwODYzMWJmY2Y2ZmRmMDE1MmQ1ZDI5NGJlYjhiOWVhMGZhZjJlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTc0OWY5N2M5NGNjMWNlNzZhZTdhNTA2MWExYmQzYjE4ZGFiODgwMGZkMTkzYjZkNWZiYjMwMDU0MjhjYzJkYyJ9"
         }
       ]
@@ -81,15 +85,15 @@
       "statement": "The worktree is unique per run, next to the repo in <repo>-worktrees, an existing folder is refused, and only the worktree this run created is removed with git, also on failure, SIGINT or SIGTERM.",
       "evidence": [
         {
-          "resource": "repo://scripts/review-release-plan.ts#L219-L232",
-          "version": "repo-lines-v1:sha256:ea0444f96f6de2a68515185a57c08150f01fe91a78adbce3a728f4f9c7cd0018:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlZjYxNmI1Y2IxZDk5NWEwNzY2NmI2NjI5YmE5OGQwMDI5ZThjZTRlMzFlNmIzNWNkM2EzYWM3MTRjMzNiODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2YTk5YzYwZGFiMDk5NmMwYzgyY2M1YmU0MzNiZjQxMjQ4MzlmY2U5NTU5Zjg0Mzk3ZGJmNzNmMWVhYzJmOTUifQ"
+          "resource": "repo://scripts/review-release-plan.ts#L227-L240",
+          "version": "repo-lines-v1:sha256:ea0444f96f6de2a68515185a57c08150f01fe91a78adbce3a728f4f9c7cd0018:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlZjYxNmI1Y2IxZDk5NWEwNzY2NmI2NjI5YmE5OGQwMDI5ZThjZTRlMzFlNmIzNWNkM2EzYWM3MTRjMzNiODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0Mjc3Y2Q3NDdlOWNhODY2OThhNzNmOTY2OGU1MDZkZmJjNmU0YzhiYWY5ZWQ4MGM2MzBlZDJmNWQ0Yjg1ZGYifQ"
         },
         {
-          "resource": "repo://scripts/review-release.ts#L221-L246",
+          "resource": "repo://scripts/review-release.ts#L229-L254",
           "version": "repo-lines-v1:sha256:a593f9aa0c325bef5623e0e3fec42f4867937a262f20b8f6192cdaa10f4379f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0NDYyN2M5MjU3NDc1OGE4N2NjNWM3MTdkMjMyZWQwMTZmMzcyZjUxN2RhZDFkY2EyNWQwMmUyMTgwYzBhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmYjM2YzQ4ZWU1MGQ1NTEyYTQxYzNiNGZkYjExZDhkNjAzNTZmYjI0ZmNiMWU3YjI1ZGFkMGE1ODYwZTMyZTUifQ"
         },
         {
-          "resource": "repo://tests/unit/review-release.test.ts#L238-L252",
+          "resource": "repo://tests/unit/review-release.test.ts#L257-L271",
           "version": "repo-lines-v1:sha256:a0f44b853d90efa92e537c0e2639ab042f3c0a096066503802849a564d239a10:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiMjBhMGFlMjY5MDQzZWFhYTRlZmQ4ODkxYzIyNTA4ZGE1MjFkYTk2YWQ4ODliODFhNTA3MGJlYzIyMGQzNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwN2NmZThmNGI2M2Y1OGVjM2FlOWYxMTJlYTA1NDYzOGM2ZjQwMDVmNjA5MWM3OTNmNzBkYmI2NDExMmM3NTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlZTU1MDRjY2RkMWYyZGYyYWQ0NzBkMDU2NjUwZTViMWQyZmY1NzFjMWYzOTE4OTRkZjA1ZmRhODQwNjljMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhOTkxYTE4MzcyODdkM2I0YWZhZmVmNGY1M2U5MDNhN2VkMjJiYjNiNmYyMjA2NzI2NzI0MjdjMjA3MDA5ZTcifQ"
         }
       ]
@@ -99,15 +103,15 @@
       "statement": "The prompt asks only for real defects introduced or exposed by the diff and requires the first line to be exactly STATUS: PASSED or STATUS: FAILED, with findings in Spanish; a batch without that line, a non-zero exit or a timeout counts as an error.",
       "evidence": [
         {
-          "resource": "repo://scripts/review-release-plan.ts#L181-L192",
-          "version": "repo-lines-v1:sha256:2e02e5be2a12f826c3c2c413459670579854b167ce3343c33f63fb511866ab21:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhZjQ2MzVhZWFiNWIxNmM5OTE1MWNmYmMxOTFiMWE2OWVjOTQwNGVmYTU3ZDczODUyNzdmMTllZGIzNmFmMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4NDk1NGZiYjYxOWNlZDA5MGYxODBkMzFmYTQwZmNlNTc2YzRkMTkzZGQ0YzYxMDVkY2Q2OTRkOTdkYTg1MTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzNjA2ZmI5ZDNlMGQ5OGYxMWI2NDk3YTY3ZWZhODAyZDNlOTJiNjA3ZDAzMmM4NzBjOGFkNjEyYWZjNjFhNjQifQ"
+          "resource": "repo://scripts/review-release-plan.ts#L181-L190",
+          "version": "repo-lines-v1:sha256:87cf46a6ee48913ff240924cbe869119ceae308557ec12ed87cf1b550f14cf43:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhZjQ2MzVhZWFiNWIxNmM5OTE1MWNmYmMxOTFiMWE2OWVjOTQwNGVmYTU3ZDczODUyNzdmMTllZGIzNmFmMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5NmUwMDZlNTVhNTAxNTM3MGFlZjFiZDVlMTk5M2FiMjE3YmYxY2E3NTFiN2Q0ZTA4MDRmODNjYzYxMzNhYWQifQ"
         },
         {
-          "resource": "repo://scripts/review-release-plan.ts#L234-L284",
+          "resource": "repo://scripts/review-release-plan.ts#L242-L292",
           "version": "repo-lines-v1:sha256:971ebb23065e63b2e36ec0357da2c067fb3bf62db709916dc63badb172370c69:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiNDc1NzY5N2M3MDUxMTAxMzNhYjNhZmQ5YzJhZjBkMTA1NjkwMGNjNjk0MzhjNTA4NmJhNmE0YzliNzI5ZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkwZmQ4N2MwNjU0ZDBiYmIxZThhNTMyMjcxNmUxYjMzMmFkNTYxYTU4MzFhNGNjZWRkYWQyY2QxYmQ2OWI2NzIifQ"
         },
         {
-          "resource": "repo://scripts/review-release.ts#L297-L324",
+          "resource": "repo://scripts/review-release.ts#L305-L332",
           "version": "repo-lines-v1:sha256:1149396959956966bbb583fc65008b6d11c50704892b61afaab108a2cb3f6a31:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4MzkxNzZlOGUwY2NlNjUzMGFiYmI5Y2RiOWE4OTI1YzA3MmRkNDZmZjE0OTY1MzNjZDM3ZTRmYTE3NjJiNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyZWQ4NjAzMTI1MDAyMDhjZTY1NmUxZmRjMmZhZTBlNjQyMTE1NTA2MDNhYmY3YTMzZTYzYTY0Mjc2YzhmYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwZTMwZWEwYzc5MzkxNjY3NjU1OTAyNWUwYjMxNmI3YWNhOGU3OGIzMmJmZjRiZTI4YTE3Nzk1NTQ0NTE2MTUifQ"
         }
       ]
@@ -117,11 +121,11 @@
       "statement": "Batches run RELEASE_REVIEW_JOBS at a time with a per-batch timeout of RELEASE_REVIEW_TIMEOUT_MINUTES, after which the reviewer gets SIGTERM and then SIGKILL.",
       "evidence": [
         {
-          "resource": "repo://scripts/review-release.ts#L268-L276",
+          "resource": "repo://scripts/review-release.ts#L276-L284",
           "version": "repo-lines-v1:sha256:75245f46f44ec88b871eafa4354fb4f9d9dc101c00090f5a79d8bf799fee0ecf:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTAyZThmOTg5NzFjN2EwZTFlY2FmNzhiYjllZTRiNzAxNWI3NzI1OTZiYjdjODJmMmZkNDNkMjEzZjQ0ZjM3NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDIwNmI4MGU1ZGVmMTZhOWRjZGZjMjYxMTcxOWUxZGE3MjdiMGEzYWRlMTA4Y2ZmOGEyNDA3MGRlNmM0MGU2ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTVjZWRlMTA2ZjdkYzA0NGJiZGJkY2JlYjAzMTUzOGZmNDA5N2U2MzkyZGExZWJmNjU5ZDgzM2IxYTdkNTQ1MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjEyYTdjZWIxZTZhZTM1ZDYwYWE3NmFiYjM1MjAyNWI4MmVjYjBjZjMxZTk4YThiNzkwYzE2M2Y1YWI0NmQ4OSJ9"
         },
         {
-          "resource": "repo://scripts/review-release.ts#L338-L340",
+          "resource": "repo://scripts/review-release.ts#L346-L348",
           "version": "repo-lines-v1:sha256:e884766ad3678f3359be3bcba3a50d50094706547020da222838bdec83150055:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2RlMzhmM2IxNThlNDg4M2U2ZDQyMTdjOGQyMjcyNWNiZTE3NDA2M2JhYjc3NTQ3NDRlYzk0YjYwYWUyNzI1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmFjYmU2ZTllNDY2MWIzMDQxYjM3MWRmYzY2YmRjNzE2Njg3NmUxNmY4ZTNmYzk0NGY3MWMxMGE5NWU2YWMxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWQzMTliZmUwNDU3N2U4ZWM3NzVhMDA5MjNkNGQwODhkODJlY2Y0NTIyNDZhM2U4MWY2YzI4YTY1YjhhZjE2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWQwNWU2YzIzOGZkNTAxYmY4MWYyNDYxYWViMGJhN2U2YzMyYjcxYjVlYmQ2ZDJmYWU3YWI1MThmNjgyNmMzMSJ9"
         }
       ]
@@ -131,52 +135,52 @@
       "statement": "The Markdown report is written outside the repo with the range, model, a summary and each batch's files and answer, and the script exits with 1 when any batch failed or errored.",
       "evidence": [
         {
-          "resource": "repo://scripts/review-release-plan.ts#L285-L324",
+          "resource": "repo://scripts/review-release-plan.ts#L293-L332",
           "version": "repo-lines-v1:sha256:1e3057027a1f3078014277b7367aad4891c9e6b6febd3b437c1ee2a031e8ee28:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNzllYWZjZDk4ZmQwY2ZkYTdlYzZlZTkzMjE2NGYxM2FkYTgwODYxZjliMjUzZjk1ZDI1ZWRjODAzZjg3ZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5ZTQ2ZDcyNjcyNWEwNmNkY2NlNWI3OGY3ZTM4ODQ4NjcwN2FmYmEwYTAzNjZjNGEwNTcwY2ViMGMyOTJmZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://scripts/review-release.ts#L343-L350",
+          "resource": "repo://scripts/review-release.ts#L351-L358",
           "version": "repo-lines-v1:sha256:a661276017773315d2a34d659eb00da0eec7df3e4baf01df1547dd1857f76e02:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQyYjk4YWJjMzNlNTgzYmE3MjMyNmNmNWIzMGI3NDExNzNiNTJlZWI3ZWNlNWFhY2M0ZDgxOWJiMWQ1OTZhYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDk1MTAwOGQ5MjM1ZjRjMDFhYTI0ODkwNWFlYjBhZjNhNzJhNzcwZGQxNzNkMGMyYmJmN2E4ZGY2YjcxNGIyYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
     },
     {
       "id": "claim_b528009fde2849c69cd0370c6699209e",
-      "statement": "parseReviewArgs accepts only --since <ref>, --since=<ref> and --dry-run, ignoring a leading -- and rejecting anything else or a --since without a value.",
+      "statement": "parseReviewArgs accepts only --since <ref>, --head <ref> (each also with =) and --dry-run, defaults --head to origin/main, ignores a leading -- and rejects anything else or a --since or --head without a value.",
       "evidence": [
         {
-          "resource": "repo://scripts/review-release-plan.ts#L194-L217",
-          "version": "repo-lines-v1:sha256:2f61033ef811fecea7fb6b346626fce6a2ea84ade39320c36a6cc5690b2cbbbd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1NGIzNGJmNmZhODc5ZTMyMzEzMTYyODJlNzRiODZmYTkzOGQ2MGMxZjc3NWIyN2ZkZTdlNTI0ZmRjNzg1MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlMWY4YTc4MzY1MWRiMDliYWZkZTBkZTRlZjdjMGQ1YTg2OGUwZWJiMjFkMDY3ZWE3MTAxNTg0YzdlZTZlOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2NzFhYzA3MjZlNTZkZjBmY2M0OGU1ZTlhNDRlZjFhNmYzZjliNmVmNTczZGE0NjU0M2FmZTVlNzQ5Y2JiMjUifQ"
+          "resource": "repo://scripts/review-release-plan.ts#L192-L225",
+          "version": "repo-lines-v1:sha256:7e52000024b5ff9b5da7f606ad0bd63909ade8e0076b0c338a81c866fe7decb6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiZmRhODdlOGQzYzIwOTcwYzdhYmY3MGNlM2FjOTU2M2E4NmUwYzhhZDRjOGNiOTA5ZWE1NmE3NmJiMTY1NWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4MDAzMmZkZGViNzBmMTg0NjBlM2JiZGEyMDRmYjg3ZmVkMmU4ZTQ1N2FkZGFkOGFmZDc2NTA1NGY2NGRhODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2NzFhYzA3MjZlNTZkZjBmY2M0OGU1ZTlhNDRlZjFhNmYzZjliNmVmNTczZGE0NjU0M2FmZTVlNzQ5Y2JiMjUifQ"
         },
         {
-          "resource": "repo://tests/unit/review-release.test.ts#L211-L236",
-          "version": "repo-lines-v1:sha256:7cc3dc1b9b658d3ca94ad4a6fa9c83418ab72f197f3d84160797d2c9e342d21f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5NDMwZmZkMzU2Y2YwMDQ5ZDJkN2JlYzMzYzkwNWFjNzQzNjVjNzExZTNlMDRlZDI1NjA1MTVkZDNmZjAxZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwMzkwNWQyMDdiMjZmYTcwNzM5NWQ2YTY2YTQxMjZmM2Q3YmVlNzcwZjJjOWFhNjRiZjk3MDRhM2MwMTA2ZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwODExYzFlMmQ4ODVmOGIxMzI4YjRkMTNiNDcxOWJiNTM0OWJiNGMyOWRiZTRhMTYwMTk2NWU5NWFiZWVhYWIifQ"
+          "resource": "repo://tests/unit/review-release.test.ts#L211-L255",
+          "version": "repo-lines-v1:sha256:64506f211c5e669bb5b4552013046129a64f73e1e340a6e8d48ea120eda83a8b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5NDMwZmZkMzU2Y2YwMDQ5ZDJkN2JlYzMzYzkwNWFjNzQzNjVjNzExZTNlMDRlZDI1NjA1MTVkZDNmZjAxZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwMzkwNWQyMDdiMjZmYTcwNzM5NWQ2YTY2YTQxMjZmM2Q3YmVlNzcwZjJjOWFhNjRiZjk3MDRhM2MwMTA2ZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwODExYzFlMmQ4ODVmOGIxMzI4YjRkMTNiNDcxOWJiNTM0OWJiNGMyOWRiZTRhMTYwMTk2NWU5NWFiZWVhYWIifQ"
         }
       ]
     },
     {
       "id": "claim_a6bcc48fb60347c0bcda2ad51f0f9ef1",
-      "statement": "Before the batches and again after the summary, pnpm review:release prints warnings that never change its exit code when CHANGELOG.md as it is in origin/main lacks the next version's section, has several unreleased versions, an empty section, leftover «Sin publicar» entries or merged PRs it does not name, and when the readers' news for that version are unapproved, not moved or missing.",
+      "statement": "Before the batches and again after the summary, pnpm review:release prints warnings that never change its exit code when CHANGELOG.md as it is in the reviewed commit lacks the last published release's section or the next version's section, has several unreleased versions, an empty section, leftover «Sin publicar» entries or merged PRs it does not name, and when the readers' news for that version are unapproved, not moved or missing.",
       "evidence": [
         {
-          "resource": "repo://scripts/changelog-plan.ts#L157-L192",
-          "version": "repo-lines-v1:sha256:93bae33ec4a9eec990e64b0bcc1def184d369029930268828aee8ecd5924530b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiNzdmNmI3MThkNmU3YTNlNmRiMzM4YTc0Njg4NTNkMjg1YjQwMTc1ZDJkNjE0MjkzZDc3NzUxZGM2MjYzYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0YjBjMDE0MmYyZTljMGU0MmMzYTUwZDhkODdlMDlhZDcyYjRkN2Y1MzI3MzEyNDAyMDE5ODJlNjg5ODkxOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwMTY2ZDZhZmRkMGQyY2QwNzg2NjU3ZTBjMjc0ZWE0ZDlhYTZkZGU3OTI1NzE5MGVlZWE0OWE0Mzk1ZGNkN2MifQ"
+          "resource": "repo://scripts/changelog-plan.ts#L157-L194",
+          "version": "repo-lines-v1:sha256:76036c709e1c90b52dab40f5d26344d46d3d6a146aacf4f0b1b75996d301af27:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiNzdmNmI3MThkNmU3YTNlNmRiMzM4YTc0Njg4NTNkMjg1YjQwMTc1ZDJkNjE0MjkzZDc3NzUxZGM2MjYzYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0YjBjMDE0MmYyZTljMGU0MmMzYTUwZDhkODdlMDlhZDcyYjRkN2Y1MzI3MzEyNDAyMDE5ODJlNjg5ODkxOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3NmNjMjBkZWJiMDY1N2RmNTgxZDUzN2QwZDJlYzE1NmI5NDM3NzY1MzUyMjkzZTgwMTczNmY2YThmNzE3MGUifQ"
         },
         {
           "resource": "repo://scripts/news-plan.ts#L55-L71",
           "version": "repo-lines-v1:sha256:2fcc8d15e8c540c2d54fa4d6b6d556556c760cfcf0b061d014d8856cff3d8098:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhODU4MDVjYTVjZjQzYTJiNDQ3MmZiMGI3MDE5NWVhNjcxOTNjNmY4OGMyZGE4YjYxMTAxYmY1NTFjZGExNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxYTQ5OTNjMzExYzA2ZDViNzJmZjQxMjZlZDk0OTliMWEzOWI1M2UwYWMxMzU4ZDQyMjRiODY3NTY3YmI2YjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://scripts/review-release.ts#L127-L158",
-          "version": "repo-lines-v1:sha256:035d1e55002bda0c027545a9f9aebf2235ad901664c60771fa9645adecd56988:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNWNiYzdiMjFiNDBlYjE1ZWUyMjU2Y2Y2NjQyZDE5MGMyNWE4MTI4ODJlZjY4ZmZmNTUxNmIxYTRkNDdiNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhYWU1NDc5Yjg2Y2Q3NzkzM2UxMTIxODc3MjVhYzFhZGY2MDA1ZWMzNmIwNjM5NzExZTUwNzUzYTJhNTViNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0ZmRhNWRmM2FlMmE3YjdhMzlhMjM2NTMwZjg0MWVjZDM3MzI2NmVhMGJhYTUyY2IyMjVmNmIyMTlmNTk0N2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5NmE1ZjBjYWRjYTFmOWJmZDY1MWY5OTYzNDA2Y2M1ZmIxZmZiNzdlNTBlYWE4NzdmMzJjMDMwZTcxZmI5ZDMifQ"
+          "resource": "repo://scripts/review-release.ts#L132-L166",
+          "version": "repo-lines-v1:sha256:587c9187e7e6d5b41cadee01c4a91e1454431e231d4cf5086037dea575f24193:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNWNiYzdiMjFiNDBlYjE1ZWUyMjU2Y2Y2NjQyZDE5MGMyNWE4MTI4ODJlZjY4ZmZmNTUxNmIxYTRkNDdiNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhYWU1NDc5Yjg2Y2Q3NzkzM2UxMTIxODc3MjVhYzFhZGY2MDA1ZWMzNmIwNjM5NzExZTUwNzUzYTJhNTViNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0ZmRhNWRmM2FlMmE3YjdhMzlhMjM2NTMwZjg0MWVjZDM3MzI2NmVhMGJhYTUyY2IyMjVmNmIyMTlmNTk0N2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5NmE1ZjBjYWRjYTFmOWJmZDY1MWY5OTYzNDA2Y2M1ZmIxZmZiNzdlNTBlYWE4NzdmMzJjMDMwZTcxZmI5ZDMifQ"
         },
         {
-          "resource": "repo://scripts/review-release.ts#L343-L350",
+          "resource": "repo://scripts/review-release.ts#L351-L358",
           "version": "repo-lines-v1:sha256:a661276017773315d2a34d659eb00da0eec7df3e4baf01df1547dd1857f76e02:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQyYjk4YWJjMzNlNTgzYmE3MjMyNmNmNWIzMGI3NDExNzNiNTJlZWI3ZWNlNWFhY2M0ZDgxOWJiMWQ1OTZhYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDk1MTAwOGQ5MjM1ZjRjMDFhYTI0ODkwNWFlYjBhZjNhNzJhNzcwZGQxNzNkMGMyYmJmN2E4ZGY2YjcxNGIyYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
-          "resource": "repo://tests/unit/changelog.test.ts#L153-L190",
-          "version": "repo-lines-v1:sha256:8d5aa1c2765a6e35233db162a57db8e2f4c345f10ecd3b34fa1ff3798a158ce2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NDlkYzQ3ODk3MzAxOTE4MzRkNzAxMTFhOWJjZjRlM2I2Yjk5ZjVkNDZkNjYxOTY3ODI1MWQwNTZjODk2NzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhYmNmYjU2ZGFhNDllOWY0ZWIzYWU3NzBlY2NhNWM5MzZmYWMxNWU5ODk4NWQyOGM2NjQ0YTEzZWE2ZmU1NGEifQ"
+          "resource": "repo://tests/unit/changelog.test.ts#L155-L198",
+          "version": "repo-lines-v1:sha256:12f8b74d265e009f399b155a7960e20aa745cd3d532f9716b8e84c895442f442:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NDlkYzQ3ODk3MzAxOTE4MzRkNzAxMTFhOWJjZjRlM2I2Yjk5ZjVkNDZkNjYxOTY3ODI1MWQwNTZjODk2NzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhYmNmYjU2ZGFhNDllOWY0ZWIzYWU3NzBlY2NhNWM5MzZmYWMxNWU5ODk4NWQyOGM2NjQ0YTEzZWE2ZmU1NGEifQ"
         }
       ]
     },
@@ -185,18 +189,36 @@
       "statement": "The reviewer's coding standards are AGENTS.md and every Markdown file under docs/agents/ as they are in the reviewed commit, joined into the prompt's coding standards section.",
       "evidence": [
         {
-          "resource": "repo://scripts/review-release-plan.ts#L234-L271",
+          "resource": "repo://scripts/review-release-plan.ts#L242-L279",
           "version": "repo-lines-v1:sha256:2b47d5ea1a77cf12dfbd43ed1ead2f66b85353e55b692e239b6cf7c2e73640a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiNDc1NzY5N2M3MDUxMTAxMzNhYjNhZmQ5YzJhZjBkMTA1NjkwMGNjNjk0MzhjNTA4NmJhNmE0YzliNzI5ZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxNTE2NmM0MzhmYTVhZmM3NmNlMjg2NmVkZDY4NWE5NWIyMjRmZGY4MDFiMTQ3ZTE1OGVhZWNmMDFiODQyMDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3YzAzNzBkZmY1ZjRjNTQwYjQxMjNlNjFhNjEyMzRmZGZkN2YwNmY3NWQ3NGI1YWVlNjY2YzBhMGM0MmUyMTYifQ"
         },
         {
-          "resource": "repo://scripts/review-release.ts#L333-L337",
+          "resource": "repo://scripts/review-release.ts#L341-L345",
           "version": "repo-lines-v1:sha256:56b98f7d0497e715e122e0243013c22d7317448e84e662d3bc9478f5a3022bf9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzkyMzliOGNhMTM0MDM1NjNkZjVmZWEyZmJmMzI1NGRhY2MyYzY0MmQ1ZTA2YzgyOTMzM2I0MGQ5OWMxYjM1NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDE3MDViNjlkYTc5YmVhMWE0OTM2MmM2OTgwN2Y2NTNjOTRlZjAyZWNlOGQ1MDdkMjg1ZmEyYWU2YTEzMjQ0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGM4MjE5NGI4YTVlN2RmYzRhMzM3MzRjNzM5OTZjY2QyNjNjMDY3ZTcwNjc2MWVlYzMyZDhkN2YwNmU5NzJlYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTg4NDc2NmFkMzY3OGYzMzU5YmUzYmNiYTNhNTBkNTAwOTQ3MDY1NDcwMjBkYTIyMjgzOGJkZWM4MzE1MDA1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9748323f747148c692603aa8b5999613",
+      "statement": "Each release goes out from its own release/v<version> branch: release.yml refuses a GITHUB_REF other than refs/heads/release/v<version> and the production environment accepts only release/v*, so the release review runs with --head origin/release/v<version>.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/release.yml#L142-L145",
+          "version": "repo-lines-v1:sha256:63c7435368c55db89e9a379296cc65ba7b83f9cbae0c5003600f03dbb1d1949a:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjc2MjE4MmE2ZWI4ZTE4NGRiMzEwY2QyZmZmYmMwZjRmMTYwNDJjMmI2M2I5NWQxNDgzNGJkMjBlNGIyZWU4NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjEwZjhkNDU4NDVkOWRhM2ExZTI1YmNjNzQ5NmZmYWI4ZDliNGQxMjRkZDc2MjRhMTkzODdmYWNkZjM2ZWZkYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTkxM2EwYjBhMDgyYTBmZTdjZDdkODlhNWFmMTBiNDU2ODU0ODk4NjBmZjQxOTdhZGIxYzMyYmU3ZmUwZDM4MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWZhMmE4MzE4NTJhNzlhZDkzNmY5NTRhZGFmODllYjRjNjJmODgwZDQ1NWM5YTQwYWJjZjY0ODAyODcxYmFjNSJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/release.yml#L66-L74",
+          "version": "repo-lines-v1:sha256:3adeb9b92621baf93ffa87f9385529929bcccac3cd91c8bec1d4a3dc84a32674:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGZhOGQwNTIzOGFkYmVmMDJjMzg0MjZhOGE3NjdkNzFiOWI3ZTIzMzc2ZmMyYWFjYTFjM2FmYmUwYWRkOTY0OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY1NTk3OWNlNzMwMjAzM2U2YjJmZDdkODhmNTM3YTNiOGUwOTFlYTMwNWM4MTFmZmExMjc0YmY1NzY0ZWE1ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTM4OWU0NzJhZDUxMjlmYWViZjQ1YmZiNmI2OTlkOTY2YjViOWNjMDdhMGMzMzE4NzQxMWY3NTI2ZTlkYjczMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmY2YmVmMTNjY2Y4YTBkN2UxNzljY2YzY2JjMmVkZjQ0ZTIzZTdhNmJiMmU0ZjJiMGE2MmZmODExNDgyNGFmYSJ9"
+        },
+        {
+          "resource": "repo://docs/agents/deploys.md#L12-L13",
+          "version": "repo-lines-v1:sha256:add258280d8f96aaf0deaacac7c65362a068d07eaa7dbbc81b474a4630d1b013:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTNmNzNiNWM1Yzc2OGRhNzAwOGU5MDY4ZmI5MmRlZjdlODc4NTIyZDc4YzM4ZjdlZjM1MTJlMmNiOTI4MmQxNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ4MzI2OTk1NmFhZWZmOTNkM2M3MzA5YjgzMmY4MzhiMGViNWQ1MjRhMzliZTMwOGY2ZGI0ZGQzYTYwNzU1NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODYyODM2OGZhZDdlNGIzZTIxODdhNjFmMjY2MTdhNzE3OWI4MzZlMjQxYzEwZWJiZGUxZWE2YjQwYjNmODljNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWUzOGExOGZiYzM0YTE1MGRkY2NjNzZkNmE0Y2ViZjUyZWZkMWIxYjBmYjEzNTJhMzRkZWI2NzNkNmMyYzA4NCJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-25T09:00:32.948Z"
+    "at": "2026-12-30T09:00:23.929Z"
   }
 }

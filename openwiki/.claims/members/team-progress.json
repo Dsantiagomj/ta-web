@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5e20593ebb49393059b121a49aad6a220925bb18daa02b5f6b1c768b2279480e",
+  "pageVersion": "sha256:c30eaa8bd33803bd04a2d5adaebf7e68508fac7dd21c998c74dacafeed65af6d",
   "claims": [
     {
       "id": "claim_f87b7eee4907483298300f02fde004f6",
@@ -26,11 +26,11 @@
     },
     {
       "id": "claim_f83c98d735394e6286316ea1f2737e76",
-      "statement": "readTeamProgress returns every character of the member, default first then by creation, with the requested quests done, reading all characters' progress in one query and counting a non-tombstone quest row whose value is o done.",
+      "statement": "readTeamProgress returns every character of the member, default first then by creation, with the requested quests done, reading all characters' progress in one query and counting a non-tombstone quest row whose value is o done, including quests a character marked apart in one checklist under <checklist ID>:<quest>, each listed once.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/team-progress.ts#L30-L78",
-          "version": "repo-lines-v1:sha256:f0a81560b6a331dc50861960d781487af895f2c7520b16ea0901b766483e48bb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmMzkwN2I5OWI4ZjliMzliODlhN2QwOWFkMWI2NzAwMGQ2OTU1MjE3MDA1ZjUxODIwMjU4MzE4YWY5MmE2ODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyYjJmZDE3ZTQ3Y2ViZjZmZGVlODJmZDlkMzk4NjIwMGJjYmVkNWYzZjFhODVjMmRhYTc4YmEzMWVhYjRhZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/members/team-progress.ts#L30-L84",
+          "version": "repo-lines-v1:sha256:ee18798bfc3fcb677a5c573e5758e8de86693df59e0185980d745dd71399f677:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmMzkwN2I5OWI4ZjliMzliODlhN2QwOWFkMWI2NzAwMGQ2OTU1MjE3MDA1ZjUxODIwMjU4MzE4YWY5MmE2ODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyYjJmZDE3ZTQ3Y2ViZjZmZGVlODJmZDlkMzk4NjIwMGJjYmVkNWYzZjFhODVjMmRhYTc4YmEzMWVhYjRhZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -39,12 +39,16 @@
       "statement": "Marks for another character are written through POST /api/progress with that character's profile, which enforces canWriteProfile; there is no separate team write endpoint.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/team-island.ts#L82-L101",
-          "version": "repo-lines-v1:sha256:c813f774c768ea68267dc5351279850dc0a9b25bdc541d2dff2293d8ffb5a94a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiZDBjOWM4Y2Y3NDQwZmExZjNmM2ViZGNjNTM5NmRiZGM5NDViN2IzYjUyOTlmNTgxOWMxNzJkMzVlY2EzZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjNDVjNTgyMjY5NTk0YjIxNTdhMjgyNTY3M2E3MzdkYmE0YjQ5MmQ5MGNiYTJmMjI0MDY1NDUxM2I2M2VhODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyM2JkZjU2MGMyM2Q4YjZjYjYzYWNlZjY0MWQyZGY4YmJjYzhiZTk2Nzk5ZmFjNDQ5NTMxN2VkZjA1Mzk4M2MifQ"
+          "resource": "repo://src/components/game/team-progress.ts#L117-L123",
+          "version": "repo-lines-v1:sha256:9a040a9862de875a8b4277d77c182ea7f02143002e13f0f9cd783cfc3f21e717:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWE4ZDNlMTFjY2RiODNmNWI0MGZhMTIzOWNmMTIxMGMzMDJiYWZiZTE0ZmQxZWE1ZTk5OTY3N2I5YzI1ZTc4ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjk5N2YyNzNmY2ViYzFhZjIxMmY4MzA1YmExODczZGFiMzI5Y2NlMjlmYjNjNWVhMDc2NDlmMWZmMTk1NzZiNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjQ3ZWQwMDk5NjJlYTc1YmYwZjk4ZDM3YWFhMDI2MWNhMTI4YmMzM2IwNWJkNzRiYzVlZjI2MTNjMDFiYjA1MCJ9"
+        },
+        {
+          "resource": "repo://src/components/game/team-progress.ts#L42-L53",
+          "version": "repo-lines-v1:sha256:f69759c4c33f06a2203a97659f37540ddd53934e6cffd28f32805a791335be81:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4ZDFhNGNkMjVkN2FhYWViYTVlYTJlYzY5YmYxNmMzZGIxMTZmM2ViNWFhYjBiOWY2ZjgwM2Y3OWI3MDcwZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmNDJjMThhOGYzNzMwNzQ3NTVjNjg3NzFlZTY1YmY0Y2JmOGY5Y2VmZGQ3ZTkyYTZhNzg2OTk3NGQ1NWIzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczYWZlNTM4MGUxOTg4MGZiOTU5M2RhN2YyMThjMzVlNjg4ODA3MGViNTllOTQ5Y2YxNmQzOTBjOTU0MmQzMTUifQ"
         },
         {
           "resource": "repo://src/lib/members/team-progress.ts#L1-L3",
-          "version": "repo-lines-v1:sha256:8eb1caaf1dba202043041d857acf0f7d98c90dcae40d2e3949e126d8382b2464:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzIyYmIzNjljNzJkNmY5NTMxZDNlNzdlNzhiMDc5YjI4ZjAwOGJhNWFmNWMwMGQwYmNmODY3YTM4OTc3N2RkMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmQxYTY0NjliMDhhNTk0ZDgzODAwNmFlYTFkYzY1OTAwZDVlNTU3OTQzZWNiNzBkNDVjNTEzN2FiOTgzOWU5NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjNmMDE4MWVhMmM3ZTM5NTEwYTEyYzdlNTI5MWI1N2Y3NDViN2FhMTZmY2I2YTAzZWY3YjFhNzQ2MGExODAwYiJ9"
+          "version": "repo-lines-v1:sha256:8eb1caaf1dba202043041d857acf0f7d98c90dcae40d2e3949e126d8382b2464:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzIyYmIzNjljNzJkNmY5NTMxZDNlNzdlNzhiMDc5YjI4ZjAwOGJhNWFmNWMwMGQwYmNmODY3YTM4OTc3N2RkMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmQxYTY0NjliMDhhNTk0ZDgzODAwNmFlYTFkYzY1OTAwZDVlNTU3OTQzZWNiNzBkNDVjNTEzN2FiOTgzOWU5NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2MwMmY0YzliMDUxZTJhNDA3ZDliY2Y0NDkzMjFmOWQ4MWE2OTkyYTFhM2I1NWQyNmZlNjk1Mzk1MzdjM2NiNiJ9"
         }
       ]
     },
@@ -54,51 +58,67 @@
       "evidence": [
         {
           "resource": "repo://src/components/game/team-island.ts#L1-L15",
-          "version": "repo-lines-v1:sha256:33110c1f0fe36e68ac04da1b429bcb3536631ec571c14d5f2b2d61656cd31aec:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMGQ3NDY2NTlhNmMzMTE3OTNjOWVhOTg1MjYwMGNmMmUzNmUyOTA1NjU1MGIyZDRjNzY0NzU4YzI3NTRjMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiMmM2MDVjYmUwMjNlODFjMmU4YjllNzk5MTY2OGI4ZjBiMTk3ZmIzZmE3OTA2YmIyOWQ1MjRkMGIwMjEyNjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2YTJmMDNmOTFhZWI4ZTExN2MzNjdjM2ZmZGU5MmRjZDE3Y2YyZGE1NDY2YjNjYmNjMGEzNTA3Y2M4NTcyN2UifQ"
+          "version": "repo-lines-v1:sha256:55dadd8d9584cc49d709b7cd9402d38bfc15d4d10d480aa324b8e2a1584af5a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMGQ3NDY2NTlhNmMzMTE3OTNjOWVhOTg1MjYwMGNmMmUzNmUyOTA1NjU1MGIyZDRjNzY0NzU4YzI3NTRjMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5ZTRiOGJmMWVhZWFmYjg5MmQ3OWMwMGY4NzkxMzdjNTQxNmYyZTM1N2VmYWM5ZWE3NjkyMWZhMGEwMDdhNDgifQ"
         },
         {
-          "resource": "repo://src/components/game/team-island.ts#L540-L541",
-          "version": "repo-lines-v1:sha256:5d3b4c976591286aec2ff866e387d3d37e746c32715b7d1242dc59d1c94d5023:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjIzZmNmODg5MWY3YjAwZjRhOWE5YjhjMjhmMWNlNDIzMTcxYjg2ZjQwN2EzN2JlMDMyNjdkMmU3NjZhY2IwYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTVhNmQ0ZDljYjdhMWVjZjNkYWQ1NzQ0OGU5ZDZiYWE1M2RkYzA4YWIwZjUxNGIxNjE4MWViZmFlMDQ5NjY2NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTdkODYzMmU1NGU5Mjk4YWJiOTU4NzI3ZTJkNTE0MDhhYmFmMTM2NjAzNTM3OTEwMTQwYWJmNjViMzBhYjYxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTA5MzFhNTFhYjViZjE1ZTZhZjZmMmIwY2JhYjVkMDc4MGMzNDA5YTgyMmNhMGQ2MjViNjgzZGYxNGRlMzJiOSJ9"
+          "resource": "repo://src/components/game/team-island.ts#L210-L218",
+          "version": "repo-lines-v1:sha256:8180f680e54d4ff0f738a568ff6ed3af9035d0d9b3f2035201058d98ecc33faf:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjIzZmNmODg5MWY3YjAwZjRhOWE5YjhjMjhmMWNlNDIzMTcxYjg2ZjQwN2EzN2JlMDMyNjdkMmU3NjZhY2IwYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzMxZGYxYjViY2I1YzBhZDgxOWFmNzg2ZGY3NWVhZDFhN2NiYzA4YWIxZWVmZDNkYmU5MWU2YTRmY2QwZDE1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzZlMTEwZmJlZGUzMmMxY2NmZmYwOWFkN2JkOGVhMzZlY2QzNDhkYzQyOGU4ZGI4ZmQ1NzY3ODQ5NWViNDQ0MiJ9"
         },
         {
           "resource": "repo://src/components/site/use-account-start.ts#L14-L15",
-          "version": "repo-lines-v1:sha256:73e6ba8ca82a8677d5af8c7e0f2b472a76b6e0e3da229842af04b3b9a84e620c:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWEzOWE2MzdmZThiNjcwZTM5NWY0OGE5YjAxYTQ0NmFiZTlkNDEyNWM4ZDkxYzhjMDI5MDQxZDA0ZWY5NGNlZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNThkMTA3ZjZiYTdhNzgyZjA4ODc1ZDM2YjcwYjJmOGRjYzQ1ZTBhMTM1YzRiODg3OTQ0ODZhOTYyMWQ1YjdiOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDhjYTViMzVjNzY3MTdhYzVkYmFkZTEwNDE5MDg1ZmZlNjY2ODEwYTNlYTJlMjAzMzU2NjQyY2FhMmExZDAzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTk1OWJmYjA0MDVhMTJhYzAyMTcyYWY0OWI0Zjg3OTM0YjQwOTdkZTRkNWU0MjE2MDk5NTlmYzdjZGVlOWQxNyJ9"
+          "version": "repo-lines-v1:sha256:0bbf3dab89e0b1884863356b1c9c2ae03305aaab70d6153b49164f85312ad3f8:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2FjMzZhMjhkZmU0ZDc2M2MyODMyMWExYmVhNzM3MWQ0MTk1Y2UxYWEwMzZlNDI5MTMzZDRiZjBiNDYzMThlYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTJkZDc0OTQzZTllYWIyZDU3ODRkOWFjMTdhZWU2ZTM5YWE0M2NlM2U0YjQ2NjliZGI3ZjA5Y2FjZDdiNGFkMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTgyZjMxZjk0MDA4ZjVhZWRlODAzZDYxMzc5YTdkYTk0MGRjNDE4MDQ3N2M2ZDliOTNmZWE2M2UyYTM5MjQ2MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTk1OWJmYjA0MDVhMTJhYzAyMTcyYWY0OWI0Zjg3OTM0YjQwOTdkZTRkNWU0MjE2MDk5NTlmYzdjZGVlOWQxNyJ9"
         },
         {
-          "resource": "repo://src/components/site/use-account-start.ts#L52-L60",
-          "version": "repo-lines-v1:sha256:41af59bc0f9046cc2810c7edddacc90004f1b583ca8f3b971bcf40192d7760ed:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzBjMWYxODhmMTQyZWQ3YTgyNDY4MGIyMDcxNzJjNTUxOWJjNjE0YTQ4ZmRhN2NmMTY3ZWRiOGRkZjc5OTU2YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWY4MjRmMTA5N2M1ZmQzNzQwZTE0ODMyYWY5Zjg5Y2I3OGRmNTA0YTY2NmY5YjA0MDIyNjcwZjMyY2NmNDczYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTc3YjNhOGVhZTk5MzViN2JlZDdlODIzNWNlZjgzMTFkODg5MjJkMjYyZTBmOTE2YzZhZTM2Nzg3Y2ZiNjA4ZSJ9"
+          "resource": "repo://src/components/site/use-account-start.ts#L63-L71",
+          "version": "repo-lines-v1:sha256:0e5897460832999fad5d592fc7c68284866a4161a8b182d512980bdce214052e:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGZjOTM0MDViZjk5YWRjN2JjZmY0ODgzMWJlOWU1NGNhMWYzZGU2ZDVjMDBkYjExOGRkNTlhZTdlNmM4NTE1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M2OTUyNzM3MTVmOTVlYWI2ZGM4NTI4MGRlMTA3Y2JkMWUyNDhjZDY1MDZlMmVkNDRkOGNlYzJiNjBlNGM1OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjk2MDdlNTlmMGNhMGQwZGRlOGYzNzQ4YTE4YWQ4NGMzMzA1MzdlZjJkNDU4MDY0NWI4ZWMwNzYyZTQ1ZWU0MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTQwMWNiNWM2NTRhMDU5ZmU2OGYxMzQ1ZDQ4NDExYmI0ZjZjOTVmZTAyYWEzNGJjMjNmYzg2NzJjZDE5ZGM1YiJ9"
         }
       ]
     },
     {
       "id": "claim_c84a65567a824f159ff7279861f99692",
-      "statement": "The team island adds a per-character row under the quest guide's done control in its end card, and on achievement and Dofus quest lists a per-character summary, a filter and per-row faces that open a menu to mark per character or for everyone.",
+      "statement": "On a quest guide the team island runs «¿Con quién juegas?», with the faces beside the header's action buttons, a team row under the done button and the mates on the route map; on an achievement page it hands the page's own island what each character did through setWholeTeam; and row faces open a menu to mark per character or for everyone.",
       "evidence": [
         {
+          "resource": "repo://src/components/game/guide-who.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:e82abaea5bd090b6da4ab56ca4528ead41b7f331d40814cb104aeb0e5529f49d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2MmRiYzU3NTllZTlkYjViY2ZhMjNlZDJkM2Q4MTY3OTk1Zjk0YWUxZDRlMTE5MWYxZTkwZGEyZTI3NzI3MmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxZDgzOTgxNmMwYjQ4ODk3NzdhZGUxNTQ5NmE5Y2UxY2RmZjY2OWMwNWY5M2ZjZmMzNjU0YTU2ZWQzNWM0ZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1NTM3YzdmZTE3NzEyY2NkYjM2N2ZiZTZlNjZiNjA1MTUzNzU1ZDU4MzA2OTk3ODg4ZmVkNTBhZDNiYzc4ZTgifQ"
+        },
+        {
+          "resource": "repo://src/components/game/quest-team.ts#L1-L54",
+          "version": "repo-lines-v1:sha256:9c69987c2a58795bf1e6dab9487a65e7f18071032d5538ca30e88bd8e76b2bc5:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiYWU4NTUzNTgxNjNmOTQ1MjM3MjA1ZmUxYzAyODBmYWJjYTJhYTM3ZjhlZDkyN2M1MGU5NmYyMTk0YWVjM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
           "resource": "repo://src/components/game/team-island.ts#L1-L52",
-          "version": "repo-lines-v1:sha256:a4e1d4b4342c5277ca1c991523a1fed8aa120602c8be013aff3a853adfa5deb1:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMGQ3NDY2NTlhNmMzMTE3OTNjOWVhOTg1MjYwMGNmMmUzNmUyOTA1NjU1MGIyZDRjNzY0NzU4YzI3NTRjMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5MGVkMTUzOTkxN2I0OWM3MGJkYTQ0ODllNTUyYjc5OTY0NTQwNWVkYzczNzk1ZTE1MjhjNDQ2YmFjM2M0MGIifQ"
+          "version": "repo-lines-v1:sha256:74197146347e0f758bed36a46d511f3f76f2c7c36d3012030ca855f0e0f91635:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMGQ3NDY2NTlhNmMzMTE3OTNjOWVhOTg1MjYwMGNmMmUzNmUyOTA1NjU1MGIyZDRjNzY0NzU4YzI3NTRjMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhNzA3MDY0M2MwODkwOThkYzRlN2ZiNTc5NzAyY2Q1MjBiNjlmNGVhNTZhZTMzMDY2MTRhYjk2YzBiYzcxNDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhYjZlNzhlY2Q0ZjMwNjFiYjg3YTA1NDVjNGU0NTczYzZkODdiOTM0NzU3NzEyMGIyM2YwOTlhYzNhZjQyNzkifQ"
         },
         {
-          "resource": "repo://src/components/game/team-island.ts#L346-L361",
-          "version": "repo-lines-v1:sha256:454c7a4f6f77c8ec25b6171dfcdca05424f04b0c1c2ead5243ca6bdd9577d5c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhOGQzMDZiNzJjY2MzOWRmYWYzYzg2ODY1Yjg2OGE1YmM3Yjg3YjAxZWYxNzhiYzdlNDMzODAwZWUyYjQ4MzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3NmJiMWNlZDQ2ODM5MWRmMTY4ZjAzMzE1ZDc0ZmViMDU3NDVkYjZiZjllMGMxNDc1OTRlODgyMjU4Nzk2NGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5Yzk1ZjhmZDM5ZGE5OTU1NjY5NzkwN2NkYjc5YWQwMDNkMmNiNmZjMmM3MjQ1Yjk1YTIyOWFmNGMwOWFmM2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4NjRkN2MxY2MzMjRmMmEyNjJiMmU4YmNjNjU4YmI1NDQwNWI3MmRmNzNmOTU5ZjIzOTdlZDhhNDcwZGRkM2EifQ"
+          "resource": "repo://src/components/game/team-island.ts#L196-L218",
+          "version": "repo-lines-v1:sha256:522c8b17d55d025ade2e2322b9b8b2442297b7f6a694d58a6f8ad6f5f6447d9b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZGZiYmY0NTFhZmI1OTQyYjEyMzAyNzVkMmRiYjYwNjUzYTk1MmQ2MmFlNzYwYzE3MWI2MjJmOWFmOGVjMzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1YzY3YzZkMmQxMDVkNTQ1ZjkyYTU2YTNhMDdiNGYyYmQwZTc2Mzk5ODdlMmQ5MDBjNWJmMmZjZjRkZWVmYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2ZTExMGZiZWRlMzJjMWNjZmZmMDlhZDdiZDhlYTM2ZWNkMzQ4ZGM0MjhlOGRiOGZkNTc2Nzg0OTVlYjQ0NDIifQ"
         },
         {
-          "resource": "repo://src/components/game/team-strings.ts#L1-L38",
-          "version": "repo-lines-v1:sha256:f5f772fb8dc2646c8e5c60bcb9e1d47afb42a431a9ddd942d0e52b88a839f84a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1NjdmMTA5YjEzODMwMWM3YmIzNjBlNTQxY2JjZmFhNmY3MjkyYmY4NmM5MGY3N2EyNmQxNzc4N2QyMmNlMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/components/game/team-strings.ts#L1-L21",
+          "version": "repo-lines-v1:sha256:a933124d06179ba938063893119e2a31a378dcfcaee996028cf1a1b8cd839078:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1NjdmMTA5YjEzODMwMWM3YmIzNjBlNTQxY2JjZmFhNmY3MjkyYmY4NmM5MGY3N2EyNmQxNzc4N2QyMmNlMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_89162941fac2448aaadfee91b8b6886c",
-      "statement": "The island loads the page's quests from /api/equipo in chunks of 200, removes its marks if the load fails, reloads when the page or the active character changes, and repaints through a followProgress view of the browser progress and on character changes.",
+      "statement": "teamProgress loads the page's quests from /api/equipo in chunks of 200 through loadTeam, reports lost when the load fails so the island removes its marks, reloads when the page's quests or the active character change, and repaints through a followProgress view of the browser progress and on character changes.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/team-island.ts#L103-L134",
-          "version": "repo-lines-v1:sha256:9d90399be3631b5a5d0fb1da55c28c07c5bd336afdad42075df0065057946919:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1OTJlZmJlMmFiNjAxOWMyMGFjNjE2MzgzN2UzZTAzNTBjNDBlMGM0YmFiMjA2YTgxNDI4NGQyM2FlMzcyMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNjdkZmQ4NDFhMGMyNGZhMzVlYjhlYmRkMTlhYWIwNDk2Yzg2MGFkMWI3ZGM1MWI4Y2Q1YzZmOTU1NzkwZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjZTQ3YWM4NTQzMzQ4NDk2ZjkzMWFmZDFhMzgyYzY2MDNiZWIwOTgwNjQ1YzcxNzI0ZGJhNTUzMmMzMDA5ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkZmFiNzk5MTU2MmEwOGZkMThmY2RhMzlkZjI4MzU2MzJiMDg5ZWM0ZTZjNTc0ZDVlYWFiNmM2NWEyOTUwNTAifQ"
+          "resource": "repo://src/components/game/team-island.ts#L210-L218",
+          "version": "repo-lines-v1:sha256:8180f680e54d4ff0f738a568ff6ed3af9035d0d9b3f2035201058d98ecc33faf:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjIzZmNmODg5MWY3YjAwZjRhOWE5YjhjMjhmMWNlNDIzMTcxYjg2ZjQwN2EzN2JlMDMyNjdkMmU3NjZhY2IwYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzMxZGYxYjViY2I1YzBhZDgxOWFmNzg2ZGY3NWVhZDFhN2NiYzA4YWIxZWVmZDNkYmU5MWU2YTRmY2QwZDE1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzZlMTEwZmJlZGUzMmMxY2NmZmYwOWFkN2JkOGVhMzZlY2QzNDhkYzQyOGU4ZGI4ZmQ1NzY3ODQ5NWViNDQ0MiJ9"
         },
         {
-          "resource": "repo://src/components/game/team-island.ts#L557-L633",
-          "version": "repo-lines-v1:sha256:382cf2358e31db2391aacc2b5bd631de9da594c67379813487a87cac013cecc0:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2NmMxZGE1ZmY5YzlmMmY4NTk5MDg2ODBmZTAyYzU1ZjFkZmE0ODc2Y2NjM2U5ZTcyNDY4MzM0YzZiNGVlNjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://src/components/game/team-load.ts#L1-L25",
+          "version": "repo-lines-v1:sha256:4e08cda963434b9d8406110cb7594160fcafffba4ea1a7d8b0a135faf2fde307:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlNjgyNWIyZGU0OTY2NTRhYjA2MGZlYTk3YmUwM2U2YWYwMTQ3YjVkOTkyY2M0YjBmZWM1NmRhNmU1MTA1ZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/game/team-progress.ts#L172-L216",
+          "version": "repo-lines-v1:sha256:eb8f0f30fc2842ab92a816d22736c7c2d7abf33efe04e0553819989f14c070f7:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0MDdlOGNlMDFiNWM4YWE0MGQyNGFmMzI1YjgxYzE0MWMzMDYxMWQ4OTAyMTczYzljZDZhNzE4MjBjNDliZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2YmViN2Q2NTZhZDJlZTZlYzYzZjNmNGQ5NTIxZWJmNWE3ODVmMmNkZjhmNzU2NTc1OTE0MjhlNDIxZTkxYWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmZjgxOWQ5ZTVhZmYyODk3MWE2MzBiZDZmOTAyNTdlZTdhNjdkMzU5NDAxOWZmZDk0YzEwYWYxMDg2MjA2NmIifQ"
+        },
+        {
+          "resource": "repo://src/components/game/team-progress.ts#L84-L98",
+          "version": "repo-lines-v1:sha256:0138294aad00a088b6e2b64a92ab8be4db8494cb85aca7caedcf5132bb03eef4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3MmQwM2Q0YWJjOTZiMzgyZTAwYzU1MzdjZDhmYWVlYmM2YzhmMDFlNmQyOTg3YzNjMzFmNDQyMzQ2M2ViMzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiMjgyNjNhMWE0MDY4OTRiY2RiZTg1NDE5Nzk1NTI5N2QzOGE0OWY4MTQ5OGQ2Y2JmZjZmNDJhYTcyZjA1NDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4OGQwOGE1NjM0YWZlY2FkYzgwZjEwZWU3YTZmZjlkOWQzNGU5MmY1ZWIyNDIzODgwNDA1NmJhNzQ2ZDNiMjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3NWJkYWJmMmQzNzQxMDA2ZjdiOTlkYzFkMDA1YTRjOTZkNjQ1YjZlM2E5NzQ1M2U3ODg1ZDlmNmNkYzhhZDkifQ"
         }
       ]
     },
@@ -107,12 +127,12 @@
       "statement": "Team changes are optimistic: each character gets its own POST, failed characters are reverted with a read-only or retry message, and success shows a toast with an undo that sends the reverse change; a request counter discards loads that started before the change.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/team-island.ts#L150-L154",
-          "version": "repo-lines-v1:sha256:3455c284de706cd41df36ee54e29c9761fafed6c66d4e2773bb8a72c8515ae47:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmE0ZmY5YmExMzUzNGE5ZTc5NmNlZjQ3YjI0Mzg2N2ZlNzM1MDcyZDFkZmQ2MzBmM2VkNWM5ZDViOTA3Y2Q5ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGM2Nzc5NTYyM2E4YjdkMDg4YWFjYmU0ZDMzNzFjMmE3NzQ4NzA4NWE2N2NkYjMyYjUwMmE2ZWEzYjNkM2E1NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmQyYjc1ZmYxZTRiMzBiNjU0MmEyNGQ1YzBlYzY1ZGFhNzUxNjRkYmI2MTMwYjAyMDlmNWI3ZTI2YWFkMTQ1YSJ9"
+          "resource": "repo://src/components/game/team-progress.ts#L125-L167",
+          "version": "repo-lines-v1:sha256:c50edfc657ef26378a54c580be710282cb49c12c2ab47662ebfa101adcf91c8f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmMmEyZjk5NmYwOGU2ODBiZDI5MjEzNWE2ZmE0OTc4YmRhMjZlNjAyZDg0ZjMzY2IxZDU5NDc3NWQ0MzA0YjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3NGNiNGVhZDVhZDNkNDQ4YzljMjZjNzljODEzMjVmOWI3MjFjMDFhYzJmMjliMzhmODhmZmQxNDE5YzZjNzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiNDM1NjkwN2Y1MmZhYjhlNzFlZjdjZDk5OTg5MGIzYjVmNGUxODA0MzE1NGU2NTJkYTMzYjk1ZWI4NGE3YmEifQ"
         },
         {
-          "resource": "repo://src/components/game/team-island.ts#L171-L215",
-          "version": "repo-lines-v1:sha256:526fad7db1c6caa993f75e73a5b87c1205f1663b4f4cc6c439611395ab3155c5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4OTNiMmFlODEzMzg3MTI2NTlkNmU1MDE3YmQ2M2IyNzk2NTUzNGRiODcyMjNiY2Y2YjY2Zjc1YTY1MDA3NjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxZjUwMzliN2UxNTBmNjRhNDg1MzVmYzg1NzBlODEzMjg2NGQwMDRlMzgzNzQ1NTJlYTAyM2IwZWYwOGEwNzAifQ"
+          "resource": "repo://src/components/game/team-progress.ts#L193-L196",
+          "version": "repo-lines-v1:sha256:b29f149e5a89e5e025a9289b75d42063e0112f2e12745cbd8a27d4fa7a8b809e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGU1N2U2NjU0NWQ2N2IzMjUzZTJiZGRkZTMyMjVhNTJlMGEyYWE5MjU3Njc3NGI4ZjUxNjFjYTc1YzE3YTA1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGZmZDRmYzEwM2ZiMGQxMjQ4ZDNlYjRlNzQ4MWNjMTQyZTMzYWVmMjZiNjI0ZGQ4MmJmMDRjNWIzYzc4MGY0ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTUyNjUzMjUxNWY1MjkwNmE3MGQxNzQzZGY2M2U0YWQ1ZThlYzJmODExMDJhYjY0NzJkMjE4YTY0YWQ2N2VjYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDM3NTkzNzEyNzM5Njk2Mjg3YTdkYTY0ZDAwYjljNmIzZjFjYjE4MGJiMDAxYTMzN2VmMDc3YTNiNTVmMTBhNCJ9"
         }
       ]
     },
@@ -121,16 +141,16 @@
       "statement": "Rows and the guide's done control carry a quest mark that is one quest, alternatives (any counts) or joint quests (all required); the team island decides done and what each click marks or unmarks with the shared isMarkDone and markChange rules.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/team-island.ts#L143-L148",
-          "version": "repo-lines-v1:sha256:56efd20690e27c783b0f802d88882aae5f3ec39347ed375e537180c9cdcdaefe:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmFjMmJjMWM4YjAzNTg2OTg5ZTY0MGZjNDFjZjBkMGZhODBlMGVmNzk1NTA1MWFkOTU3ZDBlYzAzMzc5YThjNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2IyODI2M2ExYTQwNjg5NGJjZGJlODU0MTk3OTU1Mjk3ZDM4YTQ5ZjgxNDk4ZDZjYmZmNmY0MmFhNzJmMDU0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDc2NzUxNWI0OTJmMjU0OWQ5ZGVmOThkODNmYmE0OGRmMmZiZTlkNzVmYWMwZDJmOGIzOTIwZTRiM2IwMGMzZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTc1YmRhYmYyZDM3NDEwMDZmN2I5OWRjMWQwMDVhNGM5NmQ2NDViNmUzYTk3NDUzZTc4ODVkOWY2Y2RjOGFkOSJ9"
+          "resource": "repo://src/components/game/team-progress.ts#L170-L170",
+          "version": "repo-lines-v1:sha256:66973b306e3cc83188ca85cdcbfa8c75cabd0bed8c263bc64ddf365a393ce489:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjY5NzNiMzA2ZTNjYzgzMTg4Y2E4NWNkY2JmYThjNzVjYWJkMGJlZDhjMjYzYmM2NGRkZjM2NWEzOTNjZTQ4OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjY5NzNiMzA2ZTNjYzgzMTg4Y2E4NWNkY2JmYThjNzVjYWJkMGJlZDhjMjYzYmM2NGRkZjM2NWEzOTNjZTQ4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTIwNzc0YWIzMDVkMDg0ZWMwZmQ3ZDNjMDc5ZGQ4ZmI4M2U2NjgwZDEwY2M0MTA1MmI3MzUzMzY3ZjQ2OWE3YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODA5NTEzZjI0MzdlNWU4NWQxZjc5NjgzYmRlNzNlNDcyYjhiYjVlYThlYmRlNGU3NmM2Nzc0NDcwOGY3Yzg3MSJ9"
         },
         {
-          "resource": "repo://src/components/game/team-island.ts#L217-L224",
-          "version": "repo-lines-v1:sha256:1dfc1b91f4214bf224b91ffa1eca570eacee0785e8918ff2f0c724c349ac3032:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjgxNTE2OTM4YmQ5MzBlZDA2OTI3MmIzYzE3NjNjYjA3ZTIyNmM4MTAyMjViMGZlMWFmOGNkMTQxMDk1Yjc1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGJmMzlhODcyMzY3MGViMGExYWZiYTEzNmExOTBhMzcyNzM3NmMyYmZkMDExZjBmZWEyMTM1NzU1YjRmOGQ2MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDhhMzRkYjdhZWRhM2Q1ZmYyMjMxMjZkODE0NjUyNjg0M2E5M2ZmMTQzNzY3MDg2N2Y4NDVlNGVmM2YwMGFlNCJ9"
+          "resource": "repo://src/components/game/team-progress.ts#L96-L98",
+          "version": "repo-lines-v1:sha256:e1aac6ddf41e1b6e1c94d9c9329405a8db393bc3034000c4b4df86fab42f869d:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTMwZmJiZmJkZmVmODE4NzMzODk3ZGRlZjkyZDYwMGE0NDU4MzdmNzgyNjRiYTUzZTc5ZjJjYmY1NTU3ODdhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2IyODI2M2ExYTQwNjg5NGJjZGJlODU0MTk3OTU1Mjk3ZDM4YTQ5ZjgxNDk4ZDZjYmZmNmY0MmFhNzJmMDU0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmFiMDJmY2FjZGE1YTFhYTBmOTNjOGJiNzdhZTNiM2MxMzkxMzE0YTg0MWJjZTkxY2IzNzA4NjE0Mjk0ZGIyNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTc1YmRhYmYyZDM3NDEwMDZmN2I5OWRjMWQwMDVhNGM5NmQ2NDViNmUzYTk3NDUzZTc4ODVkOWY2Y2RjOGFkOSJ9"
         },
         {
           "resource": "repo://src/lib/checklists/progress/quest-mark.ts#L1-L40",
-          "version": "repo-lines-v1:sha256:1a565705e9392d179f4293d754dc9c8126f45597d420b0b8e696318797bec7e0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1NzY2YTYwODJiMzMyOTJhY2Q5YmIyODVmNGFkYzFlZDBiZDZkODc4OTNkYzJjZTk2Mjc5NzcyZTZjZWI5ODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:f124c10abec6687461f4861b1a3d877dc2933a7fbf3d7b3502e7b069ef49d684:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3NGRkMGVhMWQ5YWIxYjU0N2NmNzljNDhlYzQ5MmNiOTE4ZGQxN2EwZmMyZGUwNDY0NGVjMGMzMGMxMjI5NGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3NmZiNjdlN2IyZjE5NDU5OTlkMDJkNzQ2NzAwYjhkOWIyYzYxOTA4NzYxYzY2YjYzOGU1Yzc1MTc0OTcyYzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhNWMzODJjZjA4NTQyOWQ1OTlmNTk2ZGQwOTg4NjQxNzg4NzRkMDk4NDdhYjcyZDcxYzYzOWYzYzFhZTEyM2YifQ"
         }
       ]
     },
@@ -139,14 +159,50 @@
       "statement": "The team island sends each character's progress write through pushEntries with keepalive so navigating away right after a click does not cut it.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/team-island.ts#L90-L101",
-          "version": "repo-lines-v1:sha256:927e2efcdc923d924ab5cfb348d87c67c6834fd04a08d385a9ea885767909eca:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiZWJlNmFkMGNiOTUyN2NlM2QyNDhiZDljOTlhZGMyZjY1OTRmMWEzYTVhZjU4ZmE3M2ViZGY4OWI1OGJlYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmNTYwMzhlMjMxZjUzZjdjZmEzM2RmMDU3YjNkOTU5NTBhYmFlZDYyOTkwYzllMWE1MTA0NjVhMGMwYThiYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyM2JkZjU2MGMyM2Q4YjZjYjYzYWNlZjY0MWQyZGY4YmJjYzhiZTk2Nzk5ZmFjNDQ5NTMxN2VkZjA1Mzk4M2MifQ"
+          "resource": "repo://src/components/game/team-progress.ts#L42-L53",
+          "version": "repo-lines-v1:sha256:f69759c4c33f06a2203a97659f37540ddd53934e6cffd28f32805a791335be81:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4ZDFhNGNkMjVkN2FhYWViYTVlYTJlYzY5YmYxNmMzZGIxMTZmM2ViNWFhYjBiOWY2ZjgwM2Y3OWI3MDcwZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmNDJjMThhOGYzNzMwNzQ3NTVjNjg3NzFlZTY1YmY0Y2JmOGY5Y2VmZGQ3ZTkyYTZhNzg2OTk3NGQ1NWIzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczYWZlNTM4MGUxOTg4MGZiOTU5M2RhN2YyMThjMzVlNjg4ODA3MGViNTllOTQ5Y2YxNmQzOTBjOTU0MmQzMTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c15a46ca20674d2ea58e175c74633655",
+      "statement": "GET /api/equipo/checklists takes 1 to 8 distinct character ids in p, is Premium-only through memberRoute with the shared limit, leaves out other accounts' characters silently, and returns for each own character the checklists it started with percentage and, until finished, the next step's number, name and place, computed with posterProgress over the published models.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/api/equipo/checklists/route.ts#L1-L16",
+          "version": "repo-lines-v1:sha256:e97ed88903ab09849bb21362043a030f573289a41942bd925a2d8d6452fd1e1b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyYjk3YjY0N2JkM2RmZjc1MjQ4NTJmYzk2YTQ1MThhNDU5ZDQ5NGFkOTFmMmZhMWE0ZTYwNjMxZTU3MDFiZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/team-checklists.ts#L1-L79",
+          "version": "repo-lines-v1:sha256:7f4c3fc51093cf7af9b8239b52728d6c965735d78f2fb346b91ac2fff4f0ab6f:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwZDg5MDkwY2MxZDVlMWIzN2NiODI4NDI0MGM5MzE0MjY5OTYwZDg3OGZlYjE0NDA3ZmRkNDk4NjI5NGVhYmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_96d5b27d6c3f46bd80a0293fcc7250c2",
+      "statement": "teamProgress is the shared core for what each character did and how to mark for them, used by the team island and the Dofus guide pages, and teamParty decides whether a page plays with the active character or with every character on a multi-account server picked as a team.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/dofus/path-progress.ts#L15-L16",
+          "version": "repo-lines-v1:sha256:684646ac6ad9430e2a4b0411b08347f9658105a052cf1f952caeafb35f5a456e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzVlNmQ2OWYyZjVjMDI4NDdkMzJiNzJlZWUwMTE3MmNhYWI3OGJiNzQ4YWViYTA5ZjJlMTMwNzQ2ODU4YTM2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTE4Nzc0Yjg2YmIyY2MzMzlkY2YyZTQ3ZjY3NTQzMjU1MmRhZjU0NzM2NThiYjYyMjljZDE4MTZhY2E0YmU3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzdlYjIxYTIwZThiMjAxNDVhMTA1ZWQwOTc0ZmI0ODMyOTJjM2FlN2NiYzIwMTZiNzFhZjVmZDBiMjRlYjc5YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTdhZTVjMGQ5YThiNjE1YTdkNzQwNGJlOTUxYTQ3ZDJiNjAyMzJiMjM0NzlkODVhZGZmNzM0MWRlYWQyMzViZSJ9"
+        },
+        {
+          "resource": "repo://src/components/game/team-party.ts#L1-L37",
+          "version": "repo-lines-v1:sha256:a1c40d0814aeffda17231d52a668d317ab7a577a363cc7ed56fb9b4e8db7d485:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5ZGY4MTI1N2MzMjg4MmI2MjM3NmNiNDAzYmRkNzYxMzMyNWExNTUyN2E4YjVjN2U3ZWVlMDM2MTkwN2NjYjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/game/team-progress.ts#L1-L8",
+          "version": "repo-lines-v1:sha256:0a2729b336b5593ac07630c296b75abf26332a2d52971b5c8e2b71c68d03e7bd:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzJlMzI3MWQxOTk5ZGRlNzhhOGUxY2EyNTE3NGNkOGI1MWRhOTk5YzlmOWUyNmE5MzQ4NjhmMDkwMDU2YzRmNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2IyYzYwNWNiZTAyM2U4MWMyZThiOWU3OTkxNjY4YjhmMGIxOTdmYjNmYTc5MDZiYjI5ZDUyNGQwYjAyMTI2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTkwYjAyYzA5OGJkZDk0MjUyZWZjZTZhODc5ZmQ5ZjljZmUxZjBhYTlhNzMwNGVhM2FmZmZmNWY0OWQzNjk2YSJ9"
+        },
+        {
+          "resource": "repo://src/lib/checklists/progress/team-pick.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:8a6f103ba1d7622a47c2ac3b154769a3eb35edd28537faf39f4f03f94e4fc059:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhZTEzMTMxOTdlMmUzYzY4MzVjZmFiMDEyMGYyNDkwNjcwZWIwZGJjZjVlYTQ3ZTI4ZmM5NjA4NmI1NjUyZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-24T11:00:20.272Z"
+    "at": "2026-12-30T09:00:23.929Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:fc27dd1367546e60e92e95181a6fbd2ee6159b8b3d1d1b5190bc009476ba498f",
+  "pageVersion": "sha256:183e37a0a33795fd0b2de4cace7dfc85080d2c2dff26510c151812f3389cb113",
   "claims": [
     {
       "id": "claim_0afb31c62a2144dbb3f099027e579f1d",
@@ -46,15 +46,15 @@
     },
     {
       "id": "claim_794736f3efe14240a61226a219bbc946",
-      "statement": "changedPaths ignores updatedAt and createdAt and descends one level into groups named in ownOnly, and a derived function turns an own change shared when a value another page reads from it changes, such as the first body image of a quest guide.",
+      "statement": "changedPaths ignores updatedAt and createdAt and descends one level into groups named in ownOnly, and a derived function turns an own change shared when a value another page reads from it changes, such as the first body image or the background of a quest guide.",
       "evidence": [
         {
           "resource": "repo://src/collections/public-change.ts#L36-L50",
           "version": "repo-lines-v1:sha256:48a78fa6ce06273e33d7fac6d802408cfd27a22ddf50093a0e5d2882fc640c7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3OWMxZTk0N2U1YTVkYzIwMmQ0MGZmZDE3NmFkOGI2OWM3M2JhMDQ2YTAwZGM3MTU5NTkwY2QzYTE2YjAxZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5ODk1MmE1ZjhjOWM2NmRjODk4M2NkNTA3YjIzYTViZGIzMGUzODc2NDA1NGM1MTZhOTY2NThlMjhmM2JhNTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwYmI0MDRiMTEzMzE5NTg0YjYyMzk3YWYxNjg3ZDI0MmZmNTNmNThiNDhjMmY4ZDRhMDhkOGYyN2Q3NzI2MzQifQ"
         },
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L177-L181",
-          "version": "repo-lines-v1:sha256:7a2fd39534956879aa9532d7c245691463e2ac6d89aa5a00c3e789081b250486:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjQ5MjUzNzM0MDkwNjQzN2I2NzkxNDcwM2NlMWFiNDc3NzFhM2JmZTZjYWJlNGI2YzNmZDcxNDZiNzM2N2Q3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGY0ZWQwYzdjMGJmNjkwYjVkZmMzZDFlMWYyMGQzYjkyMzIzMmEwODcyOTFjZmU3ZmU5YjUyMjBiYmQ4ZGUxNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzE3MTI2OTM2MzI4Y2FmMzVmNDBiMDEwZTc5MDNjM2U2ZGI5ODkxMWJlNDEyNWY1YjE5MGViM2Y3MGVkZTU1NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGI2OGUxNjYyYzljYzg0NWYxNjAxMWViNTcyMDU2YzE0ZDA0MTZmOWUxZTA4NDZhMTRiMDFiMWM1N2VlMjFhMSJ9"
+          "resource": "repo://src/collections/revalidate-guides.ts#L179-L187",
+          "version": "repo-lines-v1:sha256:34777a3a04977601e48c24ec6c3b4764aaa0c77418ccc5ab4f96b57e0a92b426:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2ZjNDBmOWM2NmNhZGZiYmVhMjZhMjNjNDMzOTM1ZGQxODg1NzQyN2EwN2UwYTk1MjRmNWM0NzI4MGMyNTQxNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDE3YzAwNDc1YjgxODQzOTgyZTc4MzczMjFkOTYxMzRjZDU0ODI2Y2UxNTY1ODgwZjIxMWZhYzRiMmQxNTIyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzE3MTI2OTM2MzI4Y2FmMzVmNDBiMDEwZTc5MDNjM2U2ZGI5ODkxMWJlNDEyNWY1YjE5MGViM2Y3MGVkZTU1NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2JjNWRlNmVjMzFlMWIyNjc5YmI5Y2I3Y2UyNGFlNmRlMzg3ZmIwOTZjYzIxM2E2YTkxYmNlMTI4NzI4ZDE4OCJ9"
         }
       ]
     },
@@ -77,12 +77,12 @@
       "statement": "pagesShowingGuide finds the guide of the previous quest in the same DofusDB achievement, the guides of quests that require the guide's quest or share its achievement row, and the achievement pages whose quest rows hold the quest or a requiring quest or whose prerequisites link the guide.",
       "evidence": [
         {
-          "resource": "repo://src/collections/revalidate-dependents.ts#L81-L162",
-          "version": "repo-lines-v1:sha256:ae67ffc21fb71789eb2e3b62c68f0ded288a4a2b20e5fcd12e3e98341d185552:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2ZjBjZDU2OTNkNzVmM2VhOGQ3YjJiZjIyZjVmNmM5MmE0NzliYTlkYjJkZTA2ODgyZTExNjQyNTEzYjM2MjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4OWIwNjhiZTdlOGM4OGI0ZWYxMWRiNDJkOTllMWJkNjg0YzMwMjhhMjBlODk5YjM4NjU3NDNjMWQyNzg1ZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkNmI1NzkwN2EyZTE1ODU4NjYzOTVmNDJkM2JhYmRjY2RhOWQwMzFkMjg4NzhiMTFmZmU0NWU4MjIyOTViYjcifQ"
+          "resource": "repo://src/collections/revalidate-dependents.ts#L91-L172",
+          "version": "repo-lines-v1:sha256:5953ae55559b1819ab484794a867208e7f481ddc5c103ed49ca6be82c24fb40b:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0ZDg1ZTY2ZmYxNmM4OWUyNTMzNWJkN2FlYjA0MmNlZDk1MThlNDVkMWI0ZDMyMDExMmY0YjFjMTY0MjI5YzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkYTM5NDFiNDk4NGU2Y2FjNjlmZmQ1N2VjNzBiODQ4NWU1ZjNmOWUzZDE4YjA3NDY2ZjIwNmI0ZWE2ODM0ODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzMzRkZDg4ZjhmOTJiYThjNDU3ZDc3NzUwZTU4YjYxZjA5MDM4NWM0Y2RiYTEyN2RkODUxOTk3Y2IwM2MxMWUifQ"
         },
         {
           "resource": "repo://tests/integration/cache-dependents.test.ts#L115-L139",
-          "version": "repo-lines-v1:sha256:5dbbecd87d06eb5ceef4935ef99bf8484890845e92270c7afde16d76720836f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjNTM1N2MzMGRmMWJhNTEzYWMzZTE3ZjBkNDNlYzY0NjI1Njk0OGFmYjFjZmM4ZDM1YWEwNmJmNzdjZjI1NzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkYTMwMWUyNzA2YTIwNzY1OWZjZjdjOWMyMmJiOWVjMmJiYmU4ZTZkYTFjNmVlZTk0YzdiMjVjYzhmODRlYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyYTNkYzhkNDA1NTg4OWRmYTlkNTk3MzFlMTFiYzIwNTU1NWVlMDc1ODg5ZmQzMjMxODQxYjUyMWJlZTMxYzIifQ"
+          "version": "repo-lines-v1:sha256:5dbbecd87d06eb5ceef4935ef99bf8484890845e92270c7afde16d76720836f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjNTM1N2MzMGRmMWJhNTEzYWMzZTE3ZjBkNDNlYzY0NjI1Njk0OGFmYjFjZmM4ZDM1YWEwNmJmNzdjZjI1NzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkYTMwMWUyNzA2YTIwNzY1OWZjZjdjOWMyMmJiOWVjMmJiYmU4ZTZkYTFjNmVlZTk0YzdiMjVjYzhmODRlYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4NmU2NDY0NWY3MWJlZmFkY2RjMWE4ZDA0MjYzNmU3N2JiYzVlODdmZmU4ZDY3YjYxNmQ0MjZiMmQ5Yzc2MWUifQ"
         }
       ]
     },
@@ -102,19 +102,19 @@
     },
     {
       "id": "claim_7d202f1f39744675a2a212371c101b62",
-      "statement": "An achievement page's shared change expires its metalogro's pages and its quests' guides, and a metalogro looks up its pages and their guides only when _status, name or slug changed.",
+      "statement": "An achievement page's shared change expires its metalogro's pages, its quests' guides and the guides that close each achievement of its metalogro, and a metalogro looks up its pages and their guides only when _status, name or slug changed.",
       "evidence": [
         {
-          "resource": "repo://src/collections/revalidate-dependents.ts#L164-L193",
-          "version": "repo-lines-v1:sha256:f598c5fee522ccd6a8d9850262268aef4ac85c634dc28f25488eb2cafb9082cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwZmE5YzEwNTRkODI1ODdhOTEyMTA5MGJkMmYwNTRlY2U2MzM1Nzc5ZThiNGMxZmVjZjFiOGRjMjJlOGQxYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjNWNmNTliMjNiMzBhZGZjZjU3MjAwMTBmN2Y3YWFlMzE0ODFkMWEzOTVhNmVmZDFjZWZlMjA4YmJiYzUxNWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/collections/revalidate-dependents.ts#L128-L208",
+          "version": "repo-lines-v1:sha256:510786fe445e5dfaa5bddd09d985715b36a53f4efbb49b039118b514838f5044:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjZDcxY2Q1OTFiMzY3MjhjZWE3NzFhZTg5NDMwMTJhNzE5YzgwZjBlNmFhN2MxNmU4ZTk0MmRlMmQzZmIwMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkNzhmM2IyZTc0MTg4ODI5NTcwYzU5ZGQ1MzI1OWM0MzE4ZjBmZDM5ODc1YzdhOTQ5YmJjMDhiOWMwNmM1N2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L289-L304",
-          "version": "repo-lines-v1:sha256:8f13140ca4ffe97443c3b04ce5f5dad918d607845e26ecd01757ff9968060a43:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4ZjY0M2I4OGI3YzRkOTZlYjFkNTM3MDYzMDk1YzJkYmRjMWJmZjY4OGExNWYxNzQ1OTc3N2FiMDkzNmNiYjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMjYxMzRjOWFhMGMwOTg5ZGYxMTFhMTVjNGRmNDYwODQ5NDVlMGI1YTJmNjIyZWY5YjRhNzZjMjVmNTMxZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiNzY1ZTRlNDY4N2QzYTg4NjQ3OWM2ZjM1ZWZjMTY0ZWFjNTdiYzljZTg2OTcxMWE4Nzc1YmRhZjRkNjM1YjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5ZjQ5ZjFkMjNhZGIyYzc5MGQ1YWQ5ZTk1Njg1ODU5MGU3Y2M4ZjQ2MzgwYTgxYTE5OGE5YzcxOTMwZWVlZGYifQ"
+          "resource": "repo://src/collections/revalidate-guides.ts#L285-L300",
+          "version": "repo-lines-v1:sha256:4d5adc84eb7232d88fde8873bc3571ed041f9031c74421e8337872e4c2d0d39e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4M2YzYTNlZWU5MWJhNGQ2Y2M0YzA1MzFhYTRmNmNlNTc4NmYxNDMyNDUwOWNhNTQwNGIyNzJjNTAxMzg5OGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2MzdjNGM4Y2RmNGY5YWI1YWQzMWIxYmJkZWEyMzg4ZWZmOTBiNmViNDYyN2I0YWVhYTNiZTg3NWFiZGE4OTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1ZWQwNjlmZGFhNjY5YTE1NjA1OWI1MjI2YTExODcyMTI0OGRkNDRlY2UzOTNlMzA0N2ViMGU1ZTYwN2Q5NTgifQ"
         },
         {
-          "resource": "repo://tests/integration/cache-dependents.test.ts#L155-L188",
-          "version": "repo-lines-v1:sha256:d30634e77e02f7fad62eaeda64b61421251cb1b5ad17f646b2fb040f9d6f1c21:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhNGQ5ZTM0ZjE3MTE1OGYxY2Y5MTgwZDRiNDE2YzMzYTE0NmI4ZTM2NjVjMjM5NDJjOTg0NDA1MTQ0ZTNkODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhZDE3OGNjMzZiMmMyZDRiNmY5ZmY1OWY0Nzk0M2UzNDJhMzY3ZmU5YzVlMGY3Y2ExMzc1ZjA1NzM2MzZkZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://tests/integration/cache-dependents.test.ts#L155-L189",
+          "version": "repo-lines-v1:sha256:fd8a8fa8aa85dde31bb6340ac5a000aab917a653b1f054ac06e318bcf1a4eeab:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhNGQ5ZTM0ZjE3MTE1OGYxY2Y5MTgwZDRiNDE2YzMzYTE0NmI4ZTM2NjVjMjM5NDJjOTg0NDA1MTQ0ZTNkODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhZDE3OGNjMzZiMmMyZDRiNmY5ZmY1OWY0Nzk0M2UzNDJhMzY3ZmU5YzVlMGY3Y2ExMzc1ZjA1NzM2MzZkZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -503,10 +503,24 @@
           "version": "repo-lines-v1:sha256:bd2a089290926fcf2d4deb87834a8889b1b9c87f7e2443f29d28fdc29810ddd8:eyJzZWxlY3RlZExpbmVDb3VudCI6ODksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmNTM3MTUzOGFlZWZmOWFmM2MzNmRjOGIwYmFkZWFhMGRmNDdmMjRiYjExNjQ1ZTRlZWMwZTY1NTI5OWM4NjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0Mzg1OTdjMzZmZGRjNGQwMTUyNDMwYTllNmY3ZmE5YWM1OTU3OTBjMGYwNzE1ZDVlYzk3NDc1ODJiYjI5NDQifQ"
         }
       ]
+    },
+    {
+      "id": "claim_dc96cd6e8d5f42a5823bb407c69a9ed2",
+      "statement": "revalidateGameData, run by a panel user's Torre correction and by the game data refresh, also expires the Almanax tag, which marks the Almanax days and Torre's corrections to each offering's item.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/revalidate-guides.ts#L107-L117",
+          "version": "repo-lines-v1:sha256:54b9ad569f01c9c53878a3ff08e5d21f3201641dda573715e6e9d9c8c620cce3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzZjUyODFkNTBmMjAwZmIyMDhhOWQ5Nzc2ZGNiZWM3ZWU5OTZiYTFiOWRmMzU5ZjcwMGZmZWM1MmI1MWNiYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2Y2ZiYmEwZjEyNmQ5MDVjZjg5MDgzNmI5NzNlMDViZjMzMmY3MmM3NmExNjUyZjBiMTI4ZjIwNDE4NWZiNWEifQ"
+        },
+        {
+          "resource": "repo://src/lib/almanax/cache.ts#L1-L4",
+          "version": "repo-lines-v1:sha256:d6b7b5a71d114e6cb625618beea1efedfb44352df131175104922444eed29844:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjQ5NzBhNmY2OTU4YTRiNGZhMTEzMjI1M2ViYTdhMTk0MDQzMjdjZjU4MmQ5MjgyMzhhY2MwMmMwMTIyYWFmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTllMjE4MTEwNTk0MjVhZmNiMzg1Y2NjZjQwOTM2MGEzNmViYWZhMTE2MjJmNGUyNGQ1NThlNmVkMzE3YWVlMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-29T09:00:17.992Z"
+    "at": "2026-12-30T09:00:23.929Z"
   }
 }

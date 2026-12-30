@@ -4,6 +4,8 @@ title: Media storage
 description: How Payload uploads go to Cloudflare R2 or to local disk, why the S3 settings are all-or-nothing, how public CDN URLs are built, and why the app never resizes images on request.
 tags: [media, storage, cloudflare-r2, s3, images]
 sources:
+  - id: openwiki-source-61649d53b4e160cccf493c3d
+    resource: repo://docs/agents/media-analytics-ads.md
   - id: openwiki-source-50a18d054b596a7ed0eeffb0
     resource: repo://next.config.ts
   - id: openwiki-source-2ee21185abc5673b03ea1b3c
@@ -18,6 +20,8 @@ sources:
     resource: repo://scripts/old-game-images.ts
   - id: openwiki-source-b8d2cb44b5c8224f8b87d0ce
     resource: repo://scripts/seed-e2e.ts
+  - id: openwiki-source-be63b47a28a2e8db31b2a5e2
+    resource: repo://src/app/(frontend)/metalogros/%5B%5B...ruta%5D%5D/page.tsx
   - id: openwiki-source-153285322f1fa0bfb7572570
     resource: repo://src/collections/delete-guard.ts
   - id: openwiki-source-d58a4d3cf178bb2fa2e94831
@@ -32,6 +36,8 @@ sources:
     resource: repo://src/lib/dofusdb/old-game-images.ts
   - id: openwiki-source-09ec39f59a9916ea0a2bf2d6
     resource: repo://src/lib/guides/page.ts
+  - id: openwiki-source-7b5c191d267f6b1d8e9a9b0a
+    resource: repo://src/lib/media/base-url.ts
   - id: openwiki-source-238961e68d3c736e4d4da44e
     resource: repo://src/lib/media/file-redirect.ts
   - id: openwiki-source-8dfc57c57c9b90054e3c47fe
@@ -74,10 +80,10 @@ sources:
     resource: repo://tests/unit/media-storage.test.ts
   - id: openwiki-source-6a2de9393b334cd05466e8f0
     resource: repo://tests/unit/public-image-headers.test.ts
-generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Media storage
@@ -111,20 +117,22 @@ The plugin always runs with `alwaysInsertFields: true`. It adds its columns (for
 
 Without `MEDIA_BASE_URL`, file URLs go through Payload (`/api/media/file/...`), which applies collection access before streaming.
 
-With `MEDIA_BASE_URL` (the bucket's CDN domain), the plugin config for `media` sets:
+With `MEDIA_BASE_URL` (the bucket's CDN domain; set in production and, since 2026-12-29, in dev, which reads the same bucket with a read-only token), the plugin config for `media` sets:
 
 - `disablePayloadAccessControl: true`, so Payload does not proxy file downloads;
 - `generateFileURL`, which calls `mediaFileUrl(baseUrl, prefix, filename)`.
 
 `mediaFileUrl` joins the base URL, an optional prefix and the filename, dropping empty parts and URL-encoding each path segment while keeping `/` separators, so names with spaces or accents still produce valid URLs. Media is publicly readable anyway (see [Collections and access](../cms/collections.md)), so bypassing Payload for file bytes does not expose anything new.
 
-Old `/api/media/file/<name>` addresses keep working once `MEDIA_BASE_URL` is set, although `storage-s3` stops serving that route: pages still held by the CDN and outside links ask for them. The Next proxy (`src/proxy.ts`) answers a `GET` or `HEAD` there with a 301 to the same file on the CDN domain, built by `mediaFileRedirect` (`src/lib/media/file-redirect.ts`), so neither Payload nor the database sees the request. The redirect drops the query string, strips trailing slashes from the base URL, decodes the name once and re-encodes each segment, so spaces and accents are encoded exactly once. It is exact because no `media` record has a prefix: the bucket key is the file name. It returns `null`, letting the request through to Payload, without `MEDIA_BASE_URL`, for any other path (including `/api/media/file/` with no name) and for a malformed encoding. Other methods are never redirected, so the panel keeps uploading and deleting through Payload's API. The module does not import `storage.ts`, keeping the S3 SDK out of the proxy. `tests/unit/media-file-redirect.test.ts` covers the function and the proxy's answer.
+Old `/api/media/file/<name>` addresses keep working once `MEDIA_BASE_URL` is set, although `storage-s3` stops serving that route: pages still held by the CDN and outside links ask for them. The Next proxy (`src/proxy.ts`) answers a `GET` or `HEAD` there with a 301 to the same file on the CDN domain, built by `mediaFileRedirect` (`src/lib/media/file-redirect.ts`), so neither Payload nor the database sees the request. The redirect drops the query string, reads the base URL through `mediaBaseUrl` (trailing slashes stripped), decodes the name once and re-encodes each segment, so spaces and accents are encoded exactly once. It is exact because no `media` record has a prefix: the bucket key is the file name. It returns `null`, letting the request through to Payload, without `MEDIA_BASE_URL`, for any other path (including `/api/media/file/` with no name) and for a malformed encoding. Other methods are never redirected, so the panel keeps uploading and deleting through Payload's API. The module does not import `storage.ts`, keeping the S3 SDK out of the proxy.
+
+`mediaBaseUrl(env)` (`src/lib/media/base-url.ts`) is that trimmed domain, or an empty string where it is not set (local and tests). It does not import `storage.ts` either, so server components that only draw pass it on without pulling in the S3 SDK: the quest route and the achievement map (`slug-page.tsx`, `AchievementView.tsx`), the metalogros index, the game pages (`/juegos/<juego>`, with `/juegos` appended) and `/sistema` build file URLs from it. `tests/unit/media-file-redirect.test.ts` covers the function and the proxy's answer.
 
 ## Browser and CDN caching
 
 Every media file response carries `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` (`MEDIA_CACHE_CONTROL`, set by `modifyResponseHeaders` on the `media` upload config in `src/collections/Media.ts`): a day in the browser and in Railway's CDN, which respects `max-age`, and a week more served stale while it refreshes. Without it every visit asked the web for every image again and the web read it from R2, the bulk of Railway's outbound traffic. It is not `immutable`: `pnpm media:sizes` rewrites the same files, and a new file always gets another name.
 
-The static images in `public/img` (the mode eggs, the game art, the home art) get the same header through `headers: publicImageHeaders` in `next.config.ts` (`src/lib/site/public-image-headers.ts`, source `/img/:path*`), because Next serves `public/` with `max-age=0` and the CDN would not keep them. They are not `immutable` either: their names carry no hash and a deploy can change them.
+The static images in `public/img` (the mode eggs, the game art, the home art) get the same header through `headers: publicImageHeaders` in `next.config.ts` (`src/lib/site/public-image-headers.ts`, source `/img/:path*`), because Next serves `public/` with `max-age=0` and the CDN would not keep them. They are not `immutable` either: their names carry no hash. That is why a changed drawing gets a new file name: under the old one, a visitor who already has it keeps seeing the old picture for a day or more.
 
 ## Image sizes: generated on upload, never on request
 

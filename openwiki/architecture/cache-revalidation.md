@@ -26,6 +26,8 @@ sources:
     resource: repo://src/globals/Ads.ts
   - id: openwiki-source-2dcb4ef15a24888e2bf6e8b3
     resource: repo://src/instrumentation.ts
+  - id: openwiki-source-99f6c9296aff47489c0b72ec
+    resource: repo://src/lib/almanax/cache.ts
   - id: openwiki-source-7ee5f67e4729f9c954d220a0
     resource: repo://src/lib/deploy/liveness.ts
   - id: openwiki-source-5b8e10db0e9c77418822b1a4
@@ -60,10 +62,10 @@ sources:
     resource: repo://tests/unit/shared-read.test.ts
   - id: openwiki-source-5db8a19b61baf85b34ca8da2
     resource: repo://tests/unit/stale-pages-notice.test.ts
-generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Cache revalidation on publish
@@ -92,14 +94,14 @@ Public pages are stored once and served from cache (ISR plus `unstable_cache`, s
 - `own`: every changed field is listed in the collection's `ownOnly` (fields only the document's own page shows). The `own` callback expires that page's `docTag` and the sitemap.
 - `shared`: publishing, unpublishing, or a change to any field not in `ownOnly`. A field nobody listed counts as shared, so a new field never leaves a stale page; it stays shared until someone checks that only its own page renders it.
 
-`changedPaths` compares top-level keys, ignoring `updatedAt` and `createdAt`, and goes one level into groups named in `ownOnly` (`summary.rewardKamas`), so a group can mix own and shared fields. `derived` covers an own field that another page reads part of: a quest guide's body is own, but its first image is the card of the previous guide's «Siguiente misión», so a change of that image turns the change shared (`DERIVED_PATH`).
+`changedPaths` compares top-level keys, ignoring `updatedAt` and `createdAt`, and goes one level into groups named in `ownOnly` (`summary.rewardKamas`), so a group can mix own and shared fields. `derived` covers an own field that another page reads part of: a quest guide's body is own, but its first image and its `background` are the card and landscape of the previous guide's «Siguiente misión», so a change of either turns the change shared (`DERIVED_PATH`).
 
 ## Finding the pages that show a document
 
 For a shared change the collection's `shared` callback looks up which pages show the document (`src/collections/revalidate-dependents.ts`) and expires their `docTag`s:
 
 - `pagesShowingGuide` (quest guide): the guide itself, the guide of the quest just before it in its DofusDB achievement (its «Siguiente misión» card), the guides of quests that require it, the guides of the other quests in the same achievement row (`questsInSameRow`: when one guide explains a whole row the game asks for together, those guides read it through `readSharedQuests`), the achievement pages whose quest rows contain its quest or a quest that requires it, and the achievement pages that link the guide in their prerequisites.
-- `pagesShowingAchievementPage`: the guides of its quests (breadcrumb and «Misión 2 de 3») and every achievement page of its metalogro (the group list).
+- `pagesShowingAchievementPage`: the guides of its quests (breadcrumb and «Misión 2 de 3»), the guides that close each achievement of its metalogro (`closingQuests`, the last quest row of each page, whose ending shows the next achievement with its landscape) and every achievement page of its metalogro (the chain and the next achievement at the end of each page).
 - `pagesShowingGroup` (metalogro): its achievement pages and the guides of their quests, looked up only when `_status`, `name` or `slug` changed.
 
 Dofus guides and checklists are few and read a lot, so a shared change expires their `dataTag` as a whole instead of tracing them. A checklist's `kind`, `soulsQuest` and `soulOverrides` count as shared because the other checklists with «Almas para el Ocre» read them from the souls checklist; a change limited to those and to the checklist's own fields expires every checklist's data but not the Dofus guides' data or the lists (`CHECKLIST_SOUL_FIELDS`). A change to a field the lists read (`GUIDE_LIST_FIELDS`, `ACHIEVEMENT_LIST_FIELDS`, `DOFUS_LIST_FIELDS`, `CHECKLIST_LIST_FIELDS`, `PAGE_LIST_FIELDS`, always including `_status`) also expires the collection list tags.
@@ -111,14 +113,14 @@ The lookups run with `payload.find` without passing `req`, so they run outside t
 | Collection | Own-only change | Shared change |
 | --- | --- | --- |
 | `quest-guides` | its page and the sitemap | its page, the pages from `pagesShowingGuide`, the data of every Dofus guide and checklist, the sitemap; list tags when a list field changed |
-| `achievement-pages` | its page and the sitemap | its page, its metalogro's pages, its quests' guides, Dofus guide and checklist data, the sitemap; list tags when a list field changed |
+| `achievement-pages` | its page and the sitemap | its page, its metalogro's pages, its quests' guides and the guides closing its metalogro's achievements, Dofus guide and checklist data, the sitemap; list tags when a list field changed |
 | `achievement-groups` | (no own fields) | its pages and their guides when name, slug or status changed; the achievement and guide list tags and the sitemap always |
 | `dofus-guides` | its page and the sitemap | the data of every Dofus guide and checklist, the sitemap; Dofus guide and checklist lists when a list field changed |
 | `checklists` | its page, the sitemap and the poster tag | the data of every checklist, the poster tag and the sitemap; Dofus guide data unless only checklist-read fields changed; the checklist lists when a list field changed |
 | `pages` | its page and the sitemap | the old and new slugs' pages, every standalone page's data, the sitemap; the page lists when a list field changed |
 | `class-pages`, `dungeon-pages` | (no own fields) | the section pages menu tag |
 
-Collections without this classification keep whole-tag expiry: changing or deleting a `media` file expires every guide, achievement page, Dofus guide, checklist and standalone page (a new upload shows nowhere yet, so it expires nothing); a Torre correction saved in the panel and the «Traer ahora» refresh expire all game-data pages through `revalidateGameData`; redirects and site copy expire their own tags, and the «Publicidad» global expires `ADS_TAG` (`ads`) through `revalidateAds` (see [Advertising](../operations/advertising.md)).
+Collections without this classification keep whole-tag expiry: changing or deleting a `media` file expires every guide, achievement page, Dofus guide, checklist and standalone page (a new upload shows nowhere yet, so it expires nothing); a Torre correction saved in the panel and the «Traer ahora» refresh expire all game-data pages, the Almanax included (`ALMANAX_TAG` in `src/lib/almanax/cache.ts`), through `revalidateGameData`; redirects and site copy expire their own tags, and the «Publicidad» global expires `ADS_TAG` (`ads`) through `revalidateAds` (see [Advertising](../operations/advertising.md)).
 
 Every expiry goes through `expire(tag)`, which calls `revalidateTag(tag, { expire: 0 })` and ignores only Next's «static generation store missing» invariant, raised when a script or a test writes outside a Next request. When the tag is one of `SLUG_LOOKUP_TAGS` (the lists the address lookup reads), `expire` also drops the proxy's in-memory slug snapshot with `dropSlugSnapshot` (see [Request pipeline](request-pipeline.md)). Writes made outside the server cannot expire anything and show within the one-day data cache or when the web service restarts. In that case `expire` records it with `noteStalePages` (`src/lib/site/stale-pages.ts`), and every script that writes public content calls `noticeStalePagesOnExit` (`scripts/stale-pages-notice.ts`) before starting Payload, so it prints at exit that the pages already cached still show the old content; `tests/unit/stale-pages-notice.test.ts` fails if a new script forgets it.
 

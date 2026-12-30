@@ -190,6 +190,20 @@ sources:
     resource: repo://src/migrations/20261229_013004_almanax_days.ts
   - id: openwiki-source-a45ce1a76c4b71c5aa6ca86e
     resource: repo://src/migrations/20261229_120000_legal_texts_almanax.ts
+  - id: openwiki-source-584df5e5929fc62719591165
+    resource: repo://src/migrations/20261229_121139_home_texts.ts
+  - id: openwiki-source-fa7ad6653b01b45d45302c47
+    resource: repo://src/migrations/20261229_154939_guide_route_data.ts
+  - id: openwiki-source-a5f82f74ef1897744f3fc56f
+    resource: repo://src/migrations/20261229_163542_subarea_positions.ts
+  - id: openwiki-source-cf23813fb89d0f36f0f9c748
+    resource: repo://src/migrations/20261229_173000_legal_texts_almanax_row.ts
+  - id: openwiki-source-d05a83b51c482303f1ba8818
+    resource: repo://src/migrations/20261229_210000_legal_texts_shared_until.ts
+  - id: openwiki-source-1d4bde51661e450c2ba693ad
+    resource: repo://src/migrations/20261229_221733_index_checklists_lead.ts
+  - id: openwiki-source-ea7c4ad526c9ee835c7a1899
+    resource: repo://src/migrations/20261230_020000_legal_texts_dofus_way.ts
   - id: openwiki-source-c306fbe28866186a2df852b4
     resource: repo://src/migrations/index.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
@@ -216,10 +230,10 @@ sources:
     resource: repo://tests/unit/railway-config.test.ts
   - id: openwiki-source-3cc3bac17c893a0f803fb3a1
     resource: repo://tests/unit/wait-for-database.test.ts
-generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Database and migrations
@@ -288,7 +302,7 @@ This means E2E and CI exercise the same path as production: an empty database pl
 
 ## Migrations
 
-Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`). Payload also writes a `.json` snapshot of the schema next to each new migration, but it only reads the newest one to compute the next diff, so the repository keeps only that one: `pnpm migrate:create` (`scripts/create-migration.ts`) runs `payload migrate:create` and then `pruneMigrationSnapshots` (`scripts/migration-snapshots.ts`) deletes every older snapshot. `tests/unit/migration-snapshots.test.ts` fails with more than one snapshot (two branches that each created a migration: the second drops its own, rebases and creates it again), and `tests/integration/migration-snapshot.test.ts` runs the same Drizzle Kit diff as `migrate:create` between the snapshot and the code's schema and expects it to be empty. There are one hundred and seven migrations today:
+Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`). Payload also writes a `.json` snapshot of the schema next to each new migration, but it only reads the newest one to compute the next diff, so the repository keeps only that one: `pnpm migrate:create` (`scripts/create-migration.ts`) runs `payload migrate:create` and then `pruneMigrationSnapshots` (`scripts/migration-snapshots.ts`) deletes every older snapshot. `tests/unit/migration-snapshots.test.ts` fails with more than one snapshot (two branches that each created a migration: the second drops its own, rebases and creates it again), and `tests/integration/migration-snapshot.test.ts` runs the same Drizzle Kit diff as `migrate:create` between the snapshot and the code's schema and expects it to be empty. There are one hundred and seventeen migrations today:
 
 - `20261103_030359_initial` creates the `users`, `users_sessions`, `media`, `media_variants`, `media_locales` and Payload system tables (`payload_kv`, `payload_locked_documents`, `payload_preferences`, `payload_migrations` and their relation tables).
 - `20261104_070541_quests` adds the [quests collection](../cms/collections.md): `quests` with a unique index on `dofus_id`, `quests_locales`, `quests_rels` (for `prerequisites`), `quests_start_positions` and `quests_start_positions_locales`, plus a `quests_id` column on `payload_locked_documents_rels`. Its `down` drops all of them. It does not drop the `payload_locked_documents_rels_quests_fk` constraint separately, because `DROP TABLE "quests" CASCADE` already removes it and a second drop would make the rollback fail.
@@ -379,6 +393,11 @@ Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`
   - `20261227_232952_needs_from_guides`: adds `checklists.needs_from_guides` and the step need rows' `hidden` flag («No mostrar»), with their version twins, drops the default of 1 from the need rows' `quantity`, and then sets `needs_from_guides` to false on every saved checklist and version, so the checklists that already store their whole list keep it until each one keeps only its exceptions (see [Needs from guides](../checklists/needs-from-guides.md)). Its `down` restores the default and drops the columns.
   - `20261229_013004_almanax_days`: creates `almanax_days` (a unique index on `date`, `item_id` referencing `items` with `ON DELETE set null`, `quantity`, `kamas`, `refreshed_at`) and `almanax_days_locales` for the localized bonus texts, plus an `almanax_days_id` column on `payload_locked_documents_rels` (see [Almanax](../pages/almanax.md)); its `down` drops them.
   - `20261229_120000_legal_texts_almanax`: content only, like the other legal text migrations, with the privacy and cookie texts for the Almanax offering list stored in the browser.
+  - `20261229_042754_navegacion_almanax` and `20261229_042800_navegacion_almanax_fila`: the Almanax section of «Navegación», added in two steps like Juegos: the first adds `almanax` to the key enum before `clases`, the second inserts its row (see [Site settings, index texts and navigation](../cms/site-copy.md)).
+  - `20261229_121139_home_texts` and `20261229_221733_index_checklists_lead`: only new column defaults for the redesigned home texts (the checklists title and lead, the author's offline text) and the `/checklists` lead; text already saved stays.
+  - `20261229_154939_guide_route_data`: the `enum_quests_repeats` type (`daily`, `weekly`) with the nullable `quests.repeats` column, and the numeric `subareas.world_id`; `20261229_163542_subarea_positions` adds the `subareas.positions` text column. Both feed the world map and guide routes (see [World map and routes](../frontend/world-map-and-routes.md)); each `down` drops what its `up` added.
+  - `20261229_160000_navegacion_herramientas`: renames the saved Comunidad row of «Navegación» to «Herramientas», changing its label, title and phrase only where they still hold the old built-in text; its `down` restores them.
+  - `20261229_173000_legal_texts_almanax_row`, `20261229_210000_legal_texts_shared_until` and `20261230_020000_legal_texts_dofus_way`: content only, like the other legal text migrations: the Almanax offering list row, now that the list is no longer Premium, how long the checklists of someone who had Premium were synced, and the opened path of a Dofus guide stored in the browser.
 
 ### Member account tables
 

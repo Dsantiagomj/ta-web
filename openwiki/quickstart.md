@@ -14,6 +14,8 @@ sources:
     resource: repo://README.md
   - id: openwiki-source-a9a5246828020bff813ba3c3
     resource: repo://scripts/build-game-images.ts
+  - id: openwiki-source-89f6dc54ef4a053fd767b1cd
+    resource: repo://scripts/build-world-tiles.ts
   - id: openwiki-source-b90748180e499c1a3cece1bd
     resource: repo://scripts/changelog.ts
   - id: openwiki-source-71c840280649a7620f8e010f
@@ -132,10 +134,10 @@ sources:
     resource: repo://src/payload.config.ts
   - id: openwiki-source-f34ac1e549d94dc3ac475ae4
     resource: repo://src/proxy.ts
-generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Quickstart
@@ -222,14 +224,15 @@ Node 24 (≥ 24.22.3) and pnpm 11. No Docker. Details in [Local development](wor
 | Upload files, configure R2, serve images and their browser and CDN caching, backfill image sizes (`pnpm media:sizes`) | [Media storage](media/storage.md) |
 | Work on the themes (Amakna and Arcano free, Bonta, Brâkmar and Ocre for Premium, Amakna by default, the header theme picker), dark/light mode, the pre-paint script or the browser bar color | [Theme and mode](frontend/theme-and-mode.md) |
 | Change the zone landscape behind quest guides and achievement pages, a subarea's «Fondo de la zona», the «Traer fondo del juego» button or `pnpm zones:backgrounds` | [Zone background](frontend/zone-background.md) |
+| Change a world map: the DofusDB tiles `pnpm worlds:tiles` cuts into R2, the fly-to camera, the quest route on guide pages, the achievement page map, the metalogros index map, the import's night map or the checklists team map | [World map, tiles and quest routes](frontend/world-map-and-routes.md) |
 | Use design tokens and the item hues, rem units and the root size, the full-width page frame and its margins, fonts, the three-stylesheet limit, the page shell, the emblem or the favicon, print and forced colors, or change page transitions and motion | [Styles, tokens and site shell](frontend/styles-and-shell.md) |
 | Use or change a button, callout, figure, amount or a quest guide component (quest header, rewards bag, icon wells, fight block, steps, next quest card, Torre's tips, video), or the island that copies coordinates and item names, opens images fullscreen and opens the rewards bag | [Design system components](frontend/design-system-components.md) |
 | See every component in every theme, or add a new one to the catalog (`/sistema`) | [Component catalog (/sistema)](frontend/component-catalog.md) |
 | Run or write tests, or the layout review that checks every public page type at four widths (`maquetacion.spec.ts`) | [Test suites](testing/test-suites.md) |
 | Fix a failing Lighthouse budget (LCP, CLS, JavaScript, images) or add a page to `pnpm test:lhci` | [Performance budgets](testing/performance-budgets.md) |
 | Fix a failing CI job or a git hook | [CI and quality gates](workflows/ci-and-quality-gates.md) |
-| Review everything entering a release with AI before releasing (`pnpm review:release`) | [Release review](workflows/release-review.md) |
-| Deploy to dev or release to production, including writing the release's `CHANGELOG.md` section with `pnpm changelog <version>` | [Deployment and releases](operations/deployment.md) |
+| Review everything entering a release with AI before releasing (`pnpm review:release`, with `--head origin/release/v<version>` for the release branch) | [Release review](workflows/release-review.md) |
+| Deploy to dev or release to production from the release's own `release/v<version>` branch, including writing the release's `CHANGELOG.md` section on it with `pnpm changelog <version>` | [Deployment and releases](operations/deployment.md) |
 | Check or monitor app health (`/api/health`, `/api/ready`) | [Health and readiness endpoints](operations/health-check.md) |
 | Redirect or retire an old Squarespace URL, regenerate the stubs (`pnpm redirects:stubs`), change how a changed slug answers its old address, or change `/sitemap.xml` or `robots.txt` | [Legacy redirects, sitemap and robots.txt](operations/redirects-and-seo.md) |
 | Look up the old Squarespace URL map kept from the 2026-12-01 domain cutover, or what the retired link reports did | [Legacy link reports and URL map](operations/legacy-links.md) |

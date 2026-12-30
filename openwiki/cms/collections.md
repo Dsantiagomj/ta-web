@@ -90,6 +90,8 @@ sources:
     resource: repo://src/lib/dofusdb/refresh-game-data.ts
   - id: openwiki-source-4ce5bfd40fc86e2e8680d71f
     resource: repo://src/lib/dofusdb/refresh-quests.ts
+  - id: openwiki-source-d11abb61b5a8238b73d35352
+    resource: repo://src/lib/dofusdb/refresh-subareas.ts
   - id: openwiki-source-6db3ccd18a59285a1de3186c
     resource: repo://src/lib/dofusdude/fetch-quest-data.ts
   - id: openwiki-source-26f879dfb0558760e684c2f7
@@ -144,10 +146,10 @@ sources:
     resource: repo://tests/unit/quest-guides-collection.test.ts
   - id: openwiki-source-6678095e74d244708e64ddd4
     resource: repo://tests/unit/quests-collection.test.ts
-generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Collections and access
@@ -215,6 +217,7 @@ The form only arranges and explains; it stores the same fields. A `PanelNote` (`
 | `dofusId` | number | Required, unique and indexed; the quest's ID in DofusDB |
 | `name` | text | Required, localized |
 | `levelMin`, `levelMax` | number | Optional |
+| `repeats` | select | Optional; `daily` («Cada día») or `weekly` («Cada semana») for a repeatable quest; the guide header says «Diaria» or «Semanal» |
 | `categoryId` | number | Optional; DofusDB category ID |
 | `startCriterion` | text | Optional; DofusDB's raw criterion string (such as `Ps=1&Pa=1&PL>29&Qf=55`), stored as is for derived data later |
 | `prerequisites` | relationship to `quests`, `hasMany` | Quests to finish first |
@@ -245,7 +248,7 @@ The item and monster rows point at Payload IDs, so a guide can show names and ic
 
 ### Access
 
-`Quests` is wrapped in `withTorreCorrection` (`src/collections/torre-correction.ts`), and `questsAccess` is its `correctableAccess`: `read` returns `true` for anyone, because it is public game data; `create` and `delete` always return `false`; `update` requires a panel account. A `beforeChange` hook (`scopeCorrectionWrite`) keeps that update to the «Corrección de Torre» group: for a request with a user, every other field goes back to the saved value, while a script without a user writes DofusDB's fields and never the correction. The wrapper puts the correction group on top of the form, makes every other field read-only, adds the «Corregido por Torre» flag column and searches by both names. Its `afterChange` hook `revalidateGameDataAfterCorrection` expires the guide pages, achievement pages, Dofus guides and checklists when a panel account saves, so a correction shows on the next visit; a script without a user expires nothing per record (the refresh's «Traer ahora» expires once when it ends, see [DofusDB game data refresh](../data/dofusdb-refresh.md)). Items, monsters, dungeons, NPCs and achievements use the same wrapper; achievement categories keep `gameDataAccess` (`src/collections/game-data-access.ts`), where `create`, `update` and `delete` always return `false`; subareas have their own access, where only an admin updates the zone background (see Dungeons and subareas below). See [Torre corrections to DofusDB data](../data/torre-corrections.md).
+`Quests` is wrapped in `withTorreCorrection` (`src/collections/torre-correction.ts`), and `questsAccess` is its `correctableAccess`: `read` returns `true` for anyone, because it is public game data; `create` and `delete` always return `false`; `update` requires a panel account. A `beforeChange` hook (`scopeCorrectionWrite`) keeps that update to the «Corrección de Torre» group: for a request with a user, every other field goes back to the saved value, while a script without a user writes DofusDB's fields and never the correction. The wrapper puts the correction group on top of the form, makes every other field read-only, adds the «Corregido por Torre» flag column and searches by both names. Its `afterChange` hook `revalidateGameDataAfterCorrection` expires the Almanax, the guide pages, achievement pages, Dofus guides and checklists when a panel account saves, so a correction shows on the next visit; a script without a user expires nothing per record (the refresh's «Traer ahora» expires once when it ends, see [DofusDB game data refresh](../data/dofusdb-refresh.md)). Items, monsters, dungeons, NPCs and achievements use the same wrapper; achievement categories keep `gameDataAccess` (`src/collections/game-data-access.ts`), where `create`, `update` and `delete` always return `false`; subareas have their own access, where only an admin updates the zone background (see Dungeons and subareas below). See [Torre corrections to DofusDB data](../data/torre-corrections.md).
 
 ### How quests are filled
 
@@ -283,7 +286,7 @@ The refresh imports into Media, once, the icons of the items and the images of t
 Two more game data collections, written by the same refresh:
 
 - `dungeons` (`src/collections/Dungeons.ts`): DofusDB dungeons with a unique `dofusId`, a localized `name`, their `bosses` (relationships to `monsters`), a `level` (DofusDB's `optimalPlayerLevel`) and `refreshedAt`, wrapped in `withTorreCorrection`. «Necesitarás en total» on an achievement page shows the boss of the dungeon a guide note names, and a quest guide's summary can pick a dungeon by hand (see [Achievement page](../achievements/achievement-page.md)).
-- `subareas` (`src/collections/SubAreas.ts`): DofusDB subareas («Caminos rocosos») with a unique `dofusId`, a localized `name`, `areaDofusId` and the localized `areaName` («Llanuras de Cania»), read-only in the panel. A quest objective stores only its `subAreaId`; its name and area come from here by `dofusId`. A subarea also holds Torre's zone background: `background` («Fondo de la zona», an upload to `media`) and `backgroundMapId` («Mapa del fondo», the DofusDB map whose render it is, with the «Traer fondo de DofusDB» button under it). Anyone reads subareas; nobody creates or deletes them through the API; only an admin updates one, and `scopeSubAreaWrite` (a `beforeChange` hook) puts every field but those two back to its saved value when the request has a user, so a panel save never changes DofusDB data. A script without a user (the refresh, which sends only its own fields, and the zone background fill) writes what it sends. Every DofusDB field is `readOnly` in the form. Saving a subarea expires the lists and data of every quest guide and achievement page (`revalidateGuidePages`, `revalidateAchievementPages`), and the collection mounts `POST /api/subareas/:id/zone-background`. See [Zone background](../frontend/zone-background.md).
+- `subareas` (`src/collections/SubAreas.ts`): DofusDB subareas («Caminos rocosos») with a unique `dofusId`, a localized `name`, `areaDofusId`, the localized `areaName` («Llanuras de Cania»), `worldId` (the world map it lies on, 1 for the World of Twelve, empty when the whole subarea is indoors) and `positions` (the coordinates of its outdoor maps, such as `4,-19`, which place each stop on a guide's route, see [World map and routes](../frontend/world-map-and-routes.md)), read-only in the panel. A quest objective stores only its `subAreaId`; its name and area come from here by `dofusId`. A subarea also holds Torre's zone background: `background` («Fondo de la zona», an upload to `media`) and `backgroundMapId` («Mapa del fondo», the DofusDB map whose render it is, with the «Traer fondo de DofusDB» button under it). Anyone reads subareas; nobody creates or deletes them through the API; only an admin updates one, and `scopeSubAreaWrite` (a `beforeChange` hook) puts every field but those two back to its saved value when the request has a user, so a panel save never changes DofusDB data. A script without a user (the refresh, which sends only its own fields, and the zone background fill) writes what it sends. Every DofusDB field is `readOnly` in the form. Saving a subarea expires the lists and data of every quest guide and achievement page (`revalidateGuidePages`, `revalidateAchievementPages`), and the collection mounts `POST /api/subareas/:id/zone-background`. See [Zone background](../frontend/zone-background.md).
 
 ## NPCs: quest givers and their renders
 
@@ -391,7 +394,7 @@ The `dofus-guides-index` global (`src/globals/DofusGuidesIndex.ts`) has one loca
 
 ## Checklists: editorial routes with drafts
 
-`checklists` (`src/collections/Checklists.ts`) holds Torre's step-by-step checklist for each Dofus, rendered at `/<slug>` and listed on `/checklists`. It shares the editorial read rules, drafts with up to 50 versions and live preview; delete uses `adminOrNotImported('importSnapshot')`, and the collection cannot be duplicated because a copy would share its step identifiers. It mounts two endpoints, `GET /api/checklists/poster-progress` for the index posters and `GET /api/checklists/guide-needs` for the panel's «Lo que piden las guías» (see [Step needs from quest guides](../checklists/needs-from-guides.md)); a checklist's steps and Objetos load through the site's own routes (see [Checklist page](../checklists/checklist-page.md)). A checklist is either a steps or a souls checklist (`kind`). Its steps, validation rules and import are in [Checklist data and import](../checklists/checklist-data.md).
+`checklists` (`src/collections/Checklists.ts`) holds Torre's step-by-step checklist for each Dofus, rendered at `/<slug>` and listed on `/checklists`. It shares the editorial read rules, drafts with up to 50 versions and live preview; delete uses `adminOrNotImported('importSnapshot')`, and the collection cannot be duplicated because a copy would share its step identifiers. It mounts two endpoints, `GET /api/checklists/poster-progress` for the progress shown on the index windows and `GET /api/checklists/guide-needs` for the panel's «Lo que piden las guías» (see [Step needs from quest guides](../checklists/needs-from-guides.md)); a checklist's steps and Objetos load through the site's own routes (see [Checklist page](../checklists/checklist-page.md)). A checklist is either a steps or a souls checklist (`kind`). Its steps, validation rules and import are in [Checklist data and import](../checklists/checklist-data.md).
 
 ## Standalone pages
 

@@ -122,10 +122,10 @@ sources:
     resource: repo://tests/unit/panel-writing-kit.test.tsx
   - id: openwiki-source-3bd92e4ffccd6212c8c9c7df
     resource: repo://tests/unit/step-guide-needs.test.tsx
-generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-28T09:00:29.921Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Panel dashboard and editing aids
@@ -185,8 +185,8 @@ Three shared components explain a form without changing what it stores. Each goe
 
 Each preview reads the unsaved form and stores nothing.
 
-- Checklists: `StepPreview` («Así se verá», the open step as on the site, headed by the step title the site shows, `stepName`, with «Paso N» and the zone under it), `CardPreview` (the `/checklists` card) and `NpcSlider` (the NPC framing as sliders, which keeps the field empty until Torre moves it); `SegmentKindHelp` explains the chosen segment kind and its old name. See [Checklist data and import](../checklists/checklist-data.md).
-- Dofus guides: `DofusCardPreview`, the `/guias-dofus` card with the egg glow in the guide's color, its name, level and label.
+- Checklists: `StepPreview` («Así se verá», the open step as on the site, headed by the step title the site shows, `stepName`, with «Paso N» and the zone under it); `SegmentKindHelp` explains the chosen segment kind and its old name. See [Checklist data and import](../checklists/checklist-data.md).
+- Dofus guides: `DofusCardPreview`, the `/guias-dofus` card with the egg glow in the guide's color, its name, level and label, as `DofusGallery` lays them out. It has no egg and no place: the egg comes from the Dofus item or the uploaded image, and the place is in code (`places.ts`).
 - Metalogros: `TilePreview`, the `/metalogros` tile (see [Achievement data model](../achievements/achievement-data.md)).
 - Standalone, class and dungeon pages: `WherePreview` («Dónde va», the breadcrumbs and full address, where a parent page shows only when it is published, plus the menu for class and dungeon pages) and `SearchPreview` («En Google», the search result built by `searchResult` from the slug, the SEO title or the title, and the SEO description).
 - Site copy: `CopyDefaultDescription` says under a text whether the site shows the default or Torre's text (see [Site settings and index texts](site-copy.md)).
@@ -199,7 +199,7 @@ Long forms are split into unnamed tabs. An unnamed tab only arranges the form; t
 - quest guides: «Contenido», «Resumen», «SEO»;
 - achievement pages: «Misiones», «Texto», «Recompensas»;
 - Dofus guides: «Contenido», «Ficha y tarjeta», «Necesitarás», «Ajustes» (see [Dofus guide data model](../dofus-guides/dofus-guide-data.md));
-- checklists: «Pasos», «Antes de empezar», «Tarjeta del índice», «Ajustes»;
+- checklists: «Pasos», «Antes de empezar», «Ventana del índice», «Ajustes»;
 - a checklist step: «Texto», «Misiones y logros», «Necesitarás», «Relación con otros pasos», «Imágenes»;
 - standalone, class and dungeon pages: «Contenido», «Dónde va», «En Google» (`pageEditorTabs`), with «Builds» first on class pages.
 
@@ -264,7 +264,7 @@ Above the «Refrescos de datos» list, `GameDataRefresh` (`src/components/admin/
 
 ## Color picker (A-22)
 
-`ColorField` is `ColorTextField`, the validated text field above, for a Dofus guide's color and a checklist card's color, so a wrong color shows its message under the field before saving. `ColorSwatch`, mounted as `beforeInput`, is a native color picker that writes into the same field, so it still stores `#2a5aaa`. While dragging it leaves the form alone and writes once on release.
+`ColorField` is `ColorTextField`, the validated text field above, for a Dofus guide's color and a checklist window's color, so a wrong color shows its message under the field before saving. `ColorSwatch`, mounted as `beforeInput`, is a native color picker that writes into the same field, so it still stores `#2a5aaa`. While dragging it leaves the form alone and writes once on release.
 
 ## Accessibility (A-21)
 

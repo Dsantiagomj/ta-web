@@ -62,6 +62,8 @@ sources:
     resource: repo://src/lib/dofusdb/refresh-quests.ts
   - id: openwiki-source-2822d981a93d66cf16b99eb8
     resource: repo://src/lib/live/flag.ts
+  - id: openwiki-source-7b5c191d267f6b1d8e9a9b0a
+    resource: repo://src/lib/media/base-url.ts
   - id: openwiki-source-238961e68d3c736e4d4da44e
     resource: repo://src/lib/media/file-redirect.ts
   - id: openwiki-source-47a80445306e82d0ef444872
@@ -118,10 +120,10 @@ sources:
     resource: repo://tests/unit/dofusdb-write-concurrency.test.ts
   - id: openwiki-source-6d7290acd85912e8a5ebb6cc
     resource: repo://tests/unit/railway-config.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-28T09:00:29.921Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Environment configuration
@@ -155,7 +157,7 @@ Each group of variables has one small resolver function that takes an `env` reco
 | `MEMBER_EMAIL_OUTBOX`, `E2E_OUTBOX_ALLOWED` | `src/lib/members/email.ts`: with a folder, each member email is written there as JSON instead of being sent; under `NODE_ENV=production` it throws unless `E2E_OUTBOX_ALLOWED=1` | Only the Playwright account servers; never a deployment |
 | `BILLING_PROVIDER`, `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_SERVER`, `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, `PADDLE_ENVIRONMENT` | `getBilling` (`src/lib/billing/index.ts`): `polar` or `paddle` picks the adapter and names the missing secrets; empty turns billing off. See [Premium entitlements and billing](../members/premium-and-billing.md) | Not set yet: the closed beta grants Premium by hand |
 | `APP_ENV` | `isDevEnvironment` (the `noindex` header, `robots.txt`, the `/sistema` catalog), `sentryServerOptions` | Railway `dev` sets `dev`; empty locally and in production |
-| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION`, `MEDIA_BASE_URL` | `readS3Settings` (`src/lib/media/storage.ts`); `MEDIA_BASE_URL` also drives `mediaFileRedirect`, and its origin joins the CSP `img-src` (`contentSecurityPolicy` in `src/lib/site/csp.ts`), and (`src/lib/media/file-redirect.ts`) in the proxy | Railway |
+| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION`, `MEDIA_BASE_URL` | `readS3Settings` (`src/lib/media/storage.ts`); `MEDIA_BASE_URL` is read in one place for everything that only draws (`mediaBaseUrl` in `src/lib/media/base-url.ts`, which does not import the S3 SDK): `mediaFileRedirect` in the proxy (`src/lib/media/file-redirect.ts`) and the world map tiles of the guide, achievement and metalogros pages; its origin joins the CSP `img-src` (`contentSecurityPolicy` in `src/lib/site/csp.ts`) | Railway |
 | `MALLOC_ARENA_MAX` | glibc's malloc, not the app: at most two allocator arenas, so the Next process returns freed memory instead of holding it in up to eight arenas per core | Railway sets `2` on `web`; `pnpm start` sets `2` too |
 | `MEDIA_STATIC_DIR` | `src/lib/media/static-dir.ts`: another folder instead of `./media` when there is no R2 | Not needed by hand: the E2E and Lighthouse servers set it to `media/test/<database>`, one folder per test database |
 | `TWITCH_LIVE_URL` | `liveUrl` (`src/lib/site/live.ts`): the Cloudflare Worker that says whether Torre is live on Twitch, for the home page. Empty means Torre's worker (`TWITCH_LIVE_URL` constant); `off` never asks and the home page is never live | Empty in deployments; the E2E and Lighthouse servers set `off` |
@@ -199,7 +201,7 @@ Each group of variables has one small resolver function that takes an `env` reco
 
 ### Media storage
 
-`readS3Settings` treats the four required S3 variables as all-or-nothing. With none set it returns `null` and Payload writes uploads to `./media`. With some but not all set it throws at startup and names the missing ones, so a half-configured production never silently writes to the container disk. `S3_REGION` defaults to `auto` and `MEDIA_BASE_URL` loses any trailing slash. See [Media storage](../media/storage.md). With `MEDIA_BASE_URL` set, the proxy also answers `GET` and `HEAD` requests for `/api/media/file/<name>` with a 301 to the same file on that domain, because storage-s3 stops serving that path while pages kept in the CDN and outside links still ask for it.
+`readS3Settings` treats the four required S3 variables as all-or-nothing. With none set it returns `null` and Payload writes uploads to `./media`. With some but not all set it throws at startup and names the missing ones, so a half-configured production never silently writes to the container disk. `S3_REGION` defaults to `auto` and `MEDIA_BASE_URL` loses any trailing slash. See [Media storage](../media/storage.md). Code that only needs the domain reads it through `mediaBaseUrl` (`src/lib/media/base-url.ts`): trimmed, without a trailing slash, and empty where there is none (local and tests, where the map tiles fall back to the Twelve's drawing). With `MEDIA_BASE_URL` set, the proxy also answers `GET` and `HEAD` requests for `/api/media/file/<name>` with a 301 to the same file on that domain, because storage-s3 stops serving that path while pages kept in the CDN and outside links still ask for it.
 
 ### Dev environment detection
 

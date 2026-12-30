@@ -12,8 +12,8 @@ sources:
     resource: repo://src/app/(frontend)/planificador/loading.tsx
   - id: openwiki-source-0b11f7aeb08259454875cab7
     resource: repo://src/app/(frontend)/planificador/page.tsx
-  - id: openwiki-source-4d5101e22a43d90e5f3610c9
-    resource: repo://src/components/dofus/DofusGuideParts.tsx
+  - id: openwiki-source-57eb92bce65769053b991b68
+    resource: repo://src/components/dofus/DofusArrival.tsx
   - id: openwiki-source-a9a2eed5a0c835fbb0db1deb
     resource: repo://src/components/planner/MemberPlanner.tsx
   - id: openwiki-source-a476ac31f26f5ebf318f57fa
@@ -24,8 +24,10 @@ sources:
     resource: repo://src/components/planner/PlannerCards.tsx
   - id: openwiki-source-de7318ebf8199a5a52c77234
     resource: repo://src/components/planner/SampleRoute.tsx
-  - id: openwiki-source-2cc8eb0a6e64c06ca79b4ada
-    resource: repo://src/components/site/MenuContent.tsx
+  - id: openwiki-source-738b01d429ce8e1ea56b00df
+    resource: repo://src/components/site/AccountMenu.tsx
+  - id: openwiki-source-caaf345cd13c00f9a2532e10
+    resource: repo://src/components/site/hand/cards.ts
   - id: openwiki-source-6b6e580c1a038dee5598f21f
     resource: repo://src/components/site/own-pages.ts
   - id: openwiki-source-5a93f606f735d1df6d429aa5
@@ -80,10 +82,10 @@ sources:
     resource: repo://tests/unit/planner-shopping.test.ts
   - id: openwiki-source-97fca34519140d91c84e5046
     resource: repo://tests/unit/planner-sync.test.ts
-generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-28T09:00:29.921Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Dofus planner
@@ -94,8 +96,10 @@ verified:
 
 `PLANNER_HREF` (`/planificador`, in `src/lib/planner/client/strings.ts`) is linked from:
 
-- the header's Dofus panel and the phone sheet, as the «Planificador» link next to the «Ver todas las guías de Dofus» text link, drawn by `DofusActions` only when `planner` is set, which `plannerOpen` (`src/components/site/own-pages.ts`) allows only with accounts open to everyone (`membersMode` `on`); the footer's Explorar column follows the same rule (see [Site header, footer and search](../frontend/site-shell-and-search.md));
-- each Dofus guide's header, as «Planificar este Dofus» with `?dofus=<slug>` (see [Dofus guide page](../dofus-guides/dofus-guide-page.md)).
+- the header's «Herramientas» scene and the footer's hand of cards, as the «Planificador» tool card tagged Premium, built by `toolCards` (`src/components/site/hand/cards.ts`) only when `planner` is set, which `plannerOpen` (`src/components/site/own-pages.ts`) allows only with accounts open to everyone (`membersMode` `on`) (see [Site header, footer and search](../frontend/site-shell-and-search.md));
+- the account scene, as a «Planificador» place with a lock for a member without Premium;
+- the Dofus guides index scene, as a link when `plannerOpen` holds (see [Dofus guides index](../dofus-guides/dofus-guides-index.md));
+- each Dofus guide's arrival, as «Planificar este Dofus» with `?dofus=<slug>` (`DofusArrival`, see [Dofus guide page](../dofus-guides/dofus-guide-page.md)).
 
 The slug `planificador` is reserved for guides and listed among the proxy's known first-level paths (`src/lib/guides/slug.ts`, `src/lib/redirects/known-slugs.ts`).
 
@@ -103,7 +107,7 @@ The slug `planificador` is reserved for guides and listed among the proxy's know
 
 `src/app/(frontend)/planificador/page.tsx` is `force-dynamic`. Its metadata comes from `placeMetadata` (`src/lib/site-copy/metadata.ts`) with the `planificador` entry of `placeSeo`: the page is indexable only when accounts are open to everyone, and `noindex, nofollow` in beta, where a searcher could not use it. With member accounts off, `layout.tsx` answers 404 before anything is sent: the page checks it too, but it renders inside the `loading.tsx` skeleton (`PlannerSkeleton`, SA-08), whose response has already started with a 200. The page reads the account through `currentAccount` (`src/lib/members/require-member.ts`) and passes the ids of the viewer's characters to the island:
 
-- The cards come from a cached read of the published Dofus guides (`unstable_cache`, key `planner-cards`, the Dofus guides tag and lifetime) rendered by `PlannerCards`: the index's card markup inside a button with `aria-pressed`, one per published Dofus.
+- The cards come from a cached read of the published Dofus guides (`unstable_cache`, key `planner-cards`, the Dofus guides tag and lifetime) rendered by `PlannerCards`: `dofusCards` (`src/lib/dofus-guides/cards.ts`) builds one card per published Dofus, and the component draws each (the egg over its halo in Torre's color, the name and its figures, styles in `planner-cards.css`) inside a button with `aria-pressed`. The page belongs to the «comunidad» section (Herramientas) for its accent.
 - A member with current Premium also receives the planner data, read on the server, and `MemberPlanner` lazy-loads `PlannerBoot` with `React.lazy` (so visitors download none of the island's code) to start the island on it.
 - Everyone else (no session, free or lapsed) sees the same cards inside an `inert` list, with the `PremiumLock` line in place of the hint and before the cards (UX-15). Above them `SampleRoute` (AU-34) draws a hand-written example route, tagged «Ejemplo» and titled «Así se ve una ruta», as if Dofus de los Hielos and Dofus Ébano were picked: two stops (Llanuras de Cania, then the Morsagüino Real dungeon run once for two quests) with real NPC and boss art from `/img/planificador`, and a footer linking to Premium. It reads no planner data; neither the data nor the island travels in their response, and the route section is not rendered at all.
 
@@ -175,7 +179,7 @@ Signing out sends the planner of the account's own characters first (`pushPlanne
 - Unit: `planner-route` (needed quests, alternatives, prerequisites, shared dungeon blocks, zone chaining, determinism), `planner-client-logic` (state parsing, `?dofus=` merging, counts and plurals), `planner-before` (dungeons asked by a quest of the rows, a prerequisite or another picked Dofus left out, level entries, one row for several Dofus, order, keys, done and pending), `planner-shopping` (sums in route order, held items, missing quantities, only route quests, owned capped, details, the copied text, old states without `owned`), `planner-island` (the island against a DOM, including the changes made before the character is known and the copy that waits for it) and `planner-entry-points` (the menu and Dofus guide links).
 - Unit, account copy: `planner-saved` (merging, tombstones, `BEFORE_TIMES`) and `planner-sync` (pull, push, retries and the character's name).
 - Integration: `member-planner` (the `planner` kind through `/api/progress`) and `planner-queries` (the published Dofus in index order with eggs and rows, prerequisites outside the Dofus, corrected titles, guides, levels, places and givers, dungeons from «Necesitarás» by name and by hand and shared, dungeon images, the 2 MB cache limit, and the API's 401, 403, 200 and 404).
-- E2E (cuentas project): `cuentas-planificador.spec.ts` (a Premium member arriving with `?dofus=` and the shared dungeons grouped, the shopping list adding up the route's items, the Dofus guide's dungeons before starting, a free member with inert cards, the lock and no data, a visitor with the lock and the API asking for a session, and both entry points).
+- E2E (cuentas project): `cuentas-planificador.spec.ts` (a Premium member arriving with `?dofus=` and the shared dungeons grouped, the shopping list adding up the route's items, the Dofus guide's dungeons before starting, a free member with inert cards, the lock and no data, a visitor with the lock and the API asking for a session, and both entry points: the «Herramientas» scene and the Dofus guide).
 
 ## Related pages
 

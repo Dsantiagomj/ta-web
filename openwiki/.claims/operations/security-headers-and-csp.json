@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f9135456eda220bf8ab5cf6318ce69a4d0ea98098e066551a34c0d054ddd5239",
+  "pageVersion": "sha256:17a38d79c1db95abe4f02dd6d2bbcbee721086f2a0228d0dfbca0637667a9f03",
   "claims": [
     {
       "id": "claim_7db69699858542b3a3a0f8a305dd3b60",
@@ -184,15 +184,15 @@
     },
     {
       "id": "claim_b320a11939fa4a39a98ed9cbb4eff159",
-      "statement": "The smoke suite checks the security headers and the absence of X-Powered-By on the home page, the API and a public image, the blocking policy only on the document with no Report-Only header and a script-src of self and unsafe-inline plus https: only when ads are on, the panel's headers with the Access token on the panel host when it has one, and only nosniff on /_next/static scripts.",
+      "statement": "The smoke suite checks the security headers and the absence of X-Powered-By on the home page, the API and a public image, the blocking policy only on the document with no Report-Only header and a script-src of self and unsafe-inline plus https: only when ads are on, only nosniff on /_next/static scripts, the home page requested once without Critical-CH or a redirect, and the panel's headers, Critical-CH included, with the Access token on the panel host when it has one.",
       "evidence": [
         {
-          "resource": "repo://tests/e2e/smoke-acceso.spec.ts#L32-L44",
-          "version": "repo-lines-v1:sha256:106c2a419c82d1faa3bedae36642975b0486626be7bbfff96dba1b2f8bbc524a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4YjVmZGEzOTNjNjE2ZmYyNTIxYmEzNDIxZWZmZTM1YmI4Y2U5OGNlNzE5NzAxYjk0ODJkYzZmMzhlMjlhYTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwOTQ0Njc5ZTRhZWU1NmRhMmVlODRiNjBjM2ZjM2RhOGU4OGMwMWY1ZjVmOGMzZjFiMDYyM2RiYzMzNGNkNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://tests/e2e/smoke-acceso.spec.ts#L32-L46",
+          "version": "repo-lines-v1:sha256:75f879c9797a566f7d4153ecc8d942b203edfeec822638c7bda7ec3c88acfe0e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4YjVmZGEzOTNjNjE2ZmYyNTIxYmEzNDIxZWZmZTM1YmI4Y2U5OGNlNzE5NzAxYjk0ODJkYzZmMzhlMjlhYTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwOTQ0Njc5ZTRhZWU1NmRhMmVlODRiNjBjM2ZjM2RhOGU4OGMwMWY1ZjVmOGMzZjFiMDYyM2RiYzMzNGNkNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://tests/e2e/smoke.spec.ts#L178-L218",
-          "version": "repo-lines-v1:sha256:f25ef0f67941b16d941acb9467646b606cb7af2340ffb9d1ba8acdb2a436259b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmODA5OGY2ZDNmZTIyNWVhNzYyYjFlZGNmODRiMGNlMmJjZThlMDc1NzU2OTU5NjI0ZTlmNzBmMTdhMjkyNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyYjE5YWU4YjUwNDRhNTc0NGZhMDg0YzE3NTEyZmZhMDcwNTlmYjM3ZjMxM2U5ZWY4OWRjYTM2MjZiODdmNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://tests/e2e/smoke.spec.ts#L178-L230",
+          "version": "repo-lines-v1:sha256:ba05e844964e1073037dce04f2541df9f7cb455e92a62be762321097b19026b7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmODA5OGY2ZDNmZTIyNWVhNzYyYjFlZGNmODRiMGNlMmJjZThlMDc1NzU2OTU5NjI0ZTlmNzBmMTdhMjkyNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyYjE5YWU4YjUwNDRhNTc0NGZhMDg0YzE3NTEyZmZhMDcwNTlmYjM3ZjMxM2U5ZWY4OWRjYTM2MjZiODdmNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -241,10 +241,28 @@
           "version": "repo-lines-v1:sha256:5ae587f080bd1f7f13ba04a3597ab204ee2151ae89ee9e3a94519140090feefc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MTZlNmRjZjIxMWUxYmRmOTE3NTJkMjlmODlhMzM4ZjJiZTkzM2U4YTFiMDNmZTkzMWQ3N2QxYWQ5Yzg1NDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiOTM2ZmFkNDEzMmUzYTFkMTM0YzEyYmU1Yzg1Yzg0ODJkZDEyZmQ2MWQ0M2UzMmVmZGY0OTdjNDE3ZDE5MzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljZmE2YzUxMTI5NjkzNDM2MTQyZTZhZWM2NDA4MzdkOGNjYjAxNzkwYzRkMTc2YTE0MjUyNTI3YzRiODMzYjEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_298da19dc6eb405f8127e238fb3c1ee3",
+      "statement": "panelThemeHints wraps withPayload's headers() and moves the headers whose value is Sec-CH-Prefers-Color-Scheme (Accept-CH, Critical-CH, Vary) to a rule on /admin/:path*, leaving every other header in place, because Critical-CH on public pages made Chrome discard the first response and request the page again.",
+      "evidence": [
+        {
+          "resource": "repo://next.config.ts#L82-L83",
+          "version": "repo-lines-v1:sha256:6fdee1fda81e596ef8a8c2bf0121578a4bb5b51bcc33a8203a5c1daf4358eafd:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODQ5ZWNiYWMwNGFmYTg1YWZiY2Y0Mzg3NmRiODQwNjIxYzkyNTM5MGFjNmFiMDFlOThiZGE0ZmRkZDNjY2EwNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjI2Njc3YmY5YzA3MjBjYjI3YTUyNGNmOGUzNDE1OWUxYjc2NTc2NDk4Y2MxYTBkNjNhYTRmOTQ2NTE0MjMyNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTRmMDEzOGUzMjg2ZmM1YWMzNWRhNDEwMjNmNDlkN2RiNTZjMjA0NzZlMDYwMjk0YThlYTJiOTYyMTNhN2UwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2Q0ZTYyYTJkOTQ1NzA3MzI0OWE1ODgxZmY2NDg2NGYyMzQxMTFjYjM1YTVjZGZjMDcxNWYxZGMwNzdhODc5OSJ9"
+        },
+        {
+          "resource": "repo://src/lib/site/panel-theme-hints.ts#L1-L31",
+          "version": "repo-lines-v1:sha256:53809f333dd87e95f06f0b2f828725bc298604d3400a10f4d25a1ec2720d8926:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0YzA3OTI5ZGM5NTM0NmRjMDU4NWYzZTM0OTViM2Q1ZmE2YjcxOGZlNmM1NDEyYTUyZDM2MGUxMDRmM2RlNDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/next-config.test.ts#L31-L66",
+          "version": "repo-lines-v1:sha256:cb368026197167425277b0b08fb11bc21ce7b12642d6e8cd782d219e6ad05120:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlMDFlNGM5NzkxMWM2MTliY2VjZTczYzM0ZWM0NzRiMDMyOGYwMjhhYmE2OTk4NmRmZWE2YzgwMDliMzQ5NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmN2VkODc0NmY5ODRhYmNlZTY2ZDhlYmEwMDA2ZTM0MjdkYmEzOWIzMWNjYjczOTdhOTk0MjBjOTk4OTNlZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiMDU5Yjg3MGMzMGIzMDkwMzI0MDdkZDE4MDRiZmI0OTMxMmExZDg3M2RjMjcxOThjY2UyYmU2NDc3NTViYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1ZTVjMTExZGViYWE4M2FlNTliZTAxNTY0NmVkOTA2NjdkNTQzYWNkODg4MWE1NWQ0NDhmMGY5MjJkODJjYzYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-29T09:00:17.992Z"
+    "at": "2026-12-30T09:00:23.929Z"
   }
 }

@@ -14,6 +14,8 @@ sources:
     resource: repo://.nvmrc
   - id: openwiki-source-d60a6f0f1e9b6eab797ff859
     resource: repo://.railway/railway.ts
+  - id: openwiki-source-ce0f5ad4034d438230e9fb52
+    resource: repo://docs/agents/deploys.md
   - id: openwiki-source-2615540ec7553288b52f775d
     resource: repo://docs/legacy/infra.md
   - id: openwiki-source-50a18d054b596a7ed0eeffb0
@@ -46,10 +48,10 @@ sources:
     resource: repo://tests/unit/start-script.test.ts
   - id: openwiki-source-3cc3bac17c893a0f803fb3a1
     resource: repo://tests/unit/wait-for-database.test.ts
-generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Deployment and releases
@@ -62,7 +64,7 @@ PR ──▶ CI (Pruebas required) ──▶ merge to main
                                    ├─▶ Railway dev: GitHub source, deploys main without waiting for checks
                                    │      └─▶ deployment_status ─▶ "Smoke de dev" workflow
                                    │
-                                   └─▶ "Release" workflow (manual, owner only)
+                                   └─▶ cut release/vX.Y.Z ─▶ "Release" workflow (manual, owner only)
                                           gate ─▶ tag vX.Y.Z ─▶ approve ─▶ railway up ─▶ verify commit ─┬─▶ smoke prod
                                                                                           └─▶ game-data up
 ```
@@ -153,13 +155,13 @@ Railway reports each deploy as a GitHub deployment, and `.github/workflows/deplo
 
 ## Production: the Release workflow
 
-`.github/workflows/release.yml` is started by hand (`workflow_dispatch`) from `main` with a `version` input. Releases never overlap (`concurrency: release`, no cancellation).
+`.github/workflows/release.yml` is started by hand (`workflow_dispatch`) from the release's own branch, `release/v<version>`, with a `version` input. Since 2026-12-29 every release is cut from `main` into that branch, because `main` receives work all day and the branch freezes what goes out; `pnpm changelog <version>` also runs on it (see `docs/agents/deploys.md`). The GitHub `production` environment accepts deployments only from `release/v*` (custom branch policy). Releases never overlap (`concurrency: release`, no cancellation).
 
 **Job `release`** (contents write, checks read):
 
 1. Fails unless both `github.actor` and `github.triggering_actor` are the repository owner. Checking both stops a re-run by someone else from slipping through. GitHub does not offer required reviewers on environments for private repositories, so this is the approval gate.
-2. Fails unless the ref is `refs/heads/main` and `version` matches the official semver.org regex (no `v` prefix). A version with a prerelease suffix (`1.2.3-rc.1`) marks the GitHub release as a prerelease.
-3. Checks out the commit with the last 50 commits of history and runs `node scripts/ci/release-gate.ts` on it. The gate fails unless the latest `Pruebas` check run on the commit concluded `success` and `Pruebas completas`, the check CI emits only when every job ran, succeeded on that commit or on an earlier one with nothing but documentation and news changed since (`ciScope` classifies each file, see [CI and quality gates](../workflows/ci-and-quality-gates.md)). A changelog or news commit runs a reduced CI, so `Pruebas` alone no longer proves the whole suite ran. When code changed since the last full run, the message lists up to 10 files and any commit whose `Pruebas` is not green yet. `node scripts/ci/release-gate.ts origin/main` gives the same answer locally with `gh` signed in.
+2. Fails unless `version` matches the official semver.org regex (no `v` prefix) and the ref is exactly `refs/heads/release/v<version>`, so neither `main`, a tag nor another version's branch can ship it (`tests/unit/release-workflow.test.ts` runs the step's script against those refs). A version with a prerelease suffix (`1.2.3-rc.1`) marks the GitHub release as a prerelease.
+3. Checks out the commit with the last 50 commits of the branch's history and runs `node scripts/ci/release-gate.ts` on it. The gate fails unless the latest `Pruebas` check run on the commit concluded `success` and `Pruebas completas`, the check CI emits only when every job ran, succeeded on that commit or on an earlier one with nothing but documentation and news changed since (`ciScope` classifies each file, see [CI and quality gates](../workflows/ci-and-quality-gates.md)). A changelog or news commit runs a reduced CI, so `Pruebas` alone no longer proves the whole suite ran. When code changed since the last full run, the message lists up to 10 files and any commit whose `Pruebas` is not green yet. `node scripts/ci/release-gate.ts origin/main` gives the same answer locally with `gh` signed in.
 4. Creates tag `vX.Y.Z` and its GitHub release. Its notes open with the version's section of `CHANGELOG.md` (`node scripts/changelog.ts --notes`), followed by GitHub's generated list of PRs; without a section the release still goes out with the list alone and a warning, so an urgent fix does not wait for the changelog (`pnpm review:release` already warned before). If the tag already exists on the same commit, it reuses it (retrying a failed deploy) and creates the release only if missing. A tag on a different commit is never moved; the job fails and asks for another version.
 
 **Job `deploy`** (GitHub environment `production`):

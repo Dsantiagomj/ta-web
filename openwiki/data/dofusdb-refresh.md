@@ -14,6 +14,10 @@ sources:
     resource: repo://package.json
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
+  - id: openwiki-source-89f6dc54ef4a053fd767b1cd
+    resource: repo://scripts/build-world-tiles.ts
+  - id: openwiki-source-45791451d3d644d21622b3eb
+    resource: repo://scripts/dofusdb-art.ts
   - id: openwiki-source-b086b6b1802f507b0e5a4c8f
     resource: repo://scripts/dungeon-notes.ts
   - id: openwiki-source-33ad486717598ac43a299bf8
@@ -170,10 +174,10 @@ sources:
     resource: repo://tests/unit/refresh-row-failures.test.ts
   - id: openwiki-source-5db8a19b61baf85b34ca8da2
     resource: repo://tests/unit/stale-pages-notice.test.ts
-generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Game data refresh
@@ -253,7 +257,7 @@ pnpm data:refresh [--schedule]        POST /api/game-data/refresh (admin)
 
 The game files are Unity tables: rows sit in `references.RefIds`, each with its class and data, and texts are in `es.json` by ID. `gameRows` (`src/lib/dofusdude/game-rows.ts`) walks the rows one at a time instead of parsing the whole file, because the item and monster tables pass 50 MB; it throws when a table has no rows, a row lacks a requested field, or the file is cut short, since saving half the data would overwrite good rows. `gameTexts` resolves a text ID to its Spanish text.
 
-`fetchDofusdudeData(client, version)` (`src/lib/dofusdude/fetch-quest-data.ts`) reads the files one at a time and keeps only the fields the collections use (together they weigh about 200 MB). It builds each quest with its steps, objectives (`questObjective` writes the objective text the way DofusDB did, such as «Ve a ver a {npc,2351}») and step rewards, and its `need` summary with `questNeed` (see [The need summary](#the-need-summary)). It keeps only the NPCs quests name, in start positions and objectives (`objectiveNpcIds`: the NPC parameter of the objective's class and any `{npc,<id>}` marker in its text, without the 0 that means none), and the map information of the maps they use. It takes **every** sub-area and area, because objectives fall in sub-areas that are no start map's (about 570), and every dungeon with its bosses and optimal level, because Torre's notes can name any dungeon. Every achievement comes with its objectives, rewards, description, points, level and order, and its `need.quests` built from the `Qf=<id>` terms of its objectives' criteria, since a quest's achievement can only be found by looking through the achievements' quest lists; every achievement category comes with its parent and order. `fetchLatestGameData(client)` asks for the newest complete version and returns `{ version, ...data }` in the `QuestData` shape.
+`fetchDofusdudeData(client, version)` (`src/lib/dofusdude/fetch-quest-data.ts`) reads the files one at a time and keeps only the fields the collections use (together they weigh about 200 MB). It builds each quest with its steps, objectives (`questObjective` writes the objective text the way DofusDB did, such as «Ve a ver a {npc,2351}») and step rewards, and its `need` summary with `questNeed` (see [The need summary](#the-need-summary)). It keeps only the NPCs quests name, in start positions and objectives (`objectiveNpcIds`: the NPC parameter of the objective's class and any `{npc,<id>}` marker in its text, without the 0 that means none), and the map information of the maps they use. It reads every map's `worldMap` once to give each sub-area its `worldId` (the world of its outdoor maps; `-1` marks an interior map and is skipped) and its `positions`, the distinct `posX`/`posY` of its outdoor maps. It takes **every** sub-area and area, because objectives fall in sub-areas that are no start map's (about 570), and every dungeon with its bosses and optimal level, because Torre's notes can name any dungeon. Every achievement comes with its objectives, rewards, description, points, level and order, and its `need.quests` built from the `Qf=<id>` terms of its objectives' criteria, since a quest's achievement can only be found by looking through the achievements' quest lists; every achievement category comes with its parent and order. `fetchLatestGameData(client)` asks for the newest complete version and returns `{ version, ...data }` in the `QuestData` shape.
 
 A table where more than 2 % of the rows have no name (`MAX_NAMELESS_SHARE`) throws «<table>.json: N de M filas no tienen nombre»: in 2026-12 every row has one, so many missing names mean the texts no longer match and the refresh would rename items to «Objeto 123».
 
@@ -273,6 +277,7 @@ There is no index on the item name. Picking an item by name in the panel runs a 
 - **Zone**: the Spanish (or French) name of the area of the first start map whose sub-area and area are known, such as Astrub; `null` when none is.
 - **Achievement**: the achievement whose `need.quests` lists the quest, with its DofusDB ID, Spanish name, a slug (the source's slug, or the name slugified without accents or signs when it has none, which is always the case with dofusdude), the quest's 1-based `position` in that list and the list's `total`. A quest in several achievements takes the one with the lowest ID, so the result does not depend on DofusDB's order. `null` when no achievement lists it.
 - **`startCriterion`**: the raw DofusDB criterion string, stored unchanged (`null` when empty) so later derived data can reread it.
+- **`repeats`**: `daily` for the game's `repeatType` 1 and `weekly` for 2; the Almanax offerings (3), quests that never repeat (0) and those that do not say (-1) get `null`. The guide header shows «Diaria» or «Semanal» from it. `storedFields` compares it, so a change in the game updates the quest.
 - **`rewards` and `needs`**: computed by `questRewards` and `questNeeds`, described below. They carry DofusDB item and monster IDs; the refresh swaps them for Payload IDs when it writes.
 - **`stages`**: computed by `questStages`, described below.
 
@@ -400,7 +405,7 @@ Consequences:
 
 ### Sub-areas
 
-After the quests, `refreshSubAreas` (`src/lib/dofusdb/refresh-subareas.ts`) writes every sub-area by `dofusId` with its Spanish name and its area's `areaDofusId` and Spanish `areaName`, only when they change. It never deletes one, and a sub-area without a Spanish name is saved with its ID. A quest objective stores only `subAreaId`; the checklist details endpoint resolves it to a name through this collection. A subarea also holds Torre's zone background (`background` and `backgroundMapId`), which the refresh never writes: it sends only its own fields (`dofusId`, `name`, `areaDofusId`, `areaName`, `refreshedAt`), and `tests/integration/zone-background.test.ts` checks that a refresh leaves a saved background alone.
+After the quests, `refreshSubAreas` (`src/lib/dofusdb/refresh-subareas.ts`) writes every sub-area by `dofusId` with its Spanish name, its area's `areaDofusId` and Spanish `areaName`, its `worldId` and its `positions` (joined by `positionsText` from `src/lib/guides/route.ts`, such as `4,-19 5,-19`, `null` when it has none), only when they change. The world and positions place each stop of a guide's route on the world map (see [World map and routes](../frontend/world-map-and-routes.md)). It never deletes one, and a sub-area without a Spanish name is saved with its ID. A quest objective stores only `subAreaId`; the checklist details endpoint resolves it to a name through this collection. A subarea also holds Torre's zone background (`background` and `backgroundMapId`), which the refresh never writes: it sends only its own fields (`dofusId`, `name`, `areaDofusId`, `areaName`, `worldId`, `positions`, `refreshedAt`), and `tests/integration/zone-background.test.ts` checks that a refresh leaves a saved background alone.
 
 ### NPCs and their renders
 
@@ -454,6 +459,10 @@ After the refresh, `scripts/refresh-game-data-task.ts` prints `dungeonNoteReport
 `dungeonReportLines` (`src/lib/achievements/dungeon-report-lines.ts`) turns it into text: one count line (rows with their boss, rows with the generic icon, and how many were picked by hand in the panel), then each note once, with all its pages, grouped as «Por nombre», «Por jefe», «A mano en el panel» and «Sin mazmorra, icono genérico». A matched row names its dungeon, the boss it matched by and «nombre parecido» for an approximate match, and says when the boss has no image; an unmatched row lists the dungeons it hesitated between. Torre fixes a row by writing the dungeon or boss name in the note, or by picking the dungeon in the guide (see [Guide authoring](../cms/guide-authoring.md)). The matching rules are in [Achievement page](../achievements/achievement-page.md).
 
 `pnpm data:dungeon-notes` (`scripts/dungeon-notes.ts`) prints only this report: no download and no writes. Run against dev with `railway run --service web --environment dev pnpm data:dungeon-notes` to check how each note matches before or after a matcher change. It goes through `runPayloadScript` (`scripts/payload-script.ts`), which starts Payload, runs the task, shuts Payload down and exits with 1 when any of the three fails, because `payload run` exits 0 whenever a script returns. Its optional `report` callback is awaited on each failure before exiting; a failing report is only logged.
+
+### Art for the R2 bucket, outside the refresh
+
+Some art is prepared once by hand and uploaded to the R2 bucket rather than imported into `media`: the games' images (`pnpm games:images`, `scripts/build-game-images.ts`) and the world map tiles (`pnpm worlds:tiles`, `scripts/build-world-tiles.ts`, see [World map and routes](../frontend/world-map-and-routes.md)). Both share `scripts/dofusdb-art.ts`: `original` downloads one file from `api.dofusdb.fr` with a 60-second timeout and three attempts (returning `null` on a 404), `each` runs a task over a list eight at a time, and `uploadFolder(folder, prefix)` lists what the bucket of the `S3_*` variables already holds under `<prefix>/` and uploads only the missing `.avif`, `.webp` or `.png` files with `Cache-Control: public, max-age=31536000, immutable`. The site never asks DofusDB for these files.
 
 ### Write concurrency
 

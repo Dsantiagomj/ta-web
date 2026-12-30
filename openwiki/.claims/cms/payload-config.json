@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9f7a2be69c8c2ce8b85f375c9d49ee0cee2aceb6a9dd6fa59a4ac7430276e1eb",
+  "pageVersion": "sha256:e96340118e998558222af32004c40ebb145dedc9f785b63721eccf02c13260db",
   "claims": [
     {
       "id": "claim_35fde34cdf674edca408fee7ff5d2483",
@@ -57,8 +57,8 @@
       "statement": "The generated admin import map registers the project's QuestAutofill, SummaryNote, QuestContext, QuestPickButton, DofusDbNote and DofusDbFill components, the panel components from src/components/admin including the validated text fields and the ad fields, GameDataRefresh, ZoneBackgroundButton, TablePaste, PanelNav, the list cells, the achievement route editor, the writing kit, the ItemPickButton item picker and the MembersView, CommentsView and DevicesView panel views, the checklist step's StepGuideNeeds, the per-collection previews of the checklist, Dofus guide, metalogro, page, site copy and quest forms, the Lexical rich text field, cell, diff and client feature components including BlocksFeatureClient, Payload's CollectionCards and the S3 client upload handler.",
       "evidence": [
         {
-          "resource": "repo://src/app/(payload)/admin/importMap.js#L1-L178",
-          "version": "repo-lines-v1:sha256:4042cd8455b541baaebd260d15a4231ee56ee6c4ca0521b77282ca59fb61b4ef:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjOGJhZThiZjUwODBkZTMzNDdkNWQ1ZTc0NDQzNzk5NmMzZTEzN2VmYzQ3OTZhNGZmMTUzYTY0OTA2ZWQwYjljIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/app/(payload)/admin/importMap.js#L1-L174",
+          "version": "repo-lines-v1:sha256:eb4213a40f60bc25a81b9f6f8bf322be260e7c13334683e9874ffcb96ec0d305:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjOGJhZThiZjUwODBkZTMzNDdkNWQ1ZTc0NDQzNzk5NmMzZTEzN2VmYzQ3OTZhNGZmMTUzYTY0OTA2ZWQwYjljIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -77,12 +77,12 @@
       "statement": "next.config.ts wraps the config with withPayload using devBundleServerPackages false, sets a webpack extensionAlias mapping .js to TypeScript sources, and pins the Turbopack root.",
       "evidence": [
         {
-          "resource": "repo://next.config.ts#L49-L60",
-          "version": "repo-lines-v1:sha256:0faf3ecc2fb510490eb4127c21a1a23d39a4e2d2a1ad59dcd0dc014bcc314eef:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmY2Q2Mzg3NjllZTYyMTNkZjlhMzBhZGUyODIzNTc2ZTVjZjg0M2RlNmVlZWNmNWU5YWY5ZDQyMGZhZDIzOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmZmViN2UxMTY0YzdiYzJmOWU0MjE1OGJkNzE3MDRjZDEzMDRlZjU4Y2FiNmNjMmY3Mzg2MjgxMzMwM2QxYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwZTUzYmZhOTc3ZmM5ZDg4NjY2MTVkY2JmYjZhNThkOWJmZjM1MGFiMTg2MDljOWNjMTZkMTAxN2M2MTVlMjgifQ"
+          "resource": "repo://next.config.ts#L50-L60",
+          "version": "repo-lines-v1:sha256:adc8a8a7372c09f97c980f29f70201a1248af2b6097adfc22444cffd13a5d74a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmY2Q2Mzg3NjllZTYyMTNkZjlhMzBhZGUyODIzNTc2ZTVjZjg0M2RlNmVlZWNmNWU5YWY5ZDQyMGZhZDIzOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkODg4Mjc5OTZiZjExNjNkODVjZmJjMzU3ZjViODM2MDI5NDcyNDE2ZjdiZTk0NTM1MTViNTgyYjRiZDgxOTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmZmViN2UxMTY0YzdiYzJmOWU0MjE1OGJkNzE3MDRjZDEzMDRlZjU4Y2FiNmNjMmY3Mzg2MjgxMzMwM2QxYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkZGZiZGNmNGE2YmUyOTU5ZDA2MWIyMjdkMjJjZGFkNzU0MjU5YTNjODk5NmNiYTBkZjgwM2VjMzRiMjY4OWUifQ"
         },
         {
-          "resource": "repo://next.config.ts#L80-L80",
-          "version": "repo-lines-v1:sha256:6eafed032b176c89a9ea9b36f3bf7f18c3d5df340e1b477d2390b664ca710879:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVhZmVkMDMyYjE3NmM4OWE5ZWE5YjM2ZjNiZjdmMThjM2Q1ZGYzNDBlMWI0NzdkMjM5MGI2NjRjYTcxMDg3OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVhZmVkMDMyYjE3NmM4OWE5ZWE5YjM2ZjNiZjdmMThjM2Q1ZGYzNDBlMWI0NzdkMjM5MGI2NjRjYTcxMDg3OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTJiOTYyZTllNmVlZDkzOTA4NWFlNTY5YjUyYTNlYjI5OWNlOTM2MTI3OTZhNTcxZTI2NjU1MTlmMDk3MTAyYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjA2NmJmNTE3YjMwMjZhNGY4MDkzNmU0ZDlkZDRlOTg2MzQzZWVlMmY5NTUxNGQ2OTc0MzkyMTQwNzdkZWRhYSJ9"
+          "resource": "repo://next.config.ts#L83-L83",
+          "version": "repo-lines-v1:sha256:f26677bf9c0720cb27a524cf8e34159e1b76576498cc1a0d63aa4f9465142324:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjI2Njc3YmY5YzA3MjBjYjI3YTUyNGNmOGUzNDE1OWUxYjc2NTc2NDk4Y2MxYTBkNjNhYTRmOTQ2NTE0MjMyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjI2Njc3YmY5YzA3MjBjYjI3YTUyNGNmOGUzNDE1OWUxYjc2NTc2NDk4Y2MxYTBkNjNhYTRmOTQ2NTE0MjMyNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmE2MmM5NTVjOWZmZDg0MjdjNjgyYmRjZDQ4ZjVmNjRiZTUwYjQ0ZTVlMmJlY2M5MTA0NmI2MDk1OTE0YjMxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2Q0ZTYyYTJkOTQ1NzA3MzI0OWE1ODgxZmY2NDg2NGYyMzQxMTFjYjM1YTVjZGZjMDcxNWYxZGMwNzdhODc5OSJ9"
         }
       ]
     },
@@ -289,7 +289,7 @@
       "statement": "next.config.ts raises the Server Action body limit to 10 MB because the panel saves each document with a Server Action and a long checklist exceeds Next's 1 MB default.",
       "evidence": [
         {
-          "resource": "repo://next.config.ts#L67-L69",
+          "resource": "repo://next.config.ts#L73-L75",
           "version": "repo-lines-v1:sha256:89edb88ffcf5363267ddff6bf13b71fce014b2f28d6b3290ce7d542890215eac:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDVkMDIzMmU1YWU3ZTZiM2Q3ZDBhYzI1MTQ3YzY4OWVkMzMyYWJiMzYxNzJjNThiNzBjMDIxNWI4YTQzMDkxNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzYzYjg5NGY0N2UzZDg2ZWI1ZDQ4MTVlODRhNWYyMjYxZjU5NWY5MzFjMjJmN2MwZjJlMmIzN2E2ZmE3MTllMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDYxNTFkYWI5MmI0MDIxMWFkYzdhMzhmZjJlNTAxYmMxZGE4MjNhNmFiYWZjZjUzZDZkNWYzMjRlZTFiMjA4MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDcyOTJlZjkxY2E4MTg2N2UwMWQ3ZWFjZDZhMzk2NTMzOWNlODQ5MDAzOTgzMjVhOTE2MDI0NDZhYWVmODZiOSJ9"
         }
       ]
@@ -327,12 +327,12 @@
       "statement": "next.config.ts enables experimental.globalNotFound so a path no route owns gets the site's Spanish 404 instead of Next's English one, and adds the screenshot reader's and /buscar's cache headers next to the security and public image headers.",
       "evidence": [
         {
-          "resource": "repo://next.config.ts#L40-L48",
+          "resource": "repo://next.config.ts#L41-L49",
           "version": "repo-lines-v1:sha256:73b4d23a9e88f258bcf3f2532a4394b89c17390a40bc7fd010049375d9673f16:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAyMDY5OTBiMDA5MGRhYzk2NWYwYTMwN2Y5NGEwM2RiMjIwMTY2NzQzOTU4NmI2ZjI0NjVjODY1N2Y5M2U2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY0ZDhjMDczNDI5ODkzMTAxNTc2ZDg4ZDk5MTI3ZTg5ZDY4OTFkM2IxN2U4OWRmMDJlYzlhZTcwNzA1ZDhiZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWYzNmIxOWZmMDcyNjJmZmMxYWQ4Y2VlMTNjNmIxMDk4MjUwMWJlYTRlNWFhOTAyZWQzZjQ5YzQyOGZiMWFkZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjViZGJiMGEyYmM3ODVlMWVjODU4YWZkZjEzMWYxNGRhZWIzZmM2YzZhM2FkYzVlMWExN2NjNWU0OTJiMWMxMyJ9"
         },
         {
-          "resource": "repo://next.config.ts#L61-L64",
-          "version": "repo-lines-v1:sha256:760abb06abf3144ea59e61e5df7cd10daa0f539d0df774053dd92a33f0e81f22:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVhODdiMWJjYzA0OGIyZDFmYjY1OTU3Mjg0Y2ZkMjc4MjgyMmFhNjY4ODRmN2JjMzBhY2JiZWEwNmU0NzQ0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjZjN2VjZjBhMzBiZjkxNmU3OTM2OTk5YmFhZGY0YmE0YzU1ZWUyOGU1ZjU1MjgxMjQwNjFhMzcxMWRlNjk5ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDYyMTYzOTU2ZDcxMTQxNGJkNjgxMDBmNmQxY2Q0ZTU2NjY0NWNlZDU5MWNiZTZlNWVjZjYwMzg2ODIxMzMwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWIzMGNkNWY0ZWE1YTFkOGM2MjdkMTViMjcwMmVhNmFjYTY3OWIwNWUwNjg5YmFkNTkyNGI4YzQzZjhmMDE4ZCJ9"
+          "resource": "repo://next.config.ts#L67-L70",
+          "version": "repo-lines-v1:sha256:760abb06abf3144ea59e61e5df7cd10daa0f539d0df774053dd92a33f0e81f22:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVhODdiMWJjYzA0OGIyZDFmYjY1OTU3Mjg0Y2ZkMjc4MjgyMmFhNjY4ODRmN2JjMzBhY2JiZWEwNmU0NzQ0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjZjN2VjZjBhMzBiZjkxNmU3OTM2OTk5YmFhZGY0YmE0YzU1ZWUyOGU1ZjU1MjgxMjQwNjFhMzcxMWRlNjk5ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTljMTRhZWVkZTJiMzE2ZDQxNmNlOTNiODQ2ZDBiNzliNzkwMjZhNjBjYjJlYzdiMThiNmE1ZTkwNDA3MjEzYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWIzMGNkNWY0ZWE1YTFkOGM2MjdkMTViMjcwMmVhNmFjYTY3OWIwNWUwNjg5YmFkNTkyNGI4YzQzZjhmMDE4ZCJ9"
         }
       ]
     },
@@ -373,7 +373,7 @@
       "statement": "next.config.ts sets experimental.turbopackMinifyBeforeChunking to false because minifying each module before chunking added about 600 bytes gzip to every page, which sit close to their budgets.",
       "evidence": [
         {
-          "resource": "repo://next.config.ts#L70-L72",
+          "resource": "repo://next.config.ts#L76-L78",
           "version": "repo-lines-v1:sha256:47292ef91ca81867e01d7eacd6a3965339ce84900398325a91602446aaef86b9:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRmOThjYWEzNDgyZTlkYTU3YTc5YWQ2MmVkMDQ5MmIwOTJhOGVhMjdmNjY4NzA2NTVhNmYzMjM4N2IwYmJiZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRkYjdjYmQ4NmIxNzUxYmU0ZThmYjhjZmJlM2JmNmQ3MTE0NDM2YTA1M2IxYmU5ZDZiZTllYTIyMDg4ZjlkMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODllZGI4OGZmY2Y1MzYzMjY3ZGRmZjZiZjEzYjcxZmNlMDE0YjJmMjhkNmIzMjkwY2U3ZDU0Mjg5MDIxNWVhYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTRmMDEzOGUzMjg2ZmM1YWMzNWRhNDEwMjNmNDlkN2RiNTZjMjA0NzZlMDYwMjk0YThlYTJiOTYyMTNhN2UwZSJ9"
         }
       ]
@@ -393,11 +393,11 @@
       "statement": "next.config.ts points cacheHandler at src/lib/site/compressed-cache.ts with a 192 MB cacheMaxMemorySize and turns off experimental.isrFlushToDisk, so saved pages and cached data live compressed in memory instead of in .next.",
       "evidence": [
         {
-          "resource": "repo://next.config.ts#L34-L39",
+          "resource": "repo://next.config.ts#L35-L40",
           "version": "repo-lines-v1:sha256:2150c77aa92a20e77e65e6a5a2afedcabe490787117e501b4831f3b58581d36c:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWQ0MDQ1NjUzNzM4N2ZjMGEzZDNlN2FjNmVjYzE1MTYzZmQ2MGY1M2YxNTQ5YTRjY2M0NDZhM2QzNjc5MmQ1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWEyYmFkMzFjODRlYmQ4OWNlMmZiZTdkZjU2Nzk1YTIwZDIzNTExMDVkYzFhN2E4MmQ0MjY5NjNkYjRlODA0NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTY5NGZmNDgwMmUzNjBjN2ZhM2RkZjhkMDViOTgxMzQwM2M1NWZhNWFlYWNlYzA5MTkxZWY1YmU4MTQyODUzYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzVmYmEwYWJkMDdkMzVmNWRmYzhjOTVjMDgxYjU5N2U4MzVjMjU2MDNlZjFjZTZkNjRhODkwZWNiN2Q5MGM5ZCJ9"
         },
         {
-          "resource": "repo://next.config.ts#L65-L66",
+          "resource": "repo://next.config.ts#L71-L72",
           "version": "repo-lines-v1:sha256:ddf2d8023e65e48bb672e3be7a4d67c026fd92a17434fd334b811946a822cb19:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmQ3M2NhNDdhYmI0MWNhMjA1NWM4NWQ0OTAwNWUxMDQwYWZiYTU4ODM2YjE3MjAxZGZmMzE3Nzk4YWUyMjg3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDBjYThmNjRhYTk4MmYzMDcwY2RlZmFlYmQ3MzczY2VmMDUyNzExODNkMWQzMWM3ZTUwMWRkOTViNTk2YTRmMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2Q3NmIwNDM5YzE2ZTdjYmViY2JjZTFjMzRhMzVmNDI5ZWJhZTE1YWE0YjQ5ZTQzNTc1MzU4Mjk5NDZjOTExOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODllZGI4OGZmY2Y1MzYzMjY3ZGRmZjZiZjEzYjcxZmNlMDE0YjJmMjhkNmIzMjkwY2U3ZDU0Mjg5MDIxNWVhYyJ9"
         }
       ]
@@ -407,7 +407,7 @@
       "statement": "payload.config.ts mounts the panel item picker endpoints gameItemSearchEndpoint and gameItemPickEndpoint (GET /api/game-items/search and POST /api/game-items/pick), while the Checklists collection mounts its own poster progress and step guide needs endpoints.",
       "evidence": [
         {
-          "resource": "repo://src/collections/Checklists.ts#L674-L674",
+          "resource": "repo://src/collections/Checklists.ts#L663-L663",
           "version": "repo-lines-v1:sha256:9a506a15a3f592d674dccbbcbd63a29716eca700e95b7c4103f21b244221e8a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWE1MDZhMTVhM2Y1OTJkNjc0ZGNjYmJjYmQ2M2EyOTcxNmVjYTcwMGU5NWI3YzQxMDNmMjFiMjQ0MjIxZThhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWE1MDZhMTVhM2Y1OTJkNjc0ZGNjYmJjYmQ2M2EyOTcxNmVjYTcwMGU5NWI3YzQxMDNmMjFiMjQ0MjIxZThhNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDY5ODI3M2E1ODc0NjUyOWFkZjIwNTdmNzFmNjE2MDI0ZmY0MWZhNjU5OWQxYWE4NTA1ZDBlOGEyMDdlNTU0ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTVmN2Q0MzVhOTM3NmNjODUzMGIwZDY5MDQ3N2ZmYjRiMDJiMmM3NWI2NmUxMjUyOTcxOTZkMzkwMWM2Mjc3ZiJ9"
         },
         {
@@ -421,14 +421,38 @@
       "statement": "next.config.ts sets typescript.ignoreBuildErrors when RAILWAY_ENVIRONMENT_NAME or GITHUB_ACTIONS is set, because the required CI type check already ran and repeating it slowed each deploy.",
       "evidence": [
         {
-          "resource": "repo://next.config.ts#L29-L33",
+          "resource": "repo://next.config.ts#L30-L34",
           "version": "repo-lines-v1:sha256:c71431df70066863451c839c1ca2af6ccd7d584a2aedac8fe623897daee6265f:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2RmMjRkNzVkOTNjNGUyNjcxYTk2ZTA3ODU2OTFhZDdmNWI3NGQ0NGE2MWUxOTJmODE5ZjYxNTY5YjM3OTZmZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGE3YzBjMGRkMzQyNmFkMjQ0OWYwYjRmMGFlYWM5ZWVhZjY4NDhhOTdjZmFiM2M3NWY5ZWQ4ZGQ4MzVlZjkyZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjE2MDJmY2Q5MmE1NDczMTM4M2Y0N2U3ODVmYzRmNWYxZDgxYzdmY2ExNGE1NDM0MmIyM2NjMTQzOGM2ODZmMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_633dd9b917fd4b97ae0fdebd55d17167",
+      "statement": "next.config.ts passes the withPayload config through panelThemeHints, which moves the Sec-CH-Prefers-Color-Scheme client hint headers that withPayload adds to every route onto /admin/:path* only, because Critical-CH made Chrome request every first site visit twice.",
+      "evidence": [
+        {
+          "resource": "repo://next.config.ts#L82-L83",
+          "version": "repo-lines-v1:sha256:6fdee1fda81e596ef8a8c2bf0121578a4bb5b51bcc33a8203a5c1daf4358eafd:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODQ5ZWNiYWMwNGFmYTg1YWZiY2Y0Mzg3NmRiODQwNjIxYzkyNTM5MGFjNmFiMDFlOThiZGE0ZmRkZDNjY2EwNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjI2Njc3YmY5YzA3MjBjYjI3YTUyNGNmOGUzNDE1OWUxYjc2NTc2NDk4Y2MxYTBkNjNhYTRmOTQ2NTE0MjMyNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTRmMDEzOGUzMjg2ZmM1YWMzNWRhNDEwMjNmNDlkN2RiNTZjMjA0NzZlMDYwMjk0YThlYTJiOTYyMTNhN2UwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2Q0ZTYyYTJkOTQ1NzA3MzI0OWE1ODgxZmY2NDg2NGYyMzQxMTFjYjM1YTVjZGZjMDcxNWYxZGMwNzdhODc5OSJ9"
+        },
+        {
+          "resource": "repo://src/lib/site/panel-theme-hints.ts#L1-L31",
+          "version": "repo-lines-v1:sha256:53809f333dd87e95f06f0b2f828725bc298604d3400a10f4d25a1ec2720d8926:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0YzA3OTI5ZGM5NTM0NmRjMDU4NWYzZTM0OTViM2Q1ZmE2YjcxOGZlNmM1NDEyYTUyZDM2MGUxMDRmM2RlNDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3d764562c3b84bdeab176a9bb25cd341",
+      "statement": "A Turbopack rule loads *.pcss imports with the ?raw query as text, for the style sheets inlined in the HTML.",
+      "evidence": [
+        {
+          "resource": "repo://next.config.ts#L59-L66",
+          "version": "repo-lines-v1:sha256:83bdf49f7bdbefe0feceb71aac9c0dbcf100bb8022df4ebbd0d36e9963a8a7e5:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmJkZTM1OTcxNTkwNGE2N2IyNTYwNzY3YzJmMzlmMmJhYjU5YzA4ZjJiZTA4NDM5NTQ5NTVlMzg0N2Y2MjUyZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjliYzc1Yzk5YzgxYTViYWM0Mzc1NDFjZWIzNTM5NDY1OTBlYzVmMjM0M2Q0YTBiOTY2ZWUzNmEwYzM4NTI0MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTBlNTNiZmE5NzdmYzlkODg2NjYxNWRjYmZiNmE1OGQ5YmZmMzUwYWIxODYwOWM5Y2MxNmQxMDE3YzYxNWUyOCJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-29T09:00:17.992Z"
+    "at": "2026-12-30T09:00:23.929Z"
   }
 }

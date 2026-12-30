@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2ffc87a08d5a298761282f08dc1f157d4230f217ff40b28f3b13f67d9e0adfb0",
+  "pageVersion": "sha256:211e3384c51b9b401783cd4be144ed1f393680174e190d1e988ec519f646b739",
   "claims": [
     {
       "id": "claim_51ea30f1c59a4b8293b62f471e89f88a",
@@ -721,8 +721,8 @@
           "version": "repo-lines-v1:sha256:44a95208e771adac97128609afe88b2e3cda73d7170ef1c699717b4c080336cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkNTJmNGYwYTQ3YzNlNjM4NzViNGU0ZTJjMmJmMDEzMjAzZmQ3YTE3ZmU0YTk2ZDE5YTFkZjAxNTU4M2Y3Y2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1YjBiZWVmMzQzYzkyMGFiY2U0MjdlYjNjNWVjODkzY2E5ZjJkMGYyMzU5MmI0NzU4YmExYjViNTJkOTRkZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxNjMwM2Y3MjkxMzQxMTczNGU3NDNiODEzMjRlMzUxMGIzMzRkYWRmODdkYjc3MzQxZWRjYjY5MjU4ZGNhYmUifQ"
         },
         {
-          "resource": "repo://src/components/site/use-page-slots.tsx#L62-L88",
-          "version": "repo-lines-v1:sha256:20f0d13f467b1868b2fc7b6f2ea89d48edacb9f228c569a2eb04af9db238e12a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlZTAyNDkzOTIyNDE1MGFkZGFmYzBhMWE2OTViZDdhOTI4YWZhYzIxODViMjk1NjBlMDRlN2YwNWNlZGQyYzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlODcwNGUyMDc5ZjhiYTZmODgzN2Q5MDE0Y2VlNjg3NzljMDJkOWIzYTRkYzdmNjdkZjg0ZDc3MjBkNjE3ZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwNDFkMjdiYjg2MTA2ZTYwMWMxNGVjODM0ZDhhYjRkMWRiYmVkYzIwNGQ1ZDE1ZWYxNDNjODQ4ODc1MWEyM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2MTQ3OTRiMGMxYjI2Yjk5ZjcxOTA3YzU2ODJhMGU3NzVlZTkwN2I4ODMwN2U3NTc1YTkwZGMzODViYTQyZjkifQ"
+          "resource": "repo://src/components/site/use-page-slots.tsx#L62-L90",
+          "version": "repo-lines-v1:sha256:98689c2021190298f170d56b800ec1e654fce44b9f320d242536fc68fbbde615:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1ZDU1MTUxYmFlM2ZhYmJjNmUxNzg2NjBiNGJhYjllZmRlYTBjYzY4ZmMwMGU2Y2E2OTBjYzJmMTEzZWMzOGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0MzU2MTMyYWJiZGRmOTkwOTY0NjliZjcxY2QwODI2MzQ2ZmNhMWQ3NTlkNjM4ZmRmMTYzNmZhYjAzMWQ4MmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwNDFkMjdiYjg2MTA2ZTYwMWMxNGVjODM0ZDhhYjRkMWRiYmVkYzIwNGQ1ZDE1ZWYxNDNjODQ4ODc1MWEyM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyMTgwYmNmZDIzMGU1YzJlMjJkYzU5NTBjYWI1Y2Q4ZmMwMTM0ZTMzYjA0YjgzOGFlYWU2ZWQyN2QyOTJiZTIifQ"
         }
       ]
     },
@@ -826,11 +826,11 @@
     },
     {
       "id": "claim_3edd8ec1944747c090b2363b63e8f06f",
-      "statement": "The character list orders characters the same way in the account menu and in «Progreso de»: from five characters it carries a search field and puts up to three recently used characters first, kept under ta-web:recent-characters.",
+      "statement": "The character list orders characters the same way in the account menu and in «Progreso de»: from five characters it carries a search field that matches every word against name, class and server and puts up to three recently used characters first; ta-web:recent-characters keeps up to eight IDs, and from 17 characters on several servers each server folds into one row.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/progress/character-list.ts#L1-L84",
-          "version": "repo-lines-v1:sha256:a4d69dda90aa4c1d6bb411b171c6452a15eafb5468e875421c206b06d503e7fb:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyNDA0ZGJlMGZiYzNiNWY2YTJmYmU2NzliM2M1NTg1YTBmMmJkYjU4ZGQ4ZGE2ODU3MjFkNGQ3YmNjYWFhNzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/checklists/progress/character-list.ts#L1-L103",
+          "version": "repo-lines-v1:sha256:60e3da10f3e0022390b358966bdf91e667a8249595e29b0d6f2d254abf35ed0a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkMjQwNGRiZTBmYmMzYjVmNmEyZmJlNjc5YjNjNTU4NWEwZjJiZGI1OGRkOGRhNjg1NzIxZDRkN2JjY2FhYTc2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -937,12 +937,12 @@
       "statement": "The island's Objetos items carry, for a Dofus of the road, the steps that give it, and the progress UI shows that Dofus obtained and disables its box once one of those steps is done.",
       "evidence": [
         {
-          "resource": "repo://src/components/checklist/progress-ui.ts#L194-L198",
-          "version": "repo-lines-v1:sha256:a61e410b9715117b347aec21d25f5c8f0fff8b2bd1f056e2ea30e43bb04ce1c3:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTUwM2VlY2VkZDZkOGYzMmQ2ZDNlZDIwZTMwNmYwZTAwMWE1NmRiMzk1MTI5NTgwZjM1OTViZDJiNmQzOTNlNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNThlMjA5Mzg1YWVkZWMwMDE5ZjIzZWRjNDc0ZDYwZWJlMjBiM2UyZTUwODZlZDcwOWU4MDFjNDI1ODc3ODM4MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWNkNDg5MTZmMjhkZjhiNWZmYjBhY2Y3ZDg0MTIxNjJjNWM1Mjc5MTU0NDJiNTZiYzc0ZWViMWZmNzY1YThmOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2NjZGNlYmRlOGZhY2I5NDhlOTg5NGMzZWRkOTM5OGE4MmY3MGJlODliNDM1YzAwZGRhZjQ3MzMzZDMwYmFiMyJ9"
+          "resource": "repo://src/components/checklist/progress-ui.ts#L213-L216",
+          "version": "repo-lines-v1:sha256:cb02bb6246699ddeaf5e6dbfc3429dec634f8cb20eff485c09ac83c019d115c9:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGVkNzJkMDdmYjNkNjU1NDNmMDBmYjI4NzAyNzQ4OGM5YTc1NDU1MGQ3NTJlNjdiNWQwNjNjZmY4OWE2N2U2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDdiMjA5OTQ5N2FlNzk3Mzk4NGJkZTg4ZWZhNGE0ZmU3YmQyMjU5NDZhMDNlYjJlM2Q2NzU0MWFmMTcxZmVlMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzcwNDcwOTFlZWRlYzhjMzRiM2M5YzY1OGM1MmI5OTEwYTRiZWI4MGVhYWQ0MDljNTJiYTAxOTY0YTM4MWI3ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzk0OGJiNjhjZjFhNThlOThkYzliYTg4MzJlMzg5ZDRiNDIwZmVmYWFkNzRhNWIyZjQyMzUyYTJiZjAwNGYwNyJ9"
         },
         {
-          "resource": "repo://src/components/checklist/progress-ui.ts#L282-L284",
-          "version": "repo-lines-v1:sha256:4cebd5a3e85ebbd43d89151f0b052e71c1a46b95610c03aaccd4e1b540db5139:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQ1NTdkMTg0NGVmMDNkY2ZjMzZjZTFiMzZjNDZjNGQzZjZiOTE4MDc3NjBmOWY1Mzc0MWM5NzQ4Nzk1OTEzZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGZiZDJlNDFlZDdmN2U2OGJiOWJmYmNjZDk4MzE3NzA3YWEyYzlmOGQ2OWFjZmM5ZGY5YTk5N2Q5ODE5MGMyMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWMyMTllMDNkMzIzYWQ2MWRlODY0MTYyM2VhZWY2MWJhZjljOGQ0Y2MzM2Y2NjFiMzUzN2Y2ZDgzNWVkOGRmNyJ9"
+          "resource": "repo://src/components/checklist/progress-ui.ts#L294-L300",
+          "version": "repo-lines-v1:sha256:4403e12d391814190e1431de86106d28ebeb45e945f2570c2e90a0d45936bf08:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGEzMzE5Mzk4MzA5MTUzMzZiMzgxNGRjMzA4MDk5ZTM3N2JlMmQ1ZDgwNzYzYWNkNDgyMDU5NTdlNGFhNzY4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWFkODkwNDViOWVkZmFkNjI1ZjgzMDYxZWVkN2RhZWViZGJlYjM2M2E2Mjg1NDRhNjhjZjA5ZDQxZGI0ZTBjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTFkMjQzMGZmYzE1ODk5MWEzNWI3NmQyZTY2ZDEwZGYyZjg0NGJmYmI3MTA5NzgyNjcyNmU0MjAzMmZhMzM3OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzVkN2NhZGM3NDdiZDQ0YTVmYzZhNzUxNGU4NDI2MGVmNTM1YWNhNTk0ZGYxODk4YjkzNTBlZmNmOTU3ZmQ5YSJ9"
         },
         {
           "resource": "repo://src/lib/checklists/page.ts#L333-L333",
@@ -963,10 +963,64 @@
           "version": "repo-lines-v1:sha256:8d317d3e952c2206e1df647c53a599a445dc3ac9de392fe37547b5c5ad377b80:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2JlOWRkNWYxMWUxMmYxYTM4MTRjZTY2Y2FhNTJjNTg4Y2EyNTVhYmMwNGZiODU3MjY1M2NkYzgwZTk0YjFkZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM1ZmU3Yjc3ODYzZWQ4MGNlMzljNmExNWYxNjM4NTcwMTk4OTc0MGY0NTYwYjU3OWU3N2RjNTgwY2Q2MWU4OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDFlZWIwNWU0ZmViNzgxN2FlMmQ2MDdhZmYxZWJhNmI1YmVlODU4ZWMyMDJjMWQ4Yzk1ZWUxMjJlMTA2MTFlYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWNhOTNjYzI4NjAwYmUyNjJlZmIyOTkxODdhOTNkZDkzZmM2Y2JiMjIwYzkzOWQ4NjIzODc4ZGJmOTE1N2VjOSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_e21480ac8bb2403d82374dbd43e58f77",
+      "statement": "Without Premium each checklist sees only its own view of the progress: apartView drops other checklists' quest entries made after the sharing date and apart writes the checklist's changes under keys of the form <checklist ID>:<quest>, while sharedUntil is Infinity while <html> carries data-premium and otherwise the later of SHARED_FOR_ALL_UNTIL (29 December 2026) and the stored sharing date.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist/progress-ui.ts#L98-L112",
+          "version": "repo-lines-v1:sha256:624c8421b3730a9ba6ac707f6502bb8ec48eb8d002fde52822f88c5c04d06896:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkYjdhNDBjN2E1MWIwMTBlNjliY2Q0YTA1YTNmOTczMDM0NjI0NmVlMDZiNzQ1Mzc0N2M5ZWVhOGRmNTI1NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxNGIzN2RmY2E2MTM5YTI3ZGZmYjU0ZWFlNjJkMThhNWYzMWE1OGEyMGYzOTJjMGQ5MzhjMWFlYzQwYzJlMzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0OGVjZjc5MzAxOGRjZWNkNDkyZTIzZTNiZjRhYmY4MjlmZmIyNTY0NDRiNGRmM2FjZTVhNDE3MzA5MWQyM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0ODg1ODdhNWZkN2VlZDFiZjcxZTBhNDU5Yzg2MzQyM2Q0ZjJiMDI4OGE1OTNkMThkMzQzMWI3MTliMDk3ODQifQ"
+        },
+        {
+          "resource": "repo://src/lib/checklists/progress/apart.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:07b2cd27c94c0ccb54a8b28282770e76a7039e89ce71f7c9b94c3ace9afd31e2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmZGRkZWNiMjMxZmY1MWM3ZjY5NzA0OWJhNmRhYjNiNDVmNGRiMmY0ZDQ4ZGU2OWEwNzg1MWViZGQ2Zjg1NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhODM3NGI3M2Q3MDIwNGNlZjVhNjY4ZjYzNzM4ZjRjYTlhMzgzYmIwYzI0ZTYwYTA2Y2NlNmM0YWMzZWUxNWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4MDU2Y2M4NTdlNTBhYzBmODA4NjczYTE1NzkyNWVlOTE5YWIzMzEwNGM4NWFlNWJlMDBiMWUzMGI1MWQwYzIifQ"
+        },
+        {
+          "resource": "repo://src/lib/checklists/progress/shared-until.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:0800b49a903634f15fde1679e7183f724be922e268f47279dcdeb0becb795184:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjOTZkMWQ2NWRiNTczNmY5MjhhZTlmNDlmNjIyYzI4NDM3Y2EwZjVhNWUxYjJhOTNmODhjNzYzZGRhNTBmNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhMjc4YWM3ZWE4MzliN2VkMzE5NmFjNTFkMDY1ZDFmMDE3NmYyMzkxNjI1MjMwOTBlNzE3Mjc4YmI0ZmEwOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5eb87ee478c94a329f3f2251ed4590a4",
+      "statement": "The checklist progress UI repaints when data-premium changes on <html> through a MutationObserver, and downloads the undo logic only when the quest toast that offers «Deshacer» appears, showing a toast when that download fails.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist/progress-ui.ts#L544-L560",
+          "version": "repo-lines-v1:sha256:85ecd335c2ab864994c857fccfc8046a633cbf8740743c9c10897b282efae913:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljMGI4ZTIyYzBhZTZkMTIwNWVmMDVjMDgxNzYwY2ExMzdkMTQ1MTUyNTE5ZjFkMGY0YTA2NmQxMDdkY2E4YTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0NzVlOTRhOTA0YWM0OWIzMTU0ZDQ2NzJhNjZlODYyOWI4NmRhYzc0ZTNlMjkzN2JlNjkyN2FlM2RhMTFjNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM3MGNmOWNkNGU1MmQ2NGYyMTdlNzFhZTZhMDYxODg3YTlhYjNlODc4NjNhMjEzY2E0ZTE0MDViZWJjNTE4MTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1NGM5MTM3NTI3N2JmYjBiYjU0ZDk1NmU4NDNkNjFmMGRlMWVjOWMyOGExNmViZGRhN2EyNWQ3YjUzYTliMzYifQ"
+        },
+        {
+          "resource": "repo://src/components/checklist/progress-ui.ts#L708-L711",
+          "version": "repo-lines-v1:sha256:d6e13c65d23087764c16db461f6929300341cf786d79194971630a180520edcc:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGMyNzg5ODNjZjkyZjMzMWRmYmZhNDkzODgzMWIzNjlmNGJhZWEzOTlhYmVlNmUwNTg5YTYyZTMwZmEwMGEwZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTE3MGZkZmQ2NmUwZmI2M2U4YzI0MDI0YmFlZmJjNzI4ODNmZjgwMjNiNDhlZWIyNjNmOWY3NjQ0NDI2MDQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTVhODIyYjFjOWI2YTQ5OTEwZmUwMzQ0ZjcxNzhiMzJlODY4NmMyMjU5ZmQ2MWQ2MzI2ODI1MTg5NDk3MTY1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzY1NDQxN2U2ZGU2NWQ4ZmRiYmU3NGNhMjczNDFhNzc5MDhiYzM4YTI3OGY1MmE4ODU3MmEzNDY1NDNlYTA4OCJ9"
+        },
+        {
+          "resource": "repo://src/components/checklist/progress-ui.ts#L87-L88",
+          "version": "repo-lines-v1:sha256:30a38b76c12d53ccb6845b266bf63693f0b72a84e0b780ab4b5d900abe34c6c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDA1ZDE1NDk3YzdmZTFmZjMwM2ExYTkxMzNiMmYxN2QxYzJhOGMxNzI0YTM5YzU0M2U5ODY0OGQ1ZDAzYTc5ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmYyOTYxNmRiOTM4NjFhNzFhMGJhMWYzN2YwMTIxN2RiN2IyMWQ0YzdkMmYxMjQzNGRkNzAyNGYwMTc2NjY5MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGRhODYxYWUyOWY0YjcyZWVhMGQ0ZjAwNmRjNzlkNjg3NTA0YTI3ZTAxNmI5NTczNjQxNzIzNjQzOGQ3OWI5NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWEyMjlkZmFjMTUwZGM2ODJiMjU3NTZjMGExNTUyMjYzNWNhMjc4ZmY5NWY4YTMxZDVkOTE3ZjIyYTZjYWY4ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_4fea4680b6354334b0646b98a4639904",
+      "statement": "The /checklists team map renders a server-side example team on the world map at the steps stepPlace gives on the Silvestre route, and only for Premium team-ui loads team-real, which shows up to eight of the account's characters from GET /api/equipo/checklists on the checklist last ticked or else the one most characters are on.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklists/team/Team.tsx#L45-L70",
+          "version": "repo-lines-v1:sha256:d38ec34481e6c4a7fd8fb9532351a87bc961a632135f66294db00c012c80b8fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkNzc1MGU5NmNlZGRiY2IxMGRlMmEzNTJkMzZhNDM5MzA5YjE1MzA3M2M5ZDQ1YTgyZDg5ODcyODQyYWQ5MzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYyZDM5ZTU1MTRjN2UwZGFhZjRhZDA1YzFiNWU4NDQyOTBlZDJlZTQyMjMzMjdhNTY4MzIwNGNkODU4MDc3ZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1YzVhNzE1NDllZTkxNTM2YTQxYzcxMDk5NWVjMWM2NmMyY2M5MDI1OWUyNTk3ZmJhM2FiZjVjYzQwZjg1YjQifQ"
+        },
+        {
+          "resource": "repo://src/components/checklists/team/team-real.ts#L1-L64",
+          "version": "repo-lines-v1:sha256:37b4fd62ba32eb8b8632e5a63d3b877281352dab94ce73bef04ce53e4edb2ff2:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzYzZkNGNiMzJmYjgwMTA4MjE5MmFhOGI1ZWMxNmQwZDkzZDE2ODIyMTU5ODlkMmUwODY4NGJlM2E0YzRkMTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhZGNjOWNjODYzZWNmZmY1M2M5ZGFhMGNhYjNiNTkxNDdiMzA0YzdhOGQ5ZTU4MTdlNTM5MDc0NGZhMDU2YWMifQ"
+        },
+        {
+          "resource": "repo://src/components/checklists/team/team-ui.ts#L1-L56",
+          "version": "repo-lines-v1:sha256:9acf4023bf86de773fddf0cbc42552b739301f2b20c7cfd935e51adea3f2b9c9:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkZmEwOTFmOWQzMTUzNTUwYTdmMTk2ZmQ2MmY3Y2ZmMGIxMjFhMGIzMTQ1ZjJjMzU2YTM0MDBkYWI3YmQzODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-29T09:00:17.992Z"
+    "at": "2026-12-30T09:00:23.929Z"
   }
 }

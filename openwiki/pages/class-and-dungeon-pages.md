@@ -1,11 +1,9 @@
 ---
 type: feature
 title: Class and dungeon pages
-description: The `class-pages` and `dungeon-pages` collections where Torre edits his class builds and dungeon pages before they have a public page, and how the menu's class and dungeon lists are built from them.
+description: The `class-pages` and `dungeon-pages` collections where Torre edits his class builds and dungeon pages before they have a public page, and the menu-list code built for them that the header no longer calls.
 tags: [pages, payload, navigation, squarespace, classes, dungeons]
 sources:
-  - id: openwiki-source-e662deaf5fc4b6bc8b7128a5
-    resource: repo://src/app/(frontend)/site-data.ts
   - id: openwiki-source-97b983a867f232780d665912
     resource: repo://src/collections/ClassPages.ts
   - id: openwiki-source-456fa8d56bb86f8a4a80bff2
@@ -20,6 +18,8 @@ sources:
     resource: repo://src/collections/revalidate-guides.ts
   - id: openwiki-source-899ad2bd146eda3e8bb742c7
     resource: repo://src/collections/section-pages.ts
+  - id: openwiki-source-39afe86b52965c905da37bef
+    resource: repo://src/components/site/nav.ts
   - id: openwiki-source-b2c6274265baf86e81c153a5
     resource: repo://src/lib/section-pages/cache.ts
   - id: openwiki-source-39ac60cdefd49a99f4f1f88c
@@ -28,20 +28,16 @@ sources:
     resource: repo://src/lib/section-pages/queries.ts
   - id: openwiki-source-2d2abaa0e342ff94984403f3
     resource: repo://src/lib/site-pages/editor.ts
-  - id: openwiki-source-fab989e861c1d7f1b4d790cd
-    resource: repo://src/lib/site/cached-read.ts
-  - id: openwiki-source-01f990e0303471b855257171
-    resource: repo://src/lib/site/data-cache.ts
   - id: openwiki-source-f388fec8a6ac97cf6b55ef10
     resource: repo://tests/integration/section-pages.test.ts
   - id: openwiki-source-bd71cec4b2724179748d174d
     resource: repo://tests/unit/section-nav.test.ts
   - id: openwiki-source-ead0a954a62073d6b4b2a256
     resource: repo://tests/unit/section-pages-collections.test.ts
-generated: { by: "claude-code", at: "2026-12-27T09:00:26.865Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Class and dungeon pages
@@ -79,7 +75,9 @@ The delete guard counts a class page's build images and body images, and a dunge
 - A published document with no built-in entry joins the list with its menu name or title, but only when it is in the menu and has somewhere to lead.
 - Everything is sorted by name with a Spanish collator.
 
-`readSectionNav(payload, collection)` (`src/lib/section-pages/queries.ts`) reads as a visitor (`overrideAccess: false`, `draft: false`, `_status` published) only the fields the menu needs. The layout loads both collections through `loadSectionNav` in `src/app/(frontend)/site-data.ts`, through `cachedList` (`src/lib/site/cached-read.ts`) under the `section-pages` tag (`SECTION_PAGES_TAG`, `src/lib/section-pages/cache.ts`) for a day (`DATA_CACHE_REVALIDATE`); writes from outside the server, such as the import, show within that day or after a restart of the web service. Today the menu only shows how many classes and dungeons there are, in the Clases and Mazmorras phrases; the sections themselves start as «Próximamente» in «Navegación». See [Site header, footer and search](../frontend/site-shell-and-search.md) and [Site settings, index texts and navigation](../cms/site-copy.md).
+`readSectionNav(payload, collection)` (`src/lib/section-pages/queries.ts`) reads as a visitor (`overrideAccess: false`, `draft: false`, `_status` published) only the fields the menu needs.
+
+Since the header redesign, where each section opens a game scene, nothing on the site calls `readSectionNav`, `classLinks` or `dungeonLinks`: the layout's `loadSectionNav` read in `src/app/(frontend)/site-data.ts` was removed, and with it the menu phrase that counted the classes and dungeons. Clases and Mazmorras start as «Próximamente» in «Navegación», so they stay out of the menu; unticked, each is a plain link to its address in `SECTION_CODE` (Clases to Torre's `clases-1` page, Mazmorras to the Crocantería page, `DUNGEONS[1]`). The collections' hooks still expire the `section-pages` tag (`SECTION_PAGES_TAG`, `src/lib/section-pages/cache.ts`), which no cached read uses any more, and the panel's `DocContext` and publish status texts still speak of the menu leading to Squarespace. The list code stays covered by its tests. See [Site header, footer and search](../frontend/site-shell-and-search.md) and [Site settings, index texts and navigation](../cms/site-copy.md).
 
 ## Where the content came from
 

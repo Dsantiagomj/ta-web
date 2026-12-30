@@ -98,10 +98,10 @@ sources:
     resource: repo://tests/unit/board-slots.test.tsx
   - id: openwiki-source-6cff1121d71d69e7570fef7d
     resource: repo://tests/unit/board-url.test.ts
-generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
+generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
+    at: 2026-12-30T09:00:23.929Z
 ---
 
 # Notice board (/tablero)
@@ -209,7 +209,7 @@ After a confirmed change, message or deletion, `announce.ts` tells the conversat
 
 ## UI
 
-- **Page slots.** Checklist steps (`StepDetail.tsx`, `data-board-step`) and quest guides (`QuestHeader.tsx`, `data-board-guide`) are ISR and leave only an empty slot. `use-page-slots.tsx` downloads `BoardSlots` in its own chunk only when `/api/me` carries `board` and the page has a slot; it asks `/api/tablero/resumen` once for all the page's slots and draws «Buscar gente» with the count, and the side panel (`BoardPanel`, in `SidePanel`: beside the page on wide screens, over it on medium ones, a bottom sheet on phones) is downloaded on the first click.
+- **Page slots.** Checklist steps (`StepDetail.tsx`, `data-board-step`) and quest guides (`QuestHeader.tsx`, `data-board-guide`, in the header's row of action buttons, `.qhead__acts`) are ISR and leave only an empty slot. `use-page-slots.tsx` downloads `BoardSlots` in its own chunk only when `/api/me` carries `board` and the page has a slot; it asks `/api/tablero/resumen` once for all the page's slots and draws «Buscar gente» with the count, and the side panel (`BoardPanel`, in `SidePanel`: beside the page on wide screens, over it on medium ones, a bottom sheet on phones) is downloaded on the first click.
 - **/tablero** (`src/app/(frontend)/tablero/page.tsx`): `force-dynamic` and 404 while off. Its metadata comes from `placeMetadata` with `placeSeo.tablero`: indexable only while accounts are open to everyone (`membersMode` `on`), `noindex` in beta. With accounts open, a visitor without a session on plain `/tablero` gets `BoardLanding` (`src/components/community/Landing.tsx`, AU-32): what the board is, an interactive sample built from the real `PostRow` and thread parts over invented posts written in `src/components/community/sample-data.ts` (no member data is read), how it works, what a free account and Premium bring (with the `GiftLine` while the Christmas gift is open), «Crear cuenta gratis» and «Entrar» links back to `/tablero`, and a link to the soul trades when they are on; the page marks the `comunidad` section. A specific view (`?ver`, `?para`, `?anuncio`, `?publicar`), or any view in the closed beta, still goes through `requireMember` with the current view as `next`. The member board loads through `MemberBoard`, a `React.lazy` wrapper, so visitors download none of its code. `BoardPage` shows all posts or the member's (`?ver=mios`), filtered by place (`?para=`), with the chosen post beside the list or, on a phone, in its place (`?anuncio=`) and the publish form (`?publicar=1`); `board-url.ts` keeps that state in the URL, never the server, search or text.
 - **Way back.** «Ver en grande» from a panel goes to `/tablero` and remembers in `sessionStorage` which step or guide it came from and its scroll (`return-way.ts`, `way-back.ts`), so returning lands at the same place with the panel open; it is used once and cleared on sign-out (`forgetAccountTraces`).
 - **Drafts.** Half-written posts and messages survive closing the panel and the full navigations between panel and page (`use-draft.ts`, `sessionStorage`), and are cleared on sending and on sign-out.
