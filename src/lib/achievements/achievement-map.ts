@@ -46,10 +46,14 @@ export interface MapPin {
   at: MapStop
   /** Sus misiones, por su lugar en la lista. */
   quests: number[]
+  /** Las mismas, por tramos: de la primera a la última de cada uno. */
+  runs: [first: number, last: number][]
+  /** Cuántos números se ven a la vez, los de una vía: un tramo cuenta por dos. */
+  numbers: number
   name: string
   look: PinLook
   image?: ImageAsset
-  /** Cuánto se aparta de su sitio para no tapar a otro, en píxeles, en cada FRAMES. */
+  /** Cuánto se aparta de su sitio para no tapar a otro, en cada FRAMES. */
   away: MapStop[]
 }
 
@@ -84,9 +88,13 @@ export interface AchievementMap {
 export const MAP_EDGE = 170
 const edgeOf = (world: World) => (world.id === MAIN_WORLD ? MAP_EDGE : 0)
 
+/** Una ventana del mapa, medida en dieciseisavos de rem: el rem del sitio no son 16 píxeles. */
 interface Frame {
   width: number
   height: number
+  /** Lo que llega a medir en su tramo: los sitios se separan y cambia el margen que les queda. */
+  widest: number
+  tallest: number
   /** Lo que se deja libre: la niebla de la izquierda, las figuras arriba, los nombres abajo. */
   left: number
   right: number
@@ -102,6 +110,8 @@ interface Frame {
 const PHONE: Frame = {
   width: 390,
   height: 338,
+  widest: 930,
+  tallest: 500,
   left: 36,
   right: 36,
   top: 76,
@@ -110,10 +120,14 @@ const PHONE: Frame = {
   tall: { npc: 60, boss: 48, giver: 76, place: 52, dot: 8 },
   names: false,
 }
-const desktop = (width: number, height: number): Frame => ({
+/** La niebla por la que el mapa entra en la página, en partes de su ancho. */
+const FOG = 0.13
+const desktop = (width: number, height: number, widest = width, tallest = height): Frame => ({
   width,
   height,
-  left: width * 0.13 + 64,
+  widest,
+  tallest,
+  left: width * FOG + 64,
   right: 72,
   top: 120,
   bottom: 88,
@@ -122,10 +136,20 @@ const desktop = (width: number, height: number): Frame => ({
   names: true,
 })
 
-/** La ventana del mapa en el móvil, en un portátil estrecho y en el escritorio. */
-export const FRAMES: readonly Frame[] = [PHONE, desktop(620, 450), desktop(900, 520)]
-/** Una pantalla muy ancha enseña más mapa: solo cuenta para las teselas. */
-const WIDEST = desktop(1500, 608)
+/**
+ * La ventana más pequeña de cada tramo de achievement-map.pcss: el móvil, un portátil estrecho, el
+ * escritorio y una pantalla ancha. Lo que cabe en ella cabe en todas las de su tramo.
+ */
+export const FRAMES: readonly Frame[] = [
+  PHONE,
+  desktop(525, 384, 772, 475),
+  desktop(772, 384, 1184, 553),
+  desktop(1184, 480, 1700, 608),
+]
+/** Las que más mapa enseñan, en una tableta y en el escritorio: solo cuentan para las teselas. */
+const WIDEST: readonly Frame[] = [{ ...PHONE, width: 930, height: 500 }, desktop(1600, 608)]
+/** La de un escritorio corriente, que decide de cuánto detalle son. */
+const TYPICAL = desktop(900, 520)
 
 type Subject = Pick<AchievementMap, 'center' | 'size' | 'world'>
 
@@ -149,9 +173,45 @@ export function frameView({ center, size, world }: Subject, frame: Frame) {
   }
 }
 
-/** Lo que mide de ancho una letra del nombre de un sitio, y su línea más larga. */
-const LETTER = 7.8
+/** Lo que mide la letra del nombre de un sitio, en píxeles, y su línea más larga. */
+const NAME_SIZE = 14
 const LINE = 128
+/** El ancho de cada letra en esa fuente, en partes de su tamaño. */
+const LETTERS: [RegExp, number][] = [
+  [/[\sijlí.,'’]/u, 0.31],
+  [/[frt]/u, 0.42],
+  [/[mwMW]/u, 0.93],
+  [/[A-ZÁÉÍÓÚÑ]/u, 0.74],
+]
+const OTHER_LETTER = 0.63
+
+const textWidth = (text: string) =>
+  [...text].reduce(
+    (sum, letter) => sum + (LETTERS.find(([some]) => some.test(letter))?.[1] ?? OTHER_LETTER),
+    0,
+  ) * NAME_SIZE
+
+/** Cuántas líneas ocupan unas palabras si ninguna línea pasa de ese ancho. */
+function linesIn(words: number[], limit: number): number {
+  let lines = 1
+  let used = 0
+  for (const word of words) {
+    const next = used ? used + textWidth(' ') + word : word
+    const breaks = used > 0 && next > limit
+    if (breaks) lines += 1
+    used = breaks ? word : next
+  }
+  return lines
+}
+
+/** El nombre partido como lo parte el CSS (text-wrap: balance): sus líneas y la más larga. */
+export function placeLabel(name: string): { lines: number; width: number } {
+  const words = name.split(/\s+/u).map(textWidth)
+  const lines = linesIn(words, LINE)
+  let width = Math.max(...words)
+  while (width < LINE && linesIn(words, width) > lines) width += 2
+  return { lines, width }
+}
 
 interface Standing {
   x: number
@@ -165,16 +225,14 @@ interface Standing {
 function standing(pin: Omit<MapPin, 'away'>, frame: Frame, scale: number, at: MapStop): Standing {
   const above = pin.look === 'dot' ? frame.tall.dot : frame.tall[pin.look] * scale
   const ratio = pin.look === 'place' || !pin.image ? 1 : pin.image.width / pin.image.height
-  const long = pin.name.length * LETTER
-  const lines = frame.names ? Math.ceil(long / LINE) : 0
-  const label = lines ? Math.max(long / lines, 40) : 0
-  const pill = pin.quests.length * (frame.names ? 24 : 20) + 4
+  const label = frame.names ? placeLabel(pin.name) : { lines: 0, width: 0 }
+  const pill = pin.numbers * (frame.names ? 24 : 20) + 4
   return {
     x: at[0],
     y: at[1],
-    half: Math.max(above * ratio, label, pill) / 2 + 3,
+    half: Math.max(above * ratio, label.width, pill) / 2 + 4,
     above,
-    below: (pin.quests.length ? (frame.names ? 30 : 26) : 2) + lines * 15.5,
+    below: (pin.quests.length ? (frame.names ? 30 : 26) : 2) + label.lines * 15.5,
   }
 }
 
@@ -188,11 +246,15 @@ const MOST_ROUNDS = 160
 /** Lo que se deja libre junto al borde de la ventana. */
 const RIM = 8
 
+/** Hasta dónde se puede apartar cada uno sin salirse, en las ventanas de los extremos de su tramo. */
+interface Reach {
+  x: MapStop
+  y: MapStop
+}
+
 /** Los aparta poco a poco hasta que nadie tapa a nadie. `across`: cuánto prefiere a lo ancho. */
-function spread(start: Standing[], frame: Frame, across: number): Standing[] {
+function spread(start: Standing[], reach: Reach[], across: number): Standing[] {
   const all = start.map((one) => ({ ...one }))
-  const low = frame.names ? 34 : RIM + 20
-  const fog = frame.names ? frame.width * 0.13 : RIM
   for (let round = 0; round < MOST_ROUNDS; round += 1) {
     let moved = false
     all.forEach((a, i) => {
@@ -211,10 +273,11 @@ function spread(start: Standing[], frame: Frame, across: number): Standing[] {
         }
       }
     })
-    for (const one of all) {
-      one.x = Math.min(frame.width - one.half - RIM, Math.max(one.half + fog, one.x))
-      one.y = Math.min(frame.height - one.below - low, Math.max(one.above + RIM, one.y))
-    }
+    all.forEach((one, i) => {
+      const { x, y } = reach[i]!
+      one.x = Math.min(x[1], Math.max(x[0], one.x))
+      one.y = Math.min(y[1], Math.max(y[0], one.y))
+    })
     if (!moved) break
   }
   return all
@@ -232,23 +295,60 @@ const clash = (all: Standing[]) =>
     0,
   )
 
-const SCALES = [1, 0.86, 0.74, 0.62, 0.5]
-const ACROSS = [1.2, 2.6, 0.6]
+const SCALES = [1, 0.86, 0.74, 0.62]
+const ACROSS = [1.2, 2.6, 0.6, 1.8, 0.9, 4]
+/** Con cuánto de lo que se pisaban basta para encogerlos un paso. */
+const WORTH_IT = 0.5
+
+/** Los sitios de verdad en una ventana. */
+function placesIn(pins: Pick<MapPin, 'at'>[], subject: Subject, frame: Frame): MapStop[] {
+  const { x, y, scale } = frameView(subject, frame)
+  return pins.map(({ at }) => [x + at[0] * scale, y + at[1] * scale])
+}
 
 /** Dónde se queda cada uno en una ventana: a su tamaño si caben y, si no, más pequeños. */
 function arrange(pins: Omit<MapPin, 'away'>[], subject: Subject, frame: Frame) {
-  const view = frameView(subject, frame)
-  const places = pins.map(({ at }): MapStop => [
-    view.x + at[0] * view.scale,
-    view.y + at[1] * view.scale,
-  ])
+  const places = placesIn(pins, subject, frame)
+  const { width, widest, height, tallest } = frame
+  const views = [
+    { width, height },
+    { width: widest, height },
+    { width, height: tallest },
+  ].map((size) => ({
+    ...size,
+    at: placesIn(pins, subject, {
+      ...frame,
+      ...(frame.names && { left: size.width * FOG + 64 }),
+      ...size,
+    }),
+  }))
+  const low = frame.names ? 34 : RIM + 20
+  // Se aparta lo mismo en todo su tramo: manda la que deja menos sitio.
+  const reachOf = ({ half, above, below }: Standing, i: number): Reach => {
+    const [x, y] = places[i]!
+    const room = views.map(({ width, height, at }) => ({
+      left: half + (frame.names ? width * FOG : RIM) - at[i]![0],
+      right: width - half - RIM - at[i]![0],
+      up: above + RIM - at[i]![1],
+      down: height - below - low - at[i]![1],
+    }))
+    return {
+      x: [
+        x + Math.max(...room.map((one) => one.left)),
+        x + Math.min(...room.map((one) => one.right)),
+      ],
+      y: [y + Math.max(...room.map((one) => one.up)), y + Math.min(...room.map((one) => one.down))],
+    }
+  }
   let best: { away: MapStop[]; scale: number; left: number } | undefined
   for (const scale of SCALES) {
     const start = pins.map((pin, index) => standing(pin, frame, scale, places[index]!))
+    const reach = start.map(reachOf)
     for (const across of ACROSS) {
-      const all = spread(start, frame, across)
+      const all = spread(start, reach, across)
       const left = clash(all)
-      if (best && left >= best.left) continue
+      // Encoger solo compensa si despeja de verdad.
+      if (best && left >= best.left * (scale < best.scale ? WORTH_IT : 1)) continue
       const away = all.map((one, index): MapStop => [
         Math.round(one.x - places[index]![0]),
         Math.round(one.y - places[index]![1]),
@@ -314,6 +414,30 @@ export function questSubArea(
   return questSpots(quest).flatMap((spot) => subAreas.get(spot.subAreaId ?? NaN) ?? [])[0]
 }
 
+/** Desde cuántas seguidas van en un solo tramo («4-9»): una a una no cabrían. */
+const RUN = 4
+
+/** Las misiones de un sitio por tramos, sin mezclar vías, y cuántos números se ven a la vez. */
+function runsOf(own: number[], quests: MapQuest[]): Pick<MapPin, 'runs' | 'numbers'> {
+  const joined: MapPin['runs'] = []
+  for (const index of own) {
+    const last = joined.at(-1)
+    if (last && last[1] === index - 1 && quests[last[1]]!.path === quests[index]!.path) {
+      last[1] = index
+    } else joined.push([index, index])
+  }
+  const runs = joined.flatMap(([first, last]): MapPin['runs'] =>
+    last - first + 1 < RUN
+      ? Array.from({ length: last - first + 1 }, (_, i) => [first + i, first + i])
+      : [[first, last]],
+  )
+  const shown = (path?: number) =>
+    runs
+      .filter(([first]) => [undefined, path].includes(quests[first]!.path))
+      .reduce((sum, [first, last]) => sum + (first === last ? 1 : 2), 0)
+  return { runs, numbers: Math.max(0, ...own.map((index) => shown(quests[index]!.path))) }
+}
+
 /** El logro en el mapa, o null si no se sabe dónde está ninguna de sus misiones. */
 export function achievementMap(
   quests: MapQuest[],
@@ -333,7 +457,7 @@ export function achievementMap(
     sole ? stops[0]! : (start[0] ?? stops[0] ?? null),
   )
 
-  const pins = new Map<string, Omit<MapPin, 'away'>>()
+  const pins = new Map<string, Omit<MapPin, 'away' | 'runs' | 'numbers'>>()
   quests.forEach((one, index) => {
     const at = places[index]
     if (!at) return
@@ -354,7 +478,7 @@ export function achievementMap(
     pins.set('giver', { at: found[0]!.start[0]!, quests: [], name, look, ...(image && { image }) })
   }
 
-  const all = [...pins.values()]
+  const all = [...pins.values()].map((pin) => ({ ...pin, ...runsOf(pin.quests, quests) }))
   const [xs, ys] = [all.map(({ at }) => at[0]), all.map(({ at }) => at[1])]
   const ends = (values: number[]): MapStop => [Math.min(...values), Math.max(...values)]
   const [[x0, x1], [y0, y1]] = [ends(xs), ends(ys)]
@@ -404,11 +528,11 @@ function drawings(subject: Subject): { far: Tile[]; near: Tile[] } {
   const farthest = tileLevels(world).length - 1
   const far = world.id === MAIN_WORLD ? [] : tilesIn(world, farthest, whole)
   // Nítido también en una pantalla densa, sin bajar el doble de dibujo.
-  const level = levelFor(world, frameView(subject, FRAMES[2]!).scale * 1.4)
+  const level = levelFor(world, frameView(subject, TYPICAL).scale * 1.4)
   // El mapa entero del Mundo de los Doce ya se ve así de cerca (public/img/mundo).
   if (level >= Math.min(farthest, 2)) return { far, near: [] }
   const near = new Map<string, Tile>()
-  for (const frame of [...FRAMES, WIDEST]) {
+  for (const frame of [...FRAMES, ...WIDEST]) {
     const { scale, x, y } = frameView(subject, frame)
     const seen = {
       x: -x / scale,

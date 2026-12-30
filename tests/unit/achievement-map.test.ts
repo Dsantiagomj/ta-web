@@ -5,6 +5,7 @@ import {
   FRAMES,
   frameView,
   MAP_EDGE,
+  placeLabel,
   questSubArea,
   type MapQuest,
   type MapSubArea,
@@ -195,6 +196,34 @@ describe('achievementMap', () => {
         }
       })
     })
+  })
+
+  it('cuatro o más seguidas del mismo sitio van en un tramo; menos, una a una', () => {
+    const alone = [1, 2, 3].map((n) => mission(`Sola ${n}`, [spot(7, -19)], [], { giver: hupe }))
+    const long = (path: number) =>
+      [1, 2, 3, 4].map((n) =>
+        mission(`Vía ${path} ${n}`, [spot(-10, 4)], [], { giver: danathor, path }),
+      )
+    const map = achievementMap([...alone, ...long(0), ...long(1)], areas)!
+    expect(map.pins.map(({ runs }) => runs)).toEqual([
+      [
+        [0, 0],
+        [1, 1],
+        [2, 2],
+      ],
+      [
+        [3, 6],
+        [7, 10],
+      ],
+    ])
+  })
+
+  it('un nombre largo cuenta por su línea más larga, no por la media', () => {
+    const one = placeLabel('Consejero Ys Vewybad')
+    expect(one.lines).toBe(2)
+    expect(one.width).toBeGreaterThan(placeLabel('Ys Vewybad').width - 1)
+    expect(placeLabel('Castillo de Arena')).toMatchObject({ lines: 1 })
+    expect(placeLabel('Castillo de Arena').width).toBeGreaterThan(120)
   })
 
   it('el encuadre no enseña el borde del papel ni deja hueco', () => {
