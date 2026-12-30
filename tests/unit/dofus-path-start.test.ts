@@ -3,12 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { startDofusPath } from '@/components/dofus/path-start'
 
-// La isla de la guía de un Dofus espera al primer gesto del lector.
+// La guía de un Dofus al cargar: apunta su camino, para seguirlo en las misiones, y el resto de la
+// isla espera al primer gesto del lector.
 
-const { startPathIsland, stopIsland } = vi.hoisted(() => {
+const { recordWay, startPathIsland, stopIsland } = vi.hoisted(() => {
   const stopIsland = vi.fn()
-  return { stopIsland, startPathIsland: vi.fn(() => stopIsland) }
+  return { recordWay: vi.fn(), stopIsland, startPathIsland: vi.fn(() => stopIsland) }
 })
+vi.mock('@/components/dofus/way-record', () => ({ recordWay }))
 vi.mock('@/components/dofus/path-island', () => ({ startPathIsland }))
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
@@ -27,14 +29,17 @@ afterEach(() => {
 })
 
 describe('el arranque de la guía de un Dofus', () => {
-  it('al cargar no baja la isla', async () => {
+  it('al cargar solo apunta el camino, y también al volver a la página guardada', async () => {
     stop = startDofusPath(root)
     await settle()
+    expect(recordWay).toHaveBeenCalledExactlyOnceWith(root, ['a'])
     expect(startPathIsland).not.toHaveBeenCalled()
+    window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }))
+    expect(recordWay).toHaveBeenCalledTimes(2)
   })
 
   it.each(['pointerover', 'scroll', 'keydown', 'focusin'])(
-    'el primer gesto (%s) arranca la isla, una sola vez, y al irse se para',
+    'el primer gesto (%s) arranca el resto, una sola vez, y al irse se para',
     async (gesture) => {
       stop = startDofusPath(root)
       window.dispatchEvent(new Event(gesture))

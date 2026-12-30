@@ -1,6 +1,8 @@
-// El arranque de la guía de un Dofus (DESIGN.md, Dofus guide page). Su isla, path-island.ts, no se nota hasta
-// que alguien la usa (los paisajes que cambian al bajar, la barra, la lista que se abre): baja con el
-// primer gesto.
+// Lo que la guía de un Dofus hace al cargar (DESIGN.md, Dofus guide page): apuntar su camino, para seguirlo
+// dentro de las misiones. El resto, path-island.ts, no se nota hasta que alguien la usa (los paisajes que
+// cambian al bajar, la barra, la lista que se abre): baja con el primer gesto.
+
+import { recordWay } from './way-record'
 
 /** `pointerover` llega con el ratón y, al tocar, antes de pulsar. */
 const GESTURES = ['pointerover', 'scroll', 'keydown', 'focusin']
@@ -16,6 +18,11 @@ export function startDofusPath(root: HTMLElement): () => void {
   const { signal } = page
   let pressed: HTMLElement | null | undefined
   let stop: (() => void) | undefined
+
+  const record = () => recordWay(root, scenes)
+  record()
+  // Al volver a esta página guardada, tras ver otra guía, el camino es otra vez el suyo.
+  window.addEventListener('pageshow', (event) => event.persisted && record(), { signal })
 
   // Lo que se pulsó antes de que llegara la isla responde al llegar.
   root.addEventListener(

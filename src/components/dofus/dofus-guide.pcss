@@ -751,128 +751,6 @@ html[data-premium] .dquest[data-q] {
   font: 700 1.1875rem/1.35 var(--font-ui);
 }
 
-/* ---------- las paradas, siempre a mano ---------- */
-.dbar {
-  position: sticky;
-  z-index: 5;
-  bottom: var(--ads-bottom, 0);
-  background: var(--color-bg);
-}
-.dbar::before {
-  content: '';
-  position: absolute;
-  inset: auto 0 100%;
-  height: 1.5rem;
-  background: linear-gradient(0deg, var(--color-bg), transparent);
-  pointer-events: none;
-}
-.dbar__in {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  min-height: var(--bar);
-  padding-inline: var(--frame-pad);
-}
-.dbar__needs {
-  display: none;
-  flex: none;
-  gap: 0.5rem;
-  align-items: center;
-  min-height: 2.75rem;
-  color: var(--color-ink);
-  font: 700 1rem/1 var(--font-ui);
-  cursor: pointer;
-}
-[data-js] .dbar__needs {
-  display: flex;
-}
-.dbar__needs img {
-  width: 1.5rem;
-  height: 1.5rem;
-  transition: rotate var(--duration-base) var(--ease-out);
-}
-.dbar__needs:hover img {
-  rotate: -10deg;
-}
-.dbar__stops {
-  position: relative;
-  display: flex;
-  flex: 1;
-  align-items: center;
-  min-width: 0;
-}
-.dbar__stops li {
-  display: flex;
-  flex: 1 1 0;
-  justify-content: flex-end;
-  align-items: center;
-  min-width: 0;
-}
-.dbar__stops li:first-child {
-  flex: none;
-}
-.dbar__stops li:not(:first-child)::before {
-  content: '';
-  flex: 1;
-  min-width: 0.25rem;
-  height: 0.3125rem;
-  background: radial-gradient(circle, var(--dots) 2.2px, transparent 2.8px) 0 50% / 0.6875rem
-    0.3125rem repeat-x;
-  opacity: 0.6;
-}
-.dbar__stops a {
-  position: relative;
-  display: grid;
-  flex: none;
-  place-content: center;
-  width: 2.25rem;
-  height: 2.75rem;
-  border-radius: var(--radius-sm);
-  color: inherit;
-  text-decoration: none;
-}
-.dbar__n {
-  display: grid;
-  place-content: center;
-  width: 1.875rem;
-  height: 1.875rem;
-  border-radius: 50%;
-  background: var(--color-raised);
-  color: var(--color-ink);
-  font: 700 0.9375rem/1 var(--font-ui);
-  transition:
-    background-color var(--duration-base) var(--ease-standard),
-    color var(--duration-base) var(--ease-standard),
-    scale var(--duration-base) var(--ease-out);
-}
-.dbar__start::before {
-  content: '';
-  width: 0.875rem;
-  height: 0.875rem;
-  border-radius: 50%;
-  background: var(--dots);
-}
-.dbar__stops a:hover .dbar__n {
-  scale: 1.12;
-}
-.dbar__stops [aria-current] .dbar__n {
-  background: var(--color-ink);
-  color: var(--color-bg);
-  scale: 1.2;
-}
-.dbar__stops .dbar__egg {
-  width: 3rem;
-}
-.dbar__egg img {
-  width: 2.75rem;
-  height: 2.75rem;
-  object-fit: contain;
-  transition: scale var(--duration-base) var(--ease-out);
-}
-.dbar__egg:is([aria-current], :hover) img {
-  scale: 1.2;
-}
-
 /* ---------- lo que necesitas, desde cualquier parada ---------- */
 .dpanel {
   position: fixed;
@@ -1090,10 +968,6 @@ html:active-view-transition-type(necesitas)::view-transition-new(dneeds) {
     height: var(--bar);
     margin-top: calc(var(--bar) * -1);
   }
-  /* Deja sitio al botón de apoyo, abajo a la derecha. */
-  .dbar__in {
-    padding-right: calc(var(--frame-pad) + 14rem);
-  }
   .dneeds ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1158,7 +1032,6 @@ html:active-view-transition-type(necesitas)::view-transition-new(dneeds) {
   .dvid {
     grid-template-columns: 14.5rem minmax(0, 1fr);
     align-items: center;
-    transition: grid-template-columns var(--duration-art) var(--ease-out);
   }
   .dvid:has(iframe) {
     grid-template-columns: minmax(0, 1fr) 0fr;
@@ -1214,40 +1087,9 @@ html:active-view-transition-type(necesitas)::view-transition-new(dneeds) {
       translate var(--duration-slow) var(--ease-out),
       visibility var(--duration-slow);
   }
-  .dbar::before {
-    inset: 100% 0 auto;
-    height: 1rem;
-    background: linear-gradient(180deg, var(--color-bg), transparent);
-  }
   .dguide[data-walking] .dbar {
     visibility: visible;
     translate: 0;
-  }
-  .dbar__in {
-    gap: 0.5rem;
-    padding-right: 0;
-  }
-  .dbar__needs {
-    justify-content: center;
-    min-width: 2.75rem;
-  }
-  .dbar__needs span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .dbar__stops {
-    overflow-x: auto;
-    padding-right: var(--frame-pad);
-    scrollbar-width: none;
-  }
-  .dbar__stops li {
-    flex: 1 0 auto;
-  }
-  .dbar__stops li:not(:first-child)::before {
-    min-width: 1.5rem;
   }
 }
 @media (min-width: 64rem) {
@@ -1313,6 +1155,18 @@ html:active-view-transition-type(necesitas)::view-transition-new(dneeds) {
       scale: calc(1 - 0.52 * var(--far) + 0.26 * var(--near) + 0.32 * var(--there));
       translate: 0 calc(-16svh * var(--far) + 8svh * var(--near) + 6svh * var(--there));
     }
+  }
+}
+/* El vídeo crece desde su sitio al pulsarlo: solo se mueve su escala, no la rejilla. */
+@media (min-width: 36rem) and (prefers-reduced-motion: no-preference) {
+  .dvid:has(iframe) .dvid__frame {
+    transform-origin: 0 0;
+    animation: dvid-grow var(--duration-art) var(--ease-out);
+  }
+}
+@keyframes dvid-grow {
+  from {
+    transform: scale(0.45);
   }
 }
 @keyframes degg-far {

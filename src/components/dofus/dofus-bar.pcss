@@ -1,0 +1,288 @@
+/* Las paradas del camino de un Dofus, siempre a mano (DESIGN.md, Dofus guide page: Bar): las mismas en
+   su guía y en cada misión que se abre desde ella (QuestWay.tsx). Va dentro del HTML de las dos. */
+
+.dbar {
+  position: sticky;
+  z-index: 5;
+  bottom: var(--ads-bottom, 0);
+  background: var(--color-bg);
+}
+.dbar::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  height: 1.5rem;
+  background: linear-gradient(0deg, var(--color-bg), transparent);
+  pointer-events: none;
+}
+.dbar__in {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  min-height: var(--bar);
+  padding-inline: var(--frame-pad);
+}
+.dbar__needs {
+  display: none;
+  flex: none;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-ink);
+  font: 700 1rem/1 var(--font-ui);
+  cursor: pointer;
+}
+[data-js] .dbar__needs {
+  display: flex;
+}
+.dbar__needs img {
+  width: 1.5rem;
+  height: 1.5rem;
+  transition: rotate var(--duration-base) var(--ease-out);
+}
+.dbar__needs:hover img {
+  rotate: -10deg;
+}
+.dbar__stops {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+}
+.dbar__stops li {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: flex-end;
+  align-items: center;
+  min-width: 0;
+}
+.dbar__stops li:first-child {
+  flex: none;
+}
+.dbar__stops li:not(:first-child)::before {
+  content: '';
+  flex: 1;
+  min-width: 0.25rem;
+  height: 0.3125rem;
+  background: radial-gradient(circle, var(--dots) 2.2px, transparent 2.8px) 0 50% / 0.6875rem
+    0.3125rem repeat-x;
+  opacity: 0.6;
+}
+.dbar__stops a {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 2.25rem;
+  height: 2.75rem;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  text-decoration: none;
+}
+.dbar__n {
+  display: grid;
+  place-content: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 50%;
+  background: var(--color-raised);
+  color: var(--color-ink);
+  font: 700 0.9375rem/1 var(--font-ui);
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard),
+    scale var(--duration-base) var(--ease-out);
+}
+.dbar__start::before {
+  content: '';
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: var(--dots);
+}
+.dbar__stops a:hover .dbar__n {
+  scale: 1.12;
+}
+.dbar__stops [aria-current] .dbar__n {
+  background: var(--color-ink);
+  color: var(--color-bg);
+  scale: 1.2;
+}
+.dbar__stops .dbar__egg {
+  width: 3rem;
+}
+.dbar__egg img {
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: contain;
+  transition: scale var(--duration-base) var(--ease-out);
+}
+.dbar__egg:is([aria-current], :hover) img {
+  scale: 1.2;
+}
+/* Lo hecho, con Premium. */
+.dbar__stops [data-done]:not([aria-current]) .dbar__n {
+  background: color-mix(in srgb, var(--color-success) 30%, var(--color-bg));
+}
+
+/* ---------- en una misión del camino ---------- */
+.dbar--quest {
+  --bar: 3.25rem;
+  --egg: var(--color-sec-dofus);
+  --dots: color-mix(in srgb, var(--egg) 45%, var(--color-ink));
+  position: fixed;
+  z-index: 20;
+  inset: auto 0 var(--ads-bottom, 0);
+  color: var(--color-ink);
+}
+/* Los huecos solo se llenan al llegar por el camino (way-script.ts). */
+html:not([data-dofus]) :is(.dbar--quest, .crumbs--way),
+html[data-dofus] .crumbs:not(.crumbs--way) {
+  display: none;
+}
+.dbar__back {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-ink);
+  font: 700 1rem/1 var(--font-ui);
+  text-decoration: none;
+}
+:is(.dbar__chev, .crumbs--way .crumbs__chev) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dbar__chev {
+  width: 1.25rem;
+  height: 1.25rem;
+  transition: translate var(--duration-base) var(--ease-out);
+}
+.dbar__back:hover .dbar__chev {
+  translate: -0.25rem 0;
+}
+.dbar__back:hover span {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+/* La parada en la que estás se abre: cada punto es una de sus misiones. */
+.dbar__stops .dbar__quest {
+  flex: none;
+}
+.dbar__stops .dbar__quest::before {
+  display: none;
+}
+.dbar__stops .dbar__quest a {
+  width: 1.5rem;
+}
+.dbar__quest i {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--dots);
+  border-radius: 50%;
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    scale var(--duration-base) var(--ease-out);
+}
+.dbar__quest a:hover i {
+  scale: 1.3;
+}
+.dbar__quest [data-done] i {
+  border-color: var(--color-success);
+  background: var(--color-success);
+}
+.dbar__quest [aria-current] i {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  scale: 1.45;
+}
+.dbar__stops [data-here] .dbar__n {
+  background: color-mix(in srgb, var(--color-ink) 28%, var(--color-bg));
+}
+.dbar__start[aria-current]::before {
+  background: var(--color-ink);
+  scale: 1.45;
+}
+
+/* Tras la última misión, el huevo. */
+.fin__giver--egg img {
+  filter: drop-shadow(0 0 2rem color-mix(in srgb, var(--color-ink) 35%, transparent));
+}
+
+@media (min-width: 64rem) {
+  /* Deja sitio al botón de apoyo, abajo a la derecha. */
+  .dbar__in {
+    padding-right: calc(var(--frame-pad) + 14rem);
+  }
+  /* La barra no tapa el final del pie. */
+  html[data-dofus] body {
+    padding-bottom: calc(3.25rem + var(--ads-bottom, 0px));
+  }
+}
+@media (max-width: 63.99rem) {
+  .dbar::before {
+    inset: 100% 0 auto;
+    height: 1rem;
+    background: linear-gradient(180deg, var(--color-bg), transparent);
+  }
+  .dbar__in {
+    gap: 0.5rem;
+    padding-right: 0;
+  }
+  .dbar__needs {
+    justify-content: center;
+    min-width: 2.75rem;
+  }
+  .dbar__needs span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .dbar__stops {
+    overflow-x: auto;
+    padding-right: var(--frame-pad);
+    scrollbar-width: none;
+  }
+  .dbar__stops li {
+    flex: 1 0 auto;
+  }
+  .dbar__stops li:not(:first-child)::before {
+    min-width: 1.5rem;
+  }
+  .dbar--quest {
+    position: sticky;
+    inset: 4rem auto auto;
+  }
+  .dbar--quest .dbar__stops li:not(:first-child)::before {
+    min-width: 1rem;
+  }
+  .dbar__back span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .dbar__back {
+    justify-content: center;
+    min-width: 2.75rem;
+  }
+}
+@media (max-width: 47.99rem) {
+  .dbar--quest {
+    top: 3.5rem;
+  }
+}
+@media print {
+  .dbar {
+    display: none;
+  }
+}

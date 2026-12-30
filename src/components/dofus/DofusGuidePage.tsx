@@ -6,13 +6,14 @@ import type { DofusGuideView } from '@/lib/dofus-guides/page'
 import { dofusPlace } from '@/lib/dofus-guides/places'
 import { inlineCss } from '@/lib/site/inline-css'
 
+import barSheet from './dofus-bar.pcss?raw'
 import sheet from './dofus-guide.pcss?raw'
 import { DofusArrival, DofusBackdrop } from './DofusArrival'
 import { DofusBar, DofusEnd } from './DofusEnd'
 import { DofusPath, pathScenes } from './DofusPath'
 import { DofusTravel } from './DofusTravel'
 
-const SHEET = inlineCss(sheet)
+const SHEET = inlineCss(barSheet) + inlineCss(sheet)
 
 /** Los estilos de la guía, dentro del HTML: solo los usan esta página y el catálogo /sistema. */
 const DofusGuideStyles = () => (

@@ -3,8 +3,8 @@ import { whenFound } from '@/lib/site/when-found'
 
 /** Lo que pintan las misiones hechas (quest-done-island.ts). */
 const QUESTS = '.qd[data-qdone], .lo [data-q], li.row[data-q], .mt-who'
-/** Las páginas de los Dofus: su guía y su índice. */
-const DOFUS = '.dwho, .dgal__cell'
+/** Las páginas de los Dofus: su guía, su índice y una misión de su camino. */
+const DOFUS = '.dwho, .dgal__cell, [data-dofus] .dbar--quest'
 
 /**
  * Lo que arranca Premium en cualquier página, aparte de use-account-start.ts, que lo baja cualquiera con

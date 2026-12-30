@@ -197,6 +197,16 @@ Decided 2026-11-05: every guide image opens fullscreen. The component is `Figure
 - **States**: hover (mouse only) scales the badge to 1.06 over `--duration-fast`; focus-visible draws the ring 2px inside the frame.
 - **Accessibility**: the link's name is "Ver el vídeo: {title}"; the iframe gets the video title.
 
+#### Quest inside a Dofus path
+
+Decided 2026-12-29 with the Dofus guide page (prototype https://ta-prototipos.netlify.app/dofus-camino/). A quest guide opened from a Dofus guide, or from another quest of that path, stays on the path (`QuestWay.tsx`, `src/lib/dofus-guides/way-script.ts`). Opened from anywhere else it is the page of always, with nothing extra on it.
+
+- **How it knows**: quest guides are stored once for everybody, so they do not carry the paths. The Dofus guide notes its own in the tab (`way-record.ts`, `sessionStorage`), and an inline script on the quest reads it before the first paint, fills two empty slots (the bar and the breadcrumb) and sets `html[data-dofus]`. It counts as coming from the path when the last page was that guide or a quest of it, and on a reload or with the browser's back arrow.
+- **Bar**: the one of the Dofus guide (`dofus-bar.pcss`), at the bottom from 64rem and under the site header below it. «‹ Dofus Plateado» goes back to the quest's row in the guide. The stop you are in opens into its quests, one dot each, with the current one filled; with a single stop the numbers are the quests. A quest without a guide goes to its row. With Premium, what is done by whoever you play with is green (`quest-way-progress.ts`).
+- **Breadcrumb**: «Guías de Dofus / Dofus Plateado / La milicia te inicia» instead of the achievement's; on phones, only the last one.
+- **Ending** (`quest-way.ts`, loaded only on a path): the scene shows the next quest of the path, «Sigue el camino del Dofus Plateado», and says when a stop begins («Empieza «Nadie nace enseñado».»). In a row that links two guides, the first leads to the second. After the last one, the egg: «Al final del camino», «Tu Dofus Plateado», «Ver el final». A prerequisite leads to the first quest («Empieza el camino del …»). The achievement chain stays.
+- **Trip**: who gives the quest, its title, the place and the egg travel between the guide and the quest, and the bar stays put (Dofus guides components: Travel).
+
 #### Guide ending
 
 Decided 2026-12-29 (prototype `guia-viva`); it replaces the end card of proposal D. What comes next is a scene, not a card: `QuestEnd` (`src/components/game/QuestEnd.tsx`, `quest-end.pcss`, inside the HTML) with the data of `guideEnding` (`src/lib/guides/ending.ts`).

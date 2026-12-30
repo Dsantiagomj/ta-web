@@ -141,9 +141,6 @@
   stroke: var(--color-success);
   stroke-dasharray: none;
 }
-.dbar__stops [data-done]:not([aria-current]) .dbar__n {
-  background: color-mix(in srgb, var(--color-success) 30%, var(--color-bg));
-}
 .dbar__me {
   position: absolute;
   top: -0.875rem;

@@ -15,6 +15,7 @@ import * as tradesWay from '@/components/trades/way-back'
 import { createBackup } from '@/components/checklist/progress-shared'
 import { setSettings } from '@/components/checklist/settings'
 import { bestOf, noteGame } from '@/components/games/best'
+import { recordWay } from '@/components/dofus/way-record'
 import { savedStep, saveStep } from '@/components/game/overlay/read-guide'
 import { takeGrown } from '@/components/game/overlay/grown'
 import { setSetting, useOverlaySettings } from '@/components/game/overlay/settings'
@@ -342,6 +343,22 @@ describe('lo escogido en este navegador', () => {
     )
     await click(host)
     expect(all()).toEqual({ 'ta-panel-nav-folds': '{"otro":true,"juego":true}' })
+  })
+})
+
+describe('las guías de Dofus', () => {
+  it('ta-web:camino-dofus, solo en esta pestaña', () => {
+    window.history.replaceState(null, '', '/dofus-ocre')
+    const host = document.createElement('div')
+    host.innerHTML = '<h1 class="darr__n">Dofus Ocre</h1>'
+    recordWay(host, ['/a.avif 800w'])
+    window.history.replaceState(null, '', '/')
+    expect(all()).toEqual({})
+    expect(all(window.sessionStorage)).toEqual({
+      'ta-web:camino-dofus':
+        '{"slug":"dofus-ocre","name":"Dofus Ocre","color":"","egg":"","art":"","place":"",' +
+        '"scenes":["/a.avif 800w"],"stops":[],"quests":[],"before":[]}',
+    })
   })
 })
 

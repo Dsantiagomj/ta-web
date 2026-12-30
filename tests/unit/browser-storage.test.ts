@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import * as boardKeys from '@/lib/browser-storage/board-keys'
+import * as dofusKeys from '@/lib/browser-storage/dofus-keys'
 import * as keys from '@/lib/browser-storage/keys'
 import {
   jsonText,
@@ -107,9 +108,15 @@ describe('una clave con su formato', () => {
 describe('fuera de src/lib/browser-storage', () => {
   /**
    * Los únicos que lo tocan: textos que corren en línea antes que ningún módulo, y no pueden
-   * importar nada. mode-script.ts, en el <head>; early-settings.ts, antes de la checklist.
+   * importar nada. mode-script.ts, en el <head>; early-settings.ts, antes de la checklist;
+   * travel-script.ts y way-script.ts, en las páginas de los Dofus y las misiones.
    */
-  const ALLOWED = ['src/lib/theme/mode-script.ts', 'src/components/checklist/early-settings.ts']
+  const ALLOWED = [
+    'src/lib/theme/mode-script.ts',
+    'src/components/checklist/early-settings.ts',
+    'src/lib/dofus-guides/travel-script.ts',
+    'src/lib/dofus-guides/way-script.ts',
+  ]
   const files = readdirSync('src', { recursive: true, encoding: 'utf8' })
     .map((file) => join('src', file))
     .filter((file) => /\.tsx?$/.test(file) && !file.startsWith('src/lib/browser-storage/'))
@@ -125,7 +132,7 @@ describe('fuera de src/lib/browser-storage', () => {
   })
 
   it('nadie escribe a mano el nombre de una clave', () => {
-    const names = Object.values({ ...keys, ...boardKeys }).filter(
+    const names = Object.values({ ...keys, ...boardKeys, ...dofusKeys }).filter(
       (value) => typeof value === 'string',
     )
     const written = files.filter((file) => {
@@ -142,6 +149,7 @@ describe('fuera de src/lib/browser-storage', () => {
       'src/lib/legal-texts/checklist-settings-row.ts',
       'src/lib/legal-texts/checklist-settings.ts',
       'src/lib/legal-texts/content.ts',
+      'src/lib/legal-texts/dofus-way.ts',
       'src/lib/legal-texts/games.ts',
       'src/lib/legal-texts/shared-until.ts',
       'src/lib/legal-texts/trades.ts',
