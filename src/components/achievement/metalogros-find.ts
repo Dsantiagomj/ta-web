@@ -197,7 +197,9 @@ export function find(root: HTMLElement, map: ZoneMap): Find {
     if (!next) return
     const goals = goalsOf(next)
     const list = goals[0]?.parentElement
-    const many = live(goals).length > MANY && !!list
+    // En Alineamiento son rangos en orden, del 10 al 100: no hay nada que buscar.
+    const cities = list?.querySelector('.wm-goal--city')
+    const many = live(goals).length > MANY && !!list && !cities
     for (const goal of goals) goal.hidden = false
     tools.hidden = !many
     inner.value = ''
@@ -222,7 +224,7 @@ export function find(root: HTMLElement, map: ZoneMap): Find {
   // ---------- los controles ----------
   const pickBand = (event: Event) => {
     const input = event.target as HTMLInputElement
-    if (input.type !== 'radio') return
+    if (input.type !== 'radio' || !input.closest('.wm-level')) return
     const outside = !current
     smoothUpdate(() => {
       setBand(input.value)

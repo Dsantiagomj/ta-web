@@ -73,6 +73,8 @@ export function PageEnhancements() {
     if (document.documentElement.dataset.dofus) {
       void import('../dofus/quest-way').then((m) => m.followWay())
     }
+    const cities = document.querySelector<HTMLElement>('[data-cities]')
+    if (cities) void import('../achievement/page/city-memory').then((m) => m.rememberCity(cities))
     const guide = document.querySelector<HTMLElement>('main.dguide')
     if (!guide) return
     const start = import('../dofus/path-start').then((m) => m.startDofusPath(guide))

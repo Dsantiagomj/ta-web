@@ -58,6 +58,12 @@ export const ZONE_VIEWS: Record<string, readonly [number, number, number]> = {
   sufokia: [7650, 6300, 2200],
 }
 
+/** Y las dos ciudades, al elegir la tuya en Alineamiento. */
+export const CITY_VIEWS: Record<'bonta' | 'brakmar', readonly [number, number, number]> = {
+  bonta: [4270, 2200, 2300],
+  brakmar: [4720, 6600, 2300],
+}
+
 /** Cómo se llama en el mapa la que no cabe con su nombre entero. */
 export const ZONE_SHORT: Record<string, string> = {
   'archipielago-de-las-escamas': 'Las escamas',

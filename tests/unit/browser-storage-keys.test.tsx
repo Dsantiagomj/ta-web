@@ -24,7 +24,7 @@ import { NoticeClose } from '@/components/home/NoticeClose'
 import { recalledEmail, rememberEmail } from '@/components/members/entrar/pending-email'
 import { BOARD_WAY_BACK_KEY } from '@/lib/browser-storage/board-keys'
 import { NOTICE_CLOSED_KEY } from '@/lib/browser-storage/keys'
-import { METALOGROS_BAND_KEY } from '@/lib/browser-storage/metalogros-keys'
+import { METALOGROS_BAND_KEY, METALOGROS_CITY_KEY } from '@/lib/browser-storage/metalogros-keys'
 import { sessionStore, writeText } from '@/lib/browser-storage/storage'
 import { readCharacters, writeCharacters } from '@/lib/checklists/progress/character'
 import { noteRecent, readRecent } from '@/lib/checklists/progress/character-list'
@@ -434,6 +434,8 @@ describe('los metalogros', () => {
     // El marcado entero del buscador, en metalogros-island.test.tsx.
     writeText(sessionStore(), METALOGROS_BAND_KEY, '51-100')
     expect(sessionStorage.getItem('ta-web:metalogros-nivel')).toBe('51-100')
+    writeText(sessionStore(), METALOGROS_CITY_KEY, 'brakmar')
+    expect(sessionStorage.getItem('ta-web:metalogros-ciudad')).toBe('brakmar')
     expect(all()).toEqual({})
   })
 })

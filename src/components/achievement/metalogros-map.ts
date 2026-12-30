@@ -3,7 +3,7 @@
 // eso es de metalogros-zones.ts, que le dice qué zona se abre. DOM sin React.
 
 import { mapCamera } from '@/components/world-map/map-camera'
-import { ZONE_FEET, ZONE_VIEWS, ZONE_WORLDS } from '@/lib/achievements/zone-places'
+import { CITY_VIEWS, ZONE_FEET, ZONE_VIEWS, ZONE_WORLDS } from '@/lib/achievements/zone-places'
 import { GLIDE_CSS, type View } from '@/lib/world-map/camera'
 
 /** El contorno de cada zona y los nombres de dentro: [nombre, x, y, ancho] (build-territories.ts). */
@@ -40,6 +40,8 @@ export interface ZoneMap {
   light(zone: string): void
   /** Las paradas de un logro de la zona abierta; sin él, las de la zona si es una historia. */
   stops(goal?: HTMLElement | null): void
+  /** La ciudad elegida en Alineamiento, y quien la representa. */
+  city(city: keyof typeof CITY_VIEWS, figure: string): void
   /** En el móvil, el mapa sigue a la lista. */
   follow(zone: string): void
   /** Atenúa las que no están en la búsqueda o en el nivel. */
@@ -82,6 +84,7 @@ export function zoneMap(root: HTMLElement): ZoneMap {
 
   let lands: Lands = {}
   let current = ''
+  let chosen: { city: keyof typeof CITY_VIEWS; figure: string } | undefined
   let lit = ''
   let arrived = false
   let stopped = false
@@ -126,6 +129,7 @@ export function zoneMap(root: HTMLElement): ZoneMap {
     return [x - (w * taken) / 2, Math.min(Math.max(y, h / 2), HEIGHT - h / 2), w]
   }
 
+  const hasCities = (zone: string) => !!section(zone)?.querySelector('.wm-cities')
   const goalsOf = (zone: string) =>
     [...(section(zone)?.querySelectorAll<HTMLElement>('.wm-goal') ?? [])].map((goal) =>
       parseStops(goal.dataset.stops),
@@ -133,6 +137,7 @@ export function zoneMap(root: HTMLElement): ZoneMap {
 
   /** Dónde mira al abrir una zona; una historia, donde caben todas sus paradas. */
   function viewOf(zone: string): View {
+    if (chosen && hasCities(zone)) return beside(CITY_VIEWS[chosen.city])
     const known = ZONE_VIEWS[landOf(zone)]
     if (known) return beside(known)
     const feet = ZONE_FEET[zone]
@@ -245,12 +250,25 @@ export function zoneMap(root: HTMLElement): ZoneMap {
   const bodyOf = (zone: string) =>
     root.querySelector<HTMLElement>(`.wm-row[data-zone="${CSS.escape(zone)}"] .wm-row__f`)
 
+  /** Su retrato en la lista o, en Alineamiento, quien manda en la ciudad elegida. */
+  function pictureOf(zone: string): HTMLElement | undefined {
+    if (!chosen || !hasCities(zone)) {
+      return bodyOf(zone)?.querySelector('picture')?.cloneNode(true) as HTMLElement | undefined
+    }
+    const picture = document.createElement('picture')
+    const img = new Image()
+    img.alt = ''
+    img.src = chosen.figure
+    picture.append(img)
+    return picture
+  }
+
   /** Crece desde donde estaba en el mapa, al paso de la cámara. */
   function bringFigure(zone: string, length: number) {
     const old = standing()
     if (old) leave(old)
     const body = bodyOf(zone)
-    const picture = body?.querySelector('picture')?.cloneNode(true) as HTMLElement | undefined
+    const picture = pictureOf(zone)
     const img = picture?.querySelector('img')
     if (!picture || !img) return
     img.loading = 'eager'
@@ -349,6 +367,13 @@ export function zoneMap(root: HTMLElement): ZoneMap {
     } else bringFigure(zone, camera.fly(viewOf(zone), arrive(zone)))
   }
 
+  /** Otra ciudad: el mapa vuela a ella y sale quien la representa. */
+  function city(next: keyof typeof CITY_VIEWS, figure: string) {
+    if (chosen?.city === next) return
+    chosen = { city: next, figure }
+    if (current && hasCities(current)) open(current)
+  }
+
   function close(zone: string) {
     current = ''
     arrived = false
@@ -401,6 +426,7 @@ export function zoneMap(root: HTMLElement): ZoneMap {
     close,
     light,
     stops,
+    city,
     follow,
     fade(keep) {
       for (const { el, zone } of pins) el.toggleAttribute('data-dim', !!keep && !keep(zone))
