@@ -111,6 +111,7 @@ import * as migration_20261229_154939_guide_route_data from './20261229_154939_g
 import * as migration_20261229_173000_legal_texts_almanax_row from './20261229_173000_legal_texts_almanax_row';
 import * as migration_20261229_210000_legal_texts_shared_until from './20261229_210000_legal_texts_shared_until';
 import * as migration_20261230_144422_member_support from './20261230_144422_member_support';
+import * as migration_20261230_150000_legal_texts_support from './20261230_150000_legal_texts_support';
 
 export const migrations = [
   {
@@ -677,5 +678,10 @@ export const migrations = [
     up: migration_20261230_144422_member_support.up,
     down: migration_20261230_144422_member_support.down,
     name: '20261230_144422_member_support',
+  },
+  {
+    up: migration_20261230_150000_legal_texts_support.up,
+    down: migration_20261230_150000_legal_texts_support.down,
+    name: '20261230_150000_legal_texts_support'
   },
 ];

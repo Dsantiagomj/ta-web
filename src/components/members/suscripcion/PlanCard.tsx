@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 
 import { Card } from '@/components/ui/Card'
 import { PREMIUM_HREF, type MemberPlan } from '@/components/members/premium/PremiumLock'
@@ -14,10 +15,18 @@ const s = {
     name: 'Gratis',
     tag: 'Tu plan actual',
     line: 'Premium llega muy pronto: más personajes, todos tus dispositivos, sin anuncios y mucho más.',
+    supported:
+      'Con Premium tienes más personajes, todos tus dispositivos, la web sin anuncios y mucho más.',
     cta: 'Ver Premium',
   },
   premium: { name: 'Premium', tag: 'Activo', cta: 'Ver Premium' },
-  lapsed: { name: 'Gratis', tag: 'Premium terminado', cta: 'Volver a Premium' },
+  lapsed: {
+    name: 'Gratis',
+    tag: 'Premium terminado',
+    supported:
+      'Tu progreso sigue guardado. Al volver, recuperas el control de todos tus personajes.',
+    cta: 'Volver a Premium',
+  },
   facts: {
     characters: 'Personajes',
     devices: 'Dispositivos a la vez',
@@ -45,8 +54,17 @@ function Tick() {
 /**
  * La pestaña «Suscripción»: el plan con sus datos. `devices` es el límite de la cuenta gratis
  * (`freeSessionLimit`). Con Premium terminado no hay fecha de fin: la cuenta aún no la guarda.
+ * `support` es cómo se consigue (KofiSupport), si se puede: va justo debajo y lleva el botón principal.
  */
-export function PlanCard({ plan, devices }: { plan: MemberPlan; devices: number }) {
+export function PlanCard({
+  plan,
+  devices,
+  support,
+}: {
+  plan: MemberPlan
+  devices: number
+  support?: ReactNode
+}) {
   const facts: [string, string][] =
     plan === 'premium'
       ? [
@@ -64,7 +82,9 @@ export function PlanCard({ plan, devices }: { plan: MemberPlan; devices: number 
             [s.facts.devices, String(devices)],
             [s.facts.ads, s.values.yes],
           ]
-  const copy = s[plan === 'free' ? 'free' : plan]
+  const copy = s[plan]
+  const line =
+    plan === 'premium' ? null : support ? s[plan].supported : plan === 'free' && s.free.line
   return (
     <>
       <h2 className="mb-h2">{s.title}</h2>
@@ -88,16 +108,17 @@ export function PlanCard({ plan, devices }: { plan: MemberPlan; devices: number 
             </div>
           ))}
         </dl>
-        {plan === 'free' && <p className="mb-plan__line">{s.free.line}</p>}
+        {line && <p className="mb-plan__line">{line}</p>}
         <div className="mb-actions">
           <Link
-            className={`mb-btn ${plan === 'premium' ? 'mb-btn--secondary' : 'mb-btn--primary'}`}
+            className={`mb-btn ${plan === 'premium' || support ? 'mb-btn--secondary' : 'mb-btn--primary'}`}
             href={PREMIUM_HREF}
           >
-            {copy.cta}
+            {support ? s.free.cta : copy.cta}
           </Link>
         </div>
       </Card>
+      {support}
     </>
   )
 }
