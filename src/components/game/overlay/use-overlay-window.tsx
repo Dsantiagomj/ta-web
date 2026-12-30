@@ -7,7 +7,7 @@ import type { OnDemand } from '@/lib/site/on-demand'
 
 import { overlaySettings, onSettingsChange } from './settings'
 import { copyLook, dressWindow, openOverlayWindow, type OpenedOverlay } from './open-window'
-import { overlayStrings as s } from './strings'
+import { overlayButtonStrings as s } from './button-strings'
 
 /** La página viste la ventana; el modo escogido en sus ajustes manda sobre el de la página. */
 function wearLook(win: Window) {

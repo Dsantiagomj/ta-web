@@ -8,6 +8,7 @@ import { GuideSteps } from '@/components/game/GuideBody'
 import { GuideOverlay } from '@/components/game/overlay/GuideOverlay'
 import { savedStep } from '@/components/game/overlay/read-guide'
 import { overlaySearchStrings as f } from '@/components/game/overlay/search-strings'
+import { overlayButtonStrings as opener } from '@/components/game/overlay/button-strings'
 import { overlayStrings as s } from '@/components/game/overlay/strings'
 import { resetEntries } from '@/components/site/search'
 import type { GuideStep, RichTextState } from '@/lib/guides/page'
@@ -223,7 +224,7 @@ describe('el buscador de la ventana de una guía', () => {
     expect(vi.mocked(fetch).mock.calls.at(-1)![0]).toMatch(/\/verdaderas-ratas$/)
     expect(inWindow('.ov__text')!.textContent).toContain('Baja a la alcantarilla.')
     expect(where()).toBe(s.step(1, 2))
-    expect(pip.title).toBe(s.windowTitle(RATS))
+    expect(pip.title).toBe(opener.windowTitle(RATS))
     expect(fakeWin.close).not.toHaveBeenCalled()
     await vi.waitFor(() => expect(inWindow('.ovs')).toBeNull())
   })
