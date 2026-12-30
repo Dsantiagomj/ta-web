@@ -4,16 +4,13 @@
 // Con un solo personaje no pinta nada.
 //
 // - La guía de una misión (`.qd[data-qdone]`): «¿Con quién juegas?», en guide-who.ts.
-// - Logros y guías de Dofus: sobre cada lista (`.lq__list`) un resumen por personaje y un
-//   filtro, y al final de cada fila (`li.lq__item[data-q]`) las caras de los demás, que abren un
-//   menú (una hoja desde abajo en el móvil) para marcar por personaje o para todos.
 // - La página de un logro (`.lo [data-q]`): su isla (achievement-progress.ts) pinta, y aquí se lee y
 //   se guarda (`setWholeTeam`).
 //
 // Lo que hizo cada uno, y cómo se marca por ellos, está en team-progress.ts.
 
 import { localStore } from '@/lib/browser-storage/storage'
-import { activeCharacter, type Character } from '@/lib/checklists/progress/character'
+import type { Character } from '@/lib/checklists/progress/character'
 import { parseQuestMark, type QuestMark } from '@/lib/checklists/progress/quest-mark'
 
 import { guideWho } from './guide-who'
@@ -24,13 +21,9 @@ import { teamProgress } from './team-progress'
 import { teamStrings as s } from './team-strings'
 
 /** Lo que el servidor deja en la página y la isla lee. */
-const MARKED = '.qd[data-qdone], li.lq__item[data-q], .lo [data-q]'
-/** Desde cuántos personajes el resumen esconde los nombres en el móvil. */
-const MANY = 6
+const MARKED = '.qd[data-qdone], .lo [data-q]'
 const SHEET_QUERY = '(min-width: 40rem)'
 const EXIT_MS = 220
-
-type Filter = 'all' | 'missing' | 'everyone'
 
 /** Las misiones de la página, una a una. */
 function pageIds(): number[] {
@@ -56,8 +49,7 @@ export function startTeam(): () => void {
     paint: () => render(),
     switched: () => closePop(false),
   })
-  const { did, flip, change, others } = data
-  const me = () => activeCharacter(data.characters())
+  const { did, flip, change } = data
 
   /** A quién se nombra en el aviso: a uno, por su nombre; a varios, como diga `many`. */
   const named =
@@ -180,7 +172,7 @@ export function startTeam(): () => void {
     opener: HTMLElement,
     mark: QuestMark,
     quest: string,
-    { who, label, many }: RowMenu = { who: others, label: s.popoverLabel },
+    { who, label, many }: RowMenu,
   ) => {
     // Otra vez en el mismo sitio, se cierra.
     if (pop?.opener === opener) return closePop(true)
@@ -205,134 +197,6 @@ export function startTeam(): () => void {
   const whole: Team = { did, flip, change, repaint: () => guide.paint(), menu: openPop }
   const guide = guideWho(storage, data.characters, whole)
 
-  // ---------- logros y guías de Dofus: el resumen y las caras de cada fila ----------
-  const FILTERS: [Filter, string][] = [
-    ['all', s.filterAll],
-    ['missing', s.filterMissing],
-    ['everyone', s.filterEveryone],
-  ]
-
-  const paintList = (list: HTMLElement) => {
-    const rows = [...list.querySelectorAll<HTMLElement>(':scope > li.lq__item[data-q]')]
-    if (rows.length === 0) return
-    const active = me()
-    const roster = active ? [active, ...others()] : others()
-
-    let sum = list.parentElement?.querySelector<HTMLElement>(
-      `:scope > .tm-sum[data-for="${indexOf(list)}"]`,
-    )
-    if (!sum) {
-      sum = make('div', 'tm-sum')
-      sum.dataset.for = indexOf(list)
-      const chips = make('ul', 'tm-sum__pjs')
-      chips.setAttribute('role', 'list')
-      const group = make('div', 'tm-filter')
-      group.setAttribute('role', 'group')
-      group.setAttribute('aria-label', s.filterLabel)
-      for (const [value, label] of FILTERS) {
-        const button = make('button', 'tm-filter__b hit-target', label)
-        button.type = 'button'
-        button.dataset.filter = value
-        button.addEventListener('click', () => {
-          list.dataset.tmFilter = value
-          paintList(list)
-        })
-        group.append(button)
-      }
-      sum.append(chips, group)
-      // Antes del «3 de 10 misiones hechas» si ya está; si llega después, se pone detrás.
-      const lead = list.previousElementSibling?.classList.contains('lq-sum')
-        ? list.previousElementSibling
-        : list
-      lead.before(sum)
-      const empty = make('p', 'empty tm-empty')
-      empty.hidden = true
-      list.after(empty)
-    }
-    const filter = (list.dataset.tmFilter as Filter | undefined) ?? 'all'
-
-    // Cuánto lleva cada uno.
-    const chips = sum.querySelector<HTMLElement>('.tm-sum__pjs')!
-    chips.toggleAttribute('data-many', roster.length >= MANY)
-    chips.replaceChildren(
-      ...roster.map((c) => {
-        const n = rows.filter((row) => {
-          const mark = parseQuestMark(row.dataset.q!)
-          return did(c, mark)
-        }).length
-        const chip = make('li', n === rows.length ? 'tm-chip is-full' : 'tm-chip')
-        chip.style.setProperty('--ratio', String(n / rows.length))
-        const name = make('span', 'tm-chip__n', c.name)
-        if (c === active) {
-          const you = document.createElement('i')
-          you.textContent = ` ${s.you}`
-          name.append(you)
-        }
-        const count = document.createElement('b')
-        count.textContent = `${n}/${rows.length}`
-        chip.title = s.chipLabel(c.name, c === active, n, rows.length)
-        chip.append(face(c), name, count)
-        return chip
-      }),
-    )
-    for (const button of sum.querySelectorAll<HTMLElement>('.tm-filter__b')) {
-      button.setAttribute('aria-pressed', String(button.dataset.filter === filter))
-    }
-
-    // Las caras de cada fila, y qué filas se ven.
-    const heads = others()
-    let shown = 0
-    for (const row of rows) {
-      const mark = parseQuestMark(row.dataset.q!)
-      const quest = row.querySelector('.lq__t')?.textContent ?? ''
-      let stack = row.querySelector<HTMLButtonElement>('.tm-stack')
-      if (!stack) {
-        stack = make('button', 'tm-stack')
-        stack.type = 'button'
-        stack.setAttribute('aria-haspopup', 'dialog')
-        stack.setAttribute('aria-expanded', 'false')
-        const opener = stack
-        stack.addEventListener('click', () => openPop(opener, mark, quest))
-        ;(row.querySelector('.lq__txt') ?? row).append(stack)
-      }
-      const doneN = heads.filter((c) => did(c, mark)).length
-      const visible = heads.slice(0, 3).map((c) => {
-        const wrap = make('span', did(c, mark) ? 'tm-stack__h is-done' : 'tm-stack__h')
-        wrap.append(face(c))
-        return wrap
-      })
-      const rest = heads.length - visible.length
-      const nodes: Node[] = [...visible]
-      if (rest > 0) nodes.push(make('span', 'tm-stack__more', s.more(rest)))
-      nodes.push(make('span', 'tm-stack__n', s.stackCount(doneN, heads.length)))
-      stack.replaceChildren(...nodes)
-      stack.dataset.state = doneN === heads.length ? 'all' : doneN === 0 ? 'none' : 'some'
-      stack.setAttribute('aria-label', s.stackLabel(doneN, heads.length))
-
-      const everyoneDid = roster.every((c) => did(c, mark))
-      const show = filter === 'all' || (filter === 'everyone' ? everyoneDid : !everyoneDid)
-      row.hidden = !show
-      if (show) shown += 1
-    }
-    const empty = list.nextElementSibling
-    if (empty instanceof HTMLElement && empty.classList.contains('tm-empty')) {
-      empty.hidden = shown > 0
-      empty.textContent = filter === 'missing' ? s.emptyMissing : s.emptyEveryone
-    }
-  }
-
-  /** Un número por lista, para encontrar su resumen sin depender de dónde esté. */
-  const order = new WeakMap<HTMLElement, string>()
-  let counter = 0
-  function indexOf(list: HTMLElement) {
-    let id = order.get(list)
-    if (!id) {
-      id = String((counter += 1))
-      order.set(list, id)
-    }
-    return id
-  }
-
   // ---------- pintar y desmontar ----------
   const teardown = () => {
     closePop(false)
@@ -341,12 +205,6 @@ export function startTeam(): () => void {
     // Nada que esperar: la guía suelta el sitio que guardaba para las caras (mode-script.ts).
     delete document.documentElement.dataset.team
     for (const node of document.querySelectorAll('[data-tm]')) node.remove()
-    for (const row of document.querySelectorAll<HTMLElement>('li.lq__item[hidden]')) {
-      row.hidden = false
-    }
-    for (const list of document.querySelectorAll<HTMLElement>('.lq__list[data-tm-filter]')) {
-      delete list.dataset.tmFilter
-    }
   }
 
   function render() {
@@ -356,7 +214,6 @@ export function startTeam(): () => void {
     if (state === 'waiting') return setWholeTeam(undefined)
     guide.paint()
     setWholeTeam(whole)
-    for (const list of document.querySelectorAll<HTMLElement>('.lq__list')) paintList(list)
     fillPop()
   }
 

@@ -1,28 +1,12 @@
 // «Misiones hechas en toda la web» en el servidor (QUEST-1..3, DESIGN.md, Quest done control):
 // el marcado es el mismo para todo el mundo (las páginas son ISR, S11). `html[data-premium]`
-// (modeScript, applyPremium) decide con CSS qué se ve: a Premium, el botón; a los demás, el
-// candado, sin una línea de JavaScript. La isla de Premium (quest-done-island.ts) solo se baja
+// (modeScript, applyPremium) decide con CSS qué se ve: a Premium, el botón; a los demás, lo que diga
+// el final de la guía (QuestEnd), sin una línea de JavaScript. La isla de Premium (quest-done-island.ts) solo se baja
 // con sesión Premium y es la que da vida al botón y pone las marcas en las filas.
 
-import { PREMIUM_HREF, premiumStrings } from '@/components/members/premium/PremiumLock'
-import { LockIcon } from '@/components/members/row-icons'
 import { questMarkAttr } from '@/lib/checklists/progress/quest-mark'
 
 import { questDoneStrings as s } from './quest-done-strings'
-
-/** La línea del candado: lo que da y «Ver Premium» (DESIGN.md, Premium lock). */
-function LockLine({ children }: { children: string }) {
-  return (
-    <p className="qd-lock__line">
-      <span className="qd-lock__i">
-        <LockIcon />
-      </span>
-      <span>
-        {children} <a href={PREMIUM_HREF}>{premiumStrings.seePremium}</a>
-      </span>
-    </p>
-  )
-}
 
 /** El círculo de la marca, el mismo de las checklists (sin la marca, vacío). */
 export function DoneCheck() {
@@ -103,14 +87,5 @@ export function QuestDoneTag() {
       </svg>
       <span className="qhead__done-t">{s.done}</span>
     </a>
-  )
-}
-
-/** El candado de una lista de misiones (logro y guía de Dofus): una vez por página. */
-export function QuestListLock() {
-  return (
-    <div className="qd-lock qd-lock--list">
-      <LockLine>{s.lockList}</LockLine>
-    </div>
   )
 }

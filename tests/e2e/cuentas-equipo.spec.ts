@@ -5,6 +5,7 @@ import { premiumWithTeam, TEAM_MATE } from './fixtures/cuentas-equipo'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
 import { still } from './fixtures/still'
+import { seedDofus } from './seed/dofus-guides'
 import { seedGuide } from './seed/guides'
 
 // Mi equipo (PREM-9, DESIGN.md, Team): con Premium y dos personajes, la guía de Dofus, el logro y la
@@ -14,7 +15,15 @@ import { seedGuide } from './seed/guides'
 
 const GUIDE = `/${seedGuide.slug}`
 const ACHIEVEMENT = `/${seedGuide.achievement.slug}`
+const DOFUS = `/${seedDofus.ocre.slug}`
 const TITLE = seedGuide.title
+
+/** Su fila en el Ocre: la misión sale también, con otro título, en otra parada. */
+const row = (page: Page) =>
+  page.locator('.dquest').filter({
+    has: page.locator('.dquest__name:not(.dquest__name--many)').getByText(TITLE, { exact: true }),
+  })
+const check = (page: Page) => row(page).locator('.dquest__ck')
 
 const group = (page: Page) => page.getByRole('group', { name: 'Tus otros personajes en Tal Kasha' })
 const picker = (page: Page) => page.getByRole('dialog', { name: '¿Con quién juegas?' })
@@ -259,8 +268,53 @@ for (const [name, width] of [
   })
 }
 
+// ---------- la guía de un Dofus (docs/agents/design/achievements-dofus.md, Guide page) ----------
+
+test('en la guía de un Dofus, con todo el equipo: una misión se marca para quien la debe', async ({
+  playwright,
+  browser,
+}) => {
+  test.setTimeout(90_000)
+  const { context, page } = await premiumWithTeam(playwright, browser, [TEAM_MATE])
+  await page.goto(DOFUS)
+  await expect(strip(page)).toHaveAccessibleName(/^Juegas con Lin, 0 de \d+ misiones/)
+  await check(page).click()
+  await expect(check(page)).toHaveAttribute('aria-pressed', 'true')
+  await expect(toast(page)).toContainText(`«${TITLE}» hecha para Lin`)
+
+  // Elegir a todo el equipo cierra el selector, y la misión vuelve a estar por hacer: falta Nara.
+  await strip(page).click()
+  await picker(page)
+    .getByRole('button', { name: /^Todo el equipo de Tal Kasha/ })
+    .click()
+  await expect(picker(page)).toBeHidden()
+  await expect(strip(page)).toHaveAccessibleName(/^Juegas con Todo el equipo, \d+ % entre los 2/)
+  await expect(check(page)).toHaveAttribute('aria-pressed', 'false')
+  await expect(check(page)).toHaveAccessibleName(/La hicieron 1 de 2$/)
+
+  await still(page)
+  const axe = await new AxeBuilder({ page })
+    .include('.dguide')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+  expect(axe.violations).toEqual([])
+
+  const saved = answered(page)
+  await check(page).click()
+  await expect(check(page)).toHaveAttribute('aria-pressed', 'true')
+  await expect(toast(page)).toContainText(`«${TITLE}» hecha para Nara`)
+  expect((await saved).ok()).toBe(true)
+  await page.reload()
+  await expect(check(page)).toHaveAttribute('aria-pressed', 'true')
+  await context.close()
+})
+
 test('con cuenta gratis no hay caras ni nada que marcar', async ({ playwright, browser }) => {
   const { context, page } = await signedInBrowser(playwright, browser)
+  await page.goto(DOFUS)
+  await expect(row(page)).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  await expect(page.locator('.dquest__ck, .dwho__b')).toHaveCount(0)
   await page.goto(ACHIEVEMENT)
   await page.waitForLoadState('networkidle')
   await expect(page.locator('.play-now, .lo-quest__team, .lo-pin__who')).toHaveCount(0)
@@ -276,6 +330,10 @@ test('con un solo personaje, Premium marca pero no hay a quién cambiar', async 
 }) => {
   const { context, page, email } = await signedInBrowser(playwright, browser)
   await grantPremium(email)
+  await page.goto(DOFUS)
+  await expect(check(page)).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  await expect(page.locator('.dwho__b')).toBeDisabled()
   await page.goto(ACHIEVEMENT)
   await expect(mission(page).locator('.lq-done')).toBeVisible()
   await page.waitForLoadState('networkidle')

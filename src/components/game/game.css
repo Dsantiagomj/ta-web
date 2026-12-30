@@ -2233,12 +2233,8 @@ ul.needs__notes {
 /* ---------- misiones hechas en toda la web (QUEST-1..3) ---------- */
 
 /* DESIGN.md, Quest done control. El marcado es el mismo para todo el mundo; html[data-premium]
-   decide qué se ve: con Premium, el botón (la isla lo activa); sin él, el candado. */
+   decide qué se ve: con Premium, el botón (la isla lo activa); sin él, nada. */
 html:not([data-premium]) :is(.qd__btn--on, .qd__note) {
-  display: none;
-}
-
-html[data-premium] .qd-lock {
   display: none;
 }
 
@@ -2390,63 +2386,6 @@ html:not([data-premium]) .qdock {
 [aria-pressed='true'] .qd__ck svg {
   opacity: 1;
   transform: none;
-}
-
-/* El candado (DESIGN.md, Premium lock): la frase y «Ver Premium», nunca el color solo. */
-.qd-lock {
-  display: grid;
-  justify-items: start;
-  gap: 0.5rem;
-}
-
-.qd-lock__line {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-}
-
-.qd-lock__line a {
-  color: var(--color-accent-2);
-  font-weight: 700;
-}
-
-.qd-lock__i {
-  display: inline-flex;
-  flex: none;
-  width: 1.125rem;
-  height: 1.125rem;
-  color: var(--color-accent-2);
-}
-
-.qd-lock__line .qd-lock__i {
-  margin-top: 0.125rem;
-}
-
-/* El trazo del icono viene de members.css, que ni las guías ni los logros cargan. */
-.qd-lock__i svg {
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .qd-lock[open] .qd-lock__line {
-    animation: qd-in var(--duration-base) var(--ease-out);
-  }
-}
-
-@keyframes qd-in {
-  from {
-    opacity: 0;
-    transform: translateY(-0.25rem);
-  }
 }
 
 /* «✓ Hecha · Lin» bajo el título (propuesta D): lleva al final de la guía. Lo muestra la isla

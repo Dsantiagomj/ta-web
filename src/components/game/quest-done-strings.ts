@@ -17,15 +17,12 @@ export const questDoneStrings = {
   dockMark: 'Marcar hecha',
   dockToEnd: 'Ir al final',
   dockLabel: 'Marcar la misión como hecha',
-  lockList: 'Con Premium, aquí ves cuáles ya hicieron tú y tus otros personajes.',
   toastDone: (name: string) => `«${name}» hecha`,
   toastUndone: (name: string) => `«${name}» sin hacer`,
   undo: 'Deshacer',
   unsaved: 'No se pudo guardar: el navegador no deja guardar el progreso.',
   /** La marca de un prerrequisito ya hecho. */
   rowDone: 'Hecha',
-  /** «3 de 10 misiones hechas» sobre una lista. */
-  summary: (n: number, total: number) => [String(n), ` de ${total} misiones hechas`] as const,
   percent: (n: number) => `${n} %`,
   /** La tarjeta de un Dofus con todas sus misiones hechas. */
   complete: 'Completo',
