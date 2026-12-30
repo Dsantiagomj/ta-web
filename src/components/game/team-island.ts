@@ -32,17 +32,15 @@ import {
 import { emptyProgress } from '@/lib/checklists/progress/store'
 import { toEntries, type SyncEntry } from '@/lib/progress-sync/entries'
 import { pushEntries } from '@/lib/progress-sync/transport'
-import { apiFetch } from '@/lib/site/api-fetch'
 
 import { guideWho } from './guide-who'
 import './team.css'
+import { loadTeam } from './team-load'
 import { CHECK, face, make, type Target } from './team-parts'
 import { teamStrings as s } from './team-strings'
 
 /** Lo que el servidor deja en la página y la isla lee. */
 const MARKED = '.qd[data-qdone], li.lq__item[data-q]'
-/** Misiones por petición: el máximo de `GET /api/equipo`. */
-const CHUNK = 200
 /** Desde cuántos personajes el resumen esconde los nombres en el móvil. */
 const MANY = 6
 const SHEET_QUERY = '(min-width: 40rem)'
@@ -71,23 +69,6 @@ async function post(profile: string, entries: SyncEntry[]): Promise<Outcome> {
   if (status === 'ok') return 'ok'
   // Lo demás (sin red incluido): el cambio se deshace y se dice.
   return status === 'read-only' ? 'readonly' : 'failed'
-}
-
-/** Lo que hizo cada personaje de las misiones dadas, o `null` si el servidor no lo da. */
-async function load(all: number[]): Promise<Map<string, Set<number>> | null> {
-  const team = new Map<string, Set<number>>()
-  for (let from = 0; from < all.length; from += CHUNK) {
-    const q = all.slice(from, from + CHUNK).join(',')
-    const { ok, data } = await apiFetch<{ profiles?: unknown }>(`/api/equipo?q=${q}`)
-    if (!ok || !Array.isArray(data?.profiles)) return null
-    for (const profile of data.profiles as ({ id?: unknown; done?: unknown } | null)[]) {
-      if (typeof profile?.id !== 'string' || !Array.isArray(profile.done)) continue
-      const set = team.get(profile.id) ?? new Set<number>()
-      for (const id of profile.done) if (Number.isInteger(Number(id))) set.add(Number(id))
-      team.set(profile.id, set)
-    }
-  }
-  return team
 }
 
 let started = false
@@ -508,7 +489,7 @@ export function startTeam(): () => void {
     // Con lo que ya se sabe, pinta ya (si cubre la página); la lectura nueva lo corrige.
     render()
     const current = (ticket += 1)
-    void load(all).then((fresh) => {
+    void loadTeam(all).then((fresh) => {
       if (current !== ticket) return
       if (!fresh) {
         ready = false

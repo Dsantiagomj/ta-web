@@ -212,7 +212,7 @@ export function startQuestDone(): void {
     void import('@/components/achievement/metalogros-progress').then((module) => {
       // La página pudo cambiar mientras llegaba.
       if (index !== own || !host.isConnected) return
-      own.stop = module.startMetalogrosProgress(host, say)
+      own.stop = module.startMetalogrosProgress(host)
     })
   }
 

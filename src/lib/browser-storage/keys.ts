@@ -52,6 +52,9 @@ export const SHARED_UNTIL_KEY = 'ta-web:compartidas-hasta'
 /** La lista de ofrendas del Almanax (components/almanax/plan-store.ts). */
 export const ALMANAX_PLAN_KEY = 'ta-web:almanax'
 
+/** El nivel elegido en /metalogros; en `sessionStorage` (components/achievement/metalogros-find.ts). */
+export const METALOGROS_BAND_KEY = 'ta-web:metalogros-nivel'
+
 /** El último aviso de la portada que se cerró. */
 export const NOTICE_CLOSED_KEY = 'ta-web:notice-closed'
 
