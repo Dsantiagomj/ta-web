@@ -1,6 +1,6 @@
 // Cuándo hace falta juntar lo que cada checklist guardó aparte (join.ts): solo si hay algo así en el
 // navegador. Casi nunca lo hay con Premium, y sin esto el motor bajaría en cada visita.
-import { PROGRESS_EVENT, PROGRESS_KEY } from '@/lib/browser-storage/keys'
+import { PROGRESS_EVENT, PROGRESS_KEY, SHARED_UNTIL_KEY } from '@/lib/browser-storage/keys'
 import { readText } from '@/lib/browser-storage/storage'
 
 import type { SyncStorage } from './queue'
@@ -12,12 +12,34 @@ import type { SyncStorage } from './queue'
  */
 export function joinWhenApart(storage: SyncStorage): () => void {
   const off = new AbortController()
-  const look = () => {
-    if (!/"\d+:-?\d+":/.test(readText(storage, PROGRESS_KEY) ?? '')) return
-    void import('./join').then((m) => off.signal.aborted || m.joinApart(storage))
+  let busy = false
+  const wanted = () =>
+    !off.signal.aborted &&
+    // Otra pestaña ya sabe que Premium se acabó (`applyPremium`): esta se abrió antes y no lo ha visto.
+    !readText(storage, SHARED_UNTIL_KEY) &&
+    /"\d+:-?\d+":/.test(readText(storage, PROGRESS_KEY) ?? '')
+  const look = async () => {
+    if (busy || !wanted()) return
+    busy = true
+    try {
+      const [{ joinApart }, { activeSync }] = await Promise.all([
+        import('./join'),
+        import('./start'),
+      ])
+      // Primero, lo de los demás aparatos: con todo delante, da igual cuál junte antes. Sin red, lo de aquí.
+      const sync = activeSync()
+      await sync?.flush({ wait: true })
+      await sync?.pull()
+      if (wanted()) joinApart(storage)
+    } catch (error) {
+      // El trozo no llegó: se intenta con el siguiente cambio.
+      console.error(error)
+    } finally {
+      busy = false
+    }
   }
   for (const wake of [PROGRESS_EVENT, 'storage', 'pageshow'])
-    window.addEventListener(wake, look, off)
-  look()
+    window.addEventListener(wake, () => void look(), off)
+  void look()
   return () => off.abort()
 }
