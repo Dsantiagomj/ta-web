@@ -313,6 +313,17 @@ export const metalogrosStrings = {
   bandLabel: 'Logros que empiezan en nivel',
   allBands: 'Todos',
   allZones: 'Todas las zonas',
+  /** Alineamiento: se elige la ciudad. */
+  cityLead: 'Elige tu ciudad: cada una tiene sus misiones.',
+  cityPick: 'Tu ciudad',
+  cityNumbers: (first: number, last: number) =>
+    first === last ? `Misión ${first}` : `Misiones ${first} a ${last}`,
+  /** Los dioses de sus tres órdenes, como los nombra el juego. */
+  cityGods: {
+    bonta: 'Haz solo las de tu orden: Jiva, Menalt o Silvosse.',
+    brakmar: 'Haz solo las de tu orden: Hécate, Brumario o Djaul.',
+  },
+  seeAchievement: 'Ver el logro',
   /** El botón que enciende en el mapa las paradas de un logro. */
   onMap: (name: string) => `Ver en el mapa por dónde pasa ${name}`,
   onMapTitle: 'Ver en el mapa',

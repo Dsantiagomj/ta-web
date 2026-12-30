@@ -75,7 +75,7 @@ export const loadChecklistRoutes = cachedList(
 // El índice de metalogros ya calculado, para su página y para el mapa de la portada, en caché con la etiqueta de las páginas de logro: la caducan las
 // páginas de logro, los metalogros, las guías y Media (src/lib/achievements/cache.ts).
 export const loadMetalogros = cachedList(
-  'metalogros-index',
+  'metalogros-index-2',
   [ACHIEVEMENT_PAGES_TAG],
   async (payload) =>
     warnNearCacheLimit(

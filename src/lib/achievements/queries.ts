@@ -47,6 +47,9 @@ import {
   splitPaths,
 } from './page'
 
+/** La Entrada y el Cierre de Torre. */
+type TextOf = { intro?: RichTextState | null; outro?: RichTextState | null }
+
 /**
  * Las páginas de alineamiento con las misiones de cada ciudad, que Torre escribió en su texto y no están
  * enlazadas al logro (cityQuests). Su texto se queda sin esas listas. Las demás páginas, igual. Una guía
@@ -59,7 +62,7 @@ export async function withCityQuests<T extends Pick<PageDoc, 'quests'>>(
 ): Promise<T[]> {
   const found = pages.map((page) => {
     if (page.quests?.length) return null
-    const { intro, outro } = page as { intro?: RichTextState | null; outro?: RichTextState | null }
+    const { intro, outro } = page as TextOf
     return cityQuests([intro, outro])
   })
   const slugs = found.flatMap(cityGuideSlugs)
@@ -73,10 +76,14 @@ export async function withCityQuests<T extends Pick<PageDoc, 'quests'>>(
     pagination: false,
     ...VISITOR,
   })
-  const bySlug = new Map(docs.map(({ slug, quest }) => [slug, quest]))
-  const questOf = ({ slug, title }: CityQuest) => {
-    const quest = bySlug.get(slug ?? '') ?? bySlug.get(slugify(title))
-    return quest && typeof quest === 'object' ? (quest as QuestDoc) : null
+  const bySlug = new Map(docs.map((doc) => [doc.slug, doc]))
+  const guideOf = ({ slug, title }: CityQuest) => {
+    const guide = bySlug.get(slug ?? '') ?? bySlug.get(slugify(title))
+    const quest = guide?.quest
+    return {
+      ...(guide && { guide: guide.slug }),
+      quest: quest && typeof quest === 'object' ? (quest as QuestDoc) : null,
+    }
   }
   return pages.map((page, index) => {
     const own = found[index]
@@ -89,7 +96,7 @@ export async function withCityQuests<T extends Pick<PageDoc, 'quests'>>(
           title,
           ...(number && { number }),
           ...(order && { order }),
-          quest: questOf({ title, ...row }),
+          ...guideOf({ title, ...row }),
         })),
       })),
     }
@@ -587,6 +594,20 @@ export async function readMetalogrosIndex(payload: Payload): Promise<IndexData> 
     pagination: false,
     ...VISITOR,
   })
+  // Las de alineamiento no tienen misiones enlazadas: están en su texto, que las demás no necesitan.
+  const texts = await payload.find({
+    collection: 'achievement-pages',
+    where: { and: [{ group: { exists: true } }, { 'quests.id': { exists: false } }] },
+    select: { intro: true, outro: true },
+    depth: 0,
+    pagination: false,
+    ...VISITOR,
+  })
+  const withText = await withCityQuests(payload, texts.docs as unknown as (PageDoc & TextOf)[], {
+    depth: 1,
+    populate: { quests: { dofusId: true, name: true, levelMin: true, correction: true } },
+  })
+  const cities = new Map(withText.map((page) => [page.id, page.cities]))
   // Todas las guías publicadas, solo título y slug: las de «Otras guías» del panel y, para
   // la búsqueda del índice, las que no están en la fila de ningún logro.
   const guides = (
@@ -610,7 +631,10 @@ export async function readMetalogrosIndex(payload: Payload): Promise<IndexData> 
   return {
     elsewhere: new Set(elsewhere.docs.map(({ dofusId }) => dofusId)),
     groups: groups.docs as unknown as IndexData['groups'],
-    pages: pages.docs as unknown as IndexData['pages'],
+    pages: (pages.docs as unknown as IndexData['pages']).map((page) => {
+      const own = cities.get(page.id)
+      return own ? { ...page, cities: own } : page
+    }),
     guides: new Map(guides.map((guide) => [guide.id, { title: guide.title, slug: guide.slug }])),
   }
 }
