@@ -18,6 +18,7 @@ import {
   noteLines,
 } from '@/lib/guides/need-notes'
 import type { RouteSpot } from '@/lib/guides/route'
+import type { City } from '@/lib/guides/city-lists'
 import type { LinkedNeeds } from '@/lib/guides/summary'
 import { mediaImageAsset } from '@/lib/media/image-asset'
 import { prerequisiteLink, type TitleLinks, type TitleSegment } from '@/lib/site/title-links'
@@ -82,6 +83,8 @@ export interface PageDoc {
   quests?: { name?: string | null; quests?: Relation<QuestDoc>[] | null }[] | null
   /** Las vías del logro, en orden (Traidor y No traidor): reparten las filas de alternativas. */
   paths?: { name?: string | null }[] | null
+  /** Las misiones de cada ciudad, si el logro es de alineamiento (withCityQuests). No es del panel. */
+  cities?: PageCities | null
   rewards?: {
     experience?: number | null
     kamas?: number | null
@@ -112,6 +115,17 @@ export interface PageDoc {
   group?: Relation<{ name: string; slug: string }>
   /** Los Prerrequisitos que escribió Torre; sin filas, se calculan de las misiones. */
   prerequisites?: { text?: string | null; guide?: Relation<{ slug: string }> }[] | null
+}
+
+/** Las misiones de Bonta y de Brakmar de un logro, que Torre escribió en su texto (cityQuests). */
+export interface PageCities<Q = QuestDoc> {
+  /** Basta con una de cada ciudad: la de tu orden. */
+  choice: boolean
+  paths: {
+    city: City
+    /** Sin misión, si su guía no está publicada: la fila solo lleva el nombre. */
+    rows: { number?: number; title: string; order?: string; quest?: Q | null }[]
+  }[]
 }
 
 /** Un logro del mismo metalogro, para la cadena del final. */
@@ -195,6 +209,8 @@ export interface PageQuest extends QuestCard {
   index: number
   /** Su vía, desde 0; sin ella, es de todas. */
   path?: number
+  /** De qué orden es, en un logro de una orden de Bonta o de Brakmar. */
+  order?: string
   /** Quién la da o, si las da todas la misma persona, dónde se hace: el jefe o la subzona. */
   who?: string
   coordinates?: Coordinates
@@ -217,6 +233,19 @@ export interface QuestPath {
   quests: PageQuest[]
   /** «Necesitarás en total» de quien elige esta vía: las misiones comunes más las suyas. */
   needs: AchievementNeeds
+  /** Con quién se empieza por aquí, si el logro no tiene ninguna misión común. */
+  start?: AchievementStart
+  /** La ciudad de un logro de alineamiento: su escudo y su color. */
+  city?: City
+  /** Basta con una de sus misiones: la de tu orden. */
+  choice?: true
+}
+
+/** «Empieza con Hupe Esse [7,-19]», o «Todas te las da» si es siempre la misma persona. */
+export interface AchievementStart {
+  name?: string
+  coordinates?: Coordinates
+  sole: boolean
 }
 
 export interface CountsFor {
@@ -250,14 +279,16 @@ export interface AchievementPageView {
   needs: AchievementNeeds
   /** Con vías, solo las misiones comunes, las de antes de la división. */
   quests: PageQuest[]
-  /** «Empieza con Hupe Esse [7,-19]», o «Todas te las da» si es siempre la misma persona. */
-  start: { name?: string; coordinates?: Coordinates; sole: boolean } | null
+  /** Con quién se empieza; sin misiones comunes, lo dice cada vía. */
+  start: AchievementStart | null
   /** Sus misiones en el mapa del juego; null si no se sabe dónde está ninguna. */
   map: AchievementMap | null
   /** Las vías, cada una con sus misiones desde la división; sin vías, vacío. */
   paths: QuestPath[]
   /** Solo sin misiones: lo que pide el logro según DofusDB, o null si no lo dice. */
   objectives: AchievementObjectives | null
+  /** Un logro de alineamiento: «Este logro pide alcanzar el nivel 10 de un alineamiento.». */
+  asks?: string
   chain: SiblingChain | null
   countsFor: CountsFor[]
   breadcrumb: BreadcrumbData
@@ -666,6 +697,10 @@ export interface QuestRow<Q = QuestDoc> {
   quests: Q[]
   /** Las pide todas, no una de ellas (asksAll). */
   all?: boolean
+  /** Su número en el alineamiento, si no es su lugar en la lista. */
+  number?: number
+  /** De qué orden de Bonta o de Brakmar es. */
+  order?: string
 }
 
 /**
@@ -763,7 +798,7 @@ export function questCards(
     const giver = npcId != null ? icon(shown(givers.get(npcId))?.renderRight) : undefined
     const questIds = rowQuestIds(row.quests)
     return {
-      position: first + index,
+      position: row.number ?? first + index,
       ...(level && { level }),
       // El nombre que Torre dio a la fila manda; el de DofusDB, solo si la dejó vacía.
       title: row.name.trim() || only?.name || row.name,
@@ -899,7 +934,7 @@ export interface PathSplit<Q = QuestDoc> {
   /** Las filas de antes de la división; sin vías, todas. */
   common: QuestRow<Q>[]
   /** Cada vía con sus filas desde la división, cada una con una sola misión si se reparte. */
-  paths: { name: string; rows: QuestRow<Q>[] }[]
+  paths: { name: string; rows: QuestRow<Q>[]; city?: City; choice?: true }[]
 }
 
 /**
@@ -923,6 +958,40 @@ export function splitPaths<Q>(rows: QuestRow<Q>[], names: string[]): PathSplit<Q
         .map((row) => (splits(row) ? { name: '', quests: [row.quests[index]!] } : row)),
     })),
   }
+}
+
+/** Las misiones de un logro, repartidas: por las vías que escribió Torre o, si las hay, por ciudades. */
+export function pageSplit(page: PageDoc): PathSplit {
+  if (!page.cities) return splitPaths(questRows(page), pathNames(page))
+  const { choice, paths } = page.cities
+  return {
+    common: [],
+    paths: paths.map(({ city, rows }) => ({
+      name: s.cities[city],
+      city,
+      ...(choice && { choice: true as const }),
+      rows: rows.map(({ number, title, order, quest }): QuestRow => {
+        const doc = shown(quest)
+        return {
+          name: doc?.name ? '' : title,
+          quests: doc ? [doc] : [],
+          ...(number && { number }),
+          ...(order && { order }),
+        }
+      }),
+    })),
+  }
+}
+
+/**
+ * Cuántas misiones pide un logro repartido: las comunes y las de una vía. Dos con el mismo número son un
+ * solo paso del alineamiento, y de las de las órdenes basta con una.
+ */
+function questCount({ common, paths }: PathSplit): number {
+  const steps = paths.map(({ rows, choice }) =>
+    choice ? 1 : new Set(rows.map((row, at) => row.number ?? `fila ${at}`)).size,
+  )
+  return common.length + Math.max(0, ...steps)
 }
 
 /** Los nombres de las vías; una sin nombre anula todas, porque no se sabría cuál es cuál. */
@@ -974,8 +1043,8 @@ function achievementObjectives(
 export function achievementPageView(data: AchievementPageData): AchievementPageView {
   const { page } = data
   const guideByQuest = new Map(data.guides.map((guide) => [guide.questId, guide]))
-  const rows = questRows(page)
-  const split = splitPaths(rows, pathNames(page))
+  const split = pageSplit(page)
+  const rows = page.cities ? split.paths.flatMap((path) => path.rows) : questRows(page)
   const ownQuests = new Set(rows.flatMap((row) => row.quests.map((quest) => quest.id)))
 
   // Prerrequisitos: los que escribió Torre; sin ellos, las misiones previas de fuera del
@@ -1025,6 +1094,7 @@ export function achievementPageView(data: AchievementPageData): AchievementPageV
         ...card,
         index: from + at,
         ...(path !== undefined && { path }),
+        ...(list[at]!.order && { order: list[at]!.order }),
         ...placed.quests[from + at],
       }),
     )
@@ -1038,15 +1108,21 @@ export function achievementPageView(data: AchievementPageData): AchievementPageV
     from += path.rows.length
     const cards = cardsOf(path.rows, start, common + 1, at)
     const pathLevels = levelRange(cards.map((card) => card.level))
+    // Donde basta con una no se sabe cuál harás: ni se empieza por la primera ni se suma lo que piden.
+    const own = path.choice ? [] : path.rows
+    const begins = common || path.choice ? null : placed.startAt(start)
     return {
       name: path.name,
       meta: [s.quests(cards.length), ...(pathLevels ? [pathLevels] : [])],
       quests: cards,
+      ...(begins && { start: begins }),
+      ...(path.city && { city: path.city }),
+      ...(path.choice && { choice: true as const }),
       needs: finish(
         rowsNeeds(
           data,
-          [...split.common, ...path.rows],
-          [...commonIndexes, ...path.rows.map((_, row) => start + row)],
+          [...split.common, ...own],
+          [...commonIndexes, ...own.map((_, row) => start + row)],
         ),
       ),
     }
@@ -1061,13 +1137,14 @@ export function achievementPageView(data: AchievementPageData): AchievementPageV
   const points = positive(page.points)
   const meta = [
     // Un logro sin misiones no dice «0 misiones»: dice cuántos objetivos tiene, si los sabe.
-    ...(rows.length ? [s.quests(rows.length)] : []),
+    ...(rows.length ? [s.quests(page.cities ? questCount(split) : rows.length)] : []),
     ...(objectives ? [s.objectives(objectives.items.length)] : []),
     ...(levels ? [levels] : []),
     ...(points ? [s.points(points)] : []),
   ]
 
   const group = populated(page.group)
+  const asks = page.cities ? achievement?.description?.trim() : undefined
 
   const countsFor = (achievement?.countsFor ?? []).flatMap((meta): CountsFor[] => {
     if (!meta.name) return []
@@ -1096,9 +1173,10 @@ export function achievementPageView(data: AchievementPageData): AchievementPageV
     needs,
     quests,
     paths,
-    start: placed.start,
+    start: common ? placed.startAt(0) : null,
     map: placed.map,
     objectives,
+    ...(asks && { asks: s.asks(asks) }),
     chain: group && siblingChain(group, data.siblings, page.id),
     countsFor,
     breadcrumb,
@@ -1113,7 +1191,9 @@ function placeQuests(
   data: AchievementPageData,
   split: PathSplit,
   needsOf: (row: QuestRow, index: number) => AchievementNeeds,
-): Pick<AchievementPageView, 'start' | 'map'> & {
+): Pick<AchievementPageView, 'map'> & {
+  /** Con quién se empieza si la primera es esa. */
+  startAt: (index: number) => AchievementStart | null
   quests: Pick<PageQuest, 'who' | 'coordinates' | 'needs'>[]
 } {
   const subAreas = data.subAreas ?? new Map<number, MapSubArea>()
@@ -1156,16 +1236,18 @@ function placeQuests(
       (stage.objectives ?? []).flatMap((o) => spot(o) ?? []),
     ),
   )
-  const [first] = rows
   return {
     map,
-    start: first?.quest
-      ? {
-          sole,
-          ...(first.giver && { name: first.giver.name }),
-          ...(starts[0] && { coordinates: starts[0] }),
-        }
-      : null,
+    startAt(index) {
+      const first = rows[index]
+      const coordinates = starts[index]
+      if (!first?.quest) return null
+      return {
+        sole,
+        ...(first.giver && { name: first.giver.name }),
+        ...(coordinates && { coordinates }),
+      }
+    },
     quests: rows.map(({ quest, boss, giver, needs }, index) => {
       const place = questSubArea(quest, subAreas)?.name
       const who = sole ? (boss?.name ?? place) : (giver?.name ?? place)

@@ -23,6 +23,9 @@ export function questRows(page: ParentNode): HTMLElement[] {
 export const rowMarks = (page: ParentNode): QuestMark[] =>
   questRows(page).flatMap((row) => (row.dataset.q ? [parseQuestMark(row.dataset.q)] : []))
 
+/** Si basta con una: las de las órdenes de una ciudad. */
+export const isChoice = (page: ParentNode): boolean => page.querySelector('[data-choice]') !== null
+
 /** Todas en una sola marca, la del botón del final. */
 export const pageMark = (page: ParentNode): string | undefined =>
   joinQuestMarks(questRows(page).map((row) => row.dataset.q))

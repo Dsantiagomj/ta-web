@@ -189,6 +189,51 @@ describe('las misiones de un logro (AchievementQuestList)', () => {
     ])
   })
 
+  it('en un logro de alineamiento cada vía es una ciudad, con su escudo y sus números', () => {
+    const way = (name: string, city: 'bonta' | 'brakmar', path: number): QuestPath => ({
+      name,
+      city,
+      meta: [],
+      needs: none,
+      quests: [54, 55, 55].map((position, at) => ({
+        index: path * 3 + at,
+        position,
+        path,
+        title: `${name} ${at}`,
+      })),
+    })
+    const asks = 'Este logro pide alcanzar el nivel 60 de un alineamiento.'
+    const cities = [way('Bonta', 'bonta', 0), way('Brakmar', 'brakmar', 1)]
+    const list = draw(<AchievementQuestList quests={[]} paths={cities} asks={asks} />)
+    expect([...list.querySelectorAll('h2 [data-path]')].map(text)).toEqual([
+      'Las misiones de Bonta',
+      'Las misiones de Brakmar',
+    ])
+    expect(text(list.querySelector('.lo__asks'))).toBe(asks)
+    expect(text(list.querySelector('legend'))).toBe('Elige tu ciudad')
+    expect([...list.querySelectorAll('.lo-seg img')].map((img) => img.getAttribute('src'))).toEqual(
+      ['/img/game/ciudades/bonta.webp', '/img/game/ciudades/brakmar.webp'],
+    )
+    const rows = [...list.querySelectorAll('li[data-path="0"]')]
+    expect(rows.map((row) => row.getAttribute('value'))).toEqual(['54', '55', '55'])
+  })
+
+  it('de las órdenes basta con la tuya: cada fila dice cuál es', () => {
+    const order = (name: string, city: 'bonta' | 'brakmar', path: number): QuestPath => ({
+      name,
+      city,
+      choice: true,
+      meta: [],
+      needs: none,
+      quests: [{ index: path, position: 1, path, title: name, order: 'Orden del Ojo Atento' }],
+    })
+    const orders = [order('Bonta', 'bonta', 0), order('Brakmar', 'brakmar', 1)]
+    const list = draw(<AchievementQuestList quests={[]} paths={orders} asks="Pide un rango." />)
+    expect(text(list.querySelector('h2 [data-path]'))).toBe('Las órdenes de Bonta')
+    expect(text(list.querySelector('.lo__asks'))).toBe('Pide un rango. Haz solo la de tu orden.')
+    expect(text(list.querySelector('.lo-quest p'))).toBe('Orden del Ojo Atento')
+  })
+
   it('un logro que se divide desde el principio no habla de una misión 1', () => {
     const list = draw(<AchievementQuestList quests={[]} paths={paths} />)
     expect(list.querySelector('legend')?.textContent).toBe('Hay dos caminos')

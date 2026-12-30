@@ -5,6 +5,7 @@
 import type { PostgresAdapter } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 
+import { slugify } from '@/lib/dofusdb/map-quest'
 import { corrected, hiddenByTorre } from '@/lib/game-data/correction'
 import { itemIdsByNameKey } from '@/lib/game-data/name-key'
 import type { ImageAsset } from '@/components/ui/types'
@@ -12,6 +13,7 @@ import { readDungeonBosses } from '@/lib/guides/dungeon-bosses'
 import { needKey } from '@/lib/guides/need-notes'
 import { findPublishedGuideLinks } from '@/lib/guides/queries'
 import { MAIN_WORLD, questSpots } from '@/lib/guides/route'
+import type { RichTextState } from '@/lib/guides/page'
 import { isGuideSlug } from '@/lib/guides/slug'
 import { mediaImageAsset } from '@/lib/media/image-asset'
 import { LINKED_PAGES } from '@/lib/site/linked-pages'
@@ -20,6 +22,7 @@ import { achievementZoneQuest, type ZoneQuest } from '@/lib/zones/background'
 import { readZoneBackground } from '@/lib/zones/read'
 import type { AchievementPage, Media } from '@/payload-types'
 
+import { cityGuideSlugs, cityQuests, type CityQuest } from './cities'
 import { chainRows, chainWindow, type QuestChain, questChain } from './chain'
 import type { MapSubArea } from './achievement-map'
 import type { IndexData } from './metalogros'
@@ -31,8 +34,10 @@ import {
   levelRange,
   noteLabels,
   type NoteItemDoc,
+  type PageCities,
   type PageDoc,
   pathNames,
+  type QuestDoc,
   questRows,
   rowLevel,
   rowQuestIds,
@@ -41,6 +46,57 @@ import {
   type SiblingDoc,
   splitPaths,
 } from './page'
+
+/**
+ * Las páginas de alineamiento con las misiones de cada ciudad, que Torre escribió en su texto y no están
+ * enlazadas al logro (cityQuests). Su texto se queda sin esas listas. Las demás páginas, igual. Una guía
+ * sin publicar deja su fila sin enlace; una dirección vieja, sin la «ñ», se encuentra por su nombre.
+ */
+export async function withCityQuests<T extends Pick<PageDoc, 'quests'>>(
+  payload: Payload,
+  pages: readonly T[],
+  { depth, populate }: Pick<Parameters<Payload['find']>[0], 'depth' | 'populate'> = {},
+): Promise<T[]> {
+  const found = pages.map((page) => {
+    if (page.quests?.length) return null
+    const { intro, outro } = page as { intro?: RichTextState | null; outro?: RichTextState | null }
+    return cityQuests([intro, outro])
+  })
+  const slugs = found.flatMap(cityGuideSlugs)
+  if (slugs.length === 0) return [...pages]
+  const { docs } = await payload.find({
+    collection: 'quest-guides',
+    where: { slug: { in: [...new Set(slugs)] } },
+    select: { slug: true, quest: true },
+    populate,
+    depth,
+    pagination: false,
+    ...VISITOR,
+  })
+  const bySlug = new Map(docs.map(({ slug, quest }) => [slug, quest]))
+  const questOf = ({ slug, title }: CityQuest) => {
+    const quest = bySlug.get(slug ?? '') ?? bySlug.get(slugify(title))
+    return quest && typeof quest === 'object' ? (quest as QuestDoc) : null
+  }
+  return pages.map((page, index) => {
+    const own = found[index]
+    if (!own) return page
+    const cities: PageCities = {
+      choice: own.choice,
+      paths: own.cities.map(({ city, rows }) => ({
+        city,
+        rows: rows.map(({ number, title, order, ...row }) => ({
+          title,
+          ...(number && { number }),
+          ...(order && { order }),
+          quest: questOf({ title, ...row }),
+        })),
+      })),
+    }
+    const [intro, outro] = own.rest
+    return { ...page, cities, intro, outro }
+  })
+}
 
 const relationId = (value: number | { id: number } | null | undefined) =>
   value == null ? null : typeof value === 'number' ? value : value.id
@@ -73,8 +129,15 @@ export async function readAchievementPage(
     pagination: false,
     ...access,
   })
-  const page = docs[0] as PageDoc | undefined
+  const [page] = await withCityQuests(payload, docs as unknown as PageDoc[], {
+    depth: 2,
+    populate: LINKED_PAGES,
+  })
   if (!page) return null
+  // Las filas de donde salen sus misiones: las del panel o las de cada ciudad.
+  const rows = page.cities
+    ? page.cities.paths.flatMap((path) => path.rows.map(({ quest }) => ({ quests: [quest] })))
+    : (page.quests ?? [])
 
   const groupId = relationId(page.group as number | { id: number } | null)
   const siblings = groupId
@@ -91,7 +154,7 @@ export async function readAchievementPage(
       ).docs as unknown as SiblingDoc[])
     : []
 
-  const quests = (page.quests ?? []).flatMap((row) =>
+  const quests = rows.flatMap((row) =>
     (row.quests ?? []).flatMap((quest) => (quest && typeof quest === 'object' ? [quest] : [])),
   )
   const questIds = new Set<number>()
@@ -150,7 +213,7 @@ export async function readAchievementPage(
   // El fondo de zona: el propio de la página o el de la subzona de su primera misión.
   const zoneBackground = await readZoneBackground(payload, {
     override: (page as { background?: Media | number | null }).background,
-    quest: achievementZoneQuest(page.quests as { quests?: (ZoneQuest | number | null)[] }[]),
+    quest: achievementZoneQuest(rows as { quests?: (ZoneQuest | number | null)[] }[]),
   })
 
   const [subAreas, following] = await Promise.all([

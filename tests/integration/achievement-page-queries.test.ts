@@ -7,6 +7,7 @@ import {
   readMetalogrosIndex,
   readNoteItems,
 } from '@/lib/achievements/queries'
+import { pagesShowingGuide } from '@/collections/revalidate-dependents'
 import { metalogrosIndexView } from '@/lib/achievements/metalogros'
 import { achievementPageView } from '@/lib/achievements/page'
 import { readSearchIndex } from '@/lib/search/read-index'
@@ -567,5 +568,71 @@ describe('una página de logro sin logro de DofusDB', () => {
     ])
     const sitemap = await readSitemapData(payload)
     expect(sitemap.achievementPages.map((page) => page.slug)).toContain(SLUG)
+  })
+})
+
+describe('un logro con las misiones de cada ciudad solo en el texto', () => {
+  const text = (value: string) => ({ type: 'text', text: value, version: 1 })
+  const block = (type: string, children: object[], rest: object = {}) => ({
+    type,
+    version: 1,
+    format: '' as const,
+    indent: 0,
+    direction: null,
+    children,
+    ...rest,
+  })
+  const step = (value: number, url: string, title: string) =>
+    block(
+      'listitem',
+      [block('link', [text(title)], { fields: { url, linkType: 'custom', newTab: false } })],
+      { value },
+    )
+  const city = (name: string, ...steps: object[]) => [
+    block('paragraph', [text(`${name}:`)]),
+    block('list', steps, { listType: 'number', tag: 'ol', start: 1 }),
+  ]
+
+  it('las trae con su misión; la de una guía sin publicar, solo con su nombre', async () => {
+    await payload.create({
+      collection: 'achievement-pages',
+      data: {
+        name: 'En guardia (prueba)',
+        slug: 'en-guardia-prueba',
+        state: 'published',
+        intro: {
+          root: block('root', [
+            block('paragraph', [text('Elige tu bando.')]),
+            // La dirección vieja perdió la «ñ»: se encuentra por su nombre.
+            ...city('Bonta', step(1, '/seis-pies-bajo-tierrra', 'Seis pies bajo tierra.')),
+            ...city('Brakmar', step(1, '/el-cazador-cazado', 'El cazador cazado')),
+          ]),
+        },
+        _status: 'published',
+      } as never,
+    })
+    const data = await readAchievementPage(payload, 'en-guardia-prueba')
+    expect(data?.page.cities).toMatchObject({
+      choice: false,
+      paths: [
+        { city: 'bonta', rows: [{ title: 'Seis pies bajo tierra', quest: { levelMin: 20 } }] },
+        { city: 'brakmar', rows: [{ title: 'El cazador cazado', quest: null }] },
+      ],
+    })
+    const { intro } = data!.page as { intro?: unknown }
+    expect(JSON.stringify(intro)).toContain('Elige tu bando.')
+    expect(JSON.stringify(intro)).not.toContain('Bonta')
+    // Con todo lo que trae una misión enlazada: quien la da y lo que pide su guía.
+    expect([...(data?.givers.values() ?? [])].map((npc) => npc.name)).toEqual(['Hupe Esse'])
+    expect(data?.guides.map((guide) => guide.slug)).toEqual(['seis-pies-bajo-tierra'])
+  })
+
+  it('al cambiar una de esas guías, también caduca la página: solo la enlaza el texto', async () => {
+    const shown = async (slug: string) =>
+      (await pagesShowingGuide({ payload } as never, [], [], [slug])).achievements
+    // Aún sin publicar, por su nombre; la de la dirección vieja, igual.
+    expect(await shown('el-cazador-cazado')).toEqual(['en-guardia-prueba'])
+    expect(await shown('seis-pies-bajo-tierra')).toEqual(['en-guardia-prueba'])
+    expect(await shown('otra-guia')).toEqual([])
   })
 })

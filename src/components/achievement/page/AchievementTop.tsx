@@ -8,7 +8,11 @@ import { MetaParts } from '@/components/ui/MetaParts'
 import { Picture } from '@/components/ui/Picture'
 import type { ImageAsset } from '@/components/ui/types'
 import { UpdatedDate } from '@/components/ui/UpdatedDate'
-import type { AchievementNeeds, AchievementPageView } from '@/lib/achievements/page'
+import type {
+  AchievementNeeds,
+  AchievementPageView,
+  AchievementStart,
+} from '@/lib/achievements/page'
 import { achievementPageStrings as s } from '@/lib/achievements/strings'
 
 import '@/components/game/game.css'
@@ -17,10 +21,10 @@ import '@/components/game/game.css'
 const MOST_ICONS = 3
 
 /** «Empieza con **Hupe Esse** [7,-19]» o, si las da todas la misma persona, «Todas te las da». */
-function Start({ start }: { start: NonNullable<AchievementPageView['start']> }) {
+function Start({ start, path }: { start: AchievementStart; path?: number }) {
   const { name, coordinates, sole } = start
   return (
-    <p className="lo__start">
+    <p className="lo__start" data-path={path}>
       {name ? (sole ? s.soleGiver : s.startsWith) : s.startsAt} {name && <strong>{name}</strong>}{' '}
       {coordinates && <CoordinatesChip {...coordinates} />}
     </p>
@@ -72,7 +76,12 @@ export function AchievementTop({
   needsId?: string
 }) {
   const { title, meta, start, facts, quests, paths, needs, breadcrumb } = view
-  const first = [...quests, ...paths.flatMap((path) => path.quests)].find((quest) => quest.href)
+  // Sin misiones comunes, cada vía empieza por la suya; donde basta con una, no se sabe por cuál.
+  const begins = (quests.length > 0 ? [{ quests }] : paths).flatMap((way, path) => {
+    if ('choice' in way) return []
+    const href = way.quests.find((quest) => quest.href)?.href
+    return href ? [{ href, path: quests.length > 0 ? undefined : path }] : []
+  })
   const icons = needIcons(paths[0]?.needs ?? needs)
   return (
     <div className="lo__text">
@@ -88,15 +97,20 @@ export function AchievementTop({
       </div>
       {quests.length + paths.length > 0 && <QuestDoneTag />}
       {start && (start.name || start.coordinates) && <Start start={start} />}
+      {paths.map(
+        ({ start }, path) =>
+          start &&
+          (start.name || start.coordinates) && <Start key={path} start={start} path={path} />,
+      )}
       <Before lines={facts.prerequisites} />
-      {(first || needsId) && (
+      {(begins.length > 0 || needsId) && (
         <div className="lo__acts">
-          {first && (
-            <a className="lo__go" href={first.href}>
+          {begins.map(({ href, path }) => (
+            <a key={href} className="lo__go" href={href} data-path={path}>
               <span>{s.begin}</span>
               <ArrowIcon />
             </a>
-          )}
+          ))}
           {needsId && (
             <a className="lo__see" href={`#${needsId}`}>
               {icons.length > 1 && (

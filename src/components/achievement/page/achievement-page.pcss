@@ -25,9 +25,10 @@
   padding: 1rem var(--side) 1.25rem;
 }
 
-/* Uno debajo de otro: aquí no cuentan las áreas de la cabecera de una guía. */
-.lo__text > *,
-.lo__line > * {
+/* Uno debajo de otro: aquí no cuentan las áreas de la cabecera de una guía, vaya antes o después su
+   hoja (game.css). */
+.lo .lo__text > *,
+.lo .lo__line > * {
   grid-area: auto;
   min-width: 0;
 }
@@ -411,6 +412,74 @@ html[data-premium] .lo-quest[data-q]:not(:has(> .lo-quest__end)) {
 .lo-seg input:focus-visible + span {
   outline: var(--focus-width) solid var(--color-ink);
   outline-offset: 2px;
+}
+
+/* Bonta y Brakmar en los logros de alineamiento: su escudo y su color. */
+.lo [data-city='bonta'] {
+  --city: var(--color-city-bonta);
+}
+
+.lo [data-city='brakmar'] {
+  --city: var(--color-city-brakmar);
+}
+
+.lo__asks {
+  color: var(--color-ink-2);
+  line-height: 1.5;
+}
+
+.lo-seg[data-cities] .lo-seg__f {
+  gap: 0.5rem;
+  width: min(100%, 30rem);
+  padding: 0;
+  background: none;
+}
+
+.lo-seg[data-cities] label {
+  flex-basis: 0;
+}
+
+.lo-seg[data-cities] span {
+  grid-template-columns: 2.75rem auto;
+  gap: 0.75rem;
+  justify-content: start;
+  min-height: 4rem;
+  padding: 0.375rem 0.875rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  color: var(--color-ink-2);
+  font-size: 1.125rem;
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    color var(--duration-fast) linear;
+}
+
+.lo-seg[data-cities] img {
+  width: 2.75rem;
+  height: 2.75rem;
+  opacity: 0.6;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.lo-seg[data-cities] input:checked + span {
+  border-color: var(--city);
+  background: color-mix(in oklab, var(--city) 16%, var(--color-raised));
+  color: var(--color-ink);
+}
+
+.lo-seg[data-cities] input:checked + span img {
+  opacity: 1;
+}
+
+/* Caben los de tres cifras: el 100. */
+.lo__path[data-city] .lo-quest {
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+}
+
+.lo__path[data-city] .lo-quest__n {
+  color: var(--city);
 }
 
 /* Lo de la vía que no eliges, fuera: en el mapa se apaga y en las listas no está. */
