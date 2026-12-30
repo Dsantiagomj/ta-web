@@ -147,7 +147,7 @@ const EXPECTED: Record<keyof SlugSource, { own: [string, number][]; linked: [str
     achievement: {
       own: [
         ['achievement-pages', 2],
-        ['achievement-pages', 2],
+        ['achievement-pages', 0],
       ],
       linked: [
         ['quest-guides', 2],

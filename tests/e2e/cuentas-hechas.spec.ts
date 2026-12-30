@@ -63,12 +63,6 @@ test('con Premium, marcar en la guía sale hecha en la checklist, el logro y los
   await expect(checklistQuest(page)).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('checkbox', { name: 'Paso 1 hecho' })).toBeChecked()
 
-  // El logro: su fila marcada y la cuenta sobre la lista.
-  await page.goto(ACHIEVEMENT)
-  await expect(unmarkButton(page)).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('.lq-sum').first()).toContainText(/^1 de \d+ misiones hechas/)
-  await expect(page.getByText(LOCK_LIST)).toBeHidden()
-
   // La guía del Dofus Ocre y su tarjeta en el índice.
   await page.goto(`/${seedDofus.ocre.slug}`)
   await expect(page.locator('li.lq__item[data-done]').first()).toBeVisible()
@@ -101,7 +95,7 @@ test('con Premium, marcar en la guía sale hecha en la checklist, el logro y los
   await context.close()
 })
 
-test('con cuenta gratis, el candado: en la guía al pulsar, y una vez sobre las misiones del logro', async ({
+test('con cuenta gratis, el candado va en la guía y en las listas de Dofus; en el logro, nada', async ({
   playwright,
   browser,
 }) => {
@@ -117,22 +111,31 @@ test('con cuenta gratis, el candado: en la guía al pulsar, y una vez sobre las 
   ).toHaveAttribute('href', '/premium')
   await expect(page.locator('.qd-lock')).toHaveCount(0)
 
-  await page.goto(ACHIEVEMENT)
+  await page.goto(`/${seedDofus.ocre.slug}`)
   await expect(page.getByText(LOCK_LIST)).toBeVisible()
   await expect(page.locator('.lq-done')).toHaveCount(0)
+
+  await page.goto(ACHIEVEMENT)
+  await page.waitForLoadState('networkidle')
+  await expect(
+    page
+      .locator('main')
+      .getByText(/Premium/)
+      .filter({ visible: true }),
+  ).toHaveCount(0)
+  await expect(page.locator('.lq-done, .play-now')).toHaveCount(0)
+  await expect(page.locator('.qd__btn--on')).toBeHidden()
   await context.close()
 })
 
-test('el candado va en trazo en el logro y la guía de Dofus', async ({ page }) => {
-  // Ninguna de las dos carga members.css: sin su propio estilo, sale relleno de negro.
-  for (const path of [ACHIEVEMENT, `/${seedDofus.ocre.slug}`]) {
-    await page.goto(path)
-    const icon = page.locator('.qd-lock__i svg')
-    await expect(icon).toBeVisible()
-    await expect(icon).toHaveCSS('fill', 'none')
-    const color = await icon.evaluate((svg) => getComputedStyle(svg.parentElement!).color)
-    await expect(icon).toHaveCSS('stroke', color)
-  }
+test('el candado va en trazo en la guía de Dofus', async ({ page }) => {
+  // No carga members.css: sin su propio estilo, sale relleno de negro.
+  await page.goto(`/${seedDofus.ocre.slug}`)
+  const icon = page.locator('.qd-lock__i svg')
+  await expect(icon).toBeVisible()
+  await expect(icon).toHaveCSS('fill', 'none')
+  const color = await icon.evaluate((svg) => getComputedStyle(svg.parentElement!).color)
+  await expect(icon).toHaveCSS('stroke', color)
 })
 
 test('sin sesión, el mismo candado y nada de la isla de Premium', async ({ page }) => {
@@ -144,7 +147,12 @@ test('sin sesión, el mismo candado y nada de la isla de Premium', async ({ page
   await expect(page.getByText(LOCK_GUIDE)).toBeVisible()
   await expect(page.locator('.qd__btn--on')).toBeHidden()
   await page.goto(ACHIEVEMENT)
-  await expect(page.getByText(LOCK_LIST)).toBeVisible()
+  await expect(
+    page
+      .locator('main')
+      .getByText(/Premium/)
+      .filter({ visible: true }),
+  ).toHaveCount(0)
   await page.waitForLoadState('networkidle')
   const bodies = await Promise.all(
     scripts.map((url) =>

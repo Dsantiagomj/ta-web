@@ -215,29 +215,40 @@ export const achievementStrings = {
 /** La página del logro, /<slug> (DESIGN.md, Achievement page). */
 export const achievementPageStrings = {
   quests: (count: number) => (count === 1 ? '1 misión' : `${count} misiones`),
-  /** La palabra sola, cuando la cifra va aparte en negrita. */
-  questsWord: (count: number) => (count === 1 ? 'misión' : 'misiones'),
   levels: (min: number, max: number) => (min === max ? `Nivel ${min}` : `Niveles ${min} a ${max}`),
   points: (count: number) => (count === 1 ? '1 punto' : `${count} puntos`),
   /** Un logro sin misiones (Alineamiento): lo que pide el juego. */
   objectives: (count: number) => (count === 1 ? '1 objetivo' : `${count} objetivos`),
-  objectivesWord: (count: number) => (count === 1 ? 'objetivo' : 'objetivos'),
   objectivesHeading: 'Lo que pide el logro',
-  pointsWord: (count: number) => (count === 1 ? 'punto' : 'puntos'),
   metaSeparator: ' - ',
   index: 'Metalogros',
-  needsTotal: 'Necesitarás en total',
-  rewards: 'Recompensas del logro',
-  questsHeading: 'Las misiones, en orden',
-  /** Sobre las vías: desde qué misión dependen de la vía elegida. */
-  pathsLead: (first: number) =>
-    first > 1
-      ? `Desde la misión ${first}, las misiones dependen de la vía que elijas.`
-      : 'Las misiones dependen de la vía que elijas.',
-  /** El nombre del selector de vía de «Necesitarás en total», para lectores de pantalla. */
-  pathLabel: 'Vía',
+  /** La cabecera: con quién se empieza, lo que va antes y los botones. */
+  startsWith: 'Empieza con',
+  soleGiver: 'Todas te las da',
+  startsAt: 'Empieza en',
+  beforeQuests: 'Antes tienes que hacer',
+  beforeOthers: 'Antes necesitas:',
+  /** Entre los dos últimos de una lista: « y », o « e » delante de una palabra que suena a i. */
+  and: (next: string) => (/^[«"(]*h?[ií](?![aeoáéó])/iu.test(next) ? ' e ' : ' y '),
+  begin: 'Empezar',
+  seeNeeds: 'Lo que necesitas',
+  /** Lo que hay que reunir, entero o misión por misión. */
+  needsHeading: 'Necesitarás',
+  needsView: 'Cómo verlo',
+  needsTogether: 'Todo junto',
+  needsByQuest: 'Por misión',
+  rewards: 'Recompensas',
+  questsHeading: (count: number) => (count === 1 ? 'La misión' : 'Las misiones'),
+  /** Lo que escribió Torre: con un vídeo, la guía es el vídeo. */
+  videoHeading: 'La guía en vídeo',
+  notesHeading: 'Torre te avisa',
+  /** Sobre el selector de vía: desde qué misión se separan. */
+  pathsLead: (first: number, count: number) => {
+    const ways = ['dos', 'tres', 'cuatro'][count - 2] ?? 'varios'
+    return first > 1 ? `Desde la misión ${first} hay ${ways} caminos` : `Hay ${ways} caminos`
+  },
   /** Una vía cuyas misiones no piden nada. */
-  pathNeedsNone: 'Nada más.',
+  pathNeedsNone: 'Por este camino no necesitas nada.',
   questKicker: (position: number, level?: number) =>
     level ? `Misión ${position} - Nivel ${level}` : `Misión ${position}`,
   /** Bajo el título de la misión, en la lista numerada: el número ya dice su lugar. */
@@ -245,14 +256,16 @@ export const achievementPageStrings = {
   needsGroups: {
     items: 'Objetos',
     tasks: 'Combates y mazmorras',
-    // Provisional: Torre puede cambiarlo.
-    others: 'Otros',
+    others: 'Además',
   },
   countsFor: 'Cuenta para',
   countsForLine: (achievements: number) => `Pide ${achievements} logros.`,
-  previous: 'Logro anterior',
-  next: 'Siguiente logro',
-  navLabel: (group: string) => `Logros de ${group}`,
+  /** El final de la página. */
+  end: {
+    label: 'Final del logro',
+    next: 'Siguiente logro',
+    chain: (group: string) => `Los logros de ${group}`,
+  },
   preparing: 'En preparación',
   seo: {
     title: (name: string) => `${name}: logro de Dofus`,

@@ -1,542 +1,394 @@
+// @vitest-environment happy-dom
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import {
-  AchievementCountsFor,
-  AchievementHeader,
-  AchievementNav,
-  AchievementObjectives,
-  AchievementQuests,
-  AchievementSheet,
-  hasSheet,
-} from '@/components/achievement/AchievementParts'
-import { Breadcrumb } from '@/components/site/Breadcrumb'
-import type { AchievementPageView } from '@/lib/achievements/page'
+  AchievementCounts,
+  AchievementGoals,
+  AchievementNotes,
+  AchievementRewards,
+} from '@/components/achievement/page/AchievementAside'
+import { AchievementMap } from '@/components/achievement/page/AchievementMap'
+import { AchievementNeedList } from '@/components/achievement/page/AchievementNeedList'
+import { AchievementQuestList } from '@/components/achievement/page/AchievementQuestList'
+import { AchievementTop } from '@/components/achievement/page/AchievementTop'
+import type { ImageAsset } from '@/components/ui/types'
+import { achievementMap, type MapQuest } from '@/lib/achievements/achievement-map'
+import type {
+  AchievementNeeds,
+  AchievementPageView,
+  PageQuest,
+  QuestPath,
+} from '@/lib/achievements/page'
+import type { RichTextState } from '@/lib/guides/page'
 
-const html = (node: React.ReactNode) => renderToStaticMarkup(node)
-const icon = { src: '/img/logro-203.webp', width: 58, height: 58 }
+// Las piezas de la página de un logro (docs/agents/design/achievements-dofus.md, Achievement page):
+// lo que pinta el servidor, sin JavaScript.
 
-describe('Breadcrumb', () => {
-  const crumbs = {
-    parents: [
-      { name: 'Metalogros', href: 'https://www.torrentearcano.com/metalogros' },
-      { name: 'Astrub', href: 'https://www.torrentearcano.com/metalogro-astrub' },
-    ],
-    jsonLd: {
-      '@context': 'https://schema.org' as const,
-      '@type': 'BreadcrumbList' as const,
-      itemListElement: [
-        {
-          '@type': 'ListItem' as const,
-          position: 1,
-          name: 'Metalogros',
-          item: 'https://x/metalogros',
-        },
-      ],
-    },
-  }
+const icon: ImageAsset = { src: '/i.webp', width: 64, height: 64 }
+const none: AchievementNeeds = { items: [], tasks: [], others: [] }
 
-  it('es una navegación con lista, solo los padres, con el JSON-LD', () => {
-    const markup = html(<Breadcrumb {...crumbs} />)
-    expect(markup).toMatch(/^<nav class="crumbs" aria-label="Ruta de navegación"><ol role="list">/)
-    expect(markup.match(/<li>/g)).toHaveLength(2)
-    expect(markup).toContain('href="https://www.torrentearcano.com/metalogro-astrub"')
-    expect(markup).toContain('<script type="application/ld+json">')
+const draw = (node: React.ReactNode) => {
+  const box = document.createElement('div')
+  box.innerHTML = renderToStaticMarkup(node)
+  return box
+}
+const text = (element: Element | null | undefined) =>
+  (element?.textContent ?? '').replace(/\s+/g, ' ').trim()
+
+const quests: PageQuest[] = [
+  {
+    index: 0,
+    position: 1,
+    title: 'Esto hace aguas',
+    href: '/esto-hace-aguas',
+    level: 15,
+    who: 'Hupe Esse',
+    coordinates: { x: 7, y: -19 },
+    questIds: [1976],
+    needs: { ...none, items: [{ item: { name: 'Ginseng', icon }, quantity: 3 }] },
+  },
+  { index: 1, position: 2, title: 'El cazador cazado', level: 20 },
+]
+const paths: QuestPath[] = [
+  {
+    name: 'Traidor',
+    meta: [],
+    quests: [{ index: 2, position: 3, path: 0, title: 'Info', href: '/info', questIds: [7, 8] }],
+    needs: { ...none, tasks: [{ quantity: 2, label: 'Combates (solo)', kind: 'combat' }] },
+  },
+  {
+    name: 'No traidor',
+    meta: [],
+    quests: [{ index: 3, position: 3, path: 1, title: 'Emisario', href: '/emisario' }],
+    needs: none,
+  },
+]
+const all = [...quests, ...paths.flatMap((path) => path.quests)]
+
+const view = (over: Partial<AchievementPageView> = {}): AchievementPageView => ({
+  title: 'La ocasión hace al ladrón',
+  meta: ['2 misiones', 'Niveles 15 a 20', '10 puntos'],
+  facts: { prerequisites: [], rewards: { items: [], notes: [] } },
+  needs: none,
+  quests,
+  start: { name: 'Hupe Esse', coordinates: { x: 7, y: -19 }, sole: false },
+  map: null,
+  paths: [],
+  objectives: null,
+  chain: null,
+  countsFor: [],
+  breadcrumb: {
+    parents: [{ name: 'Metalogros', href: '/metalogros' }],
+    jsonLd: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [] },
+  },
+  ...over,
+})
+
+describe('la cabecera de un logro (AchievementTop)', () => {
+  it('dice con quién se empieza, con sus coordenadas, y empieza por la primera misión', () => {
+    const top = draw(<AchievementTop view={view()} needsId="necesitas" />)
+    expect(top.querySelector('h1')?.textContent).toBe('La ocasión hace al ladrón')
+    expect(text(top.querySelector('.lo__meta'))).toBe('2 misiones - Niveles 15 a 20 - 10 puntos')
+    expect(text(top.querySelector('.lo__start'))).toBe('Empieza con Hupe Esse [7,-19]')
+    expect(top.querySelector('.coord')?.getAttribute('data-copy')).toBe('/travel 7,-19')
+    expect(top.querySelector('.lo__go')?.getAttribute('href')).toBe('/esto-hace-aguas')
+    expect(top.querySelector('.lo__see')?.getAttribute('href')).toBe('#necesitas')
   })
 
-  it('el padre directo lleva el chevron del móvil; el JSON-LD no puede cerrar el script', () => {
-    const markup = html(
-      <Breadcrumb
-        {...crumbs}
-        jsonLd={{
-          ...crumbs.jsonLd,
-          itemListElement: [{ '@type': 'ListItem', position: 1, name: '</script>', item: 'x' }],
-        }}
-      />,
+  it('si las da todas la misma persona lo dice, y sin nombre dice dónde', () => {
+    const sole = view({ start: { name: 'Dalia Fraga', sole: true } })
+    expect(text(draw(<AchievementTop view={sole} />).querySelector('.lo__start'))).toBe(
+      'Todas te las da Dalia Fraga',
     )
-    expect(markup.match(/crumbs__chev/g)).toHaveLength(1)
-    expect(markup).not.toContain('</script></script>')
-    expect(markup).toContain('\\u003c/script>')
+    const nobody = view({ start: { coordinates: { x: 1, y: 2 }, sole: false } })
+    expect(text(draw(<AchievementTop view={nobody} />).querySelector('.lo__start'))).toBe(
+      'Empieza en [1,2]',
+    )
+  })
+
+  it('las misiones de antes van en una frase, cada una con su enlace y su marca', () => {
+    const line = (label: string, questId?: number) => ({
+      label,
+      href: `/${label.toLowerCase()}`,
+      quest: true,
+      questId,
+    })
+    const before = (labels: string[]) =>
+      draw(
+        <AchievementTop
+          view={view({
+            facts: {
+              prerequisites: labels.map((label) => line(label, 5)),
+              rewards: { items: [], notes: [] },
+            },
+          })}
+        />,
+      ).querySelector('.lo__before')
+    expect(text(before(['Uno']))).toBe('Antes tienes que hacer Uno.')
+    expect(text(before(['Uno', 'Dos', 'Tres']))).toBe('Antes tienes que hacer Uno, Dos y Tres.')
+    // «y» pasa a «e» delante de una i, y no delante de un diptongo.
+    expect(text(before(['Uno', 'Ira']))).toBe('Antes tienes que hacer Uno e Ira.')
+    expect(text(before(['Uno', 'Hielo']))).toBe('Antes tienes que hacer Uno y Hielo.')
+    expect(before(['Uno'])?.querySelector('[data-q="5"] a')?.getAttribute('href')).toBe('/uno')
+    expect(before([])).toBeNull()
+  })
+
+  it('lo que no son misiones no dice «tienes que hacer»', () => {
+    const facts = {
+      prerequisites: [{ label: 'Nivel 200', quest: false }],
+      rewards: { items: [], notes: [] },
+    }
+    const top = draw(<AchievementTop view={view({ facts })} />)
+    expect(text(top.querySelector('.lo__before'))).toBe('Antes necesitas: Nivel 200.')
+  })
+
+  it('sin guías publicadas ni nada que reunir, sin botones', () => {
+    const top = draw(<AchievementTop view={view({ quests: [quests[1]!], start: null })} />)
+    expect(top.querySelector('.lo__acts')).toBeNull()
+    expect(top.querySelector('.lo__start')).toBeNull()
   })
 })
 
-describe('AchievementHeader', () => {
-  it('el icono, el título y el subtítulo; Prerrequisitos y Recompensas van en la ficha', () => {
-    const markup = html(
-      <AchievementHeader
-        title="La ocasión hace al ladrón"
-        icon={icon}
-        meta={['3 misiones', 'Niveles 15 a 25', '10 puntos']}
-      />,
-    )
-    expect(markup).toMatch(/^<header class="qhead lhead lhead--logro">/)
-    expect(markup).toContain('<h1 class="qhead__title">La ocasión hace al ladrón</h1>')
-    expect(markup).toContain('3 misiones - Niveles 15 a 25 - 10 puntos')
-    expect(markup).toContain('src="/img/logro-203.webp"')
-    expect(markup).not.toMatch(/Prerrequisitos|Recompensas|Necesitarás/)
+describe('las misiones de un logro (AchievementQuestList)', () => {
+  it('en orden, con su nivel, quién la da y dónde; la que no tiene guía no es un enlace', () => {
+    const list = draw(<AchievementQuestList quests={quests} paths={[]} />)
+    expect(list.querySelector('h2')?.textContent).toBe('Las misiones')
+    const [first, second] = list.querySelectorAll('li')
+    expect(first!.id).toBe('mision-1')
+    expect(first!.getAttribute('data-q')).toBe('1976')
+    expect(first!.querySelector('h3 a')?.getAttribute('href')).toBe('/esto-hace-aguas')
+    expect([...first!.querySelectorAll('p > span')].map(text)).toEqual([
+      'Nivel 15',
+      'Hupe Esse',
+      '[7,-19]',
+    ])
+    expect(second!.querySelector('a')).toBeNull()
+    expect(second!.hasAttribute('data-q')).toBe(false)
+    expect(list.querySelector('fieldset')).toBeNull()
+  })
+
+  it('con una sola lo dice en singular, y sin ninguna no se pinta', () => {
+    const one = draw(<AchievementQuestList quests={[quests[0]!]} paths={[]} />)
+    expect(one.querySelector('h2')?.textContent).toBe('La misión')
+    expect(draw(<AchievementQuestList quests={[]} paths={[]} />).innerHTML).toBe('')
+  })
+
+  it('con vías, el selector va tras las comunes y cada vía sigue la numeración', () => {
+    const list = draw(<AchievementQuestList quests={quests} paths={paths} />)
+    expect(list.querySelector('legend')?.textContent).toBe('Desde la misión 3 hay dos caminos')
+    const radios = [...list.querySelectorAll('input')]
+    expect(radios.map((radio) => radio.checked)).toEqual([true, false])
+    expect([...list.querySelectorAll('label')].map(text)).toEqual(['Traidor', 'No traidor'])
+    expect([...list.querySelectorAll('ol')].map((ol) => ol.start)).toEqual([1, 3, 3])
+    expect([...list.querySelectorAll('li')].map((li) => li.dataset.path)).toEqual([
+      undefined,
+      undefined,
+      '0',
+      '1',
+    ])
+  })
+
+  it('un logro que se divide desde el principio no habla de una misión 1', () => {
+    const list = draw(<AchievementQuestList quests={[]} paths={paths} />)
+    expect(list.querySelector('legend')?.textContent).toBe('Hay dos caminos')
   })
 })
 
-describe('AchievementSheet', () => {
-  const text = (markup: string) => markup.replace(/<[^>]+>/g, '')
-  const facts = {
-    prerequisites: [
-      { label: 'Archi y sus principios', quest: true, href: '/archi-y-sus-principios' },
-      { label: 'Nivel 20', quest: false },
-    ],
-    rewards: {
-      xp: { max: 102_128 },
-      kamas: 1_105,
-      items: [{ item: { name: 'Pergamino de sabiduría', icon }, quantity: 2 }],
-      notes: [],
-    },
-  }
-  const needs = {
+describe('lo que necesitas (AchievementNeedList)', () => {
+  const needs: AchievementNeeds = {
     items: [
-      { item: { name: 'Piedra de alma mediana', icon }, quantity: 1 },
-      { item: { name: 'Llave de la Fábrica de Malefíscof' } },
+      { item: { name: 'Ginseng', icon }, quantity: 1200, detail: 'para el elixir' },
+      { item: { name: 'Kama de hielo' }, quantity: 25, quest: true },
     ],
     tasks: [
-      { quantity: 3, label: 'Combates realizables en grupo', kind: 'combat' as const },
-      { quantity: 1, label: 'Mazmorra Malefíscof', kind: 'dungeon' as const },
+      { quantity: 1, label: 'Mazmorra de los jalatós', kind: 'dungeon', boss: icon },
+      { quantity: 3, label: 'Combates (solo)', kind: 'combat' },
     ],
-    others: [
-      { label: 'Hechizo Captura de almas' },
-      { quantity: 12, label: 'Delicia de los kitsus (un consumible que se compra en Pandala).' },
-    ],
+    others: [{ label: 'Seis pies bajo tierra', href: '/seis-pies' }],
+    kamas: { quantity: 10000, by: [{ quest: 0, quantity: 10000 }] },
   }
-  const sheet = (props: Partial<React.ComponentProps<typeof AchievementSheet>> = {}) =>
-    html(<AchievementSheet facts={facts} needs={needs} {...props} />)
 
-  /** Cada parte de la ficha: su clase, su título y si se pliega. */
-  const parts = (markup: string) =>
-    [
-      ...markup.matchAll(/<section class="([^"]+)" aria-labelledby="([^"]+)">(.*?)<\/section>/g),
-    ].map(([, className, id, body]) => ({
-      className,
-      heading: new RegExp(`<h2 class="lsheet__k" id="${id}">([^<]+)</h2>`).exec(body!)?.[1],
-      folds: body!.startsWith('<details'),
-    }))
-
-  it('Prerrequisitos y Necesitarás en total, plegables; las recompensas al final, siempre a la vista', () => {
-    const markup = sheet()
-    expect(markup).toContain('<div class="lsheet">')
-    expect(parts(markup)).toEqual([
-      { className: 'lsheet__p', heading: 'Prerrequisitos', folds: true },
-      { className: 'lsheet__p lneeds', heading: 'Necesitarás en total', folds: true },
-      { className: 'lsheet__p', heading: 'Recompensas del logro', folds: false },
+  it('todo junto, en sus grupos: el objeto copia su nombre y el de misión no', () => {
+    const list = draw(<AchievementNeedList id="n" needs={needs} quests={quests} paths={[]} />)
+    expect(list.querySelector('section')?.id).toBe('n')
+    expect([...list.querySelectorAll('h3')].map(text)).toEqual([
+      'Objetos',
+      'Combates y mazmorras',
+      'Además',
     ])
-    // Cerradas en el HTML: la isla las abre desde 64rem y el CSS ya las enseña antes.
-    expect(markup.match(/<details class="fold lsheet__d" data-sheet="">/g)).toHaveLength(2)
-    expect(markup).not.toMatch(/<details[^>]* open/)
+    expect([...list.querySelectorAll('li')].map(text)).toEqual([
+      '1 200 × Ginseng (para el elixir)',
+      '25 × Kama de hielo',
+      '10 000 kamas',
+      '1 × Mazmorra de los jalatós',
+      '3 × Combates (solo)',
+      'Seis pies bajo tierra',
+    ])
+    expect([...list.querySelectorAll('[data-copy]')].map((one) => text(one))).toEqual(['Ginseng'])
+    // Una sola misión pide algo: no hay dos maneras de verlo.
+    expect(list.querySelector('fieldset')).toBeNull()
   })
 
-  it('el título de cada parte plegable es el resumen, con su chevron y sin cifras', () => {
-    const summaries = [
-      ...sheet().matchAll(/<summary class="fold__s lsheet__s">(.*?)<\/summary>/g),
-    ].map(([, body]) => body!)
-    expect(summaries.map(text)).toEqual(['Prerrequisitos', 'Necesitarás en total'])
-    for (const summary of summaries) expect(summary).toContain('fold__c')
+  it('misión por misión, con su nombre: su número no se lee como una cantidad', () => {
+    const asking = [quests[0]!, { ...quests[1]!, needs: { ...none, others: [{ label: 'Pala' }] } }]
+    const list = draw(<AchievementNeedList id="n" needs={needs} quests={asking} paths={[]} />)
+    expect([...list.querySelectorAll('label')].map(text)).toEqual(['Todo junto', 'Por misión'])
+    const [first, second] = list.querySelectorAll('[data-view="mision"] .lo-need')
+    expect(first!.querySelector('h3 a')?.getAttribute('href')).toBe('/esto-hace-aguas')
+    expect(text(first!.querySelector('p'))).toBe('Misión 1')
+    expect(text(first!.querySelector('li'))).toBe('3 × Ginseng')
+    expect(second!.querySelector('h3 a')).toBeNull()
   })
 
-  it('las recompensas en una fila: la XP, los kamas y la bolsa, como en la cabecera', () => {
-    const markup = sheet()
-    expect(markup).toContain('<ul role="list" class="lsheet__rew">')
-    // Los miles, con un espacio que no se parte.
-    expect(text(markup)).toMatch(/102\s128 XP/)
-    expect(text(markup)).toMatch(/1\s105 kamas/)
-    expect(markup).toContain('data-bag=""')
-    expect(text(markup)).toContain('2 × Pergamino de sabiduría')
+  it('con vías, el total de cada una; la que no pide nada lo dice', () => {
+    const list = draw(<AchievementNeedList id="n" needs={none} quests={all} paths={paths} />)
+    const [first, second] = list.querySelectorAll('[data-view="junto"] > *')
+    expect(first!.getAttribute('data-path')).toBe('0')
+    expect(text(first!.querySelector('li'))).toBe('2 × Combates (solo)')
+    expect(second!.getAttribute('data-path')).toBe('1')
+    expect(text(second)).toBe('Por este camino no necesitas nada.')
   })
 
-  it('los prerrequisitos, con el libro de misión y su enlace cuando la guía está publicada', () => {
-    const markup = sheet()
-    expect(markup).toContain('<ul role="list" class="lsheet__pre">')
-    expect(markup).toContain('<a href="/archi-y-sus-principios">Archi y sus principios</a>')
-    expect(markup).toContain('src="/img/game/mision.webp"')
-    expect(text(markup)).toContain('Nivel 20')
-  })
-
-  it('Necesitarás: Objetos y Combates y mazmorras en listas, y Otros en una sola línea después', () => {
-    const markup = sheet()
-    const groups = [...markup.matchAll(/<h3 class="lneeds__k" id="([^"]+)">([^<]+)<\/h3>/g)]
-    expect(groups.map((group) => group[2])).toEqual(['Objetos', 'Combates y mazmorras', 'Otros'])
-    // Cada lista se llama como su grupo.
-    for (const [, id] of groups) expect(markup).toContain(`aria-labelledby="${id}"`)
-    // Otros, la última, es prosa: sin huecos de icono y con el texto de Torre tal cual.
-    const others = /<div class="lneeds__g lneeds__g--others">(.*?)<\/div>/.exec(markup)?.[1]
-    expect(others).toBeTruthy()
-    expect(others).toContain('class="lneeds__list lneeds__others"')
-    expect(others).not.toContain('class="well')
-    expect(text(others!)).toBe(
-      'OtrosHechizo Captura de almas12 × Delicia de los kitsus (un consumible que se compra en Pandala).',
-    )
-  })
-
-  it('los objetos con su icono, cantidad y nombre que se copia; sin cantidad, solo el nombre', () => {
-    const markup = sheet()
-    expect(markup).toContain('data-copy="Piedra de alma mediana"')
-    expect(markup).toContain('data-copy="Llave de la Fábrica de Malefíscof"')
-    expect(text(markup)).toContain('1 × Piedra de alma mediana')
-    expect(text(markup)).not.toContain('× Llave')
-  })
-
-  it('el paréntesis de una nota va bajo el nombre del objeto, sin entrar en lo que se copia', () => {
-    const markup = sheet({
-      needs: {
-        items: [{ item: { name: 'Ginseng', icon }, quantity: 12, detail: 'para el elixir' }],
-        tasks: [],
-        others: [],
-      },
-    })
-    expect(markup).toContain('<span class="lneeds__detail">(para el elixir)</span>')
-    expect(markup).toContain('data-copy="Ginseng"')
-    expect(text(markup)).toContain('12 × Ginseng(para el elixir)')
-  })
-
-  it('un objeto de misión va con su icono y cantidad, sin nombre que se copie', () => {
-    const markup = sheet({
-      needs: {
-        items: [
-          { item: { name: 'Ginseng', icon }, quantity: 12 },
-          { item: { name: 'Kama de hielo', icon }, quantity: 25, quest: true },
-        ],
-        tasks: [],
-        others: [],
-      },
-    })
-    const row = markup.split('<li ').find((li) => li.includes('Kama de hielo'))!
-    expect(text(row)).toContain('25 × Kama de hielo')
-    expect(row).toContain('<img')
-    expect(row).not.toContain('data-copy')
-    expect(row).not.toContain('copyhost')
-    expect(markup).toContain('data-copy="Ginseng"')
-  })
-
-  it('combates con su icono, la mazmorra con el de mazmorra; las notas no copian nada', () => {
-    const markup = sheet()
-    expect(markup).toContain('src="/img/game/combate.webp"')
-    expect(markup).toContain('src="/img/game/jefes/crunchidor.webp"')
-    expect(text(markup)).toContain('3 × Combates realizables en grupo')
-    expect(text(markup)).toContain('1 × Mazmorra Malefíscof')
-    expect(markup).not.toContain('data-copy="Hechizo')
-  })
-
-  it('una mazmorra casada pinta su jefe; la que no, el icono de mazmorra', () => {
-    const boss = { ...icon, src: '/api/media/file/kumijo.webp' }
-    const markup = sheet({
-      needs: {
-        items: [],
-        tasks: [
-          { quantity: 1, label: 'Mazmorra Kumijo', kind: 'dungeon', boss },
-          { label: 'Mazmorras nivel 200', kind: 'dungeon' },
-        ],
-        others: [],
-      },
-    })
-    const rows = markup
-      .split('lneeds__tasks"')[1]!
-      .split(/<li[ >]/)
-      .slice(1)
-    expect(rows[0]).toContain('kumijo.webp')
-    expect(rows[0]).not.toContain('crunchidor')
-    expect(rows[1]).toContain('src="/img/game/jefes/crunchidor.webp"')
-  })
-
-  it('dos en la misma página no repiten ids (el catálogo los pinta en cada tema)', () => {
-    const markup = html(
-      <>
-        <AchievementSheet facts={facts} needs={needs} />
-        <AchievementSheet facts={facts} needs={needs} />
-        <AchievementQuests quests={[{ position: 1, title: 'Esto hace aguas' }]} />
-        <AchievementQuests quests={[{ position: 1, title: 'Esto hace aguas' }]} />
-      </>,
-    )
-    const ids = [...markup.matchAll(/ id="([^"]+)"/g)].map((match) => match[1])
-    expect(ids.length).toBeGreaterThan(0)
-    expect(new Set(ids).size).toBe(ids.length)
-  })
-
-  it('«Otros» y Prerrequisitos enlazan solo los títulos de una frase', () => {
-    const markup = html(
-      <AchievementSheet
-        facts={{
-          ...facts,
-          prerequisites: [
-            {
-              label: 'Nordalía en curso',
-              segments: [{ text: 'Nordalía', href: '/nordalia' }, { text: ' en curso' }],
-              quest: true,
-            },
-          ],
-        }}
-        needs={{
-          ...needs,
-          others: [
-            {
-              label: 'Hablar tras Bienvenido a Frigost',
-              segments: [
-                { text: 'Hablar tras ' },
-                { text: 'Bienvenido a Frigost', href: '/bienvenido-a-frigost' },
-              ],
-            },
-          ],
-        }}
-      />,
-    )
-    expect(markup).toContain('<a href="/nordalia">Nordalía</a> en curso')
-    expect(markup).toContain('Hablar tras <a href="/bienvenido-a-frigost">Bienvenido a Frigost</a>')
-  })
-
-  it('una parte o un grupo vacíos no se pintan; sin nada, no hay ficha', () => {
-    const empty = { items: [], tasks: [], others: [] }
-    const noRewards = { items: [], notes: [] }
-    expect(text(sheet({ needs: { ...needs, others: [] } }))).not.toContain('Otros')
-    expect(text(sheet({ needs: empty }))).not.toContain('Necesitarás')
-    expect(text(sheet({ facts: { ...facts, prerequisites: [] } }))).not.toContain('Prerrequisitos')
-    expect(text(sheet({ facts: { ...facts, rewards: noRewards } }))).not.toContain('Recompensas')
+  it('sin nada que reunir, no se pinta', () => {
     expect(
-      html(<AchievementSheet facts={{ prerequisites: [], rewards: noRewards }} needs={empty} />),
+      draw(<AchievementNeedList id="n" needs={none} quests={quests} paths={[]} />).innerHTML,
     ).toBe('')
   })
 })
 
-describe('hasSheet', () => {
-  it('dice si la ficha tiene algo que enseñar: sin ella, la página es una sola columna', () => {
-    const empty = { items: [], tasks: [], others: [] }
-    const rewards = { items: [], notes: [] }
-    expect(hasSheet({ prerequisites: [], rewards }, empty)).toBe(false)
-    expect(hasSheet({ prerequisites: [], rewards: { ...rewards, kamas: 10 } }, empty)).toBe(true)
-    expect(hasSheet({ prerequisites: [{ label: 'Nivel 20', quest: false }], rewards }, empty)).toBe(
-      true,
+describe('el mapa de un logro (AchievementMap)', () => {
+  const at = (x: number, y: number, title: string, path?: number): MapQuest => ({
+    title,
+    quest: { id: x, startPositions: [{ x, y, subAreaId: 1 }], stages: [] } as never,
+    path,
+    giver: { name: `Quien da ${title}`, image: icon },
+  })
+  const areas = new Map([[1, { name: 'Astrub', worldId: 1 }]])
+  const map = achievementMap(
+    [at(1, -20, 'uno'), at(4, -18, 'dos'), at(6, -14, 'tres', 0), at(-3, -10, 'cuatro', 1)],
+    areas,
+  )
+  const drawn = (over: object = {}) =>
+    draw(
+      <AchievementMap
+        slug="un-logro"
+        map={map}
+        quests={all}
+        media="https://media.example"
+        {...over}
+      />,
     )
+
+  it('quien espera en cada sitio lleva a su misión, fuera del tabulador y del lector', () => {
+    const box = drawn()
+    expect(box.querySelector('.lo__map')?.getAttribute('aria-hidden')).toBe('true')
+    const names = [...box.querySelectorAll('.lo-pin__name')].map(text).sort()
+    expect(names).toEqual(['Quien da cuatro', 'Quien da dos', 'Quien da tres', 'Quien da uno'])
+    const links = [...box.querySelectorAll('a')]
+    expect(links.length).toBe(8)
+    expect(links.every((link) => link.tabIndex === -1)).toBe(true)
     expect(
-      hasSheet({ prerequisites: [], rewards }, { ...empty, others: [{ label: '1 kama' }] }),
-    ).toBe(true)
+      [...box.querySelectorAll('.lo-pin__n')].map((one) => one.getAttribute('href')).sort(),
+    ).toEqual(['#mision-1', '#mision-2', '#mision-3', '#mision-4'])
+  })
+
+  it('cuatro seguidas del mismo sitio van en un solo número, que lleva a la primera', () => {
+    const same = [1, 2, 3, 4].map(() => at(1, -20, 'todas'))
+    const box = drawn({ map: achievementMap(same, areas) })
+    const numbers = [...box.querySelectorAll('.lo-pin__n')]
+    expect(numbers.map(text)).toEqual([`${all[0]!.position}-${all[3]!.position}`])
+    expect(numbers[0]!.getAttribute('href')).toBe('#mision-1')
+    expect(numbers[0]!.hasAttribute('data-i')).toBe(false)
+  })
+
+  it('lo de una vía lleva su marca: la figura, su número y su tramo', () => {
+    const box = drawn()
+    const marks = (css: string) =>
+      [...box.querySelectorAll(css)].map((one) => one.getAttribute('data-path')).filter(Boolean)
+    expect(marks('.lo-pin').sort()).toEqual(['0', '1'])
+    expect(marks('.lo-pin__n').sort()).toEqual(['0', '1'])
+    expect(marks('.lo__legs g').sort()).toEqual(['0', '1'])
+  })
+
+  it('sin dominio de archivos no pide teselas y se queda con el dibujo grande del repo', () => {
+    expect(drawn().querySelectorAll('.lo__tile').length).toBeGreaterThan(0)
+    const local = drawn({ media: '' })
+    expect(local.querySelectorAll('.lo__tile')).toHaveLength(0)
+    expect(local.querySelector('.lo__base')?.hasAttribute('srcset')).toBe(true)
+  })
+
+  it('sin mapa, el paisaje de su zona; sin nada, nada', () => {
+    const scene = drawn({ map: null, scene: icon })
+    expect(scene.querySelector('.lo__scene img')).not.toBeNull()
+    expect(scene.querySelector('.lo-pin')).toBeNull()
+    expect(drawn({ map: null, scene: null }).innerHTML).toBe('')
   })
 })
 
-describe('AchievementQuests', () => {
-  it('una lista numerada: el número en su círculo, el título y «Nivel 15»', () => {
-    const markup = html(
-      <AchievementQuests
-        quests={[
-          { position: 1, level: 15, title: 'Esto hace aguas', href: '/esto-hace-aguas' },
-          { position: 3, level: 25, title: 'El cazador cazado' },
+describe('lo que va al lado (AchievementAside)', () => {
+  const prose = (...children: object[]) => ({ root: { children } }) as unknown as RichTextState
+  const paragraph = (words: string) => ({
+    type: 'paragraph',
+    children: [{ type: 'text', text: words, format: 0 }],
+  })
+  const video = {
+    type: 'block',
+    fields: {
+      blockType: 'proseVideo',
+      url: 'https://www.youtube.com/watch?v=abcdefghijk',
+      title: 'Guía',
+    },
+  }
+
+  it('el texto con el vídeo va primero y da nombre a la parte', () => {
+    const notes = draw(<AchievementNotes texts={[prose(paragraph('Aviso')), prose(video)]} />)
+    expect(notes.querySelector('h2')?.textContent).toBe('La guía en vídeo')
+    const [first, second] = notes.querySelectorAll('.guide-body')
+    expect(first!.querySelector('.video')).not.toBeNull()
+    expect(text(second)).toBe('Aviso')
+  })
+
+  it('sin vídeo son los avisos de Torre, y sin texto no se pinta', () => {
+    const notes = draw(<AchievementNotes texts={[prose(paragraph('Aviso')), null]} />)
+    expect(notes.querySelector('h2')?.textContent).toBe('Torre te avisa')
+    expect(draw(<AchievementNotes texts={[null, undefined]} />).innerHTML).toBe('')
+  })
+
+  it('las recompensas, todas a la vista y sin copiar', () => {
+    const rewards = {
+      xp: { max: 5000 },
+      items: [{ item: { name: 'Dofus Esmeralda', icon }, quantity: 1, href: '/dofus-esmeralda' }],
+      notes: [],
+    }
+    const box = draw(<AchievementRewards rewards={rewards} />)
+    expect([...box.querySelectorAll('li')].map(text)).toEqual(['5 000 XP', '1 × Dofus Esmeralda'])
+    expect(box.querySelector('[data-copy], button')).toBeNull()
+    expect(draw(<AchievementRewards rewards={{ items: [], notes: [] }} />).innerHTML).toBe('')
+  })
+
+  it('«Cuenta para» dice cuántos logros pide y sus puntos', () => {
+    const box = draw(
+      <AchievementCounts
+        countsFor={[
+          { name: 'Un héroe', achievements: 7, points: 20 },
+          { name: 'Otro', achievements: 3 },
         ]}
       />,
     )
-    expect(markup).toContain('Las misiones, en orden')
-    expect(markup).toContain('<span class="lq__n" aria-hidden="true">1</span>')
-    // El título primero y el nivel debajo, sin «Misión 1 - »: el número ya lo dice.
-    expect(markup).toMatch(
-      /<h3 class="lq__t">.*Esto hace aguas.*<\/h3><p class="lq__k">Nivel 15<\/p>/,
-    )
-    expect(markup).not.toContain('Misión 1 -')
-    // En la lista solo enlaza la fila con guía; el otro enlace es «Ver Premium» del candado.
-    const list = markup.slice(markup.indexOf('<ol'))
-    expect(list.match(/<a /g)).toHaveLength(1)
-    expect(markup).toContain('<a href="/esto-hace-aguas">Esto hace aguas</a>')
-    // El candado de «Misiones hechas» va una vez sobre la lista (QUEST-2); sin misiones de
-    // DofusDB, las filas no llevan data-q.
-    expect(
-      markup.match(/Con Premium, aquí ves cuáles ya hicieron tú y tus otros personajes\./g),
-    ).toHaveLength(1)
-    expect(markup).toContain('<a href="/premium">Ver Premium</a>')
-    expect(markup).not.toContain('data-q=')
-    expect(markup).toContain('El cazador cazado')
-    // Sin progreso: ni casillas ni «Te toca».
-    expect(markup).not.toMatch(/checkbox|Te toca/)
-  })
-
-  it('con cuatro o más, dos columnas: la línea acaba al final de la primera y sigue en la segunda', () => {
-    const quests = [1, 2, 3, 4, 5].map((position) => ({ position, title: `M${position}` }))
-    const markup = html(<AchievementQuests quests={quests} />)
-    expect(markup).toContain('class="lq__list lq__list--cols" role="list" style="--rows:3"')
-    expect(markup.match(/data-col-end=""/g)).toHaveLength(1)
-    expect(markup).toMatch(/<li [^>]*data-col-end=""[^>]*>.*?M3/)
-    expect(markup).toMatch(/<li [^>]*data-col-start=""[^>]*>.*?M4/)
-    const three = html(<AchievementQuests quests={quests.slice(0, 3)} />)
-    expect(three).not.toContain('lq__list--cols')
-    expect(three).not.toContain('data-col-')
-  })
-})
-
-describe('AchievementObjectives', () => {
-  it('en lugar de las misiones: la descripción del juego y los objetivos, en una lista', () => {
-    const markup = html(
-      <AchievementObjectives
-        objectives={{
-          description: 'Alcanzar el tercer rango de una orden.',
-          items: ['Rango 3', 'Nivel 130', 'Hablar con el jefe de la ciudad'],
-        }}
-      />,
-    )
-    expect(markup).toMatch(/^<section class="lq lobj" aria-labelledby="[^"]+">/)
-    expect(markup).toMatch(/<h2 class="lq__h" id="[^"]+">Lo que pide el logro<\/h2>/)
-    expect(markup).toContain('<p class="lobj__d">Alcanzar el tercer rango de una orden.</p>')
-    expect(markup).toContain(
-      '<ul class="lobj__list" role="list"><li class="lobj__item">Rango 3</li>' +
-        '<li class="lobj__item">Nivel 130</li>' +
-        '<li class="lobj__item">Hablar con el jefe de la ciudad</li></ul>',
-    )
-    // Ni números ni enlaces: los objetivos se cumplen a la vez, no son pasos.
-    expect(markup).not.toContain('<ol')
-    expect(markup).not.toContain('<a ')
-  })
-
-  it('sin descripción, solo la lista', () => {
-    const markup = html(<AchievementObjectives objectives={{ items: ['Alineamiento 10'] }} />)
-    expect(markup).not.toContain('lobj__d')
-    expect(markup).toContain('Alineamiento 10')
-  })
-})
-
-const items: NonNullable<AchievementPageView['group']>['items'] = [
-  {
-    name: 'Un ciudadano modelo',
-    href: '/un-ciudadano-modelo',
-    current: false,
-    disabled: false,
-    quests: 6,
-    levels: 'Niveles 15 a 30',
-  },
-  { name: 'La ocasión hace al ladrón', current: true, disabled: false, quests: 3 },
-  { name: 'La gran biblioteca', current: false, disabled: true, quests: 4 },
-]
-
-describe('AchievementCountsFor', () => {
-  it('cuenta para: los logros del juego que lo piden, sin la lista del metalogro', () => {
-    const markup = html(
-      <AchievementCountsFor
-        countsFor={[{ name: 'Periplo astrubiense', points: 20, achievements: 6 }]}
-      />,
-    )
-    expect(markup).toContain('Cuenta para')
-    expect(markup).toContain('Periplo astrubiense')
-    expect(markup).toContain('Pide 6 logros.')
-    expect(markup).toContain('<b>20</b> puntos')
-    expect(markup).not.toContain('<aside')
-    expect(markup).not.toContain('Metalogro')
-  })
-
-  it('sin metalogros que lo pidan, no pinta nada', () => {
-    expect(html(<AchievementCountsFor countsFor={[]} />)).toBe('')
-  })
-})
-
-describe('AchievementNav', () => {
-  it('el anterior es un enlace; el siguiente, en preparación, no', () => {
-    const markup = html(<AchievementNav group="Astrub" previous={items[0]!} next={items[2]!} />)
-    expect(markup).toContain('aria-label="Logros de Astrub"')
-    expect(markup).toContain('Logro anterior')
-    expect(markup).toContain('href="/un-ciudadano-modelo"')
-    expect(markup.match(/<a /g)).toHaveLength(1)
-    expect(markup).toMatch(/aria-disabled="true"[\s\S]*La gran biblioteca/)
-  })
-
-  it('sin anterior ni siguiente, nada', () => {
-    expect(html(<AchievementNav group="Astrub" previous={null} next={null} />)).toBe('')
-  })
-
-  it('un logro sin misiones cuenta sus objetivos; sin ninguno, ni cifra ni «0 misiones»', () => {
-    const order = { name: 'Mantener en orden', href: '/mantener-en-orden', current: false }
-    const markup = html(
-      <AchievementNav
-        group="Alineamiento"
-        previous={{ ...order, disabled: false, quests: 0, objectives: 2 }}
-        next={{ ...order, name: 'Todo está en orden', disabled: false, quests: 0 }}
-      />,
-    )
-    expect(markup).toContain('<b>2</b> objetivos.')
-    expect(markup).not.toContain('misiones')
-    expect(markup).not.toMatch(/<b>0<\/b>/)
-  })
-})
-
-describe('un logro con vías', () => {
-  const card = (position: number, title: string, href?: string) => ({
-    index: position - 1,
-    position,
-    level: 40,
-    title,
-    ...(href && { href }),
-  })
-  const empty = { items: [], tasks: [], others: [] }
-  const combats = (quantity: number) => ({
-    ...empty,
-    tasks: [{ quantity, label: 'Combate (solo)', kind: 'combat' as const }],
-  })
-  const paths = [
-    {
-      name: 'Traidor',
-      meta: ['2 misiones', 'Nivel 40'],
-      quests: [card(3, 'Info para un verdadero traidor', '/info-traidor'), card(4, 'Problemón')],
-      needs: combats(4),
-    },
-    {
-      name: 'No traidor',
-      meta: ['2 misiones', 'Nivel 40'],
-      quests: [card(3, 'Emisario del rey'), card(4, 'Séquito weal')],
-      needs: combats(2),
-    },
-  ]
-
-  it('las misiones comunes, la frase de la división y una sección por vía con su número', () => {
-    const markup = html(
-      <AchievementQuests
-        quests={[card(1, 'La Guía del Tymador'), card(2, 'Cripta')]}
-        paths={paths}
-      />,
-    )
-    expect(markup).toContain('Desde la misión 3, las misiones dependen de la vía que elijas.')
-    expect(markup).toMatch(/<h3 class="lq__path-t"[^>]*>Traidor<\/h3>/)
-    expect(markup).toContain('2 misiones - Nivel 40')
-    // Cada vía sigue la numeración y los tonos de las comunes.
-    expect(markup.match(/<ol[^>]*start="3"/g)).toHaveLength(2)
-    expect(markup).toContain('--v:var(--color-hue-3)')
-    expect(markup).toMatch(
-      /<h4 class="lq__t"><a href="\/info-traidor">Info para un verdadero traidor<\/a><\/h4>/,
-    )
-    expect(markup).toContain('<h4 class="lq__t">Séquito weal</h4>')
-  })
-
-  it('sin misiones comunes, solo las vías y la frase sin número', () => {
-    const markup = html(<AchievementQuests quests={[]} paths={paths} />)
-    expect(markup).toContain('Las misiones dependen de la vía que elijas.')
-    expect(markup).not.toContain('lq__list"')
-    expect(markup.match(/<ol[^>]*start="1"/g) ?? []).toHaveLength(0)
-  })
-
-  it('sin vías, la lista de siempre', () => {
-    const markup = html(<AchievementQuests quests={[card(1, 'La Guía del Tymador')]} />)
-    expect(markup).not.toContain('lq__path')
-    expect(markup).toContain('<h3 class="lq__t">La Guía del Tymador</h3>')
-  })
-
-  it('«Necesitarás en total» elige la vía con botones de opción, la primera marcada', () => {
-    const facts = { prerequisites: [], rewards: { items: [], notes: [] } }
-    expect(hasSheet(facts, empty, paths)).toBe(true)
-    const markup = html(<AchievementSheet facts={facts} needs={empty} paths={paths} />)
-    expect(markup).toMatch(/role="radiogroup" aria-label="Vía"/)
-    expect(markup.match(/type="radio"/g)).toHaveLength(2)
-    const radios = markup.match(/<input type="radio"[^>]*>/g) ?? []
-    expect(
-      radios.map((radio) => [/value="(\d)"/.exec(radio)?.[1], radio.includes('checked')]),
-    ).toEqual([
-      ['0', true],
-      ['1', false],
+    expect([...box.querySelectorAll('small')].map(text)).toEqual([
+      'Pide 7 logros. 20 puntos.',
+      'Pide 3 logros.',
     ])
-    expect(markup).toContain('>Traidor</span>')
-    expect(markup).toContain('data-path="0"')
-    expect(markup).toContain('data-path="1"')
-    expect(markup).toContain('<b>4 ×</b>')
-    expect(markup).toContain('<b>2 ×</b>')
+    expect(draw(<AchievementCounts countsFor={[]} />).innerHTML).toBe('')
   })
 
-  it('si ninguna vía pide nada, no hay «Necesitarás en total»', () => {
-    const facts = { prerequisites: [], rewards: { items: [], notes: [] } }
-    const quiet = paths.map((path) => ({ ...path, needs: empty }))
-    expect(hasSheet(facts, empty, quiet)).toBe(false)
+  it('un logro sin misiones dice lo que pide', () => {
+    const box = draw(
+      <AchievementGoals objectives={{ description: 'Llega lejos.', items: ['Rango 3'] }} />,
+    )
+    expect(box.querySelector('h2')?.textContent).toBe('Lo que pide el logro')
+    expect(text(box.querySelector('p'))).toBe('Llega lejos.')
+    expect([...box.querySelectorAll('li')].map(text)).toEqual(['Rango 3'])
   })
 })

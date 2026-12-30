@@ -43,8 +43,6 @@ const sibling = (id: number, name: string, slug: string, state: 'published' | 'p
   name,
   slug,
   state,
-  achievement: { icon: media(id + 100, `logro-${id}`) },
-  quests: [{ quests: [{ levelMin: 15 }] }, { quests: [{ levelMin: 30 }] }],
 })
 
 function data(overrides: Partial<AchievementPageData['page']> = {}): AchievementPageData {
@@ -103,7 +101,6 @@ describe('achievementPageView', () => {
 
   it('la cabecera: icono, título y «3 misiones - Niveles 15 a 25 - 10 puntos»', () => {
     expect(view.title).toBe('La ocasión hace al ladrón')
-    expect(view.icon?.src).toBe('/api/media/file/logro-203.webp')
     expect(view.meta).toEqual(['3 misiones', 'Niveles 15 a 25', '10 puntos'])
   })
 
@@ -804,27 +801,6 @@ describe('achievementPageView', () => {
     expect(two.quests[0]).not.toHaveProperty('href')
   })
 
-  it('el metalogro: sus logros en orden, el actual marcado, los de En preparación apagados', () => {
-    expect(view.group?.name).toBe('Astrub')
-    expect(
-      view.group?.items.map((item) => [item.name, item.href, item.current, item.disabled]),
-    ).toEqual([
-      ['Un ciudadano modelo', '/un-ciudadano-modelo', false, false],
-      ['La ocasión hace al ladrón', undefined, true, false],
-      ['La gran biblioteca', undefined, false, true],
-    ])
-    expect(view.group?.items[0]).toMatchObject({ quests: 2, levels: 'Niveles 15 a 30' })
-  })
-
-  it('el logro anterior y el siguiente; el siguiente, en preparación, va apagado', () => {
-    expect(view.previous).toMatchObject({
-      name: 'Un ciudadano modelo',
-      href: '/un-ciudadano-modelo',
-    })
-    expect(view.next).toMatchObject({ name: 'La gran biblioteca', disabled: true })
-    expect(view.next).not.toHaveProperty('href')
-  })
-
   it('cuenta para: los logros del juego que lo piden', () => {
     expect(view.countsFor).toEqual([
       {
@@ -849,11 +825,10 @@ describe('achievementPageView', () => {
     })
   })
 
-  it('sin metalogro, las migas solo llevan el índice y no hay columna', () => {
+  it('sin metalogro, las migas solo llevan el índice y no hay cadena', () => {
     const alone = achievementPageView({ ...data({ group: null }), siblings: [] })
     expect(alone.breadcrumb.parents).toHaveLength(1)
-    expect(alone.group).toBeNull()
-    expect(alone.previous).toBeNull()
+    expect(alone.chain).toBeNull()
   })
 })
 
@@ -921,23 +896,6 @@ describe('un logro sin misiones (Alineamiento): sus objetivos de DofusDB', () =>
     )
     expect(description('La ocasión hace al ladrón', 3)).toContain('Las 3 misiones')
   })
-
-  it('el logro anterior y el siguiente cuentan sus objetivos si no tienen misiones', () => {
-    const page = alignment()
-    const sibling = (id: number, name: string, count: number) => ({
-      id,
-      name,
-      slug: name.toLowerCase().replace(/ /g, '-'),
-      state: 'published' as const,
-      achievement: { objectives: objectives(...Array.from({ length: count }, () => 'x')) },
-      quests: [],
-    })
-    const view = achievementPageView({
-      ...page,
-      siblings: [sibling(1, 'Mantener en orden', 2), { ...sibling(2, 'Poner orden', 3) }],
-    })
-    expect(view.previous).toMatchObject({ name: 'Mantener en orden', quests: 0, objectives: 2 })
-  })
 })
 
 describe('los Prerrequisitos que escribe Torre', () => {
@@ -975,20 +933,6 @@ describe('los Prerrequisitos que escribe Torre', () => {
 
 describe('la corrección de Torre gana a DofusDB en la página de logro', () => {
   const torre = media(77, 'de-torre') as unknown as Media
-
-  it('el icono del logro y el de sus hermanos; oculto, sin icono', () => {
-    const view = achievementPageView({
-      ...data({ achievement: { icon: media(1, 'logro-203'), correction: { image: torre } } }),
-      siblings: [
-        {
-          ...sibling(1, 'Un ciudadano modelo', 'un-ciudadano-modelo', 'published'),
-          achievement: { icon: media(101, 'logro-1'), correction: { hidden: true } },
-        },
-      ],
-    })
-    expect(view.icon?.src).toBe('/api/media/file/de-torre.webp')
-    expect(view.group?.items[0]?.icon).toBeUndefined()
-  })
 
   it('las misiones: nombre y nivel corregidos; el PNJ, con su imagen o sin él si lo ocultó', () => {
     const view = achievementPageView({
@@ -1441,7 +1385,7 @@ describe('achievementPageView: dónde está cada misión y qué pide', () => {
         questId: 42,
         slug: 'el-tesoro',
         needs: {
-          notes: '500 kamas\n2 x Combate (solo).',
+          notes: '500 kamas\n2 x Combate (solo).\nNada más.',
           items: [{ item: { id: 5, name: 'Pico de tofu', image: media(5, 'pico') }, quantity: 3 }],
         },
       },
@@ -1510,7 +1454,7 @@ describe('achievementPageView: dónde está cada misión y qué pide', () => {
     })
   })
 
-  it('los kamas de las notas se suman aparte y no salen en «Otros»', () => {
+  it('los kamas de las notas se suman aparte y no salen en «Otros»; «Nada más», tampoco', () => {
     expect(view.needs.kamas).toEqual({
       quantity: 10_500,
       by: [

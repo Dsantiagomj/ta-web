@@ -1,5 +1,5 @@
 // La cámara del mapa del mundo en la página: mueve el dibujo y le pone las teselas nítidas donde se
-// para. La usan /metalogros y la página de un logro; la cuenta del vuelo es de
+// para. La usa /metalogros (la página de un logro encuadra su mapa con CSS); la cuenta del vuelo es de
 // src/lib/world-map/camera.ts. DOM sin React, para islas.
 
 import { levelFor, tilesIn, worldById } from '@/lib/guides/worlds'

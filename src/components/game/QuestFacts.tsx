@@ -178,14 +178,15 @@ function LevelRewards({ level }: { level: RewardLevel }) {
 
 /**
  * Las filas de Recompensas: la XP, los kamas, la bolsa con los objetos (o un grupo por tramo
- * de nivel) y las notas. bagId nombra la lista de la bolsa para su botón.
+ * de nivel) y las notas. bagId nombra la lista de la bolsa para su botón; sin él, los objetos van a
+ * la vista (la página del logro, donde sobra el sitio).
  */
 export function RewardRows({
   rewards,
   bagId,
 }: {
   rewards: QuestFactsData['rewards']
-  bagId: string
+  bagId?: string
 }) {
   const xp = rewards.xp
   return (
@@ -211,7 +212,9 @@ export function RewardRows({
           </span>
         </li>
       )}
-      {rewards.items.length > 0 && <RewardBag id={bagId} items={rewards.items} />}
+      {bagId
+        ? rewards.items.length > 0 && <RewardBag id={bagId} items={rewards.items} />
+        : rewards.items.map((reward) => <RewardItemRow key={reward.item.name} reward={reward} />)}
       {rewards.levels?.map((level) => (
         <LevelRewards key={level.levelMin} level={level} />
       ))}

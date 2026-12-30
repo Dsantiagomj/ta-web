@@ -1,6 +1,5 @@
-// La cámara del mapa del mundo, la misma en /metalogros y en la página de un logro
-// (docs/agents/design/achievements-dofus.md, Metalogros index). Código puro, sin imports: lo usan
-// las islas.
+// La cámara del mapa del mundo de /metalogros (docs/agents/design/achievements-dofus.md, Metalogros
+// index). Código puro, sin imports: lo usa su isla.
 
 /** Dónde mira: el centro, en unidades del mapa (./worlds: 10000 × 9664), y el ancho que se ve. */
 export type View = readonly [x: number, y: number, width: number]

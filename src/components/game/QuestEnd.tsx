@@ -19,7 +19,7 @@ const SHEET = inlineCss(sheet)
 const SCENE_SIZES = '(max-width: 47.99rem) 60rem, 100vw'
 
 /** Toda la pieza es un enlace: el título grande y, debajo, el botón que dice adónde lleva. */
-function Next({ next }: { next: NextStop }) {
+function Next({ next, kicker }: { next: NextStop; kicker: string }) {
   const quest = next.kind === 'quest'
   return (
     <a
@@ -27,7 +27,7 @@ function Next({ next }: { next: NextStop }) {
       href={quest ? next.card.href : next.href}
       data-next-quest={quest ? '' : undefined}
     >
-      <span className="fin__kicker">{quest ? gameStrings.next.eyebrow : s.nextAchievement}</span>
+      <span className="fin__kicker">{quest ? gameStrings.next.eyebrow : kicker}</span>
       <span className="fin__title">{quest ? next.card.title : next.title}</span>
       {quest ? (
         <NextQuestMeta card={next.card} className="fin__meta" />
@@ -52,13 +52,16 @@ function Next({ next }: { next: NextStop }) {
  * El final de la guía (DESIGN.md, Guide ending): «¿Terminaste la misión?» con el botón de marcarla,
  * la misión siguiente como una escena, con su paisaje y quien la da, y la cadena del logro, que
  * avanza al marcarla. Es el mismo para todo el mundo (ISR): el botón solo se ve con Premium, y a los
- * demás se lo cuenta OverlayPromo, justo debajo. La escena es siempre oscura, como el paisaje.
+ * demás se lo cuenta OverlayPromo, justo debajo. La escena es siempre oscura, como el paisaje. Un logro
+ * acaba igual, con el logro de después en su metalogro.
  */
 export function QuestEnd({
   id,
   shared,
   ending: { next, scene, giver, chain } = {},
   anchor = 'fin',
+  label = s.label,
+  kicker = s.nextAchievement,
 }: {
   /** La misión de DofusDB; sin ella no hay nada que marcar. */
   id?: number | null
@@ -67,13 +70,16 @@ export function QuestEnd({
   ending?: GuideEnding
   /** Adónde bajan «Ir al final» y «Hecha»; otro solo en /sistema, que lo repite por tema. */
   anchor?: string
+  /** Cómo se llama la pieza, y qué se dice sobre el logro que sigue: en un logro, otra cosa. */
+  label?: string
+  kicker?: string
 }) {
   if (id == null && !next && !chain) return null
   return (
     <section
       id={anchor}
       className="fin"
-      aria-label={s.label}
+      aria-label={label}
       data-only-done={next || chain ? undefined : ''}
       data-theme="amakna"
       data-mode="dark"
@@ -93,7 +99,7 @@ export function QuestEnd({
           </div>
         </div>
       )}
-      {next && <Next next={next} />}
+      {next && <Next next={next} kicker={kicker} />}
       {giver && (
         <div className="fin__giver" aria-hidden="true">
           <Picture image={giver} alt="" sizes="16rem" />

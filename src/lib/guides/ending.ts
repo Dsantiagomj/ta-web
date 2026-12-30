@@ -14,10 +14,10 @@ export interface GuideEnding {
   next?: NextStop
   /** El paisaje de lo que sigue; sin él, el de esta guía. */
   scene?: ImageAsset
-  /** Quien da la misión siguiente. */
+  /** Quien da la misión siguiente, o la primera del logro siguiente. */
   giver?: ImageAsset
   /** El logro, con las misiones que van antes y después de la de esta guía. */
-  chain?: QuestChain & { name: string; href?: string }
+  chain?: QuestChain & { name: string; href?: string; label?: string }
 }
 
 export function guideEnding({
@@ -43,11 +43,12 @@ export function guideEnding({
         }
       : undefined
   const scene = card?.scene ?? following?.scene ?? zoneBackground
+  const giver = card ? card.giver : following?.giver
   const chain = achievement?.chain
   return {
     ...(next && { next }),
     ...(scene && { scene }),
-    ...(card?.giver && { giver: card.giver }),
+    ...(giver && { giver }),
     // Un logro de una sola misión no tiene cadena que enseñar.
     ...(chain &&
       chain.quests.length > 1 && {

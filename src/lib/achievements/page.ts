@@ -114,16 +114,12 @@ export interface PageDoc {
   prerequisites?: { text?: string | null; guide?: Relation<{ slug: string }> }[] | null
 }
 
-/** Un logro del mismo metalogro, para la columna y el anterior y el siguiente. */
+/** Un logro del mismo metalogro, para la cadena del final. */
 export interface SiblingDoc {
   id: number
   name: string
   slug: string
   state: PageState
-  achievement?: Relation<
-    { icon?: MediaRef; objectives?: { name?: string | null }[] | null } & Corrected
-  >
-  quests?: { quests?: Relation<{ levelMin?: number | null } & Corrected>[] | null }[] | null
 }
 
 /** La guía publicada de una misión, con su Necesitarás. */
@@ -223,19 +219,6 @@ export interface QuestPath {
   needs: AchievementNeeds
 }
 
-export interface GroupItem {
-  name: string
-  href?: string
-  current: boolean
-  /** En preparación: se ve, apagado y sin enlace. */
-  disabled: boolean
-  icon?: ImageAsset
-  quests: number
-  /** Sin misiones, cuántos objetivos tiene en el juego (Alineamiento). */
-  objectives?: number
-  levels?: string
-}
-
 export interface CountsFor {
   name: string
   points?: number
@@ -260,7 +243,6 @@ export interface AchievementObjectives {
 
 export interface AchievementPageView {
   title: string
-  icon?: ImageAsset
   /** «3 misiones», «Niveles 15 a 25», «10 puntos»; sin misiones, «2 objetivos». */
   meta: string[]
   facts: Pick<QuestHeaderData, 'prerequisites' | 'rewards'>
@@ -276,9 +258,6 @@ export interface AchievementPageView {
   paths: QuestPath[]
   /** Solo sin misiones: lo que pide el logro según DofusDB, o null si no lo dice. */
   objectives: AchievementObjectives | null
-  group: { name: string; items: GroupItem[] } | null
-  previous: GroupItem | null
-  next: GroupItem | null
   chain: SiblingChain | null
   countsFor: CountsFor[]
   breadcrumb: BreadcrumbData
@@ -461,6 +440,9 @@ function guideAsks(tally: ItemTally): number[] {
   return [...guides].map((guide) => tally.noted.get(guide) ?? tally.linked.get(guide) ?? 0)
 }
 
+/** «Nada más.» en la guía de una misión: junto a lo que piden las demás, sobra. */
+const NOTHING = /^nada(?: más)?[\s.!]*$/iu
+
 /** Objetos que no son equipo y tampoco se gastan al usarlos: la cuerda de escalada. */
 const KEPT_ITEMS = new Set([9935])
 
@@ -493,7 +475,8 @@ function onlyHeld(tally: ItemTally, brought: Set<number>): boolean {
  * icono, y cuenta su cantidad con la que pidan otras notas; las que solo cambian en
  * mayúsculas o tildes cuentan como él. Un objeto que se gasta suma lo que pide cada guía; uno
  * que solo hay que tener (onlyHeld) se queda con lo que pide la guía que más pide. Nada
- * depende del orden de las guías. El resto se reparte en combates y mazmorras, y otros.
+ * depende del orden de las guías. El resto se reparte en combates y mazmorras, y otros. «Nada
+ * más» no pide nada: no sale.
  */
 function totalNeeds(
   guides: GuideRef[],
@@ -654,7 +637,7 @@ function countNeeds(
       const boss = icon(dungeonBosses.get(needKey(label)))
       needs.tasks.push({ ...row, kind: 'dungeon', ...(boss && { boss }) })
     } else if (note.combat) needs.tasks.push({ ...row, kind: 'combat' })
-    else needs.others.push(row)
+    else if (!NOTHING.test(label)) needs.others.push(row)
   }
   const rows = [...items.values()].map((tally): GuideItemNeed => {
     const asks = guideAsks(tally)
@@ -675,31 +658,6 @@ function countNeeds(
     return { ...row, quantity: held ? Math.max(...asks) : sum(asks) }
   })
   return { needs, rows }
-}
-
-function groupItem(doc: SiblingDoc, currentId: number): GroupItem {
-  const current = doc.id === currentId
-  const disabled = doc.state !== 'published'
-  const levels = levelRange(
-    (doc.quests ?? []).map((row) => {
-      const known = (row.quests ?? []).flatMap((quest) => shown(quest)?.levelMin ?? [])
-      return known.length ? Math.min(...known) : null
-    }),
-  )
-  const achievement = shown(doc.achievement)
-  const asset = icon(achievement?.icon)
-  const quests = (doc.quests ?? []).length
-  const objectives = quests ? 0 : objectiveNames(achievement?.objectives).length
-  return {
-    name: doc.name,
-    ...(!current && !disabled && { href: `/${doc.slug}` }),
-    current,
-    disabled,
-    ...(asset && { icon: asset }),
-    quests,
-    ...(objectives > 0 && { objectives }),
-    ...(levels && { levels }),
-  }
 }
 
 /** Las misiones de un logro en filas: una o varias alternativas (la misión de clase). */
@@ -1110,8 +1068,6 @@ export function achievementPageView(data: AchievementPageData): AchievementPageV
   ]
 
   const group = populated(page.group)
-  const siblings = group ? data.siblings.map((doc) => groupItem(doc, page.id)) : []
-  const at = siblings.findIndex((item) => item.current)
 
   const countsFor = (achievement?.countsFor ?? []).flatMap((meta): CountsFor[] => {
     if (!meta.name) return []
@@ -1133,10 +1089,8 @@ export function achievementPageView(data: AchievementPageData): AchievementPageV
     data.siteUrl,
   )
 
-  const pageIcon = icon(shown(page.achievement)?.icon)
   return {
     title: page.name,
-    ...(pageIcon && { icon: pageIcon }),
     meta,
     facts: { prerequisites, rewards },
     needs,
@@ -1145,10 +1099,7 @@ export function achievementPageView(data: AchievementPageData): AchievementPageV
     start: placed.start,
     map: placed.map,
     objectives,
-    group: group ? { name: group.name, items: siblings } : null,
-    previous: at > 0 ? siblings[at - 1]! : null,
-    next: at >= 0 && at < siblings.length - 1 ? siblings[at + 1]! : null,
-    chain: group && siblingChain(group, siblings),
+    chain: group && siblingChain(group, data.siblings, page.id),
     countsFor,
     breadcrumb,
   }
@@ -1231,18 +1182,22 @@ function placeQuests(
 /** Los logros publicados del metalogro alrededor de este: como en una guía, cinco como mucho. */
 function siblingChain(
   group: { name: string; slug: string },
-  siblings: GroupItem[],
+  siblings: SiblingDoc[],
+  currentId: number,
 ): SiblingChain | null {
-  const open = siblings.filter((item) => item.current || !item.disabled)
+  const open = siblings.filter(({ id, state }) => id === currentId || state === 'published')
   if (open.length < 2) return null
   const { rows, index } = chainWindow(
     open,
-    open.findIndex((item) => item.current),
+    open.findIndex(({ id }) => id === currentId),
   )
   return {
     name: group.name,
     href: metalogroHref(group.slug),
-    items: rows.map(({ name, href }) => ({ name, ...(href && { href }) })),
+    items: rows.map(({ id, name, slug }) => ({
+      name,
+      ...(id !== currentId && { href: `/${slug}` }),
+    })),
     current: index,
   }
 }

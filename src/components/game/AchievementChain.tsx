@@ -19,13 +19,15 @@ const Mark = () => (
 /**
  * La cadena del logro (DESIGN.md, Achievement chain): sus misiones en orden, unidas por una línea
  * que avanza al marcar la de esta guía como hecha. La de esta guía va en texto con aria-current y
- * las demás, enlazadas si tienen guía. Su CSS va con el del final de la guía (quest-end.pcss).
+ * las demás, enlazadas si tienen guía. Al final de un logro, la de los logros de su metalogro. Su CSS
+ * va con el del final de la guía (quest-end.pcss).
  */
 export function AchievementChain({
   name,
   href,
   quests,
   current,
+  label = s.label,
 }: {
   name: string
   /** La página del logro; sin publicar, sin enlace. */
@@ -33,9 +35,10 @@ export function AchievementChain({
   quests: ChainQuest[]
   /** El lugar de la misión de esta guía en quests. */
   current: number
+  label?: string
 }) {
   return (
-    <nav className="chain" aria-label={s.label}>
+    <nav className="chain" aria-label={label}>
       <p className="chain__name">
         {/* eslint-disable-next-line @next/next/no-img-element -- archivo estático ya en WebP */}
         <img

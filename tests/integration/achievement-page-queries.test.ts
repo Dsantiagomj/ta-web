@@ -183,9 +183,8 @@ describe('readAchievementPage', () => {
       ['La ocasión hace al ladrón', 'published'],
       ['La gran biblioteca', 'preparing'],
     ])
-    // Con el nivel de sus misiones, para «Niveles 15 a 30» en la columna.
-    const first = data?.siblings[0]?.quests?.[0]?.quests?.[0]
-    expect(first).toMatchObject({ levelMin: 15 })
+    // Solo lo que enseña la cadena: sin las misiones de cada hermano.
+    expect(data?.siblings[0]).not.toHaveProperty('quests')
     // Solo la guía publicada; el borrador no se ve.
     expect(data?.guides.map((guide) => guide.slug)).toEqual(['seis-pies-bajo-tierra'])
     expect(data?.guides[0]?.needs?.notes).toBe(
@@ -547,9 +546,8 @@ describe('una página de logro sin logro de DofusDB', () => {
     const view = achievementPageView({ ...data!, siteUrl: 'https://torrentearcano.com' })
     expect(view.title).toBe('El guardián del puente de la muerte')
     expect(view.countsFor).toEqual([])
-    expect(view.icon).toBeUndefined()
     expect(view.quests.map((card) => card.title)).toEqual(['El cazador cazado'])
-    expect(view.group?.items.map((item) => item.name)).toContain(
+    expect(view.chain?.items.map((item) => item.name)).toContain(
       'El guardián del puente de la muerte',
     )
   })

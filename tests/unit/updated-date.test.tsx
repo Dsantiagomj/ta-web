@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { AchievementHeader } from '@/components/achievement/AchievementParts'
+import { AchievementTop } from '@/components/achievement/page/AchievementTop'
 import { QuestHeader } from '@/components/game/QuestHeader'
 import { UpdatedDate } from '@/components/ui/UpdatedDate'
 
@@ -50,8 +50,33 @@ describe('en las cabeceras', () => {
 
   it('el logro: tras su subtítulo', () => {
     const markup = html(
-      <AchievementHeader title="Astrub" meta={['10 puntos']} updated="2026-11-18T10:00:00.000Z" />,
+      <AchievementTop
+        view={{
+          title: 'Astrub',
+          meta: ['10 puntos'],
+          facts: { prerequisites: [], rewards: { items: [], notes: [] } },
+          needs: { items: [], tasks: [], others: [] },
+          quests: [],
+          paths: [],
+          start: null,
+          map: null,
+          objectives: null,
+          chain: null,
+          countsFor: [],
+          breadcrumb: {
+            parents: [],
+            jsonLd: {
+              '@context': 'https://schema.org',
+              '@type': 'BreadcrumbList',
+              itemListElement: [],
+            },
+          },
+        }}
+        updated="2026-11-18T10:00:00.000Z"
+      />,
     )
-    expect(markup).toMatch(/<p class="qhead__meta">10 puntos<\/p><p class="qhead__updated">/)
+    expect(markup).toMatch(
+      /<p class="lo__meta"><span[^>]*>10 puntos<\/span><\/p><p class="qhead__updated">/,
+    )
   })
 })

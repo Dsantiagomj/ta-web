@@ -83,16 +83,8 @@ export async function readAchievementPage(
           collection: 'achievement-pages',
           where: { group: { equals: groupId } },
           sort: ['order', 'name'],
-          // Sin select: con él, Payload no trae las relaciones de dentro del array. populate
-          // limita lo que trae de cada logro y cada misión.
-          populate: {
-            ...LINKED_PAGES,
-            // Los objetivos: el anterior y el siguiente sin misiones dicen cuántos tienen.
-            achievements: { icon: true, correction: true, objectives: true },
-            quests: { levelMin: true, correction: true },
-            'achievement-groups': { name: true, slug: true },
-          },
-          depth: 2,
+          select: { name: true, slug: true, state: true },
+          depth: 0,
           pagination: false,
           ...access,
         })

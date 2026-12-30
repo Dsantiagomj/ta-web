@@ -21,7 +21,7 @@ const pages: { name: string; path: string; box: string; toEdge?: boolean }[] = [
   { name: 'la portada', path: '/', box: '.home-wrap' },
   { name: 'una guía de misión', path: `/${seedGuide.slug}`, box: 'main.quest' },
   { name: 'una página del sitio', path: `/${seedPages.emote.slug}`, box: 'main.quest' },
-  { name: 'un logro', path: `/${seedAchievement.slug}`, box: 'main.logro' },
+  { name: 'un logro', path: `/${seedAchievement.slug}`, box: '.lo__body' },
   { name: 'una guía de Dofus', path: `/${seedDofus.ocre.slug}`, box: 'main.logro' },
   { name: 'los metalogros', path: '/metalogros', box: '.wm h1', toEdge: true },
   { name: 'las guías de Dofus', path: '/guias-dofus', box: '.dhead' },
@@ -193,9 +193,8 @@ const columns: { name: string; path: string; column: string; edge: string }[] = 
     column: 'main.quest > article',
     edge: 'main.quest',
   },
-  // La ficha, pegada al margen derecho; las misiones, hasta la ficha. La guía de Dofus tiene
-  // la disposición del logro (DESIGN.md, Dofus guide page).
-  { name: 'un logro', path: `/${seedAchievement.slug}`, column: '.lsheet', edge: 'main.logro' },
+  { name: 'un logro', path: `/${seedAchievement.slug}`, column: '.lo__aside', edge: '.lo__body' },
+  // La ficha, pegada al margen derecho; las misiones, hasta la ficha.
   {
     name: 'una guía de Dofus',
     path: `/${seedDofus.ocre.slug}`,
@@ -224,16 +223,28 @@ for (const width of [1728, 1920, 2560]) {
       })
     }
 
-    for (const [name, slug] of [
-      ['un logro', seedAchievement.slug],
-      ['una guía de Dofus', seedDofus.ocre.slug],
+    // El hueco entre las dos columnas: 3rem, o hasta 4rem en un logro.
+    for (const { name, slug, main, side, gap } of [
+      {
+        name: 'un logro',
+        slug: seedAchievement.slug,
+        main: '.lo__sec--quests',
+        side: '.lo__aside',
+        gap: 4,
+      },
+      {
+        name: 'una guía de Dofus',
+        slug: seedDofus.ocre.slug,
+        main: '.logro__body',
+        side: '.lsheet',
+        gap: 3,
+      },
     ]) {
       test(`${name}: las misiones llegan hasta la ficha`, async ({ page }) => {
         await page.goto(`/${slug}`)
-        const body = (await page.locator('.logro__body').boundingBox())!
-        const sheet = (await page.locator('.lsheet').boundingBox())!
-        // Solo el hueco entre las dos columnas (3rem).
-        expect(sheet.x - (body.x + body.width)).toBeLessThanOrEqual(3 * 17.6 + 1)
+        const body = (await page.locator(main).boundingBox())!
+        const sheet = (await page.locator(side).boundingBox())!
+        expect(sheet.x - (body.x + body.width)).toBeLessThanOrEqual(gap * 17.6 + 1)
       })
     }
   })
