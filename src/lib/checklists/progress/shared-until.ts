@@ -23,6 +23,13 @@ export const SHARED_FOR_ALL_UNTIL = Date.UTC(2026, 11, 30, 22)
 export const staysOff = (off: number, at: number, until: number): boolean =>
   off > at + 1 && (off > until || until <= SHARED_FOR_ALL_UNTIL)
 
+/**
+ * La hora de lo que se quita en una checklist ahora, para que `staysOff` lo vea con cualquier reloj: el de
+ * este aparato puede ir por detrás del que marcó la compartida, o de cuando se acabó Premium.
+ */
+export const offAt = (now: number, at: number, until: number): number =>
+  Math.max(now, at + 2, until > SHARED_FOR_ALL_UNTIL ? until + 1 : 0)
+
 export const sharedUntil = (): number =>
   document.documentElement.hasAttribute('data-premium')
     ? Infinity
