@@ -261,9 +261,14 @@ export function AchievementMap({
               <img
                 className="lo__base"
                 src={worldArt.src}
-                // Con teselas de cerca, el grande no se llega a ver.
-                srcSet={map.near.length > 0 && media ? undefined : worldArt.srcSet}
-                sizes="(min-width: 64rem) 120vw, 200vw"
+                srcSet={worldArt.srcSet}
+                // Es lo más grande que se pinta (LCP): en el móvil, siempre el de 1200. También con
+                // teselas de cerca, que lo tapan.
+                sizes={
+                  map.near.length > 0 && media
+                    ? '1px'
+                    : '(min-width: 64rem) 120vw, (min-width: 40rem) 100vw, 60vw'
+                }
                 width={worldArt.width}
                 height={worldArt.height}
                 alt=""

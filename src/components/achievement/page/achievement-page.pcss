@@ -295,6 +295,13 @@
   }
 }
 
+/* Más bajo que el chip de siempre: con el dedo crece más por fuera (44px). */
+@media (pointer: coarse) {
+  .lo-quest .coord::after {
+    inset-block: -0.5625rem;
+  }
+}
+
 /* Un logro sin misiones: lo que pide. */
 .lo__goals {
   display: grid;
