@@ -1,5 +1,5 @@
 // El selector «¿Con quién juegas?» (S10 y S11; DESIGN.md, Who you play with): los personajes por
-// servidor, en retratos, y abajo un solo botón que marca la misión con lo elegido. Junto a quien lo
+// servidor, en retratos, y abajo, en una guía, un solo botón que marca la misión con lo elegido. Junto a quien lo
 // abre desde 48rem; en el móvil, una hoja desde abajo. Es DOM sin React, como el resto de la isla.
 //
 // Las reglas de la lista (buscar, los últimos, los servidores y desde cuándo se pliegan) son las del
@@ -24,8 +24,14 @@ export interface PlayView {
   pick: string
   busy: boolean
   done(c: Character): boolean
-  /** El botón de abajo. */
-  foot: { text: string; on: boolean; off: boolean }
+  /** El botón de abajo; sin él, elegir a alguien es todo lo que hay que hacer. */
+  foot?: { text: string; on: boolean; off: boolean }
+}
+
+/** Cómo se dice lo que hizo cada uno, donde no es una misión. */
+export interface PlayTexts {
+  tileLabel: (who: string, done: boolean) => string
+  count: (done: number, total: number) => string
 }
 
 export interface PlaySelect {
@@ -52,14 +58,16 @@ export function openPlaySelect(
     pick,
     mark,
     closed,
+    texts = s,
   }: {
-    /** Lo de ahora; `null` si la página ya no tiene misión que marcar. */
+    /** Lo de ahora; `null` si la página ya no tiene nada que decir. */
     view: () => PlayView | null
     /** Los últimos con los que se jugó, el más reciente primero. */
     recent: () => string[]
     pick: (key: string) => void
-    mark: () => void
+    mark?: () => void
     closed: () => void
+    texts?: PlayTexts
   },
 ): PlaySelect {
   const first = view()
@@ -85,9 +93,15 @@ export function openPlaySelect(
   const search = many ? searchBox() : null
   const list = make('div', 'play__list')
   const foot = makeButton('play__foot')
-  foot.addEventListener('click', mark)
+  if (mark) foot.addEventListener('click', mark)
   const box = make('div', 'play__box')
-  box.append(...(land ? [land] : []), title, ...(search ? [search.box] : []), list, foot)
+  box.append(
+    ...(land ? [land] : []),
+    title,
+    ...(search ? [search.box] : []),
+    list,
+    ...(first.foot ? [foot] : []),
+  )
   dialog.append(box)
 
   function searchBox() {
@@ -262,10 +276,10 @@ export function openPlaySelect(
       node.toggleAttribute('data-done', done)
       node.setAttribute(
         'aria-label',
-        s.tileLabel(server ? s.teamLabel(server) : who[0]!.name, done),
+        texts.tileLabel(server ? s.teamLabel(server) : who[0]!.name, done),
       )
       if (node.matches('.play__row')) {
-        node.querySelector('.play__count')!.textContent = s.tileLabel(who[0]!.name, done)
+        node.querySelector('.play__count')!.textContent = texts.tileLabel(who[0]!.name, done)
       }
     }
     // Con muchos, el tabulador para una vez en cada grupo; dentro se va con las flechas.
@@ -276,12 +290,14 @@ export function openPlaySelect(
     }
     for (const node of list.querySelectorAll<HTMLElement>('.play__count[data-server]')) {
       const mates = onServer(all, node.dataset.server || null)
-      node.textContent = s.count(mates.filter((c) => at.done(c)).length, mates.length)
+      node.textContent = texts.count(mates.filter((c) => at.done(c)).length, mates.length)
     }
     list.setAttribute('aria-busy', String(at.busy))
-    foot.disabled = at.foot.off
-    foot.setAttribute('aria-pressed', String(at.foot.on))
-    if (foot.dataset.text !== at.foot.text) {
+    if (at.foot) {
+      foot.disabled = at.foot.off
+      foot.setAttribute('aria-pressed', String(at.foot.on))
+    }
+    if (at.foot && foot.dataset.text !== at.foot.text) {
       foot.dataset.text = at.foot.text
       foot.innerHTML = `<span class="qd__ck" aria-hidden="true">${CHECK}</span>`
       foot.append(at.foot.text)

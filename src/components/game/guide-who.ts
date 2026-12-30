@@ -8,44 +8,33 @@
 
 import { showToast } from '@/components/ui/toast'
 import type { StorageLike } from '@/lib/browser-storage/storage'
-import {
-  activeCharacter,
-  PICK_CHARACTER_EVENT,
-  type Character,
-  type Characters,
-} from '@/lib/checklists/progress/character'
-import { noteRecent, readRecent } from '@/lib/checklists/progress/character-list'
+import type { Character, Characters } from '@/lib/checklists/progress/character'
+import { readRecent } from '@/lib/checklists/progress/character-list'
 import { parseQuestMark, type QuestMark } from '@/lib/checklists/progress/quest-mark'
-import { onServer, pickedTeam, teamKey } from '@/lib/checklists/progress/team-pick'
 
 import './guide-who.css'
 import { guideWhoStrings as s } from './guide-who-strings'
+import {
+  FEW,
+  paintPlayNow,
+  playerKey,
+  playerNow,
+  playOpener,
+  playPicker,
+  type Player,
+} from './play-now'
 import { openPlaySelect, type PlaySelect } from './play-select'
 import { setQuestTeam } from './quest-team'
 import { CHECK, face, make, makeButton, type Target, type Team } from './team-parts'
 import { teamStrings } from './team-strings'
 
-/** Hasta cuántos se ven todos, arriba y al final. */
-const FEW = 8
-/** Con más, las caras de arriba: el activo y tres más, o cinco del equipo. */
-const HEAD_ONE = 4
-const HEAD_TEAM = 5
 /** Los que van contigo en el mapa, a los lados. */
 const BESIDE = 4
 
-const CHEVRON =
-  '<svg class="play-now__c" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>'
-
-interface Now {
+interface Now extends Player {
   box: HTMLElement
   mark: QuestMark
   quest: string
-  characters: Characters
-  active: Character
-  /** El servidor del equipo, si se juega con todos. */
-  team: string | null
-  /** Los del servidor del activo, él incluido. */
-  mates: Character[]
   missing: Character[]
 }
 
@@ -66,34 +55,26 @@ export function guideWho(
   /** En qué orden sale la fila: primero a quien le falta. No se mueve al marcar. */
   let order: string[] = []
   let unfolded = false
-  /** A quién se está cambiando, hasta que la cuenta contesta. */
-  let pending: string | null = null
   let select: PlaySelect | null = null
   /** Los que la tenían hecha en el último pintado: a los nuevos les salta la cara. */
   let before: Set<string> | null = null
 
   const now = (): Now | null => {
     const box = document.querySelector<HTMLElement>('.qd[data-qdone]')
-    const all = characters()
-    const active = activeCharacter(all)
-    if (!box || !all || !active) return null
+    const player = playerNow(storage, characters())
+    if (!box || !player) return null
     const mark = parseQuestMark(box.dataset.qdone!)
     if (mark.ids.length === 0) return null
-    const picked = pickedTeam(storage, all)
-    const mates = onServer(all.list, active.server)
+    const { active, mates } = player
     return {
+      ...player,
       box,
       mark,
       quest: document.querySelector('.qhead__title')?.textContent ?? '',
-      characters: all,
-      active,
-      team: picked,
-      mates,
-      missing: (picked ? mates : [active]).filter((c) => !team.did(c, mark)),
+      missing: (player.team ? mates : [active]).filter((c) => !team.did(c, mark)),
     }
   }
 
-  const keyOf = ({ team: server, active }: Now) => (server ? teamKey(server) : active.id)
   const names = (list: Character[]) => list.map((c) => c.name)
 
   const change = (at: Now, targets: Target[]) =>
@@ -133,39 +114,7 @@ export function guideWho(
   }
 
   // ---------- elegir ----------
-  const pick = (key: string) => {
-    const at = now()
-    if (!at || pending || key === keyOf(at)) return
-    const server = key.startsWith('*') ? key.slice(1) : null
-    // El equipo de otro servidor trae a la web al último de ellos con el que se jugó.
-    const there = server ? onServer(at.characters.list, server) : []
-    const next = !server
-      ? key
-      : server === at.active.server
-        ? at.active.id
-        : (readRecent(storage).find((id) => there.some((c) => c.id === id)) ?? there[0]?.id)
-    if (!next) return
-    if (next === at.active.id) {
-      noteRecent(storage, key, keyOf(at))
-      return paint()
-    }
-    pending = key
-    paint()
-    const done = () => {
-      pending = null
-      // El equipo se apunta con el cambio ya hecho: si falla, se sigue como se estaba.
-      if (server && characters()?.active === next) noteRecent(storage, key, next)
-      paint()
-    }
-    const event = new CustomEvent(PICK_CHARACTER_EVENT, {
-      detail: { id: next, done },
-      cancelable: true,
-    })
-    // Lo cambia el menú de la cuenta, que es quien sincroniza; sin él, la sesión caducó.
-    if (!window.dispatchEvent(event)) return
-    done()
-    showToast(s.unpicked)
-  }
+  const picker = playPicker(storage, characters, () => paint())
 
   const open = (opener: HTMLElement) => {
     if (select) return
@@ -178,18 +127,18 @@ export function guideWho(
         const on = at.missing.length === 0
         return {
           characters: at.characters,
-          pick: pending ?? keyOf(at),
-          busy: pending !== null,
+          pick: picker.pending ?? playerKey(at),
+          busy: picker.pending !== null,
           done: (c) => team.did(c, at.mark),
           foot: {
             text: at.team ? teamText(at) : (on ? s.doneWith : s.markWith)(at.active.name),
             on,
             // Hecha ya al llegar: para quitarla se toca a cada uno.
-            off: pending !== null || (at.team !== null && on && batch.length === 0),
+            off: picker.pending !== null || (at.team !== null && on && batch.length === 0),
           },
         }
       },
-      pick,
+      pick: picker.pick,
       // El mismo botón del final: lo que hace con cada elección se decide en un solo sitio.
       mark: () => now()?.box.querySelector<HTMLButtonElement>('.qd__btn--on')?.click(),
       closed: () => {
@@ -199,24 +148,8 @@ export function guideWho(
     })
   }
 
-  const opener = (className: string) => {
-    const button = makeButton(className)
-    button.setAttribute('aria-haspopup', 'dialog')
-    button.setAttribute('aria-expanded', 'false')
-    button.addEventListener('click', () => open(button))
-    return button
-  }
-
   // ---------- pintar ----------
-  /** Una cara con su aro: verde si la hizo, y salta si la acaba de hacer. */
-  const head = (c: Character, at: Now, fresh: string[]) => {
-    const wrap = make('span', 'play-now__h')
-    wrap.toggleAttribute('data-done', team.did(c, at.mark))
-    wrap.toggleAttribute('data-you', !at.team && c === at.active)
-    stamp(wrap, c, fresh)
-    wrap.append(face(c))
-    return wrap
-  }
+  /** Verde si la hizo, y salta si la acaba de hacer. */
   const stamp = (el: HTMLElement, c: Character, fresh: string[]) => {
     const turn = fresh.indexOf(c.id)
     el.toggleAttribute('data-fresh', turn >= 0)
@@ -228,55 +161,33 @@ export function guideWho(
     if (!acts) return
     let button = acts.querySelector<HTMLButtonElement>('.play-now')
     if (!button) {
-      button = opener('play-now')
+      button = playOpener('play-now', open)
       acts.append(button)
     }
-    const { active, mates, missing } = at
+    const { active, missing } = at
     const on = missing.length === 0
-    const few = mates.length <= FEW
-    const pool = !at.team ? mates : on ? mates : missing
-    const heads = few
-      ? mates
-      : at.team
-        ? pool.slice(0, HEAD_TEAM)
-        : [active, ...mates.filter((c) => c !== active)].slice(0, HEAD_ONE)
-    const faces = make('span', 'play-now__f')
-    // Las caras se montan a propósito.
-    faces.dataset.layoutLintIgnore = ''
-    faces.append(...heads.map((c) => head(c, at, fresh)))
-    const rest = few ? 0 : pool.length - heads.length
-    if (rest > 0) faces.append(make('span', 'play-now__more', teamStrings.more(rest)))
-
-    const text = make('span', 'play-now__t')
     const state = on ? s.done : s.undone
-    if (at.team) {
-      text.append(
-        make('b', '', on ? s.allDone : s.missing(names(missing))),
-        make('small', '', at.team),
-      )
-    } else {
-      const where = make('small', '', active.server ? `${active.server}, ` : '')
-      where.append(on ? make('em', '', state) : state)
-      text.append(make('b', '', s.playing(active.name)), where)
-    }
-    button.toggleAttribute('data-all', on && at.team !== null)
-    button.setAttribute(
-      'aria-label',
-      s.openLabel(
+    const where = document.createDocumentFragment()
+    where.append(active.server ? `${active.server}, ` : '', on ? make('em', '', state) : state)
+    paintPlayNow(button, at, {
+      done: (c) => team.did(c, at.mark),
+      missing,
+      main: !at.team ? s.playing(active.name) : on ? s.allDone : s.missing(names(missing)),
+      note: at.team ?? where,
+      label: s.openLabel(
         at.team ? s.team : active.name,
         active.server,
         at.team && !on ? s.missing(names(missing)).toLowerCase() : state,
       ),
-    )
-    button.replaceChildren(faces, text)
-    button.insertAdjacentHTML('beforeend', CHEVRON)
+      stamp: (wrap, c) => stamp(wrap, c, fresh),
+    })
   }
 
   const paintEnd = (at: Now, fresh: string[]) => {
     const { box, mates, active } = at
     let row = box.querySelector<HTMLElement>(':scope > .tm-row')
     if (!row) {
-      const button = opener('play-change')
+      const button = playOpener('play-change', open)
       button.textContent = s.change
       row = make('div', 'tm-row')
       const label = make('span', 'tm-row__lbl')
@@ -374,7 +285,7 @@ export function guideWho(
       return
     }
     const { team: server, mates, mark } = at
-    const key = `${location.pathname}|${keyOf(at)}`
+    const key = `${location.pathname}|${playerKey(at)}`
     const done = mates.filter((c) => team.did(c, mark)).map((c) => c.id)
     if (key !== shown) {
       shown = key

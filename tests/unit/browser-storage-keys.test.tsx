@@ -22,7 +22,8 @@ import { applyPremium } from '@/components/theme-picker/picker-ui'
 import { NoticeClose } from '@/components/home/NoticeClose'
 import { recalledEmail, rememberEmail } from '@/components/members/entrar/pending-email'
 import { BOARD_WAY_BACK_KEY } from '@/lib/browser-storage/board-keys'
-import { NOTICE_CLOSED_KEY } from '@/lib/browser-storage/keys'
+import { METALOGROS_BAND_KEY, NOTICE_CLOSED_KEY } from '@/lib/browser-storage/keys'
+import { sessionStore, writeText } from '@/lib/browser-storage/storage'
 import { readCharacters, writeCharacters } from '@/lib/checklists/progress/character'
 import { noteRecent, readRecent } from '@/lib/checklists/progress/character-list'
 import { pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
@@ -407,6 +408,15 @@ describe('los intercambios de almas', () => {
     const latest = { id: 'e1', trade: 't1', kind: 'accept', name: 'Bruma', head: null, body: null }
     mount(<TradeNotice latest={latest} />)
     expect(all()).toEqual({ 'ta-web:tablero-intercambios-aviso': 'e1' })
+  })
+})
+
+describe('los metalogros', () => {
+  it('ta-web:metalogros-nivel, en la sesión: el nivel elegido, para volver de un logro con él', () => {
+    // El marcado entero del buscador, en metalogros-island.test.tsx.
+    writeText(sessionStore(), METALOGROS_BAND_KEY, '51-100')
+    expect(sessionStorage.getItem('ta-web:metalogros-nivel')).toBe('51-100')
+    expect(all()).toEqual({})
   })
 })
 
