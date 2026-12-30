@@ -2,9 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 
-import { localStore, safeStorage } from '@/lib/browser-storage/storage'
-import { readCharacters } from '@/lib/checklists/progress/character'
-
 import { useMinimize } from './minimize'
 import type { OverlayKind } from './open-window'
 import {
@@ -22,27 +19,20 @@ import {
   type ChecklistStep,
   type OverlayPosition,
 } from './read-checklist'
-import { guideUrl, trailOf, useGuideStack, type OpenedGuide } from './guide-stack'
-import { OverlayWindow } from './OverlayWindow'
-import { loadQuestGuide, savedStep, saveStep, type OverlayGuide } from './read-guide'
+import { useDetour } from './detour'
+import { ADVANCE_MS, QuestDots, QuestGuide } from './quest-parts'
 import { useSearchPanel } from './SearchPanel'
 import { overlaySearchStrings as f } from './search-strings'
 import { useOverlaySettings } from './settings'
 import { checklistOverlayStrings as c, overlayStrings as s } from './strings'
 import {
   Chevron,
-  StepText,
   useArrowKeys,
   useSettingsPanel,
   useWindowTools,
   WindowLayers,
   type OnBig,
 } from './window-parts'
-
-/** Lo que tarda en pasar a la siguiente después de «Hecha»: se ve el ✓ antes de cambiar. */
-const ADVANCE_MS = 350
-
-type GuideLoad = OverlayGuide | 'loading' | 'error'
 
 /** El ✓ de una misión en la página: la ventana marca con él, como si se pulsara allí. */
 const pageHit = (n: number, id: string) =>
@@ -61,55 +51,6 @@ const questIndex = (at: OverlayPosition) => (typeof at.quest === 'number' ? at.q
 
 const questAt = (step: ChecklistStep | undefined, at: OverlayPosition) =>
   step?.quests[questIndex(at)]
-
-/** El personaje con el que se juega ahora; vacío sin personajes. */
-const playing = () => readCharacters(safeStorage)?.active ?? ''
-
-const detourIO = {
-  load: (slug: string) => loadQuestGuide(guideUrl(slug)),
-  saved: (slug: string, total: number) => savedStep(localStore, slug, playing(), total),
-  save: (slug: string, step: number) => saveStep(localStore, slug, playing(), step),
-}
-
-/**
- * Las guías buscadas encima de la checklist (encima-buscar): la ventana de una guía, con
- * «Volver a la checklist» arriba. La checklist se queda debajo, en su paso y su misión; «Anterior»
- * en el primer paso de la primera también vuelve a ella.
- */
-function useDetour(win: Window, kind: OverlayKind) {
-  const stack = useGuideStack(detourIO)
-  const { place, shown, step } = stack
-  const close = () => stack.reset(null)
-  const onOpen = (guide: OpenedGuide) =>
-    stack.open(guide, { failed: s.openFailed, noSteps: s.noSteps })
-  const search = {
-    current: shown?.slug ?? '',
-    trail: trailOf(place),
-    hint: f.checklistHint,
-    onOpen,
-  }
-  const layer = shown && (
-    <OverlayWindow
-      win={win}
-      kind={kind}
-      key={shown.slug}
-      title={shown.title}
-      guide={shown.guide}
-      step={step}
-      own={false}
-      first={false}
-      onGo={(to) => (to < 0 && !stack.back() ? close() : stack.go(to))}
-      onNext={() => {
-        const next = shown.guide.next
-        if (!next) return Promise.resolve(s.nextFailed)
-        return stack.open(next, { failed: s.nextFailed, noSteps: s.nextNoSteps })
-      }}
-      search={search}
-      returnTo={{ label: f.returnTo, onReturn: close }}
-    />
-  )
-  return { search, layer }
-}
 
 /**
  * La checklist y la posición de la ventana, y lo que hace con la página: la vuelve a leer cada
@@ -290,22 +231,6 @@ function StepWait({ step, win }: { step: ChecklistStep; win: Window }) {
   )
 }
 
-/** La guía de cada misión, pedida una vez mientras la ventana está abierta. */
-function useQuestGuide(href: string | null): GuideLoad | null {
-  const [guides, setGuides] = useState<Record<string, GuideLoad>>({})
-  const asked = useRef(new Set<string>())
-  // Sincroniza con la red: pide la página de la guía de la misión, una vez por ventana.
-  useEffect(() => {
-    if (!href || asked.current.has(href)) return
-    asked.current.add(href)
-    loadQuestGuide(href).then(
-      (read) => setGuides((all) => ({ ...all, [href]: read })),
-      () => setGuides((all) => ({ ...all, [href]: 'error' })),
-    )
-  }, [href])
-  return href ? (guides[href] ?? 'loading') : null
-}
-
 function MainButton({
   step,
   quest,
@@ -341,48 +266,6 @@ function MainButton({
     >
       {label}
     </button>
-  )
-}
-
-function QuestGuide({ quest, onBig }: { quest: ChecklistQuest; onBig: OnBig }) {
-  const guide = useQuestGuide(quest.href)
-  if (!quest.href) return <p className="ovm__wait">{c.noGuide}</p>
-  return (
-    <div className="ovm__guide">
-      <p className="ovm__gk">
-        {c.guide} · <a href={quest.href}>{c.openGuide}</a>
-      </p>
-      {guide === 'loading' ? (
-        <p className="ovm__wait">{c.loading}</p>
-      ) : guide === 'error' || !guide?.steps.length ? (
-        <p className="ovm__wait">{c.guideFailed}</p>
-      ) : (
-        <>
-          {guide.needs.length > 0 && (
-            <div className="ovm__needs">
-              <h3>{c.questNeeds}</h3>
-              <ul role="list">
-                {guide.needs.map((row, index) => (
-                  <li key={index} className="copyhost" dangerouslySetInnerHTML={{ __html: row }} />
-                ))}
-              </ul>
-            </div>
-          )}
-          <ol className="ovg" role="list">
-            {guide.steps.map((one, index) => (
-              <li key={index} className="ovg__step">
-                <span className="ovg__n" aria-hidden="true">
-                  {index + 1}
-                </span>
-                <div className="ovg__body">
-                  <StepText step={one} onBig={onBig} />
-                </div>
-              </li>
-            ))}
-          </ol>
-        </>
-      )}
-    </div>
   )
 }
 
@@ -469,7 +352,7 @@ function QuestCard({
           ))}
         </div>
       )}
-      <QuestGuide quest={quest} onBig={onBig} />
+      <QuestGuide href={quest.href} onBig={onBig} />
     </section>
   )
 }
@@ -493,7 +376,7 @@ export function ChecklistWindow({
   const { after } = useOverlaySettings()
   const checklist = useChecklist(tools.say, after === 'stay')
   const settings = useSettingsPanel(win, true)
-  const detour = useDetour(win, kind)
+  const detour = useDetour(win, kind, { hint: f.checklistHint, returnTo: f.returnTo })
   const finder = useSearchPanel(win, detour.search)
   const minimize = useMinimize(win)
   const covered = settings.isOpen || finder.isOpen || Boolean(detour.layer)
@@ -575,20 +458,16 @@ export function ChecklistWindow({
           <StepWait step={step} win={win} />
         ) : step.quests.length > 0 ? (
           <>
-            <ol className="ovm__dots" role="list" aria-label={c.dots}>
-              {step.quests.map((one, i) => (
-                <li key={one.id}>
-                  <button
-                    type="button"
-                    className="ovm__dot"
-                    data-done={one.state === 'done' ? '' : undefined}
-                    aria-current={i === index ? 'step' : undefined}
-                    aria-label={c.dot(one.name, one.state === 'done')}
-                    onClick={() => checklist.go({ step: at.step, quest: i })}
-                  />
-                </li>
-              ))}
-            </ol>
+            <QuestDots
+              label={c.dots}
+              quests={step.quests.map(({ id, name, state }) => ({
+                id,
+                name,
+                done: state === 'done',
+              }))}
+              current={index}
+              onGo={(to) => checklist.go({ step: at.step, quest: to })}
+            />
             {quest && (
               <QuestCard
                 key={`${step.n}:${quest.id}`}
