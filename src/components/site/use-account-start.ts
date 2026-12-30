@@ -1,9 +1,8 @@
 import { type ReactNode, useEffect } from 'react'
 
-import { localStore, safeStorage } from '@/lib/browser-storage/storage'
+import { safeStorage } from '@/lib/browser-storage/storage'
 import { type Characters, readCharacters } from '@/lib/checklists/progress/character'
 import { hasOfflineState } from '@/lib/offline/device'
-import { joinWhenApart } from '@/lib/progress-sync/when-apart'
 import { whenFound } from '@/lib/site/when-found'
 
 import { isPremium, type Member } from './account-member'
@@ -11,9 +10,8 @@ import { isPremium, type Member } from './account-member'
 /** Lo que esperan los avisos en vivo tras cargar la página. */
 const LIVE_WAIT_MS = 3000
 
-/** Lo que pintan las misiones hechas (quest-done-island.ts) y, de eso, lo de «Mi equipo». */
+/** Las misiones hechas que pintan lo de «Mi equipo» (team-island.ts). */
 const TEAM = '.qd[data-qdone], li.lq__item[data-q]'
-const QUESTS = `${TEAM}, li.row[data-q], .dcard-cell[data-q], .mt-who`
 
 /**
  * Lo que arranca una sesión en cualquier página, cada cosa en su trozo: la sincronización, las
@@ -39,23 +37,19 @@ export function useAccountStart(
     }
   }, [member, setOverlay, setCharacters])
 
-  // Premium: las checklists se comparten. Sigue el progreso guardado en el navegador, un sistema fuera
-  // de React, para juntar lo que cada una guardó aparte.
-  useEffect(() => {
-    const storage = isPremium(member) && localStore()
-    if (storage) return joinWhenApart(storage)
-  }, [member])
-
-  // Premium: las misiones se marcan como hechas en toda la web (QUEST-1..3). Las islas solo
-  // bajan aquí, con sesión Premium y en una página que tenga misiones: a los demás no les cuesta nada.
+  // Premium: lo suyo de cada página, un sistema fuera de React, solo baja con sesión Premium
+  // (premium-start.ts): a los demás no les cuesta nada.
   useEffect(() => {
     if (!isPremium(member)) return
-    // PREM-8: apunta lo último que toca el personaje, para «Seguir donde ibas».
-    void import('@/components/game/resume-island').then((m) => m.startResume())
-    return whenFound(
-      QUESTS,
-      () => void import('@/components/game/quest-done-island').then((m) => m.startQuestDone()),
-    )
+    let stop: (() => void) | undefined
+    let alive = true
+    void import('./premium-start').then((m) => {
+      if (alive) stop = m.startPremium()
+    })
+    return () => {
+      alive = false
+      stop?.()
+    }
   }, [member])
 
   // «Mi equipo» (PREM-9): lo que hicieron tus otros personajes. Con uno solo no hay nada que pintar.

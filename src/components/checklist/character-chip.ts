@@ -5,10 +5,8 @@ import type { Character, Characters } from '@/lib/checklists/progress/character'
 import { characterGroups, hasSearch, readRecent } from '@/lib/checklists/progress/character-list'
 import { characterListStrings as ls } from '@/lib/checklists/progress/character-list-strings'
 
+import { characterStrings as s } from './character-strings'
 import { safeStorage } from './progress-shared'
-import { progressStrings } from './progress-strings'
-
-const s = progressStrings.character
 
 const LOCK =
   '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>'

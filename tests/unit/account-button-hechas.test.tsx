@@ -14,7 +14,8 @@ vi.mock('@/components/game/team-island', () => ({ startTeam: vi.fn() }))
 vi.mock('@/lib/progress-sync/start', () => ({ startProgressSync: vi.fn() }))
 // Los trozos de Premium que esta prueba no mira: sin esto, llegaban al acabar y la rompían.
 vi.mock('@/lib/offline/start', () => ({ startOffline: vi.fn() }))
-vi.mock('@/components/game/resume-island', () => ({ startResume: vi.fn() }))
+const startResume = vi.hoisted(() => vi.fn())
+vi.mock('@/components/game/resume-island', () => ({ startResume }))
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const member = (plan: 'free' | 'premium' | 'lapsed') => ({
@@ -43,18 +44,21 @@ async function mount(plan: 'free' | 'premium' | 'lapsed', page = GUIDE) {
   root = createRoot(host)
   await act(async () => root.render(<AccountButton member={member(plan)} />))
   await act(async () => {})
+  // Lo de Premium (premium-start.ts) baja aparte: hasta que arranca, no hay nada que mirar.
+  if (plan === 'premium') await vi.waitFor(() => expect(startResume).toHaveBeenCalled())
 }
 
 afterEach(async () => {
   await act(async () => root?.unmount())
   vi.unstubAllGlobals()
+  startResume.mockReset()
   startQuestDone.mockReset()
 })
 
 describe('la isla de misiones hechas', () => {
   it('con Premium, la arranca', async () => {
     await mount('premium')
-    expect(startQuestDone).toHaveBeenCalledTimes(1)
+    await vi.waitFor(() => expect(startQuestDone).toHaveBeenCalledTimes(1))
   })
 
   it('con cuenta gratis o Premium terminado, no la pide', async () => {
