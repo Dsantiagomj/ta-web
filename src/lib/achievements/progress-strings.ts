@@ -57,6 +57,17 @@ export const achievementProgressStrings = {
   zoneRow: (done: number, total: number) =>
     done === total ? 'Completa' : `${done} de ${total} completos`,
 
+  /** La misma línea con lo hecho escondido. */
+  zoneLeft: (left: number, total: number) =>
+    `${left === 1 ? 'Falta 1' : `Faltan ${left}`} de ${total} logros`,
+
+  // ---------- «Ocultar los hechos» ----------
+  hideDone: 'Ocultar los hechos',
+  /** No queda ninguno a la vista en la zona abierta. */
+  allHidden: 'Todo lo de aquí está hecho.',
+  /** Tampoco entre los que deja el nivel o el buscador. */
+  hiddenHere: 'Los que salen con ese filtro ya están hechos.',
+
   // ---------- un logro ----------
   /** El aviso del que pide algo más que misiones: con todas hechas no se sabe si está completo. */
   toastDone: (name: string, who?: string) =>

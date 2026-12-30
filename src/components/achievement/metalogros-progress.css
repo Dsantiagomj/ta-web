@@ -143,6 +143,21 @@ html[data-premium] .wm-goal:has(> a[data-logro]) {
   color: var(--color-success);
 }
 
+/* ---------- «Ocultar los hechos» (metalogros-hide.ts) ---------- */
+.wm-pin[data-gone] {
+  opacity: 0.25;
+}
+/* La línea de la zona pasa a decir lo que falta; con un nivel elegido, también cuántos hay en él. */
+.wm[data-hiding]:has(.wm__find [value='']:checked) .wm-row[data-started] small:has(> .wm-row__m) {
+  display: none;
+}
+.wm-zone .hd {
+  margin: 0 0.75rem 0.5rem;
+}
+.wm-zone .hd-none {
+  padding: 0.5rem 0.75rem;
+}
+
 /* Los colores forzados quitan los fondos: la barra y la marca se dibujan con los del sistema. */
 @media (forced-colors: active) {
   .mt-bar {

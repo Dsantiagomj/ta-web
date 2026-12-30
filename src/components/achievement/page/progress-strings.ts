@@ -6,6 +6,9 @@ export const achievementProgressStrings = {
   // ---------- sobre la lista ----------
   markAll: 'Marcar todas',
   allDone: 'Todas hechas',
+  hideDone: 'Ocultar las hechas',
+  /** Con lo hecho escondido y todas hechas. */
+  allHidden: 'Ya no queda ninguna por hacer.',
 
   // ---------- la cabecera ----------
   begin: 'Empezar',

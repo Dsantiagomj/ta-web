@@ -212,8 +212,68 @@ afterEach(() => {
   stop?.()
   stop = undefined
   for (const observer of observers.splice(0)) observer.disconnect()
+  // Una prueba sigue un enlace del mapa: su ancla no pasa a la siguiente.
+  history.replaceState(null, '', location.pathname)
   vi.unstubAllGlobals()
   document.body.innerHTML = ''
+})
+
+describe('«Ocultar las hechas»', () => {
+  const toggle = () => $<HTMLButtonElement>('.hd')
+  const shown = () =>
+    rows()
+      .filter((row) => !row.hasAttribute('data-gone'))
+      .map((row) => row.querySelector('h3')!.textContent)
+
+  it('apagado se ven todas; encendido, las que faltan, con su número', async () => {
+    seed(1)
+    play([one('lin')])
+    await start()
+    expect(toggle()!.textContent).toBe('Ocultar las hechas')
+    expect(toggle()!.previousElementSibling!.className).toBe('lo__head')
+    expect(shown()).toHaveLength(3)
+    toggle()!.click()
+    expect(shown()).toEqual(['Misión 2', 'Misión 3'])
+    expect(rows().map((row) => row.getAttribute('value'))).toEqual(['1', '2', '3'])
+    // Marcar otra se la lleva; con todas, se dice.
+    circle(2).click()
+    expect(shown()).toEqual(['Misión 3'])
+    expect($('.hd-none')).toBeNull()
+    circle(3).click()
+    expect(shown()).toEqual([])
+    expect(text('.hd-none')).toBe('Ya no queda ninguna por hacer.')
+    toggle()!.click()
+    expect(shown()).toHaveLength(3)
+    expect($('.hd-none')).toBeNull()
+  })
+
+  it('la que se pide desde el mapa se ve aunque esté hecha', async () => {
+    localStorage.setItem('ta-web:ocultar-hechos', '1')
+    seed(1, 2)
+    play([one('lin')])
+    await start()
+    expect(shown()).toEqual(['Misión 3'])
+    $('.lo__map a[href="#mision-1"]')!.click()
+    expect(shown()).toEqual(['Misión 1', 'Misión 3'])
+  })
+
+  it('con vías, cuenta la elegida; con el equipo, las que hicieron todos', async () => {
+    page({ paths: twoPaths })
+    localStorage.setItem('ta-web:ocultar-hechos', '1')
+    seed(1, 2, 3, 5)
+    done = { kairo: [1, 2, 3, 5], sol: [1, 5] }
+    play(TEAM, true)
+    await start()
+    await vi.waitFor(() => expect(shown()).not.toContain('Misión 1'))
+    expect(shown()).toEqual(['Misión 2', 'Misión 3', 'Misión 4'])
+  })
+
+  it('una sola misión no lo lleva', async () => {
+    page({ common: [quest(0, [1])] })
+    play([one('lin')])
+    await start()
+    expect(toggle()).toBeNull()
+  })
 })
 
 describe('un personaje en la página de un logro', () => {

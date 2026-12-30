@@ -1,0 +1,79 @@
+/* «Ocultar lo hecho» (Premium; hide-done.ts). Baja con su isla, nunca con la página. */
+
+.hd {
+  position: relative;
+  display: inline-flex;
+  gap: 0.75rem;
+  align-items: center;
+  width: fit-content;
+  min-height: 2.75rem;
+  color: var(--color-ink);
+  font: 600 1rem / 1.2 var(--font-ui);
+  cursor: pointer;
+}
+.hd::before,
+.hd::after {
+  content: '';
+  border-radius: var(--radius-pill);
+}
+.hd::before {
+  flex: none;
+  width: 3rem;
+  height: 1.75rem;
+  background: var(--color-line);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.hd::after {
+  position: absolute;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-left: 0.25rem;
+  background: var(--color-ink);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+.hd[aria-checked='true']::before {
+  background: var(--color-btn);
+}
+.hd[aria-checked='true']::after {
+  background: var(--color-btn-ink);
+  transform: translateX(1.25rem);
+}
+/* El personaje de una zona terminada sigue en el mapa, atenuado (metalogros-progress.css). */
+[data-gone]:not(.wm-pin) {
+  display: none !important;
+}
+.hd-none {
+  color: var(--color-ink-2);
+  line-height: 1.5;
+}
+
+/* La lista se funde con la que queda: la página sigue quieta. */
+html:active-view-transition-type(oculta) {
+  view-transition-name: none;
+}
+html:active-view-transition-type(oculta)::view-transition {
+  pointer-events: none;
+}
+html:active-view-transition-type(oculta) .wm__lists {
+  view-transition-name: hd-lists;
+}
+html:active-view-transition-type(oculta) .wm-zone[data-on] {
+  view-transition-name: hd-zone;
+}
+html:active-view-transition-type(oculta) .lo__sec--quests {
+  view-transition-name: hd-quests;
+}
+
+@media (forced-colors: active) {
+  .hd::before {
+    border: 1px solid CanvasText;
+  }
+  .hd::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .hd[aria-checked='true']::before {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}

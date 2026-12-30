@@ -5,7 +5,7 @@
 /* ---------- cada misión: a quién le falta y su círculo ---------- */
 
 .lo-quest:has(> .lo-quest__end) {
-  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  grid-template-columns: var(--number, 1.75rem) minmax(0, 1fr) auto;
 }
 
 .lo-quest__end {
@@ -107,6 +107,11 @@
   flex: none;
 }
 
+/* «Las misiones de Brakmar» no deja sitio en un celular: el botón pasa debajo. */
+.lo__sec--quests:has([data-cities]) .lo__head {
+  flex-wrap: wrap;
+}
+
 .lo__every {
   display: inline-flex;
   gap: 0.75rem;
@@ -138,6 +143,11 @@
   .lo-quest__team:hover {
     background: var(--color-bg);
   }
+}
+
+/* «Ocultar las hechas» (hide-done.ts), con aire hasta la misión por la que se sigue. */
+.lo .hd {
+  margin-bottom: 0.5rem;
 }
 
 /* ---------- la cabecera ---------- */

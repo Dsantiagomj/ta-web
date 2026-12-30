@@ -5,7 +5,7 @@
 
 import { smoothUpdate } from '@/components/ui/view-transition'
 import { indexIslandStrings as s } from '@/lib/achievements/index-strings'
-import { openBands, startsIn, type Levels } from '@/lib/achievements/metalogros-levels'
+import { levelsIn, openBands, startsIn } from '@/lib/achievements/metalogros-levels'
 import type { IndexSearchData, IndexSearchResult } from '@/lib/achievements/metalogros-search'
 
 import { METALOGROS_BAND_KEY } from '@/lib/browser-storage/metalogros-keys'
@@ -19,10 +19,7 @@ const MANY = 8
 type Search = typeof import('@/lib/achievements/metalogros-search')
 
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
-const levelsOf = (goal: HTMLElement): Levels | undefined => {
-  const [min, max] = (goal.dataset.levels ?? '').split('-').map(Number)
-  return min ? [min, max!] : undefined
-}
+const levelsOf = (goal: HTMLElement) => levelsIn(goal.dataset.levels)
 const bandName = (band: string) => {
   const [from, to] = band.split('-')
   return s.band(from!, to!)

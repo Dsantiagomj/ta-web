@@ -7,6 +7,7 @@ import { setPlan } from '@/components/almanax/plan-store'
 import { PanelNavClient } from '@/components/admin/panel-nav/PanelNavClient'
 import { ReplyNotice } from '@/components/board/ReplyNotice'
 import { useDraft } from '@/components/board/use-draft'
+import { hideDone } from '@/components/achievement/hide-done'
 import { hasSavedWay } from '@/components/board/saved-way'
 import { forgetWay, saveWay } from '@/components/board/way-back'
 import { TradeNotice } from '@/components/trades/TradeNotice'
@@ -24,7 +25,11 @@ import { NoticeClose } from '@/components/home/NoticeClose'
 import { recalledEmail, rememberEmail } from '@/components/members/entrar/pending-email'
 import { BOARD_WAY_BACK_KEY } from '@/lib/browser-storage/board-keys'
 import { NOTICE_CLOSED_KEY } from '@/lib/browser-storage/keys'
-import { METALOGROS_BAND_KEY, METALOGROS_CITY_KEY } from '@/lib/browser-storage/metalogros-keys'
+import {
+  HIDE_DONE_KEY,
+  METALOGROS_BAND_KEY,
+  METALOGROS_CITY_KEY,
+} from '@/lib/browser-storage/metalogros-keys'
 import { sessionStore, writeText } from '@/lib/browser-storage/storage'
 import { readCharacters, writeCharacters } from '@/lib/checklists/progress/character'
 import { noteRecent, readRecent } from '@/lib/checklists/progress/character-list'
@@ -436,6 +441,17 @@ describe('los metalogros', () => {
     expect(sessionStorage.getItem('ta-web:metalogros-nivel')).toBe('51-100')
     writeText(sessionStore(), METALOGROS_CITY_KEY, 'brakmar')
     expect(sessionStorage.getItem('ta-web:metalogros-ciudad')).toBe('brakmar')
+    expect(all()).toEqual({})
+  })
+})
+
+describe('lo hecho, sin ver', () => {
+  it('ta-web:ocultar-hechos, igual en /metalogros y en cada logro; apagado, nada', () => {
+    const { node } = hideDone('Ocultar los hechos', () => {})
+    node.click()
+    expect(all()).toEqual({ [HIDE_DONE_KEY]: '1' })
+    expect(HIDE_DONE_KEY).toBe('ta-web:ocultar-hechos')
+    node.click()
     expect(all()).toEqual({})
   })
 })
