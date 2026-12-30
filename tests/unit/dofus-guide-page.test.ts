@@ -707,6 +707,68 @@ describe('dofusGuideView: las misiones de cada logro como las escribe Torre', ()
     expect(view.work).toBe('2 misiones en 1 logro')
   })
 
+  it('una fila que enlaza una guía sin misión marca las de su nombre en la página del logro', () => {
+    // «Misión de clase» lleva a la página con la lista de todas; hecha con cualquiera de ellas.
+    const base = data({})
+    const plof = base.achievements.get(100)!
+    const classQuests = [
+      { ...quest(11, 'Yop y hop', 20), dofusId: 1101 },
+      { ...quest(12, 'Nadar en un vaso de agua', 20), dofusId: 1102 },
+    ]
+    const view = dofusGuideView(
+      withRows(
+        [
+          {
+            blockType: 'dofusAchievement',
+            achievement: 100,
+            note: null,
+            pageQuests: false,
+            ownQuests: [
+              { title: 'Misión de clase', guides: [610] },
+              { title: 'Un rayo de sol', guides: [611] },
+            ],
+          },
+        ],
+        {
+          achievements: new Map([
+            [
+              100,
+              {
+                ...plof,
+                quests: [
+                  { name: 'Misión de clase', quests: classQuests },
+                  { name: 'Un rayo de sol', quests: classQuests },
+                ],
+              },
+            ],
+          ]),
+          questGuides: new Map([
+            ...base.questGuides,
+            [610, { id: 610, slug: 'mision-de-clase', title: 'Misión de clase', quest: null }],
+            [
+              611,
+              {
+                id: 611,
+                slug: 'un-rayo-de-sol',
+                title: 'Un rayo de sol',
+                quest: { ...quest(13, 'Un rayo de sol', 20), dofusId: 1103 },
+              },
+            ],
+          ]),
+        },
+      ),
+    )
+    const [classRow, own] = achievementOf(view).quests
+    expect(classRow).toMatchObject({
+      title: 'Misión de clase',
+      href: '/mision-de-clase',
+      questIds: [1101, 1102],
+    })
+    expect(classRow).not.toHaveProperty('allQuests')
+    // La que ya tiene su misión no toma la de la página.
+    expect(own!.questIds).toEqual([1103])
+  })
+
   it('una fila con varios enlaces los guarda todos, cada uno en su trozo del texto', () => {
     const view = dofusGuideView(
       withRows([

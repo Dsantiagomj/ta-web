@@ -7,8 +7,14 @@ import { partQuestRows, questRowsAttr, type PartDoc } from '@/lib/dofus-guides/p
 // countParts, con las misiones de DofusDB de cada fila.
 
 const pages = new Map([
-  [1, [[100], [101, 102]]],
-  [2, [[200]]],
+  [
+    1,
+    [
+      { name: 'Consejo de clase', ids: [100] },
+      { name: 'Misión de clase', ids: [101, 102] },
+    ],
+  ],
+  [2, [{ name: 'Otra', ids: [200] }]],
 ])
 const guides = new Map([
   [10, 300],
@@ -41,6 +47,22 @@ describe('partQuestRows', () => {
     expect(rows([part])).toEqual([[300], [301, 302]])
   })
 
+  it('una fila de Torre sin misión propia es la de su nombre en la página del logro', () => {
+    // «Misión de clase» enlaza la guía con la lista de todas (99, sin misión): vale cualquiera.
+    const part: PartDoc = {
+      blockType: 'dofusAchievement',
+      achievement: 1,
+      pageQuests: false,
+      ownQuests: [
+        { title: 'a', guides: [10] },
+        { title: ' Misión de Clase', guides: [99] },
+        { title: 'Consejo de clase', guides: [11] },
+        { title: 'Sin pareja', guides: [99] },
+      ],
+    }
+    expect(rows([part])).toEqual([[300], [101, 102], [301]])
+  })
+
   it('un metalogro, filas sueltas y una misión: sin el logro que no se ve ni lo que no es misión', () => {
     const parts: PartDoc[] = [
       {
@@ -64,7 +86,7 @@ describe('las misiones que una guía explica juntas', () => {
   const of = (parts: PartDoc[], map: SharedQuests) =>
     partQuestRows(
       parts,
-      () => [[302, 300, 301]],
+      () => [{ name: 'El safari de almas', ids: [302, 300, 301] }],
       (id) => guides.get(id) ?? null,
       map,
     )

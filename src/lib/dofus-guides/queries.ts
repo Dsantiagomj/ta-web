@@ -283,7 +283,10 @@ export async function readDofusQuestRows(payload: Payload): Promise<Map<number, 
   const pageQuests = new Map(
     pages.docs.map((page) => [
       page.id,
-      (page.quests ?? []).map((row) => (row.quests ?? []).flatMap((q) => relationId(q) ?? [])),
+      (page.quests ?? []).map((row) => ({
+        name: row.name ?? '',
+        quests: (row.quests ?? []).flatMap((q) => relationId(q) ?? []),
+      })),
     ]),
   )
   const guideQuest = new Map(
@@ -292,7 +295,12 @@ export async function readDofusQuestRows(payload: Payload): Promise<Map<number, 
       return quest === null ? [] : [[guide.id, quest] as const]
     }),
   )
-  const questIds = [...new Set([...[...pageQuests.values()].flat(2), ...guideQuest.values()])]
+  const questIds = [
+    ...new Set([
+      ...[...pageQuests.values()].flat().flatMap(({ quests }) => quests),
+      ...guideQuest.values(),
+    ]),
+  ]
   const [quests, shared] = await Promise.all([
     questIds.length
       ? payload.find({
@@ -312,7 +320,11 @@ export async function readDofusQuestRows(payload: Payload): Promise<Map<number, 
       doc.id,
       partQuestRows(
         (doc.parts ?? []) as PartDoc[],
-        (id) => pageQuests.get(id)?.map((row) => row.flatMap((q) => dofusId(q) ?? [])) ?? null,
+        (id) =>
+          pageQuests
+            .get(id)
+            ?.map(({ name, quests }) => ({ name, ids: quests.flatMap((q) => dofusId(q) ?? []) })) ??
+          null,
         (id) => dofusId(guideQuest.get(id)),
         shared,
       ),
