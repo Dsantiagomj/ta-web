@@ -80,7 +80,11 @@ export function relaunchSync(storage?: SyncStorage, unsaved?: SyncEntry[]): Sync
 function noteCharacters(storage: SyncStorage, me: unknown, activeId: string | undefined): void {
   const list = charactersOf((me as { profiles?: unknown } | null)?.profiles)
   const active = list.find((c) => c.id === activeId) ?? list[0]
-  writeCharacters(storage, active ? { v: 1, active: active.id, list } : null)
+  const photo = (me as { avatarUploaded?: unknown } | null)?.avatarUploaded === true
+  writeCharacters(
+    storage,
+    active ? { v: 1, active: active.id, list, ...(photo && { photo }) } : null,
+  )
 }
 
 /**

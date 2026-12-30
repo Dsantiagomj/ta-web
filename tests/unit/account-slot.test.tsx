@@ -86,6 +86,19 @@ describe('AccountSlot', () => {
     expect(renderToStaticMarkup(<AccountSlot mode="beta" />)).toBe('')
   })
 
+  // Con el indicio, el <head> marca data-member (mode-script.ts) y el CSS esconde «Entrar».
+  it('si la cuenta no responde o ya no hay sesión, «Entrar» vuelve', async () => {
+    const html = document.documentElement
+    for (const answer of [() => json({}, 500), () => json({ signedIn: false })]) {
+      newPage()
+      html.setAttribute('data-member', '')
+      await mount('on', answer)
+      await vi.waitFor(() => expect(html.hasAttribute('data-member')).toBe(false))
+      expect(signIn()).not.toBeNull()
+      await act(async () => root.unmount())
+    }
+  })
+
   it('pide /api/me una vez, sin caché y con sus cookies', async () => {
     const fetch = await mount('on', () => json({ signedIn: false }))
     expect(fetch).toHaveBeenCalledTimes(1)

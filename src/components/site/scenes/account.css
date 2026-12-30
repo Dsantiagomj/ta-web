@@ -70,6 +70,41 @@
   }
 }
 
+/* Con el indicio de sesión (mode-script.ts), «Entrar» no llega a verse: mientras responde la cuenta,
+   en su sitio va lo mismo que pintará su botón, la cara del personaje activo o el hueco solo. */
+html[data-member] .acct-in {
+  position: relative;
+  visibility: hidden;
+  width: 3.5rem;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  text-indent: 0;
+  font-size: 0;
+}
+
+html[data-member] .acct-in::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  visibility: visible;
+  box-sizing: border-box;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: auto;
+  border: 1px solid var(--color-slot-line);
+  border-radius: 50%;
+  background: var(--acct-face, none) center / contain no-repeat var(--color-slot);
+  mask: none;
+}
+
+html[data-premium] .acct-in::before {
+  box-shadow:
+    0 0 0 2px var(--color-bar),
+    0 0 0 0.25rem var(--color-accent-2);
+}
+
 .acct {
   flex: none;
   height: 100%;
@@ -160,7 +195,8 @@
 }
 
 /* Con sesión, «Apariencia» vive en el menú de la cuenta: el engranaje de la cabecera se esconde. */
-.site-hdr__act:has(.acct) .tp {
+.site-hdr__act:has(.acct) .tp,
+html[data-member] .site-hdr__act:has(.acct-in) .tp {
   display: none;
 }
 
@@ -1088,7 +1124,8 @@
     max-height: calc(100dvh - 3.5rem);
   }
 
-  .acct-btn {
+  .acct-btn,
+  html[data-member] .acct-in {
     width: 2.75rem;
   }
 

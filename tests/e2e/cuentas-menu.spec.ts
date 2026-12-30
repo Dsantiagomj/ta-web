@@ -122,6 +122,51 @@ test('la escena de la cuenta y las de las secciones se turnan, y se cierra como 
   await context.close()
 })
 
+for (const width of [1440, 390]) {
+  test(`a ${width}px, al cambiar de página tu cara está desde el principio, nunca «Entrar»`, async ({
+    playwright,
+    browser,
+  }) => {
+    const { context, page } = await signedInBrowser(playwright, browser)
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    await expect(trigger(page)).toBeVisible()
+    const face = await trigger(page).locator('.acct-av').boundingBox()
+    const head = await trigger(page).locator('img').getAttribute('src')
+
+    // La cuenta tarda en responder: es lo que se ve mientras tanto.
+    let answer = () => {}
+    const waiting = new Promise<void>((resolve) => (answer = resolve))
+    await page.route('**/api/me', async (route) => {
+      await waiting
+      await route.continue()
+    })
+    await page.goto('/checklists')
+    await expect(page.getByRole('link', { name: 'Entrar', exact: true })).toBeHidden()
+    await expect(page.getByRole('button', { name: /^Apariencia: / })).toBeHidden()
+    const place = page.locator('.acct-in')
+    expect(
+      await place.evaluate((el) => getComputedStyle(el, '::before').backgroundImage),
+    ).toContain(head)
+    // Justo donde estará el botón: al llegar no se mueve nada.
+    const box = (await place.boundingBox())!
+    expect(box.x + box.width / 2).toBeCloseTo(face!.x + face!.width / 2, 0)
+    expect(box.y + box.height / 2).toBeCloseTo(face!.y + face!.height / 2, 0)
+
+    answer()
+    await expect(trigger(page)).toBeVisible()
+    await context.close()
+  })
+}
+
+test('si la cuenta no responde, «Entrar» vuelve a la cabecera', async ({ playwright, browser }) => {
+  const { context, page } = await signedInBrowser(playwright, browser)
+  await page.route('**/api/me', (route) => route.fulfill({ status: 500, body: '{}' }))
+  await page.goto('/')
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Entrar' })).toBeVisible()
+  await context.close()
+})
+
 test('sin sesión, el engranaje sigue en la cabecera', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('button', { name: /^Apariencia: / })).toBeVisible()

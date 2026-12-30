@@ -31,6 +31,8 @@ export interface Characters {
   /** El personaje cuyo progreso tiene este navegador. */
   active: string
   list: Character[]
+  /** La cuenta lleva una imagen subida: la cabecera no pinta la cara del activo mientras espera. */
+  photo?: true
 }
 
 const text = (value: unknown) => (typeof value === 'string' ? value : null)
@@ -58,10 +60,10 @@ const charactersKey: StoredKey<Characters | null> = {
   name: CHARACTER_KEY,
   parse: jsonText((raw) => {
     if (typeof raw !== 'object' || raw === null) return null
-    const { active, list } = raw as Record<string, unknown>
+    const { active, list, photo } = raw as Record<string, unknown>
     const characters = charactersOf(list)
     if (typeof active !== 'string' || !characters.some((c) => c.id === active)) return null
-    return { v: 1, active, list: characters }
+    return { v: 1, active, list: characters, ...(photo === true && { photo }) }
   }),
   text: JSON.stringify,
 }

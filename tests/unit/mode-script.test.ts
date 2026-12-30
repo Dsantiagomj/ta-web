@@ -24,6 +24,11 @@ function run(page: Page) {
         attributes[name] = value
       },
       getAttribute: (name: string) => attributes[name] ?? null,
+      style: {
+        setProperty: (name: string, value: string) => {
+          attributes[name] = value
+        },
+      },
     },
   }
   const query = {
@@ -98,6 +103,37 @@ describe('modeScript', () => {
     for (const other of [null, '{', '{"list":[{"id":"a"}]}']) {
       expect(team('ta-premium=1', other), String(other)).toBeUndefined()
     }
+  })
+
+  it('con sesión deja en la barra la cara del personaje activo antes de que responda la cuenta', () => {
+    const face = (cookie: string, characters: string | null) =>
+      run({ cookie, stored: null, characters }).attributes['--acct-face']
+    const head = (name: string) => `/img/game/cabezas/${name}.webp`
+    const saved = (more = {}) =>
+      JSON.stringify({
+        v: 1,
+        active: 'b',
+        list: [
+          { id: 'a', head: head('sram-hombre') },
+          { id: 'b', head: head('ocra-mujer') },
+        ],
+        ...more,
+      })
+    expect(face('ta-member=1', saved())).toBe(`url(${head('ocra-mujer')})`)
+    expect(face('ta-premium=1', saved())).toBe(`url(${head('ocra-mujer')})`)
+    // Sin sesión, con una imagen subida, sin clase o con algo que no es una cabeza, el hueco solo.
+    expect(face('', saved())).toBeUndefined()
+    expect(face('ta-member=1', saved({ photo: true }))).toBeUndefined()
+    for (const other of [
+      null,
+      head('../x'),
+      'https://otro.sitio/a.webp',
+      `${head('a')}) , url(b`,
+    ]) {
+      const list = [{ id: 'b', head: other }]
+      expect(face('ta-member=1', saved({ list })), String(other)).toBeUndefined()
+    }
+    expect(face('ta-member=1', '{')).toBeUndefined()
   })
 
   it('marca que hay JavaScript antes del primer pintado (data-js), para la bolsa de la guía', () => {
