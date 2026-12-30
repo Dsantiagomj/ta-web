@@ -16,12 +16,12 @@ export const SHARED_FOR_ALL_UNTIL = Date.UTC(2026, 11, 30, 22)
 
 /**
  * Si lo que una checklist quitó en `off` sigue quitado en ella, con la compartida marcada en `at`. Lo que
- * quitó antes de su último Premium ya no cuenta. Sin Premium después de la fecha de corte cuenta todo,
- * también lo quitado entre el release y esa hora; un milisegundo de diferencia es lo que deja juntarla
- * (join.ts), no alguien que la quitó.
+ * quitó antes de su último Premium ya no cuenta. Sin Premium después de la hora de corte cuenta todo,
+ * también lo quitado entre el release y esa hora. Un milisegundo de diferencia es lo que deja juntarla
+ * (join.ts), no alguien que la quitó: si la juntó otro aparato que aún se creía con Premium, sigue hecha.
  */
 export const staysOff = (off: number, at: number, until: number): boolean =>
-  off >= at && (off > until || (until <= SHARED_FOR_ALL_UNTIL && off > at + 1))
+  off > at + 1 && (off > until || until <= SHARED_FOR_ALL_UNTIL)
 
 export const sharedUntil = (): number =>
   document.documentElement.hasAttribute('data-premium')

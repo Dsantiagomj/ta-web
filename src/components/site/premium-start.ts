@@ -1,5 +1,6 @@
 import { startResume } from '@/components/game/resume-island'
-import { localStore } from '@/lib/browser-storage/storage'
+import { SHARED_UNTIL_KEY } from '@/lib/browser-storage/keys'
+import { localStore, removeKey } from '@/lib/browser-storage/storage'
 import { joinWhenApart } from '@/lib/progress-sync/when-apart'
 import { whenFound } from '@/lib/site/when-found'
 
@@ -17,6 +18,8 @@ const DOFUS = '.dwho, .dgal__cell, [data-dofus] .dbar--quest'
 export function startPremium(): () => void {
   startResume()
   const storage = localStore()
+  // Hay Premium otra vez: la fecha en que se acabó ya no vale. También la quita `applyPremium`, a la vez.
+  if (storage) removeKey(storage, SHARED_UNTIL_KEY)
   const stops = [
     whenFound(
       QUESTS,

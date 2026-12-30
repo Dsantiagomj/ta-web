@@ -1,14 +1,18 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { PROGRESS_EVENT, PROGRESS_KEY } from '@/lib/browser-storage/keys'
+import { PROGRESS_EVENT, PROGRESS_KEY, SHARED_UNTIL_KEY } from '@/lib/browser-storage/keys'
 import { emptyGone, emptyProgress, type Progress } from '@/lib/checklists/progress/store'
 import { joinWhenApart } from '@/lib/progress-sync/when-apart'
 
 // El motor que junta lo guardado aparte (join.ts) solo baja si hay algo que juntar.
 
-const { joinApart } = vi.hoisted(() => ({ joinApart: vi.fn() }))
+const { joinApart, sync } = vi.hoisted(() => ({
+  joinApart: vi.fn(),
+  sync: { flush: vi.fn(async () => {}), pull: vi.fn(async () => {}) },
+}))
 vi.mock('@/lib/progress-sync/join', () => ({ joinApart }))
+vi.mock('@/lib/progress-sync/start', () => ({ activeSync: () => sync }))
 
 const done = { o: 'done' as const, at: 1 }
 const save = (progress: Partial<Progress>) =>
@@ -16,6 +20,7 @@ const save = (progress: Partial<Progress>) =>
 /** Cuántas veces se pidió juntar, con lo que baja por `import()` ya resuelto. */
 const joins = async () => {
   await vi.dynamicImportSettled()
+  await new Promise((resolve) => setTimeout(resolve))
   return joinApart.mock.calls.length
 }
 
@@ -23,7 +28,7 @@ let stop: () => void
 const start = () => {
   stop = joinWhenApart(localStorage)
 }
-beforeEach(() => joinApart.mockClear())
+beforeEach(() => void vi.clearAllMocks())
 afterEach(() => {
   stop()
   localStorage.clear()
@@ -62,6 +67,27 @@ describe('joinWhenApart', () => {
       expect(await joins()).toBe(1)
     },
   )
+
+  it('antes de juntar manda lo suyo y trae lo de los demás aparatos', async () => {
+    save({ quests: { '7:10': done } })
+    start()
+    expect(await joins()).toBe(1)
+    const order = [sync.flush, sync.pull, joinApart].map((f) => f.mock.invocationCallOrder[0]!)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+  })
+
+  it('si otra pestaña ya sabe que Premium se acabó, no junta', async () => {
+    save({ quests: { '7:10': done } })
+    localStorage.setItem(SHARED_UNTIL_KEY, '5')
+    start()
+    expect(await joins()).toBe(0)
+    // Tampoco si se entera mientras trae lo de la cuenta.
+    localStorage.removeItem(SHARED_UNTIL_KEY)
+    sync.pull.mockImplementationOnce(async () => localStorage.setItem(SHARED_UNTIL_KEY, '5'))
+    window.dispatchEvent(new Event('pageshow'))
+    expect(await joins()).toBe(0)
+    expect(sync.pull).toHaveBeenCalledOnce()
+  })
 
   it('al dejarlo ya no junta, tampoco lo que se estaba bajando', async () => {
     save({ quests: { '7:10': done } })

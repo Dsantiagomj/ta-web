@@ -68,7 +68,8 @@ export function keepApart(restored: Progress, backup: Progress, until: number): 
     const was = ownEntry(backup.quests, id)
     const now = ownEntry(restored.quests, id)
     if (was && now && staysOff(at, was.at, until) && !ownEntry(restored.quests, key)) {
-      forget(next, 'quests', [key], Math.max(at, now.at))
+      // Más de un milisegundo después, o parecería lo que deja juntarla.
+      forget(next, 'quests', [key], Math.max(at, now.at + 2))
     }
   }
   return next
