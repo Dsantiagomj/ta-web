@@ -1,0 +1,24 @@
+/* Con Premium, el huevo de un Dofus se llena de color con lo que llevas (egg-fill.ts): en su guía y en la
+   escena del índice. `--pc`, el porcentaje, va en la página. */
+
+@property --pc {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 100;
+}
+
+/* La copia sin color, debajo del huevo. */
+.egg-grey {
+  position: absolute;
+  inset: 0;
+  filter: grayscale(0.85) brightness(0.5);
+}
+.egg-grey + * {
+  position: relative;
+  mask-image: linear-gradient(
+    0deg,
+    #000 calc(var(--pc) * 1.1% - 10%),
+    transparent calc(var(--pc) * 1.1%)
+  );
+  transition: --pc 900ms var(--ease-out);
+}

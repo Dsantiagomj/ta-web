@@ -1,31 +1,7 @@
 /* Lo que lleva cada personaje en la guía de un Dofus (DESIGN.md, Dofus guide page). Llega con su isla
    (path-progress.ts), solo con sesión Premium: el hueco de cada cosa está en dofus-guide.pcss. */
 
-@property --pc {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 100;
-}
-
-/* ---------- el huevo se llena de color con lo que llevas ---------- */
-.dback__grey {
-  display: none;
-}
-.dguide[data-who] .dback__grey {
-  position: absolute;
-  inset: 0;
-  display: block;
-  filter: grayscale(0.85) brightness(0.5);
-}
-.dguide[data-who] .dback__grey + * {
-  position: relative;
-  mask-image: linear-gradient(
-    0deg,
-    #000 calc(var(--pc) * 1.1% - 10%),
-    transparent calc(var(--pc) * 1.1%)
-  );
-  transition: --pc 900ms var(--ease-out);
-}
+/* El huevo, que se llena de color con lo que llevas, es egg-fill.css. */
 .dguide[data-who] .dback__egg::before {
   opacity: calc(0.25 + var(--pc) * 0.0075);
 }
