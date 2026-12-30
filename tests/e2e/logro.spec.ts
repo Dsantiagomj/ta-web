@@ -356,6 +356,15 @@ test.describe('página de un logro con vías', () => {
     await context.close()
   })
 
+  test('las misiones de una vía entran al elegirla, no al llegar a la página', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto(viasUrl)
+    const list = page.locator('.lo__path:visible')
+    await expect(list).toHaveCSS('animation-name', 'none')
+    await page.getByRole('radio', { name: vias.paths[1]!, exact: true }).check()
+    await expect(list).toHaveCSS('animation-name', 'lo-show')
+  })
+
   test('señalar una misión enciende su sitio en el mapa, y su número lleva a la fila', async ({
     page,
   }) => {
