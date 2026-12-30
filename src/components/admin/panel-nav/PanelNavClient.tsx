@@ -14,7 +14,7 @@ import {
 } from '@/lib/admin/panel-nav'
 
 import { navStrings } from '@/lib/admin/nav-strings'
-import { PANEL_FOLDS_KEY } from '@/lib/browser-storage/keys'
+import { PANEL_FOLDS_KEY } from '@/lib/browser-storage/panel-keys'
 import { localStore, readText, writeText } from '@/lib/browser-storage/storage'
 
 import { NavIcon } from './icons'

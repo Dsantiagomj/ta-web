@@ -68,6 +68,3 @@ export const OVERLAY_GROWN_KEY = `${OVERLAY_PREFIX}-agrandada`
 
 /** La mejor partida de cada juego de /juegos en este navegador (components/games/best.ts). */
 export const GAMES_KEY = 'ta-web:juegos'
-
-/** Los pliegues del menú del panel. */
-export const PANEL_FOLDS_KEY = 'ta-panel-nav-folds'
