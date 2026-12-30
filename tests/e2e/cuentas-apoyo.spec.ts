@@ -37,12 +37,12 @@ test('donar en Ko-fi con el código de la cuenta da 30 días de Premium', async 
       },
     })
   const id = crypto.randomUUID()
-  expect((await notice(`${id}-poco`, '4.99')).status()).toBe(200)
+  expect((await notice(`${id}-poco`, '3.98')).status()).toBe(200)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Gratis', exact: true })).toBeVisible()
 
   // Ko-fi puede avisar dos veces de lo mismo: cuenta una.
-  for (const _ of [1, 2]) expect((await notice(id, '5.00')).status()).toBe(200)
+  for (const _ of [1, 2]) expect((await notice(id, '3.99')).status()).toBe(200)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Premium', exact: true })).toBeVisible()
   const end = new Intl.DateTimeFormat('es', { dateStyle: 'long', timeZone: 'Europe/Madrid' })
@@ -56,7 +56,7 @@ test('donar en Ko-fi con el código de la cuenta da 30 días de Premium', async 
 test('/premium dice cómo se consigue y lleva a «Suscripción»', async ({ page }) => {
   await page.goto('/premium')
   const card = page.getByRole('region', { name: 'Cómo tener Premium' })
-  await expect(card).toContainText('desde 5 dólares o 5 euros')
+  await expect(card).toContainText('desde 3,99 dólares o euros')
   await card.getByRole('link', { name: 'Conseguir Premium' }).click()
   await expect(page).toHaveURL(/\/entrar\?next=%2Fcuenta%2Fsuscripcion$/)
 })

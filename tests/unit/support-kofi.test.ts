@@ -21,11 +21,11 @@ const donation = {
 
 describe('el mínimo de un apoyo', () => {
   it.each([
-    [500, 'USD', true],
-    [500, 'EUR', true],
+    [399, 'USD', true],
+    [399, 'EUR', true],
     [2000, 'EUR', true],
-    [499, 'USD', false],
-    [499, 'EUR', false],
+    [398, 'USD', false],
+    [398, 'EUR', false],
   ])('%i centavos de %s: %s', (cents, currency, expected) => {
     expect(reachesMinimum(cents, currency)).toBe(expected)
   })

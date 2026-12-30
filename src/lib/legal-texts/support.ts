@@ -104,7 +104,7 @@ export const SUPPORT_TERMS: LegalTexts = {
           paragraphs: [
             [
               { bold: 'Qué da Premium.' },
-              ' Una donación en Ko-fi de 5 dólares o 5 euros, o más, da 30 días de Premium. Las cuotas de una membresía de Ko-fi cuentan igual. Las donaciones más pequeñas se agradecen igual, pero no dan Premium ni se suman entre sí.',
+              ' Una donación en Ko-fi de 3,99 dólares o euros, o más, da 30 días de Premium. Las cuotas de una membresía de Ko-fi cuentan igual. Las donaciones más pequeñas se agradecen igual, pero no dan Premium ni se suman entre sí.',
             ],
             [
               { bold: 'Cómo se cuentan los días.' },

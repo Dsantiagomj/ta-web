@@ -89,7 +89,7 @@ Hacemos lo posible por tener el sitio siempre disponible, pero no garantizamos q
 
 ## Premium por donar en Ko-fi
 
-- **Qué da Premium.** Una donación en Ko-fi de 5 dólares o 5 euros, o más, da 30 días de Premium. Las cuotas de una membresía de Ko-fi cuentan igual. Las donaciones más pequeñas se agradecen igual, pero no dan Premium ni se suman entre sí.
+- **Qué da Premium.** Una donación en Ko-fi de 3,99 dólares o euros, o más, da 30 días de Premium. Las cuotas de una membresía de Ko-fi cuentan igual. Las donaciones más pequeñas se agradecen igual, pero no dan Premium ni se suman entre sí.
 - **Cómo se cuentan los días.** Cada donación suma 30 días a los que te quedan, sea cual sea el importe. Premium no se renueva solo desde esta web: cuando se acaban los días, tu cuenta vuelve a ser gratis y conservas tu progreso.
 - **De quién es cada donación.** Lo sabemos por tu código en el mensaje o por el correo de tu cuenta. Si donaste y no te llegó Premium, escríbenos antes de 90 días a torrentearcano@gmail.com.
 - **Pagos y devoluciones.** El pago lo gestiona Ko-fi con sus propias condiciones, y una membresía se cancela allí. Si te devuelven un pago, podemos retirar los días que dio.
