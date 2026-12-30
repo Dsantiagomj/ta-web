@@ -388,6 +388,11 @@
 html:not([data-premium]) .mt-who {
   display: none;
 }
+/* Y el del círculo que marca cada logro. */
+html[data-premium] .wm-goal:has(> a[data-logro]):not(:has(> .mt-do))::after {
+  content: '';
+  width: 2.75rem;
+}
 
 .wm-search {
   position: relative;

@@ -12,6 +12,8 @@ import { seedGuide } from './seed/guides'
 const quest = seedGuide.prerequisite
 const goal = (page: Page, name: string) =>
   page.locator('.wm-zone[data-on] .wm-goal', { hasText: name })
+/** El círculo que marca un logro entero. */
+const circle = (page: Page, name: string) => goal(page, name).locator('.mt-do')
 const row = (page: Page) => page.locator('.wm-row[data-zone="astrub"]')
 const noOverflow = (page: Page) =>
   expect
@@ -47,7 +49,7 @@ test('con Premium, cada personaje ve qué completó, en la lista, en el mapa y e
   await row(page).click()
   await expect(page.locator('.wm-zone[data-on] .wm-zone__h .play-now')).toBeVisible()
   await expect(page.locator('.wm-zone[data-on] .mt-zone')).toHaveText('Lin lleva 1 de 2')
-  await expect(goal(page, 'Un ciudadano modelo').locator('.mt-ck')).toHaveText('Completo')
+  await expect(circle(page, 'Un ciudadano modelo')).toHaveAttribute('aria-pressed', 'true')
   await expect(goal(page, 'La ocasión hace al ladrón')).toContainText('1 de 3 misiones hechas')
   await expect(page.locator('.wm-zone[data-on] .mt-note')).toHaveText(
     'Los que están en preparación no cuentan todavía.',
@@ -59,7 +61,7 @@ test('con Premium, cada personaje ve qué completó, en la lista, en el mapa y e
   await select.getByRole('button', { name: /^Kiwi/ }).click()
   await expect(select).toBeHidden()
   await expect(who).toContainText('Juegas con Kiwi')
-  await expect(page.locator('.mt-ck')).toHaveCount(0)
+  await expect(page.locator('.mt-do[aria-pressed="true"]')).toHaveCount(0)
   await expect(page.locator('.wm-zone[data-on] .mt-zone')).toHaveText('Kiwi no ha empezado')
 
   // En el móvil, el selector cabe y se vuelve a Lin.
@@ -67,8 +69,31 @@ test('con Premium, cada personaje ve qué completó, en la lista, en el mapa y e
   await who.click()
   await noOverflow(page)
   await select.getByRole('button', { name: /^Lin/ }).click()
-  await expect(goal(page, 'Un ciudadano modelo').locator('.mt-ck')).toHaveText('Completo')
+  await expect(circle(page, 'Un ciudadano modelo')).toHaveAttribute('aria-pressed', 'true')
   await noOverflow(page)
+  await context.close()
+})
+
+test('con Premium, un logro se marca entero desde su zona, y su página lo sabe', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  await page.goto('/metalogros')
+  await row(page).click()
+  const name = 'La ocasión hace al ladrón'
+  await circle(page, name).click()
+  // Se queda en la lista: el círculo no abre el logro. Con sus misiones, el otro también sale completo.
+  await expect(circle(page, name)).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.wm-zone[data-on] .mt-zone')).toHaveText('Zona completa')
+  await page.getByRole('button', { name: 'Deshacer' }).click()
+  await expect(circle(page, name)).toHaveAttribute('aria-pressed', 'false')
+  await circle(page, name).click()
+  await expect(circle(page, name)).toHaveAttribute('aria-pressed', 'true')
+
+  await goal(page, name).getByRole('link').click()
+  await expect(page.locator('.lo-quest[data-done]')).toHaveCount(3)
   await context.close()
 })
 
@@ -117,6 +142,6 @@ test('sin Premium no se ve nada de ello, ni se ofrece, y la isla no se baja', as
   await expect(page.locator('main').getByText('Premium')).toHaveCount(0)
   await row(page).click()
   await expect(goal(page, 'Un ciudadano modelo')).toBeVisible()
-  await expect(page.locator('.play-now, .mt-ck, .mt-goal, .mt-zone, .mt-note')).toHaveCount(0)
+  await expect(page.locator('.play-now, .mt-do, .mt-goal, .mt-zone, .mt-note')).toHaveCount(0)
   await context.close()
 })

@@ -39,7 +39,9 @@ export const achievementProgressStrings = {
     done === total ? 'Completa' : `${done} de ${total} completos`,
 
   // ---------- un logro ----------
-  complete: 'Completo',
+  /** El aviso del que pide algo más que misiones: con todas hechas no se sabe si está completo. */
+  toastDone: (name: string, who?: string) =>
+    `Misiones de «${name}» hechas${who ? ` para ${who}` : ''}`,
   quests: (done: number, total: number) =>
     `${done} de ${total} ${total === 1 ? 'misión hecha' : 'misiones hechas'}`,
   /** Con todo el equipo: a quién le falta, si alguno ya lo completó. */

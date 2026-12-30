@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  achievementMark,
   achievementProgress,
   achievementRowsAttr,
   isAchievementDone,
@@ -34,6 +35,21 @@ describe('achievementRowsAttr', () => {
 
   it('sin misiones no hay nada que marcar', () => {
     expect(achievementRowsAttr([], [])).toBeUndefined()
+  })
+})
+
+describe('achievementMark', () => {
+  const rows = (value: string, ...ids: number[]) => achievementMark(value, having(...ids)).rows
+
+  it('una fila por misión: de las alternativas vale una, y las que van todas se separan', () => {
+    expect(rows('1 2,3 4+5')).toEqual([[1], [2, 3], [4], [5]])
+  })
+
+  it('con vías, las comunes y las de la más avanzada; sin empezar, la primera', () => {
+    const value = '208|209 211|210 212'
+    expect(rows(value)).toEqual([[208], [209], [211]])
+    expect(rows(value, 210)).toEqual([[208], [210], [212]])
+    expect(rows('|1|2')).toEqual([[1]])
   })
 })
 
