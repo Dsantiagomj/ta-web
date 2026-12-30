@@ -7,17 +7,17 @@ import { SHARED_UNTIL_KEY } from '@/lib/browser-storage/keys'
 import { localStore, readText } from '@/lib/browser-storage/storage'
 
 /**
- * Hasta esta fecha las checklists compartían para todo el mundo, y lo marcado entonces no se quita a
- * nadie. Tiene que ser el día siguiente al release que lleva el cambio, o después: lo que se marque
- * entre esta fecha y el release desaparecería de las demás checklists
- * (tests/unit/shared-until.test.ts lo comprueba con CHANGELOG.md).
+ * Hasta esta hora las checklists compartían para todo el mundo, y lo marcado entonces no se quita a
+ * nadie. Es el día del release que lleva el cambio (v1.40.0), con la web nueva ya publicada: lo que se
+ * marque entre esta hora y el release desaparecería de las demás checklists
+ * (tests/unit/shared-until.test.ts comprueba el día con CHANGELOG.md).
  */
-export const SHARED_FOR_ALL_UNTIL = Date.UTC(2027, 0, 1)
+export const SHARED_FOR_ALL_UNTIL = Date.UTC(2026, 11, 30, 22)
 
 /**
  * Si lo que una checklist quitó en `off` sigue quitado en ella, con la compartida marcada en `at`. Lo que
  * quitó antes de su último Premium ya no cuenta. Sin Premium después de la fecha de corte cuenta todo,
- * también lo quitado entre el release y ese día; un milisegundo de diferencia es lo que deja juntarla
+ * también lo quitado entre el release y esa hora; un milisegundo de diferencia es lo que deja juntarla
  * (join.ts), no alguien que la quitó.
  */
 export const staysOff = (off: number, at: number, until: number): boolean =>
