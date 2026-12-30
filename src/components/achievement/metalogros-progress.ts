@@ -1,33 +1,46 @@
-// Los logros que completó un personaje, en el índice de metalogros (Premium; DESIGN.md,
-// Metalogros index components). La baja quest-done-island.ts, y solo si la página la lleva: a los
-// demás no les cuesta nada. Fuera de React, como el resto del progreso: el servidor dejó en cada
-// fila las misiones de su logro (data-logro) y aquí se cruzan con el progreso del navegador.
+// Lo que completó cada personaje, en el índice de metalogros (Premium; DESIGN.md, Metalogros index
+// components). La baja quest-done-island.ts, y solo si la página la lleva: a los demás no les cuesta
+// nada. Fuera de React, como el resto del progreso: el servidor dejó en cada logro sus misiones
+// (data-logro) y aquí se cruzan con el progreso del navegador y, si se juega con todo el equipo, con
+// lo que la cuenta dice de los demás.
 //
-// Pinta cuatro sitios: `.mt-who`, de quién es el progreso y cuántos logros lleva; las fichas; la
-// cabecera de cada zona, y sus filas. MetalogrosIsland abre el panel copiando la lista de la
-// zona, así que se marca la lista y el panel sale ya marcado; el abierto se repinta aparte.
+// El botón «Juegas con …» vive en `.mt-who` y se muda a la cabecera de la zona que se abra
+// (metalogros-zones.ts la marca con `data-open`). Pinta la lista de zonas, el mapa y cada logro.
 
-import { startCharacterUi } from '@/components/checklist/character-ui'
+import {
+  paintPlayNow,
+  playerKey,
+  playerNow,
+  playOpener,
+  playPicker,
+  type Player,
+} from '@/components/game/play-now'
+import { openPlaySelect, type PlaySelect } from '@/components/game/play-select'
+import { loadTeam } from '@/components/game/team-load'
 import {
   achievementProgress,
   isAchievementDone,
+  questsInRows,
   zoneProgress,
   type AchievementRows,
+  type IsDone,
 } from '@/lib/achievements/completion'
-import { progressStrings } from '@/components/checklist/progress-strings'
 import { achievementProgressStrings as s } from '@/lib/achievements/progress-strings'
 import { localStore } from '@/lib/browser-storage/storage'
-import { onCharacterChange, readCharacters } from '@/lib/checklists/progress/character'
+import {
+  onCharacterChange,
+  readCharacters,
+  type Character,
+} from '@/lib/checklists/progress/character'
+import { readRecent } from '@/lib/checklists/progress/character-list'
 import { onProgressChange } from '@/lib/checklists/progress/follow'
 import { isQuestDone } from '@/lib/checklists/progress/quest-done'
 import { readProgress } from '@/lib/checklists/progress/store'
 
-import '@/components/checklist/character-ui.css'
+import '@/components/game/team.css'
 import './metalogros-progress.css'
 
 const CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>'
-
-type IsDone = (questId: number) => boolean
 
 function el(tag: string, className: string, text = '') {
   const node = document.createElement(tag)
@@ -36,157 +49,278 @@ function el(tag: string, className: string, text = '') {
   return node
 }
 
-function check(label = '') {
-  const mark = el('span', 'mt-ck')
-  mark.innerHTML = CHECK
-  if (label) mark.append(el('span', 'sr-only', label))
-  return mark
-}
-
-function bar() {
-  const line = el('span', 'mt-bar')
-  line.setAttribute('aria-hidden', 'true')
-  return line
-}
-
-const rowsOf = (scope: ParentNode) => [...scope.querySelectorAll<HTMLElement>('.arow')]
-const requirements = (row: HTMLElement): AchievementRows => ({
-  rows: row.dataset.logro,
-  more: row.dataset.mas !== undefined,
-})
-
-/** «54 de 173 logros de misiones», su barra y su porcentaje, que solo es 100 con todos. */
-function fillSum(sum: HTMLElement, done: number, total: number, all = false) {
-  if (!sum.firstChild) {
-    const percent = el('span', 'mt-sum__p')
-    percent.setAttribute('aria-hidden', 'true')
-    sum.append(el('span', 'mt-sum__t'), bar(), percent)
-  }
-  const [text, line, percent] = sum.children as unknown as HTMLElement[]
-  const [count, rest] = s.count(done, total, all)
-  text!.replaceChildren(el('b', '', count), rest)
-  line!.style.setProperty('--ratio', String(done / total))
-  const value = done === total ? 100 : Math.min(99, Math.round((done / total) * 100))
-  percent!.textContent = s.percent(value)
-}
-
-/** La fila de un logro: la marca si está completo o, si lleva alguna, «4 de 7». */
-function paintRow(row: HTMLElement, isDone: IsDone) {
-  const achievement = requirements(row)
-  if (!achievement.rows) return
-  const { done, total } = achievementProgress(achievement.rows, isDone)
-  const complete = isAchievementDone(achievement, isDone)
-  const state = complete ? 'done' : done > 0 ? s.of(done, total) : ''
-  // La que no cambió se queda: quitarla y ponerla repetiría su entrada.
-  if ((row.dataset.mt ?? '') === state) return
-  row.dataset.mt = state
-  row.querySelector('.mt-row, .mt-ck')?.remove()
-  if (complete) row.append(check(s.complete))
-  else if (state) {
-    const count = el('span', 'mt-row', state)
-    count.append(el('span', 'sr-only', s.rowRest))
-    row.append(count)
-  }
+const goalsOf = (section: HTMLElement) => [...section.querySelectorAll<HTMLElement>('.wm-goal')]
+const requirements = (goal: HTMLElement): AchievementRows => {
+  const link = goal.querySelector<HTMLElement>(':scope > a')
+  return { rows: link?.dataset.logro, more: link?.dataset.mas !== undefined }
 }
 
 /** Por qué no cuentan los logros que no cuentan; con todos contados, nada. */
-function noteOf(rows: HTMLElement[], counted: number): string | undefined {
-  if (counted === rows.length) return undefined
-  const preparing = rows.filter((row) => row.matches('.arow--off')).length
-  const others = rows.length - counted - preparing
+function noteOf(goals: HTMLElement[], counted: number): string | undefined {
+  if (counted === goals.length) return undefined
+  const preparing = goals.filter((goal) => goal.dataset.off !== undefined).length
+  const others = goals.length - counted - preparing
   if (counted === 0) return preparing > 0 ? s.noneOrPreparing : s.none
   if (others === 0) return s.preparing
   return preparing > 0 ? s.othersOrPreparing : s.others
 }
 
-/** Una zona, en su lista o en el panel abierto. Devuelve cuántos logros lleva. */
-function paintZone(scope: HTMLElement, isDone: IsDone) {
-  const rows = rowsOf(scope)
-  for (const row of rows) paintRow(row, isDone)
-  const progress = zoneProgress(rows.map(requirements), isDone)
-  const head = scope.querySelector('.zone__c') ?? scope.querySelector('.zone__t')
-  if (!head) return progress
-  let sum = scope.querySelector<HTMLElement>('.mt-zone')
-  if (progress.total > 0) {
-    if (!sum) {
-      sum = el('div', 'mt-sum mt-zone')
-      head.after(sum)
-    }
-    fillSum(sum, progress.done, progress.total, progress.total === rows.length)
-  }
-  // No depende del progreso: con ponerla una vez basta.
-  const note = noteOf(rows, progress.total)
-  if (note && !scope.querySelector('.mt-note')) (sum ?? head).after(el('p', 'mt-note', note))
-  return progress
+/** Cambia un texto solo si es otro: así no se anuncia ni se mueve lo que sigue igual. */
+const write = (node: HTMLElement, text: string) => {
+  if (node.textContent !== text) node.textContent = text
 }
 
-/** La ficha de una zona; sin ningún logro completo, la de siempre. */
-function paintTile(tile: Element, { done, total, complete }: ReturnType<typeof zoneProgress>) {
-  let box = tile.querySelector<HTMLElement>('.mt-tile')
-  if (done === 0) return box?.remove()
-  if (!box) {
-    box = el('span', 'mt-tile')
-    box.append(bar(), el('span', 'mt-tile__t'))
-    tile.append(box)
-  }
-  box.querySelector<HTMLElement>('.mt-bar')!.style.setProperty('--ratio', String(done / total))
-  const label = box.querySelector('.mt-tile__t')!
-  label.textContent = complete ? s.complete : s.of(done, total)
-  if (!complete) label.append(el('span', 'sr-only', s.tileRest))
-  const mark = box.querySelector('.mt-ck')
-  if (complete && !mark) label.before(check())
-  else if (!complete) mark?.remove()
-  box.toggleAttribute('data-full', complete)
+interface Zone {
+  section: HTMLElement
+  goals: { goal: HTMLElement; needs: AchievementRows }[]
+  /** Lo que se enciende con la zona completa: su sitio en la lista, en el mapa y su contorno. */
+  row: HTMLElement | null
+  counted: number
 }
 
 /**
- * Arranca en `host` (`.mt-who`, vacío en el HTML). `say` avisa si nadie atendió el cambio de
- * personaje, porque la sesión caducó. Devuelve cómo apagarla al salir de la página.
+ * Arranca en `host` (`.mt-who`, vacío en el HTML). Devuelve cómo apagarla al salir de la página.
  */
-export function startMetalogrosProgress(
-  host: HTMLElement,
-  say: (text: string) => void,
-): () => void {
+export function startMetalogrosProgress(host: HTMLElement): () => void {
   const storage = localStore()
   if (!storage) return () => {}
-  const root = host.closest<HTMLElement>('.idx') ?? document.body
-  const pick = el('div', 'mt-who__pick')
-  const sum = el('div', 'mt-sum')
-  host.append(pick, sum)
-  const who = startCharacterUi({
-    host: pick,
-    onUnhandled: () => say(progressStrings.character.signIn),
+  const root = host.closest<HTMLElement>('.wm') ?? document.body
+
+  const zones: Zone[] = [...root.querySelectorAll<HTMLElement>('.wm-zone')].map((section) => {
+    const goals = goalsOf(section).map((goal) => ({ goal, needs: requirements(goal) }))
+    return {
+      section,
+      goals,
+      row: root.querySelector<HTMLElement>(`.wm-row[data-zone="${CSS.escape(section.id)}"]`),
+      counted: zoneProgress(
+        goals.map(({ needs }) => needs),
+        () => false,
+      ).total,
+    }
+  })
+  const opened = () => zones.find(({ section }) => section.id === root.dataset.open)
+
+  let characters = readCharacters(storage)
+  let progress = readProgress(storage)
+
+  // ---------- lo que hizo cada uno ----------
+  /** Lo de los demás: se pide lo que se va a enseñar, y se sabe de qué misiones ya contestaron. */
+  let others = new Map<string, Set<number>>()
+  let known = new Set<number>()
+  let asked = new Set<number>()
+  const questsOf = (list: Zone[]) =>
+    list.flatMap(({ goals }) => goals.flatMap(({ needs }) => questsInRows(needs.rows ?? '')))
+  const learn = async (list: Zone[]) => {
+    const mine = asked
+    const ids = [...new Set(questsOf(list))].filter((id) => !mine.has(id)).sort((a, b) => a - b)
+    if (ids.length === 0) return
+    for (const id of ids) mine.add(id)
+    const fresh = await loadTeam(ids)
+    // El personaje cambió o se salió de la página mientras llegaba: ya no vale.
+    if (mine !== asked) return
+    // Sin red: se queda como estaba y se vuelve a pedir cuando haga falta otra vez.
+    if (!fresh) return ids.forEach((id) => mine.delete(id))
+    for (const id of ids) known.add(id)
+    for (const [id, done] of fresh) others.set(id, new Set([...(others.get(id) ?? []), ...done]))
+    paint()
+  }
+  const has =
+    (c: Character | null): IsDone =>
+    (id) =>
+      !c || c.id === characters?.active
+        ? isQuestDone(progress, id)
+        : (others.get(c.id)?.has(id) ?? false)
+  /** La zona completa, con todo lo que cuenta. */
+  const completed = (c: Character, zone: Zone) => {
+    const own = zoneProgress(
+      zone.goals.map(({ needs }) => needs),
+      has(c),
+    )
+    return own.total > 0 && own.done === own.total
+  }
+
+  // ---------- con quién se juega ----------
+  let select: PlaySelect | null = null
+  const picker = playPicker(
+    storage,
+    () => characters,
+    () => paint(),
+  )
+  const button = playOpener('play-now', () => {
+    if (select) return
+    const zone = opened()
+    // El selector dice quién completó la zona abierta: con todos, no solo con el que se juega.
+    if (zone) void learn([zone])
+    button.setAttribute('aria-expanded', 'true')
+    select = openPlaySelect(button, {
+      recent: () => readRecent(storage),
+      view: () => {
+        const at = playerNow(storage, characters)
+        if (!at) return null
+        const here = opened()
+        return {
+          characters: at.characters,
+          pick: picker.pending ?? playerKey(at),
+          busy: picker.pending !== null,
+          done: (c) => here !== undefined && completed(c, here),
+        }
+      },
+      pick: (key) => {
+        picker.pick(key)
+        select?.close()
+      },
+      texts: { tileLabel: s.tileLabel, count: s.tileCount },
+      closed: () => {
+        select = null
+        button.setAttribute('aria-expanded', 'false')
+      },
+    })
   })
 
-  const paint = () => {
-    const progress = readProgress(storage)
-    const isDone: IsDone = (id) => isQuestDone(progress, id)
-    let done = 0
-    let total = 0
-    for (const zone of root.querySelectorAll<HTMLElement>('.vd-zone')) {
-      const own = paintZone(zone, isDone)
-      done += own.done
-      total += own.total
-      const tile = root.querySelector(`.vd-tile[data-zone="${CSS.escape(zone.id)}"]`)
-      if (tile) paintTile(tile, own)
+  const paintButton = (at: Player | null, total: number) => {
+    if (!at) return button.remove()
+    const zone = opened()
+    const home = zone?.section.querySelector<HTMLElement>('.wm-zone__h') ?? host
+    if (button.parentElement !== home) {
+      const focused = document.activeElement === button
+      home.insertBefore(button, home.querySelector('.mt-zone, .mt-note'))
+      if (focused) button.focus({ preventScroll: true })
     }
-    const open = root.querySelector<HTMLElement>('#zona-panel')
-    if (open) paintZone(open, isDone)
-    sum.hidden = total === 0
-    if (total > 0) fillSum(sum, done, total)
-    // Por cuántos personajes hay, no por si el selector está: se descarga aparte y llega después.
-    host.toggleAttribute('data-solo', (readCharacters(storage)?.list.length ?? 0) < 2)
+    const { active, team, mates } = at
+    const did = (c: Character) => zone !== undefined && completed(c, zone)
+    const main = team ? s.playingTeam : s.playing(active.name)
+    const note = zone ? (active.server ?? '') : s.total(active.server, total, team !== null)
+    paintPlayNow(button, at, {
+      done: did,
+      missing: zone ? (team ? mates : [active]).filter((c) => !did(c)) : mates,
+      main,
+      note,
+      label: s.openLabel(main, note),
+    })
+    // Con uno solo no hay a quién cambiar: dice con quién juegas y ya.
+    button.disabled = at.characters.list.length < 2
   }
+
+  // ---------- los logros y las zonas ----------
+  /** Qué se dice de un logro: completo, cuánto lleva o, con el equipo, a quién le falta. */
+  const stateOf = (needs: AchievementRows, who: (Character | null)[]) => {
+    if (!needs.rows) return { complete: false, text: '' }
+    const missing = who.filter((c) => !isAchievementDone(needs, has(c)))
+    if (missing.length === 0) return { complete: true, text: '' }
+    if (who.length > 1) {
+      const names = missing.length < who.length ? missing.map((c) => c!.name) : []
+      return { complete: false, text: names.length ? s.missing(names) : '' }
+    }
+    const { done, total } = achievementProgress(needs.rows, has(who[0]!))
+    return { complete: false, text: done > 0 ? s.quests(done, total) : '' }
+  }
+
+  const paintGoal = (goal: HTMLElement, { complete, text }: ReturnType<typeof stateOf>) => {
+    goal.toggleAttribute('data-done', complete)
+    let mark = goal.querySelector<HTMLElement>('.mt-ck')
+    if (complete && !mark) {
+      mark = el('span', 'mt-ck')
+      mark.innerHTML = CHECK
+      mark.append(el('span', 'sr-only', s.complete))
+      goal.querySelector('.wm-goal__i')!.after(mark)
+    } else if (!complete) mark?.remove()
+    let note = goal.querySelector<HTMLElement>('.mt-goal')
+    if (text && !note) {
+      note = el('small', 'mt-goal')
+      goal.querySelector('.wm-goal__t')!.append(note)
+    }
+    if (note) write(note, text)
+  }
+
+  const paintZone = (zone: Zone, done: number, at: Player | null) => {
+    const { section, row, goals, counted } = zone
+    const complete = counted > 0 && done === counted
+    for (const node of [
+      row,
+      ...root.querySelectorAll(`:is(.wm-pin, .wm-land)[data-zone="${CSS.escape(section.id)}"]`),
+    ]) {
+      node?.toggleAttribute('data-full', complete)
+    }
+    const meta = row?.querySelector('.wm-row__t')
+    let small = meta?.querySelector<HTMLElement>('.mt-row')
+    if (meta && !small && done > 0) {
+      small = el('small', 'mt-row')
+      meta.append(small)
+    }
+    if (small) write(small, done > 0 ? s.zoneRow(done, counted) : '')
+
+    if (counted > 0) {
+      let sum = section.querySelector<HTMLElement>('.mt-zone')
+      if (!sum) {
+        sum = el('div', 'mt-zone')
+        const bar = el('span', 'mt-bar')
+        bar.setAttribute('aria-hidden', 'true')
+        sum.append(bar, el('b', ''))
+        section.querySelector('.wm-zone__h')!.append(sum)
+      }
+      sum.style.setProperty('--ratio', String(done / counted))
+      const who = at && at.characters.list.length > 1 ? at.active.name : null
+      write(
+        sum.querySelector('b')!,
+        at?.team ? s.zoneTeam(done, counted) : s.zone(who, done, counted),
+      )
+    }
+    // No depende del progreso: con ponerla una vez basta.
+    const why = noteOf(
+      goals.map(({ goal }) => goal),
+      counted,
+    )
+    if (why && !section.querySelector('.mt-note')) {
+      section.querySelector('.wm-zone__h')!.append(el('p', 'mt-note', why))
+    }
+  }
+
+  function paint() {
+    const at = playerNow(storage!, characters)
+    const who: (Character | null)[] = at?.team ? at.mates : [at?.active ?? null]
+    let total = 0
+    // Los demás del equipo, aún sin leer: no se dice que les falta lo que no se sabe.
+    const ready = !at?.team || questsOf(zones).every((id) => known.has(id))
+    if (ready) {
+      for (const zone of zones) {
+        let done = 0
+        for (const { goal, needs } of zone.goals) {
+          const state = stateOf(needs, who)
+          if (state.complete && !needs.more) done += 1
+          paintGoal(goal, state)
+        }
+        total += done
+        paintZone(zone, done, at)
+      }
+    }
+    paintButton(at, total)
+    select?.paint()
+    if (at?.team) void learn(zones)
+  }
+
   const reread = () => {
-    who.refresh()
+    const before = characters?.active
+    characters = readCharacters(storage)
+    progress = readProgress(storage)
+    if (characters?.active !== before) {
+      // El que era activo pasa a ser de los demás: lo suyo se vuelve a leer.
+      others = new Map()
+      known = new Set()
+      asked = new Set()
+    }
     paint()
   }
   const offProgress = onProgressChange(reread)
   const offCharacter = onCharacterChange(reread)
+  const zoneOpened = new MutationObserver(() => paint())
+  zoneOpened.observe(root, { attributeFilter: ['data-open'] })
   paint()
   return () => {
+    asked = new Set()
     offProgress()
     offCharacter()
-    who.destroy()
+    zoneOpened.disconnect()
+    select?.close()
+    button.remove()
   }
 }

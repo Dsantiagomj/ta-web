@@ -1,11 +1,7 @@
 // @vitest-environment happy-dom
-import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { startMetalogrosProgress } from '@/components/achievement/metalogros-progress'
-import { MetalogrosIndex } from '@/components/achievement/MetalogrosIndex'
 import { startCharacterUi } from '@/components/checklist/character-ui'
-import type { IndexView } from '@/lib/achievements/metalogros'
 import { writeCharacters, type Character } from '@/lib/checklists/progress/character'
 
 // Lo que pinta «Progreso de» se descarga aparte (character-chip.ts) y puede llegar mucho después
@@ -77,50 +73,6 @@ describe('la cabecera', () => {
     characters(LIN, KIWI)
     const ui = start()
     ui.destroy()
-    expect(slot()).toBeNull()
-  })
-})
-
-describe('los metalogros', () => {
-  const view: IndexView = { stats: '', sections: [], search: { z: [], a: [], q: [] } }
-  function start() {
-    document.body.innerHTML = renderToStaticMarkup(<MetalogrosIndex view={view} />)
-    stop = startMetalogrosProgress($('.mt-who')!, () => {})
-  }
-  const solo = () => $('.mt-who')!.hasAttribute('data-solo')
-
-  it('con dos personajes no es de uno solo y el hueco está antes que el selector', async () => {
-    characters(LIN, KIWI)
-    start()
-    expect(chip()).toBeNull()
-    expect(solo()).toBe(false)
-    expect($('.mt-who__pick > .ck-who')).not.toBeNull()
-
-    await vi.waitFor(() => expect(chip()).not.toBeNull())
-    expect(solo()).toBe(false)
-  })
-
-  it('con uno, o sin ninguno, es de uno solo y no se reserva nada', () => {
-    characters(LIN)
-    start()
-    expect(solo()).toBe(true)
-    expect(slot()).toBeNull()
-    stop!()
-    localStorage.clear()
-    start()
-    expect(solo()).toBe(true)
-  })
-
-  it('al pasar de uno a dos, y de dos a uno, cambia en el momento', () => {
-    characters(LIN)
-    start()
-    characters(LIN, KIWI)
-    window.dispatchEvent(new StorageEvent('storage', { key: 'ta-web:character' }))
-    expect(solo()).toBe(false)
-    expect(slot()).not.toBeNull()
-    characters(LIN)
-    window.dispatchEvent(new StorageEvent('storage', { key: 'ta-web:character' }))
-    expect(solo()).toBe(true)
     expect(slot()).toBeNull()
   })
 })
