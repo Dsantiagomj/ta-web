@@ -22,15 +22,16 @@ export function joinWhenApart(storage: SyncStorage): () => void {
     if (busy || !wanted()) return
     busy = true
     try {
-      const [{ joinApart }, { activeSync }] = await Promise.all([
+      const [{ hasApart, joinApart }, { activeSync }] = await Promise.all([
         import('./join'),
         import('./start'),
       ])
+      if (!hasApart(storage)) return
       // Primero, lo de los demás aparatos: con todo delante, da igual cuál junte antes. Sin red, lo de aquí.
       const sync = activeSync()
       await sync?.flush({ wait: true })
       await sync?.pull()
-      if (wanted()) joinApart(storage)
+      if (wanted()) joinApart(storage, !!sync && !sync.unsaved.length)
     } catch (error) {
       // El trozo no llegó: se intenta con el siguiente cambio.
       console.error(error)

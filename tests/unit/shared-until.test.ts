@@ -12,9 +12,9 @@ import {
   onProgressWrite,
   readProgress,
 } from '@/lib/checklists/progress/store'
-import { joinApart } from '@/lib/progress-sync/join'
+import { hasApart, joinApart } from '@/lib/progress-sync/join'
 import { readQueue, readState } from '@/lib/progress-sync/queue'
-import { localCapturedAt } from '@/lib/progress-sync/sync'
+import { captureUnsent, localCapturedAt } from '@/lib/progress-sync/sync'
 import type { Me } from '@/lib/site/me'
 
 // Hasta cuándo comparte sus checklists quien mira, y lo que se junta al tener Premium.
@@ -109,6 +109,28 @@ describe('joinApart', () => {
     expect(readState(localStorage).capturedAt).toBeGreaterThanOrEqual(
       localCapturedAt(localStorage)!,
     )
+  })
+
+  it('tampoco sale al volver si otro aparato la dejó a medias más tarde', () => {
+    const state = { v: 1, profile: 'p1', capturedAt: 200, leftOut: true }
+    localStorage.setItem(STATE_KEY, JSON.stringify(state))
+    const p = emptyProgress()
+    p.quests['7:10'] = { o: 'done', by: { c: 7, s: 'a' }, at: 100 }
+    p.quests['8:10'] = { o: 1, by: { c: 8, s: 'x' }, at: 300 }
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(p))
+    joinApart(localStorage, true)
+    expect(readProgress(localStorage).quests[10]?.o).toBe('done')
+    captureUnsent(localStorage)
+    expect(readQueue(localStorage)).toEqual([])
+  })
+
+  it('después de juntar no queda nada, aunque siga el rastro', () => {
+    localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'p1' }))
+    localStorage.setItem(PROGRESS_KEY, apartOnly())
+    expect(hasApart(localStorage)).toBe(true)
+    joinApart(localStorage)
+    expect(readProgress(localStorage).gone?.quests).toHaveProperty('7:10')
+    expect(hasApart(localStorage)).toBe(false)
   })
 
   it('si además queda algo marcado sin enviar, no lo da por enviado', () => {

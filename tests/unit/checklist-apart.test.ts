@@ -198,6 +198,15 @@ describe('lo compartido antes', () => {
     expect([done(p, seven), done(p, eight)]).toEqual([false, true])
   })
 
+  it.each([0, 1, -5000])('desmarcarlo vale con la hora de la marca %i ms después', (late) => {
+    // También con el reloj por detrás del aparato que la marcó.
+    for (const until of [CUT, SHARED_FOR_ALL_UNTIL]) {
+      const both = quest(seven, 10, true)(emptyProgress(), until)
+      const p = inside(both, seven, quest(seven, 10, false), until + late, until)
+      expect([done(p, seven, 10, until), done(p, eight, 10, until)]).toEqual([false, true])
+    }
+  })
+
   it('desmarcar un paso no desmarca el de la otra checklist', () => {
     const both = markFinishedSteps(setStep(emptyProgress(), seven, 0, true, CUT), eight, CUT)
     const p = inside(both, eight, step(eight, false), T)
