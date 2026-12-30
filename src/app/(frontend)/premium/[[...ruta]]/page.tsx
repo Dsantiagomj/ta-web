@@ -6,6 +6,7 @@ import { membersMode } from '@/lib/members/flags'
 import { GIFT_ENDS, giftOpen } from '@/lib/members/gift'
 import { freeSessionLimit } from '@/lib/members/session-limit-config'
 import { indexMetadata } from '@/lib/site-copy/metadata'
+import { kofiToken } from '@/lib/support/config'
 
 import { type IndexParams, noStaticIndex, onlyIndex } from '../../index-route'
 import { loadSiteSettings } from '../../site-data'
@@ -34,6 +35,7 @@ export default async function PremiumRoute({ params }: { params: IndexParams }) 
       discordUrl={settings.socials.discord.url}
       freeDevices={freeSessionLimit(process.env)}
       giftEnds={gift ? GIFT_ENDS : undefined}
+      donations={kofiToken(process.env) !== null}
     />
   )
 }

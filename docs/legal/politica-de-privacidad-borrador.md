@@ -85,6 +85,16 @@ Added for the notice board. Grounded in `src/lib/board/` and the `member_post*` 
 - **Browser storage:** `ta-web:tablero-borradores` and `ta-web:tablero-vuelta` (`sessionStorage`), `ta-web:tablero-aviso` (`localStorage`). Signing out clears the three. They are also proposed for the cookies page.
 - **Export:** the account export includes the member's posts, messages, conversations, reports and blocked people, never what others wrote.
 
+**Waiting for the owner's approval (proposed on 2026-12-30):** the Ko-fi donations that give Premium, in sections 2, 3, 4 and 6. The migration `20261230_150000_legal_texts_support` publishes it with the release that carries them. They are turned on (`KOFI_WEBHOOK_TOKEN`) only after the public page shows it.
+
+### Ko-fi donations
+
+Grounded in `src/lib/support/` and its member tables:
+
+- **What arrives:** Ko-fi sends every donation to Torre's page, also the ones of people with no account here: name, email, message, amount, currency and date. The message is only read to find the account's code. Neither it nor the email is stored.
+- **What is kept:** the payment id, the date, the amount and a keyed hash of the email. The name only while the payment has no account.
+- **Retention:** with an account, as long as the account. Without one, 90 days.
+
 ### Soul trades (C2)
 
 Added for the soul trades. Grounded in `src/lib/trades/` and its member tables:
@@ -115,7 +125,7 @@ Published on 2026-12-12 by Daniel's session, with the contact address torrentear
 5. **Umami IP.** Confirm it does not store the raw IP (version and settings). The text only claims no cookies, no identification between visits and no member identifier, which the code guarantees.
 6. **Transfer framework.** Confirm per provider whether it is in the EU-US Data Privacy Framework or relies on standard contractual clauses. The text is general.
 7. **Data protection officer.** Probably not required at this scale. Ask the gestor.
-8. **Ko-fi.** Today it is only a link. If supporters get linked to accounts (PAY-7), add it.
+8. **Ko-fi.** Added on 2026-12-30 (see «Ko-fi donations»). Confirm with the gestor the legitimate interest for the donations of people with no account.
 
 ### When Premium comes back
 
@@ -171,6 +181,8 @@ Guardamos en nuestra base de datos:
 | Contadores de límite de uso (IP y ruta, o una huella cifrada de tu correo) | Frenar el abuso del registro y de los correos |
 | Personajes: nombre y, si los eliges, clase, sexo, servidor y nivel | Organizar tu progreso y, si usas el tablero o cambias almas, decir con quién juegas |
 | Estado de Premium: origen, plan, estado y fin del periodo | Activar las funciones de Premium |
+| Donaciones en Ko-fi que te dieron Premium: su identificador, la fecha, el importe y una huella cifrada del correo con el que donaste | Darte los días de Premium de cada una, una sola vez |
+| Tu código para las donaciones de Ko-fi | Saber qué donaciones son tuyas |
 | Progreso: misiones, pasos, objetos y almas, con la fecha de cada cambio | Sincronizar tus checklists entre dispositivos |
 | Planificador: los Dofus que eliges, las mazmorras que ya hiciste y los objetos que ya tienes, por personaje, con la fecha de cada cambio | Sincronizar el planificador entre dispositivos |
 | Importaciones de progreso: la fecha y cómo estaba antes cada dato que cambiaron | Dejarte deshacer una importación |
@@ -229,6 +241,14 @@ El reto del día se guarda, porque suma puntos en la clasificación del mes. La 
 
 Si no quieres salir en ella, juega solo partidas libres. Tampoco sales si no tienes un personaje con clase o si un moderador te bloqueó.
 
+### Si donas a Torre en Ko-fi
+
+Pagas en Ko-fi, nunca aquí: no recibimos los datos de tu tarjeta. Ko-fi nos avisa de cada donación, **también si no tienes cuenta en esta web**, para dar Premium a quien donó.
+
+De cada donación recibimos tu nombre, tu correo, el mensaje, el importe y la fecha. El mensaje solo se usa para buscar en él tu código. Ni el mensaje ni el correo se guardan.
+
+Si sabemos de qué cuenta es, le damos el Premium y borramos el nombre. Si no, guardamos un tiempo el nombre, el importe, la fecha y una huella cifrada del correo, por si esa cuenta aparece (ver el apartado 6). Los administradores pueden ver ese nombre, el importe y la fecha.
+
 ### Panel de administración
 
 Quienes editan el contenido tienen un usuario con nombre, correo y clave cifrada. Es un acceso aparte del de los miembros. Los moderadores de los comentarios, del tablero y de los intercambios son usuarios del panel con ese permiso.
@@ -247,6 +267,8 @@ Usamos Sentry para saber cuándo falla algo en el servidor. Configuramos Sentry 
 | Publicar tus anuncios del tablero y hacer llegar tus mensajes | Ejecución del servicio que pides (art. 6.1.b) |
 | Mostrar las almas que ofreces y las que te faltan, y hacer llegar tus ofertas y mensajes | Ejecución del servicio que pides (art. 6.1.b) |
 | Guardar tus retos diarios de los juegos y mostrar tu puesto en la clasificación | Ejecución del servicio que pides (art. 6.1.b) |
+| Darte Premium por una donación en Ko-fi | Ejecución del servicio que pides (art. 6.1.b) |
+| Guardar un tiempo las donaciones que no sabemos de qué cuenta son | Interés legítimo en dar el Premium a quien donó (art. 6.1.f) |
 | Moderar los comentarios, el tablero y los intercambios: revisar reportes, ocultar o borrar lo reportado y bloquear cuentas | Interés legítimo en mantener un sitio respetuoso y libre de abusos (art. 6.1.f) |
 | Estadísticas de visitas y de uso sin cookies | Interés legítimo en saber qué páginas sirven (art. 6.1.f) |
 | Mostrar y medir anuncios, y personalizarlos | Tu consentimiento, que te pide el mensaje de Google en el EEE, el Reino Unido y Suiza (art. 6.1.a) |
@@ -268,6 +290,7 @@ Trabajamos con estos proveedores, que tratan datos por nuestra cuenta o por la s
 | Google | Inicio de sesión con Google; YouTube si pulsas reproducir; publicidad (AdSense) y su mensaje de consentimiento | Para el inicio de sesión, tu nombre, correo, foto y si el correo está verificado. YouTube y AdSense, lo propio de una visita: IP, navegador, la página y sus cookies |
 | flower-ads y Seedtag | Publicidad | Lo propio de una visita: IP, navegador, la página y sus cookies |
 | Discord | Inicio de sesión con Discord | Tu identificador, nombre, correo y foto |
+| Ko-fi | Donaciones a Torre | Lo que escribes allí al donar, con tu código si lo pones. No le damos nada de tu cuenta |
 
 Umami y la base de datos son nuestros, aunque corren en servidores de Railway. Google, Discord, flower-ads y Seedtag tienen sus propias políticas. Puedes ver [cómo usa Google los datos de los sitios que usan sus servicios](https://policies.google.com/technologies/partner-sites) y desactivar los anuncios personalizados de Google en su [configuración de anuncios](https://adssettings.google.com).
 
@@ -288,6 +311,8 @@ Nuestros servidores en Railway están en Estados Unidos, y varios proveedores (C
 | Intercambios de almas y sus conversaciones | Hay 3 días para contestar cada oferta y 7 para confirmar un cambio aceptado. Cuando termina, se puede leer 7 días más y después se borra todo |
 | Intercambios reportados | Hasta que un moderador los revise y, como mucho, 30 días más del plazo anterior. Durante ese tiempo solo los ven los moderadores, y no salen en la descarga de tus datos |
 | Retos diarios de los juegos | Mientras tengas la cuenta. Si la borras, se borran en ese momento y dejas de salir en la clasificación |
+| Donaciones que te dieron Premium y tu código para ellas | Mientras tengas la cuenta |
+| Donaciones que no sabemos de qué cuenta son | 90 días. Después se borran |
 | Personas que bloqueas | Hasta que las desbloqueas, o una de las dos cuentas se borra |
 | Reportes que haces | Hasta que se borra lo reportado o tu cuenta |
 | Bloqueo para comentar, para publicar y responder en el tablero y para cambiar almas, y bloqueo de la cuenta | Mientras exista tu cuenta |

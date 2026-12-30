@@ -21,6 +21,7 @@ export const CUENTAS_E2E = {
   // que acepta (https://developers.cloudflare.com/turnstile/troubleshooting/testing/).
   turnstileSecret: '1x0000000000000000000000000000000AA',
   turnstileToken: 'XXXX.DUMMY.TOKEN.XXXX',
+  kofiToken: 'ko-fi-e2e-de-cuentas',
 }
 
 /**
@@ -58,6 +59,8 @@ export function cuentasWebServer({ port }: { port: number }): WebServer {
       MEMBERS_EMAIL_SIGNUPS_PER_DAY: '1000',
       // El regalo de Navidad depende del día: apagado, una cuenta nueva es gratis todo el año.
       MEMBERS_GIFT_DISABLED: '1',
+      // Las donaciones de Ko-fi dan Premium (cuentas-apoyo.spec.ts).
+      KOFI_WEBHOOK_TOKEN: CUENTAS_E2E.kofiToken,
       BETTER_AUTH_SECRET: CUENTAS_E2E.betterAuthSecret,
       BETTER_AUTH_URL: `http://localhost:${port}`,
       EDGE_SECRET: CUENTAS_E2E.edgeSecret,

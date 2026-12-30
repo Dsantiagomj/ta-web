@@ -17,6 +17,7 @@ import { up as upAlmanax } from '@/migrations/20261229_120000_legal_texts_almana
 import { up as upAlmanaxRow } from '@/migrations/20261229_173000_legal_texts_almanax_row'
 import { up as upSharedUntil } from '@/migrations/20261229_210000_legal_texts_shared_until'
 import { up as upDofusWay } from '@/migrations/20261230_020000_legal_texts_dofus_way'
+import { up as upSupport } from '@/migrations/20261230_150000_legal_texts_support'
 import { up as upOverlay } from '@/migrations/20261226_194500_legal_texts_overlay_settings'
 import { ALMANAX_TEXTS } from '@/lib/legal-texts/almanax'
 import { ALMANAX_ROW_TEXTS } from '@/lib/legal-texts/almanax-row'
@@ -31,6 +32,7 @@ import { colombiaDate } from '@/lib/legal-texts/plan'
 import { publishLegalTexts } from '@/lib/legal-texts/publish'
 import { DOFUS_WAY_TEXTS } from '@/lib/legal-texts/dofus-way'
 import { SHARED_UNTIL_TEXTS } from '@/lib/legal-texts/shared-until'
+import { SUPPORT_TERMS, SUPPORT_TEXTS } from '@/lib/legal-texts/support'
 import { TRADES_TEXTS } from '@/lib/legal-texts/trades'
 import type { Page } from '@/payload-types'
 
@@ -45,6 +47,7 @@ import { startPayload } from './payload'
 const PRIVACY = 'politica-de-privacidad'
 const COOKIES = 'politica-de-cookies'
 const SLUGS = [PRIVACY, COOKIES]
+const TERMS = 'terminos'
 // Las once de la noche en Colombia: en UTC y en Madrid ya es el día siguiente.
 const NOW = new Date('2027-01-03T04:00:00.000Z')
 const TODAY = '2 de enero de 2027'
@@ -66,7 +69,11 @@ beforeAll(async () => {
   }
 })
 const removePages = () =>
-  payload.delete({ collection: 'pages', where: { slug: { in: SLUGS } }, overrideAccess: true })
+  payload.delete({
+    collection: 'pages',
+    where: { slug: { in: [...SLUGS, TERMS] } },
+    overrideAccess: true,
+  })
 beforeEach(async () => {
   await removePages()
   vi.clearAllMocks()
@@ -1289,5 +1296,124 @@ describe('el camino de la guía de un Dofus', () => {
     await publishLegalTexts({ db: payload.db.drizzle, logger, texts: DOFUS_WAY_TEXTS })
     expect(await everything(...ids)).toBe(first)
     expect(logger.warn).not.toHaveBeenCalled()
+  })
+})
+
+describe('las donaciones que dan Premium', () => {
+  /** Los apartados 7 y 8 de los términos publicados (docs/legal/terminos-borrador.md). */
+  const terms = async () => {
+    const draft = path.join(import.meta.dirname, '../../docs/legal/terminos-borrador.md')
+    const text = (await readFile(draft, 'utf8')).replaceAll('\r', '')
+    const service = text.split('## 7. Disponibilidad del servicio')[1]!.trim().split('\n')[0]!
+    return payload.create({
+      collection: 'pages',
+      data: {
+        title: 'Términos de uso',
+        slug: TERMS,
+        state: 'published',
+        body: bodyOf(
+          `<p><strong>Última actualización: 12 de diciembre de 2026</strong></p><h2>7. Disponibilidad del servicio</h2><p>${service}</p><h2>8. Cambios en el servicio</h2><p>Podemos añadir, cambiar o quitar funciones.</p>`,
+        ),
+        _status: 'published',
+      },
+      overrideAccess: true,
+    })
+  }
+  const publishAllBefore = async () => {
+    for (const [day, texts] of [
+      ['2026-12-23', LEGAL_TEXTS],
+      ['2026-12-23', BOARD_TEXTS],
+      ['2026-12-24', BOARD_REPORTS_TEXTS],
+      ['2026-12-24', TRADES_TEXTS],
+      ['2026-12-24', GAMES_TEXTS],
+      ['2026-12-26', OVERLAY_SETTINGS_TEXTS],
+      ['2026-12-26', CHECKLIST_SETTINGS_TEXTS],
+      ['2026-12-27', CHECKLIST_SETTINGS_ROW_TEXTS],
+      ['2026-12-28', ALMANAX_TEXTS],
+      ['2026-12-29', ALMANAX_ROW_TEXTS],
+      ['2026-12-29', SHARED_UNTIL_TEXTS],
+      ['2026-12-30', DOFUS_WAY_TEXTS],
+    ] as const) {
+      const now = new Date(`${day}T15:00:00.000Z`)
+      await publishLegalTexts({ db: payload.db.drizzle, logger, now, texts })
+    }
+  }
+  const args = () =>
+    ({ db: payload.db.drizzle, payload, req: {} }) as unknown as Parameters<typeof up>[0]
+  const rowsOf = async (id: number) =>
+    content((await read(id)).body)
+      .flatMap((block) => (block.blockType === 'table' ? block.rows! : []))
+      .map(({ cells }) => cells!.map(({ text }) => text!))
+
+  it('añaden sus filas y sus apartados en las dos páginas y nada más, y solo una vez', async () => {
+    const pages = await createBoth()
+    const { id: termsId } = await terms()
+    await publishAllBefore()
+    const ids = [pages.privacy.id, pages.cookies.id]
+    const before = await Promise.all(ids.map(rowsOf))
+
+    await upSupport(args())
+
+    const added = [
+      [
+        /^Donaciones en Ko-fi que te dieron Premium: /,
+        /^Tu código para las donaciones/,
+        /^Darte Premium por una donación/,
+        /^Guardar un tiempo las donaciones/,
+        /^Ko-fi$/,
+        /^Donaciones que te dieron Premium/,
+        /^Donaciones que no sabemos/,
+      ],
+      // La de cookies no cambia.
+      [],
+    ]
+    for (const [index, id] of ids.entries()) {
+      const old = new Set(before[index]!.map((row) => JSON.stringify(row)))
+      const rows = await rowsOf(id)
+      const fresh = rows.filter((row) => !old.has(JSON.stringify(row)))
+      expect(fresh).toHaveLength(added[index]!.length)
+      for (const [at, name] of added[index]!.entries()) expect(fresh[at]![0]).toMatch(name)
+      expect(rows.filter((row) => !fresh.includes(row))).toEqual(before[index])
+    }
+    const privacy = JSON.stringify((await read(ids[0]!)).body)
+    const at = [
+      'Si juegas al reto del día',
+      'Si donas a Torre en Ko-fi',
+      'Panel de administración',
+    ].map((heading) => privacy.indexOf(heading))
+    expect(at).toEqual([...at].sort((a, b) => a - b))
+    const said = JSON.stringify((await read(termsId)).body)
+    const order = [
+      '7. Disponibilidad del servicio',
+      'Premium por donar en Ko-fi',
+      'Qué da Premium.',
+      '8. Cambios en el servicio',
+    ].map((text) => said.indexOf(text))
+    expect(order).not.toContain(-1)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+
+    const first = await everything(...ids, termsId)
+    for (const texts of [SUPPORT_TEXTS, SUPPORT_TERMS])
+      await publishLegalTexts({ db: payload.db.drizzle, logger, texts })
+    expect(await everything(...ids, termsId)).toBe(first)
+    expect(logger.warn).not.toHaveBeenCalled()
+  })
+
+  it('si Torre cambió los términos, los deja y publica igual la privacidad', async () => {
+    const pages = await createBoth()
+    const { id } = await terms()
+    await publishAllBefore()
+    const body = JSON.parse(
+      JSON.stringify((await read(id)).body).replace('Hacemos lo posible', 'Intentamos'),
+    ) as Body
+    await payload.update({ collection: 'pages', id, data: { body }, overrideAccess: true })
+    const left = await everything(id)
+
+    await upSupport(args())
+
+    expect(await everything(id)).toBe(left)
+    await publishLegalTexts({ db: payload.db.drizzle, logger, texts: SUPPORT_TERMS })
+    expect(warned()).toContain('terminos')
+    expect(JSON.stringify((await read(pages.privacy.id)).body)).toContain('Si donas a Torre')
   })
 })

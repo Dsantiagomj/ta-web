@@ -1,5 +1,6 @@
-// Los textos de /premium, copiados del prototipo premium-bloqueos. Ni una palabra sobre cobros
-// ni sobre cómo se concedió Premium: todavía no se puede pagar y la página es la misma para todos.
+// Los textos de /premium, copiados del prototipo premium-bloqueos. Ni una palabra sobre cómo se
+// concedió Premium: la página es la misma para todos. Con las donaciones de Ko-fi encendidas
+// dice cómo se consigue; apagadas, «Muy pronto».
 type CompareRow = {
   name: string
   hint?: string
@@ -34,7 +35,7 @@ export const premiumStrings = {
   seo: {
     title: 'Premium de Torrente Arcano',
     description:
-      'Qué tendrá Premium: más personajes, todos tus dispositivos, la web sin anuncios y herramientas para avanzar más rápido. Las guías siguen siendo gratis.',
+      'Qué incluye Premium: más personajes, todos tus dispositivos, la web sin anuncios y herramientas para avanzar más rápido. Las guías siguen siendo gratis.',
   },
   eyebrow: 'Torrente Arcano',
   title: 'Premium',
@@ -45,6 +46,12 @@ export const premiumStrings = {
     text: 'Premium está por llegar. El día que abra lo anunciamos en Discord y podrás activarlo desde esta página.',
     cta: 'Unirme al Discord',
   },
+  // Con las donaciones encendidas, en lugar de «Muy pronto».
+  how: {
+    title: 'Cómo tener Premium',
+    text: 'Una donación a Torre en Ko-fi, desde 5 dólares o 5 euros, te da 30 días de Premium.',
+    cta: 'Conseguir Premium',
+  },
   // Mientras dura el regalo de Navidad; su línea, con la fecha, es de src/lib/members/gift.ts.
   gift: {
     new: 'Crea tu cuenta y estrena Premium',
@@ -52,6 +59,8 @@ export const premiumStrings = {
     signUp: 'Crear cuenta',
     signIn: 'Entrar',
     later: 'Después del regalo, el día que Premium abra lo anunciamos en Discord.',
+    laterHow: 'Después del regalo, puedes seguir con Premium con una donación en Ko-fi.',
+    how: 'Ver cómo',
   },
   compare: {
     title: 'Gratis y Premium',
@@ -186,11 +195,15 @@ export const premiumStrings = {
   },
   faq: {
     title: 'Preguntas',
+    soon: {
+      q: '¿Cuándo abre Premium?',
+      a: 'Muy pronto. Lo anunciamos en Discord y en esta página el día que abra.',
+    },
+    renews: {
+      q: '¿Premium se renueva solo?',
+      a: 'No. Cada donación suma 30 días y, cuando se acaban, tu cuenta vuelve a ser gratis. Si donas otra vez antes, los días se suman a los que te quedan.',
+    },
     items: [
-      {
-        q: '¿Cuándo abre Premium?',
-        a: 'Muy pronto. Lo anunciamos en Discord y en esta página el día que abra.',
-      },
       {
         q: '¿Qué pasa con mis personajes si dejo Premium?',
         a: 'No se borra ninguno. El primero que creaste sigue como siempre. Los demás se pueden ver, pero no editar ni guardar progreso, hasta que vuelvas a Premium.',
