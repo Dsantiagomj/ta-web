@@ -7,11 +7,12 @@ import { joinWhenApart } from '@/lib/progress-sync/when-apart'
 
 // El motor que junta lo guardado aparte (join.ts) solo baja si hay algo que juntar.
 
-const { joinApart, sync } = vi.hoisted(() => ({
+const { hasApart, joinApart, sync } = vi.hoisted(() => ({
+  hasApart: vi.fn(() => true),
   joinApart: vi.fn(),
-  sync: { flush: vi.fn(async () => {}), pull: vi.fn(async () => {}) },
+  sync: { flush: vi.fn(async () => {}), pull: vi.fn(async () => {}), unsaved: [] },
 }))
-vi.mock('@/lib/progress-sync/join', () => ({ joinApart }))
+vi.mock('@/lib/progress-sync/join', () => ({ hasApart, joinApart }))
 vi.mock('@/lib/progress-sync/start', () => ({ activeSync: () => sync }))
 
 const done = { o: 'done' as const, at: 1 }
@@ -52,7 +53,7 @@ describe('joinWhenApart', () => {
     save(progress)
     start()
     expect(await joins()).toBe(1)
-    expect(joinApart).toHaveBeenCalledWith(localStorage)
+    expect(joinApart).toHaveBeenCalledWith(localStorage, true)
   })
 
   it.each([PROGRESS_EVENT, 'storage', 'pageshow'])(
@@ -74,6 +75,16 @@ describe('joinWhenApart', () => {
     expect(await joins()).toBe(1)
     const order = [sync.flush, sync.pull, joinApart].map((f) => f.mock.invocationCallOrder[0]!)
     expect(order).toEqual([...order].sort((a, b) => a - b))
+  })
+
+  it('con lo ya juntado no pide nada a la cuenta, por más que cambie el progreso', async () => {
+    hasApart.mockReturnValueOnce(false).mockReturnValueOnce(false)
+    save({ quests: { 10: done }, gone: { ...emptyGone(), quests: { '7:10': 2 } } })
+    start()
+    expect(await joins()).toBe(0)
+    window.dispatchEvent(new Event('storage'))
+    expect(await joins()).toBe(0)
+    expect([sync.flush, sync.pull].map((f) => f.mock.calls.length)).toEqual([0, 0])
   })
 
   it('si otra pestaña ya sabe que Premium se acabó, no junta', async () => {
