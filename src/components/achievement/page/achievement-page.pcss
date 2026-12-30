@@ -379,9 +379,10 @@
   display: none;
 }
 
+/* Entran al elegir, no al llegar a la página: :user-valid solo vale después de tocar el selector. */
 @media (prefers-reduced-motion: no-preference) {
-  .lo__path,
-  .lo__view {
+  .lo:has([data-seg='via'] :user-valid) .lo__path,
+  .lo:has([data-seg='ver'] :user-valid) .lo__view {
     animation: lo-show var(--duration-base) linear;
   }
 }
