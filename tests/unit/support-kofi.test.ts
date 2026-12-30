@@ -42,6 +42,11 @@ describe('hasta cuándo dura un apoyo', () => {
     expect(supportEnd(null, now)).toEqual(new Date(now.getTime() + 30 * DAY))
   })
 
+  it('con un fin que ya pasó (un cobro en su margen) cuenta desde ahora', () => {
+    const ended = new Date(now.getTime() - 2 * DAY)
+    expect(supportEnd(ended, now)).toEqual(new Date(now.getTime() + 30 * DAY))
+  })
+
   it('se suma al final del Premium que ya tiene', () => {
     const current = at('2027-03-01T00:00:00Z')
     expect(supportEnd(current, now)).toEqual(new Date(current.getTime() + 30 * DAY))
