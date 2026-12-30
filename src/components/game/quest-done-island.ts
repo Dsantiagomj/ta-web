@@ -9,8 +9,6 @@
 //   barra fija del móvil (`.qdock`), que se esconde al llegar al final (`#fin`) o con la misión hecha,
 //   y tu cara en el mapa de la ruta. Si juegas con todo el equipo, lo que dice quest-team.ts.
 // - Sus prerrequisitos: `li.row[data-q]` en `.qhead__facts`, la marca de los ya hechos.
-// - Un logro: `li.lq__item[data-q]`, un círculo por fila, y «3 de 10
-//   misiones hechas» sobre cada lista.
 // - El índice de Dofus: `.dgal__cell[data-q]`, la barra de cuánto llevas.
 // - El índice de metalogros: `.mt-who`, los logros completos. Va en su propio trozo, que solo
 //   baja esa página (src/components/achievement/metalogros-progress.ts).
@@ -200,23 +198,6 @@ export function startQuestDone(): void {
       mark.innerHTML = CHECK
       row.append(mark)
     }
-    for (const list of document.querySelectorAll<HTMLElement>('.lq__list:not([data-qd])')) {
-      const rows = list.querySelectorAll<HTMLElement>(':scope > li[data-q]')
-      if (rows.length === 0) continue
-      list.dataset.qd = ''
-      const sum = document.createElement('p')
-      sum.className = 'lq-sum'
-      list.before(sum)
-      for (const row of rows) {
-        const button = document.createElement('button')
-        button.type = 'button'
-        button.className = 'lq-done'
-        button.innerHTML = `<span class="qd__ck" aria-hidden="true">${CHECK}</span>`
-        const name = row.querySelector('.lq__t')?.textContent ?? ''
-        button.addEventListener('click', () => toggle(parseQuestMark(row.dataset.q!), name))
-        row.append(button)
-      }
-    }
     for (const cell of document.querySelectorAll<HTMLElement>('.dgal__cell[data-q]')) {
       const card = cell.querySelector('.dgal__txt')
       if (!card || card.querySelector('.dgal__done')) continue
@@ -295,21 +276,6 @@ export function startQuestDone(): void {
     for (const row of document.querySelectorAll<HTMLElement>('.qhead__facts li.row[data-q]')) {
       const mark = row.querySelector<HTMLElement>('.qd-mini')
       if (mark) mark.hidden = !done(parseQuestMark(row.dataset.q!))
-    }
-    for (const list of document.querySelectorAll<HTMLElement>('.lq__list[data-qd]')) {
-      const rows = [...list.querySelectorAll<HTMLElement>(':scope > li[data-q]')]
-      let count = 0
-      for (const row of rows) {
-        const on = done(parseQuestMark(row.dataset.q!))
-        if (on) count += 1
-        row.toggleAttribute('data-done', on)
-        const button = row.querySelector('.lq-done')
-        const name = row.querySelector('.lq__t')?.textContent ?? ''
-        button?.setAttribute('aria-pressed', String(on))
-        button?.setAttribute('aria-label', on ? s.unmarkLabel(name) : s.markLabel(name))
-      }
-      const sum = list.previousElementSibling
-      if (sum?.classList.contains('lq-sum')) fillSummary(sum as HTMLElement, count, rows.length)
     }
     for (const cell of document.querySelectorAll<HTMLElement>('.dgal__cell[data-q]')) {
       const rows = cardRows(cell.dataset.q!)
@@ -424,25 +390,4 @@ export function startQuestDone(): void {
   }
   onCharacterChange(reread)
   onQuestTeam(paint)
-}
-
-/** «3 de 10 misiones hechas», su barra y su porcentaje. */
-function fillSummary(sum: HTMLElement, count: number, total: number) {
-  const pct = total ? Math.round((count / total) * 100) : 0
-  const [n, rest] = s.summary(count, total)
-  sum.replaceChildren()
-  const text = document.createElement('span')
-  text.className = 'lq-sum__t'
-  const strong = document.createElement('b')
-  strong.textContent = n
-  text.append(strong, rest)
-  const bar = document.createElement('span')
-  bar.className = 'lq-sum__bar'
-  bar.style.setProperty('--ratio', String(total ? count / total : 0))
-  bar.setAttribute('aria-hidden', 'true')
-  const value = document.createElement('span')
-  value.className = 'lq-sum__p'
-  value.textContent = s.percent(pct)
-  value.setAttribute('aria-hidden', 'true')
-  sum.append(text, bar, value)
 }

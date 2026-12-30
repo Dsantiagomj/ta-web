@@ -2,15 +2,14 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { NumberedQuests } from '@/components/achievement/AchievementParts'
-import { QuestListLock } from '@/components/game/QuestDone'
 import { QuestEnd } from '@/components/game/QuestEnd'
-import { questDoneStrings } from '@/components/game/quest-done-strings'
+import type { Team } from '@/components/game/team-parts'
 import { writeCharacters, type Character } from '@/lib/checklists/progress/character'
+import { parseQuestMark } from '@/lib/checklists/progress/quest-mark'
 
-// «Mi equipo» (PREM-9): la isla de Premium sobre el marcado real del servidor. El servidor de
-// `/api/equipo` y `/api/progress` es un doble: lo que cuenta es qué pide la isla, qué escribe y
-// qué pinta con cada respuesta.
+// «Mi equipo» (PREM-9): la isla de Premium en una guía y lo que le da a la página de un logro
+// (`wholeTeam`). El servidor de `/api/equipo` y `/api/progress` es un doble: lo que cuenta es qué pide
+// la isla, qué escribe y qué dice con cada respuesta.
 
 const character = (id: string, name: string): Character => ({
   id,
@@ -64,36 +63,42 @@ function stubServer() {
   )
 }
 
-const page = () => {
-  const list = renderToStaticMarkup(
-    <NumberedQuests
-      quests={[
-        { key: 1, link: false, questIds: [5], children: <p className="lq__t">Seis pies</p> },
-        { key: 2, link: false, questIds: [6, 7], children: <p className="lq__t">De clase</p> },
-        { key: 3, link: false, questIds: [8], children: <p className="lq__t">La última</p> },
-        { key: 4, link: false, children: <p className="lq__t">Sin misión</p> },
-      ]}
-    />,
-  )
-  document.body.innerHTML = list
+/** Tres misiones de un logro: una, una de dos y otra; el botón abre su menú, como en la página. */
+const page = (marks = ['5', '6 7', '8']) => {
+  document.body.innerHTML = `<main class="lo"><ol>${marks
+    .map((mark) => `<li data-q="${mark}"><button class="opener"></button></li>`)
+    .join('')}</ol></main>`
 }
 
 let stop: (() => void) | undefined
 
+let wholeTeam: () => Team | null | undefined
+
 async function start() {
   vi.resetModules()
+  ;({ wholeTeam } = await import('@/components/game/quest-team'))
   const island = await import('@/components/game/team-island')
   stop = island.startTeam()
 }
 
-/** Espera a que la isla haya pintado lo que dice el servidor. */
-const painted = () => vi.waitFor(() => expect(document.querySelector('.tm-stack')).not.toBeNull())
+/** Espera a que la isla sepa lo que dice el servidor. */
+const ready = () => vi.waitFor(() => expect(wholeTeam()).toBeTruthy())
 
-const rows = () => [...document.querySelectorAll<HTMLElement>('li.lq__item')]
-/** Las filas con misión (la última de la lista no tiene). */
-const shown = () => rows().filter((row) => row.dataset.q && !row.hidden)
-const stackOf = (index: number) => rows()[index]!.querySelector<HTMLButtonElement>('.tm-stack')!
-const chips = () => [...document.querySelectorAll<HTMLElement>('.tm-chip')]
+const openers = () => [...document.querySelectorAll<HTMLButtonElement>('.opener')]
+const markOf = (index: number) =>
+  parseQuestMark(openers()[index]!.closest<HTMLElement>('[data-q]')!.dataset.q!)
+/** Quién hizo esa misión, según la isla. */
+const did = (index: number, list = [LIN, KIWI, GRUMO]) =>
+  list.filter((c) => wholeTeam()!.did(c, markOf(index))).map((c) => c.name)
+/** Abre el menú de una misión, con los dos que no son el activo. */
+const open = (index: number, quest = 'De clase') => {
+  openers()[index]!.focus()
+  wholeTeam()!.menu(openers()[index]!, markOf(index), quest, {
+    who: () => [KIWI, GRUMO],
+    label: (name) => `Quién hizo «${name}»`,
+    many: () => 'los dos',
+  })
+}
 const pop = () => document.querySelector<HTMLElement>('.tm-pop:not([data-closing])')
 const popButtons = () => [...pop()!.querySelectorAll<HTMLButtonElement>('.tm-pop__pj')]
 const toast = () => document.querySelector('.toast[data-visible]')
@@ -118,106 +123,53 @@ describe('quién lo ve', () => {
     await start()
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(document.querySelector('[data-tm]')).toBeNull()
+    expect(wholeTeam()).toBeNull()
     expect(gets).toEqual([])
-  })
-
-  it('el candado de la lista habla de los otros personajes', () => {
-    const lock = renderToStaticMarkup(<QuestListLock />)
-    expect(questDoneStrings.lockList).toBe(
-      'Con Premium, aquí ves cuáles ya hicieron tú y tus otros personajes.',
-    )
-    expect(lock).toContain('Con Premium, aquí ves cuáles ya hicieron tú y tus otros personajes.')
   })
 })
 
-describe('las listas de misiones', () => {
+describe('la página de un logro', () => {
   beforeEach(() => setCharacters('lin', [LIN, KIWI, GRUMO]))
 
-  it('pide las misiones de la página, partidas en alternativas, y pinta caras y resumen', async () => {
+  it('pide las misiones de la página, partidas en alternativas, y sabe quién las hizo', async () => {
     await start()
-    await painted()
+    expect(wholeTeam()).toBeUndefined()
+    await ready()
     expect(gets).toHaveLength(1)
     expect(new URL(gets[0]!, 'http://x').searchParams.get('q')).toBe('5,6,7,8')
-
-    // Una fila sin misión no lleva caras.
-    expect(rows()[3]!.querySelector('.tm-stack')).toBeNull()
-    // «5»: la hicieron Kiwi y Grumo. «6 7»: solo Kiwi (6). «8»: solo Grumo.
-    expect(stackOf(0).textContent).toContain('Todos la hicieron')
-    expect(stackOf(1).textContent).toContain('1 de 2')
-    expect(stackOf(1).dataset.state).toBe('some')
-    expect(stackOf(2).getAttribute('aria-label')).toBe(
-      'Tus otros personajes: 1 de 2 la hicieron. Ver y marcar',
-    )
-    expect(stackOf(1).querySelectorAll('.tm-stack__h.is-done')).toHaveLength(1)
-
-    // El activo primero, con «(tú)»; luego los demás, con cuánto llevan.
-    expect(chips().map((chip) => chip.textContent)).toEqual(['Lin (tú)0/3', 'Kiwi2/3', 'Grumo2/3'])
-    expect(chips()[0]!.querySelector('img')!.getAttribute('src')).toBe('/img/cabezas/lin.webp')
+    expect([did(0), did(1), did(2)]).toEqual([['Kiwi', 'Grumo'], ['Kiwi'], ['Grumo']])
   })
 
-  it('con más de tres personajes, tres caras y «+N»', async () => {
-    const extra = ['a', 'b', 'c'].map((id) => character(id, id.toUpperCase()))
-    setCharacters('lin', [LIN, KIWI, GRUMO, ...extra])
-    server = { ...server, a: [], b: [], c: [] }
-    await start()
-    await painted()
-    expect(stackOf(0).querySelectorAll('.tm-stack__h')).toHaveLength(3)
-    expect(stackOf(0).querySelector('.tm-stack__more')!.textContent).toBe('+2')
-    expect(stackOf(0).textContent).toContain('2 de 5')
-  })
-
-  it('cuenta la del activo con su progreso del navegador', async () => {
+  it('lo del activo sale de su progreso del navegador, también cuando cambia', async () => {
     localStorage.setItem(
       'ta-web:progress',
       JSON.stringify({ v: 1, quests: { '7': { o: 'done', at: 1 } } }),
     )
     await start()
-    await painted()
-    // Una fila de alternativas está hecha con cualquiera de sus misiones.
-    expect(chips()[0]!.textContent).toBe('Lin (tú)1/3')
+    await ready()
+    // Una misión con alternativas está hecha con cualquiera de ellas.
+    expect(did(1, [LIN])).toEqual(['Lin'])
+    const { writeProgress, readProgress } = await import('@/lib/checklists/progress/store')
+    const progress = readProgress(localStorage)
+    writeProgress(localStorage, { ...progress, quests: { '5': { o: 'done', at: 1 } } })
+    expect([did(0, [LIN]), did(1, [LIN])]).toEqual([['Lin'], []])
   })
 
-  it('el filtro esconde filas y avisa cuando no queda ninguna', async () => {
+  it('el menú de una misión marca para un personaje y repinta', async () => {
     await start()
-    await painted()
-    const filter = (name: string) =>
-      [...document.querySelectorAll<HTMLButtonElement>('.tm-filter__b')].find(
-        (button) => button.textContent === name,
-      )!
-    expect(filter('Todas').getAttribute('aria-pressed')).toBe('true')
-
-    // Nadie lleva «Lin»: ninguna misión la hicieron todos.
-    filter('Todos la hicieron').click()
-    expect(shown()).toHaveLength(0)
-    expect(document.querySelector<HTMLElement>('.tm-empty')!.hidden).toBe(false)
-    expect(document.querySelector('.tm-empty')!.textContent).toBe(
-      'Ninguna misión la hizo todo el equipo todavía.',
-    )
-
-    filter('Falta alguien').click()
-    expect(shown()).toHaveLength(3)
-    expect(document.querySelector<HTMLElement>('.tm-empty')!.hidden).toBe(true)
-    expect(filter('Falta alguien').getAttribute('aria-pressed')).toBe('true')
-    expect(filter('Todas').getAttribute('aria-pressed')).toBe('false')
-  })
-
-  it('el menú de una fila marca para un personaje y repinta', async () => {
-    await start()
-    await painted()
-    const opener = stackOf(1)
-    opener.click()
-
-    expect(opener.getAttribute('aria-expanded')).toBe('true')
+    await ready()
+    open(1)
+    expect(openers()[1]!.getAttribute('aria-expanded')).toBe('true')
     const dialog = pop()!
     expect(dialog.getAttribute('role')).toBe('dialog')
-    expect(dialog.getAttribute('aria-label')).toBe('Tus otros personajes en «De clase»')
+    expect(dialog.getAttribute('aria-label')).toBe('Quién hizo «De clase»')
     expect(popButtons().map((b) => b.getAttribute('aria-label'))).toEqual([
       'Kiwi: hecha. Desmarcar',
       'Grumo: sin hacer. Marcar como hecha',
     ])
     expect(document.activeElement).toBe(popButtons()[0])
 
-    // Grumo no la hizo: se marca la primera misión de la fila, para su personaje.
+    // Grumo no la hizo: se marca la primera de sus misiones, para su personaje.
     popButtons()[1]!.focus()
     popButtons()[1]!.click()
     await vi.waitFor(() => expect(posts).toHaveLength(1))
@@ -228,32 +180,19 @@ describe('las listas de misiones', () => {
     expect(typeof posts[0]!.entries[0]!.at).toBe('number')
     expect(popButtons()[1]!.getAttribute('aria-pressed')).toBe('true')
     expect(popButtons()[1]!.textContent).toContain('Grumo')
-    expect(stackOf(1).textContent).toContain('Todos la hicieron')
-    expect(chips()[2]!.textContent).toBe('Grumo3/3')
+    expect(did(1)).toEqual(['Kiwi', 'Grumo'])
     await vi.waitFor(() => expect(toast()!.textContent).toContain('«De clase» hecha para Grumo'))
     // El foco no se va del botón que se pulsó.
     expect(document.activeElement).toBe(popButtons()[1])
     expect(document.querySelector('.tm-pop__all')!.textContent).toBe('Desmarcar a todos')
   })
 
-  it('una fila que el juego pide entera: a cada uno, las que le faltan', async () => {
-    document.body.innerHTML = renderToStaticMarkup(
-      <NumberedQuests
-        quests={[
-          {
-            key: 1,
-            link: false,
-            questIds: [5, 6, 8],
-            allQuests: true,
-            children: <p className="lq__t">El safari</p>,
-          },
-        ]}
-      />,
-    )
+  it('una misión que el juego pide entera: a cada uno, las que le faltan', async () => {
+    page(['5+6+8'])
     await start()
-    await painted()
-    expect(stackOf(0).textContent).toContain('0 de 2')
-    stackOf(0).click()
+    await ready()
+    expect(did(0)).toEqual([])
+    open(0, 'El safari')
     // Kiwi hizo la 5 y la 6; Grumo, la 5 y la 8.
     pop()!.querySelector<HTMLButtonElement>('.tm-pop__all')!.click()
     await vi.waitFor(() => expect(posts).toHaveLength(2))
@@ -261,7 +200,7 @@ describe('las listas de misiones', () => {
       ['kiwi', ['8']],
       ['grumo', ['6']],
     ])
-    expect(stackOf(0).textContent).toContain('Todos la hicieron')
+    expect(did(0)).toEqual(['Kiwi', 'Grumo'])
     popButtons()[0]!.click()
     await vi.waitFor(() => expect(posts).toHaveLength(3))
     expect(posts[2]!.entries.map((e) => e.key).sort()).toEqual(['5', '6', '8'])
@@ -269,8 +208,8 @@ describe('las listas de misiones', () => {
 
   it('la marca llega aunque se cambie de página nada más pulsar (keepalive)', async () => {
     await start()
-    await painted()
-    stackOf(2).click()
+    await ready()
+    open(2)
     popButtons()[0]!.click()
     await vi.waitFor(() => expect(posts).toHaveLength(1))
     const write = vi.mocked(fetch).mock.calls.find(([, init]) => init?.method === 'POST')
@@ -279,8 +218,8 @@ describe('las listas de misiones', () => {
 
   it('desmarca con la marca de borrado de la misión, y «Deshacer» la vuelve a marcar', async () => {
     await start()
-    await painted()
-    stackOf(1).click()
+    await ready()
+    open(1)
     // Kiwi la hizo con la 6.
     popButtons()[0]!.click()
     await vi.waitFor(() => expect(posts).toHaveLength(1))
@@ -288,7 +227,7 @@ describe('las listas de misiones', () => {
     expect(posts[0]!.entries).toEqual([
       expect.objectContaining({ kind: 'quest', key: '6', removed: true }),
     ])
-    expect(stackOf(1).textContent).toContain('0 de 2')
+    expect(did(1)).toEqual([])
     await vi.waitFor(() => expect(toast()!.textContent).toContain('«De clase» sin hacer para Kiwi'))
 
     toast()!.querySelector<HTMLButtonElement>('.toast__act')!.click()
@@ -297,15 +236,14 @@ describe('las listas de misiones', () => {
       profile: 'kiwi',
       entries: [{ kind: 'quest', key: '6', value: { o: 'done' } }],
     })
-    expect(stackOf(1).textContent).toContain('1 de 2')
+    expect(did(1)).toEqual(['Kiwi'])
   })
 
   it('«Marcar para todos» escribe para cada personaje al que le falta', async () => {
     await start()
-    await painted()
-    stackOf(1).click()
+    await ready()
+    open(1)
     expect(document.querySelector('.tm-pop__all')!.textContent).toBe('Marcar para todos')
-    // Fila «6 7»: a Kiwi no le falta, a Grumo sí. Con la «8» faltan los dos si se vacía antes.
     document.querySelector<HTMLButtonElement>('.tm-pop__all')!.click()
     await vi.waitFor(() => expect(posts).toHaveLength(1))
     expect(posts.map((p) => p.profile)).toEqual(['grumo'])
@@ -315,83 +253,69 @@ describe('las listas de misiones', () => {
     await vi.waitFor(() => expect(posts).toHaveLength(3))
     expect(posts.slice(1).map((p) => p.profile)).toEqual(['kiwi', 'grumo'])
     expect(posts[1]!.entries[0]).toMatchObject({ removed: true })
-    expect(stackOf(1).textContent).toContain('0 de 2')
+    expect(did(1)).toEqual([])
   })
 
   it('«Marcar para todos» de una misión que nadie hizo escribe para los dos y lo dice en plural', async () => {
     server = { lin: [], kiwi: [], grumo: [] }
     await start()
-    await painted()
-    stackOf(0).click()
+    await ready()
+    open(0, 'Seis pies')
     pop()!.querySelector<HTMLButtonElement>('.tm-pop__all')!.click()
     await vi.waitFor(() => expect(posts).toHaveLength(2))
     expect(posts.map((p) => p.profile).sort()).toEqual(['grumo', 'kiwi'])
-    await vi.waitFor(() =>
-      expect(toast()!.textContent).toContain('«Seis pies» hecha para tus otros personajes'),
-    )
+    await vi.waitFor(() => expect(toast()!.textContent).toContain('«Seis pies» hecha para los dos'))
   })
 
   it('si el servidor no deja escribir, revierte y lo dice', async () => {
     await start()
-    await painted()
+    await ready()
     postStatus = 403
-    stackOf(2).click()
+    open(2)
     // La «8» la hizo Grumo; Kiwi no.
     popButtons()[0]!.click()
     await vi.waitFor(() =>
       expect(toast()!.textContent).toContain('Sin Premium no puedes marcar con Kiwi.'),
     )
     expect(popButtons()[0]!.getAttribute('aria-pressed')).toBe('false')
-    expect(stackOf(2).textContent).toContain('1 de 2')
+    expect(did(2)).toEqual(['Grumo'])
     expect(toast()!.querySelector('.toast__act')).toBeNull()
   })
 
-  it('Escape cierra el menú y devuelve el foco a las caras', async () => {
+  it('Escape o el fondo cierran el menú y devuelven el foco a quien lo abrió', async () => {
     await start()
-    await painted()
-    const opener = stackOf(0)
-    opener.click()
-    expect(pop()).not.toBeNull()
+    await ready()
+    const [opener] = openers()
+    open(0)
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     expect(pop()).toBeNull()
-    expect(opener.getAttribute('aria-expanded')).toBe('false')
+    expect(opener!.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(opener)
+
+    open(0)
+    document.querySelector<HTMLElement>('.tm-scrim:not([data-closing])')!.click()
+    expect(pop()).toBeNull()
     expect(document.activeElement).toBe(opener)
   })
 
-  it('el fondo cierra el menú', async () => {
+  it('al cambiar de personaje, cuenta el nuevo activo y se vuelve a leer del servidor', async () => {
     await start()
-    await painted()
-    stackOf(0).click()
-    document.querySelector<HTMLElement>('.tm-scrim')!.click()
-    expect(pop()).toBeNull()
-    expect(document.activeElement).toBe(stackOf(0))
-  })
-
-  it('al cambiar de personaje, se repinta con el nuevo activo', async () => {
-    await start()
-    await painted()
-    expect(chips()[0]!.textContent).toBe('Lin (tú)0/3')
-    expect(stackOf(0).querySelectorAll('.tm-stack__h')).toHaveLength(2)
-
+    await ready()
+    expect(did(0)).toEqual(['Kiwi', 'Grumo'])
     // El cambio de personaje trae a este navegador el progreso del nuevo activo (switch.ts).
     localStorage.setItem(
       'ta-web:progress',
-      JSON.stringify({ v: 1, quests: { '5': { o: 'done', at: 1 }, '6': { o: 'done', at: 1 } } }),
+      JSON.stringify({ v: 1, quests: { '8': { o: 'done', at: 1 } } }),
     )
     setCharacters('kiwi', [LIN, KIWI, GRUMO])
-    await vi.waitFor(() => expect(chips()[0]!.textContent).toBe('Kiwi (tú)2/3'))
-    expect(chips().map((chip) => chip.querySelector('.tm-chip__n')!.textContent)).toEqual([
-      'Kiwi (tú)',
-      'Lin',
-      'Grumo',
-    ])
-    // Y lo vuelve a leer del servidor.
+    await vi.waitFor(() => expect(did(2)).toEqual(['Kiwi', 'Grumo']))
+    expect(did(0)).toEqual(['Grumo'])
     await vi.waitFor(() => expect(gets).toHaveLength(2))
   })
 
   it('una lectura que empezó antes de marcar no deshace la marca en pantalla', async () => {
     await start()
-    await painted()
+    await ready()
     // La lectura del servidor se queda esperando y contesta con lo de antes de marcar.
     let release!: () => void
     const held = new Promise<void>((resolve) => (release = resolve))
@@ -404,38 +328,25 @@ describe('las listas de misiones', () => {
       }),
     )
     setCharacters('kiwi', [LIN, KIWI, GRUMO])
-    await vi.waitFor(() => expect(chips()[0]!.textContent).toBe('Kiwi (tú)0/3'))
+    await vi.waitFor(() => expect(did(1)).toEqual([]))
 
-    stackOf(1).click()
+    open(1)
     popButtons()[1]!.click()
     await vi.waitFor(() => expect(posts).toHaveLength(1))
     expect(posts[0]).toMatchObject({ profile: 'grumo' })
     release()
     await vi.waitFor(() => expect(gets).toHaveLength(2))
     await new Promise((resolve) => setTimeout(resolve, 20))
-    expect(stackOf(1).textContent).toContain('1 de 2')
+    expect(did(1)).toEqual(['Grumo'])
   })
 
-  it('cuando cambia el progreso del activo (su propio control), cambian sus cuentas', async () => {
-    await start()
-    await painted()
-    const { writeProgress, readProgress } = await import('@/lib/checklists/progress/store')
-    const progress = readProgress(localStorage)
-    writeProgress(localStorage, { ...progress, quests: { '5': { o: 'done', at: 1 } } })
-    expect(chips()[0]!.textContent).toBe('Lin (tú)1/3')
-    // Con el activo de su parte, la «5» ya la hicieron todos.
-    const filter = [...document.querySelectorAll<HTMLButtonElement>('.tm-filter__b')]
-    filter.find((button) => button.textContent === 'Todos la hicieron')!.click()
-    expect(shown()).toHaveLength(1)
-  })
-
-  it('si el servidor no contesta, no pinta nada', async () => {
+  it('si el servidor no contesta, no hay equipo ni nada que pintar', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(() => Promise.resolve(new Response('{}', { status: 429 }))),
     )
     await start()
-    await new Promise((resolve) => setTimeout(resolve, 20))
+    await vi.waitFor(() => expect(wholeTeam()).toBeNull())
     expect(document.querySelector('[data-tm]')).toBeNull()
   })
 })

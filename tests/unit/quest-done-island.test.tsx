@@ -2,7 +2,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
-import { NumberedQuests } from '@/components/achievement/AchievementParts'
 import { QuestDock, QuestDoneControl, QuestDoneTag } from '@/components/game/QuestDone'
 import { QuestEnd } from '@/components/game/QuestEnd'
 import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
@@ -14,7 +13,7 @@ import {
 } from '@/lib/checklists/progress/store'
 
 // La isla de Premium de «Misiones hechas en toda la web» (QUEST-1..3) sobre el marcado real del
-// servidor: la guía, una lista de misiones y una tarjeta del índice de Dofus.
+// servidor: la guía y una tarjeta del índice de Dofus.
 
 const page = () => {
   const guide = renderToStaticMarkup(
@@ -34,18 +33,9 @@ const page = () => {
       <QuestDock id={5} />
     </main>,
   )
-  const list = renderToStaticMarkup(
-    <NumberedQuests
-      quests={[
-        { key: 1, link: false, questIds: [5], children: <p className="lq__t">Seis pies</p> },
-        { key: 2, link: false, questIds: [6, 7], children: <p className="lq__t">De clase</p> },
-        { key: 3, link: false, children: <p className="lq__t">Un enlace</p> },
-      ]}
-    />,
-  )
   const card =
     '<li class="dgal__cell" data-q="5 6,7"><a href="/d"><span class="dgal__txt">D</span></a></li>'
-  document.body.innerHTML = guide + list + `<ul>${card}</ul>`
+  document.body.innerHTML = guide + `<ul>${card}</ul>`
 }
 
 const seed = (quests: Record<string, { o: 'done'; at: number; by?: { c: number; s: string } }>) =>
@@ -60,7 +50,6 @@ async function start() {
 }
 
 const guideButton = () => document.querySelector<HTMLButtonElement>('.qd__btn--on')!
-const rowButtons = () => [...document.querySelectorAll<HTMLButtonElement>('.lq-done')]
 const toast = () => document.querySelector('.toast[data-visible]')
 
 beforeEach(() => {
@@ -226,99 +215,50 @@ describe('el personaje y la barra del móvil', () => {
   })
 })
 
-describe('las listas de misiones', () => {
-  it('un círculo por fila con misión y «n de N misiones hechas» sobre la lista', async () => {
-    seed({ 7: { o: 'done', at: 1 } })
-    await start()
-    expect(rowButtons()).toHaveLength(2)
-    // La fila de alternativas está hecha con cualquiera de ellas.
-    expect(rowButtons().map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true'])
-    expect(document.querySelector('.lq-sum')!.textContent).toBe('1 de 2 misiones hechas50 %')
+describe('una guía de varias misiones que el juego pide juntas («El safari de almas»)', () => {
+  const quests = () => readProgress(localStorage).quests
+  beforeEach(() => {
+    document.body.innerHTML = renderToStaticMarkup(
+      <main>
+        <h1 className="qhead__title">El safari</h1>
+        <QuestEnd id={737} shared={[737, 738, 739]} />
+        <QuestDock id={737} shared={[737, 738, 739]} />
+      </main>,
+    )
+  })
 
-    rowButtons()[0]!.click()
-    expect(readProgress(localStorage).quests[5]).toMatchObject({ o: 'done' })
-    expect(document.querySelector('.lq-sum__t')!.textContent).toBe('2 de 2 misiones hechas')
-    // Lo marcado en la lista sale también en la guía de la misma página.
+  it('está hecha solo con todas, y al marcarla completa las que faltan sin tocar la que había', async () => {
+    const own = { o: 'done' as const, at: 1, by: { c: 1, s: 'nebuloso/1' } }
+    seed({ 738: own })
+    await start()
+    expect(guideButton().getAttribute('aria-pressed')).toBe('false')
+
+    guideButton().click()
+    expect(Object.keys(quests()).sort()).toEqual(['737', '738', '739'])
+    // La que ya estaba sigue igual: con su hora y con el paso de la checklist que la marcó.
+    expect(quests()[738]).toEqual(own)
     expect(guideButton().getAttribute('aria-pressed')).toBe('true')
   })
 
-  describe('una fila cuyas misiones pide todas el juego («El safari de almas»)', () => {
-    const quests = () => readProgress(localStorage).quests
-    beforeEach(() => {
-      document.body.innerHTML = renderToStaticMarkup(
-        <NumberedQuests
-          quests={[
-            {
-              key: 1,
-              link: false,
-              questIds: [737, 738, 739],
-              allQuests: true,
-              children: <p className="lq__t">El safari</p>,
-            },
-          ]}
-        />,
-      )
-    })
+  it('«Deshacer» quita solo lo que marcó, y desmarcarla las quita todas', async () => {
+    seed({ 738: { o: 'done', at: 1 } })
+    await start()
+    guideButton().click()
+    toast()!.querySelector<HTMLButtonElement>('.toast__act')!.click()
+    expect(quests()).toEqual({ 738: { o: 'done', at: 1 } })
 
-    it('está hecha solo con todas, y el segundo toque completa las que faltan sin tocar la que había', async () => {
-      const own = { o: 'done' as const, at: 1, by: { c: 1, s: 'nebuloso/1' } }
-      seed({ 738: own })
-      await start()
-      expect(rowButtons()[0]!.getAttribute('aria-pressed')).toBe('false')
-      expect(document.querySelector('.lq-sum__t')!.textContent).toBe('0 de 1 misiones hechas')
-
-      rowButtons()[0]!.click()
-      expect(Object.keys(quests()).sort()).toEqual(['737', '738', '739'])
-      // La que ya estaba sigue igual: con su hora y con el paso de la checklist que la marcó.
-      expect(quests()[738]).toEqual(own)
-      expect(rowButtons()[0]!.getAttribute('aria-pressed')).toBe('true')
-    })
-
-    it('«Deshacer» quita solo lo que marcó, y desmarcarla las quita todas', async () => {
-      seed({ 738: { o: 'done', at: 1 } })
-      await start()
-      rowButtons()[0]!.click()
-      toast()!.querySelector<HTMLButtonElement>('.toast__act')!.click()
-      expect(quests()).toEqual({ 738: { o: 'done', at: 1 } })
-
-      rowButtons()[0]!.click()
-      rowButtons()[0]!.click()
-      expect(quests()).toEqual({})
-      toast()!.querySelector<HTMLButtonElement>('.toast__act')!.click()
-      expect(Object.keys(quests()).sort()).toEqual(['737', '738', '739'])
-    })
-
-    it('la guía que las explica marca y desmarca las mismas', async () => {
-      document.body.innerHTML += renderToStaticMarkup(
-        <main>
-          <h1 className="qhead__title">El safari</h1>
-          <QuestEnd id={737} shared={[737, 738, 739]} />
-          <QuestDock id={737} shared={[737, 738, 739]} />
-        </main>,
-      )
-      seed({ 737: { o: 'done', at: 1 } })
-      await start()
-      expect(guideButton().getAttribute('aria-pressed')).toBe('false')
-      guideButton().click()
-      expect(Object.keys(quests()).sort()).toEqual(['737', '738', '739'])
-      expect(guideButton().getAttribute('aria-pressed')).toBe('true')
-      expect(rowButtons()[0]!.getAttribute('aria-pressed')).toBe('true')
-      guideButton().click()
-      expect(quests()).toEqual({})
-      document.querySelector<HTMLButtonElement>('.qdock__done')!.click()
-      expect(Object.keys(quests()).sort()).toEqual(['737', '738', '739'])
-    })
+    guideButton().click()
+    guideButton().click()
+    expect(quests()).toEqual({})
+    toast()!.querySelector<HTMLButtonElement>('.toast__act')!.click()
+    expect(Object.keys(quests()).sort()).toEqual(['737', '738', '739'])
   })
 
-  it('una fila de alternativas sin hacer marca la primera; desmarcarla desmarca las hechas', async () => {
+  it('la barra del móvil marca las mismas', async () => {
     await start()
-    const alternatives = rowButtons()[1]!
-    alternatives.click()
-    expect(Object.keys(readProgress(localStorage).quests)).toEqual(['6'])
-    seed({ 6: { o: 'done', at: 1 }, 7: { o: 'done', at: 1 } })
-    window.dispatchEvent(new StorageEvent('storage', { key: PROGRESS_KEY }))
-    alternatives.click()
-    expect(readProgress(localStorage).quests).toEqual({})
+    document.querySelector<HTMLButtonElement>('.qdock__done')!.click()
+    expect(Object.keys(quests()).sort()).toEqual(['737', '738', '739'])
+    expect(guideButton().getAttribute('aria-pressed')).toBe('true')
   })
 })
 

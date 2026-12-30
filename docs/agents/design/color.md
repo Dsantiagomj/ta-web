@@ -356,7 +356,7 @@ Decided 2026-11-16 with Torre's color design (option D). Eight hues give each it
 
 How they are handed out:
 
-- **Per item.** Each item takes `--v`, the hues in order with `nth-child(8n + k)`: the numbered quests of a Dofus guide (`.lq__item`), Necesitarás rows (`.lneeds__list > li`), «Cuenta para» (`.metas > li`), the home tour steps, checklists and guide parts (`.tour__step`, `.trio > li`, `.spec__items > *`), the Dofus guide's quest list (`.dg-ql__i`) and the previous and next cards (`.lnav__card`). An item uses its hue for its border, the frame of its icon, its number or its kicker. Its name and body stay ink.
+- **Per item.** Each item takes `--v`, the hues in order with `nth-child(8n + k)`: the numbered quests of the planner (`.lq__item`) and the home tour's steps and guide parts (`.tour__step`, `.spec__items > *`). An item uses its hue for its border, the frame of its icon, its number or its kicker. Its name and body stay ink.
 - **Fixed per part.** In the quest header, the achievement page and the Dofus guide header, Prerrequisitos is hue 5, Necesitarás hue 1 and Recompensas hue 2. The heading takes the hue as text, and the prerequisites' icons take it as their frame. The Dofus guide's section headings cycle through 2, 5 and 8.
 - **Never on checklist pages.** A checklist is one color, the accent (Layout, Dofus checklist).
 
