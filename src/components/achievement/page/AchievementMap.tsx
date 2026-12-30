@@ -174,6 +174,25 @@ function Pin({
 }
 
 /**
+ * Al abrir una guía desde su fila, quien la da viaja del mapa a su cabecera (quest-end.pcss). Solo
+ * las personas: un jefe o un paisaje no son quien espera allí.
+ */
+function travelSheet({ pins }: MapData): string {
+  const sole = pins.findIndex((pin) => pin.look === 'giver')
+  const image = (k: number) => `.lo-pin[data-k="${k}"] .lo-pin__f img`
+  const name = '{view-transition-name:quest-giver}'
+  const page = 'html:active-view-transition-type(pagina) .lo:has('
+  if (sole >= 0) return `${page}.lo-quest h3 a:focus) ${image(sole)}${name}`
+  return pins
+    .flatMap(({ look, quests }, k) =>
+      look === 'npc'
+        ? quests.map((i) => `${page}.lo-quest[data-i="${i}"] h3 a:focus) ${image(k)}${name}`)
+        : [],
+    )
+    .join('')
+}
+
+/**
  * Lo que une cada fila con su sitio al señalarla, en los dos sentidos, solo con CSS: las reglas
  * dependen de cuántas misiones tiene el logro.
  */
@@ -238,7 +257,7 @@ export function AchievementMap({
       {map && (
         <div className="lo__cam">
           <style href={`logro-${slug}`} precedence="medium">
-            {hoverSheet(map.pins)}
+            {hoverSheet(map.pins) + travelSheet(map)}
           </style>
           <div
             className="lo__world"

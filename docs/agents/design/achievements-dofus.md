@@ -27,6 +27,7 @@ Decided 2026-12-29. Server components in `src/components/achievement/page/`, wit
 - **Nobody covers anybody**: figures that would overlap step aside, tied to their real place by a line and a dot, and all shrink together when they still do not fit (`FRAMES`: five window sizes).
 - **Route**: a line from quest to quest in order, in white over a dark edge.
 - **Row and pin**: pointing at a row lights its pin, its stretch of the route and dims the rest, and the other way round; generated CSS (`hoverSheet`), only with a mouse.
+- **To a guide and back**: in the page transition the title of the row travels to the guide's header, the quest giver goes from the map to its place there (`travelSheet`), and from 80rem the map becomes the guide's route map; the same map links `/metalogros` with the page (`quest-map`, in `quest-end.pcss` and `metalogros.css`). The one that arrives is there from the start and the old one fades over it.
 - **The Dofus you get**, when a reward is one with its guide, stands in the corner of the map.
 - **Accessibility**: `aria-hidden` and out of the tab order; all it says is in the list. Its entrance is short and nothing moves with reduced motion.
 

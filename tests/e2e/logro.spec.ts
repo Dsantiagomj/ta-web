@@ -52,6 +52,30 @@ test.describe('página de logro', () => {
     await expect(page.locator('.lo-quest').nth(1)).toBeInViewport()
   })
 
+  test('al abrir una misión, su título, quien la da y el mapa viajan a su guía', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    // Lo que se mueve en la transición con la que entra cada página.
+    await page.addInitScript(() => {
+      addEventListener('pagereveal', async (event) => {
+        await (event as PageRevealEvent).viewTransition?.ready
+        const moving = document
+          .getAnimations()
+          .map(({ effect }) => (effect as KeyframeEffect).pseudoElement ?? '')
+        sessionStorage.setItem('viaje', moving.join(' '))
+      })
+    })
+    await page.goto(url)
+    await page.locator('.lo-quest').nth(1).getByRole('link', { name: seedGuide.title }).click()
+    await expect(page).toHaveURL(new RegExp(`/${seedGuide.slug}$`))
+    for (const name of ['quest-title', 'quest-giver', 'quest-map']) {
+      await expect
+        .poll(() => page.evaluate(() => sessionStorage.getItem('viaje')))
+        .toContain(`::view-transition-group(${name})`)
+    }
+  })
+
   test('en el escritorio, lo de Torre y las recompensas al lado de las misiones; en el móvil, el vídeo antes', async ({
     page,
   }) => {
