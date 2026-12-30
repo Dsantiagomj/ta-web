@@ -12,14 +12,15 @@ import { playerKey, playerNow, playPicker } from '@/components/game/play-now'
 import { openPlaySelect, type PlaySelect } from '@/components/game/play-select'
 import '@/components/game/team.css'
 import { CHECK, face, make, makeButton } from '@/components/game/team-parts'
+import { teamParty, type Party } from '@/components/game/team-party'
 import { teamProgress } from '@/components/game/team-progress'
 import { teamStrings } from '@/components/game/team-strings'
 import { localStore } from '@/lib/browser-storage/storage'
-import { activeCharacter, type Character } from '@/lib/checklists/progress/character'
+import type { Character } from '@/lib/checklists/progress/character'
 import { readRecent } from '@/lib/checklists/progress/character-list'
 import { parseQuestMark, type QuestMark } from '@/lib/checklists/progress/quest-mark'
-import { onServer, pickedTeam } from '@/lib/checklists/progress/team-pick'
 
+import { fillEgg, greyEgg } from './egg-fill'
 import './path-progress.css'
 import { pathProgressStrings as s } from './path-progress-strings'
 import { WALKED_EVENT } from './trail'
@@ -49,16 +50,6 @@ interface Page {
   go: { link: HTMLAnchorElement; text: string; href: string } | null
   /** Las hechas en el último pintado y con quién: a las nuevas les salta la marca. */
   before: { who: string; done: Set<Row> } | null
-}
-
-/** Con quién se juega y quién más va por este camino. */
-interface Party {
-  who: Character[]
-  /** El servidor del equipo, si se juega con todos. */
-  team: string | null
-  /** Los del mismo servidor, si se sabe por dónde van. */
-  mates: Character[]
-  active: Character
 }
 
 const percentOf = (done: number, total: number) => Math.round((done / total) * 100)
@@ -91,14 +82,7 @@ function enhance(root: HTMLElement, toggle: (row: Row) => void): Page | null {
   const text = link?.querySelector('span')?.textContent
   const go = link && text ? { link, text, href: link.getAttribute('href')! } : null
 
-  // La copia sin color, debajo: el huevo se llena por encima de ella.
-  const float = root.querySelector('.dback__float')
-  const art = float?.firstElementChild
-  if (float && art) {
-    const grey = art.cloneNode(true) as HTMLElement
-    grey.classList.add('dback__grey')
-    float.prepend(grey)
-  }
+  greyEgg(root.querySelector('.dback__float'))
   return { root, rows, who, go, before: null }
 }
 
@@ -125,21 +109,7 @@ export function startPathProgress(): () => void {
   })
   const { did, flip, change } = data
   const picker = playPicker(storage, data.characters, () => paint())
-
-  const party = (): Party | null => {
-    const all = data.characters()
-    const active = activeCharacter(all)
-    if (!all || !active) return null
-    const known = data.state() === 'ready'
-    const mates = known ? onServer(all.list, active.server) : [active]
-    const team = known ? pickedTeam(storage, all) : null
-    return { active, mates, team, who: team ? mates : [active] }
-  }
-  /** Con todo el equipo elegido no se pinta nada hasta saber qué hizo cada uno. */
-  const waiting = () => {
-    const all = data.characters()
-    return data.state() === 'waiting' && all !== null && pickedTeam(storage, all) !== null
-  }
+  const party = () => teamParty(storage, data)
 
   const doneBy = (c: Character) => page?.rows.filter((row) => did(c, row.mark)).length ?? 0
   const total = (who: Character[]) => who.reduce((sum, c) => sum + doneBy(c), 0)
@@ -147,7 +117,7 @@ export function startPathProgress(): () => void {
   // ---------- marcar ----------
   const toggle = (row: Row) => {
     const now = party()
-    if (!now || waiting()) return
+    if (!now) return
     const missing = now.who.filter((c) => !did(c, row.mark))
     const targets = (missing.length > 0 ? missing : now.who).map((c) => flip(c, row.mark))
     void change(targets, row.name, (saved) =>
@@ -318,7 +288,7 @@ export function startPathProgress(): () => void {
   function paint() {
     settle()
     const now = party()
-    if (!page || !now || waiting()) return select?.paint()
+    if (!page || !now) return select?.paint()
     const { root, rows } = page
     const who = `${now.team ?? ''}|${now.active.id}`
     const at = whereabouts(page, now)
@@ -336,13 +306,8 @@ export function startPathProgress(): () => void {
     paintBar(page, next, now)
     paintGo(page, next, total(now.who) > 0)
 
-    if (!root.hasAttribute('data-who')) {
-      root.dataset.who = ''
-      // El huevo llega lleno, como lo pintó el servidor, y baja hasta lo que lleva: sin leerlo
-      // antes, el navegador juntaría los dos valores y no habría de dónde partir.
-      void getComputedStyle(root).getPropertyValue('--pc')
-    }
-    root.style.setProperty('--pc', String(percent))
+    root.dataset.who = ''
+    fillEgg(root, percent)
     root.dispatchEvent(new Event(WALKED_EVENT))
     select?.paint()
   }
