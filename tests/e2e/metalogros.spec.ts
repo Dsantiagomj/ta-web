@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
 import { MODES } from '../../src/lib/theme/theme.ts'
+import { serveInHalves } from './fixtures/pagina-a-medias.ts'
 import { seedAchievement as logro } from './seed/achievements.ts'
 
 // El índice de metalogros (DESIGN.md, Metalogros index), sobre los metalogros que siembra
@@ -118,6 +119,36 @@ test.describe('índice de metalogros', () => {
     await expect.poll(async () => Math.abs((await map.boundingBox())!.y - under)).toBeLessThan(2)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   })
+
+  // En el móvil el título va encima del mapa y en el HTML, detrás.
+  for (const cut of ['<header class="wm__head"', '<div class="wm__find"']) {
+    test(`si la página llega a medias, el mapa no baja de golpe: ${cut}`, async ({
+      page,
+      baseURL,
+    }) => {
+      await page.setViewportSize({ width: 412, height: 823 })
+      await page.addInitScript(() => {
+        const seen = window as unknown as { shift: number }
+        seen.shift = 0
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            seen.shift += (entry as PerformanceEntry & { value: number }).value
+          }
+        }).observe({ type: 'layout-shift', buffered: true })
+      })
+      const slow = await serveInHalves(baseURL!, url, cut)
+      try {
+        await page.goto(slow.url)
+        await expect(page.locator('.wm__find')).toBeVisible()
+        await page.waitForTimeout(300)
+        expect(
+          await page.evaluate(() => (window as unknown as { shift: number }).shift),
+        ).toBeLessThan(0.02)
+      } finally {
+        slow.close()
+      }
+    })
+  }
 
   test.describe('sin JavaScript', () => {
     test.use({ javaScriptEnabled: false })
