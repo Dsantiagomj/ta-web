@@ -585,6 +585,7 @@ export async function readMetalogrosIndex(payload: Payload): Promise<IndexData> 
         dofusId: true,
         name: true,
         levelMin: true,
+        startCriterion: true,
         correction: true,
         startPositions: { x: true, y: true, subAreaId: true },
         stages: { objectives: { x: true, y: true, subAreaId: true } },

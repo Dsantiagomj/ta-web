@@ -324,6 +324,12 @@ export const metalogrosStrings = {
     brakmar: 'Haz solo las de tu orden: Hécate, Brumario o Djaul.',
   },
   seeAchievement: 'Ver el logro',
+  /** La misión de clase de Astrub: se elige la clase. */
+  classQuest: 'Misión de clase',
+  classLead: 'Cada clase tiene la suya.',
+  classPick: 'Toca la tuya.',
+  classLegend: 'Tu clase',
+  seeQuest: 'Ver la misión',
   /** «Otras guías»: las que se repiten. */
   repeats: { daily: 'Diaria', weekly: 'Semanal' },
   /** El botón que enciende en el mapa las paradas de un logro. */

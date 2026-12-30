@@ -16,6 +16,7 @@ import { indexTextDefaults, type IndexTexts } from '@/lib/site-copy/defaults'
 // partiera las de las guías y los logros en más trozos, y su LCP subía medio segundo.
 import './metalogros.css'
 import { CityGoal, CityOrders, CityPicker } from './MetalogrosCities'
+import { ClassQuests } from './MetalogrosClasses'
 import { MetalogrosIsland } from './MetalogrosIsland'
 
 /** El JSON dentro de <script>: sin «<», para que ningún nombre pueda cerrar la etiqueta. */
@@ -221,6 +222,7 @@ function Zone({ zone }: { zone: IndexZone }) {
         {zone.prep && <p>{zone.prep}</p>}
       </header>
       {zone.cities && <CityPicker />}
+      {zone.classes && <ClassQuests quests={zone.classes} />}
       {goals.length > 0 && <AchievementList achievements={goals} />}
       {orders.length > 0 && <CityOrders achievements={orders} />}
       {zone.guides.length > 0 && <ZoneGuides zone={zone} />}

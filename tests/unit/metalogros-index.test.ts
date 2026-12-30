@@ -238,6 +238,33 @@ describe('metalogrosIndexView', () => {
     expect(view.search.g).toContainEqual(['De Nawidad', '/guia-903', ''])
   })
 
+  it('la misión de clase de un logro publicado sale en su zona, una por clase', () => {
+    const classes = (state: 'published' | 'preparing') => {
+      const base = data()
+      const job = [
+        { ...quest('Tarot, cuéntamelo', 20), dofusId: 1967, startCriterion: 'Qf=2009&PG=5' },
+        { ...quest('Visita de inspección', 20), dofusId: 1963, startCriterion: 'Qf=2009&PG=1' },
+      ]
+      base.pages[0] = { ...base.pages[0]!, state, quests: [{ quests: job }] }
+      base.guides.set(80, { title: 'Tarot', slug: 'tarot-cuentamelo', quest: job[0] })
+      base.guides.set(81, { title: 'Visita', slug: 'visita-de-inspeccion', quest: job[1] })
+      return metalogrosIndexView(base).sections.flatMap(({ zones }) =>
+        zones.map(({ name, classes }) => [name, classes?.map(({ slug, href }) => [slug, href])]),
+      )
+    }
+    const found = classes('published').filter(([, list]) => list)
+    expect(found).toEqual([
+      [
+        'Astrub',
+        [
+          ['feca', '/visita-de-inspeccion'],
+          ['xelor', '/tarot-cuentamelo'],
+        ],
+      ],
+    ])
+    expect(classes('preparing').every(([, list]) => !list)).toBe(true)
+  })
+
   it('la que ya pide un logro o puso Torre en una lista no se repite', () => {
     const input = data()
     const asked = input.pages

@@ -51,6 +51,8 @@ export const achievementProgressStrings = {
   cityLeft: (left: number, total: number) =>
     left === 1 ? `Te falta 1 de ${total} misiones` : `Te faltan ${left} de ${total} misiones`,
   cityDone: 'Completo',
+  /** La misión de clase: de quién es la que ya está elegida. */
+  classOf: (who: string) => `Esta es la de ${who}.`,
   /** En la lista de zonas, junto a cuántos logros tiene. */
   zoneRow: (done: number, total: number) =>
     done === total ? 'Completa' : `${done} de ${total} completos`,
