@@ -194,11 +194,17 @@
     display: flex;
     flex: 0 0 100%;
     min-width: 0;
+    margin-bottom: 0.375rem;
   }
 
   /* La separación que pone «Buscar gente» (board-button.css), ya antes de que llegue. */
   html[data-premium] .qhead__updrow {
     row-gap: 0.875rem;
+  }
+
+  /* Lo que mide la fila con «Encima del juego» (overlay.css), también antes de que llegue. */
+  html[data-premium] .qhead__updrow .qhead__updated {
+    line-height: 1.625rem;
   }
 }
 
