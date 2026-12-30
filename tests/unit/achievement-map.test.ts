@@ -1,0 +1,231 @@
+import { describe, expect, it } from 'vitest'
+
+import {
+  achievementMap,
+  FRAMES,
+  frameView,
+  MAP_EDGE,
+  questSubArea,
+  type MapQuest,
+  type MapSubArea,
+} from '@/lib/achievements/achievement-map'
+import { mapStops } from '@/lib/achievements/map-stops'
+import { worldById, worldPoint } from '@/lib/guides/worlds'
+
+// El mapa de un logro: en qué mundo se enseña, quién está en cada sitio, por dónde va la ruta y
+// que nadie tape a nadie. Las posiciones salen de donde el juego pone cada misión.
+
+const image = (src: string, width = 100, height = 200) => ({ src, width, height })
+const spot = (x: number, y: number, subAreaId = 1) => ({ x, y, subAreaId })
+const at = (x: number, y: number, world = 1) => {
+  const point = worldPoint(worldById(world)!, { x, y })!
+  return [Math.round(point.x), Math.round(point.y)]
+}
+
+const areas = new Map<number, MapSubArea>([
+  [1, { name: 'Puerto de Madrestam', worldId: 1, background: image('/puerto.webp') }],
+  [2, { name: 'Camino a las estrellas', worldId: 2 }],
+  [3, { name: 'Casa de Hupe', worldId: null }],
+])
+
+const mission = (
+  title: string,
+  start: ReturnType<typeof spot>[],
+  goals: ReturnType<typeof spot>[] = [],
+  rest: Partial<MapQuest> = {},
+): MapQuest => ({
+  title,
+  quest: { startPositions: start, stages: [{ objectives: goals }] },
+  ...rest,
+})
+const hupe = { name: 'Hupe Esse', image: image('/hupe.webp') }
+const danathor = { name: 'Danathor', image: image('/danathor.webp') }
+
+describe('achievementMap', () => {
+  it('cada misión está donde te la dan, con quien te la da', () => {
+    const map = achievementMap(
+      [
+        mission('Esto hace aguas', [spot(7, -19)], [spot(9, -17)], { giver: hupe }),
+        mission('Seis pies bajo tierra', [spot(4, -19)], [], { giver: danathor }),
+      ],
+      areas,
+    )!
+    expect(map.world.id).toBe(1)
+    expect(map.sole).toBe(false)
+    expect(map.places).toEqual([at(7, -19), at(4, -19)])
+    expect(map.stops[0]).toEqual([at(9, -17)])
+    expect(map.pins.map(({ name, look, quests }) => ({ name, look, quests }))).toEqual([
+      { name: 'Hupe Esse', look: 'npc', quests: [0] },
+      { name: 'Danathor', look: 'npc', quests: [1] },
+    ])
+  })
+
+  it('la ruta va de cada misión a la siguiente y no dibuja un tramo sin moverse', () => {
+    const map = achievementMap(
+      [
+        mission('Una', [spot(7, -19)], [], { giver: hupe }),
+        mission('Dos', [spot(7, -19)], [], { giver: hupe }),
+        mission('Tres', [spot(4, -19)], [], { giver: danathor }),
+      ],
+      areas,
+    )!
+    expect(map.pins.map(({ quests }) => quests)).toEqual([[0, 1], [2]])
+    expect(map.legs.map(({ quest }) => quest)).toEqual([2])
+    expect(map.legs[0]!.d).toMatch(
+      new RegExp(`^M${at(7, -19).join(' ')}Q.* ${at(4, -19).join(' ')}$`),
+    )
+  })
+
+  it('cada vía sale de la última misión común', () => {
+    const map = achievementMap(
+      [
+        mission('Común', [spot(0, 0)], [], { giver: hupe }),
+        mission('Traidor', [spot(3, 0)], [], { giver: danathor, path: 0 }),
+        mission('No traidor', [spot(0, 3)], [], { giver: danathor, path: 1 }),
+      ],
+      areas,
+    )!
+    const from = `M${at(0, 0).join(' ')}`
+    expect(map.legs.map(({ d, path }) => [d.startsWith(from), path])).toEqual([
+      [true, 0],
+      [true, 1],
+    ])
+  })
+
+  it('si las da todas la misma persona, cada una está donde se hace, con su jefe', () => {
+    const boss = { name: 'Kardorim', image: image('/kardorim.webp') }
+    const map = achievementMap(
+      [
+        mission('Una', [spot(0, 0)], [spot(5, 5)], { giver: hupe, boss }),
+        mission('Dos', [spot(0, 0)], [spot(8, 2)], { giver: hupe }),
+      ],
+      areas,
+    )!
+    expect(map.sole).toBe(true)
+    expect(map.places).toEqual([at(5, 5), at(8, 2)])
+    expect(map.pins.map(({ name, look, quests }) => [name, look, quests])).toEqual([
+      ['Kardorim', 'boss', [0]],
+      ['Dos', 'place', [1]],
+      ['Hupe Esse', 'giver', []],
+    ])
+    // La ruta sale de esa persona hacia cada misión.
+    expect(map.legs.every(({ d }) => d.startsWith(`M${at(0, 0).join(' ')}`))).toBe(true)
+  })
+
+  it('se enseña el mundo con más misiones; las de otro mundo no tienen sitio', () => {
+    const map = achievementMap(
+      [
+        mission('Una', [spot(1, 1, 2)]),
+        mission('Dos', [spot(2, 1, 2)]),
+        mission('Tres', [spot(4, -19)]),
+      ],
+      areas,
+    )!
+    expect(map.world.name).toBe('Incarnam')
+    expect(map.places).toEqual([at(1, 1, 2), at(2, 1, 2), null])
+    expect(map.far.length).toBeGreaterThan(0)
+  })
+
+  it('en un empate, el Mundo de los Doce', () => {
+    const map = achievementMap(
+      [mission('Una', [spot(1, 1, 2)]), mission('Dos', [spot(4, 4)])],
+      areas,
+    )!
+    expect(map.world.id).toBe(1)
+    expect(map.far).toEqual([])
+  })
+
+  it('un interior cuenta como el Mundo de los Doce, salvo si la misión pasa en otro', () => {
+    const inside = achievementMap([mission('Una', [spot(7, -19, 3)])], areas)!
+    expect(inside.places).toEqual([at(7, -19)])
+    const other = achievementMap(
+      [mission('Una', [spot(4, 4)]), mission('Dos', [spot(3, 3, 3)], [spot(1, 1, 2)])],
+      areas,
+    )!
+    expect(other.places[1]).toBeNull()
+  })
+
+  it('sin imagen de quien la da, el paisaje de su subzona; sin nada, un punto', () => {
+    const scene = achievementMap(
+      [mission('Una', [spot(4, 4)], [], { giver: { name: 'Nadie' } })],
+      areas,
+    )!
+    expect(scene.pins[0]).toMatchObject({
+      name: 'Nadie',
+      look: 'place',
+      image: { src: '/puerto.webp' },
+    })
+    const dot = achievementMap([mission('Una', [spot(1, 1, 2)])], areas)!
+    expect(dot.pins[0]).toMatchObject({ name: 'Camino a las estrellas', look: 'dot' })
+    expect(dot.pins[0]!.image).toBeUndefined()
+  })
+
+  it('una fila a elegir no está en ningún sitio, y sin ninguno no hay mapa', () => {
+    const choice = { title: 'Una de las dos', quest: null }
+    expect(achievementMap([choice, mission('Una', [spot(4, 4)])], areas)!.places[0]).toBeNull()
+    expect(achievementMap([choice], areas)).toBeNull()
+    expect(achievementMap([], areas)).toBeNull()
+  })
+
+  it('nadie tapa a nadie, aunque estén en posiciones vecinas', () => {
+    const quests = [0, 1, 2, 3, 4].map((x) =>
+      mission(`Misión ${x}`, [spot(x, 0)], [], {
+        giver: { name: `Persona ${x}`, image: image(`/${x}.webp`) },
+      }),
+    )
+    const map = achievementMap(quests, areas)!
+    FRAMES.forEach((frame, index) => {
+      const view = frameView(map, frame)
+      const half = (frame.tall.npc * map.scale[index]!) / 4
+      const feet = map.pins.map(({ at: [x, y], away }) => ({
+        x: view.x + x * view.scale + away[index]![0],
+        y: view.y + y * view.scale + away[index]![1],
+      }))
+      for (const { x, y } of feet) {
+        expect(x - half).toBeGreaterThanOrEqual(0)
+        expect(x + half).toBeLessThanOrEqual(frame.width)
+        expect(y).toBeLessThanOrEqual(frame.height)
+      }
+      feet.forEach((a, i) => {
+        for (const b of feet.slice(i + 1)) {
+          const apart =
+            Math.abs(a.x - b.x) >= half * 2 - 1 ||
+            Math.abs(a.y - b.y) >= frame.tall.npc * map.scale[index]! - 1
+          expect(apart).toBe(true)
+        }
+      })
+    })
+  })
+
+  it('el encuadre no enseña el borde del papel ni deja hueco', () => {
+    const map = achievementMap([mission('Una', [spot(-80, 40)])], areas)!
+    for (const frame of FRAMES) {
+      const { x, y, scale } = frameView(map, frame)
+      expect(-x / scale).toBeGreaterThanOrEqual(MAP_EDGE - 1)
+      expect(-y / scale).toBeGreaterThanOrEqual(MAP_EDGE - 1)
+      expect((frame.width - x) / scale).toBeLessThanOrEqual(map.world.width - MAP_EDGE + 1)
+      expect((frame.height - y) / scale).toBeLessThanOrEqual(map.world.height - MAP_EDGE + 1)
+    }
+  })
+
+  it('las teselas de cerca van por lo que se ve, cada una una vez', () => {
+    const { near } = achievementMap([mission('Una', [spot(4, -19)])], areas)!
+    expect(near.length).toBeGreaterThan(0)
+    expect(new Set(near.map(({ file }) => file)).size).toBe(near.length)
+  })
+})
+
+describe('questSubArea', () => {
+  it('la del primer sitio que la dice', () => {
+    const { quest } = mission('Una', [spot(1, 1, 99)], [spot(1, 1, 2)])
+    expect(questSubArea(quest, areas)?.name).toBe('Camino a las estrellas')
+    expect(questSubArea(null, areas)).toBeUndefined()
+  })
+})
+
+describe('mapStops en otro mundo', () => {
+  it('su dibujo no tiene borde de papel: cuenta todo lo que cae dentro', () => {
+    const quest = { startPositions: [spot(-4, -7, 2)] }
+    expect(mapStops([quest], new Set(), 2)).toEqual([at(-4, -7, 2)])
+  })
+})
