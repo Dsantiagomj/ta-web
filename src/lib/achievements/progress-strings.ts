@@ -1,19 +1,52 @@
-// Los textos de los logros completos de un personaje en /metalogros. Van en el JavaScript que
-// solo se baja con Premium (metalogros-progress.ts), así que este módulo no importa nada.
+// Los textos de lo que completó cada personaje en los logros. Van en el JavaScript que solo se baja
+// con Premium (metalogros-progress.ts), así que este módulo no importa nada.
+
+const logros = (n: number) => (n === 1 ? '1 logro completo' : `${n} logros completos`)
 
 export const achievementProgressStrings = {
-  /** «54 de 173 logros de misiones»: el número va en negrita, así que llega partido. */
-  count: (done: number, total: number, all: boolean): [string, string] => [
-    String(done),
-    ` de ${total} ${all ? 'logros' : 'logros de misiones'}`,
-  ],
-  percent: (value: number) => `${value} %`,
-  /** En la ficha y en la fila se ve «3 de 7»; lo demás lo dice el lector de pantalla. */
-  of: (done: number, total: number) => `${done} de ${total}`,
-  tileRest: ' logros completos',
-  rowRest: ' misiones hechas',
+  // ---------- el botón «Juegas con …» ----------
+  playing: (who: string) => `Juegas con ${who}`,
+  playingTeam: 'Juegas con todo el equipo',
+  /** Debajo: el servidor y lo que lleva en toda la web, sin una zona abierta. */
+  total: (server: string | null, done: number, team: boolean) =>
+    [server, done > 0 && `${logros(done)}${team ? ' por todos' : ''}`].filter(Boolean).join(', '),
+  openLabel: (who: string, state: string) => `${[who, state].filter(Boolean).join(', ')}. Cambiar`,
+  /** En el selector, con una zona abierta: quién la tiene completa. */
+  tileLabel: (who: string, done: boolean) => (done ? `${who}, completa` : who),
+  tileCount: (done: number, total: number) =>
+    done === 0
+      ? `${total} personajes`
+      : done === total
+        ? 'todos la completaron'
+        : `${done} de ${total} la ${done === 1 ? 'completó' : 'completaron'}`,
+
+  // ---------- la zona abierta ----------
+  /** «Lin lleva 3 de 14»; sin personajes todavía, «Llevas 3 de 14». */
+  zone: (who: string | null, done: number, total: number) =>
+    done === total
+      ? `${who ? `${who} la completó` : 'Zona completa'}`
+      : done === 0
+        ? `${who ? `${who} no ha empezado` : 'Sin empezar'}`
+        : `${who ? `${who} lleva` : 'Llevas'} ${done} de ${total}`,
+  zoneTeam: (done: number, total: number) =>
+    done === total
+      ? 'Todos la completaron'
+      : done === 0
+        ? 'Ninguno completo por todos'
+        : `${done} de ${total} completos por todos`,
+  /** En la lista de zonas, junto a cuántos logros tiene. */
+  zoneRow: (done: number, total: number) =>
+    done === total ? 'Completa' : `${done} de ${total} completos`,
+
+  // ---------- un logro ----------
   complete: 'Completo',
-  /** Por qué no cuentan los logros del metalogro que no cuentan. */
+  quests: (done: number, total: number) =>
+    `${done} de ${total} ${total === 1 ? 'misión hecha' : 'misiones hechas'}`,
+  /** Con todo el equipo: a quién le falta, si alguno ya lo completó. */
+  missing: (names: string[]) =>
+    names.length === 1 ? `Falta ${names[0]}` : `Faltan ${names.length} personajes`,
+
+  /** Por qué no cuentan los logros de la zona que no cuentan. */
   others:
     'Los demás no cuentan: piden algo más que misiones, como un nivel, un objeto u otro logro.',
   othersOrPreparing: 'Los demás no cuentan: piden algo más que misiones o están en preparación.',

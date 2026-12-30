@@ -35,7 +35,10 @@ export function achievementRowsAttr(
   return [common, ...paths].map(part).join('|') || undefined
 }
 
-type IsDone = (questId: number) => boolean
+export type IsDone = (questId: number) => boolean
+
+/** Las misiones que nombra una fila de achievementRowsAttr, para pedir lo que hizo cada uno. */
+export const questsInRows = (rows: string): number[] => (rows.match(/\d+/g) ?? []).map(Number)
 
 const rowDone = (row: string, isDone: IsDone) =>
   row.includes('+')

@@ -288,7 +288,6 @@ for (const { name, viewport, hasTouch } of [
 
     // `below`: lo primero que hay debajo del sitio. `ready`: la isla ya pintó lo suyo.
     for (const { path, below, ready } of [
-      { path: '/metalogros', below: '.combo', ready: '.mt-sum__t' },
       { path: '/planificador', below: '.plan-hint', ready: '.ck-who' },
       { path: url, below: '.ck-win', ready: '.ck-who' },
     ]) {

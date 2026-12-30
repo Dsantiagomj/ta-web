@@ -1,40 +1,17 @@
 // @vitest-environment happy-dom
-import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { MetalogrosIndex } from '@/components/achievement/MetalogrosIndex'
-import type { IndexAchievement, IndexView, IndexZone } from '@/lib/achievements/metalogros'
-import { CHARACTER_KEY, PICK_CHARACTER_EVENT } from '@/lib/checklists/progress/character'
+import {
+  CHARACTER_KEY,
+  PICK_CHARACTER_EVENT,
+  type Character,
+} from '@/lib/checklists/progress/character'
 import { PROGRESS_KEY, readProgress } from '@/lib/checklists/progress/store'
 
-// Los logros completos de un personaje en /metalogros (Premium, DESIGN.md, Metalogros index
-// components), sobre el marcado real del servidor. La isla solo se baja con sesión Premium.
+import { achievement, indexMarkup, pending, zone } from './metalogros-fixture'
 
-const achievement = (name: string, extra: Partial<IndexAchievement> = {}): IndexAchievement => ({
-  name,
-  meta: '2 misiones',
-  off: false,
-  href: `/${name.toLowerCase().replaceAll(' ', '-')}`,
-  ...extra,
-})
-const zone = (
-  name: string,
-  achievements: IndexAchievement[],
-  extra: Partial<IndexZone> = {},
-): IndexZone => ({
-  name,
-  anchor: name.toLowerCase(),
-  aliases: [],
-  preparing: false,
-  off: false,
-  count: '',
-  counts: `${achievements.length} logros`,
-  quests: 0,
-  achievements,
-  guides: [],
-  guidesFolded: false,
-  ...extra,
-})
+// Lo que completó cada personaje en /metalogros (Premium, DESIGN.md, Metalogros index components),
+// sobre el marcado real del servidor. La isla solo se baja con sesión Premium.
 
 const zones = [
   zone('Astrub', [achievement('Uno', { rows: '1 2' }), achievement('Dos', { rows: '3,4' })]),
@@ -43,23 +20,12 @@ const zones = [
     achievement('Vivo', { rows: '6 7', more: true }),
     achievement('Nivel'),
   ]),
-  zone('Frigost', [
-    achievement('Listo', { rows: '8' }),
-    { name: 'Pronto', meta: '', off: true } as IndexAchievement,
-  ]),
+  zone('Frigost', [achievement('Listo', { rows: '8' }), pending('Pronto')]),
   zone('Alineamiento', [achievement('Objeto')]),
   zone('Templos', [], { guides: [{ name: 'Guía', href: '/guia' }] }),
 ]
 
-function render(list: IndexZone[]) {
-  const view: IndexView = {
-    stats: '',
-    sections: [{ key: 'zones', title: 'Zonas', description: '', zones: list }],
-    search: { z: [], a: [], q: [] },
-  }
-  document.body.innerHTML = renderToStaticMarkup(<MetalogrosIndex view={view} />)
-}
-
+const render = () => (document.body.innerHTML = indexMarkup(zones))
 const done = (...ids: number[]) =>
   localStorage.setItem(
     PROGRESS_KEY,
@@ -68,38 +34,47 @@ const done = (...ids: number[]) =>
       quests: Object.fromEntries(ids.map((id) => [id, { o: 'done', at: 1 }])),
     }),
   )
-const character = (id: string, name: string) => ({
+const character = (id: string, name: string, server = 'Tal Kasha'): Character => ({
   id,
   name,
-  server: 'Tal Kasha',
+  server,
   head: null,
   readOnly: false,
 })
-const characters = (active: string, ...list: ReturnType<typeof character>[]) =>
+const characters = (active: string, ...list: Character[]) =>
   localStorage.setItem(CHARACTER_KEY, JSON.stringify({ v: 1, active, list }))
 const changed = (key: string) => window.dispatchEvent(new StorageEvent('storage', { key }))
+const LIN = character('lin', 'Lin')
+const KIWI = character('kiwi', 'Kiwi')
+
+const $ = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector)
+const text = (selector: string) => $(selector)?.textContent ?? null
+const row = (anchor: string) => `.wm-row[data-zone="${anchor}"]`
+const goal = (anchor: string, n: number) => `#${anchor} .wm-goal:nth-child(${n})`
+const root = () => $('.wm')!
+const button = () => $<HTMLButtonElement>('.play-now')
 
 /** Como en la web: la arranca la isla de Premium, que la baja solo si la página la lleva. */
 async function start() {
   vi.resetModules()
   const island = await import('@/components/game/quest-done-island')
   island.startQuestDone()
-  await vi.waitFor(() => expect($('.mt-sum')).not.toBeNull())
+  await vi.waitFor(() => expect($('.mt-zone')).not.toBeNull())
 }
-
-/** El selector de personaje llega aparte, después de la cuenta (character-chip.ts). */
-const switcher = () =>
-  vi.waitFor(() => expect(document.querySelectorAll('.ck-chip')).toHaveLength(1))
-
-const $ = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector)
-const text = (selector: string) => $(selector)?.textContent ?? null
-const tile = (anchor: string) => `.vd-tile[data-zone="${anchor}"]`
-const row = (anchor: string, n: number) => `#${anchor} .alist > li:nth-child(${n})`
+/** Lo que hace metalogros-zones.ts al abrir una zona. */
+async function open(anchor: string) {
+  if (anchor) root().dataset.open = anchor
+  else delete root().dataset.open
+  await vi.waitFor(() => expect(button()?.closest('.wm-zone')?.id ?? '').toBe(anchor))
+}
 
 // Cada prueba arranca su propia isla, que mira el documento hasta que se cierra la pestaña: al
 // acabar se apaga, para que no despierte con la página de la siguiente.
 const observers: MutationObserver[] = []
 const RealObserver = MutationObserver
+/** Lo que la cuenta dice de los demás, y qué misiones se le pidieron. */
+let team: Record<string, number[]> = {}
+let asked: number[][] = []
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -111,8 +86,19 @@ beforeEach(() => {
       }
     },
   )
+  team = {}
+  asked = []
+  vi.stubGlobal('fetch', async (url: string) => {
+    const ids = new URL(url, location.href).searchParams.get('q')!.split(',').map(Number)
+    asked.push(ids)
+    const profiles = Object.entries(team).map(([id, all]) => ({
+      id,
+      done: all.filter((quest) => ids.includes(quest)),
+    }))
+    return Response.json({ profiles })
+  })
   localStorage.clear()
-  render(zones)
+  render()
 })
 afterEach(() => {
   for (const observer of observers.splice(0)) observer.disconnect()
@@ -120,58 +106,28 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-describe('lo que sale del servidor', () => {
-  it('sin Premium, una línea con lo que da y «Ver Premium», y nada de ningún miembro', () => {
-    expect(text('.mt-lock')).toBe(
-      'Con Premium, aquí ves qué logros ya completó cada personaje. Ver Premium',
-    )
-    expect($('.mt-lock a')!.getAttribute('href')).toBe('/premium')
-    expect($('.mt-who')!.childElementCount).toBe(0)
-    expect($('.mt-tile, .mt-row, .mt-ck, .mt-note')).toBeNull()
-  })
-})
-
 describe('los logros de un personaje', () => {
-  it('arriba, cuántos completó de los que se pueden contar', async () => {
-    done(1, 2, 4)
+  it('la zona: completa solo con todos los que cuentan; si no, cuántos lleva', async () => {
+    done(1, 2, 4, 6)
     await start()
-    // Cuentan Uno, Dos, Trofeo y Listo.
-    expect(text('.mt-sum__t')).toBe('2 de 4 logros de misiones')
-    expect(text('.mt-sum__p')).toBe('50 %')
-    expect($('.mt-sum .mt-bar')!.style.getPropertyValue('--ratio')).toBe('0.5')
+    expect(text(`${row('astrub')} .mt-row`)).toBe('Completa')
+    expect($(row('astrub'))!.hasAttribute('data-full')).toBe(true)
+    expect($('.wm-pin[data-zone="astrub"]')!.hasAttribute('data-full')).toBe(true)
+    // Sin ninguno completo, la zona de siempre.
+    for (const zone of ['vulkania', 'frigost', 'alineamiento']) {
+      expect($(`${row(zone)} .mt-row`)).toBeNull()
+      expect($(row(zone))!.hasAttribute('data-full')).toBe(false)
+    }
   })
 
-  it('la ficha: «Completo» solo si cuentan todos sus logros; si no, los hechos y su barra', async () => {
-    done(1, 2, 4, 5)
+  it('dentro, su barra y por qué los demás no cuentan', async () => {
+    done(1, 2)
+    characters('lin', LIN, KIWI)
     await start()
-    expect(text(`${tile('astrub')} .mt-tile`)).toBe('Completo')
-    expect($(`${tile('astrub')} .mt-ck`)).not.toBeNull()
-    // Trofeo hecho, pero los otros dos de Vulkania no se pueden contar.
-    expect(text(`${tile('vulkania')} .mt-tile`)).toBe('1 de 1 logros completos')
-    expect($(`${tile('vulkania')} .mt-ck`)).toBeNull()
-    expect($(`${tile('vulkania')} .mt-bar`)!.style.getPropertyValue('--ratio')).toBe('1')
-    // Sin ninguno hecho, la ficha de siempre.
-    expect($(`${tile('frigost')} .mt-tile`)).toBeNull()
-    expect($(`${tile('alineamiento')} .mt-tile`)).toBeNull()
-  })
-
-  it('la fila: la marca si está completo; si no, cuántas misiones lleva', async () => {
-    done(1, 4, 6, 7)
-    await start()
-    expect(text(`${row('astrub', 1)} .mt-row`)).toBe('1 de 2 misiones hechas')
-    expect(text(`${row('astrub', 2)} .mt-ck`)).toBe('Completo')
-    // Pide algo más que misiones: con todas hechas tampoco se sabe que esté completo.
-    expect(text(`${row('vulkania', 2)} .mt-row`)).toBe('2 de 2 misiones hechas')
-    expect($(`${row('vulkania', 2)} .mt-ck`)).toBeNull()
-    expect($(`${row('vulkania', 1)} :is(.mt-row, .mt-ck)`)).toBeNull()
-  })
-
-  it('el panel dice cuántos lleva y por qué los demás no cuentan', async () => {
-    done(5)
-    await start()
-    expect(text('#astrub .mt-zone .mt-sum__t')).toBe('0 de 2 logros')
+    expect(text('#astrub .mt-zone b')).toBe('Lin lleva 1 de 2')
+    expect($('#astrub .mt-zone')!.style.getPropertyValue('--ratio')).toBe('0.5')
     expect($('#astrub .mt-note')).toBeNull()
-    expect(text('#vulkania .mt-zone .mt-sum__t')).toBe('1 de 1 logros de misiones')
+    expect(text('#vulkania .mt-zone b')).toBe('Lin no ha empezado')
     expect(text('#vulkania .mt-note')).toBe(
       'Los demás no cuentan: piden algo más que misiones, como un nivel, un objeto u otro logro.',
     )
@@ -183,75 +139,148 @@ describe('los logros de un personaje', () => {
     expect($('#templos :is(.mt-zone, .mt-note)')).toBeNull()
   })
 
-  it('otro progreso repinta también el panel abierto, sin repetir marcas', async () => {
+  it('el logro: la marca si está completo; si no, cuántas misiones lleva', async () => {
+    done(1, 4, 6, 7)
+    await start()
+    expect(text(`${goal('astrub', 1)} .mt-goal`)).toBe('1 de 2 misiones hechas')
+    expect(text(`${goal('astrub', 2)} .mt-ck`)).toBe('Completo')
+    // Pide algo más que misiones: con todas hechas tampoco se sabe que esté completo.
+    expect(text(`${goal('vulkania', 2)} .mt-goal`)).toBe('2 de 2 misiones hechas')
+    expect($(`${goal('vulkania', 2)} .mt-ck`)).toBeNull()
+    expect($(`${goal('vulkania', 1)} :is(.mt-goal, .mt-ck)`)).toBeNull()
+  })
+
+  it('otro progreso repinta sin repetir marcas, y la que no cambia no vuelve a entrar', async () => {
     done(1)
     await start()
-    // Como lo abre MetalogrosIsland: una copia de la lista de la zona.
-    const panel = document.createElement('div')
-    panel.id = 'zona-panel'
-    panel.innerHTML = $('#astrub')!.innerHTML
-    $('.vd-grid')!.append(panel)
-    const open = '#zona-panel .alist > li:nth-child(1)'
-    expect(text(`${open} .mt-row`)).toBe('1 de 2 misiones hechas')
     done(1, 2)
     changed(PROGRESS_KEY)
-    expect(text(`${open} .mt-ck`)).toBe('Completo')
-    expect(document.querySelectorAll(`${open} :is(.mt-row, .mt-ck)`)).toHaveLength(1)
-    expect(document.querySelectorAll('#zona-panel .mt-zone')).toHaveLength(1)
-    // La marca que no cambia sigue siendo la misma: no vuelve a entrar.
-    const mark = $(`${open} .mt-ck`)
+    const mark = $(`${goal('astrub', 1)} .mt-ck`)
+    expect(mark).not.toBeNull()
+    expect(text(`${goal('astrub', 1)} .mt-goal`)).toBe('')
     changed(PROGRESS_KEY)
-    expect($(`${open} .mt-ck`)).toBe(mark)
+    expect($(`${goal('astrub', 1)} .mt-ck`)).toBe(mark)
     done()
     changed(PROGRESS_KEY)
-    expect($(`${open} :is(.mt-row, .mt-ck)`)).toBeNull()
-    expect($(`${tile('astrub')} .mt-tile`)).toBeNull()
+    expect($(`${goal('astrub', 1)} .mt-ck`)).toBeNull()
+    expect(text(`${row('astrub')} .mt-row`)).toBe('')
   })
 })
 
-describe('«Progreso de»', () => {
-  it('con dos personajes sale el selector del sitio, antes de la cuenta, y pide el cambio', async () => {
-    characters('lin', character('lin', 'Lin'), character('kiwi', 'Kiwi'))
+describe('«Juegas con …»', () => {
+  it('arriba, con lo que lleva en total, y se muda a la cabecera de la zona que se abre', async () => {
+    done(1, 2, 8)
+    characters('lin', LIN, KIWI)
     await start()
-    await switcher()
-    expect(text('.mt-who .ck-who__l')).toBe('Progreso de')
-    expect(text('.mt-who .ck-chip__n')).toBe('Lin')
-    const [pick, sum] = $('.mt-who')!.children
-    expect(pick!.querySelector('.ck-who')).not.toBeNull()
-    expect(sum!.classList.contains('mt-sum')).toBe(true)
+    expect(button()!.closest('.mt-who')).not.toBeNull()
+    expect(text('.play-now__t')).toBe('Juegas con LinTal Kasha, 2 logros completos')
+    await open('astrub')
+    expect($('#astrub .wm-zone__h > .play-now + .mt-zone')).not.toBeNull()
+    expect(text('.play-now__t')).toBe('Juegas con LinTal Kasha')
+    await open('')
+    expect(button()!.closest('.mt-who')).not.toBeNull()
+  })
 
+  it('elegir a otro pide el cambio y cierra; al llegar, todo es suyo', async () => {
+    characters('lin', LIN, KIWI)
+    await start()
     const picked: string[] = []
     const onPick = (event: Event) => {
       event.preventDefault()
       picked.push((event as CustomEvent<{ id: string }>).detail.id)
     }
     window.addEventListener(PICK_CHARACTER_EVENT, onPick)
-    $('[data-character="kiwi"]')!.click()
+    button()!.click()
+    expect($('dialog.play')!.hasAttribute('open')).toBe(true)
+    // Sin misión que marcar no hay botón de abajo.
+    expect($('.play__foot')).toBeNull()
+    expect($('[data-pick="kiwi"]')!.getAttribute('aria-label')).toBe('Kiwi')
+    $('[data-pick="kiwi"]')!.click()
     window.removeEventListener(PICK_CHARACTER_EVENT, onPick)
     expect(picked).toEqual(['kiwi'])
-    characters('kiwi', character('lin', 'Lin'), character('kiwi', 'Kiwi'))
+    expect($('dialog.play')!.hasAttribute('open')).toBe(false)
+    characters('kiwi', LIN, KIWI)
     changed(CHARACTER_KEY)
-    expect(text('.mt-who .ck-chip__n')).toBe('Kiwi')
+    expect(text('.play-now__t b')).toBe('Juegas con Kiwi')
   })
 
-  it('con uno solo no hay nada que elegir: queda la cuenta', async () => {
-    characters('lin', character('lin', 'Lin'))
+  it('con una zona abierta, el selector dice quién la completó, y solo pide sus misiones', async () => {
+    characters('lin', LIN, KIWI)
+    team = { kiwi: [1, 2, 3, 8] }
     await start()
-    expect($('.ck-who')).toBeNull()
-    expect(text('.mt-sum__t')).toBe('0 de 4 logros de misiones')
+    expect(asked).toEqual([])
+    await open('astrub')
+    button()!.click()
+    await vi.waitFor(() =>
+      expect($('[data-pick="kiwi"]')!.getAttribute('aria-label')).toBe('Kiwi, completa'),
+    )
+    expect(asked).toEqual([[1, 2, 3, 4]])
+    expect($('[data-pick="lin"]')!.getAttribute('aria-label')).toBe('Lin')
+  })
+
+  it('con uno solo se ve con quién, sin nada que elegir', async () => {
+    characters('lin', LIN)
+    await start()
+    expect(button()!.disabled).toBe(true)
+    expect(text('.play-now__t b')).toBe('Juegas con Lin')
+    // Sin otro personaje no hace falta decir de quién es.
+    expect(text('#astrub .mt-zone b')).toBe('Sin empezar')
+  })
+
+  it('con 99 personajes, el botón enseña cuatro caras y cuántos más', async () => {
+    const many = Array.from({ length: 99 }, (_, i) => character(`c${i}`, `Personaje ${i}`))
+    characters('c50', ...many)
+    await start()
+    expect(document.querySelectorAll('.play-now__h')).toHaveLength(4)
+    expect(text('.play-now__more')).toBe('+95')
+    expect(text('.play-now__t b')).toBe('Juegas con Personaje 50')
+  })
+})
+
+describe('con todo el equipo', () => {
+  const asTeam = () =>
+    localStorage.setItem('ta-web:recent-characters', JSON.stringify(['*Tal Kasha', 'lin']))
+
+  it('cuenta lo que completaron todos, y dice a quién le falta lo demás', async () => {
+    done(1, 2, 3, 8)
+    characters('lin', LIN, KIWI)
+    asTeam()
+    team = { kiwi: [1, 2, 5] }
+    await start()
+    await vi.waitFor(() => expect(text('#astrub .mt-zone b')).toBe('1 de 2 completos por todos'))
+    expect($(`${goal('astrub', 1)} .mt-ck`)).not.toBeNull()
+    expect(text(`${goal('astrub', 2)} .mt-goal`)).toBe('Falta Kiwi')
+    expect(text(`${goal('vulkania', 1)} .mt-goal`)).toBe('Falta Lin')
+    expect(text('#frigost .mt-zone b')).toBe('Ninguno completo por todos')
+    expect(text('.play-now__t')).toBe(
+      'Juegas con todo el equipoTal Kasha, 1 logro completo por todos',
+    )
+    // Todas las misiones de la página, una vez.
+    expect(asked).toEqual([[1, 2, 3, 4, 5, 6, 7, 8]])
+  })
+
+  it('mientras no se sabe lo de los demás, no dice que les falte', async () => {
+    done(1, 2)
+    characters('lin', LIN, KIWI)
+    asTeam()
+    vi.stubGlobal('fetch', () => new Promise(() => {}))
+    vi.resetModules()
+    const island = await import('@/components/game/quest-done-island')
+    island.startQuestDone()
+    await vi.waitFor(() => expect(button()).not.toBeNull())
+    expect($('.mt-goal, .mt-ck, .mt-zone')).toBeNull()
   })
 })
 
 it('al salir de la página se apaga y al volver arranca con la nueva', async () => {
-  characters('lin', character('lin', 'Lin'), character('kiwi', 'Kiwi'))
+  characters('lin', LIN, KIWI)
   await start()
   document.body.replaceChildren()
-  await vi.waitFor(() => expect($('.mt-sum')).toBeNull())
+  await vi.waitFor(() => expect($('.play-now')).toBeNull())
   done(8)
   const next = document.createElement('div')
-  render(zones)
-  next.append(...document.body.childNodes)
+  next.innerHTML = indexMarkup(zones)
   document.body.append(next)
-  await vi.waitFor(() => expect(text('.mt-sum__t')).toBe('1 de 4 logros de misiones'))
-  await switcher()
+  await vi.waitFor(() => expect(text('#frigost .mt-zone b')).toBe('Lin la completó'))
+  expect(document.querySelectorAll('.play-now')).toHaveLength(1)
 })
